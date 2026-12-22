@@ -212,7 +212,7 @@ example :
     [.art35_u0]
 
 @[legal_model] def cpressArt35U0Mapping : LegalModel.EnumerationMapping cpressArt35U0Model :=
-  cpressArt35U0Model.mapSingle "双方另有约定的除外"
+  cpressArt35U0Model.mapSingleExplicit "双方另有约定的除外" [.art35_u0]
 
 @[legal_model] def cpressArt35R0Model : LegalModel (List PressSubmissionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 35 "1"
@@ -222,7 +222,8 @@ example :
     [.art35_r0]
 
 @[legal_model] def cpressArt35R0Mapping : LegalModel.EnumerationMapping cpressArt35R0Model :=
-  cpressArt35R0Model.mapSingle "著作权人向报社、期刊社投稿的，自稿件发出之日起十五日内未收到报社通知决定刊登的，或者自稿件发出之日起三十日内未收到期刊社通知决定刊登的，可以将同一作品向其他报社、期刊社投稿"
+  cpressArt35R0Model.mapSingleExplicit "著作权人向报社、期刊社投稿的，自稿件发出之日起十五日内未收到报社通知决定刊登的，或者自稿件发出之日起三十日内未收到期刊社通知决定刊登的，可以将同一作品向其他报社、期刊社投稿"
+  [.art35_r0]
 
 @[norm_projection] def cpressArt35R0Projection : LegalModel.EnumerationProjection cpressArt35R0Model :=
   cpressArt35R0Mapping.statement .permission "著作权人"
@@ -240,7 +241,7 @@ example :
     [.art35_r1]
 
 @[legal_model] def cpressArt35R1Mapping : LegalModel.EnumerationMapping cpressArt35R1Model :=
-  cpressArt35R1Model.mapSingle "作品刊登后，除著作权人声明不得转载、摘编的外，其他报刊可以转载或者作为文摘、资料刊登"
+  cpressArt35R1Model.mapSingleExplicit "作品刊登后，除著作权人声明不得转载、摘编的外，其他报刊可以转载或者作为文摘、资料刊登" [.art35_r1]
 
 @[norm_projection] def cpressArt35R1Projection : LegalModel.EnumerationProjection cpressArt35R1Model :=
   cpressArt35R1Mapping.statement .permission "其他报刊"
@@ -257,7 +258,7 @@ example :
     [.art35_r2]
 
 @[legal_model] def cpressArt35R2Mapping : LegalModel.EnumerationMapping cpressArt35R2Model :=
-  cpressArt35R2Model.mapSingle "但应当按照规定向著作权人支付报酬"
+  cpressArt35R2Model.mapSingleExplicit "但应当按照规定向著作权人支付报酬" [.art35_r2]
 
 @[norm_projection] def cpressArt35R2Projection : LegalModel.EnumerationProjection cpressArt35R2Model :=
   cpressArt35R2Mapping.statement .duty "其他报刊"
@@ -273,7 +274,7 @@ example :
     [.art36_r0]
 
 @[legal_model] def cpressArt36R0Mapping : LegalModel.EnumerationMapping cpressArt36R0Model :=
-  cpressArt36R0Model.mapSingle "图书出版者经作者许可，可以对作品修改、删节"
+  cpressArt36R0Model.mapSingleExplicit "图书出版者经作者许可，可以对作品修改、删节" [.art36_r0]
 
 @[norm_projection] def cpressArt36R0Projection : LegalModel.EnumerationProjection cpressArt36R0Model :=
   cpressArt36R0Mapping.statement .permission "图书出版者"
@@ -289,7 +290,7 @@ example :
     [.art36_r1]
 
 @[legal_model] def cpressArt36R1Mapping : LegalModel.EnumerationMapping cpressArt36R1Model :=
-  cpressArt36R1Model.mapSingle "报社、期刊社可以对作品作文字性修改、删节"
+  cpressArt36R1Model.mapSingleExplicit "报社、期刊社可以对作品作文字性修改、删节" [.art36_r1]
 
 @[norm_projection] def cpressArt36R1Projection : LegalModel.EnumerationProjection cpressArt36R1Model :=
   cpressArt36R1Mapping.statement .permission "报社、期刊社"
@@ -304,7 +305,7 @@ example :
     [.art36_r2]
 
 @[legal_model] def cpressArt36R2Mapping : LegalModel.EnumerationMapping cpressArt36R2Model :=
-  cpressArt36R2Model.mapSingle "对内容的修改，应当经作者许可"
+  cpressArt36R2Model.mapSingleExplicit "对内容的修改，应当经作者许可" [.art36_r2]
 
 @[norm_projection] def cpressArt36R2Projection : LegalModel.EnumerationProjection cpressArt36R2Model :=
   cpressArt36R2Mapping.statement .duty "报社、期刊社"

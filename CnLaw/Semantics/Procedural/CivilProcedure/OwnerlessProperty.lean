@@ -238,7 +238,7 @@ theorem heir_awaits_review :
     [.art186_r0]
 
 @[legal_model] def cpopArt186R0Mapping : LegalModel.EnumerationMapping cpopArt186R0Model :=
-  cpopArt186R0Model.mapSingle "人民法院在依照本章程序审理案件的过程中，发现本案属于民事权益争议的，应当裁定终结特别程序，并告知利害关系人可以另行起诉"
+  cpopArt186R0Model.mapSingleExplicit "人民法院在依照本章程序审理案件的过程中，发现本案属于民事权益争议的，应当裁定终结特别程序，并告知利害关系人可以另行起诉" [.art186_r0]
 
 @[norm_projection] def cpopArt186R0Projection : LegalModel.EnumerationProjection cpopArt186R0Model :=
   cpopArt186R0Mapping.statement .duty "人民法院"
@@ -254,7 +254,7 @@ theorem heir_awaits_review :
     [.art202_r0]
 
 @[legal_model] def cpopArt202R0Mapping : LegalModel.EnumerationMapping cpopArt202R0Model :=
-  cpopArt202R0Model.mapSingle "申请认定财产无主，由公民、法人或者其他组织向财产所在地基层人民法院提出"
+  cpopArt202R0Model.mapSingleExplicit "申请认定财产无主，由公民、法人或者其他组织向财产所在地基层人民法院提出" [.art202_r0]
 
 @[norm_projection] def cpopArt202R0Projection : LegalModel.EnumerationProjection cpopArt202R0Model :=
   cpopArt202R0Mapping.statement .procedure "公民、法人或者其他组织"
@@ -269,7 +269,7 @@ theorem heir_awaits_review :
     [.art202_r1]
 
 @[legal_model] def cpopArt202R1Mapping : LegalModel.EnumerationMapping cpopArt202R1Model :=
-  cpopArt202R1Model.mapSingle "申请书应当写明财产的种类、数量以及要求认定财产无主的根据"
+  cpopArt202R1Model.mapSingleExplicit "申请书应当写明财产的种类、数量以及要求认定财产无主的根据" [.art202_r1]
 
 @[norm_projection] def cpopArt202R1Projection : LegalModel.EnumerationProjection cpopArt202R1Model :=
   cpopArt202R1Mapping.statement .duty "申请人"
@@ -284,7 +284,7 @@ theorem heir_awaits_review :
     [.art203_r0]
 
 @[legal_model] def cpopArt203R0Mapping : LegalModel.EnumerationMapping cpopArt203R0Model :=
-  cpopArt203R0Model.mapSingle "人民法院受理申请后，经审查核实，应当发出财产认领公告。公告满一年无人认领的，判决认定财产无主，收归国家或者集体所有"
+  cpopArt203R0Model.mapSingleExplicit "人民法院受理申请后，经审查核实，应当发出财产认领公告。公告满一年无人认领的，判决认定财产无主，收归国家或者集体所有" [.art203_r0]
 
 @[norm_projection] def cpopArt203R0Projection : LegalModel.EnumerationProjection cpopArt203R0Model :=
   cpopArt203R0Mapping.statement .procedure "人民法院"
@@ -301,7 +301,8 @@ theorem heir_awaits_review :
     [.art204_r0]
 
 @[legal_model] def cpopArt204R0Mapping : LegalModel.EnumerationMapping cpopArt204R0Model :=
-  cpopArt204R0Model.mapSingle "判决认定财产无主后，原财产所有人或者继承人出现，在民法典规定的诉讼时效期间可以对财产提出请求，人民法院审查属实后，应当作出新判决，撤销原判决"
+  cpopArt204R0Model.mapSingleExplicit "判决认定财产无主后，原财产所有人或者继承人出现，在民法典规定的诉讼时效期间可以对财产提出请求，人民法院审查属实后，应当作出新判决，撤销原判决"
+  [.art204_r0]
 
 @[norm_projection] def cpopArt204R0Projection : LegalModel.EnumerationProjection cpopArt204R0Model :=
   cpopArt204R0Mapping.statement .duty "人民法院"

@@ -410,7 +410,8 @@ example :
     [.art18_u0]
 
 @[legal_model] def cownArt18U0Mapping : LegalModel.EnumerationMapping cownArt18U0Model :=
-  cownArt18U0Model.mapSingle "主要是利用法人或者非法人组织的物质技术条件创作，并由法人或者非法人组织承担责任的工程设计图、产品设计图、地图、示意图、计算机软件等职务作品"
+  cownArt18U0Model.mapSingleExplicit "主要是利用法人或者非法人组织的物质技术条件创作，并由法人或者非法人组织承担责任的工程设计图、产品设计图、地图、示意图、计算机软件等职务作品"
+  [.art18_u0]
 
 @[legal_model] def cownArt18U1Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 18 "2.2"
@@ -420,7 +421,7 @@ example :
     [.art18_u1]
 
 @[legal_model] def cownArt18U1Mapping : LegalModel.EnumerationMapping cownArt18U1Model :=
-  cownArt18U1Model.mapSingle "报社、期刊社、通讯社、广播电台、电视台的工作人员创作的职务作品"
+  cownArt18U1Model.mapSingleExplicit "报社、期刊社、通讯社、广播电台、电视台的工作人员创作的职务作品" [.art18_u1]
 
 @[legal_model] def cownArt18U2Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 18 "2.3"
@@ -430,7 +431,7 @@ example :
     [.art18_u2]
 
 @[legal_model] def cownArt18U2Mapping : LegalModel.EnumerationMapping cownArt18U2Model :=
-  cownArt18U2Model.mapSingle "法律、行政法规规定或者合同约定著作权由法人或者非法人组织享有的职务作品"
+  cownArt18U2Model.mapSingleExplicit "法律、行政法规规定或者合同约定著作权由法人或者非法人组织享有的职务作品" [.art18_u2]
 
 @[legal_model] def cownArt18U3Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 18 "2"
@@ -440,7 +441,7 @@ example :
     [.art18_u3]
 
 @[legal_model] def cownArt18U3Mapping : LegalModel.EnumerationMapping cownArt18U3Model :=
-  cownArt18U3Model.mapSingle "有下列情形之一的职务作品"
+  cownArt18U3Model.mapSingleExplicit "有下列情形之一的职务作品" [.art18_u3]
 
 @[legal_model] def cownArt18R0Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 18 "1"
@@ -450,7 +451,7 @@ example :
     [.art18_r0]
 
 @[legal_model] def cownArt18R0Mapping : LegalModel.EnumerationMapping cownArt18R0Model :=
-  cownArt18R0Model.mapSingle "自然人为完成法人或者非法人组织工作任务所创作的作品是职务作品"
+  cownArt18R0Model.mapSingleExplicit "自然人为完成法人或者非法人组织工作任务所创作的作品是职务作品" [.art18_r0]
 
 @[norm_projection] def cownArt18R0Projection : LegalModel.EnumerationProjection cownArt18R0Model :=
   cownArt18R0Mapping.statement .composition "自然人"
@@ -466,7 +467,7 @@ example :
     [.art18_r1]
 
 @[legal_model] def cownArt18R1Mapping : LegalModel.EnumerationMapping cownArt18R1Model :=
-  cownArt18R1Model.mapSingle "除本条第二款的规定以外，著作权由作者享有"
+  cownArt18R1Model.mapSingleExplicit "除本条第二款的规定以外，著作权由作者享有" [.art18_r1]
 
 @[norm_projection] def cownArt18R1Projection : LegalModel.EnumerationProjection cownArt18R1Model :=
   cownArt18R1Mapping.statement .right "作者"
@@ -483,7 +484,7 @@ example :
     [.art18_r2]
 
 @[legal_model] def cownArt18R2Mapping : LegalModel.EnumerationMapping cownArt18R2Model :=
-  cownArt18R2Model.mapSingle "但法人或者非法人组织有权在其业务范围内优先使用"
+  cownArt18R2Model.mapSingleExplicit "但法人或者非法人组织有权在其业务范围内优先使用" [.art18_r2]
 
 @[norm_projection] def cownArt18R2Projection : LegalModel.EnumerationProjection cownArt18R2Model :=
   cownArt18R2Mapping.statement .right "法人或者非法人组织"
@@ -500,7 +501,7 @@ example :
     [.art18_r3]
 
 @[legal_model] def cownArt18R3Mapping : LegalModel.EnumerationMapping cownArt18R3Model :=
-  cownArt18R3Model.mapSingle "作品完成两年内，未经单位同意，作者不得许可第三人以与单位使用的相同方式使用该作品"
+  cownArt18R3Model.mapSingleExplicit "作品完成两年内，未经单位同意，作者不得许可第三人以与单位使用的相同方式使用该作品" [.art18_r3]
 
 @[norm_projection] def cownArt18R3Projection : LegalModel.EnumerationProjection cownArt18R3Model :=
   cownArt18R3Mapping.statement .prohibition "作者"
@@ -517,7 +518,7 @@ example :
     [.art18_r4]
 
 @[legal_model] def cownArt18R4Mapping : LegalModel.EnumerationMapping cownArt18R4Model :=
-  cownArt18R4Model.mapSingle "作者享有署名权"
+  cownArt18R4Model.mapSingleExplicit "作者享有署名权" [.art18_r4]
 
 @[norm_projection] def cownArt18R4Projection : LegalModel.EnumerationProjection cownArt18R4Model :=
   cownArt18R4Mapping.statement .right "作者"
@@ -533,7 +534,7 @@ example :
     [.art18_r5]
 
 @[legal_model] def cownArt18R5Mapping : LegalModel.EnumerationMapping cownArt18R5Model :=
-  cownArt18R5Model.mapSingle "著作权的其他权利由法人或者非法人组织享有"
+  cownArt18R5Model.mapSingleExplicit "著作权的其他权利由法人或者非法人组织享有" [.art18_r5]
 
 @[norm_projection] def cownArt18R5Projection : LegalModel.EnumerationProjection cownArt18R5Model :=
   cownArt18R5Mapping.statement .right "法人或者非法人组织"
@@ -549,7 +550,7 @@ example :
     [.art18_r6]
 
 @[legal_model] def cownArt18R6Mapping : LegalModel.EnumerationMapping cownArt18R6Model :=
-  cownArt18R6Model.mapSingle "法人或者非法人组织可以给予作者奖励"
+  cownArt18R6Model.mapSingleExplicit "法人或者非法人组织可以给予作者奖励" [.art18_r6]
 
 @[norm_projection] def cownArt18R6Projection : LegalModel.EnumerationProjection cownArt18R6Model :=
   cownArt18R6Mapping.statement .permission "法人或者非法人组织"
@@ -565,7 +566,7 @@ example :
     [.art19_r0]
 
 @[legal_model] def cownArt19R0Mapping : LegalModel.EnumerationMapping cownArt19R0Model :=
-  cownArt19R0Model.mapSingle "受委托创作的作品，著作权的归属由委托人和受托人通过合同约定"
+  cownArt19R0Model.mapSingleExplicit "受委托创作的作品，著作权的归属由委托人和受托人通过合同约定" [.art19_r0]
 
 @[norm_projection] def cownArt19R0Projection : LegalModel.EnumerationProjection cownArt19R0Model :=
   cownArt19R0Mapping.statement .procedure "委托人和受托人"
@@ -581,7 +582,7 @@ example :
     [.art19_r1]
 
 @[legal_model] def cownArt19R1Mapping : LegalModel.EnumerationMapping cownArt19R1Model :=
-  cownArt19R1Model.mapSingle "合同未作明确约定或者没有订立合同的，著作权属于受托人"
+  cownArt19R1Model.mapSingleExplicit "合同未作明确约定或者没有订立合同的，著作权属于受托人" [.art19_r1]
 
 @[norm_projection] def cownArt19R1Projection : LegalModel.EnumerationProjection cownArt19R1Model :=
   cownArt19R1Mapping.statement .right "受托人"
@@ -597,7 +598,7 @@ example :
     [.art20_r0]
 
 @[legal_model] def cownArt20R0Mapping : LegalModel.EnumerationMapping cownArt20R0Model :=
-  cownArt20R0Model.mapSingle "作品原件所有权的转移，不改变作品著作权的归属"
+  cownArt20R0Model.mapSingleExplicit "作品原件所有权的转移，不改变作品著作权的归属" [.art20_r0]
 
 @[norm_projection] def cownArt20R0Projection : LegalModel.EnumerationProjection cownArt20R0Model :=
   cownArt20R0Mapping.statement .other "作品原件所有权人"
@@ -613,7 +614,7 @@ example :
     [.art20_r1]
 
 @[legal_model] def cownArt20R1Mapping : LegalModel.EnumerationMapping cownArt20R1Model :=
-  cownArt20R1Model.mapSingle "但美术、摄影作品原件的展览权由原件所有人享有"
+  cownArt20R1Model.mapSingleExplicit "但美术、摄影作品原件的展览权由原件所有人享有" [.art20_r1]
 
 @[norm_projection] def cownArt20R1Projection : LegalModel.EnumerationProjection cownArt20R1Model :=
   cownArt20R1Mapping.statement .right "美术、摄影作品原件所有人"
@@ -629,7 +630,7 @@ example :
     [.art20_r2]
 
 @[legal_model] def cownArt20R2Mapping : LegalModel.EnumerationMapping cownArt20R2Model :=
-  cownArt20R2Model.mapSingle "作者将未发表的美术、摄影作品的原件所有权转让给他人，受让人展览该原件不构成对作者发表权的侵犯"
+  cownArt20R2Model.mapSingleExplicit "作者将未发表的美术、摄影作品的原件所有权转让给他人，受让人展览该原件不构成对作者发表权的侵犯" [.art20_r2]
 
 @[norm_projection] def cownArt20R2Projection : LegalModel.EnumerationProjection cownArt20R2Model :=
   cownArt20R2Mapping.statement .exemption "受让人"
@@ -645,7 +646,7 @@ example :
     [.art24_r0]
 
 @[legal_model] def cownArt24R0Mapping : LegalModel.EnumerationMapping cownArt24R0Model :=
-  cownArt24R0Model.mapSingle "在下列情况下使用作品，可以不经著作权人许可，不向其支付报酬"
+  cownArt24R0Model.mapSingleExplicit "在下列情况下使用作品，可以不经著作权人许可，不向其支付报酬" [.art24_r0]
 
 @[norm_projection] def cownArt24R0Projection : LegalModel.EnumerationProjection cownArt24R0Model :=
   cownArt24R0Mapping.statement .exemption "使用作品的人"
@@ -661,7 +662,7 @@ example :
     [.art24_r1]
 
 @[legal_model] def cownArt24R1Mapping : LegalModel.EnumerationMapping cownArt24R1Model :=
-  cownArt24R1Model.mapSingle "但应当指明作者姓名或者名称、作品名称，并且不得影响该作品的正常使用，也不得不合理地损害著作权人的合法权益"
+  cownArt24R1Model.mapSingleExplicit "但应当指明作者姓名或者名称、作品名称，并且不得影响该作品的正常使用，也不得不合理地损害著作权人的合法权益" [.art24_r1]
 
 @[norm_projection] def cownArt24R1Projection : LegalModel.EnumerationProjection cownArt24R1Model :=
   cownArt24R1Mapping.statement .duty "使用作品的人"
@@ -677,7 +678,7 @@ example :
     [.art24_r2]
 
 @[legal_model] def cownArt24R2Mapping : LegalModel.EnumerationMapping cownArt24R2Model :=
-  cownArt24R2Model.mapSingle "（一）为个人学习、研究或者欣赏，使用他人已经发表的作品"
+  cownArt24R2Model.mapSingleExplicit "（一）为个人学习、研究或者欣赏，使用他人已经发表的作品" [.art24_r2]
 
 @[norm_projection] def cownArt24R2Projection : LegalModel.EnumerationProjection cownArt24R2Model :=
   cownArt24R2Mapping.statement .exemption "使用作品的人"
@@ -693,7 +694,7 @@ example :
     [.art24_r3]
 
 @[legal_model] def cownArt24R3Mapping : LegalModel.EnumerationMapping cownArt24R3Model :=
-  cownArt24R3Model.mapSingle "（二）为介绍、评论某一作品或者说明某一问题，在作品中适当引用他人已经发表的作品"
+  cownArt24R3Model.mapSingleExplicit "（二）为介绍、评论某一作品或者说明某一问题，在作品中适当引用他人已经发表的作品" [.art24_r3]
 
 @[norm_projection] def cownArt24R3Projection : LegalModel.EnumerationProjection cownArt24R3Model :=
   cownArt24R3Mapping.statement .exemption "使用作品的人"
@@ -709,7 +710,7 @@ example :
     [.art24_r4]
 
 @[legal_model] def cownArt24R4Mapping : LegalModel.EnumerationMapping cownArt24R4Model :=
-  cownArt24R4Model.mapSingle "（三）为报道新闻，在报纸、期刊、广播电台、电视台等媒体中不可避免地再现或者引用已经发表的作品"
+  cownArt24R4Model.mapSingleExplicit "（三）为报道新闻，在报纸、期刊、广播电台、电视台等媒体中不可避免地再现或者引用已经发表的作品" [.art24_r4]
 
 @[norm_projection] def cownArt24R4Projection : LegalModel.EnumerationProjection cownArt24R4Model :=
   cownArt24R4Mapping.statement .exemption "报纸、期刊、广播电台、电视台等媒体"
@@ -725,7 +726,8 @@ example :
     [.art24_r5]
 
 @[legal_model] def cownArt24R5Mapping : LegalModel.EnumerationMapping cownArt24R5Model :=
-  cownArt24R5Model.mapSingle "（四）报纸、期刊、广播电台、电视台等媒体刊登或者播放其他报纸、期刊、广播电台、电视台等媒体已经发表的关于政治、经济、宗教问题的时事性文章，但著作权人声明不许刊登、播放的除外"
+  cownArt24R5Model.mapSingleExplicit "（四）报纸、期刊、广播电台、电视台等媒体刊登或者播放其他报纸、期刊、广播电台、电视台等媒体已经发表的关于政治、经济、宗教问题的时事性文章，但著作权人声明不许刊登、播放的除外"
+  [.art24_r5]
 
 @[norm_projection] def cownArt24R5Projection : LegalModel.EnumerationProjection cownArt24R5Model :=
   cownArt24R5Mapping.statement .exemption "报纸、期刊、广播电台、电视台等媒体"
@@ -742,7 +744,7 @@ example :
     [.art24_r6]
 
 @[legal_model] def cownArt24R6Mapping : LegalModel.EnumerationMapping cownArt24R6Model :=
-  cownArt24R6Model.mapSingle "（五）报纸、期刊、广播电台、电视台等媒体刊登或者播放在公众集会上发表的讲话，但作者声明不许刊登、播放的除外"
+  cownArt24R6Model.mapSingleExplicit "（五）报纸、期刊、广播电台、电视台等媒体刊登或者播放在公众集会上发表的讲话，但作者声明不许刊登、播放的除外" [.art24_r6]
 
 @[norm_projection] def cownArt24R6Projection : LegalModel.EnumerationProjection cownArt24R6Model :=
   cownArt24R6Mapping.statement .exemption "报纸、期刊、广播电台、电视台等媒体"
@@ -759,7 +761,7 @@ example :
     [.art24_r7]
 
 @[legal_model] def cownArt24R7Mapping : LegalModel.EnumerationMapping cownArt24R7Model :=
-  cownArt24R7Model.mapSingle "（六）为学校课堂教学或者科学研究，翻译、改编、汇编、播放或者少量复制已经发表的作品，供教学或者科研人员使用，但不得出版发行"
+  cownArt24R7Model.mapSingleExplicit "（六）为学校课堂教学或者科学研究，翻译、改编、汇编、播放或者少量复制已经发表的作品，供教学或者科研人员使用，但不得出版发行" [.art24_r7]
 
 @[norm_projection] def cownArt24R7Projection : LegalModel.EnumerationProjection cownArt24R7Model :=
   cownArt24R7Mapping.statement .exemption "学校课堂教学或者科学研究人员"
@@ -776,7 +778,7 @@ example :
     [.art24_r8]
 
 @[legal_model] def cownArt24R8Mapping : LegalModel.EnumerationMapping cownArt24R8Model :=
-  cownArt24R8Model.mapSingle "（七）国家机关为执行公务在合理范围内使用已经发表的作品"
+  cownArt24R8Model.mapSingleExplicit "（七）国家机关为执行公务在合理范围内使用已经发表的作品" [.art24_r8]
 
 @[norm_projection] def cownArt24R8Projection : LegalModel.EnumerationProjection cownArt24R8Model :=
   cownArt24R8Mapping.statement .exemption "国家机关"
@@ -792,7 +794,7 @@ example :
     [.art24_r9]
 
 @[legal_model] def cownArt24R9Mapping : LegalModel.EnumerationMapping cownArt24R9Model :=
-  cownArt24R9Model.mapSingle "（八）图书馆、档案馆、纪念馆、博物馆、美术馆、文化馆等为陈列或者保存版本的需要，复制本馆收藏的作品"
+  cownArt24R9Model.mapSingleExplicit "（八）图书馆、档案馆、纪念馆、博物馆、美术馆、文化馆等为陈列或者保存版本的需要，复制本馆收藏的作品" [.art24_r9]
 
 @[norm_projection] def cownArt24R9Projection : LegalModel.EnumerationProjection cownArt24R9Model :=
   cownArt24R9Mapping.statement .exemption "图书馆、档案馆、纪念馆、博物馆、美术馆、文化馆等"
@@ -808,7 +810,7 @@ example :
     [.art24_r10]
 
 @[legal_model] def cownArt24R10Mapping : LegalModel.EnumerationMapping cownArt24R10Model :=
-  cownArt24R10Model.mapSingle "（九）免费表演已经发表的作品，该表演未向公众收取费用，也未向表演者支付报酬，且不以营利为目的"
+  cownArt24R10Model.mapSingleExplicit "（九）免费表演已经发表的作品，该表演未向公众收取费用，也未向表演者支付报酬，且不以营利为目的" [.art24_r10]
 
 @[norm_projection] def cownArt24R10Projection : LegalModel.EnumerationProjection cownArt24R10Model :=
   cownArt24R10Mapping.statement .exemption "表演者"
@@ -824,7 +826,7 @@ example :
     [.art24_r11]
 
 @[legal_model] def cownArt24R11Mapping : LegalModel.EnumerationMapping cownArt24R11Model :=
-  cownArt24R11Model.mapSingle "（十）对设置或者陈列在公共场所的艺术作品进行临摹、绘画、摄影、录像"
+  cownArt24R11Model.mapSingleExplicit "（十）对设置或者陈列在公共场所的艺术作品进行临摹、绘画、摄影、录像" [.art24_r11]
 
 @[norm_projection] def cownArt24R11Projection : LegalModel.EnumerationProjection cownArt24R11Model :=
   cownArt24R11Mapping.statement .exemption "使用作品的人"
@@ -840,7 +842,7 @@ example :
     [.art24_r12]
 
 @[legal_model] def cownArt24R12Mapping : LegalModel.EnumerationMapping cownArt24R12Model :=
-  cownArt24R12Model.mapSingle "（十一）将中国公民、法人或者非法人组织已经发表的以国家通用语言文字创作的作品翻译成少数民族语言文字作品在国内出版发行"
+  cownArt24R12Model.mapSingleExplicit "（十一）将中国公民、法人或者非法人组织已经发表的以国家通用语言文字创作的作品翻译成少数民族语言文字作品在国内出版发行" [.art24_r12]
 
 @[norm_projection] def cownArt24R12Projection : LegalModel.EnumerationProjection cownArt24R12Model :=
   cownArt24R12Mapping.statement .exemption "翻译者"
@@ -856,7 +858,7 @@ example :
     [.art24_r13]
 
 @[legal_model] def cownArt24R13Mapping : LegalModel.EnumerationMapping cownArt24R13Model :=
-  cownArt24R13Model.mapSingle "（十二）以阅读障碍者能够感知的无障碍方式向其提供已经发表的作品"
+  cownArt24R13Model.mapSingleExplicit "（十二）以阅读障碍者能够感知的无障碍方式向其提供已经发表的作品" [.art24_r13]
 
 @[norm_projection] def cownArt24R13Projection : LegalModel.EnumerationProjection cownArt24R13Model :=
   cownArt24R13Mapping.statement .exemption "提供无障碍方式的人"
@@ -872,7 +874,7 @@ example :
     [.art24_r14]
 
 @[legal_model] def cownArt24R14Mapping : LegalModel.EnumerationMapping cownArt24R14Model :=
-  cownArt24R14Model.mapSingle "（十三）法律、行政法规规定的其他情形"
+  cownArt24R14Model.mapSingleExplicit "（十三）法律、行政法规规定的其他情形" [.art24_r14]
 
 @[norm_projection] def cownArt24R14Projection : LegalModel.EnumerationProjection cownArt24R14Model :=
   cownArt24R14Mapping.statement .exemption "使用作品的人"
@@ -888,7 +890,7 @@ example :
     [.art24_r15]
 
 @[legal_model] def cownArt24R15Mapping : LegalModel.EnumerationMapping cownArt24R15Model :=
-  cownArt24R15Model.mapSingle "前款规定适用于对与著作权有关的权利的限制"
+  cownArt24R15Model.mapSingleExplicit "前款规定适用于对与著作权有关的权利的限制" [.art24_r15]
 
 @[norm_projection] def cownArt24R15Projection : LegalModel.EnumerationProjection cownArt24R15Model :=
   cownArt24R15Mapping.statement .other "与著作权有关的权利人"
@@ -904,7 +906,7 @@ example :
     [.art42_r0]
 
 @[legal_model] def cownArt42R0Mapping : LegalModel.EnumerationMapping cownArt42R0Model :=
-  cownArt42R0Model.mapSingle "录音录像制作者使用他人作品制作录音录像制品，应当取得著作权人许可，并支付报酬"
+  cownArt42R0Model.mapSingleExplicit "录音录像制作者使用他人作品制作录音录像制品，应当取得著作权人许可，并支付报酬" [.art42_r0]
 
 @[norm_projection] def cownArt42R0Projection : LegalModel.EnumerationProjection cownArt42R0Model :=
   cownArt42R0Mapping.statement .duty "录音录像制作者"
@@ -920,7 +922,8 @@ example :
     [.art42_r1]
 
 @[legal_model] def cownArt42R1Mapping : LegalModel.EnumerationMapping cownArt42R1Model :=
-  cownArt42R1Model.mapSingle "录音制作者使用他人已经合法录制为录音制品的音乐作品制作录音制品，可以不经著作权人许可，但应当按照规定支付报酬；著作权人声明不许使用的不得使用"
+  cownArt42R1Model.mapSingleExplicit "录音制作者使用他人已经合法录制为录音制品的音乐作品制作录音制品，可以不经著作权人许可，但应当按照规定支付报酬；著作权人声明不许使用的不得使用"
+  [.art42_r1]
 
 @[norm_projection] def cownArt42R1Projection : LegalModel.EnumerationProjection cownArt42R1Model :=
   cownArt42R1Mapping.statement .permission "录音制作者"
@@ -937,7 +940,7 @@ example :
     [.art46_r0]
 
 @[legal_model] def cownArt46R0Mapping : LegalModel.EnumerationMapping cownArt46R0Model :=
-  cownArt46R0Model.mapSingle "广播电台、电视台播放他人未发表的作品，应当取得著作权人许可，并支付报酬"
+  cownArt46R0Model.mapSingleExplicit "广播电台、电视台播放他人未发表的作品，应当取得著作权人许可，并支付报酬" [.art46_r0]
 
 @[norm_projection] def cownArt46R0Projection : LegalModel.EnumerationProjection cownArt46R0Model :=
   cownArt46R0Mapping.statement .duty "广播电台、电视台"
@@ -953,7 +956,7 @@ example :
     [.art46_r1]
 
 @[legal_model] def cownArt46R1Mapping : LegalModel.EnumerationMapping cownArt46R1Model :=
-  cownArt46R1Model.mapSingle "广播电台、电视台播放他人已发表的作品，可以不经著作权人许可，但应当按照规定支付报酬"
+  cownArt46R1Model.mapSingleExplicit "广播电台、电视台播放他人已发表的作品，可以不经著作权人许可，但应当按照规定支付报酬" [.art46_r1]
 
 @[norm_projection] def cownArt46R1Projection : LegalModel.EnumerationProjection cownArt46R1Model :=
   cownArt46R1Mapping.statement .permission "广播电台、电视台"

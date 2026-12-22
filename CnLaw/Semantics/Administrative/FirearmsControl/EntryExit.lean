@@ -1040,7 +1040,7 @@ example :
     [.art28_u0]
 
 @[legal_model] def eeArt28U0Mapping : LegalModel.EnumerationMapping eeArt28U0Model :=
-  eeArt28U0Model.mapSingle "国家对枪支实行查验制度"
+  eeArt28U0Model.mapSingleExplicit "国家对枪支实行查验制度" [.art28_u0]
 
 @[legal_model] def eeArt28R0Model : LegalModel (List EntryExitNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_030", "2015-04-24"⟩ 28 "1"
@@ -1050,7 +1050,7 @@ example :
     [.art28_r0]
 
 @[legal_model] def eeArt28R0Mapping : LegalModel.EnumerationMapping eeArt28R0Model :=
-  eeArt28R0Model.mapSingle "持有枪支的单位和个人，应当在公安机关指定的时间、地点接受查验"
+  eeArt28R0Model.mapSingleExplicit "持有枪支的单位和个人，应当在公安机关指定的时间、地点接受查验" [.art28_r0]
 
 @[norm_projection] def eeArt28R0Projection : LegalModel.EnumerationProjection eeArt28R0Model :=
   eeArt28R0Mapping.statement .duty "持有枪支的单位和个人"
@@ -1066,7 +1066,7 @@ example :
     [.art28_r1]
 
 @[legal_model] def eeArt28R1Mapping : LegalModel.EnumerationMapping eeArt28R1Model :=
-  eeArt28R1Model.mapSingle "公安机关在查验时，必须严格审查持枪单位和个人是否符合本法规定的条件，检查枪支状况及使用情况"
+  eeArt28R1Model.mapSingleExplicit "公安机关在查验时，必须严格审查持枪单位和个人是否符合本法规定的条件，检查枪支状况及使用情况" [.art28_r1]
 
 @[norm_projection] def eeArt28R1Projection : LegalModel.EnumerationProjection eeArt28R1Model :=
   eeArt28R1Mapping.statement .duty "公安机关"
@@ -1082,7 +1082,7 @@ example :
     [.art28_r2]
 
 @[legal_model] def eeArt28R2Mapping : LegalModel.EnumerationMapping eeArt28R2Model :=
-  eeArt28R2Model.mapSingle "对违法使用枪支、不符合持枪条件或者枪支应当报废的，必须收缴枪支和持枪证件"
+  eeArt28R2Model.mapSingleExplicit "对违法使用枪支、不符合持枪条件或者枪支应当报废的，必须收缴枪支和持枪证件" [.art28_r2]
 
 @[norm_projection] def eeArt28R2Projection : LegalModel.EnumerationProjection eeArt28R2Model :=
   eeArt28R2Mapping.statement .authority "公安机关"
@@ -1098,7 +1098,7 @@ example :
     [.art28_r3]
 
 @[legal_model] def eeArt28R3Mapping : LegalModel.EnumerationMapping eeArt28R3Model :=
-  eeArt28R3Model.mapSingle "拒不接受查验的，枪支和持枪证件由公安机关收缴"
+  eeArt28R3Model.mapSingleExplicit "拒不接受查验的，枪支和持枪证件由公安机关收缴" [.art28_r3]
 
 @[norm_projection] def eeArt28R3Projection : LegalModel.EnumerationProjection eeArt28R3Model :=
   eeArt28R3Mapping.statement .authority "公安机关"
@@ -1114,7 +1114,7 @@ example :
     [.art29_u0]
 
 @[legal_model] def eeArt29U0Mapping : LegalModel.EnumerationMapping eeArt29U0Model :=
-  eeArt29U0Model.mapSingle "为了维护社会治安秩序的特殊需要"
+  eeArt29U0Model.mapSingleExplicit "为了维护社会治安秩序的特殊需要" [.art29_u0]
 
 @[legal_model] def eeArt29R0Model : LegalModel (List EntryExitNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_030", "2015-04-24"⟩ 29 "1"
@@ -1124,7 +1124,7 @@ example :
     [.art29_r0]
 
 @[legal_model] def eeArt29R0Mapping : LegalModel.EnumerationMapping eeArt29R0Model :=
-  eeArt29R0Model.mapSingle "经国务院公安部门批准，县级以上地方各级人民政府公安机关可以对局部地区合法配备、配置的枪支采取集中保管等特别管制措施"
+  eeArt29R0Model.mapSingleExplicit "经国务院公安部门批准，县级以上地方各级人民政府公安机关可以对局部地区合法配备、配置的枪支采取集中保管等特别管制措施" [.art29_r0]
 
 @[norm_projection] def eeArt29R0Projection : LegalModel.EnumerationProjection eeArt29R0Model :=
   eeArt29R0Mapping.statement .authority "县级以上地方各级人民政府公安机关"
@@ -1141,7 +1141,7 @@ example :
     [.art30_r0]
 
 @[legal_model] def eeArt30R0Mapping : LegalModel.EnumerationMapping eeArt30R0Model :=
-  eeArt30R0Model.mapSingle "任何单位或者个人未经许可，不得运输枪支"
+  eeArt30R0Model.mapSingleExplicit "任何单位或者个人未经许可，不得运输枪支" [.art30_r0]
 
 @[norm_projection] def eeArt30R0Projection : LegalModel.EnumerationProjection eeArt30R0Model :=
   eeArt30R0Mapping.statement .prohibition "任何单位或者个人"
@@ -1157,7 +1157,7 @@ example :
     [.art30_r1]
 
 @[legal_model] def eeArt30R1Mapping : LegalModel.EnumerationMapping eeArt30R1Model :=
-  eeArt30R1Model.mapSingle "需要运输枪支的，必须向公安机关如实申报运输枪支的品种、数量和运输的路线、方式，领取枪支运输许可证件"
+  eeArt30R1Model.mapSingleExplicit "需要运输枪支的，必须向公安机关如实申报运输枪支的品种、数量和运输的路线、方式，领取枪支运输许可证件" [.art30_r1]
 
 @[norm_projection] def eeArt30R1Projection : LegalModel.EnumerationProjection eeArt30R1Model :=
   eeArt30R1Mapping.statement .duty "需要运输枪支的单位或者个人"
@@ -1173,7 +1173,8 @@ example :
     [.art30_r2]
 
 @[legal_model] def eeArt30R2Mapping : LegalModel.EnumerationMapping eeArt30R2Model :=
-  eeArt30R2Model.mapSingle "在本省、自治区、直辖市内运输的，向运往地设区的市级人民政府公安机关申请领取枪支运输许可证件；跨省、自治区、直辖市运输的，向运往地省级人民政府公安机关申请领取枪支运输许可证件"
+  eeArt30R2Model.mapSingleExplicit "在本省、自治区、直辖市内运输的，向运往地设区的市级人民政府公安机关申请领取枪支运输许可证件；跨省、自治区、直辖市运输的，向运往地省级人民政府公安机关申请领取枪支运输许可证件"
+  [.art30_r2]
 
 @[norm_projection] def eeArt30R2Projection : LegalModel.EnumerationProjection eeArt30R2Model :=
   eeArt30R2Mapping.statement .procedure "需要运输枪支的单位或者个人"
@@ -1190,7 +1191,7 @@ example :
     [.art30_r3]
 
 @[legal_model] def eeArt30R3Mapping : LegalModel.EnumerationMapping eeArt30R3Model :=
-  eeArt30R3Model.mapSingle "没有枪支运输许可证件的，任何单位和个人都不得承运"
+  eeArt30R3Model.mapSingleExplicit "没有枪支运输许可证件的，任何单位和个人都不得承运" [.art30_r3]
 
 @[norm_projection] def eeArt30R3Projection : LegalModel.EnumerationProjection eeArt30R3Model :=
   eeArt30R3Mapping.statement .prohibition "任何单位和个人"
@@ -1206,7 +1207,7 @@ example :
     [.art30_r4]
 
 @[legal_model] def eeArt30R4Mapping : LegalModel.EnumerationMapping eeArt30R4Model :=
-  eeArt30R4Model.mapSingle "并应当立即报告所在地公安机关"
+  eeArt30R4Model.mapSingleExplicit "并应当立即报告所在地公安机关" [.art30_r4]
 
 @[norm_projection] def eeArt30R4Projection : LegalModel.EnumerationProjection eeArt30R4Model :=
   eeArt30R4Mapping.statement .duty "任何单位和个人"
@@ -1223,7 +1224,7 @@ example :
     [.art30_r5]
 
 @[legal_model] def eeArt30R5Mapping : LegalModel.EnumerationMapping eeArt30R5Model :=
-  eeArt30R5Model.mapSingle "公安机关对没有枪支运输许可证件或者没有按照枪支运输许可证件的规定运输枪支的，应当扣留运输的枪支"
+  eeArt30R5Model.mapSingleExplicit "公安机关对没有枪支运输许可证件或者没有按照枪支运输许可证件的规定运输枪支的，应当扣留运输的枪支" [.art30_r5]
 
 @[norm_projection] def eeArt30R5Projection : LegalModel.EnumerationProjection eeArt30R5Model :=
   eeArt30R5Mapping.statement .authority "公安机关"
@@ -1239,7 +1240,7 @@ example :
     [.art31_r0]
 
 @[legal_model] def eeArt31R0Mapping : LegalModel.EnumerationMapping eeArt31R0Model :=
-  eeArt31R0Model.mapSingle "运输枪支必须依照规定使用安全可靠的封闭式运输设备，由专人押运"
+  eeArt31R0Model.mapSingleExplicit "运输枪支必须依照规定使用安全可靠的封闭式运输设备，由专人押运" [.art31_r0]
 
 @[norm_projection] def eeArt31R0Projection : LegalModel.EnumerationProjection eeArt31R0Model :=
   eeArt31R0Mapping.statement .duty "运输枪支的单位或者个人"
@@ -1255,7 +1256,7 @@ example :
     [.art31_r1]
 
 @[legal_model] def eeArt31R1Mapping : LegalModel.EnumerationMapping eeArt31R1Model :=
-  eeArt31R1Model.mapSingle "途中停留住宿的，必须报告当地公安机关"
+  eeArt31R1Model.mapSingleExplicit "途中停留住宿的，必须报告当地公安机关" [.art31_r1]
 
 @[norm_projection] def eeArt31R1Projection : LegalModel.EnumerationProjection eeArt31R1Model :=
   eeArt31R1Mapping.statement .duty "运输枪支的单位或者个人"
@@ -1271,7 +1272,7 @@ example :
     [.art31_r2]
 
 @[legal_model] def eeArt31R2Mapping : LegalModel.EnumerationMapping eeArt31R2Model :=
-  eeArt31R2Model.mapSingle "运输枪支、弹药必须依照规定分开运输"
+  eeArt31R2Model.mapSingleExplicit "运输枪支、弹药必须依照规定分开运输" [.art31_r2]
 
 @[norm_projection] def eeArt31R2Projection : LegalModel.EnumerationProjection eeArt31R2Model :=
   eeArt31R2Mapping.statement .duty "运输枪支、弹药的单位或者个人"
@@ -1287,7 +1288,7 @@ example :
     [.art32_r0]
 
 @[legal_model] def eeArt32R0Mapping : LegalModel.EnumerationMapping eeArt32R0Model :=
-  eeArt32R0Model.mapSingle "严禁邮寄枪支，或者在邮寄的物品中夹带枪支"
+  eeArt32R0Model.mapSingleExplicit "严禁邮寄枪支，或者在邮寄的物品中夹带枪支" [.art32_r0]
 
 @[norm_projection] def eeArt32R0Projection : LegalModel.EnumerationProjection eeArt32R0Model :=
   eeArt32R0Mapping.statement .prohibition "任何单位或者个人"
@@ -1302,7 +1303,7 @@ example :
     [.art33_u0]
 
 @[legal_model] def eeArt33U0Mapping : LegalModel.EnumerationMapping eeArt33U0Model :=
-  eeArt33U0Model.mapSingle "国家严格管理枪支的入境和出境"
+  eeArt33U0Model.mapSingleExplicit "国家严格管理枪支的入境和出境" [.art33_u0]
 
 @[legal_model] def eeArt33R0Model : LegalModel (List EntryExitNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_030", "2015-04-24"⟩ 33 "1"
@@ -1312,7 +1313,7 @@ example :
     [.art33_r0]
 
 @[legal_model] def eeArt33R0Mapping : LegalModel.EnumerationMapping eeArt33R0Model :=
-  eeArt33R0Model.mapSingle "任何单位或者个人未经许可，不得私自携带枪支入境、出境"
+  eeArt33R0Model.mapSingleExplicit "任何单位或者个人未经许可，不得私自携带枪支入境、出境" [.art33_r0]
 
 @[norm_projection] def eeArt33R0Projection : LegalModel.EnumerationProjection eeArt33R0Model :=
   eeArt33R0Mapping.statement .prohibition "任何单位或者个人"
@@ -1328,7 +1329,7 @@ example :
     [.art34_r0]
 
 @[legal_model] def eeArt34R0Mapping : LegalModel.EnumerationMapping eeArt34R0Model :=
-  eeArt34R0Model.mapSingle "外国驻华外交代表机构、领事机构的人员携带枪支入境，必须事先报经中华人民共和国外交部批准"
+  eeArt34R0Model.mapSingleExplicit "外国驻华外交代表机构、领事机构的人员携带枪支入境，必须事先报经中华人民共和国外交部批准" [.art34_r0]
 
 @[norm_projection] def eeArt34R0Projection : LegalModel.EnumerationProjection eeArt34R0Model :=
   eeArt34R0Mapping.statement .duty "外国驻华外交代表机构、领事机构的人员"
@@ -1345,7 +1346,7 @@ example :
     [.art34_r1]
 
 @[legal_model] def eeArt34R1Mapping : LegalModel.EnumerationMapping eeArt34R1Model :=
-  eeArt34R1Model.mapSingle "携带枪支出境，应当事先照会中华人民共和国外交部，办理有关手续"
+  eeArt34R1Model.mapSingleExplicit "携带枪支出境，应当事先照会中华人民共和国外交部，办理有关手续" [.art34_r1]
 
 @[norm_projection] def eeArt34R1Projection : LegalModel.EnumerationProjection eeArt34R1Model :=
   eeArt34R1Mapping.statement .duty "外国驻华外交代表机构、领事机构的人员"
@@ -1362,7 +1363,7 @@ example :
     [.art34_r2]
 
 @[legal_model] def eeArt34R2Mapping : LegalModel.EnumerationMapping eeArt34R2Model :=
-  eeArt34R2Model.mapSingle "依照前款规定携带入境的枪支，不得携带出所在的驻华机构"
+  eeArt34R2Model.mapSingleExplicit "依照前款规定携带入境的枪支，不得携带出所在的驻华机构" [.art34_r2]
 
 @[norm_projection] def eeArt34R2Projection : LegalModel.EnumerationProjection eeArt34R2Model :=
   eeArt34R2Mapping.statement .prohibition "外国驻华外交代表机构、领事机构的人员"
@@ -1377,7 +1378,8 @@ example :
     [.art35_r0]
 
 @[legal_model] def eeArt35R0Mapping : LegalModel.EnumerationMapping eeArt35R0Model :=
-  eeArt35R0Model.mapSingle "外国体育代表团入境参加射击竞技体育活动，或者中国体育代表团出境参加射击竞技体育活动，需要携带射击运动枪支入境、出境的，必须经国务院体育行政主管部门批准"
+  eeArt35R0Model.mapSingleExplicit "外国体育代表团入境参加射击竞技体育活动，或者中国体育代表团出境参加射击竞技体育活动，需要携带射击运动枪支入境、出境的，必须经国务院体育行政主管部门批准"
+  [.art35_r0]
 
 @[norm_projection] def eeArt35R0Projection : LegalModel.EnumerationProjection eeArt35R0Model :=
   eeArt35R0Mapping.statement .duty "外国体育代表团或者中国体育代表团"
@@ -1393,7 +1395,7 @@ example :
     [.art36_r0]
 
 @[legal_model] def eeArt36R0Mapping : LegalModel.EnumerationMapping eeArt36R0Model :=
-  eeArt36R0Model.mapSingle "本法第三十四条、第三十五条规定以外的其他人员携带枪支入境、出境，应当事先经国务院公安部门批准"
+  eeArt36R0Model.mapSingleExplicit "本法第三十四条、第三十五条规定以外的其他人员携带枪支入境、出境，应当事先经国务院公安部门批准" [.art36_r0]
 
 @[norm_projection] def eeArt36R0Projection : LegalModel.EnumerationProjection eeArt36R0Model :=
   eeArt36R0Mapping.statement .duty "本法第三十四条、第三十五条规定以外的其他人员"
@@ -1410,7 +1412,8 @@ example :
     [.art37_r0]
 
 @[legal_model] def eeArt37R0Mapping : LegalModel.EnumerationMapping eeArt37R0Model :=
-  eeArt37R0Model.mapSingle "经批准携带枪支入境的，入境时，应当凭批准文件在入境地边防检查站办理枪支登记，申请领取枪支携运许可证件，向海关申报，海关凭枪支携运许可证件放行；到达目的地后，凭枪支携运许可证件向设区的市级人民政府公安机关申请换发持枪证件"
+  eeArt37R0Model.mapSingleExplicit "经批准携带枪支入境的，入境时，应当凭批准文件在入境地边防检查站办理枪支登记，申请领取枪支携运许可证件，向海关申报，海关凭枪支携运许可证件放行；到达目的地后，凭枪支携运许可证件向设区的市级人民政府公安机关申请换发持枪证件"
+  [.art37_r0]
 
 @[norm_projection] def eeArt37R0Projection : LegalModel.EnumerationProjection eeArt37R0Model :=
   eeArt37R0Mapping.statement .procedure "经批准携带枪支入境的人员"
@@ -1427,7 +1430,7 @@ example :
     [.art37_r1]
 
 @[legal_model] def eeArt37R1Mapping : LegalModel.EnumerationMapping eeArt37R1Model :=
-  eeArt37R1Model.mapSingle "经批准携带枪支出境的，出境时，应当凭批准文件向出境地海关申报，边防检查站凭批准文件放行"
+  eeArt37R1Model.mapSingleExplicit "经批准携带枪支出境的，出境时，应当凭批准文件向出境地海关申报，边防检查站凭批准文件放行" [.art37_r1]
 
 @[norm_projection] def eeArt37R1Projection : LegalModel.EnumerationProjection eeArt37R1Model :=
   eeArt37R1Mapping.statement .procedure "经批准携带枪支出境的人员"
@@ -1444,7 +1447,7 @@ example :
     [.art38_r0]
 
 @[legal_model] def eeArt38R0Mapping : LegalModel.EnumerationMapping eeArt38R0Model :=
-  eeArt38R0Model.mapSingle "外国交通运输工具携带枪支入境或者过境的，交通运输工具负责人必须向边防检查站申报，由边防检查站加封，交通运输工具出境时予以启封"
+  eeArt38R0Model.mapSingleExplicit "外国交通运输工具携带枪支入境或者过境的，交通运输工具负责人必须向边防检查站申报，由边防检查站加封，交通运输工具出境时予以启封" [.art38_r0]
 
 @[norm_projection] def eeArt38R0Projection : LegalModel.EnumerationProjection eeArt38R0Model :=
   eeArt38R0Mapping.statement .duty "外国交通运输工具负责人"

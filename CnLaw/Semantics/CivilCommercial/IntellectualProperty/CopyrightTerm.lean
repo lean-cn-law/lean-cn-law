@@ -283,7 +283,7 @@ example :
     [.art22_r0]
 
 @[legal_model] def ctermArt22R0Mapping : LegalModel.EnumerationMapping ctermArt22R0Model :=
-  ctermArt22R0Model.mapSingle "作者的署名权、修改权、保护作品完整权的保护期不受限制"
+  ctermArt22R0Model.mapSingleExplicit "作者的署名权、修改权、保护作品完整权的保护期不受限制" [.art22_r0]
 
 @[norm_projection] def ctermArt22R0Projection : LegalModel.EnumerationProjection ctermArt22R0Model :=
   ctermArt22R0Mapping.statement .other "作者"
@@ -298,7 +298,8 @@ example :
     [.art23_r0]
 
 @[legal_model] def ctermArt23R0Mapping : LegalModel.EnumerationMapping ctermArt23R0Model :=
-  ctermArt23R0Model.mapSingle "自然人的作品，其发表权、本法第十条第一款第五项至第十七项规定的权利的保护期为作者终生及其死亡后五十年，截止于作者死亡后第五十年的12月31日"
+  ctermArt23R0Model.mapSingleExplicit "自然人的作品，其发表权、本法第十条第一款第五项至第十七项规定的权利的保护期为作者终生及其死亡后五十年，截止于作者死亡后第五十年的12月31日"
+  [.art23_r0]
 
 @[norm_projection] def ctermArt23R0Projection : LegalModel.EnumerationProjection ctermArt23R0Model :=
   ctermArt23R0Mapping.statement .other "自然人作者"
@@ -316,7 +317,7 @@ example :
     [.art23_r1]
 
 @[legal_model] def ctermArt23R1Mapping : LegalModel.EnumerationMapping ctermArt23R1Model :=
-  ctermArt23R1Model.mapSingle "如果是合作作品，截止于最后死亡的作者死亡后第五十年的12月31日"
+  ctermArt23R1Model.mapSingleExplicit "如果是合作作品，截止于最后死亡的作者死亡后第五十年的12月31日" [.art23_r1]
 
 @[norm_projection] def ctermArt23R1Projection : LegalModel.EnumerationProjection ctermArt23R1Model :=
   ctermArt23R1Mapping.statement .other "合作作者"
@@ -334,7 +335,8 @@ example :
     [.art23_r2]
 
 @[legal_model] def ctermArt23R2Mapping : LegalModel.EnumerationMapping ctermArt23R2Model :=
-  ctermArt23R2Model.mapSingle "法人或者非法人组织的作品、著作权（署名权除外）由法人或者非法人组织享有的职务作品，其发表权的保护期为五十年，截止于作品创作完成后第五十年的12月31日"
+  ctermArt23R2Model.mapSingleExplicit "法人或者非法人组织的作品、著作权（署名权除外）由法人或者非法人组织享有的职务作品，其发表权的保护期为五十年，截止于作品创作完成后第五十年的12月31日"
+  [.art23_r2]
 
 @[norm_projection] def ctermArt23R2Projection : LegalModel.EnumerationProjection ctermArt23R2Model :=
   ctermArt23R2Mapping.statement .other "法人或者非法人组织"
@@ -352,7 +354,8 @@ example :
     [.art23_r3]
 
 @[legal_model] def ctermArt23R3Mapping : LegalModel.EnumerationMapping ctermArt23R3Model :=
-  ctermArt23R3Model.mapSingle "本法第十条第一款第五项至第十七项规定的权利的保护期为五十年，截止于作品首次发表后第五十年的12月31日，但作品自创作完成后五十年内未发表的，本法不再保护"
+  ctermArt23R3Model.mapSingleExplicit "本法第十条第一款第五项至第十七项规定的权利的保护期为五十年，截止于作品首次发表后第五十年的12月31日，但作品自创作完成后五十年内未发表的，本法不再保护"
+  [.art23_r3]
 
 @[norm_projection] def ctermArt23R3Projection : LegalModel.EnumerationProjection ctermArt23R3Model :=
   ctermArt23R3Mapping.statement .other "法人或者非法人组织"
@@ -371,7 +374,7 @@ example :
     [.art23_r4]
 
 @[legal_model] def ctermArt23R4Mapping : LegalModel.EnumerationMapping ctermArt23R4Model :=
-  ctermArt23R4Model.mapSingle "视听作品，其发表权的保护期为五十年，截止于作品创作完成后第五十年的12月31日"
+  ctermArt23R4Model.mapSingleExplicit "视听作品，其发表权的保护期为五十年，截止于作品创作完成后第五十年的12月31日" [.art23_r4]
 
 @[norm_projection] def ctermArt23R4Projection : LegalModel.EnumerationProjection ctermArt23R4Model :=
   ctermArt23R4Mapping.statement .other "视听作品制作者"
@@ -389,7 +392,8 @@ example :
     [.art23_r5]
 
 @[legal_model] def ctermArt23R5Mapping : LegalModel.EnumerationMapping ctermArt23R5Model :=
-  ctermArt23R5Model.mapSingle "本法第十条第一款第五项至第十七项规定的权利的保护期为五十年，截止于作品首次发表后第五十年的12月31日，但作品自创作完成后五十年内未发表的，本法不再保护"
+  ctermArt23R5Model.mapSingleExplicit "本法第十条第一款第五项至第十七项规定的权利的保护期为五十年，截止于作品首次发表后第五十年的12月31日，但作品自创作完成后五十年内未发表的，本法不再保护"
+  [.art23_r5]
 
 @[norm_projection] def ctermArt23R5Projection : LegalModel.EnumerationProjection ctermArt23R5Model :=
   ctermArt23R5Mapping.statement .other "视听作品制作者"
@@ -408,7 +412,8 @@ example :
     [.art65_r0]
 
 @[legal_model] def ctermArt65R0Mapping : LegalModel.EnumerationMapping ctermArt65R0Model :=
-  ctermArt65R0Model.mapSingle "摄影作品，其发表权、本法第十条第一款第五项至第十七项规定的权利的保护期在2021年6月1日前已经届满，但依据本法第二十三条第一款的规定仍在保护期内的，不再保护"
+  ctermArt65R0Model.mapSingleExplicit "摄影作品，其发表权、本法第十条第一款第五项至第十七项规定的权利的保护期在2021年6月1日前已经届满，但依据本法第二十三条第一款的规定仍在保护期内的，不再保护"
+  [.art65_r0]
 
 @[norm_projection] def ctermArt65R0Projection : LegalModel.EnumerationProjection ctermArt65R0Model :=
   ctermArt65R0Mapping.statement .effect "摄影作品著作权人"

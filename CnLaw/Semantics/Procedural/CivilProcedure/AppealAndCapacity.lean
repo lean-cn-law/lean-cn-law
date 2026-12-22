@@ -583,7 +583,7 @@ theorem capacity_scope_readings_disagree :
     [.art178_r0]
 
 @[legal_model] def cpacArt178R0Mapping : LegalModel.EnumerationMapping cpacArt178R0Model :=
-  cpacArt178R0Model.mapSingle "第二审人民法院对不服第一审人民法院裁定的上诉案件的处理，一律使用裁定"
+  cpacArt178R0Model.mapSingleExplicit "第二审人民法院对不服第一审人民法院裁定的上诉案件的处理，一律使用裁定" [.art178_r0]
 
 @[norm_projection] def cpacArt178R0Projection : LegalModel.EnumerationProjection cpacArt178R0Model :=
   cpacArt178R0Mapping.statement .procedure "第二审人民法院"
@@ -599,7 +599,7 @@ theorem capacity_scope_readings_disagree :
     [.art180_r0]
 
 @[legal_model] def cpacArt180R0Mapping : LegalModel.EnumerationMapping cpacArt180R0Model :=
-  cpacArt180R0Model.mapSingle "第二审人民法院判决宣告前，上诉人申请撤回上诉的，是否准许，由第二审人民法院裁定"
+  cpacArt180R0Model.mapSingleExplicit "第二审人民法院判决宣告前，上诉人申请撤回上诉的，是否准许，由第二审人民法院裁定" [.art180_r0]
 
 @[norm_projection] def cpacArt180R0Projection : LegalModel.EnumerationProjection cpacArt180R0Model :=
   cpacArt180R0Mapping.statement .procedure "第二审人民法院"
@@ -616,7 +616,7 @@ theorem capacity_scope_readings_disagree :
     [.art198_r0]
 
 @[legal_model] def cpacArt198R0Mapping : LegalModel.EnumerationMapping cpacArt198R0Model :=
-  cpacArt198R0Model.mapSingle "申请认定公民无民事行为能力或者限制民事行为能力，由利害关系人或者有关组织向该公民住所地基层人民法院提出"
+  cpacArt198R0Model.mapSingleExplicit "申请认定公民无民事行为能力或者限制民事行为能力，由利害关系人或者有关组织向该公民住所地基层人民法院提出" [.art198_r0]
 
 @[norm_projection] def cpacArt198R0Projection : LegalModel.EnumerationProjection cpacArt198R0Model :=
   cpacArt198R0Mapping.statement .procedure "利害关系人或者有关组织"
@@ -631,7 +631,7 @@ theorem capacity_scope_readings_disagree :
     [.art198_r1]
 
 @[legal_model] def cpacArt198R1Mapping : LegalModel.EnumerationMapping cpacArt198R1Model :=
-  cpacArt198R1Model.mapSingle "申请书应当写明该公民无民事行为能力或者限制民事行为能力的事实和根据"
+  cpacArt198R1Model.mapSingleExplicit "申请书应当写明该公民无民事行为能力或者限制民事行为能力的事实和根据" [.art198_r1]
 
 @[norm_projection] def cpacArt198R1Projection : LegalModel.EnumerationProjection cpacArt198R1Model :=
   cpacArt198R1Mapping.statement .duty "申请人"
@@ -646,7 +646,8 @@ theorem capacity_scope_readings_disagree :
     [.art200_r0]
 
 @[legal_model] def cpacArt200R0Mapping : LegalModel.EnumerationMapping cpacArt200R0Model :=
-  cpacArt200R0Model.mapSingle "人民法院审理认定公民无民事行为能力或者限制民事行为能力的案件，应当由该公民的近亲属为代理人，但申请人除外。近亲属互相推诿的，由人民法院指定其中一人为代理人。该公民健康情况许可的，还应当询问本人的意见"
+  cpacArt200R0Model.mapSingleExplicit "人民法院审理认定公民无民事行为能力或者限制民事行为能力的案件，应当由该公民的近亲属为代理人，但申请人除外。近亲属互相推诿的，由人民法院指定其中一人为代理人。该公民健康情况许可的，还应当询问本人的意见"
+  [.art200_r0]
 
 @[norm_projection] def cpacArt200R0Projection : LegalModel.EnumerationProjection cpacArt200R0Model :=
   cpacArt200R0Mapping.statement .duty "人民法院"
@@ -663,7 +664,7 @@ theorem capacity_scope_readings_disagree :
     [.art200_r1]
 
 @[legal_model] def cpacArt200R1Mapping : LegalModel.EnumerationMapping cpacArt200R1Model :=
-  cpacArt200R1Model.mapSingle "人民法院经审理认定申请有事实根据的，判决该公民为无民事行为能力或者限制民事行为能力人；认定申请没有事实根据的，应当判决予以驳回"
+  cpacArt200R1Model.mapSingleExplicit "人民法院经审理认定申请有事实根据的，判决该公民为无民事行为能力或者限制民事行为能力人；认定申请没有事实根据的，应当判决予以驳回" [.art200_r1]
 
 @[norm_projection] def cpacArt200R1Projection : LegalModel.EnumerationProjection cpacArt200R1Model :=
   cpacArt200R1Mapping.statement .procedure "人民法院"
@@ -678,7 +679,8 @@ theorem capacity_scope_readings_disagree :
     [.art201_r0]
 
 @[legal_model] def cpacArt201R0Mapping : LegalModel.EnumerationMapping cpacArt201R0Model :=
-  cpacArt201R0Model.mapSingle "人民法院根据被认定为无民事行为能力人、限制民事行为能力人本人、利害关系人或者有关组织的申请，证实该公民无民事行为能力或者限制民事行为能力的原因已经消除的，应当作出新判决，撤销原判决"
+  cpacArt201R0Model.mapSingleExplicit "人民法院根据被认定为无民事行为能力人、限制民事行为能力人本人、利害关系人或者有关组织的申请，证实该公民无民事行为能力或者限制民事行为能力的原因已经消除的，应当作出新判决，撤销原判决"
+  [.art201_r0]
 
 @[norm_projection] def cpacArt201R0Projection : LegalModel.EnumerationProjection cpacArt201R0Model :=
   cpacArt201R0Mapping.statement .duty "人民法院"

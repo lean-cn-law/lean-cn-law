@@ -226,7 +226,7 @@ theorem loading_edges :
     [.art15_r0]
 
 @[legal_model] def ieexpArt15R0Mapping : LegalModel.EnumerationMapping ieexpArt15R0Model :=
-  ieexpArt15R0Model.mapSingle "本法规定必须经商检机构检验的出口商品的发货人或者其代理人，应当在商检机构规定的地点和期限内，向商检机构报检"
+  ieexpArt15R0Model.mapSingleExplicit "本法规定必须经商检机构检验的出口商品的发货人或者其代理人，应当在商检机构规定的地点和期限内，向商检机构报检" [.art15_r0]
 
 @[norm_projection] def ieexpArt15R0Projection : LegalModel.EnumerationProjection ieexpArt15R0Model :=
   ieexpArt15R0Mapping.statement .duty "出口商品的发货人或者其代理人"
@@ -243,7 +243,7 @@ theorem loading_edges :
     [.art15_r1]
 
 @[legal_model] def ieexpArt15R1Mapping : LegalModel.EnumerationMapping ieexpArt15R1Model :=
-  ieexpArt15R1Model.mapSingle "商检机构应当在国家商检部门统一规定的期限内检验完毕，并出具检验证单"
+  ieexpArt15R1Model.mapSingleExplicit "商检机构应当在国家商检部门统一规定的期限内检验完毕，并出具检验证单" [.art15_r1]
 
 @[norm_projection] def ieexpArt15R1Projection : LegalModel.EnumerationProjection ieexpArt15R1Model :=
   ieexpArt15R1Mapping.statement .duty "商检机构"
@@ -259,7 +259,7 @@ theorem loading_edges :
     [.art16_r0]
 
 @[legal_model] def ieexpArt16R0Mapping : LegalModel.EnumerationMapping ieexpArt16R0Model :=
-  ieexpArt16R0Model.mapSingle "经商检机构检验合格发给检验证单的出口商品，应当在商检机构规定的期限内报关出口"
+  ieexpArt16R0Model.mapSingleExplicit "经商检机构检验合格发给检验证单的出口商品，应当在商检机构规定的期限内报关出口" [.art16_r0]
 
 @[norm_projection] def ieexpArt16R0Projection : LegalModel.EnumerationProjection ieexpArt16R0Model :=
   ieexpArt16R0Mapping.statement .duty "出口商品的发货人"
@@ -276,7 +276,7 @@ theorem loading_edges :
     [.art16_r1]
 
 @[legal_model] def ieexpArt16R1Mapping : LegalModel.EnumerationMapping ieexpArt16R1Model :=
-  ieexpArt16R1Model.mapSingle "超过期限的，应当重新报检"
+  ieexpArt16R1Model.mapSingleExplicit "超过期限的，应当重新报检" [.art16_r1]
 
 @[norm_projection] def ieexpArt16R1Projection : LegalModel.EnumerationProjection ieexpArt16R1Model :=
   ieexpArt16R1Mapping.statement .duty "出口商品的发货人"
@@ -292,7 +292,7 @@ theorem loading_edges :
     [.art17_r0]
 
 @[legal_model] def ieexpArt17R0Mapping : LegalModel.EnumerationMapping ieexpArt17R0Model :=
-  ieexpArt17R0Model.mapSingle "为出口危险货物生产包装容器的企业，必须申请商检机构进行包装容器的性能鉴定"
+  ieexpArt17R0Model.mapSingleExplicit "为出口危险货物生产包装容器的企业，必须申请商检机构进行包装容器的性能鉴定" [.art17_r0]
 
 @[norm_projection] def ieexpArt17R0Projection : LegalModel.EnumerationProjection ieexpArt17R0Model :=
   ieexpArt17R0Mapping.statement .duty "为出口危险货物生产包装容器的企业"
@@ -307,7 +307,7 @@ theorem loading_edges :
     [.art17_r1]
 
 @[legal_model] def ieexpArt17R1Mapping : LegalModel.EnumerationMapping ieexpArt17R1Model :=
-  ieexpArt17R1Model.mapSingle "生产出口危险货物的企业，必须申请商检机构进行包装容器的使用鉴定"
+  ieexpArt17R1Model.mapSingleExplicit "生产出口危险货物的企业，必须申请商检机构进行包装容器的使用鉴定" [.art17_r1]
 
 @[norm_projection] def ieexpArt17R1Projection : LegalModel.EnumerationProjection ieexpArt17R1Model :=
   ieexpArt17R1Mapping.statement .duty "生产出口危险货物的企业"
@@ -322,7 +322,7 @@ theorem loading_edges :
     [.art17_r2]
 
 @[legal_model] def ieexpArt17R2Mapping : LegalModel.EnumerationMapping ieexpArt17R2Model :=
-  ieexpArt17R2Model.mapSingle "使用未经鉴定合格的包装容器的危险货物，不准出口"
+  ieexpArt17R2Model.mapSingleExplicit "使用未经鉴定合格的包装容器的危险货物，不准出口" [.art17_r2]
 
 @[norm_projection] def ieexpArt17R2Projection : LegalModel.EnumerationProjection ieexpArt17R2Model :=
   ieexpArt17R2Mapping.statement .prohibition "任何单位或个人"
@@ -338,7 +338,7 @@ theorem loading_edges :
     [.art18_r0]
 
 @[legal_model] def ieexpArt18R0Mapping : LegalModel.EnumerationMapping ieexpArt18R0Model :=
-  ieexpArt18R0Model.mapSingle "对装运出口易腐烂变质食品的船舱和集装箱，承运人或者装箱单位必须在装货前申请检验"
+  ieexpArt18R0Model.mapSingleExplicit "对装运出口易腐烂变质食品的船舱和集装箱，承运人或者装箱单位必须在装货前申请检验" [.art18_r0]
 
 @[norm_projection] def ieexpArt18R0Projection : LegalModel.EnumerationProjection ieexpArt18R0Model :=
   ieexpArt18R0Mapping.statement .duty "承运人或者装箱单位"
@@ -355,7 +355,7 @@ theorem loading_edges :
     [.art18_r1]
 
 @[legal_model] def ieexpArt18R1Mapping : LegalModel.EnumerationMapping ieexpArt18R1Model :=
-  ieexpArt18R1Model.mapSingle "未经检验合格的，不准装运"
+  ieexpArt18R1Model.mapSingleExplicit "未经检验合格的，不准装运" [.art18_r1]
 
 @[norm_projection] def ieexpArt18R1Projection : LegalModel.EnumerationProjection ieexpArt18R1Model :=
   ieexpArt18R1Mapping.statement .prohibition "任何单位或个人"

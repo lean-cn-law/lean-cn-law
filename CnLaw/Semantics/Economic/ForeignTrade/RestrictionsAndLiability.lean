@@ -991,7 +991,7 @@ example :
     [.art13_r0]
 
 @[legal_model] def ftrArt13R0Mapping : LegalModel.EnumerationMapping ftrArt13R0Model :=
-  ftrArt13R0Model.mapSingle "国家可以对部分货物的进出口实行国营贸易管理"
+  ftrArt13R0Model.mapSingleExplicit "国家可以对部分货物的进出口实行国营贸易管理" [.art13_r0]
 
 @[norm_projection] def ftrArt13R0Projection : LegalModel.EnumerationProjection ftrArt13R0Model :=
   ftrArt13R0Mapping.statement .permission "国家"
@@ -1006,7 +1006,7 @@ example :
     [.art13_r1]
 
 @[legal_model] def ftrArt13R1Mapping : LegalModel.EnumerationMapping ftrArt13R1Model :=
-  ftrArt13R1Model.mapSingle "实行国营贸易管理货物的进出口业务只能由经授权的企业经营；但是，国家允许部分数量的国营贸易管理货物的进出口业务由非授权企业经营的除外"
+  ftrArt13R1Model.mapSingleExplicit "实行国营贸易管理货物的进出口业务只能由经授权的企业经营；但是，国家允许部分数量的国营贸易管理货物的进出口业务由非授权企业经营的除外" [.art13_r1]
 
 @[norm_projection] def ftrArt13R1Projection : LegalModel.EnumerationProjection ftrArt13R1Model :=
   ftrArt13R1Mapping.statement .prohibition "未经授权的企业"
@@ -1023,7 +1023,7 @@ example :
     [.art13_r2]
 
 @[legal_model] def ftrArt13R2Mapping : LegalModel.EnumerationMapping ftrArt13R2Model :=
-  ftrArt13R2Model.mapSingle "实行国营贸易管理的货物和经授权经营企业的目录，由国务院对外贸易主管部门会同国务院其他有关部门制定、调整并发布"
+  ftrArt13R2Model.mapSingleExplicit "实行国营贸易管理的货物和经授权经营企业的目录，由国务院对外贸易主管部门会同国务院其他有关部门制定、调整并发布" [.art13_r2]
 
 @[norm_projection] def ftrArt13R2Projection : LegalModel.EnumerationProjection ftrArt13R2Model :=
   ftrArt13R2Mapping.statement .procedure "国务院对外贸易主管部门会同国务院其他有关部门"
@@ -1038,7 +1038,7 @@ example :
     [.art13_r3]
 
 @[legal_model] def ftrArt13R3Mapping : LegalModel.EnumerationMapping ftrArt13R3Model :=
-  ftrArt13R3Model.mapSingle "违反本条第一款规定，擅自进出口实行国营贸易管理的货物的，海关不予放行"
+  ftrArt13R3Model.mapSingleExplicit "违反本条第一款规定，擅自进出口实行国营贸易管理的货物的，海关不予放行" [.art13_r3]
 
 @[norm_projection] def ftrArt13R3Projection : LegalModel.EnumerationProjection ftrArt13R3Model :=
   ftrArt13R3Mapping.statement .penalty "海关"
@@ -1054,7 +1054,7 @@ example :
     [.art40_u0]
 
 @[legal_model] def ftrArt40U0Mapping : LegalModel.EnumerationMapping ftrArt40U0Model :=
-  ftrArt40U0Model.mapSingle "危害中华人民共和国主权、安全、发展利益"
+  ftrArt40U0Model.mapSingleExplicit "危害中华人民共和国主权、安全、发展利益" [.art40_u0]
 
 @[legal_model] def ftrArt40U1Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 40 "1.2"
@@ -1064,7 +1064,7 @@ example :
     [.art40_u1]
 
 @[legal_model] def ftrArt40U1Mapping : LegalModel.EnumerationMapping ftrArt40U1Model :=
-  ftrArt40U1Model.mapSingle "违反正常的市场交易原则，中断与中华人民共和国个人、组织的正常交易，严重损害中华人民共和国个人、组织合法权益"
+  ftrArt40U1Model.mapSingleExplicit "违反正常的市场交易原则，中断与中华人民共和国个人、组织的正常交易，严重损害中华人民共和国个人、组织合法权益" [.art40_u1]
 
 @[legal_model] def ftrArt40U2Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 40 "1.3"
@@ -1074,7 +1074,7 @@ example :
     [.art40_u2]
 
 @[legal_model] def ftrArt40U2Mapping : LegalModel.EnumerationMapping ftrArt40U2Model :=
-  ftrArt40U2Model.mapSingle "对中华人民共和国个人、组织采取歧视性措施，严重损害中华人民共和国个人、组织合法权益"
+  ftrArt40U2Model.mapSingleExplicit "对中华人民共和国个人、组织采取歧视性措施，严重损害中华人民共和国个人、组织合法权益" [.art40_u2]
 
 @[legal_model] def ftrArt40R0Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 40 "1"
@@ -1084,7 +1084,8 @@ example :
     [.art40_r0]
 
 @[legal_model] def ftrArt40R0Mapping : LegalModel.EnumerationMapping ftrArt40R0Model :=
-  ftrArt40R0Model.mapSingle "国务院对外贸易主管部门可以对有下列情形之一的境外个人、组织，采取禁止或者限制其与中华人民共和国有关的货物、技术进出口以及国际服务贸易等措施"
+  ftrArt40R0Model.mapSingleExplicit "国务院对外贸易主管部门可以对有下列情形之一的境外个人、组织，采取禁止或者限制其与中华人民共和国有关的货物、技术进出口以及国际服务贸易等措施"
+  [.art40_r0]
 
 @[norm_projection] def ftrArt40R0Projection : LegalModel.EnumerationProjection ftrArt40R0Model :=
   ftrArt40R0Mapping.statement .authority "国务院对外贸易主管部门"
@@ -1100,7 +1101,7 @@ example :
     [.art40_r1]
 
 @[legal_model] def ftrArt40R1Mapping : LegalModel.EnumerationMapping ftrArt40R1Model :=
-  ftrArt40R1Model.mapSingle "任何个人、组织不得为规避前款规定措施的行为，提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利"
+  ftrArt40R1Model.mapSingleExplicit "任何个人、组织不得为规避前款规定措施的行为，提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利" [.art40_r1]
 
 @[norm_projection] def ftrArt40R1Projection : LegalModel.EnumerationProjection ftrArt40R1Model :=
   ftrArt40R1Mapping.statement .prohibition "任何个人、组织"
@@ -1116,7 +1117,8 @@ example :
     [.art71_r0]
 
 @[legal_model] def ftrArt71R0Mapping : LegalModel.EnumerationMapping ftrArt71R0Model :=
-  ftrArt71R0Model.mapSingle "违反本法第十三条规定，未经授权擅自进出口实行国营贸易管理的货物的，国务院对外贸易主管部门或者国务院其他有关部门可以处五十万元以下罚款；情节严重的，可以自行政处罚决定生效之日起三年内，不受理违法行为人从事国营贸易管理货物进出口业务的申请，或者撤销已给予其从事其他国营贸易管理货物进出口的授权"
+  ftrArt71R0Model.mapSingleExplicit "违反本法第十三条规定，未经授权擅自进出口实行国营贸易管理的货物的，国务院对外贸易主管部门或者国务院其他有关部门可以处五十万元以下罚款；情节严重的，可以自行政处罚决定生效之日起三年内，不受理违法行为人从事国营贸易管理货物进出口业务的申请，或者撤销已给予其从事其他国营贸易管理货物进出口的授权"
+  [.art71_r0]
 
 @[norm_projection] def ftrArt71R0Projection : LegalModel.EnumerationProjection ftrArt71R0Model :=
   ftrArt71R0Mapping.statement .penalty "国务院对外贸易主管部门或者国务院其他有关部门"
@@ -1134,7 +1136,8 @@ example :
     [.art73_u0]
 
 @[legal_model] def ftrArt73U0Mapping : LegalModel.EnumerationMapping ftrArt73U0Model :=
-  ftrArt73U0Model.mapSingle "进出口属于禁止进出口的技术的，或者未经许可擅自进出口属于限制进出口的技术的，或者未执行本法第十八条、第十九条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的"
+  ftrArt73U0Model.mapSingleExplicit "进出口属于禁止进出口的技术的，或者未经许可擅自进出口属于限制进出口的技术的，或者未执行本法第十八条、第十九条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的"
+  [.art73_u0]
 
 @[legal_model] def ftrArt73R0Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 73 "1"
@@ -1144,7 +1147,8 @@ example :
     [.art73_r0]
 
 @[legal_model] def ftrArt73R0Mapping : LegalModel.EnumerationMapping ftrArt73R0Model :=
-  ftrArt73R0Model.mapSingle "进出口属于禁止进出口的货物的，或者未经许可擅自进出口属于限制进出口的货物的，由海关依照有关法律、行政法规的规定处理、处罚；构成犯罪的，依法追究刑事责任"
+  ftrArt73R0Model.mapSingleExplicit "进出口属于禁止进出口的货物的，或者未经许可擅自进出口属于限制进出口的货物的，由海关依照有关法律、行政法规的规定处理、处罚；构成犯罪的，依法追究刑事责任"
+  [.art73_r0]
 
 @[norm_projection] def ftrArt73R0Projection : LegalModel.EnumerationProjection ftrArt73R0Model :=
   ftrArt73R0Mapping.statement .penalty "海关"
@@ -1160,7 +1164,8 @@ example :
     [.art73_r1]
 
 @[legal_model] def ftrArt73R1Mapping : LegalModel.EnumerationMapping ftrArt73R1Model :=
-  ftrArt73R1Model.mapSingle "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  ftrArt73R1Model.mapSingleExplicit "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  [.art73_r1]
 
 @[norm_projection] def ftrArt73R1Projection : LegalModel.EnumerationProjection ftrArt73R1Model :=
   ftrArt73R1Mapping.statement .penalty "国务院对外贸易主管部门"
@@ -1178,7 +1183,8 @@ example :
     [.art73_r2]
 
 @[legal_model] def ftrArt73R2Mapping : LegalModel.EnumerationMapping ftrArt73R2Model :=
-  ftrArt73R2Model.mapSingle "自前两款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起，国务院对外贸易主管部门或者国务院其他有关部门可以在三年内不受理违法行为人提出的进出口配额或者许可证的申请，或者禁止违法行为人在一年以上三年以下的期限内从事有关货物或者技术进出口活动"
+  ftrArt73R2Model.mapSingleExplicit "自前两款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起，国务院对外贸易主管部门或者国务院其他有关部门可以在三年内不受理违法行为人提出的进出口配额或者许可证的申请，或者禁止违法行为人在一年以上三年以下的期限内从事有关货物或者技术进出口活动"
+  [.art73_r2]
 
 @[norm_projection] def ftrArt73R2Projection : LegalModel.EnumerationProjection ftrArt73R2Model :=
   ftrArt73R2Mapping.statement .authority "国务院对外贸易主管部门或者国务院其他有关部门"
@@ -1195,7 +1201,8 @@ example :
     [.art74_u0]
 
 @[legal_model] def ftrArt74U0Mapping : LegalModel.EnumerationMapping ftrArt74U0Model :=
-  ftrArt74U0Model.mapSingle "从事属于禁止的国际服务贸易的，或者未经许可擅自从事属于限制的国际服务贸易的，或者未执行本法第二十九条、第三十条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的"
+  ftrArt74U0Model.mapSingleExplicit "从事属于禁止的国际服务贸易的，或者未经许可擅自从事属于限制的国际服务贸易的，或者未执行本法第二十九条、第三十条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的"
+  [.art74_u0]
 
 @[legal_model] def ftrArt74R0Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 74 "1"
@@ -1205,7 +1212,8 @@ example :
     [.art74_r0]
 
 @[legal_model] def ftrArt74R0Mapping : LegalModel.EnumerationMapping ftrArt74R0Model :=
-  ftrArt74R0Model.mapSingle "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  ftrArt74R0Model.mapSingleExplicit "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  [.art74_r0]
 
 @[norm_projection] def ftrArt74R0Projection : LegalModel.EnumerationProjection ftrArt74R0Model :=
   ftrArt74R0Mapping.statement .penalty "国务院对外贸易主管部门"
@@ -1223,7 +1231,8 @@ example :
     [.art74_r1]
 
 @[legal_model] def ftrArt74R1Mapping : LegalModel.EnumerationMapping ftrArt74R1Model :=
-  ftrArt74R1Model.mapSingle "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关国际服务贸易活动"
+  ftrArt74R1Model.mapSingleExplicit "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关国际服务贸易活动"
+  [.art74_r1]
 
 @[norm_projection] def ftrArt74R1Projection : LegalModel.EnumerationProjection ftrArt74R1Model :=
   ftrArt74R1Mapping.statement .authority "国务院对外贸易主管部门"
@@ -1240,7 +1249,7 @@ example :
     [.art75_r0]
 
 @[legal_model] def ftrArt75R0Mapping : LegalModel.EnumerationMapping ftrArt75R0Model :=
-  ftrArt75R0Model.mapSingle "违反本法第三十七条规定，依照有关法律、行政法规的规定处罚；构成犯罪的，依法追究刑事责任"
+  ftrArt75R0Model.mapSingleExplicit "违反本法第三十七条规定，依照有关法律、行政法规的规定处罚；构成犯罪的，依法追究刑事责任" [.art75_r0]
 
 @[norm_projection] def ftrArt75R0Projection : LegalModel.EnumerationProjection ftrArt75R0Model :=
   ftrArt75R0Mapping.statement .penalty "有关机关"
@@ -1256,7 +1265,8 @@ example :
     [.art75_r1]
 
 @[legal_model] def ftrArt75R1Mapping : LegalModel.EnumerationMapping ftrArt75R1Model :=
-  ftrArt75R1Model.mapSingle "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关对外贸易活动"
+  ftrArt75R1Model.mapSingleExplicit "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关对外贸易活动"
+  [.art75_r1]
 
 @[norm_projection] def ftrArt75R1Projection : LegalModel.EnumerationProjection ftrArt75R1Model :=
   ftrArt75R1Mapping.statement .authority "国务院对外贸易主管部门"
@@ -1273,7 +1283,8 @@ example :
     [.art76_u0]
 
 @[legal_model] def ftrArt76U0Mapping : LegalModel.EnumerationMapping ftrArt76U0Model :=
-  ftrArt76U0Model.mapSingle "违反本法第四十条规定，与相关境外个人、组织进行对外贸易活动或者提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利的，依照有关法律、行政法规、部门规章的规定处理、处罚；法律、行政法规、部门规章没有规定的"
+  ftrArt76U0Model.mapSingleExplicit "违反本法第四十条规定，与相关境外个人、组织进行对外贸易活动或者提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利的，依照有关法律、行政法规、部门规章的规定处理、处罚；法律、行政法规、部门规章没有规定的"
+  [.art76_u0]
 
 @[legal_model] def ftrArt76R0Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 76 "1"
@@ -1283,7 +1294,8 @@ example :
     [.art76_r0]
 
 @[legal_model] def ftrArt76R0Mapping : LegalModel.EnumerationMapping ftrArt76R0Model :=
-  ftrArt76R0Model.mapSingle "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  ftrArt76R0Model.mapSingleExplicit "由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+  [.art76_r0]
 
 @[norm_projection] def ftrArt76R0Projection : LegalModel.EnumerationProjection ftrArt76R0Model :=
   ftrArt76R0Mapping.statement .penalty "国务院对外贸易主管部门"
@@ -1301,7 +1313,8 @@ example :
     [.art76_r1]
 
 @[legal_model] def ftrArt76R1Mapping : LegalModel.EnumerationMapping ftrArt76R1Model :=
-  ftrArt76R1Model.mapSingle "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上五年以下的期限内从事有关对外贸易活动"
+  ftrArt76R1Model.mapSingleExplicit "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上五年以下的期限内从事有关对外贸易活动"
+  [.art76_r1]
 
 @[norm_projection] def ftrArt76R1Projection : LegalModel.EnumerationProjection ftrArt76R1Model :=
   ftrArt76R1Mapping.statement .authority "国务院对外贸易主管部门"
@@ -1318,7 +1331,7 @@ example :
     [.art77_u0]
 
 @[legal_model] def ftrArt77U0Mapping : LegalModel.EnumerationMapping ftrArt77U0Model :=
-  ftrArt77U0Model.mapSingle "依照本法第四十条第一款、第七十三条至第七十六条规定被禁止从事有关对外贸易活动的"
+  ftrArt77U0Model.mapSingleExplicit "依照本法第四十条第一款、第七十三条至第七十六条规定被禁止从事有关对外贸易活动的" [.art77_u0]
 
 @[legal_model] def ftrArt77R0Model : LegalModel (List ForeignTradeRestrictionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_020", "2025-12-27"⟩ 77 "1"
@@ -1328,7 +1341,8 @@ example :
     [.art77_r0]
 
 @[legal_model] def ftrArt77R0Mapping : LegalModel.EnumerationMapping ftrArt77R0Model :=
-  ftrArt77R0Model.mapSingle "在禁止期限内，海关根据有关禁止决定不予办理有关进出口货物报关验放手续，中国人民银行、外汇管理部门、金融机构根据有关禁止决定不予办理有关结汇、售汇手续和收汇、付汇、跨境人民币结算等资金收付手续"
+  ftrArt77R0Model.mapSingleExplicit "在禁止期限内，海关根据有关禁止决定不予办理有关进出口货物报关验放手续，中国人民银行、外汇管理部门、金融机构根据有关禁止决定不予办理有关结汇、售汇手续和收汇、付汇、跨境人民币结算等资金收付手续"
+  [.art77_r0]
 
 @[norm_projection] def ftrArt77R0Projection : LegalModel.EnumerationProjection ftrArt77R0Model :=
   ftrArt77R0Mapping.statement .duty "海关、中国人民银行、外汇管理部门、金融机构"
@@ -1345,7 +1359,7 @@ example :
     [.art82_r0]
 
 @[legal_model] def ftrArt82R0Mapping : LegalModel.EnumerationMapping ftrArt82R0Model :=
-  ftrArt82R0Model.mapSingle "中华人民共和国的单独关税区不适用本法"
+  ftrArt82R0Model.mapSingleExplicit "中华人民共和国的单独关税区不适用本法" [.art82_r0]
 
 @[norm_projection] def ftrArt82R0Projection : LegalModel.EnumerationProjection ftrArt82R0Model :=
   ftrArt82R0Mapping.statement .exemption "中华人民共和国的单独关税区"

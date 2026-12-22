@@ -376,7 +376,7 @@ example :
     [.art6p1Lead]
 
 @[legal_model] def art6p1LeadMapping : LegalModel.EnumerationMapping art6p1LeadModel :=
-  art6p1LeadModel.mapSingle "下列单位可以配置民用枪支"
+  art6p1LeadModel.mapSingleExplicit "下列单位可以配置民用枪支" [.art6p1Lead]
 
 @[legal_model] def art6p1i1Model : LegalModel (List PermitNormClause) :=
   (sportUnits.reading.source.atPosition 6 "1" "经省级人民政府体育行政主管部门批准专门从事射击竞技体育运动的单位、经省级人民政府公安机关批准的营业性射击场，可以配置射击运动枪支；").literalModel
@@ -385,7 +385,8 @@ example :
     [.art6p1SportUnits]
 
 @[legal_model] def art6p1i1Mapping : LegalModel.EnumerationMapping art6p1i1Model :=
-  art6p1i1Model.mapSingle "经省级人民政府体育行政主管部门批准专门从事射击竞技体育运动的单位、经省级人民政府公安机关批准的营业性射击场，可以配置射击运动枪支"
+  art6p1i1Model.mapSingleExplicit "经省级人民政府体育行政主管部门批准专门从事射击竞技体育运动的单位、经省级人民政府公安机关批准的营业性射击场，可以配置射击运动枪支"
+  [.art6p1SportUnits]
 
 @[norm_projection] def art6p1i1Projection : LegalModel.EnumerationProjection art6p1i1Model :=
   art6p1i1Mapping.statement .permission
@@ -401,7 +402,7 @@ example :
     [.art6p1HuntingGround]
 
 @[legal_model] def art6p1i2Mapping : LegalModel.EnumerationMapping art6p1i2Model :=
-  art6p1i2Model.mapSingle "经省级以上人民政府林业行政主管部门批准的狩猎场，可以配置猎枪"
+  art6p1i2Model.mapSingleExplicit "经省级以上人民政府林业行政主管部门批准的狩猎场，可以配置猎枪" [.art6p1HuntingGround]
 
 @[norm_projection] def art6p1i2Projection : LegalModel.EnumerationProjection art6p1i2Model :=
   art6p1i2Mapping.statement .permission "经省级以上人民政府林业行政主管部门批准的狩猎场"
@@ -416,7 +417,7 @@ example :
     [.art6p1WildlifeUnits]
 
 @[legal_model] def art6p1i3Mapping : LegalModel.EnumerationMapping art6p1i3Model :=
-  art6p1i3Model.mapSingle "野生动物保护、饲养、科研单位因业务需要，可以配置猎枪、麻醉注射枪"
+  art6p1i3Model.mapSingleExplicit "野生动物保护、饲养、科研单位因业务需要，可以配置猎枪、麻醉注射枪" [.art6p1WildlifeUnits]
 
 @[norm_projection] def art6p1i3Projection : LegalModel.EnumerationProjection art6p1i3Model :=
   art6p1i3Mapping.statement .permission "野生动物保护、饲养、科研单位"
@@ -431,7 +432,7 @@ example :
     [.art6p2HunterHerderApply]
 
 @[legal_model] def art6p2r0Mapping : LegalModel.EnumerationMapping art6p2r0Model :=
-  art6p2r0Model.mapSingle "猎民在猎区、牧民在牧区，可以申请配置猎枪"
+  art6p2r0Model.mapSingleExplicit "猎民在猎区、牧民在牧区，可以申请配置猎枪" [.art6p2HunterHerderApply]
 
 @[norm_projection] def art6p2r0Projection : LegalModel.EnumerationProjection art6p2r0Model :=
   art6p2r0Mapping.statement .permission "猎民、牧民"
@@ -447,7 +448,7 @@ example :
     [.art6p2ProvinceDesignate]
 
 @[legal_model] def art6p2r1Mapping : LegalModel.EnumerationMapping art6p2r1Model :=
-  art6p2r1Model.mapSingle "猎区和牧区的区域由省级人民政府划定"
+  art6p2r1Model.mapSingleExplicit "猎区和牧区的区域由省级人民政府划定" [.art6p2ProvinceDesignate]
 
 @[norm_projection] def art6p2r1Projection : LegalModel.EnumerationProjection art6p2r1Model :=
   art6p2r1Mapping.statement .authority "省级人民政府"
@@ -461,7 +462,7 @@ example :
     [.art6p3Measures]
 
 @[legal_model] def art6p3Mapping : LegalModel.EnumerationMapping art6p3Model :=
-  art6p3Model.mapSingle "配置民用枪支的具体办法，由国务院公安部门按照严格控制的原则制定，报国务院批准后施行"
+  art6p3Model.mapSingleExplicit "配置民用枪支的具体办法，由国务院公安部门按照严格控制的原则制定，报国务院批准后施行" [.art6p3Measures]
 
 @[norm_projection] def art6p3Projection : LegalModel.EnumerationProjection art6p3Model :=
   art6p3Mapping.statement .procedure "国务院公安部门"
@@ -475,7 +476,7 @@ example :
     [.art7p1OfficialApprove]
 
 @[legal_model] def art7p1Mapping : LegalModel.EnumerationMapping art7p1Model :=
-  art7p1Model.mapSingle "配备公务用枪，由国务院公安部门或者省级人民政府公安机关审批"
+  art7p1Model.mapSingleExplicit "配备公务用枪，由国务院公安部门或者省级人民政府公安机关审批" [.art7p1OfficialApprove]
 
 @[norm_projection] def art7p1Projection : LegalModel.EnumerationProjection art7p1Model :=
   art7p1Mapping.statement .authority "国务院公安部门或者省级人民政府公安机关"
@@ -489,7 +490,7 @@ example :
     [.art7p2OfficialCert]
 
 @[legal_model] def art7p2Mapping : LegalModel.EnumerationMapping art7p2Model :=
-  art7p2Model.mapSingle "配备公务用枪时，由国务院公安部门或者省级人民政府公安机关发给公务用枪持枪证件"
+  art7p2Model.mapSingleExplicit "配备公务用枪时，由国务院公安部门或者省级人民政府公安机关发给公务用枪持枪证件" [.art7p2OfficialCert]
 
 @[norm_projection] def art7p2Projection : LegalModel.EnumerationProjection art7p2Model :=
   art7p2Mapping.statement .procedure "国务院公安部门或者省级人民政府公安机关"
@@ -504,7 +505,7 @@ example :
     [.art8p1CompetitiveApprove]
 
 @[legal_model] def art8p1r0Mapping : LegalModel.EnumerationMapping art8p1r0Model :=
-  art8p1r0Model.mapSingle "专门从事射击竞技体育运动的单位配置射击运动枪支，由国务院体育行政主管部门提出，由国务院公安部门审批"
+  art8p1r0Model.mapSingleExplicit "专门从事射击竞技体育运动的单位配置射击运动枪支，由国务院体育行政主管部门提出，由国务院公安部门审批" [.art8p1CompetitiveApprove]
 
 @[norm_projection] def art8p1r0Projection : LegalModel.EnumerationProjection art8p1r0Model :=
   art8p1r0Mapping.statement .procedure "国务院体育行政主管部门、国务院公安部门"
@@ -519,7 +520,7 @@ example :
     [.art8p1CommercialApprove]
 
 @[legal_model] def art8p1r1Mapping : LegalModel.EnumerationMapping art8p1r1Model :=
-  art8p1r1Model.mapSingle "营业性射击场配置射击运动枪支，由省级人民政府公安机关报国务院公安部门批准"
+  art8p1r1Model.mapSingleExplicit "营业性射击场配置射击运动枪支，由省级人民政府公安机关报国务院公安部门批准" [.art8p1CommercialApprove]
 
 @[norm_projection] def art8p1r1Projection : LegalModel.EnumerationProjection art8p1r1Model :=
   art8p1r1Mapping.statement .procedure "省级人民政府公安机关、国务院公安部门"
@@ -534,7 +535,7 @@ example :
     [.art8p2SportCert]
 
 @[legal_model] def art8p2Mapping : LegalModel.EnumerationMapping art8p2Model :=
-  art8p2Model.mapSingle "配置射击运动枪支时，由省级人民政府公安机关发给民用枪支持枪证件"
+  art8p2Model.mapSingleExplicit "配置射击运动枪支时，由省级人民政府公安机关发给民用枪支持枪证件" [.art8p2SportCert]
 
 @[norm_projection] def art8p2Projection : LegalModel.EnumerationProjection art8p2Model :=
   art8p2Mapping.statement .procedure "省级人民政府公安机关"
@@ -549,7 +550,8 @@ example :
     [.art9p1HuntingPermit]
 
 @[legal_model] def art9p1Mapping : LegalModel.EnumerationMapping art9p1Model :=
-  art9p1Model.mapSingle "狩猎场配置猎枪，凭省级以上人民政府林业行政主管部门的批准文件，报省级以上人民政府公安机关审批，由设区的市级人民政府公安机关核发民用枪支配购证件"
+  art9p1Model.mapSingleExplicit "狩猎场配置猎枪，凭省级以上人民政府林业行政主管部门的批准文件，报省级以上人民政府公安机关审批，由设区的市级人民政府公安机关核发民用枪支配购证件"
+  [.art9p1HuntingPermit]
 
 @[norm_projection] def art9p1Projection : LegalModel.EnumerationProjection art9p1Model :=
   art9p1Mapping.statement .procedure "省级以上人民政府公安机关、设区的市级人民政府公安机关"
@@ -565,7 +567,8 @@ example :
     [.art10p1WildlifeApply]
 
 @[legal_model] def art10p1r0Mapping : LegalModel.EnumerationMapping art10p1r0Model :=
-  art10p1r0Model.mapSingle "野生动物保护、饲养、科研单位申请配置猎枪、麻醉注射枪的，应当凭其所在地的县级人民政府野生动物行政主管部门核发的狩猎证或者特许猎捕证和单位营业执照，向所在地的县级人民政府公安机关提出"
+  art10p1r0Model.mapSingleExplicit "野生动物保护、饲养、科研单位申请配置猎枪、麻醉注射枪的，应当凭其所在地的县级人民政府野生动物行政主管部门核发的狩猎证或者特许猎捕证和单位营业执照，向所在地的县级人民政府公安机关提出"
+  [.art10p1WildlifeApply]
 
 @[norm_projection] def art10p1r0Projection : LegalModel.EnumerationProjection art10p1r0Model :=
   art10p1r0Mapping.statement .procedure "野生动物保护、饲养、科研单位"
@@ -581,7 +584,8 @@ example :
     [.art10p1HunterApply]
 
 @[legal_model] def art10p1r1Mapping : LegalModel.EnumerationMapping art10p1r1Model :=
-  art10p1r1Model.mapSingle "猎民申请配置猎枪的，应当凭其所在地的县级人民政府野生动物行政主管部门核发的狩猎证和个人身份证件，向所在地的县级人民政府公安机关提出"
+  art10p1r1Model.mapSingleExplicit "猎民申请配置猎枪的，应当凭其所在地的县级人民政府野生动物行政主管部门核发的狩猎证和个人身份证件，向所在地的县级人民政府公安机关提出"
+  [.art10p1HunterApply]
 
 @[norm_projection] def art10p1r1Projection : LegalModel.EnumerationProjection art10p1r1Model :=
   art10p1r1Mapping.statement .procedure "猎民"
@@ -597,7 +601,7 @@ example :
     [.art10p1HerderApply]
 
 @[legal_model] def art10p1r2Mapping : LegalModel.EnumerationMapping art10p1r2Model :=
-  art10p1r2Model.mapSingle "牧民申请配置猎枪的，应当凭个人身份证件，向所在地的县级人民政府公安机关提出"
+  art10p1r2Model.mapSingleExplicit "牧民申请配置猎枪的，应当凭个人身份证件，向所在地的县级人民政府公安机关提出" [.art10p1HerderApply]
 
 @[norm_projection] def art10p1r2Projection : LegalModel.EnumerationProjection art10p1r2Model :=
   art10p1r2Mapping.statement .procedure "牧民"
@@ -613,7 +617,7 @@ example :
     [.art10p2PurchasePermit]
 
 @[legal_model] def art10p2Mapping : LegalModel.EnumerationMapping art10p2Model :=
-  art10p2Model.mapSingle "受理申请的公安机关审查批准后，应当报请设区的市级人民政府公安机关核发民用枪支配购证件"
+  art10p2Model.mapSingleExplicit "受理申请的公安机关审查批准后，应当报请设区的市级人民政府公安机关核发民用枪支配购证件" [.art10p2PurchasePermit]
 
 @[norm_projection] def art10p2Projection : LegalModel.EnumerationProjection art10p2Model :=
   art10p2Mapping.statement .procedure "受理申请的公安机关、设区的市级人民政府公安机关"
@@ -628,7 +632,7 @@ example :
     [.art11p1CertDeadline]
 
 @[legal_model] def art11p1Mapping : LegalModel.EnumerationMapping art11p1Model :=
-  art11p1Model.mapSingle "配购猎枪、麻醉注射枪的单位和个人，必须在配购枪支后三十日内向核发民用枪支配购证件的公安机关申请领取民用枪支持枪证件"
+  art11p1Model.mapSingleExplicit "配购猎枪、麻醉注射枪的单位和个人，必须在配购枪支后三十日内向核发民用枪支配购证件的公安机关申请领取民用枪支持枪证件" [.art11p1CertDeadline]
 
 @[norm_projection] def art11p1Projection : LegalModel.EnumerationProjection art11p1Model :=
   art11p1Mapping.statement .duty "配购猎枪、麻醉注射枪的单位和个人"
@@ -646,7 +650,7 @@ example :
     [.art12p1VenueCarryBan]
 
 @[legal_model] def art12p1Mapping : LegalModel.EnumerationMapping art12p1Model :=
-  art12p1Model.mapSingle "营业性射击场、狩猎场配置的民用枪支不得携带出营业性射击场、狩猎场"
+  art12p1Model.mapSingleExplicit "营业性射击场、狩猎场配置的民用枪支不得携带出营业性射击场、狩猎场" [.art12p1VenueCarryBan]
 
 @[norm_projection] def art12p1Projection : LegalModel.EnumerationProjection art12p1Model :=
   art12p1Mapping.statement .prohibition "营业性射击场、狩猎场"
@@ -660,7 +664,7 @@ example :
     [.art12p2RegionCarryBan]
 
 @[legal_model] def art12p2Mapping : LegalModel.EnumerationMapping art12p2Model :=
-  art12p2Model.mapSingle "猎民、牧民配置的猎枪不得携带出猎区、牧区"
+  art12p2Model.mapSingleExplicit "猎民、牧民配置的猎枪不得携带出猎区、牧区" [.art12p2RegionCarryBan]
 
 @[norm_projection] def art12p2Projection : LegalModel.EnumerationProjection art12p2Model :=
   art12p2Mapping.statement .prohibition "猎民、牧民"

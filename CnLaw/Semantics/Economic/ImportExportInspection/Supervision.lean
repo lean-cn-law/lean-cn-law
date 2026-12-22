@@ -434,7 +434,7 @@ example :
     [.art3_r0]
 
 @[legal_model] def iesupArt3R0Mapping : LegalModel.EnumerationMapping iesupArt3R0Model :=
-  iesupArt3R0Model.mapSingle "商检机构和依法设立的检验机构（以下称其他检验机构），依法对进出口商品实施检验"
+  iesupArt3R0Model.mapSingleExplicit "商检机构和依法设立的检验机构（以下称其他检验机构），依法对进出口商品实施检验" [.art3_r0]
 
 @[norm_projection] def iesupArt3R0Projection : LegalModel.EnumerationProjection iesupArt3R0Model :=
   iesupArt3R0Mapping.statement .authority "商检机构和依法设立的检验机构（其他检验机构）"
@@ -449,7 +449,7 @@ example :
     [.art5_r0]
 
 @[legal_model] def iesupArt5R0Mapping : LegalModel.EnumerationMapping iesupArt5R0Model :=
-  iesupArt5R0Model.mapSingle "列入目录的进出口商品，由商检机构实施检验"
+  iesupArt5R0Model.mapSingleExplicit "列入目录的进出口商品，由商检机构实施检验" [.art5_r0]
 
 @[norm_projection] def iesupArt5R0Projection : LegalModel.EnumerationProjection iesupArt5R0Model :=
   iesupArt5R0Mapping.statement .duty "商检机构"
@@ -465,7 +465,7 @@ example :
     [.art5_r1]
 
 @[legal_model] def iesupArt5R1Mapping : LegalModel.EnumerationMapping iesupArt5R1Model :=
-  iesupArt5R1Model.mapSingle "前款规定的进口商品未经检验的，不准销售、使用"
+  iesupArt5R1Model.mapSingleExplicit "前款规定的进口商品未经检验的，不准销售、使用" [.art5_r1]
 
 @[norm_projection] def iesupArt5R1Projection : LegalModel.EnumerationProjection iesupArt5R1Model :=
   iesupArt5R1Mapping.statement .prohibition "进口商品的收货人或者其代理人"
@@ -481,7 +481,7 @@ example :
     [.art5_r2]
 
 @[legal_model] def iesupArt5R2Mapping : LegalModel.EnumerationMapping iesupArt5R2Model :=
-  iesupArt5R2Model.mapSingle "前款规定的出口商品未经检验合格的，不准出口"
+  iesupArt5R2Model.mapSingleExplicit "前款规定的出口商品未经检验合格的，不准出口" [.art5_r2]
 
 @[norm_projection] def iesupArt5R2Projection : LegalModel.EnumerationProjection iesupArt5R2Model :=
   iesupArt5R2Mapping.statement .prohibition "出口商品的发货人或者其代理人"
@@ -497,7 +497,7 @@ example :
     [.art5_r3]
 
 @[legal_model] def iesupArt5R3Mapping : LegalModel.EnumerationMapping iesupArt5R3Model :=
-  iesupArt5R3Model.mapSingle "本条第一款规定的进出口商品，其中符合国家规定的免予检验条件的，由收货人或者发货人申请，经国家商检部门审查批准，可以免予检验"
+  iesupArt5R3Model.mapSingleExplicit "本条第一款规定的进出口商品，其中符合国家规定的免予检验条件的，由收货人或者发货人申请，经国家商检部门审查批准，可以免予检验" [.art5_r3]
 
 @[norm_projection] def iesupArt5R3Projection : LegalModel.EnumerationProjection iesupArt5R3Model :=
   iesupArt5R3Mapping.statement .exemption "收货人或者发货人"
@@ -513,7 +513,7 @@ example :
     [.art8_r0]
 
 @[legal_model] def iesupArt8R0Mapping : LegalModel.EnumerationMapping iesupArt8R0Model :=
-  iesupArt8R0Model.mapSingle "其他检验机构可以接受对外贸易关系人或者外国检验机构的委托，办理进出口商品检验鉴定业务"
+  iesupArt8R0Model.mapSingleExplicit "其他检验机构可以接受对外贸易关系人或者外国检验机构的委托，办理进出口商品检验鉴定业务" [.art8_r0]
 
 @[norm_projection] def iesupArt8R0Projection : LegalModel.EnumerationProjection iesupArt8R0Model :=
   iesupArt8R0Mapping.statement .permission "其他检验机构"
@@ -528,7 +528,7 @@ example :
     [.art19_r0]
 
 @[legal_model] def iesupArt19R0Mapping : LegalModel.EnumerationMapping iesupArt19R0Model :=
-  iesupArt19R0Model.mapSingle "商检机构对本法规定必须经商检机构检验的进出口商品以外的进出口商品，根据国家规定实施抽查检验"
+  iesupArt19R0Model.mapSingleExplicit "商检机构对本法规定必须经商检机构检验的进出口商品以外的进出口商品，根据国家规定实施抽查检验" [.art19_r0]
 
 @[norm_projection] def iesupArt19R0Projection : LegalModel.EnumerationProjection iesupArt19R0Model :=
   iesupArt19R0Mapping.statement .authority "商检机构"
@@ -544,7 +544,7 @@ example :
     [.art19_r1]
 
 @[legal_model] def iesupArt19R1Mapping : LegalModel.EnumerationMapping iesupArt19R1Model :=
-  iesupArt19R1Model.mapSingle "国家商检部门可以公布抽查检验结果或者向有关部门通报抽查检验情况"
+  iesupArt19R1Model.mapSingleExplicit "国家商检部门可以公布抽查检验结果或者向有关部门通报抽查检验情况" [.art19_r1]
 
 @[norm_projection] def iesupArt19R1Projection : LegalModel.EnumerationProjection iesupArt19R1Model :=
   iesupArt19R1Mapping.statement .permission "国家商检部门"
@@ -559,7 +559,7 @@ example :
     [.art22_r0]
 
 @[legal_model] def iesupArt22R0Mapping : LegalModel.EnumerationMapping iesupArt22R0Model :=
-  iesupArt22R0Model.mapSingle "国家商检部门和商检机构依法对其他检验机构的进出口商品检验鉴定业务活动进行监督"
+  iesupArt22R0Model.mapSingleExplicit "国家商检部门和商检机构依法对其他检验机构的进出口商品检验鉴定业务活动进行监督" [.art22_r0]
 
 @[norm_projection] def iesupArt22R0Projection : LegalModel.EnumerationProjection iesupArt22R0Model :=
   iesupArt22R0Mapping.statement .authority "国家商检部门和商检机构"
@@ -575,7 +575,7 @@ example :
     [.art22_r1]
 
 @[legal_model] def iesupArt22R1Mapping : LegalModel.EnumerationMapping iesupArt22R1Model :=
-  iesupArt22R1Model.mapSingle "可以对其检验的商品抽查检验"
+  iesupArt22R1Model.mapSingleExplicit "可以对其检验的商品抽查检验" [.art22_r1]
 
 @[norm_projection] def iesupArt22R1Projection : LegalModel.EnumerationProjection iesupArt22R1Model :=
   iesupArt22R1Mapping.statement .permission "国家商检部门和商检机构"
@@ -590,7 +590,7 @@ example :
     [.art25_r0]
 
 @[legal_model] def iesupArt25R0Mapping : LegalModel.EnumerationMapping iesupArt25R0Model :=
-  iesupArt25R0Model.mapSingle "商检机构依照本法对实施许可制度的进出口商品实行验证管理，查验单证，核对证货是否相符"
+  iesupArt25R0Model.mapSingleExplicit "商检机构依照本法对实施许可制度的进出口商品实行验证管理，查验单证，核对证货是否相符" [.art25_r0]
 
 @[norm_projection] def iesupArt25R0Projection : LegalModel.EnumerationProjection iesupArt25R0Model :=
   iesupArt25R0Mapping.statement .authority "商检机构"
@@ -606,7 +606,7 @@ example :
     [.art26_r0]
 
 @[legal_model] def iesupArt26R0Mapping : LegalModel.EnumerationMapping iesupArt26R0Model :=
-  iesupArt26R0Model.mapSingle "商检机构根据需要，对检验合格的进出口商品，可以加施商检标志或者封识"
+  iesupArt26R0Model.mapSingleExplicit "商检机构根据需要，对检验合格的进出口商品，可以加施商检标志或者封识" [.art26_r0]
 
 @[norm_projection] def iesupArt26R0Projection : LegalModel.EnumerationProjection iesupArt26R0Model :=
   iesupArt26R0Mapping.statement .permission "商检机构"
@@ -622,7 +622,7 @@ example :
     [.art27_r0]
 
 @[legal_model] def iesupArt27R0Mapping : LegalModel.EnumerationMapping iesupArt27R0Model :=
-  iesupArt27R0Model.mapSingle "进出口商品的报检人对商检机构作出的检验结果有异议的，可以向原商检机构或者其上级商检机构以至国家商检部门申请复验"
+  iesupArt27R0Model.mapSingleExplicit "进出口商品的报检人对商检机构作出的检验结果有异议的，可以向原商检机构或者其上级商检机构以至国家商检部门申请复验" [.art27_r0]
 
 @[norm_projection] def iesupArt27R0Projection : LegalModel.EnumerationProjection iesupArt27R0Model :=
   iesupArt27R0Mapping.statement .right "进出口商品的报检人"
@@ -638,7 +638,7 @@ example :
     [.art27_r1]
 
 @[legal_model] def iesupArt27R1Mapping : LegalModel.EnumerationMapping iesupArt27R1Model :=
-  iesupArt27R1Model.mapSingle "由受理复验的商检机构或者国家商检部门及时作出复验结论"
+  iesupArt27R1Model.mapSingleExplicit "由受理复验的商检机构或者国家商检部门及时作出复验结论" [.art27_r1]
 
 @[norm_projection] def iesupArt27R1Projection : LegalModel.EnumerationProjection iesupArt27R1Model :=
   iesupArt27R1Mapping.statement .duty "受理复验的商检机构或者国家商检部门"

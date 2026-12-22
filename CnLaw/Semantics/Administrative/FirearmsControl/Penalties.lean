@@ -177,7 +177,7 @@ example :
     [.officialIndividualCriminal]
 
 @[legal_model] def art43p1Mapping : LegalModel.EnumerationMapping art43p1Model :=
-  art43p1Model.mapSingle "违反枪支管理规定，出租、出借公务用枪的，依照刑法有关规定处罚"
+  art43p1Model.mapSingleExplicit "违反枪支管理规定，出租、出借公务用枪的，依照刑法有关规定处罚" [.officialIndividualCriminal]
 
 @[norm_projection] def art43p1Projection : LegalModel.EnumerationProjection art43p1Model :=
   art43p1Mapping.statement .penalty "违反枪支管理规定，出租、出借公务用枪的个人"
@@ -192,7 +192,7 @@ example :
     [.officialUnitResponsibleCriminal]
 
 @[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Model :=
-  art43p2Model.mapSingle "单位有前款行为的，对其直接负责的主管人员和其他直接责任人员依照前款规定处罚"
+  art43p2Model.mapSingleExplicit "单位有前款行为的，对其直接负责的主管人员和其他直接责任人员依照前款规定处罚" [.officialUnitResponsibleCriminal]
 
 @[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Model :=
   art43p2Mapping.statement .penalty "有前款行为的单位直接负责的主管人员和其他直接责任人员"
@@ -207,7 +207,8 @@ example :
     [.civilianUnitSevereCriminal]
 
 @[legal_model] def art43p3Mapping : LegalModel.EnumerationMapping art43p3Model :=
-  art43p3Model.mapSingle "配置民用枪支的单位，违反枪支管理规定，出租、出借枪支，造成严重后果或者有其他严重情节的，对其直接负责的主管人员和其他直接责任人员依照刑法有关规定处罚"
+  art43p3Model.mapSingleExplicit "配置民用枪支的单位，违反枪支管理规定，出租、出借枪支，造成严重后果或者有其他严重情节的，对其直接负责的主管人员和其他直接责任人员依照刑法有关规定处罚"
+  [.civilianUnitSevereCriminal]
 
 @[norm_projection] def art43p3Projection : LegalModel.EnumerationProjection art43p3Model :=
   art43p3Mapping.statement .penalty "配置民用枪支的单位直接负责的主管人员和其他直接责任人员"
@@ -222,7 +223,7 @@ example :
     [.civilianIndividualSevereCriminal]
 
 @[legal_model] def art43p4Mapping : LegalModel.EnumerationMapping art43p4Model :=
-  art43p4Model.mapSingle "配置民用枪支的个人，违反枪支管理规定，出租、出借枪支，造成严重后果的，依照刑法有关规定处罚"
+  art43p4Model.mapSingleExplicit "配置民用枪支的个人，违反枪支管理规定，出租、出借枪支，造成严重后果的，依照刑法有关规定处罚" [.civilianIndividualSevereCriminal]
 
 @[norm_projection] def art43p4Projection : LegalModel.EnumerationProjection art43p4Model :=
   art43p4Mapping.statement .penalty "配置民用枪支的个人"
@@ -237,7 +238,8 @@ example :
     [.minorAdministrativeAndConfiscation]
 
 @[legal_model] def art43p5Mapping : LegalModel.EnumerationMapping art43p5Model :=
-  art43p5Model.mapSingle "违反枪支管理规定，出租、出借枪支，情节轻微未构成犯罪的，由公安机关对个人或者单位负有直接责任的主管人员和其他直接责任人员处十五日以下拘留，可以并处五千元以下罚款；对出租、出借的枪支，应当予以没收"
+  art43p5Model.mapSingleExplicit "违反枪支管理规定，出租、出借枪支，情节轻微未构成犯罪的，由公安机关对个人或者单位负有直接责任的主管人员和其他直接责任人员处十五日以下拘留，可以并处五千元以下罚款；对出租、出借的枪支，应当予以没收"
+  [.minorAdministrativeAndConfiscation]
 
 @[norm_projection] def art43p5Projection : LegalModel.EnumerationProjection art43p5Model :=
   art43p5Mapping.statement .penalty "违反枪支管理规定，出租、出借枪支，情节轻微未构成犯罪的个人或者单位负有直接责任的主管人员和其他直接责任人员"
@@ -253,7 +255,8 @@ example :
     [.warning, .detention 15]
 
 @[legal_model] def art44p1PrincipalMapping : LegalModel.EnumerationMapping art44p1PrincipalModel :=
-  art44p1PrincipalModel.mapSingle "违反本法规定，有下列行为之一的，由公安机关对个人或者单位负有直接责任的主管人员和其他直接责任人员处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任"
+  art44p1PrincipalModel.mapSingleExplicit "违反本法规定，有下列行为之一的，由公安机关对个人或者单位负有直接责任的主管人员和其他直接责任人员处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任"
+  [.warning, .detention 15]
 
 @[norm_projection] def art44p1PrincipalProjection : LegalModel.EnumerationProjection art44p1PrincipalModel :=
   art44p1PrincipalMapping.statement .penalty "违反本法规定，有下列行为之一的个人或者单位负有直接责任的主管人员和其他直接责任人员"
@@ -290,7 +293,8 @@ example :
     [.confiscateFirearm 500000, .confiscateImitation (some 5) .established]
 
 @[legal_model] def art44p2AdditionalMapping : LegalModel.EnumerationMapping art44p2AdditionalModel :=
-  art44p2AdditionalModel.mapSingle "有前款第（一）项至第（三）项所列行为的，没收其枪支，可以并处五千元以下罚款；有前款第（五）项所列行为的，由公安机关、工商行政管理部门按照各自职责范围没收其仿真枪，可以并处制造、销售金额五倍以下的罚款，情节严重的，由工商行政管理部门吊销营业执照"
+  art44p2AdditionalModel.mapSingleExplicit "有前款第（一）项至第（三）项所列行为的，没收其枪支，可以并处五千元以下罚款；有前款第（五）项所列行为的，由公安机关、工商行政管理部门按照各自职责范围没收其仿真枪，可以并处制造、销售金额五倍以下的罚款，情节严重的，由工商行政管理部门吊销营业执照"
+  [.confiscateFirearm 500000, .confiscateImitation (some 5) .established]
 
 @[norm_projection] def art44p2AdditionalProjection : LegalModel.EnumerationProjection art44p2AdditionalModel :=
   art44p2AdditionalMapping.statement .penalty "有前款第（一）项至第（三）项所列行为的个人或者单位；有前款第（五）项所列行为的个人或者单位"

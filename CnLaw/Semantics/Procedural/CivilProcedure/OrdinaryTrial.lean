@@ -380,7 +380,8 @@ example :
     [.art35_r0]
 
 @[legal_model] def cpotArt35R0Mapping : LegalModel.EnumerationMapping cpotArt35R0Model :=
-  cpotArt35R0Model.mapSingle "合同或者其他财产权益纠纷的当事人可以书面协议选择被告住所地、合同履行地、合同签订地、原告住所地、标的物所在地等与争议有实际联系的地点的人民法院管辖，但不得违反本法对级别管辖和专属管辖的规定"
+  cpotArt35R0Model.mapSingleExplicit "合同或者其他财产权益纠纷的当事人可以书面协议选择被告住所地、合同履行地、合同签订地、原告住所地、标的物所在地等与争议有实际联系的地点的人民法院管辖，但不得违反本法对级别管辖和专属管辖的规定"
+  [.art35_r0]
 
 @[norm_projection] def cpotArt35R0Projection : LegalModel.EnumerationProjection cpotArt35R0Model :=
   cpotArt35R0Mapping.statement .permission "合同或者其他财产权益纠纷的当事人"
@@ -397,7 +398,7 @@ example :
     [.art85_r0]
 
 @[legal_model] def cpotArt85R0Mapping : LegalModel.EnumerationMapping cpotArt85R0Model :=
-  cpotArt85R0Model.mapSingle "期间包括法定期间和人民法院指定的期间"
+  cpotArt85R0Model.mapSingleExplicit "期间包括法定期间和人民法院指定的期间" [.art85_r0]
 
 @[norm_projection] def cpotArt85R0Projection : LegalModel.EnumerationProjection cpotArt85R0Model :=
   cpotArt85R0Mapping.statement .composition "期间"
@@ -412,7 +413,7 @@ example :
     [.art85_r1]
 
 @[legal_model] def cpotArt85R1Mapping : LegalModel.EnumerationMapping cpotArt85R1Model :=
-  cpotArt85R1Model.mapSingle "期间以时、日、月、年计算。期间开始的时和日，不计算在期间内"
+  cpotArt85R1Model.mapSingleExplicit "期间以时、日、月、年计算。期间开始的时和日，不计算在期间内" [.art85_r1]
 
 @[norm_projection] def cpotArt85R1Projection : LegalModel.EnumerationProjection cpotArt85R1Model :=
   cpotArt85R1Mapping.statement .procedure "期间"
@@ -427,7 +428,7 @@ example :
     [.art85_r2]
 
 @[legal_model] def cpotArt85R2Mapping : LegalModel.EnumerationMapping cpotArt85R2Model :=
-  cpotArt85R2Model.mapSingle "期间届满的最后一日是法定休假日的，以法定休假日后的第一日为期间届满的日期"
+  cpotArt85R2Model.mapSingleExplicit "期间届满的最后一日是法定休假日的，以法定休假日后的第一日为期间届满的日期" [.art85_r2]
 
 @[norm_projection] def cpotArt85R2Projection : LegalModel.EnumerationProjection cpotArt85R2Model :=
   cpotArt85R2Mapping.statement .procedure "期间届满的最后一日"
@@ -444,7 +445,7 @@ example :
     [.art85_r3]
 
 @[legal_model] def cpotArt85R3Mapping : LegalModel.EnumerationMapping cpotArt85R3Model :=
-  cpotArt85R3Model.mapSingle "期间不包括在途时间，诉讼文书在期满前交邮的，不算过期"
+  cpotArt85R3Model.mapSingleExplicit "期间不包括在途时间，诉讼文书在期满前交邮的，不算过期" [.art85_r3]
 
 @[norm_projection] def cpotArt85R3Projection : LegalModel.EnumerationProjection cpotArt85R3Model :=
   cpotArt85R3Mapping.statement .procedure "期间"
@@ -461,7 +462,8 @@ example :
     [.art103_r0]
 
 @[legal_model] def cpotArt103R0Mapping : LegalModel.EnumerationMapping cpotArt103R0Model :=
-  cpotArt103R0Model.mapSingle "人民法院对于可能因当事人一方的行为或者其他原因，使判决难以执行或者造成当事人其他损害的案件，根据对方当事人的申请，可以裁定对其财产进行保全、责令其作出一定行为或者禁止其作出一定行为"
+  cpotArt103R0Model.mapSingleExplicit "人民法院对于可能因当事人一方的行为或者其他原因，使判决难以执行或者造成当事人其他损害的案件，根据对方当事人的申请，可以裁定对其财产进行保全、责令其作出一定行为或者禁止其作出一定行为"
+  [.art103_r0]
 
 @[norm_projection] def cpotArt103R0Projection : LegalModel.EnumerationProjection cpotArt103R0Model :=
   cpotArt103R0Mapping.statement .authority "人民法院"
@@ -477,7 +479,7 @@ example :
     [.art103_r1]
 
 @[legal_model] def cpotArt103R1Mapping : LegalModel.EnumerationMapping cpotArt103R1Model :=
-  cpotArt103R1Model.mapSingle "当事人没有提出申请的，人民法院在必要时也可以裁定采取保全措施"
+  cpotArt103R1Model.mapSingleExplicit "当事人没有提出申请的，人民法院在必要时也可以裁定采取保全措施" [.art103_r1]
 
 @[norm_projection] def cpotArt103R1Projection : LegalModel.EnumerationProjection cpotArt103R1Model :=
   cpotArt103R1Mapping.statement .authority "人民法院"
@@ -493,7 +495,7 @@ example :
     [.art103_r2]
 
 @[legal_model] def cpotArt103R2Mapping : LegalModel.EnumerationMapping cpotArt103R2Model :=
-  cpotArt103R2Model.mapSingle "人民法院采取保全措施，可以责令申请人提供担保"
+  cpotArt103R2Model.mapSingleExplicit "人民法院采取保全措施，可以责令申请人提供担保" [.art103_r2]
 
 @[norm_projection] def cpotArt103R2Projection : LegalModel.EnumerationProjection cpotArt103R2Model :=
   cpotArt103R2Mapping.statement .authority "人民法院"
@@ -509,7 +511,7 @@ example :
     [.art103_r3]
 
 @[legal_model] def cpotArt103R3Mapping : LegalModel.EnumerationMapping cpotArt103R3Model :=
-  cpotArt103R3Model.mapSingle "申请人不提供担保的，裁定驳回申请"
+  cpotArt103R3Model.mapSingleExplicit "申请人不提供担保的，裁定驳回申请" [.art103_r3]
 
 @[norm_projection] def cpotArt103R3Projection : LegalModel.EnumerationProjection cpotArt103R3Model :=
   cpotArt103R3Mapping.statement .procedure "人民法院"
@@ -525,7 +527,7 @@ example :
     [.art103_r4]
 
 @[legal_model] def cpotArt103R4Mapping : LegalModel.EnumerationMapping cpotArt103R4Model :=
-  cpotArt103R4Model.mapSingle "人民法院接受申请后，对情况紧急的，必须在四十八小时内作出裁定"
+  cpotArt103R4Model.mapSingleExplicit "人民法院接受申请后，对情况紧急的，必须在四十八小时内作出裁定" [.art103_r4]
 
 @[norm_projection] def cpotArt103R4Projection : LegalModel.EnumerationProjection cpotArt103R4Model :=
   cpotArt103R4Mapping.statement .duty "人民法院"
@@ -543,7 +545,7 @@ example :
     [.art103_r5]
 
 @[legal_model] def cpotArt103R5Mapping : LegalModel.EnumerationMapping cpotArt103R5Model :=
-  cpotArt103R5Model.mapSingle "裁定采取保全措施的，应当立即开始执行"
+  cpotArt103R5Model.mapSingleExplicit "裁定采取保全措施的，应当立即开始执行" [.art103_r5]
 
 @[norm_projection] def cpotArt103R5Projection : LegalModel.EnumerationProjection cpotArt103R5Model :=
   cpotArt103R5Mapping.statement .duty "人民法院"
@@ -560,7 +562,8 @@ example :
     [.art104_r0]
 
 @[legal_model] def cpotArt104R0Mapping : LegalModel.EnumerationMapping cpotArt104R0Model :=
-  cpotArt104R0Model.mapSingle "利害关系人因情况紧急，不立即申请保全将会使其合法权益受到难以弥补的损害的，可以在提起诉讼或者申请仲裁前向被保全财产所在地、被申请人住所地或者对案件有管辖权的人民法院申请采取保全措施"
+  cpotArt104R0Model.mapSingleExplicit "利害关系人因情况紧急，不立即申请保全将会使其合法权益受到难以弥补的损害的，可以在提起诉讼或者申请仲裁前向被保全财产所在地、被申请人住所地或者对案件有管辖权的人民法院申请采取保全措施"
+  [.art104_r0]
 
 @[norm_projection] def cpotArt104R0Projection : LegalModel.EnumerationProjection cpotArt104R0Model :=
   cpotArt104R0Mapping.statement .permission "利害关系人"
@@ -577,7 +580,7 @@ example :
     [.art104_r1]
 
 @[legal_model] def cpotArt104R1Mapping : LegalModel.EnumerationMapping cpotArt104R1Model :=
-  cpotArt104R1Model.mapSingle "申请人应当提供担保"
+  cpotArt104R1Model.mapSingleExplicit "申请人应当提供担保" [.art104_r1]
 
 @[norm_projection] def cpotArt104R1Projection : LegalModel.EnumerationProjection cpotArt104R1Model :=
   cpotArt104R1Mapping.statement .duty "申请人"
@@ -593,7 +596,7 @@ example :
     [.art104_r2]
 
 @[legal_model] def cpotArt104R2Mapping : LegalModel.EnumerationMapping cpotArt104R2Model :=
-  cpotArt104R2Model.mapSingle "不提供担保的，裁定驳回申请"
+  cpotArt104R2Model.mapSingleExplicit "不提供担保的，裁定驳回申请" [.art104_r2]
 
 @[norm_projection] def cpotArt104R2Projection : LegalModel.EnumerationProjection cpotArt104R2Model :=
   cpotArt104R2Mapping.statement .procedure "人民法院"
@@ -609,7 +612,7 @@ example :
     [.art104_r3]
 
 @[legal_model] def cpotArt104R3Mapping : LegalModel.EnumerationMapping cpotArt104R3Model :=
-  cpotArt104R3Model.mapSingle "人民法院接受申请后，必须在四十八小时内作出裁定"
+  cpotArt104R3Model.mapSingleExplicit "人民法院接受申请后，必须在四十八小时内作出裁定" [.art104_r3]
 
 @[norm_projection] def cpotArt104R3Projection : LegalModel.EnumerationProjection cpotArt104R3Model :=
   cpotArt104R3Mapping.statement .duty "人民法院"
@@ -627,7 +630,7 @@ example :
     [.art104_r4]
 
 @[legal_model] def cpotArt104R4Mapping : LegalModel.EnumerationMapping cpotArt104R4Model :=
-  cpotArt104R4Model.mapSingle "裁定采取保全措施的，应当立即开始执行"
+  cpotArt104R4Model.mapSingleExplicit "裁定采取保全措施的，应当立即开始执行" [.art104_r4]
 
 @[norm_projection] def cpotArt104R4Projection : LegalModel.EnumerationProjection cpotArt104R4Model :=
   cpotArt104R4Mapping.statement .duty "人民法院"
@@ -644,7 +647,7 @@ example :
     [.art104_r5]
 
 @[legal_model] def cpotArt104R5Mapping : LegalModel.EnumerationMapping cpotArt104R5Model :=
-  cpotArt104R5Model.mapSingle "申请人在人民法院采取保全措施后三十日内不依法提起诉讼或者申请仲裁的，人民法院应当解除保全"
+  cpotArt104R5Model.mapSingleExplicit "申请人在人民法院采取保全措施后三十日内不依法提起诉讼或者申请仲裁的，人民法院应当解除保全" [.art104_r5]
 
 @[norm_projection] def cpotArt104R5Projection : LegalModel.EnumerationProjection cpotArt104R5Model :=
   cpotArt104R5Mapping.statement .duty "人民法院"
@@ -662,7 +665,8 @@ example :
     [.art126_u0]
 
 @[legal_model] def cpotArt126U0Mapping : LegalModel.EnumerationMapping cpotArt126U0Model :=
-  cpotArt126U0Model.mapSingle "对符合本法第一百二十二条的起诉，必须受理。符合起诉条件的，应当在七日内立案，并通知当事人；不符合起诉条件的，应当在七日内作出裁定书，不予受理"
+  cpotArt126U0Model.mapSingleExplicit "对符合本法第一百二十二条的起诉，必须受理。符合起诉条件的，应当在七日内立案，并通知当事人；不符合起诉条件的，应当在七日内作出裁定书，不予受理"
+  [.art126_u0]
 
 @[legal_model] def cpotArt126R0Model : LegalModel (List OrdinaryTrialNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_09_003", "2023-09-01"⟩ 126 "1"
@@ -672,7 +676,7 @@ example :
     [.art126_r0]
 
 @[legal_model] def cpotArt126R0Mapping : LegalModel.EnumerationMapping cpotArt126R0Model :=
-  cpotArt126R0Model.mapSingle "人民法院应当保障当事人依照法律规定享有的起诉权利"
+  cpotArt126R0Model.mapSingleExplicit "人民法院应当保障当事人依照法律规定享有的起诉权利" [.art126_r0]
 
 @[norm_projection] def cpotArt126R0Projection : LegalModel.EnumerationProjection cpotArt126R0Model :=
   cpotArt126R0Mapping.statement .duty "人民法院"
@@ -689,7 +693,7 @@ example :
     [.art126_r1]
 
 @[legal_model] def cpotArt126R1Mapping : LegalModel.EnumerationMapping cpotArt126R1Model :=
-  cpotArt126R1Model.mapSingle "原告对裁定不服的，可以提起上诉"
+  cpotArt126R1Model.mapSingleExplicit "原告对裁定不服的，可以提起上诉" [.art126_r1]
 
 @[norm_projection] def cpotArt126R1Projection : LegalModel.EnumerationProjection cpotArt126R1Model :=
   cpotArt126R1Mapping.statement .right "原告"
@@ -705,7 +709,8 @@ example :
     [.art128_u0]
 
 @[legal_model] def cpotArt128U0Mapping : LegalModel.EnumerationMapping cpotArt128U0Model :=
-  cpotArt128U0Model.mapSingle "答辩状应当记明被告的姓名、性别、年龄、民族、职业、工作单位、住所、联系方式；法人或者其他组织的名称、住所和法定代表人或者主要负责人的姓名、职务、联系方式。人民法院应当在收到答辩状之日起五日内将答辩状副本发送原告"
+  cpotArt128U0Model.mapSingleExplicit "答辩状应当记明被告的姓名、性别、年龄、民族、职业、工作单位、住所、联系方式；法人或者其他组织的名称、住所和法定代表人或者主要负责人的姓名、职务、联系方式。人民法院应当在收到答辩状之日起五日内将答辩状副本发送原告"
+  [.art128_u0]
 
 @[legal_model] def cpotArt128R0Model : LegalModel (List OrdinaryTrialNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_09_003", "2023-09-01"⟩ 128 "1"
@@ -715,7 +720,7 @@ example :
     [.art128_r0]
 
 @[legal_model] def cpotArt128R0Mapping : LegalModel.EnumerationMapping cpotArt128R0Model :=
-  cpotArt128R0Model.mapSingle "人民法院应当在立案之日起五日内将起诉状副本发送被告，被告应当在收到之日起十五日内提出答辩状"
+  cpotArt128R0Model.mapSingleExplicit "人民法院应当在立案之日起五日内将起诉状副本发送被告，被告应当在收到之日起十五日内提出答辩状" [.art128_r0]
 
 @[norm_projection] def cpotArt128R0Projection : LegalModel.EnumerationProjection cpotArt128R0Model :=
   cpotArt128R0Mapping.statement .duty "人民法院"
@@ -732,7 +737,7 @@ example :
     [.art128_r1]
 
 @[legal_model] def cpotArt128R1Mapping : LegalModel.EnumerationMapping cpotArt128R1Model :=
-  cpotArt128R1Model.mapSingle "被告应当在收到之日起十五日内提出答辩状"
+  cpotArt128R1Model.mapSingleExplicit "被告应当在收到之日起十五日内提出答辩状" [.art128_r1]
 
 @[norm_projection] def cpotArt128R1Projection : LegalModel.EnumerationProjection cpotArt128R1Model :=
   cpotArt128R1Mapping.statement .duty "被告"
@@ -749,7 +754,7 @@ example :
     [.art128_r2]
 
 @[legal_model] def cpotArt128R2Mapping : LegalModel.EnumerationMapping cpotArt128R2Model :=
-  cpotArt128R2Model.mapSingle "被告不提出答辩状的，不影响人民法院审理"
+  cpotArt128R2Model.mapSingleExplicit "被告不提出答辩状的，不影响人民法院审理" [.art128_r2]
 
 @[norm_projection] def cpotArt128R2Projection : LegalModel.EnumerationProjection cpotArt128R2Model :=
   cpotArt128R2Mapping.statement .other "被告"
@@ -765,7 +770,7 @@ example :
     [.art130_r0]
 
 @[legal_model] def cpotArt130R0Mapping : LegalModel.EnumerationMapping cpotArt130R0Model :=
-  cpotArt130R0Model.mapSingle "人民法院受理案件后，当事人对管辖权有异议的，应当在提交答辩状期间提出"
+  cpotArt130R0Model.mapSingleExplicit "人民法院受理案件后，当事人对管辖权有异议的，应当在提交答辩状期间提出" [.art130_r0]
 
 @[norm_projection] def cpotArt130R0Projection : LegalModel.EnumerationProjection cpotArt130R0Model :=
   cpotArt130R0Mapping.statement .duty "当事人"
@@ -782,7 +787,7 @@ example :
     [.art130_r1]
 
 @[legal_model] def cpotArt130R1Mapping : LegalModel.EnumerationMapping cpotArt130R1Model :=
-  cpotArt130R1Model.mapSingle "人民法院对当事人提出的异议，应当审查。异议成立的，裁定将案件移送有管辖权的人民法院；异议不成立的，裁定驳回"
+  cpotArt130R1Model.mapSingleExplicit "人民法院对当事人提出的异议，应当审查。异议成立的，裁定将案件移送有管辖权的人民法院；异议不成立的，裁定驳回" [.art130_r1]
 
 @[norm_projection] def cpotArt130R1Projection : LegalModel.EnumerationProjection cpotArt130R1Model :=
   cpotArt130R1Mapping.statement .authority "人民法院"
@@ -798,7 +803,7 @@ example :
     [.art130_r2]
 
 @[legal_model] def cpotArt130R2Mapping : LegalModel.EnumerationMapping cpotArt130R2Model :=
-  cpotArt130R2Model.mapSingle "当事人未提出管辖异议，并应诉答辩或者提出反诉的，视为受诉人民法院有管辖权，但违反级别管辖和专属管辖规定的除外"
+  cpotArt130R2Model.mapSingleExplicit "当事人未提出管辖异议，并应诉答辩或者提出反诉的，视为受诉人民法院有管辖权，但违反级别管辖和专属管辖规定的除外" [.art130_r2]
 
 @[norm_projection] def cpotArt130R2Projection : LegalModel.EnumerationProjection cpotArt130R2Model :=
   cpotArt130R2Mapping.statement .other "当事人"
@@ -815,7 +820,7 @@ example :
     [.art152_r0]
 
 @[legal_model] def cpotArt152R0Mapping : LegalModel.EnumerationMapping cpotArt152R0Model :=
-  cpotArt152R0Model.mapSingle "人民法院适用普通程序审理的案件，应当在立案之日起六个月内审结"
+  cpotArt152R0Model.mapSingleExplicit "人民法院适用普通程序审理的案件，应当在立案之日起六个月内审结" [.art152_r0]
 
 @[norm_projection] def cpotArt152R0Projection : LegalModel.EnumerationProjection cpotArt152R0Model :=
   cpotArt152R0Mapping.statement .duty "人民法院"
@@ -833,7 +838,7 @@ example :
     [.art152_r1]
 
 @[legal_model] def cpotArt152R1Mapping : LegalModel.EnumerationMapping cpotArt152R1Model :=
-  cpotArt152R1Model.mapSingle "有特殊情况需要延长的，经本院院长批准，可以延长六个月"
+  cpotArt152R1Model.mapSingleExplicit "有特殊情况需要延长的，经本院院长批准，可以延长六个月" [.art152_r1]
 
 @[norm_projection] def cpotArt152R1Projection : LegalModel.EnumerationProjection cpotArt152R1Model :=
   cpotArt152R1Mapping.statement .permission "人民法院"
@@ -850,7 +855,7 @@ example :
     [.art152_r2]
 
 @[legal_model] def cpotArt152R2Mapping : LegalModel.EnumerationMapping cpotArt152R2Model :=
-  cpotArt152R2Model.mapSingle "还需要延长的，报请上级人民法院批准"
+  cpotArt152R2Model.mapSingleExplicit "还需要延长的，报请上级人民法院批准" [.art152_r2]
 
 @[norm_projection] def cpotArt152R2Projection : LegalModel.EnumerationProjection cpotArt152R2Model :=
   cpotArt152R2Mapping.statement .procedure "人民法院"
