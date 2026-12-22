@@ -11,7 +11,7 @@
 | 44.1–2 | 锅炉使用单位须按安全技术规范处理水（介）质并接受定期检验。清洗者须按规范清洗并接受监督检验。使用单位自行清洗时，即使两项作业都合规，接受定期检验也不能补足缺少的监督检验。 | `boiler_use_evidence`、`boiler_cleaning_evidence`、`boiler_inspections_independent` |
 | 50.1 | 从事法定监督或定期检验的机构，以及为生产、经营、使用提供检测服务的机构，须在工作前取得主管部门核准。第（一）至（三）项还要求人员适配、仪器和设备均适配、管理和责任制度均健全。已有核准但缺责任制度，仍未满足全部条件。 | `inspection_agency_entry` |
 | 51.1 | 拟从业人员须在工作前经考核并取得相应资格。即使机构具备全部条件，另一个拟上岗者经考核但取证未明，个人准入仍待核。 | `inspection_practitioner_entry`、`inspection_entry_separation` |
-| 51.1 | 若取证明确依据同一次考核，人员身份已核、考核被否认却确认据此取证时，直接合取判否，关联证据模型留待核实。这是两种输入约定唯一的输出差异，证据如何采信待核。 | `inspection_linked_qualification` |
+| 51.1 | 关联证据模型 `linkedQualification` 只引“经考核，取得检验、检测人员资格”，沿用 `practitionerEntry` 的准入条件。取证与该次考核的关联由外部证据确认。仅当人员身份已核、否认考核却确认依该次考核取证时，两者结果不同。前者留待核实，后者判否。该证据处理约定尚待复核。 | `inspection_linked_qualification` |
 | 51.2 | “以上”含本数。按同一时点实际执业的不同机构计数，0、1 家未命中同时执业禁令，2、3 家及更多命中。人数或历次任职数不能替代机构数。机构数未知则未定。此项只计同时执业的机构数。 | `inspection_concurrency_count`、`inspection_concurrency_unknown`、`inspection_concurrency_edges` |
 | 51.2 | 变更执业机构即须依法办理变更手续。即使同时执业的机构数不明，仍可单独确认变更义务。是否办妥及处罚另核。 | `inspection_practice_change` |
 | 52.1 | 检验、检测工作须同时遵守法律、行政法规和安全技术规范。即使满足前两项，违反技术规范仍不合规。未核第 2 款服务质量。 | `inspection_work_standards` |

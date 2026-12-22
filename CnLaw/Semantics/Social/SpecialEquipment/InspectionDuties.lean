@@ -271,10 +271,11 @@ theorem inspection_cooperation_limits (t : FactStatus) :
 
 @[legal_model] def linkedQualification :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := practitionerEntry.reading.source
+  ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 51 "1"
+        "经考核，取得检验、检测人员资格"
      methods := [.literal]
      conclusion := "若取证明确依据同一次考核，否认考核却确认据此取证时留待复核。"
-     scopeNote := "关联证据的处理约定，待核。独立事实仍按 practitionerEntry 核查。"
+     scopeNote := "取证与该次考核的关联由外部证据确认。冲突时暂不判定的约定尚待复核。独立事实仍按 practitionerEntry 核查。"
      externalFacts := ["人员范围、从业前考核、从业前依该次考核取得相应资格。"] },
    fun person assessed qualified =>
      if assessed = .negated ∧ qualified = .established then .undetermined
@@ -368,7 +369,11 @@ example : complaint.expected .established .established .undetermined .establishe
 example : complaint.expected .established .established .established .negated =
     (.established, .negated) := by rfl
 
--- 按条文顺序锁定主引和全部辅引位置。
+-- 同款分别引用完整准入规则和考核、取证两个要件。
+example : linkedQualification.reading.source.provision = practitionerEntry.reading.source.provision ∧
+    linkedQualification.reading.source.quotation = "经考核，取得检验、检测人员资格" := ⟨rfl, rfl⟩
+
+-- 按模型定义顺序锁定主引和全部辅引位置。
 example :
     [boilerUse.reading.source.provision,
      boilerCleaning.reading.source.provision,
