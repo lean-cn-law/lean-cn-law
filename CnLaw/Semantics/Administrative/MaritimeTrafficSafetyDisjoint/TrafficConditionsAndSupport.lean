@@ -488,9 +488,9 @@ theorem art26_nav_aids_full_spec (f : Art26Facts) :
     "任何单位或个人发现助航标志/设施位移损毁灭失、碍航物或其他妨碍安全异常情形之一，即负立即向海事管理机构报告义务；涉航道管理机构职责或专用航标时海事管理机构须及时通报。"
     "碍航物所有人/经营人/管理人自身的设标、报告与打捞清除义务另见第51条。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "2" "（一）助航标志或者导航设施位移、损坏、灭失；") "第27条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "3" "（二）有妨碍海上交通安全的沉没物、漂浮物、搁浅物或者其他碍航物；") "第27条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "4" "（三）其他妨碍海上交通安全的异常情况。") "第27条第3项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "1.1" "（一）助航标志或者导航设施位移、损坏、灭失；") "第27条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "1.2" "（二）有妨碍海上交通安全的沉没物、漂浮物、搁浅物或者其他碍航物；") "第27条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 27) "1.3" "（三）其他妨碍海上交通安全的异常情况。") "第27条第3项。"
     ])
     (fun f =>
       let anyHazard := fsOr3 f.foundNavAidOrFacilityAbnormal f.foundSunkenFloatingStrandedObstruction
@@ -637,15 +637,15 @@ theorem art29_safety_info_full_spec (f : Art29Facts) :
     "引航区内航行、停泊或移泊的未获免除外国籍船舶、核动力/载运放射性物质/超大型油轮、危及港口安全之散装液化气/危险化学品船或尺度接近航道限值船舶须强制引航；船舶自愿申请引航的引航机构亦应当提供服务。"
     "未依法申请引航之行政处罚见第102条第1款。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "2"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "1.1"
         "（一）外国籍船舶，但国务院交通运输主管部门经报国务院批准后规定可以免除的除外；") "第30条第1款第1项及免除但书。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "3"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "1.2"
         "（二）核动力船舶、载运放射性物质的船舶、超大型油轮；") "第30条第1款第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "4"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "1.3"
         "（三）可能危及港口安全的散装液化气船、散装危险化学品船；") "第30条第1款第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "5"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "1.4"
         "（四）长、宽、高接近相应航道通航条件限值的船舶。") "第30条第1款第4项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "7"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 30) "3"
         "船舶自愿申请引航的，引航机构应当提供引航服务。") "第30条第3款自愿引航保障。"
     ])
     (fun f =>

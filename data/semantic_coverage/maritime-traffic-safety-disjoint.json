@@ -760,5 +760,11 @@
     "article": "122",
     "module": "CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.LegalLiabilityBAndSupplementary",
     "theorem": "CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.LegalLiabilityBAndSupplementary.art122_effective_date_full_spec"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.GeneralAndVessels",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.GeneralAndVessels.art14_source_paths_aligned"
   }
 ]

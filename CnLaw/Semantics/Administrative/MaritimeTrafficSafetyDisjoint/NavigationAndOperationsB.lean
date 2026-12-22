@@ -97,15 +97,15 @@ theorem art47_berthing_port_check_full_spec (f : Art47Facts) :
     "管辖海域内施工作业须具备单位人员船施安全、施工作业方案、安全防污保障措施/应急预案/责任制度三项许可条件并由海事管理机构核定安全作业区；无关船施禁入安全作业区；港口水域内可能危及港口安全的采掘爆破适用港口管理法律规定。"
     "施工作业法定定义及“航道养护疏浚除外”见第117条第5款；未经许可或超区作业法律责任见第105条第1款。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "2"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "1.1"
         "（一）施工作业的单位、人员、船舶、设施符合安全航行、停泊、作业的要求；") "第48条第1款第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "3"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "1.2"
         "（二）有施工作业方案；") "第48条第1款第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "4"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "1.3"
         "（三）有符合海上交通安全和防治船舶污染海洋环境要求的保障措施、应急预案和责任制度。") "第48条第1款第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "5"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "2"
         "从事施工作业的船舶应当在核定的安全作业区内作业，并落实海上交通安全管理措施。其他无关船舶、海上设施不得进入安全作业区。") "第48条第2款安全作业区与无关船施禁入。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "6"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 48) "3"
         "在港口水域内进行采掘、爆破等可能危及港口安全的作业，适用港口管理的法律规定。") "第48条第3款港口水域特别法转致。"
     ])
     (fun f =>
@@ -294,12 +294,12 @@ theorem art51_abandonment_does_not_exonerate (f : Art51Facts) (a1 a2 : FactStatu
     "第52条列举恶劣天气海况、海上险情事故、军事训练演习、大型水上水下活动、通航密度接近饱和及其他较大影响六类交通管制触发情形。"
     "须同时具备“对海上交通安全有较大影响”程度要件，并向社会公告。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "2" "（一）天气、海况恶劣；") "第52条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "3" "（二）发生影响航行的海上险情或者海上交通事故；") "第52条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "4" "（三）进行军事训练、演习或者其他相关活动；") "第52条第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "5" "（四）开展大型水上水下活动；") "第52条第4项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "6" "（五）特定海域通航密度接近饱和；") "第52条第5项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "7" "（六）其他对海上交通安全有较大影响的情形。") "第52条第6项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.1" "（一）天气、海况恶劣；") "第52条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.2" "（二）发生影响航行的海上险情或者海上交通事故；") "第52条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.3" "（三）进行军事训练、演习或者其他相关活动；") "第52条第3项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.4" "（四）开展大型水上水下活动；") "第52条第4项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.5" "（五）特定海域通航密度接近饱和；") "第52条第5项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.6" "（六）其他对海上交通安全有较大影响的情形。") "第52条第6项。"
     ])
     [.severeWeatherOrSeaState, .maritimeDistressOrTrafficAccident, .militaryTrainingOrDrill,
      .largeScaleWaterUnderwaterActivity, .nearSaturationTrafficDensity, .otherMajorSafetyImpact]
@@ -334,12 +334,12 @@ theorem art51_abandonment_does_not_exonerate (f : Art51Facts) (a1 a2 : FactStatu
     "六类法定情形之一且对海上交通安全有较大影响时，海事管理机构应当采取相应交通管制措施并向社会公告。"
     "六项子项原文均完整挂接为辅助法源。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "2" "（一）天气、海况恶劣；") "第52条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "3" "（二）发生影响航行的海上险情或者海上交通事故；") "第52条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "4" "（三）进行军事训练、演习或者其他相关活动；") "第52条第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "5" "（四）开展大型水上水下活动；") "第52条第4项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "6" "（五）特定海域通航密度接近饱和；") "第52条第5项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "7" "（六）其他对海上交通安全有较大影响的情形。") "第52条第6项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.1" "（一）天气、海况恶劣；") "第52条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.2" "（二）发生影响航行的海上险情或者海上交通事故；") "第52条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.3" "（三）进行军事训练、演习或者其他相关活动；") "第52条第3项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.4" "（四）开展大型水上水下活动；") "第52条第4项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.5" "（五）特定海域通航密度接近饱和；") "第52条第5项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 52) "1.6" "（六）其他对海上交通安全有较大影响的情形。") "第52条第6项。"
     ])
     (fun f =>
       let trig := f.hasStatutoryTriggerScenario.and f.majorImpactOnTrafficSafety
@@ -418,11 +418,11 @@ theorem art53_non_innocent_passage_full_spec (f : Art53Facts) :
     "外国籍潜水器、核动力船、载运放射性或有毒有害物质船及其他法定危及安全船舶进出领海须向海事管理机构报告，且通过领海须持有关证书、采取特别预防措施并接受指令与监督。"
     "违反本条之行政处罚见第107条。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "2" "（一）潜水器；") "第54条第1款第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "3" "（二）核动力船舶；") "第54条第1款第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "4" "（三）载运放射性物质或者其他有毒有害物质的船舶；") "第54条第1款第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "5" "（四）法律、行政法规或者国务院规定的可能危及中华人民共和国海上交通安全的其他船舶。") "第54条第1款第4项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "6"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "1.1" "（一）潜水器；") "第54条第1款第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "1.2" "（二）核动力船舶；") "第54条第1款第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "1.3" "（三）载运放射性物质或者其他有毒有害物质的船舶；") "第54条第1款第3项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "1.4" "（四）法律、行政法规或者国务院规定的可能危及中华人民共和国海上交通安全的其他船舶。") "第54条第1款第4项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 54) "2"
         "前款规定的船舶通过中华人民共和国领海，应当持有有关证书，采取符合中华人民共和国法律、行政法规和规章规定的特别预防措施，并接受海事管理机构的指令和监督。")
         "第54条第2款通过领海持证、特别预防措施及接受指令监督。"
     ])

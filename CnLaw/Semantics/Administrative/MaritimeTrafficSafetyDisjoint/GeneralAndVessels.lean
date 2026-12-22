@@ -693,19 +693,19 @@ theorem art13_crew_qualifications_full_spec (f : Art13Facts) :
     "第14条要求中国籍国际航行船舶同时符合依法招用签约配员、工作健康薪酬医疗社保保障、投诉处理机制、遣返及伤病亡财务担保或保险四项条件，由海事管理机构商人力资源社会保障行政部门审核后自受理之日起十个工作日内发证。"
     "工作日数缺值时保持 `.undetermined`；不符合条件时海事管理机构应当告知申请人并说明理由。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "2"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "1.1"
         "（一）所有人、经营人或者管理人依法招用船员，与其签订劳动合同或者就业协议，并为船舶配备符合要求的船员；")
         "第14条第1款第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "3"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "1.2"
         "（二）所有人、经营人或者管理人已保障船员在船舶上的工作环境、职业健康保障和安全防护、工作和休息时间、工资报酬、生活条件、医疗条件、社会保险等符合国家有关规定；")
         "第14条第1款第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "4"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "1.3"
         "（三）所有人、经营人或者管理人已建立符合要求的船员投诉和处理机制；")
         "第14条第1款第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "5"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "1.4"
         "（四）所有人、经营人或者管理人已就船员遣返费用以及在船就业期间发生伤害、疾病或者死亡依法应当支付的费用提供相应的财务担保或者投保相应的保险。")
         "第14条第1款第4项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "6"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 14) "2"
         "海事管理机构商人力资源社会保障行政部门，按照各自职责对申请人及其船舶是否符合前款规定条件进行审核。经审核符合规定条件的，海事管理机构应当自受理申请之日起十个工作日内颁发海事劳工证书；不符合规定条件的，海事管理机构应当告知申请人并说明理由。")
         "第14条第2款商人社部门审核与10个工作日发证时限。"
     ])
@@ -750,6 +750,34 @@ theorem art14_labor_cert_full_spec (f : Art14Facts) :
   simp [art14MaritimeLaborCertificate, LegalModel.literal, fsAnd5_est, fsAnd5_neg,
     fs_and_eq_established_iff, fs_and_eq_negated_iff, optLeStatus_est, optLeStatus_neg,
     and_assoc, or_assoc]
+
+/-- 第14条法源结构路径复验定理：
+按 `CnLawNational.S.Administrative.S005.s_14`（三款、第1款下设第1至4项）核验 `art14MaritimeLaborCertificate`：
+1. 主法源落于 `(.ordinary 14, "1")`；
+2. 五段支撑依据按 `(article, paragraph)` 键依次回取 `"1.1"`、`"1.2"`、`"1.3"`、`"1.4"`（第1款第1至4项）与 `"2"`（第2款审核发证句）五段原文；
+3. 明确拒绝旧版物理行序错误定位：键 `"2"` 对应第2款审核句而非第1款第1项招用签约句，且超出三款范围的 `"4"`、`"5"`、`"6"` 均不出现在支撑依据路径中。 -/
+theorem art14_source_paths_aligned :
+    let src := art14MaritimeLaborCertificate.reading.source
+    let sup := art14MaritimeLaborCertificate.reading.supporting
+    let lookup (p : String) : Option String :=
+      (sup.find? fun s => s.source.provision.article == .ordinary 14 && s.source.provision.paragraph == p).map
+        (fun s => s.source.quotation)
+    src.provision.article = .ordinary 14 ∧
+    src.provision.paragraph = "1" ∧
+    (sup.map fun s => s.source.provision.paragraph) = ["1.1", "1.2", "1.3", "1.4", "2"] ∧
+    lookup "1.1" = some "（一）所有人、经营人或者管理人依法招用船员，与其签订劳动合同或者就业协议，并为船舶配备符合要求的船员；" ∧
+    lookup "1.2" = some "（二）所有人、经营人或者管理人已保障船员在船舶上的工作环境、职业健康保障和安全防护、工作和休息时间、工资报酬、生活条件、医疗条件、社会保险等符合国家有关规定；" ∧
+    lookup "1.3" = some "（三）所有人、经营人或者管理人已建立符合要求的船员投诉和处理机制；" ∧
+    lookup "1.4" = some "（四）所有人、经营人或者管理人已就船员遣返费用以及在船就业期间发生伤害、疾病或者死亡依法应当支付的费用提供相应的财务担保或者投保相应的保险。" ∧
+    lookup "2" = some "海事管理机构商人力资源社会保障行政部门，按照各自职责对申请人及其船舶是否符合前款规定条件进行审核。经审核符合规定条件的，海事管理机构应当自受理申请之日起十个工作日内颁发海事劳工证书；不符合规定条件的，海事管理机构应当告知申请人并说明理由。" ∧
+    lookup "2" ≠ lookup "1.1" ∧
+    lookup "4" = none ∧
+    lookup "5" = none ∧
+    lookup "6" = none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl⟩
+  intro h
+  simp [art14MaritimeLaborCertificate, LegalModel.literal, LawSource.SourceText.inEdition,
+    Interpretation.InterpretiveSupport.related] at h
 
 /-! ## 第15条：海船船员培训业务管理 -/
 

@@ -47,9 +47,9 @@ open CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.SearchRescueAn
     "碍航物所有人、经营人或管理人未按标设警示标志、未报告五项参数或未在限定期限内打捞清除的，责令改正并处2万至20万元罚款；逾期未改正的，海事管理机构有权依法实施代履行且费用由责任人承担。"
     "对应实体义务与放弃所有权不免责见第51条。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "2" "（一）未按照有关强制性标准和技术规范的要求及时设置警示标志；") "第106条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "3" "（二）未向海事管理机构报告碍航物的名称、形状、尺寸、位置和深度；") "第106条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "4" "（三）未在海事管理机构限定的期限内打捞清除碍航物。") "第106条第3项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "1.1" "（一）未按照有关强制性标准和技术规范的要求及时设置警示标志；") "第106条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "1.2" "（二）未向海事管理机构报告碍航物的名称、形状、尺寸、位置和深度；") "第106条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 106) "1.3" "（三）未在海事管理机构限定的期限内打捞清除碍航物。") "第106条第3项。"
     ])
     (fun f =>
       let v := fsOr3 f.failedWarningMarks f.failedObstructionReport f.failedClearanceWithinDeadline
@@ -146,9 +146,9 @@ theorem art107_foreign_entry_exit_liability_full_spec (f : Art107Facts) :
     "载运危险货物船舶未经许可进出港或过驳散装液体危货、未按规定编应急预案配器材、违反强制标准操作规程装卸过驳三项之一成立，责令改正并处船方5万至50万元、船长/责任船员/其他责任人员5千至5万元罚款；情节严重的责令停止作业或航行并暂扣船长责任船员适任证书6至12个月直至吊销。"
     "注意罚款对象包含“其他责任人员”，而暂扣/吊销适任证书仅针对船长、责任船员。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "2" "（一）未经许可进出港口或者从事散装液体危险货物过驳作业；") "第108条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "3" "（二）未按规定编制相应的应急处置预案，配备相应的消防、应急设备和器材；") "第108条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "4" "（三）违反有关强制性标准和安全作业操作规程的要求从事危险货物装卸、过驳作业。") "第108条第3项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "1.1" "（一）未经许可进出港口或者从事散装液体危险货物过驳作业；") "第108条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "1.2" "（二）未按规定编制相应的应急处置预案，配备相应的消防、应急设备和器材；") "第108条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 108) "1.3" "（三）违反有关强制性标准和安全作业操作规程的要求从事危险货物装卸、过驳作业。") "第108条第3项。"
     ])
     (fun f =>
       let v := fsOr3 f.unpermittedPortEntryOrBulkTransfer f.missingDgEmergencyPlanOrGear f.unsafeDgLoadingTransferOp
@@ -216,10 +216,10 @@ theorem art108_dg_vessel_liability_full_spec (f : Art108Facts) :
     "托运人未通知承运人危险货物详情、未妥善包装标示、夹带或谎报普通货物、或未依法提交未列明危险特性货物专业评估文件四项之一成立，责令改正并处5万至30万元罚款。"
     "对应第63条四项实体义务。"
     (supporting := [
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "2" "（一）未将托运的危险货物的正式名称、危险性质以及应当采取的防护措施通知承运人；") "第109条第1项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "3" "（二）未按照有关法律、行政法规、规章以及强制性标准和技术规范的要求对危险货物妥善包装，设置明显的危险品标志和标签；") "第109条第2项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "4" "（三）在托运的普通货物中夹带危险货物或者将危险货物谎报为普通货物托运；") "第109条第3项。",
-      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "5" "（四）未依法提交有关专业机构出具的表明该货物危险特性以及应当采取的防护措施等情况的文件。") "第109条第4项。"
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "1.1" "（一）未将托运的危险货物的正式名称、危险性质以及应当采取的防护措施通知承运人；") "第109条第1项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "1.2" "（二）未按照有关法律、行政法规、规章以及强制性标准和技术规范的要求对危险货物妥善包装，设置明显的危险品标志和标签；") "第109条第2项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "1.3" "（三）在托运的普通货物中夹带危险货物或者将危险货物谎报为普通货物托运；") "第109条第3项。",
+      .related (.inEdition ⟨"cn_04_005", "2021-09-01"⟩ (.ordinary 109) "1.4" "（四）未依法提交有关专业机构出具的表明该货物危险特性以及应当采取的防护措施等情况的文件。") "第109条第4项。"
     ])
     (fun f =>
       let v := fsOr4 f.failedNotifyCarrierDgDetails f.improperPackagingOrMissingMarksLabels
