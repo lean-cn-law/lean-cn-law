@@ -361,7 +361,7 @@ example : fineFits .established 0 1 = .negated ∧
 @[legal_model] def art66p1Scope : LegalModel (List Art66p1Clause) :=
   art66.literalModel
     "违反第33、43、44条规定的警告、责令返还、五倍以下罚款及严重情节处分。"
-    "对应第66条第1款。"
+    "对应第66条第1款；下方投影的 proceduralTiming 槽位「情节严重时」仅用于对齐上游快照字段，实际处分触发与罚额边界见本文件业务定理。"
     [.penalizeTariffAndBillingBreach]
 
 @[legal_model] def art66p1Mapping : LegalModel.EnumerationMapping art66p1Scope :=

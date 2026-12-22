@@ -49,6 +49,20 @@ def NormSemanticsPilot.snapshot_cn_07_011 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",37,0,"1","具体办法由国务院建设主管部门制定。"],"owners":["CnLaw.Semantics.Ecology.BuildingEfficiency.ConstructionAndSales"],"spans":[[0,17]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",47,0,"2","全部或者部分使用财政性资金"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,2],[4,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",47,0,"2","国家机关、事业单位和团体组织"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,4],[5,9],[10,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",47,0,"2","本法所称公共机构，是指全部或者部分使用财政性资金的国家机关、事业单位和团体组织。"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[11,13],[15,17],[25,29],[30,34],[35,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",48,0,"1","国务院和县级以上地方各级人民政府管理机关事务工作的机构"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,3],[4,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",48,0,"1","国务院和县级以上地方各级人民政府管理机关事务工作的机构会同同级有关部门制定和组织实施本级公共机构节能规划。公共机构节能规划应当包括公共机构既有建筑节能改造计划。"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,3],[4,16]],"unmappedClauses":[{"start":53,"end":79,"text":"公共机构节能规划应当包括公共机构既有建筑节能改造计划","mapped":0,"total":26,"ambiguous":false}]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",49,0,"2","国务院和县级以上地方各级人民政府管理机关事务工作的机构"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,3],[4,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",49,0,"2","国务院和县级以上地方各级人民政府管理机关事务工作的机构会同同级有关部门按照管理权限，制定本级公共机构的能源消耗定额，财政部门根据该定额制定能源消耗支出标准。"],"owners":["CnLaw.Semantics.Ecology.EnergyPlanning.SectorDuties"],"spans":[[0,3],[4,16]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",52,0,"1","国家加强对重点用能单位的节能管理。"],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,17]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_07_011","2018-10-26",52,0,"2","下列用能单位为重点用能单位："],"owners":["CnLaw.Semantics.Ecology.EnergySaving.Management"],"spans":[[0,14]],"unmappedClauses":[]}

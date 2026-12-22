@@ -595,6 +595,12 @@ example :
     [("退役军人优待证", .preferentialCardSubject),
      ("管理使用办法由国务院退役军人工作主管部门会同有关部门制定。", .formulateCardRules)]
 
+theorem art15p2Mapping_decode_pinned :
+    art15p2Mapping.decode "退役军人优待证" = some [.preferentialCardSubject] ∧
+    art15p2Mapping.decode "管理使用办法由国务院退役军人工作主管部门会同有关部门制定。" = some [.formulateCardRules] := by
+  decide
+
+
 @[norm_projection] def art15p2Projection :
     LegalModel.EnumerationProjection art15p2Scope :=
   art15p2Mapping.statement .other "国务院退役军人工作主管部门会同有关部门"
@@ -661,6 +667,12 @@ example :
   art16p2Scope.mapAtoms
     [("安置地人民政府退役军人工作主管部门应当", .settlementDeptDutySubject),
      ("接收、保管并向有关单位移交退役军人人事档案。", .receiveKeepForwardPersonnelFile)]
+
+theorem art16p2Mapping_decode_pinned :
+    art16p2Mapping.decode "安置地人民政府退役军人工作主管部门应当" = some [.settlementDeptDutySubject] ∧
+    art16p2Mapping.decode "接收、保管并向有关单位移交退役军人人事档案。" = some [.receiveKeepForwardPersonnelFile] := by
+  decide
+
 
 @[norm_projection] def art16p2Projection :
     LegalModel.EnumerationProjection art16p2Scope :=

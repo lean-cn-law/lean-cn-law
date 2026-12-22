@@ -498,6 +498,12 @@ example :
     [("供电营业区的设立、变更，由供电企业提出申请，电力管理部门", .applyForSupplyArea),
      ("会同同级有关部门审查批准后，发给《电力业务许可证》。", .jointReviewAndLicense)]
 
+theorem art25p3aMapping_decode_pinned :
+    art25p3aMapping.decode "供电营业区的设立、变更，由供电企业提出申请，电力管理部门" = some [.applyForSupplyArea] ∧
+    art25p3aMapping.decode "会同同级有关部门审查批准后，发给《电力业务许可证》。" = some [.jointReviewAndLicense] := by
+  decide
+
+
 @[norm_projection] def art25p3aProjection :
     LegalModel.EnumerationProjection art25p3aScope :=
   art25p3aMapping.statement .procedure "供电企业"
@@ -928,7 +934,7 @@ example :
     [.item1]
 
 @[legal_model] def art60p2Item1Mapping : LegalModel.EnumerationMapping art60p2Item1Scope :=
-  art60p2Item1Scope.mapSingle "（一）不可抗力；"
+  art60p2Item1Scope.mapSingleExplicit "（一）不可抗力；" [.item1]
 
 @[legal_model] def art60p2Item2Scope : LegalModel (List Art60p2ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_025", "2018-12-29"⟩ (.ordinary 60) "2.2"
@@ -938,7 +944,7 @@ example :
     [.item2]
 
 @[legal_model] def art60p2Item2Mapping : LegalModel.EnumerationMapping art60p2Item2Scope :=
-  art60p2Item2Scope.mapSingle "（二）用户自身的过错。"
+  art60p2Item2Scope.mapSingleExplicit "（二）用户自身的过错。" [.item2]
 
 /-- 第60条第3款：因用户或第三人过错给电力企业或其他用户造成损害的赔偿责任。 -/
 @[legal_model, legal_non_action] inductive Art60p3Clause where

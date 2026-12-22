@@ -103,9 +103,13 @@ def NormSemanticsPilot.snapshot_cn_07_018 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",60,0,"3","任何单位和个人未经批准，不得擅自引进、释放或者丢弃外来物种。"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,30]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"1","违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,70]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"1","根据职责分工"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,6]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"2","违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,82]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"1","违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,41],[42,70]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"2","根据职责分工"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_07_018","2024-04-26",81,0,"2","违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。"],"owners":["CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies"],"spans":[[0,45],[46,82]],"unmappedClauses":[]}
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Ecology.Biosecurity.AlienSpecies","key":["cn_07_018","2024-04-26",81,0,"2","违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。","List CnLaw.Semantics.Biosecurity.Art81p2PenaltyClause","enumeration"]}
 

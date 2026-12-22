@@ -688,7 +688,7 @@ example :
     [.item1]
 
 @[legal_model] def art15p2Item1Mapping : LegalModel.EnumerationMapping art15p2Item1Scope :=
-  art15p2Item1Scope.mapSingle "（一）通过风险监测或者接到举报发现可能存在生物安全风险；"
+  art15p2Item1Scope.mapSingleExplicit "（一）通过风险监测或者接到举报发现可能存在生物安全风险；" [.item1]
 
 @[legal_model] def art15p2Item2Scope : LegalModel (List Art15p2ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 15) "2.2"
@@ -698,7 +698,7 @@ example :
     [.item2]
 
 @[legal_model] def art15p2Item2Mapping : LegalModel.EnumerationMapping art15p2Item2Scope :=
-  art15p2Item2Scope.mapSingle "（二）为确定监督管理的重点领域、重点项目，制定、调整生物安全相关名录或者清单；"
+  art15p2Item2Scope.mapSingleExplicit "（二）为确定监督管理的重点领域、重点项目，制定、调整生物安全相关名录或者清单；" [.item2]
 
 @[legal_model] def art15p2Item3Scope : LegalModel (List Art15p2ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 15) "2.3"
@@ -708,7 +708,7 @@ example :
     [.item3]
 
 @[legal_model] def art15p2Item3Mapping : LegalModel.EnumerationMapping art15p2Item3Scope :=
-  art15p2Item3Scope.mapSingle "（三）发生重大新发突发传染病、动植物疫情等危害生物安全的事件；"
+  art15p2Item3Scope.mapSingleExplicit "（三）发生重大新发突发传染病、动植物疫情等危害生物安全的事件；" [.item3]
 
 @[legal_model] def art15p2Item4Scope : LegalModel (List Art15p2ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 15) "2.4"
@@ -718,7 +718,7 @@ example :
     [.item4]
 
 @[legal_model] def art15p2Item4Mapping : LegalModel.EnumerationMapping art15p2Item4Scope :=
-  art15p2Item4Scope.mapSingle "（四）需要调查评估的其他情形。"
+  art15p2Item4Scope.mapSingleExplicit "（四）需要调查评估的其他情形。" [.item4]
 
 /-- 第29条第1款：任何单位和个人发现传染病、动植物疫病及时报告义务。 -/
 @[legal_model, legal_non_action] inductive Art29p1Clause where
@@ -855,6 +855,12 @@ example :
   art45p1Scope.mapAtoms
     [("国家", .stateSubject),
      ("对病原微生物实验室实行分等级管理。", .tieredLabManagement)]
+
+theorem art45p1Mapping_decode_pinned :
+    art45p1Mapping.decode "国家" = some [.stateSubject] ∧
+    art45p1Mapping.decode "对病原微生物实验室实行分等级管理。" = some [.tieredLabManagement] := by
+  decide
+
 
 @[norm_projection] def art45p1Projection :
     LegalModel.EnumerationProjection art45p1Scope :=
@@ -1009,8 +1015,9 @@ example :
     [.item1]
 
 @[legal_model] def art56p1Item1Mapping : LegalModel.EnumerationMapping art56p1Item1Scope :=
-  art56p1Item1Scope.mapSingle
+  art56p1Item1Scope.mapSingleExplicit
     "（一）采集我国重要遗传家系、特定地区人类遗传资源或者采集国务院卫生健康主管部门规定的种类、数量的人类遗传资源；"
+    [.item1]
 
 @[legal_model] def art56p1Item2Scope : LegalModel (List Art56p1ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 56) "1.2"
@@ -1020,7 +1027,7 @@ example :
     [.item2]
 
 @[legal_model] def art56p1Item2Mapping : LegalModel.EnumerationMapping art56p1Item2Scope :=
-  art56p1Item2Scope.mapSingle "（二）保藏我国人类遗传资源；"
+  art56p1Item2Scope.mapSingleExplicit "（二）保藏我国人类遗传资源；" [.item2]
 
 @[legal_model] def art56p1Item3Scope : LegalModel (List Art56p1ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 56) "1.3"
@@ -1030,7 +1037,7 @@ example :
     [.item3]
 
 @[legal_model] def art56p1Item3Mapping : LegalModel.EnumerationMapping art56p1Item3Scope :=
-  art56p1Item3Scope.mapSingle "（三）利用我国人类遗传资源开展国际科学研究合作；"
+  art56p1Item3Scope.mapSingleExplicit "（三）利用我国人类遗传资源开展国际科学研究合作；" [.item3]
 
 @[legal_model] def art56p1Item4Scope : LegalModel (List Art56p1ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 56) "1.4"
@@ -1040,7 +1047,7 @@ example :
     [.item4]
 
 @[legal_model] def art56p1Item4Mapping : LegalModel.EnumerationMapping art56p1Item4Scope :=
-  art56p1Item4Scope.mapSingle "（四）将我国人类遗传资源材料运送、邮寄、携带出境。"
+  art56p1Item4Scope.mapSingleExplicit "（四）将我国人类遗传资源材料运送、邮寄、携带出境。" [.item4]
 
 /-- 第56条第2款：临床诊疗、采供血服务、查处违法犯罪、兴奋剂检测和殡葬等目的排除。 -/
 @[legal_model, legal_non_action] inductive Art56p2Clause where

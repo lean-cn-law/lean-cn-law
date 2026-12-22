@@ -506,7 +506,7 @@ example :
     [.item1]
 
 @[legal_model] def art52p2Item1Mapping : LegalModel.EnumerationMapping art52p2Item1Scope :=
-  art52p2Item1Scope.mapSingle "（一）年综合能源消费总量一万吨标准煤以上的用能单位；"
+  art52p2Item1Scope.mapSingleExplicit "（一）年综合能源消费总量一万吨标准煤以上的用能单位；" [.item1]
 
 @[legal_model] def art52p2Item2Scope : LegalModel (List Art52p2ItemLabel) :=
   (LawSource.SourceText.inEdition ⟨"cn_07_011", "2018-10-26"⟩ (.ordinary 52) "2.2"
@@ -516,8 +516,9 @@ example :
     [.item2]
 
 @[legal_model] def art52p2Item2Mapping : LegalModel.EnumerationMapping art52p2Item2Scope :=
-  art52p2Item2Scope.mapSingle
+  art52p2Item2Scope.mapSingleExplicit
     "（二）国务院有关部门或者省、自治区、直辖市人民政府管理节能工作的部门指定的年综合能源消费总量五千吨以上不满一万吨标准煤的用能单位。"
+    [.item2]
 
 /-- 第52条第3款：国务院管理节能工作的部门会同有关部门制定重点用能单位节能管理办法。 -/
 @[legal_model, legal_non_action] inductive Art52p3Clause where

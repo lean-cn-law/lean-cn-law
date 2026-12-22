@@ -446,6 +446,15 @@ example :
      ("依法予以赔偿", .compensateArrears),
      ("依法给予处分。", .disciplineArrears)]
 
+theorem art73p1Mapping_decode_pinned :
+    art73p1Mapping.decode "国家机关、事业单位、国有企业违反法律、行政法规规定或者合同约定，拒绝或者拖延支付民营经济组织账款" = some [.publicArrearsTrigger] ∧
+    art73p1Mapping.decode "予以纠正" = some [.rectifyArrears] ∧
+    art73p1Mapping.decode "依法予以赔偿" = some [.compensateArrears] ∧
+    art73p1Mapping.decode "依法给予处分。" = some [.disciplineArrears] := by
+  simp [art73p1Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms,
+    LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art73p1Projection :
     LegalModel.EnumerationProjection art73p1Scope :=
   art73p1Mapping.statement .duty "国家机关、事业单位、国有企业"
@@ -475,8 +484,9 @@ example :
 
 @[legal_model] def art73p1CommitmentGapMapping :
     LegalModel.EnumerationMapping art73p1CommitmentGapScope :=
-  art73p1CommitmentGapScope.mapSingle
+  art73p1CommitmentGapScope.mapSingleExplicit
     "地方各级人民政府及其有关部门不履行向民营经济组织依法作出的政策承诺、依法订立的合同的"
+    [.localGovCommitmentBreach]
 
 @[legal_model] def art73p1AuthorityGapScope : LegalModel (List Art73p1GapClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_068", "2025-04-30"⟩ (.ordinary 73) "1"
@@ -487,7 +497,7 @@ example :
 
 @[legal_model] def art73p1AuthorityGapMapping :
     LegalModel.EnumerationMapping art73p1AuthorityGapScope :=
-  art73p1AuthorityGapScope.mapSingle "由有权机关"
+  art73p1AuthorityGapScope.mapSingleExplicit "由有权机关" [.competentAuthoritySubject]
 
 @[legal_model] def art73p1LossGapScope : LegalModel (List Art73p1GapClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_068", "2025-04-30"⟩ (.ordinary 73) "1"
@@ -498,7 +508,7 @@ example :
 
 @[legal_model] def art73p1LossGapMapping :
     LegalModel.EnumerationMapping art73p1LossGapScope :=
-  art73p1LossGapScope.mapSingle "造成损失的"
+  art73p1LossGapScope.mapSingleExplicit "造成损失的" [.lossConditionForCompensation]
 
 @[legal_model] def art73p1AdverseGapScope : LegalModel (List Art73p1GapClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_068", "2025-04-30"⟩ (.ordinary 73) "1"
@@ -509,7 +519,7 @@ example :
 
 @[legal_model] def art73p1AdverseGapMapping :
     LegalModel.EnumerationMapping art73p1AdverseGapScope :=
-  art73p1AdverseGapScope.mapSingle "造成不良后果或者影响的，对负有责任的领导人员和直接责任人员"
+  art73p1AdverseGapScope.mapSingleExplicit "造成不良后果或者影响的，对负有责任的领导人员和直接责任人员" [.adverseEffectAndResponsiblePersons]
 
 /-- 第73条第2款：大型企业违法违约拒付或拖延支付中小民营经济组织账款的法律责任。 -/
 @[legal_model, legal_non_action] inductive Art73p2Clause where

@@ -277,52 +277,104 @@ example :
       "任何单位和个人未经批准，不得擅自引进、释放或者丢弃外来物种。")
     (prerequisites := ["未经批准"])
 
-/-- 第81条第1款：擅自引进外来物种的没收与罚款。 -/
+/-- 第81条第1款：擅自引进外来物种的没收与罚款（上游抽取省略「根据职责分工」，该职责限定另作无投影字符映射，第81条诚实保留为部分覆盖）。 -/
 @[legal_model, legal_non_action] inductive Art81p1PenaltyClause where
+  | triggerAndAuthority
   | confiscateAndFineIntroduction
   deriving DecidableEq, Repr
 
 @[legal_model] def art81p1Scope : LegalModel (List Art81p1PenaltyClause) :=
   art81p1.literalModel
-    "擅自引进外来物种的没收与五万元以上二十五万元以下罚款。"
-    "对应第81条第1款。"
-    [.confiscateAndFineIntroduction]
+    "擅自引进外来物种的没收与五万元以上二十五万元以下罚款（不含上游抽取省略的职责分工限定）。"
+    "仅核对第81条第1款上游抽取已提取的违法情形、处罚机关层级与没收罚款部分；「根据职责分工」单独映射且不附投影。"
+    [.triggerAndAuthority, .confiscateAndFineIntroduction]
 
 @[legal_model] def art81p1Mapping : LegalModel.EnumerationMapping art81p1Scope :=
-  art81p1Scope.mapSingle
-    "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。"
+  art81p1Scope.mapAtoms
+    [("违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门", .triggerAndAuthority),
+     ("没收引进的外来物种，并处五万元以上二十五万元以下的罚款。", .confiscateAndFineIntroduction)]
+
+theorem art81p1Mapping_decode_pinned :
+    art81p1Mapping.decode "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门" = some [.triggerAndAuthority] ∧
+    art81p1Mapping.decode "没收引进的外来物种，并处五万元以上二十五万元以下的罚款。" = some [.confiscateAndFineIntroduction] := by
+  simp [art81p1Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms,
+    LegalModel.EnumerationMapping.decode]
 
 @[norm_projection] def art81p1Projection :
     LegalModel.EnumerationProjection art81p1Scope :=
   art81p1Mapping.statement .penalty "县级以上人民政府有关部门"
-    (decode := art81p1Mapping.decodeExact
-      "没收引进的外来物种，并处罚款"
-      "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。")
+    (decode := fun text => do
+      guard (text == "没收引进的外来物种，并处罚款")
+      let a ← art81p1Mapping.decode "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门"
+      let b ← art81p1Mapping.decode "没收引进的外来物种，并处五万元以上二十五万元以下的罚款。"
+      return a ++ b)
     (prerequisites := ["违反本法规定，未经批准，擅自引进外来物种"])
     (quantityConstraint := some "五万元以上二十五万元以下的罚款")
 
-/-- 第81条第2款：擅自释放或丢弃外来物种的限期捕回找回与罚款。 -/
+/-- 第81条第1款职责分工限定字符映射（上游抽取省略「根据职责分工」，不附投影以防止支撑整条完整结论）。 -/
+@[legal_model, legal_non_action] inductive Art81p1DutyDivisionGapClause where
+  | dutyDivisionQualification
+  deriving DecidableEq, Repr
+
+@[legal_model] def art81p1DutyDivisionGapScope : LegalModel (List Art81p1DutyDivisionGapClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 81) "1"
+    "根据职责分工").literalModel
+    "县级以上人民政府有关部门查处擅自引进外来物种须根据职责分工。"
+    "仅补齐第81条第1款上游抽取省略的职责分工限定原文字符映射，待复核且不计完整核验。"
+    [.dutyDivisionQualification]
+
+@[legal_model] def art81p1DutyDivisionGapMapping :
+    LegalModel.EnumerationMapping art81p1DutyDivisionGapScope :=
+  art81p1DutyDivisionGapScope.mapSingle "根据职责分工"
+
+/-- 第81条第2款：擅自释放或丢弃外来物种的限期捕回找回与罚款（上游抽取省略「根据职责分工」，该职责限定另作无投影字符映射，第81条诚实保留为部分覆盖）。 -/
 @[legal_model, legal_non_action] inductive Art81p2PenaltyClause where
+  | triggerAndAuthority
   | orderRecoveryAndFine
   deriving DecidableEq, Repr
 
 @[legal_model] def art81p2Scope : LegalModel (List Art81p2PenaltyClause) :=
   art81p2.literalModel
-    "擅自释放或者丢弃外来物种的责令限期捕回找回与一万元以上五万元以下罚款。"
-    "对应第81条第2款。"
-    [.orderRecoveryAndFine]
+    "擅自释放或者丢弃外来物种的责令限期捕回找回与一万元以上五万元以下罚款（不含上游抽取省略的职责分工限定）。"
+    "仅核对第81条第2款上游抽取已提取的违法情形、处罚机关层级与责令捕回找回及罚款部分；「根据职责分工」单独映射且不附投影。"
+    [.triggerAndAuthority, .orderRecoveryAndFine]
 
 @[legal_model] def art81p2Mapping : LegalModel.EnumerationMapping art81p2Scope :=
-  art81p2Scope.mapSingle
-    "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。"
+  art81p2Scope.mapAtoms
+    [("违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门", .triggerAndAuthority),
+     ("责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。", .orderRecoveryAndFine)]
+
+theorem art81p2Mapping_decode_pinned :
+    art81p2Mapping.decode "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门" = some [.triggerAndAuthority] ∧
+    art81p2Mapping.decode "责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。" = some [.orderRecoveryAndFine] := by
+  simp [art81p2Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms,
+    LegalModel.EnumerationMapping.decode]
 
 @[norm_projection] def art81p2Projection :
     LegalModel.EnumerationProjection art81p2Scope :=
   art81p2Mapping.statement .penalty "县级以上人民政府有关部门"
-    (decode := art81p2Mapping.decodeExact
-      "责令限期捕回、找回释放或者丢弃的外来物种，并处罚款"
-      "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。")
+    (decode := fun text => do
+      guard (text == "责令限期捕回、找回释放或者丢弃的外来物种，并处罚款")
+      let a ← art81p2Mapping.decode "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门"
+      let b ← art81p2Mapping.decode "责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。"
+      return a ++ b)
     (prerequisites := ["违反本法规定，未经批准，擅自释放或者丢弃外来物种"])
     (quantityConstraint := some "一万元以上五万元以下的罚款")
+
+/-- 第81条第2款职责分工限定字符映射（上游抽取省略「根据职责分工」，不附投影以防止支撑整条完整结论）。 -/
+@[legal_model, legal_non_action] inductive Art81p2DutyDivisionGapClause where
+  | dutyDivisionQualification
+  deriving DecidableEq, Repr
+
+@[legal_model] def art81p2DutyDivisionGapScope : LegalModel (List Art81p2DutyDivisionGapClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 81) "2"
+    "根据职责分工").literalModel
+    "县级以上人民政府有关部门查处擅自释放或丢弃外来物种须根据职责分工。"
+    "仅补齐第81条第2款上游抽取省略的职责分工限定原文字符映射，待复核且不计完整核验。"
+    [.dutyDivisionQualification]
+
+@[legal_model] def art81p2DutyDivisionGapMapping :
+    LegalModel.EnumerationMapping art81p2DutyDivisionGapScope :=
+  art81p2DutyDivisionGapScope.mapSingle "根据职责分工"
 
 end CnLaw.Semantics.Biosecurity
