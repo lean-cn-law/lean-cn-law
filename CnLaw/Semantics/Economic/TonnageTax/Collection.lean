@@ -580,8 +580,9 @@ example :
     (scopeNote := "对照第1条全文，实体判断见 taxable。")
 
 @[legal_model] def art1Mapping : LegalModel.EnumerationMapping art1Clause :=
-  art1Clause.mapSingle
+  art1Clause.mapSingleExplicit
     "自中华人民共和国境外港口进入境内港口的船舶（以下称应税船舶），应当依照本法缴纳船舶吨税（以下简称吨税）"
+    [.art1TaxableDuty]
 
 @[norm_projection] def art1Projection : LegalModel.EnumerationProjection art1Clause :=
   art1Mapping.statement .duty "应税船舶"
@@ -596,7 +597,7 @@ example :
     (scopeNote := "对照第3条第1款全文，复用 Rate 集合。")
 
 @[legal_model] def art3p1Mapping : LegalModel.EnumerationMapping art3p1Clause :=
-  art3p1Clause.mapSingle "吨税设置优惠税率和普通税率"
+  art3p1Clause.mapSingleExplicit "吨税设置优惠税率和普通税率" [.art3DualRate]
 
 @[norm_projection] def art3p1Projection : LegalModel.EnumerationProjection art3p1Clause :=
   art3p1Mapping.statement .other "吨税"
@@ -608,8 +609,9 @@ example :
     (scopeNote := "对照第3条第2款全文，实体路径见 rate。")
 
 @[legal_model] def art3p2Mapping : LegalModel.EnumerationMapping art3p2Clause :=
-  art3p2Clause.mapSingle
+  art3p2Clause.mapSingleExplicit
     "中华人民共和国籍的应税船舶，船籍国（地区）与中华人民共和国签订含有相互给予船舶税费最惠国待遇条款的条约或者协定的应税船舶，适用优惠税率"
+    [.art3PreferentialRate]
 
 @[norm_projection] def art3p2Projection : LegalModel.EnumerationProjection art3p2Clause :=
   art3p2Mapping.statement .other
@@ -627,7 +629,7 @@ example :
     [.art3OrdinaryRate]
 
 @[legal_model] def art3p3Mapping : LegalModel.EnumerationMapping art3p3Clause :=
-  art3p3Clause.mapSingle "其他应税船舶，适用普通税率"
+  art3p3Clause.mapSingleExplicit "其他应税船舶，适用普通税率" [.art3OrdinaryRate]
 
 @[norm_projection] def art3p3Projection : LegalModel.EnumerationProjection art3p3Clause :=
   art3p3Mapping.statement .other "其他应税船舶"
@@ -639,7 +641,7 @@ example :
     (scopeNote := "对照第4条第1款全文，实体判断见 levyBasis。")
 
 @[legal_model] def art4p1Mapping : LegalModel.EnumerationMapping art4p1Clause :=
-  art4p1Clause.mapSingle "吨税按照船舶净吨位和吨税执照期限征收"
+  art4p1Clause.mapSingleExplicit "吨税按照船舶净吨位和吨税执照期限征收" [.art4LevyBasis]
 
 @[norm_projection] def art4p1Projection : LegalModel.EnumerationProjection art4p1Clause :=
   art4p1Mapping.statement .other "吨税"
@@ -651,7 +653,7 @@ example :
     (scopeNote := "对照第4条第2款全文，实体判断见 choice。")
 
 @[legal_model] def art4p2Mapping : LegalModel.EnumerationMapping art4p2Clause :=
-  art4p2Clause.mapSingle "应税船舶负责人在每次申报纳税时，可以按照《吨税税目税率表》选择申领一种期限的吨税执照"
+  art4p2Clause.mapSingleExplicit "应税船舶负责人在每次申报纳税时，可以按照《吨税税目税率表》选择申领一种期限的吨税执照" [.art4TermChoice]
 
 @[norm_projection] def art4p2Projection : LegalModel.EnumerationProjection art4p2Clause :=
   art4p2Mapping.statement .permission "应税船舶负责人"
@@ -664,7 +666,7 @@ example :
     (scopeNote := "对照第8条第1款全文，实体判断见 accrual。")
 
 @[legal_model] def art8p1Mapping : LegalModel.EnumerationMapping art8p1Clause :=
-  art8p1Clause.mapSingle "吨税纳税义务发生时间为应税船舶进入港口的当日"
+  art8p1Clause.mapSingleExplicit "吨税纳税义务发生时间为应税船舶进入港口的当日" [.art8AccrualTiming]
 
 @[norm_projection] def art8p1Projection : LegalModel.EnumerationProjection art8p1Clause :=
   art8p1Mapping.statement .other "吨税"
@@ -677,7 +679,7 @@ example :
     (scopeNote := "对照第8条第2款全文，实体判断见 licenseRenewal。")
 
 @[legal_model] def art8p2Mapping : LegalModel.EnumerationMapping art8p2Clause :=
-  art8p2Clause.mapSingle "应税船舶在吨税执照期满后尚未离开港口的，应当申领新的吨税执照，自上一次执照期满的次日起续缴吨税"
+  art8p2Clause.mapSingleExplicit "应税船舶在吨税执照期满后尚未离开港口的，应当申领新的吨税执照，自上一次执照期满的次日起续缴吨税" [.art8RenewalDuty]
 
 @[norm_projection] def art8p2Projection : LegalModel.EnumerationProjection art8p2Clause :=
   art8p2Mapping.statement .duty "应税船舶"
@@ -691,7 +693,7 @@ example :
     (scopeNote := "对照第10条第1款统领句抽取记录，两项事由由下方项级映射补齐原文。")
 
 @[legal_model] def art10LeadMapping : LegalModel.EnumerationMapping art10LeadClause :=
-  art10LeadClause.mapSingle "在吨税执照期限内，应税船舶发生下列情形之一的，海关按照实际发生的天数批注延长吨税执照期限"
+  art10LeadClause.mapSingleExplicit "在吨税执照期限内，应税船舶发生下列情形之一的，海关按照实际发生的天数批注延长吨税执照期限" [.art10ExtensionLead]
 
 @[norm_projection] def art10LeadProjection : LegalModel.EnumerationProjection art10LeadClause :=
   art10LeadMapping.statement .authority "海关"
@@ -704,7 +706,7 @@ example :
     (scopeNote := "补足第10条第1款第（一）项“并不上下客货”全文覆盖。")
 
 @[legal_model] def art10Item1Mapping : LegalModel.EnumerationMapping art10Item1Clause :=
-  art10Item1Clause.mapSingle "避难、防疫隔离、修理、改造，并不上下客货"
+  art10Item1Clause.mapSingleExplicit "避难、防疫隔离、修理、改造，并不上下客货" [.art10Item1Clause]
 
 @[legal_model] def art10Item2Clause : LegalModel (List TonnageNormClause) :=
   requisitionExtension.withExpected [.art10Item2Requisition]
@@ -712,7 +714,7 @@ example :
     (scopeNote := "覆盖第10条第1款第（二）项全部实质原文。")
 
 @[legal_model] def art10Item2Mapping : LegalModel.EnumerationMapping art10Item2Clause :=
-  art10Item2Clause.mapSingle "军队、武装警察部队征用"
+  art10Item2Clause.mapSingleExplicit "军队、武装警察部队征用" [.art10Item2Requisition]
 
 @[legal_model] def art12p1DutyClause : LegalModel (List TonnageNormClause) :=
   LegalModel.literal
@@ -723,7 +725,7 @@ example :
     [.art12PaymentDeadline]
 
 @[legal_model] def art12p1DutyMapping : LegalModel.EnumerationMapping art12p1DutyClause :=
-  art12p1DutyClause.mapSingle "应税船舶负责人应当自海关填发吨税缴款凭证之日起十五日内缴清税款"
+  art12p1DutyClause.mapSingleExplicit "应税船舶负责人应当自海关填发吨税缴款凭证之日起十五日内缴清税款" [.art12PaymentDeadline]
 
 @[norm_projection] def art12p1DutyProjection : LegalModel.EnumerationProjection art12p1DutyClause :=
   art12p1DutyMapping.statement .duty "应税船舶负责人"
@@ -739,7 +741,7 @@ example :
     [.art12LateFeePenalty]
 
 @[legal_model] def art12p1PenaltyMapping : LegalModel.EnumerationMapping art12p1PenaltyClause :=
-  art12p1PenaltyClause.mapSingle "未按期缴清税款的，自滞纳税款之日起至缴清税款之日止，按日加收滞纳税款万分之五的税款滞纳金"
+  art12p1PenaltyClause.mapSingleExplicit "未按期缴清税款的，自滞纳税款之日起至缴清税款之日止，按日加收滞纳税款万分之五的税款滞纳金" [.art12LateFeePenalty]
 
 @[norm_projection] def art12p1PenaltyProjection : LegalModel.EnumerationProjection art12p1PenaltyClause :=
   art12p1PenaltyMapping.statement .penalty "应税船舶负责人"
@@ -757,7 +759,7 @@ example :
     [.art14ContinuationEffect]
 
 @[legal_model] def art14p1EffectMapping : LegalModel.EnumerationMapping art14p1EffectClause :=
-  art14p1EffectClause.mapSingle "应税船舶在吨税执照期限内，因修理、改造导致净吨位变化的，吨税执照继续有效"
+  art14p1EffectClause.mapSingleExplicit "应税船舶在吨税执照期限内，因修理、改造导致净吨位变化的，吨税执照继续有效" [.art14ContinuationEffect]
 
 @[norm_projection] def art14p1EffectProjection : LegalModel.EnumerationProjection art14p1EffectClause :=
   art14p1EffectMapping.statement .effect "吨税执照"
@@ -774,7 +776,7 @@ example :
     [.art14ClearanceProofDuty]
 
 @[legal_model] def art14p1DutyMapping : LegalModel.EnumerationMapping art14p1DutyClause :=
-  art14p1DutyClause.mapSingle "应税船舶办理出入境手续时，应当提供船舶经过修理、改造的证明文件"
+  art14p1DutyClause.mapSingleExplicit "应税船舶办理出入境手续时，应当提供船舶经过修理、改造的证明文件" [.art14ClearanceProofDuty]
 
 @[norm_projection] def art14p1DutyProjection : LegalModel.EnumerationProjection art14p1DutyClause :=
   art14p1DutyMapping.statement .duty "应税船舶"
@@ -791,7 +793,7 @@ example :
     [.art17UnderpaymentDuty]
 
 @[legal_model] def art17p1UnderpayMapping : LegalModel.EnumerationMapping art17p1UnderpayClause :=
-  art17p1UnderpayClause.mapSingle "海关发现少征或者漏征税款的，应当自应税船舶应当缴纳税款之日起一年内，补征税款"
+  art17p1UnderpayClause.mapSingleExplicit "海关发现少征或者漏征税款的，应当自应税船舶应当缴纳税款之日起一年内，补征税款" [.art17UnderpaymentDuty]
 
 @[norm_projection] def art17p1UnderpayProjection : LegalModel.EnumerationProjection art17p1UnderpayClause :=
   art17p1UnderpayMapping.statement .duty "海关"
@@ -808,8 +810,9 @@ example :
     [.art17ViolationRecoveryAuthority]
 
 @[legal_model] def art17p1ViolationMapping : LegalModel.EnumerationMapping art17p1ViolationClause :=
-  art17p1ViolationClause.mapSingle
+  art17p1ViolationClause.mapSingleExplicit
     "但因应税船舶违反规定造成少征或者漏征税款的，海关可以自应当缴纳税款之日起三年内追征税款，并自应当缴纳税款之日起按日加征少征或者漏征税款万分之五的税款滞纳金"
+    [.art17ViolationRecoveryAuthority]
 
 @[norm_projection] def art17p1ViolationProjection : LegalModel.EnumerationProjection art17p1ViolationClause :=
   art17p1ViolationMapping.statement .authority "海关"
@@ -825,7 +828,7 @@ example :
     (scopeNote := "对照第17条第2款全文，实体判断见 refund。")
 
 @[legal_model] def art17p2Mapping : LegalModel.EnumerationMapping art17p2Clause :=
-  art17p2Clause.mapSingle "海关发现多征税款的，应当在二十四小时内通知应税船舶办理退还手续，并加算银行同期活期存款利息"
+  art17p2Clause.mapSingleExplicit "海关发现多征税款的，应当在二十四小时内通知应税船舶办理退还手续，并加算银行同期活期存款利息" [.art17CustomsRefundNoticeDuty]
 
 @[norm_projection] def art17p2Projection : LegalModel.EnumerationProjection art17p2Clause :=
   art17p2Mapping.statement .duty "海关"
@@ -842,8 +845,9 @@ example :
     [.art17TaxpayerRefundRight]
 
 @[legal_model] def art17p3ClaimMapping : LegalModel.EnumerationMapping art17p3ClaimClause :=
-  art17p3ClaimClause.mapSingle
+  art17p3ClaimClause.mapSingleExplicit
     "应税船舶发现多缴税款的，可以自缴纳税款之日起三年内以书面形式要求海关退还多缴的税款并加算银行同期活期存款利息"
+    [.art17TaxpayerRefundRight]
 
 @[norm_projection] def art17p3ClaimProjection : LegalModel.EnumerationProjection art17p3ClaimClause :=
   art17p3ClaimMapping.statement .right "应税船舶"
@@ -860,7 +864,7 @@ example :
     [.art17CustomsReviewDuty]
 
 @[legal_model] def art17p3ReviewMapping : LegalModel.EnumerationMapping art17p3ReviewClause :=
-  art17p3ReviewClause.mapSingle "海关应当自受理退税申请之日起三十日内查实并通知应税船舶办理退还手续"
+  art17p3ReviewClause.mapSingleExplicit "海关应当自受理退税申请之日起三十日内查实并通知应税船舶办理退还手续" [.art17CustomsReviewDuty]
 
 @[norm_projection] def art17p3ReviewProjection : LegalModel.EnumerationProjection art17p3ReviewClause :=
   art17p3ReviewMapping.statement .duty "海关"
@@ -874,7 +878,7 @@ example :
     (scopeNote := "对照第17条第4款全文，实体判断见 refundProcedureDeadline。")
 
 @[legal_model] def art17p4Mapping : LegalModel.EnumerationMapping art17p4Clause :=
-  art17p4Clause.mapSingle "应税船舶应当自收到本条第二款、第三款规定的通知之日起三个月内办理有关退还手续"
+  art17p4Clause.mapSingleExplicit "应税船舶应当自收到本条第二款、第三款规定的通知之日起三个月内办理有关退还手续" [.art17RefundProcedureDuty]
 
 @[norm_projection] def art17p4Projection : LegalModel.EnumerationProjection art17p4Clause :=
   art17p4Mapping.statement .duty "应税船舶"

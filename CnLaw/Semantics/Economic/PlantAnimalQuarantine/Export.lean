@@ -335,7 +335,7 @@ example :
     (scopeNote := "仅对照第20条第1款报检义务原文句段，实体要件与三态判断见 filing。")
 
 @[legal_model] def art20FilingClauseMapping : LegalModel.EnumerationMapping art20FilingClause :=
-  art20FilingClause.mapSingle "货主或者其代理人在动植物、动植物产品和其他检疫物出境前，向口岸动植物检疫机关报检"
+  art20FilingClause.mapSingleExplicit "货主或者其代理人在动植物、动植物产品和其他检疫物出境前，向口岸动植物检疫机关报检" [.filingDuty]
 
 @[norm_projection] def art20FilingProjection : LegalModel.EnumerationProjection art20FilingClause :=
   art20FilingClauseMapping.statement .duty "货主或者其代理人"
@@ -349,7 +349,7 @@ example :
     (scopeNote := "仅对照第20条第2款指定隔离场所程序句段，实体要件见 designatedSiteRequired。")
 
 @[legal_model] def art20IsolationClauseMapping : LegalModel.EnumerationMapping art20IsolationClause :=
-  art20IsolationClause.mapSingle "出境前需经隔离检疫的动物，在口岸动植物检疫机关指定的隔离场所检疫"
+  art20IsolationClause.mapSingleExplicit "出境前需经隔离检疫的动物，在口岸动植物检疫机关指定的隔离场所检疫" [.isolationSiteRule]
 
 @[norm_projection] def art20IsolationProjection : LegalModel.EnumerationProjection art20IsolationClause :=
   art20IsolationClauseMapping.statement .procedure "口岸动植物检疫机关"
@@ -368,7 +368,7 @@ example :
     [.portInspectionDuty]
 
 @[legal_model] def art21InspectionMapping : LegalModel.EnumerationMapping art21InspectionClause :=
-  art21InspectionClause.mapSingle "输出动植物、动植物产品和其他检疫物，由口岸动植物检疫机关实施检疫"
+  art21InspectionClause.mapSingleExplicit "输出动植物、动植物产品和其他检疫物，由口岸动植物检疫机关实施检疫" [.portInspectionDuty]
 
 @[norm_projection] def art21InspectionProjection : LegalModel.EnumerationProjection art21InspectionClause :=
   art21InspectionMapping.statement .duty "口岸动植物检疫机关"
@@ -384,7 +384,7 @@ example :
     [.approvalRelease]
 
 @[legal_model] def art21ApprovalMapping : LegalModel.EnumerationMapping art21ApprovalClause :=
-  art21ApprovalClause.mapSingle "经检疫合格或者经除害处理合格的，准予出境"
+  art21ApprovalClause.mapSingleExplicit "经检疫合格或者经除害处理合格的，准予出境" [.approvalRelease]
 
 @[norm_projection] def art21ApprovalProjection : LegalModel.EnumerationProjection art21ApprovalClause :=
   art21ApprovalMapping.statement .permission "输出动植物、动植物产品和其他检疫物的货主或其代理人"
@@ -400,7 +400,7 @@ example :
     [.customsReleaseProof]
 
 @[legal_model] def art21ReleaseMapping : LegalModel.EnumerationMapping art21ReleaseClause :=
-  art21ReleaseClause.mapSingle "海关凭口岸动植物检疫机关签发的检疫证书或者在报关单上加盖的印章验放"
+  art21ReleaseClause.mapSingleExplicit "海关凭口岸动植物检疫机关签发的检疫证书或者在报关单上加盖的印章验放" [.customsReleaseProof]
 
 @[norm_projection] def art21ReleaseProjection : LegalModel.EnumerationProjection art21ReleaseClause :=
   art21ReleaseMapping.statement .duty "海关"
@@ -416,7 +416,7 @@ example :
     [.exitProhibitionRule]
 
 @[legal_model] def art21ProhibitionMapping : LegalModel.EnumerationMapping art21ProhibitionClause :=
-  art21ProhibitionClause.mapSingle "检疫不合格又无有效方法作除害处理的，不准出境"
+  art21ProhibitionClause.mapSingleExplicit "检疫不合格又无有效方法作除害处理的，不准出境" [.exitProhibitionRule]
 
 @[norm_projection] def art21ProhibitionProjection : LegalModel.EnumerationProjection art21ProhibitionClause :=
   art21ProhibitionMapping.statement .prohibition "输出动植物、动植物产品和其他检疫物的货主或其代理人"
@@ -432,7 +432,7 @@ example :
     [.refilingDutyLead]
 
 @[legal_model] def art22RefilingLeadMapping : LegalModel.EnumerationMapping art22RefilingLeadClause :=
-  art22RefilingLeadClause.mapSingle "经检疫合格的动植物、动植物产品和其他检疫物，有下列情形之一的，货主或者其代理人应当重新报检"
+  art22RefilingLeadClause.mapSingleExplicit "经检疫合格的动植物、动植物产品和其他检疫物，有下列情形之一的，货主或者其代理人应当重新报检" [.refilingDutyLead]
 
 @[norm_projection] def art22RefilingLeadProjection : LegalModel.EnumerationProjection art22RefilingLeadClause :=
   art22RefilingLeadMapping.statement .duty "货主或者其代理人"

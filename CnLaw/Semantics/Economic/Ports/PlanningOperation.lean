@@ -438,8 +438,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art11MajorPortPlan]
 
 @[legal_model] def art11p1Mapping : LegalModel.EnumerationMapping art11p1Clause :=
-  art11p1Clause.mapSingle
+  art11p1Clause.mapSingleExplicit
     "地理位置重要、吞吐量较大、对经济发展影响较广的主要港口的总体规划，由国务院交通主管部门征求国务院有关部门和有关军事机关的意见后，会同有关省、自治区、直辖市人民政府批准，并公布实施。主要港口名录由国务院交通主管部门征求国务院有关部门意见后确定并公布"
+    [.art11MajorPortPlan]
 
 @[norm_projection] def art11p1Projection : LegalModel.EnumerationProjection art11p1Clause :=
   art11p1Mapping.statement .procedure "国务院交通主管部门会同有关省、自治区、直辖市人民政府"
@@ -458,8 +459,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art11ImportantPortPlan]
 
 @[legal_model] def art11p2Mapping : LegalModel.EnumerationMapping art11p2Clause :=
-  art11p2Clause.mapSingle
+  art11p2Clause.mapSingleExplicit
     "省、自治区、直辖市人民政府征求国务院交通主管部门的意见后确定本地区的重要港口。重要港口的总体规划由省、自治区、直辖市人民政府征求国务院交通主管部门意见后批准，公布实施"
+    [.art11ImportantPortPlan]
 
 @[norm_projection] def art11p2Projection : LegalModel.EnumerationProjection art11p2Clause :=
   art11p2Mapping.statement .procedure "省、自治区、直辖市人民政府"
@@ -477,8 +479,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art11OtherPortPlan]
 
 @[legal_model] def art11p3Mapping : LegalModel.EnumerationMapping art11p3Clause :=
-  art11p3Clause.mapSingle
+  art11p3Clause.mapSingleExplicit
     "前两款规定以外的港口的总体规划，由港口所在地的市、县人民政府批准后公布实施，并报省、自治区、直辖市人民政府备案"
+    [.art11OtherPortPlan]
 
 @[norm_projection] def art11p3Projection : LegalModel.EnumerationProjection art11p3Clause :=
   art11p3Mapping.statement .procedure "港口所在地的市、县人民政府"
@@ -496,8 +499,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art11PriorLocalReview]
 
 @[legal_model] def art11p4Mapping : LegalModel.EnumerationMapping art11p4Clause :=
-  art11p4Clause.mapSingle
+  art11p4Clause.mapSingleExplicit
     "市、县人民政府港口行政管理部门编制的属于本条第一款、第二款规定范围的港口的总体规划，在报送审批前应当经本级人民政府审核同意"
+    [.art11PriorLocalReview]
 
 @[norm_projection] def art11p4Projection : LegalModel.EnumerationProjection art11p4Clause :=
   art11p4Mapping.statement .procedure "市、县人民政府港口行政管理部门"
@@ -513,8 +517,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art13ShorelineApproval]
 
 @[legal_model] def art13p1ApprovalMapping : LegalModel.EnumerationMapping art13p1ApprovalClause :=
-  art13p1ApprovalClause.mapSingle
+  art13p1ApprovalClause.mapSingleExplicit
     "在港口总体规划区内建设港口设施，使用港口深水岸线的，由国务院交通主管部门会同国务院经济综合宏观调控部门批准；建设港口设施，使用非深水岸线的，由港口行政管理部门批准"
+    [.art13ShorelineApproval]
 
 @[norm_projection] def art13p1ApprovalProjection : LegalModel.EnumerationProjection art13p1ApprovalClause :=
   art13p1ApprovalMapping.statement .procedure "建设单位"
@@ -533,8 +538,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art13ShorelineExemption]
 
 @[legal_model] def art13p1ExemptionMapping : LegalModel.EnumerationMapping art13p1ExemptionClause :=
-  art13p1ExemptionClause.mapSingle
+  art13p1ExemptionClause.mapSingleExplicit
     "但是，由国务院或者国务院经济综合宏观调控部门批准建设的项目使用港口岸线，不再另行办理使用港口岸线的审批手续"
+    [.art13ShorelineExemption]
 
 @[legal_model] def art13p2Clause : LegalModel (List PortPlanningClause) :=
   deepWaterStandardAuthority.withExpected [.art13DeepWaterStandard]
@@ -542,7 +548,7 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     (scopeNote := "对照第13条第2款全文，实体判断见 deepWaterStandardAuthority。")
 
 @[legal_model] def art13p2Mapping : LegalModel.EnumerationMapping art13p2Clause :=
-  art13p2Clause.mapSingle "港口深水岸线的标准由国务院交通主管部门制定"
+  art13p2Clause.mapSingleExplicit "港口深水岸线的标准由国务院交通主管部门制定" [.art13DeepWaterStandard]
 
 @[norm_projection] def art13p2Projection : LegalModel.EnumerationProjection art13p2Clause :=
   art13p2Mapping.statement .authority "国务院交通主管部门"
@@ -559,8 +565,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art23PermitConditions]
 
 @[legal_model] def art23Mapping : LegalModel.EnumerationMapping art23Clause :=
-  art23Clause.mapSingle
+  art23Clause.mapSingleExplicit
     "取得港口经营许可，应当有固定的经营场所，有与经营业务相适应的设施、设备、专业技术人员和管理人员，并应当具备法律、法规规定的其他条件"
+    [.art23PermitConditions]
 
 @[norm_projection] def art23Projection : LegalModel.EnumerationProjection art23Clause :=
   art23Mapping.statement .duty "申请港口经营许可的单位或个人"
@@ -576,8 +583,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art24PermitDecisionAndFollowUp]
 
 @[legal_model] def art24Mapping : LegalModel.EnumerationMapping art24Clause :=
-  art24Clause.mapSingle
+  art24Clause.mapSingleExplicit
     "港口行政管理部门应当自收到本法第二十二条第一款规定的书面申请之日起三十日内依法作出许可或者不予许可的决定。予以许可的，颁发港口经营许可证；不予许可的，应当书面通知申请人并告知理由"
+    [.art24PermitDecisionAndFollowUp]
 
 @[norm_projection] def art24Projection : LegalModel.EnumerationProjection art24Clause :=
   art24Mapping.statement .procedure "港口行政管理部门"
@@ -596,8 +604,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art35ReportDetails]
 
 @[legal_model] def art35ReportMapping : LegalModel.EnumerationMapping art35ReportClause :=
-  art35ReportClause.mapSingle
+  art35ReportClause.mapSingleExplicit
     "在港口内进行危险货物的装卸、过驳作业，应当按照国务院交通主管部门的规定将危险货物的名称、特性、包装和作业的时间、地点报告港口行政管理部门"
+    [.art35ReportDetails]
 
 @[norm_projection] def art35ReportProjection : LegalModel.EnumerationProjection art35ReportClause :=
   art35ReportMapping.statement .duty "在港口内进行危险货物的装卸、过驳作业者"
@@ -613,8 +622,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art35AuthorityResponse]
 
 @[legal_model] def art35ResponseMapping : LegalModel.EnumerationMapping art35ResponseClause :=
-  art35ResponseClause.mapSingle
+  art35ResponseClause.mapSingleExplicit
     "港口行政管理部门接到报告后，应当在国务院交通主管部门规定的时间内作出是否同意的决定，通知报告人，并通报海事管理机构"
+    [.art35AuthorityResponse]
 
 @[norm_projection] def art35ResponseProjection : LegalModel.EnumerationProjection art35ResponseClause :=
   art35ResponseMapping.statement .duty "港口行政管理部门"
@@ -631,7 +641,7 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art37AquacultureBan]
 
 @[legal_model] def art37p1Mapping : LegalModel.EnumerationMapping art37p1Clause :=
-  art37p1Clause.mapSingle "禁止在港口水域内从事养殖、种植活动"
+  art37p1Clause.mapSingleExplicit "禁止在港口水域内从事养殖、种植活动" [.art37AquacultureBan]
 
 @[norm_projection] def art37p1Projection : LegalModel.EnumerationProjection art37p1Clause :=
   art37p1Mapping.statement .prohibition "任何单位或个人"
@@ -647,7 +657,7 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art37BlastingProhibition]
 
 @[legal_model] def art37p2BanMapping : LegalModel.EnumerationMapping art37p2BanClause :=
-  art37p2BanClause.mapSingle "不得在港口进行可能危及港口安全的采掘、爆破等活动"
+  art37p2BanClause.mapSingleExplicit "不得在港口进行可能危及港口安全的采掘、爆破等活动" [.art37BlastingProhibition]
 
 @[norm_projection] def art37p2BanProjection : LegalModel.EnumerationProjection art37p2BanClause :=
   art37p2BanMapping.statement .prohibition "任何单位或个人"
@@ -663,7 +673,7 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art37BlastingSafeguardApproval]
 
 @[legal_model] def art37p2ExcMapping : LegalModel.EnumerationMapping art37p2ExcClause :=
-  art37p2ExcClause.mapSingle "因工程建设等确需进行的，必须采取相应的安全保护措施，并报经港口行政管理部门批准"
+  art37p2ExcClause.mapSingleExplicit "因工程建设等确需进行的，必须采取相应的安全保护措施，并报经港口行政管理部门批准" [.art37BlastingSafeguardApproval]
 
 @[norm_projection] def art37p2ExcProjection : LegalModel.EnumerationProjection art37p2ExcClause :=
   art37p2ExcMapping.statement .duty "因工程建设等确需进行活动的单位"
@@ -676,8 +686,9 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     (scopeNote := "对照第37条第2款末句全文，实体判断见 maritimeNotificationNoRepeat。")
 
 @[legal_model] def art37p2NotifyMapping : LegalModel.EnumerationMapping art37p2NotifyClause :=
-  art37p2NotifyClause.mapSingle
+  art37p2NotifyClause.mapSingleExplicit
     "港口行政管理部门应当将审批情况及时通报海事管理机构，海事管理机构不再依照有关水上交通安全的法律、行政法规的规定进行审批"
+    [.art37MaritimeNotification]
 
 @[norm_projection] def art37p2NotifyProjection : LegalModel.EnumerationProjection art37p2NotifyClause :=
   art37p2NotifyMapping.statement .duty "港口行政管理部门"
@@ -695,7 +706,7 @@ theorem maritimeNotificationNoRepeat_iff (p n : FactStatus) :
     [.art37DumpingDischargeBan]
 
 @[legal_model] def art37p3Mapping : LegalModel.EnumerationMapping art37p3Clause :=
-  art37p3Clause.mapSingle "禁止向港口水域倾倒泥土、砂石以及违反有关环境保护的法律、法规的规定排放超过规定标准的有毒、有害物质"
+  art37p3Clause.mapSingleExplicit "禁止向港口水域倾倒泥土、砂石以及违反有关环境保护的法律、法规的规定排放超过规定标准的有毒、有害物质" [.art37DumpingDischargeBan]
 
 @[norm_projection] def art37p3Projection : LegalModel.EnumerationProjection art37p3Clause :=
   art37p3Mapping.statement .prohibition "任何单位或个人"

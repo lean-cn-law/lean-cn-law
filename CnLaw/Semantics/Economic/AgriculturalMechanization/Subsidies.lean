@@ -185,8 +185,9 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art27SpecialFundDuty]
 
 @[legal_model] def art27FundMapping : LegalModel.EnumerationMapping art27FundClause :=
-  art27FundClause.mapSingle
+  art27FundClause.mapSingleExplicit
     "中央财政、省级财政应当分别安排专项资金，对农民和农业生产经营组织购买国家支持推广的先进适用的农业机械给予补贴"
+    [.art27SpecialFundDuty]
 
 @[norm_projection] def art27FundProjection : LegalModel.EnumerationProjection art27FundClause :=
   art27FundMapping.statement .duty "中央财政、省级财政"
@@ -201,8 +202,9 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art27SubsidyUsageProcedure]
 
 @[legal_model] def art27UsageMapping : LegalModel.EnumerationMapping art27UsageClause :=
-  art27UsageClause.mapSingle
+  art27UsageClause.mapSingleExplicit
     "补贴资金的使用应当遵循公开、公正、及时、有效的原则，可以向农民和农业生产经营组织发放，也可以采用贴息方式支持金融机构向农民和农业生产经营组织购买先进适用的农业机械提供贷款"
+    [.art27SubsidyUsageProcedure]
 
 @[norm_projection] def art27UsageProjection : LegalModel.EnumerationProjection art27UsageClause :=
   art27UsageMapping.statement .procedure "补贴资金的使用"
@@ -217,7 +219,7 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art27StateCouncilMeasures]
 
 @[legal_model] def art27MeasuresMapping : LegalModel.EnumerationMapping art27MeasuresClause :=
-  art27MeasuresClause.mapSingle "具体办法由国务院规定"
+  art27MeasuresClause.mapSingleExplicit "具体办法由国务院规定" [.art27StateCouncilMeasures]
 
 @[norm_projection] def art27MeasuresProjection : LegalModel.EnumerationProjection art27MeasuresClause :=
   art27MeasuresMapping.statement .other "国务院"
@@ -229,7 +231,7 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     (scopeNote := "对照第28条第1款全文，实体判断见 serviceTaxPreference。")
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Clause :=
-  art28p1Clause.mapSingle "从事农业机械生产作业服务的收入，按照国家规定给予税收优惠"
+  art28p1Clause.mapSingleExplicit "从事农业机械生产作业服务的收入，按照国家规定给予税收优惠" [.art28TaxPreferencePurpose]
 
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Clause :=
   art28p1Mapping.statement .purpose "国家"
@@ -247,7 +249,7 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art28FuelSubsidyPurpose]
 
 @[legal_model] def art28p2PurposeMapping : LegalModel.EnumerationMapping art28p2PurposeClause :=
-  art28p2PurposeClause.mapSingle "国家根据农业和农村经济发展的需要，对农业机械的农业生产作业用燃油安排财政补贴"
+  art28p2PurposeClause.mapSingleExplicit "国家根据农业和农村经济发展的需要，对农业机械的农业生产作业用燃油安排财政补贴" [.art28FuelSubsidyPurpose]
 
 @[norm_projection] def art28p2PurposeProjection : LegalModel.EnumerationProjection art28p2PurposeClause :=
   art28p2PurposeMapping.statement .purpose "国家"
@@ -263,7 +265,7 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art28FuelDirectRecipientDuty]
 
 @[legal_model] def art28p2DutyMapping : LegalModel.EnumerationMapping art28p2DutyClause :=
-  art28p2DutyClause.mapSingle "燃油补贴应当向直接从事农业机械作业的农民和农业生产经营组织发放"
+  art28p2DutyClause.mapSingleExplicit "燃油补贴应当向直接从事农业机械作业的农民和农业生产经营组织发放" [.art28FuelDirectRecipientDuty]
 
 @[norm_projection] def art28p2DutyProjection : LegalModel.EnumerationProjection art28p2DutyClause :=
   art28p2DutyMapping.statement .duty "燃油补贴"
@@ -278,7 +280,7 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art28StateCouncilMeasures]
 
 @[legal_model] def art28p2MeasuresMapping : LegalModel.EnumerationMapping art28p2MeasuresClause :=
-  art28p2MeasuresClause.mapSingle "具体办法由国务院规定"
+  art28p2MeasuresClause.mapSingleExplicit "具体办法由国务院规定" [.art28StateCouncilMeasures]
 
 @[norm_projection] def art28p2MeasuresProjection : LegalModel.EnumerationProjection art28p2MeasuresClause :=
   art28p2MeasuresMapping.statement .other "国务院"
@@ -293,8 +295,9 @@ theorem serviceTaxPreference_iff (i r : FactStatus) :
     [.art34MisusePenalty]
 
 @[legal_model] def art34Mapping : LegalModel.EnumerationMapping art34Clause :=
-  art34Clause.mapSingle
+  art34Clause.mapSingleExplicit
     "违反本法第二十七条、第二十八条规定，截留、挪用有关补贴资金的，由上级主管机关责令限期归还被截留、挪用的资金，没收非法所得，并由上级主管机关、监察机关或者所在单位对直接负责的主管人员和其他直接责任人员给予行政处分；构成犯罪的，依法追究刑事责任"
+    [.art34MisusePenalty]
 
 @[norm_projection] def art34Projection : LegalModel.EnumerationProjection art34Clause :=
   art34Mapping.statement .penalty "违反本法第二十七条、第二十八条规定，截留、挪用有关补贴资金的行为人"

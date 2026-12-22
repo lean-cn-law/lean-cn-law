@@ -313,7 +313,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art22PermitApplication]
 
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Clause :=
-  art22p1Clause.mapSingle "从事港口经营，应当向港口行政管理部门书面申请取得港口经营许可，并依法办理工商登记"
+  art22p1Clause.mapSingleExplicit "从事港口经营，应当向港口行政管理部门书面申请取得港口经营许可，并依法办理工商登记" [.art22PermitApplication]
 
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Clause :=
   art22p1Mapping.statement .duty "从事港口经营的单位或个人"
@@ -326,7 +326,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     (scopeNote := "对照第22条第2款全文，实体判断见 permitPrinciples。")
 
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Clause :=
-  art22p2Clause.mapSingle "港口行政管理部门实施港口经营许可，应当遵循公开、公正、公平的原则"
+  art22p2Clause.mapSingleExplicit "港口行政管理部门实施港口经营许可，应当遵循公开、公正、公平的原则" [.art22LicensingPrinciples]
 
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Clause :=
   art22p2Mapping.statement .duty "港口行政管理部门"
@@ -343,7 +343,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art22BusinessScope]
 
 @[legal_model] def art22p3Mapping : LegalModel.EnumerationMapping art22p3Clause :=
-  art22p3Clause.mapSingle "港口经营包括码头和其他港口设施的经营，港口旅客运输服务经营，在港区内从事货物的装卸、驳运、仓储的经营和港口拖轮经营等"
+  art22p3Clause.mapSingleExplicit "港口经营包括码头和其他港口设施的经营，港口旅客运输服务经营，在港区内从事货物的装卸、驳运、仓储的经营和港口拖轮经营等" [.art22BusinessScope]
 
 @[norm_projection] def art22p3Projection : LegalModel.EnumerationProjection art22p3Clause :=
   art22p3Mapping.statement .composition "港口经营"
@@ -355,7 +355,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     (scopeNote := "对照第25条第1款全文，实体判断见 tallyStandardAuthority。")
 
 @[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Clause :=
-  art25p1Clause.mapSingle "国务院交通主管部门应当制定港口理货服务标准和规范"
+  art25p1Clause.mapSingleExplicit "国务院交通主管部门应当制定港口理货服务标准和规范" [.art25StandardDuty]
 
 @[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Clause :=
   art25p1Mapping.statement .duty "国务院交通主管部门"
@@ -370,7 +370,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art25TallyFilingDuty]
 
 @[legal_model] def art25p2Mapping : LegalModel.EnumerationMapping art25p2Clause :=
-  art25p2Clause.mapSingle "经营港口理货业务，应当按照规定报港口行政管理部门备案"
+  art25p2Clause.mapSingleExplicit "经营港口理货业务，应当按照规定报港口行政管理部门备案" [.art25TallyFilingDuty]
 
 @[norm_projection] def art25p2Projection : LegalModel.EnumerationProjection art25p2Clause :=
   art25p2Mapping.statement .duty "经营港口理货业务者"
@@ -386,7 +386,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art25TallyFairAccurateDuty]
 
 @[legal_model] def art25p3DutyMapping : LegalModel.EnumerationMapping art25p3DutyClause :=
-  art25p3DutyClause.mapSingle "港口理货业务经营人应当公正、准确地办理理货业务"
+  art25p3DutyClause.mapSingleExplicit "港口理货业务经营人应当公正、准确地办理理货业务" [.art25TallyFairAccurateDuty]
 
 @[norm_projection] def art25p3DutyProjection : LegalModel.EnumerationProjection art25p3DutyClause :=
   art25p3DutyMapping.statement .duty "港口理货业务经营人"
@@ -401,7 +401,7 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art25TallyBan]
 
 @[legal_model] def art25p3BanMapping : LegalModel.EnumerationMapping art25p3BanClause :=
-  art25p3BanClause.mapSingle "不得兼营本法第二十二条第三款规定的货物装卸经营业务和仓储经营业务"
+  art25p3BanClause.mapSingleExplicit "不得兼营本法第二十二条第三款规定的货物装卸经营业务和仓储经营业务" [.art25TallyBan]
 
 @[norm_projection] def art25p3BanProjection : LegalModel.EnumerationProjection art25p3BanClause :=
   art25p3BanMapping.statement .prohibition "港口理货业务经营人"
@@ -416,8 +416,9 @@ theorem tallyStandardAuthority_iff (m c : FactStatus) :
     [.art49IllegalOpPenalty]
 
 @[legal_model] def art49Mapping : LegalModel.EnumerationMapping art49Clause :=
-  art49Clause.mapSingle
+  art49Clause.mapSingleExplicit
     "未依法取得港口经营许可证从事港口经营，或者港口理货业务经营人兼营货物装卸经营业务、仓储经营业务的，由港口行政管理部门责令停止违法经营，没收违法所得；违法所得十万元以上的，并处违法所得二倍以上五倍以下罚款；违法所得不足十万元的，处五万元以上二十万元以下罚款"
+    [.art49IllegalOpPenalty]
 
 @[norm_projection] def art49Projection : LegalModel.EnumerationProjection art49Clause :=
   art49Mapping.statement .penalty "港口行政管理部门"

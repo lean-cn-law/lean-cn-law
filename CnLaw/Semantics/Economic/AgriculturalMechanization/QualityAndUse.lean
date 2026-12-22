@@ -465,7 +465,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第4条第1款前句，实体判断见 voluntaryChoice。")
 
 @[legal_model] def art4ChoiceMapping : LegalModel.EnumerationMapping art4ChoiceClause :=
-  art4ChoiceClause.mapSingle "国家引导、支持农民和农业生产经营组织自主选择先进适用的农业机械"
+  art4ChoiceClause.mapSingleExplicit "国家引导、支持农民和农业生产经营组织自主选择先进适用的农业机械" [.art4VoluntaryChoice]
 
 @[norm_projection] def art4ChoiceProjection : LegalModel.EnumerationProjection art4ChoiceClause :=
   art4ChoiceMapping.statement .permission "农民和农业生产经营组织"
@@ -477,7 +477,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第4条第1款后句，实体判断见 forcedPurchase。")
 
 @[legal_model] def art4BanMapping : LegalModel.EnumerationMapping art4BanClause :=
-  art4BanClause.mapSingle "任何单位和个人不得强迫农民和农业生产经营组织购买其指定的农业机械产品"
+  art4BanClause.mapSingleExplicit "任何单位和个人不得强迫农民和农业生产经营组织购买其指定的农业机械产品" [.art4ForcedPurchaseBan]
 
 @[norm_projection] def art4BanProjection : LegalModel.EnumerationProjection art4BanClause :=
   art4BanMapping.statement .prohibition "任何单位和个人"
@@ -492,8 +492,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art14QualityRemedyDuty]
 
 @[legal_model] def art14p1RemedyMapping : LegalModel.EnumerationMapping art14p1RemedyClause :=
-  art14p1RemedyClause.mapSingle
+  art14p1RemedyClause.mapSingleExplicit
     "农业机械产品不符合质量要求的，农业机械生产者、销售者应当负责修理、更换、退货；给农业机械使用者造成农业生产损失或者其他损失的，应当依法赔偿损失"
+    [.art14QualityRemedyDuty]
 
 @[norm_projection] def art14p1RemedyProjection : LegalModel.EnumerationProjection art14p1RemedyClause :=
   art14p1RemedyMapping.statement .duty "农业机械生产者、销售者"
@@ -509,7 +510,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art14PriorClaimRight]
 
 @[legal_model] def art14p1PriorMapping : LegalModel.EnumerationMapping art14p1PriorClause :=
-  art14p1PriorClause.mapSingle "农业机械使用者有权要求农业机械销售者先予赔偿"
+  art14p1PriorClause.mapSingleExplicit "农业机械使用者有权要求农业机械销售者先予赔偿" [.art14PriorClaimRight]
 
 @[norm_projection] def art14p1PriorProjection : LegalModel.EnumerationProjection art14p1PriorClause :=
   art14p1PriorMapping.statement .right "农业机械使用者"
@@ -521,7 +522,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第14条第1款末句，实体判断见 recourse。")
 
 @[legal_model] def art14p1RecourseMapping : LegalModel.EnumerationMapping art14p1RecourseClause :=
-  art14p1RecourseClause.mapSingle "农业机械销售者赔偿后，属于农业机械生产者的责任的，农业机械销售者有权向农业机械生产者追偿"
+  art14p1RecourseClause.mapSingleExplicit "农业机械销售者赔偿后，属于农业机械生产者的责任的，农业机械销售者有权向农业机械生产者追偿" [.art14SellerRecourseRight]
 
 @[norm_projection] def art14p1RecourseProjection : LegalModel.EnumerationProjection art14p1RecourseClause :=
   art14p1RecourseMapping.statement .right "农业机械销售者"
@@ -537,7 +538,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art14DefectLiabilityDuty]
 
 @[legal_model] def art14p2Mapping : LegalModel.EnumerationMapping art14p2Clause :=
-  art14p2Clause.mapSingle "因农业机械存在缺陷造成人身伤害、财产损失的，农业机械生产者、销售者应当依法赔偿损失"
+  art14p2Clause.mapSingleExplicit "因农业机械存在缺陷造成人身伤害、财产损失的，农业机械生产者、销售者应当依法赔偿损失" [.art14DefectLiabilityDuty]
 
 @[norm_projection] def art14p2Projection : LegalModel.EnumerationProjection art14p2Clause :=
   art14p2Mapping.statement .duty "农业机械生产者、销售者"
@@ -550,7 +551,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第15条第1款全文，实体判断见 certificationBar。")
 
 @[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Clause :=
-  art15p1Clause.mapSingle "列入依法必须经过认证的产品目录的农业机械产品，未经认证并标注认证标志，禁止出厂、销售和进口"
+  art15p1Clause.mapSingleExplicit "列入依法必须经过认证的产品目录的农业机械产品，未经认证并标注认证标志，禁止出厂、销售和进口" [.art15CertificationBan]
 
 @[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Clause :=
   art15p1Mapping.statement .prohibition "任何单位或个人"
@@ -565,7 +566,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第15条第2款全文，实体判断见 saleBars。")
 
 @[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Clause :=
-  art15p2Clause.mapSingle "禁止生产、销售不符合国家技术规范强制性要求的农业机械产品"
+  art15p2Clause.mapSingleExplicit "禁止生产、销售不符合国家技术规范强制性要求的农业机械产品" [.art15MandatoryStandardBan]
 
 @[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Clause :=
   art15p2Mapping.statement .prohibition "任何单位或个人"
@@ -576,7 +577,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第15条第3款全文，实体判断见 scrappedAssemblyBan。")
 
 @[legal_model] def art15p3Mapping : LegalModel.EnumerationMapping art15p3Clause :=
-  art15p3Clause.mapSingle "禁止利用残次零配件和报废机具的部件拼装农业机械产品"
+  art15p3Clause.mapSingleExplicit "禁止利用残次零配件和报废机具的部件拼装农业机械产品" [.art15ScrappedAssemblyBan]
 
 @[norm_projection] def art15p3Projection : LegalModel.EnumerationProjection art15p3Clause :=
   art15p3Mapping.statement .prohibition "任何单位或个人"
@@ -590,7 +591,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art16PromotionSupportPurpose]
 
 @[legal_model] def art16p1SupportMapping : LegalModel.EnumerationMapping art16p1SupportClause :=
-  art16p1SupportClause.mapSingle "国家支持向农民和农业生产经营组织推广先进适用的农业机械产品"
+  art16p1SupportClause.mapSingleExplicit "国家支持向农民和农业生产经营组织推广先进适用的农业机械产品" [.art16PromotionSupportPurpose]
 
 @[norm_projection] def art16p1SupportProjection : LegalModel.EnumerationProjection art16p1SupportClause :=
   art16p1SupportMapping.statement .purpose "国家"
@@ -605,7 +606,8 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art16LocalTrialDuty]
 
 @[legal_model] def art16p1TrialMapping : LegalModel.EnumerationMapping art16p1TrialClause :=
-  art16p1TrialClause.mapSingle "推广农业机械产品，应当适应当地农业发展的需要，并依照农业技术推广法的规定，在推广地区经过试验证明具有先进性和适用性"
+  art16p1TrialClause.mapSingleExplicit "推广农业机械产品，应当适应当地农业发展的需要，并依照农业技术推广法的规定，在推广地区经过试验证明具有先进性和适用性"
+  [.art16LocalTrialDuty]
 
 @[norm_projection] def art16p1TrialProjection : LegalModel.EnumerationProjection art16p1TrialClause :=
   art16p1TrialMapping.statement .duty "推广农业机械产品的单位"
@@ -621,8 +623,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art16VoluntaryTestingPermission]
 
 @[legal_model] def art16p2TestMapping : LegalModel.EnumerationMapping art16p2TestClause :=
-  art16p2TestClause.mapSingle
+  art16p2TestClause.mapSingleExplicit
     "农业机械生产者或者销售者，可以委托农业机械试验鉴定机构，对其定型生产或者销售的农业机械产品进行适用性、安全性和可靠性检测，作出技术评价"
+    [.art16VoluntaryTestingPermission]
 
 @[norm_projection] def art16p2TestProjection : LegalModel.EnumerationProjection art16p2TestClause :=
   art16p2TestMapping.statement .permission "农业机械生产者或者销售者"
@@ -634,8 +637,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第16条第2款后句，三项指标集合见 publicationTests。")
 
 @[legal_model] def art16p2PubMapping : LegalModel.EnumerationMapping art16p2PubClause :=
-  art16p2PubClause.mapSingle
+  art16p2PubClause.mapSingleExplicit
     "农业机械试验鉴定机构应当公布具有适用性、安全性和可靠性的农业机械产品的检测结果，为农民和农业生产经营组织选购先进适用的农业机械提供信息"
+    [.art16PublishResultsDuty]
 
 @[norm_projection] def art16p2PubProjection : LegalModel.EnumerationProjection art16p2PubClause :=
   art16p2PubMapping.statement .duty "农业机械试验鉴定机构"
@@ -650,8 +654,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art18NationalCatalogueAuthority]
 
 @[legal_model] def art18p1NationalMapping : LegalModel.EnumerationMapping art18p1NationalClause :=
-  art18p1NationalClause.mapSingle
+  art18p1NationalClause.mapSingleExplicit
     "国务院农业行政主管部门会同国务院财政部门、经济综合宏观调控部门，根据促进农业结构调整、保护自然资源与生态环境、推广农业新技术与加快农机具更新的原则，确定、公布国家支持推广的先进适用的农业机械产品目录，并定期调整"
+    [.art18NationalCatalogueAuthority]
 
 @[norm_projection] def art18p1NationalProjection : LegalModel.EnumerationProjection art18p1NationalClause :=
   art18p1NationalMapping.statement .authority "国务院农业行政主管部门会同国务院财政部门、经济综合宏观调控部门"
@@ -668,8 +673,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art18ProvincialCatalogueAuthority]
 
 @[legal_model] def art18p1ProvincialMapping : LegalModel.EnumerationMapping art18p1ProvincialClause :=
-  art18p1ProvincialClause.mapSingle
+  art18p1ProvincialClause.mapSingleExplicit
     "省级人民政府主管农业机械化工作的部门会同同级财政部门、经济综合宏观调控部门根据上述原则，确定、公布省级人民政府支持推广的先进适用的农业机械产品目录，并定期调整"
+    [.art18ProvincialCatalogueAuthority]
 
 @[norm_projection] def art18p1ProvincialProjection : LegalModel.EnumerationProjection art18p1ProvincialClause :=
   art18p1ProvincialMapping.statement .authority "省级人民政府主管农业机械化工作的部门会同同级财政部门、经济综合宏观调控部门"
@@ -683,7 +689,8 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第18条第2款全文，四项鉴定指标见 catalogueTests。")
 
 @[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Clause :=
-  art18p2Clause.mapSingle "列入前款目录的产品，应当由农业机械生产者自愿提出申请，并通过农业机械试验鉴定机构进行的先进性、适用性、安全性和可靠性鉴定"
+  art18p2Clause.mapSingleExplicit "列入前款目录的产品，应当由农业机械生产者自愿提出申请，并通过农业机械试验鉴定机构进行的先进性、适用性、安全性和可靠性鉴定"
+  [.art18CatalogueApplicationProcedure]
 
 @[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Clause :=
   art18p2Mapping.statement .procedure "农业机械生产者"
@@ -696,8 +703,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第20条第1款全文，实体判断见 safetyAndCrossRegionSupport。")
 
 @[legal_model] def art20p1Mapping : LegalModel.EnumerationMapping art20p1Clause :=
-  art20p1Clause.mapSingle
+  art20p1Clause.mapSingleExplicit
     "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门，应当按照安全生产、预防为主的方针，加强对农业机械安全使用的宣传、教育和管理"
+    [.art20SafetyEducationDuty]
 
 @[norm_projection] def art20p1Projection : LegalModel.EnumerationProjection art20p1Clause :=
   art20p1Mapping.statement .duty "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门"
@@ -709,7 +717,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第20条第2款全文，防护位置集合见 places。")
 
 @[legal_model] def art20p2Mapping : LegalModel.EnumerationMapping art20p2Clause :=
-  art20p2Clause.mapSingle "农业机械使用者作业时，应当按照安全操作规程操作农业机械，在有危险的部位和作业现场设置防护装置或者警示标志"
+  art20p2Clause.mapSingleExplicit "农业机械使用者作业时，应当按照安全操作规程操作农业机械，在有危险的部位和作业现场设置防护装置或者警示标志" [.art20OperatorSafetyDuty]
 
 @[norm_projection] def art20p2Projection : LegalModel.EnumerationProjection art20p2Clause :=
   art20p2Mapping.statement .duty "农业机械使用者"
@@ -722,8 +730,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第21条第1款前句全文，双方身份与原则判断见 service。")
 
 @[legal_model] def art21p1ServiceMapping : LegalModel.EnumerationMapping art21p1ServiceClause :=
-  art21p1ServiceClause.mapSingle
+  art21p1ServiceClause.mapSingleExplicit
     "农民、农业机械作业组织可以按照双方自愿、平等协商的原则，为本地或者外地的农民和农业生产经营组织提供各项有偿农业机械作业服务"
+    [.art21PaidServicePermission]
 
 @[norm_projection] def art21p1ServiceProjection : LegalModel.EnumerationProjection art21p1ServiceClause :=
   art21p1ServiceMapping.statement .permission "农民、农业机械作业组织"
@@ -738,7 +747,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art21QualityStandardDuty]
 
 @[legal_model] def art21p1QualityMapping : LegalModel.EnumerationMapping art21p1QualityClause :=
-  art21p1QualityClause.mapSingle "有偿农业机械作业应当符合国家或者地方规定的农业机械作业质量标准"
+  art21p1QualityClause.mapSingleExplicit "有偿农业机械作业应当符合国家或者地方规定的农业机械作业质量标准" [.art21QualityStandardDuty]
 
 @[norm_projection] def art21p1QualityProjection : LegalModel.EnumerationProjection art21p1QualityClause :=
   art21p1QualityMapping.statement .duty "提供有偿农业机械作业服务的组织或个人"
@@ -754,7 +763,7 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art21CrossRegionPurpose]
 
 @[legal_model] def art21p2PurposeMapping : LegalModel.EnumerationMapping art21p2PurposeClause :=
-  art21p2PurposeClause.mapSingle "国家鼓励跨行政区域开展农业机械作业服务"
+  art21p2PurposeClause.mapSingleExplicit "国家鼓励跨行政区域开展农业机械作业服务" [.art21CrossRegionPurpose]
 
 @[norm_projection] def art21p2PurposeProjection : LegalModel.EnumerationProjection art21p2PurposeClause :=
   art21p2PurposeMapping.statement .purpose "国家"
@@ -769,7 +778,8 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     [.art21GovernmentSupportDuty]
 
 @[legal_model] def art21p2SupportMapping : LegalModel.EnumerationMapping art21p2SupportClause :=
-  art21p2SupportClause.mapSingle "各级人民政府及其有关部门应当支持农业机械跨行政区域作业，维护作业秩序，提供便利和服务，并依法实施安全监督管理"
+  art21p2SupportClause.mapSingleExplicit "各级人民政府及其有关部门应当支持农业机械跨行政区域作业，维护作业秩序，提供便利和服务，并依法实施安全监督管理"
+  [.art21GovernmentSupportDuty]
 
 @[norm_projection] def art21p2SupportProjection : LegalModel.EnumerationProjection art21p2SupportClause :=
   art21p2SupportMapping.statement .duty "各级人民政府及其有关部门"
@@ -781,8 +791,9 @@ theorem safetyAndCrossRegionSupport_iff (a q c : FactStatus) :
     (scopeNote := "对照第32条全文，实体判断见 appraisalLoss。")
 
 @[legal_model] def art32Mapping : LegalModel.EnumerationMapping art32Clause :=
-  art32Clause.mapSingle
+  art32Clause.mapSingleExplicit
     "农业机械试验鉴定机构在鉴定工作中不按照规定为农业机械生产者、销售者进行鉴定，或者伪造鉴定结果、出具虚假证明，给农业机械使用者造成损失的，依法承担赔偿责任"
+    [.art32AppraisalLiabilityPenalty]
 
 @[norm_projection] def art32Projection : LegalModel.EnumerationProjection art32Clause :=
   art32Mapping.statement .penalty "农业机械试验鉴定机构"

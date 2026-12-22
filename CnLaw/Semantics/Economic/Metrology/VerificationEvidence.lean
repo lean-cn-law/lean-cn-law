@@ -271,8 +271,9 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art9CompulsoryScope]
 
 @[legal_model] def art9p1CompulsoryMapping : LegalModel.EnumerationMapping art9p1CompulsoryClause :=
-  art9p1CompulsoryClause.mapSingle
+  art9p1CompulsoryClause.mapSingleExplicit
     "县级以上人民政府计量行政部门对社会公用计量标准器具，部门和企业、事业单位使用的最高计量标准器具，以及用于贸易结算、安全防护、医疗卫生、环境监测方面的列入强制检定目录的工作计量器具，实行强制检定"
+    [.art9CompulsoryScope]
 
 @[norm_projection] def art9p1CompulsoryProjection : LegalModel.EnumerationProjection art9p1CompulsoryClause :=
   art9p1CompulsoryMapping.statement .duty "县级以上人民政府计量行政部门"
@@ -288,7 +289,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art9UseProhibition]
 
 @[legal_model] def art9p1UseBarMapping : LegalModel.EnumerationMapping art9p1UseBarClause :=
-  art9p1UseBarClause.mapSingle "未按照规定申请检定或者检定不合格的，不得使用"
+  art9p1UseBarClause.mapSingleExplicit "未按照规定申请检定或者检定不合格的，不得使用" [.art9UseProhibition]
 
 @[norm_projection] def art9p1UseBarProjection : LegalModel.EnumerationProjection art9p1UseBarClause :=
   art9p1UseBarMapping.statement .prohibition "使用计量器具的单位和个人"
@@ -303,7 +304,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     (scopeNote := "对照第9条第1款末句，实体判断见 mandatoryCatalogueAuthority。")
 
 @[legal_model] def art9p1CatalogueMapping : LegalModel.EnumerationMapping art9p1CatalogueClause :=
-  art9p1CatalogueClause.mapSingle "实行强制检定的工作计量器具的目录和管理办法，由国务院制定"
+  art9p1CatalogueClause.mapSingleExplicit "实行强制检定的工作计量器具的目录和管理办法，由国务院制定" [.art9CatalogueRulemaking]
 
 @[norm_projection] def art9p1CatalogueProjection : LegalModel.EnumerationProjection art9p1CatalogueClause :=
   art9p1CatalogueMapping.statement .procedure "国务院"
@@ -317,7 +318,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     (scopeNote := "对照第9条第2款全文，实体判断见 other。")
 
 @[legal_model] def art9p2Mapping : LegalModel.EnumerationMapping art9p2Clause :=
-  art9p2Clause.mapSingle "对前款规定以外的其他计量标准器具和工作计量器具，使用单位应当自行定期检定或者送其他计量检定机构检定"
+  art9p2Clause.mapSingleExplicit "对前款规定以外的其他计量标准器具和工作计量器具，使用单位应当自行定期检定或者送其他计量检定机构检定" [.art9OtherPeriodicDuty]
 
 @[norm_projection] def art9p2Projection : LegalModel.EnumerationProjection art9p2Clause :=
   art9p2Mapping.statement .duty "使用单位"
@@ -336,7 +337,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art10SystemChartDuty]
 
 @[legal_model] def art10p1DutyMapping : LegalModel.EnumerationMapping art10p1DutyClause :=
-  art10p1DutyClause.mapSingle "计量检定必须按照国家计量检定系统表进行"
+  art10p1DutyClause.mapSingleExplicit "计量检定必须按照国家计量检定系统表进行" [.art10SystemChartDuty]
 
 @[norm_projection] def art10p1DutyProjection : LegalModel.EnumerationProjection art10p1DutyClause :=
   art10p1DutyMapping.statement .duty "计量检定机构"
@@ -350,7 +351,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art10SystemChartRulemaking]
 
 @[legal_model] def art10p1RuleMapping : LegalModel.EnumerationMapping art10p1RuleClause :=
-  art10p1RuleClause.mapSingle "国家计量检定系统表由国务院计量行政部门制定"
+  art10p1RuleClause.mapSingleExplicit "国家计量检定系统表由国务院计量行政部门制定" [.art10SystemChartRulemaking]
 
 @[norm_projection] def art10p1RuleProjection : LegalModel.EnumerationProjection art10p1RuleClause :=
   art10p1RuleMapping.statement .procedure "国务院计量行政部门"
@@ -367,7 +368,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art10ProtocolDuty]
 
 @[legal_model] def art10p2DutyMapping : LegalModel.EnumerationMapping art10p2DutyClause :=
-  art10p2DutyClause.mapSingle "计量检定必须执行计量检定规程"
+  art10p2DutyClause.mapSingleExplicit "计量检定必须执行计量检定规程" [.art10ProtocolDuty]
 
 @[norm_projection] def art10p2DutyProjection : LegalModel.EnumerationProjection art10p2DutyClause :=
   art10p2DutyMapping.statement .duty "计量检定机构"
@@ -381,7 +382,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art10NationalProtocolRulemaking]
 
 @[legal_model] def art10p2NationalMapping : LegalModel.EnumerationMapping art10p2NationalClause :=
-  art10p2NationalClause.mapSingle "国家计量检定规程由国务院计量行政部门制定"
+  art10p2NationalClause.mapSingleExplicit "国家计量检定规程由国务院计量行政部门制定" [.art10NationalProtocolRulemaking]
 
 @[norm_projection] def art10p2NationalProjection : LegalModel.EnumerationProjection art10p2NationalClause :=
   art10p2NationalMapping.statement .procedure "国务院计量行政部门"
@@ -398,8 +399,9 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art10SubordinateProtocolRulemaking]
 
 @[legal_model] def art10p2SubMapping : LegalModel.EnumerationMapping art10p2SubClause :=
-  art10p2SubClause.mapSingle
+  art10p2SubClause.mapSingleExplicit
     "没有国家计量检定规程的，由国务院有关主管部门和省、自治区、直辖市人民政府计量行政部门分别制定部门计量检定规程和地方计量检定规程"
+    [.art10SubordinateProtocolRulemaking]
 
 @[norm_projection] def art10p2SubProjection : LegalModel.EnumerationProjection art10p2SubClause :=
   art10p2SubMapping.statement .procedure "国务院有关主管部门和省、自治区、直辖市人民政府计量行政部门"
@@ -417,8 +419,9 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art20InstitutionAuthority]
 
 @[legal_model] def art20p1Mapping : LegalModel.EnumerationMapping art20p1Clause :=
-  art20p1Clause.mapSingle
+  art20p1Clause.mapSingleExplicit
     "县级以上人民政府计量行政部门可以根据需要设置计量检定机构，或者授权其他单位的计量检定机构，执行强制检定和其他检定、测试任务"
+    [.art20InstitutionAuthority]
 
 @[norm_projection] def art20p1Projection : LegalModel.EnumerationProjection art20p1Clause :=
   art20p1Mapping.statement .authority "县级以上人民政府计量行政部门"
@@ -434,7 +437,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     [.art20PersonnelQualification]
 
 @[legal_model] def art20p2Mapping : LegalModel.EnumerationMapping art20p2Clause :=
-  art20p2Clause.mapSingle "执行前款规定的检定、测试任务的人员，必须经考核合格"
+  art20p2Clause.mapSingleExplicit "执行前款规定的检定、测试任务的人员，必须经考核合格" [.art20PersonnelQualification]
 
 @[norm_projection] def art20p2Projection : LegalModel.EnumerationProjection art20p2Clause :=
   art20p2Mapping.statement .duty "执行检定、测试任务的人员"
@@ -447,7 +450,7 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     (scopeNote := "对照第21条全文，实体判断见 dispute。")
 
 @[legal_model] def art21Mapping : LegalModel.EnumerationMapping art21Clause :=
-  art21Clause.mapSingle "处理因计量器具准确度所引起的纠纷，以国家计量基准器具或者社会公用计量标准器具检定的数据为准"
+  art21Clause.mapSingleExplicit "处理因计量器具准确度所引起的纠纷，以国家计量基准器具或者社会公用计量标准器具检定的数据为准" [.art21DisputeDataBasis]
 
 @[norm_projection] def art21Projection : LegalModel.EnumerationProjection art21Clause :=
   art21Mapping.statement .procedure "处理计量器具准确度纠纷的机构"
@@ -460,7 +463,8 @@ theorem mandatoryCatalogueAuthority_iff (s c : FactStatus) :
     (scopeNote := "对照第22条全文，实体判断见 publicData。")
 
 @[legal_model] def art22Mapping : LegalModel.EnumerationMapping art22Clause :=
-  art22Clause.mapSingle "为社会提供公证数据的产品质量检验机构，必须经省级以上人民政府计量行政部门对其计量检定、测试的能力和可靠性考核合格"
+  art22Clause.mapSingleExplicit "为社会提供公证数据的产品质量检验机构，必须经省级以上人民政府计量行政部门对其计量检定、测试的能力和可靠性考核合格"
+  [.art22PublicDataAssessment]
 
 @[norm_projection] def art22Projection : LegalModel.EnumerationProjection art22Clause :=
   art22Mapping.statement .duty "为社会提供公证数据的产品质量检验机构"
