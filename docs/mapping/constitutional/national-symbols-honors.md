@@ -60,10 +60,10 @@
 
 | 条款 | 核查焦点与关键边界 | 证明 |
 | --- | --- | --- |
-| 1–4 | 立法目的与宪法依据；五星红旗及 1949 年《国旗制法说明》依据；从原始可选公分对全称证明缺失或零边为未定、正数时精确锁定五种法定通用公分尺度（288×192、240×160、192×128、144×96、96×64）与严格 `2 * 长 = 3 * 高` 等比判定（不满足时明确返回否定而非未定），并保留第 2 款旗杆环境适应性独立性；每个公民和组织尊重爱护义务。 | `art1_purpose_iff`、`art2_making_iff`、`art3_raw_dimensions_spec`、`art3_flag_size_and_ratio_boundaries`、`art3_flag_size_and_proportion_iff`、`art4_respect_duty_iff` |
+| 1–4 | 立法目的与宪法依据；五星红旗及第 2 条第 2 款转致的 1949 年附《国旗制法说明》（一）大星 3/10、小星 1/10 旗高外接圆直径全称三态比例刻画（仓内随末条归档于存储段位 `24/4`）；第 3 条第 1 款转致的附《国旗制法说明》（三）五种法定通用公分尺度（288×192、240×160、192×128、144×96、96×64，仓内存储段位 `24/7`）与严格 `2 * 长 = 3 * 高` 等比判定（缺失或零边为未定，非标准且违背比例明确返回否定），并保留第 2 款旗杆环境适应性独立性；每个公民和组织尊重爱护义务。 | `art1_purpose_iff`、`art2_making_iff`、`art24_star_geometry_boundaries`、`art24_star_geometry_iff`、`art24_all_standard_sizes_exact_three_to_two`、`art3_raw_dimensions_spec`、`art3_flag_size_and_ratio_boundaries`、`art3_flag_size_and_proportion_iff`、`art4_respect_duty_iff` |
 | 8–9 | 五类重大/大型活动许可升挂（非强制义务）；公民与组织适宜场合倡导使用，网络使用须同时遵守网络管理规定且不得损害国旗尊严，标准版本发布于中国人大网和中国政府网。 | `art8_permitted_display_iff`、`art9_usage_iff` |
 | 10–12 | 外交部规定外交及驻外机构办法；中央军委规定解放军和武警部队办法；第 12 条三类船舶办法严格一一归属国务院交通、公安、应急管理三个主管部门。 | `art10_diplomatic_rule_iff`、`art11_military_rule_iff`、`art12_vessel_authority_bijection` |
 | 21–22 | 中小学与新闻媒体职责；国务院办公厅与地方政府统筹、市场监管部门管制作销售（注：固定镜像 `lexifina/china-law@8cfb75cfc5` 第 22 条第 2 款文本作“制附：作”，与政府公开文本“制作”存在文本差异，模型按政府公开文本采用“制作”，不对镜像差异成因作额外推定）、县级政府确定部门管本地升挂使用收回及外交/交通/军委特别管辖监管。 | `art21_education_media_iff`、`art22_supervision_division_iff` |
-| 24 | 精确区分原施行日 1990-10-01 与 2020 年修正决定施行日 2021-01-01；证出五种通用尺度全满足严格 3:2 比例及大星 3/10、小星 1/10 旗高外接圆直径全称三态比例刻画。 | `art24_dual_commencement_boundaries`、`art24_commencement_iff`、`art24_all_standard_sizes_exact_three_to_two`、`art24_star_geometry_boundaries`、`art24_star_geometry_iff` |
+| 24 | 第 24 条第 1 款（存储段位 `24/1`）精确区分原施行日 1990-10-01 与 2020 年修正决定施行日 2021-01-01；附《国旗制法说明》（一）（三）并非第 24 条第 1 款正文，虽在仓内语料中随末条归档于 `24/4` 与 `24/7`，规范出处与覆盖登记分别归属转致条款第 2 条与第 3 条。 | `art24_dual_commencement_boundaries`、`art24_commencement_iff` |
 
 **待法学复核边界**：《国家勋章和国家荣誉称号法》第 16 条“本法施行后去世的”在施行日当天（2016-01-01）是否包含，模型保留两种未核验候选读法并留待法学专家裁断；四部法律中“必要时”“庄重的场合”“重大”“大型”等开放性标准均作为外部核定事实输入，不由模型擅自划定固定阈值。

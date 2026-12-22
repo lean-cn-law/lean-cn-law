@@ -25,7 +25,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 9. **第12条（三类船舶升挂国旗办法的三主管部门分工）**：`art12VesselRuleModel` 精确区分交通、公安、应急管理三类国务院主管部门对民用/外籍船舶、边防治安船舶及国家综合性消防救援队伍船舶的专属规则制定权。
 10. **第21条（爱国主义教育、中小学教学与新闻媒体宣传引导）**：`art21EducationMediaModel`。
 11. **第22条（四轨监督管理体制）**：`art22SupervisionModel` 刻画国务院办公厅与地方各级政府统筹协调、市场监管部门管制作销售、县级政府确定部门管本行政区域升挂使用收回以及外交/交通/军委有关部门各自管辖范围监管。
-12. **第24条（1990-10-01 原施行日、2021-01-01 二次修正施行日与《国旗制法说明》五种尺度及五星比例校验）**：`art24CommencementModel` 与 `art24StarGeometryModel`。
+12. **第24条与附《国旗制法说明》（一）（三）**：`art24CommencementModel` 刻画第24条第1款原施行日（1990-10-01）与 2020 年二次修正施行日（2021-01-01）；`standardFlagSizes`（规范出处为附《国旗制法说明》（三），由第3条第1款转致，仓内按末条归档段位 `24/7`）与 `art24StarGeometryModel`（规范出处为附《国旗制法说明》（一），由第2条第2款转致，仓内按末条归档段位 `24/4`）分别独立锚定至各自原文段位并关联对应转致条款，与第24条第1款施行日正文严格分离。
 
 ## 共用计算口径与模型边界
 - 全部事实采用三态 `CnLaw.Organization.FactStatus`，尺寸与比例采用精确整数乘法（无浮点、无取整容差），日期采用 `CnLaw.TimePeriod.Ymd`。
@@ -141,7 +141,7 @@ theorem art1_purpose_iff (f : FlagPurposeFacts) :
 @[legal_model] def flagIdentityAndMakingModel : LegalModel (FlagMakingFacts → FactStatus) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 2) "1" "中华人民共和国国旗是五星红旗。").literalModel
     "中华人民共和国国旗为五星红旗，且须按照 1949 年中国人民政治协商会议第一届全体会议主席团公布的国旗制法说明制作。"
-    "具体长高比例、五种通用尺度与五星位置画法由第3条与第24条附载《国旗制法说明》细化。"
+    "具体长高比例、五种通用尺度与五星位置画法由第2条第2款与第3条第1款分别转致的附《国旗制法说明》（一）（三）细化（仓内按末条归档于第24条段位 4、7，非第24条第1款施行日正文）。"
     (fun f => f.isFiveStarredRedFlag.and f.follows1949MakingInstructions)
     (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 2) "2"
       "中华人民共和国国旗按照中国人民政治协商会议第一届全体会议主席团公布的国旗制法说明制作。")
@@ -157,9 +157,9 @@ theorem art2_making_iff (f : FlagMakingFacts) :
   simp only [flagIdentityAndMakingModel, LawSource.SourceText.literalModel, LegalModel.literal,
     FactStatus.and_eq_established_iff, and_negated_iff, and_self]
 
-/-! ## 第3条与第24条《国旗制法说明》：五种通用尺度、3:2 精确比例与旗杆环境适应性 -/
+/-! ## 第3条与附《国旗制法说明》（三）：五种通用尺度、3:2 精确比例与旗杆环境适应性 -/
 
-/-- 第24条附载《国旗制法说明》（三）明列的五种国旗通用尺度（甲至戊，单位：公分/厘米）。 -/
+/-- 附《国旗制法说明》（三）明列的五种国旗通用尺度（甲至戊，单位：公分/厘米；由第3条第1款转致，仓内存储段位为 `24/7`）。 -/
 @[legal_model, legal_non_action] inductive StandardFlagSize where
   | sizeJia   -- 长288公分，高192公分
   | sizeYi    -- 长240公分，高160公分
@@ -168,12 +168,18 @@ theorem art2_making_iff (f : FlagMakingFacts) :
   | sizeWu    -- 长96公分，高64公分
   deriving DecidableEq, Repr
 
+/-- 附《国旗制法说明》（三）五种国旗通用尺度清单（规范出处：附《国旗制法说明》（三），由第3条第1款明文转致；
+仓内语料将附文归档于末条段位 `(.ordinary 24) "7"`，严格区别于第24条第1款施行日 `(.ordinary 24) "1"`）。 -/
 @[legal_model] def standardFlagSizes : LegalModel (List StandardFlagSize) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 24) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 24) "7"
     "（三）国旗之通用尺度定为如下五种，各界酌情选用：甲、长288公分，高192公分。乙、长240公分，高160公分。丙、长192公分，高128公分。丁、长144公分，高96公分。戊、长96公分，高64公分。").literalModel
-    "国旗制法说明明列甲、乙、丙、丁、戊五种通用尺度，长高比均为严格的 3:2。"
-    "限第3条第一款转致的五种标准公分尺寸；特殊情况等比缩放另受第3条约束。"
+    "附《国旗制法说明》（三）明列甲、乙、丙、丁、戊五种通用尺度，长高比均为严格的 3:2。"
+    "规范出处为附《国旗制法说明》（三）并由第3条第1款转致；条款键 `24/7` 为仓内随末条归档附文的存储段位，非第24条第1款施行日正文。特殊情况等比缩放另受第3条约束。"
     [.sizeJia, .sizeYi, .sizeBing, .sizeDing, .sizeWu]
+    (supporting :=
+      [.related (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 3) "1"
+        "国旗的通用尺度为国旗制法说明中所列明的五种尺度。特殊情况使用其他尺度的国旗，应当按照通用尺度成比例适当放大或者缩小。")
+        "第3条第1款明文转致附《国旗制法说明》（三）列明的五种通用尺度。"])
 
 @[legal_model] def standardFlagSizesMap : EnumerationMapping standardFlagSizes :=
   standardFlagSizes.mapAtoms
@@ -255,7 +261,7 @@ theorem art24_all_standard_sizes_exact_three_to_two (s : StandardFlagSize) :
     (supporting :=
       [.related (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 3) "2" "国旗、旗杆的尺度比例应当适当，并与使用目的、周围建筑、周边环境相适应。")
         "第二款规定国旗与旗杆尺度比例及三项环境适应性要求。",
-       standardFlagSizes.asRelatedSupport "第24条附载国旗制法说明列明五种通用尺度。"])
+       standardFlagSizes.asRelatedSupport "规范出处为附《国旗制法说明》（三）（由第3条第1款转致；仓内随末条归档的存储段位为 `24/7`，非第24条第1款施行日正文）。"])
     (assumptions := ["标称尺寸为正整数公分读数；缺失或任一边为零返回 `.undetermined`。"])
     (externalFacts := ["标称尺寸、是否存在特殊情况、缩放与旗杆比例适当性及用途/建筑/环境适应性。"])
 
@@ -911,7 +917,7 @@ theorem art22_supervision_division_iff (sup : FlagSupervisorKind)
       inScope = .negated) := by
   cases sup <;> cases task <;> cases inScope <;> decide
 
-/-! ## 第24条：1990-10-01 原施行日、2021-01-01 二次修正施行日与五星直径比例校验 -/
+/-! ## 第24条第1款施行日边界与附《国旗制法说明》（一）五星直径比例校验 -/
 
 /-- 第24条保留的原法施行日（1990 年 10 月 1 日）。 -/
 @[legal_model] def originalCommencementDate : Ymd := ⟨1990, 10, 1⟩
@@ -954,20 +960,25 @@ theorem art24_commencement_iff (d : Ymd) :
   cases hv : d.valid <;> cases h1 : originalCommencementDate.le d <;>
     cases h2 : secondAmendmentEffectiveDate.le d <;> simp [FactStatus.ofBool]
 
-/-- 第24条附载《国旗制法说明》（一）大、小五角星外接圆直径精确比例核验：
+/-- 附《国旗制法说明》（一）大、小五角星外接圆直径精确比例核验（规范出处：附《国旗制法说明》（一），
+由第2条第2款明文转致；仓内语料将附文归档于末条段位 `(.ordinary 24) "4"`，严格区别于第24条第1款施行日 `(.ordinary 24) "1"`）：
 大星外接圆直径 = 旗高 × 3/10（`10 * dLarge = 3 * h`），小星外接圆直径 = 旗高 × 1/10（`10 * dSmall = h`）。 -/
 @[legal_model] def art24StarGeometryModel :
     LegalModel (Option (Nat × Nat × Nat) → FactStatus) :=
-  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 24) "1"
+  (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 24) "4"
     "一星较大，其外接圆直径为旗高十分之三，居左；四星较小，其外接圆直径为旗高十分之一，环拱于大星之右。").literalModel
     "以同单位正整数三元组 `(旗高, 大星外接圆直径, 小星外接圆直径)` 精确核验 `10 * 大星 = 3 * 旗高` 且 `10 * 小星 = 旗高`。"
-    "缺失或含零读数失败关闭为未定，无浮点误差。"
+    "规范出处为附《国旗制法说明》（一）并由第2条第2款转致；条款键 `24/4` 为仓内随末条归档附文的存储段位，非第24条第1款施行日正文。缺失或含零读数失败关闭为未定，无浮点误差。"
     (fun reading =>
       match reading with
       | none => .undetermined
       | some (h, dLarge, dSmall) =>
         if h = 0 ∨ dLarge = 0 ∨ dSmall = 0 then .undetermined
         else FactStatus.ofBool (decide (10 * dLarge = 3 * h ∧ 10 * dSmall = h)))
+    (supporting :=
+      [.related (LawSource.SourceText.inEdition ⟨"cn_02_018", "2021-01-01"⟩ (.ordinary 2) "2"
+        "中华人民共和国国旗按照中国人民政治协商会议第一届全体会议主席团公布的国旗制法说明制作。")
+        "第2条第2款明文转致 1949 年附《国旗制法说明》（一）关于五星外接圆直径与旗高比例的制作规定。"])
 
 theorem art24_star_geometry_boundaries :
     art24StarGeometryModel.expected (some (1920, 576, 192)) = .established ∧
@@ -977,7 +988,7 @@ theorem art24_star_geometry_boundaries :
     art24StarGeometryModel.expected (some (0, 0, 0)) = .undetermined := by
   decide
 
-/-- 第24条附载《国旗制法说明》（一）五星外接圆直径比例全称三态刻画（成立、否定与缺失/零读数未定）。 -/
+/-- 附《国旗制法说明》（一）五星外接圆直径比例全称三态刻画（由第2条第2款转致；仓内存储段位 `24/4`；覆盖成立、否定与缺失/零读数未定）。 -/
 theorem art24_star_geometry_iff (reading : Option (Nat × Nat × Nat)) :
     (art24StarGeometryModel.expected reading = .established ↔
       ∃ h dL dS, reading = some (h, dL, dS) ∧ 0 < h ∧ 0 < dL ∧ 0 < dS ∧
@@ -1020,7 +1031,14 @@ example :
     (art9UsageModel.expected ⟨.established, .established, .established, .established, .established, .established⟩) =
       (.established, .negated) ∧
     art12VesselRuleModel.expected .nationalFireRescueVessel .emergencyManagementDepartment = .established ∧
-    art12VesselRuleModel.expected .nationalFireRescueVessel .transportDepartment = .negated := by
+    art12VesselRuleModel.expected .nationalFireRescueVessel .transportDepartment = .negated ∧
+    (standardFlagSizes.provision == art24CommencementModel.provision) = false ∧
+    (art24StarGeometryModel.provision == art24CommencementModel.provision) = false ∧
+    standardFlagSizes.provision.paragraph = "7" ∧
+    art24StarGeometryModel.provision.paragraph = "4" ∧
+    art24CommencementModel.provision.paragraph = "1" ∧
+    flagSizeAndProportionModel.supporting.map (fun s => (s.provision.article, s.provision.paragraph)) =
+      [(.ordinary 3, "2"), (.ordinary 24, "7")] := by
   decide
 
 end CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance

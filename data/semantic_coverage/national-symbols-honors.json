@@ -505,19 +505,19 @@
   },
   {
     "law_id": "cn_02_018",
-    "article": "24",
+    "article": "3",
     "module": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance",
     "theorem": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance.art24_all_standard_sizes_exact_three_to_two"
   },
   {
     "law_id": "cn_02_018",
-    "article": "24",
+    "article": "2",
     "module": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance",
     "theorem": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance.art24_star_geometry_boundaries"
   },
   {
     "law_id": "cn_02_018",
-    "article": "24",
+    "article": "2",
     "module": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance",
     "theorem": "CnLaw.Semantics.Constitutional.NationalFlag.SpecificationsAuthorityAndGovernance.art24_star_geometry_iff"
   }
