@@ -41,6 +41,7 @@ All proofs strictly follow verbatim statutory text without injecting unstated fa
 
 - **Zero Edits to Existing Files**: Pre-existing modules under `CnLaw/Semantics/Constitutional/{ForeignRelations,TreatyProcedure,AntiForeignSanctions,Immunity}/` and their coverage shards remain untouched. The new shard `data/semantic_coverage/foreign-relations-treaties.json` registers only the 66 newly modeled articles to prevent double counting.
 - **Strict Separation of Companion Regulations**: State Council Order No. 803 (effective 2025-03-23) and the *Measures for the Administration of the Conclusion of Treaties* (effective 2023-01-01) are cited solely as reference context without silently altering statutory requirements.
+- **Textual Variant Note (Treaty Procedure Law Art. 13(1))**: Both the module quotation and the in-repo baseline `CnLawNational/N/Constitutional/S020.lean:39` (matching the pinned mirror) read “一种第三国文字”, whereas the Ministry of Foreign Affairs webpage reads “另一种第三国文字”; this topic notes the variant without adjudicating textual priority, and the modeled mutual-consent condition is unaffected.
 
 ### 4. Programmatic Source-Text Quote Concordance Ledger
 
@@ -138,14 +139,14 @@ Reproducible per-module counts: `ForeignRelationsGeneralAndOrgans.lean` (24), `F
 | `cn_02_020` Art. 10 | `TreatyProcedureFull.lean:704` (p.2), `TreatyProcedureFull.lean:767` (p.1) | verbatim exact | `S020.lean:34`, `S020.lean:33` | `art10_effective_iff` |
 | `cn_02_020` Art. 11 | `TreatyProcedureFull.lean:881` (p.1), `TreatyProcedureFull.lean:888` (p.2) | verbatim exact / lead + mirror items | `S020.lean:35`, `S020.lean:36` | `art11_item1_requires_npcsc_and_fm_signature`, `art11_unknown_scope_never_collapses_to_state_council_track` |
 | `cn_02_020` Art. 13 | `TreatyProcedureFull.lean:985` (p.1), `TreatyProcedureFull.lean:1054` (p.2) | punct/split norm / verbatim exact | `S020.lean:39`, `S020.lean:40` | `art13_single_language_barred_for_general_bilateral_treaty` |
-| `cn_02_020` Art. 14 | `TreatyProcedureFull.lean:1149` (p.1) | punct/split norm | `S020.lean:41` | `art14_omits_other_treaty_nature_custodian` |
-| `cn_02_020` Art. 15 | `TreatyProcedureFull.lean:1265` (p.1) | punct/split norm | `S020.lean:42` | `art15_gazette_iff` |
-| `cn_02_020` Art. 16 | `TreatyProcedureFull.lean:1312` (p.1) | verbatim exact | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
-| `cn_02_020` Art. 17 | `TreatyProcedureFull.lean:1337` (p.1), `TreatyProcedureFull.lean:1342` (p.2) | verbatim exact | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
-| `cn_02_020` Art. 18 | `TreatyProcedureFull.lean:1427` (p.1) | verbatim exact | `S020.lean:46` | `art18_io_treaty_iff` |
-| `cn_02_020` Art. 19 | `TreatyProcedureFull.lean:1461` (p.1) | verbatim exact | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
-| `cn_02_020` Art. 20 | `TreatyProcedureFull.lean:1550` (p.1) | verbatim exact | `S020.lean:48` | `art20_impl_reg_iff` |
-| `cn_02_020` Art. 21 | `TreatyProcedureFull.lean:1579` (p.1) | verbatim exact | `S020.lean:49` | `art21_effective_boundary` |
+| `cn_02_020` Art. 14 | `TreatyProcedureFull.lean:1156` (p.1) | punct/split norm | `S020.lean:41` | `art14_omits_other_treaty_nature_custodian` |
+| `cn_02_020` Art. 15 | `TreatyProcedureFull.lean:1272` (p.1) | punct/split norm | `S020.lean:42` | `art15_gazette_iff` |
+| `cn_02_020` Art. 16 | `TreatyProcedureFull.lean:1319` (p.1) | verbatim exact | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
+| `cn_02_020` Art. 17 | `TreatyProcedureFull.lean:1344` (p.1), `TreatyProcedureFull.lean:1349` (p.2) | verbatim exact | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
+| `cn_02_020` Art. 18 | `TreatyProcedureFull.lean:1434` (p.1) | verbatim exact | `S020.lean:46` | `art18_io_treaty_iff` |
+| `cn_02_020` Art. 19 | `TreatyProcedureFull.lean:1468` (p.1) | verbatim exact | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
+| `cn_02_020` Art. 20 | `TreatyProcedureFull.lean:1557` (p.1) | verbatim exact | `S020.lean:48` | `art20_impl_reg_iff` |
+| `cn_02_020` Art. 21 | `TreatyProcedureFull.lean:1586` (p.1) | verbatim exact | `S020.lean:49` | `art21_effective_boundary` |
 | `cn_02_048` Art. 1 | `AntiForeignSanctionsComplement.lean:65` (p.1) | verbatim exact | `S048.lean:15` | `art1_purpose_iff` |
 | `cn_02_048` Art. 2 | `AntiForeignSanctionsComplement.lean:102` (p.1) | verbatim exact | `S048.lean:16` | `art2_principle_iff` |
 | `cn_02_048` Art. 7 | `AntiForeignSanctionsComplement.lean:149` (p.1) | verbatim exact | `S048.lean:22` | `art7_finality_iff`, `art7_excludes_art8_and_art11p2` |

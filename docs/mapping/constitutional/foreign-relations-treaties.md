@@ -41,6 +41,7 @@
 
 - **未改动任何既有文件**：既有 `CnLaw/Semantics/Constitutional/{ForeignRelations,TreatyProcedure,AntiForeignSanctions,Immunity}/` 模块及其覆盖分片保持原样，本专题新增登记分片 `data/semantic_coverage/foreign-relations-treaties.json` 仅登记本次新建的 66 条未覆盖条款，避免重复计数。
 - **配套规范严格隔离**：《实施〈中华人民共和国反外国制裁法〉的规定》（国务院令第 803 号，2025-03-23 公布施行）与《缔结条约管理办法》（2023-01-01 施行）仅作辅助背景说明，未静默改变法律原文构成要件。
+- **版本异文备注（《缔结条约程序法》第 13 条第 1 款）**：源码与仓内基线 `CnLawNational/N/Constitutional/S020.lean:39` 及固定镜像均作“一种第三国文字”，外交部公开网页作“另一种第三国文字”；本专题尚未核定异文优先版本，仅如实注明版本差异，该异文不影响模型中的双方同意条件。
 
 ### 四、全量法源引文程序化对读台账
 
@@ -138,14 +139,14 @@
 | `cn_02_020` 第 10 条 | `TreatyProcedureFull.lean:704` (p.2), `TreatyProcedureFull.lean:767` (p.1) | 逐字一致 | `S020.lean:34`, `S020.lean:33` | `art10_effective_iff` |
 | `cn_02_020` 第 11 条 | `TreatyProcedureFull.lean:881` (p.1), `TreatyProcedureFull.lean:888` (p.2) | 逐字一致 / 引导句+镜像分项 | `S020.lean:35`, `S020.lean:36` | `art11_item1_requires_npcsc_and_fm_signature`, `art11_unknown_scope_never_collapses_to_state_council_track` |
 | `cn_02_020` 第 13 条 | `TreatyProcedureFull.lean:985` (p.1), `TreatyProcedureFull.lean:1054` (p.2) | 分句/标点归一 / 逐字一致 | `S020.lean:39`, `S020.lean:40` | `art13_single_language_barred_for_general_bilateral_treaty` |
-| `cn_02_020` 第 14 条 | `TreatyProcedureFull.lean:1149` (p.1) | 分句/标点归一 | `S020.lean:41` | `art14_omits_other_treaty_nature_custodian` |
-| `cn_02_020` 第 15 条 | `TreatyProcedureFull.lean:1265` (p.1) | 分句/标点归一 | `S020.lean:42` | `art15_gazette_iff` |
-| `cn_02_020` 第 16 条 | `TreatyProcedureFull.lean:1312` (p.1) | 逐字一致 | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
-| `cn_02_020` 第 17 条 | `TreatyProcedureFull.lean:1337` (p.1), `TreatyProcedureFull.lean:1342` (p.2) | 逐字一致 | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
-| `cn_02_020` 第 18 条 | `TreatyProcedureFull.lean:1427` (p.1) | 逐字一致 | `S020.lean:46` | `art18_io_treaty_iff` |
-| `cn_02_020` 第 19 条 | `TreatyProcedureFull.lean:1461` (p.1) | 逐字一致 | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
-| `cn_02_020` 第 20 条 | `TreatyProcedureFull.lean:1550` (p.1) | 逐字一致 | `S020.lean:48` | `art20_impl_reg_iff` |
-| `cn_02_020` 第 21 条 | `TreatyProcedureFull.lean:1579` (p.1) | 逐字一致 | `S020.lean:49` | `art21_effective_boundary` |
+| `cn_02_020` 第 14 条 | `TreatyProcedureFull.lean:1156` (p.1) | 分句/标点归一 | `S020.lean:41` | `art14_omits_other_treaty_nature_custodian` |
+| `cn_02_020` 第 15 条 | `TreatyProcedureFull.lean:1272` (p.1) | 分句/标点归一 | `S020.lean:42` | `art15_gazette_iff` |
+| `cn_02_020` 第 16 条 | `TreatyProcedureFull.lean:1319` (p.1) | 逐字一致 | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
+| `cn_02_020` 第 17 条 | `TreatyProcedureFull.lean:1344` (p.1), `TreatyProcedureFull.lean:1349` (p.2) | 逐字一致 | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
+| `cn_02_020` 第 18 条 | `TreatyProcedureFull.lean:1434` (p.1) | 逐字一致 | `S020.lean:46` | `art18_io_treaty_iff` |
+| `cn_02_020` 第 19 条 | `TreatyProcedureFull.lean:1468` (p.1) | 逐字一致 | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
+| `cn_02_020` 第 20 条 | `TreatyProcedureFull.lean:1557` (p.1) | 逐字一致 | `S020.lean:48` | `art20_impl_reg_iff` |
+| `cn_02_020` 第 21 条 | `TreatyProcedureFull.lean:1586` (p.1) | 逐字一致 | `S020.lean:49` | `art21_effective_boundary` |
 | `cn_02_048` 第 1 条 | `AntiForeignSanctionsComplement.lean:65` (p.1) | 逐字一致 | `S048.lean:15` | `art1_purpose_iff` |
 | `cn_02_048` 第 2 条 | `AntiForeignSanctionsComplement.lean:102` (p.1) | 逐字一致 | `S048.lean:16` | `art2_principle_iff` |
 | `cn_02_048` 第 7 条 | `AntiForeignSanctionsComplement.lean:149` (p.1) | 逐字一致 | `S048.lean:22` | `art7_finality_iff`, `art7_excludes_art8_and_art11p2` |
