@@ -308,6 +308,12 @@ example : unlistedUse.expected .established .negated .established .established =
     [("因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的", .urgentUnavailablePrerequisite),
      ("可以立即实施相应的医疗措施", .immediateEmergencyMeasures)]
 
+theorem art27p2Mapping_decode_pinned :
+    art27p2Mapping.decode "因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的" = some [.urgentUnavailablePrerequisite] ∧
+    art27p2Mapping.decode "可以立即实施相应的医疗措施" = some [.immediateEmergencyMeasures] := by
+  decide
+
+
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Scope :=
   art27p2Mapping.statement .permission "医师"
     (decode := fun text => do
@@ -330,7 +336,7 @@ example : unlistedUse.expected .established .negated .established .established =
     [.headOrDelegateApproval]
 
 @[legal_model] def art27p2ApprovalMapping : LegalModel.EnumerationMapping art27p2ApprovalScope :=
-  art27p2ApprovalScope.mapSingle "经医疗机构负责人或者授权的负责人批准"
+  art27p2ApprovalScope.mapSingleExplicit "经医疗机构负责人或者授权的负责人批准" [.headOrDelegateApproval]
 
 /-- 第27条第2款批准条件三情形对照（保留原业务函数 `rescue` 及第一款独立判断）：
 区分（1）批准二选一、（2）删去批准（如当前上游抽取记录缺失批准字段）、（3）将二选一误写为两者同时批准，

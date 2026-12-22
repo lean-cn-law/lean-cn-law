@@ -312,6 +312,12 @@ example :
     [("县人民政府组织编制县人民政府所在地镇的总体规划，报上一级人民政府审批", .countySeatTownPlan),
      ("其他镇的总体规划由镇人民政府组织编制，报上一级人民政府审批", .otherTownPlan)]
 
+theorem art15TownPlanMapping_decode_pinned :
+    art15TownPlanMapping.decode "县人民政府组织编制县人民政府所在地镇的总体规划，报上一级人民政府审批" = some [.countySeatTownPlan] ∧
+    art15TownPlanMapping.decode "其他镇的总体规划由镇人民政府组织编制，报上一级人民政府审批" = some [.otherTownPlan] := by
+  decide
+
+
 @[norm_projection] def art15TownPlanProjection :
     LegalModel.EnumerationProjection art15TownPlanScope :=
   art15TownPlanMapping.statement .procedure "县人民政府、镇人民政府"
@@ -393,6 +399,12 @@ example :
   art22VillageScope.mapAtoms
     [("乡、镇人民政府组织编制乡规划、村庄规划，报上一级人民政府审批", .organizeAndSubmit),
      ("村庄规划在报送审批前，应当经村民会议或者村民代表会议讨论同意", .villagersMeetingConsent)]
+
+theorem art22VillageMapping_decode_pinned :
+    art22VillageMapping.decode "乡、镇人民政府组织编制乡规划、村庄规划，报上一级人民政府审批" = some [.organizeAndSubmit] ∧
+    art22VillageMapping.decode "村庄规划在报送审批前，应当经村民会议或者村民代表会议讨论同意" = some [.villagersMeetingConsent] := by
+  decide
+
 
 @[norm_projection] def art22VillageProjection :
     LegalModel.EnumerationProjection art22VillageScope :=
