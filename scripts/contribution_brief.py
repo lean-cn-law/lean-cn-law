@@ -79,6 +79,11 @@ def compute_compass_priorities(root: Path = ROOT, article_index: dict | None = N
         "before creating new micro-slices"
     )
 
+    p4_summary = (
+        "Advance article-level verbatim alignment verification (NormVerify) and fix confirmed "
+        "engineering bugs (e.g., stock truncation / ledger attribution / corpus errata)"
+    )
+
     return {
         "candidate_to_review": candidate_to_review,
         "candidate_with_lean_proof": candidate_with_lean_proof,
@@ -90,6 +95,7 @@ def compute_compass_priorities(root: Path = ROOT, article_index: dict | None = N
             {"rank": 1, "key": "defect_candidate_review", "summary": p1_summary},
             {"rank": 2, "key": "cross_hierarchy_and_guiding_case_calibration", "summary": p2_summary},
             {"rank": 3, "key": "consolidate_fragmented_modules", "summary": p3_summary},
+            {"rank": 4, "key": "normverify_and_confirmed_bugs", "summary": p4_summary},
         ],
     }
 

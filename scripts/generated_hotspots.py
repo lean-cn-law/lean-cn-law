@@ -13,10 +13,20 @@ Distinguishes:
 from __future__ import annotations
 
 from collections.abc import Sequence
+import argparse
+import json
+import os
 from pathlib import Path
 import subprocess
+import sys
 
 from topic_base import TopicBaseError, read_base_file
+
+ROOT = Path(__file__).resolve().parent.parent
+TRUSTED_SYNC_BRANCHES: frozenset[str] = frozenset({"bot/sync-status", "bot/sync-contributors"})
+TRUSTED_SYNC_LOGINS: frozenset[str] = frozenset(
+    {"github-actions[bot]", "lean-cn-law-sync[bot]", "lean-cn-law-agent[bot]"}
+)
 
 # Class A: pure auto-generated global files refreshed by post-merge workflows.
 CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
@@ -277,3 +287,90 @@ def check_generated_hotspot_isolation(
                 )
 
     return errors
+
+
+def is_trusted_sync_pr_event(event_path: str | Path | None = None) -> bool:
+    """Return True only for same-repo rolling sync PRs created by trusted repo bots.
+
+    Never trusts fork PRs even if a fork names its branch `bot/sync-status`.
+    """
+    raw_path = event_path if event_path is not None else os.environ.get("GITHUB_EVENT_PATH")
+    if not raw_path:
+        return False
+    path = Path(raw_path)
+    if not path.is_file():
+        return False
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    if not isinstance(payload, dict):
+        return False
+    pr = payload.get("pull_request")
+    repo = payload.get("repository")
+    if not isinstance(pr, dict) or not isinstance(repo, dict):
+        return False
+    repo_full = str(repo.get("full_name", "")).strip()
+    head = pr.get("head")
+    user = pr.get("user")
+    if not isinstance(head, dict) or not isinstance(user, dict):
+        return False
+    head_repo = head.get("repo")
+    head_repo_full = str(head_repo.get("full_name", "")).strip() if isinstance(head_repo, dict) else ""
+    head_ref = str(head.get("ref", "")).strip()
+    login = str(user.get("login", "")).strip()
+    return (
+        bool(repo_full)
+        and head_repo_full == repo_full
+        and head_ref in TRUSTED_SYNC_BRANCHES
+        and login in TRUSTED_SYNC_LOGINS
+    )
+
+
+def _resolve_base_sha(root: Path, ref: str) -> str:
+    return subprocess.check_output(
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"],
+        cwd=root,
+        text=True,
+    ).strip()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check-topic",
+        action="store_true",
+        help="Validate two-class generated hotspot isolation against --base",
+    )
+    parser.add_argument(
+        "--base",
+        default=None,
+        help="Base Git commit or ref; when omitted (e.g. push/no-base), topic diff check exits 0",
+    )
+    parser.add_argument(
+        "--ci",
+        action="store_true",
+        help="Enable GitHub Actions trusted same-repo sync-bot PR recognition",
+    )
+    args = parser.parse_args(argv)
+    if not args.check_topic:
+        parser.error("Specify --check-topic")
+    if not args.base:
+        print("generated_hotspots: no --base specified; skipping topic hotspot isolation check.")
+        return 0
+    if args.ci and is_trusted_sync_pr_event():
+        print("generated_hotspots: trusted same-repo sync bot PR; allowing generated hotspot refresh.")
+        return 0
+    base_sha = _resolve_base_sha(ROOT, args.base)
+    changed = collect_topic_git_paths(ROOT, base_sha)["all"]
+    errors = check_generated_hotspot_isolation(ROOT, base_sha, changed)
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    print(f"generated_hotspots: PASS ({len(changed)} changed path(s) checked against {base_sha[:10]})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -289,30 +289,39 @@ def check_article_dedup_and_quality(
     base_sha: str | None,
     all_paths: list[str],
 ) -> CheckResult:
-    """Check cross-shard duplicate article modules, *Evidence.lean test routing, and trivial tautologies."""
+    """Check cross-shard duplicate modules, canonical dir ratchet, *Evidence.lean routing, and tautologies."""
     report = article_dedup_index.run_topic_checks(root, base_sha, all_paths)
-    errors = [item["message"] for item in report["duplicate_articles"]] + [
-        item["message"] for item in report["evidence_only_modules"]
+    blocking_tautologies = [
+        item["message"] for item in report["trivial_tautologies"] if item.get("blocking")
     ]
-    warnings = [item["message"] for item in report["trivial_tautologies"]]
+    advisory_tautologies = [
+        item["message"] for item in report["trivial_tautologies"] if not item.get("blocking")
+    ]
+    errors = (
+        [item["message"] for item in report["duplicate_articles"]]
+        + [item["message"] for item in report["evidence_only_modules"]]
+        + [item["message"] for item in report["new_fragmented_directories"]]
+        + blocking_tautologies
+    )
+    warnings = advisory_tautologies
     if errors:
         return CheckResult(
             "article_dedup_and_quality",
             "FAIL",
-            f"{len(errors)} dedup/routing error(s), {len(warnings)} tautology warning(s)",
+            f"{len(errors)} dedup/routing/tautology error(s), {len(warnings)} advisory warning(s)",
             errors + warnings,
         )
     if warnings:
         return CheckResult(
             "article_dedup_and_quality",
             "WARN",
-            f"{len(warnings)} trivial-tautology warning(s)",
+            f"{len(warnings)} advisory tautology warning(s)",
             warnings,
         )
     return CheckResult(
         "article_dedup_and_quality",
         "PASS",
-        "No duplicate article modules, standalone *Evidence.lean files, or trivial FactStatus tautologies detected",
+        "No duplicate modules, newly fragmented law directories, standalone *Evidence.lean files, or blocking tautologies detected",
     )
 
 

@@ -702,7 +702,7 @@ class AntiTautologyTests(unittest.TestCase):
                 },
             )
             res = preflight_pr.check_article_dedup_and_quality(root, None, [rel])
-            self.assertEqual(res.status, "WARN")
+            self.assertEqual(res.status, "FAIL")
             self.assertEqual(len(res.items), 3)
 
     def test_zero_false_positives_on_real_domain_models(self) -> None:
@@ -771,6 +771,7 @@ class ComputeCompassContributionBriefTests(unittest.TestCase):
                 "defect_candidate_review",
                 "cross_hierarchy_and_guiding_case_calibration",
                 "consolidate_fragmented_modules",
+                "normverify_and_confirmed_bugs",
             ])
             self.assertIn("480", compass["priorities"][0]["summary"])
             self.assertIn("cross-hierarchy", compass["priorities"][1]["summary"].lower())
@@ -832,6 +833,162 @@ class ComputeCompassContributionBriefTests(unittest.TestCase):
         self.assertEqual(payload["existing_coverage"]["article"], "137")
         self.assertGreaterEqual(len(payload["existing_coverage"]["modules"]), 2)
         self.assertEqual(buf.getvalue(), "")
+
+    def test_canonical_directory_one_way_ratchet_blocks_new_law_dirs_and_allows_existing_or_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write_lf(
+                root / "data/semantic_coverage/sec_base.json",
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "132",
+                            "module": "CnLaw.Semantics.CivilCommercial.Securities.Brokerage",
+                            "theorem": "CnLaw.Semantics.CivilCommercial.Securities.Brokerage.t1",
+                        }
+                    ]
+                ),
+            )
+            # 1. Inventing a brand-new topic dir for cn_03_013 -> BLOCKED
+            frag_path = root / "data/semantic_coverage/sec_new_frag.json"
+            _write_lf(
+                frag_path,
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "140",
+                            "module": "CnLaw.Semantics.Economic.RandomNewSecuritiesDir.Rule140",
+                            "theorem": "CnLaw.Semantics.Economic.RandomNewSecuritiesDir.Rule140.t",
+                        }
+                    ]
+                ),
+            )
+            bad = article_dedup_index.find_new_fragmented_law_directories(
+                root, None, ["data/semantic_coverage/sec_new_frag.json"]
+            )
+            self.assertEqual(len(bad), 1)
+            self.assertEqual(bad[0]["canonical_directory"], "CnLaw/Semantics/CivilCommercial/Securities")
+            frag_path.unlink()
+
+            # 2. Putting new module inside canonical dir -> ALLOWED
+            _write_lf(
+                root / "data/semantic_coverage/sec_canonical.json",
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "140",
+                            "module": "CnLaw.Semantics.CivilCommercial.Securities.Rule140",
+                            "theorem": "CnLaw.Semantics.CivilCommercial.Securities.Rule140.t",
+                        }
+                    ]
+                ),
+            )
+            ok_canonical = article_dedup_index.find_new_fragmented_law_directories(
+                root, None, ["data/semantic_coverage/sec_canonical.json"]
+            )
+            self.assertEqual(ok_canonical, [])
+
+            # 3. Cross-law proof under CnLaw.Findings.* -> EXEMPT
+            _write_lf(
+                root / "data/semantic_coverage/sec_finding.json",
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "140",
+                            "module": "CnLaw.Findings.NationalAudit.SecuritiesCliff",
+                            "theorem": "CnLaw.Findings.NationalAudit.SecuritiesCliff.t",
+                        }
+                    ]
+                ),
+            )
+            ok_finding = article_dedup_index.find_new_fragmented_law_directories(
+                root, None, ["data/semantic_coverage/sec_finding.json"]
+            )
+            self.assertEqual(ok_finding, [])
+
+    def test_blocking_tautology_ratchet_and_trusted_sync_pr_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Tuple-echo (#2982 pattern) is blocking=True even inside a multi-def file.
+            _write_lf(
+                root / "CnLaw/Semantics/Social/Family/Echo.lean",
+                "import CnLaw.Kernel.Organization\n"
+                "@[legal_model] def realRule (n : Nat) : Bool := n >= 10\n"
+                "@[legal_model] def tupleEcho : LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=\n"
+                "  ⟨meta1, fun a b => ⟨a.and b, a⟩⟩\n",
+            )
+            hits = article_dedup_index.find_trivial_tautology_models(
+                root, ["CnLaw/Semantics/Social/Family/Echo.lean"]
+            )
+            self.assertEqual(len(hits), 1)
+            self.assertTrue(hits[0]["blocking"])
+
+            # Single identity_echo helper inside a rich file (1 of 3 defs) is advisory (blocking=False).
+            _write_lf(
+                root / "CnLaw/Semantics/Social/Family/Rich.lean",
+                "import CnLaw.Kernel.Organization\n"
+                "@[legal_model] def r1 (n : Nat) : Bool := n >= 1\n"
+                "@[legal_model] def r2 (n : Nat) : Bool := n >= 2\n"
+                "@[legal_model] def helper (x : FactStatus) : FactStatus := x\n",
+            )
+            rich_hits = article_dedup_index.find_trivial_tautology_models(
+                root, ["CnLaw/Semantics/Social/Family/Rich.lean"]
+            )
+            self.assertEqual(len(rich_hits), 1)
+            self.assertFalse(rich_hits[0]["blocking"])
+
+            # Pure-tautology newly added file (1 of 1 def is identity_echo) is blocking=True.
+            _write_lf(
+                root / "CnLaw/Semantics/Social/Family/EmptyShell.lean",
+                "import CnLaw.Kernel.Organization\n"
+                "@[legal_model] def onlyShell (x : FactStatus) : FactStatus := x\n",
+            )
+            shell_hits = article_dedup_index.find_trivial_tautology_models(
+                root, ["CnLaw/Semantics/Social/Family/EmptyShell.lean"]
+            )
+            self.assertEqual(len(shell_hits), 1)
+            self.assertTrue(shell_hits[0]["blocking"])
+
+            # Trusted same-repo sync bot PR allowed; fork spoofing `bot/sync-status` BLOCKED.
+            same_repo_evt = root / "evt_same.json"
+            same_repo_evt.write_text(
+                json.dumps(
+                    {
+                        "repository": {"full_name": "lean-cn-law/lean-cn-law"},
+                        "pull_request": {
+                            "head": {
+                                "ref": "bot/sync-status",
+                                "repo": {"full_name": "lean-cn-law/lean-cn-law"},
+                            },
+                            "user": {"login": "github-actions[bot]"},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertTrue(generated_hotspots.is_trusted_sync_pr_event(same_repo_evt))
+
+            fork_evt = root / "evt_fork.json"
+            fork_evt.write_text(
+                json.dumps(
+                    {
+                        "repository": {"full_name": "lean-cn-law/lean-cn-law"},
+                        "pull_request": {
+                            "head": {
+                                "ref": "bot/sync-status",
+                                "repo": {"full_name": "attacker/lean-cn-law"},
+                            },
+                            "user": {"login": "github-actions[bot]"},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertFalse(generated_hotspots.is_trusted_sync_pr_event(fork_evt))
 
 
 if __name__ == "__main__":

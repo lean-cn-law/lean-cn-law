@@ -391,6 +391,103 @@ def find_duplicate_article_registrations(
     return findings
 
 
+def find_new_fragmented_law_directories(
+    root: Path,
+    base_sha: str | None,
+    changed_paths: Sequence[str],
+) -> list[dict[str, Any]]:
+    """One-way ratchet blocking newly invented `CnLaw/Semantics/<Dept>/<NewDir>` folders for an already-indexed law."""
+    changed_cov = sorted(
+        {
+            _normalize_rel(p)
+            for p in changed_paths
+            if _normalize_rel(p).startswith("data/semantic_coverage/")
+            and _normalize_rel(p).endswith(".json")
+            and (root / _normalize_rel(p)).is_file()
+        }
+    )
+    if not changed_cov:
+        return []
+
+    base_rows = _load_base_coverage_shards(root, base_sha) if base_sha else None
+    if base_rows is not None:
+        base_index = _index_rows(base_rows)
+    else:
+        cov_dir = root / "data" / "semantic_coverage"
+        other_rows: list[tuple[str, list[Any]]] = []
+        changed_set = set(changed_cov)
+        if cov_dir.is_dir():
+            for shard in sorted(cov_dir.glob("*.json")):
+                rel = shard.relative_to(root).as_posix()
+                if rel in changed_set:
+                    continue
+                try:
+                    payload = json.loads(shard.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                if isinstance(payload, list):
+                    other_rows.append((rel, payload))
+        base_index = _index_rows(other_rows)
+
+    base_frag = base_index["fragmentation"]
+    findings: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+
+    for rel in changed_cov:
+        try:
+            rows = json.loads((root / rel).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            law_id = str(row.get("law_id", "")).strip()
+            module = str(row.get("module", "")).strip()
+            if not law_id or not module:
+                continue
+            if not module.startswith("CnLaw.Semantics.") or module.startswith("CnLaw.Semantics.Shared."):
+                continue
+            info = base_frag.get(law_id)
+            if not info:
+                continue
+            existing_sem_dirs = [
+                d for d in info.get("directories", [])
+                if d.startswith("CnLaw/Semantics/") and not d.startswith("CnLaw/Semantics/Shared")
+            ]
+            if not existing_sem_dirs:
+                continue
+            mod_dir = _module_directory(module)
+            if mod_dir in existing_sem_dirs:
+                continue
+            key = (rel, law_id, mod_dir)
+            if key in seen:
+                continue
+            seen.add(key)
+            canonical = info.get("canonical_directory", existing_sem_dirs[0])
+            if not canonical.startswith("CnLaw/Semantics/") or canonical.startswith("CnLaw/Semantics/Shared"):
+                canonical = existing_sem_dirs[0]
+            findings.append(
+                {
+                    "shard": rel,
+                    "law_id": law_id,
+                    "module": module,
+                    "directory": mod_dir,
+                    "canonical_directory": canonical,
+                    "existing_directories": existing_sem_dirs,
+                    "message": (
+                        f"{rel}: law `{law_id}` already has canonical directory `{canonical}` "
+                        f"(existing: {existing_sem_dirs[:3]}); do not create a new fragmented directory "
+                        f"`{mod_dir}` for `{module}`. Place the module inside `{canonical}` instead."
+                    ),
+                }
+            )
+
+    findings.sort(key=lambda item: (item["shard"], item["law_id"], item["directory"]))
+    return findings
+
+
 def _existed_in_base(root: Path, base_sha: str | None, rel: str) -> bool:
     if not base_sha:
         return False
@@ -695,11 +792,95 @@ def _extract_tuple_components(expr: str) -> list[str] | None:
     return None
 
 
+def _scan_tautologies_in_text(raw_rel: str, raw_text: str) -> tuple[int, list[dict[str, Any]]]:
+    if "legal_model" not in raw_text or "FactStatus" not in raw_text:
+        return 0, []
+    cleaned = strip_lean_comments_and_strings(raw_text.replace("\r\n", "\n"))
+    total_lm_defs = 0
+    file_findings: list[dict[str, Any]] = []
+    for attr_m in _LEGAL_MODEL_ATTR_RE.finditer(cleaned):
+        tail = cleaned[attr_m.end() :]
+        dm = _DEF_HEAD_RE.match(tail)
+        if not dm:
+            continue
+        total_lm_defs += 1
+        decl_name = dm.group(2)
+        start_abs = attr_m.end() + dm.end()
+        next_m = _NEXT_TOP_DECL_RE.search(cleaned, start_abs)
+        end_abs = next_m.start() if next_m else len(cleaned)
+        decl_tail = cleaned[start_abs:end_abs]
+
+        assign_idx = _find_top_level(decl_tail, ":=")
+        if assign_idx == -1:
+            continue
+        sig = decl_tail[:assign_idx].strip()
+        body = decl_tail[assign_idx + 2 :].strip()
+
+        is_pure_fs, is_tuple_return, binder_params = _parse_signature(sig)
+        if not is_pure_fs:
+            continue
+
+        is_lm = bool(_LEGAL_MODEL_WRAP_RE.search(sig))
+        expected_expr = _extract_expected_expr(body, is_lm)
+        unwrapped = _unwrap_lambdas_and_lets(expected_expr, binder_params)
+        if unwrapped is None:
+            continue
+        params, allowed_vars, core_expr = unwrapped
+        if not core_expr or _NONTRIVIAL_CONTROL_RE.search(core_expr):
+            continue
+
+        param_set = set(params)
+        kind: str | None = None
+        reason: str = ""
+
+        # Pattern 1: direct identity / projection echo (`fun x => x`, `fun a b => a`, `id`).
+        stripped_core = _strip_outer_parens(core_expr)
+        if stripped_core in param_set or stripped_core == "id":
+            kind = "identity_echo"
+            reason = f"body `{stripped_core}` mechanically echoes a raw FactStatus input"
+        # Pattern 2: pure FactStatus tuple/product mechanically echoing inputs (`⟨a.and b, a, b, a.or b⟩`).
+        elif is_tuple_return:
+            components = _extract_tuple_components(core_expr)
+            if components and all(_is_pure_factstatus_combinator_expr(c, allowed_vars) for c in components):
+                echoed = [_strip_outer_parens(c) for c in components if _strip_outer_parens(c) in param_set]
+                if echoed:
+                    kind = "tuple_echo"
+                    reason = (
+                        f"pure FactStatus tuple `{core_expr[:90]}` mechanically echoes raw input(s) "
+                        f"{sorted(set(echoed))} without domain types or conditional gating"
+                    )
+
+        if kind is not None:
+            line = cleaned.count("\n", 0, attr_m.start()) + 1
+            file_findings.append(
+                {
+                    "path": raw_rel,
+                    "line": line,
+                    "declaration": decl_name,
+                    "kind": kind,
+                    "blocking": kind == "tuple_echo",
+                    "message": (
+                        f"{raw_rel}:{line} (`{decl_name}`): suspected trivial FactStatus tautology "
+                        f"({reason}); model concrete statutory thresholds, dates, structures, or "
+                        "branching conditions instead of echoing opaque FactStatus inputs."
+                    ),
+                }
+            )
+    return total_lm_defs, file_findings
+
+
 def find_trivial_tautology_models(
     root: Path,
     changed_paths: Sequence[str],
+    *,
+    base_sha: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Conservatively detect pure `FactStatus`-only echo/tuple tautologies in `@[legal_model]` defs."""
+    """Conservatively detect pure `FactStatus`-only echo/tuple tautologies with one-way ratchet against base.
+
+    Marks `tuple_echo` (`⟨a.and b, a, b, a.or b⟩`) and newly added files where >= 50% of
+    `@[legal_model]` defs are trivial echoes as `blocking=True` (CI FAIL); isolated single
+    identity helpers inside rich multi-rule files remain `blocking=False` (advisory WARN).
+    """
     findings: list[dict[str, Any]] = []
     for raw_rel in sorted({_normalize_rel(p) for p in changed_paths}):
         if not (raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean")):
@@ -708,76 +889,29 @@ def find_trivial_tautology_models(
         if not target.is_file():
             continue
         raw_text = target.read_text(encoding="utf-8", errors="replace")
-        if "legal_model" not in raw_text or "FactStatus" not in raw_text:
+        total_lm_defs, file_findings = _scan_tautologies_in_text(raw_rel, raw_text)
+        if not file_findings:
             continue
-        cleaned = strip_lean_comments_and_strings(raw_text.replace("\r\n", "\n"))
 
-        for attr_m in _LEGAL_MODEL_ATTR_RE.finditer(cleaned):
-            tail = cleaned[attr_m.end() :]
-            dm = _DEF_HEAD_RE.match(tail)
-            if not dm:
-                continue
-            decl_name = dm.group(2)
-            start_abs = attr_m.end() + dm.end()
-            next_m = _NEXT_TOP_DECL_RE.search(cleaned, start_abs)
-            end_abs = next_m.start() if next_m else len(cleaned)
-            decl_tail = cleaned[start_abs:end_abs]
+        base_text: str | None = None
+        if base_sha:
+            try:
+                base_text = read_base_file(root, base_sha, raw_rel)
+            except TopicBaseError:
+                base_text = None
 
-            assign_idx = _find_top_level(decl_tail, ":=")
-            if assign_idx == -1:
-                continue
-            sig = decl_tail[:assign_idx].strip()
-            body = decl_tail[assign_idx + 2 :].strip()
+        if base_text is not None:
+            _, base_findings = _scan_tautologies_in_text(raw_rel, base_text)
+            base_decls = {(f["declaration"], f["kind"]) for f in base_findings}
+            file_findings = [
+                f for f in file_findings if (f["declaration"], f["kind"]) not in base_decls
+            ]
+        else:
+            if total_lm_defs > 0 and len(file_findings) * 2 >= total_lm_defs:
+                for f in file_findings:
+                    f["blocking"] = True
 
-            is_pure_fs, is_tuple_return, binder_params = _parse_signature(sig)
-            if not is_pure_fs:
-                continue
-
-            is_lm = bool(_LEGAL_MODEL_WRAP_RE.search(sig))
-            expected_expr = _extract_expected_expr(body, is_lm)
-            unwrapped = _unwrap_lambdas_and_lets(expected_expr, binder_params)
-            if unwrapped is None:
-                continue
-            params, allowed_vars, core_expr = unwrapped
-            if not core_expr or _NONTRIVIAL_CONTROL_RE.search(core_expr):
-                continue
-
-            param_set = set(params)
-            kind: str | None = None
-            reason: str = ""
-
-            # Pattern 1: direct identity / projection echo (`fun x => x`, `fun a b => a`, `id`).
-            stripped_core = _strip_outer_parens(core_expr)
-            if stripped_core in param_set or stripped_core == "id":
-                kind = "identity_echo"
-                reason = f"body `{stripped_core}` mechanically echoes a raw FactStatus input"
-            # Pattern 2: pure FactStatus tuple/product mechanically echoing inputs (`⟨a.and b, a, b, a.or b⟩`).
-            elif is_tuple_return:
-                components = _extract_tuple_components(core_expr)
-                if components and all(_is_pure_factstatus_combinator_expr(c, allowed_vars) for c in components):
-                    echoed = [_strip_outer_parens(c) for c in components if _strip_outer_parens(c) in param_set]
-                    if echoed:
-                        kind = "tuple_echo"
-                        reason = (
-                            f"pure FactStatus tuple `{core_expr[:90]}` mechanically echoes raw input(s) "
-                            f"{sorted(set(echoed))} without domain types or conditional gating"
-                        )
-
-            if kind is not None:
-                line = cleaned.count("\n", 0, attr_m.start()) + 1
-                findings.append(
-                    {
-                        "path": raw_rel,
-                        "line": line,
-                        "declaration": decl_name,
-                        "kind": kind,
-                        "message": (
-                            f"{raw_rel}:{line} (`{decl_name}`): suspected trivial FactStatus tautology "
-                            f"({reason}); model concrete statutory thresholds, dates, structures, or "
-                            "branching conditions instead of echoing opaque FactStatus inputs."
-                        ),
-                    }
-                )
+        findings.extend(file_findings)
 
     return findings
 
@@ -799,13 +933,14 @@ def run_topic_checks(
     base_sha: str | None,
     changed_paths: Sequence[str],
 ) -> dict[str, list[dict[str, Any]]]:
-    """Run all three Issue #3468 semantic dedup, test-routing, and anti-tautology checks."""
+    """Run all Issue #3468 semantic dedup, directory ratchet, test-routing, and anti-tautology checks."""
     return {
         "duplicate_articles": find_duplicate_article_registrations(root, base_sha, changed_paths),
         "evidence_only_modules": find_evidence_only_semantics_modules(
             root, changed_paths, base_sha=base_sha
         ),
-        "trivial_tautologies": find_trivial_tautology_models(root, changed_paths),
+        "new_fragmented_directories": find_new_fragmented_law_directories(root, base_sha, changed_paths),
+        "trivial_tautologies": find_trivial_tautology_models(root, changed_paths, base_sha=base_sha),
     }
 
 
@@ -820,12 +955,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--check-topic",
         action="store_true",
-        help="Check changed files against base for duplicate article modules, *Evidence.lean files, and tautologies",
+        help="Check changed files against base for duplicate modules, fragmented dirs, *Evidence.lean, and tautologies",
     )
     parser.add_argument(
         "--base",
-        default="origin/main",
-        help="Comparison Git commit or ref for --check-topic (default: origin/main)",
+        default=None,
+        help="Comparison Git commit or ref for --check-topic (when omitted, topic diff check exits 0)",
     )
     parser.add_argument(
         "--fragmentation-report",
@@ -833,7 +968,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Print canonical-directory fragmentation summary per law_id",
     )
     parser.add_argument("--top", type=int, default=20, help="Max fragmented laws to show (default: 20)")
-    parser.add_argument("--strict", action="store_true", help="Also exit non-zero on tautology warnings")
+    parser.add_argument("--strict", action="store_true", help="Also exit non-zero on non-blocking tautology warnings")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
     args = parser.parse_args(argv)
 
@@ -891,6 +1026,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
         return 0
 
+    if not args.base:
+        if args.json:
+            print(json.dumps({"skipped": True, "reason": "no --base specified"}, ensure_ascii=False))
+        else:
+            print("article_dedup_index: no --base specified; skipping topic diff check.")
+        return 0
+
     base_sha = _resolve_base_sha(ROOT, args.base)
     changed_paths = _collect_topic_changed_paths(ROOT, base_sha)
     report = run_topic_checks(ROOT, base_sha, changed_paths)
@@ -901,7 +1043,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"{category}: {len(items)}")
             for item in items:
                 print(f"  - {item['message']}")
-    has_fail = bool(report["duplicate_articles"] or report["evidence_only_modules"])
+    blocking_tautologies = [item for item in report["trivial_tautologies"] if item.get("blocking")]
+    has_fail = bool(
+        report["duplicate_articles"]
+        or report["evidence_only_modules"]
+        or report["new_fragmented_directories"]
+        or blocking_tautologies
+    )
     if args.strict and report["trivial_tautologies"]:
         has_fail = True
     return 1 if has_fail else 0
