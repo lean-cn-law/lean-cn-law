@@ -758,12 +758,13 @@ theorem art22_related_party_harm_iff (f : Art22Facts) :
       f.causedLossToCompany = .negated) := by
   simp [art22RelatedPartyHarmLiability, LegalModel.literal, FactStatus.all, fs_and_est, fs_and_neg]
 
-/-- 第 23 条：纵向法人人格否认（第 1 款）、横向姐妹公司人格否认（第 2 款）及一人公司财产独立举证倒置（第 3 款）。 -/
+/-- 第 23 条：纵向法人人格否认（第 1 款）、横向姐妹公司人格否认（第 2 款，严格区分“共同控制关系”与“实际利用该两个以上受控公司实施前款滥用行为”）及一人公司财产独立举证倒置（第 3 款）。 -/
 @[legal_model] structure Art23Facts where
   abusedIndependenceAndLimitedLiability : FactStatus
   evadedDebt : FactStatus
   severelyHarmedCreditors : FactStatus
   controlledTwoOrMoreCompanies : FactStatus
+  usedControlledCompaniesForAbuse : FactStatus
   isSingleShareholderCompany : FactStatus
   shareholderProvedPropertyIndependent : FactStatus
 
@@ -776,23 +777,24 @@ theorem art22_related_party_harm_iff (f : Art22Facts) :
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 23) "1"
       "公司股东滥用公司法人独立地位和股东有限责任，逃避债务，严重损害公司债权人利益的，应当对公司债务承担连带责任。")
-    "纵向人格否认须同时具备滥用独立地位与有限责任、逃避债务、严重损害债权人利益三要件；股东利用其控制的两个以上公司实施上述行为的，各公司互负连带责任；一人公司股东不能证明公司财产独立于自身财产的，对公司债务承担连带责任。"
-    "2023 年修订将一人公司举证倒置扩展至所有只有一个股东的公司（含一人股份有限公司），并正式成文化横向人格否认。"
+    "纵向人格否认须同时具备滥用独立地位与有限责任、逃避债务、严重损害债权人利益三要件；横向人格否认除前款三要件与控制两个以上公司外，还须独立核实股东实际利用该两个以上受控公司实施前款滥用行为（仅存在共同控制关系而未将关联公司用于实施前款行为的，不触发横向连带责任）；一人公司股东不能证明公司财产独立于自身财产的，对公司债务承担连带责任。"
+    "2023 年修订将一人公司举证倒置扩展至所有只有一个股东的公司（含一人股份有限公司），并正式成文化横向人格否认；本模型严格将控制关系（`controlledTwoOrMoreCompanies`）与实际利用受控公司实施前款行为（`usedControlledCompaniesForAbuse`）分离，防止仅凭共同控制将财务独立且未参与滥用的关联公司拉入连带范围。"
     (fun f =>
       let coreAbuse := FactStatus.all
         [f.abusedIndependenceAndLimitedLiability, f.evadedDebt, f.severelyHarmedCreditors]
       { verticalShareholderJointLiability := coreAbuse
-        horizontalSisterCompaniesJointLiability := coreAbuse.and f.controlledTwoOrMoreCompanies
+        horizontalSisterCompaniesJointLiability :=
+          (coreAbuse.and f.controlledTwoOrMoreCompanies).and f.usedControlledCompaniesForAbuse
         singleShareholderReversedBurdenLiability :=
           f.isSingleShareholderCompany.and f.shareholderProvedPropertyIndependent.not })
     (supporting :=
       [⟨LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 23) "2"
         "股东利用其控制的两个以上公司实施前款规定行为的，各公司应当对任一公司的债务承担连带责任。",
-        .relatedProvision, "第 23 条第 2 款确立横向姐妹公司人格否认。"⟩,
+        .relatedProvision, "第 23 条第 2 款确立横向姐妹公司人格否认，须以利用其控制的两个以上公司实施前款行为为前提。"⟩,
        ⟨LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 23) "3"
         "只有一个股东的公司，股东不能证明公司财产独立于股东自己的财产的，应当对公司债务承担连带责任。",
         .relatedProvision, "第 23 条第 3 款确立一人公司财产独立举证责任倒置。"⟩])
-    (externalFacts := ["滥用人格、逃避债务、严重损害债权人利益以及一人公司财务审计独立性须司法认定。"])
+    (externalFacts := ["滥用人格、逃避债务、严重损害债权人利益、股东控制两个以上公司且实际利用该两个以上受控公司实施前款滥用行为的事实，以及一人公司财务审计独立性，均须司法认定。"])
 
 theorem art23_veil_piercing_iff (f : Art23Facts) :
     ((art23VeilPiercing.expected f).verticalShareholderJointLiability = .established ↔
@@ -803,16 +805,29 @@ theorem art23_veil_piercing_iff (f : Art23Facts) :
       f.severelyHarmedCreditors = .negated) ∧
     ((art23VeilPiercing.expected f).horizontalSisterCompaniesJointLiability = .established ↔
       f.abusedIndependenceAndLimitedLiability = .established ∧ f.evadedDebt = .established ∧
-      f.severelyHarmedCreditors = .established ∧ f.controlledTwoOrMoreCompanies = .established) ∧
+      f.severelyHarmedCreditors = .established ∧ f.controlledTwoOrMoreCompanies = .established ∧
+      f.usedControlledCompaniesForAbuse = .established) ∧
     ((art23VeilPiercing.expected f).horizontalSisterCompaniesJointLiability = .negated ↔
       f.abusedIndependenceAndLimitedLiability = .negated ∨ f.evadedDebt = .negated ∨
-      f.severelyHarmedCreditors = .negated ∨ f.controlledTwoOrMoreCompanies = .negated) ∧
+      f.severelyHarmedCreditors = .negated ∨ f.controlledTwoOrMoreCompanies = .negated ∨
+      f.usedControlledCompaniesForAbuse = .negated) ∧
     ((art23VeilPiercing.expected f).singleShareholderReversedBurdenLiability = .established ↔
       f.isSingleShareholderCompany = .established ∧ f.shareholderProvedPropertyIndependent = .negated) ∧
     ((art23VeilPiercing.expected f).singleShareholderReversedBurdenLiability = .negated ↔
       f.isSingleShareholderCompany = .negated ∨ f.shareholderProvedPropertyIndependent = .established) := by
   simp [art23VeilPiercing, LegalModel.literal, FactStatus.all,
     fs_and_est, fs_and_neg, fs_not_est, fs_not_neg, and_assoc, or_assoc]
+
+/-- 第 23 条第 2 款控制关系与实际利用分离对照定理：
+保留共同控制两个以上公司与甲公司三项核心滥用事实，纵向连带责任始终成立；而横向连带责任随是否实际利用两公司实施前款滥用行为分别呈现成立（共同利用）、否定（仅用甲、乙独立未参与）与未核定（利用关系待核）。 -/
+theorem art23_horizontal_requires_actual_use_not_mere_control (s p : FactStatus) :
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .established, s, p⟩).verticalShareholderJointLiability = .established ∧
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .established, s, p⟩).horizontalSisterCompaniesJointLiability = .established ∧
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .negated, s, p⟩).verticalShareholderJointLiability = .established ∧
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .negated, s, p⟩).horizontalSisterCompaniesJointLiability = .negated ∧
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .undetermined, s, p⟩).verticalShareholderJointLiability = .established ∧
+    (art23VeilPiercing.expected ⟨.established, .established, .established, .established, .undetermined, s, p⟩).horizontalSisterCompaniesJointLiability = .undetermined := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## 第 24–28 条：电子通信方式、决议效力三分（无效/可撤销/不成立）及善意相对人保护 -/
 

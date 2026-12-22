@@ -9,7 +9,7 @@
 | 语义模块 | 覆盖条款 | 核心建模内容与代表定理 |
 |---|---|---|
 | `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/Common.lean` | 共用辅助原语 | `fsImplies`、`fsAny`、强 Kleene 三值双向充要引理、`calendarDaysBetween?`、`withinCalendarDays`、`meetsAdvanceNoticeDays`、`withinCalendarMonths`、`withinCalendarYears`、`withinCalendarYearsInclusive`、`meetsAdvanceNoticeDays_exact_disagreement_iff` |
-| `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/GeneralProvisions.lean` | 第 1–28 条（28 条） | 企业法人与有限责任、章程名称住所、法定代表人 30 日补选与善意相对人保护、形式变更与子分公司、第 15 条关联担保回避表决及全员关联僵局（`art15_all_interested_recusal_deadlock`，对读既有 `Company/Basic.lean`）、职工民主管理与社会责任、第 23 条纵向/横向人格否认及一人公司举证倒置（`art23_veil_piercing_iff`，对读既有 `Company/CompanyVeil.lean`）、第 24–28 条决议无效/可撤销（60 日/1 年双期间及轻微瑕疵但书不豁免内容违章 `art26_minor_defect_does_not_excuse_charter_content_violation`）/不成立与善意相对人保护（对读既有 `Company/ResolutionRemedies.lean`） |
+| `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/GeneralProvisions.lean` | 第 1–28 条（28 条） | 企业法人与有限责任、章程名称住所、法定代表人 30 日补选与善意相对人保护、形式变更与子分公司、第 15 条关联担保回避表决及全员关联僵局（`art15_all_interested_recusal_deadlock`，对读既有 `Company/Basic.lean`）、职工民主管理与社会责任、第 23 条纵向/横向人格否认（第 2 款显式区分共同控制关系与实际利用两个以上受控公司实施前款滥用行为：`art23_veil_piercing_iff`、`art23_horizontal_requires_actual_use_not_mere_control`，对读既有 `Company/CompanyVeil.lean`）及一人公司举证倒置、第 24–28 条决议无效/可撤销（60 日/1 年双期间及轻微瑕疵但书不豁免内容违章 `art26_minor_defect_does_not_excuse_charter_content_violation`）/不成立与善意相对人保护（对读既有 `Company/ResolutionRemedies.lean`） |
 | `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/Registration.lean` | 第 29–41 条（13 条） | 设立登记前置审批与一次性告知补正、分类登记、六项登记事项与公示、营业执照签发成立日及电子纸质同等效力、变更登记对抗善意相对人、第 35 条第 3 款变更法定代表人由变更后法定代表人签署（`art35_change_filing_iff`）、换照注销、欺诈登记撤销及第 40 条四类公示义务 |
 | `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/LlcFormation.lean` | 第 42–57 条（16 条） | 1–50 名股东边界（`art42_boundary_counts`）、设立协议与四款设立责任、章程八项必备条款、第 47 条五年认缴期限（`Ymd.addYearsClamped?` 闰日截断与起算当日含/不含双候选精确分歧 `art47_calendar_leap_day_and_candidate_disagreement`、`art47_candidates_exact_disagreement_iff`）、非货币出资评估、设立连带责任、董事会核查催缴、第 52 条股东失权（≥60 日宽限期、通知发出生效、6 个月处置期与接到通知 30 日起诉 `art52_forfeiture_iff`）、抽逃出资、第 54 条加速到期、出资证明书、股东名册与第 57 条有限公司股东查阅复制权及全资子公司穿透（`art57_inspection_right_iff`） |
 | `CnLaw/Semantics/CivilCommercial/CompanyLawGeneralAndGovernance/LlcGovernance.lean` | 第 58–83 条（26 条） | 股东会九项职权/授权发债/全体书面一致免开会、一人公司不设股东会、首次股东会、临时会 1/10 表决权/1/3 董事/监事会触发、三级召集主持顺位、第 64 条 15 日前通知双候选精确分歧（`art64_15day_candidates_exact_disagreement_iff`、`art64_15day_candidates_disagree_witness`）、普通决议过半数与特别决议 2/3、董事会 ≥3 人与 300 人职工董事、第 69 条审计委员会、董事 3 年上限任期（对比第 77 条监事固定 3 年 `art70_vs_art77_term_asymmetry`）、无因提前解任赔偿、董事会双过半一人一票、任意设经理、小规模公司单名董事、监事会 ≥3 人且职工代表 ≥1/3 及第 83 条小规模有限公司全体股东一致同意不设监事 |
@@ -76,12 +76,12 @@
 | 第 20 条 | `corpus/company_law.md:L93-L95` | `GeneralProvisions.lean:698` (`art20_social_responsibility_iff`) | 2/2 逐字一致 |
 | 第 21 条 | `corpus/company_law.md:L97-L99` | `GeneralProvisions.lean:728` (`art21_abuse_liability_iff`) | 2/2 逐字一致 |
 | 第 22 条 | `corpus/company_law.md:L101-L103` | `GeneralProvisions.lean:752` (`art22_related_party_harm_iff`) | 2/2 逐字一致 |
-| 第 23 条 | `corpus/company_law.md:L105-L109` | `GeneralProvisions.lean:797` (`art23_veil_piercing_iff`) | 3/3 逐字一致 |
-| 第 24 条 | `corpus/company_law.md:L111` | `GeneralProvisions.lean:832` (`art24_electronic_meetings_iff`) | 1/1 逐字一致 |
-| 第 25 条 | `corpus/company_law.md:L113` | `GeneralProvisions.lean:849` (`art25_resolution_void_iff`) | 1/1 逐字一致 |
-| 第 26 条 | `corpus/company_law.md:L115-L117` | `GeneralProvisions.lean:893` (`art26_revocable_iff`) | 2/2 逐字一致 |
-| 第 27 条 | `corpus/company_law.md:L119-L127` | `GeneralProvisions.lean:945` (`art27_non_existent_iff`) | 1/1 逐字一致 |
-| 第 28 条 | `corpus/company_law.md:L129-L131` | `GeneralProvisions.lean:981` (`art28_post_invalidation_iff`) | 2/2 逐字一致 |
+| 第 23 条 | `corpus/company_law.md:L105-L109` | `GeneralProvisions.lean:799` (`art23_veil_piercing_iff`)；`GeneralProvisions.lean:823` (`art23_horizontal_requires_actual_use_not_mere_control`) | 3/3 逐字一致 |
+| 第 24 条 | `corpus/company_law.md:L111` | `GeneralProvisions.lean:847` (`art24_electronic_meetings_iff`) | 1/1 逐字一致 |
+| 第 25 条 | `corpus/company_law.md:L113` | `GeneralProvisions.lean:864` (`art25_resolution_void_iff`) | 1/1 逐字一致 |
+| 第 26 条 | `corpus/company_law.md:L115-L117` | `GeneralProvisions.lean:908` (`art26_revocable_iff`) | 2/2 逐字一致 |
+| 第 27 条 | `corpus/company_law.md:L119-L127` | `GeneralProvisions.lean:960` (`art27_non_existent_iff`) | 1/1 逐字一致 |
+| 第 28 条 | `corpus/company_law.md:L129-L131` | `GeneralProvisions.lean:996` (`art28_post_invalidation_iff`) | 2/2 逐字一致 |
 | 第 29 条 | `corpus/company_law.md:L135-L137` | `Registration.lean:41` (`art29_incorporation_application_iff`) | 2/2 逐字一致 |
 | 第 30 条 | `corpus/company_law.md:L139-L141` | `Registration.lean:79` (`art30_filing_materials_iff`) | 2/2 逐字一致 |
 | 第 31 条 | `corpus/company_law.md:L143` | `Registration.lean:113` (`art31_registration_decision_iff`) | 1/1 逐字一致 |
