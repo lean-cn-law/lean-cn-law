@@ -135,7 +135,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `export_term` | 保留 | 定义词义与稳定术语身份。已有成员和唯一模型可以随术语导出。 |
 | `export_term 名称[…]` | 部分推导 | 只有分段等于直属词节点且语义一致才可省。简称、异形和特殊组合须有依据。 |
 | `models` | 保留 | 给出候选解释及其约束。第 001 条工农联盟不能由并列推出全员参加。 |
-| `use_term` | 部分推导 | 复用同一术语，唯一模型直接绑定。第 002 条用 `use_term popularSovereignty.peopleTerm as root_field actor` 保留公开名，不重复写类型、原模型及相同审阅值。第 005 条用同法保留 constitution 公开字段。普通 as 别名不能代替已有的 legalUnity.socialist 对外声明。第 007、016 条复用完整定中短语时按本版核原词、依存和类型。 |
+| `use_term` | 部分推导 | 复用同一术语，唯一模型直接绑定。第 002 条用 `use_term popularSovereignty.peopleTerm as root_field actor` 保留公开名，不重复写类型、原模型及相同审阅值。第 005 条用同法保留 constitution 公开字段。第 005 条用 `use_term stateNature.socialismTerm as socialist => { explanation := … }` 保留 legalUnity.socialist，直属收集也读该节点。只有原值和类型均相同且导出覆盖引用版次时才省去重复模型。取组织的 id、限定解释或仅覆盖早期版次时不能这样替换。第 007、016 条复用完整定中短语时按本版核原词、依存和类型。 |
 | `as` | 部分推导 | 无需局部别名时直接复用。确有新名字或公开角色时保留。 |
 | `only` | 保留 | 不写继承全部，写出表示缩小解释范围。句法相同也能有不同适用范围。 |
 | `default` | 保留 | 沿用已有默认时省略。改变默认读法不能按出现顺序猜。 |
@@ -147,6 +147,8 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `(名称 := 值)`、`(名称)`、`⟨表达式⟩` | 迁移候选 | 分别核关系定义、指回和低层构造。仅在 `model` 或已有父关系保留相同锚点、类型和导出时迁移。 |
 | `=>`、逗号后的审阅记录、句头模型 | 部分推导 | 省同名词值、可从子节点取得的参数和重复接线。保留解释、字段选择、读法、范围和不能从树得到的法律结论。这些记录字段不是新的宏。 |
 | `⊩[ ]` | 保留为可选记法 | [Projection](../../../CnLaw/Syntax/Projection.lean) 的肯定证据查询。否定与缺证仍用三态查询，不能从有语法节点推知事实成立。 |
+
+仍需写明连词所依附的层级时，用 `[]` 指直接父层。第 067 条机关名单中的“和”所在组含分版插入的监察委员会和分隔符。第 089 条“并且”连接两个谓词分支，不能按名词清单处理。同条“和”仅至 2004 版与“监察”同在，不能让它留在 2018 版。三处都不满足固定成员单连词的省略条件。审阅说明本身不阻止省略。
 
 Linglib 的 `Data/UD/DepRel.lean` 把后续并列项（`conj`）接到首项，把连词（`cc`）接到随后的并列项。词类 `CCONJ` 不决定合取或析取。按 `Syntax/Projection/Tree.lean`，`headIndex?` 仅在与父层同类的直接子节点唯一时给出位置。修饰组与中心词同为名词时先区分修饰关系，不按词序猜。第 041 条对提交事项取任一项，与后续查清、处理两项职责分别判断。保留缺证时不能直接套用要求完备布尔代数的 `Coordinator.denote`。
 

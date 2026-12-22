@@ -25,9 +25,8 @@ formalized_article article91
   -- AI 层级原文：句子｜国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。
   | S audit source 91 "1"
     | PROPN "国务院" =>
-        use_term identity.cabinetTerm =>
-          model cabinet := identity.cabinet =>
-            { explanation := "指第八十五条规定的国务院。" }
+        use_term identity.cabinetTerm as cabinet =>
+          { explanation := "指第八十五条规定的国务院。" }
     -- AI 层级原文：动词短语｜设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
     | VERB
       -- AI 层级原文：动词短语｜设立审计机关
@@ -54,9 +53,8 @@ formalized_article article91
                 -- AI 层级原文：名词短语｜国务院各部门
                 | NOUN
                   | PROPN "国务院" =>
-                      use_term identity.cabinetTerm =>
-                        model departmentOwner := identity.cabinet =>
-                          { explanation := "指第八十五条规定的国务院。" }
+                      use_term identity.cabinetTerm as departmentOwner =>
+                        { explanation := "指第八十五条规定的国务院。" }
                   | NOUN "各部门" =>
                       model departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
                         { explanation := "国务院各部门。" }
@@ -123,9 +121,8 @@ formalized_article article91
   -- AI 层级原文：句子｜审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。
   | S independence source 91 "2"
     | NOUN "审计机关" =>
-        use_term audit.auditAgencyTerm =>
-          model agency : OrgType := audit.agency =>
-            { explanation := "继续指该审计机关。" }
+        use_term audit.auditAgencyTerm as agency =>
+          { explanation := "继续指该审计机关。" }
     -- AI 层级原文：动词短语｜在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉
     | VERB
       -- AI 层级原文：动词短语｜在国务院总理领导下，依照法律规定独立行使审计监督权
@@ -137,9 +134,8 @@ formalized_article article91
           -- AI 层级原文：名词短语｜国务院总理
           | NOUN
             | PROPN "国务院" =>
-                use_term identity.cabinetTerm =>
-                  model cabinet := identity.cabinet =>
-                    { explanation := "指第八十五条规定的国务院。" }
+                use_term identity.cabinetTerm as cabinet =>
+                  { explanation := "指第八十五条规定的国务院。" }
             | NOUN "总理" =>
                 model premier : (ClauseKey `office) := councilResponsibility.head =>
                   { explanation := "领导主体为国务院总理。" }
@@ -154,9 +150,8 @@ formalized_article article91
           | ADP "依照",
               { explanation := "引出行使依据。", value := .term independence.statute }
           | NOUN "法律" =>
-              use_term constitutionalSupremacy.nationalLawTerm =>
-                model statute := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "法律层级。" }
+              use_term constitutionalSupremacy.nationalLawTerm as statute =>
+                { explanation := "法律层级。" }
           | VERB "规定" =>
               model prescribe : ObjectId := ⟨"cn.constitution.art91.prescribe"⟩ =>
                 { explanation := "依照法律规定。" }

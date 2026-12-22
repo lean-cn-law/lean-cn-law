@@ -60,9 +60,8 @@ formalized_article article7
       -- AI 层级原文：名词短语｜社会主义全民所有制经济
       | NOUN
         | NOUN "社会主义" =>
-            use_term stateNature.socialismTerm =>
-              model socialist := stateNature.ideology =>
-                { explanation := "限定版内所说的全民所有制经济，不推断存量资产的归属。" }
+            use_term stateNature.socialismTerm as socialist =>
+              { explanation := "限定版内所说的全民所有制经济，不推断存量资产的归属。" }
         -- AI 层级原文：名词短语·修饰｜全民所有制
         | NOUN .adjunction
           | NOUN "全民" =>

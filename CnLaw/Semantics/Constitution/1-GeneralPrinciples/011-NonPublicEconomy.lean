@@ -90,9 +90,8 @@ formalized_article article11
         -- AI 层级原文：名词短语｜社会主义公有制经济
         | NOUN
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model publicIdeology := stateNature.ideology =>
-                  { explanation := "这里修饰被补充的公有制经济。" }
+              use_term stateNature.socialismTerm as publicIdeology =>
+                { explanation := "这里修饰被补充的公有制经济。" }
           | NOUN "公有制" =>
               model complementedPublic := publicOwnershipFoundation.publicOwnership =>
                 { explanation := "复用第六条的所有制概念，不把经济制度本身当作个体经济。" }
@@ -521,9 +520,8 @@ formalized_article article11
         -- AI 层级原文：名词短语｜社会主义公有制经济
         | NOUN
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model complementedIdeology := stateNature.ideology =>
-                  { explanation := "修饰补充关系的客体。" }
+              use_term stateNature.socialismTerm as complementedIdeology =>
+                { explanation := "修饰补充关系的客体。" }
           | NOUN "公有制" =>
               model complementedOwnership := publicOwnershipFoundation.publicOwnership =>
                 { explanation := "客体的所有制取自第六条，不改变私营经济本身的性质。" }

@@ -48,9 +48,8 @@ formalized_article article74
                   model sittingBody := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。" }
             | NOUN "会议" =>
-                use_term annual.meetingTerm =>
-                  model meeting := annual.meeting =>
-                    { explanation := "指该次全国人大会议。" }
+                use_term annual.meetingTerm as meeting =>
+                  { explanation := "指该次全国人大会议。" }
           | NOUN "主席团" =>
               model presidium : OrgType := chairing.presidium =>
                 { explanation := "沿用第六十一条该次会议选出的主席团类别。" }

@@ -55,9 +55,8 @@ formalized_article article53
           -- AI 层级原文：名词短语｜宪法和法律
           | NOUN
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm =>
-                  model constitution := constitutionalSupremacy.constitution =>
-                    { explanation := "遵守的第一个法源对象。" }
+                use_term constitutionalSupremacy.constitutionTerm as constitution =>
+                  { explanation := "遵守的第一个法源对象。" }
             | CCONJ "和",
               { explanation := "分别遵守两个法源，不能互相替代。", value := .term civicDuties.comply }
             | NOUN "法律" .conj =>
@@ -100,9 +99,8 @@ formalized_article article53
           -- AI 层级原文：名词短语｜劳动纪律
           | NOUN export_term laborDisciplineTerm
             | NOUN "劳动" .nmod =>
-                use_term laborRights.laborTerm =>
-                  model labor := laborRights.labor =>
-                    { explanation := "限定纪律适用的领域。" }
+                use_term laborRights.laborTerm as labor =>
+                  { explanation := "限定纪律适用的领域。" }
             | NOUN "纪律" =>
                 model discipline := buildCivicCulture.discipline =>
                   { explanation := "沿用纪律概念，不引入第二十四条的教育义务。" }

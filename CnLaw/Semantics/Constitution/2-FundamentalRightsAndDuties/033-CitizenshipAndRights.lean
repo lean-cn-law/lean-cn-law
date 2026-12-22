@@ -208,14 +208,12 @@ formalized_article article33
             -- AI 层级原文：名词短语｜宪法和法律
             | NOUN collect rightSources
               | NOUN "宪法" =>
-                  use_term constitutionalSupremacy.constitutionTerm =>
-                    model rightConstitution := constitutionalSupremacy.constitution =>
-                      { explanation := "宪法作为规定依据。" }
+                  use_term constitutionalSupremacy.constitutionTerm as rightConstitution =>
+                    { explanation := "宪法作为规定依据。" }
               | CCONJ "和"
               | NOUN "法律" .conj =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model rightLaw := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "法律作为规定依据。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as rightLaw =>
+                    { explanation := "法律作为规定依据。" }
             | VERB "规定" =>
                 model rightPrescription : ObjectId := ⟨"cn.constitution.art33.rightPrescription"⟩ =>
                   { explanation := "核实所主张权利的具体规定。" }
@@ -267,14 +265,12 @@ formalized_article article33
             -- AI 层级原文：名词短语｜宪法和法律
             | NOUN collect dutySources
               | NOUN "宪法" =>
-                  use_term constitutionalSupremacy.constitutionTerm =>
-                    model dutyConstitution := constitutionalSupremacy.constitution =>
-                      { explanation := "宪法作为规定依据。" }
+                  use_term constitutionalSupremacy.constitutionTerm as dutyConstitution =>
+                    { explanation := "宪法作为规定依据。" }
               | CCONJ "和"
               | NOUN "法律" .conj =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model dutyLaw := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "法律作为规定依据。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as dutyLaw =>
+                    { explanation := "法律作为规定依据。" }
             | VERB "规定" =>
                 model dutyPrescription : ObjectId := ⟨"cn.constitution.art33.dutyPrescription"⟩ =>
                   { explanation := "核实义务的具体规定，与权利依据分别核对。" }

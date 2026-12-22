@@ -47,9 +47,8 @@ formalized_article article56
               | ADP "依照",
                 { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model law := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "具体税项须有相应法律规定。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as law =>
+                    { explanation := "具体税项须有相应法律规定。" }
             | VERB "纳税" export_term payTaxTerm =>
                 model payTax : ObjectId := ⟨"cn.constitution.art56.payTax"⟩ =>
                   { explanation := "按税项和期间核对缴纳行为。" }

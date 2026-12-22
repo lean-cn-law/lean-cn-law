@@ -196,9 +196,8 @@ formalized_article article84
                 model committee := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "委员长" =>
-              use_term offices.chairTerm =>
-                model chair := offices.chair =>
-                  { explanation := "复用第六十五条明确的委员长职务。" }
+              use_term offices.chairTerm as chair =>
+                { explanation := "复用第六十五条明确的委员长职务。" }
       | ADV "暂时" =>
           model temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
             { explanation := "只规定过渡代理。" }

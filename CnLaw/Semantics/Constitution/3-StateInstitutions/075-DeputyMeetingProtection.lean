@@ -51,9 +51,8 @@ formalized_article article75
                 model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖全国人大的各类会议。" }
             | NOUN "会议" =>
-                use_term annual.meetingTerm =>
-                  model meeting := annual.meeting =>
-                    { explanation := "对应本案发生的全国人大会议。" }
+                use_term annual.meetingTerm as meeting =>
+                  { explanation := "对应本案发生的全国人大会议。" }
           | ADP "上",
               { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
           | PART "的",
@@ -79,9 +78,8 @@ formalized_article article75
       -- AI 层级原文：动词短语｜法律追究
       | VERB
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model legalBasis := constitutionalSupremacy.nationalLaw =>
-                { explanation := "沿用第五条的法律类别。" }
+            use_term constitutionalSupremacy.nationalLawTerm as legalBasis =>
+              { explanation := "沿用第五条的法律类别。" }
         | VERB "追究" =>
             model pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
               { explanation := "指向对本次会议行为的法律追究。" }

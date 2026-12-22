@@ -55,9 +55,8 @@ formalized_article article67
                 model interpretConstitutionBinding : (ClauseKey `action) := ⟨⟨"cn.action.interpretConstitution"⟩⟩ =>
                   { explanation := "解释宪法是本项明确的一项权能，不等同于监督实施。" }
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm =>
-                  model interpretedConstitution := constitutionalSupremacy.constitution =>
-                    { explanation := "此处引用宪法。" }
+                use_term constitutionalSupremacy.constitutionTerm as interpretedConstitution =>
+                  { explanation := "此处引用宪法。" }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜监督宪法的实施
           | VERB .conj
@@ -69,9 +68,8 @@ formalized_article article67
               -- AI 层级原文：名词短语·修饰｜宪法的
               | NOUN .adjunction
                 | NOUN "宪法" =>
-                    use_term constitutionalSupremacy.constitutionTerm =>
-                      model supervisedConstitution := constitutionalSupremacy.constitution =>
-                        { explanation := "此处引用宪法。" }
+                    use_term constitutionalSupremacy.constitutionTerm as supervisedConstitution =>
+                      { explanation := "此处引用宪法。" }
                 | PART "的"
                   , { explanation := "连接宪法与其实施。" }
               | NOUN "实施" =>
@@ -121,9 +119,8 @@ formalized_article article67
                   | PART "的"
                     , { explanation := "把制定主体限定接到法律。" }
                   | NOUN "法律" =>
-                      use_term constitutionalSupremacy.nationalLawTerm =>
-                        model nationalLaw2_1 := constitutionalSupremacy.nationalLaw =>
-                          { explanation := "此处引用法律，保留本项对范围的限定。" }
+                      use_term constitutionalSupremacy.nationalLawTerm as nationalLaw2_1 =>
+                        { explanation := "此处引用法律，保留本项对范围的限定。" }
                   | NOUN "以外" =>
                       model outsideReservedLegislationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.outsideReservedLegislation"⟩⟩ =>
                         { explanation := "专由全国人大制定的法律排除于此授权。" }
@@ -133,9 +130,8 @@ formalized_article article67
                   model otherLawsBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.otherLaws"⟩⟩ =>
                     { explanation := "其他法律受前述排除范围限制。" }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model nationalLaw2_2 := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "此处引用法律，保留本项对范围的限定。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as nationalLaw2_2 =>
+                    { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；
         | VERB source 67 "1[1].3"
@@ -178,9 +174,8 @@ formalized_article article67
                   | PART "的"
                     , { explanation := "把制定主体接到法律。" }
                 | NOUN "法律" =>
-                    use_term constitutionalSupremacy.nationalLawTerm =>
-                      model nationalLaw3_1 := constitutionalSupremacy.nationalLaw =>
-                        { explanation := "此处引用法律，保留本项对范围的限定。" }
+                    use_term constitutionalSupremacy.nationalLawTerm as nationalLaw3_1 =>
+                      { explanation := "此处引用法律，保留本项对范围的限定。" }
             -- AI 层级原文：动词短语｜进行部分补充和修改
             | VERB
               | VERB "进行" =>
@@ -222,9 +217,8 @@ formalized_article article67
                         model sameBoundLawBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sameBoundLaw"⟩⟩ =>
                           { explanation := "回指全国人大制定的前述法律。" }
                     | NOUN "法律" =>
-                        use_term constitutionalSupremacy.nationalLawTerm =>
-                          model nationalLaw3_2 := constitutionalSupremacy.nationalLaw =>
-                            { explanation := "此处引用法律，保留本项对范围的限定。" }
+                        use_term constitutionalSupremacy.nationalLawTerm as nationalLaw3_2 =>
+                          { explanation := "此处引用法律，保留本项对范围的限定。" }
                     | PART "的"
                       , { explanation := "把该法限定到其基本原则。" }
                   | ADJ "基本" =>
@@ -246,9 +240,8 @@ formalized_article article67
                 model interpretStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.interpretStatute"⟩⟩ =>
                   { explanation := "解释法律另列于第四项，不能以宪法解释代替。" }
             | NOUN "法律" =>
-                use_term constitutionalSupremacy.nationalLawTerm =>
-                  model interpretedStatute := constitutionalSupremacy.nationalLaw =>
-                    { explanation := "此处引用法律，保留本项对范围的限定。" }
+                use_term constitutionalSupremacy.nationalLawTerm as interpretedStatute =>
+                  { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；
         | VERB source 67 "1[1].5"
@@ -413,14 +406,12 @@ formalized_article article67
                     -- AI 层级原文：名词短语｜宪法、法律
                     | NOUN
                       | NOUN "宪法" =>
-                          use_term constitutionalSupremacy.constitutionTerm =>
-                            model constitution7_1 := constitutionalSupremacy.constitution =>
-                              { explanation := "此处引用宪法。" }
+                          use_term constitutionalSupremacy.constitutionTerm as constitution7_1 =>
+                            { explanation := "此处引用宪法。" }
                       | PUNCT "、"
                       | NOUN "法律" =>
-                          use_term constitutionalSupremacy.nationalLawTerm =>
-                            model nationalLaw7_2 := constitutionalSupremacy.nationalLaw =>
-                              { explanation := "此处引用法律，保留本项对范围的限定。" }
+                          use_term constitutionalSupremacy.nationalLawTerm as nationalLaw7_2 =>
+                            { explanation := "此处引用法律，保留本项对范围的限定。" }
                   | VERB "相抵触" =>
                       model conflictingInstrumentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.conflictingInstrument"⟩⟩ =>
                         { explanation := "以国务院文件与宪法或法律相抵触为对象条件。" }
@@ -487,14 +478,12 @@ formalized_article article67
                     -- AI 层级原文：名词短语｜宪法、法律和行政法规
                     | NOUN
                       | NOUN "宪法" =>
-                          use_term constitutionalSupremacy.constitutionTerm =>
-                            model constitution8_1 := constitutionalSupremacy.constitution =>
-                              { explanation := "此处引用宪法。" }
+                          use_term constitutionalSupremacy.constitutionTerm as constitution8_1 =>
+                            { explanation := "此处引用宪法。" }
                       | PUNCT "、"
                       | NOUN "法律" .conj =>
-                          use_term constitutionalSupremacy.nationalLawTerm =>
-                            model nationalLaw8_2 := constitutionalSupremacy.nationalLaw =>
-                              { explanation := "此处引用法律，保留本项对范围的限定。" }
+                          use_term constitutionalSupremacy.nationalLawTerm as nationalLaw8_2 =>
+                            { explanation := "此处引用法律，保留本项对范围的限定。" }
                       | CCONJ "和"
                         , { explanation := "行政法规与宪法和法律并列。" }
                       | NOUN "行政法规" .conj =>

@@ -34,9 +34,8 @@ formalized_article article6
         -- AI 层级原文：名词短语｜社会主义经济制度
         | NOUN export_term economicSystemTerm
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model root_field systemDescription : ObjectId := stateNature.ideology =>
-                  { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
+              use_term stateNature.socialismTerm as root_field systemDescription =>
+                { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
           | NOUN "经济" =>
               model economicDomain : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩ =>
                 { explanation := "限定制度属于经济，区别于法律或政治制度。" }
@@ -81,9 +80,8 @@ formalized_article article6
       -- AI 层级原文：名词短语｜社会主义公有制
       | NOUN export_term publicOwnershipTerm
         | NOUN "社会主义" =>
-            use_term stateNature.socialismTerm =>
-              model publicOwnershipQualifier := stateNature.ideology =>
-                { explanation := "此处限定公有制，不把社会主义等同于任一具体所有制形式。" }
+            use_term stateNature.socialismTerm as publicOwnershipQualifier =>
+              { explanation := "此处限定公有制，不把社会主义等同于任一具体所有制形式。" }
         | NOUN "公有制" =>
             model publicOwnershipHead : ObjectId := ⟨"cn.constitution.art6.socialistPublicOwnership"⟩ =>
               { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
@@ -172,9 +170,8 @@ formalized_article article6
     -- AI 层级原文：名词短语｜社会主义公有制
     | NOUN
       | NOUN "社会主义" =>
-          use_term stateNature.socialismTerm =>
-            model retainedIdeology := stateNature.ideology =>
-                { explanation := "复用第一条的社会主义，只限定本句公有制。" }
+          use_term stateNature.socialismTerm as retainedIdeology =>
+            { explanation := "复用第一条的社会主义，只限定本句公有制。" }
       | NOUN "公有制" =>
           model owner := publicOwnershipFoundation.publicOwnership =>
             { explanation := "沿用首句所说的公有制，两项谓语均属于这个制度层次。" }
@@ -272,9 +269,8 @@ formalized_article article6
         -- AI 层级原文：名词短语｜社会主义初级阶段
         | NOUN export_term primaryStageTerm
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model stageQualifier := stateNature.ideology =>
-                  { explanation := "说明这个阶段属于哪个发展语境；不从词义计算阶段起止。" }
+              use_term stateNature.socialismTerm as stageQualifier =>
+                { explanation := "说明这个阶段属于哪个发展语境；不从词义计算阶段起止。" }
           | ADJ "初级" =>
               model primaryStageQualifier : ObjectId := ⟨"cn.constitution.art6.primaryStageQualifier"⟩ =>
                 { explanation := "限定所说的发展阶段，不从这个词计算起止或同修法日期对齐。" }

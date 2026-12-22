@@ -336,9 +336,8 @@ formalized_article article24
               model among : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                 { explanation := "引出群众范围，与中配对。" }
           | NOUN "人民" =>
-              use_term popularSovereignty.peopleTerm =>
-                model audience := popularSovereignty.holder =>
-                  { explanation := "第一组进行教育所面向的人民。" }
+              use_term popularSovereignty.peopleTerm as audience =>
+                { explanation := "第一组进行教育所面向的人民。" }
           | ADP "中" =>
               model inside : ObjectId := ⟨"cn.constitution.art24.withinPeople"⟩ =>
                 { explanation := "与在共同限定第一组教育。" }

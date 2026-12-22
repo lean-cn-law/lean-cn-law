@@ -84,9 +84,8 @@ formalized_article article43
             -- AI 层级原文：动词短语｜休息和休养
             | VERB collect purposes
               | VERB "休息" =>
-                  use_term rightToRest.restTerm =>
-                    model resting := rightToRest.rest =>
-                      { explanation := "设施供休息使用，复用第一款概念。" }
+                  use_term rightToRest.restTerm as resting =>
+                    { explanation := "设施供休息使用，复用第一款概念。" }
               | CCONJ "和",
                 { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
               | VERB "休养" .conj =>

@@ -105,9 +105,8 @@ formalized_article article80
             model promulgation : ObjectId := ⟨"cn.presidency.action.promulgate"⟩ =>
               { explanation := "公布法律与决定法律内容为不同动作。" }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model legalDocument := constitutionalSupremacy.nationalLaw =>
-                { explanation := "沿用第五条的法律类别。" }
+            use_term constitutionalSupremacy.nationalLawTerm as legalDocument =>
+              { explanation := "沿用第五条的法律类别。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
       | VERB .conj

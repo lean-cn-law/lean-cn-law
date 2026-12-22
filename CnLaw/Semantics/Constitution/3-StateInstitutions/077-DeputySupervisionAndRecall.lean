@@ -42,9 +42,8 @@ formalized_article article77
         -- AI 层级原文：名词短语·修饰｜原选举单位的
         | NOUN .adjunction
           | NOUN "原选举单位" =>
-              use_term publicContact.electingUnitTerm =>
-                model originalUnit := publicContact.electingUnit =>
-                  { explanation := "复用代表联系的原选举单位。" }
+              use_term publicContact.electingUnitTerm as originalUnit =>
+                { explanation := "复用代表联系的原选举单位。" }
           | PART "的",
               { explanation := "监督来自该代表的原选举单位。", value := .term supervision.originalUnit }
         | VERB "监督" =>
@@ -62,9 +61,8 @@ formalized_article article77
     | PUNCT "。"
   | S recallPower source 77 "1"
     | NOUN "原选举单位" =>
-        use_term publicContact.electingUnitTerm =>
-          model elector := publicContact.electingUnit =>
-            { explanation := "同一选举单位关系。" }
+        use_term publicContact.electingUnitTerm as elector =>
+          { explanation := "同一选举单位关系。" }
     | VERB
       | VERB "有",
           { explanation := "引出有条件的法定权限。", value := .term recallPower.powerKind }
@@ -77,9 +75,8 @@ formalized_article article77
         | NOUN
           | VERB .adjunction
             | NOUN "法律" =>
-                use_term constitutionalSupremacy.nationalLawTerm =>
-                  model statute := constitutionalSupremacy.nationalLaw =>
-                    { explanation := "沿用第五条的法律类别。" }
+                use_term constitutionalSupremacy.nationalLawTerm as statute =>
+                  { explanation := "沿用第五条的法律类别。" }
             | VERB "规定" =>
                 model prescribe : ObjectId := ⟨"cn.constitution.art77.prescribe"⟩ =>
                   { explanation := "罢免程序由法律规定。" }

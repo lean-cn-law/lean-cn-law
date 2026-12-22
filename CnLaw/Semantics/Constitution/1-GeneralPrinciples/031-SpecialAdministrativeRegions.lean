@@ -131,9 +131,8 @@ formalized_article article31
             model inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model law := constitutionalSupremacy.nationalLaw =>
-                { explanation := "形式限于法律，不能以某机关的其他文件替代。" }
+            use_term constitutionalSupremacy.nationalLawTerm as law =>
+              { explanation := "形式限于法律，不能以某机关的其他文件替代。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art31.prescribeRegime"⟩ =>
             { explanation := "本句规定立法途径，既不设立具体特区，也不直接决定已制定的制度。" }

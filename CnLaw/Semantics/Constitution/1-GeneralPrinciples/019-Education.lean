@@ -65,9 +65,8 @@ formalized_article article19
                   model countrywide : ObjectId := ⟨"cn.constitution.art19.countrywide"⟩ =>
                     { explanation := "限定所称人民为全国范围，不限于某个教育阶段。" }
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model people := popularSovereignty.holder =>
-                      { explanation := "提高科学文化水平面向全国人民，不仅是下文受教育的劳动者。" }
+                  use_term popularSovereignty.peopleTerm as people =>
+                    { explanation := "提高科学文化水平面向全国人民，不仅是下文受教育的劳动者。" }
             | PART "的",
                 { explanation := "科学文化水平的主体为全国人民。", value := .term (developEducation.people, developEducation.countrywide) }
           -- AI 层级原文：名词短语｜科学文化水平

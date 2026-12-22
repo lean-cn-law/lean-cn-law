@@ -73,9 +73,8 @@ formalized_article article60
                     model congress := powerOrgans.npc =>
                       { explanation := "本条任期及换届所涉的全国人大。" }
               | NOUN "任期" =>
-                  use_term termLength.tenureTerm =>
-                    model tenure := termLength.tenure =>
-                      { explanation := "本届任期。" }
+                  use_term termLength.tenureTerm as tenure =>
+                    { explanation := "本届任期。" }
             | VERB "届满" =>
                 model expiry : ObjectId := ⟨"cn.constitution.art60.expiry"⟩ =>
                   { explanation := "从届满日倒推。" }
@@ -125,9 +124,8 @@ formalized_article article60
           | PART "的",
             { explanation := "限定选举对象。", value := .term ordinary.deputy }
         | NOUN "选举" =>
-            use_term presiding.electionTerm =>
-              model election := presiding.election =>
-                { explanation := "第五十九条的全国人大代表选举。" }
+            use_term presiding.electionTerm as election =>
+              { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
           model root_field deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
@@ -163,9 +161,8 @@ formalized_article article60
             | VERB "进行",
               { explanation := "不能进行的事项是选举。", value := .term exceptional.prevent }
             | NOUN "选举" =>
-                use_term presiding.electionTerm =>
-                  model election := presiding.election =>
-                    { explanation := "不能选举的事实须关联本次换届。" }
+                use_term presiding.electionTerm as election =>
+                  { explanation := "不能选举的事实须关联本次换届。" }
           | PART "的",
             { explanation := "限定非常情况。", value := .term exceptional.prevent }
         | NOUN "非常情况" export_term emergencyTerm =>
@@ -235,9 +232,8 @@ formalized_article article60
               model deferElection : ObjectId := ⟨"cn.constitution.art60.deferElection"⟩ =>
                 { explanation := "对象为选举，不是大会会议。" }
           | NOUN "选举" =>
-              use_term presiding.electionTerm =>
-                model deferred := exceptional.election =>
-                  { explanation := "前述同一次选举。" }
+              use_term presiding.electionTerm as deferred =>
+                { explanation := "前述同一次选举。" }
         | PUNCT "，"
         -- AI 层级原文：动词短语｜延长本届全国人民代表大会的任期
         | VERB .conj
@@ -260,9 +256,8 @@ formalized_article article60
               | PART "的",
                 { explanation := "限定任期所属。", value := .term exceptional.current }
             | NOUN "任期" =>
-                use_term termLength.tenureTerm =>
-                  model tenure := termLength.tenure =>
-                    { explanation := "本届任期，不推断延长的具体长度。" }
+                use_term termLength.tenureTerm as tenure =>
+                  { explanation := "本届任期，不推断延长的具体长度。" }
       , { formalization := fun node =>
           model root_field authorization :
             (NKind × CnLaw.Objects.ObjectRef × VoteRule × (ObjectId × ObjectId) ×
@@ -301,9 +296,8 @@ formalized_article article60
           -- AI 层级原文：动词短语｜非常情况结束
           | VERB
             | NOUN "非常情况" =>
-                use_term exceptional.emergencyTerm =>
-                  model emergency := exceptional.emergency =>
-                    { explanation := "回指导致不能选举的非常情况。" }
+                use_term exceptional.emergencyTerm as emergency =>
+                  { explanation := "回指导致不能选举的非常情况。" }
             | VERB "结束" =>
                 model ended : ObjectId := ⟨"cn.constitution.art60.ended"⟩ =>
                   { explanation := "结束日为后续期限锚点。" }
@@ -350,9 +344,8 @@ formalized_article article60
           | PART "的",
             { explanation := "限定选举对象。", value := .term recovery.deputy }
         | NOUN "选举" =>
-            use_term presiding.electionTerm =>
-              model election := presiding.election =>
-                { explanation := "第五十九条的全国人大代表选举。" }
+            use_term presiding.electionTerm as election =>
+              { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
           model root_field deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=

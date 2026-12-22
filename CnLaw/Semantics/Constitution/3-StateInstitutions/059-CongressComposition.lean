@@ -210,9 +210,8 @@ formalized_article article59
         | ADP "由",
           { explanation := "法律保留同时适用于两项。", value := .term reservation.law }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model law := constitutionalSupremacy.nationalLaw =>
-                { explanation := "沿用第五条法律概念。" }
+            use_term constitutionalSupremacy.nationalLawTerm as law =>
+              { explanation := "沿用第五条法律概念。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art59.prescribe"⟩ =>
             { explanation := "不据本条推断实际名额和办法。" }

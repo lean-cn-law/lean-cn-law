@@ -187,9 +187,8 @@ formalized_article article79
             model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐届适用。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
         | NOUN "任期" =>
-            use_term termLength.tenureTerm =>
-              model termDuration := termLength.tenure =>
-                { explanation := "复用第六十条任期术语。" }
+            use_term termLength.tenureTerm as termDuration =>
+              { explanation := "复用第六十条任期术语。" }
       -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
       | ADP .adjunction
         | ADP "同",
@@ -203,9 +202,8 @@ formalized_article article79
           | DET "每届",
               { explanation := "逐届比较全国人大任期。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
           | NOUN "任期" =>
-              use_term termLength.tenureTerm =>
-                model congressTerm := termLength.tenure =>
-                  { explanation := "对照第六十条任期。" }
+              use_term termLength.tenureTerm as congressTerm =>
+                { explanation := "对照第六十条任期。" }
       | ADJ "相同" =>
           model equality : ObjectId := ⟨"cn.constitution.art79.equality"⟩ =>
             { explanation := "规定任期相同。" }

@@ -135,9 +135,8 @@ formalized_article article71
       -- AI 层级原文：动词短语·修饰｜调查委员会进行调查的
       | VERB .adjunction
         | NOUN "调查委员会" =>
-            use_term inquiry.investigationCommitteeTerm =>
-              model commission : OrgType := inquiry.commission =>
-                { explanation := "承接第一款的调查委员会。" }
+            use_term inquiry.investigationCommitteeTerm as commission =>
+              { explanation := "承接第一款的调查委员会。" }
         | VERB "进行",
             { explanation := "时间条件为正在实施本项调查。", value := .term materials.investigate }
         | VERB "调查" =>
@@ -169,9 +168,8 @@ formalized_article article71
         | PUNCT "、",
           { explanation := "并列国家机关和社会团体。", value := .term materials.suppliers }
         | NOUN "社会团体" .conj =>
-            use_term complianceDuty.socialAssociationsTerm =>
-              model socialGroup := complianceDuty.associations =>
-                { explanation := "复用第五条的社会团体类别。" }
+            use_term complianceDuty.socialAssociationsTerm as socialGroup =>
+              { explanation := "复用第五条的社会团体类别。" }
         | CCONJ "和",
           { explanation := "接入公民这一并列类别。", value := .term materials.suppliers }
         | NOUN "公民" .conj =>

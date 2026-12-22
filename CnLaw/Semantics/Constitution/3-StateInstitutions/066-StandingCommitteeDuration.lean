@@ -101,14 +101,12 @@ formalized_article article66
     -- AI 层级原文：名词短语｜委员长、副委员长
     | NOUN collect chairOffices
       | NOUN "委员长" =>
-          use_term offices.chairTerm =>
-            model chair := offices.chair =>
-              { explanation := "常委会委员长适用连续任职限制。" }
+          use_term offices.chairTerm as chair =>
+            { explanation := "常委会委员长适用连续任职限制。" }
       | PUNCT "、" []
       | NOUN "副委员长" .conj =>
-          use_term offices.viceChairTerm =>
-            model viceChair := offices.viceChair =>
-              { explanation := "同一连续任职限制也适用于常委会副委员长。" }
+          use_term offices.viceChairTerm as viceChair =>
+            { explanation := "同一连续任职限制也适用于常委会副委员长。" }
     -- AI 层级原文：动词短语｜连续任职不得超过两届
     | VERB
       -- AI 层级原文：动词短语·修饰｜连续任职

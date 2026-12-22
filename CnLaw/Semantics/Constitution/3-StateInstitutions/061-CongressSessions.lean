@@ -133,9 +133,8 @@ formalized_article article61
           model special : ObjectId := ⟨"cn.constitution.art61.special"⟩ =>
             { explanation := "限定召集类型。" }
       | VERB "召集" =>
-          use_term annual.conveneTerm =>
-            model convene := annual.convene =>
-              { explanation := "与通常召集行为同类。" }
+          use_term annual.conveneTerm as convene =>
+            { explanation := "与通常召集行为同类。" }
       -- AI 层级原文：名词短语｜全国人民代表大会会议
       | NOUN
         | PROPN "全国人民代表大会" =>
@@ -143,9 +142,8 @@ formalized_article article61
               model body := powerOrgans.npc =>
                 { explanation := "被召集会议所属机关。" }
         | NOUN "会议" =>
-            use_term annual.meetingTerm =>
-              model meeting := annual.meeting =>
-                { explanation := "全国人大会议，个案按会议标识查证。" }
+            use_term annual.meetingTerm as meeting =>
+              { explanation := "全国人大会议，个案按会议标识查证。" }
       , { formalization := fun node =>
           model root_field authority :
             (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × RatioThreshold) :=
@@ -177,9 +175,8 @@ formalized_article article61
               model hold := annual.hold =>
                 { explanation := "本次会议正在举行。" }
           | NOUN "会议" =>
-              use_term annual.meetingTerm =>
-                model meeting := annual.meeting =>
-                  { explanation := "全国人大会议，个案按会议标识查证。" }
+              use_term annual.meetingTerm as meeting =>
+                { explanation := "全国人大会议，个案按会议标识查证。" }
         | PART "的",
           { explanation := "时间限制。", value := .term chairing.hold }
       | NOUN "时候",
@@ -199,9 +196,8 @@ formalized_article article61
             model chair : ObjectId := ⟨"cn.constitution.art61.chair"⟩ =>
               { explanation := "主持本次会议。" }
         | NOUN "会议" =>
-            use_term annual.meetingTerm =>
-              model chairedMeeting := annual.meeting =>
-                { explanation := "全国人大会议，个案按会议标识查证。" }
+            use_term annual.meetingTerm as chairedMeeting =>
+              { explanation := "全国人大会议，个案按会议标识查证。" }
       , { formalization := fun node =>
           model root_field procedure :
             (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=

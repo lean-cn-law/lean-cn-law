@@ -64,9 +64,8 @@ formalized_article article45
               -- AI 层级原文：名词短语｜劳动能力
               | NOUN
                 | NOUN "劳动" =>
-                    use_term laborRights.laborTerm =>
-                      model labor := laborRights.labor =>
-                        { explanation := "沿用第四十二条劳动概念。" }
+                    use_term laborRights.laborTerm as labor =>
+                      { explanation := "沿用第四十二条劳动概念。" }
                 | NOUN "能力" =>
                     model ability := capableLabor.capacity =>
                       { explanation := "沿用第四十二条劳动能力。" }
@@ -353,9 +352,8 @@ formalized_article article45
         -- AI 层级原文：名词短语｜劳动、生活和教育
         | NOUN collect areas
           | NOUN "劳动" =>
-              use_term laborRights.laborTerm =>
-                model labor := laborRights.labor =>
-                  { explanation := "帮助安排劳动，复用第四十二条。" }
+              use_term laborRights.laborTerm as labor =>
+                { explanation := "帮助安排劳动，复用第四十二条。" }
           | PUNCT "、"
           | NOUN "生活" .conj =>
               model life : ObjectId := ⟨"cn.constitution.art45.life"⟩ =>

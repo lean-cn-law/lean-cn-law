@@ -182,9 +182,8 @@ formalized_article article47
               | ADP "于",
                 { explanation := "有益关系的受益方。", value := .term encourageCreativeWork.people }
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model people := popularSovereignty.holder =>
-                      { explanation := "有益关系的受益方。" }
+                  use_term popularSovereignty.peopleTerm as people =>
+                    { explanation := "有益关系的受益方。" }
             | PART "的",
               { explanation := "有益于人民限定工作。", value := .term encourageCreativeWork.work }
           -- AI 层级原文：名词短语｜创造性工作

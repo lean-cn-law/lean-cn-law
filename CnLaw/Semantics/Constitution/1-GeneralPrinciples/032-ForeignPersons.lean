@@ -154,9 +154,8 @@ formalized_article article32
             | PART "的",
               { explanation := "限定法律归属。", value := .term protectAndComply.jurisdiction }
           | NOUN "法律" =>
-              use_term constitutionalSupremacy.nationalLawTerm =>
-                model complianceLaw := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "原文所指为中华人民共和国的法律。" }
+              use_term constitutionalSupremacy.nationalLawTerm as complianceLaw =>
+                { explanation := "原文所指为中华人民共和国的法律。" }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
               model root_field compliance :

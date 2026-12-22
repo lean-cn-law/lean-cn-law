@@ -37,9 +37,8 @@ formalized_article article44
         -- AI 层级原文：名词短语｜法律规定
         | NOUN
           | NOUN "法律" =>
-              use_term constitutionalSupremacy.nationalLawTerm =>
-                model law := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "退休制度的具体条件和程序由法律规定。" }
+              use_term constitutionalSupremacy.nationalLawTerm as law =>
+                { explanation := "退休制度的具体条件和程序由法律规定。" }
           | VERB "规定" =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art44.legalBasis"⟩ =>
                 { explanation := "核对本次实行的制度是否有对应法律依据。" }

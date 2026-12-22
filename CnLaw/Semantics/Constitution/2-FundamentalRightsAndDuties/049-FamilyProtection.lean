@@ -231,9 +231,8 @@ formalized_article article49
         -- AI 层级原文：名词短语｜婚姻自由
         | NOUN export_term marriageFreedomTerm
           | NOUN "婚姻" .nmod =>
-              use_term protectFamily.marriageTerm =>
-                model marriage := protectFamily.marriage =>
-                  { explanation := "限定自由的领域。" }
+              use_term protectFamily.marriageTerm as marriage =>
+                { explanation := "限定自由的领域。" }
           | NOUN "自由" =>
               model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
                 { explanation := "破坏行为的对象是婚姻自由。" }
@@ -266,15 +265,13 @@ formalized_article article49
                 { explanation := "老人独立列举，不预设年龄界线。" }
           | PUNCT "、"
           | NOUN "妇女" .conj =>
-              use_term equalLifeRights.womenTerm =>
-                model women := equalLifeRights.women =>
-                  { explanation := "沿用第四十八条妇女。" }
+              use_term equalLifeRights.womenTerm as women =>
+                { explanation := "沿用第四十八条妇女。" }
           | CCONJ "和",
             { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
           | NOUN "儿童" .conj =>
-              use_term protectFamily.childrenTerm =>
-                model children := protectFamily.children =>
-                  { explanation := "与首款儿童同义。" }
+              use_term protectFamily.childrenTerm as children =>
+                { explanation := "与首款儿童同义。" }
       , { formalization := fun node =>
           model root_field abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, act) => scope.and act

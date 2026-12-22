@@ -65,9 +65,8 @@ formalized_article article40
       -- AI 层级原文：名词短语·修饰｜法律的
       | NOUN .adjunction
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model root_field law : ObjectId := constitutionalSupremacy.nationalLaw =>
-                { explanation := "保护由法律落实，本句不规定每一种救济。" }
+            use_term constitutionalSupremacy.nationalLawTerm as root_field law =>
+              { explanation := "保护由法律落实，本句不规定每一种救济。" }
         | PART "的",
           { explanation := "法律所给的保护。", value := .term protectCommunication.law }
       | VERB "保护" =>
@@ -161,9 +160,8 @@ formalized_article article40
           -- AI 层级原文：名词短语·修饰｜法律规定的
           | NOUN .adjunction
             | NOUN "法律" =>
-                use_term constitutionalSupremacy.nationalLawTerm =>
-                  model procedureSource := protectCommunication.law =>
-                    { explanation := "程序的依据必须是法律规定。" }
+                use_term constitutionalSupremacy.nationalLawTerm as procedureSource =>
+                  { explanation := "程序的依据必须是法律规定。" }
             | VERB "规定" =>
                 model prescription : ObjectId := ⟨"cn.constitution.art40.prescription"⟩ =>
                   { explanation := "法律须规定该程序，不由本句拟制一套程序。" }

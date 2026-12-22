@@ -57,15 +57,13 @@ formalized_article article89
             -- AI 层级原文：名词短语｜宪法和法律
             | NOUN
               | NOUN "宪法" =>
-                  use_term constitutionalSupremacy.constitutionTerm =>
-                    model constitution2 := constitutionalSupremacy.constitution =>
-                      { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.constitutionTerm as constitution2 =>
+                    { explanation := "引用同一法律概念。" }
               | CCONJ "和",
                 { explanation := "宪法和法律都是依据。" }
               | NOUN "法律" .conj =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model statute4 := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute4 =>
+                    { explanation := "引用同一法律概念。" }
             , { description := "宪法和法律共同约束本项三类行为。", adjunctDistribution := .distributive }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜规定行政措施
@@ -151,15 +149,13 @@ formalized_article article89
                 -- AI 层级原文：名词短语｜各部和各委员会
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm =>
-                        model ministry20 : OrgType := departmentResponsibility.ministry =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry20 =>
+                        { explanation := "引用同一法律概念。" }
                   | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm =>
-                        model commission22 : OrgType := departmentResponsibility.commission =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission22 =>
+                        { explanation := "引用同一法律概念。" }
                 | PART "的",
                   { explanation := "scope" }
               -- AI 层级原文：名词短语｜任务和职责
@@ -190,15 +186,13 @@ formalized_article article89
                 -- AI 层级原文：名词短语｜各部和各委员会
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm =>
-                        model ministry29 : OrgType := departmentResponsibility.ministry =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry29 =>
+                        { explanation := "引用同一法律概念。" }
                   | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm =>
-                        model commission31 : OrgType := departmentResponsibility.commission =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission31 =>
+                        { explanation := "引用同一法律概念。" }
                 | PART "的",
                   { explanation := "scope" }
               | NOUN "工作" =>
@@ -222,15 +216,13 @@ formalized_article article89
                 -- AI 层级原文：名词短语｜各部和各委员会
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm =>
-                        model ministry37 : OrgType := departmentResponsibility.ministry =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry37 =>
+                        { explanation := "引用同一法律概念。" }
                   | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm =>
-                        model commission39 : OrgType := departmentResponsibility.commission =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission39 =>
+                        { explanation := "引用同一法律概念。" }
                 | PART "的",
                   { explanation := "排除已属于各部委的工作。" }
               -- AI 层级原文：形容词短语·修饰｜全国性的
@@ -699,14 +691,12 @@ formalized_article article89
                 -- AI 层级原文：名词短语｜各部、各委员会
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm =>
-                        model ministry145 : OrgType := departmentResponsibility.ministry =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry145 =>
+                        { explanation := "引用同一法律概念。" }
                   | PUNCT "、"
                   | NOUN "各委员会" =>
-                      use_term departmentResponsibility.commissionTerm =>
-                        model commission146 : OrgType := departmentResponsibility.commission =>
-                          { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission146 =>
+                        { explanation := "引用同一法律概念。" }
                 | VERB "发布" =>
                     model publicationBinding147 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publication"⟩⟩ =>
                       { explanation := "此处限定本分句的发布。" }
@@ -865,9 +855,8 @@ formalized_article article89
               | ADP "依照",
                 { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model statute182 := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute182 =>
+                    { explanation := "引用同一法律概念。" }
               | VERB "规定" =>
                   model statutoryRuleBinding183 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.statutoryRule"⟩⟩ =>
                     { explanation := "此处限定本分句的规定。" }
@@ -941,9 +930,8 @@ formalized_article article89
               | ADP "依照",
                 { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model statute200 := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute200 =>
+                    { explanation := "引用同一法律概念。" }
               | VERB "规定" =>
                   model statutoryRuleBinding201 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.statutoryRule"⟩⟩ =>
                     { explanation := "此处限定本分句的规定。" }

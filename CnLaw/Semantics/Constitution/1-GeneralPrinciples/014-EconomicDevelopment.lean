@@ -451,9 +451,8 @@ formalized_article article14
           -- AI 层级原文：名词短语·修饰｜人民的
           | NOUN .adjunction
             | NOUN "人民" =>
-                use_term popularSovereignty.peopleTerm =>
-                  model people := popularSovereignty.holder =>
-                    { explanation := "两类生活均属人民，复用第二条的主体概念。" }
+                use_term popularSovereignty.peopleTerm as people =>
+                  { explanation := "两类生活均属人民，复用第二条的主体概念。" }
             | PART "的" =>
                 model livesOf : (ObjectId → List (ObjectId × ObjectId) → PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
                   PropertyAttribution.mk =>

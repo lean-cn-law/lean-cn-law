@@ -123,9 +123,8 @@ formalized_article article39
           | PART "的",
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }
         | NOUN "住宅" =>
-            use_term dwellingInviolable.dwellingTerm =>
-              model targetDwelling := dwellingInviolable.dwelling =>
-                { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。" }
+            use_term dwellingInviolable.dwellingTerm as targetDwelling =>
+              { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。" }
       , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
           formalization := fun node =>
             model root_field prohibition :

@@ -58,9 +58,8 @@ formalized_article article78
         | ADP "由",
             { explanation := "指明作出规定的规范形式。", value := .term reservation.statute }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model statute := constitutionalSupremacy.nationalLaw =>
-                { explanation := "沿用第五条的法律类别。" }
+            use_term constitutionalSupremacy.nationalLawTerm as statute =>
+              { explanation := "沿用第五条的法律类别。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
             { explanation := "组织和工作程序的法律保留。" }

@@ -37,9 +37,8 @@ formalized_article article88
         -- AI 层级原文：名词短语·修饰｜国务院的
         | NOUN .adjunction
           | PROPN "国务院" =>
-              use_term identity.cabinetTerm =>
-                model cabinet := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as cabinet =>
+                { explanation := "指第八十五条规定的国务院。" }
           | PART "的",
               { explanation := "工作属于国务院。", value := .term leadership.cabinet }
         | NOUN "工作" =>
@@ -111,9 +110,8 @@ formalized_article article88
       -- AI 层级原文：名词短语｜国务院常务会议
       | NOUN
         | PROPN "国务院" =>
-            use_term identity.cabinetTerm =>
-              model cabinet := identity.cabinet =>
-                { explanation := "指第八十五条规定的国务院。" }
+            use_term identity.cabinetTerm as cabinet =>
+              { explanation := "指第八十五条规定的国务院。" }
         | NOUN "常务会议" export_term standingMeetingTerm =>
             model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。" }
@@ -146,21 +144,18 @@ formalized_article article88
         -- AI 层级原文：名词短语｜国务院常务会议
         | NOUN
           | PROPN "国务院" =>
-              use_term identity.cabinetTerm =>
-                model standingCouncil := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as standingCouncil =>
+                { explanation := "指第八十五条规定的国务院。" }
           | NOUN "常务会议" =>
-              use_term standingMeeting.standingMeetingTerm =>
-                model standing := standingMeeting.meeting =>
-                  { explanation := "指本条常务会议。" }
+              use_term standingMeeting.standingMeetingTerm as standing =>
+                { explanation := "指本条常务会议。" }
         | CCONJ "和",
           { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
         -- AI 层级原文：名词短语｜国务院全体会议
         | NOUN .conj
           | PROPN "国务院" =>
-              use_term identity.cabinetTerm =>
-                model plenaryCouncil := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as plenaryCouncil =>
+                { explanation := "指第八十五条规定的国务院。" }
           | NOUN "全体会议" =>
               model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。" }

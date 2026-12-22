@@ -29,9 +29,8 @@ formalized_article article64
       -- AI 层级原文：名词短语·修饰｜宪法的
       | NOUN .adjunction
         | NOUN "宪法" =>
-          use_term constitutionalSupremacy.constitutionTerm =>
-            model constitution := constitutionalSupremacy.constitution =>
-              { explanation := "修改的对象为宪法。" }
+          use_term constitutionalSupremacy.constitutionTerm as constitution =>
+            { explanation := "修改的对象为宪法。" }
         | PART "的",
           { explanation := "将修改的对象限定为宪法。", value := .term amendment.constitution }
       | VERB "修改" =>
@@ -160,9 +159,8 @@ formalized_article article64
     -- AI 层级原文：名词短语｜法律和其他议案
     | NOUN
       | NOUN "法律" =>
-        use_term constitutionalSupremacy.nationalLawTerm =>
-          model nationalLaw := constitutionalSupremacy.nationalLaw =>
-            { explanation := "本款所说由全国人大表决的法律，不把行政法规并入此项。" }
+        use_term constitutionalSupremacy.nationalLawTerm as nationalLaw =>
+          { explanation := "本款所说由全国人大表决的法律，不把行政法规并入此项。" }
       | CCONJ "和",
         { explanation := "两类事项各适用同一表决规则。", value := .term ordinaryMotion.adopt }
       -- AI 层级原文：名词短语｜其他议案

@@ -27,17 +27,15 @@ formalized_article article90
     -- AI 层级原文：名词短语｜国务院各部部长、各委员会主任
     | NOUN
       | PROPN "国务院" =>
-          use_term identity.cabinetTerm =>
-            model cabinet := identity.cabinet =>
-              { explanation := "指第八十五条规定的国务院。" }
+          use_term identity.cabinetTerm as cabinet =>
+            { explanation := "指第八十五条规定的国务院。" }
       -- AI 层级原文：名词短语｜各部部长、各委员会主任
       | NOUN collect heads
         -- AI 层级原文：名词短语｜各部部长
         | NOUN
           | NOUN "各部" =>
-              use_term departmentResponsibility.ministryTerm =>
-                model ministry : OrgType := departmentResponsibility.ministry =>
-                  { explanation := "国务院各部。" }
+              use_term departmentResponsibility.ministryTerm as ministry =>
+                { explanation := "国务院各部。" }
           | NOUN "部长" =>
               model minister : (ClauseKey `office) := departmentResponsibility.ministerOffice =>
                 { explanation := "负责本部工作的首长。" }
@@ -46,9 +44,8 @@ formalized_article article90
         -- AI 层级原文：名词短语｜各委员会主任
         | NOUN .conj
           | NOUN "各委员会" =>
-              use_term departmentResponsibility.commissionTerm =>
-                model commission : OrgType := departmentResponsibility.commission =>
-                  { explanation := "国务院各委员会。" }
+              use_term departmentResponsibility.commissionTerm as commission =>
+                { explanation := "国务院各委员会。" }
           | NOUN "主任" =>
               model director : (ClauseKey `office) := departmentResponsibility.directorOffice =>
                 { explanation := "负责本委员会工作的首长。" }
@@ -149,17 +146,15 @@ formalized_article article90
     -- AI 层级原文：名词短语｜各部、各委员会
     | NOUN collect publishers
       | NOUN "各部" =>
-          use_term departmentResponsibility.ministryTerm =>
-            model ministry : OrgType := departmentResponsibility.ministry =>
-              { explanation := "国务院各部。" }
+          use_term departmentResponsibility.ministryTerm as ministry =>
+            { explanation := "国务院各部。" }
       | PUNCT "、",
         { explanation := "发文主体为两个部门类别。", value := .term publication.publishers }
       -- AI 层级原文：名词短语｜各委员会
       | NOUN .conj
         | NOUN "各委员会" =>
-            use_term departmentResponsibility.commissionTerm =>
-              model commission : OrgType := departmentResponsibility.commission =>
-                { explanation := "国务院各委员会。" }
+            use_term departmentResponsibility.commissionTerm as commission =>
+              { explanation := "国务院各委员会。" }
     -- AI 层级原文：动词短语｜根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章
     | VERB
       -- AI 层级原文：介词短语·修饰｜根据法律和国务院的行政法规、决定、命令
@@ -169,9 +164,8 @@ formalized_article article90
         -- AI 层级原文：名词短语｜法律和国务院的行政法规、决定、命令
         | NOUN
           | NOUN "法律" =>
-              use_term constitutionalSupremacy.nationalLawTerm =>
-                model statute := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "法律层级。" }
+              use_term constitutionalSupremacy.nationalLawTerm as statute =>
+                { explanation := "法律层级。" }
           | CCONJ "和",
             { explanation := "法律与国务院文书共同处于依据范围。", value := .term publication.statute }
           -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
@@ -179,9 +173,8 @@ formalized_article article90
             -- AI 层级原文：名词短语·修饰｜国务院的
             | NOUN .adjunction
               | PROPN "国务院" =>
-                  use_term identity.cabinetTerm =>
-                    model cabinet := identity.cabinet =>
-                      { explanation := "指第八十五条规定的国务院。" }
+                  use_term identity.cabinetTerm as cabinet =>
+                    { explanation := "指第八十五条规定的国务院。" }
               | PART "的",
                   { explanation := "后三类文书由国务院制定或发布。", value := .term publication.cabinet }
             | NOUN "行政法规" =>

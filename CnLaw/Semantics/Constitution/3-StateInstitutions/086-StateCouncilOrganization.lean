@@ -25,9 +25,8 @@ formalized_article article86
   -- AI 层级原文：句子｜国务院由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长。
   | S composition source 86 "1"
     | PROPN "国务院" =>
-        use_term identity.cabinetTerm =>
-          model cabinet := identity.cabinet =>
-            { explanation := "指第八十五条的国务院机关。" }
+        use_term identity.cabinetTerm as cabinet =>
+          { explanation := "指第八十五条的国务院机关。" }
     -- AI 层级原文：动词短语｜由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
     | VERB
       -- AI 层级原文：介词短语·修饰｜由下列人员
@@ -105,9 +104,8 @@ formalized_article article86
   -- AI 层级原文：句子｜国务院实行总理负责制。
   | S councilResponsibility source 86 "2"
     | PROPN "国务院" =>
-        use_term identity.cabinetTerm =>
-          model council := identity.cabinet =>
-            { explanation := "指第八十五条的国务院机关。" }
+        use_term identity.cabinetTerm as council =>
+          { explanation := "指第八十五条的国务院机关。" }
     -- AI 层级原文：动词短语｜实行总理负责制
     | VERB
       | VERB "实行" =>
@@ -177,9 +175,8 @@ formalized_article article86
       -- AI 层级原文：名词短语·修饰｜国务院的
       | NOUN .adjunction
         | PROPN "国务院" =>
-            use_term identity.cabinetTerm =>
-              model council := identity.cabinet =>
-                { explanation := "指第八十五条的国务院机关。" }
+            use_term identity.cabinetTerm as council =>
+              { explanation := "指第八十五条的国务院机关。" }
         | PART "的",
             { explanation := "保留事项属于国务院组织。", value := .term organizationReservation.council }
       | NOUN "组织" =>
@@ -192,9 +189,8 @@ formalized_article article86
         | ADP "由",
             { explanation := "明确要求法律规定。", value := .term organizationReservation.statute }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model statute := constitutionalSupremacy.nationalLaw =>
-                { explanation := "法律保留的规范层级。" }
+            use_term constitutionalSupremacy.nationalLawTerm as statute =>
+              { explanation := "法律保留的规范层级。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art86.prescribe"⟩ =>
             { explanation := "由法律规定国务院组织。" }

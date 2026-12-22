@@ -44,9 +44,8 @@ formalized_article article29
           model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
             { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。" }
       | NOUN "人民" =>
-          use_term popularSovereignty.peopleTerm =>
-            model holder := popularSovereignty.holder =>
-              { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
+          use_term popularSovereignty.peopleTerm as holder =>
+            { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
             model root_field belonging : (ObjectId × ObjectId) :=
@@ -112,9 +111,8 @@ formalized_article article29
           -- AI 层级原文：名词短语·修饰｜人民的
           | NOUN .adjunction
             | NOUN "人民" =>
-              use_term popularSovereignty.peopleTerm =>
-                model workers := popularSovereignty.holder =>
-                  { explanation := "和平劳动的主体。" }
+              use_term popularSovereignty.peopleTerm as workers =>
+                { explanation := "和平劳动的主体。" }
             | PART "的",
               { explanation := "人民限定和平劳动。", value := .term constitutionalMissions.workers }
           | ADJ "和平" =>
@@ -151,9 +149,8 @@ formalized_article article29
           | ADP "为",
             { explanation := "引出服务对象。", value := .term constitutionalMissions.beneficiaries }
           | NOUN "人民" =>
-              use_term popularSovereignty.peopleTerm =>
-                model beneficiaries := popularSovereignty.holder =>
-                  { explanation := "服务对象，区别于承担任务的武装力量。" }
+              use_term popularSovereignty.peopleTerm as beneficiaries =>
+                { explanation := "服务对象，区别于承担任务的武装力量。" }
         | VERB "服务" =>
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
               { explanation := "另列为人民服务；「努力」只限定这一项。" }

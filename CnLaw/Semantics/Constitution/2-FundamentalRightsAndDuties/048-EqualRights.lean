@@ -162,9 +162,8 @@ formalized_article article48
           -- AI 层级原文：名词短语·修饰｜妇女的
           | NOUN .adjunction
             | NOUN "妇女" =>
-                use_term equalLifeRights.womenTerm =>
-                  model protectedWomen := equalLifeRights.women =>
-                    { explanation := "保护对象与第一款权利主体相同。" }
+                use_term equalLifeRights.womenTerm as protectedWomen =>
+                  { explanation := "保护对象与第一款权利主体相同。" }
             | PART "的",
               { explanation := "权利和利益均属妇女。", value := .term stateEqualityMeasures.protectedWomen }
           -- AI 层级原文：名词短语｜权利和利益
@@ -268,9 +267,8 @@ formalized_article article48
         -- AI 层级原文：名词短语｜妇女干部
         | NOUN
           | NOUN "妇女" =>
-              use_term equalLifeRights.womenTerm =>
-                model cadreWomen := equalLifeRights.women =>
-                  { explanation := "与第一款妇女概念相同；这里限定干部。" }
+              use_term equalLifeRights.womenTerm as cadreWomen =>
+                { explanation := "与第一款妇女概念相同；这里限定干部。" }
           | NOUN "干部" =>
               model cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。" }

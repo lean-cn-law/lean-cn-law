@@ -33,9 +33,8 @@ formalized_article article55
             model protect := constitutionalMissions.protectCountry =>
               { explanation := "行为同第二十九条，在本款归于每一个公民。" }
         | NOUN "祖国" =>
-            use_term safeguardHomeland.homelandTerm =>
-              model homeland := safeguardHomeland.homeland =>
-                { explanation := "沿用第五十四条的祖国，不移用其维护行为。" }
+            use_term safeguardHomeland.homelandTerm as homeland =>
+              { explanation := "沿用第五十四条的祖国，不移用其维护行为。" }
       | PUNCT "、"
       -- AI 层级原文：动词短语｜抵抗侵略
       | VERB .conj
@@ -106,9 +105,8 @@ formalized_article article55
         | ADP "依照",
           { explanation := "法律依据覆盖服兵役与参加民兵组织。", value := .term legalService.law }
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm =>
-              model law := constitutionalSupremacy.nationalLaw =>
-                { explanation := "具体适用哪一规定须另行取证。" }
+            use_term constitutionalSupremacy.nationalLawTerm as law =>
+              { explanation := "具体适用哪一规定须另行取证。" }
       -- AI 层级原文：动词短语｜服兵役和参加民兵组织
       | VERB collect actions
         -- AI 层级原文：动词短语｜服兵役

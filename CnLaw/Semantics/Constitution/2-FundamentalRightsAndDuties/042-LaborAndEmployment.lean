@@ -115,9 +115,8 @@ formalized_article article42
           -- AI 层级原文：名词短语｜劳动保护
           | NOUN
             | NOUN "劳动" =>
-                use_term laborRights.laborTerm =>
-                  model protectedLabor := laborRights.labor =>
-                    { explanation := "与本条第一款劳动相连。" }
+                use_term laborRights.laborTerm as protectedLabor =>
+                  { explanation := "与本条第一款劳动相连。" }
             | NOUN "保护" =>
                 model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
                   { explanation := "劳动保护，不等同于改善所有工作条件。" }
@@ -130,9 +129,8 @@ formalized_article article42
           -- AI 层级原文：名词短语｜劳动条件
           | NOUN
             | NOUN "劳动" =>
-                use_term laborRights.laborTerm =>
-                  model conditionsLabor := laborRights.labor =>
-                    { explanation := "与第一款劳动同义。" }
+                use_term laborRights.laborTerm as conditionsLabor =>
+                  { explanation := "与第一款劳动同义。" }
             | NOUN "条件" =>
                 model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
                   { explanation := "这里是从事劳动的工作条件。" }
@@ -189,9 +187,8 @@ formalized_article article42
           -- AI 层级原文：名词短语｜劳动报酬
           | NOUN
             | NOUN "劳动" =>
-                use_term laborRights.laborTerm =>
-                  model rewardedLabor := laborRights.labor =>
-                    { explanation := "复用第一款劳动。" }
+                use_term laborRights.laborTerm as rewardedLabor =>
+                  { explanation := "复用第一款劳动。" }
             | NOUN "报酬" =>
                 model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
                   { explanation := "劳动报酬，独立于福利待遇。" }
@@ -222,9 +219,8 @@ formalized_article article42
   -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
   | S capableLabor source 42 "3"
     | NOUN "劳动" =>
-        use_term laborRights.laborTerm =>
-          model coveredLabor := laborRights.labor =>
-            { explanation := "复用第一款的劳动。" }
+        use_term laborRights.laborTerm as coveredLabor =>
+          { explanation := "复用第一款的劳动。" }
     | VERB "是" =>
         model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
           { explanation := "把劳动归为适格公民的职责。" }
@@ -245,9 +241,8 @@ formalized_article article42
             -- AI 层级原文：名词短语｜劳动能力
             | NOUN
               | NOUN "劳动" =>
-                  use_term laborRights.laborTerm =>
-                    model capacityLabor := laborRights.labor =>
-                      { explanation := "劳动是能力的具体领域。" }
+                  use_term laborRights.laborTerm as capacityLabor =>
+                    { explanation := "劳动是能力的具体领域。" }
               | NOUN "能力" =>
                   model capacity : ObjectId := ⟨"cn.constitution.art42.capacity"⟩ =>
                     { explanation := "劳动能力须依证据判断，不因国籍或年龄自动推出。" }
@@ -394,9 +389,8 @@ formalized_article article42
                 PropertyAttribution.mk =>
                   { explanation := "劳动属于同一劳动者。" }
         | NOUN "劳动" =>
-            use_term laborRights.laborTerm =>
-              model ownLabor := laborRights.labor =>
-                { explanation := "同一劳动概念。" }
+            use_term laborRights.laborTerm as ownLabor =>
+              { explanation := "同一劳动概念。" }
     | PUNCT "。"
   -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
   | S promoteAndReward source 42 "3"
@@ -414,9 +408,8 @@ formalized_article article42
             model socialism := stateNature.ideology =>
               { explanation := "限定劳动竞赛的性质。" }
         | NOUN "劳动" =>
-            use_term laborRights.laborTerm =>
-              model competitionLabor := laborRights.labor =>
-                { explanation := "指劳动领域。" }
+            use_term laborRights.laborTerm as competitionLabor =>
+              { explanation := "指劳动领域。" }
         | NOUN "竞赛" =>
             model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
               { explanation := "所提倡的活动。" }
@@ -476,9 +469,8 @@ formalized_article article42
             model voluntaryCharacter : ObjectId := ⟨"cn.constitution.art42.volunteerLabor"⟩ =>
               { explanation := "义务劳动是所倡导的活动名称，非本句的规范类型。" }
         | NOUN "劳动" =>
-            use_term laborRights.laborTerm =>
-              model volunteerLabor := laborRights.labor =>
-                { explanation := "此处为倡导从事的义务劳动。" }
+            use_term laborRights.laborTerm as volunteerLabor =>
+              { explanation := "此处为倡导从事的义务劳动。" }
       , { formalization := fun node =>
           model root_field encouragementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, actor, citizen) => scope.and ((actor promoteVolunteering.government).and citizen)
@@ -501,9 +493,8 @@ formalized_article article42
           -- AI 层级原文：名词短语·修饰｜就业前的
           | NOUN .adjunction
             | NOUN "就业" =>
-                use_term employmentMeasures.employmentTerm =>
-                  model employment := employmentMeasures.employment =>
-                    { explanation := "就业阶段的参照。" }
+                use_term employmentMeasures.employmentTerm as employment =>
+                  { explanation := "就业阶段的参照。" }
             | NOUN "前" =>
                 model beforeEmployment : ObjectId := ⟨"cn.constitution.art42.beforeEmployment"⟩ =>
                   { explanation := "核定该公民在所问时点尚处于就业前。" }
@@ -528,13 +519,11 @@ formalized_article article42
         -- AI 层级原文：名词短语｜劳动就业训练
         | NOUN
           | NOUN "劳动" =>
-              use_term laborRights.laborTerm =>
-                model trainingLabor := laborRights.labor =>
-                  { explanation := "第一款的劳动概念。" }
+              use_term laborRights.laborTerm as trainingLabor =>
+                { explanation := "第一款的劳动概念。" }
           | NOUN "就业" =>
-              use_term employmentMeasures.employmentTerm =>
-                model trainingEmployment := employmentMeasures.employment =>
-                  { explanation := "就业为训练目的。" }
+              use_term employmentMeasures.employmentTerm as trainingEmployment =>
+                { explanation := "就业为训练目的。" }
           | NOUN "训练" =>
               model training : ObjectId := ⟨"cn.constitution.art42.training"⟩ =>
                 { explanation := "劳动就业训练的行为。" }

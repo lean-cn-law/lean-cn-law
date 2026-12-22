@@ -104,9 +104,8 @@ formalized_article article5
           -- AI 层级原文：名词短语｜社会主义法制
           | NOUN export_term socialistLegalSystemTerm
             | NOUN "社会主义" =>
-                use_term stateNature.socialismTerm =>
-                  model socialist := stateNature.ideology =>
-                    { explanation := "复用社会主义术语；这里修饰法制而非国家目标。" }
+                use_term stateNature.socialismTerm as socialist =>
+                  { explanation := "复用社会主义术语；这里修饰法制而非国家目标。" }
             | NOUN "法制" =>
                 model institutionalSystem : ObjectId := ⟨"cn.constitution.art5.socialistLegalSystem"⟩ =>
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
@@ -406,9 +405,8 @@ formalized_article article5
         -- AI 层级原文：名词短语｜宪法和法律
         | NOUN
           | NOUN "宪法" =>
-              use_term constitutionalSupremacy.constitutionTerm =>
-                model root_field constitution : ObjectId := complianceDuty.constitution =>
-                  { explanation := "违反所涉法源之一。" }
+              use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+                { explanation := "违反所涉法源之一。" }
           | CCONJ "和" =>
               model violationSources : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                 Prod.mk =>

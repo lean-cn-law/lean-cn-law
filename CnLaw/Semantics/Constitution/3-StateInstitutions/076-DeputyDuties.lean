@@ -49,15 +49,13 @@ formalized_article article76
         -- AI 层级原文：名词短语｜宪法和法律
         | NOUN collect provisions
           | NOUN "宪法" =>
-              use_term constitutionalSupremacy.constitutionTerm =>
-                model constitution := constitutionalSupremacy.constitution =>
-                  { explanation := "沿用第五条的宪法。" }
+              use_term constitutionalSupremacy.constitutionTerm as constitution =>
+                { explanation := "沿用第五条的宪法。" }
           | CCONJ "和",
             { explanation := "共同限定遵守动作。", value := .term publicDuty.provisions }
           | NOUN "法律" .conj =>
-              use_term constitutionalSupremacy.nationalLawTerm =>
-                model statute := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "与宪法同受遵守义务支配。" }
+              use_term constitutionalSupremacy.nationalLawTerm as statute =>
+                { explanation := "与宪法同受遵守义务支配。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜保守国家秘密
       | VERB .conj
@@ -115,15 +113,13 @@ formalized_article article76
           -- AI 层级原文：名词短语·修饰｜宪法和法律
           | NOUN .adjunction collect implementationBasis
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm =>
-                  model applicableConstitution := constitutionalSupremacy.constitution =>
-                    { explanation := "沿用第五条的宪法。" }
+                use_term constitutionalSupremacy.constitutionTerm as applicableConstitution =>
+                  { explanation := "沿用第五条的宪法。" }
             | CCONJ "和",
               { explanation := "两类实施依据并列。", value := .term publicDuty.implementationBasis }
             | NOUN "法律" .conj =>
-                use_term constitutionalSupremacy.nationalLawTerm =>
-                  model applicableLaw := constitutionalSupremacy.nationalLaw =>
-                    { explanation := "协助实施也包括法律。" }
+                use_term constitutionalSupremacy.nationalLawTerm as applicableLaw =>
+                  { explanation := "协助实施也包括法律。" }
           | PART "的",
               { explanation := "宪法和法律均限定实施。", value := .term publicDuty.implementationBasis }
           | NOUN "实施" =>

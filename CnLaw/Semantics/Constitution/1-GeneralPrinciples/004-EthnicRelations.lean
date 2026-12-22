@@ -24,9 +24,8 @@ formalized_article article4
     -- AI 层级原文：名词短语｜中华人民共和国各民族
     | NOUN
       | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model root_field state : TemporalOrganization := stateNature.subject =>
-              { explanation := "复用第一条同一国家的标识；此处限定平等原则涉及的各民族。" }
+          use_term stateNature.prcTerm as root_field state =>
+            { explanation := "复用第一条同一国家的标识；此处限定平等原则涉及的各民族。" }
       -- AI 层级原文：名词短语｜各民族
       | NOUN
         | DET "各" =>
@@ -188,9 +187,8 @@ formalized_article article4
                 model root_field targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
             | NOUN "民族" condition_input =>
-                use_term ethnicEquality.communityTerm =>
-                  model root_field protectedCommunity : ObjectId := ethnicEquality.community =>
-                    { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
+                use_term ethnicEquality.communityTerm as root_field protectedCommunity =>
+                  { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
           | PART "的" =>
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
@@ -246,9 +244,8 @@ formalized_article article4
               -- AI 层级原文：名词短语｜民族团结
               | NOUN export_term ethnicUnityTerm
                 | NOUN "民族" =>
-                    use_term ethnicEquality.communityTerm =>
-                      model unityGroup := ethnicEquality.community =>
-                        { explanation := "限定本短语所涉及的民族群体。" }
+                    use_term ethnicEquality.communityTerm as unityGroup =>
+                      { explanation := "限定本短语所涉及的民族群体。" }
                 | NOUN "团结" =>
                     model unityHead := protectionAndRelations.unity =>
                       { explanation := "复用同条前句的团结关系。" }
@@ -266,9 +263,8 @@ formalized_article article4
               -- AI 层级原文：名词短语｜民族分裂
               | NOUN export_term ethnicDivisionTerm
                 | NOUN "民族" =>
-                    use_term ethnicEquality.communityTerm =>
-                      model divisionGroup := ethnicEquality.community =>
-                        { explanation := "限定本短语所涉及的民族群体。" }
+                    use_term ethnicEquality.communityTerm as divisionGroup =>
+                      { explanation := "限定本短语所涉及的民族群体。" }
                 | NOUN "分裂" =>
                     model divisionHead : ObjectId := ⟨"cn.constitution.art4.ethnicDivision"⟩ =>
                       { explanation := "指民族之间的分裂，不能从团结证据不足反推。" }
@@ -551,9 +547,8 @@ formalized_article article4
       -- AI 层级原文：名词短语｜民族自治地方
       | NOUN export_term autonomousAreasTerm
         | NOUN "民族" =>
-            use_term ethnicEquality.communityTerm =>
-              model areaCommunity := ethnicEquality.community =>
-                { explanation := "民族限定本短语的自治类别，不直接认定某群体或其成员。" }
+            use_term ethnicEquality.communityTerm as areaCommunity =>
+              { explanation := "民族限定本短语的自治类别，不直接认定某群体或其成员。" }
         | NOUN "自治" =>
             use_term regionalAutonomy.regionalAutonomyTerm =>
               model areaSystem := regionalAutonomy.autonomy =>
@@ -578,9 +573,8 @@ formalized_article article4
       -- AI 层级原文：名词短语｜中华人民共和国不可分离的部分
       | NOUN
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model root_field state : TemporalOrganization := stateNature.subject =>
-                { explanation := "整体是中华人民共和国，不是具体自治机关或上一级行政区。" }
+            use_term stateNature.prcTerm as root_field state =>
+              { explanation := "整体是中华人民共和国，不是具体自治机关或上一级行政区。" }
         -- AI 层级原文：形容词短语·修饰｜不可分离的
         | ADJ .adjunction
           -- AI 层级原文：形容词短语｜不可分离
@@ -632,9 +626,8 @@ formalized_article article4
           model holderScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "两项自由的共同主体范围均为各民族。" }
       | NOUN "民族" =>
-          use_term ethnicEquality.communityTerm =>
-            model root_field holders : ObjectId := ethnicEquality.community =>
-              { explanation := "两项自由共用各民族作为主体，不限于第一、二款所称少数民族。" }
+          use_term ethnicEquality.communityTerm as root_field holders =>
+            { explanation := "两项自由共用各民族作为主体，不限于第一、二款所称少数民族。" }
     -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由
     | VERB
       -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由

@@ -65,9 +65,8 @@ formalized_article article73
                 model memberBody := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "组成人员" =>
-              use_term proposal.committeeMemberTerm =>
-                model member := proposal.member =>
-                  { explanation := "承接第七十二条的常委会组成人员。" }
+              use_term proposal.committeeMemberTerm as member =>
+                { explanation := "承接第七十二条的常委会组成人员。" }
         -- AI 层级原文：介词短语·修饰｜在常务委员会开会期间
         | ADP .adjunction
           | ADP "在",

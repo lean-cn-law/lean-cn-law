@@ -72,9 +72,8 @@ formalized_article article52
                         model everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
                           { explanation := "沿用第四条各民族的全称范围，不限少数民族。" }
                     | NOUN "民族" =>
-                        use_term ethnicEquality.communityTerm =>
-                          model community := ethnicEquality.community =>
-                            { explanation := "第四条各民族的同一群体概念。" }
+                        use_term ethnicEquality.communityTerm as community =>
+                          { explanation := "第四条各民族的同一群体概念。" }
                 | NOUN "团结" =>
                     model solidarity := ethnicConductBans.unityTarget =>
                       { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。" }

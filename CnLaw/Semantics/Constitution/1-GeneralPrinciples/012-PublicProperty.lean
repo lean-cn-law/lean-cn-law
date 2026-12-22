@@ -22,9 +22,8 @@ formalized_article article12
       -- AI 层级原文：名词短语·修饰｜社会主义的
       | NOUN .adjunction
         | NOUN "社会主义" =>
-            use_term stateNature.socialismTerm =>
-              model publicIdeology := stateNature.ideology =>
-                { explanation := "修饰公共财产，不单以政治制度推定具体财产权属。" }
+            use_term stateNature.socialismTerm as publicIdeology =>
+              { explanation := "修饰公共财产，不单以政治制度推定具体财产权属。" }
         | PART "的" =>
             model socialistScope :
               (ObjectId → ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
@@ -95,9 +94,8 @@ formalized_article article12
         -- AI 层级原文：名词短语·修饰｜社会主义的
         | NOUN .adjunction
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model protectedIdeology := stateNature.ideology =>
-                  { explanation := "承接第一款的法定修饰范围。" }
+              use_term stateNature.socialismTerm as protectedIdeology =>
+                { explanation := "承接第一款的法定修饰范围。" }
           | PART "的",
               { explanation := "与首款同一修饰关系。", value := .term inviolability.socialistScope }
         -- AI 层级原文：名词短语｜公共财产

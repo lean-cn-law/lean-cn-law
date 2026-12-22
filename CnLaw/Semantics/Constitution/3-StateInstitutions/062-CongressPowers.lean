@@ -59,9 +59,8 @@ formalized_article article62
                 model amendment : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.amendConstitution"⟩⟩ =>
                   { explanation := "修改宪法，程序按第六十四条另核。" }
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm =>
-                  model constitution := constitutionalSupremacy.constitution =>
-                    { explanation := "修改的对象为宪法。" }
+                use_term constitutionalSupremacy.constitutionTerm as constitution =>
+                  { explanation := "修改的对象为宪法。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（二）监督宪法的实施；
         | VERB source 62 "1[1].2"
@@ -76,9 +75,8 @@ formalized_article article62
               -- AI 层级原文：名词短语·修饰｜宪法的
               | NOUN .adjunction
                 | NOUN "宪法" =>
-                    use_term constitutionalSupremacy.constitutionTerm =>
-                      model oversightConstitution := constitutionalSupremacy.constitution =>
-                        { explanation := "实施所指的法源。" }
+                    use_term constitutionalSupremacy.constitutionTerm as oversightConstitution =>
+                      { explanation := "实施所指的法源。" }
                 | PART "的"
               | NOUN "实施" =>
                   model implementation : ObjectId := ⟨"cn.constitution.art62.constitutionalImplementation"⟩ =>
@@ -129,9 +127,8 @@ formalized_article article62
                     model basicLawRestriction : ObjectId := ⟨"cn.constitution.art62.basicLawRestriction"⟩ =>
                       { explanation := "限定本项制定和修改的法律类别，适用于所有列出的领域。" }
                 | NOUN "法律" =>
-                    use_term constitutionalSupremacy.nationalLawTerm =>
-                      model basicLawCategory := constitutionalSupremacy.nationalLaw =>
-                        { explanation := "共同中心语中的法律，区别于行政法规与地方性法规。" }
+                    use_term constitutionalSupremacy.nationalLawTerm as basicLawCategory =>
+                      { explanation := "共同中心语中的法律，区别于行政法规与地方性法规。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（四）选举中华人民共和国主席、副主席；
         | VERB source 62 "1[1].4"

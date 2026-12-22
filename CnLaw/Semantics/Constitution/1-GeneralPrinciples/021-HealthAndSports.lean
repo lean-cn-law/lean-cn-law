@@ -236,9 +236,8 @@ formalized_article article21
         -- AI 层级原文：名词短语｜人民健康
         | NOUN
           | NOUN "人民" =>
-              use_term popularSovereignty.peopleTerm =>
-                model people := popularSovereignty.holder =>
-                  { explanation := "人民是健康的主体，国家是履行职责的主体。" }
+              use_term popularSovereignty.peopleTerm as people =>
+                { explanation := "人民是健康的主体，国家是履行职责的主体。" }
           | NOUN "健康" =>
               model publicHealth : ObjectId := ⟨"cn.constitution.art21.publicHealth"⟩ =>
                 { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
@@ -319,9 +318,8 @@ formalized_article article21
         -- AI 层级原文：名词短语｜人民体质
         | NOUN
           | NOUN "人民" =>
-              use_term popularSovereignty.peopleTerm =>
-                model people := popularSovereignty.holder =>
-                  { explanation := "人民是体质的主体，国家是履行职责的主体。" }
+              use_term popularSovereignty.peopleTerm as people =>
+                { explanation := "人民是体质的主体，国家是履行职责的主体。" }
           | NOUN "体质" =>
               model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
                 { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }

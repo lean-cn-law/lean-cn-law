@@ -257,21 +257,18 @@ formalized_article article41
         -- AI 层级原文：名词短语｜申诉、控告或者检举
         | NOUN collect petitions
           | NOUN "申诉" =>
-              use_term oversight.appealTerm =>
-                model petitionAppeal := oversight.appeal =>
-                  { explanation := "所列提交方式之一，分别判断。" }
+              use_term oversight.appealTerm as petitionAppeal =>
+                { explanation := "所列提交方式之一，分别判断。" }
           | PUNCT "、"
           | NOUN "控告" =>
-              use_term oversight.accusationTerm =>
-                model petitionAccusation := oversight.accusation =>
-                  { explanation := "所列提交方式之一，分别判断。" }
+              use_term oversight.accusationTerm as petitionAccusation =>
+                { explanation := "所列提交方式之一，分别判断。" }
           | CCONJ "或者" =>
               model anySubmission := FactStatus.any =>
                 { explanation := "三种事项任一项已提交即可，不要求三项齐备。" }
           | NOUN "检举" =>
-              use_term oversight.reportTerm =>
-                model petitionReport := oversight.report =>
-                  { explanation := "所列提交方式之一，分别判断。" }
+              use_term oversight.reportTerm as petitionReport =>
+                { explanation := "所列提交方式之一，分别判断。" }
     | PUNCT "，"
     -- AI 层级原文：名词短语｜有关国家机关
     | NOUN
@@ -429,9 +426,8 @@ formalized_article article41
             -- AI 层级原文：名词短语｜法律规定
             | NOUN
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm =>
-                    model law := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "适用法律另核。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as law =>
+                    { explanation := "适用法律另核。" }
               | VERB "规定" =>
                   model rule : ObjectId := ⟨"cn.constitution.art41.rule"⟩ =>
                     { explanation := "核对赔偿适用的法律规定。" }

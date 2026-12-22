@@ -104,9 +104,8 @@ formalized_article article3
         -- AI 层级原文：名词短语·修饰｜地方各级
         | NOUN .adjunction
           | NOUN "地方" =>
-              use_term powerOrgans.localLevelTerm =>
-                model representativeLocalLevel := powerOrgans.localLevel =>
-                  { explanation := "复用第二条的地方层级。" }
+              use_term powerOrgans.localLevelTerm as representativeLocalLevel =>
+                { explanation := "复用第二条的地方层级。" }
           -- AI 层级原文：名词短语｜各级
           | NOUN
             | DET "各" =>
@@ -178,9 +177,8 @@ formalized_article article3
               PropertyAttribution.mk =>
               { explanation := "人民是监督方，人大这一侧是受监督方。" }
         | NOUN "人民" =>
-            use_term popularSovereignty.peopleTerm =>
-              model supervisingPeople := representativeOrigin.people =>
-                { explanation := "这里的「人民」仍指前一谓语所及的人民，是本分句监督的主体。" }
+            use_term popularSovereignty.peopleTerm as supervisingPeople =>
+              { explanation := "这里的「人民」仍指前一谓语所及的人民，是本分句监督的主体。" }
         | VERB "监督" =>
             model root_field supervision : ObjectId :=
               ⟨"cn.constitution.art3.supervisedByPeople"⟩ =>
@@ -291,14 +289,12 @@ formalized_article article3
                       { explanation := "中央是职权划分的一端，不是某个具名中央机关。" }
                 | CCONJ "和"
                 | NOUN "地方" .conj =>
-                    use_term powerOrgans.localLevelTerm =>
-                      model localTier := powerOrgans.localLevel =>
-                        { explanation := "复用第二条的地方层级；这里作为职权划分与中央相对的一端。" }
+                    use_term powerOrgans.localLevelTerm as localTier =>
+                      { explanation := "复用第二条的地方层级；这里作为职权划分与中央相对的一端。" }
               | PART "的"
             | NOUN "国家机构" =>
-                use_term democraticCentralism.stateOrganTerm =>
-                  model organsInDivision := democraticCentralism.organs =>
-                    { explanation := "沿用第一款的国家机构类别；上层分别限定中央与地方。" }
+                use_term democraticCentralism.stateOrganTerm as organsInDivision =>
+                  { explanation := "沿用第一款的国家机构类别；上层分别限定中央与地方。" }
             , { description := "「中央和地方」共同限定「国家机构」，是职权划分所涉的两端，而非两个割裂的句子。"
                 formalization := fun node =>
                   model root_field centralLocalOrgans : ObjectId :=

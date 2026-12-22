@@ -141,7 +141,7 @@ formalized_article modifierExample retained_from .enacted2020 where
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN collect alternatives
-      | NOUN "A" =>
+      | NOUN "A" export_term firstTerm =>
           model a : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | PUNCT "/"
       | NOUN "B" =>
@@ -152,6 +152,20 @@ formalized_article implicitCollection retained_from .enacted2020 where
           model c : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Third." }
 
 #guard choices.alternatives == [choices.a, choices.b, choices.c]
+
+formalized_article reusedCollection retained_from .enacted2020 where
+  | S repeated source 9 "1"
+    | NOUN collect members
+      | NOUN "A" =>
+          use_term choices.firstTerm as localA => { explanation := "Reused here." }
+      | CCONJ "+"
+      | NOUN "B" =>
+          model localB : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+example : repeated.localA = choices.a := rfl
+#guard repeated.members == [choices.a, choices.b]
+#guard repeated.components.any (fun w => w.text == "A" && w.explanation == "Reused here.")
+#guard repeated.members != [choices.b, choices.a]
 
 open Lean in
 run_cmd do

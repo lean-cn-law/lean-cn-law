@@ -22,9 +22,8 @@ formalized_article article92
   -- AI 层级原文：句子｜国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。
   | S accountability source 92 "1"
     | PROPN "国务院" =>
-        use_term identity.cabinetTerm =>
-          model cabinet := identity.cabinet =>
-            { explanation := "指第八十五条规定的国务院。" }
+        use_term identity.cabinetTerm as cabinet =>
+          { explanation := "指第八十五条规定的国务院。" }
     -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
     | VERB
       -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作

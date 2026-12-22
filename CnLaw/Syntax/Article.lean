@@ -2808,6 +2808,21 @@ private def hasWordReviewValue (fields : TSyntaxArray ``Lean.Parser.Term.structI
     if head.isIdent then head.getId.eraseMacroScopes.getRoot == `value
     else head.isNatLit? == some 4  -- SourceComponent.value is the fourth field.
 
+/-- A word alias with review fields uses the unique exported value. A phrase
+continuation or an explicit choice of readings belongs to bindModelPhrases. -/
+private def namedTermWord? (tree : Syntax) (scope : Option (TSyntax `term)) :
+    MacroM (Option Syntax) := do
+  unless tree.isOfKind `CnLaw.Syntax.articleUseModel do return none
+  let `(use_term $termName:ident as $[$role:articleNodeRole]? $name:ident => $render:term) :=
+    (⟨tree⟩ : TSyntax `term) | return none
+  let `({ $fields:structInstField,* }) := render | return none
+  if hasWordReviewValue fields.getElems then
+    Macro.throwErrorAt render "use_term supplies the node value"
+  let editions ← reuseEditionEvidence scope tree
+  let value ← `(Terminology.ExportedModel.reuse $(modelExportName termName) $editions (by decide))
+  let model ← lowerNodeModel (← `(model $[$role:articleNodeRole]? $name:ident := $value => $render))
+  return some (← `(use_term $termName => $model)).raw
+
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
@@ -2831,17 +2846,8 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
       ({ text := $spelling, category := "", value := .term $value, $fields,* } :
         CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
     return (node.raw, words)
-  if let `(use_term $termName:ident as $role:articleNodeRole $name:ident => $render:term) :=
-      (⟨tree⟩ : TSyntax `term) then
-    let `({ $fields:structInstField,* }) := render |
-      Macro.throwErrorAt render "expected review fields; use_term supplies the node value"
-    if hasWordReviewValue fields.getElems then
-      Macro.throwErrorAt render "use_term supplies the node value"
-    let editions ← reuseEditionEvidence scope tree
-    let value ← `(Terminology.ExportedModel.reuse $(modelExportName termName) $editions (by decide))
-    let model := markWordModel (← `(model $role $name : (type_of% $value) := $value => $render))
-    let lowered ← `(use_term $termName => $model)
-    return ← lowerNamedModelWords mapping lowered.raw words ownedSpelling scope
+  if let some lowered ← namedTermWord? tree scope then
+    return ← lowerNamedModelWords mapping lowered words ownedSpelling scope
   if let `(owned_organization_word% $text:str in $body:term) := (⟨tree⟩ : TSyntax `term) then
     return ← lowerNamedModelWords mapping body.raw words (some text) scope
   if let `(export_term $name:ident => $body:term) := (⟨tree⟩ : TSyntax `term) then
@@ -4055,6 +4061,20 @@ private partial def lowerLexicalModelTerms (s : Syntax) : MacroM Syntax := do
     return .node info kind (← children.mapM lowerLexicalModelTerms)
   | _ => pure s
 
+/-- Derive the same named word before computing anchors, lists or condition
+inputs. Only the lexical node owns the alias; phrase interpretations remain
+with the competition selector. -/
+private def resolveTermWords (children : TSyntaxArray `articleIndentedLine)
+    (scope : TSyntax `term) : MacroM (TSyntaxArray `articleIndentedLine) :=
+  children.mapM fun child => do
+    let raw ← child.raw.rewriteBottomUpM fun leaf => do
+      unless leaf.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
+          leaf.isOfKind `CnLaw.Syntax.articleWindowedLeaf do return leaf
+      let some render := leaf.getArgs.back? | return leaf
+      let some model ← namedTermWord? render (some scope) | return leaf
+      return leaf.setArg (leaf.getNumArgs - 1) model
+    return ⟨raw⟩
+
 private def normalizeLexicalLine (s : Syntax) : MacroM Syntax := do
   if s.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
       s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
@@ -4839,6 +4859,8 @@ macro_rules
                 pure (← retainedEditionsTerm family windows first last, family)
               | _ => Macro.throwErrorAt scope "unsupported sentence edition scope"
           if reviewFamily.isNone then reviewFamily := some family
+          let termScope ← `(Terminology.editionRefs $family $editions)
+          let children ← resolveTermWords children termScope
           let defaults ← `(({ family := $family, windows := $windows } : CnLaw.Edition.ArticleDefaults _))
           let mut selected := #[]
           let mut prepared := children
@@ -4869,7 +4891,6 @@ macro_rules
                 pure ⟨← relationAnchors group.members child.raw⟩
           let rows ← prepared.mapM (lowerRetainedLine inlineModel defaults editions)
           let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
-          let termScope ← `(Terminology.editionRefs $family $editions)
           let (assembled, words) ← lowerNamedModelWords mapping.getId
             (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
           let mut seen : NameSet := {}
@@ -4989,7 +5010,7 @@ macro_rules
             ArticleSentence.checkProjectedModels $editions
               (fun edition => (($retainedSyntax edition).join).map ClauseTree.layout) $view))
           continue
-      let (mapping, reading, evidence, editionScope, tree, declaredAddress) ←
+      let (mapping, reading, evidence, editions, family, tree, declaredAddress) ←
         match (⟨authoredItem.raw⟩ : TSyntax `loweredArticleSentence) with
         | `(loweredArticleSentence| | S $mapping:ident source $edition:term $article:num $paragraph:articleSourceParagraph
             $[$editionScope:articleEditionScope]? $children:articleIndentedLine*) => do
@@ -5002,6 +5023,15 @@ macro_rules
             Macro.throwErrorAt authoredItem "compact source requires explicit original words"
           let quotation := quote text
           let reading := mkIdentFrom mapping (mapping.getId.str "reading")
+          let editions ← match editionScope with
+            | some scope =>
+              let `(articleEditionScope| retained_from $first:term $[through $last:term]?) := scope |
+                Macro.throwErrorAt scope "unsupported sentence edition scope"
+              let some (_, windows) := articleWindows |
+                Macro.throwErrorAt scope "a sentence's retained_from requires the article's registered edition family"
+              retainedEditionsTerm family windows first last
+            | none => pure (⟨declared.raw⟩ : TSyntax `term)
+          let children ← resolveTermWords children (← `(Terminology.editionRefs $family $editions))
           let native ← children.mapIdxM (fun index child =>
             lowerIndentedLine child mapping.getId (path := .num `inheritedRelation index))
           let (number, path, declared) ← if inheritedFixed then do
@@ -5025,22 +5055,9 @@ macro_rules
             { source := CnLaw.Edition.Family.source $family $edition $number $path $quotation
               methods := [.literal], conclusion := $quotation
               scopeNote := "逐处的解释、适用条件和证明见对应句法节点。" })
-          pure (mapping, reading, evidence, editionScope, ← `(ltree% [S $native*]), declared)
+          pure (mapping, reading, evidence, editions, family, ← `(ltree% [S $native*]), declared)
         | _ => Macro.throwErrorAt authoredItem "expected a sentence with a source"
       let component ← `(CnLaw.LegalModel.ReviewTypeBinding)
-      let (editions, family) ← match editionScope with
-        | some scope =>
-          match scope with
-          | `(articleEditionScope| retained_from $first:term $[through $last:term]?) =>
-            let some (family, windows) := articleWindows |
-              Macro.throwErrorAt scope "a sentence's retained_from requires the article's registered edition family"
-            let editions ← retainedEditionsTerm family windows first last
-            pure (editions, family)
-          | _ => Macro.throwErrorAt scope "unsupported sentence edition scope"
-        | none =>
-          let some family := retainedFamily |
-            Macro.throwErrorAt authoredItem "specify the retained editions on the article or this sentence"
-          pure ((⟨declared.raw⟩ : TSyntax `term), family)
       if reviewFamily.isNone then reviewFamily := some family
       -- AI: Allocate a stable history name when this sentence's tree owns it.
       let history := mkIdentFrom mapping (mapping.getId.appendAfter "History")

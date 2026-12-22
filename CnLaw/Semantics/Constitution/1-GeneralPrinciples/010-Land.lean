@@ -96,9 +96,8 @@ formalized_article article10
                 FactStatus.and =>
                 { explanation := "两类区位共同修饰土地，另需确认客体属于土地。" }
         | NOUN "土地" =>
-            use_term urbanLand.landTerm =>
-              model root_field ruralLand : ObjectId := urbanLand.land =>
-                { explanation := "复用前款的土地客体；此处另有相应的地域和权属条件。" }
+            use_term urbanLand.landTerm as root_field ruralLand =>
+              { explanation := "复用前款的土地客体；此处另有相应的地域和权属条件。" }
       | PUNCT "，"
       -- AI 层级原文：介词短语·修饰｜除由法律规定属于国家所有的以外
       | ADP .adjunction
@@ -208,14 +207,12 @@ formalized_article article10
         -- AI 层级原文：名词短语｜自留地、自留山
         | NOUN .conj
           | NOUN "自留地" =>
-              use_term boundedRuralRights.retainedPlotTerm =>
-                model root_field reservedPlot : ObjectId := boundedRuralRights.land =>
-                  { explanation := "复用第八条的资源术语；这里说明归属而非经营权。" }
+              use_term boundedRuralRights.retainedPlotTerm as root_field reservedPlot =>
+                { explanation := "复用第八条的资源术语；这里说明归属而非经营权。" }
           | PUNCT "、"
           | NOUN "自留山" .conj =>
-              use_term boundedRuralRights.retainedHillTerm =>
-                model root_field reservedHill : ObjectId := boundedRuralRights.hill =>
-                  { explanation := "复用第八条的资源术语；这里说明归属而非经营权。" }
+              use_term boundedRuralRights.retainedHillTerm as root_field reservedHill =>
+                { explanation := "复用第八条的资源术语；这里说明归属而非经营权。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜也属于集体所有
       | VERB
@@ -331,9 +328,8 @@ formalized_article article10
               (fun object => object == urbanLand.land) =>
               { explanation := "把本款所列取得方式限定于土地，排除下一款的使用权。" }
         | NOUN "土地" =>
-            use_term urbanLand.landTerm =>
-              model land := urbanLand.land =>
-                { explanation := "征收或征用的客体是土地，不把客体身份本身当成权力依据。" }
+            use_term urbanLand.landTerm as land =>
+              { explanation := "征收或征用的客体是土地，不把客体身份本身当成权力依据。" }
       -- AI 层级原文：动词短语｜实行征用
       | VERB
         | VERB "实行" =>
@@ -472,9 +468,8 @@ formalized_article article10
               model transfer : ObjectId := ⟨"cn.constitution.art10.transferLand"⟩ =>
                   { explanation := "须与同层违法限定一起核对。" }
       | NOUN "土地" =>
-          use_term urbanLand.landTerm =>
-            model objectLand := urbanLand.land =>
-                { explanation := "上述行为共同指向土地；不把所有权、使用权和土地本体混为一谈。" }
+          use_term urbanLand.landTerm as objectLand =>
+            { explanation := "上述行为共同指向土地；不把所有权、使用权和土地本体混为一谈。" }
     | PUNCT "。"
 
   -- AI 层级原文：句子｜土地的使用权可以依照法律的规定转让。
@@ -484,9 +479,8 @@ formalized_article article10
       -- AI 层级原文：名词短语·修饰｜土地的
       | NOUN .adjunction
         | NOUN "土地" =>
-            use_term urbanLand.landTerm =>
-              model landObject := urbanLand.land =>
-                { explanation := "复用土地术语，但在这里限定使用权的客体。" }
+            use_term urbanLand.landTerm as landObject =>
+              { explanation := "复用土地术语，但在这里限定使用权的客体。" }
         | PART "的" =>
             model useOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               (fun parcel action right => ⟨right, (parcel, action)⟩) =>
@@ -571,9 +565,8 @@ formalized_article article10
             model root_field uses : ObjectId := ⟨"cn.constitution.art10.usesLand"⟩ =>
               { explanation := "先核实际使用关系，不以土地所有权代替。" }
         | NOUN "土地" =>
-            use_term urbanLand.landTerm =>
-              model root_field parcel : ObjectId := urbanLand.land =>
-                { explanation := "使用活动所指客体沿用本条土地对象。" }
+            use_term urbanLand.landTerm as root_field parcel =>
+              { explanation := "使用活动所指客体沿用本条土地对象。" }
         | PART "的" =>
             model userScope : (FactStatus → FactStatus → FactStatus) :=
               FactStatus.and =>
@@ -610,9 +603,8 @@ formalized_article article10
           model root_field useAction : ObjectId := ⟨"cn.constitution.art10.utilizeLand"⟩ =>
             { explanation := "义务所约束的是实际利用行为，不改变土地归属。" }
       | NOUN "土地" =>
-          use_term urbanLand.landTerm =>
-            model root_field dutyParcel : ObjectId := urbanLand.land =>
-              { explanation := "合理利用的对象是前面的同一类土地。" }
+          use_term urbanLand.landTerm as root_field dutyParcel =>
+            { explanation := "合理利用的对象是前面的同一类土地。" }
       , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。",
           formalization := fun node =>
             model root_field rule :

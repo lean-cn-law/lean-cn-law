@@ -228,9 +228,8 @@ formalized_article article27
             -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN .adjunction
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model supporters := popularSovereignty.holder =>
-                      { explanation := "支持的来源。" }
+                  use_term popularSovereignty.peopleTerm as supporters =>
+                    { explanation := "支持的来源。" }
               | PART "的",
                 { explanation := "支持来自人民。", value := .term serveAndAnswer.support }
             | NOUN "支持" =>
@@ -252,9 +251,8 @@ formalized_article article27
               | ADP "同",
                 { explanation := "联系的另一方是人民。", value := .term serveAndAnswer.contact }
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model contactPeople := popularSovereignty.holder =>
-                      { explanation := "联系的另一方。" }
+                  use_term popularSovereignty.peopleTerm as contactPeople =>
+                    { explanation := "联系的另一方。" }
               | PART "的",
                 { explanation := "同人民限定密切联系。", value := .term serveAndAnswer.contact }
             | ADJ "密切" =>
@@ -274,9 +272,8 @@ formalized_article article27
             -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN .adjunction
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model speakers := popularSovereignty.holder =>
-                      { explanation := "意见和建议的提出者。" }
+                  use_term popularSovereignty.peopleTerm as speakers =>
+                    { explanation := "意见和建议的提出者。" }
               | PART "的",
                 { explanation := "意见和建议都来自人民。", value := .term serveAndAnswer.feedback }
             -- AI 层级原文：名词短语｜意见和建议
@@ -299,9 +296,8 @@ formalized_article article27
             -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN .adjunction
               | NOUN "人民" =>
-                  use_term popularSovereignty.peopleTerm =>
-                    model supervisors := popularSovereignty.holder =>
-                      { explanation := "监督的主体。" }
+                  use_term popularSovereignty.peopleTerm as supervisors =>
+                    { explanation := "监督的主体。" }
               | PART "的",
                 { explanation := "监督来自人民。", value := .term serveAndAnswer.supervision }
             | NOUN "监督" =>
@@ -318,9 +314,8 @@ formalized_article article27
             | ADP "为",
               { explanation := "为人民服务。", value := .term popularSovereignty.holder }
             | NOUN "人民" =>
-                use_term popularSovereignty.peopleTerm =>
-                  model beneficiaries := popularSovereignty.holder =>
-                    { explanation := "服务对象。" }
+                use_term popularSovereignty.peopleTerm as beneficiaries =>
+                  { explanation := "服务对象。" }
           | VERB "服务" =>
               model servePeople : ObjectId := ⟨"cn.constitution.art27.servePeople"⟩ =>
                 { explanation := "努力限定服务方式，不预断结果。" }

@@ -40,9 +40,8 @@ formalized_article article22
                   | ADP "为",
                       { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
                   | NOUN "人民" =>
-                      use_term popularSovereignty.peopleTerm =>
-                        model people := popularSovereignty.holder =>
-                          { explanation := "服务面向人民，人民不代替发展事业的国家。" }
+                      use_term popularSovereignty.peopleTerm as people =>
+                        { explanation := "服务面向人民，人民不代替发展事业的国家。" }
                 | VERB "服务" =>
                     model peopleService : ObjectId := ⟨"cn.constitution.art22.peopleService"⟩ =>
                       { explanation := "面向人民的服务目标。" }
