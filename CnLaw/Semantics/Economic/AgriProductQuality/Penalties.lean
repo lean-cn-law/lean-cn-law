@@ -1060,7 +1060,7 @@ example :
     "有下列情形之一的农产品，不得销售。" "对应第36条第1款统领句禁止销售规范。" [.art36p1ProhibitedSaleLead]
 
 @[legal_model] def art36p1LeadMap : LegalModel.EnumerationMapping art36p1LeadScope :=
-  art36p1LeadScope.mapSingle "有下列情形之一的农产品，不得销售"
+  art36p1LeadScope.mapSingleExplicit "有下列情形之一的农产品，不得销售" [.art36p1ProhibitedSaleLead]
 
 @[norm_projection] def art36p1LeadProj : LegalModel.EnumerationProjection art36p1LeadScope :=
   art36p1LeadMap.statement .prohibition "任何单位和个人"
@@ -1073,42 +1073,43 @@ example :
     "（一）含有国家禁止使用的农药、兽药或者其他化合物；").literalModel
     "第36条第1款第（一）项。" "对应第36条第1款第（一）项。" [.bannedChemical]
 @[legal_model] def art36Item1Map : LegalModel.EnumerationMapping art36Item1Scope :=
-  art36Item1Scope.mapSingle "含有国家禁止使用的农药、兽药或者其他化合物"
+  art36Item1Scope.mapSingleExplicit "含有国家禁止使用的农药、兽药或者其他化合物" [.bannedChemical]
 
 @[legal_model] def art36Item2Scope : LegalModel (List ProhibitedSaleGround) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "1.2"
     "（二）农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准；").literalModel
     "第36条第1款第（二）项。" "对应第36条第1款第（二）项。" [.excessResidueOrHeavyMetal]
 @[legal_model] def art36Item2Map : LegalModel.EnumerationMapping art36Item2Scope :=
-  art36Item2Scope.mapSingle "农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准"
+  art36Item2Scope.mapSingleExplicit "农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准" [.excessResidueOrHeavyMetal]
 
 @[legal_model] def art36Item3Scope : LegalModel (List ProhibitedSaleGround) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "1.3"
     "（三）含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准；").literalModel
     "第36条第1款第（三）项。" "对应第36条第1款第（三）项。" [.pathogenOrToxin]
 @[legal_model] def art36Item3Map : LegalModel.EnumerationMapping art36Item3Scope :=
-  art36Item3Scope.mapSingle "含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准"
+  art36Item3Scope.mapSingleExplicit "含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准" [.pathogenOrToxin]
 
 @[legal_model] def art36Item4Scope : LegalModel (List ProhibitedSaleGround) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "1.4"
     "（四）未按照国家有关强制性标准以及其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准以及其他质量安全规定；").literalModel
     "第36条第1款第（四）项。" "对应第36条第1款第（四）项。" [.preservativeAdditivePackaging]
 @[legal_model] def art36Item4Map : LegalModel.EnumerationMapping art36Item4Scope :=
-  art36Item4Scope.mapSingle "未按照国家有关强制性标准以及其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准以及其他质量安全规定"
+  art36Item4Scope.mapSingleExplicit "未按照国家有关强制性标准以及其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准以及其他质量安全规定"
+  [.preservativeAdditivePackaging]
 
 @[legal_model] def art36Item5Scope : LegalModel (List ProhibitedSaleGround) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "1.5"
     "（五）病死、毒死或者死因不明的动物及其产品；").literalModel
     "第36条第1款第（五）项。" "对应第36条第1款第（五）项。" [.deadOrUnknownCauseAnimal]
 @[legal_model] def art36Item5Map : LegalModel.EnumerationMapping art36Item5Scope :=
-  art36Item5Scope.mapSingle "病死、毒死或者死因不明的动物及其产品"
+  art36Item5Scope.mapSingleExplicit "病死、毒死或者死因不明的动物及其产品" [.deadOrUnknownCauseAnimal]
 
 @[legal_model] def art36Item6Scope : LegalModel (List ProhibitedSaleGround) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "1.6"
     "（六）其他不符合农产品质量安全标准的情形。").literalModel
     "第36条第1款第（六）项。" "对应第36条第1款第（六）项。" [.otherNonCompliantStandard]
 @[legal_model] def art36Item6Map : LegalModel.EnumerationMapping art36Item6Scope :=
-  art36Item6Scope.mapSingle "其他不符合农产品质量安全标准的情形"
+  art36Item6Scope.mapSingleExplicit "其他不符合农产品质量安全标准的情形" [.otherNonCompliantStandard]
 
 @[legal_model] def art36p2Scope : LegalModel (List AgriPenaltyRuleClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 36) "2"
@@ -1116,7 +1117,7 @@ example :
     "对前款规定不得销售的农产品依法处置义务。" "对应第36条第2款。" [.art36p2DisposeProhibitedProducts]
 
 @[legal_model] def art36p2Map : LegalModel.EnumerationMapping art36p2Scope :=
-  art36p2Scope.mapSingle "对前款规定不得销售的农产品，应当依照法律、法规的规定进行处置"
+  art36p2Scope.mapSingleExplicit "对前款规定不得销售的农产品，应当依照法律、法规的规定进行处置" [.art36p2DisposeProhibitedProducts]
 
 @[norm_projection] def art36p2Proj : LegalModel.EnumerationProjection art36p2Scope :=
   art36p2Map.statement .duty "有关单位和个人"
@@ -1132,6 +1133,12 @@ example :
   art70p1LeadScope.mapAtoms
     [("违反本法规定，农产品生产经营者有下列行为之一，尚不构成犯罪的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处十万元以上十五万元以下罚款，货值金额一万元以上的，并处货值金额十五倍以上三十倍以下罚款", .generalOperator),
      ("对农户，并处一千元以上一万元以下罚款；情节严重", .ruralHousehold)]
+
+theorem art70p1LeadMap_decode_pinned :
+    art70p1LeadMap.decode "违反本法规定，农产品生产经营者有下列行为之一，尚不构成犯罪的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处十万元以上十五万元以下罚款，货值金额一万元以上的，并处货值金额十五倍以上三十倍以下罚款" = some [.generalOperator] ∧
+    art70p1LeadMap.decode "对农户，并处一千元以上一万元以下罚款；情节严重" = some [.ruralHousehold] := by
+  simp [art70p1LeadMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art70p1LeadProj : LegalModel.EnumerationProjection art70p1LeadScope :=
   art70p1LeadMap.statement .penalty "县级以上地方人民政府农业农村主管部门"
@@ -1149,28 +1156,29 @@ example :
     [.art70p1TailRevokeAndDetain]
 
 @[legal_model] def art70p1TailMap : LegalModel.EnumerationMapping art70p1TailScope :=
-  art70p1TailScope.mapSingle "的，有许可证的吊销许可证，并可以由公安机关对其直接负责的主管人员和其他直接责任人员处五日以上十五日以下拘留"
+  art70p1TailScope.mapSingleExplicit "的，有许可证的吊销许可证，并可以由公安机关对其直接负责的主管人员和其他直接责任人员处五日以上十五日以下拘留"
+  [.art70p1TailRevokeAndDetain]
 
 @[legal_model] def art70Item1Scope : LegalModel (List ViolationItem) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 70) "1.1"
     "（一）在农产品生产经营过程中使用国家禁止使用的农业投入品或者其他有毒有害物质；").literalModel
     "第70条第1款第（一）项。" "对应第70条第1款第（一）项。" [.art70UseBannedInput]
 @[legal_model] def art70Item1Map : LegalModel.EnumerationMapping art70Item1Scope :=
-  art70Item1Scope.mapSingle "在农产品生产经营过程中使用国家禁止使用的农业投入品或者其他有毒有害物质"
+  art70Item1Scope.mapSingleExplicit "在农产品生产经营过程中使用国家禁止使用的农业投入品或者其他有毒有害物质" [.art70UseBannedInput]
 
 @[legal_model] def art70Item2Scope : LegalModel (List ViolationItem) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 70) "1.2"
     "（二）销售含有国家禁止使用的农药、兽药或者其他化合物的农产品；").literalModel
     "第70条第1款第（二）项。" "对应第70条第1款第（二）项。" [.art70SellBannedChemical]
 @[legal_model] def art70Item2Map : LegalModel.EnumerationMapping art70Item2Scope :=
-  art70Item2Scope.mapSingle "销售含有国家禁止使用的农药、兽药或者其他化合物的农产品"
+  art70Item2Scope.mapSingleExplicit "销售含有国家禁止使用的农药、兽药或者其他化合物的农产品" [.art70SellBannedChemical]
 
 @[legal_model] def art70Item3Scope : LegalModel (List ViolationItem) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 70) "1.3"
     "（三）销售病死、毒死或者死因不明的动物及其产品。").literalModel
     "第70条第1款第（三）项。" "对应第70条第1款第（三）项。" [.art70SellDeadAnimal]
 @[legal_model] def art70Item3Map : LegalModel.EnumerationMapping art70Item3Scope :=
-  art70Item3Scope.mapSingle "销售病死、毒死或者死因不明的动物及其产品"
+  art70Item3Scope.mapSingleExplicit "销售病死、毒死或者死因不明的动物及其产品" [.art70SellDeadAnimal]
 
 @[legal_model] def art70p2FineScope : LegalModel (List AgriPenaltyRuleClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 70) "2"
@@ -1178,8 +1186,9 @@ example :
     "明知提供场所或其他条件之行政处罚。" "对应第70条第2款前句。" [.art70p2FacilitatorFine]
 
 @[legal_model] def art70p2FineMap : LegalModel.EnumerationMapping art70p2FineScope :=
-  art70p2FineScope.mapSingle
+  art70p2FineScope.mapSingleExplicit
     "明知农产品生产经营者从事前款规定的违法行为，仍为其提供生产经营场所或者其他条件的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，没收违法所得，并处十万元以上二十万元以下罚款"
+    [.art70p2FacilitatorFine]
 
 @[norm_projection] def art70p2FineProj : LegalModel.EnumerationProjection art70p2FineScope :=
   art70p2FineMap.statement .penalty "县级以上地方人民政府农业农村主管部门"
@@ -1195,7 +1204,7 @@ example :
     "使消费者合法权益受损承担连带责任。" "对应第70条第2款后句。" [.art70p2ConsumerJointLiability]
 
 @[legal_model] def art70p2JointMap : LegalModel.EnumerationMapping art70p2JointScope :=
-  art70p2JointScope.mapSingle "使消费者的合法权益受到损害的，应当与农产品生产经营者承担连带责任"
+  art70p2JointScope.mapSingleExplicit "使消费者的合法权益受到损害的，应当与农产品生产经营者承担连带责任" [.art70p2ConsumerJointLiability]
 
 @[norm_projection] def art70p2JointProj : LegalModel.EnumerationProjection art70p2JointScope :=
   art70p2JointMap.statement .penalty "为农产品生产经营者提供生产经营场所或者其他条件的单位或个人"
@@ -1212,6 +1221,12 @@ example :
     [("违反本法规定，农产品生产经营者有下列行为之一，尚不构成犯罪的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处五万元以上十万元以下罚款，货值金额一万元以上的，并处货值金额十倍以上二十倍以下罚款", .generalOperator),
      ("对农户，并处五百元以上五千元以下罚款", .ruralHousehold)]
 
+theorem art71LeadMap_decode_pinned :
+    art71LeadMap.decode "违反本法规定，农产品生产经营者有下列行为之一，尚不构成犯罪的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处五万元以上十万元以下罚款，货值金额一万元以上的，并处货值金额十倍以上二十倍以下罚款" = some [.generalOperator] ∧
+    art71LeadMap.decode "对农户，并处五百元以上五千元以下罚款" = some [.ruralHousehold] := by
+  simp [art71LeadMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art71LeadProj : LegalModel.EnumerationProjection art71LeadScope :=
   art71LeadMap.statement .penalty "县级以上地方人民政府农业农村主管部门"
     (decode := fun text => do
@@ -1225,21 +1240,21 @@ example :
     "（一）销售农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准的农产品；").literalModel
     "第71条第（一）项。" "对应第71条第（一）项。" [.art71SellResidueOrHeavyMetal]
 @[legal_model] def art71Item1Map : LegalModel.EnumerationMapping art71Item1Scope :=
-  art71Item1Scope.mapSingle "销售农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准的农产品"
+  art71Item1Scope.mapSingleExplicit "销售农药、兽药等化学物质残留或者含有的重金属等有毒有害物质不符合农产品质量安全标准的农产品" [.art71SellResidueOrHeavyMetal]
 
 @[legal_model] def art71Item2Scope : LegalModel (List ViolationItem) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 71) "1.2"
     "（二）销售含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准的农产品；").literalModel
     "第71条第（二）项。" "对应第71条第（二）项。" [.art71SellPathogenOrToxin]
 @[legal_model] def art71Item2Map : LegalModel.EnumerationMapping art71Item2Scope :=
-  art71Item2Scope.mapSingle "销售含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准的农产品"
+  art71Item2Scope.mapSingleExplicit "销售含有的致病性寄生虫、微生物或者生物毒素不符合农产品质量安全标准的农产品" [.art71SellPathogenOrToxin]
 
 @[legal_model] def art71Item3Scope : LegalModel (List ViolationItem) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 71) "1.3"
     "（三）销售其他不符合农产品质量安全标准的农产品。").literalModel
     "第71条第（三）项。" "对应第71条第（三）项。" [.art71SellOtherNonCompliant]
 @[legal_model] def art71Item3Map : LegalModel.EnumerationMapping art71Item3Scope :=
-  art71Item3Scope.mapSingle "销售其他不符合农产品质量安全标准的农产品"
+  art71Item3Scope.mapSingleExplicit "销售其他不符合农产品质量安全标准的农产品" [.art71SellOtherNonCompliant]
 
 @[legal_model] def art72LeadScope : LegalModel (List OperatorKind) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_038", "2022-09-02"⟩ (.ordinary 72) "1"
@@ -1250,6 +1265,12 @@ example :
   art72LeadScope.mapAtoms
     [("违反本法规定，农产品生产经营者有下列行为之一的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处五千元以上五万元以下罚款，货值金额一万元以上的，并处货值金额五倍以上十倍以下罚款", .generalOperator),
      ("对农户，并处三百元以上三千元以下罚款", .ruralHousehold)]
+
+theorem art72LeadMap_decode_pinned :
+    art72LeadMap.decode "违反本法规定，农产品生产经营者有下列行为之一的，由县级以上地方人民政府农业农村主管部门责令停止生产经营、追回已经销售的农产品，对违法生产经营的农产品进行无害化处理或者予以监督销毁，没收违法所得，并可以没收用于违法生产经营的工具、设备、原料等物品；违法生产经营的农产品货值金额不足一万元的，并处五千元以上五万元以下罚款，货值金额一万元以上的，并处货值金额五倍以上十倍以下罚款" = some [.generalOperator] ∧
+    art72LeadMap.decode "对农户，并处三百元以上三千元以下罚款" = some [.ruralHousehold] := by
+  simp [art72LeadMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art72LeadProj : LegalModel.EnumerationProjection art72LeadScope :=
   art72LeadMap.statement .penalty "县级以上地方人民政府农业农村主管部门"
@@ -1264,7 +1285,8 @@ example :
     "（一）在农产品生产场所以及生产活动中使用的设施、设备、消毒剂、洗涤剂等不符合国家有关质量安全规定；").literalModel
     "第72条第（一）项。" "对应第72条第（一）项。" [.art72NonCompliantFacilityOrCleaner]
 @[legal_model] def art72Item1Map : LegalModel.EnumerationMapping art72Item1Scope :=
-  art72Item1Scope.mapSingle "在农产品生产场所以及生产活动中使用的设施、设备、消毒剂、洗涤剂等不符合国家有关质量安全规定"
+  art72Item1Scope.mapSingleExplicit "在农产品生产场所以及生产活动中使用的设施、设备、消毒剂、洗涤剂等不符合国家有关质量安全规定"
+  [.art72NonCompliantFacilityOrCleaner]
 @[norm_projection] def art72Item1Proj : LegalModel.EnumerationProjection art72Item1Scope :=
   art72Item1Map.statement .prohibition "农产品生产经营者"
 
@@ -1273,7 +1295,8 @@ example :
     "（二）未按照国家有关强制性标准或者其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准或者其他质量安全规定；").literalModel
     "第72条第（二）项。" "对应第72条第（二）项。" [.art72NonCompliantPreservativeOrPackaging]
 @[legal_model] def art72Item2Map : LegalModel.EnumerationMapping art72Item2Scope :=
-  art72Item2Scope.mapSingle "未按照国家有关强制性标准或者其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准或者其他质量安全规定"
+  art72Item2Scope.mapSingleExplicit "未按照国家有关强制性标准或者其他农产品质量安全规定使用保鲜剂、防腐剂、添加剂、包装材料等，或者使用的保鲜剂、防腐剂、添加剂、包装材料等不符合国家有关强制性标准或者其他质量安全规定"
+  [.art72NonCompliantPreservativeOrPackaging]
 @[norm_projection] def art72Item2Proj : LegalModel.EnumerationProjection art72Item2Scope :=
   art72Item2Map.statement .prohibition "农产品生产经营者"
 
@@ -1282,7 +1305,7 @@ example :
     "（三）将农产品与有毒有害物质一同储存、运输。").literalModel
     "第72条第（三）项。" "对应第72条第（三）项。" [.art72CoStoreOrTransportWithToxins]
 @[legal_model] def art72Item3Map : LegalModel.EnumerationMapping art72Item3Scope :=
-  art72Item3Scope.mapSingle "将农产品与有毒有害物质一同储存、运输"
+  art72Item3Scope.mapSingleExplicit "将农产品与有毒有害物质一同储存、运输" [.art72CoStoreOrTransportWithToxins]
 @[norm_projection] def art72Item3Proj : LegalModel.EnumerationProjection art72Item3Scope :=
   art72Item3Map.statement .prohibition "农产品生产经营者"
 
@@ -1293,8 +1316,9 @@ example :
     [.marketRegulatorFoodSafety]
 
 @[legal_model] def art77ClauseMap : LegalModel.EnumerationMapping art77ClauseScope :=
-  art77ClauseScope.mapSingle
+  art77ClauseScope.mapSingleExplicit
     "《中华人民共和国食品安全法》对食用农产品进入批发、零售市场或者生产加工企业后的违法行为和法律责任有规定的，由县级以上地方人民政府市场监督管理部门依照其规定进行处罚"
+    [.marketRegulatorFoodSafety]
 
 @[norm_projection] def art77ClauseProj : LegalModel.EnumerationProjection art77ClauseScope :=
   art77ClauseMap.statement .procedure "县级以上地方人民政府市场监督管理部门"
@@ -1310,7 +1334,7 @@ example :
     [.art78CriminalLiability]
 
 @[legal_model] def art78ClauseMap : LegalModel.EnumerationMapping art78ClauseScope :=
-  art78ClauseScope.mapSingle "违反本法规定，构成犯罪的，依法追究刑事责任"
+  art78ClauseScope.mapSingleExplicit "违反本法规定，构成犯罪的，依法追究刑事责任" [.art78CriminalLiability]
 
 @[norm_projection] def art78ClauseProj : LegalModel.EnumerationProjection art78ClauseScope :=
   art78ClauseMap.statement .penalty "司法机关"

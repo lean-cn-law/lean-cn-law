@@ -591,8 +591,9 @@ example :
 @[legal_model] def art12p1Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨standardDue.reading, [.art12p1ConstructionStandards]⟩
 @[legal_model] def art12p1Map : LegalModel.EnumerationMapping art12p1Scope :=
-  art12p1Scope.mapSingle
+  art12p1Scope.mapSingleExplicit
     "新建、改建、扩建的居住建筑、居住区、公共建筑、公共场所、交通运输设施、城乡道路等，应当符合无障碍设施工程建设标准"
+    [.art12p1ConstructionStandards]
 @[norm_projection] def art12p1Proj : LegalModel.EnumerationProjection art12p1Scope :=
   art12p1Map.statement .duty "新建、改建、扩建的居住建筑、居住区、公共建筑、公共场所、交通运输设施、城乡道路等的建设单位"
     (decode := art12p1Map.decodeWrapped "新建、改建、扩建的居住建筑、居住区、公共建筑、公共场所、交通运输设施、城乡道路等，")
@@ -600,8 +601,9 @@ example :
 @[legal_model] def art12p2Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨coordinated.reading, [.art12p2SynchronizedConstruction]⟩
 @[legal_model] def art12p2Map : LegalModel.EnumerationMapping art12p2Scope :=
-  art12p2Scope.mapSingle
+  art12p2Scope.mapSingleExplicit
     "无障碍设施应当与主体工程同步规划、同步设计、同步施工、同步验收、同步交付使用，并与周边的无障碍设施有效衔接、实现贯通"
+    [.art12p2SynchronizedConstruction]
 @[norm_projection] def art12p2Proj : LegalModel.EnumerationProjection art12p2Scope :=
   art12p2Map.statement .duty "无障碍设施建设相关单位"
 
@@ -610,15 +612,16 @@ example :
     "无障碍设施应当设置符合标准的无障碍标识，并纳入周边环境或者建筑物内部的引导标识系统。").literalModel
     "无障碍设施设置符合标准的无障碍标识并纳入引导标识系统。" "对应第12条第3款。" [.art12p3AccessibleSignage]
 @[legal_model] def art12p3Map : LegalModel.EnumerationMapping art12p3Scope :=
-  art12p3Scope.mapSingle "无障碍设施应当设置符合标准的无障碍标识，并纳入周边环境或者建筑物内部的引导标识系统"
+  art12p3Scope.mapSingleExplicit "无障碍设施应当设置符合标准的无障碍标识，并纳入周边环境或者建筑物内部的引导标识系统" [.art12p3AccessibleSignage]
 @[norm_projection] def art12p3Proj : LegalModel.EnumerationProjection art12p3Scope :=
   art12p3Map.statement .duty "无障碍设施建设相关单位"
 
 @[legal_model] def art18p1Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨plan.reading, [.art18p1RetrofitPlanAndImpl]⟩
 @[legal_model] def art18p1Map : LegalModel.EnumerationMapping art18p1Scope :=
-  art18p1Scope.mapSingle
+  art18p1Scope.mapSingleExplicit
     "对既有的不符合无障碍设施工程建设标准的居住建筑、居住区、公共建筑、公共场所、交通运输设施、城乡道路等，县级以上人民政府应当根据实际情况，制定有针对性的无障碍设施改造计划并组织实施"
+    [.art18p1RetrofitPlanAndImpl]
 @[norm_projection] def art18p1Proj : LegalModel.EnumerationProjection art18p1Scope :=
   art18p1Map.statement .duty "县级以上人民政府"
     (decode := art18p1Map.decodeWrapped
@@ -628,8 +631,9 @@ example :
 @[legal_model] def art18p2Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨allocation.reading, [.art18p2RetrofitResponsibility]⟩
 @[legal_model] def art18p2Map : LegalModel.EnumerationMapping art18p2Scope :=
-  art18p2Scope.mapSingle
+  art18p2Scope.mapSingleExplicit
     "无障碍设施改造由所有权人或者管理人负责。所有权人、管理人和使用人之间约定改造责任的，由约定的责任人负责"
+    [.art18p2RetrofitResponsibility]
 @[norm_projection] def art18p2Proj : LegalModel.EnumerationProjection art18p2Scope :=
   art18p2Map.statement .duty "所有权人或者管理人"
     (decode := art18p2Map.decodeExact
@@ -639,7 +643,7 @@ example :
 @[legal_model] def art18p3Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨alternative.reading, [.art18p3AlternativeMeasures]⟩
 @[legal_model] def art18p3Map : LegalModel.EnumerationMapping art18p3Scope :=
-  art18p3Scope.mapSingle "不具备无障碍设施改造条件的，责任人应当采取必要的替代性措施"
+  art18p3Scope.mapSingleExplicit "不具备无障碍设施改造条件的，责任人应当采取必要的替代性措施" [.art18p3AlternativeMeasures]
 @[norm_projection] def art18p3Proj : LegalModel.EnumerationProjection art18p3Scope :=
   art18p3Map.statement .duty "责任人"
     (decode := art18p3Map.decodeWrapped "不具备无障碍设施改造条件的，责任人应当")
@@ -648,7 +652,7 @@ example :
 @[legal_model] def art22p1Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨retrofitSupport.reading, [.art22p1SupportOldCommunityLifts]⟩
 @[legal_model] def art22p1Map : LegalModel.EnumerationMapping art22p1Scope :=
-  art22p1Scope.mapSingle "国家支持城镇老旧小区既有多层住宅加装电梯或者其他无障碍设施，为残疾人、老年人提供便利"
+  art22p1Scope.mapSingleExplicit "国家支持城镇老旧小区既有多层住宅加装电梯或者其他无障碍设施，为残疾人、老年人提供便利" [.art22p1SupportOldCommunityLifts]
 @[norm_projection] def art22p1Proj : LegalModel.EnumerationProjection art22p1Scope :=
   art22p1Map.statement .purpose "国家"
     (decode := art22p1Map.decodeWrapped "国家")
@@ -658,7 +662,8 @@ example :
     "县级以上人民政府及其有关部门应当采取措施、创造条件，并发挥社区基层组织作用，推动既有多层住宅加装电梯或者其他无障碍设施。").literalModel
     "县级以上人民政府及其有关部门推动既有多层住宅加装电梯或其他无障碍设施。" "对应第22条第2款。" [.art22p2GovernmentPushLifts]
 @[legal_model] def art22p2Map : LegalModel.EnumerationMapping art22p2Scope :=
-  art22p2Scope.mapSingle "县级以上人民政府及其有关部门应当采取措施、创造条件，并发挥社区基层组织作用，推动既有多层住宅加装电梯或者其他无障碍设施"
+  art22p2Scope.mapSingleExplicit "县级以上人民政府及其有关部门应当采取措施、创造条件，并发挥社区基层组织作用，推动既有多层住宅加装电梯或者其他无障碍设施"
+  [.art22p2GovernmentPushLifts]
 @[norm_projection] def art22p2Proj : LegalModel.EnumerationProjection art22p2Scope :=
   art22p2Map.statement .duty "县级以上人民政府及其有关部门"
     (decode := art22p2Map.decodeWrapped "县级以上人民政府及其有关部门应当")
@@ -666,7 +671,8 @@ example :
 @[legal_model] def art22p3Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨ownerCooperation.reading, [.art22p3OwnerCooperationDuty]⟩
 @[legal_model] def art22p3Map : LegalModel.EnumerationMapping art22p3Scope :=
-  art22p3Scope.mapSingle "房屋所有权人应当弘扬中华民族与邻为善、守望相助等传统美德，加强沟通协商，依法配合既有多层住宅加装电梯或者其他无障碍设施"
+  art22p3Scope.mapSingleExplicit "房屋所有权人应当弘扬中华民族与邻为善、守望相助等传统美德，加强沟通协商，依法配合既有多层住宅加装电梯或者其他无障碍设施"
+  [.art22p3OwnerCooperationDuty]
 @[norm_projection] def art22p3Proj : LegalModel.EnumerationProjection art22p3Scope :=
   art22p3Map.statement .duty "房屋所有权人"
     (decode := art22p3Map.decodeWrapped "房屋所有权人应当")
@@ -676,7 +682,7 @@ example :
     "停车场应当按照无障碍设施工程建设标准，设置无障碍停车位，并设置显著标志标识。").literalModel
     "停车场按标准设置无障碍停车位及显著标志标识义务。" "对应第24条第1款。" [.art24p1ParkingLotStandardSpots]
 @[legal_model] def art24p1Map : LegalModel.EnumerationMapping art24p1Scope :=
-  art24p1Scope.mapSingle "停车场应当按照无障碍设施工程建设标准，设置无障碍停车位，并设置显著标志标识"
+  art24p1Scope.mapSingleExplicit "停车场应当按照无障碍设施工程建设标准，设置无障碍停车位，并设置显著标志标识" [.art24p1ParkingLotStandardSpots]
 @[norm_projection] def art24p1Proj : LegalModel.EnumerationProjection art24p1Scope :=
   art24p1Map.statement .duty "停车场"
     (decode := art24p1Map.decodeWrapped "停车场应当")
@@ -684,8 +690,9 @@ example :
 @[legal_model] def art24p2Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨priority.reading, [.art24p2PriorityParkingAndProof]⟩
 @[legal_model] def art24p2Map : LegalModel.EnumerationMapping art24p2Scope :=
-  art24p2Scope.mapSingle
+  art24p2Scope.mapSingleExplicit
     "无障碍停车位优先供肢体残疾人驾驶或者乘坐的机动车使用。优先使用无障碍停车位的，应当在显著位置放置残疾人车辆专用标志或者提供残疾人证"
+    [.art24p2PriorityParkingAndProof]
 @[norm_projection] def art24p2Proj : LegalModel.EnumerationProjection art24p2Scope :=
   art24p2Map.statement .right "肢体残疾人驾驶或者乘坐的机动车"
     (decode := art24p2Map.decodeExact
@@ -695,7 +702,8 @@ example :
 @[legal_model] def art24p3Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨additionalUse.reading, [.art24p3AdditionalUsersWhenAmple]⟩
 @[legal_model] def art24p3Map : LegalModel.EnumerationMapping art24p3Scope :=
-  art24p3Scope.mapSingle "在无障碍停车位充足的情况下，其他行动不便的残疾人、老年人、孕妇、婴幼儿等驾驶或者乘坐的机动车也可以使用"
+  art24p3Scope.mapSingleExplicit "在无障碍停车位充足的情况下，其他行动不便的残疾人、老年人、孕妇、婴幼儿等驾驶或者乘坐的机动车也可以使用"
+  [.art24p3AdditionalUsersWhenAmple]
 @[norm_projection] def art24p3Proj : LegalModel.EnumerationProjection art24p3Scope :=
   art24p3Map.statement .permission "其他行动不便的残疾人、老年人、孕妇、婴幼儿等驾驶或者乘坐的机动车"
     (decode := art24p3Map.decodeExact
@@ -708,7 +716,7 @@ example :
     "各级人民政府及其有关部门应当为残疾人、老年人获取公共信息提供便利").literalModel
     "为残疾人、老年人获取公共信息提供便利义务。" "对应第29条前句。" [.art29PublicInfoConvenience]
 @[legal_model] def art29ConvMap : LegalModel.EnumerationMapping art29ConvScope :=
-  art29ConvScope.mapSingle "各级人民政府及其有关部门应当为残疾人、老年人获取公共信息提供便利"
+  art29ConvScope.mapSingleExplicit "各级人民政府及其有关部门应当为残疾人、老年人获取公共信息提供便利" [.art29PublicInfoConvenience]
 @[norm_projection] def art29ConvProj : LegalModel.EnumerationProjection art29ConvScope :=
   art29ConvMap.statement .duty "各级人民政府及其有关部门"
     (decode := art29ConvMap.decodeWrapped "各级人民政府及其有关部门应当")
@@ -718,8 +726,9 @@ example :
     "发布涉及自然灾害、事故灾难、公共卫生事件、社会安全事件等突发事件信息时，条件具备的同步采取语音、大字、盲文、手语等无障碍信息交流方式。").literalModel
     "发布突发事件信息同步采取无障碍信息交流方式义务。" "对应第29条后句。" [.art29EmergencyAccessibleFormats]
 @[legal_model] def art29EmergMap : LegalModel.EnumerationMapping art29EmergScope :=
-  art29EmergScope.mapSingle
+  art29EmergScope.mapSingleExplicit
     "发布涉及自然灾害、事故灾难、公共卫生事件、社会安全事件等突发事件信息时，条件具备的同步采取语音、大字、盲文、手语等无障碍信息交流方式"
+    [.art29EmergencyAccessibleFormats]
 @[norm_projection] def art29EmergProj : LegalModel.EnumerationProjection art29EmergScope :=
   art29EmergMap.statement .duty "各级人民政府及其有关部门"
     (decode := art29EmergMap.decodeWrapped "发布涉及自然灾害、事故灾难、公共卫生事件、社会安全事件等突发事件信息时，条件具备的")
@@ -729,8 +738,9 @@ example :
 @[legal_model] def art37p1Scope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨medicine.reading, [.art37p1MedicineAccessibleFormats]⟩
 @[legal_model] def art37p1Map : LegalModel.EnumerationMapping art37p1Scope :=
-  art37p1Scope.mapSingle
+  art37p1Scope.mapSingleExplicit
     "国务院有关部门应当完善药品标签、说明书的管理规范，要求药品生产经营者提供语音、大字、盲文、电子等无障碍格式版本的标签、说明书"
+    [.art37p1MedicineAccessibleFormats]
 @[norm_projection] def art37p1Proj : LegalModel.EnumerationProjection art37p1Scope :=
   art37p1Map.statement .duty "国务院有关部门"
     (decode := art37p1Map.decodeExact
@@ -742,8 +752,9 @@ example :
     "国家鼓励其他商品的生产经营者提供语音、大字、盲文、电子等无障碍格式版本的标签、说明书，方便残疾人、老年人识别和使用。").literalModel
     "国家鼓励其他商品生产经营者提供无障碍格式版本标签、说明书。" "对应第37条第2款。" [.art37p2EncourageOtherGoodsFormats]
 @[legal_model] def art37p2Map : LegalModel.EnumerationMapping art37p2Scope :=
-  art37p2Scope.mapSingle
+  art37p2Scope.mapSingleExplicit
     "国家鼓励其他商品的生产经营者提供语音、大字、盲文、电子等无障碍格式版本的标签、说明书，方便残疾人、老年人识别和使用"
+    [.art37p2EncourageOtherGoodsFormats]
 @[norm_projection] def art37p2Proj : LegalModel.EnumerationProjection art37p2Scope :=
   art37p2Map.statement .permission "国家"
     (decode := art37p2Map.decodeExact
@@ -755,7 +766,8 @@ example :
     "任何组织和个人有权向政府有关主管部门提出加强和改进无障碍环境建设的意见和建议，对违反本法规定的行为进行投诉、举报。").literalModel
     "组织和个人提出意见建议及投诉举报权利。" "对应第62条第1款前句。" [.art62p1PublicComplaintRight]
 @[legal_model] def art62p1RightMap : LegalModel.EnumerationMapping art62p1RightScope :=
-  art62p1RightScope.mapSingle "任何组织和个人有权向政府有关主管部门提出加强和改进无障碍环境建设的意见和建议，对违反本法规定的行为进行投诉、举报"
+  art62p1RightScope.mapSingleExplicit "任何组织和个人有权向政府有关主管部门提出加强和改进无障碍环境建设的意见和建议，对违反本法规定的行为进行投诉、举报"
+  [.art62p1PublicComplaintRight]
 @[norm_projection] def art62p1RightProj : LegalModel.EnumerationProjection art62p1RightScope :=
   art62p1RightMap.statement .right "任何组织和个人"
     (decode := art62p1RightMap.decodeWrapped "任何组织和个人有权")
@@ -763,7 +775,7 @@ example :
 @[legal_model] def art62p1DutyScope : LegalModel (List AccessFacilityRuleClause) :=
   ⟨response.reading, [.art62p1DeptHandleAndReply]⟩
 @[legal_model] def art62p1DutyMap : LegalModel.EnumerationMapping art62p1DutyScope :=
-  art62p1DutyScope.mapSingle "县级以上人民政府有关主管部门接到涉及无障碍环境建设的投诉和举报，应当及时处理并予以答复"
+  art62p1DutyScope.mapSingleExplicit "县级以上人民政府有关主管部门接到涉及无障碍环境建设的投诉和举报，应当及时处理并予以答复" [.art62p1DeptHandleAndReply]
 @[norm_projection] def art62p1DutyProj : LegalModel.EnumerationProjection art62p1DutyScope :=
   art62p1DutyMap.statement .duty "县级以上人民政府有关主管部门"
     (decode := art62p1DutyMap.decodeExact
@@ -777,7 +789,8 @@ example :
     "残疾人联合会、老龄协会等组织根据需要，可以聘请残疾人、老年人代表以及具有相关专业知识的人员，对无障碍环境建设情况进行监督。").literalModel
     "残联、老龄协会等组织聘请人员开展监督之许可。" "对应第62条第2款。" [.art62p2AssociationsSupervision]
 @[legal_model] def art62p2Map : LegalModel.EnumerationMapping art62p2Scope :=
-  art62p2Scope.mapSingle "残疾人联合会、老龄协会等组织根据需要，可以聘请残疾人、老年人代表以及具有相关专业知识的人员，对无障碍环境建设情况进行监督"
+  art62p2Scope.mapSingleExplicit "残疾人联合会、老龄协会等组织根据需要，可以聘请残疾人、老年人代表以及具有相关专业知识的人员，对无障碍环境建设情况进行监督"
+  [.art62p2AssociationsSupervision]
 @[norm_projection] def art62p2Proj : LegalModel.EnumerationProjection art62p2Scope :=
   art62p2Map.statement .permission "残疾人联合会、老龄协会等组织"
     (decode := art62p2Map.decodeWrapped "残疾人联合会、老龄协会等组织根据需要，可以")
@@ -788,7 +801,7 @@ example :
     "新闻媒体可以对无障碍环境建设情况开展舆论监督。").literalModel
     "新闻媒体开展舆论监督之许可。" "对应第62条第3款。" [.art62p3MediaSupervision]
 @[legal_model] def art62p3Map : LegalModel.EnumerationMapping art62p3Scope :=
-  art62p3Scope.mapSingle "新闻媒体可以对无障碍环境建设情况开展舆论监督"
+  art62p3Scope.mapSingleExplicit "新闻媒体可以对无障碍环境建设情况开展舆论监督" [.art62p3MediaSupervision]
 @[norm_projection] def art62p3Proj : LegalModel.EnumerationProjection art62p3Scope :=
   art62p3Map.statement .permission "新闻媒体"
     (decode := art62p3Map.decodeWrapped "新闻媒体可以")

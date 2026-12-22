@@ -457,7 +457,7 @@ example :
   ⟨elder.reading, [.art2ElderDefinition]⟩
 
 @[legal_model] def art2Map : LegalModel.EnumerationMapping art2Scope :=
-  art2Scope.mapSingle "本法所称老年人是指六十周岁以上的公民"
+  art2Scope.mapSingleExplicit "本法所称老年人是指六十周岁以上的公民" [.art2ElderDefinition]
 
 @[norm_projection] def art2Proj : LegalModel.EnumerationProjection art2Scope :=
   art2Map.statement .composition "老年人"
@@ -471,6 +471,13 @@ example :
     [("具备完全民事行为能力的老年人，可以在近亲属", .relative),
      ("或者其他与自己关系密切、愿意承担监护责任的个人", .individual),
      ("组织中协商确定自己的监护人", .organization)]
+
+theorem art26p1AgreeMap_decode_pinned :
+    art26p1AgreeMap.decode "具备完全民事行为能力的老年人，可以在近亲属" = some [.relative] ∧
+    art26p1AgreeMap.decode "或者其他与自己关系密切、愿意承担监护责任的个人" = some [.individual] ∧
+    art26p1AgreeMap.decode "组织中协商确定自己的监护人" = some [.organization] := by
+  simp [art26p1AgreeMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art26p1AgreeProj : LegalModel.EnumerationProjection art26p1AgreeScope :=
   art26p1AgreeMap.statement .permission "具备完全民事行为能力的老年人"
@@ -491,6 +498,12 @@ example :
     [("监护人在老年人丧失", .total),
      ("或者部分丧失民事行为能力时，依法承担监护责任", .partialLoss)]
 
+theorem art26p1DutyMap_decode_pinned :
+    art26p1DutyMap.decode "监护人在老年人丧失" = some [.total] ∧
+    art26p1DutyMap.decode "或者部分丧失民事行为能力时，依法承担监护责任" = some [.partialLoss] := by
+  simp [art26p1DutyMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art26p1DutyProj : LegalModel.EnumerationProjection art26p1DutyScope :=
   art26p1DutyMap.statement .duty "监护人"
     (decode := fun text => do
@@ -506,6 +519,12 @@ example :
   art26p2Scope.mapAtoms
     [("老年人未事先确定监护人的，其丧失", .total),
      ("或者部分丧失民事行为能力时，依照有关法律的规定确定监护人", .partialLoss)]
+
+theorem art26p2Map_decode_pinned :
+    art26p2Map.decode "老年人未事先确定监护人的，其丧失" = some [.total] ∧
+    art26p2Map.decode "或者部分丧失民事行为能力时，依照有关法律的规定确定监护人" = some [.partialLoss] := by
+  simp [art26p2Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art26p2Proj : LegalModel.EnumerationProjection art26p2Scope :=
   art26p2Map.statement .procedure "有关机关"
@@ -523,7 +542,7 @@ example :
     [.art30p1LongTermCareWork]
 
 @[legal_model] def art30p1Map : LegalModel.EnumerationMapping art30p1Scope :=
-  art30p1Scope.mapSingle "国家逐步开展长期护理保障工作，保障老年人的护理需求"
+  art30p1Scope.mapSingleExplicit "国家逐步开展长期护理保障工作，保障老年人的护理需求" [.art30p1LongTermCareWork]
 
 @[norm_projection] def art30p1Proj : LegalModel.EnumerationProjection art30p1Scope :=
   art30p1Map.statement .purpose "国家"
@@ -533,8 +552,9 @@ example :
   ⟨nursing.reading, [.art30p2NursingSubsidy]⟩
 
 @[legal_model] def art30p2Map : LegalModel.EnumerationMapping art30p2Scope :=
-  art30p2Scope.mapSingle
+  art30p2Scope.mapSingleExplicit
     "对生活长期不能自理、经济困难的老年人，地方各级人民政府应当根据其失能程度等情况给予护理补贴"
+    [.art30p2NursingSubsidy]
 
 @[norm_projection] def art30p2Proj : LegalModel.EnumerationProjection art30p2Scope :=
   art30p2Map.statement .duty "地方各级人民政府"
@@ -551,8 +571,9 @@ example :
     [.art33p1ElderWelfareSystem]
 
 @[legal_model] def art33p1Map : LegalModel.EnumerationMapping art33p1Scope :=
-  art33p1Scope.mapSingle
+  art33p1Scope.mapSingleExplicit
     "国家建立和完善老年人福利制度，根据经济社会发展水平和老年人的实际需要，增加老年人的社会福利"
+    [.art33p1ElderWelfareSystem]
 
 @[norm_projection] def art33p1Proj : LegalModel.EnumerationProjection art33p1Scope :=
   art33p1Map.statement .purpose "国家"
@@ -562,7 +583,7 @@ example :
   ⟨allowanceTarget.reading, [.art33p2OldAgeAllowanceEncouragement]⟩
 
 @[legal_model] def art33p2Map : LegalModel.EnumerationMapping art33p2Scope :=
-  art33p2Scope.mapSingle "国家鼓励地方建立八十周岁以上低收入老年人高龄津贴制度"
+  art33p2Scope.mapSingleExplicit "国家鼓励地方建立八十周岁以上低收入老年人高龄津贴制度" [.art33p2OldAgeAllowanceEncouragement]
 
 @[norm_projection] def art33p2Proj : LegalModel.EnumerationProjection art33p2Scope :=
   art33p2Map.statement .purpose "国家"
@@ -577,7 +598,7 @@ example :
     [.art33p3FamilyPlanningSupport]
 
 @[legal_model] def art33p3Map : LegalModel.EnumerationMapping art33p3Scope :=
-  art33p3Scope.mapSingle "国家建立和完善计划生育家庭老年人扶助制度"
+  art33p3Scope.mapSingleExplicit "国家建立和完善计划生育家庭老年人扶助制度" [.art33p3FamilyPlanningSupport]
 
 @[norm_projection] def art33p3Proj : LegalModel.EnumerationProjection art33p3Scope :=
   art33p3Map.statement .purpose "国家"
@@ -591,7 +612,7 @@ example :
     [.art33p4RuralCollectiveBase]
 
 @[legal_model] def art33p4Map : LegalModel.EnumerationMapping art33p4Scope :=
-  art33p4Scope.mapSingle "农村可以将未承包的集体所有的部分土地、山林、水面、滩涂等作为养老基地，收益供老年人养老"
+  art33p4Scope.mapSingleExplicit "农村可以将未承包的集体所有的部分土地、山林、水面、滩涂等作为养老基地，收益供老年人养老" [.art33p4RuralCollectiveBase]
 
 @[norm_projection] def art33p4Proj : LegalModel.EnumerationProjection art33p4Scope :=
   art33p4Map.statement .permission "农村"
@@ -605,7 +626,7 @@ example :
     [.publicBenefit]
 
 @[legal_model] def art43p1Map : LegalModel.EnumerationMapping art43p1Scope :=
-  art43p1Scope.mapSingle "设立公益性养老机构，应当依法办理相应的登记"
+  art43p1Scope.mapSingleExplicit "设立公益性养老机构，应当依法办理相应的登记" [.publicBenefit]
 
 @[norm_projection] def art43p1Proj : LegalModel.EnumerationProjection art43p1Scope :=
   art43p1Map.statement .duty "设立公益性养老机构的申请人"
@@ -619,7 +640,7 @@ example :
     [.commercial]
 
 @[legal_model] def art43p2Map : LegalModel.EnumerationMapping art43p2Scope :=
-  art43p2Scope.mapSingle "设立经营性养老机构，应当在市场监督管理部门办理登记"
+  art43p2Scope.mapSingleExplicit "设立经营性养老机构，应当在市场监督管理部门办理登记" [.commercial]
 
 @[norm_projection] def art43p2Proj : LegalModel.EnumerationProjection art43p2Scope :=
   art43p2Map.statement .duty "设立经营性养老机构的申请人"
@@ -629,7 +650,7 @@ example :
   ⟨commencement.reading, [.art43p3CivilAffairsFiling]⟩
 
 @[legal_model] def art43p3Map : LegalModel.EnumerationMapping art43p3Scope :=
-  art43p3Scope.mapSingle "养老机构登记后即可开展服务活动，并向县级以上人民政府民政部门备案"
+  art43p3Scope.mapSingleExplicit "养老机构登记后即可开展服务活动，并向县级以上人民政府民政部门备案" [.art43p3CivilAffairsFiling]
 
 @[norm_projection] def art43p3Proj : LegalModel.EnumerationProjection art43p3Scope :=
   art43p3Map.statement .duty "养老机构"
@@ -641,7 +662,8 @@ example :
   ⟨transition.reading, [.art46InstitutionPlacementAndFormalities]⟩
 
 @[legal_model] def art46InstMap : LegalModel.EnumerationMapping art46InstScope :=
-  art46InstScope.mapSingle "养老机构变更或者终止的，应当妥善安置收住的老年人，并依照规定到有关部门办理手续"
+  art46InstScope.mapSingleExplicit "养老机构变更或者终止的，应当妥善安置收住的老年人，并依照规定到有关部门办理手续"
+  [.art46InstitutionPlacementAndFormalities]
 
 @[norm_projection] def art46InstProj : LegalModel.EnumerationProjection art46InstScope :=
   art46InstMap.statement .duty "养老机构"
@@ -653,7 +675,7 @@ example :
   ⟨transition.reading, [.art46DepartmentAssistance]⟩
 
 @[legal_model] def art46DeptMap : LegalModel.EnumerationMapping art46DeptScope :=
-  art46DeptScope.mapSingle "有关部门应当为养老机构妥善安置老年人提供帮助"
+  art46DeptScope.mapSingleExplicit "有关部门应当为养老机构妥善安置老年人提供帮助" [.art46DepartmentAssistance]
 
 @[norm_projection] def art46DeptProj : LegalModel.EnumerationProjection art46DeptScope :=
   art46DeptMap.statement .duty "有关部门"
@@ -664,7 +686,7 @@ example :
   ⟨serviceAgreement.reading, [.art48p1ServiceAgreementDuty]⟩
 
 @[legal_model] def art48p1Map : LegalModel.EnumerationMapping art48p1Scope :=
-  art48p1Scope.mapSingle "养老机构应当与接受服务的老年人或者其代理人签订服务协议，明确双方的权利、义务"
+  art48p1Scope.mapSingleExplicit "养老机构应当与接受服务的老年人或者其代理人签订服务协议，明确双方的权利、义务" [.art48p1ServiceAgreementDuty]
 
 @[norm_projection] def art48p1Proj : LegalModel.EnumerationProjection art48p1Scope :=
   art48p1Map.statement .duty "养老机构"
@@ -674,7 +696,7 @@ example :
   ⟨infringement.reading, [.art48p2NoInfringementBar]⟩
 
 @[legal_model] def art48p2Map : LegalModel.EnumerationMapping art48p2Scope :=
-  art48p2Scope.mapSingle "养老机构及其工作人员不得以任何方式侵害老年人的权益"
+  art48p2Scope.mapSingleExplicit "养老机构及其工作人员不得以任何方式侵害老年人的权益" [.art48p2NoInfringementBar]
 
 @[norm_projection] def art48p2Proj : LegalModel.EnumerationProjection art48p2Scope :=
   art48p2Map.statement .prohibition "养老机构及其工作人员"
@@ -688,8 +710,9 @@ example :
     [.art53p1PreferentialMeasures]
 
 @[legal_model] def art53p1Map : LegalModel.EnumerationMapping art53p1Scope :=
-  art53p1Scope.mapSingle
+  art53p1Scope.mapSingleExplicit
     "县级以上人民政府及其有关部门根据经济社会发展情况和老年人的特殊需要，制定优待老年人的办法，逐步提高优待水平"
+    [.art53p1PreferentialMeasures]
 
 @[norm_projection] def art53p1Proj : LegalModel.EnumerationProjection art53p1Scope :=
   art53p1Map.statement .duty "县级以上人民政府及其有关部门"
@@ -699,7 +722,7 @@ example :
   ⟨equalTreatment.reading, [.art53p2NonLocalEqualTreatment]⟩
 
 @[legal_model] def art53p2Map : LegalModel.EnumerationMapping art53p2Scope :=
-  art53p2Scope.mapSingle "对常住在本行政区域内的外埠老年人给予同等优待"
+  art53p2Scope.mapSingleExplicit "对常住在本行政区域内的外埠老年人给予同等优待" [.art53p2NonLocalEqualTreatment]
 
 @[norm_projection] def art53p2Proj : LegalModel.EnumerationProjection art53p2Scope :=
   art53p2Map.statement .duty "县级以上人民政府及其有关部门"
@@ -711,6 +734,12 @@ example :
   art79Scope.mapAtoms
     [("养老机构", .provider),
      ("及其工作人员侵害老年人人身和财产权益，或者未按照约定提供服务的，依法承担民事责任；有关主管部门依法给予行政处罚；构成犯罪的，依法追究刑事责任", .staff)]
+
+theorem art79Map_decode_pinned :
+    art79Map.decode "养老机构" = some [.provider] ∧
+    art79Map.decode "及其工作人员侵害老年人人身和财产权益，或者未按照约定提供服务的，依法承担民事责任；有关主管部门依法给予行政处罚；构成犯罪的，依法追究刑事责任" = some [.staff] := by
+  simp [art79Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art79Proj : LegalModel.EnumerationProjection art79Scope :=
   art79Map.statement .penalty "养老机构及其工作人员、有关主管部门、司法机关"

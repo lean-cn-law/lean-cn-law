@@ -302,7 +302,7 @@ theorem separate_scopes :
     [.art24p1AdvocateGeneralContracting]
 
 @[legal_model] def art24p1PurposeMap : LegalModel.EnumerationMapping art24p1PurposeScope :=
-  art24p1PurposeScope.mapSingle "提倡对建筑工程实行总承包"
+  art24p1PurposeScope.mapSingleExplicit "提倡对建筑工程实行总承包" [.art24p1AdvocateGeneralContracting]
 
 @[norm_projection] def art24p1PurposeProj : LegalModel.EnumerationProjection art24p1PurposeScope :=
   art24p1PurposeMap.statement .purpose "建筑工程发包活动"
@@ -315,7 +315,7 @@ theorem separate_scopes :
     [.art24p1ForbidDismemberedAward]
 
 @[legal_model] def art24p1ProhibitionMap : LegalModel.EnumerationMapping art24p1ProhibitionScope :=
-  art24p1ProhibitionScope.mapSingle "禁止将建筑工程肢解发包"
+  art24p1ProhibitionScope.mapSingleExplicit "禁止将建筑工程肢解发包" [.art24p1ForbidDismemberedAward]
 
 @[norm_projection] def art24p1ProhibitionProj : LegalModel.EnumerationProjection art24p1ProhibitionScope :=
   art24p1ProhibitionMap.statement .prohibition "发包单位"
@@ -324,8 +324,9 @@ theorem separate_scopes :
   ⟨dividedAward.reading, [.art24p2AllowIntegratedAward]⟩
 
 @[legal_model] def art24p2PermMap : LegalModel.EnumerationMapping art24p2PermScope :=
-  art24p2PermScope.mapSingle
+  art24p2PermScope.mapSingleExplicit
     "建筑工程的发包单位可以将建筑工程的勘察、设计、施工、设备采购一并发包给一个工程总承包单位，也可以将建筑工程勘察、设计、施工、设备采购的一项或者多项发包给一个工程总承包单位"
+    [.art24p2AllowIntegratedAward]
 
 @[norm_projection] def art24p2PermProj : LegalModel.EnumerationProjection art24p2PermScope :=
   art24p2PermMap.statement .permission "建筑工程的发包单位"
@@ -336,8 +337,9 @@ theorem separate_scopes :
   ⟨dividedAward.reading, [.art24p2ForbidSplitAward]⟩
 
 @[legal_model] def art24p2BarMap : LegalModel.EnumerationMapping art24p2BarScope :=
-  art24p2BarScope.mapSingle
+  art24p2BarScope.mapSingleExplicit
     "但是，不得将应当由一个承包单位完成的建筑工程肢解成若干部分发包给几个承包单位"
+    [.art24p2ForbidSplitAward]
 
 @[norm_projection] def art24p2BarProj : LegalModel.EnumerationProjection art24p2BarScope :=
   art24p2BarMap.statement .prohibition "发包单位"
@@ -349,7 +351,7 @@ theorem separate_scopes :
   ⟨designation.reading, [.art25ForbidDesignatingMaterials]⟩
 
 @[legal_model] def art25CondMap : LegalModel.EnumerationMapping art25CondScope :=
-  art25CondScope.mapSingle "按照合同约定，建筑材料、建筑构配件和设备由工程承包单位采购的"
+  art25CondScope.mapSingleExplicit "按照合同约定，建筑材料、建筑构配件和设备由工程承包单位采购的" [.art25ForbidDesignatingMaterials]
 
 @[legal_model] def art25Scope : LegalModel (List ContractingRuleClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_029", "2019-04-23"⟩ (.ordinary 25) "1"
@@ -359,8 +361,9 @@ theorem separate_scopes :
     [.art25ForbidDesignatingMaterials]
 
 @[legal_model] def art25Map : LegalModel.EnumerationMapping art25Scope :=
-  art25Scope.mapSingle
+  art25Scope.mapSingleExplicit
     "发包单位不得指定承包单位购入用于工程的建筑材料、建筑构配件和设备或者指定生产厂、供应商"
+    [.art25ForbidDesignatingMaterials]
 
 @[norm_projection] def art25Proj : LegalModel.EnumerationProjection art25Scope :=
   art25Map.statement .prohibition "发包单位"
@@ -371,8 +374,9 @@ theorem separate_scopes :
   ⟨qualified.reading, [.art26p1HoldQualificationCertificate]⟩
 
 @[legal_model] def art26p1Map : LegalModel.EnumerationMapping art26p1Scope :=
-  art26p1Scope.mapSingle
+  art26p1Scope.mapSingleExplicit
     "承包建筑工程的单位应当持有依法取得的资质证书，并在其资质等级许可的业务范围内承揽工程"
+    [.art26p1HoldQualificationCertificate]
 
 @[norm_projection] def art26p1Proj : LegalModel.EnumerationProjection art26p1Scope :=
   art26p1Map.statement .duty "承包建筑工程的单位"
@@ -386,8 +390,9 @@ theorem separate_scopes :
     [.art26p2ForbidExceedOrBorrowName]
 
 @[legal_model] def art26p2ExceedMap : LegalModel.EnumerationMapping art26p2ExceedScope :=
-  art26p2ExceedScope.mapSingle
+  art26p2ExceedScope.mapSingleExplicit
     "禁止建筑施工企业超越本企业资质等级许可的业务范围或者以任何形式用其他建筑施工企业的名义承揽工程"
+    [.art26p2ForbidExceedOrBorrowName]
 
 @[norm_projection] def art26p2ExceedProj : LegalModel.EnumerationProjection art26p2ExceedScope :=
   art26p2ExceedMap.statement .prohibition "建筑施工企业"
@@ -401,8 +406,9 @@ theorem separate_scopes :
     [.art26p2ForbidLendingCertificate]
 
 @[legal_model] def art26p2LendMap : LegalModel.EnumerationMapping art26p2LendScope :=
-  art26p2LendScope.mapSingle
+  art26p2LendScope.mapSingleExplicit
     "禁止建筑施工企业以任何形式允许其他单位或者个人使用本企业的资质证书、营业执照，以本企业的名义承揽工程"
+    [.art26p2ForbidLendingCertificate]
 
 @[norm_projection] def art26p2LendProj : LegalModel.EnumerationProjection art26p2LendScope :=
   art26p2LendMap.statement .prohibition "建筑施工企业"
@@ -412,8 +418,9 @@ theorem separate_scopes :
   ⟨jointGate.reading, [.art27p1AllowJointContracting]⟩
 
 @[legal_model] def art27p1PermMap : LegalModel.EnumerationMapping art27p1PermScope :=
-  art27p1PermScope.mapSingle
+  art27p1PermScope.mapSingleExplicit
     "大型建筑工程或者结构复杂的建筑工程，可以由两个以上的承包单位联合共同承包"
+    [.art27p1AllowJointContracting]
 
 @[norm_projection] def art27p1PermProj : LegalModel.EnumerationProjection art27p1PermScope :=
   art27p1PermMap.statement .permission "两个以上的承包单位"
@@ -427,7 +434,7 @@ theorem separate_scopes :
   ⟨jointGate.reading, [.art27p1JointPerformanceLiability]⟩
 
 @[legal_model] def art27p1LiabilityMap : LegalModel.EnumerationMapping art27p1LiabilityScope :=
-  art27p1LiabilityScope.mapSingle "共同承包的各方对承包合同的履行承担连带责任"
+  art27p1LiabilityScope.mapSingleExplicit "共同承包的各方对承包合同的履行承担连带责任" [.art27p1JointPerformanceLiability]
 
 @[norm_projection] def art27p1LiabilityProj : LegalModel.EnumerationProjection art27p1LiabilityScope :=
   art27p1LiabilityMap.statement .duty "共同承包的各方"
@@ -441,8 +448,9 @@ theorem separate_scopes :
     [.art27p2LowerQualificationLimit]
 
 @[legal_model] def art27p2Map : LegalModel.EnumerationMapping art27p2Scope :=
-  art27p2Scope.mapSingle
+  art27p2Scope.mapSingleExplicit
     "两个以上不同资质等级的单位实行联合共同承包的，应当按照资质等级低的单位的业务许可范围承揽工程"
+    [.art27p2LowerQualificationLimit]
 
 @[norm_projection] def art27p2Proj : LegalModel.EnumerationProjection art27p2Scope :=
   art27p2Map.statement .duty "两个以上不同资质等级的单位"
@@ -457,7 +465,7 @@ theorem separate_scopes :
     [.art28DirectSublettingBar]
 
 @[legal_model] def art28DirectMap : LegalModel.EnumerationMapping art28DirectScope :=
-  art28DirectScope.mapSingle "禁止承包单位将其承包的全部建筑工程转包给他人"
+  art28DirectScope.mapSingleExplicit "禁止承包单位将其承包的全部建筑工程转包给他人" [.art28DirectSublettingBar]
 
 @[norm_projection] def art28DirectProj : LegalModel.EnumerationProjection art28DirectScope :=
   art28DirectMap.statement .prohibition "承包单位"
@@ -471,7 +479,7 @@ theorem separate_scopes :
     [.art28DisguisedSublettingBar]
 
 @[legal_model] def art28DisguisedMap : LegalModel.EnumerationMapping art28DisguisedScope :=
-  art28DisguisedScope.mapSingle "禁止承包单位将其承包的全部建筑工程肢解以后以分包的名义分别转包给他人"
+  art28DisguisedScope.mapSingleExplicit "禁止承包单位将其承包的全部建筑工程肢解以后以分包的名义分别转包给他人" [.art28DisguisedSublettingBar]
 
 @[norm_projection] def art28DisguisedProj : LegalModel.EnumerationProjection art28DisguisedScope :=
   art28DisguisedMap.statement .prohibition "承包单位"
@@ -481,8 +489,9 @@ theorem separate_scopes :
   ⟨subcontractGate.reading, [.art29p1AllowPartialSubcontract]⟩
 
 @[legal_model] def art29p1PermMap : LegalModel.EnumerationMapping art29p1PermScope :=
-  art29p1PermScope.mapSingle
+  art29p1PermScope.mapSingleExplicit
     "建筑工程总承包单位可以将承包工程中的部分工程发包给具有相应资质条件的分包单位；但是，除总承包合同中约定的分包外，必须经建设单位认可"
+    [.art29p1AllowPartialSubcontract]
 
 @[norm_projection] def art29p1PermProj : LegalModel.EnumerationProjection art29p1PermScope :=
   art29p1PermMap.statement .permission "建筑工程总承包单位"
@@ -495,8 +504,9 @@ theorem separate_scopes :
   ⟨subcontractGate.reading, [.art29p1MainStructureSelfPerform]⟩
 
 @[legal_model] def art29p1MainMap : LegalModel.EnumerationMapping art29p1MainScope :=
-  art29p1MainScope.mapSingle
+  art29p1MainScope.mapSingleExplicit
     "施工总承包的，建筑工程主体结构的施工必须由总承包单位自行完成"
+    [.art29p1MainStructureSelfPerform]
 
 @[norm_projection] def art29p1MainProj : LegalModel.EnumerationProjection art29p1MainScope :=
   art29p1MainMap.statement .duty "总承包单位"
@@ -510,7 +520,7 @@ theorem separate_scopes :
   ⟨jointLiability.reading, [.art29p2GeneralContractorDuty]⟩
 
 @[legal_model] def art29p2GeneralMap : LegalModel.EnumerationMapping art29p2GeneralScope :=
-  art29p2GeneralScope.mapSingle "建筑工程总承包单位按照总承包合同的约定对建设单位负责"
+  art29p2GeneralScope.mapSingleExplicit "建筑工程总承包单位按照总承包合同的约定对建设单位负责" [.art29p2GeneralContractorDuty]
 
 @[norm_projection] def art29p2GeneralProj : LegalModel.EnumerationProjection art29p2GeneralScope :=
   art29p2GeneralMap.statement .duty "建筑工程总承包单位"
@@ -521,7 +531,7 @@ theorem separate_scopes :
   ⟨jointLiability.reading, [.art29p2SubcontractorDuty]⟩
 
 @[legal_model] def art29p2SubMap : LegalModel.EnumerationMapping art29p2SubScope :=
-  art29p2SubScope.mapSingle "分包单位按照分包合同的约定对总承包单位负责"
+  art29p2SubScope.mapSingleExplicit "分包单位按照分包合同的约定对总承包单位负责" [.art29p2SubcontractorDuty]
 
 @[norm_projection] def art29p2SubProj : LegalModel.EnumerationProjection art29p2SubScope :=
   art29p2SubMap.statement .duty "分包单位"
@@ -532,7 +542,7 @@ theorem separate_scopes :
   ⟨jointLiability.reading, [.art29p2JointSubcontractLiability]⟩
 
 @[legal_model] def art29p2JointMap : LegalModel.EnumerationMapping art29p2JointScope :=
-  art29p2JointScope.mapSingle "总承包单位和分包单位就分包工程对建设单位承担连带责任"
+  art29p2JointScope.mapSingleExplicit "总承包单位和分包单位就分包工程对建设单位承担连带责任" [.art29p2JointSubcontractLiability]
 
 @[norm_projection] def art29p2JointProj : LegalModel.EnumerationProjection art29p2JointScope :=
   art29p2JointMap.statement .duty "总承包单位和分包单位"
@@ -543,7 +553,7 @@ theorem separate_scopes :
   ⟨subBars.reading, [.art29p3ForbidUnqualifiedSubcontract]⟩
 
 @[legal_model] def art29p3UnqualMap : LegalModel.EnumerationMapping art29p3UnqualScope :=
-  art29p3UnqualScope.mapSingle "禁止总承包单位将工程分包给不具备相应资质条件的单位"
+  art29p3UnqualScope.mapSingleExplicit "禁止总承包单位将工程分包给不具备相应资质条件的单位" [.art29p3ForbidUnqualifiedSubcontract]
 
 @[norm_projection] def art29p3UnqualProj : LegalModel.EnumerationProjection art29p3UnqualScope :=
   art29p3UnqualMap.statement .prohibition "总承包单位"
@@ -554,7 +564,7 @@ theorem separate_scopes :
   ⟨subBars.reading, [.art29p3ForbidReSubcontract]⟩
 
 @[legal_model] def art29p3ResubMap : LegalModel.EnumerationMapping art29p3ResubScope :=
-  art29p3ResubScope.mapSingle "禁止分包单位将其承包的工程再分包"
+  art29p3ResubScope.mapSingleExplicit "禁止分包单位将其承包的工程再分包" [.art29p3ForbidReSubcontract]
 
 @[norm_projection] def art29p3ResubProj : LegalModel.EnumerationProjection art29p3ResubScope :=
   art29p3ResubMap.statement .prohibition "分包单位"

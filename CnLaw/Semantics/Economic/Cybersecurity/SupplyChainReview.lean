@@ -852,6 +852,12 @@ example :
     [("网络关键设备和网络安全专用产品应当按照相关国家标准的强制性要求，由具备资格的机构安全认证合格", .securityCertification),
      ("或者安全检测符合要求后，方可销售或者提供", .securityInspection)]
 
+theorem art25CertDutyMap_decode_pinned :
+    art25CertDutyMap.decode "网络关键设备和网络安全专用产品应当按照相关国家标准的强制性要求，由具备资格的机构安全认证合格" = some [.securityCertification] ∧
+    art25CertDutyMap.decode "或者安全检测符合要求后，方可销售或者提供" = some [.securityInspection] := by
+  simp [art25CertDutyMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art25CertDutyProj : LegalModel.EnumerationProjection art25CertDutyScope :=
   art25CertDutyMap.statement .duty "网络关键设备和网络安全专用产品生产者、销售者"
     (decode := fun text => do
@@ -871,6 +877,12 @@ example :
     [("国家网信部门会同国务院有关部门制定、公布网络关键设备", .criticalEquipment),
      ("和网络安全专用产品目录，并推动安全认证和安全检测结果互认，避免重复认证、检测", .specializedSecurityProduct)]
 
+theorem art25CatalogueMap_decode_pinned :
+    art25CatalogueMap.decode "国家网信部门会同国务院有关部门制定、公布网络关键设备" = some [.criticalEquipment] ∧
+    art25CatalogueMap.decode "和网络安全专用产品目录，并推动安全认证和安全检测结果互认，避免重复认证、检测" = some [.specializedSecurityProduct] := by
+  simp [art25CatalogueMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art25CatalogueProj : LegalModel.EnumerationProjection art25CatalogueScope :=
   art25CatalogueMap.statement .authority "国家网信部门会同国务院有关部门"
     (decode := fun text => do
@@ -881,8 +893,9 @@ example :
   ⟨art37ReviewModel.reading, [.passed]⟩
 
 @[legal_model] def art37ClauseMap : LegalModel.EnumerationMapping art37ClauseScope :=
-  art37ClauseScope.mapSingle
+  art37ClauseScope.mapSingleExplicit
     "关键信息基础设施的运营者采购网络产品和服务，可能影响国家安全的，应当通过国家网信部门会同国务院有关部门组织的国家安全审查"
+    [.passed]
 
 @[norm_projection] def art37ClauseProj : LegalModel.EnumerationProjection art37ClauseScope :=
   art37ClauseMap.statement .duty "关键信息基础设施的运营者"
@@ -899,8 +912,9 @@ example :
   ⟨art63ListedMeasures.reading, [.art63PenaltyClause]⟩
 
 @[legal_model] def art63ClauseMap : LegalModel.EnumerationMapping art63ClauseScope :=
-  art63ClauseScope.mapSingle
+  art63ClauseScope.mapSingleExplicit
     "违反本法第二十五条规定，销售或者提供未经安全认证、安全检测或者安全认证不合格、安全检测不符合要求的网络关键设备和网络安全专用产品的，由有关主管部门责令停止销售或者提供，给予警告，没收违法所得；没有违法所得或者违法所得不足十万元的，并处二万元以上十万元以下罚款；违法所得十万元以上的，并处违法所得一倍以上五倍以下罚款；情节严重的，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照。法律、行政法规另有规定的，依照其规定"
+    [.art63PenaltyClause]
 
 @[norm_projection] def art63ClauseProj : LegalModel.EnumerationProjection art63ClauseScope :=
   art63ClauseMap.statement .penalty
@@ -919,8 +933,9 @@ example :
   ⟨art67ListedMeasures.reading, [.art67PenaltyClause]⟩
 
 @[legal_model] def art67ClauseMap : LegalModel.EnumerationMapping art67ClauseScope :=
-  art67ClauseScope.mapSingle
+  art67ClauseScope.mapSingleExplicit
     "关键信息基础设施的运营者违反本法第三十七条规定，使用未经安全审查或者安全审查未通过的网络产品或者服务的，由有关主管部门责令限期改正、停止使用、消除对国家安全的影响，处采购金额一倍以上十倍以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款"
+    [.art67PenaltyClause]
 
 @[norm_projection] def art67ClauseProj : LegalModel.EnumerationProjection art67ClauseScope :=
   art67ClauseMap.statement .penalty "关键信息基础设施的运营者"
@@ -934,8 +949,9 @@ example :
   ⟨art73ListedAdjustments.reading, [.art73ExemptionClause]⟩
 
 @[legal_model] def art73ClauseMap : LegalModel.EnumerationMapping art73ClauseScope :=
-  art73ClauseScope.mapSingle
+  art73ClauseScope.mapSingleExplicit
     "违反本法规定，但具有《中华人民共和国行政处罚法》规定的从轻、减轻或者不予处罚情形的，依照其规定从轻、减轻或者不予处罚"
+    [.art73ExemptionClause]
 
 @[norm_projection] def art73ClauseProj : LegalModel.EnumerationProjection art73ClauseScope :=
   art73ClauseMap.statement .exemption "违反本法规定的行为人"
@@ -951,7 +967,7 @@ example :
     [.stateSecret]
 
 @[legal_model] def art79ClauseMap : LegalModel.EnumerationMapping art79ClauseScope :=
-  art79ClauseScope.mapSingle "存储、处理涉及国家秘密信息的网络的运行安全保护，除应当遵守本法外，还应当遵守保密法律、行政法规的规定"
+  art79ClauseScope.mapSingleExplicit "存储、处理涉及国家秘密信息的网络的运行安全保护，除应当遵守本法外，还应当遵守保密法律、行政法规的规定" [.stateSecret]
 
 @[norm_projection] def art79ClauseProj : LegalModel.EnumerationProjection art79ClauseScope :=
   art79ClauseMap.statement .duty "存储、处理涉及国家秘密信息的网络的运营者"
@@ -965,7 +981,7 @@ example :
     [.military]
 
 @[legal_model] def art80ClauseMap : LegalModel.EnumerationMapping art80ClauseScope :=
-  art80ClauseScope.mapSingle "军事网络的安全保护，由中央军事委员会另行规定"
+  art80ClauseScope.mapSingleExplicit "军事网络的安全保护，由中央军事委员会另行规定" [.military]
 
 @[norm_projection] def art80ClauseProj : LegalModel.EnumerationProjection art80ClauseScope :=
   art80ClauseMap.statement .other "中央军事委员会"
