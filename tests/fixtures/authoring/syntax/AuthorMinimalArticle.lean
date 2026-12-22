@@ -106,19 +106,28 @@ example : ((showFields.components.filter fun word =>
     ["甲", "乙"].contains word.text).map (·.value)) =
     [.term showFields.pair, .term (⟨"fixture.right"⟩ : ObjectId)] := rfl
 
--- Exposing the word's own field implies root membership. A separate
--- local word of the same type does not acquire that interface.
+-- The alias consumes the only other value. Only the final result is public.
 formalized_article exposedExample retained_from .enacted2020 where
   | S ownField source 11 "1"
     | NOUN
       | NOUN "owner" =>
           model localOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
       | NOUN "alias" =>
-          model ownerAlias := ownField.localOwner exposes => { explanation := "Same owner." }
+          model ownerAlias := ownField.localOwner => { explanation := "Same owner." }
     | PUNCT "."
 
 example : ownField.model.expected.ownerAlias = ownField.localOwner := rfl
 example : ownField.model.Shape := ⟨ownField.ownerAlias⟩
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article ambiguousResults retained_from .enacted2020 where
+  | S twoResults source 12 "1"
+    | NOUN "owner" =>
+        model firstOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+    | NOUN "alias" =>
+        model otherOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Independent." }
+    | PUNCT "."
 
 /- Only the Type binder is supplied. The next argument and ordinary
 functions in the same sentence must remain available to the caller. -/

@@ -360,7 +360,7 @@ formalized_article article1
       | NOUN "制度" =>
           model classification : (ObjectId × ObjectId) :=
                 ⟨⟨"cn.constitution.socialistSystem"⟩, stateNature.ideology⟩
-              exposes =>
+              =>
               { explanation := "具体制度是否符合条件，由「社会主义制度」短语的解释按时点核查。"
                 scopeFacets := [⟨"概念范围", "此处保留归类条件；是否符合，要对具体对象核对。"⟩] }
       , { description := "「制度」提供待归类的对象；本短语继承「社会主义」的读法，不另选一次。"
@@ -410,7 +410,7 @@ formalized_article article1
         -- AI 层级原文：专名短语·修饰｜中华人民共和国的
         | PROPN .adjunction
           | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm as root_field owner =>
+              use_term stateNature.prcTerm as owner =>
                 { explanation := "复用第一款定义的同一国家对象。"
                   scopeFacets := [⟨"主体", "只标识相对于谁判断根本制度。"⟩] }
           | PART "的"
@@ -422,7 +422,7 @@ formalized_article article1
         -- AI 层级原文：名词短语｜根本制度
         | NOUN export_term fundamentalSystemTerm
           | ADJ "根本" =>
-              model root_field role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
+              model role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
                   { explanation := "「根本」限定制度相对于中华人民共和国的地位，按查询时点核对。"
                     value := .termAtType fundamentalSystem.roleAt
                     scopeFacets := [⟨"限定范围", "本节点不规定哪些制度属于社会主义；该判断由左侧短语给出。"⟩] }
@@ -657,7 +657,7 @@ formalized_article article1
         -- AI 层级原文：动词短语｜破坏社会主义制度
         | VERB
           | VERB "破坏" export_term damageTerm =>
-              model root_field action : (TemporalConcept ObjectId) :=
+              model action : (TemporalConcept ObjectId) :=
                 ⟨⟨"cn.constitution.art1.damage"⟩, prohibitUndermine.reading.retained⟩ =>
                 { explanation := "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。"
                   scopeFacets := [⟨"动作范围", "只指禁令中的破坏动作，个案是否构成破坏另须核对。"⟩] }

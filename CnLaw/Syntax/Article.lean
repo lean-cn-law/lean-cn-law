@@ -2675,8 +2675,6 @@ abbrev composedFieldAt {Field : Type → Type} (_ : (Instant : Type) → Field I
     (instant : Type) : Type := Field instant
 declare_syntax_cat articleNodeRole
 syntax "root_field" : articleNodeRole
-declare_syntax_cat articleFieldExposure
-syntax " exposes " (ident)? : articleFieldExposure
 
 syntax (name := articleUseModel) "use_term " ident " as " (articleNodeRole)? ident
   (&" only " "[" term:max,+ "]" (&" default " term:max)?)? " => " term : term
@@ -2697,7 +2695,7 @@ private def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeI
 
 syntax (name := articleNodeModel)
   atomic(articleModelIntro (articleNodeRole)? ident (":" term)? " := ") term:max
-  (" at_slot " term:max)? (articleFieldExposure)? ("," term:max)? " => " term : term
+  (" at_slot " term:max)? ("," term:max)? " => " term : term
 
 /-- Parentheses from earlier author files are accepted as ordinary Lean grouping. -/
 private def articleModelTerm? (s : Syntax) : Option (TSyntax `term) :=
@@ -2715,7 +2713,7 @@ private partial def rendersModelTree (term : TSyntax `term) : Bool :=
   | `(NodeProjection.word $_:term $_:term) => true
   | `(($body:term)) => rendersModelTree body
   | `(model $[$_:articleNodeRole]? $_:ident $[: $_:term]? := $_:term
-        $[at_slot $_:term]? $[$_:articleFieldExposure]? $[, $offer:term]? => $body:term) =>
+        $[at_slot $_:term]? $[, $offer:term]? => $body:term) =>
     offer.isSome || rendersModelTree body
   | _ => false
 
@@ -2729,12 +2727,10 @@ private def wordModel? (s : Syntax) : Option (TSyntax `term) :=
 
 private def checkPhraseModel (tree : TSyntax `term) : MacroM Unit := do
   let `(model $[$role:articleNodeRole]? $_:ident $[: $ty:term]? := $_:term
-      $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? $[, $offer:term]? => $_:term) := tree |
+      $[at_slot $anchor:term]? $[, $offer:term]? => $_:term) := tree |
     Macro.throwErrorAt tree "invalid node model"
   if let some anchor := anchor then
     Macro.throwErrorAt anchor "at_slot belongs to a word model"
-  if let some exposure := exposure then
-    Macro.throwErrorAt exposure "exposes belongs to a word model"
   if role.isSome && offer.isSome then
     Macro.throwErrorAt tree "a phrase root field cannot declare an interpretation offer"
 
@@ -2745,14 +2741,14 @@ private def nodeValueType (ty : Option (TSyntax `term)) (value : TSyntax `term) 
 
 private def lowerNodeModel (tree : TSyntax `term) : MacroM (TSyntax `term) := do
   let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term
-      $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? $[, $offer:term]? => $body:term) := tree |
+      $[at_slot $anchor:term]? $[, $offer:term]? => $body:term) := tree |
     Macro.throwErrorAt tree "invalid node model"
   if offer.isSome || rendersModelTree body then
     checkPhraseModel tree
     return tree
   let ty ← nodeValueType ty value
   return markWordModel (← `(model $[$role:articleNodeRole]? $name:ident : $ty := $value
-    $[at_slot $anchor]? $[$exposure:articleFieldExposure]? => $body))
+    $[at_slot $anchor]? => $body))
 
 private structure OwnedOrganizationWord where
   id : TSyntax `ident
@@ -2829,14 +2825,14 @@ private def namedTermWord? (tree : Syntax) (scope : Option (TSyntax `term)) :
   return some (← `(use_term $termName => $model)).raw
 
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
-private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
+private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
     (scope : Option (TSyntax `term) := none) :
     MacroM (Syntax × Array NamedModelWord) := do
   if let some model := articleModelTerm? tree then
     checkPhraseModel model
     if model.raw != tree then
-      return ← lowerNamedModelWords mapping model.raw words ownedSpelling scope
+      return ← lowerNamedModelWords projections mapping model.raw words ownedSpelling scope
   if tree.isOfKind `reusedWordReview then
     let termName : TSyntax `ident := ⟨tree[0]⟩
     let spelling : TSyntax `str := ⟨tree[1]⟩
@@ -2852,41 +2848,48 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
         CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
     return (node.raw, words)
   if let some lowered ← namedTermWord? tree scope then
-    return ← lowerNamedModelWords mapping lowered words ownedSpelling scope
+    return ← lowerNamedModelWords projections mapping lowered words ownedSpelling scope
+  -- A reused term already has a defining source. A projection selects
+  -- its local value without creating another citation of the definition.
+  if let `(use_term $id:term => $body:term) := (⟨tree⟩ : TSyntax `term) then
+    let reuseReads := fun key =>
+      let (here, elsewhere) := projections key
+      (here || elsewhere, false)
+    let (node, words) ← lowerNamedModelWords reuseReads mapping body.raw words ownedSpelling scope
+    let node : TSyntax `term := ⟨node⟩
+    return ((← `(use_term $id => $node)).raw, words)
   if let `(owned_organization_word% $text:str in $body:term) := (⟨tree⟩ : TSyntax `term) then
-    return ← lowerNamedModelWords mapping body.raw words (some text) scope
+    return ← lowerNamedModelWords projections mapping body.raw words (some text) scope
   if let `(export_term $name:ident => $body:term) := (⟨tree⟩ : TSyntax `term) then
     if isExportedModelWord body.raw then
-      let (node, words) ← lowerNamedModelWords mapping body.raw words ownedSpelling scope
+      let (node, words) ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
       let some word := words.back? | Macro.throwErrorAt tree "exported model has no typed word"
       let node : TSyntax `term := ⟨node⟩
       let result ← `(export_term $name => $node)
       return (result.raw, words.pop.push { word with exportedTerm := some name })
   if ownedSpelling.isSome then
     if let `(($body:term)) := (⟨tree⟩ : TSyntax `term) then
-      return ← lowerNamedModelWords mapping body.raw words ownedSpelling scope
+      return ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
   if let `(model $role:articleNodeRole $name:ident $[: $ty:term]? := $value:term => $body:term) :=
       (⟨tree⟩ : TSyntax `term) then
     let ty ← nodeValueType ty value
     let bound := mkIdentFrom name (mapping ++ name.getId)
-    return ← lowerNamedModelWords mapping body.raw
+    return ← lowerNamedModelWords projections mapping body.raw
       (words.push ⟨name, bound, ty, value, some role, none, none, none, none⟩) ownedSpelling scope
   if let some model := wordModel? tree then
     let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term
-          $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? => $render:term) := model |
+          $[at_slot $anchor:term]? => $render:term) := model |
       Macro.throwErrorAt model "invalid named model word"
     let bound := mkIdentFrom name (mapping ++ name.getId)
-    -- Bare exposure names this very sentence field. An explicit projection
-    -- can refer to another declaration and does not imply a new field.
-    let (role, field) ← match exposure with
-      | none => pure (role, none)
-      | some spec => do
-        let `(articleFieldExposure| exposes $[$field:ident]?) := spec |
-          Macro.throwErrorAt spec "expected a field exposure"
-        if let some field := field then pure (role, some field)
-        else
-          let own := mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId)
-          pure (some (← `(articleNodeRole| root_field)), some own)
+    -- A local projection needs a typed field. Only another sentence needs
+    -- the additional source anchor and edition-checked reference.
+    let (readHere, readElsewhere) := projections ((mapping.str "model").str "expected" ++ name.getId)
+    let role ← if role.isNone && (readHere || readElsewhere) then do
+      pure (some (← `(articleNodeRole| root_field)))
+    else pure role
+    let field := if readElsewhere then
+      some (mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId))
+    else none
     -- AI: The node header already carries the original text and native lexical
     -- category. A typed value can supply just its review fields.
     let render ← match render with
@@ -2932,7 +2935,7 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
     let mut children := #[]
     let mut collected := words
     for child in args do
-      let (lowered, more) ← lowerNamedModelWords mapping child collected none scope
+      let (lowered, more) ← lowerNamedModelWords projections mapping child collected none scope
       children := children.push lowered
       collected := more
     return (.node info kind children, collected)
@@ -3563,7 +3566,7 @@ private def modelWordName? (s : TSyntax `term) : Option (TSyntax `ident) := do
   let model ← wordModel? s.raw
   match model with
   | `(model $[$_:articleNodeRole]? $id:ident : $_:term := $_:term
-      $[at_slot $_:term]? $[$_:articleFieldExposure]? => $_:term) => some id
+      $[at_slot $_:term]? => $_:term) => some id
   | _ => none
 
 private partial def conditionWordName? (s : TSyntax `term) : Option (TSyntax `ident) :=
@@ -3571,7 +3574,7 @@ private partial def conditionWordName? (s : TSyntax `term) : Option (TSyntax `id
   | `(use_term $_:term => $body:term) => conditionWordName? body
   | `(($body:term)) => conditionWordName? body
   | `(model $[$_:articleNodeRole]? $id:ident $[: $_:term]? := $_:term
-        $[at_slot $_:term]? $[$_:articleFieldExposure]? $[, $offer:term]? => $body:term) =>
+        $[at_slot $_:term]? $[, $offer:term]? => $body:term) =>
     if offer.isSome || rendersModelTree body then none else some id
   | _ => modelWordName? s
 
@@ -4032,11 +4035,11 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         let raw ← render.raw.rewriteBottomUpM fun node => do
           let some word := wordModel? node | return node
           let `(model $id:ident : $ty:term := $v:term
-                $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? => $body:term) := word |
+                $[at_slot $anchor:term]? => $body:term) := word |
             return node
           unless id.getId == key.getId do return node
           return (markWordModel (← `(model root_field $id : $ty := $v
-            $[at_slot $anchor]? $[$exposure:articleFieldExposure]? => $body))).raw
+            $[at_slot $anchor]? => $body))).raw
         pure (⟨raw⟩ : TSyntax `term)
     let render ← match exported with
       | some id =>
@@ -4895,8 +4898,18 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     (termScope : Option (TSyntax `term))
     (initial : Array (TSyntax `command)) :
     MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array (TSyntax `command)) := do
-  let roots := words.filter (·.role.isSome)
-  if roots.isEmpty then Macro.throwErrorAt mapping "the sentence needs a typed root field"
+  let explicit := words.filter (·.role.isSome)
+  -- Without an interface choice, infer only a unique final result. The same
+  -- dependency walk used for scheduling must account for every other node.
+  let roots ← if explicit.isEmpty then do
+    let candidates := words.filter fun node => !words.any fun consumer =>
+      readsSentenceNode node consumer.value.raw || readsSentenceNode node consumer.type.raw
+    let #[node] := candidates | Macro.throwErrorAt mapping "the sentence needs a unique result or explicit root fields"
+    let (seen, _) ← scheduleModelNode words node {} {} #[]
+    unless words.all (fun word => seen.contains word.name.getId) do
+      Macro.throwErrorAt mapping "disconnected sentence model dependencies"
+    pure #[{ node with role := some (← `(articleNodeRole| root_field)) }]
+  else pure explicit
   let model := mkIdentFrom mapping (mapping.getId.str "model")
   let shape := mkIdentFrom mapping (model.getId.str "Shape")
   let timeParam := mkIdentFrom mapping `Instant
@@ -4948,11 +4961,23 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     `($model)
   return (result, model, shape, boundWords, commands)
 
-/-- Assemble one authored article; declaration names come directly from the tree. -/
+/-- Collect explicit sentence field reads before expanding any sentence.
+    Keep the full target name even when a later projection selects a subfield. -/
+private partial def articleReads (seen : NameSet) (stx : Syntax) : NameSet := Id.run do
+  if stx.isIdent then
+    let mut id := stx.getId
+    while !id.isAnonymous do
+      if let .str (.str (.str _ "model") "expected") _ := id then
+        return seen.insert id
+      id := id.getPrefix
+    return seen
+  return stx.getArgs.foldl articleReads seen
+
 macro_rules
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
       $[source $rootSource:articleRootSource]? where $items:articleSentenceSpec*) => do
+    let reads := items.map fun item => articleReads {} item.raw
     let mut commands : Array (TSyntax `command) := #[]
     -- AI: Without explicit compatibility inputs, resolve the single declaration
     -- from the authored namespace, not by searching or guessing an instrument.
@@ -5000,7 +5025,9 @@ macro_rules
     let mut inheritedChecks : Array (TSyntax `term) := #[]
     let mut insertions : Array (TSyntax `term) := #[]
     let mut collectedSources : Array CollectedSource := #[]
-    for item in items do
+    for item in items, idx in [:items.size] do
+      let others := reads.eraseIdxIfInBounds idx
+      let projections := fun key => (reads[idx]!.contains key, others.any (·.contains key))
       let authoredItem : TSyntax `articleSentenceSpec := ⟨item.raw.rewriteBottomUp inferCollectedDependencies⟩
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
@@ -5137,7 +5164,7 @@ macro_rules
                 pure ⟨← relationAnchors group.members child.raw⟩
           let rows ← prepared.mapM (lowerRetainedLine inlineModel defaults editions)
           let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
-          let (assembled, words) ← lowerNamedModelWords mapping.getId
+          let (assembled, words) ← lowerNamedModelWords projections mapping.getId
             (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
           let mut seen : NameSet := {}
           for word in words do
@@ -5325,7 +5352,7 @@ macro_rules
       let tree ← lowerNestedIndentedTerms tree.raw
       let reuseScope ← `(Terminology.editionRefs $family $editions)
       let termScope := if containsVersionedNode tree then none else some reuseScope
-      let (loweredWords, words) ← lowerNamedModelWords mapping.getId tree #[] none (some reuseScope)
+      let (loweredWords, words) ← lowerNamedModelWords projections mapping.getId tree #[] none (some reuseScope)
       let mut authoredTree : TSyntax `term := ⟨loweredWords⟩
       let mut seen : NameSet := {}
       for word in words do

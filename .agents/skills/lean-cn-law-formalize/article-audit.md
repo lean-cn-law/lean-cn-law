@@ -131,8 +131,8 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `through` | 共用 | 终点包含当版。仅给终点时复用上层起点，不填假版次。 |
 | `inserted_from` | 保留 | 第 001 条句级新增要输出首次新增事件。后起的地址也可能由迁入产生。 |
 | `model` | 已合并 | 词、短语共用。Lean 可推导确定类型和自身审阅值。第 086 条的数量只显示 `viceSeat.2`，不可替换成整对。 |
-| `root_field` | 已合并 | 局部值与句级公开字段可同型，公开仍需声明。词和短语投影同样从已有值取类型，如第四条的 `model root_field unityTarget := ethnicConductBans.unityHead`。同型的“分裂”不能替换“团结”，按行为和对象成对回归。未定类型的构造子仍要注明类型。时间字段显式写 `Type → …` 或 `(T : Type) → …`。宏识别第一层，Lean 检查实例化。第 001 条的 `workers` 和 `alliance` 取得时间类型，`feature` 仍需时钟。普通 `Nat → Nat` 保留参数。不要用类型别名隐藏时间参数，也不要从审阅值或词性猜时间。 |
-| `exposes` | 部分推导 | 第 001 条“制度”的 `model classification … exposes => …` 直接产生同名句字段和跨句引用，无需另写 `root_field`。指定别处的 `exposes 模型.字段` 不会把本地值提升为句字段。是否对外提供引用仍由作者决定。 |
+| `root_field` | 已合并 | 已读取的词字段和唯一汇总全部输入的最终结果可省略标记。若两个独立结果同型，需指定句级接口。词和短语投影同样从已有值取类型，如第四条的 `model root_field unityTarget := ethnicConductBans.unityHead`。同型的“分裂”不能替换“团结”，按行为和对象成对回归。未定类型的构造子仍要注明类型。时间字段显式写 `Type → …` 或 `(T : Type) → …`。宏识别第一层，Lean 检查实例化。第 001 条的 `workers` 和 `alliance` 取得时间类型，`feature` 仍需时钟。普通 `Nat → Nat` 保留参数。不要用类型别名隐藏时间参数，也不要从审阅值或词性猜时间。 |
+| 跨句字段 | 已推导 | 第 001 条读取 `fundamentalSystem.model.expected.classification`，由“制度”的定义词生成同名字段与跨句引用。复用术语只提供已有定义，不再生成另一份定义。 |
 | `collect` | 部分推导 | 由所在短语取当版直属成员。唯一同型时省集合类型。第 062、067、089 条的职权项含不同角色和对象，要给出统一的操作数类型。仅凭并列无法决定是给出整项权限、动宾配对还是单独的对象清单。第 004 条的 `collect conductObjects` 从每支的动词和宾语短语唯一的 `root_field` 取一对，不能把“民族”这一内部限定词也摊进来。第 068 条的 `collect acts` 按支保留动作、所属机关和对象，句中只补共用的职务主体。第 062 条异型分句须保留提名范围，第 063 条可直接读职位。第 041 条同层固定词组可由 collect 生成后续成员的 `.conj`。这仅给出成员，查处义务的触发条件由“或者”节点的 FactStatus.any 给出。仅换成 FactStatus.all 时，单项提交回归必须失败。单一中心语不是集合。 |
 | `export_term` | 保留 | 定义词义与稳定术语身份。已有成员和唯一模型可以随术语导出。 |
 | `export_term 名称[…]` | 部分推导 | 只有分段等于直属词节点且语义一致才可省。简称、异形和特殊组合须有依据。 |
