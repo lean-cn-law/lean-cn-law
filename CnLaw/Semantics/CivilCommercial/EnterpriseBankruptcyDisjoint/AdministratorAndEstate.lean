@@ -523,10 +523,28 @@ theorem art30_debtor_estate_scope_iff (f : Art30Facts) :
     ("放弃债权的", .waiverOfClaim)
   ]
 
-/-- 第31条可撤销行为事实输入（精确公历一年回溯窗）。 -/
+/-- 第31、32条撤销权回溯基准日来源（连读最高人民法院《企业破产法规定（二）》（2020年修正）第10条）：
+- `directBankruptcyAcceptance d`：普通直接受理破产申请案件，以人民法院受理破产申请之日 `d` 为回溯基准日；
+- `convertedFromCompulsoryLiquidation compulsoryDate bankruptcyDate`：由强制清算程序转入破产清算的，
+  不得直接套用破产受理日，依法以人民法院受理强制清算申请之日 `compulsoryDate` 为回溯基准日；
+- `convertedFromAdminLiquidation revocationDate bankruptcyDate`：由行政清理程序转入破产清算的，
+  不得直接套用破产受理日，依法以行政监管机关作出撤销决定之日 `revocationDate` 为回溯基准日。 -/
+@[legal_auxiliary "第31、32条撤销权回溯基准日来源选择器（连读《企业破产法规定（二）》第10条区分普通直接受理与强制清算/行政清理转入）"] inductive AvoidanceLookbackAnchor where
+  | directBankruptcyAcceptance (bankruptcyAcceptanceDate : Ymd)
+  | convertedFromCompulsoryLiquidation (compulsoryLiquidationAcceptanceDate bankruptcyAcceptanceDate : Ymd)
+  | convertedFromAdminLiquidation (regulatorRevocationDecisionDate bankruptcyAcceptanceDate : Ymd)
+  deriving DecidableEq, Repr
+
+/-- 依法选定的第31、32条撤销权回溯基准日（转入破产案件禁止以破产受理日替代法定前置基准日）。 -/
+@[legal_auxiliary "提取依法选定的撤销权回溯基准日（不替代实体撤销要件判断）"] def AvoidanceLookbackAnchor.statutoryAnchorDate : AvoidanceLookbackAnchor → Ymd
+  | .directBankruptcyAcceptance d => d
+  | .convertedFromCompulsoryLiquidation compulsoryDate _ => compulsoryDate
+  | .convertedFromAdminLiquidation revocationDate _ => revocationDate
+
+/-- 第31条可撤销行为事实输入（精确公历一年回溯窗，支持直接受理与强制清算/行政清理转入基准日分流）。 -/
 @[legal_model] structure Art31Facts where
   actDate : Ymd
-  acceptanceDate : Ymd
+  lookbackAnchor : AvoidanceLookbackAnchor
   schedule : DaySchedule
   involvesDebtorProperty : FactStatus
   isGratuitousTransfer : FactStatus
@@ -535,21 +553,21 @@ theorem art30_debtor_estate_scope_iff (f : Art30Facts) :
   isEarlyRepaymentOfUndueDebt : FactStatus
   isWaiverOfClaim : FactStatus
 
-/-- 第31条双轨输出：是否落入受理前一年回溯期、管理人是否享有撤销请求权。 -/
+/-- 第31条双轨输出：是否落入法定回溯基准日前一年窗口、管理人是否享有撤销请求权。 -/
 @[legal_model] structure Art31Result where
-  withinOneYearBeforeAcceptance : FactStatus
+  withinOneYearBeforeAnchor : FactStatus
   adminHasAvoidanceRight : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第31条：受理前一年内五类涉债务人财产行为之管理人撤销权。 -/
+/-- 第31条：法定回溯基准日前一年内五类涉债务人财产行为之管理人撤销权。 -/
 @[legal_model] def art31Model : LegalModel (Art31Facts → Art31Result) :=
   LegalModel.literal
     art31VoidableActs.reading.source
-    "行为日早于或等于受理日且受理日不超过自行为日起算精确一年（含闰年月末截断），并涉及债务人财产且属五类法定行为之一的，管理人有权请求法院撤销。"
-    "一年回溯窗口委托 `TimePeriod.computePeriodEnd actDate (.years 1)` 精确公历计算，杜绝365日近似。"
+    "行为日早于或等于依法选定的回溯基准日且基准日不超过自行为日起算精确一年（含闰年月末截断），并涉及债务人财产且属五类法定行为之一的，管理人有权请求法院撤销。"
+    "一年回溯窗口委托 `TimePeriod.computePeriodEnd actDate (.years 1)` 精确公历计算，杜绝365日近似；回溯基准日按 `AvoidanceLookbackAnchor.statutoryAnchorDate` 区分普通直接受理（破产受理日）、强制清算转入（受理强制清算申请日）与行政清理转入（监管机关撤销决定日），对应最高人民法院《企业破产法规定（二）》（2020年修正）第10条，防止转入案件误用破产受理日。"
     (fun f =>
       let inYear :=
-        withinPeriodExcludeStart f.actDate f.acceptanceDate (.years 1) f.schedule
+        withinPeriodExcludeStart f.actDate f.lookbackAnchor.statutoryAnchorDate (.years 1) f.schedule
       let hasAct := factAny [
         f.isGratuitousTransfer,
         f.isUnreasonablePriceTrade,
@@ -557,16 +575,16 @@ theorem art30_debtor_estate_scope_iff (f : Art30Facts) :
         f.isEarlyRepaymentOfUndueDebt,
         f.isWaiverOfClaim
       ]
-      { withinOneYearBeforeAcceptance := inYear
+      { withinOneYearBeforeAnchor := inYear
         adminHasAvoidanceRight := FactStatus.all [inYear, f.involvesDebtorProperty, hasAct] })
-    (externalFacts := ["行为实施日、破产受理日、日历基线、是否涉及债务人财产及五类行为认定。"])
+    (externalFacts := ["行为实施日、依法选定的回溯基准日来源（普通受理日/强制清算受理日/行政清理撤销决定日）、日历基线、是否涉及债务人财产及五类行为认定。"])
 
 /-- 第31条全称双轨成立与否定充要定理。 -/
 theorem art31_one_year_avoidance_iff (f : Art31Facts) :
-    (art31Model.expected f).withinOneYearBeforeAcceptance =
-      withinPeriodExcludeStart f.actDate f.acceptanceDate (.years 1) f.schedule ∧
+    (art31Model.expected f).withinOneYearBeforeAnchor =
+      withinPeriodExcludeStart f.actDate f.lookbackAnchor.statutoryAnchorDate (.years 1) f.schedule ∧
     ((art31Model.expected f).adminHasAvoidanceRight = .established ↔
-      (art31Model.expected f).withinOneYearBeforeAcceptance = .established ∧
+      (art31Model.expected f).withinOneYearBeforeAnchor = .established ∧
       f.involvesDebtorProperty = .established ∧
       (f.isGratuitousTransfer = .established ∨
        f.isUnreasonablePriceTrade = .established ∨
@@ -574,7 +592,7 @@ theorem art31_one_year_avoidance_iff (f : Art31Facts) :
        f.isEarlyRepaymentOfUndueDebt = .established ∨
        f.isWaiverOfClaim = .established)) ∧
     ((art31Model.expected f).adminHasAvoidanceRight = .negated ↔
-      (art31Model.expected f).withinOneYearBeforeAcceptance = .negated ∨
+      (art31Model.expected f).withinOneYearBeforeAnchor = .negated ∨
       f.involvesDebtorProperty = .negated ∨
       (f.isGratuitousTransfer = .negated ∧
        f.isUnreasonablePriceTrade = .negated ∧
@@ -587,11 +605,14 @@ theorem art31_one_year_avoidance_iff (f : Art31Facts) :
     factEst_eq_neg, factNeg_eq_est,
     and_true, or_false, and_self]
 
-/-- 第31条闰年一年边界见证：2023-03-01 无偿转让，2024-03-01（满366天闰年整年）受理仍在一年内，2024-03-02 超出一年。 -/
+/-- 第31条闰年一年边界及转入破产法定基准日见证：
+1. 普通直接受理：2023-03-01 无偿转让，2024-03-01（满366天闰年整年）仍在一年内，2024-03-02 超出一年；
+2. 破产规定（二）第10条转入对照：2024-06-01 无偿转让、2025-10-10 受理破产，直接受理已超一年（`.negated`），
+   但由 2025-03-10 受理强制清算转入或由 2025-04-15 监管撤销决定行政清理转入时均落入一年回溯期内（`.established`）。 -/
 theorem art31_leap_year_one_year_boundaries :
-    let mk := fun acc => art31Model.expected
-      { actDate := ⟨2023, 3, 1⟩
-        acceptanceDate := acc
+    let mk := fun act anchor => art31Model.expected
+      { actDate := act
+        lookbackAnchor := anchor
         schedule := calendarOnlySchedule
         involvesDebtorProperty := .established
         isGratuitousTransfer := .established
@@ -599,55 +620,58 @@ theorem art31_leap_year_one_year_boundaries :
         isSecurityForUnsecuredDebt := .negated
         isEarlyRepaymentOfUndueDebt := .negated
         isWaiverOfClaim := .negated }
-    (mk ⟨2024, 3, 1⟩).adminHasAvoidanceRight = .established ∧
-    (mk ⟨2024, 3, 2⟩).adminHasAvoidanceRight = .negated := by
+    (mk ⟨2023, 3, 1⟩ (.directBankruptcyAcceptance ⟨2024, 3, 1⟩)).adminHasAvoidanceRight = .established ∧
+    (mk ⟨2023, 3, 1⟩ (.directBankruptcyAcceptance ⟨2024, 3, 2⟩)).adminHasAvoidanceRight = .negated ∧
+    (mk ⟨2024, 6, 1⟩ (.directBankruptcyAcceptance ⟨2025, 10, 10⟩)).adminHasAvoidanceRight = .negated ∧
+    (mk ⟨2024, 6, 1⟩ (.convertedFromCompulsoryLiquidation ⟨2025, 3, 10⟩ ⟨2025, 10, 10⟩)).adminHasAvoidanceRight = .established ∧
+    (mk ⟨2024, 6, 1⟩ (.convertedFromAdminLiquidation ⟨2025, 4, 15⟩ ⟨2025, 10, 10⟩)).adminHasAvoidanceRight = .established := by
   decide
 
-/-- 第32条受理前六个月内个别清偿撤销权与受益但书事实输入。 -/
+/-- 第32条法定回溯基准日前六个月内个别清偿撤销权与受益但书事实输入（支持直接受理与转入破产基准日分流）。 -/
 @[legal_model] structure Art32Facts where
   repaymentDate : Ymd
-  acceptanceDate : Ymd
+  lookbackAnchor : AvoidanceLookbackAnchor
   schedule : DaySchedule
   hadArt2Para1Insolvency : FactStatus
   paidIndividualCreditor : FactStatus
   repaymentBenefitedDebtorEstate : FactStatus
 
-/-- 第32条双轨输出：落入受理前六个月窗口、管理人享有撤销请求权。 -/
+/-- 第32条双轨输出：落入法定回溯基准日前六个月窗口、管理人享有撤销请求权。 -/
 @[legal_model] structure Art32Result where
-  withinSixMonthsBeforeAcceptance : FactStatus
+  withinSixMonthsBeforeAnchor : FactStatus
   adminHasAvoidanceRight : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第32条：受理前六个月内存在破产原因仍个别清偿的可撤销，但使债务人财产受益的除外。 -/
+/-- 第32条：法定回溯基准日前六个月内存在破产原因仍个别清偿的可撤销，但使债务人财产受益的除外。 -/
 @[legal_model] def art32Model : LegalModel (Art32Facts → Art32Result) :=
   LegalModel.literal
     (⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary 32, "1"⟩,
       "人民法院受理破产申请前六个月内，债务人有本法第二条第一款规定的情形，仍对个别债权人进行清偿的，管理人有权请求人民法院予以撤销。但是，个别清偿使债务人财产受益的除外。"⟩)
-    "受理前精确六个月内，债务人已具备第2条第1款破产原因仍个别清偿且未使债务人财产受益的，管理人有权请求法院撤销；使债务人财产受益的排除撤销权。"
-    "六个月回溯期委托 `TimePeriod.computePeriodEnd repaymentDate (.months 6)` 精确公历计算（含月末截断）。"
+    "法定回溯基准日前精确六个月内，债务人已具备第2条第1款破产原因仍个别清偿且未使债务人财产受益的，管理人有权请求法院撤销；使债务人财产受益的排除撤销权。"
+    "六个月回溯期委托 `TimePeriod.computePeriodEnd repaymentDate (.months 6)` 精确公历计算（含月末截断）；回溯基准日按 `AvoidanceLookbackAnchor.statutoryAnchorDate` 区分普通直接受理（破产受理日）、强制清算转入（受理强制清算申请日）与行政清理转入（监管机关撤销决定日），对应最高人民法院《企业破产法规定（二）》（2020年修正）第10条，防止转入案件直接套用破产受理日。"
     (fun f =>
       let inSixMonths :=
-        withinPeriodExcludeStart f.repaymentDate f.acceptanceDate (.months 6) f.schedule
-      { withinSixMonthsBeforeAcceptance := inSixMonths
+        withinPeriodExcludeStart f.repaymentDate f.lookbackAnchor.statutoryAnchorDate (.months 6) f.schedule
+      { withinSixMonthsBeforeAnchor := inSixMonths
         adminHasAvoidanceRight := FactStatus.all [
           inSixMonths,
           f.hadArt2Para1Insolvency,
           f.paidIndividualCreditor,
           f.repaymentBenefitedDebtorEstate.not
         ] })
-    (externalFacts := ["清偿日、受理日、清偿时是否具备第2条第1款破产原因、是否个别清偿及是否使债务人财产受益。"])
+    (externalFacts := ["清偿日、依法选定的回溯基准日来源（普通受理日/强制清算受理日/行政清理撤销决定日）、清偿时是否具备第2条第1款破产原因、是否个别清偿及是否使债务人财产受益。"])
 
 /-- 第32条全称双轨成立与否定充要定理。 -/
 theorem art32_preferential_repayment_avoidance_iff (f : Art32Facts) :
-    (art32Model.expected f).withinSixMonthsBeforeAcceptance =
-      withinPeriodExcludeStart f.repaymentDate f.acceptanceDate (.months 6) f.schedule ∧
+    (art32Model.expected f).withinSixMonthsBeforeAnchor =
+      withinPeriodExcludeStart f.repaymentDate f.lookbackAnchor.statutoryAnchorDate (.months 6) f.schedule ∧
     ((art32Model.expected f).adminHasAvoidanceRight = .established ↔
-      (art32Model.expected f).withinSixMonthsBeforeAcceptance = .established ∧
+      (art32Model.expected f).withinSixMonthsBeforeAnchor = .established ∧
       f.hadArt2Para1Insolvency = .established ∧
       f.paidIndividualCreditor = .established ∧
       f.repaymentBenefitedDebtorEstate = .negated) ∧
     ((art32Model.expected f).adminHasAvoidanceRight = .negated ↔
-      (art32Model.expected f).withinSixMonthsBeforeAcceptance = .negated ∨
+      (art32Model.expected f).withinSixMonthsBeforeAnchor = .negated ∨
       f.hadArt2Para1Insolvency = .negated ∨
       f.paidIndividualCreditor = .negated ∨
       f.repaymentBenefitedDebtorEstate = .established) := by
@@ -656,18 +680,28 @@ theorem art32_preferential_repayment_avoidance_iff (f : Art32Facts) :
     factNot_eq_established_iff, factNot_eq_negated_iff,
     factEst_eq_neg, and_true, or_false, and_self]
 
-/-- 第32条六个月月末截断与受益但书边界见证：2023-08-31 清偿满六个月为 2024-02-29，受益则排除撤销。 -/
+/-- 第32条六个月月末截断、受益但书与规定（二）第10条转入基准日边界见证：
+1. 2023-08-31 清偿满六个月为 2024-02-29，次日 2024-03-01 超期，受益则排除撤销；
+2. 2025-01-10 个别清偿、破产受理日均为 2025-10-10：
+   - 普通直接受理（基准日 2025-10-10）已超六个月，撤销请求权为 `.negated`；
+   - 2025-03-10 受理强制清算转入破产（基准日 2025-03-10）落入六个月内，撤销请求权为 `.established`；
+   - 2025-04-15 监管机关作出撤销决定由行政清理转入破产（基准日 2025-04-15）落入六个月内，撤销请求权为 `.established`，
+     而若监管撤销决定日为 2025-07-11（超过 2025-07-10 六个月界点）则仍为 `.negated`。 -/
 theorem art32_six_month_and_benefit_proviso_boundaries :
-    let base : Art32Facts :=
-      { repaymentDate := ⟨2023, 8, 31⟩
-        acceptanceDate := ⟨2024, 2, 29⟩
+    let mk := fun rep anchor benefited => art32Model.expected
+      { repaymentDate := rep
+        lookbackAnchor := anchor
         schedule := calendarOnlySchedule
         hadArt2Para1Insolvency := .established
         paidIndividualCreditor := .established
-        repaymentBenefitedDebtorEstate := .negated }
-    (art32Model.expected base).adminHasAvoidanceRight = .established ∧
-    (art32Model.expected { base with acceptanceDate := ⟨2024, 3, 1⟩ }).adminHasAvoidanceRight = .negated ∧
-    (art32Model.expected { base with repaymentBenefitedDebtorEstate := .established }).adminHasAvoidanceRight = .negated := by
+        repaymentBenefitedDebtorEstate := benefited }
+    (mk ⟨2023, 8, 31⟩ (.directBankruptcyAcceptance ⟨2024, 2, 29⟩) .negated).adminHasAvoidanceRight = .established ∧
+    (mk ⟨2023, 8, 31⟩ (.directBankruptcyAcceptance ⟨2024, 3, 1⟩) .negated).adminHasAvoidanceRight = .negated ∧
+    (mk ⟨2023, 8, 31⟩ (.directBankruptcyAcceptance ⟨2024, 2, 29⟩) .established).adminHasAvoidanceRight = .negated ∧
+    (mk ⟨2025, 1, 10⟩ (.directBankruptcyAcceptance ⟨2025, 10, 10⟩) .negated).adminHasAvoidanceRight = .negated ∧
+    (mk ⟨2025, 1, 10⟩ (.convertedFromCompulsoryLiquidation ⟨2025, 3, 10⟩ ⟨2025, 10, 10⟩) .negated).adminHasAvoidanceRight = .established ∧
+    (mk ⟨2025, 1, 10⟩ (.convertedFromAdminLiquidation ⟨2025, 4, 15⟩ ⟨2025, 10, 10⟩) .negated).adminHasAvoidanceRight = .established ∧
+    (mk ⟨2025, 1, 10⟩ (.convertedFromAdminLiquidation ⟨2025, 7, 11⟩ ⟨2025, 10, 10⟩) .negated).adminHasAvoidanceRight = .negated := by
   decide
 
 /-- 第34条追回权事实输入（源自第31、32或33条行为取得之债务人财产）。 -/
