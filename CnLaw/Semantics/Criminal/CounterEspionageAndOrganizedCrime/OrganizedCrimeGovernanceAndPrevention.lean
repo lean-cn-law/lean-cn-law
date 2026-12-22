@@ -549,4 +549,206 @@ example :
      (16, "1"), (17, "1"), (18, "1"), (20, "1"), (21, "2")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art2p3_overseas_triad_negated_iff (o : OverseasTriadJurisdictionFact) :
+    (overseasTriadApplies.expected o = .negated ↔
+      o.isOverseasTriad = .established ∧
+      o.recruitsMembersInPrc = .negated ∧
+      o.commitsCrimeInPrc = .negated ∧
+      o.commitsCrimeAbroadAgainstPrcState = .negated ∧
+      o.commitsCrimeAbroadAgainstPrcCitizen = .negated) ∧
+    (o.isOverseasTriad ≠ .established → overseasTriadApplies.expected o = .undetermined) := by
+  constructor
+  · cases h : o.isOverseasTriad <;>
+      simp [overseasTriadApplies, inScope, h, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases h : o.isOverseasTriad
+    · exact absurd h hne
+    · simp [overseasTriadApplies, inScope, h]
+    · simp [overseasTriadApplies, inScope, h]
+
+theorem art5_legality_rights_negated_iff (g : GeneralGovernanceFact) :
+    art5LegalityAndRights.expected g = .negated ↔
+      g.conductedLawfully = .negated ∨
+      g.respectHumanRights = .negated ∨
+      g.protectLawfulRights = .negated := by
+  simp [art5LegalityAndRights, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art6_organ_cooperation_negated_iff (f : MultiOrganAndSocialDutyFact) :
+    art6OrganCooperation.expected f = .negated ↔
+      f.organsCooperateAndCheck = .negated ∨ f.grassrootsMobilized = .negated := by
+  simp [art6OrganCooperation, FactStatus.and_eq_negated_iff]
+
+theorem art7_assistance_protection_negated_iff (f : MultiOrganAndSocialDutyFact) :
+    art7AssistanceAndProtection.expected f = .negated ↔
+      f.assistsAndCooperates = .negated ∨ f.assistedProtected = .negated := by
+  simp [art7AssistanceAndProtection, FactStatus.and_eq_negated_iff]
+
+theorem art8_reporting_reward_negated_iff (f : MultiOrganAndSocialDutyFact) :
+    (art8ReportingReward.expected f = .negated ↔
+      f.reportedOrOutstandingContribution = .established ∧ f.commendedAndRewarded = .negated) ∧
+    (f.reportedOrOutstandingContribution ≠ .established →
+      art8ReportingReward.expected f = .undetermined) := by
+  constructor
+  · cases h : f.reportedOrOutstandingContribution <;> simp [art8ReportingReward, inScope, h]
+  · intro hne
+    cases h : f.reportedOrOutstandingContribution
+    · exact absurd h hne
+    · simp [art8ReportingReward, inScope, h]
+    · simp [art8ReportingReward, inScope, h]
+
+theorem art9_gov_assessment_negated_iff (f : MultiOrganAndSocialDutyFact) :
+    art9GovAssessmentAndGrassroots.expected f = .negated ↔
+      f.govOrganizedAndAssessed = .negated ∨ f.committeeAssisted = .negated := by
+  simp [art9GovAssessmentAndGrassroots, FactStatus.and_eq_negated_iff]
+
+theorem art10_publicity_negated_iff (f : MultiOrganAndSocialDutyFact) :
+    art10ThreeTierPublicity.expected f = .negated ↔
+      f.deptPublicityDone = .negated ∨
+      f.judicialCasePublicityDone = .negated ∨
+      f.mediaTargetedPublicityDone = .negated := by
+  simp [art10ThreeTierPublicity, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art12_grassroots_vetting_tristate_iff (f : PreventionMechanismFact) :
+    ((art12GrassrootsVetting.expected f).1 = .negated ↔
+      f.isVillageOrNeighborhoodCandidate = .established ∧
+      f.vettedJointlyByCivilSupPolice = .established ∧
+      f.hasOrganizedCrimeCriminalRecord = .established ∧
+      f.handledTimelyPerRules = .negated) ∧
+    ((art12GrassrootsVetting.expected f).2 = .established ↔
+      f.isVillageOrNeighborhoodCandidate = .established ∧
+      f.vettedJointlyByCivilSupPolice = .established ∧
+      f.organizedCrimeClueFound = .established ∧
+      f.clueReportedTimelyToPolice = .established) ∧
+    ((art12GrassrootsVetting.expected f).2 = .negated ↔
+      f.isVillageOrNeighborhoodCandidate = .established ∧
+      f.vettedJointlyByCivilSupPolice = .established ∧
+      f.organizedCrimeClueFound = .established ∧
+      f.clueReportedTimelyToPolice = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases h1 : f.isVillageOrNeighborhoodCandidate <;>
+    cases h2 : f.vettedJointlyByCivilSupPolice <;>
+    cases h3 : f.hasOrganizedCrimeCriminalRecord <;>
+      simp [art12GrassrootsVetting, inScope, h1, h2, h3, FactStatus.all, FactStatus.and]
+  · cases h1 : f.isVillageOrNeighborhoodCandidate <;>
+    cases h2 : f.vettedJointlyByCivilSupPolice <;>
+    cases h3 : f.organizedCrimeClueFound <;>
+      simp [art12GrassrootsVetting, inScope, h1, h2, h3, FactStatus.all, FactStatus.and]
+  · cases h1 : f.isVillageOrNeighborhoodCandidate <;>
+    cases h2 : f.vettedJointlyByCivilSupPolice <;>
+    cases h3 : f.organizedCrimeClueFound <;>
+      simp [art12GrassrootsVetting, inScope, h1, h2, h3, FactStatus.all, FactStatus.and]
+
+theorem art14_written_suggestions_negated_iff (f : PreventionMechanismFact) :
+    (art14WrittenSuggestionsFeedback.expected f = .negated ↔
+      f.caseHandlingOrganFoundIndustryGap = .established ∧
+      f.writtenSuggestionIssued = .established ∧
+      f.regulatorHandledAndWrittenFeedback = .negated) ∧
+    (f.caseHandlingOrganFoundIndustryGap ≠ .established ∨
+     f.writtenSuggestionIssued ≠ .established →
+      art14WrittenSuggestionsFeedback.expected f = .undetermined) := by
+  constructor
+  · cases h1 : f.caseHandlingOrganFoundIndustryGap <;>
+    cases h2 : f.writtenSuggestionIssued <;>
+      simp [art14WrittenSuggestionsFeedback, inScope, h1, h2, FactStatus.and]
+  · intro hne
+    cases h1 : f.caseHandlingOrganFoundIndustryGap <;>
+    cases h2 : f.writtenSuggestionIssued <;>
+      simp [art14WrittenSuggestionsFeedback, inScope, h1, h2, FactStatus.and] at hne ⊢
+
+theorem art16_online_governance_tristate_iff (f : OnlineContentGovernanceFact) :
+    ((onlineOrganizedCrimeGovernance.expected f).1 = .established ↔
+      f.isTelecomOrIsp = .established ∧ f.proactiveMeasuresTaken = .established ∧
+      f.techSupportToPolice = .established ∧ f.prohibitedContentFound = .established ∧
+      f.stoppedEliminatedSavedReported = .established) ∧
+    ((onlineOrganizedCrimeGovernance.expected f).1 = .negated ↔
+      f.isTelecomOrIsp = .established ∧
+      (f.proactiveMeasuresTaken = .negated ∨ f.techSupportToPolice = .negated ∨
+       (f.prohibitedContentFound = .established ∧ f.stoppedEliminatedSavedReported = .negated))) ∧
+    ((onlineOrganizedCrimeGovernance.expected f).2.1 = .negated ↔
+      f.authorityOrderedDisposal = .established ∧ f.unitExecutedSavedAssisted = .negated) ∧
+    ((onlineOrganizedCrimeGovernance.expected f).2.2 = .negated ↔
+      f.prohibitedContentFound = .established ∧ f.fromOverseasInternet = .established ∧
+      f.telecomBlockedPromptly = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · cases hi : f.isTelecomOrIsp <;> cases hp : f.prohibitedContentFound <;>
+      simp [onlineOrganizedCrimeGovernance, inScope, hi, hp, FactStatus.all,
+        FactStatus.and_eq_established_iff]
+  · cases hi : f.isTelecomOrIsp <;> cases hp : f.prohibitedContentFound <;>
+      simp [onlineOrganizedCrimeGovernance, inScope, hi, hp, FactStatus.all,
+        FactStatus.and_eq_negated_iff]
+  · have ho : FactStatus.ofBool (decide (f.order ∈ onlineDisposalOrders.expected)) = .established := by
+      cases f.order <;> decide
+    cases ha : f.authorityOrderedDisposal <;>
+      simp [onlineOrganizedCrimeGovernance, inScope, ho, ha, FactStatus.all, FactStatus.and]
+  · cases h1 : f.prohibitedContentFound <;> cases h2 : f.fromOverseasInternet <;>
+      simp [onlineOrganizedCrimeGovernance, inScope, h1, h2, FactStatus.and]
+
+theorem art17_aml_report_negated_iff (a b c : FactStatus) :
+    (amlSuspiciousTransactionReport.expected a b c = .negated ↔
+      a = .established ∧ b = .established ∧ c = .negated) ∧
+    (a ≠ .established ∨ b ≠ .established →
+      amlSuspiciousTransactionReport.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> cases b <;> simp [amlSuspiciousTransactionReport, inScope, FactStatus.and]
+  · intro hne
+    cases a <;> cases b <;> simp [amlSuspiciousTransactionReport, inScope, FactStatus.and] at hne ⊢
+
+theorem art18_corrections_resettlement_tristate_iff (a b c d : FactStatus) :
+    ((correctionsAndResettlement.expected a b c d).1 = .established ↔
+      a = .established ∧ b = .established) ∧
+    ((correctionsAndResettlement.expected a b c d).1 = .negated ↔
+      a = .established ∧ b = .negated) ∧
+    ((correctionsAndResettlement.expected a b c d).2 = .negated ↔
+      a = .established ∧ c = .established ∧ d = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases a <;> simp [correctionsAndResettlement, inScope]
+  · cases a <;> simp [correctionsAndResettlement, inScope]
+  · cases a <;> cases c <;> simp [correctionsAndResettlement, inScope, FactStatus.and]
+
+theorem art20_enterprise_scrutiny_negated_iff (s : Art20ScrutinySubject) (a b c d : FactStatus) :
+    (enterpriseScrutinyDuty.expected s a b c d = .negated ↔
+      a = .established ∧ b = .established ∧ (c = .negated ∨ d = .negated)) ∧
+    (a ≠ .established ∨ b ≠ .established →
+      enterpriseScrutinyDuty.expected s a b c d = .undetermined) := by
+  have hs : FactStatus.ofBool (decide (s ∈ art20ScrutinySubjects.expected)) = .established := by
+    cases s <;> decide
+  constructor
+  · have hIn : ∀ d r : FactStatus, inScope d r = .negated ↔ d = .established ∧ r = .negated := by
+      intro d r; cases d <;> simp [inScope]
+    simp [enterpriseScrutinyDuty, hIn, hs, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, and_assoc]
+  · intro hne
+    cases a <;> cases b <;>
+      simp [enterpriseScrutinyDuty, inScope, hs, FactStatus.all, FactStatus.and] at hne ⊢
+
+theorem art21_border_control_tristate_iff (a : FactStatus) (m : BorderControlMeasure)
+    (disc notif susp det : FactStatus) :
+    (a ≠ .established →
+      overseasTriadBorderControl.expected a m disc notif susp det =
+        (.undetermined, .undetermined, .undetermined)) ∧
+    ((overseasTriadBorderControl.expected a m disc notif susp det).1 ≠ .negated) ∧
+    ((overseasTriadBorderControl.expected a m disc notif susp det).2.1 = .established ↔
+      a = .established ∧ disc = .established ∧ notif = .established) ∧
+    ((overseasTriadBorderControl.expected a m disc notif susp det).2.1 = .negated ↔
+      a = .established ∧ disc = .established ∧ notif = .negated) ∧
+    ((overseasTriadBorderControl.expected a m disc notif susp det).2.2 = .established ↔
+      a = .established ∧ susp = .established ∧ det = .established) ∧
+    ((overseasTriadBorderControl.expected a m disc notif susp det).2.2 = .negated ↔
+      a = .established ∧ susp = .established ∧ det = .negated) := by
+  have hm : FactStatus.ofBool (decide (m ∈ borderControlMeasures.expected)) = .established := by
+    cases m <;> decide
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · cases disc <;> cases susp <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+    · cases disc <;> cases susp <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+  · cases a <;> simp [overseasTriadBorderControl, inScope, hm]
+  · cases a <;> cases disc <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+  · cases a <;> cases disc <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+  · cases a <;> cases susp <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+  · cases a <;> cases susp <;> simp [overseasTriadBorderControl, inScope, FactStatus.and]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeGovernanceAndPrevention

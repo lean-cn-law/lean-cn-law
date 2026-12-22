@@ -780,4 +780,147 @@ example :
      (66, "2"), (67, "1"), (68, "1"), (69, "1"), (70, "1"), (71, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art53_criminal_liability_negated_iff (a b : FactStatus) :
+    criminalEspionageLiability.expected a b = .negated ↔ a = .negated ∨ b = .negated := by
+  simp [criminalEspionageLiability, FactStatus.and_eq_negated_iff]
+
+theorem art54_individual_bounds_tristate_iff (q nc : FactStatus) (d gain fine : Nat) :
+    (q ≠ .established ∨ nc ≠ .established →
+      individualAdminPenaltyValid.expected q nc d gain fine = .undetermined) ∧
+    (individualAdminPenaltyValid.expected .established .established d gain fine = .negated ↔
+      15 < d ∨ (gain < 5_000_000 ∧ 5_000_000 < fine) ∨
+      (5_000_000 ≤ gain ∧ (fine < gain ∨ 5 * gain < fine))) := by
+  constructor
+  · intro hne
+    cases q <;> cases nc <;> simp [individualAdminPenaltyValid, inScope, FactStatus.and] at hne ⊢
+  · by_cases hg : gain < 5_000_000
+    · simp [individualAdminPenaltyValid, individualFineRangeFen, inScope, FactStatus.and, hg,
+        FactStatus.ofBool_eq_negated_iff]
+      omega
+    · simp [individualAdminPenaltyValid, individualFineRangeFen, inScope, FactStatus.and, hg,
+        FactStatus.ofBool_eq_negated_iff]
+      omega
+
+theorem art60_admin_penalty_tristate_iff (off : Art60Offense) (a nc : FactStatus) (d fine : Nat) :
+    (a ≠ .established ∨ nc ≠ .established →
+      art60AdminPenaltyValid.expected off a nc d fine = .undetermined) ∧
+    (art60AdminPenaltyValid.expected off .established .established d fine = .established ↔
+      d ≤ 10 ∧ fine ≤ 3_000_000) ∧
+    (art60AdminPenaltyValid.expected off .established .established d fine = .negated ↔
+      10 < d ∨ 3_000_000 < fine) := by
+  have hoff : FactStatus.ofBool (decide (off ∈ art60Offenses.expected)) = .established := by
+    cases off <;> decide
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases a <;> cases nc <;>
+      simp [art60AdminPenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and] at hne ⊢
+  · simp [art60AdminPenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and,
+      FactStatus.ofBool_eq_established_iff]
+  · simp [art60AdminPenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and,
+      FactStatus.ofBool_eq_negated_iff]
+    omega
+
+theorem art60_item2_literal_tristate_iff (c k r : FactStatus) :
+    (art60Item2LiteralApplies.expected c k r = .established ↔
+      c = .established ∧ k = .established ∧ r = .established) ∧
+    (art60Item2LiteralApplies.expected c k r = .negated ↔
+      c = .negated ∨ k = .negated ∨ r = .negated) := by
+  simp [art60Item2LiteralApplies, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art60_item6_literal_eq (role : AntiRetaliationSubject) (r : FactStatus) :
+    art60Item6LiteralApplies.expected role r =
+      match role with
+      | .supporterOrAssistant => r
+      | .lawfulComplainantOrAccuser => .negated := by
+  cases role <;> rfl
+
+theorem art61_sanction_capabilities_tristate_eq (kind : Art61OffenderKind) (v nc : FactStatus) :
+    art61SanctionCapabilities.expected kind v nc =
+      match kind with
+      | .individual => (inScope (v.and nc) .established, inScope (v.and nc) .negated, 10)
+      | .organization => (inScope (v.and nc) .negated, inScope (v.and nc) .negated, 0) := by
+  cases kind <;> rfl
+
+theorem art64_spy_benefit_recovery_negated_iff (f : RestrainedPropertyFact) :
+    (art64SpyOrgBenefitRecovery.expected f = .negated ↔
+      f.obtainedFromSpyOrgByRelatedParty = .established ∧ f.recoveredOrConfiscated = .negated) ∧
+    (f.obtainedFromSpyOrgByRelatedParty ≠ .established →
+      art64SpyOrgBenefitRecovery.expected f = .undetermined) := by
+  constructor
+  · cases ho : f.obtainedFromSpyOrgByRelatedParty <;>
+      simp [art64SpyOrgBenefitRecovery, inScope, ho]
+  · intro hne
+    cases ho : f.obtainedFromSpyOrgByRelatedParty
+    · exact absurd ho hne
+    · simp [art64SpyOrgBenefitRecovery, inScope, ho]
+    · simp [art64SpyOrgBenefitRecovery, inScope, ho]
+
+theorem art67_pre_penalty_notice_negated_iff (a b c : FactStatus) :
+    prePenaltyNoticeAndHearing.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  simp [prePenaltyNoticeAndHearing, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art68_review_and_litigation_tristate_iff (kind : Art68DecisionKind)
+    (dRec : Ymd) (rRec : Option Ymd) (dis : FactStatus) :
+    (dis ≠ .established →
+      (art68ReviewAndLitigation.expected kind dRec rRec dis).2.2 = .undetermined) ∧
+    ((art68ReviewAndLitigation.expected kind dRec rRec .established).2.2 = .established ↔
+      ∃ rd, rRec = some rd ∧ rd.valid = true) ∧
+    ((art68ReviewAndLitigation.expected kind dRec rRec .established).2.2 = .negated ↔
+      rRec = none ∨ ∃ rd, rRec = some rd ∧ rd.valid = false) := by
+  have hk : FactStatus.ofBool (decide (kind ∈ art68DecisionKinds.expected)) = .established := by
+    cases kind <;> decide
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases dis
+    · exact absurd rfl hne
+    · cases rRec <;> simp [art68ReviewAndLitigation, inScope, hk, FactStatus.and]
+    · cases rRec <;> simp [art68ReviewAndLitigation, inScope, hk, FactStatus.and]
+  · cases rRec <;>
+      simp [art68ReviewAndLitigation, inScope, hk, FactStatus.and,
+        FactStatus.ofBool_eq_established_iff]
+  · cases rRec <;>
+      simp [art68ReviewAndLitigation, inScope, hk, FactStatus.and,
+        FactStatus.ofBool_eq_negated_iff]
+
+theorem art66_finality_vs_art68_tristate_eq (e : FactStatus) :
+    art66FinalityVsArt68Literal.expected e =
+      match e with
+      | .established => (.negated, .established)
+      | _ => (.undetermined, .undetermined) := by
+  cases e <;> rfl
+
+theorem art69_staff_misconduct_tristate_iff (a b c : FactStatus) :
+    (a ≠ .established → staffMisconductLiability.expected a b c = (.undetermined, .undetermined)) ∧
+    ((staffMisconductLiability.expected a b c).1 = .established ↔
+      a = .established ∧ b = .established) ∧
+    ((staffMisconductLiability.expected a b c).1 = .negated ↔
+      a = .established ∧ b = .negated) ∧
+    ((staffMisconductLiability.expected a b c).2 = .negated ↔
+      a = .established ∧ (b = .negated ∨ c = .negated)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases a <;> simp [staffMisconductLiability, inScope]
+  · cases a <;> simp [staffMisconductLiability, inScope]
+  · cases a <;> simp [staffMisconductLiability, inScope, FactStatus.and_eq_negated_iff]
+
+theorem art71_effective_date_tristate_iff (d : Ymd) :
+    (d.valid = false → effectiveDateInForce.expected d = .undetermined) ∧
+    (d.valid = true →
+      (effectiveDateInForce.expected d = .established ↔ Ymd.le ⟨2023, 7, 1⟩ d = true) ∧
+      (effectiveDateInForce.expected d = .negated ↔ Ymd.le ⟨2023, 7, 1⟩ d = false)) := by
+  constructor
+  · intro hinv
+    simp [effectiveDateInForce, hinv]
+  · intro hv
+    simp [effectiveDateInForce, hv, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies

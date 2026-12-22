@@ -827,4 +827,233 @@ example :
      (46, "1"), (47, "1"), (48, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art22_case_policy_tristate_iff (f : CasePolicyAndSoftViolenceFact) :
+    (caseHandlingPolicy.expected f).1 = f.factBasedLawCriterion ∧
+    ((caseHandlingPolicy.expected f).2.1 = .negated ↔
+      f.isOrganizerLeaderOrCore = .established ∧
+      f.strictProceduralControlAndPropertyPenalties = .negated) ∧
+    (f.isOrganizerLeaderOrCore ≠ .established →
+      (caseHandlingPolicy.expected f).2.1 = .undetermined) ∧
+    (caseHandlingPolicy.expected f).2.2 = f.voluntaryTruthfulConfessionAndAcceptsPenalty := by
+  refine ⟨rfl, ?_, ?_, rfl⟩
+  · cases h : f.isOrganizerLeaderOrCore <;> simp [caseHandlingPolicy, inScope, h]
+  · intro hne
+    cases h : f.isOrganizerLeaderOrCore
+    · exact absurd h hne
+    · simp [caseHandlingPolicy, inScope, h]
+    · simp [caseHandlingPolicy, inScope, h]
+
+theorem art23p2_soft_violence_negated_iff (f : CasePolicyAndSoftViolenceFact) :
+    softViolenceCrimeMeans.expected f = .negated ↔
+      f.unlawfulBenefitOrInfluencePurpose = .negated ∨
+      f.organizedHarassmentPesteringCrowd = .negated ∨
+      f.psychologicalCoercionFormed = .negated ∨
+      f.sufficientToRestrictOrEndangerOrDisrupt = .negated := by
+  simp [softViolenceCrimeMeans, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art25_other_organ_transfer_negated_iff (f : InvestigationMeasureFact) :
+    (art25OtherOrganClueTransfer.expected f = .negated ↔
+      f.otherOrganFoundClueOrReport = .established ∧ f.transferredTimelyToPolice = .negated) ∧
+    (f.otherOrganFoundClueOrReport ≠ .established →
+      art25OtherOrganClueTransfer.expected f = .undetermined) := by
+  constructor
+  · cases h : f.otherOrganFoundClueOrReport <;> simp [art25OtherOrganClueTransfer, inScope, h]
+  · intro hne
+    cases h : f.otherOrganFoundClueOrReport
+    · exact absurd h hne
+    · simp [art25OtherOrganClueTransfer, inScope, h]
+    · simp [art25OtherOrganClueTransfer, inScope, h]
+
+theorem art26_clue_inquiry_truthful_negated_iff (f : InvestigationMeasureFact) :
+    (art26ClueInquiryTruthfulDuty.expected f = .negated ↔
+      f.policeVerifyingClue = .established ∧ f.truthfullyProvidedMaterials = .negated) ∧
+    (f.policeVerifyingClue ≠ .established →
+      art26ClueInquiryTruthfulDuty.expected f = .undetermined) := by
+  constructor
+  · cases h : f.policeVerifyingClue <;> simp [art26ClueInquiryTruthfulDuty, inScope, h]
+  · intro hne
+    cases h : f.policeVerifyingClue
+    · exact absurd h hne
+    · simp [art26ClueInquiryTruthfulDuty, inScope, h]
+    · simp [art26ClueInquiryTruthfulDuty, inScope, h]
+
+theorem art27p1_property_query_negated_iff (f : InvestigationMeasureFact) :
+    (art27p1PropertyInfoQuery.expected f = .negated ↔
+      f.policeVerifyingClue = .established ∧ f.countyOrAbovePoliceChiefApproved = .negated) ∧
+    (f.policeVerifyingClue ≠ .established →
+      art27p1PropertyInfoQuery.expected f = .undetermined) := by
+  constructor
+  · cases h : f.policeVerifyingClue <;> simp [art27p1PropertyInfoQuery, inScope, h]
+  · intro hne
+    cases h : f.policeVerifyingClue
+    · exact absurd h hne
+    · simp [art27p1PropertyInfoQuery, inScope, h]
+    · simp [art27p1PropertyInfoQuery, inScope, h]
+
+theorem art28_criminal_filing_negated_iff (f : InvestigationMeasureFact) :
+    (art28CriminalFiling.expected f = .negated ↔
+      f.crimeFactOrSuspectFound = .established ∧ f.filedPerCpl = .negated) ∧
+    (f.crimeFactOrSuspectFound ≠ .established →
+      art28CriminalFiling.expected f = .undetermined) := by
+  constructor
+  · cases h : f.crimeFactOrSuspectFound <;> simp [art28CriminalFiling, inScope, h]
+  · intro hne
+    cases h : f.crimeFactOrSuspectFound
+    · exact absurd h hne
+    · simp [art28CriminalFiling, inScope, h]
+    · simp [art28CriminalFiling, inScope, h]
+
+theorem art30_remote_custody_notice_tristate_iff (f : InvestigationMeasureFact) (mode : CustodyMode) :
+    (art30RemoteCustodyNotice.expected f mode = .established ↔
+      mode ≠ .remoteCustody ∨
+      (f.remoteCustodyTaken = .established ∧ f.familyAndDefenderNotified = .established)) ∧
+    (art30RemoteCustodyNotice.expected f mode = .negated ↔
+      mode = .remoteCustody ∧
+      f.remoteCustodyTaken = .established ∧ f.familyAndDefenderNotified = .negated) := by
+  constructor
+  · cases mode <;> cases h : f.remoteCustodyTaken <;>
+      simp [art30RemoteCustodyNotice, inScope, h]
+  · cases mode <;> cases h : f.remoteCustodyTaken <;>
+      simp [art30RemoteCustodyNotice, inScope, h]
+
+theorem art31_special_investigation_negated_iff (f : InvestigationMeasureFact) :
+    (art31SpecialInvestigation.expected f = .negated ↔
+      f.filedPerCpl = .established ∧ f.postFilingTechReconPerCpl = .negated) ∧
+    (f.filedPerCpl ≠ .established → art31SpecialInvestigation.expected f = .undetermined) := by
+  constructor
+  · cases h : f.filedPerCpl <;> simp [art31SpecialInvestigation, inScope, h]
+  · intro hne
+    cases h : f.filedPerCpl
+    · exact absurd h hne
+    · simp [art31SpecialInvestigation, inScope, h]
+    · simp [art31SpecialInvestigation, inScope, h]
+
+theorem art32_case_severance_negated_iff (a b : FactStatus) :
+    art32CaseSeverance.expected a b = .negated ↔ a = .negated ∨ b = .negated := by
+  simp [art32CaseSeverance, FactStatus.and_eq_negated_iff]
+
+theorem art33_cooperation_leniency_tristate_iff (ac gm : FactStatus) (g : CooperationLeniencyGround)
+    (il sr np : FactStatus) :
+    ((art33CooperationLeniency.expected ac gm g il sr np).1 = .established ↔
+      ac = .established ∧ gm = .established ∧ (il = .negated ∨ sr = .established)) ∧
+    ((art33CooperationLeniency.expected ac gm g il sr np).1 = .negated ↔
+      ac = .negated ∨ gm = .negated ∨ (il = .established ∧ sr = .negated)) ∧
+    (art33CooperationLeniency.expected ac gm g il sr np).2 = np := by
+  have hg : FactStatus.ofBool (decide (g ∈ cooperationLeniencyGrounds.expected)) = .established := by
+    cases g <;> decide
+  refine ⟨?_, ?_, rfl⟩
+  · simp [art33CooperationLeniency, hg, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff]
+  · simp [art33CooperationLeniency, hg, FactStatus.all, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art38_consideration_negated_iff (a b c : FactStatus) :
+    (propertyFulfillmentInCommutationParole.expected a b c = .negated ↔
+      a = .established ∧ (b = .negated ∨ c = .negated)) ∧
+    (a ≠ .established → propertyFulfillmentInCommutationParole.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> simp [propertyFulfillmentInCommutationParole, inScope, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art39_probative_seizure_negated_iff (f : AssetInvestigationAndTrialFact) :
+    (art39ProbativeSeizureAndFreeze.expected f = .negated ↔
+      f.probativeItemFound = .established ∧
+      (f.sealedOrSeizedLawfully = .negated ∨ f.financialAssetFreezePerCpl = .negated)) ∧
+    (f.probativeItemFound ≠ .established →
+      art39ProbativeSeizureAndFreeze.expected f = .undetermined) := by
+  constructor
+  · cases h : f.probativeItemFound <;>
+      simp [art39ProbativeSeizureAndFreeze, inScope, h, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases h : f.probativeItemFound
+    · exact absurd h hne
+    · simp [art39ProbativeSeizureAndFreeze, inScope, h]
+    · simp [art39ProbativeSeizureAndFreeze, inScope, h]
+
+theorem art41_unrelated_release_tristate_iff (vu : FactStatus) (vDate rDate dl : Ymd)
+    (lr : FactStatus)
+    (hdl : computePeriodEnd vDate (.days 3) .excludeStartDay .noRollover (fun _ => .workday) = .determined dl)
+    (hrv : rDate.valid = true) :
+    (vu ≠ .established → (art41UnrelatedReleaseAndLivingReserve.expected vu vDate rDate lr).1 = .undetermined) ∧
+    ((art41UnrelatedReleaseAndLivingReserve.expected .established vDate rDate lr).1 = .established ↔
+      Ymd.le vDate rDate = true ∧ Ymd.le rDate dl = true) ∧
+    ((art41UnrelatedReleaseAndLivingReserve.expected .established vDate rDate lr).1 = .negated ↔
+      Ymd.le vDate rDate = false ∨ Ymd.le rDate dl = false) ∧
+    (art41UnrelatedReleaseAndLivingReserve.expected vu vDate rDate lr).2.2 = lr := by
+  refine ⟨?_, ?_, ?_, rfl⟩
+  · intro hne
+    cases vu
+    · exact absurd rfl hne
+    · simp [art41UnrelatedReleaseAndLivingReserve, hdl, hrv, inScope]
+    · simp [art41UnrelatedReleaseAndLivingReserve, hdl, hrv, inScope]
+  · simp [art41UnrelatedReleaseAndLivingReserve, hdl, hrv, inScope,
+      FactStatus.ofBool_eq_established_iff]
+  · cases hle : Ymd.le vDate rDate <;>
+      simp [art41UnrelatedReleaseAndLivingReserve, hdl, hrv, hle, inScope,
+        FactStatus.ofBool_eq_negated_iff]
+
+theorem art43_advance_disposal_tristate_iff (f : AdvanceDisposalFact) :
+    (art43AdvanceDisposalValid.expected f = .established ↔
+      f.countyOrAboveChiefApproved = .established ∧
+      f.proceedsHeldBySeizingOrgan = .established ∧
+      f.suspectOrRelativeNotified = .established ∧
+      (f.kind = .securitiesAndFunds →
+        f.rightHolderApplied = .established ∧
+        f.noHarmToStateOrVictim = .established ∧
+        f.noLitigationImpact = .established)) ∧
+    (art43AdvanceDisposalValid.expected f = .negated ↔
+      f.countyOrAboveChiefApproved = .negated ∨
+      f.proceedsHeldBySeizingOrgan = .negated ∨
+      f.suspectOrRelativeNotified = .negated ∨
+      (f.kind = .securitiesAndFunds ∧
+        (f.rightHolderApplied = .negated ∨
+         f.noHarmToStateOrVictim = .negated ∨
+         f.noLitigationImpact = .negated))) := by
+  constructor
+  · cases hk : f.kind <;>
+      simp [art43AdvanceDisposalValid, advanceDisposalAssetKinds, hk, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff, and_assoc]
+  · cases hk : f.kind <;>
+      simp [art43AdvanceDisposalValid, advanceDisposalAssetKinds, hk, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff, or_assoc]
+
+theorem art44_asset_hearing_negated_iff (f : AssetInvestigationAndTrialFact) :
+    art44AssetScreeningAndCourtHearing.expected f = .negated ↔
+      f.screenedAndProposedBeforeProsecution = .negated ∨
+      f.courtInvestigatedDebatedAndRuled = .negated := by
+  simp [art44AssetScreeningAndCourtHearing, FactStatus.and_eq_negated_iff]
+
+theorem art46_family_property_tristate_iff (kind : Art46ExtendedAssetKind)
+    (eligibleFen proposedFen : Nat) :
+    (art46FamilyPropertyConfiscableValid.expected kind eligibleFen proposedFen = .established ↔
+      proposedFen ≤ eligibleFen) ∧
+    (art46FamilyPropertyConfiscableValid.expected kind eligibleFen proposedFen = .negated ↔
+      eligibleFen < proposedFen) := by
+  have hk : FactStatus.ofBool (decide (kind ∈ art46ExtendedAssetKinds.expected)) = .established := by
+    cases kind <;> decide
+  constructor
+  · simp [art46FamilyPropertyConfiscableValid, inScope, hk, FactStatus.ofBool_eq_established_iff]
+  · simp [art46FamilyPropertyConfiscableValid, inScope, hk, FactStatus.ofBool_eq_negated_iff,
+      Nat.not_le]
+
+theorem art48_laundering_probe_negated_iff (f : AssetInvestigationAndTrialFact) :
+    (art48LaunderingConcealmentProbe.expected f = .negated ↔
+      f.launderingOrConcealmentFound = .established ∧ f.investigatedLawfully = .negated) ∧
+    (f.launderingOrConcealmentFound ≠ .established →
+      art48LaunderingConcealmentProbe.expected f = .undetermined) := by
+  constructor
+  · cases h : f.launderingOrConcealmentFound <;>
+      simp [art48LaunderingConcealmentProbe, inScope, h]
+  · intro hne
+    cases h : f.launderingOrConcealmentFound
+    · exact absurd h hne
+    · simp [art48LaunderingConcealmentProbe, inScope, h]
+    · simp [art48LaunderingConcealmentProbe, inScope, h]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeProcedureAndAssets

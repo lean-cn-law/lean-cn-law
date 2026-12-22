@@ -749,4 +749,235 @@ example :
      (75, "1"), (76, "1"), (77, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art50_official_involvement_tristate_iff (isOff : FactStatus) (k : OfficialInvolvementKind) :
+    (isOff ≠ .established →
+      art50OfficialInvolvement.expected isOff k = (.undetermined, .undetermined)) ∧
+    ((art50OfficialInvolvement.expected .established k).2 = .negated ↔
+      k ≠ .organizeLeadParticipate) := by
+  constructor
+  · intro hne
+    cases isOff
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases k <;> decide
+
+theorem art51_official_clue_negated_iff (a b : FactStatus) :
+    (art51OfficialClueTransfer.expected a b = .negated ↔ a = .established ∧ b = .negated) ∧
+    (a ≠ .established → art51OfficialClueTransfer.expected a b = .undetermined) := by
+  constructor
+  · cases a <;> simp [art51OfficialClueTransfer, inScope]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art52_case_official_prohibition_negated_iff (k : CaseOfficialProhibition)
+    (a b : FactStatus) :
+    (art52CaseOfficialProhibitionCheck.expected a k b = .negated ↔
+      a = .established ∧ b = .negated) ∧
+    (a ≠ .established → art52CaseOfficialProhibitionCheck.expected a k b = .undetermined) := by
+  have hk : FactStatus.ofBool (decide (k ∈ caseOfficialProhibitions.expected)) = .established := by
+    cases k <;> decide
+  constructor
+  · cases a <;> simp [art52CaseOfficialProhibitionCheck, inScope, hk, FactStatus.and]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · simp [art52CaseOfficialProhibitionCheck, inScope, FactStatus.and]
+    · simp [art52CaseOfficialProhibitionCheck, inScope, hk, FactStatus.and]
+
+theorem art53_malicious_complaint_negated_iff (a b : FactStatus) :
+    (art53AntiMaliciousComplaint.expected a b = .negated ↔ a = .established ∧ b = .negated) ∧
+    (a ≠ .established → art53AntiMaliciousComplaint.expected a b = .undetermined) := by
+  constructor
+  · cases a <;> simp [art53AntiMaliciousComplaint, inScope]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art55_border_mechanism_negated_iff (f : InternationalCoopFact) :
+    (art55BorderPoliceMechanism.expected f = .negated ↔
+      f.isBorderPoliceMechanism = .established ∧ f.mpsApprovedBorderMechanism = .negated) ∧
+    (f.isBorderPoliceMechanism ≠ .established →
+      art55BorderPoliceMechanism.expected f = .undetermined) := by
+  constructor
+  · cases h : f.isBorderPoliceMechanism <;> simp [art55BorderPoliceMechanism, inScope, h]
+  · intro hne
+    cases h : f.isBorderPoliceMechanism
+    · exact absurd h hne
+    · simp [art55BorderPoliceMechanism, inScope, h]
+    · simp [art55BorderPoliceMechanism, inScope, h]
+
+theorem art57_intl_evidence_exclusion_negated_iff (f : InternationalCoopFact) :
+    (art57IntlEvidenceAdmissibility.expected f = .negated ↔
+      f.obtainedViaInternationalCoop = .established ∧ f.barredByTreatyOrUndertaking = .established) ∧
+    (f.obtainedViaInternationalCoop ≠ .established →
+      art57IntlEvidenceAdmissibility.expected f = .undetermined) := by
+  constructor
+  · cases h : f.obtainedViaInternationalCoop <;>
+      simp [art57IntlEvidenceAdmissibility, inScope, h, FactStatus.not_eq_negated_iff]
+  · intro hne
+    cases h : f.obtainedViaInternationalCoop
+    · exact absurd h hne
+    · simp [art57IntlEvidenceAdmissibility, inScope, h]
+    · simp [art57IntlEvidenceAdmissibility, inScope, h]
+
+theorem art61_witness_protection_tristate_iff (f : ProtectionAndSafeguardFact) :
+    (f.protectedSubjectAtRisk ≠ .established →
+      art61WitnessProtectionTrigger.expected f = .undetermined) ∧
+    (art61WitnessProtectionTrigger.expected f ≠ .negated) := by
+  have hm : FactStatus.ofBool (decide (f.measure ∈ witnessProtectionMeasures.expected)) = .established := by
+    cases f.measure <;> decide
+  constructor
+  · intro hne
+    cases h : f.protectedSubjectAtRisk
+    · exact absurd h hne
+    · simp [art61WitnessProtectionTrigger, inScope, h]
+    · simp [art61WitnessProtectionTrigger, inScope, h]
+  · cases h : f.protectedSubjectAtRisk <;> simp [art61WitnessProtectionTrigger, inScope, h, hm]
+
+theorem art62_protection_competence_tristate_iff (f : ProtectionAndSafeguardFact) :
+    ((art62ProtectionCompetence.expected f).1 = .established ↔
+      (f.protectedSubjectAtRisk = .established ∨ f.cooperatingOffenderKeyRole = .established ∨
+       f.officerOrRelativeNeedsProtection = .established) ∧
+      match f.measure with
+      | .banSpecificPersonContact | .dedicatedPersonalAndHomeProtection =>
+        f.executedByPolice = .established
+      | .changeIdentityRelocate => f.approvedAndOrganizedByMps = .established
+      | .withholdPersonalInfo | .concealAppearanceOrVoiceInCourt | .otherNecessaryProtection => True) ∧
+    ((art62ProtectionCompetence.expected f).1 = .negated ↔
+      (f.protectedSubjectAtRisk = .established ∨ f.cooperatingOffenderKeyRole = .established ∨
+       f.officerOrRelativeNeedsProtection = .established) ∧
+      match f.measure with
+      | .banSpecificPersonContact | .dedicatedPersonalAndHomeProtection =>
+        f.executedByPolice = .negated
+      | .changeIdentityRelocate => f.approvedAndOrganizedByMps = .negated
+      | .withholdPersonalInfo | .concealAppearanceOrVoiceInCourt | .otherNecessaryProtection => False) ∧
+    ((art62ProtectionCompetence.expected f).2 = .established ↔
+      (art62ProtectionCompetence.expected f).1 = .established ∧
+      f.relevantUnitAndPersonCooperated = .established) ∧
+    ((art62ProtectionCompetence.expected f).2 = .negated ↔
+      (art62ProtectionCompetence.expected f).1 = .established ∧
+      f.relevantUnitAndPersonCooperated = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · cases h1 : f.protectedSubjectAtRisk <;> cases h2 : f.cooperatingOffenderKeyRole <;>
+    cases h3 : f.officerOrRelativeNeedsProtection <;> cases hm : f.measure <;>
+      simp [art62ProtectionCompetence, inScope, h1, h2, h3, hm, FactStatus.or]
+  · cases h1 : f.protectedSubjectAtRisk <;> cases h2 : f.cooperatingOffenderKeyRole <;>
+    cases h3 : f.officerOrRelativeNeedsProtection <;> cases hm : f.measure <;>
+      simp [art62ProtectionCompetence, inScope, h1, h2, h3, hm, FactStatus.or]
+  · dsimp [art62ProtectionCompetence]
+    generalize h : inScope (f.protectedSubjectAtRisk.or (f.cooperatingOffenderKeyRole.or f.officerOrRelativeNeedsProtection))
+      (match f.measure with
+       | .banSpecificPersonContact | .dedicatedPersonalAndHomeProtection => f.executedByPolice
+       | .changeIdentityRelocate => f.approvedAndOrganizedByMps
+       | .withholdPersonalInfo | .concealAppearanceOrVoiceInCourt | .otherNecessaryProtection => .established) = mOk
+    cases mOk <;> simp [inScope]
+  · dsimp [art62ProtectionCompetence]
+    generalize h : inScope (f.protectedSubjectAtRisk.or (f.cooperatingOffenderKeyRole.or f.officerOrRelativeNeedsProtection))
+      (match f.measure with
+       | .banSpecificPersonContact | .dedicatedPersonalAndHomeProtection => f.executedByPolice
+       | .changeIdentityRelocate => f.approvedAndOrganizedByMps
+       | .withholdPersonalInfo | .concealAppearanceOrVoiceInCourt | .otherNecessaryProtection => .established) = mOk
+    cases mOk <;> simp [inScope]
+
+theorem art65_benefits_negated_iff (f : ProtectionAndSafeguardFact) :
+    (art65InjuryDeathBenefits.expected f = .negated ↔
+      f.injuredOrDeceasedInDutyOrAssist = .established ∧ f.statutoryBenefitsGranted = .negated) ∧
+    (f.injuredOrDeceasedInDutyOrAssist ≠ .established →
+      art65InjuryDeathBenefits.expected f = .undetermined) := by
+  constructor
+  · cases h : f.injuredOrDeceasedInDutyOrAssist <;> simp [art65InjuryDeathBenefits, inScope, h]
+  · intro hne
+    cases h : f.injuredOrDeceasedInDutyOrAssist
+    · exact absurd h hne
+    · simp [art65InjuryDeathBenefits, inScope, h]
+    · simp [art65InjuryDeathBenefits, inScope, h]
+
+theorem art66_criminal_accountability_negated_iff (a b : FactStatus) :
+    art66CriminalAccountability.expected a b = .negated ↔ a = .negated ∧ b = .negated := by
+  simp [art66CriminalAccountability, FactStatus.or_eq_negated_iff]
+
+theorem art67_minor_aggravation_negated_iff (a b : FactStatus) :
+    art67MinorAggravatedCriminalLiability.expected a b = .negated ↔
+      a = .negated ∨ b = .negated := by
+  simp [art67MinorAggravatedCriminalLiability, FactStatus.and_eq_negated_iff]
+
+theorem art68_occupational_ban_notice_negated_iff (a b c : FactStatus) :
+    (art68OccupationalBanAndNotice.expected a b c = .negated ↔
+      a = .established ∧ b = .established ∧ c = .negated) ∧
+    (a ≠ .established ∨ b ≠ .established →
+      art68OccupationalBanAndNotice.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> cases b <;> simp [art68OccupationalBanAndNotice, inScope, FactStatus.and]
+  · intro hne
+    cases a <;> cases b <;> simp [art68OccupationalBanAndNotice, inScope, FactStatus.and] at hne ⊢
+
+theorem art69_penalty_valid_tristate_iff (off : Art69Offense) (a nc : FactStatus)
+    (agg : Bool) (d fine : Nat) :
+    (a ≠ .established ∨ nc ≠ .established →
+      art69PenaltyValid.expected off a nc agg d fine = .undetermined) ∧
+    (art69PenaltyValid.expected off .established .established agg d fine = .established ↔
+      if agg = false then 5 ≤ d ∧ d ≤ 10 ∧ fine ≤ 1_000_000
+      else 10 ≤ d ∧ d ≤ 15 ∧ 1_000_000 ≤ fine ∧ fine ≤ 3_000_000) ∧
+    (art69PenaltyValid.expected off .established .established agg d fine = .negated ↔
+      if agg = false then d < 5 ∨ 10 < d ∨ 1_000_000 < fine
+      else d < 10 ∨ 15 < d ∨ fine < 1_000_000 ∨ 3_000_000 < fine) := by
+  have hoff : FactStatus.ofBool (decide (off ∈ art69Offenses.expected)) = .established := by
+    cases off <;> decide
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases a <;> cases nc <;>
+      simp [art69PenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and] at hne ⊢
+  · cases agg <;>
+      simp [art69PenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and,
+        FactStatus.ofBool_eq_established_iff]
+  · cases agg <;>
+      (simp [art69PenaltyValid, inScope, hoff, FactStatus.all, FactStatus.and,
+        FactStatus.ofBool_eq_negated_iff]; omega)
+
+theorem art69_item5_police_inquiry_tristate_eq (reading : JudicialOrganReading)
+    (k r : FactStatus) :
+    art69Item5AppliesToPoliceClueInquiry.expected reading k r =
+      match reading with
+      | .narrowCourtProcuratorateOnly => .negated
+      | .broadIncludesPublicSecurity => k.and r := by
+  cases reading <;> rfl
+
+theorem art72_isp_refusal_negated_iff (f : InstitutionalLiabilityFact) :
+    art72IspRefusalLiability.expected f = .negated ↔
+      f.ispBreachedTechSupportOrDisposal = .negated ∨ f.refusedCorrectionOrSerious = .negated := by
+  simp [art72IspRefusalLiability, FactStatus.and_eq_negated_iff]
+
+theorem art73_organ_dereliction_negated_iff (f : InstitutionalLiabilityFact) :
+    art73OrganDerelictionLiability.expected f = .negated ↔
+      f.organDerelictionOrAbuse = .negated ∨ f.organSeriousCircumstances = .negated := by
+  simp [art73OrganDerelictionLiability, FactStatus.and_eq_negated_iff]
+
+theorem art75_official_sanction_negated_iff (f : InstitutionalLiabilityFact) :
+    art75OfficialSanctionLink.expected f = .negated ↔
+      f.officialViolatedArt50Or52 = .negated ∨ f.officialConstitutesCrime = .established := by
+  simp [art75OfficialSanctionLink, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art76_direct_litigation_or_review_eq (d p : FactStatus) :
+    art76DirectLitigationOrReview.expected d p = (d, d) := rfl
+
+theorem art77_effective_date_tristate_iff (d : Ymd) :
+    (d.valid = false → art77EffectiveDateInForce.expected d = .undetermined) ∧
+    (d.valid = true →
+      (art77EffectiveDateInForce.expected d = .established ↔ Ymd.le ⟨2022, 5, 1⟩ d = true) ∧
+      (art77EffectiveDateInForce.expected d = .negated ↔ Ymd.le ⟨2022, 5, 1⟩ d = false)) := by
+  constructor
+  · intro hinv
+    simp [art77EffectiveDateInForce, hinv]
+  · intro hv
+    simp [art77EffectiveDateInForce, hv, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation

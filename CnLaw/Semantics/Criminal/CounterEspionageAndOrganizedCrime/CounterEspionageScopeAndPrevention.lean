@@ -811,4 +811,245 @@ example :
      (15, "1"), (16, "1"), (17, "2"), (18, "1"), (19, "1"), (20, "1"), (21, "1"), (22, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_purpose_negated_iff (f : GeneralPrinciplesFact) :
+    legislativePurpose.expected f = .negated ↔
+      f.strengthenWork = .negated ∨
+      f.preventStopPunishEspionage = .negated ∨
+      f.safeguardSecurityAndPeople = .negated := by
+  simp [legislativePurpose, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art2_principles_negated_iff (f : GeneralPrinciplesFact) :
+    workPrinciples.expected f = .negated ↔
+      f.partyAndOverallSecurityView = .negated ∨
+      f.openSecretSpecializedMass = .negated ∨
+      f.activeDefenseLawfulPunishment = .negated := by
+  simp [workPrinciples, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art3_legality_rights_negated_iff (f : GeneralPrinciplesFact) :
+    legalityAndRightsGuardrail.expected f = .negated ↔
+      f.conductedLawfully = .negated ∨
+      f.respectHumanRights = .negated ∨
+      f.protectLawfulRights = .negated := by
+  simp [legalityAndRightsGuardrail, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art4_espionage_act_negated_iff (f : EspionageConductFact) :
+    isEspionageAct.expected f = .negated ↔
+      ∀ c ∈ espionageCategories.expected, f.byCategory c = .negated := by
+  simp only [isEspionageAct, espionageCategories, FactStatus.or_eq_negated_iff,
+    List.mem_cons, List.not_mem_nil, or_false]
+  constructor
+  · rintro ⟨h1, h2, h3, h4, h5, h6⟩ c hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
+  · intro hall
+    exact ⟨hall _ (by simp), hall _ (by simp), hall _ (by simp),
+      hall _ (by simp), hall _ (by simp), hall _ (by simp)⟩
+
+theorem art4_third_country_negated_iff (f : EspionageConductFact) :
+    thirdCountryEspionageApplies.expected f = .negated ↔
+      f.spyOrgOrAgentActor = .negated ∨
+      (f.inPrcTerritory = .negated ∧ f.usesPrcCitizenOrgOrCondition = .negated) ∨
+      f.targetsThirdCountry = .negated ∨
+      f.endangersPrcSecurity = .negated := by
+  simp [thirdCountryEspionageApplies, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem art5_coordination_negated_iff (f : GovernanceAndDutyFact) :
+    coordinationMechanism.expected f = .negated ↔
+      f.majorMatterCoordinated = .negated ∨ f.majorProblemResolved = .negated := by
+  simp [coordinationMechanism, FactStatus.and_eq_negated_iff]
+
+theorem art6_competent_organ_eq (f : GovernanceAndDutyFact) :
+    competentOrganAllocation.expected f = (f.stateSecurityCompetent, f.partnerOrganCoordinated) :=
+  rfl
+
+theorem art7_citizen_and_org_duties_tristate_iff (f : GovernanceAndDutyFact) :
+    ((citizenAndOrgGeneralDuties.expected f).1 = .established ↔
+      f.isPrcCitizen = .established ∧ f.harmsSecurityHonorInterest = .negated) ∧
+    ((citizenAndOrgGeneralDuties.expected f).1 = .negated ↔
+      f.isPrcCitizen = .established ∧ f.harmsSecurityHonorInterest = .established) ∧
+    ((citizenAndOrgGeneralDuties.expected f).2.1 = .established ↔
+      f.isListedOrganization = .established ∧ f.performsPreventionDuty = .established) ∧
+    ((citizenAndOrgGeneralDuties.expected f).2.1 = .negated ↔
+      f.isListedOrganization = .established ∧ f.performsPreventionDuty = .negated) ∧
+    ((citizenAndOrgGeneralDuties.expected f).2.2 = .established ↔
+      f.stateSecurityCompetent = .established ∧ f.reliesOnPeople = .established) ∧
+    ((citizenAndOrgGeneralDuties.expected f).2.2 = .negated ↔
+      f.stateSecurityCompetent = .established ∧ f.reliesOnPeople = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · cases h : f.isPrcCitizen <;>
+      simp [citizenAndOrgGeneralDuties, inScope, h, FactStatus.not_eq_established_iff]
+  · cases h : f.isPrcCitizen <;>
+      simp [citizenAndOrgGeneralDuties, inScope, h, FactStatus.not_eq_negated_iff]
+  · cases h : f.isListedOrganization <;> simp [citizenAndOrgGeneralDuties, inScope, h]
+  · cases h : f.isListedOrganization <;> simp [citizenAndOrgGeneralDuties, inScope, h]
+  · cases h : f.stateSecurityCompetent <;> simp [citizenAndOrgGeneralDuties, inScope, h]
+  · cases h : f.stateSecurityCompetent <;> simp [citizenAndOrgGeneralDuties, inScope, h]
+
+theorem art8_support_secrecy_negated_iff (f : GovernanceAndDutyFact) :
+    supportAndSecrecyDuty.expected f = .negated ↔
+      f.supportsAndAssists = .negated ∨ f.preservesStateAndWorkSecrets = .negated := by
+  simp [supportAndSecrecyDuty, FactStatus.and_eq_negated_iff]
+
+theorem art10_extraterritorial_negated_iff (f : GovernanceAndDutyFact) :
+    extraterritorialAccountability.expected f = .negated ↔
+      f.overseasActorOrCollusion = .negated ∨ f.espionageHarmingPrc = .negated := by
+  simp [extraterritorialAccountability, FactStatus.and_eq_negated_iff]
+
+theorem art11_conduct_and_info_tristate_iff (f : StaffDisciplineAndInfoFact) :
+    ((staffConductAndInfoLimits.expected f).1 = .negated ↔
+      f.strictlyLawful = .negated ∨ f.exceedsAuthority = .established ∨
+      f.abusesPower = .established ∨ f.infringesRights = .established) ∧
+    ((staffConductAndInfoLimits.expected f).2.1 = .negated ↔
+      f.obtainedInDuty = .established ∧ f.usedOnlyForCounterespionage = .negated) ∧
+    ((staffConductAndInfoLimits.expected f).2.2 = .established ↔
+      f.infoKind.isSome = true ∧ f.obtainedInDuty = .established ∧
+      f.keptConfidential = .established) ∧
+    ((staffConductAndInfoLimits.expected f).2.2 = .negated ↔
+      f.infoKind.isSome = true ∧ f.obtainedInDuty = .established ∧
+      f.keptConfidential = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [staffConductAndInfoLimits, FactStatus.all, FactStatus.and_eq_negated_iff,
+      FactStatus.not_eq_negated_iff]
+  · cases h : f.obtainedInDuty <;> simp [staffConductAndInfoLimits, inScope, h]
+  · cases hk : f.infoKind with
+    | none => simp [staffConductAndInfoLimits, hk]
+    | some k =>
+      have hm : FactStatus.ofBool (decide (k ∈ protectedInfoKinds.expected)) = .established := by
+        cases k <;> decide
+      cases h : f.obtainedInDuty <;>
+        simp [staffConductAndInfoLimits, inScope, hk, hm, h, FactStatus.and]
+  · cases hk : f.infoKind with
+    | none => simp [staffConductAndInfoLimits, hk]
+    | some k =>
+      have hm : FactStatus.ofBool (decide (k ∈ protectedInfoKinds.expected)) = .established := by
+        cases k <;> decide
+      cases h : f.obtainedInDuty <;>
+        simp [staffConductAndInfoLimits, inScope, hk, hm, h, FactStatus.and]
+
+theorem art12_tiered_prevention_tristate_iff (f : PreventionGovernanceFact) :
+    ((unitAndTieredPrevention.expected f).1 = .negated ↔
+      f.unitMeasuresImplemented = .negated ∨ f.unitSecurityEducationDone = .negated ∨
+      f.unitStaffMobilized = .negated) ∧
+    (unitAndTieredPrevention.expected f).2.1 = f.localAndIndustryManaged ∧
+    (unitAndTieredPrevention.expected f).2.2 = f.mssGuidedAndSupervised := by
+  refine ⟨?_, rfl, rfl⟩
+  simp [unitAndTieredPrevention, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art13_publicity_education_eq (f : PreventionGovernanceFact) :
+    publicityAndEducation.expected f =
+      (f.govPublicityIncorporated, f.mediaTargetedPublicity, f.mssPublicityGuided) :=
+  rfl
+
+theorem art14_secret_acquisition_breach_negated_iff (a1 : SecretItemAct) (c : SecretCarrierKind)
+    (s u : FactStatus) :
+    illegalSecretAcquisitionBreach.expected a1 c s u = .negated ↔
+      s = .negated ∨ u = .negated := by
+  cases a1 <;> cases c <;>
+    simp [illegalSecretAcquisitionBreach, secretItemActs, secretCarriers, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art15_spy_equipment_breach_negated_iff (a2 : SpyEquipmentAct) (conf u : FactStatus) :
+    illegalSpyEquipmentBreach.expected a2 conf u = .negated ↔
+      conf = .negated ∨ u = .negated := by
+  cases a2 <;>
+    simp [illegalSpyEquipmentBreach, spyEquipmentActs, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art16_reporting_negated_iff (f : ReportingFact) :
+    ((espionageReporting.expected f).1 = .negated ↔
+      f.espionageDiscovered = .established ∧ f.reportedTimelyToMss = .negated) ∧
+    ((espionageReporting.expected f).2.1 = .negated ↔
+      f.reportedToOtherOrgan = .established ∧ f.transferredImmediatelyToMss = .negated) ∧
+    ((espionageReporting.expected f).2.2 = .negated ↔
+      f.channelsPublished = .negated ∨ f.handledTimelyLawfully = .negated ∨
+      f.reporterKeptConfidential = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases h : f.espionageDiscovered <;> simp [espionageReporting, inScope, h]
+  · cases h : f.reportedToOtherOrgan <;> simp [espionageReporting, inScope, h]
+  · simp [espionageReporting, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art17_key_unit_system_negated_iff (f : KeyUnitComplianceFact) :
+    (keyUnitSystemDuty.expected f = .negated ↔
+      f.isKeyUnit = .established ∧
+      (f.systemEstablished = .negated ∨ f.requirementsMet = .negated ∨
+       f.departmentAndStaffDesignated = .negated)) ∧
+    (f.isKeyUnit ≠ .established → keyUnitSystemDuty.expected f = .undetermined) := by
+  constructor
+  · cases h : f.isKeyUnit <;>
+      simp [keyUnitSystemDuty, inScope, h, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases h : f.isKeyUnit
+    · exact absurd h hne
+    · simp [keyUnitSystemDuty, inScope, h]
+    · simp [keyUnitSystemDuty, inScope, h]
+
+theorem art18_key_unit_personnel_and_declass_tristate_iff (f : KeyUnitComplianceFact) :
+    ((keyUnitPersonnelAndDeclassDuty.expected f).1 = .established ↔
+      f.isKeyUnit = .established ∧ f.staffEducationManaged = .established) ∧
+    ((keyUnitPersonnelAndDeclassDuty.expected f).1 = .negated ↔
+      f.isKeyUnit = .established ∧ f.staffEducationManaged = .negated) ∧
+    ((keyUnitPersonnelAndDeclassDuty.expected f).2 = .negated ↔
+      f.isKeyUnit = .established ∧ f.hasDepartedInDeclassPeriod = .established ∧
+      f.declassPeriodSupervised = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases h : f.isKeyUnit <;> simp [keyUnitPersonnelAndDeclassDuty, inScope, h]
+  · cases h : f.isKeyUnit <;> simp [keyUnitPersonnelAndDeclassDuty, inScope, h]
+  · cases h1 : f.isKeyUnit <;> cases h2 : f.hasDepartedInDeclassPeriod <;>
+      simp [keyUnitPersonnelAndDeclassDuty, inScope, h1, h2, FactStatus.and]
+
+theorem art19_key_unit_physical_negated_iff (f : KeyUnitComplianceFact) :
+    (keyUnitPhysicalProtection.expected f = .negated ↔
+      f.isKeyUnit = .established ∧
+      (f.dailySecretManagementDone = .negated ∨ f.physicalProtectionDone = .negated)) ∧
+    (f.isKeyUnit ≠ .established → keyUnitPhysicalProtection.expected f = .undetermined) := by
+  constructor
+  · cases h : f.isKeyUnit <;>
+      simp [keyUnitPhysicalProtection, inScope, h, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases h : f.isKeyUnit
+    · exact absurd h hne
+    · simp [keyUnitPhysicalProtection, inScope, h]
+    · simp [keyUnitPhysicalProtection, inScope, h]
+
+theorem art20_key_unit_technical_negated_iff (f : KeyUnitComplianceFact) :
+    (keyUnitTechnicalProtection.expected f = .negated ↔
+      f.isKeyUnit = .established ∧
+      (f.technicalMeasuresPerStandard = .negated ∨ f.keyPartsAndNetworksProtected = .negated)) ∧
+    (f.isKeyUnit ≠ .established → keyUnitTechnicalProtection.expected f = .undetermined) := by
+  constructor
+  · cases h : f.isKeyUnit <;>
+      simp [keyUnitTechnicalProtection, inScope, h, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases h : f.isKeyUnit
+    · exact absurd h hne
+    · simp [keyUnitTechnicalProtection, inScope, h]
+    · simp [keyUnitTechnicalProtection, inScope, h]
+
+theorem art21_control_zone_licensing_negated_iff (f : ControlZoneAndTechCheckFact) :
+    ((securityControlZoneLicensing.expected f).1 = .negated ↔
+      f.withinDemarcatedControlZone = .established ∧ f.mssLicenseGranted = .negated) ∧
+    ((securityControlZoneLicensing.expected f).2.1 = .negated ↔
+      f.countyOrAboveGovPlanning = .established ∧
+      (f.consideredSecurityAndZone = .negated ∨ f.consultedMss = .negated)) ∧
+    ((securityControlZoneLicensing.expected f).2.2 = .negated ↔
+      f.jointlyDemarcated = .negated ∨ f.provincialGovApproved = .negated ∨
+      f.dynamicallyAdjusted = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have ha : FactStatus.ofBool (decide (f.anchor ∈ controlZoneAnchors.expected)) = .established := by
+      cases f.anchor <;> decide
+    have hb : FactStatus.ofBool (decide (f.action ∈ projectActions.expected)) = .established := by
+      cases f.action <;> decide
+    cases hw : f.withinDemarcatedControlZone <;>
+      simp [securityControlZoneLicensing, inScope, ha, hb, hw, FactStatus.all, FactStatus.and]
+  · cases hc : f.countyOrAboveGovPlanning <;>
+      simp [securityControlZoneLicensing, inScope, hc, FactStatus.and_eq_negated_iff]
+  · simp [securityControlZoneLicensing, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art22_tech_inspection_negated_iff (f : ControlZoneAndTechCheckFact) :
+    techPreventionInspection.expected f = .negated ↔
+      f.hasHazard = .negated ∨ f.strictApprovalObtained = .negated := by
+  simp [techPreventionInspection, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention

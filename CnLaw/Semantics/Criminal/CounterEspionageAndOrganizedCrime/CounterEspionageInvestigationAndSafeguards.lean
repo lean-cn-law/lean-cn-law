@@ -683,4 +683,334 @@ example :
      (51, "1"), (52, "1"), (52, "2")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art23_lawful_power_negated_iff (a b : FactStatus) :
+    (lawfulPowerExercise.expected a b = .negated ↔ a = .established ∧ b = .negated) ∧
+    (a ≠ .established → lawfulPowerExercise.expected a b = .undetermined) := by
+  constructor
+  · cases a <;> simp [lawfulPowerExercise, inScope]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art28_espionage_inspection_tristate_iff (f : CityApprovalSearchFact) :
+    (f.investigatingEspionage ≠ .established → espionageInspection.expected f = .undetermined) ∧
+    (espionageInspection.expected f = .established ↔
+      f.investigatingEspionage = .established ∧
+      f.cityOrAboveChiefApproved = .established ∧
+      f.targetSuspected = .established ∧
+      (f.target ≠ .person ∨ f.subjectIsFemale = .negated ∨ f.conductedByFemaleStaff = .established)) ∧
+    (espionageInspection.expected f = .negated ↔
+      f.investigatingEspionage = .established ∧
+      (f.cityOrAboveChiefApproved = .negated ∨
+       f.targetSuspected = .negated ∨
+       (f.target = .person ∧ f.subjectIsFemale = .established ∧ f.conductedByFemaleStaff = .negated))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases hi : f.investigatingEspionage
+    · exact absurd hi hne
+    · simp [espionageInspection, inScope, hi]
+    · simp [espionageInspection, inScope, hi]
+  · cases hi : f.investigatingEspionage <;> cases ht : f.target <;>
+      simp [espionageInspection, inspectionTargets, inScope, hi, ht, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff,
+        FactStatus.not_eq_established_iff, FactStatus.ofBool_eq_established_iff, and_assoc]
+  · cases hi : f.investigatingEspionage <;> cases ht : f.target <;>
+      simp [espionageInspection, inspectionTargets, inScope, hi, ht, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+        FactStatus.not_eq_negated_iff, FactStatus.ofBool_eq_negated_iff, or_assoc]
+
+theorem art29_property_query_negated_iff (a b c : FactStatus) :
+    (propertyInfoQuery.expected a b c = .negated ↔
+      a = .established ∧ (b = .negated ∨ c = .negated)) ∧
+    (a ≠ .established → propertyInfoQuery.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> simp [propertyInfoQuery, inScope, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art32_truthful_provision_negated_iff (a b c : FactStatus) :
+    (truthfulEvidenceProvision.expected a b c = .negated ↔
+      a = .established ∧ b = .established ∧ c = .negated) ∧
+    (a ≠ .established ∨ b ≠ .established →
+      truthfulEvidenceProvision.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> cases b <;> simp [truthfulEvidenceProvision, inScope, FactStatus.and]
+  · intro hne
+    cases a <;> cases b <;> simp [truthfulEvidenceProvision, inScope, FactStatus.and] at hne ⊢
+
+theorem art34_foreign_entry_ban_negated_iff (a b c : FactStatus) :
+    (foreignEntryBan.expected a b c = .negated ↔
+      a = .established ∧ b = .established ∧ c = .negated) ∧
+    (a ≠ .established ∨ b ≠ .established → foreignEntryBan.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> cases b <;> simp [foreignEntryBan, inScope, FactStatus.and]
+  · intro hne
+    cases a <;> cases b <;> simp [foreignEntryBan, inScope, FactStatus.and] at hne ⊢
+
+theorem art34_foreign_entry_ban_tristate_iff (a b c : FactStatus) :
+    (foreignEntryBan.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (foreignEntryBan.expected a b c = .negated ↔
+      a = .established ∧ b = .established ∧ c = .negated) ∧
+    (a ≠ .established ∨ b ≠ .established → foreignEntryBan.expected a b c = .undetermined) ∧
+    (foreignEntryBan.expected .established .established c = c) := by
+  refine ⟨art34_foreign_entry_ban_iff a b c, (art34_foreign_entry_ban_negated_iff a b c).1,
+    (art34_foreign_entry_ban_negated_iff a b c).2, ?_⟩
+  cases c <;> decide
+
+theorem art36_cyber_espionage_response_tristate_iff (r u n : FactStatus)
+    (m : CyberRiskMeasure) (cl : FactStatus) :
+    (r ≠ .established → cyberEspionageResponse.expected r u n m cl = (.undetermined, .undetermined, .undetermined)) ∧
+    ((cyberEspionageResponse.expected r u n m cl).1 = .established ↔
+      r = .established ∧ n = .established) ∧
+    ((cyberEspionageResponse.expected r u n m cl).1 = .negated ↔
+      r = .established ∧ n = .negated) ∧
+    ((cyberEspionageResponse.expected r u n m cl).2.1 = .established ↔
+      r = .established ∧ u = .established ∧ n = .established ∧
+      (m = .patchVulnerability ∨ m = .stopTransmission ∨ m = .suspendService)) ∧
+    ((cyberEspionageResponse.expected r u n m cl).2.1 = .negated ↔
+      r = .established ∧
+      (u = .negated ∨ n = .negated ∨
+       (m ≠ .patchVulnerability ∧ m ≠ .stopTransmission ∧ m ≠ .suspendService))) ∧
+    ((cyberEspionageResponse.expected r u n m cl).2.2 = .established ↔
+      r = .established ∧ cl = .established) ∧
+    ((cyberEspionageResponse.expected r u n m cl).2.2 = .negated ↔
+      r = .established ∧ cl = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases r
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases r <;> cases m <;>
+      simp [cyberEspionageResponse, ordinaryCyberMeasures, inScope, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases r <;> cases m <;>
+      simp [cyberEspionageResponse, ordinaryCyberMeasures, inScope, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · cases r <;> cases m <;>
+      simp [cyberEspionageResponse, emergencyDirectCyberMeasures, inScope, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases r <;> cases m <;>
+      simp [cyberEspionageResponse, emergencyDirectCyberMeasures, inScope, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · cases r <;> simp [cyberEspionageResponse, inScope]
+  · cases r <;> simp [cyberEspionageResponse, inScope]
+
+theorem art37_tech_recon_negated_iff (a b c : FactStatus) :
+    (techReconAndIdentityProtection.expected a b c = .negated ↔
+      a = .established ∧ (b = .negated ∨ c = .negated)) ∧
+    (a ≠ .established → techReconAndIdentityProtection.expected a b c = .undetermined) := by
+  constructor
+  · cases a <;> simp [techReconAndIdentityProtection, inScope, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art38_secrecy_appraisal_negated_iff (a b c d : FactStatus) :
+    (secrecyAppraisalAndAssessment.expected a b c d = .negated ↔
+      a = .established ∧ (b = .negated ∨ c = .negated ∨ d = .negated)) ∧
+    (a ≠ .established → secrecyAppraisalAndAssessment.expected a b c d = .undetermined) := by
+  constructor
+  · cases a <;>
+      simp [secrecyAppraisalAndAssessment, inScope, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art39_criminal_filing_negated_iff (a b : FactStatus) :
+    (criminalCaseFilingTransfer.expected a b = .negated ↔ a = .established ∧ b = .negated) ∧
+    (a ≠ .established → criminalCaseFilingTransfer.expected a b = .undetermined) := by
+  constructor
+  · cases a <;> simp [criminalCaseFilingTransfer, inScope]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art41_logistics_support_negated_iff (f : OperationalSafeguardFact) :
+    (logisticsTelecomSupportDuty.expected f = .negated ↔
+      f.lawfulDutyExecution = .established ∧
+      f.isLogisticsOrTelecomOrIsp = .established ∧
+      f.supportAndAssistProvided = .negated) ∧
+    (f.lawfulDutyExecution ≠ .established ∨ f.isLogisticsOrTelecomOrIsp ≠ .established →
+      logisticsTelecomSupportDuty.expected f = .undetermined) := by
+  constructor
+  · cases h1 : f.lawfulDutyExecution <;> cases h2 : f.isLogisticsOrTelecomOrIsp <;>
+      simp [logisticsTelecomSupportDuty, inScope, h1, h2, FactStatus.and]
+  · intro hne
+    cases h1 : f.lawfulDutyExecution <;> cases h2 : f.isLogisticsOrTelecomOrIsp <;>
+      simp [logisticsTelecomSupportDuty, inScope, h1, h2, FactStatus.and] at hne ⊢
+
+theorem art42_priority_transit_negated_iff (f : OperationalSafeguardFact) :
+    (urgentPriorityTransit.expected f = .negated ↔
+      f.urgentAssignment = .established ∧ f.credentialsShown = .negated) ∧
+    (f.urgentAssignment ≠ .established → urgentPriorityTransit.expected f = .undetermined) := by
+  constructor
+  · cases hu : f.urgentAssignment <;> simp [urgentPriorityTransit, inScope, hu]
+  · intro hne
+    cases hu : f.urgentAssignment
+    · exact absurd hu hne
+    · simp [urgentPriorityTransit, inScope, hu]
+    · simp [urgentPriorityTransit, inScope, hu]
+
+theorem art43_site_and_restricted_area_tristate_iff (f : OperationalSafeguardFact) :
+    (f.lawfulDutyExecution ≠ .established → siteAndRestrictedAreaEntry.expected f = .undetermined) ∧
+    (siteAndRestrictedAreaEntry.expected f = .established ↔
+      f.lawfulDutyExecution = .established ∧ f.credentialsShown = .established ∧
+      (f.isRestrictedArea = .negated ∨ f.entryApproved = .established)) ∧
+    (siteAndRestrictedAreaEntry.expected f = .negated ↔
+      f.lawfulDutyExecution = .established ∧
+      (f.credentialsShown = .negated ∨
+       (f.isRestrictedArea = .established ∧ f.entryApproved = .negated))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases hd : f.lawfulDutyExecution
+    · exact absurd hd hne
+    · simp [siteAndRestrictedAreaEntry, inScope, hd]
+    · simp [siteAndRestrictedAreaEntry, inScope, hd]
+  · cases hd : f.lawfulDutyExecution <;>
+      simp [siteAndRestrictedAreaEntry, inScope, hd, FactStatus.and_eq_established_iff,
+        FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff]
+  · cases hd : f.lawfulDutyExecution <;>
+      simp [siteAndRestrictedAreaEntry, inScope, hd, FactStatus.and_eq_negated_iff,
+        FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art44_requisition_tristate_iff (f : OperationalSafeguardFact) :
+    ((priorityUseAndRequisition.expected f).1 = .negated ↔
+      f.workNeedForRequisition = .negated ∨ f.requisitionPerRules = .negated) ∧
+    ((priorityUseAndRequisition.expected f).2 = .established ↔
+      f.workNeedForRequisition = .established ∧ f.requisitionPerRules = .established ∧
+      f.missionCompleted = .established ∧ f.returnedOrRestored = .established ∧
+      f.feePaid = .established ∧
+      (f.lossCaused = .negated ∨ f.compensationPaid = .established)) ∧
+    ((priorityUseAndRequisition.expected f).2 = .negated ↔
+      f.workNeedForRequisition = .established ∧ f.requisitionPerRules = .established ∧
+      f.missionCompleted = .established ∧
+      (f.returnedOrRestored = .negated ∨ f.feePaid = .negated ∨
+       (f.lossCaused = .established ∧ f.compensationPaid = .negated))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [priorityUseAndRequisition, FactStatus.and_eq_negated_iff]
+  · have hIn : ∀ d r : FactStatus, inScope d r = .established ↔ d = .established ∧ r = .established := by
+      intro d r; cases d <;> simp [inScope]
+    simp [priorityUseAndRequisition, hIn, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff,
+      FactStatus.not_eq_established_iff, and_assoc]
+  · have hIn : ∀ d r : FactStatus, inScope d r = .negated ↔ d = .established ∧ r = .negated := by
+      intro d r; cases d <;> simp [inScope]
+    simp [priorityUseAndRequisition, hIn, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art45_customs_exemption_negated_iff (f : OperationalSafeguardFact) :
+    (customsAndImmigrationExemption.expected f = .negated ↔
+      f.workNeedForRequisition = .established ∧
+      f.customsRequestPerRules = .established ∧
+      f.customsAssisted = .negated) ∧
+    (f.workNeedForRequisition ≠ .established ∨ f.customsRequestPerRules ≠ .established →
+      customsAndImmigrationExemption.expected f = .undetermined) := by
+  constructor
+  · cases h1 : f.workNeedForRequisition <;> cases h2 : f.customsRequestPerRules <;>
+      simp [customsAndImmigrationExemption, inScope, h1, h2, FactStatus.and]
+  · intro hne
+    cases h1 : f.workNeedForRequisition <;> cases h2 : f.customsRequestPerRules <;>
+      simp [customsAndImmigrationExemption, inScope, h1, h2, FactStatus.and] at hne ⊢
+
+theorem art46_safety_protection_tristate_iff (f : PersonnelWelfareAndOversightFact) :
+    ((personalSafetyAndPropertyCompensation.expected f).1 = .negated ↔
+      f.staffOrAssistantInTask = .established ∧
+      f.safetyThreatened = .established ∧
+      f.exOfficioProtectedAndRescued = .negated) ∧
+    ((personalSafetyAndPropertyCompensation.expected f).2.1 = .established ↔
+      f.supporterOrAssistant = .established ∧ f.safetyInDanger = .established ∧
+      f.requestedProtection = .established ∧ f.requestedProtectionTaken = .established) ∧
+    ((personalSafetyAndPropertyCompensation.expected f).2.1 = .negated ↔
+      f.supporterOrAssistant = .established ∧ f.safetyInDanger = .established ∧
+      f.requestedProtection = .established ∧ f.requestedProtectionTaken = .negated) ∧
+    ((personalSafetyAndPropertyCompensation.expected f).2.2 = .established ↔
+      f.supporterOrAssistant = .established ∧ f.propertyLossFromSupport = .established ∧
+      f.propertyCompensated = .established) ∧
+    ((personalSafetyAndPropertyCompensation.expected f).2.2 = .negated ↔
+      f.supporterOrAssistant = .established ∧ f.propertyLossFromSupport = .established ∧
+      f.propertyCompensated = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · cases h1 : f.staffOrAssistantInTask <;> cases h2 : f.safetyThreatened <;>
+      simp [personalSafetyAndPropertyCompensation, inScope, h1, h2, FactStatus.and]
+  · cases h1 : f.supporterOrAssistant <;> cases h2 : f.safetyInDanger <;>
+    cases h3 : f.requestedProtection <;>
+      simp [personalSafetyAndPropertyCompensation, inScope, h1, h2, h3, FactStatus.all, FactStatus.and]
+  · cases h1 : f.supporterOrAssistant <;> cases h2 : f.safetyInDanger <;>
+    cases h3 : f.requestedProtection <;>
+      simp [personalSafetyAndPropertyCompensation, inScope, h1, h2, h3, FactStatus.all, FactStatus.and]
+  · cases h1 : f.supporterOrAssistant <;> cases h2 : f.propertyLossFromSupport <;>
+      simp [personalSafetyAndPropertyCompensation, inScope, h1, h2, FactStatus.and]
+  · cases h1 : f.supporterOrAssistant <;> cases h2 : f.propertyLossFromSupport <;>
+      simp [personalSafetyAndPropertyCompensation, inScope, h1, h2, FactStatus.and]
+
+theorem art47_resettlement_negated_iff (f : PersonnelWelfareAndOversightFact) :
+    (resettlementAssistance.expected f = .negated ↔
+      f.contributedAndNeedsResettlement = .established ∧ f.resettlementAssisted = .negated) ∧
+    (f.contributedAndNeedsResettlement ≠ .established →
+      resettlementAssistance.expected f = .undetermined) := by
+  constructor
+  · cases hc : f.contributedAndNeedsResettlement <;> simp [resettlementAssistance, inScope, hc]
+  · intro hne
+    cases hc : f.contributedAndNeedsResettlement
+    · exact absurd hc hne
+    · simp [resettlementAssistance, inScope, hc]
+    · simp [resettlementAssistance, inScope, hc]
+
+theorem art48_benefits_negated_iff (f : PersonnelWelfareAndOversightFact) :
+    (injuryAndDeathBenefits.expected f = .negated ↔
+      f.injuredOrDeceasedInWork = .established ∧ f.pensionAndBenefitsGranted = .negated) ∧
+    (f.injuredOrDeceasedInWork ≠ .established → injuryAndDeathBenefits.expected f = .undetermined) := by
+  constructor
+  · cases hi : f.injuredOrDeceasedInWork <;> simp [injuryAndDeathBenefits, inScope, hi]
+  · intro hne
+    cases hi : f.injuredOrDeceasedInWork
+    · exact absurd hi hne
+    · simp [injuryAndDeathBenefits, inScope, hi]
+    · simp [injuryAndDeathBenefits, inScope, hi]
+
+theorem art51_internal_oversight_negated_iff (f : PersonnelWelfareAndOversightFact) :
+    internalSupervisionAndSecurityReview.expected f = .negated ↔
+      f.internalSupervisionEnforced = .negated ∨ f.securityReviewConducted = .negated := by
+  simp [internalSupervisionAndSecurityReview, FactStatus.and_eq_negated_iff]
+
+theorem art52_complaint_and_anti_retaliation_tristate_iff (f : ComplaintAndAntiRetaliationFact) :
+    ((complaintAndAntiRetaliation.expected f).1 = .established ↔
+      f.mssMisconductAlleged = .established ∧ f.complaintFiledToCompetentOrgan = .established ∧
+      f.factsClarifiedTimely = .established ∧ f.handledLawfully = .established ∧
+      f.resultNotifiedTimely = .established) ∧
+    ((complaintAndAntiRetaliation.expected f).1 = .negated ↔
+      f.mssMisconductAlleged = .established ∧ f.complaintFiledToCompetentOrgan = .established ∧
+      (f.factsClarifiedTimely = .negated ∨ f.handledLawfully = .negated ∨
+       f.resultNotifiedTimely = .negated)) ∧
+    ((complaintAndAntiRetaliation.expected f).2 = .established ↔
+      f.suppressed = .negated ∧ f.retaliated = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hIn : ∀ d r : FactStatus, inScope d r = .established ↔ d = .established ∧ r = .established := by
+      intro d r; cases d <;> simp [inScope]
+    simp [complaintAndAntiRetaliation, hIn, FactStatus.all,
+      FactStatus.and_eq_established_iff, and_assoc]
+  · have hIn : ∀ d r : FactStatus, inScope d r = .negated ↔ d = .established ∧ r = .negated := by
+      intro d r; cases d <;> simp [inScope]
+    simp [complaintAndAntiRetaliation, hIn, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, and_assoc]
+  · cases hr : f.protectedRole <;>
+      simp [complaintAndAntiRetaliation, antiRetaliationSubjects, inScope, hr,
+        FactStatus.ofBool, FactStatus.not_eq_established_iff, FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards
