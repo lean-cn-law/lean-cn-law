@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第三章 生产和储存安全（上：第 23–33 条）
@@ -9,10 +9,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 中文化学品安全技术说明书与标签及包装物容器检验与三年检查记录保存——进行纯内核三态建模、精确公历与工作日核验及全称双向性质证明。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.ProductionConstructionAndSafety
+namespace CnLaw.Semantics.Social.HazardousChemicals.ProductionConstructionAndSafety
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第二十三条至第二十七条：建设项目安全条件审查、“三同时”、设计与竣工验收 -/
 
@@ -500,4 +500,4 @@ theorem art33_packaging_and_reuse_iff (f : ContainerInspectionFacts) :
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff,
     retainedAtLeastYears_est_iff, retainedAtLeastYears_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.ProductionConstructionAndSafety
+end CnLaw.Semantics.Social.HazardousChemicals.ProductionConstructionAndSafety

@@ -2,11 +2,11 @@
 
 ## 危险化学品安全法 · 其余 122 条全链条安全管理与法律责任
 
-[《中华人民共和国危险化学品安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html)（全国目录 `cn_06_030`）于 2025-12-27 经全国人大常委会通过，依第 127 条自 2026-05-01 起施行。本专题在独立目录 `CnLaw/Semantics/Social/HazardousChemicalsDisjoint/` 下按章新增 10 个纯内核 Lean 4 模块（9 个专题模块加 1 个共用辅助模块 `Common.lean`），严格避开主分支既有条款（第 48、71、100 条）与在途开放专题条款（第 120、124 条），完整覆盖其余全部 **122 条**条款（共 133 条覆盖定理登记项、381 处 `SourceText.mk` 条文引文）。仓内 `CnLawNational/N/Social/S030/Part001.lean`（`L8–L135`）与 `Part002.lean`（`L8–L130`）程序化全量核验结果：**240 处**逐字完全一致、**34 处**逐字子串或分项正文匹配骨架规范、**6 处**多规范拼接仅标点归一（零字差）、**9 处**包含骨架逐字核定句（骨架截断/省前后句，完整正文核自固定镜像）、**92 处**独立分项或导语拆条引文（骨架以导语/概化字段存储，逐字正文锚定固定官方镜像 `lexifina/china-law@8cfb75cfc5/法律/危险化学品安全法`，见 `corpus/catalog/mirror_8cfb75c.json`，`sha256: 5af36d14a40a2962...`），零字面错漏，详见下文全部 122 条对照表。
+[《中华人民共和国危险化学品安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html)（全国目录 `cn_06_030`）于 2025-12-27 经全国人大常委会通过，依第 127 条自 2026-05-01 起施行。本专题在规范目录 `CnLaw/Semantics/Social/HazardousChemicals/` 下按章新增 10 个纯内核 Lean 4 模块（9 个专题模块加 1 个共用辅助模块 `Common.lean`，与既有 `SafeUse.lean` 严格零冲突），严格避开主分支既有条款（第 48、71、100 条）与在途开放专题条款（第 120、124 条），完整覆盖其余全部 **122 条**条款（共 133 条覆盖定理登记项、381 处 `SourceText.mk` 条文引文）。仓内 `CnLawNational/N/Social/S030/Part001.lean`（`L8–L135`）与 `Part002.lean`（`L8–L130`）程序化全量核验结果：**240 处**逐字完全一致、**34 处**逐字子串或分项正文匹配骨架规范、**6 处**多规范拼接仅标点归一（零字差）、**9 处**包含骨架逐字核定句（骨架截断/省前后句，完整正文核自固定镜像）、**92 处**独立分项或导语拆条引文（骨架以导语/概化字段存储，逐字正文锚定固定官方镜像 `lexifina/china-law@8cfb75cfc5/法律/危险化学品安全法`，见 `corpus/catalog/mirror_8cfb75c.json`，`sha256: 5af36d14a40a2962...`），零字面错漏，详见下文全部 122 条对照表。
 
 ### 分模块映射总览
 
-| 模块（`CnLaw.Semantics.Social.HazardousChemicalsDisjoint.*`） | 覆盖条款 | 核心法律规则与关键边界 | 代表定理 |
+| 模块（`CnLaw.Semantics.Social.HazardousChemicals.*`） | 覆盖条款 | 核心法律规则与关键边界 | 代表定理 |
 | --- | --- | --- | --- |
 | `GeneralProvisions` | 第 1–15 条（15 条） | 立法目的与五环节适用范围、废弃危化品处置环保法转致、危险化学品定义与目录管理、单位主体责任与从业人员持证、禁止/限制目录、十类监管部门法定职责分工及新兴行业指定、监督检查不少于 2 人亮证及查封扣押须主要负责人批准、举报奖励保密、电子标识全生命周期信息化、重大危险源“等于或超过临界量”定义及港区双轨备案 | `art2_scope_iff`、`art5_unit_responsibility_iff`、`art7_department_competence_injective`、`art8_inspection_authority_iff`、`art13_major_hazard_source_iff` |
 | `PlanningAndLayout` | 第 16–22 条（7 条） | 统筹规划与国土空间专门区域、化工园区省级认定复核与动态监测、新建扩建生产项目强制进园（附两项例外）及非化工企业禁入（附配套服务企业例外）、化工园区每三年精确公历整体性安全风险评估（含闰年 2028-02-29 至 2031-02-28 截断见证）及变更重评、周边规划安全控制线入规管控、运输物流停车与服务区规划、九类敏感目标安全距离（含许可危化品装卸码头例外）与重大危险源避险选址 | `art18_park_entry_iff`、`art19_park_risk_assessment_iff`、`art19_three_year_leap_boundary`、`art22_sensitive_distance_and_siting_iff` |
@@ -22,7 +22,7 @@
 
 1. **第 61 条第 2 款与第 62 条“三日内”公安备案起算日双候选分歧（`art61_three_day_candidates_disagreement_iff`、`art61_three_day_candidates_disagree_witness`）**：条文规定在销售、购买或转让后“三日内”向县级公安机关备案，正文未明示是否排除交易当日。模型基于 `CnLaw.Kernel.TimePeriod` 并列呈现排除交易当日（`eventDay + 3`）与字面包含交易当日（`eventDay + 2`）两项未核验候选读法，证出二者恰好在第 3 顺延日产生分歧，并给出 2026-05-01 施行日及 2028 闰年 2 月跨月见证，留交配套公安规章核定。
 2. **第 98 条第 1 款十万元货值分界与第 3 款无害化处理转致双候选分歧（`art98_threshold_boundary_continuity`、`art98_restricted_use_disposal_candidates_disagreement_iff`）**：一方面，精确整数分核验证明货值 `9_999_999` 分（不足十万元）对应 `[30万, 50万]`、`10_000_000` 分（十万元整）起对应 `[5×货值, 10×货值]` = `[50万, 100万]`，临界点处下限恰等于低档上限 50 万元，无倒挂断崖；另一方面，第 98 条第 3 款对违反限制性使用规定仅明文转致“依照本条第一款的规定处理、处罚”，未明示是否并及第 2 款责令无害化处理。模型以双未核验候选读法并列证明三态分界：两个三态输入的 9 组组合中，仅“禁止类行为明确否定且违反限制性使用规定成立”1 组呈严格相反（一是、一否），另 1 组“禁止类行为未查明且违反限制性使用规定成立”呈目的读法成立、文义读法待核（一是、一待核），现有“是否已证成存在差异”（成立与未成立）恰为上述两组之并，留交法学复核。
-3. **第 63 条与第 107 条第 2、4 款“互联网购买剧毒/易制爆危化品”罚则衔接留白线索（`art107_online_purchase_candidates_disagreement_iff`、`art107_online_purchase_disagree_witness`）**：第 63 条同时禁止在互联网上“销售、购买”剧毒化学品和易制爆危险化学品，但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款仅处罚无第 58 条凭证的单位或禁购个人购买。在网购成立前提下的 9 组三态组合中，定理严格区分：（a）仅“非禁购个人且明确持第 58 条凭证的单位”1 组呈扩张成立、文义明确否定（结论严格相反，一是、一否）；（b）另有 3 组因主体身份或持证状态未查明而呈扩张成立、文义待核（一是、一待核）；（c）“是否已证成存在差异”（成立 vs 未成立）涵盖以上 4 组，不能由此反推买方确定持证。两候选均留交法学复核。
+3. **第 63 条与第 107 条第 2、4 款“互联网购买剧毒/易制爆危化品”罚则衔接留白线索（`art107_online_purchase_candidates_disagreement_iff`、`art107_online_purchase_disagree_witness`）**：第 63 条同时禁止在互联网上“销售、购买”剧毒化学品和易制爆危险化学品（第 63 条禁购本身由 `SafeUseAndOperation.art63OnlineControlledTradeBanModel` 独立刻画），但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款仅处罚无第 58 条凭证的单位或禁购个人购买。模型在 `OnlinePurchaseGapFacts` 中显式单列单位身份 `buyerIsUnit`，以 `buyerIsUnit.and buyerUnitHoldsArt58Credential.not` 刻画无证单位购买，从而确保购买明文例外剧毒农药的个人不因无单位凭证而误落入第 2 款，无证单位网购仍命中第 2 款。在网购成立前提下的 27 组三态组合中，定理严格区分：（a）严格相反（扩张成立、文义明确否定，一是、一否）：非禁购个人且属于非单位例外主体（如购买剧毒农药的个人，无论单位凭证字段为何值）或明确持第 58 条凭证的单位；（b）事实待核分离（扩张成立、文义待核，一是、一待核）：未命中第 2 款且主体或持证关键事实未查明；（c）“是否已证成存在差异”（成立 vs 未成立）涵盖以上两者，不能由此反推买方确定持证。两候选均留交法学复核。
 4. **第 125 条港区内储罐监管二分与独立未连接储罐边界（`art125_port_tank_supervision_split_iff`）**：条文将港区内与生产或使用危化品生产装置相连的储罐划归应急管理部门，仅与危化品码头相连的储罐划归港口行政管理部门；对港区内既不连生产/使用装置也不连码头的独立中转储罐，模型显性保留未明示分支 `none`（`Option PortTankSupervisor`），提示须回归一般监管与港口法条款判定。
 
 ### 全部 122 条引文行号与仓内 `S030` 分层核验对照表
@@ -93,7 +93,7 @@
 | 第 60 条（补核重点） | `SafeUseAndOperation.lean`: `L630`/`L640` | `S030/Part001.lean:130`、`S030/Part001.lean:131`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
 | 第 61 条 | `SafeUseAndOperation.lean`: `L688`/`L697`/`L775` | `S030/Part001.lean:132`、`S030/Part001.lean:133`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
 | 第 62 条 | `SafeUseAndOperation.lean`: `L938` | `S030/Part001.lean:134`（1 处：骨架同款多规范逐字一致） |
-| 第 63 条 | `LegalLiabilityPart1.lean`: `L807`；`SafeUseAndOperation.lean`: `L1018` | `S030/Part001.lean:135`（2 处：骨架逐字完全一致） |
+| 第 63 条 | `LegalLiabilityPart1.lean`: `L812`；`SafeUseAndOperation.lean`: `L1018` | `S030/Part001.lean:135`（2 处：骨架逐字完全一致） |
 | 第 64 条 | `TransportSafety.lean`: `L29` | `S030/Part002.lean:8`（1 处：骨架逐字完全一致） |
 | 第 65 条 | `TransportSafety.lean`: `L60`/`L71`/`L73`/`L76` | `S030/Part002.lean:10`、`S030/Part002.lean:9`、`S030/Part002.lean:11`、`S030/Part002.lean:12`（1×骨架同款多规范拼接逐字一致；3×骨架逐字完全一致） |
 | 第 66 条（补核重点） | `TransportSafety.lean`: `L113`/`L122` | `S030/Part002.lean:13`、`S030/Part002.lean:14`（2 处：骨架同款多规范逐字一致） |
@@ -135,7 +135,7 @@
 | 第 104 条 | `LegalLiabilityPart1.lean`: `L502`/`L514`/`L516`/`L518`/`L520`/`L522`/`L524`/`L526`/`L528` | `S030/Part002.lean:91`、`S030/Part002.lean:92`、`S030/Part002.lean:93`（3×骨架逐字完全一致；6×分项正文逐字匹配骨架规范） |
 | 第 105 条 | `LegalLiabilityPart1.lean`: `L558`/`L571` | `S030/Part002.lean:94`、`S030/Part002.lean:95`（2 处：骨架逐字完全一致） |
 | 第 106 条 | `LegalLiabilityPart1.lean`: `L601` | `S030/Part002.lean:96`（1 处：骨架逐字完全一致） |
-| 第 107 条 | `LegalLiabilityPart1.lean`: `L673`/`L690`/`L692`/`L694`/`L696`/`L698`/`L700`/`L799`/`L809` | `S030/Part002.lean:97`、`S030/Part002.lean:98`、`S030/Part002.lean:99`、`S030/Part002.lean:100`（6×骨架逐字完全一致；3×分项正文逐字匹配骨架规范） |
+| 第 107 条 | `LegalLiabilityPart1.lean`: `L673`/`L690`/`L692`/`L694`/`L696`/`L698`/`L700`/`L803`/`L814` | `S030/Part002.lean:97`、`S030/Part002.lean:98`、`S030/Part002.lean:99`、`S030/Part002.lean:100`（6×骨架逐字完全一致；3×分项正文逐字匹配骨架规范） |
 | 第 108 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L24` | `S030/Part002.lean:101`（1 处：骨架逐字完全一致） |
 | 第 109 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L45`/`L54`/`L56`/`L58`/`L60`/`L62`/`L64`/`L66`/`L68`/`L70`/`L72`/`L74` | `S030/Part002.lean:102`、`S030/Part002.lean:103`（2×骨架逐字完全一致；10×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
 | 第 110 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L103`/`L112`/`L114`/`L116`/`L118`/`L120`/`L122` | `S030/Part002.lean:104`、`S030/Part002.lean:105`（2×骨架逐字完全一致；1×分项对应骨架 cond（全文核自固定镜像）；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |

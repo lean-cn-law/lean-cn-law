@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 - 第 10–15 条：违法行为与事故隐患举报权、有功奖励及严格保密义务；电子标识全生命周期信息化监管与化工园区安全机构及互联互通；先进技术与专门储存统一配送集中销售鼓励；重大危险源登记建档评估监控预案责任制、港区内外双轨备案与“数量等于或者超过临界量”精确定义；多主体安全宣传与舆论监督；突出贡献表彰奖励。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.GeneralProvisions
+namespace CnLaw.Semantics.Social.HazardousChemicals.GeneralProvisions
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第一条至第四条：立法宗旨、适用范围、定义与管理原则 -/
 
@@ -767,4 +767,4 @@ theorem art15_commendation_iff (c r : FactStatus) :
       c = .negated ∨ r = .negated) := by
   simp [art15CommendationModel, LegalModel.literal, and_est_iff, and_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.GeneralProvisions
+end CnLaw.Semantics.Social.HazardousChemicals.GeneralProvisions

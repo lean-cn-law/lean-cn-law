@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第二章 规划布局（第 16–22 条）
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 - 第 22 条：危化品生产装置或构成重大危险源的储存设施与九类敏感目标的安全距离（含依法许可危化品装卸码头的例外）、已建不符设施设区市级应急管理部门限期整改与本级政府决定转产停产搬迁关闭、重大危险源储存设施选址避开地震活动断层及洪灾/地质灾害/森林草原火灾易发区。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.PlanningAndLayout
+namespace CnLaw.Semantics.Social.HazardousChemicals.PlanningAndLayout
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第十六条至第十八条：规划布局、化工园区认定与进园准入 -/
 
@@ -327,4 +327,4 @@ theorem art22_sensitive_distance_and_siting_iff (f : SensitiveDistanceFacts) :
   simp [art22SensitiveDistanceAndSitingModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff, and_assoc, or_assoc]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.PlanningAndLayout
+end CnLaw.Semantics.Social.HazardousChemicals.PlanningAndLayout

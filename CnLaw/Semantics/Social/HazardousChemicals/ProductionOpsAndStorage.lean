@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第三章 生产和储存安全（下：第 34–45 条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 储存场所技防物防定期检测、研发三阶段试验硬门槛及转产停产解散处置备案——进行纯内核三态建模与全称双向性质证明。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.ProductionOpsAndStorage
+namespace CnLaw.Semantics.Social.HazardousChemicals.ProductionOpsAndStorage
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第三十四条至第三十九条：风险分级、过程安全、自控预警、场所设施与三年安全评价 -/
 
@@ -474,4 +474,4 @@ theorem art45_closure_disposal_iff (f : ClosureDisposalFacts) :
   simp [art45ClosureDisposalModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.ProductionOpsAndStorage
+end CnLaw.Semantics.Social.HazardousChemicals.ProductionOpsAndStorage

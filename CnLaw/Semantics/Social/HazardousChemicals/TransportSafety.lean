@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第六章 运输安全（不含第 71 条：第 64–70、72–84 条）
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 - 第 82–84 条：托运清单（电子或纸质）、说明书、包装标签、抑制剂稳定剂添加告知与装货人充装前查验；严禁普通货物夹带匿报谎报、严禁交寄及邮件快件夹带匿报谎报、严禁邮政快递企业收寄与执法开拆取样查验权；铁路航空运输专门法转致。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.TransportSafety
+namespace CnLaw.Semantics.Social.HazardousChemicals.TransportSafety
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第六十四条至第七十条、第七十二条：道路水路资质、装卸、车辆与连续驾驶硬限 -/
 
@@ -680,4 +680,4 @@ theorem art84_rail_and_air_cross_reference_iff (rail air : FactStatus) :
       rail = .negated ∧ air = .negated) := by
   simp [art84RailAndAirCrossReferenceModel, LegalModel.literal, or_est_iff, or_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.TransportSafety
+end CnLaw.Semantics.Social.HazardousChemicals.TransportSafety

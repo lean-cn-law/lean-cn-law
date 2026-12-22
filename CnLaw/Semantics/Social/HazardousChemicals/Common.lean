@@ -13,7 +13,7 @@ import CnLaw.Kernel.Interpretation
 亦不重复注册独立版别家族，以确保与既有专题（第 48、71、100 条）及在途专题（第 120、124 条）完全互斥、零冲突并存。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+namespace CnLaw.Semantics.Social.HazardousChemicals.Common
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
 
@@ -423,4 +423,4 @@ theorem withinExactWorkingDays_neg_iff (n : Nat) (sched : DaySchedule) (r d : Ym
     · simp [hr, hd]
   · simp [hr]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+end CnLaw.Semantics.Social.HazardousChemicals.Common

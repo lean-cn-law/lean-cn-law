@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第七章 危险化学品登记与第八章 事故应急救援（第 85–97 条）
@@ -12,10 +12,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 - 第 90–97 条：县级以上地方政府多部门应急预案报批公布、监管部门预案专章及解放军/武警依中央军委命令参加救援；危化品单位应急预案队伍演练备案公布及生产经营规模较小可不建队但须指定兼职人员例外；县级以上政府化工园区专业救援力量建设与园内单位联合建队；事故单位主要负责人立即救援、向五部门报告、通知受影响方及道路水路事故叠加报交通运输部门；直接危及人身安全紧急情况下现场带班人员/班组长/调度人员立即下达停产撤人命令权；地方政府立即组织五部门救援与四项处置措施；有关单位技术指导协助；环境污染生态破坏信息由履行统一领导职责的人民政府统一发布。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.RegistrationAndEmergency
+namespace CnLaw.Semantics.Social.HazardousChemicals.RegistrationAndEmergency
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第七章 危险化学品登记（第 85–89 条） -/
 
@@ -432,4 +432,4 @@ theorem art97_unified_pollution_info_release_iff (pe lead : FactStatus) :
   simp [art97UnifiedPollutionInfoReleaseModel, LegalModel.literal,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.RegistrationAndEmergency
+end CnLaw.Semantics.Social.HazardousChemicals.RegistrationAndEmergency

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第九章（下）与第十章 附则（不含第 120、124 条：第 108–119、121–123、125–127 条）
@@ -9,10 +9,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 港区内储罐监管分界分析及 `TimePeriod.Ymd` 精确施行日期边界证明。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart2AndSupplementary
+namespace CnLaw.Semantics.Social.HazardousChemicals.LegalLiabilityPart2AndSupplementary
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第九章后半段：运输、伪造倒卖许可证与公职人员法律责任（第 108–119 条） -/
 
@@ -620,4 +620,4 @@ theorem art127_effective_date_iff (d : Ymd) :
     · simp [hv, ofBool_neg_iff]
     · simp [hv]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart2AndSupplementary
+end CnLaw.Semantics.Social.HazardousChemicals.LegalLiabilityPart2AndSupplementary

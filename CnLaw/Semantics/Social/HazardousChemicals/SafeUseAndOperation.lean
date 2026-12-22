@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第四章 使用安全（不含第 48 条）与第五章 经营安全（第 46–47、49–63 条）
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 - 第 61 条第 2 款与第 62 条“销售、购买/转让后三日内”备案期限：以 `CnLaw.Interpretation.Candidate`（状态 `.unverified`）并列呈现“排除交易当日（`excludeStartDay`）”与“包含交易当日（`includeStartDay`）”两项非重言候选解释，证出二者精确分歧域及 2026 年施行后日期与 2028 年闰年边界见证。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.SafeUseAndOperation
+namespace CnLaw.Semantics.Social.HazardousChemicals.SafeUseAndOperation
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod CnLaw.Interpretation
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第四章 使用安全（第 46–47、49–52 条；严格互斥第 48 条） -/
 
@@ -1035,4 +1035,4 @@ theorem art63_online_controlled_trade_ban_iff (tp onl sale pur : FactStatus) :
       tp = .negated ∨ onl = .negated ∨ pur = .negated) := by
   simp [art63OnlineControlledTradeBanModel, LegalModel.literal, and_est_iff, and_neg_iff]
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.SafeUseAndOperation
+end CnLaw.Semantics.Social.HazardousChemicals.SafeUseAndOperation

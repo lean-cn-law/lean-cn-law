@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+import CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-!
 # 《中华人民共和国危险化学品安全法》第九章 法律责任（上：不含第 100 条，第 98–99、101–107 条）
@@ -15,10 +15,10 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
    - 第 63 条同时禁止在互联网上“销售、购买”剧毒化学品、易制爆危险化学品；但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款则仅处罚无第 58 条凭证的单位或禁止范围个人购买。模型以双 `.unverified` 候选解释精确区分：在网购成立下的 9 组输入中，仅“非禁购个人且明确持有第 58 条凭证”1 组呈严格相反（一是、一否），另有 3 组因主体或凭证事实未查明而呈“扩张成立、文义待核”，不将待核结果混同为确定持证。
 -/
 
-namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1
+namespace CnLaw.Semantics.Social.HazardousChemicals.LegalLiabilityPart1
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.Interpretation
-open CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
+open CnLaw.Semantics.Social.HazardousChemicals.Common
 
 /-! ## 第九十八条与第九十九条：国家禁止/限制类罚则与建设项目违规罚则 -/
 
@@ -783,43 +783,48 @@ theorem art107_fine_and_overdue_isolation :
      (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).transferUnitFineInBand = .undetermined) := by
   refine ⟨fun f pf₁ pf₂ sov₁ sov₂ => ⟨rfl, rfl⟩, fun f tf₁ tf₂ => ⟨rfl, rfl⟩, by decide, by decide⟩
 
-/-- 第 63 条与第 107 条第 2、4 款“互联网购买剧毒/易制爆危化品”处罚衔接输入结构。 -/
+/-- 第 63 条与第 107 条第 2、4 款“互联网购买剧毒/易制爆危化品”处罚衔接输入结构（显式单列买方单位身份，避免将例外个人因缺单位凭证误拉入第 107 条第 2 款）。 -/
 @[legal_model] structure OnlinePurchaseGapFacts where
   isToxicOrPrecursorOnlinePurchase : FactStatus
+  /-- 买方是否为单位主体（`.established` = 单位；`.negated` = 个人等非单位主体；`.undetermined` = 主体身份待核）。 -/
+  buyerIsUnit : FactStatus
+  /-- 买方是否为第 107 条第 2 款禁购个人（已排除属于剧毒化学品的农药及含易制爆危化品生活用品两类明文例外）。 -/
   buyerIsIndividualNotCarveOut : FactStatus
+  /-- 单位买方是否持有本法第 58 条第 1 款、第 2 款规定的相关许可证件或者证明文件（仅在 `buyerIsUnit` 为单位时构成无证单位要件）。 -/
   buyerUnitHoldsArt58Credential : FactStatus
 
 /-- 第 107 条互联网购买剧毒/易制爆罚则评估模型（绑定第 107 条第 4 款及第 63 条、第 107 条第 2 款法源）：
-- `broad = false`（文义读法）：仅当属禁购个人或无第 58 条凭证时落入第 107 条第 2 款；
-- `broad = true`（扩张读法）：凡违反第 63 条互联网购买即一并落入第 107 条第 2 款。 -/
+- `broad = false`（文义读法）：仅当属禁购个人，或系单位且不具有第 58 条第 1/2 款凭证时落入第 107 条第 2 款；明文例外个人（如个人购买属于剧毒化学品的农药）不因无单位凭证而落入第 2 款；
+- `broad = true`（扩张读法）：凡违反第 63 条互联网购买即一并落入第 107 条第 2 款（第 63 条禁购本身由 `SafeUseAndOperation.art63OnlineControlledTradeBanModel` 独立刻画）。 -/
 @[legal_model] def art107OnlinePurchaseEvalModel :
     LegalModel (Bool → OnlinePurchaseGapFacts → FactStatus) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "4"⟩
       "违反本法规定，在互联网上销售剧毒化学品、易制爆危险化学品的，由负有危险化学品安全监督管理职责的部门按照职责分工依照本条第一款的规定予以处理、处罚。")
     "并列比较第 107 条第 2、4 款对违反第 63 条在互联网上购买剧毒/易制爆危化品情形的文义读法与扩张读法。"
-    "在网购成立前提下，严格区分‘非禁购个人且明确持第 58 条凭证’（两种读法结论明确相反，一是、一否）与‘主体或凭证事实待核’（扩张成立、文义待核），留交法学复核。"
+    "显式以 `buyerIsUnit.and buyerUnitHoldsArt58Credential.not` 刻画第 107 条第 2 款“无第 58 条凭证的单位购买”，避免将购买剧毒农药等明文例外的个人因无单位凭证误判落入第 2 款；在网购成立前提下严格区分严格相反（一是、一否）与事实待核（一是、一待核），留交法学复核。"
     (fun broad f =>
+      let unlicensedUnitPurchase := f.buyerIsUnit.and f.buyerUnitHoldsArt58Credential.not
       if broad then f.isToxicOrPrecursorOnlinePurchase
       else f.isToxicOrPrecursorOnlinePurchase.and
-        (f.buyerIsIndividualNotCarveOut.or f.buyerUnitHoldsArt58Credential.not))
+        (f.buyerIsIndividualNotCarveOut.or unlicensedUnitPurchase))
     (supporting :=
       [.related (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 63, "1"⟩ "禁止在互联网上销售、购买剧毒化学品、易制爆危险化学品。")
         "第 63 条同时禁止互联网销售与购买。",
        .related (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "2"⟩ "不具有本法第五十八条第一款、第二款规定的相关许可证件或者证明文件的单位购买剧毒化学品、易制爆危险化学品，或者个人购买剧毒化学品（属于剧毒化学品的农药除外）、易制爆危险化学品（含有易制爆危险化学品的食品添加剂、药品、兽药、消毒剂等生活用品除外）的，由公安机关没收所购买的剧毒化学品、易制爆危险化学品，可以并处二万元以上五万元以下的罚款。")
         "第 107 条第 2 款仅处罚无第 58 条凭证单位或禁购个人购买。"])
-    (externalFacts := ["是否采用扩张读法、是否互联网购买剧毒/易制爆、是否禁购个人、单位是否持第 58 条凭证。"])
+    (externalFacts := ["是否采用扩张读法、是否互联网购买剧毒/易制爆、买方是否为单位、是否禁购个人、单位是否持第 58 条凭证。"])
 
 /-- 第 107 条互联网购买剧毒/易制爆罚则评估模型全称三态充要条件（覆盖 `broad = true` 与 `broad = false` 全体输入）。 -/
 theorem art107_online_purchase_eval_iff (broad : Bool) (f : OnlinePurchaseGapFacts) :
     (art107OnlinePurchaseEvalModel.expected broad f = .established ↔
       f.isToxicOrPrecursorOnlinePurchase = .established ∧
       (broad = true ∨ f.buyerIsIndividualNotCarveOut = .established ∨
-       f.buyerUnitHoldsArt58Credential = .negated)) ∧
+       (f.buyerIsUnit = .established ∧ f.buyerUnitHoldsArt58Credential = .negated))) ∧
     (art107OnlinePurchaseEvalModel.expected broad f = .negated ↔
       f.isToxicOrPrecursorOnlinePurchase = .negated ∨
       (broad = false ∧ f.buyerIsIndividualNotCarveOut = .negated ∧
-       f.buyerUnitHoldsArt58Credential = .established)) := by
+       (f.buyerIsUnit = .negated ∨ f.buyerUnitHoldsArt58Credential = .established))) := by
   cases broad <;>
     simp [art107OnlinePurchaseEvalModel, LegalModel.literal, and_est_iff, and_neg_iff,
       or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
@@ -835,7 +840,7 @@ def art107OnlinePurchaseLiteralCandidate : Candidate OnlinePurchaseGapFacts wher
     { kind := .statutoryText
       sourceTitle := "中华人民共和国危险化学品安全法（第六十三条、第一百零七条第二款与第四款）"
       effectiveDate := some 20260501
-      scopeNote := "第 63 条并禁互联网销售与购买，而第 107 条第 4 款仅明文处罚‘互联网上销售’，持证单位违规网购在条文字面未获第 107 条直接罚则覆盖。" }
+      scopeNote := "第 63 条并禁互联网销售与购买，而第 107 条第 4 款仅明文处罚‘互联网上销售’，持证单位或第 107 条第 2 款明文例外个人违规网购在条文字面未获第 107 条直接罚则覆盖。" }
   status := .unverified
   applies := fun _ => True
   holds := fun f => art107OnlinePurchaseEvalModel.expected false f = .established
@@ -849,54 +854,70 @@ def art107OnlinePurchaseBroadCandidate : Candidate OnlinePurchaseGapFacts where
     { kind := .statutoryText
       sourceTitle := "中华人民共和国危险化学品安全法（第六十三条、第一百零七条第二款与第四款）"
       effectiveDate := some 20260501
-      scopeNote := "目的扩张读法认为第 63 条禁令使互联网购买一律不构成有效持证购买，从而一并落入第 107 条第 2 款公安没收与罚款。" }
+      scopeNote := "目的扩张读法认为第 63 条禁令使互联网购买一律落入第 107 条第 2 款公安没收与罚款。" }
   status := .unverified
   applies := fun _ => True
   holds := fun f => art107OnlinePurchaseEvalModel.expected true f = .established
 
-/-- 第 63 条与第 107 条双候选解释三态对照充要条件（网购成立下的 9 组三态输入严格分列）：
-1. **严格相反（一是、一否，9 组中仅 1 组）**：当且仅当非禁购个人且明确持第 58 条凭证
-   （`buyerIsIndividualNotCarveOut = .negated ∧ buyerUnitHoldsArt58Credential = .established`）；
-2. **事实待核分离（一是、一待核，9 组中恰 3 组）**：主体或持证状态至少一项待核且未触发第 107 条第 2 款成立条件；
-3. **是否已证成存在差异（成立 vs 未成立，以上 4 组之并）**：不能仅据此项反推买方确定持证。 -/
+/-- 第 63 条与第 107 条双候选解释三态对照充要条件（网购成立下的 27 组三态输入严格分列）：
+1. **严格相反（一是、一否）**：当且仅当非禁购个人且（非单位主体——如购买剧毒农药的明文例外个人，或明确持第 58 条凭证）；
+2. **事实待核分离（一是、一待核）**：未触发第 107 条第 2 款成立条件且未满足明确排除条件（主体或持证关键事实待核）；
+3. **是否已证成存在差异（成立 vs 未成立，以上两者之并）**：不能仅据此项反推买方确定持证。 -/
 theorem art107_online_purchase_candidates_disagreement_iff (f : OnlinePurchaseGapFacts)
     (honline : f.isToxicOrPrecursorOnlinePurchase = .established) :
     ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
       art107OnlinePurchaseEvalModel.expected false f = .negated) ↔
-     (f.buyerIsIndividualNotCarveOut = .negated ∧ f.buyerUnitHoldsArt58Credential = .established)) ∧
+     (f.buyerIsIndividualNotCarveOut = .negated ∧
+      (f.buyerIsUnit = .negated ∨ f.buyerUnitHoldsArt58Credential = .established))) ∧
     ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
       art107OnlinePurchaseEvalModel.expected false f = .undetermined) ↔
-     ((f.buyerIsIndividualNotCarveOut = .negated ∧ f.buyerUnitHoldsArt58Credential = .undetermined) ∨
-      (f.buyerIsIndividualNotCarveOut = .undetermined ∧ f.buyerUnitHoldsArt58Credential = .established) ∨
-      (f.buyerIsIndividualNotCarveOut = .undetermined ∧ f.buyerUnitHoldsArt58Credential = .undetermined))) ∧
+     (f.buyerIsIndividualNotCarveOut ≠ .established ∧
+      ¬(f.buyerIsUnit = .established ∧ f.buyerUnitHoldsArt58Credential = .negated) ∧
+      ¬(f.buyerIsIndividualNotCarveOut = .negated ∧
+        (f.buyerIsUnit = .negated ∨ f.buyerUnitHoldsArt58Credential = .established)))) ∧
     ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
       art107OnlinePurchaseEvalModel.expected false f ≠ .established) ↔
-     (f.buyerIsIndividualNotCarveOut ≠ .established ∧ f.buyerUnitHoldsArt58Credential ≠ .negated)) := by
-  rcases f with ⟨onl, ind, cred⟩
+     (f.buyerIsIndividualNotCarveOut ≠ .established ∧
+      ¬(f.buyerIsUnit = .established ∧ f.buyerUnitHoldsArt58Credential = .negated))) := by
+  rcases f with ⟨onl, unit, ind, cred⟩
   dsimp only at honline ⊢
   subst honline
-  cases ind <;> cases cred <;> decide
+  cases unit <;> cases ind <;> cases cred <;> decide
 
-/-- 第 63 条与第 107 条互联网购买衔接留白非重言四点见证（已知事实双否、双真、严格相反，
-加上持证待核时“一是、一待核”的显性分离见证及 `DisagreeOn (fun _ => True)`）。 -/
+/-- 第 63 条与第 107 条互联网购买衔接留白非重言多点见证：
+显性区分非网购双否、禁购个人双成立、无证单位仍命中第 2 款双成立、
+购买明文例外剧毒农药的个人（无论单位凭证字段为何值，文义路均明确排除 `.negated` 而扩张路保留 `.established`）、
+持证单位严格相反、单位持证待核“一是、一待核”及 `DisagreeOn (fun _ => True)`。 -/
 theorem art107_online_purchase_disagree_witness :
     art107OnlinePurchaseLiteralCandidate.status = .unverified ∧
     art107OnlinePurchaseBroadCandidate.status = .unverified ∧
-    art107OnlinePurchaseEvalModel.expected false ⟨.negated, .negated, .established⟩ = .negated ∧
-    art107OnlinePurchaseEvalModel.expected true ⟨.negated, .negated, .established⟩ = .negated ∧
-    art107OnlinePurchaseEvalModel.expected false ⟨.established, .established, .negated⟩ = .established ∧
-    art107OnlinePurchaseEvalModel.expected true ⟨.established, .established, .negated⟩ = .established ∧
-    art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .established⟩ = .established ∧
-    art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .established⟩ = .negated ∧
-    art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .undetermined⟩ = .established ∧
-    art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .undetermined⟩ = .undetermined ∧
+    -- 非网购：双否
+    art107OnlinePurchaseEvalModel.expected false ⟨.negated, .established, .negated, .established⟩ = .negated ∧
+    art107OnlinePurchaseEvalModel.expected true ⟨.negated, .established, .negated, .established⟩ = .negated ∧
+    -- 禁购个人网购：双成立
+    art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .established, .negated⟩ = .established ∧
+    art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .established, .negated⟩ = .established ∧
+    -- 无证单位网购：仍命中第 107 条第 2 款（文义与扩张双成立）
+    art107OnlinePurchaseEvalModel.expected false ⟨.established, .established, .negated, .negated⟩ = .established ∧
+    art107OnlinePurchaseEvalModel.expected true ⟨.established, .established, .negated, .negated⟩ = .established ∧
+    -- 个人购买明文例外的剧毒农药：无论单位凭证字段取否/待核/是，均不因无单位凭证落入第 2 款（文义明确否，扩张假设独立保留成立）
+    (∀ cred : FactStatus,
+      art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .negated, cred⟩ = .negated ∧
+      art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .negated, cred⟩ = .established) ∧
+    -- 持证单位网购：严格相反（一是、一否）
+    art107OnlinePurchaseEvalModel.expected true ⟨.established, .established, .negated, .established⟩ = .established ∧
+    art107OnlinePurchaseEvalModel.expected false ⟨.established, .established, .negated, .established⟩ = .negated ∧
+    -- 单位持证状态待核：一是、一待核
+    art107OnlinePurchaseEvalModel.expected true ⟨.established, .established, .negated, .undetermined⟩ = .established ∧
+    art107OnlinePurchaseEvalModel.expected false ⟨.established, .established, .negated, .undetermined⟩ = .undetermined ∧
     DisagreeOn (fun _ => True)
       art107OnlinePurchaseLiteralCandidate.holds
       art107OnlinePurchaseBroadCandidate.holds := by
   refine ⟨rfl, rfl, by decide, by decide, by decide, by decide, by decide, by decide,
-    by decide, by decide,
-    ⟨⟨.established, .negated, .established⟩, trivial,
+    fun cred => by cases cred <;> decide,
+    by decide, by decide, by decide, by decide,
+    ⟨⟨.established, .established, .negated, .established⟩, trivial,
       Or.inr ⟨by simp [art107OnlinePurchaseBroadCandidate]; decide,
               by simp [art107OnlinePurchaseLiteralCandidate]; decide⟩⟩⟩
 
-end CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1
+end CnLaw.Semantics.Social.HazardousChemicals.LegalLiabilityPart1
