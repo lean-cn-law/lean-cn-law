@@ -724,20 +724,33 @@ def apply_stale_draft_lifecycle(
     return actions
 
 
+_RADAR_ISSUE_SEARCH_QUERY = """
+query($q:String!) {
+  search(query:$q, type:ISSUE, first:20) {
+    nodes {
+      ... on Issue {
+        number
+        title
+        body
+        authorAssociation
+        author { login }
+      }
+    }
+  }
+}"""
+
+
 def upsert_radar_issue(repo: str, markdown: str, *, apply: bool = False) -> dict[str, Any]:
-    raw = subprocess.check_output(
-        [
-            "gh", "issue", "list", "-R", repo, "--state", "open", "--limit", "50",
-            "--search", f'"{RADAR_TITLE}" in:title',
-            "--json", "number,title,body,author,authorAssociation",
-        ],
-        text=True,
-        encoding="utf-8",
-    )
+    q = f'repo:{repo} is:issue is:open "{RADAR_TITLE}" in:title'
+    data = _gh_graphql(_RADAR_ISSUE_SEARCH_QUERY, {"q": q})
+    nodes = [
+        n for n in (((data.get("data") or {}).get("search") or {}).get("nodes") or [])
+        if isinstance(n, dict) and n.get("number")
+    ]
     trusted_logins = {"github-actions", "github-actions[bot]", "lean-cn-law-agent", "lean-cn-law-agent[bot]"}
     trusted_assocs = {"OWNER", "MEMBER"}
     existing = [
-        i for i in json.loads(raw)
+        i for i in nodes
         if (RADAR_MARKER in (i.get("body") or "") or i.get("title") == RADAR_TITLE)
         and (
             (i.get("author") or {}).get("login", "") in trusted_logins

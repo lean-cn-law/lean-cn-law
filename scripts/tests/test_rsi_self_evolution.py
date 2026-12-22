@@ -307,18 +307,43 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("default: false", wf)
 
     def test_upsert_radar_issue_ignores_untrusted_author_spoofing(self) -> None:
-        fake_issues = [
-            {
-                "number": 9999,
-                "title": rse.RADAR_TITLE,
-                "body": rse.RADAR_MARKER,
-                "author": {"login": "random-external-user"},
-                "authorAssociation": "NONE",
+        fake_response = {
+            "data": {
+                "search": {
+                    "nodes": [
+                        {
+                            "number": 9999,
+                            "title": rse.RADAR_TITLE,
+                            "body": rse.RADAR_MARKER,
+                            "author": {"login": "random-external-user"},
+                            "authorAssociation": "NONE",
+                        }
+                    ]
+                }
             }
-        ]
-        with patch.object(rse.subprocess, "check_output", return_value=json.dumps(fake_issues)):
+        }
+        with patch.object(rse, "_gh_graphql", return_value=fake_response):
             res = rse.upsert_radar_issue("lean-cn-law/lean-cn-law", "# test", apply=False)
         self.assertEqual(res["action"], "create")
+
+        trusted_response = {
+            "data": {
+                "search": {
+                    "nodes": [
+                        {
+                            "number": 4242,
+                            "title": rse.RADAR_TITLE,
+                            "body": rse.RADAR_MARKER,
+                            "author": {"login": "github-actions"},
+                            "authorAssociation": "NONE",
+                        }
+                    ]
+                }
+            }
+        }
+        with patch.object(rse, "_gh_graphql", return_value=trusted_response):
+            res2 = rse.upsert_radar_issue("lean-cn-law/lean-cn-law", "# test", apply=False)
+        self.assertEqual(res2, {"action": "update", "issue_number": 4242, "applied": False})
 
 
 if __name__ == "__main__":
