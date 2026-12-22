@@ -206,6 +206,13 @@ inductive Category where
     (conclusion := "综合第 32 条不受经济困难条件限制事由与第 42 条免予核查经济困难状况人员类别，分别输出两项独立标志。")
     (scopeNote := "每次计算只处理同一申请，材料按所证明类别记录、不跨类别借用。")
 
+/-- 锁定 `legalAidMeansRulesModel` 所绑定的综合评估分量与 `evaluate`（及其两项独立输出 `unrestricted`、`waived`）在任意输入下精确一致，防止两项标志错接或调换。 -/
+theorem legalAidMeansRulesModel_expected_evaluate (g : Grounds) (c : Claims) (es : List Evidence) :
+    legalAidMeansRulesModel.expected.2.2.2 g c es = evaluate g c es ∧
+    (legalAidMeansRulesModel.expected.2.2.2 g c es).noMeansLimit = unrestricted g ∧
+    (legalAidMeansRulesModel.expected.2.2.2 g c es).noMeansCheck = waived c es :=
+  ⟨rfl, rfl, rfl⟩
+
 /-! ## 性质定理与边界核验 -/
 
 theorem unrestricted_iff (g : Grounds) (c : Claims) (es : List Evidence) :
