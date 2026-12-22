@@ -8,19 +8,8 @@ import CnLawNational.S.Economic.S034
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_05_034ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 46), "1"⟩, "有下列行为之一的，由县级以上地方人民政府或者港口行政管理部门责令限期改正；逾期不改正的，由作出限期改正决定的机关申请人民法院强制拆除违法建设的设施；可以处五万元以下罚款：\n(一)违反港口规划建设港口、码头或者其他港口设施的；\n(二)未经依法批准，建设港口设施使用港口岸线的。"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 46), "1.1"⟩, "(一)违反港口规划建设港口、码头或者其他港口设施的；"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 46), "1.2"⟩, "(二)未经依法批准，建设港口设施使用港口岸线的。"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 57), "1"⟩, "交通主管部门、港口行政管理部门、海事管理机构等不依法履行职责，有下列行为之一的，对直接负责的主管人员和其他直接责任人员依法给予行政处分；构成犯罪的，依法追究刑事责任：\n（一）违法批准建设港口设施使用港口岸线，或者违法批准船舶载运危险货物进出港口、违法批准在港口内进行危险货物的装卸、过驳作业的；\n（二）对不符合法定条件的申请人给予港口经营许可的；\n（三）发现取得经营许可的港口经营人不再具备法定许可条件而不及时吊销许可证的；\n（四）不依法履行监督检查职责，对违反港口规划建设港口、码头或者其他港口设施的行为，未经依法许可从事港口经营业务的行为，不遵守安全生产管理规定的行为，危及港口作业安全的行为，以及其他违反本法规定的行为，不依法予以查处的。"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 57), "1.1"⟩, "（一）违法批准建设港口设施使用港口岸线，或者违法批准船舶载运危险货物进出港口、违法批准在港口内进行危险货物的装卸、过驳作业的；"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 57), "1.2"⟩, "（二）对不符合法定条件的申请人给予港口经营许可的；"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 57), "1.3"⟩, "（三）发现取得经营许可的港口经营人不再具备法定许可条件而不及时吊销许可证的；"⟩,
-    ⟨⟨.registered "cn_05_034", "2018-12-29", (.ordinary 57), "1.4"⟩, "（四）不依法履行监督检查职责，对违反港口规划建设港口、码头或者其他港口设施的行为，未经依法许可从事港口经营业务的行为，不遵守安全生产管理规定的行为，危及港口作业安全的行为，以及其他违反本法规定的行为，不依法予以查处的。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_05_034 : CnLawNormVerify.Snapshot :=
-  { law := "cn_05_034", edition := "2018-12-29", items := CnLawNational.N.Economic.S034.items, itemSources := NormSemanticsPilot.snapshot_cn_05_034ItemSources }
+  { law := "cn_05_034", edition := "2018-12-29", items := CnLawNational.N.Economic.S034.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_05_034 CnLawNational.S.Economic.S034.statute "2018-12-29"
 #guard CnLawNational.S.Economic.S034.sha256 == "42e0c4dc38c4173cde4d59c13c7b9838d203208c7f5de6136db17a275cb57ba4"
 

@@ -94,34 +94,58 @@ def run_embedded_article(article: str) -> None:
             input_text=read_embedded_article_tests(embedded))
 
 
-def build_project_modules(modules: list[str]) -> None:
-    """Build all explicit targets within the Windows CreateProcess limit."""
-    if os.name != "nt":
-        run_cmd(lean_cmd("lake build cnlaw-audit " + " ".join(modules)),
-                stream_build=f"lake build cnlaw-audit and {len(modules)} explicit modules")
-        return
+POSIX_ARG_STRLEN_BUDGET = 98304  # Safe byte budget below Linux MAX_ARG_STRLEN (131072).
 
-    limit = 32767  # UTF-16 code units, including the terminating NUL.
-    prefix = subprocess.list2cmdline(lean_cmd("lake build"))
-    base = len(prefix.encode("utf-16-le", errors="surrogatepass")) // 2 + 1
+
+def _build_batched_targets(targets: list[str], *, stream: bool = False) -> None:
+    """Build explicit Lean targets within OS command-line / single-argv limits."""
+    if not targets:
+        return
+    if os.name == "nt":
+        limit = 32767  # UTF-16 code units, including the terminating NUL.
+        prefix = subprocess.list2cmdline(lean_cmd("lake build"))
+        base = len(prefix.encode("utf-16-le", errors="surrogatepass")) // 2 + 1
+        label = "Windows command-line limit"
+        unit = "UTF-16 units"
+    else:
+        limit = POSIX_ARG_STRLEN_BUDGET
+        prefix = lean_cmd("lake build")[-1]
+        base = len(prefix.encode("utf-8")) + 1
+        label = "POSIX single-argument limit"
+        unit = "UTF-8 bytes"
+
+    def build(batch: list[str]) -> None:
+        cmd = lean_cmd("lake build " + " ".join(batch))
+        if stream and os.name != "nt":
+            audit = batch[0] == "cnlaw-audit"
+            prefix = "cnlaw-audit and " if audit else ""
+            run_cmd(cmd, stream_build=f"lake build {prefix}{len(batch) - int(audit)} explicit modules")
+        else:
+            run_cmd(cmd)
+
     used = base
     batch: list[str] = []
-    # The final bash argument is already quoted by list2cmdline. Each target
-    # is safe ASCII (see project_lean_modules), adding exactly one space + len.
-    for target in ["cnlaw-audit", *modules]:
-        cost = 1 + len(target)
+    # Each target is safe ASCII module/target name, adding one space + len.
+    for target in targets:
+        cost = 1 + len(target.encode("utf-8")) if os.name != "nt" else 1 + len(target)
         if base + cost > limit:
             raise RuntimeError(
-                f"Lean build target {target[:80]!r} exceeds Windows command-line limit "
-                f"({base + cost} UTF-16 units, limit {limit})."
+                f"Lean build target {target[:80]!r} exceeds {label} "
+                f"({base + cost} {unit}, limit {limit})."
             )
-        if used + cost > limit:
-            run_cmd(lean_cmd("lake build " + " ".join(batch)))
+        if batch and used + cost > limit:
+            build(batch)
             batch = []
             used = base
         batch.append(target)
         used += cost
-    run_cmd(lean_cmd("lake build " + " ".join(batch)))
+    if batch:
+        build(batch)
+
+
+def build_project_modules(modules: list[str]) -> None:
+    """Build all explicit targets within Windows and Linux execve argv limits."""
+    _build_batched_targets(["cnlaw-audit", *modules], stream=True)
 
 
 def lean_file_path(path: pathlib.PurePath, *, platform: str | None = None) -> str:
@@ -489,32 +513,8 @@ def verify_axiom_output_allowlist(audit_out: str, expected_decls: set[str]) -> N
 
 
 def build_explicit_targets(targets: list[str]) -> None:
-    """Build explicit Lean module targets within the Windows CreateProcess UTF-16 budget."""
-    if not targets:
-        return
-    if os.name != "nt":
-        run_cmd(lean_cmd("lake build " + " ".join(targets)))
-        return
-    limit = 32767
-    prefix = subprocess.list2cmdline(lean_cmd("lake build"))
-    base = len(prefix.encode("utf-16-le", errors="surrogatepass")) // 2 + 1
-    used = base
-    batch: list[str] = []
-    for target in targets:
-        cost = 1 + len(target)
-        if base + cost > limit:
-            raise RuntimeError(
-                f"Lean build target {target[:80]!r} exceeds Windows command-line limit "
-                f"({base + cost} UTF-16 units, limit {limit})."
-            )
-        if batch and used + cost > limit:
-            run_cmd(lean_cmd("lake build " + " ".join(batch)))
-            batch = []
-            used = base
-        batch.append(target)
-        used += cost
-    if batch:
-        run_cmd(lean_cmd("lake build " + " ".join(batch)))
+    """Build explicit Lean module targets within Windows and Linux execve argv limits."""
+    _build_batched_targets(targets)
 
 
 def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
@@ -539,7 +539,11 @@ def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
         if root_main_pat.search(strip_lean_comments_and_strings(raw)):
             root_main_modules.add(mod)
 
-    build_explicit_targets(modules)
+    if root.resolve() == ROOT.resolve():
+        from verification.norm_verify_generation import build_temporary, load_registrations
+        build_temporary(load_registrations(), modules)
+    else:
+        build_explicit_targets(modules)
 
     primary_batch: list[str] = []
     isolated_batches: list[list[str]] = []

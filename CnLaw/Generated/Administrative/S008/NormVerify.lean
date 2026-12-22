@@ -8,30 +8,8 @@ import CnLawNational.S.Administrative.S008
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_04_008ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 52), "1"⟩, "县级以上地方人民政府有下列情形之一的，由上级人民政府责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予行政处分：\n(一)未按照国家有关规定制定、调整学校的设置规划的；\n(二)学校建设不符合国家规定的办学标准、选址要求和建设标准的；\n(三)未定期对学校校舍安全进行检查，并及时维修、改造的；\n（四）未依照本法规定均衡安排义务教育经费的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 52), "1.1"⟩, "(一)未按照国家有关规定制定、调整学校的设置规划的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 52), "1.2"⟩, "(二)学校建设不符合国家规定的办学标准、选址要求和建设标准的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 52), "1.3"⟩, "(三)未定期对学校校舍安全进行检查，并及时维修、改造的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 52), "1.4"⟩, "（四）未依照本法规定均衡安排义务教育经费的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 53), "2"⟩, "（一)将学校分为重点学校和非重点学校的；\n（二）改变或者变相改变公办学校性质的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 53), "2.2"⟩, "（二）改变或者变相改变公办学校性质的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 54), "1"⟩, "有下列情形之一的，由上级人民政府或者上级人民政府教育行政部门、财政部门、价格行政部门和审计机关根据职责分工责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分：\n(一)侵占、挪用义务教育经费的；\n(二)向学校非法收取或者摊派费用的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 54), "1.1"⟩, "(一)侵占、挪用义务教育经费的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 54), "1.2"⟩, "(二)向学校非法收取或者摊派费用的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 57), "1"⟩, "学校有下列情形之一的，由县级人民政府教育行政部门责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分：\n（一）拒绝接收具有接受普通教育能力的残疾适龄儿童、少年随班就读的；\n（二）分设重点班和非重点班的；\n（三）违反本法规定开除学生的；\n（四）选用未经审定的教科书的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 57), "1.1"⟩, "（一）拒绝接收具有接受普通教育能力的残疾适龄儿童、少年随班就读的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 57), "1.2"⟩, "（二）分设重点班和非重点班的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 57), "1.3"⟩, "（三）违反本法规定开除学生的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 57), "1.4"⟩, "（四）选用未经审定的教科书的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 59), "1"⟩, "有下列情形之一的，依照有关法律、行政法规的规定予以处罚：\n(一)胁迫或者诱骗应当接受义务教育的适龄儿童、少年失学、辍学的；\n(二)非法招用应当接受义务教育的适龄儿童、少年的；\n(三)出版未经依法审定的教科书的。"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 59), "1.1"⟩, "(一)胁迫或者诱骗应当接受义务教育的适龄儿童、少年失学、辍学的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 59), "1.2"⟩, "(二)非法招用应当接受义务教育的适龄儿童、少年的；"⟩,
-    ⟨⟨.registered "cn_04_008", "2018-12-29", (.ordinary 59), "1.3"⟩, "(三)出版未经依法审定的教科书的。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_04_008 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_008", edition := "2018-12-29", items := CnLawNational.N.Administrative.S008.items, itemSources := NormSemanticsPilot.snapshot_cn_04_008ItemSources }
+  { law := "cn_04_008", edition := "2018-12-29", items := CnLawNational.N.Administrative.S008.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_008 CnLawNational.S.Administrative.S008.statute "2018-12-29"
 #guard CnLawNational.S.Administrative.S008.sha256 == "81ac9f98b558fcda96d2b09c4ece2ee94865756cc292306ca7a3eb15fe1b02f2"
 

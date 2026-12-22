@@ -8,21 +8,8 @@ import CnLawNational.S.Social.S004
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_06_004ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 23), "1"⟩, "残疾人教育应当根据残疾人的身心特性和需要，按照下列要求实施：\n（一）在进行思想教育、文化教育的同时，加强身心补偿和职业教育；\n（二）依据残疾类别和接受能力，采取普通教育方式或者特殊教育方式；\n（三）特殊教育的课程设置、教材、教学方法、入学和在校年龄，可以有适度弹性。"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 23), "1.1"⟩, "（一）在进行思想教育、文化教育的同时，加强身心补偿和职业教育；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 23), "1.2"⟩, "（二）依据残疾类别和接受能力，采取普通教育方式或者特殊教育方式；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 23), "1.3"⟩, "（三）特殊教育的课程设置、教材、教学方法、入学和在校年龄，可以有适度弹性。"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1"⟩, "政府和社会采取下列措施，丰富残疾人的精神文化生活：\n（一）通过广播、电影、电视、报刊、图书、网络等形式，及时宣传报道残疾人的工作、生活等情况，为残疾人服务；\n（二）组织和扶持盲文读物、盲人有声读物及其他残疾人读物的编写和出版，根据盲人的实际需要，在公共图书馆设立盲文读物、盲人有声读物图书室；\n（三）开办电视手语节目，开办残疾人专题广播栏目，推进电视栏目、影视作品加配字幕、解说；\n（四）组织和扶持残疾人开展群众性文化、体育、娱乐活动，举办特殊艺术演出和残疾人体育运动会，参加国际性比赛和交流；\n（五）文化、体育、娱乐和其他公共活动场所，为残疾人提供方便和照顾。有计划地兴办残疾人活动场所。"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1.1"⟩, "（一）通过广播、电影、电视、报刊、图书、网络等形式，及时宣传报道残疾人的工作、生活等情况，为残疾人服务；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1.2"⟩, "（二）组织和扶持盲文读物、盲人有声读物及其他残疾人读物的编写和出版，根据盲人的实际需要，在公共图书馆设立盲文读物、盲人有声读物图书室；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1.3"⟩, "（三）开办电视手语节目，开办残疾人专题广播栏目，推进电视栏目、影视作品加配字幕、解说；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1.4"⟩, "（四）组织和扶持残疾人开展群众性文化、体育、娱乐活动，举办特殊艺术演出和残疾人体育运动会，参加国际性比赛和交流；"⟩,
-    ⟨⟨.registered "cn_06_004", "2018-10-26", (.ordinary 43), "1.5"⟩, "（五）文化、体育、娱乐和其他公共活动场所，为残疾人提供方便和照顾。有计划地兴办残疾人活动场所。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_06_004 : CnLawNormVerify.Snapshot :=
-  { law := "cn_06_004", edition := "2018-10-26", items := CnLawNational.N.Social.S004.items, itemSources := NormSemanticsPilot.snapshot_cn_06_004ItemSources }
+  { law := "cn_06_004", edition := "2018-10-26", items := CnLawNational.N.Social.S004.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_004 CnLawNational.S.Social.S004.statute "2018-10-26"
 #guard CnLawNational.S.Social.S004.sha256 == "cc163fc905b3d476d2f7cd2f5e051757864fa7aa728c585e5410e3bcbaef461e"
 

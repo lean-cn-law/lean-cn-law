@@ -2048,7 +2048,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     return checks
 
 
-def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path, str]:
+def render(registrations: dict, bindings: list[dict] | None = None, *,
+           source_root: Path | None = None) -> dict[Path, str]:
     registrations = with_validity_snapshots(registrations)
     sources = registered_sources(registrations)
     bindings = discover_bindings(registrations) if bindings is None else bindings
@@ -2074,6 +2075,7 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
         output = ROOT.joinpath(*module.split(".")).with_suffix(".lean")
         if output == OUTPUT:
             raise ValueError("The aggregate cannot own law-specific checks")
+        location = (source_root or ROOT) / output.relative_to(ROOT)
         modules.append(module)
         imports = group.get("imports", [])
         if len(imports) != len(set(imports)):
@@ -2114,14 +2116,14 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
             used.add(name)
             body = re.sub(
                 r'include_str "([^"]+)"',
-                lambda m: render_argument({"text": (WITNESSES.parent / m[1]).relative_to(ROOT).as_posix()}, output),
+                lambda m: render_argument({"text": (WITNESSES.parent / m[1]).relative_to(ROOT).as_posix()}, location),
                 sections[name],
             )
-            body = render_witness_sources(body, source_projections.get(name, {}), output)
+            body = render_witness_sources(body, source_projections.get(name, {}), location)
             lines.extend(["", render_review_scope(body, name in parent_evidence)])
         for check in group.get("checks", []) + discovered.get(module, []):
             function = lean_name(check["function"])
-            args = tuple(render_argument(a, output) for a in check["arguments"])
+            args = tuple(render_argument(a, location) for a in check["arguments"])
             key = regression_key(check)
             if not args or key in seen_checks:
                 raise ValueError(f"Missing arguments or repeated regression: {function}")
@@ -3696,10 +3698,49 @@ def check_or_write_outputs(
         print(f"NormVerify {'matches' if check else 'written'}: {path.relative_to(resolved_root)}")
 
 
+def build_temporary(registrations: dict, targets: list[str]) -> None:
+    """Build current checks with Lake without updating the archived sources."""
+    from verification.check_semantics_conformance import module_build_batches
+    from verification.verify_norm_verify_audit import check_purity
+    from sync_registry import scan_public_theorems_in_source
+
+    root = ROOT
+    cache = root / ".lake"
+    cache.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="norm-check-", dir=cache) as directory:
+        work = Path(directory)
+        outputs = render(registrations, source_root=work)
+        modules = {module_name_for_path(p.relative_to(root)): p for p in outputs}
+        if not targets or any(t not in modules and t != "CnLawNormVerify" and
+                              not (t.startswith("CnLawNormVerify.") and valid_module_name(t))
+                              for t in targets):
+            raise ValueError("Unknown NormVerify build target")
+        temporary = []
+        for original, text in outputs.items():
+            dest = work / original.relative_to(root)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            before = original.read_text(encoding="utf-8") if original.exists() else ""
+            if set(scan_public_theorems_in_source(before)) != set(scan_public_theorems_in_source(text)):
+                raise ValueError(f"Temporary checks cannot change the audited public interface: {original}")
+            dest.write_text(text, encoding="utf-8")
+            temporary.append(dest)
+        check_purity(temporary)
+        # More specific roots take precedence over the normal CnLaw library.
+        config = work / "lakefile.toml"
+        config.write_text((root / "lakefile.toml").read_text(encoding="utf-8") +
+                          '\n[[lean_lib]]\nname = "NormVerificationRun"\nsrcDir = ' +
+                          json.dumps(work.relative_to(root).as_posix()) + '\nroots = ' +
+                          json.dumps(sorted(modules)) + '\n', encoding="utf-8")
+        for batch in module_build_batches(targets):
+            subprocess.run(["lake", "-f", config.relative_to(root).as_posix(), "build", *batch],
+                           cwd=root, check=True)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build", nargs="+", help="compile selected live checks in a temporary Lake source tree")
     parser.add_argument("--registrations", type=Path, default=None, help="override base registrations JSON path")
-    parser.add_argument("--check", action="store_true", help="check generated files without writing")
+    parser.add_argument("--check", action="store_true", help="compile temporary checks without writing tracked files")
     parser.add_argument("--check-topic", action="store_true", help="check generated files with topic-branch aggregate isolation when --base is set")
     parser.add_argument("--base", help="comparison base commit for topic-isolated --check / --check-topic")
     parser.add_argument("--sync-aggregate", action="store_true", help="pure-Python zero-Lean sync/check of CnLaw/Generated/NormVerify.lean")
@@ -3711,7 +3752,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--conclusions-fresh", help="check existing full conclusion artifact input fingerprint without compiling Lean")
     parser.add_argument("--conclusions-output", help="with --report, write machine-derived conservative article conclusions")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
-    parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
+    parser.add_argument("--prune", action="store_true", help="obsolete: temporary files are always cleaned up")
     parser.add_argument("--no-cache", action="store_true", help="disable per-law incremental cache reuse in --report --conclusions-output")
     parser.add_argument("--law-batch-size", type=int, default=DEFAULT_LAW_BATCH_SIZE, help="max statutes per temporary Lean coverage driver")
     parser.add_argument("--article-batch-size", type=int, default=DEFAULT_ARTICLE_BATCH_SIZE, help="max articles per temporary Lean coverage driver")
@@ -3805,8 +3846,9 @@ def main(argv: list[str] | None = None) -> None:
                 use_cache=not args.no_cache,
             )
         return
-    outputs = render(registrations)
-    check_or_write_outputs(outputs, check=check_mode, prune=args.prune, base=args.base)
+    if args.prune:
+        parser.error("temporary checks are automatically removed, no tracked files can be pruned")
+    build_temporary(registrations, args.build or ["CnLaw.Generated.NormVerify", "CnLawNormVerify"])
 
 
 if __name__ == "__main__":

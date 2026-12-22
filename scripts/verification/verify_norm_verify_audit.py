@@ -356,9 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     modules = result.modules(NORM_VERIFY_SCOPE)
     # Targets come from the path inventory rather than from any root import, so a module
     # no entry point reaches still has to compile.
-    batch_size = 120
-    for start in range(0, len(modules), batch_size):
-        run_cmd(lean_cmd("lake build " + " ".join(modules[start : start + batch_size])))
+    from verification.norm_verify_generation import build_temporary, load_registrations
+    build_temporary(load_registrations(), modules)
 
     layer_objects = sorted(
         (obj for obj in result.in_scope(NORM_VERIFY_SCOPE) if coverage_group(obj) == "kernel-inventory"),

@@ -234,8 +234,6 @@ jobs:
             report="$RUNNER_TEMP/law-binding-report.txt"
             python3 scripts/build_norm_verify.py --report --coverage-base "$base" | tee "$report"
             report_status=${PIPESTATUS[0]}
-            python3 scripts/build_norm_verify.py --check --base "$base"
-            generation_status=$?
             # The gates and proofs use the same checkout. Join the required
             # proofs before running the final standalone Lake command.
             if [[ -n "$proofs_pid" ]]; then
@@ -246,16 +244,16 @@ jobs:
             if (( print_status != 0 )); then
               build_status=$print_status
             elif [[ -z "$affected_generated" || "$affected_generated" = "CnLaw.Generated.NormVerify" ]]; then
-              lake build CnLaw.Generated.NormVerify CnLawNormVerify
+              python3 scripts/build_norm_verify.py --check --base "$base"
               build_status=$?
             else
               read -r -a generated_targets <<< "$(printf '%s' "$affected_generated" | tr '\r\n' '  ')"
-              lake build CnLawNormVerify "${generated_targets[@]}"
+              python3 scripts/build_norm_verify.py --check --base "$base" --build CnLawNormVerify "${generated_targets[@]}"
               build_status=$?
             fi
             {
               echo '### 法源绑定及 Norm–Semantics 核验（非合并门禁）'
-              echo "Discovery: $report_status; generated freshness: $generation_status; independent Lean build: $build_status"
+              echo "Discovery: $report_status; temporary generation and independent Lean build: $build_status"
               echo 'Candidates and discrepancies require independent human review; assembly matches are not legal verdicts.'
               # Keep the full report in the step log above. Repeating every
               # record here overflows the GitHub step summary on large PRs.
@@ -277,11 +275,11 @@ jobs:
                   print "See the verify step log for individual records and registration candidates."
                 }
               ' "$report"
-              if (( report_status || generation_status || build_status )); then
+              if (( report_status || build_status )); then
                 echo '⚠️ 核验失败：必须由独立审阅者检查本步骤日志并明确处理，不得视为已一致。'
               fi
             } >> "$GITHUB_STEP_SUMMARY"
-            if (( report_status || generation_status || build_status )); then
+            if (( report_status || build_status )); then
               echo "::warning::Norm–Semantics verification failed; independent review required."
             fi
             exit "$status"

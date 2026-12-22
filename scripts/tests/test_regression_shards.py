@@ -500,15 +500,17 @@ exit "$STATUS"
                     for flag in ["--stage core-proofs", "--base", *gates]:
                         self.assertIn(flag, commands)
                         self.assertNotEqual(run("pull_request", transition, flag, warm=warm)[0], 0)
-                    self.assertIn(f"lake build CnLaw.Generated.NormVerify CnLawNormVerify in {Path.cwd()}", commands)
-                    self.assertEqual(run("pull_request", transition, "lake", warm=warm)[0], 0)
+                    self.assertIn("scripts/build_norm_verify.py --check --base", commands)
+                    self.assertEqual(run("pull_request", transition, "build_norm_verify.py --check", warm=warm)[0], 0)
                     self.assertIn("independent Lean build: 1", summary.read_text())
                     for flag in ("--report", "--check"):
                         self.assertIn(flag, commands)
                         self.assertEqual(run("pull_request", transition, flag, warm=warm)[0], 0)
             self.assertNotEqual(run("pull_request", "")[0], 0)
             self.assertNotEqual(run("workflow_dispatch", "", "--base")[0], 0)
-            self.assertEqual(run("push", ""), (0, "scripts/verify_all.py --stage core-proofs\n"))
+            self.assertEqual(run("push", ""), (0, "scripts/verify_all.py --stage core-proofs\n"
+                                                   "scripts/verification/check_architecture_imports.py\n"))
+            self.assertNotEqual(run("push", "", "check_architecture_imports.py")[0], 0)
 
             report = "PENDING [source] fixture\n" * 50000 + "REVIEW x\nMATCHED x\nTEXT COVERAGE x\n"
             fixture.write_text(report)

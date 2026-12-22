@@ -7,16 +7,8 @@ import CnLawNational.S.Constitutional.S050
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_02_050ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_02_050", "2021-10-23", (.ordinary 47), "1"⟩, "有下列情形之一的，国家可以封控边境、关闭口岸，并依照有关法律法规采取其他紧急措施：\n（一）周边发生战争或者武装冲突可能影响国家边防安全稳定；\n（二）发生使国家安全或者边境居民的人身财产安全受到严重威胁的重大事件；\n（三）边境受到自然灾害、事故灾难、公共卫生事件或者核生化污染的严重威胁；\n（四）其他严重影响陆地国界及边境安全稳定的情形。"⟩,
-    ⟨⟨.registered "cn_02_050", "2021-10-23", (.ordinary 47), "1.1"⟩, "（一）周边发生战争或者武装冲突可能影响国家边防安全稳定；"⟩,
-    ⟨⟨.registered "cn_02_050", "2021-10-23", (.ordinary 47), "1.2"⟩, "（二）发生使国家安全或者边境居民的人身财产安全受到严重威胁的重大事件；"⟩,
-    ⟨⟨.registered "cn_02_050", "2021-10-23", (.ordinary 47), "1.3"⟩, "（三）边境受到自然灾害、事故灾难、公共卫生事件或者核生化污染的严重威胁；"⟩,
-    ⟨⟨.registered "cn_02_050", "2021-10-23", (.ordinary 47), "1.4"⟩, "（四）其他严重影响陆地国界及边境安全稳定的情形。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_02_050 : CnLawNormVerify.Snapshot :=
-  { law := "cn_02_050", edition := "2021-10-23", items := CnLawNational.N.Constitutional.S050.items, itemSources := NormSemanticsPilot.snapshot_cn_02_050ItemSources }
+  { law := "cn_02_050", edition := "2021-10-23", items := CnLawNational.N.Constitutional.S050.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_050 CnLawNational.S.Constitutional.S050.statute "2022-01-01"
 #guard CnLawNational.S.Constitutional.S050.sha256 == "e28003d236065934006cc697600fdb0f2f42f526db1dd0ed95180765240071e5"
 

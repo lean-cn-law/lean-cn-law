@@ -16,6 +16,8 @@ STAGES = {
         ("defect_findings.py", "--check"),
         ("build_defect_ledger.py", "--check-topic"),
         ("verification/repo_layout.py", "--check"),
+        ("generated_hotspots.py", "--check-topic"),
+        ("article_dedup_index.py", "--check-topic"),
     ),
     "regenerate": (
         ("corpus_checksums.py",),
@@ -108,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
                 options.extend(("--base", base or ""))
         elif base and "--check-topic" in options:
             options.extend(("--base", base))
+            if args.ci and script == "generated_hotspots.py":
+                options.append("--ci")
         command = [sys.executable, f"scripts/{script}", *options]
         print("+", *command, flush=True)
         status = subprocess.run(command, cwd=ROOT).returncode

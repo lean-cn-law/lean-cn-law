@@ -8,20 +8,8 @@ import CnLawNational.S.Economic.S028
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_05_028ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 55), "1"⟩, "违反本法第二十二条第二款、第三款规定，有下列行为之一的，责令停止违法行为，排除阻碍或者采取其他补救措施，可以处五万元以下的罚款：\n（一）在河道、湖泊管理范围内建设妨碍行洪的建筑物、构筑物的；\n（二）在河道、湖泊管理范围内倾倒垃圾、渣土，从事影响河势稳定、危害河岸堤防安全和其他妨碍河道行洪的活动的；\n（三）在行洪河道内种植阻碍行洪的林木和高秆作物的。"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 55), "1.1"⟩, "（一）在河道、湖泊管理范围内建设妨碍行洪的建筑物、构筑物的；"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 55), "1.2"⟩, "（二）在河道、湖泊管理范围内倾倒垃圾、渣土，从事影响河势稳定、危害河岸堤防安全和其他妨碍河道行洪的活动的；"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 55), "1.3"⟩, "（三）在行洪河道内种植阻碍行洪的林木和高秆作物的。"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 64), "1"⟩, "国家工作人员，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，给予行政处分：\n（一）违反本法第十七条、第十九条、第二十二条第二款、第二十二条第三款、第二十七条或者第三十四条规定，严重影响防洪的；\n（二）滥用职权，玩忽职守，徇私舞弊，致使防汛抗洪工作遭受重大损失的；\n（三）拒不执行防御洪水方案、防汛抢险指令或者蓄滞洪方案、措施、汛期调度运用计划等防汛调度方案的；\n（四）违反本法规定，导致或者加重毗邻地区或者其他单位洪灾损失的。"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 64), "1.1"⟩, "（一）违反本法第十七条、第十九条、第二十二条第二款、第二十二条第三款、第二十七条或者第三十四条规定，严重影响防洪的；"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 64), "1.2"⟩, "（二）滥用职权，玩忽职守，徇私舞弊，致使防汛抗洪工作遭受重大损失的；"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 64), "1.3"⟩, "（三）拒不执行防御洪水方案、防汛抢险指令或者蓄滞洪方案、措施、汛期调度运用计划等防汛调度方案的；"⟩,
-    ⟨⟨.registered "cn_05_028", "2016-07-02", (.ordinary 64), "1.4"⟩, "（四）违反本法规定，导致或者加重毗邻地区或者其他单位洪灾损失的。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_05_028 : CnLawNormVerify.Snapshot :=
-  { law := "cn_05_028", edition := "2016-07-02", items := CnLawNational.N.Economic.S028.items, itemSources := NormSemanticsPilot.snapshot_cn_05_028ItemSources }
+  { law := "cn_05_028", edition := "2016-07-02", items := CnLawNational.N.Economic.S028.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_05_028 CnLawNational.S.Economic.S028.statute "2016-07-02"
 #guard CnLawNational.S.Economic.S028.sha256 == "171362cfda68e93752363ad04f592c7724fc4fc24df326ee04a684f358bddbbc"
 

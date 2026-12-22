@@ -7,21 +7,8 @@ import CnLawNational.S.Constitutional.S048
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_02_048ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 5), "1"⟩, "除根据本法第四条规定列入反制清单的个人、组织以外，国务院有关部门还可以决定对下列个人、组织采取反制措施：\n（一）列入反制清单个人的配偶和直系亲属；\n（二）列入反制清单组织的高级管理人员或者实际控制人；\n（三）由列入反制清单个人担任高级管理人员的组织；\n（四）由列入反制清单个人和组织实际控制或者参与设立、运营的组织。"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 5), "1.1"⟩, "（一）列入反制清单个人的配偶和直系亲属；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 5), "1.2"⟩, "（二）列入反制清单组织的高级管理人员或者实际控制人；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 5), "1.3"⟩, "（三）由列入反制清单个人担任高级管理人员的组织；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 5), "1.4"⟩, "（四）由列入反制清单个人和组织实际控制或者参与设立、运营的组织。"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 6), "1"⟩, "国务院有关部门可以按照各自职责和任务分工，对本法第四条、第五条规定的个人、组织，根据实际情况决定采取下列一种或者几种措施：\n（一）不予签发签证、不准入境、注销签证或者驱逐出境；\n（二）查封、扣押、冻结在我国境内的动产、不动产和其他各类财产；\n（三）禁止或者限制我国境内的组织、个人与其进行有关交易、合作等活动；\n（四）其他必要措施。"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 6), "1.1"⟩, "（一）不予签发签证、不准入境、注销签证或者驱逐出境；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 6), "1.2"⟩, "（二）查封、扣押、冻结在我国境内的动产、不动产和其他各类财产；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 6), "1.3"⟩, "（三）禁止或者限制我国境内的组织、个人与其进行有关交易、合作等活动；"⟩,
-    ⟨⟨.registered "cn_02_048", "2021-06-10", (.ordinary 6), "1.4"⟩, "（四）其他必要措施。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_02_048 : CnLawNormVerify.Snapshot :=
-  { law := "cn_02_048", edition := "2021-06-10", items := CnLawNational.N.Constitutional.S048.items, itemSources := NormSemanticsPilot.snapshot_cn_02_048ItemSources }
+  { law := "cn_02_048", edition := "2021-06-10", items := CnLawNational.N.Constitutional.S048.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_048 CnLawNational.S.Constitutional.S048.statute "2021-06-10"
 #guard CnLawNational.S.Constitutional.S048.sha256 == "39688e5a7717ae4443cc53e867841e9df5391e38cb5204e0fe998d362c675cc0"
 

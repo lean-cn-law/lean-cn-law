@@ -8,27 +8,8 @@ import CnLawNational.S.Administrative.S029
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_04_029ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 33), "1"⟩, "职业学校的设立，应当符合下列基本条件：\n（一）有组织机构和章程；\n（二）有合格的教师和管理人员；\n（三）有与所实施职业教育相适应、符合规定标准和安全要求的教学及实习实训场所、设施、设备以及课程体系、教育教学资源等；\n（四）有必备的办学资金和与办学规模相适应的稳定经费来源。"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 33), "1.1"⟩, "（一）有组织机构和章程；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 33), "1.2"⟩, "（二）有合格的教师和管理人员；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 33), "1.3"⟩, "（三）有与所实施职业教育相适应、符合规定标准和安全要求的教学及实习实训场所、设施、设备以及课程体系、教育教学资源等；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 33), "1.4"⟩, "（四）有必备的办学资金和与办学规模相适应的稳定经费来源。"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 34), "1"⟩, "职业培训机构的设立，应当符合下列基本条件：\n（一）有组织机构和管理制度；\n（二）有与培训任务相适应的课程体系、教师或者其他授课人员、管理人员；\n（三）有与培训任务相适应、符合安全要求的场所、设施、设备；\n（四）有相应的经费。"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 34), "1.1"⟩, "（一）有组织机构和管理制度；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 34), "1.2"⟩, "（二）有与培训任务相适应的课程体系、教师或者其他授课人员、管理人员；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 34), "1.3"⟩, "（三）有与培训任务相适应、符合安全要求的场所、设施、设备；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 34), "1.4"⟩, "（四）有相应的经费。"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2"⟩, "职业学校在办学中可以开展下列活动：\n（一）根据产业需求，依法自主设置专业；\n（二）基于职业教育标准制定人才培养方案，依法自主选用或者编写专业课程教材；\n（三）根据培养技术技能人才的需要，自主设置学习制度，安排教学过程；\n（四）在基本学制基础上，适当调整修业年限，实行弹性学习制度；\n（五）依法自主选聘专业课教师。"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2.1"⟩, "（一）根据产业需求，依法自主设置专业；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2.2"⟩, "（二）基于职业教育标准制定人才培养方案，依法自主选用或者编写专业课程教材；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2.3"⟩, "（三）根据培养技术技能人才的需要，自主设置学习制度，安排教学过程；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2.4"⟩, "（四）在基本学制基础上，适当调整修业年限，实行弹性学习制度；"⟩,
-    ⟨⟨.registered "cn_04_029", "2022-04-20", (.ordinary 36), "2.5"⟩, "（五）依法自主选聘专业课教师。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_04_029 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_029", edition := "2022-04-20", items := CnLawNational.N.Administrative.S029.items, itemSources := NormSemanticsPilot.snapshot_cn_04_029ItemSources }
+  { law := "cn_04_029", edition := "2022-04-20", items := CnLawNational.N.Administrative.S029.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_029 CnLawNational.S.Administrative.S029.statute "2022-05-01"
 #guard CnLawNational.S.Administrative.S029.sha256 == "1d93b75cdd50dba048b3eb36147dabba9a78a27798b4a0774ee7ba5998a8589d"
 

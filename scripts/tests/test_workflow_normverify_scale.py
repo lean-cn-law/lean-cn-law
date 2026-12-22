@@ -44,8 +44,8 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         )
         self.assertIn('wait "$proofs_pid" || status=$?', advisory)
         self.assertIn("if (( print_status != 0 )); then", advisory)
-        self.assertIn('lake build CnLawNormVerify "${generated_targets[@]}"', advisory)
-        self.assertIn("lake build CnLaw.Generated.NormVerify CnLawNormVerify", advisory)
+        self.assertIn('--build CnLawNormVerify "${generated_targets[@]}"', advisory)
+        self.assertNotIn("lake build CnLaw.Generated.", advisory)
 
         # Verify the bash target-splitting logic against empty, multi-line, aggregate, and error cases.
         bash = shutil.which("bash")
@@ -62,23 +62,23 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             'proofs_dir="$PWD"\n'
             'proofs_pid=""\n'
             'base="0123456789abcdef0123456789abcdef01234567"\n'
-            'python3() { printf "%s" "$FAKE_GENERATED"; return "$FAKE_RC"; }\n'
+            'python3() { if [[ "$2" == --check ]]; then echo "LIVE:$*"; else printf "%s" "$FAKE_GENERATED"; return "$FAKE_RC"; fi; }\n'
             'lake() { printf "LAKE:%s\\n" "$*"; return 0; }\n'
             + snippet
             + '\nprintf "STATUS:%s\\n" "$build_status"\n'
         )
         for fake_out, fake_rc, expected_lake, expected_status in (
-            ("", "0", "LAKE:build CnLaw.Generated.NormVerify CnLawNormVerify", "STATUS:0"),
+            ("", "0", "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567", "STATUS:0"),
             (
                 "CnLaw.Generated.Administrative.S026.NormVerify\nCnLaw.Generated.Social.S027.NormVerify\n",
                 "0",
-                "LAKE:build CnLawNormVerify CnLaw.Generated.Administrative.S026.NormVerify CnLaw.Generated.Social.S027.NormVerify",
+                "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567 --build CnLawNormVerify CnLaw.Generated.Administrative.S026.NormVerify CnLaw.Generated.Social.S027.NormVerify",
                 "STATUS:0",
             ),
             (
                 "CnLaw.Generated.NormVerify",
                 "0",
-                "LAKE:build CnLaw.Generated.NormVerify CnLawNormVerify",
+                "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567",
                 "STATUS:0",
             ),
             ("", "3", None, "STATUS:3"),
@@ -93,7 +93,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             lines = proc.stdout.strip().splitlines()
             self.assertIn(expected_status, lines)
             if expected_lake is None:
-                self.assertFalse(any(line.startswith("LAKE:") for line in lines))
+                self.assertFalse(any(line.startswith(("LAKE:", "LIVE:")) for line in lines))
             else:
                 self.assertIn(expected_lake, lines)
 
@@ -123,12 +123,8 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json"
         )
         idx_full_check = refresh_step.find("python3 scripts/build_norm_verify.py --check")
-        self.assertGreater(idx_full_gen, 0)
-        self.assertGreater(
-            idx_conclusions,
-            idx_full_gen,
-            "Full NormVerify generation must precede conclusions refresh so inputFingerprint stays idempotent",
-        )
+        self.assertEqual(idx_full_gen, -1, "No persistent generation before the temporary check")
+        self.assertGreater(idx_conclusions, 0)
         self.assertGreater(idx_full_check, idx_conclusions)
 
         regen_step = wf[idx_regen : wf.find("- name: Enforce strict auto-sync file allowlist and stage changes")]

@@ -8,29 +8,8 @@ import CnLawNational.S.Economic.S029
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-private def NormSemanticsPilot.snapshot_cn_05_029ItemSources : List CnLaw.LawSource.SourceText :=
-  [
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1"⟩, "申请领取施工许可证，应当具备下列条件：\n（一）已经办理该建筑工程用地批准手续；\n（二）依法应当办理建设工程规划许可证的，已经取得建设工程规划许可证；\n（三）需要拆迁的，其拆迁进度符合施工要求；\n（四）已经确定建筑施工企业；\n（五）有满足施工需要的资金安排、施工图纸及技术资料；\n（六）有保证工程质量和安全的具体措施。"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.1"⟩, "（一）已经办理该建筑工程用地批准手续；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.2"⟩, "（二）依法应当办理建设工程规划许可证的，已经取得建设工程规划许可证；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.3"⟩, "（三）需要拆迁的，其拆迁进度符合施工要求；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.4"⟩, "（四）已经确定建筑施工企业；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.5"⟩, "（五）有满足施工需要的资金安排、施工图纸及技术资料；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 8), "1.6"⟩, "（六）有保证工程质量和安全的具体措施。"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 12), "1"⟩, "从事建筑活动的建筑施工企业、勘察单位、设计单位和工程监理单位，应当具备下列条件：\n（一）有符合国家规定的注册资本；\n（二）有与其从事的建筑活动相适应的具有法定执业资格的专业技术人员；\n（三）有从事相关建筑活动所应有的技术装备；\n（四）法律、行政法规规定的其他条件。"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 12), "1.1"⟩, "（一）有符合国家规定的注册资本；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 12), "1.2"⟩, "（二）有与其从事的建筑活动相适应的具有法定执业资格的专业技术人员；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 12), "1.3"⟩, "（三）有从事相关建筑活动所应有的技术装备；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 12), "1.4"⟩, "（四）法律、行政法规规定的其他条件。"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1"⟩, "有下列情形之一的，建设单位应当按照国家有关规定办理申请批准手续：\n（一）需要临时占用规划批准范围以外场地的；\n（二）可能损坏道路、管线、电力、邮电通讯等公共设施的；\n（三）需要临时停水、停电、中断道路交通的；\n（四）需要进行爆破作业的；\n（五）法律、法规规定需要办理报批手续的其他情形。"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1.1"⟩, "（一）需要临时占用规划批准范围以外场地的；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1.2"⟩, "（二）可能损坏道路、管线、电力、邮电通讯等公共设施的；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1.3"⟩, "（三）需要临时停水、停电、中断道路交通的；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1.4"⟩, "（四）需要进行爆破作业的；"⟩,
-    ⟨⟨.registered "cn_05_029", "2019-04-23", (.ordinary 42), "1.5"⟩, "（五）法律、法规规定需要办理报批手续的其他情形。"⟩]
-
 def NormSemanticsPilot.snapshot_cn_05_029 : CnLawNormVerify.Snapshot :=
-  { law := "cn_05_029", edition := "2019-04-23", items := CnLawNational.N.Economic.S029.items, itemSources := NormSemanticsPilot.snapshot_cn_05_029ItemSources }
+  { law := "cn_05_029", edition := "2019-04-23", items := CnLawNational.N.Economic.S029.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_05_029 CnLawNational.S.Economic.S029.statute "2019-04-23"
 #guard CnLawNational.S.Economic.S029.sha256 == "0d0e8206edfb81da62a93ae88cecf3f957ac76f5bbe264252969789f38b4cd4d"
 

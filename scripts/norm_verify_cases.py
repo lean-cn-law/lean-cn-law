@@ -322,14 +322,6 @@ def check_generated_registry(base: str | None = None) -> None:
     if effective_base:
         check_cmd.extend(["--base", effective_base])
     _run(check_cmd)
-    targets = ["CnLaw.Generated.NormVerify"]
-    if effective_base:
-        affected = subprocess.run(
-            [sys.executable, "scripts/build_norm_verify.py", "--print-affected-generated", effective_base],
-            cwd=ROOT, text=True, capture_output=True, check=True,
-        )
-        targets.extend(m for m in affected.stdout.splitlines() if m and m not in targets)
-    _run(["lake", "build", *targets])
 
 
 def run_cases(ids: list[str]) -> list[dict]:

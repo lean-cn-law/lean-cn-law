@@ -105,7 +105,7 @@
 
 每个适用方面至少安排真实原始输入、等价表示（适用时）、真实差异或明确标注的合成反例、证据不足，区别哪些字段已经覆盖、哪些仍待审核。比较结果 `some true` 仅表示此比较范围通过，`some false` 仅表示可比较输入下有差异，`none` 表示无法比较或证据不足；不能据此自动定性法律漏洞或宣布解释获采纳。
 
-实际审核用例遵循分片生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。新增法律注册使用单法分片 `scripts/norm_verify_registrations/<law_id>.json`（尚未纳入 `corpus/manifest.json` 的全国法律用 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`，来源参数必传 `--fetch-pinned`、`--mirror-dir <dir>` 或单法 `--input <path>` 之一，一键校验摘要与结构并写入 `corpus/national/<law_id>/articles/*.md` 或无条号决定 `<law_id>.md`、`corpus/national/<law_id>/source.json` 及注册分片 `scripts/norm_verify_registrations/<law_id>.json`；若该法已在基础表 `scripts/norm_verify_registrations.json` 存在无 `complete_text` 的历史登记则原地更新该基础表，不触碰 `corpus/manifest.json`）。分片默认生成单法核验叶模块 `CnLaw/Generated/<Dept>/<SXXX>/NormVerify.lean`（既有部门叶模块 `CnLaw/Generated/<专题>/NormVerify.lean` 保持兼容），由顶层入口 `CnLaw/Generated/NormVerify.lean` 统一汇集；严禁手改生成文件，专题 PR 中无需为避免冲突强改顶层 `CnLaw/Generated/NormVerify.lean`（`--check --base <base>` 支持顶层汇总专题分支隔离，由主分支 `sync-status.yml` 自动同步）。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。审核侧基线不得删改以使退化静默通过。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。新增/修改文件已有精确版别、审核快照和显式类型化枚举或主体投影时，由 `--required-base` 重跑确定性对照，失败阻塞 CI；其他历史见证、未覆盖方面及解释待定仍作 advisory。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
+实际审核用例遵循分片生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。新增法律注册使用单法分片 `scripts/norm_verify_registrations/<law_id>.json`（尚未纳入 `corpus/manifest.json` 的全国法律用 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`，来源参数必传 `--fetch-pinned`、`--mirror-dir <dir>` 或单法 `--input <path>` 之一，一键校验摘要与结构并写入 `corpus/national/<law_id>/articles/*.md` 或无条号决定 `<law_id>.md`、`corpus/national/<law_id>/source.json` 及注册分片 `scripts/norm_verify_registrations/<law_id>.json`；若该法已在基础表 `scripts/norm_verify_registrations.json` 存在无 `complete_text` 的历史登记则原地更新该基础表，不触碰 `corpus/manifest.json`）。正式树的检查按模块自动发现。独立快照沿用 `scripts/norm_verify_registrations/<law_id>.json`。核验时由 Lake 加载临时源文件，完成或失败后清理。旧的 `CnLaw/Generated` 文件只保留兼容用途，不能作为本次核验的结果。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出。不得删除审核基线或用缺失证据冒充通过。
 
 版本化模型的可选公开别名用 `namedProjections := [(.amended2018,"modelName")]` 按实际版别指定，不再填写空名称占位。多个案例确属同一法律、精确同文且类型化模型值定义等价时，对一个术语映射使用 `@[legal_versioned_mapping versionedModel]`；需要机关复用时将该属性加在相应的 `OrganizationReferences` 上。内核自动派生各匹配版别的映射。不同原文或模型值必须保留独立模板，门禁检查所有版本案例映射是否齐全。不要手写逐案 `rebind` 或用 `case0` 等索引选择法律版本。单一法律关系的投影不重复填 `paragraphRelations := [.相同关系]`，默认由 `relation` 派生；同款多个实际记录则仍完整显式登记关系列表，避免遗漏。同一版本化模型中位置、原文、参数及解释完全等价的案例必须共用 `.retained [版别...]`；架构核验读取已编译案例，对确定重复报错，对同文同参数但解释不同仅提示复核。相关条文确属同一版别时可使用 `source.atPosition` 派生其位置及引文，不重复填版别；直接固定正文和修正案重建证据仍独立核验。静态词项枚举映射写 `{ entries := [...] }` 即可：内核尝试证明词项非空、词项与值不重复、映射值与模型全集一致；任何条件失败仍是 Lean 编译错误。复杂证明可显式补充，不使用放宽预算或假设替代。若已按真实原文完成建模但 Norm 缺少结构化字段，本条不计完整 Norm–Semantics 覆盖，保留模型并报告 Norm 抽取缺陷候选；精确措辞不一致只提示人工确认等价改写，不自动定性为抽取错误。缺证不新增阻塞；已确认覆盖退化和确证建模遗漏仍须处理。
 
@@ -141,12 +141,10 @@ python scripts/normverify_fast.py --module <CnLaw.Semantics.Dept.Topic.Module>
 # 1. 必过架构门禁（检查 base..HEAD 已提交改动；本地 verify_all.py 不会自动调用，必须先提交到 HEAD 再单独执行）
 python scripts/check_semantics_conformance.py --base "<base-ref>"
 
-# 2a. NormVerify 重新生成（当修改 @[norm_projection]、scripts/norm_verify_registrations/<law_id>.json 分片、已纳入生成基线的词义映射或其他生成输入，或 2b 中 --check --base 报告叶模块过期时执行）
-python scripts/build_norm_verify.py
-lake build CnLawNormVerify $(python scripts/build_norm_verify.py --print-affected-generated "<base-ref>")
-
-# 2b. 修改了既有生成输入时检查产物；无需把历史整条报告当门禁
+# 2. 从编译后的正式树发现核验对象，不写回 CnLaw/Generated。
 python scripts/build_norm_verify.py --check
+# 仅查看受影响的核验模块
+python scripts/build_norm_verify.py --print-affected-generated "<base-ref>"
 
 # 2c. 专项关系对照（第74条，关注条件极性；不计算整条覆盖）
 lake build CnLawNormVerify.Comparison CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection CnLawNational.N.Constitution.S001.Part002
@@ -246,7 +244,7 @@ python scripts/theorem_map_build.py --check-topic --base "<base-ref>"
 ```
 
 - 在 `main` 或同步分支上执行无基线核验时，`verify_all.py` 改用 `--no-base`，并额外执行 `python scripts/sync_registry.py --check-semantics-imports` 检查全仓语义模块可达性；`check_semantics_conformance.py` 不接受 `--no-base`，全仓盘点请用 `python scripts/check_semantics_conformance.py --inventory`。
-- **NormVerify 区分「重新生成」与「只读校验」**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：① **所有新增/修改的语义模型**在变更进入本地 `HEAD` 后，均须运行只读校验 `python scripts/build_norm_verify.py --check --base "<base-ref>"`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `python scripts/norm_verify_advisory.py`；② 当修改 `@[norm_projection]`、`scripts/norm_verify_registrations/<law_id>.json` 分片、**已纳入生成基线的词义映射**或其他生成输入时（或当 `--check --base` 报告所属叶模块过期时），先执行 `python scripts/build_norm_verify.py` 更新受影响叶模块并对 `CnLawNormVerify` 及 `--print-affected-generated "<base-ref>"` 输出模块执行 `lake build`，再重跑只读校验。
+- **NormVerify 临时核验。** `python scripts/build_norm_verify.py --check --base "<base-ref>"` 在临时目录组装并编译当次检查。独立运行 `--required-base "<base-ref>"` 与 `--require-complete-base "<base-ref>"` 核对必要投影和整条覆盖。保留原登记和既有断言，禁止向正式条文导入核验模块。
 - 在 `main` 或同步分支上执行无基线核验时，`verify_all.py` 改用 `--no-base`，并额外执行 `python scripts/sync_registry.py --check-semantics-imports` 检查全仓语义模块可达性；`check_semantics_conformance.py` 不接受 `--no-base`，全仓盘点用 `python scripts/check_semantics_conformance.py --inventory`；无关模块阻断时单列，不当作本模块通过或失败。
 - **NormVerify 专项**：只在有独立同版证据时核查条件、排除等关系的忠实度，不能替代由正式句法入口导出的完整度核查。位置和可用对照由工具从编译结果发现，作者无需注册投影。缺少同版证据或不支持的语义须单列。只修改旧 Norm 生成输入时，才按[存量迁移参考](semantics-architecture-ref.md#f-存量迁移及提交验收)处理生成物；不要手写与正式模型平行的抽取模型。
 - 新模块快速单文件预检可先执行 `lake env lean <path/to/Module.lean>` 与独立 `#print axioms` 检查；环境不全时如实记录已过与未跑项。

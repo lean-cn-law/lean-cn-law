@@ -138,7 +138,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             adapter = "CnLaw.Semantics.Sample.Tests.Compare"
             (folder / "Compare.lean").touch()
             calls = []
-            def scan(modules, readers):
+            def scan(modules, readers=()):
                 calls.append((modules, readers))
                 return ""
 
@@ -1375,7 +1375,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             second.parent.mkdir(parents=True)
             second.write_text("formalized_article unrelated where\n", encoding="utf-8")
             imports = []
-            def scan(modules, readers):
+            def scan(modules, readers=()):
                 self.assertEqual(readers, ())
                 imports.extend(modules)
                 return ""

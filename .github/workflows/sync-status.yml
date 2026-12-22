@@ -88,7 +88,6 @@ jobs:
           fi
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat lean-toolchain | tr -d '\r\n')"
-          python3 scripts/build_norm_verify.py
           python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json
           python3 scripts/build_norm_verify.py --check
 

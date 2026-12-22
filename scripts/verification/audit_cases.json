@@ -12,13 +12,13 @@
       }
     ],
     "warm-core": [
+      {"script": "scripts/build_norm_verify.py", "args": ["--check"]},
       {
         "build": [
           "CnLawNormVerify.Conformance",
           "CnLawNormVerify.Discovery",
           "CnLawNormVerify.Adapter",
           "CnLaw.Semantics.Constitution.Editions",
-          "CnLaw.Generated.NormVerify",
           "CnLawNormVerify"
         ]
       }
