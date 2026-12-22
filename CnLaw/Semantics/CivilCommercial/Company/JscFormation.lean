@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
 
 /-!
 # 《中华人民共和国公司法》第五章第一节股份有限公司的设立（第 91–110 条）

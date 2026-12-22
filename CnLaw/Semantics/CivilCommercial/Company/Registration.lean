@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
 
 /-!
 # 《中华人民共和国公司法》第二章公司登记（第 29–41 条）

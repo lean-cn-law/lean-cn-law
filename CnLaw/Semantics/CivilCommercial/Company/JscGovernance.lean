@@ -1,5 +1,5 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcGovernance
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
+import CnLaw.Semantics.CivilCommercial.Company.LlcGovernance
 
 /-!
 # 《中华人民共和国公司法》第五章第二节至第四节股份有限公司治理机构（第 111–115、117–133 条）

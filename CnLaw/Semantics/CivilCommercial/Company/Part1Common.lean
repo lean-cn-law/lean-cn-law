@@ -119,11 +119,32 @@ def calendarDaysBetween? (startDate endDate : Ymd) : Option Nat :=
   else
     none
 
-/-- 判断行为日期是否落在起算日起 `limitDays` 日内（按 `strict = false` 含端点 `≤` 或 `strict = true` 严格 `<`）。 -/
+/-- 判断行为日期是否落在起算日起 `limitDays` 日内（按 `strict = false` 含端点 `≤` 或 `strict = true` 严格 `<`）。
+注：本函数仅计算未经法定休假日顺延的纯公历日差辅助值，不单独代表法定期间届满与否。 -/
 @[legal_auxiliary "纯公历日数期限判断，失败关闭"]
 def withinCalendarDays (startDate actionDate : Ymd) (limitDays : Nat) (strict : Bool := false) : Option Bool :=
   (calendarDaysBetween? startDate actionDate).map fun d =>
     if strict then decide (d < limitDays) else decide (d ≤ limitDays)
+
+/-- 按《民法典》第 201、203 条与《民事诉讼法》第 85 条核验法定期间届满（起算日排除 + 法定休假日顺延 + 日历缺证失败关闭）：
+1. 核验前置事件日 `priorEventDate`、起算日 `startDate` 与行为日 `actionDate` 均有效，且满足有序时序
+   `priorEventDate ≤ startDate ≤ actionDate`（杜绝先收后发或起诉早于收件等时序倒错），不满足时返回 `.undetermined`；
+2. 调用 `computePeriodEnd startDate spec .excludeStartDay .rolloverToNextWorkday sched` 计算顺延后法定届满日；
+   若法定休假日历缺失（`.missingHolidayData`）或冲突（`.scheduleConflict`）则失败关闭返回 `.undetermined`；
+3. 届满日确定时，`actionDate ≤ due` 返回 `.established`，`due < actionDate` 返回 `.negated`。 -/
+@[legal_auxiliary "精确公历法定期间届满三值核验（前置时序校验+起算日排除+休假日顺延+日历缺证失败关闭）"]
+def withinStatutoryPeriodWithHolidayRollover
+    (priorEventDate startDate actionDate : Ymd)
+    (spec : PeriodSpec) (sched : DaySchedule) : FactStatus :=
+  if !priorEventDate.valid || !startDate.valid || !actionDate.valid then
+    .undetermined
+  else if !priorEventDate.le startDate || !startDate.le actionDate then
+    .undetermined
+  else
+    match computePeriodEnd startDate spec .excludeStartDay .rolloverToNextWorkday sched with
+    | .determined due =>
+      if actionDate.le due then .established else .negated
+    | .unknown _ => .undetermined
 
 /-- 判断提前通知日期与会议日期之间是否满足提前 `minDays` 日要求（`strict = false` 为 `≥`，`strict = true` 为 `>`）。 -/
 @[legal_auxiliary "纯公历提前通知日距判断，失败关闭"]

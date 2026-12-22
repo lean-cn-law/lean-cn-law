@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
 
 /-!
 # 《中华人民共和国公司法》第三章第二节有限责任公司的组织机构（第 58–83 条）

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
 
 /-!
 # 《中华人民共和国公司法》第三章第一节有限责任公司的设立（第 42–57 条）
@@ -500,7 +500,7 @@ theorem art51_board_call_iff (f : Art51Facts) :
   simp [art51BoardCapitalVerificationAndCall, LegalModel.literal, FactStatus.all,
     fs_and_est, fs_and_neg, fs_implies_est, fs_implies_neg, fs_not_est, fs_not_neg]
 
-/-- 第 52 条：股东失权制度——≥60 日宽限期、董事会决议书面通知发出即失权、6 个月转让/减资处置期及接到通知 30 日起诉期。 -/
+/-- 第 52 条：股东失权制度——≥60 日宽限期、董事会决议书面通知发出即失权、6 个月转让/减资处置期及接到通知 30 日起诉期（区分纯公历日差辅助值与含法定休假日顺延的法律届满判定）。 -/
 @[legal_model] structure Art52Facts where
   writtenCallIssued : FactStatus
   gracePeriodDays : Nat
@@ -512,19 +512,24 @@ theorem art51_board_call_iff (f : Art51Facts) :
   forfeitedEquityTransferredOrCancelled : FactStatus
   forfeitureNoticeReceiptDate : Ymd
   objectionSuitFilingDate : Ymd
+  /-- 法定节假日与工作日日历（供第 52 条第 3 款 30 日起诉期依《民法典》第 203 条 /《民诉法》第 85 条休假日顺延；未查明日期须返回 `.unknown` 以失败关闭）。 -/
+  holidaySchedule : DaySchedule
 
 @[legal_model] structure Art52Outcome where
   forfeitureValidlyTriggered : FactStatus
   within6MonthDisposalWindow : Option Bool
   otherShareholdersProRataPayTriggered : Option FactStatus
-  objectionSuitWithin30DaysFromReceipt : Option Bool
+  /-- 未经法定休假日顺延的纯公历日差辅助值（仅反映 `objectionSuitFilingDate - forfeitureNoticeReceiptDate ≤ 30`，不单独代表起诉期限是否届满）。 -/
+  objectionSuitRawCalendarWithin30 : Option Bool
+  /-- 法律起诉期限届满三值判定：核验通知发出不晚于接到通知且接到通知不晚于起诉，并按 `holidaySchedule` 适用法定休假日顺延至首个工作日；日历缺证或日期倒序失败关闭返回 `.undetermined`。 -/
+  objectionSuitTimelyWithHolidayRollover : FactStatus
 
 @[legal_model] def art52ShareholderForfeiture : LegalModel (Art52Facts → Art52Outcome) :=
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 52) "1"
       "股东未按照公司章程规定的出资日期缴纳出资，公司依照前条第一款规定发出书面催缴书催缴出资的，可以载明缴纳出资的宽限期；宽限期自公司发出催缴书之日起，不得少于六十日。宽限期届满，股东仍未履行出资义务的，公司经董事会决议可以向该股东发出失权通知，通知应当以书面形式发出。自通知发出之日起，该股东丧失其未缴纳出资的股权。")
-    "书面催缴宽限期不得少于 60 日；宽限期满仍未缴的，经董事会决议发出书面失权通知，自通知发出之日丧失未缴出资股权；6 个月内未转让或减资注销的，由其他股东按出资比例足额缴纳；失权异议诉讼须自接到失权通知之日起 30 日内提起。"
-    "显式刻画失权生效以“发出之日”起算而异议诉讼以“接到之日”起算的法条起算点差异；6 个月期限使用 `Ymd.addMonthsClamped?` 精确公历计算。"
+    "书面催缴宽限期不得少于 60 日；宽限期满仍未缴的，经董事会决议发出书面失权通知，自通知发出之日丧失未缴出资股权；6 个月内未转让或减资注销的，由其他股东按出资比例足额缴纳；失权异议诉讼须自接到失权通知之日起 30 日内提起（按《民法典》第 201、203 条与《民诉法》第 85 条适用起算日排除与法定休假日顺延）。"
+    "显式刻画失权生效以“发出之日”起算而异议诉讼以“接到之日”起算的法条起算点差异；6 个月期限使用 `Ymd.addMonthsClamped?` 精确公历计算；第 3 款严格区分未经休假日顺延的纯日差辅助值 `objectionSuitRawCalendarWithin30` 与含前置时序校验（发出日 ≤ 接到日 ≤ 起诉日）、法定休假日顺延及日历缺证失败关闭出口的法律届满判定 `objectionSuitTimelyWithHolidayRollover`。"
     (fun f =>
       let validForfeiture := FactStatus.all
         [f.writtenCallIssued, FactStatus.ofBool (decide (60 ≤ f.gracePeriodDays)),
@@ -535,16 +540,20 @@ theorem art51_board_call_iff (f : Art51Facts) :
         otherShareholdersProRataPayTriggered := in6m.map fun within =>
           FactStatus.all [validForfeiture, FactStatus.ofBool (!within),
             f.forfeitedEquityTransferredOrCancelled.not]
-        objectionSuitWithin30DaysFromReceipt :=
-          withinCalendarDays f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate 30 false })
+        objectionSuitRawCalendarWithin30 :=
+          withinCalendarDays f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate 30 false
+        objectionSuitTimelyWithHolidayRollover :=
+          withinStatutoryPeriodWithHolidayRollover
+            f.forfeitureIssueDate f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate
+            (.days 30) f.holidaySchedule })
     (supporting :=
       [⟨LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 52) "2"
         "依照前款规定丧失的股权应当依法转让，或者相应减少注册资本并注销该股权；六个月内未转让或者注销的，由公司其他股东按照其出资比例足额缴纳相应出资。",
         .relatedProvision, "第 52 条第 2 款规定 6 个月处置期及其他股东按比例兜底缴纳义务。"⟩,
        ⟨LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 52) "3"
         "股东对失权有异议的，应当自接到失权通知之日起三十日内，向人民法院提起诉讼。",
-        .relatedProvision, "第 52 条第 3 款设定自接到通知起 30 日异议诉讼期。"⟩])
-    (externalFacts := ["书面催缴宽限期天数、失权通知发出日与送达日、6 个月处置状态须核实。"])
+        .relatedProvision, "第 52 条第 3 款设定自接到通知起 30 日异议诉讼期，末日为法定休假日的依《民法典》第 203 条与《民诉法》第 85 条顺延至次日或首个工作日。"⟩])
+    (externalFacts := ["书面催缴宽限期天数、失权通知发出日与送达日（须满足发出日不晚于送达日）、6 个月处置状态及法定节假日日历须核实。"])
 
 theorem art52_forfeiture_iff (f : Art52Facts) :
     ((art52ShareholderForfeiture.expected f).forfeitureValidlyTriggered = .established ↔
@@ -565,24 +574,58 @@ theorem art52_forfeiture_iff (f : Art52Facts) :
               f.stillUnpaidAfterGrace, f.boardResolvedForfeiture, f.writtenForfeitureNoticeIssued],
            FactStatus.ofBool (!within),
            f.forfeitedEquityTransferredOrCancelled.not]) ∧
-    (art52ShareholderForfeiture.expected f).objectionSuitWithin30DaysFromReceipt =
-      withinCalendarDays f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate 30 false := by
+    (art52ShareholderForfeiture.expected f).objectionSuitRawCalendarWithin30 =
+      withinCalendarDays f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate 30 false ∧
+    (art52ShareholderForfeiture.expected f).objectionSuitTimelyWithHolidayRollover =
+      withinStatutoryPeriodWithHolidayRollover
+        f.forfeitureIssueDate f.forfeitureNoticeReceiptDate f.objectionSuitFilingDate
+        (.days 30) f.holidaySchedule := by
   simp [art52ShareholderForfeiture, LegalModel.literal, FactStatus.all,
     fs_and_est, fs_and_neg, fs_ofBool_est, fs_ofBool_neg, Nat.not_le]
 
+/-- 第 52 条 6 个月月末截断及第 3 款 30 日法定休假日顺延、日历缺证与时序有序边界定理：
+1. 有序日期下的 6 个月月末截断（`2025-08-31` 发出、`2025-09-01` 接到：`2026-02-28` 在 6 个月内，`2026-03-01` 逾期）；
+2. 有序日期下的 2025 年劳动节休假日顺延（`2025-03-31` 发出、`2025-04-01` 接到、`2025-09-30` 处置核对，劳动节 5 月 1 日至 5 日休假、5 月 6 日为首个工作日）：
+   - `2025-05-01`（原第 30 日，休假日）：纯日差 `some true`，法律期限 `.established`；
+   - `2025-05-02`（纯日差 31 天，仍属法定休假日）：纯日差 `some false`，法律期限 `.established`（不得据纯日差判逾期）；
+   - `2025-05-05`（休假末日）：法律期限 `.established`；
+   - `2025-05-06`（顺延后法定届满日 / 首个工作日）：法律期限 `.established`；
+   - `2025-05-07`（顺延届满次日）：法律期限 `.negated`；
+3. 节假日历缺证（`fun _ => .unknown`）时 `2025-05-02` 失败关闭返回 `.undetermined`；
+4. 先收后发倒序（`2025-08-31` 发出、`2025-04-01` 接到）失败关闭返回 `.undetermined`。 -/
 theorem art52_grace_and_6month_clamping_boundaries :
-    (art52ShareholderForfeiture.expected
+    let laborDay2025Sched : DaySchedule :=
+      ({ rangeStart := ⟨2025, 5, 1⟩
+         rangeEnd := ⟨2025, 5, 10⟩
+         statutoryHolidays := [⟨2025, 5, 1⟩, ⟨2025, 5, 2⟩, ⟨2025, 5, 5⟩]
+         workingWeekends := []
+         weekendsAreHolidays := true } : RangeSchedule).classify
+    let missingCalSched : DaySchedule := fun _ => .unknown
+    let mkCase (issue disposal receipt filing : Ymd) (sched : DaySchedule) : Art52Facts :=
       ⟨.established, 60, .established, .established, .established,
-       ⟨2025, 8, 31⟩, ⟨2026, 2, 28⟩, .negated, ⟨2025, 4, 1⟩, ⟨2025, 5, 1⟩⟩).within6MonthDisposalWindow = some true ∧
+       issue, disposal, .negated, receipt, filing, sched⟩
     (art52ShareholderForfeiture.expected
-      ⟨.established, 60, .established, .established, .established,
-       ⟨2025, 8, 31⟩, ⟨2026, 3, 1⟩, .negated, ⟨2025, 4, 1⟩, ⟨2025, 5, 1⟩⟩).within6MonthDisposalWindow = some false ∧
+      (mkCase ⟨2025, 8, 31⟩ ⟨2026, 2, 28⟩ ⟨2025, 9, 1⟩ ⟨2025, 9, 15⟩ missingCalSched)).within6MonthDisposalWindow = some true ∧
     (art52ShareholderForfeiture.expected
-      ⟨.established, 60, .established, .established, .established,
-       ⟨2025, 8, 31⟩, ⟨2026, 2, 28⟩, .negated, ⟨2025, 4, 1⟩, ⟨2025, 5, 1⟩⟩).objectionSuitWithin30DaysFromReceipt = some true ∧
+      (mkCase ⟨2025, 8, 31⟩ ⟨2026, 3, 1⟩ ⟨2025, 9, 1⟩ ⟨2025, 9, 15⟩ missingCalSched)).within6MonthDisposalWindow = some false ∧
     (art52ShareholderForfeiture.expected
-      ⟨.established, 60, .established, .established, .established,
-       ⟨2025, 8, 31⟩, ⟨2026, 2, 28⟩, .negated, ⟨2025, 4, 1⟩, ⟨2025, 5, 2⟩⟩).objectionSuitWithin30DaysFromReceipt = some false := by
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 1⟩ laborDay2025Sched)).objectionSuitRawCalendarWithin30 = some true ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 1⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .established ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 2⟩ laborDay2025Sched)).objectionSuitRawCalendarWithin30 = some false ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 2⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .established ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 5⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .established ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 6⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .established ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 7⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .negated ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 3, 31⟩ ⟨2025, 9, 30⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 2⟩ missingCalSched)).objectionSuitTimelyWithHolidayRollover = .undetermined ∧
+    (art52ShareholderForfeiture.expected
+      (mkCase ⟨2025, 8, 31⟩ ⟨2026, 2, 28⟩ ⟨2025, 4, 1⟩ ⟨2025, 5, 1⟩ laborDay2025Sched)).objectionSuitTimelyWithHolidayRollover = .undetermined := by
   decide
 
 /-- 第 53 条：禁止抽逃出资；违反的须返还出资，造成损失的负有责任的董监高与该股东承担连带赔偿责任。 -/

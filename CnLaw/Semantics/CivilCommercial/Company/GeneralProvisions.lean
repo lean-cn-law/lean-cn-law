@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
+import CnLaw.Semantics.CivilCommercial.Company.Part1Common
 
 /-!
 # 《中华人民共和国公司法》第一章总则（第 1–28 条）
