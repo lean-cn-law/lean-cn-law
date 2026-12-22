@@ -428,9 +428,11 @@ theorem art36_interim_good_faith_shielded_malicious_liable :
    fun isRegApp isReviewApp => isRegApp.or isReviewApp⟩
 
 theorem art37_either_application_triggers_timely_duty (a b : FactStatus) :
-    art37TimelyExaminationDuty.expected a b = .established ↔
-      a = .established ∨ b = .established := by
-  cases a <;> cases b <;> decide
+    (art37TimelyExaminationDuty.expected a b = .established ↔
+      a = .established ∨ b = .established) ∧
+    (art37TimelyExaminationDuty.expected a b = .negated ↔
+      a = .negated ∧ b = .negated) :=
+  ⟨FactStatus.or_eq_established_iff a b, FactStatus.or_eq_negated_iff a b⟩
 
 /-- 第 38 条第 1、2 款：明显错误更正须同时满足“存在明显错误”且“不涉及申请或注册文件的实质性内容”。 -/
 @[legal_model] def art38ObviousErrorCorrectionAllowed :

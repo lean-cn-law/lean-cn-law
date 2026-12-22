@@ -77,9 +77,11 @@ open CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
       f.agencyFilesOwnApplication.and f.forOwnAgencyServicesOnly.not⟩⟩
 
 theorem art19_prohibited_mandate_iff (f : AgencyConductFacts) :
-    (art19AgencyCompliance.expected f).prohibitedMandateViolated = .established ↔
-      f.knowsOrOughtToKnowArt4_15_32 = .established ∧ f.acceptedMandate = .established :=
-  FactStatus.and_eq_established_iff _ _
+    ((art19AgencyCompliance.expected f).prohibitedMandateViolated = .established ↔
+      f.knowsOrOughtToKnowArt4_15_32 = .established ∧ f.acceptedMandate = .established) ∧
+    ((art19AgencyCompliance.expected f).prohibitedMandateViolated = .negated ↔
+      f.knowsOrOughtToKnowArt4_15_32 = .negated ∨ f.acceptedMandate = .negated) :=
+  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _⟩
 
 theorem art19_agency_own_service_mark_permitted (f : AgencyConductFacts)
     (h : f.forOwnAgencyServicesOnly = .established) :
@@ -117,9 +119,11 @@ theorem art20_missing_disclosure_fails (a d : FactStatus) :
      compliesTreatySystem.and compliesStateCouncilRules⟩
 
 theorem art21_international_reg_iff (t r : FactStatus) :
-    art21InternationalRegistration.expected t r = .established ↔
-      t = .established ∧ r = .established :=
-  FactStatus.and_eq_established_iff t r
+    (art21InternationalRegistration.expected t r = .established ↔
+      t = .established ∧ r = .established) ∧
+    (art21InternationalRegistration.expected t r = .negated ↔
+      t = .negated ∨ r = .negated) :=
+  ⟨FactStatus.and_eq_established_iff t r, FactStatus.and_eq_negated_iff t r⟩
 
 /-! ## 第 22、23、24、27 条：一标多类填报、增项重申、变更标志重申与真实完整义务 -/
 
@@ -198,9 +202,11 @@ theorem art23_outside_scope_requires_new_filing :
      isRegistered.and altersSign⟩
 
 theorem art24_sign_change_requires_reapplication_iff (r a : FactStatus) :
-    art24SignChangeRequiresReapplication.expected r a = .established ↔
-      r = .established ∧ a = .established :=
-  FactStatus.and_eq_established_iff r a
+    (art24SignChangeRequiresReapplication.expected r a = .established ↔
+      r = .established ∧ a = .established) ∧
+    (art24SignChangeRequiresReapplication.expected r a = .negated ↔
+      r = .negated ∨ a = .negated) :=
+  ⟨FactStatus.and_eq_established_iff r a, FactStatus.and_eq_negated_iff r a⟩
 
 /-- 第 27 条：申请商标注册所申报事项与提供材料的真实、准确、完整三要件核验。 -/
 @[legal_model] def art27DeclarationIntegrity :
@@ -215,8 +221,10 @@ theorem art24_sign_change_requires_reapplication_iff (r a : FactStatus) :
      truthful.and (accurate.and complete)⟩
 
 theorem art27_integrity_iff (t a c : FactStatus) :
-    art27DeclarationIntegrity.expected t a c = .established ↔
-      t = .established ∧ a = .established ∧ c = .established := by
+    (art27DeclarationIntegrity.expected t a c = .established ↔
+      t = .established ∧ a = .established ∧ c = .established) ∧
+    (art27DeclarationIntegrity.expected t a c = .negated ↔
+      t = .negated ∨ a = .negated ∨ c = .negated) := by
   cases t <;> cases a <;> cases c <;> decide
 
 /-! ## 第 25 条与第 26 条：外国首次申请优先权与国际展览会优先权（`TimePeriod` 精确历法） -/

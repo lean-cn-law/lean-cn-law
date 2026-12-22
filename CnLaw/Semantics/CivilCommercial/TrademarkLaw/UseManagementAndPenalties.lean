@@ -70,9 +70,11 @@ theorem art48_non_source_identifying_not_trademark_use (c : FactStatus) :
   cases c <;> rfl
 
 theorem art48_trademark_use_iff (c s : FactStatus) :
-    art48IsTrademarkUse.expected c s = .established ↔
-      c = .established ∧ s = .established :=
-  FactStatus.and_eq_established_iff c s
+    (art48IsTrademarkUse.expected c s = .established ↔
+      c = .established ∧ s = .established) ∧
+    (art48IsTrademarkUse.expected c s = .negated ↔
+      c = .negated ∨ s = .negated) :=
+  ⟨FactStatus.and_eq_established_iff c s, FactStatus.and_eq_negated_iff c s⟩
 
 /-! ## 第 50 条：撤销、宣告无效或注销后一年隔离期 -/
 

@@ -59,9 +59,11 @@ open CnLaw.Semantics.CivilCommercial.TrademarkLaw.AgencyAndFiling
    fun withinApprovedMark withinApprovedGoods => withinApprovedMark.and withinApprovedGoods⟩
 
 theorem art56_scope_iff (m g : FactStatus) :
-    art56WithinExclusiveScope.expected m g = .established ↔
-      m = .established ∧ g = .established :=
-  FactStatus.and_eq_established_iff m g
+    (art56WithinExclusiveScope.expected m g = .established ↔
+      m = .established ∧ g = .established) ∧
+    (art56WithinExclusiveScope.expected m g = .negated ↔
+      m = .negated ∨ g = .negated) :=
+  ⟨FactStatus.and_eq_established_iff m g, FactStatus.and_eq_negated_iff m g⟩
 
 /-- 第 57 条明列的七类侵犯注册商标专用权行为。 -/
 @[legal_model, legal_non_action] inductive Art57InfringementKind where
@@ -873,8 +875,10 @@ theorem art64_literal_text_lacks_new_registration_and_just_cause_carveout :
      registrantOrInterested.and (ongoingOrImminentProof.and irreparableHarmIfDelayed)⟩
 
 theorem art65_presuit_injunction_iff (s p h : FactStatus) :
-    art65PreSuitInjunctionAndPropertyPreservation.expected s p h = .established ↔
-      s = .established ∧ p = .established ∧ h = .established := by
+    (art65PreSuitInjunctionAndPropertyPreservation.expected s p h = .established ↔
+      s = .established ∧ p = .established ∧ h = .established) ∧
+    (art65PreSuitInjunctionAndPropertyPreservation.expected s p h = .negated ↔
+      s = .negated ∨ p = .negated ∨ h = .negated) := by
   cases s <;> cases p <;> cases h <;> decide
 
 /-- 第 66 条：诉前证据保全要件。 -/
@@ -890,8 +894,10 @@ theorem art65_presuit_injunction_iff (s p h : FactStatus) :
      toStopInfringement.and (registrantOrInterested.and evidenceAtRisk)⟩
 
 theorem art66_evidence_preservation_iff (a b c : FactStatus) :
-    art66PreSuitEvidencePreservation.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (art66PreSuitEvidencePreservation.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (art66PreSuitEvidencePreservation.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 /-- 第 67 条第 1–3 款：三类假冒商标犯罪均在赔偿被侵权人损失外依法追究刑事责任（刑民并行不替代）。 -/
@@ -1139,9 +1145,11 @@ theorem art69_official_agency_or_commerce_barred (c : FactStatus) :
    fun systemEstablished inspectionConducted => systemEstablished.and inspectionConducted⟩
 
 theorem art70_supervision_iff (s i : FactStatus) :
-    art70InternalSupervisionCompliance.expected s i = .established ↔
-      s = .established ∧ i = .established :=
-  FactStatus.and_eq_established_iff s i
+    (art70InternalSupervisionCompliance.expected s i = .established ↔
+      s = .established ∧ i = .established) ∧
+    (art70InternalSupervisionCompliance.expected s i = .negated ↔
+      s = .negated ∨ i = .negated) :=
+  ⟨FactStatus.and_eq_established_iff s i, FactStatus.and_eq_negated_iff s i⟩
 
 /-- 第 71 条：商标工作人员玩忽职守、滥用职权、徇私舞弊或受贿牟利，构成犯罪追刑责，尚不构成犯罪依法给予处分。 -/
 @[legal_model] structure Art71OfficialLiabilityOutcome where

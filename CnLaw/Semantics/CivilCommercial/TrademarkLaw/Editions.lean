@@ -63,10 +63,13 @@ def v2019Edition : Edition.Version :=
    fun f => f.involvesTrademarkGovernanceOrRight.and f.implicatesQualityOrReputation⟩
 
 theorem art1_purpose_iff (f : LegislativeScopeFacts) :
-    withinLegislativePurpose.expected f = .established ↔
+    (withinLegislativePurpose.expected f = .established ↔
       f.involvesTrademarkGovernanceOrRight = .established ∧
-      f.implicatesQualityOrReputation = .established :=
-  FactStatus.and_eq_established_iff _ _
+      f.implicatesQualityOrReputation = .established) ∧
+    (withinLegislativePurpose.expected f = .negated ↔
+      f.involvesTrademarkGovernanceOrRight = .negated ∨
+      f.implicatesQualityOrReputation = .negated) :=
+  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _⟩
 
 theorem art1_purpose_outside_without_trademark (q : FactStatus) :
     withinLegislativePurpose.expected ⟨.negated, q⟩ = .negated := rfl
@@ -144,8 +147,9 @@ theorem art2_dispute_goes_to_review_board :
      applyingRegistration.or handlingOtherMatter⟩
 
 theorem art72_fee_iff (a b : FactStatus) :
-    feeObligation.expected a b = .established ↔ a = .established ∨ b = .established := by
-  cases a <;> cases b <;> decide
+    (feeObligation.expected a b = .established ↔ a = .established ∨ b = .established) ∧
+    (feeObligation.expected a b = .negated ↔ a = .negated ∧ b = .negated) :=
+  ⟨FactStatus.or_eq_established_iff a b, FactStatus.or_eq_negated_iff a b⟩
 
 theorem art72_neither_no_fee :
     feeObligation.expected .negated .negated = .negated := rfl

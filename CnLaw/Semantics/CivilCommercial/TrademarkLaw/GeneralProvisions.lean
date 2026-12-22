@@ -101,7 +101,9 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editi
      (approvedByOffice, collective, certification)⟩
 
 theorem art3_exclusive_right_requires_approval (a : FactStatus) (f : SpecialMarkFacts) :
-    (registeredMarkQualification.expected a f).1 = .established ↔ a = .established := Iff.rfl
+    ((registeredMarkQualification.expected a f).1 = .established ↔ a = .established) ∧
+    ((registeredMarkQualification.expected a f).1 = .negated ↔ a = .negated) :=
+  ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art3_certification_requires_external_use (a : FactStatus) (f : SpecialMarkFacts)
     (h : f.usedByExternalEntities = .negated) :
@@ -171,8 +173,13 @@ theorem art4_service_mark_parity (e b bf : FactStatus) :
      (FactStatus.ofBool (decide (2 ≤ applicantCount))).and allQualified⟩
 
 theorem art5_co_application_iff (n : Nat) (q : FactStatus) :
-    coApplicationAllowed.expected n q = .established ↔ 2 ≤ n ∧ q = .established := by
-  by_cases h : 2 ≤ n <;> simp [coApplicationAllowed, h, FactStatus.ofBool, FactStatus.and_eq_established_iff]
+    (coApplicationAllowed.expected n q = .established ↔ 2 ≤ n ∧ q = .established) ∧
+    (coApplicationAllowed.expected n q = .negated ↔ n < 2 ∨ q = .negated) := by
+  by_cases h : 2 ≤ n
+  · have hlt : ¬ n < 2 := Nat.not_lt.mpr h
+    cases q <;> simp [coApplicationAllowed, h, hlt, FactStatus.ofBool, FactStatus.and]
+  · have hlt : n < 2 := Nat.lt_of_not_ge h
+    cases q <;> simp [coApplicationAllowed, h, hlt, FactStatus.ofBool, FactStatus.and]
 
 theorem art5_single_applicant_not_co_application (q : FactStatus) :
     coApplicationAllowed.expected 1 q = .negated := rfl
@@ -229,8 +236,11 @@ theorem art6_approved_lifts_sale_bar (m : FactStatus) :
    fun f => ⟨f.actedInGoodFaith.not, f.meetsProductQuality.not, f.deceivesConsumers⟩⟩
 
 theorem art7_deception_triggers_admin_stop (f : GoodFaithAndQualityFacts) :
-    (art7Compliance.expected f).adminMustStopDeception = .established ↔
-      f.deceivesConsumers = .established := Iff.rfl
+    ((art7Compliance.expected f).adminMustStopDeception = .established ↔
+      f.deceivesConsumers = .established) ∧
+    ((art7Compliance.expected f).adminMustStopDeception = .negated ↔
+      f.deceivesConsumers = .negated) :=
+  ⟨Iff.rfl, Iff.rfl⟩
 
 /-! ## 第 8 条与第 9 条：可注册标志要素、显著性与注册标记权 -/
 
@@ -534,8 +544,10 @@ theorem art11_acquired_distinctiveness_cures_bar (a : FactStatus) :
      is3D.and (natureShape.or (techShape.or valueShape))⟩
 
 theorem art12_functional_shape_barred_iff (n t v : FactStatus) :
-    art12ShapeBarred.expected .established n t v = .established ↔
-      n = .established ∨ t = .established ∨ v = .established := by
+    (art12ShapeBarred.expected .established n t v = .established ↔
+      n = .established ∨ t = .established ∨ v = .established) ∧
+    (art12ShapeBarred.expected .established n t v = .negated ↔
+      n = .negated ∧ t = .negated ∧ v = .negated) := by
   cases n <;> cases t <;> cases v <;> decide
 
 /-- 第 10、11、12 条综合三轨结论：分别输出禁止使用、禁止注册。 -/
