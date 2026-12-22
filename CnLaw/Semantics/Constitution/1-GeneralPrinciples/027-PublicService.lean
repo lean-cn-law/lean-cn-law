@@ -405,16 +405,16 @@ private def sentences := article27.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition) == ["2018-03-11"]
 
-#guard accountableAdministration.model.expected.governance.effect == .duty
+#guard accountableAdministration.governance.effect == .duty
 #guard accountableAdministration.opposition == .purpose
-#guard serveAndAnswer.model.expected.service.activeStatus (.established, .established, .negated) == .established
-#guard serveAndAnswer.model.expected.service.activeStatus (.established, .negated, .established) == .established
+#guard serveAndAnswer.service.activeStatus (.established, .established, .negated) == .established
+#guard serveAndAnswer.service.activeStatus (.established, .negated, .established) == .established
 
 private def appointment := constitutionalOath.model.expected
-#guard appointment.oath.effect == .duty
-#guard appointment.oath.activeStatus (.negated, .established, .established) == .negated
-#guard appointment.oath.activeStatus (.established, .established, .established) == .established
-#guard appointment.oath.activeStatus (.established, .established, .negated) == .negated
+#guard constitutionalOath.oath.effect == .duty
+#guard constitutionalOath.oath.activeStatus (.negated, .established, .established) == .negated
+#guard constitutionalOath.oath.activeStatus (.established, .established, .established) == .established
+#guard constitutionalOath.oath.activeStatus (.established, .established, .negated) == .negated
 
 -- These are evidence-interface checks, not a registry for the separate oath decisions.
 -- The 2015 decision took effect on 2016-01-01, the constitutional paragraph

@@ -594,10 +594,10 @@ private def improvement := improveLiving.model.expected.improvement
 #guard improvement (.undetermined, .established, .established) == (.undetermined, .undetermined)
 
 private def security := establishSocialSecurity.model.expected
-#guard security.duty.effect == .duty
-#guard security.duty.activeStatus .established == .established
-#guard security.suitability .established .negated == .negated
-#guard security.suitability .established .undetermined == .undetermined
+#guard establishSocialSecurity.duty.effect == .duty
+#guard establishSocialSecurity.duty.activeStatus .established == .established
+#guard establishSocialSecurity.suitability .established .negated == .negated
+#guard establishSocialSecurity.suitability .established .undetermined == .undetermined
 
 private def policyResults (production : FactStatus) :=
   improveLiving.model.expected.policies .established improveLiving.state (fun id =>

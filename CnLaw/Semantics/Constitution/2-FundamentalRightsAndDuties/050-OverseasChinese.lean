@@ -120,7 +120,7 @@ open protectOverseas
 -- i_117 只有一项合并义务。分支的受益人、限定和取证范围由下文分别核验。
 private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 #guard national50.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national50.map (·.kind) == [protectOverseas.model.expected.abroadRule.effect.1]
+#guard national50.map (·.kind) == [protectOverseas.abroadRule.effect.1]
 #guard protectOverseas.model.expected.domesticRule.effect.1 == .duty
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)

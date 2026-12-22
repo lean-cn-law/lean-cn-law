@@ -28,10 +28,10 @@ private def natureRoles : Bool :=
     regime.id == m.regime.id && regime.id.key == "cn.constitution.peoplesDemocraticDictatorship" &&
     target == regime.id && basis.id == m.alliance.id &&
     basis.id.key == "cn.constitution.workerPeasantAlliance" &&
-    m.allianceComposition.subject == basis.id &&
-    m.allianceComposition.previous.left == basis.id && m.allianceComposition.next.left == basis.id &&
-    m.allianceComposition.previous.right.key == "cn.constitution.art1.worker" &&
-    m.allianceComposition.next.right.key == "cn.constitution.art1.peasant"
+    stateNature.allianceComposition.subject == basis.id &&
+    stateNature.allianceComposition.previous.left == basis.id && stateNature.allianceComposition.next.left == basis.id &&
+    stateNature.allianceComposition.previous.right.key == "cn.constitution.art1.worker" &&
+    stateNature.allianceComposition.next.right.key == "cn.constitution.art1.peasant"
 
 private def systemRoles : Bool :=
   let m := system.expected

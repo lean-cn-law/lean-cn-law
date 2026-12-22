@@ -31,7 +31,7 @@ formalized_article article39
               use_term protectListedOwnership.citizenTerm =>
                 model citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.model.expected.recognition =>
+                  defineCitizenship.recognition =>
                   { explanation := "公民身份沿用第三十三条，不等同于房屋所有权。" }
         | PART "的",
           { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term dwellingInviolable.citizenship }
@@ -106,7 +106,7 @@ formalized_article article39
               use_term protectListedOwnership.citizenTerm =>
                 model root_field targetCitizen :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.model.expected.recognition =>
+                  defineCitizenship.recognition =>
                   { explanation := "所核身份是住宅关联的公民，不是实施搜查或侵入的人。" }
           | PART "的",
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }

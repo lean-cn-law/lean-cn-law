@@ -34,8 +34,8 @@ def organs : Aspect second ObjectRef where
     if m.actor == first.expected.holder && m.statePower.key == "cn.constitution.statePower" &&
         powerOrgans.levelQuantifier == .universal &&
         m.exercise.actor == m.actor && m.exercise.action == m.action &&
-        m.exercise.target == m.statePower && m.exercise.channels == [m.npc, m.localCongress] &&
-        powerOrgans.identificationOf == (.definition, stateNature.subject.id, m.statePower, [m.npc, m.localCongress])
+        m.exercise.target == m.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
+        powerOrgans.identificationOf == (.definition, stateNature.subject.id, m.statePower, [powerOrgans.npc, powerOrgans.localCongress])
     then m.exercise.channels else []
   mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
     ("地方各级人民代表大会",[.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }

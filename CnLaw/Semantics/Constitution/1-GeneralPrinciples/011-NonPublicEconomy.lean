@@ -303,26 +303,26 @@ formalized_article article11
       source 11 "2" retained_from .amended1999
       ({ conclusion := "保护当版所列经济的合法权利和利益。",
          scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。",
-         value := do
-           guard (individualCharacter == individualSupplement.individualCharacter)
-           guard (privateEconomy.all fun x => x.2 == permitPrivateEconomy.privateCharacter)
-           guard (other.all fun x => x.2 == marketComponent.nonPublicCharacter)
-           let (individual, privateOwner, otherOwner) := owners.subject
-           let rule := protection privateOwner.isSome otherOwner.isSome
-           return (rule, fun (inScope : FactStatus) (actor : ObjectId)
-               (classify : ObjectId → FactStatus) (legal : ObjectId → ObjectId → FactStatus) =>
-             lawfulObjects.property.map fun target =>
-               (rule.effect, target,
-                 rule.activeStatus
-                   (if actor == state then inScope else .negated,
-                    classify individual,
-                    privateOwner.elim .negated classify,
-                    otherOwner.elim .negated classify,
-                    legal lawfulObjects.subject target))) })
+         value := protectedInterests.map (fun evaluate => evaluate state) })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
-    | VERB  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
+    | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
+        (do
+          guard (individualCharacter == individualSupplement.individualCharacter)
+          guard (privateEconomy.all fun (x : ObjectId × ObjectId) => x.2 == permitPrivateEconomy.privateCharacter)
+          guard (other.all fun (x : ObjectId × ObjectId) => x.2 == marketComponent.nonPublicCharacter)
+          let (individual, privateOwner, otherOwner) := owners.subject
+          let rule := protection privateOwner.isSome otherOwner.isSome
+          return fun (holder : ObjectId) =>
+            (rule, fun (inScope : FactStatus) (actor : ObjectId)
+                (classify : ObjectId → FactStatus) (legal : ObjectId → ObjectId → FactStatus) =>
+              lawfulObjects.property.map fun target =>
+                (rule.effect, target,
+                  rule.activeStatus
+                    (if actor == holder then inScope else .negated,
+                     classify individual, privateOwner.elim .negated classify,
+                     otherOwner.elim .negated classify, legal lawfulObjects.subject target))) : Option _)
       | VERB "保护" =>
           model protection :
             (Bool → Bool → CnLaw.RulePair.Rule

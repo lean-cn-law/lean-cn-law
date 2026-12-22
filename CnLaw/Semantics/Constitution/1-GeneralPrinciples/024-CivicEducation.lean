@@ -191,29 +191,27 @@ formalized_article article24
     -- AI 层级原文：句子｜国家提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想。
       ({ conclusion := "国家提倡公德、开展教育并反对腐朽思想；2018 年在同一句增列核心价值观的倡导。"
          scopeNote := "在人民中就近限定第一组教育；第二组独立取证。反对思想不直接设定个人禁令或制裁。"
-         value := do
-           let values := advocacy.map Prod.fst
-           let virtue := virtueScope civicVirtue virtues
-           let education := [(publicEducation, publicTopics), (materialistEducation, doctrines.map Prod.snd)]
-           let policies := fun (actor : ObjectId) =>
-             if actor == state then
-               values.toList.map (fun value => (NKind.purpose, value)) ++
-                 [(NKind.purpose, virtue.subject), (NKind.duty, publicEducation),
-                  (NKind.duty, materialistEducation), (opposition, corruptThought)]
-             else []
-           let assess := fun (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
-             if actor != state then [] else
-             advocacy.toList.map (fun (target, assess) => (NKind.purpose, target, assess evidence)) ++
-             virtue.property.map (fun (act, target) => (NKind.purpose, target, evidence promoteVirtue target act)) ++
-             publicTopics.map (fun topic => (NKind.duty, topic, teachPublic evidence topic)) ++
-             both (teachMaterialism evidence) doctrines ++
-             (objections corruptThought).map (fun item =>
-               (opposition, item.property, evidence item.subject item.property corrupt))
-           return (state, values, opposition, policies, education, assess) })
+         value := some (state, advocacy.map Prod.fst, opposition, policies state,
+           [(publicEducation, publicTopics), (materialistEducation, doctrines.map Prod.snd)], assess state) })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。" }
-    | VERB
+    | VERB model policies :=
+        (fun (holder : ObjectId) (actor : ObjectId) =>
+          if actor == holder then
+            (advocacy.map Prod.fst).toList.map (fun value => (NKind.purpose, value)) ++
+              [(NKind.purpose, virtue.subject), (NKind.duty, publicEducation),
+               (NKind.duty, materialistEducation), (opposition, corruptThought)]
+          else [])
+      model assess :=
+        (fun (holder : ObjectId) (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
+          if actor != holder then [] else
+          advocacy.toList.map (fun (target, assess) => (NKind.purpose, target, assess evidence)) ++
+          virtue.property.map (fun (act, target) => (NKind.purpose, target, evidence promoteVirtue target act)) ++
+          publicTopics.map (fun topic => (NKind.duty, topic, teachPublic evidence topic)) ++
+          both (teachMaterialism evidence) doctrines ++
+          (objections corruptThought).map (fun item =>
+            (opposition, item.property, evidence item.subject item.property corrupt)))
       -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
       | VERB retained_from .amended2018 model advocacy :=  -- AI 层级原文：动词短语｜倡导社会主义核心价值观，
           (coreValues, fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -232,7 +230,8 @@ formalized_article article24
               model coreValues : ObjectId := ⟨"cn.constitution.art24.coreValues"⟩ =>
                   { explanation := "2018 年增加的倡导对象，不是对之前各版的回填。" }
         | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德
+      | VERB .conj model virtue :=  -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德
+          (virtueScope civicVirtue virtues)
         | VERB "提倡" =>
             model promoteVirtue : ObjectId := ⟨"cn.constitution.art24.promoteCivicVirtue"⟩ =>
               { explanation := "只表示提倡，不施加处罚。" }

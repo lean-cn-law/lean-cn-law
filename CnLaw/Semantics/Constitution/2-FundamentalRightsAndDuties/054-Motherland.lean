@@ -147,7 +147,7 @@ private def national54 := CnLawNational.N.Constitution.S001.i_121.rules
 #guard (sentences.map (·.source.quotation)).eraseDups ==
   [String.intercalate "，" (national54.map (·.quote))]
 #guard national54.map (·.kind) ==
-  [safeguardHomeland.model.expected.positive.effect.1, safeguardHomeland.model.expected.negative.effect.1]
+  [safeguardHomeland.positive.effect.1, safeguardHomeland.model.expected.negative.effect.1]
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
   parts.contains ["中华人民共和国公民","有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为","。"] &&

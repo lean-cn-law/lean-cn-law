@@ -488,7 +488,7 @@ example (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactSta
     (protectInheritance.modelAt .amended1999).map (fun m => (m.expected.1 facts).2) =
       (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) := rfl
 
-private def acquisition := acquirePrivateProperty.model.expected.acquisition
+private def acquisition := acquirePrivateProperty.acquisition
 #guard acquirePrivateProperty.property == privatePropertyRight.model.expected.property
 #guard acquisition
   (.established, .established, .established, .established, .established, .established, .negated, .established)

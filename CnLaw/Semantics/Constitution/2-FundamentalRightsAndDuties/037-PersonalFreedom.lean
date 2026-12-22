@@ -39,7 +39,7 @@ formalized_article article37
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizenForFreedom :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.model.expected.recognition =>
+                  defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
         | PART "的",
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
@@ -85,7 +85,7 @@ formalized_article article37
           use_term protectListedOwnership.citizenTerm =>
             model root_field citizenForArrest :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              defineCitizenship.model.expected.recognition =>
+              defineCitizenship.recognition =>
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
@@ -245,7 +245,7 @@ formalized_article article37
                   use_term protectListedOwnership.citizenTerm =>
                     model root_field citizenForDeprivation :
                       (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                      defineCitizenship.model.expected.recognition =>
+                      defineCitizenship.recognition =>
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
@@ -322,7 +322,7 @@ formalized_article article37
                 use_term protectListedOwnership.citizenTerm =>
                   model root_field citizenForSearch :
                     (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                    defineCitizenship.model.expected.recognition =>
+                    defineCitizenship.recognition =>
                     { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }
@@ -489,7 +489,10 @@ private def firstSentence := personalFreedomInviolable.model.expected
 -- The act is the lexical object. Only the whole negative predicate asserts a right.
 #guard personalFreedomInviolable.infringement ==
   (⟨"action.infringe.personal-freedom"⟩ : CnLaw.Objects.ObjectId)
-#guard firstSentence.inviolability == NKind.right
+#guard personalFreedomInviolable.inviolability == NKind.right
+#guard personalFreedomInviolableHistory.rules.length == 6 &&
+  personalFreedomInviolableHistory.rules.all fun rule =>
+    rule.expected.entitlement.effect == (NKind.right, personalFreedomInviolable.personalFreedom)
 #guard firstSentence.personalFreedom ==
   (⟨"cn.constitution.art37.personalFreedom"⟩ : CnLaw.Objects.ObjectId)
 #guard firstSentence.entitlement.effect ==
@@ -727,13 +730,13 @@ private def missingArrestGrouping := removeConditionGrouping arrestProtection.sy
   | _ => false
 
 private def thirdSentence := prohibitDetentionAndSearch.model.expected
-#guard thirdSentence.personalFreedom == firstSentence.personalFreedom
+#guard prohibitDetentionAndSearch.personalFreedom == firstSentence.personalFreedom
 #guard thirdSentence.detentionModality == .prohibition
 #guard thirdSentence.searchModality == .prohibition
 #guard thirdSentence.freedomDeprivationBan.effect ==
-  (.prohibition, thirdSentence.personalFreedom)
+  (.prohibition, prohibitDetentionAndSearch.personalFreedom)
 #guard thirdSentence.bodySearchBan.effect ==
-  (.prohibition, thirdSentence.body)
+  (.prohibition, prohibitDetentionAndSearch.body)
 
 private def freedomBan := thirdSentence.freedomDeprivationBan
 #guard freedomBan.activeStatus

@@ -117,36 +117,43 @@ formalized_article article8
       ({ conclusion := "按版列举的农村合作经济属于社会主义劳动群众集体所有制经济。",
          scopeNote := "1993 年改写前置对象，1999 年分设经营体制条句；「等」不封闭合作形式。",
          value := do
-           let (named, coordinate) ← match earlyForms, householdForm, ruralRange.isSome with
-             | some (scope, listed, joinForms), none, false => do
-               guard (scope == ruralOperatingSystem.ruralScope)
-               pure (listed, joinForms)
-             | none, some (priorityOfContract, responsibility, joinForms), true => do
-               guard (priorityOfContract.subject ==
-                 (ruralOperatingSystem.operationHousehold, ruralCooperatives.outputLink,
-                   ruralOperatingSystem.contracting) &&
-                 priorityOfContract.property == ruralCooperatives.priority)
-               pure ([responsibility], joinForms)
-             | none, none, true => pure ([], List.concat)
-             | _, _, _ => none
            guard (socialistCharacter == stateNature.ideology &&
              ownersAsGroup == publicOwnershipFoundation.workersAsGroup &&
              collectiveCharacter == publicOwnershipFoundation.collectiveOwner &&
-             economicCategoryHead == publicOwnershipFoundation.economicDomain &&
-             ways == ruralCooperatives.ways && cooperationCharacter == ruralCooperatives.cooperationCharacter)
-           let qualified := formQualifier ways forms
-           let ownership := classifiedAs qualified.subject category
-           let subjects := coordinate named ownership.subject
-           guard (subjects == named ++ [ownership.subject])
-           guard (otherCooperatives.isSome == !ruralRange.isSome &&
-             otherCooperatives.all fun other => other named ownership.subject)
-           let qualifiedRows := ruralRange.map (fun distribute => distribute subjects)
-           guard (allForms == .universal && qualified.property == ways &&
-             qualifiedRows.all fun rows => rows.map (·.subject) == named ++ [forms] &&
-               rows.all (·.property == ruralCooperatives.ruralContext))
-           return (named, [production, supply, credit, consumption], ownership.subject,
-             ownership.property, openExamples, qualifiedRows.bind fun rows => rows.head?.map (·.property)) })
-    | NOUN  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
+             economicCategoryHead == publicOwnershipFoundation.economicDomain)
+           subjectRange (fun item => classifiedAs item category) })
+    | NOUN model subjectRange :=  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
+        (fun (classify : ObjectId → PropertyAttribution ObjectId ObjectId) => do
+          let (named, coordinate) ← match earlyForms, householdForm, ruralRange.isSome with
+            | some (scope, listed, joinForms), none, false => do
+              guard (scope == ruralOperatingSystem.ruralScope)
+              pure (listed, joinForms)
+            | none, some (priorityOfContract, responsibility, joinForms), true => do
+              guard (priorityOfContract.subject ==
+                (ruralOperatingSystem.operationHousehold, ruralCooperatives.outputLink,
+                  ruralOperatingSystem.contracting) &&
+                priorityOfContract.property == ruralCooperatives.priority)
+              pure ([responsibility], joinForms)
+            | none, none, true => pure ([], List.concat)
+            | _, _, _ => none
+          guard (ways == ruralCooperatives.ways && cooperationCharacter == ruralCooperatives.cooperationCharacter)
+          let qualified := formQualifier ways forms
+          let ownership := classify qualified.subject
+          let subjects := coordinate named ownership.subject
+          guard (subjects == named ++ [ownership.subject])
+          guard (otherCooperatives.isSome == !ruralRange.isSome &&
+            otherCooperatives.all fun (other : List ObjectId → ObjectId → Bool) =>
+              other named ownership.subject)
+          guard (allForms == LegalModel.ScopeQuantifier.universal && qualified.property == ways)
+          let scope ← match ruralRange with
+            | none => some none
+            | some distribute => do
+              let rows : List (PropertyAttribution ObjectId ObjectId) := distribute subjects
+              guard (rows.map PropertyAttribution.subject == named ++ [forms] &&
+                rows.all (fun row => PropertyAttribution.property row == ruralCooperatives.ruralContext))
+              pure (rows.head?.map PropertyAttribution.property)
+          return (named, [production, supply, credit, consumption], ownership.subject,
+            ownership.property, openExamples, scope))
       | ADP .adjunction retained_from .amended1993 model ruralRange := (qualifyRange (withinArea ruralContext))
         -- AI 层级原文：介词短语·修饰｜农村中的
         | NOUN "农村" =>

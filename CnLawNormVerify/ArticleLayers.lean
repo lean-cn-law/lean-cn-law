@@ -199,13 +199,15 @@ private partial def suppressedDeprecations (f : FileMap) (s : Syntax) : List Jso
     s.getArgs.toList.flatMap (suppressedDeprecations f)
 
 private partial def usesLet (s : Syntax) : Bool :=
-  s.isOfKind `Lean.Parser.Term.let || s.getArgs.any usesLet
+  [`Lean.Parser.Term.let, `Lean.Parser.Term.doLet, `Lean.Parser.Term.doLetArrow, `Lean.Parser.Term.doLetElse,
+   `Lean.Parser.Term.doLetExpr, `Lean.Parser.Term.doLetRec, `Lean.Parser.Term.doLetMetaExpr].contains
+    s.getKind || s.getArgs.any usesLet
 
 private partial def manualSentenceValues (f : FileMap) (s : Syntax) : List Json :=
   if s.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel then
-    match (⟨s[6]⟩ : TSyntax `term) with
-    | `(($body:term)) => scan body.raw
-    | _ => scan s[6]
+    scan s[6]
+  else if s.isOfKind `CnLaw.Syntax.articleInheritedSourceModel then
+    scan s[5]
   else s.getArgs.toList.flatMap (manualSentenceValues f)
 where
   scan (s : Syntax) : List Json :=

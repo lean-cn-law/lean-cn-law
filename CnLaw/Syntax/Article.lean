@@ -4946,7 +4946,7 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
   return if count == 1 then some result else none
 
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
-    (termScope : Option (TSyntax `term))
+    (termScope : Option (TSyntax `term)) (inputs : NameSet)
     (initial : Array (TSyntax `command)) :
     MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array (TSyntax `command)) := do
   let explicit := words.filter (·.role.isSome)
@@ -4963,7 +4963,10 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   let model := mkIdentFrom mapping (mapping.getId.str "model")
   let shape := mkIdentFrom mapping (model.getId.str "Shape")
   let timeParam := mkIdentFrom mapping `Instant
-  let indexed := roots.any temporalRoot
+  -- A prerequisite still participates in scheduling and term resolution.
+  -- These operations do not require returning it as a separate result.
+  let outputs := roots.filter fun node => !inputs.contains node.name.getId || node.field.isSome
+  let indexed := outputs.any temporalRoot
   let mut commands := initial
   let mut boundWords : NameSet := {}
   let mut fields : Array Syntax := #[]
@@ -4984,7 +4987,7 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     if let some scope := termScope then
       if let some exported := node.exportedTerm then
         commands := commands.push (← exportedWordDeclaration words mapping.getId node exported scope)
-  for node in roots do
+  for node in outputs do
     let (slot, bound, nodeType) := (node.name, node.bound, node.type)
     let (fieldType, fieldValue) ← if temporalRoot node then
       pure (← `(composedFieldAt $bound $timeParam), ← `($bound $timeParam))
@@ -5035,7 +5038,7 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
 Reads from downstream queries must not promote private computations
 (particularly those that depend on the completed syntax tree). -/
 private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) :
-    MacroM Syntax := do
+    StateT NameSet MacroM Syntax := do
   let `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $chain:term) :=
     (⟨stx⟩ : TSyntax ``Lean.Parser.Term.structInstField) | return stx
   unless key.getId == `formalization do return stx
@@ -5047,6 +5050,8 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
     unless reads.contains (mapping ++ id.getId) do return part
     unless rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel ||
         (rest.raw.isIdent && rest.raw.getId == node.getId) do return part
+    unless reads.contains ((mapping.str "model").str "expected" ++ id.getId) do
+      modify fun names => names.insert id.getId
     return (← `(model root_field $id:ident $[: $ty:term]? := $value => $rest)).raw
   if body == chain.raw then return stx
   return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
@@ -5110,8 +5115,11 @@ macro_rules
       -- dependency. Stop at the first unchanged tree, including cycles.
       let mut withDependencies := item.raw
       let mut requested := reads[idx]!
+      let mut inputs : NameSet := {}
       repeat
-        let next ← withDependencies.rewriteBottomUpM (inferPhraseFields item.raw[2].getId requested)
+        let (next, names) ← (withDependencies.rewriteBottomUpM
+          (inferPhraseFields item.raw[2].getId requested)).run inputs
+        inputs := names
         if next == withDependencies then break
         withDependencies := next
         requested := articleReads {} withDependencies
@@ -5464,7 +5472,7 @@ macro_rules
           def $names : CnLaw.Organization.IdentityNames $model :=
             ⟨[$(org.spelling)], by decide, by decide, by decide, false, []⟩))
       let (base, model, shape, boundWords, withModel) ←
-        compileSentenceModel mapping ⟨reading.raw⟩ words termScope commands
+        compileSentenceModel mapping ⟨reading.raw⟩ words termScope inputs commands
       commands := withModel
       for word in words do
         let slot := word.name

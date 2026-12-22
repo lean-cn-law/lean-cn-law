@@ -21,19 +21,16 @@ formalized_article article15
   | S establishSystem source 15 "1"  -- AI 层级原文：句子｜国家在社会主义公有制基础上实行计划经济。
       ({ conclusion := "国家实行当版规定的经济体制。",
          scopeNote := "旧版计划经济的制度基础不能自动套用于 1993 年的新句。",
-         value := do
-           let [(system, domain, qualifier)] := [oldSystem, newSystem].reduceOption | none
-           guard (foundation.isSome == oldSystem.isSome)
-           guard (domain == publicOwnershipFoundation.economicDomain &&
-             implement == establishSystem.implement)
-           match foundation with
-           | some (ownership, ideology, relation) =>
+         value := match foundation, oldSystem, newSystem with
+           | some (ownership, ideology, relation), some (system, domain, none), none => do
              guard (ideology == stateNature.ideology && relation == establishSystem.institutionalBasis &&
-               qualifier.isNone)
+               domain == publicOwnershipFoundation.economicDomain && implement == establishSystem.implement)
              return (state, system, some ownership)
-           | none =>
-             guard (qualifier == some stateNature.ideology)
-             return (state, system, none) })
+           | none, none, some (system, domain, some qualifier) => do
+             guard (qualifier == stateNature.ideology && domain == publicOwnershipFoundation.economicDomain &&
+               implement == establishSystem.implement)
+             return (state, system, none)
+           | _, _, _ => none })
     | NOUN "国家" => model state := stateNature.subject.id => { explanation := "历版共用的规范主体。" }
     | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
       -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
@@ -361,7 +358,7 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
   m.expected.2.1 == establishSystem.market && m.expected.2.2.isNone)
 #guard establishSystem.planned != establishSystem.market
 #guard coordinateWithPlanning.model.expected.planningBalance != coordinateWithPlanning.model.expected.marketAid
-#guard regulateEconomy.model.expected.duty.effect == .duty
+#guard regulateEconomy.duty.effect == .duty
 
 #guard (prohibitDisorder.modelAt .amended1988).any (fun m =>
   m.expected.1.activeStatus (.established, .undetermined, .established, .negated, .negated, .established)

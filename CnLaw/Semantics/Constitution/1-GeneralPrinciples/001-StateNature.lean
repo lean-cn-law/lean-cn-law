@@ -792,7 +792,7 @@ example : ((stateNature.components.filter fun word =>
     [.term stateNature.workerClassHead, .term stateNature.allianceHead] := rfl
 
 example (t : Type) :
-    (stateNature.model t).expected.allianceComposition.subject =
+    stateNature.allianceComposition.subject =
       (stateNature.foundationRef.project t).2.id := rfl
 example : stateNature.allianceComposition.previous.right = stateNature.workerStatus := rfl
 example : stateNature.allianceComposition.next.right = stateNature.peasantStatus := rfl

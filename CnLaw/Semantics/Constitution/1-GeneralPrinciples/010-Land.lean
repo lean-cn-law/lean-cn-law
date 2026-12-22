@@ -236,19 +236,7 @@ formalized_article article10
          scopeNote := "2004 年版起须给予补偿；不从本款推断具体主管机关、程序完成或补偿数额。",
          value := do
            guard (power == .power && targetsLand land)
-           let (modes, duty) ← match singleMode, compensatedModes with
-             | some mode, none => some (mode, none)
-             | none, some (both, payment) => some (both, some payment)
-             | _, _ => none
-           return fun (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) =>
-             match facts with
-             | (scope, need, basis, take, use, occurred) =>
-               exercise acquisitionPurpose governedBy modes duty scope need basis occurred
-                 (fun id => if id == acquireLand.earlierRequisition then use
-                   else if id == acquireLand.taking then take else .undetermined)
-                 (fun act target required =>
-                   if act == acquireLand.provideCompensation && target == acquireLand.compensation
-                   then required else .undetermined) })
+           selectedExercise acquisitionPurpose governedBy })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "本款的权力主体，不等同于已确定具体执行机关。" }
@@ -298,7 +286,21 @@ formalized_article article10
         | NOUN "土地" =>
             use_term urbanLand.landTerm as land =>
               { explanation := "征收或征用的客体是土地，不把客体身份本身当成权力依据。" }
-      | VERB  -- AI 层级原文：动词短语｜实行征用
+      | VERB model selectedExercise :=  -- AI 层级原文：动词短语｜实行征用
+          (fun purpose basisRule => do
+            let (modes, duty) ← match singleMode, compensatedModes with
+              | some mode, none => some (mode, none)
+              | none, some (both, payment) => some (both, some payment)
+              | _, _ => none
+            return fun (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) =>
+              match facts with
+              | (scope, need, basis, take, use, occurred) =>
+                exercise purpose basisRule modes duty scope need basis occurred
+                  (fun id => if id == acquireLand.earlierRequisition then use
+                    else if id == acquireLand.taking then take else .undetermined)
+                  (fun act target required =>
+                    if act == acquireLand.provideCompensation && target == acquireLand.compensation
+                    then required else .undetermined))
         | VERB "实行" =>
             model exercise :
               ((FactStatus → FactStatus → FactStatus) → (FactStatus → FactStatus → FactStatus) →

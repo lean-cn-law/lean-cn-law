@@ -267,22 +267,22 @@ private def sentences := article32.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def territorial := protectAndComply.model.expected
-#guard territorial.protection.effect == .right
-#guard territorial.compliance.effect == .duty
-#guard territorial.protection.activeStatus (.established, .established, .established, .undetermined)
+#guard protectAndComply.protection.effect == .right
+#guard protectAndComply.compliance.effect == .duty
+#guard protectAndComply.protection.activeStatus (.established, .established, .established, .undetermined)
   == .undetermined
-#guard territorial.compliance.activeStatus (.established, .established, .established) == .established
-#guard territorial.protection.activeStatus (.established, .established, .negated, .established) == .negated
-#guard territorial.compliance.activeStatus (.established, .established, .undetermined) == .undetermined
+#guard protectAndComply.compliance.activeStatus (.established, .established, .established) == .established
+#guard protectAndComply.protection.activeStatus (.established, .established, .negated, .established) == .negated
+#guard protectAndComply.compliance.activeStatus (.established, .established, .undetermined) == .undetermined
 
 private def decision := asylum.model.expected
-#guard decision.grant.effect == .permission
-#guard decision.grant.activeStatus (.established, .established, .established, .established) == .established
-#guard decision.grant.activeStatus (.established, .established, .negated, .established) == .negated
-#guard decision.grant.activeStatus (.established, .established, .established, .undetermined) == .undetermined
-#guard decision.conferred (.established, .undetermined) == .undetermined
-#guard decision.conferred (.established, .negated) == .negated
-#guard decision.conferred (.established, .established) == .established
+#guard asylum.grant.effect == .permission
+#guard asylum.grant.activeStatus (.established, .established, .established, .established) == .established
+#guard asylum.grant.activeStatus (.established, .established, .negated, .established) == .negated
+#guard asylum.grant.activeStatus (.established, .established, .established, .undetermined) == .undetermined
+#guard asylum.conferred (.established, .undetermined) == .undetermined
+#guard asylum.conferred (.established, .negated) == .negated
+#guard asylum.conferred (.established, .established) == .established
 
 open CnLaw.Objects
 
@@ -301,11 +301,11 @@ private def compliance := territorial.complianceFor
 #guard compliance protectAndComply.complianceLaw
   (fun key => if key == protectAndComply.complianceTerritory then .undetermined else .established) == .undetermined
 
-#guard decision.grantFor asylum.state .established (fun key =>
+#guard asylum.grantFor asylum.state .established (fun key =>
   if key == asylum.politicalGround then .undetermined else .established) == .undetermined
-#guard decision.grantFor asylum.state .established (fun key =>
+#guard asylum.grantFor asylum.state .established (fun key =>
   if key == protectAndComply.territory then .negated else .established) == .established
-#guard decision.grantFor ⟨"other"⟩ .established (fun _ => .established) == .negated
+#guard asylum.grantFor ⟨"other"⟩ .established (fun _ => .established) == .negated
 #guard decision.conferredFor asylum.state .established (fun key =>
   if key == asylum.decision then .undetermined else .established) == .undetermined
 

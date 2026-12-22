@@ -501,7 +501,7 @@ private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
 -- Existing Norm consumers and the syntax entry see the same organ identities.
 example : powerOrgans.identificationOf.2.2.2 = powerOrgans.organs := rfl
 example : powerOrgans.organs =
-    [powerOrgans.model.expected.npc, powerOrgans.model.expected.localCongress] := rfl
+    [powerOrgans.npc, powerOrgans.localCongress] := rfl
 
 -- The modifier can be reused independently of the institution it modifies.
 #guard powerOrgans.localLevels.1 == powerOrgans.localLevel
@@ -697,9 +697,9 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   guard (Tree.tokens stop == ["。"])
   let m := organs.expected
   guard (m.actor == principle.expected.holder && m.action.key == "cn.constitution.art2.exerciseStatePower" &&
-    m.statePower.key == "cn.constitution.statePower" && m.npc == .organization npcOrgId &&
-    m.localCongress == .organizationType localCongressType && powerOrgans.levelQuantifier == .universal &&
-    powerOrgans.identificationOf == (kind, stateNature.subject.id, m.statePower, [m.npc, m.localCongress]))
+    m.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .organization npcOrgId &&
+    powerOrgans.localCongress == .organizationType localCongressType && powerOrgans.levelQuantifier == .universal &&
+    powerOrgans.identificationOf == (kind, stateNature.subject.id, m.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
   let [_, link, _] := object.children | none
   guard (Tree.tokens link == ["和"])
   return { kind, who := String.join (Tree.tokens subject), quote := s.source.quotation
@@ -772,7 +772,7 @@ private def sharedExerciseFields (r : Norm) : Bool := Id.run do
   return r.kind == .power && r.who == String.join (Tree.tokens organsPhrase) &&
     r.what == String.join (Tree.tokens action ++ Tree.tokens power) && r.quote == s.source.quotation &&
     r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.«when».isEmpty && r.amt.isEmpty &&
-    r.refs.isEmpty && m.exercise.channels == [m.npc, m.localCongress] &&
+    r.refs.isEmpty && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
     m.exercise.channels.all (m.exercise.matchesRoles principle.expected.holder m.action m.statePower)
 
 #guard match align snapshot [article2.reviewProjection] organs.reading.source with
@@ -835,8 +835,8 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
   let m := organs.expected
   let route := m.exercise
   [{ route with actor := ⟨"case.individual"⟩ },
-   { route with channels := [m.npc, .organization stateCouncilOrgId] },
-   { route with channels := [m.npc] }].all fun wrong =>
+   { route with channels := [powerOrgans.npc, .organization stateCouncilOrgId] },
+   { route with channels := [powerOrgans.npc] }].all fun wrong =>
     let invalid := { organs with expected := { m with exercise := wrong } }
     (CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organs.select invalid.expected).isEmpty &&
     (CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.exercise.select invalid.expected).isEmpty
@@ -874,9 +874,9 @@ private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
 
 #guard
   let m := organs.expected
-  !powerOrgans.exerciseThrough individual m.action m.statePower m.npc &&
-  !powerOrgans.exerciseThrough m.actor management.expected.action m.statePower m.npc &&
-  !powerOrgans.exerciseThrough m.actor m.action principle.expected.power m.npc &&
+  !powerOrgans.exerciseThrough individual m.action m.statePower powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.actor management.expected.action m.statePower powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.actor m.action principle.expected.power powerOrgans.npc &&
   !powerOrgans.exerciseThrough m.actor m.action m.statePower (.organization stateCouncilOrgId)
 
 -- The third record includes the means in what, not as an independent cond entry.

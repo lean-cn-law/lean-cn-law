@@ -32,7 +32,7 @@ formalized_article article38
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.model.expected.recognition =>
+                  defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
         | PART "的", { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
       | NOUN export_term personalityDignityTerm  -- AI 层级原文：名词短语｜人格尊严
@@ -95,7 +95,7 @@ formalized_article article38
             use_term protectListedOwnership.citizenTerm =>
               model targetCitizenship :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                defineCitizenship.model.expected.recognition =>
+                defineCitizenship.recognition =>
                 { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。" }
       | VERB "进行" =>
           model directedConduct : (FactStatus → FactStatus → FactStatus) :=

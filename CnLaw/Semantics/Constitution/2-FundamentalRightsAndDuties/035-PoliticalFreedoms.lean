@@ -120,7 +120,7 @@ private def sentences := article35.reviewProjection.sentences
 #guard sentences.all (fun row =>
   row.source.quotation == "中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。")
 
-private def freedomRule := politicalFreedoms.model.expected.entitlement
+private def freedomRule := politicalFreedoms.entitlement
 #guard freedomRule.activeStatus (.established, .established) == .established
 #guard freedomRule.activeStatus (.established, .negated) == .negated
 #guard freedomRule.activeStatus (.negated, .established) == .negated

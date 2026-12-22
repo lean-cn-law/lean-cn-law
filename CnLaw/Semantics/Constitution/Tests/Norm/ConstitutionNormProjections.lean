@@ -131,7 +131,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
             what := "实行区域自治，设立自治机关，行使自治权", quote := territory.quotation } : CnLaw.Norm) &&
     m.settlement.participants false == m.place &&
     m.exerciseByRole.any fun role =>
-      role.participants true == .inl m.organRole && role.participants false == .inr m.autonomyPower
+      role.participants true == .inl regionalAutonomy.organRole && role.participants false == .inr regionalAutonomy.autonomyPower
   | _ => false
 
 private def firstFive : List Result := [.agrees, .agrees, .unavailable, .agrees, .unavailable]
@@ -461,7 +461,7 @@ private def article19Records := (source.items.filter fun row =>
 #guard article19Records.map (·.2.cond) == [[], [], [], ["依照法律规定"], []]
 -- Extraction calls the encouragement a permission. The typed model preserves
 -- the state's support and the legal-basis condition without granting a license.
-#guard CnLaw.Semantics.Constitution.Education.encourageSocialEducation.model.expected.support.effect == .purpose
+#guard CnLaw.Semantics.Constitution.Education.encourageSocialEducation.support.effect == .purpose
 
 open CnLaw.Semantics.Constitution.ScienceAndTechnology in
 private def article20Texts :=

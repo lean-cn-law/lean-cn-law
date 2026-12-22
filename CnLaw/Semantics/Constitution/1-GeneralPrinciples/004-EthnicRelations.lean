@@ -981,8 +981,8 @@ private theorem equalStandingRequiresMembership
 #guard constituentState.classifiedAreas ==
   [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
 #guard !(constituentState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
-#guard autonomy.organRole == autonomousOrganRole.expected
-#guard autonomy.establish != autonomy.autonomyPower
+#guard regionalAutonomy.organRole == autonomousOrganRole.expected
+#guard autonomy.establish != regionalAutonomy.autonomyPower
 #guard retained.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>
     let selected := regionalAutonomyHistory.rules.filter fun m => m.provision.edition == ref.key
@@ -992,8 +992,8 @@ private theorem equalStandingRequiresMembership
       m.settlement.participants false == m.place && m.settlement.property == m.concentration &&
       m.exerciseByRole.any fun role =>
         role.participants true == .inl autonomousOrganRole.expected &&
-        role.participants false == .inr m.autonomyPower && role.property == m.exercise &&
-        m.exercise != m.establish && m.autonomy != m.autonomyPower
+        role.participants false == .inr regionalAutonomy.autonomyPower && role.property == m.exercise &&
+        m.exercise != m.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
 
 -- The systematic reading of the omitted subject has a pinned Article 112
 -- classifier only for 2018. Earlier versions still have the Article 4 text.
@@ -1044,7 +1044,7 @@ private def event : ObjectId := ⟨"fixture.event"⟩
   | .requires (reading, area, kind, occurrence, link) =>
     reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
     kind == localGovernmentType && occurrence == event &&
-    link.participants true == .inl institution && link.participants false == .inr autonomy.autonomyPower &&
+    link.participants true == .inl institution && link.participants false == .inr regionalAutonomy.autonomyPower &&
     link.property == autonomy.exercise
   | _ => false
 #guard (request autonomousOrganRole.expected institution event).any fun result =>
@@ -1061,9 +1061,9 @@ example (org : TemporalOrganization) (e : ObjectId) :
 -- The territorial argument is a locus, not the organizational authority.
 #guard regionalAutonomy.autonomyAtPlace.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl autonomy.place, .inr (.inl autonomy.autonomy), autonomy.implement),
-   (.inl autonomy.place, .inr (.inr autonomy.organRole), autonomy.establish),
-   (.inl autonomy.place, .inr (.inl autonomy.autonomyPower), autonomy.exercise)]
+  [(.inl autonomy.place, .inr (.inl regionalAutonomy.autonomy), autonomy.implement),
+   (.inl autonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
+   (.inl autonomy.place, .inr (.inl regionalAutonomy.autonomyPower), autonomy.exercise)]
 
 #guard minorityDevelopment.assistance.participants true == .inl minorityDevelopment.state
 #guard minorityDevelopment.assistance.participants false == .inr minorityDevelopment.beneficiaries

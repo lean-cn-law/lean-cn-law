@@ -162,9 +162,9 @@ formalized_article phrasePaths retained_from .enacted2020 where
     | PUNCT "."
 
 example : routeParts.model.Shape :=
-  ⟨routeParts.startIdentity, routeParts.startKey, routeParts.endKey, routeParts.route⟩
+  ⟨routeParts.route⟩
 example : routeParts.model.expected.route = ((⟨"a"⟩, true), (⟨"b"⟩, true)) := rfl
-#guard routeParts.model.expected.startKey != routeParts.model.expected.endKey
+#guard routeParts.startKey != routeParts.endKey
 
 /-- error: the sentence needs a unique result or explicit root fields -/
 #guard_msgs in

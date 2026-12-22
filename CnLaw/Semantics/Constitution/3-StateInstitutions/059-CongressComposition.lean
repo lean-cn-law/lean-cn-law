@@ -33,17 +33,17 @@ formalized_article article59
          scopeNote := "本款列名不证明具体选举，也不排除其他法源的独立证据。",
          value := do
            guard (units.eraseDups.length == units.length)
-           let electedAt := fun (event person : ObjectId) (unit : ObjectRef)
-               (proof : ObjectId → ObjectId → ObjectRef → ObjectId →
-                 ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
-             (units.contains unit, proof event person unit elect deputy congress)
-           return (congress, units, compose, electedAt) })
+           return (congress, units, compose, electedAt congress) })
     | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
         { explanation := "复用第二条的全国人大。" }
     | VERB  -- AI 层级原文：动词短语｜由省、自治区、直辖市和军队选出的代表组成
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
         | ADP "由", { explanation := "引出组成人员。", value := .term composition.compose }
-        | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
+        | NOUN model electedAt :=  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
+            (fun (body : ObjectRef) (event person : ObjectId) (unit : ObjectRef)
+                (proof : ObjectId → ObjectId → ObjectRef → ObjectId →
+                  ObjectId → ObjectRef → FactStatus) =>
+              (units.contains unit, proof event person unit elect deputy body))
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
             | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
               | NOUN collect units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队

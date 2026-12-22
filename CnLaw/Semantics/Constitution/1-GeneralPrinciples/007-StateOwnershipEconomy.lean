@@ -19,14 +19,13 @@ formalized_article article7
   | S economicRole source 7 "1"  -- AI 层级原文：句子｜国营经济是社会主义全民所有制经济，是国民经济中的主导力量。
       ({ conclusion := "以版内表述说明全民所有制属性及其在国民经济中的主导地位。",
          scopeNote := "不推断国营、国有的跨法同义或主体资产的实际归属。",
-         value := do
-           let [(head, subject)] := [stateRunEconomyTerm, stateOwnedEconomyTerm].reduceOption | none
-           let [mode] := copula ++ apposition | none
-           guard (head == ownershipEconomyHead && allPeopleHolder == publicOwnershipFoundation.allPeopleOwner &&
-             socialist == stateNature.ideology && nationalScope == stateNature.subject.id)
-           guard (scopedForce.property.2 == leadingCharacter)
-           let relation := withinEconomy scopedForce.subject scopedForce.property.1 leadershipLink
-           return (subject, mode, ownership, (relation.subject, relation.property.1, relation.property.2)) })
+         value := match [stateRunEconomyTerm, stateOwnedEconomyTerm].reduceOption, copula ++ apposition with
+           | [(head, subject)], [mode] => do
+             guard (head == ownershipEconomyHead && allPeopleHolder == publicOwnershipFoundation.allPeopleOwner &&
+               socialist == stateNature.ideology && nationalScope == stateNature.subject.id)
+             guard (scopedForce.property.2 == leadingCharacter)
+             return (subject, mode, ownership, (leadership.subject, leadership.property.1, leadership.property.2))
+           | _, _ => none })
     | NOUN through .amended1988 export_term stateRunEconomyTerm  -- AI 层级原文：名词短语｜国营经济
       | ADJ "国营" .amod =>
           model stateRun : ObjectId := ⟨"cn.constitution.art7.stateRunEconomy"⟩ =>
@@ -71,7 +70,8 @@ formalized_article article7
             (ClauseTree.nativePhrase .NOUN .projection node.children).withDependency .appos
           else node }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜是国民经济中的主导力量
+    | VERB model leadership :=  -- AI 层级原文：动词短语｜是国民经济中的主导力量
+        (withinEconomy scopedForce.subject scopedForce.property.1 leadershipLink)
       | AUX "是" =>
           model leadershipLink : ObjectId := ⟨"cn.constitution.art7.hasLeadingRole"⟩ =>
               { explanation := "第二个「是」表达在国民经济中的主导地位，不是前面的所有制说明。" }
@@ -107,11 +107,7 @@ formalized_article article7
   | S protectEconomy source 7 "1"  -- AI 层级原文：句子｜国家保障国营经济的巩固和发展。
       ({ conclusion := "国家保障当版所指经济的巩固及发展。",
          scopeNote := "保障义务不指派具体机关或措施。",
-         value := do
-           let [(head, subject)] := [stateRunEconomyTerm, stateOwnedEconomyTerm].reduceOption | none
-           guard (head == publicOwnershipFoundation.economicDomain)
-           let aspects := protectedAspects subject both.1 both.2
-           return (state, aspects.subject, (aspects.property, guarantee)) })
+         value := aspects.map (fun scope => (state, scope.subject, (scope.property, guarantee))) })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "国家承担保障义务，不指定个案承担机构。" }
@@ -119,7 +115,13 @@ formalized_article article7
       | VERB "保障" =>
           model guarantee : NKind := .duty =>
               { explanation := "国家的保障义务，覆盖巩固和发展；不指定具体机关或措施。" }
-      | NOUN  -- AI 层级原文：名词短语｜国营经济的巩固和发展
+      | NOUN model aspects :=  -- AI 层级原文：名词短语｜国营经济的巩固和发展
+          (match [stateRunEconomyTerm, stateOwnedEconomyTerm].reduceOption with
+           | [(head, subject)] =>
+             if head == publicOwnershipFoundation.economicDomain then
+               some (protectedAspects subject both.1 both.2)
+             else none
+           | _ => none)
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营经济的
           | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm

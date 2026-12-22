@@ -181,7 +181,7 @@ private def sentences := article31.reviewProjection.sentences
 #guard specialRegionSystem npcOrgId .law .established == .established
 #guard specialRegionSystem npcOrgId .law .undetermined == .undetermined
 #guard specialRegionSystem ⟨"not-npc"⟩ .law .established == .negated
-#guard prescribeSpecialRegionSystem.model.expected.path (.established, .negated, .established) == .negated
+#guard prescribeSpecialRegionSystem.path (.established, .negated, .established) == .negated
 #guard directSubdivision .specialAdministrativeRegion .county .established == .undetermined
 
 -- The Article 95/96 models cite Article 31's formal source.

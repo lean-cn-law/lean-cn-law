@@ -331,16 +331,16 @@ private def sport := promoteSports.model.expected
 #guard promotePublicHealth.modernMedicine != promotePublicHealth.traditionalMedicine
 #guard promotePublicHealth.healthActivities != promoteSports.sportsActivities
 
-#guard health.support.effect == .purpose
-#guard health.support.activeStatus (.established, .established, .negated, .negated, .established)
+#guard promotePublicHealth.support.effect == .purpose
+#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .established)
   == .established
-#guard health.support.activeStatus (.established, .negated, .established, .negated, .established)
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .established, .negated, .established)
   == .established
-#guard health.support.activeStatus (.established, .negated, .negated, .established, .established)
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .established, .established)
   == .established
-#guard health.support.activeStatus (.established, .negated, .negated, .undetermined, .established)
+#guard promotePublicHealth.support.activeStatus (.established, .negated, .negated, .undetermined, .established)
   == .undetermined
-#guard health.support.activeStatus (.established, .established, .negated, .negated, .negated)
+#guard promotePublicHealth.support.activeStatus (.established, .established, .negated, .negated, .negated)
   == .negated
 
 private def facilities (category : ObjectId) (hosts : FactStatus) :=

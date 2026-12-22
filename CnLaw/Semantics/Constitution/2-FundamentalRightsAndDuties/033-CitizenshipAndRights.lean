@@ -287,20 +287,20 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDut
 #guard ((sentences.filter (·.legacyDeclarationKey == `respectHumanRights)).map (·.source.provision.edition))
   == ["2004-03-14", "2018-03-11"]
 
-#guard defineCitizenship.model.expected.recognition.effect == .definition
-#guard defineCitizenship.model.expected.recognition.activeStatus (.established, .established, .undetermined)
+#guard defineCitizenship.recognition.effect == .definition
+#guard defineCitizenship.recognition.activeStatus (.established, .established, .undetermined)
   == .undetermined
-#guard equalBeforeLaw.model.expected.equality.effect == .right
-#guard equalBeforeLaw.model.expected.equality.activeStatus (.established, .established) == .established
+#guard equalBeforeLaw.equality.effect == .right
+#guard equalBeforeLaw.equality.activeStatus (.established, .established) == .established
 
 #guard respectHumanRights.model.expected.protection.effect == .duty
 #guard respectHumanRights.model.expected.protection.activeStatus (.established, .established, .established, .negated)
   == .established
 #guard respectHumanRights.model.expected.protection.activeStatus (.established, .established, .negated, .established)
   == .established
-#guard rightsAndDuties.model.expected.right.activeStatus (.established, .established, .established)
+#guard rightsAndDuties.right.activeStatus (.established, .established, .established)
   == .established
-#guard rightsAndDuties.model.expected.duty.activeStatus (.established, .established, .undetermined)
+#guard rightsAndDuties.duty.activeStatus (.established, .established, .undetermined)
   == .undetermined
 
 open CnLaw.Objects

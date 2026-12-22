@@ -266,7 +266,7 @@ private def sentences := article34.reviewProjection.sentences
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 
-private def rightRule := votingAndCandidacy.model.expected.entitlement
+private def rightRule := votingAndCandidacy.entitlement
 #guard rightRule.effect ==
   (⟨"cn.constitution.rightToVote"⟩, ⟨"cn.constitution.rightToStandForElection"⟩)
 #guard rightRule.activeStatus (.established, .established, .established, .negated) == .established

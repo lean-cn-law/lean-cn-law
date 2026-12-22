@@ -285,12 +285,12 @@ private def sentences := article22.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def culture := developCulture.model.expected
-#guard culture.modality == .duty
-#guard culture.serviceGoals .established .established == .established
-#guard culture.serviceGoals .established .undetermined == .undetermined
+#guard developCulture.modality == .duty
+#guard developCulture.serviceGoals .established .established == .established
+#guard developCulture.serviceGoals .established .undetermined == .undetermined
 #guard [developCulture.library, developCulture.museum, developCulture.culturalCenter].eraseDups.length == 3
 
-private def heritage := protectHeritage.model.expected.protection
+private def heritage := protectHeritage.protection
 #guard heritage.effect == .duty
 #guard heritage.activeStatus (.established, .established, .negated, .negated) == .established
 #guard heritage.activeStatus (.established, .negated, .established, .negated) == .established

@@ -247,10 +247,10 @@ private def sentences := article12.reviewProjection.sentences
 #guard protectProperty.model.expected.dutyFor .established protectProperty.state
     (fun id => if id == inviolability.property then .undetermined else .negated)
   == (.undetermined, .duty, protectProperty.protection)
-#guard protectProperty.model.expected.rule.effect == .duty
-#guard protectProperty.model.expected.rule.activeStatus (.established, .undetermined) == .undetermined
+#guard protectProperty.rule.effect == .duty
+#guard protectProperty.rule.activeStatus (.established, .undetermined) == .undetermined
 
-private def rule := prohibitPropertyHarm.model.expected.rule
+private def rule := prohibitPropertyHarm.rule
 #guard rule.effect == .prohibition
 -- Either kind of property suffices, and so does either prohibited act.
 #guard rule.activeStatus (.established, .established, .negated, .established, .negated, .established, .negated)

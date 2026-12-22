@@ -453,7 +453,7 @@ private def sentences := article18.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
 
-private def permit := permitInvestment.model.expected.permit
+private def permit := permitInvestment.permit
 #guard permit.effect == .permission
 #guard permit.activeStatus
   (.established, .established, .negated, .negated, .established, .established,
@@ -471,12 +471,12 @@ private def permit := permitInvestment.model.expected.permit
   (.established, .established, .established, .negated, .negated, .established,
     .established, .negated, .negated, .negated, .negated) == .negated
 
-private def scope := entitiesComply.model.expected.scope
-private def protection := protectEntities.model.expected.protection
+private def scope := entitiesComply.scope
+private def protection := protectEntities.protection
 #guard scope (.established, .negated, .negated, .established) == .established
 #guard scope (.negated, .negated, .established, .established) == .negated
 #guard scope (.undetermined, .established, .negated, .negated) == .undetermined
-#guard entitiesComply.model.expected.rule.effect == .duty
+#guard entitiesComply.rule.effect == .duty
 #guard protection.effect == .right
 #guard protection.activeStatus (.established, (.established, .negated, .negated, .established), .established)
   == .established
