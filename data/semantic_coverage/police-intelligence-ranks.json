@@ -361,6 +361,12 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.GovernanceAndDuties",
+    "theorem": "CnLaw.Semantics.Administrative.NationalIntelligence.GovernanceAndDuties.art7_art23_subject_causation_and_target_matrix"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "8",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.GovernanceAndDuties",
     "theorem": "CnLaw.Semantics.Administrative.NationalIntelligence.GovernanceAndDuties.art8_legality_rights_iff"

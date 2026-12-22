@@ -360,24 +360,31 @@ theorem art6_staff_ethics_iff (c : Art6StaffEthicsCase) :
 
 /-! ## 第七条：公民和组织双项义务、国家保护及与第 23、29 条之跨条文对照 -/
 
-/-- 第 7 条及与第 23、29 条跨条文口径对照输入。 -/
+/-- 第 7 条及与第 23、29 条跨条文口径对照输入。
+- `isOrganizationOrCitizen`：第 7 条第 1 款义务主体（组织或中国公民）；
+- `isIndividualOrOrganization`：第 7 条第 2 款保护主体（个人——不限于中国公民——或组织），与第 1 款义务主体严格分立；
+- `threatenedTargetSelf` / `threatenedTargetCloseRelative`：第 23 条“本人或者近亲属”人身安全受到威胁的对象分项；
+- `threatCausedByAssistingIntelWork`：第 23 条威胁系“因协助国家情报工作”引发的因果要件（排除私人债务等无关纠纷）。 -/
 @[legal_model] structure Art7CitizenDutyCase where
   isOrganizationOrCitizen : FactStatus
+  isIndividualOrOrganization : FactStatus
   intelWorkIsLawful : FactStatus
   supportsAssistsCooperates : FactStatus
   knowsIntelWorkSecret : FactStatus
-  secretIsStateSecret : FactStatus       -- 对照第 29 条“与国家情报工作有关的国家秘密”
+  secretIsStateSecret : FactStatus              -- 对照第 29 条“与国家情报工作有关的国家秘密”
   leakedKnownSecret : FactStatus
-  hasArt12CooperationRel : FactStatus    -- 对照第 12 条与第 23 条“建立合作关系的人员”
-  personalSafetyThreatened : FactStatus  -- 对照第 23 条人身安全受威胁前提
+  hasArt12CooperationRel : FactStatus           -- 对照第 12 条与第 23 条“建立合作关系的人员”
+  threatenedTargetSelf : FactStatus             -- 对照第 23 条“本人”人身安全受威胁
+  threatenedTargetCloseRelative : FactStatus    -- 对照第 23 条“近亲属”人身安全受威胁
+  threatCausedByAssistingIntelWork : FactStatus -- 对照第 23 条“因协助国家情报工作”因果要件
 
 /-- 第 7 条本体及跨条文边界输出：
-- `mustSupportAssistCooperate`：第 7 条第 1 款前段依法支持协助配合义务；
-- `mustKeepIntelWorkSecret`：第 7 条第 1 款后段保守所知悉国家情报工作秘密义务；
-- `entitledToArt7GeneralProtection`：第 7 条第 2 款国家给予保护；
+- `mustSupportAssistCooperate`：第 7 条第 1 款前段依法支持协助配合义务（主体为组织和公民）；
+- `mustKeepIntelWorkSecret`：第 7 条第 1 款后段保守所知悉国家情报工作秘密义务（主体为组织和公民）；
+- `entitledToArt7GeneralProtection`：第 7 条第 2 款国家给予保护（主体为个人和组织，不限于中国公民）；
 - `art7SecretDutyBreached`：违反第 7 条第 1 款保密义务；
 - `art29StateSecretSanctionScope`：落入第 29 条“与国家情报工作有关的国家秘密”罚则客体；
-- `art23CooperatorRescueScope`：落入第 23 条合作人员人身保护营救明列主体范围。 -/
+- `art23CooperatorRescueScope`：落入第 23 条合作人员因协助国家情报工作致本人或近亲属人身安全受威胁之保护营救范围。 -/
 @[legal_model] structure Art7Result where
   mustSupportAssistCooperate : FactStatus
   mustKeepIntelWorkSecret : FactStatus
@@ -391,15 +398,17 @@ theorem art6_staff_ethics_iff (c : Art6StaffEthicsCase) :
 @[legal_model] def art7CitizenDutyAndProtection : LegalModel (Art7CitizenDutyCase → Art7Result) :=
   LegalModel.literal
     (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 7) "1" "任何组织和公民都应当依法支持、协助和配合国家情报工作，保守所知悉的国家情报工作秘密。")
-    "任何组织和公民负依法支持协助配合及保守所知悉国家情报工作秘密双项义务；国家对支持协助配合的个人和组织给予保护；同时显性对比第 7 条“国家情报工作秘密”与第 29 条“国家秘密”、第 7 条一般保护与第 23 条合作人员保护营救之范围差异。"
-    "跨条文差异仅客观呈现文本边界，供法学复核者区分立法有意分层与解释空白，不擅自扩张第 29 条行政拘留客体或第 23 条明列主体。"
+    "任何组织和公民负依法支持协助配合及保守所知悉国家情报工作秘密双项义务；国家对支持协助配合的个人（不限于中国公民）和组织给予保护；同时显性对比第 7 条“国家情报工作秘密”与第 29 条“国家秘密”、第 7 条一般保护与第 23 条合作人员因协助致本人或近亲属人身安全受威胁之保护营救范围差异。"
+    "第 7 条第 1 款义务主体（组织和公民）与第 2 款保护主体（个人和组织）严格分立，不因非中国公民而否定第 2 款保护；第 23 条对照项严格要求“因协助国家情报工作”因果关系与“本人或者近亲属”受威胁对象，无关私人纠纷不落入本条营救范围；跨条文差异仅客观呈现文本边界，供法学复核者区分立法有意分层与解释空白。"
     (fun c =>
       let supportDuty := c.isOrganizationOrCitizen.and c.intelWorkIsLawful
       let secretDuty := c.isOrganizationOrCitizen.and c.knowsIntelWorkSecret
-      let art7Prot := FactStatus.all [c.isOrganizationOrCitizen, c.intelWorkIsLawful, c.supportsAssistsCooperates]
+      let art7Prot := FactStatus.all [c.isIndividualOrOrganization, c.intelWorkIsLawful, c.supportsAssistsCooperates]
       let art7Breach := secretDuty.and c.leakedKnownSecret
       let art29Scope := art7Breach.and c.secretIsStateSecret
-      let art23Scope := FactStatus.all [art7Prot, c.hasArt12CooperationRel, c.personalSafetyThreatened]
+      let threatenedTarget := c.threatenedTargetSelf.or c.threatenedTargetCloseRelative
+      let art23Scope := FactStatus.all
+        [art7Prot, c.hasArt12CooperationRel, c.threatCausedByAssistingIntelWork, threatenedTarget]
       ⟨supportDuty, secretDuty, art7Prot, art7Breach, art29Scope, art23Scope⟩)
     (supporting :=
       [.related
@@ -407,13 +416,13 @@ theorem art6_staff_ethics_iff (c : Art6StaffEthicsCase) :
         "第二款确立国家对支持、协助和配合国家情报工作的个人和组织给予保护的原则。",
        .related
         (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 23) "1" "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当采取必要措施，予以保护、营救。")
-        "第 23 条人身安全保护营救明列工作人员及建立合作关系的人员及其近亲属。",
+        "第 23 条人身安全保护营救明列工作人员及建立合作关系的人员，且限定因协助国家情报工作致本人或者近亲属人身安全受威胁。",
        .related
         (SourceText.inEdition ⟨"cn_04_065", "2018-04-27"⟩ (.ordinary 29) "1" "泄露与国家情报工作有关的国家秘密的，由国家情报工作机构建议相关单位给予处分或者由国家安全机关、公安机关处警告或者十五日以下拘留；构成犯罪的，依法追究刑事责任。")
         "第 29 条行政拘留/警告罚则客体限定为“与国家情报工作有关的国家秘密”。"])
-    (externalFacts := ["组织或公民主体、情报工作依法性、支持协助配合事实、知悉与泄露秘密事实、秘密是否属法定国家秘密、是否建立第 12 条合作关系及人身安全威胁事实。"])
+    (externalFacts := ["组织或公民主体（第1款）、个人或组织主体（第2款）、情报工作依法性、支持协助配合事实、知悉与泄露秘密事实、秘密是否属法定国家秘密、是否建立第 12 条合作关系、本人或近亲属人身安全受威胁事实及该威胁是否因协助国家情报工作引发。"])
 
-/-- 第 7 条全六字段普遍充要与否定保真定理。 -/
+/-- 第 7 条全六字段普遍充要与否定保真定理（分离第 1 款义务主体与第 2 款保护主体，并纳入第 23 条因果及本人/近亲属对象要件）。 -/
 theorem art7_duties_and_boundaries_iff (c : Art7CitizenDutyCase) :
     ((art7CitizenDutyAndProtection.expected c).mustSupportAssistCooperate = .established ↔
       c.isOrganizationOrCitizen = .established ∧ c.intelWorkIsLawful = .established) ∧
@@ -424,10 +433,10 @@ theorem art7_duties_and_boundaries_iff (c : Art7CitizenDutyCase) :
     ((art7CitizenDutyAndProtection.expected c).mustKeepIntelWorkSecret = .negated ↔
       c.isOrganizationOrCitizen = .negated ∨ c.knowsIntelWorkSecret = .negated) ∧
     ((art7CitizenDutyAndProtection.expected c).entitledToArt7GeneralProtection = .established ↔
-      c.isOrganizationOrCitizen = .established ∧ c.intelWorkIsLawful = .established ∧
+      c.isIndividualOrOrganization = .established ∧ c.intelWorkIsLawful = .established ∧
       c.supportsAssistsCooperates = .established) ∧
     ((art7CitizenDutyAndProtection.expected c).entitledToArt7GeneralProtection = .negated ↔
-      c.isOrganizationOrCitizen = .negated ∨ c.intelWorkIsLawful = .negated ∨
+      c.isIndividualOrOrganization = .negated ∨ c.intelWorkIsLawful = .negated ∨
       c.supportsAssistsCooperates = .negated) ∧
     ((art7CitizenDutyAndProtection.expected c).art7SecretDutyBreached = .established ↔
       c.isOrganizationOrCitizen = .established ∧ c.knowsIntelWorkSecret = .established ∧
@@ -443,10 +452,14 @@ theorem art7_duties_and_boundaries_iff (c : Art7CitizenDutyCase) :
       c.secretIsStateSecret = .negated) ∧
     ((art7CitizenDutyAndProtection.expected c).art23CooperatorRescueScope = .established ↔
       (art7CitizenDutyAndProtection.expected c).entitledToArt7GeneralProtection = .established ∧
-      c.hasArt12CooperationRel = .established ∧ c.personalSafetyThreatened = .established) ∧
+      c.hasArt12CooperationRel = .established ∧
+      c.threatCausedByAssistingIntelWork = .established ∧
+      (c.threatenedTargetSelf = .established ∨ c.threatenedTargetCloseRelative = .established)) ∧
     ((art7CitizenDutyAndProtection.expected c).art23CooperatorRescueScope = .negated ↔
       (art7CitizenDutyAndProtection.expected c).entitledToArt7GeneralProtection = .negated ∨
-      c.hasArt12CooperationRel = .negated ∨ c.personalSafetyThreatened = .negated) := by
+      c.hasArt12CooperationRel = .negated ∨
+      c.threatCausedByAssistingIntelWork = .negated ∨
+      (c.threatenedTargetSelf = .negated ∧ c.threatenedTargetCloseRelative = .negated)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [art7CitizenDutyAndProtection, LegalModel.literal, fs_and_est]
   · simp [art7CitizenDutyAndProtection, LegalModel.literal, fs_and_neg]
@@ -458,8 +471,8 @@ theorem art7_duties_and_boundaries_iff (c : Art7CitizenDutyCase) :
   · simp [art7CitizenDutyAndProtection, LegalModel.literal, fs_and_neg, or_assoc]
   · simp [art7CitizenDutyAndProtection, LegalModel.literal, fs_and_est]
   · simp [art7CitizenDutyAndProtection, LegalModel.literal, fs_and_neg]
-  · simp [art7CitizenDutyAndProtection, LegalModel.literal, FactStatus.all_eq_established_iff]
-  · simp [art7CitizenDutyAndProtection, LegalModel.literal, FactStatus.all, fs_and_neg]
+  · simp [art7CitizenDutyAndProtection, LegalModel.literal, FactStatus.all_eq_established_iff, fs_or_est]
+  · simp [art7CitizenDutyAndProtection, LegalModel.literal, FactStatus.all, fs_and_neg, fs_or_neg]
 
 /-- 第 7 条与第 29 条保密客体口径张力见证定理（反隐藏冲突）：泄露属于“国家情报工作秘密”但不属于法定“国家秘密”的信息时，确证违背第 7 条第 1 款保密义务，但明确不落入第 29 条“国家秘密”行政罚则客体。 -/
 theorem art7_vs_art29_secret_scope_tension :
@@ -468,34 +481,76 @@ theorem art7_vs_art29_secret_scope_tension :
       (art7CitizenDutyAndProtection.expected c).art29StateSecretSanctionScope = .negated := by
   refine ⟨
     { isOrganizationOrCitizen := .established
+      isIndividualOrOrganization := .established
       intelWorkIsLawful := .established
       supportsAssistsCooperates := .established
       knowsIntelWorkSecret := .established
       secretIsStateSecret := .negated
       leakedKnownSecret := .established
       hasArt12CooperationRel := .negated
-      personalSafetyThreatened := .negated },
+      threatenedTargetSelf := .negated
+      threatenedTargetCloseRelative := .negated
+      threatCausedByAssistingIntelWork := .negated },
     ?_, ?_⟩
   · decide
   · decide
 
-/-- 第 7 条第 2 款与第 23 条普通协助公民保护边界见证定理（反隐藏冲突）：未建立第 12 条合作关系而依第 7 条依法提供协助的公民人身安全受威胁时，享有第 7 条第 2 款国家一般保护，但明确不落入第 23 条“建立合作关系的人员”明列营救主体范围。 -/
+/-- 第 7 条第 2 款与第 23 条普通协助公民保护边界见证定理（反隐藏冲突）：未建立第 12 条合作关系而依第 7 条依法提供协助的公民因协助致本人人身安全受威胁时，享有第 7 条第 2 款国家一般保护，但明确不落入第 23 条“建立合作关系的人员”明列营救主体范围。 -/
 theorem art7_vs_art23_ordinary_citizen_protection_asymmetry :
     ∃ c : Art7CitizenDutyCase,
       (art7CitizenDutyAndProtection.expected c).entitledToArt7GeneralProtection = .established ∧
       (art7CitizenDutyAndProtection.expected c).art23CooperatorRescueScope = .negated := by
   refine ⟨
     { isOrganizationOrCitizen := .established
+      isIndividualOrOrganization := .established
       intelWorkIsLawful := .established
       supportsAssistsCooperates := .established
       knowsIntelWorkSecret := .negated
       secretIsStateSecret := .negated
       leakedKnownSecret := .negated
       hasArt12CooperationRel := .negated
-      personalSafetyThreatened := .established },
+      threatenedTargetSelf := .established
+      threatenedTargetCloseRelative := .negated
+      threatCausedByAssistingIntelWork := .established },
     ?_, ?_⟩
   · decide
   · decide
+
+/-- 第 7 条主体分离与第 23 条对象及因果四格对照定理：
+1. 非中国公民自然人依法支持协助配合时，第 1 款公民义务为否定但第 2 款“个人和组织”一般保护仍为确立；
+2. 依法协助且建立合作关系的公民在“本人受威胁＋因协助”“仅近亲属受威胁＋因协助”“本人受威胁但仅因私人债务无因果”“本人受威胁但因果待核”四格下，第 23 条营救范围分别精确输出确立、确立、否定、未定。 -/
+theorem art7_art23_subject_causation_and_target_matrix :
+    let nonCitizenAssisting : Art7CitizenDutyCase :=
+      { isOrganizationOrCitizen := .negated
+        isIndividualOrOrganization := .established
+        intelWorkIsLawful := .established
+        supportsAssistsCooperates := .established
+        knowsIntelWorkSecret := .negated
+        secretIsStateSecret := .negated
+        leakedKnownSecret := .negated
+        hasArt12CooperationRel := .negated
+        threatenedTargetSelf := .negated
+        threatenedTargetCloseRelative := .negated
+        threatCausedByAssistingIntelWork := .negated }
+    let mkCooperator (selfThreat relThreat causal : FactStatus) : Art7CitizenDutyCase :=
+      { isOrganizationOrCitizen := .established
+        isIndividualOrOrganization := .established
+        intelWorkIsLawful := .established
+        supportsAssistsCooperates := .established
+        knowsIntelWorkSecret := .negated
+        secretIsStateSecret := .negated
+        leakedKnownSecret := .negated
+        hasArt12CooperationRel := .established
+        threatenedTargetSelf := selfThreat
+        threatenedTargetCloseRelative := relThreat
+        threatCausedByAssistingIntelWork := causal }
+    (art7CitizenDutyAndProtection.expected nonCitizenAssisting).mustSupportAssistCooperate = .negated ∧
+    (art7CitizenDutyAndProtection.expected nonCitizenAssisting).entitledToArt7GeneralProtection = .established ∧
+    (art7CitizenDutyAndProtection.expected (mkCooperator .established .negated .established)).art23CooperatorRescueScope = .established ∧
+    (art7CitizenDutyAndProtection.expected (mkCooperator .negated .established .established)).art23CooperatorRescueScope = .established ∧
+    (art7CitizenDutyAndProtection.expected (mkCooperator .established .negated .negated)).art23CooperatorRescueScope = .negated ∧
+    (art7CitizenDutyAndProtection.expected (mkCooperator .established .negated .undetermined)).art23CooperatorRescueScope = .undetermined := by
+  decide
 
 /-! ## 第八条与第九条：依法与人权保障约束、重大贡献表彰奖励 -/
 
