@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Common
 
 /-!
 # 《中华人民共和国保险法》第二章第三节财产保险合同（第48、51、53至55、58至66条）

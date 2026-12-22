@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Common
 
 /-!
 # 《中华人民共和国保险法》第七章法律责任（上）：非法经营与机构行政罚则（第158至170条）

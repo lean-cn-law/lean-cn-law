@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Common
 
 /-!
 # 《中华人民共和国保险法》第五章保险代理人和保险经纪人（第117至132条）

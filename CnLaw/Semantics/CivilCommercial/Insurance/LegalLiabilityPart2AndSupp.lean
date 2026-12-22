@@ -2,7 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Common
 
 /-!
 # 《中华人民共和国保险法》第七章法律责任（下）与第八章附则（第171至185条）

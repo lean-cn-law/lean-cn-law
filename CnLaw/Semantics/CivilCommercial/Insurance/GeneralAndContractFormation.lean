@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Common
 
 /-!
 # 《中华人民共和国保险法》第一章总则与第二章第一节一般规定（第1至21条）
