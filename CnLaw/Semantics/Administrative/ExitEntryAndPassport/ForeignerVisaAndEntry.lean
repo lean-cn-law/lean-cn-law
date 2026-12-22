@@ -58,12 +58,6 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
-private theorem whenConfirmed_neg_iff (c r : FactStatus) :
-    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
-  cases c <;> cases r <;> decide
-
-private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
-
 /-! ## 第一节 签证（第15–23条） -/
 
 /-- 第15条：外国人入境向驻外签证机关申办签证之原则与本法另有规定但书。 -/
@@ -172,6 +166,7 @@ theorem art17VisaItemsComplete_iff (r : VisaRegisteredItems) :
       r.birthDate = .negated ∨ r.entryCount = .negated ∨ r.entryValidityPeriod = .negated ∨
       r.stayDuration = .negated ∨ r.issueDate = .negated ∨ r.issuePlace = .negated ∨
       r.passportOrTravelDocNumber = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art17VisaItemsComplete, FactStatus.all_eq_established_iff,
     FactStatus.all_eq_negated_iff, neg_eq_symm]
 
@@ -497,6 +492,7 @@ theorem art24ForeignerEntryClearance_iff (p v pr c : FactStatus) :
       p = .established ∧ v = .established ∧ pr = .established ∧ c = .established) ∧
     (art24ForeignerEntryClearance.expected .established p v pr c = .negated ↔
       p = .negated ∨ v = .negated ∨ pr = .negated ∨ c = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art24ForeignerEntryClearance, whenConfirmed,
     FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
@@ -582,7 +578,10 @@ theorem art26RefusedEntryReturn_spec (r : RefusedEntryReturnInput) :
   · simp [art26RefusedEntryReturn, both_iff]
   · simp [art26RefusedEntryReturn, FactStatus.and_eq_negated_iff]
   · simp [art26RefusedEntryReturn, whenConfirmed_iff, both_iff, and_assoc]
-  · simp [art26RefusedEntryReturn, whenConfirmed_neg_iff, both_iff, and_assoc]
+  · have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+        whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+      fun c r => by cases c <;> cases r <;> decide
+    simp [art26RefusedEntryReturn, whenConfirmed_neg_iff, both_iff, and_assoc]
 
 /-- 第27条：外国人出境交验护照/国际旅行证件、履行手续与边检查验准许。 -/
 @[legal_model] def art27ForeignerExitClearance :
@@ -601,6 +600,7 @@ theorem art27ForeignerExitClearance_iff (d p c : FactStatus) :
       d = .established ∧ p = .established ∧ c = .established) ∧
     (art27ForeignerExitClearance.expected .established d p c = .negated ↔
       d = .negated ∨ p = .negated ∨ c = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art27ForeignerExitClearance, whenConfirmed,
     FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 

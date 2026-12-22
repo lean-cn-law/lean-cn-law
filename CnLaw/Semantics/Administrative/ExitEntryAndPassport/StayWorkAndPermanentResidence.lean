@@ -58,12 +58,6 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
-private theorem whenConfirmed_neg_iff (c r : FactStatus) :
-    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
-  cases c <;> cases r <;> decide
-
-private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
-
 /-! ## 第31条：居留证件拒发与停留变居留（设区的市级以上批准） -/
 
 /-- 第31条居留证件拒发及第2款停留变居留特批输入。 -/
@@ -173,6 +167,9 @@ theorem art35DocumentReissue_iff (r : DocumentReissueInput) :
       r.foreignerAfterEntry = .established ∧
       (r.damagedLostOrStolen = .established ∨ r.otherStateApprovedReason = .established) ∧
       r.appliedToLocalCountyPlusExitEntry = .negated) := by
+  have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+      whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+    fun c r => by cases c <;> cases r <;> decide
   simp [art35DocumentReissue, whenConfirmed_iff, whenConfirmed_neg_iff, both_iff, either_iff, and_assoc]
 
 /-- 第36条：公安机关出入境管理机构作出的五类不予办理决定为最终决定。 -/
@@ -414,6 +411,9 @@ theorem art41WorkDualPermit_spec (r : ForeignerWorkPermitInput) :
       r.foreignerWorkingInChina = .established ∧
       (r.holdsWorkPermit = .negated ∨ r.holdsWorkResidencePermit = .negated) ∧
       r.holdsPermanentResidencePermit = .negated) := by
+  have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+      whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+    fun c r => by cases c <;> cases r <;> decide
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [art41WorkDualPermit, whenConfirmed_iff, both_iff]
   · simp [art41WorkDualPermit, whenConfirmed_neg_iff, FactStatus.and_eq_negated_iff]
@@ -616,6 +616,7 @@ theorem art46RefugeeStay_spec (r : RefugeeStatusInput) :
       r.recognizedAsRefugee = .established ∧ r.holdsPoliceRefugeeId = .established) ∧
     ((art46RefugeeStay.expected r).mayStayOrResideAsRefugee = .negated ↔
       r.recognizedAsRefugee = .negated ∨ r.holdsPoliceRefugeeId = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art46RefugeeStay, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff,
     neg_eq_symm, both_iff, FactStatus.and_eq_negated_iff]
 
@@ -654,6 +655,7 @@ theorem art47PermanentResidenceGrant_iff (r : PermanentResidenceGrantInput) :
       (r.outstandingContribution = .negated ∧ r.meetsOtherStatutoryCriteria = .negated) ∨
       r.personalApplicationFiled = .negated ∨
       r.approvedByMps = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art47PermanentResidenceGrant, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff,
     neg_eq_symm, either_iff, FactStatus.or_eq_negated_iff]
 

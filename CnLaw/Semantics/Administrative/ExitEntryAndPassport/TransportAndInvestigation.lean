@@ -69,12 +69,6 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
-private theorem whenConfirmed_neg_iff (c r : FactStatus) :
-    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
-  cases c <;> cases r <;> decide
-
-private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
-
 /-! ## 第五章 交通运输工具出境入境边防检查（第50–57条） -/
 
 /-- 第50条：交通运输工具边防检查口岸定位与管制窗口内上下人员装卸货禁令。 -/
@@ -306,6 +300,7 @@ theorem art55NonOpenPort_emergency_iff (r : RouteAndNonOpenPortInput)
       r.unforeseenEmergencyOrForceMajeure = .negated ∨
       r.reportedImmediatelyToNearestBorderOrPolice = .negated ∨
       r.acceptedSupervisionAndControl = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art55RouteAndNonOpenPort, either_iff, FactStatus.or_eq_negated_iff,
     not_iff, FactStatus.not_eq_negated_iff, he,
     FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
@@ -431,6 +426,9 @@ theorem art65BanNotice_revocation_requires_both (r : BanNoticeInput)
       r.decisionRevokedTimely = .established ∧ r.revocationNotifiedToBorderInspection = .established) ∧
     ((art65BanNoticeAndRevocation.expected r).revocationAndNoticeCompliant = .negated ↔
       r.decisionRevokedTimely = .negated ∨ r.revocationNotifiedToBorderInspection = .negated) := by
+  have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+      whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+    fun c r => by cases c <;> cases r <;> decide
   simp [art65BanNoticeAndRevocation, whenConfirmed_iff, whenConfirmed_neg_iff,
     both_iff, FactStatus.and_eq_negated_iff, hd, hg]
 

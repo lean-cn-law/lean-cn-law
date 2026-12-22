@@ -55,12 +55,6 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
-private theorem whenConfirmed_neg_iff (c r : FactStatus) :
-    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
-  cases c <;> cases r <;> decide
-
-private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
-
 /-! ## 第一章 总则（第1–8条） -/
 
 /-- 第1条立法目的评估记录。 -/
@@ -90,6 +84,7 @@ theorem art1Purpose_iff (r : LegislativePurposeInput) :
       r.regulatesExitEntry = .negated ∨
       r.safeguardsSovereigntySecurityOrder = .negated ∨
       r.promotesExternalExchangeAndOpening = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art1Purpose, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第2条本法适用的四类事项范围。 -/
@@ -352,6 +347,7 @@ theorem art7Biometric_iff (r : BiometricAndReciprocityInput) :
       r.stateCouncilApproved = .negated ∨
       r.issuedByMpsOrMfa = .negated ∨
       r.managementNeed = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art7BiometricAndReciprocity, FactStatus.all_eq_established_iff,
     FactStatus.all_eq_negated_iff, neg_eq_symm]
 
@@ -371,6 +367,7 @@ theorem art8ServiceDuty_iff (i c s : FactStatus) :
       i = .established ∧ c = .established ∧ s = .established) ∧
     (art8ServiceDuty.expected i c s = .negated ↔
       i = .negated ∨ c = .negated ∨ s = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art8ServiceDuty, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第二章 中国公民出境入境（第9–14条） -/
@@ -431,6 +428,9 @@ theorem art9DestinationPermit_iff (r : CitizenTravelDocsInput) :
       r.holdsDestinationVisaOrPermit = .negated ∧
       r.mutualVisaExemptionAgreement = .negated ∧
       r.mpsOrMfaSpecialExemption = .negated) := by
+  have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+      whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+    fun c r => by cases c <;> cases r <;> decide
   simp [art9CitizenTravelDocs, whenConfirmed_iff, whenConfirmed_neg_iff,
     both_iff, either_iff, FactStatus.or_eq_negated_iff, and_assoc]
 
@@ -496,7 +496,8 @@ theorem art11CitizenClearance_iff (r : CitizenClearanceInput) :
        r.completedProcedures = .negated ∨
        r.clearedByBorderInspection = .negated)) := by
   by_cases h : r.isChineseCitizen = .established
-  · simp [art11CitizenClearance, whenConfirmed, h,
+  · have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
+    simp [art11CitizenClearance, whenConfirmed, h,
       FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
   · simp [art11CitizenClearance, whenConfirmed, h]
 
@@ -635,6 +636,7 @@ theorem art14PassportAsId_iff (o i a p : FactStatus) :
       o = .established ∧ i = .established ∧ a = .established ∧ p = .established) ∧
     (art14PassportAsId.expected o i a p = .negated ↔
       o = .negated ∨ i = .negated ∨ a = .negated ∨ p = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art14PassportAsId, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第八章 附则（第89–93条） -/
@@ -694,6 +696,7 @@ theorem art90BorderResidentRules_iff (a b c : FactStatus) :
       a = .established ∧ b = .established ∧ c = .established) ∧
     (art90BorderResidentRules.expected a b c = .negated ↔
       a = .negated ∨ b = .negated ∨ c = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art90BorderResidentRules, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第91条：外交领事成员及特权豁免外国人的特别法优先规则。 -/

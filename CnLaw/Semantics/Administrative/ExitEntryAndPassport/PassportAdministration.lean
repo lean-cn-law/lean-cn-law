@@ -64,12 +64,6 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
-private theorem whenConfirmed_neg_iff (c r : FactStatus) :
-    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
-  cases c <;> cases r <;> decide
-
-private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
-
 /-! ## 第1、2、5条：立法宗旨、护照法律性质与禁止侵害、普通护照申请 -/
 
 /-- 第1条：护照法立法宗旨核对。 -/
@@ -89,6 +83,7 @@ theorem art1PassportPurpose_iff (a b c : FactStatus) :
       a = .established ∧ b = .established ∧ c = .established) ∧
     (art1PassportPurpose.expected a b c = .negated ↔
       a = .negated ∨ b = .negated ∨ c = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art1PassportPurpose, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第2条第2款禁止任何组织或者个人实施的五类侵害护照行为。 -/
@@ -167,6 +162,7 @@ theorem art5OrdinaryPassportFiling_iff (r : OrdinaryPassportFilingInput) :
     (art5OrdinaryPassportFiling.expected r = .negated ↔
       r.isChineseCitizen = .negated ∨ r.nonOfficialAbroadReason = .negated ∨
       r.filedInPerson = .negated ∨ r.filedAtHukouCountyPlusPoliceExitEntry = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art5OrdinaryPassportFiling, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第8、9、12条：外交与公务护照持用范围、登记项目差异及防伪保密 -/
@@ -298,6 +294,7 @@ theorem art12TechAndConfidentiality_spec (r : PassportTechAndPrivacyInput) :
       r.hasVisualReadingFunction = .negated ∨ r.hasMachineReadingFunction = .negated ∨
       r.antiCounterfeitFollowsIntlStandard = .negated) ∧
     (art12TechAndConfidentiality.expected r).confidentialityDutyMet = r.staffKeptPersonalInfoConfidential := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art12TechAndConfidentiality, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第15、17–20条：办案扣押与法律责任（含《护照法》第17条 × 《出境入境管理法》第73条多解释分歧证明） -/
@@ -683,6 +680,7 @@ theorem art22PassportFees_iff (r : PassportFeeInput) :
     (art22PassportFees.expected r = .negated ↔
       r.collectedByIssuingOrgan = .negated ∨ r.isCostOrEndorsementFee = .negated ∨
       r.remittedToStateTreasury = .negated ∨ r.rateJointlySetAndPublishedByPriceAndFinance = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art22PassportFees, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第23条：短期出国公民在国外护照遗失、被盗或损毁不能使用申办中华人民共和国旅行证。 -/
@@ -710,6 +708,9 @@ theorem art23TravelDocument_iff (r : TravelDocumentInput) :
       r.isShortTermAbroadCitizen = .established ∧
       r.passportLostStolenOrUnusable = .established ∧
       r.appliedToOverseasMissionOrMfaPost = .negated) := by
+  have whenConfirmed_neg_iff : ∀ c r : FactStatus,
+      whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated :=
+    fun c r => by cases c <;> cases r <;> decide
   simp [art23TravelDocument, whenConfirmed_iff, whenConfirmed_neg_iff, both_iff, and_assoc]
 
 /-- 第24条：边境贸易、边境旅游服务或参加边境旅游申办出入境通行证。 -/
@@ -735,6 +736,7 @@ theorem art24BorderExitEntryPermit_iff (r : ExitEntryPermitInput) :
     (art24BorderExitEntryPermit.expected r = .negated ↔
       r.isChineseCitizen = .negated ∨ r.borderTradeOrTourismReason = .negated ∨
       r.appliedToMpsDelegatedCountyPlusExitEntry = .negated) := by
+  have neg_eq_symm : ∀ x : FactStatus, (FactStatus.negated = x) ↔ (x = .negated) := fun _ => eq_comm
   simp [art24BorderExitEntryPermit, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第25条：海员出入国境和在国外船舶工作申办中华人民共和国海员证。 -/
