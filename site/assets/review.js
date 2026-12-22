@@ -8,7 +8,8 @@
   const root = $("review");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c =>
     ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-  const link = (href, text) => /^https:\/\/github\.com\//.test(href)
+  const link = (href, text) => (/^https:\/\/github\.com\//.test(href) ||
+      href === "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm")
     ? '<a target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+esc(text)+' ↗</a>' : "";
   const fmt = n => n.toLocaleString("en-US");
   const options = values => values.map(v => '<option value="'+esc(v[0])+'">'+esc(v[1])+'</option>').join("");
@@ -54,7 +55,9 @@
   const pending = r => !closed(r);
   const pilotIds = new Set(data.pilot);
   const parts = r => [r,...(r.other || [])];
-  const proof = r => parts(r).some(x=>x.proof);
+  const normQuestion = r => r.kind?.startsWith("norm_verify/");
+  // A model source link is evidence for a reading, not a proof of that reading.
+  const proof = r => parts(r).some(x=>x.proof && !normQuestion(x));
   const needsProof = r => !!(r.evidence?.files?.length || r.evidence?.theorems?.length ||
     [...parts(r),...(r.evidence?.extra || [])].some(x=>x.proof || x.supportFile || x.theorems?.length || x.support?.length));
   // Default Pages tracks material reviews. Explicit or partial proof metadata
@@ -127,7 +130,12 @@
   const completionKey = r => !tracksProof(r)?r.key:basis(r).state==="known"?
     JSON.stringify([r.id,r.key,r.edition,basis(r).proof]):null;
   const opinion = r => r.links?.some(x=>["opinion","self","objection"].includes(x.kind));
-  const byHash = () => ids.get(location.hash.slice(1));
+  const hashId = () => {
+    const raw = location.hash.slice(1);
+    if(!raw) return "";
+    try { return decodeURIComponent(raw); } catch { return raw; }
+  };
+  const byHash = () => ids.get(hashId());
   const heading = (title, action, url) => '<div class="rv-head"><h1>'+title+
     '</h1><a class="action-primary" href="'+url+'">'+action+' →</a></div>';
   const follow = data.followUp;
@@ -223,12 +231,13 @@
     }).join("")+'</div>';
   }
   function source(r,owner=r){
+    const norm = normQuestion(r);
     return (r.quote ? quote(r.quote) : "")+
-      para(t("具体情形","Example"),r.example)+para(t("另一种理解","Another reading"),r.objection)+
-      para(t("待核对的推理","Reasoning to check"),r.summary!==r.example ? r.summary : "")+
+      para(t("具体情形","Example"),r.example)+para(norm?t("作答提示","Answer guidance"):t("另一种理解","Another reading"),r.objection)+
+      para(norm?t("技术核对依据","Technical basis"):t("待核对的推理","Reasoning to check"),r.summary!==r.example ? r.summary : "")+
       '<div class="rv-links">'+link(r.url,r.number?t("查看研究报告","Report"):t("查阅原文","Source"))+
       (r.proof ? link((proofURL(owner.proofSource,r.proof) || data.repo+"blob/main/"+r.proof)+(r.line?"#L"+r.line:""),
-        validSource(owner.proofSource)?t("固定版本证明","Pinned proof source"):
+        validSource(owner.proofSource)?(norm?t("固定版本模型源码","Pinned model source"):t("固定版本证明","Pinned proof source")):
           t("当前源码（浮动链接，非历史证据）","Current source (floating, not historical evidence)")) : "")+
       (r.related || []).filter(id=>ids.has(id)&&ids.get(id)!==ids.get(r.id)).map(id=>
         '<a href="review.html#'+esc(id)+'">'+t("相关问题","Related question")+'</a>').join("")+'</div>';
@@ -254,7 +263,7 @@
       [t("有社区意见","With comments"),opinion],[t("未附证明","No linked proof"),r=>!proof(r)]];
     const pairTotal = data.groups[1].length;
     const adminTotal = data.groups[3].filter(r => r.dep === "行政法规").length;
-    const ledgerTotal = data.groups[0].length + data.groups[2].length + data.groups[3].filter(r => r.dep !== "行政法规").length;
+    const ledgerTotal = data.groups[0].filter(r=>!normQuestion(r)).length + data.groups[2].length + data.groups[3].filter(r => r.dep !== "行政法规").length;
     const scopeNote = follow ? "" : en
       ? '<p class="rv-scope-note"><strong>Counting note:</strong> These numbers track review tasks grouped by question type, not statutory defect counts. “Do these two provisions conflict?” lists <strong>'+fmt(pairTotal)+' supplementary provision pairs, including pairs within one article</strong>, and “Are names and citations accurate?” also includes '+fmt(adminTotal)+' administrative-regulation static checks. For the authoritative '+fmt(ledgerTotal)+'-item deduplicated defect ledger, visit the <a href="'+esc(data.reviewCenter)+'">Defect Review Center →</a></p>'
       : '<p class="rv-scope-note"><strong>口径说明：</strong>上方数字代表按问题归类的待核对任务数，不等同于已认定或疑似法律漏洞总数。「两条规定冲突吗？」中的 <strong>'+fmt(pairTotal)+' 组条文配对</strong>属于补充的规范配对核对任务（含同条不同款），「名称和引用对吗？」另含 '+fmt(adminTotal)+' 项行政法规静态检查；完整的 '+fmt(ledgerTotal)+' 项跨来源合并去重总清单，请见 <a href="'+esc(data.reviewCenter)+'">《疑似漏洞复核中心》→</a></p>';
@@ -305,8 +314,10 @@
       }).join("") || '<p>'+t("当前筛选条件下暂无待核对的问题，可点「重置筛选」或切换其他状态查看。","No matching questions under the current filters—reset filters or switch status to view more.")+'</p>';
       if(target){
         const entry=$("r-"+target.id);
-        entry.open=true;
-        entry.scrollIntoView();
+        if(entry){
+          entry.open=true;
+          entry.scrollIntoView();
+        }
       }
     }
     function reset(){
@@ -352,24 +363,48 @@
       ];
     }
     const first=byHash();
-    const pool=first && !follow ? data.groups[groupOf(first)].filter(pending) : data.pilot.map(id=>ids.get(id)).filter(pending);
     // Older notes are for display only. All actions and exports read current drafts.
     let drafts=new Map();
     const previous=new Map();
     const detached=new Map(); // Original ids from an explicit file; never current questions.
     const version="review-2/"+data.edition;
+    const autoSessionDrafts=!proofReview;
+    const sessionDraftKey="cnlaw.review.session-drafts/1:"+data.edition+":"+
+      (follow?.scope || "pilot")+":"+(typeof location!=="undefined"?location.pathname:"");
     // The preparation file can grow when the reviewer adds an answer and exports
     // citations. Each UTF-16 unit needs at most six bytes as a JSON escape.
     const noteLimit=10000;
     const maxImportBytes=5000000+records.length*(3*noteLimit*6+10000);
-    let batch=[], i=0, dirty=false, imported=false;
+    let batch=[], i=0, dirty=false, imported=false, restoredTarget=null;
+    function clearSessionDrafts(){
+      try {
+        if(typeof sessionStorage!=="undefined")sessionStorage.removeItem(sessionDraftKey);
+      } catch { /* Strict privacy modes or restricted webviews can block sessionStorage. */ }
+    }
+    function saveSessionDrafts(activeId=""){
+      if(!autoSessionDrafts)return;
+      if(!drafts.size){clearSessionDrafts();return;}
+      try {
+        if(typeof sessionStorage!=="undefined"){
+          sessionStorage.setItem(sessionDraftKey,JSON.stringify({
+            version,
+            activeId:activeId || batch[i]?.id || "",
+            records:[...drafts.values()]
+          }));
+        }
+      } catch { /* Keep in-memory drafts usable when storage is unavailable or full. */ }
+    }
     const headingText=follow ? t("按变更重新核对","Review changed questions") :
       t("三题一轮 · 法条复核试点","Three-Question Review Pilot");
+    const leadText=autoSessionDrafts
+      ? t("只说一句也可以。是否转交、公开及署名由您决定，无需 GitHub。未导出的草稿会在当前会话本机暂存（数据绝不自动上传），关闭标签页前请导出文件；导入的历史意见只供回查，不计完成。",
+          "One sentence is enough. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Unexported drafts stay locally in this tab’s session storage (never uploaded automatically)—export a file before closing; imported historical opinions are read-only and do not count as complete.")
+      : t("只说一句也可以。是否转交、公开及署名由您决定，无需 GitHub。笔记不会自动保存或读回，请主动导出文件；导入的历史意见只供回查，不计完成。",
+          "One sentence is enough. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Notes are not saved or loaded automatically: export a file yourself. Imported historical opinions are read-only and do not count as complete.");
     root.innerHTML=heading(headingText,t("返回问题列表","All questions"),"review.html")+
-      '<p class="rv-lead">'+t("只说一句也可以。是否转交、公开及署名由您决定，无需 GitHub。笔记不会自动保存或读回，请主动导出文件；导入的历史意见只供回查，不计完成。",
-        "One sentence is enough. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Notes are not saved or loaded automatically: export a file yourself. Imported historical opinions are read-only and do not count as complete.")+'</p>'+
+      '<p class="rv-lead">'+leadText+'</p>'+
       modeNotice+
-      '<div class="rv-bar rv-travel">'+filters(pool)+'<span id="position"></span><button id="resume" hidden>'+t("返回抽题","Back to sampling")+'</button>'+
+      '<div class="rv-bar rv-travel">'+filters(records)+'<span id="position"></span><button id="resume" hidden>'+t("返回抽题","Back to sampling")+'</button>'+
       '<button id="prev">'+t("上一题","Previous")+'</button>'+
       '<button id="next">'+t("换一题","Skip")+'</button><div id="done" role="status"></div></div>'+
       '<section id="task"><div id="case"></div><div class="rv-form" id="answerForm">'+
@@ -384,7 +419,8 @@
       '<p id="copyStatus" role="status"></p><textarea id="manualCopy" rows="7" readonly hidden aria-labelledby="copyStatus"></textarea></div></section>'+
       '<div id="end" hidden></div><div class="rv-bar rv-files">'+
       '<button id="save">'+t("导出我的记录","Export notes")+'</button><button id="load">'+t("导入记录","Import notes")+
-      '</button><input id="file" type="file" accept=".json" hidden><select id="history" aria-label="'+t("查看记录","My notes")+
+      '</button>'+(autoSessionDrafts?'<button id="resetDrafts" type="button">'+t("清空本页草稿","Clear session drafts")+'</button>':"")+
+      '<input id="file" type="file" accept=".json" hidden><select id="history" aria-label="'+t("查看记录","My notes")+
       '"></select><span id="message" role="status"></span><span id="draftStorageStatus" role="status"></span></div>';
     root.insertAdjacentHTML("beforeend",'<aside id="fileHistory" hidden></aside><details><summary>'+
       t("旧版本机草稿","Drafts saved by an earlier page version")+'</summary><p>'+
@@ -440,6 +476,7 @@
         [r.id,(k+1)+" · "+r.title+(previous.has(r.id)?t("（含历史记录）"," (with history)"):"")])]);
       $("history").hidden=!entries.length;
       $("save").disabled=!drafts.size;
+      if($("resetDrafts"))$("resetDrafts").disabled=!drafts.size;
     }
     function keepIn(collection,x){
       const notes=collection.get(x.id) || [];
@@ -570,7 +607,7 @@
           ...(follow ? {references,scope:follow.scope} : {})});
       else drafts.delete(id);
       if(unverified(row))unverifiedNotice();
-      dirty=true; $("message").textContent=t("尚未导出","Not exported"); progress(); controls();
+      dirty=true; saveSessionDrafts(id); $("message").textContent=t("尚未导出","Not exported"); progress(); controls();
     }
     function advance(){
       if(imported){i++;show();window.scrollTo(0,0);return;}
@@ -599,7 +636,7 @@
       }
       if(draft.finished){advance();return;}
       draft.finished=true;dirty=true;
-      remember(row,true);progress();controls();
+      remember(row,true);saveSessionDrafts(row.id);progress();controls();
       $("done").classList.remove("celebrate");
       void $("done").offsetWidth;
       $("done").classList.add("celebrate");
@@ -681,6 +718,7 @@
         rows.push(JSON.stringify({id:x.id,key:x.key,assessment:x.choice,reason:x.reason,sources}));
       }
       download("results.jsonl",rows.join("\n")+"\n","application/x-ndjson");
+      dirty=false; clearSessionDrafts();
       $("message").textContent=t("请用原题包回收，另存记录以便恢复。","Import with the original batch. Export notes separately to resume.");
     }
     $("save").onclick=()=>{
@@ -689,7 +727,11 @@
         return {...x,law:row.title,question:title(row),sources:row.sides?row.sides.map(s=>s.url):[row.url || row.proof]};
       })};
       download("legal-review-"+data.date+".json",JSON.stringify(payload,null,2),"application/json");
-      dirty=false; $("message").textContent=t("已导出","Exported");
+      dirty=false; clearSessionDrafts(); $("message").textContent=t("已导出","Exported");
+    };
+    if($("resetDrafts"))$("resetDrafts").onclick=()=>{
+      drafts.clear(); dirty=false; clearSessionDrafts(); show();
+      $("message").textContent=t("已清空本页暂存草稿","Cleared session drafts");
     };
     $("load").onclick=()=>$("file").click();
     $("file").onchange=async()=>{
@@ -747,6 +789,7 @@
             if(old && wasDirty)dirty=true;
           });
           older.forEach(keepEarlier);
+          if(dirty)saveSessionDrafts(); else clearSessionDrafts();
           $("dep").value="";
           imported=true; batch=next; i=0; show(); window.scrollTo(0,0);
         }
@@ -775,11 +818,78 @@
         $("draftStorageStatus").textContent=t("旧版本机草稿已清除；本页已载入的历史不变。","Old stored drafts cleared; history already loaded on this page is unchanged.");}
       catch {$("draftStorageStatus").textContent=t("无法清除本机草稿。","Could not clear stored drafts.");}
     };
+    function restoreSessionDrafts(){
+      if(!autoSessionDrafts)return false;
+      let raw=null;
+      try {
+        if(typeof sessionStorage!=="undefined")raw=sessionStorage.getItem(sessionDraftKey);
+      } catch {return false;}
+      if(!raw)return false;
+      try {
+        const p=parseNotes(raw);
+        if(typeof p?.version!=="string" || !p.version.startsWith("review-2/") || !Array.isArray(p.records)){
+          clearSessionDrafts();return false;
+        }
+        const savedEdition=p.version.slice(9);
+        if(savedEdition!==data.edition){clearSessionDrafts();return false;}
+        const restored=new Map(), seenIds=new Set();
+        for(const x of p.records){
+          if(!x || typeof x.id!=="string" || seenIds.has(x.id))continue;
+          seenIds.add(x.id);
+          const found=ids.get(x.id), r=found?.id===x.id?found:null;
+          if(!r || !validRecord(x,r,savedEdition))continue;
+          const claims=reportedSources(x);
+          const record={id:x.id,key:x.key,edition:savedEdition,basis:x.basis,choice:x.choice,
+            reason:x.reason,scope:x.scope,references:x.references,finished:x.finished,
+            preparation:x.preparation,sourceClaims:claims.length?claims:undefined};
+          if(x.scope===follow?.scope && reusable(x,r,savedEdition)){
+            if(x.finished && !valid(x))continue;
+            restored.set(x.id,record);
+          } else keepEarlier(record);
+        }
+        if(!restored.size){clearSessionDrafts();return false;}
+        drafts=restored; dirty=true;
+        const preferred=typeof p.activeId==="string"?ids.get(p.activeId):null;
+        if(preferred && restored.has(preferred.id) && !restored.get(preferred.id).finished && pending(preferred))
+          restoredTarget=preferred;
+        else for(const [id,rec] of restored){
+          const r=ids.get(id);
+          if(r && !rec.finished && pending(r)){restoredTarget=r;break;}
+        }
+        return true;
+      } catch {
+        clearSessionDrafts();return false;
+      }
+    }
+    const hadSessionDrafts=restoreSessionDrafts();
+    const initialTarget=first || restoredTarget;
+    let pool=initialTarget && !follow ? data.groups[groupOf(initialTarget)].filter(pending) : data.pilot.map(id=>ids.get(id)).filter(pending);
+    function syncPoolFilter(){
+      const current=$("dep").value;
+      $("dep").innerHTML=options([["",t("全部领域","All fields")],...list(pool.map(r=>r.dep)).map(d=>[d,d])]);
+      if([...$("dep").options].some(o=>o.value===current))$("dep").value=current;
+    }
+    syncPoolFilter();
     if(first && closed(first) && !previous.has(first.id)){
       location.replace("review.html#"+first.id);
       return;
     }
-    start(first);
+    if(!follow){
+      window.addEventListener("hashchange",()=>{
+        const target=byHash();
+        if(!target)return;
+        if(closed(target) && !previous.has(target.id)){
+          location.replace("review.html#"+target.id);
+          return;
+        }
+        pool=data.groups[groupOf(target)].filter(pending);
+        $("dep").value="";
+        syncPoolFilter();
+        start(target);
+      });
+    }
+    start(initialTarget);
+    if(hadSessionDrafts)$("message").textContent=t("已恢复本页暂存草稿（尚未导出）","Session draft restored (not exported)");
   }
   if(data.practice) pilot(); else index();
 
