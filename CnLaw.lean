@@ -983,6 +983,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPo
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«090-StateCouncilDepartmentalWork»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«091-StateCouncilAudit»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«092-StateCouncilAccountability»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«093-MilitaryCommission»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures
 import CnLaw.Semantics.Constitutional.AntiSecession.MeasuresAndProtection

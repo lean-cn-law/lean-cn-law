@@ -51,25 +51,26 @@ def _numbered_segments(paragraphs, edition, article):
 
 
 _COMPOSITION_LISTS = {
-    65: ("全国人民代表大会常务委员会由下列人员组成：", 4, 3),
-    86: ("国务院由下列人员组成：", 7, 2),
+    65: ("全国人民代表大会常务委员会由下列人员组成：", 0, 4, 3),
+    86: ("国务院由下列人员组成：", 0, 7, 2),
+    93: ("中央军事委员会由下列人员组成：", 1, 3, 2),
 }
 
 
 def _composition_paragraphs(paragraphs, edition, article):
     """Unnumbered office lines continue their colon-led statutory paragraph."""
-    introduction, office_count, trailing_count = _COMPOSITION_LISTS[article]
-    office_end = 1 + office_count
-    offices = paragraphs[1:office_end]
+    introduction, start, office_count, trailing_count = _COMPOSITION_LISTS[article]
+    office_end = start + 1 + office_count
+    offices = paragraphs[start + 1:office_end]
     trailing = paragraphs[office_end:]
     expected_tails = ["，"] * (office_count - 1) + ["。"]
-    if (not paragraphs or paragraphs[0] != introduction or
+    if (paragraphs[start:start + 1] != [introduction] or
             len(offices) != office_count or len(trailing) != trailing_count or
             [item[-1:] for item in offices] != expected_tails or
             any(any(mark in item[:-1] for mark in ("，", "。", "；", "：")) for item in offices) or
             not all(plain_sentences(part) for part in trailing)):
         raise ValueError(f"article {article} malformed composition list in {edition}")
-    return [introduction + "".join(offices), *trailing]
+    return [*paragraphs[:start], introduction + "".join(offices), *trailing]
 
 
 def addressable_editions(article):
