@@ -2407,8 +2407,19 @@ def _validate_conclusions_payload(data: object) -> tuple[str | None, str | None]
         if type(value) is not int or value < 0:
             return None, f"invalid summary.{field}: {value!r}"
     articles = data.get("articles")
-    if not isinstance(articles, (list, dict)):
+    if not isinstance(articles, list):
         return None, "missing or invalid conclusions articles collection"
+    for row in articles:
+        if (not isinstance(row, dict)
+                or not all(isinstance(row.get(key), str) and row[key] for key in ("law", "edition", "status"))
+                or type(row.get("article")) not in (int, str) or type(row.get("suffix")) is not int
+                or not isinstance(row.get("owners"), list)
+                or not all(isinstance(owner, str) and owner for owner in row["owners"])):
+            return None, "invalid article identity or owners in conclusions"
+    # Match sync_registry.read_normverify_article_snapshot before replacing
+    # the last usable report. A successful carry must be consumable downstream.
+    if summary["covered"] > min(summary["total"], len(articles)) or summary["observedConclusions"] != len(articles):
+        return None, "invalid NormVerify article conclusion totals"
     return revision, None
 
 

@@ -341,11 +341,15 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 "revision": rev,
                 "inputFingerprint": "a" * 64,
                 "selection": "discovered",
-                "articles": [],
+                "articles": [
+                    {"law": "cn_01_001", "edition": "v1", "article": i + 1, "suffix": 0,
+                     "owners": ["CnLaw.Semantics.Example"], "status": "complete"}
+                    for i in range(covered)
+                ],
                 "summary": {
                     "covered": covered,
                     "total": 23249,
-                    "observedConclusions": 300,
+                    "observedConclusions": covered,
                 },
             }
             data.update(overrides)
@@ -411,6 +415,9 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             self.assertTrue(applied, msg)
             self.assertEqual(target.read_bytes(), fresh_text.encode("utf-8"))
 
+            import sync_registry
+            self.assertEqual(sync_registry.read_normverify_article_snapshot(repo)["covered"], 512)
+
             # 2. Equal revision is a no-op and leaves target untouched.
             same_rev_text = json.dumps(make_payload(cand_rev, covered=999), indent=2) + "\n"
             cand.write_text(same_rev_text, encoding="utf-8", newline="\n")
@@ -452,6 +459,19 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 ("bad_selection", (json.dumps(make_payload(cand_rev, selection="incremental")) + "\n").encode("utf-8")),
                 ("bad_rev_upper", (json.dumps(make_payload(cand_rev.upper())) + "\n").encode("utf-8")),
                 ("bad_fingerprint", (json.dumps(make_payload(cand_rev, inputFingerprint="abc")) + "\n").encode("utf-8")),
+                ("object_not_rows", json.dumps(make_payload(cand_rev, covered=1, articles={"x": []})).encode()),
+                ("null_row", json.dumps(make_payload(cand_rev, covered=1, articles=[None])).encode()),
+                ("missing_identity", json.dumps(make_payload(cand_rev, covered=1, articles=[{}])).encode()),
+                ("invalid_owner", json.dumps(make_payload(
+                    cand_rev, covered=1, articles=[{**make_payload(cand_rev, covered=1)["articles"][0], "owners": [None]}],
+                )).encode()),
+                ("covered_exceeds_rows", json.dumps(make_payload(
+                    cand_rev, summary={"covered": 121, "total": 23249, "observedConclusions": 120},
+                )).encode()),
+                ("totals_disagree", json.dumps(make_payload(cand_rev, articles=[])).encode()),
+                ("too_many_covered", json.dumps(make_payload(
+                    cand_rev, summary={"covered": 120, "total": 119, "observedConclusions": 120},
+                )).encode()),
                 ("bad_articles", (json.dumps(make_payload(cand_rev, articles="invalid")) + "\n").encode("utf-8")),
                 (
                     "bool_summary_covered",
@@ -487,6 +507,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             ]
             for label, raw in bad_cases:
                 with self.subTest(case=label):
+                    target.write_text(base_text, encoding="utf-8", newline="\n")
                     cand.write_bytes(raw)
                     applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
                     self.assertFalse(applied, f"{label} should be rejected: {msg}")
@@ -502,7 +523,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
 
             # 9. Missing target with valid ancestor candidate (including HEAD itself) succeeds.
             target.unlink()
-            head_text = json.dumps(make_payload(head_rev, covered=600, articles={"cn_01_001": []}), indent=2) + "\n"
+            head_text = json.dumps(make_payload(head_rev, covered=1), indent=2) + "\n"
             cand.write_text(head_text, encoding="utf-8", newline="\n")
             applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
             self.assertTrue(applied, msg)
@@ -525,6 +546,32 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
                     build_norm_verify.main(["--carry-forward-conclusions", str(cand), "--check"])
                 self.assertNotEqual(cm.exception.code, 0)
+
+    def test_push_carry_forward_only_allows_verified_writeback(self) -> None:
+        wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+        inline = wf.split("- name: Preserve fresher NormVerify", 1)[1].split("run: |\n", 1)[1]
+        step = textwrap.dedent(inline.split("\n      - name:", 1)[0])
+        # No GitHub or network access. Distinguish verified absence from lookup
+        # failure, failed commit fetch and ambiguous candidates.
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            for name, query, allowed in (
+                ("absent", "echo none", True),
+                ("lookup failed", "return 1", False),
+                ("ambiguous", "echo ambiguous", False),
+                ("fetch failed", "echo " + "1" * 40, False),
+            ):
+                with self.subTest(case=name):
+                    output.write_text("", encoding="utf-8")
+                    script = "gh() { " + query + "; }\ngit() { return 1; }\n" + step
+                    proc = subprocess.run(
+                        ["bash", "-eo", "pipefail", "-c", script], cwd=tmp, capture_output=True, text=True,
+                        env={**os.environ, "GITHUB_REPOSITORY": "test/repo", "GITHUB_OUTPUT": str(output)},
+                    )
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertEqual("publish=true" in output.read_text(encoding="utf-8"), allowed)
+        writeback = wf.split("- name: Write back to main", 1)[1].split("id: writeback", 1)[0]
+        self.assertIn("github.event_name != 'push' || steps.carry.outputs.publish == 'true'", writeback)
 
     def test_sync_status_workflow_push_carry_forward_step(self) -> None:
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
