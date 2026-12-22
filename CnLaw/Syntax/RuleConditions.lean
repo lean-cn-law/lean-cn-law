@@ -1,5 +1,7 @@
 import CnLaw.Syntax.SharedAdjunct
 import CnLaw.Kernel.RulePair
+import CnLaw.Kernel.Norm
+import CnLaw.Syntax.Projection
 
 /-! Compile the explicitly marked part of a realized clause tree.
 A lexical spelling, review sentence or mere grammatical edge is not an executable condition. -/
@@ -8,10 +10,50 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 
 inductive ConditionError where
-  | invalidScope
+  | invalidScope | incompatibleEffects
   | missingRoot | missingOperand | ungroupedOperands | nonLeafOperand
   | unresolvedInput (key : Lean.Name) | duplicateInput
   deriving DecidableEq, Repr
+
+open Objects (ObjectId)
+
+/-- A prohibition can safeguard a right or constrain a power. The link needs
+its own dated evidence. Its absence says nothing about the base rule alone. -/
+def RelationClaims.linkedProhibition {Instant Facts Authority : Type}
+    (expected : NKind)
+    (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
+    (restriction : Except ConditionError
+      (RulePair.Rule Facts (NKind × ObjectId) FactStatus))
+    (category : ObjectId)
+    (inputs : FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+      (ObjectId → ObjectId → ObjectId → FactStatus) →
+      (ObjectId → ObjectId → Authority → ObjectId → FactStatus) → Facts)
+    (authorityId : Authority → ObjectId)
+    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
+    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
+      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
+  let ban ← restriction
+  let key : ObjectId ← match expected with
+    | .right => pure ⟨"relation.safeguards"⟩
+    | .power => pure ⟨"relation.restricts"⟩
+    | _ => throw ConditionError.incompatibleEffects
+  unless base.effect.1 == expected && ban.effect.1 == .prohibition do
+    throw ConditionError.incompatibleEffects
+  let scope := if evidence.hasUniqueMeaning base.effect.2 && evidence.hasUniqueMeaning ban.effect.2 then
+      ((evidence.answer key [(⟨"role.interest"⟩, base.effect.2),
+        (⟨"role.prohibited-action"⟩, ban.effect.2),
+        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
+    else FactStatus.undetermined
+  let identity := fun who kind =>
+    ((evidence.classificationAt Objects.RelationClaims.identitySystem who kind).map
+      FactStatus.ofBool).getD .undetermined
+  let observed := fun who event roles action =>
+    ((evidence.answer action ((⟨"role.holder"⟩, who) :: (⟨"role.event"⟩, event) :: roles)).map
+      FactStatus.ofBool).getD .undetermined
+  return (base.conclusion (scope, identity holder category)).map fun interest =>
+    (holder, interest, ban.effect, fun event => ban.activeStatus (inputs scope holder event identity
+      (fun who e => observed who e [])
+      (fun who e org => observed who e [(⟨"role.authority"⟩, authorityId org)])))
 
 /-- A source fact may be evaluated against any evidence context. Missing facts stay unknown. -/
 structure CompiledCondition (Facts : Type) where

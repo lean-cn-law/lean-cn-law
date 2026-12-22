@@ -199,14 +199,10 @@ formalized_article article37
                     blocked := fun _ => .negated
                     effect := (arrestProtection.arrestModality, arrestProtection.arrest) }) =>
               model safeguardFor :=
-                (fun (person : ObjectId) (scope : FactStatus)
-                    (identity : ObjectId → ObjectId → FactStatus) =>
-                  arrestProtection.arrestRuleFromTree.map fun ban =>
-                    (personalFreedomInviolable.entitlement.conclusion
-                      (scope, identity person defineCitizenship.citizenClass)).map fun right =>
-                      (person, right, ban.effect, fun event occurs procedure =>
-                        ban.activeStatus (arrestProtection.arrestInputs scope person event identity
-                          occurs procedure))) =>
+                (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
+                  .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
+                  defineCitizenship.citizenClass arrestProtection.arrestInputs
+                  (fun org => ObjectId.ofString org.key)) =>
               model arrestStatusFromNationality :
                 (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
                   FactStatus → FactStatus → Except ConditionError FactStatus) :=
@@ -547,7 +543,7 @@ private def secondSentence := arrestProtection.model.expected
 #guard arrestProtection.authorizationRoutes ==
   [secondSentence.procuratorateApproval, secondSentence.procuratorateDecision,
     secondSentence.courtDecision]
-#guard arrestRuleFromTree.toOption.any (fun rule => rule.effect == (.prohibition, secondSentence.arrest))
+#guard arrestRuleFromTree.toOption.any (fun rule => rule.effect == (NKind.prohibition, secondSentence.arrest))
 
 -- A proven arrest does not establish the procedure. A complete
 -- procedure removes this prohibition without supplying a power or permit.
@@ -908,30 +904,91 @@ private def event37 : ObjectId := ⟨"case.arrest"⟩
 
 -- The holder can invoke the safeguard before any arrest. Its content
 -- is the conditional prohibition, never an individual's power to arrest.
+private def right37 := (personalFreedomInviolableHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+private def ban37 := (arrestProtectionHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+private abbrev Observation37 := CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText
+private def observed37 (key : ObjectId) (roles : List (ObjectId × ObjectId))
+    (answer : Bool) (untilDay : Nat := 20210101) : Observation37 :=
+  let id : ObjectId := ⟨"case.observation"⟩
+  ⟨fun role => roles.lookup role,
+    ⟨id, [], [⟨id, key, answer, ⟨fun d => d < untilDay⟩, .recorded ban37.source⟩]⟩⟩
+
+private def link37 (key act : ObjectId) (answer : Bool) : Observation37 :=
+  observed37 key [(⟨"role.interest"⟩, firstSentence.personalFreedom),
+    (⟨"role.prohibited-action"⟩, act),
+    (⟨"role.holder-category"⟩, PrivateProperty.protectListedOwnership.citizen)] answer 20201202
+
+private def data37 (rows : List Observation37) : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
+  let keys : List ObjectId := [⟨"relation.safeguards"⟩, ⟨"relation.restricts"⟩,
+    secondSentence.arrest, secondSentence.procuratorateApproval, secondSentence.procuratorateDecision,
+    secondSentence.courtDecision, secondSentence.publicSecurityExecution]
+  let basis := CnLaw.LegalModel.PropertyBasis.recorded right37.source
+  ⟨20201201, [⟨firstSentence.personalFreedom, [right37], []⟩,
+      ⟨CnLaw.Objects.RelationClaims.classificationKey, [right37], []⟩] ++
+      keys.map (fun id => ⟨id, [ban37], []⟩),
+    [CnLaw.Objects.RelationClaims.existenceRecord ⟨"case.exists"⟩ person37
+      ⟨fun day => day >= 20200101⟩ basis true,
+     CnLaw.Objects.RelationClaims.classificationRecord ⟨"case.category"⟩
+       CnLaw.Objects.RelationClaims.identitySystem person37 PrivateProperty.protectListedOwnership.citizen
+       ⟨fun _ => true⟩ basis true] ++ rows, fun _ _ => true⟩
+
+private def protection37 := link37 ⟨"relation.safeguards"⟩ secondSentence.arrest true
+private def case37 (who : ObjectId) (act : ObjectId) (org : Option OrgType) (answer : Bool) :=
+  observed37 act ([(⟨"role.holder"⟩, who), (⟨"role.event"⟩, event37)] ++
+    org.toList.map fun issuer => (⟨"role.authority"⟩, ObjectId.ofString issuer.key)) answer
+
+private def result37 (rows : List Observation37) (event := event37) :=
+  match arrestProtection.safeguardFor (data37 (protection37 :: rows)) person37 with
+  | .ok (.ok (holder, (.right, freedom), effect, check)) =>
+    if holder == person37 && freedom == firstSentence.personalFreedom &&
+        effect == (NKind.prohibition, secondSentence.arrest) then some (check event) else none
+  | _ => none
+
 #guard
-  let identify := fun who kind =>
-    if who == person37 && kind == PrivateProperty.protectListedOwnership.citizen then
-      CnLaw.Organization.FactStatus.established else .undetermined
-  let query := arrestProtection.safeguardFor
-  (match query person37 .established identify with
-    | .ok (.ok (holder, (.right, freedom), effect, check)) =>
-      let denied := fun _ _ _ _ => CnLaw.Organization.FactStatus.negated
-      let occurred := fun who event act =>
-        if who == person37 && event == event37 && act == secondSentence.arrest then
-          CnLaw.Organization.FactStatus.established else .undetermined
-      holder == person37 && freedom == personalFreedomInviolable.personalFreedom &&
-        effect == (.prohibition, secondSentence.arrest) &&
-        check event37 (fun _ _ _ => .negated) denied == .negated &&
-        check event37 occurred denied == .established &&
-        check ⟨"case.other.event"⟩ occurred denied == .undetermined &&
-        check event37 occurred (fun _ _ _ _ => .undetermined) == .undetermined
-    | _ => false) &&
-  (match query ⟨"case.other"⟩ .established identify with
-    | .ok (.error .undetermined) => true
-    | _ => false) &&
-  (match query person37 .negated identify with
-    | .ok (.error .negated) => true
-    | _ => false)
+  let occurred := case37 person37 secondSentence.arrest none true
+  let executed := fun who org => case37 who secondSentence.publicSecurityExecution (some org) false
+  let denied := executed person37 publicSecurityType
+  result37 [] == some .undetermined &&
+    result37 [case37 person37 secondSentence.arrest none false, denied] == some .negated &&
+    result37 [occurred, denied] == some .established &&
+    result37 [occurred, denied] ⟨"case.other.event"⟩ == some .undetermined &&
+    result37 [occurred] == some .undetermined &&
+    result37 [occurred, executed ⟨"case.other"⟩ publicSecurityType] == some .undetermined &&
+    result37 [occurred, executed person37 peopleCourtType] == some .undetermined &&
+    result37 [occurred, case37 person37 secondSentence.publicSecurityExecution (some publicSecurityType) true,
+      case37 person37 secondSentence.courtDecision (some peopleCourtType) true] == some .negated
+
+#guard
+  let data := data37 [protection37]
+  let absent := fun facts who status =>
+    match arrestProtection.safeguardFor facts who with
+    | .ok (.error s) => s == status
+    | _ => false
+  absent data ⟨"case.other"⟩ .undetermined &&
+    absent { data with instant := 20190101 } person37 .undetermined &&
+    absent { data with instant := 20201202 } person37 .undetermined &&
+    absent { data with readingApplies := fun reading _ => reading.source != ban37.source }
+      person37 .undetermined &&
+    absent { data with definitions := data.definitions ++ [⟨secondSentence.arrest, [ban37], []⟩] }
+      person37 .undetermined &&
+    absent (data37 [link37 ⟨"relation.safeguards"⟩ secondSentence.courtDecision true]) person37 .undetermined &&
+    absent (data37 [link37 ⟨"relation.safeguards"⟩ secondSentence.arrest false]) person37 .negated &&
+    absent (data37 [protection37, link37 ⟨"relation.safeguards"⟩ secondSentence.arrest false])
+      person37 .undetermined
+
+-- Synthetic power, not a grant to arrest. A safeguard cannot stand in for a restriction.
+#guard
+  let power := { firstSentence.entitlement with effect := (NKind.power, firstSentence.personalFreedom) }
+  let query := fun kind rule rows =>
+    CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
+      PrivateProperty.protectListedOwnership.citizen arrestProtection.arrestInputs
+      (fun org => ObjectId.ofString org.key) (data37 rows) person37
+  let limitation := link37 ⟨"relation.restricts"⟩ secondSentence.arrest true
+  (match query .right power [protection37] with | .error .incompatibleEffects => true | _ => false) &&
+    (match query .power power [protection37] with | .ok (.error .undetermined) => true | _ => false) &&
+    (match query .power power [limitation] with | .ok (.ok _) => true | _ => false) &&
+    (match query .power { power with blocked := fun _ => .established } [limitation] with
+     | .ok (.error .negated) => true | _ => false)
 
 private def procedure37 (record : ObjectId) (issuer : OrgType) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=
