@@ -412,7 +412,7 @@ example :
     [.art18p1AutonomousDisposition]
 
 @[legal_model] def art18p1PermMapping : LegalModel.EnumerationMapping art18p1PermModel :=
-  art18p1PermModel.mapSingle "国家设立的研究开发机构、高等院校对其持有的科技成果，可以自主决定转让、许可或者作价投资"
+  art18p1PermModel.mapSingleExplicit "国家设立的研究开发机构、高等院校对其持有的科技成果，可以自主决定转让、许可或者作价投资" [.art18p1AutonomousDisposition]
 
 @[norm_projection] def art18p1PermProjection : LegalModel.EnumerationProjection art18p1PermModel :=
   art18p1PermMapping.statement .permission "国家设立的研究开发机构、高等院校"
@@ -428,7 +428,8 @@ example :
     [.art18p1PricingAndNoticeDuty]
 
 @[legal_model] def art18p1DutyMapping : LegalModel.EnumerationMapping art18p1DutyModel :=
-  art18p1DutyModel.mapSingle "但应当通过协议定价、在技术交易市场挂牌交易、拍卖等方式确定价格。通过协议定价的，应当在本单位公示科技成果名称和拟交易价格"
+  art18p1DutyModel.mapSingleExplicit "但应当通过协议定价、在技术交易市场挂牌交易、拍卖等方式确定价格。通过协议定价的，应当在本单位公示科技成果名称和拟交易价格"
+  [.art18p1PricingAndNoticeDuty]
 
 @[norm_projection] def art18p1DutyProjection : LegalModel.EnumerationProjection art18p1DutyModel :=
   art18p1DutyMapping.statement .duty "国家设立的研究开发机构、高等院校"
@@ -443,7 +444,8 @@ example :
     [.art21p1SubmitAnnualReport]
 
 @[legal_model] def art21p1SubmitMapping : LegalModel.EnumerationMapping art21p1SubmitModel :=
-  art21p1SubmitModel.mapSingle "国家设立的研究开发机构、高等院校应当向其主管部门提交科技成果转化情况年度报告，说明本单位依法取得的科技成果数量、实施转化情况以及相关收入分配情况"
+  art21p1SubmitModel.mapSingleExplicit "国家设立的研究开发机构、高等院校应当向其主管部门提交科技成果转化情况年度报告，说明本单位依法取得的科技成果数量、实施转化情况以及相关收入分配情况"
+  [.art21p1SubmitAnnualReport]
 
 @[norm_projection] def art21p1SubmitProjection : LegalModel.EnumerationProjection art21p1SubmitModel :=
   art21p1SubmitMapping.statement .duty "国家设立的研究开发机构、高等院校"
@@ -460,7 +462,7 @@ example :
     [.art21p1AuthorityForwardReport]
 
 @[legal_model] def art21p1ForwardMapping : LegalModel.EnumerationMapping art21p1ForwardModel :=
-  art21p1ForwardModel.mapSingle "该主管部门应当按照规定将科技成果转化情况年度报告报送财政、科学技术等相关行政部门"
+  art21p1ForwardModel.mapSingleExplicit "该主管部门应当按照规定将科技成果转化情况年度报告报送财政、科学技术等相关行政部门" [.art21p1AuthorityForwardReport]
 
 @[norm_projection] def art21p1ForwardProjection : LegalModel.EnumerationProjection art21p1ForwardModel :=
   art21p1ForwardMapping.statement .duty "主管部门"
@@ -475,7 +477,8 @@ example :
     [.art43p1RetainAndUseProceeds]
 
 @[legal_model] def art43p1Mapping : LegalModel.EnumerationMapping art43p1Model :=
-  art43p1Model.mapSingle "国家设立的研究开发机构、高等院校转化科技成果所获得的收入全部留归本单位，在对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬后，主要用于科学技术研究开发与成果转化等相关工作"
+  art43p1Model.mapSingleExplicit "国家设立的研究开发机构、高等院校转化科技成果所获得的收入全部留归本单位，在对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬后，主要用于科学技术研究开发与成果转化等相关工作"
+  [.art43p1RetainAndUseProceeds]
 
 @[norm_projection] def art43p1Projection : LegalModel.EnumerationProjection art43p1Model :=
   art43p1Mapping.statement .permission "国家设立的研究开发机构、高等院校"
@@ -490,7 +493,7 @@ example :
     [.art44p1AwardContributors]
 
 @[legal_model] def art44p1Mapping : LegalModel.EnumerationMapping art44p1Model :=
-  art44p1Model.mapSingle "职务科技成果转化后，由科技成果完成单位对完成、转化该项科技成果做出重要贡献的人员给予奖励和报酬"
+  art44p1Model.mapSingleExplicit "职务科技成果转化后，由科技成果完成单位对完成、转化该项科技成果做出重要贡献的人员给予奖励和报酬" [.art44p1AwardContributors]
 
 @[norm_projection] def art44p1Projection : LegalModel.EnumerationProjection art44p1Model :=
   art44p1Mapping.statement .duty "科技成果完成单位"
@@ -507,7 +510,7 @@ example :
     [.art44p2SetRewardRulesPermission]
 
 @[legal_model] def art44p2PermMapping : LegalModel.EnumerationMapping art44p2PermModel :=
-  art44p2PermModel.mapSingle "科技成果完成单位可以规定或者与科技人员约定奖励和报酬的方式、数额和时限"
+  art44p2PermModel.mapSingleExplicit "科技成果完成单位可以规定或者与科技人员约定奖励和报酬的方式、数额和时限" [.art44p2SetRewardRulesPermission]
 
 @[norm_projection] def art44p2PermProjection : LegalModel.EnumerationProjection art44p2PermModel :=
   art44p2PermMapping.statement .permission "科技成果完成单位"
@@ -523,7 +526,7 @@ example :
     [.art44p2ConsultAndPublishRules]
 
 @[legal_model] def art44p2DutyMapping : LegalModel.EnumerationMapping art44p2DutyModel :=
-  art44p2DutyModel.mapSingle "单位制定相关规定，应当充分听取本单位科技人员的意见，并在本单位公开相关规定"
+  art44p2DutyModel.mapSingleExplicit "单位制定相关规定，应当充分听取本单位科技人员的意见，并在本单位公开相关规定" [.art44p2ConsultAndPublishRules]
 
 @[norm_projection] def art44p2DutyProjection : LegalModel.EnumerationProjection art44p2DutyModel :=
   art44p2DutyMapping.statement .duty "科技成果完成单位"
@@ -539,7 +542,8 @@ example :
     [.art45p1FallbackStandardIntro]
 
 @[legal_model] def art45p1IntroMapping : LegalModel.EnumerationMapping art45p1IntroModel :=
-  art45p1IntroModel.mapSingle "科技成果完成单位未规定、也未与科技人员约定奖励和报酬的方式和数额的，按照下列标准对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬"
+  art45p1IntroModel.mapSingleExplicit "科技成果完成单位未规定、也未与科技人员约定奖励和报酬的方式和数额的，按照下列标准对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬"
+  [.art45p1FallbackStandardIntro]
 
 @[norm_projection] def art45p1IntroProjection : LegalModel.EnumerationProjection art45p1IntroModel :=
   art45p1IntroMapping.statement .duty "科技成果完成单位"
@@ -633,7 +637,8 @@ theorem art45p1_items1_2_decode_pinned :
     [.art45p2PublicInstFloorCompliance]
 
 @[legal_model] def art45p2Mapping : LegalModel.EnumerationMapping art45p2Model :=
-  art45p2Model.mapSingle "国家设立的研究开发机构、高等院校规定或者与科技人员约定奖励和报酬的方式和数额应当符合前款第一项至第三项规定的标准"
+  art45p2Model.mapSingleExplicit "国家设立的研究开发机构、高等院校规定或者与科技人员约定奖励和报酬的方式和数额应当符合前款第一项至第三项规定的标准"
+  [.art45p2PublicInstFloorCompliance]
 
 @[norm_projection] def art45p2Projection : LegalModel.EnumerationProjection art45p2Model :=
   art45p2Mapping.statement .duty "国家设立的研究开发机构、高等院校"
@@ -649,7 +654,8 @@ theorem art45p1_items1_2_decode_pinned :
     [.art45p3WageTotalExemption]
 
 @[legal_model] def art45p3Mapping : LegalModel.EnumerationMapping art45p3Model :=
-  art45p3Model.mapSingle "国有企业、事业单位依照本法规定对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬的支出计入当年本单位工资总额，但不受当年本单位工资总额限制、不纳入本单位工资总额基数"
+  art45p3Model.mapSingleExplicit "国有企业、事业单位依照本法规定对完成、转化职务科技成果做出重要贡献的人员给予奖励和报酬的支出计入当年本单位工资总额，但不受当年本单位工资总额限制、不纳入本单位工资总额基数"
+  [.art45p3WageTotalExemption]
 
 @[norm_projection] def art45p3Projection : LegalModel.EnumerationProjection art45p3Model :=
   art45p3Mapping.statement .exemption "国有企业、事业单位"
@@ -667,7 +673,8 @@ theorem art45p1_items1_2_decode_pinned :
     [.art46p1FiscalProjectReportPenalty]
 
 @[legal_model] def art46p1Mapping : LegalModel.EnumerationMapping art46p1Model :=
-  art46p1Model.mapSingle "利用财政资金设立的科技项目的承担者未依照本法规定提交科技报告、汇交科技成果和相关知识产权信息的，由组织实施项目的政府有关部门、管理机构责令改正；情节严重的，予以通报批评，禁止其在一定期限内承担利用财政资金设立的科技项目"
+  art46p1Model.mapSingleExplicit "利用财政资金设立的科技项目的承担者未依照本法规定提交科技报告、汇交科技成果和相关知识产权信息的，由组织实施项目的政府有关部门、管理机构责令改正；情节严重的，予以通报批评，禁止其在一定期限内承担利用财政资金设立的科技项目"
+  [.art46p1FiscalProjectReportPenalty]
 
 @[norm_projection] def art46p1Projection : LegalModel.EnumerationProjection art46p1Model :=
   art46p1Mapping.statement .penalty "利用财政资金设立的科技项目的承担者"
@@ -683,7 +690,8 @@ theorem art45p1_items1_2_decode_pinned :
     [.art46p2AnnualReportPenalty]
 
 @[legal_model] def art46p2Mapping : LegalModel.EnumerationMapping art46p2Model :=
-  art46p2Model.mapSingle "国家设立的研究开发机构、高等院校未依照本法规定提交科技成果转化情况年度报告的，由其主管部门责令改正；情节严重的，予以通报批评"
+  art46p2Model.mapSingleExplicit "国家设立的研究开发机构、高等院校未依照本法规定提交科技成果转化情况年度报告的，由其主管部门责令改正；情节严重的，予以通报批评"
+  [.art46p2AnnualReportPenalty]
 
 @[norm_projection] def art46p2Projection : LegalModel.EnumerationProjection art46p2Model :=
   art46p2Mapping.statement .penalty "国家设立的研究开发机构、高等院校"

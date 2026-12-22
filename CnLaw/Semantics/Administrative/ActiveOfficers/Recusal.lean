@@ -227,7 +227,7 @@ theorem recusal_boundary :
     [.counted 2, .counted 3]
 
 @[legal_model] def collateralListedMapping : LegalModel.EnumerationMapping collateralListedModel :=
-  collateralListedModel.mapSingle "三代以内旁系血亲关系"
+  collateralListedModel.mapSingleExplicit "三代以内旁系血亲关系" [.counted 2, .counted 3]
 
 @[legal_model] def coveredUnitModel : LegalModel (List UnitKind) :=
   art31.literalModel
@@ -250,7 +250,8 @@ theorem recusal_boundary :
     [.art30p1KinPostingBan]
 
 @[legal_model] def art30p1Mapping : LegalModel.EnumerationMapping art30p1Model :=
-  art30p1Model.mapSingle "军官之间有夫妻关系、直系血亲关系、三代以内旁系血亲关系以及近姻亲关系的，不得担任有直接上下级或者间隔一级领导关系的职务，不得在同一单位担任双方直接隶属于同一首长的职务，也不得在担任领导职务一方的机关任职"
+  art30p1Model.mapSingleExplicit "军官之间有夫妻关系、直系血亲关系、三代以内旁系血亲关系以及近姻亲关系的，不得担任有直接上下级或者间隔一级领导关系的职务，不得在同一单位担任双方直接隶属于同一首长的职务，也不得在担任领导职务一方的机关任职"
+  [.art30p1KinPostingBan]
 
 @[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Model :=
   art30p1Mapping.statement .prohibition "军官之间有夫妻关系、直系血亲关系、三代以内旁系血亲关系以及近姻亲关系的军官"
@@ -266,7 +267,7 @@ theorem recusal_boundary :
     [.art31p1HomeChiefBan]
 
 @[legal_model] def art31p1Mapping : LegalModel.EnumerationMapping art31p1Model :=
-  art31p1Model.mapSingle "军官不得在其原籍所在地的军分区（师级警备区）和县、市、市辖区的人民武装部担任主官职务，但是工作特别需要的除外"
+  art31p1Model.mapSingleExplicit "军官不得在其原籍所在地的军分区（师级警备区）和县、市、市辖区的人民武装部担任主官职务，但是工作特别需要的除外" [.art31p1HomeChiefBan]
 
 @[norm_projection] def art31p1Projection : LegalModel.EnumerationProjection art31p1Model :=
   art31p1Mapping.statement .prohibition "军官"
@@ -282,7 +283,8 @@ theorem recusal_boundary :
     [.art32p1DutyRecusal]
 
 @[legal_model] def art32p1Mapping : LegalModel.EnumerationMapping art32p1Model :=
-  art32p1Model.mapSingle "军官在执行职务时，涉及本人或者涉及与本人有本法第三十条所列亲属关系人员的利益关系的，应当回避，但是执行作战任务和其他紧急任务的除外"
+  art32p1Model.mapSingleExplicit "军官在执行职务时，涉及本人或者涉及与本人有本法第三十条所列亲属关系人员的利益关系的，应当回避，但是执行作战任务和其他紧急任务的除外"
+  [.art32p1DutyRecusal]
 
 @[norm_projection] def art32p1Projection : LegalModel.EnumerationProjection art32p1Model :=
   art32p1Mapping.statement .duty "军官"

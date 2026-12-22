@@ -306,7 +306,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art52p1LicenseAndAdmin]
 
 @[legal_model] def art52p1DutyMapping : LegalModel.EnumerationMapping art52p1DutyModel :=
-  art52p1DutyModel.mapSingle "地方各级人民政府应当依法实施行政许可，依法开展管理工作"
+  art52p1DutyModel.mapSingleExplicit "地方各级人民政府应当依法实施行政许可，依法开展管理工作" [.art52p1LicenseAndAdmin]
 
 @[norm_projection] def art52p1DutyProjection : LegalModel.EnumerationProjection art52p1DutyModel :=
   art52p1DutyMapping.statement .duty "地方各级人民政府"
@@ -322,7 +322,8 @@ example : governmentRefs.referent localGovernmentType =
     [.art52p1NoUnlawfulInspectionOrCoercion]
 
 @[legal_model] def art52p1BanMapping : LegalModel.EnumerationMapping art52p1BanModel :=
-  art52p1BanModel.mapSingle "不得实施没有法律、法规依据的检查，不得强制或者变相强制中小企业参加考核、评比、表彰、培训等活动"
+  art52p1BanModel.mapSingleExplicit "不得实施没有法律、法规依据的检查，不得强制或者变相强制中小企业参加考核、评比、表彰、培训等活动"
+  [.art52p1NoUnlawfulInspectionOrCoercion]
 
 @[norm_projection] def art52p1BanProjection : LegalModel.EnumerationProjection art52p1BanModel :=
   art52p1BanMapping.statement .prohibition "地方各级人民政府"
@@ -338,7 +339,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art54p1NoIllegalExaction]
 
 @[legal_model] def art54p1BanMapping : LegalModel.EnumerationMapping art54p1BanModel :=
-  art54p1BanModel.mapSingle "任何单位不得违反法律、法规向中小企业收取费用，不得实施没有法律、法规依据的罚款，不得向中小企业摊派财物"
+  art54p1BanModel.mapSingleExplicit "任何单位不得违反法律、法规向中小企业收取费用，不得实施没有法律、法规依据的罚款，不得向中小企业摊派财物" [.art54p1NoIllegalExaction]
 
 @[norm_projection] def art54p1BanProjection : LegalModel.EnumerationProjection art54p1BanModel :=
   art54p1BanMapping.statement .prohibition "任何单位"
@@ -354,7 +355,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art54p1RightToRefuseAndReport]
 
 @[legal_model] def art54p1RightMapping : LegalModel.EnumerationMapping art54p1RightModel :=
-  art54p1RightModel.mapSingle "中小企业对违反上述规定的行为有权拒绝和举报、控告"
+  art54p1RightModel.mapSingleExplicit "中小企业对违反上述规定的行为有权拒绝和举报、控告" [.art54p1RightToRefuseAndReport]
 
 @[norm_projection] def art54p1RightProjection : LegalModel.EnumerationProjection art54p1RightModel :=
   art54p1RightMapping.statement .right "中小企业"
@@ -370,7 +371,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art55p1CatalogueSystem]
 
 @[legal_model] def art55p1Mapping : LegalModel.EnumerationMapping art55p1Model :=
-  art55p1Model.mapSingle "国家建立和实施涉企行政事业性收费目录清单制度，收费目录清单及其实施情况向社会公开，接受社会监督"
+  art55p1Model.mapSingleExplicit "国家建立和实施涉企行政事业性收费目录清单制度，收费目录清单及其实施情况向社会公开，接受社会监督" [.art55p1CatalogueSystem]
 
 @[norm_projection] def art55p1Projection : LegalModel.EnumerationProjection art55p1Model :=
   art55p1Mapping.statement .duty "国家"
@@ -386,7 +387,8 @@ example : governmentRefs.referent localGovernmentType =
     [.art55p2NoExtraCatalogueOrRateHike]
 
 @[legal_model] def art55p2Clause1Mapping : LegalModel.EnumerationMapping art55p2Clause1Model :=
-  art55p2Clause1Model.mapSingle "任何单位不得对中小企业执行目录清单之外的行政事业性收费，不得对中小企业擅自提高收费标准、扩大收费范围"
+  art55p2Clause1Model.mapSingleExplicit "任何单位不得对中小企业执行目录清单之外的行政事业性收费，不得对中小企业擅自提高收费标准、扩大收费范围"
+  [.art55p2NoExtraCatalogueOrRateHike]
 
 @[norm_projection] def art55p2Clause1Projection : LegalModel.EnumerationProjection art55p2Clause1Model :=
   art55p2Clause1Mapping.statement .prohibition "任何单位"
@@ -402,7 +404,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art55p2NoForcedSponsorshipOrServices]
 
 @[legal_model] def art55p2Clause2Mapping : LegalModel.EnumerationMapping art55p2Clause2Model :=
-  art55p2Clause2Model.mapSingle "严禁以各种方式强制中小企业赞助捐赠、订购报刊、加入社团、接受指定服务"
+  art55p2Clause2Model.mapSingleExplicit "严禁以各种方式强制中小企业赞助捐赠、订购报刊、加入社团、接受指定服务" [.art55p2NoForcedSponsorshipOrServices]
 
 @[norm_projection] def art55p2Clause2Projection : LegalModel.EnumerationProjection art55p2Clause2Model :=
   art55p2Clause2Mapping.statement .prohibition "任何单位"
@@ -418,7 +420,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art55p2NoTradeAssocAbuse]
 
 @[legal_model] def art55p2Clause3Mapping : LegalModel.EnumerationMapping art55p2Clause3Model :=
-  art55p2Clause3Model.mapSingle "严禁行业组织依靠代行政府职能或者利用行政资源擅自设立收费项目、提高收费标准"
+  art55p2Clause3Model.mapSingleExplicit "严禁行业组织依靠代行政府职能或者利用行政资源擅自设立收费项目、提高收费标准" [.art55p2NoTradeAssocAbuse]
 
 @[norm_projection] def art55p2Clause3Projection : LegalModel.EnumerationProjection art55p2Clause3Model :=
   art55p2Clause3Mapping.statement .prohibition "行业组织"
@@ -434,7 +436,8 @@ example : governmentRefs.referent localGovernmentType =
     [.art56p1LawfulInspectionAndRandomCheck]
 
 @[legal_model] def art56p1Clause1Mapping : LegalModel.EnumerationMapping art56p1Clause1Model :=
-  art56p1Clause1Model.mapSingle "县级以上地方各级人民政府有关部门对中小企业实施监督检查应当依法进行，建立随机抽查机制"
+  art56p1Clause1Model.mapSingleExplicit "县级以上地方各级人民政府有关部门对中小企业实施监督检查应当依法进行，建立随机抽查机制"
+  [.art56p1LawfulInspectionAndRandomCheck]
 
 @[norm_projection] def art56p1Clause1Projection : LegalModel.EnumerationProjection art56p1Clause1Model :=
   art56p1Clause1Mapping.statement .duty "县级以上地方各级人民政府有关部门"
@@ -450,7 +453,7 @@ example : governmentRefs.referent localGovernmentType =
     [.art56p1SameDeptMerge]
 
 @[legal_model] def art56p1Clause2Mapping : LegalModel.EnumerationMapping art56p1Clause2Model :=
-  art56p1Clause2Model.mapSingle "同一部门对中小企业实施的多项监督检查能够合并进行的，应当合并进行"
+  art56p1Clause2Model.mapSingleExplicit "同一部门对中小企业实施的多项监督检查能够合并进行的，应当合并进行" [.art56p1SameDeptMerge]
 
 @[norm_projection] def art56p1Clause2Projection : LegalModel.EnumerationProjection art56p1Clause2Model :=
   art56p1Clause2Mapping.statement .procedure "同一部门"
@@ -467,7 +470,8 @@ example : governmentRefs.referent localGovernmentType =
     [.art56p1CrossDeptJointCheck]
 
 @[legal_model] def art56p1Clause3Mapping : LegalModel.EnumerationMapping art56p1Clause3Model :=
-  art56p1Clause3Model.mapSingle "不同部门对中小企业实施的多项监督检查能够合并完成的，由本级人民政府组织有关部门实施合并或者联合检查"
+  art56p1Clause3Model.mapSingleExplicit "不同部门对中小企业实施的多项监督检查能够合并完成的，由本级人民政府组织有关部门实施合并或者联合检查"
+  [.art56p1CrossDeptJointCheck]
 
 @[norm_projection] def art56p1Clause3Projection : LegalModel.EnumerationProjection art56p1Clause3Model :=
   art56p1Clause3Mapping.statement .procedure "不同部门"
@@ -483,7 +487,8 @@ example : governmentRefs.referent localGovernmentType =
     [.art60p1InvestigateAndDiscipline]
 
 @[legal_model] def art60p1Mapping : LegalModel.EnumerationMapping art60p1Model :=
-  art60p1Model.mapSingle "县级以上地方各级人民政府有关部门在各自职责范围内，对强制或者变相强制中小企业参加考核、评比、表彰、培训等活动的行为，违法向中小企业收费、罚款、摊派财物的行为，以及其他侵犯中小企业合法权益的行为进行查处，并对直接负责的主管人员和其他直接责任人员依法给予处分"
+  art60p1Model.mapSingleExplicit "县级以上地方各级人民政府有关部门在各自职责范围内，对强制或者变相强制中小企业参加考核、评比、表彰、培训等活动的行为，违法向中小企业收费、罚款、摊派财物的行为，以及其他侵犯中小企业合法权益的行为进行查处，并对直接负责的主管人员和其他直接责任人员依法给予处分"
+  [.art60p1InvestigateAndDiscipline]
 
 @[norm_projection] def art60p1Projection : LegalModel.EnumerationProjection art60p1Model :=
   art60p1Mapping.statement .penalty "县级以上地方各级人民政府有关部门"

@@ -453,7 +453,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p1NationalFormulate]
 
 @[legal_model] def art14p1FormulateMapping : LegalModel.EnumerationMapping art14p1FormulateModel :=
-  art14p1FormulateModel.mapSingle "国家统计调查项目由国家统计局制定，或者由国家统计局和国务院有关部门共同制定，报国务院备案"
+  art14p1FormulateModel.mapSingleExplicit "国家统计调查项目由国家统计局制定，或者由国家统计局和国务院有关部门共同制定，报国务院备案" [.art14p1NationalFormulate]
 
 @[norm_projection] def art14p1FormulateProjection : LegalModel.EnumerationProjection art14p1FormulateModel :=
   art14p1FormulateMapping.statement .authority "国家统计局"
@@ -468,7 +468,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p1NationalFiling]
 
 @[legal_model] def art14p1FilingMapping : LegalModel.EnumerationMapping art14p1FilingModel :=
-  art14p1FilingModel.mapSingle "报国务院备案"
+  art14p1FilingModel.mapSingleExplicit "报国务院备案" [.art14p1NationalFiling]
 
 @[norm_projection] def art14p1FilingProjection : LegalModel.EnumerationProjection art14p1FilingModel :=
   art14p1FilingMapping.statement .procedure "国家统计局"
@@ -482,7 +482,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p1NationalMajorApproval]
 
 @[legal_model] def art14p1MajorMapping : LegalModel.EnumerationMapping art14p1MajorModel :=
-  art14p1MajorModel.mapSingle "重大的国家统计调查项目报国务院审批"
+  art14p1MajorModel.mapSingleExplicit "重大的国家统计调查项目报国务院审批" [.art14p1NationalMajorApproval]
 
 @[norm_projection] def art14p1MajorProjection : LegalModel.EnumerationProjection art14p1MajorModel :=
   art14p1MajorMapping.statement .procedure "国家统计局"
@@ -496,7 +496,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p2DeptFormulate]
 
 @[legal_model] def art14p2FormulateMapping : LegalModel.EnumerationMapping art14p2FormulateModel :=
-  art14p2FormulateModel.mapSingle "部门统计调查项目由国务院有关部门制定"
+  art14p2FormulateModel.mapSingleExplicit "部门统计调查项目由国务院有关部门制定" [.art14p2DeptFormulate]
 
 @[norm_projection] def art14p2FormulateProjection : LegalModel.EnumerationProjection art14p2FormulateModel :=
   art14p2FormulateMapping.statement .authority "国务院有关部门"
@@ -510,7 +510,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p2DeptFiling]
 
 @[legal_model] def art14p2FilingMapping : LegalModel.EnumerationMapping art14p2FilingModel :=
-  art14p2FilingModel.mapSingle "统计调查对象属于本部门管辖系统的，报国家统计局备案"
+  art14p2FilingModel.mapSingleExplicit "统计调查对象属于本部门管辖系统的，报国家统计局备案" [.art14p2DeptFiling]
 
 @[norm_projection] def art14p2FilingProjection : LegalModel.EnumerationProjection art14p2FilingModel :=
   art14p2FilingMapping.statement .procedure "国务院有关部门"
@@ -525,7 +525,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p2DeptApproval]
 
 @[legal_model] def art14p2ApprovalMapping : LegalModel.EnumerationMapping art14p2ApprovalModel :=
-  art14p2ApprovalModel.mapSingle "统计调查对象超出本部门管辖系统的，报国家统计局审批"
+  art14p2ApprovalModel.mapSingleExplicit "统计调查对象超出本部门管辖系统的，报国家统计局审批" [.art14p2DeptApproval]
 
 @[norm_projection] def art14p2ApprovalProjection : LegalModel.EnumerationProjection art14p2ApprovalModel :=
   art14p2ApprovalMapping.statement .procedure "国务院有关部门"
@@ -540,7 +540,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p3LocalFormulate]
 
 @[legal_model] def art14p3FormulateMapping : LegalModel.EnumerationMapping art14p3FormulateModel :=
-  art14p3FormulateModel.mapSingle "地方统计调查项目由县级以上地方人民政府统计机构和有关部门分别制定或者共同制定"
+  art14p3FormulateModel.mapSingleExplicit "地方统计调查项目由县级以上地方人民政府统计机构和有关部门分别制定或者共同制定" [.art14p3LocalFormulate]
 
 @[norm_projection] def art14p3FormulateProjection : LegalModel.EnumerationProjection art14p3FormulateModel :=
   art14p3FormulateMapping.statement .authority "县级以上地方人民政府统计机构和有关部门"
@@ -555,7 +555,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p3Connector]
 
 @[legal_model] def art14p3ConnectorMapping : LegalModel.EnumerationMapping art14p3ConnectorModel :=
-  art14p3ConnectorModel.mapSingle "其中"
+  art14p3ConnectorModel.mapSingleExplicit "其中" [.art14p3Connector]
 
 @[legal_model] def art14p3ProvModel : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 14 "3"
@@ -565,7 +565,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p3ProvincialApproval]
 
 @[legal_model] def art14p3ProvMapping : LegalModel.EnumerationMapping art14p3ProvModel :=
-  art14p3ProvModel.mapSingle "由省级人民政府统计机构单独制定或者和有关部门共同制定的，报国家统计局审批"
+  art14p3ProvModel.mapSingleExplicit "由省级人民政府统计机构单独制定或者和有关部门共同制定的，报国家统计局审批" [.art14p3ProvincialApproval]
 
 @[norm_projection] def art14p3ProvProjection : LegalModel.EnumerationProjection art14p3ProvModel :=
   art14p3ProvMapping.statement .procedure "省级人民政府统计机构"
@@ -582,7 +582,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p3SubProvincialApproval]
 
 @[legal_model] def art14p3SubProvMapping : LegalModel.EnumerationMapping art14p3SubProvModel :=
-  art14p3SubProvModel.mapSingle "由省级以下人民政府统计机构单独制定或者和有关部门共同制定的，报省级人民政府统计机构审批"
+  art14p3SubProvModel.mapSingleExplicit "由省级以下人民政府统计机构单独制定或者和有关部门共同制定的，报省级人民政府统计机构审批" [.art14p3SubProvincialApproval]
 
 @[norm_projection] def art14p3SubProvProjection : LegalModel.EnumerationProjection art14p3SubProvModel :=
   art14p3SubProvMapping.statement .procedure "省级以下人民政府统计机构"
@@ -599,7 +599,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art14p3LocalDeptApproval]
 
 @[legal_model] def art14p3DeptMapping : LegalModel.EnumerationMapping art14p3DeptModel :=
-  art14p3DeptModel.mapSingle "由县级以上地方人民政府有关部门制定的，报本级人民政府统计机构审批"
+  art14p3DeptModel.mapSingleExplicit "由县级以上地方人民政府有关部门制定的，报本级人民政府统计机构审批" [.art14p3LocalDeptApproval]
 
 @[norm_projection] def art14p3DeptProjection : LegalModel.EnumerationProjection art14p3DeptModel :=
   art14p3DeptMapping.statement .procedure "县级以上地方人民政府有关部门"
@@ -616,7 +616,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art15p1ReviewCriteria]
 
 @[legal_model] def art15p1ReviewMapping : LegalModel.EnumerationMapping art15p1ReviewModel :=
-  art15p1ReviewModel.mapSingle "统计调查项目的审批机关应当对调查项目的必要性、可行性、科学性进行审查"
+  art15p1ReviewModel.mapSingleExplicit "统计调查项目的审批机关应当对调查项目的必要性、可行性、科学性进行审查" [.art15p1ReviewCriteria]
 
 @[norm_projection] def art15p1ReviewProjection : LegalModel.EnumerationProjection art15p1ReviewModel :=
   art15p1ReviewMapping.statement .duty "统计调查项目的审批机关"
@@ -632,7 +632,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art15p1ApproveAndPublish]
 
 @[legal_model] def art15p1ApproveMapping : LegalModel.EnumerationMapping art15p1ApproveModel :=
-  art15p1ApproveModel.mapSingle "对符合法定条件的，作出予以批准的书面决定，并公布"
+  art15p1ApproveModel.mapSingleExplicit "对符合法定条件的，作出予以批准的书面决定，并公布" [.art15p1ApproveAndPublish]
 
 @[norm_projection] def art15p1ApproveProjection : LegalModel.EnumerationProjection art15p1ApproveModel :=
   art15p1ApproveMapping.statement .procedure "统计调查项目的审批机关"
@@ -649,7 +649,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art15p1DisapproveWithReasons]
 
 @[legal_model] def art15p1DisapproveMapping : LegalModel.EnumerationMapping art15p1DisapproveModel :=
-  art15p1DisapproveModel.mapSingle "对不符合法定条件的，作出不予批准的书面决定，并说明理由"
+  art15p1DisapproveModel.mapSingleExplicit "对不符合法定条件的，作出不予批准的书面决定，并说明理由" [.art15p1DisapproveWithReasons]
 
 @[norm_projection] def art15p1DisapproveProjection : LegalModel.EnumerationProjection art15p1DisapproveModel :=
   art15p1DisapproveMapping.statement .procedure "统计调查项目的审批机关"
@@ -665,7 +665,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art17p1FormMarksDuty]
 
 @[legal_model] def art17p1Mapping : LegalModel.EnumerationMapping art17p1Model :=
-  art17p1Model.mapSingle "统计调查表应当标明表号、制定机关、批准或者备案文号、有效期限等标志"
+  art17p1Model.mapSingleExplicit "统计调查表应当标明表号、制定机关、批准或者备案文号、有效期限等标志" [.art17p1FormMarksDuty]
 
 @[norm_projection] def art17p1Projection : LegalModel.EnumerationProjection art17p1Model :=
   art17p1Mapping.statement .duty "统计调查表"
@@ -681,7 +681,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art17p2RefuseFillRight]
 
 @[legal_model] def art17p2RightMapping : LegalModel.EnumerationMapping art17p2RightModel :=
-  art17p2RightModel.mapSingle "对未标明前款规定的标志或者超过有效期限的统计调查表，统计调查对象有权拒绝填报"
+  art17p2RightModel.mapSingleExplicit "对未标明前款规定的标志或者超过有效期限的统计调查表，统计调查对象有权拒绝填报" [.art17p2RefuseFillRight]
 
 @[norm_projection] def art17p2RightProjection : LegalModel.EnumerationProjection art17p2RightModel :=
   art17p2RightMapping.statement .right "统计调查对象"
@@ -698,7 +698,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art17p2OrderStopSurvey]
 
 @[legal_model] def art17p2StopMapping : LegalModel.EnumerationMapping art17p2StopModel :=
-  art17p2StopModel.mapSingle "县级以上人民政府统计机构应当依法责令停止有关统计调查活动"
+  art17p2StopModel.mapSingleExplicit "县级以上人民政府统计机构应当依法责令停止有关统计调查活动" [.art17p2OrderStopSurvey]
 
 @[norm_projection] def art17p2StopProjection : LegalModel.EnumerationProjection art17p2StopModel :=
   art17p2StopMapping.statement .duty "县级以上人民政府统计机构"
@@ -714,7 +714,8 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art28p1NoIdentifyDisclosureOrMisuse]
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Model :=
-  art28p1Model.mapSingle "统计调查中获得的能够识别或者推断单个统计调查对象身份的资料，任何单位和个人不得对外提供、泄露，不得用于统计以外的目的"
+  art28p1Model.mapSingleExplicit "统计调查中获得的能够识别或者推断单个统计调查对象身份的资料，任何单位和个人不得对外提供、泄露，不得用于统计以外的目的"
+  [.art28p1NoIdentifyDisclosureOrMisuse]
 
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
   art28p1Mapping.statement .prohibition "任何单位和个人"
@@ -729,7 +730,8 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1LeaderPenaltyIntro]
 
 @[legal_model] def art40p1IntroMapping : LegalModel.EnumerationMapping art40p1IntroModel :=
-  art40p1IntroModel.mapSingle "地方各级人民政府、县级以上人民政府统计机构或者有关部门、单位的负责人有下列行为之一的，由任免机关、单位或者监察机关依法给予处分，并由县级以上人民政府统计机构予以通报"
+  art40p1IntroModel.mapSingleExplicit "地方各级人民政府、县级以上人民政府统计机构或者有关部门、单位的负责人有下列行为之一的，由任免机关、单位或者监察机关依法给予处分，并由县级以上人民政府统计机构予以通报"
+  [.art40p1LeaderPenaltyIntro]
 
 @[norm_projection] def art40p1IntroProjection : LegalModel.EnumerationProjection art40p1IntroModel :=
   art40p1IntroMapping.statement .penalty "地方各级人民政府、县级以上人民政府统计机构或者有关部门、单位的负责人"
@@ -746,7 +748,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1Item1ModifyOrFabricate]
 
 @[legal_model] def art40p1Item1Mapping : LegalModel.EnumerationMapping art40p1Item1Model :=
-  art40p1Item1Model.mapSingle "自行修改统计资料、编造虚假统计数据的"
+  art40p1Item1Model.mapSingleExplicit "自行修改统计资料、编造虚假统计数据的" [.art40p1Item1ModifyOrFabricate]
 
 @[legal_model] def art40p1Item2Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 40 "1.2"
@@ -756,7 +758,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1Item2DirectFalsification]
 
 @[legal_model] def art40p1Item2Mapping : LegalModel.EnumerationMapping art40p1Item2Model :=
-  art40p1Item2Model.mapSingle "要求统计机构、统计人员或者其他机构、人员伪造、篡改统计资料的"
+  art40p1Item2Model.mapSingleExplicit "要求统计机构、统计人员或者其他机构、人员伪造、篡改统计资料的" [.art40p1Item2DirectFalsification]
 
 @[legal_model] def art40p1Item3Model : LegalModel (List SurveyNormClause) :=
   interference.reading.source.literalModel
@@ -765,7 +767,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1Item3InduceFalseReport]
 
 @[legal_model] def art40p1Item3Mapping : LegalModel.EnumerationMapping art40p1Item3Model :=
-  art40p1Item3Model.mapSingle "明示、暗示下级单位及其人员或者统计调查对象填报虚假统计数据的"
+  art40p1Item3Model.mapSingleExplicit "明示、暗示下级单位及其人员或者统计调查对象填报虚假统计数据的" [.art40p1Item3InduceFalseReport]
 
 @[legal_model] def art40p1Item4Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 40 "1.4"
@@ -775,7 +777,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1Item4FailureToDetect]
 
 @[legal_model] def art40p1Item4Mapping : LegalModel.EnumerationMapping art40p1Item4Model :=
-  art40p1Item4Model.mapSingle "对本地方、本部门、本单位发生的统计数据严重失实情况和严重统计违法行为失察的"
+  art40p1Item4Model.mapSingleExplicit "对本地方、本部门、本单位发生的统计数据严重失实情况和严重统计违法行为失察的" [.art40p1Item4FailureToDetect]
 
 @[legal_model] def art40p1Item5Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 40 "1.5"
@@ -785,7 +787,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p1Item5OtherFraud]
 
 @[legal_model] def art40p1Item5Mapping : LegalModel.EnumerationMapping art40p1Item5Model :=
-  art40p1Item5Model.mapSingle "有其他统计造假、弄虚作假行为的"
+  art40p1Item5Model.mapSingleExplicit "有其他统计造假、弄虚作假行为的" [.art40p1Item5OtherFraud]
 
 @[legal_model] def art40p2Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 40 "2"
@@ -795,7 +797,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art40p2RetaliationPenalty]
 
 @[legal_model] def art40p2Mapping : LegalModel.EnumerationMapping art40p2Model :=
-  art40p2Model.mapSingle "对依法履行职责或者拒绝、抵制统计违法行为的单位和个人打击报复的，依照前款规定给予处分和予以通报"
+  art40p2Model.mapSingleExplicit "对依法履行职责或者拒绝、抵制统计违法行为的单位和个人打击报复的，依照前款规定给予处分和予以通报" [.art40p2RetaliationPenalty]
 
 @[norm_projection] def art40p2Projection : LegalModel.EnumerationProjection art40p2Model :=
   art40p2Mapping.statement .penalty "对依法履行职责或者拒绝、抵制统计违法行为的单位和个人打击报复的单位和个人"
@@ -811,7 +813,8 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p1AgencyPenaltyIntro]
 
 @[legal_model] def art42p1IntroMapping : LegalModel.EnumerationMapping art42p1IntroModel :=
-  art42p1IntroModel.mapSingle "县级以上人民政府统计机构或者有关部门有下列行为之一的，对负有责任的领导人员和直接责任人员由任免机关或者监察机关依法给予处分"
+  art42p1IntroModel.mapSingleExplicit "县级以上人民政府统计机构或者有关部门有下列行为之一的，对负有责任的领导人员和直接责任人员由任免机关或者监察机关依法给予处分"
+  [.art42p1AgencyPenaltyIntro]
 
 @[norm_projection] def art42p1IntroProjection : LegalModel.EnumerationProjection art42p1IntroModel :=
   art42p1IntroMapping.statement .penalty "县级以上人民政府统计机构或者有关部门"
@@ -828,7 +831,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p1Item1IllegalPublish]
 
 @[legal_model] def art42p1Item1Mapping : LegalModel.EnumerationMapping art42p1Item1Model :=
-  art42p1Item1Model.mapSingle "违法公布统计资料的"
+  art42p1Item1Model.mapSingleExplicit "违法公布统计资料的" [.art42p1Item1IllegalPublish]
 
 @[legal_model] def art42p1Item2Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 42 "1.2"
@@ -838,7 +841,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p1Item2LeakSecretsOrPrivacy]
 
 @[legal_model] def art42p1Item2Mapping : LegalModel.EnumerationMapping art42p1Item2Model :=
-  art42p1Item2Model.mapSingle "泄露或者向他人非法提供统计调查对象的商业秘密、个人隐私、个人信息的"
+  art42p1Item2Model.mapSingleExplicit "泄露或者向他人非法提供统计调查对象的商业秘密、个人隐私、个人信息的" [.art42p1Item2LeakSecretsOrPrivacy]
 
 @[legal_model] def art42p1Item3Model : LegalModel (List SurveyNormClause) :=
   disclosureGround.reading.source.literalModel
@@ -847,7 +850,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p1Item3LeakIdentifiableData]
 
 @[legal_model] def art42p1Item3Mapping : LegalModel.EnumerationMapping art42p1Item3Model :=
-  art42p1Item3Model.mapSingle "对外提供、泄露在统计调查中获得的能够识别或者推断单个统计调查对象身份的资料的"
+  art42p1Item3Model.mapSingleExplicit "对外提供、泄露在统计调查中获得的能够识别或者推断单个统计调查对象身份的资料的" [.art42p1Item3LeakIdentifiableData]
 
 @[legal_model] def art42p1Item4Model : LegalModel (List SurveyNormClause) :=
   (nationalMakers.reading.source.atPosition 42 "1.4"
@@ -857,7 +860,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p1Item4DestroyData]
 
 @[legal_model] def art42p1Item4Mapping : LegalModel.EnumerationMapping art42p1Item4Model :=
-  art42p1Item4Model.mapSingle "违反国家有关规定，造成统计资料毁损、灭失的"
+  art42p1Item4Model.mapSingleExplicit "违反国家有关规定，造成统计资料毁损、灭失的" [.art42p1Item4DestroyData]
 
 @[legal_model] def art42p2Model : LegalModel (List SurveyNormClause) :=
   staffDiscipline.reading.source.literalModel
@@ -866,7 +869,7 @@ example : department.reading.supporting.map (fun s => s.source.provision) =
     [.art42p2StaffPenalty]
 
 @[legal_model] def art42p2Mapping : LegalModel.EnumerationMapping art42p2Model :=
-  art42p2Model.mapSingle "统计人员有前款所列行为之一的，依法给予处分"
+  art42p2Model.mapSingleExplicit "统计人员有前款所列行为之一的，依法给予处分" [.art42p2StaffPenalty]
 
 @[norm_projection] def art42p2Projection : LegalModel.EnumerationProjection art42p2Model :=
   art42p2Mapping.statement .penalty "统计人员"

@@ -308,7 +308,7 @@ example : safeguards.expected
     [.art2p1CircularEconomyDef]
 
 @[legal_model] def art2p1Mapping : LegalModel.EnumerationMapping art2p1Model :=
-  art2p1Model.mapSingle "本法所称循环经济，是指在生产、流通和消费等过程中进行的减量化、再利用、资源化活动的总称"
+  art2p1Model.mapSingleExplicit "本法所称循环经济，是指在生产、流通和消费等过程中进行的减量化、再利用、资源化活动的总称" [.art2p1CircularEconomyDef]
 
 @[norm_projection] def art2p1Projection : LegalModel.EnumerationProjection art2p1Model :=
   art2p1Mapping.statement .composition "本法"
@@ -324,7 +324,7 @@ example : safeguards.expected
     [.art2p2ReductionDef]
 
 @[legal_model] def art2p2Mapping : LegalModel.EnumerationMapping art2p2Model :=
-  art2p2Model.mapSingle "本法所称减量化，是指在生产、流通和消费等过程中减少资源消耗和废物产生"
+  art2p2Model.mapSingleExplicit "本法所称减量化，是指在生产、流通和消费等过程中减少资源消耗和废物产生" [.art2p2ReductionDef]
 
 @[norm_projection] def art2p2Projection : LegalModel.EnumerationProjection art2p2Model :=
   art2p2Mapping.statement .composition "本法"
@@ -339,7 +339,7 @@ example : safeguards.expected
     [.art2p3ReuseDef]
 
 @[legal_model] def art2p3Mapping : LegalModel.EnumerationMapping art2p3Model :=
-  art2p3Model.mapSingle "本法所称再利用，是指将废物直接作为产品或者经修复、翻新、再制造后继续作为产品使用，或者将废物的全部或者部分作为其他产品的部件予以使用"
+  art2p3Model.mapSingleExplicit "本法所称再利用，是指将废物直接作为产品或者经修复、翻新、再制造后继续作为产品使用，或者将废物的全部或者部分作为其他产品的部件予以使用" [.art2p3ReuseDef]
 
 @[norm_projection] def art2p3Projection : LegalModel.EnumerationProjection art2p3Model :=
   art2p3Mapping.statement .composition "本法"
@@ -354,7 +354,7 @@ example : safeguards.expected
     [.art2p4ResourceRecoveryDef]
 
 @[legal_model] def art2p4Mapping : LegalModel.EnumerationMapping art2p4Model :=
-  art2p4Model.mapSingle "本法所称资源化，是指将废物直接作为原料进行利用或者对废物进行再生利用"
+  art2p4Model.mapSingleExplicit "本法所称资源化，是指将废物直接作为原料进行利用或者对废物进行再生利用" [.art2p4ResourceRecoveryDef]
 
 @[norm_projection] def art2p4Projection : LegalModel.EnumerationProjection art2p4Model :=
   art2p4Mapping.statement .composition "本法"
@@ -370,7 +370,7 @@ example : safeguards.expected
     [.art4p1ReductionFirstPrinciple]
 
 @[legal_model] def art4p1Mapping : LegalModel.EnumerationMapping art4p1Model :=
-  art4p1Model.mapSingle "发展循环经济应当在技术可行、经济合理和有利于节约资源、保护环境的前提下，按照减量化优先的原则实施"
+  art4p1Model.mapSingleExplicit "发展循环经济应当在技术可行、经济合理和有利于节约资源、保护环境的前提下，按照减量化优先的原则实施" [.art4p1ReductionFirstPrinciple]
 
 @[norm_projection] def art4p1Projection : LegalModel.EnumerationProjection art4p1Model :=
   art4p1Mapping.statement .duty "发展循环经济的单位和个人"
@@ -386,7 +386,7 @@ example : safeguards.expected
     [.art4p2ProcessSafeguards]
 
 @[legal_model] def art4p2Mapping : LegalModel.EnumerationMapping art4p2Model :=
-  art4p2Model.mapSingle "在废物再利用和资源化过程中，应当保障生产安全，保证产品质量符合国家规定的标准，并防止产生再次污染"
+  art4p2Model.mapSingleExplicit "在废物再利用和资源化过程中，应当保障生产安全，保证产品质量符合国家规定的标准，并防止产生再次污染" [.art4p2ProcessSafeguards]
 
 @[norm_projection] def art4p2Projection : LegalModel.EnumerationProjection art4p2Model :=
   art4p2Mapping.statement .duty "从事废物再利用和资源化活动的单位和个人"
@@ -402,7 +402,8 @@ example : safeguards.expected
     [.art15p1ProducerMandatoryRecovery]
 
 @[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Model :=
-  art15p1Model.mapSingle "生产列入强制回收名录的产品或者包装物的企业，必须对废弃的产品或者包装物负责回收；对其中可以利用的，由各该生产企业负责利用；对因不具备技术经济条件而不适合利用的，由各该生产企业负责无害化处置"
+  art15p1Model.mapSingleExplicit "生产列入强制回收名录的产品或者包装物的企业，必须对废弃的产品或者包装物负责回收；对其中可以利用的，由各该生产企业负责利用；对因不具备技术经济条件而不适合利用的，由各该生产企业负责无害化处置"
+  [.art15p1ProducerMandatoryRecovery]
 
 @[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Model :=
   art15p1Mapping.statement .duty "生产列入强制回收名录的产品或者包装物的企业"
@@ -418,7 +419,8 @@ example : safeguards.expected
     [.art15p2EntrustedRecovery]
 
 @[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Model :=
-  art15p2Model.mapSingle "对前款规定的废弃产品或者包装物，生产者委托销售者或者其他组织进行回收的，或者委托废物利用或者处置企业进行利用或者处置的，受托方应当依照有关法律、行政法规的规定和合同的约定负责回收或者利用、处置"
+  art15p2Model.mapSingleExplicit "对前款规定的废弃产品或者包装物，生产者委托销售者或者其他组织进行回收的，或者委托废物利用或者处置企业进行利用或者处置的，受托方应当依照有关法律、行政法规的规定和合同的约定负责回收或者利用、处置"
+  [.art15p2EntrustedRecovery]
 
 @[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Model :=
   art15p2Mapping.statement .duty "受托方"
@@ -434,7 +436,7 @@ example : safeguards.expected
     [.art15p3ConsumerHandover]
 
 @[legal_model] def art15p3Mapping : LegalModel.EnumerationMapping art15p3Model :=
-  art15p3Model.mapSingle "对列入强制回收名录的产品和包装物，消费者应当将废弃的产品或者包装物交给生产者或者其委托回收的销售者或者其他组织"
+  art15p3Model.mapSingleExplicit "对列入强制回收名录的产品和包装物，消费者应当将废弃的产品或者包装物交给生产者或者其委托回收的销售者或者其他组织" [.art15p3ConsumerHandover]
 
 @[norm_projection] def art15p3Projection : LegalModel.EnumerationProjection art15p3Model :=
   art15p3Mapping.statement .duty "消费者"
@@ -451,7 +453,7 @@ example : safeguards.expected
     [.art15p4MandatoryCatalogueAuthority]
 
 @[legal_model] def art15p4Mapping : LegalModel.EnumerationMapping art15p4Model :=
-  art15p4Model.mapSingle "强制回收的产品和包装物的名录及管理办法，由国务院循环经济发展综合管理部门规定"
+  art15p4Model.mapSingleExplicit "强制回收的产品和包装物的名录及管理办法，由国务院循环经济发展综合管理部门规定" [.art15p4MandatoryCatalogueAuthority]
 
 @[norm_projection] def art15p4Projection : LegalModel.EnumerationProjection art15p4Model :=
   art15p4Mapping.statement .authority "国务院循环经济发展综合管理部门"
@@ -467,7 +469,7 @@ example : safeguards.expected
     [.art33p1ConstructionSelfUtilize]
 
 @[legal_model] def art33p1Clause1Mapping : LegalModel.EnumerationMapping art33p1Clause1Model :=
-  art33p1Clause1Model.mapSingle "建设单位应当对工程施工中产生的建筑废物进行综合利用"
+  art33p1Clause1Model.mapSingleExplicit "建设单位应当对工程施工中产生的建筑废物进行综合利用" [.art33p1ConstructionSelfUtilize]
 
 @[norm_projection] def art33p1Clause1Projection : LegalModel.EnumerationProjection art33p1Clause1Model :=
   art33p1Clause1Mapping.statement .duty "建设单位"
@@ -483,7 +485,7 @@ example : safeguards.expected
     [.art33p1ConstructionEntrust]
 
 @[legal_model] def art33p1Clause2Mapping : LegalModel.EnumerationMapping art33p1Clause2Model :=
-  art33p1Clause2Model.mapSingle "不具备综合利用条件的，应当委托具备条件的生产经营者进行综合利用或者无害化处置"
+  art33p1Clause2Model.mapSingleExplicit "不具备综合利用条件的，应当委托具备条件的生产经营者进行综合利用或者无害化处置" [.art33p1ConstructionEntrust]
 
 @[norm_projection] def art33p1Clause2Projection : LegalModel.EnumerationProjection art33p1Clause2Model :=
   art33p1Clause2Mapping.statement .duty "建设单位"
@@ -500,7 +502,7 @@ example : safeguards.expected
     [.art36p1WasteExchangeInfoSystem]
 
 @[legal_model] def art36p1Mapping : LegalModel.EnumerationMapping art36p1Model :=
-  art36p1Model.mapSingle "国家支持生产经营者建立产业废物交换信息系统，促进企业交流产业废物信息"
+  art36p1Model.mapSingleExplicit "国家支持生产经营者建立产业废物交换信息系统，促进企业交流产业废物信息" [.art36p1WasteExchangeInfoSystem]
 
 @[norm_projection] def art36p1Projection : LegalModel.EnumerationProjection art36p1Model :=
   art36p1Mapping.statement .purpose "国家"
@@ -515,7 +517,7 @@ example : safeguards.expected
     [.art36p2EnterpriseSupplyWaste]
 
 @[legal_model] def art36p2Mapping : LegalModel.EnumerationMapping art36p2Model :=
-  art36p2Model.mapSingle "企业对生产过程中产生的废物不具备综合利用条件的，应当提供给具备条件的生产经营者进行综合利用"
+  art36p2Model.mapSingleExplicit "企业对生产过程中产生的废物不具备综合利用条件的，应当提供给具备条件的生产经营者进行综合利用" [.art36p2EnterpriseSupplyWaste]
 
 @[norm_projection] def art36p2Projection : LegalModel.EnumerationProjection art36p2Model :=
   art36p2Mapping.statement .duty "企业"

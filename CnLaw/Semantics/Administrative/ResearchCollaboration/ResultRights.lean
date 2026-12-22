@@ -283,7 +283,8 @@ example :
     [.art2p1ResultAndServiceResultDef]
 
 @[legal_model] def art2p1Mapping : LegalModel.EnumerationMapping art2p1Model :=
-  art2p1Model.mapSingle "本法所称科技成果，是指通过科学研究与技术开发所产生的具有实用价值的成果。职务科技成果，是指执行研究开发机构、高等院校和企业等单位的工作任务，或者主要是利用上述单位的物质技术条件所完成的科技成果"
+  art2p1Model.mapSingleExplicit "本法所称科技成果，是指通过科学研究与技术开发所产生的具有实用价值的成果。职务科技成果，是指执行研究开发机构、高等院校和企业等单位的工作任务，或者主要是利用上述单位的物质技术条件所完成的科技成果"
+  [.art2p1ResultAndServiceResultDef]
 
 @[norm_projection] def art2p1Projection : LegalModel.EnumerationProjection art2p1Model :=
   art2p1Mapping.statement .composition "本法"
@@ -299,7 +300,8 @@ example :
     [.art2p2ConversionDef]
 
 @[legal_model] def art2p2Mapping : LegalModel.EnumerationMapping art2p2Model :=
-  art2p2Model.mapSingle "本法所称科技成果转化，是指为提高生产力水平而对科技成果所进行的后续试验、开发、应用、推广直至形成新技术、新工艺、新材料、新产品，发展新产业等活动"
+  art2p2Model.mapSingleExplicit "本法所称科技成果转化，是指为提高生产力水平而对科技成果所进行的后续试验、开发、应用、推广直至形成新技术、新工艺、新材料、新产品，发展新产业等活动"
+  [.art2p2ConversionDef]
 
 @[norm_projection] def art2p2Projection : LegalModel.EnumerationProjection art2p2Model :=
   art2p2Mapping.statement .composition "本法"
@@ -314,7 +316,7 @@ example :
     [.art19p1LeadUnitPhrase]
 
 @[legal_model] def art19p1LeadMapping : LegalModel.EnumerationMapping art19p1LeadModel :=
-  art19p1LeadModel.mapSingle "国家设立的研究开发机构、高等院校所取得的职务科技成果"
+  art19p1LeadModel.mapSingleExplicit "国家设立的研究开发机构、高等院校所取得的职务科技成果" [.art19p1LeadUnitPhrase]
 
 @[legal_model] def art19p1PermModel : LegalModel (List ResultRightsNormClause) :=
   (serviceResult.reading.source.atPosition 19 "1"
@@ -324,7 +326,8 @@ example :
     [.art19p1AgreedConversionRight]
 
 @[legal_model] def art19p1PermMapping : LegalModel.EnumerationMapping art19p1PermModel :=
-  art19p1PermModel.mapSingle "完成人和参加人在不变更职务科技成果权属的前提下，可以根据与本单位的协议进行该项科技成果的转化，并享有协议规定的权益"
+  art19p1PermModel.mapSingleExplicit "完成人和参加人在不变更职务科技成果权属的前提下，可以根据与本单位的协议进行该项科技成果的转化，并享有协议规定的权益"
+  [.art19p1AgreedConversionRight]
 
 @[norm_projection] def art19p1PermProjection : LegalModel.EnumerationProjection art19p1PermModel :=
   art19p1PermMapping.statement .permission "职务科技成果完成人和参加人"
@@ -341,7 +344,7 @@ example :
     [.art19p1UnitSupportDuty]
 
 @[legal_model] def art19p1DutyMapping : LegalModel.EnumerationMapping art19p1DutyModel :=
-  art19p1DutyModel.mapSingle "该单位对上述科技成果转化活动应当予以支持"
+  art19p1DutyModel.mapSingleExplicit "该单位对上述科技成果转化活动应当予以支持" [.art19p1UnitSupportDuty]
 
 @[norm_projection] def art19p1DutyProjection : LegalModel.EnumerationProjection art19p1DutyModel :=
   art19p1DutyMapping.statement .duty "国家设立的研究开发机构、高等院校"
@@ -356,7 +359,8 @@ example :
     [.art19p2NoObstructionFull]
 
 @[legal_model] def art19p2FullMapping : LegalModel.EnumerationMapping art19p2FullModel :=
-  art19p2FullModel.mapSingle "科技成果完成人或者课题负责人，不得阻碍职务科技成果的转化，不得将职务科技成果及其技术资料和数据占为己有，侵犯单位的合法权益"
+  art19p2FullModel.mapSingleExplicit "科技成果完成人或者课题负责人，不得阻碍职务科技成果的转化，不得将职务科技成果及其技术资料和数据占为己有，侵犯单位的合法权益"
+  [.art19p2NoObstructionFull]
 
 @[norm_projection] def art19p2FullProjection : LegalModel.EnumerationProjection art19p2FullModel :=
   art19p2FullMapping.statement .prohibition "科技成果完成人或者课题负责人"
@@ -372,7 +376,7 @@ example :
     [.art19p2NoObstructionClause]
 
 @[legal_model] def art19p2ClauseMapping : LegalModel.EnumerationMapping art19p2ClauseModel :=
-  art19p2ClauseModel.mapSingle "不得阻碍职务科技成果的转化，不得将职务科技成果及其技术资料和数据占为己有，侵犯单位的合法权益"
+  art19p2ClauseModel.mapSingleExplicit "不得阻碍职务科技成果的转化，不得将职务科技成果及其技术资料和数据占为己有，侵犯单位的合法权益" [.art19p2NoObstructionClause]
 
 @[norm_projection] def art19p2ClauseProjection : LegalModel.EnumerationProjection art19p2ClauseModel :=
   art19p2ClauseMapping.statement .prohibition "科技成果完成人或者课题负责人"
@@ -388,7 +392,7 @@ example :
     [.art40p1ContractOwnershipDuty]
 
 @[legal_model] def art40p1DutyMapping : LegalModel.EnumerationMapping art40p1DutyModel :=
-  art40p1DutyModel.mapSingle "科技成果完成单位与其他单位合作进行科技成果转化的，应当依法由合同约定该科技成果有关权益的归属"
+  art40p1DutyModel.mapSingleExplicit "科技成果完成单位与其他单位合作进行科技成果转化的，应当依法由合同约定该科技成果有关权益的归属" [.art40p1ContractOwnershipDuty]
 
 @[norm_projection] def art40p1DutyProjection : LegalModel.EnumerationProjection art40p1DutyModel :=
   art40p1DutyMapping.statement .duty "科技成果完成单位与其他单位"
@@ -404,7 +408,7 @@ example :
     [.art40p1DefaultLeadClause]
 
 @[legal_model] def art40p1DefaultLeadMapping : LegalModel.EnumerationMapping art40p1DefaultLeadModel :=
-  art40p1DefaultLeadModel.mapSingle "合同未作约定的，按照下列原则办理"
+  art40p1DefaultLeadModel.mapSingleExplicit "合同未作约定的，按照下列原则办理" [.art40p1DefaultLeadClause]
 
 @[legal_model] def art40p1DefaultModel : LegalModel (List ResultRightsNormClause) :=
   LegalModel.literal
@@ -422,6 +426,14 @@ example :
     ("在合作转化中无新的发明创造的，该科技成果的权益，归该科技成果完成单位", .art40p1Item1NoNewInvention),
     ("在合作转化中产生新的发明创造的，该新发明创造的权益归合作各方共有", .art40p1Item2NewInventionJoint),
     ("对合作转化中产生的科技成果，各方都有实施该项科技成果的权利，转让该科技成果应经合作各方同意", .art40p1Item3ImplementAndTransferConsent)]
+
+theorem art40p1DefaultMapping_decode_pinned :
+    art40p1DefaultMapping.decode "合同未作约定的，按照下列原则办理" = some [.art40p1DefaultOwnershipIntro] ∧
+    art40p1DefaultMapping.decode "在合作转化中无新的发明创造的，该科技成果的权益，归该科技成果完成单位" = some [.art40p1Item1NoNewInvention] ∧
+    art40p1DefaultMapping.decode "在合作转化中产生新的发明创造的，该新发明创造的权益归合作各方共有" = some [.art40p1Item2NewInventionJoint] ∧
+    art40p1DefaultMapping.decode "对合作转化中产生的科技成果，各方都有实施该项科技成果的权利，转让该科技成果应经合作各方同意" = some [.art40p1Item3ImplementAndTransferConsent] := by
+  simp [art40p1DefaultMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art40p1DefaultProjection : LegalModel.EnumerationProjection art40p1DefaultModel :=
   art40p1DefaultMapping.statement .composition "合作各方"
@@ -455,7 +467,7 @@ example :
     [.art41p1SecrecyAgreementDuty]
 
 @[legal_model] def art41p1DutyMapping : LegalModel.EnumerationMapping art41p1DutyModel :=
-  art41p1DutyModel.mapSingle "科技成果完成单位与其他单位合作进行科技成果转化的，合作各方应当就保守技术秘密达成协议"
+  art41p1DutyModel.mapSingleExplicit "科技成果完成单位与其他单位合作进行科技成果转化的，合作各方应当就保守技术秘密达成协议" [.art41p1SecrecyAgreementDuty]
 
 @[norm_projection] def art41p1DutyProjection : LegalModel.EnumerationProjection art41p1DutyModel :=
   art41p1DutyMapping.statement .duty "合作各方"
@@ -472,7 +484,7 @@ example :
     [.art41p1NoUnauthorizedDisclosureOrUse]
 
 @[legal_model] def art41p1BanMapping : LegalModel.EnumerationMapping art41p1BanModel :=
-  art41p1BanModel.mapSingle "当事人不得违反协议或者违反权利人有关保守技术秘密的要求，披露、允许他人使用该技术"
+  art41p1BanModel.mapSingleExplicit "当事人不得违反协议或者违反权利人有关保守技术秘密的要求，披露、允许他人使用该技术" [.art41p1NoUnauthorizedDisclosureOrUse]
 
 @[norm_projection] def art41p1BanProjection : LegalModel.EnumerationProjection art41p1BanModel :=
   art41p1BanMapping.statement .prohibition "当事人"
@@ -488,7 +500,7 @@ example :
     [.art42p1UnitSecrecySystem]
 
 @[legal_model] def art42p1UnitMapping : LegalModel.EnumerationMapping art42p1UnitModel :=
-  art42p1UnitModel.mapSingle "企业、事业单位应当建立健全技术秘密保护制度，保护本单位的技术秘密"
+  art42p1UnitModel.mapSingleExplicit "企业、事业单位应当建立健全技术秘密保护制度，保护本单位的技术秘密" [.art42p1UnitSecrecySystem]
 
 @[norm_projection] def art42p1UnitProjection : LegalModel.EnumerationProjection art42p1UnitModel :=
   art42p1UnitMapping.statement .duty "企业、事业单位"
@@ -504,7 +516,7 @@ example :
     [.art42p1EmployeeSecrecyDuty]
 
 @[legal_model] def art42p1EmpMapping : LegalModel.EnumerationMapping art42p1EmpModel :=
-  art42p1EmpModel.mapSingle "职工应当遵守本单位的技术秘密保护制度"
+  art42p1EmpModel.mapSingleExplicit "职工应当遵守本单位的技术秘密保护制度" [.art42p1EmployeeSecrecyDuty]
 
 @[norm_projection] def art42p1EmpProjection : LegalModel.EnumerationProjection art42p1EmpModel :=
   art42p1EmpMapping.statement .duty "职工"
@@ -520,7 +532,8 @@ example :
     [.art42p2SecrecyProtocolPermission]
 
 @[legal_model] def art42p2PermMapping : LegalModel.EnumerationMapping art42p2PermModel :=
-  art42p2PermModel.mapSingle "企业、事业单位可以与参加科技成果转化的有关人员签订在职期间或者离职、离休、退休后一定期限内保守本单位技术秘密的协议"
+  art42p2PermModel.mapSingleExplicit "企业、事业单位可以与参加科技成果转化的有关人员签订在职期间或者离职、离休、退休后一定期限内保守本单位技术秘密的协议"
+  [.art42p2SecrecyProtocolPermission]
 
 @[norm_projection] def art42p2PermProjection : LegalModel.EnumerationProjection art42p2PermModel :=
   art42p2PermMapping.statement .permission "企业、事业单位"
@@ -536,7 +549,8 @@ example :
     [.art42p2NoProtocolBreachOrCompetingConversion]
 
 @[legal_model] def art42p2BanMapping : LegalModel.EnumerationMapping art42p2BanModel :=
-  art42p2BanModel.mapSingle "有关人员不得违反协议约定，泄露本单位的技术秘密和从事与原单位相同的科技成果转化活动"
+  art42p2BanModel.mapSingleExplicit "有关人员不得违反协议约定，泄露本单位的技术秘密和从事与原单位相同的科技成果转化活动"
+  [.art42p2NoProtocolBreachOrCompetingConversion]
 
 @[norm_projection] def art42p2BanProjection : LegalModel.EnumerationProjection art42p2BanModel :=
   art42p2BanMapping.statement .prohibition "有关人员"
@@ -551,7 +565,7 @@ example :
     [.art42p3NoUnauthorizedTransfer]
 
 @[legal_model] def art42p3Mapping : LegalModel.EnumerationMapping art42p3Model :=
-  art42p3Model.mapSingle "职工不得将职务科技成果擅自转让或者变相转让"
+  art42p3Model.mapSingleExplicit "职工不得将职务科技成果擅自转让或者变相转让" [.art42p3NoUnauthorizedTransfer]
 
 @[norm_projection] def art42p3Projection : LegalModel.EnumerationProjection art42p3Model :=
   art42p3Mapping.statement .prohibition "职工"

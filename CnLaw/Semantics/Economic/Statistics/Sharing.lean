@@ -189,7 +189,7 @@ theorem internal_only (p c : FactStatus) :
     [.art23p1RetentionSystem]
 
 @[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
-  art23p1Model.mapSingle "县级以上人民政府统计机构和有关部门以及乡、镇人民政府，应当按照国家有关规定建立统计资料的保存、管理制度"
+  art23p1Model.mapSingleExplicit "县级以上人民政府统计机构和有关部门以及乡、镇人民政府，应当按照国家有关规定建立统计资料的保存、管理制度" [.art23p1RetentionSystem]
 
 @[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
   art23p1Mapping.statement .duty "县级以上人民政府统计机构和有关部门以及乡、镇人民政府"
@@ -205,7 +205,7 @@ theorem internal_only (p c : FactStatus) :
     [.art23p2SharingMechanism]
 
 @[legal_model] def art23p2Mapping : LegalModel.EnumerationMapping art23p2Model :=
-  art23p2Model.mapSingle "县级以上人民政府统计机构和有关部门建立健全统计信息共享机制，明确统计信息的共享范围、标准和程序"
+  art23p2Model.mapSingleExplicit "县级以上人民政府统计机构和有关部门建立健全统计信息共享机制，明确统计信息的共享范围、标准和程序" [.art23p2SharingMechanism]
 
 @[norm_projection] def art23p2Projection : LegalModel.EnumerationProjection art23p2Model :=
   art23p2Mapping.statement .duty "县级以上人民政府统计机构和有关部门"
@@ -220,7 +220,8 @@ theorem internal_only (p c : FactStatus) :
     [.art25p1OutboundProvideAndReport]
 
 @[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Model :=
-  art25p1Model.mapSingle "县级以上人民政府有关部门应当及时向本级人民政府统计机构提供统计所需的行政记录资料和国民经济核算所需的财务资料、财政资料及其他资料，并按照统计调查制度的规定及时向本级人民政府统计机构报送其组织实施统计调查取得的有关资料"
+  art25p1Model.mapSingleExplicit "县级以上人民政府有关部门应当及时向本级人民政府统计机构提供统计所需的行政记录资料和国民经济核算所需的财务资料、财政资料及其他资料，并按照统计调查制度的规定及时向本级人民政府统计机构报送其组织实施统计调查取得的有关资料"
+  [.art25p1OutboundProvideAndReport]
 
 @[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Model :=
   art25p1Mapping.statement .duty "县级以上人民政府有关部门"
@@ -236,7 +237,7 @@ theorem internal_only (p c : FactStatus) :
     [.art25p2InboundProvide]
 
 @[legal_model] def art25p2Mapping : LegalModel.EnumerationMapping art25p2Model :=
-  art25p2Model.mapSingle "县级以上人民政府统计机构应当及时向本级人民政府有关部门提供有关统计资料"
+  art25p2Model.mapSingleExplicit "县级以上人民政府统计机构应当及时向本级人民政府有关部门提供有关统计资料" [.art25p2InboundProvide]
 
 @[norm_projection] def art25p2Projection : LegalModel.EnumerationProjection art25p2Model :=
   art25p2Mapping.statement .duty "县级以上人民政府统计机构"
@@ -252,7 +253,7 @@ theorem internal_only (p c : FactStatus) :
     [.art27p1DepartmentPublish]
 
 @[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Model :=
-  art27p1Model.mapSingle "县级以上人民政府有关部门统计调查取得的统计资料，由本部门按照国家有关规定公布"
+  art27p1Model.mapSingleExplicit "县级以上人民政府有关部门统计调查取得的统计资料，由本部门按照国家有关规定公布" [.art27p1DepartmentPublish]
 
 @[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Model :=
   art27p1Mapping.statement .duty "县级以上人民政府有关部门"
@@ -268,7 +269,8 @@ theorem internal_only (p c : FactStatus) :
     [.art29p1TimelyPublicDisclosure]
 
 @[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Model :=
-  art29p1Model.mapSingle "县级以上人民政府统计机构和有关部门统计调查取得的统计资料，除依法应当保密的外，应当及时公开，供社会公众查询"
+  art29p1Model.mapSingleExplicit "县级以上人民政府统计机构和有关部门统计调查取得的统计资料，除依法应当保密的外，应当及时公开，供社会公众查询"
+  [.art29p1TimelyPublicDisclosure]
 
 @[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Model :=
   art29p1Mapping.statement .duty "县级以上人民政府统计机构和有关部门"
