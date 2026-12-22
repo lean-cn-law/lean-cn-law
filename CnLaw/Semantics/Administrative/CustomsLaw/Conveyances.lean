@@ -469,4 +469,115 @@ example :
     [(14, "1"), (15, "1"), (16, "1"), (17, "1"), (18, "1"), (19, "1"), (20, "1"), (21, "1"),
      (22, "1")] := by rfl
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art14_portMovement_negated_iff (i : PortMovementInput) :
+    ((portMovementRule.expected i).1 = .negated ↔
+      i.arrivingOrDepartingCustomsPort = .established ∧
+      (i.truthfullyDeclared = .negated ∨
+       i.presentedDocuments = .negated ∨
+       i.acceptedSupervisionAndInspection = .negated)) ∧
+    ((portMovementRule.expected i).2.1 = .negated ↔
+      i.stayingAtCustomsPort = .negated ∨ i.customsConsentedDeparture = .established) ∧
+    ((portMovementRule.expected i).2.2.1 = .negated ↔
+      i.movingBetweenCustomsPorts = .established ∧
+      (i.meetsSupervisionRequirements = .negated ∨ i.completedCustomsFormalities = .negated)) := by
+  simp [portMovementRule, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art16_priorNotice_tristate_iff (item : PriorNoticeItem) (v p d : FactStatus) :
+    (priorNoticeRule.expected item v p d = .established ↔
+      v = .negated ∨ p = .established ∨ d = .established) ∧
+    (priorNoticeRule.expected item v p d = .negated ↔
+      v = .established ∧ p = .negated ∧ d = .negated) := by
+  simp [priorNoticeRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art17_loadingAndPersonnel_tristate_iff (i : LoadingAndPersonnelInput) :
+    ((loadingAndPersonnelRule.expected i).1 = .established ↔
+      i.loadingOrBoarding = .negated ∨ i.acceptedSupervision = .established) ∧
+    ((loadingAndPersonnelRule.expected i).1 = .negated ↔
+      i.loadingOrBoarding = .established ∧ i.acceptedSupervision = .negated) ∧
+    ((loadingAndPersonnelRule.expected i).2.1 = .established ↔
+      i.loadingFinished = .negated ∨ i.submittedAccurateHandoverRecords = .established) ∧
+    ((loadingAndPersonnelRule.expected i).2.1 = .negated ↔
+      i.loadingFinished = .established ∧ i.submittedAccurateHandoverRecords = .negated) ∧
+    ((loadingAndPersonnelRule.expected i).2.2 = .established ↔
+      i.personCarryingArticles = .negated ∨
+      (i.personDeclaredTruthfully = .established ∧ i.personAcceptedInspection = .established)) ∧
+    ((loadingAndPersonnelRule.expected i).2.2 = .negated ↔
+      i.personCarryingArticles = .established ∧
+      (i.personDeclaredTruthfully = .negated ∨ i.personAcceptedInspection = .negated)) := by
+  simp [loadingAndPersonnelRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art18_conveyanceInspection_tristate_iff (i : ConveyanceInspectionInput) :
+    ((conveyanceInspectionRule.expected i).1 = .established ↔
+      i.customsInspecting = .negated ∨
+      (i.personInChargePresent = .established ∧ i.openedCabinsRoomsDoors = .established)) ∧
+    ((conveyanceInspectionRule.expected i).1 = .negated ↔
+      i.customsInspecting = .established ∧
+      (i.personInChargePresent = .negated ∨ i.openedCabinsRoomsDoors = .negated)) ∧
+    ((conveyanceInspectionRule.expected i).2.1 = .established ↔
+      (i.customsInspecting = .negated ∨ i.smugglingSuspicion = .negated) ∨
+      i.dismantledConcealmentAreasAndMovedCargo = .established) ∧
+    ((conveyanceInspectionRule.expected i).2.1 = .negated ↔
+      i.customsInspecting = .established ∧ i.smugglingSuspicion = .established ∧
+      i.dismantledConcealmentAreasAndMovedCargo = .negated) ∧
+    ((conveyanceInspectionRule.expected i).2.2 = .established ↔
+      i.customsDispatchedEscortForWorkNeed = .negated ∨
+      i.personInChargeProvidedFacilities = .established) ∧
+    ((conveyanceInspectionRule.expected i).2.2 = .negated ↔
+      i.customsDispatchedEscortForWorkNeed = .established ∧
+      i.personInChargeProvidedFacilities = .negated) := by
+  simp [conveyanceInspectionRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art20_domesticTransport_tristate_iff (i : DomesticTransportInput) :
+    ((domesticTransportRule.expected i).1 = .established ↔
+      (i.isInboundOutboundShipOrAircraft = .negated ∨ i.concurrentDomesticTransport = .negated) ∨
+      i.meetsSupervisionRequirements = .established) ∧
+    ((domesticTransportRule.expected i).1 = .negated ↔
+      i.isInboundOutboundShipOrAircraft = .established ∧
+      i.concurrentDomesticTransport = .established ∧
+      i.meetsSupervisionRequirements = .negated) ∧
+    ((domesticTransportRule.expected i).2 = .established ↔
+      (i.isAnyInboundOutboundConveyance = .negated ∨ i.convertedToDomesticTransport = .negated) ∨
+      i.handledCustomsFormalities = .established) ∧
+    ((domesticTransportRule.expected i).2 = .negated ↔
+      i.isAnyInboundOutboundConveyance = .established ∧
+      i.convertedToDomesticTransport = .established ∧
+      i.handledCustomsFormalities = .negated) := by
+  simp [domesticTransportRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art21_restrictedVesselProhibition_negated_iff
+    (v : RestrictedMarineVessel) (d : VesselProhibitedDealing) (c g : FactStatus) :
+    restrictedVesselProhibitionRule.expected v d c g = .negated ↔
+      c = .established ∨ g = .negated := by
+  simp [restrictedVesselProhibitionRule, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art22_forceMajeureReport_tristate_iff (i : ForceMajeureEmergencyInput) :
+    ((forceMajeureReportRule.expected i).1 = .negated ↔
+      i.isInboundOutboundShipOrAircraft = .negated ∨
+      i.causedByForceMajeure = .negated ∨
+      (i.forcedNonCustomsBerthOrLand = .negated ∧ i.forcedJettisonOrUnload = .negated)) ∧
+    ((forceMajeureReportRule.expected i).2 = .established ↔
+      (i.isInboundOutboundShipOrAircraft = .negated ∨
+       i.causedByForceMajeure = .negated ∨
+       (i.forcedNonCustomsBerthOrLand = .negated ∧ i.forcedJettisonOrUnload = .negated)) ∨
+      i.immediatelyReportedNearbyCustoms = .established) ∧
+    ((forceMajeureReportRule.expected i).2 = .negated ↔
+      i.isInboundOutboundShipOrAircraft = .established ∧
+      i.causedByForceMajeure = .established ∧
+      (i.forcedNonCustomsBerthOrLand = .established ∨ i.forcedJettisonOrUnload = .established) ∧
+      i.immediatelyReportedNearbyCustoms = .negated) := by
+  simp [forceMajeureReportRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
 end CnLaw.Semantics.Administrative.CustomsLaw.Conveyances

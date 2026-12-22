@@ -942,4 +942,146 @@ example :
      (54, "1"), (55, "2"), (56, "1"), (57, "2"), (58, "1"), (59, "1"), (60, "1"), (61, "1"),
      (62, "1"), (63, "1"), (64, "1"), (65, "1"), (70, "1")] := by rfl
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art46_personalArticleLimit_negated_iff (i : PersonalArticleInput) :
+    personalArticleLimitRule.expected i = .negated ↔
+      i.isSelfUse = .negated ∨
+      i.isReasonableQuantity = .negated ∨
+      i.acceptsSupervision = .negated := by
+  simp [personalArticleLimitRule, FactStatus.and_eq_negated_iff]
+
+theorem art47_articleDeclaration_tristate_iff (d a s u : FactStatus) :
+    ((articleDeclarationAndSealRule.expected d a s u).1 = .negated ↔
+      d = .negated ∨ a = .negated) ∧
+    ((articleDeclarationAndSealRule.expected d a s u).2 = .established ↔
+      s = .established ∧ u = .established) ∧
+    ((articleDeclarationAndSealRule.expected d a s u).2 = .negated ↔
+      s = .negated ∨ u = .negated) := by
+  simp [articleDeclarationAndSealRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art48_mailbag_tristate_iff (i : MailbagSupervisionInput) :
+    ((mailbagSupervisionRule.expected i).1 = .negated ↔
+      i.acceptedSupervision = .negated ∨ i.submittedMailWaybill = .negated) ∧
+    ((mailbagSupervisionRule.expected i).2 = .established ↔
+      i.priorNotifiedOpenSealTime = .established ∧ i.customsDispatchedOnTime = .established) ∧
+    ((mailbagSupervisionRule.expected i).2 = .negated ↔
+      i.priorNotifiedOpenSealTime = .negated ∨ i.customsDispatchedOnTime = .negated) := by
+  simp [mailbagSupervisionRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art49_postalDelivery_negated_iff (i r : FactStatus) :
+    postalDeliveryReleaseRule.expected i r = .negated ↔
+      i = .negated ∨ r = .negated := by
+  simp [postalDeliveryReleaseRule, FactStatus.and_eq_negated_iff]
+
+theorem art50_tempArticle_and_transitBar_tristate_iff (i : TemporaryArticleInput) :
+    ((temporaryAndTransitArticleRule.expected i).1 = .established ↔
+      i.registeredTempDutyFree = .negated ∨ i.reCarriedBySelf = .established) ∧
+    ((temporaryAndTransitArticleRule.expected i).1 = .negated ↔
+      i.registeredTempDutyFree = .established ∧ i.reCarriedBySelf = .negated) ∧
+    ((temporaryAndTransitArticleRule.expected i).2 = .negated ↔
+      i.isTransitPassenger = .negated ∨ i.customsApprovedLeavingInTerritory = .established) := by
+  simp [temporaryAndTransitArticleRule, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art51_articleArt30CrossRef_tristate_iff (i : UnclaimedArticleDisposalInput) :
+    (articleArt30CrossRefRule.expected i = .established ↔
+      i.declaredAbandonedByOwner = .established ∨
+      i.overdueFormalities = .established ∨
+      i.unclaimed = .established ∨
+      (i.inboundPostalUndeliverable = .established ∧ i.inboundPostalUnreturnable = .established)) ∧
+    (articleArt30CrossRefRule.expected i = .negated ↔
+      i.declaredAbandonedByOwner = .negated ∧
+      i.overdueFormalities = .negated ∧
+      i.unclaimed = .negated ∧
+      (i.inboundPostalUndeliverable = .negated ∨ i.inboundPostalUnreturnable = .negated)) := by
+  simp [articleArt30CrossRefRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art52_diplomaticPrivilege_negated_iff (d o p : FactStatus) :
+    diplomaticArticlePrivilegeRule.expected d o p = .negated ↔
+      d = .negated ∨ (o = .negated ∧ p = .negated) := by
+  simp [diplomaticArticlePrivilegeRule, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art53_tariffLevy_negated_iff (p l : FactStatus) :
+    tariffLevyScopeRule.expected p l = .negated ↔
+      p = .negated ∨ l = .negated := by
+  simp [tariffLevyScopeRule, FactStatus.and_eq_negated_iff]
+
+theorem art54_taxpayer_negated_iff (r : TariffTaxpayerRole) :
+    isTariffTaxpayerRule.expected r = .negated ↔ r = .unrelatedThirdParty := by
+  cases r <;> decide
+
+theorem art56_statutoryExemption_tristate_iff (cat : StatutoryTariffExemption) (d : FactStatus) :
+    (statutoryExemptionRule.expected cat d = .established ↔
+      (cat = .damagedOrLostBeforeRelease ∧ d = .established) ∨
+      (cat ≠ .noneOfListed ∧ cat ≠ .damagedOrLostBeforeRelease)) ∧
+    (statutoryExemptionRule.expected cat d = .negated ↔
+      cat = .noneOfListed ∨ (cat = .damagedOrLostBeforeRelease ∧ d = .negated)) := by
+  cases cat <;> cases d <;> decide
+
+theorem art57_specificExemption_tristate_iff (i : SpecificExemptionInput) :
+    ((specificExemptionRule.expected i).1 = .established ↔
+      (i.specificRegion = .established ∨ i.specificEnterprise = .established ∨
+       i.specificPurpose = .established) ∧
+      i.compliesWithStateCouncilScope = .established) ∧
+    ((specificExemptionRule.expected i).1 = .negated ↔
+      (i.specificRegion = .negated ∧ i.specificEnterprise = .negated ∧
+       i.specificPurpose = .negated) ∨
+      i.compliesWithStateCouncilScope = .negated) ∧
+    ((specificExemptionRule.expected i).2 = .established ↔
+      i.divertedToOtherUse = .established ∧
+      (i.customsApprovedDiversion = .negated ∨ i.backTariffPaid = .negated)) ∧
+    ((specificExemptionRule.expected i).2 = .negated ↔
+      i.divertedToOtherUse = .negated ∨
+      (i.customsApprovedDiversion = .established ∧ i.backTariffPaid = .established)) := by
+  simp [specificExemptionRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art58_adHocExemption_negated_iff (o d : FactStatus) :
+    adHocExemptionAuthorityRule.expected o d = .negated ↔
+      o = .negated ∨ d = .negated := by
+  simp [adHocExemptionAuthorityRule, FactStatus.and_eq_negated_iff]
+
+theorem art59_tempDeferral_negated_iff (i : TempDutyDeferralInput) :
+    tempDutyDeferralRule.expected i = .negated ↔
+      i.isTempImportExportOrSpecialBonded = .negated ∨
+      (i.depositPaidFen < i.taxDueFen ∧ i.guaranteeProvided = .negated) := by
+  simp [tempDutyDeferralRule, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art59_tempDeferral_tristate_iff (i : TempDutyDeferralInput) :
+    (tempDutyDeferralRule.expected i = .established ↔
+      i.isTempImportExportOrSpecialBonded = .established ∧
+      (i.depositPaidFen ≥ i.taxDueFen ∨ i.guaranteeProvided = .established)) ∧
+    (tempDutyDeferralRule.expected i = .negated ↔
+      i.isTempImportExportOrSpecialBonded = .negated ∨
+      (i.depositPaidFen < i.taxDueFen ∧ i.guaranteeProvided = .negated)) ∧
+    (tempDutyDeferralRule.expected i = .undetermined ↔
+      (i.isTempImportExportOrSpecialBonded = .undetermined ∧
+        ¬ (i.depositPaidFen < i.taxDueFen ∧ i.guaranteeProvided = .negated)) ∨
+      (i.isTempImportExportOrSpecialBonded = .established ∧
+        i.depositPaidFen < i.taxDueFen ∧ i.guaranteeProvided = .undetermined)) := by
+  refine ⟨art59_tempDeferral_iff i, art59_tempDeferral_negated_iff i, ?_⟩
+  by_cases hge : i.taxDueFen ≤ i.depositPaidFen
+  · have hlt : ¬ i.depositPaidFen < i.taxDueFen := by omega
+    cases hb : i.isTempImportExportOrSpecialBonded <;> cases hg : i.guaranteeProvided <;>
+      simp [tempDutyDeferralRule, hb, hg, hge, hlt, FactStatus.ofBool, FactStatus.and, FactStatus.or]
+  · have hlt : i.depositPaidFen < i.taxDueFen := by omega
+    cases hb : i.isTempImportExportOrSpecialBonded <;> cases hg : i.guaranteeProvided <;>
+      simp [tempDutyDeferralRule, hb, hg, hge, hlt, FactStatus.ofBool, FactStatus.and, FactStatus.or]
+
+theorem art65_proxyTax_negated_iff (p c : FactStatus) :
+    importProxyTaxGovernanceRule.expected p c = .negated ↔
+      p = .negated ∨ c = .negated := by
+  simp [importProxyTaxGovernanceRule, FactStatus.and_eq_negated_iff]
+
+theorem art70_guaranteeRules_negated_iff (g s : FactStatus) :
+    guaranteeRegulationAuthorityRule.expected g s = .negated ↔
+      g = .negated ∨ s = .negated := by
+  simp [guaranteeRegulationAuthorityRule, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.CustomsLaw.ArticlesAndTariffs

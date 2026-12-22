@@ -1365,4 +1365,227 @@ example :
      (87, "1"), (88, "1"), (89, "1"), (90, "1"), (91, "1"), (92, "1"), (93, "1"), (94, "1"),
      (95, "1"), (96, "1"), (97, "1"), (98, "1"), (99, "1"), (100, "4"), (101, "1"), (102, "1")] := by rfl
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art71_enforcementPrinciple_negated_iff (i : EnforcementPrincipleInput) :
+    enforcementPrincipleRule.expected i = .negated ↔
+      i.observesLaw = .negated ∨
+      i.safeguardsNationalInterests = .negated ∨
+      i.actsWithinStatutoryAuthorityAndProcedure = .negated ∨
+      i.acceptsSupervision = .negated := by
+  simp [enforcementPrincipleRule, FactStatus.and_eq_negated_iff]
+
+theorem art72_staffProhibition_negated_iff (act : StaffProhibitedAct) (s q : FactStatus) :
+    staffProhibitionRule.expected act s q = .negated ↔
+      s = .negated ∨ (act = .otherUnlawfulAct ∧ q = .negated) := by
+  cases act <;> simp [staffProhibitionRule, FactStatus.and_eq_negated_iff]
+
+theorem art73_staffQualification_tristate_iff (i : StaffQualificationInput) :
+    ((staffQualificationRule.expected i).1 = .established ↔
+      i.hasProfessionalKnowledgeAndRequirements = .established ∧
+      i.recruitedViaOpenExamAndMerit = .established) ∧
+    ((staffQualificationRule.expected i).1 = .negated ↔
+      i.hasProfessionalKnowledgeAndRequirements = .negated ∨
+      i.recruitedViaOpenExamAndMerit = .negated) ∧
+    ((staffQualificationRule.expected i).2 = .established ↔
+      i.underwentPeriodicTrainingAndExam = .established ∧ i.passedPeriodicExam = .established) ∧
+    ((staffQualificationRule.expected i).2 = .negated ↔
+      i.underwentPeriodicTrainingAndExam = .negated ∨ i.passedPeriodicExam = .negated) := by
+  simp [staffQualificationRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art75_externalOversight_eq (a b : FactStatus) :
+    externalOversightRule.expected a b = (a, b) :=
+  rfl
+
+theorem art76_auditSupervision_eq (f r : FactStatus) :
+    fiscalAuditSupervisionRule.expected f r = (f, r) :=
+  rfl
+
+theorem art77_superiorCustomsOversight_tristate_iff (s d : FactStatus) :
+    (superiorCustomsOversightRule.expected s d).1 = s ∧
+    ((superiorCustomsOversightRule.expected s d).2 = .negated ↔
+      s = .negated ∨ d = .negated) := by
+  simp [superiorCustomsOversightRule, FactStatus.and_eq_negated_iff]
+
+theorem art78_internalSupervision_negated_iff (e c : FactStatus) :
+    internalSupervisionRule.expected e c = .negated ↔
+      e = .negated ∨ c = .negated := by
+  simp [internalSupervisionRule, FactStatus.and_eq_negated_iff]
+
+theorem art79_separationOfPosts_tristate_iff (p1 p2 : CoreCustomsPost) (d sep : FactStatus) :
+    (separationOfPostsRule.expected p1 p2 d sep = .established ↔
+      d = .established ∧ (p1 = p2 ∨ sep = .established)) ∧
+    (separationOfPostsRule.expected p1 p2 d sep = .negated ↔
+      d = .negated ∨ (p1 ≠ p2 ∧ sep = .negated)) := by
+  by_cases hp : p1 = p2 <;>
+    simp [separationOfPostsRule, hp, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art80_complaint_tristate_iff (t c h : FactStatus) :
+    (complaintAndConfidentialityRule.expected t c h).1 = t ∧
+    ((complaintAndConfidentialityRule.expected t c h).2.1 = .negated ↔
+      t = .negated ∨ c = .negated) ∧
+    (complaintAndConfidentialityRule.expected t c h).2.2 = h := by
+  simp [complaintAndConfidentialityRule, FactStatus.and_eq_negated_iff]
+
+theorem art81_recusal_negated_iff (h : FactStatus) (g : RecusalGround → FactStatus) :
+    mandatoryRecusalRule.expected h g = .negated ↔
+      h = .negated ∨
+      (g .partyOrCloseRelative = .negated ∧
+       g .selfOrCloseRelativeHasInterest = .negated ∧
+       g .otherRelationshipAffectingFairness = .negated) := by
+  simp [mandatoryRecusalRule, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art82_smugglingLiability_tristate_iff (i : SmugglingInput) :
+    ((smugglingLiabilityRule.expected i).isSmuggling = .negated ↔
+      i.violatesLawAndEvadesSupervision = .negated ∨
+      i.evadesTaxOrProhibitionControl = .negated ∨
+      i.modeActCommitted = .negated) ∧
+    ((smugglingLiabilityRule.expected i).criminalLiability = .established ↔
+      i.violatesLawAndEvadesSupervision = .established ∧
+      i.evadesTaxOrProhibitionControl = .established ∧
+      i.modeActCommitted = .established ∧
+      i.constitutesCrime = .established) ∧
+    ((smugglingLiabilityRule.expected i).criminalLiability = .negated ↔
+      i.violatesLawAndEvadesSupervision = .negated ∨
+      i.evadesTaxOrProhibitionControl = .negated ∨
+      i.modeActCommitted = .negated ∨
+      i.constitutesCrime = .negated) ∧
+    ((smugglingLiabilityRule.expected i).mandatoryConfiscation = .established ↔
+      i.violatesLawAndEvadesSupervision = .established ∧
+      i.evadesTaxOrProhibitionControl = .established ∧
+      i.modeActCommitted = .established ∧
+      i.constitutesCrime = .negated) ∧
+    ((smugglingLiabilityRule.expected i).mandatoryConfiscation = .negated ↔
+      i.violatesLawAndEvadesSupervision = .negated ∨
+      i.evadesTaxOrProhibitionControl = .negated ∨
+      i.modeActCommitted = .negated ∨
+      i.constitutesCrime = .established) ∧
+    (smugglingLiabilityRule.expected i).mandatoryFine = .negated ∧
+    (smugglingLiabilityRule.expected i).discretionaryFineAllowed =
+      (smugglingLiabilityRule.expected i).mandatoryConfiscation := by
+  simp [smugglingLiabilityRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc, or_assoc]
+
+theorem art85_excessSelfUse_tristate_iff (e u n : FactStatus) :
+    ((undeclaredExcessSelfUseRule.expected e u n).1 = .negated ↔
+      e = .negated ∨ u = .negated ∨ n = .negated) ∧
+    (undeclaredExcessSelfUseRule.expected e u n).2.1 =
+      (undeclaredExcessSelfUseRule.expected e u n).1 := by
+  simp [undeclaredExcessSelfUseRule, FactStatus.and_eq_negated_iff]
+
+theorem art86_regulatoryViolation_negated_iff (v : RegulatoryViolation) (c g : FactStatus) :
+    ((regulatoryViolationPenaltyRule.expected v c g).1 = .negated ↔ c = .negated) ∧
+    ((regulatoryViolationPenaltyRule.expected v c g).2 = .negated ↔
+      c = .negated ∨ g = .negated) := by
+  simp [regulatoryViolationPenaltyRule, FactStatus.and_eq_negated_iff]
+
+theorem art88_unfiledBrokerage_negated_iff (c f : FactStatus) :
+    unfiledBrokeragePenaltyRule.expected c f = .negated ↔
+      c = .negated ∨ f = .established := by
+  simp [unfiledBrokeragePenaltyRule, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art89_illegalAgency_tristate_iff (actor : BrokerageActorKind) (a s : FactStatus) :
+    ((illegalAgencyPenaltyRule.expected actor a s).1 = .established ↔
+      (actor = .brokerageEnterprise ∨ actor = .brokeragePersonnel) ∧ a = .established) ∧
+    ((illegalAgencyPenaltyRule.expected actor a s).1 = .negated ↔
+      actor = .consigneeOrConsignor ∨ a = .negated) ∧
+    ((illegalAgencyPenaltyRule.expected actor a s).2 = .established ↔
+      actor = .brokerageEnterprise ∧ a = .established ∧ s = .established) ∧
+    ((illegalAgencyPenaltyRule.expected actor a s).2 = .negated ↔
+      actor ≠ .brokerageEnterprise ∨ a = .negated ∨ s = .negated) := by
+  cases actor <;> cases a <;> cases s <;> decide
+
+theorem art90_bribery_tristate_iff (actor : BrokerageActorKind) (b c : FactStatus) :
+    (briberyPenaltyRule.expected actor b c).1 = b ∧
+    ((briberyPenaltyRule.expected actor b c).2.1 = .established ↔
+      actor ≠ .brokeragePersonnel ∧ b = .established) ∧
+    ((briberyPenaltyRule.expected actor b c).2.1 = .negated ↔
+      actor = .brokeragePersonnel ∨ b = .negated) ∧
+    ((briberyPenaltyRule.expected actor b c).2.2 = .established ↔
+      b = .established ∧ c = .established) ∧
+    ((briberyPenaltyRule.expected actor b c).2.2 = .negated ↔
+      b = .negated ∨ c = .negated) := by
+  cases actor <;> cases b <;> cases c <;> decide
+
+theorem art91_ipInfringement_tristate_iff (i c : FactStatus) :
+    (ipInfringementPenaltyRule.expected i c).1 = i ∧
+    ((ipInfringementPenaltyRule.expected i c).2 = .established ↔
+      i = .established ∧ c = .established) ∧
+    ((ipInfringementPenaltyRule.expected i c).2 = .negated ↔
+      i = .negated ∨ c = .negated) := by
+  simp [ipInfringementPenaltyRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art92_detainedPropertyDisposal_tristate_iff (i : DetainedPropertyInput) :
+    ((detainedPropertyDisposalRule.expected i).2.1 = .established ↔
+      (i.perishableOrDangerous = .established ∨ i.ownerRequestedAdvanceSale = .established) ∧
+      i.directorApprovedAdvanceSale = .established) ∧
+    ((detainedPropertyDisposalRule.expected i).2.1 = .negated ↔
+      (i.perishableOrDangerous = .negated ∧ i.ownerRequestedAdvanceSale = .negated) ∨
+      i.directorApprovedAdvanceSale = .negated) ∧
+    (detainedPropertyDisposalRule.expected i).2.2 = i.confiscatedOrFined ∧
+    ((detainedPropertyDisposalRule.expected i).1 = .established ↔
+      (i.readingMode = .literalAllLawfulDetentions ∨
+       (i.readingMode = .systematicPunitiveDetentionsOnly ∧
+        i.isTaxPreservationDetention = .negated)) ∧
+      i.judgmentOrPenaltyDecisionMade = .negated ∧
+      ((i.perishableOrDangerous = .negated ∧ i.ownerRequestedAdvanceSale = .negated) ∨
+       i.directorApprovedAdvanceSale = .negated)) ∧
+    ((detainedPropertyDisposalRule.expected i).1 = .negated ↔
+      (i.readingMode = .systematicPunitiveDetentionsOnly ∧
+       i.isTaxPreservationDetention = .established) ∨
+      i.judgmentOrPenaltyDecisionMade = .established ∨
+      ((i.perishableOrDangerous = .established ∨ i.ownerRequestedAdvanceSale = .established) ∧
+       i.directorApprovedAdvanceSale = .established)) := by
+  cases h : i.readingMode <;>
+    simp [detainedPropertyDisposalRule, h, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art93_remedy_blocks_enforcement_negated_iff (i : PenaltyEnforcementInput) :
+    penaltyEnforcementRule.expected i = .negated ↔
+      i.overdueUnperformed = .negated ∨
+      i.appliedForReconsideration = .established ∨
+      i.filedCourtLawsuit = .established := by
+  simp [penaltyEnforcementRule, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art94_inspectionDamage_negated_iff (i d : FactStatus) :
+    inspectionDamageCompensationRule.expected i d = .negated ↔
+      i = .negated ∨ d = .negated := by
+  simp [inspectionDamageCompensationRule, FactStatus.and_eq_negated_iff]
+
+theorem art95_unlawfulDetention_negated_iff (u l : FactStatus) :
+    unlawfulDetentionCompensationRule.expected u l = .negated ↔
+      u = .negated ∨ l = .negated := by
+  simp [unlawfulDetentionCompensationRule, FactStatus.and_eq_negated_iff]
+
+theorem art96_staffAccountability_negated_iff (a g c : FactStatus) :
+    ((staffAccountabilityRule.expected a g c).1 = .negated ↔ a = .negated) ∧
+    ((staffAccountabilityRule.expected a g c).2.1 = .negated ↔ a = .negated ∨ g = .negated) ∧
+    ((staffAccountabilityRule.expected a g c).2.2 = .negated ↔ a = .negated ∨ c = .negated) := by
+  simp [staffAccountabilityRule, FactStatus.and_eq_negated_iff]
+
+theorem art97_fiscalViolation_tristate_iff (f c : FactStatus) :
+    (fiscalViolationAccountabilityRule.expected f c).1 = f ∧
+    (fiscalViolationAccountabilityRule.expected f c).2.1 = f ∧
+    ((fiscalViolationAccountabilityRule.expected f c).2.2 = .negated ↔
+      f = .negated ∨ c = .negated) := by
+  simp [fiscalViolationAccountabilityRule, FactStatus.and_eq_negated_iff]
+
+theorem art98_confidentialityBreach_negated_iff (o b : FactStatus) :
+    confidentialityBreachRule.expected o b = .negated ↔
+      o = .negated ∨ b = .negated := by
+  simp [confidentialityBreachRule, FactStatus.and_eq_negated_iff]
+
+theorem art99_recusalFailure_negated_iff (r f : FactStatus) :
+    recusalFailureRule.expected r f = .negated ↔
+      r = .negated ∨ f = .negated := by
+  simp [recusalFailureRule, FactStatus.and_eq_negated_iff]
+
+theorem art101_specialZoneBoundary_negated_iff (m s : FactStatus) :
+    specialZoneDomesticBoundaryRule.expected m s = .negated ↔
+      m = .negated ∨ s = .negated := by
+  simp [specialZoneDomesticBoundaryRule, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.CustomsLaw.SupervisionAndLiability

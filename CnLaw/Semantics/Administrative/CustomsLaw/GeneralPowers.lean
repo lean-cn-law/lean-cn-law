@@ -806,4 +806,149 @@ example :
     [(1, "1"), (2, "1"), (3, "2"), (4, "1"), (5, "2"), (6, "1.1"), (6, "2"), (6, "3.5"),
      (7, "1"), (8, "1"), (9, "1"), (10, "1"), (11, "1"), (12, "1"), (13, "2")] := by rfl
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_legislativePurpose_negated_iff (i : LegislativePurposeInput) :
+    legislativePurposeRule.expected i = .negated ↔
+      i.protectsSovereigntyAndInterests = .negated ∨
+      i.strengthensCustomsSupervision = .negated ∨
+      i.promotesForeignExchange = .negated ∨
+      i.safeguardsModernization = .negated := by
+  simp [legislativePurposeRule, FactStatus.and_eq_negated_iff]
+
+theorem art2_customsMandate_negated_iff (i : CustomsMandateInput) :
+    customsMandateRule.expected i = .negated ↔
+      i.isCustomsOrgan = .negated ∨
+      i.hasStatutoryOrRegBasis = .negated ∨
+      (i.targetFunction = .superviseInboundOutbound ∧ i.isInboundOutboundScope = .negated) := by
+  cases h : i.targetFunction <;>
+    simp [customsMandateRule, h, FactStatus.and_eq_negated_iff, or_assoc]
+
+theorem art3_verticalSystem_negated_iff (i : VerticalSystemInput) :
+    ((verticalSystemRule.expected i).1 = .negated ↔
+      i.atOpenPort = .negated ∧ i.atConcentratedSupervisionSite = .negated) ∧
+    ((verticalSystemRule.expected i).2 = .negated ↔
+      i.lawfullyExercising = .negated ∨
+      i.reportsToGacc = .negated ∨
+      i.subordinateToLocalDivision = .established) := by
+  simp [verticalSystemRule, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art4_antiSmugglingPolice_tristate_iff (i : AntiSmugglingPoliceInput) :
+    ((antiSmugglingPoliceRule.expected i).1 = .negated ↔
+      i.withinSmugglingCrimeJurisdiction = .negated ∨
+      i.followsCriminalProcedureLaw = .negated) ∧
+    ((antiSmugglingPoliceRule.expected i).2.1 = .negated ↔
+      i.handledByBranch = .negated ∨
+      i.withinSmugglingCrimeJurisdiction = .negated ∨
+      i.transferredToCompetentProcuratorate = .negated) ∧
+    ((antiSmugglingPoliceRule.expected i).2.2 = .established ↔
+      i.withinSmugglingCrimeJurisdiction = .established ∧
+      i.followsCriminalProcedureLaw = .established ∧
+      i.localPoliceCooperationRequested = .established) ∧
+    ((antiSmugglingPoliceRule.expected i).2.2 = .negated ↔
+      i.withinSmugglingCrimeJurisdiction = .negated ∨
+      i.followsCriminalProcedureLaw = .negated ∨
+      i.localPoliceCooperationRequested = .negated) := by
+  simp [antiSmugglingPoliceRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    and_assoc, or_assoc]
+
+theorem art5_seizedSmugglingTransfer_negated_iff (i : SeizedSmugglingTransferInput) :
+    ((seizedSmugglingTransferRule.expected i).1 = .negated ↔
+      i.seizedByOtherAdminDept = .negated ∨ i.warrantsAdminPenalty = .negated) ∧
+    ((seizedSmugglingTransferRule.expected i).2 = .negated ↔
+      i.seizedByOtherAdminDept = .negated ∨ i.suspectedCrime = .negated) := by
+  simp [seizedSmugglingTransferRule, FactStatus.and_eq_negated_iff]
+
+theorem art6_directorApproval_negated_iff (a : DirectorApprovalInput) :
+    directorApprovalRule.expected a = .negated ↔
+      a.directDirectorApproves = .negated ∧
+      (a.directDirectorAuthorizesSubordinate = .negated ∨
+       a.subordinateDirectorApproves = .negated) := by
+  simp [directorApprovalRule, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art6_routineEnforcement_tristate_iff (i : RoutineEnforcementInput) :
+    (routineEnforcementRule.expected i).1 = i.isInboundOutboundTarget ∧
+    ((routineEnforcementRule.expected i).2.1 = .negated ↔
+      i.isInboundOutboundTarget = .negated ∨ i.violatesCustomsOrOtherLaw = .negated) ∧
+    ((routineEnforcementRule.expected i).2.2.1 = .established ↔
+      i.isInboundOutboundPerson = .established ∧ i.suspectedViolation = .established) ∧
+    ((routineEnforcementRule.expected i).2.2.1 = .negated ↔
+      i.isInboundOutboundPerson = .negated ∨ i.suspectedViolation = .negated) ∧
+    (routineEnforcementRule.expected i).2.2.2.1 = i.materialRelatedToTarget ∧
+    ((routineEnforcementRule.expected i).2.2.2.2 = .negated ↔
+      i.materialRelatedToTarget = .negated ∨ i.materialImplicatedInViolation = .negated) := by
+  simp [routineEnforcementRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art6p3_extendedPowers_tristate_iff (i : ExtendedPowersInput) :
+    ((extendedPowersRule.expected i).1 = .negated ↔
+      i.investigatingSmugglingCase = .negated ∨
+      (i.approval.directDirectorApproves = .negated ∧
+       (i.approval.directDirectorAuthorizesSubordinate = .negated ∨
+        i.approval.subordinateDirectorApproves = .negated)) ∨
+      i.targetIsSuspectedEntityOrPerson = .negated) ∧
+    (extendedPowersRule.expected i).2.2.1 = i.forDutyFulfillment := by
+  simp [extendedPowersRule, directorApprovalRule, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem art7_nonInterference_eq (l u : FactStatus) :
+    nonInterferenceRule.expected l u = (l, u) :=
+  rfl
+
+theorem art8_portEntry_negated_iff (i : PortEntryInput) :
+    portEntryRule.expected i = .negated ↔
+      i.throughCustomsPort = .negated ∧
+      (i.specialCircumstances = .negated ∨
+       i.stateCouncilOrAuthorizedApproval = .negated ∨
+       i.compliesWithCustomsFormalities = .negated) := by
+  simp [portEntryRule, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art9_declarationEntrustment_tristate_iff (ch : DeclarationChannel) (oth : FactStatus) :
+    ((declarationEntrustmentRule.expected ch oth).1 = .established ↔
+      oth = .negated ∧ (ch = .selfHandled ∨ ch = .customsBrokerEnterprise)) ∧
+    ((declarationEntrustmentRule.expected ch oth).1 = .negated ↔
+      oth = .negated ∧ ch = .otherEntrustedPerson) ∧
+    (declarationEntrustmentRule.expected ch oth).2 = .established := by
+  cases ch <;> cases oth <;> decide
+
+theorem art10_brokerageAgency_tristate_iff (i : BrokerageAgencyInput) :
+    ((brokerageAgencyRule.expected i).1 = .established ↔
+      i.mode = .inBrokerOwnName ∨
+      (i.mode = .inPrincipalName ∧ i.signedPowerOfAttorneySubmitted = .established ∧
+       i.observesPrincipalRules = .established)) ∧
+    ((brokerageAgencyRule.expected i).1 = .negated ↔
+      i.mode = .inPrincipalName ∧
+      (i.signedPowerOfAttorneySubmitted = .negated ∨ i.observesPrincipalRules = .negated)) ∧
+    ((brokerageAgencyRule.expected i).2.2 = .negated ↔
+      i.principalProvidedTruthfulFacts = .negated ∨
+      i.brokerReasonablyReviewedTruthfulness = .negated) := by
+  cases h : i.mode <;>
+    simp [brokerageAgencyRule, h, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art11_customsFiling_tristate_iff (d f a : FactStatus) :
+    ((customsFilingRule.expected d f a).1 = .established ↔
+      d = .negated ∨ f = .established) ∧
+    ((customsFilingRule.expected d f a).1 = .negated ↔
+      d = .established ∧ f = .negated) ∧
+    (customsFilingRule.expected d f a).2 = a := by
+  simp [customsFilingRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art12_cooperationAndPoliceAssist_tristate_iff (l t c o v : FactStatus) :
+    ((cooperationAndPoliceAssistRule.expected l t c o v).1 = .established ↔
+      l = .negated ∨ (t = .established ∧ c = .established ∧ o = .negated)) ∧
+    ((cooperationAndPoliceAssistRule.expected l t c o v).1 = .negated ↔
+      l = .established ∧ (t = .negated ∨ c = .negated ∨ o = .established)) ∧
+    ((cooperationAndPoliceAssistRule.expected l t c o v).2 = .negated ↔
+      l = .negated ∨ v = .negated) := by
+  simp [cooperationAndPoliceAssistRule, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art13_whistleblower_eq (i : WhistleblowerInput) :
+    whistleblowerRule.expected i =
+      (i.reportsEvasionOfSupervision, i.meritoriousContribution, i.isInformant) :=
+  rfl
+
 end CnLaw.Semantics.Administrative.CustomsLaw.GeneralPowers

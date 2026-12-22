@@ -888,4 +888,215 @@ example :
      (32, "1"), (33, "1"), (34, "1"), (35, "1"), (36, "1"), (37, "2"), (38, "3"), (39, "1"),
      (40, "1"), (41, "1"), (42, "2"), (43, "1"), (44, "2"), (45, "1")] := by rfl
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art23_goodsSupervisionSpan_negated_iff (i : GoodsStageInput) :
+    goodsSupervisionSpanRule.expected i = .negated ↔
+      match i.flow with
+      | .importGoods => i.hasEnteredTerritory = .negated ∨ i.customsFormalitiesCompleted = .established
+      | .exportGoods => i.declaredToCustoms = .negated ∨ i.hasExitedTerritory = .established
+      | .transitGoods | .transshipmentGoods | .throughGoods =>
+        i.hasEnteredTerritory = .negated ∨ i.hasExitedTerritory = .established := by
+  cases h : i.flow <;>
+    simp [goodsSupervisionSpanRule, h, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art24p1_declarationAndLicense_tristate_iff (i : DeclarationAndLicenseInput) :
+    ((art24p1DeclarationAndLicenseRule.expected i).1 = .established ↔
+      i.truthfullyDeclared = .established ∧ i.presentedRequiredDocuments = .established) ∧
+    ((art24p1DeclarationAndLicenseRule.expected i).1 = .negated ↔
+      i.truthfullyDeclared = .negated ∨ i.presentedRequiredDocuments = .negated) ∧
+    ((art24p1DeclarationAndLicenseRule.expected i).2 = .negated ↔
+      i.subjectToImportExportRestriction = .negated ∨ i.holdsImportExportLicense = .established) := by
+  simp [art24p1DeclarationAndLicenseRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art25_declarationForm_negated_iff (f : DeclarationForm → FactStatus) :
+    declarationFormComplianceRule.expected f = .negated ↔
+      f .paperDeclaration = .negated ∨ f .electronicDataDeclaration = .negated := by
+  simp [declarationFormComplianceRule, FactStatus.and_eq_negated_iff]
+
+theorem art26_immutability_tristate_iff (a e : FactStatus) :
+    ((postAcceptanceImmutabilityRule.expected a e).1 = .established ↔
+      a = .established ∧ e = .negated) ∧
+    ((postAcceptanceImmutabilityRule.expected a e).1 = .negated ↔
+      a = .negated ∨ e = .established) ∧
+    ((postAcceptanceImmutabilityRule.expected a e).2 = .established ↔
+      a = .established ∧ e = .established) ∧
+    ((postAcceptanceImmutabilityRule.expected a e).2 = .negated ↔
+      a = .negated ∨ e = .negated) := by
+  simp [postAcceptanceImmutabilityRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art28p2_exemption_negated_iff (s g : FactStatus) :
+    inspectionExemptionRule.expected s g = .negated ↔
+      s = .negated ∨ g = .negated := by
+  simp [inspectionExemptionRule, FactStatus.and_eq_negated_iff]
+
+theorem art29_release_negated_iff (i : ReleasePrerequisiteInput) :
+    releasePrerequisiteRule.expected i = .negated ↔
+      i.customsSpecialPermission = .negated ∧
+      i.taxFullyPaid = .negated ∧
+      i.guaranteeProvided = .negated := by
+  simp [releasePrerequisiteRule, FactStatus.or_eq_negated_iff]
+
+theorem art30p3p4_perishable_and_abandoned_negated_iff (w u a : FactStatus) :
+    ((perishableAndAbandonedGoodsRule.expected w u a).1 = .negated ↔
+      w = .negated ∨ u = .negated) ∧
+    ((perishableAndAbandonedGoodsRule.expected w u a).2 = .negated ↔
+      a = .negated) := by
+  simp [perishableAndAbandonedGoodsRule, FactStatus.and_eq_negated_iff]
+
+theorem art32_bondedOperations_tristate_iff (i : BondedOperationsInput) :
+    ((bondedOperationsRule.expected i).1 = .negated ↔
+      i.meetsSupervisionRequirements = .negated ∨
+      i.approvedByCustoms = .negated ∨
+      i.registeredWithCustoms = .negated) ∧
+    ((bondedOperationsRule.expected i).2 = .established ↔
+      i.transferringOrMovingBondedGoods = .negated ∨
+      (i.handledTransferFormalities = .established ∧
+       i.acceptedSupervisionAndInspection = .established)) ∧
+    ((bondedOperationsRule.expected i).2 = .negated ↔
+      i.transferringOrMovingBondedGoods = .established ∧
+      (i.handledTransferFormalities = .negated ∨
+       i.acceptedSupervisionAndInspection = .negated)) := by
+  simp [bondedOperationsRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art33_processingTrade_tristate_iff (i : ProcessingTradeInput) :
+    (processingTradeRule.expected i).1 = i.filedWithCustoms ∧
+    ((processingTradeRule.expected i).2.1 = .established ↔
+      i.filedWithCustoms = .established ∧ i.reExportedWithinPeriod = .established) ∧
+    ((processingTradeRule.expected i).2.1 = .negated ↔
+      i.filedWithCustoms = .negated ∨ i.reExportedWithinPeriod = .negated) ∧
+    ((processingTradeRule.expected i).2.2 = .established ↔
+      i.taxMode = .upfrontTaxedInputs ∨
+      (i.taxMode = .bondedInputs ∧
+       (i.soldDomestically = .negated ∨
+        i.subjectToImportRestriction = .negated ∨
+        i.importLicenseSubmitted = .established))) ∧
+    ((processingTradeRule.expected i).2.2 = .negated ↔
+      i.taxMode = .bondedInputs ∧
+      i.soldDomestically = .established ∧
+      i.subjectToImportRestriction = .established ∧
+      i.importLicenseSubmitted = .negated) := by
+  cases h : i.taxMode <;>
+    simp [processingTradeRule, h, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+      FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art34_specialZone_negated_iff (a t : FactStatus) :
+    specialSupervisionZoneRule.expected a t = .negated ↔
+      a = .negated ∨ t = .negated := by
+  simp [specialSupervisionZoneRule, FactStatus.and_eq_negated_iff]
+
+theorem art35_clearanceLocation_tristate_iff (i : ClearanceLocationInput) :
+    ((clearanceLocationRule.expected i).1 = .negated ↔
+      i.atEntryOrExitPortCustoms = .negated ∧
+      (i.partyAppliedForTransit = .negated ∨
+       i.customsConsentedTransit = .negated ∨
+       i.destinationOrOriginHasCustoms = .negated ∨
+       i.transitMeetsSupervision = .negated)) ∧
+    ((clearanceLocationRule.expected i).2 = .established ↔
+      i.viaCablePipelineOrSpecialMode = .negated ∨
+      i.periodicDeclaredToDesignatedCustoms = .established) ∧
+    ((clearanceLocationRule.expected i).2 = .negated ↔
+      i.viaCablePipelineOrSpecialMode = .established ∧
+      i.periodicDeclaredToDesignatedCustoms = .negated) := by
+  simp [clearanceLocationRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art36_transitGoods_tristate_iff (d s n : FactStatus) :
+    ((transitGoodsRule.expected d s n).1 = .negated ↔ d = .negated ∨ s = .negated) ∧
+    (transitGoodsRule.expected d s n).2 = n := by
+  simp [transitGoodsRule, FactStatus.and_eq_negated_iff]
+
+theorem art37p2p3_seal_and_disposal_negated_iff (s u j : FactStatus) :
+    ((sealAndJudicialDisposalRule.expected s u j).1 = .negated ↔ s = .negated ∨ u = .negated) ∧
+    ((sealAndJudicialDisposalRule.expected s u j).2 = .negated ↔ j = .negated) := by
+  simp [sealAndJudicialDisposalRule, FactStatus.and_eq_negated_iff]
+
+theorem art38_supervisedWarehousing_tristate_iff (i : SupervisedWarehousingInput) :
+    ((supervisedWarehousingRule.expected i).1 = .established ↔
+      (i.operatesWarehousingBusiness = .negated ∨ i.registeredAndCompliant = .established) ∧
+      (i.storedOutsideSurveillanceZone = .negated ∨ i.customsConsentedAndSupervised = .established)) ∧
+    ((supervisedWarehousingRule.expected i).1 = .negated ↔
+      (i.operatesWarehousingBusiness = .established ∧ i.registeredAndCompliant = .negated) ∨
+      (i.storedOutsideSurveillanceZone = .established ∧ i.customsConsentedAndSupervised = .negated)) ∧
+    ((supervisedWarehousingRule.expected i).2 = .established ↔
+      (((i.operatesWarehousingBusiness = .established ∧ i.registeredAndCompliant = .negated) ∨
+        (i.storedOutsideSurveillanceZone = .established ∧ i.customsConsentedAndSupervised = .negated)) ∨
+       i.damagedOrLostInCustody = .established) ∧
+      i.causedByForceMajeure = .negated) ∧
+    ((supervisedWarehousingRule.expected i).2 = .negated ↔
+      (((i.operatesWarehousingBusiness = .negated ∨ i.registeredAndCompliant = .established) ∧
+        (i.storedOutsideSurveillanceZone = .negated ∨ i.customsConsentedAndSupervised = .established)) ∧
+       i.damagedOrLostInCustody = .negated) ∨
+      i.causedByForceMajeure = .established) := by
+  simp [supervisedWarehousingRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art39_rulemaking_negated_iff (r : SpecialGoodsRegime) (g j : FactStatus) :
+    specialGoodsRulemakingRule.expected r g j = .negated ↔
+      g = .negated ∧ j = .negated := by
+  simp [specialGoodsRulemakingRule, FactStatus.or_eq_negated_iff]
+
+theorem art40_prohibitionSupervisionBasis_tristate_iff (t : ProhibitionAuthorityTier) :
+    (prohibitionSupervisionBasisRule.expected t = .established ↔
+      t ≠ .unauthorizedLocalOrDeptRule) ∧
+    (prohibitionSupervisionBasisRule.expected t = .negated ↔
+      t = .unauthorizedLocalOrDeptRule) := by
+  cases t <;> decide
+
+theorem art41_origin_negated_iff (g r : FactStatus) :
+    originDeterminationRule.expected g r = .negated ↔
+      g = .negated ∨ r = .negated := by
+  simp [originDeterminationRule, FactStatus.and_eq_negated_iff]
+
+theorem art42_commodityClassification_tristate_iff (i : ClassificationInput) :
+    ((commodityClassificationRule.expected i).1 = .established ↔
+      i.isImportExportGoods = .established ∧ i.followsNationalClassificationRules = .established) ∧
+    ((commodityClassificationRule.expected i).1 = .negated ↔
+      i.isImportExportGoods = .negated ∨ i.followsNationalClassificationRules = .negated) ∧
+    ((commodityClassificationRule.expected i).2 = .negated ↔
+      i.isImportExportGoods = .negated ∨
+      i.customsDeemsLabTestingNecessary = .negated ∨
+      i.labResultCertifiedByCustoms = .negated) := by
+  simp [commodityClassificationRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art43_advanceRuling_tristate_iff (i : AdvanceRulingInput) :
+    ((advanceRulingRule.expected i).1 = .negated ↔
+      i.applicantIsForeignTradeOperator = .negated ∨
+      i.writtenApplicationSubmitted = .negated ∨
+      i.goodsIntendedForImportOrExport = .negated) ∧
+    ((advanceRulingRule.expected i).2.1 = .established ↔
+      (i.rulingIssued = .negated ∨ i.identicalGoods = .negated) ∨
+      i.appliedSameRuling = .established) ∧
+    ((advanceRulingRule.expected i).2.1 = .negated ↔
+      i.rulingIssued = .established ∧ i.identicalGoods = .established ∧
+      i.appliedSameRuling = .negated) ∧
+    ((advanceRulingRule.expected i).2.2 = .established ↔
+      i.rulingIssued = .negated ∨ i.rulingPublished = .established) ∧
+    ((advanceRulingRule.expected i).2.2 = .negated ↔
+      i.rulingIssued = .established ∧ i.rulingPublished = .negated) := by
+  simp [advanceRulingRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art44_ipBorderProtection_tristate_iff (i : IpBorderProtectionInput) :
+    (ipBorderProtectionRule.expected i).1 = i.protectedByPrcLawOrAdminReg ∧
+    ((ipBorderProtectionRule.expected i).2 = .established ↔
+      i.ipDeclarationRequired = .negated ∨
+      (i.truthfullyDeclaredIpStatus = .established ∧ i.submittedLawfulUseProof = .established)) ∧
+    ((ipBorderProtectionRule.expected i).2 = .negated ↔
+      i.ipDeclarationRequired = .established ∧
+      (i.truthfullyDeclaredIpStatus = .negated ∨ i.submittedLawfulUseProof = .negated)) := by
+  simp [ipBorderProtectionRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.CustomsLaw.GoodsSupervision
