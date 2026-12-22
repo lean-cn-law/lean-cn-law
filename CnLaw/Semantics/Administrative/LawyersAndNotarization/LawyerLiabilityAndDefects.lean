@@ -970,4 +970,188 @@ example : art53PenaltyValid.expected ⟨.municipalOrDistrict, true, false, 0, 0,
 example : art57RevokedLitigationBar.expected ⟨.established, .negated, .established, .negated, .established⟩ =
     .negated := by decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art51_conflict_sanction_tristate_iff (reading : ConflictPunishmentReading)
+    (f : ConflictOfInterestFacts) :
+    (art51ConflictSanction.expected reading f = .established ↔
+      f.isLawyer = .established ∧
+      (f.representsBothSidesInSameCase = .established ∨
+        match reading with
+        | .literalConjunctive =>
+          f.conflictWithSelf = .established ∧ f.conflictWithCloseRelative = .established
+        | .systematicDisjunctive =>
+          f.conflictWithSelf = .established ∨ f.conflictWithCloseRelative = .established)) ∧
+    (art51ConflictSanction.expected reading f = .negated ↔
+      f.isLawyer = .established ∧
+      f.representsBothSidesInSameCase = .negated ∧
+      match reading with
+      | .literalConjunctive =>
+        f.conflictWithSelf = .negated ∨ f.conflictWithCloseRelative = .negated
+      | .systematicDisjunctive =>
+        f.conflictWithSelf = .negated ∧ f.conflictWithCloseRelative = .negated) ∧
+    (f.isLawyer ≠ .established → art51ConflictSanction.expected reading f = .undetermined) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases hl : f.isLawyer <;> cases reading <;>
+      simp [art51ConflictSanction, hl, FactStatus.or_eq_established_iff,
+        FactStatus.and_eq_established_iff]
+  · cases hl : f.isLawyer <;> cases reading <;>
+      simp [art51ConflictSanction, hl, FactStatus.or_eq_negated_iff,
+        FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases hl : f.isLawyer
+    · exact absurd hl hne
+    · simp [art51ConflictSanction, hl]
+    · simp [art51ConflictSanction, hl]
+
+theorem art53_intentional_crime_revocation_negated_iff (l c i : FactStatus) (o : JusticeAdminLevel) :
+    art53IntentionalCrimeRevocation.expected l c i o = .negated ↔
+      l = .negated ∨ c = .negated ∨ i = .negated ∨ o ≠ .provincial := by
+  cases o <;>
+    simp [art53IntentionalCrimeRevocation, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art53_intentional_crime_revocation_tristate_iff (l c i : FactStatus) (o : JusticeAdminLevel) :
+    (art53IntentionalCrimeRevocation.expected l c i o = .established ↔
+      l = .established ∧ c = .established ∧ i = .established ∧ o = .provincial) ∧
+    (art53IntentionalCrimeRevocation.expected l c i o = .negated ↔
+      l = .negated ∨ c = .negated ∨ i = .negated ∨ o ≠ .provincial) ∧
+    (art53IntentionalCrimeRevocation.expected .established .established i .provincial = i) := by
+  refine ⟨art53_intentional_crime_revocation_iff l c i o,
+    art53_intentional_crime_revocation_negated_iff l c i o, ?_⟩
+  cases i <;> decide
+
+theorem art55_lawyer_recidivism_para1_tristate_iff (wDate newDate endDay : Ymd)
+    (expOpt : Option Ymd) (wWarn wSusp : FactStatus)
+    (hvalid : wDate.valid = true ∧ newDate.valid = true ∧ newDate.lt wDate = false)
+    (hend : calendarPeriodEnd wDate (.years 1) = .determined endDay) :
+    ((art55LawyerRecidivism.expected ⟨some wDate, expOpt, newDate, wWarn, wSusp⟩).1 = .established ↔
+      newDate.le endDay = true ∧ wWarn = .established) ∧
+    ((art55LawyerRecidivism.expected ⟨some wDate, expOpt, newDate, wWarn, wSusp⟩).1 = .negated ↔
+      newDate.le endDay = false ∨ wWarn = .negated) := by
+  rcases hvalid with ⟨hw, hn, hlt⟩
+  constructor
+  · simp [art55LawyerRecidivism, hw, hn, hlt, hend, FactStatus.and_eq_established_iff,
+      FactStatus.ofBool_eq_established_iff]
+  · simp [art55LawyerRecidivism, hw, hn, hlt, hend, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art55_lawyer_recidivism_para2_tristate_iff (wOpt : Option Ymd)
+    (expDate newDate endDay : Ymd) (wWarn wSusp : FactStatus)
+    (hvalid : expDate.valid = true ∧ newDate.valid = true ∧ newDate.lt expDate = false)
+    (hend : calendarPeriodEnd expDate (.years 2) = .determined endDay) :
+    ((art55LawyerRecidivism.expected ⟨wOpt, some expDate, newDate, wWarn, wSusp⟩).2 = .established ↔
+      newDate.le endDay = true ∧ wSusp = .established) ∧
+    ((art55LawyerRecidivism.expected ⟨wOpt, some expDate, newDate, wWarn, wSusp⟩).2 = .negated ↔
+      newDate.le endDay = false ∨ wSusp = .negated) := by
+  rcases hvalid with ⟨he, hn, hlt⟩
+  constructor
+  · simp [art55LawyerRecidivism, he, hn, hlt, hend, FactStatus.and_eq_established_iff,
+      FactStatus.ofBool_eq_established_iff]
+  · simp [art55LawyerRecidivism, he, hn, hlt, hend, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art55_firm_recidivism_negated_iff (expDate newDate endDay : Ymd) (w : FactStatus)
+    (hvalid : expDate.valid = true ∧ newDate.valid = true ∧ newDate.lt expDate = false)
+    (hend : calendarPeriodEnd expDate (.years 2) = .determined endDay) :
+    art55FirmRecidivism.expected expDate newDate w = .negated ↔
+      newDate.le endDay = false ∨ w = .negated := by
+  rcases hvalid with ⟨he, hn, hlt⟩
+  simp [art55FirmRecidivism, he, hn, hlt, hend, FactStatus.and_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff]
+
+theorem art56_county_supervision_tristate_eq (level : JusticeAdminLevel) (w : FactStatus) :
+    art56CountySupervision.expected level w =
+      match level with
+      | .county => (w, .negated)
+      | .municipalOrDistrict | .provincial => (.negated, w) := by
+  cases level <;> rfl
+
+theorem art57_partner_bar_negated_iff (m : Nat) (impDate expDate evalDate endDay : Ymd)
+    (hvalid : impDate.valid = true ∧ expDate.valid = true ∧ evalDate.valid = true)
+    (horder : expDate.lt impDate = false)
+    (hend : calendarPeriodEnd expDate (.years 3) = .determined endDay) :
+    (m < 6 → art57PartnerBar.expected m none expDate evalDate = .negated) ∧
+    (evalDate.lt impDate = false → evalDate.lt expDate = true →
+      (art57PartnerBar.expected m (some impDate) expDate evalDate = .negated ↔ m < 6)) ∧
+    (evalDate.lt impDate = false → evalDate.lt expDate = false →
+      (art57PartnerBar.expected m (some impDate) expDate evalDate = .negated ↔
+        m < 6 ∨ evalDate.le endDay = false)) := by
+  rcases hvalid with ⟨hi, he, hv⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro hm
+    simp [art57PartnerBar, hm]
+  · intro hge hlt
+    by_cases hm : m < 6
+    · simp [art57PartnerBar, hm]
+    · simp [art57PartnerBar, hm, hi, he, hv, horder, hge, hlt]
+  · intro hge hge2
+    by_cases hm : m < 6
+    · simp [art57PartnerBar, hm]
+    · simp [art57PartnerBar, hm, hi, he, hv, horder, hge, hge2, hend,
+        FactStatus.ofBool_eq_negated_iff]
+
+theorem founderThreeYearWindow_tristate_iff (reading : ThreeYearAnchorReading) (m : Nat)
+    (impDate expDate evalDate endDay : Ymd)
+    (hvalid : impDate.valid = true ∧ expDate.valid = true ∧ evalDate.valid = true)
+    (horder : expDate.lt impDate = false)
+    (hge : evalDate.lt impDate = false)
+    (hend : calendarPeriodEnd
+      (match reading with | .fromImpositionDate => impDate | .fromExpirationDate => expDate)
+      (.years 3) = .determined endDay) :
+    (founderThreeYearWindow.expected reading m impDate expDate evalDate = .established ↔
+      m ≠ 0 ∧
+      match reading with
+      | .fromImpositionDate => evalDate.le endDay = true
+      | .fromExpirationDate => evalDate.lt expDate = true ∨ evalDate.le endDay = true) ∧
+    (founderThreeYearWindow.expected reading m impDate expDate evalDate = .negated ↔
+      m = 0 ∨
+      match reading with
+      | .fromImpositionDate => evalDate.le endDay = false
+      | .fromExpirationDate => evalDate.lt expDate = false ∧ evalDate.le endDay = false) := by
+  rcases hvalid with ⟨hi, he, hv⟩
+  cases reading
+  · by_cases hm : m = 0
+    · simp [founderThreeYearWindow, hm]
+    · simp [founderThreeYearWindow, hm, hi, he, hv, horder, hge, hend,
+        FactStatus.ofBool_eq_established_iff, FactStatus.ofBool_eq_negated_iff]
+  · by_cases hm : m = 0
+    · simp [founderThreeYearWindow, hm]
+    · cases hlt : evalDate.lt expDate
+      · simp [founderThreeYearWindow, hm, hi, he, hv, horder, hge, hlt, hend,
+          FactStatus.ofBool_eq_established_iff, FactStatus.ofBool_eq_negated_iff]
+      · simp [founderThreeYearWindow, hm, hi, he, hv, horder, hge, hlt]
+
+theorem art57_revoked_bar_negated_iff (f : RevokedLitigationBarFacts) :
+    art57RevokedLitigationBar.expected f = .negated ↔
+      f.certificateRevoked = .negated ∨
+      (f.inCriminalCivilOrAdminLitigation = .established ∧
+        (f.isGuardianOfParty = .established ∨ f.isCloseRelativeOfParty = .established)) := by
+  simp [art57RevokedLitigationBar, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
+
+theorem art58_firm_liability_and_recourse_negated_iff (f : FirmCivilLiabilityFacts) :
+    ((art58FirmLiabilityAndRecourse.expected f).1 = .negated ↔
+      (f.unlawfulPractice = .negated ∧ f.lawyerFault = .negated) ∨
+      f.causedClientLoss = .negated) ∧
+    ((art58FirmLiabilityAndRecourse.expected f).2 = .negated ↔
+      (f.unlawfulPractice = .negated ∧ f.lawyerFault = .negated) ∨
+      f.causedClientLoss = .negated ∨
+      f.firmCompensated = .negated ∨
+      (f.lawyerIntentional = .negated ∧ f.lawyerGrossNegligence = .negated)) := by
+  simp [art58FirmLiabilityAndRecourse, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    or_assoc]
+
+theorem art59_organ_competence_negated_iff (t : Art59OrganTier) :
+    art59OrganCompetence.expected t = .negated ↔ t = .belowCounty := by
+  cases t <;> decide
+
+theorem art60_justice_staff_liability_negated_iff (s a v c : FactStatus) :
+    ((art60JusticeStaffLiability.expected s a v c).1 = .negated ↔
+      s = .negated ∨ a = .negated ∨ v = .negated ∨ c = .negated) ∧
+    ((art60JusticeStaffLiability.expected s a v c).2 = .negated ↔
+      s = .negated ∨ a = .negated ∨ v = .negated ∨ c = .established) := by
+  simp [art60JusticeStaffLiability, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff, or_assoc]
+
 end CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerLiabilityAndDefects

@@ -12,6 +12,7 @@
 - 模块 `CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerLicensingAndFirms`：总则、执业许可、律师事务所与附则（第 2–6、13、15–16、20–21、23、25–30、61–64 条）。
 - 模块 `CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerPracticeAndBar`：律师业务、权利义务与律师协会（第 31–37、39、42–50 条）。
 - 模块 `CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerLiabilityAndDefects`：法律责任与纯内核反例证明（第 51–60 条）。
+- 上述三个模块及下文公证法两个模块中所有三态规则均配有成立与否定分支的充要或三态完整刻画定理（`*_negated_iff` / `*_tristate_iff` / `*_tristate_eq`），防止事实待核分支被误折为明确否定。
 
 | 条款 | 建模核心与关键边界 | 证明 |
 | --- | --- | --- |
@@ -21,7 +22,7 @@
 | 31–37, 39 | 七类法定业务及授权来源；法律顾问、代理人及辩护人职责（含 2026 年刑事辩护全覆盖条款）；委托人自由解聘与律师仅凭正当理由或三项法定情形拒绝之非对称规则；三证会见及不被监听权；审查起诉之日起阅卷权；辩论辩护权保障。 | `lawyer_business_authorization_iff`, `legal_counsel_duty_iff`, `agent_within_authority_iff`, `defense_counsel_duty_iff`, `engagement_termination_asymmetry_iff`, `defense_meeting_right_iff`, `dossier_access_right_iff`, `debate_defense_protection_iff` |
 | 42–46 | 双方代理及“本人或者其近亲属”利益冲突禁止；八项执业禁止行为；曾任法官/检察官离任后 2 公历年精确禁业期（调用 `TimePeriod` 核验闰日 2024-02-29 至 2026-02-28）与 2026 年公务员离职衔接；法律援助与公益统筹。 | `conflict_of_interest_art42_iff`, `prohibited_practice_art43_iff`, `post_departure_ban_art44_iff`, `post_departure_leap_day_calendar_exact`, `legal_aid_obligation_iff`, `public_interest_coordination_iff` |
 | 47–50 | 全国、省级必设与设区的市按需可设三级律协；全国与地方章程备案及不抵触规则；强制双重会员制；八项法定职责及行业规范不抵触上位法。 | `bar_association_setup_iff`, `bar_charter_validity_iff`, `dual_bar_membership_iff`, `bar_duties_and_hierarchy_iff` |
-| 51–60 | 第 51–54 条四级阶梯罚则（精确到分，第 53/54 条严重/特别严重支亦拒绝超 5 万元/10 万元上限罚款，并给出真双条件全称充要定理）与省级吊证权限；第 55 条 1 公历年/期满后 2 公历年累犯升级；第 56 条县级仅具建议权；第 57 条 6 个月以上停业禁任合伙人（显式接入处罚决定日，区分缺证未定、决定前不触发、执行中及期满后三年）及被吊证者诉讼代理限制与监护人/近亲属例外；第 58 条律所对外赔偿与仅限故意/重大过失追偿；第 59 条县级以上权限判断（`art59OrganCompetence`）及无证执业行为构成与 1–5 倍罚款；第 60 条渎职双轨追责。 | `art52_penalty_iff`, `art53_penalty_iff`, `art53_intentional_crime_revocation_iff`, `art54_firm_and_head_penalty_iff`, `art55_lawyer_recidivism_iff`, `art55_firm_recidivism_iff`, `art56_county_referral_only_iff`, `art57_partner_bar_iff`, `art57_revoked_bar_iff`, `art58_civil_liability_and_ordinary_negligence_shield`, `art59_unlicensed_penalty_iff`, `art60_justice_staff_liability_iff` |
+| 51–60 | 第 51–54 条四级阶梯罚则（精确到分，第 53/54 条严重/特别严重支亦拒绝超 5 万元/10 万元上限罚款，并给出真双条件全称充要定理）与省级吊证权限（含故意犯罪吊证三态完整刻画）；第 55 条 1 公历年/期满后 2 公历年累犯升级；第 56 条县级仅具建议权；第 57 条 6 个月以上停业禁任合伙人（显式接入处罚决定日，区分缺证未定、决定前不触发、执行中及期满后三年）及被吊证者诉讼代理限制与监护人/近亲属例外；第 58 条律所对外赔偿与仅限故意/重大过失追偿；第 59 条县级以上权限判断（`art59OrganCompetence`）及无证执业行为构成与 1–5 倍罚款；第 60 条渎职双轨追责。 | `art52_penalty_iff`, `art53_penalty_iff`, `art53_intentional_crime_revocation_iff`, `art53_intentional_crime_revocation_negated_iff`, `art53_intentional_crime_revocation_tristate_iff`, `art54_firm_and_head_penalty_iff`, `art55_lawyer_recidivism_iff`, `art55_firm_recidivism_iff`, `art56_county_referral_only_iff`, `art57_partner_bar_iff`, `art57_revoked_bar_iff`, `art58_civil_liability_and_ordinary_negligence_shield`, `art59_unlicensed_penalty_iff`, `art60_justice_staff_liability_iff` |
 | 61–64 | 军队律师适用本法与办法制定权；2026 年新增粤港澳大湾区内地九市执业条件及与第 13 条全国无地域限制的对照；外国律所驻华管理权（国务院）；律师收费办法中央联合制定权。 | `military_lawyer_applicability_iff`, `gba_lawyer_practice_iff`, `gba_territorial_contrast_with_art13`, `foreign_firm_competence_iff`, `lawyer_fee_competence_iff` |
 
 ### 二、《中华人民共和国公证法》模块与条文映射

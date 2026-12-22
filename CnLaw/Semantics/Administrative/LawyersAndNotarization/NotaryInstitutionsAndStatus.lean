@@ -795,4 +795,245 @@ example : notaryOfficeLayout.expected .county (some 2) .established = .negated :
 example : (notaryDutiesAndTenureGuarantee.expected ⟨.established, .established, .established, .negated⟩).2 =
     .negated := by decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem notarization_definition_negated_iff (f : NotarizationDefinitionFacts) :
+    notarizationDefinition.expected f = .negated ↔
+      f.performedByNotaryOffice = .negated ∨
+      f.uponApplicantRequest = .negated ∨
+      f.followsStatutoryProcedure = .negated ∨
+      f.certifiesAuthenticity = .negated ∨
+      f.certifiesLawfulness = .negated := by
+  cases ho : f.objectKind <;>
+    simp [notarizationDefinition, notarizationObjects, ho, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem notarization_principles_negated_iff (l o i : FactStatus) :
+    notarizationPrinciples.expected l o i = .negated ↔
+      l = .negated ∨ o = .negated ∨ i = .negated := by
+  simp [notarizationPrinciples, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_association_governance_negated_iff (t : NotaryAssociationTier) (a f s : FactStatus) :
+    notaryAssociationGovernance.expected t a f s = .negated ↔
+      (t = .national ∧ (a = .negated ∨ f = .negated ∨ s = .negated)) ∨
+      (t = .provincial ∧ s = .negated) := by
+  cases t <;>
+    simp [notaryAssociationGovernance, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_justice_supervision_negated_iff (j l : FactStatus) (t : NotarySupervisionTarget) :
+    notaryJusticeSupervision.expected j t l = .negated ↔ j = .negated ∨ l = .negated := by
+  cases t <;>
+    simp [notaryJusticeSupervision, notarySupervisionTargets, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem notary_office_nature_negated_iff (f : NotaryOfficeNatureFacts) :
+    notaryOfficeNature.expected f = .negated ↔
+      f.establishedByLaw = .negated ∨
+      f.nonProfit = .negated ∨
+      f.independentFunction = .negated ∨
+      f.bearsCivilLiability = .negated := by
+  simp [notaryOfficeNature, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_office_layout_tristate_iff (d : NotarySetupDivision) (c : Option Nat) (p : FactStatus) :
+    (notaryOfficeLayout.expected d c p = .established ↔
+      p = .established ∧
+      ∃ n, c = some n ∧
+        match d with
+        | .prefectureLevelCity | .directMunicipality => 1 ≤ n
+        | _ => n = 1) ∧
+    (notaryOfficeLayout.expected d c p = .negated ↔
+      p = .negated ∨
+      ∃ n, c = some n ∧
+        match d with
+        | .prefectureLevelCity | .directMunicipality => n = 0
+        | _ => n ≠ 1) := by
+  constructor
+  · cases c <;> cases d <;>
+      simp [notaryOfficeLayout, FactStatus.and_eq_established_iff,
+        FactStatus.ofBool_eq_established_iff]
+  · cases c <;> cases d <;>
+      simp [notaryOfficeLayout, FactStatus.and_eq_negated_iff,
+        FactStatus.ofBool_eq_negated_iff, Nat.not_le, Nat.lt_one_iff]
+
+theorem notary_office_approval_negated_iff (s a c : FactStatus) :
+    notaryOfficeApproval.expected s a c = .negated ↔
+      s = .negated ∨ a = .negated ∨ c = .negated := by
+  simp [notaryOfficeApproval, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_office_head_negated_iff (f : NotaryHeadFacts) :
+    notaryOfficeHead.expected f = .negated ↔
+      f.isNotary = .negated ∨
+      (∃ y, f.practiceYears = some y ∧ y < 3) ∨
+      f.electedByPeers = .negated ∨
+      f.approvedByLocalJustice = .negated ∨
+      f.filedWithProvincialJustice = .negated := by
+  cases hy : f.practiceYears <;>
+    simp [notaryOfficeHead, reachesYears, hy, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem notarization_matters_and_mandatory_negated_iff (s r : FactStatus) (m : NotarizationMatter) :
+    (mandatoryNotarizationDuty.expected s r m).1 = .established ∧
+    ((mandatoryNotarizationDuty.expected s r m).2 = .negated ↔ s = .negated ∧ r = .negated) := by
+  constructor
+  · cases m <;> rfl
+  · simp [mandatoryNotarizationDuty, FactStatus.or_eq_negated_iff]
+
+theorem ancillary_affair_authorized_negated_iff (req law rel : FactStatus)
+    (a : NotaryAncillaryAffair) :
+    ancillaryAffairAuthorized.expected req a law rel = .negated ↔
+      req = .negated ∨
+      match a with
+      | .statutoryRegistration => law = .negated
+      | .custodyOfWillsOrAssets | .draftRelatedDocuments => rel = .negated
+      | .escrowDeposit | .notaryLegalConsultation => False := by
+  cases a <;> simp [ancillaryAffairAuthorized, FactStatus.and_eq_negated_iff]
+
+theorem office_prohibition_art13_negated_iff (isOffice : FactStatus)
+    (act : OfficeProhibitedAct → FactStatus) :
+    (officeProhibitionHit.expected isOffice act = .negated ↔
+      isOffice = .established ∧ ∀ a : OfficeProhibitedAct, act a = .negated) ∧
+    (isOffice ≠ .established → officeProhibitionHit.expected isOffice act = .undetermined) := by
+  constructor
+  · cases isOffice
+    · simp only [officeProhibitionHit, officeProhibitedActs, List.map, List.foldr,
+        FactStatus.or_eq_negated_iff, and_true, true_and]
+      constructor
+      · rintro ⟨h1, h2, h3, h4, h5, h6⟩ a
+        cases a <;> assumption
+      · intro hall
+        exact ⟨hall _, hall _, hall _, hall _, hall _, hall _⟩
+    · simp [officeProhibitionHit]
+    · simp [officeProhibitionHit]
+  · intro hne
+    cases isOffice
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem office_internal_governance_negated_iff (f : OfficeGovernanceFacts) :
+    officeInternalGovernance.expected f = .negated ↔
+      f.businessFinanceAssetSystems = .negated ∨
+      f.supervisesNotaryPractice = .negated ∨
+      f.faultAccountabilitySystem = .negated := by
+  simp [officeInternalGovernance, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem office_liability_insurance_negated_iff (o i : FactStatus) :
+    (officeLiabilityInsurance.expected o i = .negated ↔ o = .established ∧ i = .negated) ∧
+    (o ≠ .established → officeLiabilityInsurance.expected o i = .undetermined) := by
+  constructor
+  · cases o <;> simp [officeLiabilityInsurance]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem notary_definition_negated_iff (c p : FactStatus) :
+    notaryDefinition.expected c p = .negated ↔ c = .negated ∨ p = .negated := by
+  simp [notaryDefinition, FactStatus.and_eq_negated_iff]
+
+theorem notary_staffing_plan_negated_iff (b p m : FactStatus) :
+    notaryStaffingPlan.expected b p m = .negated ↔
+      b = .negated ∨ p = .negated ∨ m = .negated := by
+  simp [notaryStaffingPlan, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_appointment_procedure_negated_iff (f : NotaryAppointmentFacts) :
+    notaryAppointmentProcedure.expected f = .negated ↔
+      f.meetsConditionsAndApplied = .negated ∨
+      f.recommendedByNotaryOffice = .negated ∨
+      f.forwardedByLocalJustice = .negated ∨
+      f.approvedByProvincialJustice = .negated ∨
+      f.appointedByMoj = .negated ∨
+      f.certificateIssuedByProvincial = .negated := by
+  simp [notaryAppointmentProcedure, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem notary_duties_and_tenure_tristate_iff (f : NotaryRightsAndDutiesFacts) :
+    ((notaryDutiesAndTenureGuarantee.expected f).1 = .established ↔
+      f.compliesWithLawAndEthics = .established ∧ f.performsDutiesAndKeepsSecrets = .established) ∧
+    ((notaryDutiesAndTenureGuarantee.expected f).1 = .negated ↔
+      f.compliesWithLawAndEthics = .negated ∨ f.performsDutiesAndKeepsSecrets = .negated) ∧
+    ((notaryDutiesAndTenureGuarantee.expected f).2 = .established ↔
+      f.hasStatutoryGround = .established ∧ f.followsStatutoryProcedure = .established) ∧
+    ((notaryDutiesAndTenureGuarantee.expected f).2 = .negated ↔
+      f.hasStatutoryGround = .negated ∨ f.followsStatutoryProcedure = .negated) := by
+  simp [notaryDutiesAndTenureGuarantee, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem notary_prohibition_art23_full_negated_iff (isNotary : FactStatus)
+    (act : NotaryProhibitedAct → FactStatus) :
+    (notaryProhibitionFullHit.expected isNotary act = .negated ↔
+      isNotary = .established ∧ ∀ a : NotaryProhibitedAct, act a = .negated) ∧
+    (isNotary ≠ .established → notaryProhibitionFullHit.expected isNotary act = .undetermined) := by
+  constructor
+  · cases isNotary
+    · simp only [notaryProhibitionFullHit, notaryProhibitedActs, List.map, List.foldr,
+        FactStatus.or_eq_negated_iff, and_true, true_and]
+      constructor
+      · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ a
+        cases a <;> assumption
+      · intro hall
+        exact ⟨hall _, hall _, hall _, hall _, hall _, hall _, hall _, hall _, hall _⟩
+    · simp [notaryProhibitionFullHit]
+    · simp [notaryProhibitionFullHit]
+  · intro hne
+    cases isNotary
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem notary_dismissal_art24_full_tristate_iff (isNotary : FactStatus)
+    (g : NotaryDismissalGround → FactStatus) (l p m : FactStatus) :
+    (isNotary ≠ .established →
+      notaryDismissalFullChain.expected isNotary g l p m = (.undetermined, .undetermined)) ∧
+    ((notaryDismissalFullChain.expected .established g l p m).1 = .established ↔
+      ∃ x : NotaryDismissalGround, g x = .established) ∧
+    ((notaryDismissalFullChain.expected .established g l p m).1 = .negated ↔
+      ∀ x : NotaryDismissalGround, g x = .negated) ∧
+    ((notaryDismissalFullChain.expected .established g l p m).2 = .negated ↔
+      (∀ x : NotaryDismissalGround, g x = .negated) ∨
+      l = .negated ∨ p = .negated ∨ m = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases isNotary
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · simp only [notaryDismissalFullChain, notaryDismissalGrounds, List.map, List.foldr,
+      FactStatus.or_eq_established_iff, reduceCtorEq, or_false]
+    constructor
+    · rintro (h1 | h2 | h3 | h4)
+      · exact ⟨.lostNationality, h1⟩
+      · exact ⟨.age65OrHealthInability, h2⟩
+      · exact ⟨.voluntaryResignation, h3⟩
+      · exact ⟨.certificateRevoked, h4⟩
+    · rintro ⟨x, hx⟩
+      cases x
+      · exact Or.inl hx
+      · exact Or.inr (Or.inl hx)
+      · exact Or.inr (Or.inr (Or.inl hx))
+      · exact Or.inr (Or.inr (Or.inr hx))
+  · simp only [notaryDismissalFullChain, notaryDismissalGrounds, List.map, List.foldr,
+      FactStatus.or_eq_negated_iff, and_true]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩ x
+      cases x <;> assumption
+    · intro hall
+      exact ⟨hall _, hall _, hall _, hall _⟩
+  · simp only [notaryDismissalFullChain, notaryDismissalGrounds, List.map, List.foldr,
+      FactStatus.all, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+      reduceCtorEq, or_false, and_true]
+    constructor
+    · rintro (⟨h1, h2, h3, h4⟩ | hl | hp | hm)
+      · left
+        intro x
+        cases x <;> assumption
+      · exact Or.inr (Or.inl hl)
+      · exact Or.inr (Or.inr (Or.inl hp))
+      · exact Or.inr (Or.inr (Or.inr hm))
+    · rintro (hall | hl | hp | hm)
+      · exact Or.inl ⟨hall _, hall _, hall _, hall _⟩
+      · exact Or.inr (Or.inl hl)
+      · exact Or.inr (Or.inr (Or.inl hp))
+      · exact Or.inr (Or.inr (Or.inr hm))
+
 end CnLaw.Semantics.Administrative.LawyersAndNotarization.NotaryInstitutionsAndStatus

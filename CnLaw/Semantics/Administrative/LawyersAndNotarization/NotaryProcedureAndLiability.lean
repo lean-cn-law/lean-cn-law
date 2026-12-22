@@ -810,4 +810,199 @@ example : art34FeeAndLegalAid.expected ⟨50_000, true, 20_000, 30_000⟩ = (30_
 example : art34FeeAndLegalAid.expected ⟨50_000, true, 20_000, 29_999⟩ = (30_000, false) := by decide
 example : art42RevokedLitigationBar.expected .established .established .negated .established = .negated := by decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem agency_application_permitted_negated_iff (u : FactStatus)
+    (e : Option PersonalAppearanceMatter) :
+    agencyApplicationPermitted.expected u e = .negated ↔
+      (∃ m, e = some m) ∧ u = .established := by
+  cases e <;> simp [agencyApplicationPermitted, FactStatus.not_eq_negated_iff]
+
+theorem art27_disclosure_and_archiving_tristate_iff (f : ApplicationDisclosureFacts) :
+    ((art27DisclosureAndArchiving.expected f).1 = .established ↔
+      f.truthfulStatement = .established ∧ f.genuineLawfulSufficientProof = .established) ∧
+    ((art27DisclosureAndArchiving.expected f).1 = .negated ↔
+      f.truthfulStatement = .negated ∨ f.genuineLawfulSufficientProof = .negated) ∧
+    ((art27DisclosureAndArchiving.expected f).2 = .established ↔
+      f.officeAccepted = .established ∧
+      f.officeInformedMeaningAndConsequences = .established ∧
+      f.officeArchivedDisclosure = .established) ∧
+    ((art27DisclosureAndArchiving.expected f).2 = .negated ↔
+      f.officeAccepted = .negated ∨
+      f.officeInformedMeaningAndConsequences = .negated ∨
+      f.officeArchivedDisclosure = .negated) := by
+  simp [art27DisclosureAndArchiving, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art28_examination_complete_negated_iff (f : ExaminationItem → FactStatus) :
+    art28ExaminationComplete.expected f = .negated ↔
+      ∃ item : ExaminationItem, f item = .negated := by
+  simp only [art28ExaminationComplete, examinationItems, FactStatus.all_eq_negated_iff, List.mem_map]
+  constructor
+  · rintro ⟨_, ⟨item, _, rfl⟩, hneg⟩
+    exact ⟨item, hneg⟩
+  · rintro ⟨item, hneg⟩
+    refine ⟨f item, ⟨item, ?_, rfl⟩, hneg⟩
+    cases item <;> simp
+
+theorem art29_verification_duty_tristate_iff (f : VerificationDutyFacts) :
+    ((art29VerificationDuty.expected f).1 = .established ↔
+      f.requiredByProcedureRules = .established ∨ f.officeHasDoubt = .established) ∧
+    ((art29VerificationDuty.expected f).1 = .negated ↔
+      f.requiredByProcedureRules = .negated ∧ f.officeHasDoubt = .negated) ∧
+    ((art29VerificationDuty.expected f).2 = .established ↔
+      (f.requiredByProcedureRules = .established ∨ f.officeHasDoubt = .established) ∧
+      f.verifiedSelfOrDelegatedRemote = .established ∧
+      f.thirdPartyAssistedByLaw = .established) ∧
+    ((art29VerificationDuty.expected f).2 = .negated ↔
+      (f.requiredByProcedureRules = .negated ∧ f.officeHasDoubt = .negated) ∨
+      f.verifiedSelfOrDelegatedRemote = .negated ∨
+      f.thirdPartyAssistedByLaw = .negated) := by
+  simp [art29VerificationDuty, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem art32_certificate_form_tristate_iff (f : NotarialCertificateFormFacts) :
+    ((art32CertificateFormAndLanguage.expected f).1 = .established ↔
+      f.followsMojFormat = .established ∧
+      (f.notarySignature = .established ∨ f.notarySignatureStamp = .established) ∧
+      f.officeSeal = .established ∧
+      f.usesNationalCommonLanguage = .established) ∧
+    ((art32CertificateFormAndLanguage.expected f).1 = .negated ↔
+      f.followsMojFormat = .negated ∨
+      (f.notarySignature = .negated ∧ f.notarySignatureStamp = .negated) ∨
+      f.officeSeal = .negated ∨
+      f.usesNationalCommonLanguage = .negated) ∧
+    ((art32CertificateFormAndLanguage.expected f).2 = .established ↔
+      f.inAutonomousRegion = .established ∧ f.partyRequestsMinorityLanguage = .established) ∧
+    ((art32CertificateFormAndLanguage.expected f).2 = .negated ↔
+      f.inAutonomousRegion = .negated ∨ f.partyRequestsMinorityLanguage = .negated) := by
+  simp [art32CertificateFormAndLanguage, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem art33_foreign_legalization_tristate_iff (f : ForeignUseLegalizationFacts) :
+    ((art33ForeignLegalization.expected f).1 = .established ↔
+      f.usedAbroad = .established ∧ f.destinationCountryRequiresLegalization = .established) ∧
+    ((art33ForeignLegalization.expected f).1 = .negated ↔
+      f.usedAbroad = .negated ∨ f.destinationCountryRequiresLegalization = .negated) ∧
+    ((art33ForeignLegalization.expected f).2 = .negated ↔
+      f.usedAbroad = .negated ∨
+      f.destinationCountryRequiresLegalization = .negated ∨
+      f.authenticatedByMfaOrAuthorized = .negated ∨
+      f.authenticatedByForeignEmbassyOrConsulate = .negated) := by
+  simp [art33ForeignLegalization, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    or_assoc]
+
+theorem art35_archiving_and_transfer_tristate_iff (f : NotaryArchiveFacts) :
+    ((art35ArchivingAndTransfer.expected f).1 = .established ↔
+      f.classifiedAndFiled = .established ∧ f.archivedInOffice = .established) ∧
+    ((art35ArchivingAndTransfer.expected f).1 = .negated ↔
+      f.classifiedAndFiled = .negated ∨ f.archivedInOffice = .negated) ∧
+    ((art35ArchivingAndTransfer.expected f).2 = .established ↔
+      f.isImportantStatutoryArchive = .negated ∨
+      f.officeRetentionExpired = .negated ∨
+      f.transferredToLocalArchives = .established) ∧
+    ((art35ArchivingAndTransfer.expected f).2 = .negated ↔
+      f.isImportantStatutoryArchive = .established ∧
+      f.officeRetentionExpired = .established ∧
+      f.transferredToLocalArchives = .negated) := by
+  simp [art35ArchivingAndTransfer, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, and_assoc, or_assoc]
+
+theorem notary_art42_criminal_revocation_tristate_iff (f : NotaryCriminalRevocationFacts) :
+    (art42CriminalRevocation.expected f = .established ↔
+      f.isNotary = .established ∧
+      f.criminalPenalty = .established ∧
+      (f.intentionalCrime = .established ∨ f.dutyNegligenceCrime = .established)) ∧
+    (art42CriminalRevocation.expected f = .negated ↔
+      f.isNotary = .negated ∨
+      f.criminalPenalty = .negated ∨
+      (f.intentionalCrime = .negated ∧ f.dutyNegligenceCrime = .negated)) := by
+  simp [art42CriminalRevocation, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem notary_art42_revoked_litigation_bar_negated_iff (r l g c : FactStatus) :
+    art42RevokedLitigationBar.expected r l g c = .negated ↔
+      r = .negated ∨ (l = .established ∧ (g = .established ∨ c = .established)) := by
+  simp [art42RevokedLitigationBar, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
+
+theorem art43_notary_liability_and_recourse_tristate_iff (f : NotaryCivilLiabilityFacts) :
+    ((art43NotaryLiabilityAndRecourse.expected f).1 = .established ↔
+      f.officeOrNotaryFault = .established ∧ f.causedLossToPartyOrInterested = .established) ∧
+    ((art43NotaryLiabilityAndRecourse.expected f).1 = .negated ↔
+      f.officeOrNotaryFault = .negated ∨ f.causedLossToPartyOrInterested = .negated) ∧
+    ((art43NotaryLiabilityAndRecourse.expected f).2.1 = .established ↔
+      f.officeOrNotaryFault = .established ∧
+      f.causedLossToPartyOrInterested = .established ∧
+      f.officeCompensated = .established ∧
+      (f.notaryIntentional = .established ∨ f.notaryGrossNegligence = .established)) ∧
+    ((art43NotaryLiabilityAndRecourse.expected f).2.1 = .negated ↔
+      f.officeOrNotaryFault = .negated ∨
+      f.causedLossToPartyOrInterested = .negated ∨
+      f.officeCompensated = .negated ∨
+      (f.notaryIntentional = .negated ∧ f.notaryGrossNegligence = .negated)) ∧
+    (art43NotaryLiabilityAndRecourse.expected f).2.2 = f.compensationDispute := by
+  refine ⟨?_, ?_, ?_, ?_, rfl⟩
+  · simp [art43NotaryLiabilityAndRecourse, FactStatus.and_eq_established_iff]
+  · simp [art43NotaryLiabilityAndRecourse, FactStatus.and_eq_negated_iff]
+  · simp [art43NotaryLiabilityAndRecourse, FactStatus.and_eq_established_iff,
+      FactStatus.or_eq_established_iff, and_assoc]
+  · simp [art43NotaryLiabilityAndRecourse, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_negated_iff, or_assoc]
+
+theorem art44_third_party_liability_tristate_iff (act : PartyNotaryFraudAct → FactStatus)
+    (loss sec crime : FactStatus) :
+    ((art44ThirdPartyLiability.expected act loss sec crime).1 = .negated ↔
+      (∀ a : PartyNotaryFraudAct, act a = .negated) ∨ loss = .negated) ∧
+    ((art44ThirdPartyLiability.expected act loss sec crime).2.1 = .established ↔
+      (∃ a : PartyNotaryFraudAct, act a = .established) ∧ sec = .established) ∧
+    ((art44ThirdPartyLiability.expected act loss sec crime).2.1 = .negated ↔
+      (∀ a : PartyNotaryFraudAct, act a = .negated) ∨ sec = .negated) ∧
+    ((art44ThirdPartyLiability.expected act loss sec crime).2.2 = .established ↔
+      (∃ a : PartyNotaryFraudAct, act a = .established) ∧ crime = .established) ∧
+    ((art44ThirdPartyLiability.expected act loss sec crime).2.2 = .negated ↔
+      (∀ a : PartyNotaryFraudAct, act a = .negated) ∨ crime = .negated) := by
+  have hEst :
+      ((partyNotaryFraudActs.expected.map act).foldr FactStatus.or .negated = .established ↔
+        ∃ a : PartyNotaryFraudAct, act a = .established) := by
+    simp only [partyNotaryFraudActs, List.map, List.foldr, FactStatus.or_eq_established_iff,
+      reduceCtorEq, or_false]
+    constructor
+    · rintro (h1 | h2 | h3)
+      · exact ⟨.falseProofToObtainCertificate, h1⟩
+      · exact ⟨.useFalseCertificateForFraud, h2⟩
+      · exact ⟨.forgeAlterOrTradeCertificateOrSeal, h3⟩
+    · rintro ⟨a, ha⟩
+      cases a
+      · exact Or.inl ha
+      · exact Or.inr (Or.inl ha)
+      · exact Or.inr (Or.inr ha)
+  have hNeg :
+      ((partyNotaryFraudActs.expected.map act).foldr FactStatus.or .negated = .negated ↔
+        ∀ a : PartyNotaryFraudAct, act a = .negated) := by
+    simp only [partyNotaryFraudActs, List.map, List.foldr, FactStatus.or_eq_negated_iff, and_true]
+    constructor
+    · rintro ⟨h1, h2, h3⟩ a
+      cases a <;> assumption
+    · intro hall
+      exact ⟨hall _, hall _, hall _⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp only [art44ThirdPartyLiability, FactStatus.and_eq_negated_iff, hNeg]
+  · simp only [art44ThirdPartyLiability, FactStatus.and_eq_established_iff, hEst]
+  · simp only [art44ThirdPartyLiability, FactStatus.and_eq_negated_iff, hNeg]
+  · simp only [art44ThirdPartyLiability, FactStatus.and_eq_established_iff, hEst]
+  · simp only [art44ThirdPartyLiability, FactStatus.and_eq_negated_iff, hNeg]
+
+theorem art45_consular_notarization_negated_iff (m l t : FactStatus) :
+    art45ConsularNotarization.expected m l t = .negated ↔
+      m = .negated ∨ (l = .negated ∧ t = .negated) := by
+  simp [art45ConsularNotarization, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art46_notary_fee_competence_negated_iff (p j : FactStatus) :
+    art46NotaryFeeCompetence.expected p j = .negated ↔ p = .negated ∨ j = .negated := by
+  simp [art46NotaryFeeCompetence, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.LawyersAndNotarization.NotaryProcedureAndLiability

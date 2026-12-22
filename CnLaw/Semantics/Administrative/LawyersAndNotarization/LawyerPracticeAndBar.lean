@@ -695,4 +695,224 @@ example : barCharterValidity.expected ⟨.negated, .established, .established, .
     .negated := by decide
 example : barAssociationSetup.expected .prefectureCity .negated = .negated := by decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem lawyer_business_authorization_tristate_iff (isLawyer : FactStatus)
+    (k : LawyerBusinessKind) (e a : FactStatus) :
+    (isLawyer ≠ .established → businessAuthorization.expected isLawyer k e a = .undetermined) ∧
+    (businessAuthorization.expected .established k e a = .negated ↔
+      match k with
+      | .criminalDefenseAndVictimAgency => e = .negated ∧ a = .negated
+      | .consultationAndDrafting => False
+      | _ => e = .negated) := by
+  constructor
+  · intro hne
+    cases isLawyer
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases k <;> simp [businessAuthorization, FactStatus.or_eq_negated_iff]
+
+theorem legal_counsel_duty_negated_iff (f : LegalCounselFacts) :
+    (legalCounselDuty.expected f = .negated ↔
+      f.servesAsLegalCounsel = .established ∧
+      (f.followsAgreement = .negated ∨
+       f.providesOpinionsOrDocumentsOrRepresentation = .negated ∨
+       f.safeguardsClientRights = .negated)) ∧
+    (f.servesAsLegalCounsel ≠ .established → legalCounselDuty.expected f = .undetermined) := by
+  constructor
+  · cases hs : f.servesAsLegalCounsel <;>
+      simp [legalCounselDuty, hs, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases hs : f.servesAsLegalCounsel
+    · exact absurd hs hne
+    · simp [legalCounselDuty, hs]
+    · simp [legalCounselDuty, hs]
+
+theorem agent_within_authority_negated_iff (l nl w s : FactStatus) :
+    agentWithinAuthority.expected l nl w s = .negated ↔
+      (l = .negated ∧ nl = .negated) ∨ w = .negated ∨ s = .negated := by
+  simp [agentWithinAuthority, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem defense_counsel_duty_negated_iff (f : DefenseCounselFacts) :
+    (defenseCounselDuty.expected f = .negated ↔
+      f.isDefender = .established ∧
+      (f.basedOnFactsAndLaw = .negated ∨
+       f.presentsExculpatoryOrMitigatingMaterials = .negated ∨
+       f.safeguardsProceduralAndLawfulRights = .negated)) ∧
+    (f.isDefender ≠ .established → defenseCounselDuty.expected f = .undetermined) := by
+  constructor
+  · cases hd : f.isDefender <;>
+      simp [defenseCounselDuty, hd, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases hd : f.isDefender
+    · exact absurd hd hne
+    · simp [defenseCounselDuty, hd]
+    · simp [defenseCounselDuty, hd]
+
+theorem engagement_termination_tristate_iff (acc jc : FactStatus)
+    (g : LawyerRefusalGround → FactStatus) :
+    (engagementTermination.expected acc jc g).1 = acc ∧
+    ((engagementTermination.expected acc jc g).2 = .established ↔
+      acc = .established ∧
+      (jc = .established ∨ ∃ r : LawyerRefusalGround, g r = .established)) ∧
+    ((engagementTermination.expected acc jc g).2 = .negated ↔
+      acc = .negated ∨ (jc = .negated ∧ ∀ r : LawyerRefusalGround, g r = .negated)) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simp only [engagementTermination, lawyerRefusalGrounds, List.map, List.foldr,
+      FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff, reduceCtorEq, or_false]
+    constructor
+    · rintro ⟨hacc, hjc | h1 | h2 | h3⟩
+      · exact ⟨hacc, Or.inl hjc⟩
+      · exact ⟨hacc, Or.inr ⟨.unlawfulMatter, h1⟩⟩
+      · exact ⟨hacc, Or.inr ⟨.illegalUseOfService, h2⟩⟩
+      · exact ⟨hacc, Or.inr ⟨.concealedMaterialFacts, h3⟩⟩
+    · rintro ⟨hacc, hjc | ⟨r, hr⟩⟩
+      · exact ⟨hacc, Or.inl hjc⟩
+      · cases r
+        · exact ⟨hacc, Or.inr (Or.inl hr)⟩
+        · exact ⟨hacc, Or.inr (Or.inr (Or.inl hr))⟩
+        · exact ⟨hacc, Or.inr (Or.inr (Or.inr hr))⟩
+  · simp only [engagementTermination, lawyerRefusalGrounds, List.map, List.foldr,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_true]
+    constructor
+    · rintro (hacc | ⟨hjc, h1, h2, h3⟩)
+      · exact Or.inl hacc
+      · right
+        refine ⟨hjc, fun r => ?_⟩
+        cases r <;> assumption
+    · rintro (hacc | ⟨hjc, hall⟩)
+      · exact Or.inl hacc
+      · exact Or.inr ⟨hjc, hall .unlawfulMatter, hall .illegalUseOfService,
+          hall .concealedMaterialFacts⟩
+
+theorem defense_meeting_right_tristate_iff (f : DefenseMeetingFacts) :
+    ((defenseMeetingRight.expected f).1 = .negated ↔
+      f.isDefender = .negated ∨
+      f.hasLawyerCertificate = .negated ∨
+      f.hasFirmLetter = .negated ∨
+      (f.hasPowerOfAttorney = .negated ∧ f.hasLegalAidLetter = .negated) ∨
+      f.inCustodyOrSurveillance = .negated) ∧
+    (defenseMeetingRight.expected f).2 = f.isDefender := by
+  refine ⟨?_, rfl⟩
+  simp [defenseMeetingRight, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem dossier_access_right_negated_iff (d p : FactStatus) :
+    dossierAccessRight.expected d p = .negated ↔ d = .negated ∨ p = .negated := by
+  simp [dossierAccessRight, FactStatus.and_eq_negated_iff]
+
+theorem debate_defense_protection_negated_iff (a d : FactStatus) :
+    debateDefenseProtection.expected a d = .negated ↔ a = .negated ∧ d = .negated := by
+  simp [debateDefenseProtection, FactStatus.or_eq_negated_iff]
+
+theorem conflict_of_interest_art42_negated_iff (f : ConflictOfInterestFacts) :
+    (conflictOfInterestProhibited.expected f = .negated ↔
+      f.isLawyer = .established ∧
+      f.representsBothSidesInSameCase = .negated ∧
+      f.conflictWithSelf = .negated ∧
+      f.conflictWithCloseRelative = .negated) ∧
+    (f.isLawyer ≠ .established → conflictOfInterestProhibited.expected f = .undetermined) := by
+  constructor
+  · cases hl : f.isLawyer <;>
+      simp [conflictOfInterestProhibited, hl, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases hl : f.isLawyer
+    · exact absurd hl hne
+    · simp [conflictOfInterestProhibited, hl]
+    · simp [conflictOfInterestProhibited, hl]
+
+theorem prohibited_practice_art43_negated_iff (isLawyer : FactStatus)
+    (act : ProhibitedPracticeAct → FactStatus) :
+    (practiceProhibitionHit.expected isLawyer act = .negated ↔
+      isLawyer = .established ∧ ∀ a : ProhibitedPracticeAct, act a = .negated) ∧
+    (isLawyer ≠ .established → practiceProhibitionHit.expected isLawyer act = .undetermined) := by
+  constructor
+  · cases isLawyer
+    · simp only [practiceProhibitionHit, prohibitedPracticeActs, List.map, List.foldr,
+        FactStatus.or_eq_negated_iff, and_true, true_and]
+      constructor
+      · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ a
+        cases a <;> assumption
+      · intro hall
+        exact ⟨hall _, hall _, hall _, hall _, hall _, hall _, hall _, hall _⟩
+    · simp [practiceProhibitionHit]
+    · simp [practiceProhibitionHit]
+  · intro hne
+    cases isLawyer
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem post_departure_ban_art44_negated_iff (f : PostDepartureFacts) (endDay : Ymd)
+    (hvalid : f.departureDate.valid = true ∧ f.actDate.valid = true ∧
+      f.actDate.lt f.departureDate = false)
+    (hend : calendarPeriodEnd f.departureDate (.years 2) = .determined endDay) :
+    (postDepartureRule.expected f).1 = .negated ↔
+      f.isLawyer = .negated ∨
+      f.formerJudgeOrProsecutor = .negated ∨
+      f.actDate.le endDay = false ∨
+      f.litigationAgentOrDefender = .negated := by
+  rcases hvalid with ⟨hd, ha, hlt⟩
+  simp [postDepartureRule, hd, ha, hlt, hend, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem post_departure_para2_tristate_iff (f : PostDepartureFacts) :
+    ((postDepartureRule.expected f).2 = .established ↔
+      f.formerJudicialOrAdminStaffResignedOrRetired = .negated ∨
+      f.compliesWithCivilServantPostLeaveRules = .established) ∧
+    ((postDepartureRule.expected f).2 = .negated ↔
+      f.formerJudicialOrAdminStaffResignedOrRetired = .established ∧
+      f.compliesWithCivilServantPostLeaveRules = .negated) := by
+  simp [postDepartureRule, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem legal_aid_obligation_negated_iff (s a m r : FactStatus) :
+    legalAidObligation.expected s a m r = .negated ↔
+      s = .negated ∨ a = .negated ∨ m = .negated ∨ r = .negated := by
+  simp [legalAidObligation, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem public_interest_coordination_negated_iff (o c g : FactStatus) :
+    publicInterestCoordination.expected o c g = .negated ↔
+      o = .negated ∨ c = .negated ∨ g = .negated := by
+  simp [publicInterestCoordination, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem bar_association_setup_tristate_eq (t : BarAssociationTier) (n : FactStatus) :
+    barAssociationSetup.expected t n =
+      match t with
+      | .national | .provincial => .established
+      | .prefectureCity => n := by
+  cases t <;> rfl
+
+theorem bar_charter_validity_negated_iff (f : BarCharterFacts) :
+    (barCharterValidity.expected f = .negated ↔
+      (f.isNational = .established ∧
+        (f.adoptedByMemberCongress = .negated ∨ f.filedWithCorrespondingJusticeAdmin = .negated)) ∨
+      (f.isNational = .negated ∧
+        (f.adoptedByMemberCongress = .negated ∨
+         f.filedWithCorrespondingJusticeAdmin = .negated ∨
+         f.conflictsWithNationalCharter = .established))) ∧
+    (f.isNational = .undetermined → barCharterValidity.expected f = .undetermined) := by
+  constructor
+  · cases hn : f.isNational <;>
+      simp [barCharterValidity, hn, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+        or_assoc]
+  · intro hu
+    simp [barCharterValidity, hu]
+
+theorem dual_bar_membership_tristate_iff (s j : FactStatus) :
+    (dualBarMembership.expected s j).1 = (dualBarMembership.expected s j).2 ∧
+    ((dualBarMembership.expected s j).1 = .established ↔ s = .established ∧ j = .established) ∧
+    ((dualBarMembership.expected s j).1 = .negated ↔ s = .negated ∨ j = .negated) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simp [dualBarMembership, FactStatus.and_eq_established_iff]
+  · simp [dualBarMembership, FactStatus.and_eq_negated_iff]
+
+theorem bar_duties_and_hierarchy_negated_iff (l r m : FactStatus) :
+    barRuleHierarchyValid.expected l r m = .negated ↔
+      l = .established ∨ r = .established ∨ m = .established := by
+  simp [barRuleHierarchyValid, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerPracticeAndBar

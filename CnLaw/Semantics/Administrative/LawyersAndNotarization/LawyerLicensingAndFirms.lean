@@ -781,4 +781,245 @@ example : gbaLawyerPractice.expected ⟨.established, .established, .established
     .negated, .established⟩ = .established := by decide
 example : (singleFirmRule.expected ⟨.established, some 2, .negated, .negated, .negated⟩).1 = .negated := by decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem lawyer_identity_tristate_iff (f : LawyerIdentityFacts) :
+    ((lawyerIdentity.expected f).1 = .established ↔
+      f.hasCertificate = .established ∧
+      (f.entrusted = .established ∨ f.assigned = .established) ∧
+      f.providesLegalService = .established) ∧
+    ((lawyerIdentity.expected f).1 = .negated ↔
+      f.hasCertificate = .negated ∨
+      (f.entrusted = .negated ∧ f.assigned = .negated) ∨
+      f.providesLegalService = .negated) ∧
+    ((lawyerIdentity.expected f).2 = .established ↔
+      f.protectsClientRights = .established ∧
+      f.upholdsCorrectLaw = .established ∧
+      f.upholdsFairnessJustice = .established) ∧
+    ((lawyerIdentity.expected f).2 = .negated ↔
+      f.protectsClientRights = .negated ∨
+      f.upholdsCorrectLaw = .negated ∨
+      f.upholdsFairnessJustice = .negated) := by
+  simp [lawyerIdentity, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem firm_party_org_negated_iff (f : FirmPartyOrgFacts) :
+    (firmPartyOrganization.expected f = .negated ↔
+      f.isLawFirm = .established ∧
+      (f.followsCharterAndPartyRules = .negated ∨
+       f.partyOrgEstablished = .negated ∨
+       f.providesNecessaryConditions = .negated)) ∧
+    (f.isLawFirm ≠ .established → firmPartyOrganization.expected f = .undetermined) := by
+  constructor
+  · cases hl : f.isLawFirm <;>
+      simp [firmPartyOrganization, hl, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases hl : f.isLawFirm
+    · exact absurd hl hne
+    · simp [firmPartyOrganization, hl]
+    · simp [firmPartyOrganization, hl]
+
+theorem practice_duties_negated_iff (s : PracticeConductStandards) :
+    practiceDuties.expected s = .negated ↔
+      s.abidesConstitutionAndLaw = .negated ∨
+      s.observesEthicsAndDiscipline = .negated ∨
+      s.basedOnFacts = .negated ∨
+      s.guidedByLaw = .negated ∨
+      s.integrityAndCompliance = .negated ∨
+      s.socialResponsibility = .negated ∨
+      s.acceptsSupervision = .negated := by
+  simp [practiceDuties, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem rights_protection_tristate_iff (f : RightsProtectionFacts) :
+    ((rightsProtection.expected f).1 = .established ↔
+      f.lawfulPractice = .established ∧ f.noInfringement = .established) ∧
+    ((rightsProtection.expected f).1 = .negated ↔
+      f.lawfulPractice = .negated ∨ f.noInfringement = .negated) ∧
+    ((rightsProtection.expected f).2 = .established ↔
+      f.isDesignatedObligor = .established ∧
+      f.withinOfficialDuties = .established ∧
+      f.systemEstablished = .established ∧
+      f.rightsSafeguarded = .established) ∧
+    ((rightsProtection.expected f).2 = .negated ↔
+      f.isDesignatedObligor = .negated ∨
+      f.withinOfficialDuties = .negated ∨
+      f.systemEstablished = .negated ∨
+      f.rightsSafeguarded = .negated) := by
+  simp [rightsProtection, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem justice_supervision_negated_iff (j l : FactStatus) (t : SupervisionTarget) :
+    justiceSupervision.expected j t l = .negated ↔ j = .negated ∨ l = .negated := by
+  cases t <;>
+    simp [justiceSupervision, supervisionTargets, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem single_firm_tristate_iff (f : SingleFirmFacts) :
+    (f.isLawyer ≠ .established →
+      singleFirmRule.expected f = (.undetermined, .undetermined, .undetermined)) ∧
+    ((singleFirmRule.expected f).1 = .established ↔
+      f.isLawyer = .established ∧ f.simultaneousFirmCount = some 1) ∧
+    ((singleFirmRule.expected f).1 = .negated ↔
+      f.isLawyer = .established ∧ ∃ n, f.simultaneousFirmCount = some n ∧ n ≠ 1) ∧
+    ((singleFirmRule.expected f).2.1 = .established ↔
+      f.isLawyer = .established ∧ (f.changedFirm = .negated ∨ f.appliedReplacement = .established)) ∧
+    ((singleFirmRule.expected f).2.1 = .negated ↔
+      f.isLawyer = .established ∧ f.changedFirm = .established ∧ f.appliedReplacement = .negated) ∧
+    ((singleFirmRule.expected f).2.2 = .established ↔ f.isLawyer = .established) ∧
+    ((singleFirmRule.expected f).2.2 ≠ .negated) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hl : f.isLawyer
+    · exact absurd hl hne
+    · simp [singleFirmRule, hl]
+    · simp [singleFirmRule, hl]
+  · cases hl : f.isLawyer <;> cases hc : f.simultaneousFirmCount <;>
+      simp [singleFirmRule, hl, hc, FactStatus.ofBool_eq_established_iff]
+  · cases hl : f.isLawyer <;> cases hc : f.simultaneousFirmCount <;>
+      simp [singleFirmRule, hl, hc, FactStatus.ofBool_eq_negated_iff]
+  · cases hl : f.isLawyer <;>
+      simp [singleFirmRule, hl, FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff]
+  · cases hl : f.isLawyer <;>
+      simp [singleFirmRule, hl, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+  · cases hl : f.isLawyer <;> simp [singleFirmRule, hl]
+  · cases hl : f.isLawyer <;> simp [singleFirmRule, hl]
+
+theorem part_time_eligibility_negated_iff (a : PartTimeApplicant) :
+    partTimeEligibility.expected a = .negated ↔
+      (a.atUniversity = .negated ∧ a.atResearchInstitute = .negated) ∨
+      a.engagedInLawTeachingOrResearch = .negated ∨
+      a.meetsArticle8 = .negated ∨
+      a.employerConsents = .negated ∨
+      a.followsArticle9Procedure = .negated ∨
+      a.isCivilServant = .established := by
+  simp [partTimeEligibility, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem unlicensed_prohibition_negated_iff (c : UnlicensedConduct) :
+    ((unlicensedProhibition.expected c).1 = .negated ↔
+      c.hasLawyerCertificate = .established ∨ c.usesLawyerTitleForLegalService = .negated) ∧
+    ((unlicensedProhibition.expected c).2 = .negated ↔
+      c.hasLawyerCertificate = .established ∨
+      c.actsAsLitigationAgentOrDefender = .negated ∨
+      c.statutoryExceptionApplies = .established) := by
+  simp [unlicensedProhibition, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem firm_materials_negated_iff (m : FirmApplicationMaterials) :
+    firmMaterialsComplete.expected m = .negated ↔
+      m.applicationForm = .negated ∨
+      m.nameAndCharter = .negated ∨
+      m.lawyerRosterAndCredentials = .negated ∨
+      m.addressProof = .negated ∨
+      m.assetProof = .negated ∨
+      (m.isPartnershipFirm = .established ∧ m.partnershipAgreement = .negated) := by
+  simp [firmMaterialsComplete, FactStatus.all,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem firm_approval_deadlines_negated_iff (m p : Option Nat) :
+    ((firmApprovalDeadlines.expected m p).1 = .negated ↔ ∃ d, m = some d ∧ 20 < d) ∧
+    ((firmApprovalDeadlines.expected m p).2 = .negated ↔ ∃ d, p = some d ∧ 10 < d) := by
+  constructor
+  · cases m <;> simp [firmApprovalDeadlines, withinDays, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+  · cases p <;> simp [firmApprovalDeadlines, withinDays, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem state_funded_firm_negated_iff (f : StateFundedFirmFacts) :
+    stateFundedFirmRule.expected f = .negated ↔
+      f.isStateFunded = .negated ∨
+      f.operatesAutonomouslyByLaw = .negated ∨
+      f.liabilityLimitedToAllFirmAssets = .negated := by
+  simp [stateFundedFirmRule, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem firm_termination_tristate_iff (f : FirmTerminationFacts) :
+    ((firmTermination.expected f).1 = .negated ↔
+      (f.lostStatutoryConditions = .negated ∨ f.stillNonCompliantAfterCure = .negated) ∧
+      f.certificateRevoked = .negated ∧
+      f.voluntaryDissolution = .negated ∧
+      f.otherStatutoryGround = .negated) ∧
+    ((firmTermination.expected f).2 = .established ↔
+      ((f.lostStatutoryConditions = .established ∧ f.stillNonCompliantAfterCure = .established) ∨
+       f.certificateRevoked = .established ∨
+       f.voluntaryDissolution = .established ∨
+       f.otherStatutoryGround = .established) ∧
+      f.cancelledByIssuingOrgan = .established) ∧
+    ((firmTermination.expected f).2 = .negated ↔
+      ((f.lostStatutoryConditions = .negated ∨ f.stillNonCompliantAfterCure = .negated) ∧
+       f.certificateRevoked = .negated ∧
+       f.voluntaryDissolution = .negated ∧
+       f.otherStatutoryGround = .negated) ∨
+      f.cancelledByIssuingOrgan = .negated) := by
+  simp [firmTermination, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem firm_governance_negated_iff (h : FirmGovernanceSystem → FactStatus) (s : FactStatus) :
+    firmGovernanceCompliance.expected h s = .negated ↔
+      (∃ sys : FirmGovernanceSystem, h sys = .negated) ∨ s = .negated := by
+  simp only [firmGovernanceCompliance, firmGovernanceSystems,
+    FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff, List.mem_map]
+  constructor
+  · rintro (⟨_, ⟨sys, _, rfl⟩, hneg⟩ | hs)
+    · exact Or.inl ⟨sys, hneg⟩
+    · exact Or.inr hs
+  · rintro (⟨sys, hneg⟩ | hs)
+    · left
+      refine ⟨h sys, ⟨sys, ?_, rfl⟩, hneg⟩
+      cases sys <;> simp
+    · exact Or.inr hs
+
+theorem annual_report_duty_negated_iff (a o r res : FactStatus) :
+    annualReportDuty.expected a o r res = .negated ↔
+      a = .negated ∨ o = .negated ∨ r = .negated ∨ res = .negated := by
+  simp [annualReportDuty, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem unified_engagement_tristate_iff (f : UnifiedEngagementFacts) :
+    ((unifiedEngagementDuty.expected f).1 = .established ↔
+      f.acceptedByFirm = .established ∧ f.writtenContract = .established ∧
+      f.unifiedFeeCollection = .established ∧ f.honestAccounting = .established) ∧
+    ((unifiedEngagementDuty.expected f).1 = .negated ↔
+      f.acceptedByFirm = .negated ∨ f.writtenContract = .negated ∨
+      f.unifiedFeeCollection = .negated ∨ f.honestAccounting = .negated) ∧
+    ((unifiedEngagementDuty.expected f).2 = .established ↔
+      f.firmTaxPaid = .established ∧ f.lawyerTaxPaid = .established) ∧
+    ((unifiedEngagementDuty.expected f).2 = .negated ↔
+      f.firmTaxPaid = .negated ∨ f.lawyerTaxPaid = .negated) := by
+  simp [unifiedEngagementDuty, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem unfair_solicitation_negated_iff (d r o : FactStatus) :
+    unfairSolicitationProhibited.expected d r o = .negated ↔
+      d = .negated ∧ r = .negated ∧ o = .negated := by
+  simp [unfairSolicitationProhibited, FactStatus.or_eq_negated_iff]
+
+theorem non_legal_business_negated_iff (f n : FactStatus) :
+    nonLegalBusinessProhibited.expected f n = .negated ↔ f = .negated ∨ n = .negated := by
+  simp [nonLegalBusinessProhibited, FactStatus.and_eq_negated_iff]
+
+theorem military_lawyer_applicability_eq (m j : FactStatus) :
+    militaryLawyerApplicability.expected m j = (m, j) := rfl
+
+theorem gba_lawyer_practice_negated_iff (f : GbaLawyerFacts) :
+    gbaLawyerPractice.expected f = .negated ↔
+      f.isHkOrMacaoPractitioner = .negated ∨
+      f.passedMojGbaExam = .negated ∨
+      f.obtainedMainlandQualification = .negated ∨
+      f.outsideNineCities = .established ∨
+      f.withinPrescribedScope = .negated := by
+  cases hc : f.targetCity with
+  | none =>
+    cases ho : f.outsideNineCities <;>
+      simp [gbaLawyerPractice, hc, ho, FactStatus.all, FactStatus.and_eq_negated_iff]
+  | some c =>
+    cases c <;>
+      simp [gbaLawyerPractice, gbaCities, hc, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff,
+        FactStatus.not_eq_negated_iff]
+
+theorem foreign_firm_competence_negated_iff (a s : FactStatus) :
+    foreignFirmManagementCompetence.expected a s = .negated ↔ a = .negated ∨ s = .negated := by
+  simp [foreignFirmManagementCompetence, FactStatus.and_eq_negated_iff]
+
+theorem lawyer_fee_competence_negated_iff (p j : FactStatus) :
+    lawyerFeeStandardCompetence.expected p j = .negated ↔ p = .negated ∨ j = .negated := by
+  simp [lawyerFeeStandardCompetence, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerLicensingAndFirms
