@@ -63,10 +63,11 @@ formalized_article article37
       | AUX "受",
         { explanation := "人身自由是受保护对象。", value := .term personalFreedomInviolable.personalFreedom }
       | VERB "侵犯" =>
-          model inviolability : NKind := .right =>
-            { explanation := "「不受侵犯」确认权利，不预先认定个案构成侵犯。" }
+          model infringement : ObjectId := ⟨"action.infringe.personal-freedom"⟩ =>
+            { explanation := "被否定的侵害行为，不表示行为已经发生。" }
       , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
           formalization := fun node =>
+            model root_field inviolability : NKind := .right =>
             model root_field entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
               { applies := fun (inScope, citizen) => inScope.and citizen
@@ -100,9 +101,10 @@ formalized_article article37
     | VERB
       -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
       | S .conditional .not .all
-        | ADP "非经"
-          , { explanation := "「经」引出程序方式；「非」否定下列程序是否整体满足。",
-              value := .term arrestProtection.arrestModality }
+        | ADV "非" .advmod,
+          { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
+        | ADP "经",
+          { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
         -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
         | S
           -- AI 层级原文：从句｜人民检察院批准或者决定
@@ -152,7 +154,7 @@ formalized_article article37
               model publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                   { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
-        , { description := "「非经」统摄授权路径，并与「并由公安机关执行」共同作为不受逮捕的例外前提。",
+        , { description := "「非」否定授权与执行的组合，任一环节明确欠缺即不满足程序要求。",
             scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜不受逮捕
@@ -473,6 +475,14 @@ private def firstRows := sentences.filter (·.source.quotation == firstQuotation
   siblings row "中华人民共和国公民的人身自由" "不受侵犯" &&
   siblings row "人身" "自由"
 
+-- Check the actual typed lexical values, not just the realized tokens.
+example : (personalFreedomInviolable.syntax.components[7]?).map (·.value) =
+    some (.term personalFreedomInviolable.infringement) := by rfl
+example : (arrestProtection.syntax.components[3]?).map (·.value) =
+    some (.term CnLaw.Organization.FactStatus.not) := by rfl
+example : (arrestProtection.syntax.components[4]?).map (·.value) =
+    some (.term arrestProtection.authorizationRoutes) := by rfl
+
 private def secondRows := sentences.filter (·.source.quotation == secondQuotation)
 
 -- 三条授权路径是人民检察院批准、人民检察院决定、人民法院决定；
@@ -483,7 +493,10 @@ private def secondRows := sentences.filter (·.source.quotation == secondQuotati
   hasSpan row "非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行" &&
   hasSpan row "并由公安机关执行" &&
   siblings row "人民检察院批准或者决定" "人民法院决定" &&
-  siblings row "非经" "人民检察院批准或者决定或者人民法院决定" &&
+  (row.tree.tokens.take 5 == ["任何", "公民", "，", "非", "经"]) &&
+  siblings row "非" "经" &&
+  siblings row "经" "人民检察院批准或者决定或者人民法院决定" &&
+  siblings row "非" "并由公安机关执行" &&
   siblings row "人民检察院批准或者决定或者人民法院决定" "并由公安机关执行" &&
   siblings row "任何公民"
     "非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕" &&
@@ -513,6 +526,10 @@ private def thirdRows := sentences.filter (·.source.quotation == thirdQuotation
       review.scope.any fun entry => entry.1 == "句法候选（非默认）"
 
 private def firstSentence := personalFreedomInviolable.model.expected
+-- The act is the lexical object. Only the whole negative predicate asserts a right.
+#guard personalFreedomInviolable.infringement ==
+  (⟨"action.infringe.personal-freedom"⟩ : CnLaw.Objects.ObjectId)
+#guard firstSentence.inviolability == NKind.right
 #guard firstSentence.personalFreedom ==
   (⟨"cn.constitution.art37.personalFreedom"⟩ : CnLaw.Objects.ObjectId)
 #guard firstSentence.entitlement.effect ==
