@@ -58,6 +58,12 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+private theorem whenConfirmed_neg_iff (c r : FactStatus) :
+    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> cases r <;> decide
+
+private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
+
 /-! ## 第一节 签证（第15–23条） -/
 
 /-- 第15条：外国人入境向驻外签证机关申办签证之原则与本法另有规定但书。 -/
@@ -73,9 +79,11 @@ private theorem ofBool_iff (b : Bool) :
      whenConfirmed foreignerEntering (appliedOverseas.or statutoryException)⟩
 
 theorem art15VisaApplicationDuty_iff (a e : FactStatus) :
-    art15VisaApplicationDuty.expected .established a e = .established ↔
-      a = .established ∨ e = .established := by
-  simp [art15VisaApplicationDuty, whenConfirmed, either_iff]
+    (art15VisaApplicationDuty.expected .established a e = .established ↔
+      a = .established ∨ e = .established) ∧
+    (art15VisaApplicationDuty.expected .established a e = .negated ↔
+      a = .negated ∧ e = .negated) := by
+  simp [art15VisaApplicationDuty, whenConfirmed, either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第16条第1款明列的四类签证。 -/
 @[legal_model, legal_non_action] inductive VisaCategory where
@@ -154,12 +162,18 @@ theorem art16Rulemaking_partition (c : VisaCategory) :
       r.entryValidityPeriod, r.stayDuration, r.issueDate, r.issuePlace, r.passportOrTravelDocNumber]⟩
 
 theorem art17VisaItemsComplete_iff (r : VisaRegisteredItems) :
-    art17VisaItemsComplete.expected r = .established ↔
+    (art17VisaItemsComplete.expected r = .established ↔
       r.visaCategory = .established ∧ r.holderName = .established ∧ r.gender = .established ∧
       r.birthDate = .established ∧ r.entryCount = .established ∧ r.entryValidityPeriod = .established ∧
       r.stayDuration = .established ∧ r.issueDate = .established ∧ r.issuePlace = .established ∧
-      r.passportOrTravelDocNumber = .established := by
-  simp [art17VisaItemsComplete, FactStatus.all_eq_established_iff]
+      r.passportOrTravelDocNumber = .established) ∧
+    (art17VisaItemsComplete.expected r = .negated ↔
+      r.visaCategory = .negated ∨ r.holderName = .negated ∨ r.gender = .negated ∨
+      r.birthDate = .negated ∨ r.entryCount = .negated ∨ r.entryValidityPeriod = .negated ∨
+      r.stayDuration = .negated ∨ r.issueDate = .negated ∨ r.issuePlace = .negated ∨
+      r.passportOrTravelDocNumber = .negated) := by
+  simp [art17VisaItemsComplete, FactStatus.all_eq_established_iff,
+    FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第18条：驻外签证申请材料、手续与面谈要求。 -/
 @[legal_model] structure OverseasVisaFilingInput where
@@ -273,8 +287,10 @@ theorem art19InvitationLetter_spec (r : InvitationLetterInput) :
 /-- 口岸签证须限一次入境且停留期限为1至30日（含30日）；31日或两次入境均越界。 -/
 theorem art20PortVisa_terms_iff (r : PortVisaInput) (e d : Nat)
     (he : r.entriesGranted = some e) (hd : r.stayDaysGranted = some d) :
-    (art20PortVisa.expected r).issuedTermsLawful = .established ↔ e = 1 ∧ 1 ≤ d ∧ d ≤ 30 := by
-  simp [art20PortVisa, he, hd, test?, both_iff, ofBool_iff]
+    ((art20PortVisa.expected r).issuedTermsLawful = .established ↔ e = 1 ∧ 1 ≤ d ∧ d ≤ 30) ∧
+    ((art20PortVisa.expected r).issuedTermsLawful = .negated ↔ e ≠ 1 ∨ ¬ (1 ≤ d ∧ d ≤ 30)) := by
+  simp [art20PortVisa, he, hd, test?, both_iff, FactStatus.and_eq_negated_iff,
+    ofBool_iff, FactStatus.ofBool_eq_negated_iff]
 
 theorem art20PortVisa_boundary (r : PortVisaInput) :
     (art20PortVisa.expected { r with entriesGranted := some 1, stayDaysGranted := some 30 }).issuedTermsLawful = .established ∧
@@ -325,14 +341,21 @@ theorem art20PortVisa_boundary (r : PortVisaInput) :
        mayOmitReasons := refused }⟩
 
 theorem art21VisaRefusal_iff (r : VisaRefusalInput) :
-    (art21VisaRefusal.expected r).mustRefuseVisa = .established ↔
+    ((art21VisaRefusal.expected r).mustRefuseVisa = .established ↔
       r.expelledOrRepatriatedWithinBan = .established ∨
       r.severeMentalOrPublicHealthDisease = .established ∨
       r.securityOrderOrCrimeRisk = .established ∨
       r.fraudOrInsufficientFunds = .established ∨
       r.cannotSubmitRequiredMaterials = .established ∨
-      r.otherUnsuitableFoundByVisaOrgan = .established := by
-  simp [art21VisaRefusal, art21Items1To4, either_iff, or_assoc]
+      r.otherUnsuitableFoundByVisaOrgan = .established) ∧
+    ((art21VisaRefusal.expected r).mustRefuseVisa = .negated ↔
+      r.expelledOrRepatriatedWithinBan = .negated ∧
+      r.severeMentalOrPublicHealthDisease = .negated ∧
+      r.securityOrderOrCrimeRisk = .negated ∧
+      r.fraudOrInsufficientFunds = .negated ∧
+      r.cannotSubmitRequiredMaterials = .negated ∧
+      r.otherUnsuitableFoundByVisaOrgan = .negated) := by
+  simp [art21VisaRefusal, art21Items1To4, either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 /-- 规范张力刻画（第16条第2/3款 × 第21条第1款 × 第91条）：
 即便符合第16条第2款（外交/公务/礼遇事由）或第3款（普通事由）之类别前提，
@@ -470,9 +493,12 @@ theorem art23TemporaryEntry_boundary (r : TemporaryEntryInput) :
      whenConfirmed foreigner (FactStatus.all [presentedPassport, presentedVisaOrPermit, procedures, cleared])⟩
 
 theorem art24ForeignerEntryClearance_iff (p v pr c : FactStatus) :
-    art24ForeignerEntryClearance.expected .established p v pr c = .established ↔
-      p = .established ∧ v = .established ∧ pr = .established ∧ c = .established := by
-  simp [art24ForeignerEntryClearance, whenConfirmed, FactStatus.all_eq_established_iff]
+    (art24ForeignerEntryClearance.expected .established p v pr c = .established ↔
+      p = .established ∧ v = .established ∧ pr = .established ∧ c = .established) ∧
+    (art24ForeignerEntryClearance.expected .established p v pr c = .negated ↔
+      p = .negated ∨ v = .negated ∨ pr = .negated ∨ c = .negated) := by
+  simp [art24ForeignerEntryClearance, whenConfirmed,
+    FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第25条：外国人不准入境的四项情形（精确转致第21条第1款第1至4项，不含第5、6项）及不说明理由。 -/
 @[legal_model] structure ForeignerEntryBanInput where
@@ -544,12 +570,19 @@ theorem art25_excludes_art21_items5_and_6 (item5 item6 : FactStatus)
 theorem art26RefusedEntryReturn_spec (r : RefusedEntryReturnInput) :
     ((art26RefusedEntryReturn.expected r).forcibleReturnTriggered = .established ↔
       r.entryRefused = .established ∧ r.refusesToReturn = .established) ∧
+    ((art26RefusedEntryReturn.expected r).forcibleReturnTriggered = .negated ↔
+      r.entryRefused = .negated ∨ r.refusesToReturn = .negated) ∧
     ((art26RefusedEntryReturn.expected r).waitingAreaCompliant = .established ↔
       r.entryRefused = .established ∧ r.waitingForReturn = .established ∧
-      r.stayedInDesignatedArea = .established) := by
-  constructor
+      r.stayedInDesignatedArea = .established) ∧
+    ((art26RefusedEntryReturn.expected r).waitingAreaCompliant = .negated ↔
+      r.entryRefused = .established ∧ r.waitingForReturn = .established ∧
+      r.stayedInDesignatedArea = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · simp [art26RefusedEntryReturn, both_iff]
+  · simp [art26RefusedEntryReturn, FactStatus.and_eq_negated_iff]
   · simp [art26RefusedEntryReturn, whenConfirmed_iff, both_iff, and_assoc]
+  · simp [art26RefusedEntryReturn, whenConfirmed_neg_iff, both_iff, and_assoc]
 
 /-- 第27条：外国人出境交验护照/国际旅行证件、履行手续与边检查验准许。 -/
 @[legal_model] def art27ForeignerExitClearance :
@@ -564,9 +597,12 @@ theorem art26RefusedEntryReturn_spec (r : RefusedEntryReturnInput) :
      whenConfirmed foreigner (FactStatus.all [presentedDoc, procedures, cleared])⟩
 
 theorem art27ForeignerExitClearance_iff (d p c : FactStatus) :
-    art27ForeignerExitClearance.expected .established d p c = .established ↔
-      d = .established ∧ p = .established ∧ c = .established := by
-  simp [art27ForeignerExitClearance, whenConfirmed, FactStatus.all_eq_established_iff]
+    (art27ForeignerExitClearance.expected .established d p c = .established ↔
+      d = .established ∧ p = .established ∧ c = .established) ∧
+    (art27ForeignerExitClearance.expected .established d p c = .negated ↔
+      d = .negated ∨ p = .negated ∨ c = .negated) := by
+  simp [art27ForeignerExitClearance, whenConfirmed,
+    FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第28条：外国人不准出境四项情形（含第1项移管被判刑人协议但书及第3项拖欠劳动报酬禁出境）。 -/
 @[legal_model] structure ForeignerExitBanInput where

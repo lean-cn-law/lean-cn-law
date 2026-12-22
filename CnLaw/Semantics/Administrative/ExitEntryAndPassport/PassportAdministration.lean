@@ -64,6 +64,12 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+private theorem whenConfirmed_neg_iff (c r : FactStatus) :
+    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> cases r <;> decide
+
+private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
+
 /-! ## 第1、2、5条：立法宗旨、护照法律性质与禁止侵害、普通护照申请 -/
 
 /-- 第1条：护照法立法宗旨核对。 -/
@@ -79,9 +85,11 @@ private theorem ofBool_iff (b : Bool) :
      FactStatus.all [regulatesPassport, protectsCitizenRights, promotesExchange]⟩
 
 theorem art1PassportPurpose_iff (a b c : FactStatus) :
-    art1PassportPurpose.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
-  simp [art1PassportPurpose, FactStatus.all_eq_established_iff]
+    (art1PassportPurpose.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (art1PassportPurpose.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
+  simp [art1PassportPurpose, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第2条第2款禁止任何组织或者个人实施的五类侵害护照行为。 -/
 @[legal_model, legal_non_action] inductive PassportProhibitedAct where
@@ -126,10 +134,13 @@ theorem art1PassportPurpose_iff (a b c : FactStatus) :
      ((forged.or altered).or (transferred.or intentionallyDamaged)).or unlawfullyDetained⟩
 
 theorem art2PassportProtection_iff (a b c d e : FactStatus) :
-    art2PassportProtection.expected a b c d e = .established ↔
+    (art2PassportProtection.expected a b c d e = .established ↔
       a = .established ∨ b = .established ∨ c = .established ∨
-      d = .established ∨ e = .established := by
-  simp [art2PassportProtection, either_iff, or_assoc]
+      d = .established ∨ e = .established) ∧
+    (art2PassportProtection.expected a b c d e = .negated ↔
+      a = .negated ∧ b = .negated ∧ c = .negated ∧
+      d = .negated ∧ e = .negated) := by
+  simp [art2PassportProtection, either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 /-- 第5条：公民因非公务原因出国申请普通护照。 -/
 @[legal_model] structure OrdinaryPassportFilingInput where
@@ -150,10 +161,13 @@ theorem art2PassportProtection_iff (a b c d e : FactStatus) :
      [r.isChineseCitizen, r.nonOfficialAbroadReason, r.filedInPerson, r.filedAtHukouCountyPlusPoliceExitEntry]⟩
 
 theorem art5OrdinaryPassportFiling_iff (r : OrdinaryPassportFilingInput) :
-    art5OrdinaryPassportFiling.expected r = .established ↔
+    (art5OrdinaryPassportFiling.expected r = .established ↔
       r.isChineseCitizen = .established ∧ r.nonOfficialAbroadReason = .established ∧
-      r.filedInPerson = .established ∧ r.filedAtHukouCountyPlusPoliceExitEntry = .established := by
-  simp [art5OrdinaryPassportFiling, FactStatus.all_eq_established_iff]
+      r.filedInPerson = .established ∧ r.filedAtHukouCountyPlusPoliceExitEntry = .established) ∧
+    (art5OrdinaryPassportFiling.expected r = .negated ↔
+      r.isChineseCitizen = .negated ∨ r.nonOfficialAbroadReason = .negated ∨
+      r.filedInPerson = .negated ∨ r.filedAtHukouCountyPlusPoliceExitEntry = .negated) := by
+  simp [art5OrdinaryPassportFiling, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第8、9、12条：外交与公务护照持用范围、登记项目差异及防伪保密 -/
 
@@ -195,8 +209,10 @@ theorem art8OfficialPassport_spec (r : OfficialPassportEligibilityInput) :
     (art8OfficialPassportEligibility.expected r).holdsDiplomaticDirectly = r.isDiplomatConsularOrFamilyOrCourier ∧
     (art8OfficialPassportEligibility.expected r).holdsServiceDirectly = r.isGovDispatchedMissionOrIgoStaffOrFamily ∧
     ((art8OfficialPassportEligibility.expected r).eligibleForDiscretionaryDiplomaticOrService = .established ↔
-      r.otherCitizenOnOfficialDutyAbroad = .established ∧ r.workUnitAppliedToForeignAffairs = .established) := by
-  simp [art8OfficialPassportEligibility, both_iff]
+      r.otherCitizenOnOfficialDutyAbroad = .established ∧ r.workUnitAppliedToForeignAffairs = .established) ∧
+    ((art8OfficialPassportEligibility.expected r).eligibleForDiscretionaryDiplomaticOrService = .negated ↔
+      r.otherCitizenOnOfficialDutyAbroad = .negated ∨ r.workUnitAppliedToForeignAffairs = .negated) := by
+  simp [art8OfficialPassportEligibility, both_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第9条：外交护照、公务护照七项法定登记项目（对比第7条第1款普通护照八项，不含“签发地点”）。 -/
 @[legal_model, legal_non_action] inductive DiplomaticServiceItem where
@@ -278,8 +294,11 @@ theorem art12TechAndConfidentiality_spec (r : PassportTechAndPrivacyInput) :
     ((art12TechAndConfidentiality.expected r).technicalStandardMet = .established ↔
       r.hasVisualReadingFunction = .established ∧ r.hasMachineReadingFunction = .established ∧
       r.antiCounterfeitFollowsIntlStandard = .established) ∧
+    ((art12TechAndConfidentiality.expected r).technicalStandardMet = .negated ↔
+      r.hasVisualReadingFunction = .negated ∨ r.hasMachineReadingFunction = .negated ∨
+      r.antiCounterfeitFollowsIntlStandard = .negated) ∧
     (art12TechAndConfidentiality.expected r).confidentialityDutyMet = r.staffKeptPersonalInfoConfidential := by
-  simp [art12TechAndConfidentiality, FactStatus.all_eq_established_iff]
+  simp [art12TechAndConfidentiality, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第15、17–20条：办案扣押与法律责任（含《护照法》第17条 × 《出境入境管理法》第73条多解释分歧证明） -/
 
@@ -321,17 +340,28 @@ theorem art12TechAndConfidentiality_spec (r : PassportTechAndPrivacyInput) :
        mayRequestIssuerDeclareInvalid := seizeOk.and r.partyRefusesToSurrender }⟩
 
 theorem art15CaseSeizure_spec (r : Art15SeizureInput) :
-    ((art15CaseSeizure.expected r).authorizedOrgan = .established ↔
+    let organEst :=
       r.isPeoplesCourt = .established ∨ r.isPeoplesProcuratorate = .established ∨
       r.isPublicSecurityOrgan = .established ∨ r.isStateSecurityOrgan = .established ∨
-      r.isAdminSupervisionOrgan = .established) ∧
+      r.isAdminSupervisionOrgan = .established
+    let organNeg :=
+      r.isPeoplesCourt = .negated ∧ r.isPeoplesProcuratorate = .negated ∧
+      r.isPublicSecurityOrgan = .negated ∧ r.isStateSecurityOrgan = .negated ∧
+      r.isAdminSupervisionOrgan = .negated
+    ((art15CaseSeizure.expected r).authorizedOrgan = .established ↔ organEst) ∧
+    ((art15CaseSeizure.expected r).authorizedOrgan = .negated ↔ organNeg) ∧
     ((art15CaseSeizure.expected r).maySeizePassport = .established ↔
-      (art15CaseSeizure.expected r).authorizedOrgan = .established ∧
-      r.neededForCaseHandling = .established) ∧
+      organEst ∧ r.neededForCaseHandling = .established) ∧
+    ((art15CaseSeizure.expected r).maySeizePassport = .negated ↔
+      organNeg ∨ r.neededForCaseHandling = .negated) ∧
     ((art15CaseSeizure.expected r).mayRequestIssuerDeclareInvalid = .established ↔
-      (art15CaseSeizure.expected r).maySeizePassport = .established ∧
-      r.partyRefusesToSurrender = .established) := by
-  simp [art15CaseSeizure, both_iff, either_iff, or_assoc]
+      (organEst ∧ r.neededForCaseHandling = .established) ∧
+      r.partyRefusesToSurrender = .established) ∧
+    ((art15CaseSeizure.expected r).mayRequestIssuerDeclareInvalid = .negated ↔
+      (organNeg ∨ r.neededForCaseHandling = .negated) ∨
+      r.partyRefusesToSurrender = .negated) := by
+  simp [art15CaseSeizure, both_iff, FactStatus.and_eq_negated_iff,
+    either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 /-- 第17条：弄虚作假骗取护照的收缴/作废、2,000至5,000元罚款与刑事保留。 -/
 @[legal_model] structure Art17FraudPassportOutcome where
@@ -577,16 +607,25 @@ theorem art19_routes_cleanly_to_art71 (u i : FactStatus) (s : Bool) :
        criminalLiabilityTriggered := disc.and r.constitutesCrime }⟩
 
 theorem art20PassportStaffMisconduct_iff (r : Art20StaffMisconductInput) :
-    (art20PassportStaffMisconduct.expected r).disciplinarySanctionTriggered = .established ↔
+    ((art20PassportStaffMisconduct.expected r).disciplinarySanctionTriggered = .established ↔
       r.isPassportIssuingStaff = .established ∧
       (r.refusedMandatoryAcceptance = .established ∨
        r.delayedIssuanceWithoutJustification = .established ∨
        r.overchargedFees = .established ∨
        r.solicitedOrAcceptedBribes = .established ∨
        r.leakedPersonalInfoHarmingRights = .established ∨
-       r.otherAbuseNeglectOrFavoritism = .established) := by
+       r.otherAbuseNeglectOrFavoritism = .established)) ∧
+    ((art20PassportStaffMisconduct.expected r).disciplinarySanctionTriggered = .negated ↔
+      r.isPassportIssuingStaff = .established ∧
+      r.refusedMandatoryAcceptance = .negated ∧
+      r.delayedIssuanceWithoutJustification = .negated ∧
+      r.overchargedFees = .negated ∧
+      r.solicitedOrAcceptedBribes = .negated ∧
+      r.leakedPersonalInfoHarmingRights = .negated ∧
+      r.otherAbuseNeglectOrFavoritism = .negated) := by
   by_cases h : r.isPassportIssuingStaff = .established
-  · simp [art20PassportStaffMisconduct, whenConfirmed, h, either_iff, or_assoc]
+  · simp [art20PassportStaffMisconduct, whenConfirmed, h,
+      either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
   · simp [art20PassportStaffMisconduct, whenConfirmed, h]
 
 /-! ## 第21–26条：式样监制、收费上缴、三类特种旅行证件与2007年施行过渡 -/
@@ -638,10 +677,13 @@ theorem art21DesignAndProduction_partition (k : CnLaw.Semantics.Passport.Issuanc
       r.remittedToStateTreasury, r.rateJointlySetAndPublishedByPriceAndFinance]⟩
 
 theorem art22PassportFees_iff (r : PassportFeeInput) :
-    art22PassportFees.expected r = .established ↔
+    (art22PassportFees.expected r = .established ↔
       r.collectedByIssuingOrgan = .established ∧ r.isCostOrEndorsementFee = .established ∧
-      r.remittedToStateTreasury = .established ∧ r.rateJointlySetAndPublishedByPriceAndFinance = .established := by
-  simp [art22PassportFees, FactStatus.all_eq_established_iff]
+      r.remittedToStateTreasury = .established ∧ r.rateJointlySetAndPublishedByPriceAndFinance = .established) ∧
+    (art22PassportFees.expected r = .negated ↔
+      r.collectedByIssuingOrgan = .negated ∨ r.isCostOrEndorsementFee = .negated ∨
+      r.remittedToStateTreasury = .negated ∨ r.rateJointlySetAndPublishedByPriceAndFinance = .negated) := by
+  simp [art22PassportFees, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第23条：短期出国公民在国外护照遗失、被盗或损毁不能使用申办中华人民共和国旅行证。 -/
 @[legal_model] structure TravelDocumentInput where
@@ -660,11 +702,15 @@ theorem art22PassportFees_iff (r : PassportFeeInput) :
      r.appliedToOverseasMissionOrMfaPost⟩
 
 theorem art23TravelDocument_iff (r : TravelDocumentInput) :
-    art23TravelDocument.expected r = .established ↔
+    (art23TravelDocument.expected r = .established ↔
       r.isShortTermAbroadCitizen = .established ∧
       r.passportLostStolenOrUnusable = .established ∧
-      r.appliedToOverseasMissionOrMfaPost = .established := by
-  simp [art23TravelDocument, whenConfirmed_iff, both_iff, and_assoc]
+      r.appliedToOverseasMissionOrMfaPost = .established) ∧
+    (art23TravelDocument.expected r = .negated ↔
+      r.isShortTermAbroadCitizen = .established ∧
+      r.passportLostStolenOrUnusable = .established ∧
+      r.appliedToOverseasMissionOrMfaPost = .negated) := by
+  simp [art23TravelDocument, whenConfirmed_iff, whenConfirmed_neg_iff, both_iff, and_assoc]
 
 /-- 第24条：边境贸易、边境旅游服务或参加边境旅游申办出入境通行证。 -/
 @[legal_model] structure ExitEntryPermitInput where
@@ -683,10 +729,13 @@ theorem art23TravelDocument_iff (r : TravelDocumentInput) :
      [r.isChineseCitizen, r.borderTradeOrTourismReason, r.appliedToMpsDelegatedCountyPlusExitEntry]⟩
 
 theorem art24BorderExitEntryPermit_iff (r : ExitEntryPermitInput) :
-    art24BorderExitEntryPermit.expected r = .established ↔
+    (art24BorderExitEntryPermit.expected r = .established ↔
       r.isChineseCitizen = .established ∧ r.borderTradeOrTourismReason = .established ∧
-      r.appliedToMpsDelegatedCountyPlusExitEntry = .established := by
-  simp [art24BorderExitEntryPermit, FactStatus.all_eq_established_iff]
+      r.appliedToMpsDelegatedCountyPlusExitEntry = .established) ∧
+    (art24BorderExitEntryPermit.expected r = .negated ↔
+      r.isChineseCitizen = .negated ∨ r.borderTradeOrTourismReason = .negated ∨
+      r.appliedToMpsDelegatedCountyPlusExitEntry = .negated) := by
+  simp [art24BorderExitEntryPermit, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第25条：海员出入国境和在国外船舶工作申办中华人民共和国海员证。 -/
 @[legal_model] structure SeafarerCertInput where
@@ -703,9 +752,12 @@ theorem art24BorderExitEntryPermit_iff (r : ExitEntryPermitInput) :
    fun r => whenConfirmed r.isChineseCitizenSeafarerWorkingAbroad r.appliedToMotDelegatedMaritimeAdmin⟩
 
 theorem art25SeafarerCertificate_iff (r : SeafarerCertInput) :
-    art25SeafarerCertificate.expected r = .established ↔
+    (art25SeafarerCertificate.expected r = .established ↔
       r.isChineseCitizenSeafarerWorkingAbroad = .established ∧
-      r.appliedToMotDelegatedMaritimeAdmin = .established := by
+      r.appliedToMotDelegatedMaritimeAdmin = .established) ∧
+    (art25SeafarerCertificate.expected r = .negated ↔
+      r.isChineseCitizenSeafarerWorkingAbroad = .established ∧
+      r.appliedToMotDelegatedMaritimeAdmin = .negated) := by
   by_cases h : r.isChineseCitizenSeafarerWorkingAbroad = .established <;>
     simp [art25SeafarerCertificate, whenConfirmed, h]
 

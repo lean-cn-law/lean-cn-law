@@ -170,6 +170,9 @@ theorem art71IllegalCrossingPenalty_spec (r : Art71IllegalCrossingInput) :
     ((art71IllegalCrossingPenalty.expected r).liabilityTriggered = .established ↔
       r.usedForgedAlteredOrFraudDoc = .established ∨ r.impersonatedOthersDoc = .established ∨
       r.evadedBorderInspection = .established ∨ r.otherIllegalCrossing = .established) ∧
+    ((art71IllegalCrossingPenalty.expected r).liabilityTriggered = .negated ↔
+      r.usedForgedAlteredOrFraudDoc = .negated ∧ r.impersonatedOthersDoc = .negated ∧
+      r.evadedBorderInspection = .negated ∧ r.otherIllegalCrossing = .negated) ∧
     (r.seriousCircumstances = false →
       (art71IllegalCrossingPenalty.expected r).band =
         { mandatoryFineMinFen := 100_000, statedFineMinFen := 100_000, fineMaxFen := 500_000,
@@ -180,8 +183,9 @@ theorem art71IllegalCrossingPenalty_spec (r : Art71IllegalCrossingInput) :
         { mandatoryFineMinFen := 0, statedFineMinFen := 200_000, fineMaxFen := 1_000_000,
           detentionMinDays := 5, detentionMaxDays := 10,
           includesWarning := false, confiscateIllegalGains := false }) := by
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · simp [art71IllegalCrossingPenalty, either_iff, or_assoc]
+  · simp [art71IllegalCrossingPenalty, FactStatus.or_eq_negated_iff, and_assoc]
   · intro h; simp [art71IllegalCrossingPenalty, h]
   · intro h; simp [art71IllegalCrossingPenalty, h]
 
@@ -441,10 +445,14 @@ theorem art76RegistrationPenalties_spec (r : Art76RegistrationOffenseInput) :
       r.refusedCarryInspection = .established ∨ r.refusedResidencePermitCheck = .established ∨
       r.failedBirthOrDeathFiling = .established ∨ r.failedResidenceChangeFiling = .established ∨
       r.impersonatedDocInChina = .established ∨ r.failedArt39p2Registration = .established) ∧
+    ((art76RegistrationPenalties.expected r).para1Triggered = .negated ↔
+      r.refusedCarryInspection = .negated ∧ r.refusedResidencePermitCheck = .negated ∧
+      r.failedBirthOrDeathFiling = .negated ∧ r.failedResidenceChangeFiling = .negated ∧
+      r.impersonatedDocInChina = .negated ∧ r.failedArt39p2Registration = .negated) ∧
     (art76RegistrationPenalties.expected r).para1Band.fineMaxFen = 200_000 ∧
     (art76RegistrationPenalties.expected { r with hotelReportingSerious := true }).hotelReportingBand.mandatoryFineMinFen = 100_000 ∧
     (art76RegistrationPenalties.expected { r with hotelReportingSerious := true }).hotelReportingBand.fineMaxFen = 500_000 := by
-  simp [art76RegistrationPenalties, either_iff, or_assoc]
+  simp [art76RegistrationPenalties, either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 /-! ## 第77条：擅入限制区域与拒不执行限期迁离决定 -/
 
@@ -890,9 +898,13 @@ theorem art84VesselRoutePenalties_iff (r : Art84VesselRouteOffenseInput) :
       r.unauthorizedVesselBerthing = .established ∨
       r.deviatedFromPrescribedRoute = .established ∨
       r.unlawfullyEnteredNonOpenPortArea = .established) ∧
+    ((art84VesselRoutePenalties.expected r).liabilityTriggered = .negated ↔
+      r.unauthorizedVesselBerthing = .negated ∧
+      r.deviatedFromPrescribedRoute = .negated ∧
+      r.unlawfullyEnteredNonOpenPortArea = .negated) ∧
     (art84VesselRoutePenalties.expected r).fineMinFen = 200_000 ∧
     (art84VesselRoutePenalties.expected r).fineMaxFen = 2_000_000 := by
-  simp [art84VesselRoutePenalties, either_iff]
+  simp [art84VesselRoutePenalties, either_iff, FactStatus.or_eq_negated_iff]
 
 /-! ## 第85条：履行出境入境管理职责工作人员六项违法违纪处分 -/
 
@@ -920,16 +932,25 @@ theorem art84VesselRoutePenalties_iff (r : Art84VesselRouteOffenseInput) :
         (r.embezzledDivertedFinesOrFees.or r.otherAbuseNeglectOrFavoritism))⟩
 
 theorem art85OfficialMisconduct_iff (r : Art85OfficialMisconductInput) :
-    art85OfficialMisconduct.expected r = .established ↔
+    (art85OfficialMisconduct.expected r = .established ↔
       r.isExitEntryStaff = .established ∧
       (r.unlawfulDocumentIssuance = .established ∨
        r.unlawfulClearanceOfPersonOrTransport = .established ∨
        r.leakedPersonalInfoHarmingRights = .established ∨
        r.failedTreasuryRemittance = .established ∨
        r.embezzledDivertedFinesOrFees = .established ∨
-       r.otherAbuseNeglectOrFavoritism = .established) := by
+       r.otherAbuseNeglectOrFavoritism = .established)) ∧
+    (art85OfficialMisconduct.expected r = .negated ↔
+      r.isExitEntryStaff = .established ∧
+      r.unlawfulDocumentIssuance = .negated ∧
+      r.unlawfulClearanceOfPersonOrTransport = .negated ∧
+      r.leakedPersonalInfoHarmingRights = .negated ∧
+      r.failedTreasuryRemittance = .negated ∧
+      r.embezzledDivertedFinesOrFees = .negated ∧
+      r.otherAbuseNeglectOrFavoritism = .negated) := by
   by_cases h : r.isExitEntryStaff = .established
-  · simp [art85OfficialMisconduct, whenConfirmed, h, either_iff, or_assoc]
+  · simp [art85OfficialMisconduct, whenConfirmed, h,
+      either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
   · simp [art85OfficialMisconduct, whenConfirmed, h]
 
 /-! ## 第86–88条：边检500元以下当场处罚、15日缴款与当场收缴例外、刑事责任转致 -/
@@ -1048,9 +1069,11 @@ theorem art86_decision_distinct_from_art87_on_site_collection :
    fun violatedLaw constitutesCrime => violatedLaw.and constitutesCrime⟩
 
 theorem art88CriminalReservation_iff (v c : FactStatus) :
-    art88CriminalReservation.expected v c = .established ↔
-      v = .established ∧ c = .established := by
-  exact both_iff v c
+    (art88CriminalReservation.expected v c = .established ↔
+      v = .established ∧ c = .established) ∧
+    (art88CriminalReservation.expected v c = .negated ↔
+      v = .negated ∨ c = .negated) :=
+  ⟨both_iff v c, FactStatus.and_eq_negated_iff v c⟩
 
 -- 回归检验：核对第70–88条全部19条法源定位。
 example :

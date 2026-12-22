@@ -58,6 +58,12 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+private theorem whenConfirmed_neg_iff (c r : FactStatus) :
+    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> cases r <;> decide
+
+private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
+
 /-! ## 第31条：居留证件拒发与停留变居留（设区的市级以上批准） -/
 
 /-- 第31条居留证件拒发及第2款停留变居留特批输入。 -/
@@ -159,11 +165,15 @@ theorem art30_art31_filing_does_not_override_refusal (r : ResidenceRefusalInput)
        r.appliedToLocalCountyPlusExitEntry⟩
 
 theorem art35DocumentReissue_iff (r : DocumentReissueInput) :
-    art35DocumentReissue.expected r = .established ↔
+    (art35DocumentReissue.expected r = .established ↔
       r.foreignerAfterEntry = .established ∧
       (r.damagedLostOrStolen = .established ∨ r.otherStateApprovedReason = .established) ∧
-      r.appliedToLocalCountyPlusExitEntry = .established := by
-  simp [art35DocumentReissue, whenConfirmed_iff, both_iff, either_iff, and_assoc]
+      r.appliedToLocalCountyPlusExitEntry = .established) ∧
+    (art35DocumentReissue.expected r = .negated ↔
+      r.foreignerAfterEntry = .established ∧
+      (r.damagedLostOrStolen = .established ∨ r.otherStateApprovedReason = .established) ∧
+      r.appliedToLocalCountyPlusExitEntry = .negated) := by
+  simp [art35DocumentReissue, whenConfirmed_iff, whenConfirmed_neg_iff, both_iff, either_iff, and_assoc]
 
 /-- 第36条：公安机关出入境管理机构作出的五类不予办理决定为最终决定。 -/
 @[legal_model, legal_non_action] inductive FinalAdminRefusalKind where
@@ -206,7 +216,8 @@ theorem art35DocumentReissue_iff (r : DocumentReissueInput) :
      | some _ => byPoliceExitEntry⟩
 
 theorem art36IsFinalDecision_iff (org : FactStatus) (k : FinalAdminRefusalKind) :
-    art36IsFinalDecision.expected org (some k) = .established ↔ org = .established := by
+    (art36IsFinalDecision.expected org (some k) = .established ↔ org = .established) ∧
+    (art36IsFinalDecision.expected org (some k) = .negated ↔ org = .negated) := by
   simp [art36IsFinalDecision]
 
 /-- 第37条：在华停留居留外国人不得从事与事由不符活动且须在届满前离境。 -/
@@ -226,12 +237,15 @@ theorem art36IsFinalDecision_iff (org : FactStatus) (k : FinalAdminRefusalKind) 
      whenConfirmed r.foreignerStayingOrResiding (r.activityMatchesPurpose.and r.departedBeforeExpiry)⟩
 
 theorem art37StayConduct_iff (r : StayConductInput) :
-    art37StayConduct.expected r = .established ↔
+    (art37StayConduct.expected r = .established ↔
       r.foreignerStayingOrResiding = .established ∧
       r.activityMatchesPurpose = .established ∧
-      r.departedBeforeExpiry = .established := by
+      r.departedBeforeExpiry = .established) ∧
+    (art37StayConduct.expected r = .negated ↔
+      r.foreignerStayingOrResiding = .established ∧
+      (r.activityMatchesPurpose = .negated ∨ r.departedBeforeExpiry = .negated)) := by
   by_cases h : r.foreignerStayingOrResiding = .established
-  · simp [art37StayConduct, whenConfirmed, h, both_iff]
+  · simp [art37StayConduct, whenConfirmed, h, both_iff, FactStatus.and_eq_negated_iff]
   · simp [art37StayConduct, whenConfirmed, h]
 
 /-- 规范衔接刻画（第29条第3款 × 第37条）：
@@ -389,13 +403,23 @@ theorem art41WorkDualPermit_spec (r : ForeignerWorkPermitInput) :
     ((art41WorkDualPermit.expected r).dualPermitSatisfied = .established ↔
       r.foreignerWorkingInChina = .established ∧
       r.holdsWorkPermit = .established ∧ r.holdsWorkResidencePermit = .established) ∧
+    ((art41WorkDualPermit.expected r).dualPermitSatisfied = .negated ↔
+      r.foreignerWorkingInChina = .established ∧
+      (r.holdsWorkPermit = .negated ∨ r.holdsWorkResidencePermit = .negated)) ∧
     ((art41WorkDualPermit.expected r).employerHiringLawful = .established ↔
       r.foreignerWorkingInChina = .established ∧
       ((r.holdsWorkPermit = .established ∧ r.holdsWorkResidencePermit = .established) ∨
-        r.holdsPermanentResidencePermit = .established)) := by
-  refine ⟨?_, ?_⟩
+        r.holdsPermanentResidencePermit = .established)) ∧
+    ((art41WorkDualPermit.expected r).employerHiringLawful = .negated ↔
+      r.foreignerWorkingInChina = .established ∧
+      (r.holdsWorkPermit = .negated ∨ r.holdsWorkResidencePermit = .negated) ∧
+      r.holdsPermanentResidencePermit = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · simp [art41WorkDualPermit, whenConfirmed_iff, both_iff]
+  · simp [art41WorkDualPermit, whenConfirmed_neg_iff, FactStatus.and_eq_negated_iff]
   · simp [art41WorkDualPermit, whenConfirmed_iff, either_iff, both_iff]
+  · simp [art41WorkDualPermit, whenConfirmed_neg_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第42条：工作指导目录与外国留学生勤工助学管理制度制定权限。 -/
 @[legal_model] structure WorkGuidanceSystemInput where
@@ -428,9 +452,13 @@ theorem art41WorkDualPermit_spec (r : ForeignerWorkPermitInput) :
 theorem art42WorkGuidanceSystem_spec (r : WorkGuidanceSystemInput) :
     ((art42WorkGuidanceSystem.expected r).guidanceCatalogueCompliant = .established ↔
       r.hrssAndForeignExpertsJointCatalogue = .established ∧ r.periodicAdjustmentConducted = .established) ∧
+    ((art42WorkGuidanceSystem.expected r).guidanceCatalogueCompliant = .negated ↔
+      r.hrssAndForeignExpertsJointCatalogue = .negated ∨ r.periodicAdjustmentConducted = .negated) ∧
     ((art42WorkGuidanceSystem.expected r).workStudyRegimeCompliant = .established ↔
-      r.moeJointWorkStudyRulesSet = .established ∧ r.scopeAndTimeLimitsPrescribed = .established) := by
-  simp [art42WorkGuidanceSystem, both_iff]
+      r.moeJointWorkStudyRulesSet = .established ∧ r.scopeAndTimeLimitsPrescribed = .established) ∧
+    ((art42WorkGuidanceSystem.expected r).workStudyRegimeCompliant = .negated ↔
+      r.moeJointWorkStudyRulesSet = .negated ∨ r.scopeAndTimeLimitsPrescribed = .negated) := by
+  simp [art42WorkGuidanceSystem, both_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第43条：非法就业的三类法定情形。 -/
 @[legal_model] structure IllegalEmploymentInput where
@@ -452,13 +480,19 @@ theorem art42WorkGuidanceSystem_spec (r : WorkGuidanceSystemInput) :
          (r.exceedsWorkPermitScope.or r.foreignStudentExceedsWorkStudyScopeOrTime))⟩
 
 theorem art43IllegalEmployment_iff (r : IllegalEmploymentInput) :
-    art43IllegalEmployment.expected r = .established ↔
+    (art43IllegalEmployment.expected r = .established ↔
       r.isForeignerWorkingInChina = .established ∧
       (r.withoutRequiredDualPermits = .established ∨
        r.exceedsWorkPermitScope = .established ∨
-       r.foreignStudentExceedsWorkStudyScopeOrTime = .established) := by
+       r.foreignStudentExceedsWorkStudyScopeOrTime = .established)) ∧
+    (art43IllegalEmployment.expected r = .negated ↔
+      r.isForeignerWorkingInChina = .established ∧
+      r.withoutRequiredDualPermits = .negated ∧
+      r.exceedsWorkPermitScope = .negated ∧
+      r.foreignStudentExceedsWorkStudyScopeOrTime = .negated) := by
   by_cases h : r.isForeignerWorkingInChina = .established
-  · simp [art43IllegalEmployment, whenConfirmed, h, either_iff]
+  · simp [art43IllegalEmployment, whenConfirmed, h,
+      either_iff, FactStatus.or_eq_negated_iff]
   · simp [art43IllegalEmployment, whenConfirmed, h]
 
 /-- 第44条：限制设立居住或办公场所、限期迁离与未经批准禁止进入限制区域。 -/
@@ -531,10 +565,18 @@ theorem art44RestrictedZone_spec (r : RestrictedZoneInput) :
 theorem art45ReportingDuties_spec (r : ReportingDutiesInput) :
     ((art45ReportingDuties.expected r).unitReportingCompliant = .established ↔
       r.employsForeignerOrAdmitsForeignStudent = .established ∧ r.unitReportedToLocalPolice = .established) ∧
+    ((art45ReportingDuties.expected r).unitReportingCompliant = .negated ↔
+      r.employsForeignerOrAdmitsForeignStudent = .established ∧ r.unitReportedToLocalPolice = .negated) ∧
     ((art45ReportingDuties.expected r).publicReportingCompliant = .established ↔
-      r.discoveredIllegalEntryStayOrWork = .established ∧ r.publicReportedTimelyToLocalPolice = .established) := by
-  constructor
+      r.discoveredIllegalEntryStayOrWork = .established ∧ r.publicReportedTimelyToLocalPolice = .established) ∧
+    ((art45ReportingDuties.expected r).publicReportingCompliant = .negated ↔
+      r.discoveredIllegalEntryStayOrWork = .established ∧ r.publicReportedTimelyToLocalPolice = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · by_cases h : r.employsForeignerOrAdmitsForeignStudent = .established <;>
+      simp [art45ReportingDuties, whenConfirmed, h]
+  · by_cases h : r.employsForeignerOrAdmitsForeignStudent = .established <;>
+      simp [art45ReportingDuties, whenConfirmed, h]
+  · by_cases h : r.discoveredIllegalEntryStayOrWork = .established <;>
       simp [art45ReportingDuties, whenConfirmed, h]
   · by_cases h : r.discoveredIllegalEntryStayOrWork = .established <;>
       simp [art45ReportingDuties, whenConfirmed, h]
@@ -567,9 +609,15 @@ theorem art46RefugeeStay_spec (r : RefugeeStatusInput) :
     ((art46RefugeeStay.expected r).mayStayDuringScreening = .established ↔
       r.applyingForRefugeeStatus = .established ∧ r.inScreeningPeriod = .established ∧
       r.holdsPoliceTemporaryId = .established) ∧
+    ((art46RefugeeStay.expected r).mayStayDuringScreening = .negated ↔
+      r.applyingForRefugeeStatus = .negated ∨ r.inScreeningPeriod = .negated ∨
+      r.holdsPoliceTemporaryId = .negated) ∧
     ((art46RefugeeStay.expected r).mayStayOrResideAsRefugee = .established ↔
-      r.recognizedAsRefugee = .established ∧ r.holdsPoliceRefugeeId = .established) := by
-  simp [art46RefugeeStay, FactStatus.all_eq_established_iff, both_iff]
+      r.recognizedAsRefugee = .established ∧ r.holdsPoliceRefugeeId = .established) ∧
+    ((art46RefugeeStay.expected r).mayStayOrResideAsRefugee = .negated ↔
+      r.recognizedAsRefugee = .negated ∨ r.holdsPoliceRefugeeId = .negated) := by
+  simp [art46RefugeeStay, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff,
+    neg_eq_symm, both_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第二节 永久居留（第47–49条） -/
 
@@ -598,11 +646,16 @@ theorem art46RefugeeStay_spec (r : RefugeeStatusInput) :
       r.personalApplicationFiled, r.approvedByMps]⟩
 
 theorem art47PermanentResidenceGrant_iff (r : PermanentResidenceGrantInput) :
-    art47PermanentResidenceGrant.expected r = .established ↔
+    (art47PermanentResidenceGrant.expected r = .established ↔
       (r.outstandingContribution = .established ∨ r.meetsOtherStatutoryCriteria = .established) ∧
       r.personalApplicationFiled = .established ∧
-      r.approvedByMps = .established := by
-  simp [art47PermanentResidenceGrant, FactStatus.all_eq_established_iff, either_iff]
+      r.approvedByMps = .established) ∧
+    (art47PermanentResidenceGrant.expected r = .negated ↔
+      (r.outstandingContribution = .negated ∧ r.meetsOtherStatutoryCriteria = .negated) ∨
+      r.personalApplicationFiled = .negated ∨
+      r.approvedByMps = .negated) := by
+  simp [art47PermanentResidenceGrant, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff,
+    neg_eq_symm, either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第48条：永久居留外国人的境内居留工作权与出入境持证规则。 -/
 @[legal_model] structure PermanentResidentRightsInput where
@@ -630,10 +683,15 @@ theorem art47PermanentResidenceGrant_iff (r : PermanentResidenceGrantInput) :
 theorem art48PermanentResidentRights_spec (r : PermanentResidentRightsInput) :
     ((art48PermanentResidentRights.expected r).mayResideAndWorkInChina = .established ↔
       r.hasPermanentResidenceQual = .established ∧ r.holdsPermanentResidenceCard = .established) ∧
+    ((art48PermanentResidentRights.expected r).mayResideAndWorkInChina = .negated ↔
+      r.hasPermanentResidenceQual = .negated ∨ r.holdsPermanentResidenceCard = .negated) ∧
     ((art48PermanentResidentRights.expected r).mayExitAndEnterChina = .established ↔
       r.hasPermanentResidenceQual = .established ∧ r.holdsPermanentResidenceCard = .established ∧
-      r.holdsOwnPassport = .established) := by
-  simp [art48PermanentResidentRights, both_iff, and_assoc]
+      r.holdsOwnPassport = .established) ∧
+    ((art48PermanentResidentRights.expected r).mayExitAndEnterChina = .negated ↔
+      r.hasPermanentResidenceQual = .negated ∨ r.holdsPermanentResidenceCard = .negated ∨
+      r.holdsOwnPassport = .negated) := by
+  simp [art48PermanentResidentRights, both_iff, FactStatus.and_eq_negated_iff, and_assoc, or_assoc]
 
 /-- 第49条：公安部决定取消外国人永久居留资格的五项情形。 -/
 @[legal_model] structure PermanentResidenceRevokeInput where
@@ -658,14 +716,22 @@ theorem art48PermanentResidentRights_spec (r : PermanentResidentRightsInput) :
         (r.obtainedByFraud.or (r.failedMinimumStayInChina.or r.otherUnsuitable)))⟩
 
 theorem art49PermanentResidenceRevoke_iff (r : PermanentResidenceRevokeInput) :
-    art49PermanentResidenceRevoke.expected r = .established ↔
+    (art49PermanentResidenceRevoke.expected r = .established ↔
       r.decidedByMps = .established ∧
       (r.harmedNationalSecurityOrInterests = .established ∨
        r.sentencedToExpulsion = .established ∨
        r.obtainedByFraud = .established ∨
        r.failedMinimumStayInChina = .established ∨
-       r.otherUnsuitable = .established) := by
-  simp [art49PermanentResidenceRevoke, both_iff, either_iff, or_assoc]
+       r.otherUnsuitable = .established)) ∧
+    (art49PermanentResidenceRevoke.expected r = .negated ↔
+      r.decidedByMps = .negated ∨
+      (r.harmedNationalSecurityOrInterests = .negated ∧
+       r.sentencedToExpulsion = .negated ∧
+       r.obtainedByFraud = .negated ∧
+       r.failedMinimumStayInChina = .negated ∧
+       r.otherUnsuitable = .negated)) := by
+  simp [art49PermanentResidenceRevoke, both_iff, FactStatus.and_eq_negated_iff,
+    either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 -- 回归检验：核对第31、35–38、40–49条全部15条法源定位。
 example :

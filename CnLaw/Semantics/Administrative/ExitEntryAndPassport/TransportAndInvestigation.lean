@@ -69,6 +69,12 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+private theorem whenConfirmed_neg_iff (c r : FactStatus) :
+    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> cases r <;> decide
+
+private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
+
 /-! ## 第五章 交通运输工具出境入境边防检查（第50–57条） -/
 
 /-- 第50条：交通运输工具边防检查口岸定位与管制窗口内上下人员装卸货禁令。 -/
@@ -142,12 +148,16 @@ theorem art50TransportInspection_spec (r : TransportInspectionInput) :
      (r.reportedTimeAndBerthInAdvance.and r.truthfullyDeclaredCrewPassengersCargo)⟩
 
 theorem art51TransportAdvanceReport_iff (r : TransportAdvanceReportInput) :
-    art51TransportAdvanceReport.expected r = .established ↔
+    (art51TransportAdvanceReport.expected r = .established ↔
       r.isHeadOrAgencyUnit = .established ∧
       r.reportedTimeAndBerthInAdvance = .established ∧
-      r.truthfullyDeclaredCrewPassengersCargo = .established := by
+      r.truthfullyDeclaredCrewPassengersCargo = .established) ∧
+    (art51TransportAdvanceReport.expected r = .negated ↔
+      r.isHeadOrAgencyUnit = .established ∧
+      (r.reportedTimeAndBerthInAdvance = .negated ∨
+       r.truthfullyDeclaredCrewPassengersCargo = .negated)) := by
   by_cases h : r.isHeadOrAgencyUnit = .established
-  · simp [art51TransportAdvanceReport, whenConfirmed, h, both_iff]
+  · simp [art51TransportAdvanceReport, whenConfirmed, h, both_iff, FactStatus.and_eq_negated_iff]
   · simp [art51TransportAdvanceReport, whenConfirmed, h]
 
 /-- 第52条：配合边检、发现违规立即报告协助调查与载运不准入境人员之强制载离义务。 -/
@@ -205,11 +215,15 @@ theorem art52TransportCooperation_spec (r : TransportCooperationInput) :
      (r.foreignVesselInChineseInlandRivers.or r.otherNecessaryCircumstance)⟩
 
 theorem art53TransportSupervision_iff (r : TransportSupervisionInput) :
-    art53TransportSupervision.expected r = .established ↔
+    (art53TransportSupervision.expected r = .established ↔
       r.inPreDepartureOrPreArrivalCheckWindow = .established ∨
       r.foreignVesselInChineseInlandRivers = .established ∨
-      r.otherNecessaryCircumstance = .established := by
-  simp [art53TransportSupervision, either_iff]
+      r.otherNecessaryCircumstance = .established) ∧
+    (art53TransportSupervision.expected r = .negated ↔
+      r.inPreDepartureOrPreArrivalCheckWindow = .negated ∧
+      r.foreignVesselInChineseInlandRivers = .negated ∧
+      r.otherNecessaryCircumstance = .negated) := by
+  simp [art53TransportSupervision, either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第54条：上下外国船舶登轮证件与船舶搭靠手续义务。 -/
 @[legal_model] structure VesselBoardingAndBerthingInput where
@@ -284,11 +298,17 @@ theorem art54VesselBoardingAndBerthing_spec (r : VesselBoardingAndBerthingInput)
 /-- 紧急情况驶入非开放口岸地区，仅在同时具备紧急/不可抗力事由、立即向就近边检或当地公安报告及接受监护管理时方属合规。 -/
 theorem art55NonOpenPort_emergency_iff (r : RouteAndNonOpenPortInput)
     (he : r.enteredNonOpenPortArea = .established) :
-    (art55RouteAndNonOpenPort.expected r).nonOpenPortCompliant = .established ↔
+    ((art55RouteAndNonOpenPort.expected r).nonOpenPortCompliant = .established ↔
       r.unforeseenEmergencyOrForceMajeure = .established ∧
       r.reportedImmediatelyToNearestBorderOrPolice = .established ∧
-      r.acceptedSupervisionAndControl = .established := by
-  simp [art55RouteAndNonOpenPort, either_iff, not_iff, he, FactStatus.all_eq_established_iff]
+      r.acceptedSupervisionAndControl = .established) ∧
+    ((art55RouteAndNonOpenPort.expected r).nonOpenPortCompliant = .negated ↔
+      r.unforeseenEmergencyOrForceMajeure = .negated ∨
+      r.reportedImmediatelyToNearestBorderOrPolice = .negated ∨
+      r.acceptedSupervisionAndControl = .negated) := by
+  simp [art55RouteAndNonOpenPort, either_iff, FactStatus.or_eq_negated_iff,
+    not_iff, FactStatus.not_eq_negated_iff, he,
+    FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第56条：交通运输工具五项不准出境入境、责令返回与情形消失后立即放行。 -/
 @[legal_model] structure TransportBanInput where
@@ -361,10 +381,18 @@ theorem art56Release_complement (r : TransportBanInput) :
 theorem art57TransportAgencyFiling_spec (r : TransportAgencyFilingInput) :
     ((art57TransportAgencyFiling.expected r).unitFilingCompliant = .established ↔
       r.isTransportExitEntryAgencyUnit = .established ∧ r.unitFiledWithBorderInspection = .established) ∧
+    ((art57TransportAgencyFiling.expected r).unitFilingCompliant = .negated ↔
+      r.isTransportExitEntryAgencyUnit = .established ∧ r.unitFiledWithBorderInspection = .negated) ∧
     ((art57TransportAgencyFiling.expected r).staffFilingCompliant = .established ↔
-      r.isAgencyStaff = .established ∧ r.unitFiledStaffWithBorderInspection = .established) := by
-  constructor
+      r.isAgencyStaff = .established ∧ r.unitFiledStaffWithBorderInspection = .established) ∧
+    ((art57TransportAgencyFiling.expected r).staffFilingCompliant = .negated ↔
+      r.isAgencyStaff = .established ∧ r.unitFiledStaffWithBorderInspection = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · by_cases h : r.isTransportExitEntryAgencyUnit = .established <;>
+      simp [art57TransportAgencyFiling, whenConfirmed, h]
+  · by_cases h : r.isTransportExitEntryAgencyUnit = .established <;>
+      simp [art57TransportAgencyFiling, whenConfirmed, h]
+  · by_cases h : r.isAgencyStaff = .established <;>
       simp [art57TransportAgencyFiling, whenConfirmed, h]
   · by_cases h : r.isAgencyStaff = .established <;>
       simp [art57TransportAgencyFiling, whenConfirmed, h]
@@ -399,9 +427,12 @@ theorem art57TransportAgencyFiling_spec (r : TransportAgencyFilingInput) :
 theorem art65BanNotice_revocation_requires_both (r : BanNoticeInput)
     (hd : r.exitOrEntryBanDecided = .established)
     (hg : r.banGroundsDisappeared = .established) :
-    (art65BanNoticeAndRevocation.expected r).revocationAndNoticeCompliant = .established ↔
-      r.decisionRevokedTimely = .established ∧ r.revocationNotifiedToBorderInspection = .established := by
-  simp [art65BanNoticeAndRevocation, whenConfirmed_iff, both_iff, hd, hg]
+    ((art65BanNoticeAndRevocation.expected r).revocationAndNoticeCompliant = .established ↔
+      r.decisionRevokedTimely = .established ∧ r.revocationNotifiedToBorderInspection = .established) ∧
+    ((art65BanNoticeAndRevocation.expected r).revocationAndNoticeCompliant = .negated ↔
+      r.decisionRevokedTimely = .negated ∨ r.revocationNotifiedToBorderInspection = .negated) := by
+  simp [art65BanNoticeAndRevocation, whenConfirmed_iff, whenConfirmed_neg_iff,
+    both_iff, FactStatus.and_eq_negated_iff, hd, hg]
 
 /-- 第66条：必要时人身检查及其“两名同性别边检人员”程序护栏。 -/
 @[legal_model] structure BodySearchInput where
@@ -514,10 +545,15 @@ theorem art67Impersonated_confiscable_even_if_valid :
 theorem art68PoliceSeizure_distinction (r : SeizureInput) :
     ((art68PoliceSeizure.expected r).discretionarySeizureAuthorized = .established ↔
       r.transportUsedForIllegalCrossing = .established ∨ r.itemNeededAsCaseEvidence = .established) ∧
+    ((art68PoliceSeizure.expected r).discretionarySeizureAuthorized = .negated ↔
+      r.transportUsedForIllegalCrossing = .negated ∧ r.itemNeededAsCaseEvidence = .negated) ∧
     ((art68PoliceSeizure.expected r).mandatorySeizureRequired = .established ↔
       r.contraband = .established ∨ r.stateSecretFilesOrMaterials = .established ∨
-      r.toolsForViolatingExitEntryLaw = .established) := by
-  simp [art68PoliceSeizure, either_iff]
+      r.toolsForViolatingExitEntryLaw = .established) ∧
+    ((art68PoliceSeizure.expected r).mandatorySeizureRequired = .negated ↔
+      r.contraband = .negated ∧ r.stateSecretFilesOrMaterials = .negated ∧
+      r.toolsForViolatingExitEntryLaw = .negated) := by
+  simp [art68PoliceSeizure, either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第69条：出境入境证件真伪认定的三类法定机关。 -/
 @[legal_model, legal_non_action] inductive DocAuthenticityOrgan where

@@ -55,6 +55,12 @@ private theorem ofBool_iff (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+private theorem whenConfirmed_neg_iff (c r : FactStatus) :
+    whenConfirmed c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> cases r <;> decide
+
+private theorem neg_eq_symm (x : FactStatus) : (FactStatus.negated = x) ↔ (x = .negated) := eq_comm
+
 /-! ## 第一章 总则（第1–8条） -/
 
 /-- 第1条立法目的评估记录。 -/
@@ -76,11 +82,15 @@ private theorem ofBool_iff (b : Bool) :
 
 /-- 三项立法宗旨全部成立时整体宗旨核对成立；任一项未确证时不成立。 -/
 theorem art1Purpose_iff (r : LegislativePurposeInput) :
-    art1Purpose.expected r = .established ↔
+    (art1Purpose.expected r = .established ↔
       r.regulatesExitEntry = .established ∧
       r.safeguardsSovereigntySecurityOrder = .established ∧
-      r.promotesExternalExchangeAndOpening = .established := by
-  simp [art1Purpose, FactStatus.all_eq_established_iff]
+      r.promotesExternalExchangeAndOpening = .established) ∧
+    (art1Purpose.expected r = .negated ↔
+      r.regulatesExitEntry = .negated ∨
+      r.safeguardsSovereigntySecurityOrder = .negated ∨
+      r.promotesExternalExchangeAndOpening = .negated) := by
+  simp [art1Purpose, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第2条本法适用的四类事项范围。 -/
 @[legal_model, legal_non_action] inductive ScopeDomain where
@@ -125,10 +135,13 @@ theorem art1Purpose_iff (r : LegislativePurposeInput) :
      (r.foreignerStayResidence.or r.transportBorderInspection)⟩
 
 theorem art2Applicability_iff (r : LawScopeInput) :
-    art2Applicability.expected r = .established ↔
+    (art2Applicability.expected r = .established ↔
       r.citizenExitEntry = .established ∨ r.foreignerEntryExit = .established ∨
-      r.foreignerStayResidence = .established ∨ r.transportBorderInspection = .established := by
-  simp [art2Applicability, either_iff, or_assoc]
+      r.foreignerStayResidence = .established ∨ r.transportBorderInspection = .established) ∧
+    (art2Applicability.expected r = .negated ↔
+      r.citizenExitEntry = .negated ∧ r.foreignerEntryExit = .negated ∧
+      r.foreignerStayResidence = .negated ∧ r.transportBorderInspection = .negated) := by
+  simp [art2Applicability, either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
 
 /-- 第3条：中国公民与外国人权益保护及在华外国人行为底线。 -/
 @[legal_model] structure RightsAndDutiesInput where
@@ -220,11 +233,16 @@ theorem art3ForeignerDuty_iff (r : RightsAndDutiesInput) :
           (r.isCountyPlusLocalForeignAffairs.and r.delegatedByMfa)) }⟩
 
 theorem art4DelegatedIntake_iff (r : OrganCompetenceInput) :
-    (art4OrganCompetence.expected r).delegatedIntakeAuthority = .established ↔
+    ((art4OrganCompetence.expected r).delegatedIntakeAuthority = .established ↔
       r.withinDelegatorScope = .established ∧
       ((r.isCountyPlusLocalPoliceExitEntry = .established ∧ r.delegatedByMps = .established) ∨
-       (r.isCountyPlusLocalForeignAffairs = .established ∧ r.delegatedByMfa = .established)) := by
-  simp [art4OrganCompetence, both_iff, either_iff]
+       (r.isCountyPlusLocalForeignAffairs = .established ∧ r.delegatedByMfa = .established))) ∧
+    ((art4OrganCompetence.expected r).delegatedIntakeAuthority = .negated ↔
+      r.withinDelegatorScope = .negated ∨
+      ((r.isCountyPlusLocalPoliceExitEntry = .negated ∨ r.delegatedByMps = .negated) ∧
+       (r.isCountyPlusLocalForeignAffairs = .negated ∨ r.delegatedByMfa = .negated))) := by
+  simp [art4OrganCompetence, both_iff, FactStatus.and_eq_negated_iff,
+    either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第5条：统一出境入境管理信息平台与部门信息共享。 -/
 @[legal_model] def art5InfoPlatform : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -237,8 +255,9 @@ theorem art4DelegatedIntake_iff (r : OrganCompetenceInput) :
    fun unifiedBuilt interDeptShared => unifiedBuilt.and interDeptShared⟩
 
 theorem art5InfoPlatform_iff (u s : FactStatus) :
-    art5InfoPlatform.expected u s = .established ↔ u = .established ∧ s = .established := by
-  exact both_iff u s
+    (art5InfoPlatform.expected u s = .established ↔ u = .established ∧ s = .established) ∧
+    (art5InfoPlatform.expected u s = .negated ↔ u = .negated ∨ s = .negated) :=
+  ⟨both_iff u s, FactStatus.and_eq_negated_iff u s⟩
 
 /-- 第6条口岸出入境通道、边防检查及物品货物查验输入。 -/
 @[legal_model] structure PortBorderControlInput where
@@ -284,9 +303,16 @@ theorem art6PortBorderControl_spec (r : PortBorderControlInput) :
       (r.atOpenPort = .established ∨
         (r.specialCircumstances = .established ∧ r.approvedByStateCouncilOrAuthorized = .established)) ∧
       r.acceptedBorderInspection = .established) ∧
+    ((art6PortBorderControl.expected r).crossingCompliant = .negated ↔
+      (r.atOpenPort = .negated ∧
+        (r.specialCircumstances = .negated ∨ r.approvedByStateCouncilOrAuthorized = .negated)) ∨
+      r.acceptedBorderInspection = .negated) ∧
     ((art6PortBorderControl.expected r).cargoInspectionCompliant = .established ↔
-      r.necessityForCargo = .established ∧ r.notifiedCustoms = .established) := by
-  simp [art6PortBorderControl, both_iff, either_iff]
+      r.necessityForCargo = .established ∧ r.notifiedCustoms = .established) ∧
+    ((art6PortBorderControl.expected r).cargoInspectionCompliant = .negated ↔
+      r.necessityForCargo = .negated ∨ r.notifiedCustoms = .negated) := by
+  simp [art6PortBorderControl, both_iff, FactStatus.and_eq_negated_iff,
+    either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第7条：生物识别信息留存规则制定前提（国务院批准）与对等措施。 -/
 @[legal_model] structure BiometricAndReciprocityInput where
@@ -318,11 +344,16 @@ theorem art6PortBorderControl_spec (r : PortBorderControlInput) :
        reciprocityTriggered := r.foreignSpecialRuleOnChineseCitizens }⟩
 
 theorem art7Biometric_iff (r : BiometricAndReciprocityInput) :
-    (art7BiometricAndReciprocity.expected r).biometricRuleAuthorized = .established ↔
+    ((art7BiometricAndReciprocity.expected r).biometricRuleAuthorized = .established ↔
       r.stateCouncilApproved = .established ∧
       r.issuedByMpsOrMfa = .established ∧
-      r.managementNeed = .established := by
-  simp [art7BiometricAndReciprocity, FactStatus.all_eq_established_iff]
+      r.managementNeed = .established) ∧
+    ((art7BiometricAndReciprocity.expected r).biometricRuleAuthorized = .negated ↔
+      r.stateCouncilApproved = .negated ∨
+      r.issuedByMpsOrMfa = .negated ∨
+      r.managementNeed = .negated) := by
+  simp [art7BiometricAndReciprocity, FactStatus.all_eq_established_iff,
+    FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第8条：执法服务要求。 -/
 @[legal_model] def art8ServiceDuty :
@@ -336,9 +367,11 @@ theorem art7Biometric_iff (r : BiometricAndReciprocityInput) :
    fun impartial convenient safeOrder => FactStatus.all [impartial, convenient, safeOrder]⟩
 
 theorem art8ServiceDuty_iff (i c s : FactStatus) :
-    art8ServiceDuty.expected i c s = .established ↔
-      i = .established ∧ c = .established ∧ s = .established := by
-  simp [art8ServiceDuty, FactStatus.all_eq_established_iff]
+    (art8ServiceDuty.expected i c s = .established ↔
+      i = .established ∧ c = .established ∧ s = .established) ∧
+    (art8ServiceDuty.expected i c s = .negated ↔
+      i = .negated ∨ c = .negated ∨ s = .negated) := by
+  simp [art8ServiceDuty, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第二章 中国公民出境入境（第9–14条） -/
 
@@ -386,13 +419,20 @@ theorem art8ServiceDuty_iff (i c s : FactStatus) :
 
 /-- 无前往国签证时，仅凭互免签证协议或公安部、外交部另有规定之一方可免除前往国许可要求。 -/
 theorem art9DestinationPermit_iff (r : CitizenTravelDocsInput) :
-    (art9CitizenTravelDocs.expected r).destinationPermitCompliant = .established ↔
+    ((art9CitizenTravelDocs.expected r).destinationPermitCompliant = .established ↔
       r.isChineseCitizen = .established ∧
       r.goingToOtherCountryOrRegion = .established ∧
       (r.holdsDestinationVisaOrPermit = .established ∨
        r.mutualVisaExemptionAgreement = .established ∨
-       r.mpsOrMfaSpecialExemption = .established) := by
-  simp [art9CitizenTravelDocs, whenConfirmed_iff, both_iff, either_iff, and_assoc]
+       r.mpsOrMfaSpecialExemption = .established)) ∧
+    ((art9CitizenTravelDocs.expected r).destinationPermitCompliant = .negated ↔
+      r.isChineseCitizen = .established ∧
+      r.goingToOtherCountryOrRegion = .established ∧
+      r.holdsDestinationVisaOrPermit = .negated ∧
+      r.mutualVisaExemptionAgreement = .negated ∧
+      r.mpsOrMfaSpecialExemption = .negated) := by
+  simp [art9CitizenTravelDocs, whenConfirmed_iff, whenConfirmed_neg_iff,
+    both_iff, either_iff, FactStatus.or_eq_negated_iff, and_assoc]
 
 /-- 第10条：往来港澳台地区通行证义务。 -/
 @[legal_model] def art10HkMacaoTaiwanPass :
@@ -407,9 +447,11 @@ theorem art9DestinationPermit_iff (r : CitizenTravelDocsInput) :
      whenConfirmed (citizen.and toHkMacaoOrTaiwan) (holdsPass.and compliesLaw)⟩
 
 theorem art10HkMacaoTaiwanPass_iff (p c : FactStatus) :
-    art10HkMacaoTaiwanPass.expected .established .established p c = .established ↔
-      p = .established ∧ c = .established := by
-  simp [art10HkMacaoTaiwanPass, whenConfirmed, both_iff]
+    (art10HkMacaoTaiwanPass.expected .established .established p c = .established ↔
+      p = .established ∧ c = .established) ∧
+    (art10HkMacaoTaiwanPass.expected .established .established p c = .negated ↔
+      p = .negated ∨ c = .negated) := by
+  simp [art10HkMacaoTaiwanPass, whenConfirmed, both_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第11条：中国公民口岸交验准许与专用通道便利。 -/
 @[legal_model] structure CitizenClearanceInput where
@@ -443,13 +485,19 @@ theorem art10HkMacaoTaiwanPass_iff (p c : FactStatus) :
        convenienceDutyMet := whenConfirmed r.portHasConditions r.dedicatedLaneProvided }⟩
 
 theorem art11CitizenClearance_iff (r : CitizenClearanceInput) :
-    (art11CitizenClearance.expected r).permittedToCross = .established ↔
+    ((art11CitizenClearance.expected r).permittedToCross = .established ↔
       r.isChineseCitizen = .established ∧
       r.presentedValidTravelDoc = .established ∧
       r.completedProcedures = .established ∧
-      r.clearedByBorderInspection = .established := by
+      r.clearedByBorderInspection = .established) ∧
+    ((art11CitizenClearance.expected r).permittedToCross = .negated ↔
+      r.isChineseCitizen = .established ∧
+      (r.presentedValidTravelDoc = .negated ∨
+       r.completedProcedures = .negated ∨
+       r.clearedByBorderInspection = .negated)) := by
   by_cases h : r.isChineseCitizen = .established
-  · simp [art11CitizenClearance, whenConfirmed, h, FactStatus.all_eq_established_iff]
+  · simp [art11CitizenClearance, whenConfirmed, h,
+      FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
   · simp [art11CitizenClearance, whenConfirmed, h]
 
 /-- 第12条中国公民不准出境的六项情形。
@@ -481,7 +529,7 @@ theorem art11CitizenClearance_iff (r : CitizenClearanceInput) :
          (r.nationalSecurityInterestDeptBan.or r.otherLawOrAdminRegBan)))⟩
 
 theorem art12CitizenExitBan_iff (r : CitizenExitBanInput) :
-    art12CitizenExitBan.expected r = .established ↔
+    (art12CitizenExitBan.expected r = .established ↔
       r.isChineseCitizen = .established ∧
       (r.noValidDocOrEvadesInspection = .established ∨
        r.uncompletedCriminalSentenceOrSuspect = .established ∨
@@ -489,9 +537,19 @@ theorem art12CitizenExitBan_iff (r : CitizenExitBanInput) :
        r.borderCrimeWithinBanPeriod = .established ∨
        r.repatriatedForIllegalExitStayWorkWithinBanPeriod = .established ∨
        r.nationalSecurityInterestDeptBan = .established ∨
-       r.otherLawOrAdminRegBan = .established) := by
+       r.otherLawOrAdminRegBan = .established)) ∧
+    (art12CitizenExitBan.expected r = .negated ↔
+      r.isChineseCitizen = .established ∧
+      r.noValidDocOrEvadesInspection = .negated ∧
+      r.uncompletedCriminalSentenceOrSuspect = .negated ∧
+      r.pendingCivilCaseWithCourtBan = .negated ∧
+      r.borderCrimeWithinBanPeriod = .negated ∧
+      r.repatriatedForIllegalExitStayWorkWithinBanPeriod = .negated ∧
+      r.nationalSecurityInterestDeptBan = .negated ∧
+      r.otherLawOrAdminRegBan = .negated) := by
   by_cases h : r.isChineseCitizen = .established
-  · simp [art12CitizenExitBan, whenConfirmed, h, either_iff, or_assoc]
+  · simp [art12CitizenExitBan, whenConfirmed, h,
+      either_iff, FactStatus.or_eq_negated_iff, or_assoc, and_assoc]
   · simp [art12CitizenExitBan, whenConfirmed, h]
 
 /-- 第13条：定居国外的中国公民回国定居双渠道申请。 -/
@@ -515,13 +573,19 @@ theorem art12CitizenExitBan_iff (r : CitizenExitBanInput) :
         (r.filedBySelfOrDomesticRelative.and r.appliedToIntendedCountyPlusOverseasChineseDept))⟩
 
 theorem art13ReturnSettlement_iff (r : ReturnSettlementInput) :
-    art13ReturnSettlement.expected r = .established ↔
+    (art13ReturnSettlement.expected r = .established ↔
       r.isOverseasSettledCitizen = .established ∧
       ((r.beforeEntry = .established ∧ r.appliedToOverseasMission = .established) ∨
        (r.filedBySelfOrDomesticRelative = .established ∧
-        r.appliedToIntendedCountyPlusOverseasChineseDept = .established)) := by
+        r.appliedToIntendedCountyPlusOverseasChineseDept = .established))) ∧
+    (art13ReturnSettlement.expected r = .negated ↔
+      r.isOverseasSettledCitizen = .established ∧
+      (r.beforeEntry = .negated ∨ r.appliedToOverseasMission = .negated) ∧
+      (r.filedBySelfOrDomesticRelative = .negated ∨
+       r.appliedToIntendedCountyPlusOverseasChineseDept = .negated)) := by
   by_cases h : r.isOverseasSettledCitizen = .established
-  · simp [art13ReturnSettlement, whenConfirmed, h, both_iff, either_iff]
+  · simp [art13ReturnSettlement, whenConfirmed, h,
+      both_iff, FactStatus.and_eq_negated_iff, either_iff, FactStatus.or_eq_negated_iff]
   · simp [art13ReturnSettlement, whenConfirmed, h]
 
 /-- 第14条明列的七类境内事务（原文带“等事务”开放尾项）。 -/
@@ -567,9 +631,11 @@ theorem art13ReturnSettlement_iff (r : ReturnSettlementInput) :
      FactStatus.all [overseasSettled, inChinaNeedsId, listedOrSimilarAffair, presentsOwnPassport]⟩
 
 theorem art14PassportAsId_iff (o i a p : FactStatus) :
-    art14PassportAsId.expected o i a p = .established ↔
-      o = .established ∧ i = .established ∧ a = .established ∧ p = .established := by
-  simp [art14PassportAsId, FactStatus.all_eq_established_iff]
+    (art14PassportAsId.expected o i a p = .established ↔
+      o = .established ∧ i = .established ∧ a = .established ∧ p = .established) ∧
+    (art14PassportAsId.expected o i a p = .negated ↔
+      o = .negated ∨ i = .negated ∨ a = .negated ∨ p = .negated) := by
+  simp [art14PassportAsId, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-! ## 第八章 附则（第89–93条） -/
 
@@ -624,9 +690,11 @@ theorem art89StatutoryTerms_spec (r : StatutoryTermsInput) :
      FactStatus.all [stateCouncilApproved, borderingProvinceOrRegion, bilateralAgreement]⟩
 
 theorem art90BorderResidentRules_iff (a b c : FactStatus) :
-    art90BorderResidentRules.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
-  simp [art90BorderResidentRules, FactStatus.all_eq_established_iff]
+    (art90BorderResidentRules.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (art90BorderResidentRules.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
+  simp [art90BorderResidentRules, FactStatus.all_eq_established_iff, FactStatus.all_eq_negated_iff, neg_eq_symm]
 
 /-- 第91条：外交领事成员及特权豁免外国人的特别法优先规则。 -/
 @[legal_model] structure DiplomaticPrecedenceInput where
@@ -652,11 +720,16 @@ theorem art90BorderResidentRules_iff (a b c : FactStatus) :
        generalExitEntryLawFallback := covered.not.or r.otherLawProvidesSpecifically.not }⟩
 
 theorem art91DiplomaticPrecedence_iff (r : DiplomaticPrecedenceInput) :
-    (art91DiplomaticPrecedence.expected r).specialLawGoverns = .established ↔
+    ((art91DiplomaticPrecedence.expected r).specialLawGoverns = .established ↔
       (r.isDiplomaticOrConsularMember = .established ∨
        r.enjoysPrivilegesAndImmunities = .established) ∧
-      r.otherLawProvidesSpecifically = .established := by
-  simp [art91DiplomaticPrecedence, both_iff, either_iff]
+      r.otherLawProvidesSpecifically = .established) ∧
+    ((art91DiplomaticPrecedence.expected r).specialLawGoverns = .negated ↔
+      (r.isDiplomaticOrConsularMember = .negated ∧
+       r.enjoysPrivilegesAndImmunities = .negated) ∨
+      r.otherLawProvidesSpecifically = .negated) := by
+  simp [art91DiplomaticPrecedence, both_iff, FactStatus.and_eq_negated_iff,
+    either_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第92条：外国人办理签证、停留居留证件及延期变更的缴费义务。 -/
 @[legal_model] def art92DocumentFees :
@@ -671,7 +744,8 @@ theorem art91DiplomaticPrecedence_iff (r : DiplomaticPrecedenceInput) :
      whenConfirmed (foreigner.and appliesIssuanceOrRenewalChange) paidFee⟩
 
 theorem art92DocumentFees_iff (p : FactStatus) :
-    art92DocumentFees.expected .established .established p = .established ↔ p = .established := by
+    (art92DocumentFees.expected .established .established p = .established ↔ p = .established) ∧
+    (art92DocumentFees.expected .established .established p = .negated ↔ p = .negated) := by
   simp [art92DocumentFees, whenConfirmed, FactStatus.and]
 
 /-- 第93条施行日（2013年7月1日）与同时废止1985年两法的日历边界。 -/
@@ -703,9 +777,11 @@ theorem art93Commencement_boundary :
   decide
 
 theorem art93Commencement_inForce_iff (d : Ymd) (hv : d.valid = true) :
-    (art93CommencementAndRepeal.expected d).newLawInForce = .established ↔
-      Ymd.le ⟨2013, 7, 1⟩ d = true := by
-  simp [art93CommencementAndRepeal, hv, ofBool_iff]
+    ((art93CommencementAndRepeal.expected d).newLawInForce = .established ↔
+      Ymd.le ⟨2013, 7, 1⟩ d = true) ∧
+    ((art93CommencementAndRepeal.expected d).newLawInForce = .negated ↔
+      Ymd.le ⟨2013, 7, 1⟩ d = false) := by
+  simp [art93CommencementAndRepeal, hv, ofBool_iff, FactStatus.ofBool_eq_negated_iff]
 
 -- 回归检验：核对第1–14、89–93条全部19条法源定位与关键边界。
 example :
