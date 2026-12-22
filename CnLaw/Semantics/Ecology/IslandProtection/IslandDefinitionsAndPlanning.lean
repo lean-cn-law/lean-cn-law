@@ -23,7 +23,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 - 不代替国务院或自然资源部关于海岛名称标志、海岛统计调查公报、专项资金管理及可利用无居民海岛规划审批的具体配套细则。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandDefinitionsAndPlanning
+namespace CnLaw.Semantics.Ecology.IslandProtection.IslandDefinitionsAndPlanning
 open CnLaw CnLaw.Organization CnLaw.TemporalValidity
 open CnLaw.Semantics.OrganizationAuthority
 
@@ -981,4 +981,4 @@ example :
     art8Procedure.expected .established .established .established .negated .negated = .negated := by
   decide
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandDefinitionsAndPlanning
+end CnLaw.Semantics.Ecology.IslandProtection.IslandDefinitionsAndPlanning

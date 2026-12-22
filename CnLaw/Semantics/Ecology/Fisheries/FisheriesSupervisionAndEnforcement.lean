@@ -21,7 +21,7 @@ import CnLaw.Kernel.Interpretation
    - 第85条五项监管人员处分事由与第86条民事/治安/刑事三轨责任衔接。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesSupervisionAndEnforcement
+namespace CnLaw.Semantics.Ecology.Fisheries.FisheriesSupervisionAndEnforcement
 open CnLaw CnLaw.Organization
 
 /-! ## 第一部分：执法检查措施、海警分工与双人执法亮证门槛（第53—55条） -/
@@ -559,4 +559,4 @@ theorem art86_three_tracks_iff (v h ps cr : FactStatus) :
    FactStatus.and_eq_established_iff v ps,
    FactStatus.and_eq_established_iff v cr⟩
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesSupervisionAndEnforcement
+end CnLaw.Semantics.Ecology.Fisheries.FisheriesSupervisionAndEnforcement

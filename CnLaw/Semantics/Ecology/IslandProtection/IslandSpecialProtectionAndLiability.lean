@@ -3,7 +3,7 @@ import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.TemporalValidity
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
-import CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandDefinitionsAndPlanning
+import CnLaw.Semantics.Ecology.IslandProtection.IslandDefinitionsAndPlanning
 
 /-!
 # 中华人民共和国海岛保护法（2009-12-26 通过，2010-03-01 施行）· 无居民海岛利用限制、特殊保护、监督检查与法律责任
@@ -25,10 +25,10 @@ import CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandDefinitionsAnd
 - 对本法内罚则缺口（第38条有居民国防区域地形破坏、第42/54条阻碍检查、第6条第3款海岛名称标志）仅忠实证出《海岛保护法》自身文本结构，跨法衔接（《军事设施保护法》《治安管理处罚法》等）在 `scopeNote` 中明示交由法学复核定性，绝不夸大。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandSpecialProtectionAndLiability
+namespace CnLaw.Semantics.Ecology.IslandProtection.IslandSpecialProtectionAndLiability
 open CnLaw CnLaw.Organization CnLaw.TemporalValidity
 open CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandDefinitionsAndPlanning
+open CnLaw.Semantics.Ecology.IslandProtection.IslandDefinitionsAndPlanning
 
 /-! ## 第一部分：无居民海岛开发利用建筑、废污与临时性利用限制（第32—34条） -/
 
@@ -697,4 +697,4 @@ example :
     (art46CoralMangroveModel.expected .established .negated 20260815).citedStatuteStillInForce = false := by
   decide
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.IslandSpecialProtectionAndLiability
+end CnLaw.Semantics.Ecology.IslandProtection.IslandSpecialProtectionAndLiability

@@ -1,7 +1,8 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
-import CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesGovernanceAndAquaculture
+import CnLaw.Semantics.Ecology.Fisheries.FisheriesGovernanceAndAquaculture
+import CnLaw.Semantics.Ecology.Fisheries.Catch
 
 /-!
 # 中华人民共和国渔业法（2025-12-27 修订，2026-05-01 施行）· 捕捞限额缺口、三无船舶与渔业资源保护
@@ -22,9 +23,9 @@ import CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesGovernanceA
 4. **第40—43条、第46—52条**：海洋与非海洋重要渔业水域划定与规划环评专题、水产种质资源保护区禁捕/禁占/禁设排污口、种质资源主权与首次进口生物安全评估、增殖放流与保护费、苗种/怀卵亲本禁捕与误捕放生及五类特别批准例外、涉渔水工程“三同时”及保护区专题论证、最低水位线与生态调度、禁围湖造田、水下爆破施工事前协商与赔偿、禁向开放水域投放外来种/杂交种、珍贵濒危水生野生动物救护报告义务。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesQuotaAndCapture
+namespace CnLaw.Semantics.Ecology.Fisheries.FisheriesQuotaAndCapture
 open CnLaw CnLaw.Organization
-open CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesGovernanceAndAquaculture
+open CnLaw.Semantics.Ecology.Fisheries.FisheriesGovernanceAndAquaculture
 
 /-! ## 第一部分：第30条捕捞限额制度与两项反隐藏缺口/死锁证明（`6ffb54ecead4` & `32fa566d7b56`） -/
 
@@ -688,16 +689,39 @@ theorem art46_lawful_capture_iff (f : Art46CaptureFacts) (p : Art46SpecialPurpos
   rw [h0]
   simp only [FactStatus.all, FactStatus.and_eq_established_iff, and_true]
 
-/-- 第47条：重要渔业水域水工程环评专题、保护区专题论证报告、征求同级渔业部门意见与过鱼设施“三同时”。 -/
+/-- 第46条第1款无特别事由时的误捕与及时放生三态全称定理：
+无特别事由（`specialPurpose = none`）时，合法豁免须同时具备误捕与及时放生，缺一不可。 -/
+theorem art46_accidental_catch_iff (f : Art46CaptureFacts) (hNoSpecial : f.specialPurpose = none) :
+    (art46Model.expected f = .established ↔
+      f.isAccidentalCatch = .established ∧ f.timelyReleased = .established) ∧
+    (art46Model.expected f = .negated ↔
+      f.isAccidentalCatch = .negated ∨ f.timelyReleased = .negated) ∧
+    (art46Model.expected f = .undetermined ↔
+      ¬ (f.isAccidentalCatch = .established ∧ f.timelyReleased = .established) ∧
+      ¬ (f.isAccidentalCatch = .negated ∨ f.timelyReleased = .negated)) := by
+  have hEq : art46Model.expected f = f.isAccidentalCatch.and f.timelyReleased := by
+    change (f.isAccidentalCatch.and f.timelyReleased).or
+      (match f.specialPurpose with
+       | none => .negated
+       | some _ => FactStatus.all [f.provincialPlusApproved, f.inDesignatedAreaAndTime, f.withinApprovedQuota]) = _
+    rw [hNoSpecial]
+    cases f.isAccidentalCatch <;> cases f.timelyReleased <;> rfl
+  rw [hEq]
+  cases f.isAccidentalCatch <;> cases f.timelyReleased <;> decide
+
+/-- 第47条：重要渔业水域水工程环评专题、保护区专题论证报告、征求同级渔业部门意见，以及按批准环评要求分别落实过鱼等保护设施（“三同时”）与其他渔业资源保护措施。 -/
 @[legal_model] structure Art47EngineeringFacts where
   inImportantFisheryWaters : FactStatus
   eiaIncludesFisheryImpact : FactStatus
   involvesGermplasmReserve : FactStatus
   hasReserveSpecialReport : FactStatus
   envDeptConsultedFisheries : FactStatus
+  eiaRequiresFishProtectionFacilities : FactStatus
   simultaneousDesign : FactStatus
   simultaneousConstruction : FactStatus
   simultaneousOperation : FactStatus
+  eiaRequiresOtherProtectionMeasures : FactStatus
+  otherProtectionMeasuresImplemented : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art47Model : LegalModel (Art47EngineeringFacts → FactStatus) :=
@@ -706,31 +730,97 @@ theorem art46_lawful_capture_iff (f : Art46CaptureFacts) (p : Art46SpecialPurpos
      supporting :=
        [⟨art30ListedQuotaClasses.reading.source.atPosition (.ordinary 47) "2"
           "建设单位应当按照经批准的生态环境影响评价文件要求，建造过鱼设施或者采取其他渔业资源保护措施。相关渔业资源保护设施应当与工程建设项目的主体工程同时设计、同时施工、同时投入使用。",
-          .relatedProvision, "第47条第2款渔业资源保护设施“三同时”要求。"⟩]
+          .relatedProvision, "第47条第2款按批准环评要求落实过鱼设施（“三同时”）或其他渔业资源保护措施。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "重要渔业水域建闸筑坝航道港口工程须同时满足环评含渔业影响、涉保护区编专题论证、环评审查征求同级渔业部门意见及过鱼等保护设施“同时设计、同时施工、同时投入使用”。"
-     scopeNote := "未落实保护设施及措施的罚则见第79条第2、3款。"
-     externalFacts := ["工程位置、环评内容、是否涉及保护区、专题论证报告、部门征求意见及三同时落实情况。"] },
+     conclusion := "重要渔业水域建闸筑坝航道港口工程须满足环评含渔业影响、涉保护区编专题论证、环评审查征求同级渔业部门意见，并按经批准的环评文件要求分别落实过鱼等保护设施（仅在要求建造设施时核验与主体工程“同时设计、同时施工、同时投入使用”）及其他渔业资源保护措施。"
+     scopeNote := "“三同时”仅适用于经批准环评文件要求建造相关渔业资源保护设施的项目；仅要求采取避开繁殖期施工等非设施保护措施的项目，依其他保护措施落实情况判定，不强制核验设施“三同时”。未落实保护设施或措施的罚则见第79条第2、3款。"
+     externalFacts := ["工程是否位于重要渔业水域、环评内容、是否涉及保护区、专题论证报告、部门征求意见、批准环评文件对保护设施及其他保护措施的要求、设施“三同时”及其他措施落实情况。"] },
    fun f =>
+     let facilitiesOk :=
+       f.eiaRequiresFishProtectionFacilities.not.or
+         (FactStatus.all [f.simultaneousDesign, f.simultaneousConstruction, f.simultaneousOperation])
+     let otherMeasuresOk :=
+       f.eiaRequiresOtherProtectionMeasures.not.or f.otherProtectionMeasuresImplemented
      f.inImportantFisheryWaters.not.or
        (FactStatus.all
          [f.eiaIncludesFisheryImpact,
           f.involvesGermplasmReserve.not.or f.hasReserveSpecialReport,
           f.envDeptConsultedFisheries,
-          f.simultaneousDesign, f.simultaneousConstruction, f.simultaneousOperation])⟩
+          facilitiesOk,
+          otherMeasuresOk])⟩
 
-theorem art47_three_simultaneities_and_reserve_report_iff (f : Art47EngineeringFacts)
-    (hImp : f.inImportantFisheryWaters = .established) (hRes : f.involvesGermplasmReserve = .established) :
-    art47Model.expected f = .established ↔
-      f.eiaIncludesFisheryImpact = .established ∧ f.hasReserveSpecialReport = .established ∧
-      f.envDeptConsultedFisheries = .established ∧ f.simultaneousDesign = .established ∧
-      f.simultaneousConstruction = .established ∧ f.simultaneousOperation = .established := by
-  change f.inImportantFisheryWaters.not.or (FactStatus.all
-    [f.eiaIncludesFisheryImpact, f.involvesGermplasmReserve.not.or f.hasReserveSpecialReport,
-     f.envDeptConsultedFisheries, f.simultaneousDesign, f.simultaneousConstruction, f.simultaneousOperation]) = .established ↔ _
-  rw [hImp, hRes]
-  have h0 (x : FactStatus) : FactStatus.negated.or x = x := by cases x <;> rfl
-  simp only [FactStatus.not, h0, FactStatus.all, FactStatus.and_eq_established_iff, and_true]
+theorem art47_three_simultaneities_and_reserve_report_iff (f : Art47EngineeringFacts) :
+    (art47Model.expected f = .established ↔
+      f.inImportantFisheryWaters = .negated ∨
+        (f.eiaIncludesFisheryImpact = .established ∧
+         (f.involvesGermplasmReserve = .negated ∨ f.hasReserveSpecialReport = .established) ∧
+         f.envDeptConsultedFisheries = .established ∧
+         (f.eiaRequiresFishProtectionFacilities = .negated ∨
+           (f.simultaneousDesign = .established ∧
+            f.simultaneousConstruction = .established ∧
+            f.simultaneousOperation = .established)) ∧
+         (f.eiaRequiresOtherProtectionMeasures = .negated ∨
+           f.otherProtectionMeasuresImplemented = .established))) ∧
+    (art47Model.expected f = .negated ↔
+      f.inImportantFisheryWaters = .established ∧
+        (f.eiaIncludesFisheryImpact = .negated ∨
+         (f.involvesGermplasmReserve = .established ∧ f.hasReserveSpecialReport = .negated) ∨
+         f.envDeptConsultedFisheries = .negated ∨
+         (f.eiaRequiresFishProtectionFacilities = .established ∧
+           (f.simultaneousDesign = .negated ∨
+            f.simultaneousConstruction = .negated ∨
+            f.simultaneousOperation = .negated)) ∨
+         (f.eiaRequiresOtherProtectionMeasures = .established ∧
+           f.otherProtectionMeasuresImplemented = .negated))) := by
+  have hImpEst : ∀ p q : FactStatus, p.not.or q = .established ↔ p = .negated ∨ q = .established := by
+    intro p q; cases p <;> cases q <;> decide
+  have hImpNeg : ∀ p q : FactStatus, p.not.or q = .negated ↔ p = .established ∧ q = .negated := by
+    intro p q; cases p <;> cases q <;> decide
+  have hAndNeg : ∀ p q : FactStatus, p.and q = .negated ↔ p = .negated ∨ q = .negated := by
+    intro p q; cases p <;> cases q <;> decide
+  constructor
+  · change f.inImportantFisheryWaters.not.or
+      (FactStatus.all
+        [f.eiaIncludesFisheryImpact,
+         f.involvesGermplasmReserve.not.or f.hasReserveSpecialReport,
+         f.envDeptConsultedFisheries,
+         f.eiaRequiresFishProtectionFacilities.not.or
+           (FactStatus.all [f.simultaneousDesign, f.simultaneousConstruction, f.simultaneousOperation]),
+         f.eiaRequiresOtherProtectionMeasures.not.or f.otherProtectionMeasuresImplemented]) = .established ↔ _
+    simp only [hImpEst, FactStatus.all, FactStatus.and_eq_established_iff, and_true]
+  · change f.inImportantFisheryWaters.not.or
+      (FactStatus.all
+        [f.eiaIncludesFisheryImpact,
+         f.involvesGermplasmReserve.not.or f.hasReserveSpecialReport,
+         f.envDeptConsultedFisheries,
+         f.eiaRequiresFishProtectionFacilities.not.or
+           (FactStatus.all [f.simultaneousDesign, f.simultaneousConstruction, f.simultaneousOperation]),
+         f.eiaRequiresOtherProtectionMeasures.not.or f.otherProtectionMeasuresImplemented]) = .negated ↔ _
+    simp only [hImpNeg, FactStatus.all, hAndNeg, or_false, reduceCtorEq]
+
+/-- 第47条第2款三类批准环评保护路径对照定理：
+1. 仅要求非设施其他保护措施（如避开繁殖期施工）时，无需设施“三同时”，已落实为 `.established`、未落实为 `.negated`；
+2. 仅要求建造保护设施时，无需其他措施，三同时齐备为 `.established`、任缺一项为 `.negated`；
+3. 设施与其他保护措施并存时，两者均落实方为 `.established`，单缺任一路径均为 `.negated`。 -/
+theorem art47_protection_regimes_contrasts :
+    -- 仅其他保护措施：已落实 vs 未落实（均无设施“三同时”）
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .negated, .negated, .negated, .negated, .established, .established⟩ = .established ∧
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .negated, .negated, .negated, .negated, .established, .negated⟩ = .negated ∧
+    -- 仅要求保护设施：三同时齐备 vs 缺同步投用（均无其他措施）
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .established, .established, .established, .established, .negated, .negated⟩ = .established ∧
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .established, .established, .established, .negated, .negated, .negated⟩ = .negated ∧
+    -- 两者并存：齐备 vs 缺其他措施 vs 缺同步施工
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .established, .established, .established, .established, .established, .established⟩ = .established ∧
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .established, .established, .established, .established, .established, .negated⟩ = .negated ∧
+    art47Model.expected ⟨.established, .established, .established, .established, .established,
+      .established, .established, .negated, .established, .established, .established⟩ = .negated :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 第48条：最低水位线确定与确保防洪供水安全前提下的生态调度。 -/
 @[legal_model] def art48EcologicalDispatchModel :
@@ -832,4 +922,4 @@ theorem art52_accidental_catch_duty_iff (u r rep : FactStatus) :
   change FactStatus.established.not.or (r.and rep) = .established ↔ _
   cases r <;> cases rep <;> decide
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesQuotaAndCapture
+end CnLaw.Semantics.Ecology.Fisheries.FisheriesQuotaAndCapture

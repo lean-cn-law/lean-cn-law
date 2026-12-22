@@ -32,7 +32,7 @@ import CnLaw.Kernel.TemporalValidity
 - 金额统一以整数“分”（`Nat`，1元 = 100分）表示；自然年期限全部经由 `CnLaw.TimePeriod.computePeriodEnd` 精确计算。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesGovernanceAndAquaculture
+namespace CnLaw.Semantics.Ecology.Fisheries.FisheriesGovernanceAndAquaculture
 open CnLaw CnLaw.Organization CnLaw.TimePeriod CnLaw.TemporalValidity
 
 /-! ## 第一部分：总则、适用范围、分级监管与附则定义（第1—14、87—90条） -/
@@ -456,12 +456,14 @@ theorem art12_coop_iff (e g : FactStatus) :
      FactStatus.all [approved, compliesDomestic, hasTreaty.not.or compliesTreaty]⟩
 
 theorem art13_foreign_entry_iff (a d ht ct : FactStatus) :
-    art13ForeignEntryModel.expected a d ht ct = .established ↔
-      a = .established ∧ d = .established ∧ (ht = .negated ∨ ct = .established) := by
-  change FactStatus.all [a, d, ht.not.or ct] = .established ↔ _
-  have hor : ht.not.or ct = .established ↔ ht = .negated ∨ ct = .established := by
-    cases ht <;> cases ct <;> decide
-  simp only [FactStatus.all, FactStatus.and_eq_established_iff, and_true, hor]
+    (art13ForeignEntryModel.expected a d ht ct = .established ↔
+      a = .established ∧ d = .established ∧ (ht = .negated ∨ ct = .established)) ∧
+    (art13ForeignEntryModel.expected a d ht ct = .negated ↔
+      a = .negated ∨ d = .negated ∨ (ht = .established ∧ ct = .negated)) ∧
+    (art13ForeignEntryModel.expected a d ht ct = .undetermined ↔
+      ¬ (a = .established ∧ d = .established ∧ (ht = .negated ∨ ct = .established)) ∧
+      ¬ (a = .negated ∨ d = .negated ∨ (ht = .established ∧ ct = .negated))) := by
+  cases a <;> cases d <;> cases ht <;> cases ct <;> decide
 
 @[legal_model] def art14AwardModel : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art1Purposes.reading.source.atPosition (.ordinary 14) "1"
@@ -1064,28 +1066,47 @@ theorem art65_leap_year_and_fine_boundary :
           .relatedProvision, "第66条第2款台账记录罚则。"⟩,
         ⟨art28ObligatedActors.reading.source, .relatedProvision, "第28条台账义务主体范围。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "第1款仅以“水产苗种价值一倍以上十倍以下”为罚款幅度且未设无苗种或低值兜底定额；第2款仅适用于苗种生产者与养殖单位，逾期不改正处200000至2000000分必处罚款。"
-     scopeNote := "第1款当涉案水产苗种价值无法核定或为零（如尚未育出成品苗种或已灭失无残值）时，法定倍数区间塌缩至[0, 0]，揭示缺乏定额兜底之立法技术边界，交由法学复核。"
-     assumptions := ["金额以整数分（Nat）精确计算，“以上”“以下”含本数。"] },
+     conclusion := "第1款仅以“水产苗种价值一倍以上十倍以下”为罚款幅度且未设已核定零值或低值情形下的兜底定额；第2款仅适用于苗种生产者与养殖单位，逾期不改正处200000至2000000分必处罚款。"
+     scopeNote := "第1款金额入口仅接收已核定的涉案水产苗种价值（Nat 整数分）；价值尚未核定或无法核定时暂不进入本金额区间判断，不得径行折算为零值。仅在涉案水产苗种经核定价值确为零（如尚未育出成品苗种或已灭失无残值）时，法定一倍至十倍区间塌缩至[0, 0]，揭示缺乏定额兜底之立法技术边界，交由法学复核。"
+     assumptions := ["金额以整数分（Nat）精确计算，“以上”“以下”含本数；第1款输入仅限已核定苗种价值，未核值不进入该倍数区间判定。"] },
    fun unlicensedSeedling unapprovedVariety seedlingValueFen p1FineFen actor p2Overdue p2FineFen =>
      let p1Hit := unlicensedSeedling.or unapprovedVariety
      let p2Subject := FactStatus.ofBool (art28ObligatedActors.expected.contains actor)
      ((p1Hit, art66p1FineAdmissibleFen seedlingValueFen p1FineFen),
       (p2Subject.and p2Overdue, art66p2FineAdmissibleFen p2FineFen))⟩
 
-/-- 反隐藏零值塌缩与主体边界定理（第66条）：
-1. 第1款当涉案水产苗种价值为 `0` 分时，任意正数罚款（`f > 0`）均超出“价值十倍以下”法定上限，无定额兜底；
-2. 第2款对个人养殖户不触发罚款，且合法必处罚款严格落在 `[200_000, 2_000_000]` 分闭区间。 -/
-theorem art66_zero_value_collapse_and_p2_bounds (f : Nat) (hPos : 0 < f) :
-    (art66Model.expected .established .negated 0 f .aquacultureUnit .negated 200_000).1.2 = false ∧
-    (art66Model.expected .negated .negated 0 0 .individualAquacultureFarmer .established 500_000).2.1 = .negated ∧
-    (art66Model.expected .negated .negated 0 0 .aquacultureUnit .established 199_999).2.2 = false ∧
-    (art66Model.expected .negated .negated 0 0 .aquacultureUnit .established 200_000).2.2 = true ∧
-    (art66Model.expected .negated .negated 0 0 .aquacultureUnit .established 2_000_000).2.2 = true ∧
-    (art66Model.expected .negated .negated 0 0 .aquacultureUnit .established 2_000_001).2.2 = false := by
-  refine ⟨?_, rfl, rfl, rfl, rfl, rfl⟩
-  simp only [art66Model, art66p1FineAdmissibleFen, Nat.mul_zero, decide_eq_false_iff_not]
-  omega
+/-- 反隐藏零值塌缩与主体及罚款全称边界定理（第66条）：
+1. 第1款对任意已核定苗种价值精确刻画 `[sv, 10 * sv]` 分区间；仅当已核定苗种价值确为 `0` 分时，任意正数罚款（`0 < p1Fine`）均超出“价值十倍以下”法定上限，无定额兜底（未核定价值不进入此金额判定，不视作零值）；
+2. 第2款对任意主体与逾期状态三态锁定触发条件（仅苗种生产者与养殖单位触发，个人养殖户一律为 `.negated`），且对任意分值充要锁定 `[200_000, 2_000_000]` 分闭区间。 -/
+theorem art66_zero_value_collapse_and_p2_bounds
+    (u v : FactStatus) (sv p1Fine : Nat)
+    (actor : Art28RecordActor) (p2Overdue : FactStatus) (p2Fine : Nat) :
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).1.1 = .established ↔
+      u = .established ∨ v = .established) ∧
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).1.2 = true ↔
+      sv ≤ p1Fine ∧ p1Fine ≤ 10 * sv) ∧
+    (0 < p1Fine → (art66Model.expected u v 0 p1Fine actor p2Overdue p2Fine).1.2 = false) ∧
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).2.1 = .established ↔
+      (actor = .seedlingProducer ∨ actor = .aquacultureUnit) ∧ p2Overdue = .established) ∧
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).2.1 = .negated ↔
+      actor = .individualAquacultureFarmer ∨ p2Overdue = .negated) ∧
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).2.1 = .undetermined ↔
+      (actor = .seedlingProducer ∨ actor = .aquacultureUnit) ∧ p2Overdue = .undetermined) ∧
+    ((art66Model.expected u v sv p1Fine actor p2Overdue p2Fine).2.2 = true ↔
+      200_000 ≤ p2Fine ∧ p2Fine ≤ 2_000_000) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · cases u <;> cases v <;> simp [art66Model, FactStatus.or]
+  · simp [art66Model, art66p1FineAdmissibleFen]
+  · intro hPos
+    simp only [art66Model, art66p1FineAdmissibleFen, Nat.mul_zero, decide_eq_false_iff_not]
+    omega
+  · cases actor <;> cases p2Overdue <;>
+      simp [art66Model, art28ObligatedActors, FactStatus.ofBool, FactStatus.and]
+  · cases actor <;> cases p2Overdue <;>
+      simp [art66Model, art28ObligatedActors, FactStatus.ofBool, FactStatus.and]
+  · cases actor <;> cases p2Overdue <;>
+      simp [art66Model, art28ObligatedActors, FactStatus.ofBool, FactStatus.and]
+  · simp [art66Model, art66p2FineAdmissibleFen]
 
 /-- 第67条：养殖水生外来种、杂交种违法三档罚则（逾期未备案/无预案：正额至5万；逃逸风险普通档：5万至10万；严重后果档：10万至50万）。 -/
 @[legal_model, legal_non_action] inductive Art67PenaltyTier where
@@ -1148,4 +1169,4 @@ theorem art67_fine_tier_boundaries :
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
   intro t f; cases t <;> simp [art67Model, art67FineAdmissibleFen]
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesGovernanceAndAquaculture
+end CnLaw.Semantics.Ecology.Fisheries.FisheriesGovernanceAndAquaculture

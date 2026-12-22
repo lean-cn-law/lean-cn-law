@@ -26,7 +26,7 @@ import CnLaw.Kernel.TimePeriod
 - 所有金额统一以整数“分”（`Nat`，1元 = 100分）精确建模；自然月期间采用 `CnLaw.TimePeriod.computePeriodEnd` 精确计算。
 -/
 
-namespace CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesLiability
+namespace CnLaw.Semantics.Ecology.Fisheries.FisheriesLiability
 open CnLaw CnLaw.Organization CnLaw.TimePeriod
 
 /-! ## 第一部分：造船指标违法、无证/越证捕捞与许可证转让（第68—71条） -/
@@ -306,18 +306,34 @@ theorem art71_foreign_waters_tiers_iff (b s abr : FactStatus) (n : Nat) :
        p2DiscretionaryFineAdmissible := decide (p2FineFen = 0 ∨ (2_000_000 ≤ p2FineFen ∧ p2FineFen ≤ 20_000_000))
        p2OverdueVesselConfiscation := uninspectedLaunch.and overdueInspect }⟩
 
-/-- 反隐藏三合取边界定理（第72条第1款）：
-若船舶无证书、无船籍港但具备船名船号（`noName = .negated`），不触发第72条第1款强制没收船舶；
-第2款裁量罚款允许0分及 `[2_000_000, 20_000_000]` 分，排除1至1,999,999分。 -/
-theorem art72_three_no_strict_conjunction_and_p2_bounds (v f1 : Nat) :
-    (art72Model.expected .established .established .negated .established v f1 .negated .negated 0).p1MandatoryVesselConfiscation = .negated ∧
-    (art72Model.expected .established .established .established .established v f1 .negated .negated 0).p1MandatoryVesselConfiscation = .established ∧
-    (art72Model.expected .negated .negated .negated .negated 0 0 .established .negated 0).p2DiscretionaryFineAdmissible = true ∧
-    (art72Model.expected .negated .negated .negated .negated 0 0 .established .negated 1_999_999).p2DiscretionaryFineAdmissible = false ∧
-    (art72Model.expected .negated .negated .negated .negated 0 0 .established .negated 2_000_000).p2DiscretionaryFineAdmissible = true ∧
-    (art72Model.expected .negated .negated .negated .negated 0 0 .established .negated 20_000_000).p2DiscretionaryFineAdmissible = true ∧
-    (art72Model.expected .negated .negated .negated .negated 0 0 .established .negated 20_000_001).p2DiscretionaryFineAdmissible = false := by
-  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+/-- 反隐藏三合取全称边界与第2款独立罚则定理（第72条）：
+1. 第1款强制没收船舶严格充要等价于无证书、无船籍港、无船名船号与从事捕捞四项齐备（正否两支全称刻画），第1款裁量罚款充要等价于 `f1 ≤ 2 * v`；
+2. 第2款限期检验触发恒等于未检下水状态，裁量罚款对任意分值充要等价于不罚（`0`）或落入 `[2_000_000, 20_000_000]` 分闭区间；
+3. 第2款逾期可没收船舶独立按未检下水且逾期未检三态约束，与第1款三无强制没收互不混淆。 -/
+theorem art72_three_no_strict_conjunction_and_p2_bounds
+    (noCert noPort noName fishing : FactStatus) (v f1 : Nat)
+    (uninspected overdue : FactStatus) (f2 : Nat) :
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p1MandatoryVesselConfiscation = .established ↔
+      noCert = .established ∧ noPort = .established ∧ noName = .established ∧ fishing = .established) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p1MandatoryVesselConfiscation = .negated ↔
+      noCert = .negated ∨ noPort = .negated ∨ noName = .negated ∨ fishing = .negated) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p1DiscretionaryFineAdmissible = true ↔
+      f1 ≤ 2 * v) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p2CureAndFineTriggered = uninspected) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p2DiscretionaryFineAdmissible = true ↔
+      f2 = 0 ∨ (2_000_000 ≤ f2 ∧ f2 ≤ 20_000_000)) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p2OverdueVesselConfiscation = .established ↔
+      uninspected = .established ∧ overdue = .established) ∧
+    ((art72Model.expected noCert noPort noName fishing v f1 uninspected overdue f2).p2OverdueVesselConfiscation = .negated ↔
+      uninspected = .negated ∨ overdue = .negated) := by
+  refine ⟨?_, ?_, ?_, rfl, ?_, ?_, ?_⟩
+  · simp only [art72Model, FactStatus.all, FactStatus.and_eq_established_iff, and_true]
+  · cases noCert <;> cases noPort <;> cases noName <;> cases fishing <;>
+      simp [art72Model, FactStatus.all, FactStatus.and]
+  · simp [art72Model]
+  · simp [art72Model]
+  · exact FactStatus.and_eq_established_iff uninspected overdue
+  · cases uninspected <;> cases overdue <;> simp [art72Model, FactStatus.and]
 
 /-- 第73条三项事由：第1项制造销售禁用渔具无需“明知”，第2、3项辅助三无船或禁渔违章船均明文要求“明知”。 -/
 @[legal_model, legal_non_action] inductive Art73OffenseKind where
@@ -670,13 +686,30 @@ theorem art81_bounds_and_substitute_iff (r ov : FactStatus) :
      | .designatedIuuPortEntry =>
        ⟨true, decide (20_000_000 ≤ fineFen ∧ fineFen ≤ 200_000_000), false, inEezCoerced.and treatyBondProvided⟩⟩
 
-theorem art82_foreign_vessel_asymmetry_and_eez_bond (inEez bond : FactStatus) :
-    (art82Model.expected .unauthorizedWatersEntryOrdinary 0 inEez bond).fineRequired = false ∧
-    (art82Model.expected .unauthorizedWatersEntryEspeciallySerious 20_000_000 inEez bond).confiscateVessel = true ∧
-    (art82Model.expected .designatedIuuPortEntry 20_000_000 inEez bond).fineRequired = true ∧
-    (art82Model.expected .designatedIuuPortEntry 20_000_000 inEez bond).confiscateVessel = false ∧
-    ((art82Model.expected .unauthorizedWatersEntrySerious 20_000_000 inEez bond).eezBondReleaseEligible = .established ↔
-      inEez = .established ∧ bond = .established) :=
-  ⟨rfl, rfl, rfl, rfl, FactStatus.and_eq_established_iff inEez bond⟩
+theorem art82_foreign_vessel_asymmetry_and_eez_bond
+    (off : Art82ForeignOffense) (fineFen : Nat) (inEez bond : FactStatus) :
+    ((art82Model.expected off fineFen inEez bond).fineRequired =
+      match off with
+      | .unauthorizedWatersEntryOrdinary => false
+      | .unauthorizedWatersEntrySerious => true
+      | .unauthorizedWatersEntryEspeciallySerious => true
+      | .designatedIuuPortEntry => true) ∧
+    ((art82Model.expected off fineFen inEez bond).fineAdmissible = true ↔
+      match off with
+      | .unauthorizedWatersEntryOrdinary => fineFen = 0
+      | .unauthorizedWatersEntrySerious => 20_000_000 ≤ fineFen ∧ fineFen ≤ 200_000_000
+      | .unauthorizedWatersEntryEspeciallySerious => 20_000_000 ≤ fineFen ∧ fineFen ≤ 200_000_000
+      | .designatedIuuPortEntry => 20_000_000 ≤ fineFen ∧ fineFen ≤ 200_000_000) ∧
+    ((art82Model.expected off fineFen inEez bond).confiscateVessel =
+      match off with
+      | .unauthorizedWatersEntryEspeciallySerious => true
+      | _ => false) ∧
+    ((art82Model.expected off fineFen inEez bond).eezBondReleaseEligible = .established ↔
+      inEez = .established ∧ bond = .established) ∧
+    ((art82Model.expected off fineFen inEez bond).eezBondReleaseEligible = .negated ↔
+      inEez = .negated ∨ bond = .negated) := by
+  cases off <;>
+    refine ⟨rfl, by simp [art82Model], rfl, FactStatus.and_eq_established_iff inEez bond,
+      by cases inEez <;> cases bond <;> simp [art82Model, FactStatus.and]⟩
 
-end CnLaw.Semantics.Ecology.FisheriesAndIslandProtection.FisheriesLiability
+end CnLaw.Semantics.Ecology.Fisheries.FisheriesLiability
