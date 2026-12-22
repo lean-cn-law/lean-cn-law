@@ -242,9 +242,15 @@ def is_draft_reserved(pr: dict[str, Any]) -> list[str]:
     ]
     for cm in pr.get("comments", []):
         author = str(cm.get("author", ""))
-        if author.endswith("[bot]") or author in {"github-actions", "lean-cn-law-agent"}:
+        body = str(cm.get("body", ""))
+        if (
+            author.endswith("[bot]")
+            or author in {"github-actions", "lean-cn-law-agent"}
+            or STALE_DRAFT_REMINDER_MARKER in body
+            or "<!-- stale-draft-nudge" in body
+        ):
             continue
-        parts.append(str(cm.get("body", "")))
+        parts.append(body)
     haystack = "\n".join(parts).lower()
     return [kw for kw in DRAFT_RESERVATION_KEYWORDS if kw in haystack]
 
