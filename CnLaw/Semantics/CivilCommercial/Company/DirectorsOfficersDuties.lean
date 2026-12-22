@@ -2,7 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.CompanyLawPart2.ListedCompanyAndShareIssuance
+import CnLaw.Semantics.CivilCommercial.Company.ListedCompanyAndShareIssuance
 
 /-!
 # 《中华人民共和国公司法》第178至193条：董事、监事、高级管理人员的资格、信义义务与损害赔偿责任

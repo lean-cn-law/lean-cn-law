@@ -800,11 +800,16 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
 
 /-! ## 第210条：税后利润分配、法定公积金10%提取/50%封顶、先弥亏与库存股不分红 -/
 
-/-- 第210条利润分配与法定公积金提取事实输入（金额单位：分）。 -/
+/-- 第210条利润分配与法定公积金提取事实输入（金额单位：分）。
+计量时点约定：
+1. 若公司已在本次当年利润分配前按第214条等法定程序实际完成公积金补亏冲抵，推荐直接以冲抵后净值入参：`uncoveredPriorLossFen` 填剩余未弥补亏损净额（已全额冲抵则为 `0`），`existingStatutoryReserveFen` 填冲抵后现有法定公积金累计额；
+2. 若 `uncoveredPriorLossFen > 0` 为进入本次分配流程时尚未以当年利润弥补的账面以前年度亏损额，则须通过 `profitUsedToCoverLossFirstFen` 与独立核验字段 `otherLawfulLossOffsetFen`、`otherLawfulLossOffsetCompleted` 证明全部未弥补亏损确已实际弥补，不得仅凭账面 `existingStatutoryReserveFen ≥ uncoveredPriorLossFen` 推定亏损已经弥补；若同步动用法定公积金冲抵，`existingStatutoryReserveFen` 应以实际留存额核验第210条第1款50%封顶，不得重复计入已冲抵耗用部分。 -/
 @[legal_model] structure Art210ProfitDistributionFacts where
   registeredCapitalFen : Nat
   existingStatutoryReserveFen : Nat
   uncoveredPriorLossFen : Nat
+  otherLawfulLossOffsetFen : Nat
+  otherLawfulLossOffsetCompleted : FactStatus
   currentAfterTaxProfitFen : Nat
   profitUsedToCoverLossFirstFen : Nat
   extractedStatutoryReserveFen : Nat
@@ -820,20 +825,29 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
   decide (0 < registeredCapitalFen ∧ registeredCapitalFen ≤ 2 * existingStatutoryReserveFen)
 
 /-- 第210条利润分配全序合规三态判定（仅限当年税后利润来源口径，不含未显式建模的往年未分配利润余额）：
-1. 若存在未弥补亏损且现有法定公积金不足弥补，则须先用当年利润弥补亏损（至少用足 `min uncoveredProfit profit`）；
-2. 弥补亏损、提取法定公积金与提取任意公积金三项之和不得超过当年税后利润总额（以加法总和约束避免自然数减法截断，杜绝凭空补足）；
-3. 若法定公积金未达注册资本50%，则须从弥补亏损后的税后利润提取至少10%列入法定公积金（`profitAfterLoss ≤ 10 * extracted`）；
-4. 若提取任意公积金（`> 0`），须经股东会决议且在弥亏及法定公积金提取后仍有当期税后利润余额可支取；
-5. 剩余税后利润须遵循法定分配比例或全体股东约定/章程例外，且公司持有的本公司股份（库存股）不得分配利润。 -/
+1. 第210条第2款（法定公积金不足时的强制当年利润补亏路径）：若现有法定公积金不足以弥补 `uncoveredPriorLossFen`，则提取法定公积金前须先用当年利润弥补亏损（至少用足 `min uncoveredPriorLossFen currentAfterTaxProfitFen`）；当现有法定公积金不少于未弥补亏损时，第2款不强制限定必须走当年利润补亏路径，也不将第214条公积金补亏许可改为法定必用顺序；
+2. 第210条第4款（分红前亏损确已实际弥补的实质前提）：无论第2款是否触发，分配当年所余税后利润前均须证成 `uncoveredPriorLossFen` 已全部实际弥补——要么已由 `profitUsedToCoverLossFirstFen` 全额覆盖（含输入时已实际冲抵致 `uncoveredPriorLossFen = 0` 的情形），要么差额部分确已由 `otherLawfulLossOffsetFen` 覆盖且 `otherLawfulLossOffsetCompleted = .established`；仅有账面公积金余额而未实际冲抵（`otherLawfulLossOffsetFen` 不足或 `otherLawfulLossOffsetCompleted = .negated`）判不合规（`.negated`），实际冲抵状态未查明（`.undetermined`）保持 `.undetermined`；
+3. 弥补亏损、提取法定公积金与提取任意公积金三项之和不得超过当年税后利润总额（以加法总和约束避免自然数减法截断，杜绝凭空补足）；
+4. 若法定公积金未达注册资本50%，则须从弥补亏损后的税后利润提取至少10%列入法定公积金（`profitAfterLoss ≤ 10 * extracted`）；
+5. 若提取任意公积金（`> 0`），须经股东会决议且在弥亏及法定公积金提取后仍有当期税后利润余额可支取；
+6. 剩余税后利润须遵循法定分配比例或全体股东约定/章程例外，且公司持有的本公司股份（库存股）不得分配利润。 -/
 @[legal_model] def art210DistributionCompliant (f : Art210ProfitDistributionFacts) : FactStatus :=
   let needLossCover :=
     if f.existingStatutoryReserveFen < f.uncoveredPriorLossFen then
       min f.uncoveredPriorLossFen f.currentAfterTaxProfitFen
     else 0
-  let lossCoveredOk :=
+  let profitFirstLossCoverOk :=
     FactStatus.ofBool
       (decide (needLossCover ≤ f.profitUsedToCoverLossFirstFen ∧
                f.profitUsedToCoverLossFirstFen ≤ f.currentAfterTaxProfitFen))
+  let allPriorLossActuallyCoveredOk : FactStatus :=
+    if f.uncoveredPriorLossFen ≤ f.profitUsedToCoverLossFirstFen then
+      .established
+    else if f.uncoveredPriorLossFen ≤
+        f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen then
+      f.otherLawfulLossOffsetCompleted
+    else
+      .negated
   let profitAfterLoss := f.currentAfterTaxProfitFen - f.profitUsedToCoverLossFirstFen
   let statutoryExtractionOk :=
     FactStatus.ofBool
@@ -848,7 +862,8 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
       f.discretionaryReserveApprovedByShareholders
     else .established
   FactStatus.all
-    [lossCoveredOk,
+    [profitFirstLossCoverOk,
+     allPriorLossActuallyCoveredOk,
      statutoryExtractionOk,
      totalWithinCurrentProfitOk,
      discretionaryOk,
@@ -859,8 +874,8 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
   LegalModel.literal
     ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "1"⟩,
      "公司分配当年税后利润时，应当提取利润的百分之十列入公司法定公积金。公司法定公积金累计额为公司注册资本的百分之五十以上的，可以不再提取。"⟩
-    "利润分配须严格遵循“先补亏→提10%法定公积金（累计达注册资本50%可止）→可选股东会决议在剩余税后利润余额内提任意公积金→按实缴出资/持股比例或合法例外分配→库存股不得分红”的法定瀑布顺序。"
-    "全部金额采用整数分，10%与50%比例采用精确交叉相乘，并以总和约束（补亏+法定公积金+任意公积金 ≤ 当年税后利润）避免自然数减法截断；本模型适用域限定为以当年税后利润为唯一分配来源（若另有往年未分配利润等可动用余额须另行显式建模，不得凭空补足）；注意本条第1款50%封顶仅计“法定公积金”，区别于第225条第3款计“法定公积金和任意公积金”。"
+    "利润分配须严格遵循“先核验亏损实际弥补（法定公积金不足时须先用当年利润补亏；法定公积金充足时仍须证成未弥补亏损已由当年利润或经核实的其他合法途径实际冲抵，仅账面余额足够不足以推定已弥补）→提10%法定公积金（累计达注册资本50%可止）→可选股东会决议在剩余税后利润余额内提任意公积金→按实缴出资/持股比例或合法例外分配→库存股不得分红”的法定瀑布顺序。"
+    "全部金额采用整数分，10%与50%比例采用精确交叉相乘，并以总和约束（补亏+法定公积金+任意公积金 ≤ 当年税后利润）避免自然数减法截断；显式区分第210条第2款“法定公积金是否足以弥亏”与第210条第4款“亏损是否已实际弥补”——不因第214条允许以公积金补亏而将其转化为法定必用顺序，也不因账面存在足够公积金余额即推定亏损已经实际冲抵，冲抵状态待核时保持 `.undetermined`；本模型适用域限定为以当年税后利润为唯一分配来源（若另有往年未分配利润等可动用余额须另行显式建模，不得凭空补足）；注意本条第1款50%封顶仅计“法定公积金”，区别于第225条第3款计“法定公积金和任意公积金”。"
     art210DistributionCompliant
     (supporting :=
       [.related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "2"⟩,
@@ -871,7 +886,7 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
         "公司弥补亏损和提取公积金后所余税后利润，有限责任公司按照股东实缴的出资比例分配利润，全体股东约定不按照出资比例分配利润的除外；股份有限公司按照股东所持有的股份比例分配利润，公司章程另有规定的除外。"⟩ "第210条第4款。",
        .related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "5"⟩,
         "公司持有的本公司股份不得分配利润。"⟩ "第210条第5款。"])
-    (externalFacts := ["注册资本、既有法定公积金、以前年度亏损、当年税后利润（无未显式列明的其他可动用余额）、补亏与提取额及分配比例/库存股排除情况。"])
+    (externalFacts := ["注册资本、既有法定公积金、未弥补以前年度亏损及计量时点、非当年利润途径实际冲抵亏损额及完成核验状态、当年税后利润（无未显式列明的其他可动用余额）、当年利润补亏与公积金提取额及分配比例/库存股排除情况。"])
 
 theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
     let needLossCover :=
@@ -882,6 +897,9 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
     (art210DistributionCompliant f = .established ↔
       needLossCover ≤ f.profitUsedToCoverLossFirstFen ∧
       f.profitUsedToCoverLossFirstFen ≤ f.currentAfterTaxProfitFen ∧
+      (f.uncoveredPriorLossFen ≤ f.profitUsedToCoverLossFirstFen ∨
+        (f.uncoveredPriorLossFen ≤ f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen ∧
+         f.otherLawfulLossOffsetCompleted = .established)) ∧
       (art210StatutoryCapReached f.registeredCapitalFen f.existingStatutoryReserveFen = true ∨
        profitAfterLoss ≤ 10 * f.extractedStatutoryReserveFen) ∧
       f.profitUsedToCoverLossFirstFen + f.extractedStatutoryReserveFen +
@@ -893,6 +911,9 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
     (art210DistributionCompliant f = .negated ↔
       ¬ (needLossCover ≤ f.profitUsedToCoverLossFirstFen ∧
          f.profitUsedToCoverLossFirstFen ≤ f.currentAfterTaxProfitFen) ∨
+      (f.profitUsedToCoverLossFirstFen < f.uncoveredPriorLossFen ∧
+        (f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen < f.uncoveredPriorLossFen ∨
+         f.otherLawfulLossOffsetCompleted = .negated)) ∨
       ¬ (art210StatutoryCapReached f.registeredCapitalFen f.existingStatutoryReserveFen = true ∨
          profitAfterLoss ≤ 10 * f.extractedStatutoryReserveFen) ∨
       ¬ (f.profitUsedToCoverLossFirstFen + f.extractedStatutoryReserveFen +
@@ -903,25 +924,74 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
       f.treasurySharesExcludedFromDividend = .negated) := by
   intro needLossCover profitAfterLoss
   unfold art210DistributionCompliant
-  by_cases hd : 0 < f.extractedDiscretionaryReserveFen
-  · constructor
-    · simp only [hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons, List.not_mem_nil,
-        or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1, decide_eq_true_eq,
-        true_implies, and_assoc]
-      exact Iff.rfl
-    · simp only [hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons, List.not_mem_nil,
-        or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
-        decide_eq_false_iff_not, true_and]
-      exact Iff.rfl
-  · constructor
-    · simp only [hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons, List.not_mem_nil,
-        or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1, decide_eq_true_eq,
-        false_implies, true_and, and_assoc]
-      exact Iff.rfl
-    · simp only [hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons, List.not_mem_nil,
-        or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
-        decide_eq_false_iff_not, reduceCtorEq, false_and, false_or]
-      exact Iff.rfl
+  by_cases h1 : f.uncoveredPriorLossFen ≤ f.profitUsedToCoverLossFirstFen
+  · by_cases hd : 0 < f.extractedDiscretionaryReserveFen
+    · constructor
+      · simp only [h1, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+          List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+          decide_eq_true_eq, true_implies, true_or, true_and, and_assoc]
+        exact Iff.rfl
+      · have hnotlt : ¬ f.profitUsedToCoverLossFirstFen < f.uncoveredPriorLossFen :=
+          Nat.not_lt.mpr h1
+        simp only [h1, hd, hnotlt, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+          List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+          decide_eq_false_iff_not, reduceCtorEq, false_and, false_or, true_and]
+        exact Iff.rfl
+    · constructor
+      · simp only [h1, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+          List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+          decide_eq_true_eq, false_implies, true_or, true_and, and_assoc]
+        exact Iff.rfl
+      · have hnotlt : ¬ f.profitUsedToCoverLossFirstFen < f.uncoveredPriorLossFen :=
+          Nat.not_lt.mpr h1
+        simp only [h1, hd, hnotlt, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+          List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+          decide_eq_false_iff_not, reduceCtorEq, false_and, false_or]
+        exact Iff.rfl
+  · have hlt : f.profitUsedToCoverLossFirstFen < f.uncoveredPriorLossFen := Nat.lt_of_not_ge h1
+    by_cases h2 : f.uncoveredPriorLossFen ≤
+        f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen
+    · have hnotlt2 :
+          ¬ f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen <
+              f.uncoveredPriorLossFen :=
+        Nat.not_lt.mpr h2
+      by_cases hd : 0 < f.extractedDiscretionaryReserveFen
+      · constructor
+        · simp only [h1, h2, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+            List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+            decide_eq_true_eq, true_implies, true_and, false_or, and_assoc]
+          exact Iff.rfl
+        · simp only [h1, h2, hlt, hnotlt2, hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+            List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+            decide_eq_false_iff_not, true_and, false_or]
+          exact Iff.rfl
+      · constructor
+        · simp only [h1, h2, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+            List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+            decide_eq_true_eq, false_implies, true_and, false_or, and_assoc]
+          exact Iff.rfl
+        · simp only [h1, h2, hlt, hnotlt2, hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+            List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+            decide_eq_false_iff_not, reduceCtorEq, false_and, false_or, true_and]
+          exact Iff.rfl
+    · have hlt2 :
+          f.profitUsedToCoverLossFirstFen + f.otherLawfulLossOffsetFen < f.uncoveredPriorLossFen :=
+        Nat.lt_of_not_ge h2
+      by_cases hd : 0 < f.extractedDiscretionaryReserveFen
+      · constructor
+        · simp only [h1, h2, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+            List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+            decide_eq_true_eq, reduceCtorEq, false_and, and_false]
+        · simp only [h1, h2, hlt, hlt2, hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+            List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+            decide_eq_false_iff_not, true_or, or_true, true_and]
+      · constructor
+        · simp only [h1, h2, hd, ↓reduceIte, FactStatus.all_eq_established_iff, List.mem_cons,
+            List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, (fs_ofBool_iff _).1,
+            decide_eq_true_eq, reduceCtorEq, false_and, and_false]
+        · simp only [h1, h2, hlt, hlt2, hd, ↓reduceIte, fs_all_eq_negated_iff, List.mem_cons,
+            List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
+            decide_eq_false_iff_not, true_or, or_true, true_and]
 
 /-- 第210条第3款任意公积金余额上限边界见证（当年税后利润 100 万元、无亏损、法定提 10 万元，余 90 万元）：
 1. 股东会决议提 80 万元或恰好提满 90 万元（90,000,000 分）均合规（`.established`）；
@@ -933,6 +1003,8 @@ theorem art210_discretionary_reserve_balance_boundaries :
       { registeredCapitalFen := 1000000000
         existingStatutoryReserveFen := 0
         uncoveredPriorLossFen := 0
+        otherLawfulLossOffsetFen := 0
+        otherLawfulLossOffsetCompleted := .established
         currentAfterTaxProfitFen := 100000000
         profitUsedToCoverLossFirstFen := 0
         extractedStatutoryReserveFen := 10000000
@@ -947,6 +1019,40 @@ theorem art210_discretionary_reserve_balance_boundaries :
     art210DistributionCompliant (mk 90000000 .negated) = .negated ∧
     art210DistributionCompliant (mk 90000000 .undetermined) = .undetermined ∧
     art210DistributionCompliant (mk 90000001 .undetermined) = .negated := by
+  decide
+
+/-- 第210条第2、4款“账面公积金足以弥亏”与“亏损确已实际弥补”区分边界见证
+（当年税后利润 100 万元、注册资本 1000 万元、已有法定公积金 50 万元、任意提取 0、分配比例与库存股条件均满足）：
+1. 分配前已按程序以公积金弥补旧亏，输入时待弥亏为 0、另提法定 10 万元 → 成立（`.established`）；
+2. 账上仍有未弥补旧亏 20 万元，仅有 50 万元账面法定公积金余额但既未实际以公积金冲抵（`otherOffset = 0`）也未用当年利润补亏，仍提法定 10 万元 → 不合规（`.negated`，即便 `otherCompleted` 为 `.undetermined` 亦判 `.negated`）；
+3. 账上未弥补旧亏 20 万元，申报 20 万元其他途径冲抵但核查未实际实施（`otherCompleted = .negated`）→ 不合规（`.negated`）；
+4. 账上未弥补旧亏 20 万元，确已通过其他合法途径实际冲抵 20 万元（`otherCompleted = .established`）、另提法定 10 万元 → 成立（`.established`）；
+5. 账上未弥补旧亏 20 万元，申报其他途径冲抵 20 万元但实际冲抵状态待核（`otherCompleted = .undetermined`）→ 未决（`.undetermined`），不作肯定；
+6. 不将第214条公积金补亏许可改为法定必用顺序：虽有 50 万元账面法定公积金，公司仍可选择不动用公积金而直接用当年利润先补亏 20 万元，再按余利 80 万元提取 8 万元法定公积金 → 成立（`.established`）；
+7. 当年利润补亏 10 万元 + 经核实其他合法途径实际冲抵 10 万元 + 按余利 90 万元提取 9 万元法定公积金 → 成立（`.established`）。 -/
+theorem art210_actual_loss_offset_boundaries :
+    let mk (uncoveredFen otherOffsetFen profitLossFen statExtFen : Nat)
+        (otherCompleted : FactStatus) : Art210ProfitDistributionFacts :=
+      { registeredCapitalFen := 1000000000
+        existingStatutoryReserveFen := 50000000
+        uncoveredPriorLossFen := uncoveredFen
+        otherLawfulLossOffsetFen := otherOffsetFen
+        otherLawfulLossOffsetCompleted := otherCompleted
+        currentAfterTaxProfitFen := 100000000
+        profitUsedToCoverLossFirstFen := profitLossFen
+        extractedStatutoryReserveFen := statExtFen
+        discretionaryReserveApprovedByShareholders := .established
+        extractedDiscretionaryReserveFen := 0
+        followsStatutoryOrExceptionDistributionRatio := .established
+        treasurySharesExcludedFromDividend := .established }
+    art210DistributionCompliant (mk 0 0 0 10000000 .negated) = .established ∧
+    art210DistributionCompliant (mk 20000000 0 0 10000000 .negated) = .negated ∧
+    art210DistributionCompliant (mk 20000000 0 0 10000000 .undetermined) = .negated ∧
+    art210DistributionCompliant (mk 20000000 20000000 0 10000000 .negated) = .negated ∧
+    art210DistributionCompliant (mk 20000000 20000000 0 10000000 .established) = .established ∧
+    art210DistributionCompliant (mk 20000000 20000000 0 10000000 .undetermined) = .undetermined ∧
+    art210DistributionCompliant (mk 20000000 0 20000000 8000000 .negated) = .established ∧
+    art210DistributionCompliant (mk 20000000 10000000 10000000 9000000 .established) = .established := by
   decide
 
 /-! ## 第211条：违法分配利润退还义务与股东及董监高赔偿责任 -/

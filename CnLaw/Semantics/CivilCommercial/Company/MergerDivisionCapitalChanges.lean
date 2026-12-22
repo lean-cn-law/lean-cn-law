@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.CivilCommercial.CompanyLawPart2.CorporateBondsAndFinance
+import CnLaw.Semantics.CivilCommercial.Company.CorporateBondsAndFinance
 
 /-!
 # 《中华人民共和国公司法》第218至223条、第225至228条：公司合并、分立、增资与简易减资
