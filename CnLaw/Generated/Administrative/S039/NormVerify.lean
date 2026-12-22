@@ -13,6 +13,16 @@ def NormSemanticsPilot.snapshot_cn_04_039 : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_039 CnLawNational.S.Administrative.S039.statute "2021-08-20"
 #guard CnLawNational.S.Administrative.S039.sha256 == "bffdabc930d0fd9e3ecab4f5d17677d8923b3fc82235cf45df29be6af9a2fcb5"
 
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",9,0,"1","国务院"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,3]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",9,0,"1","国务院编制人口发展规划，并将其纳入国民经济和社会发展计划。"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,3]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",9,0,"2","县级以上地方各级人民政府"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",9,0,"2","县级以上地方各级人民政府根据全国人口发展规划以及上一级人民政府人口发展规划，结合当地实际情况编制本行政区域的人口发展规划，并将其纳入国民经济和社会发展计划。"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",11,0,"1","人口与计划生育实施方案应当规定调控人口数量，提高人口素质，推动实现适度生育水平，优化人口结构，加强母婴保健和婴幼儿照护服务，促进家庭发展的措施。"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[15,21],[22,28],[29,39],[40,46],[49,53],[54,61],[62,68]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",18,0,"1","国家提倡适龄婚育、优生优育。一对夫妻可以生育三个子女。"],"owners":["CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport"],"spans":[[0,27]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",18,0,"2","具体办法由省、自治区、直辖市人民代表大会或者其常务委员会规定。"],"owners":["CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport"],"spans":[[0,31]],"unmappedClauses":[]}
@@ -52,6 +62,16 @@ def NormSemanticsPilot.snapshot_cn_04_039 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",32,0,"1","独生子女发生意外伤残、死亡的"],"owners":["CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport"],"spans":[[6,10],[11,13]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",32,0,"1","获得《独生子女父母光荣证》的夫妻，独生子女发生意外伤残、死亡的，按照规定获得扶助。"],"owners":["CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",37,0,"1","医疗卫生机构应当针对育龄人群开展优生优育知识宣传教育，对育龄妇女开展围孕期、孕产期保健服务，承担计划生育、优生优育、生殖保健的咨询、指导和技术服务，规范开展不孕不育症诊疗。"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[48,52],[53,57],[58,62],[63,65],[66,68],[69,73]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",37,0,"1","咨询、指导和技术服务"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,2],[3,5],[6,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",37,0,"1","计划生育、优生优育、生殖保健"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,4],[5,9],[10,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",38,0,"1","安全、有效、适宜"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[0,2],[3,5],[6,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",38,0,"1","计划生育技术服务人员应当指导实行计划生育的公民选择安全、有效、适宜的避孕措施。"],"owners":["CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare"],"spans":[[25,27],[28,30],[31,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_039","2021-08-20",39,0,"1","严禁利用超声技术和其他技术手段进行非医学需要的胎儿性别鉴定；严禁非医学需要的选择性别的人工终止妊娠。"],"owners":["CnLaw.Semantics.Administrative.PopulationFamilyPlanning.Sanctions"],"spans":[[0,50]],"unmappedClauses":[]}
 

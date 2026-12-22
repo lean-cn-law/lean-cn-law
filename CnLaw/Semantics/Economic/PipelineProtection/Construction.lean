@@ -848,13 +848,13 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "明确第30条五米保护带内禁止危害管道安全行为的统领范围。"
     "上游规范抽取记录仅分项录出（一）至（三），本项补齐统领句映射。" [.art30Intro]
 @[legal_model] def art30IntroMapping :=
-  art30IntroScope.mapSingle "在管道线路中心线两侧各五米地域范围内，禁止下列危害管道安全的行为："
+  art30IntroScope.mapSingleExplicit "在管道线路中心线两侧各五米地域范围内，禁止下列危害管道安全的行为：" [.art30Intro]
 
 @[legal_model] def art30Item1Scope : LegalModel (List PipelineNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 30 "1.1" "（一）种植乔木、灌木、藤类、芦苇、竹子或者其他根系深达管道埋设部位可能损坏管道防腐层的深根植物；")
     "禁止在管道中心线两侧各五米内种植深根植物。" "限第30条第（一）项。" [.art30Item1]
 @[legal_model] def art30Item1Mapping :=
-  art30Item1Scope.mapSingle "（一）种植乔木、灌木、藤类、芦苇、竹子或者其他根系深达管道埋设部位可能损坏管道防腐层的深根植物；"
+  art30Item1Scope.mapSingleExplicit "（一）种植乔木、灌木、藤类、芦苇、竹子或者其他根系深达管道埋设部位可能损坏管道防腐层的深根植物；" [.art30Item1]
 @[norm_projection] def art30Item1Projection :=
   art30Item1Mapping.statement .prohibition "任何单位、个人"
     (decode := art30Item1Mapping.decodeExact
@@ -866,7 +866,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 30 "1.2" "（二）取土、采石、用火、堆放重物、排放腐蚀性物质、使用机械工具进行挖掘施工；")
     "禁止在管道中心线两侧各五米内取土、采石、用火等行为。" "限第30条第（二）项。" [.art30Item2]
 @[legal_model] def art30Item2Mapping :=
-  art30Item2Scope.mapSingle "（二）取土、采石、用火、堆放重物、排放腐蚀性物质、使用机械工具进行挖掘施工；"
+  art30Item2Scope.mapSingleExplicit "（二）取土、采石、用火、堆放重物、排放腐蚀性物质、使用机械工具进行挖掘施工；" [.art30Item2]
 @[norm_projection] def art30Item2Projection :=
   art30Item2Mapping.statement .prohibition "任何单位、个人"
     (decode := art30Item2Mapping.decodeExact
@@ -878,7 +878,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 30 "1.3" "（三）挖塘、修渠、修晒场、修建水产养殖场、建温室、建家畜棚圈、建房以及修建其他建筑物、构筑物。")
     "禁止在管道中心线两侧各五米内挖塘、修渠、建房等行为。" "限第30条第（三）项。" [.art30Item3]
 @[legal_model] def art30Item3Mapping :=
-  art30Item3Scope.mapSingle "（三）挖塘、修渠、修晒场、修建水产养殖场、建温室、建家畜棚圈、建房以及修建其他建筑物、构筑物。"
+  art30Item3Scope.mapSingleExplicit "（三）挖塘、修渠、修晒场、修建水产养殖场、建温室、建家畜棚圈、建房以及修建其他建筑物、构筑物。" [.art30Item3]
 @[norm_projection] def art30Item3Projection :=
   art30Item3Mapping.statement .prohibition "任何单位、个人"
     (decode := art30Item3Mapping.decodeExact
@@ -892,7 +892,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "上游规范抽取记录在冒号处截断，第（一）（二）项已由 crowdedMapping 与 hazardousMapping 完整映射。"
     [.art31p1Distance]
 @[legal_model] def art31p1DistanceMapping :=
-  art31p1DistanceScope.mapSingle "在管道线路中心线两侧和本法第五十八条第一项所列管道附属设施周边修建下列建筑物、构筑物的，建筑物、构筑物与管道线路和管道附属设施的距离应当符合国家技术规范的强制性要求："
+  art31p1DistanceScope.mapSingleExplicit "在管道线路中心线两侧和本法第五十八条第一项所列管道附属设施周边修建下列建筑物、构筑物的，建筑物、构筑物与管道线路和管道附属设施的距离应当符合国家技术规范的强制性要求："
+  [.art31p1Distance]
 @[norm_projection] def art31p1DistanceProjection :=
   art31p1DistanceMapping.statement .duty "建设单位"
     (decode := art31p1DistanceMapping.decodeExact "建筑物、构筑物与管道线路和管道附属设施的距离应当符合国家技术规范的强制性要求" "在管道线路中心线两侧和本法第五十八条第一项所列管道附属设施周边修建下列建筑物、构筑物的，建筑物、构筑物与管道线路和管道附属设施的距离应当符合国家技术规范的强制性要求：")
@@ -902,7 +903,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 31 "2" "前款规定的国家技术规范的强制性要求，应当按照保障管道及建筑物、构筑物安全和节约用地的原则确定。")
     "强制性距离技术规范按保障安全和节约用地原则确定。" "限第31条第2款。" [.art31p2Principle]
 @[legal_model] def art31p2PrincipleMapping :=
-  art31p2PrincipleScope.mapSingle "前款规定的国家技术规范的强制性要求，应当按照保障管道及建筑物、构筑物安全和节约用地的原则确定。"
+  art31p2PrincipleScope.mapSingleExplicit "前款规定的国家技术规范的强制性要求，应当按照保障管道及建筑物、构筑物安全和节约用地的原则确定。" [.art31p2Principle]
 @[norm_projection] def art31p2PrincipleProjection :=
   art31p2PrincipleMapping.statement .other "国家有关部门"
     (decode := art31p2PrincipleMapping.decodeExact
@@ -914,7 +915,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "穿越河流管道中心线两侧各五百米内原则禁止抛锚挖砂等行为，但防洪通航养护疏浚除外。"
     "限第32条第1款。" [.art32p1RiverBan]
 @[legal_model] def art32p1RiverBanMapping :=
-  art32p1RiverBanScope.mapSingle "在穿越河流的管道线路中心线两侧各五百米地域范围内，禁止抛锚、拖锚、挖砂、挖泥、采石、水下爆破。但是，在保障管道安全的条件下，为防洪和航道通畅而进行的养护疏浚作业除外。"
+  art32p1RiverBanScope.mapSingleExplicit "在穿越河流的管道线路中心线两侧各五百米地域范围内，禁止抛锚、拖锚、挖砂、挖泥、采石、水下爆破。但是，在保障管道安全的条件下，为防洪和航道通畅而进行的养护疏浚作业除外。"
+  [.art32p1RiverBan]
 @[norm_projection] def art32p1RiverBanProjection :=
   art32p1RiverBanMapping.statement .prohibition "任何单位、个人"
     (decode := art32p1RiverBanMapping.decodeExact
@@ -928,7 +930,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "管道专用隧道中心线两侧各一千米内原则禁止采石、采矿、爆破。"
     "限第33条第1款。" [.art33p1TunnelBan]
 @[legal_model] def art33p1TunnelBanMapping :=
-  art33p1TunnelBanScope.mapSingle "在管道专用隧道中心线两侧各一千米地域范围内，除本条第二款规定的情形外，禁止采石、采矿、爆破。"
+  art33p1TunnelBanScope.mapSingleExplicit "在管道专用隧道中心线两侧各一千米地域范围内，除本条第二款规定的情形外，禁止采石、采矿、爆破。" [.art33p1TunnelBan]
 @[norm_projection] def art33p1TunnelBanProjection :=
   art33p1TunnelBanMapping.statement .prohibition "任何单位、个人"
     (decode := art33p1TunnelBanMapping.decodeExact
@@ -942,7 +944,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "专用隧道保护带内因公共工程确需采石爆破的须经县级主管部门批准并采取安全防护。"
     "限第33条第2款。" [.art33p2PublicProject]
 @[legal_model] def art33p2PublicProjectMapping :=
-  art33p2PublicProjectScope.mapSingle "在前款规定的地域范围内，因修建铁路、公路、水利工程等公共工程，确需实施采石、爆破作业的，应当经管道所在地县级人民政府主管管道保护工作的部门批准，并采取必要的安全防护措施，方可实施。"
+  art33p2PublicProjectScope.mapSingleExplicit "在前款规定的地域范围内，因修建铁路、公路、水利工程等公共工程，确需实施采石、爆破作业的，应当经管道所在地县级人民政府主管管道保护工作的部门批准，并采取必要的安全防护措施，方可实施。"
+  [.art33p2PublicProject]
 @[norm_projection] def art33p2PublicProjectProjection :=
   art33p2PublicProjectMapping.statement .procedure "施工单位"
     (decode := art33p2PublicProjectMapping.decodeExact
@@ -957,7 +960,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "上游规范抽取记录在冒号处截断，第（一）至（三）项已由 crossingMapping、nearWorksMapping、wideWorksMapping 映射。"
     [.art35p1Apply]
 @[legal_model] def art35p1ApplyMapping :=
-  art35p1ApplyScope.mapSingle "进行下列施工作业，施工单位应当向管道所在地县级人民政府主管管道保护工作的部门提出申请："
+  art35p1ApplyScope.mapSingleExplicit "进行下列施工作业，施工单位应当向管道所在地县级人民政府主管管道保护工作的部门提出申请：" [.art35p1Apply]
 @[norm_projection] def art35p1ApplyProjection :=
   art35p1ApplyMapping.statement .procedure "施工单位"
     (decode := art35p1ApplyMapping.decodeExact "向管道所在地县级人民政府主管管道保护工作的部门提出申请" "进行下列施工作业，施工单位应当向管道所在地县级人民政府主管管道保护工作的部门提出申请：")
@@ -970,21 +973,24 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "补齐第35条第1款第（二）项地域范围前缀与全文映射。"
     "配合 nearWorksMapping 覆盖该项完整正文。" [.art35p1Item2Full]
 @[legal_model] def art35p1Item2FullMapping :=
-  art35p1Item2FullScope.mapSingle "在管道线路中心线两侧各五米至五十米和本法第五十八条第一项所列管道附属设施周边一百米地域范围内，新建、改建、扩建铁路、公路、河渠，架设电力线路，埋设地下电缆、光缆，设置安全接地体、避雷接地体；"
+  art35p1Item2FullScope.mapSingleExplicit "在管道线路中心线两侧各五米至五十米和本法第五十八条第一项所列管道附属设施周边一百米地域范围内，新建、改建、扩建铁路、公路、河渠，架设电力线路，埋设地下电缆、光缆，设置安全接地体、避雷接地体；"
+  [.art35p1Item2Full]
 
 @[legal_model] def art35p1Item3FullScope : LegalModel (List PipelineNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 35 "1.3" "在管道线路中心线两侧各二百米和本法第五十八条第一项所列管道附属设施周边五百米地域范围内，进行爆破、地震法勘探或者工程挖掘、工程钻探、采矿。")
     "补齐第35条第1款第（三）项地域范围前缀与全文映射。"
     "配合 wideWorksMapping 覆盖该项完整正文。" [.art35p1Item3Full]
 @[legal_model] def art35p1Item3FullMapping :=
-  art35p1Item3FullScope.mapSingle "在管道线路中心线两侧各二百米和本法第五十八条第一项所列管道附属设施周边五百米地域范围内，进行爆破、地震法勘探或者工程挖掘、工程钻探、采矿。"
+  art35p1Item3FullScope.mapSingleExplicit "在管道线路中心线两侧各二百米和本法第五十八条第一项所列管道附属设施周边五百米地域范围内，进行爆破、地震法勘探或者工程挖掘、工程钻探、采矿。"
+  [.art35p1Item3Full]
 
 @[legal_model] def art35p2ReviewScope : LegalModel (List PipelineNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 35 "2" "县级人民政府主管管道保护工作的部门接到申请后，应当组织施工单位与管道企业协商确定施工作业方案，并签订安全防护协议；协商不成的，主管管道保护工作的部门应当组织进行安全评审，作出是否批准作业的决定。")
     "县级主管部门接申请后组织协商签约，协商不成组织安全评审并作批准决定。"
     "限第35条第2款。" [.art35p2Review]
 @[legal_model] def art35p2ReviewMapping :=
-  art35p2ReviewScope.mapSingle "县级人民政府主管管道保护工作的部门接到申请后，应当组织施工单位与管道企业协商确定施工作业方案，并签订安全防护协议；协商不成的，主管管道保护工作的部门应当组织进行安全评审，作出是否批准作业的决定。"
+  art35p2ReviewScope.mapSingleExplicit "县级人民政府主管管道保护工作的部门接到申请后，应当组织施工单位与管道企业协商确定施工作业方案，并签订安全防护协议；协商不成的，主管管道保护工作的部门应当组织进行安全评审，作出是否批准作业的决定。"
+  [.art35p2Review]
 @[norm_projection] def art35p2ReviewProjection :=
   art35p2ReviewMapping.statement .procedure "县级人民政府主管管道保护工作的部门"
     (decode := art35p2ReviewMapping.decodeExact
@@ -998,7 +1004,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "上游规范抽取记录在冒号处截断，第（一）至（四）项已由 plansMapping、emergencyMapping、staffMapping、equipmentMapping 完整映射。"
     [.art36p1Conditions]
 @[legal_model] def art36p1ConditionsMapping :=
-  art36p1ConditionsScope.mapSingle "申请进行本法第三十三条第二款、第三十五条规定的施工作业，应当符合下列条件："
+  art36p1ConditionsScope.mapSingleExplicit "申请进行本法第三十三条第二款、第三十五条规定的施工作业，应当符合下列条件：" [.art36p1Conditions]
 @[norm_projection] def art36p1ConditionsProjection :=
   art36p1ConditionsMapping.statement .duty "申请进行本法第三十三条第二款、第三十五条规定的施工作业的单位"
     (decode := art36p1ConditionsMapping.decodeExact
@@ -1011,13 +1017,13 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "补齐第36条第1款第（一）项全文映射。"
     "配合 plansMapping 覆盖该项完整正文。" [.art36p1Item1Full]
 @[legal_model] def art36p1Item1FullMapping :=
-  art36p1Item1FullScope.mapSingle "具有符合管道安全和公共安全要求的施工作业方案；"
+  art36p1Item1FullScope.mapSingleExplicit "具有符合管道安全和公共安全要求的施工作业方案；" [.art36p1Item1Full]
 
 @[legal_model] def art37p1NoticeScope : LegalModel (List PipelineNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 37 "1" "进行本法第三十三条第二款、第三十五条规定的施工作业，应当在开工七日前书面通知管道企业。")
     "特定施工作业须在开工七日前书面通知管道企业。" "限第37条第1款首句。" [.art37p1Notice]
 @[legal_model] def art37p1NoticeMapping :=
-  art37p1NoticeScope.mapSingle "进行本法第三十三条第二款、第三十五条规定的施工作业，应当在开工七日前书面通知管道企业。"
+  art37p1NoticeScope.mapSingleExplicit "进行本法第三十三条第二款、第三十五条规定的施工作业，应当在开工七日前书面通知管道企业。" [.art37p1Notice]
 @[norm_projection] def art37p1NoticeProjection :=
   art37p1NoticeMapping.statement .duty "进行本法第三十三条第二款、第三十五条规定的施工作业的单位"
     (decode := art37p1NoticeMapping.decodeExact "在开工七日前书面通知管道企业" "进行本法第三十三条第二款、第三十五条规定的施工作业，应当在开工七日前书面通知管道企业。")
@@ -1028,7 +1034,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
   LegalModel.literal (.inEdition ⟨"cn_05_043", "2010-06-25"⟩ 37 "1" "管道企业应当指派专门人员到现场进行管道保护安全指导。")
     "管道企业须指派专门人员到现场安全指导。" "限第37条第1款末句。" [.art37p1Guidance]
 @[legal_model] def art37p1GuidanceMapping :=
-  art37p1GuidanceScope.mapSingle "管道企业应当指派专门人员到现场进行管道保护安全指导。"
+  art37p1GuidanceScope.mapSingleExplicit "管道企业应当指派专门人员到现场进行管道保护安全指导。" [.art37p1Guidance]
 @[norm_projection] def art37p1GuidanceProjection :=
   art37p1GuidanceMapping.statement .duty "管道企业"
     (decode := art37p1GuidanceMapping.decodeExact "指派专门人员到现场进行管道保护安全指导" "管道企业应当指派专门人员到现场进行管道保护安全指导。")
@@ -1054,6 +1060,14 @@ example : standardPrinciples.expected .established .established .negated = .nega
     [("法律没有规定的，由建设工程双方按照下列原则协商处理，并为对方提供必要的便利：", .art44p1Negotiate),
      ("（一）后开工的建设工程服从先开工或者已建成的建设工程；", .art44p1Item1),
      ("（二）同时开工的建设工程，后批准的建设工程服从先批准的建设工程。", .art44p1Item2)]
+
+theorem art44p1NegotiateMapping_decode_pinned :
+    art44p1NegotiateMapping.decode "法律没有规定的，由建设工程双方按照下列原则协商处理，并为对方提供必要的便利：" = some [.art44p1Negotiate] ∧
+    art44p1NegotiateMapping.decode "（一）后开工的建设工程服从先开工或者已建成的建设工程；" = some [.art44p1Item1] ∧
+    art44p1NegotiateMapping.decode "（二）同时开工的建设工程，后批准的建设工程服从先批准的建设工程。" = some [.art44p1Item2] := by
+  simp [art44p1NegotiateMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms,
+    LegalModel.EnumerationMapping.decode]
+
 @[norm_projection] def art44p1NegotiateProjection :=
   art44p1NegotiateMapping.statement .procedure "建设工程双方"
     (decode := fun text => do
@@ -1070,7 +1084,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "后方工程须符合先方安全防护要求并承担先方改建搬迁增设防护设施的费用。"
     "限第44条第2款。" [.art44p2LaterDuty]
 @[legal_model] def art44p2LaterDutyMapping :=
-  art44p2LaterDutyScope.mapSingle "依照前款规定，后开工或者后批准的建设工程，应当符合先开工、已建成或者先批准的建设工程的安全防护要求；需要先开工、已建成或者先批准的建设工程改建、搬迁或者增加防护设施的，后开工或者后批准的建设工程一方应当承担由此增加的费用。"
+  art44p2LaterDutyScope.mapSingleExplicit "依照前款规定，后开工或者后批准的建设工程，应当符合先开工、已建成或者先批准的建设工程的安全防护要求；需要先开工、已建成或者先批准的建设工程改建、搬迁或者增加防护设施的，后开工或者后批准的建设工程一方应当承担由此增加的费用。"
+  [.art44p2LaterDuty]
 @[norm_projection] def art44p2LaterDutyProjection :=
   art44p2LaterDutyMapping.statement .duty "后开工或者后批准的建设工程一方"
     (decode := art44p2LaterDutyMapping.decodeExact
@@ -1083,7 +1098,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "工程相遇双方须协商方案、签安全防护协议并派专人现场监督指导。"
     "限第44条第3款。" [.art44p3JointDuty]
 @[legal_model] def art44p3JointDutyMapping :=
-  art44p3JointDutyScope.mapSingle "管道建设工程与其他建设工程相遇的，建设工程双方应当协商确定施工作业方案并签订安全防护协议，指派专门人员现场监督、指导对方施工。"
+  art44p3JointDutyScope.mapSingleExplicit "管道建设工程与其他建设工程相遇的，建设工程双方应当协商确定施工作业方案并签订安全防护协议，指派专门人员现场监督、指导对方施工。"
+  [.art44p3JointDuty]
 @[norm_projection] def art44p3JointDutyProjection :=
   art44p3JointDutyMapping.statement .duty "建设工程双方"
     (decode := art44p3JointDutyMapping.decodeExact "协商确定施工作业方案并签订安全防护协议，指派专门人员现场监督、指导对方施工" "管道建设工程与其他建设工程相遇的，建设工程双方应当协商确定施工作业方案并签订安全防护协议，指派专门人员现场监督、指导对方施工。")
@@ -1094,7 +1110,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "其他工程建设单位须按获批管道工程需要预留通道或预建通过设施。"
     "限第45条第1款预留义务分句。" [.art45p1Reserve]
 @[legal_model] def art45p1ReserveMapping :=
-  art45p1ReserveScope.mapSingle "经依法批准的管道建设工程，需要通过正在建设的其他建设工程的，其他工程建设单位应当按照管道建设工程的需要，预留管道通道或者预建管道通过设施"
+  art45p1ReserveScope.mapSingleExplicit "经依法批准的管道建设工程，需要通过正在建设的其他建设工程的，其他工程建设单位应当按照管道建设工程的需要，预留管道通道或者预建管道通过设施"
+  [.art45p1Reserve]
 @[norm_projection] def art45p1ReserveProjection :=
   art45p1ReserveMapping.statement .duty "其他工程建设单位"
     (decode := art45p1ReserveMapping.decodeExact "按照管道建设工程的需要，预留管道通道或者预建管道通过设施" "经依法批准的管道建设工程，需要通过正在建设的其他建设工程的，其他工程建设单位应当按照管道建设工程的需要，预留管道通道或者预建管道通过设施")
@@ -1105,7 +1122,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "管道企业承担其他工程预留或预建管道通过设施增加的费用。"
     "限第45条第1款费用分句。" [.art45p1Fee]
 @[legal_model] def art45p1FeeMapping :=
-  art45p1FeeScope.mapSingle "管道企业应当承担由此增加的费用。"
+  art45p1FeeScope.mapSingleExplicit "管道企业应当承担由此增加的费用。" [.art45p1Fee]
 @[norm_projection] def art45p1FeeProjection :=
   art45p1FeeMapping.statement .duty "管道企业"
     (decode := art45p1FeeMapping.decodeExact "承担由此增加的费用" "管道企业应当承担由此增加的费用。")
@@ -1116,7 +1133,8 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "管道建设单位须按获批其他工程需要预留通道或预建相关设施。"
     "限第45条第2款预留义务分句。" [.art45p2Reserve]
 @[legal_model] def art45p2ReserveMapping :=
-  art45p2ReserveScope.mapSingle "经依法批准的其他建设工程，需要通过正在建设的管道建设工程的，管道建设单位应当按照其他建设工程的需要，预留通道或者预建相关设施"
+  art45p2ReserveScope.mapSingleExplicit "经依法批准的其他建设工程，需要通过正在建设的管道建设工程的，管道建设单位应当按照其他建设工程的需要，预留通道或者预建相关设施"
+  [.art45p2Reserve]
 @[norm_projection] def art45p2ReserveProjection :=
   art45p2ReserveMapping.statement .duty "管道建设单位"
     (decode := art45p2ReserveMapping.decodeExact "按照其他建设工程的需要，预留通道或者预建相关设施" "经依法批准的其他建设工程，需要通过正在建设的管道建设工程的，管道建设单位应当按照其他建设工程的需要，预留通道或者预建相关设施")
@@ -1127,7 +1145,7 @@ example : standardPrinciples.expected .established .established .negated = .nega
     "其他工程建设单位承担管道工程预留或预建相关设施增加的费用。"
     "限第45条第2款费用分句。" [.art45p2Fee]
 @[legal_model] def art45p2FeeMapping :=
-  art45p2FeeScope.mapSingle "其他工程建设单位应当承担由此增加的费用。"
+  art45p2FeeScope.mapSingleExplicit "其他工程建设单位应当承担由此增加的费用。" [.art45p2Fee]
 @[norm_projection] def art45p2FeeProjection :=
   art45p2FeeMapping.statement .duty "其他工程建设单位"
     (decode := art45p2FeeMapping.decodeExact "承担由此增加的费用" "其他工程建设单位应当承担由此增加的费用。")

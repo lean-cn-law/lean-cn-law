@@ -192,7 +192,7 @@ example :
     "医疗机构发布中医医疗广告须经省级中医药主管部门审查批准。"
     "限第19条第1款审批程序分句。" [.art19Approval]
 @[legal_model] def art19ApprovalMapping :=
-  art19ApprovalScope.mapSingle "医疗机构发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准"
+  art19ApprovalScope.mapSingleExplicit "医疗机构发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准" [.art19Approval]
 @[norm_projection] def art19ApprovalProjection :=
   art19ApprovalMapping.statement .procedure "医疗机构"
     (decode := art19ApprovalMapping.decodeExact "发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准" "医疗机构发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准") (prerequisites := ["发布中医医疗广告"])
@@ -202,7 +202,7 @@ example :
     "未经审查批准禁止发布中医医疗广告。"
     "限第19条第1款禁令分句。" [.art19UnapprovedBar]
 @[legal_model] def art19UnapprovedBarMapping :=
-  art19UnapprovedBarScope.mapSingle "未经审查批准，不得发布。"
+  art19UnapprovedBarScope.mapSingleExplicit "未经审查批准，不得发布。" [.art19UnapprovedBar]
 @[norm_projection] def art19UnapprovedBarProjection :=
   art19UnapprovedBarMapping.statement .prohibition "医疗机构"
     (decode := art19UnapprovedBarMapping.decodeExact "未经审查批准发布中医医疗广告" "未经审查批准，不得发布。")
@@ -213,7 +213,7 @@ example :
     "已发布中医医疗广告内容须与批准内容相符并符合广告法。"
     "限第19条第1款内容相符与广告法合规义务分句。" [.art19ContentDuty]
 @[legal_model] def art19ContentDutyMapping :=
-  art19ContentDutyScope.mapSingle "发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定。"
+  art19ContentDutyScope.mapSingleExplicit "发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定。" [.art19ContentDuty]
 @[norm_projection] def art19ContentDutyProjection :=
   art19ContentDutyMapping.statement .duty "发布中医医疗广告的医疗机构"
     (decode := art19ContentDutyMapping.decodeExact "发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定" "发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定。")
@@ -223,7 +223,8 @@ example :
     "发布内容与批准内容不符时，原审查部门撤销批准文件并一年内不受理申请。"
     "限第57条第1款罚则。" [.art57RevokeAndBar]
 @[legal_model] def art57RevokeAndBarMapping :=
-  art57RevokeAndBarScope.mapSingle "违反本法规定，发布的中医医疗广告内容与经审查批准的内容不相符的，由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请。"
+  art57RevokeAndBarScope.mapSingleExplicit "违反本法规定，发布的中医医疗广告内容与经审查批准的内容不相符的，由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请。"
+  [.art57RevokeAndBar]
 @[norm_projection] def art57RevokeAndBarProjection :=
   art57RevokeAndBarMapping.statement .penalty "发布中医医疗广告的医疗机构"
     (decode := art57RevokeAndBarMapping.decodeExact "由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请" "违反本法规定，发布的中医医疗广告内容与经审查批准的内容不相符的，由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请。")
@@ -236,7 +237,7 @@ example :
     "前款规定以外的违法发布中医医疗广告行为依广告法处罚。"
     "限第57条第2款转致罚则。" [.art57AdLawReferral]
 @[legal_model] def art57AdLawReferralMapping :=
-  art57AdLawReferralScope.mapSingle "违反本法规定，发布中医医疗广告有前款规定以外违法行为的，依照《中华人民共和国广告法》的规定给予处罚。"
+  art57AdLawReferralScope.mapSingleExplicit "违反本法规定，发布中医医疗广告有前款规定以外违法行为的，依照《中华人民共和国广告法》的规定给予处罚。" [.art57AdLawReferral]
 @[norm_projection] def art57AdLawReferralProjection :=
   art57AdLawReferralMapping.statement .penalty "发布中医医疗广告的医疗机构"
     (decode := art57AdLawReferralMapping.decodeExact "依照《中华人民共和国广告法》的规定给予处罚" "违反本法规定，发布中医医疗广告有前款规定以外违法行为的，依照《中华人民共和国广告法》的规定给予处罚。")

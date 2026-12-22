@@ -165,8 +165,9 @@ example : assess .established .negated .negated .established .negated .establish
     "严禁非医学需要的胎儿性别鉴定及选择性别的人工终止妊娠。"
     "限第39条第1款。" [.art39Prohibition]
 @[legal_model] def art39ProhibitionMapping :=
-  art39ProhibitionScope.mapSingle
+  art39ProhibitionScope.mapSingleExplicit
     "严禁利用超声技术和其他技术手段进行非医学需要的胎儿性别鉴定；严禁非医学需要的选择性别的人工终止妊娠。"
+    [.art39Prohibition]
 @[norm_projection] def art39ProhibitionProjection :=
   art39ProhibitionMapping.statement .prohibition "任何单位和个人"
     (decode := art39ProhibitionMapping.decodeExact
@@ -181,8 +182,9 @@ example : assess .established .negated .negated .established .negated .establish
     "上游规范抽取记录仅截录冒号前统领句，第（一）（二）项由 art40ItemsMapping 完整映射。"
     [.art40PenaltyIntro]
 @[legal_model] def art40PenaltyIntroMapping :=
-  art40PenaltyIntroScope.mapSingle
+  art40PenaltyIntroScope.mapSingleExplicit
     "违反本法规定，有下列行为之一的，由卫生健康主管部门责令改正，给予警告，没收违法所得；违法所得一万元以上的，处违法所得二倍以上六倍以下的罚款；没有违法所得或者违法所得不足一万元的，处一万元以上三万元以下的罚款；情节严重的，由原发证机关吊销执业证书；构成犯罪的，依法追究刑事责任:"
+    [.art40PenaltyIntro]
 @[norm_projection] def art40PenaltyIntroProjection :=
   art40PenaltyIntroMapping.statement .penalty "违反本法规定的行为人"
     (decode := art40PenaltyIntroMapping.decodeExact
