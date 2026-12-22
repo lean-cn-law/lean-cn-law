@@ -2,7 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.EnterpriseBankruptcyDisjoint.GeneralAndAcceptance
+import CnLaw.Semantics.CivilCommercial.Bankruptcy.GeneralAndAcceptance
 
 /-!
 # 《中华人民共和国企业破产法》第十一章法律责任与第十二章附则（第125—136条，全部12条）

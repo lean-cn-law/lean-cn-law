@@ -2,11 +2,11 @@
 
 [《中华人民共和国企业破产法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html)（`cn_03_020`）经 2006-08-27 第十届全国人民代表大会常务委员会第二十三次会议通过，自 2007-06-01 起施行，全文共十二章 136 条。本专题 7 个模块内全部 **196 处**条文引文（按内联 `.registered "cn_03_020"` 引文字面量全量计数：`GeneralAndAcceptance` 23、`AdministratorAndEstate` 34、`ClaimsAndCreditorsMeeting` 36、`Reorganization` 39、`Composition` 16、`LiquidationAndTermination` 33、`LiabilityAndSupplementary` 15）均已通过程序与仓内官方语料 `corpus/enterprise_bankruptcy_law.md`（登记于 `corpus/manifest.json:401-417`，`sha256: 1f33e8f164cb6778...`）逐字核验，达到 **196/196（100%）零字符差异**（其中 176 处单行逐字一致、20 处多行/分项逐字一致），详见下文第四节全部 117 条可复核对照表。
 
-本专题在严格跳过仓库主分支 `data/semantic_coverage/` 已登记覆盖的 13 条（第 2、7、10、11、12、33、35、36、67、68、70、93、95 条；另主干 `CnLaw/Semantics/CivilCommercial/Bankruptcy/` 下存有未入覆盖登记表的同主题既有实现，本专题同样不触碰）以及在途社区专题涵盖的 6 条（第 64、65、66、72、75、96 条，跳过并集计 19 条）的基础上，于独立目录 `CnLaw/Semantics/CivilCommercial/EnterpriseBankruptcyDisjoint/` 下按章新增 7 个纯内核 Lean 4 语义模块，完整形式化其余全部 **117 条**未覆盖条文（共 144 条显式公开条文定理），覆盖每条规则的全部输入与全部输出分量的成立/否定全称充要或全状态刻画，与既有模块、开放 PR 及全局生成热点保持严格零冲突隔离。
+本专题在严格跳过仓库主分支 `data/semantic_coverage/` 已登记覆盖的 13 条（第 2、7、10、11、12、33、35、36、67、68、70、93、95 条；另主干 `CnLaw/Semantics/CivilCommercial/Bankruptcy/` 下存有未入覆盖登记表的同主题既有实现，本专题同样不触碰）以及在途社区专题涵盖的 6 条（第 64、65、66、72、75、96 条，跳过并集计 19 条）的基础上，于独立目录 `CnLaw/Semantics/CivilCommercial/Bankruptcy/` 下按章新增 7 个纯内核 Lean 4 语义模块，完整形式化其余全部 **117 条**未覆盖条文（共 144 条显式公开条文定理），覆盖每条规则的全部输入与全部输出分量的成立/否定全称充要或全状态刻画，与既有模块、开放 PR 及全局生成热点保持严格零冲突隔离。
 
 ### 一、模块结构与条款覆盖总览
 
-| 模块（`CnLaw.Semantics.CivilCommercial.EnterpriseBankruptcyDisjoint.*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
+| 模块（`CnLaw.Semantics.CivilCommercial.Bankruptcy.*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
 | --- | --- | --- | --- |
 | `GeneralAndAcceptance` | 第 1、3—6、8—9、13—21 条（16 条；跳过第 2、7、10—12 条） | 立法四项目标、住所地管辖、民诉法补充适用、跨境破产域外效力与外国裁判承认执行三底线、职工保护与管理人追责、申请书四要素与债务人六项附加材料、受理前撤回、同时指定管理人、受理后 25 日内通知公告及七项内容、有关人员五项义务与范围、个别清偿无效、债务人义务人向管理人清偿交付及故意致损不免责、待履行合同 2 个月/30 日默示解除与担保要件、解除保全中止执行、未结诉仲中止恢复、集中管辖 | `art5_cross_border_insolvency_iff`、`art8_petition_materials_iff`、`art14_twenty_five_day_boundaries`、`art15_relevant_personnel_duties_iff`、`art18_two_month_and_thirty_day_boundaries`、`art20_pending_litigation_stay_and_resume_iff`、`art21_centralized_jurisdiction_iff` |
 | `AdministratorAndEstate` | 第 22—32、34、37—43 条（19 条；跳过第 33、35—36 条） | 管理人指定更换、报告受监督列席、三类主体资格/四类禁止情形与个人执业险、九项职责与特别规定优先、首次会议前营业/第 69 条行为法院许可、勤勉忠实、聘员许可与报酬异议、正当理由及法院许可辞职、债务人财产范围、依法选定回溯基准日前 1 年五类可撤销行为（连读《企业破产法规定（二）》第 10 条区分普通直接受理、强制清算转入与行政清理转入基准日，并含闰年边界）、依法选定回溯基准日前 6 个月偏颇清偿撤销及受益但书、追回权、质物留置物取回市价封顶（精确分）、一般取回权、在途标的物取回与全款阻断、破产抵销与三类禁止及 1 年前原因但书、破产费用三类与共益债务六类、随时清偿/优先顺位/按比例及不足破产费用 15 日裁定终结 | `art24_administrator_qualification_iff`、`art26_pre_meeting_court_permission_iff`、`art31_leap_year_one_year_boundaries`、`art32_six_month_and_benefit_proviso_boundaries`、`art37_market_value_cap_one_fen_witness`、`art40_one_year_cause_exception_boundaries`、`art43_one_fen_and_fifteen_day_boundaries` |
@@ -32,7 +32,7 @@
 ### 四、全部 117 条仓内语料逐字核验与模型/定理行号对照表
 
 - **仓内基准语料**：`corpus/enterprise_bankruptcy_law.md`（721 行，`corpus/manifest.json:401-417`）。
-- **196 处引文可复现计数口径**：统计 `CnLaw/Semantics/CivilCommercial/EnterpriseBankruptcyDisjoint/*.lean` 中全部内联 `⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary N, ...⟩, "..."⟩` 原文字面量（含主引文 `source`、佐证引文 `supporting` 及双候选解释引用），分模块合计 `23 + 34 + 36 + 39 + 16 + 33 + 15 = 196` 处；程序全量比对结果：**176 处单行逐字一致 + 20 处多行/分项逐字一致 = 196/196（0 差异）**。
+- **196 处引文可复现计数口径**：统计 `CnLaw/Semantics/CivilCommercial/Bankruptcy/*.lean` 中全部内联 `⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary N, ...⟩, "..."⟩` 原文字面量（含主引文 `source`、佐证引文 `supporting` 及双候选解释引用），分模块合计 `23 + 34 + 36 + 39 + 16 + 33 + 15 = 196` 处；程序全量比对结果：**176 处单行逐字一致 + 20 处多行/分项逐字一致 = 196/196（0 差异）**。
 
 | 条号 | 语料行号（`corpus/enterprise_bankruptcy_law.md`） | 模型与公开定理行号 | 逐字核验 |
 | --- | --- | --- | --- |

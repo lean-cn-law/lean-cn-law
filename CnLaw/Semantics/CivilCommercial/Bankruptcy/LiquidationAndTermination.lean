@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.CivilCommercial.EnterpriseBankruptcyDisjoint.GeneralAndAcceptance
+import CnLaw.Semantics.CivilCommercial.Bankruptcy.GeneralAndAcceptance
 
 /-!
 # 《中华人民共和国企业破产法》第十章破产清算（第107—124条，全部18条）
