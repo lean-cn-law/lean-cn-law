@@ -8,8 +8,14 @@ import CnLawNational.S.Ecology.S015
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_07_015ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_07_015", "2018-10-26", (.ordinary 56), "1"⟩, "违反本法规定，有下列行为之一的，由地方人民政府市场监督管理部门责令限期改正，可以处五千元以上五万元以下的罚款；逾期不改正的，依法吊销营业执照；造成损失的，依法承担赔偿责任：\n（一）销售没有再利用产品标识的再利用电器电子产品的；\n（二）销售没有再制造或者翻新产品标识的再制造或者翻新产品的。"⟩,
+    ⟨⟨.registered "cn_07_015", "2018-10-26", (.ordinary 56), "1.1"⟩, "（一）销售没有再利用产品标识的再利用电器电子产品的；"⟩,
+    ⟨⟨.registered "cn_07_015", "2018-10-26", (.ordinary 56), "1.2"⟩, "（二）销售没有再制造或者翻新产品标识的再制造或者翻新产品的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_07_015 : CnLawNormVerify.Snapshot :=
-  { law := "cn_07_015", edition := "2018-10-26", items := CnLawNational.N.Ecology.S015.items }
+  { law := "cn_07_015", edition := "2018-10-26", items := CnLawNational.N.Ecology.S015.items, itemSources := NormSemanticsPilot.snapshot_cn_07_015ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_07_015 CnLawNational.S.Ecology.S015.statute "2018-10-26"
 #guard CnLawNational.S.Ecology.S015.sha256 == "1c4e5742ffa70bbea0bf5e9864232a80ebe89e1153ab2e6ddbc3f17a4487619d"
 

@@ -989,6 +989,21 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         wrong = dict(a,key=["fixture","v2",1,0,"1","text","T","enumeration"])
         self.assertEqual(len(missing_projection_inventory([a], [wrong], {"Fixture.A"})), 1)
 
+    def test_inventory_distinguishes_type_changes_from_nat_notation(self):
+        from generation.build_norm_verify import missing_projection_inventory
+
+        def row(ty, quote="same"):
+            return {"owner": "Fixture", "key": ["law", "v1", 1, 0, "1", quote, ty, "enumeration"]}
+
+        def missing(old, new):
+            return missing_projection_inventory([old], [new], {"Fixture"}, migrations=[])
+
+        self.assertFalse(missing(row("List (T × Nat)"), row("List (T × ℕ)")))
+        for left, right in [("Int", "ℕ"), ("X.Nat", "X.ℕ"), ("NatX", "ℕX"),
+                            ("«Nat»", "«ℕ»"), ('T "Nat"', 'T "ℕ"')]:
+            self.assertTrue(missing(row(left), row(right)))
+        self.assertTrue(missing(row("Nat", "Nat"), row("ℕ", "ℕ")))
+
     def test_registered_projection_migration_consumes_one_exact_predecessor(self):
         from generation.build_norm_verify import missing_projection_inventory
 

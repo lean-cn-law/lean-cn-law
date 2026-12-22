@@ -8,8 +8,15 @@ import CnLawNational.S.Administrative.S032
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_04_032ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_04_032", "1997-12-29", (.ordinary 18), "1"⟩, "有下列行为之一的，由县级以上地方人民政府卫生行政部门予以取缔，没收违法所得，可以并处十万元以下的罚款；构成犯罪的，依法追究刑事责任：\n（一）非法采集血液的；\n（二）血站、医疗机构出售无偿献血的血液的；\n（三）非法组织他人出卖血液的。"⟩,
+    ⟨⟨.registered "cn_04_032", "1997-12-29", (.ordinary 18), "1.1"⟩, "（一）非法采集血液的；"⟩,
+    ⟨⟨.registered "cn_04_032", "1997-12-29", (.ordinary 18), "1.2"⟩, "（二）血站、医疗机构出售无偿献血的血液的；"⟩,
+    ⟨⟨.registered "cn_04_032", "1997-12-29", (.ordinary 18), "1.3"⟩, "（三）非法组织他人出卖血液的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_04_032 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_032", edition := "1997-12-29", items := CnLawNational.N.Administrative.S032.items }
+  { law := "cn_04_032", edition := "1997-12-29", items := CnLawNational.N.Administrative.S032.items, itemSources := NormSemanticsPilot.snapshot_cn_04_032ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_032 CnLawNational.S.Administrative.S032.statute "1998-10-01"
 #guard CnLawNational.S.Administrative.S032.sha256 == "dc00742a28fe51aca05c322835b18de84896d882a8a84c924e70c7d77ef27d23"
 

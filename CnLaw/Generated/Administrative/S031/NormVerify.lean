@@ -8,8 +8,26 @@ import CnLawNational.S.Administrative.S031
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_04_031ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1"⟩, "群众防空组织由下列部门负责组建：\n（一）城建、公用、电力等部门组建抢险抢修队；\n（二）卫生、医药部门组建医疗救护队；\n（三）公安部门组建消防队、治安队；\n（四）卫生、化工、环保等部门组建防化防疫队；\n（五）邮电部门组建通信队；\n（六）交通运输部门组建运输队。"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.1"⟩, "（一）城建、公用、电力等部门组建抢险抢修队；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.2"⟩, "（二）卫生、医药部门组建医疗救护队；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.3"⟩, "（三）公安部门组建消防队、治安队；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.4"⟩, "（四）卫生、化工、环保等部门组建防化防疫队；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.5"⟩, "（五）邮电部门组建通信队；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 42), "1.6"⟩, "（六）交通运输部门组建运输队。"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1"⟩, "有下列行为之一的，由县级以上人民政府人民防空主管部门对当事人给予警告，并责令限期改正违法行为，可以对个人并处五千元以下的罚款、对单位并处一万元至五万元的罚款；造成损失的，应当依法赔偿损失：\n（一）侵占人民防空工程的；\n（二）不按照国家规定的防护标准和质量标准修建人民防空工程的；\n（三）违反国家有关规定，改变人民防空工程主体结构、拆除人民防空工程设备设施或者采用其他方法危害人民防空工程的安全和使用效能的；\n（四）拆除人民防空工程后拒不补建的；\n（五）占用人民防空通信专用频率、使用与防空警报相同的音响信号或者擅自拆除人民防空通信、警报设备设施的；\n（六）阻挠安装人民防空通信、警报设施，拒不改正的；\n（七）向人民防空工程内排入废水、废气或者倾倒废弃物的。"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.1"⟩, "（一）侵占人民防空工程的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.2"⟩, "（二）不按照国家规定的防护标准和质量标准修建人民防空工程的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.3"⟩, "（三）违反国家有关规定，改变人民防空工程主体结构、拆除人民防空工程设备设施或者采用其他方法危害人民防空工程的安全和使用效能的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.4"⟩, "（四）拆除人民防空工程后拒不补建的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.5"⟩, "（五）占用人民防空通信专用频率、使用与防空警报相同的音响信号或者擅自拆除人民防空通信、警报设备设施的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.6"⟩, "（六）阻挠安装人民防空通信、警报设施，拒不改正的；"⟩,
+    ⟨⟨.registered "cn_04_031", "2009-08-27", (.ordinary 49), "1.7"⟩, "（七）向人民防空工程内排入废水、废气或者倾倒废弃物的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_04_031 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_031", edition := "2009-08-27", items := CnLawNational.N.Administrative.S031.items }
+  { law := "cn_04_031", edition := "2009-08-27", items := CnLawNational.N.Administrative.S031.items, itemSources := NormSemanticsPilot.snapshot_cn_04_031ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_031 CnLawNational.S.Administrative.S031.statute "2009-08-27"
 #guard CnLawNational.S.Administrative.S031.sha256 == "5317eadca86438386a48da49a569be667c70daa9dea692167245cb6bbef37798"
 

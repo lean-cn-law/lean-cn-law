@@ -8,8 +8,20 @@ import CnLawNational.S.Social.S023
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_06_023ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 27), "1"⟩, "作出人身安全保护令，应当具备下列条件：\n（一）有明确的被申请人；\n（二）有具体的请求；\n（三）有遭受家庭暴力或者面临家庭暴力现实危险的情形。"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 27), "1.1"⟩, "（一）有明确的被申请人；"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 27), "1.2"⟩, "（二）有具体的请求；"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 27), "1.3"⟩, "（三）有遭受家庭暴力或者面临家庭暴力现实危险的情形。"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 29), "1"⟩, "人身安全保护令可以包括下列措施：\n（一）禁止被申请人实施家庭暴力；\n（二）禁止被申请人骚扰、跟踪、接触申请人及其相关近亲属；\n（三）责令被申请人迁出申请人住所；\n（四）保护申请人人身安全的其他措施。"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 29), "1.1"⟩, "（一）禁止被申请人实施家庭暴力；"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 29), "1.2"⟩, "（二）禁止被申请人骚扰、跟踪、接触申请人及其相关近亲属；"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 29), "1.3"⟩, "（三）责令被申请人迁出申请人住所；"⟩,
+    ⟨⟨.registered "cn_06_023", "2015-12-27", (.ordinary 29), "1.4"⟩, "（四）保护申请人人身安全的其他措施。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_06_023 : CnLawNormVerify.Snapshot :=
-  { law := "cn_06_023", edition := "2015-12-27", items := CnLawNational.N.Social.S023.items }
+  { law := "cn_06_023", edition := "2015-12-27", items := CnLawNational.N.Social.S023.items, itemSources := NormSemanticsPilot.snapshot_cn_06_023ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_023 CnLawNational.S.Social.S023.statute "2016-03-01"
 #guard CnLawNational.S.Social.S023.sha256 == "b39a6d134a9abb2f2a2c6b57daa62e988c164d069a2f8cc917456b46b9a7adf2"
 

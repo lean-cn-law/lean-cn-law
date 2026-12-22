@@ -114,8 +114,16 @@ private def Snapshot.itemTexts? (s : Snapshot) (item : Item) :
 newlines. Neither the label nor the order of extracted records is evidence. -/
 private def isRecordedLead (texts : String × List (StructuralPath × String))
     (lead : String) : Bool :=
-  !lead.isEmpty && !lead.contains '\n' &&
-    texts.2.any fun (_, body) => !body.isEmpty && texts.1.startsWith (lead ++ "\n" ++ body)
+  -- A projection can start at the actor, after an independently stated
+  -- circumstance. It must still end at the first registered child boundary.
+  let header := (texts.1.splitOn "\n").headD ""
+  uniqueExcerpt header lead && header.endsWith lead &&
+    texts.2.any fun (_, body) => !body.isEmpty && texts.1.startsWith (header ++ "\n" ++ body)
+
+#guard isRecordedLead ("When applicable, powers\na) first", [([1,1],"a) first")]) "powers" &&
+    !isRecordedLead ("powers except X\na) first", [([1,1],"a) first")]) "powers" &&
+    !isRecordedLead ("powers powers\na) first", [([1,1],"a) first")]) "powers" &&
+    !isRecordedLead ("other\npowers\na) first", [([1,1],"a) first")]) "powers"
 
 #guard isRecordedLead ("Powers\na) first\nb) second", [([1,2],"b) second"), ([1,1],"a) first")]) "Powers" &&
     !isRecordedLead ("Other\na) first", [([1,1],"a) first")]) "Powers" &&

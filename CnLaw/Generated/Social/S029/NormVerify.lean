@@ -8,8 +8,20 @@ import CnLawNational.S.Social.S029
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_06_029ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 26), "1"⟩, "无障碍设施所有权人或者管理人应当对无障碍设施履行以下维护和管理责任，保障无障碍设施功能正常和使用安全：\n（一）对损坏的无障碍设施和标识进行维修或者替换；\n（二）对需改造的无障碍设施进行改造；\n（三）纠正占用无障碍设施的行为；\n（四）进行其他必要的维护和保养。"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 26), "1.1"⟩, "（一）对损坏的无障碍设施和标识进行维修或者替换；"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 26), "1.2"⟩, "（二）对需改造的无障碍设施进行改造；"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 26), "1.3"⟩, "（三）纠正占用无障碍设施的行为；"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 26), "1.4"⟩, "（四）进行其他必要的维护和保养。"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 65), "1"⟩, "违反本法规定，有下列情形之一的，由住房和城乡建设、民政、交通运输等相关主管部门责令限期改正；逾期未改正的，对单位处一万元以上三万元以下罚款，对个人处一百元以上五百元以下罚款：\n（一）无障碍设施责任人不履行维护和管理职责，无法保障无障碍设施功能正常和使用安全；\n（二）设置临时无障碍设施不符合相关规定；\n（三）擅自改变无障碍设施的用途或者非法占用、损坏无障碍设施。"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 65), "1.1"⟩, "（一）无障碍设施责任人不履行维护和管理职责，无法保障无障碍设施功能正常和使用安全；"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 65), "1.2"⟩, "（二）设置临时无障碍设施不符合相关规定；"⟩,
+    ⟨⟨.registered "cn_06_029", "2023-06-28", (.ordinary 65), "1.3"⟩, "（三）擅自改变无障碍设施的用途或者非法占用、损坏无障碍设施。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_06_029 : CnLawNormVerify.Snapshot :=
-  { law := "cn_06_029", edition := "2023-06-28", items := CnLawNational.N.Social.S029.items }
+  { law := "cn_06_029", edition := "2023-06-28", items := CnLawNational.N.Social.S029.items, itemSources := NormSemanticsPilot.snapshot_cn_06_029ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_029 CnLawNational.S.Social.S029.statute "2023-09-01"
 #guard CnLawNational.S.Social.S029.sha256 == "5f10303ed9b18b8381888fb7d1892b3f40c5217c8603a1aa1504cd9e3e165eec"
 

@@ -8,8 +8,29 @@ import CnLawNational.S.Administrative.S067
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_04_067ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1"⟩, "设立公共图书馆应当具备下列条件：\n（一）章程；\n（二）固定的馆址；\n（三）与其功能相适应的馆舍面积、阅览座席、文献信息和设施设备；\n（四）与其功能、馆藏规模等相适应的工作人员；\n（五）必要的办馆资金和稳定的运行经费来源；\n（六）安全保障设施、制度及应急预案。"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.1"⟩, "（一）章程；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.2"⟩, "（二）固定的馆址；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.3"⟩, "（三）与其功能相适应的馆舍面积、阅览座席、文献信息和设施设备；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.4"⟩, "（四）与其功能、馆藏规模等相适应的工作人员；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.5"⟩, "（五）必要的办馆资金和稳定的运行经费来源；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 15), "1.6"⟩, "（六）安全保障设施、制度及应急预案。"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 33), "2"⟩, "公共图书馆应当免费向社会公众提供下列服务：\n（一）文献信息查询、借阅；\n（二）阅览室、自习室等公共空间设施场地开放；\n（三）公益性讲座、阅读推广、培训、展览；\n（四）国家规定的其他免费服务项目。"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 33), "2.1"⟩, "（一）文献信息查询、借阅；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 33), "2.2"⟩, "（二）阅览室、自习室等公共空间设施场地开放；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 33), "2.3"⟩, "（三）公益性讲座、阅读推广、培训、展览；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 33), "2.4"⟩, "（四）国家规定的其他免费服务项目。"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1"⟩, "公共图书馆及其工作人员有下列行为之一的，由文化主管部门责令改正，没收违法所得：\n（一）违规处置文献信息；\n（二）出售或者以其他方式非法向他人提供读者的个人信息、借阅信息以及其他可能涉及读者隐私的信息；\n（三）向社会公众提供文献信息违反有关法律、行政法规的规定，或者向未成年人提供内容不适宜的文献信息；\n（四）将设施设备场地用于与公共图书馆服务无关的商业经营活动；\n（五）其他不履行本法规定的公共图书馆服务要求的行为。"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1.1"⟩, "（一）违规处置文献信息；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1.2"⟩, "（二）出售或者以其他方式非法向他人提供读者的个人信息、借阅信息以及其他可能涉及读者隐私的信息；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1.3"⟩, "（三）向社会公众提供文献信息违反有关法律、行政法规的规定，或者向未成年人提供内容不适宜的文献信息；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1.4"⟩, "（四）将设施设备场地用于与公共图书馆服务无关的商业经营活动；"⟩,
+    ⟨⟨.registered "cn_04_067", "2018-10-26", (.ordinary 50), "1.5"⟩, "（五）其他不履行本法规定的公共图书馆服务要求的行为。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_04_067 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_067", edition := "2018-10-26", items := CnLawNational.N.Administrative.S067.items }
+  { law := "cn_04_067", edition := "2018-10-26", items := CnLawNational.N.Administrative.S067.items, itemSources := NormSemanticsPilot.snapshot_cn_04_067ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_067 CnLawNational.S.Administrative.S067.statute "2018-10-26"
 #guard CnLawNational.S.Administrative.S067.sha256 == "42ff5d6bcb5720ecbddf78810f9041e8cb2f355f1dd72a87aeb916b2f5a6a01a"
 

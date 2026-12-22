@@ -8,8 +8,37 @@ import CnLawNational.S.Administrative.S017
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_04_017ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1"⟩, "人民警察警衔设下列五等十三级：\n（一）总警监、副总警监；\n（二）警监：一级、二级、三级；\n（三）警督：一级、二级、三级；\n（四）警司：一级、二级、三级；\n（五）警员：一级、二级。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1.1"⟩, "（一）总警监、副总警监；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1.2"⟩, "（二）警监：一级、二级、三级；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1.3"⟩, "（三）警督：一级、二级、三级；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1.4"⟩, "（四）警司：一级、二级、三级；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 7), "1.5"⟩, "（五）警员：一级、二级。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1"⟩, "担任行政职务的人民警察实行下列职务等级编制警衔：\n（一）部级正职：总警监；\n（二）部级副职：副总警监；\n（三）厅（局）级正职：一级警监至二级警监；\n（四）厅（局）级副职：二级警监至三级警监；\n（五）处（局）级正职：三级警监至二级警督；\n（六）处（局）级副职：一级警督至三级警督；\n（七）科（局）级正职：一级警督至一级警司；\n（八）科（局）级副职：二级警督至二级警司；\n（九）科员（警长）职：三级警督至三级警司；\n（十）办事员（警员）职：一级警司至二级警员。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.1"⟩, "（一）部级正职：总警监；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.2"⟩, "（二）部级副职：副总警监；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.3"⟩, "（三）厅（局）级正职：一级警监至二级警监；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.4"⟩, "（四）厅（局）级副职：二级警监至三级警监；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.5"⟩, "（五）处（局）级正职：三级警监至二级警督；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.6"⟩, "（六）处（局）级副职：一级警督至三级警督；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.7"⟩, "（七）科（局）级正职：一级警督至一级警司；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.8"⟩, "（八）科（局）级副职：二级警督至二级警司；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.9"⟩, "（九）科员（警长）职：三级警督至三级警司；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 8), "1.10"⟩, "（十）办事员（警员）职：一级警司至二级警员。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 9), "1"⟩, "担任专业技术职务的人民警察实行下列职务等级编制警衔：\n（一）高级专业技术职务：一级警监至二级警督；\n（二）中级专业技术职务：一级警督至二级警司；\n（三）初级专业技术职务：三级警督至一级警员。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 9), "1.1"⟩, "（一）高级专业技术职务：一级警监至二级警督；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 9), "1.2"⟩, "（二）中级专业技术职务：一级警督至二级警司；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 9), "1.3"⟩, "（三）初级专业技术职务：三级警督至一级警员。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 13), "1"⟩, "首次授予人民警察警衔，按照下列规定的权限予以批准：\n（一）总警监、副总警监、一级警监、二级警监由国务院总理批准授予；\n（二）三级警监、警督由公安部部长批准授予；\n（三）警司由省、自治区、直辖市公安厅（局）厅（局）长批准授予；\n（四）警员由省、自治区、直辖市公安厅（局）政治部主任批准授予。"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 13), "1.1"⟩, "（一）总警监、副总警监、一级警监、二级警监由国务院总理批准授予；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 13), "1.2"⟩, "（二）三级警监、警督由公安部部长批准授予；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 13), "1.3"⟩, "（三）警司由省、自治区、直辖市公安厅（局）厅（局）长批准授予；"⟩,
+    ⟨⟨.registered "cn_04_017", "2009-08-27", (.ordinary 13), "1.4"⟩, "（四）警员由省、自治区、直辖市公安厅（局）政治部主任批准授予。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_04_017 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_017", edition := "2009-08-27", items := CnLawNational.N.Administrative.S017.items }
+  { law := "cn_04_017", edition := "2009-08-27", items := CnLawNational.N.Administrative.S017.items, itemSources := NormSemanticsPilot.snapshot_cn_04_017ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_017 CnLawNational.S.Administrative.S017.statute "2009-08-27"
 #guard CnLawNational.S.Administrative.S017.sha256 == "c80455cc03e4aa46e00e75fb64a07aac282a5fc6aa6fcc8b0d005d0ba251da91"
 
@@ -187,7 +216,7 @@ def NormSemanticsPilot.snapshot_cn_04_017 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Administrative.PoliceRank.Progression.art14p3Item2Projection
     NormSemanticsPilot.snapshot_cn_04_017)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PoliceRank.Progression","key":["cn_04_017","2009-08-27",14,0,"2","一级警司至一级警督，每晋升一级为四年。","List\n  (CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank ×\n    CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank × Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PoliceRank.Progression","key":["cn_04_017","2009-08-27",14,0,"2","一级警司至一级警督，每晋升一级为四年。","List\n  (CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank ×\n    CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank × ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -251,7 +280,7 @@ def NormSemanticsPilot.snapshot_cn_04_017 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Administrative.PoliceRank.Progression.art22p2CriminalProjection
     NormSemanticsPilot.snapshot_cn_04_017)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PoliceRank.Progression","key":["cn_04_017","2009-08-27",14,0,"2","二级警员至一级警司，每晋升一级为三年；","List\n  (CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank ×\n    CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank × Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PoliceRank.Progression","key":["cn_04_017","2009-08-27",14,0,"2","二级警员至一级警司，每晋升一级为三年；","List\n  (CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank ×\n    CnLaw.Semantics.Administrative.PoliceRank.Adjustment.Rank × ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

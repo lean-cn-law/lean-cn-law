@@ -7,8 +7,31 @@ import CnLawNational.S.Constitutional.S015
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_02_015ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 7), "2"⟩, "下列活动不需申请：\n（一）国家举行或者根据国家决定举行的庆祝、纪念等活动；\n（二）国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 7), "2.1"⟩, "（一）国家举行或者根据国家决定举行的庆祝、纪念等活动；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 7), "2.2"⟩, "（二）国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 12), "1"⟩, "申请举行的集会、游行、示威，有下列情形之一的，不予许可：\n（一）反对宪法所确定的基本原则的；\n（二）危害国家统一、主权和领土完整的；\n（三）煽动民族分裂的；\n（四）有充分根据认定申请举行的集会、游行、示威将直接危害公共安全或者严重破坏社会秩序的。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 12), "1.1"⟩, "（一）反对宪法所确定的基本原则的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 12), "1.2"⟩, "（二）危害国家统一、主权和领土完整的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 12), "1.3"⟩, "（三）煽动民族分裂的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 12), "1.4"⟩, "（四）有充分根据认定申请举行的集会、游行、示威将直接危害公共安全或者严重破坏社会秩序的。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 23), "1"⟩, "在下列场所周边距离十米至三百米内，不得举行集会、游行、示威，经国务院或者省、自治区、直辖市的人民政府批准的除外：\n（一）全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地；\n（二）国宾下榻处；\n（三）重要军事设施；\n（四）航空港、火车站和港口。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 23), "1.1"⟩, "（一）全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 23), "1.2"⟩, "（二）国宾下榻处；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 23), "1.3"⟩, "（三）重要军事设施；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 23), "1.4"⟩, "（四）航空港、火车站和港口。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 27), "1"⟩, "举行集会、游行、示威，有下列情形之一的，人民警察应当予以制止：\n（一）未依照本法规定申请或者申请未获许可的；\n（二）未按照主管机关许可的目的、方式、标语、口号、起止时间、地点、路线进行的；\n（三）在进行中出现危害公共安全或者严重破坏社会秩序情况的。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 27), "1.1"⟩, "（一）未依照本法规定申请或者申请未获许可的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 27), "1.2"⟩, "（二）未按照主管机关许可的目的、方式、标语、口号、起止时间、地点、路线进行的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 27), "1.3"⟩, "（三）在进行中出现危害公共安全或者严重破坏社会秩序情况的。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 28), "2"⟩, "举行集会、游行、示威，有下列情形之一的，公安机关可以对其负责人和直接责任人员处以警告或者十五日以下拘留：\n（一）未依照本法规定申请或者申请未获许可的；\n（二）未按照主管机关许可的目的、方式、标语、口号、起止时间、地点、路线进行，不听制止的。"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 28), "2.1"⟩, "（一）未依照本法规定申请或者申请未获许可的；"⟩,
+    ⟨⟨.registered "cn_02_015", "2009-08-27", (.ordinary 28), "2.2"⟩, "（二）未按照主管机关许可的目的、方式、标语、口号、起止时间、地点、路线进行，不听制止的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
-  { law := "cn_02_015", edition := "2009-08-27", items := CnLawNational.N.Constitutional.S015.items }
+  { law := "cn_02_015", edition := "2009-08-27", items := CnLawNational.N.Constitutional.S015.items, itemSources := NormSemanticsPilot.snapshot_cn_02_015ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_015 CnLawNational.S.Constitutional.S015.statute "2009-08-27"
 #guard CnLawNational.S.Constitutional.S015.sha256 == "f7adbecd978ec0017bba322d439080784818fbd979ad8ffd4d3d406cb99dc44c"
 

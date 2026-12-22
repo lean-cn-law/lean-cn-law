@@ -8,8 +8,25 @@ import CnLawNational.S.Social.S012
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_06_012ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 45), "1"⟩, "县级以上人民政府民政部门依法履行监督检查职责，可以采取以下措施：\n（一）向养老机构和个人了解情况；\n（二）进入涉嫌违法的养老机构进行现场检查；\n（三）查阅或者复制有关合同、票据、账簿及其他有关资料；\n（四）发现养老机构存在可能危及人身健康和生命财产安全风险的，责令限期改正，逾期不改正的，责令停业整顿。"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 45), "1.1"⟩, "（一）向养老机构和个人了解情况；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 45), "1.2"⟩, "（二）进入涉嫌违法的养老机构进行现场检查；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 45), "1.3"⟩, "（三）查阅或者复制有关合同、票据、账簿及其他有关资料；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 45), "1.4"⟩, "（四）发现养老机构存在可能危及人身健康和生命财产安全风险的，责令限期改正，逾期不改正的，责令停业整顿。"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1"⟩, "国家为老年人参与社会发展创造条件。根据社会需要和可能，鼓励老年人在自愿和量力的情况下，从事下列活动：\n（一）对青少年和儿童进行社会主义、爱国主义、集体主义和艰苦奋斗等优良传统教育；\n（二）传授文化和科技知识；\n（三）提供咨询服务；\n（四）依法参与科技开发和应用；\n（五）依法从事经营和生产活动；\n（六）参加志愿服务、兴办社会公益事业；\n（七）参与维护社会治安、协助调解民间纠纷；\n（八）参加其他社会活动。"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.1"⟩, "（一）对青少年和儿童进行社会主义、爱国主义、集体主义和艰苦奋斗等优良传统教育；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.2"⟩, "（二）传授文化和科技知识；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.3"⟩, "（三）提供咨询服务；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.4"⟩, "（四）依法参与科技开发和应用；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.5"⟩, "（五）依法从事经营和生产活动；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.6"⟩, "（六）参加志愿服务、兴办社会公益事业；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.7"⟩, "（七）参与维护社会治安、协助调解民间纠纷；"⟩,
+    ⟨⟨.registered "cn_06_012", "2018-12-29", (.ordinary 69), "1.8"⟩, "（八）参加其他社会活动。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_06_012 : CnLawNormVerify.Snapshot :=
-  { law := "cn_06_012", edition := "2018-12-29", items := CnLawNational.N.Social.S012.items }
+  { law := "cn_06_012", edition := "2018-12-29", items := CnLawNational.N.Social.S012.items, itemSources := NormSemanticsPilot.snapshot_cn_06_012ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_012 CnLawNational.S.Social.S012.statute "2018-12-29"
 #guard CnLawNational.S.Social.S012.sha256 == "6fa53cf3a1dc1462f90d68cdccb8910d34461ccd67028796381f80705d738e27"
 

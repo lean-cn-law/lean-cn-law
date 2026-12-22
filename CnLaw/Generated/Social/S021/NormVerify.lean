@@ -8,8 +8,24 @@ import CnLawNational.S.Social.S021
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_06_021ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 10), "1"⟩, "军人因下列情形之一死亡或者致残的，不享受军人伤亡保险待遇：\n（一）故意犯罪的；\n（二）醉酒或者吸毒的；\n（三）自残或者自杀的；\n（四）法律、行政法规和军事法规规定的其他情形。"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 10), "1.1"⟩, "（一）故意犯罪的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 10), "1.2"⟩, "（二）醉酒或者吸毒的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 10), "1.3"⟩, "（三）自残或者自杀的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 10), "1.4"⟩, "（四）法律、行政法规和军事法规规定的其他情形。"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1"⟩, "军队后勤（联勤）机关财务部门、社会保险经办机构，有下列情形之一的，由军队后勤（联勤）机关或者社会保险行政部门责令改正；对直接负责的主管人员和其他直接责任人员依法给予处分；造成损失的，依法承担赔偿责任：\n（一）不按照规定建立、转移接续军人保险关系的；\n（二）不按照规定收缴、上缴个人缴纳的保险费的；\n（三）不按照规定给付军人保险金的；\n（四）篡改或者丢失个人缴费记录等军人保险档案资料的；\n（五）泄露军队单位和军人的信息的；\n（六）违反规定划拨、存储军人保险基金的；\n（七）有违反法律、法规损害军人保险权益的其他行为的。"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.1"⟩, "（一）不按照规定建立、转移接续军人保险关系的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.2"⟩, "（二）不按照规定收缴、上缴个人缴纳的保险费的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.3"⟩, "（三）不按照规定给付军人保险金的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.4"⟩, "（四）篡改或者丢失个人缴费记录等军人保险档案资料的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.5"⟩, "（五）泄露军队单位和军人的信息的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.6"⟩, "（六）违反规定划拨、存储军人保险基金的；"⟩,
+    ⟨⟨.registered "cn_06_021", "2012-04-27", (.ordinary 45), "1.7"⟩, "（七）有违反法律、法规损害军人保险权益的其他行为的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_06_021 : CnLawNormVerify.Snapshot :=
-  { law := "cn_06_021", edition := "2012-04-27", items := CnLawNational.N.Social.S021.items }
+  { law := "cn_06_021", edition := "2012-04-27", items := CnLawNational.N.Social.S021.items, itemSources := NormSemanticsPilot.snapshot_cn_06_021ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_021 CnLawNational.S.Social.S021.statute "2012-07-01"
 #guard CnLawNational.S.Social.S021.sha256 == "95f43c866458c0abb96a2c663cf4d60a494bed4b45f35b9365a34445cf190b44"
 

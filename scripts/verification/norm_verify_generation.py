@@ -393,9 +393,13 @@ def render_snapshot(source: dict) -> list[str]:
     fields = f"law := {law}, edition := {edition}, items := {source['items']}"
     if source.get("law_aliases"):
         fields += f", lawAliases := {json.dumps(source['law_aliases'], ensure_ascii=False)}"
+    declarations = [""]
     if item_sources := render_item_sources(source, complete_source_articles(source)):
-        fields += f", itemSources := [\n    {item_sources}]"
-    return ["", f"def {name} : CnLawNormVerify.Snapshot :=", f"  {{ {fields} }}",
+        # Keep the archive out of simp traversal when a proof unfolds only the snapshot.
+        declarations += [f"private def {name}ItemSources : List CnLaw.LawSource.SourceText :=",
+                         f"  [\n    {item_sources}]", ""]
+        fields += f", itemSources := {name}ItemSources"
+    return declarations + [f"def {name} : CnLawNormVerify.Snapshot :=", f"  {{ {fields} }}",
             f"#guard CnLawNormVerify.snapshotMatchesSource {name} {source['statute']} {effective}",
             f"#guard {source['fingerprint']} == {digest}"]
 
@@ -1812,7 +1816,14 @@ def attach_reviews(bindings, rows, positions=(), *, reviewers):
 def missing_projection_inventory(previous: list[dict], current: list[dict],
                                  affected: set[str], *, migrations: list[dict] | None = None) -> list[str]:
     def key(row):
-        return json.dumps(row["key"], ensure_ascii=False, separators=(",", ":"))
+        address = row["key"]
+        # Importing notation can change Lean's rendering of Nat. Only
+        # normalize standalone type tokens in unquoted type expressions.
+        if len(address) == 8 and isinstance(address[6], str) and not any(
+                c in address[6] for c in ('"', "«", "»", "'")):
+            ty = re.sub(r"(?<![^\s(⟨,])ℕ(?=$|[\s)⟩,])", "Nat", address[6])
+            address = [*address[:6], ty, address[7]]
+        return json.dumps(address, ensure_ascii=False, separators=(",", ":"))
 
     if migrations is None:
         migrations = json.loads((ROOT / "data/norm_projection_migrations.json").read_text(encoding="utf-8"))

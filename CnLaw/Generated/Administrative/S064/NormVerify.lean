@@ -8,8 +8,25 @@ import CnLawNational.S.Administrative.S064
 
 /-! 按法律归属生成的独立核验入口。 -/
 
+private def NormSemanticsPilot.snapshot_cn_04_064ItemSources : List CnLaw.LawSource.SourceText :=
+  [
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 59), "1"⟩, "违反本法规定，地方各级人民政府和县级以上人民政府有关部门，有下列行为之一的，由其上级机关或者监察机关责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分：\n（一）侵占、挪用公共文化服务资金的；\n（二）擅自拆除、侵占、挪用公共文化设施，或者改变其功能、用途，或者妨碍其正常运行的；\n（三）未依照本法规定重建公共文化设施的；\n（四）滥用职权、玩忽职守、徇私舞弊的。"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 59), "1.1"⟩, "（一）侵占、挪用公共文化服务资金的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 59), "1.2"⟩, "（二）擅自拆除、侵占、挪用公共文化设施，或者改变其功能、用途，或者妨碍其正常运行的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 59), "1.3"⟩, "（三）未依照本法规定重建公共文化设施的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 59), "1.4"⟩, "（四）滥用职权、玩忽职守、徇私舞弊的。"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 61), "1"⟩, "违反本法规定，公共文化设施管理单位有下列情形之一的，由其主管部门责令限期改正；造成严重后果的，对直接负责的主管人员和其他直接责任人员，依法给予处分：\n（一）未按照规定对公众开放的；\n（二）未公示服务项目、开放时间等事项的；\n（三）未建立安全管理制度的；\n（四）因管理不善造成损失的。"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 61), "1.1"⟩, "（一）未按照规定对公众开放的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 61), "1.2"⟩, "（二）未公示服务项目、开放时间等事项的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 61), "1.3"⟩, "（三）未建立安全管理制度的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 61), "1.4"⟩, "（四）因管理不善造成损失的。"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 62), "1"⟩, "违反本法规定，公共文化设施管理单位有下列行为之一的，由其主管部门或者价格主管部门责令限期改正，没收违法所得，违法所得五千元以上的，并处违法所得两倍以上五倍以下罚款；没有违法所得或者违法所得五千元以下的，可以处一万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予处分：\n（一）开展与公共文化设施功能、用途不符的服务活动的；\n（二）对应当免费开放的公共文化设施收费或者变相收费的；\n（三）收取费用未用于公共文化设施的维护、管理和事业发展，挪作他用的。"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 62), "1.1"⟩, "（一）开展与公共文化设施功能、用途不符的服务活动的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 62), "1.2"⟩, "（二）对应当免费开放的公共文化设施收费或者变相收费的；"⟩,
+    ⟨⟨.registered "cn_04_064", "2016-12-25", (.ordinary 62), "1.3"⟩, "（三）收取费用未用于公共文化设施的维护、管理和事业发展，挪作他用的。"⟩]
+
 def NormSemanticsPilot.snapshot_cn_04_064 : CnLawNormVerify.Snapshot :=
-  { law := "cn_04_064", edition := "2016-12-25", items := CnLawNational.N.Administrative.S064.items }
+  { law := "cn_04_064", edition := "2016-12-25", items := CnLawNational.N.Administrative.S064.items, itemSources := NormSemanticsPilot.snapshot_cn_04_064ItemSources }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_04_064 CnLawNational.S.Administrative.S064.statute "2017-03-01"
 #guard CnLawNational.S.Administrative.S064.sha256 == "97e8f5d76ec737e80f2ce8a088d8e3c83609e0160e6e26e756a0f6e530f6f5ac"
 
