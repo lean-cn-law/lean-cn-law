@@ -804,4 +804,270 @@ example :
     (art26EffectiveTimeline.expected 20090827).in2009AmendedEdition = true := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 1 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt1P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1P1Scope : LegalModel (List NVArt1P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 1) "1" "为了加强人民警察队伍的革命化、现代化、正规化建设，增强人民警察的责任心、荣誉感和组织纪律性，有利于人民警察的指挥、管理和执行职务，根据宪法，制定本条例。")
+    "第 1 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 1 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt1P1Mapping : LegalModel.EnumerationMapping nvArt1P1Scope :=
+  nvArt1P1Scope.mapSingle "为了加强人民警察队伍的革命化、现代化、正规化建设，增强人民警察的责任心、荣誉感和组织纪律性，有利于人民警察的指挥、管理和执行职务，根据宪法，制定本条例。"
+
+/-- 第 2 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt2P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2P1Scope : LegalModel (List NVArt2P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 2) "1" "人民警察实行警衔制度。")
+    "第 2 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 2 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt2P1Mapping : LegalModel.EnumerationMapping nvArt2P1Scope :=
+  nvArt2P1Scope.mapSingle "人民警察实行警衔制度。"
+
+/-- 第 3 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt3P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt3P1Scope : LegalModel (List NVArt3P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 3) "1" "警衔是区分人民警察等级、表明人民警察身份的称号、标志和国家给予人民警察的荣誉。")
+    "第 3 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 3 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt3P1Mapping : LegalModel.EnumerationMapping nvArt3P1Scope :=
+  nvArt3P1Scope.mapSingle "警衔是区分人民警察等级、表明人民警察身份的称号、标志和国家给予人民警察的荣誉。"
+
+/-- 第 5 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt5P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt5P1Scope : LegalModel (List NVArt5P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 5) "1" "警衔高的人民警察对警衔低的人民警察，警衔高的为上级。当警衔高的人民警察在职务上隶属于警衔低的人民警察时，职务高的为上级。")
+    "第 5 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 5 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt5P1Mapping : LegalModel.EnumerationMapping nvArt5P1Scope :=
+  nvArt5P1Scope.mapSingle "警衔高的人民警察对警衔低的人民警察，警衔高的为上级。当警衔高的人民警察在职务上隶属于警衔低的人民警察时，职务高的为上级。"
+
+/-- 第 6 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt6P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6P1Scope : LegalModel (List NVArt6P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 6) "1" "公安部主管人民警察警衔工作。")
+    "第 6 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 6 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt6P1Mapping : LegalModel.EnumerationMapping nvArt6P1Scope :=
+  nvArt6P1Scope.mapSingle "公安部主管人民警察警衔工作。"
+
+/-- 第 10 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P1Scope : LegalModel (List NVArt10P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 10) "1" "人民警察警衔按照人民警察职务等级编制警衔授予。")
+    "第 10 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P1Mapping : LegalModel.EnumerationMapping nvArt10P1Scope :=
+  nvArt10P1Scope.mapSingle "人民警察警衔按照人民警察职务等级编制警衔授予。"
+
+/-- 第 11 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P1Scope : LegalModel (List NVArt11P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 11) "1" "授予人民警察警衔，以人民警察现任职务、德才表现、担任现职时间和工作年限为依据。")
+    "第 11 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P1Mapping : LegalModel.EnumerationMapping nvArt11P1Scope :=
+  nvArt11P1Scope.mapSingle "授予人民警察警衔，以人民警察现任职务、德才表现、担任现职时间和工作年限为依据。"
+
+/-- 第 12 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P1Scope : LegalModel (List NVArt12P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 12) "1" "从学校毕业和从社会上招考录用担任人民警察的，或者从其他部门调任人民警察的，根据确定的职务，授予相应的警衔。")
+    "第 12 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P1Mapping : LegalModel.EnumerationMapping nvArt12P1Scope :=
+  nvArt12P1Scope.mapSingle "从学校毕业和从社会上招考录用担任人民警察的，或者从其他部门调任人民警察的，根据确定的职务，授予相应的警衔。"
+
+/-- 第 13 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt13P1Clause where
+  | clause1
+  | clause2
+  | clause3
+  | clause4
+  | clause5
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13P1Scope : LegalModel (List NVArt13P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 13) "1" "首次授予人民警察警衔，按照下列规定的权限予以批准：\n（一）总警监、副总警监、一级警监、二级警监由国务院总理批准授予；\n（二）三级警监、警督由公安部部长批准授予；\n（三）警司由省、自治区、直辖市公安厅（局）厅（局）长批准授予；\n（四）警员由省、自治区、直辖市公安厅（局）政治部主任批准授予。")
+    "第 13 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 13 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1, .clause2, .clause3, .clause4, .clause5]
+
+@[legal_model] def nvArt13P1Mapping : LegalModel.EnumerationMapping nvArt13P1Scope :=
+  nvArt13P1Scope.mapAtoms
+    [("首次授予人民警察警衔，按照下列规定的权限予以批准：", .clause1),
+     ("（一）总警监、副总警监、一级警监、二级警监由国务院总理批准授予；", .clause2),
+     ("（二）三级警监、警督由公安部部长批准授予；", .clause3),
+     ("（三）警司由省、自治区、直辖市公安厅（局）厅（局）长批准授予；", .clause4),
+     ("（四）警员由省、自治区、直辖市公安厅（局）政治部主任批准授予。", .clause5)]
+
+/-- 第 13 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt13P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13P2Scope : LegalModel (List NVArt13P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 13) "2" "公安部机关及其直属机构的警司、警员由公安部政治部主任批准授予。")
+    "第 13 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 13 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt13P2Mapping : LegalModel.EnumerationMapping nvArt13P2Scope :=
+  nvArt13P2Scope.mapSingle "公安部机关及其直属机构的警司、警员由公安部政治部主任批准授予。"
+
+/-- 第 18 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt18P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt18P1Scope : LegalModel (List NVArt18P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 18) "1" "人民警察警衔晋级的批准权限适用第十三条批准权限的规定。警司、警员提前晋升的，由公安部政治部主任批准。")
+    "第 18 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 18 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt18P1Mapping : LegalModel.EnumerationMapping nvArt18P1Scope :=
+  nvArt18P1Scope.mapSingle "人民警察警衔晋级的批准权限适用第十三条批准权限的规定。警司、警员提前晋升的，由公安部政治部主任批准。"
+
+/-- 第 23 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt23P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt23P1Scope : LegalModel (List NVArt23P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 23) "1" "国家安全部门、劳动改造劳动教养管理部门的人民警察，人民法院、人民检察院的司法警察的警衔工作适用本条例。")
+    "第 23 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 23 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt23P1Mapping : LegalModel.EnumerationMapping nvArt23P1Scope :=
+  nvArt23P1Scope.mapSingle "国家安全部门、劳动改造劳动教养管理部门的人民警察，人民法院、人民检察院的司法警察的警衔工作适用本条例。"
+
+/-- 第 23 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt23P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt23P2Scope : LegalModel (List NVArt23P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 23) "2" "国家安全部门、劳动改造劳动教养管理部门的人民警察警衔授予和晋级的批准权限，由国务院规定。")
+    "第 23 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 23 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt23P2Mapping : LegalModel.EnumerationMapping nvArt23P2Scope :=
+  nvArt23P2Scope.mapSingle "国家安全部门、劳动改造劳动教养管理部门的人民警察警衔授予和晋级的批准权限，由国务院规定。"
+
+/-- 第 23 条第 3 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt23P3Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt23P3Scope : LegalModel (List NVArt23P3Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 23) "3" "司法警察警衔授予和晋级的批准权限，由最高人民法院、最高人民检察院参照本条例规定。")
+    "第 23 条第 3 款完整原文条款范围逐字映射。"
+    "仅用于核对第 23 条第 3 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt23P3Mapping : LegalModel.EnumerationMapping nvArt23P3Scope :=
+  nvArt23P3Scope.mapSingle "司法警察警衔授予和晋级的批准权限，由最高人民法院、最高人民检察院参照本条例规定。"
+
+/-- 第 23 条第 4 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt23P4Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt23P4Scope : LegalModel (List NVArt23P4Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 23) "4" "公安部门、国家安全部门和劳动改造劳动教养管理部门中不担任人民警察职务的人员，不实行警衔制度。")
+    "第 23 条第 4 款完整原文条款范围逐字映射。"
+    "仅用于核对第 23 条第 4 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt23P4Mapping : LegalModel.EnumerationMapping nvArt23P4Scope :=
+  nvArt23P4Scope.mapSingle "公安部门、国家安全部门和劳动改造劳动教养管理部门中不担任人民警察职务的人员，不实行警衔制度。"
+
+/-- 第 24 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt24P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt24P1Scope : LegalModel (List NVArt24P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 24) "1" "人民警察警衔标志的式样和佩带办法，由国务院制定。")
+    "第 24 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 24 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt24P1Mapping : LegalModel.EnumerationMapping nvArt24P1Scope :=
+  nvArt24P1Scope.mapSingle "人民警察警衔标志的式样和佩带办法，由国务院制定。"
+
+/-- 第 26 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt26P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt26P1Scope : LegalModel (List NVArt26P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_017", "2009-08-27"⟩ (.ordinary 26) "1" "本条例自公布之日起施行。")
+    "第 26 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 26 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt26P1Mapping : LegalModel.EnumerationMapping nvArt26P1Scope :=
+  nvArt26P1Scope.mapSingle "本条例自公布之日起施行。"
+
 end CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval
