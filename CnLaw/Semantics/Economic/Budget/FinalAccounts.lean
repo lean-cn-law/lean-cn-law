@@ -2,244 +2,242 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
 /-!
-# 《中华人民共和国预算法》决算草案与备案（2018-12-29 第二次修正并施行）
-https://jsca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_bd23a5e439e5447fb88b1d8bb98b9118.html
+# 《中华人民共和国预算法》决算的编制、初审与审查批准
+2018-12-29 第二次修正并施行。第20至25条中仅取决算职权。
+https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410042787974/index.shtml
 
-第74至77条核编制、报送、纠正权限和审计顺序，第79、81条核审查材料与备案。
-每次核同一年度同一对象。首参核适用范围及证据一致性，主体不符或资料冲突均不作结论。
-其余参数按 externalFacts 的顺序输入。否定只表示所查要件未满足，不推断法律责任。
+先查决定机关的两项行为，再查草案意见、政府与财政部门分工、乡镇代编。
+每次针对同一年度、同一级决算。各输入指指定机关本身的行为，主体归属不清或
+证据冲突填未定。并列行为的合取只检验记录是否齐备，不推断决算必须获批。
 -/
 
 namespace CnLaw.Semantics.Budget.FinalAccounts
 open CnLaw CnLaw.Organization
 
-/-- 部门草案须在年度终了后且符合国务院规定的时间。 -/
-@[legal_model] def draftTiming :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 74 "1"
-        "决算草案由各级政府、各部门、各单位，在每一预算年度终了后按照国务院规定的时间编制。"
+/-- 全国人大常委会对中央决算的两项行为。 -/
+@[legal_model] structure CentralRecord where
+  reviewed : FactStatus
+  approved : FactStatus
+
+@[legal_model] def centralDecision : LegalModel (CentralRecord → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 20 "2"
+        "全国人民代表大会常务委员会监督中央和地方预算的执行；审查和批准中央预算的调整方案；审查和批准中央决算；撤销国务院制定的同宪法、法律相抵触的关于预算、决算的行政法规、决定和命令；撤销省、自治区、直辖市人民代表大会及其常务委员会制定的同宪法、法律和行政法规相抵触的关于预算、决算的地方性法规和决议。"
      methods := [.literal]
-     conclusion := "部门草案须在年度终了后且符合国务院规定的时间。"
-     scopeNote := "仅查部门编制时点，不推算具体期限。"
-     externalFacts := ["主体为本部门、编制在年度终了后、符合规定时间。"] },
-   fun scope afterClose prescribed =>
-     match scope with
-     | .established => FactStatus.all [afterClose, prescribed]
-     | _ => .undetermined⟩
+     conclusion := "中央决算须分别核实全国人大常委会的审查与批准，监督执行不能代替审查。"
+     scopeNote := "仅查两项行为是否均有，不评判不批准的理由。"
+     externalFacts := ["全国人大常委会对中央决算的审查、批准记录。"] },
+   fun d => d.reviewed.and d.approved⟩
 
-theorem department_closing_time (s a p : FactStatus) :
-    (draftTiming.expected s a p = .established ↔
-      s = .established ∧ a = .established ∧ p = .established) ∧
-    (draftTiming.expected s a p = .negated ↔
-      s = .established ∧ (a = .negated ∨ p = .negated)) := by
-  cases s <;> cases a <;> cases p <;> decide
+theorem central_accounts_decision (r a : FactStatus) :
+    (centralDecision.expected ⟨r,a⟩ = .established ↔ r = .established ∧ a = .established) ∧
+    (centralDecision.expected ⟨r,a⟩ = .negated ↔ r = .negated ∨ a = .negated) := by
+  cases r <;> cases a <;> decide
 
-/-- 两种分类分别达到项和款才满足编列要求。 -/
-@[legal_model] def expenseDetail :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 75 "2"
-        "一般公共预算支出应当按其功能分类编列到项，按其经济性质分类编列到款。"
+/-- 县级以上地方人大常委会对本级决算的两项行为。 -/
+@[legal_model] structure LocalRecord where
+  reviewed : FactStatus
+  approved : FactStatus
+
+@[legal_model] def localDecision : LegalModel (LocalRecord → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 21 "2"
+        "县级以上地方各级人民代表大会常务委员会监督本级总预算的执行；审查和批准本级预算的调整方案；审查和批准本级决算；撤销本级政府和下一级人民代表大会及其常务委员会关于预算、决算的不适当的决定、命令和决议。"
      methods := [.literal]
-     conclusion := "两种分类分别达到项和款才满足编列要求。"
-     scopeNote := "限决算草案中的一般公共预算支出，不判断其他支出。"
-     externalFacts := ["支出属于该范围、功能分类到项、经济性质分类到款。"] },
-   fun scope functionalItem economicKuan =>
-     match scope with
-     | .established => FactStatus.all [functionalItem, economicKuan]
-     | _ => .undetermined⟩
+     conclusion := "县级以上地方决算查本级人大常委会的审查与批准。"
+     scopeNote := "县级在内，不含乡、民族乡、镇。"
+     externalFacts := ["本级人大常委会对本级决算的审查、批准记录。"] },
+   fun d => d.reviewed.and d.approved⟩
 
-theorem accounts_dual_classification (s f e : FactStatus) :
-    (expenseDetail.expected s f e = .established ↔
-      s = .established ∧ f = .established ∧ e = .established) ∧
-    (expenseDetail.expected s f e = .negated ↔
-      s = .established ∧ (f = .negated ∨ e = .negated)) := by
-  cases s <;> cases f <;> cases e <;> decide
+theorem local_accounts_decision (r a : FactStatus) :
+    (localDecision.expected ⟨r,a⟩ = .established ↔ r = .established ∧ a = .established) ∧
+    (localDecision.expected ⟨r,a⟩ = .negated ↔ r = .negated ∨ a = .negated) := by
+  cases r <;> cases a <;> decide
 
-/-- 审核所属单位草案、汇总编制及按期报审均须完成。 -/
-@[legal_model] def departmentReturn :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 76 "1"
-        "各部门对所属各单位的决算草案，应当审核并汇总编制本部门的决算草案，在规定的期限内报本级政府财政部门审核。"
+/-- 乡、民族乡、镇人大对本级决算的两项行为。 -/
+@[legal_model] structure TownshipRecord where
+  reviewed : FactStatus
+  approved : FactStatus
+
+@[legal_model] def townshipDecision : LegalModel (TownshipRecord → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 21 "3"
+        "乡、民族乡、镇的人民代表大会审查和批准本级预算和本级预算执行情况的报告；监督本级预算的执行；审查和批准本级预算的调整方案；审查和批准本级决算；撤销本级政府关于预算、决算的不适当的决定和命令。"
      methods := [.literal]
-     conclusion := "审核所属单位草案、汇总编制及按期报审均须完成。"
-     scopeNote := "核对部门就所属单位草案履行的程序，不判断财政部门已审核。"
-     externalFacts := ["部门及隶属关系、审核、汇总编制、本部门草案在规定期限内报本级政府财政部门审核。"] },
-   fun scope checked consolidated timelyDelivery =>
-     match scope with
-     | .established => FactStatus.all [checked, consolidated, timelyDelivery]
-     | _ => .undetermined⟩
+     conclusion := "乡、民族乡、镇决算查本级人大本身的审查与批准。"
+     scopeNote := "仅查本级决算，代编情形也按本款核对。"
+     externalFacts := ["乡、民族乡、镇人大对本级决算的审查、批准记录。"] },
+   fun d => d.reviewed.and d.approved⟩
 
-theorem accounts_department_return (s c m t : FactStatus) :
-    (departmentReturn.expected s c m t = .established ↔
-      s = .established ∧ c = .established ∧ m = .established ∧ t = .established) ∧
-    (departmentReturn.expected s c m t = .negated ↔
-      s = .established ∧ (c = .negated ∨ m = .negated ∨ t = .negated)) := by
-  cases s <;> cases c <;> cases m <;> cases t <;> decide
+theorem township_accounts_decision (r a : FactStatus) :
+    (townshipDecision.expected ⟨r,a⟩ = .established ↔ r = .established ∧ a = .established) ∧
+    (townshipDecision.expected ⟨r,a⟩ = .negated ↔ r = .negated ∨ a = .negated) := by
+  cases r <;> cases a <;> decide
 
-/-- 财政部门审核后发现违反法律或行政法规时有权纠正。 -/
-@[legal_model] def correctionPower :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 76 "2"
-        "各级政府财政部门对本级各部门决算草案审核后发现有不符合法律、行政法规规定的，有权予以纠正。"
+/-- 前项查全国人大财经委初审和提出意见，后项独立查全国人大常委会。 -/
+@[legal_model] def centralStages :
+    LegalModel (FactStatus → FactStatus → CentralRecord → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 22 "1"
+        "全国人民代表大会财政经济委员会对中央预算草案初步方案及上一年预算执行情况、中央预算调整初步方案和中央决算草案进行初步审查，提出初步审查意见。"
+     methods := [.literal, .systematic]
+     supporting := [⟨centralDecision.reading.source, .relatedProvision, "另查中央决算的决定机关。"⟩]
+     conclusion := "财经委初审并提出初审意见与常委会审查批准分列。"
+     scopeNote := "只查中央决算，不从初审推定批准。"
+     externalFacts := ["财经委初审及提出意见、全国人大常委会的两项记录。"] },
+   fun preliminary opinion d => (preliminary.and opinion, centralDecision.expected d)⟩
+
+theorem central_accounts_stages (p o r a : FactStatus) :
+    ((centralStages.expected p o ⟨r,a⟩).1 = .negated ↔ p = .negated ∨ o = .negated) ∧
+    (centralStages.expected p o ⟨r,a⟩).2 = centralDecision.expected ⟨r,a⟩ ∧
+    ((centralStages.expected p o ⟨r,a⟩).1 = .established ↔ p = .established ∧ o = .established) := by
+  dsimp only [centralStages]
+  cases p <;> cases o <;> exact ⟨by decide, rfl, by decide⟩
+
+/-- 设区的市、自治州。两项输出分别是专委会路径、工作机构路径已适用且完成。 -/
+@[legal_model] def cityOpinions :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
+      FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 22 "3"
+        "设区的市、自治州人民代表大会有关专门委员会对本级预算草案初步方案及上一年预算执行情况、本级预算调整初步方案和本级决算草案进行初步审查，提出初步审查意见，未设立专门委员会的，由本级人民代表大会常务委员会有关工作机构研究提出意见。"
      methods := [.literal]
-     conclusion := "财政部门审核后发现违反法律或行政法规时有权纠正。"
-     scopeNote := "只核本级部门决算草案，不推定纠正义务或已纠正。"
-     assumptions := ["后一事实指在前一环节中或其后完成。前者已否而后者肯定，证据矛盾待核。"]
-     externalFacts := ["本级政府财政部门与本级部门草案的对应关系、审核、审核后发现不符合法律或行政法规。"] },
-   fun scope reviewed found =>
-     match scope, reviewed, found with
-     | .established, .negated, .established => .undetermined
-     | .established, _, _ => FactStatus.all [reviewed, found]
-     | _, _, _ => .undetermined⟩
+     conclusion := "设有专委会时查初审和提出初审意见，未设时查常委会有关工作机构研究和提出意见。"
+     scopeNote := "仅查决算草案。某路径未成立不等于该机关失职。"
+     externalFacts := ["是否设立专门委员会、专委会初审及意见、工作机构研究及意见。"] },
+   fun existsCommittee review opinion study advice =>
+     (existsCommittee.and (review.and opinion), existsCommittee.not.and (study.and advice))⟩
 
-theorem accounts_correction_power (s r f : FactStatus) :
-    (correctionPower.expected s r f = .established ↔
-      s = .established ∧ r = .established ∧ f = .established) ∧
-    (correctionPower.expected s r f = .negated ↔
-      s = .established ∧ (f = .negated ∨ (r = .negated ∧ f = .undetermined))) := by
-  cases s <;> cases r <;> cases f <;> decide
+theorem city_accounts_committee (c r o s a : FactStatus) :
+    ((cityOpinions.expected c r o s a).1 = .established ↔
+      c = .established ∧ r = .established ∧ o = .established) ∧
+    ((cityOpinions.expected c r o s a).1 = .negated ↔
+      c = .negated ∨ r = .negated ∨ o = .negated) := by
+  dsimp only [cityOpinions]
+  cases c <;> cases r <;> cases o <;> decide
 
-/-- 本级政府审计部门完成审计须先于报本级政府审定。 -/
-@[legal_model] def auditSequence :
-    LegalModel (FactStatus → Option Nat → Option Nat → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 77 "2"
-        "县级以上地方各级政府财政部门编制本级决算草案，经本级政府审计部门审计后，报本级政府审定，由本级政府提请本级人民代表大会常务委员会审查和批准。"
-     methods := [.literal]
-     conclusion := "本级政府审计部门完成审计须先于报本级政府审定。"
-     scopeNote := "只比较县级以上地方财政部门已编制的本级草案的两次事件，不判后续审批。"
-     assumptions := ["按同一时间轴排序，同号表示同时。缺号表示先后证据不足，不表示事件未发生。"]
-     externalFacts := ["主体、层级、草案及两事件归属一致，审计完成与报审的先后序号。"] },
-   fun scope audit submission =>
-     match scope, audit, submission with
-     | .established, some i, some j => FactStatus.ofBool (decide (i < j))
-     | _, _, _ => .undetermined⟩
+theorem city_accounts_substitute (c r o s a : FactStatus) :
+    ((cityOpinions.expected c r o s a).2 = .established ↔
+      c = .negated ∧ s = .established ∧ a = .established) ∧
+    ((cityOpinions.expected c r o s a).2 = .negated ↔
+      c = .established ∨ s = .negated ∨ a = .negated) := by
+  dsimp only [cityOpinions]
+  cases c <;> cases s <;> cases a <;> decide
 
-theorem accounts_audit_order (i j : Nat) :
-    (auditSequence.expected .established (some i) (some j) = .established ↔ j > i) ∧
-    (auditSequence.expected .established (some i) (some j) = .negated ↔ j ≤ i) := by
-  by_cases h : i < j
-  · simp [auditSequence, h, FactStatus.ofBool, Nat.not_le_of_gt h]
-  · simp [auditSequence, h, FactStatus.ofBool, Nat.le_of_not_gt h]
+/-- 专委会情况不明时，即使工作机构已研究并提出意见，也不能确认适用替代路径。 -/
+theorem city_accounts_unknown_body (r o : FactStatus) :
+    (cityOpinions.expected .undetermined r o .established .established).2 = .undetermined ∧
+    (cityOpinions.expected .negated r o .established .established) = (.negated,.established) ∧
+    (cityOpinions.expected .established r o .established .established).2 = .negated := by
+  cases r <;> cases o <;> decide
 
-theorem accounts_audit_neighbors (i : Nat) :
-    auditSequence.expected .established (some i) (some (i+1)) = .established ∧
-    auditSequence.expected .established (some i) (some i) = .negated ∧
-    auditSequence.expected .established (some (i+1)) (some i) = .negated := by
-  exact ⟨(accounts_audit_order _ _).1.mpr (by omega),
-    (accounts_audit_order _ _).2.mpr (by omega), (accounts_audit_order _ _).2.mpr (by omega)⟩
+@[legal_model] def countyStages :
+    LegalModel (FactStatus → FactStatus → LocalRecord → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 22 "4"
+        "县、自治县、不设区的市、市辖区人民代表大会常务委员会对本级预算草案初步方案及上一年预算执行情况进行初步审查，提出初步审查意见。县、自治县、不设区的市、市辖区人民代表大会常务委员会有关工作机构对本级预算调整初步方案和本级决算草案研究提出意见。"
+     methods := [.literal, .systematic]
+     supporting := [⟨localDecision.reading.source, .relatedProvision, "决定由常委会作出。"⟩]
+     conclusion := "县级决算草案由常委会有关工作机构研究提出意见，无须先查有无专委会。"
+     scopeNote := "县、自治县、不设区的市、市辖区。预算草案初步方案的初审另计。"
+     externalFacts := ["工作机构研究、提出意见及本级人大常委会的两项记录。"] },
+   fun study advice d => (study.and advice, localDecision.expected d)⟩
 
-theorem accounts_audit_missing (s : FactStatus) (i j : Option Nat) :
-    auditSequence.expected s none j = .undetermined ∧
-    auditSequence.expected s i none = .undetermined ∧
-    (s ≠ .established → auditSequence.expected s i j = .undetermined) := by
-  cases s <;> cases i <;> cases j <;> simp [auditSequence]
+theorem county_accounts_stages (s a : FactStatus) (d : LocalRecord) :
+    ((countyStages.expected s a d).1 = .established ↔ s = .established ∧ a = .established) ∧
+    ((countyStages.expected s a d).1 = .negated ↔ s = .negated ∨ a = .negated) ∧
+    (countyStages.expected s a d).2 = localDecision.expected d := by
+  dsimp only [countyStages]
+  cases s <;> cases a <;> exact ⟨by decide, by decide, rfl⟩
 
-/-- 审查本级草案还须结合指定的审计工作报告。 -/
-@[legal_model] def reviewReport :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 79 "2"
-        "县级以上各级人民代表大会常务委员会应当结合本级政府提出的上一年度预算执行和其他财政收支的审计工作报告，对本级决算草案进行审查。"
-     methods := [.literal]
-     conclusion := "审查本级草案还须结合指定的审计工作报告。"
-     scopeNote := "仅核县级以上人大常委会的审查，不以草案已经审计替代审查时结合报告。"
-     assumptions := ["后一事实指在前一环节中或其后完成。前者已否而后者肯定，证据矛盾待核。"]
-     externalFacts := ["本级常委会及草案适格、进行审查、审查中结合本级政府提出的上一年度预算执行和其他财政收支的审计工作报告。"] },
-   fun scope reviewed considered =>
-     match scope, reviewed, considered with
-     | .established, .negated, .established => .undetermined
-     | .established, _, _ => FactStatus.all [reviewed, considered]
-     | _, _, _ => .undetermined⟩
+/-- 政府编制与财政部门具体编制可以是同一工作过程的两个层面。 -/
+@[legal_model] def centralDrafting :
+    LegalModel (FactStatus → FactStatus → CentralRecord → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 23 "1"
+        "国务院编制中央预算、决算草案；向全国人民代表大会作关于中央和地方预算草案的报告；将省、自治区、直辖市政府报送备案的预算汇总后报全国人民代表大会常务委员会备案；组织中央和地方预算的执行；决定中央预算预备费的动用；编制中央预算调整方案；监督中央各部门和地方政府的预算执行；改变或者撤销中央各部门和地方政府关于预算、决算的不适当的决定、命令；向全国人民代表大会、全国人民代表大会常务委员会报告中央和地方预算的执行情况。"
+     methods := [.systematic]
+     supporting := [⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 25 "1"
+        "国务院财政部门具体编制中央预算、决算草案；具体组织中央和地方预算的执行；提出中央预算预备费动用方案；具体编制中央预算的调整方案；定期向国务院报告中央和地方预算的执行情况。",
+       .relatedProvision, "具体编制中央决算草案的部门。"⟩,
+       ⟨centralDecision.reading.source, .relatedProvision, "另核全国人大常委会审查批准。"⟩]
+     conclusion := "同时核实国务院编制和国务院财政部门具体编制，缺一不能确认两项齐备。"
+     scopeNote := "不要求两份草案或两次编制，另查决算审查批准。"
+     externalFacts := ["国务院编制、国务院财政部门具体编制中央决算草案、全国人大常委会审查与批准。"] },
+   fun government finance d => (government.and finance, centralDecision.expected d)⟩
 
-theorem accounts_report_considered (s r c : FactStatus) :
-    (reviewReport.expected s r c = .established ↔
-      s = .established ∧ r = .established ∧ c = .established) ∧
-    (reviewReport.expected s r c = .negated ↔
-      s = .established ∧ (c = .negated ∨ (r = .negated ∧ c = .undetermined))) := by
-  cases s <;> cases r <;> cases c <;> decide
+theorem central_accounts_drafting (g f : FactStatus) (d : CentralRecord) :
+    ((centralDrafting.expected g f d).1 = .established ↔ g = .established ∧ f = .established) ∧
+    ((centralDrafting.expected g f d).1 = .negated ↔ g = .negated ∨ f = .negated) ∧
+    (centralDrafting.expected g f d).2 = centralDecision.expected d := by
+  dsimp only [centralDrafting]
+  cases g <;> cases f <;> exact ⟨by decide, by decide, rfl⟩
 
-/-- 向上一级政府备案的汇总须兼含本级已批准决算和下一级上报备案的决算。 -/
-@[legal_model] def upwardFiling :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 81 "1"
-        "地方各级政府应当将经批准的决算及下一级政府上报备案的决算汇总，报上一级政府备案。"
-     methods := [.literal]
-     conclusion := "向上一级政府备案的汇总须兼含本级已批准决算和下一级上报备案的决算。"
-     scopeNote := "查有下一级上报决算的地方政府，不判断无下级时的材料。"
-     externalFacts := ["地方政府与下级报送事实、本级已批准决算纳入、下级报备决算纳入、汇总件报上一级政府备案。"] },
-   fun scope own lower sent =>
-     match scope with
-     | .established => FactStatus.all [own, lower, sent]
-     | _ => .undetermined⟩
+/-- 代编资格、报送、审查批准分开查。所查代编者与乡镇的上下级关系独立取证。 -/
+@[legal_model] def townshipProxy :
+    LegalModel (FactStatus → FactStatus → FactStatus → TownshipRecord →
+      FactStatus × FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 24 "3"
+        "经省、自治区、直辖市政府批准，乡、民族乡、镇本级预算草案、预算调整方案、决算草案，可以由上一级政府代编，并依照本法第二十一条的规定报乡、民族乡、镇的人民代表大会审查和批准。"
+     methods := [.literal, .systematic]
+     supporting := [⟨townshipDecision.reading.source, .relatedProvision, "代编仍报乡镇人大。"⟩]
+     conclusion := "省级政府批准且拟代编者是上一级政府，才符合本款代编条件。另查报本级人大和本级人大审查批准。"
+     scopeNote := "仅查乡、民族乡、镇决算草案。允许代编不推定已代编，也不移转决定权。"
+     externalFacts := ["省级政府批准、代编者为上一级政府、报乡镇人大、乡镇人大两项记录。"] },
+   fun consent immediate submitted d =>
+     (consent.and immediate, submitted, townshipDecision.expected d)⟩
 
-theorem accounts_upward_contents (s o l t : FactStatus) :
-    (upwardFiling.expected s o l t = .established ↔
-      s = .established ∧ o = .established ∧ l = .established ∧ t = .established) ∧
-    (upwardFiling.expected s o l t = .negated ↔
-      s = .established ∧ (o = .negated ∨ l = .negated ∨ t = .negated)) := by
-  cases s <;> cases o <;> cases l <;> cases t <;> decide
+theorem township_accounts_permission (c i b : FactStatus) (d : TownshipRecord) :
+    ((townshipProxy.expected c i b d).1 = .established ↔ c = .established ∧ i = .established) ∧
+    ((townshipProxy.expected c i b d).1 = .negated ↔ c = .negated ∨ i = .negated) := by
+  dsimp only [townshipProxy]
+  cases c <;> cases i <;> decide
 
-/-- 下一级报备决算汇总后须报本级人大常委会备案。 -/
-@[legal_model] def committeeFiling :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 81 "2"
-        "县级以上各级政府应当将下一级政府报送备案的决算汇总后，报本级人民代表大会常务委员会备案。"
-     methods := [.literal]
-     conclusion := "下一级报备决算汇总后须报本级人大常委会备案。"
-     scopeNote := "县级以上政府的本级备案，不加报本级已批准决算的要件。"
-     assumptions := ["后一事实指在前一环节中或其后完成。前者已否而后者肯定，证据矛盾待核。"]
-     externalFacts := ["县级以上政府及下级报送事实、汇总下级报备决算、汇总后向本级常委会备案。"] },
-   fun scope aggregated filedAfter =>
-     match scope, aggregated, filedAfter with
-     | .established, .negated, .established => .undetermined
-     | .established, _, _ => FactStatus.all [aggregated, filedAfter]
-     | _, _, _ => .undetermined⟩
+theorem township_accounts_retained (c i b : FactStatus) (d : TownshipRecord) :
+    (townshipProxy.expected c i b d).2 = (b, townshipDecision.expected d) := rfl
 
-theorem accounts_committee_filing (s a f : FactStatus) :
-    (committeeFiling.expected s a f = .established ↔
-      s = .established ∧ a = .established ∧ f = .established) ∧
-    (committeeFiling.expected s a f = .negated ↔
-      s = .established ∧ (f = .negated ∨ (a = .negated ∧ f = .undetermined))) := by
-  cases s <;> cases a <;> cases f <;> decide
+-- 获准且已报送，仍可能未批准或尚不清楚批准结果。
+theorem township_accounts_no_transfer (a : FactStatus) :
+    townshipProxy.expected .established .established .established ⟨.established,a⟩ =
+      (.established,.established,a) := by
+  cases a <;> rfl
 
-/-- 部门按期报审与财政部门取得纠正权可分离，反向也一样。 -/
-theorem accounts_return_vs_power (finding : FactStatus) :
-    departmentReturn.expected .established .established .established .established = .established ∧
-    correctionPower.expected .established .established finding = finding ∧
-    departmentReturn.expected .established .established .established .negated = .negated ∧
-    correctionPower.expected .established .established .established = .established := by
-  cases finding <;> decide
+@[legal_model] def localDrafting :
+    LegalModel (FactStatus → FactStatus → LocalRecord → FactStatus × FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 25 "2"
+        "地方各级政府财政部门具体编制本级预算、决算草案；具体组织本级总预算的执行；提出本级预算预备费动用方案；具体编制本级预算的调整方案；定期向本级政府和上一级政府财政部门报告本级总预算的执行情况。"
+     methods := [.systematic]
+     supporting := [⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 24 "1"
+        "县级以上地方各级政府编制本级预算、决算草案；向本级人民代表大会作关于本级总预算草案的报告；将下一级政府报送备案的预算汇总后报本级人民代表大会常务委员会备案；组织本级总预算的执行；决定本级预算预备费的动用；编制本级预算的调整方案；监督本级各部门和下级政府的预算执行；改变或者撤销本级各部门和下级政府关于预算、决算的不适当的决定、命令；向本级人民代表大会、本级人民代表大会常务委员会报告本级总预算的执行情况。",
+       .relatedProvision, "县级以上地方政府的本级编制职权。"⟩,
+       ⟨localDecision.reading.source, .relatedProvision, "另核本级人大常委会审查批准。"⟩]
+     conclusion := "县级以上地方同时查本级政府编制和本级政府财政部门具体编制。"
+     scopeNote := "只取县级以上地方决算草案，不将这一核对结果用于乡镇代编。"
+     externalFacts := ["本级政府编制、本级政府财政部门具体编制本级决算草案、本级人大常委会审查与批准。"] },
+   fun government finance d => (government.and finance, localDecision.expected d)⟩
 
-/-- 两份备案可独立完成，遗漏本级决算只影响向上备案的材料。 -/
-theorem accounts_filing_independence (own filed : FactStatus) :
-    upwardFiling.expected .established own .established .established = own ∧
-    committeeFiling.expected .established .established filed = filed := by
-  cases own <;> cases filed <;> decide
+theorem local_accounts_drafting (g f : FactStatus) (d : LocalRecord) :
+    ((localDrafting.expected g f d).1 = .established ↔ g = .established ∧ f = .established) ∧
+    ((localDrafting.expected g f d).1 = .negated ↔ g = .negated ∨ f = .negated) ∧
+    (localDrafting.expected g f d).2 = localDecision.expected d := by
+  dsimp only [localDrafting]
+  cases g <;> cases f <;> exact ⟨by decide, by decide, rfl⟩
 
-/-- 报审顺序正确，仍不能推出常委会审查时结合了审计工作报告。 -/
-theorem accounts_audit_vs_report (i j : Nat) (h : i < j) (used : FactStatus) :
-    auditSequence.expected .established (some i) (some j) = .established ∧
-    reviewReport.expected .established .established used = used := by
-  exact ⟨(accounts_audit_order i j).1.mpr h, by cases used <;> decide⟩
+/-- 即便两项编制及审查均已核实，是否批准仍取决于各自常委会的批准记录。 -/
+theorem accounts_drafted_not_yet_approved (a b : FactStatus) :
+    centralDrafting.expected .established .established ⟨.established,a⟩ = (.established,a) ∧
+    localDrafting.expected .established .established ⟨.established,b⟩ = (.established,b) := by
+  cases a <;> cases b <;> decide
 
--- 依原文次序锁定每个模型的主引和辅引位置。
+-- 合成对照：县级工作机构已提出意见，常委会只审查未批准。
+example : countyStages.expected .established .established ⟨.established,.negated⟩ =
+    (.established,.negated) := rfl
+
 example :
-    [draftTiming.reading,
-     expenseDetail.reading,
-     departmentReturn.reading,
-     correctionPower.reading,
-     auditSequence.reading,
-     reviewReport.reading,
-     upwardFiling.reading,
-     committeeFiling.reading].map
-      (fun r => ((r.source.provision.article, r.source.provision.paragraph),
-        r.supporting.map fun h => (h.source.provision.article, h.source.provision.paragraph))) =
-    [((74, "1"), []),
-     ((75, "2"), []),
-     ((76, "1"), []),
-     ((76, "2"), []),
-     ((77, "2"), []),
-     ((79, "2"), []),
-     ((81, "1"), []),
-     ((81, "2"), [])] := by rfl
+    [centralDecision.reading, localDecision.reading, townshipDecision.reading,
+     centralStages.reading, cityOpinions.reading, countyStages.reading,
+     centralDrafting.reading, townshipProxy.reading, localDrafting.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(20,"2"),(21,"2"),(21,"3"),(22,"1"),(22,"3"),(22,"4"),(23,"1"),(24,"3"),(25,"2")] := rfl
+
+example :
+    [centralDecision.reading, localDecision.reading, townshipDecision.reading,
+     centralStages.reading, cityOpinions.reading, countyStages.reading,
+     centralDrafting.reading, townshipProxy.reading, localDrafting.reading].map
+      (fun r => r.supporting.map (fun s => (s.source.provision.article, s.source.provision.paragraph))) =
+    [[],[],[],[(20,"2")],[],[(21,"2")],[(25,"1"),(20,"2")],[(21,"3")],[(24,"1"),(21,"2")]] := rfl
 
 end CnLaw.Semantics.Budget.FinalAccounts
