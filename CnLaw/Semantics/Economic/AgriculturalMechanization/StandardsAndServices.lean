@@ -638,6 +638,48 @@ theorem art12_readings_disagree_on_single_dimension :
           ⟨w, trivial, Or.inr ⟨by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide,
                                by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩⟩
 
+/-- 第十二条第二款四组候选解释 `art12SurveyCandidates.expected` 出口全称刻画定理：
+对任意输入 `c : InUseSurveyCase`，四个候选的 `holds c` 分别等价于其约定已公布输出分量确立，
+并沿用 `art12_para2_iff_and_disagreement_domain` 进一步等价于包含 `c.resultsPublished = .established` 在内的原始事实充要条件，
+从而全称封堵任一候选将未公布调查误接为公布后完整履职。 -/
+theorem art12_survey_candidates_holds_iff (c : InUseSurveyCase) :
+    let authOk := c.authority .stateCouncilAgriDept = .established ∨
+                  c.authority .provincialAgriMechDept = .established
+    let dimAnyOk := c.dimensions .suitability = .established ∨
+                    c.dimensions .safety = .established ∨
+                    c.dimensions .reliability = .established ∨
+                    c.dimensions .afterSalesService = .established
+    let dimAllOk := c.dimensions .suitability = .established ∧
+                    c.dimensions .safety = .established ∧
+                    c.dimensions .reliability = .established ∧
+                    c.dimensions .afterSalesService = .established
+    let trigConjOk := c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established
+    let trigDisjOk := c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established
+    (art12SurveyCandidates.expected.conjunctiveFullFourDim.holds c ↔
+      (art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established) ∧
+    (art12SurveyCandidates.expected.conjunctiveFullFourDim.holds c ↔
+      (trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+      c.resultsPublished = .established) ∧
+    (art12SurveyCandidates.expected.disjunctiveFullFourDim.holds c ↔
+      (art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .established) ∧
+    (art12SurveyCandidates.expected.disjunctiveFullFourDim.holds c ↔
+      (trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+      c.resultsPublished = .established) ∧
+    (art12SurveyCandidates.expected.conjunctiveScoped.holds c ↔
+      (art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .established) ∧
+    (art12SurveyCandidates.expected.conjunctiveScoped.holds c ↔
+      (trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+      c.resultsPublished = .established) ∧
+    (art12SurveyCandidates.expected.disjunctiveScoped.holds c ↔
+      (art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .established) ∧
+    (art12SurveyCandidates.expected.disjunctiveScoped.holds c ↔
+      (trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+      c.resultsPublished = .established) := by
+  dsimp only
+  rcases art12_para2_iff_and_disagreement_domain c with
+    ⟨_, _, hcsp, _, _, _, hcfp, _, _, _, hdsp, _, _, _, hdfp, _, _, _⟩
+  refine ⟨Iff.rfl, hcfp, Iff.rfl, hdfp, Iff.rfl, hcsp, Iff.rfl, hdsp⟩
+
 /-- 跨读法稳健性质：非国务院农业部门亦非省级农机部门（例如县级部门）时，全部读法及全部输出分量均否定。 -/
 theorem art12_non_statutory_authority_fails_both (hc hn hu pub : FactStatus)
     (dims : InUseSurveyDimension → FactStatus) :

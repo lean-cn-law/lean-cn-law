@@ -165,6 +165,12 @@
     "law_id": "cn_05_036",
     "article": "12",
     "module": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices.art12_survey_candidates_holds_iff"
+  },
+  {
+    "law_id": "cn_05_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices",
     "theorem": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices.art12_non_statutory_authority_fails_both"
   },
   {
