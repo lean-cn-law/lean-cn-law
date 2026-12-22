@@ -158,7 +158,7 @@ theorem fine_edges :
     [.art11p1r0]
 
 @[legal_model] def nvart11p1r0Mapping : LegalModel.EnumerationMapping nvart11p1r0Model :=
-  nvart11p1r0Model.mapSingle "无偿献血的血液必须用于临床，不得买卖。血站、医疗机构不得将无偿献血的血液出售给单采血浆站或者血液制品生产单位"
+  nvart11p1r0Model.mapSingleExplicit "无偿献血的血液必须用于临床，不得买卖。血站、医疗机构不得将无偿献血的血液出售给单采血浆站或者血液制品生产单位" [.art11p1r0]
 
 @[norm_projection] def nvart11p1r0Projection : LegalModel.EnumerationProjection nvart11p1r0Model :=
   nvart11p1r0Mapping.statement .duty "血站、医疗机构"
@@ -172,7 +172,7 @@ theorem fine_edges :
     [.art18p1r0]
 
 @[legal_model] def nvart18p1r0Mapping : LegalModel.EnumerationMapping nvart18p1r0Model :=
-  nvart18p1r0Model.mapSingle "由县级以上地方人民政府卫生行政部门予以取缔，没收违法所得，可以并处十万元以下的罚款"
+  nvart18p1r0Model.mapSingleExplicit "由县级以上地方人民政府卫生行政部门予以取缔，没收违法所得，可以并处十万元以下的罚款" [.art18p1r0]
 
 @[norm_projection] def nvart18p1r0Projection : LegalModel.EnumerationProjection nvart18p1r0Model :=
   nvart18p1r0Mapping.statement .penalty "县级以上地方人民政府卫生行政部门"
@@ -183,11 +183,11 @@ theorem fine_edges :
 @[legal_model] def nvart18p1r1Model : LegalModel (List BloodTradingNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_032", "1997-12-29"⟩ 18 "1" "构成犯罪的，依法追究刑事责任").literalModel
     "第 18 条第 1 款/项规范（记录 1）。"
-    "仅核对第 18 条第 1 款/项对应规范。"
+    "仅核对第 18 条第 1 款对应快照字段一致性；上游 CnLawNational/N/Administrative/S032.lean 将「构成犯罪的」记入主体字段，是否构成犯罪须由司法机关依刑法外部另行认定，前提列表本身不构成追究刑事责任的充分条件。"
     [.art18p1r1]
 
 @[legal_model] def nvart18p1r1Mapping : LegalModel.EnumerationMapping nvart18p1r1Model :=
-  nvart18p1r1Model.mapSingle "构成犯罪的，依法追究刑事责任"
+  nvart18p1r1Model.mapSingleExplicit "构成犯罪的，依法追究刑事责任" [.art18p1r1]
 
 @[norm_projection] def nvart18p1r1Projection : LegalModel.EnumerationProjection nvart18p1r1Model :=
   nvart18p1r1Mapping.statement .penalty "构成犯罪的"
@@ -213,6 +213,6 @@ theorem fine_edges :
     [.art18p1TruncSeg0]
 
 @[legal_model] def nvart18p1TruncSeg0Mapping : LegalModel.EnumerationMapping nvart18p1TruncSeg0Model :=
-  nvart18p1TruncSeg0Model.mapSingle "有下列行为之一的"
+  nvart18p1TruncSeg0Model.mapSingleExplicit "有下列行为之一的" [.art18p1TruncSeg0]
 
 end CnLaw.Semantics.BloodDonation

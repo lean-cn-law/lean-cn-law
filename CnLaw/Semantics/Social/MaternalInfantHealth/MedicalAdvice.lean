@@ -326,7 +326,7 @@ example :
     [.art8p1r0]
 
 @[legal_model] def nvart8p1r0Mapping : LegalModel.EnumerationMapping nvart8p1r0Model :=
-  nvart8p1r0Model.mapSingle "婚前医学检查包括对下列疾病的检查"
+  nvart8p1r0Model.mapSingleExplicit "婚前医学检查包括对下列疾病的检查" [.art8p1r0]
 
 @[norm_projection] def nvart8p1r0Projection : LegalModel.EnumerationProjection nvart8p1r0Model :=
   nvart8p1r0Mapping.statement .composition "婚前医学检查"
@@ -339,7 +339,7 @@ example :
     [.art8p1i1r1]
 
 @[legal_model] def nvart8p1i1r1Mapping : LegalModel.EnumerationMapping nvart8p1i1r1Model :=
-  nvart8p1i1r1Model.mapSingle "严重遗传性疾病"
+  nvart8p1i1r1Model.mapSingleExplicit "严重遗传性疾病" [.art8p1i1r1]
 
 @[norm_projection] def nvart8p1i1r1Projection : LegalModel.EnumerationProjection nvart8p1i1r1Model :=
   nvart8p1i1r1Mapping.statement .composition "严重遗传性疾病"
@@ -352,7 +352,7 @@ example :
     [.art8p1i2r2]
 
 @[legal_model] def nvart8p1i2r2Mapping : LegalModel.EnumerationMapping nvart8p1i2r2Model :=
-  nvart8p1i2r2Model.mapSingle "指定传染病"
+  nvart8p1i2r2Model.mapSingleExplicit "指定传染病" [.art8p1i2r2]
 
 @[norm_projection] def nvart8p1i2r2Projection : LegalModel.EnumerationProjection nvart8p1i2r2Model :=
   nvart8p1i2r2Mapping.statement .composition "指定传染病"
@@ -365,7 +365,7 @@ example :
     [.art8p1i3r3]
 
 @[legal_model] def nvart8p1i3r3Mapping : LegalModel.EnumerationMapping nvart8p1i3r3Model :=
-  nvart8p1i3r3Model.mapSingle "有关精神病"
+  nvart8p1i3r3Model.mapSingleExplicit "有关精神病" [.art8p1i3r3]
 
 @[norm_projection] def nvart8p1i3r3Projection : LegalModel.EnumerationProjection nvart8p1i3r3Model :=
   nvart8p1i3r3Mapping.statement .composition "有关精神病"
@@ -378,7 +378,7 @@ example :
     [.art8p2r0]
 
 @[legal_model] def nvart8p2r0Mapping : LegalModel.EnumerationMapping nvart8p2r0Model :=
-  nvart8p2r0Model.mapSingle "经婚前医学检查，医疗保健机构应当出具婚前医学检查证明"
+  nvart8p2r0Model.mapSingleExplicit "经婚前医学检查，医疗保健机构应当出具婚前医学检查证明" [.art8p2r0]
 
 @[norm_projection] def nvart8p2r0Projection : LegalModel.EnumerationProjection nvart8p2r0Model :=
   nvart8p2r0Mapping.statement .duty "医疗保健机构"
@@ -393,7 +393,7 @@ example :
     [.art9p1r0]
 
 @[legal_model] def nvart9p1r0Mapping : LegalModel.EnumerationMapping nvart9p1r0Model :=
-  nvart9p1r0Model.mapSingle "经婚前医学检查，对患指定传染病在传染期内或者有关精神病在发病期内的，医师应当提出医学意见"
+  nvart9p1r0Model.mapSingleExplicit "经婚前医学检查，对患指定传染病在传染期内或者有关精神病在发病期内的，医师应当提出医学意见" [.art9p1r0]
 
 @[norm_projection] def nvart9p1r0Projection : LegalModel.EnumerationProjection nvart9p1r0Model :=
   nvart9p1r0Mapping.statement .duty "医师"
@@ -407,7 +407,7 @@ example :
     [.art9p1r1]
 
 @[legal_model] def nvart9p1r1Mapping : LegalModel.EnumerationMapping nvart9p1r1Model :=
-  nvart9p1r1Model.mapSingle "准备结婚的男女双方应当暂缓结婚"
+  nvart9p1r1Model.mapSingleExplicit "准备结婚的男女双方应当暂缓结婚" [.art9p1r1]
 
 @[norm_projection] def nvart9p1r1Projection : LegalModel.EnumerationProjection nvart9p1r1Model :=
   nvart9p1r1Mapping.statement .duty "准备结婚的男女双方"
@@ -422,7 +422,7 @@ example :
     [.art16p1r0]
 
 @[legal_model] def nvart16p1r0Mapping : LegalModel.EnumerationMapping nvart16p1r0Model :=
-  nvart16p1r0Model.mapSingle "医师发现或者怀疑患严重遗传性疾病的育龄夫妻，应当提出医学意见"
+  nvart16p1r0Model.mapSingleExplicit "医师发现或者怀疑患严重遗传性疾病的育龄夫妻，应当提出医学意见" [.art16p1r0]
 
 @[norm_projection] def nvart16p1r0Projection : LegalModel.EnumerationProjection nvart16p1r0Model :=
   nvart16p1r0Mapping.statement .duty "医师"
@@ -436,7 +436,7 @@ example :
     [.art16p1r1]
 
 @[legal_model] def nvart16p1r1Mapping : LegalModel.EnumerationMapping nvart16p1r1Model :=
-  nvart16p1r1Model.mapSingle "育龄夫妻应当根据医师的医学意见采取相应的措施"
+  nvart16p1r1Model.mapSingleExplicit "育龄夫妻应当根据医师的医学意见采取相应的措施" [.art16p1r1]
 
 @[norm_projection] def nvart16p1r1Projection : LegalModel.EnumerationProjection nvart16p1r1Model :=
   nvart16p1r1Mapping.statement .duty "育龄夫妻"
@@ -450,7 +450,7 @@ example :
     [.art17p1r0]
 
 @[legal_model] def nvart17p1r0Mapping : LegalModel.EnumerationMapping nvart17p1r0Model :=
-  nvart17p1r0Model.mapSingle "经产前检查，医师发现或者怀疑胎儿异常的，应当对孕妇进行产前诊断"
+  nvart17p1r0Model.mapSingleExplicit "经产前检查，医师发现或者怀疑胎儿异常的，应当对孕妇进行产前诊断" [.art17p1r0]
 
 @[norm_projection] def nvart17p1r0Projection : LegalModel.EnumerationProjection nvart17p1r0Model :=
   nvart17p1r0Mapping.statement .duty "医师"
@@ -465,7 +465,7 @@ example :
     [.art18p1r0]
 
 @[legal_model] def nvart18p1r0Mapping : LegalModel.EnumerationMapping nvart18p1r0Model :=
-  nvart18p1r0Model.mapSingle "经产前诊断，有下列情形之一的，医师应当向夫妻双方说明情况，并提出终止妊娠的医学意见"
+  nvart18p1r0Model.mapSingleExplicit "经产前诊断，有下列情形之一的，医师应当向夫妻双方说明情况，并提出终止妊娠的医学意见" [.art18p1r0]
 
 @[norm_projection] def nvart18p1r0Projection : LegalModel.EnumerationProjection nvart18p1r0Model :=
   nvart18p1r0Mapping.statement .duty "医师"
@@ -479,7 +479,7 @@ example :
     [.art18p1i1TruncItem]
 
 @[legal_model] def nvart18p1i1TruncItemMapping : LegalModel.EnumerationMapping nvart18p1i1TruncItemModel :=
-  nvart18p1i1TruncItemModel.mapSingle "胎儿患严重遗传性疾病的"
+  nvart18p1i1TruncItemModel.mapSingleExplicit "胎儿患严重遗传性疾病的" [.art18p1i1TruncItem]
 
 @[legal_model] def nvart18p1i2TruncItemModel : LegalModel (List MedicalAdviceNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_06_011", "2017-11-04"⟩ 18 "1.2" "（二）胎儿有严重缺陷的；").literalModel
@@ -488,7 +488,7 @@ example :
     [.art18p1i2TruncItem]
 
 @[legal_model] def nvart18p1i2TruncItemMapping : LegalModel.EnumerationMapping nvart18p1i2TruncItemModel :=
-  nvart18p1i2TruncItemModel.mapSingle "胎儿有严重缺陷的"
+  nvart18p1i2TruncItemModel.mapSingleExplicit "胎儿有严重缺陷的" [.art18p1i2TruncItem]
 
 @[legal_model] def nvart18p1i3TruncItemModel : LegalModel (List MedicalAdviceNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_06_011", "2017-11-04"⟩ 18 "1.3" "（三）因患严重疾病，继续妊娠可能危及孕妇生命安全或者严重危害孕妇健康的。").literalModel
@@ -497,7 +497,7 @@ example :
     [.art18p1i3TruncItem]
 
 @[legal_model] def nvart18p1i3TruncItemMapping : LegalModel.EnumerationMapping nvart18p1i3TruncItemModel :=
-  nvart18p1i3TruncItemModel.mapSingle "因患严重疾病，继续妊娠可能危及孕妇生命安全或者严重危害孕妇健康的"
+  nvart18p1i3TruncItemModel.mapSingleExplicit "因患严重疾病，继续妊娠可能危及孕妇生命安全或者严重危害孕妇健康的" [.art18p1i3TruncItem]
 
 -- 第 19 条
 @[legal_model] def nvart19p1r0Model : LegalModel (List MedicalAdviceNormClause) :=
@@ -507,7 +507,7 @@ example :
     [.art19p1r0]
 
 @[legal_model] def nvart19p1r0Mapping : LegalModel.EnumerationMapping nvart19p1r0Model :=
-  nvart19p1r0Model.mapSingle "依照本法规定施行终止妊娠或者结扎手术，应当经本人同意，并签署意见。本人无行为能力的，应当经其监护人同意，并签署意见"
+  nvart19p1r0Model.mapSingleExplicit "依照本法规定施行终止妊娠或者结扎手术，应当经本人同意，并签署意见。本人无行为能力的，应当经其监护人同意，并签署意见" [.art19p1r0]
 
 @[norm_projection] def nvart19p1r0Projection : LegalModel.EnumerationProjection nvart19p1r0Model :=
   nvart19p1r0Mapping.statement .procedure "本人或监护人"
@@ -521,7 +521,7 @@ example :
     [.art19p2r0]
 
 @[legal_model] def nvart19p2r0Mapping : LegalModel.EnumerationMapping nvart19p2r0Model :=
-  nvart19p2r0Model.mapSingle "依照本法规定施行终止妊娠或者结扎手术的，接受免费服务"
+  nvart19p2r0Model.mapSingleExplicit "依照本法规定施行终止妊娠或者结扎手术的，接受免费服务" [.art19p2r0]
 
 @[norm_projection] def nvart19p2r0Projection : LegalModel.EnumerationProjection nvart19p2r0Model :=
   nvart19p2r0Mapping.statement .right "接受终止妊娠或者结扎手术的当事人"

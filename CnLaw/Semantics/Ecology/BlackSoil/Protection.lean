@@ -369,7 +369,7 @@ example :
     [.art2p1r0]
 
 @[legal_model] def nvart2p1r0Mapping : LegalModel.EnumerationMapping nvart2p1r0Model :=
-  nvart2p1r0Model.mapSingle "从事黑土地保护、利用和相关治理、修复等活动，适用本法。本法没有规定的，适用土地管理等有关法律的规定"
+  nvart2p1r0Model.mapSingleExplicit "从事黑土地保护、利用和相关治理、修复等活动，适用本法。本法没有规定的，适用土地管理等有关法律的规定" [.art2p1r0]
 
 @[norm_projection] def nvart2p1r0Projection : LegalModel.EnumerationProjection nvart2p1r0Model :=
   nvart2p1r0Mapping.statement .purpose "从事黑土地保护、利用和相关治理、修复等活动的单位和个人"
@@ -383,7 +383,8 @@ example :
     [.art2p2r0]
 
 @[legal_model] def nvart2p2r0Mapping : LegalModel.EnumerationMapping nvart2p2r0Model :=
-  nvart2p2r0Model.mapSingle "本法所称黑土地，是指黑龙江省、吉林省、辽宁省、内蒙古自治区（以下简称四省区）的相关区域范围内具有黑色或者暗黑色腐殖质表土层，性状好、肥力高的耕地"
+  nvart2p2r0Model.mapSingleExplicit "本法所称黑土地，是指黑龙江省、吉林省、辽宁省、内蒙古自治区（以下简称四省区）的相关区域范围内具有黑色或者暗黑色腐殖质表土层，性状好、肥力高的耕地"
+  [.art2p2r0]
 
 @[norm_projection] def nvart2p2r0Projection : LegalModel.EnumerationProjection nvart2p2r0Model :=
   nvart2p2r0Mapping.statement .composition "黑土地"
@@ -398,7 +399,8 @@ example :
     [.art4p1r0]
 
 @[legal_model] def nvart4p1r0Mapping : LegalModel.EnumerationMapping nvart4p1r0Model :=
-  nvart4p1r0Model.mapSingle "黑土地保护应当坚持统筹规划、因地制宜、用养结合、近期目标与远期目标结合、突出重点、综合施策的原则，建立健全政府主导、农业生产经营者实施、社会参与的保护机制"
+  nvart4p1r0Model.mapSingleExplicit "黑土地保护应当坚持统筹规划、因地制宜、用养结合、近期目标与远期目标结合、突出重点、综合施策的原则，建立健全政府主导、农业生产经营者实施、社会参与的保护机制"
+  [.art4p1r0]
 
 @[norm_projection] def nvart4p1r0Projection : LegalModel.EnumerationProjection nvart4p1r0Model :=
   nvart4p1r0Mapping.statement .purpose "黑土地保护工作"
@@ -411,7 +413,8 @@ example :
     [.art4p2r0]
 
 @[legal_model] def nvart4p2r0Mapping : LegalModel.EnumerationMapping nvart4p2r0Model :=
-  nvart4p2r0Model.mapSingle "国务院农业农村主管部门会同自然资源、水行政等有关部门，综合考虑黑土地开垦历史和利用现状，以及黑土层厚度、土壤性状、土壤类型等，按照最有利于全面保护、综合治理和系统修复的原则，科学合理确定黑土地保护范围并适时调整，有计划、分步骤、分类别地推进黑土地保护工作"
+  nvart4p2r0Model.mapSingleExplicit "国务院农业农村主管部门会同自然资源、水行政等有关部门，综合考虑黑土地开垦历史和利用现状，以及黑土层厚度、土壤性状、土壤类型等，按照最有利于全面保护、综合治理和系统修复的原则，科学合理确定黑土地保护范围并适时调整，有计划、分步骤、分类别地推进黑土地保护工作"
+  [.art4p2r0]
 
 @[norm_projection] def nvart4p2r0Projection : LegalModel.EnumerationProjection nvart4p2r0Model :=
   nvart4p2r0Mapping.statement .authority "国务院农业农村主管部门会同自然资源、水行政等有关部门"
@@ -426,7 +429,7 @@ example :
     [.art4p2r1]
 
 @[legal_model] def nvart4p2r1Mapping : LegalModel.EnumerationMapping nvart4p2r1Model :=
-  nvart4p2r1Model.mapSingle "历史上属黑土地的，除确无法修复的外，原则上都应列入黑土地保护范围进行修恢复"
+  nvart4p2r1Model.mapSingleExplicit "历史上属黑土地的，除确无法修复的外，原则上都应列入黑土地保护范围进行修恢复" [.art4p2r1]
 
 @[norm_projection] def nvart4p2r1Projection : LegalModel.EnumerationProjection nvart4p2r1Model :=
   nvart4p2r1Mapping.statement .duty "国务院农业农村主管部门会同自然资源、水行政等有关部门"
@@ -442,7 +445,7 @@ example :
     [.art5p1r0]
 
 @[legal_model] def nvart5p1r0Mapping : LegalModel.EnumerationMapping nvart5p1r0Model :=
-  nvart5p1r0Model.mapSingle "黑土地应当用于粮食和油料作物、糖料作物、蔬菜等农产品生产"
+  nvart5p1r0Model.mapSingleExplicit "黑土地应当用于粮食和油料作物、糖料作物、蔬菜等农产品生产" [.art5p1r0]
 
 @[norm_projection] def nvart5p1r0Projection : LegalModel.EnumerationProjection nvart5p1r0Model :=
   nvart5p1r0Mapping.statement .duty "黑土地使用者"
@@ -454,7 +457,7 @@ example :
     [.art5p2r0]
 
 @[legal_model] def nvart5p2r0Mapping : LegalModel.EnumerationMapping nvart5p2r0Model :=
-  nvart5p2r0Model.mapSingle "黑土层深厚、土壤性状良好的黑土地应当按照规定的标准划入永久基本农田，重点用于粮食生产，实行严格保护，确保数量和质量长期稳定"
+  nvart5p2r0Model.mapSingleExplicit "黑土层深厚、土壤性状良好的黑土地应当按照规定的标准划入永久基本农田，重点用于粮食生产，实行严格保护，确保数量和质量长期稳定" [.art5p2r0]
 
 @[norm_projection] def nvart5p2r0Projection : LegalModel.EnumerationProjection nvart5p2r0Model :=
   nvart5p2r0Mapping.statement .duty "县级以上人民政府"
@@ -469,7 +472,7 @@ example :
     [.art17p1r0]
 
 @[legal_model] def nvart17p1r0Mapping : LegalModel.EnumerationMapping nvart17p1r0Model :=
-  nvart17p1r0Model.mapSingle "国有农场应当对其经营管理范围内的黑土地加强保护，充分发挥示范作用，并依法接受监督检查"
+  nvart17p1r0Model.mapSingleExplicit "国有农场应当对其经营管理范围内的黑土地加强保护，充分发挥示范作用，并依法接受监督检查" [.art17p1r0]
 
 @[norm_projection] def nvart17p1r0Projection : LegalModel.EnumerationProjection nvart17p1r0Model :=
   nvart17p1r0Mapping.statement .duty "国有农场"
@@ -482,7 +485,8 @@ example :
     [.art17p2r0]
 
 @[legal_model] def nvart17p2r0Mapping : LegalModel.EnumerationMapping nvart17p2r0Model :=
-  nvart17p2r0Model.mapSingle "农村集体经济组织、村民委员会和村民小组应当依法发包农村土地，监督承包方依照承包合同约定的用途合理利用和保护黑土地，制止承包方损害黑土地等行为"
+  nvart17p2r0Model.mapSingleExplicit "农村集体经济组织、村民委员会和村民小组应当依法发包农村土地，监督承包方依照承包合同约定的用途合理利用和保护黑土地，制止承包方损害黑土地等行为"
+  [.art17p2r0]
 
 @[norm_projection] def nvart17p2r0Projection : LegalModel.EnumerationProjection nvart17p2r0Model :=
   nvart17p2r0Mapping.statement .duty "农村集体经济组织、村民委员会和村民小组"
@@ -495,7 +499,8 @@ example :
     [.art17p3r0]
 
 @[legal_model] def nvart17p3r0Mapping : LegalModel.EnumerationMapping nvart17p3r0Model :=
-  nvart17p3r0Model.mapSingle "农村集体经济组织、农业企业、农民专业合作社、农户等应当十分珍惜和合理利用黑土地，加强农田基础设施建设，因地制宜应用保护性耕作等技术，积极采取提升黑土地质量和改善农田生态环境的养护措施，依法保护黑土地"
+  nvart17p3r0Model.mapSingleExplicit "农村集体经济组织、农业企业、农民专业合作社、农户等应当十分珍惜和合理利用黑土地，加强农田基础设施建设，因地制宜应用保护性耕作等技术，积极采取提升黑土地质量和改善农田生态环境的养护措施，依法保护黑土地"
+  [.art17p3r0]
 
 @[norm_projection] def nvart17p3r0Projection : LegalModel.EnumerationProjection nvart17p3r0Model :=
   nvart17p3r0Mapping.statement .duty "农村集体经济组织、农业企业、农民专业合作社、农户等"
@@ -509,7 +514,7 @@ example :
     [.art21p1r0]
 
 @[legal_model] def nvart21p1r0Mapping : LegalModel.EnumerationMapping nvart21p1r0Model :=
-  nvart21p1r0Model.mapSingle "建设项目不得占用黑土地；确需占用的，应当依法严格审批，并补充数量和质量相当的耕地"
+  nvart21p1r0Model.mapSingleExplicit "建设项目不得占用黑土地；确需占用的，应当依法严格审批，并补充数量和质量相当的耕地" [.art21p1r0]
 
 @[norm_projection] def nvart21p1r0Projection : LegalModel.EnumerationProjection nvart21p1r0Model :=
   nvart21p1r0Mapping.statement .prohibition "建设项目"
@@ -523,7 +528,7 @@ example :
     [.art21p1r1]
 
 @[legal_model] def nvart21p1r1Mapping : LegalModel.EnumerationMapping nvart21p1r1Model :=
-  nvart21p1r1Model.mapSingle "确需占用的，应当依法严格审批，并补充数量和质量相当的耕地"
+  nvart21p1r1Model.mapSingleExplicit "确需占用的，应当依法严格审批，并补充数量和质量相当的耕地" [.art21p1r1]
 
 @[norm_projection] def nvart21p1r1Projection : LegalModel.EnumerationProjection nvart21p1r1Model :=
   nvart21p1r1Mapping.statement .duty "建设项目主体"
@@ -537,7 +542,7 @@ example :
     [.art21p2r0]
 
 @[legal_model] def nvart21p2r0Mapping : LegalModel.EnumerationMapping nvart21p2r0Model :=
-  nvart21p2r0Model.mapSingle "建设项目占用黑土地的，应当按照规定的标准对耕作层的土壤进行剥离"
+  nvart21p2r0Model.mapSingleExplicit "建设项目占用黑土地的，应当按照规定的标准对耕作层的土壤进行剥离" [.art21p2r0]
 
 @[norm_projection] def nvart21p2r0Projection : LegalModel.EnumerationProjection nvart21p2r0Model :=
   nvart21p2r0Mapping.statement .duty "建设项目主体"
@@ -551,7 +556,7 @@ example :
     [.art21p2r1]
 
 @[legal_model] def nvart21p2r1Mapping : LegalModel.EnumerationMapping nvart21p2r1Model :=
-  nvart21p2r1Model.mapSingle "剥离的黑土应当就近用于新开垦耕地和劣质耕地改良、被污染耕地的治理、高标准农田建设、土地复垦等"
+  nvart21p2r1Model.mapSingleExplicit "剥离的黑土应当就近用于新开垦耕地和劣质耕地改良、被污染耕地的治理、高标准农田建设、土地复垦等" [.art21p2r1]
 
 @[norm_projection] def nvart21p2r1Projection : LegalModel.EnumerationProjection nvart21p2r1Model :=
   nvart21p2r1Mapping.statement .duty "建设项目主体"
@@ -565,7 +570,7 @@ example :
     [.art21p2r2]
 
 @[legal_model] def nvart21p2r2Mapping : LegalModel.EnumerationMapping nvart21p2r2Model :=
-  nvart21p2r2Model.mapSingle "建设项目主体应当制定剥离黑土的再利用方案，报自然资源主管部门备案"
+  nvart21p2r2Model.mapSingleExplicit "建设项目主体应当制定剥离黑土的再利用方案，报自然资源主管部门备案" [.art21p2r2]
 
 @[norm_projection] def nvart21p2r2Projection : LegalModel.EnumerationProjection nvart21p2r2Model :=
   nvart21p2r2Mapping.statement .duty "建设项目主体"
@@ -579,7 +584,7 @@ example :
     [.art21p2r3]
 
 @[legal_model] def nvart21p2r3Mapping : LegalModel.EnumerationMapping nvart21p2r3Model :=
-  nvart21p2r3Model.mapSingle "具体办法由四省区人民政府分别制定"
+  nvart21p2r3Model.mapSingleExplicit "具体办法由四省区人民政府分别制定" [.art21p2r3]
 
 @[norm_projection] def nvart21p2r3Projection : LegalModel.EnumerationProjection nvart21p2r3Model :=
   nvart21p2r3Mapping.statement .procedure "四省区人民政府"
@@ -593,7 +598,7 @@ example :
     [.art31p1r0]
 
 @[legal_model] def nvart31p1r0Mapping : LegalModel.EnumerationMapping nvart31p1r0Model :=
-  nvart31p1r0Model.mapSingle "违法将黑土地用于非农建设的，依照土地管理等有关法律法规的规定从重处罚"
+  nvart31p1r0Model.mapSingleExplicit "违法将黑土地用于非农建设的，依照土地管理等有关法律法规的规定从重处罚" [.art31p1r0]
 
 @[norm_projection] def nvart31p1r0Projection : LegalModel.EnumerationProjection nvart31p1r0Model :=
   nvart31p1r0Mapping.statement .penalty "违法将黑土地用于非农建设的单位或个人"
@@ -607,7 +612,7 @@ example :
     [.art31p2r0]
 
 @[legal_model] def nvart31p2r0Mapping : LegalModel.EnumerationMapping nvart31p2r0Model :=
-  nvart31p2r0Model.mapSingle "违反法律法规规定，造成黑土地面积减少、质量下降、功能退化或者生态环境损害的，应当依法治理修复、赔偿损失"
+  nvart31p2r0Model.mapSingleExplicit "违反法律法规规定，造成黑土地面积减少、质量下降、功能退化或者生态环境损害的，应当依法治理修复、赔偿损失" [.art31p2r0]
 
 @[norm_projection] def nvart31p2r0Projection : LegalModel.EnumerationProjection nvart31p2r0Model :=
   nvart31p2r0Mapping.statement .duty "违反法律法规规定造成黑土地面积减少、质量下降、功能退化或者生态环境损害的行为人"
@@ -621,7 +626,7 @@ example :
     [.art31p3r0]
 
 @[legal_model] def nvart31p3r0Mapping : LegalModel.EnumerationMapping nvart31p3r0Model :=
-  nvart31p3r0Model.mapSingle "农业生产经营者未尽到黑土地保护义务，经批评教育仍不改正的，可以不予发放耕地保护相关补贴"
+  nvart31p3r0Model.mapSingleExplicit "农业生产经营者未尽到黑土地保护义务，经批评教育仍不改正的，可以不予发放耕地保护相关补贴" [.art31p3r0]
 
 @[norm_projection] def nvart31p3r0Projection : LegalModel.EnumerationProjection nvart31p3r0Model :=
   nvart31p3r0Mapping.statement .penalty "农业生产经营者"

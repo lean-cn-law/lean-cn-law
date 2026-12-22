@@ -212,7 +212,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art24p1r0]
 
 @[legal_model] def nvart24p1r0Mapping : LegalModel.EnumerationMapping nvart24p1r0Model :=
-  nvart24p1r0Model.mapSingle "申请人身安全保护令应当以书面方式提出；书面申请确有困难的，可以口头申请，由人民法院记入笔录"
+  nvart24p1r0Model.mapSingleExplicit "申请人身安全保护令应当以书面方式提出；书面申请确有困难的，可以口头申请，由人民法院记入笔录" [.art24p1r0]
 
 @[norm_projection] def nvart24p1r0Projection : LegalModel.EnumerationProjection nvart24p1r0Model :=
   nvart24p1r0Mapping.statement .procedure "申请人"
@@ -227,7 +227,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art25p1r0]
 
 @[legal_model] def nvart25p1r0Mapping : LegalModel.EnumerationMapping nvart25p1r0Model :=
-  nvart25p1r0Model.mapSingle "人身安全保护令案件由申请人或者被申请人居住地、家庭暴力发生地的基层人民法院管辖"
+  nvart25p1r0Model.mapSingleExplicit "人身安全保护令案件由申请人或者被申请人居住地、家庭暴力发生地的基层人民法院管辖" [.art25p1r0]
 
 @[norm_projection] def nvart25p1r0Projection : LegalModel.EnumerationProjection nvart25p1r0Model :=
   nvart25p1r0Mapping.statement .procedure "基层人民法院"
@@ -243,7 +243,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art26p1r0]
 
 @[legal_model] def nvart26p1r0Mapping : LegalModel.EnumerationMapping nvart26p1r0Model :=
-  nvart26p1r0Model.mapSingle "人身安全保护令由人民法院以裁定形式作出"
+  nvart26p1r0Model.mapSingleExplicit "人身安全保护令由人民法院以裁定形式作出" [.art26p1r0]
 
 @[norm_projection] def nvart26p1r0Projection : LegalModel.EnumerationProjection nvart26p1r0Model :=
   nvart26p1r0Mapping.statement .procedure "人民法院"
@@ -258,7 +258,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art28p1r0]
 
 @[legal_model] def nvart28p1r0Mapping : LegalModel.EnumerationMapping nvart28p1r0Model :=
-  nvart28p1r0Model.mapSingle "人民法院受理申请后，应当在七十二小时内作出人身安全保护令或者驳回申请；情况紧急的，应当在二十四小时内作出"
+  nvart28p1r0Model.mapSingleExplicit "人民法院受理申请后，应当在七十二小时内作出人身安全保护令或者驳回申请；情况紧急的，应当在二十四小时内作出" [.art28p1r0]
 
 @[norm_projection] def nvart28p1r0Projection : LegalModel.EnumerationProjection nvart28p1r0Model :=
   nvart28p1r0Mapping.statement .procedure "人民法院"
@@ -276,7 +276,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art31p1r0]
 
 @[legal_model] def nvart31p1r0Mapping : LegalModel.EnumerationMapping nvart31p1r0Model :=
-  nvart31p1r0Model.mapSingle "申请人对驳回申请不服或者被申请人对人身安全保护令不服的，可以自裁定生效之日起五日内向作出裁定的人民法院申请复议一次"
+  nvart31p1r0Model.mapSingleExplicit "申请人对驳回申请不服或者被申请人对人身安全保护令不服的，可以自裁定生效之日起五日内向作出裁定的人民法院申请复议一次" [.art31p1r0]
 
 @[norm_projection] def nvart31p1r0Projection : LegalModel.EnumerationProjection nvart31p1r0Model :=
   nvart31p1r0Mapping.statement .right "申请人、被申请人"
@@ -293,7 +293,7 @@ theorem review_and_execution (p : FactStatus) :
     [.art31p1r1]
 
 @[legal_model] def nvart31p1r1Mapping : LegalModel.EnumerationMapping nvart31p1r1Model :=
-  nvart31p1r1Model.mapSingle "人民法院依法作出人身安全保护令的，复议期间不停止人身安全保护令的执行"
+  nvart31p1r1Model.mapSingleExplicit "人民法院依法作出人身安全保护令的，复议期间不停止人身安全保护令的执行" [.art31p1r1]
 
 @[norm_projection] def nvart31p1r1Projection : LegalModel.EnumerationProjection nvart31p1r1Model :=
   nvart31p1r1Mapping.statement .procedure "人民法院"

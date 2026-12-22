@@ -390,7 +390,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art14p1r0]
 
 @[legal_model] def nvart14p1r0Mapping : LegalModel.EnumerationMapping nvart14p1r0Model :=
-  nvart14p1r0Model.mapSingle "学校、幼儿园、医疗机构、居民委员会、村民委员会、社会工作服务机构、救助管理机构、福利机构及其工作人员在工作中发现无民事行为能力人、限制民事行为能力人遭受或者疑似遭受家庭暴力的，应当及时向公安机关报案"
+  nvart14p1r0Model.mapSingleExplicit "学校、幼儿园、医疗机构、居民委员会、村民委员会、社会工作服务机构、救助管理机构、福利机构及其工作人员在工作中发现无民事行为能力人、限制民事行为能力人遭受或者疑似遭受家庭暴力的，应当及时向公安机关报案"
+  [.art14p1r0]
 
 @[norm_projection] def nvart14p1r0Projection : LegalModel.EnumerationProjection nvart14p1r0Model :=
   nvart14p1r0Mapping.statement .duty "学校、幼儿园、医疗机构、居民委员会、村民委员会、社会工作服务机构、救助管理机构、福利机构及其工作人员"
@@ -405,7 +406,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art14p1r1]
 
 @[legal_model] def nvart14p1r1Mapping : LegalModel.EnumerationMapping nvart14p1r1Model :=
-  nvart14p1r1Model.mapSingle "公安机关应当对报案人的信息予以保密"
+  nvart14p1r1Model.mapSingleExplicit "公安机关应当对报案人的信息予以保密" [.art14p1r1]
 
 @[norm_projection] def nvart14p1r1Projection : LegalModel.EnumerationProjection nvart14p1r1Model :=
   nvart14p1r1Mapping.statement .duty "公安机关"
@@ -419,7 +420,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art15p1r0]
 
 @[legal_model] def nvart15p1r0Mapping : LegalModel.EnumerationMapping nvart15p1r0Model :=
-  nvart15p1r0Model.mapSingle "公安机关接到家庭暴力报案后应当及时出警，制止家庭暴力，按照有关规定调查取证，协助受害人就医、鉴定伤情"
+  nvart15p1r0Model.mapSingleExplicit "公安机关接到家庭暴力报案后应当及时出警，制止家庭暴力，按照有关规定调查取证，协助受害人就医、鉴定伤情" [.art15p1r0]
 
 @[norm_projection] def nvart15p1r0Projection : LegalModel.EnumerationProjection nvart15p1r0Model :=
   nvart15p1r0Mapping.statement .duty "公安机关"
@@ -434,7 +435,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art15p2r0]
 
 @[legal_model] def nvart15p2r0Mapping : LegalModel.EnumerationMapping nvart15p2r0Model :=
-  nvart15p2r0Model.mapSingle "无民事行为能力人、限制民事行为能力人因家庭暴力身体受到严重伤害、面临人身安全威胁或者处于无人照料等危险状态的，公安机关应当通知并协助民政部门将其安置到临时庇护场所、救助管理机构或者福利机构"
+  nvart15p2r0Model.mapSingleExplicit "无民事行为能力人、限制民事行为能力人因家庭暴力身体受到严重伤害、面临人身安全威胁或者处于无人照料等危险状态的，公安机关应当通知并协助民政部门将其安置到临时庇护场所、救助管理机构或者福利机构"
+  [.art15p2r0]
 
 @[norm_projection] def nvart15p2r0Projection : LegalModel.EnumerationProjection nvart15p2r0Model :=
   nvart15p2r0Mapping.statement .duty "公安机关"
@@ -449,7 +451,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art21p1r0]
 
 @[legal_model] def nvart21p1r0Mapping : LegalModel.EnumerationMapping nvart21p1r0Model :=
-  nvart21p1r0Model.mapSingle "监护人实施家庭暴力严重侵害被监护人合法权益的，人民法院可以根据被监护人的近亲属、居民委员会、村民委员会、县级人民政府民政部门等有关人员或者单位的申请，依法撤销其监护人资格，另行指定监护人"
+  nvart21p1r0Model.mapSingleExplicit "监护人实施家庭暴力严重侵害被监护人合法权益的，人民法院可以根据被监护人的近亲属、居民委员会、村民委员会、县级人民政府民政部门等有关人员或者单位的申请，依法撤销其监护人资格，另行指定监护人"
+  [.art21p1r0]
 
 @[norm_projection] def nvart21p1r0Projection : LegalModel.EnumerationProjection nvart21p1r0Model :=
   nvart21p1r0Mapping.statement .authority "人民法院"
@@ -463,7 +466,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art21p2r0]
 
 @[legal_model] def nvart21p2r0Mapping : LegalModel.EnumerationMapping nvart21p2r0Model :=
-  nvart21p2r0Model.mapSingle "被撤销监护人资格的加害人，应当继续负担相应的赡养、扶养、抚养费用"
+  nvart21p2r0Model.mapSingleExplicit "被撤销监护人资格的加害人，应当继续负担相应的赡养、扶养、抚养费用" [.art21p2r0]
 
 @[norm_projection] def nvart21p2r0Projection : LegalModel.EnumerationProjection nvart21p2r0Model :=
   nvart21p2r0Mapping.statement .duty "被撤销监护人资格的加害人"
@@ -477,7 +480,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art23p1r0]
 
 @[legal_model] def nvart23p1r0Mapping : LegalModel.EnumerationMapping nvart23p1r0Model :=
-  nvart23p1r0Model.mapSingle "当事人因遭受家庭暴力或者面临家庭暴力的现实危险，向人民法院申请人身安全保护令的，人民法院应当受理"
+  nvart23p1r0Model.mapSingleExplicit "当事人因遭受家庭暴力或者面临家庭暴力的现实危险，向人民法院申请人身安全保护令的，人民法院应当受理" [.art23p1r0]
 
 @[norm_projection] def nvart23p1r0Projection : LegalModel.EnumerationProjection nvart23p1r0Model :=
   nvart23p1r0Mapping.statement .duty "人民法院"
@@ -491,7 +494,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art23p2r0]
 
 @[legal_model] def nvart23p2r0Mapping : LegalModel.EnumerationMapping nvart23p2r0Model :=
-  nvart23p2r0Model.mapSingle "当事人是无民事行为能力人、限制民事行为能力人，或者因受到强制、威吓等原因无法申请人身安全保护令的，其近亲属、公安机关、妇女联合会、居民委员会、村民委员会、救助管理机构可以代为申请"
+  nvart23p2r0Model.mapSingleExplicit "当事人是无民事行为能力人、限制民事行为能力人，或者因受到强制、威吓等原因无法申请人身安全保护令的，其近亲属、公安机关、妇女联合会、居民委员会、村民委员会、救助管理机构可以代为申请"
+  [.art23p2r0]
 
 @[norm_projection] def nvart23p2r0Projection : LegalModel.EnumerationProjection nvart23p2r0Model :=
   nvart23p2r0Mapping.statement .permission "近亲属、公安机关、妇女联合会、居民委员会、村民委员会、救助管理机构"
@@ -506,7 +510,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
     [.art30p1r0]
 
 @[legal_model] def nvart30p1r0Mapping : LegalModel.EnumerationMapping nvart30p1r0Model :=
-  nvart30p1r0Model.mapSingle "人身安全保护令的有效期不超过六个月，自作出之日起生效。人身安全保护令失效前，人民法院可以根据申请人的申请撤销、变更或者延长"
+  nvart30p1r0Model.mapSingleExplicit "人身安全保护令的有效期不超过六个月，自作出之日起生效。人身安全保护令失效前，人民法院可以根据申请人的申请撤销、变更或者延长" [.art30p1r0]
 
 @[norm_projection] def nvart30p1r0Projection : LegalModel.EnumerationProjection nvart30p1r0Model :=
   nvart30p1r0Mapping.statement .effect "人民法院"
@@ -526,8 +530,9 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p1IntroMapping :
     LegalModel.EnumerationMapping nvCivilCode36p1IntroModel :=
-  nvCivilCode36p1IntroModel.mapSingle
+  nvCivilCode36p1IntroModel.mapSingleExplicit
     "监护人有下列情形之一的，人民法院根据有关个人或者组织的申请，撤销其监护人资格，安排必要的临时监护措施，并按照最有利于被监护人的原则依法指定监护人"
+    [.civilCode36p1Intro]
 
 @[legal_model] def nvCivilCode36p1Item1Model : LegalModel (List FamilyViolenceProtectionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ 36 "1.1"
@@ -538,7 +543,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p1Item1Mapping :
     LegalModel.EnumerationMapping nvCivilCode36p1Item1Model :=
-  nvCivilCode36p1Item1Model.mapSingle "实施严重损害被监护人身心健康的行为"
+  nvCivilCode36p1Item1Model.mapSingleExplicit "实施严重损害被监护人身心健康的行为" [.civilCode36p1Item1]
 
 @[legal_model] def nvCivilCode36p1Item2Model : LegalModel (List FamilyViolenceProtectionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ 36 "1.2"
@@ -549,7 +554,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p1Item2Mapping :
     LegalModel.EnumerationMapping nvCivilCode36p1Item2Model :=
-  nvCivilCode36p1Item2Model.mapSingle "怠于履行监护职责，或者无法履行监护职责且拒绝将监护职责部分或者全部委托给他人，导致被监护人处于危困状态"
+  nvCivilCode36p1Item2Model.mapSingleExplicit "怠于履行监护职责，或者无法履行监护职责且拒绝将监护职责部分或者全部委托给他人，导致被监护人处于危困状态"
+  [.civilCode36p1Item2]
 
 @[legal_model] def nvCivilCode36p1Item3Model : LegalModel (List FamilyViolenceProtectionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ 36 "1.3"
@@ -560,7 +566,7 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p1Item3Mapping :
     LegalModel.EnumerationMapping nvCivilCode36p1Item3Model :=
-  nvCivilCode36p1Item3Model.mapSingle "实施严重侵害被监护人合法权益的其他行为"
+  nvCivilCode36p1Item3Model.mapSingleExplicit "实施严重侵害被监护人合法权益的其他行为" [.civilCode36p1Item3]
 
 @[legal_model] def nvCivilCode36p2FullModel : LegalModel (List FamilyViolenceProtectionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ 36 "2"
@@ -571,8 +577,9 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p2FullMapping :
     LegalModel.EnumerationMapping nvCivilCode36p2FullModel :=
-  nvCivilCode36p2FullModel.mapSingle
+  nvCivilCode36p2FullModel.mapSingleExplicit
     "本条规定的有关个人、组织包括：其他依法具有监护资格的人，居民委员会、村民委员会、学校、医疗机构、妇女联合会、残疾人联合会、未成年人保护组织、依法设立的老年人组织、民政部门等"
+    [.civilCode36p2Full]
 
 @[legal_model] def nvCivilCode36p3Model : LegalModel (List FamilyViolenceProtectionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ 36 "3"
@@ -583,7 +590,8 @@ example : removal.reading.supporting.map (fun s => s.source.provision) =
 
 @[legal_model] def nvCivilCode36p3Mapping :
     LegalModel.EnumerationMapping nvCivilCode36p3Model :=
-  nvCivilCode36p3Model.mapSingle
+  nvCivilCode36p3Model.mapSingleExplicit
     "前款规定的个人和民政部门以外的组织未及时向人民法院申请撤销监护人资格的，民政部门应当向人民法院申请"
+    [.civilCode36p3CivilAffairs]
 
 end CnLaw.Semantics.Social.FamilyViolence.Protection

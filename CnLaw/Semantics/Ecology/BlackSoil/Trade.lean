@@ -305,7 +305,7 @@ example :
     [.art20p1r0]
 
 @[legal_model] def nvart20p1r0Mapping : LegalModel.EnumerationMapping nvart20p1r0Model :=
-  nvart20p1r0Model.mapSingle "任何组织和个人不得破坏黑土地资源和生态环境"
+  nvart20p1r0Model.mapSingleExplicit "任何组织和个人不得破坏黑土地资源和生态环境" [.art20p1r0]
 
 @[norm_projection] def nvart20p1r0Projection : LegalModel.EnumerationProjection nvart20p1r0Model :=
   nvart20p1r0Mapping.statement .prohibition "任何组织和个人"
@@ -318,7 +318,7 @@ example :
     [.art20p1r1]
 
 @[legal_model] def nvart20p1r1Mapping : LegalModel.EnumerationMapping nvart20p1r1Model :=
-  nvart20p1r1Model.mapSingle "禁止盗挖、滥挖和非法买卖黑土"
+  nvart20p1r1Model.mapSingleExplicit "禁止盗挖、滥挖和非法买卖黑土" [.art20p1r1]
 
 @[norm_projection] def nvart20p1r1Projection : LegalModel.EnumerationProjection nvart20p1r1Model :=
   nvart20p1r1Mapping.statement .prohibition "任何组织和个人"
@@ -330,7 +330,8 @@ example :
     [.art20p1r2]
 
 @[legal_model] def nvart20p1r2Mapping : LegalModel.EnumerationMapping nvart20p1r2Model :=
-  nvart20p1r2Model.mapSingle "国务院自然资源主管部门会同农业农村、水行政、公安、交通运输、市场监督管理等部门应当建立健全保护黑土地资源监督管理制度，提高对盗挖、滥挖、非法买卖黑土和其他破坏黑土地资源、生态环境行为的综合治理能力"
+  nvart20p1r2Model.mapSingleExplicit "国务院自然资源主管部门会同农业农村、水行政、公安、交通运输、市场监督管理等部门应当建立健全保护黑土地资源监督管理制度，提高对盗挖、滥挖、非法买卖黑土和其他破坏黑土地资源、生态环境行为的综合治理能力"
+  [.art20p1r2]
 
 @[norm_projection] def nvart20p1r2Projection : LegalModel.EnumerationProjection nvart20p1r2Model :=
   nvart20p1r2Mapping.statement .duty "国务院自然资源主管部门会同农业农村、水行政、公安、交通运输、市场监督管理等部门"
@@ -344,7 +345,7 @@ example :
     [.art32p1r0]
 
 @[legal_model] def nvart32p1r0Mapping : LegalModel.EnumerationMapping nvart32p1r0Model :=
-  nvart32p1r0Model.mapSingle "违反本法第二十条规定，盗挖、滥挖黑土的，依照土地管理等有关法律法规的规定从重处罚"
+  nvart32p1r0Model.mapSingleExplicit "违反本法第二十条规定，盗挖、滥挖黑土的，依照土地管理等有关法律法规的规定从重处罚" [.art32p1r0]
 
 @[norm_projection] def nvart32p1r0Projection : LegalModel.EnumerationProjection nvart32p1r0Model :=
   nvart32p1r0Mapping.statement .penalty "盗挖、滥挖黑土的行为人"
@@ -358,7 +359,8 @@ example :
     [.art32p2r0]
 
 @[legal_model] def nvart32p2r0Mapping : LegalModel.EnumerationMapping nvart32p2r0Model :=
-  nvart32p2r0Model.mapSingle "非法出售黑土的，由县级以上地方人民政府市场监督管理、农业农村、自然资源等部门按照职责分工没收非法出售的黑土和违法所得，并处每立方米五百元以上五千元以下罚款；明知是非法出售的黑土而购买的，没收非法购买的黑土，并处货值金额一倍以上三倍以下罚款"
+  nvart32p2r0Model.mapSingleExplicit "非法出售黑土的，由县级以上地方人民政府市场监督管理、农业农村、自然资源等部门按照职责分工没收非法出售的黑土和违法所得，并处每立方米五百元以上五千元以下罚款；明知是非法出售的黑土而购买的，没收非法购买的黑土，并处货值金额一倍以上三倍以下罚款"
+  [.art32p2r0]
 
 @[norm_projection] def nvart32p2r0Projection : LegalModel.EnumerationProjection nvart32p2r0Model :=
   nvart32p2r0Mapping.statement .penalty "县级以上地方人民政府市场监督管理、农业农村、自然资源等部门"
@@ -374,7 +376,8 @@ example :
     [.art37p1r0]
 
 @[legal_model] def nvart37p1r0Mapping : LegalModel.EnumerationMapping nvart37p1r0Model :=
-  nvart37p1r0Model.mapSingle "林地、草原、湿地、河湖等范围内黑土的保护，适用《中华人民共和国森林法》、《中华人民共和国草原法》、《中华人民共和国湿地保护法》、《中华人民共和国水法》等有关法律"
+  nvart37p1r0Model.mapSingleExplicit "林地、草原、湿地、河湖等范围内黑土的保护，适用《中华人民共和国森林法》、《中华人民共和国草原法》、《中华人民共和国湿地保护法》、《中华人民共和国水法》等有关法律"
+  [.art37p1r0]
 
 @[norm_projection] def nvart37p1r0Projection : LegalModel.EnumerationProjection nvart37p1r0Model :=
   nvart37p1r0Mapping.statement .procedure "林地、草原、湿地、河湖等范围内黑土的保护"
@@ -388,7 +391,7 @@ example :
     [.art37p1r1]
 
 @[legal_model] def nvart37p1r1Mapping : LegalModel.EnumerationMapping nvart37p1r1Model :=
-  nvart37p1r1Model.mapSingle "有关法律对盗挖、滥挖、非法买卖黑土未作规定的，参照本法第三十二条的规定处罚"
+  nvart37p1r1Model.mapSingleExplicit "有关法律对盗挖、滥挖、非法买卖黑土未作规定的，参照本法第三十二条的规定处罚" [.art37p1r1]
 
 @[norm_projection] def nvart37p1r1Projection : LegalModel.EnumerationProjection nvart37p1r1Model :=
   nvart37p1r1Mapping.statement .procedure "有关法律对盗挖、滥挖、非法买卖黑土未作规定的"

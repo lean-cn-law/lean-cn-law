@@ -580,7 +580,7 @@ example :
     [.art7p1r0]
 
 @[legal_model] def nvart7p1r0Mapping : LegalModel.EnumerationMapping nvart7p1r0Model :=
-  nvart7p1r0Model.mapSingle "举行集会、游行、示威，必须依照本法规定向主管机关提出申请并获得许可"
+  nvart7p1r0Model.mapSingleExplicit "举行集会、游行、示威，必须依照本法规定向主管机关提出申请并获得许可" [.art7p1r0]
 
 @[norm_projection] def nvart7p1r0Projection : LegalModel.EnumerationProjection nvart7p1r0Model :=
   nvart7p1r0Mapping.statement .duty "举行集会、游行、示威的负责人"
@@ -594,7 +594,7 @@ example :
     [.art7p2r0]
 
 @[legal_model] def nvart7p2r0Mapping : LegalModel.EnumerationMapping nvart7p2r0Model :=
-  nvart7p2r0Model.mapSingle "下列活动不需申请"
+  nvart7p2r0Model.mapSingleExplicit "下列活动不需申请" [.art7p2r0]
 
 @[norm_projection] def nvart7p2r0Projection : LegalModel.EnumerationProjection nvart7p2r0Model :=
   nvart7p2r0Mapping.statement .exemption "国家举行或者根据国家决定举行的庆祝、纪念等活动；国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会"
@@ -607,7 +607,7 @@ example :
     [.art7p2i1TruncItem]
 
 @[legal_model] def nvart7p2i1TruncItemMapping : LegalModel.EnumerationMapping nvart7p2i1TruncItemModel :=
-  nvart7p2i1TruncItemModel.mapSingle "国家举行或者根据国家决定举行的庆祝、纪念等活动"
+  nvart7p2i1TruncItemModel.mapSingleExplicit "国家举行或者根据国家决定举行的庆祝、纪念等活动" [.art7p2i1TruncItem]
 
 @[legal_model] def nvart7p2i2TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 7 "2.2" "（二）国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会。").literalModel
@@ -616,7 +616,7 @@ example :
     [.art7p2i2TruncItem]
 
 @[legal_model] def nvart7p2i2TruncItemMapping : LegalModel.EnumerationMapping nvart7p2i2TruncItemModel :=
-  nvart7p2i2TruncItemModel.mapSingle "国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会"
+  nvart7p2i2TruncItemModel.mapSingleExplicit "国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会" [.art7p2i2TruncItem]
 
 -- 第 8 条
 @[legal_model] def nvart8p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -626,7 +626,7 @@ example :
     [.art8p1r0]
 
 @[legal_model] def nvart8p1r0Mapping : LegalModel.EnumerationMapping nvart8p1r0Model :=
-  nvart8p1r0Model.mapSingle "举行集会、游行、示威，必须有负责人"
+  nvart8p1r0Model.mapSingleExplicit "举行集会、游行、示威，必须有负责人" [.art8p1r0]
 
 @[norm_projection] def nvart8p1r0Projection : LegalModel.EnumerationProjection nvart8p1r0Model :=
   nvart8p1r0Mapping.statement .duty "举行集会、游行、示威的负责人"
@@ -639,7 +639,7 @@ example :
     [.art8p2r0]
 
 @[legal_model] def nvart8p2r0Mapping : LegalModel.EnumerationMapping nvart8p2r0Model :=
-  nvart8p2r0Model.mapSingle "依照本法规定需要申请的集会、游行、示威，其负责人必须在举行日期的五日前向主管机关递交书面申请"
+  nvart8p2r0Model.mapSingleExplicit "依照本法规定需要申请的集会、游行、示威，其负责人必须在举行日期的五日前向主管机关递交书面申请" [.art8p2r0]
 
 @[norm_projection] def nvart8p2r0Projection : LegalModel.EnumerationProjection nvart8p2r0Model :=
   nvart8p2r0Mapping.statement .duty "集会、游行、示威的负责人"
@@ -654,7 +654,8 @@ example :
     [.art8p2TruncSeg1]
 
 @[legal_model] def nvart8p2TruncSeg1Mapping : LegalModel.EnumerationMapping nvart8p2TruncSeg1Model :=
-  nvart8p2TruncSeg1Model.mapSingle "申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址"
+  nvart8p2TruncSeg1Model.mapSingleExplicit "申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址"
+  [.art8p2TruncSeg1]
 
 -- 第 9 条
 @[legal_model] def nvart9p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -664,7 +665,7 @@ example :
     [.art9p1r0]
 
 @[legal_model] def nvart9p1r0Mapping : LegalModel.EnumerationMapping nvart9p1r0Model :=
-  nvart9p1r0Model.mapSingle "主管机关接到集会、游行、示威申请书后，应当在申请举行日期的二日前，将许可或者不许可的决定书面通知其负责人"
+  nvart9p1r0Model.mapSingleExplicit "主管机关接到集会、游行、示威申请书后，应当在申请举行日期的二日前，将许可或者不许可的决定书面通知其负责人" [.art9p1r0]
 
 @[norm_projection] def nvart9p1r0Projection : LegalModel.EnumerationProjection nvart9p1r0Model :=
   nvart9p1r0Mapping.statement .procedure "主管机关"
@@ -679,7 +680,7 @@ example :
     [.art9p2r0]
 
 @[legal_model] def nvart9p2r0Mapping : LegalModel.EnumerationMapping nvart9p2r0Model :=
-  nvart9p2r0Model.mapSingle "确因突然发生的事件临时要求举行集会、游行、示威的，必须立即报告主管机关；主管机关接到报告后，应当立即审查决定许可或者不许可"
+  nvart9p2r0Model.mapSingleExplicit "确因突然发生的事件临时要求举行集会、游行、示威的，必须立即报告主管机关；主管机关接到报告后，应当立即审查决定许可或者不许可" [.art9p2r0]
 
 @[norm_projection] def nvart9p2r0Projection : LegalModel.EnumerationProjection nvart9p2r0Model :=
   nvart9p2r0Mapping.statement .procedure "临时要求举行集会、游行、示威的负责人；主管机关"
@@ -693,7 +694,7 @@ example :
     [.art9p1TruncSeg1]
 
 @[legal_model] def nvart9p1TruncSeg1Mapping : LegalModel.EnumerationMapping nvart9p1TruncSeg1Model :=
-  nvart9p1TruncSeg1Model.mapSingle "不许可的，应当说明理由。逾期不通知的，视为许可"
+  nvart9p1TruncSeg1Model.mapSingleExplicit "不许可的，应当说明理由。逾期不通知的，视为许可" [.art9p1TruncSeg1]
 
 -- 第 10 条
 @[legal_model] def nvart10p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -703,7 +704,8 @@ example :
     [.art10p1r0]
 
 @[legal_model] def nvart10p1r0Mapping : LegalModel.EnumerationMapping nvart10p1r0Model :=
-  nvart10p1r0Model.mapSingle "申请举行集会、游行、示威要求解决具体问题的，主管机关接到申请书后，可以通知有关机关或者单位同集会、游行、示威的负责人协商解决问题，并可以将申请举行的时间推迟五日"
+  nvart10p1r0Model.mapSingleExplicit "申请举行集会、游行、示威要求解决具体问题的，主管机关接到申请书后，可以通知有关机关或者单位同集会、游行、示威的负责人协商解决问题，并可以将申请举行的时间推迟五日"
+  [.art10p1r0]
 
 @[norm_projection] def nvart10p1r0Projection : LegalModel.EnumerationProjection nvart10p1r0Model :=
   nvart10p1r0Mapping.statement .authority "主管机关"
@@ -719,7 +721,8 @@ example :
     [.art11p1r0]
 
 @[legal_model] def nvart11p1r0Mapping : LegalModel.EnumerationMapping nvart11p1r0Model :=
-  nvart11p1r0Model.mapSingle "主管机关认为按照申请的时间、地点、路线举行集会、游行、示威，将对交通秩序和社会秩序造成严重影响的，在决定许可时或者决定许可后，可以变更举行集会、游行、示威的时间、地点、路线，并及时通知其负责人"
+  nvart11p1r0Model.mapSingleExplicit "主管机关认为按照申请的时间、地点、路线举行集会、游行、示威，将对交通秩序和社会秩序造成严重影响的，在决定许可时或者决定许可后，可以变更举行集会、游行、示威的时间、地点、路线，并及时通知其负责人"
+  [.art11p1r0]
 
 @[norm_projection] def nvart11p1r0Projection : LegalModel.EnumerationProjection nvart11p1r0Model :=
   nvart11p1r0Mapping.statement .authority "主管机关"
@@ -734,7 +737,7 @@ example :
     [.art13p1r0]
 
 @[legal_model] def nvart13p1r0Mapping : LegalModel.EnumerationMapping nvart13p1r0Model :=
-  nvart13p1r0Model.mapSingle "集会、游行、示威的负责人对主管机关不许可的决定不服的，可以自接到决定通知之日起三日内，向同级人民政府申请复议"
+  nvart13p1r0Model.mapSingleExplicit "集会、游行、示威的负责人对主管机关不许可的决定不服的，可以自接到决定通知之日起三日内，向同级人民政府申请复议" [.art13p1r0]
 
 @[norm_projection] def nvart13p1r0Projection : LegalModel.EnumerationProjection nvart13p1r0Model :=
   nvart13p1r0Mapping.statement .right "集会、游行、示威的负责人"
@@ -750,7 +753,7 @@ example :
     [.art13p1r1]
 
 @[legal_model] def nvart13p1r1Mapping : LegalModel.EnumerationMapping nvart13p1r1Model :=
-  nvart13p1r1Model.mapSingle "人民政府应当自接到申请复议书之日起三日内作出决定"
+  nvart13p1r1Model.mapSingleExplicit "人民政府应当自接到申请复议书之日起三日内作出决定" [.art13p1r1]
 
 @[norm_projection] def nvart13p1r1Projection : LegalModel.EnumerationProjection nvart13p1r1Model :=
   nvart13p1r1Mapping.statement .duty "人民政府"
@@ -767,7 +770,7 @@ example :
     [.art14p1r0]
 
 @[legal_model] def nvart14p1r0Mapping : LegalModel.EnumerationMapping nvart14p1r0Model :=
-  nvart14p1r0Model.mapSingle "集会、游行、示威的负责人在提出申请后接到主管机关通知前，可以撤回申请"
+  nvart14p1r0Model.mapSingleExplicit "集会、游行、示威的负责人在提出申请后接到主管机关通知前，可以撤回申请" [.art14p1r0]
 
 @[norm_projection] def nvart14p1r0Projection : LegalModel.EnumerationProjection nvart14p1r0Model :=
   nvart14p1r0Mapping.statement .permission "集会、游行、示威的负责人"
@@ -781,7 +784,7 @@ example :
     [.art14p1r1]
 
 @[legal_model] def nvart14p1r1Mapping : LegalModel.EnumerationMapping nvart14p1r1Model :=
-  nvart14p1r1Model.mapSingle "接到主管机关许可的通知后，决定不举行集会、游行、示威的，应当及时告知主管机关"
+  nvart14p1r1Model.mapSingleExplicit "接到主管机关许可的通知后，决定不举行集会、游行、示威的，应当及时告知主管机关" [.art14p1r1]
 
 @[norm_projection] def nvart14p1r1Projection : LegalModel.EnumerationProjection nvart14p1r1Model :=
   nvart14p1r1Mapping.statement .duty "集会、游行、示威的负责人"
@@ -796,7 +799,7 @@ example :
     [.art14p1r2]
 
 @[legal_model] def nvart14p1r2Mapping : LegalModel.EnumerationMapping nvart14p1r2Model :=
-  nvart14p1r2Model.mapSingle "参加人已经集合的，应当负责解散"
+  nvart14p1r2Model.mapSingleExplicit "参加人已经集合的，应当负责解散" [.art14p1r2]
 
 @[norm_projection] def nvart14p1r2Projection : LegalModel.EnumerationProjection nvart14p1r2Model :=
   nvart14p1r2Mapping.statement .duty "集会、游行、示威的负责人"
@@ -811,7 +814,7 @@ example :
     [.art23p1r0]
 
 @[legal_model] def nvart23p1r0Mapping : LegalModel.EnumerationMapping nvart23p1r0Model :=
-  nvart23p1r0Model.mapSingle "在下列场所周边距离十米至三百米内，不得举行集会、游行、示威，经国务院或者省、自治区、直辖市的人民政府批准的除外"
+  nvart23p1r0Model.mapSingleExplicit "在下列场所周边距离十米至三百米内，不得举行集会、游行、示威，经国务院或者省、自治区、直辖市的人民政府批准的除外" [.art23p1r0]
 
 @[norm_projection] def nvart23p1r0Projection : LegalModel.EnumerationProjection nvart23p1r0Model :=
   nvart23p1r0Mapping.statement .prohibition "任何人"
@@ -828,7 +831,7 @@ example :
     [.art23p2r0]
 
 @[legal_model] def nvart23p2r0Mapping : LegalModel.EnumerationMapping nvart23p2r0Model :=
-  nvart23p2r0Model.mapSingle "前款所列场所的具体周边距离，由省、自治区、直辖市的人民政府规定"
+  nvart23p2r0Model.mapSingleExplicit "前款所列场所的具体周边距离，由省、自治区、直辖市的人民政府规定" [.art23p2r0]
 
 @[norm_projection] def nvart23p2r0Projection : LegalModel.EnumerationProjection nvart23p2r0Model :=
   nvart23p2r0Mapping.statement .authority "省、自治区、直辖市的人民政府"
@@ -841,7 +844,7 @@ example :
     [.art23p1i1TruncItem]
 
 @[legal_model] def nvart23p1i1TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i1TruncItemModel :=
-  nvart23p1i1TruncItemModel.mapSingle "全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地"
+  nvart23p1i1TruncItemModel.mapSingleExplicit "全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地" [.art23p1i1TruncItem]
 
 @[legal_model] def nvart23p1i2TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.2" "（二）国宾下榻处；").literalModel
@@ -850,7 +853,7 @@ example :
     [.art23p1i2TruncItem]
 
 @[legal_model] def nvart23p1i2TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i2TruncItemModel :=
-  nvart23p1i2TruncItemModel.mapSingle "国宾下榻处"
+  nvart23p1i2TruncItemModel.mapSingleExplicit "国宾下榻处" [.art23p1i2TruncItem]
 
 @[legal_model] def nvart23p1i3TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.3" "（三）重要军事设施；").literalModel
@@ -859,7 +862,7 @@ example :
     [.art23p1i3TruncItem]
 
 @[legal_model] def nvart23p1i3TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i3TruncItemModel :=
-  nvart23p1i3TruncItemModel.mapSingle "重要军事设施"
+  nvart23p1i3TruncItemModel.mapSingleExplicit "重要军事设施" [.art23p1i3TruncItem]
 
 @[legal_model] def nvart23p1i4TruncItemModel : LegalModel (List AssemblyPermitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_02_015", "2009-08-27"⟩ 23 "1.4" "（四）航空港、火车站和港口。").literalModel
@@ -868,7 +871,7 @@ example :
     [.art23p1i4TruncItem]
 
 @[legal_model] def nvart23p1i4TruncItemMapping : LegalModel.EnumerationMapping nvart23p1i4TruncItemModel :=
-  nvart23p1i4TruncItemModel.mapSingle "航空港、火车站和港口"
+  nvart23p1i4TruncItemModel.mapSingleExplicit "航空港、火车站和港口" [.art23p1i4TruncItem]
 
 -- 第 24 条
 @[legal_model] def nvart24p1r0Model : LegalModel (List AssemblyPermitsNormClause) :=
@@ -878,7 +881,7 @@ example :
     [.art24p1r0]
 
 @[legal_model] def nvart24p1r0Mapping : LegalModel.EnumerationMapping nvart24p1r0Model :=
-  nvart24p1r0Model.mapSingle "举行集会、游行、示威的时间限于早六时至晚十时，经当地人民政府决定或者批准的除外"
+  nvart24p1r0Model.mapSingleExplicit "举行集会、游行、示威的时间限于早六时至晚十时，经当地人民政府决定或者批准的除外" [.art24p1r0]
 
 @[norm_projection] def nvart24p1r0Projection : LegalModel.EnumerationProjection nvart24p1r0Model :=
   nvart24p1r0Mapping.statement .prohibition "任何人"

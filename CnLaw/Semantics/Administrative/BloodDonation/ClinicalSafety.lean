@@ -356,7 +356,7 @@ example :
     [.art2p1r0]
 
 @[legal_model] def nvart2p1r0Mapping : LegalModel.EnumerationMapping nvart2p1r0Model :=
-  nvart2p1r0Model.mapSingle "国家实行无偿献血制度"
+  nvart2p1r0Model.mapSingleExplicit "国家实行无偿献血制度" [.art2p1r0]
 
 @[norm_projection] def nvart2p1r0Projection : LegalModel.EnumerationProjection nvart2p1r0Model :=
   nvart2p1r0Mapping.statement .other "国家"
@@ -369,7 +369,7 @@ example :
     [.art2p2r0]
 
 @[legal_model] def nvart2p2r0Mapping : LegalModel.EnumerationMapping nvart2p2r0Model :=
-  nvart2p2r0Model.mapSingle "国家提倡十八周岁至五十五周岁的健康公民自愿献血"
+  nvart2p2r0Model.mapSingleExplicit "国家提倡十八周岁至五十五周岁的健康公民自愿献血" [.art2p2r0]
 
 @[norm_projection] def nvart2p2r0Projection : LegalModel.EnumerationProjection nvart2p2r0Model :=
   nvart2p2r0Mapping.statement .other "国家"
@@ -385,7 +385,7 @@ example :
     [.art9p1r0]
 
 @[legal_model] def nvart9p1r0Mapping : LegalModel.EnumerationMapping nvart9p1r0Model :=
-  nvart9p1r0Model.mapSingle "血站对献血者必须免费进行必要的健康检查；身体状况不符合献血条件的，血站应当向其说明情况，不得采集血液"
+  nvart9p1r0Model.mapSingleExplicit "血站对献血者必须免费进行必要的健康检查；身体状况不符合献血条件的，血站应当向其说明情况，不得采集血液" [.art9p1r0]
 
 @[norm_projection] def nvart9p1r0Projection : LegalModel.EnumerationProjection nvart9p1r0Model :=
   nvart9p1r0Mapping.statement .duty "血站"
@@ -398,7 +398,7 @@ example :
     [.art9p1r1]
 
 @[legal_model] def nvart9p1r1Mapping : LegalModel.EnumerationMapping nvart9p1r1Model :=
-  nvart9p1r1Model.mapSingle "献血者的身体健康条件由国务院卫生行政部门规定"
+  nvart9p1r1Model.mapSingleExplicit "献血者的身体健康条件由国务院卫生行政部门规定" [.art9p1r1]
 
 @[norm_projection] def nvart9p1r1Projection : LegalModel.EnumerationProjection nvart9p1r1Model :=
   nvart9p1r1Mapping.statement .authority "国务院卫生行政部门"
@@ -411,7 +411,7 @@ example :
     [.art9p2r0]
 
 @[legal_model] def nvart9p2r0Mapping : LegalModel.EnumerationMapping nvart9p2r0Model :=
-  nvart9p2r0Model.mapSingle "血站对献血者每次采集血液量一般为二百毫升，最多不得超过四百毫升，两次采集间隔期不少于六个月"
+  nvart9p2r0Model.mapSingleExplicit "血站对献血者每次采集血液量一般为二百毫升，最多不得超过四百毫升，两次采集间隔期不少于六个月" [.art9p2r0]
 
 @[norm_projection] def nvart9p2r0Projection : LegalModel.EnumerationProjection nvart9p2r0Model :=
   nvart9p2r0Mapping.statement .duty "血站"
@@ -426,7 +426,7 @@ example :
     [.art9p3r0]
 
 @[legal_model] def nvart9p3r0Mapping : LegalModel.EnumerationMapping nvart9p3r0Model :=
-  nvart9p3r0Model.mapSingle "严格禁止血站违反前款规定对献血者超量、频繁采集血液"
+  nvart9p3r0Model.mapSingleExplicit "严格禁止血站违反前款规定对献血者超量、频繁采集血液" [.art9p3r0]
 
 @[norm_projection] def nvart9p3r0Projection : LegalModel.EnumerationProjection nvart9p3r0Model :=
   nvart9p3r0Mapping.statement .prohibition "血站"
@@ -440,7 +440,7 @@ example :
     [.art10p1r0]
 
 @[legal_model] def nvart10p1r0Mapping : LegalModel.EnumerationMapping nvart10p1r0Model :=
-  nvart10p1r0Model.mapSingle "血站采集血液必须严格遵守有关操作规程和制度，采血必须由具有采血资格的医务人员进行，一次性采血器材用后必须销毁，确保献血者的身体健康"
+  nvart10p1r0Model.mapSingleExplicit "血站采集血液必须严格遵守有关操作规程和制度，采血必须由具有采血资格的医务人员进行，一次性采血器材用后必须销毁，确保献血者的身体健康" [.art10p1r0]
 
 @[norm_projection] def nvart10p1r0Projection : LegalModel.EnumerationProjection nvart10p1r0Model :=
   nvart10p1r0Mapping.statement .duty "血站"
@@ -453,7 +453,7 @@ example :
     [.art10p2r0]
 
 @[legal_model] def nvart10p2r0Mapping : LegalModel.EnumerationMapping nvart10p2r0Model :=
-  nvart10p2r0Model.mapSingle "血站应当根据国务院卫生行政部门制定的标准，保证血液质量"
+  nvart10p2r0Model.mapSingleExplicit "血站应当根据国务院卫生行政部门制定的标准，保证血液质量" [.art10p2r0]
 
 @[norm_projection] def nvart10p2r0Projection : LegalModel.EnumerationProjection nvart10p2r0Model :=
   nvart10p2r0Mapping.statement .duty "血站"
@@ -466,7 +466,7 @@ example :
     [.art10p3r0]
 
 @[legal_model] def nvart10p3r0Mapping : LegalModel.EnumerationMapping nvart10p3r0Model :=
-  nvart10p3r0Model.mapSingle "血站对采集的血液必须进行检测；未经检测或者检测不合格的血液，不得向医疗机构提供"
+  nvart10p3r0Model.mapSingleExplicit "血站对采集的血液必须进行检测；未经检测或者检测不合格的血液，不得向医疗机构提供" [.art10p3r0]
 
 @[norm_projection] def nvart10p3r0Projection : LegalModel.EnumerationProjection nvart10p3r0Model :=
   nvart10p3r0Mapping.statement .duty "血站"
@@ -480,7 +480,7 @@ example :
     [.art13p1r0]
 
 @[legal_model] def nvart13p1r0Mapping : LegalModel.EnumerationMapping nvart13p1r0Model :=
-  nvart13p1r0Model.mapSingle "医疗机构对临床用血必须进行核查"
+  nvart13p1r0Model.mapSingleExplicit "医疗机构对临床用血必须进行核查" [.art13p1r0]
 
 @[norm_projection] def nvart13p1r0Projection : LegalModel.EnumerationProjection nvart13p1r0Model :=
   nvart13p1r0Mapping.statement .duty "医疗机构"
@@ -494,7 +494,7 @@ example :
     [.art13p1r1]
 
 @[legal_model] def nvart13p1r1Mapping : LegalModel.EnumerationMapping nvart13p1r1Model :=
-  nvart13p1r1Model.mapSingle "不得将不符合国家规定标准的血液用于临床"
+  nvart13p1r1Model.mapSingleExplicit "不得将不符合国家规定标准的血液用于临床" [.art13p1r1]
 
 @[norm_projection] def nvart13p1r1Projection : LegalModel.EnumerationProjection nvart13p1r1Model :=
   nvart13p1r1Mapping.statement .prohibition "医疗机构"
@@ -508,7 +508,7 @@ example :
     [.art14p1r0]
 
 @[legal_model] def nvart14p1r0Mapping : LegalModel.EnumerationMapping nvart14p1r0Model :=
-  nvart14p1r0Model.mapSingle "公民临床用血时只交付用于血液的采集、储存、分离、检验等费用"
+  nvart14p1r0Model.mapSingleExplicit "公民临床用血时只交付用于血液的采集、储存、分离、检验等费用" [.art14p1r0]
 
 @[norm_projection] def nvart14p1r0Projection : LegalModel.EnumerationProjection nvart14p1r0Model :=
   nvart14p1r0Mapping.statement .duty "公民"
@@ -522,7 +522,7 @@ example :
     [.art14p1r1]
 
 @[legal_model] def nvart14p1r1Mapping : LegalModel.EnumerationMapping nvart14p1r1Model :=
-  nvart14p1r1Model.mapSingle "具体收费标准由国务院卫生行政部门会同国务院价格主管部门制定"
+  nvart14p1r1Model.mapSingleExplicit "具体收费标准由国务院卫生行政部门会同国务院价格主管部门制定" [.art14p1r1]
 
 @[norm_projection] def nvart14p1r1Projection : LegalModel.EnumerationProjection nvart14p1r1Model :=
   nvart14p1r1Mapping.statement .authority "国务院卫生行政部门会同国务院价格主管部门"
@@ -535,7 +535,7 @@ example :
     [.art14p2r0]
 
 @[legal_model] def nvart14p2r0Mapping : LegalModel.EnumerationMapping nvart14p2r0Model :=
-  nvart14p2r0Model.mapSingle "无偿献血者临床需要用血时，免交前款规定的费用"
+  nvart14p2r0Model.mapSingleExplicit "无偿献血者临床需要用血时，免交前款规定的费用" [.art14p2r0]
 
 @[norm_projection] def nvart14p2r0Projection : LegalModel.EnumerationProjection nvart14p2r0Model :=
   nvart14p2r0Mapping.statement .exemption "无偿献血者"
@@ -549,7 +549,7 @@ example :
     [.art14p2r1]
 
 @[legal_model] def nvart14p2r1Mapping : LegalModel.EnumerationMapping nvart14p2r1Model :=
-  nvart14p2r1Model.mapSingle "无偿献血者的配偶和直系亲属临床需要用血时，可以按照省、自治区、直辖市人民政府的规定免交或者减交前款规定的费用"
+  nvart14p2r1Model.mapSingleExplicit "无偿献血者的配偶和直系亲属临床需要用血时，可以按照省、自治区、直辖市人民政府的规定免交或者减交前款规定的费用" [.art14p2r1]
 
 @[norm_projection] def nvart14p2r1Projection : LegalModel.EnumerationProjection nvart14p2r1Model :=
   nvart14p2r1Mapping.statement .permission "无偿献血者的配偶和直系亲属"
@@ -565,7 +565,7 @@ example :
     [.art19p1r0]
 
 @[legal_model] def nvart19p1r0Mapping : LegalModel.EnumerationMapping nvart19p1r0Model :=
-  nvart19p1r0Model.mapSingle "血站违反有关操作规程和制度采集血液，由县级以上地方人民政府卫生行政部门责令改正"
+  nvart19p1r0Model.mapSingleExplicit "血站违反有关操作规程和制度采集血液，由县级以上地方人民政府卫生行政部门责令改正" [.art19p1r0]
 
 @[norm_projection] def nvart19p1r0Projection : LegalModel.EnumerationProjection nvart19p1r0Model :=
   nvart19p1r0Mapping.statement .penalty "县级以上地方人民政府卫生行政部门"
@@ -579,7 +579,7 @@ example :
     [.art19p1r1]
 
 @[legal_model] def nvart19p1r1Mapping : LegalModel.EnumerationMapping nvart19p1r1Model :=
-  nvart19p1r1Model.mapSingle "给献血者健康造成损害的，应当依法赔偿"
+  nvart19p1r1Model.mapSingleExplicit "给献血者健康造成损害的，应当依法赔偿" [.art19p1r1]
 
 @[norm_projection] def nvart19p1r1Projection : LegalModel.EnumerationProjection nvart19p1r1Model :=
   nvart19p1r1Mapping.statement .penalty "血站"
@@ -593,7 +593,7 @@ example :
     [.art19p1r2]
 
 @[legal_model] def nvart19p1r2Mapping : LegalModel.EnumerationMapping nvart19p1r2Model :=
-  nvart19p1r2Model.mapSingle "对直接负责的主管人员和其他直接责任人员，依法给予行政处分"
+  nvart19p1r2Model.mapSingleExplicit "对直接负责的主管人员和其他直接责任人员，依法给予行政处分" [.art19p1r2]
 
 @[norm_projection] def nvart19p1r2Projection : LegalModel.EnumerationProjection nvart19p1r2Model :=
   nvart19p1r2Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -603,11 +603,11 @@ example :
 @[legal_model] def nvart19p1r3Model : LegalModel (List BloodClinicalSafetyNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_032", "1997-12-29"⟩ 19 "1" "构成犯罪的，依法追究刑事责任").literalModel
     "第 19 条第 1 款/项规范（记录 3）。"
-    "仅核对第 19 条第 1 款/项对应规范。"
+    "仅核对第 19 条第 1 款对应快照字段一致性；上游 CnLawNational/N/Administrative/S032.lean 将「构成犯罪的」记入主体字段，是否构成犯罪须由司法机关依刑法外部另行认定，前提列表本身不构成追究刑事责任的充分条件。"
     [.art19p1r3]
 
 @[legal_model] def nvart19p1r3Mapping : LegalModel.EnumerationMapping nvart19p1r3Model :=
-  nvart19p1r3Model.mapSingle "构成犯罪的，依法追究刑事责任"
+  nvart19p1r3Model.mapSingleExplicit "构成犯罪的，依法追究刑事责任" [.art19p1r3]
 
 @[norm_projection] def nvart19p1r3Projection : LegalModel.EnumerationProjection nvart19p1r3Model :=
   nvart19p1r3Mapping.statement .penalty "构成犯罪的"
@@ -622,7 +622,7 @@ example :
     [.art22p1r0]
 
 @[legal_model] def nvart22p1r0Mapping : LegalModel.EnumerationMapping nvart22p1r0Model :=
-  nvart22p1r0Model.mapSingle "由县级以上地方人民政府卫生行政部门责令改正"
+  nvart22p1r0Model.mapSingleExplicit "由县级以上地方人民政府卫生行政部门责令改正" [.art22p1r0]
 
 @[norm_projection] def nvart22p1r0Projection : LegalModel.EnumerationProjection nvart22p1r0Model :=
   nvart22p1r0Mapping.statement .penalty "县级以上地方人民政府卫生行政部门"
@@ -636,7 +636,7 @@ example :
     [.art22p1r1]
 
 @[legal_model] def nvart22p1r1Mapping : LegalModel.EnumerationMapping nvart22p1r1Model :=
-  nvart22p1r1Model.mapSingle "给患者健康造成损害的，应当依法赔偿"
+  nvart22p1r1Model.mapSingleExplicit "给患者健康造成损害的，应当依法赔偿" [.art22p1r1]
 
 @[norm_projection] def nvart22p1r1Projection : LegalModel.EnumerationProjection nvart22p1r1Model :=
   nvart22p1r1Mapping.statement .penalty "医疗机构"
@@ -650,7 +650,7 @@ example :
     [.art22p1r2]
 
 @[legal_model] def nvart22p1r2Mapping : LegalModel.EnumerationMapping nvart22p1r2Model :=
-  nvart22p1r2Model.mapSingle "对直接负责的主管人员和其他直接责任人员，依法给予行政处分"
+  nvart22p1r2Model.mapSingleExplicit "对直接负责的主管人员和其他直接责任人员，依法给予行政处分" [.art22p1r2]
 
 @[norm_projection] def nvart22p1r2Projection : LegalModel.EnumerationProjection nvart22p1r2Model :=
   nvart22p1r2Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -660,11 +660,11 @@ example :
 @[legal_model] def nvart22p1r3Model : LegalModel (List BloodClinicalSafetyNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_032", "1997-12-29"⟩ 22 "1" "构成犯罪的，依法追究刑事责任").literalModel
     "第 22 条第 1 款/项规范（记录 3）。"
-    "仅核对第 22 条第 1 款/项对应规范。"
+    "仅核对第 22 条第 1 款对应快照字段一致性；上游 CnLawNational/N/Administrative/S032.lean 将「构成犯罪的」记入主体字段，是否构成犯罪须由司法机关依刑法外部另行认定，前提列表本身不构成追究刑事责任的充分条件。"
     [.art22p1r3]
 
 @[legal_model] def nvart22p1r3Mapping : LegalModel.EnumerationMapping nvart22p1r3Model :=
-  nvart22p1r3Model.mapSingle "构成犯罪的，依法追究刑事责任"
+  nvart22p1r3Model.mapSingleExplicit "构成犯罪的，依法追究刑事责任" [.art22p1r3]
 
 @[norm_projection] def nvart22p1r3Projection : LegalModel.EnumerationProjection nvart22p1r3Model :=
   nvart22p1r3Mapping.statement .penalty "构成犯罪的"
@@ -678,6 +678,6 @@ example :
     [.art22p1TruncSeg0]
 
 @[legal_model] def nvart22p1TruncSeg0Mapping : LegalModel.EnumerationMapping nvart22p1TruncSeg0Model :=
-  nvart22p1TruncSeg0Model.mapSingle "医疗机构的医务人员违反本法规定，将不符合国家规定标准的血液用于患者的"
+  nvart22p1TruncSeg0Model.mapSingleExplicit "医疗机构的医务人员违反本法规定，将不符合国家规定标准的血液用于患者的" [.art22p1TruncSeg0]
 
 end CnLaw.Semantics.BloodDonation.ClinicalSafety

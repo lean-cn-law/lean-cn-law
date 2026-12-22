@@ -290,7 +290,7 @@ theorem quorum_examples :
     [.art25p1r0]
 
 @[legal_model] def nvart25p1r0Mapping : LegalModel.EnumerationMapping nvart25p1r0Model :=
-  nvart25p1r0Model.mapSingle "县级以上地方人民政府可以设立医学技术鉴定组织，负责对婚前医学检查、遗传病诊断和产前诊断结果有异议的进行医学技术鉴定"
+  nvart25p1r0Model.mapSingleExplicit "县级以上地方人民政府可以设立医学技术鉴定组织，负责对婚前医学检查、遗传病诊断和产前诊断结果有异议的进行医学技术鉴定" [.art25p1r0]
 
 @[norm_projection] def nvart25p1r0Projection : LegalModel.EnumerationProjection nvart25p1r0Model :=
   nvart25p1r0Mapping.statement .authority "县级以上地方人民政府"
@@ -304,7 +304,7 @@ theorem quorum_examples :
     [.art26p1r0]
 
 @[legal_model] def nvart26p1r0Mapping : LegalModel.EnumerationMapping nvart26p1r0Model :=
-  nvart26p1r0Model.mapSingle "从事医学技术鉴定的人员，必须具有临床经验和医学遗传学知识，并具有主治医师以上的专业技术职务"
+  nvart26p1r0Model.mapSingleExplicit "从事医学技术鉴定的人员，必须具有临床经验和医学遗传学知识，并具有主治医师以上的专业技术职务" [.art26p1r0]
 
 @[norm_projection] def nvart26p1r0Projection : LegalModel.EnumerationProjection nvart26p1r0Model :=
   nvart26p1r0Mapping.statement .duty "从事医学技术鉴定的人员"
@@ -317,7 +317,7 @@ theorem quorum_examples :
     [.art26p2r0]
 
 @[legal_model] def nvart26p2r0Mapping : LegalModel.EnumerationMapping nvart26p2r0Model :=
-  nvart26p2r0Model.mapSingle "医学技术鉴定组织的组成人员，由卫生行政部门提名，同级人民政府聘任"
+  nvart26p2r0Model.mapSingleExplicit "医学技术鉴定组织的组成人员，由卫生行政部门提名，同级人民政府聘任" [.art26p2r0]
 
 @[norm_projection] def nvart26p2r0Projection : LegalModel.EnumerationProjection nvart26p2r0Model :=
   nvart26p2r0Mapping.statement .procedure "卫生行政部门、同级人民政府"
@@ -331,7 +331,7 @@ theorem quorum_examples :
     [.art27p1r0]
 
 @[legal_model] def nvart27p1r0Mapping : LegalModel.EnumerationMapping nvart27p1r0Model :=
-  nvart27p1r0Model.mapSingle "凡与当事人有利害关系，可能影响公正鉴定的人员，应当回避"
+  nvart27p1r0Model.mapSingleExplicit "凡与当事人有利害关系，可能影响公正鉴定的人员，应当回避" [.art27p1r0]
 
 @[norm_projection] def nvart27p1r0Projection : LegalModel.EnumerationProjection nvart27p1r0Model :=
   nvart27p1r0Mapping.statement .duty "与当事人有利害关系，可能影响公正鉴定的人员"
@@ -345,6 +345,6 @@ theorem quorum_examples :
     [.art27p1TruncSeg0]
 
 @[legal_model] def nvart27p1TruncSeg0Mapping : LegalModel.EnumerationMapping nvart27p1TruncSeg0Model :=
-  nvart27p1TruncSeg0Model.mapSingle "医学技术鉴定实行回避制度"
+  nvart27p1TruncSeg0Model.mapSingleExplicit "医学技术鉴定实行回避制度" [.art27p1TruncSeg0]
 
 end CnLaw.Semantics.Social.MaternalInfantHealth.Appraisal
