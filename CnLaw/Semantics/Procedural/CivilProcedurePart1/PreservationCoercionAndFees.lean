@@ -619,8 +619,8 @@ theorem art116_evasion_of_enforcement_iff (f : Art116Facts) :
   LegalModel.literal
     (⟨⟨.registered "cn_09_003", "2024-01-01", .ordinary 117, "1"⟩,
       "有义务协助调查、执行的单位有下列行为之一的，人民法院除责令其履行协助义务外，并可以予以罚款：\n\n（一）有关单位拒绝或者妨碍人民法院调查取证的；\n\n（二）有关单位接到人民法院协助执行通知书后，拒不协助查询、扣押、冻结、划拨、变价财产的；\n\n（三）有关单位接到人民法院协助执行通知书后，拒不协助扣留被执行人的收入、办理有关财产权证照转移手续、转交有关票证、证照或者其他财产的；\n\n（四）其他拒绝协助执行的。"⟩)
-    "有义务协助调查、执行的单位实施四类拒不协助行为之一的，责令履行并可罚款，可对责任人罚款及向监察/有关机关提纪律处分建议；对仍不履行协助义务的责任人方可予以拘留。"
-    "拘留责任人以“仍不履行协助义务”为进阶前置条件。"
+    "第117条第1款明列有义务协助调查、执行的单位拒不协助的四类行为清单。"
+    "本清单仅锚定第1款四类行为；对责任人罚款、拘留及纪律处分司法建议的完整法源绑定见 `art117Model`（关联第2款）。"
     [.obstructCourtInvestigation, .refusePropertyQuerySeizureFreezeTransferSale,
       .refuseIncomeWithholdingOrTitleTransfer, .otherRefusalToAssistEnforcement]
 
@@ -639,27 +639,48 @@ theorem art116_evasion_of_enforcement_iff (f : Art116Facts) :
   refusalCommitted : Art117RefusalAct → FactStatus
   stillRefusesAfterOrder : FactStatus
 
-/-- 第117条双轨输出：责令履行并对单位及责任人罚款与提司法建议、对仍不履行责任人可予拘留。 -/
+/-- 第117条三轨输出：严格区分第1款应当责令履行协助义务（强制指令）、第1款对单位可罚款及第2款对主要负责人或直接责任人员可罚款并可提纪律处分司法建议（裁量可处罚权限），以及第2款对仍不履行责任人可予拘留（进阶人身强制权限）。 -/
 @[legal_model] structure Art117Result where
-  orderFineAndJudicialSuggestionPermitted : FactStatus
+  mustOrderAssistanceFulfillment : FactStatus
+  fineAndJudicialSuggestionPermitted : FactStatus
   officerDetentionPermitted : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第117条：协助单位拒不协助调查/执行的责令履行、双罚、司法建议与拒不改正拘留进阶机制。 -/
+/-- 第117条：协助单位拒不协助调查/执行的责令履行、双罚、司法建议与拒不改正拘留进阶机制（显式绑定第1款与第2款同版法源）。 -/
 @[legal_model] def art117Model : LegalModel (Art117Facts → Art117Result) :=
-  art117RefusalActs.withExpected
+  art117RefusalActs.withRelatedSources
+    [(⟨⟨.registered "cn_09_003", "2024-01-01", .ordinary 117, "2"⟩,
+       "人民法院对有前款规定的行为之一的单位，可以对其主要负责人或者直接责任人员予以罚款；对仍不履行协助义务的，可以予以拘留；并可以向监察机关或者有关机关提出予以纪律处分的司法建议。"⟩,
+      "第117条第2款规定对主要负责人或者直接责任人员可予罚款、对仍不履行协助义务的可予拘留以及向监察机关或者有关机关提出纪律处分司法建议。")]
     (fun f =>
       let base := f.unitObligatedToAssist.and (factAny (art117RefusalActs.expected.map f.refusalCommitted))
-      { orderFineAndJudicialSuggestionPermitted := base
+      { mustOrderAssistanceFulfillment := base
+        fineAndJudicialSuggestionPermitted := base
         officerDetentionPermitted := base.and f.stillRefusesAfterOrder })
-    (conclusion := "拒不协助触发责令履行、罚款与司法建议；对仍不履行协助义务的责任人进阶触发拘留权限。")
+    (conclusion := "拒不协助触发第1款应当责令履行协助义务与对单位可予罚款，并依第2款触发对主要负责人或者直接责任人员可予罚款及提纪律处分司法建议；对仍不履行协助义务的责任人进阶触发可予拘留权限。")
+    (scopeNote := "第1款锚定责令履行协助义务（非裁量指令）及单位可罚款，第2款锚定对责任人可罚款、仍不履行可拘留与纪律处分司法建议；拘留以“仍不履行协助义务”为进阶前置条件。")
 
-/-- 第117条全称双轨充要定理。 -/
+/-- 第117条法源完备性定理：确认 `art117Model` 实际可回查法源同时包含第117条第1款（主法源）与第2款（同版关联法源），缺任一款即编译失败。 -/
+theorem art117_model_sources_include_both_paragraphs :
+    art117Model.reading.source.provision = ⟨.registered "cn_09_003", "2024-01-01", .ordinary 117, "1"⟩ ∧
+    ∃ s ∈ art117Model.reading.supporting,
+      s.role = .relatedProvision ∧
+      s.source.provision = ⟨.registered "cn_09_003", "2024-01-01", .ordinary 117, "2"⟩ := by
+  refine ⟨rfl, ?_⟩
+  exact ⟨_, List.mem_cons_self .., rfl, rfl⟩
+
+/-- 第117条全称三轨充要定理（区分责令履行、裁量罚款/司法建议与仍不履行拘留）。 -/
 theorem art117_assistance_refusal_sanctions_iff (f : Art117Facts) :
-    ((art117Model.expected f).orderFineAndJudicialSuggestionPermitted = .established ↔
+    ((art117Model.expected f).mustOrderAssistanceFulfillment = .established ↔
       f.unitObligatedToAssist = .established ∧
       ∃ r : Art117RefusalAct, f.refusalCommitted r = .established) ∧
-    ((art117Model.expected f).orderFineAndJudicialSuggestionPermitted = .negated ↔
+    ((art117Model.expected f).mustOrderAssistanceFulfillment = .negated ↔
+      f.unitObligatedToAssist = .negated ∨
+      ∀ r : Art117RefusalAct, f.refusalCommitted r = .negated) ∧
+    ((art117Model.expected f).fineAndJudicialSuggestionPermitted = .established ↔
+      f.unitObligatedToAssist = .established ∧
+      ∃ r : Art117RefusalAct, f.refusalCommitted r = .established) ∧
+    ((art117Model.expected f).fineAndJudicialSuggestionPermitted = .negated ↔
       f.unitObligatedToAssist = .negated ∨
       ∀ r : Art117RefusalAct, f.refusalCommitted r = .negated) ∧
     ((art117Model.expected f).officerDetentionPermitted = .established ↔
@@ -686,8 +707,23 @@ theorem art117_assistance_refusal_sanctions_iff (f : Art117Facts) :
     constructor
     · intro h r; exact h _ ⟨r, by cases r <;> simp, rfl⟩
     · rintro h _ ⟨r, _, rfl⟩; exact h r
-  simp only [art117Model, LegalModel.withExpected, FactStatus.and_eq_established_iff,
+  simp only [art117Model, LegalModel.withRelatedSources, FactStatus.and_eq_established_iff,
     factAnd_eq_negated_iff, hEst, hNeg, and_assoc, or_assoc, and_self]
+
+/-- 第117条首次拒绝、仍不履行与无拒绝正反例对照定理（显性分离责令履行、裁量处罚与进阶拘留）。 -/
+theorem art117_escalation_and_order_vs_sanction_contrasts :
+    let obstructOnly : Art117RefusalAct → FactStatus := fun
+      | .obstructCourtInvestigation => .established
+      | _ => .negated
+    art117Model.expected ⟨.established, obstructOnly, .negated⟩ =
+      ⟨.established, .established, .negated⟩ ∧
+    art117Model.expected ⟨.established, obstructOnly, .established⟩ =
+      ⟨.established, .established, .established⟩ ∧
+    art117Model.expected ⟨.established, obstructOnly, .undetermined⟩ =
+      ⟨.established, .established, .undetermined⟩ ∧
+    art117Model.expected ⟨.established, fun _ => .negated, .established⟩ =
+      ⟨.negated, .negated, .negated⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ### 第118条：精确整数分罚款限额、十五日拘留上限与个人罚款零元下限双候选读法 -/
 
