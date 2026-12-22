@@ -313,7 +313,7 @@ example :
     "仅核对第14条第1款。"
     [.art14Para1ThreeGrades]
 @[legal_model] def art14Para1ClauseMap : LegalModel.EnumerationMapping art14Para1ClauseModel :=
-  art14Para1ClauseModel.mapSingle "国家秘密的密级分为绝密、机密、秘密三级"
+  art14Para1ClauseModel.mapSingleExplicit "国家秘密的密级分为绝密、机密、秘密三级" [.art14Para1ThreeGrades]
 @[norm_projection] def art14Para1Projection : LegalModel.EnumerationProjection art14Para1ClauseModel :=
   art14Para1ClauseMap.statement .composition "国家秘密的密级"
     (decode := art14Para1ClauseMap.decodeExact "分为绝密、机密、秘密三级" "国家秘密的密级分为绝密、机密、秘密三级")
@@ -325,7 +325,7 @@ example :
     "仅核对第14条第2款第1分句。"
     [.art14Para2TopSecretDef]
 @[legal_model] def art14Para2Rec1Map : LegalModel.EnumerationMapping art14Para2Rec1Model :=
-  art14Para2Rec1Model.mapSingle "绝密级国家秘密是最重要的国家秘密，泄露会使国家安全和利益遭受特别严重的损害"
+  art14Para2Rec1Model.mapSingleExplicit "绝密级国家秘密是最重要的国家秘密，泄露会使国家安全和利益遭受特别严重的损害" [.art14Para2TopSecretDef]
 @[norm_projection] def art14Para2Rec1Projection : LegalModel.EnumerationProjection art14Para2Rec1Model :=
   art14Para2Rec1Map.statement .composition "绝密级国家秘密"
     (decode := art14Para2Rec1Map.decodeExact
@@ -339,7 +339,7 @@ example :
     "仅核对第14条第2款第2分句。"
     [.art14Para2ConfidentialDef]
 @[legal_model] def art14Para2Rec2Map : LegalModel.EnumerationMapping art14Para2Rec2Model :=
-  art14Para2Rec2Model.mapSingle "机密级国家秘密是重要的国家秘密，泄露会使国家安全和利益遭受严重的损害"
+  art14Para2Rec2Model.mapSingleExplicit "机密级国家秘密是重要的国家秘密，泄露会使国家安全和利益遭受严重的损害" [.art14Para2ConfidentialDef]
 @[norm_projection] def art14Para2Rec2Projection : LegalModel.EnumerationProjection art14Para2Rec2Model :=
   art14Para2Rec2Map.statement .composition "机密级国家秘密"
     (decode := art14Para2Rec2Map.decodeExact
@@ -353,7 +353,7 @@ example :
     "仅核对第14条第2款第3分句。"
     [.art14Para2SecretDef]
 @[legal_model] def art14Para2Rec3Map : LegalModel.EnumerationMapping art14Para2Rec3Model :=
-  art14Para2Rec3Model.mapSingle "秘密级国家秘密是一般的国家秘密，泄露会使国家安全和利益遭受损害"
+  art14Para2Rec3Model.mapSingleExplicit "秘密级国家秘密是一般的国家秘密，泄露会使国家安全和利益遭受损害" [.art14Para2SecretDef]
 @[norm_projection] def art14Para2Rec3Projection : LegalModel.EnumerationProjection art14Para2Rec3Model :=
   art14Para2Rec3Map.statement .composition "秘密级国家秘密"
     (decode := art14Para2Rec3Map.decodeExact
@@ -367,8 +367,9 @@ example :
     "仅核对第20条第1款。"
     [.art20Para1NecessaryTermOrCondition]
 @[legal_model] def art20Para1Map : LegalModel.EnumerationMapping art20Para1Model :=
-  art20Para1Model.mapSingle
+  art20Para1Model.mapSingleExplicit
     "国家秘密的保密期限，应当根据事项的性质和特点，按照维护国家安全和利益的需要，限定在必要的期限内；不能确定期限的，应当确定解密的条件"
+    [.art20Para1NecessaryTermOrCondition]
 @[norm_projection] def art20Para1Projection : LegalModel.EnumerationProjection art20Para1Model :=
   art20Para1Map.statement .duty "机关、单位"
 
@@ -378,7 +379,7 @@ example :
     "仅核对第20条第2款。"
     [.art20Para2MaximumTerms]
 @[legal_model] def art20Para2ClauseMap : LegalModel.EnumerationMapping art20Para2ClauseModel :=
-  art20Para2ClauseModel.mapSingle "国家秘密的保密期限，除另有规定外，绝密级不超过三十年，机密级不超过二十年，秘密级不超过十年"
+  art20Para2ClauseModel.mapSingleExplicit "国家秘密的保密期限，除另有规定外，绝密级不超过三十年，机密级不超过二十年，秘密级不超过十年" [.art20Para2MaximumTerms]
 @[norm_projection] def art20Para2Projection : LegalModel.EnumerationProjection art20Para2ClauseModel :=
   art20Para2ClauseMap.statement .composition "国家秘密的保密期限"
     (decode := art20Para2ClauseMap.decodeExact
@@ -393,7 +394,7 @@ example :
     "仅核对第20条第3款。"
     [.art20Para3DetermineTermTimeCondition]
 @[legal_model] def art20Para3ClauseMap : LegalModel.EnumerationMapping art20Para3ClauseModel :=
-  art20Para3ClauseModel.mapSingle "机关、单位应当根据工作需要，确定具体的保密期限、解密时间或者解密条件"
+  art20Para3ClauseModel.mapSingleExplicit "机关、单位应当根据工作需要，确定具体的保密期限、解密时间或者解密条件" [.art20Para3DetermineTermTimeCondition]
 @[norm_projection] def art20Para3Projection : LegalModel.EnumerationProjection art20Para3ClauseModel :=
   art20Para3ClauseMap.statement .duty "机关、单位"
     (decode := art20Para3ClauseMap.decodeExact
@@ -406,8 +407,9 @@ example :
     "仅核对第20条第4款。"
     [.art20Para4FormalPublicationDeemedDeclassified]
 @[legal_model] def art20Para4ClauseMap : LegalModel.EnumerationMapping art20Para4ClauseModel :=
-  art20Para4ClauseModel.mapSingle
+  art20Para4ClauseModel.mapSingleExplicit
     "机关、单位对在决定和处理有关事项工作过程中确定需要保密的事项，根据工作需要决定公开的，正式公布时即视为解密"
+    [.art20Para4FormalPublicationDeemedDeclassified]
 @[norm_projection] def art20Para4Projection : LegalModel.EnumerationProjection art20Para4ClauseModel :=
   art20Para4ClauseMap.statement .effect "机关、单位"
     (decode := art20Para4ClauseMap.decodeExact
@@ -423,7 +425,7 @@ example :
     "仅核对第23条第1款第1句。"
     [.art23Para1TimelyChange]
 @[legal_model] def art23Para1Rec1Map : LegalModel.EnumerationMapping art23Para1Rec1Model :=
-  art23Para1Rec1Model.mapSingle "国家秘密的密级、保密期限和知悉范围，应当根据情况变化及时变更"
+  art23Para1Rec1Model.mapSingleExplicit "国家秘密的密级、保密期限和知悉范围，应当根据情况变化及时变更" [.art23Para1TimelyChange]
 @[norm_projection] def art23Para1Rec1Projection : LegalModel.EnumerationProjection art23Para1Rec1Model :=
   art23Para1Rec1Map.statement .duty "机关、单位"
     (proceduralTiming := some "及时")
@@ -435,7 +437,7 @@ example :
     "仅核对第23条第1款第2句。"
     [.art23Para1ChangeAuthority]
 @[legal_model] def art23Para1Rec2Map : LegalModel.EnumerationMapping art23Para1Rec2Model :=
-  art23Para1Rec2Model.mapSingle "国家秘密的密级、保密期限和知悉范围的变更，由原定密机关、单位决定，也可以由其上级机关决定"
+  art23Para1Rec2Model.mapSingleExplicit "国家秘密的密级、保密期限和知悉范围的变更，由原定密机关、单位决定，也可以由其上级机关决定" [.art23Para1ChangeAuthority]
 @[norm_projection] def art23Para1Rec2Projection : LegalModel.EnumerationProjection art23Para1Rec2Model :=
   art23Para1Rec2Map.statement .authority "原定密机关、单位或其上级机关"
     (decode := art23Para1Rec2Map.decodeExact
@@ -448,7 +450,8 @@ example :
     "仅核对第23条第2款。"
     [.art23Para2WrittenNoticeOfChange]
 @[legal_model] def art23Para2ClauseMap : LegalModel.EnumerationMapping art23Para2ClauseModel :=
-  art23Para2ClauseModel.mapSingle "国家秘密的密级、保密期限和知悉范围变更的，应当及时书面通知知悉范围内的机关、单位或者人员"
+  art23Para2ClauseModel.mapSingleExplicit "国家秘密的密级、保密期限和知悉范围变更的，应当及时书面通知知悉范围内的机关、单位或者人员"
+  [.art23Para2WrittenNoticeOfChange]
 @[norm_projection] def art23Para2Projection : LegalModel.EnumerationProjection art23Para2ClauseModel :=
   art23Para2ClauseMap.statement .duty "机关、单位"
     (prerequisites := ["国家秘密的密级、保密期限和知悉范围变更"])
@@ -461,7 +464,7 @@ example :
     "仅核对第24条第1款。"
     [.art24Para1AnnualReview]
 @[legal_model] def art24Para1Map : LegalModel.EnumerationMapping art24Para1Model :=
-  art24Para1Model.mapSingle "机关、单位应当每年审核所确定的国家秘密"
+  art24Para1Model.mapSingleExplicit "机关、单位应当每年审核所确定的国家秘密" [.art24Para1AnnualReview]
 @[norm_projection] def art24Para1Projection : LegalModel.EnumerationProjection art24Para1Model :=
   art24Para1Map.statement .duty "机关、单位"
     (decode := art24Para1Map.decodeExact "应当每年审核所确定的国家秘密" "机关、单位应当每年审核所确定的国家秘密")
@@ -474,7 +477,7 @@ example :
     "仅核对第24条第2款第1句。"
     [.art24Para2AutoDeclassifyOnExpiry]
 @[legal_model] def art24Para2Rec1Map : LegalModel.EnumerationMapping art24Para2Rec1Model :=
-  art24Para2Rec1Model.mapSingle "国家秘密的保密期限已满的，自行解密"
+  art24Para2Rec1Model.mapSingleExplicit "国家秘密的保密期限已满的，自行解密" [.art24Para2AutoDeclassifyOnExpiry]
 @[norm_projection] def art24Para2Rec1Projection : LegalModel.EnumerationProjection art24Para2Rec1Model :=
   art24Para2Rec1Map.statement .effect "国家秘密"
     (decode := art24Para2Rec1Map.decodeExact "保密期限已满的，自行解密" "国家秘密的保密期限已满的，自行解密")
@@ -487,8 +490,9 @@ example :
     "仅核对第24条第2款第2句前段。"
     [.art24Para2EarlyDeclassifyDuty]
 @[legal_model] def art24Para2Rec2Map : LegalModel.EnumerationMapping art24Para2Rec2Model :=
-  art24Para2Rec2Model.mapSingle
+  art24Para2Rec2Model.mapSingleExplicit
     "在保密期限内因保密事项范围调整不再作为国家秘密，或者公开后不会损害国家安全和利益，不需要继续保密的，应当及时解密"
+    [.art24Para2EarlyDeclassifyDuty]
 @[norm_projection] def art24Para2Rec2Projection : LegalModel.EnumerationProjection art24Para2Rec2Model :=
   art24Para2Rec2Map.statement .duty "机关、单位"
     (prerequisites := ["在保密期限内", "因保密事项范围调整不再作为国家秘密，或者公开后不会损害国家安全和利益，不需要继续保密"])
@@ -501,7 +505,7 @@ example :
     "仅核对第24条第2款第2句后段。"
     [.art24Para2ExtensionBeforeExpiry]
 @[legal_model] def art24Para2Rec3Map : LegalModel.EnumerationMapping art24Para2Rec3Model :=
-  art24Para2Rec3Model.mapSingle "需要延长保密期限的，应当在原保密期限届满前重新确定密级、保密期限和知悉范围"
+  art24Para2Rec3Model.mapSingleExplicit "需要延长保密期限的，应当在原保密期限届满前重新确定密级、保密期限和知悉范围" [.art24Para2ExtensionBeforeExpiry]
 @[norm_projection] def art24Para2Rec3Projection : LegalModel.EnumerationProjection art24Para2Rec3Model :=
   art24Para2Rec3Map.statement .duty "机关、单位"
     (prerequisites := ["需要延长保密期限"])
@@ -514,7 +518,7 @@ example :
     "仅核对第24条第2款末句。"
     [.art24Para2EarlyOrExtendAuthority]
 @[legal_model] def art24Para2Rec4Map : LegalModel.EnumerationMapping art24Para2Rec4Model :=
-  art24Para2Rec4Model.mapSingle "提前解密或者延长保密期限的，由原定密机关、单位决定，也可以由其上级机关决定"
+  art24Para2Rec4Model.mapSingleExplicit "提前解密或者延长保密期限的，由原定密机关、单位决定，也可以由其上级机关决定" [.art24Para2EarlyOrExtendAuthority]
 @[norm_projection] def art24Para2Rec4Projection : LegalModel.EnumerationProjection art24Para2Rec4Model :=
   art24Para2Rec4Map.statement .authority "原定密机关、单位或其上级机关"
     (decode := art24Para2Rec4Map.decodeExact

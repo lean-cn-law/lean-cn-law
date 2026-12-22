@@ -275,8 +275,9 @@ example :
     "仅核对第37条第1款第1句。"
     [.art37Para1PriorHealthSurvey]
 @[legal_model] def art37Para1Rec1Map : LegalModel.EnumerationMapping art37Para1Rec1Model :=
-  art37Para1Rec1Model.mapSingle
+  art37Para1Rec1Model.mapSingleExplicit
     "在国家确认的自然疫源地计划兴建水利、交通、旅游、能源等大型建设项目的，应当事先由省级以上疾病预防控制机构对施工环境进行卫生调查"
+    [.art37Para1PriorHealthSurvey]
 @[norm_projection] def art37Para1Rec1Projection : LegalModel.EnumerationProjection art37Para1Rec1Model :=
   art37Para1Rec1Map.statement .duty "建设单位"
     (decode := art37Para1Rec1Map.decodeExact
@@ -292,7 +293,7 @@ example :
     "仅核对第37条第1款第2句。"
     [.art37Para1ImplementControls]
 @[legal_model] def art37Para1Rec2Map : LegalModel.EnumerationMapping art37Para1Rec2Model :=
-  art37Para1Rec2Model.mapSingle "建设单位应当根据疾病预防控制机构的意见，采取必要的传染病预防、控制措施"
+  art37Para1Rec2Model.mapSingleExplicit "建设单位应当根据疾病预防控制机构的意见，采取必要的传染病预防、控制措施" [.art37Para1ImplementControls]
 @[norm_projection] def art37Para1Rec2Projection : LegalModel.EnumerationProjection art37Para1Rec2Model :=
   art37Para1Rec2Map.statement .duty "建设单位"
     (decode := art37Para1Rec2Map.decodeExact
@@ -306,7 +307,7 @@ example :
     "仅核对第37条第1款第3句。"
     [.art37Para1SiteHealthOfficer]
 @[legal_model] def art37Para1Rec3Map : LegalModel.EnumerationMapping art37Para1Rec3Model :=
-  art37Para1Rec3Model.mapSingle "施工期间，建设单位应当设专人负责工地上的卫生防疫工作"
+  art37Para1Rec3Model.mapSingleExplicit "施工期间，建设单位应当设专人负责工地上的卫生防疫工作" [.art37Para1SiteHealthOfficer]
 @[norm_projection] def art37Para1Rec3Projection : LegalModel.EnumerationProjection art37Para1Rec3Model :=
   art37Para1Rec3Map.statement .duty "建设单位"
     (decode := art37Para1Rec3Map.decodeExact
@@ -321,7 +322,7 @@ example :
     "仅核对第37条第1款第4句。"
     [.art37Para1DiseaseMonitoring]
 @[legal_model] def art37Para1Rec4Map : LegalModel.EnumerationMapping art37Para1Rec4Model :=
-  art37Para1Rec4Model.mapSingle "施工期间和工程竣工后，疾病预防控制机构应当对可能发生的传染病进行监测"
+  art37Para1Rec4Model.mapSingleExplicit "施工期间和工程竣工后，疾病预防控制机构应当对可能发生的传染病进行监测" [.art37Para1DiseaseMonitoring]
 @[norm_projection] def art37Para1Rec4Projection : LegalModel.EnumerationProjection art37Para1Rec4Model :=
   art37Para1Rec4Map.statement .duty "疾病预防控制机构"
     (decode := art37Para1Rec4Map.decodeExact
@@ -335,8 +336,9 @@ example :
     "仅核对第109条全文。"
     [.art109Para1ConstructionPenalty]
 @[legal_model] def art109ClauseMap : LegalModel.EnumerationMapping art109ClauseModel :=
-  art109ClauseModel.mapSingle
+  art109ClauseModel.mapSingleExplicit
     "违反本法规定，在国家确认的自然疫源地兴建水利、交通、旅游、能源等大型建设项目，未经卫生调查进行施工，或者未按照疾病预防控制机构的意见采取必要的传染病预防、控制措施的，由县级以上人民政府疾病预防控制部门责令限期改正，给予警告，并处十万元以上五十万元以下罚款；逾期不改正的，处五十万元以上一百万元以下罚款，提请有关人民政府依据职责权限责令停建、拆除，对直接负责的主管人员和其他直接责任人员依法给予处分"
+    [.art109Para1ConstructionPenalty]
 @[norm_projection] def art109Projection : LegalModel.EnumerationProjection art109ClauseModel :=
   art109ClauseMap.statement .penalty "县级以上人民政府疾病预防控制部门"
     (decode := art109ClauseMap.decodeExact

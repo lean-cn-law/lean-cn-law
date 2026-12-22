@@ -472,7 +472,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第3条第1款。"
     [.art3Para1Categories]
 @[legal_model] def art3Para1Map : LegalModel.EnumerationMapping art3Para1Model :=
-  art3Para1Model.mapSingle "本法所称传染病，分为甲类传染病、乙类传染病、丙类传染病，以及突发原因不明的传染病等其他传染病"
+  art3Para1Model.mapSingleExplicit "本法所称传染病，分为甲类传染病、乙类传染病、丙类传染病，以及突发原因不明的传染病等其他传染病" [.art3Para1Categories]
 @[norm_projection] def art3Para1Projection : LegalModel.EnumerationProjection art3Para1Model :=
   art3Para1Map.statement .composition "传染病"
     (decode := art3Para1Map.decodeExact
@@ -486,8 +486,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第3条第2款。"
     [.art3Para2ClassA]
 @[legal_model] def art3Para2Map : LegalModel.EnumerationMapping art3Para2Model :=
-  art3Para2Model.mapSingle
+  art3Para2Model.mapSingleExplicit
     "甲类传染病，是指对人体健康和生命安全危害特别严重，可能造成重大经济损失和社会影响，需要特别严格管理、控制疫情蔓延的传染病，包括鼠疫、霍乱"
+    [.art3Para2ClassA]
 @[norm_projection] def art3Para2Projection : LegalModel.EnumerationProjection art3Para2Model :=
   art3Para2Map.statement .composition "甲类传染病"
     (decode := art3Para2Map.decodeExact
@@ -501,8 +502,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第3条第3款。"
     [.art3Para3ClassB]
 @[legal_model] def art3Para3Map : LegalModel.EnumerationMapping art3Para3Model :=
-  art3Para3Model.mapSingle
+  art3Para3Model.mapSingleExplicit
     "乙类传染病，是指对人体健康和生命安全危害严重，可能造成较大经济损失和社会影响，需要严格管理、降低发病率、减少危害的传染病，包括新型冠状病毒感染、传染性非典型肺炎、艾滋病、病毒性肝炎、脊髓灰质炎、人感染新亚型流感、麻疹、流行性出血热、狂犬病、流行性乙型脑炎、登革热、猴痘、炭疽、细菌性和阿米巴性痢疾、肺结核、伤寒和副伤寒、流行性脑脊髓膜炎、百日咳、白喉、新生儿破伤风、猩红热、布鲁氏菌病、淋病、梅毒、钩端螺旋体病、血吸虫病、疟疾"
+    [.art3Para3ClassB]
 @[norm_projection] def art3Para3Projection : LegalModel.EnumerationProjection art3Para3Model :=
   art3Para3Map.statement .composition "乙类传染病"
     (decode := art3Para3Map.decodeExact
@@ -516,8 +518,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第3条第4款。"
     [.art3Para4ClassC]
 @[legal_model] def art3Para4Map : LegalModel.EnumerationMapping art3Para4Model :=
-  art3Para4Model.mapSingle
+  art3Para4Model.mapSingleExplicit
     "丙类传染病，是指常见多发，对人体健康和生命安全造成危害，可能造成一定程度的经济损失和社会影响，需要关注流行趋势、控制暴发和流行的传染病，包括流行性感冒、流行性腮腺炎、风疹、急性出血性结膜炎、麻风病、流行性和地方性斑疹伤寒、黑热病、包虫病、丝虫病、手足口病，除霍乱、细菌性和阿米巴性痢疾、伤寒和副伤寒以外的感染性腹泻病"
+    [.art3Para4ClassC]
 @[norm_projection] def art3Para4Projection : LegalModel.EnumerationProjection art3Para4Model :=
   art3Para4Map.statement .composition "丙类传染病"
     (decode := art3Para4Map.decodeExact
@@ -531,8 +534,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第3条第5款全文。"
     [.art3Para5CatalogueAdjustment]
 @[legal_model] def art3Para5Map : LegalModel.EnumerationMapping art3Para5Model :=
-  art3Para5Model.mapSingle
+  art3Para5Model.mapSingleExplicit
     "国务院疾病预防控制部门根据传染病暴发、流行情况和危害程度，及时提出调整各类传染病目录的建议。调整甲类传染病目录，由国务院卫生健康主管部门报经国务院批准后予以公布；调整乙类、丙类传染病目录，由国务院卫生健康主管部门批准、公布"
+    [.art3Para5CatalogueAdjustment]
 @[norm_projection] def art3Para5Projection : LegalModel.EnumerationProjection art3Para5Model :=
   art3Para5Map.statement .procedure "国务院疾病预防控制部门、国务院卫生健康主管部门"
     (decode := art3Para5Map.decodeExact
@@ -548,8 +552,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第4条第1款。"
     [.art4Para1UnknownClassAMeasures]
 @[legal_model] def art4Para1Map : LegalModel.EnumerationMapping art4Para1Model :=
-  art4Para1Model.mapSingle
+  art4Para1Model.mapSingleExplicit
     "突发原因不明的传染病需要采取本法规定的甲类传染病预防、控制措施的，国务院疾病预防控制部门及时提出建议，由国务院卫生健康主管部门报经国务院批准后予以公布"
+    [.art4Para1UnknownClassAMeasures]
 @[norm_projection] def art4Para1Projection : LegalModel.EnumerationProjection art4Para1Model :=
   art4Para1Map.statement .procedure "国务院疾病预防控制部门、国务院卫生健康主管部门"
     (prerequisites := ["突发原因不明的传染病需要采取本法规定的甲类传染病预防、控制措施"])
@@ -561,8 +566,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第4条第2款。"
     [.art4Para2ClassBToClassAMeasures]
 @[legal_model] def art4Para2Map : LegalModel.EnumerationMapping art4Para2Model :=
-  art4Para2Model.mapSingle
+  art4Para2Model.mapSingleExplicit
     "对乙类传染病中的传染性非典型肺炎、炭疽中的肺炭疽，采取本法规定的甲类传染病预防、控制措施。其他乙类传染病需要采取本法规定的甲类传染病预防、控制措施的，依照前款规定的程序批准、公布"
+    [.art4Para2ClassBToClassAMeasures]
 @[norm_projection] def art4Para2Projection : LegalModel.EnumerationProjection art4Para2Model :=
   art4Para2Map.statement .procedure "国务院卫生健康主管部门"
     (decode := art4Para2Map.decodeExact
@@ -576,8 +582,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第4条第3款。"
     [.art4Para3LiftClassAMeasures]
 @[legal_model] def art4Para3Map : LegalModel.EnumerationMapping art4Para3Model :=
-  art4Para3Model.mapSingle
+  art4Para3Model.mapSingleExplicit
     "需要解除依照本条规定采取的甲类传染病预防、控制措施的，国务院疾病预防控制部门及时提出建议，由国务院卫生健康主管部门报经国务院批准后予以公布"
+    [.art4Para3LiftClassAMeasures]
 @[norm_projection] def art4Para3Projection : LegalModel.EnumerationProjection art4Para3Model :=
   art4Para3Map.statement .procedure "国务院疾病预防控制部门、国务院卫生健康主管部门"
     (prerequisites := ["需要解除依照本条规定采取的甲类传染病预防、控制措施"])
@@ -590,7 +597,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第4条第4款。"
     [.art4Para4ApplyClassARules]
 @[legal_model] def art4Para4Map : LegalModel.EnumerationMapping art4Para4Model :=
-  art4Para4Model.mapSingle "依照本法规定采取甲类传染病预防、控制措施的传染病，适用本法有关甲类传染病的规定"
+  art4Para4Model.mapSingleExplicit "依照本法规定采取甲类传染病预防、控制措施的传染病，适用本法有关甲类传染病的规定" [.art4Para4ApplyClassARules]
 @[norm_projection] def art4Para4Projection : LegalModel.EnumerationProjection art4Para4Model :=
   art4Para4Map.statement .effect "依照本法规定采取甲类传染病预防、控制措施的传染病"
     (decode := art4Para4Map.decodeExact
@@ -604,7 +611,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第1款。"
     [.art45Para1ReportingSystem]
 @[legal_model] def art45Para1Map : LegalModel.EnumerationMapping art45Para1Model :=
-  art45Para1Model.mapSingle "国家建立健全传染病疫情报告制度"
+  art45Para1Model.mapSingleExplicit "国家建立健全传染病疫情报告制度" [.art45Para1ReportingSystem]
 @[norm_projection] def art45Para1Projection : LegalModel.EnumerationProjection art45Para1Model :=
   art45Para1Map.statement .purpose "国家"
     (decode := art45Para1Map.decodeExact "建立健全传染病疫情报告制度" "国家建立健全传染病疫情报告制度")
@@ -616,8 +623,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第2款第1分句。"
     [.art45Para2TwoHourReport]
 @[legal_model] def art45Para2Rec1Map : LegalModel.EnumerationMapping art45Para2Rec1Model :=
-  art45Para2Rec1Model.mapSingle
+  art45Para2Rec1Model.mapSingleExplicit
     "疾病预防控制机构、医疗机构和采供血机构及其执行职务的人员发现甲类传染病患者、病原携带者、疑似患者或者新发传染病、突发原因不明的传染病，以及其他传染病暴发、流行时，应当于两小时内进行网络直报"
+    [.art45Para2TwoHourReport]
 @[norm_projection] def art45Para2Rec1Projection : LegalModel.EnumerationProjection art45Para2Rec1Model :=
   art45Para2Rec1Map.statement .duty "疾病预防控制机构、医疗机构和采供血机构及其执行职务的人员"
     (decode := art45Para2Rec1Map.decodeExact
@@ -633,8 +641,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第2款第2分句。"
     [.art45Para2TwentyFourHourClassB]
 @[legal_model] def art45Para2Rec2Map : LegalModel.EnumerationMapping art45Para2Rec2Model :=
-  art45Para2Rec2Model.mapSingle
+  art45Para2Rec2Model.mapSingleExplicit
     "发现乙类传染病患者、疑似患者或者国务院疾病预防控制部门规定需要报告的乙类传染病病原携带者时，应当于二十四小时内进行网络直报"
+    [.art45Para2TwentyFourHourClassB]
 @[norm_projection] def art45Para2Rec2Projection : LegalModel.EnumerationProjection art45Para2Rec2Model :=
   art45Para2Rec2Map.statement .duty "疾病预防控制机构、医疗机构和采供血机构及其执行职务的人员"
     (decode := art45Para2Rec2Map.decodeExact
@@ -650,7 +659,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第2款第3分句。"
     [.art45Para2TwentyFourHourClassC]
 @[legal_model] def art45Para2Rec3Map : LegalModel.EnumerationMapping art45Para2Rec3Model :=
-  art45Para2Rec3Model.mapSingle "发现丙类传染病患者时，应当于二十四小时内进行网络直报"
+  art45Para2Rec3Model.mapSingleExplicit "发现丙类传染病患者时，应当于二十四小时内进行网络直报" [.art45Para2TwentyFourHourClassC]
 @[norm_projection] def art45Para2Rec3Projection : LegalModel.EnumerationProjection art45Para2Rec3Model :=
   art45Para2Rec3Map.statement .duty "疾病预防控制机构、医疗机构和采供血机构及其执行职务的人员"
     (decode := art45Para2Rec3Map.decodeExact
@@ -666,8 +675,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第3款。"
     [.art45Para3MilitaryPublicMedicalReport]
 @[legal_model] def art45Para3Map : LegalModel.EnumerationMapping art45Para3Model :=
-  art45Para3Model.mapSingle
+  art45Para3Model.mapSingleExplicit
     "中国人民解放军、中国人民武装警察部队的医疗机构向社会公众提供医疗服务的，应当依照前款规定报告传染病疫情"
+    [.art45Para3MilitaryPublicMedicalReport]
 @[norm_projection] def art45Para3Projection : LegalModel.EnumerationProjection art45Para3Model :=
   art45Para3Map.statement .duty "中国人民解放军、中国人民武装警察部队的医疗机构"
     (decode := art45Para3Map.decodeExact
@@ -682,7 +692,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第45条第4款。"
     [.art45Para4TerritorialReportRules]
 @[legal_model] def art45Para4Map : LegalModel.EnumerationMapping art45Para4Model :=
-  art45Para4Model.mapSingle "传染病疫情报告遵循属地管理原则，具体办法由国务院疾病预防控制部门制定"
+  art45Para4Model.mapSingleExplicit "传染病疫情报告遵循属地管理原则，具体办法由国务院疾病预防控制部门制定" [.art45Para4TerritorialReportRules]
 @[norm_projection] def art45Para4Projection : LegalModel.EnumerationProjection art45Para4Model :=
   art45Para4Map.statement .procedure "传染病疫情报告"
     (decode := art45Para4Map.decodeExact
@@ -696,7 +706,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第53条第1款。"
     [.art53Para1WarningSystem]
 @[legal_model] def art53Para1Map : LegalModel.EnumerationMapping art53Para1Model :=
-  art53Para1Model.mapSingle "国家建立健全传染病预警制度"
+  art53Para1Model.mapSingleExplicit "国家建立健全传染病预警制度" [.art53Para1WarningSystem]
 @[norm_projection] def art53Para1Projection : LegalModel.EnumerationProjection art53Para1Model :=
   art53Para1Map.statement .purpose "国家"
     (decode := art53Para1Map.decodeExact "建立健全传染病预警制度" "国家建立健全传染病预警制度")
@@ -708,8 +718,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第53条第2款第1句。"
     [.art53Para2RiskPromptAndProposal]
 @[legal_model] def art53Para2Rec1Map : LegalModel.EnumerationMapping art53Para2Rec1Model :=
-  art53Para2Rec1Model.mapSingle
+  art53Para2Rec1Model.mapSingleExplicit
     "疾病预防控制机构根据传染病监测信息和传染病疫情风险评估结果，向社会发布健康风险提示；发现可能发生突发公共卫生事件，经评估认为需要发布预警的，向同级疾病预防控制部门提出发布预警的建议"
+    [.art53Para2RiskPromptAndProposal]
 @[norm_projection] def art53Para2Rec1Projection : LegalModel.EnumerationProjection art53Para2Rec1Model :=
   art53Para2Rec1Map.statement .duty "疾病预防控制机构"
     (decode := art53Para2Rec1Map.decodeExact
@@ -724,8 +735,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第53条第2款第2句。"
     [.art53Para2ExpertAssessmentAndReport]
 @[legal_model] def art53Para2Rec2Map : LegalModel.EnumerationMapping art53Para2Rec2Model :=
-  art53Para2Rec2Model.mapSingle
+  art53Para2Rec2Model.mapSingleExplicit
     "疾病预防控制部门收到建议后应当及时组织专家进行分析研判，需要发布预警的，由卫生健康主管部门、疾病预防控制部门立即向同级人民政府报告"
+    [.art53Para2ExpertAssessmentAndReport]
 @[norm_projection] def art53Para2Rec2Projection : LegalModel.EnumerationProjection art53Para2Rec2Model :=
   art53Para2Rec2Map.statement .duty "疾病预防控制部门"
     (decode := art53Para2Rec2Map.decodeExact
@@ -741,8 +753,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第53条第3款。"
     [.art53Para3GovernmentWarningDecision]
 @[legal_model] def art53Para3Map : LegalModel.EnumerationMapping art53Para3Model :=
-  art53Para3Model.mapSingle
+  art53Para3Model.mapSingleExplicit
     "县级以上人民政府依照有关突发公共卫生事件应对的法律、行政法规和国务院规定的权限和程序，决定向社会发布预警"
+    [.art53Para3GovernmentWarningDecision]
 @[norm_projection] def art53Para3Projection : LegalModel.EnumerationProjection art53Para3Model :=
   art53Para3Map.statement .authority "县级以上人民政府"
     (decode := art53Para3Map.decodeExact
@@ -757,7 +770,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第1款。"
     [.art57Para1DisclosureSystem]
 @[legal_model] def art57Para1Map : LegalModel.EnumerationMapping art57Para1Model :=
-  art57Para1Model.mapSingle "国家建立健全传染病疫情信息公布制度"
+  art57Para1Model.mapSingleExplicit "国家建立健全传染病疫情信息公布制度" [.art57Para1DisclosureSystem]
 @[norm_projection] def art57Para1Projection : LegalModel.EnumerationProjection art57Para1Model :=
   art57Para1Map.statement .purpose "国家"
     (decode := art57Para1Map.decodeExact "建立健全传染病疫情信息公布制度" "国家建立健全传染病疫情信息公布制度")
@@ -769,7 +782,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第2款第1句。"
     [.art57Para2NationalRegularDisclosure]
 @[legal_model] def art57Para2Rec1Map : LegalModel.EnumerationMapping art57Para2Rec1Model :=
-  art57Para2Rec1Model.mapSingle "国务院疾病预防控制部门定期向社会公布全国传染病疫情信息"
+  art57Para2Rec1Model.mapSingleExplicit "国务院疾病预防控制部门定期向社会公布全国传染病疫情信息" [.art57Para2NationalRegularDisclosure]
 @[norm_projection] def art57Para2Rec1Projection : LegalModel.EnumerationProjection art57Para2Rec1Model :=
   art57Para2Rec1Map.statement .duty "国务院疾病预防控制部门"
     (decode := art57Para2Rec1Map.decodeExact
@@ -784,7 +797,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第2款第2句。"
     [.art57Para2LocalRegularDisclosure]
 @[legal_model] def art57Para2Rec2Map : LegalModel.EnumerationMapping art57Para2Rec2Model :=
-  art57Para2Rec2Model.mapSingle "县级以上地方人民政府疾病预防控制部门定期向社会公布本行政区域的传染病疫情信息"
+  art57Para2Rec2Model.mapSingleExplicit "县级以上地方人民政府疾病预防控制部门定期向社会公布本行政区域的传染病疫情信息" [.art57Para2LocalRegularDisclosure]
 @[norm_projection] def art57Para2Rec2Projection : LegalModel.EnumerationProjection art57Para2Rec2Model :=
   art57Para2Rec2Map.statement .duty "县级以上地方人民政府疾病预防控制部门"
     (decode := art57Para2Rec2Map.decodeExact
@@ -799,8 +812,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第3款第1句。"
     [.art57Para3LocalOutbreakDisclosure]
 @[legal_model] def art57Para3Rec1Map : LegalModel.EnumerationMapping art57Para3Rec1Model :=
-  art57Para3Rec1Model.mapSingle
+  art57Para3Rec1Model.mapSingleExplicit
     "传染病暴发、流行时，县级以上地方人民政府疾病预防控制部门应当及时、准确地向社会公布本行政区域传染病名称、流行传播范围以及确诊病例、疑似病例、死亡病例数量等传染病疫情信息"
+    [.art57Para3LocalOutbreakDisclosure]
 @[norm_projection] def art57Para3Rec1Projection : LegalModel.EnumerationProjection art57Para3Rec1Model :=
   art57Para3Rec1Map.statement .duty "县级以上地方人民政府疾病预防控制部门"
     (decode := art57Para3Rec1Map.decodeExact
@@ -816,7 +830,8 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第3款第2句。"
     [.art57Para3CrossProvinceDisclosure]
 @[legal_model] def art57Para3Rec2Map : LegalModel.EnumerationMapping art57Para3Rec2Model :=
-  art57Para3Rec2Model.mapSingle "传染病跨省级行政区域暴发、流行时，国务院疾病预防控制部门应当及时、准确地向社会公布上述信息"
+  art57Para3Rec2Model.mapSingleExplicit "传染病跨省级行政区域暴发、流行时，国务院疾病预防控制部门应当及时、准确地向社会公布上述信息"
+  [.art57Para3CrossProvinceDisclosure]
 @[norm_projection] def art57Para3Rec2Projection : LegalModel.EnumerationProjection art57Para3Rec2Model :=
   art57Para3Rec2Map.statement .duty "国务院疾病预防控制部门"
     (decode := art57Para3Rec2Map.decodeExact
@@ -832,7 +847,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第4款。"
     [.art57Para4ClarifyFalseInfo]
 @[legal_model] def art57Para4Map : LegalModel.EnumerationMapping art57Para4Model :=
-  art57Para4Model.mapSingle "县级以上人民政府疾病预防控制部门发现虚假或者不完整传染病疫情信息的，应当及时发布准确的信息予以澄清"
+  art57Para4Model.mapSingleExplicit "县级以上人民政府疾病预防控制部门发现虚假或者不完整传染病疫情信息的，应当及时发布准确的信息予以澄清" [.art57Para4ClarifyFalseInfo]
 @[norm_projection] def art57Para4Projection : LegalModel.EnumerationProjection art57Para4Model :=
   art57Para4Map.statement .duty "县级以上人民政府疾病预防控制部门"
     (decode := art57Para4Map.decodeExact
@@ -848,7 +863,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第57条第5款。"
     [.art57Para5DisclosureRules]
 @[legal_model] def art57Para5Map : LegalModel.EnumerationMapping art57Para5Model :=
-  art57Para5Model.mapSingle "传染病疫情信息公布的具体办法由国务院疾病预防控制部门制定"
+  art57Para5Model.mapSingleExplicit "传染病疫情信息公布的具体办法由国务院疾病预防控制部门制定" [.art57Para5DisclosureRules]
 @[norm_projection] def art57Para5Projection : LegalModel.EnumerationProjection art57Para5Model :=
   art57Para5Map.statement .authority "国务院疾病预防控制部门"
     (decode := art57Para5Map.decodeExact
@@ -861,7 +876,8 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第1款统领句。"
     [.art58Para1ImmediateMeasuresStem]
 @[legal_model] def art58Para1Rec1Map : LegalModel.EnumerationMapping art58Para1Rec1Model :=
-  art58Para1Rec1Model.mapSingle "医疗机构、疾病预防控制机构发现甲类传染病时，应当立即采取下列措施，并向县级以上地方人民政府疾病预防控制部门报告"
+  art58Para1Rec1Model.mapSingleExplicit "医疗机构、疾病预防控制机构发现甲类传染病时，应当立即采取下列措施，并向县级以上地方人民政府疾病预防控制部门报告"
+  [.art58Para1ImmediateMeasuresStem]
 @[norm_projection] def art58Para1Rec1Projection : LegalModel.EnumerationProjection art58Para1Rec1Model :=
   art58Para1Rec1Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para1Rec1Map.decodeExact
@@ -877,7 +893,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第1款第1项。"
     [.art58Para1Item1PatientsCarriers]
 @[legal_model] def art58Para1Rec2Map : LegalModel.EnumerationMapping art58Para1Rec2Model :=
-  art58Para1Rec2Model.mapSingle "（一）对甲类传染病患者、病原携带者，予以隔离治疗、医学观察"
+  art58Para1Rec2Model.mapSingleExplicit "（一）对甲类传染病患者、病原携带者，予以隔离治疗、医学观察" [.art58Para1Item1PatientsCarriers]
 @[norm_projection] def art58Para1Rec2Projection : LegalModel.EnumerationProjection art58Para1Rec2Model :=
   art58Para1Rec2Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para1Rec2Map.decodeExact
@@ -892,7 +908,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第1款第2项。"
     [.art58Para1Item2SuspectedCases]
 @[legal_model] def art58Para1Rec3Map : LegalModel.EnumerationMapping art58Para1Rec3Model :=
-  art58Para1Rec3Model.mapSingle "（二）对甲类传染病疑似患者，确诊前单独隔离治疗"
+  art58Para1Rec3Model.mapSingleExplicit "（二）对甲类传染病疑似患者，确诊前单独隔离治疗" [.art58Para1Item2SuspectedCases]
 @[norm_projection] def art58Para1Rec3Projection : LegalModel.EnumerationProjection art58Para1Rec3Model :=
   art58Para1Rec3Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para1Rec3Map.decodeExact
@@ -908,7 +924,8 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第1款第3项。"
     [.art58Para1Item3CloseContacts]
 @[legal_model] def art58Para1Rec4Map : LegalModel.EnumerationMapping art58Para1Rec4Model :=
-  art58Para1Rec4Model.mapSingle "（三）对甲类传染病患者、病原携带者、疑似患者的密切接触者，予以医学观察，并采取其他必要的预防措施"
+  art58Para1Rec4Model.mapSingleExplicit "（三）对甲类传染病患者、病原携带者、疑似患者的密切接触者，予以医学观察，并采取其他必要的预防措施"
+  [.art58Para1Item3CloseContacts]
 @[norm_projection] def art58Para1Rec4Projection : LegalModel.EnumerationProjection art58Para1Rec4Model :=
   art58Para1Rec4Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para1Rec4Map.decodeExact
@@ -923,8 +940,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第2款第1句。"
     [.art58Para2ScientificScopeDuration]
 @[legal_model] def art58Para2Rec1Map : LegalModel.EnumerationMapping art58Para2Rec1Model :=
-  art58Para2Rec1Model.mapSingle
+  art58Para2Rec1Model.mapSingleExplicit
     "医疗机构、疾病预防控制机构对甲类传染病患者、病原携带者、疑似患者以及上述人员的密切接触者采取隔离治疗、医学观察措施，应当根据国家有关规定和医学检查结果科学合理确定具体人员范围和期限，并根据情况变化及时调整"
+    [.art58Para2ScientificScopeDuration]
 @[norm_projection] def art58Para2Rec1Projection : LegalModel.EnumerationProjection art58Para2Rec1Model :=
   art58Para2Rec1Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para2Rec1Map.decodeExact
@@ -939,7 +957,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第2款第2句。"
     [.art58Para2NoExceedingScopeDuration]
 @[legal_model] def art58Para2Rec2Map : LegalModel.EnumerationMapping art58Para2Rec2Model :=
-  art58Para2Rec2Model.mapSingle "采取隔离治疗、医学观察措施，不得超出规定的范围和期限"
+  art58Para2Rec2Model.mapSingleExplicit "采取隔离治疗、医学观察措施，不得超出规定的范围和期限" [.art58Para2NoExceedingScopeDuration]
 @[norm_projection] def art58Para2Rec2Projection : LegalModel.EnumerationProjection art58Para2Rec2Model :=
   art58Para2Rec2Map.statement .prohibition "医疗机构、疾病预防控制机构"
     (decode := art58Para2Rec2Map.decodeExact
@@ -954,8 +972,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第3款。"
     [.art58Para3WrittenNotice]
 @[legal_model] def art58Para3Map : LegalModel.EnumerationMapping art58Para3Model :=
-  art58Para3Model.mapSingle
+  art58Para3Model.mapSingleExplicit
     "医疗机构、疾病预防控制机构应当向甲类传染病患者、病原携带者、疑似患者以及上述人员的密切接触者书面告知诊断或者判定结果和依法应当采取的措施"
+    [.art58Para3WrittenNotice]
 @[norm_projection] def art58Para3Projection : LegalModel.EnumerationProjection art58Para3Model :=
   art58Para3Map.statement .duty "医疗机构、疾病预防控制机构"
     (decode := art58Para3Map.decodeExact
@@ -969,8 +988,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第4款。"
     [.art58Para4CooperationDuty]
 @[legal_model] def art58Para4Map : LegalModel.EnumerationMapping art58Para4Model :=
-  art58Para4Model.mapSingle
+  art58Para4Model.mapSingleExplicit
     "甲类传染病患者、病原携带者、疑似患者以及上述人员的密切接触者应当主动接受和配合医学检查、隔离治疗、医学观察等措施"
+    [.art58Para4CooperationDuty]
 @[norm_projection] def art58Para4Projection : LegalModel.EnumerationProjection art58Para4Model :=
   art58Para4Map.statement .duty "甲类传染病患者、病原携带者、疑似患者以及上述人员的密切接触者"
     (decode := art58Para4Map.decodeExact
@@ -984,8 +1004,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第58条第5款。"
     [.art58Para5PoliceCompulsoryAssist]
 @[legal_model] def art58Para5Map : LegalModel.EnumerationMapping art58Para5Model :=
-  art58Para5Model.mapSingle
+  art58Para5Model.mapSingleExplicit
     "拒绝隔离治疗、医学观察或者隔离治疗、医学观察的期限未满擅自脱离的，由公安机关协助医疗机构、疾病预防控制机构采取强制隔离治疗、医学观察措施"
+    [.art58Para5PoliceCompulsoryAssist]
 @[norm_projection] def art58Para5Projection : LegalModel.EnumerationProjection art58Para5Model :=
   art58Para5Map.statement .authority "公安机关"
     (decode := art58Para5Map.decodeExact
@@ -1000,8 +1021,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第63条第1款前段。"
     [.art63Para1ImmediatePrevention]
 @[legal_model] def art63Para1Rec1Map : LegalModel.EnumerationMapping art63Para1Rec1Model :=
-  art63Para1Rec1Model.mapSingle
+  art63Para1Rec1Model.mapSingleExplicit
     "传染病暴发、流行时，县级以上地方人民政府应当立即组织力量，按照传染病预防控制应急预案进行防治，控制传染源，切断传染病的传播途径"
+    [.art63Para1ImmediatePrevention]
 @[norm_projection] def art63Para1Rec1Projection : LegalModel.EnumerationProjection art63Para1Rec1Model :=
   art63Para1Rec1Map.statement .duty "县级以上地方人民政府"
     (decode := art63Para1Rec1Map.decodeExact
@@ -1017,7 +1039,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第63条第1款紧急措施统领句。"
     [.art63Para1EmergencyMeasuresStem]
 @[legal_model] def art63Para1Rec2Map : LegalModel.EnumerationMapping art63Para1Rec2Model :=
-  art63Para1Rec2Model.mapSingle "发生重大传染病疫情，经评估必要时，可以采取下列紧急措施"
+  art63Para1Rec2Model.mapSingleExplicit "发生重大传染病疫情，经评估必要时，可以采取下列紧急措施" [.art63Para1EmergencyMeasuresStem]
 @[norm_projection] def art63Para1Rec2Projection : LegalModel.EnumerationProjection art63Para1Rec2Model :=
   art63Para1Rec2Map.statement .authority "县级以上地方人民政府"
     (decode := art63Para1Rec2Map.decodeExact
@@ -1050,7 +1072,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第63条第2款第1句。"
     [.art63Para2ReportSuperiorGovernment]
 @[legal_model] def art63Para2Rec1Map : LegalModel.EnumerationMapping art63Para2Rec1Model :=
-  art63Para2Rec1Model.mapSingle "县级以上地方人民政府采取前款规定的紧急措施，应当同时向上一级人民政府报告"
+  art63Para2Rec1Model.mapSingleExplicit "县级以上地方人民政府采取前款规定的紧急措施，应当同时向上一级人民政府报告" [.art63Para2ReportSuperiorGovernment]
 @[norm_projection] def art63Para2Rec1Projection : LegalModel.EnumerationProjection art63Para2Rec1Model :=
   art63Para2Rec1Map.statement .duty "县级以上地方人民政府"
     (decode := art63Para2Rec1Map.decodeExact
@@ -1066,7 +1088,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第63条第2款第2句。"
     [.art63Para2SuperiorAdjustOrRevoke]
 @[legal_model] def art63Para2Rec2Map : LegalModel.EnumerationMapping art63Para2Rec2Model :=
-  art63Para2Rec2Model.mapSingle "接到报告的上级人民政府认为采取的紧急措施不适当的，应当立即调整或者撤销"
+  art63Para2Rec2Model.mapSingleExplicit "接到报告的上级人民政府认为采取的紧急措施不适当的，应当立即调整或者撤销" [.art63Para2SuperiorAdjustOrRevoke]
 @[norm_projection] def art63Para2Rec2Projection : LegalModel.EnumerationProjection art63Para2Rec2Model :=
   art63Para2Rec2Map.statement .duty "接到报告的上级人民政府"
     (decode := art63Para2Rec2Map.decodeExact
@@ -1082,7 +1104,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第63条第3款。"
     [.art63Para3StateCouncilEmergency]
 @[legal_model] def art63Para3Map : LegalModel.EnumerationMapping art63Para3Model :=
-  art63Para3Model.mapSingle "必要时，国务院或者国务院授权的部门可以决定在全国或者部分区域采取本条第一款规定的紧急措施"
+  art63Para3Model.mapSingleExplicit "必要时，国务院或者国务院授权的部门可以决定在全国或者部分区域采取本条第一款规定的紧急措施" [.art63Para3StateCouncilEmergency]
 @[norm_projection] def art63Para3Projection : LegalModel.EnumerationProjection art63Para3Model :=
   art63Para3Map.statement .authority "国务院或者国务院授权的部门"
     (decode := art63Para3Map.decodeExact
@@ -1097,8 +1119,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第66条第1款。"
     [.art66Para1HealthQuarantine]
 @[legal_model] def art66Para1Map : LegalModel.EnumerationMapping art66Para1Model :=
-  art66Para1Model.mapSingle
+  art66Para1Model.mapSingleExplicit
     "因甲类、乙类传染病发生重大传染病疫情时，县级以上地方人民政府报经上一级人民政府决定，可以对进入或者离开本行政区域受影响的相关区域的人员、物资和交通工具实施卫生检疫"
+    [.art66Para1HealthQuarantine]
 @[norm_projection] def art66Para1Projection : LegalModel.EnumerationProjection art66Para1Model :=
   art66Para1Map.statement .authority "县级以上地方人民政府"
     (decode := art66Para1Map.decodeExact
@@ -1114,7 +1137,8 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第66条第2款前段。"
     [.art66Para2ProvincialBlockade]
 @[legal_model] def art66Para2Rec1Map : LegalModel.EnumerationMapping art66Para2Rec1Model :=
-  art66Para2Rec1Model.mapSingle "因甲类传染病发生重大传染病疫情时，省级人民政府可以决定对本行政区域受影响的相关区域实施封锁"
+  art66Para2Rec1Model.mapSingleExplicit "因甲类传染病发生重大传染病疫情时，省级人民政府可以决定对本行政区域受影响的相关区域实施封锁"
+  [.art66Para2ProvincialBlockade]
 @[norm_projection] def art66Para2Rec1Projection : LegalModel.EnumerationProjection art66Para2Rec1Model :=
   art66Para2Rec1Map.statement .authority "省级人民政府"
     (decode := art66Para2Rec1Map.decodeExact
@@ -1130,8 +1154,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第66条第2款后段。"
     [.art66Para2StateCouncilBlockade]
 @[legal_model] def art66Para2Rec2Map : LegalModel.EnumerationMapping art66Para2Rec2Model :=
-  art66Para2Rec2Model.mapSingle
+  art66Para2Rec2Model.mapSingleExplicit
     "封锁大、中城市或者跨省级行政区域的受影响的相关区域，以及因封锁导致中断干线交通或者封锁国境的，由国务院决定"
+    [.art66Para2StateCouncilBlockade]
 @[norm_projection] def art66Para2Rec2Projection : LegalModel.EnumerationProjection art66Para2Rec2Model :=
   art66Para2Rec2Map.statement .authority "国务院"
     (decode := art66Para2Rec2Map.decodeExact
@@ -1147,8 +1172,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第67条第1款第1句。"
     [.art67Para1PublicAnnouncement]
 @[legal_model] def art67Para1Rec1Map : LegalModel.EnumerationMapping art67Para1Rec1Model :=
-  art67Para1Rec1Model.mapSingle
+  art67Para1Rec1Model.mapSingleExplicit
     "依照本法第六十三条至第六十六条规定采取传染病疫情防控措施时，决定采取措施的机关应当向社会发布公告，明确措施的具体内容、实施范围和实施期限，并进行必要的解释说明"
+    [.art67Para1PublicAnnouncement]
 @[norm_projection] def art67Para1Rec1Projection : LegalModel.EnumerationProjection art67Para1Rec1Model :=
   art67Para1Rec1Map.statement .duty "决定采取措施的机关"
     (decode := art67Para1Rec1Map.decodeExact
@@ -1163,7 +1189,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第67条第1款第2句。"
     [.art67Para1OriginalOrganLift]
 @[legal_model] def art67Para1Rec2Map : LegalModel.EnumerationMapping art67Para1Rec2Model :=
-  art67Para1Rec2Model.mapSingle "相关疫情防控措施的解除，由原决定机关决定并宣布"
+  art67Para1Rec2Model.mapSingleExplicit "相关疫情防控措施的解除，由原决定机关决定并宣布" [.art67Para1OriginalOrganLift]
 @[norm_projection] def art67Para1Rec2Projection : LegalModel.EnumerationProjection art67Para1Rec2Model :=
   art67Para1Rec2Map.statement .procedure "原决定机关"
     (decode := art67Para1Rec2Map.decodeExact
@@ -1178,8 +1204,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第67条第2款。"
     [.art67Para2BasicLivingAndSpecialCare]
 @[legal_model] def art67Para2Map : LegalModel.EnumerationMapping art67Para2Model :=
-  art67Para2Model.mapSingle
+  art67Para2Model.mapSingleExplicit
     "采取前款规定的措施期间，当地人民政府应当保障食品、饮用水等基本生活必需品的供应，提供基本医疗服务，维护社会稳定；对未成年人、老年人、残疾人、孕产期和哺乳期的妇女以及需要及时救治的伤病人员等群体给予特殊照顾和安排，并确保相关人员获得医疗救治。当地人民政府应当公布求助电话等，畅通求助途径，及时向有需求的人员提供帮助"
+    [.art67Para2BasicLivingAndSpecialCare]
 @[norm_projection] def art67Para2Projection : LegalModel.EnumerationProjection art67Para2Model :=
   art67Para2Map.statement .duty "当地人民政府"
     (decode := art67Para2Map.decodeExact
@@ -1194,8 +1221,9 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第67条第3款第1句。"
     [.art67Para3JobAndWageProtection]
 @[legal_model] def art67Para3Rec1Map : LegalModel.EnumerationMapping art67Para3Rec1Model :=
-  art67Para3Rec1Model.mapSingle
+  art67Para3Rec1Model.mapSingleExplicit
     "因采取本法第五十八条、第六十三条至第六十六条规定的措施导致劳动者不能工作的，用人单位应当保留其工作，按照规定支付其在此期间的工资、发放生活费"
+    [.art67Para3JobAndWageProtection]
 @[norm_projection] def art67Para3Rec1Projection : LegalModel.EnumerationProjection art67Para3Rec1Model :=
   art67Para3Rec1Map.statement .duty "用人单位"
     (decode := art67Para3Rec1Map.decodeExact
@@ -1211,7 +1239,7 @@ example : authorities.expected.map authorityRefs.referent =
     "仅核对第67条第3款第2句。"
     [.art67Para3EmployerSupportPolicies]
 @[legal_model] def art67Para3Rec2Map : LegalModel.EnumerationMapping art67Para3Rec2Model :=
-  art67Para3Rec2Model.mapSingle "用人单位可以按照规定享受有关帮扶政策"
+  art67Para3Rec2Model.mapSingleExplicit "用人单位可以按照规定享受有关帮扶政策" [.art67Para3EmployerSupportPolicies]
 @[norm_projection] def art67Para3Rec2Projection : LegalModel.EnumerationProjection art67Para3Rec2Model :=
   art67Para3Rec2Map.statement .permission "用人单位"
     (decode := art67Para3Rec2Map.decodeExact "按照规定享受有关帮扶政策" "用人单位可以按照规定享受有关帮扶政策")

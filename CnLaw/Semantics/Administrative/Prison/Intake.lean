@@ -504,7 +504,7 @@ example :
     "仅核对第31条第1款全文。"
     [.art31Para1ExecutePenalty]
 @[legal_model] def art31Para1ClauseMap : LegalModel.EnumerationMapping art31Para1ClauseModel :=
-  art31Para1ClauseModel.mapSingle "监狱依据人民法院的生效判决、裁定、决定对罪犯执行刑罚"
+  art31Para1ClauseModel.mapSingleExplicit "监狱依据人民法院的生效判决、裁定、决定对罪犯执行刑罚" [.art31Para1ExecutePenalty]
 @[norm_projection] def art31Para1Projection : LegalModel.EnumerationProjection art31Para1ClauseModel :=
   art31Para1ClauseMap.statement .authority "监狱"
     (decode := art31Para1ClauseMap.decodeExact
@@ -519,8 +519,9 @@ example :
     "仅核对第31条第2款第1句。"
     [.art31Para2CourtServeWithin10Days]
 @[legal_model] def art31Para2Rec1Map : LegalModel.EnumerationMapping art31Para2Rec1Model :=
-  art31Para2Rec1Model.mapSingle
+  art31Para2Rec1Model.mapSingleExplicit
     "人民法院应当在判决、裁定生效后十日以内将人民检察院的起诉书副本或者自诉案件的自诉状复印件、判决书、裁定书、执行通知书、结案登记表送达公安机关，生效裁判中有财产性判项的，应当一并送达财产性判项实际执行情况的材料"
+    [.art31Para2CourtServeWithin10Days]
 @[norm_projection] def art31Para2Rec1Projection : LegalModel.EnumerationProjection art31Para2Rec1Model :=
   art31Para2Rec1Map.statement .duty "人民法院"
     (decode := art31Para2Rec1Map.decodeExact
@@ -537,7 +538,7 @@ example :
     "仅核对第31条第2款第2句。"
     [.art31Para2PoliceTransferWithin1Month]
 @[legal_model] def art31Para2Rec2Map : LegalModel.EnumerationMapping art31Para2Rec2Model :=
-  art31Para2Rec2Model.mapSingle "公安机关应当自收到上述材料之日起一个月以内将该罪犯送交监狱执行刑罚"
+  art31Para2Rec2Model.mapSingleExplicit "公安机关应当自收到上述材料之日起一个月以内将该罪犯送交监狱执行刑罚" [.art31Para2PoliceTransferWithin1Month]
 @[norm_projection] def art31Para2Rec2Projection : LegalModel.EnumerationProjection art31Para2Rec2Model :=
   art31Para2Rec2Map.statement .duty "公安机关"
     (decode := art31Para2Rec2Map.decodeExact
@@ -554,7 +555,7 @@ example :
     "仅核对第31条第2款第3句。"
     [.art31Para2DetainOrPursue]
 @[legal_model] def art31Para2Rec3Map : LegalModel.EnumerationMapping art31Para2Rec3Model :=
-  art31Para2Rec3Model.mapSingle "对交付执行时未被羁押的罪犯，公安机关应当依法先行将罪犯收押或者追捕归案"
+  art31Para2Rec3Model.mapSingleExplicit "对交付执行时未被羁押的罪犯，公安机关应当依法先行将罪犯收押或者追捕归案" [.art31Para2DetainOrPursue]
 @[norm_projection] def art31Para2Rec3Projection : LegalModel.EnumerationProjection art31Para2Rec3Model :=
   art31Para2Rec3Map.statement .duty "公安机关"
     (decode := art31Para2Rec3Map.decodeExact
@@ -568,7 +569,7 @@ example :
     "仅核对第31条第3款全文。"
     [.art31Para3DetentionCentreSubstitute]
 @[legal_model] def art31Para3ClauseMap : LegalModel.EnumerationMapping art31Para3ClauseModel :=
-  art31Para3ClauseModel.mapSingle "罪犯在被交付执行刑罚前，剩余刑期在三个月以下的，由看守所代为执行"
+  art31Para3ClauseModel.mapSingleExplicit "罪犯在被交付执行刑罚前，剩余刑期在三个月以下的，由看守所代为执行" [.art31Para3DetentionCentreSubstitute]
 @[norm_projection] def art31Para3Projection : LegalModel.EnumerationProjection art31Para3ClauseModel :=
   art31Para3ClauseMap.statement .procedure "看守所"
     (decode := art31Para3ClauseMap.decodeExact
@@ -584,7 +585,7 @@ example :
     "仅核对第32条第1款统领句。"
     [.art32Para1DeliverDocsStem]
 @[legal_model] def art32Para1StemMap : LegalModel.EnumerationMapping art32Para1StemModel :=
-  art32Para1StemModel.mapSingle "罪犯被交付执行刑罚时，公安机关应当将下列法律文书同时送达监狱"
+  art32Para1StemModel.mapSingleExplicit "罪犯被交付执行刑罚时，公安机关应当将下列法律文书同时送达监狱" [.art32Para1DeliverDocsStem]
 @[norm_projection] def art32Para1Projection : LegalModel.EnumerationProjection art32Para1StemModel :=
   art32Para1StemMap.statement .duty "公安机关"
     (decode := art32Para1StemMap.decodeExact
@@ -611,8 +612,9 @@ example :
     "仅核对第32条第2款全文。"
     [.art32Para2AdditionalDocs]
 @[legal_model] def art32Para2ClauseMap : LegalModel.EnumerationMapping art32Para2ClauseModel :=
-  art32Para2ClauseModel.mapSingle
+  art32Para2ClauseModel.mapSingleExplicit
     "罪犯被撤销缓刑、假释或者被决定收监执行的，公安机关还应当将人民法院的撤销缓刑裁定书、撤销假释裁定书、收监执行决定书送达监狱"
+    [.art32Para2AdditionalDocs]
 @[norm_projection] def art32Para2Projection : LegalModel.EnumerationProjection art32Para2ClauseModel :=
   art32Para2ClauseMap.statement .duty "公安机关"
     (decode := art32Para2ClauseMap.decodeExact
@@ -627,7 +629,7 @@ example :
     "仅核对第32条第3款第1分句。"
     [.art32Para3NoDocsNoAdmission]
 @[legal_model] def art32Para3Rec1Map : LegalModel.EnumerationMapping art32Para3Rec1Model :=
-  art32Para3Rec1Model.mapSingle "监狱没有收到上述文件的，不得收监"
+  art32Para3Rec1Model.mapSingleExplicit "监狱没有收到上述文件的，不得收监" [.art32Para3NoDocsNoAdmission]
 @[norm_projection] def art32Para3Rec1Projection : LegalModel.EnumerationProjection art32Para3Rec1Model :=
   art32Para3Rec1Map.statement .prohibition "监狱"
     (decode := art32Para3Rec1Map.decodeExact "不得收监" "监狱没有收到上述文件的，不得收监")
@@ -640,7 +642,8 @@ example :
     "仅核对第32条第3款第2分句。"
     [.art32Para3CourtSupplementOrCorrect]
 @[legal_model] def art32Para3Rec2Map : LegalModel.EnumerationMapping art32Para3Rec2Model :=
-  art32Para3Rec2Model.mapSingle "上述文件不齐全或者记载有误的，作出生效裁判的人民法院应当及时补充齐全或者作出更正"
+  art32Para3Rec2Model.mapSingleExplicit "上述文件不齐全或者记载有误的，作出生效裁判的人民法院应当及时补充齐全或者作出更正"
+  [.art32Para3CourtSupplementOrCorrect]
 @[norm_projection] def art32Para3Rec2Projection : LegalModel.EnumerationProjection art32Para3Rec2Model :=
   art32Para3Rec2Map.statement .duty "作出生效裁判的人民法院"
     (decode := art32Para3Rec2Map.decodeExact
@@ -655,7 +658,7 @@ example :
     "仅核对第32条第3款第3分句。"
     [.art32Para3MismatchRefuse]
 @[legal_model] def art32Para3Rec3Map : LegalModel.EnumerationMapping art32Para3Rec3Model :=
-  art32Para3Rec3Model.mapSingle "对其中送交罪犯与法律文书不符、刑罚记载错误等原因可能导致错误收监的，不予收监"
+  art32Para3Rec3Model.mapSingleExplicit "对其中送交罪犯与法律文书不符、刑罚记载错误等原因可能导致错误收监的，不予收监" [.art32Para3MismatchRefuse]
 @[norm_projection] def art32Para3Rec3Projection : LegalModel.EnumerationProjection art32Para3Rec3Model :=
   art32Para3Rec3Map.statement .prohibition "监狱"
     (decode := art32Para3Rec3Map.decodeExact
@@ -670,7 +673,7 @@ example :
     "仅核对第32条第3款第4分句。"
     [.art32Para3WrittenReasonToProcuratorate]
 @[legal_model] def art32Para3Rec4Map : LegalModel.EnumerationMapping art32Para3Rec4Model :=
-  art32Para3Rec4Model.mapSingle "监狱不予收监的，应当出具书面说明并抄送人民检察院"
+  art32Para3Rec4Model.mapSingleExplicit "监狱不予收监的，应当出具书面说明并抄送人民检察院" [.art32Para3WrittenReasonToProcuratorate]
 @[norm_projection] def art32Para3Rec4Projection : LegalModel.EnumerationProjection art32Para3Rec4Model :=
   art32Para3Rec4Map.statement .duty "监狱"
     (decode := art32Para3Rec4Map.decodeExact
@@ -685,7 +688,7 @@ example :
     "仅核对第32条第3款第5分句。"
     [.art32Para3AdmitOnProcuratorateOpinion]
 @[legal_model] def art32Para3Rec5Map : LegalModel.EnumerationMapping art32Para3Rec5Model :=
-  art32Para3Rec5Model.mapSingle "人民检察院认为理由不成立，向监狱出具书面意见的，监狱应当收监"
+  art32Para3Rec5Model.mapSingleExplicit "人民检察院认为理由不成立，向监狱出具书面意见的，监狱应当收监" [.art32Para3AdmitOnProcuratorateOpinion]
 @[norm_projection] def art32Para3Rec5Projection : LegalModel.EnumerationProjection art32Para3Rec5Model :=
   art32Para3Rec5Map.statement .duty "监狱"
     (decode := art32Para3Rec5Map.decodeExact
@@ -699,8 +702,9 @@ example :
     "仅核对第32条第4款全文。"
     [.art32Para4AdmitWhenCompliant]
 @[legal_model] def art32Para4ClauseMap : LegalModel.EnumerationMapping art32Para4ClauseModel :=
-  art32Para4ClauseModel.mapSingle
+  art32Para4ClauseModel.mapSingleExplicit
     "罪犯被交付执行刑罚，符合第一款、第二款规定，或者作出生效裁判的人民法院及时补充相关文件、作出更正的，应当予以收监"
+    [.art32Para4AdmitWhenCompliant]
 @[norm_projection] def art32Para4Projection : LegalModel.EnumerationProjection art32Para4ClauseModel :=
   art32Para4ClauseMap.statement .duty "监狱"
     (decode := art32Para4ClauseMap.decodeExact
@@ -714,8 +718,9 @@ example :
     "仅核对第33条第1款全文。"
     [.art33Para1IntakeSearchAndBelongings]
 @[legal_model] def art33Para1ClauseMap : LegalModel.EnumerationMapping art33Para1ClauseModel :=
-  art33Para1ClauseModel.mapSingle
+  art33Para1ClauseModel.mapSingleExplicit
     "罪犯收监时，监狱应当严格对其人身和所携带的物品进行检查。违禁品依法予以没收；其他物品征得罪犯同意后转交其近亲属或者监护人，罪犯不同意转交或者无法转交的由监狱代为保管"
+    [.art33Para1IntakeSearchAndBelongings]
 @[norm_projection] def art33Para1Projection : LegalModel.EnumerationProjection art33Para1ClauseModel :=
   art33Para1ClauseMap.statement .duty "监狱"
     (decode := art33Para1ClauseMap.decodeExact
@@ -730,7 +735,7 @@ example :
     "仅核对第33条第2款全文。"
     [.art33Para2FemaleOfficerInspection]
 @[legal_model] def art33Para2ClauseMap : LegalModel.EnumerationMapping art33Para2ClauseModel :=
-  art33Para2ClauseModel.mapSingle "女犯由女性人民警察检查"
+  art33Para2ClauseModel.mapSingleExplicit "女犯由女性人民警察检查" [.art33Para2FemaleOfficerInspection]
 @[norm_projection] def art33Para2Projection : LegalModel.EnumerationProjection art33Para2ClauseModel :=
   art33Para2ClauseMap.statement .procedure "女性人民警察"
     (decode := art33Para2ClauseMap.decodeExact "检查女犯" "女犯由女性人民警察检查")
@@ -743,8 +748,9 @@ example :
     "仅核对第34条第1款第1句。"
     [.art34Para1MedicalCheckAndRecord]
 @[legal_model] def art34Para1Rec1Map : LegalModel.EnumerationMapping art34Para1Rec1Model :=
-  art34Para1Rec1Model.mapSingle
+  art34Para1Rec1Model.mapSingleExplicit
     "罪犯收监后，监狱应当对其进行身体检查，发现身体有伤残或者严重疾病的，应当询问情况，做好记录"
+    [.art34Para1MedicalCheckAndRecord]
 @[norm_projection] def art34Para1Rec1Projection : LegalModel.EnumerationProjection art34Para1Rec1Model :=
   art34Para1Rec1Map.statement .duty "监狱"
     (decode := art34Para1Rec1Map.decodeExact
@@ -760,8 +766,9 @@ example :
     "仅核对第34条第1款第2句。"
     [.art34Para1TemporaryReleaseProposal]
 @[legal_model] def art34Para1Rec2Map : LegalModel.EnumerationMapping art34Para1Rec2Model :=
-  art34Para1Rec2Model.mapSingle
+  art34Para1Rec2Model.mapSingleExplicit
     "经检查，对于具有暂予监外执行情形的，监狱可以提出书面建议，报省、自治区、直辖市监狱管理机关批准"
+    [.art34Para1TemporaryReleaseProposal]
 @[norm_projection] def art34Para1Rec2Projection : LegalModel.EnumerationProjection art34Para1Rec2Model :=
   art34Para1Rec2Map.statement .authority "监狱"
     (decode := art34Para1Rec2Map.decodeExact
@@ -775,8 +782,9 @@ example :
     "仅核对第36条全文。"
     [.art36Para1StateSecurityTransfer]
 @[legal_model] def art36ClauseMap : LegalModel.EnumerationMapping art36ClauseModel :=
-  art36ClauseModel.mapSingle
+  art36ClauseModel.mapSingleExplicit
     "依法应当由国家安全机关负责送交监狱执行刑罚的罪犯，由国家安全机关依照本法第三十一条、第三十二条、第三十五条有关公安机关的规定送交监狱"
+    [.art36Para1StateSecurityTransfer]
 @[norm_projection] def art36Projection : LegalModel.EnumerationProjection art36ClauseModel :=
   art36ClauseMap.statement .duty "国家安全机关"
     (decode := art36ClauseMap.decodeExact
@@ -790,8 +798,9 @@ example :
     "仅核对第37条全文。"
     [.art37Para1FamilyOrCommitteeNotice]
 @[legal_model] def art37ClauseMap : LegalModel.EnumerationMapping art37ClauseModel :=
-  art37ClauseModel.mapSingle
+  art37ClauseModel.mapSingleExplicit
     "罪犯收监后，监狱应当通知罪犯家属或者监护人。罪犯无家属、监护人或者无法通知其家属、监护人的，监狱应当通知罪犯户籍所在地或者居住地居民委员会、村民委员会。通知书应当自收监之日起五个工作日以内发出"
+    [.art37Para1FamilyOrCommitteeNotice]
 @[norm_projection] def art37Projection : LegalModel.EnumerationProjection art37ClauseModel :=
   art37ClauseMap.statement .duty "监狱"
     (decode := art37ClauseMap.decodeExact
@@ -808,8 +817,9 @@ example :
     "仅核对第39条全文。"
     [.art39Para1AppealHandlingAndNotice]
 @[legal_model] def art39ClauseMap : LegalModel.EnumerationMapping art39ClauseModel :=
-  art39ClauseModel.mapSingle
+  art39ClauseModel.mapSingleExplicit
     "罪犯对生效的判决、裁定不服提出申诉的，人民检察院或者人民法院收到申诉材料后，应当在规定期限内作出处理，并按照规定将处理结果书面告知监狱和罪犯"
+    [.art39Para1AppealHandlingAndNotice]
 @[norm_projection] def art39Projection : LegalModel.EnumerationProjection art39ClauseModel :=
   art39ClauseMap.statement .duty "人民检察院或者人民法院"
     (decode := art39ClauseMap.decodeExact
@@ -825,7 +835,7 @@ example :
     "仅核对第40条第1款前段。"
     [.art40Para1PrisonHandleWithin3Months]
 @[legal_model] def art40Para1Rec1Map : LegalModel.EnumerationMapping art40Para1Rec1Model :=
-  art40Para1Rec1Model.mapSingle "罪犯提出的控告、检举，由监狱处理的，应当在三个月以内处理完毕"
+  art40Para1Rec1Model.mapSingleExplicit "罪犯提出的控告、检举，由监狱处理的，应当在三个月以内处理完毕" [.art40Para1PrisonHandleWithin3Months]
 @[norm_projection] def art40Para1Rec1Projection : LegalModel.EnumerationProjection art40Para1Rec1Model :=
   art40Para1Rec1Map.statement .duty "监狱"
     (decode := art40Para1Rec1Map.decodeExact
@@ -842,8 +852,9 @@ example :
     "仅核对第40条第1款后段。"
     [.art40Para1ReferralHandleAndNotice]
 @[legal_model] def art40Para1Rec2Map : LegalModel.EnumerationMapping art40Para1Rec2Model :=
-  art40Para1Rec2Model.mapSingle
+  art40Para1Rec2Model.mapSingleExplicit
     "转送监察机关、人民检察院或者公安机关处理的，监察机关、人民检察院或者公安机关收到监狱转递的材料后，应当在规定期限内作出处理，并按照规定将处理结果书面告知监狱"
+    [.art40Para1ReferralHandleAndNotice]
 @[norm_projection] def art40Para1Rec2Projection : LegalModel.EnumerationProjection art40Para1Rec2Model :=
   art40Para1Rec2Map.statement .duty "监察机关、人民检察院或者公安机关"
     (decode := art40Para1Rec2Map.decodeExact
@@ -858,7 +869,7 @@ example :
     "仅核对第40条第2款全文。"
     [.art40Para2RealNameNoticeToPrisoner]
 @[legal_model] def art40Para2ClauseMap : LegalModel.EnumerationMapping art40Para2ClauseModel :=
-  art40Para2ClauseModel.mapSingle "罪犯实名控告、检举的，处理机关还应当按照规定将处理结果书面告知罪犯"
+  art40Para2ClauseModel.mapSingleExplicit "罪犯实名控告、检举的，处理机关还应当按照规定将处理结果书面告知罪犯" [.art40Para2RealNameNoticeToPrisoner]
 @[norm_projection] def art40Para2Projection : LegalModel.EnumerationProjection art40Para2ClauseModel :=
   art40Para2ClauseMap.statement .duty "处理机关"
     (decode := art40Para2ClauseMap.decodeExact

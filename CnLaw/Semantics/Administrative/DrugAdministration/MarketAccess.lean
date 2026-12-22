@@ -365,8 +365,9 @@ example :
     "仅核对第19条第1款第1句。"
     [.art19Para1SubmitAndApprove]
 @[legal_model] def art19Para1Rec1Map : LegalModel.EnumerationMapping art19Para1Rec1Model :=
-  art19Para1Rec1Model.mapSingle
+  art19Para1Rec1Model.mapSingleExplicit
     "开展药物临床试验，应当按照国务院药品监督管理部门的规定如实报送研制方法、质量指标、药理及毒理试验结果等有关数据、资料和样品，经国务院药品监督管理部门批准"
+    [.art19Para1SubmitAndApprove]
 @[norm_projection] def art19Para1Rec1Projection : LegalModel.EnumerationProjection art19Para1Rec1Model :=
   art19Para1Rec1Map.statement .duty "开展药物临床试验的申办者"
     (decode := art19Para1Rec1Map.decodeExact
@@ -381,8 +382,9 @@ example :
     "仅核对第19条第1款第2句。"
     [.art19Para1SixtyWorkdays]
 @[legal_model] def art19Para1Rec2Map : LegalModel.EnumerationMapping art19Para1Rec2Model :=
-  art19Para1Rec2Model.mapSingle
+  art19Para1Rec2Model.mapSingleExplicit
     "国务院药品监督管理部门应当自受理临床试验申请之日起六十个工作日内决定是否同意并通知临床试验申办者，逾期未通知的，视为同意"
+    [.art19Para1SixtyWorkdays]
 @[norm_projection] def art19Para1Rec2Projection : LegalModel.EnumerationProjection art19Para1Rec2Model :=
   art19Para1Rec2Map.statement .procedure "国务院药品监督管理部门"
     (decode := art19Para1Rec2Map.decodeExact
@@ -398,7 +400,7 @@ example :
     "仅核对第19条第1款第3句。"
     [.art19Para1BioequivalenceFiling]
 @[legal_model] def art19Para1Rec3Map : LegalModel.EnumerationMapping art19Para1Rec3Model :=
-  art19Para1Rec3Model.mapSingle "其中，开展生物等效性试验的，报国务院药品监督管理部门备案"
+  art19Para1Rec3Model.mapSingleExplicit "其中，开展生物等效性试验的，报国务院药品监督管理部门备案" [.art19Para1BioequivalenceFiling]
 @[norm_projection] def art19Para1Rec3Projection : LegalModel.EnumerationProjection art19Para1Rec3Model :=
   art19Para1Rec3Map.statement .procedure "开展生物等效性试验的申办者"
     (decode := art19Para1Rec3Map.decodeExact
@@ -413,7 +415,7 @@ example :
     "仅核对第19条第2款第1句。"
     [.art19Para2QualifiedInstitutions]
 @[legal_model] def art19Para2Rec1Map : LegalModel.EnumerationMapping art19Para2Rec1Model :=
-  art19Para2Rec1Model.mapSingle "开展药物临床试验，应当在具备相应条件的临床试验机构进行"
+  art19Para2Rec1Model.mapSingleExplicit "开展药物临床试验，应当在具备相应条件的临床试验机构进行" [.art19Para2QualifiedInstitutions]
 @[norm_projection] def art19Para2Rec1Projection : LegalModel.EnumerationProjection art19Para2Rec1Model :=
   art19Para2Rec1Map.statement .duty "开展药物临床试验的申办者"
     (decode := art19Para2Rec1Map.decodeExact
@@ -427,8 +429,9 @@ example :
     "仅核对第19条第2款第2句。"
     [.art19Para2InstitutionFilingRules]
 @[legal_model] def art19Para2Rec2Map : LegalModel.EnumerationMapping art19Para2Rec2Model :=
-  art19Para2Rec2Model.mapSingle
+  art19Para2Rec2Model.mapSingleExplicit
     "药物临床试验机构实行备案管理，具体办法由国务院药品监督管理部门、国务院卫生健康主管部门共同制定"
+    [.art19Para2InstitutionFilingRules]
 @[norm_projection] def art19Para2Rec2Projection : LegalModel.EnumerationProjection art19Para2Rec2Model :=
   art19Para2Rec2Map.statement .procedure "药物临床试验机构"
     (decode := art19Para2Rec2Map.decodeExact
@@ -441,8 +444,9 @@ example :
     "仅核对第26条全文。"
     [.art26Para1ConditionalApproval]
 @[legal_model] def art26ClauseMap : LegalModel.EnumerationMapping art26ClauseModel :=
-  art26ClauseModel.mapSingle
+  art26ClauseModel.mapSingleExplicit
     "对治疗严重危及生命且尚无有效治疗手段的疾病以及公共卫生方面急需的药品，药物临床试验已有数据显示疗效并能预测其临床价值的，可以附条件批准，并在药品注册证书中载明相关事项"
+    [.art26Para1ConditionalApproval]
 @[norm_projection] def art26Projection : LegalModel.EnumerationProjection art26ClauseModel :=
   art26ClauseMap.statement .permission "国务院药品监督管理部门"
     (decode := art26ClauseMap.decodeExact
@@ -457,8 +461,9 @@ example :
     "仅核对第33条全文。"
     [.art33Para1ReleaseAndStandardBan]
 @[legal_model] def art33ClauseMap : LegalModel.EnumerationMapping art33ClauseModel :=
-  art33ClauseModel.mapSingle
+  art33ClauseModel.mapSingleExplicit
     "药品上市许可持有人应当建立药品上市放行规程，对药品生产企业出厂放行的药品进行审核，经质量受权人签字后方可放行。不符合国家药品标准的，不得放行"
+    [.art33Para1ReleaseAndStandardBan]
 @[norm_projection] def art33Projection : LegalModel.EnumerationProjection art33ClauseModel :=
   art33ClauseMap.statement .duty "药品上市许可持有人"
     (decode := art33ClauseMap.decodeExact
@@ -472,8 +477,9 @@ example :
     "仅核对第61条第1款第1句。"
     [.art61Para1OnlineCompliance]
 @[legal_model] def art61Para1Rec1Map : LegalModel.EnumerationMapping art61Para1Rec1Model :=
-  art61Para1Rec1Model.mapSingle
+  art61Para1Rec1Model.mapSingleExplicit
     "药品上市许可持有人、药品经营企业通过网络销售药品，应当遵守本法药品经营的有关规定"
+    [.art61Para1OnlineCompliance]
 @[norm_projection] def art61Para1Rec1Projection : LegalModel.EnumerationProjection art61Para1Rec1Model :=
   art61Para1Rec1Map.statement .duty "药品上市许可持有人、药品经营企业"
     (decode := art61Para1Rec1Map.decodeExact
@@ -488,7 +494,7 @@ example :
     "仅核对第61条第1款第2句。"
     [.art61Para1OnlineRules]
 @[legal_model] def art61Para1Rec2Map : LegalModel.EnumerationMapping art61Para1Rec2Model :=
-  art61Para1Rec2Model.mapSingle "具体管理办法由国务院药品监督管理部门会同国务院卫生健康主管部门等部门制定"
+  art61Para1Rec2Model.mapSingleExplicit "具体管理办法由国务院药品监督管理部门会同国务院卫生健康主管部门等部门制定" [.art61Para1OnlineRules]
 @[norm_projection] def art61Para1Rec2Projection : LegalModel.EnumerationProjection art61Para1Rec2Model :=
   art61Para1Rec2Map.statement .authority "国务院药品监督管理部门会同国务院卫生健康主管部门等部门"
     (decode := art61Para1Rec2Map.decodeExact
@@ -501,8 +507,9 @@ example :
     "仅核对第61条第2款禁售规则，具体品类由 specialTerms 逐项映射。"
     [.art61Para2SpecialDrugsOnlineBan]
 @[legal_model] def art61Para2ClauseMap : LegalModel.EnumerationMapping art61Para2ClauseModel :=
-  art61Para2ClauseModel.mapSingle
+  art61Para2ClauseModel.mapSingleExplicit
     "疫苗、血液制品、麻醉药品、精神药品、医疗用毒性药品、放射性药品、药品类易制毒化学品等国家实行特殊管理的药品不得在网络上销售"
+    [.art61Para2SpecialDrugsOnlineBan]
 @[norm_projection] def art61Para2Projection : LegalModel.EnumerationProjection art61Para2ClauseModel :=
   art61Para2ClauseMap.statement .prohibition "任何单位或个人"
     (decode := art61Para2ClauseMap.decodeExact
@@ -517,8 +524,9 @@ example :
     "仅核对第76条第1款全文。"
     [.art76Para1HospitalPrepApproval]
 @[legal_model] def art76Para1ClauseMap : LegalModel.EnumerationMapping art76Para1ClauseModel :=
-  art76Para1ClauseModel.mapSingle
+  art76Para1ClauseModel.mapSingleExplicit
     "医疗机构配制的制剂，应当是本单位临床需要而市场上没有供应的品种，并应当经所在地省、自治区、直辖市人民政府药品监督管理部门批准；但是，法律对配制中药制剂另有规定的除外"
+    [.art76Para1HospitalPrepApproval]
 @[norm_projection] def art76Para1Projection : LegalModel.EnumerationProjection art76Para1ClauseModel :=
   art76Para1ClauseMap.statement .duty "医疗机构"
     (decode := art76Para1ClauseMap.decodeExact
@@ -534,7 +542,7 @@ example :
     "仅核对第76条第2款第1句。"
     [.art76Para2QualityInspection]
 @[legal_model] def art76Para2Rec1Map : LegalModel.EnumerationMapping art76Para2Rec1Model :=
-  art76Para2Rec1Model.mapSingle "医疗机构配制的制剂应当按照规定进行质量检验"
+  art76Para2Rec1Model.mapSingleExplicit "医疗机构配制的制剂应当按照规定进行质量检验" [.art76Para2QualityInspection]
 @[norm_projection] def art76Para2Rec1Projection : LegalModel.EnumerationProjection art76Para2Rec1Model :=
   art76Para2Rec1Map.statement .duty "医疗机构"
     (decode := art76Para2Rec1Map.decodeExact
@@ -549,7 +557,7 @@ example :
     "仅核对第76条第2款第2句。"
     [.art76Para2LocalUsePrescription]
 @[legal_model] def art76Para2Rec2Map : LegalModel.EnumerationMapping art76Para2Rec2Model :=
-  art76Para2Rec2Model.mapSingle "合格的，凭医师处方在本单位使用"
+  art76Para2Rec2Model.mapSingleExplicit "合格的，凭医师处方在本单位使用" [.art76Para2LocalUsePrescription]
 @[norm_projection] def art76Para2Rec2Projection : LegalModel.EnumerationProjection art76Para2Rec2Model :=
   art76Para2Rec2Map.statement .permission "医疗机构"
     (decode := art76Para2Rec2Map.decodeExact
@@ -565,8 +573,9 @@ example :
     "仅核对第76条第2款第3句。"
     [.art76Para2InterHospitalTransfer]
 @[legal_model] def art76Para2Rec3Map : LegalModel.EnumerationMapping art76Para2Rec3Model :=
-  art76Para2Rec3Model.mapSingle
+  art76Para2Rec3Model.mapSingleExplicit
     "经国务院药品监督管理部门或者省、自治区、直辖市人民政府药品监督管理部门批准，医疗机构配制的制剂可以在指定的医疗机构之间调剂使用"
+    [.art76Para2InterHospitalTransfer]
 @[norm_projection] def art76Para2Rec3Projection : LegalModel.EnumerationProjection art76Para2Rec3Model :=
   art76Para2Rec3Map.statement .permission "医疗机构"
     (prerequisites := ["经国务院药品监督管理部门或者省、自治区、直辖市人民政府药品监督管理部门批准"])
@@ -578,7 +587,7 @@ example :
     "仅核对第76条第3款全文。"
     [.art76Para3NoMarketSale]
 @[legal_model] def art76Para3ClauseMap : LegalModel.EnumerationMapping art76Para3ClauseModel :=
-  art76Para3ClauseModel.mapSingle "医疗机构配制的制剂不得在市场上销售"
+  art76Para3ClauseModel.mapSingleExplicit "医疗机构配制的制剂不得在市场上销售" [.art76Para3NoMarketSale]
 @[norm_projection] def art76Para3Projection : LegalModel.EnumerationProjection art76Para3ClauseModel :=
   art76Para3ClauseMap.statement .prohibition "医疗机构"
     (decode := art76Para3ClauseMap.decodeExact
@@ -593,8 +602,9 @@ example :
     "仅核对第78条第1款前段。"
     [.art78Para1RiskAndStudyDuty]
 @[legal_model] def art78Para1Rec1Map : LegalModel.EnumerationMapping art78Para1Rec1Model :=
-  art78Para1Rec1Model.mapSingle
+  art78Para1Rec1Model.mapSingleExplicit
     "对附条件批准的药品，药品上市许可持有人应当采取相应风险管理措施，并在规定期限内按照要求完成相关研究"
+    [.art78Para1RiskAndStudyDuty]
 @[norm_projection] def art78Para1Rec1Projection : LegalModel.EnumerationProjection art78Para1Rec1Model :=
   art78Para1Rec1Map.statement .duty "药品上市许可持有人"
     (decode := art78Para1Rec1Map.decodeExact
@@ -610,8 +620,9 @@ example :
     "仅核对第78条第1款后段。"
     [.art78Para1OverdueHandling]
 @[legal_model] def art78Para1Rec2Map : LegalModel.EnumerationMapping art78Para1Rec2Model :=
-  art78Para1Rec2Model.mapSingle
+  art78Para1Rec2Model.mapSingleExplicit
     "逾期未按照要求完成研究或者不能证明其获益大于风险的，国务院药品监督管理部门应当依法处理，直至注销药品注册证书"
+    [.art78Para1OverdueHandling]
 @[norm_projection] def art78Para1Rec2Projection : LegalModel.EnumerationProjection art78Para1Rec2Model :=
   art78Para1Rec2Map.statement .authority "国务院药品监督管理部门"
     (decode := art78Para1Rec2Map.decodeExact
@@ -627,8 +638,9 @@ example :
     "仅核对第144条第1款全文。"
     [.art144Para1CivilLiability]
 @[legal_model] def art144Para1ClauseMap : LegalModel.EnumerationMapping art144Para1ClauseModel :=
-  art144Para1ClauseModel.mapSingle
+  art144Para1ClauseModel.mapSingleExplicit
     "药品上市许可持有人、药品生产企业、药品经营企业或者医疗机构违反本法规定，给用药者造成损害的，依法承担赔偿责任"
+    [.art144Para1CivilLiability]
 @[norm_projection] def art144Para1Projection : LegalModel.EnumerationProjection art144Para1ClauseModel :=
   art144Para1ClauseMap.statement .penalty "药品上市许可持有人、药品生产企业、药品经营企业或者医疗机构"
     (decode := art144Para1ClauseMap.decodeExact
@@ -643,8 +655,9 @@ example :
     "仅核对第144条第2款第1句。"
     [.art144Para2VictimClaimChoice]
 @[legal_model] def art144Para2Rec1Map : LegalModel.EnumerationMapping art144Para2Rec1Model :=
-  art144Para2Rec1Model.mapSingle
+  art144Para2Rec1Model.mapSingleExplicit
     "因药品质量问题受到损害的，受害人可以向药品上市许可持有人、药品生产企业请求赔偿损失，也可以向药品经营企业、医疗机构请求赔偿损失"
+    [.art144Para2VictimClaimChoice]
 @[norm_projection] def art144Para2Rec1Projection : LegalModel.EnumerationProjection art144Para2Rec1Model :=
   art144Para2Rec1Map.statement .right "受害人"
     (decode := art144Para2Rec1Map.decodeExact
@@ -659,7 +672,8 @@ example :
     "仅核对第144条第2款第2句。"
     [.art144Para2FirstResponsibilityAdvance]
 @[legal_model] def art144Para2Rec2Map : LegalModel.EnumerationMapping art144Para2Rec2Model :=
-  art144Para2Rec2Model.mapSingle "接到受害人赔偿请求的，应当实行首负责任制，先行赔付；先行赔付后，可以依法追偿"
+  art144Para2Rec2Model.mapSingleExplicit "接到受害人赔偿请求的，应当实行首负责任制，先行赔付；先行赔付后，可以依法追偿"
+  [.art144Para2FirstResponsibilityAdvance]
 @[norm_projection] def art144Para2Rec2Projection : LegalModel.EnumerationProjection art144Para2Rec2Model :=
   art144Para2Rec2Map.statement .duty "接到受害人赔偿请求的药品上市许可持有人、药品生产企业、药品经营企业、医疗机构"
     (decode := art144Para2Rec2Map.decodeExact
@@ -673,8 +687,9 @@ example :
     "仅核对第144条第3款全文。"
     [.art144Para3PunitiveDamages]
 @[legal_model] def art144Para3ClauseMap : LegalModel.EnumerationMapping art144Para3ClauseModel :=
-  art144Para3ClauseModel.mapSingle
+  art144Para3ClauseModel.mapSingleExplicit
     "生产假药、劣药或者明知是假药、劣药仍然销售、使用的，受害人或者其近亲属除请求赔偿损失外，还可以请求支付价款十倍或者损失三倍的赔偿金；增加赔偿的金额不足一千元的，为一千元"
+    [.art144Para3PunitiveDamages]
 @[norm_projection] def art144Para3Projection : LegalModel.EnumerationProjection art144Para3ClauseModel :=
   art144Para3ClauseMap.statement .right "受害人或者其近亲属"
     (decode := art144Para3ClauseMap.decodeExact

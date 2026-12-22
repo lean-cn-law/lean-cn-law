@@ -456,7 +456,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第98条第1款全文。"
     [.art98Para1BanFakeSubstandard]
 @[legal_model] def art98Para1ClauseMap : LegalModel.EnumerationMapping art98Para1ClauseModel :=
-  art98Para1ClauseModel.mapSingle "禁止生产（包括配制，下同）、销售、使用假药、劣药"
+  art98Para1ClauseModel.mapSingleExplicit "禁止生产（包括配制，下同）、销售、使用假药、劣药" [.art98Para1BanFakeSubstandard]
 @[norm_projection] def art98Para1Projection : LegalModel.EnumerationProjection art98Para1ClauseModel :=
   art98Para1ClauseMap.statement .prohibition "任何单位或个人"
     (decode := art98Para1ClauseMap.decodeExact
@@ -470,7 +470,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第98条第2款统领句，四项具体情形由 fakeDrugItemMapping 完整映射。"
     [.art98Para2FakeStem]
 @[legal_model] def art98Para2StemMap : LegalModel.EnumerationMapping art98Para2StemModel :=
-  art98Para2StemModel.mapSingle "有下列情形之一的，为假药"
+  art98Para2StemModel.mapSingleExplicit "有下列情形之一的，为假药" [.art98Para2FakeStem]
 @[norm_projection] def art98Para2Projection : LegalModel.EnumerationProjection art98Para2StemModel :=
   art98Para2StemMap.statement .composition "药品"
     (decode := art98Para2StemMap.decodeExact
@@ -484,7 +484,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第98条第3款统领句，七项具体情形由 substandardDrugItemMapping 完整映射。"
     [.art98Para3SubstandardStem]
 @[legal_model] def art98Para3StemMap : LegalModel.EnumerationMapping art98Para3StemModel :=
-  art98Para3StemModel.mapSingle "有下列情形之一的，为劣药"
+  art98Para3StemModel.mapSingleExplicit "有下列情形之一的，为劣药" [.art98Para3SubstandardStem]
 @[norm_projection] def art98Para3Projection : LegalModel.EnumerationProjection art98Para3StemModel :=
   art98Para3StemMap.statement .composition "药品"
     (decode := art98Para3StemMap.decodeExact
@@ -498,7 +498,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第98条第4款第1句。"
     [.art98Para4UnapprovedProdImport]
 @[legal_model] def art98Para4Rec1Map : LegalModel.EnumerationMapping art98Para4Rec1Model :=
-  art98Para4Rec1Model.mapSingle "禁止未取得药品批准证明文件生产、进口药品"
+  art98Para4Rec1Model.mapSingleExplicit "禁止未取得药品批准证明文件生产、进口药品" [.art98Para4UnapprovedProdImport]
 @[norm_projection] def art98Para4Rec1Projection : LegalModel.EnumerationProjection art98Para4Rec1Model :=
   art98Para4Rec1Map.statement .prohibition "任何单位或个人"
 
@@ -509,7 +509,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第98条第4款第2句。"
     [.art98Para4UnapprovedMaterials]
 @[legal_model] def art98Para4Rec2Map : LegalModel.EnumerationMapping art98Para4Rec2Model :=
-  art98Para4Rec2Model.mapSingle "禁止使用未按照规定审评、审批的原料药、包装材料和容器生产药品"
+  art98Para4Rec2Model.mapSingleExplicit "禁止使用未按照规定审评、审批的原料药、包装材料和容器生产药品" [.art98Para4UnapprovedMaterials]
 @[norm_projection] def art98Para4Rec2Projection : LegalModel.EnumerationProjection art98Para4Rec2Model :=
   art98Para4Rec2Map.statement .prohibition "任何单位或个人"
 
@@ -520,7 +520,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第100条第1款第1句。"
     [.art100Para1RandomInspection]
 @[legal_model] def art100Para1Rec1Map : LegalModel.EnumerationMapping art100Para1Rec1Model :=
-  art100Para1Rec1Model.mapSingle "药品监督管理部门根据监督管理的需要，可以对药品质量进行抽查检验"
+  art100Para1Rec1Model.mapSingleExplicit "药品监督管理部门根据监督管理的需要，可以对药品质量进行抽查检验" [.art100Para1RandomInspection]
 @[norm_projection] def art100Para1Rec1Projection : LegalModel.EnumerationProjection art100Para1Rec1Model :=
   art100Para1Rec1Map.statement .authority "药品监督管理部门"
     (decode := art100Para1Rec1Map.decodeExact
@@ -535,7 +535,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第100条第1款第2句。"
     [.art100Para1SamplingNoFeeBuy]
 @[legal_model] def art100Para1Rec2Map : LegalModel.EnumerationMapping art100Para1Rec2Model :=
-  art100Para1Rec2Model.mapSingle "抽查检验应当按照规定抽样，并不得收取任何费用；抽样应当购买样品"
+  art100Para1Rec2Model.mapSingleExplicit "抽查检验应当按照规定抽样，并不得收取任何费用；抽样应当购买样品" [.art100Para1SamplingNoFeeBuy]
 @[norm_projection] def art100Para1Rec2Projection : LegalModel.EnumerationProjection art100Para1Rec2Model :=
   art100Para1Rec2Map.statement .procedure "药品监督管理部门"
     (decode := art100Para1Rec2Map.decodeExact
@@ -548,7 +548,7 @@ theorem art121Candidates_required_not_performed :
     "补齐第100条第1款末句全文映射（上游规范抽取未覆盖该句）。"
     [.art100Para1CostAllocation]
 @[legal_model] def art100Para1CostMap : LegalModel.EnumerationMapping art100Para1CostModel :=
-  art100Para1CostModel.mapSingle "所需费用按照国务院规定列支"
+  art100Para1CostModel.mapSingleExplicit "所需费用按照国务院规定列支" [.art100Para1CostAllocation]
 
 @[legal_model] def art100Para2Rec1Model : LegalModel (List InspectionClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_007", "2019-08-26"⟩ 100 "2"
@@ -557,7 +557,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第100条第2款前段。"
     [.art100Para2Seizure]
 @[legal_model] def art100Para2Rec1Map : LegalModel.EnumerationMapping art100Para2Rec1Model :=
-  art100Para2Rec1Model.mapSingle "对有证据证明可能危害人体健康的药品及其有关材料，药品监督管理部门可以查封、扣押"
+  art100Para2Rec1Model.mapSingleExplicit "对有证据证明可能危害人体健康的药品及其有关材料，药品监督管理部门可以查封、扣押" [.art100Para2Seizure]
 @[norm_projection] def art100Para2Rec1Projection : LegalModel.EnumerationProjection art100Para2Rec1Model :=
   art100Para2Rec1Map.statement .authority "药品监督管理部门"
     (decode := art100Para2Rec1Map.decodeExact
@@ -572,7 +572,8 @@ theorem art121Candidates_required_not_performed :
     "仅核对第100条第2款后段。"
     [.art100Para2DecisionDeadlines]
 @[legal_model] def art100Para2Rec2Map : LegalModel.EnumerationMapping art100Para2Rec2Model :=
-  art100Para2Rec2Model.mapSingle "并在七日内作出行政处理决定；药品需要检验的，应当自检验报告书发出之日起十五日内作出行政处理决定"
+  art100Para2Rec2Model.mapSingleExplicit "并在七日内作出行政处理决定；药品需要检验的，应当自检验报告书发出之日起十五日内作出行政处理决定"
+  [.art100Para2DecisionDeadlines]
 @[norm_projection] def art100Para2Rec2Projection : LegalModel.EnumerationProjection art100Para2Rec2Model :=
   art100Para2Rec2Map.statement .procedure "药品监督管理部门"
     (decode := art100Para2Rec2Map.decodeExact
@@ -586,7 +587,7 @@ theorem art121Candidates_required_not_performed :
     "仅核对第121条全文。"
     [.art121Para1StateConclusion]
 @[legal_model] def art121ClauseMap : LegalModel.EnumerationMapping art121ClauseModel :=
-  art121ClauseModel.mapSingle "对假药、劣药的处罚决定，应当依法载明药品检验机构的质量检验结论"
+  art121ClauseModel.mapSingleExplicit "对假药、劣药的处罚决定，应当依法载明药品检验机构的质量检验结论" [.art121Para1StateConclusion]
 @[norm_projection] def art121Projection : LegalModel.EnumerationProjection art121ClauseModel :=
   art121ClauseMap.statement .duty "作出处罚决定的机关"
     (decode := art121ClauseMap.decodeExact
