@@ -917,19 +917,19 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"1","地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,36]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"1","地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,36],[37,54],[55,82]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"1","地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»"],"spans":[[0,36],[37,54],[55,82]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,53]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,53],[54,81]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»"],"spans":[[0,53],[54,81]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"3","民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,34]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"3","民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»"],"spans":[[0,34]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"1","省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,69]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"1","省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation","CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»"],"spans":[[0,69]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"2","设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,94]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"2","设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation","CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»"],"spans":[[0,94]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"],"spans":[[0,33],[34,40],[41,47],[48,54],[55,61],[62,68]],"unmappedClauses":[]}
 

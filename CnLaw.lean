@@ -989,6 +989,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstituti
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures
 import CnLaw.Semantics.Constitutional.AntiSecession.MeasuresAndProtection
