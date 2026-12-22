@@ -30,7 +30,7 @@ formalized_article article29
             model root_field armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
               { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
-            model root_field forces := complianceDuty.armedForces =>
+            model forces := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
         , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
     | VERB  -- AI 层级原文：动词短语｜属于人民
@@ -55,7 +55,7 @@ formalized_article article29
     | NOUN  -- AI 层级原文：名词短语｜它的任务
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它的
         | PRON "它" =>
-            model root_field forces := armedForcesBelong.forces =>
+            model forces := armedForcesBelong.forces =>
               { explanation := "直接回指同款上一句的武装力量，不回指人民或国家机关。" }
         | PART "的", { explanation := "任务归于前句武装力量。", value := .term constitutionalMissions.forces }
       | NOUN "任务" =>
@@ -178,7 +178,7 @@ formalized_article article29
                     model root_field armed := armedForcesBelong.armed =>
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
-                    model root_field forces := armedForcesBelong.forces =>
+                    model forces := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
                 , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
               | PART "的",
@@ -247,8 +247,8 @@ private def sentences := article29.reviewProjection.sentences
 private def missions := constitutionalMissions.model.expected
 #guard armedForcesBelong.holder == popularSovereignty.holder
 #guard armedForcesBelong.model.expected.modality == .purpose
-#guard missions.forces == armedForcesBelong.model.expected.forces
-#guard buildDefenseInstitutions.model.expected.forces == missions.forces
+#guard constitutionalMissions.forces == armedForcesBelong.forces
+#guard buildDefenseInstitutions.forces == constitutionalMissions.forces
 #guard missions.modality == .purpose
 #guard buildDefenseInstitutions.model.expected.modality == .duty
 #guard [constitutionalMissions.consolidate, constitutionalMissions.resist, constitutionalMissions.homeland, constitutionalMissions.peacefulLabor,

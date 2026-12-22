@@ -17,7 +17,7 @@ formalized_article article23
   | S developTalent source 23 "1"
     -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
     | VERB
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
@@ -70,7 +70,7 @@ formalized_article article23
         | NOUN  -- AI 层级原文：名词短语｜知识分子的队伍
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜知识分子的
             | NOUN "知识分子" export_term intellectualsTerm =>
-                model root_field intellectuals : ObjectId := ⟨"cn.constitution.art23.intellectuals"⟩ =>
+                model intellectuals : ObjectId := ⟨"cn.constitution.art23.intellectuals"⟩ =>
                   { explanation := "被扩大的队伍所指人员类别；不按某一个职业或学历自动认定身份。" }
             | PART "的", { explanation := "知识分子限定队伍的构成。", value := .term developTalent.intellectuals }
           | NOUN "队伍" =>
@@ -99,7 +99,7 @@ formalized_article article23
           | NOUN  -- AI 层级原文：名词短语｜他们在社会主义现代化建设中的作用
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜他们在社会主义现代化建设中的
               | PRON "他们" =>
-                  model root_field referent := developTalent.intellectuals =>
+                  model referent := developTalent.intellectuals =>
                     { explanation := "默认就近回指知识分子；宽读另纳入前项人才，不能因此把两个类别等同。" }
               | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义现代化建设中
                 | ADP "在",
@@ -181,8 +181,8 @@ private def sentences := article23.reviewProjection.sentences
 
 private def policy := developTalent.model.expected
 #guard policy.modality == .duty
-#guard policy.referent == policy.intellectuals
-#guard policy.referent != developTalent.professionals
+#guard developTalent.referent == developTalent.intellectuals
+#guard developTalent.referent != developTalent.professionals
 #guard developTalent.conditions != developTalent.role
 
 private def onlyProfessional (id : ObjectId) : FactStatus :=

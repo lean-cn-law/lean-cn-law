@@ -74,7 +74,7 @@ formalized_article article2
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
                   scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不由此认定具体个人或组织可直接行使国家权力。"⟩] }
         | VERB "行使" =>
-            model root_field action : CnLaw.Objects.ObjectId :=
+            model action : CnLaw.Objects.ObjectId :=
               ⟨"cn.constitution.art2.exerciseStatePower"⟩ =>
                 { explanation := "「行使」在本款指通过机关行使国家权力，与第三款一般管理公共事务的动作分开。"
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
@@ -83,7 +83,7 @@ formalized_article article2
               model powerState : TemporalOrganization := stateNature.subject =>
                 { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
           | NOUN "权力" =>
-              model root_field statePower : CnLaw.Objects.ObjectId :=
+              model statePower : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.statePower"⟩ =>
                   { explanation := "「国家权力」是本款行使关系的对象，区别于前款概括的「一切权力」。"
                     scopeFacets := [⟨"对象范围", "本款说明其行使机关，不另列举权力的具体内容或配置。"⟩] }
@@ -528,7 +528,7 @@ private def declaredTerms := publicManagement.termEntries.filter (·.declaresTer
   (powerOrgans.localLevel, powerOrgans.level, .universal)
 open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in
 #guard powerOrgans.identificationOf ==
-  (.definition, stateNature.subject.id, powerOrgans.model.expected.statePower,
+  (.definition, stateNature.subject.id, powerOrgans.statePower,
     [.organization npcOrgId, .organizationType localCongressType])
 #guard publicManagement.manageEconomy == publicManagement.model.expected.action
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
@@ -696,10 +696,10 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   let [subject, predicate, object, stop] := s.tree.children | none
   guard (Tree.tokens stop == ["。"])
   let m := organs.expected
-  guard (m.actor == principle.expected.holder && m.action.key == "cn.constitution.art2.exerciseStatePower" &&
-    m.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .organization npcOrgId &&
+  guard (m.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
+    powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .organization npcOrgId &&
     powerOrgans.localCongress == .organizationType localCongressType && powerOrgans.levelQuantifier == .universal &&
-    powerOrgans.identificationOf == (kind, stateNature.subject.id, m.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
+    powerOrgans.identificationOf == (kind, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
   let [_, link, _] := object.children | none
   guard (Tree.tokens link == ["和"])
   return { kind, who := String.join (Tree.tokens subject), quote := s.source.quotation
@@ -773,7 +773,7 @@ private def sharedExerciseFields (r : Norm) : Bool := Id.run do
     r.what == String.join (Tree.tokens action ++ Tree.tokens power) && r.quote == s.source.quotation &&
     r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.«when».isEmpty && r.amt.isEmpty &&
     r.refs.isEmpty && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
-    m.exercise.channels.all (m.exercise.matchesRoles principle.expected.holder m.action m.statePower)
+    m.exercise.channels.all (m.exercise.matchesRoles principle.expected.holder powerOrgans.action powerOrgans.statePower)
 
 #guard match align snapshot [article2.reviewProjection] organs.reading.source with
   | .aligned [r] => sharedExerciseFields r && !sharedExerciseFields { r with who := r.what } &&
@@ -874,10 +874,10 @@ private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
 
 #guard
   let m := organs.expected
-  !powerOrgans.exerciseThrough individual m.action m.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor management.expected.action m.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor m.action principle.expected.power powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor m.action m.statePower (.organization stateCouncilOrgId)
+  !powerOrgans.exerciseThrough individual powerOrgans.action powerOrgans.statePower powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.actor management.expected.action powerOrgans.statePower powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.actor powerOrgans.action principle.expected.power powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.actor powerOrgans.action powerOrgans.statePower (.organization stateCouncilOrgId)
 
 -- The third record includes the means in what, not as an independent cond entry.
 private def sharedManagementFields (r : Norm) : Bool := Id.run do
@@ -898,8 +898,8 @@ private def sharedManagementFields (r : Norm) : Bool := Id.run do
   let query := publicManagement.managementInputsFor
   let full := fun _ _ => CnLaw.Organization.FactStatus.established
   query individual m.action m.stateAffairs full == none &&
-  query m.actor organs.expected.action m.stateAffairs full == none &&
-  query m.actor m.action organs.expected.statePower full == none &&
+  query m.actor powerOrgans.action m.stateAffairs full == none &&
+  query m.actor m.action powerOrgans.statePower full == none &&
   [m.stateAffairs, m.economyCulture, m.socialAffairs].all fun matter =>
     let check := query m.actor m.action matter
     check full == some .established &&

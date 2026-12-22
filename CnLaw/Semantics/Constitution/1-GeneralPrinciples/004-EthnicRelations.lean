@@ -309,7 +309,7 @@ formalized_article article4
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
       | VERB "帮助" =>
-          model root_field assist : ObjectId := ⟨"cn.constitution.art4.assistDevelopment"⟩ =>
+          model assist : ObjectId := ⟨"cn.constitution.art4.assistDevelopment"⟩ =>
             { explanation := "「根据……」修饰国家帮助如何进行，不是定义发展或自治地区。" }
       | NOUN  -- AI 层级原文：名词短语｜各少数民族地区
         | DET "各" =>
@@ -377,14 +377,14 @@ formalized_article article4
               use_term protectionAndRelations.minorityTerm as root_field groups =>
                 { explanation := "复用第一款的少数民族；在这里是聚居关系的群体端。" }
         | VERB "聚居" =>
-            model root_field concentration : ObjectId := ⟨"cn.constitution.art4.livesInConcentration"⟩ =>
+            model concentration : ObjectId := ⟨"cn.constitution.art4.livesInConcentration"⟩ =>
               { explanation := "把群体与地方连起来；本款未给出认定聚居的人口阈值。" }
         | PART "的" =>
-            model root_field settlement : (ObjectRelation Bool ObjectId ObjectId) :=
+            model settlement : (ObjectRelation Bool ObjectId ObjectId) :=
               ⟨fun group => if group then regionalAutonomy.groups else regionalAutonomy.place, regionalAutonomy.concentration⟩ =>
               { explanation := "聚居的主体是少数民族，地方是聚居所在。" }
       | NOUN "地方" =>
-          model root_field place : ObjectId := ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ =>
+          model place : ObjectId := ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ =>
             { explanation := "原句的适用地域；不直接推定任何现实地方已依法成为民族自治地方。" }
     | VERB  -- AI 层级原文：动词短语｜实行区域自治，设立自治机关，行使自治权
       | VERB  -- AI 层级原文：动词短语｜实行区域自治
@@ -420,7 +420,7 @@ formalized_article article4
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜行使自治权
         | VERB "行使" =>
-            model root_field exercise : ObjectId := ⟨"cn.constitution.art4.exercisePowerOfAutonomy"⟩ =>
+            model exercise : ObjectId := ⟨"cn.constitution.art4.exercisePowerOfAutonomy"⟩ =>
               { explanation := "表示行使自治权；具体行使者及权限仍须核对有关规范。" }
         | NOUN export_term autonomyPowerTerm  -- AI 层级原文：名词短语｜自治权
           | NOUN "自治" =>
@@ -988,12 +988,12 @@ private theorem equalStandingRequiresMembership
     let selected := regionalAutonomyHistory.rules.filter fun m => m.provision.edition == ref.key
     selected.length == 1 && selected.all fun model =>
       let m := model.expected
-      m.settlement.participants true == protectionAndRelations.minority &&
-      m.settlement.participants false == m.place && m.settlement.property == m.concentration &&
+      regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
+      regionalAutonomy.settlement.participants false == regionalAutonomy.place && regionalAutonomy.settlement.property == regionalAutonomy.concentration &&
       m.exerciseByRole.any fun role =>
         role.participants true == .inl autonomousOrganRole.expected &&
-        role.participants false == .inr regionalAutonomy.autonomyPower && role.property == m.exercise &&
-        m.exercise != m.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
+        role.participants false == .inr regionalAutonomy.autonomyPower && role.property == regionalAutonomy.exercise &&
+        regionalAutonomy.exercise != m.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
 
 -- The systematic reading of the omitted subject has a pinned Article 112
 -- classifier only for 2018. Earlier versions still have the Article 4 text.
@@ -1045,7 +1045,7 @@ private def event : ObjectId := ⟨"fixture.event"⟩
     reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
     kind == localGovernmentType && occurrence == event &&
     link.participants true == .inl institution && link.participants false == .inr regionalAutonomy.autonomyPower &&
-    link.property == autonomy.exercise
+    link.property == regionalAutonomy.exercise
   | _ => false
 #guard (request autonomousOrganRole.expected institution event).any fun result =>
   match result with | .excluded => true | _ => false
@@ -1061,9 +1061,9 @@ example (org : TemporalOrganization) (e : ObjectId) :
 -- The territorial argument is a locus, not the organizational authority.
 #guard regionalAutonomy.autonomyAtPlace.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl autonomy.place, .inr (.inl regionalAutonomy.autonomy), autonomy.implement),
-   (.inl autonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
-   (.inl autonomy.place, .inr (.inl regionalAutonomy.autonomyPower), autonomy.exercise)]
+  [(.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomy), autonomy.implement),
+   (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
+   (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
 #guard minorityDevelopment.assistance.participants true == .inl minorityDevelopment.state
 #guard minorityDevelopment.assistance.participants false == .inr minorityDevelopment.beneficiaries

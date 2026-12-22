@@ -98,6 +98,8 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 用 `git config --worktree core.hooksPath .githooks` 启用本工作树的提交检查。若仓库尚未启用工作树配置，先运行 `git config --local extensions.worktreeConfig true`。已有其他提交钩子时，把 `python scripts/verification/check_article_style.py` 接入现有钩子。
 
+已被公开结果读取的具名词模型直接写 `model`。例如第 002 条的 `powerOrgans.exercise` 使用 `powerOrgans.action` 和 `powerOrgans.statePower`，二者都不需要重复列作句级字段。核验时应从句级行使关系读取动作和对象，再与独立预期、定义节点对照。第 037 条同时按六版核对人身自由的具体编号，避免把错误的节点同时当成结果和预期。
+
 第 011 条「保护」短语负责按版选出权利主体与合法对象，句首用 `protectedInterests.map (fun evaluate => evaluate state)` 应用主语。不能为了通过检查把句首代码原封不动搬进无关节点。第 015 条直接匹配当版制度与依据的两种合法组合，缺项或跨版混用返回无匹配。代词也须绑定所指，第 062 条「其制度」的「其」指向同项特别行政区，按各版实际项位检查。对有别名的结果，同时检查测试与适配器中的间接读取。
 
 本地检查用 HEAD 找出暂存区改动的正式条文，逐个用 Lean 解析候选文件。被修改的整个文件都要修正树外声明、句首 `value` 中手拼模型的 `let`（含 `do` 内解构、绑定及继承条号的句头）、无直接绑定或已核继承的词叶等问题。固定结构中的结构词用 `[]` 读取直接父节点；`[-1]` 取祖父节点，`[-2]` 再往上一层，以此类推。指定祖先必须有已命名的类型化关系；超出树根、指定层无关系或实际挂接角色不符都会报错。CI 使用同一检查器，以合并目标确定改动文件。首次引入规则的 PR 用启用规则前的提交确定范围。未改动的文件不在此次检查范围内。查询是否实际使用绑定，仍由同文错挂和对应查询的独立回归验证。

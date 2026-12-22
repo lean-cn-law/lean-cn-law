@@ -28,10 +28,10 @@ formalized_article article12
                 { explanation := "社会主义修饰公共财产整体，不由财产名称反推权属。" }
       | NOUN  -- AI 层级原文：名词短语｜公共财产
         | ADJ "公共" .amod =>
-            model root_field publicCharacter : ObjectId := ⟨"cn.constitution.art12.publicCharacter"⟩ =>
+            model publicCharacter : ObjectId := ⟨"cn.constitution.art12.publicCharacter"⟩ =>
               { explanation := "限定财产的公共性质，不等同于只归国家所有。" }
         | NOUN "财产" =>
-            model root_field propertyDomain : ObjectId := ⟨"cn.constitution.art12.propertyDomain"⟩ =>
+            model propertyDomain : ObjectId := ⟨"cn.constitution.art12.propertyDomain"⟩ =>
               { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。" }
       , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。"
           formalization := fun node =>
@@ -72,7 +72,7 @@ formalized_article article12
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
     | VERB  -- AI 层级原文：动词短语｜保护社会主义的公共财产
       | VERB "保护" =>

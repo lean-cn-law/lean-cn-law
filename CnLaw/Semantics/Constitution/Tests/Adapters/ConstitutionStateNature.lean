@@ -50,7 +50,7 @@ private def partyRoles : Bool :=
     (⟨"role.action"⟩, ⟨"cn.constitution.art1.partyLeadership"⟩)]
   let supported : CnLaw.LegalModel.ConceptReading → Day → Bool := fun reading day =>
     reading.source == party.reading.source && day == 20180311
-  m.party.id == ⟨"cn-cpc"⟩ && relation.matchesRoles expected &&
+  partyLeadership.party.id == ⟨"cn-cpc"⟩ && relation.matchesRoles expected &&
     relation.history.uniqueAttributeAt supported (⟨"property.feature-kind"⟩)
       20180311 == some ⟨"cn.constitution.art1.essentialFeature"⟩ &&
     partyLeadership.featureDegree Day dateClock expected supported 20180311 ==

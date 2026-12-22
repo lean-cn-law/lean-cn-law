@@ -31,11 +31,11 @@ def holder : Aspect first ObjectId where
 
 def organs : Aspect second ObjectRef where
   select m :=
-    if m.actor == first.expected.holder && m.statePower.key == "cn.constitution.statePower" &&
+    if m.actor == first.expected.holder && powerOrgans.statePower.key == "cn.constitution.statePower" &&
         powerOrgans.levelQuantifier == .universal &&
-        m.exercise.actor == m.actor && m.exercise.action == m.action &&
-        m.exercise.target == m.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
-        powerOrgans.identificationOf == (.definition, stateNature.subject.id, m.statePower, [powerOrgans.npc, powerOrgans.localCongress])
+        m.exercise.actor == m.actor && m.exercise.action == powerOrgans.action &&
+        m.exercise.target == powerOrgans.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
+        powerOrgans.identificationOf == (.definition, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
     then m.exercise.channels else []
   mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
     ("地方各级人民代表大会",[.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }
@@ -46,7 +46,7 @@ def organs : Aspect second ObjectRef where
 def exercise : Aspect second (ObjectRef × ObjectId) where
   select m := (organs.select m).filterMap fun ref => do
     let link ← m.exercise.via? ref
-    guard (link.participants true == first.expected.holder && link.participants false == m.statePower)
+    guard (link.participants true == first.expected.holder && link.participants false == powerOrgans.statePower)
     return (ref, link.property)
   mapping := { entries := [(String.join (powerOrgans.components.dropLast.map (·.text)),
                  [(.object npcOrgId, ⟨"cn.constitution.art2.exerciseStatePower"⟩),

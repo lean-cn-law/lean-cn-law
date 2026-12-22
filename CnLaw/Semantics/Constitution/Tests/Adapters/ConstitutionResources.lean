@@ -29,7 +29,7 @@ private def ownershipValid : Bool :=
   m.openExamples && m.quantified == .universal && m.state == stateNature.subject.id &&
     m.resources == key "naturalResources" && m.naturalCharacter == key "naturalCharacter" &&
     [m.mineralDeposit, m.waters] == [key "mineralDeposit", key "waters"] &&
-    [m.forest, m.mountain, m.grassland, m.wasteland, m.tidalFlat] == groups &&
+    [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland, resourceOwnership.tidalFlat] == groups &&
     [m.exceptionForest, m.exceptionMountain, m.exceptionGrassland, m.exceptionWasteland,
       m.exceptionTidalFlat] == groups &&
     resourceOwnership.defaultOwnershipCharacter.subject == m.state &&

@@ -50,7 +50,7 @@ formalized_article article66
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as root_field successorElector =>
                 { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
-              model root_field completion := FactStatus.not =>
+              model completion := FactStatus.not =>
                 { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。" }
           | NOUN  -- AI 层级原文：名词短语｜新的常务委员会
             | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜新的
@@ -88,9 +88,9 @@ formalized_article article66
           model root_field prohibition : NKind := .prohibition =>
             { explanation := "有超过法定届数的禁止。" }
       | VERB "超过" =>
-          model root_field exceeds : (Nat → Nat → Bool) := (· > ·) =>
+          model exceeds : (Nat → Nat → Bool) := (· > ·) =>
             { explanation := "恰为两届不超过上限。" }
-      | NUM "两" => model root_field limit : Nat := 2 => { explanation := "连续任职上限为两届。" }
+      | NUM "两" => model limit : Nat := 2 => { explanation := "连续任职上限为两届。" }
       | NOUN "届", { explanation := "计量的是连续任职届数。", value := .term consecutiveTenure.limit }
       , { formalization := fun node =>
           model root_field withinLimitAt :

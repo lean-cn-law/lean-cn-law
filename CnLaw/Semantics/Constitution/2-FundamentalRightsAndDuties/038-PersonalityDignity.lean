@@ -30,7 +30,7 @@ formalized_article article38
                   { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizenship :
+                model citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
@@ -83,7 +83,7 @@ formalized_article article38
           , { explanation := "引出施行方式。", value := .term prohibitedDignityActs.means }
         | NOUN  -- AI 层级原文：名词短语｜任何方法
           | DET "任何" =>
-              model root_field allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              model allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。" }
           | NOUN "方法" =>
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>

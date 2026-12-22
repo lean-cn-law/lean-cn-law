@@ -48,7 +48,7 @@ formalized_article article37
             model root_field personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
               { explanation := "限定本款自由涉及人的人身，不泛指财产或其他自由。" }
         | NOUN "自由" =>
-            model root_field personalFreedom : ObjectId :=
+            model personalFreedom : ObjectId :=
               ⟨"cn.constitution.art37.personalFreedom"⟩ =>
               { explanation := "人身自由是本条保护的权利客体；具体范围和限制另依法源与事实核对。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
@@ -198,7 +198,7 @@ formalized_article article37
     -- AI 层级原文：句子｜禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。
     | VERB  -- AI 层级原文：动词短语｜禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
       | VERB "禁止" =>
-          model root_field detentionModality : NKind := .prohibition =>
+          model detentionModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       | VERB  -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
         | VERB model detentionTest := ConditionGrouping.all  -- AI 层级原文：动词短语｜非法拘禁
@@ -307,7 +307,7 @@ formalized_article article37
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜禁止非法搜查公民的身体
       | VERB "禁止" =>
-          model root_field searchModality : NKind := .prohibition =>
+          model searchModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       | VERB model searchTest := ConditionGrouping.all  -- AI 层级原文：动词短语｜非法搜查公民的身体
         | ADV "非法" .advmod =>
@@ -492,11 +492,11 @@ private def firstSentence := personalFreedomInviolable.model.expected
 #guard personalFreedomInviolable.inviolability == NKind.right
 #guard personalFreedomInviolableHistory.rules.length == 6 &&
   personalFreedomInviolableHistory.rules.all fun rule =>
-    rule.expected.entitlement.effect == (NKind.right, personalFreedomInviolable.personalFreedom)
-#guard firstSentence.personalFreedom ==
+    rule.expected.entitlement.effect == (NKind.right, ⟨"cn.constitution.art37.personalFreedom"⟩)
+#guard personalFreedomInviolable.personalFreedom ==
   (⟨"cn.constitution.art37.personalFreedom"⟩ : CnLaw.Objects.ObjectId)
 #guard firstSentence.entitlement.effect ==
-  (.right, firstSentence.personalFreedom)
+  (.right, personalFreedomInviolable.personalFreedom)
 #guard firstSentence.entitlement.activeStatus (.established, .established) == .established
 #guard firstSentence.entitlement.activeStatus (.established, .negated) == .negated
 #guard firstSentence.entitlement.activeStatus (.negated, .established) == .negated
@@ -730,9 +730,9 @@ private def missingArrestGrouping := removeConditionGrouping arrestProtection.sy
   | _ => false
 
 private def thirdSentence := prohibitDetentionAndSearch.model.expected
-#guard prohibitDetentionAndSearch.personalFreedom == firstSentence.personalFreedom
-#guard thirdSentence.detentionModality == .prohibition
-#guard thirdSentence.searchModality == .prohibition
+#guard prohibitDetentionAndSearch.personalFreedom == personalFreedomInviolable.personalFreedom
+#guard prohibitDetentionAndSearch.detentionModality == .prohibition
+#guard prohibitDetentionAndSearch.searchModality == .prohibition
 #guard thirdSentence.freedomDeprivationBan.effect ==
   (.prohibition, prohibitDetentionAndSearch.personalFreedom)
 #guard thirdSentence.bodySearchBan.effect ==
@@ -931,7 +931,7 @@ private def observed37 (key : ObjectId) (roles : List (ObjectId × ObjectId))
     ⟨id, [], [⟨id, key, answer, ⟨fun d => d < untilDay⟩, .recorded ban37.source⟩]⟩⟩
 
 private def link37 (key act : ObjectId) (answer : Bool) : Observation37 :=
-  observed37 key [(⟨"role.interest"⟩, firstSentence.personalFreedom),
+  observed37 key [(⟨"role.interest"⟩, personalFreedomInviolable.personalFreedom),
     (⟨"role.prohibited-action"⟩, act),
     (⟨"role.holder-category"⟩, PrivateProperty.protectListedOwnership.citizen)] answer 20201202
 
@@ -940,7 +940,7 @@ private def data37 (rows : List Observation37) : CnLaw.Syntax.RelationClaims.Evi
     secondSentence.arrest, secondSentence.procuratorateApproval, secondSentence.procuratorateDecision,
     secondSentence.courtDecision, secondSentence.publicSecurityExecution]
   let basis := CnLaw.LegalModel.PropertyBasis.recorded right37.source
-  ⟨20201201, [⟨firstSentence.personalFreedom, [right37], []⟩,
+  ⟨20201201, [⟨personalFreedomInviolable.personalFreedom, [right37], []⟩,
       ⟨CnLaw.Objects.RelationClaims.classificationKey, [right37], []⟩] ++
       keys.map (fun id => ⟨id, [ban37], []⟩),
     [CnLaw.Objects.RelationClaims.existenceRecord ⟨"case.exists"⟩ person37
@@ -957,7 +957,7 @@ private def case37 (who : ObjectId) (act : ObjectId) (org : Option OrgType) (ans
 private def result37 (rows : List Observation37) (event := event37) :=
   match arrestProtection.safeguardFor (data37 (protection37 :: rows)) person37 with
   | .ok (.ok (holder, (.right, freedom), effect, check)) =>
-    if holder == person37 && freedom == firstSentence.personalFreedom &&
+    if holder == person37 && freedom == personalFreedomInviolable.personalFreedom &&
         effect == (NKind.prohibition, secondSentence.arrest) then some (check event) else none
   | _ => none
 
@@ -995,7 +995,7 @@ private def result37 (rows : List Observation37) (event := event37) :=
 
 -- Synthetic power, not a grant to arrest. A safeguard cannot stand in for a restriction.
 #guard
-  let power := { firstSentence.entitlement with effect := (NKind.power, firstSentence.personalFreedom) }
+  let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
   let query := fun kind rule rows =>
     CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
       PrivateProperty.protectListedOwnership.citizen arrestProtection.arrestInputs

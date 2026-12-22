@@ -433,7 +433,7 @@ formalized_article article1
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
     | NOUN  -- AI 层级原文：名词短语｜中国共产党领导
       | PROPN "中国共产党" export_term cpcTerm =>
-          model root_field party : TemporalOrganization := ⟨⟨"cn-cpc"⟩⟩ =>
+          model party : TemporalOrganization := ⟨⟨"cn-cpc"⟩⟩ =>
             { explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
               scopeFacets := [⟨"主体", "只标识所指组织；本句的生效时点不是其成立日期，也不据此推定具体职权。"⟩] }
       | VERB "领导" export_term partyLeadershipTerm =>

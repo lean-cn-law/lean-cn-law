@@ -22,7 +22,7 @@ formalized_article article21
   | S promotePublicHealth source 21 "1"
     -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
     | VERB
       -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康

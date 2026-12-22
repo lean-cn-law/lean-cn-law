@@ -244,7 +244,7 @@ formalized_article article36
 
   | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "保护义务的主体；本句不指定主管机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
@@ -562,7 +562,7 @@ private def separateBranches : List (FactStatus × FactStatus) :=
       (.established, organ, group, person, .established, believing, nonbelieving) == .established
 
 private def thirdProtection := protectNormalReligiousActivities.model.expected
-#guard thirdProtection.state ==
+#guard protectNormalReligiousActivities.state ==
   CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id
 #guard protectNormalReligiousActivities.protection.effect == .duty
 #guard protectNormalReligiousActivities.protection.activeStatus (.established, .established, .established) == .established

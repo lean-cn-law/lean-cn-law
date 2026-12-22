@@ -34,7 +34,7 @@ formalized_article article48
             model country := stateNature.subject.id =>
               { explanation := "第一款所述范围，不把就业作为一般资格条件。" }
       | NOUN "妇女" export_term womenTerm =>
-          model root_field women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
+          model women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
             { explanation := "本款平等权主体，不能用干部或在职工人范围替代。" }
     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在政治的、经济的、文化的、社会的和家庭的生活等各方面
       | ADP "在", { explanation := "引出适用方面。", value := .term equalLifeRights.dimensions }

@@ -129,7 +129,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
     let m := territory.expected
     r == ({ kind := .power, who := "各少数民族聚居的地方",
             what := "实行区域自治，设立自治机关，行使自治权", quote := territory.quotation } : CnLaw.Norm) &&
-    m.settlement.participants false == m.place &&
+    regionalAutonomy.settlement.participants false == regionalAutonomy.place &&
     m.exerciseByRole.any fun role =>
       role.participants true == .inl regionalAutonomy.organRole && role.participants false == .inr regionalAutonomy.autonomyPower
   | _ => false

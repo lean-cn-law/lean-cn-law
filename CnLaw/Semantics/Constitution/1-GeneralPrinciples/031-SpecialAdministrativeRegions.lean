@@ -20,7 +20,7 @@ formalized_article article31
   where
   | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
     | VERB  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在必要时
@@ -75,7 +75,7 @@ formalized_article article31
                 model specialCategory := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
             | NOUN "行政区" =>
-                model root_field region := establishSpecialRegion.region =>
+                model region := establishSpecialRegion.region =>
                   { explanation := "复用首句类别；这里限定区内实行的制度。" }
             , { formalization := fun node => use_term establishSpecialRegion.specialRegionTerm => node }
           | ADP "内", { explanation := "范围限于该特别行政区内。", value := .term prescribeSpecialRegionSystem.region }
@@ -173,7 +173,7 @@ private def sentences := article31.reviewProjection.sentences
 
 #guard establishSpecialRegion.model.expected.modality == .power
 #guard establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
-#guard prescribeSpecialRegionSystem.model.expected.region == establishSpecialRegion.region
+#guard prescribeSpecialRegionSystem.region == establishSpecialRegion.region
 #guard prescribeSpecialRegionSystem.legislator == .organization npcOrgId
 
 #guard specialRegionEstablishment .undetermined == .undetermined

@@ -212,7 +212,7 @@ formalized_article article14
                 model workProductivity := developProductivity.workOrganized =>
                   { explanation := "限定生产率具体量度劳动。" }
             | NOUN "生产率" =>
-                model root_field productivity : ObjectId := ⟨"cn.constitution.art14.productivity"⟩ =>
+                model productivity : ObjectId := ⟨"cn.constitution.art14.productivity"⟩ =>
                   { explanation := "目的之一，劳动生产率与后项经济效益不等同。" }
           | CCONJ "和" =>
               model jointAims : (ObjectId → ObjectId → List ObjectId) :=
@@ -223,7 +223,7 @@ formalized_article article14
                 model benefitEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定效益的领域，不推定其他效益。" }
             | NOUN "效益" =>
-                model root_field economicBenefit : ObjectId := ⟨"cn.constitution.art14.economicBenefit"⟩ =>
+                model economicBenefit : ObjectId := ⟨"cn.constitution.art14.economicBenefit"⟩ =>
                   { explanation := "目的之二；并列不代表一个指标同时证明两个目标。" }
       , { description := "「以」引出前述措施的目的；默认不覆盖最后一个谓语。"
           syntaxRef := some `productivityPurposes
@@ -585,7 +585,7 @@ private def means := developProductivity.model.expected
 #guard (means.actionTargets.filterMap fun (action, target) =>
   if action == developProductivity.improveManagement then some target else none)
   == [developProductivity.economicManagement, developProductivity.enterpriseManagement]
-#guard [means.productivity, means.economicBenefit, developProductivity.productiveForces].eraseDups.length == 3
+#guard [developProductivity.productivity, developProductivity.economicBenefit, developProductivity.productiveForces].eraseDups.length == 3
 #guard economize.model.expected.modality == .purpose
 
 private def improvement := improveLiving.model.expected.improvement

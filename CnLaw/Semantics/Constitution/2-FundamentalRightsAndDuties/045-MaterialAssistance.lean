@@ -33,7 +33,7 @@ formalized_article article45
               { explanation := "按我国公民身份取证。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizen := protectListedOwnership.citizen =>
+            model citizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在年老、疾病或者丧失劳动能力的情况下
       | ADP "在", { explanation := "引出资格条件。", value := .term materialAssistance.conditions }

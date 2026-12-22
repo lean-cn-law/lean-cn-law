@@ -31,23 +31,23 @@ formalized_article article9
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
             | PUNCT "、" []
             | NOUN "森林" .conj =>
-                model root_field forest : ObjectId := ⟨"cn.constitution.art9.forest"⟩ =>
+                model forest : ObjectId := ⟨"cn.constitution.art9.forest"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
             | PUNCT "、" []
             | NOUN "山岭" .conj =>
-                model root_field mountain : ObjectId := ⟨"cn.constitution.art9.mountain"⟩ =>
+                model mountain : ObjectId := ⟨"cn.constitution.art9.mountain"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
             | PUNCT "、" []
             | NOUN "草原" .conj =>
-                model root_field grassland : ObjectId := ⟨"cn.constitution.art9.grassland"⟩ =>
+                model grassland : ObjectId := ⟨"cn.constitution.art9.grassland"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
             | PUNCT "、" []
             | NOUN "荒地" .conj =>
-                model root_field wasteland : ObjectId := ⟨"cn.constitution.art9.wasteland"⟩ =>
+                model wasteland : ObjectId := ⟨"cn.constitution.art9.wasteland"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
             | PUNCT "、" []
             | NOUN "滩涂" .conj =>
-                model root_field tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
+                model tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
           | PART "等" =>
               model root_field openExamples := true =>

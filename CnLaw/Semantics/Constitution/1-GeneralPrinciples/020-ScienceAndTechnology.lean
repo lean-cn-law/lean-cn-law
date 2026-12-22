@@ -17,7 +17,7 @@ formalized_article article20
   | S scienceAndTechnology source 20 "1"
     -- AI 层级原文：句子｜国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。" }
     | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
       | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业

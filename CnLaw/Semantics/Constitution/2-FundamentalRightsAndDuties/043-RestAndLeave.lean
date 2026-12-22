@@ -26,7 +26,7 @@ formalized_article article43
             model country := stateNature.subject.id =>
               { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
-          model root_field worker := developProductivity.workers =>
+          model worker := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
     | VERB  -- AI 层级原文：动词短语｜有休息的权利
       | VERB "有" =>

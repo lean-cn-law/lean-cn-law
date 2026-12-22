@@ -93,7 +93,7 @@ formalized_article article40
                     model securityCountry := stateNature.subject.id =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
                 | NOUN "安全" =>
-                    model root_field nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
+                    model nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
                       { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。" }
                 , { formalization := fun node =>
                       export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm => node }

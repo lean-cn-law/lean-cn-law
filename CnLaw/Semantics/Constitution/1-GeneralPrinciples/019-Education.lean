@@ -22,7 +22,7 @@ formalized_article article19
   where
   | S developEducation source 19 "1"  -- AI 层级原文：句子｜国家发展社会主义的教育事业，提高全国人民的科学文化水平。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "两项职责共用主体，不指派某个具体机关。" }
     | VERB collect educationScope  -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
       | VERB  -- AI 层级原文：动词短语｜发展社会主义的教育事业

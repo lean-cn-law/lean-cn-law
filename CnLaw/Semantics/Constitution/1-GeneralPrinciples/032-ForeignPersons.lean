@@ -21,7 +21,7 @@ formalized_article article32
     | S  -- AI 层级原文：从句｜中华人民共和国保护在中国境内的外国人的合法权利和利益
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model root_field state := stateNature.subject.id =>
+            model state := stateNature.subject.id =>
               { explanation := "第一分句的保护主体；不是确定的案件办理机构。" }
       | VERB  -- AI 层级原文：动词短语｜保护在中国境内的外国人的合法权利和利益
         | VERB "保护" =>
@@ -166,7 +166,7 @@ formalized_article article32
   | S asylum source 32 "2"  -- AI 层级原文：句子｜中华人民共和国对于因为政治原因要求避难的外国人，可以给予受庇护的权利。
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model root_field state := stateNature.subject.id =>
+          model state := stateNature.subject.id =>
             { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。" }
     | VERB  -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人
