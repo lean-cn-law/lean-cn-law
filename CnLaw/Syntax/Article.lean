@@ -3784,12 +3784,30 @@ private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
           return ← `(($members, $qualifier))
   fixedCoordination mapping id children
 
+/-- A coordinator contributes its linguistic role only to the immediate
+condition group. Ordinary coordination has no implication for evidence. -/
+private def conditionLink? (line : TSyntax `articleIndentedLine) :
+    Option ConditionGrouping := do
+  let s := line.raw
+  guard (s.isOfKind `CnLaw.Syntax.articleWrittenLeaf || s.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf)
+  guard (s[1].getId == `CCONJ)
+  let some role := s[3].getArgs.back? | none
+  match role.getId with
+  | `any => some .any
+  | `all => some .all
+  | _ => none
+
+/-- Erase only the checked evidence operation for the lexical collection
+lookup. Both the source audit and expansion still require a real collection. -/
+private def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=
+  if (conditionLink? c).isNone then c else ⟨c.raw.setArg 3 (mkNullNode #[])⟩
+
 /-- A bare coordinator can refer only to the unique fixed collection
 on its immediate parent. Never search through a nested or versioned phrase.
 The source audit uses the same decision as the model expander. -/
 def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     Option (TSyntax `ident × TSyntax `ident × TSyntax `str) := do
-  let (pos, text, explicit) ← match child with
+  let (pos, text, explicit) ← match lexicalCoordinator child with
     | `(articleIndentedLine| | $pos:ident $text:str) => some (pos, text, false)
     | `(articleIndentedLine| | $pos:ident $text:str []) => some (pos, text, true)
     | _ => none
@@ -3829,6 +3847,25 @@ private def scopeInput (children : TSyntaxArray `articleIndentedLine) (site : Sy
       return (← `(articleIndentedLine| | $tag $text $[. $rel]? $[export_term $term]? condition_input => $v)).raw
     return (⟨raw⟩ : TSyntax `articleIndentedLine)
   return (marked, key)
+
+/-- A typed group on this phrase already gives its evidence operation.
+Only the declared model chain is searched, never descendant phrases. -/
+private partial def groupingModel? (body : Syntax) : MacroM (Option (TSyntax `ident)) := do
+  let `(model $[$role:articleNodeRole]? $id:ident $[: $ty:term]? := $_:term => $rest:term) :=
+    (⟨body⟩ : TSyntax `term) | return none
+  let next ← groupingModel? rest
+  unless ty.any (fun t => t.raw.isIdent && [`ConditionGrouping, `CnLaw.Syntax.ConditionGrouping].contains t.raw.getId) do
+    return next
+  unless role.any (fun r => r.raw[0].getAtomVal == "root_field") && next.isNone do
+    Macro.throwErrorAt id "expected a unique condition grouping field"
+  return some id
+
+private def nodeReading (review : Option (TSyntax `term)) (addition : TSyntax `term) :
+    MacroM (TSyntax `term) := do
+  let `({ $field:structInstField }) := addition | Macro.throwErrorAt addition "expected one field"
+  let some note := review | return ← `({ description := "", $field:structInstField })
+  let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected named review fields"
+  `({ $field:structInstField, $fields,* })
 
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
@@ -3931,10 +3968,50 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     `(labelledTree| ($tree))
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
+    let (modes, marks) := marks.partition (·.getId == `unlessAll)
+    if modes.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
+    let links := children.filterMap conditionLink?
+    let mut review := review
+    let mut groupingField := none
+    if let some note := review then
+      if let some (fields, body) ← splitPhraseFields note then
+        for field in fields do
+          if let `({ conditionGrouping := $_:term }) := (← `({ $field:structInstField })) then
+            Macro.throwErrorAt field "put the operation on its condition node"
+        if let some body := body then
+          if let `(fun $_:ident => $chain:term) := body then groupingField ← groupingModel? chain
+    if !modes.isEmpty || !links.isEmpty || groupingField.isSome then
+      let operands := children.map fun c =>
+        (c.raw.find? (fun n => n.isAtom && n.getAtomVal == "condition_input")).isSome
+      if (operands.filter id).size < 2 then Macro.throwErrorAt line "expected separate condition operands"
+      let disjunction := links.contains .any
+      if disjunction && (!modes.isEmpty || links.contains .all) then
+        Macro.throwErrorAt line "nest mixed condition groups explicitly"
+      if !links.isEmpty then
+        let mut pending := false
+        for c in children, operand in operands do
+          if (conditionLink? c).isSome then
+            unless pending do Macro.throwErrorAt c "misplaced condition coordinator"
+            pending := false
+          else if operand then
+            if pending then Macro.throwErrorAt c "missing condition coordinator"
+            pending := true
+        unless pending do Macro.throwErrorAt line "missing final condition operand"
+      let group ← match groupingField with
+        | some field => do
+          unless modes.isEmpty && links.isEmpty do Macro.throwErrorAt field "duplicate condition reading"
+          pure (⟨(mkIdentFrom field (mapping ++ field.getId)).raw⟩ : TSyntax `term)
+        | none => if !modes.isEmpty then `(ConditionGrouping.unlessAll) else if disjunction then
+            `(ConditionGrouping.any) else `(ConditionGrouping.all)
+      review := some (← nodeReading review (← `({ conditionGrouping := some $group })))
+    let children := children.map lexicalCoordinator
     let (children, inputKey) ← match exports.filter (fun e => e.raw[0].getAtomVal == "condition_input") with
       | #[] => pure (children, none)
       | #[site] => do
         let (marked, key) ← scopeInput children site
+        -- A scoped input is consumed for each coordinate. Mere adjunction
+        -- (including collective readings) never requests this operation.
+        review := some (← nodeReading review (← `({ adjunctDistribution := .distributive })))
         pure (marked, some key)
       | _ => Macro.throwErrorAt line "duplicate condition scope"
     let parent ← match name, pair with

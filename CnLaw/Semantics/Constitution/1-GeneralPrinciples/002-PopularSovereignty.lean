@@ -185,7 +185,7 @@ formalized_article article2
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
                   { explanation := "「法律规定」是管理活动的法定依据要求；具体依据与程序须另查实际适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
-        , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
+        , { description := "以法律规定为依据。" }
       | PUNCT "，" .punct
       -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
       | ADP .adjunction condition_input
@@ -210,7 +210,7 @@ formalized_article article2
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
-        , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
+        , { description := "说明管理采用的途径和形式。" }
       | PUNCT "，" .punct
       -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
       | VERB
@@ -277,7 +277,6 @@ formalized_article article2
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
-          conditionGrouping := some publicManagement.managementGrouping
           formalization := fun node =>
             model root_field managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
             model root_field managementConditions :

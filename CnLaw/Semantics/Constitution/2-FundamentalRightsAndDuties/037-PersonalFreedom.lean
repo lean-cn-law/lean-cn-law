@@ -99,7 +99,7 @@ formalized_article article37
     -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
     | VERB
       -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
-      | S
+      | S .unlessAll
         | ADP "非经"
           , { explanation := "「经」引出程序方式；「非」否定下列程序是否整体满足。",
               value := .term arrestProtection.arrestModality }
@@ -117,13 +117,13 @@ formalized_article article37
                   model procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
                       { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。" }
-              | CCONJ "或者"
+              | CCONJ "或者" .any
               | VERB "决定" .conj condition_input =>
                   model procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
                       { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。" }
-              , { description := "检察院批准和检察院决定择一。", conditionGrouping := some .any }
-          | CCONJ "或者",
+              , { description := "检察院批准和检察院决定择一。" }
+          | CCONJ "或者" .any,
             { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
           -- AI 层级原文：从句｜人民法院决定
           | S .conj
@@ -135,7 +135,6 @@ formalized_article article37
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
                     { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。" }
           , { description := "「或者」连接人民检察院批准、人民检察院决定与人民法院决定三条择一授权路径。",
-              conditionGrouping := some .any,
               formalization := fun node =>
                 model authorizationRoutes : List ObjectId :=
                   (arrestProtection.procuratorateRoutes ++ [arrestProtection.courtDecision]) => node }
@@ -154,8 +153,7 @@ formalized_article article37
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                   { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
         , { description := "「非经」统摄授权路径，并与「并由公安机关执行」共同作为不受逮捕的例外前提。",
-            scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")],
-            conditionGrouping := some .unlessAll }
+            scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜不受逮捕
       | VERB
@@ -609,6 +607,37 @@ private def removeConditionGrouping (tree : ClauseTree CnLaw.LegalModel.ReviewTy
 private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   if [`procuratorateApproval, `procuratorateDecision, `courtDecision,
       `publicSecurityExecution].contains key then some (fun _ => .established) else none
+
+-- An ordinary coordination has no evidence operation. Explicit connectives
+-- require separate operands, and mixed readings need different tree levels.
+/-- error: expected separate condition operands -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | VERB "批准"
+      | CCONJ "或者" .any
+      | VERB "决定" .conj)
+
+/-- error: nest mixed condition groups explicitly -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | VERB "批准" condition_input => model approve := true => {}
+      | CCONJ "或者" .any
+      | VERB "决定" .conj condition_input => model decideCase := true => {}
+      | CCONJ "并" .all
+      | VERB "执行" .conj condition_input => model executeCase := true => {})
+
+/-- error: misplaced condition coordinator -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | CCONJ "或者" .any
+      | VERB "批准" condition_input => model approve := true => {}
+      | VERB "决定" .conj condition_input => model decideCase := true => {})
 
 -- Moving just the two decision readers must not silently swap authorities.
 #guard match arrestProtection.syntax.compileInputs (Facts := Unit)
