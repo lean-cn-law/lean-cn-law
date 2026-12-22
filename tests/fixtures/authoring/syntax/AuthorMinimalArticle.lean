@@ -292,6 +292,20 @@ example : qualified.model.expected.headValue = (⟨"fixture.b"⟩ : ObjectId) :=
     (fun w => w.scopeFacets.map (·.description)) == [["ofAx"], ["ofAx"]]
 #guard qualified.components.any (fun w => w.text == "x" && w.explanation == "Local modifier.")
 
+/- Identical punctuation has different scope before a conjunct and
+before an object. Neither token supplies a logical operator. -/
+formalized_article separatorExample retained_from .enacted2020 where
+  | S separators source 29 "1"
+    | VERB
+      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | PUNCT "/"
+      | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | PUNCT "/"
+      | NOUN "Z" .obj => model target : ObjectId := ⟨"fixture.z"⟩ => { explanation := "Object." }
+
+#guard ((separators.components.filter (·.text == "/")).map
+  (fun word => word.scopeFacets.map (·.description))) == [["A/B/Z"], []]
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN collect alternatives

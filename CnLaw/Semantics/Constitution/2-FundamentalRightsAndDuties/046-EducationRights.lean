@@ -85,11 +85,11 @@ formalized_article article46
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
               { explanation := "并列对象之一；本条不设具体年龄阈值。" }
-        | PUNCT "、" []
+        | PUNCT "、"
         | NOUN "少年" .conj =>
             model adolescents : ObjectId := ⟨"cn.constitution.art46.adolescents"⟩ =>
               { explanation := "并列对象之一，不要求还属于青年或儿童。" }
-        | PUNCT "、" []
+        | PUNCT "、"
         | NOUN "儿童" .conj =>
             model children : ObjectId := ⟨"cn.constitution.art46.children"⟩ =>
               { explanation := "并列对象之一；具体资格按适用依据核对。" }
@@ -103,11 +103,11 @@ formalized_article article46
               | NOUN "品德" =>
                   model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
                     { explanation := "列举方面之一。" }
-              | PUNCT "、" []
+              | PUNCT "、"
               | NOUN "智力" .conj =>
                   model intellect : ObjectId := ⟨"cn.constitution.art46.intellect"⟩ =>
                     { explanation := "列举方面之一，不替代品德和体质。" }
-              | PUNCT "、" []
+              | PUNCT "、"
               | NOUN "体质" .conj =>
                   model physical : ObjectId := ⟨"cn.constitution.art46.physical"⟩ =>
                     { explanation := "列举方面之一。" }

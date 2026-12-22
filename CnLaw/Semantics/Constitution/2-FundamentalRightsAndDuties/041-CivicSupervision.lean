@@ -244,7 +244,7 @@ formalized_article article41
           | NOUN "事实" =>
               model submittedFacts : ObjectId := ⟨"cn.constitution.art41.submittedFacts"⟩ =>
                 { explanation := "调查的标的是提出事项所涉及事实。" }
-        | PUNCT "，" []
+        | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜负责处理
           | VERB "负责" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art41.responsibility"⟩ =>

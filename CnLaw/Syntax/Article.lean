@@ -3514,15 +3514,27 @@ def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
     else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
   | _ => false
 
+/-- Only a separator between stable siblings, immediately before a direct
+conjunct, inherits a grammatical scope. Do not inspect its spelling or
+infer the legal interpretation of coordination. -/
+private def directSeparator (parent : Option IndentedParentRelation)
+    (children : Array (TSyntax `articleIndentedLine)) (index : Nat) : Bool := Id.run do
+  let some (.grammatical _) := parent | return false
+  if index == 0 || children[index]?.map (·.raw[1].getId) != some `PUNCT then return false
+  let some left := children[index - 1]? | return false
+  let some right := children[index + 1]? | return false
+  return ![`PUNCT, `CCONJ].contains left.raw[1].getId && directConjunct right &&
+    hasStablePrinting left && hasStablePrinting right
+
 /-- Compile an inherited marker to the same typed projection as an explicitly
 named reference, preserving its existing anchor and its own source token. -/
 private def inheritParentRelation (parent : Option IndentedParentRelation)
-    (line : TSyntax `articleIndentedLine) (owner : Syntax := .missing) :
-    MacroM (TSyntax `articleIndentedLine) := do
+    (line : TSyntax `articleIndentedLine) (owner : Syntax := .missing)
+    (separator : Bool := false) : MacroM (TSyntax `articleIndentedLine) := do
   -- Reuse the explicit parent expansion, including its source and facets.
   let line ← match line with
     | `(articleIndentedLine| | $tag:ident $text:str) => do
-      if directGrammarMarker owner tag.getId then
+      if separator || directGrammarMarker owner tag.getId then
         `(articleIndentedLine| | $tag $text [])
       else pure line
     | `(articleIndentedLine| | $tag:ident $text:str , { explanation := $note:term }) => do
@@ -4169,7 +4181,8 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         let members := mkIdentFrom id (mapping ++ id.getId)
         return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
           { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
-      lowerIndentedLine (← inheritParentRelation parent child line.raw) mapping (parent :: ancestors) (path.num index)
+      lowerIndentedLine (← inheritParentRelation parent child line.raw
+          (directSeparator parent children index)) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
         (if inputs.isEmpty then selections[index]! else inputs) scopes[index]!
     let tree ← lowerPhraseTags tag marks native
@@ -4825,14 +4838,15 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
     -- The parent quotation itself depends on the selected edition.
     let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
-    let retained ← children.mapM fun child => do
+    let retained ← children.mapIdxM fun index child => do
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
         let plain ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
         let inherited ← inheritParentRelation parent plain
         restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
       else
-        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child line.raw)
+        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child line.raw
+          (directSeparator parent children index))
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)

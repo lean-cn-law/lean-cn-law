@@ -45,23 +45,23 @@ formalized_article article35
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
                 { explanation := "表达意见的内容或活动，不等于其法律保障。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "出版" .conj export_term publicationTerm =>
               model publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
                 { explanation := "出版活动，不等于出版自由本身。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "集会" .conj export_term assemblyTerm =>
               model assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
                 { explanation := "集会活动，不由此认定特定集会已经举行或获准。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "结社" .conj export_term associationTerm =>
               model association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
                 { explanation := "结社活动，不由此认定特定组织已经登记或成立。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "游行" .conj export_term processionTerm =>
               model procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
                 { explanation := "游行活动，与集会、示威分别识别。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "示威" .conj export_term demonstrationTerm =>
               model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
                 { explanation := "示威活动，与集会、游行分别识别。" }

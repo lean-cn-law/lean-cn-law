@@ -90,7 +90,7 @@ formalized_article article36
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "名单中的国家机关类别，不是国家本身。" }
         , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
-      | PUNCT "、" []
+      | PUNCT "、"
       | NOUN .conj  -- AI 层级原文：名词短语｜社会团体
         | NOUN "社会" =>
             model associationScope : ObjectId := ⟨"cn.constitution.art36.socialOrganizationScope"⟩ =>
@@ -164,7 +164,7 @@ formalized_article article36
                        typed target coercionAndDiscrimination.coercionCitizen,
                        forced yes.1 yes.2, forced no.1 no.2)
                   | _ => .undetermined) => node }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
         | AUX "不得" => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
         | VERB "歧视" =>
@@ -327,7 +327,7 @@ formalized_article article36
                 | NOUN "秩序" =>
                     model publicOrder := maintainPublicOrder.order =>
                       { explanation := "使用同法社会秩序含义，不据名称预设危害。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | VERB .conj  -- AI 层级原文：动词短语｜损害公民身体健康
               | VERB "损害" =>
                   model harm : ObjectId := ⟨"cn.constitution.art36.harm"⟩ =>
@@ -340,7 +340,7 @@ formalized_article article36
                 | NOUN "身体健康" =>
                     model bodyHealth : ObjectId := ⟨"cn.constitution.art36.citizenPhysicalHealth"⟩ =>
                       { explanation := "危害对象是公民身体健康，不用其他主体或权利来替代。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | VERB .conj  -- AI 层级原文：动词短语｜妨碍国家教育制度
               | VERB "妨碍" =>
                   model impedance : ObjectId := ⟨"cn.constitution.art36.impedance"⟩ =>

@@ -137,7 +137,7 @@ formalized_article article5
         | NOUN "法律" export_term nationalLawTerm =>
             model root_field nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }
-        | PUNCT "、" []
+        | PUNCT "、"
         | NOUN .conj export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
           | NOUN "行政" =>
               model administrativeScope : ObjectId := ⟨"cn.constitution.art5.administrativeScope"⟩ =>
@@ -250,7 +250,7 @@ formalized_article article5
         | NOUN "武装力量" .conj export_term armedForcesTerm =>
             model root_field armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
               { explanation := "与国家机关并列，服从遵守义务的联系不等于机构身份相同。" }
-      | PUNCT "、" []
+      | PUNCT "、"
       | NOUN .conj  -- AI 层级原文：名词短语｜各政党和各社会团体
         | NOUN  -- AI 层级原文：名词短语｜各政党
           | DET "各" =>
@@ -271,7 +271,7 @@ formalized_article article5
           | NOUN "社会团体" export_term socialAssociationsTerm =>
               model root_field associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩ =>
                 { explanation := "另一并列主体，本句未给出登记识别标准。" }
-      | PUNCT "、" []
+      | PUNCT "、"
       | NOUN .conj  -- AI 层级原文：名词短语｜各企业事业组织
         | DET "各" =>
             model unitScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>

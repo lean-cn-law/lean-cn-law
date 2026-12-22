@@ -92,7 +92,7 @@ formalized_article article43
                   let (_, workers, site, uses) := developFacilities.effect
                   let due := developFacilities.activeStatus (scope, actor)
                   uses.map fun purpose => (purpose, due, developed event state workers site purpose)) => node }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
         | VERB "规定" =>
             model regulation : NKind := .duty =>

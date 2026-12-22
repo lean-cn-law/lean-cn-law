@@ -62,19 +62,19 @@ formalized_article article34
             | NOUN "民族" =>
                 model ethnicity : ObjectId := ⟨"cn.constitution.art34.ethnicity"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "种族" .conj =>
                 model race : ObjectId := ⟨"cn.constitution.art34.race"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "性别" .conj =>
                 model sex : ObjectId := ⟨"cn.constitution.art34.sex"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "职业" .conj =>
                 model occupation : ObjectId := ⟨"cn.constitution.art34.occupation"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜家庭出身
               | NOUN "家庭" .compound =>
                   model family : ObjectId := ⟨"cn.constitution.art34.family"⟩ =>
@@ -82,7 +82,7 @@ formalized_article article34
               | NOUN "出身" =>
                   model familyOrigin : ObjectId := ⟨"cn.constitution.art34.familyOrigin"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN .conj export_term religiousBeliefTerm  -- AI 层级原文：名词短语｜宗教信仰
               | NOUN "宗教" .compound =>
                   model religion : ObjectId := ⟨"cn.constitution.art34.religion"⟩ =>
@@ -90,7 +90,7 @@ formalized_article article34
               | NOUN "信仰" =>
                   model religiousBelief : ObjectId := ⟨"cn.constitution.religiousBelief"⟩ =>
                     { explanation := "宗教信仰是本条不应区分的属性，不是取得选举资格的条件。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜教育程度
               | NOUN "教育" .compound =>
                   model education : ObjectId := ⟨"cn.constitution.art34.education"⟩ =>
@@ -98,7 +98,7 @@ formalized_article article34
               | NOUN "程度" =>
                   model educationLevel : ObjectId := ⟨"cn.constitution.art34.educationLevel"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜财产状况
               | NOUN "财产" .compound =>
                   model property : ObjectId := ⟨"cn.constitution.art34.property"⟩ =>
@@ -106,7 +106,7 @@ formalized_article article34
               | NOUN "状况" =>
                   model propertyStatus : ObjectId := ⟨"cn.constitution.art34.propertyStatus"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜居住期限
               | VERB "居住" .acl =>
                   model residence : ObjectId := ⟨"cn.constitution.art34.residence"⟩ =>

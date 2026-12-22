@@ -703,7 +703,7 @@ formalized_article article11
           | VERB "鼓励" =>
               model encourage : ObjectId := ⟨"cn.constitution.art11.encourage"⟩ =>
                   { explanation := "促进发展，并不决定具体资助。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "支持" .conj =>
               model support : ObjectId := ⟨"cn.constitution.art11.support"⟩ =>
                   { explanation := "与鼓励、引导共用发展对象。" }
@@ -731,7 +731,7 @@ formalized_article article11
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art11.nonPublicDevelopment"⟩ =>
                   { explanation := "三项促进动作共同指向发展，不要求发展结果已经发生。" }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj model regulation := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
         -- AI 层级原文：动词短语｜并对非公有制经济依法实行监督和管理
           (byLaw : ObjectId → ObjectId → ObjectId → FactStatus) =>

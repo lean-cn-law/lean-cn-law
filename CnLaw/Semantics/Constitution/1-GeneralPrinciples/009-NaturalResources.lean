@@ -25,27 +25,27 @@ formalized_article article9
             | NOUN "矿藏" =>
                 model root_field mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "水流" .conj =>
                 model root_field waters : ObjectId := ⟨"cn.constitution.art9.waters"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "森林" .conj =>
                 model forest : ObjectId := ⟨"cn.constitution.art9.forest"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "山岭" .conj =>
                 model mountain : ObjectId := ⟨"cn.constitution.art9.mountain"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "草原" .conj =>
                 model grassland : ObjectId := ⟨"cn.constitution.art9.grassland"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "荒地" .conj =>
                 model wasteland : ObjectId := ⟨"cn.constitution.art9.wasteland"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "滩涂" .conj =>
                 model tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
@@ -157,15 +157,15 @@ formalized_article article9
           | NOUN "山岭" .conj =>
               model root_field exceptionMountain := resourceOwnership.mountain =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "草原" .conj =>
               model root_field exceptionGrassland := resourceOwnership.grassland =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "荒地" .conj =>
               model root_field exceptionWasteland := resourceOwnership.wasteland =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "滩涂" .conj =>
               model root_field exceptionTidalFlat := resourceOwnership.tidalFlat =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
@@ -251,7 +251,7 @@ formalized_article article9
                   if protectResources.guarantee == .duty then
                     protectResources.reasonableUse.activeStatus (force, check protectResources.resources)
                   else .undetermined) => node }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
             model root_field protection : NKind := .duty =>

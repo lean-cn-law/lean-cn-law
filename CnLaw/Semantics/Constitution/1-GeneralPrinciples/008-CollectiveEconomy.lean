@@ -69,7 +69,7 @@ formalized_article article8
             | NOUN "基础" =>
                 model root_field basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
                   { explanation := "把家庭承包经营放在双层经营体制的基础位置，不等同于体制的两项特征。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB .conj  -- AI 层级原文：动词短语｜统分结合
             | VERB collect operationModes  -- AI 层级原文：动词短语｜统分
               | VERB "统" =>
@@ -228,15 +228,15 @@ formalized_article article8
             | NOUN "生产" =>
                 model production : ObjectId := ⟨"cn.constitution.art8.productionCooperation"⟩ =>
                   { explanation := "列举的合作经济形式之一。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "供销" .conj =>
                 model supply : ObjectId := ⟨"cn.constitution.art8.supplyCooperation"⟩ =>
                   { explanation := "列举的合作经济形式之一。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "信用" .conj =>
                 model credit : ObjectId := ⟨"cn.constitution.art8.creditCooperation"⟩ =>
                   { explanation := "列举的合作经济形式之一。" }
-            | PUNCT "、" []
+            | PUNCT "、"
             | NOUN "消费" .conj =>
                 model consumption : ObjectId := ⟨"cn.constitution.art8.consumerCooperation"⟩ =>
                   { explanation := "列举的合作经济形式之一。" }
@@ -369,11 +369,11 @@ formalized_article article8
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model root_field land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
-              | PUNCT "、" []
+              | PUNCT "、"
               | NOUN "自留山" .conj export_term retainedHillTerm =>
                   model root_field hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
                     { explanation := "与自留地分别列入经营范围。" }
-              | PUNCT "、" []
+              | PUNCT "、"
               | NOUN .conj export_term householdSidelineTerm  -- AI 层级原文：名词短语｜家庭副业
                 | NOUN "家庭" .compound =>
                     model sidelineHousehold := ruralOperatingSystem.operationHousehold =>
@@ -451,23 +451,23 @@ formalized_article article8
           | NOUN "手工业" =>
               model root_field handicrafts : ObjectId := ⟨"cn.constitution.art8.handicrafts"⟩ =>
                 { explanation := "城镇合作经济例示涉及的行业之一。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "工业" .conj =>
               model root_field industry : ObjectId := ⟨"cn.constitution.art8.industry"⟩ =>
                 { explanation := "与手工业等分别列举。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "建筑业" .conj =>
               model root_field construction : ObjectId := ⟨"cn.constitution.art8.construction"⟩ =>
                 { explanation := "建筑行业中的合作经济是该分类的例子。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "运输业" .conj =>
               model root_field transport : ObjectId := ⟨"cn.constitution.art8.transport"⟩ =>
                 { explanation := "运输行业中的合作经济是该分类的例子。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "商业" .conj =>
               model root_field commerce : ObjectId := ⟨"cn.constitution.art8.commerce"⟩ =>
                 { explanation := "商业行业中的合作经济是该分类的例子。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | NOUN "服务业" .conj =>
               model root_field services : ObjectId := ⟨"cn.constitution.art8.services"⟩ =>
                 { explanation := "服务行业中的合作经济是该分类的例子。" }
@@ -631,7 +631,7 @@ formalized_article article8
           | VERB "鼓励" =>
               model root_field encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
-          | PUNCT "、" []
+          | PUNCT "、"
           | VERB "指导" .conj =>
               model root_field guide : ObjectId := ⟨"cn.constitution.art8.guideDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不直接创设指令权限。" }

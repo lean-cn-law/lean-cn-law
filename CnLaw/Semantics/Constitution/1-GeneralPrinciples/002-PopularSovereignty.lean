@@ -202,7 +202,7 @@ formalized_article article2
                     { explanation := "「国家事务」是本款第一项管理对象类别，不自行列举具体事项。"
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
             , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
-        | PUNCT "，" []
+        | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理经济和文化事业
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
           | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
@@ -221,7 +221,7 @@ formalized_article article2
                     { explanation := "「经济和文化事业」是本款第二项管理对象类别，不能读成经济权或文化权已获直接授权。"
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
             , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
-        | PUNCT "，" []
+        | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
           | NOUN  -- AI 层级原文：名词短语｜社会事务

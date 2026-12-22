@@ -128,7 +128,7 @@ formalized_article article3
         | VERB "产生" =>
             model elected : ObjectId := ⟨"cn.constitution.art3.formedByDemocraticElection"⟩ =>
               { explanation := "把人大作为产生的机关、民主选举作为产生方式。" }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜对人民负责
         | ADP "对" =>
             model accountableTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
@@ -143,7 +143,7 @@ formalized_article article3
               ⟨"cn.constitution.art3.accountableToPeople"⟩ =>
                 { explanation := "「负责」表示人民代表大会对人民的宪法责任关系，不是具体追责程序。"
                   scopeFacets := [⟨"关系范围", "责任关系的具体实现方式、法律后果和救济程序另核。"⟩] }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜受人民监督
         | AUX "受" =>
             model supervisedThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
@@ -215,7 +215,7 @@ formalized_article article3
         | VERB "产生" =>
             model formation : ObjectId := ⟨"cn.constitution.art3.formedByCongress"⟩ =>
               { explanation := "表示列名机关由人民代表大会产生，不等同具体任免程序。" }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜对它负责
         | ADP "对" =>
             model responsibilityTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
@@ -227,7 +227,7 @@ formalized_article article3
         | VERB "负责" =>
             model accountability : ObjectId := ⟨"cn.constitution.art3.accountableToCongress"⟩ =>
               { explanation := "表示列名机关对人民代表大会负责，具体追责程序不由本款单独决定。" }
-      | PUNCT "，" []
+      | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜受它监督
         | AUX "受" =>
             model oversightThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
@@ -329,7 +329,7 @@ formalized_article article3
                         ⟨"cn.constitution.art3.localInitiative"⟩ =>
                           { explanation := "「主动性」是要求在中央统一领导下充分发挥的地方面向。"
                             scopeFacets := [⟨"关系范围", "主动性不是脱离中央统一领导或法律的自主权。"⟩] }
-                  | PUNCT "、" []
+                  | PUNCT "、"
                   | NOUN "积极性" .conj =>
                       model root_field localEnthusiasm : ObjectId :=
                         ⟨"cn.constitution.art3.localEnthusiasm"⟩ =>

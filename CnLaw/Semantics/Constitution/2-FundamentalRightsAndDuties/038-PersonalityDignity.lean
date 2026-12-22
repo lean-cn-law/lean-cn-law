@@ -105,7 +105,7 @@ formalized_article article38
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。" }
-        | PUNCT "、" []
+        | PUNCT "、"
         | VERB "诽谤" .conj =>
             model defamation : ObjectId := ⟨"cn.constitution.art38.defamation"⟩ =>
               { explanation := "独立禁止项，不以同时构成侮辱为必要条件。" }

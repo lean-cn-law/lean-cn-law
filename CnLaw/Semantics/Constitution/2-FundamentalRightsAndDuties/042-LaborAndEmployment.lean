@@ -89,7 +89,7 @@ formalized_article article42
             | NOUN "条件" =>
                 model employmentConditions : ObjectId := ⟨"cn.constitution.art42.employmentConditions"⟩ =>
                   { explanation := "就业条件作为国家措施的对象。" }
-        | PUNCT "，" []
+        | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜加强劳动保护
           | VERB "加强" =>
               model strengthen : ObjectId := ⟨"cn.constitution.art42.strengthen"⟩ =>
@@ -101,7 +101,7 @@ formalized_article article42
             | NOUN "保护" =>
                 model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
                   { explanation := "劳动保护，不等同于改善所有工作条件。" }
-        | PUNCT "，" []
+        | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜改善劳动条件
           | VERB "改善" =>
               model improve : ObjectId := ⟨"cn.constitution.art42.improve"⟩ =>
