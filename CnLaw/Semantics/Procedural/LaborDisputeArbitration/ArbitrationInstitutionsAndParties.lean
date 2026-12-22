@@ -472,37 +472,53 @@ theorem art19_odd_tripartite_composition :
   lawyerFullYears : Option Nat
   deriving DecidableEq, Repr
 
-/-- 第20条：委员会设名册，仲裁员须公道正派且满足所主张路径的全部条件（满五年≥5、满三年≥3）。 -/
-@[legal_model] def art20ArbitratorQualified : LegalModel (Art20ArbitratorFacts → FactStatus) :=
+/-- 第20条第1款与第2款并行结果：机构名册义务、所主张路径单项核查与个人四路综合资格（模型输出结构，非条文明列）。 -/
+@[legal_auxiliary "第20条第1款机构名册义务、第2款所主张路径核查与个人四路综合资格并行结果"]
+structure Art20ArbitratorOutcome where
+  commissionRosterDutyMet : FactStatus
+  claimedTrackQualified : FactStatus
+  overallArbitratorQualified : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 第20条：第1款仲裁委员会设名册义务单独判定；第2款保留所主张路径核查，并从同一事实对四项替代资格取析取后与公道正派合取，得出不随申报路径或名册状态变化的个人总资格（满五年≥5、满三年≥3）。 -/
+@[legal_model] def art20ArbitratorQualified : LegalModel (Art20ArbitratorFacts → Art20ArbitratorOutcome) :=
   LegalModel.literal
     art20QualTracks.reading.source
-    "仲裁员任职须以“公道正派”为共同必备前提，并满足四项替代资格条件之一；其中专业工作“满五年”要求完整满5年，律师执业“满三年”要求完整满3年。"
-    "年数输入为已完整届满的整年数（`Option Nat`），缺证时返回未决，不推定不满。"
+    "第20条第1款机构设名册义务与第2款仲裁员个人任职资格分项判定：个人任职须以“公道正派”为共同前提并满足四项替代资格条件之一（满五年按≥5年、满三年按≥3年）；个人总资格基于同一事实对全部四项替代路径取强克林析取并与公道正派合取，不因申报路径切换或委员会是否设名册而翻转，同时保留所主张路径的单项核查结果。"
+    "年数输入为已完整届满的整年数（`Option Nat`），缺证时保持未决，不推定不满；任一替代路径明确成立且公道正派成立时，个人总资格即成立，其余路径事实未决不影响该结论。"
     (methods := [.literal, .systematic])
     (supporting := art20QualTracks.reading.supporting)
     (assumptions := ["“满五年”“满三年”按完整届满整年数（≥ 5 / ≥ 3）判定，精确月日折算在外部事实核定阶段完成。"])
-    (externalFacts := ["仲裁委员会是否设名册、候选人是否公道正派及各资格路径经历与完整满年数。"])
+    (externalFacts := ["仲裁委员会是否设名册、候选人是否公道正派及全部四项资格路径的经历与完整满年数。"])
     (fun f =>
-      let trackOk : FactStatus := match f.track with
-        | .formerJudge => f.wasFormerJudge
-        | .legalResearchOrTeachingIntermediateTitle =>
-          f.legalResearchOrTeaching.and f.intermediateOrAboveTitle
-        | .legalKnowledgeAndHrOrUnionFiveYears =>
-          let yrs : FactStatus := match f.hrOrUnionFullYears with
-            | some y => FactStatus.ofBool (decide (5 ≤ y))
-            | none => .undetermined
-          FactStatus.all [f.hasLegalKnowledge, f.hrOrUnionProfessionalWork, yrs]
-        | .lawyerPracticeThreeYears =>
-          let yrs : FactStatus := match f.lawyerFullYears with
-            | some y => FactStatus.ofBool (decide (3 ≤ y))
-            | none => .undetermined
-          f.practicedAsLawyer.and yrs
-      FactStatus.all [f.commissionMaintainsRoster, f.fairAndUpright, trackOk])
+      let trackFormerJudge : FactStatus := f.wasFormerJudge
+      let trackResearchTitle : FactStatus :=
+        f.legalResearchOrTeaching.and f.intermediateOrAboveTitle
+      let trackHrOrUnion : FactStatus :=
+        let yrs : FactStatus := match f.hrOrUnionFullYears with
+          | some y => FactStatus.ofBool (decide (5 ≤ y))
+          | none => .undetermined
+        FactStatus.all [f.hasLegalKnowledge, f.hrOrUnionProfessionalWork, yrs]
+      let trackLawyer : FactStatus :=
+        let yrs : FactStatus := match f.lawyerFullYears with
+          | some y => FactStatus.ofBool (decide (3 ≤ y))
+          | none => .undetermined
+        f.practicedAsLawyer.and yrs
+      let claimedTrackOk : FactStatus := match f.track with
+        | .formerJudge => trackFormerJudge
+        | .legalResearchOrTeachingIntermediateTitle => trackResearchTitle
+        | .legalKnowledgeAndHrOrUnionFiveYears => trackHrOrUnion
+        | .lawyerPracticeThreeYears => trackLawyer
+      let anyTrackOk : FactStatus :=
+        trackFormerJudge.or (trackResearchTitle.or (trackHrOrUnion.or trackLawyer))
+      { commissionRosterDutyMet := f.commissionMaintainsRoster
+        claimedTrackQualified := f.fairAndUpright.and claimedTrackOk
+        overallArbitratorQualified := f.fairAndUpright.and anyTrackOk })
 
-/-- 第20条全称三态刻画：仲裁员资格在成立与否定两态的完整充要条件（年限缺失且其余无否定时保持未决）。 -/
+/-- 第20条全称三态刻画：独立刻画第1款机构名册义务、所主张路径单项核查及第2款个人四路综合资格在成立与否定两态的完整充要条件（年限缺失且其余无否定时保持未决）。 -/
 theorem art20_arbitrator_iff (f : Art20ArbitratorFacts) :
-    (art20ArbitratorQualified.expected f = .established ↔
-      f.commissionMaintainsRoster = .established ∧
+    (art20ArbitratorQualified.expected f).commissionRosterDutyMet = f.commissionMaintainsRoster ∧
+    ((art20ArbitratorQualified.expected f).claimedTrackQualified = .established ↔
       f.fairAndUpright = .established ∧
       (match f.track with
         | .formerJudge => f.wasFormerJudge = .established
@@ -513,8 +529,7 @@ theorem art20_arbitrator_iff (f : Art20ArbitratorFacts) :
           (∃ y, f.hrOrUnionFullYears = some y ∧ 5 ≤ y)
         | .lawyerPracticeThreeYears =>
           f.practicedAsLawyer = .established ∧ (∃ y, f.lawyerFullYears = some y ∧ 3 ≤ y))) ∧
-    (art20ArbitratorQualified.expected f = .negated ↔
-      f.commissionMaintainsRoster = .negated ∨
+    ((art20ArbitratorQualified.expected f).claimedTrackQualified = .negated ↔
       f.fairAndUpright = .negated ∨
       (match f.track with
         | .formerJudge => f.wasFormerJudge = .negated
@@ -524,84 +539,146 @@ theorem art20_arbitrator_iff (f : Art20ArbitratorFacts) :
           f.hasLegalKnowledge = .negated ∨ f.hrOrUnionProfessionalWork = .negated ∨
           (∃ y, f.hrOrUnionFullYears = some y ∧ y < 5)
         | .lawyerPracticeThreeYears =>
-          f.practicedAsLawyer = .negated ∨ (∃ y, f.lawyerFullYears = some y ∧ y < 3))) := by
+          f.practicedAsLawyer = .negated ∨ (∃ y, f.lawyerFullYears = some y ∧ y < 3))) ∧
+    ((art20ArbitratorQualified.expected f).overallArbitratorQualified = .established ↔
+      f.fairAndUpright = .established ∧
+      (f.wasFormerJudge = .established ∨
+       (f.legalResearchOrTeaching = .established ∧ f.intermediateOrAboveTitle = .established) ∨
+       (f.hasLegalKnowledge = .established ∧ f.hrOrUnionProfessionalWork = .established ∧
+        (∃ y, f.hrOrUnionFullYears = some y ∧ 5 ≤ y)) ∨
+       (f.practicedAsLawyer = .established ∧ (∃ y, f.lawyerFullYears = some y ∧ 3 ≤ y)))) ∧
+    ((art20ArbitratorQualified.expected f).overallArbitratorQualified = .negated ↔
+      f.fairAndUpright = .negated ∨
+      (f.wasFormerJudge = .negated ∧
+       (f.legalResearchOrTeaching = .negated ∨ f.intermediateOrAboveTitle = .negated) ∧
+       (f.hasLegalKnowledge = .negated ∨ f.hrOrUnionProfessionalWork = .negated ∨
+        (∃ y, f.hrOrUnionFullYears = some y ∧ y < 5)) ∧
+       (f.practicedAsLawyer = .negated ∨ (∃ y, f.lawyerFullYears = some y ∧ y < 3)))) := by
   cases f with
   | mk ros fair trk jdg res tit lk hr hry law lawy =>
-    constructor
-    · cases trk with
-      | formerJudge =>
-        simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.all_eq_established_iff,
-          List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-      | legalResearchOrTeachingIntermediateTitle =>
-        simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.all_eq_established_iff,
-          FactStatus.and_eq_established_iff, List.mem_cons, List.not_mem_nil, or_false,
-          forall_eq_or_imp, forall_eq]
-      | legalKnowledgeAndHrOrUnionFiveYears =>
-        cases hry with
-        | none =>
-          simp [art20ArbitratorQualified, LegalModel.literal, FactStatus.all_eq_established_iff]
-        | some y =>
-          by_cases hy : 5 ≤ y <;>
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, FactStatus.ofBool,
-              FactStatus.all_eq_established_iff]
-      | lawyerPracticeThreeYears =>
-        cases lawy with
-        | none =>
-          simp [art20ArbitratorQualified, LegalModel.literal, FactStatus.all_eq_established_iff,
-            FactStatus.and_eq_established_iff]
-        | some y =>
-          by_cases hy : 3 ≤ y <;>
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, FactStatus.ofBool,
-              FactStatus.all_eq_established_iff, FactStatus.and_eq_established_iff]
-    · cases trk with
-      | formerJudge =>
+    have hHryEst :
+        (match hry with
+          | some y => FactStatus.ofBool (decide (5 ≤ y))
+          | none => .undetermined) = .established ↔
+        (∃ y, hry = some y ∧ 5 ≤ y) := by
+      cases hry with
+      | none => simp
+      | some y => by_cases hy : 5 ≤ y <;> simp [hy, FactStatus.ofBool]
+    have hLawyEst :
+        (match lawy with
+          | some y => FactStatus.ofBool (decide (3 ≤ y))
+          | none => .undetermined) = .established ↔
+        (∃ y, lawy = some y ∧ 3 ≤ y) := by
+      cases lawy with
+      | none => simp
+      | some y => by_cases hy : 3 ≤ y <;> simp [hy, FactStatus.ofBool]
+    have hHryNeg :
+        (match hry with
+          | some y => FactStatus.ofBool (decide (5 ≤ y))
+          | none => .undetermined) = .negated ↔
+        (∃ y, hry = some y ∧ y < 5) := by
+      cases hry with
+      | none => simp
+      | some y =>
+        by_cases hy : 5 ≤ y
+        · have hlt : ¬ y < 5 := by omega
+          simp [hy, hlt, FactStatus.ofBool]
+        · have hlt : y < 5 := by omega
+          simp [hy, hlt, FactStatus.ofBool]
+    have hLawyNeg :
+        (match lawy with
+          | some y => FactStatus.ofBool (decide (3 ≤ y))
+          | none => .undetermined) = .negated ↔
+        (∃ y, lawy = some y ∧ y < 3) := by
+      cases lawy with
+      | none => simp
+      | some y =>
+        by_cases hy : 3 ≤ y
+        · have hlt : ¬ y < 3 := by omega
+          simp [hy, hlt, FactStatus.ofBool]
+        · have hlt : y < 3 := by omega
+          simp [hy, hlt, FactStatus.ofBool]
+    refine ⟨rfl, ?_, ?_, ?_, ?_⟩
+    · cases trk <;>
+        simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.and_eq_established_iff,
+          FactStatus.all_eq_established_iff, List.mem_cons, List.not_mem_nil, or_false,
+          forall_eq_or_imp, forall_eq, hHryEst, hLawyEst]
+    · cases trk <;>
         simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.all,
-          factAnd_eq_negated_iff, reduceCtorEq, or_false]
-      | legalResearchOrTeachingIntermediateTitle =>
-        simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.all,
-          factAnd_eq_negated_iff, reduceCtorEq, or_false]
-      | legalKnowledgeAndHrOrUnionFiveYears =>
-        cases hry with
-        | none =>
-          simp [art20ArbitratorQualified, LegalModel.literal, FactStatus.all, factAnd_eq_negated_iff]
-        | some y =>
-          by_cases hy : 5 ≤ y
-          · have hlt : ¬ y < 5 := by omega
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, hlt,
-              FactStatus.ofBool, FactStatus.all, factAnd_eq_negated_iff]
-          · have hlt : y < 5 := by omega
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, hlt,
-              FactStatus.ofBool, FactStatus.all, factAnd_eq_negated_iff]
-      | lawyerPracticeThreeYears =>
-        cases lawy with
-        | none =>
-          simp [art20ArbitratorQualified, LegalModel.literal, FactStatus.all, factAnd_eq_negated_iff]
-        | some y =>
-          by_cases hy : 3 ≤ y
-          · have hlt : ¬ y < 3 := by omega
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, hlt,
-              FactStatus.ofBool, FactStatus.all, factAnd_eq_negated_iff]
-          · have hlt : y < 3 := by omega
-            simp [art20ArbitratorQualified, LegalModel.literal, hy, hlt,
-              FactStatus.ofBool, FactStatus.all, factAnd_eq_negated_iff]
+          factAnd_eq_negated_iff, reduceCtorEq, or_false, hHryNeg, hLawyNeg]
+    · simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.and_eq_established_iff,
+        factOr_eq_established_iff, FactStatus.all_eq_established_iff, List.mem_cons,
+        List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, hHryEst, hLawyEst]
+    · simp only [art20ArbitratorQualified, LegalModel.literal, FactStatus.all,
+        factAnd_eq_negated_iff, FactStatus.or_eq_negated_iff, reduceCtorEq, or_false,
+        hHryNeg, hLawyNeg]
 
-/-- 第20条：满五年（4年否/5年成）与满三年（2年否/3年成）边界严格区分，且欠缺公道正派时即便曾任审判员亦不合格。 -/
+/-- 第20条第2款总资格不变性与单路蕴含：同一候选人的个人总资格不随申报路径 `track` 或第1款机构名册状态变化，且任一所主张路径核查成立时个人总资格必成立。 -/
+theorem art20_overall_invariant_under_track_and_roster
+    (f : Art20ArbitratorFacts) (t1 t2 : ArbitratorQualTrack) (r1 r2 : FactStatus) :
+    (art20ArbitratorQualified.expected
+      { f with track := t1, commissionMaintainsRoster := r1 }).overallArbitratorQualified =
+    (art20ArbitratorQualified.expected
+      { f with track := t2, commissionMaintainsRoster := r2 }).overallArbitratorQualified ∧
+    ((art20ArbitratorQualified.expected f).claimedTrackQualified = .established →
+      (art20ArbitratorQualified.expected f).overallArbitratorQualified = .established) := by
+  refine ⟨rfl, fun h => ?_⟩
+  have hiff := art20_arbitrator_iff f
+  have hClaim := hiff.2.1.mp h
+  apply hiff.2.2.2.1.mpr
+  refine ⟨hClaim.1, ?_⟩
+  cases htrk : f.track with
+  | formerJudge =>
+    rw [htrk] at hClaim
+    exact Or.inl hClaim.2
+  | legalResearchOrTeachingIntermediateTitle =>
+    rw [htrk] at hClaim
+    exact Or.inr (Or.inl hClaim.2)
+  | legalKnowledgeAndHrOrUnionFiveYears =>
+    rw [htrk] at hClaim
+    exact Or.inr (Or.inr (Or.inl hClaim.2))
+  | lawyerPracticeThreeYears =>
+    rw [htrk] at hClaim
+    exact Or.inr (Or.inr (Or.inr hClaim.2))
+
+/-- 第20条边界与分离核验：同一曾任审判员兼执业2年律师的候选人切换申报路径或机构未设名册时个人总资格恒成立；仅律师路径下2年否、3年成、年份不明未决；满5年边界与公道正派门槛严格区分。 -/
 theorem art20_thresholds_and_integrity_gate :
+    let judgeAndTwoYearLawyer (ros : FactStatus) (trk : ArbitratorQualTrack) :
+        Art20ArbitratorFacts :=
+      ⟨ros, .established, trk,
+       .established, .negated, .negated, .negated, .negated, none, .established, some 2⟩
+    let lawyerOnly (yrs : Option Nat) : Art20ArbitratorFacts :=
+      ⟨.established, .established, .lawyerPracticeThreeYears,
+       .negated, .negated, .negated, .negated, .negated, none, .established, yrs⟩
+    art20ArbitratorQualified.expected (judgeAndTwoYearLawyer .established .formerJudge) =
+      ⟨.established, .established, .established⟩ ∧
+    art20ArbitratorQualified.expected
+      (judgeAndTwoYearLawyer .established .lawyerPracticeThreeYears) =
+      ⟨.established, .negated, .established⟩ ∧
+    art20ArbitratorQualified.expected (judgeAndTwoYearLawyer .negated .formerJudge) =
+      ⟨.negated, .established, .established⟩ ∧
+    art20ArbitratorQualified.expected (lawyerOnly (some 2)) =
+      ⟨.established, .negated, .negated⟩ ∧
+    art20ArbitratorQualified.expected (lawyerOnly (some 3)) =
+      ⟨.established, .established, .established⟩ ∧
+    art20ArbitratorQualified.expected (lawyerOnly none) =
+      ⟨.established, .undetermined, .undetermined⟩ ∧
     art20ArbitratorQualified.expected
       ⟨.established, .established, .legalKnowledgeAndHrOrUnionFiveYears,
-       .negated, .negated, .negated, .established, .established, some 4, .negated, none⟩ = .negated ∧
+       .negated, .negated, .negated, .established, .established, some 4, .negated, none⟩ =
+      ⟨.established, .negated, .negated⟩ ∧
     art20ArbitratorQualified.expected
       ⟨.established, .established, .legalKnowledgeAndHrOrUnionFiveYears,
-       .negated, .negated, .negated, .established, .established, some 5, .negated, none⟩ = .established ∧
+       .negated, .negated, .negated, .established, .established, some 5, .negated, none⟩ =
+      ⟨.established, .established, .established⟩ ∧
     art20ArbitratorQualified.expected
-      ⟨.established, .established, .lawyerPracticeThreeYears,
-       .negated, .negated, .negated, .negated, .negated, none, .established, some 2⟩ = .negated ∧
-    art20ArbitratorQualified.expected
-      ⟨.established, .established, .lawyerPracticeThreeYears,
-       .negated, .negated, .negated, .negated, .negated, none, .established, some 3⟩ = .established ∧
+      ⟨.established, .established, .legalKnowledgeAndHrOrUnionFiveYears,
+       .negated, .negated, .negated, .established, .established, none, .negated, none⟩ =
+      ⟨.established, .undetermined, .undetermined⟩ ∧
     art20ArbitratorQualified.expected
       ⟨.established, .negated, .formerJudge,
-       .established, .negated, .negated, .negated, .negated, none, .negated, none⟩ = .negated := by
+       .established, .negated, .negated, .negated, .negated, none, .negated, none⟩ =
+      ⟨.established, .negated, .negated⟩ := by
   decide
 
 /-! ## 第21条：地域管辖与双向分别申请时的履行地优先 -/

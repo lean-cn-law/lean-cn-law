@@ -165,6 +165,12 @@
     "law_id": "cn_09_007",
     "article": "20",
     "module": "CnLaw.Semantics.Procedural.LaborDisputeArbitration.ArbitrationInstitutionsAndParties",
+    "theorem": "CnLaw.Semantics.Procedural.LaborDisputeArbitration.ArbitrationInstitutionsAndParties.art20_overall_invariant_under_track_and_roster"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "20",
+    "module": "CnLaw.Semantics.Procedural.LaborDisputeArbitration.ArbitrationInstitutionsAndParties",
     "theorem": "CnLaw.Semantics.Procedural.LaborDisputeArbitration.ArbitrationInstitutionsAndParties.art20_thresholds_and_integrity_gate"
   },
   {
