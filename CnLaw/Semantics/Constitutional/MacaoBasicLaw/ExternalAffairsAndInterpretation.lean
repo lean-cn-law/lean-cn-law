@@ -414,18 +414,26 @@ theorem art142_unrecognized_state_restricted_to_ngo (f : Art142MissionFacts) (c 
 
 /-! ## 第 143 条：基本法解释权、终审法院强制提请释法与此前判决不受影响 -/
 
-/-- 第 143 条基本法解释程序与效力核定事实。 -/
+/-- 第 143 条基本法解释程序与效力核定事实。
+- `beforeFinalUnappealableJudgment`：当前是否仍处于作出不可上诉终局判决之前（仅刻画当前是否仍有判决前待行提请窗口）；
+- `cfaReferredBeforeFinalJudgment`：终审法院是否已在作出不可上诉终局判决前按时提请全国人大常委会释法；
+- `cfaBelatedReferralAfterFinalJudgment`：终审法院是否在作出终局判决后才补行提请（事后补提不得冒作判决前及时履责）。 -/
 @[legal_model] structure Art143InterpretationFacts where
   isAutonomyClause : FactStatus
   isCentralAffairsOrCentralSarClause : FactStatus
   interpretationAffectsJudgment : FactStatus
   beforeFinalUnappealableJudgment : FactStatus
-  cfaReferredToNpcsc : FactStatus
+  cfaReferredBeforeFinalJudgment : FactStatus
+  cfaBelatedReferralAfterFinalJudgment : FactStatus
   npcscConsultedBasicLawCommittee : FactStatus
   judgmentRenderedBeforeNpcscInterp : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 143 条评估结果：终审法院是否负有强制提请释法义务、提请程序是否合规、常委会释法是否经征询基本法委员会、以及此前判决是否受新释法影响。 -/
+/-- 第 143 条评估结果：
+- `mandatoryCfaReferralTriggered`：当前阶段是否仍处于终局判决前的强制提请触发窗口；
+- `referralCompliance`：历史上满足实体提请条件时，终审法院是否已在终局判决前按时履责提请（与当前是否已作终局判决分立；判决后未提请或仅事后补提均为 `.negated`，是否按时提请缺证为 `.undetermined`）；
+- `npcscProcedureCompliant`：常委会释法前是否征询澳门基本法委员会；
+- `priorJudgmentAffected`：此前作出的判决是否受随后释法影响。 -/
 @[legal_model] structure Art143Outcome where
   mandatoryCfaReferralTriggered : FactStatus
   referralCompliance : FactStatus
@@ -441,15 +449,15 @@ theorem art142_unrecognized_state_restricted_to_ngo (f : Art142MissionFacts) (c 
   LegalModel.literal
     (macaoBasicLawFamily.source .enacted1993 (.ordinary 143) "3" "澳门特别行政区法院在审理案件时对本法的其他条款也可解释。但如澳门特别行政区法院在审理案件时需要对本法关于中央人民政府管理的事务或中央和澳门特别行政区关系的条款进行解释，而该条款的解释又影响到案件的判决，在对该案件作出不可上诉的终局判决前，应由澳门特别行政区终审法院提请全国人民代表大会常务委员会对有关条款作出解释。如全国人民代表大会常务委员会作出解释，澳门特别行政区法院在引用该条款时，应以全国人民代表大会常务委员会的解释为准。但在此以前作出的判决不受影响。")
     "第143条建立“常委会最终解释权 + 澳门法院自治条款自行解释 + 终审法院涉中央/中央与特区关系条款且影响判决之终局前强制提请 + 此前判决不受影响 + 释法前征询基本法委员会”完整架构。"
-    "对已满足提请条件却未提请即作终局判决者，referralCompliance 为 .negated。"
+    "区分当前阶段触发（`mandatoryCfaReferralTriggered` 须仍处终局判决前）与历史履责合规（`referralCompliance` 仅按实体三要件与终局前是否按时提请判断）：满足实体提请条件而未在终局判决前提请者，即使终局判决已作或事后补提，其 `referralCompliance` 仍为 `.negated`；此前判决不受随后释法影响亦不补救漏提请。"
     (fun f =>
-      let trigger := FactStatus.all [
+      let substantivelyRequired := FactStatus.all [
         FactStatus.not f.isAutonomyClause,
         f.isCentralAffairsOrCentralSarClause,
-        f.interpretationAffectsJudgment,
-        f.beforeFinalUnappealableJudgment
+        f.interpretationAffectsJudgment
       ]
-      let refOk := whenStatus trigger f.cfaReferredToNpcsc .established
+      let trigger := FactStatus.and substantivelyRequired f.beforeFinalUnappealableJudgment
+      let refOk := whenStatus substantivelyRequired f.cfaReferredBeforeFinalJudgment .established
       let priorAffected := whenStatus f.judgmentRenderedBeforeNpcscInterp .negated .undetermined
       { mandatoryCfaReferralTriggered := trigger
         referralCompliance := refOk
@@ -464,30 +472,63 @@ theorem art142_unrecognized_state_restricted_to_ngo (f : Art142MissionFacts) (c 
         "第143条第4款规定释法前必征询基本法委员会。"
     ])
 
+/-- 第 143 条终局前后强制提请、事后漏提/补提与此前判决不受影响核心边界定理：
+1. 终局判决前满足实体条件且未提请时，当前触发确立且履责合规否定；
+2. 固定终局判决已作（`beforeFinalUnappealableJudgment = .negated`）且满足实体三要件时，当前触发为 `.negated`，
+   而 `referralCompliance` 对“判决前及时提请”“判决前未提请”“是否及时提请缺证”“判决后补提（判决前未提）”四情形
+   分别精确输出 `.established`、`.negated`、`.undetermined`、`.negated`（补提不得冒作及时，此前判决不受影响亦不补救漏提请）。 -/
 theorem art143_mandatory_referral_and_prior_judgment_protection :
+    -- 判决前未提请
     (art143BasicLawInterpretation.expected
-      ⟨.negated, .established, .established, .established, .negated, .established, .established⟩).mandatoryCfaReferralTriggered = .established ∧
+      ⟨.negated, .established, .established, .established, .negated, .negated, .established, .established⟩).mandatoryCfaReferralTriggered = .established ∧
     (art143BasicLawInterpretation.expected
-      ⟨.negated, .established, .established, .established, .negated, .established, .established⟩).referralCompliance = .negated ∧
+      ⟨.negated, .established, .established, .established, .negated, .negated, .established, .established⟩).referralCompliance = .negated ∧
+    -- 固定终局已作：判决前及时提请 → 触发否、履责是
     (art143BasicLawInterpretation.expected
-      ⟨.negated, .established, .established, .established, .established, .established, .established⟩).priorJudgmentAffected = .negated ∧
+      ⟨.negated, .established, .established, .negated, .established, .negated, .established, .established⟩).mandatoryCfaReferralTriggered = .negated ∧
     (art143BasicLawInterpretation.expected
-      ⟨.established, .negated, .established, .established, .negated, .established, .negated⟩).mandatoryCfaReferralTriggered = .negated := by
+      ⟨.negated, .established, .established, .negated, .established, .negated, .established, .established⟩).referralCompliance = .established ∧
+    -- 固定终局已作：从未提请 → 触发否、履责否（此前判决不受影响亦不补救漏提请）
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .established, .established, .negated, .negated, .negated, .established, .established⟩).mandatoryCfaReferralTriggered = .negated ∧
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .established, .established, .negated, .negated, .negated, .established, .established⟩).referralCompliance = .negated ∧
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .established, .established, .negated, .negated, .negated, .established, .established⟩).priorJudgmentAffected = .negated ∧
+    -- 固定终局已作：是否及时提请缺证 → 触发否、履责待
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .established, .established, .negated, .undetermined, .negated, .established, .established⟩).referralCompliance = .undetermined ∧
+    -- 固定终局已作：判决后补提（判决前未提）→ 补提不得冒作及时，履责仍否
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .established, .established, .negated, .negated, .established, .established, .established⟩).referralCompliance = .negated ∧
+    -- 自治条款无需提请
+    (art143BasicLawInterpretation.expected
+      ⟨.established, .negated, .established, .established, .negated, .negated, .established, .negated⟩).mandatoryCfaReferralTriggered = .negated ∧
+    (art143BasicLawInterpretation.expected
+      ⟨.established, .negated, .established, .established, .negated, .negated, .established, .negated⟩).referralCompliance = .established := by
   decide
 
-/-- 第 143 条四输出全称刻画与三态未决传播定理（锁定强制提请触发、提请合规、常委会征询与此前判决不受影响四组件）。 -/
+/-- 第 143 条四输出全称刻画与三态未决传播定理（严格分离当前阶段触发 `mandatoryCfaReferralTriggered` 与历史按时履责 `referralCompliance`，
+并证明无论 `beforeFinalUnappealableJudgment` 与 `cfaBelatedReferralAfterFinalJudgment` 取何值，实体应提请而终局前未提请者履责必否定）。 -/
 theorem art143_full_outcome_universal (f : Art143InterpretationFacts) :
     let out := art143BasicLawInterpretation.expected f
-    let trig := FactStatus.all [FactStatus.not f.isAutonomyClause, f.isCentralAffairsOrCentralSarClause,
-      f.interpretationAffectsJudgment, f.beforeFinalUnappealableJudgment]
+    let substReq := FactStatus.all [FactStatus.not f.isAutonomyClause,
+      f.isCentralAffairsOrCentralSarClause, f.interpretationAffectsJudgment]
+    let trig := FactStatus.and substReq f.beforeFinalUnappealableJudgment
     out.mandatoryCfaReferralTriggered = trig ∧
-    out.referralCompliance = whenStatus trig f.cfaReferredToNpcsc .established ∧
+    out.referralCompliance = whenStatus substReq f.cfaReferredBeforeFinalJudgment .established ∧
     out.npcscProcedureCompliant = f.npcscConsultedBasicLawCommittee ∧
     out.priorJudgmentAffected = whenStatus f.judgmentRenderedBeforeNpcscInterp .negated .undetermined ∧
     (art143BasicLawInterpretation.expected
-      ⟨.negated, .undetermined, .established, .established, f.cfaReferredToNpcsc, .undetermined, .undetermined⟩) =
+      ⟨.negated, .established, .established, f.beforeFinalUnappealableJudgment,
+        f.cfaReferredBeforeFinalJudgment, f.cfaBelatedReferralAfterFinalJudgment,
+        f.npcscConsultedBasicLawCommittee, f.judgmentRenderedBeforeNpcscInterp⟩).referralCompliance =
+      f.cfaReferredBeforeFinalJudgment ∧
+    (art143BasicLawInterpretation.expected
+      ⟨.negated, .undetermined, .established, .established, f.cfaReferredBeforeFinalJudgment,
+        f.cfaBelatedReferralAfterFinalJudgment, .undetermined, .undetermined⟩) =
       ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl⟩
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-! ## 第 144 条：基本法修改权、三类提案主体、澳门特区三重同意门槛与基本方针政策红线 -/
 
