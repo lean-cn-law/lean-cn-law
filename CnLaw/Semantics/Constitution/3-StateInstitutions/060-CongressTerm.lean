@@ -118,9 +118,8 @@ formalized_article article60
                     model nextCongress := powerOrgans.npc =>
                       { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
-                  use_term composition.deputyTerm =>
-                    model deputy := composition.deputy =>
-                      { explanation := "沿用第五十九条的代表身份。" }
+                  use_term composition.deputyTerm as deputy =>
+                    { explanation := "沿用第五十九条的代表身份。" }
           | PART "的",
             { explanation := "限定选举对象。", value := .term ordinary.deputy }
         | NOUN "选举" =>
@@ -338,9 +337,8 @@ formalized_article article60
                     model nextCongress := powerOrgans.npc =>
                       { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
-                  use_term composition.deputyTerm =>
-                    model deputy := composition.deputy =>
-                      { explanation := "沿用第五十九条的代表身份。" }
+                  use_term composition.deputyTerm as deputy =>
+                    { explanation := "沿用第五十九条的代表身份。" }
           | PART "的",
             { explanation := "限定选举对象。", value := .term recovery.deputy }
         | NOUN "选举" =>

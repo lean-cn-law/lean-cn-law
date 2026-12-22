@@ -73,9 +73,8 @@ formalized_article article64
                   model deputyBody := powerOrgans.npc =>
                     { explanation := "全国人大本身；不等同常委会。" }
               | NOUN "代表" =>
-                use_term composition.deputyTerm =>
-                  model proposingDeputy := composition.deputy =>
-                    { explanation := "全国人大代表；人数由同案证据核定。" }
+                use_term composition.deputyTerm as proposingDeputy =>
+                  { explanation := "全国人大代表；人数由同案证据核定。" }
       | VERB "提议" =>
         model propose : ObjectId := ⟨"cn.constitution.art64.proposeAmendment"⟩ =>
           { explanation := "核同一修宪事项的实际提议，不等于已经通过。" }
@@ -119,9 +118,8 @@ formalized_article article64
                 model allDeputies : ScopeQuantifier := .universal =>
                   { explanation := "所有代表，不是到会代表或投票代表。" }
               | NOUN "代表" =>
-                use_term composition.deputyTerm =>
-                  model voteDeputy := composition.deputy =>
-                    { explanation := "全国人大代表；人数由同案证据核定。" }
+                use_term composition.deputyTerm as voteDeputy =>
+                  { explanation := "全国人大代表；人数由同案证据核定。" }
             | PART "的",
               { explanation := "明确表决门槛的分母。", value := .term amendment.allDeputies }
           -- AI 层级原文：名词短语｜三分之二以上的多数
@@ -194,9 +192,8 @@ formalized_article article64
                 model allDeputies : ScopeQuantifier := .universal =>
                   { explanation := "所有代表，不是到会代表或投票代表。" }
               | NOUN "代表" =>
-                use_term composition.deputyTerm =>
-                  model voteDeputy := composition.deputy =>
-                    { explanation := "全国人大代表；人数由同案证据核定。" }
+                use_term composition.deputyTerm as voteDeputy =>
+                  { explanation := "全国人大代表；人数由同案证据核定。" }
             | PART "的",
               { explanation := "明确表决门槛的分母。", value := .term ordinaryMotion.allDeputies }
           | NUM "过半数" =>

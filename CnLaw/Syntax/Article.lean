@@ -3420,6 +3420,23 @@ private partial def containsVersionedNode (stx : Syntax) : Bool :=
     stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
     stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
 
+/-- Only the path to this word determines whether the sentence's full edition
+scope is valid. A window on a sibling does not shorten it. Unknown or opaque
+branches cannot certify a stable export. -/
+private partial def stableWordExport (key : Name) (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $_dep:ident]? export_term $id:ident
+      $[condition_input%$_input]? => $_render:term) => id.getId == key
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
+    window.isNone && children.any (stableWordExport key)
+  | _ => false
+
+private def exportedWordDeclaration (mapping : Name) (word : NamedModelWord)
+    (exported : TSyntax `ident) (scope : TSyntax `term) : MacroM (TSyntax `command) := do
+  let id := modelExportName (mkIdentFrom exported (termExportName mapping exported.getId))
+  `(@[legal_auxiliary "AI: typed model of the exported word"]
+    def $id := (⟨$(word.bound), $scope⟩ : Terminology.ExportedModel _))
+
 -- A changed descendant does not make its direct parent optional. Require a
 -- stable printed child so a phrase made entirely of optional words cannot
 -- supply a shared relation in editions where it has no text.
@@ -5124,6 +5141,9 @@ macro_rules
             commands := commands.push (← `(
               @[formalized_node_payload, legal_auxiliary "AI: typed payload of the retained source node"]
               def $bound : $nodeType := $nodeValue))
+            if let some exported := word.exportedTerm then
+              if children.any (stableWordExport exported.getId) then
+                commands := commands.push (← exportedWordDeclaration mapping.getId word exported termScope)
             if let some anchor := word.anchor then
               let atNode := mkIdentFrom bound (bound.getId.appendAfter "AtNode")
               let read ← if inlineModel then `(ClauseTree.localValueAt) else `(ClauseTree.boundValueAt)
@@ -5325,9 +5345,7 @@ macro_rules
       for word in words do
         let some exported := word.exportedTerm | continue
         let some termScope := termScope | continue
-        let exportedModel := modelExportName (mkIdentFrom exported (termExportName mapping.getId exported.getId))
-        let declaration ← `(@[legal_auxiliary "AI: typed model of the exported word"]
-          def $exportedModel := (⟨$(word.bound), $termScope⟩ : Terminology.ExportedModel _))
+        let declaration ← exportedWordDeclaration mapping.getId word exported termScope
         if boundWords.contains word.name.getId then
           commands := commands.push declaration
         else

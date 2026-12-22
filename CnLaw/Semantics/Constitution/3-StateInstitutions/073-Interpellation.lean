@@ -35,9 +35,8 @@ formalized_article article73
                 model deputyBody := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。" }
           | NOUN "代表" =>
-              use_term composition.deputyTerm =>
-                model deputy := composition.deputy =>
-                  { explanation := "沿用第五十九条的全国人大代表。" }
+              use_term composition.deputyTerm as deputy =>
+                { explanation := "沿用第五十九条的全国人大代表。" }
         -- AI 层级原文：介词短语·修饰｜在全国人民代表大会开会期间
         | ADP .adjunction
           | ADP "在",

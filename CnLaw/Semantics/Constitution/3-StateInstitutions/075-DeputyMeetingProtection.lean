@@ -32,9 +32,8 @@ formalized_article article75
               model holderCongress := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
-            use_term composition.deputyTerm =>
-              model holderDeputy := composition.deputy =>
-                { explanation := "沿用第五十九条的全国人大代表。" }
+            use_term composition.deputyTerm as holderDeputy =>
+              { explanation := "沿用第五十九条的全国人大代表。" }
       -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
       | NOUN
         -- AI 层级原文：介词短语·修饰｜在全国人民代表大会各种会议上的

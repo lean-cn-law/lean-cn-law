@@ -30,9 +30,8 @@ formalized_article article72
               model deputyBody := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
-            use_term composition.deputyTerm =>
-              model deputy := composition.deputy =>
-                { explanation := "沿用第五十九条的全国人大代表。" }
+            use_term composition.deputyTerm as deputy =>
+              { explanation := "沿用第五十九条的全国人大代表。" }
       | CCONJ "和",
         { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会组成人员

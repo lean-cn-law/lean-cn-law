@@ -30,9 +30,8 @@ formalized_article article76
             model statusCongress := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
-          use_term composition.deputyTerm =>
-            model statusDeputy := composition.deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as statusDeputy =>
+            { explanation := "沿用第五十九条的全国人大代表。" }
     -- AI 层级原文：动词短语｜必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施
     | VERB
       | ADV "必须" =>
@@ -163,9 +162,8 @@ formalized_article article76
             model contactCongress := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
-          use_term composition.deputyTerm =>
-            model contactDeputy := composition.deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as contactDeputy =>
+            { explanation := "沿用第五十九条的全国人大代表。" }
     -- AI 层级原文：动词短语｜应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务
     | VERB
       | ADV "应当" =>

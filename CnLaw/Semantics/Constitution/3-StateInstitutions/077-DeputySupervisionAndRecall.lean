@@ -30,9 +30,8 @@ formalized_article article77
             model statusCongress := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
-          use_term composition.deputyTerm =>
-            model statusDeputy := composition.deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as statusDeputy =>
+            { explanation := "沿用第五十九条的全国人大代表。" }
     -- AI 层级原文：动词短语｜受原选举单位的监督
     | VERB
       | VERB "受",
@@ -99,9 +98,8 @@ formalized_article article77
           | PART "的",
               { explanation := "限定罢免所针对的代表。", value := .term recallPower.elect }
         | NOUN "代表" =>
-            use_term composition.deputyTerm =>
-              model deputy := composition.deputy =>
-                { explanation := "同一代表身份。" }
+            use_term composition.deputyTerm as deputy =>
+              { explanation := "同一代表身份。" }
       , { formalization := fun node =>
           model root_field authority : (NKind × ObjectId × ObjectId × ObjectId) :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>

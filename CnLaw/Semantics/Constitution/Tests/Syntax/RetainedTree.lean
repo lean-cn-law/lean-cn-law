@@ -475,3 +475,25 @@ formalized_article differentPositions retained_from .amended2004 in family with_
       articleSentenceIndex.find? ref (.ordinary 4) "档案文字。"
 
 end ResolvedPrintedLocations
+
+namespace StableTermScope
+
+-- An optional ancestor limits B. A is present even when its sibling disappears.
+formalized_article scopeExample retained_from .amended2004 where
+  | S groups source 4 "1" ({ conclusion := "测试", scopeNote := "词的版次", value := some () })
+    | NOUN
+      | NOUN "A" export_term stableTerm =>
+          model _stableKey : Nat := 1 => { explanation := "全期。" }
+      | NOUN .adjunction retained_from .amended2018
+        | NOUN "B" export_term lateTerm =>
+            model _lateKey : Nat := 2 => { explanation := "后期。" }
+
+example : groups.stableTerm.exportedModel.value = 1 := rfl
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let late := ``groups.lateTerm
+  if env.contains (late.str "exportedModel") then
+    throwError "an optional ancestor cannot supply an all-edition term model"
+
+end StableTermScope

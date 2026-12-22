@@ -117,9 +117,8 @@ formalized_article article61
                   model congress := powerOrgans.npc =>
                     { explanation := "本条所称全国人民代表大会。" }
             | NOUN "代表" =>
-                use_term composition.deputyTerm =>
-                  model deputy := composition.deputy =>
-                    { explanation := "全国人大代表。" }
+                use_term composition.deputyTerm as deputy =>
+                  { explanation := "全国人大代表。" }
         | VERB "提议" =>
             model proposal : ObjectId := ⟨"cn.constitution.art61.proposal"⟩ =>
               { explanation := "对象是本次临时会议。" }

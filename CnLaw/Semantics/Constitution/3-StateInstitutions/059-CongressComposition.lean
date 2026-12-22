@@ -129,9 +129,8 @@ formalized_article article59
           | PART "的",
             { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
         | NOUN "代表" =>
-            use_term composition.deputyTerm =>
-              model deputy := composition.deputy =>
-                { explanation := "本条所称全国人大代表。" }
+            use_term composition.deputyTerm as deputy =>
+              { explanation := "本条所称全国人大代表。" }
       , { formalization := fun node =>
           model root_field standard :
             (NKind × CnLaw.LegalModel.ScopeQuantifier × ObjectId × ObjectId × ObjectId) :=
@@ -155,9 +154,8 @@ formalized_article article59
                 model congress := powerOrgans.npc =>
                   { explanation := "复用第二条的全国人大。" }
           | NOUN "代表" =>
-              use_term composition.deputyTerm =>
-                model deputy := composition.deputy =>
-                  { explanation := "本条所称全国人大代表。" }
+              use_term composition.deputyTerm as deputy =>
+                { explanation := "本条所称全国人大代表。" }
         | PART "的",
           { explanation := "全国人大代表限定选举。", value := .term presiding.deputy }
       | NOUN "选举" export_term electionTerm =>

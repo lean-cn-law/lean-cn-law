@@ -28,9 +28,8 @@ formalized_article article74
             model deputyBody := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
-          use_term composition.deputyTerm =>
-            model deputy := composition.deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as deputy =>
+            { explanation := "沿用第五十九条的全国人大代表。" }
     | PUNCT "，"
     -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会会议主席团许可
     | ADP .adjunction
