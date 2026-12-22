@@ -1,20 +1,19 @@
-## 证券投资者保护与纠纷救济
+## 投资者保护中的拒售、举证与代表诉讼
 
-模块 `CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.ProtectionRemedies`，命名空间 `CnLaw.Semantics.SecuritiesInvestor.ProtectionRemedies`。
+模块 `CnLaw.Semantics.CivilCommercial.SecuritiesInvestorProtection.DisputeRemedies`，命名空间 `CnLaw.Semantics.SecuritiesInvestorProtection.DisputeRemedies`。
 
-[《中华人民共和国证券法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=69345)（cn_03_013）于2019-12-28修订公布，2020-03-01施行。所引[证监会第六章原文](https://www.csrc.gov.cn/fujian/c105584/c1288028/content.shtml)与固定镜像 `lexifina/china-law@8cfb75cf/法律/证券法` 一致。2026-12-19检索未见2026-08-28后通过的修废决定。[2026-11-06修改十五部法律的决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)不涉及本法。
+[《中华人民共和国证券法》第六章](https://www.csrc.gov.cn/fujian/c105584/c1288028/content.shtml)（`cn_03_013`）所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/证券法` 一致。[证监会法规库](https://neris.csrc.gov.cn/falvfagui/rdqsHeader/mainbody?navbarId=1&secFutrsLawId=0fc431a2a10b47909beef058f6ac3335)列为现行有效，2019-12-28 修订公布，2020-03-01 施行。2026-12-19 检索未见 2026-08-28 后通过的新修订或废止决定。
 
-普通投资者与证券公司发生证券业务纠纷，即使尚未请求调解，公司也已负有举证义务。下表把义务、权限与实际履行分开，只核各款所列问题。
-
-| 条款 | 条件与边界 | 证明 |
+| 条款 | 适用条件与结果 | 定理 |
 | --- | --- | --- |
-| 第88条第2款 | 在购买证券或接受服务时，拒绝提供信息或未按明示要求提供信息，任一成立即触发证券公司告知后果及按规定拒绝销售、提供服务的义务。两项均否才否定这一触发条件。 | `investor_refusal_duties` |
-| 第89条第2款 | 普通投资者纠纷触发证券公司的举证义务。须证明行为合规及不存在误导、欺诈等情形。任一项确定不能证明即触发相应赔偿责任。合规已证明而另一项待审，赔偿仍待定。 | `investor_burden_scope`、`investor_proof_failure` |
-| 第90条第3款 | 公开征集股东权利时，直接有偿或变相有偿均触犯禁令。无需先确认征集人资格。未触犯本款不能推出征集合法。 | `investor_solicitation_ban` |
-| 第92条第3款 | 债券发行人未按期兑付本息，受托管理人可接受委托。以自己名义代表持有人提起或参加程序还须有相应委托。部分持有人即可。仅有民事诉讼委托不及清算。 | `investor_trustee_authority`、`investor_partial_mandate` |
-| 第94条第1款后句 | 沿用第89条的当事人与纠纷事实。证券业务性质和普通投资者的调解请求均成立才触发不得拒绝。未请求不消除举证义务。 | `investor_mediation_scope`、`investor_mediation_request`、`investor_dispute_routes` |
-| 第95条第3款 | 投资者保护机构启动时按有效委托的投资者去重计数。“以上”含本数，49人不足，50、51人达标。人数缺失时启动待定。个人进入登记范围还须经证券登记结算机构确认且未明确退出。即使人数待核，已有效退出者也排除在外。 | `investor_initial_cutoff`、`investor_representative_scope`、`investor_unknown_count`、`investor_registration_limits`、`investor_fifty_boundary` |
+| 88(2) | 购买证券或接受服务时，投资者拒绝提供信息或以其他方式未按证券公司明示要求提供信息，任一已确认即触发告知后果和按规定拒售或拒绝服务的共同义务。只查触发，未查履行。 | `securities_refusal_status` |
+| 89(2) | 普通投资者与证券公司发生纠纷，证券公司即负举证义务。行为合规及不存在误导、欺诈等情形须一并证明。任一项已认定不能证明即触发相应赔偿。仅证明合规、另一项待核时赔偿待核。 | `securities_proof_burden`、`securities_proof_failure` |
+| 90(3) | 公开征集股东权利，直接或变相有偿任一成立即触及禁令。两者均排除才否定该项。未判断损失或赔偿。 | `securities_solicitation_status` |
+| 92(3) | 发行人未按期兑付债券本息时，债券受托管理人可以接受全部或部分持有人的委托。以自己名义代表相应持有人提起或参加民事诉讼或清算程序，还查该范围的委托是否已接受。接受情况未明时，代表条件待核。 | `securities_trustee_acceptance`、`securities_trustee_representation`、`securities_partial_mandate_pending` |
+| 94(1) 后句 | 在第 89 条所查双方发生纠纷的基础上，还须属于证券业务纠纷且普通投资者请求调解，证券公司才受本句不得拒绝的约束。尚无请求时举证义务仍在。 | `securities_mediation_status`、`securities_proof_without_request` |
+| 95(3) | 投资者保护机构首次参加诉讼，按有效委托的投资者去重计数。“以上”含本数，49 名不足，50、51 名达到。人数单列，主体或程序未核实仍不能判定机构能否代表。 | `securities_initial_threshold`、`securities_initial_authority`、`securities_fifty_boundary` |
+| 95(3) | 代登记还须证券登记结算机构确认权利人，且该人没有明确退出。适用范围已确认时，人数缺失仍可因明确退出或明确未获确认排除该人，其余待核。个人退出不改首次人数判断。 | `securities_registration_status`、`securities_missing_count`、`securities_individual_exit` |
 
-每次核对同一事项。适用主体、材料一致性和程序前提由外部核定，相关范围检查未通过时返回未定。第90条直接查行为。其余事实分为成立、否定、待定。否定仅限所查条件，不推断免责、赔偿额或实际登记。
+身份、程序、证明评价和个案事实由外部核定。主体或场景不符、未明或有冲突时，输入范围待核，个案结论未定。范围内仅否定所查依据，不推断免责。第 92 条按所查委托分别输入，部分委托不能证明已获全体委托。
 
-[最高法关于证券纠纷代表人诉讼的规定](https://www.court.gov.cn/zixun/xiangqing/245501.html)（2020-07-31施行）第32、34至36条说明如何核实第95条输入。按公告期间的特别授权计数，退出是否有效另核。诉中退出使授权人数降至50人以下不影响已取得的代表人资格。模型不把剩余人数传作启动人数，不计算退出期限或裁断资格存续。
+第 95 条的程序背景见[最高人民法院关于证券纠纷代表人诉讼若干问题的规定](https://www.court.gov.cn/zixun/xiangqing/245501.html)第 32、34、36 条（第 42 条规定自 2020-07-31 施行）。公告期间的有效特别授权及退出声明效力由外部核定。已依法视为同意与退出事实尚未核清须分开输入。模型不计算退出期限，也不把诉中授权人数降至 50 名以下当作重新审查首次资格的事实。
