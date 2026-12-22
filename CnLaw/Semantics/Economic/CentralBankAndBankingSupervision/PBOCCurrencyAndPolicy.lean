@@ -108,16 +108,22 @@ theorem art17_unit_conversion_exact (y j f : Nat) :
    fun occurs => (currencyProhibitions.expected.map occurs).foldr FactStatus.or .negated⟩
 
 theorem art19_prohibition_iff (occurs : CurrencyProhibition → FactStatus) :
-    currencyConductBarred.expected occurs = .established ↔
-      ∃ c : CurrencyProhibition, occurs c = .established := by
-  have hdisj (x y : FactStatus) :
-      x.or y = .established ↔ x = .established ∨ y = .established := by
-    cases x <;> cases y <;> decide
-  simp [currencyConductBarred, currencyProhibitions, hdisj]
+    (currencyConductBarred.expected occurs = .established ↔
+      ∃ c : CurrencyProhibition, occurs c = .established) ∧
+    (currencyConductBarred.expected occurs = .negated ↔
+      ∀ c : CurrencyProhibition, occurs c = .negated) := by
   constructor
-  · rintro (h | h | h | h | h) <;> exact ⟨_, h⟩
-  · rintro ⟨c, hc⟩
-    cases c <;> simp [hc]
+  · simp [currencyConductBarred, currencyProhibitions, FactStatus.or_eq_established_iff]
+    constructor
+    · rintro (h | h | h | h | h) <;> exact ⟨_, h⟩
+    · rintro ⟨c, hc⟩
+      cases c <;> simp [hc]
+  · simp [currencyConductBarred, currencyProhibitions, FactStatus.or_eq_negated_iff]
+    constructor
+    · rintro ⟨h1, h2, h3, h4, h5⟩ c
+      cases c <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _, h _, h _⟩
 
 /-- 第 21 条：残缺、污损人民币的依规兑换及央行专责收回、销毁规则。 -/
 @[legal_model] def damagedRmbHandling :
@@ -274,9 +280,12 @@ inductive SovereignBondChannel where
      FactStatus.all [actingAsMofAgent, toFinancialInstitutions, organizeOrRedeem]⟩
 
 theorem art25_agency_requires_all_three (a f o : FactStatus) :
-    fiscalBondAgency.expected a f o = .established ↔
-      a = .established ∧ f = .established ∧ o = .established := by
-  simp [fiscalBondAgency, FactStatus.all, FactStatus.and_eq_established_iff]
+    (fiscalBondAgency.expected a f o = .established ↔
+      a = .established ∧ f = .established ∧ o = .established) ∧
+    (fiscalBondAgency.expected a f o = .negated ↔
+      a = .negated ∨ f = .negated ∨ o = .negated) := by
+  simp [fiscalBondAgency, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 29 条：禁止对政府财政透支，禁止直接认购、包销国债和其他政府债券。
 `substanceReading = false` 取形式渠道读法（发行日经由中介银行购入归入第 23(1.5) 条公开市场二级交易）；
@@ -359,9 +368,11 @@ theorem art27_payment_rules_require_joint_issuance (c o : FactStatus) :
    fun lawfulMonitoring lawfulMacroControl => lawfulMonitoring.and lawfulMacroControl⟩
 
 theorem art31_monitoring_iff (m c : FactStatus) :
-    financialMarketMonitoring.expected m c = .established ↔
-      m = .established ∧ c = .established :=
-  FactStatus.and_eq_established_iff m c
+    (financialMarketMonitoring.expected m c = .established ↔
+      m = .established ∧ c = .established) ∧
+    (financialMarketMonitoring.expected m c = .negated ↔
+      m = .negated ∨ c = .negated) :=
+  ⟨FactStatus.and_eq_established_iff m c, FactStatus.and_eq_negated_iff m c⟩
 
 /-! ## 第五章 金融监督管理（第 35–37 条） -/
 
@@ -386,8 +397,10 @@ theorem art35_reporting_and_sharing_bounds (n b o : FactStatus) :
     (reportingAndInfoSharing.expected .negated n b o).1 = .undetermined ∧
     (reportingAndInfoSharing.expected .established n b o).1 = n ∧
     ((reportingAndInfoSharing.expected .established n b o).2 = .established ↔
-      b = .established ∧ o = .established) := by
-  exact ⟨rfl, rfl, FactStatus.and_eq_established_iff b o⟩
+      b = .established ∧ o = .established) ∧
+    ((reportingAndInfoSharing.expected .established n b o).2 = .negated ↔
+      b = .negated ∨ o = .negated) := by
+  exact ⟨rfl, rfl, FactStatus.and_eq_established_iff b o, FactStatus.and_eq_negated_iff b o⟩
 
 /-- 第 36 条：统一编制全国金融统计数据、报表并按国家有关规定公布。 -/
 @[legal_model] def nationalFinancialStatistics : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -400,9 +413,11 @@ theorem art35_reporting_and_sharing_bounds (n b o : FactStatus) :
    fun unifiedCompilation publishedPerRules => unifiedCompilation.and publishedPerRules⟩
 
 theorem art36_statistics_iff (u p : FactStatus) :
-    nationalFinancialStatistics.expected u p = .established ↔
-      u = .established ∧ p = .established :=
-  FactStatus.and_eq_established_iff u p
+    (nationalFinancialStatistics.expected u p = .established ↔
+      u = .established ∧ p = .established) ∧
+    (nationalFinancialStatistics.expected u p = .negated ↔
+      u = .negated ∨ p = .negated) :=
+  ⟨FactStatus.and_eq_established_iff u p, FactStatus.and_eq_negated_iff u p⟩
 
 /-- 第 37 条：建立、健全本系统稽核、检查制度，加强内部监督管理。 -/
 @[legal_model] def internalAuditSystem : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -415,9 +430,11 @@ theorem art36_statistics_iff (u p : FactStatus) :
    fun systemEstablished internalSupervision => systemEstablished.and internalSupervision⟩
 
 theorem art37_internal_audit_iff (e s : FactStatus) :
-    internalAuditSystem.expected e s = .established ↔
-      e = .established ∧ s = .established :=
-  FactStatus.and_eq_established_iff e s
+    (internalAuditSystem.expected e s = .established ↔
+      e = .established ∧ s = .established) ∧
+    (internalAuditSystem.expected e s = .negated ↔
+      e = .negated ∨ s = .negated) :=
+  ⟨FactStatus.and_eq_established_iff e s, FactStatus.and_eq_negated_iff e s⟩
 
 /-! ## 第六章 财务会计（第 38–41 条） -/
 
@@ -436,9 +453,12 @@ theorem art37_internal_audit_iff (e s : FactStatus) :
      FactStatus.all [independentSystem, mofReviewed, inCentralBudget, mofSupervised]⟩
 
 theorem art38_budget_requires_mof_review_and_supervision (i r c s : FactStatus) :
-    budgetGovernance.expected i r c s = .established ↔
-      i = .established ∧ r = .established ∧ c = .established ∧ s = .established := by
-  simp [budgetGovernance, FactStatus.all, FactStatus.and_eq_established_iff]
+    (budgetGovernance.expected i r c s = .established ↔
+      i = .established ∧ r = .established ∧ c = .established ∧ s = .established) ∧
+    (budgetGovernance.expected i r c s = .negated ↔
+      i = .negated ∨ r = .negated ∨ c = .negated ∨ s = .negated) := by
+  simp [budgetGovernance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 39 条年度财务结算结果（单位均为精确整数“分”）。 -/
 @[legal_auxiliary "第 39 条精确整数分结算结果记录类型"]
@@ -542,9 +562,12 @@ theorem art39_invalid_ratio_fails_closed (inc exp num den : Nat)
      FactStatus.all [unifiedAccounting, auditOrganOversight, financeDeptOversight]⟩
 
 theorem art40_oversight_requires_both_organs (a b c : FactStatus) :
-    dualFinancialOversight.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
-  simp [dualFinancialOversight, FactStatus.all, FactStatus.and_eq_established_iff]
+    (dualFinancialOversight.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (dualFinancialOversight.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
+  simp [dualFinancialOversight, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 41 条第 2 款：中国人民银行会计年度（公历 1 月 1 日至 12 月 31 日）。
 对给定有效公历年份 `y ≥ 1`，返回 `(会计年度起日, 会计年度止日)`。 -/

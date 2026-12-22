@@ -51,9 +51,12 @@ def withinDays (limit : Nat) : Option Nat → FactStatus
      FactStatus.all [isNationalRegulator, compliesLawAndReg, published]⟩
 
 theorem art15_rulemaking_requires_national_and_law (n l p : FactStatus) :
-    rulemakingAuthority.expected n l p = .established ↔
-      n = .established ∧ l = .established ∧ p = .established := by
-  simp [rulemakingAuthority, FactStatus.all, FactStatus.and_eq_established_iff]
+    (rulemakingAuthority.expected n l p = .established ↔
+      n = .established ∧ l = .established ∧ p = .established) ∧
+    (rulemakingAuthority.expected n l p = .negated ↔
+      n = .negated ∨ l = .negated ∨ p = .negated) := by
+  simp [rulemakingAuthority, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 16 条明列的四类银行业金融机构行政许可审查批准事项。 -/
 @[legal_model, legal_non_action] inductive LicensingMatter where
@@ -92,9 +95,12 @@ theorem art15_rulemaking_requires_national_and_law (n l p : FactStatus) :
      FactStatus.all [isNationalRegulator, meetsConditions, followsProcedure]⟩
 
 theorem art16_licensing_requires_all_three (m : LicensingMatter) (n c p : FactStatus) :
-    licensingApprovalCompliance.expected m n c p = .established ↔
-      n = .established ∧ c = .established ∧ p = .established := by
-  simp [licensingApprovalCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+    (licensingApprovalCompliance.expected m n c p = .established ↔
+      n = .established ∧ c = .established ∧ p = .established) ∧
+    (licensingApprovalCompliance.expected m n c p = .negated ↔
+      n = .negated ∨ c = .negated ∨ p = .negated) := by
+  simp [licensingApprovalCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 19 条：未经国务院银行业监督管理机构批准，任何单位或者个人不得设立银行业金融机构或者从事银行业金融机构的业务活动。
 返回是否构成第 19 条禁止的非法设立或非法经营行为。 -/
@@ -112,6 +118,8 @@ theorem art16_licensing_requires_all_three (m : LicensingMatter) (n c p : FactSt
 theorem art19_unapproved_conduct_prohibited (e b : FactStatus) :
     (unauthorizedBankingProhibition.expected e b .negated = .established ↔
       e = .established ∨ b = .established) ∧
+    (unauthorizedBankingProhibition.expected e b .negated = .negated ↔
+      e = .negated ∧ b = .negated) ∧
     unauthorizedBankingProhibition.expected e b .established = .negated := by
   cases e <;> cases b <;> decide
 
@@ -130,8 +138,10 @@ theorem art19_unapproved_conduct_prohibited (e b : FactStatus) :
 theorem art20_qualification_required_for_directors_and_executives (r c : FactStatus) :
     (executiveQualificationRegime.expected .established r c = .established ↔
       r = .established ∧ c = .established) ∧
+    (executiveQualificationRegime.expected .established r c = .negated ↔
+      r = .negated ∨ c = .negated) ∧
     executiveQualificationRegime.expected .negated r c = .undetermined := by
-  exact ⟨FactStatus.and_eq_established_iff r c, rfl⟩
+  exact ⟨FactStatus.and_eq_established_iff r c, FactStatus.and_eq_negated_iff r c, rfl⟩
 
 /-- 第 21 条第 2 款明列的审慎经营规则八大核心维度。 -/
 @[legal_model, legal_non_action] inductive PrudentialPillar where
@@ -206,9 +216,12 @@ theorem art21_single_pillar_breach_fails_compliance (p : PrudentialPillar) (o : 
      FactStatus.all [conductsOffsite, builtInfoSystem, analyzesRisk]⟩
 
 theorem art23_offsite_requires_all_three (a b c : FactStatus) :
-    offsiteSupervisionDuty.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
-  simp [offsiteSupervisionDuty, FactStatus.all, FactStatus.and_eq_established_iff]
+    (offsiteSupervisionDuty.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (offsiteSupervisionDuty.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
+  simp [offsiteSupervisionDuty, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 24 条第 1–2 款：现场检查法定职责与中央监管机构制定现场检查程序规范义务。 -/
 @[legal_model] def onsiteInspectionFramework :
@@ -240,9 +253,11 @@ theorem art24_framework_exact (i p : FactStatus) :
      isNationalRegulator.and implementsConsolidated⟩
 
 theorem art25_consolidated_iff (n c : FactStatus) :
-    consolidatedSupervisionDuty.expected n c = .established ↔
-      n = .established ∧ c = .established :=
-  FactStatus.and_eq_established_iff n c
+    (consolidatedSupervisionDuty.expected n c = .established ↔
+      n = .established ∧ c = .established) ∧
+    (consolidatedSupervisionDuty.expected n c = .negated ↔
+      n = .negated ∨ c = .negated) :=
+  ⟨FactStatus.and_eq_established_iff n c, FactStatus.and_eq_negated_iff n c⟩
 
 /-- 第 26 条：国务院银行业监督管理机构收到中国人民银行检查建议之日起三十日内予以回复。
 与《中国人民银行法》第 33 条严格对称：含第 30 日（`elapsed ≤ 30` 及时，`31 ≤ elapsed` 逾期，`none` 未定）。 -/
@@ -280,9 +295,12 @@ theorem art26_reply_exact_boundary (d : Nat) :
      FactStatus.all [ratingSystem, warningMechanism, riskDrivenAllocation]⟩
 
 theorem art27_rating_system_iff (r w a : FactStatus) :
-    ratingAndRiskWarningSystem.expected r w a = .established ↔
-      r = .established ∧ w = .established ∧ a = .established := by
-  simp [ratingAndRiskWarningSystem, FactStatus.all, FactStatus.and_eq_established_iff]
+    (ratingAndRiskWarningSystem.expected r w a = .established ↔
+      r = .established ∧ w = .established ∧ a = .established) ∧
+    (ratingAndRiskWarningSystem.expected r w a = .negated ↔
+      r = .negated ∨ w = .negated ∨ a = .negated) := by
+  simp [ratingAndRiskWarningSystem, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 28 条第 1–2 款：银行业突发事件发现报告岗位责任制与双层级报告及通报链。
 参数 `requireBothTriggers` 测试第 2 款顿号连接的“可能引发系统性银行业风险、严重影响社会稳定”两要件：
@@ -334,9 +352,12 @@ theorem art28_tier2_requires_head_determination (b : Bool) :
      FactStatus.all [jointWithPbocAndMof, definesOrgAndDuties, definesMeasures, definesProcedures]⟩
 
 theorem art29_disposal_plan_requires_all_four (j o m p : FactStatus) :
-    emergencyDisposalPlanDuty.expected j o m p = .established ↔
-      j = .established ∧ o = .established ∧ m = .established ∧ p = .established := by
-  simp [emergencyDisposalPlanDuty, FactStatus.all, FactStatus.and_eq_established_iff]
+    (emergencyDisposalPlanDuty.expected j o m p = .established ↔
+      j = .established ∧ o = .established ∧ m = .established ∧ p = .established) ∧
+    (emergencyDisposalPlanDuty.expected j o m p = .negated ↔
+      j = .negated ∨ o = .negated ∨ m = .negated ∨ p = .negated) := by
+  simp [emergencyDisposalPlanDuty, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 30 条：国务院银行业监督管理机构统一编制全国银行业金融机构统计数据、报表并按国家规定公布。 -/
 @[legal_model] def nationalBankingStatisticsDuty :
@@ -350,9 +371,11 @@ theorem art29_disposal_plan_requires_all_four (j o m p : FactStatus) :
    fun unifiedByNationalReg publishedPerRules => unifiedByNationalReg.and publishedPerRules⟩
 
 theorem art30_statistics_iff (u p : FactStatus) :
-    nationalBankingStatisticsDuty.expected u p = .established ↔
-      u = .established ∧ p = .established :=
-  FactStatus.and_eq_established_iff u p
+    (nationalBankingStatisticsDuty.expected u p = .established ↔
+      u = .established ∧ p = .established) ∧
+    (nationalBankingStatisticsDuty.expected u p = .negated ↔
+      u = .negated ∨ p = .negated) :=
+  ⟨FactStatus.and_eq_established_iff u p, FactStatus.and_eq_negated_iff u p⟩
 
 /-- 第 31 条第 1–2 款：对银行业自律组织的指导监督与自律组织章程强制备案义务。 -/
 @[legal_model] def selfRegulatoryOrganizationOversight :
@@ -386,9 +409,11 @@ theorem art31_sro_charter_filing_required (f : FactStatus) :
      isNationalRegulator.and relatedToSupervision⟩
 
 theorem art32_international_exchange_iff (n r : FactStatus) :
-    internationalExchangeAuthority.expected n r = .established ↔
-      n = .established ∧ r = .established :=
-  FactStatus.and_eq_established_iff n r
+    (internationalExchangeAuthority.expected n r = .established ↔
+      n = .established ∧ r = .established) ∧
+    (internationalExchangeAuthority.expected n r = .negated ↔
+      n = .negated ∨ r = .negated) :=
+  ⟨FactStatus.and_eq_established_iff n r, FactStatus.and_eq_negated_iff n r⟩
 
 /-! ## 第四章 监督管理措施（第 33、35、36 条） -/
 
@@ -407,8 +432,12 @@ theorem art32_international_exchange_iff (n r : FactStatus) :
 theorem art33_reporting_power_iff (n r d : FactStatus) :
     (periodicReportSubmissionPower.expected .established n r d = .established ↔
       n = .established ∧ r = .established ∧ d = .established) ∧
+    (periodicReportSubmissionPower.expected .established n r d = .negated ↔
+      n = .negated ∨ r = .negated ∨ d = .negated) ∧
     periodicReportSubmissionPower.expected .negated n r d = .undetermined := by
-  exact ⟨by simp [periodicReportSubmissionPower, inScope, FactStatus.all, FactStatus.and_eq_established_iff], rfl⟩
+  refine ⟨?_, ?_, rfl⟩
+  · simp [periodicReportSubmissionPower, inScope, FactStatus.all, FactStatus.and_eq_established_iff]
+  · simp [periodicReportSubmissionPower, inScope, FactStatus.all, FactStatus.and_eq_negated_iff]
 
 /-- 第 35 条：监管谈话权（约谈董事、高级管理人员就业务活动和风险管理重大事项作出说明）。 -/
 @[legal_model] def supervisoryInterviewPower :
@@ -425,8 +454,10 @@ theorem art33_reporting_power_iff (n r d : FactStatus) :
 theorem art35_interview_requires_director_or_exec (n m : FactStatus) :
     supervisoryInterviewPower.expected .established .negated n m = .undetermined ∧
     (supervisoryInterviewPower.expected .established .established n m = .established ↔
-      n = .established ∧ m = .established) := by
-  exact ⟨rfl, FactStatus.and_eq_established_iff n m⟩
+      n = .established ∧ m = .established) ∧
+    (supervisoryInterviewPower.expected .established .established n m = .negated ↔
+      n = .negated ∨ m = .negated) := by
+  exact ⟨rfl, FactStatus.and_eq_established_iff n m, FactStatus.and_eq_negated_iff n m⟩
 
 /-- 第 36 条明列的银行业金融机构须向社会公众如实披露的四类信息。 -/
 @[legal_model, legal_non_action] inductive PublicDisclosureCategory where
@@ -468,15 +499,30 @@ theorem art35_interview_requires_director_or_exec (n m : FactStatus) :
 
 theorem art36_disclosure_requires_truthful_and_all_categories (t : FactStatus)
     (d : PublicDisclosureCategory → FactStatus) :
-    publicDisclosureCompliance.expected .established t d = .established ↔
-      t = .established ∧ ∀ c : PublicDisclosureCategory, d c = .established := by
-  simp [publicDisclosureCompliance, inScope, publicDisclosureCategories,
-    FactStatus.all, FactStatus.and_eq_established_iff]
-  intro _
+    (publicDisclosureCompliance.expected .established t d = .established ↔
+      t = .established ∧ ∀ c : PublicDisclosureCategory, d c = .established) ∧
+    (publicDisclosureCompliance.expected .established t d = .negated ↔
+      t = .negated ∨ ∃ c : PublicDisclosureCategory, d c = .negated) := by
   constructor
-  · rintro ⟨h1, h2, h3, h4⟩ c
-    cases c <;> assumption
-  · intro h
-    exact ⟨h _, h _, h _, h _⟩
+  · simp [publicDisclosureCompliance, inScope, publicDisclosureCategories,
+      FactStatus.all, FactStatus.and_eq_established_iff]
+    intro _
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩ c
+      cases c <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _, h _⟩
+  · simp [publicDisclosureCompliance, inScope, publicDisclosureCategories,
+      FactStatus.all, FactStatus.and_eq_negated_iff]
+    constructor
+    · rintro (ht | h1 | h2 | h3 | h4)
+      · exact Or.inl ht
+      · exact Or.inr ⟨_, h1⟩
+      · exact Or.inr ⟨_, h2⟩
+      · exact Or.inr ⟨_, h3⟩
+      · exact Or.inr ⟨_, h4⟩
+    · rintro (ht | ⟨c, hc⟩)
+      · exact Or.inl ht
+      · cases c <;> simp [hc]
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.BankingSupervisionDuties

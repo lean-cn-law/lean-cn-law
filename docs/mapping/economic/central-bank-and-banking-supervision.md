@@ -51,7 +51,7 @@
 
 | 条款 | 建模核心与关键边界 | 公开证明 |
 | --- | --- | --- |
-| 15–16, 19–21 | 规章规则制定权；设立/变更/终止/业务范围四类许可审查；无照设立与非法经营绝对禁令；董事高管任职资格管理；第 21 条八大审慎经营规则维度明列及严格遵守义务。 | `art15_rulemaking_requires_national_and_law`, `art16_licensing_requires_all_three`, `art19_unapproved_conduct_prohibited`, `art20_qualification_required_for_directors_and_executives`, `art21_single_pillar_breach_fails_compliance` |
+| 15–16, 19–21 | 规章规则制定权；设立/变更/终止/业务范围四类许可审查（对第 16 条及本专题全部三态充要定理同步给出肯定与否定双充要式，保留待核态）；无照设立与非法经营绝对禁令；董事高管任职资格管理；第 21 条八大审慎经营规则维度明列及严格遵守义务。 | `art15_rulemaking_requires_national_and_law`, `art16_licensing_requires_all_three`, `art19_unapproved_conduct_prohibited`, `art20_qualification_required_for_directors_and_executives`, `art21_single_pillar_breach_fails_compliance` |
 | 23–27 | 非现场监管与信息系统；现场检查职责与程序制定；并表监管；对央行检查建议 30 日内回复精确边界（0–30 日及时，31 日逾期）；监管评级与风险预警驱动检查配置。 | `art23_offsite_requires_all_three`, `art24_framework_exact`, `art25_consolidated_iff`, `art26_reply_exact_boundary`, `art27_rating_system_iff` |
 | 28–32 | 突发事件双层级报告与通报链（及“可能引发系统性银行业风险、严重影响社会稳定”顿号并列的累积与择一读法分歧）；多部门处置预案；全国银行业统计；自律组织指导监督及章程备案；国际交流合作。 | `art28_emergency_trigger_dunhao_divergence`, `art28_tier2_requires_head_determination`, `art29_disposal_plan_requires_all_four`, `art30_statistics_iff`, `art31_sro_charter_filing_required`, `art32_international_exchange_iff` |
 | 33, 35–36 | 要求报送财务报表、经营管理资料与注册会计师审计报告；董事高管监管谈话权；四类社会公众信息如实披露责令义务。 | `art33_reporting_power_iff`, `art35_interview_requires_director_or_exec`, `art36_disclosure_requires_truthful_and_all_categories` |

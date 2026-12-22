@@ -354,9 +354,11 @@ theorem art32_art46_supervision_consistent_with_art30_ban (b : Art32InspectionBe
    fun hasAdminPenalty dissatisfied => hasAdminPenalty.and dissatisfied⟩
 
 theorem art47_litigation_right_iff (p d : FactStatus) :
-    art47AdminLitigationRight.expected p d = .established ↔
-      p = .established ∧ d = .established :=
-  FactStatus.and_eq_established_iff p d
+    (art47AdminLitigationRight.expected p d = .established ↔
+      p = .established ∧ d = .established) ∧
+    (art47AdminLitigationRight.expected p d = .negated ↔
+      p = .negated ∨ d = .negated) :=
+  ⟨FactStatus.and_eq_established_iff p d, FactStatus.and_eq_negated_iff p d⟩
 
 /-- 第 48 条第 1 款明列的中国人民银行三项违法追责情形。 -/
 @[legal_model, legal_non_action] inductive Art48PbocViolation where

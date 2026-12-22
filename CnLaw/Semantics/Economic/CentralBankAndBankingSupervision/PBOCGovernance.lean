@@ -51,10 +51,14 @@ def inScope (scope result : FactStatus) : FactStatus :=
      FactStatus.all [status, duties, policy, macroControl, stability]⟩
 
 theorem art1_purpose_all_elements (s d p m f : FactStatus) :
-    legislativePurpose.expected s d p m f = .established ↔
+    (legislativePurpose.expected s d p m f = .established ↔
       s = .established ∧ d = .established ∧ p = .established ∧
-      m = .established ∧ f = .established := by
-  simp [legislativePurpose, FactStatus.all, FactStatus.and_eq_established_iff]
+      m = .established ∧ f = .established) ∧
+    (legislativePurpose.expected s d p m f = .negated ↔
+      s = .negated ∨ d = .negated ∨ p = .negated ∨
+      m = .negated ∨ f = .negated) := by
+  simp [legislativePurpose, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 2 条第 1–2 款：中央银行法律地位及在国务院领导下的三项核心使命。
 返回 `(是否中央银行地位成立, 是否满足国务院领导下的三项核心使命)`。 -/
@@ -75,10 +79,12 @@ theorem art1_purpose_all_elements (s d p m f : FactStatus) :
 theorem art2_mandate_requires_state_council_leadership (p m r s : FactStatus) :
     (centralBankMandate.expected .established .negated m r s).2 = .negated ∧
     ((centralBankMandate.expected .established p m r s).2 = .established ↔
-      p = .established ∧ m = .established ∧ r = .established ∧ s = .established) := by
-  constructor
-  · rfl
+      p = .established ∧ m = .established ∧ r = .established ∧ s = .established) ∧
+    ((centralBankMandate.expected .established p m r s).2 = .negated ↔
+      p = .negated ∨ m = .negated ∨ r = .negated ∨ s = .negated) := by
+  refine ⟨rfl, ?_, ?_⟩
   · simp [centralBankMandate, inScope, FactStatus.all, FactStatus.and_eq_established_iff]
+  · simp [centralBankMandate, inScope, FactStatus.all, FactStatus.and_eq_negated_iff]
 
 /-- 第 3 条：货币政策目标的层级结构（以保持币值稳定为前提，并以此促进经济增长）。
 返回 `(币值稳定目标是否成立, 完整货币政策目标是否成立)`。 -/
@@ -95,7 +101,8 @@ theorem art2_mandate_requires_state_council_leadership (p m r s : FactStatus) :
 
 theorem art3_stability_prerequisite_for_goal (g : FactStatus) :
     (monetaryPolicyObjective.expected .negated g).2 = .negated ∧
-    ((monetaryPolicyObjective.expected .established g).2 = .established ↔ g = .established) := by
+    ((monetaryPolicyObjective.expected .established g).2 = .established ↔ g = .established) ∧
+    ((monetaryPolicyObjective.expected .established g).2 = .negated ↔ g = .negated) := by
   cases g <;> decide
 
 /-- 第 4 条第 1 款明列的中国人民银行十三项法定职责类别。 -/
@@ -171,8 +178,10 @@ theorem art4_residual_duty_requires_state_council (sc m c : FactStatus) :
     (dutyAndChapter4Business.expected .otherStateCouncilDuties sc m c).1 = sc ∧
     (dutyAndChapter4Business.expected .monetaryPolicy sc m c).1 = .established ∧
     ((dutyAndChapter4Business.expected .monetaryPolicy sc m c).2 = .established ↔
-      m = .established ∧ c = .established) := by
-  exact ⟨rfl, rfl, FactStatus.and_eq_established_iff m c⟩
+      m = .established ∧ c = .established) ∧
+    ((dutyAndChapter4Business.expected .monetaryPolicy sc m c).2 = .negated ↔
+      m = .negated ∨ c = .negated) := by
+  exact ⟨rfl, rfl, FactStatus.and_eq_established_iff m c, FactStatus.and_eq_negated_iff m c⟩
 
 /-- 第 6 条：中国人民银行向全国人民代表大会常务委员会提出工作报告义务。 -/
 @[legal_model] def npcscWorkReportDuty :
@@ -187,9 +196,12 @@ theorem art4_residual_duty_requires_state_council (sc m c : FactStatus) :
      FactStatus.all [toNpcsc, coversMonetary, coversFinancialSector]⟩
 
 theorem art6_report_requires_both_topics (t m f : FactStatus) :
-    npcscWorkReportDuty.expected t m f = .established ↔
-      t = .established ∧ m = .established ∧ f = .established := by
-  simp [npcscWorkReportDuty, FactStatus.all, FactStatus.and_eq_established_iff]
+    (npcscWorkReportDuty.expected t m f = .established ↔
+      t = .established ∧ m = .established ∧ f = .established) ∧
+    (npcscWorkReportDuty.expected t m f = .negated ↔
+      t = .negated ∨ m = .negated ∨ f = .negated) := by
+  simp [npcscWorkReportDuty, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 7 条明列的四类不得干涉中国人民银行独立履职的外部主体。 -/
 @[legal_model, legal_non_action] inductive ExternalInterferer where
@@ -238,16 +250,22 @@ theorem art6_report_requires_both_topics (t m f : FactStatus) :
 
 theorem art7_any_external_interference_prohibited (sc : FactStatus)
     (interferes : ExternalInterferer → FactStatus) :
-    (independenceGuarantee.expected sc interferes).2 = .established ↔
-      ∃ a : ExternalInterferer, interferes a = .established := by
-  have hdisj (x y : FactStatus) :
-      x.or y = .established ↔ x = .established ∨ y = .established := by
-    cases x <;> cases y <;> decide
-  simp [independenceGuarantee, prohibitedInterferers, hdisj]
+    ((independenceGuarantee.expected sc interferes).2 = .established ↔
+      ∃ a : ExternalInterferer, interferes a = .established) ∧
+    ((independenceGuarantee.expected sc interferes).2 = .negated ↔
+      ∀ a : ExternalInterferer, interferes a = .negated) := by
   constructor
-  · rintro (h | h | h | h) <;> exact ⟨_, h⟩
-  · rintro ⟨a, ha⟩
-    cases a <;> simp [ha]
+  · simp [independenceGuarantee, prohibitedInterferers, FactStatus.or_eq_established_iff]
+    constructor
+    · rintro (h | h | h | h) <;> exact ⟨_, h⟩
+    · rintro ⟨a, ha⟩
+      cases a <;> simp [ha]
+  · simp [independenceGuarantee, prohibitedInterferers, FactStatus.or_eq_negated_iff]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩ a
+      cases a <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _, h _⟩
 
 /-- 第 8 条：中国人民银行资本的完全国家出资与国家所有规则。 -/
 @[legal_model] def stateCapitalOwnership : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -260,9 +278,11 @@ theorem art7_any_external_interference_prohibited (sc : FactStatus)
    fun fundedByState ownedByState => fundedByState.and ownedByState⟩
 
 theorem art8_capital_state_owned_iff (f o : FactStatus) :
-    stateCapitalOwnership.expected f o = .established ↔
-      f = .established ∧ o = .established :=
-  FactStatus.and_eq_established_iff f o
+    (stateCapitalOwnership.expected f o = .established ↔
+      f = .established ∧ o = .established) ∧
+    (stateCapitalOwnership.expected f o = .negated ↔
+      f = .negated ∨ o = .negated) :=
+  ⟨FactStatus.and_eq_established_iff f o, FactStatus.and_eq_negated_iff f o⟩
 
 /-- 第 9 条：国务院建立金融监督管理协调机制并规定具体办法。 -/
 @[legal_model] def coordinationMechanismAuthority :
@@ -276,9 +296,11 @@ theorem art8_capital_state_owned_iff (f o : FactStatus) :
    fun establishedBySC rulesBySC => establishedBySC.and rulesBySC⟩
 
 theorem art9_coordination_requires_state_council (e r : FactStatus) :
-    coordinationMechanismAuthority.expected e r = .established ↔
-      e = .established ∧ r = .established :=
-  FactStatus.and_eq_established_iff e r
+    (coordinationMechanismAuthority.expected e r = .established ↔
+      e = .established ∧ r = .established) ∧
+    (coordinationMechanismAuthority.expected e r = .negated ↔
+      e = .negated ∨ r = .negated) :=
+  ⟨FactStatus.and_eq_established_iff e r, FactStatus.and_eq_negated_iff e r⟩
 
 /-! ## 第二章 组织机构（第 10–15 条） -/
 
@@ -298,7 +320,8 @@ theorem art9_coordination_requires_state_council (e r : FactStatus) :
      | none, none => .undetermined⟩
 
 theorem art10_single_governor_boundary (g d : Nat) :
-    leadershipComposition.expected (some g) (some d) = .established ↔ g = 1 ∧ 1 ≤ d := by
+    (leadershipComposition.expected (some g) (some d) = .established ↔ g = 1 ∧ 1 ≤ d) ∧
+    (leadershipComposition.expected (some g) (some d) = .negated ↔ ¬ (g = 1 ∧ 1 ≤ d)) := by
   by_cases h1 : g = 1 <;> by_cases h2 : 1 ≤ d <;>
     simp [leadershipComposition, h1, h2, FactStatus.ofBool]
 
@@ -326,7 +349,9 @@ theorem art10_npcsc_cannot_replace_npc_in_session (p d : FactStatus) :
     (governorAndDeputyAppointment.expected .established .established .negated .established p d).1 =
       .negated ∧
     ((governorAndDeputyAppointment.expected .negated .established .negated .established p d).1 =
-      .established ↔ p = .established) := by
+      .established ↔ p = .established) ∧
+    ((governorAndDeputyAppointment.expected .negated .established .negated .established p d).1 =
+      .negated ↔ p = .negated) := by
   cases p <;> cases d <;> decide
 
 theorem art10_governor_requires_president_and_premier (s n c d : FactStatus) :
@@ -346,9 +371,11 @@ theorem art10_governor_requires_president_and_premier (s n c d : FactStatus) :
    fun governorLeads deputyAssists => governorLeads.and deputyAssists⟩
 
 theorem art11_responsibility_iff (l a : FactStatus) :
-    governorResponsibilitySystem.expected l a = .established ↔
-      l = .established ∧ a = .established :=
-  FactStatus.and_eq_established_iff l a
+    (governorResponsibilitySystem.expected l a = .established ↔
+      l = .established ∧ a = .established) ∧
+    (governorResponsibilitySystem.expected l a = .negated ↔
+      l = .negated ∨ a = .negated) :=
+  ⟨FactStatus.and_eq_established_iff l a, FactStatus.and_eq_negated_iff l a⟩
 
 /-- 第 12 条：货币政策委员会的设立、国务院规定与全国人大常委会备案、宏观调控作用。 -/
 @[legal_model] def monetaryPolicyCommitteeSetup :
@@ -365,9 +392,12 @@ theorem art11_responsibility_iff (l a : FactStatus) :
      (FactStatus.all [isSetUp, rulesBySC, filedWithNpcsc], isSetUp.and playsRole)⟩
 
 theorem art12_committee_requires_sc_rules_and_npcsc_filing (e r f p : FactStatus) :
-    (monetaryPolicyCommitteeSetup.expected e r f p).1 = .established ↔
-      e = .established ∧ r = .established ∧ f = .established := by
-  simp [monetaryPolicyCommitteeSetup, FactStatus.all, FactStatus.and_eq_established_iff]
+    ((monetaryPolicyCommitteeSetup.expected e r f p).1 = .established ↔
+      e = .established ∧ r = .established ∧ f = .established) ∧
+    ((monetaryPolicyCommitteeSetup.expected e r f p).1 = .negated ↔
+      e = .negated ∨ r = .negated ∨ f = .negated) := by
+  simp [monetaryPolicyCommitteeSetup, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 13 条：分支机构作为派出机构的统一领导管理及授权行事边界。
 返回 `(设立与统一管理是否合规, 分支机构具体履职是否具授权依据)`。 -/
@@ -387,10 +417,13 @@ theorem art12_committee_requires_sc_rules_and_npcsc_filing (e r f p : FactStatus
 theorem art13_branch_cannot_act_without_authorization (u j b : FactStatus) :
     (branchAuthority.expected u .negated j b).2 = .negated ∧
     ((branchAuthority.expected .established .established j b).2 = .established ↔
-      j = .established ∧ b = .established) := by
-  constructor
+      j = .established ∧ b = .established) ∧
+    ((branchAuthority.expected .established .established j b).2 = .negated ↔
+      j = .negated ∨ b = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
   · cases u <;> cases j <;> cases b <;> decide
   · simp [branchAuthority, FactStatus.all, FactStatus.and_eq_established_iff]
+  · simp [branchAuthority, FactStatus.all, FactStatus.and_eq_negated_iff]
 
 /-- 第 14 条明列禁止央行工作人员兼职的三类实体。 -/
 @[legal_model, legal_non_action] inductive ProhibitedConcurrentEntity where
@@ -438,16 +471,24 @@ theorem art14_foundation_moonlighting_prohibited (a f : FactStatus) :
 
 theorem art14_concurrent_breach_iff (a f : FactStatus)
     (holds : ProhibitedConcurrentEntity → FactStatus) :
-    (staffIntegrityAndMoonlighting.expected .established a f holds).2 = .established ↔
-      ∃ e : ProhibitedConcurrentEntity, holds e = .established := by
-  have hdisj (x y : FactStatus) :
-      x.or y = .established ↔ x = .established ∨ y = .established := by
-    cases x <;> cases y <;> decide
-  simp [staffIntegrityAndMoonlighting, inScope, prohibitedConcurrentEntities, hdisj]
+    ((staffIntegrityAndMoonlighting.expected .established a f holds).2 = .established ↔
+      ∃ e : ProhibitedConcurrentEntity, holds e = .established) ∧
+    ((staffIntegrityAndMoonlighting.expected .established a f holds).2 = .negated ↔
+      ∀ e : ProhibitedConcurrentEntity, holds e = .negated) := by
   constructor
-  · rintro (h | h | h) <;> exact ⟨_, h⟩
-  · rintro ⟨e, he⟩
-    cases e <;> simp [he]
+  · simp [staffIntegrityAndMoonlighting, inScope, prohibitedConcurrentEntities,
+      FactStatus.or_eq_established_iff]
+    constructor
+    · rintro (h | h | h) <;> exact ⟨_, h⟩
+    · rintro ⟨e, he⟩
+      cases e <;> simp [he]
+  · simp [staffIntegrityAndMoonlighting, inScope, prohibitedConcurrentEntities,
+      FactStatus.or_eq_negated_iff]
+    constructor
+    · rintro ⟨h1, h2, h3⟩ e
+      cases e <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _⟩
 
 /-- 第 15 条：央行工作人员保守国家秘密与履职相关金融机构及当事人秘密的双轨保密义务。 -/
 @[legal_model] def staffSecrecyObligation :
@@ -462,9 +503,11 @@ theorem art14_concurrent_breach_iff (a f : FactStatus)
      inScope isPbocStaff (keepsStateSecret.and keepsClientSecret)⟩
 
 theorem art15_secrecy_requires_both (s c : FactStatus) :
-    staffSecrecyObligation.expected .established s c = .established ↔
-      s = .established ∧ c = .established :=
-  FactStatus.and_eq_established_iff s c
+    (staffSecrecyObligation.expected .established s c = .established ↔
+      s = .established ∧ c = .established) ∧
+    (staffSecrecyObligation.expected .established s c = .negated ↔
+      s = .negated ∨ c = .negated) :=
+  ⟨FactStatus.and_eq_established_iff s c, FactStatus.and_eq_negated_iff s c⟩
 
 /-! ## 第八章 附则（第 52–53 条） -/
 
@@ -547,11 +590,14 @@ theorem art52_domestic_required (k : Sum BankingEntityKind ExtendedFinancialEnti
     art52Coverage.expected .negated k app = .negated ∧
     art52Coverage.expected .established (.inl .policyBank) app = .established ∧
     (art52Coverage.expected .established (.inr .otherApprovedFinancialInstitution) app = .established ↔
-      app = .established) := by
-  refine ⟨?_, rfl, ?_⟩
+      app = .established) ∧
+    (art52Coverage.expected .established (.inr .otherApprovedFinancialInstitution) app = .negated ↔
+      app = .negated) := by
+  refine ⟨?_, rfl, ?_, ?_⟩
   · cases k with
     | inl _ => rfl
     | inr e => cases e <;> rfl
+  · cases app <;> decide
   · cases app <;> decide
 
 /-- 第 53 条：文本末条施行日期条款与 2003 年修正决定施行日的区分检验。

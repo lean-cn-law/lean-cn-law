@@ -49,10 +49,14 @@ def inScope (scope result : FactStatus) : FactStatus :=
      FactStatus.all [strengthen, standardize, preventRisk, protectCustomers, healthyDev]⟩
 
 theorem art1_purpose_iff (a b c d e : FactStatus) :
-    legislativePurpose.expected a b c d e = .established ↔
+    (legislativePurpose.expected a b c d e = .established ↔
       a = .established ∧ b = .established ∧ c = .established ∧
-      d = .established ∧ e = .established := by
-  simp [legislativePurpose, FactStatus.all, FactStatus.and_eq_established_iff]
+      d = .established ∧ e = .established) ∧
+    (legislativePurpose.expected a b c d e = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated ∨
+      d = .negated ∨ e = .negated) := by
+  simp [legislativePurpose, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 2 条第 2 款明列的银行业金融机构类别。 -/
 @[legal_model, legal_non_action] inductive BankingInstitutionKind where
@@ -163,9 +167,14 @@ theorem art2_overseas_jurisdiction_bounds (app : FactStatus) :
 theorem art3_objectives_iff (a b c d : FactStatus) :
     ((supervisoryObjectives.expected a b c d).1 = .established ↔
       a = .established ∧ b = .established) ∧
+    ((supervisoryObjectives.expected a b c d).1 = .negated ↔
+      a = .negated ∨ b = .negated) ∧
     ((supervisoryObjectives.expected a b c d).2 = .established ↔
-      c = .established ∧ d = .established) := by
-  exact ⟨FactStatus.and_eq_established_iff a b, FactStatus.and_eq_established_iff c d⟩
+      c = .established ∧ d = .established) ∧
+    ((supervisoryObjectives.expected a b c d).2 = .negated ↔
+      c = .negated ∨ d = .negated) := by
+  exact ⟨FactStatus.and_eq_established_iff a b, FactStatus.and_eq_negated_iff a b,
+    FactStatus.and_eq_established_iff c d, FactStatus.and_eq_negated_iff c d⟩
 
 /-- 第 4 条明列的四项银行业监督管理基本原则。 -/
 @[legal_model, legal_non_action] inductive SupervisoryPrinciple where
@@ -203,14 +212,22 @@ theorem art3_objectives_iff (a b c d : FactStatus) :
    fun complies => FactStatus.all (supervisoryPrinciples.expected.map complies)⟩
 
 theorem art4_all_four_principles_required (c : SupervisoryPrinciple → FactStatus) :
-    adheresToPrinciples.expected c = .established ↔
-      ∀ p : SupervisoryPrinciple, c p = .established := by
-  simp [adheresToPrinciples, supervisoryPrinciples, FactStatus.all, FactStatus.and_eq_established_iff]
+    (adheresToPrinciples.expected c = .established ↔
+      ∀ p : SupervisoryPrinciple, c p = .established) ∧
+    (adheresToPrinciples.expected c = .negated ↔
+      ∃ p : SupervisoryPrinciple, c p = .negated) := by
   constructor
-  · rintro ⟨h1, h2, h3, h4⟩ p
-    cases p <;> assumption
-  · intro h
-    exact ⟨h _, h _, h _, h _⟩
+  · simp [adheresToPrinciples, supervisoryPrinciples, FactStatus.all, FactStatus.and_eq_established_iff]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩ p
+      cases p <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _, h _⟩
+  · simp [adheresToPrinciples, supervisoryPrinciples, FactStatus.all, FactStatus.and_eq_negated_iff]
+    constructor
+    · rintro (h | h | h | h) <;> exact ⟨_, h⟩
+    · rintro ⟨p, hp⟩
+      cases p <;> simp [hp]
 
 /-- 第 5 条明列不得干涉银行业监督管理机构依法履职的四类外部主体。 -/
 @[legal_model, legal_non_action] inductive BankingInterferer where
@@ -257,16 +274,22 @@ theorem art4_all_four_principles_required (c : SupervisoryPrinciple → FactStat
 
 theorem art5_interference_prohibited_iff (l : FactStatus)
     (interferes : BankingInterferer → FactStatus) :
-    (supervisoryIndependence.expected l interferes).2 = .established ↔
-      ∃ a : BankingInterferer, interferes a = .established := by
-  have hdisj (x y : FactStatus) :
-      x.or y = .established ↔ x = .established ∨ y = .established := by
-    cases x <;> cases y <;> decide
-  simp [supervisoryIndependence, bankingInterferers, hdisj]
+    ((supervisoryIndependence.expected l interferes).2 = .established ↔
+      ∃ a : BankingInterferer, interferes a = .established) ∧
+    ((supervisoryIndependence.expected l interferes).2 = .negated ↔
+      ∀ a : BankingInterferer, interferes a = .negated) := by
   constructor
-  · rintro (h | h | h | h) <;> exact ⟨_, h⟩
-  · rintro ⟨a, ha⟩
-    cases a <;> simp [ha]
+  · simp [supervisoryIndependence, bankingInterferers, FactStatus.or_eq_established_iff]
+    constructor
+    · rintro (h | h | h | h) <;> exact ⟨_, h⟩
+    · rintro ⟨a, ha⟩
+      cases a <;> simp [ha]
+  · simp [supervisoryIndependence, bankingInterferers, FactStatus.or_eq_negated_iff]
+    constructor
+    · rintro ⟨h1, h2, h3, h4⟩ a
+      cases a <;> assumption
+    · intro h
+      exact ⟨h _, h _, h _, h _⟩
 
 /-- 第 6 条：国务院银行业监督管理机构与中国人民银行、国务院其他金融监督管理机构建立信息共享机制。 -/
 @[legal_model] def bankingInfoSharingDuty : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -279,9 +302,11 @@ theorem art5_interference_prohibited_iff (l : FactStatus)
    fun withPboc withOtherFinRegs => withPboc.and withOtherFinRegs⟩
 
 theorem art6_info_sharing_iff (p o : FactStatus) :
-    bankingInfoSharingDuty.expected p o = .established ↔
-      p = .established ∧ o = .established :=
-  FactStatus.and_eq_established_iff p o
+    (bankingInfoSharingDuty.expected p o = .established ↔
+      p = .established ∧ o = .established) ∧
+    (bankingInfoSharingDuty.expected p o = .negated ↔
+      p = .negated ∨ o = .negated) :=
+  ⟨FactStatus.and_eq_established_iff p o, FactStatus.and_eq_negated_iff p o⟩
 
 /-- 第 7 条：跨境监督管理合作机制的裁量授权与实施前提。 -/
 @[legal_model] def crossBorderCooperationPower :
@@ -297,7 +322,8 @@ theorem art6_info_sharing_iff (p o : FactStatus) :
 
 theorem art7_cross_border_requires_national_regulator (f : FactStatus) :
     crossBorderCooperationPower.expected .negated f = .negated ∧
-    (crossBorderCooperationPower.expected .established f = .established ↔ f = .established) := by
+    (crossBorderCooperationPower.expected .established f = .established ↔ f = .established) ∧
+    (crossBorderCooperationPower.expected .established f = .negated ↔ f = .negated) := by
   cases f <;> decide
 
 /-! ## 第二章 监督管理机构（第 8–14 条） -/
@@ -335,9 +361,11 @@ theorem art8_dispatched_office_cannot_exceed_authorization (u : FactStatus) :
      professionalKnowledge.and businessExperience⟩
 
 theorem art9_qualification_requires_both (k e : FactStatus) :
-    staffQualification.expected k e = .established ↔
-      k = .established ∧ e = .established :=
-  FactStatus.and_eq_established_iff k e
+    (staffQualification.expected k e = .established ↔
+      k = .established ∧ e = .established) ∧
+    (staffQualification.expected k e = .negated ↔
+      k = .negated ∨ e = .negated) :=
+  ⟨FactStatus.and_eq_established_iff k e, FactStatus.and_eq_negated_iff k e⟩
 
 /-- 第 10 条：监管工作人员勤勉廉洁义务与“金融机构等企业”兼职禁令。
 返回 `(是否违反职务廉洁禁令, 是否违反兼职禁令)`。 -/
@@ -393,9 +421,12 @@ theorem art11_cross_border_requires_secrecy_arrangement (s c : FactStatus) :
      FactStatus.all [openProcedures, accountabilitySystem, internalSupervision]⟩
 
 theorem art12_all_three_required (a b c : FactStatus) :
-    institutionalTransparencyAndAccountability.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
-  simp [institutionalTransparencyAndAccountability, FactStatus.all, FactStatus.and_eq_established_iff]
+    (institutionalTransparencyAndAccountability.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (institutionalTransparencyAndAccountability.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
+  simp [institutionalTransparencyAndAccountability, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 13 条：地方政府与各级有关部门在风险处置、查处金融违法等监管活动中的配合协助义务。 -/
 @[legal_model] def localGovernmentCooperationDuty :
@@ -410,9 +441,11 @@ theorem art12_all_three_required (a b c : FactStatus) :
      inScope inSupervisoryActivity (localGovCooperated.and deptsCooperated)⟩
 
 theorem art13_cooperation_iff (l d : FactStatus) :
-    localGovernmentCooperationDuty.expected .established l d = .established ↔
-      l = .established ∧ d = .established :=
-  FactStatus.and_eq_established_iff l d
+    (localGovernmentCooperationDuty.expected .established l d = .established ↔
+      l = .established ∧ d = .established) ∧
+    (localGovernmentCooperationDuty.expected .established l d = .negated ↔
+      l = .negated ∨ d = .negated) :=
+  ⟨FactStatus.and_eq_established_iff l d, FactStatus.and_eq_negated_iff l d⟩
 
 /-- 第 14 条：国务院审计、监察等机关依法对国务院银行业监督管理机构活动的外部监督。 -/
 @[legal_model] def externalOversightOfRegulator :
@@ -427,9 +460,11 @@ theorem art13_cooperation_iff (l d : FactStatus) :
      competentOversightOrgan.and lawfulSupervision⟩
 
 theorem art14_oversight_iff (o l : FactStatus) :
-    externalOversightOfRegulator.expected o l = .established ↔
-      o = .established ∧ l = .established :=
-  FactStatus.and_eq_established_iff o l
+    (externalOversightOfRegulator.expected o l = .established ↔
+      o = .established ∧ l = .established) ∧
+    (externalOversightOfRegulator.expected o l = .negated ↔
+      o = .negated ∨ l = .negated) :=
+  ⟨FactStatus.and_eq_established_iff o l, FactStatus.and_eq_negated_iff o l⟩
 
 /-! ## 第六章 附则（第 50–52 条） -/
 
