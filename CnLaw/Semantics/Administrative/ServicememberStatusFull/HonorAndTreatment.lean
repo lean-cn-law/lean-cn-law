@@ -421,45 +421,71 @@ theorem art27p1_treatment_iff (a h c : FactStatus) :
     "并列登记第 27 条第 2 款两项待核验候选解释，不擅自采信其一。"
     "两项候选解释均保持 unverified 状态，不进入现行已确认规则集。"
 
-/-- 第 27 条第 2 款两项候选读法全称三态刻画。 -/
+/-- 第 27 条第 2 款两项候选读法全称三态刻画及出口槽位对齐定理：
+直接将 `art27p2ChronicleModel.expected` 第一分量锁到并列（析取）原始公式、第二分量锁到累积（合取）原始公式，
+并证明 `art27p2CandidatesModel.expected` 两个候选的 `holds` 与对应分量成立双向等价，防止任一对左右槽位对调。 -/
 theorem art27p2_both_readings_iff (f : Art27p2Facts) :
-    (art27p2ChronicleUnion f = .established ↔
+    (art27p2ChronicleModel.expected.1 f = .established ↔
       f.isActiveServicemember = .established ∧
       (f.receivedMeritoriousHonor = .established ∨ f.performedCombatMission = .established)) ∧
-    (art27p2ChronicleUnion f = .negated ↔
+    (art27p2ChronicleModel.expected.1 f = .negated ↔
       f.isActiveServicemember = .negated ∨
       (f.receivedMeritoriousHonor = .negated ∧ f.performedCombatMission = .negated)) ∧
-    (art27p2ChronicleIntersection f = .established ↔
+    (art27p2ChronicleModel.expected.2 f = .established ↔
       f.isActiveServicemember = .established ∧
       f.receivedMeritoriousHonor = .established ∧ f.performedCombatMission = .established) ∧
-    (art27p2ChronicleIntersection f = .negated ↔
+    (art27p2ChronicleModel.expected.2 f = .negated ↔
       f.isActiveServicemember = .negated ∨
-      f.receivedMeritoriousHonor = .negated ∨ f.performedCombatMission = .negated) := by
-  simp [art27p2ChronicleUnion, art27p2ChronicleIntersection,
+      f.receivedMeritoriousHonor = .negated ∨ f.performedCombatMission = .negated) ∧
+    (art27p2CandidatesModel.expected.1.holds f ↔
+      art27p2ChronicleModel.expected.1 f = .established) ∧
+    (art27p2CandidatesModel.expected.2.holds f ↔
+      art27p2ChronicleModel.expected.2 f = .established) := by
+  simp [art27p2ChronicleModel, art27p2CandidatesModel, LegalModel.literal, LegalModel.withExpected,
+    art27p2UnionCandidate, art27p2IntersectionCandidate,
+    art27p2ChronicleUnion, art27p2ChronicleIntersection,
     fs_and_est, fs_and_neg, fs_or_est, fs_or_neg]
 
-/-- 第 27 条第 2 款精确分歧域全称定理：两项候选读法在 `established` 结论上分歧，
+/-- 第 27 条第 2 款精确分歧域全称定理：经 `art27p2CandidatesModel.expected` 导出的两项候选读法在 `holds` 上分歧，
 当且仅当系现役军人且“获得功勋荣誉表彰”与“执行作战任务”恰有一项成立而另一项不成立。 -/
 theorem art27p2_disagree_domain_iff (f : Art27p2Facts) :
-    ((art27p2UnionCandidate.holds f ∧ ¬ art27p2IntersectionCandidate.holds f) ∨
-     (art27p2IntersectionCandidate.holds f ∧ ¬ art27p2UnionCandidate.holds f)) ↔
+    ((art27p2CandidatesModel.expected.1.holds f ∧ ¬ art27p2CandidatesModel.expected.2.holds f) ∨
+     (art27p2CandidatesModel.expected.2.holds f ∧ ¬ art27p2CandidatesModel.expected.1.holds f)) ↔
       f.isActiveServicemember = .established ∧
       ((f.receivedMeritoriousHonor = .established ∧ f.performedCombatMission ≠ .established) ∨
        (f.performedCombatMission = .established ∧ f.receivedMeritoriousHonor ≠ .established)) := by
   cases ha : f.isActiveServicemember <;>
     cases hh : f.receivedMeritoriousHonor <;>
     cases hc : f.performedCombatMission <;>
-    simp [art27p2UnionCandidate, art27p2IntersectionCandidate,
+    simp [art27p2CandidatesModel, art27p2ChronicleModel, LegalModel.literal, LegalModel.withExpected,
+      art27p2UnionCandidate, art27p2IntersectionCandidate,
       art27p2ChronicleUnion, art27p2ChronicleIntersection, ha, hh, hc,
       FactStatus.and, FactStatus.or]
 
-/-- 第 27 条第 2 款非平凡分歧见证：在现役军人共同适用域上，两项候选解释构成内核 `DisagreeOn`（如平时立功但未参战之军人）。 -/
+/-- 第 27 条第 2 款非平凡分歧见证：在现役军人共同适用域上，`art27p2CandidatesModel.expected` 导出的两项候选解释构成内核 `DisagreeOn`（如平时立功但未参战之军人：并列读法成立、累积读法否定）。 -/
 theorem art27p2_union_vs_intersection_disagreeOn :
     DisagreeOn (fun f => f.isActiveServicemember = .established)
-      art27p2UnionCandidate.holds art27p2IntersectionCandidate.holds := by
+      art27p2CandidatesModel.expected.1.holds art27p2CandidatesModel.expected.2.holds := by
   refine ⟨⟨.established, .established, .negated⟩, rfl, Or.inl ⟨?_, ?_⟩⟩
-  · simp [art27p2UnionCandidate, art27p2ChronicleUnion, FactStatus.and, FactStatus.or]
-  · simp [art27p2IntersectionCandidate, art27p2ChronicleIntersection, FactStatus.and]
+  · simp [art27p2CandidatesModel, art27p2ChronicleModel, LegalModel.literal, LegalModel.withExpected,
+      art27p2UnionCandidate, art27p2ChronicleUnion, FactStatus.and, FactStatus.or]
+  · simp [art27p2CandidatesModel, art27p2ChronicleModel, LegalModel.literal, LegalModel.withExpected,
+      art27p2IntersectionCandidate, art27p2ChronicleIntersection, FactStatus.and]
+
+/-- 第 27 条第 2 款方向与一致性见证：
+仅获功勋荣誉表彰而未执行作战任务时，函数对与候选对均输出（成立、否定）；两者均满足时，函数对与候选对均一致成立。 -/
+theorem art27p2_exports_direction_and_agreement :
+    art27p2ChronicleModel.expected.1 ⟨.established, .established, .negated⟩ = .established ∧
+    art27p2ChronicleModel.expected.2 ⟨.established, .established, .negated⟩ = .negated ∧
+    art27p2CandidatesModel.expected.1.holds ⟨.established, .established, .negated⟩ ∧
+    ¬ art27p2CandidatesModel.expected.2.holds ⟨.established, .established, .negated⟩ ∧
+    art27p2ChronicleModel.expected.1 ⟨.established, .established, .established⟩ = .established ∧
+    art27p2ChronicleModel.expected.2 ⟨.established, .established, .established⟩ = .established ∧
+    art27p2CandidatesModel.expected.1.holds ⟨.established, .established, .established⟩ ∧
+    art27p2CandidatesModel.expected.2.holds ⟨.established, .established, .established⟩ := by
+  simp [art27p2ChronicleModel, art27p2CandidatesModel, LegalModel.literal, LegalModel.withExpected,
+    art27p2UnionCandidate, art27p2IntersectionCandidate,
+    art27p2ChronicleUnion, art27p2ChronicleIntersection, FactStatus.and, FactStatus.or]
 
 /-! ## 第 28 条：机关与媒体宣传军人先进典型和英勇事迹义务 -/
 
