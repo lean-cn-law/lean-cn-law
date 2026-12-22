@@ -1060,39 +1060,45 @@ theorem art11_unknown_scope_never_collapses_to_state_council_track (f : Art11Acc
       "附加第三种文字：是否存在必要、双方是否同意添加、所选定位以及是否另行同意解释分歧时以第三种文本为准"
     ])
 
+/-- 第 13 条登记模型出口与核心计算函数逐点一致，防止登记模型出口被单边替换。 -/
+theorem art13_language_model_expected_eq (f : Art13LanguageFacts) :
+    art13LanguageModel.expected f = art13Evaluate f :=
+  rfl
+
 theorem art13_language_iff (f : Art13LanguageFacts) :
-    ((art13Evaluate f).baseTextOrPara2ExceptionMet = .established ↔
+    ((art13LanguageModel.expected f).baseTextOrPara2ExceptionMet = .established ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .established ∨
       (f.usesSingleWidelyUsedIntlLanguageOnly = .established ∧
        (f.isSpecificBusinessAgreement = .established ∨ f.isTreatyWithIntlOrg = .established) ∧
        f.agreedByPartiesOrIOCharter = .established)) ∧
-    ((art13Evaluate f).baseTextOrPara2ExceptionMet = .negated ↔
+    ((art13LanguageModel.expected f).baseTextOrPara2ExceptionMet = .negated ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .negated ∧
       (f.usesSingleWidelyUsedIntlLanguageOnly = .negated ∨
        (f.isSpecificBusinessAgreement = .negated ∧ f.isTreatyWithIntlOrg = .negated) ∨
        f.agreedByPartiesOrIOCharter = .negated)) ∧
-    ((art13Evaluate f).thirdTextAdditionPermitted = .established ↔
+    ((art13LanguageModel.expected f).thirdTextAdditionPermitted = .established ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .established ∧
       f.necessityForThirdLanguage = .established ∧
       f.partiesConsentAddThirdLanguage = .established) ∧
-    ((art13Evaluate f).thirdTextAdditionPermitted = .negated ↔
+    ((art13LanguageModel.expected f).thirdTextAdditionPermitted = .negated ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .negated ∨
       f.necessityForThirdLanguage = .negated ∨
       f.partiesConsentAddThirdLanguage = .negated) ∧
-    ((art13Evaluate f).thirdTextPrevailingAgreed = .established ↔
+    ((art13LanguageModel.expected f).thirdTextPrevailingAgreed = .established ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .established ∧
       f.necessityForThirdLanguage = .established ∧
       f.partiesConsentAddThirdLanguage = .established ∧
       f.partiesConsentThirdTextPrevails = .established) ∧
-    ((art13Evaluate f).thirdTextPrevailingAgreed = .negated ↔
+    ((art13LanguageModel.expected f).thirdTextPrevailingAgreed = .negated ↔
       f.hasChineseAndOtherOfficialEquallyAuthentic = .negated ∨
       f.necessityForThirdLanguage = .negated ∨
       f.partiesConsentAddThirdLanguage = .negated ∨
       f.partiesConsentThirdTextPrevails = .negated) ∧
-    ((art13Evaluate f).thirdTextRoleAuthorized =
+    ((art13LanguageModel.expected f).thirdTextRoleAuthorized =
       match f.thirdLanguageRole with
-      | .equallyAuthenticThird | .referenceOnlyUnofficial => (art13Evaluate f).thirdTextAdditionPermitted
-      | .prevailingOnDivergence => (art13Evaluate f).thirdTextPrevailingAgreed) := by
+      | .equallyAuthenticThird | .referenceOnlyUnofficial => (art13LanguageModel.expected f).thirdTextAdditionPermitted
+      | .prevailingOnDivergence => (art13LanguageModel.expected f).thirdTextPrevailingAgreed) := by
+  simp only [art13_language_model_expected_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · cases f with
     | mk bi sng biz io ag _ _ _ _ =>
@@ -1116,10 +1122,11 @@ theorem art13_language_iff (f : Art13LanguageFacts) :
 
 theorem art13_single_language_barred_for_general_bilateral_treaty
     (agreed nec addC prevC : FactStatus) (role : Art13ThirdLanguageRole) :
-    (art13Evaluate ⟨.negated, .established, .negated, .negated, agreed, nec, addC, role, prevC⟩).baseTextOrPara2ExceptionMet = .negated ∧
-    -- 固定双文本合格、有必要且双方同意添加第三种文字，优先地位严格随 partiesConsentThirdTextPrevails 变化
-    (art13Evaluate ⟨.established, .negated, .negated, .negated, .negated, .established, .established, .prevailingOnDivergence, prevC⟩).thirdTextPrevailingAgreed = prevC ∧
-    (art13Evaluate ⟨.established, .negated, .negated, .negated, .negated, .established, .established, .prevailingOnDivergence, prevC⟩).thirdTextRoleAuthorized = prevC := by
+    (art13LanguageModel.expected ⟨.negated, .established, .negated, .negated, agreed, nec, addC, role, prevC⟩).baseTextOrPara2ExceptionMet = .negated ∧
+    -- 固定双文本合格、有必要且双方同意添加第三种文字，经登记模型出口验证优先地位严格随 partiesConsentThirdTextPrevails（真/否/待）变化
+    (art13LanguageModel.expected ⟨.established, .negated, .negated, .negated, .negated, .established, .established, .prevailingOnDivergence, prevC⟩).thirdTextPrevailingAgreed = prevC ∧
+    (art13LanguageModel.expected ⟨.established, .negated, .negated, .negated, .negated, .established, .established, .prevailingOnDivergence, prevC⟩).thirdTextRoleAuthorized = prevC := by
+  simp only [art13_language_model_expected_eq]
   refine ⟨?_, ?_, ?_⟩
   · unfold art13Evaluate; dsimp; cases agreed <;> decide
   · unfold art13Evaluate; dsimp; cases prevC <;> decide

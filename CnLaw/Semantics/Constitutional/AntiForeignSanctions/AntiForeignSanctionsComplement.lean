@@ -798,4 +798,156 @@ example :
       ⟨.foreignIndividual, .assist, .established, .undetermined, .negated, .negated, .established, .established⟩).referenceCountermeasureEligible = .undetermined := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 1 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt1P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1P1Scope : LegalModel (List NVArt1P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 1) "1" "为了维护国家主权、安全、发展利益，保护我国公民、组织的合法权益，根据宪法，制定本法。")
+    "第 1 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 1 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt1P1Mapping : LegalModel.EnumerationMapping nvArt1P1Scope :=
+  nvArt1P1Scope.mapSingle "为了维护国家主权、安全、发展利益，保护我国公民、组织的合法权益，根据宪法，制定本法。"
+
+/-- 第 2 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt2P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2P1Scope : LegalModel (List NVArt2P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 2) "1" "中华人民共和国坚持独立自主的和平外交政策，坚持互相尊重主权和领土完整、互不侵犯、互不干涉内政、平等互利、和平共处的五项原则，维护以联合国为核心的国际体系和以国际法为基础的国际秩序，发展同世界各国的友好合作，推动构建人类命运共同体。")
+    "第 2 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 2 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt2P1Mapping : LegalModel.EnumerationMapping nvArt2P1Scope :=
+  nvArt2P1Scope.mapSingle "中华人民共和国坚持独立自主的和平外交政策，坚持互相尊重主权和领土完整、互不侵犯、互不干涉内政、平等互利、和平共处的五项原则，维护以联合国为核心的国际体系和以国际法为基础的国际秩序，发展同世界各国的友好合作，推动构建人类命运共同体。"
+
+/-- 第 7 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt7P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7P1Scope : LegalModel (List NVArt7P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 7) "1" "国务院有关部门依据本法第四条至第六条规定作出的决定为最终决定。")
+    "第 7 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 7 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt7P1Mapping : LegalModel.EnumerationMapping nvArt7P1Scope :=
+  nvArt7P1Scope.mapSingle "国务院有关部门依据本法第四条至第六条规定作出的决定为最终决定。"
+
+/-- 第 9 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt9P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt9P1Scope : LegalModel (List NVArt9P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 9) "1" "反制清单和反制措施的确定、暂停、变更或者取消，由外交部或者国务院其他有关部门发布命令予以公布。")
+    "第 9 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 9 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt9P1Mapping : LegalModel.EnumerationMapping nvArt9P1Scope :=
+  nvArt9P1Scope.mapSingle "反制清单和反制措施的确定、暂停、变更或者取消，由外交部或者国务院其他有关部门发布命令予以公布。"
+
+/-- 第 10 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P1Scope : LegalModel (List NVArt10P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 10) "1" "国家设立反外国制裁工作协调机制，负责统筹协调相关工作。")
+    "第 10 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P1Mapping : LegalModel.EnumerationMapping nvArt10P1Scope :=
+  nvArt10P1Scope.mapSingle "国家设立反外国制裁工作协调机制，负责统筹协调相关工作。"
+
+/-- 第 10 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P2Scope : LegalModel (List NVArt10P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 10) "2" "国务院有关部门应当加强协同配合和信息共享，按照各自职责和任务分工确定和实施有关反制措施。")
+    "第 10 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P2Mapping : LegalModel.EnumerationMapping nvArt10P2Scope :=
+  nvArt10P2Scope.mapSingle "国务院有关部门应当加强协同配合和信息共享，按照各自职责和任务分工确定和实施有关反制措施。"
+
+/-- 第 13 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt13P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13P1Scope : LegalModel (List NVArt13P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 13) "1" "对于危害我国主权、安全、发展利益的行为，除本法规定外，有关法律、行政法规、部门规章可以规定采取其他必要的反制措施。")
+    "第 13 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 13 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt13P1Mapping : LegalModel.EnumerationMapping nvArt13P1Scope :=
+  nvArt13P1Scope.mapSingle "对于危害我国主权、安全、发展利益的行为，除本法规定外，有关法律、行政法规、部门规章可以规定采取其他必要的反制措施。"
+
+/-- 第 14 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt14P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt14P1Scope : LegalModel (List NVArt14P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 14) "1" "任何组织和个人不执行、不配合实施反制措施的，依法追究法律责任。")
+    "第 14 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 14 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt14P1Mapping : LegalModel.EnumerationMapping nvArt14P1Scope :=
+  nvArt14P1Scope.mapSingle "任何组织和个人不执行、不配合实施反制措施的，依法追究法律责任。"
+
+/-- 第 15 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt15P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt15P1Scope : LegalModel (List NVArt15P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 15) "1" "对于外国国家、组织或者个人实施、协助、支持危害我国主权、安全、发展利益的行为，需要采取必要反制措施的，参照本法有关规定执行。")
+    "第 15 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 15 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt15P1Mapping : LegalModel.EnumerationMapping nvArt15P1Scope :=
+  nvArt15P1Scope.mapSingle "对于外国国家、组织或者个人实施、协助、支持危害我国主权、安全、发展利益的行为，需要采取必要反制措施的，参照本法有关规定执行。"
+
+/-- 第 16 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt16P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt16P1Scope : LegalModel (List NVArt16P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_02_048", "2021-06-10"⟩ (.ordinary 16) "1" "本法自公布之日起施行。")
+    "第 16 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 16 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt16P1Mapping : LegalModel.EnumerationMapping nvArt16P1Scope :=
+  nvArt16P1Scope.mapSingle "本法自公布之日起施行。"
+
 end CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.AntiForeignSanctionsComplement

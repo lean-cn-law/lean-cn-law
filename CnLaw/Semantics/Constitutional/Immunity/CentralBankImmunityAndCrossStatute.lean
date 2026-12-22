@@ -1,10 +1,10 @@
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.ForeignRelationsGeneralAndOrgans
-import CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.ForeignRelationsTasksRegimesGuarantees
-import CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.TreatyProcedureFull
-import CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.AntiForeignSanctionsComplement
+import CnLaw.Semantics.Constitutional.ForeignRelations.ForeignRelationsGeneralAndOrgans
+import CnLaw.Semantics.Constitutional.ForeignRelations.ForeignRelationsTasksRegimesGuarantees
+import CnLaw.Semantics.Constitutional.TreatyProcedure.TreatyProcedureFull
+import CnLaw.Semantics.Constitutional.AntiForeignSanctions.AntiForeignSanctionsComplement
 
 /-!
 # 《中华人民共和国外国中央银行财产司法强制措施豁免法》第4条施行边界与涉外宪法相关法四法跨法对照
