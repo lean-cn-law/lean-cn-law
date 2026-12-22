@@ -519,43 +519,200 @@ theorem art105_holiday_candidates_unverified_and_disagree :
   simp [art105HolidayBroadCandidate, art105HolidayNarrowCandidate,
     art105HolidayRolloverDualModel, LegalModel.literal]
 
-/-- 第一百零六条第一、二款：障碍消除后五日以内申请恢复期间及法院裁定。返回（五日内申请条件成立，经人民法院裁定准许恢复）。 -/
+/-- 第一百零六条第一、二款申请恢复期间输入（连读第一百零五条第一、二、四款：以障碍消除日、申请日与适用节假日日历表经 `art105PeriodEndModel` 计算非在押五日期满日，自然承接法定节假日顺延）。 -/
+@[legal_model] structure Art106PeriodRestorationFacts where
+  isParty : FactStatus
+  forceMajeureOrGoodCause : FactStatus
+  missedDeadline : FactStatus
+  obstacleClearedDate : Ymd
+  applicationDate : Ymd
+  schedule : DaySchedule
+  courtRuledGrant : FactStatus
+
+/-- 第一百零六条第一、二款：障碍消除后五日以内（连读第一百零五条不计起算当日且非在押期间末日遇节假日顺延至节假日后第一日）申请恢复期间及法院裁定。返回（五日内申请资格成立，经人民法院裁定准许恢复）。 -/
 @[legal_model] def art106PeriodRestorationModel :
-    LegalModel (FactStatus → FactStatus → FactStatus → Option Nat → FactStatus →
-      FactStatus × FactStatus) :=
+    LegalModel (Art106PeriodRestorationFacts → FactStatus × FactStatus) :=
   LegalModel.literal
     (SourceText.inEdition ⟨"cn_09_001", "2018-10-26"⟩ (.ordinary 106) "1"
       "当事人由于不能抗拒的原因或者有其他正当理由而耽误期限的，在障碍消除后五日以内，可以申请继续进行应当在期满以前完成的诉讼活动。")
-    "当事人因不可抗力或其他正当理由耽误期限且在障碍消除后五日以内提出申请的，具备申请资格；是否准许由人民法院裁定。"
-    "两项输出区分五日内申请资格与第二款人民法院裁定准许结果。"
-    (fun isParty forceMajeureOrGoodCause missedDeadline daysAfterObstacleCleared courtRuledGrant =>
+    "当事人因不可抗力或其他正当理由耽误期限，且在障碍消除后依法计算的五日期间以内（连读第 105 条不计起算当日，非在押期间最后一日为节假日的顺延至节假日后第一日）提出申请的，具备申请资格；是否准许由人民法院独立裁定。"
+    "两项输出区分依法顺延后五日内申请资格与第二款人民法院裁定准许结果；无效日期、申请日早于障碍消除日或节假日日历缺失时失败关闭返回 `.undetermined`。"
+    (fun f =>
+      let withinFiveDayWindow : FactStatus :=
+        if !f.obstacleClearedDate.valid || !f.applicationDate.valid ||
+            f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal then
+          .undetermined
+        else
+          match art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule with
+          | .determined endDay =>
+              if endDay.valid then
+                FactStatus.ofBool (decide (f.applicationDate.toOrdinal ≤ endDay.toOrdinal))
+              else
+                .undetermined
+          | .unknown _ => .undetermined
       let eligible :=
-        isParty.and
-          (forceMajeureOrGoodCause.and
-            (missedDeadline.and (withinLimit 5 daysAfterObstacleCleared)))
-      (eligible, eligible.and courtRuledGrant))
+        f.isParty.and
+          (f.forceMajeureOrGoodCause.and
+            (f.missedDeadline.and withinFiveDayWindow))
+      (eligible, eligible.and f.courtRuledGrant))
     (supporting :=
       [.related (SourceText.inEdition ⟨"cn_09_001", "2018-10-26"⟩ (.ordinary 106) "2" "前款申请是否准许，由人民法院裁定。")
-        "第一百零六条第二款：恢复期间申请由人民法院裁定是否准许。"])
-    (externalFacts := ["是否当事人、是否因不可抗力或其他正当理由、是否耽误期限、障碍消除后提出申请日数（未知传 none）、人民法院是否裁定准许。"])
+        "第一百零六条第二款：恢复期间申请由人民法院裁定是否准许。",
+       art105PeriodEndModel.asRelatedSupport
+        "连读第一百零五条第一、二款：按日计算期间不计起算当日。",
+       art105HolidayRolloverDualModel.asRelatedSupport
+        "连读第一百零五条第四款：非在押期间最后一日为节假日的，以节假日后的第一日为期满日期。"])
+    (externalFacts := ["是否当事人、是否因不可抗力或其他正当理由、是否耽误期限、障碍消除公历日、提出申请公历日、适用节假日日历表、人民法院是否裁定准许。"])
 
-/-- 第一百零六条：五日内申请恢复期间与法院裁定准许双输出全称充要条件。 -/
-theorem art106_period_restoration_iff (party cause missed : FactStatus) (days : Option Nat)
-    (grant : FactStatus) :
-    ((art106PeriodRestorationModel.expected party cause missed days grant).1 = .established ↔
-      party = .established ∧ cause = .established ∧ missed = .established ∧
-      ∃ d, days = some d ∧ d ≤ 5) ∧
-    ((art106PeriodRestorationModel.expected party cause missed days grant).1 = .negated ↔
-      party = .negated ∨ cause = .negated ∨ missed = .negated ∨
-      ∃ d, days = some d ∧ 5 < d) ∧
-    ((art106PeriodRestorationModel.expected party cause missed days grant).2 = .established ↔
-      party = .established ∧ cause = .established ∧ missed = .established ∧
-      (∃ d, days = some d ∧ d ≤ 5) ∧ grant = .established) ∧
-    ((art106PeriodRestorationModel.expected party cause missed days grant).2 = .negated ↔
-      party = .negated ∨ cause = .negated ∨ missed = .negated ∨
-      (∃ d, days = some d ∧ 5 < d) ∨ grant = .negated) := by
-  simp [art106PeriodRestorationModel, LegalModel.literal, and_est_iff, and_neg_iff,
-    withinLimit_est_iff, withinLimit_neg_iff, and_assoc, or_assoc]
+/-- 第一百零六条：承接第一百零五条节假日顺延的五日内申请恢复期间与法院裁定准许双输出全称充要条件。 -/
+theorem art106_period_restoration_iff (f : Art106PeriodRestorationFacts) :
+    ((art106PeriodRestorationModel.expected f).1 = .established ↔
+      f.isParty = .established ∧ f.forceMajeureOrGoodCause = .established ∧
+      f.missedDeadline = .established ∧
+      ∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        f.applicationDate.toOrdinal ≤ endDay.toOrdinal) ∧
+    ((art106PeriodRestorationModel.expected f).1 = .negated ↔
+      f.isParty = .negated ∨ f.forceMajeureOrGoodCause = .negated ∨
+      f.missedDeadline = .negated ∨
+      ∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        endDay.toOrdinal < f.applicationDate.toOrdinal) ∧
+    ((art106PeriodRestorationModel.expected f).2 = .established ↔
+      f.isParty = .established ∧ f.forceMajeureOrGoodCause = .established ∧
+      f.missedDeadline = .established ∧
+      (∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        f.applicationDate.toOrdinal ≤ endDay.toOrdinal) ∧
+      f.courtRuledGrant = .established) ∧
+    ((art106PeriodRestorationModel.expected f).2 = .negated ↔
+      f.isParty = .negated ∨ f.forceMajeureOrGoodCause = .negated ∨
+      f.missedDeadline = .negated ∨
+      (∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        endDay.toOrdinal < f.applicationDate.toOrdinal) ∨
+      f.courtRuledGrant = .negated) := by
+  have hWinEst :
+      (if !f.obstacleClearedDate.valid || !f.applicationDate.valid ||
+          f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal then
+        FactStatus.undetermined
+      else
+        match art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule with
+        | .determined endDay =>
+            if endDay.valid then
+              FactStatus.ofBool (decide (f.applicationDate.toOrdinal ≤ endDay.toOrdinal))
+            else
+              .undetermined
+        | .unknown _ => .undetermined) = .established ↔
+      ∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        f.applicationDate.toOrdinal ≤ endDay.toOrdinal := by
+    by_cases hpre : (!f.obstacleClearedDate.valid || !f.applicationDate.valid ||
+        f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal) = true
+    · simp only [hpre, ↓reduceIte, reduceCtorEq, false_iff, not_exists]
+      intro endDay ⟨_, h1, h2, _, hle, _⟩
+      have hnotlt : ¬ f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal := Nat.not_lt.mpr hle
+      simp [h1, h2, hnotlt] at hpre
+    · simp only [hpre, Bool.false_eq_true, ↓reduceIte]
+      have hvalid1 : f.obstacleClearedDate.valid = true := by
+        cases hv : f.obstacleClearedDate.valid <;> simp_all
+      have hvalid2 : f.applicationDate.valid = true := by
+        cases hv : f.applicationDate.valid <;> simp_all
+      have hle : f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal := by
+        have hnotlt : ¬ f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal := by
+          intro hlt; apply hpre; simp [hlt]
+        exact Nat.le_of_not_lt hnotlt
+      cases hend : art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule with
+      | unknown r => simp
+      | determined endDay =>
+        cases hve : endDay.valid
+        · simp [hve]
+        · by_cases hleEnd : f.applicationDate.toOrdinal ≤ endDay.toOrdinal <;>
+            simp [FactStatus.ofBool, hvalid1, hvalid2, hve, hle, hleEnd]
+  have hWinNeg :
+      (if !f.obstacleClearedDate.valid || !f.applicationDate.valid ||
+          f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal then
+        FactStatus.undetermined
+      else
+        match art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule with
+        | .determined endDay =>
+            if endDay.valid then
+              FactStatus.ofBool (decide (f.applicationDate.toOrdinal ≤ endDay.toOrdinal))
+            else
+              .undetermined
+        | .unknown _ => .undetermined) = .negated ↔
+      ∃ endDay,
+        art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule = .determined endDay ∧
+        f.obstacleClearedDate.valid = true ∧ f.applicationDate.valid = true ∧ endDay.valid = true ∧
+        f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal ∧
+        endDay.toOrdinal < f.applicationDate.toOrdinal := by
+    by_cases hpre : (!f.obstacleClearedDate.valid || !f.applicationDate.valid ||
+        f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal) = true
+    · simp only [hpre, ↓reduceIte, reduceCtorEq, false_iff, not_exists]
+      intro endDay ⟨_, h1, h2, _, hle, _⟩
+      have hnotlt : ¬ f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal := Nat.not_lt.mpr hle
+      simp [h1, h2, hnotlt] at hpre
+    · simp only [hpre, Bool.false_eq_true, ↓reduceIte]
+      have hvalid1 : f.obstacleClearedDate.valid = true := by
+        cases hv : f.obstacleClearedDate.valid <;> simp_all
+      have hvalid2 : f.applicationDate.valid = true := by
+        cases hv : f.applicationDate.valid <;> simp_all
+      have hle : f.obstacleClearedDate.toOrdinal ≤ f.applicationDate.toOrdinal := by
+        have hnotlt : ¬ f.applicationDate.toOrdinal < f.obstacleClearedDate.toOrdinal := by
+          intro hlt; apply hpre; simp [hlt]
+        exact Nat.le_of_not_lt hnotlt
+      cases hend : art105PeriodEndModel.expected f.obstacleClearedDate (.days 5) false f.schedule with
+      | unknown r => simp
+      | determined endDay =>
+        cases hve : endDay.valid
+        · simp [hve]
+        · by_cases hleEnd : f.applicationDate.toOrdinal ≤ endDay.toOrdinal
+          · have hnotlt : ¬ endDay.toOrdinal < f.applicationDate.toOrdinal := Nat.not_lt.mpr hleEnd
+            simp [FactStatus.ofBool, hvalid1, hvalid2, hve, hle, hleEnd, hnotlt]
+          · have hlt : endDay.toOrdinal < f.applicationDate.toOrdinal := Nat.lt_of_not_ge hleEnd
+            simp [FactStatus.ofBool, hvalid1, hvalid2, hve, hle, hleEnd, hlt]
+  simp only [art106PeriodRestorationModel, LegalModel.literal, and_est_iff, and_neg_iff,
+    hWinEst, hWinNeg, and_assoc, or_assoc, iff_self, and_self]
+
+/-- 第一百零六条连读第一百零五条国庆法定节假日顺延与同 12 日间隔对照定理：
+- 2026-09-26 障碍消除，不计起算日第五日为 2026-10-01，依国务院办公厅 2026 年国庆节放假安排（10 月 1 日至 7 日）顺延至 2026-10-08；
+- 2026-10-08 申请（相隔 12 日）仍在期内，资格成立且与法院裁定待核/准许/不准许三态分离；2026-10-09 申请已超期，返回（否，否）；
+- 对照 2026-08-05 障碍消除、2026-08-17 申请（同样相隔 12 日，但第五日 8 月 10 日非节假日不顺延），精确区分返回（否，否）。 -/
+theorem art106_national_day_2026_rollover_and_same_gap_contrast :
+    let sched2026 : DaySchedule := fun d =>
+      if !d.valid then .unknown
+      else if d.year == 2026 && d.month == 10 && 1 ≤ d.day && d.day ≤ 7 then .statutoryHoliday
+      else .workday
+    (Ymd.mk 2026 10 8).toOrdinal - (Ymd.mk 2026 9 26).toOrdinal = 12 ∧
+    (Ymd.mk 2026 8 17).toOrdinal - (Ymd.mk 2026 8 5).toOrdinal = 12 ∧
+    art105PeriodEndModel.expected ⟨2026, 9, 26⟩ (.days 5) false sched2026 = .determined ⟨2026, 10, 8⟩ ∧
+    art106PeriodRestorationModel.expected
+      ⟨.established, .established, .established, ⟨2026, 9, 26⟩, ⟨2026, 10, 8⟩, sched2026, .undetermined⟩ =
+      (.established, .undetermined) ∧
+    art106PeriodRestorationModel.expected
+      ⟨.established, .established, .established, ⟨2026, 9, 26⟩, ⟨2026, 10, 8⟩, sched2026, .established⟩ =
+      (.established, .established) ∧
+    art106PeriodRestorationModel.expected
+      ⟨.established, .established, .established, ⟨2026, 9, 26⟩, ⟨2026, 10, 8⟩, sched2026, .negated⟩ =
+      (.established, .negated) ∧
+    art106PeriodRestorationModel.expected
+      ⟨.established, .established, .established, ⟨2026, 9, 26⟩, ⟨2026, 10, 9⟩, sched2026, .undetermined⟩ =
+      (.negated, .negated) ∧
+    art105PeriodEndModel.expected ⟨2026, 8, 5⟩ (.days 5) false sched2026 = .determined ⟨2026, 8, 10⟩ ∧
+    art106PeriodRestorationModel.expected
+      ⟨.established, .established, .established, ⟨2026, 8, 5⟩, ⟨2026, 8, 17⟩, sched2026, .undetermined⟩ =
+      (.negated, .negated) := by
+  decide
 
 /-- 第一百零七条：诉讼文件直接送达、代收与留置送达输入。 -/
 @[legal_model] structure Art107ServiceFacts where
