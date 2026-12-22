@@ -285,8 +285,11 @@ theorem art50_review_procedure_iff (f : Art50ReviewProcedureFacts) :
   (LawSource.SourceText.inEdition ⟨"cn_04_022", "2026-11-01"⟩ (.ordinary 51) "1"
     "有期徒刑减刑建议由监狱提请所在地中级人民法院裁定；无期徒刑减为有期徒刑的，由监狱提出减刑建议，报经省、自治区、直辖市监狱管理机关审核同意后，提请高级人民法院裁定。减刑建议书应当抄送人民检察院。人民检察院可以向人民法院提出书面意见。").literalModel
     "有期徒刑减刑由监狱提请中级人民法院裁定；无期徒刑减为有期徒刑须经省级监狱管理机关审核同意后提请高级人民法院裁定；建议书抄送人民检察院。"
-    "两级法院管辖与省级前置审核严格一一对应。"
+    "两级法院管辖与省级前置审核严格一一对应；无期减为有期时，省级审核同意与高院管辖分别判定并合取，省级不同意时独立于院级信息即为否定。"
     [.intermediatePeoplesCourt, .highPeoplesCourt]
+    (supporting := [.related (LawSource.SourceText.inEdition ⟨"cn_04_022", "2026-11-01"⟩ (.ordinary 51) "2"
+      "人民法院应当自收到减刑建议书之日起一个月以内作出裁定；案情复杂或者情况特殊的，可以延长一个月。裁定书的副本应当抄送同级人民检察院。")
+      "第51条第2款规定减刑裁定一个月加一个月期限及裁定副本抄送同级检察院。"])
 
 @[legal_model] def art51CourtTiersMap : EnumerationMapping art51CourtTiers :=
   art51CourtTiers.mapAtoms
@@ -310,19 +313,26 @@ theorem art50_review_procedure_iff (f : Art50ReviewProcedureFacts) :
   rulingAndCopyValid : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第51条：有期减刑直报中院，无期减有期须省级审核同意报高院；法院自收件起1个自然月（案情复杂特殊可延1个自然月，合计2个自然月）内裁定并抄送同级检察院。 -/
+/-- 第51条：有期减刑直报中院（不引入省级审批），无期减有期将省级审核同意与高院管辖分别判定并合取；法院自收件起1个自然月（案情复杂特殊可延1个自然月，合计2个自然月）内裁定并抄送同级检察院。 -/
 @[legal_model] def art51CommutationJurisdictionModel :
     LegalModel (Art51CommutationJurisdictionFacts → Art51CommutationJurisdictionResult) :=
   art51CourtTiers.withExpected
     (fun f =>
       let tierAndProv : FactStatus :=
-        match f.isLifeToFixedTerm, f.courtTier with
-        | .negated, some .intermediatePeoplesCourt => .established
-        | .negated, some .highPeoplesCourt => .negated
-        | .established, some .highPeoplesCourt => f.provincialAdminApproved
-        | .established, some .intermediatePeoplesCourt => .negated
-        | _, none => .undetermined
-        | .undetermined, some _ => .undetermined
+        match f.isLifeToFixedTerm with
+        | .negated =>
+          match f.courtTier with
+          | some .intermediatePeoplesCourt => .established
+          | some .highPeoplesCourt => .negated
+          | none => .undetermined
+        | .established =>
+          let courtOk : FactStatus :=
+            match f.courtTier with
+            | some .highPeoplesCourt => .established
+            | some .intermediatePeoplesCourt => .negated
+            | none => .undetermined
+          f.provincialAdminApproved.and courtOk
+        | .undetermined => .undetermined
       let m1 := withinMonths f.receiptDate f.rulingDate 1
       let m2 := withinMonths f.receiptDate f.rulingDate 2
       let timely := m1.or (f.complexOrSpecial.and m2)
@@ -339,8 +349,7 @@ theorem art51_commutation_jurisdiction_iff (f : Art51CommutationJurisdictionFact
       f.proposalCopiedToProcuratorate = .negated ∨
       (f.isLifeToFixedTerm = .negated ∧ f.courtTier = some .highPeoplesCourt) ∨
       (f.isLifeToFixedTerm = .established ∧ f.courtTier = some .intermediatePeoplesCourt) ∨
-      (f.isLifeToFixedTerm = .established ∧ f.courtTier = some .highPeoplesCourt ∧
-       f.provincialAdminApproved = .negated)) ∧
+      (f.isLifeToFixedTerm = .established ∧ f.provincialAdminApproved = .negated)) ∧
     ((art51CommutationJurisdictionModel.expected f).rulingAndCopyValid = .established ↔
       f.rulingCopySentToProcuratorate = .established ∧
       f.receiptDate.valid = true ∧ f.rulingDate.valid = true ∧
@@ -362,7 +371,7 @@ theorem art51_commutation_jurisdiction_iff (f : Art51CommutationJurisdictionFact
     | some t => cases t <;> simp [art51CommutationJurisdictionModel, LegalModel.withExpected,
         FactStatus.and_eq_established_iff, and_comm]
   · cases lf <;> cases ct with
-    | none => simp [art51CommutationJurisdictionModel, LegalModel.withExpected, and_negated_iff]
+    | none => simp [art51CommutationJurisdictionModel, LegalModel.withExpected, and_negated_iff, or_comm]
     | some t => cases t <;> simp [art51CommutationJurisdictionModel, LegalModel.withExpected,
         and_negated_iff, or_comm]
   · simp [art51CommutationJurisdictionModel, LegalModel.withExpected,
@@ -371,6 +380,25 @@ theorem art51_commutation_jurisdiction_iff (f : Art51CommutationJurisdictionFact
   · simp [art51CommutationJurisdictionModel, LegalModel.withExpected,
       and_negated_iff, FactStatus.or_eq_negated_iff, withinMonths_negated_iff]
     cases rd.valid <;> cases rld.valid <;> cases rld.lt rd <;> simp [or_comm]
+
+/-- 第51条第1款省级审核不同意独立于院级信息为否及普通有期路径对照定理：
+无期减为有期且省级审核已否定时，无论 `courtTier` 为 `none`、中院还是高院，第一分量均直接为 `.negated`；
+高院且省级同意时为 `.established`；审核待核且院级缺失时保持 `.undetermined`；
+普通有期减刑直报中院且已抄送时，不额外引入省级审批（对任意 `prov` 均为 `.established`）。 -/
+theorem art51_provincial_denial_and_fixed_term_contrasts
+    (ct : Option RulingCourtTier) (prov : FactStatus) (rd rld : Ymd) (cpx rcop : FactStatus) :
+    (art51CommutationJurisdictionModel.expected
+      ⟨.established, .negated, ct, .established, rd, rld, cpx, rcop⟩).submissionAndJurisdictionValid = .negated ∧
+    (art51CommutationJurisdictionModel.expected
+      ⟨.established, .established, some .highPeoplesCourt, .established, rd, rld, cpx, rcop⟩).submissionAndJurisdictionValid = .established ∧
+    (art51CommutationJurisdictionModel.expected
+      ⟨.established, .undetermined, none, .established, rd, rld, cpx, rcop⟩).submissionAndJurisdictionValid = .undetermined ∧
+    (art51CommutationJurisdictionModel.expected
+      ⟨.negated, prov, some .intermediatePeoplesCourt, .established, rd, rld, cpx, rcop⟩).submissionAndJurisdictionValid = .established := by
+  refine ⟨?_, rfl, rfl, rfl⟩
+  cases ct with
+  | none => rfl
+  | some t => cases t <;> rfl
 
 /-! ## 第52条：死刑缓期二年执行期满减刑程序 -/
 
@@ -476,18 +504,26 @@ theorem art52_death_reprieve_commutation_iff (f : Art52DeathReprieveCommutationF
   rulingAndCopyValid : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第53条：核查假释两级法院管辖、省级审核、检察抄送与1+1自然月裁定期限。 -/
+/-- 第53条：核查假释两级法院管辖、省级审核（无期假释将省级审核与高院条件分别判定并合取，有期假释不额外引入省级审批）、检察抄送与1+1自然月裁定期限。 -/
 @[legal_model] def art53ParoleJurisdictionModel :
     LegalModel (Art53ParoleJurisdictionFacts → Art53ParoleJurisdictionResult) :=
   art53ParoleTracks.withExpected
     (fun f =>
       let trackAndTier : FactStatus :=
-        match f.paroleTrack, f.courtTier with
-        | some .fixedTermOrCommutedToFixedTerm, some .intermediatePeoplesCourt => .established
-        | some .fixedTermOrCommutedToFixedTerm, some .highPeoplesCourt => .negated
-        | some .lifeOrCommutedToLife, some .highPeoplesCourt => f.provincialAdminApproved
-        | some .lifeOrCommutedToLife, some .intermediatePeoplesCourt => .negated
-        | _, _ => .undetermined
+        match f.paroleTrack with
+        | some .fixedTermOrCommutedToFixedTerm =>
+          match f.courtTier with
+          | some .intermediatePeoplesCourt => .established
+          | some .highPeoplesCourt => .negated
+          | none => .undetermined
+        | some .lifeOrCommutedToLife =>
+          let courtOk : FactStatus :=
+            match f.courtTier with
+            | some .highPeoplesCourt => .established
+            | some .intermediatePeoplesCourt => .negated
+            | none => .undetermined
+          f.provincialAdminApproved.and courtOk
+        | none => .undetermined
       let m1 := withinMonths f.receiptDate f.rulingDate 1
       let m2 := withinMonths f.receiptDate f.rulingDate 2
       let timely := m1.or (f.complexOrSpecial.and m2)
@@ -507,8 +543,7 @@ theorem art53_parole_jurisdiction_iff (f : Art53ParoleJurisdictionFacts) :
       f.proposalCopiedToProcuratorate = .negated ∨
       (f.paroleTrack = some .fixedTermOrCommutedToFixedTerm ∧ f.courtTier = some .highPeoplesCourt) ∨
       (f.paroleTrack = some .lifeOrCommutedToLife ∧ f.courtTier = some .intermediatePeoplesCourt) ∨
-      (f.paroleTrack = some .lifeOrCommutedToLife ∧ f.courtTier = some .highPeoplesCourt ∧
-       f.provincialAdminApproved = .negated)) ∧
+      (f.paroleTrack = some .lifeOrCommutedToLife ∧ f.provincialAdminApproved = .negated)) ∧
     ((art53ParoleJurisdictionModel.expected f).rulingAndCopyValid = .established ↔
       f.rulingCopySentToProcuratorate = .established ∧
       f.receiptDate.valid = true ∧ f.rulingDate.valid = true ∧
@@ -533,7 +568,7 @@ theorem art53_parole_jurisdiction_iff (f : Art53ParoleJurisdictionFacts) :
   · cases pt with
     | none => cases ct <;> simp [art53ParoleJurisdictionModel, LegalModel.withExpected, FactStatus.all, and_negated_iff]
     | some p => cases p <;> cases ct with
-      | none => simp [art53ParoleJurisdictionModel, LegalModel.withExpected, FactStatus.all, and_negated_iff]
+      | none => simp [art53ParoleJurisdictionModel, LegalModel.withExpected, FactStatus.all, and_negated_iff, or_comm, or_left_comm]
       | some t => cases t <;> simp [art53ParoleJurisdictionModel, LegalModel.withExpected, FactStatus.all, and_negated_iff, or_comm, or_left_comm]
   · simp [art53ParoleJurisdictionModel, LegalModel.withExpected,
       FactStatus.and_eq_established_iff, or_established_iff, withinMonths_established_iff]
