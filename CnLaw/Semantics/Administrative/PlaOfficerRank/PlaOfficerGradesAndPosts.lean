@@ -435,6 +435,29 @@ theorem art6_reserve_and_retired_prefixes :
      ("空军", .airForce),
      ("专业技术军官", .specializedTechnical)]
 
+/-- 第 8 条合并引文逐句对照项（补齐引导句与“在军衔前冠以‘专业技术’”分句）。 -/
+@[legal_model, legal_non_action] inductive Art8CombinedClause where
+  | lead
+  | milPolLogLine
+  | navyAirPrefixLine
+  | techRanksSentence
+  | techPrefixSentence
+  deriving DecidableEq, Repr
+
+@[legal_model] def art8CombinedClausesScope : LegalModel (List Art8CombinedClause) :=
+  art8CategoriesModel.withExpected
+    [.lead, .milPolLogLine, .navyAirPrefixLine, .techRanksSentence, .techPrefixSentence]
+    "第 8 条完整条文引导句及两项分句逐字对照范围。"
+    "覆盖 `art8CategoriesModel` 合并引文中的全部五个原文分句。"
+
+@[legal_model] def art8CombinedClausesMap : EnumerationMapping art8CombinedClausesScope :=
+  art8CombinedClausesScope.mapAtoms
+    [("军官军衔依照下列规定区分：", .lead),
+     ("（一）军事、政治、后勤军官：上将、中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。", .milPolLogLine),
+     ("海军、空军军官在军衔前分别冠以“海军”、“空军”。", .navyAirPrefixLine),
+     ("（二）专业技术军官：中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。", .techRanksSentence),
+     ("在军衔前冠以“专业技术”。", .techPrefixSentence)]
+
 /-- 第 8 条结果：该类别军官是否可设该军衔及法定前置冠名。 -/
 @[legal_model] structure Art8ClassificationResult where
   rankPermitted : Bool
@@ -715,5 +738,500 @@ theorem art12_tech_band_triple_overlap_and_no_shangjiang (r : OfficerRank) :
     · rintro (rfl | rfl) t <;> cases t <;> decide
   · intro t
     cases t <;> decide
+
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 1 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt1P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1P1Scope : LegalModel (List NVArt1P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 1) "1" "根据《中华人民共和国宪法》和《中华人民共和国兵役法》的有关规定，制定本条例。")
+    "第 1 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 1 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt1P1Mapping : LegalModel.EnumerationMapping nvArt1P1Scope :=
+  nvArt1P1Scope.mapSingle "根据《中华人民共和国宪法》和《中华人民共和国兵役法》的有关规定，制定本条例。"
+
+/-- 第 2 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt2P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2P1Scope : LegalModel (List NVArt2P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 2) "1" "为加强中国人民解放军的革命化、现代化、正规化建设，有利于军队的指挥和管理，增强军官的责任心和荣誉感，实行军官军衔制度。")
+    "第 2 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 2 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt2P1Mapping : LegalModel.EnumerationMapping nvArt2P1Scope :=
+  nvArt2P1Scope.mapSingle "为加强中国人民解放军的革命化、现代化、正规化建设，有利于军队的指挥和管理，增强军官的责任心和荣誉感，实行军官军衔制度。"
+
+/-- 第 3 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt3P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt3P1Scope : LegalModel (List NVArt3P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 3) "1" "军官军衔是区分军官等级、表明军官身份的称号、标志和国家给予军官的荣誉。")
+    "第 3 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 3 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt3P1Mapping : LegalModel.EnumerationMapping nvArt3P1Scope :=
+  nvArt3P1Scope.mapSingle "军官军衔是区分军官等级、表明军官身份的称号、标志和国家给予军官的荣誉。"
+
+/-- 第 4 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt4P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4P1Scope : LegalModel (List NVArt4P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 4) "1" "军官军衔按照军官的服役性质分为现役军官军衔和预备役军官军衔。")
+    "第 4 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 4 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt4P1Mapping : LegalModel.EnumerationMapping nvArt4P1Scope :=
+  nvArt4P1Scope.mapSingle "军官军衔按照军官的服役性质分为现役军官军衔和预备役军官军衔。"
+
+/-- 第 5 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt5P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt5P1Scope : LegalModel (List NVArt5P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 5) "1" "军衔高的军官对军衔低的军官，军衔高的为上级。当军衔高的军官在职务上隶属于军衔低的军官时，职务高的为上级。")
+    "第 5 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 5 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt5P1Mapping : LegalModel.EnumerationMapping nvArt5P1Scope :=
+  nvArt5P1Scope.mapSingle "军衔高的军官对军衔低的军官，军衔高的为上级。当军衔高的军官在职务上隶属于军衔低的军官时，职务高的为上级。"
+
+/-- 第 6 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt6P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6P1Scope : LegalModel (List NVArt6P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 6) "1" "现役军官转入预备役的，在其军衔前冠以“预备役”。现役军官退役的，其军衔予以保留，在其军衔前冠以“退役”。")
+    "第 6 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 6 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt6P1Mapping : LegalModel.EnumerationMapping nvArt6P1Scope :=
+  nvArt6P1Scope.mapSingle "现役军官转入预备役的，在其军衔前冠以“预备役”。现役军官退役的，其军衔予以保留，在其军衔前冠以“退役”。"
+
+/-- 第 7 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt7P1Clause where
+  | clause1
+  | clause2
+  | clause3
+  | clause4
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7P1Scope : LegalModel (List NVArt7P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 7) "1" "军官军衔设下列三等十级：\n（一）将官：上将、中将、少将；\n（二）校官：大校、上校、中校、少校；\n（三）尉官：上尉、中尉、少尉。")
+    "第 7 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 7 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1, .clause2, .clause3, .clause4]
+
+@[legal_model] def nvArt7P1Mapping : LegalModel.EnumerationMapping nvArt7P1Scope :=
+  nvArt7P1Scope.mapAtoms
+    [("军官军衔设下列三等十级：", .clause1),
+     ("（一）将官：上将、中将、少将；", .clause2),
+     ("（二）校官：大校、上校、中校、少校；", .clause3),
+     ("（三）尉官：上尉、中尉、少尉。", .clause4)]
+
+/-- 第 8 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt8P1Clause where
+  | clause1
+  | clause2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt8P1Scope : LegalModel (List NVArt8P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 8) "1" "军官军衔依照下列规定区分：\n（一）军事、政治、后勤军官：上将、中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。")
+    "第 8 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 8 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1, .clause2]
+
+@[legal_model] def nvArt8P1Mapping : LegalModel.EnumerationMapping nvArt8P1Scope :=
+  nvArt8P1Scope.mapAtoms
+    [("军官军衔依照下列规定区分：", .clause1),
+     ("（一）军事、政治、后勤军官：上将、中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。", .clause2)]
+
+/-- 第 8 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt8P2Clause where
+  | clause1
+  | clause2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt8P2Scope : LegalModel (List NVArt8P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 8) "2" "海军、空军军官在军衔前分别冠以“海军”、“空军”。\n（二）专业技术军官：中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。在军衔前冠以“专业技术”。")
+    "第 8 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 8 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1, .clause2]
+
+@[legal_model] def nvArt8P2Mapping : LegalModel.EnumerationMapping nvArt8P2Scope :=
+  nvArt8P2Scope.mapAtoms
+    [("海军、空军军官在军衔前分别冠以“海军”、“空军”。", .clause1),
+     ("（二）专业技术军官：中将、少将，大校、上校、中校、少校，上尉、中尉、少尉。在军衔前冠以“专业技术”。", .clause2)]
+
+/-- 第 9 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt9P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt9P1Scope : LegalModel (List NVArt9P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 9) "1" "人民解放军实行军官职务等级编制军衔。")
+    "第 9 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 9 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt9P1Mapping : LegalModel.EnumerationMapping nvArt9P1Scope :=
+  nvArt9P1Scope.mapSingle "人民解放军实行军官职务等级编制军衔。"
+
+/-- 第 10 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P1Scope : LegalModel (List NVArt10P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 10) "1" "中华人民共和国中央军事委员会领导全国武装力量。中央军事委员会实行主席负责制。中央军事委员会主席不授予军衔。")
+    "第 10 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P1Mapping : LegalModel.EnumerationMapping nvArt10P1Scope :=
+  nvArt10P1Scope.mapSingle "中华人民共和国中央军事委员会领导全国武装力量。中央军事委员会实行主席负责制。中央军事委员会主席不授予军衔。"
+
+/-- 第 10 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P2Scope : LegalModel (List NVArt10P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 10) "2" "中央军事委员会副主席的职务等级编制军衔为上将。")
+    "第 10 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P2Mapping : LegalModel.EnumerationMapping nvArt10P2Scope :=
+  nvArt10P2Scope.mapSingle "中央军事委员会副主席的职务等级编制军衔为上将。"
+
+/-- 第 10 条第 3 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P3Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P3Scope : LegalModel (List NVArt10P3Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 10) "3" "中央军事委员会委员的职务等级编制军衔为上将。")
+    "第 10 条第 3 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 3 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P3Mapping : LegalModel.EnumerationMapping nvArt10P3Scope :=
+  nvArt10P3Scope.mapSingle "中央军事委员会委员的职务等级编制军衔为上将。"
+
+/-- 第 11 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P1Scope : LegalModel (List NVArt11P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "1" "军事、政治、后勤军官实行下列职务等级编制军衔：")
+    "第 11 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P1Mapping : LegalModel.EnumerationMapping nvArt11P1Scope :=
+  nvArt11P1Scope.mapSingle "军事、政治、后勤军官实行下列职务等级编制军衔："
+
+/-- 第 11 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P2Scope : LegalModel (List NVArt11P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "2" "人民解放军总参谋长、总政治部主任：上将；")
+    "第 11 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P2Mapping : LegalModel.EnumerationMapping nvArt11P2Scope :=
+  nvArt11P2Scope.mapSingle "人民解放军总参谋长、总政治部主任：上将；"
+
+/-- 第 11 条第 3 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P3Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P3Scope : LegalModel (List NVArt11P3Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "3" "正大军区职：上将、中将；")
+    "第 11 条第 3 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 3 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P3Mapping : LegalModel.EnumerationMapping nvArt11P3Scope :=
+  nvArt11P3Scope.mapSingle "正大军区职：上将、中将；"
+
+/-- 第 11 条第 4 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P4Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P4Scope : LegalModel (List NVArt11P4Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "4" "副大军区职：中将、少将；")
+    "第 11 条第 4 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 4 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P4Mapping : LegalModel.EnumerationMapping nvArt11P4Scope :=
+  nvArt11P4Scope.mapSingle "副大军区职：中将、少将；"
+
+/-- 第 11 条第 5 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P5Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P5Scope : LegalModel (List NVArt11P5Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "5" "正军职：少将、中将；")
+    "第 11 条第 5 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 5 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P5Mapping : LegalModel.EnumerationMapping nvArt11P5Scope :=
+  nvArt11P5Scope.mapSingle "正军职：少将、中将；"
+
+/-- 第 11 条第 6 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P6Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P6Scope : LegalModel (List NVArt11P6Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "6" "副军职：少将、大校；")
+    "第 11 条第 6 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 6 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P6Mapping : LegalModel.EnumerationMapping nvArt11P6Scope :=
+  nvArt11P6Scope.mapSingle "副军职：少将、大校；"
+
+/-- 第 11 条第 7 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P7Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P7Scope : LegalModel (List NVArt11P7Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "7" "正师职：大校、少将；")
+    "第 11 条第 7 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 7 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P7Mapping : LegalModel.EnumerationMapping nvArt11P7Scope :=
+  nvArt11P7Scope.mapSingle "正师职：大校、少将；"
+
+/-- 第 11 条第 8 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P8Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P8Scope : LegalModel (List NVArt11P8Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "8" "副师职（正旅职）：上校、大校；")
+    "第 11 条第 8 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 8 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P8Mapping : LegalModel.EnumerationMapping nvArt11P8Scope :=
+  nvArt11P8Scope.mapSingle "副师职（正旅职）：上校、大校；"
+
+/-- 第 11 条第 9 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P9Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P9Scope : LegalModel (List NVArt11P9Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "9" "正团职（副旅职）：上校、中校；")
+    "第 11 条第 9 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 9 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P9Mapping : LegalModel.EnumerationMapping nvArt11P9Scope :=
+  nvArt11P9Scope.mapSingle "正团职（副旅职）：上校、中校；"
+
+/-- 第 11 条第 10 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P10Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P10Scope : LegalModel (List NVArt11P10Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "10" "副团职：中校、少校；")
+    "第 11 条第 10 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 10 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P10Mapping : LegalModel.EnumerationMapping nvArt11P10Scope :=
+  nvArt11P10Scope.mapSingle "副团职：中校、少校；"
+
+/-- 第 11 条第 11 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P11Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P11Scope : LegalModel (List NVArt11P11Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "11" "正营职：少校、中校；")
+    "第 11 条第 11 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 11 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P11Mapping : LegalModel.EnumerationMapping nvArt11P11Scope :=
+  nvArt11P11Scope.mapSingle "正营职：少校、中校；"
+
+/-- 第 11 条第 12 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P12Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P12Scope : LegalModel (List NVArt11P12Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "12" "副营职：上尉、少校；")
+    "第 11 条第 12 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 12 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P12Mapping : LegalModel.EnumerationMapping nvArt11P12Scope :=
+  nvArt11P12Scope.mapSingle "副营职：上尉、少校；"
+
+/-- 第 11 条第 13 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P13Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P13Scope : LegalModel (List NVArt11P13Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "13" "正连职：上尉、中尉；")
+    "第 11 条第 13 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 13 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P13Mapping : LegalModel.EnumerationMapping nvArt11P13Scope :=
+  nvArt11P13Scope.mapSingle "正连职：上尉、中尉；"
+
+/-- 第 11 条第 14 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P14Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P14Scope : LegalModel (List NVArt11P14Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "14" "副连职：中尉、上尉；")
+    "第 11 条第 14 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 14 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P14Mapping : LegalModel.EnumerationMapping nvArt11P14Scope :=
+  nvArt11P14Scope.mapSingle "副连职：中尉、上尉；"
+
+/-- 第 11 条第 15 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P15Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P15Scope : LegalModel (List NVArt11P15Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 11) "15" "排职：少尉、中尉。")
+    "第 11 条第 15 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 15 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P15Mapping : LegalModel.EnumerationMapping nvArt11P15Scope :=
+  nvArt11P15Scope.mapSingle "排职：少尉、中尉。"
+
+/-- 第 12 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P1Scope : LegalModel (List NVArt12P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 12) "1" "专业技术军官实行下列职务等级编制军衔：")
+    "第 12 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P1Mapping : LegalModel.EnumerationMapping nvArt12P1Scope :=
+  nvArt12P1Scope.mapSingle "专业技术军官实行下列职务等级编制军衔："
+
+/-- 第 12 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P2Scope : LegalModel (List NVArt12P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 12) "2" "高级专业技术职务：中将至少校；")
+    "第 12 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P2Mapping : LegalModel.EnumerationMapping nvArt12P2Scope :=
+  nvArt12P2Scope.mapSingle "高级专业技术职务：中将至少校；"
+
+/-- 第 12 条第 3 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P3Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P3Scope : LegalModel (List NVArt12P3Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 12) "3" "中级专业技术职务：大校至上尉；")
+    "第 12 条第 3 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 3 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P3Mapping : LegalModel.EnumerationMapping nvArt12P3Scope :=
+  nvArt12P3Scope.mapSingle "中级专业技术职务：大校至上尉；"
+
+/-- 第 12 条第 4 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P4Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P4Scope : LegalModel (List NVArt12P4Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_04_012", "1994-05-12"⟩ (.ordinary 12) "4" "初级专业技术职务：中校至少尉。")
+    "第 12 条第 4 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 4 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P4Mapping : LegalModel.EnumerationMapping nvArt12P4Scope :=
+  nvArt12P4Scope.mapSingle "初级专业技术职务：中校至少尉。"
 
 end CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.PlaOfficerGradesAndPosts

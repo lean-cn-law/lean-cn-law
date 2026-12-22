@@ -850,4 +850,140 @@ theorem art12_two_year_boundary_disagreement_and_calendar_exact :
       simp [hnot_ge 24 (by omega), hnot_ge 20 (by omega), hnot_ge 16 (by omega),
         hnot_ge 12 (by omega), hnot_ge 8 (by omega), hnot_ge 5 (by omega), hm2, hms]
 
+/-- 第 12 条八档全称授衔结果规范定理：
+对任意日期对 `i`，独立锁定非法或倒置日期的 `none` 失败关闭输出，以及全部八个工作年限公历周年区间
+（满 24/20/16/12/8/5/2 年与未满 2 年）在体系互斥读法与字面含本数读法下的完整授衔列表；
+除恰好满 2 周年对应日保留两读法差异外，其余全部七档及非 2 周年满二年区间均独立锁定两读法的具体衔级列表。 -/
+theorem art12_all_eight_brackets_complete_spec (i : Art12ServiceDateInput) :
+    ((i.startDate.valid = false ∨ i.asOfDate.valid = false ∨ i.startDate.le i.asOfDate = false) →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = none ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = none) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.yijiXiaofangzhang] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.yijiXiaofangzhang]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.erjiXiaofangzhang] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.erjiXiaofangzhang]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.sanjiXiaofangzhang] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.sanjiXiaofangzhang]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.yijiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.yijiXiaofangshi]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some false →
+      reachedFullYears i.startDate i.asOfDate 8 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.erjiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.erjiXiaofangshi]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some false →
+      reachedFullYears i.startDate i.asOfDate 8 = some false →
+      reachedFullYears i.startDate i.asOfDate 5 = some true →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.sanjiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.sanjiXiaofangshi]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some false →
+      reachedFullYears i.startDate i.asOfDate 8 = some false →
+      reachedFullYears i.startDate i.asOfDate 5 = some false →
+      reachedFullYears i.startDate i.asOfDate 2 = some true →
+      i.startDate.addYearsClamped? 2 ≠ some i.asOfDate →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.sijiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.sijiXiaofangshi]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some false →
+      reachedFullYears i.startDate i.asOfDate 8 = some false →
+      reachedFullYears i.startDate i.asOfDate 5 = some false →
+      reachedFullYears i.startDate i.asOfDate 2 = some true →
+      i.startDate.addYearsClamped? 2 = some i.asOfDate →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.sijiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks =
+        some [.sijiXiaofangshi, .yubeiXiaofangshi]) ∧
+    (reachedFullYears i.startDate i.asOfDate 24 = some false →
+      reachedFullYears i.startDate i.asOfDate 20 = some false →
+      reachedFullYears i.startDate i.asOfDate 16 = some false →
+      reachedFullYears i.startDate i.asOfDate 12 = some false →
+      reachedFullYears i.startDate i.asOfDate 8 = some false →
+      reachedFullYears i.startDate i.asOfDate 5 = some false →
+      reachedFullYears i.startDate i.asOfDate 2 = some false →
+      (art12ExclusiveBelowTwoModel.expected i).matchedRanks = some [.yubeiXiaofangshi] ∧
+      (art12LiteralInclusiveBelowTwoModel.expected i).matchedRanks = some [.yubeiXiaofangshi]) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hbad
+    have hnone : reachedFullYears i.startDate i.asOfDate 24 = none := by
+      rcases hbad with h1 | h2 | h3
+      · simp [reachedFullYears, h1, guard, Alternative.failure]
+      · simp [reachedFullYears, h2, guard, Alternative.failure]
+      · simp [reachedFullYears, h3, guard, Alternative.failure]
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal, hnone]
+  · intro h24
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal, h24]
+  · intro h24 h20
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal, h24, h20]
+  · intro h24 h20 h16
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16]
+  · intro h24 h20 h16 h12
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12]
+  · intro h24 h20 h16 h12 h8
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12, h8]
+  · intro h24 h20 h16 h12 h8 h5
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12, h8, h5]
+  · intro h24 h20 h16 h12 h8 h5 h2 hne
+    have hms : ∃ ms, i.startDate.addYearsClamped? 2 = some ms := by
+      unfold reachedFullYears at h2
+      cases h : i.startDate.addYearsClamped? 2 with
+      | none => simp [h] at h2
+      | some ms => exact ⟨ms, rfl⟩
+    rcases hms with ⟨ms, hms⟩
+    have hne' : i.asOfDate ≠ ms := by
+      intro heq; apply hne; rw [hms, heq]
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12, h8, h5, h2, hms, hne']
+  · intro h24 h20 h16 h12 h8 h5 h2 hms
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12, h8, h5, h2, hms]
+  · intro h24 h20 h16 h12 h8 h5 h2
+    have hms : ∃ ms, i.startDate.addYearsClamped? 2 = some ms := by
+      unfold reachedFullYears at h2
+      cases h : i.startDate.addYearsClamped? 2 with
+      | none => simp [h] at h2
+      | some ms => exact ⟨ms, rfl⟩
+    rcases hms with ⟨ms, hms⟩
+    simp [art12ExclusiveBelowTwoModel, art12LiteralInclusiveBelowTwoModel, LegalModel.literal,
+      h24, h20, h16, h12, h8, h5, h2, hms]
+
+/-- 第 12 条第（四）（五）（六）项 8 周年与 12 周年实测边界对照（2018-11-01 起算，两读法一致）：
+2026-10-31（满五未满八）得三级消防士，2026-11-01（满八未满十二）得二级消防士，2030-11-01（满十二未满十六）得一级消防士。 -/
+theorem art12_eight_and_twelve_year_boundaries_both_readings :
+    (art12ExclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2026, 10, 31⟩⟩).matchedRanks =
+      some [.sanjiXiaofangshi] ∧
+    (art12LiteralInclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2026, 10, 31⟩⟩).matchedRanks =
+      some [.sanjiXiaofangshi] ∧
+    (art12ExclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2026, 11, 1⟩⟩).matchedRanks =
+      some [.erjiXiaofangshi] ∧
+    (art12LiteralInclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2026, 11, 1⟩⟩).matchedRanks =
+      some [.erjiXiaofangshi] ∧
+    (art12ExclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2030, 11, 1⟩⟩).matchedRanks =
+      some [.yijiXiaofangshi] ∧
+    (art12LiteralInclusiveBelowTwoModel.expected ⟨⟨2018, 11, 1⟩, ⟨2030, 11, 1⟩⟩).matchedRanks =
+      some [.yijiXiaofangshi] := by
+  decide
+
 end CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAndPosts

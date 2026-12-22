@@ -12,7 +12,7 @@ All factual prerequisites use tri-state `FactStatus` (`established` / `negated` 
 
 ### 1. Regulations on Military Ranks of PLA Officers (`cn_04_012`, Arts. 1–26, 29–35)
 
-Modules: `CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.PlaOfficerGradesAndPosts`, `PlaOfficerLifecycle`.
+Modules: `CnLaw.Semantics.Administrative.PlaOfficerRank.PlaOfficerGradesAndPosts`, `PlaOfficerLifecycle`.
 
 | Provisions | Executable Model and Key Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Modules: `CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.PlaOfficerGrad
 
 ### 2. Regulations of the PRC on Fire and Rescue Ranks (`cn_04_068`, Arts. 1–8, 10–16, 18–20, 22–24, 26–28)
 
-Modules: `CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAndPosts`, `FireRescueLifecycle`.
+Modules: `CnLaw.Semantics.Administrative.FireRescueRank.FireRescueGradesAndPosts`, `FireRescueLifecycle`.
 
 | Provisions | Executable Model and Key Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Modules: `CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGrad
 
 ### 3. Regulations of the PRC on Customs Ranks (`cn_04_041`, Arts. 1–6, 9–14, 16–18, 20–23)
 
-Module: `CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.CustomsRankLifecycle`.
+Module: `CnLaw.Semantics.Administrative.CustomsRank.CustomsRankLifecycle`.
 
 | Provisions | Executable Model and Key Boundaries | Public Theorems |
 | --- | --- | --- |

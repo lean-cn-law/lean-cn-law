@@ -3,7 +3,7 @@ import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
-import CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAndPosts
+import CnLaw.Semantics.Administrative.FireRescueRank.FireRescueGradesAndPosts
 
 /-!
 # 《中华人民共和国消防救援衔条例》首次授予、晋级、保留、调整、取消与附则（第13至16、18至20、22至24、26至28条）

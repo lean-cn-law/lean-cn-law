@@ -12,7 +12,7 @@
 
 ### 一、《中国人民解放军军官军衔条例》（`cn_04_012`，第 1–26、29–35 条）
 
-模块：`CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.PlaOfficerGradesAndPosts`、`PlaOfficerLifecycle`。
+模块：`CnLaw.Semantics.Administrative.PlaOfficerRank.PlaOfficerGradesAndPosts`、`PlaOfficerLifecycle`。
 
 | 条款 | 模型与可核验边界 | 公开定理 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 
 ### 二、《中华人民共和国消防救援衔条例》（`cn_04_068`，第 1–8、10–16、18–20、22–24、26–28 条）
 
-模块：`CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.FireRescueGradesAndPosts`、`FireRescueLifecycle`。
+模块：`CnLaw.Semantics.Administrative.FireRescueRank.FireRescueGradesAndPosts`、`FireRescueLifecycle`。
 
 | 条款 | 模型与可核验边界 | 公开定理 |
 | --- | --- | --- |
@@ -40,7 +40,7 @@
 
 ### 三、《中华人民共和国海关关衔条例》（`cn_04_041`，第 1–6、9–14、16–18、20–23 条）
 
-模块：`CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.CustomsRankLifecycle`。
+模块：`CnLaw.Semantics.Administrative.CustomsRank.CustomsRankLifecycle`。
 
 | 条款 | 模型与可核验边界 | 公开定理 |
 | --- | --- | --- |
