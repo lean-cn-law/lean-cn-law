@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
+import CnLaw.Semantics.Ecology.YellowRiver.Common
 
 /-!
 # 《中华人民共和国黄河保护法》第六章 污染防治（全章 10 条）

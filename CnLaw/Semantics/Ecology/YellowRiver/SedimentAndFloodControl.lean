@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
+import CnLaw.Semantics.Ecology.YellowRiver.Common
 
 /-!
 # 《中华人民共和国黄河保护法》第五章 水沙调控与防洪安全（全章 12 条）

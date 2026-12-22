@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
+import CnLaw.Semantics.Ecology.YellowRiver.Common
 
 /-!
 # 《中华人民共和国黄河保护法》第七章 促进高质量发展与第八章 黄河文化保护传承弘扬（全两章 18 条）

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
+import CnLaw.Semantics.Ecology.YellowRiver.Common
 
 /-!
 # 《中华人民共和国黄河保护法》第三章 生态保护与修复（全章 16 条）

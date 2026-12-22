@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
+import CnLaw.Semantics.Ecology.YellowRiver.Common
 
 /-!
 # 《中华人民共和国黄河保护法》第九章 保障与监督、第十章（未认领部分）与第十一章 附则（共 13 条）

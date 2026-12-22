@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.Common
-import CnLaw.Semantics.Ecology.YellowRiverProtectionDisjoint.GeneralAndGovernance
+import CnLaw.Semantics.Ecology.YellowRiver.Common
+import CnLaw.Semantics.Ecology.YellowRiver.GeneralAndGovernance
 
 /-!
 # 《中华人民共和国黄河保护法》第四章 水资源节约集约利用（未认领 9 条）
