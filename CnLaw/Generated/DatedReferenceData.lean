@@ -1,7 +1,8 @@
-import CnLaw.Kernel.DatedReference
+import CnLaw.Kernel.TemporalValidity
+import CnLaw.Generated.ValidityEvents
 
 -- Auto-generated from explicit corpus metadata, edition events, and partial-repeal records.
-namespace CnLaw.DatedReference.Generated
+namespace CnLaw.TemporalValidity.Generated
 def windows : List Window := [
   ⟨⟨"labor_dispute_interp1", 32, 0, 1⟩, 20210101, some 20250901⟩,
   ⟨⟨"labor_dispute_interp1", 32, 0, 2⟩, 20210101, none⟩,
@@ -22,6 +23,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "beijing_social_insurance_bases_2026", 20260701, none⟩,
   ⟨.corpus "beneficial_ownership_measures", 20241101, none⟩,
   ⟨.corpus "bride_price_rules", 20240201, none⟩,
+  ⟨.corpus "cac_cross_border_flows_2024", 20240322, none⟩,
   ⟨.corpus "child_labor_prohibition", 20021201, none⟩,
   ⟨.corpus "civil_code_contract_general_interp", 20231205, none⟩,
   ⟨.corpus "civil_code_contracts", 20210101, none⟩,
@@ -90,6 +92,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "medical_security_fund_regulation", 20210501, none⟩,
   ⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, none⟩,
   ⟨.corpus "mineral_resources_interp", 20260201, none⟩,
+  ⟨.corpus "network_data_security_regulation", 20250101, none⟩,
   ⟨.corpus "occupational_annuity_measures", 20141001, none⟩,
   ⟨.corpus "older_unemployed_pension_notice", 20250101, some (20400101, .expired)⟩,
   ⟨.corpus "online_consumer_interp1", 20220315, none⟩,
@@ -102,8 +105,10 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "personal_pension_measures", 20221026, none⟩,
   ⟨.corpus "personal_pension_tax_notice", 20240101, none⟩,
   ⟨.corpus "personal_pension_withdrawal_notice", 20250901, none⟩,
+  ⟨.corpus "private_fund_regulation", 20230901, none⟩,
   ⟨.corpus "private_lending_interp", 20210101, none⟩,
   ⟨.corpus "property_service_interp", 20210101, none⟩,
+  ⟨.corpus "public_fund_operation_measures", 20140808, none⟩,
   ⟨.corpus "public_institution_absence", 20140701, none⟩,
   ⟨.corpus "public_institution_article_16", 20140701, none⟩,
   ⟨.corpus "public_institution_personnel", 20140701, none⟩,
@@ -148,6 +153,10 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "work_injury_regulation_articles_26_28", 20110101, none⟩,
   ⟨.corpus "work_injury_regulation_articles_39_41", 20110101, none⟩,
   ⟨.corpus "work_time_wage_conversion_2025", 20250101, none⟩,
-]
+] ++ CnLaw.Generated.ValidityEvents.nationalVersions.map CnLaw.Edition.Version.validityWindow
 
+end CnLaw.TemporalValidity.Generated
+
+namespace CnLaw.DatedReference.Generated
+export CnLaw.TemporalValidity.Generated (windows events provisionWindows)
 end CnLaw.DatedReference.Generated

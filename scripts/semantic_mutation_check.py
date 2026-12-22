@@ -33,6 +33,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -48,15 +50,38 @@ OPERATOR_ORDER: tuple[str, ...] = (
     "option_branch_omit",
 )
 
+EXTENDED_OPERATOR_ORDER: tuple[str, ...] = (
+    "fact_status_collapse",
+    "tuple_component_corrupt",
+)
+
+ALL_OPERATOR_ORDER: tuple[str, ...] = OPERATOR_ORDER + EXTENDED_OPERATOR_ORDER
+
 OPERATOR_LABELS: dict[str, tuple[str, str]] = {
     "comparison_flip": ("边界比较符翻转 (`<`↔`≤` / `>`↔`≥`)", "Boundary comparison flip (`<`↔`≤` / `>`↔`≥`)"),
     "threshold_perturb": ("法定阈值扰动 (`+1` / `-1` / 比例偏移)", "Statutory threshold perturbation (`+1` / `-1` / rate shift)"),
     "guard_branch_swap": ("守卫与分支互换 (`&&`↔`||` / `∧`↔`∨` / `if` 翻转)", "Guard & branch swap (`&&`↔`||` / `∧`↔`∨` / `if` flip)"),
     "option_branch_omit": ("返回值/分支省略 (`some`→`none` / 枚举臂遗漏)", "Return-option / match-branch omission (`some`→`none` / arm drop)"),
+    "fact_status_collapse": (
+        "三值逻辑塌陷与要件删减 (`.undetermined`→`.negated` / `.and`↔`.or` / 删操作数)",
+        "Three-valued FactStatus collapse & operand drop (`.undetermined`→`.negated` / `.and`↔`.or` / drop)",
+    ),
+    "tuple_component_corrupt": (
+        "多分量元组错接与分量塌陷 (分量互换 / 复制首项 / 置否定)",
+        "Multi-component tuple corruption (component swap / duplicate-first / collapse-to-negated)",
+    ),
 }
 
 VALID_STATUSES = frozenset({"KILLED", "SURVIVED", "INVALID"})
 VALID_KILL_STAGES = frozenset({"local", "downstream", "none"})
+LOCAL_INVALID_REASONS = frozenset({
+    "timeout", "environment_error", "resource_limit", "def_elaboration_or_syntax_error",
+    "unknown_compile_failure", "other_def_elaboration_error",
+})
+DOWNSTREAM_INVALID_REASONS = frozenset({
+    "downstream_timeout", "downstream_environment_error", "downstream_resource_limit",
+    "downstream_syntax_or_elab_error", "downstream_unknown_compile_failure", "downstream_incomplete",
+})
 
 MUTABLE_DECL_KINDS = frozenset({"def", "abbrev"})
 PROOF_DECL_KINDS = frozenset({"theorem", "lemma", "example"})
@@ -90,7 +115,7 @@ _DECL_HEADER_RE = re.compile(
 )
 
 _DIRECTIVE_RE = re.compile(
-    r"^(namespace|end|section|open|import|variable|universe|set_option|attribute|run_cmd"
+    r"^(namespace|end|section|open|import|variable|universe|set_option|attribute"
     r"|#eval|#check|#print|#guard_msgs)\b"
 )
 
@@ -99,7 +124,9 @@ _COMPARISON_RE = re.compile(r"(?<=\s)(<=|>=|<|≤|>|≥)(?=\s)")
 _BOOL_CONN_RE = re.compile(r"(?<=\s)(&&|\|\||∧|∨)(?=\s)")
 _INT_LITERAL_RE = re.compile(r"(?<![A-Za-z0-9_.])(\d+(?:_\d+)*)(?![A-Za-z0-9_])")
 _SOME_RE = re.compile(r"(?<![A-Za-z0-9_.])some(?=[ \t]+)")
-_LEAN_ERROR_RE = re.compile(r"^.+?:(\d+):(\d+):\s*error:\s*(.*)$")
+_LEAN_ERROR_RE = re.compile(
+    r"^(?P<file>.+?):(?P<line>\d+):\d+:\s*error(?:\([^\r\n)]+\))?:\s*(?P<message>.*)$"
+)
 
 _SYNTAX_INVALID_MARKERS = (
     "expected token",
@@ -112,10 +139,16 @@ _SYNTAX_INVALID_MARKERS = (
     "invalid syntax",
     "fail to show termination",
     "structural recursion cannot be used",
-    "object file",
-    "does not exist",
-    "incompatible header",
-    "failed to read file",
+)
+
+_ENVIRONMENT_ERROR_MARKERS = (
+    "command not found", "no such file or directory", "permission denied",
+    "object file", "does not exist", "unknown module prefix", "incompatible header", "failed to read file",
+    "no default toolchain", "error: toolchain",
+    "lean process failure (exit ",
+)
+_RESOURCE_LIMIT_MARKERS = (
+    "(deterministic) timeout", "maximum number of heartbeats", "maximum recursion depth",
 )
 
 _NON_SEMANTIC_RETURN_RE = re.compile(r":\s*(?:String|IO(?:\s|$)|List\s+String)\b")
@@ -308,6 +341,24 @@ def mask_lean_source(source: str) -> str:
             i += 2
             continue
 
+        # Lean raw strings close at a quote followed by the opening hash count.
+        # Backslashes are literal, even immediately before the closing quote.
+        if ch == "r" and nxt in ('"', '#') and (
+            i == 0 or not (source[i - 1].isalnum() or source[i - 1] in "_'!?")
+        ):
+            quote = i + 1
+            while quote < n and source[quote] == '#':
+                quote += 1
+            if quote < n and source[quote] == '"':
+                delimiter = '"' + source[i + 1:quote]
+                close = source.find(delimiter, quote + 1)
+                end = n if close < 0 else close + len(delimiter)
+                while i < end:
+                    if chars[i] != "\n":
+                        chars[i] = " "
+                    i += 1
+                continue
+
         if ch == '"':
             chars[i] = " "
             in_string = True
@@ -403,7 +454,15 @@ def parse_declarations(source: str, masked: str | None = None) -> list[Declarati
             kind = m.group(1)
             name = m.group(2) or f"<{kind}@L{line_idx}>"
             raw_boundaries.append((offset, line_idx, kind, name))
-        elif (column_zero and _DIRECTIVE_RE.match(header)) or _STANDALONE_ATTR_RE.match(header):
+        elif (
+            (m and re.match(r"[\s:({\[⦃«]|$", header[m.end(1):]))
+            or (header.startswith("#") and not header.startswith(("#[", "#v[")))
+            or re.match(r"run_cmd(?=$|[\s:({\[⦃«])", header)
+            or (column_zero and _DIRECTIVE_RE.match(header))
+            or _STANDALONE_ATTR_RE.match(header)
+        ):
+            # Commands such as #guard and indented non-proof declarations must not
+            # be attributed to the preceding theorem, nor become mutation candidates.
             raw_boundaries.append((offset, line_idx, None, None))
         offset += len(line)
 
@@ -779,6 +838,382 @@ def _find_match_omissions(
     return results
 
 
+def _is_pattern_lhs(masked: str, offset: int) -> bool:
+    """Return True if `offset` lies on the pattern-matching LHS before `=>`."""
+    line_start, _ = _line_bounds(masked, offset)
+    prefix = masked[line_start:offset]
+    # In a one-line match, the next arm's arrow says nothing about this arm.
+    # A pipeline (|> or <|) or disjunction (||) does not open a new arm.
+    return bool(re.search(r"(?<![|<])\|(?![|>])", prefix.rsplit("=>", 1)[-1]))
+
+
+def _match_balanced_forward(masked: str, start: int, limit: int) -> int | None:
+    """Given an opening bracket at `start`, return index just past its matching close bracket."""
+    close_map = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
+    if start >= limit or masked[start] not in close_map:
+        return None
+    stack = [close_map[masked[start]]]
+    pos = start + 1
+    while pos < limit and stack:
+        ch = masked[pos]
+        if ch in close_map:
+            stack.append(close_map[ch])
+        elif ch == stack[-1]:
+            stack.pop()
+        pos += 1
+    return pos if not stack else None
+
+
+def _match_balanced_backward(masked: str, end: int, floor: int) -> int | None:
+    """Given a closing bracket at `end - 1`, return index of its matching opening bracket."""
+    open_map = {")": "(", "]": "[", "}": "{", "⟩": "⟨"}
+    if end <= floor or masked[end - 1] not in open_map:
+        return None
+    stack = [open_map[masked[end - 1]]]
+    pos = end - 2
+    while pos >= floor and stack:
+        ch = masked[pos]
+        if ch in open_map:
+            stack.append(open_map[ch])
+        elif ch == stack[-1]:
+            stack.pop()
+        pos -= 1
+    return pos + 1 if not stack else None
+
+
+def _parse_dotted_expr_backward(masked: str, dot_pos: int, floor: int) -> int | None:
+    """Parse an operand immediately preceding `.and` / `.or` at `dot_pos`."""
+    if dot_pos <= floor:
+        return None
+    if masked[dot_pos - 1] in ")]}⟩":
+        return _match_balanced_backward(masked, dot_pos, floor)
+    pos = dot_pos
+    while pos > floor and (masked[pos - 1].isalnum() or masked[pos - 1] in "_.'₀₁₂₃₄₅₆₇₈₉"):
+        pos -= 1
+    if pos == dot_pos:
+        return None
+    # Reject leading keyword-only token or bare dot.
+    token = masked[pos:dot_pos]
+    if token in {".", "let", "in", "then", "else", "match", "with", "if", "fun"}:
+        return None
+    return pos
+
+
+def _parse_dotted_expr_forward(masked: str, start: int, limit: int) -> int | None:
+    """Parse a single Lean atom/parenthesized argument starting at `start` (skipping spaces)."""
+    pos = start
+    while pos < limit and masked[pos].isspace():
+        pos += 1
+    if pos >= limit:
+        return None
+    if masked[pos] in "([{⟨":
+        end = _match_balanced_forward(masked, pos, limit)
+        if end is None:
+            return None
+        # Include trailing `.not` or field projections like `(x).not`.
+        while end < limit and masked[end] == ".":
+            m = re.match(r"\.[A-Za-z_][A-Za-z0-9_']*", masked[end:limit])
+            if not m:
+                break
+            end += m.end()
+        return end
+    m = re.match(r"\.?[A-Za-z_][A-Za-z0-9_.'₀-₉]*", masked[pos:limit])
+    if not m:
+        return None
+    if m.group(0) in {"then", "else", "with", "in", "where", "let", "match", "if", "fun"}:
+        return None
+    return pos + m.end()
+
+
+def _split_top_level_commas(text: str) -> list[tuple[int, int]]:
+    """Split `text` by commas at bracket depth 0, returning trimmed (start, end) slices."""
+    close_map = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
+    stack: list[str] = []
+    parts: list[tuple[int, int]] = []
+    seg_start = 0
+    for idx, ch in enumerate(text):
+        if ch in close_map:
+            stack.append(close_map[ch])
+        elif stack and ch == stack[-1]:
+            stack.pop()
+        elif ch == "," and not stack:
+            parts.append((seg_start, idx))
+            seg_start = idx + 1
+    if stack:
+        return []
+    parts.append((seg_start, len(text)))
+    trimmed: list[tuple[int, int]] = []
+    for s, e in parts:
+        while s < e and text[s].isspace():
+            s += 1
+        while e > s and text[e - 1].isspace():
+            e -= 1
+        trimmed.append((s, e))
+    return trimmed
+
+
+_FACT_UNDET_RE = re.compile(r"(?<![A-Za-z0-9_])(FactStatus\.undetermined|\.undetermined)(?![A-Za-z0-9_'])")
+_FACT_DOT_OP_RE = re.compile(r"\.(and|or)(?=\s)")
+_FACT_PREFIX_OP_RE = re.compile(r"\b(?:[\w']+\.)*FactStatus\.(and|or)(?=\s)")
+_FACT_BRANCH_RESULT_RE = re.compile(
+    r"(?:\bthen\b|\belse\b|=>)\s+((?:FactStatus)?\.(?:negated|established))"
+    r"(?=[ \t]*(?:$|[),⟩\]}|]|\belse\b))", re.MULTILINE,
+)
+_FACT_LIST_OP_RE = re.compile(r"\bFactStatus\.(all|any)\s*\[")
+
+
+def _find_fact_status_mutants(
+    source: str, masked: str, decl: Declaration
+) -> list[tuple[int, int, str, str, str]]:
+    """Generate `fact_status_collapse` mutants inside a `def`/`abbrev` body.
+
+    Targets three-valued epistemic logic pitfalls that escape the 4 core operators:
+    1. Literal `.undetermined` collapsed to `.negated`
+    2. `FactStatus.and` / `.or` swapped, single operand dropped, or `.undetermined` collapsed to `.negated`
+    3. `FactStatus.all [...]` / `FactStatus.any [...]` element dropped or `.undetermined` collapsed to `.negated`
+    """
+    if decl.body_start_offset is None:
+        return []
+    b_start = decl.body_start_offset
+    b_end = decl.end_offset
+    results: list[tuple[int, int, str, str, str]] = []
+
+    # 1. Literal `.undetermined` -> `.negated` in value position
+    for m in _FACT_UNDET_RE.finditer(masked, b_start, b_end):
+        if _is_pattern_lhs(masked, m.start(1)):
+            continue
+        tok = m.group(1)
+        repl = "FactStatus.negated" if tok.startswith("FactStatus.") else ".negated"
+        results.append((m.start(1), m.end(1), source[m.start(1) : m.end(1)], repl, "fact_undetermined_to_negated"))
+
+    # Only complete branch results, never a pattern, equality test or metadata field.
+    typed = "FactStatus" in masked[decl.start_offset:b_end]
+    if typed:
+        for m in _FACT_BRANCH_RESULT_RE.finditer(masked, b_start, b_end):
+            value = m.group(1)
+            prefix = "FactStatus" if value.startswith("FactStatus.") else ""
+            results.append((m.start(1), m.end(1), value, prefix + ".undetermined",
+                            "fact_decided_to_undetermined"))
+
+    def omit(op: str, side: str, start: int, end: int, full_start: int, full_end: int, other: str) -> None:
+        # Keep the application and its expected argument type. Replacing a named input
+        # with the identity tests the same omission as dropping it, so emit only one.
+        while start < end and masked[start].isspace():
+            start += 1
+        operand = source[start:end]
+        if typed and re.fullmatch(r"[a-zA-Z_][\w']*(?:\.[\w']+)*", operand):
+            neutral = ".established" if op == "and" else ".negated"
+            results.append((start, end, operand, neutral, f"fact_{op}_neutral_{side}"))
+        else:
+            results.append((full_start, full_end, source[full_start:full_end], other, f"fact_{op}_drop_{side}"))
+
+    # 2. Dot-notation `lhs.and rhs` / `lhs.or rhs`
+    for m in _FACT_DOT_OP_RE.finditer(masked, b_start, b_end):
+        if _is_pattern_lhs(masked, m.start()):
+            continue
+        op = m.group(1)
+        lhs_start = _parse_dotted_expr_backward(masked, m.start(), b_start)
+        rhs_end = _parse_dotted_expr_forward(masked, m.end(), b_end)
+        if lhs_start is None or rhs_end is None:
+            continue
+        lhs_src = source[lhs_start : m.start()].strip()
+        # A namespace before .and/.or is not the first operand.
+        if lhs_src == "FactStatus" or lhs_src.endswith(".FactStatus"):
+            continue
+        rhs_start = m.end()
+        while rhs_start < rhs_end and masked[rhs_start].isspace():
+            rhs_start += 1
+        rhs_src = source[rhs_start:rhs_end].strip()
+        if not lhs_src or not rhs_src:
+            continue
+        # Skip non-FactStatus expressions like `List.and` or `Bool.and` if explicitly prefixed.
+        if lhs_src.startswith(("Bool.", "Nat.", "Int.", "List.", "String.")):
+            continue
+        full_orig = source[lhs_start:rhs_end]
+        swap_op = "or" if op == "and" else "and"
+        # Prioritize three-valued undetermined collapse first so stratified sampling always tests it.
+        results.append(
+            (
+                lhs_start,
+                rhs_end,
+                full_orig,
+                f"(match ({full_orig}) with | .undetermined => .negated | v => v)",
+                f"fact_{op}_collapse_undetermined",
+            )
+        )
+        omit(op, "rhs", rhs_start, rhs_end, lhs_start, rhs_end, lhs_src)
+        results.append((lhs_start, rhs_end, full_orig, rhs_src, f"fact_{op}_drop_lhs"))
+        results.append((m.start(), m.end(), source[m.start() : m.end()], f".{swap_op}", f"fact_{op}_to_{swap_op}"))
+
+    # 3. Prefix `FactStatus.and lhs rhs` / `FactStatus.or lhs rhs`
+    for m in _FACT_PREFIX_OP_RE.finditer(masked, b_start, b_end):
+        if _is_pattern_lhs(masked, m.start()):
+            continue
+        op = m.group(1)
+        swap_op = "or" if op == "and" else "and"
+        lhs_end = _parse_dotted_expr_forward(masked, m.end(), b_end)
+        rhs_end = _parse_dotted_expr_forward(masked, lhs_end, b_end) if lhs_end is not None else None
+        if lhs_end is not None and rhs_end is not None:
+            full_orig = source[m.start() : rhs_end]
+            results.append(
+                (
+                    m.start(),
+                    rhs_end,
+                    full_orig,
+                    f"(match ({full_orig}) with | .undetermined => .negated | v => v)",
+                    f"fact_{op}_collapse_undetermined",
+                )
+            )
+            lhs = source[m.end():lhs_end].strip()
+            rhs = source[lhs_end:rhs_end].strip()
+            omit(op, "rhs", lhs_end, rhs_end, m.start(), rhs_end, lhs)
+            omit(op, "lhs", m.end(), lhs_end, m.start(), rhs_end, rhs)
+        results.append((m.start(1) - 1, m.end(1), f".{op}", f".{swap_op}", f"fact_{op}_to_{swap_op}"))
+
+    # 4. List combinators `FactStatus.all [e1, e2, ...]` / `FactStatus.any [e1, e2, ...]`
+    for m in _FACT_LIST_OP_RE.finditer(masked, b_start, b_end):
+        if _is_pattern_lhs(masked, m.start()):
+            continue
+        op = m.group(1)
+        bracket_start = m.end() - 1
+        bracket_end = _match_balanced_forward(masked, bracket_start, b_end)
+        if bracket_end is None:
+            continue
+        inner_masked = masked[bracket_start + 1 : bracket_end - 1]
+        elems = _split_top_level_commas(inner_masked)
+        full_orig = source[m.start() : bracket_end]
+        results.append(
+            (
+                m.start(),
+                bracket_end,
+                full_orig,
+                f"(match ({full_orig}) with | .undetermined => .negated | v => v)",
+                f"fact_{op}_collapse_undetermined",
+            )
+        )
+        if len(elems) >= 2:
+            swapped = "any" if op == "all" else "all"
+            results.append((m.start(), m.end(1), f"FactStatus.{op}", f"FactStatus.{swapped}",
+                            f"fact_{op}_to_{swapped}"))
+            inner_src = source[bracket_start + 1 : bracket_end - 1]
+            elem_texts = [inner_src[s:e] for s, e in elems if e > s]
+            if len(elem_texts) >= 2:
+                for drop_idx in range(len(elem_texts)):
+                    remaining = [t for j, t in enumerate(elem_texts) if j != drop_idx]
+                    repl_list = "[" + ", ".join(remaining) + "]"
+                    results.append(
+                        (
+                            bracket_start,
+                            bracket_end,
+                            source[bracket_start:bracket_end],
+                            repl_list,
+                            f"fact_{op}_drop_elem",
+                        )
+                    )
+
+    return results
+
+
+def _find_tuple_component_mutants(
+    source: str, masked: str, decl: Declaration
+) -> list[tuple[int, int, str, str, str]]:
+    """Generate `tuple_component_corrupt` mutants for multi-component value tuples inside a `def`/`abbrev` body."""
+    if decl.body_start_offset is None:
+        return []
+    b_start = decl.body_start_offset
+    b_end = decl.end_offset
+    sig_text = masked[decl.start_offset : b_start]
+    uses_fact_status = "FactStatus" in sig_text or "FactStatus" in masked[b_start:b_end]
+    results: list[tuple[int, int, str, str, str]] = []
+
+    pos = b_start
+    while pos < b_end:
+        ch = masked[pos]
+        if ch not in ("(", "⟨"):
+            pos += 1
+            continue
+        end = _match_balanced_forward(masked, pos, b_end)
+        if end is None:
+            pos += 1
+            continue
+        if _is_pattern_lhs(masked, pos):
+            pos += 1
+            continue
+        inner_masked = masked[pos + 1 : end - 1]
+        elems = _split_top_level_commas(inner_masked)
+        if not (2 <= len(elems) <= 6):
+            pos += 1
+            continue
+
+        # Skip type tuples, binder tuples, struct/LegalModel pairs, and lambda-bearing wrappers.
+        elem_masked = [inner_masked[s:e] for s, e in elems]
+        if any(not em for em in elem_masked):
+            pos += 1
+            continue
+        if any(
+            (":=" in em)
+            or re.search(r"(?<![:=]):(?!=)", em)
+            or ("×" in em)
+            or ("→" in em)
+            or ("=>" in em)
+            or re.search(r"\bfun\b", em)
+            or em.startswith("{")
+            for em in elem_masked
+        ):
+            pos += 1
+            continue
+        # Skip tuples immediately followed by `=>` or `:` (pattern or binder).
+        after = masked[end : min(b_end, end + 16)].lstrip()
+        if after.startswith(("=>", ":")):
+            pos += 1
+            continue
+        # Skip `(` immediately preceded by `fun`, `forall`, `∀`, `∃` or an identifier (function call tuple?
+        # note: `foo (a, b)` IS a valid tuple argument, while `fun (a, b) =>` was skipped by `after` or `before`).
+        before = masked[max(b_start, pos - 12) : pos].rstrip()
+        if re.search(r"\b(?:fun|forall|let|match|def|theorem)\s*$", before) or before.endswith(("∀", "∃")):
+            pos += 1
+            continue
+
+        open_ch = ch
+        close_ch = ")" if ch == "(" else "⟩"
+        inner_src = source[pos + 1 : end - 1]
+        elem_src = [inner_src[s:e] for s, e in elems]
+        orig_span = source[pos:end]
+
+        def _render_tuple(items: list[str]) -> str:
+            return f"{open_ch}" + ", ".join(items) + f"{close_ch}"
+
+        # 1. Adjacent component swaps (and first<->last for k >= 3)
+        for i in range(len(elem_src) - 1):
+            if elem_src[i] != elem_src[i + 1]:
+                swapped = list(elem_src)
+                swapped[i], swapped[i + 1] = swapped[i + 1], swapped[i]
+                results.append((pos, end, orig_span, _render_tuple(swapped), "tuple_swap_adjacent"))
+        if len(elem_src) >= 3 and elem_src[0] != elem_src[-1]:
+            swapped = list(elem_src)
+            swapped[0], swapped[-1] = swapped[-1], swapped[0]
+            results.append((pos, end, orig_span, _render_tuple(swapped), "tuple_swap_ends"))
+
+        # 2. Duplicate first component into non-first slots (catches component-1-only proofs & uniform examples)
+        for i in range(1, len(elem_src)):
+            if elem_src[i] != elem_src[0]:
+                duped = list(elem_src)
+                duped[i] = elem_src[0]
+                results.append((pos, end, orig_span, _render_tuple(duped), "tuple_duplicate_first"))
+
+        # 3. Collapse non-first FactStatus component to `.negated` (catches unconstrained secondary outputs)
+        if uses_fact_status:
+            for i in range(1, len(elem_src)):
+                if elem_src[i] not in {".negated", "FactStatus.negated"}:
+                    collapsed = list(elem_src)
+                    collapsed[i] = ".negated"
+                    results.append((pos, end, orig_span, _render_tuple(collapsed), "tuple_component_to_negated"))
+
+        pos += 1
+
+    return results
+
+
 def _make_fingerprint(
     module_rel: str,
     decl_name: str,
@@ -800,14 +1235,22 @@ def generate_mutants_for_source(
     module_rel: str,
     *,
     id_prefix: str = "M",
+    include_extended: bool = False,
 ) -> tuple[list[Declaration], list[MutantSpec]]:
-    """Generate all deterministic legal-domain mutants strictly inside `def`/`abbrev` bodies."""
+    """Generate all deterministic legal-domain mutants strictly inside `def`/`abbrev` bodies.
+
+    When `include_extended` is True, also generates `fact_status_collapse` (three-valued
+    `FactStatus` collapse & operand drop) and `tuple_component_corrupt` (multi-component
+    tuple swap/duplication/collapse) mutants. Historical 8-department `--benchmark` runs
+    keep `include_extended=False` to preserve baseline comparability.
+    """
     masked = mask_lean_source(source)
     starts = _line_starts(source)
     declarations = parse_declarations(source, masked)
 
     candidates: list[MutantSpec] = []
     seen_edits: set[tuple[int, int, str]] = set()
+    seen_rendered: set[tuple[str, str]] = set()
 
     def add_mutant(
         decl: Declaration,
@@ -823,6 +1266,12 @@ def generate_mutants_for_source(
         key = (start_off, end_off, replacement)
         if key in seen_edits:
             return
+        if include_extended:
+            rendered_body = source[decl.start_offset : start_off] + replacement + source[end_off : decl.end_offset]
+            render_key = (decl.name, rendered_body)
+            if render_key in seen_rendered:
+                return
+            seen_rendered.add(render_key)
         seen_edits.add(key)
         line = _offset_to_line(starts, start_off)
         fp = _make_fingerprint(
@@ -932,6 +1381,15 @@ def generate_mutants_for_source(
         for s_off, e_off, orig, repl, sub_op in _find_match_omissions(source, masked, decl):
             add_mutant(decl, "option_branch_omit", sub_op, s_off, e_off, orig, repl)
 
+        if include_extended:
+            # 5. fact_status_collapse (three-valued logic collapse & operand omission)
+            for s_off, e_off, orig, repl, sub_op in _find_fact_status_mutants(source, masked, decl):
+                add_mutant(decl, "fact_status_collapse", sub_op, s_off, e_off, orig, repl)
+
+            # 6. tuple_component_corrupt (multi-component output swap/duplication/collapse)
+            for s_off, e_off, orig, repl, sub_op in _find_tuple_component_mutants(source, masked, decl):
+                add_mutant(decl, "tuple_component_corrupt", sub_op, s_off, e_off, orig, repl)
+
     return declarations, candidates
 
 
@@ -947,7 +1405,7 @@ def select_stratified_mutants(
     else:
         # Group by operator -> decl_name -> list[MutantSpec] preserving source order.
         by_op: dict[str, list[list[MutantSpec]]] = {}
-        for op in OPERATOR_ORDER:
+        for op in ALL_OPERATOR_ORDER:
             decl_buckets: dict[str, list[MutantSpec]] = {}
             for cand in candidates:
                 if cand.operator == op:
@@ -967,7 +1425,7 @@ def select_stratified_mutants(
             op_queues[op] = q
 
         chosen = []
-        active_ops = [op for op in OPERATOR_ORDER if op_queues.get(op)]
+        active_ops = [op for op in ALL_OPERATOR_ORDER if op_queues.get(op)]
         cursors = {op: 0 for op in active_ops}
         while len(chosen) < max_mutants and active_ops:
             next_active: list[str] = []
@@ -983,12 +1441,62 @@ def select_stratified_mutants(
             active_ops = next_active
 
         # Re-sort chosen mutants in canonical source order for clean deterministic reporting.
-        chosen.sort(key=lambda m: (m.line, m.start_offset, OPERATOR_ORDER.index(m.operator), m.sub_operator))
+        chosen.sort(key=lambda m: (m.line, m.start_offset, ALL_OPERATOR_ORDER.index(m.operator), m.sub_operator))
 
     return [
         dataclasses.replace(m, mutant_id=f"{id_prefix}-{idx:02d}")
         for idx, m in enumerate(chosen, start=1)
     ]
+
+
+def select_author_mutants(
+    candidates: list[MutantSpec], max_mutants: int, *, id_prefix: str = "M",
+) -> list[MutantSpec]:
+    """Reserve up to 3/8 of the author budget (9 of 24) for direct loss of uncertainty."""
+    quota = min(9, max_mutants * 3 // 8)
+    if quota <= 0 or len(candidates) <= max_mutants:
+        return select_stratified_mutants(candidates, max_mutants, id_prefix=id_prefix)
+    preferred = [m for m in candidates
+                 if (m.original, m.replacement) in {(".undetermined", ".negated"),
+                                                    ("FactStatus.undetermined", "FactStatus.negated")}]
+    if not preferred:
+        return select_stratified_mutants(candidates, max_mutants, id_prefix=id_prefix)
+    priority_ids = {m.fingerprint for m in preferred}
+    remaining = [m for m in candidates if m.fingerprint not in priority_ids]
+    # Refill from the priority pool only if all other candidates fit.
+    first = select_stratified_mutants(preferred, max(quota, max_mutants - len(remaining)))
+    rest = select_stratified_mutants(remaining, max_mutants - len(first))
+    ordered = sorted(first + rest, key=lambda m: (m.line, m.start_offset))
+    return [dataclasses.replace(m, mutant_id=f"{id_prefix}-{i:02d}") for i, m in enumerate(ordered, 1)]
+
+
+def changed_ranges(root: Path, base: str, module_rel: str) -> list[tuple[int, int]]:
+    """New-side line ranges. A deletion is anchored at the preceding line."""
+    if not re.fullmatch(r"[0-9a-f]{40}", base):
+        raise ValueError("Expected a full base commit SHA")
+    diff = subprocess.check_output(
+        ["git", "--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv",
+         "--no-color", "--unified=0", base, "HEAD", "--", module_rel], cwd=root,
+    )
+    return [(int(start), int(start) + max(1, int(count or 1)) - 1)
+            for start, count in re.findall(rb"^@@ -[0-9,]+ \+(\d+)(?:,(\d+))? @@", diff, re.M)]
+
+
+def select_changed_first(candidates: list[MutantSpec], limit: int, id_prefix: str,
+                         ranges: list[tuple[int, int]]) -> list[MutantSpec]:
+    preferred, other = [], []
+    for mutant in candidates:
+        touched = any(lo <= mutant.decl_end_line and hi >= mutant.decl_start_line
+                      for lo, hi in ranges)
+        (preferred if touched else other).append(mutant)
+    if limit <= 0 or len(candidates) <= limit or not preferred:
+        return select_stratified_mutants(candidates, limit, id_prefix=id_prefix)
+    selected = select_stratified_mutants(preferred, limit, id_prefix=id_prefix)
+    if len(selected) < limit:
+        extra = select_stratified_mutants(other, limit - len(selected))
+        selected.extend(dataclasses.replace(m, mutant_id=f"{id_prefix}-{i:02d}")
+                        for i, m in enumerate(extra, len(selected) + 1))
+    return selected
 
 
 def apply_mutant(source: str, mutant: MutantSpec) -> str:
@@ -1007,22 +1515,50 @@ def _module_name_from_rel(module_rel: str) -> str:
 
 
 def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
-    """Find direct semantic/finding Lean modules importing `module_rel` (excluding aggregate roots)."""
+    """Find directly compilable consumers, excluding aggregate roots and source fragments.
+
+    CnLaw/CnLawNormVerify are Lake libraries; scripts/judgments contains standalone
+    witnesses. Compiling a witness checks its proofs but does not execute its `main`.
+    Standalone semantic regressions are compiled like witnesses. Keep the former
+    Semantics/Findings order, then append the additional consumers.
+    """
+    if __package__:
+        from .verification.lean_consumers import downstream_sources
+    else:
+        from verification.lean_consumers import downstream_sources
+
     mod_name = _module_name_from_rel(module_rel)
-    pat = re.compile(rf"^\s*import\s+{re.escape(mod_name)}(?:\s|$)", re.MULTILINE)
-    importers: list[str] = []
-    for sub in ("Semantics", "Findings"):
-        base = root / "CnLaw" / sub
-        if not base.exists():
-            continue
-        for path in sorted(base.rglob("*.lean")):
-            rel = path.relative_to(root).as_posix()
-            if rel == module_rel:
-                continue
-            text = path.read_text(encoding="utf-8")
-            if pat.search(text):
-                importers.append(rel)
-    return importers
+    importers = [rel for rel in downstream_sources(root)
+                 if rel != module_rel and _directly_imports((root / rel).read_text(encoding="utf-8"), mod_name)]
+    return sorted(importers, key=lambda rel: (
+        0 if rel.startswith("CnLaw/Semantics/") else 1 if rel.startswith("CnLaw/Findings/") else 2,
+        rel,
+    ))
+
+
+def direct_imports(source: str) -> set[str]:
+    masked = mask_lean_source(source)
+    return {
+        name
+        for match in re.finditer(r"^[ \t]*import\s+([^\n]+)", masked, re.MULTILINE)
+        for name in match.group(1).split()
+    }
+
+
+def _directly_imports(source: str, module_name: str) -> bool:
+    # Masking only replaces characters with whitespace. A missing literal
+    # cannot become an import, but every hit still needs the full lexer.
+    return module_name in source and module_name in direct_imports(source)
+
+
+def _downstream_unchecked_sources(module_rel: str, root: Path) -> list[str]:
+    # This file is generator input: snapshots/imports are supplied by the generated
+    # CnLaw/Generated/*/NormVerify.lean entries, which are discovered above.
+    rel = "scripts/norm_verify_witnesses.lean"
+    path = root / rel
+    if path.is_file() and _directly_imports(path.read_text(encoding="utf-8"), _module_name_from_rel(module_rel)):
+        return [rel]
+    return []
 
 
 def _to_wsl_path(path: Path) -> str:
@@ -1037,6 +1573,7 @@ def _lean_shell_cmd(inner: str, root: Path = ROOT) -> list[str]:
         wsl_root = _to_wsl_path(root)
         return [
             "wsl",
+            "--exec",
             "bash",
             "-lc",
             f'export PATH="$HOME/.elan/bin:$PATH"; cd {shlex.quote(wsl_root)} && {inner}',
@@ -1206,7 +1743,10 @@ def _run_isolated_lean_compile(
                 except subprocess.TimeoutExpired:
                     return 0, proc.stdout, ds_rel, "timeout", checked
                 if ds_proc.returncode != 0:
-                    return 0, proc.stdout, ds_rel, ds_proc.stdout, checked
+                    ds_output = ds_proc.stdout
+                    if ds_proc.returncode != 1:
+                        ds_output = f"Lean process failure (exit {ds_proc.returncode})\n{ds_output}"
+                    return 0, proc.stdout, ds_rel, ds_output, checked
             return 0, proc.stdout, None, "", checked
 
     # Windows host delegating to WSL temp directory cleanly via stdin.
@@ -1247,10 +1787,13 @@ def _run_isolated_lean_compile(
         'if [ "$rc" -ne 0 ]; then printf "%s\\n" "$local_out"; exit "$rc"; fi; '
         f'for ds in {ds_arg}; do '
         '  echo "__CNLAW_DS_CHECK__:$ds"; '
-        '  ds_out=$(lake env sh -c "LEAN_PATH=\\"$1:\\$LEAN_PATH\\" exec lean \\"$2\\"" _ "$td/olean" "$ds" 2>&1); drc=$?; '
-        '  if [ "$drc" -ne 0 ]; then echo "__CNLAW_DS_FAIL__:$ds"; printf "%s\\n" "$ds_out"; exit 0; fi; '
+        '  ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$ds" 2>&1); drc=$?; '
+        '  if [ "$drc" -ne 0 ]; then echo "__CNLAW_DS_FAIL__:$ds"; '
+        '    if [ "$drc" -ne 1 ]; then echo "Lean process failure (exit $drc)"; fi; '
+        '    printf "%s\\n" "$ds_out"; exit 0; fi; '
         'done; exit 0'
     )
+    timed_out = False
     try:
         proc = subprocess.run(
             _lean_shell_cmd(wsl_script, root=root),
@@ -1262,15 +1805,20 @@ def _run_isolated_lean_compile(
             errors="replace",
             timeout=timeout_sec * (1 + len(downstream_rels)),
         )
-    except subprocess.TimeoutExpired:
-        return 124, "timeout", None, "", []
-    if proc.returncode != 0:
-        return proc.returncode, proc.stdout, None, "", []
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        output = exc.output or ""
+        if isinstance(output, bytes):
+            output = output.decode("utf-8", errors="replace")
+    else:
+        if proc.returncode != 0:
+            return proc.returncode, proc.stdout, None, "", []
+        output = proc.stdout
     checked = []
     ds_killed: str | None = None
     ds_lines: list[str] = []
     collecting = False
-    for line in proc.stdout.splitlines():
+    for line in output.splitlines():
         if line.startswith("__CNLAW_DS_CHECK__:"):
             checked.append(line.split(":", 1)[1])
         elif line.startswith("__CNLAW_DS_FAIL__:"):
@@ -1278,6 +1826,10 @@ def _run_isolated_lean_compile(
             collecting = True
         elif collecting:
             ds_lines.append(line)
+    if timed_out:
+        if checked:
+            return 0, "", checked[-1], "timeout", checked
+        return 124, "timeout", None, "", []
     return 0, "", ds_killed, "\n".join(ds_lines), checked
 
 
@@ -1289,10 +1841,19 @@ def classify_compile_result(
     line_delta: int = 0,
     killed_downstream_rel: str | None = None,
     downstream_output: str = "",
+    downstream_declarations: list[Declaration] | None = None,
+    *,
+    allow_stdin: bool = True,
 ) -> tuple[str, str, str, list[str], str]:
-    """Classify Lean compile output into (status, kill_stage, reason_category, killed_by_decls, excerpt)."""
+    """Classify Lean compile output into (status, kill_stage, reason_category, killed_by_decls, excerpt).
+
+    Standalone callers also compile the mutant via lean --stdin. File-compiling
+    callers must disable that source; downstream diagnostics are always file-only.
+    """
     if returncode == 124:
         return "INVALID", "none", "timeout", [], "timeout"
+    if returncode not in (0, 1):
+        return "INVALID", "none", "environment_error", [], _first_error_excerpt(output)
 
     if returncode == 0:
         if killed_downstream_rel is not None:
@@ -1300,20 +1861,55 @@ def classify_compile_result(
                 return "INVALID", "none", "downstream_timeout", [], "downstream timeout"
             excerpt = _first_error_excerpt(downstream_output)
             lower = downstream_output.lower()
+            if any(marker in lower for marker in _ENVIRONMENT_ERROR_MARKERS):
+                return "INVALID", "none", "downstream_environment_error", [], excerpt
+            if any(marker in lower for marker in _RESOURCE_LIMIT_MARKERS):
+                return "INVALID", "none", "downstream_resource_limit", [], excerpt
             if any(marker in lower for marker in _SYNTAX_INVALID_MARKERS):
                 return "INVALID", "none", "downstream_syntax_or_elab_error", [], excerpt
-            return "KILLED", "downstream", "downstream_proof_rejected", [], excerpt
+            diagnostics = [m for line in downstream_output.splitlines()
+                           if (m := _LEAN_ERROR_RE.match(line.strip()))]
+            if not diagnostics or downstream_declarations is None:
+                return "INVALID", "none", "downstream_unknown_compile_failure", [], excerpt
+            killed_by: list[str] = []
+            for diagnostic in diagnostics:
+                path = diagnostic.group("file").replace("\\", "/")
+                if ("<" in path or ">" in path or
+                        (path != killed_downstream_rel and not path.endswith("/" + killed_downstream_rel))):
+                    return "INVALID", "none", "downstream_unknown_compile_failure", [], excerpt
+                owner = _find_decl_for_line(downstream_declarations, int(diagnostic.group("line")))
+                if owner is None or owner.kind not in PROOF_DECL_KINDS:
+                    return "INVALID", "none", "downstream_syntax_or_elab_error", [], excerpt
+                if owner.name not in killed_by:
+                    killed_by.append(owner.name)
+            return "KILLED", "downstream", "downstream_proof_rejected", killed_by, excerpt
         return "SURVIVED", "none", "all_theorems_passed", [], ""
 
     # Parse all structured `<file>:<line>:<col>: error: <msg>` diagnostics.
     errors: list[tuple[int, str]] = []
+    stdin_source: bool | None = None
     for raw_line in output.splitlines():
         m = _LEAN_ERROR_RE.match(raw_line.strip())
         if m:
-            errors.append((int(m.group(1)), m.group(3).strip()))
+            path = m.group("file").replace("\\", "/")
+            is_stdin = path == "<stdin>"
+            if is_stdin:
+                valid_source = allow_stdin
+            else:
+                valid_source = "<" not in path and ">" not in path and any(
+                    path == rel or path.endswith("/" + rel) for rel in (mutant.module_rel, "Mutant.lean")
+                )
+            if not valid_source or (stdin_source is not None and stdin_source != is_stdin):
+                return "INVALID", "none", "unknown_compile_failure", [], _first_error_excerpt(output)
+            stdin_source = is_stdin
+            errors.append((int(m.group("line")), m.group("message").strip()))
 
     excerpt = errors[0][1] if errors else _first_error_excerpt(output)
     lower_all = output.lower()
+    if any(marker in lower_all for marker in _ENVIRONMENT_ERROR_MARKERS):
+        return "INVALID", "none", "environment_error", [], excerpt
+    if any(marker in lower_all for marker in _RESOURCE_LIMIT_MARKERS):
+        return "INVALID", "none", "resource_limit", [], excerpt
     if any(marker in lower_all for marker in _SYNTAX_INVALID_MARKERS):
         return "INVALID", "none", "def_elaboration_or_syntax_error", [], excerpt
 
@@ -1361,7 +1957,7 @@ def _first_error_excerpt(output: str) -> str:
         s = raw_line.strip()
         m = _LEAN_ERROR_RE.match(s)
         if m:
-            return m.group(3).strip()[:180]
+            return m.group("message").strip()[:180]
     for raw_line in output.splitlines():
         s = raw_line.strip()
         if s:
@@ -1389,6 +1985,11 @@ def _evaluate_one_mutant(
         downstream_rels=downstream_rels,
     )
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
+    ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
+    ds_declarations = (
+        parse_declarations(ds_path.read_text(encoding="utf-8"))
+        if ds_path is not None and ds_path.is_file() else None
+    )
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
         rc,
         out,
@@ -1397,7 +1998,12 @@ def _evaluate_one_mutant(
         line_delta=line_delta,
         killed_downstream_rel=ds_killed_rel,
         downstream_output=ds_out,
+        downstream_declarations=ds_declarations,
+        allow_stdin=False,
     )
+    if status == "SURVIVED" and ds_checked != downstream_rels:
+        status, reason_cat = "INVALID", "downstream_incomplete"
+        excerpt = "Downstream checks did not complete the planned importers"
     return {
         "mutant_id": mutant.mutant_id,
         "fingerprint": mutant.fingerprint,
@@ -1451,22 +2057,27 @@ def run_module_mutation(
     *,
     root: Path = ROOT,
     id_prefix: str = "M",
+    select_stratified_mutants: Callable[..., list[MutantSpec]] = select_stratified_mutants,
     max_mutants: int = 24,
     jobs: int = 4,
     timeout_sec: int = 90,
     check_downstream: bool = False,
     dry_run: bool = False,
+    include_extended: bool = False,
 ) -> dict[str, Any]:
     path = root / module_rel
     raw_bytes = path.read_bytes()
     source = raw_bytes.decode("utf-8")
     mod_sha = hashlib.sha256(raw_bytes).hexdigest()
 
-    declarations, all_candidates = generate_mutants_for_source(source, module_rel, id_prefix=id_prefix)
+    declarations, all_candidates = generate_mutants_for_source(
+        source, module_rel, id_prefix=id_prefix, include_extended=include_extended
+    )
     selected = select_stratified_mutants(all_candidates, max_mutants, id_prefix=id_prefix)
     mutable_defs = sum(1 for d in declarations if d.kind in MUTABLE_DECL_KINDS and d.body_start_offset is not None)
     proof_decls = sum(1 for d in declarations if d.kind in PROOF_DECL_KINDS)
     downstream_rels = discover_direct_importers(module_rel, root=root) if check_downstream else []
+    unchecked_sources = _downstream_unchecked_sources(module_rel, root) if check_downstream else []
 
     if dry_run:
         return {
@@ -1476,15 +2087,22 @@ def run_module_mutation(
             "proof_decls_count": proof_decls,
             "candidates_generated": len(all_candidates),
             "downstream_importers": downstream_rels,
+            "downstream_unchecked_sources": unchecked_sources,
             "selected_mutants": [dataclasses.asdict(m) for m in selected],
         }
 
-    # Verify baseline compiles cleanly in an isolated temp copy first.
+    # Verify the same local module/overlay and the complete downstream plan first.
     t0 = time.perf_counter()
-    base_rc, base_out, _, _, _ = _run_isolated_lean_compile(source, root=root, timeout_sec=timeout_sec)
+    base_rc, base_out, base_ds, base_ds_out, base_checked = _run_isolated_lean_compile(
+        source, root=root, timeout_sec=timeout_sec, module_rel=module_rel, downstream_rels=downstream_rels,
+    )
     base_ms = int(round((time.perf_counter() - t0) * 1000))
-    if base_rc != 0:
-        raise RuntimeError(f"Unmutated baseline failed for {module_rel}:\n{base_out}")
+    if base_rc != 0 or base_ds is not None or base_checked != downstream_rels:
+        detail = base_ds_out if base_ds is not None else base_out
+        raise RuntimeError(
+            f"Unmutated baseline failed for {base_ds or module_rel}:\n"
+            f"{detail or 'Incomplete downstream baseline checks'}"
+        )
 
     results_by_id: dict[str, dict[str, Any]] = {}
     if jobs <= 1 or len(selected) <= 1:
@@ -1522,10 +2140,12 @@ def run_module_mutation(
         "module_sha256": mod_sha,
         "baseline_ok": True,
         "baseline_compile_ms": base_ms,
+        "baseline_downstream_checked": base_checked,
         "mutable_defs_count": mutable_defs,
         "proof_decls_count": proof_decls,
         "candidates_generated": len(all_candidates),
         "downstream_importers": downstream_rels,
+        "downstream_unchecked_sources": unchecked_sources,
         "summary": _summarize_records(ordered_results),
         "mutants": ordered_results,
     }
@@ -1865,6 +2485,71 @@ def _validate_summary_block(block: Any, label: str, errors: list[str]) -> None:
         errors.append(f"{label}.kill_rate ({kr}) does not match expected {expected_kr}")
 
 
+def _validate_evidence_list(value: Any, label: str, errors: list[str]) -> bool:
+    if not isinstance(value, list) or any(not isinstance(v, str) or not v.strip() for v in value):
+        errors.append(f"{label} must be a list of non-empty strings")
+        return False
+    if len(value) != len(set(value)):
+        errors.append(f"{label} must not contain duplicates")
+        return False
+    return True
+
+
+def _validate_mutant_evidence(
+    mut: dict[str, Any], plan: list[str], label: str, errors: list[str],
+    *, has_downstream_baseline: bool = True,
+) -> None:
+    """Check the recorded execution trace, not today's possibly expanded import graph."""
+    declarations = mut.get("killed_by_declarations")
+    checked = mut.get("downstream_checked")
+    valid_declarations = _validate_evidence_list(declarations, f"{label}.killed_by_declarations", errors)
+    valid_checked = _validate_evidence_list(checked, f"{label}.downstream_checked", errors)
+    if not valid_declarations or not valid_checked:
+        return
+    status, stage, reason = mut.get("status"), mut.get("kill_stage"), mut.get("reason_category")
+    killed_module = mut.get("killed_by_module")
+    if checked != plan[:len(checked)]:
+        errors.append(f"{label}.downstream_checked must be an ordered prefix of downstream_importers")
+    if status != "KILLED" and stage != "none":
+        errors.append(f"{label}.kill_stage must be none for {status}")
+    if (status, stage) != ("KILLED", "downstream") and killed_module is not None:
+        errors.append(f"{label}.killed_by_module must be null outside a downstream kill")
+
+    if status == "KILLED":
+        if stage == "local":
+            if reason != "proof_rejected" or not declarations or checked:
+                errors.append(f"{label}: local KILLED requires proof_rejected, declarations and no downstream checks")
+        elif stage == "downstream":
+            # Older v1 records did not retain downstream declaration names.
+            if has_downstream_baseline and not declarations:
+                errors.append(
+                    f"{label}.killed_by_declarations must be non-empty when baseline_downstream_checked is recorded"
+                )
+            if reason != "downstream_proof_rejected" or not checked or killed_module != checked[-1]:
+                errors.append(f"{label}: downstream KILLED requires proof rejection in the last checked module")
+        else:
+            errors.append(f"{label}: KILLED requires local or downstream kill_stage")
+    elif status == "SURVIVED":
+        if reason != "all_theorems_passed" or declarations:
+            errors.append(f"{label}: SURVIVED requires all_theorems_passed and no killing declarations")
+        if checked != plan:
+            errors.append(f"{label}: SURVIVED requires the complete downstream_importers plan")
+    elif status == "INVALID":
+        if not isinstance(reason, str) or reason not in LOCAL_INVALID_REASONS | DOWNSTREAM_INVALID_REASONS:
+            errors.append(f"{label}.reason_category is not an INVALID reason")
+        elif reason in LOCAL_INVALID_REASONS and checked:
+            errors.append(f"{label}: local INVALID cannot have downstream checks")
+        elif reason == "downstream_incomplete":
+            if len(checked) >= len(plan):
+                errors.append(f"{label}: downstream_incomplete requires an unfinished plan")
+        elif reason in DOWNSTREAM_INVALID_REASONS and not checked:
+            errors.append(f"{label}: downstream INVALID requires an attempted downstream check")
+        # Existing local mixed def/proof failures retain partial declaration evidence,
+        # but are excluded from the valid denominator and never assigned a kill stage.
+        if declarations and reason != "other_def_elaboration_error":
+            errors.append(f"{label}: INVALID reason does not support killing declarations")
+
+
 def validate_benchmark_payload(payload: Any) -> list[str]:
     """Validate schema, invariants, and 8-department completeness of `benchmark.json`."""
     errors: list[str] = []
@@ -1938,8 +2623,14 @@ def validate_benchmark_payload(payload: Any) -> list[str]:
                 errors.append(f"{label}.{int_key} must be a non-negative integer")
         if isinstance(mod.get("candidates_generated"), int):
             total_candidates += mod["candidates_generated"]
-        if not isinstance(mod.get("downstream_importers"), list):
-            errors.append(f"{label}.downstream_importers must be a list")
+        plan = mod.get("downstream_importers")
+        plan_valid = _validate_evidence_list(plan, f"{label}.downstream_importers", errors)
+        if plan_valid:
+            if not policy["check_downstream"] and plan:
+                errors.append(f"{label}.downstream_importers must be empty when check_downstream is false")
+            # This evidence is recorded by new runs; do not invent it for historical v1 data.
+            if "baseline_downstream_checked" in mod and mod["baseline_downstream_checked"] != plan:
+                errors.append(f"{label}.baseline_downstream_checked must match downstream_importers")
 
         ms = mod.get("summary")
         _validate_summary_block(ms, f"{label}.summary", errors)
@@ -1962,19 +2653,19 @@ def validate_benchmark_payload(payload: Any) -> list[str]:
                 seen_ids.add(mid)
             if mut.get("operator") not in OPERATOR_ORDER:
                 errors.append(f"{ml}.operator invalid: {mut.get('operator')!r}")
-            if mut.get("status") not in VALID_STATUSES:
+            if not isinstance(mut.get("status"), str) or mut["status"] not in VALID_STATUSES:
                 errors.append(f"{ml}.status invalid: {mut.get('status')!r}")
-            if mut.get("kill_stage") not in VALID_KILL_STAGES:
+            if not isinstance(mut.get("kill_stage"), str) or mut["kill_stage"] not in VALID_KILL_STAGES:
                 errors.append(f"{ml}.kill_stage invalid: {mut.get('kill_stage')!r}")
             for req in ("fingerprint", "decl_name", "sub_operator", "original", "replacement", "reason_category"):
                 if not isinstance(mut.get(req), str):
                     errors.append(f"{ml}.{req} must be a string")
             if not isinstance(mut.get("line"), int) or isinstance(mut.get("line"), bool) or mut["line"] <= 0:
                 errors.append(f"{ml}.line must be a positive integer")
-            if not isinstance(mut.get("killed_by_declarations"), list):
-                errors.append(f"{ml}.killed_by_declarations must be a list")
-            if not isinstance(mut.get("downstream_checked"), list):
-                errors.append(f"{ml}.downstream_checked must be a list")
+            if plan_valid:
+                _validate_mutant_evidence(
+                    mut, plan, ml, errors, has_downstream_baseline="baseline_downstream_checked" in mod
+                )
 
         if isinstance(ms, dict) and not errors:
             recomputed = _summarize_records(muts)
@@ -2095,6 +2786,10 @@ def main(argv: list[str] | None = None) -> int:
         default=24,
         help="Stratified deterministic cap per module (0 = exhaustive). Default: 24.",
     )
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--author-priority", action="store_true",
+                           help="With --file: reserve up to 9 slots for direct undetermined-to-negated edits.")
+    selection.add_argument("--prefer-base", help="For --file, prioritize definitions changed since this full SHA.")
     parser.add_argument(
         "--jobs",
         type=int,
@@ -2110,12 +2805,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check-downstream",
         action="store_true",
-        help="Also recompile direct downstream importers against isolated temp .olean for locally surviving mutants.",
+        help="Precheck direct consumers, then recompile against isolated mutant .olean. Includes CnLaw, "
+             "CnLawNormVerify and scripts/judgments; compilation only, without executing witness main.",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
         help="With --file: list deterministic generated mutants without invoking Lean.",
+    )
+    parser.add_argument(
+        "--core-only",
+        action="store_true",
+        help="With --file: restrict to the 4 original benchmark operators (exclude fact_status_collapse and tuple_component_corrupt).",
+    )
+    parser.add_argument(
+        "--fail-on-survived",
+        action="store_true",
+        help="With --file: exit non-zero if any valid mutant survives all checked proofs or if zero valid samples were evaluated.",
     )
     parser.add_argument(
         "--write",
@@ -2129,6 +2835,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional path to write JSON output for --file or --benchmark.",
     )
     args = parser.parse_args(argv)
+
+    if args.author_priority and (not args.file or args.core_only):
+        parser.error("--author-priority requires --file with extended operators")
 
     if args.check:
         errors = check_committed_outputs()
@@ -2144,19 +2853,32 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.file:
         rel = Path(args.file).as_posix()
+        # Select once from all candidates generated by the active operator set.
+        selector = select_author_mutants if args.author_priority else select_stratified_mutants
+        if args.prefer_base:
+            ranges = changed_ranges(ROOT, args.prefer_base, rel)
+            selector = partial(select_changed_first, ranges=ranges)
         res = run_module_mutation(
             rel,
             root=ROOT,
+            select_stratified_mutants=selector,
             max_mutants=args.max_mutants_per_module,
             jobs=args.jobs,
             timeout_sec=args.timeout,
             check_downstream=args.check_downstream,
             dry_run=args.dry_run,
+            include_extended=not args.core_only,
         )
         if args.json_out:
             out_p = Path(args.json_out)
             out_p.parent.mkdir(parents=True, exist_ok=True)
             out_p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        if args.check_downstream:
+            print(f"Direct downstream plan ({len(res['downstream_importers'])}; compile only, no witness main execution):")
+            for ds_rel in res["downstream_importers"]:
+                print(f"  {ds_rel}")
+            for rel_source in res["downstream_unchecked_sources"]:
+                print(f"  Not compiled independently: {rel_source} (generator input; check generated NormVerify entries)")
         if args.dry_run:
             print(
                 f"{rel}: {res['mutable_defs_count']} mutable defs, {res['proof_decls_count']} proof decls, "
@@ -2174,6 +2896,24 @@ def main(argv: list[str] | None = None) -> int:
                 f"local={s['killed_local']}, downstream={s['killed_downstream']}, "
                 f"survived={s['survived']}, invalid={s['invalid']}"
             )
+            survived_muts = [m for m in res.get("mutants", []) if m.get("status") == "SURVIVED"]
+            for m in survived_muts:
+                print(
+                    f"  SURVIVED {m['mutant_id']} L{m['line']} {m['decl_name']} "
+                    f"[{m['operator']}/{m['sub_operator']}]: {m['original']!r} -> {m['replacement']!r}"
+                )
+            if not s["valid_total"] and not args.fail_on_survived:
+                print(f"WARN: {rel}: no valid samples, mutation coverage is unknown.")
+            if args.fail_on_survived:
+                if s["survived"] > 0:
+                    return 1
+                if s["valid_total"] == 0:
+                    print(
+                        f"ERROR: {rel}: --fail-on-survived requires at least 1 valid mutant sample "
+                        f"(candidates={res.get('candidates_generated', 0)}, invalid={s['invalid']})",
+                        file=sys.stderr,
+                    )
+                    return 1
         return 0
 
     payload = run_benchmark(

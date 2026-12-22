@@ -1,139 +1,24 @@
 # 仓库架构与开发者指南
 
-> **定位说明**：仓库最高原则与不可妥协红线见根目录 [`AGENTS.md`](../AGENTS.md)；PR 审查与发布维护实操见 [`docs/maintainer-playbook.md`](maintainer-playbook.md)；阶段快照与维护者决策见 [`docs/STATUS.md`](STATUS.md) 与 [`docs/decisions.md`](decisions.md)。本文档属于仓库普通文档系统，提供目录结构、工具链环境、全量校验流水线以及新增一部中国法律的标准开发步骤。
+> **定位说明**：仓库最高原则与不可妥协红线见根目录 [`AGENTS.md`](../AGENTS.md)；顶层目录正交契约与架构不变量见根目录 [`ARCHITECTURE.md`](../ARCHITECTURE.md)；PR 审查与发布维护实操见 [`docs/maintainer-playbook.md`](maintainer-playbook.md)；阶段快照与维护者决策见 [`docs/STATUS.md`](STATUS.md) 与 [`docs/decisions.md`](decisions.md)。本文档聚焦工具链环境、全量校验流水线以及新增一部中国法律的标准开发步骤。
 
 ---
 
-## 一、目录结构与变更边界
+## 一、目录契约与变更边界
 
-```text
-lean-cn-law/
-├── .agents/skills/         # 官方 6 模块 Agent Skills 套件与索引（面向所有兼容 AI 助手）
-├── corpus/                 # 官方规范性文本逐字原文 + manifest.json（仅通过 fetch_corpus.py 更新）
-├── CnLaw/
-│   ├── Kernel/             # 手写核心原语（Basic, Fault, Norm, Index, Interpretation, InterpretiveAuthority, Organization）
-│   ├── Generated/          # scripts/build_skeleton.py 自动生成（按法律部门分目录），严禁手改！
-│   ├── Semantics/          # 手写深度语义建模与修法补丁定理（按 8 大目录 CnLaw/Semantics/<Dept>/ 维护）
-│   ├── Findings/           # 全网扫描与深度证成的机器证明汇总模块
-│   ├── Examples/           # 跨法条冲突、边界示例与演示模块
-│   └── AxiomAudit.lean     # 全量公开定理 #print axioms 审计文件（自动同步，专题 PR 勿手改）
-├── CnLawNational/          # 独立 Lake 库：全国 300 部法律 Layer-1 骨架（S/）与 Layer-2 Norm IR（N/）
-├── scripts/
-│   ├── civil_source_specs.json # 民法典及民事司法解释官方来源、文号、版本与 SHA-256 锁定配置
-│   ├── civil_sources.py    # 民事司法解释规格加载与 fail-closed 完整性校验
-│   ├── court_sources.py    # 最高法/政府官网限定正文抓取与 SHA-256 锁定器
-│   ├── fetch_corpus.py     # 拉取官方条文并生成 SHA-256 清单
-│   ├── parsers.py          # 多格式解析器（单文件、逐条目录及无条号批复）
-│   ├── build_skeleton.py   # 生成 Lean 骨架、分块引用证明（allRefsOk_append）、reports/ 与 results/（含 --check）
-│   ├── build_defect_ledger.py # 汇总七通道并构建去重双桶统一缺陷账本 results/unified_defects_ledger.json（含 --check / --check-topic）
-│   ├── build_site.py       # 合成双语研究报告、进度仪表盘、疑似漏洞复核中心与在线项目文档（含 --check / --check-topic）
-│   ├── repo_rsi_digest.py  # Owner RSI 治理健康度摘要与高信噪比 Issue/PR 标签分流引擎
-│   ├── sync_contributors.py # 汇总提交、PR、Issue 及讨论与逐行审查评论的作者，刷新网站与双语 README 贡献者墙
-│   ├── test_labor_corpus.py # 官网抓取范围及局部废止回归测试
-│   ├── tests/              # 官网正文抽取、民事语料防篡改、贡献者同步与仓库基建单元测试
-│   ├── lean_inventory.lean # 用 Lean 原生解析器及编译后声明元数据核对公开定理与审计清单
-│   ├── verify.py           # 核心核验套件（语料、测试、Lean 构建与公理审计）
-│   └── verify_all.py       # 本地全量验收入口，复用 CI 核验阶段
-├── reports/                # 骨架审计统计 JSON（自动生成）
-├── results/                # 对齐 lexifina/lean-us-law SCHEMA.md 的结构化缺陷表（自动生成）
-├── docs/                   # 中英双语研究文档、分片映射（mapping/）、专题笔记（topics/<dept>/）、开发者指南与维护者手册（含 docs/en/）
-├── site/                   # 中英双语在线门户、assets/{app.js, contributors.json}、分期报告与科普页面
-├── Main.lean               # 可执行审计入口（lake exe cnlaw-audit）
-├── LICENSE                 # Apache License 2.0
-├── NOTICE                  # 官方规范性文本公有领域版权说明（著作权法第5条第1项）
-├── .gitattributes          # 统一 LF 换行（防止 Windows CRLF 破坏 --check 与 lean-toolchain）
-├── lakefile.toml           # Lake 构建清单（纯 Lean 4，无外部包依赖）
-├── lake-manifest.json      # 锁定零外部包依赖清单
-└── .github/                # CI 验证（ci.yml）、Pages 部署（pages.yml）、贡献者同步（contributors.yml）与 Issue/PR 模板
-```
+全仓顶层目录职责、命名规则、跨层导入边界与 CI 布局适应度门禁（`scripts/verification/repo_layout.py`）统一维护在根目录 [**`ARCHITECTURE.md`**](../ARCHITECTURE.md)，Python 工具目录布局见 [`scripts/README.md`](../scripts/README.md)，此处不再重复抄录完整目录树。日常开发重点记住五组核心落点：
 
-**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`reports/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外），以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
+- **形式化源码与非库测试**：手写核心原语在 `CnLaw/Kernel/`、深度语义建模在 `CnLaw/Semantics/<Dept>/`、全网发现证明在 `CnLaw/Findings/`、独立核验层在 `CnLawNormVerify/`、非库 Lean 回归与样本归顶层测试目录（正统一至小写 `tests/`）；
+- **权威语料与手工登记**：官方原文原件在 `corpus/`（仅由 `fetch_corpus.py` 锁定），语义覆盖分片等手工输入事实在 `data/`；
+- **机器数据与人类文档**：纯机器结构化数据在 `results/`（对齐 `lexifina/lean-us-law` `SCHEMA.md`），面向人类阅读的指南、分片映射（`mapping/`）、专题笔记（`topics/`）、法学复核（`review/`）、运维手册（`runbooks/`）、工具契约（`tooling/`）与新审计报告（`reports/`）归 `docs/`；旧顶层 `reports/` 已冻结禁止新增文件；
+- **工程脚本与静态站点**：Python 管线与工具单测在 `scripts/`（含 `scripts/tests/`），双语官网门户在 `site/`（发布预演输出到 Git 忽略的 `build/site/`）；
+- **平台配置与官方技能**：`.github/` 仅保留 GitHub 平台识别的模板、CODEOWNERS 与工作流；`.agents/skills/` 存放官方 Agent Skills。
+
+**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean`、`CnLawNormVerify/AxiomAudit.lean`、`reports/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外）、`site/assets/theorem-map/{progress,explain}-data.js`、`site/{,en/}theorem-map/index.html`，以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
 
 ---
 
-### 重现 2026 年 3 月 12 日全国法律目录对账
-
-全国人大目录收录宪法一件及八个部门的法律，按原顺序分别为 56、24、81、68、30、36、4、10 件，合计 310 件。附件和历次宪法修正案随所属正文登记。补充表列出各文本施行日期，部分日期晚于目录当日。目录第 27 至 36 项生态环境法律的废止脚注按法名登记，2026 年 8 月 15 日与《生态环境法典》第 1242 条一致。目录成员资格、施行日期和十二月镜像所见文本是三个独立事实。[全国人大目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf) · [政府转载的日期表](https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html)
-
-运行 `python3 scripts/statute_catalog.py --check` 可离线复现[目录与双向差异](../reports/statute_catalog_20260312.json)。对照范围是固定提交的 `宪法`、`法律` 和 `决定`。镜像中 521 个条目包括单文件决定和整部法律目录。同名候选并列待核，已复核的三个名称差异及依据载于[来源登记](../corpus/catalog/sources.json)。匹配结果中有 168 件施行日期相同，130 件缺少可对比日期，4 件日期不同，另 8 件在后来的镜像中有废止标记，其中 4 件保有旧版条文，完整性待核，4 件仅有告示。日期相同只证明元数据相符；镜像独有条目也可能来自两个快照的时间差。
-
-核对实际文件时，将镜像检出到 `8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f`，保留上述三个目录，再运行 `python3 scripts/statute_catalog.py --mirror /path/to/china-law --check`。目录型文本按相对文件名及正文的 SHA-256 摘要排序，保留附录、序言与插入条号。单文件决定锁定元数据头以下的正文。单独重建官方清单时，用 `pdftotext -raw` 提取上述 PDF，将结果和日期表 HTML 传给 `python3 scripts/npc_catalog.py npc.txt dates.html`。两个输入清单的摘要与来源一并登记。
-
-### 固定引用所用的文本版本
-
-`CnLaw.CorpusPosition.pin` 接收已有的 `Loc`，在生成骨架中查找条号及款位，返回含语料 ID、清单 SHA-256、`ArticleId` 和条内路径的 `TextPosition`。刑法第十七条之一的条号是 `⟨17, 1⟩`、路径为 `[]`；第十七条第一款的条号是 `⟨17, 0⟩`、路径为 `[1]`。
-
-`CorpusPosition.resolveAt` 按指定日期查询条、款、项、目及任意更深位置的文本效力（与个案时际适用分离）。查询前先核验快照 SHA-256 摘要与骨架结构存在性，再按最具体作用域匹配，并默认强制下级有效区间受限于所有覆盖它的上级窗口（无依据的提前施行或超期终止一律返回 `conflict`；确有特别施行或保留效力依据的，通过 `CorpusPosition.resolveAtWith` 传入由独立规则/权限层核验的 `BoundaryException`，内核不把任意来源字符串当作授权）。法律整体的施行与终止效力通过显式 `inherited` 依据继承到未另有规定的子条款，局部提前废止、延迟施行等不冲突规则精确覆盖目标子树而不波及同法其他条款，明确区分 `notYetInForce`、`inForce`、`superseded`、`repealed`、`expired`、`unknown`（含摘要未核验、节点不存在、缺少时间数据）与 `conflict`。例如《个人所得税法实施条例》第 6 条第 1 款第 5 项第 4 目（`[1, 5, 4]`）显式继承条例整体生效窗；《劳动争议司法解释（一）》第 32 条第 1 款自 2025 年 9 月 1 日起为 `repealed`（直接记录），第 2 款与条文本身仍继承 `inForce`。旧版条/款适配器保留为 `CorpusPosition.resolveLegacyAt`。[接口与机检算例](../CnLaw/Semantics/Shared/LookupProvisionGenerated.lean)
-
-`CorpusPosition.pinPath` 在现行或历史文本中校验完整路径。例如《个人所得税法实施条例》第六条第一款第五项第四目的路径为 `[1, 5, 4]`，同项第五目返回空。生成器读取原文所印的项、目编号；“前条”按本版正文顺序解析。普通条和增设条使用同一 `ArticleId` 身份，旧的 Python 整数键和 Lean `Loc` 入口仍可使用。
-
-点号条文试点使用 [CCAR-91-R4](https://xxgk.mot.gov.cn/2020/gz/202201/t20220129_3639033.html)（交通运输部令 2022 年第 3 号，2022-07-01 施行）A 章前三个条号。原样显示用 `header_raw`，反查键 `91.3` 与 `91_3` 不同。`ArticleMap` 只容纳一个语料版本的一个区段。`Coverage` 单独登记已核验的原文序列、确知未使用的号码和不适用位置。缺证、跨段或漏解析时，“前条”保留待核原因。明示保留的位置仍是结构前驱，只有 `predecessors(..., live_only=True)` 跳过保留、无正文及标明不适用的位置。既有完整民法典各编及公司法按清单校验文件与条号范围。
-
-`scripts/verify.py` 将试点与隔离夹具送入 Lean `ArticleSpan.previous?` 交叉核对。`ArticleKey.numbered` 复用 `Sec.articleId`，点号键保留点后数字串。试点不把节选写入正式语料、沿革表或全库索引，不推定点号区间。[2018 年修改决定](https://www.caac.gov.cn/PHONE/XXGK_17/XXGK/MHGZ/201812/t20181219_193583.html)（第 40 号令，附件第 1–3 页，第二至四项）仅用于核对 2019-01-01 新增 91.400 和仍按 91.703、91.707 修改的历史边界。
-
-并列条款引用支持“、”“和”“或者”“以及”“及”；省略条号的后续款位沿用最近的条号，遇到新法律名称则重新确定目标文本。例如建设工程施工合同解释（一）第 1 条第 2 款的引用链同时指向民法典第 153 条第 1 款和第 791 条第 2、3 款。[最高人民法院原文](https://www.court.gov.cn/zixun/xiangqing/282111.html)
-
-相对款引用“前两款”“前三款”等按同条内紧邻在前的款展开；前序款数不足时保留未解析诊断，不截短范围或伪造有效引用。项中的引用沿用该项所属款的位置。解析器同时识别全角 `（一）` 与半角 `(一)` 项号，项仍归入前面的款。例如合同编通则解释第 16 条应为 3 款，第 1 款含 5 项，第 3 款“前两款”指向第 1、2 款。[最高人民法院原文](https://www.court.gov.cn/zixun/xiangqing/419382.html)
-
-司法解释中与项号同形的小节标题由来源清单的 `section_headings` 明确记录原文和后继条号，解析时排除于条文款项之外。例如担保制度解释第 37、46、53 条前的三个小节标题，不能生成第 36 条 `[4, 1]`、第 45 条 `[3, 2]` 或第 52 条 `[2, 3]` 的项目路径。单文件语料要求登记标题完整且唯一，下一条必须匹配；逐条目录允许标题省略，但出现时仍核对位置与唯一性。未登记的正常项不受此规则影响，官方语料字节和摘要保持不变。[最高人民法院原文](https://www.court.gov.cn/zixun/xiangqing/282721.html)
-
-`CorpusPosition.pinAt` 先查当日有效的文本版本，再定位该版的条款。《劳动合同法》2007 年文本第 57 条自 2008 年 1 月 1 日生效；即使在 2012 年 12 月 28 日修法决定公布后，直到 2013 年 6 月 30 日仍定位旧版。7 月 1 日起定位修正文本，第 57 条新增的四项可逐项查询。特定合同的过渡安排还需适用修改决定。旧版随清单的 `historical_editions` 获取、校验，现行覆盖统计只计 `corpora`。修法事件关联实际改动的四个条号，旧、新位置分别固定正文摘要。[修法决定](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201307/t20130701_780700.html) · [事件记录](../corpus/edition_events.json)
-
-法典化或跨规范整合使用 `Edition.Event` 的 `codification` 类型。事件的 `old_editions` 只列有明确废止依据的旧文本；`source_editions` 列未由本事件认定终止、但提供条文沿革来源的其他规范，`new_editions` 列新版本。`changes` 以各自版本和正文摘要记录多对多来去关系。吸收某一条文并不自动废止整个法律、行政法规，也不证明新规则与旧规则在法律效果上等价；须分别验证。
-
-
-运行 `python scripts/replay_dispatch_capital.py`，对第 57 条注册资本单项条件做双版本回归。脚本校验修法事件、整条映射和两版语料摘要，按 2013 年 6 月 30 日与 7 月 1 日选择版本。以整数分为单位，对旧版 50 万元、新版 200 万元各取少一分、等值、多一分。每行 `meets_minimum` 按同一 `inputs_fen` 顺序给出结果。证据不足时返回 `insufficient` 并以非零状态退出。比较不判断经营场所、设施、管理制度等其他条件、许可或登记结果，也不处理既有合同和已经营单位的过渡安排。
-
-全部现行文本都按清单中的版本生效日登记，即使尚未收录修法事件，也可以按日期定位；例如 2023 年修订《公司法》的版本起点为 2024 年 7 月 1 日，而非初次制定日或修订公布日。显式沿革事件继续决定旧版结束日期；未关联事件的历史档案不推定持续有效。版本定位只选择已收录的文本快照，不补造未知历史，也不替代条款级效力或个案时际适用判断。
-
-`DatedReference.resolveProvision` 和 `resolveProvisionWith` 支持同一范围登记多个半开效力窗口 `[起始日, 截止日)`。相接窗口在截止日由新窗口接续，分离窗口之间沿用最近已登记的终止原因。多窗范围在首段开始前缺少效力资料时返回 `.unknown .unrecordedValidityPeriod`。同日生效的记录给出一致状态，直接或继承依据均指向一条稳定选取的原记录。尚无接续窗口时，仍有效与已终止的证据互斥，同一最新终止日的不同原因也会产生冲突。
-
-查询核验各子范围选中的证据和当日有效的窗口。凡需核验的有限子窗，都须由各祖先范围的效力窗口及经独立核验的例外完整覆盖。相接的祖先窗口可连续覆盖，中间空档须有授权补足。提前施行例外可覆盖该祖先首个开始日之前的时段，保留效力例外最早可从已登记的终止日起生效。核验采用原例外记录，重复记录不会延长授权。开放结束的子范围可继承祖先的终止状态。查询返回有效时，每个覆盖范围都须有当日有效窗口或当日获授权的例外。
-
-多窗支持适用于传入 Lean 查询的 `List ProvisionWindow`。语料清单生成的查阅快照每个范围仍登记一个窗口，`CorpusPosition` 继续为该快照提供逐窗口的祖先效力定理。
-
-通用时间与位置模块只依赖 `Kernel`。`Generated.EditionHistory` 从语料清单与事件生成数据，领域语义模块按需导入。新增历史版本时登记文本、效力日期和沿革关系，运行 `build_skeleton.py` 后核验；其他法律的语义模块无需调整。
-
-沿革生成器会拒绝同一变化条目内重复的来源或目标位置，以及同一事件内重复的来源→目标关联（包括重复插入或删除）。不同关联仍可共享来源或目标，以支持拆分、合并及多对多变化；错误信息定位到事件和变化条目。此检查只保证已登记关联不重复，不证明映射完整或忠实于正式修改决定；空的事件变化列表也不被当作删除。
-
-#### 按日查询普通引用的待复核候选
-
-```sh
-python scripts/citation_candidates.py --as-of 2025-09-01
-```
-
-查询离线核验语料 SHA-256，复用清单 `corpora` 中现有的引用解析范围及登记的效力窗口。候选来源须在当日施行，目标条或款须有覆盖它的局部明文废止登记，起算日计入、终止日排除。同一目标的局部废止只覆盖自身及下级条款。
-
-查询限于单文件 Markdown 中能唯一定位的肯定适用表述。支持无列项的单款条文直接援引，例如「依照某条款的规定处理」，以及条文首款的「有权根据某条款的规定要求或请求某行为」句式，后者允许特定的行为条件及但书。同条后文明确将首款标作转述或历史举例时，该句式也略过。《消费者权益保护法实施条例》第 49 条第 1 款是后一类实例，临时登记废止的测试使用原样正文。转述、否定、历史版本表述、分隔符尚未闭合或次序错误的上下文，以及仅能解析到宽范围的项、目引用均略过。目标版本在来源版本施行时须已生效，明示文号须与清单一致。已登记的废止依据条与相应目标之间的引用整体略过，同条中的普通援引可能因此略过。
-
-UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每条含原文引用、来源与目标的快照摘要、条号及增设后缀、条内路径、文件和从 1 起算的行号，以及废止范围、生效日和依据条文位置。当前语料中，劳动争议解释（二）第 21 条的废止声明不会入选。候选供人工核对文本与效力，个案适用另行判断。空列表表示在本次查询覆盖范围内未筛出候选。
-
-### 组织沿革、地域时态与跨规范权限／授权
-
-通用内核 [`CnLaw/Kernel/Organization.lean`](../CnLaw/Kernel/Organization.lean)（仅依赖 `CnLaw.Kernel.*`，不硬编码任何中国特定机关枚举或法定权限）提供四组可复用原语：
-- **三值认识状态（`FactStatus`）**：以 `established` / `negated` / `undetermined` 及强 Kleene 逻辑表达事实与裁决前提，确保未查明事实或需有权机关裁决的情形永不静默塌缩为布尔值；
-- **时态地域、边界、关系与代码模型**：将地域逻辑身份（`TerritoryId`）、地理边界版本（`BoundaryId`）、外部编码（`TerritoryCode`，仅作元数据而非设立地域或授权利源）、隶属关系、带时间窗的地域关系（`TerritoryRelation`）与有效区间分离；以四值 `TerritoryAnchor`（`anchored` / `unanchored` / `undetermined` / `conflict`）锚定固定历史边界、动态行政区划、功能区域及须具备显式 `referenceExecutionFor` 关系的参照执行区域，并永久留存已废止历史代码及校验施行后废码永不复用；
-- **时态组织与关系模型**：将组织身份（`OrgId`）与可变名称、法定类型标签（`OrgType`）、上级/成员/监督/承继关系（`OrgRelation`）及职能变迁分离，按日期解析并拦截非法或重叠时间窗；
-- **权限评估、转授权链条与地域性暂时调整／暂停适用**：区分固有职权、实体法职权、特定授权决定、行政委托与被禁止的转授权，允许转授权时仍强制核验显式 `DelegationLink` 链条；`evaluateAdjustmentWithTerritories` 要求每个参照执行区通过 `ReferenceAreaCase` 成对绑定自身的地域锚定与适用前提（不借用同决定其他已锚定参照区的关系依据），并先匹配目标条文、事项和日期再查相关地域档案，严格分离全国文本效力与个案适用，功能区归属未知或期满无后续决定时保持未决；`resolveProvisionWithOrgCerts`、`resolveValidityWithOrgCerts` 与 `evaluateProvisionWithOrgCertsAndAdjustments` 将查询日期 `d` 与 `BoundaryExceptionCert` 核验日期绑定到单一入口，经 `resolveGrantById` 从核验过的 `grants` 注册表唯一查回授权，并在 `AuthorizedExceptionScope` 内原子绑定 `(matter, kind, ancestorScope, targetScope)`，防止跨事项拼装或查询日与核验日错配。
-
-版本化中国法源与回归样例位于 [`CnLaw/Semantics/Constitutional/Organization/Authority.lean`](../CnLaw/Semantics/Constitutional/Organization/Authority.lean)，严格区分**官方实证档案**与**受控假设复算夹具**：平滑衔接 `Legislation.Body`、`Legislation.Authority`、`Legislation.Grant`（完整沿用原授权事项、排除事项、`governedByLaw` 及公历次日 `nextYmdDay` 精确截止边界）与 `Legislation.Rules.Department`；覆盖上海 2015 年国务院区划批复（`2015-10-13`）与 2016 年新静安区机关正式履职（`2016-03-30`）、2023 年证监会机构改革六阶段连续沿革（一般证券监管与企业债发行注册分权，严格区分 `2023-04-21` 过渡期、`2023-10-20` 过渡截止、`2023-10-23` 常规移交交易所与 `2023-10-29` “三定”施行，杜绝 `2023-04-21` 前借一般授权验真企业债）与 2024 年《国务院组织法》第 14 条、锚定中国（上海）自贸试验区（`国发〔2013〕38号`）及参照执行的浦东新区、奉贤区其他区域（沪府规〔2021〕7号）的 2021-04-29 自贸区决定（2015 年《立法法》第 13 条，2023 年修正后为第 16 条）衔接基于 `ProvisionAddr` 与 `ExternalEdition`（不构造虚假快照 SHA-256）的《会计法》2017 第 36 条→2024 第 34 条沿革及 `财办会〔2021〕20号`／`财办会〔2025〕6号` 五阶段全时间轴衔接规则（单列 `2021-07-01` 试点前状态），以及显式标注的匿名复算夹具与全要素单日源边界例外桥接回归证明。
-
-需要同时获取全国效力和地域适用时，向 `evaluateProvisionValidityAndApplicabilityWithOrgCerts` 传入版本内地址 `ProvisionAddr` 和查询日。它在同一天核验证书并解析效力，在 `ProvisionEvaluation.textValidity` 中保留 `ValidityAnswer`（含直接或继承的效力窗口），用同一效力答案计算 `caseApplicability`。全国效力未知、冲突或条文未处于施行状态时，地域结果保留相应状态。地域事实未决或案件日期冲突时，全国效力仍可独立读取。调用者已有独立的例外验证器时，可用 `evaluateProvisionValidityAndApplicability`；既有的两个地域查询入口继续返回 `caseApplicability`。地址只用于查询登记的效力档案。需要验证正文结构和语料摘要时，使用 `resolveValidityWithOrgCerts` 的 `TextPosition` 入口。
-
-### 通用法律公历、法定期间与时效／除斥期间内核（Issue #1295）
-
-通用内核 [`CnLaw/Kernel/TimePeriod.lean`](../CnLaw/Kernel/TimePeriod.lean)（仅导入 `CnLaw.Kernel.DatedReference`，零外部依赖）提供三组可复用原语：
-- **精确公历原语与双射定理（`Ymd`）**：提供闰年与月末天数校验、`Ymd ↔ DatedReference.Day (YYYYMMDD)` 及 `Ymd ↔ 格里高利序数日 (0001-01-01 ↦ 1)` 的 O(1) 双向逆与严格保序证明、星期计算及按日／按月／按年加减（区分始日不计入对应日规则与当日计入不二次截断的 `addMonthsInclusive?`）；
-- **Fail-Closed 法定休假日顺延与工作日引擎**：`DayClass` 严格区分 `workday`、`statutoryHoliday`、`unknown` 与 `conflict`；`adjustForHoliday` 与工作日计数在遇到未录入日期（`.missingHolidayData`）、冲突日程（`.scheduleConflict`）或步数耗尽（`.fuelExhausted`）时分别 fail-closed，并证明顺延结果满足首日工作日极小性；配套 `addHours` 与 `checkDeadline` 覆盖按小时期间及末日截止时刻（24:00 或业务停止时间）校验；
-- **时效与除斥期间状态机**：通过 `PeriodRegime` 区分普通诉讼时效（适用中止与中断，不适用延长）、最长保护期（不适用中止与中断，可由法院延长）与除斥期间（不适用中止、中断与延长）；`suspensionTailStart?` 基于未顺延届满日精确计算最后六个月起算日，防止节假日顺延压缩中止窗口或将中止误用于二十年封顶；`replayEventsWithObstacles` 支持跨中断延续的持续障碍与重叠程序推进，并在末日中断时强制核验 `lastDayClock`。
-
-配套语义桥接层位于 [`CnLaw/Semantics/CivilCommercial/GeneralProvisions/StatutoryTimePeriod.lean`](../CnLaw/Semantics/CivilCommercial/GeneralProvisions/StatutoryTimePeriod.lean)，将 `CivilTimeLimits.Calendar` 实例化为经证明的真实公历与《民法典》第 200–204 条期间引擎（逐项复算 `CivilTimeLimits.marchCalendar` 并证明 `checkDeadline` 与 `CivilTimeLimits.afterCutoff` / `afterClosing` 一致），提供 `Epistemic ↔ Organization.FactStatus` 无损双射，并锚定《民法典》第 188、194、195、197、199、200–204 条与《民法典总则编解释》第 35、38 条以及国办发明电〔2023〕7号 2024 年 5 月节假日局部窗口回归证明。
-
-### 历史引用的废止依据
-
-在 `scripts/fetch_corpus.py` 中登记 `ParagraphRepeal` 时，可用 `authority_evidence` 记录依据条内的款号（`paragraph`）、人工核对的完整直接废止声明（`sentence`），以及这次核对所用的整份单文件 Markdown 依据语料的 SHA-256（`source_sha256`）。该指纹固定了人工认定该句属于直接废止声明时核对的来源版本和上下文。复核时须读完整上下文，包括其他款。通过 `scripts/fetch_corpus.py --only <目标语料 ID>` 更新清单，再运行 `scripts/build_skeleton.py`。
-
-生成器核验登记能否在原语料中重定位。它用实际解析的同一份字节核对证据指纹，并检查引用两端的登记地址、同款指向目标的唯一性，以及原文声明在该款起始行的完整文本。当前支持以单一款级援引为主语的「同时废止。」完整句。符合条件时，`reports/skeleton_audit.json` 的 `historical_ref_details` 附加 `repeal_authority`，记录语料路径、从 1 起算的行号、原文句和清单登记的生效日。依据文件任一处变化后，记录保留原有字段，重新核对语境后方可更新证据指纹。
+> **进阶专题参考（按需查阅）**：全国法律目录对账、固定文本版本与点号条文、组织沿革与跨规范权限、通用法律公历与时效内核、历史引用废止依据，以及 `NormVerify` 绑定与门禁深度细则，已独立整理至 [**《语料版本、内核原语与 NormVerify 架构参考》**](corpus-and-kernel-internals.md)，避免打断初次环境配置与开发上手流程。
 
 ## 二、开发环境与一键校验流水线
 
@@ -141,28 +26,33 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 - **Python 环境**：Python 3.10+（CI 使用 3.12）。
 - **Windows / WSL 环境注意**：在 Windows 开发机上，Lean 工具链位于 WSL（`~/.elan/bin`），请按下文顺序运行全量核验，**切勿并发启动多个 `lake build` 进程**以免触发 Lake 文件锁冲突。
 
-在专题分支上提交或提请审查前，请在仓库根目录安装固定版本的 Z3 依赖并运行全量验收。将 `<base-ref>` 替换为本次变更要比较的本地基线提交或引用。
+在专题分支上开发与提请审查时，请在仓库根目录安装固定版本的 Z3 依赖，并按**提交前**与**提交进入本地 `HEAD` 后**两阶段运行验收（`<base-ref>` 替换为本次变更要比较的本地基线提交或引用）：
 
 ```sh
 python -m pip install -r scripts/search-requirements.txt
+# 1) 提交前（或每次更新工作区后）：运行全量本地核验
 python scripts/verify_all.py --base "<base-ref>"
+# 2) 变更进入本地 HEAD 后、提请审查（Ready）前：运行增量语义架构门禁（仅检查 base..HEAD 已提交改动；追加或 amend 提交后须重跑）
+python scripts/check_semantics_conformance.py --base "<base-ref>"
 ```
 
-在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base`。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
+在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`（`check_semantics_conformance.py` 为增量差异门禁，不接受 `--no-base`；全仓盘点请使用 `--inventory`）。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
 
-`scripts/verify_all.py` 是全量验收入口，覆盖注册表、缺陷台账、站点、Z3 边界反例、贡献者墙、部门隔离冷构建、核心库与全国库。其中 `scripts/verify.py` 是核心核验套件，主要包括以下 8 项：
+`scripts/verify_all.py` 是全量验收入口，覆盖注册表、缺陷台账、站点、Z3 边界反例、贡献者墙、部门隔离冷构建、核心库、全国库，以及独立验证层与跨层 advisory 桥的公理审计。其中 `scripts/verify.py` 是核心核验套件，主要包括以下 8 项：
 1. 现行及历史语料整文件 SHA-256 核验（对比 `corpus/manifest.json`），逐一核对逐条语料目录中的所有文件；对 `fetch_corpus.SPECS` 中配置官方来源的文本，另行核对固定正文指纹及来源、版本元数据，并保留民事司法解释专项检查；
 2. `scripts/tests/` 单元测试套件；
 3. `build_skeleton.py --check` 与 `sync_contributors.py --check`（离线同步一致性检查）；
 4. `scripts/test_*.py` 语料抓取回归测试；
 5. 平衡词法注释与字符串剥离后的全量 Lean 源码扫描（断言零 `sorry` / `admit` / `native_decide` / 自定义 `axiom`）；
 6. 枚举 `CnLaw/` 下所有源码模块及根目录 `CnLaw.lean`、`Main.lean`，以显式 Lake 目标编译，避免未被根模块导入的文件漏检；
-7. 通过 `scripts/lean_inventory.lean` 的原生解析器与编译后声明元数据，检查模块级 `set_option maxRecDepth`，并核对显式公开 `theorem`、有效的 `#print axioms` 清单及 `SEMANTIC_FAULTS`；再运行 `lake exe cnlaw-audit` 输出实务算例；
+7. 通过 `CnLawNormVerify.Inventory` 的原生解析器与编译后声明元数据，检查模块级 `set_option maxRecDepth`，并核对显式公开 `theorem`、有效的 `#print axioms` 清单及 `SEMANTIC_FAULTS`；再运行 `lake exe cnlaw-audit` 输出实务算例；
 8. `lake env lean CnLaw/AxiomAudit.lean`（逐项核对所有已登记声明的实际审计输出，包括不依赖公理的声明；空输出、缺项或畸形记录均失败，并断言依赖仅限 `{propext, Classical.choice, Quot.sound}`，零 `sorryAx` 与 `Lean.ofReduceBool`）。
 
 定理清单以 Lean 给出的完整名称为准，支持跨行声明、Unicode 标识符、`«转义名称»`、命名空间和 `_root_`；`private theorem`、结构的证明字段投影及编译器生成的辅助定理不计入显式公开定理。源码中的每个显式公开声明都必须与编译后元数据的声明位置对应，缺少对应项会失败。当前支持标准声明及命名空间、section、mutual、`in` 等已列明的命令形式；自定义命令宏、`run_cmd` 和其他未支持的命令会明确报错，不会静默跳过。本检查不声称支持任意 Lean 元编程。
 
 递归上限检查覆盖上述源码模块、审计清单及判例回放。模块根作用域内的独立 `set_option maxRecDepth` 会报告文件、行和列，即使命令之前已有声明。源码模块和判例回放仍可在 `section`、`namespace` 或限于当前命令的 `in` 作用域内设置该选项。注释、字符串和其他选项不触发此检查。
+
+`CnLawNormVerify/AxiomAudit.lean` 是第三套审计清单，与上述两套并列：它覆盖独立验证层 `CnLawNormVerify/**` 与带 `-- @norm-verify-advisory` 标记的跨层 advisory 桥，由 `scripts/generation/build_norm_verify_audit.py` 从固定 Git 树生成，门禁为 `scripts/verification/verify_norm_verify_audit.py`（即 `verify_all.py --stage norm-verify`）。该门禁先从 Git 树枚举全部被跟踪的 `.lean` 对象并要求每个对象落入唯一声明的审计范围，新增未分类路径按路径报错；无清单的范围必须记录理由，没有替代检查的研究回放源在台账中显式记为 `GAP` 而非豁免，`COVERAGE_EXCEPTIONS` 逐项记录例外范围、原因、替代检查与尚未覆盖的部分。生成清单与门禁按名比对同一公开定理集合并一致后才把清单作为内核命令执行：内核可枚举模块的定理名由编译器环境元数据独立重新推导；扫描器覆盖对象的名字枚举在生成器与门禁两侧共用仓库扫描器，其独立证据是内核执行的实际 `#print axioms` 输出。其中携带 `#guard` 的生成桥、携带 `#guard` 的 `CnLawNormVerify/Adapter.lean` 与使用 `export` 的 `CnLawNormVerify/Comparison.lean` 不在内核清单枚举的既有命令白名单内，公开定理名改由仓库扫描器提供，审计记录仍以内核执行的 `#print axioms` 输出为准；该白名单与核心库共用，未为此放宽。核心库与全国库任何模块以任意空白或 `import all` 形式 `import CnLawNormVerify` 都会失败，仅允许 `CnLaw/Generated/**/NormVerify.lean` 形态的 advisory 桥接模块导入；对无标记模块添加 advisory 标记会被门禁拒绝，不能借此绕过内核清单。门禁还会拒绝被修改、未跟踪、被索引标记隐藏或改名为非 `.lean` 的源文件，因为内核证据必须描述固定 Git 树。
 
 `CnLaw/AxiomAudit.lean` 是仅含导入、注释和 `#print axioms` 的审计清单；定义、字符串载体或其他命令均会被拒绝。使用完整声明名登记审计；Lean 原生解析器负责名称规范化，例如 `Example.«plain»` 与 `Example.plain` 相同，而 `Example.«a.b»` 与 `Example.a.b` 不同。实际输出按规范名称逐项核对。
 
@@ -175,6 +65,21 @@ python scripts/verify_all.py --base "<base-ref>"
 单文件和逐条语料的 `local_file` 均使用仓库相对路径，`files_sha256` 中的成员路径以语料目录为基准。使用正斜杠分隔路径，省略 `.`、`..` 和盘符。语料入口、其仓库内的上级目录及逐条目录的成员不得使用符号链接或 Windows 重解析点。
 
 引用去重同时区分来源、目标、解析状态与错误诊断。同一端点的合法引用和非法引用分别保留，不同错误各有独立的机械发现 ID；同一诊断的重复引用仍合并。因此，调整两处引用的排列顺序不会把错误诊断隐藏在合法引用之后。
+
+### 生成和检查静态站点
+
+| 场景 | 在仓库根目录运行 | 检查或写入范围 |
+| --- | --- | --- |
+| 更新文档 | `python scripts/build_site.py --exclude-phase3` | 只刷新双语文档和跳转页，保留仪表盘、研究页、缺陷中心和复核页面 |
+| 专题 PR | `python scripts/build_site.py --check-topic --check-links --base "$(git rev-parse origin/main)"` | 只读核对文档和归档，按基线检查共享页面，在内存中检查本次渲染的完整站点 |
+| 刷新共享页面 | `python scripts/build_site.py --tracked-only` | `sync-status.yml` 生成账本与注册表后运行，复核页面留到 `--check --check-links` 全量检查时渲染 |
+| 发布预演 | `python scripts/build_site.py --check-links --output-dir build/site` | 在 `site/` 外的新目录或空目录生成并检查完整站点，用 `python -m http.server --directory build/site` 预览 |
+
+共享样式、脚本和数据放在 `site/assets/`，图片放在 `site/figures/`。中文页面以 `site/` 为根目录，英文页面以 `site/en/` 为根目录。发布预演从工作区复制 Git 已跟踪的静态文件及冻结报告，再写入新渲染的页面，包括 `{,en/}review.html`、`{,en/}pilot.html` 和 `review-version.json`，保留 `site/` 原状。新增静态资源需先暂存才能进入预览。原地构建只写入内容变化的文件。
+
+链接检查覆盖 HTML 中的本地文件目标、贡献者和缺陷账本数据，以及四个复核页面的版本与模式。外部网址和页内锚点不在此项检查范围内。新增站点输入时，同步更新 `.github/workflows/pages.yml` 的推送路径和 `scripts/tests/test_site_build.py` 的回归用例。同步任务完成时若主分支仍停留在任务开始的提交，项目 Pages 跳过该次重复构建。手动触发会重新构建。只有部署任务有权发布已检查的产物。
+
+向 `main` 推送或在 `main` 上手动触发时，`.github/workflows/publish-community.yml` 会派发[组织官网发布流程](https://github.com/lean-cn-law/lean-cn-law.github.io/blob/main/.github/workflows/pages.yml)并回报结果。官网流程单独检出本仓库的 `main`，在已提交的 `site/` 上运行 `python scripts/build_review.py`。修改复核页时也要验证这个独立入口。四个页面及版本文件无需提交。使用 `python scripts/build_review.py --portable build/review` 可导出四个离线页面。
 
 ### 从固定镜像批量导入逐条语料
 
@@ -206,7 +111,7 @@ python scripts/verify_all.py --base "<base-ref>"
 
 ## 三、新增法规与第三阶段批量流水线开发
 
-本仓库现已同时支持**单部法规专题精雕（5 步 Recipe）**与**第三阶段自动化批量流水线及四轨纵深（M3.1–M3.6）**两条并行研发路径：
+本仓库现已同时支持**单部法规专题精雕**（5 步 Recipe）与**第三阶段自动化批量流水线及四轨纵深**（M3.1–M3.6）两条并行研发路径：
 
 ### 路径 A：单部法规或深度专题精雕（5 步 Recipe）
 
@@ -236,7 +141,7 @@ python scripts/verify_all.py --base "<base-ref>"
 
 `OpenTextureTag` 记录解析器在原文中命中的显性裁量用语，可供法学复核。即使条文没有命中，具体案件仍可能需要判断某项补贴是否计入工资。建模时把这类认定作为输入，再证明给定认定后适用的规则与法律后果。模型使用的解释、事实前提及其范围应写入法条映射。
 
-#### 全国语义扫雷的试跑与复核（M3.3）
+#### 全国语义对照排查的试跑与复核（M3.3）
 
 `scripts/national_semantic_sweep.py` 的在线扫描会调用模型。使用固定镜像和仓库外的私有配置。完整扫描、试跑和离线渲染都须显式传入 `--out-dir`。输出和断点目录均须位于已发布报告目录之外。带 `--limit-units` 的局部试跑要用独立的空输出目录。每次试跑可指定新的输出位置，继续使用原断点目录。
 
@@ -274,6 +179,14 @@ python scripts/citation_index.py consumer_protection_law 55 --paragraph 1
 `status` 保留解析状态（`resolved`、`external`、`unresolved`）。`source_historical` 和 `target_historical` 分别标明端点是否是登记的历史版本或登记废止的确切款。布尔值反映登记情况，目标无法确认时用 `null`。例如首款中的非法“前款”按解析器的诊断地址保留在第 1 款，但其 `target_historical` 为 `null`。整条查询不会继承某一款的废止标记。索引收录现行语料的已抽取引用，历史版本可按自己的语料 ID 查询已入库位置。新旧条号的承继、引用是否过时，仍须另行核对。
 
 运行 `python scripts/build_skeleton.py` 生成 `reports/citation_index.json`，加上 `--check` 可对照磁盘内容。索引按目标地址分桶，沿用解析器去重口径，同一端点的不同诊断分别保留。
+
+#### 查询一条法律条文引用了哪些条款
+
+```sh
+python scripts/citation_index.py civil_code_personality 1000 --paragraph 2 --outgoing
+```
+
+《民法典》第 1000 条第 2 款写到“行为人拒不承担前款规定的民事责任的”。上述命令返回引文“前款”、目标第 1000 条第 1 款和解析状态 `resolved`。每条记录保留来源款的文件和起始行。省略 `--paragraph` 可列出该条所有款的已收录引用，按来源款号排序。已入库的来源没有引用记录时，`references` 为空。范围外或未解析的目标保留原有状态和诊断。[来源语料](../corpus/civil_code_personality.md#L39)
 
 #### 批量核对司法解释的上位法登记与正文引用（M3.2）
 
@@ -391,6 +304,23 @@ python3 scripts/run_norm_llm_batch.py --corpora income_tax_law --out-jsonl rows.
 
 `Item.read` 默认为 `true`，未读占位须显式填 `false`。已读记录允许 `rules = []`。判定只核对给定清单和标记，无法确认实际阅读、目标清单或规则抽取是否完整，也无法判断法学正确性。可运行 `lake build CnLaw.Kernel.Norm` 核验 `Coverage.readComplete_examples` 中的两款算例。
 
+### 按日复核引用的证据缺口
+
+在仓库根目录运行以下命令，检查《劳动合同法实施条例》第 6 条第 1 款中能逐字定位且目标可在至少一版库内原文找到的整条及款级引用。带项、目限定的引用组略过，同一款中独立出现的整条及款级引用仍纳入查询。来源 ID 来自语料清单，`--suffix` 可指定插入条的后缀。
+
+```sh
+python scripts/citation_evidence_gaps.py --source labor_contract_law_impl --article 6 --paragraph 1 --as-of 2013-07-01
+```
+
+工具以来源版本的生效日作为起点，按库内事件将引用线索比对到查询日。日期窗口包含生效日，止于终止日之前。在这个例子中，改查 `2013-06-30` 时，2007 年版第 82 条仍在库内登记的窗口内，`gaps` 为空。到 `2013-07-01`，修法事件登记了第 57、63、66、92 条的映射。第 82 条虽能在两版定位，仍需补核跨版本对应，结果为 `target_edition_unresolved`，`missing` 为 `provision_mapping`。输出也列出同款的第 47 条引用及其缺口。[来源原文](../corpus/labor_contract_law_impl.md#L23) · [修法事件](../corpus/edition_events.json)
+
+只有旧版保留被引用的条号时，查询仍会检查旧版位置和修法映射。正文标有解析器支持的文号（例如 `（法释〔2020〕26号）`）时，按文号精确匹配语料清单。无法匹配到唯一版本的文号会作为待查线索。
+
+- `target_edition_unresolved` 表示起点版本、起点条文或沿革映射仍需补证。查看 `missing`、`parsed_target`、`editions` 和 `events` 定位缺项与已有证据。沿修法映射找到的原文位置和版本窗口按顺序列在 `trace` 中。涉及其他规范时，`events` 也附上该路径所涉版本的事件。
+- `date_evidence_missing` 表示已定位到历史版本及位置，但库内尚无该版终止日期。查看 `endpoint`、`position` 和 `effective_date`。当前版沿用已有的起始日期和明确登记的终止依据，普通条款可以没有局部废止记录。
+
+成功时标准输出为一个 UTF-8 JSON 对象，包含查询日、带 SHA-256 的来源位置和 `gaps` 数组。每条缺口的 `status_zh` 为「待查」，`reason_zh` 给出中文原因，程序可使用 `code` 和 `missing` 判断缺项。非法日期、找不到来源位置和语料校验失败从标准错误报告，退出码为 2。命令离线运行，`--root` 可指向测试语料根目录。空数组只表示本次范围内没有报告证据缺口。版本和条号用于定位复核线索，个案适用与法律效力仍需依据原文和过渡规则判断。
+
 ---
 
 ## 六、反隐藏冲突、术语相对性与官方 Agent Skills 集成
@@ -401,6 +331,7 @@ python3 scripts/run_norm_llm_batch.py --corpora income_tax_law --out-jsonl rows.
 
 - `python scripts/contribution_brief.py` 离线读取路线图里未完成的里程碑任务，复用按问题复核页面的去重数据。每类选一部法律，给出至多三个样本。跳过已复核、已认领且未重开的条目，优先回看异议。可加 `--focus 劳动` 按部门、标题或编号过滤本地样本。同一份输入用输出中的 `--seed` 重放同优先级选题。
 - 加 `--live` 后用已有 GitHub 凭据只读查询开放 Issue、含 Draft 的 PR、Discussion 和 Project #1。每个来源分别报告扫描量和活跃条目或 `unavailable`。离线、缺权限或结果不全时认领状态未知。选题摘要不写入看板。认领前查原帖与回复、卡片正文、在审差异及近期合入情况。
+- `python scripts/semantic_coverage.py --law-id cn_03_001 --articles 937 950` 逐条查民法典物业服务合同章的本地登记，列出每条对应的 Lean 路径和公开定理。省略 `--articles` 查全法，附加 `--json` 供脚本读取。两个端点都须是骨架中的在效条号，含首尾，增补条用 `17_1`，无条号正文用 `body`。同一法律同一条有多项证明只计一次。未登记时仍须查源码和在审 PR，认领状态另查 Project。参见[统计口径讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/1842)。
 - 把问题转成测试。前提争议对照两组假设，条文配对核对主体、触发条件和例外，金额检验等号和两侧，引用核对来源与目标版本。法源与模型分别核查，已有相关 PR 或讨论时优先沿原处推进。
 - `--focus` 同时按标题筛选显示的 GitHub 条目。加 `--json` 可取全部活跃条目和元数据。历史改动请求可能已经解决。查重也要看已合入 PR 的评审，例如 `gh pr view 1730 -R lean-cn-law/lean-cn-law --json reviews,comments,files`。
 
@@ -417,7 +348,7 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 
 1. **如实编码原文**：按现行有效逐字原文忠实构建可执行函数；若存在文义、体系、目的等多重可接受解释，使用 [`CnLaw/Kernel/Interpretation.lean`](../CnLaw/Kernel/Interpretation.lean) 将各候选分支连同法源依据并列建模。
 2. **显性证出冲突**：编写非平凡的反例定理或分歧定理（严禁 `True`、`1 = 1` 或在假设中循环预设矛盾的假定理），明确给出触发冲突的具体输入 WITNESS。
-3. **接入双桶复核**：将该项同步登记入 `SEMANTIC_FAULTS`（或分片映射与对应部门 `legal-review` 队列），并可另附消除瑕疵的候选修法补丁定理，交由法学复核者按 `legislativeDefect` / `interpretiveGap` / `constructiveLeave` 诚实定性。
+3. **接入待复核清单**：将该项同步登记入 `SEMANTIC_FAULTS`（或分片映射与对应部门 `legal-review` 队列），并可另附消除瑕疵的候选修法补丁定理，交由法学复核者按 `legislativeDefect`（立法技术瑕疵）/ `interpretiveGap`（待补解释空白）/ `constructiveLeave`（立法有意留白）诚实定性。
 
 ### 3. 法律术语相对性（Legal Term Relativity，致谢余昊迪）
 
@@ -440,7 +371,7 @@ M3.5 推进两高司法解释深度可执行建模与指导性案例回放校准
    - 在 `scripts/fetch_corpus.py` 或 `scripts/civil_source_specs.json` 登记来源元数据与官方正文指纹（`expected_text_sha256`），运行 `fetch_corpus.py` 与 `build_skeleton.py` 锁定 `corpus/manifest.json` 的 SHA-256。
 3. **可执行建模与判例回放校验**：
    - 将核心规则写入 `CnLaw/Semantics/<Dept>/<Topic>/` 并与主法条文联动验证（直接检出“主法留白但解释已填补”或“跨解释口径冲突”）；
-   - 将指导性案例的核心事实与裁判要旨转化为 `scripts/judgments/<name>.lean` 可执行回放（含 `main : IO UInt32`），用于反向校准法条模型与佐证实务分歧，绝不将其改造成个案裁判打分器。
+   - 将指导性案例的核心事实与裁判要旨转化为所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块中的可执行校准与回归证明（历史 `scripts/judgments/*.lean` 仅保留既有回归并允许删除式迁出，CI 增量门禁拒绝在 `scripts/` 下新增或改写 `.lean` 文件，详见 [`scripts/README.md`](../scripts/README.md)），用于反向校准法条模型与佐证实务分歧，绝不将其改造成个案裁判打分器。
 4. **严禁商业出版物污染公开仓库（绝对红线）**：
    - `local_refs/commercial_books_local_only/` 中的商业出版社专著（如出版《理解与适用》丛书、年度案例汇编、学者评析）仅可作为研究者**线下排除模型假阳性**的辅助参考；
    - **严禁**将任何受著作权保护的商业专著文件、OCR 文本或摘录片段提交至 `corpus/`、Lean 注释、Markdown 文档、Issue 评论或 PR 正文（详见 [`NOTICE`](../NOTICE) 与 [`GOVERNANCE.md`](../GOVERNANCE.md)）。
@@ -551,21 +482,44 @@ check_card
 
 跟进时重查 PR 和卡片，核对编号、双向链接与最新提交。进入法学复核阶段可执行 `set_choice Status 'Legal Review / 待法学复核'`，其余审阅期间保持 `In Progress / 进行中`。合入后仍有法学问题时保留待复核。只有代码已合入且验收和复核事项都已处理，才执行 `set_choice Status 'Done / 已完成'` 并调用 `check_card` 回读；关闭未合入时先核实原因。
 
-### 精确有理数、按比例分配与多顺位清偿瀑布内核（Issue #1313）
+### 法律专题审查导航示例
 
-通用内核 [`CnLaw/Kernel/Allocation.lean`](../CnLaw/Kernel/Allocation.lean)（零外部导入、零特定法域硬编码）为涉及金额拆分、比例清偿与顺位分配的语义模块提供三组统一原语（94 条公开定理）：
-- **精确非负有理数 `ExactRat` 与整数向上取整 `ceilDiv`**：正分母不变量、交叉相乘等价与全预序、`add` / `mul` / `subClamped` / `divNat` 与零除数 fail-closed `div?`、基于 `Nat.gcd` 的规范化约分（互素、幂等与规范等价定理）、等价不变的 `floor` / `ceil` 以及 `ceilDiv_le_iff`；
-- **按比例分配原语**：`splitProRataExact`（无上限按权重精确拆分，零总权重 fail-closed 为 `none`）、`payProRataExact`（债权上限截断 + 总额守恒 + 严格比例公平 + 单调性）以及 `payProRataFloor`（最小货币单位向下取整，与 `ExactRat.floor` 逐项一致、显式区分 `roundingDust` 与 `surplus`，并证明非空债权列表下 `roundingDust < claims.length` 紧上界）；
-- **多顺位清偿瀑布**：`waterfallTiers`（顺位总额瀑布）与 `waterfallDetailed`（顺位 × 顺位内按比例精确分配两级瀑布），证明全局守恒、层和与 `waterfallTiers` 精确一致、正/逆否跨顺位严格隔离、顺位内比例公平、财产单调性与后缀顺位无关性。
+在 PR 摘要中保留独立审查提醒，先提出中性问题，再用表格定位证据。非法律专题可删除整个导航区块。
 
-跨法域语义桥接 [`CnLaw/Semantics/Shared/StatutoryAllocation.lean`](../CnLaw/Semantics/Shared/StatutoryAllocation.lean)（命名空间 `CnLaw.Semantics.StatutoryAllocation`，24 条公开定理）在不改动既有模块签名的前提下，证明通用内核与《民法典》继承编 `Succession.Frac`（无损同构）、《企业破产法》第 41–43 条与第 113 条 `Bankruptcy.Basic`（静态顺位瀑布、逐人 5 顺位精确分配及按比例取整衔接）、《民法典》第 560 条 `ContractDebtAllocation.allocate` 与《公司法》第 210 条第 1 款、第 214 条第 2 款（结合财资〔2025〕101 号一（一））及第 225 条第 1 款 `CompanyLaw.ReservesWaterfall` 的精确一致。
+#### 单场景可用三列
 
-新手写模型若形式化等价的数值门槛或开放列举条件，应复用 `NumericBounds`、`OpenEnumeration` 或证明等价的适配器。仅收录法条原文的模块无需导入。可将具名模型的边界见证显式加入非阻断检查 `python3 scripts/norm_verify_advisory.py`。
+收回价值比欠款总额多一分钱时，返还请求有何变化？
 
-### 法源、解释与模型关联
+新增融资租赁模型，适用 2021 年 1 月 1 日起施行的《民法典》。[PR #1795 摘要中的原卡 339656536](https://github.com/lean-cn-law/lean-cn-law/pull/1795) · [登记分片](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/data/semantic_coverage/finance-lease-residual.json) · [中文映射](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/docs/mapping/civil-commercial/finance-lease-residual.md) · [英文映射](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/docs/en/mapping/civil-commercial/finance-lease-residual.md)
 
-新建或迁移的实质法律模型应使用 `CnLaw.Kernel.LegalModel.Attributes` 提供的直接 `@[legal_model]` 声明与 `LegalModel α`，将实际模型值、版本化法源（`LawSource.SourceText`）及解释依据（`Interpretation.Reading`）关联。复用已核对的合法法源；若尚无国家库编号，使用显式待登记来源并保留正式法名、版本、条款定位和逐字引文，不伪造编号或把候选匹配视为确认。实际判断内部函数和法条所定义的表示类型也应在绑定审计范围内；纯计算工具、跨法抽象和仅供参考的原文不强行绑定具体法律。
+| 官方法源 | 关键边界 | Lean 证明 |
+| --- | --- | --- |
+| [第758条第1款](https://www.court.gov.cn/zixun/xiangqing/233181.html) | 其他要件成立时，收回价值恰好抵清欠租及其他费用与多出一分钱，差额如何变化？ | [等值](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/CnLaw/Semantics/CivilCommercial/Contracts/FinanceLeaseResidual.lean#L137) · [超一分](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/CnLaw/Semantics/CivilCommercial/Contracts/FinanceLeaseResidual.lean#L144) |
 
-文件头列法条范围、版本及导航；按款组织类型、模型、首次使用处的法源及解释关联、回归证明。只使用一次的原文或解释可内联，复用时直接引用既有声明，不集中抄录所有法源或让作者维护平行的核验清单。不同版本同一法律模式优先共用计算，分别保留版本证据与实际适用范围。使用充分且可读的中文注释，讲清法律含义、前提、计量单位、已证性质与适用边界。
+第一款的比较以约定期满归承租人、已付大部分租金、无力支付余租且出租人因此解除并收回为前提。模型未设定“大部分”的比例或合理补偿金额。
 
-区分法条明文、配套规范、有权解释、建模假设及外部事实；解释依据不是被采纳的法律结论。缺证或有竞争解释时不得静默固定结果，使用既有 Interpretation/Candidate 与 InterpretiveAuthority 机制。不得从同名术语推定跨法适用，也不得为通过证明改变真实法律前提。普通 Semantics 不导入全国抽取 Norm 或 NormVerify；独立核验侧通过已审核法源快照和实际模型做定位、条件及结果比较。执行 `python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify` 及全仓核验。真实样本、合成反例与历史无结构化数据分别记录，定位成功并非法律一致；缺少 Norm 或独立比较作为待核验状态而非自动阻断新模型。新增或修改的整个 Semantics 文件（包括 Shared）必须通过架构门禁：实质定义与表示类型关联完整解释和法源，纯辅助定义以 `@[legal_auxiliary "具体理由"]` 分类，普通模型不得依赖抽取或核验模块。未改动的历史文件分部门迁移。运行 `python3 scripts/check_semantics_conformance.py --base <base-commit>`。NormVerify 与结构门禁分离，失败暂不阻塞 CI，但独立审阅者必须明确处理差异和缺证。
+#### 一项任务覆盖多个场景
+
+[PR #1800](https://github.com/lean-cn-law/lean-cn-law/pull/1800) 用一张原卡（见摘要中的 339664205）覆盖委托合同的四个场景。认领时可按下例写明范围和验收标准，审查时沿用场景编号。
+
+- 范围 · 2021 年 1 月 1 日起施行的《民法典》第 929、930 条，核验委托双方的损失请求及越权责任。
+- 验收 · A1 至 A4 逐项提供可执行模型、全称证明及边界算例，关联[登记分片](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/data/semantic_coverage/mandate-loss.json)、[中文映射](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/docs/mapping/civil-commercial/mandate-loss.md)和[英文映射](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/docs/en/mapping/civil-commercial/mandate-loss.md)。
+
+| 官方法源 | 验证场景 | 关键边界 | Lean 模型与证明 |
+| --- | --- | --- | --- |
+| [第929条第1款](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A1 · 有偿委托 | 固定损失与因果关系，普通过失是否足够？ | [切换有偿性](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L370) |
+| [第929条第1款](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A2 · 无偿委托 | 普通过失与重大过失、故意有何区别？ | [过错门槛](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L129) |
+| [第929条第2款](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A3 · 超越权限 | 越权行为未造成委托人损失时如何处理？ | [反例](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L401) |
+| [第930条](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A4 · 受托人损失 | 处理委托事务时，损失事由能否归责于受托人？ | [请求条件](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L271) |
+
+#### 多项任务合并提交
+
+各任务保留原卡、范围和验收标准，按共同法律问题合入一个 PR。例如任务 A 覆盖 A1、A2，任务 B 覆盖 B1，在批量任务索引中每张原卡各占一行，用相同编号对应四列表格。逐场景注明验收结果及未验项，逐卡链接登记分片与双语映射，并在每张卡上回填同一 PR。独立缺陷或复杂跨法争议可单独提交或采用 Stacked PR，说明拆分理由与依赖关系。
+
+区分法条原文、建模选择与证明范围。若存在解释分歧，关联反例或分歧定理和复核记录。仅折叠长日志，风险保持可见。每次推送后用最新完整提交 SHA 更新证明链接，核对行号、看板反链、表格与复选框。
+
+---
+
+## 延伸阅读：通用内核与 NormVerify 深度架构
+
+关于精确有理数/按比例分配/多顺位清偿瀑布内核（`CnLaw/Kernel/Allocation.lean`）、法源与解释绑定属性（`@[legal_model]`）、统一版别与文本效力增量迁移以及 `NormVerify` 诊断、阻塞与人工批准暂缓机制的完整工程规范，请按需查阅 [**《语料版本、内核原语与 NormVerify 架构参考》**](corpus-and-kernel-internals.md)。

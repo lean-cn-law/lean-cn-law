@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Compare Chinese legislative texts and/or exact proposed schedules in a local directory."""
+"""Compare Chinese legislative texts and/or exact proposed schedules in a local directory.
+
+By default the three artifacts are written under ``--out`` as ``result.json``,
+``report.md`` and ``Replay.lean``; ``--report`` and ``--replay`` override the
+report and replay destinations so committed artifacts can live elsewhere.
+"""
 
 from __future__ import annotations
 
@@ -8,10 +13,15 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 import operator
+import os
 from pathlib import Path
 import re
+import sys
+import unicodedata
+from urllib.parse import quote
 
 from china_law_mirror import PINNED_COMMIT
+from draft_references import CLAUSE, identity, locators
 from draft_replay import render, replay
 from draft_schedule import analyze_schedule, least
 from legal_numeric_parse import CN_N, parse_cn_number
@@ -21,7 +31,9 @@ from parsers import ARTICLE_LABEL, ARTICLE_LABEL_RE, NUMERAL
 OPS = {"ge": operator.ge, "gt": operator.gt, "le": operator.le, "lt": operator.lt}
 LABEL = re.compile(rf"^(?:#{{1,6}}\s+)?(?P<label>{ARTICLE_LABEL})(?:\s+|$)")
 SECTION = re.compile(rf"^(?:#{{1,6}}\s+)?第{NUMERAL}[编章节](?:\s+|$)")
-REFERENCE = re.compile(rf"本(?:法|条例|办法|规定)\s*({ARTICLE_LABEL})")
+REFERENCE = re.compile(
+    rf"本(?:法|条例|办法|规定)\s*(?P<chain>{ARTICLE_LABEL}(?:{CLAUSE.pattern}{ARTICLE_LABEL})*)"
+)
 DELETED = re.compile(r"[（(]?(?:删去|删除)[）)]?。?$")
 ITEM = re.compile(rf"^[（(]{NUMERAL}[）)]")
 PREFIXES = {
@@ -88,7 +100,7 @@ def change_set(before: dict, after: dict) -> dict[str, dict]:
     for key, row in after.items():
         locations[row["text"]].append(key)
     changes = {}
-    for key in sorted(before.keys() | after.keys(), key=lambda k: tuple(map(int, k.split("-")))):
+    for key in sorted(before.keys() | after.keys(), key=identity):
         old, new = before.get(key), after.get(key)
         if old and new and old["text"] == new["text"]:
             continue
@@ -251,20 +263,33 @@ def analyze(title: str, old_text: str, new_text: str, refs: list[dict]) -> dict:
             impacted.append({**row, "effect": changes[key]["kind"]})
         elif key is None and changes:
             impacted.append({**row, "effect": "title_only"})
+    # Include withdrawn numbers as well as insertions, without filling numbering gaps.
+    available = sorted(old.keys() | new.keys(), key=identity)
     for key, row in new.items():
         for m in REFERENCE.finditer(row["text"]):
-            target = number(m[1])
-            if target not in new or target in changes or DELETED.fullmatch(new[target]["text"]):
-                effect = "missing" if target not in new else "deletion_marker" if DELETED.fullmatch(new[target]["text"]) else changes[target]["kind"]
-                impacted.append({"target_article": target, "effect": effect, "quote": m[0],
-                                 "source_type": "internal", "source_article": key, "source_title": title})
+            for target, basis in locators(m["chain"], 0, available):
+                if target is None:  # Unresolved range. Still check both explicit endpoints.
+                    continue
+                if target not in new:
+                    effect = "missing"
+                elif DELETED.fullmatch(new[target]["text"]):
+                    effect = "deletion_marker"
+                elif target in changes:
+                    effect = changes[target]["kind"]
+                else:
+                    continue
+                hit = {"target_article": target, "effect": effect, "quote": m[0],
+                       "source_type": "internal", "source_article": key, "source_title": title}
+                if basis == "range":
+                    hit["basis"] = basis
+                impacted.append(hit)
     return {"title": title, "before_count": len(old), "after_count": len(new), "changes": changes,
             "comparisons": bands, "empty_intervals": empty, "unpaired": pending,
             "snapshot": PINNED_COMMIT, "incoming_counts": dict(Counter(r["source_type"] for r in refs)),
             "impacted": impacted}
 
 
-def report(data: dict) -> str:
+def report(data: dict, result_link: str = "result.json", replay_link: str = "Replay.lean") -> str:
     lines = [
         "# 立法草案事前压力测试报告", "",
         "本报告在草案正式生效前自动比对新旧文本或分段计算表，定位数值边界变化、潜在反向跌落与受波及的下游引用，并生成可供 Lean 4 独立重放的算术命题。", "",
@@ -319,6 +344,8 @@ def report(data: dict) -> str:
                     source += f"（原引第 {r['printed_article']} 条，以下为同文异号建议定位）"
                 elif r.get("basis") == "historical_number_only":
                     source += f"（仅原条号，同文异号建议另查第 {r['aligned_article']} 条）"
+                elif r["source_type"] == "internal" and r.get("basis") == "range":
+                    source += "（区间候选）"
                 lines.append(f"- {source} → {r['target_article'] or '全法'}（{kinds[r['effect']]}）")
             lines.append("")
     if "schedule" in data:
@@ -343,7 +370,7 @@ def report(data: dict) -> str:
             lines.append(f"- **新旧表首次分叉**：最小差异输入为 `{d['x']:,}`，旧表输出 `{d['before']:,}`，新表输出 `{d['after']:,}`。")
         elif table["comparison"] == "equal":
             lines.append("- 旧表与新表在全部非负整数输入上的输出完全一致。")
-    lines.extend(["", f"本次共生成 **{data['claims']} 条**待重放 Lean 4 算术命题，输入摘要、变动位置与证据详见 [result.json](result.json) 与 [Replay.lean](Replay.lean)。",
+    lines.extend(["", f"本次共生成 **{data['claims']} 条**待重放 Lean 4 算术命题，输入摘要、变动位置与证据详见 [result.json]({result_link}) 与 [Replay.lean]({replay_link})。",
                   "提示：仅生成 `Replay.lean` 本身不代表已通过内核校验，请附加 `--verify-lean` 参数完成公理审计与内核重放。"])
     return "\n".join(lines) + "\n"
 
@@ -357,13 +384,43 @@ def unique_keys(pairs):
     return out
 
 
+def output_key(path):
+    # samefile cannot see aliases of new files on default macOS volumes.
+    if sys.platform == "darwin":
+        return Path(unicodedata.normalize("NFD", str(path)).casefold())
+    return path
+
+
+def validate_outputs(parser, inputs, outputs):
+    # Check before building the dict: equal keys would silently drop an artifact.
+    occupied = [path.resolve() for path in inputs]
+    for path in outputs:
+        dest = path.resolve()
+        if path.is_symlink() or (dest.exists() and not dest.is_file()):
+            parser.error(f"unsafe output path {path}")
+        key = output_key(dest)
+        for other in occupied:
+            other_key = output_key(other)
+            if (key.is_relative_to(other_key) or other_key.is_relative_to(key)
+                    or (dest.exists() and other.exists() and dest.samefile(other))):
+                parser.error(f"unsafe output path {path} conflicts with {other}")
+        occupied.append(dest)
+
+
+def report_link(target, parent):
+    return quote(Path(os.path.relpath(target.resolve(), parent.resolve())).as_posix())
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--before", type=Path, help="UTF-8 numbered earlier text")
     p.add_argument("--after", type=Path, help="UTF-8 numbered proposed text")
     p.add_argument("--title", help="target law for incoming references")
     p.add_argument("--schedule", type=Path, help="optional pair of piecewise integer schedules in JSON")
-    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True,
+                   help="directory for the default result.json, report.md and Replay.lean outputs")
+    p.add_argument("--report", type=Path, help="report Markdown path (default: <out>/report.md)")
+    p.add_argument("--replay", type=Path, help="Lean replay path (default: <out>/Replay.lean)")
     p.add_argument("--verify-lean", action="store_true", help="run Lean and audit all generated theorems")
     p.add_argument("--check", action="store_true", help="recompute and require byte-identical outputs")
     args = p.parse_args(argv)
@@ -373,6 +430,10 @@ def main(argv=None):
     if not args.before and not args.schedule:
         p.error("supply texts or a schedule")
     files = {k: path for k in ("before", "after", "schedule") if (path := getattr(args, k))}
+    result_path = args.out / "result.json"
+    report_path = args.report if args.report is not None else args.out / "report.md"
+    replay_path = args.replay if args.replay is not None else args.out / "Replay.lean"
+    validate_outputs(p, files.values(), (result_path, report_path, replay_path))
     raw = {k: path.read_bytes() for k, path in files.items()}
     data = {"comparisons": [], "empty_intervals": []}
     if args.before:
@@ -384,22 +445,22 @@ def main(argv=None):
     data["z3_version"] = require_z3().get_version_string()
     certificate, names = render(data)
     data["claims"] = len(names)
-    outputs = {"result.json": json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-               "report.md": report(data), "Replay.lean": certificate}
+    outputs = {
+        result_path: json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+        report_path: report(data,
+                            result_link=report_link(result_path, report_path.parent),
+                            replay_link=report_link(replay_path, report_path.parent)),
+        replay_path: certificate,
+    }
     if args.verify_lean:
         replay(certificate, names)
-    for name in outputs:
-        path = args.out / name
-        if path.is_symlink() or path.resolve() in {f.resolve() for f in files.values()}:
-            p.error(f"unsafe output path {path}")
-    for name, text in outputs.items():
-        path = args.out / name
+    for path, text in outputs.items():
         payload = text.encode("utf-8")
         if args.check:
             if path.read_bytes() != payload:
                 raise ValueError(f"out of sync: {path}")
         else:
-            args.out.mkdir(parents=True, exist_ok=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(payload)
     status = "verified" if args.verify_lean else "generated"
     print(f"{len(data.get('changes', {}))} changed articles, {len(names)} Lean claims {status}, {args.out}")

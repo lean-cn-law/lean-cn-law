@@ -15,6 +15,46 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sync_registry  # noqa: E402
 
 
+class LeanScanTests(unittest.TestCase):
+    def test_nested_comments_escapes_and_offsets(self):
+        import verify
+
+        text = ('-- /- ignored\nnamespace A\n/- outer\n/- " -/ nested\n-/theorem one : True := trivial\n'
+                'def s := "a\\\n\\"/-\n--"\n/- closed -/ theorem two : True := trivial\n'
+                'theorem three : True := trivial\nend A\n')
+        continued, lines = {}, {}
+        names = sync_registry.scan_public_theorems_in_source(
+            text, lines=lines, continued_lines=continued)
+        self.assertEqual(names, ["A.one", "A.two", "A.three"])
+        self.assertEqual(lines, {"A.one": 5, "A.two": 9, "A.three": 10})
+        self.assertEqual(continued, {4: None, 5: 2, 7: None, 8: 3})
+        expected = ('\nnamespace A\n \n\ntheorem one : True := trivial\n'
+                    'def s := "\n\n"\n  theorem two : True := trivial\n'
+                    'theorem three : True := trivial\nend A\n')
+        self.assertEqual(sync_registry.strip_lean_comments_and_strings(text), expected)
+        self.assertEqual(verify.strip_lean_comments_and_strings(text), expected.replace('"\n\n"', '"\n"'))
+
+    def test_first_line_and_continuations_without_theorems(self):
+        lines = {}
+        result = sync_registry.scan_public_theorems_in_source(
+            "theorem first : True := trivial\r\nnamespace A\r\n@[simp] theorem last : True := trivial",
+            lines=lines)
+        self.assertEqual(result, ["first", "A.last"])
+        self.assertEqual(lines, {"first": 1, "A.last": 3})
+        continued = {}
+        result = sync_registry.scan_public_theorems_in_source(
+            "/- first\nsecond -/ def a := 1", continued_lines=continued)
+        self.assertEqual(result, [])
+        self.assertEqual(continued, {2: 9})
+
+    def test_unterminated_spans_and_adjacent_tokens(self):
+        strip = sync_registry.strip_lean_comments_and_strings
+        for source, expected in [('a/-x-/b--c', 'a b'), ('a"b\\', 'a"'),
+                                 ('a/-/-x-/\nignored', 'a \n'), ('a"b\\\n', 'a"\n'),
+                                 ('a"\\\\"b', 'a""b'), ('a/-x-//-y-/b', 'a  b')]:
+            self.assertEqual(strip(source), expected, source)
+
+
 class TopicTargetTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -256,6 +296,50 @@ class SyncRegistryTests(unittest.TestCase):
                 ],
             )
 
+    def test_renderers_keep_semantic_modules_named_like_generated_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            sources = {
+                "AxiomAudit.lean": "",
+                "Generated/Part001.lean": "",
+                "Generated/Nested/Part002.lean": "",
+                "Semantics/Constitution/AxiomAudit.lean":
+                    "theorem auditNamed : True := True.intro\n",
+                "Semantics/Constitution/Definitions.lean":
+                    "def definitionOnly : Nat := 1\n",
+                "Semantics/Constitution/Ordinary.lean":
+                    "theorem ordinary : True := True.intro\n",
+                "Semantics/Constitution/Part001.lean":
+                    "theorem partNamed : True := True.intro\n",
+                "Semantics/Constitution/Advisory.lean":
+                    "-- @norm-verify-advisory\n"
+                    "theorem advisoryOnly : True := True.intro\n",
+            }
+            for relative, source in sources.items():
+                path = root / "CnLaw" / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding="utf-8")
+
+            self.assertEqual(
+                [line for line in sync_registry.render_cnlaw_root(root).splitlines()
+                 if line.startswith("import ")],
+                [
+                    "import CnLaw.Semantics.Constitution.AxiomAudit",
+                    "import CnLaw.Semantics.Constitution.Definitions",
+                    "import CnLaw.Semantics.Constitution.Ordinary",
+                    "import CnLaw.Semantics.Constitution.Part001",
+                ],
+            )
+            self.assertEqual(
+                [line for line in sync_registry.render_axiom_audit(root).splitlines()
+                 if line.startswith("#print axioms ")],
+                [
+                    "#print axioms auditNamed",
+                    "#print axioms ordinary",
+                    "#print axioms partNamed",
+                ],
+            )
+
     def test_scan_public_theorems_handles_lean_scopes_and_escapes(self) -> None:
         source = """namespace Outer.Inner
 section LocalSec
@@ -358,6 +442,23 @@ end Outer
                     metrics = sync_registry.collect_live_metrics(root)
                     self.assertEqual(metrics["historical_refs"], count)
 
+    def test_normverify_readme_progress_bar_uses_verified_snapshot(self) -> None:
+        snapshot = {"covered": 51, "total": 23249, "observedConclusions": 96, "revision": "fixture1"}
+        metrics = sync_registry.collect_live_metrics(ROOT)
+        metrics["normverify_article_coverage"] = snapshot
+        for lang, label, render in (
+            ("zh", "逐条机器对齐核验", sync_registry.render_readme_summary_zh),
+            ("en", "Article-Level Machine Verification", sync_registry.render_readme_summary_en),
+        ):
+            row = next(line for line in render(metrics).splitlines() if label in line)
+            self.assertIn("`█░░░░░░░░░` **0.22%**", row)
+            self.assertIn("**51 / 23,249**", row)
+        for lang, pending in (("zh", "待核验"), ("en", "Pending")):
+            self.assertEqual(sync_registry.normverify_article_progress({}, lang), f"**{pending}**")
+            self.assertEqual(sync_registry.normverify_article_progress(
+                {"normverify_article_coverage": {"covered": 0, "total": 100}}, lang),
+                "`░░░░░░░░░░` **0.00%**")
+
     def test_live_repository_metrics_parse_cleanly(self) -> None:
         metrics = sync_registry.collect_live_metrics(ROOT)
         self.assertGreaterEqual(metrics["corpora_count"], 70)
@@ -381,24 +482,26 @@ end Outer
 
         # Public README and portal ledgers use plain language for general readers (zero internal jargon).
         self.assertIn("全国 300 部法律基础形式化", zh_block)
-        self.assertIn("深度语义建模（Lean 4）", zh_block)
-        self.assertIn("法律漏洞发现与人工复核", zh_block)
+        self.assertIn("专题深度建模（Lean 4）", zh_block)
+        self.assertIn("逐条机器对齐核验", zh_block)
+        self.assertIn("疑似漏洞发现与人工复核", zh_block)
         self.assertIn("至少一个专题", zh_block)
-        self.assertIn("详细进度仪表盘", zh_block)
-        self.assertIn("疑似漏洞复核中心", zh_block)
+        self.assertIn("详细进度仪表盘", zh_portal)
+        self.assertIn("疑似漏洞复核中心", zh_portal)
         self.assertIn("300 National Laws: Baseline Formalization", en_block)
-        self.assertIn("Topic-level Semantic Modeling (Lean 4)", en_block)
+        self.assertIn("Topic-Level Modeling (Lean 4)", en_block)
+        self.assertIn("Article-Level Machine Verification", en_block)
         self.assertIn("Defect Discovery & Human Legal Review", en_block)
         self.assertIn("at least one topic", en_block)
-        self.assertIn("Progress Dashboard", en_block)
-        self.assertIn("Defect Review Center", en_block)
+        self.assertIn("Progress Dashboard", en_portal)
+        self.assertIn("Defect Review Center", en_portal)
 
         for zh_pub in (zh_block, zh_portal):
-            for jargon in ("语料", "模块", "核心定理", "公开定理", "结构定理", "路径定理", "定理", "sorry", "Hohfeldian", "Layer-1", "Layer-2"):
+            for jargon in ("语料", "模块", "核心定理", "公开定理", "结构定理", "路径定理", "定理", "sorry", "Hohfeldian", "Layer-1", "Layer-2", "NormVerify", "每次合并自动同步", "结构化投影", "Z3 数值全扫"):
                 self.assertNotIn(jargon, zh_pub)
         for en_pub in (en_block, en_portal):
             en_lower = en_pub.lower()
-            for jargon in ("corpus", "module", "theorem", "sorry", "hohfeldian", "layer-1", "layer-2"):
+            for jargon in ("corpus", "module", "theorem", "sorry", "hohfeldian", "layer-1", "layer-2", "normverify", "auto-synced on merge", "structured projections"):
                 self.assertNotIn(jargon, en_lower)
 
         self.assertIsNotNone(metrics["national_z3"])
@@ -407,10 +510,10 @@ end Outer
         self.assertIsNotNone(metrics["admin_regs"])
         self.assertIsNotNone(metrics["defect_ledger"])
         dl_summary = metrics["defect_ledger"]["summary"]
-        self.assertIn(f"已人工复核实锤 **{dl_summary['confirmed_total']} 项**", zh_block)
-        self.assertIn(f"机器筛出待人工复核 **{dl_summary['candidate_to_review_total']} 项**", zh_block)
-        self.assertIn(f"已人工复核实锤 {dl_summary['confirmed_total']} 项", zh_portal)
-        self.assertIn(f"**{dl_summary['confirmed_total']}** confirmed by human review", en_block)
+        self.assertIn(f"已人工复核确认 **{dl_summary['confirmed_total']} 项**", zh_block)
+        self.assertIn(f"机器筛出待复核 **{dl_summary['candidate_to_review_total']} 项**", zh_block)
+        self.assertIn(f"已人工复核确认 {dl_summary['confirmed_total']} 项", zh_portal)
+        self.assertIn(f"**{dl_summary['confirmed_total']}** confirmed by legal review", en_block)
         self.assertIn(f"{dl_summary['candidate_to_review_total']} machine-screened", en_portal)
 
         norms_str = f"{metrics['national_norms']['totals']['norms_compiled']:,}"
@@ -452,16 +555,111 @@ end Outer
         self.assertNotIn("State Council administrative regulations", sync_registry.render_readme_summary_en(no_admin))
 
         no_ledger = dict(base, defect_ledger=None)
-        self.assertNotIn("统一双桶缺陷账本", sync_registry.render_status_table_zh(no_ledger))
-        self.assertIn("已人工复核实锤", sync_registry.render_readme_summary_zh(no_ledger))
-        self.assertIn("confirmed by human review", sync_registry.render_readme_summary_en(no_ledger))
+        self.assertNotIn("跨来源去重后的疑似问题复核总清单", sync_registry.render_status_table_zh(no_ledger))
+        self.assertIn("已人工复核确认", sync_registry.render_readme_summary_zh(no_ledger))
+        self.assertIn("confirmed by legal review", sync_registry.render_readme_summary_en(no_ledger))
 
         no_norms = dict(base, national_norms=None)
         zh_no_norms = sync_registry.render_readme_summary_zh(no_norms)
         en_no_norms = sync_registry.render_readme_summary_en(no_norms)
         self.assertIn("**100%**", zh_no_norms)
         self.assertIn("baseline formalization and health checks", en_no_norms)
-        self.assertNotIn("逐字核验规则", sync_registry.render_portal_progress_html(no_norms, lang="zh"))
+        self.assertNotIn("条规则", sync_registry.render_portal_progress_html(no_norms, lang="zh"))
+
+
+class SemanticsReachabilityGuardTests(unittest.TestCase):
+    def test_semantics_departments_synced_with_law_departments(self) -> None:
+        from law_departments import DEPARTMENT_NAMES
+
+        self.assertEqual(
+            set(sync_registry.SEMANTICS_DEPARTMENTS),
+            set(DEPARTMENT_NAMES) | {"Shared"},
+        )
+        for required in ("Constitution", "Constitutional", "Ecology", "Shared"):
+            self.assertIn(required, sync_registry.SEMANTICS_DEPARTMENTS)
+
+    def test_live_repository_semantics_reachability_in_rendered_root(self) -> None:
+        # Topic PRs cannot hand-edit CnLaw.lean (AGENTS.md Art. 3.1), so check
+        # layout + discovery + rendered root reachability here; strict on-disk
+        # sync is enforced by `--check-semantics-imports` and synthetic tests below.
+        mods = sync_registry.validate_semantics_reachability(ROOT, check_on_disk=False)
+        self.assertGreaterEqual(len(mods), 900)
+        self.assertTrue(any(m.startswith("CnLaw.Semantics.Constitution.") for m in mods))
+        self.assertTrue(any(m.startswith("CnLaw.Semantics.Constitutional.") for m in mods))
+        self.assertTrue(any(m.startswith("CnLaw.Semantics.Ecology.") for m in mods))
+
+    def test_unknown_department_and_stray_file_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            typo = root / "CnLaw/Semantics/Constituion/Typo.lean"
+            typo.parent.mkdir(parents=True)
+            typo.write_text("theorem t : True := True.intro\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unknown semantics department 'Constituion'"):
+                sync_registry.validate_semantics_reachability(root)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            stray = root / "CnLaw/Semantics/Orphan.lean"
+            stray.parent.mkdir(parents=True)
+            stray.write_text("theorem t : True := True.intro\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "must reside under a SEMANTICS_DEPARTMENTS subdirectory"):
+                sync_registry.validate_semantics_reachability(root)
+
+    def test_disk_import_must_be_active(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            module = root / "CnLaw/Semantics/Shared/Probe.lean"
+            module.parent.mkdir(parents=True)
+            module.write_text("def probe : Nat := 1\n", encoding="utf-8")
+            entry = root / "CnLaw.lean"
+            name = "CnLaw.Semantics.Shared.Probe"
+            for text in (
+                "import CnLaw.Semantics.Shared.Pr/- split -/obe\n",
+                f"/- /- nested -/\nimport {name}\n-/\n",
+                f'def note := "\nimport {name}\n"\n',
+                f'def note := r#"open "more\nimport {name}\n"#\n',
+            ):
+                with self.subTest(text=text):
+                    entry.write_text(text, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "Probe"):
+                        sync_registry.validate_semantics_reachability(root, check_on_disk=True)
+            for suffix in ("", " -- active", " /- active -/"):
+                with self.subTest(suffix=suffix):
+                    entry.write_text(f"import {name}{suffix}\n", encoding="utf-8")
+                    self.assertEqual(
+                        sync_registry.validate_semantics_reachability(root, check_on_disk=True), [name]
+                    )
+
+    def test_dropped_module_and_stale_on_disk_imports_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            good = root / "CnLaw/Semantics/Constitution/Demo.lean"
+            good.parent.mkdir(parents=True)
+            good.write_text("theorem demo_ok : True := True.intro\n", encoding="utf-8")
+            advisory = root / "CnLaw/Semantics/Constitution/Advisory.lean"
+            advisory.write_text("-- @norm-verify-advisory\ntheorem adv : True := True.intro\n", encoding="utf-8")
+            (root / "CnLaw.lean").write_text("-- stale\n", encoding="utf-8")
+
+            # Generation-level guard passes for valid layout and skips advisory files.
+            self.assertEqual(
+                sync_registry.validate_semantics_reachability(root),
+                ["CnLaw.Semantics.Constitution.Demo"],
+            )
+            # Strict on-disk guard catches stale CnLaw.lean before sync.
+            with self.assertRaisesRegex(ValueError, "CnLaw.Semantics.Constitution.Demo"):
+                sync_registry.validate_semantics_reachability(root, check_on_disk=True)
+
+            # Once synced, strict on-disk guard passes.
+            self.assertEqual(sync_registry.run_sync(sync_imports=True, root=root), 0)
+            self.assertEqual(
+                sync_registry.validate_semantics_reachability(root, check_on_disk=True),
+                ["CnLaw.Semantics.Constitution.Demo"],
+            )
+
+            # If discover_cnlaw_modules omits any non-advisory semantics module, guard fails closed.
+            with patch.object(sync_registry, "discover_cnlaw_modules", return_value=[]):
+                with self.assertRaisesRegex(ValueError, "omitted by discover_cnlaw_modules"):
+                    sync_registry.validate_semantics_reachability(root)
 
 
 if __name__ == "__main__":

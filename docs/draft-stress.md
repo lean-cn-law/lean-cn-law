@@ -1,6 +1,6 @@
 # 立法草案事前压力测试（Legislative Pre-Flight）
 
-[命令行引擎](../scripts/draft_stress.py) · [《劳动合同法》修法回放](../results/draft_labor/report.md) · [合成分段表断崖示例](../results/draft_schedule/report.md) · [English](en/draft-stress.md)
+[命令行引擎](../scripts/draft_stress.py) · [《劳动合同法》修法回放](reports/draft-labor.md) · [合成分段表断崖示例](reports/draft-schedule.md) · [English](en/draft-stress.md)
 
 一部法律或税费档位表在正式生效前，能否像飞机进风洞一样先做一次数学体检？本工具就是这样一个“立法前风洞”的命令行原型：只需输入修订前后的两份完整条文（或新旧两张分段计算表），引擎便会自动定位变动条文，反向查出全国性法律、行政法规与两高司法解释中哪些下游条款引用了它们，并用 Z3 搜索门槛变化区间、空区间或“多赚反亏”断崖，再交由 Lean 4 内核逐条重放验证算术命题。
 
@@ -10,13 +10,13 @@
 
 ```sh
 python -m pip install -r scripts/search-requirements.txt
-python scripts/draft_stress.py --title 中华人民共和国劳动合同法 --before corpus/labor_contract_law_2007.md --after corpus/labor_contract_law.md --out results/draft_labor --check --verify-lean
-python scripts/draft_stress.py --schedule scripts/tests/fixtures/draft_schedule.json --out results/draft_schedule --check --verify-lean
+python scripts/draft_stress.py --title 中华人民共和国劳动合同法 --before corpus/labor_contract_law_2007.md --after corpus/labor_contract_law.md --out results/draft_labor --report docs/reports/draft-labor.md --replay tests/fixtures/draft-labor/Replay.lean --check --verify-lean
+python scripts/draft_stress.py --schedule scripts/tests/fixtures/draft_schedule.json --out results/draft_schedule --report docs/reports/draft-schedule.md --replay tests/fixtures/draft-schedule/Replay.lean --check --verify-lean
 ```
 
-如果要检测您自己的修法草案，只需把输入路径换为草案文件、将 `--out` 指向一个全新的输出目录并去掉 `--check`。程序会在目标目录写入三份产物：`report.md`（人类可读体检报告）、`result.json`（完整机器证据）与 `Replay.lean`（自动生成的 Lean 4 算术验证脚本）。其中：
+检测自己的修法草案时，把输入路径换为草案文件，将 `--out` 指向全新目录，并去掉示例中的 `--check`、`--report` 和 `--replay` 及后两者的路径，以免覆盖示例产物。三个输出文件必须互不相同，且不能与输入文件重合。macOS 上比较路径时忽略大小写。程序默认在目标目录写入三份产物：`result.json`（完整机器证据）、`report.md`（人类可读体检报告）与 `Replay.lean`（自动生成的 Lean 4 算术验证脚本）；也可用 `--report PATH` 与 `--replay PATH` 将报告与回放脚本另存到指定路径——上面两套内置示例即将报告放入 `docs/reports/`、回放脚本放入 `tests/fixtures/`，`--out` 目录下仅保留 `result.json`——报告正文末尾的相对链接会按实际落点计算。其中：
 
-- `--check` 会从输入重新计算，并与目标目录中已有的三份文件逐字节比对；
+- `--check` 会从输入重新计算，并与三份产物各自的实际路径逐字节比对；
 - `--verify-lean` 会调用项目锁定的 Lean 4.36.0 工具链重放所有生成命题，并逐条审计公理白名单（仅允许 Lean 标准逻辑公理）。
 
 需要说明的是，命令返回成功只表示计算与所选核验流程执行完毕，报告正文里仍可能包含待解决的断崖、空区间或下游引用冲突；若生成 0 条命题，说明本次改动中暂未提取到可自动重放的算术判断。
@@ -49,6 +49,7 @@ floor((slope * x + offset) / divisor)
 
 - **输入格式**：支持纯文本与 Markdown。每条须以独占一行的条号（如 `第一条之一`）或“条号 + 空白 + 正文”起始，章节标题与条号应分行放置，新旧稿保持相同范围；标题、前言、附件与修改决定请与整合后的条文正文分开。重复条号、空条文或含混条首会直接报错。
 - **条文差异分类**：忽略空行并裁剪行首尾空白后逐条比对，区分新增、新稿未见、文字变化与删除标记，并记录起始行号；若旧文与新文在各自文本中唯一且逐字相同但条号不同，会自动标注疑似移位。条款拆并、交叉重编号与遗漏仍需逐项人工检查。
-- **外部与内部引用**：联动[法律与行政法规反向索引](../scripts/draft_references.py)和[司法解释条号索引](../scripts/judicial_links.py)定位外部显式引用（可用 `python scripts/draft_references.py --mirror /path/to/china-law --check` 重建核对），同时扫描新稿中紧随“本法”“本条例”“本办法”“本规定”之后的单条内部自引。固定快照仅用于提示待复核范围，零命中并不证明没有下游影响。
+- **外部引用**：联动[法律与行政法规反向索引](../scripts/draft_references.py)和[司法解释条号索引](../scripts/judicial_links.py)定位外部显式引用（可用 `python scripts/draft_references.py --mirror /path/to/china-law --check` 重建核对）。固定快照仅用于提示待复核范围，零命中并不证明没有下游影响。
+- **新稿内部自引**：扫描紧随“本法”“本条例”“本办法”“本规定”之后的单条、列举和区间自引。两端条号均见于新旧稿的条号并集且顺序递增时，才检查其间实际出现的条号，包括新增条文和新稿未见的旧条文。报告将区间内命中标为“区间候选”。倒序或端点未知时只检查明写的条号，省略“第”或“条”的写法需人工复核。
 - **数值对比边界**：在同条、同单位且局部语境唯一匹配的前提下，支持金额（折算为分）、人数、年龄、整数期限与整数基点（1% = 100 基点）等比较；Z3 求最小非负整数差异输入，Lean 4 检验完整半开差异区间，相邻上下限另检整数域是否为空（注意：整数格点空区间不排除小数可行解）。
 - **可追溯证据**：`result.json` 记录输入文件 SHA-256 与 Z3 版本；`changes` 保存变动条文的正文与起始行号，`comparisons` 中的 `start`、`end` 为条内规范化文本从 0 起算的 Unicode 半开区间；未能自动配对的已识别条件列在 `unpaired` 中。复式条件、但书例外与未识别句式仍须回读原文，Lean 证书仅覆盖已提取出的算术命题。
