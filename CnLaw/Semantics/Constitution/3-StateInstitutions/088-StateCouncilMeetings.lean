@@ -45,7 +45,7 @@ formalized_article article88
             model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
               { explanation := "总理领导国务院的工作。" }
       , { formalization := fun node =>
-          model root_field rule : ((ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
+          model rule : ((ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜副总理、国务委员协助总理工作。

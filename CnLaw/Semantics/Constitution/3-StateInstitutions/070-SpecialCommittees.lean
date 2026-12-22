@@ -140,7 +140,7 @@ formalized_article article70
             model direct : ObjectId := ⟨"cn.constitution.art70.leadership"⟩ =>
               { explanation := "本句规定常委会在全国人大闭会期间的领导关系。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (CnLaw.LegalModel.ScopeQuantifier × OrgType × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (recessLeadership.scope, recessLeadership.unit, recessLeadership.leader, recessLeadership.under,
               recessLeadership.direct, recessLeadership.sessionOf, recessLeadership.recess) =>

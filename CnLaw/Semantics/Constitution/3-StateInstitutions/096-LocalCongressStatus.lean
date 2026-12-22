@@ -40,7 +40,7 @@ formalized_article article96
               model kind := powerOrgans.organKind =>
                 { explanation := "承接第二条的行权机关类别。" }
       , { formalization := fun node =>
-          model root_field status :=
+          model status :=
             (localStatus.classification, localStatus.body, localStatus.level, localStatus.power, localStatus.kind) =>
           model instanceAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place =>
@@ -76,7 +76,7 @@ formalized_article article96
           model committee : ObjectId := ⟨"cn.organ.localCongress.standingCommittee"⟩ =>
             { explanation := "本级地方人大的常委会，不是全国人大常委会。" }
       , { formalization := fun node =>
-          model root_field mandate :=
+          model mandate :=
             (localStanding.body, localStanding.inclusive, localStanding.threshold,
               localStanding.establish, localStanding.committee) =>
           model appliesAt :=

@@ -305,7 +305,7 @@ formalized_article article99
             model measures : ObjectId := ⟨"cn.subject.specificMeasures"⟩ =>
               { explanation := "措施应有具体对象。" }
       , { formalization := fun node =>
-          model root_field allowed :=
+          model allowed :=
             (fun (kind : ObjectId) =>
               if kind == townshipMeasures.area then
                 some (townshipMeasures.body, townshipMeasures.discretion, townshipMeasures.authority,

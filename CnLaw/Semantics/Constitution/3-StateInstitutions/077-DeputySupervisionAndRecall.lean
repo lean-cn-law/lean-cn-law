@@ -49,7 +49,7 @@ formalized_article article77
             model inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
               { explanation := "监督为关系，须核本代表和原单位。" }
       , { formalization := fun node =>
-          model root_field relation : (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
+          model relation : (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (.duty, supervision.statusCongress, supervision.statusDeputy, supervision.originalUnit, supervision.inspect) =>
           model appliesAt :=
             (fun (person mandate : ObjectId) (supervisor : CnLaw.Objects.ObjectRef)

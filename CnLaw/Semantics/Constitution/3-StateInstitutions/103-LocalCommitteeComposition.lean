@@ -166,7 +166,7 @@ formalized_article article103
             use_term proposal.committeeMemberTerm as members =>
               { explanation := "包括主任和副主任，不限于普通委员。" }
       , { formalization := fun node =>
-          model root_field power :=
+          model power :=
             (localCommitteeElection.congress, localCommitteeElection.inclusive, localCommitteeElection.threshold,
              localCommitteeElection.elect, localCommitteeElection.mode, localCommitteeElection.remove,
              localCommitteeElection.same, localCommitteeElection.owner, localCommitteeElection.committee,

@@ -174,7 +174,7 @@ formalized_article article59
           model chair : ObjectId := ⟨"cn.constitution.art59.presideDeputyElection"⟩ =>
             { explanation := "主持选举不等于选出代表。" }
       , { formalization := fun node =>
-          model root_field procedure : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
+          model procedure : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
             (presiding.committee, presiding.chair, presiding.congress, presiding.deputy, presiding.election) =>
           model chairedAt :=
             (fun (event : ObjectId) (proof : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef →

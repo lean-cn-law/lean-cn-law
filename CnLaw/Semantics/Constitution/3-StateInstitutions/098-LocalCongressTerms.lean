@@ -281,7 +281,7 @@ formalized_article article98
             model year := termLength.year =>
               { explanation := "按年计。" }
       , { formalization := fun node =>
-          model root_field termFor :=
+          model termFor :=
             (fun (body : CnLaw.Organization.OrgType) =>
               if body == uniformTerm.body then
                 some (uniformTerm.eachTerm, uniformTerm.duration, uniformTerm.years, uniformTerm.year)

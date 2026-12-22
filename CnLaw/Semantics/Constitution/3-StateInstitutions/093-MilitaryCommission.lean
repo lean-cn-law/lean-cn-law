@@ -129,7 +129,7 @@ formalized_article article93
             model system : ObjectId := ⟨"institution.chair-responsibility"⟩ =>
               { explanation := "本款未列明主席向谁负责。" }
       , { formalization := fun node =>
-            model root_field rule : (ObjectId × ObjectId × ClauseKey `office × ObjectId) :=
+            model rule : (ObjectId × ObjectId × ClauseKey `office × ObjectId) :=
               (responsibility.commission, responsibility.practice, responsibility.head, responsibility.system) =>
             model responsibleHere := (fun body office =>
               body == responsibility.commission && office == responsibility.head) => node }

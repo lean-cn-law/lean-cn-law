@@ -129,6 +129,43 @@ formalized_article ambiguousResults retained_from .enacted2020 where
         model otherOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Independent." }
     | PUNCT "."
 
+-- Same-typed inputs are distinguished by their node names. Only the
+-- complete ordered result belongs to the sentence interface.
+formalized_article phraseExample retained_from .enacted2020 where
+  | S directed source 13 "1"
+    | NOUN
+      | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
+      | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+          model route := (directed.origin, directed.target) => node }
+    | PUNCT "."
+
+example : directed.model.Shape := ⟨directed.route⟩
+example : directed.model.expected.route = (⟨"a"⟩, ⟨"b"⟩) := rfl
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article missingTarget retained_from .enacted2020 where
+  | S incomplete source 14 "1"
+    | NOUN
+      | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
+      | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+          model route := (incomplete.origin, incomplete.origin) => node }
+    | PUNCT "."
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article competingResults retained_from .enacted2020 where
+  | S alternatives source 15 "1"
+    | NOUN
+      | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
+      | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+          model forward := (alternatives.origin, alternatives.target) =>
+          model backward := (alternatives.target, alternatives.origin) => node }
+    | PUNCT "."
+
 /- Only the Type binder is supplied. The next argument and ordinary
 functions in the same sentence must remain available to the caller. -/
 formalized_article familyExample retained_from .enacted2020 where

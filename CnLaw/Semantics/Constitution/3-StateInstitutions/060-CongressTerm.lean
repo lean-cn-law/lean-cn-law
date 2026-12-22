@@ -52,7 +52,7 @@ formalized_article article60
             model year : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
               { explanation := "按公历年计。" }
       , { formalization := fun node =>
-          model root_field duration :
+          model duration :
             (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit) :=
             (termLength.congress, termLength.eachTerm, termLength.tenure, termLength.years, termLength.year) => node }
     | PUNCT "。"

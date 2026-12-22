@@ -65,7 +65,7 @@ formalized_article article61
           model convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
             { explanation := "与举行会议分开。" }
       , { formalization := fun node =>
-          model root_field arrangement :
+          model arrangement :
             (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Semantics.ComparisonConditions.Unit × Nat × CnLaw.Objects.ObjectRef × ObjectId) :=
             (annual.congress, annual.meeting, annual.hold, annual.period, annual.count, annual.committee, annual.convene) => node }
     | PUNCT "。"
@@ -198,7 +198,7 @@ formalized_article article61
             use_term annual.meetingTerm as chairedMeeting =>
               { explanation := "全国人大会议，个案按会议标识查证。" }
       , { formalization := fun node =>
-          model root_field procedure :
+          model procedure :
             (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=
             (chairing.congress, chairing.hold, chairing.elect, chairing.presidium,
               chairing.chair, chairing.meeting, chairing.chairedMeeting) =>

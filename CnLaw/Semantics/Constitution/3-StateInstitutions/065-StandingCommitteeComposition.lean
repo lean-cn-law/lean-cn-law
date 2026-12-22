@@ -120,7 +120,7 @@ formalized_article article65
           | NOUN "代表",
             { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.requirement }
       , { formalization := fun node =>
-          model root_field requirement :
+          model requirement :
               (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
             (representation.obligation, representation.committee, representation.minorities, representation.standard) =>
           model compliantAt :=
@@ -163,7 +163,7 @@ formalized_article article65
         | NOUN "组成人员",
           { explanation := "选举和罢免共用本常委会组成人员这一对象。", value := .term personnel.authority }
       , { formalization := fun node =>
-          model root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × NKind × ObjectId × CnLaw.Objects.ObjectRef) :=
+          model authority : (CnLaw.Objects.ObjectRef × ObjectId × NKind × ObjectId × CnLaw.Objects.ObjectRef) :=
             (personnel.congress, personnel.elect, personnel.authorityKind, personnel.remove, personnel.committee) =>
           model actsAt :=
             (fun (event person : ObjectId)
