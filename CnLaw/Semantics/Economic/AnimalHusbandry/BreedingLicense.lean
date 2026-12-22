@@ -694,7 +694,7 @@ example :
 @[legal_model] def art24p1Scope : LegalModel (List Art24LicenseRule) :=
   licenseRequiredRule.withExpected [.obtainBreedingLicense]
 @[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Scope :=
-  art24p1Scope.mapSingle "从事种畜禽生产经营或者生产经营商品代仔畜、雏禽的单位、个人，应当取得种畜禽生产经营许可证"
+  art24p1Scope.mapSingleExplicit "从事种畜禽生产经营或者生产经营商品代仔畜、雏禽的单位、个人，应当取得种畜禽生产经营许可证" [.obtainBreedingLicense]
 @[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Scope :=
   art24p1Mapping.statement .duty "从事种畜禽生产经营或者生产经营商品代仔畜、雏禽的单位、个人"
     (decode := art24p1Mapping.decodeWrapped "从事种畜禽生产经营或者生产经营商品代仔畜、雏禽的单位、个人，")
@@ -705,7 +705,8 @@ example :
     "申请取得种畜禽生产经营许可证，应当具备下列条件：\n（一）生产经营的种畜禽是通过国家畜禽遗传资源委员会审定或者鉴定的品种、配套系，或者是经批准引进的境外品种、配套系；\n（二）有与生产经营规模相适应的畜牧兽医技术人员；\n（三）有与生产经营规模相适应的繁育设施设备；\n（四）具备法律、行政法规和国务院农业农村主管部门规定的种畜禽防疫条件；\n（五）有完善的质量管理和育种记录制度；\n（六）法律、行政法规规定的其他条件。").literalModel
     "申请种畜禽生产经营许可证应当具备六项法定条件。" "对应第24条第2款（上游 N 合并行引文）。" [.applicationSixConditions]
 @[legal_model] def art24p2Mapping : LegalModel.EnumerationMapping art24p2Scope :=
-  art24p2Scope.mapSingle "申请取得种畜禽生产经营许可证，应当具备下列条件：\n（一）生产经营的种畜禽是通过国家畜禽遗传资源委员会审定或者鉴定的品种、配套系，或者是经批准引进的境外品种、配套系；\n（二）有与生产经营规模相适应的畜牧兽医技术人员；\n（三）有与生产经营规模相适应的繁育设施设备；\n（四）具备法律、行政法规和国务院农业农村主管部门规定的种畜禽防疫条件；\n（五）有完善的质量管理和育种记录制度；\n（六）法律、行政法规规定的其他条件。"
+  art24p2Scope.mapSingleExplicit "申请取得种畜禽生产经营许可证，应当具备下列条件：\n（一）生产经营的种畜禽是通过国家畜禽遗传资源委员会审定或者鉴定的品种、配套系，或者是经批准引进的境外品种、配套系；\n（二）有与生产经营规模相适应的畜牧兽医技术人员；\n（三）有与生产经营规模相适应的繁育设施设备；\n（四）具备法律、行政法规和国务院农业农村主管部门规定的种畜禽防疫条件；\n（五）有完善的质量管理和育种记录制度；\n（六）法律、行政法规规定的其他条件。"
+  [.applicationSixConditions]
 @[norm_projection] def art24p2Projection : LegalModel.EnumerationProjection art24p2Scope :=
   art24p2Mapping.statement .procedure "申请取得种畜禽生产经营许可证的单位、个人"
     (decode := art24p2Mapping.decodeExact
@@ -726,7 +727,7 @@ example :
     "受理申请的农业农村主管部门应当自收到申请之日起六十个工作日内依法决定是否发放生产经营许可证。").literalModel
     "受理部门应当自收到申请之日起六十个工作日内依法决定是否发放许可证。" "对应第26条第1款后句。" [.geneticMaterialSixtyWorkdays]
 @[legal_model] def art26p1Mapping : LegalModel.EnumerationMapping art26p1Scope :=
-  art26p1Scope.mapSingle "受理申请的农业农村主管部门应当自收到申请之日起六十个工作日内依法决定是否发放生产经营许可证"
+  art26p1Scope.mapSingleExplicit "受理申请的农业农村主管部门应当自收到申请之日起六十个工作日内依法决定是否发放生产经营许可证" [.geneticMaterialSixtyWorkdays]
 @[norm_projection] def art26p1Projection : LegalModel.EnumerationProjection art26p1Scope :=
   art26p1Mapping.statement .procedure "申请人和省、自治区、直辖市人民政府农业农村主管部门"
     (decode := art26p1Mapping.decodeExact
@@ -740,7 +741,7 @@ example :
   (art26p2.atPosition 26 "2" art26p2.quotation).literalModel
     "其他种畜禽生产经营许可证由县级以上地方农业农村主管部门审核发放。" "对应第26条第2款。" [.otherBreedingStockLocalIssue]
 @[legal_model] def art26p2Mapping : LegalModel.EnumerationMapping art26p2Scope :=
-  art26p2Scope.mapSingle "其他种畜禽的生产经营许可证由县级以上地方人民政府农业农村主管部门审核发放"
+  art26p2Scope.mapSingleExplicit "其他种畜禽的生产经营许可证由县级以上地方人民政府农业农村主管部门审核发放" [.otherBreedingStockLocalIssue]
 @[norm_projection] def art26p2Projection : LegalModel.EnumerationProjection art26p2Scope :=
   art26p2Mapping.statement .authority "县级以上地方人民政府农业农村主管部门"
     (decode := art26p2Mapping.decodeExact
@@ -753,7 +754,7 @@ example :
     "国家对种畜禽生产经营许可证实行统一管理、分级负责，在统一的信息平台办理。").literalModel
     "国家对种畜禽生产经营许可证实行统一管理、分级负责，在统一信息平台办理。" "对应第26条第3款首句。" [.unifiedPlatformManagement]
 @[legal_model] def art26p3Mapping : LegalModel.EnumerationMapping art26p3Scope :=
-  art26p3Scope.mapSingle "国家对种畜禽生产经营许可证实行统一管理、分级负责，在统一的信息平台办理"
+  art26p3Scope.mapSingleExplicit "国家对种畜禽生产经营许可证实行统一管理、分级负责，在统一的信息平台办理" [.unifiedPlatformManagement]
 @[norm_projection] def art26p3Projection : LegalModel.EnumerationProjection art26p3Scope :=
   art26p3Mapping.statement .procedure "国家对种畜禽生产经营许可证的管理"
     (decode := art26p3Mapping.decodeExact
@@ -774,7 +775,8 @@ example :
     [.geneticMaterialApplyToProvince]
 
 @[legal_model] def art26p1FullMapping : LegalModel.EnumerationMapping art26p1FullScope :=
-  art26p1FullScope.mapSingle "申请取得生产家畜卵子、精液、胚胎等遗传材料的生产经营许可证，应当向省、自治区、直辖市人民政府农业农村主管部门提出申请"
+  art26p1FullScope.mapSingleExplicit "申请取得生产家畜卵子、精液、胚胎等遗传材料的生产经营许可证，应当向省、自治区、直辖市人民政府农业农村主管部门提出申请"
+  [.geneticMaterialApplyToProvince]
 
 @[legal_model] def art26p3FullScope : LegalModel (List Art26FullClause) :=
   (art26p1.atPosition 26 "3"
@@ -799,7 +801,7 @@ example :
     "种畜禽生产经营许可证应当注明生产经营者名称、场（厂）址、生产经营范围及许可证有效期的起止日期等。").literalModel
     "许可证应当注明生产经营者名称、场（厂）址、生产经营范围及有效期起止日期等。" "对应第27条第1款。" [.licenseRequiredEntries]
 @[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Scope :=
-  art27p1Scope.mapSingle "种畜禽生产经营许可证应当注明生产经营者名称、场（厂）址、生产经营范围及许可证有效期的起止日期等"
+  art27p1Scope.mapSingleExplicit "种畜禽生产经营许可证应当注明生产经营者名称、场（厂）址、生产经营范围及许可证有效期的起止日期等" [.licenseRequiredEntries]
 @[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Scope :=
   art27p1Mapping.statement .duty "种畜禽生产经营许可证持证人"
     (decode := art27p1Mapping.decodeWrapped "种畜禽生产经营")
@@ -809,7 +811,8 @@ example :
   (art27p2.atPosition 27 "2" art27p2.quotation).literalModel
     "禁止无证或违证生产经营以及伪造、变造、转让、租借许可证。" "对应第27条第2款。" [.prohibitedLicenseConduct]
 @[legal_model] def art27p2Mapping : LegalModel.EnumerationMapping art27p2Scope :=
-  art27p2Scope.mapSingle "禁止无种畜禽生产经营许可证或者违反种畜禽生产经营许可证的规定生产经营种畜禽或者商品代仔畜、雏禽。禁止伪造、变造、转让、租借种畜禽生产经营许可证"
+  art27p2Scope.mapSingleExplicit "禁止无种畜禽生产经营许可证或者违反种畜禽生产经营许可证的规定生产经营种畜禽或者商品代仔畜、雏禽。禁止伪造、变造、转让、租借种畜禽生产经营许可证"
+  [.prohibitedLicenseConduct]
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Scope :=
   art27p2Mapping.statement .prohibition "任何单位和个人"
     (decode := art27p2Mapping.decodeExact
@@ -876,7 +879,7 @@ example :
     [.revokeLicense]
 
 @[legal_model] def art82RevokeFullMapping : LegalModel.EnumerationMapping art82RevokeFullScope :=
-  art82RevokeFullScope.mapSingle "违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证"
+  art82RevokeFullScope.mapSingleExplicit "违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证" [.revokeLicense]
 
 /-- 第82条尾句吊证法定限定前提原文（仅限违证生产经营、转让或租借三类行为）。 -/
 @[legal_auxiliary "第82条尾句吊证法定三类限定前提原文常量，供抽取范围校核引用"]

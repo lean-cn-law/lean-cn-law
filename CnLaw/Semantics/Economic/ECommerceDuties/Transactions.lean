@@ -348,7 +348,8 @@ example :
     [.provideNonPersonalizedOption]
 
 @[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Scope :=
-  art18p1Scope.mapSingle "电子商务经营者根据消费者的兴趣爱好、消费习惯等特征向其提供商品或者服务的搜索结果的，应当同时向该消费者提供不针对其个人特征的选项，尊重和平等保护消费者合法权益"
+  art18p1Scope.mapSingleExplicit "电子商务经营者根据消费者的兴趣爱好、消费习惯等特征向其提供商品或者服务的搜索结果的，应当同时向该消费者提供不针对其个人特征的选项，尊重和平等保护消费者合法权益"
+  [.provideNonPersonalizedOption]
 
 @[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Scope :=
   art18p1Mapping.statement .duty "电子商务经营者"
@@ -363,7 +364,7 @@ example :
     [.complyWithAdvertisingLaw]
 
 @[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Scope :=
-  art18p2Scope.mapSingle "电子商务经营者向消费者发送广告的，应当遵守《中华人民共和国广告法》的有关规定"
+  art18p2Scope.mapSingleExplicit "电子商务经营者向消费者发送广告的，应当遵守《中华人民共和国广告法》的有关规定" [.complyWithAdvertisingLaw]
 
 @[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Scope :=
   art18p2Mapping.statement .duty "电子商务经营者"
@@ -384,7 +385,7 @@ example :
     [.prominentNoticeDuty]
 
 @[legal_model] def art19NoticeMapping : LegalModel.EnumerationMapping art19NoticeScope :=
-  art19NoticeScope.mapSingle "电子商务经营者搭售商品或者服务，应当以显著方式提请消费者注意"
+  art19NoticeScope.mapSingleExplicit "电子商务经营者搭售商品或者服务，应当以显著方式提请消费者注意" [.prominentNoticeDuty]
 
 @[norm_projection] def art19NoticeProjection : LegalModel.EnumerationProjection art19NoticeScope :=
   art19NoticeMapping.statement .duty "电子商务经营者"
@@ -399,7 +400,7 @@ example :
     [.noDefaultConsentOption]
 
 @[legal_model] def art19NoDefaultMapping : LegalModel.EnumerationMapping art19NoDefaultScope :=
-  art19NoDefaultScope.mapSingle "不得将搭售商品或者服务作为默认同意的选项"
+  art19NoDefaultScope.mapSingleExplicit "不得将搭售商品或者服务作为默认同意的选项" [.noDefaultConsentOption]
 
 @[norm_projection] def art19NoDefaultProjection : LegalModel.EnumerationProjection art19NoDefaultScope :=
   art19NoDefaultMapping.statement .prohibition "电子商务经营者"
@@ -419,7 +420,7 @@ example :
     [.discloseRefundProcedure]
 
 @[legal_model] def art21DiscloseMapping : LegalModel.EnumerationMapping art21DiscloseScope :=
-  art21DiscloseScope.mapSingle "电子商务经营者按照约定向消费者收取押金的，应当明示押金退还的方式、程序"
+  art21DiscloseScope.mapSingleExplicit "电子商务经营者按照约定向消费者收取押金的，应当明示押金退还的方式、程序" [.discloseRefundProcedure]
 
 @[norm_projection] def art21DiscloseProjection : LegalModel.EnumerationProjection art21DiscloseScope :=
   art21DiscloseMapping.statement .duty "电子商务经营者"
@@ -433,7 +434,7 @@ example :
     [.noUnreasonableRefundCondition]
 
 @[legal_model] def art21NoUnreasonableMapping : LegalModel.EnumerationMapping art21NoUnreasonableScope :=
-  art21NoUnreasonableScope.mapSingle "不得对押金退还设置不合理条件"
+  art21NoUnreasonableScope.mapSingleExplicit "不得对押金退还设置不合理条件" [.noUnreasonableRefundCondition]
 
 @[norm_projection] def art21NoUnreasonableProjection : LegalModel.EnumerationProjection art21NoUnreasonableScope :=
   art21NoUnreasonableMapping.statement .prohibition "电子商务经营者"
@@ -446,7 +447,7 @@ example :
     [.timelyDepositRefund]
 
 @[legal_model] def art21RefundMapping : LegalModel.EnumerationMapping art21RefundScope :=
-  art21RefundScope.mapSingle "消费者申请退还押金，符合押金退还条件的，电子商务经营者应当及时退还"
+  art21RefundScope.mapSingleExplicit "消费者申请退还押金，符合押金退还条件的，电子商务经营者应当及时退还" [.timelyDepositRefund]
 
 @[norm_projection] def art21RefundProjection : LegalModel.EnumerationProjection art21RefundScope :=
   art21RefundMapping.statement .duty "电子商务经营者"
@@ -495,7 +496,7 @@ example :
     [.agreeElectronicPayment]
 
 @[legal_model] def art53p1Mapping : LegalModel.EnumerationMapping art53p1Scope :=
-  art53p1Scope.mapSingle "电子商务当事人可以约定采用电子支付方式支付价款"
+  art53p1Scope.mapSingleExplicit "电子商务当事人可以约定采用电子支付方式支付价款" [.agreeElectronicPayment]
 
 @[norm_projection] def art53p1Projection : LegalModel.EnumerationProjection art53p1Scope :=
   art53p1Mapping.statement .permission "电子商务当事人"
@@ -509,7 +510,8 @@ example :
     [.complyDiscloseNoUnreasonableTerms]
 
 @[legal_model] def art53p2ComplianceMapping : LegalModel.EnumerationMapping art53p2ComplianceScope :=
-  art53p2ComplianceScope.mapSingle "电子支付服务提供者为电子商务提供电子支付服务，应当遵守国家规定，告知用户电子支付服务的功能、使用方法、注意事项、相关风险和收费标准等事项，不得附加不合理交易条件"
+  art53p2ComplianceScope.mapSingleExplicit "电子支付服务提供者为电子商务提供电子支付服务，应当遵守国家规定，告知用户电子支付服务的功能、使用方法、注意事项、相关风险和收费标准等事项，不得附加不合理交易条件"
+  [.complyDiscloseNoUnreasonableTerms]
 
 @[norm_projection] def art53p2ComplianceProjection : LegalModel.EnumerationProjection art53p2ComplianceScope :=
   art53p2ComplianceMapping.statement .duty "电子支付服务提供者"
@@ -520,7 +522,7 @@ example :
   instruction.withExpected [.ensureInstructionIntegrity]
 
 @[legal_model] def art53p2SafeguardMapping : LegalModel.EnumerationMapping art53p2SafeguardScope :=
-  art53p2SafeguardScope.mapSingle "电子支付服务提供者应当确保电子支付指令的完整性、一致性、可跟踪稽核和不可篡改"
+  art53p2SafeguardScope.mapSingleExplicit "电子支付服务提供者应当确保电子支付指令的完整性、一致性、可跟踪稽核和不可篡改" [.ensureInstructionIntegrity]
 
 @[norm_projection] def art53p2SafeguardProjection : LegalModel.EnumerationProjection art53p2SafeguardScope :=
   art53p2SafeguardMapping.statement .duty "电子支付服务提供者"
@@ -534,7 +536,7 @@ example :
     [.freeReconciliationAndThreeYearRecords]
 
 @[legal_model] def art53p3Mapping : LegalModel.EnumerationMapping art53p3Scope :=
-  art53p3Scope.mapSingle "电子支付服务提供者应当向用户免费提供对账服务以及最近三年的交易记录"
+  art53p3Scope.mapSingleExplicit "电子支付服务提供者应当向用户免费提供对账服务以及最近三年的交易记录" [.freeReconciliationAndThreeYearRecords]
 
 @[norm_projection] def art53p3Projection : LegalModel.EnumerationProjection art53p3Scope :=
   art53p3Mapping.statement .duty "电子支付服务提供者"
@@ -572,7 +574,7 @@ example :
     [.userVerifyInstruction]
 
 @[legal_model] def art55p1Mapping : LegalModel.EnumerationMapping art55p1Scope :=
-  art55p1Scope.mapSingle "用户在发出支付指令前，应当核对支付指令所包含的金额、收款人等完整信息"
+  art55p1Scope.mapSingleExplicit "用户在发出支付指令前，应当核对支付指令所包含的金额、收款人等完整信息" [.userVerifyInstruction]
 
 @[norm_projection] def art55p1Projection : LegalModel.EnumerationProjection art55p1Scope :=
   art55p1Mapping.statement .duty "用户"
@@ -588,7 +590,7 @@ example :
     [.providerInvestigateAndCorrect]
 
 @[legal_model] def art55p2CorrectMapping : LegalModel.EnumerationMapping art55p2CorrectScope :=
-  art55p2CorrectScope.mapSingle "支付指令发生错误的，电子支付服务提供者应当及时查找原因，并采取相关措施予以纠正"
+  art55p2CorrectScope.mapSingleExplicit "支付指令发生错误的，电子支付服务提供者应当及时查找原因，并采取相关措施予以纠正" [.providerInvestigateAndCorrect]
 
 @[norm_projection] def art55p2CorrectProjection : LegalModel.EnumerationProjection art55p2CorrectScope :=
   art55p2CorrectMapping.statement .duty "电子支付服务提供者"
@@ -603,7 +605,7 @@ example :
     [.providerCompensateErrorLoss]
 
 @[legal_model] def art55p2LossMapping : LegalModel.EnumerationMapping art55p2LossScope :=
-  art55p2LossScope.mapSingle "造成用户损失的，电子支付服务提供者应当承担赔偿责任，但能够证明支付错误非自身原因造成的除外"
+  art55p2LossScope.mapSingleExplicit "造成用户损失的，电子支付服务提供者应当承担赔偿责任，但能够证明支付错误非自身原因造成的除外" [.providerCompensateErrorLoss]
 
 @[norm_projection] def art55p2LossProjection : LegalModel.EnumerationProjection art55p2LossScope :=
   art55p2LossMapping.statement .penalty "电子支付服务提供者"
@@ -646,7 +648,7 @@ example :
     [.userSafeguardCredentials]
 
 @[legal_model] def art57p1GuardMapping : LegalModel.EnumerationMapping art57p1GuardScope :=
-  art57p1GuardScope.mapSingle "用户应当妥善保管交易密码、电子签名数据等安全工具"
+  art57p1GuardScope.mapSingleExplicit "用户应当妥善保管交易密码、电子签名数据等安全工具" [.userSafeguardCredentials]
 
 @[norm_projection] def art57p1GuardProjection : LegalModel.EnumerationProjection art57p1GuardScope :=
   art57p1GuardMapping.statement .duty "用户"
@@ -660,7 +662,7 @@ example :
     [.userNotifyLossOrUnauthorized]
 
 @[legal_model] def art57p1NotifyMapping : LegalModel.EnumerationMapping art57p1NotifyScope :=
-  art57p1NotifyScope.mapSingle "用户发现安全工具遗失、被盗用或者未经授权的支付的，应当及时通知电子支付服务提供者"
+  art57p1NotifyScope.mapSingleExplicit "用户发现安全工具遗失、被盗用或者未经授权的支付的，应当及时通知电子支付服务提供者" [.userNotifyLossOrUnauthorized]
 
 @[norm_projection] def art57p1NotifyProjection : LegalModel.EnumerationProjection art57p1NotifyScope :=
   art57p1NotifyMapping.statement .duty "用户"
@@ -672,7 +674,8 @@ example :
   unauthorized.withExpected [.providerBearUnauthorizedLoss]
 
 @[legal_model] def art57p2Mapping : LegalModel.EnumerationMapping art57p2Scope :=
-  art57p2Scope.mapSingle "未经授权的支付造成的损失，由电子支付服务提供者承担；电子支付服务提供者能够证明未经授权的支付是因用户的过错造成的，不承担责任"
+  art57p2Scope.mapSingleExplicit "未经授权的支付造成的损失，由电子支付服务提供者承担；电子支付服务提供者能够证明未经授权的支付是因用户的过错造成的，不承担责任"
+  [.providerBearUnauthorizedLoss]
 
 @[norm_projection] def art57p2Projection : LegalModel.EnumerationProjection art57p2Scope :=
   art57p2Mapping.statement .penalty "电子支付服务提供者"
@@ -690,7 +693,8 @@ example :
     [.providerMitigateImmediately]
 
 @[legal_model] def art57p3MitigateMapping : LegalModel.EnumerationMapping art57p3MitigateScope :=
-  art57p3MitigateScope.mapSingle "电子支付服务提供者发现支付指令未经授权，或者收到用户支付指令未经授权的通知时，应当立即采取措施防止损失扩大"
+  art57p3MitigateScope.mapSingleExplicit "电子支付服务提供者发现支付指令未经授权，或者收到用户支付指令未经授权的通知时，应当立即采取措施防止损失扩大"
+  [.providerMitigateImmediately]
 
 @[norm_projection] def art57p3MitigateProjection : LegalModel.EnumerationProjection art57p3MitigateScope :=
   art57p3MitigateMapping.statement .duty "电子支付服务提供者"
@@ -706,7 +710,7 @@ example :
     [.providerBearExpandedLoss]
 
 @[legal_model] def art57p3ExpandMapping : LegalModel.EnumerationMapping art57p3ExpandScope :=
-  art57p3ExpandScope.mapSingle "电子支付服务提供者未及时采取措施导致损失扩大的，对损失扩大部分承担责任"
+  art57p3ExpandScope.mapSingleExplicit "电子支付服务提供者未及时采取措施导致损失扩大的，对损失扩大部分承担责任" [.providerBearExpandedLoss]
 
 @[norm_projection] def art57p3ExpandProjection : LegalModel.EnumerationProjection art57p3ExpandScope :=
   art57p3ExpandMapping.statement .penalty "电子支付服务提供者"

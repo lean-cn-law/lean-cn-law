@@ -481,7 +481,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "1" "国家对主要农作物和主要林木实行品种审定制度。").literalModel
     "国家对主要农作物和主要林木实行品种审定制度。" "对应第15条第1款第1句。" [.stateReviewSystem]
 @[legal_model] def art15p1SysMapping : LegalModel.EnumerationMapping art15p1SysScope :=
-  art15p1SysScope.mapSingle "国家对主要农作物和主要林木实行品种审定制度"
+  art15p1SysScope.mapSingleExplicit "国家对主要农作物和主要林木实行品种审定制度" [.stateReviewSystem]
 @[norm_projection] def art15p1SysProjection : LegalModel.EnumerationProjection art15p1SysScope :=
   art15p1SysMapping.statement .procedure "国家" (decode := art15p1SysMapping.decodeWrapped "国家")
 
@@ -489,7 +489,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "1" "主要农作物品种和主要林木品种在推广前应当通过国家级或者省级审定。").literalModel
     "主要农作物和主要林木品种推广前应当通过国家级或省级审定。" "对应第15条第1款第2句。" [.reviewBeforePromotion]
 @[legal_model] def art15p1PromMapping : LegalModel.EnumerationMapping art15p1PromScope :=
-  art15p1PromScope.mapSingle "主要农作物品种和主要林木品种在推广前应当通过国家级或者省级审定"
+  art15p1PromScope.mapSingleExplicit "主要农作物品种和主要林木品种在推广前应当通过国家级或者省级审定" [.reviewBeforePromotion]
 @[norm_projection] def art15p1PromProjection : LegalModel.EnumerationProjection art15p1PromScope :=
   art15p1PromMapping.statement .duty "主要农作物品种和主要林木品种的推广者"
     (decode := art15p1PromMapping.decodeWrapped "主要农作物品种和主要林木品种")
@@ -500,7 +500,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "1" "由省、自治区、直辖市人民政府林业草原主管部门确定的主要林木品种实行省级审定。").literalModel
     "省级林草主管部门确定的主要林木品种实行省级审定。" "对应第15条第1款第3句。" [.provincialForestReview]
 @[legal_model] def art15p1ProvMapping : LegalModel.EnumerationMapping art15p1ProvScope :=
-  art15p1ProvScope.mapSingle "由省、自治区、直辖市人民政府林业草原主管部门确定的主要林木品种实行省级审定"
+  art15p1ProvScope.mapSingleExplicit "由省、自治区、直辖市人民政府林业草原主管部门确定的主要林木品种实行省级审定" [.provincialForestReview]
 @[norm_projection] def art15p1ProvProjection : LegalModel.EnumerationProjection art15p1ProvScope :=
   art15p1ProvMapping.statement .procedure "省、自治区、直辖市人民政府林业草原主管部门确定的主要林木品种"
     (decode := art15p1ProvMapping.decodeWrapped "由省、自治区、直辖市人民政府林业草原主管部门确定的主要林木品种")
@@ -509,7 +509,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "2" "申请审定的品种应当符合特异性、一致性、稳定性要求。").literalModel
     "申请审定的品种应当符合特异性、一致性、稳定性要求。" "对应第15条第2款。" [.dusRequirements]
 @[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Scope :=
-  art15p2Scope.mapSingle "申请审定的品种应当符合特异性、一致性、稳定性要求"
+  art15p2Scope.mapSingleExplicit "申请审定的品种应当符合特异性、一致性、稳定性要求" [.dusRequirements]
 @[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Scope :=
   art15p2Mapping.statement .duty "申请审定的品种"
     (decode := art15p2Mapping.decodeWrapped "申请审定的品种")
@@ -518,7 +518,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "3" "主要农作物品种和主要林木品种的审定办法由国务院农业农村、林业草原主管部门规定。").literalModel
     "审定办法由国务院农业农村、林业草原主管部门规定。" "对应第15条第3款第1句。" [.ministryReviewRules]
 @[legal_model] def art15p3RuleMapping : LegalModel.EnumerationMapping art15p3RuleScope :=
-  art15p3RuleScope.mapSingle "主要农作物品种和主要林木品种的审定办法由国务院农业农村、林业草原主管部门规定"
+  art15p3RuleScope.mapSingleExplicit "主要农作物品种和主要林木品种的审定办法由国务院农业农村、林业草原主管部门规定" [.ministryReviewRules]
 @[norm_projection] def art15p3RuleProjection : LegalModel.EnumerationProjection art15p3RuleScope :=
   art15p3RuleMapping.statement .authority "国务院农业农村、林业草原主管部门"
     (decode := art15p3RuleMapping.decodeExact
@@ -529,7 +529,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "3" "审定办法应当体现公正、公开、科学、效率的原则，有利于产量、品质、抗性等的提高与协调，有利于适应市场和生活消费需要的品种的推广。").literalModel
     "审定办法应当体现公正公开科学效率原则并有利于品种推广。" "对应第15条第3款第2句。" [.reviewPrinciples]
 @[legal_model] def art15p3PrinMapping : LegalModel.EnumerationMapping art15p3PrinScope :=
-  art15p3PrinScope.mapSingle "审定办法应当体现公正、公开、科学、效率的原则，有利于产量、品质、抗性等的提高与协调，有利于适应市场和生活消费需要的品种的推广"
+  art15p3PrinScope.mapSingleExplicit "审定办法应当体现公正、公开、科学、效率的原则，有利于产量、品质、抗性等的提高与协调，有利于适应市场和生活消费需要的品种的推广"
+  [.reviewPrinciples]
 @[norm_projection] def art15p3PrinProjection : LegalModel.EnumerationProjection art15p3PrinScope :=
   art15p3PrinMapping.statement .duty "审定办法"
     (decode := art15p3PrinMapping.decodeWrapped "审定办法")
@@ -538,7 +539,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 15 "3" "在制定、修改审定办法时，应当充分听取育种者、种子使用者、生产经营者和相关行业代表意见。").literalModel
     "制定修改审定办法应当充分听取育种者等相关代表意见。" "对应第15条第3款第3句。" [.stakeholderConsultation]
 @[legal_model] def art15p3ConsultMapping : LegalModel.EnumerationMapping art15p3ConsultScope :=
-  art15p3ConsultScope.mapSingle "在制定、修改审定办法时，应当充分听取育种者、种子使用者、生产经营者和相关行业代表意见"
+  art15p3ConsultScope.mapSingleExplicit "在制定、修改审定办法时，应当充分听取育种者、种子使用者、生产经营者和相关行业代表意见" [.stakeholderConsultation]
 @[norm_projection] def art15p3ConsultProjection : LegalModel.EnumerationProjection art15p3ConsultScope :=
   art15p3ConsultMapping.statement .duty "制定、修改审定办法的部门"
     (decode := art15p3ConsultMapping.decodeWrapped "在制定、修改审定办法时，")
@@ -557,7 +558,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 19 "1" "通过国家级审定的农作物品种和林木良种由国务院农业农村、林业草原主管部门公告，可以在全国适宜的生态区域推广。").literalModel
     "国家级审定品种经公告可在全国适宜生态区域推广。" "对应第19条第1款第1句。" [.nationalPromotion]
 @[legal_model] def art19p1NatMapping : LegalModel.EnumerationMapping art19p1NatScope :=
-  art19p1NatScope.mapSingle "通过国家级审定的农作物品种和林木良种由国务院农业农村、林业草原主管部门公告，可以在全国适宜的生态区域推广"
+  art19p1NatScope.mapSingleExplicit "通过国家级审定的农作物品种和林木良种由国务院农业农村、林业草原主管部门公告，可以在全国适宜的生态区域推广" [.nationalPromotion]
 @[norm_projection] def art19p1NatProjection : LegalModel.EnumerationProjection art19p1NatScope :=
   art19p1NatMapping.statement .permission "通过国家级审定的农作物品种和林木良种"
     (decode := art19p1NatMapping.decodeWrapped "通过国家级审定的农作物品种和林木良种由国务院农业农村、林业草原主管部门公告，")
@@ -568,7 +569,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 19 "1" "通过省级审定的农作物品种和林木良种由省、自治区、直辖市人民政府农业农村、林业草原主管部门公告，可以在本行政区域内适宜的生态区域推广；").literalModel
     "省级审定品种经公告可在本行政区域内适宜生态区域推广。" "对应第19条第1款第2句前段。" [.provincialPromotion]
 @[legal_model] def art19p1ProvMapping : LegalModel.EnumerationMapping art19p1ProvScope :=
-  art19p1ProvScope.mapSingle "通过省级审定的农作物品种和林木良种由省、自治区、直辖市人民政府农业农村、林业草原主管部门公告，可以在本行政区域内适宜的生态区域推广"
+  art19p1ProvScope.mapSingleExplicit "通过省级审定的农作物品种和林木良种由省、自治区、直辖市人民政府农业农村、林业草原主管部门公告，可以在本行政区域内适宜的生态区域推广"
+  [.provincialPromotion]
 @[norm_projection] def art19p1ProvProjection : LegalModel.EnumerationProjection art19p1ProvScope :=
   art19p1ProvMapping.statement .permission "通过省级审定的农作物品种和林木良种"
     (decode := art19p1ProvMapping.decodeWrapped "通过省级审定的农作物品种和林木良种由省、自治区、直辖市人民政府农业农村、林业草原主管部门公告，")
@@ -579,7 +581,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 19 "1" "其他省、自治区、直辖市属于同一适宜生态区的地域引种农作物品种、林木良种的，引种者应当将引种的品种和区域报所在省、自治区、直辖市人民政府农业农村、林业草原主管部门备案。").literalModel
     "跨省同一适宜生态区引种者应当将引种品种和区域报省级主管部门备案。" "对应第19条第1款第2句后段。" [.crossProvinceFiling]
 @[legal_model] def art19p1FileMapping : LegalModel.EnumerationMapping art19p1FileScope :=
-  art19p1FileScope.mapSingle "其他省、自治区、直辖市属于同一适宜生态区的地域引种农作物品种、林木良种的，引种者应当将引种的品种和区域报所在省、自治区、直辖市人民政府农业农村、林业草原主管部门备案"
+  art19p1FileScope.mapSingleExplicit "其他省、自治区、直辖市属于同一适宜生态区的地域引种农作物品种、林木良种的，引种者应当将引种的品种和区域报所在省、自治区、直辖市人民政府农业农村、林业草原主管部门备案"
+  [.crossProvinceFiling]
 @[norm_projection] def art19p1FileProjection : LegalModel.EnumerationProjection art19p1FileScope :=
   art19p1FileMapping.statement .duty "引种者"
     (decode := art19p1FileMapping.decodeWrapped "其他省、自治区、直辖市属于同一适宜生态区的地域引种农作物品种、林木良种的，引种者")
@@ -589,7 +592,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 19 "2" "引种本地区没有自然分布的林木品种，应当按照国家引种标准通过试验。").literalModel
     "引种本地区没有自然分布的林木品种应当按照国家引种标准通过试验。" "对应第19条第2款。" [.nonNativeForestTrial]
 @[legal_model] def art19p2Mapping : LegalModel.EnumerationMapping art19p2Scope :=
-  art19p2Scope.mapSingle "引种本地区没有自然分布的林木品种，应当按照国家引种标准通过试验"
+  art19p2Scope.mapSingleExplicit "引种本地区没有自然分布的林木品种，应当按照国家引种标准通过试验" [.nonNativeForestTrial]
 @[norm_projection] def art19p2Projection : LegalModel.EnumerationProjection art19p2Scope :=
   art19p2Mapping.statement .duty "引种者"
     (decode := art19p2Mapping.decodeWrapped "引种本地区没有自然分布的林木品种，")
@@ -608,7 +611,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 25 "1" "国家实行植物新品种保护制度。").literalModel
     "国家实行植物新品种保护制度。" "对应第25条第1款第1句。" [.stateProtectionSystem]
 @[legal_model] def art25p1SysMapping : LegalModel.EnumerationMapping art25p1SysScope :=
-  art25p1SysScope.mapSingle "国家实行植物新品种保护制度"
+  art25p1SysScope.mapSingleExplicit "国家实行植物新品种保护制度" [.stateProtectionSystem]
 @[norm_projection] def art25p1SysProjection : LegalModel.EnumerationProjection art25p1SysScope :=
   art25p1SysMapping.statement .purpose "国家"
     (decode := art25p1SysMapping.decodeExact "实行植物新品种保护制度，授予植物新品种权并保护合法权益" "国家实行植物新品种保护制度")
@@ -619,7 +622,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 25 "1" "由国务院农业农村、林业草原主管部门授予植物新品种权，保护植物新品种权所有人的合法权益。").literalModel
     "由国务院农业农村、林业草原主管部门授予植物新品种权并保护合法权益。" "对应第25条第1款第2句后段。" [.grantPvpAuthority]
 @[legal_model] def art25p1GrantMapping : LegalModel.EnumerationMapping art25p1GrantScope :=
-  art25p1GrantScope.mapSingle "由国务院农业农村、林业草原主管部门授予植物新品种权，保护植物新品种权所有人的合法权益"
+  art25p1GrantScope.mapSingleExplicit "由国务院农业农村、林业草原主管部门授予植物新品种权，保护植物新品种权所有人的合法权益" [.grantPvpAuthority]
 @[norm_projection] def art25p1GrantProjection : LegalModel.EnumerationProjection art25p1GrantScope :=
   art25p1GrantMapping.statement .authority "国务院农业农村、林业草原主管部门"
     (decode := art25p1GrantMapping.decodeExact "授予植物新品种权" "由国务院农业农村、林业草原主管部门授予植物新品种权，保护植物新品种权所有人的合法权益")
@@ -645,7 +648,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 25 "1" "植物新品种权的内容和归属、授予条件、申请和受理、审查与批准，以及期限、终止和无效等依照本法、有关法律和行政法规规定执行。").literalModel
     "植物新品种权各项实体与程序事项依照本法及有关法律行政法规执行。" "对应第25条第1款第3句。" [.pvpProcedureByLaw]
 @[legal_model] def art25p1ProcMapping : LegalModel.EnumerationMapping art25p1ProcScope :=
-  art25p1ProcScope.mapSingle "植物新品种权的内容和归属、授予条件、申请和受理、审查与批准，以及期限、终止和无效等依照本法、有关法律和行政法规规定执行"
+  art25p1ProcScope.mapSingleExplicit "植物新品种权的内容和归属、授予条件、申请和受理、审查与批准，以及期限、终止和无效等依照本法、有关法律和行政法规规定执行"
+  [.pvpProcedureByLaw]
 @[norm_projection] def art25p1ProcProjection : LegalModel.EnumerationProjection art25p1ProcScope :=
   art25p1ProcMapping.statement .procedure "植物新品种权申请人"
     (territorialScope := some "植物新品种权程序")
@@ -654,7 +658,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 25 "2" "国家鼓励和支持种业科技创新、植物新品种培育及成果转化。").literalModel
     "国家鼓励和支持种业科技创新、植物新品种培育及成果转化。" "对应第25条第2款前句。" [.encourageInnovation]
 @[legal_model] def art25p2EncMapping : LegalModel.EnumerationMapping art25p2EncScope :=
-  art25p2EncScope.mapSingle "国家鼓励和支持种业科技创新、植物新品种培育及成果转化"
+  art25p2EncScope.mapSingleExplicit "国家鼓励和支持种业科技创新、植物新品种培育及成果转化" [.encourageInnovation]
 @[norm_projection] def art25p2EncProjection : LegalModel.EnumerationProjection art25p2EncScope :=
   art25p2EncMapping.statement .purpose "国家"
     (decode := art25p2EncMapping.decodeWrapped "国家")
@@ -664,7 +668,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 25 "2" "取得植物新品种权的品种得到推广应用的，育种者依法获得相应的经济利益。").literalModel
     "取得植物新品种权的品种推广应用时育种者依法获得相应经济利益。" "对应第25条第2款后句。" [.breederEconomicBenefit]
 @[legal_model] def art25p2RightMapping : LegalModel.EnumerationMapping art25p2RightScope :=
-  art25p2RightScope.mapSingle "取得植物新品种权的品种得到推广应用的，育种者依法获得相应的经济利益"
+  art25p2RightScope.mapSingleExplicit "取得植物新品种权的品种得到推广应用的，育种者依法获得相应的经济利益" [.breederEconomicBenefit]
 @[norm_projection] def art25p2RightProjection : LegalModel.EnumerationProjection art25p2RightScope :=
   art25p2RightMapping.statement .right "育种者"
     (decode := art25p2RightMapping.decodeWrapped "取得植物新品种权的品种得到推广应用的，育种者")
@@ -682,7 +686,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 29 "1" "在下列情况下使用授权品种的，可以不经植物新品种权所有人许可，不向其支付使用费，但不得侵犯植物新品种权所有人依照本法、有关法律、行政法规享有的其他权利：").literalModel
     "授权品种法定豁免使用情形统领条款。" "对应第29条第1款统领句。" [.exemptionLead]
 @[legal_model] def art29LeadMapping : LegalModel.EnumerationMapping art29LeadScope :=
-  art29LeadScope.mapSingle "在下列情况下使用授权品种的，可以不经植物新品种权所有人许可，不向其支付使用费，但不得侵犯植物新品种权所有人依照本法、有关法律、行政法规享有的其他权利"
+  art29LeadScope.mapSingleExplicit "在下列情况下使用授权品种的，可以不经植物新品种权所有人许可，不向其支付使用费，但不得侵犯植物新品种权所有人依照本法、有关法律、行政法规享有的其他权利"
+  [.exemptionLead]
 @[norm_projection] def art29LeadProjection : LegalModel.EnumerationProjection art29LeadScope :=
   art29LeadMapping.statement .exemption "任何单位或者个人"
     (decode := art29LeadMapping.decodeExact
@@ -696,7 +701,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 29 "1.1" "（一）利用授权品种进行育种及其他科研活动；").literalModel
     "利用授权品种进行育种及其他科研活动免经许可和付费。" "对应第29条第1项。" [.breedingAndResearch]
 @[legal_model] def art29Item1Mapping : LegalModel.EnumerationMapping art29Item1Scope :=
-  art29Item1Scope.mapSingle "利用授权品种进行育种及其他科研活动"
+  art29Item1Scope.mapSingleExplicit "利用授权品种进行育种及其他科研活动" [.breedingAndResearch]
 @[norm_projection] def art29Item1Projection : LegalModel.EnumerationProjection art29Item1Scope :=
   art29Item1Mapping.statement .exemption "任何单位或者个人"
     (decode := art29Item1Mapping.decodeExact "可以不经植物新品种权所有人许可，不向其支付使用费" "利用授权品种进行育种及其他科研活动")
@@ -707,7 +712,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 29 "1.2" "（二）农民自繁自用授权品种的繁殖材料。").literalModel
     "农民自繁自用授权品种繁殖材料免经许可和付费。" "对应第29条第2项。" [.farmerSelfPropagation]
 @[legal_model] def art29Item2Mapping : LegalModel.EnumerationMapping art29Item2Scope :=
-  art29Item2Scope.mapSingle "农民自繁自用授权品种的繁殖材料"
+  art29Item2Scope.mapSingleExplicit "农民自繁自用授权品种的繁殖材料" [.farmerSelfPropagation]
 @[norm_projection] def art29Item2Projection : LegalModel.EnumerationProjection art29Item2Scope :=
   art29Item2Mapping.statement .exemption "农民"
     (decode := art29Item2Mapping.decodeExact "可以不经植物新品种权所有人许可，不向其支付使用费" "农民自繁自用授权品种的繁殖材料")
@@ -727,7 +732,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 31 "1" "从事种子进出口业务的种子生产经营许可证，由国务院农业农村、林业草原主管部门核发。").literalModel
     "种子进出口业务许可证由国务院农业农村、林业草原主管部门核发。" "对应第31条第1款前句。" [.ministryImportExportLicense]
 @[legal_model] def art31p1IssueMapping : LegalModel.EnumerationMapping art31p1IssueScope :=
-  art31p1IssueScope.mapSingle "从事种子进出口业务的种子生产经营许可证，由国务院农业农村、林业草原主管部门核发"
+  art31p1IssueScope.mapSingleExplicit "从事种子进出口业务的种子生产经营许可证，由国务院农业农村、林业草原主管部门核发" [.ministryImportExportLicense]
 @[norm_projection] def art31p1IssueProjection : LegalModel.EnumerationProjection art31p1IssueScope :=
   art31p1IssueMapping.statement .authority "国务院农业农村、林业草原主管部门"
     (decode := art31p1IssueMapping.decodeExact "核发从事种子进出口业务的种子生产经营许可证" "从事种子进出口业务的种子生产经营许可证，由国务院农业农村、林业草原主管部门核发")
@@ -738,7 +743,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 31 "1" "国务院农业农村、林业草原主管部门可以委托省、自治区、直辖市人民政府农业农村、林业草原主管部门接收申请材料。").literalModel
     "国务院主管部门可委托省级主管部门接收申请材料。" "对应第31条第1款后句。" [.ministryDelegateIntake]
 @[legal_model] def art31p1DelMapping : LegalModel.EnumerationMapping art31p1DelScope :=
-  art31p1DelScope.mapSingle "国务院农业农村、林业草原主管部门可以委托省、自治区、直辖市人民政府农业农村、林业草原主管部门接收申请材料"
+  art31p1DelScope.mapSingleExplicit "国务院农业农村、林业草原主管部门可以委托省、自治区、直辖市人民政府农业农村、林业草原主管部门接收申请材料" [.ministryDelegateIntake]
 @[norm_projection] def art31p1DelProjection : LegalModel.EnumerationProjection art31p1DelScope :=
   art31p1DelMapping.statement .authority "国务院农业农村、林业草原主管部门"
     (decode := art31p1DelMapping.decodeWrapped "国务院农业农村、林业草原主管部门")
@@ -748,7 +753,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 31 "2" "从事主要农作物杂交种子及其亲本种子、林木良种繁殖材料生产经营的，以及符合国务院农业农村主管部门规定条件的实行选育生产经营相结合的农作物种子企业的种子生产经营许可证，由省、自治区、直辖市人民政府农业农村、林业草原主管部门核发。").literalModel
     "主要农作物杂交及亲本种子、林木良种繁殖材料及育繁推一体化企业许可证由省级主管部门核发。" "对应第31条第2款。" [.provincialSpecialLicense]
 @[legal_model] def art31p2Mapping : LegalModel.EnumerationMapping art31p2Scope :=
-  art31p2Scope.mapSingle "从事主要农作物杂交种子及其亲本种子、林木良种繁殖材料生产经营的，以及符合国务院农业农村主管部门规定条件的实行选育生产经营相结合的农作物种子企业的种子生产经营许可证，由省、自治区、直辖市人民政府农业农村、林业草原主管部门核发"
+  art31p2Scope.mapSingleExplicit "从事主要农作物杂交种子及其亲本种子、林木良种繁殖材料生产经营的，以及符合国务院农业农村主管部门规定条件的实行选育生产经营相结合的农作物种子企业的种子生产经营许可证，由省、自治区、直辖市人民政府农业农村、林业草原主管部门核发"
+  [.provincialSpecialLicense]
 @[norm_projection] def art31p2Projection : LegalModel.EnumerationProjection art31p2Scope :=
   art31p2Mapping.statement .authority "省、自治区、直辖市人民政府农业农村、林业草原主管部门"
     (decode := art31p2Mapping.decodeExact "核发种子生产经营许可证" "从事主要农作物杂交种子及其亲本种子、林木良种繁殖材料生产经营的，以及符合国务院农业农村主管部门规定条件的实行选育生产经营相结合的农作物种子企业的种子生产经营许可证，由省、自治区、直辖市人民政府农业农村、林业草原主管部门核发")
@@ -759,7 +765,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 31 "3" "前两款规定以外的其他种子的生产经营许可证，由生产经营者所在地县级以上地方人民政府农业农村、林业草原主管部门核发。").literalModel
     "其余种子生产经营许可证由所在地县级以上地方主管部门核发。" "对应第31条第3款。" [.localGeneralLicense]
 @[legal_model] def art31p3Mapping : LegalModel.EnumerationMapping art31p3Scope :=
-  art31p3Scope.mapSingle "前两款规定以外的其他种子的生产经营许可证，由生产经营者所在地县级以上地方人民政府农业农村、林业草原主管部门核发"
+  art31p3Scope.mapSingleExplicit "前两款规定以外的其他种子的生产经营许可证，由生产经营者所在地县级以上地方人民政府农业农村、林业草原主管部门核发" [.localGeneralLicense]
 @[norm_projection] def art31p3Projection : LegalModel.EnumerationProjection art31p3Scope :=
   art31p3Mapping.statement .authority "县级以上地方人民政府农业农村、林业草原主管部门"
     (decode := art31p3Mapping.decodeExact "核发种子生产经营许可证" "前两款规定以外的其他种子的生产经营许可证，由生产经营者所在地县级以上地方人民政府农业农村、林业草原主管部门核发")
@@ -769,7 +775,7 @@ example :
 @[legal_model] def art31p4Scope : LegalModel (List Art31LicenseIssuingRule) :=
   productionOnly.withExpected [.nonMajorProductionExemption]
 @[legal_model] def art31p4Mapping : LegalModel.EnumerationMapping art31p4Scope :=
-  art31p4Scope.mapSingle "只从事非主要农作物种子和非主要林木种子生产的，不需要办理种子生产经营许可证"
+  art31p4Scope.mapSingleExplicit "只从事非主要农作物种子和非主要林木种子生产的，不需要办理种子生产经营许可证" [.nonMajorProductionExemption]
 @[norm_projection] def art31p4Projection : LegalModel.EnumerationProjection art31p4Scope :=
   art31p4Mapping.statement .exemption "只从事非主要农作物种子和非主要林木种子生产的单位和个人"
     (decode := art31p4Mapping.decodeWrapped "只从事非主要农作物种子和非主要林木种子生产的，")
@@ -788,7 +794,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 38 "1" "种子生产经营许可证的有效区域由发证机关在其管辖范围内确定。").literalModel
     "许可证有效区域由发证机关在其管辖范围内确定。" "对应第38条第1款第1句。" [.determineEffectiveArea]
 @[legal_model] def art38p1DetMapping : LegalModel.EnumerationMapping art38p1DetScope :=
-  art38p1DetScope.mapSingle "种子生产经营许可证的有效区域由发证机关在其管辖范围内确定"
+  art38p1DetScope.mapSingleExplicit "种子生产经营许可证的有效区域由发证机关在其管辖范围内确定" [.determineEffectiveArea]
 @[norm_projection] def art38p1DetProjection : LegalModel.EnumerationProjection art38p1DetScope :=
   art38p1DetMapping.statement .authority "发证机关"
     (decode := art38p1DetMapping.decodeExact "确定种子生产经营许可证的有效区域" "种子生产经营许可证的有效区域由发证机关在其管辖范围内确定")
@@ -798,7 +804,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 38 "1" "种子生产经营者在种子生产经营许可证载明的有效区域设立分支机构的，专门经营不再分装的包装种子的，或者受具有种子生产经营许可证的种子生产经营者以书面委托生产、代销其种子的，不需要办理种子生产经营许可证").literalModel
     "设立分支机构、专营不再分装包装种子或受持证者书面委托生产代销不需要办理许可证。" "对应第38条第1款第2句前段。" [.exemptFromLicense]
 @[legal_model] def art38p1ExMapping : LegalModel.EnumerationMapping art38p1ExScope :=
-  art38p1ExScope.mapSingle "种子生产经营者在种子生产经营许可证载明的有效区域设立分支机构的，专门经营不再分装的包装种子的，或者受具有种子生产经营许可证的种子生产经营者以书面委托生产、代销其种子的，不需要办理种子生产经营许可证"
+  art38p1ExScope.mapSingleExplicit "种子生产经营者在种子生产经营许可证载明的有效区域设立分支机构的，专门经营不再分装的包装种子的，或者受具有种子生产经营许可证的种子生产经营者以书面委托生产、代销其种子的，不需要办理种子生产经营许可证"
+  [.exemptFromLicense]
 @[norm_projection] def art38p1ExProjection : LegalModel.EnumerationProjection art38p1ExScope :=
   art38p1ExMapping.statement .exemption "种子生产经营者"
     (decode := art38p1ExMapping.decodeWrapped "种子生产经营者在种子生产经营许可证载明的有效区域设立分支机构的，专门经营不再分装的包装种子的，或者受具有种子生产经营许可证的种子生产经营者以书面委托生产、代销其种子的，")
@@ -808,7 +815,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 38 "1" "但应当向当地农业农村、林业草原主管部门备案。").literalModel
     "上述免证情形应当向当地农业农村、林业草原主管部门备案。" "对应第38条第1款第2句后段。" [.fileWithLocalAuthority]
 @[legal_model] def art38p1FileMapping : LegalModel.EnumerationMapping art38p1FileScope :=
-  art38p1FileScope.mapSingle "但应当向当地农业农村、林业草原主管部门备案"
+  art38p1FileScope.mapSingleExplicit "但应当向当地农业农村、林业草原主管部门备案" [.fileWithLocalAuthority]
 @[norm_projection] def art38p1FileProjection : LegalModel.EnumerationProjection art38p1FileScope :=
   art38p1FileMapping.statement .duty "种子生产经营者"
     (decode := art38p1FileMapping.decodeWrapped "但应当")
@@ -818,7 +825,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 38 "2" "实行选育生产经营相结合，符合国务院农业农村、林业草原主管部门规定条件的种子企业的生产经营许可证的有效区域为全国。").literalModel
     "符合条件的育繁推一体化种子企业许可证有效区域为全国。" "对应第38条第2款。" [.nationwideIntegratedArea]
 @[legal_model] def art38p2Mapping : LegalModel.EnumerationMapping art38p2Scope :=
-  art38p2Scope.mapSingle "实行选育生产经营相结合，符合国务院农业农村、林业草原主管部门规定条件的种子企业的生产经营许可证的有效区域为全国"
+  art38p2Scope.mapSingleExplicit "实行选育生产经营相结合，符合国务院农业农村、林业草原主管部门规定条件的种子企业的生产经营许可证的有效区域为全国" [.nationwideIntegratedArea]
 @[norm_projection] def art38p2Projection : LegalModel.EnumerationProjection art38p2Scope :=
   art38p2Mapping.statement .effect "实行选育生产经营相结合并符合国务院农业农村、林业草原主管部门规定条件的种子企业"
     (decode := art38p2Mapping.decodeWrapped "实行选育生产经营相结合，符合国务院农业农村、林业草原主管部门规定条件的种子企业的")
@@ -852,7 +859,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 45 "1" "种子使用者因种子质量问题或者因种子的标签和使用说明标注的内容不真实，遭受损失的，种子使用者可以向出售种子的经营者要求赔偿，也可以向种子生产者或者其他经营者要求赔偿。").literalModel
     "种子使用者因质量问题或标签说明不实受损可向销售者、生产者或其他经营者索赔。" "对应第45条第1句。" [.userClaimRight]
 @[legal_model] def art45ClaimMapping : LegalModel.EnumerationMapping art45ClaimScope :=
-  art45ClaimScope.mapSingle "种子使用者因种子质量问题或者因种子的标签和使用说明标注的内容不真实，遭受损失的，种子使用者可以向出售种子的经营者要求赔偿，也可以向种子生产者或者其他经营者要求赔偿"
+  art45ClaimScope.mapSingleExplicit "种子使用者因种子质量问题或者因种子的标签和使用说明标注的内容不真实，遭受损失的，种子使用者可以向出售种子的经营者要求赔偿，也可以向种子生产者或者其他经营者要求赔偿"
+  [.userClaimRight]
 @[norm_projection] def art45ClaimProjection : LegalModel.EnumerationProjection art45ClaimScope :=
   art45ClaimMapping.statement .right "种子使用者"
     (decode := art45ClaimMapping.decodeWrapped "种子使用者因种子质量问题或者因种子的标签和使用说明标注的内容不真实，遭受损失的，种子使用者可以")
@@ -863,7 +871,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 45 "1" "属于种子生产者或者其他经营者责任的，出售种子的经营者赔偿后，有权向种子生产者或者其他经营者追偿").literalModel
     "属生产者或其他经营者责任时销售者赔偿后有权追偿。" "对应第45条第3句前段。" [.sellerRecourseRight]
 @[legal_model] def art45SellerMapping : LegalModel.EnumerationMapping art45SellerScope :=
-  art45SellerScope.mapSingle "属于种子生产者或者其他经营者责任的，出售种子的经营者赔偿后，有权向种子生产者或者其他经营者追偿"
+  art45SellerScope.mapSingleExplicit "属于种子生产者或者其他经营者责任的，出售种子的经营者赔偿后，有权向种子生产者或者其他经营者追偿" [.sellerRecourseRight]
 @[norm_projection] def art45SellerProjection : LegalModel.EnumerationProjection art45SellerScope :=
   art45SellerMapping.statement .right "出售种子的经营者"
     (decode := art45SellerMapping.decodeWrapped "属于种子生产者或者其他经营者责任的，出售种子的经营者赔偿后，有权")
@@ -873,7 +881,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 45 "1" "属于出售种子的经营者责任的，种子生产者或者其他经营者赔偿后，有权向出售种子的经营者追偿。").literalModel
     "属销售者责任时生产者或其他经营者赔偿后有权追偿。" "对应第45条第3句后段。" [.producerRecourseRight]
 @[legal_model] def art45ProdMapping : LegalModel.EnumerationMapping art45ProdScope :=
-  art45ProdScope.mapSingle "属于出售种子的经营者责任的，种子生产者或者其他经营者赔偿后，有权向出售种子的经营者追偿"
+  art45ProdScope.mapSingleExplicit "属于出售种子的经营者责任的，种子生产者或者其他经营者赔偿后，有权向出售种子的经营者追偿" [.producerRecourseRight]
 @[norm_projection] def art45ProdProjection : LegalModel.EnumerationProjection art45ProdScope :=
   art45ProdMapping.statement .right "种子生产者或者其他经营者"
     (decode := art45ProdMapping.decodeWrapped "属于出售种子的经营者责任的，种子生产者或者其他经营者赔偿后，有权")
@@ -894,7 +902,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "1" "违反本法第二十八条规定，有侵犯植物新品种权行为的，由当事人协商解决，不愿协商或者协商不成的，植物新品种权所有人或者利害关系人可以请求县级以上人民政府农业农村、林业草原主管部门进行处理，也可以直接向人民法院提起诉讼。").literalModel
     "侵犯植物新品种权可协商、请求主管部门处理或直接向法院起诉。" "对应第72条第1款。" [.disputeResolutionChannels]
 @[legal_model] def art72p1Mapping : LegalModel.EnumerationMapping art72p1Scope :=
-  art72p1Scope.mapSingle "违反本法第二十八条规定，有侵犯植物新品种权行为的，由当事人协商解决，不愿协商或者协商不成的，植物新品种权所有人或者利害关系人可以请求县级以上人民政府农业农村、林业草原主管部门进行处理，也可以直接向人民法院提起诉讼"
+  art72p1Scope.mapSingleExplicit "违反本法第二十八条规定，有侵犯植物新品种权行为的，由当事人协商解决，不愿协商或者协商不成的，植物新品种权所有人或者利害关系人可以请求县级以上人民政府农业农村、林业草原主管部门进行处理，也可以直接向人民法院提起诉讼"
+  [.disputeResolutionChannels]
 @[norm_projection] def art72p1Projection : LegalModel.EnumerationProjection art72p1Scope :=
   art72p1Mapping.statement .procedure "当事人"
     (decode := art72p1Mapping.decodeWrapped "违反本法第二十八条规定，")
@@ -904,7 +913,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "2" "县级以上人民政府农业农村、林业草原主管部门，根据当事人自愿的原则，对侵犯植物新品种权所造成的损害赔偿可以进行调解。调解达成协议的，当事人应当履行；当事人不履行协议或者调解未达成协议的，植物新品种权所有人或者利害关系人可以依法向人民法院提起诉讼。").literalModel
     "主管部门可根据自愿原则调解侵权损害赔偿，不履行或未成可起诉。" "对应第72条第2款。" [.administrativeMediation]
 @[legal_model] def art72p2Mapping : LegalModel.EnumerationMapping art72p2Scope :=
-  art72p2Scope.mapSingle "县级以上人民政府农业农村、林业草原主管部门，根据当事人自愿的原则，对侵犯植物新品种权所造成的损害赔偿可以进行调解。调解达成协议的，当事人应当履行；当事人不履行协议或者调解未达成协议的，植物新品种权所有人或者利害关系人可以依法向人民法院提起诉讼"
+  art72p2Scope.mapSingleExplicit "县级以上人民政府农业农村、林业草原主管部门，根据当事人自愿的原则，对侵犯植物新品种权所造成的损害赔偿可以进行调解。调解达成协议的，当事人应当履行；当事人不履行协议或者调解未达成协议的，植物新品种权所有人或者利害关系人可以依法向人民法院提起诉讼"
+  [.administrativeMediation]
 @[norm_projection] def art72p2Projection : LegalModel.EnumerationProjection art72p2Scope :=
   art72p2Mapping.statement .procedure "县级以上人民政府农业农村、林业草原主管部门"
     (decode := art72p2Mapping.decodeWrapped "县级以上人民政府农业农村、林业草原主管部门，")
@@ -914,7 +924,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "3" "侵犯植物新品种权的赔偿数额按照权利人因被侵权所受到的实际损失确定；实际损失难以确定的，可以按照侵权人因侵权所获得的利益确定。权利人的损失或者侵权人获得的利益难以确定的，可以参照该植物新品种权许可使用费的倍数合理确定。故意侵犯植物新品种权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额。").literalModel
     "侵权赔偿依次按实际损失、侵权获利、许可使用费倍数确定，故意且情节严重一至五倍惩罚性赔偿。" "对应第72条第3款。" [.damagesAndPunitiveMethods]
 @[legal_model] def art72p3Mapping : LegalModel.EnumerationMapping art72p3Scope :=
-  art72p3Scope.mapSingle "侵犯植物新品种权的赔偿数额按照权利人因被侵权所受到的实际损失确定；实际损失难以确定的，可以按照侵权人因侵权所获得的利益确定。权利人的损失或者侵权人获得的利益难以确定的，可以参照该植物新品种权许可使用费的倍数合理确定。故意侵犯植物新品种权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额"
+  art72p3Scope.mapSingleExplicit "侵犯植物新品种权的赔偿数额按照权利人因被侵权所受到的实际损失确定；实际损失难以确定的，可以按照侵权人因侵权所获得的利益确定。权利人的损失或者侵权人获得的利益难以确定的，可以参照该植物新品种权许可使用费的倍数合理确定。故意侵犯植物新品种权，情节严重的，可以在按照上述方法确定数额的一倍以上五倍以下确定赔偿数额"
+  [.damagesAndPunitiveMethods]
 @[norm_projection] def art72p3Projection : LegalModel.EnumerationProjection art72p3Scope :=
   art72p3Mapping.statement .penalty "侵权人"
     (prerequisites := ["侵犯植物新品种权"])
@@ -923,7 +934,8 @@ example :
 @[legal_model] def art72p4Scope : LegalModel (List Art72PvpEnforcementRule) :=
   statutory.withExpected [.statutoryDamagesCap]
 @[legal_model] def art72p4Mapping : LegalModel.EnumerationMapping art72p4Scope :=
-  art72p4Scope.mapSingle "权利人的损失、侵权人获得的利益和植物新品种权许可使用费均难以确定的，人民法院可以根据植物新品种权的类型、侵权行为的性质和情节等因素，确定给予五百万元以下的赔偿"
+  art72p4Scope.mapSingleExplicit "权利人的损失、侵权人获得的利益和植物新品种权许可使用费均难以确定的，人民法院可以根据植物新品种权的类型、侵权行为的性质和情节等因素，确定给予五百万元以下的赔偿"
+  [.statutoryDamagesCap]
 @[norm_projection] def art72p4Projection : LegalModel.EnumerationProjection art72p4Scope :=
   art72p4Mapping.statement .penalty "人民法院"
     (prerequisites := ["权利人的损失、侵权人获得的利益和植物新品种权许可使用费均难以确定"])
@@ -933,7 +945,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "5" "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支。").literalModel
     "赔偿数额应当包括制止侵权合理开支。" "对应第72条第5款。" [.reasonableExpensesIncluded]
 @[legal_model] def art72p5Mapping : LegalModel.EnumerationMapping art72p5Scope :=
-  art72p5Scope.mapSingle "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支"
+  art72p5Scope.mapSingleExplicit "赔偿数额应当包括权利人为制止侵权行为所支付的合理开支" [.reasonableExpensesIncluded]
 @[norm_projection] def art72p5Projection : LegalModel.EnumerationProjection art72p5Scope :=
   art72p5Mapping.statement .penalty "侵权人"
 
@@ -941,7 +953,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "6" "县级以上人民政府农业农村、林业草原主管部门处理侵犯植物新品种权案件时，为了维护社会公共利益，责令侵权人停止侵权行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款。").literalModel
     "主管部门维护公共利益处理侵权案件的停止侵权、没收及分档罚款。" "对应第72条第6款。" [.publicInterestAdminPenalty]
 @[legal_model] def art72p6Mapping : LegalModel.EnumerationMapping art72p6Scope :=
-  art72p6Scope.mapSingle "县级以上人民政府农业农村、林业草原主管部门处理侵犯植物新品种权案件时，为了维护社会公共利益，责令侵权人停止侵权行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款"
+  art72p6Scope.mapSingleExplicit "县级以上人民政府农业农村、林业草原主管部门处理侵犯植物新品种权案件时，为了维护社会公共利益，责令侵权人停止侵权行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款"
+  [.publicInterestAdminPenalty]
 @[norm_projection] def art72p6Projection : LegalModel.EnumerationProjection art72p6Scope :=
   art72p6Mapping.statement .penalty "县级以上人民政府农业农村、林业草原主管部门"
     (decode := art72p6Mapping.decodeWrapped "县级以上人民政府农业农村、林业草原主管部门")
@@ -952,7 +965,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 72 "7" "假冒授权品种的，由县级以上人民政府农业农村、林业草原主管部门责令停止假冒行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款。").literalModel
     "假冒授权品种的停止假冒、没收及分档罚款处罚。" "对应第72条第7款。" [.counterfeitingAdminPenalty]
 @[legal_model] def art72p7Mapping : LegalModel.EnumerationMapping art72p7Scope :=
-  art72p7Scope.mapSingle "假冒授权品种的，由县级以上人民政府农业农村、林业草原主管部门责令停止假冒行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款"
+  art72p7Scope.mapSingleExplicit "假冒授权品种的，由县级以上人民政府农业农村、林业草原主管部门责令停止假冒行为，没收违法所得和种子；货值金额不足五万元的，并处一万元以上二十五万元以下罚款；货值金额五万元以上的，并处货值金额五倍以上十倍以下罚款"
+  [.counterfeitingAdminPenalty]
 @[norm_projection] def art72p7Projection : LegalModel.EnumerationProjection art72p7Scope :=
   art72p7Mapping.statement .penalty "县级以上人民政府农业农村、林业草原主管部门"
     (prerequisites := ["假冒授权品种"])
@@ -969,7 +983,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 90 "1" "本法下列用语的含义是：").literalModel
     "本法用语含义统领句（上游 N 截断第1至6项引文并触发旧版300字字段截断）。" "对应第90条第1款。" [.termsLead]
 @[legal_model] def art90p1Mapping : LegalModel.EnumerationMapping art90p1Scope :=
-  art90p1Scope.mapSingle "本法下列用语的含义是"
+  art90p1Scope.mapSingleExplicit "本法下列用语的含义是" [.termsLead]
 @[norm_projection] def art90p1Projection : LegalModel.EnumerationProjection art90p1Scope :=
   art90p1Mapping.statement .composition "本法"
     (decode := art90p1Mapping.decodeExact
@@ -980,7 +994,8 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 90 "2" "本法施行后新列入国家植物品种保护名录的植物的属或者种，从名录公布之日起一年内提出植物新品种权申请的，在境内销售、推广该品种种子未超过四年的，具备新颖性。").literalModel
     "新列入名录植物属种公布起一年内申请且境内销售推广未超四年具备新颖性。" "对应第90条第2款。" [.newlyListedFourYearNovelty]
 @[legal_model] def art90p2Mapping : LegalModel.EnumerationMapping art90p2Scope :=
-  art90p2Scope.mapSingle "本法施行后新列入国家植物品种保护名录的植物的属或者种，从名录公布之日起一年内提出植物新品种权申请的，在境内销售、推广该品种种子未超过四年的，具备新颖性"
+  art90p2Scope.mapSingleExplicit "本法施行后新列入国家植物品种保护名录的植物的属或者种，从名录公布之日起一年内提出植物新品种权申请的，在境内销售、推广该品种种子未超过四年的，具备新颖性"
+  [.newlyListedFourYearNovelty]
 @[norm_projection] def art90p2Projection : LegalModel.EnumerationProjection art90p2Scope :=
   art90p2Mapping.statement .composition "植物品种"
     (decode := art90p2Mapping.decodeStripped (dropSuf := "。"))
@@ -992,7 +1007,7 @@ example :
   (LawSource.SourceText.inEdition ⟨"cn_05_031", "2021-12-24"⟩ 90 "3" "除销售、推广行为丧失新颖性外，下列情形视为已丧失新颖性：").literalModel
     "视为已丧失新颖性情形统领句（上游 N 截断第7至12项引文）。" "对应第90条第3款。" [.deemedLossOfNoveltyLead]
 @[legal_model] def art90p3Mapping : LegalModel.EnumerationMapping art90p3Scope :=
-  art90p3Scope.mapSingle "除销售、推广行为丧失新颖性外，下列情形视为已丧失新颖性"
+  art90p3Scope.mapSingleExplicit "除销售、推广行为丧失新颖性外，下列情形视为已丧失新颖性" [.deemedLossOfNoveltyLead]
 @[norm_projection] def art90p3Projection : LegalModel.EnumerationProjection art90p3Scope :=
   art90p3Mapping.statement .composition "植物品种"
     (decode := art90p3Mapping.decodeExact

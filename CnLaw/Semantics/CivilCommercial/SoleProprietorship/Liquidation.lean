@@ -291,7 +291,7 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
     [.investor]
 
 @[legal_model] def art27p1SelfMapping : EnumerationMapping art27p1SelfScope :=
-  art27p1SelfScope.mapSingle "个人独资企业解散，由投资人自行清算"
+  art27p1SelfScope.mapSingleExplicit "个人独资企业解散，由投资人自行清算" [.investor]
 
 @[norm_projection] def art27p1SelfProjection : EnumerationProjection art27p1SelfScope :=
   art27p1SelfMapping.statement .procedure "投资人"
@@ -305,7 +305,7 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
     [.appointed]
 
 @[legal_model] def art27p1AppointedMapping : EnumerationMapping art27p1AppointedScope :=
-  art27p1AppointedScope.mapSingle "或者由债权人申请人民法院指定清算人进行清算"
+  art27p1AppointedScope.mapSingleExplicit "或者由债权人申请人民法院指定清算人进行清算" [.appointed]
 
 @[norm_projection] def art27p1AppointedProjection : EnumerationProjection art27p1AppointedScope :=
   art27p1AppointedMapping.statement .procedure "债权人"
@@ -320,7 +320,7 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
     [.bankruptcy]
 
 @[legal_model] def replyBankruptcyRouteMapping : EnumerationMapping replyBankruptcyRouteScope :=
-  replyBankruptcyRouteScope.mapSingle "参照适用企业破产法规定的破产清算程序进行清算"
+  replyBankruptcyRouteScope.mapSingleExplicit "参照适用企业破产法规定的破产清算程序进行清算" [.bankruptcy]
 
 /-- 第27条第2款前句：投资人清算前十五日内通知或公告义务。 -/
 @[legal_model, legal_non_action] inductive Art27NoticeDuty where
@@ -357,6 +357,12 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
     [("债权人应当在接到通知之日起三十日内", .received),
      ("未接到通知的应当在公告之日起六十日内，向投资人申报其债权", .publicationOnly)]
 
+theorem art27p2ServiceMapping_decode_pinned :
+    art27p2ServiceMapping.decode "债权人应当在接到通知之日起三十日内" = some [.received] ∧
+    art27p2ServiceMapping.decode "未接到通知的应当在公告之日起六十日内，向投资人申报其债权" = some [.publicationOnly] := by
+  simp [art27p2ServiceMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art27p2ServiceProjection : EnumerationProjection art27p2ServiceScope :=
   art27p2ServiceMapping.statement .duty "债权人"
     (decode := fun text => do
@@ -375,7 +381,7 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
     [.unverified]
 
 @[legal_model] def serviceUnverifiedMapping : EnumerationMapping serviceUnverifiedScope :=
-  serviceUnverifiedScope.mapSingle "接到通知"
+  serviceUnverifiedScope.mapSingleExplicit "接到通知" [.unverified]
 
 /-- 第29条：解散财产三顺位清偿（上游 N 截断子项，正文与三项全部映射）。 -/
 @[legal_model, legal_non_action] inductive Art29OrderItem where
@@ -402,6 +408,14 @@ example : afterClosure .bankruptcy true 100 71 = some 29 := by decide
      ("所欠职工工资和社会保险费用", .laborAndSocialSecurity),
      ("所欠税款", .taxesOwed),
      ("其他债务", .otherDebts)]
+
+theorem art29LeadMapping_decode_pinned :
+    art29LeadMapping.decode "个人独资企业解散的，财产应当按照下列顺序清偿" = some [.orderLead] ∧
+    art29LeadMapping.decode "所欠职工工资和社会保险费用" = some [.laborAndSocialSecurity] ∧
+    art29LeadMapping.decode "所欠税款" = some [.taxesOwed] ∧
+    art29LeadMapping.decode "其他债务" = some [.otherDebts] := by
+  simp [art29LeadMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art29LeadProjection : EnumerationProjection art29LeadScope :=
   art29LeadMapping.statement .procedure "个人独资企业"

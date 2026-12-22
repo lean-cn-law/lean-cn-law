@@ -270,7 +270,7 @@ example (s : FactStatus) :
     [.prohibitFakeOrInferiorSeeds]
 
 @[legal_model] def art48p1BanMapping : LegalModel.EnumerationMapping art48p1BanScope :=
-  art48p1BanScope.mapSingle "禁止生产经营假、劣种子"
+  art48p1BanScope.mapSingleExplicit "禁止生产经营假、劣种子" [.prohibitFakeOrInferiorSeeds]
 
 @[norm_projection] def art48p1BanProjection : LegalModel.EnumerationProjection art48p1BanScope :=
   art48p1BanMapping.statement .prohibition "任何单位和个人"
@@ -284,7 +284,8 @@ example (s : FactStatus) :
     [.enforceAgainstViolations]
 
 @[legal_model] def art48p1EnforceMapping : LegalModel.EnumerationMapping art48p1EnforceScope :=
-  art48p1EnforceScope.mapSingle "农业农村、林业草原主管部门和有关部门依法打击生产经营假、劣种子的违法行为，保护农民合法权益，维护公平竞争的市场秩序"
+  art48p1EnforceScope.mapSingleExplicit "农业农村、林业草原主管部门和有关部门依法打击生产经营假、劣种子的违法行为，保护农民合法权益，维护公平竞争的市场秩序"
+  [.enforceAgainstViolations]
 
 @[norm_projection] def art48p1EnforceProjection : LegalModel.EnumerationProjection art48p1EnforceScope :=
   art48p1EnforceMapping.statement .duty "农业农村、林业草原主管部门和有关部门"
@@ -297,7 +298,7 @@ example (s : FactStatus) :
     [.fakeSeedLead]
 
 @[legal_model] def art48p2LeadMapping : LegalModel.EnumerationMapping art48p2LeadScope :=
-  art48p2LeadScope.mapSingle "下列种子为假种子"
+  art48p2LeadScope.mapSingleExplicit "下列种子为假种子" [.fakeSeedLead]
 
 @[norm_projection] def art48p2LeadProjection : LegalModel.EnumerationProjection art48p2LeadScope :=
   art48p2LeadMapping.statement .composition "种子"
@@ -312,7 +313,7 @@ example (s : FactStatus) :
     [.inferiorSeedLead]
 
 @[legal_model] def art48p3LeadMapping : LegalModel.EnumerationMapping art48p3LeadScope :=
-  art48p3LeadScope.mapSingle "下列种子为劣种子"
+  art48p3LeadScope.mapSingleExplicit "下列种子为劣种子" [.inferiorSeedLead]
 
 @[norm_projection] def art48p3LeadProjection : LegalModel.EnumerationProjection art48p3LeadScope :=
   art48p3LeadMapping.statement .composition "种子"
@@ -365,7 +366,8 @@ example (s : FactStatus) :
     [.adminPenaltyAndRevocation]
 
 @[legal_model] def art74p1Mapping : LegalModel.EnumerationMapping art74p1Scope :=
-  art74p1Scope.mapSingle "违反本法第四十八条规定，生产经营假种子的，由县级以上人民政府农业农村、林业草原主管部门责令停止生产经营，没收违法所得和种子，吊销种子生产经营许可证；违法生产经营的货值金额不足二万元的，并处二万元以上二十万元以下罚款；货值金额二万元以上的，并处货值金额十倍以上二十倍以下罚款"
+  art74p1Scope.mapSingleExplicit "违反本法第四十八条规定，生产经营假种子的，由县级以上人民政府农业农村、林业草原主管部门责令停止生产经营，没收违法所得和种子，吊销种子生产经营许可证；违法生产经营的货值金额不足二万元的，并处二万元以上二十万元以下罚款；货值金额二万元以上的，并处货值金额十倍以上二十倍以下罚款"
+  [.adminPenaltyAndRevocation]
 
 @[norm_projection] def art74p1Projection : LegalModel.EnumerationProjection art74p1Scope :=
   art74p1Mapping.statement .penalty "县级以上人民政府农业农村、林业草原主管部门"
@@ -383,7 +385,8 @@ example (s : FactStatus) :
     [.fiveYearOfficeBar]
 
 @[legal_model] def art74p2Mapping : LegalModel.EnumerationMapping art74p2Scope :=
-  art74p2Scope.mapSingle "因生产经营假种子犯罪被判处有期徒刑以上刑罚的，种子企业或者其他单位的法定代表人、直接负责的主管人员自刑罚执行完毕之日起五年内不得担任种子企业的法定代表人、高级管理人员"
+  art74p2Scope.mapSingleExplicit "因生产经营假种子犯罪被判处有期徒刑以上刑罚的，种子企业或者其他单位的法定代表人、直接负责的主管人员自刑罚执行完毕之日起五年内不得担任种子企业的法定代表人、高级管理人员"
+  [.fiveYearOfficeBar]
 
 @[norm_projection] def art74p2Projection : LegalModel.EnumerationProjection art74p2Scope :=
   art74p2Mapping.statement .prohibition "种子企业或者其他单位的法定代表人、直接负责的主管人员"
@@ -405,7 +408,8 @@ example (s : FactStatus) :
     [.adminPenaltyAndConditionalRevocation]
 
 @[legal_model] def art75p1Mapping : LegalModel.EnumerationMapping art75p1Scope :=
-  art75p1Scope.mapSingle "违反本法第四十八条规定，生产经营劣种子的，由县级以上人民政府农业农村、林业草原主管部门责令停止生产经营，没收违法所得和种子；违法生产经营的货值金额不足二万元的，并处一万元以上十万元以下罚款；货值金额二万元以上的，并处货值金额五倍以上十倍以下罚款；情节严重的，吊销种子生产经营许可证"
+  art75p1Scope.mapSingleExplicit "违反本法第四十八条规定，生产经营劣种子的，由县级以上人民政府农业农村、林业草原主管部门责令停止生产经营，没收违法所得和种子；违法生产经营的货值金额不足二万元的，并处一万元以上十万元以下罚款；货值金额二万元以上的，并处货值金额五倍以上十倍以下罚款；情节严重的，吊销种子生产经营许可证"
+  [.adminPenaltyAndConditionalRevocation]
 
 @[norm_projection] def art75p1Projection : LegalModel.EnumerationProjection art75p1Scope :=
   art75p1Mapping.statement .penalty "县级以上人民政府农业农村、林业草原主管部门"
@@ -423,7 +427,8 @@ example (s : FactStatus) :
     [.fiveYearOfficeBar]
 
 @[legal_model] def art75p2Mapping : LegalModel.EnumerationMapping art75p2Scope :=
-  art75p2Scope.mapSingle "因生产经营劣种子犯罪被判处有期徒刑以上刑罚的，种子企业或者其他单位的法定代表人、直接负责的主管人员自刑罚执行完毕之日起五年内不得担任种子企业的法定代表人、高级管理人员"
+  art75p2Scope.mapSingleExplicit "因生产经营劣种子犯罪被判处有期徒刑以上刑罚的，种子企业或者其他单位的法定代表人、直接负责的主管人员自刑罚执行完毕之日起五年内不得担任种子企业的法定代表人、高级管理人员"
+  [.fiveYearOfficeBar]
 
 @[norm_projection] def art75p2Projection : LegalModel.EnumerationProjection art75p2Scope :=
   art75p2Mapping.statement .prohibition "种子企业或者其他单位的法定代表人、直接负责的主管人员"

@@ -195,7 +195,8 @@ def demoOutput : IO Unit := do
     [.jointLiabilityWithMerchant]
 
 @[legal_model] def art38p1Mapping : EnumerationMapping art38p1Scope :=
-  art38p1Scope.mapSingle "电子商务平台经营者知道或者应当知道平台内经营者销售的商品或者提供的服务不符合保障人身、财产安全的要求，或者有其他侵害消费者合法权益行为，未采取必要措施的，依法与该平台内经营者承担连带责任"
+  art38p1Scope.mapSingleExplicit "电子商务平台经营者知道或者应当知道平台内经营者销售的商品或者提供的服务不符合保障人身、财产安全的要求，或者有其他侵害消费者合法权益行为，未采取必要措施的，依法与该平台内经营者承担连带责任"
+  [.jointLiabilityWithMerchant]
 
 @[norm_projection] def art38p1Projection : EnumerationProjection art38p1Scope :=
   art38p1Mapping.statement .duty "电子商务平台经营者"
@@ -210,7 +211,8 @@ def demoOutput : IO Unit := do
     [.correspondingHealthLiability]
 
 @[legal_model] def art38p2Mapping : EnumerationMapping art38p2Scope :=
-  art38p2Scope.mapSingle "对关系消费者生命健康的商品或者服务，电子商务平台经营者对平台内经营者的资质资格未尽到审核义务，或者对消费者未尽到安全保障义务，造成消费者损害的，依法承担相应的责任"
+  art38p2Scope.mapSingleExplicit "对关系消费者生命健康的商品或者服务，电子商务平台经营者对平台内经营者的资质资格未尽到审核义务，或者对消费者未尽到安全保障义务，造成消费者损害的，依法承担相应的责任"
+  [.correspondingHealthLiability]
 
 @[norm_projection] def art38p2Projection : EnumerationProjection art38p2Scope :=
   art38p2Mapping.statement .duty "电子商务平台经营者"

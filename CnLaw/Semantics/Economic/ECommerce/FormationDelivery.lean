@@ -251,7 +251,7 @@ theorem agreement_vs_receipt (a t : Nat) :
     [.orderFormationDefault]
 
 @[legal_model] def art49p1DefaultMapping : LegalModel.EnumerationMapping art49p1DefaultScope :=
-  art49p1DefaultScope.mapSingle "电子商务经营者发布的商品或者服务信息符合要约条件的，用户选择该商品或者服务并提交订单成功，合同成立"
+  art49p1DefaultScope.mapSingleExplicit "电子商务经营者发布的商品或者服务信息符合要约条件的，用户选择该商品或者服务并提交订单成功，合同成立" [.orderFormationDefault]
 
 @[norm_projection] def art49p1DefaultProjection : LegalModel.EnumerationProjection art49p1DefaultScope :=
   art49p1DefaultMapping.statement .composition "电子商务经营者与用户"
@@ -269,7 +269,7 @@ theorem agreement_vs_receipt (a t : Nat) :
     [.alternativeAgreementPermission]
 
 @[legal_model] def art49p1AgreeMapping : LegalModel.EnumerationMapping art49p1AgreeScope :=
-  art49p1AgreeScope.mapSingle "当事人另有约定的，从其约定"
+  art49p1AgreeScope.mapSingleExplicit "当事人另有约定的，从其约定" [.alternativeAgreementPermission]
 
 @[norm_projection] def art49p1AgreeProjection : LegalModel.EnumerationProjection art49p1AgreeScope :=
   art49p1AgreeMapping.statement .permission "当事人"
@@ -285,7 +285,7 @@ theorem agreement_vs_receipt (a t : Nat) :
     [.noPostPaymentNonFormationClause]
 
 @[legal_model] def art49p2BanMapping : LegalModel.EnumerationMapping art49p2BanScope :=
-  art49p2BanScope.mapSingle "电子商务经营者不得以格式条款等方式约定消费者支付价款后合同不成立"
+  art49p2BanScope.mapSingleExplicit "电子商务经营者不得以格式条款等方式约定消费者支付价款后合同不成立" [.noPostPaymentNonFormationClause]
 
 @[norm_projection] def art49p2BanProjection : LegalModel.EnumerationProjection art49p2BanScope :=
   art49p2BanMapping.statement .prohibition "电子商务经营者"
@@ -299,7 +299,7 @@ theorem agreement_vs_receipt (a t : Nat) :
     [.invalidClauseEffect]
 
 @[legal_model] def art49p2EffectMapping : LegalModel.EnumerationMapping art49p2EffectScope :=
-  art49p2EffectScope.mapSingle "格式条款等含有该内容的，其内容无效"
+  art49p2EffectScope.mapSingleExplicit "格式条款等含有该内容的，其内容无效" [.invalidClauseEffect]
 
 @[norm_projection] def art49p2EffectProjection : LegalModel.EnumerationProjection art49p2EffectScope :=
   art49p2EffectMapping.statement .effect "格式条款等"
@@ -319,7 +319,8 @@ theorem agreement_vs_receipt (a t : Nat) :
   expressRule.withExpected [.expressAndServiceTiming]
 
 @[legal_model] def art51p1Mapping : LegalModel.EnumerationMapping art51p1Scope :=
-  art51p1Scope.mapSingle "合同标的为交付商品并采用快递物流方式交付的，收货人签收时间为交付时间。合同标的为提供服务的，生成的电子凭证或者实物凭证中载明的时间为交付时间；前述凭证没有载明时间或者载明时间与实际提供服务时间不一致的，实际提供服务的时间为交付时间"
+  art51p1Scope.mapSingleExplicit "合同标的为交付商品并采用快递物流方式交付的，收货人签收时间为交付时间。合同标的为提供服务的，生成的电子凭证或者实物凭证中载明的时间为交付时间；前述凭证没有载明时间或者载明时间与实际提供服务时间不一致的，实际提供服务的时间为交付时间"
+  [.expressAndServiceTiming]
 
 @[norm_projection] def art51p1Projection : LegalModel.EnumerationProjection art51p1Scope :=
   art51p1Mapping.statement .composition "收货人、合同当事人"
@@ -332,7 +333,7 @@ theorem agreement_vs_receipt (a t : Nat) :
   onlineRule.withExpected [.onlineTransmissionTiming]
 
 @[legal_model] def art51p2Mapping : LegalModel.EnumerationMapping art51p2Scope :=
-  art51p2Scope.mapSingle "合同标的为采用在线传输方式交付的，合同标的进入对方当事人指定的特定系统并且能够检索识别的时间为交付时间"
+  art51p2Scope.mapSingleExplicit "合同标的为采用在线传输方式交付的，合同标的进入对方当事人指定的特定系统并且能够检索识别的时间为交付时间" [.onlineTransmissionTiming]
 
 @[norm_projection] def art51p2Projection : LegalModel.EnumerationProjection art51p2Scope :=
   art51p2Mapping.statement .composition "合同当事人"
@@ -343,7 +344,7 @@ theorem agreement_vs_receipt (a t : Nat) :
   agreementRule.withExpected [.alternativeDeliveryAgreement]
 
 @[legal_model] def art51p3Mapping : LegalModel.EnumerationMapping art51p3Scope :=
-  art51p3Scope.mapSingle "合同当事人对交付方式、交付时间另有约定的，从其约定"
+  art51p3Scope.mapSingleExplicit "合同当事人对交付方式、交付时间另有约定的，从其约定" [.alternativeDeliveryAgreement]
 
 @[norm_projection] def art51p3Projection : LegalModel.EnumerationProjection art51p3Scope :=
   art51p3Mapping.statement .permission "合同当事人"

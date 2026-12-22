@@ -209,7 +209,8 @@ example :
     [.rightToNotifyPlatform]
 
 @[legal_model] def art42p1RightMapping : LegalModel.EnumerationMapping art42p1RightScope :=
-  art42p1RightScope.mapSingle "知识产权权利人认为其知识产权受到侵害的，有权通知电子商务平台经营者采取删除、屏蔽、断开链接、终止交易和服务等必要措施"
+  art42p1RightScope.mapSingleExplicit "知识产权权利人认为其知识产权受到侵害的，有权通知电子商务平台经营者采取删除、屏蔽、断开链接、终止交易和服务等必要措施"
+  [.rightToNotifyPlatform]
 
 @[norm_projection] def art42p1RightProjection : LegalModel.EnumerationProjection art42p1RightScope :=
   art42p1RightMapping.statement .right "知识产权权利人"
@@ -223,7 +224,7 @@ example :
     [.preliminaryEvidenceDuty]
 
 @[legal_model] def art42p1EvidenceMapping : LegalModel.EnumerationMapping art42p1EvidenceScope :=
-  art42p1EvidenceScope.mapSingle "通知应当包括构成侵权的初步证据"
+  art42p1EvidenceScope.mapSingleExplicit "通知应当包括构成侵权的初步证据" [.preliminaryEvidenceDuty]
 
 @[norm_projection] def art42p1EvidenceProjection : LegalModel.EnumerationProjection art42p1EvidenceScope :=
   art42p1EvidenceMapping.statement .duty "知识产权权利人"
@@ -236,7 +237,7 @@ example :
     [.timelyMeasuresAndForwarding]
 
 @[legal_model] def art42p2ActionMapping : LegalModel.EnumerationMapping art42p2ActionScope :=
-  art42p2ActionScope.mapSingle "电子商务平台经营者接到通知后，应当及时采取必要措施，并将该通知转送平台内经营者"
+  art42p2ActionScope.mapSingleExplicit "电子商务平台经营者接到通知后，应当及时采取必要措施，并将该通知转送平台内经营者" [.timelyMeasuresAndForwarding]
 
 @[norm_projection] def art42p2ActionProjection : LegalModel.EnumerationProjection art42p2ActionScope :=
   art42p2ActionMapping.statement .duty "电子商务平台经营者"
@@ -252,7 +253,7 @@ example :
     [.jointLiabilityForExpansion]
 
 @[legal_model] def art42p2JointMapping : LegalModel.EnumerationMapping art42p2JointScope :=
-  art42p2JointScope.mapSingle "未及时采取必要措施的，对损害的扩大部分与平台内经营者承担连带责任"
+  art42p2JointScope.mapSingleExplicit "未及时采取必要措施的，对损害的扩大部分与平台内经营者承担连带责任" [.jointLiabilityForExpansion]
 
 @[norm_projection] def art42p2JointProjection : LegalModel.EnumerationProjection art42p2JointScope :=
   art42p2JointMapping.statement .duty "电子商务平台经营者"
@@ -267,7 +268,7 @@ example :
     [.erroneousNoticeCivilLiability]
 
 @[legal_model] def art42p3ErrorMapping : LegalModel.EnumerationMapping art42p3ErrorScope :=
-  art42p3ErrorScope.mapSingle "因通知错误造成平台内经营者损害的，依法承担民事责任"
+  art42p3ErrorScope.mapSingleExplicit "因通知错误造成平台内经营者损害的，依法承担民事责任" [.erroneousNoticeCivilLiability]
 
 @[norm_projection] def art42p3ErrorProjection : LegalModel.EnumerationProjection art42p3ErrorScope :=
   art42p3ErrorMapping.statement .duty "发出通知的知识产权权利人"
@@ -282,7 +283,7 @@ example :
     [.maliciousNoticeDoubleLiability]
 
 @[legal_model] def art42p3MaliceMapping : LegalModel.EnumerationMapping art42p3MaliceScope :=
-  art42p3MaliceScope.mapSingle "恶意发出错误通知，造成平台内经营者损失的，加倍承担赔偿责任"
+  art42p3MaliceScope.mapSingleExplicit "恶意发出错误通知，造成平台内经营者损失的，加倍承担赔偿责任" [.maliciousNoticeDoubleLiability]
 
 @[norm_projection] def art42p3MaliceProjection : LegalModel.EnumerationProjection art42p3MaliceScope :=
   art42p3MaliceMapping.statement .penalty "恶意发出错误通知的知识产权权利人"
@@ -304,7 +305,8 @@ example :
     [.takeNecessaryMeasures]
 
 @[legal_model] def art45MeasuresMapping : LegalModel.EnumerationMapping art45MeasuresScope :=
-  art45MeasuresScope.mapSingle "电子商务平台经营者知道或者应当知道平台内经营者侵犯知识产权的，应当采取删除、屏蔽、断开链接、终止交易和服务等必要措施"
+  art45MeasuresScope.mapSingleExplicit "电子商务平台经营者知道或者应当知道平台内经营者侵犯知识产权的，应当采取删除、屏蔽、断开链接、终止交易和服务等必要措施"
+  [.takeNecessaryMeasures]
 
 @[norm_projection] def art45MeasuresProjection : LegalModel.EnumerationProjection art45MeasuresScope :=
   art45MeasuresMapping.statement .duty "电子商务平台经营者"
@@ -318,7 +320,7 @@ example :
     [.jointLiabilityWithInfringer]
 
 @[legal_model] def art45JointMapping : LegalModel.EnumerationMapping art45JointScope :=
-  art45JointScope.mapSingle "未采取必要措施的，与侵权人承担连带责任"
+  art45JointScope.mapSingleExplicit "未采取必要措施的，与侵权人承担连带责任" [.jointLiabilityWithInfringer]
 
 @[norm_projection] def art45JointProjection : LegalModel.EnumerationProjection art45JointScope :=
   art45JointMapping.statement .duty "电子商务平台经营者"

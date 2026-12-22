@@ -283,6 +283,15 @@ theorem unknown_calendar (s e : Ymd) (c : Option (Nat × Nat)) (p : HolidayPolic
      ("被依法吊销营业执照", .licenseRevoked),
      ("法律、行政法规规定的其他情形", .otherStatutoryGrounds)]
 
+theorem art26Mapping_decode_pinned :
+    art26Mapping.decode "个人独资企业有下列情形之一时，应当解散" = some [.dissolutionDutyLead] ∧
+    art26Mapping.decode "投资人决定解散" = some [.investorDecision] ∧
+    art26Mapping.decode "投资人死亡或者被宣告死亡，无继承人或者继承人决定放弃继承" = some [.deathWithoutHeirOrWaiver] ∧
+    art26Mapping.decode "被依法吊销营业执照" = some [.licenseRevoked] ∧
+    art26Mapping.decode "法律、行政法规规定的其他情形" = some [.otherStatutoryGrounds] := by
+  simp [art26Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art26Projection : LegalModel.EnumerationProjection art26Scope :=
   art26Mapping.statement .duty "个人独资企业"
     (decode := fun text => do
@@ -327,7 +336,7 @@ theorem unknown_calendar (s e : Ymd) (c : Option (Nat × Nat)) (p : HolidayPolic
     [.noUnrelatedBusiness]
 
 @[legal_model] def art30BusinessMapping : LegalModel.EnumerationMapping art30BusinessScope :=
-  art30BusinessScope.mapSingle "清算期间，个人独资企业不得开展与清算目的无关的经营活动"
+  art30BusinessScope.mapSingleExplicit "清算期间，个人独资企业不得开展与清算目的无关的经营活动" [.noUnrelatedBusiness]
 
 @[norm_projection] def art30BusinessProjection : LegalModel.EnumerationProjection art30BusinessScope :=
   art30BusinessMapping.statement .prohibition "个人独资企业"
@@ -341,7 +350,7 @@ theorem unknown_calendar (s e : Ymd) (c : Option (Nat × Nat)) (p : HolidayPolic
     [.noTransferOrConcealmentBeforePayment]
 
 @[legal_model] def art30AssetMapping : LegalModel.EnumerationMapping art30AssetScope :=
-  art30AssetScope.mapSingle "在按前条规定清偿债务前，投资人不得转移、隐匿财产"
+  art30AssetScope.mapSingleExplicit "在按前条规定清偿债务前，投资人不得转移、隐匿财产" [.noTransferOrConcealmentBeforePayment]
 
 @[norm_projection] def art30AssetProjection : LegalModel.EnumerationProjection art30AssetScope :=
   art30AssetMapping.statement .prohibition "投资人"

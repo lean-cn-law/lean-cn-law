@@ -164,7 +164,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
     [.selfOrDelegatedManagement]
 
 @[legal_model] def art19p1Mapping : LegalModel.EnumerationMapping art19p1Scope :=
-  art19p1Scope.mapSingle "个人独资企业投资人可以自行管理企业事务，也可以委托或者聘用其他具有民事行为能力的人负责企业的事务管理"
+  art19p1Scope.mapSingleExplicit "个人独资企业投资人可以自行管理企业事务，也可以委托或者聘用其他具有民事行为能力的人负责企业的事务管理" [.selfOrDelegatedManagement]
 
 @[norm_projection] def art19p1Projection : LegalModel.EnumerationProjection art19p1Scope :=
   art19p1Mapping.statement .permission "个人独资企业投资人"
@@ -174,7 +174,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
   writingRule.withExpected [.writtenContractDuty]
 
 @[legal_model] def art19p2Mapping : LegalModel.EnumerationMapping art19p2Scope :=
-  art19p2Scope.mapSingle "投资人委托或者聘用他人管理个人独资企业事务，应当与受托人或者被聘用的人签订书面合同，明确委托的具体内容和授予的权利范围"
+  art19p2Scope.mapSingleExplicit "投资人委托或者聘用他人管理个人独资企业事务，应当与受托人或者被聘用的人签订书面合同，明确委托的具体内容和授予的权利范围" [.writtenContractDuty]
 
 @[norm_projection] def art19p2Projection : LegalModel.EnumerationProjection art19p2Scope :=
   art19p2Mapping.statement .duty "投资人"
@@ -189,7 +189,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
     [.goodFaithDiligenceDuty]
 
 @[legal_model] def art19p3Mapping : LegalModel.EnumerationMapping art19p3Scope :=
-  art19p3Scope.mapSingle "受托人或者被聘用的人员应当履行诚信、勤勉义务，按照与投资人签订的合同负责个人独资企业的事务管理"
+  art19p3Scope.mapSingleExplicit "受托人或者被聘用的人员应当履行诚信、勤勉义务，按照与投资人签订的合同负责个人独资企业的事务管理" [.goodFaithDiligenceDuty]
 
 @[norm_projection] def art19p3Projection : LegalModel.EnumerationProjection art19p3Scope :=
   art19p3Mapping.statement .duty "受托人或者被聘用的人员"
@@ -199,7 +199,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
   shieldRule.withExpected [.restrictionNotAgainstGoodFaithThirdParty]
 
 @[legal_model] def art19p4Mapping : LegalModel.EnumerationMapping art19p4Scope :=
-  art19p4Scope.mapSingle "投资人对受托人或者被聘用的人员职权的限制，不得对抗善意第三人"
+  art19p4Scope.mapSingleExplicit "投资人对受托人或者被聘用的人员职权的限制，不得对抗善意第三人" [.restrictionNotAgainstGoodFaithThirdParty]
 
 @[norm_projection] def art19p4Projection : LegalModel.EnumerationProjection art19p4Scope :=
   art19p4Mapping.statement .prohibition "投资人"
@@ -229,7 +229,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
     [.introProhibitionLead]
 
 @[legal_model] def art20IntroMapping : LegalModel.EnumerationMapping art20IntroScope :=
-  art20IntroScope.mapSingle "投资人委托或者聘用的管理个人独资企业事务的人员不得有下列行为"
+  art20IntroScope.mapSingleExplicit "投资人委托或者聘用的管理个人独资企业事务的人员不得有下列行为" [.introProhibitionLead]
 
 @[norm_projection] def art20IntroProjection : LegalModel.EnumerationProjection art20IntroScope :=
   art20IntroMapping.intro .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员" "不得有下列行为："
@@ -238,7 +238,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item1Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.1" "（一）利用职务上的便利，索取或者收受贿赂；").literalModel "第20条第1项禁止索贿受贿。" "对应第20条第1项。" [.bribery]
 @[legal_model] def art20Item1Mapping : LegalModel.EnumerationMapping art20Item1Scope :=
-  art20Item1Scope.mapSingle "利用职务上的便利，索取或者收受贿赂"
+  art20Item1Scope.mapSingleExplicit "利用职务上的便利，索取或者收受贿赂" [.bribery]
 @[norm_projection] def art20Item1Projection : LegalModel.EnumerationProjection art20Item1Scope :=
   art20Item1Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item1Mapping.decodeExact "不得利用职务上的便利索取或者收受贿赂" "利用职务上的便利，索取或者收受贿赂")
@@ -246,7 +246,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item2Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.2" "（二）利用职务或者工作上的便利侵占企业财产；").literalModel "第20条第2项禁止侵占企业财产。" "对应第20条第2项。" [.embezzlement]
 @[legal_model] def art20Item2Mapping : LegalModel.EnumerationMapping art20Item2Scope :=
-  art20Item2Scope.mapSingle "利用职务或者工作上的便利侵占企业财产"
+  art20Item2Scope.mapSingleExplicit "利用职务或者工作上的便利侵占企业财产" [.embezzlement]
 @[norm_projection] def art20Item2Projection : LegalModel.EnumerationProjection art20Item2Scope :=
   art20Item2Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item2Mapping.decodeStripped (dropPre := "不得"))
@@ -254,7 +254,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item3Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.3" "（三）挪用企业的资金归个人使用或者借贷给他人；").literalModel "第20条第3项禁止挪用企业资金。" "对应第20条第3项。" [.misappropriationOfFunds]
 @[legal_model] def art20Item3Mapping : LegalModel.EnumerationMapping art20Item3Scope :=
-  art20Item3Scope.mapSingle "挪用企业的资金归个人使用或者借贷给他人"
+  art20Item3Scope.mapSingleExplicit "挪用企业的资金归个人使用或者借贷给他人" [.misappropriationOfFunds]
 @[norm_projection] def art20Item3Projection : LegalModel.EnumerationProjection art20Item3Scope :=
   art20Item3Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item3Mapping.decodeStripped (dropPre := "不得"))
@@ -262,7 +262,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item4Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.4" "（四）擅自将企业资金以个人名义或者以他人名义开立帐户储存；").literalModel "第20条第4项禁止擅自以个人或他人名义开户存企业资金。" "对应第20条第4项。" [.unauthorizedAccount]
 @[legal_model] def art20Item4Mapping : LegalModel.EnumerationMapping art20Item4Scope :=
-  art20Item4Scope.mapSingle "擅自将企业资金以个人名义或者以他人名义开立帐户储存"
+  art20Item4Scope.mapSingleExplicit "擅自将企业资金以个人名义或者以他人名义开立帐户储存" [.unauthorizedAccount]
 @[norm_projection] def art20Item4Projection : LegalModel.EnumerationProjection art20Item4Scope :=
   art20Item4Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item4Mapping.decodeStripped (dropPre := "不得"))
@@ -270,7 +270,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item5Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.5" "（五）擅自以企业财产提供担保；").literalModel "第20条第5项禁止擅自以企业财产提供担保。" "对应第20条第5项。" [.unauthorizedGuarantee]
 @[legal_model] def art20Item5Mapping : LegalModel.EnumerationMapping art20Item5Scope :=
-  art20Item5Scope.mapSingle "擅自以企业财产提供担保"
+  art20Item5Scope.mapSingleExplicit "擅自以企业财产提供担保" [.unauthorizedGuarantee]
 @[norm_projection] def art20Item5Projection : LegalModel.EnumerationProjection art20Item5Scope :=
   art20Item5Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item5Mapping.decodeStripped (dropPre := "不得"))
@@ -278,7 +278,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item6Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.6" "（六）未经投资人同意，从事与本企业相竞争的业务；").literalModel "第20条第6项禁止未经投资人同意从事竞争业务。" "对应第20条第6项。" [.competingBusiness]
 @[legal_model] def art20Item6Mapping : LegalModel.EnumerationMapping art20Item6Scope :=
-  art20Item6Scope.mapSingle "未经投资人同意，从事与本企业相竞争的业务"
+  art20Item6Scope.mapSingleExplicit "未经投资人同意，从事与本企业相竞争的业务" [.competingBusiness]
 @[norm_projection] def art20Item6Projection : LegalModel.EnumerationProjection art20Item6Scope :=
   art20Item6Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item6Mapping.decodeStripped (dropPre := "不得") (rePre := "未经投资人同意，"))
@@ -287,7 +287,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item7Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.7" "（七）未经投资人同意，同本企业订立合同或者进行交易；").literalModel "第20条第7项禁止未经投资人同意同本企业订约或交易。" "对应第20条第7项。" [.selfDealing]
 @[legal_model] def art20Item7Mapping : LegalModel.EnumerationMapping art20Item7Scope :=
-  art20Item7Scope.mapSingle "未经投资人同意，同本企业订立合同或者进行交易"
+  art20Item7Scope.mapSingleExplicit "未经投资人同意，同本企业订立合同或者进行交易" [.selfDealing]
 @[norm_projection] def art20Item7Projection : LegalModel.EnumerationProjection art20Item7Scope :=
   art20Item7Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item7Mapping.decodeStripped (dropPre := "不得") (rePre := "未经投资人同意，"))
@@ -296,7 +296,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item8Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.8" "（八）未经投资人同意，擅自将企业商标或者其他知识产权转让给他人使用；").literalModel "第20条第8项禁止未经投资人同意擅自转让商标或其他知识产权。" "对应第20条第8项。" [.unauthorizedIpTransfer]
 @[legal_model] def art20Item8Mapping : LegalModel.EnumerationMapping art20Item8Scope :=
-  art20Item8Scope.mapSingle "未经投资人同意，擅自将企业商标或者其他知识产权转让给他人使用"
+  art20Item8Scope.mapSingleExplicit "未经投资人同意，擅自将企业商标或者其他知识产权转让给他人使用" [.unauthorizedIpTransfer]
 @[norm_projection] def art20Item8Projection : LegalModel.EnumerationProjection art20Item8Scope :=
   art20Item8Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item8Mapping.decodeStripped (dropPre := "不得") (rePre := "未经投资人同意，"))
@@ -305,7 +305,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item9Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.9" "（九）泄露本企业的商业秘密；").literalModel "第20条第9项禁止泄露商业秘密。" "对应第20条第9项。" [.tradeSecretDisclosure]
 @[legal_model] def art20Item9Mapping : LegalModel.EnumerationMapping art20Item9Scope :=
-  art20Item9Scope.mapSingle "泄露本企业的商业秘密"
+  art20Item9Scope.mapSingleExplicit "泄露本企业的商业秘密" [.tradeSecretDisclosure]
 @[norm_projection] def art20Item9Projection : LegalModel.EnumerationProjection art20Item9Scope :=
   art20Item9Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item9Mapping.decodeStripped (dropPre := "不得"))
@@ -313,7 +313,7 @@ theorem violation_alone_insufficient (c u cause : FactStatus) :
 @[legal_model] def art20Item10Scope : LegalModel (List Art20ProhibitedConduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 20 "1.10" "（十）法律、行政法规禁止的其他行为。").literalModel "第20条第10项法律行政法规禁止的其他行为兜底。" "对应第20条第10项。" [.otherProhibitedByLaw]
 @[legal_model] def art20Item10Mapping : LegalModel.EnumerationMapping art20Item10Scope :=
-  art20Item10Scope.mapSingle "法律、行政法规禁止的其他行为"
+  art20Item10Scope.mapSingleExplicit "法律、行政法规禁止的其他行为" [.otherProhibitedByLaw]
 @[norm_projection] def art20Item10Projection : LegalModel.EnumerationProjection art20Item10Scope :=
   art20Item10Mapping.statement .prohibition "投资人委托或者聘用的管理个人独资企业事务的人员"
     (decode := art20Item10Mapping.decodeStripped (dropPre := "不得有"))

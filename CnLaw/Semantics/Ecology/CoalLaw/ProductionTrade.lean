@@ -436,7 +436,8 @@ example :
 @[legal_model] def art18p1Scope : LegalModel (List Art18LandUseRule) :=
   land.withExpected [.lawfulLandUseAndCompensation]
 @[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Scope :=
-  art18p1Scope.mapSingle "煤矿建设使用土地，应当依照有关法律、行政法规的规定办理。征收土地的，应当依法支付土地补偿费和安置补偿费，做好迁移居民的安置工作"
+  art18p1Scope.mapSingleExplicit "煤矿建设使用土地，应当依照有关法律、行政法规的规定办理。征收土地的，应当依法支付土地补偿费和安置补偿费，做好迁移居民的安置工作"
+  [.lawfulLandUseAndCompensation]
 @[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Scope :=
   art18p1Mapping.statement .duty "煤矿建设单位"
     (decode := art18p1Mapping.decodeExact
@@ -448,7 +449,7 @@ example :
   (land.reading.source.atPosition 18 "2" "煤矿建设应当贯彻保护耕地、合理利用土地的原则。").literalModel
     "煤矿建设应当贯彻保护耕地、合理利用土地原则。" "对应第18条第2款。" [.protectFarmlandPrinciple]
 @[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Scope :=
-  art18p2Scope.mapSingle "煤矿建设应当贯彻保护耕地、合理利用土地的原则"
+  art18p2Scope.mapSingleExplicit "煤矿建设应当贯彻保护耕地、合理利用土地的原则" [.protectFarmlandPrinciple]
 @[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Scope :=
   art18p2Mapping.statement .duty "煤矿建设"
     (decode := art18p2Mapping.decodeWrapped "煤矿建设")
@@ -457,7 +458,7 @@ example :
   (land.reading.source.atPosition 18 "3" "地方人民政府对煤矿建设依法使用土地和迁移居民，应当给予支持和协助。").literalModel
     "地方人民政府对煤矿建设依法用地和迁移居民应当给予支持协助。" "对应第18条第3款。" [.localGovSupportAndAssist]
 @[legal_model] def art18p3Mapping : LegalModel.EnumerationMapping art18p3Scope :=
-  art18p3Scope.mapSingle "地方人民政府对煤矿建设依法使用土地和迁移居民，应当给予支持和协助"
+  art18p3Scope.mapSingleExplicit "地方人民政府对煤矿建设依法使用土地和迁移居民，应当给予支持和协助" [.localGovSupportAndAssist]
 @[norm_projection] def art18p3Projection : LegalModel.EnumerationProjection art18p3Scope :=
   art18p3Mapping.statement .duty "地方人民政府"
     (decode := art18p3Mapping.decodeWrapped "地方人民政府")
@@ -473,7 +474,7 @@ example :
     "煤矿投入生产前，煤矿企业应当依照有关安全生产的法律、行政法规的规定取得安全生产许可证。").literalModel
     "煤矿投产前煤矿企业应当依法取得安全生产许可证。" "对应第20条前句。" [.obtainSafetyLicenseBeforeProd]
 @[legal_model] def art20DutyMapping : LegalModel.EnumerationMapping art20DutyScope :=
-  art20DutyScope.mapSingle "煤矿投入生产前，煤矿企业应当依照有关安全生产的法律、行政法规的规定取得安全生产许可证"
+  art20DutyScope.mapSingleExplicit "煤矿投入生产前，煤矿企业应当依照有关安全生产的法律、行政法规的规定取得安全生产许可证" [.obtainSafetyLicenseBeforeProd]
 @[norm_projection] def art20DutyProjection : LegalModel.EnumerationProjection art20DutyScope :=
   art20DutyMapping.statement .duty "煤矿企业"
     (decode := art20DutyMapping.decodeWrapped "煤矿投入生产前，煤矿企业应当")
@@ -483,7 +484,7 @@ example :
   (production.reading.source.atPosition 20 "1" "未取得安全生产许可证的，不得从事煤炭生产。").literalModel
     "未取得安全生产许可证不得从事煤炭生产。" "对应第20条后句。" [.noCoalProductionWithoutLicense]
 @[legal_model] def art20BanMapping : LegalModel.EnumerationMapping art20BanScope :=
-  art20BanScope.mapSingle "未取得安全生产许可证的，不得从事煤炭生产"
+  art20BanScope.mapSingleExplicit "未取得安全生产许可证的，不得从事煤炭生产" [.noCoalProductionWithoutLicense]
 @[norm_projection] def art20BanProjection : LegalModel.EnumerationProjection art20BanScope :=
   art20BanMapping.statement .prohibition "煤矿企业"
     (decode := art20BanMapping.decodeWrapped "未取得安全生产许可证的，")
@@ -526,7 +527,7 @@ example :
   (posting.reading.source.atPosition 33 "1" "煤矿企业应当对职工进行安全生产教育、培训；").literalModel
     "煤矿企业应当对职工进行安全生产教育培训。" "对应第33条第1款前句。" [.enterpriseSafetyTrainingDuty]
 @[legal_model] def art33p1TrainMapping : LegalModel.EnumerationMapping art33p1TrainScope :=
-  art33p1TrainScope.mapSingle "煤矿企业应当对职工进行安全生产教育、培训"
+  art33p1TrainScope.mapSingleExplicit "煤矿企业应当对职工进行安全生产教育、培训" [.enterpriseSafetyTrainingDuty]
 @[norm_projection] def art33p1TrainProjection : LegalModel.EnumerationProjection art33p1TrainScope :=
   art33p1TrainMapping.statement .duty "煤矿企业"
     (decode := art33p1TrainMapping.decodeWrapped "煤矿企业应当")
@@ -535,7 +536,7 @@ example :
   (posting.reading.source.atPosition 33 "1" "未经安全生产教育、培训的，不得上岗作业。").literalModel
     "未经安全生产教育培训不得上岗作业。" "对应第33条第1款后句。" [.noPostWithoutTraining]
 @[legal_model] def art33p1BanMapping : LegalModel.EnumerationMapping art33p1BanScope :=
-  art33p1BanScope.mapSingle "未经安全生产教育、培训的，不得上岗作业"
+  art33p1BanScope.mapSingleExplicit "未经安全生产教育、培训的，不得上岗作业" [.noPostWithoutTraining]
 @[norm_projection] def art33p1BanProjection : LegalModel.EnumerationProjection art33p1BanScope :=
   art33p1BanMapping.statement .prohibition "未经安全生产教育、培训的职工"
     (decode := art33p1BanMapping.decodeWrapped "未经安全生产教育、培训的，")
@@ -546,7 +547,7 @@ example :
     "煤矿企业职工必须遵守有关安全生产的法律、法规、煤炭行业规章、规程和企业规章制度。").literalModel
     "煤矿企业职工必须遵守安全生产法律法规规章规程及企业制度。" "对应第33条第2款。" [.employeeComplianceDuty]
 @[legal_model] def art33p2Mapping : LegalModel.EnumerationMapping art33p2Scope :=
-  art33p2Scope.mapSingle "煤矿企业职工必须遵守有关安全生产的法律、法规、煤炭行业规章、规程和企业规章制度"
+  art33p2Scope.mapSingleExplicit "煤矿企业职工必须遵守有关安全生产的法律、法规、煤炭行业规章、规程和企业规章制度" [.employeeComplianceDuty]
 @[norm_projection] def art33p2Projection : LegalModel.EnumerationProjection art33p2Scope :=
   art33p2Mapping.statement .duty "煤矿企业职工"
     (decode := art33p2Mapping.decodeWrapped "煤矿企业职工必须")
@@ -561,7 +562,7 @@ example :
 @[legal_model] def art43p1StdScope : LegalModel (List Art43CoalQualityRule) :=
   quality.withExpected [.standardGradePriceMatch]
 @[legal_model] def art43p1StdMapping : LegalModel.EnumerationMapping art43p1StdScope :=
-  art43p1StdScope.mapSingle "煤矿企业和煤炭经营企业供应用户的煤炭质量应当符合国家标准或者行业标准，质级相符，质价相符"
+  art43p1StdScope.mapSingleExplicit "煤矿企业和煤炭经营企业供应用户的煤炭质量应当符合国家标准或者行业标准，质级相符，质价相符" [.standardGradePriceMatch]
 @[norm_projection] def art43p1StdProjection : LegalModel.EnumerationProjection art43p1StdScope :=
   art43p1StdMapping.statement .duty "煤矿企业和煤炭经营企业"
     (decode := art43p1StdMapping.decodeWrapped "煤矿企业和煤炭经营企业")
@@ -571,7 +572,7 @@ example :
     "用户对煤炭质量有特殊要求的，由供需双方在煤炭购销合同中约定。").literalModel
     "用户对煤炭质量有特殊要求的由供需双方在购销合同中约定。" "对应第43条第1款后句。" [.specialQualityContract]
 @[legal_model] def art43p1SpecMapping : LegalModel.EnumerationMapping art43p1SpecScope :=
-  art43p1SpecScope.mapSingle "用户对煤炭质量有特殊要求的，由供需双方在煤炭购销合同中约定"
+  art43p1SpecScope.mapSingleExplicit "用户对煤炭质量有特殊要求的，由供需双方在煤炭购销合同中约定" [.specialQualityContract]
 @[norm_projection] def art43p1SpecProjection : LegalModel.EnumerationProjection art43p1SpecScope :=
   art43p1SpecMapping.statement .permission "供需双方"
     (prerequisites := ["用户对煤炭质量有特殊要求"])
@@ -579,7 +580,7 @@ example :
 @[legal_model] def art43p2Scope : LegalModel (List Art43CoalQualityRule) :=
   prohibited.withExpected [.noAdulterationOrMisrepresentation]
 @[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Scope :=
-  art43p2Scope.mapSingle "煤矿企业和煤炭经营企业不得在煤炭中掺杂、掺假，以次充好"
+  art43p2Scope.mapSingleExplicit "煤矿企业和煤炭经营企业不得在煤炭中掺杂、掺假，以次充好" [.noAdulterationOrMisrepresentation]
 @[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Scope :=
   art43p2Mapping.statement .prohibition "煤矿企业和煤炭经营企业"
     (decode := art43p2Mapping.decodeWrapped "煤矿企业和煤炭经营企业")
@@ -607,7 +608,8 @@ example :
 @[legal_model] def art52p1Scope : LegalModel (List Art52MineAreaWorkRule) :=
   work.withExpected [.hazardousOperationApproval]
 @[legal_model] def art52p1Mapping : LegalModel.EnumerationMapping art52p1Scope :=
-  art52p1Scope.mapSingle "任何单位或者个人需要在煤矿采区范围内进行可能危及煤矿安全的作业时，应当经煤矿企业同意，报煤炭管理部门批准，并采取安全措施后，方可进行作业"
+  art52p1Scope.mapSingleExplicit "任何单位或者个人需要在煤矿采区范围内进行可能危及煤矿安全的作业时，应当经煤矿企业同意，报煤炭管理部门批准，并采取安全措施后，方可进行作业"
+  [.hazardousOperationApproval]
 @[norm_projection] def art52p1Projection : LegalModel.EnumerationProjection art52p1Scope :=
   art52p1Mapping.statement .procedure "任何单位或者个人"
     (decode := art52p1Mapping.decodeWrapped "任何单位或者个人需要在煤矿采区范围内进行可能危及煤矿安全的作业时，")
@@ -616,7 +618,7 @@ example :
 @[legal_model] def art52p2Scope : LegalModel (List Art52MineAreaWorkRule) :=
   construction.withExpected [.publicWorksPriorAgreement]
 @[legal_model] def art52p2Mapping : LegalModel.EnumerationMapping art52p2Scope :=
-  art52p2Scope.mapSingle "在煤矿矿区范围内需要建设公用工程或者其他工程的，有关单位应当事先与煤矿企业协商并达成协议后，方可施工"
+  art52p2Scope.mapSingleExplicit "在煤矿矿区范围内需要建设公用工程或者其他工程的，有关单位应当事先与煤矿企业协商并达成协议后，方可施工" [.publicWorksPriorAgreement]
 @[norm_projection] def art52p2Projection : LegalModel.EnumerationProjection art52p2Scope :=
   art52p2Mapping.statement .procedure "有关单位"
     (decode := art52p2Mapping.decodeWrapped "在煤矿矿区范围内需要建设公用工程或者其他工程的，有关单位")

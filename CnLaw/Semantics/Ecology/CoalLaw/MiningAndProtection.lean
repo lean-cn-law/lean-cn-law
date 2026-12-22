@@ -707,7 +707,7 @@ example :
   (art22p1.atPosition 22 "1" art22p1.quotation).literalModel
     "开采煤炭资源须符合规程、遵守合理开采顺序并达到规定回采率。" "对应第22条第1款。" [.complyMiningRulesAndRate]
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Scope :=
-  art22p1Scope.mapSingle "开采煤炭资源必须符合煤矿开采规程，遵守合理的开采顺序，达到规定的煤炭资源回采率"
+  art22p1Scope.mapSingleExplicit "开采煤炭资源必须符合煤矿开采规程，遵守合理的开采顺序，达到规定的煤炭资源回采率" [.complyMiningRulesAndRate]
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Scope :=
   art22p1Mapping.statement .duty "开采煤炭资源者"
     (decode := art22p1Mapping.decodeWrapped "开采煤炭资源")
@@ -716,7 +716,7 @@ example :
   (art22p2.atPosition 22 "2" art22p2.quotation).literalModel
     "煤炭资源回采率由国务院煤炭管理部门确定。" "对应第22条第2款。" [.determineRecoveryRate]
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Scope :=
-  art22p2Scope.mapSingle "煤炭资源回采率由国务院煤炭管理部门根据不同的资源和开采条件确定"
+  art22p2Scope.mapSingleExplicit "煤炭资源回采率由国务院煤炭管理部门根据不同的资源和开采条件确定" [.determineRecoveryRate]
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Scope :=
   art22p2Mapping.statement .authority "国务院煤炭管理部门"
     (decode := art22p2Mapping.decodeExact "根据不同的资源和开采条件确定煤炭资源回采率" "煤炭资源回采率由国务院煤炭管理部门根据不同的资源和开采条件确定")
@@ -725,7 +725,7 @@ example :
   (art22p1.atPosition 22 "3" "国家鼓励煤矿企业进行复采或者开采边角残煤和极薄煤。").literalModel
     "国家鼓励煤矿企业复采或开采边角残煤和极薄煤。" "对应第22条第3款。" [.encourageSecondaryMining]
 @[legal_model] def art22p3Mapping : LegalModel.EnumerationMapping art22p3Scope :=
-  art22p3Scope.mapSingle "国家鼓励煤矿企业进行复采或者开采边角残煤和极薄煤"
+  art22p3Scope.mapSingleExplicit "国家鼓励煤矿企业进行复采或者开采边角残煤和极薄煤" [.encourageSecondaryMining]
 @[norm_projection] def art22p3Projection : LegalModel.EnumerationProjection art22p3Scope :=
   art22p3Mapping.statement .purpose "国家"
     (decode := art22p3Mapping.decodeWrapped "国家")
@@ -740,7 +740,7 @@ example :
 @[legal_model] def art24p1DutyScope : LegalModel (List Art24MiningSafetyRule) :=
   art24Model.withExpected [.mineWithinApprovedScope]
 @[legal_model] def art24p1DutyMapping : LegalModel.EnumerationMapping art24p1DutyScope :=
-  art24p1DutyScope.mapSingle "煤炭生产应当依法在批准的开采范围内进行，不得超越批准的开采范围越界、越层开采"
+  art24p1DutyScope.mapSingleExplicit "煤炭生产应当依法在批准的开采范围内进行，不得超越批准的开采范围越界、越层开采" [.mineWithinApprovedScope]
 @[norm_projection] def art24p1DutyProjection : LegalModel.EnumerationProjection art24p1DutyScope :=
   art24p1DutyMapping.statement .duty "煤炭生产单位"
     (decode := art24p1DutyMapping.decodeExact "依法在批准的开采范围内进行" "煤炭生产应当依法在批准的开采范围内进行，不得超越批准的开采范围越界、越层开采")
@@ -749,7 +749,7 @@ example :
   (art24p1.atPosition 24 "1" "不得超越批准的开采范围越界、越层开采。").literalModel
     "不得超越批准开采范围越界越层开采。" "对应第24条第1款后段。" [.noCrossBoundaryOrSeam]
 @[legal_model] def art24p1BanMapping : LegalModel.EnumerationMapping art24p1BanScope :=
-  art24p1BanScope.mapSingle "不得超越批准的开采范围越界、越层开采"
+  art24p1BanScope.mapSingleExplicit "不得超越批准的开采范围越界、越层开采" [.noCrossBoundaryOrSeam]
 @[norm_projection] def art24p1BanProjection : LegalModel.EnumerationProjection art24p1BanScope :=
   art24p1BanMapping.statement .prohibition "煤炭生产单位"
 
@@ -757,7 +757,7 @@ example :
   (art24p2.atPosition 24 "2" art24p2.quotation).literalModel
     "采矿作业不得擅自开采保安煤柱或采用可能危及相邻煤矿安全的危险方法。" "对应第24条第2款。" [.noPillarOrDangerousMethod]
 @[legal_model] def art24p2Mapping : LegalModel.EnumerationMapping art24p2Scope :=
-  art24p2Scope.mapSingle "采矿作业不得擅自开采保安煤柱，不得采用可能危及相邻煤矿生产安全的决水、爆破、贯通巷道等危险方法"
+  art24p2Scope.mapSingleExplicit "采矿作业不得擅自开采保安煤柱，不得采用可能危及相邻煤矿生产安全的决水、爆破、贯通巷道等危险方法" [.noPillarOrDangerousMethod]
 @[norm_projection] def art24p2Projection : LegalModel.EnumerationProjection art24p2Scope :=
   art24p2Mapping.statement .prohibition "采矿作业者"
     (decode := art24p2Mapping.decodeWrapped "采矿作业")
