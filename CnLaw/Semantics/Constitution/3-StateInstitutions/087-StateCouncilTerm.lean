@@ -111,7 +111,7 @@ formalized_article article87
           | NOUN "届",
               { explanation := "届数是任职期间的计数。", value := .term limit.holding }
       , { formalization := fun node =>
-          model root_field rule : (List (ClauseKey `office) × ObjectId × Nat × NKind) :=
+          model root_field rule :=
             (limit.offices, limit.consecutive, limit.maximum, limit.force) =>
           model exceedsLimit :=
             (fun (office : (ClauseKey `office)) (consecutiveTerms : Nat) =>

@@ -88,7 +88,7 @@ formalized_article article23
               model intellectualBody : ObjectId := ⟨"cn.constitution.art23.intellectualBody"⟩ =>
                 { explanation := "扩大的是知识分子的整体队伍，而非提升某个个人的资格。" }
         , { formalization := fun node =>
-              model root_field expansionRole : (ObjectId × ObjectId × ObjectId) :=
+              model root_field expansionRole :=
                 (developTalent.expand, developTalent.intellectualBody, developTalent.intellectuals) => node }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜创造条件，充分发挥他们在社会主义现代化建设中的作用

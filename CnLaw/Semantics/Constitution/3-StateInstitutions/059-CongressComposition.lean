@@ -213,7 +213,7 @@ formalized_article article59
           model prescribe : ObjectId := ⟨"cn.constitution.art59.prescribe"⟩ =>
             { explanation := "不据本条推断实际名额和办法。" }
       , { formalization := fun node =>
-          model root_field reserved : (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List ObjectId) :=
+          model root_field reserved :=
             (reservation.congress, reservation.law, reservation.prescribe, reservation.matters) =>
           model regulatedBy :=
             (fun (provision : ObjectId) (proof : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →

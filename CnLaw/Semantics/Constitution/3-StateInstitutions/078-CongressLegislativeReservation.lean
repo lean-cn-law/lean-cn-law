@@ -64,7 +64,7 @@ formalized_article article78
           model prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
             { explanation := "组织和工作程序的法律保留。" }
       , { formalization := fun node =>
-          model root_field reserved : (List CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId) :=
+          model root_field reserved :=
             (reservation.bodies, reservation.subjects, reservation.statute, reservation.prescribe) =>
           model reservedFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (subject : ObjectId) =>

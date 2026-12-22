@@ -200,7 +200,7 @@ formalized_article article73
           model answer : ObjectId := ⟨"cn.constitution.art73.answer"⟩ =>
             { explanation := "本项义务与实际答复分开。" }
       , { formalization := fun node =>
-          model root_field obligation : (NKind × ObjectId × ObjectId × ObjectId) :=
+          model root_field obligation :=
             (reply.answerDuty, reply.question, reply.receive, reply.answer) =>
           model dutyAt :=
             (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)

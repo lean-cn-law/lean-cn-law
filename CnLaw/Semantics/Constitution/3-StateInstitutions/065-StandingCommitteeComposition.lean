@@ -59,7 +59,7 @@ formalized_article article65
           | NOUN "人",
             { explanation := "以人员计副委员长席位。", value := .term offices.viceSeats }
           , { formalization := fun node =>
-              model root_field viceSeats : (ObjectId × Option Nat) := (offices.viceChair, offices.viceCount) => node }
+              model root_field viceSeats := (offices.viceChair, offices.viceCount) => node }
         | PUNCT "，"
         | NOUN "秘书长" .conj export_term secretaryTerm =>
             model secretary : ObjectId := ⟨"cn.constitution.art65.secretaryGeneral"⟩ =>
@@ -76,7 +76,7 @@ formalized_article article65
           | NOUN "人",
             { explanation := "以人员计委员席位。", value := .term offices.memberSeats }
           , { formalization := fun node =>
-              model root_field memberSeats : (ObjectId × Option Nat) := (offices.ordinaryMember, offices.ordinaryCount) => node }
+              model root_field memberSeats := (offices.ordinaryMember, offices.ordinaryCount) => node }
       , { formalization := fun node =>
           model root_field seats : (CnLaw.Objects.ObjectRef × List (ObjectId × Option Nat)) :=
             (offices.committee,

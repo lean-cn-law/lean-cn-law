@@ -373,7 +373,7 @@ formalized_article article8
             , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。"
                 formalization := fun node =>
                   model root_field statutoryScope := boundedRuralRights.statutoryScopeHead =>
-                  model root_field scopeBasis : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
+                  model root_field scopeBasis :=
                     (boundedRuralRights.prescribedBy boundedRuralRights.scopeLaw boundedRuralRights.scopePrescription statutoryScope) => node }
           | ADP "内" =>
               model legallyWithin : (FactStatus → FactStatus → FactStatus) :=

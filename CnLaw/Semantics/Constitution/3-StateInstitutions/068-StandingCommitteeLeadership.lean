@@ -165,7 +165,7 @@ formalized_article article68
                 model work := leadership.work =>
                   { explanation := "与第一款常委会工作的对象一致。" }
       , { formalization := fun node =>
-          model root_field composition : (ObjectId × List ObjectId × OrgType) := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
+          model root_field composition := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
           model root_field jurisdiction : (OrgType × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (chairsMeeting.body, chairsMeeting.handle, chairsMeeting.workOwner, chairsMeeting.work,
               chairsMeeting.importance, chairsMeeting.routine) =>

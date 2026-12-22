@@ -165,7 +165,7 @@ formalized_article article34
                   else .undetermined
                 blocked := fun (_, _, _, lawfulDeprivation) => lawfulDeprivation
                 effect := (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight) } =>
-            model root_field disregardedFacets : (List ObjectId) :=
+            model root_field disregardedFacets :=
               (votingAndCandidacy.criteria.map Prod.fst) =>
             model nonDiscrimination :
               (PropertyAttribution ObjectId (List ObjectId × List ObjectId)) :=

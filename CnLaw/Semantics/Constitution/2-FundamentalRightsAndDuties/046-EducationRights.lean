@@ -60,7 +60,7 @@ formalized_article article46
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
       , { formalization := fun node =>
-            model root_field receivingEducation : (PropertyAttribution ObjectId ObjectId) :=
+            model root_field receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
             model root_field educationRule :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))

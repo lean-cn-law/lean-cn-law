@@ -112,7 +112,7 @@ formalized_article article72
             model bill := billWork.bill =>
               { explanation := "与第七十条同为议案。" }
       , { formalization := fun node =>
-          model root_field routes : (List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) :=
+          model root_field routes :=
             (proposal.respectively proposal.capacities proposal.authorities) =>
           model maySubmitAt :=
             (fun (person motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId) (body : CnLaw.Objects.ObjectRef)

@@ -101,7 +101,7 @@ formalized_article article77
             use_term composition.deputyTerm as deputy =>
               { explanation := "同一代表身份。" }
       , { formalization := fun node =>
-          model root_field authority : (NKind × ObjectId × ObjectId × ObjectId) :=
+          model root_field authority :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>
           model authorizedAt :=
             (fun (person mandate event : ObjectId) (unit : CnLaw.Objects.ObjectRef)

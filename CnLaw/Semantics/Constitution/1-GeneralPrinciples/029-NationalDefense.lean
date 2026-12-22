@@ -48,7 +48,7 @@ formalized_article article29
             { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
-            model root_field belonging : (ObjectId × ObjectId) :=
+            model root_field belonging :=
               (armedForcesBelong.forces, armedForcesBelong.holder) =>
             model owningPrinciple :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=

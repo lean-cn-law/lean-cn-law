@@ -52,8 +52,8 @@ formalized_article article92
                 model work : ObjectId := ⟨"cn.constitution.art92.work"⟩ =>
                   { explanation := "报告国务院的工作。" }
         , { formalization := fun node =>
-            model root_field regular : (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef) :=
-              (accountability.recipient, accountability.regularActions, none) => node }
+            model root_field regular :=
+              (accountability.recipient, accountability.regularActions, (none : Option ObjectRef)) => node }
       | PUNCT "；"
       -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
       | VERB .conj
@@ -99,7 +99,7 @@ formalized_article article92
                   model work2 := accountability.work =>
                     { explanation := "报告国务院的工作。" }
           , { formalization := fun node =>
-              model root_field inRecess : (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef) :=
+              model root_field inRecess :=
                 (accountability.recipient2, accountability.recessActions, some accountability.recessOf) => node }
       , { formalization := fun node =>
           model root_field rule : (ObjectId × NKind × List (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef)) :=

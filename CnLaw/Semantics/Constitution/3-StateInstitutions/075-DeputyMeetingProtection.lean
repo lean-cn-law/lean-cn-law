@@ -83,7 +83,7 @@ formalized_article article75
             model pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
               { explanation := "指向对本次会议行为的法律追究。" }
       , { formalization := fun node =>
-          model root_field effect : (NKind × ObjectId × ObjectId) :=
+          model root_field effect :=
             (proceedings.exemptionKind, proceedings.legalBasis, proceedings.pursue) =>
           model protectionAt :=
             (fun (holder meeting event action : ObjectId)

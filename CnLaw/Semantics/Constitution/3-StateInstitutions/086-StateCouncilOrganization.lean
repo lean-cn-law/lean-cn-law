@@ -95,7 +95,7 @@ formalized_article article86
             model secretarySeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.secretaryGeneral"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。" }
       , { formalization := fun node =>
-          model root_field compositionRule : (ObjectId × List ((ClauseKey `office) × ObjectId)) :=
+          model root_field compositionRule :=
             (composition.cabinet, composition.slots) =>
           model seatScope :=
             (fun (office : (ClauseKey `office)) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
@@ -120,7 +120,7 @@ formalized_article article86
             model responsibility : ObjectId := ⟨"cn.constitution.art86.responsibility"⟩ =>
               { explanation := "国务院的总理负责制。" }
       , { formalization := fun node =>
-          model root_field rule : (ObjectId × (ClauseKey `office) × ObjectId) :=
+          model root_field rule :=
             (councilResponsibility.council, councilResponsibility.head, councilResponsibility.responsibility) =>
           model responsibleHere :=
             (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
@@ -159,7 +159,7 @@ formalized_article article86
             model responsibility := councilResponsibility.responsibility =>
               { explanation := "部委各自的负责制。" }
       , { formalization := fun node =>
-          model root_field rules : (List (OrgType × (ClauseKey `office))) :=
+          model root_field rules :=
             (List.zip departmentResponsibility.categories departmentResponsibility.heads) =>
           model responsibilityAt :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : OrgType) (office : (ClauseKey `office))

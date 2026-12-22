@@ -217,7 +217,7 @@ formalized_article article30
               { explanation := "须有「较大的市」的法定资格，不由同名推定。" }
       , { description := "「较大的」只限定后项「市」，其法律资格不能由市名或人口阈值自行确定。",
           formalization := fun node =>
-            model root_field parents : List ObjectId := (cityDivision.parentScope.map Prod.fst) => node }
+            model root_field parents := (cityDivision.parentScope.map Prod.fst) => node }
     -- AI 层级原文：动词短语｜分为区、县
     | VERB
       | VERB "分为" =>

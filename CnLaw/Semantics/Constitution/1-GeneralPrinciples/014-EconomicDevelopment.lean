@@ -278,7 +278,7 @@ formalized_article article14
             reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
           formalization := fun node =>
             model root_field modality : NKind := .purpose =>
-            model root_field aims : (List ObjectId) :=
+            model root_field aims :=
               (developProductivity.jointAims developProductivity.productivity developProductivity.economicBenefit) =>
             model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
               ⟨developProductivity.continuously, aims⟩ =>

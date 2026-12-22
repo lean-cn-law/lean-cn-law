@@ -104,7 +104,7 @@ formalized_article article93
           | NOUN "人",
             { explanation := "人数只限定委员。", value := .term composition.memberSeat.2 }
       , { formalization := fun node =>
-            model root_field rule : (ObjectId × ObjectId × List (ClauseKey `office × ObjectId)) :=
+            model root_field rule :=
               (composition.commission, composition.compose, composition.slots) =>
             model seatScope :=
               (fun body office => if body == composition.commission then

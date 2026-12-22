@@ -56,7 +56,7 @@ formalized_article article39
             { explanation := "指对住宅的侵犯行为，不是整句所确认的权利。" }
       , { formalization := fun node =>
             model root_field rightModality : NKind := .right =>
-            model root_field protectedAgainst : (PropertyAttribution ObjectId ObjectId) :=
+            model root_field protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
             model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus) × FactStatus)

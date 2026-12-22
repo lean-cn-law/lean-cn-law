@@ -164,7 +164,7 @@ formalized_article article22
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field serviceGoals := FactStatus.and =>
-            model root_field services : (List ObjectId) :=
+            model root_field services :=
               (developCulture.serviceScope.map Prod.fst) =>
             model root_field goalsOn :
               (Bool → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=

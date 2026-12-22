@@ -13,7 +13,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 - **规范经济性与 CI 硬门禁（拒绝碎片与空壳）**：
   - 同一部已覆盖法律的新增条文或深化建模，必须按**整章或完整制度专题合批**落入该法权威目录，禁止再造新 `<Topic>` 子目录或拆发 3–5 条碎片微 PR（CI `verify_all.py --stage topic` 硬拦截新碎片目录与跨模块重复登记同法同条）；
   - 纯宣示性、倡导性条款不立 `CnLaw/Semantics/` 语义模型，严禁把结论当布尔入参拼出 `(a ∧ b, a, b, a ∨ b)` 等同义反复空壳（CI 硬拦截）；
-  - 既有模型上的否定分支与边界穷举测试一律补入原模块或顶层 `tests/semantics/`，禁止在 `CnLaw/Semantics/` 下新建 `*Evidence.lean` 或零定义纯定理文件（CI 硬拦截）；
+  - 单条边界和否定回归放在原文件末尾的嵌入区。跨条回归放在所属法律的 `Tests/` 下按用途分层，首行用 `-- @audit-tag 名称` 登记。生产目录仍禁止新建独立的 `*Evidence.lean` 或纯定理模块。
   - 定向响应法学复核纠偏、证成独立跨法/跨条冲突反例（放入 `CnLaw/Findings/`）或 `Interpretation` 竞争解释对照不受同法微 PR 限制。
 - **有证明的候选**先读原定理，改变一个争议前提，检验正例、边界和反例。**只有法学问题的候选**先查依据，可计算的部分建模，保留尚须人判断的分歧。查多个来源合并的旧 ID、[复核意见](../../../reports/national_300_semantic_audit/review-ledger.md)、关联 PR 和现有模块，避免重证。
 - **收到法学纠偏**先复现旧反例，固定能区分两种前提的最小场景和应保持不变的正例。若错误来自共同的抽取规则或生成器，追到上游修复，重跑同类题；改完现有 Lean 定义或定理前后分别运行 `python scripts/review_impact.py snapshot --lean -o before.json` 与 `snapshot --lean -o after.json`，再执行 `diff before.json after.json` 计算受影响复核题，并通过 `review_queue.py` / `review_diff.py` 生成增量复核包回传[复核者](../lean-cn-law-legal-review/SKILL.md)。跨法推广要先核对各自的法定作用域。
@@ -87,6 +87,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 
 - **先固定证据，再写。** 记录法源提交、版次、条/款/项和原文选区。重写已有形式化时另外冻结公有声明、推论、题包键和已观察边界。新增条目时没有旧基线，就明确写「无旧模型」，不要补造旧结果。
 - **一个作者入口。** 在正式条文声明中只写一次有类型的对象、句法关系、解释及其依据。新架构的生产查询只依赖正式条文和通用内核，旧模块及其公开兼容入口标为 `deprecated`，由旧入口调用正式模型。给每个可复核的词、短语或句子确定位置及角色。整句、词项投影、历史版和复核对象由该入口生成。使用 `formalized_article` 的文件和宪法已迁移的前两章目录内所有文件不得在树外新增模型、辅助声明、属性登记或对照器，也不得换文件补写。回归放入文末测试区。预检和架构检查按 Lean 命令核对，冻结的旧命令只供迁出。保留独立法律输入和证明时，说明为什么不能从节点推出。
+- **句级字段与类型分开判断。** 第 065 条的 `model root_field viceSeats := (offices.viceChair, offices.viceCount)` 保留公开字段，元组类型由两个节点确定。第 092 条的裸 `none` 缺少参数类型，只在该处标 `(none : Option ObjectRef)` 即可。同型字段能否公开取决于实际接口，不能按类型猜。
 - **值留在定义节点。** 先在节点写 `model`。没有其他显式句级字段时，若多个独立输入都汇入唯一短语结果，内核按具名依赖生成该字段，见第 060 条的 `duration`。句子直属短语由 `collect` 生成的字段也可参加推导，见第 068 条的 `mandates`。若要同时提供多个独立结果或保留部分输入，再用 `root_field` 指明需要的字段。不要按词性、顺序或同型猜测。词节点上 `model` 的审阅记录默认展示已绑定值，投影、关系和例证仍显式写 `value`。词或短语引用已有确定类型的值时，省略重复的类型注解。若复合术语由本条后句整组复用，宏展开时须能核对各成员同型，保留成员的显式类型（见第 007、016 条）。不把整句结果回填成子树的输入。跨句引用应在使用处标明目标节点或同版字段，不另写公用读法清单。
 - **版本和解释分开追踪。** 从版别注册、有效窗口与引用得出版次。只在有证据处保留或替换子树。未登记、材料不足与废止不能互换。原文相同不表示解释或依据相同。身份、定性和程度属性用带主体、取值、时效和依据的关系表达；词节点的属性键不构成个案事实。「最」要接到实际被修饰的属性，不从程度词推出数值阈值或唯一性。跨句、跨法使用实际字段或关系引用，不按同文字猜测。对象、类别和关系键用 `ObjectId`。人和组织共用编号类型；指称用 `ObjectRef.object` 或带体系和类别的 `ObjectRef.category`，旧 `OrgRef` 已弃用。用 RelationClaims 的时变分类记录确认身份角色；分类事实和上下位关系均绑定分类体系，只沿当时同体系的证据推导。通用类别键先复用已有 `RelationClaims.Category`，具体分类与层级仍需法源。点号按稳定语义分段，例如 `⟨"property.degree"⟩`。定义时写编号，后续引用节点绑定或已导出的术语。条款位置、版次和词性留在出处。同一概念跨法复用同一编号。不同法域使用同名但实质有别的概念时，用 `jurisdiction.cn.…` 等层级标明法域；通用的程度属性及取值保持共享，具体适用由关系的法源限定。多元关系用角色取参与者，词序和固定左右位次不代替角色。保留已发布的历史身份；修改正式条文时，CI 和提交钩子拒绝 Lean 标记为弃用的声明和语法，也拒绝关闭对应诊断。兼容模块继续使用自己的既有检查。
 - **三份验收结果。** 查询读取当版类型化模型；前端审计按需读取节点、法源地址、解释和版次；CI 以独立的语料清单校验文件摘要，核对各版原文、条款项句地址与漏标或重标。宪法专用快照、解码与比对入口归入审计，`CnLawNormVerify` 保留通用能力。逐字拼合不证明已表达全部法律关系。核对中心词是否被误包进其修饰语、共享状语是否确实覆盖每项。迁移时比较同版 Norm 对照前后范围，不能把生成器一致当作覆盖无损。忠实度独立核对关系端点、条件、排除、极性和范围，只在有同版独立证据时使用专项 NormVerify。法学意见的版本和对象另记，不从编译、解析器、Norm 或历史意见推定当前已审。
@@ -133,11 +134,13 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 
 ## 三、专题路径与提交检查
 
+专题分支保持 `CnLaw.lean` 和 `CnLaw/AxiomAudit.lean` 与基线相同。CI 从源码发现生产模块，按实际定理生成审计输入。合入后统一同步清单。在同步前，直接导入新增模块，不依赖 `import CnLaw` 已经收录它。
+
 提交前按[专题路径与核验步骤](semantics-architecture-ref.md#专题路径与核验步骤)检查目录、双语映射、生成物和文件卫生。先用 `git status -sb` 核对改动，只暂存本次涉及的路径。
 提交后用 `python scripts/verify_all.py --pr` 检查实际改动。送审前完成增量预检及独立复审，分开报告编译、原文核查和独立语义证据。
 
-- **语义模块路径**：先查 `python scripts/article_dedup_index.py --lookup <law_id>`，已覆盖法律必须放入其**唯一权威目录**（`CnLaw/Semantics/<Dept>/<CanonicalDir>/<Module>.lean`）；跨法漏洞反例置于 `CnLaw/Findings/`，既有模型边界/否定回归测试置于 `tests/semantics/`。
-- **严禁在专题 PR 中手改全局自动生成热点与自动同步标记区块**（唯一清单与校验脚本见 [`scripts/generated_hotspots.py`](../../../scripts/generated_hotspots.py)，已接入 CI `verify_all.py --stage topic` 硬拦截；混合文档标记块外的人工正文编辑放行，标记块内禁止手改；新增法律 NormVerify 注册写分片 `scripts/norm_verify_registrations/<law_id>.json` 并只提交所属单法叶模块，疑似缺陷发现写分片 `data/defect_findings/<shard>.json`）。
+- **语义模块路径**：先查 `python scripts/article_dedup_index.py --lookup <law_id>`，已覆盖法律必须放入其**唯一权威目录**（`CnLaw/Semantics/<Dept>/<CanonicalDir>/<Module>.lean`）；跨法漏洞反例置于 `CnLaw/Findings/`，既有 `tests/semantics/` 仅保留兼容测试。
+- **严禁在专题 PR 中手改全局自动生成热点与自动同步标记区块**（唯一清单与校验脚本见 [`scripts/generated_hotspots.py`](../../../scripts/generated_hotspots.py)，已接入 CI `verify_all.py --stage topic` 硬拦截；混合文档标记块外的人工正文编辑放行，标记块内禁止手改；新增法律 NormVerify 注册写分片 `scripts/norm_verify_registrations/<law_id>.json`，用 `python3 scripts/build_norm_verify.py --check` 编译临时核验模块，不提交生成物，疑似缺陷发现写分片 `data/defect_findings/<shard>.json`）。
 **分级送审前复审（One-Shot 减负原则）**：普通单专题 PR 在本地完整跑通 `python scripts/preflight_pr.py --base "<base-ref>"`（与 CI `topic` 硬门禁、映射交叉校验和定向变异同源）并逐条清零报错后即可直接送审，**无需重复走重型独立子 Agent 送审仪轨**；仅当 PR 触及**高影响基建路径、通用内核 `CnLaw/Kernel/`、多法体系重构或重大治理变更**时，按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。
 
 ### 送审与交付

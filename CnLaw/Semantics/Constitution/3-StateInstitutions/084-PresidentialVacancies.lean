@@ -70,7 +70,7 @@ formalized_article article84
             model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
               { explanation := "职位与具体持有人分开。" }
       , { formalization := fun node =>
-          model root_field rule : ((ClauseKey `office) × ObjectId × (ClauseKey `office)) :=
+          model root_field rule :=
             (succession.successor, succession.succeed, succession.target) =>
           model successionAt :=
             (fun (holder : (ClauseKey `office)) (vacancyCase : ObjectId)
@@ -116,7 +116,7 @@ formalized_article article84
           model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。" }
       , { formalization := fun node =>
-          model root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=
+          model root_field authority :=
             (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
           model electionRequiredAt :=
             (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)

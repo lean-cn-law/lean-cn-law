@@ -164,7 +164,7 @@ formalized_article article44
             { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }
       , { formalization := fun node =>
             model root_field protectionModality : NKind := .right =>
-            model root_field protectedLife : (PropertyAttribution ObjectId ObjectId) :=
+            model root_field protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
             model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → ObjectId → FactStatus))

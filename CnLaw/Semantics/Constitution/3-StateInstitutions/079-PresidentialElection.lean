@@ -58,7 +58,7 @@ formalized_article article79
           model electAction : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
             { explanation := "在职务层面确立选举机关。" }
       , { formalization := fun node =>
-          model root_field authority : (ObjectId × CnLaw.Objects.ObjectRef × (ClauseKey `personnelAction) × List (ClauseKey `office)) :=
+          model root_field authority :=
             (election.electCountry, election.elector, election.electAction, election.offices) =>
           model root_field presidentOfficeId : CnLaw.OfficeHolding.OfficeId :=
             ⟨"prc.office.president"⟩ =>
