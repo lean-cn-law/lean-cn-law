@@ -99,7 +99,7 @@ formalized_article article37
     -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
     | VERB
       -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
-      | S .unlessAll
+      | S .conditional .not .all
         | ADP "非经"
           , { explanation := "「经」引出程序方式；「非」否定下列程序是否整体满足。",
               value := .term arrestProtection.arrestModality }
@@ -207,7 +207,6 @@ formalized_article article37
                     (.established, person, prcNationality)
                   return rule.activeStatus (inScope, citizenship, arrest, approval, decision, court, execution)) =>
                 node }
-      , { formalization := fun node => node.withClauseLink .conditional (some 0) (some 2) }
     | PUNCT "。"
 
   -- AI 层级原文：句子｜禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。
@@ -541,6 +540,21 @@ private def secondSentence := arrestProtection.model.expected
     secondSentence.courtDecision]
 #guard arrestRuleFromTree.toOption.any (fun rule => rule.effect == (.prohibition, secondSentence.arrest))
 
+-- A proven arrest does not establish the procedure. A complete
+-- procedure removes this prohibition without supplying a power or permit.
+#guard arrestRuleFromTree.toOption.any fun rule =>
+  let result := fun approval execution => rule.conclusion
+    (.established, .established, .established, approval, .negated, .negated, execution)
+  (match result .negated .established with
+    | .ok (.prohibition, act) => act == secondSentence.arrest
+    | _ => false) &&
+  (match result .undetermined .established with
+    | .error .undetermined => true
+    | _ => false) &&
+  (match result .established .established with
+    | .error .negated => true
+    | _ => false)
+
 -- Each occurrence must resolve the Article 33 definition, not the spelling.
 #guard firstSentence.citizenForFreedom.effect == .definition
 #guard secondSentence.citizenForArrest.activeStatus
@@ -639,6 +653,47 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
       | VERB "批准" condition_input => model approve := true => {}
       | VERB "决定" .conj condition_input => model decideCase := true => {})
 
+-- A change of reading or direction never changes the source words.
+private def alterArrestLink (swap : Bool) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  arrestProtection.syntax.fold fun label children =>
+    match label with
+    | .phrase cat kind =>
+      let link : Option (Clause.Linking × Option Nat × Option Nat) := match cat.link with
+        | some (.conditional, support, focus) =>
+          if swap then some (.conditional, focus, support) else cat.link
+        | _ => cat.link
+      let note := cat.note.map fun (n : PhraseReview) =>
+        if !swap && n.conditionGrouping == some (.not .all) then
+          { n with conditionGrouping := some (.not .any) } else n
+      RoseTree.node (.phrase { cat with link, note } kind) children
+    | other => RoseTree.node other children
+
+#guard [true, false].all fun swap =>
+  (ClauseTree.components (alterArrestLink swap)).map (·.text) ==
+    arrestProtection.syntax.components.map (·.text)
+#guard match ClauseTree.compileCondition (alterArrestLink true) probeFact with
+  | .error .invalidScope => true
+  | _ => false
+
+private def onlyApproval (key : Lean.Name) : Option (Unit → FactStatus) :=
+  some fun _ => if key == `procuratorateApproval then .established else .negated
+#guard (arrestProtection.syntax.compileCondition onlyApproval).toOption.any fun rule =>
+  rule.evaluate () == .established
+#guard (ClauseTree.compileCondition (alterArrestLink false) onlyApproval).toOption.any fun rule =>
+  rule.evaluate () == .negated
+
+/-- error: expected one focal sibling for the clause relation -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional
+        | VERB "批准"
+      | VERB
+        | VERB "执行"
+      | VERB
+        | VERB "决定")
+
 -- Moving just the two decision readers must not silently swap authorities.
 #guard match arrestProtection.syntax.compileInputs (Facts := Unit)
     [(`procuratorateApproval, fun _ => .negated), (`courtDecision, fun _ => .established),
@@ -646,7 +701,7 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   | .error .missingOperand => true
   | _ => false
 
-private def missingArrestGrouping := removeConditionGrouping arrestProtection.syntax .unlessAll
+private def missingArrestGrouping := removeConditionGrouping arrestProtection.syntax (.not .all)
 #guard (missingArrestGrouping.components.map (·.text)) == (arrestProtection.syntax.components.map (·.text))
 #guard match missingArrestGrouping.compileCondition probeFact with
   | .error .ungroupedOperands => true

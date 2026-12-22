@@ -44,7 +44,7 @@ inductive AdjunctDistribution where
 
 /-- Logic attached explicitly to a constituent; never infer it from a token spelling. -/
 inductive ConditionGrouping where
-  | all | any | unlessAll
+  | all | any | not (operand : ConditionGrouping)
   deriving DecidableEq, Repr
 
 /-- AI: A phrase's own source note and optional typed Lean declaration.

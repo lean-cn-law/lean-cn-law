@@ -3867,9 +3867,30 @@ private def nodeReading (review : Option (TSyntax `term)) (addition : TSyntax `t
   let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected named review fields"
   `({ $field:structInstField, $fields,* })
 
+/-- The supporting phrase names its Linglib relation. Derive both indexed
+endpoints from the immediate siblings without using word forms or order. -/
+private def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
+    MacroM (Option (TSyntax `ident × Nat × Nat)) := do
+  let mut roles := #[]
+  let mut predicates := #[]
+  for c in children, i in [:children.size] do
+    unless c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
+    let eligible := [`S, `VERB].contains c.raw[1].getId
+    if eligible then predicates := predicates.push i
+    for mark in c.raw[2].getArgs do
+      let id := mark[1]
+      if [`conditional, `purpose].contains id.getId then
+        unless eligible do Macro.throwErrorAt id "expected a supporting clause or predicate"
+        roles := roles.push (id, i)
+  if roles.isEmpty then return none
+  let #[(role, supporting)] := roles | Macro.throwErrorAt roles[0]!.1 "expected one supporting constituent"
+  let #[focal] := predicates.filter (· != supporting) |
+    Macro.throwErrorAt role "expected one focal sibling for the clause relation"
+  return some (mkIdentFrom role (`Clause.Linking ++ role.getId), supporting, focal)
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
-    (path : Name := `inheritedRelation) (shared : Bool := false) :
+    (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false) :
     MacroM (TSyntax `labelledTree) := do
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [- $depth:num]
@@ -3968,8 +3989,13 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     `(labelledTree| ($tree))
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
-    let (modes, marks) := marks.partition (·.getId == `unlessAll)
-    if modes.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
+    let endpoints ← clauseEndpoints children
+    let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
+    let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
+    let negate := modes[0]?.any (·.getId == `not)
+    let operation := if negate then modes.extract 1 modes.size else modes
+    if operation.size > 1 || operation.any (·.getId == `not) then
+      Macro.throwErrorAt line "expected one operation optionally preceded by negation"
     let links := children.filterMap conditionLink?
     let mut review := review
     let mut groupingField := none
@@ -3984,9 +4010,10 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       let operands := children.map fun c =>
         (c.raw.find? (fun n => n.isAtom && n.getAtomVal == "condition_input")).isSome
       if (operands.filter id).size < 2 then Macro.throwErrorAt line "expected separate condition operands"
-      let disjunction := links.contains .any
-      if disjunction && (!modes.isEmpty || links.contains .all) then
+      let disjunction := links.contains .any || operation.any (·.getId == `any)
+      if links.contains .any && links.contains .all then
         Macro.throwErrorAt line "nest mixed condition groups explicitly"
+      if !links.isEmpty && !operation.isEmpty then Macro.throwErrorAt line "duplicate condition reading"
       if !links.isEmpty then
         let mut pending := false
         for c in children, operand in operands do
@@ -3999,10 +4026,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         unless pending do Macro.throwErrorAt line "missing final condition operand"
       let group ← match groupingField with
         | some field => do
-          unless modes.isEmpty && links.isEmpty do Macro.throwErrorAt field "duplicate condition reading"
+          unless operation.isEmpty && links.isEmpty do Macro.throwErrorAt field "duplicate condition reading"
           pure (⟨(mkIdentFrom field (mapping ++ field.getId)).raw⟩ : TSyntax `term)
-        | none => if !modes.isEmpty then `(ConditionGrouping.unlessAll) else if disjunction then
-            `(ConditionGrouping.any) else `(ConditionGrouping.all)
+        | none => do
+          if links.isEmpty && operation.isEmpty then Macro.throwErrorAt line "negation needs a condition operation"
+          if disjunction then `(ConditionGrouping.any) else `(ConditionGrouping.all)
+      let group ← if negate then `(ConditionGrouping.not $group) else pure group
       review := some (← nodeReading review (← `({ conditionGrouping := some $group })))
     let children := children.map lexicalCoordinator
     let (children, inputKey) ← match exports.filter (fun e => e.raw[0].getAtomVal == "condition_input") with
@@ -4048,8 +4077,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
           { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
       lowerIndentedLine (← inheritParentRelation parent child line.raw) mapping (parent :: ancestors) (path.num index)
-        (governed.isSome && (directPhraseRelation child).isSome)
+        (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
     let tree ← lowerPhraseTags tag marks native
+    let tree ← match endpoints with
+      | none => pure tree
+      | some (role, support, focus) =>
+        `(ClauseTree.withClauseLink $tree $role (some $(quote support)) (some $(quote focus)))
     let child ← attachPhraseReview tree review
     let child ← match name, relation with
       | some name, some relation =>

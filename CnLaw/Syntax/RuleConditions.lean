@@ -21,13 +21,16 @@ structure CompiledCondition (Facts : Type) where
 private def combineCondition (group : ConditionGrouping)
     (first : CompiledCondition Facts) (rest : List (CompiledCondition Facts)) :
     CompiledCondition Facts :=
-  let disjunction := group == .any
-  let evaluate := fun facts =>
-    rest.foldl (fun status operand =>
-      if disjunction then status.or (operand.evaluate facts) else status.and (operand.evaluate facts))
-      (first.evaluate facts)
-  ⟨if group == .unlessAll then fun facts => (evaluate facts).not else evaluate,
-    first.inputs ++ rest.flatMap (·.inputs)⟩
+  match group with
+  | .not inner =>
+    let positive := combineCondition inner first rest
+    ⟨fun facts => (positive.evaluate facts).not, positive.inputs⟩
+  | .all | .any =>
+    let evaluate := fun facts =>
+      rest.foldl (fun status operand =>
+        if group == .any then status.or (operand.evaluate facts) else status.and (operand.evaluate facts))
+        (first.evaluate facts)
+    ⟨evaluate, first.inputs ++ rest.flatMap (·.inputs)⟩
 
 /-- Use exactly the same three-valued fold in binary projections and syntax. -/
 def ConditionGrouping.combinePair (group : ConditionGrouping) (a b : FactStatus) : FactStatus :=
@@ -57,7 +60,12 @@ def ClauseTree.compileCondition (tree : ClauseTree Component)
     Except ConditionError (CompiledCondition Facts) := do
   unless tree.validConditionScopes do throw .invalidScope
   let compiled := tree.fold fun label children => do
-    let parts : List (CompiledCondition Facts) := (← children.mapM id).filterMap id
+    let resolved : List (Option (CompiledCondition Facts)) ← children.mapM id
+    let parts := resolved.filterMap id
+    if let some (.conditional, support, focus) := label.cat.link then
+      let (some i, some j) := (support, focus) | throw .invalidScope
+      unless i != j && j < resolved.length && parts.length == 1 &&
+          (resolved[i]?).any Option.isSome do throw .invalidScope
     let note := label.cat.note
     let group := note.bind (·.conditionGrouping)
     if let some name := note.bind (·.conditionInput) then

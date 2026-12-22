@@ -37,7 +37,7 @@ formalized_article article25
                 { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜使人口的增长同经济和社会发展计划相适应
-      | VERB .conj
+      | VERB .conj .purpose
         | VERB "使" =>
             model goal : ObjectId := ⟨"cn.constitution.art25.populationAlignmentGoal"⟩ =>
               { explanation := "引出实施政策的目的，不证明目的达成。" }
@@ -134,7 +134,7 @@ formalized_article article25
                   else .negated)
                   (fun act policy => implements act policy populationPolicy.birthPlanning)
                   comparable) =>
-              node.withClauseLink .purpose (some 2) (some 0) }
+              node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PopulationPolicy
