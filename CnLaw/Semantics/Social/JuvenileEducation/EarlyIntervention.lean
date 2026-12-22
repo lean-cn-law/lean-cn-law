@@ -198,7 +198,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 29 条第 1 款。"
     [.art29Para1GuardianStop]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle "未成年人的父母或者其他监护人发现未成年人有不良行为的，应当及时制止并加强管教"
+  art29Para1Model.mapSingleExplicit "未成年人的父母或者其他监护人发现未成年人有不良行为的，应当及时制止并加强管教" [.art29Para1GuardianStop]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .duty "未成年人的父母或者其他监护人"
     (decode := art29Para1Map.decodeExact
@@ -212,8 +212,9 @@ theorem same_group (s : FactStatus) :
     "仅核对第 30 条第 1 款。"
     [.art30Para1LocalAuthorityStop]
 @[legal_model] def art30Para1Map : LegalModel.EnumerationMapping art30Para1Model :=
-  art30Para1Model.mapSingle
+  art30Para1Model.mapSingleExplicit
     "公安机关、居民委员会、村民委员会发现本辖区内未成年人有不良行为的，应当及时制止，并督促其父母或者其他监护人依法履行监护职责"
+    [.art30Para1LocalAuthorityStop]
 @[norm_projection] def art30Para1Projection : LegalModel.EnumerationProjection art30Para1Model :=
   art30Para1Map.statement .duty "公安机关、居民委员会、村民委员会"
     (decode := art30Para1Map.decodeExact
@@ -228,7 +229,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 31 条第 1 款第 1 分句。"
     [.art31Para1SchoolBaseline]
 @[legal_model] def art31Para1BaselineMap : LegalModel.EnumerationMapping art31Para1BaselineModel :=
-  art31Para1BaselineModel.mapSingle "学校对有不良行为的未成年学生，应当加强管理教育，不得歧视"
+  art31Para1BaselineModel.mapSingleExplicit "学校对有不良行为的未成年学生，应当加强管理教育，不得歧视" [.art31Para1SchoolBaseline]
 @[norm_projection] def art31Para1BaselineProjection : LegalModel.EnumerationProjection art31Para1BaselineModel :=
   art31Para1BaselineMap.statement .duty "学校"
     (decode := art31Para1BaselineMap.decodeExact
@@ -243,8 +244,9 @@ theorem same_group (s : FactStatus) :
     "仅核对第 31 条第 1 款第 2 分句统领句。"
     [.art31Para1SchoolDiscretionStem]
 @[legal_model] def art31Para1DiscretionMap : LegalModel.EnumerationMapping art31Para1DiscretionModel :=
-  art31Para1DiscretionModel.mapSingle
+  art31Para1DiscretionModel.mapSingleExplicit
     "对拒不改正或者情节严重的，学校可以根据情况予以处分或者采取以下管理教育措施"
+    [.art31Para1SchoolDiscretionStem]
 @[norm_projection] def art31Para1DiscretionProjection : LegalModel.EnumerationProjection art31Para1DiscretionModel :=
   art31Para1DiscretionMap.statement .permission "学校"
     (decode := art31Para1DiscretionMap.decodeExact
@@ -276,7 +278,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 32 条第 1 款第 1 句。"
     [.art32Para1HomeSchoolCoop]
 @[legal_model] def art32Para1CoopMap : LegalModel.EnumerationMapping art32Para1CoopModel :=
-  art32Para1CoopModel.mapSingle "学校和家庭应当加强沟通，建立家校合作机制"
+  art32Para1CoopModel.mapSingleExplicit "学校和家庭应当加强沟通，建立家校合作机制" [.art32Para1HomeSchoolCoop]
 @[norm_projection] def art32Para1CoopProjection : LegalModel.EnumerationProjection art32Para1CoopModel :=
   art32Para1CoopMap.statement .duty "学校和家庭"
     (decode := art32Para1CoopMap.decodeExact
@@ -290,7 +292,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 32 条第 1 款第 2 分句。"
     [.art32Para1SchoolNotice]
 @[legal_model] def art32Para1NoticeMap : LegalModel.EnumerationMapping art32Para1NoticeModel :=
-  art32Para1NoticeModel.mapSingle "学校决定对未成年学生采取管理教育措施的，应当及时告知其父母或者其他监护人"
+  art32Para1NoticeModel.mapSingleExplicit "学校决定对未成年学生采取管理教育措施的，应当及时告知其父母或者其他监护人" [.art32Para1SchoolNotice]
 @[norm_projection] def art32Para1NoticeProjection : LegalModel.EnumerationProjection art32Para1NoticeModel :=
   art32Para1NoticeMap.statement .duty "学校"
     (decode := art32Para1NoticeMap.decodeExact
@@ -305,7 +307,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 32 条第 1 款第 3 分句。"
     [.art32Para1GuardianSupport]
 @[legal_model] def art32Para1SupportMap : LegalModel.EnumerationMapping art32Para1SupportModel :=
-  art32Para1SupportModel.mapSingle "未成年学生的父母或者其他监护人应当支持、配合学校进行管理教育"
+  art32Para1SupportModel.mapSingleExplicit "未成年学生的父母或者其他监护人应当支持、配合学校进行管理教育" [.art32Para1GuardianSupport]
 @[norm_projection] def art32Para1SupportProjection : LegalModel.EnumerationProjection art32Para1SupportModel :=
   art32Para1SupportMap.statement .duty "未成年学生的父母或者其他监护人"
     (decode := art32Para1SupportMap.decodeExact
@@ -319,7 +321,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 34 条第 1 款第 1 分句。"
     [.art34Para1SchoolContact]
 @[legal_model] def art34Para1ContactMap : LegalModel.EnumerationMapping art34Para1ContactModel :=
-  art34Para1ContactModel.mapSingle "未成年学生旷课、逃学的，学校应当及时联系其父母或者其他监护人，了解有关情况"
+  art34Para1ContactModel.mapSingleExplicit "未成年学生旷课、逃学的，学校应当及时联系其父母或者其他监护人，了解有关情况" [.art34Para1SchoolContact]
 @[norm_projection] def art34Para1ContactProjection : LegalModel.EnumerationProjection art34Para1ContactModel :=
   art34Para1ContactMap.statement .duty "学校"
     (decode := art34Para1ContactMap.decodeExact
@@ -334,7 +336,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 34 条第 1 款第 2 分句。"
     [.art34Para1UrgeReturn]
 @[legal_model] def art34Para1ReturnMap : LegalModel.EnumerationMapping art34Para1ReturnModel :=
-  art34Para1ReturnModel.mapSingle "无正当理由的，学校和未成年学生的父母或者其他监护人应当督促其返校学习"
+  art34Para1ReturnModel.mapSingleExplicit "无正当理由的，学校和未成年学生的父母或者其他监护人应当督促其返校学习" [.art34Para1UrgeReturn]
 @[norm_projection] def art34Para1ReturnProjection : LegalModel.EnumerationProjection art34Para1ReturnModel :=
   art34Para1ReturnMap.statement .duty "学校和未成年学生的父母或者其他监护人"
     (decode := art34Para1ReturnMap.decodeExact
@@ -349,8 +351,9 @@ theorem same_group (s : FactStatus) :
     "仅核对第 37 条第 1 款第 1 分句。"
     [.art37Para1StopGang]
 @[legal_model] def art37Para1StopMap : LegalModel.EnumerationMapping art37Para1StopModel :=
-  art37Para1StopModel.mapSingle
+  art37Para1StopModel.mapSingleExplicit
     "未成年人的父母或者其他监护人、学校发现未成年人组织或者参加实施不良行为的团伙，应当及时制止"
+    [.art37Para1StopGang]
 @[norm_projection] def art37Para1StopProjection : LegalModel.EnumerationProjection art37Para1StopModel :=
   art37Para1StopMap.statement .duty "未成年人的父母或者其他监护人、学校"
     (decode := art37Para1StopMap.decodeExact
@@ -366,7 +369,7 @@ theorem same_group (s : FactStatus) :
     "仅核对第 37 条第 1 款第 2 分句。"
     [.art37Para1ReportSuspectedCrime]
 @[legal_model] def art37Para1ReportMap : LegalModel.EnumerationMapping art37Para1ReportModel :=
-  art37Para1ReportModel.mapSingle "发现该团伙有违法犯罪嫌疑的，应当立即向公安机关报告"
+  art37Para1ReportModel.mapSingleExplicit "发现该团伙有违法犯罪嫌疑的，应当立即向公安机关报告" [.art37Para1ReportSuspectedCrime]
 @[norm_projection] def art37Para1ReportProjection : LegalModel.EnumerationProjection art37Para1ReportModel :=
   art37Para1ReportMap.statement .duty "未成年人的父母或者其他监护人、学校"
     (decode := art37Para1ReportMap.decodeExact

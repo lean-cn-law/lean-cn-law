@@ -482,8 +482,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 8 条第 1 款。"
     [.art8Para1ForeignApproval]
 @[legal_model] def art8Para1Map : LegalModel.EnumerationMapping art8Para1Model :=
-  art8Para1Model.mapSingle
+  art8Para1Model.mapSingleExplicit
     "外国的组织或者个人在中华人民共和国领域和中华人民共和国管辖的其他海域从事测绘活动，应当经国务院测绘地理信息主管部门会同军队测绘部门批准，并遵守中华人民共和国有关法律、行政法规的规定"
+    [.art8Para1ForeignApproval]
 @[norm_projection] def art8Para1Projection : LegalModel.EnumerationProjection art8Para1Model :=
   art8Para1Map.statement .permission "外国的组织或者个人"
     (decode := art8Para1Map.decodeExact
@@ -498,8 +499,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 8 条第 2 款。"
     [.art8Para2ForeignCooperation]
 @[legal_model] def art8Para2Map : LegalModel.EnumerationMapping art8Para2Model :=
-  art8Para2Model.mapSingle
+  art8Para2Model.mapSingleExplicit
     "外国的组织或者个人在中华人民共和国领域从事测绘活动，应当与中华人民共和国有关部门或者单位合作进行，并不得涉及国家秘密和危害国家安全"
+    [.art8Para2ForeignCooperation]
 @[norm_projection] def art8Para2Projection : LegalModel.EnumerationProjection art8Para2Model :=
   art8Para2Map.statement .duty "外国的组织或者个人"
     (decode := art8Para2Map.decodeExact
@@ -515,7 +517,7 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 27 条第 1 款。"
     [.art27Para1QualificationSystem]
 @[legal_model] def art27Para1Map : LegalModel.EnumerationMapping art27Para1Model :=
-  art27Para1Model.mapSingle "国家对从事测绘活动的单位实行测绘资质管理制度"
+  art27Para1Model.mapSingleExplicit "国家对从事测绘活动的单位实行测绘资质管理制度" [.art27Para1QualificationSystem]
 @[norm_projection] def art27Para1Projection : LegalModel.EnumerationProjection art27Para1Model :=
   art27Para1Map.statement .other "国家"
     (decode := art27Para1Map.decodeExact
@@ -528,8 +530,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 27 条第 2 款统领句。"
     [.art27Para2QualificationStem]
 @[legal_model] def art27Para2StemMap : LegalModel.EnumerationMapping art27Para2StemModel :=
-  art27Para2StemModel.mapSingle
+  art27Para2StemModel.mapSingleExplicit
     "从事测绘活动的单位应当具备下列条件，并依法取得相应等级的测绘资质证书，方可从事测绘活动"
+    [.art27Para2QualificationStem]
 @[norm_projection] def art27Para2StemProjection : LegalModel.EnumerationProjection art27Para2StemModel :=
   art27Para2StemMap.statement .duty "从事测绘活动的单位"
     (decode := art27Para2StemMap.decodeExact
@@ -558,8 +561,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 29 条第 1 款。"
     [.art29Para1ProhibitedConduct]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle
+  art29Para1Model.mapSingleExplicit
     "测绘单位不得超越资质等级许可的范围从事测绘活动，不得以其他测绘单位的名义从事测绘活动，不得允许其他单位以本单位的名义从事测绘活动"
+    [.art29Para1ProhibitedConduct]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .prohibition "测绘单位"
     (decode := art29Para1Map.decodeExact
@@ -573,8 +577,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 29 条第 2 款。"
     [.art29Para2BiddingRequirement]
 @[legal_model] def art29Para2Map : LegalModel.EnumerationMapping art29Para2Model :=
-  art29Para2Model.mapSingle
+  art29Para2Model.mapSingleExplicit
     "测绘项目实行招投标的，测绘项目的招标单位应当依法在招标公告或者投标邀请书中对测绘单位资质等级作出要求，不得让不具有相应测绘资质等级的单位中标，不得让测绘单位低于测绘成本中标"
+    [.art29Para2BiddingRequirement]
 @[norm_projection] def art29Para2Projection : LegalModel.EnumerationProjection art29Para2Model :=
   art29Para2Map.statement .duty "测绘项目的招标单位"
     (decode := art29Para2Map.decodeExact
@@ -589,7 +594,7 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 29 条第 3 款。"
     [.art29Para3NoProjectTransfer]
 @[legal_model] def art29Para3Map : LegalModel.EnumerationMapping art29Para3Model :=
-  art29Para3Model.mapSingle "中标的测绘单位不得向他人转让测绘项目"
+  art29Para3Model.mapSingleExplicit "中标的测绘单位不得向他人转让测绘项目" [.art29Para3NoProjectTransfer]
 @[norm_projection] def art29Para3Projection : LegalModel.EnumerationProjection art29Para3Model :=
   art29Para3Map.statement .prohibition "中标的测绘单位"
     (decode := art29Para3Map.decodeExact
@@ -603,8 +608,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 34 条第 1 款。"
     [.art34Para1PublicEdition]
 @[legal_model] def art34Para1Map : LegalModel.EnumerationMapping art34Para1Model :=
-  art34Para1Model.mapSingle
+  art34Para1Model.mapSingleExplicit
     "县级以上人民政府测绘地理信息主管部门应当积极推进公众版测绘成果的加工和编制工作，通过提供公众版测绘成果、保密技术处理等方式，促进测绘成果的社会化应用"
+    [.art34Para1PublicEdition]
 @[norm_projection] def art34Para1Projection : LegalModel.EnumerationProjection art34Para1Model :=
   art34Para1Map.statement .duty "县级以上人民政府测绘地理信息主管部门"
     (decode := art34Para1Map.decodeExact
@@ -618,8 +624,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 34 条第 2 款。"
     [.art34Para2CustodyAndAccess]
 @[legal_model] def art34Para2Map : LegalModel.EnumerationMapping art34Para2Model :=
-  art34Para2Model.mapSingle
+  art34Para2Model.mapSingleExplicit
     "测绘成果保管单位应当采取措施保障测绘成果的完整和安全，并按照国家有关规定向社会公开和提供利用"
+    [.art34Para2CustodyAndAccess]
 @[norm_projection] def art34Para2Projection : LegalModel.EnumerationProjection art34Para2Model :=
   art34Para2Map.statement .duty "测绘成果保管单位"
     (decode := art34Para2Map.decodeExact
@@ -632,8 +639,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 34 条第 3 款。"
     [.art34Para3StateSecretApproval]
 @[legal_model] def art34Para3Map : LegalModel.EnumerationMapping art34Para3Model :=
-  art34Para3Model.mapSingle
+  art34Para3Model.mapSingleExplicit
     "测绘成果属于国家秘密的，适用保密法律、行政法规的规定；需要对外提供的，按照国务院和中央军事委员会规定的审批程序执行"
+    [.art34Para3StateSecretApproval]
 @[norm_projection] def art34Para3Projection : LegalModel.EnumerationProjection art34Para3Model :=
   art34Para3Map.statement .other "测绘成果保管单位等"
     (decode := art34Para3Map.decodeExact
@@ -648,8 +656,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 34 条第 4 款。"
     [.art34Para4SecretClassification]
 @[legal_model] def art34Para4Map : LegalModel.EnumerationMapping art34Para4Model :=
-  art34Para4Model.mapSingle
+  art34Para4Model.mapSingleExplicit
     "测绘成果的秘密范围和秘密等级，应当依照保密法律、行政法规的规定，按照保障国家秘密安全、促进地理信息共享和应用的原则确定并及时调整、公布"
+    [.art34Para4SecretClassification]
 @[norm_projection] def art34Para4Projection : LegalModel.EnumerationProjection art34Para4Model :=
   art34Para4Map.statement .duty "国家保密行政管理部门等"
     (decode := art34Para4Map.decodeExact
@@ -662,8 +671,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 36 条第 1 款。"
     [.art36Para1FreeSupplyDuty]
 @[legal_model] def art36Para1Map : LegalModel.EnumerationMapping art36Para1Model :=
-  art36Para1Model.mapSingle
+  art36Para1Model.mapSingleExplicit
     "基础测绘成果和国家投资完成的其他测绘成果，用于政府决策、国防建设和公共服务的，应当无偿提供"
+    [.art36Para1FreeSupplyDuty]
 @[norm_projection] def art36Para1Projection : LegalModel.EnumerationProjection art36Para1Model :=
   art36Para1Map.statement .duty "测绘成果提供单位"
     (decode := art36Para1Map.decodeExact
@@ -678,7 +688,7 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 36 条第 2 款第 1 句。"
     [.art36Para2PaidUseRule]
 @[legal_model] def art36Para2PaidMap : LegalModel.EnumerationMapping art36Para2PaidModel :=
-  art36Para2PaidModel.mapSingle "除前款规定情形外，测绘成果依法实行有偿使用制度"
+  art36Para2PaidModel.mapSingleExplicit "除前款规定情形外，测绘成果依法实行有偿使用制度" [.art36Para2PaidUseRule]
 
 @[legal_model] def art36Para2FreeModel : LegalModel (List AccessClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_018", "2017-04-27"⟩ 36 "2"
@@ -687,8 +697,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 36 条第 2 款第 2 句。"
     [.art36Para2PublicInterestFreeUse]
 @[legal_model] def art36Para2FreeMap : LegalModel.EnumerationMapping art36Para2FreeModel :=
-  art36Para2FreeModel.mapSingle
+  art36Para2FreeModel.mapSingleExplicit
     "但是，各级人民政府及有关部门和军队因防灾减灾、应对突发事件、维护国家安全等公共利益的需要，可以无偿使用"
+    [.art36Para2PublicInterestFreeUse]
 @[norm_projection] def art36Para2FreeProjection : LegalModel.EnumerationProjection art36Para2FreeModel :=
   art36Para2FreeMap.statement .permission "各级人民政府及有关部门和军队"
     (decode := art36Para2FreeMap.decodeExact
@@ -704,7 +715,7 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 36 条第 3 款。"
     [.art36Para3MeasuresByStateCouncil]
 @[legal_model] def art36Para3Map : LegalModel.EnumerationMapping art36Para3Model :=
-  art36Para3Model.mapSingle "测绘成果使用的具体办法由国务院规定"
+  art36Para3Model.mapSingleExplicit "测绘成果使用的具体办法由国务院规定" [.art36Para3MeasuresByStateCouncil]
 @[norm_projection] def art36Para3Projection : LegalModel.EnumerationProjection art36Para3Model :=
   art36Para3Map.statement .other "国务院"
     (decode := art36Para3Map.decodeExact
@@ -717,8 +728,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 37 条第 1 款数据范围前段。"
     [.art37Para1ImportantDataScope]
 @[legal_model] def art37Para1ScopeMap : LegalModel.EnumerationMapping art37Para1ScopeModel :=
-  art37Para1ScopeModel.mapSingle
+  art37Para1ScopeModel.mapSingleExplicit
     "中华人民共和国领域和中华人民共和国管辖的其他海域的位置、高程、深度、面积、长度等重要地理信息数据"
+    [.art37Para1ImportantDataScope]
 
 @[legal_model] def art37Para1ProcModel : LegalModel (List AccessClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_018", "2017-04-27"⟩ 37 "1"
@@ -727,8 +739,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 37 条第 1 款审核批准公布程序段。"
     [.art37Para1PublicationProcedure]
 @[legal_model] def art37Para1ProcMap : LegalModel.EnumerationMapping art37Para1ProcModel :=
-  art37Para1ProcModel.mapSingle
+  art37Para1ProcModel.mapSingleExplicit
     "由国务院测绘地理信息主管部门审核，并与国务院其他有关部门、军队测绘部门会商后，报国务院批准，由国务院或者国务院授权的部门公布"
+    [.art37Para1PublicationProcedure]
 @[norm_projection] def art37Para1ProcProjection : LegalModel.EnumerationProjection art37Para1ProcModel :=
   art37Para1ProcMap.statement .procedure "国务院测绘地理信息主管部门"
     (decode := art37Para1ProcMap.decodeExact
@@ -742,8 +755,9 @@ example : userRefs.referent .central = some (.organization stateCouncilOrgId) �
     "仅核对第 43 条第 1 款。"
     [.art43Para1PermanentMarkerAvoidance]
 @[legal_model] def art43Para1Map : LegalModel.EnumerationMapping art43Para1Model :=
-  art43Para1Model.mapSingle
+  art43Para1Model.mapSingleExplicit
     "进行工程建设，应当避开永久性测量标志；确实无法避开，需要拆迁永久性测量标志或者使永久性测量标志失去使用效能的，应当经省、自治区、直辖市人民政府测绘地理信息主管部门批准；涉及军用控制点的，应当征得军队测绘部门的同意。所需迁建费用由工程建设单位承担"
+    [.art43Para1PermanentMarkerAvoidance]
 @[norm_projection] def art43Para1Projection : LegalModel.EnumerationProjection art43Para1Model :=
   art43Para1Map.statement .duty "工程建设单位"
     (decode := art43Para1Map.decodeExact

@@ -176,8 +176,9 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 55 条第 1 款第 1 句。"
     [.art55Para1SupervisionSystem]
 @[legal_model] def art55Para1SysMap : LegalModel.EnumerationMapping art55Para1SysModel :=
-  art55Para1SysModel.mapSingle
+  art55Para1SysModel.mapSingleExplicit
     "县级以上人民政府应当建立健全公共文化服务资金使用的监督和统计公告制度，加强绩效考评，确保资金用于公共文化服务"
+    [.art55Para1SupervisionSystem]
 @[norm_projection] def art55Para1SysProjection : LegalModel.EnumerationProjection art55Para1SysModel :=
   art55Para1SysMap.statement .duty "县级以上人民政府"
     (decode := art55Para1SysMap.decodeExact
@@ -191,7 +192,7 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 55 条第 1 款第 2 句。"
     [.art55Para1NoMisappropriation]
 @[legal_model] def art55Para1BanMap : LegalModel.EnumerationMapping art55Para1BanModel :=
-  art55Para1BanModel.mapSingle "任何单位和个人不得侵占、挪用公共文化服务资金"
+  art55Para1BanModel.mapSingleExplicit "任何单位和个人不得侵占、挪用公共文化服务资金" [.art55Para1NoMisappropriation]
 @[norm_projection] def art55Para1BanProjection : LegalModel.EnumerationProjection art55Para1BanModel :=
   art55Para1BanMap.statement .prohibition "任何单位和个人"
     (decode := art55Para1BanMap.decodeExact
@@ -205,7 +206,7 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 55 条第 2 款。"
     [.art55Para2AuditSupervision]
 @[legal_model] def art55Para2Map : LegalModel.EnumerationMapping art55Para2Model :=
-  art55Para2Model.mapSingle "审计机关应当依法加强对公共文化服务资金的审计监督"
+  art55Para2Model.mapSingleExplicit "审计机关应当依法加强对公共文化服务资金的审计监督" [.art55Para2AuditSupervision]
 @[norm_projection] def art55Para2Projection : LegalModel.EnumerationProjection art55Para2Model :=
   art55Para2Map.statement .duty "审计机关"
     (decode := art55Para2Map.decodeExact
@@ -218,8 +219,9 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 56 条第 1 款。"
     [.art56Para1AssessmentSystem]
 @[legal_model] def art56Para1Map : LegalModel.EnumerationMapping art56Para1Model :=
-  art56Para1Model.mapSingle
+  art56Para1Model.mapSingleExplicit
     "各级人民政府应当加强对公共文化服务工作的监督检查，建立反映公众文化需求的征询反馈制度和有公众参与的公共文化服务考核评价制度，并将考核评价结果作为确定补贴或者奖励的依据"
+    [.art56Para1AssessmentSystem]
 @[norm_projection] def art56Para1Projection : LegalModel.EnumerationProjection art56Para1Model :=
   art56Para1Map.statement .duty "各级人民政府"
     (decode := art56Para1Map.decodeExact
@@ -232,7 +234,7 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 57 条第 1 款。"
     [.art57Para1InfoDisclosure]
 @[legal_model] def art57Para1Map : LegalModel.EnumerationMapping art57Para1Model :=
-  art57Para1Model.mapSingle "各级人民政府及有关部门应当及时公开公共文化服务信息，主动接受社会监督"
+  art57Para1Model.mapSingleExplicit "各级人民政府及有关部门应当及时公开公共文化服务信息，主动接受社会监督" [.art57Para1InfoDisclosure]
 @[norm_projection] def art57Para1Projection : LegalModel.EnumerationProjection art57Para1Model :=
   art57Para1Map.statement .duty "各级人民政府及有关部门"
     (decode := art57Para1Map.decodeExact
@@ -246,7 +248,7 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 57 条第 2 款。"
     [.art57Para2MediaSupervision]
 @[legal_model] def art57Para2Map : LegalModel.EnumerationMapping art57Para2Model :=
-  art57Para2Model.mapSingle "新闻媒体应当积极开展公共文化服务的宣传报道，并加强舆论监督"
+  art57Para2Model.mapSingleExplicit "新闻媒体应当积极开展公共文化服务的宣传报道，并加强舆论监督" [.art57Para2MediaSupervision]
 @[norm_projection] def art57Para2Projection : LegalModel.EnumerationProjection art57Para2Model :=
   art57Para2Map.statement .duty "新闻媒体"
     (decode := art57Para2Map.decodeExact
@@ -259,8 +261,9 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 58 条第 1 款。"
     [.art58Para1OmittedDutyPenalty]
 @[legal_model] def art58Para1Map : LegalModel.EnumerationMapping art58Para1Model :=
-  art58Para1Model.mapSingle
+  art58Para1Model.mapSingleExplicit
     "违反本法规定，地方各级人民政府和县级以上人民政府有关部门未履行公共文化服务保障职责的，由其上级机关或者监察机关责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分"
+    [.art58Para1OmittedDutyPenalty]
 @[norm_projection] def art58Para1Projection : LegalModel.EnumerationProjection art58Para1Model :=
   art58Para1Map.statement .penalty "地方各级人民政府和县级以上人民政府有关部门"
     (decode := art58Para1Map.decodeExact
@@ -274,8 +277,9 @@ example : (fundingResponse.expected .undetermined .negated .established .establi
     "仅核对第 59 条第 1 款统领句。"
     [.art59Para1PenaltyStem]
 @[legal_model] def art59Para1StemMap : LegalModel.EnumerationMapping art59Para1StemModel :=
-  art59Para1StemModel.mapSingle
+  art59Para1StemModel.mapSingleExplicit
     "违反本法规定，地方各级人民政府和县级以上人民政府有关部门，有下列行为之一的，由其上级机关或者监察机关责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分"
+    [.art59Para1PenaltyStem]
 @[norm_projection] def art59Para1StemProjection : LegalModel.EnumerationProjection art59Para1StemModel :=
   art59Para1StemMap.statement .penalty "地方各级人民政府和县级以上人民政府有关部门"
     (decode := art59Para1StemMap.decodeExact

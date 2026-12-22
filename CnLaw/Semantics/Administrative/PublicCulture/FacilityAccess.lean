@@ -356,8 +356,9 @@ example :
     "仅核对第 15 条第 1 款。"
     [.art15Para1UrbanPlanning]
 @[legal_model] def art15Para1Map : LegalModel.EnumerationMapping art15Para1Model :=
-  art15Para1Model.mapSingle
+  art15Para1Model.mapSingleExplicit
     "县级以上地方人民政府应当将公共文化设施建设纳入本级城乡规划，根据国家基本公共文化服务指导标准、省级基本公共文化服务实施标准，结合当地经济社会发展水平、人口状况、环境条件、文化特色，合理确定公共文化设施的种类、数量、规模以及布局，形成场馆服务、流动服务和数字服务相结合的公共文化设施网络"
+    [.art15Para1UrbanPlanning]
 @[norm_projection] def art15Para1Projection : LegalModel.EnumerationProjection art15Para1Model :=
   art15Para1Map.statement .duty "县级以上地方人民政府"
     (decode := art15Para1Map.decodeExact
@@ -370,7 +371,7 @@ example :
     "仅核对第 15 条第 2 款。"
     [.art15Para2SitingConsult]
 @[legal_model] def art15Para2Map : LegalModel.EnumerationMapping art15Para2Model :=
-  art15Para2Model.mapSingle "公共文化设施的选址，应当征求公众意见，符合公共文化设施的功能和特点，有利于发挥其作用"
+  art15Para2Model.mapSingleExplicit "公共文化设施的选址，应当征求公众意见，符合公共文化设施的功能和特点，有利于发挥其作用" [.art15Para2SitingConsult]
 @[norm_projection] def art15Para2Projection : LegalModel.EnumerationProjection art15Para2Model :=
   art15Para2Map.statement .duty "公共文化设施的选址"
     (decode := art15Para2Map.decodeExact
@@ -384,7 +385,7 @@ example :
     "仅核对第 16 条第 1 款。"
     [.art16Para1LandPlanning]
 @[legal_model] def art16Para1Map : LegalModel.EnumerationMapping art16Para1Model :=
-  art16Para1Model.mapSingle "公共文化设施的建设用地，应当符合土地利用总体规划和城乡规划，并依照法定程序审批"
+  art16Para1Model.mapSingleExplicit "公共文化设施的建设用地，应当符合土地利用总体规划和城乡规划，并依照法定程序审批" [.art16Para1LandPlanning]
 @[norm_projection] def art16Para1Projection : LegalModel.EnumerationProjection art16Para1Model :=
   art16Para1Map.statement .duty "公共文化设施的建设用地"
     (decode := art16Para1Map.decodeExact
@@ -398,7 +399,7 @@ example :
     "仅核对第 16 条第 2 款第 1 句。"
     [.art16Para2NoOccupyLand]
 @[legal_model] def art16Para2NoOccupyMap : LegalModel.EnumerationMapping art16Para2NoOccupyModel :=
-  art16Para2NoOccupyModel.mapSingle "任何单位和个人不得侵占公共文化设施建设用地或者擅自改变其用途"
+  art16Para2NoOccupyModel.mapSingleExplicit "任何单位和个人不得侵占公共文化设施建设用地或者擅自改变其用途" [.art16Para2NoOccupyLand]
 @[norm_projection] def art16Para2NoOccupyProjection : LegalModel.EnumerationProjection art16Para2NoOccupyModel :=
   art16Para2NoOccupyMap.statement .prohibition "任何单位和个人"
     (decode := art16Para2NoOccupyMap.decodeExact
@@ -411,8 +412,9 @@ example :
     "仅核对第 16 条第 2 款第 2、3 句。"
     [.art16Para2LandReassign]
 @[legal_model] def art16Para2ReassignMap : LegalModel.EnumerationMapping art16Para2ReassignModel :=
-  art16Para2ReassignModel.mapSingle
+  art16Para2ReassignModel.mapSingleExplicit
     "因特殊情况需要调整公共文化设施建设用地的，应当重新确定建设用地。调整后的公共文化设施建设用地不得少于原有面积"
+    [.art16Para2LandReassign]
 @[norm_projection] def art16Para2ReassignProjection : LegalModel.EnumerationProjection art16Para2ReassignModel :=
   art16Para2ReassignMap.statement .duty "因特殊情况需要调整公共文化设施建设用地的单位"
     (decode := art16Para2ReassignMap.decodeExact
@@ -427,7 +429,7 @@ example :
     "仅核对第 16 条第 3 款。"
     [.art16Para3ResidentialFacilities]
 @[legal_model] def art16Para3Map : LegalModel.EnumerationMapping art16Para3Model :=
-  art16Para3Model.mapSingle "新建、改建、扩建居民住宅区，应当按照有关规定、标准，规划和建设配套的公共文化设施"
+  art16Para3Model.mapSingleExplicit "新建、改建、扩建居民住宅区，应当按照有关规定、标准，规划和建设配套的公共文化设施" [.art16Para3ResidentialFacilities]
 @[norm_projection] def art16Para3Projection : LegalModel.EnumerationProjection art16Para3Model :=
   art16Para3Map.statement .duty "新建、改建、扩建居民住宅区的单位"
     (decode := art16Para3Map.decodeExact
@@ -441,8 +443,9 @@ example :
     "仅核对第 19 条第 1 款。"
     [.art19Para1ProhibitedActs]
 @[legal_model] def art19Para1Map : LegalModel.EnumerationMapping art19Para1Model :=
-  art19Para1Model.mapSingle
+  art19Para1Model.mapSingleExplicit
     "任何单位和个人不得擅自拆除公共文化设施，不得擅自改变公共文化设施的功能、用途或者妨碍其正常运行，不得侵占、挪用公共文化设施，不得将公共文化设施用于与公共文化服务无关的商业经营活动"
+    [.art19Para1ProhibitedActs]
 @[norm_projection] def art19Para1Projection : LegalModel.EnumerationProjection art19Para1Model :=
   art19Para1Map.statement .prohibition "任何单位和个人"
     (decode := art19Para1Map.decodeExact
@@ -456,8 +459,9 @@ example :
     "仅核对第 19 条第 2 款。"
     [.art19Para2RebuildPrinciple]
 @[legal_model] def art19Para2Map : LegalModel.EnumerationMapping art19Para2Model :=
-  art19Para2Model.mapSingle
+  art19Para2Model.mapSingleExplicit
     "因城乡建设确需拆除公共文化设施，或者改变其功能、用途的，应当依照有关法律、行政法规的规定重建、改建，并坚持先建设后拆除或者建设拆除同时进行的原则。重建、改建的公共文化设施的设施配置标准、建筑面积等不得降低"
+    [.art19Para2RebuildPrinciple]
 @[norm_projection] def art19Para2Projection : LegalModel.EnumerationProjection art19Para2Model :=
   art19Para2Map.statement .duty "因城乡建设确需拆除公共文化设施或者改变其功能、用途的单位"
     (decode := art19Para2Map.decodeExact
@@ -471,8 +475,9 @@ example :
     "仅核对第 28 条第 1 款。"
     [.art28Para1ServiceCatalogue]
 @[legal_model] def art28Para1Map : LegalModel.EnumerationMapping art28Para1Model :=
-  art28Para1Model.mapSingle
+  art28Para1Model.mapSingleExplicit
     "设区的市级、县级地方人民政府应当根据国家基本公共文化服务指导标准和省、自治区、直辖市基本公共文化服务实施标准，结合当地实际，制定公布本行政区域公共文化服务目录并组织实施"
+    [.art28Para1ServiceCatalogue]
 @[norm_projection] def art28Para1Projection : LegalModel.EnumerationProjection art28Para1Model :=
   art28Para1Map.statement .duty "设区的市级、县级地方人民政府"
     (decode := art28Para1Map.decodeExact
@@ -486,8 +491,9 @@ example :
     "仅核对第 29 条第 1 款。"
     [.art29Para1PublicInterestUnit]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle
+  art29Para1Model.mapSingleExplicit
     "公益性文化单位应当完善服务项目、丰富服务内容，创造条件向公众提供免费或者优惠的文艺演出、陈列展览、电影放映、广播电视节目收听收看、阅读服务、艺术培训等，并为公众开展文化活动提供支持和帮助"
+    [.art29Para1PublicInterestUnit]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .duty "公益性文化单位"
     (decode := art29Para1Map.decodeExact
@@ -501,7 +507,7 @@ example :
     "仅核对第 29 条第 2 款。"
     [.art29Para2CommercialUnitEncouragement]
 @[legal_model] def art29Para2Map : LegalModel.EnumerationMapping art29Para2Model :=
-  art29Para2Model.mapSingle "国家鼓励经营性文化单位提供免费或者优惠的公共文化产品和文化活动"
+  art29Para2Model.mapSingleExplicit "国家鼓励经营性文化单位提供免费或者优惠的公共文化产品和文化活动" [.art29Para2CommercialUnitEncouragement]
 @[norm_projection] def art29Para2Projection : LegalModel.EnumerationProjection art29Para2Model :=
   art29Para2Map.statement .purpose "国家"
     (decode := art29Para2Map.decodeExact
@@ -514,8 +520,9 @@ example :
     "仅核对第 61 条第 1 款统领句。"
     [.art61Para1PenaltyStem]
 @[legal_model] def art61Para1StemMap : LegalModel.EnumerationMapping art61Para1StemModel :=
-  art61Para1StemModel.mapSingle
+  art61Para1StemModel.mapSingleExplicit
     "违反本法规定，公共文化设施管理单位有下列情形之一的，由其主管部门责令限期改正；造成严重后果的，对直接负责的主管人员和其他直接责任人员，依法给予处分"
+    [.art61Para1PenaltyStem]
 @[norm_projection] def art61Para1StemProjection : LegalModel.EnumerationProjection art61Para1StemModel :=
   art61Para1StemMap.statement .penalty "公共文化设施管理单位"
     (decode := art61Para1StemMap.decodeExact
@@ -530,7 +537,7 @@ example :
     "仅核对第 61 条第 1 项。"
     [.art61Item1OpeningBreach]
 @[legal_model] def art61Item1Map : LegalModel.EnumerationMapping art61Item1Model :=
-  art61Item1Model.mapSingle "（一）未按照规定对公众开放的"
+  art61Item1Model.mapSingleExplicit "（一）未按照规定对公众开放的" [.art61Item1OpeningBreach]
 @[norm_projection] def art61Item1Projection : LegalModel.EnumerationProjection art61Item1Model :=
   art61Item1Map.statement .duty "公共文化设施管理单位"
     (decode := art61Item1Map.decodeExact "按照规定对公众开放" "（一）未按照规定对公众开放的")
@@ -542,7 +549,7 @@ example :
     "仅核对第 61 条第 2 项。"
     [.art61Item2DisclosureBreach]
 @[legal_model] def art61Item2Map : LegalModel.EnumerationMapping art61Item2Model :=
-  art61Item2Model.mapSingle "（二）未公示服务项目、开放时间等事项的"
+  art61Item2Model.mapSingleExplicit "（二）未公示服务项目、开放时间等事项的" [.art61Item2DisclosureBreach]
 @[norm_projection] def art61Item2Projection : LegalModel.EnumerationProjection art61Item2Model :=
   art61Item2Map.statement .duty "公共文化设施管理单位"
     (decode := art61Item2Map.decodeExact "公示服务项目、开放时间等事项" "（二）未公示服务项目、开放时间等事项的")
@@ -554,7 +561,7 @@ example :
     "仅核对第 61 条第 3 项。"
     [.art61Item3SafetySystem]
 @[legal_model] def art61Item3Map : LegalModel.EnumerationMapping art61Item3Model :=
-  art61Item3Model.mapSingle "（三）未建立安全管理制度的"
+  art61Item3Model.mapSingleExplicit "（三）未建立安全管理制度的" [.art61Item3SafetySystem]
 @[norm_projection] def art61Item3Projection : LegalModel.EnumerationProjection art61Item3Model :=
   art61Item3Map.statement .duty "公共文化设施管理单位"
     (decode := art61Item3Map.decodeExact "建立安全管理制度" "（三）未建立安全管理制度的")
@@ -566,7 +573,7 @@ example :
     "仅核对第 61 条第 4 项。"
     [.art61Item4ManagementLoss]
 @[legal_model] def art61Item4Map : LegalModel.EnumerationMapping art61Item4Model :=
-  art61Item4Model.mapSingle "（四）因管理不善造成损失的"
+  art61Item4Model.mapSingleExplicit "（四）因管理不善造成损失的" [.art61Item4ManagementLoss]
 @[norm_projection] def art61Item4Projection : LegalModel.EnumerationProjection art61Item4Model :=
   art61Item4Map.statement .duty "公共文化设施管理单位"
     (decode := art61Item4Map.decodeExact "加强管理，避免因管理不善造成损失" "（四）因管理不善造成损失的")
@@ -578,8 +585,9 @@ example :
     "仅核对第 62 条第 1 款统领句。投影动作短语“并处罚款”系逐字对齐上游锁定抽取记录，实际效力须严格依数量约束字段及法条原文分档理解，禁止将其当作无条件一律并罚；没有违法所得或不足五千元时主管部门可以决定不罚款，超过五千元时并处违法所得两倍以上五倍以下罚款，恰为五千元时的“以上/以下”字面交界不擅改不等号消解，另作解释待核。"
     [.art62Para1PenaltyStem]
 @[legal_model] def art62Para1StemMap : LegalModel.EnumerationMapping art62Para1StemModel :=
-  art62Para1StemModel.mapSingle
+  art62Para1StemModel.mapSingleExplicit
     "违反本法规定，公共文化设施管理单位有下列行为之一的，由其主管部门或者价格主管部门责令限期改正，没收违法所得，违法所得五千元以上的，并处违法所得两倍以上五倍以下罚款；没有违法所得或者违法所得五千元以下的，可以处一万元以下的罚款；对直接负责的主管人员和其他直接责任人员，依法给予处分"
+    [.art62Para1PenaltyStem]
 @[norm_projection] def art62Para1StemProjection : LegalModel.EnumerationProjection art62Para1StemModel :=
   art62Para1StemMap.statement .penalty "公共文化设施管理单位"
     -- “并处罚款”系逐字对齐上游锁定抽取动作短语，实际须依 quantityConstraint 与法条原文分档适用，禁止读作无条件一律并罚。
@@ -596,7 +604,7 @@ example :
     "仅核对第 62 条第 1 项。"
     [.art62Item1ImproperService]
 @[legal_model] def art62Item1Map : LegalModel.EnumerationMapping art62Item1Model :=
-  art62Item1Model.mapSingle "（一）开展与公共文化设施功能、用途不符的服务活动的"
+  art62Item1Model.mapSingleExplicit "（一）开展与公共文化设施功能、用途不符的服务活动的" [.art62Item1ImproperService]
 @[norm_projection] def art62Item1Projection : LegalModel.EnumerationProjection art62Item1Model :=
   art62Item1Map.statement .prohibition "公共文化设施管理单位"
     (decode := art62Item1Map.decodeExact
@@ -610,7 +618,7 @@ example :
     "仅核对第 62 条第 2 项。"
     [.art62Item2IllegalFee]
 @[legal_model] def art62Item2Map : LegalModel.EnumerationMapping art62Item2Model :=
-  art62Item2Model.mapSingle "（二）对应当免费开放的公共文化设施收费或者变相收费的"
+  art62Item2Model.mapSingleExplicit "（二）对应当免费开放的公共文化设施收费或者变相收费的" [.art62Item2IllegalFee]
 @[norm_projection] def art62Item2Projection : LegalModel.EnumerationProjection art62Item2Model :=
   art62Item2Map.statement .prohibition "公共文化设施管理单位"
     (decode := art62Item2Map.decodeExact
@@ -624,7 +632,7 @@ example :
     "仅核对第 62 条第 3 项。"
     [.art62Item3FeeMisuse]
 @[legal_model] def art62Item3Map : LegalModel.EnumerationMapping art62Item3Model :=
-  art62Item3Model.mapSingle "（三）收取费用未用于公共文化设施的维护、管理和事业发展，挪作他用的"
+  art62Item3Model.mapSingleExplicit "（三）收取费用未用于公共文化设施的维护、管理和事业发展，挪作他用的" [.art62Item3FeeMisuse]
 @[norm_projection] def art62Item3Projection : LegalModel.EnumerationProjection art62Item3Model :=
   art62Item3Map.statement .prohibition "公共文化设施管理单位"
     (decode := art62Item3Map.decodeExact

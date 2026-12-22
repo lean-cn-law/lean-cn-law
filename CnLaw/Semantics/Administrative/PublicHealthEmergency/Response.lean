@@ -477,8 +477,9 @@ example :
     "仅核对第 2 条第 1 款。"
     [.art2Para1Definition]
 @[legal_model] def art2Para1Map : LegalModel.EnumerationMapping art2Para1Model :=
-  art2Para1Model.mapSingle
+  art2Para1Model.mapSingleExplicit
     "本法所称突发公共卫生事件，是指突然发生，造成或者可能造成公众生命安全和身体健康严重损害，需要采取应急处置措施予以应对的重大传染病疫情、群体性不明原因疾病、群体性中毒以及其他严重影响公众生命安全和身体健康的事件"
+    [.art2Para1Definition]
 @[norm_projection] def art2Para1Projection : LegalModel.EnumerationProjection art2Para1Model :=
   art2Para1Map.statement .composition "突发公共卫生事件"
     (decode := art2Para1Map.decodeExact
@@ -492,8 +493,9 @@ example :
     "仅核对第 2 条第 2 款全文。"
     [.art2Para2LawApplication]
 @[legal_model] def art2Para2Map : LegalModel.EnumerationMapping art2Para2Model :=
-  art2Para2Model.mapSingle
+  art2Para2Model.mapSingleExplicit
     "突发公共卫生事件的应对，适用本法；《中华人民共和国传染病防治法》对重大传染病疫情的应对作出专门规定的，适用其规定。上述法律没有规定的，适用《中华人民共和国突发事件应对法》的规定"
+    [.art2Para2LawApplication]
 @[norm_projection] def art2Para2Projection : LegalModel.EnumerationProjection art2Para2Model :=
   art2Para2Map.statement .effect "突发公共卫生事件的应对"
     (decode := art2Para2Map.decodeExact
@@ -507,7 +509,7 @@ example :
     "仅核对第 2 条第 3 款。"
     [.art2Para3GradingStandard]
 @[legal_model] def art2Para3Map : LegalModel.EnumerationMapping art2Para3Model :=
-  art2Para3Model.mapSingle "突发公共卫生事件的分级标准由国务院卫生健康主管部门会同国务院疾病预防控制等部门制定"
+  art2Para3Model.mapSingleExplicit "突发公共卫生事件的分级标准由国务院卫生健康主管部门会同国务院疾病预防控制等部门制定" [.art2Para3GradingStandard]
 @[norm_projection] def art2Para3Projection : LegalModel.EnumerationProjection art2Para3Model :=
   art2Para3Map.statement .authority "国务院卫生健康主管部门会同国务院疾病预防控制等部门"
     (decode := art2Para3Map.decodeExact
@@ -521,8 +523,9 @@ example :
     "仅核对第 8 条第 1 款主规范。"
     [.art8Para1PersonalInfoDuty]
 @[legal_model] def art8Para1DutyMap : LegalModel.EnumerationMapping art8Para1DutyModel :=
-  art8Para1DutyModel.mapSingle
+  art8Para1DutyModel.mapSingleExplicit
     "突发公共卫生事件应对中，收集、存储、使用、加工、传输、提供、公开、删除个人信息的，应当遵守《中华人民共和国个人信息保护法》等法律、行政法规的规定，遵循合法、正当、必要和诚信原则，采取必要措施确保个人信息安全，不得非法收集、使用、加工、传输他人个人信息，不得非法买卖、提供或者公开他人个人信息；涉及敏感个人信息的，应当采取严格的保护措施。突发公共卫生事件应对结束后，应当及时删除为应对突发公共卫生事件所处理的个人信息"
+    [.art8Para1PersonalInfoDuty]
 @[norm_projection] def art8Para1DutyProjection : LegalModel.EnumerationProjection art8Para1DutyModel :=
   art8Para1DutyMap.statement .duty "收集、存储、使用、加工、传输、提供、公开、删除个人信息的单位或个人"
     (decode := art8Para1DutyMap.decodeExact
@@ -538,7 +541,7 @@ example :
     "仅核对第 8 条第 1 款禁止性分句。"
     [.art8Para1PersonalInfoBan]
 @[legal_model] def art8Para1BanMap : LegalModel.EnumerationMapping art8Para1BanModel :=
-  art8Para1BanModel.mapSingle "不得非法收集、使用、加工、传输他人个人信息，不得非法买卖、提供或者公开他人个人信息"
+  art8Para1BanModel.mapSingleExplicit "不得非法收集、使用、加工、传输他人个人信息，不得非法买卖、提供或者公开他人个人信息" [.art8Para1PersonalInfoBan]
 @[norm_projection] def art8Para1BanProjection : LegalModel.EnumerationProjection art8Para1BanModel :=
   art8Para1BanMap.statement .prohibition "任何组织或个人"
     (decode := art8Para1BanMap.decodeExact
@@ -552,8 +555,9 @@ example :
     "仅核对第 9 条第 1 款。"
     [.art9Para1Proportionality]
 @[legal_model] def art9Para1Map : LegalModel.EnumerationMapping art9Para1Model :=
-  art9Para1Model.mapSingle
+  art9Para1Model.mapSingleExplicit
     "采取突发公共卫生事件应对措施，应当依照法定权限和程序，与突发公共卫生事件的性质和可能造成危害的程度、范围等相适应；有多种措施可供选择的，应当选择有利于最大程度保护单位和个人合法权益，且对他人权益损害和生产生活影响较小的措施，并根据情况变化及时调整"
+    [.art9Para1Proportionality]
 @[norm_projection] def art9Para1Projection : LegalModel.EnumerationProjection art9Para1Model :=
   art9Para1Map.statement .duty "采取突发公共卫生事件应对措施的主体"
     (decode := art9Para1Map.decodeExact
@@ -568,8 +572,9 @@ example :
     "仅核对第 36 条第 1 款统领句。"
     [.art36Para1WarningMeasuresStem]
 @[legal_model] def art36Para1StemMap : LegalModel.EnumerationMapping art36Para1StemModel :=
-  art36Para1StemModel.mapSingle
+  art36Para1StemModel.mapSingleExplicit
     "县级以上人民政府发布预警，应当根据可能发生的突发公共卫生事件的性质、可能造成的危害，采取下列一项或者多项措施"
+    [.art36Para1WarningMeasuresStem]
 @[norm_projection] def art36Para1StemProjection : LegalModel.EnumerationProjection art36Para1StemModel :=
   art36Para1StemMap.statement .authority "县级以上人民政府"
     (decode := art36Para1StemMap.decodeExact
@@ -602,8 +607,9 @@ example :
     "仅核对第 36 条第 2 款。"
     [.art36Para2AdjustLiftLaunch]
 @[legal_model] def art36Para2Map : LegalModel.EnumerationMapping art36Para2Model :=
-  art36Para2Model.mapSingle
+  art36Para2Model.mapSingleExplicit
     "县级以上人民政府应当根据事态发展，适时调整预警措施；发生突发公共卫生事件的风险消除后，应当及时宣布解除预警，并解除已经采取的预警措施；发生突发公共卫生事件的，应当立即启动应急响应"
+    [.art36Para2AdjustLiftLaunch]
 @[norm_projection] def art36Para2Projection : LegalModel.EnumerationProjection art36Para2Model :=
   art36Para2Map.statement .duty "县级以上人民政府"
     (decode := art36Para2Map.decodeExact
@@ -618,8 +624,9 @@ example :
     "仅核对第 38 条第 1 款第 1 句。"
     [.art38Para1CdcRecommend]
 @[legal_model] def art38Para1CdcMap : LegalModel.EnumerationMapping art38Para1CdcModel :=
-  art38Para1CdcModel.mapSingle
+  art38Para1CdcModel.mapSingleExplicit
     "疾病预防控制机构发现发生突发公共卫生事件的，向同级卫生健康主管部门、疾病预防控制部门报告时应当同时提出启动应急响应的建议"
+    [.art38Para1CdcRecommend]
 @[norm_projection] def art38Para1CdcProjection : LegalModel.EnumerationProjection art38Para1CdcModel :=
   art38Para1CdcMap.statement .duty "疾病预防控制机构"
     (decode := art38Para1CdcMap.decodeExact
@@ -634,8 +641,9 @@ example :
     "仅核对第 38 条第 1 款第 2 句。"
     [.art38Para1HealthDeptReport]
 @[legal_model] def art38Para1DeptMap : LegalModel.EnumerationMapping art38Para1DeptModel :=
-  art38Para1DeptModel.mapSingle
+  art38Para1DeptModel.mapSingleExplicit
     "卫生健康主管部门、疾病预防控制部门收到建议后，应当立即组织专家进行分析研判，并报告本级人民政府"
+    [.art38Para1HealthDeptReport]
 @[norm_projection] def art38Para1DeptProjection : LegalModel.EnumerationProjection art38Para1DeptModel :=
   art38Para1DeptMap.statement .duty "卫生健康主管部门、疾病预防控制部门"
     (decode := art38Para1DeptMap.decodeExact
@@ -650,8 +658,9 @@ example :
     "仅核对第 38 条第 1 款第 3 句。"
     [.art38Para1GovLaunch]
 @[legal_model] def art38Para1GovMap : LegalModel.EnumerationMapping art38Para1GovModel :=
-  art38Para1GovModel.mapSingle
+  art38Para1GovModel.mapSingleExplicit
     "人民政府应当立即决定启动应急响应、向社会发布公告，同时报告上一级人民政府，必要时可以越级上报，并通报可能受到影响地区的同级人民政府"
+    [.art38Para1GovLaunch]
 @[norm_projection] def art38Para1GovProjection : LegalModel.EnumerationProjection art38Para1GovModel :=
   art38Para1GovMap.statement .duty "人民政府"
     (decode := art38Para1GovMap.decodeExact
@@ -666,8 +675,9 @@ example :
     "仅核对第 39 条第 1 款第 1 句。"
     [.art39Para1PlanExecution]
 @[legal_model] def art39Para1PlanMap : LegalModel.EnumerationMapping art39Para1PlanModel :=
-  art39Para1PlanModel.mapSingle
+  art39Para1PlanModel.mapSingleExplicit
     "县级以上人民政府启动应急响应，应当组织有关部门按照突发公共卫生事件应急预案进行处置"
+    [.art39Para1PlanExecution]
 @[norm_projection] def art39Para1PlanProjection : LegalModel.EnumerationProjection art39Para1PlanModel :=
   art39Para1PlanMap.statement .duty "县级以上人民政府"
     (decode := art39Para1PlanMap.decodeExact
@@ -681,8 +691,9 @@ example :
     "仅核对第 39 条第 1 款第 2 句统领句。"
     [.art39Para1DisposalMeasuresStem]
 @[legal_model] def art39Para1StemMap : LegalModel.EnumerationMapping art39Para1StemModel :=
-  art39Para1StemModel.mapSingle
+  art39Para1StemModel.mapSingleExplicit
     "县级以上人民政府处置突发公共卫生事件，可以在一定范围内采取下列一项或者多项应急处置措施"
+    [.art39Para1DisposalMeasuresStem]
 @[norm_projection] def art39Para1StemProjection : LegalModel.EnumerationProjection art39Para1StemModel :=
   art39Para1StemMap.statement .authority "县级以上人民政府"
     (decode := art39Para1StemMap.decodeExact
@@ -719,7 +730,7 @@ example :
     "仅核对第 40 条第 1 款第 1 句。"
     [.art40Para1InfoRelease]
 @[legal_model] def art40Para1ReleaseMap : LegalModel.EnumerationMapping art40Para1ReleaseModel :=
-  art40Para1ReleaseModel.mapSingle "县级以上人民政府应当及时发布突发公共卫生事件事态发展、应急处置工作进展等信息"
+  art40Para1ReleaseModel.mapSingleExplicit "县级以上人民政府应当及时发布突发公共卫生事件事态发展、应急处置工作进展等信息" [.art40Para1InfoRelease]
 @[norm_projection] def art40Para1ReleaseProjection : LegalModel.EnumerationProjection art40Para1ReleaseModel :=
   art40Para1ReleaseMap.statement .duty "县级以上人民政府"
     (decode := art40Para1ReleaseMap.decodeExact
@@ -734,8 +745,9 @@ example :
     "仅核对第 40 条第 1 款第 2 句。"
     [.art40Para1ClarifyFalseInfo]
 @[legal_model] def art40Para1ClarifyMap : LegalModel.EnumerationMapping art40Para1ClarifyModel :=
-  art40Para1ClarifyModel.mapSingle
+  art40Para1ClarifyModel.mapSingleExplicit
     "发现影响或者可能影响社会稳定、扰乱社会和经济管理秩序的虚假或者不完整信息的，应当及时发布准确的信息予以澄清"
+    [.art40Para1ClarifyFalseInfo]
 @[norm_projection] def art40Para1ClarifyProjection : LegalModel.EnumerationProjection art40Para1ClarifyModel :=
   art40Para1ClarifyMap.statement .duty "县级以上人民政府"
     (decode := art40Para1ClarifyMap.decodeExact
@@ -751,8 +763,9 @@ example :
     "仅核对第 40 条第 2 款第 1 分句。"
     [.art40Para2MeasureNotice]
 @[legal_model] def art40Para2MeasureMap : LegalModel.EnumerationMapping art40Para2MeasureModel :=
-  art40Para2MeasureModel.mapSingle
+  art40Para2MeasureModel.mapSingleExplicit
     "县级以上人民政府采取应急处置措施，应当发布公告，明确措施的具体内容和实施范围，并进行必要的解释说明"
+    [.art40Para2MeasureNotice]
 @[norm_projection] def art40Para2MeasureProjection : LegalModel.EnumerationProjection art40Para2MeasureModel :=
   art40Para2MeasureMap.statement .duty "县级以上人民政府"
     (decode := art40Para2MeasureMap.decodeExact
@@ -767,7 +780,7 @@ example :
     "仅核对第 40 条第 2 款第 2 分句。"
     [.art40Para2DurationNotice]
 @[legal_model] def art40Para2DurationMap : LegalModel.EnumerationMapping art40Para2DurationModel :=
-  art40Para2DurationModel.mapSingle "可以确定措施实施期限的，应当同时公告实施期限"
+  art40Para2DurationModel.mapSingleExplicit "可以确定措施实施期限的，应当同时公告实施期限" [.art40Para2DurationNotice]
 @[norm_projection] def art40Para2DurationProjection : LegalModel.EnumerationProjection art40Para2DurationModel :=
   art40Para2DurationMap.statement .duty "县级以上人民政府"
     (decode := art40Para2DurationMap.decodeExact
@@ -782,7 +795,7 @@ example :
     "仅核对第 40 条第 2 款第 3 分句。"
     [.art40Para2LiftNotice]
 @[legal_model] def art40Para2LiftMap : LegalModel.EnumerationMapping art40Para2LiftModel :=
-  art40Para2LiftModel.mapSingle "解除措施的，应当发布公告"
+  art40Para2LiftModel.mapSingleExplicit "解除措施的，应当发布公告" [.art40Para2LiftNotice]
 @[norm_projection] def art40Para2LiftProjection : LegalModel.EnumerationProjection art40Para2LiftModel :=
   art40Para2LiftMap.statement .duty "县级以上人民政府"
     (decode := art40Para2LiftMap.decodeExact
@@ -797,8 +810,9 @@ example :
     "仅核对第 46 条第 1 款全文。"
     [.art46Para1BasicCareAndSpecialGroups]
 @[legal_model] def art46Para1Map : LegalModel.EnumerationMapping art46Para1Model :=
-  art46Para1Model.mapSingle
+  art46Para1Model.mapSingleExplicit
     "突发公共卫生事件应急处置期间，县级以上地方人民政府应当采取措施维持社会基本运行，保障食品、饮用水等基本生活必需品的供应，提供基本医疗服务；对未成年人、老年人、残疾人、孕产期和哺乳期的妇女以及需要及时救治的伤病人员等群体给予特殊照顾和安排，并确保相关人员获得医疗救治"
+    [.art46Para1BasicCareAndSpecialGroups]
 @[norm_projection] def art46Para1Projection : LegalModel.EnumerationProjection art46Para1Model :=
   art46Para1Map.statement .duty "县级以上地方人民政府"
     (decode := art46Para1Map.decodeExact
@@ -813,7 +827,7 @@ example :
     "仅核对第 46 条第 2 款第 1 句。"
     [.art46Para2HotlineHelp]
 @[legal_model] def art46Para2HelpMap : LegalModel.EnumerationMapping art46Para2HelpModel :=
-  art46Para2HelpModel.mapSingle "县级以上地方人民政府应当公布求助电话等渠道，畅通求助途径，及时向有需求的人员提供帮助"
+  art46Para2HelpModel.mapSingleExplicit "县级以上地方人民政府应当公布求助电话等渠道，畅通求助途径，及时向有需求的人员提供帮助" [.art46Para2HotlineHelp]
 @[norm_projection] def art46Para2HelpProjection : LegalModel.EnumerationProjection art46Para2HelpModel :=
   art46Para2HelpMap.statement .duty "县级以上地方人民政府"
     (decode := art46Para2HelpMap.decodeExact
@@ -828,7 +842,7 @@ example :
     "仅核对第 46 条第 2 款第 2 句。"
     [.art46Para2AccessibleInfo]
 @[legal_model] def art46Para2AccessMap : LegalModel.EnumerationMapping art46Para2AccessModel :=
-  art46Para2AccessModel.mapSingle "县级以上地方人民政府发布信息时，条件具备的同步采取无障碍信息交流方式"
+  art46Para2AccessModel.mapSingleExplicit "县级以上地方人民政府发布信息时，条件具备的同步采取无障碍信息交流方式" [.art46Para2AccessibleInfo]
 @[norm_projection] def art46Para2AccessProjection : LegalModel.EnumerationProjection art46Para2AccessModel :=
   art46Para2AccessMap.statement .duty "县级以上地方人民政府"
     (decode := art46Para2AccessMap.decodeExact
@@ -842,8 +856,9 @@ example :
     "仅核对第 46 条第 3 款帮扶政策许可。"
     [.art46Para3EmployerSupport]
 @[legal_model] def art46Para3SupportMap : LegalModel.EnumerationMapping art46Para3SupportModel :=
-  art46Para3SupportModel.mapSingle
+  art46Para3SupportModel.mapSingleExplicit
     "突发公共卫生事件发生后，人民政府依法采取停工、停业措施期间，用人单位可以按照规定享受有关帮扶政策，并应当按照规定支付劳动者工资、发放生活费"
+    [.art46Para3EmployerSupport]
 @[norm_projection] def art46Para3SupportProjection : LegalModel.EnumerationProjection art46Para3SupportModel :=
   art46Para3SupportMap.statement .permission "用人单位"
     (decode := art46Para3SupportMap.decodeExact
@@ -858,7 +873,7 @@ example :
     "仅核对第 46 条第 3 款支付工资与生活费义务。"
     [.art46Para3EmployerWageDuty]
 @[legal_model] def art46Para3WageMap : LegalModel.EnumerationMapping art46Para3WageModel :=
-  art46Para3WageModel.mapSingle "并应当按照规定支付劳动者工资、发放生活费"
+  art46Para3WageModel.mapSingleExplicit "并应当按照规定支付劳动者工资、发放生活费" [.art46Para3EmployerWageDuty]
 @[norm_projection] def art46Para3WageProjection : LegalModel.EnumerationProjection art46Para3WageModel :=
   art46Para3WageMap.statement .duty "用人单位"
     (decode := art46Para3WageMap.decodeExact
@@ -872,8 +887,9 @@ example :
     "仅核对第 49 条第 1 款第 1 分句。"
     [.art49Para1ExpertAdjustment]
 @[legal_model] def art49Para1AdjMap : LegalModel.EnumerationMapping art49Para1AdjModel :=
-  art49Para1AdjModel.mapSingle
+  art49Para1AdjModel.mapSingleExplicit
     "县级以上人民政府应当及时组织专家对突发公共卫生事件事态发展进行分析研判，并根据研判结果调整应急响应的级别和应急处置措施"
+    [.art49Para1ExpertAdjustment]
 @[norm_projection] def art49Para1AdjProjection : LegalModel.EnumerationProjection art49Para1AdjModel :=
   art49Para1AdjMap.statement .duty "县级以上人民政府"
     (decode := art49Para1AdjMap.decodeExact
@@ -889,7 +905,7 @@ example :
     "仅核对第 49 条第 1 款第 2 分句。"
     [.art49Para1LiftResponse]
 @[legal_model] def art49Para1LiftMap : LegalModel.EnumerationMapping art49Para1LiftModel :=
-  art49Para1LiftModel.mapSingle "突发公共卫生事件得到有效控制后，应当及时宣布解除应急响应，停止执行依法采取的应急处置措施"
+  art49Para1LiftModel.mapSingleExplicit "突发公共卫生事件得到有效控制后，应当及时宣布解除应急响应，停止执行依法采取的应急处置措施" [.art49Para1LiftResponse]
 @[norm_projection] def art49Para1LiftProjection : LegalModel.EnumerationProjection art49Para1LiftModel :=
   art49Para1LiftMap.statement .duty "县级以上人民政府"
     (decode := art49Para1LiftMap.decodeExact

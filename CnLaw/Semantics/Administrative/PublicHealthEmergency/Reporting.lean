@@ -213,7 +213,7 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 30 条第 1 款第 1 句。"
     [.art30Para1ReportingSystem]
 @[legal_model] def art30Para1SysMap : LegalModel.EnumerationMapping art30Para1SysModel :=
-  art30Para1SysModel.mapSingle "国家建立健全突发公共卫生事件报告制度"
+  art30Para1SysModel.mapSingleExplicit "国家建立健全突发公共卫生事件报告制度" [.art30Para1ReportingSystem]
 
 @[legal_model] def art30Para1SpecModel : LegalModel (List ReportingClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_081", "2025-09-12"⟩ 30 "1"
@@ -222,7 +222,7 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 30 条第 1 款第 2 句。"
     [.art30Para1ReportingSpec]
 @[legal_model] def art30Para1SpecMap : LegalModel.EnumerationMapping art30Para1SpecModel :=
-  art30Para1SpecModel.mapSingle "国务院卫生健康主管部门会同国务院疾病预防控制部门制定突发公共卫生事件报告规范"
+  art30Para1SpecModel.mapSingleExplicit "国务院卫生健康主管部门会同国务院疾病预防控制部门制定突发公共卫生事件报告规范" [.art30Para1ReportingSpec]
 @[norm_projection] def art30Para1SpecProjection : LegalModel.EnumerationProjection art30Para1SpecModel :=
   art30Para1SpecMap.statement .duty "国务院卫生健康主管部门会同国务院疾病预防控制部门"
     (decode := art30Para1SpecMap.decodeExact
@@ -236,8 +236,9 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 30 条第 2 款。"
     [.art30Para2MedicalReport]
 @[legal_model] def art30Para2Map : LegalModel.EnumerationMapping art30Para2Model :=
-  art30Para2Model.mapSingle
+  art30Para2Model.mapSingleExplicit
     "医疗卫生机构及其执行职务的人员发现突发公共卫生事件报告规范规定应当报告的有关情形，以及发现发生或者可能发生突发公共卫生事件时，应当于两小时内通过网络直报系统进行报告；不具备网络直报条件的，应当通过电话、传真等方式向所在地疾病预防控制机构报告"
+    [.art30Para2MedicalReport]
 @[norm_projection] def art30Para2Projection : LegalModel.EnumerationProjection art30Para2Model :=
   art30Para2Map.statement .duty "医疗卫生机构及其执行职务的人员"
     (decode := art30Para2Map.decodeExact
@@ -252,8 +253,9 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 30 条第 3 款。"
     [.art30Para3TestingReport]
 @[legal_model] def art30Para3Map : LegalModel.EnumerationMapping art30Para3Model :=
-  art30Para3Model.mapSingle
+  art30Para3Model.mapSingleExplicit
     "检验检测机构发现突发公共卫生事件报告规范规定应当报告的有关情形，以及发现发生或者可能发生突发公共卫生事件时，应当于两小时内向所在地疾病预防控制机构报告"
+    [.art30Para3TestingReport]
 @[norm_projection] def art30Para3Projection : LegalModel.EnumerationProjection art30Para3Model :=
   art30Para3Map.statement .duty "检验检测机构"
     (decode := art30Para3Map.decodeExact
@@ -268,8 +270,9 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 30 条第 4 款。"
     [.art30Para4UnitImmediateResponse]
 @[legal_model] def art30Para4Map : LegalModel.EnumerationMapping art30Para4Model :=
-  art30Para4Model.mapSingle
+  art30Para4Model.mapSingleExplicit
     "有关单位发现本单位发生或者可能发生突发公共卫生事件时，应当立即采取措施防止危害扩大，并立即向所在地疾病预防控制机构和有关行业主管部门报告"
+    [.art30Para4UnitImmediateResponse]
 @[norm_projection] def art30Para4Projection : LegalModel.EnumerationProjection art30Para4Model :=
   art30Para4Map.statement .duty "有关单位"
     (decode := art30Para4Map.decodeExact
@@ -284,8 +287,9 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 31 条第 1 款。"
     [.art31Para1GeneralReport]
 @[legal_model] def art31Para1Map : LegalModel.EnumerationMapping art31Para1Model :=
-  art31Para1Model.mapSingle
+  art31Para1Model.mapSingleExplicit
     "任何单位和个人发现发生或者可能发生突发公共卫生事件时，应当立即通过热线电话等渠道向所在地人民政府、有关主管部门或者疾病预防控制机构报告"
+    [.art31Para1GeneralReport]
 @[norm_projection] def art31Para1Projection : LegalModel.EnumerationProjection art31Para1Model :=
   art31Para1Map.statement .duty "任何单位和个人"
     (decode := art31Para1Map.decodeExact
@@ -300,7 +304,7 @@ example : protection.expected .established .undetermined = .undetermined ∧
     "仅核对第 32 条第 1 款。"
     [.art32Para1GoodFaithExemption]
 @[legal_model] def art32Para1Map : LegalModel.EnumerationMapping art32Para1Model :=
-  art32Para1Model.mapSingle "对单位和个人的报告，经调查不属于突发公共卫生事件的，报告的单位和个人不承担法律责任"
+  art32Para1Model.mapSingleExplicit "对单位和个人的报告，经调查不属于突发公共卫生事件的，报告的单位和个人不承担法律责任" [.art32Para1GoodFaithExemption]
 @[norm_projection] def art32Para1Projection : LegalModel.EnumerationProjection art32Para1Model :=
   art32Para1Map.statement .exemption "报告的单位和个人"
     (decode := art32Para1Map.decodeExact

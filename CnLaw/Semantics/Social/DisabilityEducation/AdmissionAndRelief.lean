@@ -223,7 +223,7 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 21 条第 1 款。"
     [.art21Para1EqualEducationRight]
 @[legal_model] def art21Para1Map : LegalModel.EnumerationMapping art21Para1Model :=
-  art21Para1Model.mapSingle "国家保障残疾人享有平等接受教育的权利"
+  art21Para1Model.mapSingleExplicit "国家保障残疾人享有平等接受教育的权利" [.art21Para1EqualEducationRight]
 @[norm_projection] def art21Para1Projection : LegalModel.EnumerationProjection art21Para1Model :=
   art21Para1Map.statement .right "残疾人"
     (decode := art21Para1Map.decodeExact
@@ -237,8 +237,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 21 条第 2 款。"
     [.art21Para2GovPlanning]
 @[legal_model] def art21Para2Map : LegalModel.EnumerationMapping art21Para2Model :=
-  art21Para2Model.mapSingle
+  art21Para2Model.mapSingleExplicit
     "各级人民政府应当将残疾人教育作为国家教育事业的组成部分，统一规划，加强领导，为残疾人接受教育创造条件"
+    [.art21Para2GovPlanning]
 @[norm_projection] def art21Para2Projection : LegalModel.EnumerationProjection art21Para2Model :=
   art21Para2Map.statement .duty "各级人民政府"
     (decode := art21Para2Map.decodeExact
@@ -252,8 +253,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 21 条第 3 款。"
     [.art21Para3CompulsoryHelp]
 @[legal_model] def art21Para3Map : LegalModel.EnumerationMapping art21Para3Model :=
-  art21Para3Model.mapSingle
+  art21Para3Model.mapSingleExplicit
     "政府、社会、学校应当采取有效措施，解决残疾儿童、少年就学存在的实际困难，帮助其完成义务教育"
+    [.art21Para3CompulsoryHelp]
 @[norm_projection] def art21Para3Projection : LegalModel.EnumerationProjection art21Para3Model :=
   art21Para3Map.statement .duty "政府、社会、学校"
     (decode := art21Para3Map.decodeExact
@@ -266,8 +268,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 21 条第 4 款。"
     [.art21Para4FinancialSupport]
 @[legal_model] def art21Para4Map : LegalModel.EnumerationMapping art21Para4Model :=
-  art21Para4Model.mapSingle
+  art21Para4Model.mapSingleExplicit
     "各级人民政府对接受义务教育的残疾学生、贫困残疾人家庭的学生提供免费教科书，并给予寄宿生活费等费用补助；对接受义务教育以外其他教育的残疾学生、贫困残疾人家庭的学生按照国家有关规定给予资助"
+    [.art21Para4FinancialSupport]
 @[norm_projection] def art21Para4Projection : LegalModel.EnumerationProjection art21Para4Model :=
   art21Para4Map.statement .duty "各级人民政府"
     (decode := art21Para4Map.decodeExact
@@ -283,8 +286,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 1 款。"
     [.art25Para1OrdinaryEducation]
 @[legal_model] def art25Para1Map : LegalModel.EnumerationMapping art25Para1Model :=
-  art25Para1Model.mapSingle
+  art25Para1Model.mapSingleExplicit
     "普通教育机构对具有接受普通教育能力的残疾人实施教育，并为其学习提供便利和帮助"
+    [.art25Para1OrdinaryEducation]
 @[norm_projection] def art25Para1Projection : LegalModel.EnumerationProjection art25Para1Model :=
   art25Para1Map.statement .duty "普通教育机构"
     (decode := art25Para1Map.decodeExact
@@ -299,8 +303,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 2 款第 1 分句。"
     [.art25Para2PrimaryJuniorAdmit]
 @[legal_model] def art25Para2BasicMap : LegalModel.EnumerationMapping art25Para2BasicModel :=
-  art25Para2BasicModel.mapSingle
+  art25Para2BasicModel.mapSingleExplicit
     "普通小学、初级中等学校，必须招收能适应其学习生活的残疾儿童、少年入学"
+    [.art25Para2PrimaryJuniorAdmit]
 @[norm_projection] def art25Para2BasicProjection : LegalModel.EnumerationProjection art25Para2BasicModel :=
   art25Para2BasicMap.statement .duty "普通小学、初级中等学校"
     (decode := art25Para2BasicMap.decodeExact
@@ -315,8 +320,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 2 款第 2 分句。"
     [.art25Para2SeniorHigherAdmit]
 @[legal_model] def art25Para2UpperMap : LegalModel.EnumerationMapping art25Para2UpperModel :=
-  art25Para2UpperModel.mapSingle
+  art25Para2UpperModel.mapSingleExplicit
     "普通高级中等学校、中等职业学校和高等学校，必须招收符合国家规定的录取要求的残疾考生入学，不得因其残疾而拒绝招收"
+    [.art25Para2SeniorHigherAdmit]
 @[norm_projection] def art25Para2UpperProjection : LegalModel.EnumerationProjection art25Para2UpperModel :=
   art25Para2UpperMap.statement .duty "普通高级中等学校、中等职业学校和高等学校"
     (decode := art25Para2UpperMap.decodeExact
@@ -331,7 +337,7 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 2 款第 3 分句。"
     [.art25Para2RefusalRequest]
 @[legal_model] def art25Para2ReqMap : LegalModel.EnumerationMapping art25Para2ReqModel :=
-  art25Para2ReqModel.mapSingle "拒绝招收的，当事人或者其亲属、监护人可以要求有关部门处理"
+  art25Para2ReqModel.mapSingleExplicit "拒绝招收的，当事人或者其亲属、监护人可以要求有关部门处理" [.art25Para2RefusalRequest]
 @[norm_projection] def art25Para2ReqProjection : LegalModel.EnumerationProjection art25Para2ReqModel :=
   art25Para2ReqMap.statement .right "当事人或者其亲属、监护人"
     (decode := art25Para2ReqMap.decodeExact
@@ -346,7 +352,7 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 2 款第 4 分句。"
     [.art25Para2OrderAdmission]
 @[legal_model] def art25Para2OrderMap : LegalModel.EnumerationMapping art25Para2OrderModel :=
-  art25Para2OrderModel.mapSingle "有关部门应当责令该学校招收"
+  art25Para2OrderModel.mapSingleExplicit "有关部门应当责令该学校招收" [.art25Para2OrderAdmission]
 @[norm_projection] def art25Para2OrderProjection : LegalModel.EnumerationProjection art25Para2OrderModel :=
   art25Para2OrderMap.statement .duty "有关部门"
     (decode := art25Para2OrderMap.decodeExact
@@ -360,7 +366,7 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 25 条第 3 款。"
     [.art25Para3PreschoolAdmit]
 @[legal_model] def art25Para3Map : LegalModel.EnumerationMapping art25Para3Model :=
-  art25Para3Model.mapSingle "普通幼儿教育机构应当接收能适应其生活的残疾幼儿"
+  art25Para3Model.mapSingleExplicit "普通幼儿教育机构应当接收能适应其生活的残疾幼儿" [.art25Para3PreschoolAdmit]
 @[norm_projection] def art25Para3Projection : LegalModel.EnumerationProjection art25Para3Model :=
   art25Para3Map.statement .duty "普通幼儿教育机构"
     (decode := art25Para3Map.decodeExact
@@ -375,8 +381,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 26 条第 1 款。"
     [.art26Para1PreschoolSpecial]
 @[legal_model] def art26Para1Map : LegalModel.EnumerationMapping art26Para1Model :=
-  art26Para1Model.mapSingle
+  art26Para1Model.mapSingleExplicit
     "残疾幼儿教育机构、普通幼儿教育机构附设的残疾儿童班、特殊教育机构的学前班、残疾儿童福利机构、残疾儿童家庭，对残疾儿童实施学前教育"
+    [.art26Para1PreschoolSpecial]
 @[norm_projection] def art26Para1Projection : LegalModel.EnumerationProjection art26Para1Model :=
   art26Para1Map.statement .duty "残疾幼儿教育机构、普通幼儿教育机构附设的残疾儿童班、特殊教育机构的学前班、残疾儿童福利机构、残疾儿童家庭"
     (decode := art26Para1Map.decodeExact
@@ -389,8 +396,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 26 条第 2 款。"
     [.art26Para2CompulsorySpecial]
 @[legal_model] def art26Para2Map : LegalModel.EnumerationMapping art26Para2Model :=
-  art26Para2Model.mapSingle
+  art26Para2Model.mapSingleExplicit
     "初级中等以下特殊教育机构和普通教育机构附设的特殊教育班，对不具有接受普通教育能力的残疾儿童、少年实施义务教育"
+    [.art26Para2CompulsorySpecial]
 @[norm_projection] def art26Para2Projection : LegalModel.EnumerationProjection art26Para2Model :=
   art26Para2Map.statement .duty "初级中等以下特殊教育机构和普通教育机构附设的特殊教育班"
     (decode := art26Para2Map.decodeExact
@@ -405,8 +413,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 26 条第 3 款。"
     [.art26Para3HigherSpecial]
 @[legal_model] def art26Para3Map : LegalModel.EnumerationMapping art26Para3Model :=
-  art26Para3Model.mapSingle
+  art26Para3Model.mapSingleExplicit
     "高级中等以上特殊教育机构、普通教育机构附设的特殊教育班和残疾人职业教育机构，对符合条件的残疾人实施高级中等以上文化教育、职业教育"
+    [.art26Para3HigherSpecial]
 @[norm_projection] def art26Para3Projection : LegalModel.EnumerationProjection art26Para3Model :=
   art26Para3Map.statement .duty "高级中等以上特殊教育机构、普通教育机构附设的特殊教育班和残疾人职业教育机构"
     (decode := art26Para3Map.decodeExact
@@ -421,7 +430,7 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 26 条第 4 款。"
     [.art26Para4SpecialFacilities]
 @[legal_model] def art26Para4Map : LegalModel.EnumerationMapping art26Para4Model :=
-  art26Para4Model.mapSingle "提供特殊教育的机构应当具备适合残疾人学习、康复、生活特点的场所和设施"
+  art26Para4Model.mapSingleExplicit "提供特殊教育的机构应当具备适合残疾人学习、康复、生活特点的场所和设施" [.art26Para4SpecialFacilities]
 @[norm_projection] def art26Para4Projection : LegalModel.EnumerationProjection art26Para4Model :=
   art26Para4Map.statement .duty "提供特殊教育的机构"
     (decode := art26Para4Map.decodeExact
@@ -434,8 +443,9 @@ example : response.expected ⟨.negated, .established, .established, .negated, .
     "仅核对第 63 条第 1 款。"
     [.art63Para1RefusalPenalty]
 @[legal_model] def art63Para1Map : LegalModel.EnumerationMapping art63Para1Model :=
-  art63Para1Model.mapSingle
+  art63Para1Model.mapSingleExplicit
     "违反本法规定，有关教育机构拒不接收残疾学生入学，或者在国家规定的录取要求以外附加条件限制残疾学生就学的，由有关主管部门责令改正，并依法对直接负责的主管人员和其他直接责任人员给予处分"
+    [.art63Para1RefusalPenalty]
 @[norm_projection] def art63Para1Projection : LegalModel.EnumerationProjection art63Para1Model :=
   art63Para1Map.statement .penalty "有关主管部门"
     (decode := art63Para1Map.decodeExact

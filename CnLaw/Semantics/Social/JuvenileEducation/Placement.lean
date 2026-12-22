@@ -609,8 +609,9 @@ example : bodyRefs.referent .police =
     "仅核对第 38 条第 1 款统领句。"
     [.art38Para1DefinitionStem]
 @[legal_model] def art38Para1StemMap : LegalModel.EnumerationMapping art38Para1StemModel :=
-  art38Para1StemModel.mapSingle
+  art38Para1StemModel.mapSingleExplicit
     "本法所称严重不良行为，是指未成年人实施的有刑法规定、因不满法定刑事责任年龄不予刑事处罚的行为，以及严重危害社会的下列行为"
+    [.art38Para1DefinitionStem]
 @[norm_projection] def art38Para1StemProjection : LegalModel.EnumerationProjection art38Para1StemModel :=
   art38Para1StemMap.statement .composition "未成年人"
     (decode := art38Para1StemMap.decodeExact
@@ -644,8 +645,9 @@ example : bodyRefs.referent .police =
     "仅核对第 41 条第 1 款统领句。"
     [.art41Para1MeasuresStem]
 @[legal_model] def art41Para1StemMap : LegalModel.EnumerationMapping art41Para1StemModel :=
-  art41Para1StemModel.mapSingle
+  art41Para1StemModel.mapSingleExplicit
     "对有严重不良行为的未成年人，公安机关可以根据具体情况，采取以下矫治教育措施"
+    [.art41Para1MeasuresStem]
 @[norm_projection] def art41Para1StemProjection : LegalModel.EnumerationProjection art41Para1StemModel :=
   art41Para1StemMap.statement .authority "公安机关"
     (decode := art41Para1StemMap.decodeExact
@@ -680,8 +682,9 @@ example : bodyRefs.referent .police =
     "仅核对第 43 条第 1 款。"
     [.art43Para1ApplicationPlacement]
 @[legal_model] def art43Para1Map : LegalModel.EnumerationMapping art43Para1Model :=
-  art43Para1Model.mapSingle
+  art43Para1Model.mapSingleExplicit
     "对有严重不良行为的未成年人，未成年人的父母或者其他监护人、所在学校无力管教或者管教无效的，可以向教育行政部门提出申请，经专门教育指导委员会评估同意后，由教育行政部门决定送入专门学校接受专门教育"
+    [.art43Para1ApplicationPlacement]
 @[norm_projection] def art43Para1Projection : LegalModel.EnumerationProjection art43Para1Model :=
   art43Para1Map.statement .permission "未成年人的父母或者其他监护人、所在学校"
     (decode := art43Para1Map.decodeExact
@@ -695,8 +698,9 @@ example : bodyRefs.referent .police =
     "仅核对第 44 条第 1 款统领句。"
     [.art44Para1JointPlacementStem]
 @[legal_model] def art44Para1StemMap : LegalModel.EnumerationMapping art44Para1StemModel :=
-  art44Para1StemModel.mapSingle
+  art44Para1StemModel.mapSingleExplicit
     "未成年人有下列情形之一的，经专门教育指导委员会评估同意，教育行政部门会同公安机关可以决定将其送入专门学校接受专门教育"
+    [.art44Para1JointPlacementStem]
 @[norm_projection] def art44Para1StemProjection : LegalModel.EnumerationProjection art44Para1StemModel :=
   art44Para1StemMap.statement .authority "教育行政部门会同公安机关"
     (decode := art44Para1StemMap.decodeExact
@@ -724,8 +728,9 @@ example : bodyRefs.referent .police =
     "仅核对第 45 条第 1 款。"
     [.art45Para1CorrectionDecision]
 @[legal_model] def art45Para1Map : LegalModel.EnumerationMapping art45Para1Model :=
-  art45Para1Model.mapSingle
+  art45Para1Model.mapSingleExplicit
     "未成年人实施刑法规定的行为、因不满法定刑事责任年龄不予刑事处罚的，经专门教育指导委员会评估同意，教育行政部门会同公安机关可以决定对其进行专门矫治教育"
+    [.art45Para1CorrectionDecision]
 @[norm_projection] def art45Para1Projection : LegalModel.EnumerationProjection art45Para1Model :=
   art45Para1Map.statement .authority "教育行政部门会同公安机关"
     (decode := art45Para1Map.decodeExact
@@ -740,8 +745,9 @@ example : bodyRefs.referent .police =
     "仅核对第 45 条第 2 款。"
     [.art45Para2DesignatedSite]
 @[legal_model] def art45Para2Map : LegalModel.EnumerationMapping art45Para2Model :=
-  art45Para2Model.mapSingle
+  art45Para2Model.mapSingleExplicit
     "省级人民政府应当结合本地的实际情况，至少确定一所专门学校按照分校区、分班级等方式设置专门场所，对前款规定的未成年人进行专门矫治教育"
+    [.art45Para2DesignatedSite]
 @[norm_projection] def art45Para2Projection : LegalModel.EnumerationProjection art45Para2Model :=
   art45Para2Map.statement .duty "省级人民政府"
     (decode := art45Para2Map.decodeExact
@@ -756,7 +762,7 @@ example : bodyRefs.referent .police =
     "仅核对第 45 条第 3 款第 1 分句。"
     [.art45Para3ClosedManagement]
 @[legal_model] def art45Para3ClosedMap : LegalModel.EnumerationMapping art45Para3ClosedModel :=
-  art45Para3ClosedModel.mapSingle "前款规定的专门场所实行闭环管理"
+  art45Para3ClosedModel.mapSingleExplicit "前款规定的专门场所实行闭环管理" [.art45Para3ClosedManagement]
 @[norm_projection] def art45Para3ClosedProjection : LegalModel.EnumerationProjection art45Para3ClosedModel :=
   art45Para3ClosedMap.statement .duty "专门场所"
     (decode := art45Para3ClosedMap.decodeExact
@@ -770,7 +776,7 @@ example : bodyRefs.referent .police =
     "仅核对第 45 条第 3 款第 2 分句。"
     [.art45Para3CorrectionDuty]
 @[legal_model] def art45Para3CorrectionMap : LegalModel.EnumerationMapping art45Para3CorrectionModel :=
-  art45Para3CorrectionModel.mapSingle "公安机关、司法行政部门负责未成年人的矫治工作"
+  art45Para3CorrectionModel.mapSingleExplicit "公安机关、司法行政部门负责未成年人的矫治工作" [.art45Para3CorrectionDuty]
 @[norm_projection] def art45Para3CorrectionProjection : LegalModel.EnumerationProjection art45Para3CorrectionModel :=
   art45Para3CorrectionMap.statement .duty "公安机关、司法行政部门"
     (decode := art45Para3CorrectionMap.decodeExact
@@ -784,7 +790,7 @@ example : bodyRefs.referent .police =
     "仅核对第 45 条第 3 款第 3 分句。"
     [.art45Para3EducationDuty]
 @[legal_model] def art45Para3EduMap : LegalModel.EnumerationMapping art45Para3EduModel :=
-  art45Para3EduModel.mapSingle "教育行政部门承担未成年人的教育工作"
+  art45Para3EduModel.mapSingleExplicit "教育行政部门承担未成年人的教育工作" [.art45Para3EducationDuty]
 @[norm_projection] def art45Para3EduProjection : LegalModel.EnumerationProjection art45Para3EduModel :=
   art45Para3EduMap.statement .duty "教育行政部门"
     (decode := art45Para3EduMap.decodeExact
@@ -798,8 +804,9 @@ example : bodyRefs.referent .police =
     "仅核对第 46 条第 1 款第 1 句。"
     [.art46Para1TermAssessment]
 @[legal_model] def art46Para1AssessMap : LegalModel.EnumerationMapping art46Para1AssessModel :=
-  art46Para1AssessModel.mapSingle
+  art46Para1AssessModel.mapSingleExplicit
     "专门学校应当在每个学期适时提请专门教育指导委员会对接受专门教育的未成年学生的情况进行评估"
+    [.art46Para1TermAssessment]
 @[norm_projection] def art46Para1AssessProjection : LegalModel.EnumerationProjection art46Para1AssessModel :=
   art46Para1AssessMap.statement .duty "专门学校"
     (decode := art46Para1AssessMap.decodeExact
@@ -814,8 +821,9 @@ example : bodyRefs.referent .police =
     "仅核对第 46 条第 1 款第 2 分句。"
     [.art46Para1WrittenAdvice]
 @[legal_model] def art46Para1AdviceMap : LegalModel.EnumerationMapping art46Para1AdviceModel :=
-  art46Para1AdviceModel.mapSingle
+  art46Para1AdviceModel.mapSingleExplicit
     "对经评估适合转回普通学校就读的，专门教育指导委员会应当向原决定机关提出书面建议"
+    [.art46Para1WrittenAdvice]
 @[norm_projection] def art46Para1AdviceProjection : LegalModel.EnumerationProjection art46Para1AdviceModel :=
   art46Para1AdviceMap.statement .duty "专门教育指导委员会"
     (decode := art46Para1AdviceMap.decodeExact
@@ -830,7 +838,7 @@ example : bodyRefs.referent .police =
     "仅核对第 46 条第 1 款第 3 分句。"
     [.art46Para1ReturnDecision]
 @[legal_model] def art46Para1DecideMap : LegalModel.EnumerationMapping art46Para1DecideModel :=
-  art46Para1DecideModel.mapSingle "由原决定机关决定是否将未成年学生转回普通学校就读"
+  art46Para1DecideModel.mapSingleExplicit "由原决定机关决定是否将未成年学生转回普通学校就读" [.art46Para1ReturnDecision]
 @[norm_projection] def art46Para1DecideProjection : LegalModel.EnumerationProjection art46Para1DecideModel :=
   art46Para1DecideMap.statement .authority "原决定机关"
     (decode := art46Para1DecideMap.decodeExact
@@ -845,7 +853,7 @@ example : bodyRefs.referent .police =
     "仅核对第 46 条第 2 款第 1 分句。"
     [.art46Para2NoRefusalReturn]
 @[legal_model] def art46Para2NoRefusalMap : LegalModel.EnumerationMapping art46Para2NoRefusalModel :=
-  art46Para2NoRefusalModel.mapSingle "原决定机关决定将未成年学生转回普通学校的，其原所在学校不得拒绝接收"
+  art46Para2NoRefusalModel.mapSingleExplicit "原决定机关决定将未成年学生转回普通学校的，其原所在学校不得拒绝接收" [.art46Para2NoRefusalReturn]
 @[norm_projection] def art46Para2NoRefusalProjection : LegalModel.EnumerationProjection art46Para2NoRefusalModel :=
   art46Para2NoRefusalMap.statement .prohibition "原所在学校"
     (decode := art46Para2NoRefusalMap.decodeExact
@@ -860,7 +868,7 @@ example : bodyRefs.referent .police =
     "仅核对第 46 条第 2 款第 2 分句。"
     [.art46Para2SpecialTransfer]
 @[legal_model] def art46Para2TransferMap : LegalModel.EnumerationMapping art46Para2TransferModel :=
-  art46Para2TransferModel.mapSingle "因特殊情况，不适宜转回原所在学校的，由教育行政部门安排转学"
+  art46Para2TransferModel.mapSingleExplicit "因特殊情况，不适宜转回原所在学校的，由教育行政部门安排转学" [.art46Para2SpecialTransfer]
 @[norm_projection] def art46Para2TransferProjection : LegalModel.EnumerationProjection art46Para2TransferModel :=
   art46Para2TransferMap.statement .duty "教育行政部门"
     (decode := art46Para2TransferMap.decodeExact
@@ -874,8 +882,9 @@ example : bodyRefs.referent .police =
     "仅核对第 49 条第 1 款。"
     [.art49Para1ReviewAndLitigation]
 @[legal_model] def art49Para1Map : LegalModel.EnumerationMapping art49Para1Model :=
-  art49Para1Model.mapSingle
+  art49Para1Model.mapSingleExplicit
     "未成年人及其父母或者其他监护人对本章规定的行政决定不服的，可以依法提起行政复议或者行政诉讼"
+    [.art49Para1ReviewAndLitigation]
 @[norm_projection] def art49Para1Projection : LegalModel.EnumerationProjection art49Para1Model :=
   art49Para1Map.statement .right "未成年人及其父母或者其他监护人"
     (decode := art49Para1Map.decodeExact
