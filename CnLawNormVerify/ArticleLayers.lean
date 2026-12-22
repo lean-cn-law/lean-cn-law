@@ -59,7 +59,7 @@ private def inheritedField (field : TSyntax `Lean.Parser.Term.structInstField) :
 
 -- The advisory runs on raw syntax. Parentheses must not hide an explicit request
 -- for inheritance, and a different field or a bound value is not such a request.
-run_cmd do
+private def checkInheritedFields : CommandElabM Unit := do
   let direct ← `(Lean.Parser.Term.structInstField| value := .fromSyntax)
   let wrapped ← `(Lean.Parser.Term.structInstField| value := ((.fromSyntax)))
   let other ← `(Lean.Parser.Term.structInstField| other := .fromSyntax)
@@ -67,6 +67,8 @@ run_cmd do
   unless inheritedField direct && inheritedField wrapped &&
       !inheritedField other && !inheritedField bound do
     throwError "unexpected classification of a source field"
+
+run_cmd checkInheritedFields
 
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.

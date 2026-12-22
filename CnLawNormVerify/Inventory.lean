@@ -198,6 +198,19 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
        `articleModelCoverageTag].contains cmd[2][0].getId &&
       cmd[2][1][1].getId == `Lean.TagAttribute && namesSyntax `Lean.registerTagAttribute cmd[3] then
     return #[]
+  if syntaxModule == `CnLawNormVerify.ArticleLayers && kind == `Lean.runCmd &&
+      cmd[1].isOfKind ``Parser.Term.doSeqIndent && cmd[1][0].getArgs.size == 1 &&
+      cmd[1][0][0][0].isOfKind ``Parser.Term.doExpr &&
+      cmd[1][0][0][0][0].getId == `checkInheritedFields then return #[]
+  -- Discovery terms and the layer-report command emit no theorem declarations.
+  -- Keep both the declaring module and the parser category exact.
+  if kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 && cmd[7].getArgs.size == 1 then
+    let token := cmd[7][0][1][0].isStrLit?
+    if syntaxModule == `CnLawNormVerify.ArticleAlignment && cmd[8][1].getId == `term &&
+        ["normverify_compiled_articles", "normverify_modalities", "normverify_simple_effects",
+         "normverify_relational_effects"].contains (token.getD "") then return #[]
+    if syntaxModule == `CnLawNormVerify.ArticleLayers && cmd[8][1].getId == `command &&
+        token == some "#articleLayers" then return #[]
   if articleGrammar && cmd.getArgs.size == 9 then
     let keyword := ((cmd[7][0][1][0].isStrLit?).getD "").trimAscii.toString
     if kind == `Lean.Parser.Command.elab && cmd[8][1].getId == `term &&
