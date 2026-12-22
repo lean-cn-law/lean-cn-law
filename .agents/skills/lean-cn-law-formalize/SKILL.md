@@ -143,6 +143,11 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 - **严禁在专题 PR 中手改全局自动生成热点与自动同步标记区块**（唯一清单与校验脚本见 [`scripts/generated_hotspots.py`](../../../scripts/generated_hotspots.py)，已接入 CI `verify_all.py --stage topic` 硬拦截；混合文档标记块外的人工正文编辑放行，标记块内禁止手改；新增法律 NormVerify 注册写分片 `scripts/norm_verify_registrations/<law_id>.json`，用 `python3 scripts/build_norm_verify.py --check` 编译临时核验模块，不提交生成物，疑似缺陷发现写分片 `data/defect_findings/<shard>.json`）。
 **分级送审前复审（One-Shot 减负原则）**：普通单专题 PR 在本地完整跑通 `python scripts/preflight_pr.py --base "<base-ref>"`（与 CI `topic` 硬门禁、映射交叉校验和定向变异同源）并逐条清零报错后即可直接送审，**无需重复走重型独立子 Agent 送审仪轨**；仅当 PR 触及**高影响基建路径、通用内核 `CnLaw/Kernel/`、多法体系重构或重大治理变更**时，按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。
 
+- **独立专题笔记（按需）**：`docs/topics/<dept>/<topic>.md` 与 `docs/en/topics/<dept>/<topic>.md`（无需手改 `docs/{,en/}README.md` 的 `<!-- topic-notes:start/end -->` 自动索引块）。
+- **新增法规/规章语料登记（零冲突分片）**：将官方原文放 `corpus/<id>.md`，在 `corpus/manifest.d/<id>.json` 新建单法分片（免改 `corpus/manifest.json` 与 `scripts/build_skeleton.py` `MODULE_NAMES`），并运行 `python scripts/build_skeleton.py --only <id>` 仅生成该法独立骨架文件。
+- **严禁在专题 PR 中手改全局自动生成热点与自动同步标记区块**（唯一清单与校验脚本见 [`scripts/generated_hotspots.py`](../../../scripts/generated_hotspots.py)，已接入 CI `verify_all.py --stage topic` 硬拦截，覆盖全部全局骨架聚合产物、`corpus/manifest.json` 新增追加与 `docs/{,en/}README.md` 专题索引块；混合文档标记块外的人工正文编辑放行，标记块内禁止手改；新增法律 NormVerify 注册写分片 `scripts/norm_verify_registrations/<law_id>.json` 并只提交所属单法叶模块，疑似缺陷发现写分片 `data/defect_findings/<shard>.json`）。
+- **NormVerify 区分「重新生成」与「只读校验」**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：① **所有新增/修改的语义模型或 NormVerify 登记/生成输入**在变更进入本地 `HEAD` 后，均须运行只读校验 `python scripts/build_norm_verify.py --check --base "<base-ref>"`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `--report --coverage-base "<base-ref>"`（以上四项已全部集成进 `scripts/preflight_pr.py --base "<base-ref>"`，凡出现版别键未登记、`mapped=0` 或整条缺口诊断须在送审前本地清零）；② 当修改 `@[norm_projection]`、`scripts/norm_verify_registrations/<law_id>.json` 分片、**已纳入生成基线的词义映射**或其他生成输入时（或当 `--check --base` 报告所属叶模块过期时），先执行 `python scripts/build_norm_verify.py` 更新受影响叶模块并对 `CnLawNormVerify` 及 `--print-affected-generated "<base-ref>"` 输出模块执行 `lake build`，再重跑只读校验。
+
 ### 送审与交付
 
 作者授权送审时，按[送审检查](../lean-cn-law-pr-repair/ready.md)完成发布并回读。工具默认创建的 Draft 也要在本轮核实；作者明确声明保留的草稿（负控、开发中勿接管或等待前置依赖）及 6 小时内活跃草稿按原意保留。

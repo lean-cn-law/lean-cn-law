@@ -161,7 +161,24 @@ def verify_corpus_inventory(root: Path, manifest: dict) -> None:
     tracked = set(subprocess.check_output(
         ["git", "ls-files", "-z", "--", "corpus"], cwd=root, encoding="utf-8"
     ).split("\0")) - {"", "corpus/manifest.json"}
+    from corpus_manifest import iter_manifest_shards
+
     registered = set(manifest.get("support_files", []))
+    registered.add("corpus/manifest.d/README.md")
+    if (root / "corpus/national").exists():
+        from onboard_national_source import national_manifests
+        from norm_verify_registrations import _extract_dedicated_manifest_rows
+
+        for _, path in national_manifests(root):
+            registered.add(path.relative_to(root).as_posix())
+            rows = _extract_dedicated_manifest_rows(json.loads(path.read_text(encoding="utf-8")), path)
+            for row in rows:
+                base = path.parent / row["file"]
+                if row.get("format") == "per_article_dir":
+                    registered.update((base / name).relative_to(root).as_posix() for name in row["files_sha256"])
+                else:
+                    registered.add(base.relative_to(root).as_posix())
+    registered.update(path.relative_to(root).as_posix() for path, _, _ in iter_manifest_shards(root))
     for section in ("corpora", "historical_editions", "archived_texts"):
         for row in manifest.get(section, []):
             if row.get("format") == "per_article_dir":
@@ -203,7 +220,9 @@ def read_registered_complete_archive(root: Path, source: dict) -> tuple[dict, by
 
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
-    manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))
+    from corpus_manifest import load_corpus_manifest
+
+    manifest = load_corpus_manifest(root)
     verify_corpus_inventory(root, manifest)
     for entry in registered_archived_texts(manifest):
         read_verified_corpus(root, entry)

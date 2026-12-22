@@ -21,6 +21,24 @@ from norm_sources import CorpusIndex, Position, Rejection
 
 
 class CorpusChecksumsTests(unittest.TestCase):
+    def test_inventory_requires_a_registered_national_article(self):
+        from corpus_checksums import verify_corpus_inventory
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "corpus/national/cn_02_001"
+            folder.mkdir(parents=True)
+            row = {"file": "articles", "format": "per_article_dir", "files_sha256": {"a.md": "0" * 64}}
+            (folder / "source.json").write_text(json.dumps([row]), encoding="utf-8")
+            files = ["corpus/national/cn_02_001/" + f for f in ("source.json", "articles/a.md")]
+            with patch("corpus_checksums.subprocess.check_output", return_value="\0".join(files)):
+                verify_corpus_inventory(root, {})
+            files.append("corpus/national/cn_02_001/articles/extra.md")
+            with patch("corpus_checksums.subprocess.check_output", return_value="\0".join(files)):
+                with self.assertRaisesRegex(ValueError, "extra.md"):
+                    verify_corpus_inventory(root, {})
+
+
     invalid_paths = (
         "/corpus/test.md", "//share/corpus/test.md", "C:/corpus/test.md",
         "C:corpus/test.md", "C:\\corpus\\test.md", "\\\\share\\corpus\\test.md",
