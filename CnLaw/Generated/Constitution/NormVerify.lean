@@ -889,15 +889,19 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»"],"spans":[[0,34]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,34]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»"],"spans":[[0,34]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"2","地方各级人民代表大会和地方各级人民政府的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,27]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"2","地方各级人民代表大会和地方各级人民政府的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»"],"spans":[[0,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment"],"spans":[[0,17],[18,54]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。"],"owners":["CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»"],"spans":[[0,3],[4,7],[8,17]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»"],"spans":[[0,17],[18,54]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,22]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"],"owners":["CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»"],"spans":[[0,20],[21,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»"],"spans":[[0,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,1],[2,7],[8,11],[12,13],[14,17],[18,35]],"unmappedClauses":[]}
 

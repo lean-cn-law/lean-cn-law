@@ -1,0 +1,139 @@
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+
+/-! # 地方人大的机关地位及常委会的设立 -/
+namespace CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.LocalInstitutions
+
+formalized_article article96
+  retained_from .enacted1982
+  source 96
+  where
+  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
+  | S localStatus source "1"
+    | NOUN "地方各级人民代表大会" =>
+        use_term powerOrgans.localCongressTerm =>
+          model body := ordinaryLocal.congress =>
+            { explanation := "地方各级人大，不含全国人大或同级政府。" }
+    -- AI 层级原文：动词短语｜是地方国家权力机关
+    | VERB
+      | VERB "是" =>
+          model classification : NKind := .definition =>
+            { explanation := "确认机关地位，未列举具体职权。" }
+      -- AI 层级原文：名词短语｜地方国家权力机关
+      | NOUN
+        | NOUN "地方" .nmod =>
+            use_term powerOrgans.localLevelTerm as level =>
+              { explanation := "限定国家权力机关为地方层次，不能推得全国最高地位。" }
+        -- AI 层级原文：名词短语｜国家权力机关
+        | NOUN
+          | NOUN "国家权力" =>
+              use_term powerOrgans.statePowerTerm =>
+                model power := powerOrgans.statePower =>
+                  { explanation := "与第二条同指国家权力。" }
+          | NOUN "机关" =>
+              model kind := powerOrgans.organKind =>
+                { explanation := "承接第二条的行权机关类别。" }
+      , { formalization := fun node =>
+          model root_field status :=
+            (localStatus.classification, localStatus.body, localStatus.level, localStatus.power, localStatus.kind) =>
+          model instanceAt :=
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place =>
+              facts.answer localStatus.kind [(⟨"role.institution"⟩, institution), (⟨"role.place"⟩, place),
+                (⟨"role.organKind"⟩, ObjectId.ofString localStatus.body.key),
+                (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)]) => node }
+    | PUNCT "。"
+
+  -- AI 层级原文：句子｜县级以上的地方各级人民代表大会设立常务委员会。
+  | S localStanding source "2"
+    -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
+    | NOUN
+      -- AI 层级原文：名词短语·修饰｜县级以上的
+      | NOUN .adjunction
+        | NOUN "县级" export_term countyRankTerm =>
+            model threshold : ObjectId := ⟨"cn.rank.local.county"⟩ =>
+              { explanation := "层级标准，不等同于县这一行政区划类别。" }
+        | ADP "以上" =>
+            model inclusive : ObjectId := ⟨"relation.rank.atLeast"⟩ =>
+              { explanation := "包含本级。具体单位是否达到该级要有依据。" }
+        | PART "的",
+            { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
+      | NOUN "地方各级人民代表大会" =>
+          use_term powerOrgans.localCongressTerm =>
+            model body := localStatus.body =>
+              { explanation := "受县级以上限定的地方人大。" }
+    -- AI 层级原文：动词短语｜设立常务委员会
+    | VERB
+      | VERB "设立" =>
+          use_term ordinaryLocal.establishLocalTerm as establish =>
+            { explanation := "设立规则不证明某地已经设立。" }
+      | NOUN "常务委员会" export_term localCommitteeTerm =>
+          model committee : ObjectId := ⟨"cn.organ.localCongress.standingCommittee"⟩ =>
+            { explanation := "本级地方人大的常委会，不是全国人大常委会。" }
+      , { formalization := fun node =>
+          model root_field mandate :=
+            (localStanding.body, localStanding.inclusive, localStanding.threshold,
+              localStanding.establish, localStanding.committee) =>
+          model appliesAt :=
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution =>
+              facts.answer localStanding.inclusive [(⟨"role.institution"⟩, institution),
+                (⟨"role.organKind"⟩, ObjectId.ofString localStanding.body.key),
+                (⟨"role.threshold"⟩, localStanding.threshold)]) =>
+          model establishmentAt :=
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution committee =>
+              if localStanding.appliesAt facts institution == some true then
+                facts.answer localStanding.establish [(⟨"role.institution"⟩, institution),
+                  (⟨"role.committee"⟩, committee), (⟨"role.organKind"⟩, localStanding.committee)]
+              else none) => node }
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.LocalCongressStatus
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLawNational.N.Constitution.S001.Part002
+open CnLaw CnLaw.Syntax CnLaw.Objects
+open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLawNational.N.Constitution.S001
+
+#guard
+  let rows := article96.reviewProjection.sentences
+  rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+    i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
+      let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules
+      rules.map (·.quote) == [String.join r.tree.tokens]
+#guard localStatus.status == (.definition, ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.localLevel"⟩,
+  ⟨"cn.constitution.statePower"⟩, ⟨"cn.constitution.statePowerOrgan"⟩)
+#guard localStanding.mandate == (⟨"prc.local_people_congress"⟩, ⟨"relation.rank.atLeast"⟩,
+  ⟨"cn.rank.local.county"⟩, ⟨"cn.action.establishLocalOrgan"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩)
+#guard
+  let owner : ObjectId := ⟨"fixture.local.congress"⟩
+  let other : ObjectId := ⟨"fixture.other"⟩
+  let committee : ObjectId := ⟨"fixture.local.committee"⟩
+  let reading := localStanding.model.reading
+  let observe (roles : List (ObjectId × ObjectId)) (relation : ObjectId) (value : Bool) :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+    ⟨fun role => roles.lookup role,
+      ⟨owner, [], [⟨owner, relation, value, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
+  let rank := fun who kind => observe [(⟨"role.institution"⟩, who), (⟨"role.organKind"⟩, kind),
+    (⟨"role.threshold"⟩, localStanding.threshold)] localStanding.inclusive
+  let done := observe [(⟨"role.institution"⟩, owner), (⟨"role.committee"⟩, committee),
+    (⟨"role.organKind"⟩, localStanding.committee)] localStanding.establish true
+  let facts := fun rows => (⟨20201201, [⟨localStanding.inclusive, [reading], []⟩,
+    ⟨localStanding.establish, [reading], []⟩], rows, fun _ _ => true⟩ :
+      RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+  let ok := rank owner ⟨"prc.local_people_congress"⟩ true
+  let check := fun rows => localStanding.establishmentAt (facts rows) owner committee
+  localStanding.appliesAt (facts [ok]) owner == some true &&
+    localStanding.appliesAt (facts [rank owner ⟨"prc.local_people_congress"⟩ false]) owner == some false &&
+    check [ok,done] == some true && check [ok] == none && check [done] == none &&
+    check [rank owner ⟨"prc.local_people_government"⟩ true,done] == none &&
+    check [rank other ⟨"prc.local_people_congress"⟩ true,done] == none &&
+    localStanding.establishmentAt (facts [ok,done]) owner other == none
+CNLAW-END-TESTS -/
