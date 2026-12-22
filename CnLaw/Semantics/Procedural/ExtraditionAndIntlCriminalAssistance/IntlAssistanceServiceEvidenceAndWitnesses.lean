@@ -902,4 +902,259 @@ theorem art38_dual_consent_credit_and_pretrial_divergence (f : Art38OutboundDeta
   refine ⟨none, trivial, Or.inr ⟨rfl, ?_⟩⟩
   simp [art38LiteralCandidate, art38LiteralPreTrialCreditSpecified]
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art20_outbound_service_tristate_iff (f : Art20OutboundServiceFacts) :
+    (art20OutboundServiceValid.expected f = .established ↔
+      f.docKind.isSome = true ∧
+      f.preparedRequestAndMaterials = .established ∧
+      f.approvedByCompetentOrgan = .established ∧
+      f.submittedByLiaisonOrgan = .established) ∧
+    (art20OutboundServiceValid.expected f = .negated ↔
+      f.preparedRequestAndMaterials = .negated ∨
+      f.approvedByCompetentOrgan = .negated ∨
+      f.submittedByLiaisonOrgan = .negated) := by
+  rcases f with ⟨dk, p, a, s⟩
+  cases dk with
+  | none =>
+    simp [art20OutboundServiceValid, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some k =>
+    cases k <;>
+      simp [art20OutboundServiceValid, judicialDocumentKinds, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art21_service_content_negated_iff (hasField : ServiceRequestField → FactStatus) :
+    art21OutboundServiceContent.expected hasField = .negated ↔
+      ∃ k : ServiceRequestField, hasField k = .negated := by
+  simp only [art21OutboundServiceContent, serviceRequestFields, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h)
+    · exact ⟨.recipientName, h⟩
+    · exact ⟨.serviceAddress, h⟩
+    · exact ⟨.rightsAndObligationsNotice, h⟩
+  · rintro ⟨k, hk⟩
+    cases k <;> simp [hk]
+
+theorem art23_inbound_service_content_negated_iff (hasField : ServiceRequestField → FactStatus) :
+    art23InboundServiceContent.expected hasField = .negated ↔
+      ∃ k : ServiceRequestField, hasField k = .negated := by
+  simp only [art23InboundServiceContent, serviceRequestFields, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h)
+    · exact ⟨.recipientName, h⟩
+    · exact ⟨.serviceAddress, h⟩
+    · exact ⟨.rightsAndObligationsNotice, h⟩
+  · rintro ⟨k, hk⟩
+    cases k <;> simp [hk]
+
+theorem art22_evaluate_inbound_service_negated_iff (f : Art22InboundServiceFacts) :
+    ((art22EvaluateInboundService.expected f).summonsDeadlineMet = .negated ↔
+      f.isAppearanceSummons = .established ∧
+      ((f.treatySpecifiesDeadline = .established ∧ f.compliesWithTreatyDeadline = .negated) ∨
+       (f.treatySpecifiesDeadline = .negated ∧ f.submissionDate.valid = true ∧
+        ∃ cutoff, art22DefaultSummonsCutoff.expected f.hearingDate = some cutoff ∧
+          f.submissionDate.le cutoff = false))) ∧
+    ((art22EvaluateInboundService.expected f).exemptFromDutyToServe = .negated ↔
+      f.isAppearanceSummons = .negated ∨
+      f.recipientIsPrcCitizen = .negated ∨
+      f.summonsForInterrogationOrAsDefendant = .negated) := by
+  constructor
+  · cases hApp : f.isAppearanceSummons with
+    | negated => simp [art22EvaluateInboundService, hApp]
+    | undetermined => simp [art22EvaluateInboundService, hApp]
+    | established =>
+      cases hSpec : f.treatySpecifiesDeadline with
+      | established => simp [art22EvaluateInboundService, hApp, hSpec]
+      | undetermined => simp [art22EvaluateInboundService, hApp, hSpec]
+      | negated =>
+        cases hs : f.submissionDate.valid with
+        | false => simp [art22EvaluateInboundService, hApp, hSpec, hs]
+        | true =>
+          cases hc : art22DefaultSummonsCutoff.expected f.hearingDate with
+          | none => simp [art22EvaluateInboundService, hApp, hSpec, hs, hc]
+          | some cutoff =>
+            simp [art22EvaluateInboundService, hApp, hSpec, hs, hc, FactStatus.ofBool_eq_negated_iff]
+  · simp [art22EvaluateInboundService, FactStatus.and_eq_negated_iff]
+
+theorem art24_receipt_exception_tristate_iff (f : Art24ServiceReportFacts) :
+    (art24ServiceReportCompliant.expected f = .established ↔
+      f.reportedViaCompetentToLiaison = .established ∧
+      f.liaisonNotifiedRequestingState = .established ∧
+      (f.serviceImpossible = .established ∨
+       (f.serviceImpossible = .negated ∧ f.signedReceiptOrProofAttached = .established))) ∧
+    (art24ServiceReportCompliant.expected f = .negated ↔
+      f.reportedViaCompetentToLiaison = .negated ∨
+      f.liaisonNotifiedRequestingState = .negated ∨
+      (f.serviceImpossible = .negated ∧ f.signedReceiptOrProofAttached = .negated)) := by
+  rcases f with ⟨rep, notf, imp, recp⟩
+  cases imp <;>
+    simp [art24ServiceReportCompliant, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art25_investigation_tristate_iff (matter : Option InvestigationMatter) (p a s : FactStatus) :
+    (art25OutboundInvestigationValid.expected matter p a s = .established ↔
+      matter.isSome = true ∧ p = .established ∧ a = .established ∧ s = .established) ∧
+    (art25OutboundInvestigationValid.expected matter p a s = .negated ↔
+      p = .negated ∨ a = .negated ∨ s = .negated) := by
+  cases matter with
+  | none =>
+    simp [art25OutboundInvestigationValid, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some m =>
+    cases m <;>
+      simp [art25OutboundInvestigationValid, investigationMatters, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art26_needed_content_negated_iff
+    (needed included : InvestigationContentItem → FactStatus) :
+    art26NeededContentMet.expected needed included = .negated ↔
+      ∃ i : InvestigationContentItem, needed i = .established ∧ included i = .negated := by
+  have item_neg : ∀ i : InvestigationContentItem,
+      (match needed i with
+       | .established => included i
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      needed i = .established ∧ included i = .negated := by
+    intro i
+    cases needed i <;> simp
+  simp only [art26NeededContentMet, investigationContentItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, item_neg, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h | h | h | h | h)
+    · exact ⟨.subjectIdentityInfo, h⟩
+    · exact ⟨.questionsToAsk, h⟩
+    · exact ⟨.targetToLocateOrIdentify, h⟩
+    · exact ⟨.assetAndAccountDetails, h⟩
+    · exact ⟨.documentRecordDataDetails, h⟩
+    · exact ⟨.appraisalObjectDetails, h⟩
+    · exact ⟨.inspectionSiteOrItemDetails, h⟩
+    · exact ⟨.searchTargetDetails, h⟩
+    · exact ⟨.otherHelpfulMaterials, h⟩
+  · rintro ⟨i, hi⟩
+    cases i <;> simp [hi]
+
+theorem art27_return_duty_negated_iff (req ret : FactStatus) :
+    art27ReturnDutyCompliant.expected req ret = .negated ↔
+      req = .established ∧ ret = .negated := by
+  cases req <;> cases ret <;> decide
+
+theorem art28_inbound_investigation_tristate_iff (matter : Option InvestigationMatter)
+    (needed included : InvestigationContentItem → FactStatus) :
+    (art28InboundInvestigationValid.expected matter needed included = .established ↔
+      matter.isSome = true ∧
+      ∀ i : InvestigationContentItem,
+        needed i = .negated ∨ (needed i = .established ∧ included i = .established)) ∧
+    (art28InboundInvestigationValid.expected matter needed included = .negated ↔
+      ∃ i : InvestigationContentItem, needed i = .established ∧ included i = .negated) := by
+  cases matter with
+  | none =>
+    simp [art28InboundInvestigationValid, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, art26_needed_content_negated_iff]
+  | some m =>
+    cases m <;>
+      simp [art28InboundInvestigationValid, investigationMatters, FactStatus.ofBool,
+        FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+        art26_needed_content_iff, art26_needed_content_negated_iff]
+
+theorem art29_foreign_presence_negated_iff (f : Art29ForeignPresenceFacts) :
+    art29ForeignPresenceCompliant.expected f = .negated ↔
+      f.consentedToBePresent = .negated ∨
+      f.obeysPrcLaw = .negated ∨
+      f.followsOrganArrangements = .negated := by
+  simp [art29ForeignPresenceCompliant, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art30_return_assurance_negated_iff (req assured : FactStatus) :
+    art30ProvisionWithReturnAssurance.expected req assured = .negated ↔
+      req = .established ∧ assured = .negated := by
+  cases req <;> cases assured <;> decide
+
+theorem art31_outbound_witness_tristate_iff (mode : Option WitnessTestimonyMode)
+    (p a s : FactStatus) :
+    (art31OutboundWitnessRequest.expected mode p a s = .established ↔
+      mode.isSome = true ∧ p = .established ∧ a = .established ∧ s = .established) ∧
+    (art31OutboundWitnessRequest.expected mode p a s = .negated ↔
+      p = .negated ∨ a = .negated ∨ s = .negated) := by
+  cases mode with
+  | none =>
+    simp [art31OutboundWitnessRequest, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some m =>
+    cases m <;>
+      simp [art31OutboundWitnessRequest, witnessTestimonyModes, FactStatus.all,
+        FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art32_witness_content_negated_iff
+    (needed included : WitnessContentItem → FactStatus) :
+    art32WitnessContentMet.expected needed included = .negated ↔
+      ∃ i : WitnessContentItem, needed i = .established ∧ included i = .negated := by
+  have item_neg : ∀ i : WitnessContentItem,
+      (match needed i with
+       | .established => included i
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      needed i = .established ∧ included i = .negated := by
+    intro i
+    cases needed i <;> simp
+  simp only [art32WitnessContentMet, witnessContentItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, item_neg, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h | h)
+    · exact ⟨.witnessIdentityInfo, h⟩
+    · exact ⟨.purposeNecessityTimePlace, h⟩
+    · exact ⟨.witnessRightsAndObligations, h⟩
+    · exact ⟨.protectionMeasures, h⟩
+    · exact ⟨.witnessAllowances, h⟩
+    · exact ⟨.otherHelpfulMaterials, h⟩
+  · rintro ⟨i, hi⟩
+    cases i <;> simp [hi]
+
+theorem art34_allowance_negated_iff (came granted : FactStatus) :
+    art34AllowanceRequired.expected came granted = .negated ↔
+      came = .established ∧ granted = .negated := by
+  cases came <;> cases granted <;> decide
+
+theorem art35_inbound_detainee_negated_iff (f : Art35InboundDetaineeFacts) :
+    art35InboundDetaineeTransfer.expected f = .negated ↔
+      f.personInCustodyAbroad = .established ∧
+      (f.priorAgreementByLiaisonAndCompetentOrgan = .negated ∨
+       f.compliesWithAgreementAndLawfulCustody = .negated ∨
+       f.timelyReturnedAfterCompletion = .negated) := by
+  rcases f with ⟨cust, agr, comp, ret⟩
+  cases cust <;>
+    simp [art35InboundDetaineeTransfer, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art36_inbound_witness_request_negated_iff (f : Art36InboundWitnessRequestFacts) :
+    art36InboundWitnessRequestValid.expected f = .negated ↔
+      (∃ i : WitnessContentItem, f.contentNeeded i = .established ∧ f.contentIncluded i = .negated) ∨
+      f.writtenAssuranceOfArt33Para1Immunity = .negated := by
+  rcases f with ⟨mode, needed, included, ass⟩
+  cases mode with
+  | none =>
+    simp [art36InboundWitnessRequestValid, FactStatus.all, FactStatus.and_eq_negated_iff,
+      art32_witness_content_negated_iff]
+  | some m =>
+    cases m <;>
+      simp [art36InboundWitnessRequestValid, witnessTestimonyModes, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool, art32_witness_content_negated_iff]
+
+theorem art37_witness_execution_negated_iff (f : Art37WitnessExecutionFacts) :
+    (art37WitnessExecution.expected f).2 = .negated ↔
+      f.isVideoOrAudioTestimony = .established ∧
+      (f.organStaffPresentOnSite = .negated ∨
+       (f.harmOrBasicPrincipleBreachDetected = .established ∧ f.timelyHalted = .negated)) := by
+  rcases f with ⟨cons, vid, staff, harm, halt⟩
+  cases vid <;> cases harm <;>
+    simp [art37WitnessExecution, FactStatus.and_eq_negated_iff]
+
+theorem art38_transfer_authorized_negated_iff (f : Art38OutboundDetaineeFacts) :
+    (art38OutboundDetaineeModel.expected f).transferAuthorized = .negated ↔
+      f.foreignReturnGuarantee = .negated ∨
+      f.competentOrganConsents = .negated ∨
+      f.detaineeConsents = .negated ∨
+      f.priorAgreementReached = .negated := by
+  simp [art38OutboundDetaineeModel, FactStatus.all, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistanceServiceEvidenceAndWitnesses

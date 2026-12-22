@@ -671,4 +671,91 @@ example :
       some (.organization supremeProcuratorateIdentity.expected) :=
   ⟨rfl, rfl, rfl⟩
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art2_scope_tristate_iff (f : Art2ScopeFacts) :
+    (art2WithinScope.expected f = .established ↔
+      f.betweenPrcAndForeign = .established ∧
+      f.inCriminalCaseStage = .established ∧
+      f.kind.isSome = true) ∧
+    (art2WithinScope.expected f = .negated ↔
+      f.betweenPrcAndForeign = .negated ∨
+      f.inCriminalCaseStage = .negated) := by
+  rcases f with ⟨btw, crim, k⟩
+  cases k with
+  | none =>
+    simp [art2WithinScope, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some kind =>
+    cases kind <;>
+      simp [art2WithinScope, assistanceKinds, FactStatus.all, FactStatus.and_eq_established_iff,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art3_override_negated_iff (f : Art3ProcedureOverrideFacts) :
+    art3SpecialProcedurePermitted.expected f = .negated ↔
+      f.isProceduralFlexibilityMatter = .negated ∨
+      f.coveredByTreatyOrBilateralAgreement = .negated ∨
+      f.violatesPrcBasicPrinciples = .established := by
+  simp [art3SpecialProcedurePermitted, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art7_funding_negated_iff (e : FactStatus) :
+    art7StateFundingGuaranteed.expected e = .negated ↔ e = .negated := by
+  rfl
+
+theorem art9_outbound_chain_negated_iff (f : Art9OutboundChainFacts) :
+    art9OutboundChainValid.expected f = .negated ↔
+      f.preparedRequestAndMaterials = .negated ∨
+      f.approvedByParentCompetentOrgan = .negated ∨
+      f.submittedByLiaisonOrgan = .negated := by
+  simp [art9OutboundChainValid, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art10_outbound_form_negated_iff (f : Art10OutboundFormFacts) :
+    art10OutboundFormValid.expected f = .negated ↔
+      (((f.treatyPrescribesContent = .established ∧ f.compliesWithTreaty = .negated) ∨
+        (f.treatyPrescribesContent = .negated ∧ f.compliesWithArt13Reference = .negated)) ∧
+       (f.specialReqApplies = .negated ∨
+        f.violatesBasicPrinciples = .established ∨
+        f.compliesWithSpecialReq = .negated)) ∨
+      f.writtenInChinese = .negated ∨
+      f.hasRequestedStateOfficialTranslation = .negated := by
+  rcases f with ⟨tPresc, compT, comp13, spApp, viol, compSp, zh, tr⟩
+  cases tPresc <;>
+    simp [art10OutboundFormValid, FactStatus.all, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art12_forwarding_negated_iff (r q : FactStatus) :
+    ((art12ForwardingDuties.expected r q).1 = .negated ↔ r = .negated) ∧
+    ((art12ForwardingDuties.expected r q).2 = .negated ↔ q = .negated) := by
+  simp [art12ForwardingDuties]
+
+theorem art17_execution_negated_iff (f : Art17ExecutionFacts) :
+    art17ExecutionCompliant.expected f = .negated ↔
+      f.executedLawfully = .negated ∨
+      f.timelyReportedResultOrImpediment = .negated ∨
+      f.protectedLawfulRights = .negated ∨
+      f.protectedPersonalInfo = .negated := by
+  simp [art17ExecutionCompliant, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art18_purpose_limitation_tristate_iff (f : Art18PurposeLimitationFacts) :
+    (art18EvidenceUsePermitted.expected f = .established ↔
+      f.usedOutsideOriginalRequestedCase = .negated ∨
+      (f.usedOutsideOriginalRequestedCase = .established ∧
+       f.forwardedByLiaisonOrgan = .established ∧
+       f.consentedByCompetentOrgan = .established)) ∧
+    (art18EvidenceUsePermitted.expected f = .negated ↔
+      f.usedOutsideOriginalRequestedCase = .established ∧
+      (f.forwardedByLiaisonOrgan = .negated ∨
+       f.consentedByCompetentOrgan = .negated)) := by
+  rcases f with ⟨outside, fwd, cons⟩
+  cases outside <;>
+    simp [art18EvidenceUsePermitted, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art19_mfa_notice_for_prc_citizen_negated_iff (f : Art19OutcomeReportingFacts) :
+    (art19ReportingDuties.expected f).notifyMinistryOfForeignAffairs = .negated ↔
+      f.receivedForeignOutcomeReport = .negated ∨
+      f.involvesCriminalProsecutionOfPrcCitizen = .negated := by
+  simp [art19ReportingDuties, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistanceGeneralAndOutbound

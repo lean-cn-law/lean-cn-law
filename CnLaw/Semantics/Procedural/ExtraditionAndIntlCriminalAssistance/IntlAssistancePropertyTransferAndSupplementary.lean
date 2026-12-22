@@ -1057,4 +1057,250 @@ theorem art70_effective_on_date_iff (d : Ymd) :
   cases hle : (Ymd.mk 2018 10 26).le d <;>
     simp [art70EffectiveOnDate, hv, hle, FactStatus.ofBool]
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art39_outbound_seizure_negated_iff (f : Art39OutboundSeizureFacts) :
+    ((art39OutboundSeizure.expected f).1 = .negated ↔
+      f.preparedRequestAndMaterials = .negated ∨
+      f.approvedByCompetentOrgan = .negated ∨
+      f.submittedByLiaisonOrgan = .negated) ∧
+    ((art39OutboundSeizure.expected f).2 = .negated ↔
+      f.foreignHasSpecialReq = .established ∧
+      (f.violatesBasicPrinciples = .established ∨
+       (f.requiresJudicialDecision = .established ∧ f.decidedByPeopleCourt = .negated))) := by
+  constructor
+  · simp [art39OutboundSeizure, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · rcases f with ⟨p, a, s, sp, viol, reqJ, decC⟩
+    cases sp <;> cases reqJ <;>
+      simp [art39OutboundSeizure, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art40_seizure_content_negated_iff
+    (needed included : SeizureContentItem → FactStatus) (fundsInFI fiDetails : FactStatus) :
+    art40SeizureContentMet.expected needed included fundsInFI fiDetails = .negated ↔
+      (∃ i : SeizureContentItem, needed i = .established ∧ included i = .negated) ∨
+      (fundsInFI = .established ∧ fiDetails = .negated) := by
+  have item_neg : ∀ i : SeizureContentItem,
+      (match needed i with
+       | .established => included i
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      needed i = .established ∧ included i = .negated := by
+    intro i
+    cases needed i <;> simp
+  have fi_neg :
+      (match fundsInFI with
+       | .established => fiDetails
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      fundsInFI = .established ∧ fiDetails = .negated := by
+    cases fundsInFI <;> simp
+  simp only [art40SeizureContentMet, seizureContentItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, item_neg, fi_neg, reduceCtorEq, or_false]
+  constructor
+  · rintro ((h | h | h | h | h) | h)
+    · exact Or.inl ⟨.ownershipNameNatureShapeQuantity, h⟩
+    · exact Or.inl ⟨.locationAndFinancialInstitutionInfo, h⟩
+    · exact Or.inl ⟨.relatedLegalInstrumentCopies, h⟩
+    · exact Or.inl ⟨.seizureAndThirdPartyRightsLaw, h⟩
+    · exact Or.inl ⟨.otherHelpfulMaterials, h⟩
+    · exact Or.inr h
+  · rintro (⟨i, hi⟩ | h)
+    · cases i <;> simp [hi]
+    · exact Or.inr h
+
+theorem art41_followup_negated_iff (e n r : FactStatus) :
+    ((art41OutboundSeizureFollowUp.expected e n r).1 = .negated ↔
+      ¬ (n = .established ∧ r = .established) ∧ (e = .negated ∨ n = .negated)) ∧
+    ((art41OutboundSeizureFollowUp.expected e n r).2 = .negated ↔
+      r = .negated) := by
+  cases e <;> cases n <;> cases r <;> decide
+
+theorem art42_inbound_seizure_request_negated_iff (inPrc : FactStatus)
+    (needed included : SeizureContentItem → FactStatus) (fi det : FactStatus) :
+    art42InboundSeizureRequestValid.expected inPrc needed included fi det = .negated ↔
+      inPrc = .negated ∨
+      (∃ i : SeizureContentItem, needed i = .established ∧ included i = .negated) ∨
+      (fi = .established ∧ det = .negated) := by
+  simp [art42InboundSeizureRequestValid, FactStatus.and_eq_negated_iff,
+    art40_seizure_content_negated_iff]
+
+theorem art43_five_conditions_negated_iff (check : InboundSeizureCondition → FactStatus) :
+    art43SeizureApprovalPermitted.expected check = .negated ↔
+      ∃ c : InboundSeizureCondition, check c = .negated := by
+  simp only [art43SeizureApprovalPermitted, inboundSeizureConditions, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h)
+    · exact ⟨.meetsPrcLawConditions, h⟩
+    · exact ⟨.relatedToForeignCriminalProceeding, h⟩
+    · exact ⟨.assetEligibleForMeasure, h⟩
+    · exact ⟨.noHarmToThirdPartyRights, h⟩
+    · exact ⟨.noHarmToDomesticProceedings, h⟩
+  · rintro ⟨c, hc⟩
+    cases c <;> simp [hc]
+
+theorem art46_compensation_negated_iff (c i h : FactStatus) :
+    art46CompensationClaimPermitted.expected c i h = .negated ↔
+      c = .negated ∨ i = .negated ∨ h = .negated := by
+  simp [art46CompensationClaimPermitted, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art47_outbound_confiscation_negated_iff (f : Art47OutboundConfiscationFacts) :
+    ((art47OutboundConfiscation.expected f).2.1 = .negated ↔
+      f.restitutionJointWithConfiscation = .negated ∧
+      f.restitutionSubmittedSeparately = .negated) ∧
+    ((art47OutboundConfiscation.expected f).2.2 = .negated ↔
+      f.foreignHasSpecialReqOnRestitution = .established ∧
+      (f.violatesBasicPrinciples = .established ∨
+       (f.requiresJudicialDecision = .established ∧ f.decidedByPeopleCourt = .negated))) := by
+  constructor
+  · simp [art47OutboundConfiscation, FactStatus.or_eq_negated_iff]
+  · rcases f with ⟨pas, rj, rs, sp, viol, reqJ, decC⟩
+    cases sp <;> cases reqJ <;>
+      simp [art47OutboundConfiscation, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art48_confiscation_content_negated_iff
+    (needed included : ConfiscationContentItem → FactStatus) (fundsInFI fiDetails : FactStatus) :
+    art48ConfiscationContentMet.expected needed included fundsInFI fiDetails = .negated ↔
+      (∃ i : ConfiscationContentItem, needed i = .established ∧ included i = .negated) ∨
+      (fundsInFI = .established ∧ fiDetails = .negated) := by
+  have item_neg : ∀ i : ConfiscationContentItem,
+      (match needed i with
+       | .established => included i
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      needed i = .established ∧ included i = .negated := by
+    intro i
+    cases needed i <;> simp
+  have fi_neg :
+      (match fundsInFI with
+       | .established => fiDetails
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      fundsInFI = .established ∧ fiDetails = .negated := by
+    cases fundsInFI <;> simp
+  simp only [art48ConfiscationContentMet, confiscationContentItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, item_neg, fi_neg, reduceCtorEq, or_false]
+  constructor
+  · rintro ((h | h | h | h | h | h) | h)
+    · exact Or.inl ⟨.assetNameNatureShapeQuantity, h⟩
+    · exact Or.inl ⟨.locationAndFinancialInstitutionInfo, h⟩
+    · exact Or.inl ⟨.reasonAndOwnershipProof, h⟩
+    · exact Or.inl ⟨.relatedLegalInstrumentCopies, h⟩
+    · exact Or.inl ⟨.confiscationAndThirdPartyRightsLaw, h⟩
+    · exact Or.inl ⟨.otherHelpfulMaterials, h⟩
+    · exact Or.inr h
+  · rintro (⟨i, hi⟩ | h)
+    · cases i <;> simp [hi]
+    · exact Or.inr h
+
+theorem art49_sharing_negated_iff (jt req js : FactStatus) :
+    ((art49TransferAndSharingNegotiation.expected jt req js).1 = .negated ↔ jt = .negated) ∧
+    ((art49TransferAndSharingNegotiation.expected jt req js).2 = .negated ↔
+      req = .negated ∨ js = .negated) := by
+  simp [art49TransferAndSharingNegotiation, FactStatus.and_eq_negated_iff]
+
+theorem art50_inbound_confiscation_negated_iff
+    (needed included : ConfiscationContentItem → FactStatus) (fundsInFI fiDetails : FactStatus) :
+    art50InboundConfiscationRequest.expected needed included fundsInFI fiDetails = .negated ↔
+      (∃ i : ConfiscationContentItem, needed i = .established ∧ included i = .negated) ∨
+      (fundsInFI = .established ∧ fiDetails = .negated) :=
+  art48_confiscation_content_negated_iff needed included fundsInFI fiDetails
+
+theorem art51_six_conditions_negated_iff (check : InboundConfiscationCondition → FactStatus) :
+    art51ConfiscationApprovalPermitted.expected check = .negated ↔
+      ∃ c : InboundConfiscationCondition, check c = .negated := by
+  simp only [art51ConfiscationApprovalPermitted, inboundConfiscationConditions, List.map,
+    FactStatus.all, FactStatus.and_eq_negated_iff, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h | h)
+    · exact ⟨.meetsPrcLawConditions, h⟩
+    · exact ⟨.foreignProtectedThirdPartyRights, h⟩
+    · exact ⟨.executableAssetsInPrc, h⟩
+    · exact ⟨.detailedAssetDescription, h⟩
+    · exact ⟨.cannotFullyExecuteInRequestingState, h⟩
+    · exact ⟨.otherConditionsByCompetentOrgan, h⟩
+  · rintro ⟨c, hc⟩
+    cases c <;> simp [hc]
+
+theorem art52_proceeds_exception_and_refusal_negated_iff (f : Art52RefusalFacts) :
+    art52MayRefuseConfiscation.expected f = .negated ↔
+      f.priorEffectiveJudgmentExecutingOrDone = .negated ∧
+      (f.assetUnavailableDueToMissingOrTransferred = .negated ∨
+       f.requestsProceedsOrTransferredAsset = .established) ∧
+      f.unpaidDomesticDebt = .negated ∧
+      f.pendingDomesticSuit = .negated ∧
+      f.otherGround = .negated := by
+  simp [art52MayRefuseConfiscation, confiscationRefusalGrounds, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art57_transfer_content_negated_iff
+    (needed included : TransferContentItem → FactStatus) :
+    art57TransferContentMet.expected needed included = .negated ↔
+      ∃ i : TransferContentItem, needed i = .established ∧ included i = .negated := by
+  have item_neg : ∀ i : TransferContentItem,
+      (match needed i with
+       | .established => included i
+       | .negated => .established
+       | .undetermined => .undetermined) = .negated ↔
+      needed i = .established ∧ included i = .negated := by
+    intro i
+    cases needed i <;> simp
+  simp only [art57TransferContentMet, transferContentItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, item_neg, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h | h)
+    · exact ⟨.requestingOrganName, h⟩
+    · exact ⟨.personIdentityInfo, h⟩
+    · exact ⟨.placeOfImprisonment, h⟩
+    · exact ⟨.basisAndReasonsForTransfer, h⟩
+    · exact ⟨.writtenConsentDeclaration, h⟩
+    · exact ⟨.otherTransferMatters, h⟩
+  · rintro ⟨i, hi⟩
+    cases i <;> simp [hi]
+
+theorem art58_verification_negated_iff (v r : FactStatus) :
+    ((art58ConsentVerification.expected v r).1 = .negated ↔ v = .negated) ∧
+    ((art58ConsentVerification.expected v r).2 = .negated ↔ r = .negated) := by
+  simp [art58ConsentVerification]
+
+theorem art59_decision_and_notice_negated_iff (f : Art59DecisionFacts) :
+    (art59DecisionAndDualWrittenNotice.expected f).2 = .negated ↔
+      f.jointDecisionWithRelevantDepts = .negated ∨
+      (f.approvedForeignRequest = .established ∧
+       (f.writtenNoticeToRequestingState = .negated ∨
+        f.writtenNoticeToSentencedPerson = .negated)) := by
+  rcases f with ⟨joint, app, nReq, nPers⟩
+  cases app <;>
+    simp [art59DecisionAndDualWrittenNotice, FactStatus.and_eq_negated_iff]
+
+theorem art60_execution_negated_iff (d l : FactStatus) :
+    art60TransferExecutionCompliant.expected d l = .negated ↔
+      d = .negated ∨ l = .negated := by
+  simp [art60TransferExecutionCompliant, FactStatus.and_eq_negated_iff]
+
+theorem art61_art66_exclusive_appeal_negated_iff
+    (j : AppealCourtJurisdiction) (m : FactStatus) :
+    ((art61OutboundAppealAndNotice.expected j m).1 = .negated ↔ j ≠ .prcCompetentCourt) ∧
+    ((art61OutboundAppealAndNotice.expected j m).2 = .negated ↔ m = .negated) ∧
+    (art66InboundAppealForum.expected j = .negated ↔ j ≠ .foreignCompetentCourt) := by
+  cases j <;> cases m <;> decide
+
+theorem art65_execution_negated_iff (r p : FactStatus) :
+    art65PostConversionExecution.expected r p = .negated ↔
+      r = .negated ∨ p = .negated := by
+  simp [art65PostConversionExecution, FactStatus.and_eq_negated_iff]
+
+theorem art67_intl_org_negated_iff (o : FactStatus) :
+    art67IntlOrgReferenceApplies.expected o = .negated ↔ o = .negated := by
+  rfl
+
+theorem art69_treaty_def_negated_iff (f : Art69TreatyDefFacts) :
+    art69QualifiesAsAssistanceTreaty.expected f = .negated ↔
+      (f.concludedByPrcAndForeign = .negated ∧ f.jointlyAccededByPrcAndForeign = .negated) ∨
+      (f.isMutualLegalAssistanceTreaty = .negated ∧
+       f.isSentencedPersonTransferTreaty = .negated ∧
+       f.isOtherTreatyWithRelevantClause = .negated) := by
+  simp [art69QualifiesAsAssistanceTreaty, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistancePropertyTransferAndSupplementary

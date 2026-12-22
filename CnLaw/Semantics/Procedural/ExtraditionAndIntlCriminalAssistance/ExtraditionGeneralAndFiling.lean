@@ -751,4 +751,116 @@ example :
     reciprocityPromiseCompliance.expected .established .negated = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art2_scope_negated_iff (f : ExtraditionScopeFacts) :
+    governedByExtraditionLaw.expected f = .negated ↔
+      f.involvesPrc = .negated ∨
+      f.involvesForeignState = .negated ∨
+      f.isExtraditionActivity = .negated := by
+  simp [governedByExtraditionLaw, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art3_principles_negated_iff (f : CooperationPrincipleFacts) :
+    ((cooperationPrinciples.expected f).1 = .negated ↔
+      f.equalityAndReciprocity = .negated ∨
+      f.harmsSovereignty = .established ∨
+      f.harmsSecurity = .established ∨
+      f.harmsSocialPublicInterest = .established) ∧
+    ((cooperationPrinciples.expected f).2 = .negated ↔
+      f.harmsSovereignty = .negated ∧
+      f.harmsSecurity = .negated ∧
+      f.harmsSocialPublicInterest = .negated) := by
+  simp [cooperationPrinciples, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem art5_coercive_measures_negated_iff (handlingCase : FactStatus) (m : ExtraditionCoerciveMeasure) :
+    coerciveMeasurePermitted.expected handlingCase m = .negated ↔
+      handlingCase = .negated := by
+  cases m <;> cases handlingCase <;> decide
+
+theorem art5_coercive_measures_tristate_eq (handlingCase : FactStatus) (m : ExtraditionCoerciveMeasure) :
+    coerciveMeasurePermitted.expected handlingCase m = handlingCase := by
+  cases m <;> cases handlingCase <;> rfl
+
+theorem art6_treaty_qualification_negated_iff (f : TreatyQualificationFacts) :
+    qualifiesAsExtraditionTreaty.expected f = .negated ↔
+      (f.concludedByPrcAndForeign = .negated ∧ f.jointlyAccededByPrcAndForeign = .negated) ∨
+      (f.dedicatedExtraditionTreaty = .negated ∧ f.otherTreatyWithExtraditionClause = .negated) := by
+  simp [qualifiesAsExtraditionTreaty, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art10_submitted_to_mfa_negated_iff (a : FactStatus) :
+    submittedToMfa.expected a = .negated ↔ a = .negated := by
+  rfl
+
+theorem art11_request_letter_negated_iff (f : RequestLetterFacts) :
+    requestLetterComplete.expected f = .negated ↔
+      f.writtenRequestIssued = .negated ∨
+      ∃ i : RequestLetterItem, f.hasItem i = .negated := by
+  simp only [requestLetterComplete, requestLetterItems, List.map, FactStatus.all,
+    FactStatus.and_eq_negated_iff, reduceCtorEq, or_false]
+  constructor
+  · intro h
+    rcases h with h | h | h | h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨.requestingOrganName, h⟩
+    · exact Or.inr ⟨.personIdentityAndLocation, h⟩
+    · exact Or.inr ⟨.crimeFacts, h⟩
+    · exact Or.inr ⟨.legalProvisionsOnConvictionSentencingLimitation, h⟩
+  · rintro (h | ⟨i, hi⟩)
+    · exact Or.inl h
+    · cases i <;> simp [hi]
+
+theorem art12_accompanying_materials_negated_iff (f : AccompanyingMaterialsFacts) :
+    accompanyingMaterialsComplete.expected f = .negated ↔
+      (f.purpose = some .prosecution ∧ f.arrestWarrantOrEquivalentCopy = .negated) ∨
+      (f.purpose = some .sentenceEnforcement ∧
+        (f.effectiveJudgmentOrRulingCopy = .negated ∨
+         (f.partiallyServed = .established ∧ f.servedTermCertificate = .negated))) ∨
+      f.necessaryCrimeEvidence = .negated ∨
+      (f.possessesIdMaterials = .established ∧ f.providedIdMaterials = .negated) := by
+  rcases f with ⟨purpose, warrant, judgment, part, cert, evid, hasId, provId⟩
+  cases purpose with
+  | none =>
+    cases hasId <;>
+      simp [accompanyingMaterialsComplete, FactStatus.all, FactStatus.and_eq_negated_iff]
+  | some p =>
+    cases p <;> cases part <;> cases hasId <;>
+      simp [accompanyingMaterialsComplete, FactStatus.all, FactStatus.and_eq_negated_iff, or_assoc]
+
+theorem art13_formal_authentication_negated_iff (f : FormalAuthenticationFacts) :
+    formalAuthenticationValid.expected f = .negated ↔
+      (f.signedByCompetentOrgan = .negated ∧ f.sealedByCompetentOrgan = .negated) ∨
+      (f.hasChineseTranslation = .negated ∧ f.hasMfaApprovedOtherTranslation = .negated) := by
+  simp [formalAuthenticationValid, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art14_assurances_negated_iff (s d : FactStatus) :
+    art14AssurancesComplete.expected s d = .negated ↔
+      s = .negated ∨ d = .negated := by
+  simp [art14AssurancesComplete, FactStatus.and_eq_negated_iff]
+
+theorem art14_specialty_protection_negated_iff (f : SpecialtyFacts) :
+    ((specialtyProtectionActive.expected f).includeStartDay = .negated ↔
+      f.isPreExtraditionUngrantedOrReextradition = .negated ∨
+      f.prcConsented = .established ∨
+      (f.eventCompleted = .established ∧ ∃ d, f.daysWithoutLeaving = some d ∧ 29 < d) ∨
+      f.voluntarilyReturned = .established) ∧
+    ((specialtyProtectionActive.expected f).excludeStartDay = .negated ↔
+      f.isPreExtraditionUngrantedOrReextradition = .negated ∨
+      f.prcConsented = .established ∨
+      (f.eventCompleted = .established ∧ ∃ d, f.daysWithoutLeaving = some d ∧ 30 < d) ∨
+      f.voluntarilyReturned = .established) := by
+  rcases f with ⟨pre, cons, ev, days, ret⟩
+  cases ev <;> cases days with
+  | none =>
+    simp [specialtyProtectionActive, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+      FactStatus.or_eq_established_iff]
+  | some d =>
+    simp [specialtyProtectionActive, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+      FactStatus.or_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+
+theorem art15_reciprocity_negated_iff (treaty promised : FactStatus) :
+    reciprocityPromiseCompliance.expected treaty promised = .negated ↔
+      treaty = .negated ∧ promised = .negated := by
+  cases treaty <;> cases promised <;> decide
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.ExtraditionGeneralAndFiling

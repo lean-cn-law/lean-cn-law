@@ -1227,4 +1227,278 @@ example :
       some (.organization supremeProcuratorateIdentity.expected) :=
   ⟨rfl, rfl, rfl⟩
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art16_review_stages_negated_iff (f : ReviewStageFacts) :
+    reviewStagesComplete.expected f = .negated ↔
+      f.mfaReviewedFormalCompliance = .negated ∨
+      f.hpcDesignatedBySpc = .negated ∨
+      f.hpcRuledOnConditions = .negated ∨
+      f.reviewingApexOrgan ≠ supremeCourtOrgId ∨
+      f.spcReviewedRuling = .negated := by
+  simp [reviewStagesComplete, spcReviewOrgan, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff]
+
+theorem art17_concurrent_requests_negated_iff (f : ConcurrentRequestsFacts) :
+    ((concurrentPriorityAssessed.expected f).1 = .negated ↔
+      f.requestingStateCount < 2 ∨ f.sameTargetPerson = .negated) ∧
+    ((concurrentPriorityAssessed.expected f).2 = .negated ↔
+      f.requestingStateCount < 2 ∨
+      f.sameTargetPerson = .negated ∨
+      ∃ k : PriorityFactor, f.consideredFactor k = .negated) := by
+  constructor
+  · simp [concurrentPriorityAssessed, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+  · simp only [concurrentPriorityAssessed, priorityFactors, List.map, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff, decide_eq_false_iff_not,
+      Nat.not_le, reduceCtorEq, or_false]
+    constructor
+    · rintro ((h | h) | h | h)
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr ⟨.receiptOrder, h⟩)
+      · exact Or.inr (Or.inr ⟨.treatyRelationship, h⟩)
+    · rintro (h | h | ⟨k, hk⟩)
+      · exact Or.inl (Or.inl h)
+      · exact Or.inl (Or.inr h)
+      · cases k <;> simp [hk]
+
+theorem art18_termination_duty_negated_iff (f : SupplementationFacts)
+    (hvalid : ¬ (f.requestedExtension = .negated ∧ f.extensionGranted = .established)) :
+    ((art18TerminationDuty.expected f).includeStartDay = .negated ↔
+      f.nonCompliantWithSec2OrTreaty = .negated ∨
+      ∃ d, f.elapsedDaysWithoutSupplement = some d ∧
+        ((f.requestedExtension = .established ∧ f.extensionGranted = .established ∧ d ≤ 44) ∨
+         ((f.requestedExtension = .negated ∨ f.extensionGranted = .negated) ∧ d ≤ 29) ∨
+         (f.requestedExtension.and f.extensionGranted = .undetermined ∧ d ≤ 29))) ∧
+    ((art18TerminationDuty.expected f).excludeStartDay = .negated ↔
+      f.nonCompliantWithSec2OrTreaty = .negated ∨
+      ∃ d, f.elapsedDaysWithoutSupplement = some d ∧
+        ((f.requestedExtension = .established ∧ f.extensionGranted = .established ∧ d ≤ 45) ∨
+         ((f.requestedExtension = .negated ∨ f.extensionGranted = .negated) ∧ d ≤ 30) ∨
+         (f.requestedExtension.and f.extensionGranted = .undetermined ∧ d ≤ 30))) := by
+  have aux : ∀ (k30 k45 : Nat), k30 ≤ k45 →
+      ((if f.requestedExtension = .negated ∧ f.extensionGranted = .established then
+          FactStatus.undetermined
+        else
+          let limitStatus :=
+            match f.elapsedDaysWithoutSupplement with
+            | none => .undetermined
+            | some d =>
+              let over30 := FactStatus.ofBool (decide (k30 < d))
+              let over45 := FactStatus.ofBool (decide (k45 < d))
+              match f.requestedExtension.and f.extensionGranted with
+              | .established => over45
+              | .negated => over30
+              | .undetermined => if over30 = over45 then over30 else .undetermined
+          f.nonCompliantWithSec2OrTreaty.and limitStatus) = .negated ↔
+        f.nonCompliantWithSec2OrTreaty = .negated ∨
+        ∃ d, f.elapsedDaysWithoutSupplement = some d ∧
+          ((f.requestedExtension = .established ∧ f.extensionGranted = .established ∧ d ≤ k45) ∨
+           ((f.requestedExtension = .negated ∨ f.extensionGranted = .negated) ∧ d ≤ k30) ∨
+           (f.requestedExtension.and f.extensionGranted = .undetermined ∧ d ≤ k30))) := by
+    intro k30 k45 hk
+    simp only [hvalid, ↓reduceIte, FactStatus.and_eq_negated_iff]
+    apply or_congr_right
+    cases hdays : f.elapsedDaysWithoutSupplement with
+    | none => simp
+    | some d =>
+      simp only [Option.some.injEq, exists_eq_left']
+      cases hreq : f.requestedExtension <;> cases hgrant : f.extensionGranted
+      · simp [FactStatus.and_established, FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+      · simp [FactStatus.and_negated, FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+      · have hund : FactStatus.and .established .undetermined = .undetermined := rfl
+        simp only [hund, reduceCtorEq, false_and, or_self, false_or, true_and]
+        split
+        · simp [FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+        · rename_i hcmp
+          have hne : ¬ d ≤ k30 := by
+            intro hle
+            apply hcmp
+            have h1 : decide (k30 < d) = false := decide_eq_false (by omega)
+            have h2 : decide (k45 < d) = false := decide_eq_false (by omega)
+            simp [h1, h2]
+          simp [hne]
+      · exfalso; exact hvalid ⟨hreq, hgrant⟩
+      · simp [FactStatus.negated_and, FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+      · simp [FactStatus.negated_and, FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+      · have hund : FactStatus.and .undetermined .established = .undetermined := rfl
+        simp only [hund, reduceCtorEq, false_and, or_self, false_or, true_and]
+        split
+        · simp [FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+        · rename_i hcmp
+          have hne : ¬ d ≤ k30 := by
+            intro hle
+            apply hcmp
+            have h1 : decide (k30 < d) = false := decide_eq_false (by omega)
+            have h2 : decide (k45 < d) = false := decide_eq_false (by omega)
+            simp [h1, h2]
+          simp [hne]
+      · simp [FactStatus.and_negated, FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+      · have hund : FactStatus.and .undetermined .undetermined = .undetermined := rfl
+        simp only [hund, reduceCtorEq, false_and, or_self, false_or, true_and]
+        split
+        · simp [FactStatus.ofBool_eq_negated_iff, Nat.not_lt]
+        · rename_i hcmp
+          have hne : ¬ d ≤ k30 := by
+            intro hle
+            apply hcmp
+            have h1 : decide (k30 < d) = false := decide_eq_false (by omega)
+            have h2 : decide (k45 < d) = false := decide_eq_false (by omega)
+            simp [h1, h2]
+          simp [hne]
+  exact ⟨aux 29 44 (by omega), aux 30 45 (by omega)⟩
+
+theorem art19_forwarding_negated_iff (ok spc spp : FactStatus) :
+    art19ForwardingComplete.expected ok spc spp = .negated ↔
+      ok = .negated ∨ spc = .negated ∨ spp = .negated := by
+  simp [art19ForwardingComplete, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art20_routing_none_iff (det loc : FactStatus) (d : Nat) :
+    art20Route.expected det loc d = none ↔
+      det = .undetermined ∨ (det = .negated ∧ loc = .undetermined) := by
+  cases det <;> cases loc <;> simp [art20Route]
+
+theorem art21_duty_complied_negated_iff (f : Art21NoticeFacts) :
+    art21DutyComplied.expected f = .negated ↔
+      f.shouldProsecuteInChina = .established ∧
+      f.notYetInstituted = .established ∧
+      f.receiptDate.valid = true ∧
+      f.noticeDate.valid = true ∧
+      ∃ deadline,
+        art21NoticeDeadline.expected f.receiptDate .excludeStartDay .noRollover
+            (fun _ => .workday) = .determined deadline ∧
+        (f.receiptDate.le f.noticeDate = false ∨
+         f.noticeDate.le deadline = false ∨
+         f.notifiedSpc = .negated ∨
+         f.notifiedMfa = .negated) := by
+  cases hs : f.shouldProsecuteInChina with
+  | negated => simp [art21DutyComplied, hs, FactStatus.and]
+  | undetermined =>
+    cases hn : f.notYetInstituted <;> simp [art21DutyComplied, hs, hn, FactStatus.and]
+  | established =>
+    cases hn : f.notYetInstituted with
+    | negated => simp [art21DutyComplied, hs, hn, FactStatus.and]
+    | undetermined => simp [art21DutyComplied, hs, hn, FactStatus.and]
+    | established =>
+      cases hr : f.receiptDate.valid with
+      | false => simp [art21DutyComplied, hs, hn, hr, FactStatus.and]
+      | true =>
+        cases hnv : f.noticeDate.valid with
+        | false => simp [art21DutyComplied, hs, hn, hr, hnv, FactStatus.and]
+        | true =>
+          simp only [art21DutyComplied, hs, hn, hr, hnv, FactStatus.and, Bool.not_true,
+            Bool.false_or, true_and]
+          cases hdl : art21NoticeDeadline.expected f.receiptDate .excludeStartDay .noRollover
+              (fun _ => .workday) with
+          | unknown _ => simp
+          | determined deadline =>
+            cases h1 : f.receiptDate.le f.noticeDate <;> cases h2 : f.noticeDate.le deadline <;>
+              simp [h2, FactStatus.all, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art22_panel_negated_iff (f : Art22PanelFacts) :
+    art22PanelValid.expected f = .negated ↔
+      f.isHighPeopleCourt = .negated ∨
+      f.judgeCount ≠ 3 ∨
+      f.allMembersAreJudges = .negated := by
+  simp [art22PanelValid, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff]
+
+theorem art23_deadlines_negated_iff (f : Art23HearingFacts) :
+    ((art23ProcedureCompliant.expected f).1 = .negated ↔
+      f.heardPersonStatement = .negated ∨
+      f.heardChineseLawyerOpinion = .negated ∨
+      ∃ d, f.daysFromTransferToCopySent = some d ∧ 10 < d) ∧
+    ((art23ProcedureCompliant.expected f).2 = .negated ↔
+      ∃ d, f.daysFromCopyReceiptToOpinion = some d ∧ 30 < d) := by
+  rcases f with ⟨heardP, heardL, copyDays, opDays⟩
+  constructor
+  · cases copyDays <;>
+      simp [art23ProcedureCompliant, FactStatus.all, FactStatus.and_eq_negated_iff,
+        FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+  · cases opDays <;>
+      simp [art23ProcedureCompliant, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art24_ruling_and_property_negated_iff (f : Art24RulingFacts) :
+    ((art24Evaluate.expected f).deferralNoteRequired = .negated ↔
+      f.meetsLawAndTreaty = .negated ∨ f.hasArt42DeferralCircumstance = .negated) ∧
+    ((art24Evaluate.expected f).deferralNoteCompliant = .negated ↔
+      f.meetsLawAndTreaty = .established ∧
+      f.hasArt42DeferralCircumstance = .established ∧
+      f.deferralNotedInRuling = .negated) ∧
+    ((art24Evaluate.expected f).propertyHandoverRulingPermitted = .negated ↔
+      f.meetsLawAndTreaty = .negated ∨
+      f.requestingStateRequestedProperty = .negated ∨
+      f.notAffectingDomesticProceedings = .negated ∨
+      f.notInfringingDomesticThirdPartyRights = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [art24Evaluate, FactStatus.and_eq_negated_iff]
+  · rcases f with ⟨meets, has42, noted, reqP, noProc, noThird⟩
+    cases meets <;> cases has42 <;> simp [art24Evaluate, FactStatus.and]
+  · simp [art24Evaluate, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art30_urgent_detention_negated_iff (f : Art30UrgentDetentionFacts) :
+    ((art30UrgentDetention.expected f).1 = .negated ↔
+      f.beforeFormalRequest = .negated ∨
+      f.urgentSituation = .negated ∨
+      f.writtenApplication = .negated ∨
+      f.includesArt11And14Content = .negated ∨
+      f.statesHasArt12Item1Docs = .negated ∨
+      f.statesFormalRequestForthcoming = .negated) ∧
+    ((art30UrgentDetention.expected f).2.1 = .negated ↔
+      f.channel = some .ministryOfPublicSecurity) ∧
+    ((art30UrgentDetention.expected f).2.2 = .negated ↔
+      f.channel = some .diplomaticChannel) := by
+  rcases f with ⟨bef, urg, writ, ch, inc, st12, stf⟩
+  cases ch with
+  | none =>
+    simp [art30UrgentDetention, FactStatus.all, FactStatus.and_eq_negated_iff]
+  | some c =>
+    cases c <;>
+      simp [art30UrgentDetention, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art35_humanitarian_override_negated_iff (f : Art35HumanitarianFacts) :
+    art35SurveillanceOverridePermitted.expected f = .negated ↔
+      f.subjectToMandatoryArrest = .negated ∨
+      (f.seriousIllness = .negated ∧ f.pregnant = .negated ∧ f.nursingOwnInfant = .negated) := by
+  simp [art35SurveillanceOverridePermitted, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem art33_executor_negated_iff (e : Option MeasureExecutor) :
+    art33ExecutionLawful.expected e = .negated ↔ e = none := by
+  cases e with
+  | none => decide
+  | some m => cases m; decide
+
+theorem art34_safeguards_negated_iff (f : Art34SafeguardFacts) :
+    (art34Safeguards.expected f).1 = .negated ↔
+      f.interrogationDay.valid = true ∧
+      f.interrogationMinute < 1440 ∧
+      ∃ endDay endMin,
+        addHours f.measureTakenDay f.measureTakenMinute 24 = .determined (endDay, endMin) ∧
+        (timestampLe f.measureTakenDay f.measureTakenMinute f.interrogationDay f.interrogationMinute = false ∨
+         timestampLe f.interrogationDay f.interrogationMinute endDay endMin = false) := by
+  cases hv : f.interrogationDay.valid with
+  | false => simp [art34Safeguards, hv]
+  | true =>
+    by_cases hmin : 1440 ≤ f.interrogationMinute
+    · have hlt : ¬ f.interrogationMinute < 1440 := by omega
+      simp [art34Safeguards, hv, hmin, hlt]
+    · have hlt : f.interrogationMinute < 1440 := by omega
+      simp only [art34Safeguards, hv, hmin, hlt, Bool.not_true, Bool.false_or, true_and]
+      cases hadd : addHours f.measureTakenDay f.measureTakenMinute 24 with
+      | unknown _ => simp
+      | determined p =>
+        rcases p with ⟨endDay, endMin⟩
+        cases h1 : timestampLe f.measureTakenDay f.measureTakenMinute
+            f.interrogationDay f.interrogationMinute <;>
+          cases h2 : timestampLe f.interrogationDay f.interrogationMinute endDay endMin
+        all_goals simp [h2, FactStatus.ofBool]
+        exact ⟨endDay, endMin, ⟨rfl, rfl⟩, h2⟩
+
+theorem art37_immediate_release_negated_iff (w a : FactStatus) :
+    art37ImmediateRelease.expected w a = .negated ↔
+      w = .negated ∧ a = .negated :=
+  FactStatus.or_eq_negated_iff w a
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.ExtraditionReviewAndCustody

@@ -716,4 +716,79 @@ example :
       some (.organization supremeProcuratorateIdentity.expected) :=
   ⟨rfl, rfl, rfl, rfl⟩
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art39_property_handover_negated_iff (f : Art39PropertyHandoverFacts) :
+    ((art39PropertyHandover.expected f).1 = .negated ↔
+      f.executingUnderArt38 = .negated ∨ f.courtOrderedPropertyHandover = .negated) ∧
+    ((art39PropertyHandover.expected f).2 = .negated ↔
+      f.courtOrderedPropertyHandover = .negated ∨
+      (f.cannotExecuteByDeath = .negated ∧
+       f.cannotExecuteByEscape = .negated ∧
+       f.cannotExecuteByOtherCause = .negated)) := by
+  simp [art39PropertyHandover, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art41_reextradition_negated_iff (f : Art41ReExtraditionFacts) :
+    (art41ReExtraditionPermitted.expected f).1 = .negated ↔
+      f.escapedBackToPrc = .negated ∨
+      (f.proceedingsNotEndedInRequestingState = .negated ∧
+       f.sentenceNotCompletedInRequestingState = .negated) ∨
+      f.identicalRepeatedRequestMade = .negated := by
+  simp [art41ReExtraditionPermitted, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem art45_transit_duties_negated_iff (dec : Option TransitDecision) :
+    ((art45TransitDuties.expected dec).notifyRequestingStateViaSameChannel = .negated ↔ False) ∧
+    ((art45TransitDuties.expected dec).notifyMinistryOfPublicSecurity = .negated ↔
+      dec = some .refuseTransit) ∧
+    ((art45TransitDuties.expected dec).mpsDecidesTransitLogistics = .negated ↔
+      dec = some .refuseTransit) := by
+  cases dec with
+  | none => decide
+  | some d => cases d <;> decide
+
+theorem art46_transit_execution_negated_iff (localPolice req : FactStatus) :
+    ((art46TransitExecution.expected localPolice req).1 = .negated ↔
+      localPolice = .negated) ∧
+    ((art46TransitExecution.expected localPolice req).2 = .negated ↔
+      localPolice = .negated ∨ req = .negated) := by
+  simp [art46TransitExecution, FactStatus.and_eq_negated_iff]
+
+theorem art47_outbound_track_matching_negated_iff (f : Art47OutboundRequestFacts) :
+    art47OutboundRequestValid.expected f = .negated ↔
+      f.provincialTrack ≠ f.centralReviewTrack ∨
+      f.opinionAndDocsWithCertifiedTranslation = .negated ∨
+      f.jointlyApprovedWithMfa = .negated ∨
+      f.transmittedByMfa = .negated := by
+  simp [art47OutboundRequestValid, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff]
+
+theorem art51_reception_negated_iff (f : Art51ReceptionFacts) :
+    art51ReceptionCompliant.expected f = .negated ↔
+      (f.requestedByOtherDepartment = .negated ∧ f.receivedByPublicSecurity = .negated) ∨
+      (f.requestedByOtherDepartment = .established ∧
+        (f.receivedByPublicSecurity = .negated ∨ f.timelyTransferredToRequester = .negated) ∧
+        f.jointlyReceivedWithRequester = .negated) := by
+  cases h : f.requestedByOtherDepartment <;>
+    simp [art51ReceptionCompliant, h, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art53_compensation_venue_negated_iff (f : Art53CompensationFacts) :
+    ((art53ClaimProperlyAddressed.expected f).1 = .negated ↔
+      (f.withdrawnByRequestingState = .negated ∧
+       f.abandonedByRequestingState = .negated ∧
+       f.erroneousRequest = .negated) ∨
+      f.harmCaused = .negated) ∧
+    ((art53ClaimProperlyAddressed.expected f).2 = .negated ↔
+      ((f.withdrawnByRequestingState = .negated ∧
+        f.abandonedByRequestingState = .negated ∧
+        f.erroneousRequest = .negated) ∨
+       f.harmCaused = .negated) ∨
+      f.claimSubmittedToRequestingState = .negated) := by
+  simp [art53ClaimProperlyAddressed, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art54_costs_negated_iff (hasT comp : FactStatus) :
+    art54CostAllocationCompliant.expected hasT comp = .negated ↔
+      hasT = .established ∧ comp = .negated := by
+  cases hasT <;> cases comp <;> decide
+
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.ExtraditionExecutionTransitAndOutbound
