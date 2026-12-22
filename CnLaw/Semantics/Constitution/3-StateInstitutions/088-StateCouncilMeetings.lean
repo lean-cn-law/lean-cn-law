@@ -74,7 +74,7 @@ formalized_article article88
             model work := leadership.work =>
               { explanation := "协助总理的工作。" }
       , { formalization := fun node =>
-          model root_field rule : (List (ClauseKey `office) × ObjectId × (ClauseKey `office) × ObjectId) :=
+          model rule : (List (ClauseKey `office) × ObjectId × (ClauseKey `office) × ObjectId) :=
             (assistance.assistants, assistance.assist, assistance.recipient, assistance.work) =>
           model appliesTo :=
             (fun (actor recipient : (ClauseKey `office)) =>
@@ -116,7 +116,7 @@ formalized_article article88
             model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。" }
       , { formalization := fun node =>
-          model root_field rule : (List (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
+          model rule : (List (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (standingMeeting.members, standingMeeting.compose, standingMeeting.cabinet, standingMeeting.meeting) =>
           model memberOf :=
             (fun (organ : ObjectId) (office : (ClauseKey `office)) =>

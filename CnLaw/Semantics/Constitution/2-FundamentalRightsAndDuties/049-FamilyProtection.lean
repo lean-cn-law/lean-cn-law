@@ -58,7 +58,7 @@ formalized_article article49
             model protection : NKind := .duty =>
               { explanation := "国家承担保护职责。" }
       , { formalization := fun node =>
-          model root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor protectFamily.state)
               blocked := fun _ => .negated
               effect := (protectFamily.protection, protectFamily.protectedGroups) } =>

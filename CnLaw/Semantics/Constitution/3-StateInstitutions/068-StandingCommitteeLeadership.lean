@@ -63,7 +63,7 @@ formalized_article article68
               model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
                 { explanation := "召集的对象是常委会会议。" }
       , { formalization := fun node =>
-          model root_field mandates :
+          model mandates :
             (List ((CnLaw.Objects.ObjectRef × ObjectId) × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
             (leadership.acts.map fun act => ((leadership.employer, leadership.chair), act)) =>
           model actionAt :=
@@ -98,7 +98,7 @@ formalized_article article68
             model work := leadership.work =>
               { explanation := "限定协助委员长工作的内容。" }
       , { formalization := fun node =>
-          model root_field obligation :
+          model obligation :
             (NKind × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId × ObjectId) :=
             (.duty, leadership.employer, assistance.helpers, assistance.assist,
               assistance.recipient, assistance.work) =>

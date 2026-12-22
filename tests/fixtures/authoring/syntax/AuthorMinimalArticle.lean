@@ -199,6 +199,40 @@ example : ((grouped.components.filter fun word =>
     ["&", "or"].contains word.text).map (·.value)) =
     [.term grouped.members, .term grouped.first] := rfl
 
+/- The collection stays visible. Only a result depending on every input
+is inferred alongside it. Dropping the owner must not add a public field. -/
+formalized_article collectedSummary retained_from .enacted2020 where
+  | S combined source 16 "1"
+    | NOUN "X" =>
+        model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model summary := (combined.owner, combined.members) => node }
+
+example : combined.model.expected.summary =
+    (combined.owner, [combined.first, combined.second]) := rfl
+example : combined.model.expected.members = combined.members := rfl
+
+formalized_article incompleteSummary retained_from .enacted2020 where
+  | S partialResult source 17 "1"
+    | NOUN "X" =>
+        model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model summary := ((⟨"fixture.x"⟩ : ObjectId), partialResult.members) => node }
+
+example : partialResult.model.Shape := ⟨partialResult.members⟩
+
 /- The author can explain a connector without restating its direct syntax
 relation. The surrounding phrase must still have a direct conjunct. -/
 formalized_article reviewedExample retained_from .enacted2020 where
