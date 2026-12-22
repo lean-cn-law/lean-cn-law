@@ -420,8 +420,9 @@ example :
     [.art8p1CouncilAndSupervisors]
 
 @[legal_model] def art8p1Mapping : LegalModel.EnumerationMapping art8p1Clause :=
-  art8p1Clause.mapSingle
+  art8p1Clause.mapSingleExplicit
     "各级红十字会设立理事会、监事会。理事会、监事会由会员代表大会选举产生，向会员代表大会负责并报告工作，接受其监督"
+    [.art8p1CouncilAndSupervisors]
 
 @[norm_projection] def art8p1Projection : LegalModel.EnumerationProjection art8p1Clause :=
   art8p1Mapping.statement .duty "各级红十字会"
@@ -440,7 +441,7 @@ example :
     [.art8p2CouncilElectionAndExecution]
 
 @[legal_model] def art8p2Mapping : LegalModel.EnumerationMapping art8p2Clause :=
-  art8p2Clause.mapSingle "理事会民主选举产生会长和副会长。理事会执行会员代表大会的决议"
+  art8p2Clause.mapSingleExplicit "理事会民主选举产生会长和副会长。理事会执行会员代表大会的决议" [.art8p2CouncilElectionAndExecution]
 
 @[norm_projection] def art8p2Projection : LegalModel.EnumerationProjection art8p2Clause :=
   art8p2Mapping.statement .procedure "理事会"
@@ -459,7 +460,7 @@ example :
     [.art8p3ExecutiveCommitteeDefinition]
 
 @[legal_model] def art8p3Mapping : LegalModel.EnumerationMapping art8p3Clause :=
-  art8p3Clause.mapSingle "执行委员会是理事会的常设执行机构，其人员组成由理事会决定，向理事会负责并报告工作"
+  art8p3Clause.mapSingleExplicit "执行委员会是理事会的常设执行机构，其人员组成由理事会决定，向理事会负责并报告工作" [.art8p3ExecutiveCommitteeDefinition]
 
 @[norm_projection] def art8p3Projection : LegalModel.EnumerationProjection art8p3Clause :=
   art8p3Mapping.statement .composition "执行委员会"
@@ -478,7 +479,7 @@ example :
     [.art8p4SupervisorsElectionAndOversight]
 
 @[legal_model] def art8p4Mapping : LegalModel.EnumerationMapping art8p4Clause :=
-  art8p4Clause.mapSingle "监事会民主推选产生监事长和副监事长。理事会、执行委员会工作受监事会监督"
+  art8p4Clause.mapSingleExplicit "监事会民主推选产生监事长和副监事长。理事会、执行委员会工作受监事会监督" [.art8p4SupervisorsElectionAndOversight]
 
 @[norm_projection] def art8p4Projection : LegalModel.EnumerationProjection art8p4Clause :=
   art8p4Mapping.statement .procedure "监事会"
@@ -493,7 +494,7 @@ example :
     [.art11DutiesIntro]
 
 @[legal_model] def art11IntroMapping : LegalModel.EnumerationMapping art11IntroClause :=
-  art11IntroClause.mapSingle "红十字会履行下列职责："
+  art11IntroClause.mapSingleExplicit "红十字会履行下列职责：" [.art11DutiesIntro]
 
 @[norm_projection] def art11IntroProjection : LegalModel.EnumerationProjection art11IntroClause :=
   art11IntroMapping.statement .duty "红十字会"
@@ -529,8 +530,9 @@ example :
     [.art12PriorityPassageRight]
 
 @[legal_model] def art12Mapping : LegalModel.EnumerationMapping art12Clause :=
-  art12Clause.mapSingle
+  art12Clause.mapSingleExplicit
     "在战争、武装冲突和自然灾害、事故灾难、公共卫生事件等突发事件中，执行救援、救助任务并标有红十字标志的人员、物资和交通工具有优先通行的权利"
+    [.art12PriorityPassageRight]
 
 @[norm_projection] def art12Projection : LegalModel.EnumerationProjection art12Clause :=
   art12Mapping.statement .right "执行救援、救助任务并标有红十字标志的人员、物资和交通工具"
@@ -546,7 +548,7 @@ example :
     [.art13NoObstructionOfDuties]
 
 @[legal_model] def art13Mapping : LegalModel.EnumerationMapping art13Clause :=
-  art13Clause.mapSingle "任何组织和个人不得阻碍红十字会工作人员依法履行救援、救助、救护职责"
+  art13Clause.mapSingleExplicit "任何组织和个人不得阻碍红十字会工作人员依法履行救援、救助、救护职责" [.art13NoObstructionOfDuties]
 
 @[norm_projection] def art13Projection : LegalModel.EnumerationProjection art13Clause :=
   art13Mapping.statement .prohibition "任何组织和个人"
@@ -566,7 +568,7 @@ example :
     [.art14p1EmblemSpecification]
 
 @[legal_model] def art14p1Mapping : LegalModel.EnumerationMapping art14p1Clause :=
-  art14p1Clause.mapSingle "中国红十字会使用白底红十字标志"
+  art14p1Clause.mapSingleExplicit "中国红十字会使用白底红十字标志" [.art14p1EmblemSpecification]
 
 @[norm_projection] def art14p1Projection : LegalModel.EnumerationProjection art14p1Clause :=
   art14p1Mapping.statement .other "中国红十字会"
@@ -583,7 +585,7 @@ example :
     [.art14p2EmblemFunctions]
 
 @[legal_model] def art14p2Mapping : LegalModel.EnumerationMapping art14p2Clause :=
-  art14p2Clause.mapSingle "红十字标志具有保护作用和标明作用"
+  art14p2Clause.mapSingleExplicit "红十字标志具有保护作用和标明作用" [.art14p2EmblemFunctions]
 
 @[norm_projection] def art14p2Projection : LegalModel.EnumerationProjection art14p2Clause :=
   art14p2Mapping.statement .composition "红十字标志"
@@ -596,7 +598,7 @@ example :
     [.art14p3ProtectiveUseDefinition]
 
 @[legal_model] def art14p3DefMapping : LegalModel.EnumerationMapping art14p3DefClause :=
-  art14p3DefClause.mapSingle "红十字标志的保护使用，是标示在战争、武装冲突中必须受到尊重和保护的人员和设备、设施"
+  art14p3DefClause.mapSingleExplicit "红十字标志的保护使用，是标示在战争、武装冲突中必须受到尊重和保护的人员和设备、设施" [.art14p3ProtectiveUseDefinition]
 
 @[norm_projection] def art14p3DefProjection : LegalModel.EnumerationProjection art14p3DefClause :=
   art14p3DefMapping.statement .composition "红十字标志的保护使用"
@@ -612,7 +614,7 @@ example :
     [.art14p3ProtectiveUseRules]
 
 @[legal_model] def art14p3RulesMapping : LegalModel.EnumerationMapping art14p3RulesClause :=
-  art14p3RulesClause.mapSingle "其使用办法，依照日内瓦公约及其附加议定书的有关规定执行"
+  art14p3RulesClause.mapSingleExplicit "其使用办法，依照日内瓦公约及其附加议定书的有关规定执行" [.art14p3ProtectiveUseRules]
 
 @[norm_projection] def art14p3RulesProjection : LegalModel.EnumerationProjection art14p3RulesClause :=
   art14p3RulesMapping.statement .procedure "红十字标志的保护使用"
@@ -627,7 +629,7 @@ example :
     [.art14p4IndicativeUseDefinition]
 
 @[legal_model] def art14p4DefMapping : LegalModel.EnumerationMapping art14p4DefClause :=
-  art14p4DefClause.mapSingle "红十字标志的标明使用，是标示与红十字活动有关的人或者物"
+  art14p4DefClause.mapSingleExplicit "红十字标志的标明使用，是标示与红十字活动有关的人或者物" [.art14p4IndicativeUseDefinition]
 
 @[norm_projection] def art14p4DefProjection : LegalModel.EnumerationProjection art14p4DefClause :=
   art14p4DefMapping.statement .composition "红十字标志的标明使用"
@@ -643,7 +645,7 @@ example :
     [.art14p4IndicativeUseRules]
 
 @[legal_model] def art14p4RulesMapping : LegalModel.EnumerationMapping art14p4RulesClause :=
-  art14p4RulesClause.mapSingle "其使用办法，由国务院和中央军事委员会依据本法规定"
+  art14p4RulesClause.mapSingleExplicit "其使用办法，由国务院和中央军事委员会依据本法规定" [.art14p4IndicativeUseRules]
 
 @[norm_projection] def art14p4RulesProjection : LegalModel.EnumerationProjection art14p4RulesClause :=
   art14p4RulesMapping.statement .procedure "国务院和中央军事委员会"
@@ -658,7 +660,7 @@ example :
     [.art15MilitaryMedicalUseCompliance]
 
 @[legal_model] def art15Mapping : LegalModel.EnumerationMapping art15Clause :=
-  art15Clause.mapSingle "国家武装力量的医疗卫生机构使用红十字标志，应当符合日内瓦公约及其附加议定书的有关规定"
+  art15Clause.mapSingleExplicit "国家武装力量的医疗卫生机构使用红十字标志，应当符合日内瓦公约及其附加议定书的有关规定" [.art15MilitaryMedicalUseCompliance]
 
 @[norm_projection] def art15Projection : LegalModel.EnumerationProjection art15Clause :=
   art15Mapping.statement .duty "国家武装力量的医疗卫生机构"
@@ -674,7 +676,7 @@ example :
     [.art16LegalProtectionRight]
 
 @[legal_model] def art16ProtectionMapping : LegalModel.EnumerationMapping art16ProtectionClause :=
-  art16ProtectionClause.mapSingle "红十字标志和名称受法律保护"
+  art16ProtectionClause.mapSingleExplicit "红十字标志和名称受法律保护" [.art16LegalProtectionRight]
 
 @[norm_projection] def art16ProtectionProjection : LegalModel.EnumerationProjection art16ProtectionClause :=
   art16ProtectionMapping.statement .right "红十字标志和名称"
@@ -687,7 +689,7 @@ example :
     [.art16NoProfiteeringOrAbuse]
 
 @[legal_model] def art16ProhibitionMapping : LegalModel.EnumerationMapping art16ProhibitionClause :=
-  art16ProhibitionClause.mapSingle "禁止利用红十字标志和名称牟利，禁止以任何形式冒用、滥用、篡改红十字标志和名称"
+  art16ProhibitionClause.mapSingleExplicit "禁止利用红十字标志和名称牟利，禁止以任何形式冒用、滥用、篡改红十字标志和名称" [.art16NoProfiteeringOrAbuse]
 
 @[norm_projection] def art16ProhibitionProjection : LegalModel.EnumerationProjection art16ProhibitionClause :=
   art16ProhibitionMapping.statement .prohibition "任何组织和个人"
@@ -702,8 +704,9 @@ example :
     [.art27p1ThirdPartyLiabilityIntro]
 
 @[legal_model] def art27p1IntroMapping : LegalModel.EnumerationMapping art27p1IntroClause :=
-  art27p1IntroClause.mapSingle
+  art27p1IntroClause.mapSingleExplicit
     "自然人、法人或者其他组织有下列情形之一，造成损害的，依法承担民事责任；构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任："
+    [.art27p1ThirdPartyLiabilityIntro]
 
 @[norm_projection] def art27p1IntroProjection : LegalModel.EnumerationProjection art27p1IntroClause :=
   art27p1IntroMapping.statement .penalty "自然人、法人或者其他组织"
@@ -742,7 +745,7 @@ example :
     [.art27p2InsiderLiabilityReferral]
 
 @[legal_model] def art27p2Mapping : LegalModel.EnumerationMapping art27p2Clause :=
-  art27p2Clause.mapSingle "红十字会及其工作人员有前款第一项、第二项所列行为的，按照前款规定处罚"
+  art27p2Clause.mapSingleExplicit "红十字会及其工作人员有前款第一项、第二项所列行为的，按照前款规定处罚" [.art27p2InsiderLiabilityReferral]
 
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Clause :=
   art27p2Mapping.statement .penalty "红十字会及其工作人员"

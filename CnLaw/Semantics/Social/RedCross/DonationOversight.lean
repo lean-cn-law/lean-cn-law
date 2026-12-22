@@ -286,8 +286,9 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art20p1IssueDonationReceipt]
 
 @[legal_model] def art20p1ReceiptMapping : LegalModel.EnumerationMapping art20p1ReceiptClause :=
-  art20p1ReceiptClause.mapSingle
+  art20p1ReceiptClause.mapSingleExplicit
     "红十字会依法接受自然人、法人以及其他组织捐赠的款物，应当向捐赠人开具由财政部门统一监（印）制的公益事业捐赠票据"
+    [.art20p1IssueDonationReceipt]
 
 @[norm_projection] def art20p1ReceiptProjection : LegalModel.EnumerationProjection art20p1ReceiptClause :=
   art20p1ReceiptMapping.statement .duty "红十字会"
@@ -304,7 +305,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art20p1RecordAnonymousOrWaived]
 
 @[legal_model] def art20p1RecordMapping : LegalModel.EnumerationMapping art20p1RecordClause :=
-  art20p1RecordClause.mapSingle "捐赠人匿名或者放弃接受捐赠票据的，红十字会应当做好相关记录"
+  art20p1RecordClause.mapSingleExplicit "捐赠人匿名或者放弃接受捐赠票据的，红十字会应当做好相关记录" [.art20p1RecordAnonymousOrWaived]
 
 @[norm_projection] def art20p1RecordProjection : LegalModel.EnumerationProjection art20p1RecordClause :=
   art20p1RecordMapping.statement .duty "红十字会"
@@ -324,7 +325,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art20p2DonorTaxPreference]
 
 @[legal_model] def art20p2TaxMapping : LegalModel.EnumerationMapping art20p2TaxClause :=
-  art20p2TaxClause.mapSingle "捐赠人依法享受税收优惠"
+  art20p2TaxClause.mapSingleExplicit "捐赠人依法享受税收优惠" [.art20p2DonorTaxPreference]
 
 @[norm_projection] def art20p2TaxProjection : LegalModel.EnumerationProjection art20p2TaxClause :=
   art20p2TaxMapping.statement .right "捐赠人"
@@ -342,7 +343,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art22p1FinancialControlSystems]
 
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Clause :=
-  art22p1Clause.mapSingle "红十字会应当建立财务管理、内部控制、审计公开和监督检查制度"
+  art22p1Clause.mapSingleExplicit "红十字会应当建立财务管理、内部控制、审计公开和监督检查制度" [.art22p1FinancialControlSystems]
 
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Clause :=
   art22p1Mapping.statement .duty "红十字会"
@@ -361,7 +362,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art22p2PropertyPurposeAlignment]
 
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Clause :=
-  art22p2Clause.mapSingle "红十字会的财产使用应当与其宗旨相一致"
+  art22p2Clause.mapSingleExplicit "红十字会的财产使用应当与其宗旨相一致" [.art22p2PropertyPurposeAlignment]
 
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Clause :=
   art22p2Mapping.statement .duty "红十字会"
@@ -376,7 +377,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art22p3OverseasDonationReview]
 
 @[legal_model] def art22p3Mapping : LegalModel.EnumerationMapping art22p3Clause :=
-  art22p3Clause.mapSingle "红十字会对接受的境外捐赠款物，应当建立专项审查监督制度"
+  art22p3Clause.mapSingleExplicit "红十字会对接受的境外捐赠款物，应当建立专项审查监督制度" [.art22p3OverseasDonationReview]
 
 @[norm_projection] def art22p3Projection : LegalModel.EnumerationProjection art22p3Clause :=
   art22p3Mapping.statement .duty "红十字会"
@@ -392,8 +393,9 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art22p4ThirdPartyAuditAndReport]
 
 @[legal_model] def art22p4Mapping : LegalModel.EnumerationMapping art22p4Clause :=
-  art22p4Clause.mapSingle
+  art22p4Clause.mapSingleExplicit
     "红十字会应当及时聘请依法设立的独立第三方机构，对捐赠款物的收入和使用情况进行审计，将审计结果向红十字会理事会和监事会报告，并向社会公布"
+    [.art22p4ThirdPartyAuditAndReport]
 
 @[norm_projection] def art22p4Projection : LegalModel.EnumerationProjection art22p4Clause :=
   art22p4Mapping.statement .duty "红十字会"
@@ -409,8 +411,9 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art23UnifiedInfoDisclosure]
 
 @[legal_model] def art23Mapping : LegalModel.EnumerationMapping art23Clause :=
-  art23Clause.mapSingle
+  art23Clause.mapSingleExplicit
     "红十字会应当建立健全信息公开制度，规范信息发布，在统一的信息平台及时向社会公布捐赠款物的收入和使用情况，接受社会监督"
+    [.art23UnifiedInfoDisclosure]
 
 @[norm_projection] def art23Projection : LegalModel.EnumerationProjection art23Clause :=
   art23Mapping.statement .duty "红十字会"
@@ -426,7 +429,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art24p1AuditSupervision]
 
 @[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Clause :=
-  art24p1Clause.mapSingle "红十字会财产的收入和使用情况依法接受人民政府审计等部门的监督"
+  art24p1Clause.mapSingleExplicit "红十字会财产的收入和使用情况依法接受人民政府审计等部门的监督" [.art24p1AuditSupervision]
 
 @[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Clause :=
   art24p1Mapping.statement .duty "红十字会"
@@ -445,7 +448,7 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art24p2CivilAffairsSupervision]
 
 @[legal_model] def art24p2Mapping : LegalModel.EnumerationMapping art24p2Clause :=
-  art24p2Clause.mapSingle "红十字会接受社会捐赠及其使用情况，依法接受人民政府民政部门的监督"
+  art24p2Clause.mapSingleExplicit "红十字会接受社会捐赠及其使用情况，依法接受人民政府民政部门的监督" [.art24p2CivilAffairsSupervision]
 
 @[norm_projection] def art24p2Projection : LegalModel.EnumerationProjection art24p2Clause :=
   art24p2Mapping.statement .duty "红十字会"
@@ -460,8 +463,9 @@ theorem serious_audit_failure (f : Failures) (h : f.auditBreach = .established) 
     [.art26StaffLiabilityIntro]
 
 @[legal_model] def art26IntroMapping : LegalModel.EnumerationMapping art26IntroClause :=
-  art26IntroClause.mapSingle
+  art26IntroClause.mapSingleExplicit
     "红十字会及其工作人员有下列情形之一的，由同级人民政府审计、民政等部门责令改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予处分；造成损害的，依法承担民事责任；构成犯罪的，依法追究刑事责任："
+    [.art26StaffLiabilityIntro]
 
 @[norm_projection] def art26IntroProjection : LegalModel.EnumerationProjection art26IntroClause :=
   art26IntroMapping.statement .penalty "红十字会及其工作人员"

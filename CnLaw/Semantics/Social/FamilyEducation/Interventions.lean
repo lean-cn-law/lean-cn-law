@@ -257,8 +257,9 @@ theorem service_alternatives :
     [.art43SchoolDisciplineAndGuidance]
 
 @[legal_model] def art43DisciplineMapping : LegalModel.EnumerationMapping art43DisciplineClause :=
-  art43DisciplineClause.mapSingle
+  art43DisciplineClause.mapSingleExplicit
     "中小学校发现未成年学生严重违反校规校纪的，应当及时制止、管教，告知其父母或者其他监护人，并为其父母或者其他监护人提供有针对性的家庭教育指导服务"
+    [.art43SchoolDisciplineAndGuidance]
 
 @[norm_projection] def art43DisciplineProjection : LegalModel.EnumerationProjection art43DisciplineClause :=
   art43DisciplineMapping.statement .duty "中小学校"
@@ -276,8 +277,9 @@ theorem service_alternatives :
     [.art43SchoolMisconductOtherLaw]
 
 @[legal_model] def art43MisconductMapping : LegalModel.EnumerationMapping art43MisconductClause :=
-  art43MisconductClause.mapSingle
+  art43MisconductClause.mapSingleExplicit
     "发现未成年学生有不良行为或者严重不良行为的，按照有关法律规定处理"
+    [.art43SchoolMisconductOtherLaw]
 
 @[norm_projection] def art43MisconductProjection : LegalModel.EnumerationProjection art43MisconductClause :=
   art43MisconductMapping.statement .procedure "中小学校"
@@ -294,8 +296,9 @@ theorem service_alternatives :
     [.art48p1CommunityIntervention]
 
 @[legal_model] def art48p1GuardianMapping : LegalModel.EnumerationMapping art48p1GuardianClause :=
-  art48p1GuardianClause.mapSingle
+  art48p1GuardianClause.mapSingleExplicit
     "发现父母或者其他监护人拒绝、怠于履行家庭教育责任，或者非法阻碍其他监护人实施家庭教育的，应当予以批评教育、劝诫制止，必要时督促其接受家庭教育指导"
+    [.art48p1CommunityIntervention]
 
 @[norm_projection] def art48p1GuardianProjection : LegalModel.EnumerationProjection art48p1GuardianClause :=
   art48p1GuardianMapping.statement .duty
@@ -314,8 +317,9 @@ theorem service_alternatives :
     [.art48p1CommunityIntervention]
 
 @[legal_model] def art48p1SubjectsMapping : LegalModel.EnumerationMapping art48p1Subjects :=
-  art48p1Subjects.mapSingle
+  art48p1Subjects.mapSingleExplicit
     "未成年人住所地的居民委员会、村民委员会、妇女联合会，未成年人的父母或者其他监护人所在单位，以及中小学校、幼儿园等有关密切接触未成年人的单位"
+    [.art48p1CommunityIntervention]
 
 @[legal_model] def art48p2EntrustedClause : LegalModel (List InterventionNormClause) :=
   entrusted.reading.source.literalModel
@@ -324,8 +328,9 @@ theorem service_alternatives :
     [.art48p2EntrustedIntervention]
 
 @[legal_model] def art48p2EntrustedMapping : LegalModel.EnumerationMapping art48p2EntrustedClause :=
-  art48p2EntrustedClause.mapSingle
+  art48p2EntrustedClause.mapSingleExplicit
     "未成年人的父母或者其他监护人依法委托他人代为照护未成年人，有关单位发现被委托人不依法履行家庭教育责任的，适用前款规定"
+    [.art48p2EntrustedIntervention]
 
 @[norm_projection] def art48p2EntrustedProjection : LegalModel.EnumerationProjection art48p2EntrustedClause :=
   art48p2EntrustedMapping.statement .procedure "有关单位"
@@ -343,8 +348,9 @@ theorem service_alternatives :
     [.art49AuthorityReprimandAndOrder]
 
 @[legal_model] def art49AuthorityMapping : LegalModel.EnumerationMapping art49AuthorityClause :=
-  art49AuthorityClause.mapSingle
+  art49AuthorityClause.mapSingleExplicit
     "根据情况对父母或者其他监护人予以训诫，并可以责令其接受家庭教育指导"
+    [.art49AuthorityReprimandAndOrder]
 
 @[norm_projection] def art49AuthorityProjection : LegalModel.EnumerationProjection art49AuthorityClause :=
   art49AuthorityMapping.statement .authority "公安机关、人民检察院、人民法院"
@@ -362,8 +368,9 @@ theorem service_alternatives :
     [.art49AuthorityReprimandAndOrder]
 
 @[legal_model] def art49PrefixMapping : LegalModel.EnumerationMapping art49Prefix :=
-  art49Prefix.mapSingle
+  art49Prefix.mapSingleExplicit
     "公安机关、人民检察院、人民法院在办理案件过程中，发现未成年人存在严重不良行为或者实施犯罪行为，或者未成年人的父母或者其他监护人不正确实施家庭教育侵害未成年人合法权益的"
+    [.art49AuthorityReprimandAndOrder]
 
 /-- 第 50 条政府部门与机构失职的三项法定情形。 -/
 @[legal_model, legal_non_action] inductive Art50Ground where
@@ -379,8 +386,9 @@ theorem service_alternatives :
     [.art50GovernmentDepartmentLiability]
 
 @[legal_model] def art50PublicBodyMapping : LegalModel.EnumerationMapping art50PublicBodyClause :=
-  art50PublicBodyClause.mapSingle
+  art50PublicBodyClause.mapSingleExplicit
     "负有家庭教育工作职责的政府部门、机构有下列情形之一的，由其上级机关或者主管单位责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法予以处分："
+    [.art50GovernmentDepartmentLiability]
 
 @[norm_projection] def art50PublicBodyProjection : LegalModel.EnumerationProjection art50PublicBodyClause :=
   art50PublicBodyMapping.statement .penalty "负有家庭教育工作职责的政府部门、机构"
@@ -410,8 +418,9 @@ theorem service_alternatives :
     [.art51GuidanceProviderLiability]
 
 @[legal_model] def art51GuidanceMapping : LegalModel.EnumerationMapping art51GuidanceClause :=
-  art51GuidanceClause.mapSingle
+  art51GuidanceClause.mapSingleExplicit
     "违反本法规定，不履行或者不正确履行家庭教育指导服务职责的，由主管部门责令限期改正；情节严重的，对直接负责的主管人员和其他直接责任人员依法予以处分"
+    [.art51GuidanceProviderLiability]
 
 @[norm_projection] def art51GuidanceProjection : LegalModel.EnumerationProjection art51GuidanceClause :=
   art51GuidanceMapping.statement .penalty
@@ -429,8 +438,9 @@ theorem service_alternatives :
     [.art51GuidanceProviderLiability]
 
 @[legal_model] def art51SubjectsMapping : LegalModel.EnumerationMapping art51Subjects :=
-  art51Subjects.mapSingle
+  art51Subjects.mapSingleExplicit
     "家庭教育指导机构、中小学校、幼儿园、婴幼儿照护服务机构、早期教育服务机构"
+    [.art51GuidanceProviderLiability]
 
 /-- 第 52 条家庭教育服务机构违法的三项法定情形。 -/
 @[legal_model, legal_non_action] inductive Art52Ground where
@@ -446,8 +456,9 @@ theorem service_alternatives :
     [.art52ServiceAgencyLiability]
 
 @[legal_model] def art52ServiceMapping : LegalModel.EnumerationMapping art52ServiceClause :=
-  art52ServiceClause.mapSingle
+  art52ServiceClause.mapSingleExplicit
     "家庭教育服务机构有下列情形之一的，由主管部门责令限期改正；拒不改正或者情节严重的，由主管部门责令停业整顿、吊销营业执照或者撤销登记："
+    [.art52ServiceAgencyLiability]
 
 @[norm_projection] def art52ServiceProjection : LegalModel.EnumerationProjection art52ServiceClause :=
   art52ServiceMapping.statement .penalty "家庭教育服务机构"

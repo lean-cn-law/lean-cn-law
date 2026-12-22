@@ -334,8 +334,9 @@ example :
     [.art19CooperateAndParticipate]
 
 @[legal_model] def art19DutyMapping : LegalModel.EnumerationMapping art19DutyClause :=
-  art19DutyClause.mapSingle
+  art19DutyClause.mapSingleExplicit
     "未成年人的父母或者其他监护人应当与中小学校、幼儿园、婴幼儿照护服务机构、社区密切配合，积极参加其提供的公益性家庭教育指导和实践活动，共同促进未成年人健康成长"
+    [.art19CooperateAndParticipate]
 
 @[norm_projection] def art19DutyProjection : LegalModel.EnumerationProjection art19DutyClause :=
   art19DutyMapping.statement .duty "未成年人的父母或者其他监护人"
@@ -350,8 +351,9 @@ example :
     [.art21EntrustedRegularInquiry]
 
 @[legal_model] def art21InquiryMapping : LegalModel.EnumerationMapping art21InquiryClause :=
-  art21InquiryClause.mapSingle
+  art21InquiryClause.mapSingleExplicit
     "未成年人的父母或者其他监护人依法委托他人代为照护未成年人的，应当与被委托人、未成年人保持联系，定期了解未成年人学习、生活情况和心理状况，与被委托人共同履行家庭教育责任"
+    [.art21EntrustedRegularInquiry]
 
 @[norm_projection] def art21InquiryProjection : LegalModel.EnumerationProjection art21InquiryClause :=
   art21InquiryMapping.statement .duty "未成年人的父母或者其他监护人"
@@ -368,7 +370,7 @@ example :
     [.art29p1TimelyService]
 
 @[legal_model] def art29p1TimelyMapping : LegalModel.EnumerationMapping art29p1TimelyClause :=
-  art29p1TimelyClause.mapSingle "家庭教育指导机构应当及时向有需求的家庭提供服务"
+  art29p1TimelyClause.mapSingleExplicit "家庭教育指导机构应当及时向有需求的家庭提供服务" [.art29p1TimelyService]
 
 @[norm_projection] def art29p1TimelyProjection : LegalModel.EnumerationProjection art29p1TimelyClause :=
   art29p1TimelyMapping.statement .duty "家庭教育指导机构"
@@ -385,8 +387,9 @@ example :
     [.art29p2TargetedService]
 
 @[legal_model] def art29p2TargetedMapping : LegalModel.EnumerationMapping art29p2TargetedClause :=
-  art29p2TargetedClause.mapSingle
+  art29p2TargetedClause.mapSingleExplicit
     "对于父母或者其他监护人履行家庭教育责任存在一定困难的家庭，家庭教育指导机构应当根据具体情况，与相关部门协作配合，提供有针对性的服务"
+    [.art29p2TargetedService]
 
 @[norm_projection] def art29p2TargetedProjection : LegalModel.EnumerationProjection art29p2TargetedClause :=
   art29p2TargetedMapping.statement .duty "家庭教育指导机构"
@@ -402,8 +405,9 @@ example :
     [.art31ProhibitForProfitTraining]
 
 @[legal_model] def art31TrainingMapping : LegalModel.EnumerationMapping art31TrainingClause :=
-  art31TrainingClause.mapSingle
+  art31TrainingClause.mapSingleExplicit
     "家庭教育指导机构开展家庭教育指导服务活动，不得组织或者变相组织营利性教育培训"
+    [.art31ProhibitForProfitTraining]
 
 @[norm_projection] def art31TrainingProjection : LegalModel.EnumerationProjection art31TrainingClause :=
   art31TrainingMapping.statement .prohibition "家庭教育指导机构"
@@ -419,8 +423,9 @@ example :
     [.art34DivorceCaseGuidance]
 
 @[legal_model] def art34DivorceMapping : LegalModel.EnumerationMapping art34DivorceClause :=
-  art34DivorceClause.mapSingle
+  art34DivorceClause.mapSingleExplicit
     "人民法院在审理离婚案件时，应当对有未成年子女的夫妻双方提供家庭教育指导"
+    [.art34DivorceCaseGuidance]
 
 @[norm_projection] def art34DivorceProjection : LegalModel.EnumerationProjection art34DivorceClause :=
   art34DivorceMapping.statement .duty "人民法院"
@@ -436,7 +441,7 @@ example :
     [.art36p1EstablishNonprofitAgency]
 
 @[legal_model] def art36p1FormationMapping : LegalModel.EnumerationMapping art36p1FormationClause :=
-  art36p1FormationClause.mapSingle "自然人、法人和非法人组织可以依法设立非营利性家庭教育服务机构"
+  art36p1FormationClause.mapSingleExplicit "自然人、法人和非法人组织可以依法设立非营利性家庭教育服务机构" [.art36p1EstablishNonprofitAgency]
 
 @[norm_projection] def art36p1FormationProjection : LegalModel.EnumerationProjection art36p1FormationClause :=
   art36p1FormationMapping.statement .permission "自然人、法人和非法人组织"
@@ -455,8 +460,9 @@ example :
     [.art36p2GovernmentSupportMeasures]
 
 @[legal_model] def art36p2SupportMapping : LegalModel.EnumerationMapping art36p2SupportClause :=
-  art36p2SupportClause.mapSingle
+  art36p2SupportClause.mapSingleExplicit
     "县级以上地方人民政府及有关部门可以采取政府补贴、奖励激励、购买服务等扶持措施，培育家庭教育服务机构"
+    [.art36p2GovernmentSupportMeasures]
 
 @[norm_projection] def art36p2SupportProjection : LegalModel.EnumerationProjection art36p2SupportClause :=
   art36p2SupportMapping.statement .permission "县级以上地方人民政府及有关部门"
@@ -475,8 +481,9 @@ example :
     [.art36p3DepartmentalSupervision]
 
 @[legal_model] def art36p3SupervisionMapping : LegalModel.EnumerationMapping art36p3SupervisionClause :=
-  art36p3SupervisionClause.mapSingle
+  art36p3SupervisionClause.mapSingleExplicit
     "教育、民政、卫生健康、市场监督管理等有关部门应当在各自职责范围内，依法对家庭教育服务机构及从业人员进行指导和监督"
+    [.art36p3DepartmentalSupervision]
 
 @[norm_projection] def art36p3SupervisionProjection : LegalModel.EnumerationProjection art36p3SupervisionClause :=
   art36p3SupervisionMapping.statement .duty "教育、民政、卫生健康、市场监督管理等有关部门"
@@ -491,8 +498,9 @@ example :
     [.art42SchoolSupportStations]
 
 @[legal_model] def art42SupportMapping : LegalModel.EnumerationMapping art42SupportClause :=
-  art42SupportClause.mapSingle
+  art42SupportClause.mapSingleExplicit
     "具备条件的中小学校、幼儿园应当在教育行政部门的指导下，为家庭教育指导服务站点开展公益性家庭教育指导服务活动提供支持"
+    [.art42SchoolSupportStations]
 
 @[norm_projection] def art42SupportProjection : LegalModel.EnumerationProjection art42SupportClause :=
   art42SupportMapping.statement .duty "具备条件的中小学校、幼儿园"

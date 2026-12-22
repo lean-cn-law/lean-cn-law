@@ -384,8 +384,9 @@ example :
     [.art14p1FilingTransfer]
 
 @[legal_model] def art14p1TransferMapping : LegalModel.EnumerationMapping art14p1TransferClause :=
-  art14p1TransferClause.mapSingle
+  art14p1TransferClause.mapSingleExplicit
     "应当归档的材料，按照国家有关规定定期向本单位档案机构或者档案工作人员移交，集中管理，任何个人不得拒绝归档或者据为己有"
+    [.art14p1FilingTransfer]
 
 @[norm_projection] def art14p1TransferProjection : LegalModel.EnumerationProjection art14p1TransferClause :=
   art14p1TransferMapping.statement .duty "应当归档材料的形成单位"
@@ -402,7 +403,7 @@ example :
     [.art14p1NoRefusalOrAppropriation]
 
 @[legal_model] def art14p1NoRefusalMapping : LegalModel.EnumerationMapping art14p1NoRefusalClause :=
-  art14p1NoRefusalClause.mapSingle "任何个人不得拒绝归档或者据为己有"
+  art14p1NoRefusalClause.mapSingleExplicit "任何个人不得拒绝归档或者据为己有" [.art14p1NoRefusalOrAppropriation]
 
 @[norm_projection] def art14p1NoRefusalProjection : LegalModel.EnumerationProjection art14p1NoRefusalClause :=
   art14p1NoRefusalMapping.statement .prohibition "任何个人"
@@ -422,7 +423,7 @@ example :
     [.art14p2NoUnauthorizedFiling]
 
 @[legal_model] def art14p2NoFilingMapping : LegalModel.EnumerationMapping art14p2NoFilingClause :=
-  art14p2NoFilingClause.mapSingle "国家规定不得归档的材料，禁止擅自归档"
+  art14p2NoFilingClause.mapSingleExplicit "国家规定不得归档的材料，禁止擅自归档" [.art14p2NoUnauthorizedFiling]
 
 @[norm_projection] def art14p2NoFilingProjection : LegalModel.EnumerationProjection art14p2NoFilingClause :=
   art14p2NoFilingMapping.statement .prohibition "任何单位或个人"
@@ -438,8 +439,9 @@ example :
     [.art15p1PeriodicTransfer]
 
 @[legal_model] def art15p1TransferMapping : LegalModel.EnumerationMapping art15p1TransferClause :=
-  art15p1TransferClause.mapSingle
+  art15p1TransferClause.mapSingleExplicit
     "机关、团体、企业事业单位和其他组织应当按照国家有关规定，定期向档案馆移交档案，档案馆不得拒绝接收"
+    [.art15p1PeriodicTransfer]
 
 @[norm_projection] def art15p1TransferProjection : LegalModel.EnumerationProjection art15p1TransferClause :=
   art15p1TransferMapping.statement .duty "机关、团体、企业事业单位和其他组织"
@@ -456,7 +458,7 @@ example :
     [.art15p1NoRefusalToReceive]
 
 @[legal_model] def art15p1NoRejectMapping : LegalModel.EnumerationMapping art15p1NoRejectClause :=
-  art15p1NoRejectClause.mapSingle "档案馆不得拒绝接收"
+  art15p1NoRejectClause.mapSingleExplicit "档案馆不得拒绝接收" [.art15p1NoRefusalToReceive]
 
 @[norm_projection] def art15p1NoRejectProjection : LegalModel.EnumerationProjection art15p1NoRejectClause :=
   art15p1NoRejectMapping.statement .prohibition "档案馆"
@@ -473,8 +475,9 @@ example :
     [.art15p2PreExpiryDisclosure]
 
 @[legal_model] def art15p2PreExpiryMapping : LegalModel.EnumerationMapping art15p2PreExpiryClause :=
-  art15p2PreExpiryClause.mapSingle
+  art15p2PreExpiryClause.mapSingleExplicit
     "经档案馆同意，提前将档案交档案馆保管的，在国家规定的移交期限届满前，该档案所涉及政府信息公开事项仍由原制作或者保存政府信息的单位办理"
+    [.art15p2PreExpiryDisclosure]
 
 @[norm_projection] def art15p2PreExpiryProjection : LegalModel.EnumerationProjection art15p2PreExpiryClause :=
   art15p2PreExpiryMapping.statement .procedure "原制作或者保存政府信息的单位"
@@ -492,7 +495,7 @@ example :
     [.art15p2PostExpiryDisclosure]
 
 @[legal_model] def art15p2PostExpiryMapping : LegalModel.EnumerationMapping art15p2PostExpiryClause :=
-  art15p2PostExpiryClause.mapSingle "移交期限届满的，涉及政府信息公开事项的档案按照档案利用规定办理"
+  art15p2PostExpiryClause.mapSingleExplicit "移交期限届满的，涉及政府信息公开事项的档案按照档案利用规定办理" [.art15p2PostExpiryDisclosure]
 
 @[norm_projection] def art15p2PostExpiryProjection : LegalModel.EnumerationProjection art15p2PostExpiryClause :=
   art15p2PostExpiryMapping.statement .procedure "档案馆"
@@ -513,8 +516,9 @@ example :
     [.art21p1AppraisalStandards]
 
 @[legal_model] def art21p1StandardsMapping : LegalModel.EnumerationMapping art21p1StandardsClause :=
-  art21p1StandardsClause.mapSingle
+  art21p1StandardsClause.mapSingleExplicit
     "鉴定档案保存价值的原则、保管期限的标准以及销毁档案的程序和办法，由国家档案主管部门制定"
+    [.art21p1AppraisalStandards]
 
 @[norm_projection] def art21p1StandardsProjection : LegalModel.EnumerationProjection art21p1StandardsClause :=
   art21p1StandardsMapping.statement .authority "国家档案主管部门"
@@ -529,7 +533,7 @@ example :
     [.art21p2NoTampering]
 
 @[legal_model] def art21p2TamperMapping : LegalModel.EnumerationMapping art21p2TamperClause :=
-  art21p2TamperClause.mapSingle "禁止篡改、损毁、伪造档案"
+  art21p2TamperClause.mapSingleExplicit "禁止篡改、损毁、伪造档案" [.art21p2NoTampering]
 
 @[norm_projection] def art21p2TamperProjection : LegalModel.EnumerationProjection art21p2TamperClause :=
   art21p2TamperMapping.statement .prohibition "任何单位或个人"
@@ -544,7 +548,7 @@ example :
     [.art21p2NoUnauthorizedDestruction]
 
 @[legal_model] def art21p2DestroyMapping : LegalModel.EnumerationMapping art21p2DestroyClause :=
-  art21p2DestroyClause.mapSingle "禁止擅自销毁档案"
+  art21p2DestroyClause.mapSingleExplicit "禁止擅自销毁档案" [.art21p2NoUnauthorizedDestruction]
 
 @[norm_projection] def art21p2DestroyProjection : LegalModel.EnumerationProjection art21p2DestroyClause :=
   art21p2DestroyMapping.statement .prohibition "任何单位或个人"
@@ -560,8 +564,9 @@ example :
     [.art22p1OwnerSafekeeping]
 
 @[legal_model] def art22p1CustodyMapping : LegalModel.EnumerationMapping art22p1CustodyClause :=
-  art22p1CustodyClause.mapSingle
+  art22p1CustodyClause.mapSingleExplicit
     "非国有企业、社会服务机构等单位和个人形成的档案，对国家和社会具有重要保存价值或者应当保密的，档案所有者应当妥善保管"
+    [.art22p1OwnerSafekeeping]
 
 @[norm_projection] def art22p1CustodyProjection : LegalModel.EnumerationProjection art22p1CustodyClause :=
   art22p1CustodyMapping.statement .duty "非国有企业、社会服务机构等单位和个人（档案所有者）"
@@ -578,8 +583,9 @@ example :
     [.art22p1AuthorityAssistanceOrAcquisition]
 
 @[legal_model] def art22p1HelpMapping : LegalModel.EnumerationMapping art22p1HelpClause :=
-  art22p1HelpClause.mapSingle
+  art22p1HelpClause.mapSingleExplicit
     "对保管条件不符合要求或者存在其他原因可能导致档案严重损毁和不安全的，省级以上档案主管部门可以给予帮助，或者经协商采取指定档案馆代为保管等确保档案完整和安全的措施；必要时，可以依法收购或者征购"
+    [.art22p1AuthorityAssistanceOrAcquisition]
 
 @[norm_projection] def art22p1HelpProjection : LegalModel.EnumerationProjection art22p1HelpClause :=
   art22p1HelpMapping.statement .authority "省级以上档案主管部门"
@@ -601,7 +607,7 @@ example :
     [.art22p2DepositOrTransfer]
 
 @[legal_model] def art22p2DepositMapping : LegalModel.EnumerationMapping art22p2DepositClause :=
-  art22p2DepositClause.mapSingle "前款所列档案，档案所有者可以向国家档案馆寄存或者转让"
+  art22p2DepositClause.mapSingleExplicit "前款所列档案，档案所有者可以向国家档案馆寄存或者转让" [.art22p2DepositOrTransfer]
 
 @[norm_projection] def art22p2DepositProjection : LegalModel.EnumerationProjection art22p2DepositClause :=
   art22p2DepositMapping.statement .permission "档案所有者"
@@ -618,7 +624,7 @@ example :
     [.art22p2NoForeignSaleOrGift]
 
 @[legal_model] def art22p2ForeignMapping : LegalModel.EnumerationMapping art22p2ForeignClause :=
-  art22p2ForeignClause.mapSingle "严禁出卖、赠送给外国人或者外国组织"
+  art22p2ForeignClause.mapSingleExplicit "严禁出卖、赠送给外国人或者外国组织" [.art22p2NoForeignSaleOrGift]
 
 @[norm_projection] def art22p2ForeignProjection : LegalModel.EnumerationProjection art22p2ForeignClause :=
   art22p2ForeignMapping.statement .prohibition "档案所有者"
@@ -638,7 +644,7 @@ example :
     [.art22p3DonationReward]
 
 @[legal_model] def art22p3RewardMapping : LegalModel.EnumerationMapping art22p3RewardClause :=
-  art22p3RewardClause.mapSingle "向国家捐献重要、珍贵档案的，国家档案馆应当按照国家有关规定给予奖励"
+  art22p3RewardClause.mapSingleExplicit "向国家捐献重要、珍贵档案的，国家档案馆应当按照国家有关规定给予奖励" [.art22p3DonationReward]
 
 @[norm_projection] def art22p3RewardProjection : LegalModel.EnumerationProjection art22p3RewardClause :=
   art22p3RewardMapping.statement .duty "国家档案馆"
@@ -654,7 +660,7 @@ example :
     [.art23p1NoStateArchiveSale]
 
 @[legal_model] def art23p1NoSaleMapping : LegalModel.EnumerationMapping art23p1NoSaleClause :=
-  art23p1NoSaleClause.mapSingle "禁止买卖属于国家所有的档案"
+  art23p1NoSaleClause.mapSingleExplicit "禁止买卖属于国家所有的档案" [.art23p1NoStateArchiveSale]
 
 @[norm_projection] def art23p1NoSaleProjection : LegalModel.EnumerationProjection art23p1NoSaleClause :=
   art23p1NoSaleMapping.statement .prohibition "任何单位或个人"
@@ -674,8 +680,9 @@ example :
     [.art23p2AssetTransferArchiveRules]
 
 @[legal_model] def art23p2AssetRulesMapping : LegalModel.EnumerationMapping art23p2AssetRulesClause :=
-  art23p2AssetRulesClause.mapSingle
+  art23p2AssetRulesClause.mapSingleExplicit
     "国有企业事业单位资产转让时，转让有关档案的具体办法，由国家档案主管部门制定"
+    [.art23p2AssetTransferArchiveRules]
 
 @[norm_projection] def art23p2AssetRulesProjection : LegalModel.EnumerationProjection art23p2AssetRulesClause :=
   art23p2AssetRulesMapping.statement .authority "国家档案主管部门"
@@ -691,7 +698,7 @@ example :
     [.art23p3CopyExchangeTransfer]
 
 @[legal_model] def art23p3CopyMapping : LegalModel.EnumerationMapping art23p3CopyClause :=
-  art23p3CopyClause.mapSingle "档案复制件的交换、转让，按照国家有关规定办理"
+  art23p3CopyClause.mapSingleExplicit "档案复制件的交换、转让，按照国家有关规定办理" [.art23p3CopyExchangeTransfer]
 
 @[norm_projection] def art23p3CopyProjection : LegalModel.EnumerationProjection art23p3CopyClause :=
   art23p3CopyMapping.statement .procedure "档案复制件持有单位"
@@ -707,7 +714,7 @@ example :
     [.art25NoUnauthorizedExport]
 
 @[legal_model] def art25PrefixMapping : LegalModel.EnumerationMapping art25Prefix :=
-  art25Prefix.mapSingle "属于国家所有的档案和本法第二十二条规定的档案及其复制件"
+  art25Prefix.mapSingleExplicit "属于国家所有的档案和本法第二十二条规定的档案及其复制件" [.art25NoUnauthorizedExport]
 
 @[legal_model] def art25NoExportClause : LegalModel (List ArchiveAdminNormClause) :=
   (outbound.reading.source.atPosition (.ordinary 25) "1"
@@ -717,7 +724,7 @@ example :
     [.art25NoUnauthorizedExport]
 
 @[legal_model] def art25NoExportMapping : LegalModel.EnumerationMapping art25NoExportClause :=
-  art25NoExportClause.mapSingle "禁止擅自运送、邮寄、携带出境或者通过互联网传输出境"
+  art25NoExportClause.mapSingleExplicit "禁止擅自运送、邮寄、携带出境或者通过互联网传输出境" [.art25NoUnauthorizedExport]
 
 @[norm_projection] def art25NoExportProjection : LegalModel.EnumerationProjection art25NoExportClause :=
   art25NoExportMapping.statement .prohibition "任何单位和个人"
@@ -734,7 +741,7 @@ example :
     [.art25ExportApprovalProcedure]
 
 @[legal_model] def art25ApprovalMapping : LegalModel.EnumerationMapping art25ApprovalClause :=
-  art25ApprovalClause.mapSingle "确需出境的，按照国家有关规定办理审批手续"
+  art25ApprovalClause.mapSingleExplicit "确需出境的，按照国家有关规定办理审批手续" [.art25ExportApprovalProcedure]
 
 @[norm_projection] def art25ApprovalProjection : LegalModel.EnumerationProjection art25ApprovalClause :=
   art25ApprovalMapping.statement .procedure "需要将档案出境的单位或个人"
@@ -754,7 +761,7 @@ example :
     [.art37p1ElectronicRequirements]
 
 @[legal_model] def art37p1RequirementsMapping : LegalModel.EnumerationMapping art37p1RequirementsClause :=
-  art37p1RequirementsClause.mapSingle "电子档案应当来源可靠、程序规范、要素合规"
+  art37p1RequirementsClause.mapSingleExplicit "电子档案应当来源可靠、程序规范、要素合规" [.art37p1ElectronicRequirements]
 
 @[norm_projection] def art37p1RequirementsProjection : LegalModel.EnumerationProjection art37p1RequirementsClause :=
   art37p1RequirementsMapping.statement .duty "电子档案"
@@ -769,7 +776,7 @@ example :
     [.art37p2ElectronicEqualEffect]
 
 @[legal_model] def art37p2EffectMapping : LegalModel.EnumerationMapping art37p2EffectClause :=
-  art37p2EffectClause.mapSingle "电子档案与传统载体档案具有同等效力，可以以电子形式作为凭证使用"
+  art37p2EffectClause.mapSingleExplicit "电子档案与传统载体档案具有同等效力，可以以电子形式作为凭证使用" [.art37p2ElectronicEqualEffect]
 
 @[norm_projection] def art37p2EffectProjection : LegalModel.EnumerationProjection art37p2EffectClause :=
   art37p2EffectMapping.statement .effect "电子档案"
@@ -788,7 +795,7 @@ example :
     [.art37p3ElectronicRegulations]
 
 @[legal_model] def art37p3RulesMapping : LegalModel.EnumerationMapping art37p3RulesClause :=
-  art37p3RulesClause.mapSingle "电子档案管理办法由国家档案主管部门会同有关部门制定"
+  art37p3RulesClause.mapSingleExplicit "电子档案管理办法由国家档案主管部门会同有关部门制定" [.art37p3ElectronicRegulations]
 
 @[norm_projection] def art37p3RulesProjection : LegalModel.EnumerationProjection art37p3RulesClause :=
   art37p3RulesMapping.statement .authority "国家档案主管部门会同有关部门"
@@ -803,8 +810,9 @@ example :
     [.art43InspectionPowers]
 
 @[legal_model] def art43PowerMapping : LegalModel.EnumerationMapping art43PowerClause :=
-  art43PowerClause.mapSingle
+  art43PowerClause.mapSingleExplicit
     "档案主管部门根据违法线索进行检查时，在符合安全保密要求的前提下，可以检查有关库房、设施、设备，查阅有关材料，询问有关人员，记录有关情况，有关单位和个人应当配合"
+    [.art43InspectionPowers]
 
 @[norm_projection] def art43PowerProjection : LegalModel.EnumerationProjection art43PowerClause :=
   art43PowerMapping.statement .authority "档案主管部门"
@@ -820,7 +828,7 @@ example :
     [.art43CooperationDuty]
 
 @[legal_model] def art43CooperateMapping : LegalModel.EnumerationMapping art43CooperateClause :=
-  art43CooperateClause.mapSingle "有关单位和个人应当配合"
+  art43CooperateClause.mapSingleExplicit "有关单位和个人应当配合" [.art43CooperationDuty]
 
 @[norm_projection] def art43CooperateProjection : LegalModel.EnumerationProjection art43CooperateClause :=
   art43CooperateMapping.statement .duty "有关单位和个人"

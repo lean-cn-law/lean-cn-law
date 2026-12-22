@@ -253,8 +253,9 @@ theorem deposit_not_consent :
     [.art28p1CatalogAndService]
 
 @[legal_model] def art28p1CatalogMapping : LegalModel.EnumerationMapping art28p1CatalogClause :=
-  art28p1CatalogClause.mapSingle
+  art28p1CatalogClause.mapSingleExplicit
     "档案馆应当通过其网站或者其他方式定期公布开放档案的目录，不断完善利用规则，创新服务形式，强化服务功能，提高服务水平，积极为档案的利用创造条件，简化手续，提供便利"
+    [.art28p1CatalogAndService]
 
 @[norm_projection] def art28p1CatalogProjection : LegalModel.EnumerationProjection art28p1CatalogClause :=
   art28p1CatalogMapping.statement .duty "档案馆"
@@ -270,7 +271,7 @@ theorem deposit_not_consent :
     [.art28p2OpenUseRight]
 
 @[legal_model] def art28p2OpenUseMapping : LegalModel.EnumerationMapping art28p2OpenUseClause :=
-  art28p2OpenUseClause.mapSingle "单位和个人持有合法证明，可以利用已经开放的档案"
+  art28p2OpenUseClause.mapSingleExplicit "单位和个人持有合法证明，可以利用已经开放的档案" [.art28p2OpenUseRight]
 
 @[norm_projection] def art28p2OpenUseProjection : LegalModel.EnumerationProjection art28p2OpenUseClause :=
   art28p2OpenUseMapping.statement .right "单位和个人"
@@ -287,7 +288,7 @@ theorem deposit_not_consent :
     [.art28p2ComplaintRight]
 
 @[legal_model] def art28p2ComplaintMapping : LegalModel.EnumerationMapping art28p2ComplaintClause :=
-  art28p2ComplaintClause.mapSingle "档案馆不按规定开放利用的，单位和个人可以向档案主管部门投诉"
+  art28p2ComplaintClause.mapSingleExplicit "档案馆不按规定开放利用的，单位和个人可以向档案主管部门投诉" [.art28p2ComplaintRight]
 
 @[norm_projection] def art28p2ComplaintProjection : LegalModel.EnumerationProjection art28p2ComplaintClause :=
   art28p2ComplaintMapping.statement .right "单位和个人"
@@ -304,7 +305,7 @@ theorem deposit_not_consent :
     [.art28p2ComplaintHandlingDuty]
 
 @[legal_model] def art28p2HandlingMapping : LegalModel.EnumerationMapping art28p2HandlingClause :=
-  art28p2HandlingClause.mapSingle "接到投诉的档案主管部门应当及时调查处理并将处理结果告知投诉人"
+  art28p2HandlingClause.mapSingleExplicit "接到投诉的档案主管部门应当及时调查处理并将处理结果告知投诉人" [.art28p2ComplaintHandlingDuty]
 
 @[norm_projection] def art28p2HandlingProjection : LegalModel.EnumerationProjection art28p2HandlingClause :=
   art28p2HandlingMapping.statement .duty "接到投诉的档案主管部门"
@@ -325,7 +326,7 @@ theorem deposit_not_consent :
     [.art28p3IpAndPersonalInfoCompliance]
 
 @[legal_model] def art28p3IpMapping : LegalModel.EnumerationMapping art28p3IpClause :=
-  art28p3IpClause.mapSingle "利用档案涉及知识产权、个人信息的，应当遵守有关法律、行政法规的规定"
+  art28p3IpClause.mapSingleExplicit "利用档案涉及知识产权、个人信息的，应当遵守有关法律、行政法规的规定" [.art28p3IpAndPersonalInfoCompliance]
 
 @[norm_projection] def art28p3IpProjection : LegalModel.EnumerationProjection art28p3IpClause :=
   art28p3IpMapping.statement .duty "利用档案的单位和个人"
@@ -341,8 +342,9 @@ theorem deposit_not_consent :
     [.art29WorkNeedUnopenedUse]
 
 @[legal_model] def art29UseMapping : LegalModel.EnumerationMapping art29UseClause :=
-  art29UseClause.mapSingle
+  art29UseClause.mapSingleExplicit
     "机关、团体、企业事业单位和其他组织以及公民根据经济建设、国防建设、教学科研和其他工作的需要，可以按照国家有关规定，利用档案馆未开放的档案以及有关机关、团体、企业事业单位和其他组织保存的档案"
+    [.art29WorkNeedUnopenedUse]
 
 @[norm_projection] def art29UseProjection : LegalModel.EnumerationProjection art29UseClause :=
   art29UseMapping.statement .permission "机关、团体、企业事业单位和其他组织以及公民"
@@ -359,7 +361,7 @@ theorem deposit_not_consent :
     [.art30CollectionOpenReview]
 
 @[legal_model] def art30CollectionMapping : LegalModel.EnumerationMapping art30CollectionClause :=
-  art30CollectionClause.mapSingle "馆藏档案的开放审核，由档案馆会同档案形成单位或者移交单位共同负责"
+  art30CollectionClause.mapSingleExplicit "馆藏档案的开放审核，由档案馆会同档案形成单位或者移交单位共同负责" [.art30CollectionOpenReview]
 
 @[norm_projection] def art30CollectionProjection : LegalModel.EnumerationProjection art30CollectionClause :=
   art30CollectionMapping.statement .procedure "档案馆会同档案形成单位或者移交单位"
@@ -376,7 +378,7 @@ theorem deposit_not_consent :
     [.art30PreTransferOpenReview]
 
 @[legal_model] def art30PreTransferMapping : LegalModel.EnumerationMapping art30PreTransferClause :=
-  art30PreTransferClause.mapSingle "尚未移交进馆档案的开放审核，由档案形成单位或者保管单位负责，并在移交时附具意见"
+  art30PreTransferClause.mapSingleExplicit "尚未移交进馆档案的开放审核，由档案形成单位或者保管单位负责，并在移交时附具意见" [.art30PreTransferOpenReview]
 
 @[norm_projection] def art30PreTransferProjection : LegalModel.EnumerationProjection art30PreTransferClause :=
   art30PreTransferMapping.statement .procedure "档案形成单位或者保管单位"
@@ -394,8 +396,9 @@ theorem deposit_not_consent :
     [.art31PriorityUseAndRestrictionOpinion]
 
 @[legal_model] def art31ContributorMapping : LegalModel.EnumerationMapping art31ContributorClause :=
-  art31ContributorClause.mapSingle
+  art31ContributorClause.mapSingleExplicit
     "向档案馆移交、捐献、寄存档案的单位和个人，可以优先利用该档案，并可以对档案中不宜向社会开放的部分提出限制利用的意见"
+    [.art31PriorityUseAndRestrictionOpinion]
 
 @[norm_projection] def art31ContributorProjection : LegalModel.EnumerationProjection art31ContributorClause :=
   art31ContributorMapping.statement .right "向档案馆移交、捐献、寄存档案的单位和个人"
@@ -411,7 +414,7 @@ theorem deposit_not_consent :
     [.art31ArchiveSupportDuty]
 
 @[legal_model] def art31SupportMapping : LegalModel.EnumerationMapping art31SupportClause :=
-  art31SupportClause.mapSingle "档案馆应当予以支持，提供便利"
+  art31SupportClause.mapSingleExplicit "档案馆应当予以支持，提供便利" [.art31ArchiveSupportDuty]
 
 @[norm_projection] def art31SupportProjection : LegalModel.EnumerationProjection art31SupportClause :=
   art31SupportMapping.statement .duty "档案馆"
@@ -428,7 +431,7 @@ theorem deposit_not_consent :
     [.art32p1StateArchivePublicationPower]
 
 @[legal_model] def art32p1StatePubMapping : LegalModel.EnumerationMapping art32p1StatePubClause :=
-  art32p1StatePubClause.mapSingle "属于国家所有的档案，由国家授权的档案馆或者有关机关公布"
+  art32p1StatePubClause.mapSingleExplicit "属于国家所有的档案，由国家授权的档案馆或者有关机关公布" [.art32p1StateArchivePublicationPower]
 
 @[norm_projection] def art32p1StatePubProjection : LegalModel.EnumerationProjection art32p1StatePubClause :=
   art32p1StatePubMapping.statement .authority "国家授权的档案馆或者有关机关"
@@ -445,7 +448,7 @@ theorem deposit_not_consent :
     [.art32p1NoUnauthorizedStatePublication]
 
 @[legal_model] def art32p1NoUnauthPubMapping : LegalModel.EnumerationMapping art32p1NoUnauthPubClause :=
-  art32p1NoUnauthPubClause.mapSingle "未经档案馆或者有关机关同意，任何单位和个人无权公布"
+  art32p1NoUnauthPubClause.mapSingleExplicit "未经档案馆或者有关机关同意，任何单位和个人无权公布" [.art32p1NoUnauthorizedStatePublication]
 
 @[norm_projection] def art32p1NoUnauthPubProjection : LegalModel.EnumerationProjection art32p1NoUnauthPubClause :=
   art32p1NoUnauthPubMapping.statement .prohibition "任何单位和个人"
@@ -462,7 +465,8 @@ theorem deposit_not_consent :
     [.art32p1NonStateOwnerPublicationRight]
 
 @[legal_model] def art32p1NonStatePubMapping : LegalModel.EnumerationMapping art32p1NonStatePubClause :=
-  art32p1NonStatePubClause.mapSingle "非国有企业、社会服务机构等单位和个人形成的档案，档案所有者有权公布"
+  art32p1NonStatePubClause.mapSingleExplicit "非国有企业、社会服务机构等单位和个人形成的档案，档案所有者有权公布"
+  [.art32p1NonStateOwnerPublicationRight]
 
 @[norm_projection] def art32p1NonStatePubProjection : LegalModel.EnumerationProjection art32p1NonStatePubClause :=
   art32p1NonStatePubMapping.statement .right "非国有企业、社会服务机构等单位和个人（档案所有者）"
@@ -478,7 +482,7 @@ theorem deposit_not_consent :
     [.art32p2PublicationLawCompliance]
 
 @[legal_model] def art32p2ComplianceMapping : LegalModel.EnumerationMapping art32p2ComplianceClause :=
-  art32p2ComplianceClause.mapSingle "公布档案应当遵守有关法律、行政法规的规定"
+  art32p2ComplianceClause.mapSingleExplicit "公布档案应当遵守有关法律、行政法规的规定" [.art32p2PublicationLawCompliance]
 
 @[norm_projection] def art32p2ComplianceProjection : LegalModel.EnumerationProjection art32p2ComplianceClause :=
   art32p2ComplianceMapping.statement .duty "公布档案的单位和个人"
@@ -493,7 +497,7 @@ theorem deposit_not_consent :
     [.art32p2NoSecurityHarmOrInfringement]
 
 @[legal_model] def art32p2ProhibitionMapping : LegalModel.EnumerationMapping art32p2ProhibitionClause :=
-  art32p2ProhibitionClause.mapSingle "不得损害国家安全和利益，不得侵犯他人的合法权益"
+  art32p2ProhibitionClause.mapSingleExplicit "不得损害国家安全和利益，不得侵犯他人的合法权益" [.art32p2NoSecurityHarmOrInfringement]
 
 @[norm_projection] def art32p2ProhibitionProjection : LegalModel.EnumerationProjection art32p2ProhibitionClause :=
   art32p2ProhibitionMapping.statement .prohibition "公布档案的单位和个人"

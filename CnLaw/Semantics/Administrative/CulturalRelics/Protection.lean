@@ -550,7 +550,7 @@ example :
     [.art28p1NoWorksInProtectedArea]
 
 @[legal_model] def art28p1BanMapping : LegalModel.EnumerationMapping art28p1BanClause :=
-  art28p1BanClause.mapSingle "在文物保护单位的保护范围内不得进行文物保护工程以外的其他建设工程或者爆破、钻探、挖掘等作业"
+  art28p1BanClause.mapSingleExplicit "在文物保护单位的保护范围内不得进行文物保护工程以外的其他建设工程或者爆破、钻探、挖掘等作业" [.art28p1NoWorksInProtectedArea]
 
 @[norm_projection] def art28p1BanProjection : LegalModel.EnumerationProjection art28p1BanClause :=
   art28p1BanMapping.statement .prohibition "任何单位或个人"
@@ -568,7 +568,7 @@ example :
     [.art28p1EnsureSafetyForSpecialWorks]
 
 @[legal_model] def art28p1SafetyMapping : LegalModel.EnumerationMapping art28p1SafetyClause :=
-  art28p1SafetyClause.mapSingle "因特殊情况需要进行的，必须保证文物保护单位的安全"
+  art28p1SafetyClause.mapSingleExplicit "因特殊情况需要进行的，必须保证文物保护单位的安全" [.art28p1EnsureSafetyForSpecialWorks]
 
 @[norm_projection] def art28p1SafetyProjection : LegalModel.EnumerationProjection art28p1SafetyClause :=
   art28p1SafetyMapping.statement .duty "进行特殊作业的单位"
@@ -585,8 +585,9 @@ example :
     [.art28p2LocalProtectedAreaApproval]
 
 @[legal_model] def art28p2LocalMapping : LegalModel.EnumerationMapping art28p2LocalClause :=
-  art28p2LocalClause.mapSingle
+  art28p2LocalClause.mapSingleExplicit
     "因特殊情况需要在省级或者设区的市级、县级文物保护单位的保护范围内进行前款规定的建设工程或者作业的，必须经核定公布该文物保护单位的人民政府批准，在批准前应当征得上一级人民政府文物行政部门同意"
+    [.art28p2LocalProtectedAreaApproval]
 
 @[norm_projection] def art28p2LocalProjection : LegalModel.EnumerationProjection art28p2LocalClause :=
   art28p2LocalMapping.statement .procedure "核定公布该文物保护单位的人民政府"
@@ -603,8 +604,9 @@ example :
     [.art28p2NationalProtectedAreaApproval]
 
 @[legal_model] def art28p2NationalMapping : LegalModel.EnumerationMapping art28p2NationalClause :=
-  art28p2NationalClause.mapSingle
+  art28p2NationalClause.mapSingleExplicit
     "在全国重点文物保护单位的保护范围内进行前款规定的建设工程或者作业的，必须经省、自治区、直辖市人民政府批准，在批准前应当征得国务院文物行政部门同意"
+    [.art28p2NationalProtectedAreaApproval]
 
 @[norm_projection] def art28p2NationalProjection : LegalModel.EnumerationProjection art28p2NationalClause :=
   art28p2NationalMapping.statement .procedure "省、自治区、直辖市人民政府"
@@ -624,7 +626,8 @@ example :
     [.art29p1DesignateControlZone]
 
 @[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Clause :=
-  art29p1Clause.mapSingle "根据保护文物的实际需要，经省、自治区、直辖市人民政府批准，可以在文物保护单位的周围划出一定的建设控制地带，并予以公布"
+  art29p1Clause.mapSingleExplicit "根据保护文物的实际需要，经省、自治区、直辖市人民政府批准，可以在文物保护单位的周围划出一定的建设控制地带，并予以公布"
+  [.art29p1DesignateControlZone]
 
 @[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Clause :=
   art29p1Mapping.statement .authority "省、自治区、直辖市人民政府"
@@ -641,7 +644,7 @@ example :
     [.art29p2NoHistoricAppearanceHarm]
 
 @[legal_model] def art29p2BanMapping : LegalModel.EnumerationMapping art29p2BanClause :=
-  art29p2BanClause.mapSingle "在文物保护单位的建设控制地带内进行建设工程，不得破坏文物保护单位的历史风貌"
+  art29p2BanClause.mapSingleExplicit "在文物保护单位的建设控制地带内进行建设工程，不得破坏文物保护单位的历史风貌" [.art29p2NoHistoricAppearanceHarm]
 
 @[norm_projection] def art29p2BanProjection : LegalModel.EnumerationProjection art29p2BanClause :=
   art29p2BanMapping.statement .prohibition "建设单位"
@@ -658,8 +661,9 @@ example :
     [.art29p2ControlZoneDesignConsentAndPermit]
 
 @[legal_model] def art29p2PermitMapping : LegalModel.EnumerationMapping art29p2PermitClause :=
-  art29p2PermitClause.mapSingle
+  art29p2PermitClause.mapSingleExplicit
     "工程设计方案应当根据文物保护单位的级别和建设工程对文物保护单位历史风貌的影响程度，经国家规定的文物行政部门同意后，依法取得建设工程规划许可"
+    [.art29p2ControlZoneDesignConsentAndPermit]
 
 @[norm_projection] def art29p2PermitProjection : LegalModel.EnumerationProjection art29p2PermitClause :=
   art29p2PermitMapping.statement .procedure "建设单位"
@@ -676,7 +680,7 @@ example :
     [.art31p1AvoidImmovableRelics]
 
 @[legal_model] def art31p1AvoidMapping : LegalModel.EnumerationMapping art31p1AvoidClause :=
-  art31p1AvoidClause.mapSingle "建设工程选址，应当尽可能避开不可移动文物"
+  art31p1AvoidClause.mapSingleExplicit "建设工程选址，应当尽可能避开不可移动文物" [.art31p1AvoidImmovableRelics]
 
 @[norm_projection] def art31p1AvoidProjection : LegalModel.EnumerationProjection art31p1AvoidClause :=
   art31p1AvoidMapping.statement .duty "建设单位"
@@ -693,7 +697,7 @@ example :
     [.art31p1InPlaceProtectionPriority]
 
 @[legal_model] def art31p1InPlaceMapping : LegalModel.EnumerationMapping art31p1InPlaceClause :=
-  art31p1InPlaceClause.mapSingle "因特殊情况不能避开的，应当尽可能实施原址保护"
+  art31p1InPlaceClause.mapSingleExplicit "因特殊情况不能避开的，应当尽可能实施原址保护" [.art31p1InPlaceProtectionPriority]
 
 @[norm_projection] def art31p1InPlaceProjection : LegalModel.EnumerationProjection art31p1InPlaceClause :=
   art31p1InPlaceMapping.statement .duty "建设单位"
@@ -710,8 +714,9 @@ example :
     [.art31p2InPlaceMeasuresApproval]
 
 @[legal_model] def art31p2ApprovalMapping : LegalModel.EnumerationMapping art31p2ApprovalClause :=
-  art31p2ApprovalClause.mapSingle
+  art31p2ApprovalClause.mapSingleExplicit
     "实施原址保护的，建设单位应当事先确定原址保护措施，根据文物保护单位的级别报相应的文物行政部门批准；未定级不可移动文物的原址保护措施，报县级人民政府文物行政部门批准"
+    [.art31p2InPlaceMeasuresApproval]
 
 @[norm_projection] def art31p2ApprovalProjection : LegalModel.EnumerationProjection art31p2ApprovalClause :=
   art31p2ApprovalMapping.statement .procedure "建设单位"
@@ -728,7 +733,7 @@ example :
     [.art31p2NoUnapprovedConstruction]
 
 @[legal_model] def art31p2BanMapping : LegalModel.EnumerationMapping art31p2BanClause :=
-  art31p2BanClause.mapSingle "未经批准的，不得开工建设"
+  art31p2BanClause.mapSingleExplicit "未经批准的，不得开工建设" [.art31p2NoUnapprovedConstruction]
 
 @[norm_projection] def art31p2BanProjection : LegalModel.EnumerationProjection art31p2BanClause :=
   art31p2BanMapping.statement .prohibition "建设单位"
@@ -743,8 +748,9 @@ example :
     [.art31p3LocalRelocationOrDemolition]
 
 @[legal_model] def art31p3LocalMapping : LegalModel.EnumerationMapping art31p3LocalClause :=
-  art31p3LocalClause.mapSingle
+  art31p3LocalClause.mapSingleExplicit
     "无法实施原址保护，省级或者设区的市级、县级文物保护单位需要迁移异地保护或者拆除的，应当报省、自治区、直辖市人民政府批准；迁移或者拆除省级文物保护单位的，批准前必须征得国务院文物行政部门同意"
+    [.art31p3LocalRelocationOrDemolition]
 
 @[norm_projection] def art31p3LocalProjection : LegalModel.EnumerationProjection art31p3LocalClause :=
   art31p3LocalMapping.statement .procedure "省、自治区、直辖市人民政府"
@@ -761,7 +767,7 @@ example :
     [.art31p3NationalNoDemolition]
 
 @[legal_model] def art31p3NatBanMapping : LegalModel.EnumerationMapping art31p3NatBanClause :=
-  art31p3NatBanClause.mapSingle "全国重点文物保护单位不得拆除"
+  art31p3NatBanClause.mapSingleExplicit "全国重点文物保护单位不得拆除" [.art31p3NationalNoDemolition]
 
 @[norm_projection] def art31p3NatBanProjection : LegalModel.EnumerationProjection art31p3NatBanClause :=
   art31p3NatBanMapping.statement .prohibition "任何单位或个人"
@@ -776,7 +782,7 @@ example :
     [.art31p3NationalRelocationStateCouncil]
 
 @[legal_model] def art31p3NatMoveMapping : LegalModel.EnumerationMapping art31p3NatMoveClause :=
-  art31p3NatMoveClause.mapSingle "需要迁移的，必须由省、自治区、直辖市人民政府报国务院批准"
+  art31p3NatMoveClause.mapSingleExplicit "需要迁移的，必须由省、自治区、直辖市人民政府报国务院批准" [.art31p3NationalRelocationStateCouncil]
 
 @[norm_projection] def art31p3NatMoveProjection : LegalModel.EnumerationProjection art31p3NatMoveClause :=
   art31p3NatMoveMapping.statement .procedure "省、自治区、直辖市人民政府"
@@ -793,7 +799,8 @@ example :
     [.art31p3UngradedRelocationOrDemolition]
 
 @[legal_model] def art31p3UngradedMapping : LegalModel.EnumerationMapping art31p3UngradedClause :=
-  art31p3UngradedClause.mapSingle "未定级不可移动文物需要迁移异地保护或者拆除的，应当报省、自治区、直辖市人民政府文物行政部门批准"
+  art31p3UngradedClause.mapSingleExplicit "未定级不可移动文物需要迁移异地保护或者拆除的，应当报省、自治区、直辖市人民政府文物行政部门批准"
+  [.art31p3UngradedRelocationOrDemolition]
 
 @[norm_projection] def art31p3UngradedProjection : LegalModel.EnumerationProjection art31p3UngradedClause :=
   art31p3UngradedMapping.statement .procedure "省、自治区、直辖市人民政府文物行政部门"
@@ -813,8 +820,9 @@ example :
     [.art31p4StateRelicDemolitionSupervision]
 
 @[legal_model] def art31p4Mapping : LegalModel.EnumerationMapping art31p4Clause :=
-  art31p4Clause.mapSingle
+  art31p4Clause.mapSingleExplicit
     "依照前款规定拆除国有不可移动文物，由文物行政部门监督实施，对具有收藏价值的壁画、雕塑、建筑构件等，由文物行政部门指定的文物收藏单位收藏"
+    [.art31p4StateRelicDemolitionSupervision]
 
 @[norm_projection] def art31p4Projection : LegalModel.EnumerationProjection art31p4Clause :=
   art31p4Mapping.statement .procedure "文物行政部门"
@@ -834,7 +842,7 @@ example :
     [.art31p5BudgetInclusionDuty]
 
 @[legal_model] def art31p5Mapping : LegalModel.EnumerationMapping art31p5Clause :=
-  art31p5Clause.mapSingle "本条规定的原址保护、迁移、拆除所需费用，由建设单位列入建设工程预算"
+  art31p5Clause.mapSingleExplicit "本条规定的原址保护、迁移、拆除所需费用，由建设单位列入建设工程预算" [.art31p5BudgetInclusionDuty]
 
 @[norm_projection] def art31p5Projection : LegalModel.EnumerationProjection art31p5Clause :=
   art31p5Mapping.statement .duty "建设单位"
@@ -851,8 +859,9 @@ example :
     [.art42ResearchExcavationApproval]
 
 @[legal_model] def art42PlanMapping : LegalModel.EnumerationMapping art42PlanClause :=
-  art42PlanClause.mapSingle
+  art42PlanClause.mapSingleExplicit
     "从事考古发掘的单位，为了科学研究进行考古发掘，应当提出发掘计划，报国务院文物行政部门批准；对全国重点文物保护单位的考古发掘计划，应当经国务院文物行政部门审核后报国务院批准"
+    [.art42ResearchExcavationApproval]
 
 @[norm_projection] def art42PlanProjection : LegalModel.EnumerationProjection art42PlanClause :=
   art42PlanMapping.statement .procedure "从事考古发掘的单位"
@@ -869,8 +878,9 @@ example :
     [.art42PriorExpertConsultation]
 
 @[legal_model] def art42ConsultMapping : LegalModel.EnumerationMapping art42ConsultClause :=
-  art42ConsultClause.mapSingle
+  art42ConsultClause.mapSingleExplicit
     "国务院文物行政部门在批准或者审核前，应当征求社会科学研究机构及其他科研机构和有关专家的意见"
+    [.art42PriorExpertConsultation]
 
 @[norm_projection] def art42ConsultProjection : LegalModel.EnumerationProjection art42ConsultClause :=
   art42ConsultMapping.statement .procedure "国务院文物行政部门"
@@ -886,8 +896,9 @@ example :
     [.art44p1CooperatingExcavationApproval]
 
 @[legal_model] def art44p1PlanMapping : LegalModel.EnumerationMapping art44p1PlanClause :=
-  art44p1PlanClause.mapSingle
+  art44p1PlanClause.mapSingleExplicit
     "需要配合进行考古发掘工作的，省、自治区、直辖市人民政府文物行政部门应当在勘探工作的基础上提出发掘计划，报国务院文物行政部门批准"
+    [.art44p1CooperatingExcavationApproval]
 
 @[norm_projection] def art44p1PlanProjection : LegalModel.EnumerationProjection art44p1PlanClause :=
   art44p1PlanMapping.statement .procedure "省、自治区、直辖市人民政府文物行政部门"
@@ -904,8 +915,9 @@ example :
     [.art44p1PriorExpertConsultation]
 
 @[legal_model] def art44p1ConsultMapping : LegalModel.EnumerationMapping art44p1ConsultClause :=
-  art44p1ConsultClause.mapSingle
+  art44p1ConsultClause.mapSingleExplicit
     "国务院文物行政部门在批准前，应当征求社会科学研究机构及其他科研机构和有关专家的意见"
+    [.art44p1PriorExpertConsultation]
 
 @[norm_projection] def art44p1ConsultProjection : LegalModel.EnumerationProjection art44p1ConsultClause :=
   art44p1ConsultMapping.statement .procedure "国务院文物行政部门"
@@ -920,8 +932,9 @@ example :
     [.art44p2UrgentRescueExcavation]
 
 @[legal_model] def art44p2RescueMapping : LegalModel.EnumerationMapping art44p2RescueClause :=
-  art44p2RescueClause.mapSingle
+  art44p2RescueClause.mapSingleExplicit
     "确因建设工期紧迫或者有自然破坏危险，对古文化遗址、古墓葬急需进行抢救发掘的，由省、自治区、直辖市人民政府文物行政部门组织发掘，并同时补办审批手续"
+    [.art44p2UrgentRescueExcavation]
 
 @[norm_projection] def art44p2RescueProjection : LegalModel.EnumerationProjection art44p2RescueClause :=
   art44p2RescueMapping.statement .procedure "省、自治区、直辖市人民政府文物行政部门"
@@ -938,7 +951,7 @@ example :
     [.art54p1StateCouncilAllocation]
 
 @[legal_model] def art54p1CentralMapping : LegalModel.EnumerationMapping art54p1CentralClause :=
-  art54p1CentralClause.mapSingle "国务院文物行政部门可以调拨全国的国有馆藏文物"
+  art54p1CentralClause.mapSingleExplicit "国务院文物行政部门可以调拨全国的国有馆藏文物" [.art54p1StateCouncilAllocation]
 
 @[norm_projection] def art54p1CentralProjection : LegalModel.EnumerationProjection art54p1CentralClause :=
   art54p1CentralMapping.statement .authority "国务院文物行政部门"
@@ -955,7 +968,8 @@ example :
     [.art54p1ProvincialAllocation]
 
 @[legal_model] def art54p1ProvincialMapping : LegalModel.EnumerationMapping art54p1ProvincialClause :=
-  art54p1ProvincialClause.mapSingle "省、自治区、直辖市人民政府文物行政部门可以调拨本行政区域内其主管的国有文物收藏单位馆藏文物"
+  art54p1ProvincialClause.mapSingleExplicit "省、自治区、直辖市人民政府文物行政部门可以调拨本行政区域内其主管的国有文物收藏单位馆藏文物"
+  [.art54p1ProvincialAllocation]
 
 @[norm_projection] def art54p1ProvincialProjection : LegalModel.EnumerationProjection art54p1ProvincialClause :=
   art54p1ProvincialMapping.statement .authority "省、自治区、直辖市人民政府文物行政部门"
@@ -972,7 +986,7 @@ example :
     [.art54p1FirstGradeAllocationFiling]
 
 @[legal_model] def art54p1FilingMapping : LegalModel.EnumerationMapping art54p1FilingClause :=
-  art54p1FilingClause.mapSingle "调拨国有馆藏一级文物，应当报国务院文物行政部门备案"
+  art54p1FilingClause.mapSingleExplicit "调拨国有馆藏一级文物，应当报国务院文物行政部门备案" [.art54p1FirstGradeAllocationFiling]
 
 @[norm_projection] def art54p1FilingProjection : LegalModel.EnumerationProjection art54p1FilingClause :=
   art54p1FilingMapping.statement .duty "省、自治区、直辖市人民政府文物行政部门"
@@ -992,7 +1006,7 @@ example :
     [.art54p2StateCollectionApplyAllocation]
 
 @[legal_model] def art54p2Mapping : LegalModel.EnumerationMapping art54p2Clause :=
-  art54p2Clause.mapSingle "国有文物收藏单位可以申请调拨国有馆藏文物"
+  art54p2Clause.mapSingleExplicit "国有文物收藏单位可以申请调拨国有馆藏文物" [.art54p2StateCollectionApplyAllocation]
 
 @[norm_projection] def art54p2Projection : LegalModel.EnumerationProjection art54p2Clause :=
   art54p2Mapping.statement .permission "国有文物收藏单位"
@@ -1008,7 +1022,7 @@ example :
     [.art56p1StateBorrowFiling]
 
 @[legal_model] def art56p1FilingMapping : LegalModel.EnumerationMapping art56p1FilingClause :=
-  art56p1FilingClause.mapSingle "国有文物收藏单位之间因举办展览、科学研究等需借用馆藏文物的，应当报主管的文物行政部门备案"
+  art56p1FilingClause.mapSingleExplicit "国有文物收藏单位之间因举办展览、科学研究等需借用馆藏文物的，应当报主管的文物行政部门备案" [.art56p1StateBorrowFiling]
 
 @[norm_projection] def art56p1FilingProjection : LegalModel.EnumerationProjection art56p1FilingClause :=
   art56p1FilingMapping.statement .duty "国有文物收藏单位"
@@ -1025,7 +1039,7 @@ example :
     [.art56p1FirstGradeBorrowCentralFiling]
 
 @[legal_model] def art56p1FirstMapping : LegalModel.EnumerationMapping art56p1FirstClause :=
-  art56p1FirstClause.mapSingle "借用馆藏一级文物的，应当同时报国务院文物行政部门备案"
+  art56p1FirstClause.mapSingleExplicit "借用馆藏一级文物的，应当同时报国务院文物行政部门备案" [.art56p1FirstGradeBorrowCentralFiling]
 
 @[norm_projection] def art56p1FirstProjection : LegalModel.EnumerationProjection art56p1FirstClause :=
   art56p1FirstMapping.statement .duty "国有文物收藏单位"
@@ -1042,7 +1056,8 @@ example :
     [.art56p2NonStateExhibitionApproval]
 
 @[legal_model] def art56p2ApprovalMapping : LegalModel.EnumerationMapping art56p2ApprovalClause :=
-  art56p2ApprovalClause.mapSingle "非国有文物收藏单位和其他单位举办展览需借用国有馆藏文物的，应当报主管的文物行政部门批准"
+  art56p2ApprovalClause.mapSingleExplicit "非国有文物收藏单位和其他单位举办展览需借用国有馆藏文物的，应当报主管的文物行政部门批准"
+  [.art56p2NonStateExhibitionApproval]
 
 @[norm_projection] def art56p2ApprovalProjection : LegalModel.EnumerationProjection art56p2ApprovalClause :=
   art56p2ApprovalMapping.statement .duty "非国有文物收藏单位和其他单位"
@@ -1059,7 +1074,7 @@ example :
     [.art56p2FirstGradeExhibitionCentralApproval]
 
 @[legal_model] def art56p2FirstMapping : LegalModel.EnumerationMapping art56p2FirstClause :=
-  art56p2FirstClause.mapSingle "借用国有馆藏一级文物的，应当经国务院文物行政部门批准"
+  art56p2FirstClause.mapSingleExplicit "借用国有馆藏一级文物的，应当经国务院文物行政部门批准" [.art56p2FirstGradeExhibitionCentralApproval]
 
 @[norm_projection] def art56p2FirstProjection : LegalModel.EnumerationProjection art56p2FirstClause :=
   art56p2FirstMapping.statement .duty "非国有文物收藏单位和其他单位"
@@ -1075,7 +1090,7 @@ example :
     [.art56p3BorrowAgreementThreeYearCap]
 
 @[legal_model] def art56p3Mapping : LegalModel.EnumerationMapping art56p3Clause :=
-  art56p3Clause.mapSingle "文物收藏单位之间借用文物的，应当签订借用协议，协议约定的期限不得超过三年"
+  art56p3Clause.mapSingleExplicit "文物收藏单位之间借用文物的，应当签订借用协议，协议约定的期限不得超过三年" [.art56p3BorrowAgreementThreeYearCap]
 
 @[norm_projection] def art56p3Projection : LegalModel.EnumerationProjection art56p3Clause :=
   art56p3Mapping.statement .duty "文物收藏单位"
@@ -1092,7 +1107,7 @@ example :
     [.art67p1PrivateCollectionIntro]
 
 @[legal_model] def art67p1IntroMapping : LegalModel.EnumerationMapping art67p1IntroClause :=
-  art67p1IntroClause.mapSingle "文物收藏单位以外的公民、组织可以收藏通过下列方式取得的文物："
+  art67p1IntroClause.mapSingleExplicit "文物收藏单位以外的公民、组织可以收藏通过下列方式取得的文物：" [.art67p1PrivateCollectionIntro]
 
 @[norm_projection] def art67p1IntroProjection : LegalModel.EnumerationProjection art67p1IntroClause :=
   art67p1IntroMapping.statement .permission "文物收藏单位以外的公民、组织"
@@ -1108,7 +1123,7 @@ example :
     [.estate, .gift]
 
 @[legal_model] def art67p1Item1FullMapping : LegalModel.EnumerationMapping art67p1Item1Full :=
-  art67p1Item1Full.mapSingle "依法继承或者接受赠与"
+  art67p1Item1Full.mapSingleExplicit "依法继承或者接受赠与" [.estate, .gift]
 
 @[legal_model] def art67p1Item4Prefix : LegalModel (List Provenance) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_004", "2024-11-08"⟩ (.ordinary 67) "1.4"
@@ -1118,7 +1133,7 @@ example :
     [.personalExchange, .personalTransfer]
 
 @[legal_model] def art67p1Item4PrefixMapping : LegalModel.EnumerationMapping art67p1Item4Prefix :=
-  art67p1Item4Prefix.mapSingle "公民个人合法所有的文物相互交换或者依法转让"
+  art67p1Item4Prefix.mapSingleExplicit "公民个人合法所有的文物相互交换或者依法转让" [.personalExchange, .personalTransfer]
 
 @[legal_source] def art67p2Source : LawSource.SourceText :=
   .inEdition ⟨"cn_04_004", "2024-11-08"⟩ (.ordinary 67) "2"
@@ -1131,7 +1146,7 @@ example :
     [.art67p2PrivateCollectionCirculation]
 
 @[legal_model] def art67p2Mapping : LegalModel.EnumerationMapping art67p2Clause :=
-  art67p2Clause.mapSingle "文物收藏单位以外的公民、组织收藏的前款文物可以依法流通"
+  art67p2Clause.mapSingleExplicit "文物收藏单位以外的公民、组织收藏的前款文物可以依法流通" [.art67p2PrivateCollectionCirculation]
 
 @[norm_projection] def art67p2Projection : LegalModel.EnumerationProjection art67p2Clause :=
   art67p2Mapping.statement .permission "文物收藏单位以外的公民、组织"

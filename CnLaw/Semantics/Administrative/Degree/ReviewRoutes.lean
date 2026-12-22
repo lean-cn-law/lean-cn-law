@@ -227,8 +227,9 @@ theorem reversed_records (a r d : Nat) (h : r < a ∨ d < r) :
     [.art37CommitteeResolution]
 
 @[legal_model] def art37IntroMapping : LegalModel.EnumerationMapping art37IntroClause :=
-  art37IntroClause.mapSingle
+  art37IntroClause.mapSingleExplicit
     "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议"
+    [.art37CommitteeResolution]
 
 @[norm_projection] def art37IntroProjection : LegalModel.EnumerationProjection art37IntroClause :=
   art37IntroMapping.statement .penalty "学位评定委员会"
@@ -251,7 +252,7 @@ theorem reversed_records (a r d : Nat) (h : r < a ∨ d < r) :
 
 @[legal_model] def art37InstitutionDispositionMapping :
     LegalModel.EnumerationMapping art37InstitutionDispositionClause :=
-  art37InstitutionDispositionClause.mapSingle "学位授予单位不授予学位或者撤销学位"
+  art37InstitutionDispositionClause.mapSingleExplicit "学位授予单位不授予学位或者撤销学位" [.art37InstitutionDisposition]
 
 /-- 第 37 条统领句双角色核验对照（不扩展实际处分执行模型）：
 在同一法条引文下区分（1）正确主体（委员会决议与授予单位处分各归其位）、（2）错换主体（授予单位充当决议主体或委员会充当处分主体）、
@@ -278,7 +279,7 @@ theorem art37_roles_distinguished :
     [.art37Item1AcademicMisconduct]
 
 @[legal_model] def art37Item1Mapping : LegalModel.EnumerationMapping art37Item1Clause :=
-  art37Item1Clause.mapSingle "（一）学位论文或者实践成果被认定为存在代写、剽窃、伪造等学术不端行为"
+  art37Item1Clause.mapSingleExplicit "（一）学位论文或者实践成果被认定为存在代写、剽窃、伪造等学术不端行为" [.art37Item1AcademicMisconduct]
 
 @[norm_projection] def art37Item1Projection : LegalModel.EnumerationProjection art37Item1Clause :=
   art37Item1Mapping.statement .composition "学位论文或者实践成果"
@@ -294,7 +295,7 @@ theorem art37_roles_distinguished :
     [.art37Item2UnlawfulAcquisition]
 
 @[legal_model] def art37Item2Mapping : LegalModel.EnumerationMapping art37Item2Clause :=
-  art37Item2Clause.mapSingle "（二）盗用、冒用他人身份，顶替他人取得的入学资格，或者以其他非法手段取得入学资格、毕业证书"
+  art37Item2Clause.mapSingleExplicit "（二）盗用、冒用他人身份，顶替他人取得的入学资格，或者以其他非法手段取得入学资格、毕业证书" [.art37Item2UnlawfulAcquisition]
 
 @[norm_projection] def art37Item2Projection : LegalModel.EnumerationProjection art37Item2Clause :=
   art37Item2Mapping.statement .composition "学位申请人、学位获得者"
@@ -310,7 +311,7 @@ theorem art37_roles_distinguished :
     [.art37Item3SeriousViolation]
 
 @[legal_model] def art37Item3Mapping : LegalModel.EnumerationMapping art37Item3Clause :=
-  art37Item3Clause.mapSingle "（三）攻读期间存在依法不应当授予学位的其他严重违法行为"
+  art37Item3Clause.mapSingleExplicit "（三）攻读期间存在依法不应当授予学位的其他严重违法行为" [.art37Item3SeriousViolation]
 
 @[norm_projection] def art37Item3Projection : LegalModel.EnumerationProjection art37Item3Clause :=
   art37Item3Mapping.statement .composition "学位申请人、学位获得者"
@@ -325,8 +326,9 @@ theorem art37_roles_distinguished :
     [.art39PriorNoticeAndHearing]
 
 @[legal_model] def art39Mapping : LegalModel.EnumerationMapping art39Clause :=
-  art39Clause.mapSingle
+  art39Clause.mapSingleExplicit
     "学位授予单位拟作出不授予学位或者撤销学位决定的，应当告知学位申请人或者学位获得者拟作出决定的内容及事实、理由、依据，听取其陈述和申辩"
+    [.art39PriorNoticeAndHearing]
 
 @[norm_projection] def art39Projection : LegalModel.EnumerationProjection art39Clause :=
   art39Mapping.statement .duty "学位授予单位"
@@ -343,8 +345,9 @@ theorem art37_roles_distinguished :
     [.art40AcademicReviewRight]
 
 @[legal_model] def art40RightMapping : LegalModel.EnumerationMapping art40RightClause :=
-  art40RightClause.mapSingle
+  art40RightClause.mapSingleExplicit
     "学位申请人对专家评阅、答辩、成果认定等过程中相关学术组织或者人员作出的学术评价结论有异议的，可以向学位授予单位申请学术复核"
+    [.art40AcademicReviewRight]
 
 @[norm_projection] def art40RightProjection : LegalModel.EnumerationProjection art40RightClause :=
   art40RightMapping.statement .right "学位申请人"
@@ -361,8 +364,9 @@ theorem art37_roles_distinguished :
     [.art40AcademicReview30DayDuty]
 
 @[legal_model] def art40DutyMapping : LegalModel.EnumerationMapping art40DutyClause :=
-  art40DutyClause.mapSingle
+  art40DutyClause.mapSingleExplicit
     "学位授予单位应当自受理学术复核申请之日起三十日内重新组织专家进行复核并作出复核决定，复核决定为最终决定"
+    [.art40AcademicReview30DayDuty]
 
 @[norm_projection] def art40DutyProjection : LegalModel.EnumerationProjection art40DutyClause :=
   art40DutyMapping.statement .duty "学位授予单位"
@@ -380,7 +384,7 @@ theorem art37_roles_distinguished :
     [.art40AcademicReviewRulesPower]
 
 @[legal_model] def art40RulesMapping : LegalModel.EnumerationMapping art40RulesClause :=
-  art40RulesClause.mapSingle "学术复核的办法由学位授予单位制定"
+  art40RulesClause.mapSingleExplicit "学术复核的办法由学位授予单位制定" [.art40AcademicReviewRulesPower]
 
 @[norm_projection] def art40RulesProjection : LegalModel.EnumerationProjection art40RulesClause :=
   art40RulesMapping.statement .authority "学位授予单位"
@@ -395,8 +399,9 @@ theorem art37_roles_distinguished :
     [.art41p1ActReviewOrAuthorityRequest]
 
 @[legal_model] def art41p1Mapping : LegalModel.EnumerationMapping art41p1Clause :=
-  art41p1Clause.mapSingle
+  art41p1Clause.mapSingleExplicit
     "学位申请人或者学位获得者对不受理其学位申请、不授予其学位或者撤销其学位等行为不服的，可以向学位授予单位申请复核，或者请求有关机关依照法律规定处理"
+    [.art41p1ActReviewOrAuthorityRequest]
 
 @[norm_projection] def art41p1Projection : LegalModel.EnumerationProjection art41p1Clause :=
   art41p1Mapping.statement .right "学位申请人或者学位获得者"
@@ -412,8 +417,9 @@ theorem art37_roles_distinguished :
     [.art41p2ActReview30DayDuty]
 
 @[legal_model] def art41p2Mapping : LegalModel.EnumerationMapping art41p2Clause :=
-  art41p2Clause.mapSingle
+  art41p2Clause.mapSingleExplicit
     "学位申请人或者学位获得者申请复核的，学位授予单位应当自受理复核申请之日起三十日内进行复核并作出复核决定"
+    [.art41p2ActReview30DayDuty]
 
 @[norm_projection] def art41p2Projection : LegalModel.EnumerationProjection art41p2Clause :=
   art41p2Mapping.statement .duty "学位授予单位"

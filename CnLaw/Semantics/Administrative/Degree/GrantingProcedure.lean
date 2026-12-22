@@ -440,7 +440,7 @@ example :
     [.art9p1CommitteeDuties]
 
 @[legal_model] def art9p1Mapping : LegalModel.EnumerationMapping art9p1Clause :=
-  art9p1Clause.mapSingle "学位授予单位设立学位评定委员会，履行下列职责："
+  art9p1Clause.mapSingleExplicit "学位授予单位设立学位评定委员会，履行下列职责：" [.art9p1CommitteeDuties]
 
 @[norm_projection] def art9p1Projection : LegalModel.EnumerationProjection art9p1Clause :=
   art9p1Mapping.statement .authority "学位评定委员会"
@@ -475,7 +475,7 @@ example :
     [.art9p2Subcommittees]
 
 @[legal_model] def art9p2Mapping : LegalModel.EnumerationMapping art9p2Clause :=
-  art9p2Clause.mapSingle "学位评定委员会可以设立若干分委员会协助开展工作，并可以委托分委员会履行相应职责"
+  art9p2Clause.mapSingleExplicit "学位评定委员会可以设立若干分委员会协助开展工作，并可以委托分委员会履行相应职责" [.art9p2Subcommittees]
 
 @[norm_projection] def art9p2Projection : LegalModel.EnumerationProjection art9p2Clause :=
   art9p2Mapping.statement .permission "学位评定委员会"
@@ -491,8 +491,9 @@ example :
     [.art10p1CommitteeComposition]
 
 @[legal_model] def art10p1CompositionMapping : LegalModel.EnumerationMapping art10p1CompositionClause :=
-  art10p1CompositionClause.mapSingle
+  art10p1CompositionClause.mapSingleExplicit
     "学位评定委员会由学位授予单位具有高级专业技术职务的负责人、教学科研人员组成，其组成人员应当为不少于九人的单数"
+    [.art10p1CommitteeComposition]
 
 @[norm_projection] def art10p1CompositionProjection : LegalModel.EnumerationProjection art10p1CompositionClause :=
   art10p1CompositionMapping.statement .duty "学位评定委员会组成人员"
@@ -509,7 +510,7 @@ example :
     [.art10p1CommitteeComposition]
 
 @[legal_model] def art10p1ChairMapping : LegalModel.EnumerationMapping art10p1Chair :=
-  art10p1Chair.mapSingle "学位评定委员会主席由学位授予单位主要行政负责人担任"
+  art10p1Chair.mapSingleExplicit "学位评定委员会主席由学位授予单位主要行政负责人担任" [.art10p1CommitteeComposition]
 
 @[legal_model] def art10p2VoteClause : LegalModel (List DegreeGrantNormClause) :=
   council.reading.source.literalModel
@@ -518,8 +519,9 @@ example :
     [.art10p2CommitteeMeetingVote]
 
 @[legal_model] def art10p2VoteMapping : LegalModel.EnumerationMapping art10p2VoteClause :=
-  art10p2VoteClause.mapSingle
+  art10p2VoteClause.mapSingleExplicit
     "学位评定委员会作出决议，应当以会议的方式进行。审议本法第九条第一款第一项至第四项所列事项或者其他重大事项的，会议应当有全体组成人员的三分之二以上出席。决议事项以投票方式表决，由全体组成人员的过半数通过"
+    [.art10p2CommitteeMeetingVote]
 
 @[norm_projection] def art10p2VoteProjection : LegalModel.EnumerationProjection art10p2VoteClause :=
   art10p2VoteMapping.statement .procedure "学位评定委员会"
@@ -542,8 +544,9 @@ example :
     [.art19BachelorGranting]
 
 @[legal_model] def art19Mapping : LegalModel.EnumerationMapping art19Clause :=
-  art19Clause.mapSingle
+  art19Clause.mapSingleExplicit
     "接受本科教育，通过规定的课程考核或者修满相应学分，通过毕业论文或者毕业设计等毕业环节审查，表明学位申请人达到下列水平的，授予学士学位："
+    [.art19BachelorGranting]
 
 @[norm_projection] def art19Projection : LegalModel.EnumerationProjection art19Clause :=
   art19Mapping.statement .procedure "学位授予单位"
@@ -579,8 +582,9 @@ example :
     [.art20MasterGranting]
 
 @[legal_model] def art20Mapping : LegalModel.EnumerationMapping art20Clause :=
-  art20Clause.mapSingle
+  art20Clause.mapSingleExplicit
     "接受硕士研究生教育，通过规定的课程考核或者修满相应学分，完成学术研究训练或者专业实践训练，通过学位论文答辩或者规定的实践成果答辩，表明学位申请人达到下列水平的，授予硕士学位："
+    [.art20MasterGranting]
 
 @[norm_projection] def art20Projection : LegalModel.EnumerationProjection art20Clause :=
   art20Mapping.statement .procedure "学位授予单位"
@@ -617,8 +621,9 @@ example :
     [.art21DoctorateGranting]
 
 @[legal_model] def art21Mapping : LegalModel.EnumerationMapping art21Clause :=
-  art21Clause.mapSingle
+  art21Clause.mapSingleExplicit
     "接受博士研究生教育，通过规定的课程考核或者修满相应学分，完成学术研究训练或者专业实践训练，通过学位论文答辩或者规定的实践成果答辩，表明学位申请人达到下列水平的，授予博士学位："
+    [.art21DoctorateGranting]
 
 @[norm_projection] def art21Projection : LegalModel.EnumerationProjection art21Clause :=
   art21Mapping.statement .procedure "学位授予单位"
@@ -649,7 +654,7 @@ example :
     [.art24BachelorCommitteeReview]
 
 @[legal_model] def art24Mapping : LegalModel.EnumerationMapping art24Clause :=
-  art24Clause.mapSingle "申请学士学位的，由学位评定委员会组织审查，作出是否授予学士学位的决议"
+  art24Clause.mapSingleExplicit "申请学士学位的，由学位评定委员会组织审查，作出是否授予学士学位的决议" [.art24BachelorCommitteeReview]
 
 @[norm_projection] def art24Projection : LegalModel.EnumerationProjection art24Clause :=
   art24Mapping.statement .procedure "学位评定委员会"
@@ -669,7 +674,8 @@ example :
     [.art25p1ExpertReviewBeforeDefense]
 
 @[legal_model] def art25p1Mapping : LegalModel.EnumerationMapping art25p1Clause :=
-  art25p1Clause.mapSingle "申请硕士、博士学位的，学位授予单位应当在组织答辩前，将学位申请人的学位论文或者实践成果送专家评阅"
+  art25p1Clause.mapSingleExplicit "申请硕士、博士学位的，学位授予单位应当在组织答辩前，将学位申请人的学位论文或者实践成果送专家评阅"
+  [.art25p1ExpertReviewBeforeDefense]
 
 @[norm_projection] def art25p1Projection : LegalModel.EnumerationProjection art25p1Clause :=
   art25p1Mapping.statement .duty "学位授予单位"
@@ -686,7 +692,7 @@ example :
     [.art25p2EnterDefenseAfterReview]
 
 @[legal_model] def art25p2Mapping : LegalModel.EnumerationMapping art25p2Clause :=
-  art25p2Clause.mapSingle "经专家评阅，符合学位授予单位规定的，进入答辩程序"
+  art25p2Clause.mapSingleExplicit "经专家评阅，符合学位授予单位规定的，进入答辩程序" [.art25p2EnterDefenseAfterReview]
 
 @[norm_projection] def art25p2Projection : LegalModel.EnumerationProjection art25p2Clause :=
   art25p2Mapping.statement .procedure "学位授予单位"
@@ -703,7 +709,7 @@ example :
     [.art26p1OrganizeDefenseCommittee]
 
 @[legal_model] def art26p1OrganizeMapping : LegalModel.EnumerationMapping art26p1OrganizeClause :=
-  art26p1OrganizeClause.mapSingle "学位授予单位应当按照学科、专业组织硕士、博士学位答辩委员会"
+  art26p1OrganizeClause.mapSingleExplicit "学位授予单位应当按照学科、专业组织硕士、博士学位答辩委员会" [.art26p1OrganizeDefenseCommittee]
 
 @[norm_projection] def art26p1OrganizeProjection : LegalModel.EnumerationProjection art26p1OrganizeClause :=
   art26p1OrganizeMapping.statement .duty "学位授予单位"
@@ -719,7 +725,7 @@ example :
     [.art26p1MasterDefenseSize]
 
 @[legal_model] def art26p1MasterSizeMapping : LegalModel.EnumerationMapping art26p1MasterSizeClause :=
-  art26p1MasterSizeClause.mapSingle "硕士学位答辩委员会组成人员应当不少于三人"
+  art26p1MasterSizeClause.mapSingleExplicit "硕士学位答辩委员会组成人员应当不少于三人" [.art26p1MasterDefenseSize]
 
 @[norm_projection] def art26p1MasterSizeProjection : LegalModel.EnumerationProjection art26p1MasterSizeClause :=
   art26p1MasterSizeMapping.statement .duty "硕士学位答辩委员会"
@@ -736,7 +742,7 @@ example :
     [.art26p1DoctorateDefenseSize]
 
 @[legal_model] def art26p1DoctorSizeMapping : LegalModel.EnumerationMapping art26p1DoctorSizeClause :=
-  art26p1DoctorSizeClause.mapSingle "博士学位答辩委员会组成人员应当不少于五人，其中学位授予单位以外的专家应当不少于二人"
+  art26p1DoctorSizeClause.mapSingleExplicit "博士学位答辩委员会组成人员应当不少于五人，其中学位授予单位以外的专家应当不少于二人" [.art26p1DoctorateDefenseSize]
 
 @[norm_projection] def art26p1DoctorSizeProjection : LegalModel.EnumerationProjection art26p1DoctorSizeClause :=
   art26p1DoctorSizeMapping.statement .duty "博士学位答辩委员会"
@@ -756,7 +762,8 @@ example :
     [.art26p2SendToDefenseCommittee]
 
 @[legal_model] def art26p2SendMapping : LegalModel.EnumerationMapping art26p2SendClause :=
-  art26p2SendClause.mapSingle "学位论文或者实践成果应当在答辩前送答辩委员会组成人员审阅，答辩委员会组成人员应当独立负责地履行职责"
+  art26p2SendClause.mapSingleExplicit "学位论文或者实践成果应当在答辩前送答辩委员会组成人员审阅，答辩委员会组成人员应当独立负责地履行职责"
+  [.art26p2SendToDefenseCommittee]
 
 @[norm_projection] def art26p2SendProjection : LegalModel.EnumerationProjection art26p2SendClause :=
   art26p2SendMapping.statement .duty "学位授予单位"
@@ -773,7 +780,7 @@ example :
     [.art26p2DefenseMembersIndependentDuty]
 
 @[legal_model] def art26p2IndependentMapping : LegalModel.EnumerationMapping art26p2IndependentClause :=
-  art26p2IndependentClause.mapSingle "答辩委员会组成人员应当独立负责地履行职责"
+  art26p2IndependentClause.mapSingleExplicit "答辩委员会组成人员应当独立负责地履行职责" [.art26p2DefenseMembersIndependentDuty]
 
 @[norm_projection] def art26p2IndependentProjection : LegalModel.EnumerationProjection art26p2IndependentClause :=
   art26p2IndependentMapping.statement .duty "答辩委员会组成人员"
@@ -793,7 +800,8 @@ example :
     [.art26p3DefenseProcedureAnnounce]
 
 @[legal_model] def art26p3AnnounceMapping : LegalModel.EnumerationMapping art26p3AnnounceClause :=
-  art26p3AnnounceClause.mapSingle "答辩委员会应当按照规定的程序组织答辩，就学位申请人是否通过答辩形成决议并当场宣布"
+  art26p3AnnounceClause.mapSingleExplicit "答辩委员会应当按照规定的程序组织答辩，就学位申请人是否通过答辩形成决议并当场宣布"
+  [.art26p3DefenseProcedureAnnounce]
 
 @[norm_projection] def art26p3AnnounceProjection : LegalModel.EnumerationProjection art26p3AnnounceClause :=
   art26p3AnnounceMapping.statement .procedure "答辩委员会"
@@ -808,7 +816,7 @@ example :
     [.art26p3DefenseVoteTwoThirds]
 
 @[legal_model] def art26p3VoteMapping : LegalModel.EnumerationMapping art26p3VoteClause :=
-  art26p3VoteClause.mapSingle "答辩以投票方式表决，由全体组成人员的三分之二以上通过"
+  art26p3VoteClause.mapSingleExplicit "答辩以投票方式表决，由全体组成人员的三分之二以上通过" [.art26p3DefenseVoteTwoThirds]
 
 @[norm_projection] def art26p3VoteProjection : LegalModel.EnumerationProjection art26p3VoteClause :=
   art26p3VoteMapping.statement .procedure "答辩委员会"
@@ -825,7 +833,7 @@ example :
     [.art26p3PublicDefenseException]
 
 @[legal_model] def art26p3PublicMapping : LegalModel.EnumerationMapping art26p3PublicClause :=
-  art26p3PublicClause.mapSingle "除内容涉及国家秘密的外，答辩应当公开举行"
+  art26p3PublicClause.mapSingleExplicit "除内容涉及国家秘密的外，答辩应当公开举行" [.art26p3PublicDefenseException]
 
 @[norm_projection] def art26p3PublicProjection : LegalModel.EnumerationProjection art26p3PublicClause :=
   art26p3PublicMapping.statement .procedure "答辩委员会"
@@ -845,7 +853,7 @@ example :
     [.art27p1RevisionAndRedefense]
 
 @[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Clause :=
-  art27p1Clause.mapSingle "学位论文答辩或者实践成果答辩未通过的，经答辩委员会同意，可以在规定期限内修改，重新申请答辩"
+  art27p1Clause.mapSingleExplicit "学位论文答辩或者实践成果答辩未通过的，经答辩委员会同意，可以在规定期限内修改，重新申请答辩" [.art27p1RevisionAndRedefense]
 
 @[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Clause :=
   art27p1Mapping.statement .permission "学位申请人"
@@ -862,8 +870,9 @@ example :
     [.art27p2DoctorateRecommendMaster]
 
 @[legal_model] def art27p2Mapping : LegalModel.EnumerationMapping art27p2Clause :=
-  art27p2Clause.mapSingle
+  art27p2Clause.mapSingleExplicit
     "博士学位答辩委员会认为学位申请人虽未达到博士学位的水平，但已达到硕士学位的水平，且学位申请人尚未获得过本单位该学科、专业硕士学位的，经学位申请人同意，可以作出建议授予硕士学位的决议，报送学位评定委员会审定"
+    [.art27p2DoctorateRecommendMaster]
 
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Clause :=
   art27p2Mapping.statement .authority "博士学位答辩委员会"
@@ -880,7 +889,8 @@ example :
     [.art28GraduateCommitteeDecision]
 
 @[legal_model] def art28Mapping : LegalModel.EnumerationMapping art28Clause :=
-  art28Clause.mapSingle "学位评定委员会应当根据答辩委员会的决议，在对学位申请进行审核的基础上，作出是否授予硕士、博士学位的决议"
+  art28Clause.mapSingleExplicit "学位评定委员会应当根据答辩委员会的决议，在对学位申请进行审核的基础上，作出是否授予硕士、博士学位的决议"
+  [.art28GraduateCommitteeDecision]
 
 @[norm_projection] def art28Projection : LegalModel.EnumerationProjection art28Clause :=
   art28Mapping.statement .duty "学位评定委员会"

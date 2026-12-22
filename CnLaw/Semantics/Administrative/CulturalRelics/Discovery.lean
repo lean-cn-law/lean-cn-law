@@ -315,8 +315,9 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p1ProtectAndReport]
 
 @[legal_model] def art46p1ReportMapping : LegalModel.EnumerationMapping art46p1ReportClause :=
-  art46p1ReportClause.mapSingle
+  art46p1ReportClause.mapSingleExplicit
     "在建设工程、农业生产等活动中，任何单位或者个人发现文物或者疑似文物的，应当保护现场，立即报告当地文物行政部门"
+    [.art46p1ProtectAndReport]
 
 @[norm_projection] def art46p1ReportProjection : LegalModel.EnumerationProjection art46p1ReportClause :=
   art46p1ReportMapping.statement .duty "任何单位或者个人"
@@ -333,7 +334,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p1DepartmentResponseDeadlines]
 
 @[legal_model] def art46p1DeadlineMapping : LegalModel.EnumerationMapping art46p1DeadlineClause :=
-  art46p1DeadlineClause.mapSingle "文物行政部门应当在接到报告后二十四小时内赶赴现场，并在七日内提出处理意见"
+  art46p1DeadlineClause.mapSingleExplicit "文物行政部门应当在接到报告后二十四小时内赶赴现场，并在七日内提出处理意见" [.art46p1DepartmentResponseDeadlines]
 
 @[norm_projection] def art46p1DeadlineProjection : LegalModel.EnumerationProjection art46p1DeadlineClause :=
   art46p1DeadlineMapping.statement .procedure "文物行政部门"
@@ -350,7 +351,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p1SceneProtectionAndAssist]
 
 @[legal_model] def art46p1AssistMapping : LegalModel.EnumerationMapping art46p1AssistClause :=
-  art46p1AssistClause.mapSingle "文物行政部门应当采取措施保护现场，必要时可以通知公安机关或者海上执法机关协助"
+  art46p1AssistClause.mapSingleExplicit "文物行政部门应当采取措施保护现场，必要时可以通知公安机关或者海上执法机关协助" [.art46p1SceneProtectionAndAssist]
 
 @[norm_projection] def art46p1AssistProjection : LegalModel.EnumerationProjection art46p1AssistClause :=
   art46p1AssistMapping.statement .duty "文物行政部门"
@@ -366,7 +367,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p1ImportantRelicReportUp]
 
 @[legal_model] def art46p1ImportantMapping : LegalModel.EnumerationMapping art46p1ImportantClause :=
-  art46p1ImportantClause.mapSingle "发现重要文物的，应当立即上报国务院文物行政部门"
+  art46p1ImportantClause.mapSingleExplicit "发现重要文物的，应当立即上报国务院文物行政部门" [.art46p1ImportantRelicReportUp]
 
 @[norm_projection] def art46p1ImportantProjection : LegalModel.EnumerationProjection art46p1ImportantClause :=
   art46p1ImportantMapping.statement .procedure "文物行政部门"
@@ -383,7 +384,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p1StateCouncilOpinionDeadline]
 
 @[legal_model] def art46p1CentralMapping : LegalModel.EnumerationMapping art46p1CentralClause :=
-  art46p1CentralClause.mapSingle "国务院文物行政部门应当在接到报告后十五日内提出处理意见"
+  art46p1CentralClause.mapSingleExplicit "国务院文物行政部门应当在接到报告后十五日内提出处理意见" [.art46p1StateCouncilOpinionDeadline]
 
 @[norm_projection] def art46p1CentralProjection : LegalModel.EnumerationProjection art46p1CentralClause :=
   art46p1CentralMapping.statement .procedure "国务院文物行政部门"
@@ -399,7 +400,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art46p2StateOwnershipNoHoarding]
 
 @[legal_model] def art46p2Mapping : LegalModel.EnumerationMapping art46p2Clause :=
-  art46p2Clause.mapSingle "依照前款规定发现的文物属于国家所有，任何单位或者个人不得哄抢、私分、藏匿"
+  art46p2Clause.mapSingleExplicit "依照前款规定发现的文物属于国家所有，任何单位或者个人不得哄抢、私分、藏匿" [.art46p2StateOwnershipNoHoarding]
 
 @[norm_projection] def art46p2Projection : LegalModel.EnumerationProjection art46p2Clause :=
   art46p2Mapping.statement .prohibition "任何单位或者个人"
@@ -416,8 +417,9 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art76JointSortingDuty]
 
 @[legal_model] def art76JointMapping : LegalModel.EnumerationMapping art76JointClause :=
-  art76JointClause.mapSingle
+  art76JointClause.mapSingleExplicit
     "银行、冶炼厂、造纸厂以及废旧物资回收单位，应当与当地文物行政部门共同负责拣选掺杂在金银器和废旧物资中的文物"
+    [.art76JointSortingDuty]
 
 @[norm_projection] def art76JointProjection : LegalModel.EnumerationProjection art76JointClause :=
   art76JointMapping.statement .duty "银行、冶炼厂、造纸厂以及废旧物资回收单位"
@@ -433,8 +435,9 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art76TransferOrPbcRetention]
 
 @[legal_model] def art76TransferMapping : LegalModel.EnumerationMapping art76TransferClause :=
-  art76TransferClause.mapSingle
+  art76TransferClause.mapSingleExplicit
     "拣选文物除供银行研究所必需的历史货币可以由中国人民银行留用外，应当移交当地文物行政部门"
+    [.art76TransferOrPbcRetention]
 
 @[norm_projection] def art76TransferProjection : LegalModel.EnumerationProjection art76TransferClause :=
   art76TransferMapping.statement .duty "银行、冶炼厂、造纸厂以及废旧物资回收单位"
@@ -450,7 +453,7 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art76ReasonableCompensation]
 
 @[legal_model] def art76CompMapping : LegalModel.EnumerationMapping art76CompClause :=
-  art76CompClause.mapSingle "移交拣选文物，应当给予合理补偿"
+  art76CompClause.mapSingleExplicit "移交拣选文物，应当给予合理补偿" [.art76ReasonableCompensation]
 
 @[norm_projection] def art76CompProjection : LegalModel.EnumerationProjection art76CompClause :=
   art76CompMapping.statement .duty "移交拣选文物的单位"
@@ -465,8 +468,9 @@ theorem fine_bridge (r h f b s unit : Bool) (fen : Nat) :
     [.art91RecoveryWarningAndFineIntro]
 
 @[legal_model] def art91IntroMapping : LegalModel.EnumerationMapping art91IntroClause :=
-  art91IntroClause.mapSingle
+  art91IntroClause.mapSingleExplicit
     "有下列行为之一的，由县级以上人民政府文物行政部门会同公安机关、海上执法机关追缴文物，给予警告；情节严重的，对单位处十万元以上三百万元以下的罚款，对个人处五千元以上五万元以下的罚款："
+    [.art91RecoveryWarningAndFineIntro]
 
 @[norm_projection] def art91IntroProjection : LegalModel.EnumerationProjection art91IntroClause :=
   art91IntroMapping.statement .penalty "县级以上人民政府文物行政部门会同公安机关、海上执法机关"
