@@ -501,4 +501,198 @@ example :
      (30, "1"), (31, "3"), (32, "1"), (33, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art18_budget_audit_negated_iff (o d l f : FactStatus) :
+    (art18BudgetExecutionAudit.expected o d l f = .negated ↔
+      o = .established ∧ ((d = .negated ∧ l = .negated) ∨ f = .negated)) ∧
+    (o ≠ .established → art18BudgetExecutionAudit.expected o d l f = .undetermined) := by
+  constructor
+  · cases o <;>
+      simp [art18BudgetExecutionAudit, gated, FactStatus.and_eq_negated_iff,
+        FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art19_budget_result_report_tristate_iff (isNAO : Bool) (l p g s : FactStatus) :
+    ((art19BudgetResultReport.expected isNAO l p g s).centralReportToPremierMet = .established ↔
+      isNAO = true ∧ l = .established ∧ p = .established) ∧
+    ((art19BudgetResultReport.expected isNAO l p g s).centralReportToPremierMet = .negated ↔
+      isNAO = false ∨ l = .negated ∨ p = .negated) ∧
+    ((art19BudgetResultReport.expected isNAO l p g s).localDualReportMet = .established ↔
+      isNAO = false ∧ l = .established ∧ g = .established ∧ s = .established) ∧
+    ((art19BudgetResultReport.expected isNAO l p g s).localDualReportMet = .negated ↔
+      isNAO = true ∨ l = .negated ∨ g = .negated ∨ s = .negated) := by
+  cases isNAO <;>
+    simp [art19BudgetResultReport, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art20_central_bank_audit_negated_iff (org : OrgId) (cb : FactStatus) :
+    art20CentralBankAudit.expected org cb = .negated ↔ org ≠ naoOrgId ∨ cb = .negated := by
+  by_cases horg : org = naoOrgId <;>
+    simp [art20CentralBankAudit, nationalAuditIdentity, horg,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art21_public_institution_negated_iff (o s f : FactStatus) :
+    (art21PublicInstitutionAudit.expected o s f = .negated ↔
+      o = .established ∧ s = .negated ∧ f = .negated) ∧
+    (o ≠ .established → art21PublicInstitutionAudit.expected o s f = .undetermined) := by
+  constructor
+  · cases o <;> simp [art21PublicInstitutionAudit, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art22_enterprise_and_financial_audit_tristate_iff (inp : Art22FinancialAuditInput) :
+    ((assessArt22EnterpriseAndFinancialAudit.expected inp).ordinaryStateAuditCovered = .established ↔
+      inp.isStateEnterpriseOrFinancial = .established ∨
+      inp.isStateControllingOrDominant = .established) ∧
+    ((assessArt22EnterpriseAndFinancialAudit.expected inp).ordinaryStateAuditCovered = .negated ↔
+      inp.isStateEnterpriseOrFinancial = .negated ∧
+      inp.isStateControllingOrDominant = .negated) ∧
+    ((assessArt22EnterpriseAndFinancialAudit.expected inp).extraordinaryNaoAuditPermitted = .negated ↔
+      inp.organ ≠ naoOrgId ∨
+      inp.isOtherFinancialInstitution = .negated ∨
+      inp.majorNationalFiscalFinancialInterest = .negated ∨
+      inp.forNationalEconomicSecurity = .negated ∨
+      inp.approvedByStateCouncil = .negated) := by
+  by_cases horg : inp.organ = naoOrgId <;>
+    simp [assessArt22EnterpriseAndFinancialAudit, nationalAuditIdentity, allEstablished, horg,
+      FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art23_construction_audit_negated_iff (o g p : FactStatus) :
+    (art23PublicConstructionAudit.expected o g p = .negated ↔
+      o = .established ∧ g = .negated ∧ p = .negated) ∧
+    (o ≠ .established → art23PublicConstructionAudit.expected o g p = .undetermined) := by
+  constructor
+  · cases o <;> simp [art23PublicConstructionAudit, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art24_resources_or_funds_tristate_iff (o r m : FactStatus)
+    (fundKind : Option PublicFundCategory) :
+    (o ≠ .established → art24ResourcesAndPublicFundsAudit.expected o r m fundKind = .undetermined) ∧
+    (art24ResourcesAndPublicFundsAudit.expected o r m fundKind = .established ↔
+      o = .established ∧ (r = .established ∨ (m = .established ∧ fundKind.isSome = true))) ∧
+    (art24ResourcesAndPublicFundsAudit.expected o r m fundKind = .negated ↔
+      o = .established ∧ r = .negated ∧ (m = .negated ∨ fundKind = none)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases o <;> cases fundKind with
+    | none =>
+      simp [art24ResourcesAndPublicFundsAudit, gated, FactStatus.or_eq_established_iff,
+        FactStatus.and_eq_established_iff]
+    | some k =>
+      cases k <;>
+        simp [art24ResourcesAndPublicFundsAudit, publicFundCategories, gated,
+          FactStatus.or_eq_established_iff, FactStatus.and_eq_established_iff,
+          FactStatus.ofBool_eq_established_iff]
+  · cases o <;> cases fundKind with
+    | none =>
+      simp [art24ResourcesAndPublicFundsAudit, gated, FactStatus.or_eq_negated_iff,
+        FactStatus.and_eq_negated_iff]
+    | some k =>
+      cases k <;>
+        simp [art24ResourcesAndPublicFundsAudit, publicFundCategories, gated,
+          FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+          FactStatus.ofBool_eq_negated_iff]
+
+theorem art25_aid_loan_negated_iff (o f a : FactStatus) :
+    (art25InternationalAidLoanAudit.expected o f a = .negated ↔
+      o = .established ∧ (f = .negated ∨ a = .negated)) ∧
+    (o ≠ .established → art25InternationalAidLoanAudit.expected o f a = .undetermined) := by
+  constructor
+  · cases o <;> simp [art25InternationalAidLoanAudit, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art26_policy_audit_negated_iff (o p m : FactStatus) :
+    (art26PolicyImplementationAudit.expected o p m = .negated ↔
+      o = .established ∧ (p = .negated ∨ m = .negated)) ∧
+    (o ≠ .established → art26PolicyImplementationAudit.expected o p m = .undetermined) := by
+  constructor
+  · cases o <;> simp [art26PolicyImplementationAudit, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art27_residual_audit_negated_iff (o p f : FactStatus) :
+    (art27ResidualStatutoryAudit.expected o p f = .negated ↔
+      o = .established ∧ (p = .negated ∨ f = .negated)) ∧
+    (o ≠ .established → art27ResidualStatutoryAudit.expected o p f = .undetermined) := by
+  constructor
+  · cases o <;> simp [art27ResidualStatutoryAudit, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art28_audit_mode_negated_iff (a : FactStatus) (m : AuditScopeMode) :
+    art28AuditModePermitted.expected a m = .negated ↔ a = .negated := by
+  cases m <;>
+    simp [art28AuditModePermitted, auditScopeModes, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art29_special_investigation_negated_iff (o f g s : FactStatus) :
+    (art29SpecialInvestigation.expected o f g s = .negated ↔
+      o = .established ∧ (f = .negated ∨ g = .negated ∨ s = .negated)) ∧
+    (o ≠ .established → art29SpecialInvestigation.expected o f g s = .undetermined) := by
+  constructor
+  · cases o <;>
+      simp [art29SpecialInvestigation, gated, allEstablished, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art30_risk_alert_tristate_iff (d r g n : FactStatus) :
+    (art30RiskHazardAlert.expected d r g n = .established ↔
+      d = .established ∧ r = .established ∧ (g = .established ∨ n = .established)) ∧
+    (art30RiskHazardAlert.expected d r g n = .negated ↔
+      d = .established ∧ r = .established ∧ g = .negated ∧ n = .negated) := by
+  constructor
+  · cases d <;> cases r <;>
+      simp [art30RiskHazardAlert, gated, FactStatus.and, FactStatus.or_eq_established_iff]
+  · cases d <;> cases r <;>
+      simp [art30RiskHazardAlert, gated, FactStatus.and, FactStatus.or_eq_negated_iff]
+
+theorem art32_internal_audit_negated_iff (l s g sup : FactStatus) :
+    ((art32InternalAuditGovernance.expected l s g sup).auditeeInternalAuditDutyMet = .negated ↔
+      l = .negated ∨ s = .negated) ∧
+    ((art32InternalAuditGovernance.expected l s g sup).organGuidanceAndSupervisionMet = .negated ↔
+      g = .negated ∨ sup = .negated) := by
+  simp [art32InternalAuditGovernance, FactStatus.and_eq_negated_iff]
+
+theorem art33_social_audit_verification_negated_iff (o u r : FactStatus) :
+    (art33SocialAuditReportVerification.expected o u r = .negated ↔
+      o = .established ∧ (u = .negated ∨ r = .negated)) ∧
+    (o ≠ .established → art33SocialAuditReportVerification.expected o u r = .undetermined) := by
+  constructor
+  · cases o <;> simp [art33SocialAuditReportVerification, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditMandate

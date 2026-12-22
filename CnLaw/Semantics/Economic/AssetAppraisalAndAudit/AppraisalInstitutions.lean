@@ -566,4 +566,188 @@ example :
     [(16, "1"), (17, "1"), (21, "1"), (22, "2"), (23, "2"), (25, "1"), (31, "1"), (32, "2")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art16_filing_tristate_iff (inp : InstitutionFilingInput) :
+    (assessInstitutionFiling.expected inp).registrationDone = inp.registeredWithAuthority ∧
+    (assessInstitutionFiling.expected inp).announcementDone = inp.publiclyAnnounced ∧
+    (inp.licenseDate.valid = true → inp.filingDate = none →
+      (assessInstitutionFiling.expected inp).filingTimely = .negated) ∧
+    (∀ fDay : Ymd, inp.licenseDate.valid = true → inp.filingDate = some fDay →
+      fDay.valid = true → fDay.lt inp.licenseDate = false →
+      ((assessInstitutionFiling.expected inp).filingTimely = .negated ↔
+        30 < fDay.toOrdinal - inp.licenseDate.toOrdinal)) := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · intro hvl hnone
+    simp [assessInstitutionFiling, hvl, hnone]
+  · intro fDay hvl hf hvf hord
+    simp [assessInstitutionFiling, hvl, hf, hvf, hord, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+    omega
+
+theorem art17_three_duties_tristate_iff (f : InstitutionInternalDuties) :
+    (f.isInstitution ≠ .established →
+      assessInstitutionInternalDuties.expected f = ⟨.undetermined, .undetermined, .undetermined⟩) ∧
+    ((assessInstitutionInternalDuties.expected f).para1QualityDuty = .negated ↔
+      f.isInstitution = .established ∧
+      (f.independentObjectiveImpartial = .negated ∨
+       f.qualityControlSystem = .negated ∨
+       f.reportObjectiveTrueReasonable = .negated)) ∧
+    ((assessInstitutionInternalDuties.expected f).para2ManagementDuty = .negated ↔
+      f.isInstitution = .established ∧
+      (f.internalManagementSystem = .negated ∨ f.supervisesProfessionals = .negated)) ∧
+    ((assessInstitutionInternalDuties.expected f).para3InspectionDuty = .negated ↔
+      f.isInstitution = .established ∧
+      (f.acceptsSupervisionInspection = .negated ∨ f.providesArchivesTruthfully = .negated)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hi : f.isInstitution
+    · exact absurd hi hne
+    · simp [assessInstitutionInternalDuties, gated, hi]
+    · simp [assessInstitutionInternalDuties, gated, hi]
+  · cases hi : f.isInstitution <;>
+      simp [assessInstitutionInternalDuties, gated, allEstablished, hi, FactStatus.and_eq_negated_iff]
+  · cases hi : f.isInstitution <;>
+      simp [assessInstitutionInternalDuties, gated, allEstablished, hi, FactStatus.and_eq_negated_iff]
+  · cases hi : f.isInstitution <;>
+      simp [assessInstitutionInternalDuties, gated, allEstablished, hi, FactStatus.and_eq_negated_iff]
+
+theorem art21_risk_mechanism_negated_iff (i fund ins : FactStatus) :
+    (riskPreventionMechanism.expected i fund ins = .negated ↔
+      i = .established ∧ fund = .negated ∧ ins = .negated) ∧
+    (i ≠ .established → riskPreventionMechanism.expected i fund ins = .undetermined) := by
+  constructor
+  · cases i <;> simp [riskPreventionMechanism, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases i
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art23_client_contract_duties_tristate_iff (f : ClientContractDuties) :
+    (f.isClient ≠ .established →
+      assessClientContractDuties.expected f = ⟨.undetermined, .undetermined, .undetermined⟩) ∧
+    ((assessClientContractDuties.expected f).contractDutyMet = .established ↔
+      f.isClient = .established ∧
+      f.contractConcluded = .established ∧ f.rightsDutiesAgreed = .established) ∧
+    ((assessClientContractDuties.expected f).contractDutyMet = .negated ↔
+      f.isClient = .established ∧
+      (f.contractConcluded = .negated ∨ f.rightsDutiesAgreed = .negated)) ∧
+    ((assessClientContractDuties.expected f).paymentAndAntiKickbackMet = .established ↔
+      f.isClient = .established ∧
+      f.feePaidPerContract = .established ∧ f.kickbackSolicitedOrTaken = .negated) ∧
+    ((assessClientContractDuties.expected f).paymentAndAntiKickbackMet = .negated ↔
+      f.isClient = .established ∧
+      (f.feePaidPerContract = .negated ∨ f.kickbackSolicitedOrTaken = .established)) ∧
+    ((assessClientContractDuties.expected f).materialResponsibilityMet = .negated ↔
+      f.isClient = .established ∧
+      (f.materialsTrue = .negated ∨ f.materialsComplete = .negated ∨
+       f.materialsLawful = .negated)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hc : f.isClient
+    · exact absurd hc hne
+    · simp [assessClientContractDuties, gated, hc]
+    · simp [assessClientContractDuties, gated, hc]
+  · cases hc : f.isClient <;>
+      simp [assessClientContractDuties, gated, hc, FactStatus.and_eq_established_iff]
+  · cases hc : f.isClient <;>
+      simp [assessClientContractDuties, gated, hc, FactStatus.and_eq_negated_iff]
+  · cases hc : f.isClient <;>
+      simp [assessClientContractDuties, gated, hc, FactStatus.and_eq_established_iff,
+        FactStatus.not_eq_established_iff]
+  · cases hc : f.isClient <;>
+      simp [assessClientContractDuties, gated, hc, FactStatus.and_eq_negated_iff,
+        FactStatus.not_eq_negated_iff]
+  · cases hc : f.isClient <;>
+      simp [assessClientContractDuties, gated, allEstablished, hc, FactStatus.and_eq_negated_iff]
+
+theorem art25_investigation_negated_iff (f : InvestigationInput) :
+    (fieldInvestigationDuty.expected f = .negated ↔
+      f.isProfessional = .established ∧
+      (f.fieldSurveyDone = .negated ∨ f.materialsCollected = .negated ∨
+       f.verifiedAndValidated = .negated ∨ f.analyzedAndOrganized = .negated)) ∧
+    (f.isProfessional ≠ .established → fieldInvestigationDuty.expected f = .undetermined) := by
+  constructor
+  · cases hp : f.isProfessional <;>
+      simp [fieldInvestigationDuty, gated, allEstablished, hp, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases hp : f.isProfessional
+    · exact absurd hp hne
+    · simp [fieldInvestigationDuty, gated, hp]
+    · simp [fieldInvestigationDuty, gated, hp]
+
+theorem art31_complaint_handling_tristate_iff (isClient alleges : FactStatus)
+    (recipient : Option ComplaintRecipient) (inv rep : FactStatus) :
+    (isClient ≠ .established →
+      assessComplaintHandling.expected isClient alleges recipient inv rep =
+        ⟨.undetermined, .undetermined⟩) ∧
+    ((assessComplaintHandling.expected isClient alleges recipient inv rep).mayComplain = .established ↔
+      isClient = .established ∧ alleges = .established ∧ recipient.isSome = true) ∧
+    ((assessComplaintHandling.expected isClient alleges recipient inv rep).mayComplain = .negated ↔
+      isClient = .established ∧ alleges = .negated) ∧
+    ((assessComplaintHandling.expected isClient alleges recipient inv rep).recipientDutyMet = .established ↔
+      isClient = .established ∧ alleges = .established ∧ recipient.isSome = true ∧
+      inv = .established ∧ rep = .established) ∧
+    ((assessComplaintHandling.expected isClient alleges recipient inv rep).recipientDutyMet = .negated ↔
+      isClient = .established ∧ alleges = .established ∧ recipient.isSome = true ∧
+      (inv = .negated ∨ rep = .negated)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases isClient
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases isClient <;> cases recipient with
+    | none => simp [assessComplaintHandling, gated, FactStatus.and_eq_established_iff]
+    | some r =>
+      cases r <;>
+        simp [assessComplaintHandling, complaintRecipients, gated,
+          FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases isClient <;> cases recipient with
+    | none => simp [assessComplaintHandling, gated, FactStatus.and_eq_negated_iff]
+    | some r =>
+      cases r <;>
+        simp [assessComplaintHandling, complaintRecipients, gated,
+          FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · cases isClient <;> cases alleges <;> cases recipient with
+    | none => simp [assessComplaintHandling, gated, FactStatus.and]
+    | some r =>
+      have hv : FactStatus.ofBool (decide (r ∈ complaintRecipients.expected)) = .established := by
+        cases r <;> decide
+      simp [assessComplaintHandling, gated, hv, FactStatus.and_eq_established_iff]
+      try (cases inv <;> cases rep <;> decide)
+  · cases isClient <;> cases alleges <;> cases recipient with
+    | none => simp [assessComplaintHandling, gated, FactStatus.and]
+    | some r =>
+      have hv : FactStatus.ofBool (decide (r ∈ complaintRecipients.expected)) = .established := by
+        cases r <;> decide
+      simp [assessComplaintHandling, gated, hv]
+      try (cases inv <;> cases rep <;> decide)
+
+theorem art32_report_use_and_exemption_tristate_iff (inp : ReportUseInput) :
+    (inp.isClientOrUser ≠ .established →
+      assessReportUseAndExemption.expected inp = ⟨.undetermined, .undetermined⟩) ∧
+    ((assessReportUseAndExemption.expected inp).lawfulUse = .established ↔
+      inp.isClientOrUser = .established ∧
+      inp.followsLaw = .established ∧ inp.withinStatedScope = .established) ∧
+    ((assessReportUseAndExemption.expected inp).lawfulUse = .negated ↔
+      inp.isClientOrUser = .established ∧
+      (inp.followsLaw = .negated ∨ inp.withinStatedScope = .negated)) ∧
+    ((assessReportUseAndExemption.expected inp).appraiserExempt = .negated ↔
+      inp.isClientOrUser = .established ∧
+      inp.followsLaw = .established ∧ inp.withinStatedScope = .established) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hu : inp.isClientOrUser
+    · exact absurd hu hne
+    · simp [assessReportUseAndExemption, gated, hu]
+    · simp [assessReportUseAndExemption, gated, hu]
+  · cases hu : inp.isClientOrUser <;>
+      simp [assessReportUseAndExemption, gated, hu, FactStatus.and_eq_established_iff]
+  · cases hu : inp.isClientOrUser <;>
+      simp [assessReportUseAndExemption, gated, hu, FactStatus.and_eq_negated_iff]
+  · cases hu : inp.isClientOrUser <;>
+      simp [assessReportUseAndExemption, gated, hu, FactStatus.not_eq_negated_iff,
+        FactStatus.and_eq_established_iff]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AppraisalInstitutions

@@ -797,4 +797,58 @@ example :
      (49, "1"), (50, "1"), (51, "1"), (52, "1"), (53, "1"), (54, "1"), (55, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art50_civil_liability_and_recourse_tristate_iff (inp : CivilLiabilityInput) :
+    ((art50CivilLiabilityAndRecourse.expected inp).institutionLiableExternally = .established ↔
+      inp.professionalViolatedLaw = .established ∧ inp.causedLossToClientOrParty = .established) ∧
+    ((art50CivilLiabilityAndRecourse.expected inp).institutionLiableExternally = .negated ↔
+      inp.professionalViolatedLaw = .negated ∨ inp.causedLossToClientOrParty = .negated) ∧
+    ((art50CivilLiabilityAndRecourse.expected inp).institutionMaySeekRecourse = .negated ↔
+      inp.professionalViolatedLaw = .negated ∨
+      inp.causedLossToClientOrParty = .negated ∨
+      inp.institutionPaidCompensation = .negated ∨
+      (inp.professionalIntentional = .negated ∧ inp.professionalGrossNegligence = .negated)) := by
+  simp [art50CivilLiabilityAndRecourse, allEstablished,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff, or_assoc]
+
+theorem art54_misconduct_tristate_iff (s a n f c : FactStatus) :
+    (s ≠ .established →
+      art54StaffMisconduct.expected s a n f c = ⟨.undetermined, if c = .negated then .negated else .undetermined⟩) ∧
+    ((art54StaffMisconduct.expected s a n f c).disciplinarySanction = .negated ↔
+      s = .established ∧ a = .negated ∧ n = .negated ∧ f = .negated) ∧
+    ((art54StaffMisconduct.expected s a n f c).criminalReferral = .established ↔
+      s = .established ∧ (a = .established ∨ n = .established ∨ f = .established) ∧
+      c = .established) ∧
+    ((art54StaffMisconduct.expected s a n f c).criminalReferral = .negated ↔
+      (s = .established ∧ a = .negated ∧ n = .negated ∧ f = .negated) ∨ c = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases s
+    · exact absurd rfl hne
+    · cases c <;> simp [art54StaffMisconduct, gated, FactStatus.and]
+    · cases c <;> simp [art54StaffMisconduct, gated, FactStatus.and]
+  · cases s <;> simp [art54StaffMisconduct, gated, anyEstablished, FactStatus.or_eq_negated_iff]
+  · cases s <;>
+      simp [art54StaffMisconduct, gated, anyEstablished, FactStatus.and_eq_established_iff,
+        FactStatus.or_eq_established_iff]
+  · cases s <;>
+      simp [art54StaffMisconduct, gated, anyEstablished, FactStatus.and_eq_negated_iff,
+        FactStatus.or_eq_negated_iff]
+
+theorem art55_commencement_active_tristate_iff (d : Ymd) :
+    (d.valid = false → art55CommencementActive.expected d = .undetermined) ∧
+    (d.valid = true →
+      (art55CommencementActive.expected d = .established ↔
+        ({ year := 2016, month := 12, day := 1 } : Ymd).le d = true) ∧
+      (art55CommencementActive.expected d = .negated ↔
+        ({ year := 2016, month := 12, day := 1 } : Ymd).le d = false)) := by
+  constructor
+  · intro hinv
+    simp [art55CommencementActive, hinv]
+  · intro hv
+    simp [art55CommencementActive, hv, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AppraisalLiability

@@ -408,4 +408,175 @@ example :
      (38, "1"), (39, "1"), (40, "1"), (41, "1"), (42, "1"), (43, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art33_self_regulation_negated_iff (a l r c : FactStatus) :
+    (selfRegulatoryGovernance.expected a l r c = .negated ↔
+      a = .established ∧ (l = .negated ∨ r = .negated ∨ c = .negated)) ∧
+    (a ≠ .established → selfRegulatoryGovernance.expected a l r c = .undetermined) := by
+  constructor
+  · cases a <;>
+      simp [selfRegulatoryGovernance, gated, allEstablished, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art34_charter_procedure_negated_iff (inp : CharterProcedureInput) :
+    charterProcedureValid.expected inp = .negated ↔
+      inp.adoptedByMemberAssembly = .negated ∨
+      inp.approvedByRegistrationOrgan = .negated ∨
+      inp.filedWithAppraisalAdminDept = .negated := by
+  simp [charterProcedureValid, allEstablished, FactStatus.and_eq_negated_iff]
+
+theorem art35_membership_negated_iff (m e i p : FactStatus) :
+    (m ≠ .established → (assessMembershipAndRoster.expected m e i p).equalRightsAndDuties = .undetermined) ∧
+    ((assessMembershipAndRoster.expected m e i p).equalRightsAndDuties = .negated ↔
+      m = .established ∧ e = .negated) ∧
+    ((assessMembershipAndRoster.expected m e i p).rosterPublished = .negated ↔
+      i = .negated ∨ p = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases m
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases m <;> simp [assessMembershipAndRoster, gated]
+  · simp [assessMembershipAndRoster, FactStatus.and_eq_negated_iff]
+
+theorem art36_duty_compliance_negated_iff (a f : FactStatus) (d : AssociationDuty) :
+    (associationCoreDutyCompliance.expected a d f = .negated ↔
+      a = .established ∧ f = .negated) ∧
+    (a ≠ .established → associationCoreDutyCompliance.expected a d f = .undetermined) := by
+  constructor
+  · cases a <;> cases d <;>
+      simp [associationCoreDutyCompliance, associationDuties, gated,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art37_coordination_negated_iff (a c s : FactStatus) :
+    (interAssociationCoordination.expected a c s = .negated ↔
+      a = .established ∧ (c = .negated ∨ s = .negated)) ∧
+    (a ≠ .established → interAssociationCoordination.expected a c s = .undetermined) := by
+  constructor
+  · cases a <;> simp [interAssociationCoordination, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art38_dues_governance_tristate_iff (inp : DuesGovernanceInput) :
+    (inp.isAssociation ≠ .established →
+      assessDuesGovernance.expected inp = ⟨.undetermined, .undetermined, .undetermined⟩) ∧
+    ((assessDuesGovernance.expected inp).collectionStandardLawful = .established ↔
+      inp.isAssociation = .established ∧
+      inp.standardApprovedByAssembly = .established ∧
+      inp.standardPubliclyDisclosed = .established) ∧
+    ((assessDuesGovernance.expected inp).collectionStandardLawful = .negated ↔
+      inp.isAssociation = .established ∧
+      (inp.standardApprovedByAssembly = .negated ∨
+       inp.standardPubliclyDisclosed = .negated)) ∧
+    ((assessDuesGovernance.expected inp).officeConditionBreached = .established ↔
+      inp.isAssociation = .established ∧ inp.duesTiedToOfficeHolding = .established) ∧
+    ((assessDuesGovernance.expected inp).officeConditionBreached = .negated ↔
+      inp.isAssociation = .established ∧ inp.duesTiedToOfficeHolding = .negated) ∧
+    ((assessDuesGovernance.expected inp).custodyAndSupervisionLawful = .negated ↔
+      inp.isAssociation = .established ∧
+      (inp.supervisedByAssemblyAndAuthority = .negated ∨
+       inp.anyEmbezzlementOrMisappropriation = .established)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases ha : inp.isAssociation
+    · exact absurd ha hne
+    · simp [assessDuesGovernance, gated, ha]
+    · simp [assessDuesGovernance, gated, ha]
+  · cases ha : inp.isAssociation <;>
+      simp [assessDuesGovernance, gated, ha, FactStatus.and_eq_established_iff]
+  · cases ha : inp.isAssociation <;>
+      simp [assessDuesGovernance, gated, ha, FactStatus.and_eq_negated_iff]
+  · cases ha : inp.isAssociation <;> simp [assessDuesGovernance, gated, ha]
+  · cases ha : inp.isAssociation <;> simp [assessDuesGovernance, gated, ha]
+  · cases ha : inp.isAssociation <;>
+      simp [assessDuesGovernance, gated, ha, FactStatus.and_eq_negated_iff,
+        FactStatus.not_eq_negated_iff]
+
+theorem art39_state_council_rulemaking_tristate_iff (lvl : SupervisionLevel) (d m : FactStatus) :
+    (stateCouncilRulemaking.expected lvl d m = .established ↔
+      lvl = .stateCouncil ∧ d = .established ∧ m = .established) ∧
+    (stateCouncilRulemaking.expected lvl d m = .negated ↔
+      lvl ≠ .stateCouncil ∨ d = .negated ∨ m = .negated) := by
+  constructor
+  · cases lvl <;> simp [stateCouncilRulemaking, FactStatus.and_eq_established_iff]
+  · cases lvl <;> simp [stateCouncilRulemaking, FactStatus.and_eq_negated_iff]
+
+theorem art40_admin_supervision_tristate_iff (inp : AdminPenaltyProcedureInput) :
+    (adminSupervisionAndDisclosure.expected inp = .established ↔
+      (inp.level = .stateCouncil ∨ inp.level = .provincial ∨ inp.level = .prefecturalCity) ∧
+      inp.withinDivision = .established ∧
+      inp.penaltyLawfullyImposed = .established ∧
+      inp.notifiedAssociationTimely = .established ∧
+      inp.disclosedPubliclyLawfully = .established) ∧
+    (adminSupervisionAndDisclosure.expected inp = .negated ↔
+      (inp.level = .county ∨ inp.level = .township) ∨
+      inp.withinDivision = .negated ∨
+      inp.penaltyLawfullyImposed = .negated ∨
+      inp.notifiedAssociationTimely = .negated ∨
+      inp.disclosedPubliclyLawfully = .negated) := by
+  constructor
+  · cases hl : inp.level <;>
+      simp [adminSupervisionAndDisclosure, allEstablished, hl, FactStatus.and_eq_established_iff]
+  · cases hl : inp.level <;>
+      simp [adminSupervisionAndDisclosure, allEstablished, hl, FactStatus.and_eq_negated_iff]
+
+theorem art41_inspection_trigger_tristate_iff (d i c h : FactStatus) :
+    (d ≠ .established → associationInspectionDuty.expected d i c h = .undetermined) ∧
+    (associationInspectionDuty.expected d i c h = .established ↔
+      d = .established ∧ (i = .established ∨ c = .established) ∧ h = .established) ∧
+    (associationInspectionDuty.expected d i c h = .negated ↔
+      d = .established ∧ (i = .established ∨ c = .established) ∧ h = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases d
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases d <;> cases i <;> cases c <;>
+      simp [associationInspectionDuty, gated, FactStatus.or]
+  · cases d <;> cases i <;> cases c <;>
+      simp [associationInspectionDuty, gated, FactStatus.or]
+
+theorem art42_unlawful_restriction_negated_iff (d v r : FactStatus) :
+    (unlawfulBusinessRestriction.expected d v r = .negated ↔
+      d = .established ∧ (v = .negated ∨ r = .negated)) ∧
+    (d ≠ .established → unlawfulBusinessRestriction.expected d v r = .undetermined) := by
+  constructor
+  · cases d <;> simp [unlawfulBusinessRestriction, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases d
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art43_integrity_breach_negated_iff (inp : RegulatorIntegrityInput) :
+    (regulatorIntegrityBreach.expected inp = .negated ↔
+      inp.isDept = .established ∧
+      inp.personnelLinkWithAssocOrInst = .negated ∧
+      inp.fundingLinkWithAssocOrInst = .negated ∧
+      inp.usesPowerToSolicitBusiness = .negated) ∧
+    (inp.isDept ≠ .established → regulatorIntegrityBreach.expected inp = .undetermined) := by
+  constructor
+  · cases hd : inp.isDept <;>
+      simp [regulatorIntegrityBreach, gated, anyEstablished, hd, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases hd : inp.isDept
+    · exact absurd hd hne
+    · simp [regulatorIntegrityBreach, gated, hd]
+    · simp [regulatorIntegrityBreach, gated, hd]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AppraisalGovernance

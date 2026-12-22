@@ -619,4 +619,224 @@ example :
      (58, "1"), (59, "1"), (60, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art39_two_step_escalation_tristate_iff (o c r : FactStatus) :
+    ((art39NormativeConflictProcedure.expected o c r).mustRecommendCorrection = .established ↔
+      o = .established ∧ c = .established) ∧
+    ((art39NormativeConflictProcedure.expected o c r).mustRecommendCorrection = .negated ↔
+      o = .established ∧ c = .negated) ∧
+    ((art39NormativeConflictProcedure.expected o c r).mustEscalateToCompetentOrgan = .established ↔
+      o = .established ∧ c = .established ∧ r = .established) ∧
+    ((art39NormativeConflictProcedure.expected o c r).mustEscalateToCompetentOrgan = .negated ↔
+      (o = .established ∧ c = .negated) ∨ r = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · cases o <;> simp [art39NormativeConflictProcedure, gated]
+  · cases o <;> simp [art39NormativeConflictProcedure, gated]
+  · cases o <;> simp [art39NormativeConflictProcedure, gated, FactStatus.and_eq_established_iff]
+  · cases o <;> simp [art39NormativeConflictProcedure, gated, FactStatus.and_eq_negated_iff]
+
+theorem art40_disclosure_negated_iff (d s l sc : FactStatus) :
+    (art40ResultDisclosureLawful.expected d s l sc = .negated ↔
+      d = .established ∧ (s = .negated ∨ l = .negated ∨ sc = .negated)) ∧
+    (d ≠ .established → art40ResultDisclosureLawful.expected d s l sc = .undetermined) := by
+  constructor
+  · cases d <;>
+      simp [art40ResultDisclosureLawful, gated, allEstablished, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases d
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art41_cooperation_duty_tristate_iff (d : FactStatus) (organ : Option AssistingOrgan)
+    (r : FactStatus) :
+    (d ≠ .established → art41AssistanceCooperationDuty.expected d organ r = .undetermined) ∧
+    (art41AssistanceCooperationDuty.expected d organ r = .established ↔
+      d = .established ∧ organ.isSome = true ∧ r = .established) ∧
+    (art41AssistanceCooperationDuty.expected d organ r = .negated ↔
+      d = .established ∧ r = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases d
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases d <;> cases organ with
+    | none => simp [art41AssistanceCooperationDuty, gated, FactStatus.and_eq_established_iff]
+    | some o =>
+      cases o <;>
+        simp [art41AssistanceCooperationDuty, assistingOrgans, gated,
+          FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases d <;> cases organ with
+    | none => simp [art41AssistanceCooperationDuty, gated, FactStatus.and_eq_negated_iff]
+    | some o =>
+      cases o <;>
+        simp [art41AssistanceCooperationDuty, assistingOrgans, gated,
+          FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art46_superior_supervision_tristate_iff (s v n : FactStatus) :
+    ((art46SuperiorDecisionSupervision.expected s v n).mayOrderLowerModifyOrRevoke = .established ↔
+      s = .established ∧ v = .established) ∧
+    ((art46SuperiorDecisionSupervision.expected s v n).mayOrderLowerModifyOrRevoke = .negated ↔
+      s = .established ∧ v = .negated) ∧
+    ((art46SuperiorDecisionSupervision.expected s v n).mayDirectlyModifyOrRevoke = .established ↔
+      s = .established ∧ v = .established ∧ n = .established) ∧
+    ((art46SuperiorDecisionSupervision.expected s v n).mayDirectlyModifyOrRevoke = .negated ↔
+      (s = .established ∧ v = .negated) ∨ n = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · cases s <;> simp [art46SuperiorDecisionSupervision, gated]
+  · cases s <;> simp [art46SuperiorDecisionSupervision, gated]
+  · cases s <;> simp [art46SuperiorDecisionSupervision, gated, FactStatus.and_eq_established_iff]
+  · cases s <;> simp [art46SuperiorDecisionSupervision, gated, FactStatus.and_eq_negated_iff]
+
+theorem art48_tampering_negated_iff (t d tr c : FactStatus) :
+    ((art48TamperingLiability.expected t d tr c).mustProposeOrTransfer = .negated ↔
+      t = .negated ∨ d = .negated) ∧
+    ((art48TamperingLiability.expected t d tr c).writtenFeedbackRequired = .negated ↔
+      t = .negated ∨ d = .negated ∨ tr = .negated) ∧
+    ((art48TamperingLiability.expected t d tr c).criminalReferral = .negated ↔
+      t = .negated ∨ c = .negated) := by
+  simp [art48TamperingLiability, FactStatus.and_eq_negated_iff, or_assoc]
+
+theorem art49_fiscal_sanction_tristate_iff (c v : FactStatus) (m : FiscalHandlingMeasure) :
+    ((art49FiscalSanction.expected c v m).handlingMeasuresAuthorized = .negated ↔
+      c = .negated ∨ v = .negated) ∧
+    (art49FiscalSanction.expected c v m).administrativePenaltyAuthorized = .negated := by
+  refine ⟨?_, rfl⟩
+  cases m <;>
+    simp [art49FiscalSanction, fiscalHandlingMeasures, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art50_financial_sanction_tristate_iff (c v : FactStatus) (m : FiscalHandlingMeasure) :
+    (art50FinancialSanction.expected c v m).handlingMeasuresAuthorized =
+      (art50FinancialSanction.expected c v m).administrativePenaltyAuthorized ∧
+    ((art50FinancialSanction.expected c v m).administrativePenaltyAuthorized = .negated ↔
+      c = .negated ∨ v = .negated) := by
+  refine ⟨rfl, ?_⟩
+  cases m <;>
+    simp [art50FinancialSanction, fiscalHandlingMeasures, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art52_rectification_tristate_iff (inp : Art52RectificationInput) :
+    (inp.issuesIdentified ≠ .established →
+      assessArt52Rectification.expected inp = ⟨.undetermined, .undetermined, .undetermined⟩) ∧
+    ((assessArt52Rectification.expected inp).auditeeRectificationDutyMet = .negated ↔
+      inp.issuesIdentified = .established ∧
+      (inp.rectifiedWithinPrescribedTime = .negated ∨
+       inp.reportedToAuditOrgan = .negated ∨
+       inp.reportedToGovOrCompetentAuthority = .negated ∨
+       inp.disclosedPubliclyPerRules = .negated)) ∧
+    ((assessArt52Rectification.expected inp).oversightAndTrackingDutyMet = .negated ↔
+      inp.issuesIdentified = .established ∧
+      (inp.govSupervisedRectification = .negated ∨ inp.auditOrganTrackedInspection = .negated)) ∧
+    ((assessArt52Rectification.expected inp).rectificationLiabilityTriggered = .negated ↔
+      inp.issuesIdentified = .established ∧ inp.refusedOrFalsifiedRectification = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hi : inp.issuesIdentified
+    · exact absurd hi hne
+    · simp [assessArt52Rectification, gated, hi]
+    · simp [assessArt52Rectification, gated, hi]
+  · cases hi : inp.issuesIdentified <;>
+      simp [assessArt52Rectification, gated, allEstablished, hi, FactStatus.and_eq_negated_iff]
+  · cases hi : inp.issuesIdentified <;>
+      simp [assessArt52Rectification, gated, hi, FactStatus.and_eq_negated_iff]
+  · cases hi : inp.issuesIdentified <;> simp [assessArt52Rectification, gated, hi]
+
+theorem art54_referral_negated_iff (v d t : FactStatus) :
+    ((art54DisciplinaryReferral.expected v d t).1 = .negated ↔ v = .negated ∨ d = .negated) ∧
+    ((art54DisciplinaryReferral.expected v d t).2 = .negated ↔
+      v = .negated ∨ d = .negated ∨ t = .negated) := by
+  simp [art54DisciplinaryReferral, FactStatus.and_eq_negated_iff, or_assoc]
+
+theorem art55_criminal_negated_iff (v c : FactStatus) :
+    art55CriminalLiability.expected v c = .negated ↔ v = .negated ∨ c = .negated := by
+  simp [art55CriminalLiability, FactStatus.and_eq_negated_iff]
+
+theorem art56_retaliation_tristate_iff (r c : FactStatus) :
+    (art56RetaliationLiability.expected r c).1 = r ∧
+    ((art56RetaliationLiability.expected r c).2 = .negated ↔ r = .negated ∨ c = .negated) := by
+  refine ⟨rfl, ?_⟩
+  simp [art56RetaliationLiability, FactStatus.and_eq_negated_iff]
+
+theorem art57_auditor_misconduct_tristate_iff (inp : Art57AuditorMisconductInput) :
+    (inp.isAuditor ≠ .established →
+      (art57AuditorMisconduct.expected inp).1 = .undetermined) ∧
+    ((art57AuditorMisconduct.expected inp).1 = .negated ↔
+      inp.isAuditor = .established ∧
+      inp.abuseOfPower = .negated ∧
+      inp.favoritismMalpractice = .negated ∧
+      inp.derelictionOfDuty = .negated ∧
+      inp.leakedOrUnlawfullyProvidedProtectedInfo = .negated) ∧
+    ((art57AuditorMisconduct.expected inp).2 = .established ↔
+      inp.isAuditor = .established ∧
+      (inp.abuseOfPower = .established ∨ inp.favoritismMalpractice = .established ∨
+       inp.derelictionOfDuty = .established ∨
+       inp.leakedOrUnlawfullyProvidedProtectedInfo = .established) ∧
+      inp.constitutesCrime = .established) ∧
+    ((art57AuditorMisconduct.expected inp).2 = .negated ↔
+      (inp.isAuditor = .established ∧
+        inp.abuseOfPower = .negated ∧
+        inp.favoritismMalpractice = .negated ∧
+        inp.derelictionOfDuty = .negated ∧
+        inp.leakedOrUnlawfullyProvidedProtectedInfo = .negated) ∨
+      inp.constitutesCrime = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases ha : inp.isAuditor
+    · exact absurd ha hne
+    · simp [art57AuditorMisconduct, gated, ha]
+    · simp [art57AuditorMisconduct, gated, ha]
+  · cases ha : inp.isAuditor <;>
+      simp [art57AuditorMisconduct, gated, anyEstablished, ha, FactStatus.or_eq_negated_iff]
+  · cases ha : inp.isAuditor <;>
+      simp [art57AuditorMisconduct, gated, anyEstablished, ha,
+        FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
+  · cases ha : inp.isAuditor <;>
+      simp [art57AuditorMisconduct, gated, anyEstablished, ha,
+        FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art58_cadre_audit_negated_iff (k : CadreAuditKind) (a b : FactStatus) :
+    art58CadreAuditGovernance.expected k a b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases k <;>
+    simp [art58CadreAuditGovernance, cadreAuditKinds, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art59_military_audit_negated_iff (org : OrgId) (b cm j : FactStatus) :
+    ((art59MilitaryAndJointAudit.expected org b cm j).cmcRulemakingCompetent = .negated ↔
+      org ≠ centralMilitaryCommissionOrgId ∨ b = .negated) ∧
+    (cm ≠ .established →
+      (art59MilitaryAndJointAudit.expected org b cm j).jointAuditMechanismRequired = .undetermined) ∧
+    ((art59MilitaryAndJointAudit.expected org b cm j).jointAuditMechanismRequired = .negated ↔
+      cm = .established ∧ j = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · by_cases horg : org = centralMilitaryCommissionOrgId <;>
+      simp [art59MilitaryAndJointAudit, centralMilitaryCommissionIdentity, horg,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · intro hne
+    cases cm
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases cm <;> simp [art59MilitaryAndJointAudit, gated]
+
+theorem art60_commencement_and_repeal_tristate_iff (d : Ymd) :
+    (d.valid = false → art60CommencementAndRepeal.expected d = ⟨.undetermined, .undetermined⟩) ∧
+    (d.valid = true →
+      ((art60CommencementAndRepeal.expected d).originalActInForceAnd1988Repealed = .established ↔
+        ({ year := 1995, month := 1, day := 1 } : Ymd).le d = true) ∧
+      ((art60CommencementAndRepeal.expected d).originalActInForceAnd1988Repealed = .negated ↔
+        ({ year := 1995, month := 1, day := 1 } : Ymd).le d = false) ∧
+      ((art60CommencementAndRepeal.expected d).amended2021TextInForce = .established ↔
+        ({ year := 2022, month := 1, day := 1 } : Ymd).le d = true) ∧
+      ((art60CommencementAndRepeal.expected d).amended2021TextInForce = .negated ↔
+        ({ year := 2022, month := 1, day := 1 } : Ymd).le d = false)) := by
+  constructor
+  · intro hinv
+    simp [art60CommencementAndRepeal, hinv]
+  · intro hv
+    simp [art60CommencementAndRepeal, hv, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditPowersAndLiability

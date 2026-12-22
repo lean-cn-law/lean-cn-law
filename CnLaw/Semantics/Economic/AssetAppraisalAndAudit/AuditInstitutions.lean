@@ -695,4 +695,256 @@ example :
      (13, "1"), (14, "1"), (15, "1"), (16, "1"), (17, "3")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_audit_purpose_negated_iff (p : AuditPurpose) (a : FactStatus) :
+    art1PurposeCheck.expected p a = .negated ↔ a = .negated := by
+  cases p <;>
+    simp [art1PurposeCheck, auditPurposes, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art2_system_tristate_iff (t : GovernmentTier) (a b c : FactStatus) :
+    ((assessArt2System.expected t a b c).establishesAuditOrgan = .established ↔ t ≠ .township) ∧
+    ((assessArt2System.expected t a b c).establishesAuditOrgan = .negated ↔ t = .township) ∧
+    ((assessArt2System.expected t a b c).subjectToAuditSupervision = .negated ↔
+      a = .negated ∧ b = .negated ∧ c = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases t <;> simp [assessArt2System]
+  · cases t <;> simp [assessArt2System]
+  · simp [assessArt2System, anyEstablished, FactStatus.or_eq_negated_iff]
+
+theorem art3_legality_tristate_iff (inp : Art3LegalityInput) :
+    (inp.isAuditOrgan ≠ .established →
+      assessArt3Legality.expected inp = ⟨.undetermined, .undetermined⟩) ∧
+    ((assessArt3Legality.expected inp).supervisionLawful = .negated ↔
+      inp.isAuditOrgan = .established ∧
+      (inp.withinStatutoryPowers = .negated ∨ inp.followsStatutoryProcedure = .negated)) ∧
+    ((assessArt3Legality.expected inp).decisionAuthorized = .negated ↔
+      inp.isAuditOrgan = .established ∧
+      (inp.basedOnFiscalFinancialNorms = .negated ∨ inp.withinStatutoryPowers = .negated)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases ha : inp.isAuditOrgan
+    · exact absurd ha hne
+    · simp [assessArt3Legality, gated, ha]
+    · simp [assessArt3Legality, gated, ha]
+  · cases ha : inp.isAuditOrgan <;>
+      simp [assessArt3Legality, gated, ha, FactStatus.and_eq_negated_iff]
+  · cases ha : inp.isAuditOrgan <;>
+      simp [assessArt3Legality, gated, ha, FactStatus.and_eq_negated_iff]
+
+theorem art4_annual_report_tristate_iff (inp : AnnualReportInput) :
+    (inp.tier = .township →
+      assessAnnualAuditReport.expected inp = ⟨.undetermined, .undetermined, .undetermined⟩) ∧
+    ((assessAnnualAuditReport.expected inp).workReportDutyMet = .established ↔
+      inp.tier ≠ .township ∧
+      inp.submittedAnnually = .established ∧
+      inp.coversBudgetFinalAndFiscal = .established ∧
+      inp.highlightsBudgetExecutionPerformance = .established ∧
+      inp.coversStateResourcesAndAssets = .established) ∧
+    ((assessAnnualAuditReport.expected inp).workReportDutyMet = .negated ↔
+      inp.tier ≠ .township ∧
+      (inp.submittedAnnually = .negated ∨
+       inp.coversBudgetFinalAndFiscal = .negated ∨
+       inp.highlightsBudgetExecutionPerformance = .negated ∨
+       inp.coversStateResourcesAndAssets = .negated)) ∧
+    ((assessAnnualAuditReport.expected inp).rectificationReportDutyMet = .established ↔
+      inp.tier ≠ .township ∧ inp.rectificationAndHandlingReported = .established) ∧
+    ((assessAnnualAuditReport.expected inp).rectificationReportDutyMet = .negated ↔
+      inp.tier ≠ .township ∧ inp.rectificationAndHandlingReported = .negated) ∧
+    ((assessAnnualAuditReport.expected inp).scResolutionPermitted = .established ↔
+      inp.tier ≠ .township ∧ inp.standingCommitteeFindsNecessary = .established) ∧
+    ((assessAnnualAuditReport.expected inp).scResolutionPermitted = .negated ↔
+      inp.tier ≠ .township ∧ inp.standingCommitteeFindsNecessary = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro ht
+    simp [assessAnnualAuditReport, gated, ht]
+  · cases ht : inp.tier <;>
+      simp [assessAnnualAuditReport, gated, allEstablished, ht, FactStatus.and_eq_established_iff]
+  · cases ht : inp.tier <;>
+      simp [assessAnnualAuditReport, gated, allEstablished, ht, FactStatus.and_eq_negated_iff]
+  · cases ht : inp.tier <;> simp [assessAnnualAuditReport, gated, ht]
+  · cases ht : inp.tier <;> simp [assessAnnualAuditReport, gated, ht]
+  · cases ht : inp.tier <;> simp [assessAnnualAuditReport, gated, ht]
+  · cases ht : inp.tier <;> simp [assessAnnualAuditReport, gated, ht]
+
+theorem art5_interference_tristate_iff (l : FactStatus) (who : Option ProhibitedInterferer)
+    (i : FactStatus) :
+    (l ≠ .established → art5UnlawfulInterference.expected l who i = .undetermined) ∧
+    (art5UnlawfulInterference.expected l who i = .established ↔
+      l = .established ∧ who.isSome = true ∧ i = .established) ∧
+    (art5UnlawfulInterference.expected l who i = .negated ↔
+      l = .established ∧ i = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases l
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases l <;> cases who with
+    | none => simp [art5UnlawfulInterference, gated, FactStatus.and_eq_established_iff]
+    | some w =>
+      cases w <;>
+        simp [art5UnlawfulInterference, prohibitedInterferers, gated,
+          FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases l <;> cases who with
+    | none => simp [art5UnlawfulInterference, gated, FactStatus.and_eq_negated_iff]
+    | some w =>
+      cases w <;>
+        simp [art5UnlawfulInterference, prohibitedInterferers, gated,
+          FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art6_conduct_negated_iff (m o t h c : FactStatus) :
+    (art6ConductCompliance.expected m o t h c = .negated ↔
+      m = .established ∧ (o = .negated ∨ t = .negated ∨ h = .negated ∨ c = .negated)) ∧
+    (m ≠ .established → art6ConductCompliance.expected m o t h c = .undetermined) := by
+  constructor
+  · cases m <;> simp [art6ConductCompliance, gated, allEstablished, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases m
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art7_national_audit_leadership_negated_iff (org : OrgId) (p h : FactStatus) :
+    art7NationalAuditLeadership.expected org p h = .negated ↔
+      org ≠ naoOrgId ∨ p = .negated ∨ h = .negated := by
+  by_cases horg : org = naoOrgId <;>
+    simp [art7NationalAuditLeadership, nationalAuditIdentity, horg,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art8_local_dual_leadership_negated_iff (j : LocalAuditJurisdiction) (c s r : FactStatus) :
+    art8LocalDualLeadership.expected j c s r = .negated ↔
+      c = .negated ∨ s = .negated ∨ r = .negated := by
+  cases j <;>
+    simp [art8LocalDualLeadership, localAuditJurisdictions, allEstablished,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art9_accountability_negated_iff (l g s b : FactStatus) :
+    (l ≠ .established → art9LocalAuditAccountability.expected l g s b = ⟨.undetermined, .undetermined⟩) ∧
+    ((art9LocalAuditAccountability.expected l g s b).dualReportingMet = .negated ↔
+      l = .established ∧ (g = .negated ∨ s = .negated)) ∧
+    ((art9LocalAuditAccountability.expected l g s b).superiorBusinessPrimacyMet = .negated ↔
+      l = .established ∧ b = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases l
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases l <;> simp [art9LocalAuditAccountability, gated, FactStatus.and_eq_negated_iff]
+  · cases l <;> simp [art9LocalAuditAccountability, gated]
+
+theorem art10_dispatched_agency_negated_iff (w g j d : FactStatus) :
+    ((art10DispatchedAgency.expected w g j d).establishmentLawful = .negated ↔
+      w = .negated ∨ g = .negated ∨ j = .negated) ∧
+    ((art10DispatchedAgency.expected w g j d).auditWorkAuthorized = .negated ↔
+      w = .negated ∨ g = .negated ∨ j = .negated ∨ d = .negated) := by
+  simp [art10DispatchedAgency, allEstablished, FactStatus.and_eq_negated_iff, or_assoc]
+
+theorem art11_budget_guarantee_negated_iff (n b : FactStatus) :
+    (art11BudgetGuarantee.expected n b = .negated ↔ n = .established ∧ b = .negated) ∧
+    (n ≠ .established → art11BudgetGuarantee.expected n b = .undetermined) := by
+  constructor
+  · cases n <;> simp [art11BudgetGuarantee, gated]
+  · intro hne
+    cases n
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art12_supervision_negated_iff (o b s a : FactStatus) :
+    (art12WorkforceSupervision.expected o b s a = .negated ↔
+      o = .established ∧ (b = .negated ∨ s = .negated ∨ a = .negated)) ∧
+    (o ≠ .established → art12WorkforceSupervision.expected o b s a = .undetermined) := by
+  constructor
+  · cases o <;> simp [art12WorkforceSupervision, gated, allEstablished, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases o
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art13_competence_negated_iff (k c w s : FactStatus) :
+    ((art13CompetenceAndSpecialists.expected k c w s).auditorQualified = .negated ↔
+      k = .negated ∨ c = .negated) ∧
+    ((art13CompetenceAndSpecialists.expected k c w s).externalSpecialistPermitted = .negated ↔
+      w = .negated ∨ s = .negated) := by
+  simp [art13CompetenceAndSpecialists, FactStatus.and_eq_negated_iff]
+
+theorem art14_prohibition_negated_iff (a i op : FactStatus) :
+    (art14IndependenceProhibition.expected a i op = .negated ↔
+      a = .established ∧ i = .negated ∧ op = .negated) ∧
+    (a ≠ .established → art14IndependenceProhibition.expected a i op = .undetermined) := by
+  constructor
+  · cases a <;> simp [art14IndependenceProhibition, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases a
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art15_recusal_negated_iff (h u m : FactStatus) :
+    (art15MandatoryRecusal.expected h u m = .negated ↔
+      h = .established ∧ u = .negated ∧ m = .negated) ∧
+    (h ≠ .established → art15MandatoryRecusal.expected h u m = .undetermined) := by
+  constructor
+  · cases h <;> simp [art15MandatoryRecusal, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases h
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art16_confidentiality_breach_tristate_iff (d : FactStatus)
+    (kind : Option ProtectedInfoKind) (l p : FactStatus) :
+    (art16ConfidentialityBreach.expected d kind l p = .established ↔
+      d = .established ∧ kind.isSome = true ∧ (l = .established ∨ p = .established)) ∧
+    (art16ConfidentialityBreach.expected d kind l p = .negated ↔
+      d = .established ∧ kind.isSome = true ∧ l = .negated ∧ p = .negated) := by
+  constructor
+  · cases d <;> cases kind with
+    | none => simp [art16ConfidentialityBreach, gated, FactStatus.and]
+    | some k =>
+      cases k <;>
+        simp [art16ConfidentialityBreach, protectedInfoKinds, gated,
+          FactStatus.or_eq_established_iff, FactStatus.ofBool, FactStatus.and]
+  · cases d <;> cases kind with
+    | none => simp [art16ConfidentialityBreach, gated, FactStatus.and]
+    | some k =>
+      cases k <;>
+        simp [art16ConfidentialityBreach, protectedInfoKinds, gated,
+          FactStatus.or_eq_negated_iff, FactStatus.ofBool, FactStatus.and]
+
+theorem art17_protection_tristate_iff (d o r : FactStatus) (h : HeadTenureInput) :
+    (assessArt17Protection.expected d o r h).protectedInDuty = d ∧
+    ((assessArt17Protection.expected d o r h).interferenceOrRetaliationBreach = .established ↔
+      d = .established ∧ (o = .established ∨ r = .established)) ∧
+    ((assessArt17Protection.expected d o r h).interferenceOrRetaliationBreach = .negated ↔
+      d = .established ∧ o = .negated ∧ r = .negated) ∧
+    (d ≠ .established →
+      (assessArt17Protection.expected d o r h).interferenceOrRetaliationBreach = .undetermined) ∧
+    ((assessArt17Protection.expected d o r h).headAppointmentOrRemovalLawful = .established ↔
+      h.followsStatutoryProcedure = .established ∧
+      (h.isLocalAuditHead = .negated ∨
+        (h.isLocalAuditHead = .established ∧ h.priorConsultedSuperiorAudit = .established)) ∧
+      (h.isRemovalOrReplacement = .negated ∨
+        (h.isRemovalOrReplacement = .established ∧ h.hasMisconductOrDisqualification = .established))) ∧
+    ((assessArt17Protection.expected d o r h).headAppointmentOrRemovalLawful = .negated ↔
+      h.followsStatutoryProcedure = .negated ∨
+      (h.isLocalAuditHead = .established ∧ h.priorConsultedSuperiorAudit = .negated) ∨
+      (h.isRemovalOrReplacement = .established ∧ h.hasMisconductOrDisqualification = .negated)) := by
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
+  · cases d <;> simp [assessArt17Protection, gated, FactStatus.or_eq_established_iff]
+  · cases d <;> simp [assessArt17Protection, gated, FactStatus.or_eq_negated_iff]
+  · intro hne
+    cases d
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases hl : h.isLocalAuditHead <;> cases hr : h.isRemovalOrReplacement <;>
+      simp [assessArt17Protection, allEstablished, hl, hr, FactStatus.and_eq_established_iff]
+  · cases hl : h.isLocalAuditHead <;> cases hr : h.isRemovalOrReplacement <;>
+      simp [assessArt17Protection, allEstablished, hl, hr, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AuditInstitutions

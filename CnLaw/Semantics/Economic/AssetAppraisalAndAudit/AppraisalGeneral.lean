@@ -710,4 +710,198 @@ example :
      (7, "2"), (9, "1"), (9, "2"), (10, "1"), (11, "1"), (12, "1"), (13, "1")] := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_purpose_alignment_negated_iff (p : LegislativePurpose) (a : FactStatus) :
+    purposeAlignment.expected p a = .negated ↔ a = .negated := by
+  cases p <;>
+    simp [purposeAlignment, legislativePurposes, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
+theorem art2_definition_negated_iff (act : AppraisalActivity) :
+    isStatutoryAssetAppraisal.expected act = .negated ↔
+      act.byInstitutionAndProfessionals = .negated ∨
+      act.basedOnEntrustment = .negated ∨
+      act.appraisedAndEstimated = .negated ∨
+      act.reportIssued = .negated := by
+  cases hk : act.objectKind with
+  | none =>
+    simp [isStatutoryAssetAppraisal, allEstablished, hk, FactStatus.and_eq_negated_iff]
+  | some k =>
+    cases k <;>
+      simp [isStatutoryAssetAppraisal, appraisalObjects, allEstablished, hk,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+
+theorem art3_entrustment_regime_tristate_iff (f : EntrustmentFacts) :
+    ((assessEntrustmentRegime.expected f).voluntaryPermitted = .established ↔
+      f.clientKind.isSome = true ∧ f.needsValuation = .established) ∧
+    ((assessEntrustmentRegime.expected f).voluntaryPermitted = .negated ↔
+      f.needsValuation = .negated) ∧
+    ((assessEntrustmentRegime.expected f).statutoryMandatory = .negated ↔
+      f.involvesStateAssetsOrPublicInterest = .negated ∨
+      f.requiredByLawOrAdminReg = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · cases hc : f.clientKind with
+    | none => simp [assessEntrustmentRegime, hc, FactStatus.and_eq_established_iff]
+    | some c =>
+      cases c <;>
+        simp [assessEntrustmentRegime, clientCategories, hc,
+          FactStatus.and_eq_established_iff, FactStatus.ofBool_eq_established_iff]
+  · cases hc : f.clientKind with
+    | none => simp [assessEntrustmentRegime, hc, FactStatus.and_eq_negated_iff]
+    | some c =>
+      cases c <;>
+        simp [assessEntrustmentRegime, clientCategories, hc,
+          FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · simp [assessEntrustmentRegime, FactStatus.and_eq_negated_iff]
+
+theorem art4_principles_tristate_iff (f : PracticePrinciplesFacts) :
+    (f.subjectVerified ≠ .established →
+      assessPracticePrinciples.expected f = ⟨.undetermined, .undetermined⟩) ∧
+    ((assessPracticePrinciples.expected f).principlesSatisfied = .negated ↔
+      f.subjectVerified = .established ∧
+      (f.compliesWithLaw = .negated ∨ f.compliesWithAdminReg = .negated ∨
+       f.compliesWithStandards = .negated ∨ f.independent = .negated ∨
+       f.objective = .negated ∨ f.impartial = .negated)) ∧
+    ((assessPracticePrinciples.expected f).lawfullyProtected = .established ↔
+      f.subjectVerified = .established ∧
+      f.compliesWithLaw = .established ∧ f.compliesWithAdminReg = .established) ∧
+    ((assessPracticePrinciples.expected f).lawfullyProtected = .negated ↔
+      f.subjectVerified = .established ∧
+      (f.compliesWithLaw = .negated ∨ f.compliesWithAdminReg = .negated)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hne
+    cases hs : f.subjectVerified
+    · exact absurd hs hne
+    · simp [assessPracticePrinciples, gated, hs]
+    · simp [assessPracticePrinciples, gated, hs]
+  · cases hs : f.subjectVerified <;>
+      simp [assessPracticePrinciples, gated, allEstablished, hs,
+        FactStatus.and_eq_negated_iff, or_assoc]
+  · cases hs : f.subjectVerified <;>
+      simp [assessPracticePrinciples, gated, hs, FactStatus.and_eq_established_iff]
+  · cases hs : f.subjectVerified <;>
+      simp [assessPracticePrinciples, gated, hs, FactStatus.and_eq_negated_iff]
+
+theorem art6_association_compliance_negated_iff (f : AssociationSetupFacts) :
+    associationCompliance.expected f = .negated ↔
+      f.byProfessionalField = .negated ∨
+      f.lawfullyEstablished = .negated ∨
+      f.selfRegulated = .negated ∨
+      f.acceptsAdminSupervision = .negated ∨
+      f.acceptsPublicSupervision = .negated := by
+  simp [associationCompliance, allEstablished, FactStatus.and_eq_negated_iff]
+
+theorem art7_supervision_competence_tristate_iff (lvl : SupervisionLevel) (d t : FactStatus) :
+    (administrativeSupervisionCompetence.expected lvl d t = .established ↔
+      match lvl with
+      | .stateCouncil => d = .established
+      | .provincial | .prefecturalCity => d = .established ∧ t = .established
+      | .county | .township => False) ∧
+    (administrativeSupervisionCompetence.expected lvl d t = .negated ↔
+      match lvl with
+      | .stateCouncil => d = .negated
+      | .provincial | .prefecturalCity => d = .negated ∨ t = .negated
+      | .county | .township => True) := by
+  constructor
+  · cases lvl <;>
+      simp [administrativeSupervisionCompetence, FactStatus.and_eq_established_iff]
+  · cases lvl <;>
+      simp [administrativeSupervisionCompetence, FactStatus.and_eq_negated_iff]
+
+theorem art9_exam_eligibility_negated_iff (c e : FactStatus) :
+    examEligibility.expected c e = .negated ↔ c = .negated ∨ e = .negated := by
+  simp [examEligibility, FactStatus.and_eq_negated_iff]
+
+theorem art9_exam_eligibility_tristate_iff (c e : FactStatus) :
+    (examEligibility.expected c e = .established ↔ c = .established ∧ e = .established) ∧
+    (examEligibility.expected c e = .negated ↔ c = .negated ∨ e = .negated) ∧
+    (examEligibility.expected .established e = e) := by
+  refine ⟨art9_exam_eligibility_iff c e, art9_exam_eligibility_negated_iff c e, ?_⟩
+  cases e <;> decide
+
+theorem art9_exam_organization_negated_iff (n r : FactStatus) :
+    examOrganizationValid.expected n r = .negated ↔ n = .negated ∨ r = .negated := by
+  simp [examOrganizationValid, FactStatus.and_eq_negated_iff]
+
+theorem art10_roster_disclosure_negated_iff (n p u : FactStatus) :
+    (appraiserRosterDisclosure.expected n p u = .negated ↔
+      n = .established ∧ (p = .negated ∨ u = .negated)) ∧
+    (n ≠ .established → appraiserRosterDisclosure.expected n p u = .undetermined) := by
+  constructor
+  · cases n <;> simp [appraiserRosterDisclosure, gated, FactStatus.and_eq_negated_iff]
+  · intro hne
+    cases n
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art11_criminal_practice_bar_tristate_iff (inp : CriminalBarInput) (startDay expiryDay : Ymd)
+    (hs : inp.sentenceEndDate = some startDay)
+    (hvalid : startDay.valid = true ∧ inp.checkDate.valid = true ∧ inp.checkDate.lt startDay = false)
+    (hexp : art11FiveYearExpiry.expected startDay = .determined expiryDay) :
+    (criminalPracticeBar.expected inp = .established ↔
+      inp.criminalPunishment = .established ∧
+      (inp.intentionalCrime = .established ∨
+        (inp.negligentCrime = .established ∧ inp.negligentDomain.isSome = true)) ∧
+      inp.checkDate.lt expiryDay = true) ∧
+    (criminalPracticeBar.expected inp = .negated ↔
+      inp.criminalPunishment = .negated ∨
+      (inp.intentionalCrime = .negated ∧
+        (inp.negligentCrime = .negated ∨ inp.negligentDomain = none)) ∨
+      (inp.criminalPunishment = .established ∧
+        (inp.intentionalCrime = .established ∨
+          (inp.negligentCrime = .established ∧ inp.negligentDomain.isSome = true)) ∧
+        inp.checkDate.lt expiryDay = false)) := by
+  rcases hvalid with ⟨hsv, hcv, hord⟩
+  cases hnd : inp.negligentDomain with
+  | none =>
+    cases hcp : inp.criminalPunishment <;>
+    cases hi : inp.intentionalCrime <;>
+    cases hn : inp.negligentCrime <;>
+      simp [criminalPracticeBar, hs, hnd, hcp, hi, hn, hsv, hcv, hord, hexp,
+        FactStatus.and, FactStatus.or, FactStatus.ofBool_eq_established_iff,
+        FactStatus.ofBool_eq_negated_iff]
+  | some d =>
+    have hmem : FactStatus.ofBool (decide (d ∈ negligentCrimeDomains.expected)) = .established := by
+      cases d <;> decide
+    cases hcp : inp.criminalPunishment <;>
+    cases hi : inp.intentionalCrime <;>
+    cases hn : inp.negligentCrime <;>
+      simp [criminalPracticeBar, hs, hnd, hmem, hcp, hi, hn, hsv, hcv, hord, hexp,
+        FactStatus.and, FactStatus.or, FactStatus.ofBool_eq_established_iff,
+        FactStatus.ofBool_eq_negated_iff]
+
+theorem art12_right_exercise_negated_iff (isProf premise : FactStatus) (r : ProfessionalRight) :
+    (professionalRightExercise.expected isProf r premise = .negated ↔
+      isProf = .established ∧ premise = .negated) ∧
+    (isProf ≠ .established → professionalRightExercise.expected isProf r premise = .undetermined) := by
+  constructor
+  · cases isProf <;> cases r <;>
+      simp [professionalRightExercise, professionalRights, gated,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
+  · intro hne
+    cases isProf
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+
+theorem art13_recusal_and_confidentiality_negated_iff (p c o a s t pr : FactStatus) :
+    (p ≠ .established →
+      assessRecusalAndConfidentiality.expected p c o a s t pr = ⟨.undetermined, .undetermined⟩) ∧
+    ((assessRecusalAndConfidentiality.expected p c o a s t pr).recusalTriggered = .negated ↔
+      p = .established ∧ c = .negated ∧ o = .negated ∧ a = .negated) ∧
+    ((assessRecusalAndConfidentiality.expected p c o a s t pr).confidentialityApplies = .negated ↔
+      p = .established ∧ s = .negated ∧ t = .negated ∧ pr = .negated) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hne
+    cases p
+    · exact absurd rfl hne
+    · rfl
+    · rfl
+  · cases p <;>
+      simp [assessRecusalAndConfidentiality, gated, anyEstablished, FactStatus.or_eq_negated_iff]
+  · cases p <;>
+      simp [assessRecusalAndConfidentiality, gated, anyEstablished, FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.AssetAppraisalAndAudit.AppraisalGeneral
