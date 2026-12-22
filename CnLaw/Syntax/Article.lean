@@ -3891,6 +3891,23 @@ private def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
 private def hasConditionInput (line : TSyntax `articleIndentedLine) : Bool :=
   (line.raw.find? (fun n => n.isAtom && n.getAtomVal == "condition_input")).isSome
 
+/-- A typed grouping over direct modifiers with one shared head selects
+each modifier as a whole. The ordinary scope checker still requires a unique
+field per modifier. Explicit selection never gains implicit siblings. -/
+private def groupedModifiers (children : TSyntaxArray `articleIndentedLine) :
+    MacroM (TSyntaxArray `articleIndentedLine) := do
+  if children.any hasConditionInput then return children
+  let phrases := children.filter fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase
+  let modifier := fun (c : TSyntax `articleIndentedLine) =>
+    c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      c.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
+  if phrases.size < 3 || (phrases.filter (fun c => !modifier c)).size != 1 then return children
+  let input ← `(articlePhraseExport| condition_input)
+  children.mapM fun c => do
+    unless modifier c do return c
+    let specs := c.raw[4]
+    return ⟨c.raw.setArg 4 (specs.setArgs (specs.getArgs.push input.raw))⟩
+
 /-- Only a declared conditional with a logical operation opts into this
 inference. Follow predicate heads and conjuncts, never subjects, objects,
 modifier subtrees or review expressions. Existing explicit inputs select
@@ -4040,6 +4057,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
             Macro.throwErrorAt field "put the operation on its condition node"
         if let some body := body then
           if let `(fun $_:ident => $chain:term) := body then groupingField ← groupingModel? chain
+    let children ← if groupingField.isSome then groupedModifiers children else pure children
     if !modes.isEmpty || !links.isEmpty || groupingField.isSome then
       let operands := children.map hasConditionInput
       if (operands.filter id).size < 2 then Macro.throwErrorAt line "expected separate condition operands"

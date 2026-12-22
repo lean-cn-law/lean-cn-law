@@ -170,7 +170,7 @@ formalized_article article2
     -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
     | VERB
       -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction condition_input
+      | ADP .adjunction
         | ADP "依照" =>
             model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence statute basis => evidence statute basis) =>
@@ -188,7 +188,7 @@ formalized_article article2
         , { description := "以法律规定为依据。" }
       | PUNCT "，" .punct
       -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
-      | ADP .adjunction condition_input
+      | ADP .adjunction
         | ADP "通过" =>
             model throughMeans : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence channel form => evidence channel form) =>
