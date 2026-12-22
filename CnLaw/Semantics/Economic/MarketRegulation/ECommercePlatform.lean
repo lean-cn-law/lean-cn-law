@@ -15,6 +15,10 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   | specialRule
   deriving DecidableEq, Repr
 
+attribute [legal_auxiliary "已核定不属于本条适用范围的案件事实状态，非第38条原文明列词项。"] Scope.outsideAct
+attribute [legal_auxiliary "平台自营销售身份的外部事实状态，非第38条原文明列词项。"] Scope.sellerRole
+attribute [legal_auxiliary "适用其他特别规定的外部范围状态，非第38条原文明列词项。"] Scope.specialRule
+
 /-- Each finding concerns the particular conduct in its own field. -/
 @[legal_model, legal_non_action] inductive Conduct where
   | absent
@@ -22,6 +26,9 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   | knew
   | shouldHaveKnown
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "已核定不存在相应侵害行为的案件事实状态，非第38条第1款原文明列词项。"] Conduct.absent
+attribute [legal_auxiliary "已核定平台既不知道也不应当知道的案件事实状态，非第38条第1款原文明列词项。"] Conduct.neitherKnewNorShould
 
 @[legal_auxiliary "判断平台是否达到知道或应当知道的认知触发条件。"]
 def Conduct.notice : Conduct → Bool
@@ -34,6 +41,9 @@ def Conduct.notice : Conduct → Bool
   | breachWithoutCausalHarm
   | breachCausedConsumerHarm
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "已核定未违反相应义务的案件事实状态，非第38条第2款原文明列词项。"] Duty.noBreach
+attribute [legal_auxiliary "已核定虽有义务违反但与消费者损害无因果关系的案件事实状态，非第38条第2款原文明列词项。"] Duty.breachWithoutCausalHarm
 
 @[legal_model] structure Facts where
   unsafeGoodsOrServices : Conduct
@@ -143,43 +153,71 @@ def demoOutput : IO Unit := do
 @[legal_model] def scopeCoverageModel : LegalModel (List Scope) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_052", "2018-08-31"⟩ 38 "1"
     "电子商务平台经营者知道或者应当知道平台内经营者销售的商品或者提供的服务不符合保障人身、财产安全的要求，或者有其他侵害消费者合法权益行为，未采取必要措施的，依法与该平台内经营者承担连带责任。").literalModel
-    "区分平台内经营者第三方交易适用域与本条范围外情形。"
-    "覆盖 Scope 全部构造子法源映射。"
-    [.thirdParty, .outsideAct, .sellerRole, .specialRule]
+    "本条第1款规制平台内经营者第三方交易场景；非本条适用范围、平台自营身份或适用其他特别规定由外部案件事实核定。"
+    "仅对第38条第1款明示的平台内经营者第三方交易适用域作正向原文词项映射。"
+    [.thirdParty]
 
 @[legal_model] def scopeCoverageMapping : EnumerationMapping scopeCoverageModel :=
   scopeCoverageModel.mapAtoms
-    [("平台内经营者", .thirdParty),
-     ("不符合保障人身、财产安全的要求", .outsideAct),
-     ("电子商务平台经营者", .sellerRole),
-     ("依法", .specialRule)]
+    [("平台内经营者", .thirdParty)]
+
+example : scopeCoverageMapping.decode "平台内经营者" = some [.thirdParty] := by
+  simp [scopeCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : scopeCoverageMapping.decode "电子商务平台经营者" = none := by
+  simp [scopeCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : scopeCoverageMapping.decode "不符合保障人身、财产安全的要求" = none := by
+  simp [scopeCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : scopeCoverageMapping.decode "依法" = none := by
+  simp [scopeCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
 
 @[legal_model] def conductCoverageModel : LegalModel (List Conduct) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_052", "2018-08-31"⟩ 38 "1"
     "电子商务平台经营者知道或者应当知道平台内经营者销售的商品或者提供的服务不符合保障人身、财产安全的要求，或者有其他侵害消费者合法权益行为，未采取必要措施的，依法与该平台内经营者承担连带责任。").literalModel
-    "区分平台知道、应当知道、非明知应知及无侵害行为四类认知事实。"
-    "覆盖 Conduct 全部构造子法源映射。"
-    [.absent, .neitherKnewNorShould, .knew, .shouldHaveKnown]
+    "本条第1款明示平台知道与应当知道两类肯定认知要件；无侵害行为或既不知也不应知由外部案件事实核定。"
+    "仅对第38条第1款明示的“知道”“应当知道”作正向原文词项映射。"
+    [.knew, .shouldHaveKnown]
 
 @[legal_model] def conductCoverageMapping : EnumerationMapping conductCoverageModel :=
   conductCoverageModel.mapAtoms
-    [("侵害消费者合法权益行为", .absent),
-     ("或者", .neitherKnewNorShould),
-     ("知道", .knew),
+    [("知道", .knew),
      ("应当知道", .shouldHaveKnown)]
+
+example : conductCoverageMapping.decode "知道" = some [.knew] := by
+  simp [conductCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : conductCoverageMapping.decode "应当知道" = some [.shouldHaveKnown] := by
+  simp [conductCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : conductCoverageMapping.decode "或者" = none := by
+  simp [conductCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : conductCoverageMapping.decode "侵害消费者合法权益行为" = none := by
+  simp [conductCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
 
 @[legal_model] def dutyCoverageModel : LegalModel (List Duty) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_052", "2018-08-31"⟩ 38 "2"
     "对关系消费者生命健康的商品或者服务，电子商务平台经营者对平台内经营者的资质资格未尽到审核义务，或者对消费者未尽到安全保障义务，造成消费者损害的，依法承担相应的责任。").literalModel
-    "区分未违反义务、违反未致损与违反致消费者损害三类义务状态。"
-    "覆盖 Duty 全部构造子法源映射。"
-    [.noBreach, .breachWithoutCausalHarm, .breachCausedConsumerHarm]
+    "本条第2款明示未尽资质资格审核义务或安全保障义务并造成消费者损害这一责任触发状态；未违反义务或违反未致损由外部案件事实核定。"
+    "仅对第38条第2款明示的失职致损完整片段作正向原文词项映射。"
+    [.breachCausedConsumerHarm]
 
 @[legal_model] def dutyCoverageMapping : EnumerationMapping dutyCoverageModel :=
   dutyCoverageModel.mapAtoms
-    [("审核义务", .noBreach),
-     ("安全保障义务", .breachWithoutCausalHarm),
-     ("造成消费者损害", .breachCausedConsumerHarm)]
+    [("对平台内经营者的资质资格未尽到审核义务，或者对消费者未尽到安全保障义务，造成消费者损害", .breachCausedConsumerHarm)]
+
+example : dutyCoverageMapping.decode
+    "对平台内经营者的资质资格未尽到审核义务，或者对消费者未尽到安全保障义务，造成消费者损害" =
+    some [.breachCausedConsumerHarm] := by
+  simp [dutyCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : dutyCoverageMapping.decode "审核义务" = none := by
+  simp [dutyCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+example : dutyCoverageMapping.decode "安全保障义务" = none := by
+  simp [dutyCoverageMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
 
 /-- 第38条两款平台责任逐条对照投影。 -/
 @[legal_model, legal_non_action] inductive Art38PlatformLiability where

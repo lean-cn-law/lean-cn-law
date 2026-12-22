@@ -28,6 +28,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   | unverified
   deriving DecidableEq, Repr
 
+attribute [legal_auxiliary "尚未核实是否收到书面通知或有效公告的外部证据状态，非第27条第2款原文明列词项。"] Service.unverified
+
 @[legal_auxiliary "申报窗口核验输出状态枚举（含未核实送达、法院指定与参照破产分流），非原文明列清单。"]
 inductive Filing where
   | notPastInvestorLimit
@@ -362,6 +364,8 @@ theorem art27p2ServiceMapping_decode_pinned :
     art27p2ServiceMapping.decode "未接到通知的应当在公告之日起六十日内，向投资人申报其债权" = some [.publicationOnly] := by
   simp [art27p2ServiceMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
 
+example : art27p2ServiceMapping.decode "接到通知" = none := by
+  simp [art27p2ServiceMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
 
 @[norm_projection] def art27p2ServiceProjection : EnumerationProjection art27p2ServiceScope :=
   art27p2ServiceMapping.statement .duty "债权人"
@@ -371,17 +375,6 @@ theorem art27p2ServiceMapping_decode_pinned :
       let b ← art27p2ServiceMapping.decode "未接到通知的应当在公告之日起六十日内，向投资人申报其债权"
       return a ++ b)
     (proceduralTiming := some "接到通知之日起三十日内；未接到通知的，公告之日起六十日内")
-
-/-- Service.unverified 防御性送达状态映射。 -/
-@[legal_model] def serviceUnverifiedScope : LegalModel (List Service) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_014", "1999-08-30"⟩ 27 "2"
-    "债权人应当在接到通知之日起三十日内，未接到通知的应当在公告之日起六十日内，向投资人申报其债权。").literalModel
-    "未核实是否收到书面通知或有效公告时须先核查送达事实。"
-    "对应 Service.unverified 构造子。"
-    [.unverified]
-
-@[legal_model] def serviceUnverifiedMapping : EnumerationMapping serviceUnverifiedScope :=
-  serviceUnverifiedScope.mapSingleExplicit "接到通知" [.unverified]
 
 /-- 第29条：解散财产三顺位清偿（上游 N 截断子项，正文与三项全部映射）。 -/
 @[legal_model, legal_non_action] inductive Art29OrderItem where
