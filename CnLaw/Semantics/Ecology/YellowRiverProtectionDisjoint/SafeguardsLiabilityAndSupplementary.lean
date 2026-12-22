@@ -532,22 +532,57 @@ theorem art108_official_misconduct_liability_iff (f : Art108Facts) :
     fs_or_eq_established_iff, FactStatus.or_eq_negated_iff,
     fs_not_eq_established_iff, fs_not_eq_negated_iff, and_assoc, or_assoc]
 
-/-- **第 108 条双候选精确分歧域定理**：两种“引咎辞职”读法同时可适用且结论相反，当且仅当法定机关实施四类违法行为并造成严重后果，但主要负责人个人领导失察过错已被明确否定。 -/
+/-- **第 108 条双候选精确分歧域与单向蕴含定理**：
+1. 绑定双候选 `applies` / `holds` 与 `art108OfficialMisconductLiability` 业务输出分量；
+2. 证出双适用时“附加个人领导过错读法成立必蕴含严格机构问责读法成立”（排除反向分歧）；
+3. 证出双适用且两读法结论异值（无方向对称相反分歧），当且仅当法定机关实施四类违法行为并造成严重后果，但主要负责人个人领导失察过错已被明确否定。 -/
 theorem art108_resignation_exact_disagreement_domain (f : Art108Facts) :
-    ((art108ResignationCandidate.expected true).applies f ∧
-     (art108ResignationCandidate.expected false).applies f ∧
-     (art108ResignationCandidate.expected true).holds f ∧
-     ¬ (art108ResignationCandidate.expected false).holds f) ↔
+    (((art108ResignationCandidate.expected true).applies f ↔
+        (art108OfficialMisconductLiability.expected f).principalResignationStrictInstitutional ≠ .undetermined) ∧
+     ((art108ResignationCandidate.expected false).applies f ↔
+        (art108OfficialMisconductLiability.expected f).principalResignationWithPersonalFault ≠ .undetermined) ∧
+     ((art108ResignationCandidate.expected true).holds f ↔
+        (art108OfficialMisconductLiability.expected f).principalResignationStrictInstitutional = .established) ∧
+     ((art108ResignationCandidate.expected false).holds f ↔
+        (art108OfficialMisconductLiability.expected f).principalResignationWithPersonalFault = .established)) ∧
+    (((art108ResignationCandidate.expected true).applies f ∧
+      (art108ResignationCandidate.expected false).applies f →
+      (art108ResignationCandidate.expected false).holds f →
+      (art108ResignationCandidate.expected true).holds f)) ∧
+    (((art108ResignationCandidate.expected true).applies f ∧
+      (art108ResignationCandidate.expected false).applies f ∧
+      ¬ ((art108ResignationCandidate.expected true).holds f ↔
+         (art108ResignationCandidate.expected false).holds f)) ↔
       (f.isCoveredOfficialAgency = .established ∧
        (f.misconductOccurs .unlawfulPermitGrant = .established ∨
         f.misconductOccurs .failureToOrderSuspensionOrClosure = .established ∨
         f.misconductOccurs .failureToInvestigateViolationOrReport = .established ∨
         f.misconductOccurs .otherNeglectAbuseOrFavoritism = .established) ∧
        f.causedSeriousConsequences = .established ∧
-       f.principalLeaderPersonalFaultEstablished = .negated) := by
+       f.principalLeaderPersonalFaultEstablished = .negated)) := by
   have hspec := art108_official_misconduct_liability_iff f
+  have hMono :
+      (art108ResignationCandidate.expected false).holds f →
+      (art108ResignationCandidate.expected true).holds f := by
+    intro hHoldF
+    have hP : (art108OfficialMisconductLiability.expected f).principalResignationWithPersonalFault = .established := by
+      simpa [art108ResignationCandidate, LegalModel.literal] using hHoldF
+    rcases hspec.2.2.2.2.1.mp hP with ⟨hAg, hAct, hSev, _⟩
+    have hS : (art108OfficialMisconductLiability.expected f).principalResignationStrictInstitutional = .established :=
+      hspec.2.2.2.2.2.2.1.mpr ⟨hAg, hAct, hSev⟩
+    simpa [art108ResignationCandidate, LegalModel.literal] using hS
+  refine ⟨⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩, fun _ hF => hMono hF, ?_⟩
   constructor
-  · rintro ⟨_, hAppF, hHoldT, hNotHoldF⟩
+  · rintro ⟨_, hAppF, hNeq⟩
+    have hHoldT : (art108ResignationCandidate.expected true).holds f := by
+      by_cases ht : (art108ResignationCandidate.expected true).holds f
+      · exact ht
+      · exfalso
+        apply hNeq
+        exact ⟨fun h => absurd h ht, fun hf => absurd (hMono hf) ht⟩
+    have hNotHoldF : ¬ (art108ResignationCandidate.expected false).holds f := by
+      intro hf
+      exact hNeq ⟨fun _ => hf, fun _ => hHoldT⟩
     have hS : (art108OfficialMisconductLiability.expected f).aggravatedSanctionTriggered = .established := by
       simpa [art108ResignationCandidate, art108OfficialMisconductLiability, LegalModel.literal] using hHoldT
     rcases hspec.2.2.1.mp hS with ⟨hAg, hAct, hSev⟩

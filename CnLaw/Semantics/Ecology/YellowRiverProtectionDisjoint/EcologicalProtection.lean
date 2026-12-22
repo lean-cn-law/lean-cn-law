@@ -368,21 +368,57 @@ theorem art32_twenty_five_degree_and_provincial_boundaries (c z b : FactStatus) 
   cases c <;> simp [art32SteepSlopeReclamationBan, LegalModel.literal, geNatStatus,
     FactStatus.ofBool, FactStatus.and]
 
-/-- 第 32 条第 2 款双候选精确分歧域定理：两读法同时可适用且结论相反，当且仅当正在开垦农作物、实测坡度达到有效阈值，但尚未落入县级政府划定并公布的禁垦范围。 -/
+/-- 第 32 条第 2 款双候选精确分歧域与单向蕴含定理：
+1. 绑定双候选 `applies` / `holds` 与 `art32SteepSlopeReclamationBan` 业务输出分量；
+2. 证出双适用时“县级划定前置读法成立必蕴含法定坡度直生效读法成立”（排除反向分歧）；
+3. 证出双适用且两候选结论异值（无方向对称分歧），当且仅当正在开垦农作物、实测坡度达到有效阈值，但尚未落入县级政府划定并公布的禁垦范围。 -/
 theorem art32_slope_ban_exact_disagreement_domain (f : Art32Facts) :
-    ((art32SlopeBanCandidate.expected true).applies f ∧
-     (art32SlopeBanCandidate.expected false).applies f ∧
-     (art32SlopeBanCandidate.expected true).holds f ∧
-     ¬ (art32SlopeBanCandidate.expected false).holds f) ↔
+    (((art32SlopeBanCandidate.expected true).applies f ↔
+        (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedDirect ≠ .undetermined) ∧
+     ((art32SlopeBanCandidate.expected false).applies f ↔
+        (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation ≠ .undetermined) ∧
+     ((art32SlopeBanCandidate.expected true).holds f ↔
+        (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedDirect = .established) ∧
+     ((art32SlopeBanCandidate.expected false).holds f ↔
+        (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation = .established)) ∧
+    (((art32SlopeBanCandidate.expected true).applies f ∧
+      (art32SlopeBanCandidate.expected false).applies f →
+      (art32SlopeBanCandidate.expected false).holds f →
+      (art32SlopeBanCandidate.expected true).holds f)) ∧
+    (((art32SlopeBanCandidate.expected true).applies f ∧
+      (art32SlopeBanCandidate.expected false).applies f ∧
+      ¬ ((art32SlopeBanCandidate.expected true).holds f ↔
+         (art32SlopeBanCandidate.expected false).holds f)) ↔
       (f.reclaimingForCrops = .established ∧
        (∃ s, f.slopeDegrees = some s ∧
          (art32SteepSlopeReclamationBan.expected f).effectiveSlopeThreshold ≤ s) ∧
-       f.inCountyDelimitedPublishedZone = .negated) := by
+       f.inCountyDelimitedPublishedZone = .negated)) := by
+  have hspec := art32_steep_slope_reclamation_ban_iff f
+  have hMono :
+      (art32SlopeBanCandidate.expected false).holds f →
+      (art32SlopeBanCandidate.expected true).holds f := by
+    intro hHoldF
+    have hW : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation = .established := by
+      simpa [art32SlopeBanCandidate, LegalModel.literal] using hHoldF
+    rcases hspec.2.2.2.2.2.1.mp hW with ⟨hCrop, hSlope, _⟩
+    have hD : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedDirect = .established :=
+      hspec.2.2.2.1.mpr ⟨hCrop, hSlope⟩
+    simpa [art32SlopeBanCandidate, LegalModel.literal] using hD
+  refine ⟨⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩, fun _ hF => hMono hF, ?_⟩
   constructor
-  · rintro ⟨_, hAppF, hHoldT, hNotHoldF⟩
+  · rintro ⟨_, hAppF, hNeq⟩
+    have hHoldT : (art32SlopeBanCandidate.expected true).holds f := by
+      by_cases ht : (art32SlopeBanCandidate.expected true).holds f
+      · exact ht
+      · exfalso
+        apply hNeq
+        exact ⟨fun h => absurd h ht, fun hf => absurd (hMono hf) ht⟩
+    have hNotHoldF : ¬ (art32SlopeBanCandidate.expected false).holds f := by
+      intro hf
+      exact hNeq ⟨fun _ => hf, fun _ => hHoldT⟩
     have hD : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedDirect = .established := by
       simpa [art32SlopeBanCandidate, LegalModel.literal] using hHoldT
-    have hD' := (art32_steep_slope_reclamation_ban_iff f).2.2.2.1.mp hD
+    have hD' := hspec.2.2.2.1.mp hD
     have hWNeUndet : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation ≠ .undetermined := by
       simpa [art32SlopeBanCandidate, LegalModel.literal] using hAppF
     have hWNeEst : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation ≠ .established := by
@@ -394,7 +430,7 @@ theorem art32_slope_ban_exact_disagreement_domain (f : Art32Facts) :
       · exact absurd h hWNeUndet
     have hZ : f.inCountyDelimitedPublishedZone = .negated := by
       cases hz : f.inCountyDelimitedPublishedZone
-      · have hEst := (art32_steep_slope_reclamation_ban_iff f).2.2.2.2.2.1.mpr ⟨hD'.1, hD'.2, hz⟩
+      · have hEst := hspec.2.2.2.2.2.1.mpr ⟨hD'.1, hD'.2, hz⟩
         rw [hEst] at hWNeg; cases hWNeg
       · rfl
       · have hEq : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation =
@@ -404,9 +440,9 @@ theorem art32_slope_ban_exact_disagreement_domain (f : Art32Facts) :
     exact ⟨hD'.1, hD'.2, hZ⟩
   · rintro ⟨hCrop, hSlope, hZoneNeg⟩
     have hD : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedDirect = .established :=
-      (art32_steep_slope_reclamation_ban_iff f).2.2.2.1.mpr ⟨hCrop, hSlope⟩
+      hspec.2.2.2.1.mpr ⟨hCrop, hSlope⟩
     have hW : (art32SteepSlopeReclamationBan.expected f).reclamationProhibitedWithCountyDelimitation = .negated :=
-      (art32_steep_slope_reclamation_ban_iff f).2.2.2.2.2.2.1.mpr (Or.inr (Or.inr hZoneNeg))
+      hspec.2.2.2.2.2.2.1.mpr (Or.inr (Or.inr hZoneNeg))
     simp [art32SlopeBanCandidate, LegalModel.literal, hD, hW]
 
 /-! ## 第 33 条：多沙粗沙等脆弱区治理与上中游整沟治理 -/
@@ -638,21 +674,61 @@ theorem art35_fragile_zone_construction_iff (f : Art35Facts) :
     fs_not_eq_established_iff, fs_not_eq_negated_iff,
     fs_implies_eq_established_iff, fs_implies_eq_negated_iff, and_assoc, or_assoc]
 
-/-- 第 35 条第 1 款双候选精确分歧域定理：两读法均确定适用且一禁一不禁，当且仅当位于脆弱区且可能致水土流失、已完成科学论证与依法审批，但国家发展战略与国计民生两项需要恰好成立其一、否定另一。 -/
+/-- 第 35 条第 1 款双候选精确分歧域与单向蕴含定理：
+1. 绑定双候选 `applies` / `holds` 与 `art35FragileZoneConstructionAndRemediation` 业务输出分量；
+2. 证出双适用时“析取例外读法下仍判禁止必蕴含合取例外读法下判禁止”（排除反向分歧）；
+3. 证出双适用且两读法结论异值（无方向对称一禁一不禁），当且仅当位于脆弱区且可能致水土流失、已完成科学论证与依法审批，且国家发展战略与国计民生两项需要恰好成立其一、否定另一。 -/
 theorem art35_exception_exact_disagreement_domain (f : Art35Facts) :
-    ((art35ExceptionCandidate.expected true).applies f ∧
-     (art35ExceptionCandidate.expected false).applies f ∧
-     (art35ExceptionCandidate.expected true).holds f ∧
-     ¬ (art35ExceptionCandidate.expected false).holds f) ↔
+    (((art35ExceptionCandidate.expected true).applies f ↔
+        (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedConjunctive ≠ .undetermined) ∧
+     ((art35ExceptionCandidate.expected false).applies f ↔
+        (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedDisjunctive ≠ .undetermined) ∧
+     ((art35ExceptionCandidate.expected true).holds f ↔
+        (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedConjunctive = .established) ∧
+     ((art35ExceptionCandidate.expected false).holds f ↔
+        (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedDisjunctive = .established)) ∧
+    (((art35ExceptionCandidate.expected true).applies f ∧
+      (art35ExceptionCandidate.expected false).applies f →
+      (art35ExceptionCandidate.expected false).holds f →
+      (art35ExceptionCandidate.expected true).holds f)) ∧
+    (((art35ExceptionCandidate.expected true).applies f ∧
+      (art35ExceptionCandidate.expected false).applies f ∧
+      ¬ ((art35ExceptionCandidate.expected true).holds f ↔
+         (art35ExceptionCandidate.expected false).holds f)) ↔
       (f.inSevereErosionOrFragileZone = .established ∧
        f.mayCauseSoilErosion = .established ∧
        f.scientificallyDemonstrated = .established ∧
        f.lawfullyApproved = .established ∧
        ((f.neededForNationalDevStrategy = .established ∧ f.neededForNationalLivelihood = .negated) ∨
-        (f.neededForNationalDevStrategy = .negated ∧ f.neededForNationalLivelihood = .established))) := by
+        (f.neededForNationalDevStrategy = .negated ∧ f.neededForNationalLivelihood = .established)))) := by
   have hspec := art35_fragile_zone_construction_iff f
+  have hMono :
+      (art35ExceptionCandidate.expected false).holds f →
+      (art35ExceptionCandidate.expected true).holds f := by
+    intro hHoldF
+    have hD : (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedDisjunctive = .established := by
+      simpa [art35ExceptionCandidate, LegalModel.literal] using hHoldF
+    rcases hspec.2.2.1.mp hD with ⟨hz, he, hBad⟩
+    have hC : (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedConjunctive = .established := by
+      apply hspec.1.mpr
+      refine ⟨hz, he, ?_⟩
+      rcases hBad with ⟨hsNeg, _⟩ | hdNeg | haNeg
+      · exact Or.inl hsNeg
+      · exact Or.inr (Or.inr (Or.inl hdNeg))
+      · exact Or.inr (Or.inr (Or.inr haNeg))
+    simpa [art35ExceptionCandidate, LegalModel.literal] using hC
+  refine ⟨⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩, fun _ hF => hMono hF, ?_⟩
   constructor
-  · rintro ⟨_, hAppF, hHoldT, hNotHoldF⟩
+  · rintro ⟨_, hAppF, hNeq⟩
+    have hHoldT : (art35ExceptionCandidate.expected true).holds f := by
+      by_cases ht : (art35ExceptionCandidate.expected true).holds f
+      · exact ht
+      · exfalso
+        apply hNeq
+        exact ⟨fun h => absurd h ht, fun hf => absurd (hMono hf) ht⟩
+    have hNotHoldF : ¬ (art35ExceptionCandidate.expected false).holds f := by
+      intro hf
+      exact hNeq ⟨fun _ => hf, fun _ => hHoldT⟩
     have hC : (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedConjunctive = .established := by
       simpa [art35ExceptionCandidate, LegalModel.literal] using hHoldT
     have hDNeUndet : (art35FragileZoneConstructionAndRemediation.expected f).projectProhibitedDisjunctive ≠ .undetermined := by
