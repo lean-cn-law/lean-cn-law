@@ -260,7 +260,10 @@ class RealArticlePreviewTest(unittest.TestCase):
         marker = "formalized_article " + case["consumerArticle"]
         good = initial.replace(marker, "\n" + marker)
         self.assertNotEqual(initial, good)
-        without = good.replace(f"use_term {term} =>", "")
+        # Remove the complete use site, including a local name or root role.
+        # Keep its newline so only the deliberate marker edit shifts the goal.
+        without = re.sub(rf"(?m)^[ \t]*use_term[ \t]+{re.escape(term)}[ \t]+[^\n]*?=>[ \t]*$", "", good)
+        self.assertNotIn(f"use_term {term} ", without)
         self.assertNotEqual(good, without)
         uri = file.resolve().as_uri()
         server = LeanSession([sys.executable, str(SCRIPTS / "lean_term_preview_server.py"),
