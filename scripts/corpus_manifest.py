@@ -16,10 +16,17 @@ import re
 import stat
 from typing import Any
 
-from corpus_checksums import _plain_mode
 from law_departments import DEPARTMENT_NAMES
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _plain_mode(path: Path, label: str) -> int:
+    info = path.lstat()
+    reparse_point = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if stat.S_ISLNK(info.st_mode) or reparse_point:
+        raise ValueError(f"Links and reparse points are not allowed in corpus paths: {label}")
+    return info.st_mode
 MANIFEST_PATH = "corpus/manifest.json"
 MANIFEST_SHARDS_DIR = "corpus/manifest.d"
 

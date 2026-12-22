@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Any
 
 import practice_portal
-from corpus_manifest import load_corpus_manifest
 from law_departments import DEPARTMENT_NAMES
 from topic_base import TopicBaseError, read_base_file as _git_show_optional
 
@@ -796,6 +795,8 @@ def normverify_article_detail(metrics: dict, lang: str) -> str:
 
 def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     """Read authoritative counts from manifest, audit reports, results, and Lean source tree."""
+    from corpus_manifest import load_corpus_manifest
+
     manifest = load_corpus_manifest(root)
     audit = json.loads((root / "reports" / "skeleton_audit.json").read_text(encoding="utf-8"))
     summary = json.loads((root / "results" / "summary.json").read_text(encoding="utf-8"))
