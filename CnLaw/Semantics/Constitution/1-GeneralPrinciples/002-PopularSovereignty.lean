@@ -7,7 +7,7 @@ import CnLaw.Kernel.Norm
 import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.Continuity
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.RuleConditions
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
@@ -170,7 +170,7 @@ formalized_article article2
     -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
     | VERB
       -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction
+      | ADP .adjunction condition_input
         | ADP "依照" =>
             model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence statute basis => evidence statute basis) =>
@@ -180,15 +180,15 @@ formalized_article article2
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
-          | NOUN "规定" condition_input =>
-              model legalBasis : CnLaw.Objects.ObjectId :=
+          | NOUN "规定" =>
+              model root_field legalBasis : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
                   { explanation := "「法律规定」是管理活动的法定依据要求；具体依据与程序须另查实际适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
         , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
       -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
-      | ADP .adjunction
+      | ADP .adjunction condition_input
         | ADP "通过" =>
             model throughMeans : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence channel form => evidence channel form) =>
@@ -204,8 +204,8 @@ formalized_article article2
                 model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
                   { explanation := "表示人民参与管理的途径，不替代法律依据。" }
             | CCONJ "和"
-            | NOUN "形式" .conj condition_input =>
-                model channels : CnLaw.Objects.ObjectId :=
+            | NOUN "形式" .conj =>
+                model root_field channels : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.channelsAndForms"⟩ =>
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
@@ -277,19 +277,23 @@ formalized_article article2
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
+          conditionGrouping := some publicManagement.managementGrouping
           formalization := fun node =>
+            model root_field managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
             model root_field managementConditions :
               (CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus →
                 CnLaw.Organization.FactStatus) :=
-              CnLaw.Organization.FactStatus.and =>
+              publicManagement.managementGrouping.combinePair =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
             model managementContext :
               ((ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun statute channels =>
-                managementConditions
-                  (publicManagement.accordingTo statute publicManagement.statute publicManagement.legalBasis)
-                  (publicManagement.throughMeans channels publicManagement.channel meansScope.subject)) =>
+                match CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax (Facts := Unit)
+                    [(`legalBasis, fun _ => publicManagement.accordingTo statute publicManagement.statute publicManagement.legalBasis),
+                     (`channels, fun _ => publicManagement.throughMeans channels publicManagement.channel meansScope.subject)] with
+                | .ok rule => rule.evaluate ()
+                | .error _ => .undetermined) =>
             model managementInputsFor :
               (ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
               (fun actor action matter evidence =>
@@ -458,7 +462,7 @@ private def prohibitionRows :=
 
 -- Change the compiled tree, not its source words. In the first mutant only the way
 -- qualifier is narrowed; the second puts both qualifiers inside the first predicate.
-private def wrongManagementScope (tree : Tree) (both : Bool) : Option Tree :=
+private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructure.Tree C W) (both : Bool) : Option (PhraseStructure.Tree C W) :=
   match tree with
   | .node root [actor, .node outer [basis, comma₁, way, comma₂,
       .node grouping (.node first body :: rest)], stop] =>
@@ -473,6 +477,42 @@ private def wrongManagementScope (tree : Tree) (both : Bool) : Option Tree :=
       String.join wrong.tokens == row.source.quotation &&
       !managementScopeMatches { row with tree := wrong } &&
       wrong.sharedAdjunctAttachments.length == (if both then 0 else 3)
+
+/-- error: a condition phrase requires exactly one typed root field -/
+#guard_msgs in
+#check
+  (| VERB
+    | ADP .adjunction condition_input
+      | ADP "依照"
+      | NOUN "规定")
+
+/-- error: a condition phrase requires exactly one typed root field -/
+#guard_msgs in
+#check
+  (| VERB
+    | ADP .adjunction condition_input
+      | ADP "依照"
+      | NOUN "法律" => model root_field statute : ObjectId := ⟨"law"⟩ => {}
+      | NOUN "规定" => model root_field basis : ObjectId := ⟨"basis"⟩ => {})
+
+-- Exercise the production compiler on the same two scope mutations.
+private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
+  [(`legalBasis, fun _ => .established), (`channels, fun _ => .undetermined)]
+
+#guard (publicManagement.syntax.compileInputs conditionReaders).toOption.any fun rule =>
+  rule.inputs == [`legalBasis, `channels] && rule.evaluate () == .undetermined
+#guard [false, true].all fun both =>
+  (wrongManagementScope publicManagement.syntax both).any fun wrong =>
+    (ClauseTree.components wrong).map (·.text) == publicManagement.syntax.components.map (·.text) &&
+      match ClauseTree.compileInputs wrong conditionReaders with
+      | .error .invalidScope => true
+      | _ => false
+#guard match publicManagement.syntax.compileInputs conditionReaders.reverse with
+  | .error .missingOperand => true
+  | _ => false
+#guard match publicManagement.syntax.compileInputs (conditionReaders.take 1) with
+  | .error (.unresolvedInput `channels) => true
+  | _ => false
 
 #guard popularSovereignty.model.expected.quantifier == .universal
 #guard popularSovereignty.model.expected.holder == ⟨"cn.constitution.people"⟩

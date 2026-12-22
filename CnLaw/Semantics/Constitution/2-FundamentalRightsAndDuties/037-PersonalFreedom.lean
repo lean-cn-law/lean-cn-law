@@ -189,17 +189,11 @@ formalized_article article37
                   (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
                   (NKind × ObjectId) FactStatus)) :=
                 (do
-                  let tree := arrestProtection.syntax
-                  let procedure ← tree.compileCondition fun name =>
-                    match name with
-                    | `procuratorateApproval => some fun (_, _, _, approval, _, _, _) => approval
-                    | `procuratorateDecision => some fun (_, _, _, _, decision, _, _) => decision
-                    | `courtDecision => some fun (_, _, _, _, _, decision, _) => decision
-                    | `publicSecurityExecution => some fun (_, _, _, _, _, _, execution) => execution
-                    | _ => none
-                  unless procedure.inputs ==
-                      [`procuratorateApproval, `procuratorateDecision, `courtDecision, `publicSecurityExecution] do
-                    throw .missingOperand
+                  let procedure ← CnLaw.Syntax.ClauseTree.compileInputs arrestProtection.syntax
+                    [(`procuratorateApproval, fun (_, _, _, approval, _, _, _) => approval),
+                     (`procuratorateDecision, fun (_, _, _, _, decision, _, _) => decision),
+                     (`courtDecision, fun (_, _, _, _, _, decision, _) => decision),
+                     (`publicSecurityExecution, fun (_, _, _, _, _, _, execution) => execution)]
                   return {
                     applies := fun facts =>
                       let (inScope, citizen, arrest, _, _, _, _) := facts
@@ -615,6 +609,13 @@ private def removeConditionGrouping (tree : ClauseTree CnLaw.LegalModel.ReviewTy
 private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   if [`procuratorateApproval, `procuratorateDecision, `courtDecision,
       `publicSecurityExecution].contains key then some (fun _ => .established) else none
+
+-- Moving just the two decision readers must not silently swap authorities.
+#guard match arrestProtection.syntax.compileInputs (Facts := Unit)
+    [(`procuratorateApproval, fun _ => .negated), (`courtDecision, fun _ => .established),
+     (`procuratorateDecision, fun _ => .negated), (`publicSecurityExecution, fun _ => .established)] with
+  | .error .missingOperand => true
+  | _ => false
 
 private def missingArrestGrouping := removeConditionGrouping arrestProtection.syntax .unlessAll
 #guard (missingArrestGrouping.components.map (·.text)) == (arrestProtection.syntax.components.map (·.text))

@@ -1,4 +1,4 @@
-import CnLaw.Syntax.Article
+import CnLaw.Syntax.SharedAdjunct
 import CnLaw.Kernel.RulePair
 
 /-! Compile the explicitly marked part of a realized clause tree.
@@ -8,6 +8,7 @@ namespace CnLaw.Syntax
 open CnLaw.Organization
 
 inductive ConditionError where
+  | invalidScope
   | missingRoot | missingOperand | ungroupedOperands | nonLeafOperand
   | unresolvedInput (key : Lean.Name) | duplicateInput
   deriving DecidableEq, Repr
@@ -28,17 +29,45 @@ private def combineCondition (group : ConditionGrouping)
   ⟨if group == .unlessAll then fun facts => (evaluate facts).not else evaluate,
     first.inputs ++ rest.flatMap (·.inputs)⟩
 
+/-- Use exactly the same three-valued fold in binary projections and syntax. -/
+def ConditionGrouping.combinePair (group : ConditionGrouping) (a b : FactStatus) : FactStatus :=
+  (combineCondition (Facts := Unit) group ⟨fun _ => a, []⟩ [⟨fun _ => b, []⟩]).evaluate ()
+
+/-- A distributive modifier is a condition of the group directly governing
+it. Reuse the same occurrence paths as the sentence projection. A marker
+buried inside a single conjunct cannot govern the other members. -/
+private def ClauseTree.validConditionScopes (tree : ClauseTree Component) : Bool := Id.run do
+  let scopes := tree.positionedSubtrees.filterMap fun (path, part) =>
+    if part.value.terminal?.isNone && (part.value.cat.note.bind (·.conditionInput)).isSome then
+      some path.toList
+    else none
+  if scopes.isEmpty then return true
+  let some projected := tree.layout.tree? (tree.components.map (·.text)) | return false
+  let edges := projected.sharedAdjunctAttachments
+  return scopes.all fun path =>
+    (projected.atPath? path.dropLast).any (fun parent =>
+      (parent.value.cat.review.bind (·.conditionGrouping)).isSome) &&
+    edges.any (fun edge => edge.source == path && edge.distribution == .distributive)
+
 /-- Unmarked syntax with one condition simply passes it through. Unmarked syntax
 with multiple conditions is ambiguous, never silently interpreted as an AND. The
 caller resolves source anchors into typed fact queries, not token strings. -/
 def ClauseTree.compileCondition (tree : ClauseTree Component)
     (fact : Lean.Name → Option (Facts → FactStatus)) :
     Except ConditionError (CompiledCondition Facts) := do
+  unless tree.validConditionScopes do throw .invalidScope
   let compiled := tree.fold fun label children => do
     let parts : List (CompiledCondition Facts) := (← children.mapM id).filterMap id
     let note := label.cat.note
     let group := note.bind (·.conditionGrouping)
     if let some name := note.bind (·.conditionInput) then
+      if let .phrase _ .adjunction := label then
+        -- The scope and its one typed word are the same input. Consume
+        -- the already resolved fact once, only inside its own modifier.
+        let [part] := parts | throw .nonLeafOperand
+        unless group.isNone && part.inputs == [name] &&
+            note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
+        return some part
       unless label.terminal?.isSome && parts.isEmpty && group.isNone do throw .nonLeafOperand
       let some resolve := fact name | throw (.unresolvedInput name)
       return some ⟨resolve, [name]⟩
@@ -53,5 +82,15 @@ def ClauseTree.compileCondition (tree : ClauseTree Component)
   | some condition =>
       unless condition.inputs.eraseDups.length == condition.inputs.length do throw .duplicateInput
       return condition
+
+
+/-- Compile in source order and check all required inputs. A moved operand
+or an unavailable source model cannot silently drop one of the readers. -/
+def ClauseTree.compileInputs (tree : ClauseTree Component)
+    (readers : List (Lean.Name × (Facts → FactStatus))) :
+    Except ConditionError (CompiledCondition Facts) := do
+  let result ← tree.compileCondition fun key => readers.lookup key
+  unless result.inputs == readers.map Prod.fst do throw .missingOperand
+  return result
 
 end CnLaw.Syntax

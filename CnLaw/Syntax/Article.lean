@@ -3195,6 +3195,7 @@ syntax (name := articleSourceParagraphWindows) atomic(
 -- Contextual keywords here leave ordinary Lean identifiers available.
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
+syntax &"condition_input" : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
 syntax articleModelIntro ident " := " term:max : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
@@ -3802,6 +3803,33 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     guard (explicit || simpleCoordination children)
   return (id, pos, text)
 
+private partial def conditionRoots (s : Syntax) : Array (TSyntax `ident) := Id.run do
+  if s.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf then
+    let some value := s.getArgs.back? | return #[]
+    let some id := conditionWordName? ⟨value⟩ | return #[]
+    let isRoot := value.find? fun t => match (⟨t⟩ : TSyntax `term) with
+      | `(model root_field $n:ident $[: $_:term]? := $_:term => $_:term) => n.getId == id.getId
+      | _ => false
+    return if isRoot.isSome then #[id] else #[]
+  return s.getArgs.flatMap conditionRoots
+
+/-- A condition may govern a whole modifier. Its single, typed sentence field
+still pins the source word. Never choose the first of several candidates. -/
+private def scopeInput (children : TSyntaxArray `articleIndentedLine) (site : Syntax) :
+    MacroM (TSyntaxArray `articleIndentedLine × TSyntax `ident) := do
+  let found := children.flatMap fun child => conditionRoots child.raw
+  let #[key] := found | Macro.throwErrorAt site "a condition phrase requires exactly one typed root field"
+  let marked ← children.mapM fun child => do
+    let raw ← child.raw.rewriteBottomUpM fun word => do
+      unless word.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf do return word
+      let some value := word.getArgs.back? | return word
+      unless (conditionWordName? ⟨value⟩).any (·.getId == key.getId) do return word
+      let `(articleIndentedLine| | $tag:ident $text:str $[. $rel:ident]? $[export_term $term:ident]? => $v:term) :=
+        (⟨word⟩ : TSyntax `articleIndentedLine) | Macro.throwErrorAt word "redundant condition input"
+      return (← `(articleIndentedLine| | $tag $text $[. $rel]? $[export_term $term]? condition_input => $v)).raw
+    return (⟨raw⟩ : TSyntax `articleIndentedLine)
+  return (marked, key)
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) :
@@ -3903,6 +3931,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     `(labelledTree| ($tree))
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
+    let (children, inputKey) ← match exports.filter (fun e => e.raw[0].getAtomVal == "condition_input") with
+      | #[] => pure (children, none)
+      | #[site] => do
+        let (marked, key) ← scopeInput children site
+        pure (marked, some key)
+      | _ => Macro.throwErrorAt line "duplicate condition scope"
     let parent ← match name, pair with
       | some _, some anchor =>
         Macro.throwErrorAt anchor "a parent must select exactly one relation for its inherited markers"
@@ -3968,6 +4002,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
+      | `(articlePhraseExport| condition_input) =>
+        let some key := inputKey | Macro.throwErrorAt spec "missing condition input"
+        child ← `(ClauseTree.withConditionInput $child $(quote key.getId))
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     `(labelledTree| ($child))
   | _ =>
