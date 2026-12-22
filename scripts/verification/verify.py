@@ -67,6 +67,10 @@ def lean_cmd(inner: str) -> list[str]:
             "-lc",
             f'export PATH="$HOME/.elan/bin:$PATH"; cd "{wsl_root}" && {inner}',
         ]
+    if os.environ.get("CNLAW_CI_LAKE"):
+        # CI has selected the pinned toolchain and a private Lake launcher.
+        # A login shell would replace the worker's PATH and bypass the lock.
+        return ["bash", "-c", inner]
     return ["bash", "-lc", f'export PATH="$HOME/.elan/bin:$PATH"; {inner}']
 
 
@@ -245,9 +249,30 @@ def collect_native_theorems(
     return sorted(public), by_file, set(audited)
 
 
+# Fixed-tree classification and live execution must select the same replay.
+PROPERTY_REPLAY_PATHS = (
+    "tests/judgments/PropertyOvercharge.lean",
+    "Tests/Judgments/PropertyOvercharge.lean",
+)
+
+
 def judgment_replays() -> list[pathlib.Path]:
     directory = ROOT / "scripts" / "judgments"
-    return sorted((p for p in directory.glob("*.lean") if p.is_file()), key=lambda p: p.name)
+    # Path equality need not match the volume's case sensitivity.
+    property_files = [ROOT / rel for rel in PROPERTY_REPLAY_PATHS if (ROOT / rel).is_file()]
+    if len(property_files) > 1:
+        current, legacy = property_files
+        if not current.samefile(legacy):
+            raise RuntimeError("Duplicate PropertyOvercharge.lean replay paths")
+        # A sibling fixture can determine the spelling of tests/ on disk.
+        # The replay directory itself distinguishes Judgments from judgments.
+        property_files = [
+            path for path in property_files if path.parent.name in os.listdir(path.parent.parent)
+        ]
+        if len(property_files) != 1:
+            raise RuntimeError("Ambiguous PropertyOvercharge.lean replay paths")
+    candidates = [*directory.glob("*.lean"), *property_files]
+    return sorted((p for p in candidates if p.is_file()), key=lambda p: p.name)
 
 
 def run_judgment_replays(replays: list[pathlib.Path]) -> None:
@@ -637,11 +662,12 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd([sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"])
     from draft_replay import render as render_draft, replay as replay_draft
 
-    for directory in ("draft_labor", "draft_schedule"):
+    for directory, fixture in (("draft_labor", "draft-labor"), ("draft_schedule", "draft-schedule")):
         evidence = ROOT / "results" / directory
+        replay_path = ROOT / "tests" / "fixtures" / fixture / "Replay.lean"
         source, names = render_draft(json.loads((evidence / "result.json").read_bytes()))
-        if not names or source.encode() != (evidence / "Replay.lean").read_bytes():
-            raise RuntimeError(f"Missing or stale draft replay in {directory}")
+        if not names or source.encode() != replay_path.read_bytes():
+            raise RuntimeError(f"Missing or stale draft replay in tests/fixtures/{fixture}/Replay.lean")
         replay_draft(source, names)
         print(f"Verified {len(names)} draft arithmetic claims in {directory}.")
     replays = judgment_replays()
