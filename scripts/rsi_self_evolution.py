@@ -10,13 +10,13 @@ Closes three structural feedback loops using only repository-native GitHub state
    - HEAD-approved double-green PRs deadlocked by stale old-SHA CHANGES_REQUESTED;
    - Multi-round ping-pong PRs (`>= 2` and `>= 3` distinct CR commits);
    - Emerging merge-conflict hotspots grouped by file;
-   - Stale unreserved Draft PRs (`>= 6h` relay, `>= 7d` reminder, `>= 14d` auto-close).
+   - Stale unreserved Draft PRs (`>= 6h` relay, `>= 12h` warning, `>= 24h` auto-close).
 3. Provides fail-closed, `--dry-run`-by-default remediation hooks:
    - Maintain a single rolling `[RSI Radar]` control-tower Issue (`--update-radar-issue`);
    - Resolve strictly `isOutdated=True` `@copilot-pull-request-reviewer` threads on
      HEAD-approved, double-green, zero-blocking-label Ready PRs (`--resolve-outdated-bot-threads`);
-   - Post a single idempotent reminder on unreserved Drafts idle `>= 7d` and close
-     only when BOTH idle `>= 14d` AND `>= 7d` after that reminder (`--enforce-stale-drafts`).
+   - Post a single idempotent warning on unreserved Drafts idle `>= 12h` and close
+     only when BOTH idle `>= 24h` AND `>= 12h` after that warning (`--enforce-stale-drafts`).
 """
 
 from __future__ import annotations
@@ -287,9 +287,9 @@ def analyze_collaboration_friction(
     *,
     now_utc: dt.datetime | None = None,
     relay_hours: float = 6.0,
-    draft_warn_days: float = 7.0,
-    draft_close_days: float = 14.0,
-    draft_grace_days_after_warn: float = 7.0,
+    draft_warn_hours: float = 12.0,
+    draft_close_hours: float = 24.0,
+    draft_grace_hours_after_warn: float = 12.0,
 ) -> dict[str, Any]:
     """Compute self-contained friction radar across all open PRs."""
     now = now_utc or dt.datetime.now(dt.timezone.utc)
@@ -319,10 +319,13 @@ def analyze_collaboration_friction(
             idle_hours = (now - last_act).total_seconds() / 3600.0 if last_act else 0.0
             idle_days = idle_hours / 24.0
             reminder_at = find_last_stale_draft_reminder(pr)
+            has_fresh_reminder = reminder_at is not None and (last_act is None or last_act <= reminder_at)
+            hours_since_reminder = (now - reminder_at).total_seconds() / 3600.0 if reminder_at is not None else 0.0
             entry = {
                 "number": num,
                 "author": pr.get("author", ""),
                 "title": str(pr.get("title", ""))[:80],
+                "idle_hours": round(idle_hours, 1),
                 "idle_days": round(idle_days, 1),
                 "reserved": reserved_hits,
                 "reminded_at": reminder_at.isoformat() if reminder_at else None,
@@ -330,18 +333,15 @@ def analyze_collaboration_friction(
             if reserved_hits or idle_hours < relay_hours or pr.get("commentsTruncated"):
                 draft_buckets["active_or_reserved"].append(entry)
             elif (
-                idle_days >= draft_close_days
-                and reminder_at is not None
-                and (now - reminder_at).total_seconds() / 86400.0 >= draft_grace_days_after_warn
-                and (last_act is None or last_act <= reminder_at)
+                idle_hours >= draft_close_hours
+                and has_fresh_reminder
+                and hours_since_reminder >= draft_grace_hours_after_warn
             ):
                 draft_buckets["stale_close_eligible"].append(entry)
-            elif idle_days >= draft_warn_days and reminder_at is None:
+            elif idle_hours >= draft_warn_hours and not has_fresh_reminder:
                 draft_buckets["stale_warn_eligible"].append(entry)
-            elif idle_days >= draft_warn_days and reminder_at is not None:
-                # Reminded, waiting for grace window to elapse before closure.
-                draft_buckets["relay_eligible"].append(entry)
             else:
+                # Either 6h..12h idle, or already reminded and within the 12h post-warning grace window.
                 draft_buckets["relay_eligible"].append(entry)
             continue
 
@@ -474,7 +474,7 @@ def render_radar_markdown(
         f"| Bot/Copilot 线程死锁（HEAD 已批+双绿） | {len(analysis['bot_thread_deadlocks'])} | 过期 Copilot 线程自动关闭并合入 |",
         f"| 旧提交 CR 平台死锁（HEAD 已批+双绿+0 线程） | {len(analysis['stale_cr_deadlocks'])} | 核实闭环后解除过时旧 CR 并合入 |",
         f"| 多轮拉扯 PR（>=2 轮 / >=3 轮熔断） | {len(analysis['multi_round_prs'])} / {sum(1 for x in analysis['multi_round_prs'] if x['circuit_breaker'])} | 触发三轮熔断：直修、拆分或挂签 |",
-        f"| 未保留静默草稿（>=6h 待接力 / >=7d 提醒 / >=14d 关闭） | {len(analysis['draft_lifecycle']['relay_eligible'])} / {len(analysis['draft_lifecycle']['stale_warn_eligible'])} / {len(analysis['draft_lifecycle']['stale_close_eligible'])} | 6h 可接力，7d 自动提醒，14d 清理 |",
+        f"| 未保留静默草稿（>=6h 待接力 / >=12h 预警 / >=24h 关闭） | {len(analysis['draft_lifecycle']['relay_eligible'])} / {len(analysis['draft_lifecycle']['stale_warn_eligible'])} / {len(analysis['draft_lifecycle']['stale_close_eligible'])} | 6h 可接力，12h 自动预警，24h（且满 12h 缓冲）清理 |",
         "",
         "### 二、闭环提取的流程改进建议（Micro-RSI 汇总）",
         "",
@@ -529,15 +529,15 @@ def render_radar_markdown(
 
     warn_drafts = analysis["draft_lifecycle"]["stale_warn_eligible"]
     close_drafts = analysis["draft_lifecycle"]["stale_close_eligible"]
-    aged_relay = [d for d in analysis["draft_lifecycle"]["relay_eligible"] if d["idle_days"] >= 3.0]
-    if warn_drafts or close_drafts or aged_relay:
+    relay_drafts = analysis["draft_lifecycle"]["relay_eligible"]
+    if warn_drafts or close_drafts or relay_drafts:
         lines.extend(["", "### 七、未声明保留的静默草稿队列", ""])
-        for d in close_drafts[:15]:
-            lines.append(f"- [待关闭 >=14d] #{d['number']}（@{d['author']}，静默 {d['idle_days']} 天）：{d['title']}")
-        for d in warn_drafts[:15]:
-            lines.append(f"- [待提醒 >=7d] #{d['number']}（@{d['author']}，静默 {d['idle_days']} 天）：{d['title']}")
-        for d in sorted(aged_relay, key=lambda x: -x["idle_days"])[:15]:
-            lines.append(f"- [待接力 >=3d] #{d['number']}（@{d['author']}，静默 {d['idle_days']} 天）：{d['title']}")
+        for d in sorted(close_drafts, key=lambda x: -x["idle_hours"])[:25]:
+            lines.append(f"- [待关闭 >=24h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
+        for d in sorted(warn_drafts, key=lambda x: -x["idle_hours"])[:25]:
+            lines.append(f"- [待预警 >=12h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
+        for d in sorted(relay_drafts, key=lambda x: -x["idle_hours"])[:15]:
+            lines.append(f"- [待接力/缓冲期 >=6h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
 
     return "\n".join(lines) + "\n"
 
@@ -690,16 +690,16 @@ def apply_stale_draft_lifecycle(
     analysis: dict[str, Any],
     *,
     apply: bool = False,
-    max_actions: int = 20,
+    max_actions: int = 30,
 ) -> list[dict[str, Any]]:
     actions: list[dict[str, Any]] = []
     for d in analysis["draft_lifecycle"]["stale_warn_eligible"][:max_actions]:
         body = (
             f"{STALE_DRAFT_REMINDER_MARKER}\n"
-            f"友好提醒 @{d['author']}：本草稿 PR 已连续 **{d['idle_days']} 天** 无新提交与回复，且未标注保留声明。\n\n"
+            f"友好提醒 @{d['author']}：本草稿 PR 已连续 **{d['idle_hours']} 小时** 无新提交与回复，且未标注保留声明。\n\n"
             "- 若仍在开发中或需长期保留（如负控/依赖等待），请回复说明或在标题/正文加入 `keep-draft` / `保留草稿`；\n"
             "- 若已可进入审查，请执行 `python scripts/preflight_pr.py --base origin/main` 后转为 `Ready for review`；\n"
-            "- 若超过 14 天仍无更新且满 7 天宽限期，本草稿将被自动关闭以保持队列整洁（分支不会被删除，随时可重开）。"
+            "- 若满 24 小时且距本提醒满 12 小时缓冲期仍无更新，本草稿将被自动关闭以保持队列整洁（分支不会被删除，随时可重开）。"
         )
         actions.append({"action": "warn", "pr": d["number"], "applied": apply})
         if apply:
@@ -711,8 +711,8 @@ def apply_stale_draft_lifecycle(
     remaining = max(0, max_actions - len(actions))
     for d in analysis["draft_lifecycle"]["stale_close_eligible"][:remaining]:
         body = (
-            f"按仓库草稿生命周期约定，本草稿 PR 未标注保留声明、已连续静默 **{d['idle_days']} 天** "
-            "且自上次 7 天提醒后仍无新提交或回复，现自动关闭以保持协作队列清晰。"
+            f"按仓库草稿生命周期约定，本草稿 PR 未标注保留声明、已连续静默 **{d['idle_hours']} 小时** "
+            "且自上次 12 小时预警后已满 12 小时缓冲期仍无新提交或回复，现自动关闭以保持协作队列清晰。"
             "原分支未被删除，随时可在更新后重新打开（Reopen）并转为 Ready。"
         )
         actions.append({"action": "close", "pr": d["number"], "applied": apply})
@@ -779,7 +779,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--enforce-stale-drafts",
         action="store_true",
-        help="Warn unreserved drafts idle >=7d and close those idle >=14d (>=7d post-warning)",
+        help="Warn unreserved drafts idle >=12h and close those idle >=24h (>=12h post-warning)",
     )
     parser.add_argument(
         "--apply",

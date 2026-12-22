@@ -190,15 +190,18 @@ class DeadlockAndDraftLifecycleTests(unittest.TestCase):
         self.assertEqual(analysis["conflict_hotspots"][0]["conflict_prs"], 2)
 
     def test_stale_draft_lifecycle_protection_warning_and_grace_close(self) -> None:
-        def make_draft(num: int, days_idle: float, *, title: str = "wip", comments: list[dict] | None = None, truncated: bool = False) -> dict:
+        def _iso_hours_ago(hours: float) -> str:
+            return (NOW - dt.timedelta(hours=hours)).isoformat().replace("+00:00", "Z")
+
+        def make_draft(num: int, hours_idle: float, *, title: str = "wip", comments: list[dict] | None = None, truncated: bool = False) -> dict:
             return {
                 "number": num,
                 "title": title,
                 "body": "",
                 "isDraft": True,
-                "createdAt": _iso_days_ago(days_idle + 1),
-                "updatedAt": _iso_days_ago(days_idle),
-                "lastCommitAt": _iso_days_ago(days_idle),
+                "createdAt": _iso_hours_ago(hours_idle + 2),
+                "updatedAt": _iso_hours_ago(hours_idle),
+                "lastCommitAt": _iso_hours_ago(hours_idle),
                 "mergeable": "MERGEABLE",
                 "headRefOid": "f" * 40,
                 "author": "bob",
@@ -213,41 +216,50 @@ class DeadlockAndDraftLifecycleTests(unittest.TestCase):
                 "checks": {},
             }
 
-        # 1. Reserved keep-draft idle 20d -> protected.
-        d_reserved = make_draft(301, 20, title="docs: research keep-draft")
-        # 2. Idle 8d without reminder -> warn eligible.
-        d_warn = make_draft(302, 8, title="feat: unreserved draft")
-        # 3. Idle 15d with reminder only 3d ago -> grace period NOT elapsed, must NOT close yet.
+        # 1. Reserved keep-draft idle 72h -> protected.
+        d_reserved = make_draft(301, 72, title="docs: research keep-draft")
+        # 2. Idle 14h without warning -> warn eligible (>= 12h).
+        d_warn = make_draft(302, 14, title="feat: unreserved draft")
+        # 3. Idle 28h with warning only 6h ago -> 12h grace period NOT elapsed, must NOT close yet.
         d_grace = make_draft(
             303,
-            15,
-            comments=[{"author": "github-actions[bot]", "createdAt": _iso_days_ago(3), "body": rse.STALE_DRAFT_REMINDER_MARKER}],
+            28,
+            comments=[{"author": "github-actions[bot]", "createdAt": _iso_hours_ago(6), "body": rse.STALE_DRAFT_REMINDER_MARKER}],
         )
-        # 4. Idle 15d with reminder 8d ago and no subsequent author activity -> close eligible.
+        # 4. Idle 28h with warning 13h ago and no subsequent author activity -> close eligible (>= 24h idle & >= 12h grace).
         d_close = make_draft(
             304,
-            15,
-            comments=[{"author": "github-actions[bot]", "createdAt": _iso_days_ago(8), "body": rse.STALE_DRAFT_REMINDER_MARKER}],
+            28,
+            comments=[{"author": "github-actions[bot]", "createdAt": _iso_hours_ago(13), "body": rse.STALE_DRAFT_REMINDER_MARKER}],
         )
-        # 5. Idle 16d with reminder 8d ago BUT author commented 1d ago -> protected / relay only, NOT close.
+        # 5. Idle 30h with warning 14h ago BUT author commented 8h ago -> relay only (6h..12h idle), NOT close.
         d_replied = make_draft(
             305,
-            16,
+            30,
             comments=[
-                {"author": "github-actions[bot]", "createdAt": _iso_days_ago(8), "body": rse.STALE_DRAFT_REMINDER_MARKER},
-                {"author": "bob", "createdAt": _iso_days_ago(1), "body": "还在整理补充材料"},
+                {"author": "github-actions[bot]", "createdAt": _iso_hours_ago(14), "body": rse.STALE_DRAFT_REMINDER_MARKER},
+                {"author": "bob", "createdAt": _iso_hours_ago(8), "body": "还在整理补充材料"},
             ],
         )
-        # 6. Truncated comments -> fail closed (protected).
-        d_trunc = make_draft(306, 20, truncated=True)
+        # 6. Warning 30h ago, author commented 14h ago, then silent again >= 12h -> fresh warning (NOT immediate close).
+        d_replied_then_stale = make_draft(
+            306,
+            32,
+            comments=[
+                {"author": "github-actions[bot]", "createdAt": _iso_hours_ago(30), "body": rse.STALE_DRAFT_REMINDER_MARKER},
+                {"author": "bob", "createdAt": _iso_hours_ago(14), "body": "已收到"},
+            ],
+        )
+        # 7. Truncated comments -> fail closed (protected).
+        d_trunc = make_draft(307, 72, truncated=True)
 
         analysis = rse.analyze_collaboration_friction(
-            [d_reserved, d_warn, d_grace, d_close, d_replied, d_trunc],
+            [d_reserved, d_warn, d_grace, d_close, d_replied, d_replied_then_stale, d_trunc],
             now_utc=NOW,
         )
         dl = analysis["draft_lifecycle"]
-        self.assertEqual([x["number"] for x in dl["active_or_reserved"]], [301, 306])
-        self.assertEqual([x["number"] for x in dl["stale_warn_eligible"]], [302])
+        self.assertEqual([x["number"] for x in dl["active_or_reserved"]], [301, 307])
+        self.assertEqual([x["number"] for x in dl["stale_warn_eligible"]], [302, 306])
         self.assertEqual([x["number"] for x in dl["stale_close_eligible"]], [304])
         self.assertEqual(sorted(x["number"] for x in dl["relay_eligible"]), [303, 305])
 

@@ -1,17 +1,18 @@
 name: RSI Self-Diagnosis & Draft Hygiene
 
-# Self-contained daily repository self-improvement loop:
+# Self-contained repository self-improvement loop (every 6 hours):
 # - Checks out trusted `main` only (never PR head/merge refs).
 # - Harvests `流程改进建议` / `Micro-RSI` bullets from open PRs into one rolling
 #   `[RSI Radar]` control-tower Issue so recurring friction is promoted into
 #   infra PRs rather than lost in comments.
 # - Automatically resolves strictly outdated `@copilot-pull-request-reviewer`
 #   threads on HEAD-approved, double-green, zero-blocking-label Ready PRs.
-# - Enforces the 7-day warning / 14-day closure lifecycle on unreserved Drafts.
+# - Enforces the 12-hour warning / 24-hour closure lifecycle (with 12h grace
+#   after warning, preserving branches) on unreserved Drafts.
 
 on:
   schedule:
-    - cron: '30 1 * * *'
+    - cron: '15 */6 * * *'
   workflow_dispatch:
     inputs:
       apply:
