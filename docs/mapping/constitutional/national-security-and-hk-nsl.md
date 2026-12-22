@@ -12,7 +12,7 @@
 | 依据 | 模块 | 核心规范要件与边界 | 代表公开定理 |
 |---|---|---|---|
 | 第 1–14、84 条 | [GeneralPrinciples.lean](../../../CnLaw/Semantics/Constitutional/NationalSecurity/GeneralPrinciples.lean) | 立法目的与依宪依据；第 2 条国家安全“六类核心利益无险无威胁状态 + 持续保障能力”双要件；第 3–6 条总体国家安全观五支柱、领导体制、中央国家安全领导机构四职责与国家安全战略；第 7–10 条法治人权、四对安全关系统筹、预防与专门/群众结合、国际合作四原则；第 11–13 条普遍主体义务与双轨追责；第 14 条每年公历 4 月 15 日全民国家安全教育日（`TimePeriod.Ymd` 校验）；第 84 条 2015 年 7 月 1 日施行日边界 | `art2_national_security_dual_limb_iff`、`art2_capability_alone_insufficient`、`art11_art13_foreign_subject_asymmetry`、`art14_april_15_established`、`art84_effective_day_boundary` |
-| 第 15–34 条 | [SecurityTasks.lean](../../../CnLaw/Semantics/Constitutional/NationalSecurity/SecurityTasks.lean) | 第二章全部 20 条维护国家安全任务：政治安全正反双维度、人民安全、领陆内水领海领空四域、军事积极防御与四类涉外行动、经济/金融/资源能源/粮食、文化/科技/四类网络违法犯罪、民族与第 27 条四分立（正常宗教受保护不受境外干涉取消、反干涉、惩治违法犯罪、取缔邪教）、第 28 条反恐五分立（能力建设、五类工作授权、反极端主义、独立取缔恐怖活动组织、独立惩治暴恐）、社会公共安全、生态保护红线与大气水土壤、核安全四对象、外层空间/国际海底区域/极地、第 33 条海外利益预防保护与应急响应分离及任务动态完善 | `art15_political_security_iff`、`art17_territorial_security_iff`、`art25_cyber_security_iff`、`art27_foreign_interference_does_not_cancel_normal_protection`、`art28_ban_and_punishment_independent_of_five_works`、`art31_nuclear_security_iff`、`art32_frontier_security_iff`、`art33_preventive_without_threat_and_unlawful_barred` |
+| 第 15–34 条 | [SecurityTasks.lean](../../../CnLaw/Semantics/Constitutional/NationalSecurity/SecurityTasks.lean) | 第二章全部 20 条维护国家安全任务：政治安全正反双维度、人民安全、领陆内水领海领空四域、军事积极防御与四类涉外行动、经济/金融/资源能源/粮食、文化/科技/四类网络违法犯罪、民族与第 27 条五分立（正常宗教受保护不受境外干涉取消、反对境外干涉、惩治利用宗教违法犯罪、依法取缔邪教组织、防范制止并惩治邪教违法犯罪活动）、第 28 条反恐五分立（能力建设、五类工作授权、反极端主义、独立取缔恐怖活动组织、独立惩治暴恐）、社会公共安全、生态保护红线与大气水土壤、核安全四对象、外层空间/国际海底区域/极地、第 33 条海外利益预防保护与应急响应分离及任务动态完善 | `art15_political_security_iff`、`art17_territorial_security_iff`、`art25_cyber_security_iff`、`art27_foreign_interference_does_not_cancel_normal_protection`、`art27_cult_activity_separated_from_org_ban`、`art28_ban_and_punishment_independent_of_five_works`、`art31_nuclear_security_iff`、`art32_frontier_security_iff`、`art33_preventive_without_threat_and_unlawful_barred` |
 | 第 39、41–58、61–63、65–68 条 | [OrgansAndMechanisms.lean](../../../CnLaw/Semantics/Constitutional/NationalSecurity/OrgansAndMechanisms.lean) | 中央部门分工；第 41 条法院审判权与检察院检察权严格分离；第 42–43 条专门机关职权与不越权/不滥权/不侵权红线；第 44–50 条协调督查会商四维协同与咨询机制；第 51–54 条专门搜集、一般部门上报与“四不得”禁令；第 55–58 条风险预案评估预警与县级以上逐级/必要时越级上报（乡级政府排除边界）；第 61–63、65–68 条省级审查、重大事件启动、紧急/战争/动员后特别限权增义门槛、比例与最小侵害原则、四阶段统一发布及威胁控制消除后及时解除 | `art41_judicial_power_bijection`、`art54_any_prohibition_negates_compliance`、`art58_township_excluded_boundary`、`art63_major_event_without_art65_state_decision_blocks_special_measures`、`art66_proportionality_when_multiple_options`、`art68_lift_measures_iff` |
 | 第 69–79、82 条 | [SafeguardsAndCitizenDuties.lean](../../../CnLaw/Semantics/Constitutional/NationalSecurity/SafeguardsAndCitizenDuties.lean) | 保障体系、法治建设、经费装备、战略物资储备四环节、科技创新、专门人才与身份人身安置保护、专门工作手段与部门地方配合、国民教育与公务员培训双体系纳入；第 77 条公民组织七项义务、“任何个人和组织”双项绝对禁令及境内外国自然人第 1 款适用双候选解释分歧；第 78–79 条单位教育动员与企业事业配合；第 82 条批评建议权（不以违法失职为前提）与申诉控告检举权双轨监督 | `art72_reserve_compliance_iff`、`art76_education_integration_iff`、`art77_prohibition_applies_to_any_actor`、`art77_foreign_individual_p1_disagreement`、`art82_criticism_right_independent_of_misconduct` |
 
@@ -106,14 +106,14 @@
 | `cn_02_040` 第 24 条 | `SecurityTasks.lean:474` (p.1) | 逐字一致 | `S040.lean:42` | `art24_scitech_security_iff` |
 | `cn_02_040` 第 25 条 | `SecurityTasks.lean:502` (p.1) | 逐字一致 | `S040.lean:43` | `art25_cyber_security_iff` |
 | `cn_02_040` 第 26 条 | `SecurityTasks.lean:558` (p.1) | 逐字一致 | `S040.lean:44` | `art26_ethnic_security_iff` |
-| `cn_02_040` 第 27 条 | `SecurityTasks.lean:584` (p.1), `SecurityTasks.lean:595` (p.2) | 逐字一致 | `S040.lean:45`, `S040.lean:46` | `art27_normal_religion_protected_and_cult_outlawed` |
-| `cn_02_040` 第 28 条 | `SecurityTasks.lean:642` (p.1) | 逐字一致 | `S040.lean:47` | `art28_counter_terrorism_iff` |
-| `cn_02_040` 第 29 条 | `SecurityTasks.lean:721` (p.1) | 逐字一致 | `S040.lean:48` | `art29_social_public_safety_iff` |
-| `cn_02_040` 第 30 条 | `SecurityTasks.lean:751` (p.1) | 逐字一致 | `S040.lean:49` | `art30_ecological_security_iff` |
-| `cn_02_040` 第 31 条 | `SecurityTasks.lean:816` (p.1) | 逐字一致 | `S040.lean:50` | `art31_nuclear_security_iff` |
-| `cn_02_040` 第 32 条 | `SecurityTasks.lean:879` (p.1) | 逐字一致 | `S040.lean:51` | `art32_frontier_security_iff` |
-| `cn_02_040` 第 33 条 | `SecurityTasks.lean:937` (p.1) | 逐字一致 | `S040.lean:52` | `art33_overseas_protection_iff` |
-| `cn_02_040` 第 34 条 | `SecurityTasks.lean:1002` (p.1) | 逐字一致 | `S040.lean:53` | `art34_dynamic_task_iff` |
+| `cn_02_040` 第 27 条 | `SecurityTasks.lean:586` (p.1), `SecurityTasks.lean:599` (p.2) | 逐字一致 | `S040.lean:45`, `S040.lean:46` | `art27_normal_religion_protected_and_cult_outlawed`, `art27_cult_activity_separated_from_org_ban` |
+| `cn_02_040` 第 28 条 | `SecurityTasks.lean:662` (p.1) | 逐字一致 | `S040.lean:47` | `art28_counter_terrorism_iff` |
+| `cn_02_040` 第 29 条 | `SecurityTasks.lean:741` (p.1) | 逐字一致 | `S040.lean:48` | `art29_social_public_safety_iff` |
+| `cn_02_040` 第 30 条 | `SecurityTasks.lean:771` (p.1) | 逐字一致 | `S040.lean:49` | `art30_ecological_security_iff` |
+| `cn_02_040` 第 31 条 | `SecurityTasks.lean:836` (p.1) | 逐字一致 | `S040.lean:50` | `art31_nuclear_security_iff` |
+| `cn_02_040` 第 32 条 | `SecurityTasks.lean:899` (p.1) | 逐字一致 | `S040.lean:51` | `art32_frontier_security_iff` |
+| `cn_02_040` 第 33 条 | `SecurityTasks.lean:957` (p.1) | 逐字一致 | `S040.lean:52` | `art33_overseas_protection_iff` |
+| `cn_02_040` 第 34 条 | `SecurityTasks.lean:1022` (p.1) | 逐字一致 | `S040.lean:53` | `art34_dynamic_task_iff` |
 | `cn_02_040` 第 39 条 | `OrgansAndMechanisms.lean:69` (p.1) | 逐字一致 | `S040.lean:59` | `art39_central_dept_duty_iff` |
 | `cn_02_040` 第 41 条 | `OrgansAndMechanisms.lean:97` (p.1) | 逐字一致 | `S040.lean:63` | `art41_judicial_power_bijection` |
 | `cn_02_040` 第 42 条 | `OrgansAndMechanisms.lean:170` (p.1) | 逐字一致 | `S040.lean:64` | `art42_specialized_authority_iff` |

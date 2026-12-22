@@ -565,69 +565,89 @@ theorem art26_ethnic_security_iff (f : EthnicSecurityFacts) :
     (art26EthnicSecurity.expected f).1 = f.regionalAutonomyAndEqualityUpheld ∧
     (art26EthnicSecurity.expected f).2 = f.ethnicSeparatismPresent := ⟨rfl, rfl⟩
 
-/-- 第 27 条宗教信仰自由保护、反对境外干涉、惩治利用宗教违法犯罪及取缔邪教的分离判定结果。 -/
+/-- 第 27 条宗教信仰自由保护、反对境外干涉、惩治利用宗教违法犯罪、依法取缔邪教组织及惩治邪教违法犯罪活动的分离判定输入。 -/
 @[legal_model] structure ReligionAndCultFacts where
   isNormalReligiousActivity : FactStatus
   independentSelfManaged : FactStatus
   usesReligionForNsCrime : FactStatus
   foreignInterferenceInDomesticReligion : FactStatus
-  isCultOrganizationOrActivity : FactStatus
+  isCultOrganization : FactStatus
+  isCultIllegalOrCriminalActivity : FactStatus
 
 @[legal_model] structure Art27Outcome where
   normalReligiousActivityProtected : FactStatus
   opposeForeignInterferenceTriggered : FactStatus
   preventAndPunishReligiousCrimeTriggered : FactStatus
   banCultOrganizationTriggered : FactStatus
+  preventAndPunishCultCrimeTriggered : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art27ReligionAndCults : LegalModel (ReligionAndCultFacts → Art27Outcome) :=
   (SourceText.inEdition ⟨"cn_02_040", "2015-07-01"⟩ 27 "1"
     "国家依法保护公民宗教信仰自由和正常宗教活动，坚持宗教独立自主自办的原则，防范、制止和依法惩治利用宗教名义进行危害国家安全的违法犯罪活动，反对境外势力干涉境内宗教事务，维护正常宗教活动秩序。").literalModel
-    "将第 27 条四项规范后果分列：`normalReligiousActivityProtected` 仅要求属正常宗教活动、坚持独立自主自办且排除利用宗教危害国家安全与邪教活动（外部境外干涉企图本身不取消正常自主宗教活动受保护地位）；其余三项分别独立对应反对境外干涉、防范惩治利用宗教违法犯罪以及依法取缔邪教组织。"
-    "参照《宗教事务条例》第 4、62 条，正常、自主的宗教活动遭到境外干扰而未被控制、组织者抵制干扰且未涉犯罪或邪教时，仍继续受保护并同步触发反干涉响应；严禁将合法正常宗教活动与邪教或利用宗教危害国家安全违法犯罪活动混为一谈。"
+    "将第 27 条五项规范后果严格按对象分列：`normalReligiousActivityProtected` 仅要求属正常宗教活动、坚持独立自主自办且排除利用宗教危害国家安全、邪教组织与邪教违法犯罪活动（外部境外干涉企图本身不取消正常自主宗教活动受保护地位）；其余四项分别独立对应反对境外干涉、防范制止惩治利用宗教危害国家安全违法犯罪、依法取缔邪教组织（仅取决于 `isCultOrganization`），以及防范制止并依法惩治邪教违法犯罪活动（仅取决于 `isCultIllegalOrCriminalActivity`）。"
+    "参照《宗教事务条例》第 4、62 条，正常、自主的宗教活动遭到境外干扰而未被控制、组织者抵制干扰且未涉犯罪或邪教时，仍继续受保护并同步触发反干涉响应；第 27 条第 2 款分别规范“依法取缔邪教组织”与“防范、制止和依法惩治邪教违法犯罪活动”，仅查明个人邪教违法犯罪活动而组织事实尚待核定或已否定时，不得直接认定取缔组织。"
     (fun f =>
       { normalReligiousActivityProtected :=
           FactStatus.all [f.isNormalReligiousActivity, f.independentSelfManaged,
-            f.usesReligionForNsCrime.not, f.isCultOrganizationOrActivity.not]
+            f.usesReligionForNsCrime.not, f.isCultOrganization.not,
+            f.isCultIllegalOrCriminalActivity.not]
         opposeForeignInterferenceTriggered := f.foreignInterferenceInDomesticReligion
         preventAndPunishReligiousCrimeTriggered := f.usesReligionForNsCrime
-        banCultOrganizationTriggered := f.isCultOrganizationOrActivity })
+        banCultOrganizationTriggered := f.isCultOrganization
+        preventAndPunishCultCrimeTriggered := f.isCultIllegalOrCriminalActivity })
     (supporting := [.related (SourceText.inEdition ⟨"cn_02_040", "2015-07-01"⟩ 27 "2"
       "国家依法取缔邪教组织，防范、制止和依法惩治邪教违法犯罪活动。")
-      "第 27 条第 2 款明确依法取缔邪教组织并惩治邪教违法犯罪。"])
+      "第 27 条第 2 款分别明确依法取缔邪教组织，以及防范、制止和依法惩治邪教违法犯罪活动。"])
 
 theorem art27_normal_religion_protected_and_cult_outlawed (f : ReligionAndCultFacts) :
     ((art27ReligionAndCults.expected f).normalReligiousActivityProtected = .established ↔
       f.isNormalReligiousActivity = .established ∧
       f.independentSelfManaged = .established ∧
       f.usesReligionForNsCrime = .negated ∧
-      f.isCultOrganizationOrActivity = .negated) ∧
+      f.isCultOrganization = .negated ∧
+      f.isCultIllegalOrCriminalActivity = .negated) ∧
     ((art27ReligionAndCults.expected f).normalReligiousActivityProtected = .negated ↔
       f.isNormalReligiousActivity = .negated ∨
       f.independentSelfManaged = .negated ∨
       f.usesReligionForNsCrime = .established ∨
-      f.isCultOrganizationOrActivity = .established) ∧
+      f.isCultOrganization = .established ∨
+      f.isCultIllegalOrCriminalActivity = .established) ∧
     (art27ReligionAndCults.expected f).opposeForeignInterferenceTriggered = f.foreignInterferenceInDomesticReligion ∧
     (art27ReligionAndCults.expected f).preventAndPunishReligiousCrimeTriggered = f.usesReligionForNsCrime ∧
-    (art27ReligionAndCults.expected f).banCultOrganizationTriggered = f.isCultOrganizationOrActivity := by
-  refine ⟨?_, ?_, rfl, rfl, rfl⟩
+    (art27ReligionAndCults.expected f).banCultOrganizationTriggered = f.isCultOrganization ∧
+    (art27ReligionAndCults.expected f).preventAndPunishCultCrimeTriggered = f.isCultIllegalOrCriminalActivity := by
+  refine ⟨?_, ?_, rfl, rfl, rfl, rfl⟩
   · change FactStatus.all [f.isNormalReligiousActivity, f.independentSelfManaged,
-        f.usesReligionForNsCrime.not, f.isCultOrganizationOrActivity.not] = .established ↔ _
+        f.usesReligionForNsCrime.not, f.isCultOrganization.not,
+        f.isCultIllegalOrCriminalActivity.not] = .established ↔ _
     rw [FactStatus.all_eq_established_iff]
     simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
       not_eq_established_iff]
   · change FactStatus.all [f.isNormalReligiousActivity, f.independentSelfManaged,
-        f.usesReligionForNsCrime.not, f.isCultOrganizationOrActivity.not] = .negated ↔ _
+        f.usesReligionForNsCrime.not, f.isCultOrganization.not,
+        f.isCultIllegalOrCriminalActivity.not] = .negated ↔ _
     rw [all_eq_negated_iff]
     simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
       not_eq_negated_iff]
 
 /-- 第 27 条第 1 款正常宗教受保护不受境外干涉取消定理：
-在正常性、独立自主自办成立且无利用宗教犯罪及邪教前提下，无论是否存在境外干涉企图或干涉尚待核定，正常宗教活动仍持续受保护，同时反干涉响应独立反映境外干涉状态。 -/
+在正常性、独立自主自办成立且无利用宗教犯罪、邪教组织及邪教违法犯罪活动前提下，无论是否存在境外干涉企图或干涉尚待核定，正常宗教活动仍持续受保护，同时反干涉响应独立反映境外干涉状态。 -/
 theorem art27_foreign_interference_does_not_cancel_normal_protection (fi : FactStatus) :
-    (art27ReligionAndCults.expected ⟨.established, .established, .negated, fi, .negated⟩).normalReligiousActivityProtected = .established ∧
-    (art27ReligionAndCults.expected ⟨.established, .established, .negated, fi, .negated⟩).opposeForeignInterferenceTriggered = fi := by
+    (art27ReligionAndCults.expected ⟨.established, .established, .negated, fi, .negated, .negated⟩).normalReligiousActivityProtected = .established ∧
+    (art27ReligionAndCults.expected ⟨.established, .established, .negated, fi, .negated, .negated⟩).opposeForeignInterferenceTriggered = fi := by
   exact ⟨rfl, rfl⟩
+
+/-- 第 27 条第 2 款邪教组织取缔与邪教违法犯罪活动惩治分离对照定理：
+固定前四项为否且已查明邪教违法犯罪活动（`.established`）时，仅当组织事实已确立才触发取缔组织；组织事实尚待核定或已否定时，取缔组织分别保持待核或否定，不因违法活动成立而被直接触发，同时活动惩治独立触发。 -/
+theorem art27_cult_activity_separated_from_org_ban :
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .established, .established⟩).banCultOrganizationTriggered = .established ∧
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .established, .established⟩).preventAndPunishCultCrimeTriggered = .established ∧
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .undetermined, .established⟩).banCultOrganizationTriggered = .undetermined ∧
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .undetermined, .established⟩).preventAndPunishCultCrimeTriggered = .established ∧
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .negated, .established⟩).banCultOrganizationTriggered = .negated ∧
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .negated, .established⟩).preventAndPunishCultCrimeTriggered = .established := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 第 28 条反恐怖主义依法开展的五项明列工作。 -/
 @[legal_model, legal_non_action] inductive CounterTerrorWork where
@@ -1015,16 +1035,24 @@ theorem art34_dynamic_task_iff (f : DynamicTaskFacts) :
 /-! ## 六、匿名临界回归样例 -/
 
 example :
-    (art27ReligionAndCults.expected ⟨.established, .established, .negated, .negated, .negated⟩) =
-      ⟨.established, .negated, .negated, .negated⟩ := rfl
+    (art27ReligionAndCults.expected ⟨.established, .established, .negated, .negated, .negated, .negated⟩) =
+      ⟨.established, .negated, .negated, .negated, .negated⟩ := rfl
 
 example :
-    (art27ReligionAndCults.expected ⟨.established, .established, .negated, .established, .negated⟩) =
-      ⟨.established, .established, .negated, .negated⟩ := rfl
+    (art27ReligionAndCults.expected ⟨.established, .established, .negated, .established, .negated, .negated⟩) =
+      ⟨.established, .established, .negated, .negated, .negated⟩ := rfl
 
 example :
-    (art27ReligionAndCults.expected ⟨.established, .established, .negated, .negated, .established⟩) =
-      ⟨.negated, .negated, .negated, .established⟩ := rfl
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .established, .established⟩) =
+      ⟨.negated, .negated, .negated, .established, .established⟩ := rfl
+
+example :
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .undetermined, .established⟩) =
+      ⟨.negated, .negated, .negated, .undetermined, .established⟩ := rfl
+
+example :
+    (art27ReligionAndCults.expected ⟨.negated, .negated, .negated, .negated, .negated, .established⟩) =
+      ⟨.negated, .negated, .negated, .negated, .established⟩ := rfl
 
 example :
     art33OverseasProtection.expected ⟨none, .established, .established⟩ = ⟨.undetermined, .undetermined⟩ := rfl
