@@ -28,7 +28,7 @@ import CnLaw.Kernel.TimePeriod
 - 本模块采用行内 `SourceText.inEdition ⟨"cn_04_052", "2025-12-01"⟩` 锚定全部条款，与主分支既有 `FoodSafety/Control.lean` 及开放 PR 严格保持条款与文件双重互斥。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+namespace CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel
 
@@ -1533,4 +1533,4 @@ theorem art32_standard_evaluation_iff (f : Art32StandardEvaluationFacts) :
     FactStatus.all, FactStatus.and_eq_established_iff, fs_or_established_iff,
     fs_not_established_iff, fs_and_negated_iff, FactStatus.or_eq_negated_iff, fs_not_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+end CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards

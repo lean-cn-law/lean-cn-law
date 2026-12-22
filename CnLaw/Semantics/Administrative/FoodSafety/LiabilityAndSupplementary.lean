@@ -4,9 +4,9 @@ import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods
+import CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
+import CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods
 
 /-!
 # 《中华人民共和国食品安全法》法律责任（互斥条款）与附则（第127、129、137–147、149–154条）
@@ -29,12 +29,12 @@ import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFood
    - 第151–154条：转基因与食盐未作规定补充适用其他法律法规、五类特殊领域立法与监管权限分派（含铁路民航、保健食品、食品相关产品、国境口岸、军队中央军委）、国务院体制调整授权及第154条 2015-10-01 原施行日（区别于 2025-12-01 修正案施行日）。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LiabilityAndSupplementary
+namespace CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.TimePeriod CnLaw.Interpretation
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods
+open CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+open CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
+open CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods
 
 /-- 检验费/认证费五倍以上十倍以下（不足一万元处五万元以上十万元以下）精确整数分罚款上下限（1元 = 100分）。 -/
 @[legal_auxiliary "第138/139条费用倍数与不足1万元定额罚款精确整数分上下限计算函数"]
@@ -1245,4 +1245,4 @@ theorem art154_commencement_iff (f : Art154CommencementFacts) :
   simp only [art154CommencementModel, LawSource.SourceText.literalModel, LegalModel.literal]
   cases hv : d.valid <;> simp [fs_ofBool_established_iff, fs_ofBool_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LiabilityAndSupplementary
+end CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary

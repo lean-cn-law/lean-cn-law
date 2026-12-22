@@ -2,8 +2,9 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+import CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
+import CnLaw.Semantics.Administrative.FoodSafety.InspectionReports
 
 /-!
 # 《中华人民共和国食品安全法》食品检验与食品进出口（第84–86、89–101条）
@@ -22,11 +23,11 @@ import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessCon
    - 第99–101条：出口食品符合进口国标准或合同要求及企业/种养殖场备案、四类信息汇总通报与不良信用记录加强检疫、境外体系评估审查。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.InspectionImportExport
+namespace CnLaw.Semantics.Administrative.FoodSafety.InspectionImportExport
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.TimePeriod
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+open CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+open CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
 
 /-! ## 第五章 食品检验（第84–86、89–90条） -/
 
@@ -670,4 +671,4 @@ theorem art101_foreign_system_eval_iff (f : Art101ForeignSystemEvalFacts) :
   simp [art101ForeignSystemEvalModel, LawSource.SourceText.literalModel, LegalModel.literal,
     fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff, fs_not_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.InspectionImportExport
+end CnLaw.Semantics.Administrative.FoodSafety.InspectionImportExport

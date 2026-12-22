@@ -4,7 +4,7 @@
 
 ### 一、总则、食品安全风险监测评估与食品安全标准（第 1–32 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
@@ -19,19 +19,19 @@
 
 ### 二、食品生产经营一般规定与过程控制（第 33–34、36–40、42–62 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
 | 第 33–34、36 条 | 第 33 条双轨核验食品生产经营者十一项基本条件与非食品生产经营者贮存运输装卸适用第 6 项；第 34 条十三项绝对禁止行为任一即触发禁令；第 36 条核验小作坊和食品摊贩安全底线与省级管理办法。 | `art33_operation_conditions_iff` `art34_prohibited_foods_iff` `art36_small_workshop_vendor_iff` |
-| 第 37–40、42–43 条 | 第 37 条刻画“三新”产品安全性评估与 60 日审查许可/不予许可书面说理（附起算日排除 `≤60` 与含起算日 `≤59` 双候选解释及精确分歧域 `d = 60` 见证）；第 38 条禁添药品与药食同源目录物质唯一例外；第 39–40 条核验添加剂生产许可与技术必要性/风险评估双前提；第 42–43 条核验全程追溯与规模化保险政策鼓励。 | `art37_novel_product_review_iff` `art37_start_day_disagree_domain_iff` `art37_start_day_disagreeOn` `art38_medicine_homology_iff` `art39_additive_license_iff` `art40_additive_usage_iff` `art42_traceability_iff` `art43_scale_insurance_iff` |
+| 第 37–40、42–43 条 | 第 37 条刻画“三新”产品安全性评估审查，显式分离申请人提交义务（`applicantSubmissionCompliant`）、国务院卫生行政部门收件起算（`agencyReviewClockStarted`）、机关 60 日审查时限（`agencyWithin60Days`，未收件起算时不归责机关超期）与整体申报—收件—决定程序合规（`decisionProcedureValid`），并附起算日排除 `≤60` 与含起算日 `≤59` 双候选解释及精确分歧域 `d = 60` 见证；第 38 条禁添药品与药食同源目录物质唯一例外；第 39–40 条核验添加剂生产许可与技术必要性/风险评估双前提；第 42–43 条核验全程追溯与规模化保险政策鼓励。 | `art37_novel_product_review_iff` `art37_submission_receipt_deadline_boundaries` `art37_start_day_disagree_domain_iff` `art37_start_day_disagreeOn` `art38_medicine_homology_iff` `art39_additive_license_iff` `art40_additive_usage_iff` `art42_traceability_iff` `art43_scale_insurance_iff` |
 | 第 44–49 条 | 第 44 条核验主要负责人全面负责、管理人员考核合格上岗与监管随机抽考不得收费；第 45 条锁定接触直接入口食品岗位有碍疾病禁入与年度健康证明；第 46 条四项生产控制；第 47 条分条件变化立即整改与潜在事故风险停产报告二级响应；第 48 条 GMP/HACCP 免费跟踪调查与撤销公告；第 49 条安全间隔期/休药期及蔬菜瓜果茶叶中草药禁剧毒高毒农药。 | `art44_enterprise_management_iff` `art45_health_management_iff` `art46_production_control_iff` `art47_self_inspection_iff` `art48_gmp_haccp_cert_iff` `art49_agri_inputs_iff` |
 | 第 50–53 条 | 第 50 条核验进货查验、无合格证食品原料依标检验，并用精确公历 `TimePeriod.Ymd`（`addMonthsClamped? 6` 与 `addYearsClamped? 2`）刻画保质期满后 6 个自然月/无明确期 2 个自然年保存期（附起算日双候选解释与分歧域见证）；第 51、53 条直接衔接第 50 条保存期，第 53 条精准刻画统一配送企业总部统一查验记录例外与批发销售记录；第 52 条出厂前依标检验合格准入。 | `art50_incoming_check_iff` `art50_retention_calendar_iff` `art50_retention_disagree_domain_iff` `art50_retention_disagreeOn` `art51_outgoing_record_iff` `art52_release_inspection_iff` `art53_operator_records_iff` |
 | 第 54–62 条 | 第 54 条贮存清库与散装贮存标示；第 55 条餐饮待加工查验直接衔接第 34 条第 6 项禁令；第 56–58 条设施维护、集中用餐单位订餐持证与当餐加工及集中消毒单位逐批检验独立包装标示；第 59–60 条食品添加剂出厂与进货记录衔接第 50 条保存期；第 61–62 条市场开办者查证与网络第三方平台实名登记、查证、一般制止报告及严重违法立即停止平台服务二级响应。 | `art54_storage_iff` `art55_catering_raw_material_iff` `art56_catering_facility_iff` `art57_institutional_dining_iff` `art58_disinfection_unit_iff` `art59_additive_outgoing_record_iff` `art60_additive_incoming_record_iff` `art61_market_organizer_iff` `art62_online_platform_iff` |
 
 ### 三、食用农产品市场销售、标签说明书广告与特殊食品（第 64–83 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@
 
 ### 四、食品检验与食品进出口（第 84–86、89–101 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.InspectionImportExport`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.InspectionImportExport`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
@@ -52,7 +52,7 @@
 
 ### 五、食品安全事故处置与监督管理（第 102、106–121 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.AccidentsAndSupervision`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
@@ -63,7 +63,7 @@
 
 ### 六、法律责任（互斥条款）与附则（第 127、129、137–147、149–154 条）
 
-模块：`CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LiabilityAndSupplementary`
+模块：`CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary`
 
 | 条款 | 改变结论的关键事实与边界 | 公开证明 |
 | --- | --- | --- |
@@ -74,7 +74,7 @@
 
 ### 七、132 条法源引文与仓内骨架逐条对照表（可离线复算）
 
-下表将本专题 132 条条款、140 条登记公开定理及 249 处法源引文逐条锚定至仓内现行 2025-12-01 版全国骨架`CnLawNational/N/Administrative/S052/Part001.lean` 至 `Part003.lean`（共 154 条、311 款），便于离线逐条复算：
+下表将本专题 132 条条款、141 条登记公开定理及 249 处法源引文逐条锚定至仓内现行 2025-12-01 版全国骨架`CnLawNational/N/Administrative/S052/Part001.lean` 至 `Part003.lean`（共 154 条、311 款），便于离线逐条复算：
 
 - 全量编程核验结果：249 处引文零半角标点错录；其中 197 处与骨架 `Norm` 引文字串连续逐字命中，其余 52 处系骨架对多句或分项条文（如“（一）……（五）”）作了拆句或分项结构化存储，反向核验骨架所载全部引文段均与本专题对应条款引文零字符差异。
 
@@ -115,31 +115,31 @@
 | 第 33 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L66-L67` | `ProductionAndProcessControl.lean:129` (`art33_operation_conditions_iff`) | 2 处引文（1 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
 | 第 34 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L68` | `ProductionAndProcessControl.lean:190` (`art34_prohibited_foods_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
 | 第 36 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L71-L73` | `ProductionAndProcessControl.lean:249` (`art36_small_workshop_vendor_iff`) | 3 处引文（2 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 37 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L74` | `ProductionAndProcessControl.lean:306` (`art37_novel_product_review_iff`)；`ProductionAndProcessControl.lean:389` (`art37_start_day_disagree_domain_iff`)；`ProductionAndProcessControl.lean:394` (`art37_start_day_disagreeOn`) | 1 处引文，骨架全量逐字命中（0 异文） |
-| 第 38 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L75` | `ProductionAndProcessControl.lean:416` (`art38_medicine_homology_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
-| 第 39 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L76-L77` | `ProductionAndProcessControl.lean:446` (`art39_additive_license_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
-| 第 40 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L78-L79` | `ProductionAndProcessControl.lean:489` (`art40_additive_usage_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
-| 第 42 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L85-L87` | `ProductionAndProcessControl.lean:524` (`art42_traceability_iff`) | 3 处引文，骨架全量逐字命中（0 异文） |
-| 第 43 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L88-L89` | `ProductionAndProcessControl.lean:554` (`art43_scale_insurance_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
-| 第 44 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L90-L92` | `ProductionAndProcessControl.lean:606` (`art44_enterprise_management_iff`) | 3 处引文，骨架全量逐字命中（0 异文） |
-| 第 45 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L93-L94` | `ProductionAndProcessControl.lean:655` (`art45_health_management_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
-| 第 46 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L95` | `ProductionAndProcessControl.lean:691` (`art46_production_control_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 47 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L96` | `ProductionAndProcessControl.lean:733` (`art47_self_inspection_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
-| 第 48 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L97-L98` | `ProductionAndProcessControl.lean:778` (`art48_gmp_haccp_cert_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
-| 第 49 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L99-L101` | `ProductionAndProcessControl.lean:826` (`art49_agri_inputs_iff`) | 3 处引文（0 处直连命中，3 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 50 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L102-L103` | `ProductionAndProcessControl.lean:882` (`art50_incoming_check_iff`)；`ProductionAndProcessControl.lean:907` (`art50_retention_calendar_iff`)；`ProductionAndProcessControl.lean:978` (`art50_retention_disagree_domain_iff`)；`ProductionAndProcessControl.lean:995` (`art50_retention_disagreeOn`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 51 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L104` | `ProductionAndProcessControl.lean:1023` (`art51_outgoing_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 52 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L105` | `ProductionAndProcessControl.lean:1051` (`art52_release_inspection_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 53 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L106-L109` | `ProductionAndProcessControl.lean:1106` (`art53_operator_records_iff`) | 4 处引文（0 处直连命中，4 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 54 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L110-L111` | `ProductionAndProcessControl.lean:1160` (`art54_storage_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 55 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L112-L113` | `ProductionAndProcessControl.lean:1203` (`art55_catering_raw_material_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 56 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L114-L115` | `ProductionAndProcessControl.lean:1244` (`art56_catering_facility_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 57 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L116-L117` | `ProductionAndProcessControl.lean:1289` (`art57_institutional_dining_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 58 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L118-L119` | `ProductionAndProcessControl.lean:1334` (`art58_disinfection_unit_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 59 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L120` | `ProductionAndProcessControl.lean:1371` (`art59_additive_outgoing_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 60 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L121` | `ProductionAndProcessControl.lean:1404` (`art60_additive_incoming_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
-| 第 61 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L122` | `ProductionAndProcessControl.lean:1437` (`art61_market_organizer_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
-| 第 62 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L123-L124` | `ProductionAndProcessControl.lean:1494` (`art62_online_platform_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 37 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L74` | `ProductionAndProcessControl.lean:318` (`art37_novel_product_review_iff`)；`ProductionAndProcessControl.lean:411` (`art37_submission_receipt_deadline_boundaries`)；`ProductionAndProcessControl.lean:469` (`art37_start_day_disagree_domain_iff`)；`ProductionAndProcessControl.lean:474` (`art37_start_day_disagreeOn`) | 1 处引文，骨架全量逐字命中（0 异文） |
+| 第 38 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L75` | `ProductionAndProcessControl.lean:496` (`art38_medicine_homology_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
+| 第 39 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L76-L77` | `ProductionAndProcessControl.lean:526` (`art39_additive_license_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 40 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L78-L79` | `ProductionAndProcessControl.lean:569` (`art40_additive_usage_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 42 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L85-L87` | `ProductionAndProcessControl.lean:604` (`art42_traceability_iff`) | 3 处引文，骨架全量逐字命中（0 异文） |
+| 第 43 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L88-L89` | `ProductionAndProcessControl.lean:634` (`art43_scale_insurance_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 44 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L90-L92` | `ProductionAndProcessControl.lean:686` (`art44_enterprise_management_iff`) | 3 处引文，骨架全量逐字命中（0 异文） |
+| 第 45 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L93-L94` | `ProductionAndProcessControl.lean:735` (`art45_health_management_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 46 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L95` | `ProductionAndProcessControl.lean:771` (`art46_production_control_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 47 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L96` | `ProductionAndProcessControl.lean:813` (`art47_self_inspection_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
+| 第 48 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L97-L98` | `ProductionAndProcessControl.lean:858` (`art48_gmp_haccp_cert_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
+| 第 49 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L99-L101` | `ProductionAndProcessControl.lean:906` (`art49_agri_inputs_iff`) | 3 处引文（0 处直连命中，3 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 50 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L102-L103` | `ProductionAndProcessControl.lean:962` (`art50_incoming_check_iff`)；`ProductionAndProcessControl.lean:987` (`art50_retention_calendar_iff`)；`ProductionAndProcessControl.lean:1058` (`art50_retention_disagree_domain_iff`)；`ProductionAndProcessControl.lean:1075` (`art50_retention_disagreeOn`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 51 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L104` | `ProductionAndProcessControl.lean:1103` (`art51_outgoing_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 52 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L105` | `ProductionAndProcessControl.lean:1131` (`art52_release_inspection_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 53 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L106-L109` | `ProductionAndProcessControl.lean:1186` (`art53_operator_records_iff`) | 4 处引文（0 处直连命中，4 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 54 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L110-L111` | `ProductionAndProcessControl.lean:1240` (`art54_storage_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 55 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L112-L113` | `ProductionAndProcessControl.lean:1283` (`art55_catering_raw_material_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 56 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L114-L115` | `ProductionAndProcessControl.lean:1324` (`art56_catering_facility_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 57 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L116-L117` | `ProductionAndProcessControl.lean:1369` (`art57_institutional_dining_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 58 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L118-L119` | `ProductionAndProcessControl.lean:1414` (`art58_disinfection_unit_iff`) | 2 处引文（0 处直连命中，2 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 59 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L120` | `ProductionAndProcessControl.lean:1451` (`art59_additive_outgoing_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 60 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L121` | `ProductionAndProcessControl.lean:1484` (`art60_additive_incoming_record_iff`) | 1 处引文（0 处直连命中，1 处含骨架拆句/分项压缩项，双向重叠 0 异文） |
+| 第 61 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L122` | `ProductionAndProcessControl.lean:1517` (`art61_market_organizer_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
+| 第 62 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L123-L124` | `ProductionAndProcessControl.lean:1574` (`art62_online_platform_iff`) | 2 处引文，骨架全量逐字命中（0 异文） |
 | 第 64 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L130` | `LabelsAdsAndSpecialFoods.lean:60` (`art64_wholesale_market_test_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
 | 第 65 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L131` | `LabelsAdsAndSpecialFoods.lean:98` (`art65_edible_agri_record_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |
 | 第 66 条 | `CnLawNational/N/Administrative/S052/Part001.lean:L132` | `LabelsAdsAndSpecialFoods.lean:139` (`art66_agri_preservative_iff`) | 1 处引文，骨架全量逐字命中（0 异文） |

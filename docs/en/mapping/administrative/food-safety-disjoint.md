@@ -4,7 +4,7 @@
 
 ### 1. General Provisions, Risk Monitoring & Assessment, and Food Safety Standards (Articles 1–32)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -19,19 +19,19 @@ Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandar
 
 ### 2. General Production/Operation Rules and Process Control (Articles 33–34, 36–40, 42–62)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
 | Arts 33–34, 36 | Article 33 separates eleven operator requirements from item (6) applied to non-operator storage/transport/handling; Article 34 encodes thirteen disjunctive absolute prohibitions; Article 36 encodes small workshop/vendor baseline safety and provincial rules. | `art33_operation_conditions_iff` `art34_prohibited_foods_iff` `art36_small_workshop_vendor_iff` |
-| Arts 37–40, 42–43 | Article 37 models novel food/additive/related-product 60-day NHC safety review and decision split (with start-day excluded `≤60` vs included `≤59` candidate readings and exact `d = 60` disagreement proof); Article 38 bans adding medicine with the sole food-and-TCM catalog exception; Articles 39–40 model additive licensing and technical-necessity/safety listing; Articles 42–43 model traceability and scale/insurance encouragement. | `art37_novel_product_review_iff` `art37_start_day_disagree_domain_iff` `art37_start_day_disagreeOn` `art38_medicine_homology_iff` `art39_additive_license_iff` `art40_additive_usage_iff` `art42_traceability_iff` `art43_scale_insurance_iff` |
+| Arts 37–40, 42–43 | Article 37 models novel food/additive/related-product NHC safety review by explicitly separating applicant submission duty (`applicantSubmissionCompliant`), NHC receipt clock-start (`agencyReviewClockStarted`), agency 60-day review deadline (`agencyWithin60Days`, never faulting the agency before receipt), and overall submission-receipt-decision procedure validity (`decisionProcedureValid`), plus start-day excluded `≤60` vs included `≤59` candidate readings and exact `d = 60` disagreement proof; Article 38 bans adding medicine with the sole food-and-TCM catalog exception; Articles 39–40 model additive licensing and technical-necessity/safety listing; Articles 42–43 model traceability and scale/insurance encouragement. | `art37_novel_product_review_iff` `art37_submission_receipt_deadline_boundaries` `art37_start_day_disagree_domain_iff` `art37_start_day_disagreeOn` `art38_medicine_homology_iff` `art39_additive_license_iff` `art40_additive_usage_iff` `art42_traceability_iff` `art43_scale_insurance_iff` |
 | Arts 44–49 | Article 44 models principal-officer accountability, manager competence exams, and free regulatory spot exams; Article 45 models direct-consumption-contact disease bars and annual health certificates; Article 46 models four production controls; Article 47 separates rectification from immediate halt and county reporting on potential accident risks; Article 48 bans follow-up fees for GMP/HACCP certification bodies; Article 49 enforces withdrawal periods and bans extremely/highly toxic pesticides on vegetables, fruits, tea, and herbs. | `art44_enterprise_management_iff` `art45_health_management_iff` `art46_production_control_iff` `art47_self_inspection_iff` `art48_gmp_haccp_cert_iff` `art49_agri_inputs_iff` |
 | Arts 50–53 | Article 50 models incoming inspection, raw-material self-testing when certificates are unavailable, and exact `TimePeriod.Ymd` calendar record retention (6 natural months post shelf-life or 2 natural years without definite shelf-life, with start-day candidate readings and `DisagreeOn` witness); Articles 51 and 53 reuse Article 50 retention, with Article 53 capturing unified-distribution HQ verification and wholesale records; Article 52 enforces pre-release standard testing. | `art50_incoming_check_iff` `art50_retention_calendar_iff` `art50_retention_disagree_domain_iff` `art50_retention_disagreeOn` `art51_outgoing_record_iff` `art52_release_inspection_iff` `art53_operator_records_iff` |
 | Arts 54–62 | Article 54 models storage/expiry clearing and bulk storage labeling; Article 55 directly links Article 34(6) for catering raw-material checks; Articles 56–58 model catering equipment, institutional canteens and same-meal suppliers, and centralized tableware disinfection batch testing/packaging; Articles 59–60 reuse Article 50 retention for additive records; Articles 61–62 model market organizers and online third-party platform real-name registration, licensing check, violation reporting, and immediate service termination on serious violations. | `art54_storage_iff` `art55_catering_raw_material_iff` `art56_catering_facility_iff` `art57_institutional_dining_iff` `art58_disinfection_unit_iff` `art59_additive_outgoing_record_iff` `art60_additive_incoming_record_iff` `art61_market_organizer_iff` `art62_online_platform_iff` |
 
 ### 3. Edible Agricultural Product Market Sales, Labels, Ads, and Special Foods (Articles 64–83)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFo
 
 ### 4. Food Inspection and Food Import & Export (Articles 84–86, 89–101)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.InspectionImportExport`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.InspectionImportExport`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.InspectionImportExpor
 
 ### 5. Food Safety Accident Handling and Supervision (Articles 102, 106–121)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.AccidentsAndSupervision`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.AccidentsAndSupervisi
 
 ### 6. Disjoint Legal Liability and Supplementary Provisions (Articles 127, 129, 137–147, 149–154)
 
-Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LiabilityAndSupplementary`
+Module: `CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary`
 
 | Provision | Decisive Facts and Boundaries | Public Theorems |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ Module: `CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LiabilityAndSupplemen
 
 ### 7. Per-Article Statutory Quotation Concordance Against In-Repo Skeleton (132 Articles, Offline-Reproducible)
 
-The table below anchors all 132 modeled articles, 140 registered public theorems, and 249 statutory quotations to the in-repo 2025-12-01 national skeleton `CnLawNational/N/Administrative/S052/Part001.lean`–`Part003.lean` (154 articles, 311 paragraphs) for offline auditability:
+The table below anchors all 132 modeled articles, 141 registered public theorems, and 249 statutory quotations to the in-repo 2025-12-01 national skeleton `CnLawNational/N/Administrative/S052/Part001.lean`–`Part003.lean` (154 articles, 311 paragraphs) for offline auditability:
 
 - Programmatic audit summary: 249/249 quotations have zero ASCII punctuation typos; 197/249 match contiguous skeleton quote substrings verbatim, while the remaining 52/249 correspond to multi-sentence or itemized clauses split/compressed into structured skeleton `Norm` entries, with 0 character discrepancies in reverse-overlap verification.
 
@@ -115,31 +115,31 @@ The table below anchors all 132 modeled articles, 140 registered public theorems
 | Art. 33 | `CnLawNational/N/Administrative/S052/Part001.lean:L66-L67` | `ProductionAndProcessControl.lean:129` (`art33_operation_conditions_iff`) | 2 quote(s) (1 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
 | Art. 34 | `CnLawNational/N/Administrative/S052/Part001.lean:L68` | `ProductionAndProcessControl.lean:190` (`art34_prohibited_foods_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
 | Art. 36 | `CnLawNational/N/Administrative/S052/Part001.lean:L71-L73` | `ProductionAndProcessControl.lean:249` (`art36_small_workshop_vendor_iff`) | 3 quote(s) (2 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 37 | `CnLawNational/N/Administrative/S052/Part001.lean:L74` | `ProductionAndProcessControl.lean:306` (`art37_novel_product_review_iff`); `ProductionAndProcessControl.lean:389` (`art37_start_day_disagree_domain_iff`); `ProductionAndProcessControl.lean:394` (`art37_start_day_disagreeOn`) | 1 quote(s), exact skeleton match (0 diffs) |
-| Art. 38 | `CnLawNational/N/Administrative/S052/Part001.lean:L75` | `ProductionAndProcessControl.lean:416` (`art38_medicine_homology_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
-| Art. 39 | `CnLawNational/N/Administrative/S052/Part001.lean:L76-L77` | `ProductionAndProcessControl.lean:446` (`art39_additive_license_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
-| Art. 40 | `CnLawNational/N/Administrative/S052/Part001.lean:L78-L79` | `ProductionAndProcessControl.lean:489` (`art40_additive_usage_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
-| Art. 42 | `CnLawNational/N/Administrative/S052/Part001.lean:L85-L87` | `ProductionAndProcessControl.lean:524` (`art42_traceability_iff`) | 3 quote(s), exact skeleton match (0 diffs) |
-| Art. 43 | `CnLawNational/N/Administrative/S052/Part001.lean:L88-L89` | `ProductionAndProcessControl.lean:554` (`art43_scale_insurance_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
-| Art. 44 | `CnLawNational/N/Administrative/S052/Part001.lean:L90-L92` | `ProductionAndProcessControl.lean:606` (`art44_enterprise_management_iff`) | 3 quote(s), exact skeleton match (0 diffs) |
-| Art. 45 | `CnLawNational/N/Administrative/S052/Part001.lean:L93-L94` | `ProductionAndProcessControl.lean:655` (`art45_health_management_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
-| Art. 46 | `CnLawNational/N/Administrative/S052/Part001.lean:L95` | `ProductionAndProcessControl.lean:691` (`art46_production_control_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 47 | `CnLawNational/N/Administrative/S052/Part001.lean:L96` | `ProductionAndProcessControl.lean:733` (`art47_self_inspection_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
-| Art. 48 | `CnLawNational/N/Administrative/S052/Part001.lean:L97-L98` | `ProductionAndProcessControl.lean:778` (`art48_gmp_haccp_cert_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
-| Art. 49 | `CnLawNational/N/Administrative/S052/Part001.lean:L99-L101` | `ProductionAndProcessControl.lean:826` (`art49_agri_inputs_iff`) | 3 quote(s) (0 direct, 3 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 50 | `CnLawNational/N/Administrative/S052/Part001.lean:L102-L103` | `ProductionAndProcessControl.lean:882` (`art50_incoming_check_iff`); `ProductionAndProcessControl.lean:907` (`art50_retention_calendar_iff`); `ProductionAndProcessControl.lean:978` (`art50_retention_disagree_domain_iff`); `ProductionAndProcessControl.lean:995` (`art50_retention_disagreeOn`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 51 | `CnLawNational/N/Administrative/S052/Part001.lean:L104` | `ProductionAndProcessControl.lean:1023` (`art51_outgoing_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 52 | `CnLawNational/N/Administrative/S052/Part001.lean:L105` | `ProductionAndProcessControl.lean:1051` (`art52_release_inspection_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 53 | `CnLawNational/N/Administrative/S052/Part001.lean:L106-L109` | `ProductionAndProcessControl.lean:1106` (`art53_operator_records_iff`) | 4 quote(s) (0 direct, 4 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 54 | `CnLawNational/N/Administrative/S052/Part001.lean:L110-L111` | `ProductionAndProcessControl.lean:1160` (`art54_storage_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 55 | `CnLawNational/N/Administrative/S052/Part001.lean:L112-L113` | `ProductionAndProcessControl.lean:1203` (`art55_catering_raw_material_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 56 | `CnLawNational/N/Administrative/S052/Part001.lean:L114-L115` | `ProductionAndProcessControl.lean:1244` (`art56_catering_facility_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 57 | `CnLawNational/N/Administrative/S052/Part001.lean:L116-L117` | `ProductionAndProcessControl.lean:1289` (`art57_institutional_dining_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 58 | `CnLawNational/N/Administrative/S052/Part001.lean:L118-L119` | `ProductionAndProcessControl.lean:1334` (`art58_disinfection_unit_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 59 | `CnLawNational/N/Administrative/S052/Part001.lean:L120` | `ProductionAndProcessControl.lean:1371` (`art59_additive_outgoing_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 60 | `CnLawNational/N/Administrative/S052/Part001.lean:L121` | `ProductionAndProcessControl.lean:1404` (`art60_additive_incoming_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
-| Art. 61 | `CnLawNational/N/Administrative/S052/Part001.lean:L122` | `ProductionAndProcessControl.lean:1437` (`art61_market_organizer_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
-| Art. 62 | `CnLawNational/N/Administrative/S052/Part001.lean:L123-L124` | `ProductionAndProcessControl.lean:1494` (`art62_online_platform_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 37 | `CnLawNational/N/Administrative/S052/Part001.lean:L74` | `ProductionAndProcessControl.lean:318` (`art37_novel_product_review_iff`); `ProductionAndProcessControl.lean:411` (`art37_submission_receipt_deadline_boundaries`); `ProductionAndProcessControl.lean:469` (`art37_start_day_disagree_domain_iff`); `ProductionAndProcessControl.lean:474` (`art37_start_day_disagreeOn`) | 1 quote(s), exact skeleton match (0 diffs) |
+| Art. 38 | `CnLawNational/N/Administrative/S052/Part001.lean:L75` | `ProductionAndProcessControl.lean:496` (`art38_medicine_homology_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
+| Art. 39 | `CnLawNational/N/Administrative/S052/Part001.lean:L76-L77` | `ProductionAndProcessControl.lean:526` (`art39_additive_license_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 40 | `CnLawNational/N/Administrative/S052/Part001.lean:L78-L79` | `ProductionAndProcessControl.lean:569` (`art40_additive_usage_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 42 | `CnLawNational/N/Administrative/S052/Part001.lean:L85-L87` | `ProductionAndProcessControl.lean:604` (`art42_traceability_iff`) | 3 quote(s), exact skeleton match (0 diffs) |
+| Art. 43 | `CnLawNational/N/Administrative/S052/Part001.lean:L88-L89` | `ProductionAndProcessControl.lean:634` (`art43_scale_insurance_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 44 | `CnLawNational/N/Administrative/S052/Part001.lean:L90-L92` | `ProductionAndProcessControl.lean:686` (`art44_enterprise_management_iff`) | 3 quote(s), exact skeleton match (0 diffs) |
+| Art. 45 | `CnLawNational/N/Administrative/S052/Part001.lean:L93-L94` | `ProductionAndProcessControl.lean:735` (`art45_health_management_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 46 | `CnLawNational/N/Administrative/S052/Part001.lean:L95` | `ProductionAndProcessControl.lean:771` (`art46_production_control_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 47 | `CnLawNational/N/Administrative/S052/Part001.lean:L96` | `ProductionAndProcessControl.lean:813` (`art47_self_inspection_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
+| Art. 48 | `CnLawNational/N/Administrative/S052/Part001.lean:L97-L98` | `ProductionAndProcessControl.lean:858` (`art48_gmp_haccp_cert_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
+| Art. 49 | `CnLawNational/N/Administrative/S052/Part001.lean:L99-L101` | `ProductionAndProcessControl.lean:906` (`art49_agri_inputs_iff`) | 3 quote(s) (0 direct, 3 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 50 | `CnLawNational/N/Administrative/S052/Part001.lean:L102-L103` | `ProductionAndProcessControl.lean:962` (`art50_incoming_check_iff`); `ProductionAndProcessControl.lean:987` (`art50_retention_calendar_iff`); `ProductionAndProcessControl.lean:1058` (`art50_retention_disagree_domain_iff`); `ProductionAndProcessControl.lean:1075` (`art50_retention_disagreeOn`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 51 | `CnLawNational/N/Administrative/S052/Part001.lean:L104` | `ProductionAndProcessControl.lean:1103` (`art51_outgoing_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 52 | `CnLawNational/N/Administrative/S052/Part001.lean:L105` | `ProductionAndProcessControl.lean:1131` (`art52_release_inspection_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 53 | `CnLawNational/N/Administrative/S052/Part001.lean:L106-L109` | `ProductionAndProcessControl.lean:1186` (`art53_operator_records_iff`) | 4 quote(s) (0 direct, 4 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 54 | `CnLawNational/N/Administrative/S052/Part001.lean:L110-L111` | `ProductionAndProcessControl.lean:1240` (`art54_storage_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 55 | `CnLawNational/N/Administrative/S052/Part001.lean:L112-L113` | `ProductionAndProcessControl.lean:1283` (`art55_catering_raw_material_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 56 | `CnLawNational/N/Administrative/S052/Part001.lean:L114-L115` | `ProductionAndProcessControl.lean:1324` (`art56_catering_facility_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 57 | `CnLawNational/N/Administrative/S052/Part001.lean:L116-L117` | `ProductionAndProcessControl.lean:1369` (`art57_institutional_dining_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 58 | `CnLawNational/N/Administrative/S052/Part001.lean:L118-L119` | `ProductionAndProcessControl.lean:1414` (`art58_disinfection_unit_iff`) | 2 quote(s) (0 direct, 2 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 59 | `CnLawNational/N/Administrative/S052/Part001.lean:L120` | `ProductionAndProcessControl.lean:1451` (`art59_additive_outgoing_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 60 | `CnLawNational/N/Administrative/S052/Part001.lean:L121` | `ProductionAndProcessControl.lean:1484` (`art60_additive_incoming_record_iff`) | 1 quote(s) (0 direct, 1 skeleton-split/itemized; 0 overlap diffs) |
+| Art. 61 | `CnLawNational/N/Administrative/S052/Part001.lean:L122` | `ProductionAndProcessControl.lean:1517` (`art61_market_organizer_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
+| Art. 62 | `CnLawNational/N/Administrative/S052/Part001.lean:L123-L124` | `ProductionAndProcessControl.lean:1574` (`art62_online_platform_iff`) | 2 quote(s), exact skeleton match (0 diffs) |
 | Art. 64 | `CnLawNational/N/Administrative/S052/Part001.lean:L130` | `LabelsAdsAndSpecialFoods.lean:60` (`art64_wholesale_market_test_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
 | Art. 65 | `CnLawNational/N/Administrative/S052/Part001.lean:L131` | `LabelsAdsAndSpecialFoods.lean:98` (`art65_edible_agri_record_iff`) | 1 quote(s), exact skeleton match (0 diffs) |
 | Art. 66 | `CnLawNational/N/Administrative/S052/Part001.lean:L132` | `LabelsAdsAndSpecialFoods.lean:139` (`art66_agri_preservative_iff`) | 1 quote(s), exact skeleton match (0 diffs) |

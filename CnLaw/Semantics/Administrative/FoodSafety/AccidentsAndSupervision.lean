@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
 
 /-!
 # 《中华人民共和国食品安全法》食品安全事故处置与监督管理（第102、106–121条）
@@ -20,10 +20,10 @@ import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
    - 第118–121条：统一信息平台与中央/特定区域省级排他发布权（未经授权禁止发布）、需要统一公布信息逐级或必要时直报国务院与三部门互通、禁编造散布虚假信息与误导信息立即核实澄清、行刑双向衔接（涉嫌犯罪移送公安 + 无罪/显著轻微免刑但应追行政责反向移送监管与监察机关 + 检验认定无害化处理协助）。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.AccidentsAndSupervision
+namespace CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+open CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
 
 /-! ## 第七章 食品安全事故处置（第102、106–108条） -/
 
@@ -921,4 +921,4 @@ theorem art121_criminal_admin_bridge_iff (f : Art121CriminalAdminBridgeFacts) :
     FactStatus.and_eq_established_iff, fs_or_established_iff, fs_not_established_iff,
     fs_and_negated_iff, FactStatus.or_eq_negated_iff, fs_not_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.AccidentsAndSupervision
+end CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision

@@ -3,7 +3,8 @@ import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.CateringChecks
 
 /-!
 # 《中华人民共和国食品安全法》食品生产经营一般规定与过程控制（第33–34、36–40、42–62条）
@@ -26,10 +27,10 @@ import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
    - 第54–62条：贮存清库与散装标示、餐饮原料控制（直接调用第34条第6项）、餐饮设施及委托合格集中消毒单位、集中用餐食堂与当餐加工供餐单位、集中消毒单位逐批检验及独立包装标示、食品添加剂出厂与进货查验记录（直接衔接第50条保存期限）、市场开办者及网络食品交易第三方平台实名登记/查证/制止报告/严重违法停服二级响应。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+namespace CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.TimePeriod CnLaw.Interpretation
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
+open CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
 
 /-- 精确公历自然月保存期核验（排除起算日对应日口径）：记录须保存至起算日期满 `months` 个自然月之日（含）或之后。 -/
 @[legal_auxiliary "精确自然月保存期限核验助手（排除起算日口径，无效日期失败关闭为未决，倒置日期判定否定）"]
@@ -261,35 +262,44 @@ theorem art36_small_workshop_vendor_iff (f : Art36SmallWorkshopVendorFacts) :
   simp [art36SmallWorkshopVendorModel, LawSource.SourceText.literalModel, LegalModel.literal,
     FactStatus.all, FactStatus.and_eq_established_iff, fs_and_negated_iff]
 
-/-- 第37条“三新”产品安全性评估审查核查输入。 -/
+/-- 第37条“三新”产品安全性评估审查核查输入（显式区分申请人提交与国务院卫生行政部门收件起算）。 -/
 @[legal_model] structure Art37NovelProductReviewFacts where
   usesNewFoodRawMaterial : FactStatus
   producesNewAdditiveVariety : FactStatus
   producesNewFoodRelatedProduct : FactStatus
   submittedSafetyEvalToNHC : FactStatus
+  applicationReceivedByNHC : FactStatus
   reviewElapsedDays : Option Nat
   meetsFoodSafetyRequirements : FactStatus
   grantedAndPublishedPermit : FactStatus
   refusedWithWrittenReasons : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第37条三输出：`(触发三新许可申报, 60日内审查时限合规, 许可公布/不予许可书面说理决定合规)`。 -/
+/-- 第37条五输出：
+1. `requiresNovelReview`：触发三新安全性评估申报义务；
+2. `applicantSubmissionCompliant`：申请人向国务院卫生行政部门提交安全性评估材料义务合规（未触发豁免，触发且未提交为否）；
+3. `agencyReviewClockStarted`：国务院卫生行政部门60日审查期限是否已因收到申请而起算（未触发或未收件均为否）；
+4. `agencyWithin60Days`：机关60日审查时限未违背（仅在收件起算后按60日检验；未收件起算时不归责机关超期，已收件而经过日数缺失保持待核）；
+5. `decisionProcedureValid`：整体申报—收件—许可公布/不予许可书面说理流程合规（供第93条涉三新进口复用）。 -/
 @[legal_model] structure Art37NovelProductReviewResult where
   requiresNovelReview : FactStatus
-  within60Days : FactStatus
+  applicantSubmissionCompliant : FactStatus
+  agencyReviewClockStarted : FactStatus
+  agencyWithin60Days : FactStatus
   decisionProcedureValid : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第37条：利用新食品原料或生产添加剂新品种、食品相关产品新品种须报国务院卫生行政部门评估；60日内组织审查，符合则准予许可并公布，不符合则不予许可并书面说明理由。 -/
+/-- 第37条：利用新食品原料或生产添加剂新品种、食品相关产品新品种须报国务院卫生行政部门评估；自收到申请之日起60日内组织审查，符合则准予许可并公布，不符合则不予许可并书面说明理由。 -/
 @[legal_model] def art37NovelProductReviewModel :
     LegalModel (Art37NovelProductReviewFacts → Art37NovelProductReviewResult) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_052", "2025-12-01"⟩ (.ordinary 37) "1"
     "利用新的食品原料生产食品，或者生产食品添加剂新品种、食品相关产品新品种，应当向国务院卫生行政部门提交相关产品的安全性评估材料。国务院卫生行政部门应当自收到申请之日起六十日内组织审查；对符合食品安全要求的，准予许可并公布；对不符合食品安全要求的，不予许可并书面说明理由。").literalModel
-    "涉新食品原料、添加剂新品种或食品相关产品新品种三类情形之一即须向国务院卫生行政部门提交安全性评估材料；部门须于60日内审查（主模型排除起算日取 ≤60，另附含起算日 ≤59 候选解释对照），符合的准予许可并公布，不符合的不予许可并书面说明理由。"
-    "未核准审查耗时（none）失败关闭为 `.undetermined`；第60日临界点通过独立候选解释显式对照。"
+    "涉新食品原料、添加剂新品种或食品相关产品新品种三类情形之一即须向国务院卫生行政部门提交安全性评估材料；国务院卫生行政部门自收到申请之日起60日内组织审查（主模型排除起算日取 ≤60，另附含起算日 ≤59 候选解释对照），符合的准予许可并公布，不符合的不予许可并书面说明理由。"
+    "显式分离申请人提交义务（`applicantSubmissionCompliant`）、行政机关收件起算状态（`agencyReviewClockStarted`）与机关60日审查时限合规（`agencyWithin60Days`）：未提交或已交未收件时审查期限尚未起算（`agencyReviewClockStarted = .negated`），不得将未起算归责为机关违反60日审查时限；已收件而审查经过日数缺失（`none`）时失败关闭为 `.undetermined`；第60日临界点通过独立候选解释显式对照。"
     (fun f =>
       let triggered := fsAny
         [f.usesNewFoodRawMaterial, f.producesNewAdditiveVariety, f.producesNewFoodRelatedProduct]
+      let clockStarted := triggered.and f.applicationReceivedByNHC
       let daysOk : FactStatus :=
         match f.reviewElapsedDays with
         | none => .undetermined
@@ -300,8 +310,11 @@ theorem art36_small_workshop_vendor_iff (f : Art36SmallWorkshopVendorFacts) :
         | .negated => f.refusedWithWrittenReasons
         | .undetermined => .undetermined
       { requiresNovelReview := triggered
-        within60Days := triggered.not.or (f.submittedSafetyEvalToNHC.and daysOk)
-        decisionProcedureValid := triggered.not.or (f.submittedSafetyEvalToNHC.and decOk) })
+        applicantSubmissionCompliant := triggered.not.or f.submittedSafetyEvalToNHC
+        agencyReviewClockStarted := clockStarted
+        agencyWithin60Days := clockStarted.not.or daysOk
+        decisionProcedureValid :=
+          triggered.not.or (f.submittedSafetyEvalToNHC.and (f.applicationReceivedByNHC.and decOk)) })
 
 theorem art37_novel_product_review_iff (f : Art37NovelProductReviewFacts) :
     ((art37NovelProductReviewModel.expected f).requiresNovelReview = .established ↔
@@ -310,50 +323,76 @@ theorem art37_novel_product_review_iff (f : Art37NovelProductReviewFacts) :
     ((art37NovelProductReviewModel.expected f).requiresNovelReview = .negated ↔
       f.usesNewFoodRawMaterial = .negated ∧ f.producesNewAdditiveVariety = .negated ∧
       f.producesNewFoodRelatedProduct = .negated) ∧
-    ((art37NovelProductReviewModel.expected f).within60Days = .established ↔
+    ((art37NovelProductReviewModel.expected f).applicantSubmissionCompliant = .established ↔
       (f.usesNewFoodRawMaterial = .negated ∧ f.producesNewAdditiveVariety = .negated ∧
        f.producesNewFoodRelatedProduct = .negated) ∨
-      (f.submittedSafetyEvalToNHC = .established ∧ ∃ d, f.reviewElapsedDays = some d ∧ d ≤ 60)) ∧
-    ((art37NovelProductReviewModel.expected f).within60Days = .negated ↔
+      f.submittedSafetyEvalToNHC = .established) ∧
+    ((art37NovelProductReviewModel.expected f).applicantSubmissionCompliant = .negated ↔
       (f.usesNewFoodRawMaterial = .established ∨ f.producesNewAdditiveVariety = .established ∨
        f.producesNewFoodRelatedProduct = .established) ∧
-      (f.submittedSafetyEvalToNHC = .negated ∨ ∃ d, f.reviewElapsedDays = some d ∧ ¬ d ≤ 60)) ∧
+      f.submittedSafetyEvalToNHC = .negated) ∧
+    ((art37NovelProductReviewModel.expected f).agencyReviewClockStarted = .established ↔
+      (f.usesNewFoodRawMaterial = .established ∨ f.producesNewAdditiveVariety = .established ∨
+       f.producesNewFoodRelatedProduct = .established) ∧
+      f.applicationReceivedByNHC = .established) ∧
+    ((art37NovelProductReviewModel.expected f).agencyReviewClockStarted = .negated ↔
+      (f.usesNewFoodRawMaterial = .negated ∧ f.producesNewAdditiveVariety = .negated ∧
+       f.producesNewFoodRelatedProduct = .negated) ∨
+      f.applicationReceivedByNHC = .negated) ∧
+    ((art37NovelProductReviewModel.expected f).agencyWithin60Days = .established ↔
+      (f.usesNewFoodRawMaterial = .negated ∧ f.producesNewAdditiveVariety = .negated ∧
+       f.producesNewFoodRelatedProduct = .negated) ∨
+      f.applicationReceivedByNHC = .negated ∨
+      ∃ d, f.reviewElapsedDays = some d ∧ d ≤ 60) ∧
+    ((art37NovelProductReviewModel.expected f).agencyWithin60Days = .negated ↔
+      (f.usesNewFoodRawMaterial = .established ∨ f.producesNewAdditiveVariety = .established ∨
+       f.producesNewFoodRelatedProduct = .established) ∧
+      f.applicationReceivedByNHC = .established ∧
+      ∃ d, f.reviewElapsedDays = some d ∧ ¬ d ≤ 60) ∧
     ((art37NovelProductReviewModel.expected f).decisionProcedureValid = .established ↔
       (f.usesNewFoodRawMaterial = .negated ∧ f.producesNewAdditiveVariety = .negated ∧
        f.producesNewFoodRelatedProduct = .negated) ∨
-      (f.submittedSafetyEvalToNHC = .established ∧
+      (f.submittedSafetyEvalToNHC = .established ∧ f.applicationReceivedByNHC = .established ∧
        ((f.meetsFoodSafetyRequirements = .established ∧ f.grantedAndPublishedPermit = .established) ∨
         (f.meetsFoodSafetyRequirements = .negated ∧ f.refusedWithWrittenReasons = .established)))) ∧
     ((art37NovelProductReviewModel.expected f).decisionProcedureValid = .negated ↔
       (f.usesNewFoodRawMaterial = .established ∨ f.producesNewAdditiveVariety = .established ∨
        f.producesNewFoodRelatedProduct = .established) ∧
-      (f.submittedSafetyEvalToNHC = .negated ∨
+      (f.submittedSafetyEvalToNHC = .negated ∨ f.applicationReceivedByNHC = .negated ∨
        (f.meetsFoodSafetyRequirements = .established ∧ f.grantedAndPublishedPermit = .negated) ∨
        (f.meetsFoodSafetyRequirements = .negated ∧ f.refusedWithWrittenReasons = .negated))) := by
-  rcases f with ⟨u1, u2, u3, sub, days, meets, gr, ref⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  rcases f with ⟨u1, u2, u3, sub, rec, days, meets, gr, ref⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
       fsAny, fs_or_established_iff]
   · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
       fsAny, FactStatus.or_eq_negated_iff]
+  · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      fsAny, fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff]
+  · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      fsAny, fs_or_established_iff, fs_not_negated_iff, FactStatus.or_eq_negated_iff]
+  · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      fsAny, fs_or_established_iff, FactStatus.and_eq_established_iff]
+  · simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+      fsAny, FactStatus.or_eq_negated_iff, fs_and_negated_iff]
   · cases days with
     | none =>
       simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
         fsAny, fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff,
-        FactStatus.and_eq_established_iff]
-    | some d =>
-      simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
-        fsAny, fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff,
-        FactStatus.and_eq_established_iff, fs_ofBool_established_iff]
-  · cases days with
-    | none =>
-      simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
-        fsAny, fs_or_established_iff, fs_not_negated_iff, FactStatus.or_eq_negated_iff,
         fs_and_negated_iff]
     | some d =>
       simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+        fsAny, fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff,
+        fs_and_negated_iff, fs_ofBool_established_iff, or_assoc]
+  · cases days with
+    | none =>
+      simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
         fsAny, fs_or_established_iff, fs_not_negated_iff, FactStatus.or_eq_negated_iff,
-        fs_and_negated_iff, fs_ofBool_negated_iff]
+        FactStatus.and_eq_established_iff]
+    | some d =>
+      simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
+        fsAny, fs_or_established_iff, fs_not_negated_iff, FactStatus.or_eq_negated_iff,
+        FactStatus.and_eq_established_iff, fs_ofBool_negated_iff, and_assoc]
   · cases meets <;>
       simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
         fsAny, fs_or_established_iff, fs_not_established_iff, FactStatus.or_eq_negated_iff,
@@ -362,6 +401,48 @@ theorem art37_novel_product_review_iff (f : Art37NovelProductReviewFacts) :
       simp [art37NovelProductReviewModel, LawSource.SourceText.literalModel, LegalModel.literal,
         fsAny, fs_or_established_iff, fs_not_negated_iff, FactStatus.or_eq_negated_iff,
         fs_and_negated_iff]
+
+/-- 第37条申请人提交义务、机关收件起算与60日审查时限分离边界见证：
+以生产食品添加剂新品种为例，逐案区分：
+1. 尚未提交且未收件（日数缺失）：申请人提交义务否定、机关审查期限未起算、机关60日时限未违背（不归责机关超期）；
+2. 已提交但机关尚未收件（日数缺失）：申请人提交义务成立、机关审查期限未起算、机关60日时限未违背；
+3. 已提交且机关已收件、经过日数缺失：机关审查期限已起算、60日时限审慎待核（`.undetermined`）；
+4. 已提交且机关已收件、第60日组织审查：期限已起算且在60日时限内（`.established`）；
+5. 已提交且机关已收件、第61日才组织审查：期限已起算且明确超期（`.negated`）。 -/
+theorem art37_submission_receipt_deadline_boundaries :
+    let mk (sub rec : FactStatus) (days : Option Nat) : Art37NovelProductReviewResult :=
+      art37NovelProductReviewModel.expected
+        { usesNewFoodRawMaterial := .negated
+          producesNewAdditiveVariety := .established
+          producesNewFoodRelatedProduct := .negated
+          submittedSafetyEvalToNHC := sub
+          applicationReceivedByNHC := rec
+          reviewElapsedDays := days
+          meetsFoodSafetyRequirements := .undetermined
+          grantedAndPublishedPermit := .undetermined
+          refusedWithWrittenReasons := .undetermined }
+    -- 1. 未交、未收件、日数缺失
+    (mk .negated .negated none).requiresNovelReview = .established ∧
+    (mk .negated .negated none).applicantSubmissionCompliant = .negated ∧
+    (mk .negated .negated none).agencyReviewClockStarted = .negated ∧
+    (mk .negated .negated none).agencyWithin60Days = .established ∧
+    (mk .negated .negated none).decisionProcedureValid = .negated ∧
+    -- 2. 已交、未收件、日数缺失
+    (mk .established .negated none).applicantSubmissionCompliant = .established ∧
+    (mk .established .negated none).agencyReviewClockStarted = .negated ∧
+    (mk .established .negated none).agencyWithin60Days = .established ∧
+    (mk .established .negated none).decisionProcedureValid = .negated ∧
+    -- 3. 已交、已收件、经过日数待核
+    (mk .established .established none).applicantSubmissionCompliant = .established ∧
+    (mk .established .established none).agencyReviewClockStarted = .established ∧
+    (mk .established .established none).agencyWithin60Days = .undetermined ∧
+    -- 4. 已交、已收件、60日内审查
+    (mk .established .established (some 60)).agencyReviewClockStarted = .established ∧
+    (mk .established .established (some 60)).agencyWithin60Days = .established ∧
+    -- 5. 已交、已收件、第61日超期审查
+    (mk .established .established (some 61)).agencyReviewClockStarted = .established ∧
+    (mk .established .established (some 61)).agencyWithin60Days = .negated := by
+  decide
 
 /-- 第37条“自收到申请之日起六十日内”起算日候选解释一：参照行政程序法期间通则排除起算日（`elapsedDays ≤ 60`）。 -/
 @[legal_model] def art37StartDayExcludedCandidate : Candidate Nat where
@@ -1517,4 +1598,4 @@ theorem art62_online_platform_iff (f : Art62OnlinePlatformFacts) :
     FactStatus.all, FactStatus.and_eq_established_iff, fs_or_established_iff,
     fs_not_established_iff, fs_and_negated_iff, FactStatus.or_eq_negated_iff, fs_not_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+end CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl

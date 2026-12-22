@@ -2,8 +2,10 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+import CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+import CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
+import CnLaw.Semantics.Administrative.FoodSafety.LabelSales
+import CnLaw.Semantics.Administrative.FoodSafety.InspectionReports
 
 /-!
 # 《中华人民共和国食品安全法》食用农产品市场销售、标签说明书广告与特殊食品（第64–83条）
@@ -26,11 +28,11 @@ import CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessCon
    - 第81–83条：婴幼儿配方食品全过程控制与逐批检验、省级备案、**2025年修正新增“婴幼儿配方液态乳”**与婴幼儿配方乳粉并列实行国务院配方注册及禁分装/禁同企同配方多品牌、注册人备案人真实性责任与商业秘密保护及按注册备案工艺生产、特殊食品GMP自查与向县级报告。
 -/
 
-namespace CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods
+namespace CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods
 
 open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.TimePeriod
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.GeneralAndRiskStandards
-open CnLaw.Semantics.Administrative.FoodSafetyDisjoint.ProductionAndProcessControl
+open CnLaw.Semantics.Administrative.FoodSafety.GeneralAndRiskStandards
+open CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
 
 /-! ## 食用农产品市场销售（第64–66条） -/
 
@@ -970,4 +972,4 @@ theorem art83_special_food_gmp_iff (f : Art83SpecialFoodGmpFacts) :
   simp [art83SpecialFoodGmpModel, LawSource.SourceText.literalModel, LegalModel.literal,
     FactStatus.all, FactStatus.and_eq_established_iff, fs_and_negated_iff]
 
-end CnLaw.Semantics.Administrative.FoodSafetyDisjoint.LabelsAdsAndSpecialFoods
+end CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods
