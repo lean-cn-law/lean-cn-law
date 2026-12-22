@@ -819,11 +819,12 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
     Bool :=
   decide (0 < registeredCapitalFen ∧ registeredCapitalFen ≤ 2 * existingStatutoryReserveFen)
 
-/-- 第210条利润分配全序合规三态判定：
+/-- 第210条利润分配全序合规三态判定（仅限当年税后利润来源口径，不含未显式建模的往年未分配利润余额）：
 1. 若存在未弥补亏损且现有法定公积金不足弥补，则须先用当年利润弥补亏损（至少用足 `min uncoveredProfit profit`）；
-2. 若法定公积金未达注册资本50%，则须从弥补亏损后的税后利润提取至少10%列入法定公积金（`profitAfterLoss ≤ 10 * extracted`）；
-3. 若提取任意公积金（`> 0`），须经股东会决议；
-4. 剩余税后利润须遵循法定分配比例或全体股东约定/章程例外，且公司持有的本公司股份（库存股）不得分配利润。 -/
+2. 弥补亏损、提取法定公积金与提取任意公积金三项之和不得超过当年税后利润总额（以加法总和约束避免自然数减法截断，杜绝凭空补足）；
+3. 若法定公积金未达注册资本50%，则须从弥补亏损后的税后利润提取至少10%列入法定公积金（`profitAfterLoss ≤ 10 * extracted`）；
+4. 若提取任意公积金（`> 0`），须经股东会决议且在弥亏及法定公积金提取后仍有当期税后利润余额可支取；
+5. 剩余税后利润须遵循法定分配比例或全体股东约定/章程例外，且公司持有的本公司股份（库存股）不得分配利润。 -/
 @[legal_model] def art210DistributionCompliant (f : Art210ProfitDistributionFacts) : FactStatus :=
   let needLossCover :=
     if f.existingStatutoryReserveFen < f.uncoveredPriorLossFen then
@@ -838,6 +839,10 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
     FactStatus.ofBool
       (decide (art210StatutoryCapReached f.registeredCapitalFen f.existingStatutoryReserveFen = true ∨
                profitAfterLoss ≤ 10 * f.extractedStatutoryReserveFen))
+  let totalWithinCurrentProfitOk :=
+    FactStatus.ofBool
+      (decide (f.profitUsedToCoverLossFirstFen + f.extractedStatutoryReserveFen +
+               f.extractedDiscretionaryReserveFen ≤ f.currentAfterTaxProfitFen))
   let discretionaryOk :=
     if 0 < f.extractedDiscretionaryReserveFen then
       f.discretionaryReserveApprovedByShareholders
@@ -845,6 +850,7 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
   FactStatus.all
     [lossCoveredOk,
      statutoryExtractionOk,
+     totalWithinCurrentProfitOk,
      discretionaryOk,
      f.followsStatutoryOrExceptionDistributionRatio,
      f.treasurySharesExcludedFromDividend]
@@ -853,8 +859,8 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
   LegalModel.literal
     ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "1"⟩,
      "公司分配当年税后利润时，应当提取利润的百分之十列入公司法定公积金。公司法定公积金累计额为公司注册资本的百分之五十以上的，可以不再提取。"⟩
-    "利润分配须严格遵循“先补亏→提10%法定公积金（累计达注册资本50%可止）→可选股东会决议提任意公积金→按实缴出资/持股比例或合法例外分配→库存股不得分红”的法定瀑布顺序。"
-    "全部金额采用整数分，10%与50%比例采用精确交叉相乘；注意本条第1款50%封顶仅计“法定公积金”，区别于第225条第3款计“法定公积金和任意公积金”。"
+    "利润分配须严格遵循“先补亏→提10%法定公积金（累计达注册资本50%可止）→可选股东会决议在剩余税后利润余额内提任意公积金→按实缴出资/持股比例或合法例外分配→库存股不得分红”的法定瀑布顺序。"
+    "全部金额采用整数分，10%与50%比例采用精确交叉相乘，并以总和约束（补亏+法定公积金+任意公积金 ≤ 当年税后利润）避免自然数减法截断；本模型适用域限定为以当年税后利润为唯一分配来源（若另有往年未分配利润等可动用余额须另行显式建模，不得凭空补足）；注意本条第1款50%封顶仅计“法定公积金”，区别于第225条第3款计“法定公积金和任意公积金”。"
     art210DistributionCompliant
     (supporting :=
       [.related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "2"⟩,
@@ -865,7 +871,7 @@ theorem art209_report_delivery_iff (f : Art209ReportDeliveryFacts) :
         "公司弥补亏损和提取公积金后所余税后利润，有限责任公司按照股东实缴的出资比例分配利润，全体股东约定不按照出资比例分配利润的除外；股份有限公司按照股东所持有的股份比例分配利润，公司章程另有规定的除外。"⟩ "第210条第4款。",
        .related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 210, "5"⟩,
         "公司持有的本公司股份不得分配利润。"⟩ "第210条第5款。"])
-    (externalFacts := ["注册资本、既有法定公积金、以前年度亏损、当年税后利润、补亏与提取额及分配比例/库存股排除情况。"])
+    (externalFacts := ["注册资本、既有法定公积金、以前年度亏损、当年税后利润（无未显式列明的其他可动用余额）、补亏与提取额及分配比例/库存股排除情况。"])
 
 theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
     let needLossCover :=
@@ -878,6 +884,8 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
       f.profitUsedToCoverLossFirstFen ≤ f.currentAfterTaxProfitFen ∧
       (art210StatutoryCapReached f.registeredCapitalFen f.existingStatutoryReserveFen = true ∨
        profitAfterLoss ≤ 10 * f.extractedStatutoryReserveFen) ∧
+      f.profitUsedToCoverLossFirstFen + f.extractedStatutoryReserveFen +
+        f.extractedDiscretionaryReserveFen ≤ f.currentAfterTaxProfitFen ∧
       (0 < f.extractedDiscretionaryReserveFen →
         f.discretionaryReserveApprovedByShareholders = .established) ∧
       f.followsStatutoryOrExceptionDistributionRatio = .established ∧
@@ -887,6 +895,8 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
          f.profitUsedToCoverLossFirstFen ≤ f.currentAfterTaxProfitFen) ∨
       ¬ (art210StatutoryCapReached f.registeredCapitalFen f.existingStatutoryReserveFen = true ∨
          profitAfterLoss ≤ 10 * f.extractedStatutoryReserveFen) ∨
+      ¬ (f.profitUsedToCoverLossFirstFen + f.extractedStatutoryReserveFen +
+           f.extractedDiscretionaryReserveFen ≤ f.currentAfterTaxProfitFen) ∨
       (0 < f.extractedDiscretionaryReserveFen ∧
        f.discretionaryReserveApprovedByShareholders = .negated) ∨
       f.followsStatutoryOrExceptionDistributionRatio = .negated ∨
@@ -912,6 +922,32 @@ theorem art210_profit_distribution_iff (f : Art210ProfitDistributionFacts) :
         or_false, exists_eq_or_imp, exists_eq_left, (fs_ofBool_iff _).2,
         decide_eq_false_iff_not, reduceCtorEq, false_and, false_or]
       exact Iff.rfl
+
+/-- 第210条第3款任意公积金余额上限边界见证（当年税后利润 100 万元、无亏损、法定提 10 万元，余 90 万元）：
+1. 股东会决议提 80 万元或恰好提满 90 万元（90,000,000 分）均合规（`.established`）；
+2. 股东会决议多提 1 分（90,000,001 分）或提 95 万元（合计 105 万元）均超出当期利润余额，判不合规（`.negated`）；
+3. 提 90 万元但无股东会决议（`.negated`）判不合规（`.negated`），决议未核（`.undetermined`）保持 `.undetermined`；
+4. 即使决议未核，只要任意提取超额 1 分仍确定判不合规（`.negated`）。 -/
+theorem art210_discretionary_reserve_balance_boundaries :
+    let mk (discFen : Nat) (approved : FactStatus) : Art210ProfitDistributionFacts :=
+      { registeredCapitalFen := 1000000000
+        existingStatutoryReserveFen := 0
+        uncoveredPriorLossFen := 0
+        currentAfterTaxProfitFen := 100000000
+        profitUsedToCoverLossFirstFen := 0
+        extractedStatutoryReserveFen := 10000000
+        discretionaryReserveApprovedByShareholders := approved
+        extractedDiscretionaryReserveFen := discFen
+        followsStatutoryOrExceptionDistributionRatio := .established
+        treasurySharesExcludedFromDividend := .established }
+    art210DistributionCompliant (mk 80000000 .established) = .established ∧
+    art210DistributionCompliant (mk 90000000 .established) = .established ∧
+    art210DistributionCompliant (mk 90000001 .established) = .negated ∧
+    art210DistributionCompliant (mk 95000000 .established) = .negated ∧
+    art210DistributionCompliant (mk 90000000 .negated) = .negated ∧
+    art210DistributionCompliant (mk 90000000 .undetermined) = .undetermined ∧
+    art210DistributionCompliant (mk 90000001 .undetermined) = .negated := by
+  decide
 
 /-! ## 第211条：违法分配利润退还义务与股东及董监高赔偿责任 -/
 
