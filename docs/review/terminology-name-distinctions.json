@@ -5,5 +5,19 @@
       "CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.partyLeadershipTerm"
     ],
     "reason": "第一款的「领导」连接工人阶级和人民民主专政；第二款新增句的「领导」指中国共产党领导，并在该句作为中国特色社会主义的特征。主体、关系及法源不同，不能因词形相同而复用同一对象。"
+  },
+  {
+    "ids": [
+      "CnLaw.Semantics.Constitution.CongressComposition.composition.deputyTerm",
+      "CnLaw.Semantics.Constitution.LocalDeputyElections.localElection.localDeputyTerm"
+    ],
+    "reason": "第五十九条的代表组成全国人民代表大会。第九十七条的代表是各级地方人民代表大会的成员，同一个人兼具两项资格也不能互换代表席位。"
+  },
+  {
+    "ids": [
+      "CnLaw.Semantics.Constitution.CongressComposition.presiding.electionTerm",
+      "CnLaw.Semantics.Constitution.LocalDeputyElections.localElection.localElectionTerm"
+    ],
+    "reason": "第五十九条的选举对象是全国人大代表，由全国人大常委会主持。第九十七条选出地方人大代表，选举主体依层级分别为下一级人大或选民，不继承前者的主持规定。"
   }
 ]
