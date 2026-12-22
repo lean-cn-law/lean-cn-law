@@ -491,8 +491,8 @@ attribute [legal_auxiliary "第6条第2款四项以外的人员身份，用于�
     (Reading.literal
       ⟨⟨.registered "cn_02_020", "1990-12-28", .ordinary 6, "2"⟩,
        "下列人员谈判、签署条约、协定，无须出具全权证书：（一）国务院总理、外交部长；（二）谈判、签署与驻在国缔结条约、协定的中华人民共和国驻该国使馆馆长，但是各方另有约定的除外；（三）谈判、签署以本部门名义缔结协定的中华人民共和国政府部门首长，但是各方另有约定的除外；（四）中华人民共和国派往国际会议或者派驻国际组织，并在该会议或者该组织内参加条约、协定谈判的代表，但是该会议另有约定或者该组织章程另有规定的除外。"⟩
-      "第6条第2款列举四类免具全权证书人员，其中第2至4项附“另有约定/章程另有规定除外”但书，且第4项仅限谈判而不及于签署。"
-      "使馆馆长须限于与驻在国缔结条约协定，部门首长须限于本部门名义协定，国际会议/组织代表须限于该会议或组织内参加谈判。")
+      "第6条第2款列举四类免具全权证书人员，其中第2至4项附“另有约定/章程另有规定除外”但书；第4项原文仅明文写及“参加条约、协定谈判”，签署阶段是否免具全权证书在阶段限定读法（不及于签署）与身份限定读法（结合统领句扩张及于签署的假设）之间存在未核验分歧。"
+      "使馆馆长须限于与驻在国缔结条约协定，部门首长须限于本部门名义协定，国际会议/组织代表在明文谈判范围外是否及于签署须区分阶段限定读法与身份限定扩张假设（均标为 `unverified` 交法学复核）。")
     [("国务院总理", .premier),
      ("外交部长", .foreignMinister),
      ("中华人民共和国驻该国使馆馆长", .embassyHeadForHostStateTreaty),
@@ -1206,29 +1206,50 @@ theorem art14_omits_other_treaty_nature_custodian (p : TreatyPartyKind) (n : Con
     (art14Evaluate ⟨p, .otherTreatyNatureDoc, n, sig, cert⟩).custodian = .unspecifiedInArt14 := by
   exact ⟨rfl, rfl, rfl⟩
 
-/-- 第14条全称充要刻画定理：完整锁定部门双边协定签字正本归本部门、国家/政府双边签字正本与多边核证副本归外交部、
-未签/未核证副本返回 `unqualifiedDocumentCopy`、资格待核返回 `qualificationUndetermined` 以及未列明对象返回 `unspecifiedInArt14`。 -/
+/-- 第14条末端模型三分量全称独立刻画定理：仅以输入种类、缔约名义及双边签字正本/多边核证无误副本三值事实独立定义各格预期，
+完整锁定 `art14CustodyModel.expected` 的 `inArt14ListedScope`、`documentCopyQualified` 与 `custodian` 全部三个输出分量，
+使“缺证待核（`qualificationUndetermined`）”与“证件不合格（`unqualifiedDocumentCopy`）”“未列明对象（`unspecifiedInArt14`）”严格按原始输入分立。 -/
 theorem art14_custodian_full_characterization (c : Art14CustodyCase) :
-    ((art14Evaluate c).custodian = .concludingDepartment ↔
+    let inBilateralListed : Prop :=
+      c.partyKind = .bilateral ∧
+      (((c.docCategory = .treaty ∨ c.docCategory = .agreement) ∧
+          (c.concludingName = .prc ∨ c.concludingName = .prcGovernment)) ∨
+        (c.docCategory = .agreement ∧ c.concludingName = .prcGovernmentDepartment))
+    let inMultilateralListed : Prop :=
+      c.partyKind = .multilateral ∧
+      (c.docCategory = .treaty ∨ c.docCategory = .agreement) ∧
+      (c.concludingName = .prc ∨ c.concludingName = .prcGovernment ∨
+        c.concludingName = .prcGovernmentDepartment)
+    let inListed : Prop := inBilateralListed ∨ inMultilateralListed
+    let qualInput : FactStatus :=
+      match c.partyKind with
+      | .bilateral => c.isSignedOriginal
+      | .multilateral => c.isDepositaryCertifiedTrueCopy
+    ((art14CustodyModel.expected c).inArt14ListedScope = .established ↔ inListed) ∧
+    ((art14CustodyModel.expected c).inArt14ListedScope = .negated ↔ ¬ inListed) ∧
+    ((art14CustodyModel.expected c).documentCopyQualified = .established ↔
+      inListed ∧ qualInput = .established) ∧
+    ((art14CustodyModel.expected c).documentCopyQualified = .negated ↔
+      ¬ inListed ∨ (inListed ∧ qualInput = .negated)) ∧
+    ((art14CustodyModel.expected c).documentCopyQualified = .undetermined ↔
+      inListed ∧ qualInput = .undetermined) ∧
+    ((art14CustodyModel.expected c).custodian = .concludingDepartment ↔
       c.docCategory = .agreement ∧ c.partyKind = .bilateral ∧
       c.concludingName = .prcGovernmentDepartment ∧ c.isSignedOriginal = .established) ∧
-    ((art14Evaluate c).custodian = .ministryOfForeignAffairs ↔
-      c.docCategory ≠ .otherTreatyNatureDoc ∧
+    ((art14CustodyModel.expected c).custodian = .ministryOfForeignAffairs ↔
+      (c.docCategory = .treaty ∨ c.docCategory = .agreement) ∧
       ((c.partyKind = .bilateral ∧ (c.concludingName = .prc ∨ c.concludingName = .prcGovernment) ∧
         c.isSignedOriginal = .established) ∨
        (c.partyKind = .multilateral ∧ c.concludingName ≠ .otherName ∧
         c.isDepositaryCertifiedTrueCopy = .established))) ∧
-    ((art14Evaluate c).custodian = .unqualifiedDocumentCopy ↔
-      (art14Evaluate c).inArt14ListedScope = .established ∧
-      (art14Evaluate c).documentCopyQualified = .negated) ∧
-    ((art14Evaluate c).custodian = .qualificationUndetermined ↔
-      (art14Evaluate c).inArt14ListedScope = .established ∧
-      (art14Evaluate c).documentCopyQualified = .undetermined) ∧
-    ((art14Evaluate c).custodian = .unspecifiedInArt14 ↔
-      (art14Evaluate c).inArt14ListedScope = .negated) := by
+    ((art14CustodyModel.expected c).custodian = .unqualifiedDocumentCopy ↔
+      inListed ∧ qualInput = .negated) ∧
+    ((art14CustodyModel.expected c).custodian = .qualificationUndetermined ↔
+      inListed ∧ qualInput = .undetermined) ∧
+    ((art14CustodyModel.expected c).custodian = .unspecifiedInArt14 ↔ ¬ inListed) := by
   cases c with
   | mk p d n sig cert =>
-    cases p <;> cases d <;> cases n <;> cases sig <;> cases cert <;> decide
+    cases p <;> cases d <;> cases n <;> cases sig <;> cases cert <;> simp [art14CustodyModel, LegalModel.withExpected, art14Evaluate]
 
 /-! ## 第15条至第18条：公报公布、条约集编入、国际登记与同国际组织缔约 -/
 

@@ -29,10 +29,10 @@
 2. **《对外关系法》第 10 条第 1 款 vs.《缔结条约程序法》第 3 条第 2、3 款条约批准废除表述张力**（`cross_art10_vs_treaty_art3_ratification_asymmetry`）
    - 《对外关系法》第 10 条第 1 款概括表述为“全国人民代表大会及其常务委员会批准和废除同外国缔结的条约和重要协定”，而《缔结条约程序法》第 3 条严格区分全国人大常委会“决定批准和废除”与国家主席“根据常委会决定，批准和废除”的宪法二步制；两步制与概括授权可在宪法体系下并存，不直接认定为法律冲突。
 3. **《缔结条约程序法》第 6 条第 2 款第 4 项国际会议/组织代表签署豁免双读法与第 10 条生效/办理分离**（`art6_item4_negotiate_only_asymmetry`、`art6_item4_dual_reading_disagree`、`art10_effective_iff`）
-   - 第 6 条第 2 款统领句同时列明“谈判、签署”，而第 4 项原文写明“并在该会议或者该组织内参加条约、协定谈判的代表”。模型并列**阶段限定读法**（仅豁免谈判、不豁免签署）与**身份限定读法**（以参加谈判限定代表身份，在无相反约定时谈判与签署均豁免）两项 `.unverified` 候选读法交法学复核，避免宣称已排除统领句的另一读法；同时注明《维也纳条约法公约》第 7 条第 2 款（丙）项仅指“议定约文”，不能直接等同于一般谈判。
+   - 第 6 条第 2 款统领句同时列明“谈判、签署”，而第 4 项原文仅明文写及“并在该会议或者该组织内参加条约、协定谈判的代表”。模型严格区分**明文谈判范围**与**身份限定扩张假设**：并列**阶段限定读法**（依第 4 项明文仅豁免谈判、不及于签署）与**身份限定读法**（以参加谈判限定代表身份、结合统领句扩张及于签署的假设）两项 `.unverified` 候选读法交法学复核，避免在共用注释或模型中将任一读法宣称为唯一结论；同时注明《维也纳条约法公约》第 7 条第 2 款（丙）项仅指“议定约文”，不能直接等同于一般谈判。
    - 第 10 条分开输出第 1 款生效事实（双方完成国内程序并外交照会互告）与第 2 款外交部办理职责，并并列第 1 款独立生效与体系综合合规两种 `.unverified` 读法交法学复核。
 4. **《缔结条约程序法》第 14 条文本保存资格/未列明对象与第 19 条文本轨道路由对比**（`art14_custodian_full_characterization`、`art14_omits_other_treaty_nature_custodian`、`art19_art12_acceptance_exit_bypasses_npcsc`）
-   - 第 14 条严格校验双边“签字正本”与多边“保存国或国际组织核证无误副本”资格（将未签草稿/未核证副本与第 14 条字面未列明之“其他具有条约、协定性质的文件”明确分离）；同时注明《缔结条约管理办法》（2023-01-01 施行）第 2 条统称范围涵括其他性质文件、第 32 条涉及送存，故法律第 14 条字面未列不推出全法域无保存机关。
+   - 第 14 条末端模型 `art14CustodyModel` 严格从输入文书类别、双边/多边种类、缔约名义与双边“签字正本”/多边“保存国或国际组织核证无误副本”三值事实独立导出全部三个输出分量（`inArt14ListedScope`、`documentCopyQualified`、`custodian`），明确分立合格保存、证件不合格（`unqualifiedDocumentCopy`）、缺证待核（`qualificationUndetermined`）与 1990 年法第 14 条字面未列明对象（`unspecifiedInArt14`）；上述未列明输出仅限定于 1990 年法律第 14 条字面范围，配套《缔结条约管理办法》（2023-01-01 施行）第 2 条统称范围涵括其他性质文件、第 32 条涉及送存，故法律第 14 条字面未列不推出全法域无保存机关。
    - 第 19 条“比照各该条约、协定的缔结的程序办理”在模型中限定为**不同 `TreatyEntryTrack` 轨道标签的文本路由输出比较**：给定已进入第 12 条国务院接受轨道的标签时，比照路由映射至国务院决定，与第 7 条批准或第 11 条第 2 款第 1 项加入的常委会轨道输出不同；须特别说明，定理 `art19_art12_acceptance_exit_bypasses_npcsc` 为保持既有覆盖分片兼容沿用原标识符，其实际命题**仅比较不同已知轨道标签的映射输出差异、不证明条约的可达性切换，也不证明同一重要条约可绕过全国人大常委会任意改走第 12 条接受轨道**（具体条约能否适用接受须另具备第 12 条规定的接受条款及签署或免签前提）。
 5. **《反外国制裁法》第 7 条终局决定范围边界及第 14、15 条双候选解释分歧**（`art7_excludes_art8_and_art11p2`、`art14_territorial_reading_disagree`、`art15_finality_reading_disagree`）
    - 第 7 条字面仅涵盖第 4 至 6 条决定，第 8 条暂停/变更/取消决定与第 11 条第 2 款对境内主体处理决定不在字面终局范围内（仅第 7 条未列举不直接推出可以起诉）；第 14 条“任何组织和个人不执行、不配合实施”与第 11 条第 1 款“我国境内的组织和个人应当执行”存在属地范围张力（配套规定第 13 条亦未附加境内字样）；第 15 条“参照本法有关规定执行”是否自动包含第 7 条终局效力（配套规定第 3、19 条未明文重申终局性）亦存在字面限定与体系参照两种分歧读法，均保持 `.unverified` 留待法学复核，不认定为已证实的立法瑕疵。
@@ -139,13 +139,13 @@
 | `cn_02_020` 第 11 条 | `TreatyProcedureFull.lean:881` (p.1), `TreatyProcedureFull.lean:888` (p.2) | 逐字一致 / 引导句+镜像分项 | `S020.lean:35`, `S020.lean:36` | `art11_item1_requires_npcsc_and_fm_signature`, `art11_unknown_scope_never_collapses_to_state_council_track` |
 | `cn_02_020` 第 13 条 | `TreatyProcedureFull.lean:985` (p.1), `TreatyProcedureFull.lean:1054` (p.2) | 分句/标点归一 / 逐字一致 | `S020.lean:39`, `S020.lean:40` | `art13_single_language_barred_for_general_bilateral_treaty` |
 | `cn_02_020` 第 14 条 | `TreatyProcedureFull.lean:1149` (p.1) | 分句/标点归一 | `S020.lean:41` | `art14_omits_other_treaty_nature_custodian` |
-| `cn_02_020` 第 15 条 | `TreatyProcedureFull.lean:1244` (p.1) | 分句/标点归一 | `S020.lean:42` | `art15_gazette_iff` |
-| `cn_02_020` 第 16 条 | `TreatyProcedureFull.lean:1291` (p.1) | 逐字一致 | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
-| `cn_02_020` 第 17 条 | `TreatyProcedureFull.lean:1316` (p.1), `TreatyProcedureFull.lean:1321` (p.2) | 逐字一致 | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
-| `cn_02_020` 第 18 条 | `TreatyProcedureFull.lean:1406` (p.1) | 逐字一致 | `S020.lean:46` | `art18_io_treaty_iff` |
-| `cn_02_020` 第 19 条 | `TreatyProcedureFull.lean:1440` (p.1) | 逐字一致 | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
-| `cn_02_020` 第 20 条 | `TreatyProcedureFull.lean:1529` (p.1) | 逐字一致 | `S020.lean:48` | `art20_impl_reg_iff` |
-| `cn_02_020` 第 21 条 | `TreatyProcedureFull.lean:1558` (p.1) | 逐字一致 | `S020.lean:49` | `art21_effective_boundary` |
+| `cn_02_020` 第 15 条 | `TreatyProcedureFull.lean:1265` (p.1) | 分句/标点归一 | `S020.lean:42` | `art15_gazette_iff` |
+| `cn_02_020` 第 16 条 | `TreatyProcedureFull.lean:1312` (p.1) | 逐字一致 | `S020.lean:43` | `art16_compilation_exclusive_to_mfa` |
+| `cn_02_020` 第 17 条 | `TreatyProcedureFull.lean:1337` (p.1), `TreatyProcedureFull.lean:1342` (p.2) | 逐字一致 | `S020.lean:44`, `S020.lean:45` | `art17_un_registration_exclusive_to_mfa` |
+| `cn_02_020` 第 18 条 | `TreatyProcedureFull.lean:1427` (p.1) | 逐字一致 | `S020.lean:46` | `art18_io_treaty_iff` |
+| `cn_02_020` 第 19 条 | `TreatyProcedureFull.lean:1461` (p.1) | 逐字一致 | `S020.lean:47` | `art19_art12_acceptance_exit_bypasses_npcsc` |
+| `cn_02_020` 第 20 条 | `TreatyProcedureFull.lean:1550` (p.1) | 逐字一致 | `S020.lean:48` | `art20_impl_reg_iff` |
+| `cn_02_020` 第 21 条 | `TreatyProcedureFull.lean:1579` (p.1) | 逐字一致 | `S020.lean:49` | `art21_effective_boundary` |
 | `cn_02_048` 第 1 条 | `AntiForeignSanctionsComplement.lean:65` (p.1) | 逐字一致 | `S048.lean:15` | `art1_purpose_iff` |
 | `cn_02_048` 第 2 条 | `AntiForeignSanctionsComplement.lean:102` (p.1) | 逐字一致 | `S048.lean:16` | `art2_principle_iff` |
 | `cn_02_048` 第 7 条 | `AntiForeignSanctionsComplement.lean:149` (p.1) | 逐字一致 | `S048.lean:22` | `art7_finality_iff`, `art7_excludes_art8_and_art11p2` |
