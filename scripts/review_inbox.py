@@ -18,13 +18,22 @@ FIELDS = frozenset("""id key title headline dep edition evidence aliases other q
 
 
 def public_card(packet):
+    evidence = packet["evidence"]
+    if "legacy_ids" in evidence:
+        former = evidence["legacy_ids"]
+        if (not isinstance(former, list) or not former
+                or not all(isinstance(x, str) and x.strip() for x in former)
+                or len(set(former)) != len(former)
+                or not set(former) <= set(packet["aliases"])
+                or set(former).intersection(s[1] for s in evidence["sources"])):
+            return False
     return (packet.keys() <= FIELDS
             and packet["group"] in driver.build_review.GROUP_NAMES
             and packet["choices"] == review_exchange.SINGLE
             and packet["question_url"] == "https://lean-cn-law.com/review.html#" + packet["id"]
-            and packet["evidence"].keys() <= {"files", "sources", "theorems", "extra"}
+            and evidence.keys() <= {"files", "sources", "theorems", "extra", "legacy_ids"}
             and all(row.keys() <= {"id", "support", "supportFile"}
-                    for row in packet["evidence"].get("extra", []))
+                    for row in evidence.get("extra", []))
             and all(row.keys() <= FIELDS for row in packet["other"])
             and all(row.keys() <= {"kind", "source", "ids", "edition", "pr"}
                     and re.fullmatch(r"(?:issues|pull|discussions)/[1-9]\d*(?:#[\w-]+)?", row["source"])

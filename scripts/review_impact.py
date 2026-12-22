@@ -50,12 +50,18 @@ def _strings(items):
 
 def _validate_question(rid, q, edition):
     fields = {"edition", "primary", "other", "theorems", "sources", "files", "aliases", "changes"}
+    if isinstance(q, dict) and "legacy_ids" in q:
+        fields.add("legacy_ids")
     if (not rid or not isinstance(q, dict) or set(q) != fields or q["edition"] != edition
             or any(not isinstance(q[k], list) for k in fields - {"primary", "edition"})):
         raise ValueError(f"invalid question {rid}")
-    if (not all(_strings(q[k]) for k in ("files", "aliases", "theorems"))
+    legacy = q.get("legacy_ids", [])
+    if (not all(_strings(q[k]) for k in ("files", "aliases", "theorems")) or not _strings(legacy)
+            or ("legacy_ids" in q and not legacy)
             or not all(_strings(pair) and len(pair) == 2 for pair in q["sources"])
-            or sorted(s[1] for s in q["sources"]) != sorted([rid, *q["aliases"]])):
+            or len(set(q["aliases"])) != len(q["aliases"]) or rid in q["aliases"]
+            or not set(legacy) <= set(q["aliases"])
+            or sorted([s[1] for s in q["sources"]] + legacy) != sorted([rid, *q["aliases"]])):
         raise ValueError(f"invalid sources for {rid}")
     for change in q["changes"]:
         if (not isinstance(change, dict) or change.get("kind") not in ("revision", "reopened")
@@ -70,7 +76,8 @@ def _validate_question(rid, q, edition):
                 or not _strings(part["support"]) or not _strings(part["related"])
                 or (part["theorem"] is not None and not part["theorem"].strip())):
             raise ValueError(f"invalid evidence for {rid}")
-    if q["primary"]["id"] != rid or any(p["id"] not in q["aliases"] for p in q["other"]):
+    if q["primary"]["id"] != rid or any(
+            p["id"] not in q["aliases"] or p["id"] in legacy for p in q["other"]):
         raise ValueError(f"invalid source identity for {rid}")
 
 
@@ -137,8 +144,8 @@ def declaration_changes(old, new):
 
 def material_changes(old, new):
     """Distinguish a changed proof role from changes to the question text."""
-    for key in old:
-        if old[key] == new[key]:
+    for key in old.keys() | new.keys():
+        if old.get(key) == new.get(key):
             continue
         if key == "primary":
             for name in old[key].keys() | new[key].keys():

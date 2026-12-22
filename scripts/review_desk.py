@@ -8,6 +8,24 @@ import build_review
 import review_exchange
 import review_impact
 import review_queue
+import review_support
+
+
+def support_question(question, before, after, plans, *, registry, exit_record=None,
+                     residual=False):
+    """Prepare a fresh local card from independently checked tables, never from a drop."""
+    if (not build_review.available(question) or "proofVersion" in question
+            or "proofSource" in question):
+        raise ValueError("use an available question before attaching proof metadata")
+    report = review_support.recheck(question, before, after, plans, registry=registry,
+                                    exit_record=exit_record, residual=residual)
+    card = dict(question)
+    for field, label, content in (("example", "方案复核", report["results"]),
+                                  ("objection", "复核范围与依据", report["evidence"])):
+        text = f"{label}（仅供核对）：{build_review.canonical(content)}"
+        card[field] = "\n".join(filter(None, (question.get(field), text)))
+    card["key"] = build_review.question_key(card)
+    return card, report
 
 
 def export_budget(packet):

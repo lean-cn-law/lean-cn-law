@@ -44,6 +44,7 @@ COLLECTOR_FILES = (
     "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
     "scripts/civil_sources.py", "scripts/civil_structure.py",
     "scripts/corpus_checksums.py", "scripts/court_sources.py",
+    "scripts/norm_verify_registrations.py", "scripts/statute_catalog.py", "scripts/npc_catalog.py",
     "scripts/pension_payment_schedule.py",
 )
 PROTOCOL_FILES = (

@@ -133,8 +133,9 @@ def attach_events(by_id, events):
         row = by_id[rid]
         for event in history:
             kind = event["kind"]
+            link_issue = event.get("source_issue", event["issue"])
             link = dict(kind=kind, note=event["note"],
-                        source=f"issues/{event['issue']}#issuecomment-{event['comment']}")
+                        source=f"issues/{link_issue}#issuecomment-{event['comment']}")
             if event.get("pr"):
                 link["pr"] = event["pr"]
             links = row.setdefault("links", [])
@@ -142,12 +143,25 @@ def attach_events(by_id, events):
                 links.append(link)
             if kind == "decision":
                 row["status"] = "decision"
+                if "disposition" in event:
+                    row["disposition"] = event["disposition"]
             elif kind == "claim":
                 row["claimed"] = True
 
 
-def evidence(root, records, events=None, *, scope=None):
+DISPOSITIONS = frozenset({"legislativeDefect", "interpretiveGap", "constructiveLeave", "falsePositive"})
+
+
+def evidence(root, records, events=None, *, retired_split_ids=None, scope=None):
     """Only explicit, individually attributable evidence can advance legal review."""
+    retired_map = retired_split_ids
+    if retired_map is None:
+        shards_dir = root / "data/defect_findings"
+        if shards_dir.is_dir() and any(shards_dir.glob("*.json")):
+            from build_defect_ledger import load_and_validate_defect_shards
+            retired_map = load_and_validate_defect_shards(root).get("retired_split_ids", {})
+        else:
+            retired_map = {}
     by_id = {}
     for row in records:
         for rid in [row["id"], *row.get("aliases", [])]:
@@ -155,7 +169,8 @@ def evidence(root, records, events=None, *, scope=None):
                 raise ValueError(f"Duplicate record identifier {rid}")
             by_id[rid] = row
     attach_events(by_id, events or {})
-    for path in sorted((root / "docs/review/links").glob("*.jsonl")):
+    links_dir = root / "docs/review/links"
+    for path in sorted(links_dir.glob("*.jsonl")) if links_dir.is_dir() else ():
         for link in rows(path):
             kind = link["kind"]
             if not link.get("ids") or len(set(link["ids"])) != len(link["ids"]):
@@ -164,27 +179,55 @@ def evidence(root, records, events=None, *, scope=None):
                 raise ValueError(f"Unknown evidence type in {path}")
             if not re.fullmatch(r"(?:issues|pull|discussions)/[1-9]\d*(?:#[\w-]+)?", link["source"]):
                 raise ValueError(f"Invalid evidence URL in {path}")
+            if "disposition" in link:
+                disposition = link["disposition"]
+                if kind != "adopted" or not isinstance(disposition, str) or disposition not in DISPOSITIONS:
+                    raise ValueError(f"Invalid disposition in {path}")
+            for rid in link["ids"]:
+                if rid in retired_map:
+                    raise ValueError(
+                        f"Review link in {path} references retired pre-split finding ID {rid!r} "
+                        f"(split across paragraphs into {retired_map[rid]}); "
+                        "re-attribute or reopen/re-adopt on the specific paragraph ID(s)"
+                    )
             # A withdrawn card may still have historical links. A reopening applies
             # to the whole question in that edition, even without a narrower key.
-            applicable = link["ids"]
-            if scope and scope["id"] in applicable:
-                rid = scope["id"]
-                if (rid not in by_id or
-                        (kind in {"independent", "adopted"} and
-                         (scope["machine"] != "PASS" or link.get("scopeKey") != scope["basis"]
-                          or link.get("edition") != by_id[rid]["edition"])) or
-                        (kind == "reopened" and link.get("edition") != by_id[rid]["edition"])):
-                    applicable = [item for item in applicable if item != rid]
-            matched = {by_id[rid]["id"]: by_id[rid] for rid in applicable}
+            matched = {}
+            for identifier in link["ids"]:
+                row = by_id.get(identifier)
+                rid = row["id"] if row is not None else identifier
+                if scope and rid == scope["id"]:
+                    if row is None:
+                        continue
+                    if kind in {"independent", "adopted"} and (
+                            scope["machine"] != "PASS" or not scope.get("basis")
+                            or link.get("scopeKey") != scope["basis"]):
+                        continue
+                    if kind in {"independent", "adopted", "reopened"} and link.get("edition") != row["edition"]:
+                        continue
+                matched[rid] = by_id[identifier]
             for rid, row in matched.items():
                 if kind in {"independent", "adopted", "reopened"}:
-                    if not all(link.get(k, "").strip() for k in ("reviewer", "reason", "edition")):
+                    if not all(isinstance(link.get(k), str) and link.get(k, "").strip()
+                               for k in ("reviewer", "reason", "edition")):
                         raise ValueError(f"Missing legal review evidence: {rid}")
                     if link["edition"] != row["edition"]:
                         raise ValueError(f"Check edition before reusing {rid}")
                     if kind == "adopted" and row.get("status") not in {"independent", "confirmed", "decision"}:
                         raise ValueError(f"Independent review missing for {rid}")
                     row["status"] = kind
+                    if kind == "adopted":
+                        if "disposition" in link:
+                            if row.get("disposition") is not None and row["disposition"] != link["disposition"]:
+                                raise ValueError(
+                                    f"Conflicting review disposition for {rid}: "
+                                    f"{row['disposition']!r} vs {link['disposition']!r}"
+                                )
+                            row["disposition"] = link["disposition"]
+                        elif row.get("status") != "adopted":
+                            row.pop("disposition", None)
+                    elif kind == "reopened":
+                        row.pop("disposition", None)
                 row.setdefault("links", []).append(link)
 
 
@@ -222,7 +265,7 @@ def questions(ledger, semantic, pairs, numeric, texts):
     for item in ledger["items"]:
         ids = [s["id"] for s in item["source_ids"]]
         primary = item["primary_id"]
-        if primary not in ids or item["review_bucket"] not in {"confirmed", "candidate_to_review"}:
+        if primary not in ids or item["review_bucket"] not in {"confirmed", "candidate_to_review", "resolved_false_positive"}:
             raise ValueError(f"Unknown ledger entry {primary}")
         parts = [sources.pop(rid) for rid in ids if rid in sources]
         # Put each question in one place even if it appears in several scans.
@@ -235,7 +278,11 @@ def questions(ledger, semantic, pairs, numeric, texts):
                        quote=item["quote"], example=item["counterexample_zh"],
                        summary=item["summary_zh"], url=item["official_url"],
                        proof=item["_source_proofs"][primary]["lean_file"])
-        row.update(id=primary, aliases=[rid for rid in ids if rid != primary],
+        extra_legacy = [
+            lid for lid in (item.get("legacy_ids") or ())
+            if lid != primary and lid not in ids
+        ]
+        row.update(id=primary, aliases=[*(rid for rid in ids if rid != primary), *extra_legacy],
                    dep=item["department"], high=item["priority"] == "high",
                    other=[r for r in parts if r["id"] != primary])
         # Preserve source associations before the public unions hide shared proofs.
@@ -260,10 +307,15 @@ def questions(ledger, semantic, pairs, numeric, texts):
         row["evidence"] = dict(files=sorted(set(item["lean_files"])),
                                theorems=sorted(set(item["lean_theorems"])),
                                sources=sorted([s["channel"], s["id"]] for s in item["source_ids"]))
+        if extra_legacy:
+            # One-to-one redirects identify history, not additional proof sources.
+            row["evidence"]["legacy_ids"] = sorted(extra_legacy)
         if extra:
             row["evidence"]["extra"] = extra
         if item["review_bucket"] == "confirmed":
             row["status"] = "confirmed"
+        elif item["review_bucket"] == "resolved_false_positive":
+            row["status"] = "decision"
         groups[group].append(row)
     for row in sources.values():
         if row["dep"] != "行政法规":
@@ -307,11 +359,14 @@ def evidence_material(row):
     # Preserve the sequence of review requests, not the order of IDs in a batch.
     changes = [dict(x, ids=sorted(x["ids"])) if "ids" in x else x for x in review_changes(row)]
     other = [*row["other"], *evidence.get("extra", [])]
-    return dict(edition=row["edition"], sources=sorted(evidence["sources"]),
-                files=sorted(set(evidence["files"])), theorems=sorted(set(evidence["theorems"])),
-                primary=source_material(row), aliases=sorted(row["aliases"]),
-                other=sorted(map(source_material, other), key=lambda source: source["id"]),
-                changes=changes)
+    material = dict(edition=row["edition"], sources=sorted(evidence["sources"]),
+                    files=sorted(set(evidence["files"])), theorems=sorted(set(evidence["theorems"])),
+                    primary=source_material(row), aliases=sorted(row["aliases"]),
+                    other=sorted(map(source_material, other), key=lambda source: source["id"]),
+                    changes=changes)
+    if "legacy_ids" in evidence:
+        material["legacy_ids"] = sorted(evidence["legacy_ids"])
+    return material
 
 
 def question_key(row):
@@ -395,7 +450,14 @@ def scope_question(root, *, skeleton=None, on_pending=None):
             editions[0]["body_sha256"] != "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb" or
             digest(body) != editions[0]["body_sha256"] or binding["quotation"] not in body.splitlines()):
         return None
-    registrations = json.loads(read(root / registry))
+    # A card must have a unique source in the complete registry, including shards.
+    from norm_verify_registrations import load_registrations
+    try:
+        registrations = load_registrations(root=root)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        if on_pending:
+            on_pending(binding["edition"], "registry")
+        return None
     # Static collection also feeds the queue, without running the receiver.
     # Require the same unique source, including aliases and the national index.
     snapshot = "NormSemanticsPilot.constitution"

@@ -22,12 +22,16 @@ class NormReviewQuestionTests(unittest.TestCase):
         cls.card = "docs/review/standing-committee-scope.json"
 
     def change(self, name, mutate):
-        original = review.read
+        original = Path.read_text
         path = review.ROOT / name
-        content = original(path)
+        content = original(path, encoding="utf-8")
         edited = mutate(content)
         self.assertNotEqual(content, edited)
-        with patch.object(review, "read", lambda p: edited if p == path else original(p)):
+
+        def read(p, *args, **kwargs):
+            return edited if p == path else original(p, *args, **kwargs)
+
+        with patch.object(Path, "read_text", read):
             return review.scope_question(review.ROOT)
 
     def test_exact_binding(self):
@@ -198,14 +202,44 @@ class NormReviewQuestionTests(unittest.TestCase):
             self.assertEqual(state(first, link, reopen), "reopened")
             self.assertEqual(state(first, link, reopen, link), "independent")
 
+    def test_scope_and_shard_checks_survive_mixed_review_links(self):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "docs/review/links/review.jsonl"
+            path.parent.mkdir(parents=True)
+            receipt = dict(id="scope", machine="PASS", basis="verified")
+            opinion = dict(kind="independent", ids=["prior", "ordinary"], edition="v1",
+                           scopeKey="old", reviewer="fixture", reason="fixture", source="issues/2252")
+
+            def read(*links):
+                path.write_text("".join(json.dumps(link) + "\n" for link in links), encoding="utf-8")
+                rows = [dict(id="scope", aliases=["prior"], edition="v1"),
+                        dict(id="ordinary", edition="v1")]
+                review.evidence(root, rows, scope=receipt, retired_split_ids={"split": ["p1", "p2"]})
+                return [r.get("status") for r in rows]
+
+            self.assertEqual(read(opinion), [None, "independent"])
+            current = dict(opinion, scopeKey="verified")
+            self.assertEqual(read(current), ["independent", "independent"])
+            reopened = dict(opinion, kind="reopened", ids=["prior"])
+            self.assertEqual(read(current, reopened), ["reopened", "independent"])
+            with self.assertRaisesRegex(ValueError, "retired pre-split"):
+                read(dict(opinion, ids=["scope", "split"]))
+            with self.assertRaisesRegex(ValueError, "Invalid disposition"):
+                read(dict(opinion, ids=["scope"], disposition="falsePositive"))
+            receipt["basis"] = None
+            self.assertEqual(read(dict(opinion, scopeKey=None)), [None, "independent"])
+
     def test_ambiguous_source_blocks_static_collection_and_verified_queue(self):
         import norm_verify_results as receiver
         rid = self.packet["id"]
         selected = dict(self.data, pilot=[self.packet], followUp={"changes": {rid: {}}})
         original = Path.read_text
-        for path, key, field in (
-            (review.ROOT / "reports/national_300_skeleton_index.json", "statutes", "law_id"),
-            (receiver.gen.REGISTRATIONS, "sources", "law"),
+        for path, key, field, reason in (
+            (review.ROOT / "reports/national_300_skeleton_index.json", "statutes", "law_id", "source/version"),
+            (receiver.gen.REGISTRATIONS, "sources", "law", "registry"),
         ):
             doc = json.loads(review.read(path))
             doc[key].append(next(row for row in doc[key] if row[field] == receiver.OBJECT["law"]))
@@ -218,13 +252,29 @@ class NormReviewQuestionTests(unittest.TestCase):
                     receiver, "_resolve", side_effect=AssertionError("ambiguous input reached Lean")):
                 self.assertIsNone(review.scope_question(review.ROOT))
                 result = review.collect(scope_receiver=receiver)
-                self.assertEqual(result["scopeReceipt"]["reason"], "source/version")
+                self.assertEqual(result["scopeReceipt"]["reason"], reason)
                 self.assertNotIn(rid, {row["id"] for row in result["groups"][0]})
                 self.assertNotIn(rid, {p["id"] for p in review_exchange.packets(result)})
                 with patch.object(review, "collect", return_value=result), self.assertRaisesRegex(
-                        ValueError, "source/version"):
+                        ValueError, reason):
                     review_desk.verify_scope_batch(selected)
                 self.assertIs(selected["scopeReceipt"], self.data["scopeReceipt"])
+
+    def test_invalid_registration_shard_blocks_both_paths(self):
+        import norm_verify_results as receiver
+        shard = next(receiver.gen.REGISTRATIONS.with_suffix("").glob("*.json"))
+        original = Path.read_text
+
+        def malformed(path, *args, **kwargs):
+            return "{}" if path == shard else original(path, *args, **kwargs)
+
+        with patch.object(Path, "read_text", malformed), patch.object(
+                receiver, "_resolve", side_effect=AssertionError("invalid shard reached Lean")):
+            self.assertIsNone(review.scope_question(review.ROOT))
+            batch = receiver.Batch()
+            result = batch.receive(batch.export(), batch.export())
+            self.assertEqual((result["status"], result["reason"], result["checks"]),
+                             ("ERROR", "registry", []))
 
     def test_receiver_gates_queue_even_when_static_card_is_unchanged(self):
         import norm_verify_results as receiver

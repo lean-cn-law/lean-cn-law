@@ -67,7 +67,8 @@ class ReceiveTests(unittest.TestCase):
             with patch.object(gen, "REGISTRATIONS", Path(tmp) / "registry.json") as path:
                 registrations["sources"].append(row)
                 path.write_text(json.dumps(registrations), encoding="utf-8")
-                self.assertEqual(self.receive()["reason"], "source/version")
+                duplicate = self.receive()
+                self.assertEqual((duplicate["status"], duplicate["reason"]), ("ERROR", "registry"))
             self.assertEqual(self.receive()["reason"], "inventory")
             execute.assert_not_called()
 
@@ -102,7 +103,7 @@ class LiveTests(unittest.TestCase):
 
     def test_four_resolver_inputs(self):
         rows = gen.scan_compiled_bindings((pilot.MODULE,))
-        sources = gen.registered_sources(json.loads(gen.REGISTRATIONS.read_text(encoding="utf-8")))
+        sources = gen.registered_sources(gen.load_registrations())
         alias = pilot.SOURCE + "Candidate"
         sources[alias] = dict(sources[pilot.SOURCE], declaration=alias)
         reviewed = json.loads(gen.REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))

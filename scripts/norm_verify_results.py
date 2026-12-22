@@ -104,14 +104,16 @@ class Batch:
         result = {"batch": self._id, "object": dict(OBJECT), "checks": []}
         # A missing checklist can permit preparation, an ambiguous source cannot.
         try:
-            registrations = json.loads(gen.REGISTRATIONS.read_text(encoding="utf-8"))
+            national = [s for s in gen.load_national_index() if s["law_id"] == OBJECT["law"]]
+            if len(national) != 1:
+                return dict(result, status="PENDING", reason="source/version")
+            registrations = gen.load_registrations()
             candidates = [s for s in registrations["sources"] if s["declaration"] == SOURCE or
                           gen.source_matches(s, OBJECT["law"], OBJECT["edition"])]
-            national = [s for s in gen.load_national_index() if s["law_id"] == OBJECT["law"]]
-            if (len(national) != 1 or len(candidates) != 1 or candidates[0]["declaration"] != SOURCE
+            if (len(candidates) != 1 or candidates[0]["declaration"] != SOURCE
                     or not gen.source_matches(candidates[0], OBJECT["law"], OBJECT["edition"])):
                 return dict(result, status="PENDING", reason="source/version")
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return dict(result, status="ERROR", reason="registry")
         try:
             inventory = json.loads(INVENTORY.read_text(encoding="utf-8"))

@@ -505,6 +505,14 @@ test("v4 AI source claims enrich preparation without replacing a completed judgm
   assert.equal(a.storage()["cnlaw.review.proof-done/1"],saved["cnlaw.review.proof-done/1"]);a.close();
 });
 
+test("proof review cannot consume a material-only session draft on the same path",()=>{
+  const page=mount(fixture.before);
+  const key="cnlaw.review.session-drafts/1:"+fixture.before.edition+":pilot:/pilot.html";
+  page.w.sessionStorage.setItem(key,"material-only");
+  page.answer();
+  assert.equal(page.w.sessionStorage.getItem(key),"material-only");
+  page.close();
+});
 test("only an exact proof packet restores notes and automatic progress",async()=>{
   for(const lang of ["zh","en"]){
     const a=mount(fixture.before,{},"",lang),note=a.answer(),saved=a.storage();a.close();

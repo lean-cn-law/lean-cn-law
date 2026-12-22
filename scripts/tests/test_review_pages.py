@@ -223,6 +223,8 @@ class ReviewTests(unittest.TestCase):
                   for group, rows in enumerate(data["groups"]) for r in rows}
         setup = "const intact=" + json.dumps(intact) + ";" + """
         const packet=r=>intact[r.id];
+        const materialDraft="cnlaw.review.session-drafts/1:v1:pilot:"+location.pathname;
+        sessionStorage.setItem(materialDraft,"Other material-only work");
         const oldKey="f7c10669239ef3d6ece20697";
         for(const name of ["done","seen"])localStorage.setItem("cnlaw.review."+name,JSON.stringify([oldKey]));
         """
@@ -352,6 +354,8 @@ class ReviewTests(unittest.TestCase):
           await load([{...prior,reason:"Distinct opinion"}]);
           check(historySize()===3 && count()===2 && el("why").value===current.reason,
                 "keep distinct proof versions and comments without changing current answers");
+          check(sessionStorage.getItem(materialDraft)==="Other material-only work",
+                "proof imports and exports must leave the material-only session untouched");
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
