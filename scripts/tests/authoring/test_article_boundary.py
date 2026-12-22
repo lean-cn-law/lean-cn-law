@@ -178,6 +178,7 @@ class ArticleBoundary(unittest.TestCase):
                 '    | CCONJ "或", { explanation := "节点注记", value := .fromSyntax }\n'
                 '    | PART "的" through .first => ClauseTree.word { explanation := "分版", value := .fromSyntax }\n'
                 '    | NOUN "乙" => use_term earlier.term => ClauseTree.word { explanation := "术语", value := .fromSyntax }\n'
+                '    | PRON "unboundPronoun"\n'
                 '  | S tuple source 1 "2" ({ value := do let (x, y) := (1, 2); pure x })\n'
                 '    | NOUN "X" => model item := (let k := 1; k) => { explanation := "local" }\n'
                 '  | S inferred source "3" ({ value := (let x := 1; some x) })\n'
@@ -196,6 +197,7 @@ class ArticleBoundary(unittest.TestCase):
             ci_status, ci_error = audit("--base", base)
             self.assertEqual((stage_status, ci_status), (1, 1))
             self.assertEqual(stage_error, ci_error)
+            self.assertIn("spelling-only: unboundPronoun", stage_error)
             self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)

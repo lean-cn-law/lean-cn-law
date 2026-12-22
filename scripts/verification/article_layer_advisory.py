@@ -18,7 +18,7 @@ from sync_registry import is_semantics_test
 TAG = "-- AI 层级原文："
 
 
-CONTENT_ROLES = {"NOUN", "PROPN", "VERB", "ADJ", "NUM"}
+CONTENT_ROLES = {"NOUN", "PROPN", "PRON", "VERB", "ADJ", "NUM"}
 STRUCTURAL_ROLES = {"ADP", "ADV", "AUX", "CCONJ", "SCONJ", "DET", "PART"}
 
 

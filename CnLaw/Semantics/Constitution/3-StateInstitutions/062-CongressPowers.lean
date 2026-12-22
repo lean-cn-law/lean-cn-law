@@ -471,7 +471,8 @@ formalized_article article62
                       { explanation := "该并列组的具体事项。" }
                 | CCONJ "及"
                 | NOUN .conj  -- AI 层级原文：名词短语｜其制度
-                  | PRON "其"
+                  | PRON "其" => model systemOwner := powers.specialRegionKind =>
+                      { explanation := "回指本项的特别行政区，与设立共用所指。" }
                   | NOUN "制度" =>
                       model regionSystem : (ClauseKey `subject) := ⟨⟨"cn.subject.sarSystem"⟩⟩ =>
                         { explanation := "该并列组的具体事项。" }
@@ -628,6 +629,19 @@ private def actualClauses62 :
       List (GovernedClause CongressActions CongressDetails)
   | .governed clauses => clauses
   | .openClause _ _ => []
+
+-- “其”须与前面的特别行政区同指，不能借同类型的其他机关。
+#guard editions62.all fun edition => (powers.modelAt edition).any fun model =>
+  let index := if edition == .amended2018 then 13 else 12
+  let clauses := match model.expected.items[index]? with
+    | some (_, .governed clauses) => clauses
+    | _ => []
+  let targets := clauses.flatMap fun clause => clause.target.values.filterMap fun node =>
+    node.binding.bind fun
+      | .inr (.inr (.inr (.inl ref))) => some (node.spelling, ref)
+      | _ => none
+  let sar := ObjectRef.category GeneralPrinciple.divisionOutline.system GeneralPrinciple.establishSpecialRegion.region
+  targets == [("特别行政区", sar), ("其", sar)]
 
 #guard editions62.all fun edition => (powers.modelAt edition).any fun model =>
   let authority := model.expected

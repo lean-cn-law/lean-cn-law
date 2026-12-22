@@ -122,7 +122,8 @@ formalized_article article8
              collectiveCharacter == publicOwnershipFoundation.collectiveOwner &&
              economicCategoryHead == publicOwnershipFoundation.economicDomain)
            subjectRange (fun item => classifiedAs item category) })
-    | NOUN model subjectRange :=  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
+    | NOUN model subjectRange :=
+      -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
         (fun (classify : ObjectId → PropertyAttribution ObjectId ObjectId) => do
           let (named, coordinate) ← match earlyForms, householdForm, ruralRange.isSome with
             | some (scope, listed, joinForms), none, false => do

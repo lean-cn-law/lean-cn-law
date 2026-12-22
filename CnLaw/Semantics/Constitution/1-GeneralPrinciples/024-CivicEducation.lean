@@ -197,6 +197,7 @@ formalized_article article24
         model state := stateNature.subject.id =>
           { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。" }
     | VERB model policies :=
+      -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
         (fun (holder : ObjectId) (actor : ObjectId) =>
           if actor == holder then
             (advocacy.map Prod.fst).toList.map (fun value => (NKind.purpose, value)) ++
@@ -212,7 +213,6 @@ formalized_article article24
           both (teachMaterialism evidence) doctrines ++
           (objections corruptThought).map (fun item =>
             (opposition, item.property, evidence item.subject item.property corrupt)))
-      -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
       | VERB retained_from .amended2018 model advocacy :=  -- AI 层级原文：动词短语｜倡导社会主义核心价值观，
           (coreValues, fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
             (evidence advocate coreValues coreCharacter).and (evidence advocate coreValues valuesIdeology))
