@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LawSource
+import CnLaw.Kernel.LegalModel
 
 /-! # Authorization at a supplied instant
 
@@ -29,11 +29,9 @@ structure Step (Instant Principal Matter : Type) where
 
 structure Chain (Instant LegalOrder Holder Principal Matter : Type) where
   origin : Origin LegalOrder Holder
-  first : Principal
-  startingSource : SourceText
-  /-- Verify this starting competence under the source law. The origin
-  statement alone does not authorize the first principal to act. -/
-  starts : Instant → Matter → FactStatus
+  /-- The legal reading granting the power supplies its holder and the
+  check for this exercise. No separate, independently chosen start source. -/
+  power : LegalModel (Principal × (Instant → Matter → FactStatus))
   steps : List (Step Instant Principal Matter)
 
 private def follow {Instant Principal Matter : Type} [DecidableEq Principal]
@@ -56,9 +54,9 @@ def Chain.assess {Instant LegalOrder Holder Principal Matter : Type}
     (sourceInForce : SourceText → Instant → FactStatus) (instant : Instant) (actor : Principal) (matter : Matter)
     (credential : FactStatus) : FactStatus :=
   if chain.origin.order = order then
-    FactStatus.all [sourceInForce chain.origin.source instant, sourceInForce chain.startingSource instant,
-      chain.starts instant matter,
-      follow sourceInForce instant matter actor chain.first chain.steps, credential]
+    FactStatus.all [sourceInForce chain.origin.source instant, sourceInForce chain.power.reading.source instant,
+      chain.power.expected.2 instant matter,
+      follow sourceInForce instant matter actor chain.power.expected.1 chain.steps, credential]
   else .negated
 
 end CnLaw.Authorization

@@ -1,5 +1,6 @@
 -- @audit-tag authorization
 import CnLaw.Kernel.Authorization
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -27,27 +28,28 @@ private def credential (_ : Bool) (_ : ObjectId)
 The two legislature routes are conditions of the national signing rule, not
 transfers of legislative power from NPC or NPCSC to the President. -/
 private def promulgationAuthorityChain {Instant Instrument : Type}
+    (sourceInForce : SourceText → Instant → FactStatus)
     (issuer : ObjectId)
     (decisionFor : ObjectId → Instant → Instrument → FactStatus) :
-    CnLaw.Authorization.Chain Instant String String
-      (Unit ⊕ ObjectId) Instrument :=
+    CnLaw.Authorization.Chain Instant String String ObjectId Instrument :=
+  let law := domestic.modelInEdition ⟨.amended2018, by decide⟩
+  let (holder, _, _, _, check) := law.expected
+  let legislature := LegislativePower.legislationHistory.ruleAt ⟨.amended2018, by decide⟩
+  let procedure := if issuer == npcOrgId then plenaryStages else committeeStages
   { origin := ⟨"CN", "人民",
         (GeneralPrinciple.popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source⟩
-    first := .inl ()
-    startingSource := (domestic.modelInEdition ⟨.amended2018, by decide⟩).reading.source
-    starts := fun instant instrument =>
-      let (_, _, _, _, check) := (domestic.modelInEdition ⟨.amended2018, by decide⟩).expected
-      check PresidentialElection.election.electPresident domestic.promulgation none domestic.legalDocument
-        ⟨"fixture.document"⟩ ⟨"fixture.decision"⟩ ⟨"fixture.event"⟩ (.object issuer)
-        (fun _ _ _ _ _ _ _ _ => .established)
-        (fun body _ _ _ _ _ _ _ => match body with
-          | .object actor => decisionFor actor instant instrument
-          | _ => .undetermined)
-    steps := [{
-      grantor := .inl ()
-      grantee := .inr PresidentialElection.election.electPresident.id
-      source := if issuer = npcOrgId then (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source else (show CnLaw.LegalModel (List (_ × ObjectId)) from committeeStages).reading.source
-      permits := fun _ _ => .established }] }
+    power := ⟨law.reading, holder.id, fun instant instrument =>
+      let listed := procedure.expected.contains (.pass, issuer) &&
+        procedure.expected.contains (.sign, presidencyOrgId)
+      FactStatus.all [sourceInForce procedure.reading.source instant, .ofBool listed,
+        check holder domestic.promulgation none domestic.legalDocument
+          ⟨"fixture.document"⟩ ⟨"fixture.decision"⟩ ⟨"fixture.event"⟩ (.object issuer)
+          (fun body _ _ _ _ _ _ _ => legislature.expected.authority.activeStatus
+            (sourceInForce legislature.reading.source instant, body))
+          (fun body _ _ _ _ _ _ _ => match body with
+            | .object actor => decisionFor actor instant instrument
+            | _ => .undetermined)]⟩
+    steps := [] }
 
 /-- Check authorization for the presidential order concerning the same
 instrument used by the passage/decision evidence. Office evidence is a
@@ -59,8 +61,8 @@ private def signAuthorizedAt {Instant Instrument : Type}
     (holdingAt : Instant → ObjectId → ObjectId → FactStatus)
     (person : ObjectId) (issuer : ObjectId) (instant : Instant) (instrument : Instrument) :
     FactStatus :=
-  (promulgationAuthorityChain issuer decisionFor).assess "CN" sourceInForce instant
-    (.inr PresidentialElection.election.electPresident.id) instrument (holdingAt instant person PresidentialElection.election.electPresident.id)
+  (promulgationAuthorityChain sourceInForce issuer decisionFor).assess "CN" sourceInForce instant
+    PresidentialElection.election.electPresident.id instrument (holdingAt instant person PresidentialElection.election.electPresident.id)
 
 -- A unique holder for the office in this jurisdiction at the exact instant.
 private abbrev Tenure := TemporalObjectRelation Nat ObjectId (Option ObjectId)
@@ -88,6 +90,19 @@ example : signAuthorizedAt applicable pass (fun _ _ _ => .undetermined) person n
     .undetermined := rfl
 example : signAuthorizedAt applicable pass credential person ⟨"non-competent-fixture"⟩ true 7 =
     .negated := rfl
+
+#guard
+  let power := (domestic.modelInEdition ⟨.amended2018, by decide⟩).reading.source
+  let legislature := (LegislativePower.legislationHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source
+  let query := fun excluded status issuer =>
+    signAuthorizedAt (fun src _ => if src == excluded then status else .established)
+      pass credential person issuer true 7
+  query power .negated npcOrgId == .negated &&
+    query power .undetermined npcOrgId == .undetermined &&
+    query legislature .negated npcOrgId == .negated &&
+    query plenaryStages.reading.source .negated npcOrgId == .negated &&
+    query plenaryStages.reading.source .negated npcscOrgId == .established &&
+    query committeeStages.reading.source .negated npcscOrgId == .negated
 
 -- Two instants in one caller-defined legal day. No statute is being deemed
 -- effective merely because the presidential order would be authorized.
@@ -121,9 +136,7 @@ example : signAuthorizedForHoldingAt [prior, postHandoff] (fun _ _ => .establish
 
 private def genericChain (origin : String) : Chain Bool String String Nat Nat :=
   { origin := ⟨"order", origin, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source⟩
-    first := 0
-    startingSource := (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source
-    starts := fun _ _ => .established
+    power := ⟨plenaryStages.reading, 0, fun _ _ => .established⟩
     steps := [
       ⟨0, 1, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source, fun _ n => FactStatus.ofBool (n < 5)⟩,
       ⟨1, 2, (show CnLaw.LegalModel (List (_ × ObjectId)) from committeeStages).reading.source, fun instant _ =>
