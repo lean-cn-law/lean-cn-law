@@ -267,8 +267,11 @@ example :
 
 /-- 核实保存义务与实际未履行。履行输入同时涵盖地点和规定期限。 -/
 @[legal_model] def keepOrder : LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ retention.reading with
-     conclusion := "保存义务独立于履行事实。确认未按要求保存才肯定未履行。"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 132 "2"
+       "其委托记录应当按照规定的期限，保存于证券公司。"
+     methods := [.literal]
+     conclusion := "沿用本款的保存义务，按规定期限和保存地点核对实际履行。"
+     assumptions := ["义务成立时，履行事实取反即为未履行状态。义务未确认时，两项均待核。"]
      scopeNote := "只查同一笔客户委托的实际保存，不以拟定年限推断履行。"
      externalFacts := ["客户委托适用范围、是否已按规定期限保存在该证券公司。"] },
    fun scope kept =>
@@ -369,8 +372,9 @@ example : fileTerm.expected .established .management (some 19) = .negated ∧
 
 example :
     let pos := fun (src : LawSource.SourceText) => (src.provision.article, src.provision.paragraph)
+    keepOrder.reading.source.quotation = "其委托记录应当按照规定的期限，保存于证券公司。" ∧
     [pos keepOrder.reading.source, pos reportPerformance.reading.source,
      pos preservedFiles.reading.source, pos fileTerm.reading.source] =
-      [(132, "2"), (133, "1"), (137, "2"), (137, "2")] := rfl
+      [(132, "2"), (133, "1"), (137, "2"), (137, "2")] := ⟨rfl, rfl⟩
 
 end CnLaw.Semantics.SecuritiesBrokerage.ClientOrders
