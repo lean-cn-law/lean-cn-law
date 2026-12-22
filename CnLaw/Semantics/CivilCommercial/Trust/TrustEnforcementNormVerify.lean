@@ -30,7 +30,7 @@ open CnLaw CnLaw.Organization
     [.art17p1BarredIntro]
 
 @[legal_model] def art17p1Map : LegalModel.EnumerationMapping art17p1Model :=
-  art17p1Model.mapSingle "除因下列情形之一外，对信托财产不得强制执行："
+  art17p1Model.mapSingleExplicit "除因下列情形之一外，对信托财产不得强制执行：" [.art17p1BarredIntro]
 
 @[norm_projection] def art17p1Projection : LegalModel.EnumerationProjection art17p1Model :=
   art17p1Map.statement .prohibition "任何主体"
@@ -65,7 +65,7 @@ open CnLaw CnLaw.Organization
     [.art17p2ObjectionRight]
 
 @[legal_model] def art17p2Map : LegalModel.EnumerationMapping art17p2Model :=
-  art17p2Model.mapSingle "对于违反前款规定而强制执行信托财产，委托人、受托人或者受益人有权向人民法院提出异议"
+  art17p2Model.mapSingleExplicit "对于违反前款规定而强制执行信托财产，委托人、受托人或者受益人有权向人民法院提出异议" [.art17p2ObjectionRight]
 
 @[norm_projection] def art17p2Projection : LegalModel.EnumerationProjection art17p2Model :=
   art17p2Map.statement .right "委托人、受托人或者受益人"

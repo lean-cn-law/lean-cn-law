@@ -165,8 +165,9 @@ example :
     [.art53p1LossReduction]
 
 @[legal_model] def art53p1Map : LegalModel.EnumerationMapping art53p1Model :=
-  art53p1Model.mapSingle
+  art53p1Model.mapSingleExplicit
     "粮食生产者应当加强粮食作物生长期保护和生产作业管理，减少播种、田间管理、收获等环节的粮食损失和浪费"
+    [.art53p1LossReduction]
 
 @[norm_projection] def art53p1Projection : LegalModel.EnumerationProjection art53p1Model :=
   art53p1Map.statement .duty "粮食生产者"
@@ -181,7 +182,7 @@ example :
     [.art53p2ProhibitDestruction]
 
 @[legal_model] def art53p2Map : LegalModel.EnumerationMapping art53p2Model :=
-  art53p2Model.mapSingle "禁止故意毁坏在耕地上种植的粮食作物青苗"
+  art53p2Model.mapSingleExplicit "禁止故意毁坏在耕地上种植的粮食作物青苗" [.art53p2ProhibitDestruction]
 
 @[norm_projection] def art53p2Projection : LegalModel.EnumerationProjection art53p2Model :=
   art53p2Map.statement .prohibition "任何主体"
@@ -197,8 +198,9 @@ example :
     [.art53p3TechSupport]
 
 @[legal_model] def art53p3Map : LegalModel.EnumerationMapping art53p3Model :=
-  art53p3Model.mapSingle
+  art53p3Model.mapSingleExplicit
     "国家鼓励和支持推广适时农业机械收获和产地烘干等实用技术，引导和扶持粮食生产者科学收获、储存粮食，改善粮食收获、储存条件，保障粮食品质良好，减少产后损失"
+    [.art53p3TechSupport]
 
 @[norm_projection] def art53p3Projection : LegalModel.EnumerationProjection art53p3Model :=
   art53p3Map.statement .purpose "国家"
@@ -213,8 +215,9 @@ example :
     [.art70p1StopAndFine]
 
 @[legal_model] def art70p1Map : LegalModel.EnumerationMapping art70p1Model :=
-  art70p1Model.mapSingle
+  art70p1Model.mapSingleExplicit
     "违反本法规定，故意毁坏在耕地上种植的粮食作物青苗的，由县级以上地方人民政府农业农村主管部门责令停止违法行为；情节严重的，可以处毁坏粮食作物青苗价值五倍以下罚款"
+    [.art70p1StopAndFine]
 
 @[norm_projection] def art70p1Projection : LegalModel.EnumerationProjection art70p1Model :=
   art70p1Map.statement .penalty "县级以上地方人民政府农业农村主管部门"

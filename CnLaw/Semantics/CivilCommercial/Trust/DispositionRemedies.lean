@@ -204,7 +204,8 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 22 条第 1 款前段。"
     [.art22p1SettlorRevokeClaim]
 @[legal_model] def art22p1S1Map : LegalModel.EnumerationMapping art22p1S1Model :=
-  art22p1S1Model.mapSingle "受托人违反信托目的处分信托财产或者因违背管理职责、处理信托事务不当致使信托财产受到损失的，委托人有权申请人民法院撤销该处分行为，并有权要求受托人恢复信托财产的原状或者予以赔偿"
+  art22p1S1Model.mapSingleExplicit "受托人违反信托目的处分信托财产或者因违背管理职责、处理信托事务不当致使信托财产受到损失的，委托人有权申请人民法院撤销该处分行为，并有权要求受托人恢复信托财产的原状或者予以赔偿"
+  [.art22p1SettlorRevokeClaim]
 @[norm_projection] def art22p1S1Projection : LegalModel.EnumerationProjection art22p1S1Model :=
   art22p1S1Map.statement .right "委托人"
     (decode := art22p1S1Map.decodeExact
@@ -219,7 +220,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 22 条第 1 款后段。"
     [.art22p1RecipientReturn]
 @[legal_model] def art22p1S2Map : LegalModel.EnumerationMapping art22p1S2Model :=
-  art22p1S2Model.mapSingle "该信托财产的受让人明知是违反信托目的而接受该财产的，应当予以返还或者予以赔偿"
+  art22p1S2Model.mapSingleExplicit "该信托财产的受让人明知是违反信托目的而接受该财产的，应当予以返还或者予以赔偿" [.art22p1RecipientReturn]
 @[norm_projection] def art22p1S2Projection : LegalModel.EnumerationProjection art22p1S2Model :=
   art22p1S2Map.statement .duty "信托财产的受让人"
     (decode := art22p1S2Map.decodeExact
@@ -233,7 +234,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 22 条第 2 款。"
     [.art22p2OneYearExtinguish]
 @[legal_model] def art22p2Map : LegalModel.EnumerationMapping art22p2Model :=
-  art22p2Model.mapSingle "前款规定的申请权，自委托人知道或者应当知道撤销原因之日起一年内不行使的，归于消灭"
+  art22p2Model.mapSingleExplicit "前款规定的申请权，自委托人知道或者应当知道撤销原因之日起一年内不行使的，归于消灭" [.art22p2OneYearExtinguish]
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Model :=
   art22p2Map.statement .effect "委托人"
     (decode := art22p2Map.decodeExact
@@ -248,7 +249,8 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 23 条第 1 款。"
     [.art23p1RemoveTrustee]
 @[legal_model] def art23p1Map : LegalModel.EnumerationMapping art23p1Model :=
-  art23p1Model.mapSingle "受托人违反信托目的处分信托财产或者管理运用、处分信托财产有重大过失的，委托人有权依照信托文件的规定解任受托人，或者申请人民法院解任受托人"
+  art23p1Model.mapSingleExplicit "受托人违反信托目的处分信托财产或者管理运用、处分信托财产有重大过失的，委托人有权依照信托文件的规定解任受托人，或者申请人民法院解任受托人"
+  [.art23p1RemoveTrustee]
 @[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
   art23p1Map.statement .right "委托人"
     (decode := art23p1Map.decodeExact
@@ -263,7 +265,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 49 条第 1 款第 1 句。"
     [.art49p1BeneficiaryRights]
 @[legal_model] def art49p1S1Map : LegalModel.EnumerationMapping art49p1S1Model :=
-  art49p1S1Model.mapSingle "受益人可以行使本法第二十条至第二十三条规定的委托人享有的权利"
+  art49p1S1Model.mapSingleExplicit "受益人可以行使本法第二十条至第二十三条规定的委托人享有的权利" [.art49p1BeneficiaryRights]
 @[norm_projection] def art49p1S1Projection : LegalModel.EnumerationProjection art49p1S1Model :=
   art49p1S1Map.statement .permission "受益人"
     (decode := art49p1S1Map.decodeExact
@@ -277,7 +279,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 49 条第 1 款第 2 句。"
     [.art49p1CourtRuling]
 @[legal_model] def art49p1S2Map : LegalModel.EnumerationMapping art49p1S2Model :=
-  art49p1S2Model.mapSingle "受益人行使上述权利，与委托人意见不一致时，可以申请人民法院作出裁定"
+  art49p1S2Model.mapSingleExplicit "受益人行使上述权利，与委托人意见不一致时，可以申请人民法院作出裁定" [.art49p1CourtRuling]
 @[norm_projection] def art49p1S2Projection : LegalModel.EnumerationProjection art49p1S2Model :=
   art49p1S2Map.statement .procedure "受益人"
     (decode := art49p1S2Map.decodeExact
@@ -292,7 +294,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "补齐上游抽取记录截断的前提分句原文。"
     [.art49p2LeadCondition]
 @[legal_model] def art49p2LeadMap : LegalModel.EnumerationMapping art49p2LeadModel :=
-  art49p2LeadModel.mapSingle "受托人有本法第二十二条第一款所列行为，共同受益人之一申请人民法院撤销该处分行为的"
+  art49p2LeadModel.mapSingleExplicit "受托人有本法第二十二条第一款所列行为，共同受益人之一申请人民法院撤销该处分行为的" [.art49p2LeadCondition]
 
 @[legal_model] def art49p2Model : LegalModel (List DispositionRemediesClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_016", "2001-04-28"⟩ 49 "2"
@@ -301,7 +303,7 @@ example : grounds.expected ⟨.established, .established, .negated, .negated, .n
     "仅核对第 49 条第 2 款效力分句。"
     [.art49p2CommonEffect]
 @[legal_model] def art49p2Map : LegalModel.EnumerationMapping art49p2Model :=
-  art49p2Model.mapSingle "人民法院所作出的撤销裁定，对全体共同受益人有效"
+  art49p2Model.mapSingleExplicit "人民法院所作出的撤销裁定，对全体共同受益人有效" [.art49p2CommonEffect]
 @[norm_projection] def art49p2Projection : LegalModel.EnumerationProjection art49p2Model :=
   art49p2Map.statement .effect "人民法院"
     (decode := art49p2Map.decodeExact

@@ -234,7 +234,7 @@ theorem storage_gap_alone (x : LabelFacts) (h : labelGap.expected x = .negated) 
     "仅核对第 27 条第 1 款统领句。"
     [.art27p1LabelIntro]
 @[legal_model] def art27p1IntroMap : LegalModel.EnumerationMapping art27p1IntroModel :=
-  art27p1IntroModel.mapSingle "产品或者其包装上的标识必须真实，并符合下列要求："
+  art27p1IntroModel.mapSingleExplicit "产品或者其包装上的标识必须真实，并符合下列要求：" [.art27p1LabelIntro]
 @[norm_projection] def art27p1IntroProjection : LegalModel.EnumerationProjection art27p1IntroModel :=
   art27p1IntroMap.statement .duty "生产者"
     (decode := art27p1IntroMap.decodeExact
@@ -261,7 +261,7 @@ theorem storage_gap_alone (x : LabelFacts) (h : labelGap.expected x = .negated) 
     "仅核对第 27 条第 2 款。"
     [.art27p2UnpackedExemption]
 @[legal_model] def art27p2Map : LegalModel.EnumerationMapping art27p2Model :=
-  art27p2Model.mapSingle "裸装的食品和其他根据产品的特点难以附加标识的裸装产品，可以不附加产品标识"
+  art27p2Model.mapSingleExplicit "裸装的食品和其他根据产品的特点难以附加标识的裸装产品，可以不附加产品标识" [.art27p2UnpackedExemption]
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Model :=
   art27p2Map.statement .exemption "生产者"
     (decode := art27p2Map.decodeExact
@@ -275,7 +275,8 @@ theorem storage_gap_alone (x : LabelFacts) (h : labelGap.expected x = .negated) 
     "仅核对第 28 条第 1 款。"
     [.art28p1SpecialPackaging]
 @[legal_model] def art28p1Map : LegalModel.EnumerationMapping art28p1Model :=
-  art28p1Model.mapSingle "易碎、易燃、易爆、有毒、有腐蚀性、有放射性等危险物品以及储运中不能倒置和其他有特殊要求的产品，其包装质量必须符合相应要求，依照国家有关规定作出警示标志或者中文警示说明，标明储运注意事项"
+  art28p1Model.mapSingleExplicit "易碎、易燃、易爆、有毒、有腐蚀性、有放射性等危险物品以及储运中不能倒置和其他有特殊要求的产品，其包装质量必须符合相应要求，依照国家有关规定作出警示标志或者中文警示说明，标明储运注意事项"
+  [.art28p1SpecialPackaging]
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
   art28p1Map.statement .duty "生产者"
     (decode := art28p1Map.decodeExact
@@ -289,7 +290,7 @@ theorem storage_gap_alone (x : LabelFacts) (h : labelGap.expected x = .negated) 
     "仅核对第 36 条第 1 款。"
     [.art36p1SellerLabelDuty]
 @[legal_model] def art36p1Map : LegalModel.EnumerationMapping art36p1Model :=
-  art36p1Model.mapSingle "销售者销售的产品的标识应当符合本法第二十七条的规定"
+  art36p1Model.mapSingleExplicit "销售者销售的产品的标识应当符合本法第二十七条的规定" [.art36p1SellerLabelDuty]
 @[norm_projection] def art36p1Projection : LegalModel.EnumerationProjection art36p1Model :=
   art36p1Map.statement .duty "销售者"
     (decode := art36p1Map.decodeExact
@@ -302,7 +303,8 @@ theorem storage_gap_alone (x : LabelFacts) (h : labelGap.expected x = .negated) 
     "仅核对第 54 条第 1 款。"
     [.art54p1LabelPenalty]
 @[legal_model] def art54p1Map : LegalModel.EnumerationMapping art54p1Model :=
-  art54p1Model.mapSingle "产品标识不符合本法第二十七条规定的，责令改正；有包装的产品标识不符合本法第二十七条第（四）项、第（五）项规定，情节严重的，责令停止生产、销售，并处违法生产、销售产品货值金额百分之三十以下的罚款；有违法所得的，并处没收违法所得"
+  art54p1Model.mapSingleExplicit "产品标识不符合本法第二十七条规定的，责令改正；有包装的产品标识不符合本法第二十七条第（四）项、第（五）项规定，情节严重的，责令停止生产、销售，并处违法生产、销售产品货值金额百分之三十以下的罚款；有违法所得的，并处没收违法所得"
+  [.art54p1LabelPenalty]
 @[norm_projection] def art54p1Projection : LegalModel.EnumerationProjection art54p1Model :=
   art54p1Map.statement .penalty "产品标识不符合本法第二十七条规定的生产、销售者"
     (decode := art54p1Map.decodeExact

@@ -261,7 +261,8 @@ theorem claim_edges :
     "仅核对第 17 条第 1 款统领句。"
     [.art17p1CarrierLiability]
 @[legal_model] def art17p1IntroMap : LegalModel.EnumerationMapping art17p1IntroModel :=
-  art17p1IntroModel.mapSingle "铁路运输企业应当对承运的货物、包裹、行李自接受承运时起到交付时止发生的灭失、短少、变质、污染或者损坏，承担赔偿责任："
+  art17p1IntroModel.mapSingleExplicit "铁路运输企业应当对承运的货物、包裹、行李自接受承运时起到交付时止发生的灭失、短少、变质、污染或者损坏，承担赔偿责任："
+  [.art17p1CarrierLiability]
 @[norm_projection] def art17p1IntroProjection : LegalModel.EnumerationProjection art17p1IntroModel :=
   art17p1IntroMap.statement .duty "铁路运输企业"
     (decode := art17p1IntroMap.decodeExact
@@ -277,7 +278,7 @@ theorem claim_edges :
     "仅核对第 17 条第 1 款第 1 项。"
     [.art17p1Item1Declared]
 @[legal_model] def art17p1I1Map : LegalModel.EnumerationMapping art17p1I1Model :=
-  art17p1I1Model.mapSingle "（一）托运人或者旅客根据自愿申请办理保价运输的，按照实际损失赔偿，但最高不超过保价额。"
+  art17p1I1Model.mapSingleExplicit "（一）托运人或者旅客根据自愿申请办理保价运输的，按照实际损失赔偿，但最高不超过保价额。" [.art17p1Item1Declared]
 @[norm_projection] def art17p1I1Projection : LegalModel.EnumerationProjection art17p1I1Model :=
   art17p1I1Map.statement .duty "铁路运输企业"
     (decode := art17p1I1Map.decodeExact
@@ -293,7 +294,8 @@ theorem claim_edges :
     "仅核对第 17 条第 1 款第 2 项。"
     [.art17p1Item2Ordinary]
 @[legal_model] def art17p1I2Map : LegalModel.EnumerationMapping art17p1I2Model :=
-  art17p1I2Model.mapSingle "（二）未按保价运输承运的，按照实际损失赔偿，但最高不超过国务院铁路主管部门规定的赔偿限额；如果损失是由于铁路运输企业的故意或者重大过失造成的，不适用赔偿限额的规定，按照实际损失赔偿。"
+  art17p1I2Model.mapSingleExplicit "（二）未按保价运输承运的，按照实际损失赔偿，但最高不超过国务院铁路主管部门规定的赔偿限额；如果损失是由于铁路运输企业的故意或者重大过失造成的，不适用赔偿限额的规定，按照实际损失赔偿。"
+  [.art17p1Item2Ordinary]
 @[norm_projection] def art17p1I2Projection : LegalModel.EnumerationProjection art17p1I2Model :=
   art17p1I2Map.statement .duty "铁路运输企业"
     (decode := art17p1I2Map.decodeExact
@@ -321,7 +323,7 @@ theorem claim_edges :
     "仅核对第 17 条第 2 款前段。"
     [.art17p2VoluntaryInsurance]
 @[legal_model] def art17p2S1Map : LegalModel.EnumerationMapping art17p2S1Model :=
-  art17p2S1Model.mapSingle "托运人或者旅客根据自愿可以向保险公司办理货物运输保险"
+  art17p2S1Model.mapSingleExplicit "托运人或者旅客根据自愿可以向保险公司办理货物运输保险" [.art17p2VoluntaryInsurance]
 @[norm_projection] def art17p2S1Projection : LegalModel.EnumerationProjection art17p2S1Model :=
   art17p2S1Map.statement .permission "托运人或者旅客"
     (decode := art17p2S1Map.decodeExact
@@ -335,7 +337,7 @@ theorem claim_edges :
     "仅核对第 17 条第 2 款后段。"
     [.art17p2InsurerLiability]
 @[legal_model] def art17p2S2Map : LegalModel.EnumerationMapping art17p2S2Model :=
-  art17p2S2Model.mapSingle "保险公司按照保险合同的约定承担赔偿责任"
+  art17p2S2Model.mapSingleExplicit "保险公司按照保险合同的约定承担赔偿责任" [.art17p2InsurerLiability]
 @[norm_projection] def art17p2S2Projection : LegalModel.EnumerationProjection art17p2S2Model :=
   art17p2S2Map.statement .duty "保险公司"
     (decode := art17p2S2Map.decodeExact
@@ -349,7 +351,7 @@ theorem claim_edges :
     "仅核对第 17 条第 3 款第 1 句。"
     [.art17p3Choice]
 @[legal_model] def art17p3S1Map : LegalModel.EnumerationMapping art17p3S1Model :=
-  art17p3S1Model.mapSingle "托运人或者旅客根据自愿，可以办理保价运输，也可以办理货物运输保险；还可以既不办理保价运输，也不办理货物运输保险"
+  art17p3S1Model.mapSingleExplicit "托运人或者旅客根据自愿，可以办理保价运输，也可以办理货物运输保险；还可以既不办理保价运输，也不办理货物运输保险" [.art17p3Choice]
 @[norm_projection] def art17p3S1Projection : LegalModel.EnumerationProjection art17p3S1Model :=
   art17p3S1Map.statement .permission "托运人或者旅客"
     (decode := art17p3S1Map.decodeExact
@@ -363,7 +365,7 @@ theorem claim_edges :
     "仅核对第 17 条第 3 款第 2 句。"
     [.art17p3NoCoercion]
 @[legal_model] def art17p3S2Map : LegalModel.EnumerationMapping art17p3S2Model :=
-  art17p3S2Model.mapSingle "不得以任何方式强迫办理保价运输或者货物运输保险"
+  art17p3S2Model.mapSingleExplicit "不得以任何方式强迫办理保价运输或者货物运输保险" [.art17p3NoCoercion]
 @[norm_projection] def art17p3S2Projection : LegalModel.EnumerationProjection art17p3S2Model :=
   art17p3S2Map.statement .prohibition "任何单位或个人"
     (decode := art17p3S2Map.decodeExact
@@ -377,7 +379,7 @@ theorem claim_edges :
     "仅核对第 18 条第 1 款统领句。"
     [.art18p1ExemptionIntro]
 @[legal_model] def art18p1IntroMap : LegalModel.EnumerationMapping art18p1IntroModel :=
-  art18p1IntroModel.mapSingle "由于下列原因造成的货物、包裹、行李损失的，铁路运输企业不承担赔偿责任："
+  art18p1IntroModel.mapSingleExplicit "由于下列原因造成的货物、包裹、行李损失的，铁路运输企业不承担赔偿责任：" [.art18p1ExemptionIntro]
 @[norm_projection] def art18p1IntroProjection : LegalModel.EnumerationProjection art18p1IntroModel :=
   art18p1IntroMap.statement .exemption "铁路运输企业"
     (decode := art18p1IntroMap.decodeExact

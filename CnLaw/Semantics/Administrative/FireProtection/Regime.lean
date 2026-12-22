@@ -366,7 +366,8 @@ example :
     "仅核对第 11 条第 1 款建设单位报审义务记录。"
     [.art11p1SpecialDesignSubmit]
 @[legal_model] def art11p1S1Map : LegalModel.EnumerationMapping art11p1S1Model :=
-  art11p1S1Model.mapSingle "国务院住房和城乡建设主管部门规定的特殊建设工程，建设单位应当将消防设计文件报送住房和城乡建设主管部门审查，住房和城乡建设主管部门依法对审查的结果负责"
+  art11p1S1Model.mapSingleExplicit "国务院住房和城乡建设主管部门规定的特殊建设工程，建设单位应当将消防设计文件报送住房和城乡建设主管部门审查，住房和城乡建设主管部门依法对审查的结果负责"
+  [.art11p1SpecialDesignSubmit]
 @[norm_projection] def art11p1S1Projection : LegalModel.EnumerationProjection art11p1S1Model :=
   art11p1S1Map.statement .duty "建设单位"
     (decode := art11p1S1Map.decodeExact
@@ -381,7 +382,7 @@ example :
     "仅核对第 11 条第 1 款住建主管部门责任记录。"
     [.art11p1ReviewResponsibility]
 @[legal_model] def art11p1S2Map : LegalModel.EnumerationMapping art11p1S2Model :=
-  art11p1S2Model.mapSingle "住房和城乡建设主管部门依法对审查的结果负责"
+  art11p1S2Model.mapSingleExplicit "住房和城乡建设主管部门依法对审查的结果负责" [.art11p1ReviewResponsibility]
 @[norm_projection] def art11p1S2Projection : LegalModel.EnumerationProjection art11p1S2Model :=
   art11p1S2Map.statement .authority "住房和城乡建设主管部门"
     (decode := art11p1S2Map.decodeExact
@@ -395,7 +396,8 @@ example :
     "仅核对第 11 条第 2 款。"
     [.art11p2OtherDrawings]
 @[legal_model] def art11p2Map : LegalModel.EnumerationMapping art11p2Model :=
-  art11p2Model.mapSingle "前款规定以外的其他建设工程，建设单位申请领取施工许可证或者申请批准开工报告时应当提供满足施工需要的消防设计图纸及技术资料"
+  art11p2Model.mapSingleExplicit "前款规定以外的其他建设工程，建设单位申请领取施工许可证或者申请批准开工报告时应当提供满足施工需要的消防设计图纸及技术资料"
+  [.art11p2OtherDrawings]
 @[norm_projection] def art11p2Projection : LegalModel.EnumerationProjection art11p2Model :=
   art11p2Map.statement .duty "建设单位"
     (decode := art11p2Map.decodeExact
@@ -411,7 +413,7 @@ example :
     "仅核对第 12 条第 1 款前段。"
     [.art12p1NoConstruct]
 @[legal_model] def art12p1S1Map : LegalModel.EnumerationMapping art12p1S1Model :=
-  art12p1S1Model.mapSingle "特殊建设工程未经消防设计审查或者审查不合格的，建设单位、施工单位不得施工"
+  art12p1S1Model.mapSingleExplicit "特殊建设工程未经消防设计审查或者审查不合格的，建设单位、施工单位不得施工" [.art12p1NoConstruct]
 @[norm_projection] def art12p1S1Projection : LegalModel.EnumerationProjection art12p1S1Model :=
   art12p1S1Map.statement .prohibition "建设单位、施工单位"
     (decode := art12p1S1Map.decodeExact
@@ -426,7 +428,7 @@ example :
     "仅核对第 12 条第 1 款后段。"
     [.art12p1NoPermit]
 @[legal_model] def art12p1S2Map : LegalModel.EnumerationMapping art12p1S2Model :=
-  art12p1S2Model.mapSingle "其他建设工程，建设单位未提供满足施工需要的消防设计图纸及技术资料的，有关部门不得发放施工许可证或者批准开工报告"
+  art12p1S2Model.mapSingleExplicit "其他建设工程，建设单位未提供满足施工需要的消防设计图纸及技术资料的，有关部门不得发放施工许可证或者批准开工报告" [.art12p1NoPermit]
 @[norm_projection] def art12p1S2Projection : LegalModel.EnumerationProjection art12p1S2Model :=
   art12p1S2Map.statement .prohibition "有关部门"
     (decode := art12p1S2Map.decodeExact
@@ -440,7 +442,7 @@ example :
     "仅核对第 13 条第 1 款。"
     [.art13p1AcceptanceApply]
 @[legal_model] def art13p1Map : LegalModel.EnumerationMapping art13p1Model :=
-  art13p1Model.mapSingle "国务院住房和城乡建设主管部门规定应当申请消防验收的建设工程竣工，建设单位应当向住房和城乡建设主管部门申请消防验收"
+  art13p1Model.mapSingleExplicit "国务院住房和城乡建设主管部门规定应当申请消防验收的建设工程竣工，建设单位应当向住房和城乡建设主管部门申请消防验收" [.art13p1AcceptanceApply]
 @[norm_projection] def art13p1Projection : LegalModel.EnumerationProjection art13p1Model :=
   art13p1Map.statement .duty "建设单位"
     (decode := art13p1Map.decodeExact
@@ -456,7 +458,7 @@ example :
     "仅核对第 13 条第 2 款前段。"
     [.art13p2Filing]
 @[legal_model] def art13p2S1Map : LegalModel.EnumerationMapping art13p2S1Model :=
-  art13p2S1Model.mapSingle "前款规定以外的其他建设工程，建设单位在验收后应当报住房和城乡建设主管部门备案"
+  art13p2S1Model.mapSingleExplicit "前款规定以外的其他建设工程，建设单位在验收后应当报住房和城乡建设主管部门备案" [.art13p2Filing]
 @[norm_projection] def art13p2S1Projection : LegalModel.EnumerationProjection art13p2S1Model :=
   art13p2S1Map.statement .duty "建设单位"
     (decode := art13p2S1Map.decodeExact
@@ -472,7 +474,7 @@ example :
     "仅核对第 13 条第 2 款后段。"
     [.art13p2SpotCheck]
 @[legal_model] def art13p2S2Map : LegalModel.EnumerationMapping art13p2S2Model :=
-  art13p2S2Model.mapSingle "住房和城乡建设主管部门应当进行抽查"
+  art13p2S2Model.mapSingleExplicit "住房和城乡建设主管部门应当进行抽查" [.art13p2SpotCheck]
 @[norm_projection] def art13p2S2Projection : LegalModel.EnumerationProjection art13p2S2Model :=
   art13p2S2Map.statement .duty "住房和城乡建设主管部门"
     (decode := art13p2S2Map.decodeExact
@@ -486,7 +488,7 @@ example :
     "仅核对第 13 条第 3 款前段。"
     [.art13p3NoUseUnaccepted]
 @[legal_model] def art13p3S1Map : LegalModel.EnumerationMapping art13p3S1Model :=
-  art13p3S1Model.mapSingle "依法应当进行消防验收的建设工程，未经消防验收或者消防验收不合格的，禁止投入使用"
+  art13p3S1Model.mapSingleExplicit "依法应当进行消防验收的建设工程，未经消防验收或者消防验收不合格的，禁止投入使用" [.art13p3NoUseUnaccepted]
 @[norm_projection] def art13p3S1Projection : LegalModel.EnumerationProjection art13p3S1Model :=
   art13p3S1Map.statement .prohibition "依法应当进行消防验收的建设工程"
     (decode := art13p3S1Map.decodeExact
@@ -501,7 +503,7 @@ example :
     "仅核对第 13 条第 3 款后段。"
     [.art13p3StopFailedSample]
 @[legal_model] def art13p3S2Map : LegalModel.EnumerationMapping art13p3S2Model :=
-  art13p3S2Model.mapSingle "其他建设工程经依法抽查不合格的，应当停止使用"
+  art13p3S2Model.mapSingleExplicit "其他建设工程经依法抽查不合格的，应当停止使用" [.art13p3StopFailedSample]
 @[norm_projection] def art13p3S2Projection : LegalModel.EnumerationProjection art13p3S2Model :=
   art13p3S2Map.statement .duty "其他建设工程"
     (decode := art13p3S2Map.decodeExact
@@ -516,7 +518,7 @@ example :
     "补齐上游抽取记录截断的首句原文。"
     [.art15p1CommitmentLead]
 @[legal_model] def art15p1LeadMap : LegalModel.EnumerationMapping art15p1LeadModel :=
-  art15p1LeadModel.mapSingle "公众聚集场所投入使用、营业前消防安全检查实行告知承诺管理"
+  art15p1LeadModel.mapSingleExplicit "公众聚集场所投入使用、营业前消防安全检查实行告知承诺管理" [.art15p1CommitmentLead]
 
 @[legal_model] def art15p1S2Model : LegalModel (List RegimeClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_034", "2021-04-29"⟩ 15 "1"
@@ -525,7 +527,8 @@ example :
     "仅核对第 15 条第 1 款第 2 句。"
     [.art15p1ApplicationDuty]
 @[legal_model] def art15p1S2Map : LegalModel.EnumerationMapping art15p1S2Model :=
-  art15p1S2Model.mapSingle "公众聚集场所在投入使用、营业前，建设单位或者使用单位应当向场所所在地的县级以上地方人民政府消防救援机构申请消防安全检查，作出场所符合消防技术标准和管理规定的承诺，提交规定的材料，并对其承诺和材料的真实性负责"
+  art15p1S2Model.mapSingleExplicit "公众聚集场所在投入使用、营业前，建设单位或者使用单位应当向场所所在地的县级以上地方人民政府消防救援机构申请消防安全检查，作出场所符合消防技术标准和管理规定的承诺，提交规定的材料，并对其承诺和材料的真实性负责"
+  [.art15p1ApplicationDuty]
 @[norm_projection] def art15p1S2Projection : LegalModel.EnumerationProjection art15p1S2Model :=
   art15p1S2Map.statement .duty "建设单位或者使用单位"
     (decode := art15p1S2Map.decodeExact
@@ -541,7 +544,7 @@ example :
     "仅核对第 15 条第 2 款第 1 分句。"
     [.art15p2ReviewMaterials]
 @[legal_model] def art15p2S1Map : LegalModel.EnumerationMapping art15p2S1Model :=
-  art15p2S1Model.mapSingle "消防救援机构对申请人提交的材料进行审查"
+  art15p2S1Model.mapSingleExplicit "消防救援机构对申请人提交的材料进行审查" [.art15p2ReviewMaterials]
 @[norm_projection] def art15p2S1Projection : LegalModel.EnumerationProjection art15p2S1Model :=
   art15p2S1Map.statement .duty "消防救援机构"
     (decode := art15p2S1Map.decodeExact
@@ -555,7 +558,7 @@ example :
     "仅核对第 15 条第 2 款第 2 分句。"
     [.art15p2GrantLicense]
 @[legal_model] def art15p2S2Map : LegalModel.EnumerationMapping art15p2S2Model :=
-  art15p2S2Model.mapSingle "申请材料齐全、符合法定形式的，应当予以许可"
+  art15p2S2Model.mapSingleExplicit "申请材料齐全、符合法定形式的，应当予以许可" [.art15p2GrantLicense]
 @[norm_projection] def art15p2S2Projection : LegalModel.EnumerationProjection art15p2S2Model :=
   art15p2S2Map.statement .duty "消防救援机构"
     (decode := art15p2S2Map.decodeExact
@@ -570,7 +573,7 @@ example :
     "仅核对第 15 条第 2 款第 3 句。"
     [.art15p2TimelyVerify]
 @[legal_model] def art15p2S3Map : LegalModel.EnumerationMapping art15p2S3Model :=
-  art15p2S3Model.mapSingle "消防救援机构应当根据消防技术标准和管理规定，及时对作出承诺的公众聚集场所进行核查"
+  art15p2S3Model.mapSingleExplicit "消防救援机构应当根据消防技术标准和管理规定，及时对作出承诺的公众聚集场所进行核查" [.art15p2TimelyVerify]
 @[norm_projection] def art15p2S3Projection : LegalModel.EnumerationProjection art15p2S3Model :=
   art15p2S3Map.statement .duty "消防救援机构"
     (decode := art15p2S3Map.decodeExact
@@ -585,7 +588,8 @@ example :
     "仅核对第 15 条第 3 款第 1 句。"
     [.art15p3NonCommitInspect]
 @[legal_model] def art15p3S1Map : LegalModel.EnumerationMapping art15p3S1Model :=
-  art15p3S1Model.mapSingle "申请人选择不采用告知承诺方式办理的，消防救援机构应当自受理申请之日起十个工作日内，根据消防技术标准和管理规定，对该场所进行检查"
+  art15p3S1Model.mapSingleExplicit "申请人选择不采用告知承诺方式办理的，消防救援机构应当自受理申请之日起十个工作日内，根据消防技术标准和管理规定，对该场所进行检查"
+  [.art15p3NonCommitInspect]
 @[norm_projection] def art15p3S1Projection : LegalModel.EnumerationProjection art15p3S1Model :=
   art15p3S1Map.statement .duty "消防救援机构"
     (decode := art15p3S1Map.decodeExact
@@ -602,7 +606,7 @@ example :
     "仅核对第 15 条第 3 款第 2 句。"
     [.art15p3NonCommitPermit]
 @[legal_model] def art15p3S2Map : LegalModel.EnumerationMapping art15p3S2Model :=
-  art15p3S2Model.mapSingle "经检查符合消防安全要求的，应当予以许可"
+  art15p3S2Model.mapSingleExplicit "经检查符合消防安全要求的，应当予以许可" [.art15p3NonCommitPermit]
 @[norm_projection] def art15p3S2Projection : LegalModel.EnumerationProjection art15p3S2Model :=
   art15p3S2Map.statement .duty "消防救援机构"
     (decode := art15p3S2Map.decodeExact
@@ -617,7 +621,7 @@ example :
     "仅核对第 15 条第 4 款第 1 句。"
     [.art15p4NoOpenWithoutPermit]
 @[legal_model] def art15p4S1Map : LegalModel.EnumerationMapping art15p4S1Model :=
-  art15p4S1Model.mapSingle "公众聚集场所未经消防救援机构许可的，不得投入使用、营业"
+  art15p4S1Model.mapSingleExplicit "公众聚集场所未经消防救援机构许可的，不得投入使用、营业" [.art15p4NoOpenWithoutPermit]
 @[norm_projection] def art15p4S1Projection : LegalModel.EnumerationProjection art15p4S1Model :=
   art15p4S1Map.statement .prohibition "公众聚集场所"
     (decode := art15p4S1Map.decodeExact
@@ -632,7 +636,7 @@ example :
     "仅核对第 15 条第 4 款第 2 句。"
     [.art15p4RulesByEmergency]
 @[legal_model] def art15p4S2Map : LegalModel.EnumerationMapping art15p4S2Model :=
-  art15p4S2Model.mapSingle "消防安全检查的具体办法，由国务院应急管理部门制定"
+  art15p4S2Model.mapSingleExplicit "消防安全检查的具体办法，由国务院应急管理部门制定" [.art15p4RulesByEmergency]
 @[norm_projection] def art15p4S2Projection : LegalModel.EnumerationProjection art15p4S2Model :=
   art15p4S2Map.statement .authority "国务院应急管理部门"
     (decode := art15p4S2Map.decodeExact
@@ -646,7 +650,8 @@ example :
     "仅核对第 17 条第 1 款前段。"
     [.art17p1DesignateKeyUnits]
 @[legal_model] def art17p1S1Map : LegalModel.EnumerationMapping art17p1S1Model :=
-  art17p1S1Model.mapSingle "县级以上地方人民政府消防救援机构应当将发生火灾可能性较大以及发生火灾可能造成重大的人身伤亡或者财产损失的单位，确定为本行政区域内的消防安全重点单位"
+  art17p1S1Model.mapSingleExplicit "县级以上地方人民政府消防救援机构应当将发生火灾可能性较大以及发生火灾可能造成重大的人身伤亡或者财产损失的单位，确定为本行政区域内的消防安全重点单位"
+  [.art17p1DesignateKeyUnits]
 @[norm_projection] def art17p1S1Projection : LegalModel.EnumerationProjection art17p1S1Model :=
   art17p1S1Map.statement .duty "县级以上地方人民政府消防救援机构"
     (decode := art17p1S1Map.decodeExact
@@ -660,7 +665,7 @@ example :
     "仅核对第 17 条第 1 款后段。"
     [.art17p1ReportFiling]
 @[legal_model] def art17p1S2Map : LegalModel.EnumerationMapping art17p1S2Model :=
-  art17p1S2Model.mapSingle "并由应急管理部门报本级人民政府备案"
+  art17p1S2Model.mapSingleExplicit "并由应急管理部门报本级人民政府备案" [.art17p1ReportFiling]
 @[norm_projection] def art17p1S2Projection : LegalModel.EnumerationProjection art17p1S2Model :=
   art17p1S2Map.statement .procedure "应急管理部门"
     (decode := art17p1S2Map.decodeExact
@@ -675,7 +680,7 @@ example :
     "补齐上游抽取记录截断的统领句原文。"
     [.art17p2Intro]
 @[legal_model] def art17p2IntroMap : LegalModel.EnumerationMapping art17p2IntroModel :=
-  art17p2IntroModel.mapSingle "消防安全重点单位除应当履行本法第十六条规定的职责外，还应当履行下列消防安全职责："
+  art17p2IntroModel.mapSingleExplicit "消防安全重点单位除应当履行本法第十六条规定的职责外，还应当履行下列消防安全职责：" [.art17p2Intro]
 
 @[legal_model] def art17p2I1Model : LegalModel (List RegimeClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_034", "2021-04-29"⟩ 17 "2.1"
@@ -684,7 +689,7 @@ example :
     "仅核对第 17 条第 2 款第 1 项。"
     [.art17p2Item1]
 @[legal_model] def art17p2I1Map : LegalModel.EnumerationMapping art17p2I1Model :=
-  art17p2I1Model.mapSingle "（一）确定消防安全管理人，组织实施本单位的消防安全管理工作；"
+  art17p2I1Model.mapSingleExplicit "（一）确定消防安全管理人，组织实施本单位的消防安全管理工作；" [.art17p2Item1]
 @[norm_projection] def art17p2I1Projection : LegalModel.EnumerationProjection art17p2I1Model :=
   art17p2I1Map.statement .duty "消防安全重点单位"
     (decode := art17p2I1Map.decodeExact
@@ -698,7 +703,7 @@ example :
     "仅核对第 17 条第 2 款第 2 项。"
     [.art17p2Item2]
 @[legal_model] def art17p2I2Map : LegalModel.EnumerationMapping art17p2I2Model :=
-  art17p2I2Model.mapSingle "（二）建立消防档案，确定消防安全重点部位，设置防火标志，实行严格管理；"
+  art17p2I2Model.mapSingleExplicit "（二）建立消防档案，确定消防安全重点部位，设置防火标志，实行严格管理；" [.art17p2Item2]
 @[norm_projection] def art17p2I2Projection : LegalModel.EnumerationProjection art17p2I2Model :=
   art17p2I2Map.statement .duty "消防安全重点单位"
     (decode := art17p2I2Map.decodeExact
@@ -712,7 +717,7 @@ example :
     "仅核对第 17 条第 2 款第 3 项。"
     [.art17p2Item3]
 @[legal_model] def art17p2I3Map : LegalModel.EnumerationMapping art17p2I3Model :=
-  art17p2I3Model.mapSingle "（三）实行每日防火巡查，并建立巡查记录；"
+  art17p2I3Model.mapSingleExplicit "（三）实行每日防火巡查，并建立巡查记录；" [.art17p2Item3]
 @[norm_projection] def art17p2I3Projection : LegalModel.EnumerationProjection art17p2I3Model :=
   art17p2I3Map.statement .duty "消防安全重点单位"
     (decode := art17p2I3Map.decodeExact
@@ -727,7 +732,7 @@ example :
     "仅核对第 17 条第 2 款第 4 项。"
     [.art17p2Item4]
 @[legal_model] def art17p2I4Map : LegalModel.EnumerationMapping art17p2I4Model :=
-  art17p2I4Model.mapSingle "（四）对职工进行岗前消防安全培训，定期组织消防安全培训和消防演练。"
+  art17p2I4Model.mapSingleExplicit "（四）对职工进行岗前消防安全培训，定期组织消防安全培训和消防演练。" [.art17p2Item4]
 @[norm_projection] def art17p2I4Projection : LegalModel.EnumerationProjection art17p2I4Model :=
   art17p2I4Map.statement .duty "消防安全重点单位"
     (decode := art17p2I4Map.decodeExact
@@ -742,7 +747,7 @@ example :
     "仅核对第 39 条第 1 款统领句。"
     [.art39p1TeamIntro]
 @[legal_model] def art39p1IntroMap : LegalModel.EnumerationMapping art39p1IntroModel :=
-  art39p1IntroModel.mapSingle "下列单位应当建立单位专职消防队，承担本单位的火灾扑救工作："
+  art39p1IntroModel.mapSingleExplicit "下列单位应当建立单位专职消防队，承担本单位的火灾扑救工作：" [.art39p1TeamIntro]
 @[norm_projection] def art39p1IntroProjection : LegalModel.EnumerationProjection art39p1IntroModel :=
   art39p1IntroMap.statement .duty
     "大型核设施单位、大型发电厂、民用机场、主要港口；生产、储存易燃易爆危险品的大型企业；储备可燃的重要物资的大型仓库、基地；其他大型企业；古建筑群的管理单位"
@@ -772,7 +777,7 @@ example :
     "覆盖第 45 条第 1 款全文原文（上游抽取层对该句同引文拆为两条重复引文记录，无法通过单句唯一筛选投影）。"
     [.art45p1UnifiedCommand]
 @[legal_model] def art45p1Map : LegalModel.EnumerationMapping art45p1Model :=
-  art45p1Model.mapSingle "消防救援机构统一组织和指挥火灾现场扑救，应当优先保障遇险人员的生命安全"
+  art45p1Model.mapSingleExplicit "消防救援机构统一组织和指挥火灾现场扑救，应当优先保障遇险人员的生命安全" [.art45p1UnifiedCommand]
 
 @[legal_model] def art45p2IntroModel : LegalModel (List RegimeClause) :=
   command.reading.source.literalModel
@@ -780,7 +785,7 @@ example :
     "仅核对第 45 条第 2 款统领句。"
     [.art45p2CommanderIntro]
 @[legal_model] def art45p2IntroMap : LegalModel.EnumerationMapping art45p2IntroModel :=
-  art45p2IntroModel.mapSingle "火灾现场总指挥根据扑救火灾的需要，有权决定下列事项："
+  art45p2IntroModel.mapSingleExplicit "火灾现场总指挥根据扑救火灾的需要，有权决定下列事项：" [.art45p2CommanderIntro]
 @[norm_projection] def art45p2IntroProjection : LegalModel.EnumerationProjection art45p2IntroModel :=
   art45p2IntroMap.statement .authority "火灾现场总指挥"
     (decode := art45p2IntroMap.decodeExact
@@ -810,7 +815,7 @@ example :
     "仅核对第 45 条第 3 款。"
     [.art45p3LocalGovSupport]
 @[legal_model] def art45p3Map : LegalModel.EnumerationMapping art45p3Model :=
-  art45p3Model.mapSingle "根据扑救火灾的紧急需要，有关地方人民政府应当组织人员、调集所需物资支援灭火"
+  art45p3Model.mapSingleExplicit "根据扑救火灾的紧急需要，有关地方人民政府应当组织人员、调集所需物资支援灭火" [.art45p3LocalGovSupport]
 @[norm_projection] def art45p3Projection : LegalModel.EnumerationProjection art45p3Model :=
   art45p3Map.statement .duty "有关地方人民政府"
     (decode := art45p3Map.decodeExact

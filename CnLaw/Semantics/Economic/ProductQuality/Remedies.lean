@@ -557,7 +557,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 1 分句。"
     [.art15p1SystemPurpose]
 @[legal_model] def art15p1S1Map : LegalModel.EnumerationMapping art15p1S1Model :=
-  art15p1S1Model.mapSingle "国家对产品质量实行以抽查为主要方式的监督检查制度"
+  art15p1S1Model.mapSingleExplicit "国家对产品质量实行以抽查为主要方式的监督检查制度" [.art15p1SystemPurpose]
 @[norm_projection] def art15p1S1Projection : LegalModel.EnumerationProjection art15p1S1Model :=
   art15p1S1Map.statement .purpose "国家"
     (decode := art15p1S1Map.decodeExact
@@ -571,7 +571,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 2 分句。"
     [.art15p1CheckTargets]
 @[legal_model] def art15p1S2Map : LegalModel.EnumerationMapping art15p1S2Model :=
-  art15p1S2Model.mapSingle "对可能危及人体健康和人身、财产安全的产品，影响国计民生的重要工业产品以及消费者、有关组织反映有质量问题的产品进行抽查"
+  art15p1S2Model.mapSingleExplicit "对可能危及人体健康和人身、财产安全的产品，影响国计民生的重要工业产品以及消费者、有关组织反映有质量问题的产品进行抽查" [.art15p1CheckTargets]
 @[norm_projection] def art15p1S2Projection : LegalModel.EnumerationProjection art15p1S2Model :=
   art15p1S2Map.statement .duty "市场监督管理部门"
     (decode := art15p1S2Map.decodeExact
@@ -585,7 +585,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 2 句。"
     [.art15p1RandomSample]
 @[legal_model] def art15p1S3Map : LegalModel.EnumerationMapping art15p1S3Model :=
-  art15p1S3Model.mapSingle "抽查的样品应当在市场上或者企业成品仓库内的待销产品中随机抽取"
+  art15p1S3Model.mapSingleExplicit "抽查的样品应当在市场上或者企业成品仓库内的待销产品中随机抽取" [.art15p1RandomSample]
 @[norm_projection] def art15p1S3Projection : LegalModel.EnumerationProjection art15p1S3Model :=
   art15p1S3Map.statement .procedure "市场监督管理部门"
     (decode := art15p1S3Map.decodeExact
@@ -599,7 +599,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 3 句。"
     [.art15p1StateCouncilPlan]
 @[legal_model] def art15p1S4Map : LegalModel.EnumerationMapping art15p1S4Model :=
-  art15p1S4Model.mapSingle "监督抽查工作由国务院市场监督管理部门规划和组织"
+  art15p1S4Model.mapSingleExplicit "监督抽查工作由国务院市场监督管理部门规划和组织" [.art15p1StateCouncilPlan]
 @[norm_projection] def art15p1S4Projection : LegalModel.EnumerationProjection art15p1S4Model :=
   art15p1S4Map.statement .authority "国务院市场监督管理部门"
     (decode := art15p1S4Map.decodeExact
@@ -613,7 +613,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 4 句。"
     [.art15p1LocalCheck]
 @[legal_model] def art15p1S5Map : LegalModel.EnumerationMapping art15p1S5Model :=
-  art15p1S5Model.mapSingle "县级以上地方市场监督管理部门在本行政区域内也可以组织监督抽查"
+  art15p1S5Model.mapSingleExplicit "县级以上地方市场监督管理部门在本行政区域内也可以组织监督抽查" [.art15p1LocalCheck]
 @[norm_projection] def art15p1S5Projection : LegalModel.EnumerationProjection art15p1S5Model :=
   art15p1S5Map.statement .authority "县级以上地方市场监督管理部门"
     (decode := art15p1S5Map.decodeExact
@@ -628,7 +628,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 1 款第 5 句。"
     [.art15p1OtherLawExemption]
 @[legal_model] def art15p1S6Map : LegalModel.EnumerationMapping art15p1S6Model :=
-  art15p1S6Model.mapSingle "法律对产品质量的监督检查另有规定的，依照有关法律的规定执行"
+  art15p1S6Model.mapSingleExplicit "法律对产品质量的监督检查另有规定的，依照有关法律的规定执行" [.art15p1OtherLawExemption]
 @[norm_projection] def art15p1S6Projection : LegalModel.EnumerationProjection art15p1S6Model :=
   art15p1S6Map.statement .exemption "市场监督管理部门"
     (decode := art15p1S6Map.decodeExact
@@ -643,7 +643,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 2 款前段。"
     [.art15p2NoLocalRepeat]
 @[legal_model] def art15p2S1Map : LegalModel.EnumerationMapping art15p2S1Model :=
-  art15p2S1Model.mapSingle "国家监督抽查的产品，地方不得另行重复抽查"
+  art15p2S1Model.mapSingleExplicit "国家监督抽查的产品，地方不得另行重复抽查" [.art15p2NoLocalRepeat]
 @[norm_projection] def art15p2S1Projection : LegalModel.EnumerationProjection art15p2S1Model :=
   art15p2S1Map.statement .prohibition "地方市场监督管理部门"
     (decode := art15p2S1Map.decodeExact
@@ -658,7 +658,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 2 款后段。"
     [.art15p2NoLowerRepeat]
 @[legal_model] def art15p2S2Map : LegalModel.EnumerationMapping art15p2S2Model :=
-  art15p2S2Model.mapSingle "上级监督抽查的产品，下级不得另行重复抽查"
+  art15p2S2Model.mapSingleExplicit "上级监督抽查的产品，下级不得另行重复抽查" [.art15p2NoLowerRepeat]
 @[norm_projection] def art15p2S2Projection : LegalModel.EnumerationProjection art15p2S2Model :=
   art15p2S2Map.statement .prohibition "下级市场监督管理部门"
     (decode := art15p2S2Map.decodeExact
@@ -673,7 +673,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 3 款第 1 句。"
     [.art15p3MayInspect]
 @[legal_model] def art15p3S1Map : LegalModel.EnumerationMapping art15p3S1Model :=
-  art15p3S1Model.mapSingle "根据监督抽查的需要，可以对产品进行检验"
+  art15p3S1Model.mapSingleExplicit "根据监督抽查的需要，可以对产品进行检验" [.art15p3MayInspect]
 @[norm_projection] def art15p3S1Projection : LegalModel.EnumerationProjection art15p3S1Model :=
   art15p3S1Map.statement .permission "市场监督管理部门"
     (decode := art15p3S1Map.decodeExact
@@ -688,7 +688,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 3 款第 2 句。"
     [.art15p3SampleNoFee]
 @[legal_model] def art15p3S2Map : LegalModel.EnumerationMapping art15p3S2Model :=
-  art15p3S2Model.mapSingle "检验抽取样品的数量不得超过检验的合理需要，并不得向被检查人收取检验费用"
+  art15p3S2Model.mapSingleExplicit "检验抽取样品的数量不得超过检验的合理需要，并不得向被检查人收取检验费用" [.art15p3SampleNoFee]
 @[norm_projection] def art15p3S2Projection : LegalModel.EnumerationProjection art15p3S2Model :=
   art15p3S2Map.statement .prohibition "市场监督管理部门"
     (decode := art15p3S2Map.decodeExact
@@ -702,7 +702,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 3 款第 3 句。"
     [.art15p3FeeBudget]
 @[legal_model] def art15p3S3Map : LegalModel.EnumerationMapping art15p3S3Model :=
-  art15p3S3Model.mapSingle "监督抽查所需检验费用按照国务院规定列支"
+  art15p3S3Model.mapSingleExplicit "监督抽查所需检验费用按照国务院规定列支" [.art15p3FeeBudget]
 @[norm_projection] def art15p3S3Projection : LegalModel.EnumerationProjection art15p3S3Model :=
   art15p3S3Map.statement .procedure "市场监督管理部门"
     (decode := art15p3S3Map.decodeExact
@@ -716,7 +716,8 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 4 款前段。"
     [.art15p4ApplyRecheck]
 @[legal_model] def art15p4S1Map : LegalModel.EnumerationMapping art15p4S1Model :=
-  art15p4S1Model.mapSingle "生产者、销售者对抽查检验的结果有异议的，可以自收到检验结果之日起十五日内向实施监督抽查的市场监督管理部门或者其上级市场监督管理部门申请复检"
+  art15p4S1Model.mapSingleExplicit "生产者、销售者对抽查检验的结果有异议的，可以自收到检验结果之日起十五日内向实施监督抽查的市场监督管理部门或者其上级市场监督管理部门申请复检"
+  [.art15p4ApplyRecheck]
 @[norm_projection] def art15p4S1Projection : LegalModel.EnumerationProjection art15p4S1Model :=
   art15p4S1Map.statement .right "生产者、销售者"
     (decode := art15p4S1Map.decodeExact
@@ -733,7 +734,7 @@ example : producer.expected .established .established .negated
     "仅核对第 15 条第 4 款后段。"
     [.art15p4RecheckConclusion]
 @[legal_model] def art15p4S2Map : LegalModel.EnumerationMapping art15p4S2Model :=
-  art15p4S2Model.mapSingle "由受理复检的市场监督管理部门作出复检结论"
+  art15p4S2Model.mapSingleExplicit "由受理复检的市场监督管理部门作出复检结论" [.art15p4RecheckConclusion]
 @[norm_projection] def art15p4S2Projection : LegalModel.EnumerationProjection art15p4S2Model :=
   art15p4S2Map.statement .procedure "受理复检的市场监督管理部门"
     (decode := art15p4S2Map.decodeExact
@@ -747,7 +748,7 @@ example : producer.expected .established .established .negated
     "仅核对第 26 条第 1 款。"
     [.art26p1ProducerDuty]
 @[legal_model] def art26p1Map : LegalModel.EnumerationMapping art26p1Model :=
-  art26p1Model.mapSingle "生产者应当对其生产的产品质量负责"
+  art26p1Model.mapSingleExplicit "生产者应当对其生产的产品质量负责" [.art26p1ProducerDuty]
 @[norm_projection] def art26p1Projection : LegalModel.EnumerationProjection art26p1Model :=
   art26p1Map.statement .duty "生产者"
     (decode := art26p1Map.decodeExact
@@ -760,7 +761,7 @@ example : producer.expected .established .established .negated
     "仅核对第 26 条第 2 款统领句。"
     [.art26p2RequirementsIntro]
 @[legal_model] def art26p2IntroMap : LegalModel.EnumerationMapping art26p2IntroModel :=
-  art26p2IntroModel.mapSingle "产品质量应当符合下列要求："
+  art26p2IntroModel.mapSingleExplicit "产品质量应当符合下列要求：" [.art26p2RequirementsIntro]
 @[norm_projection] def art26p2IntroProjection : LegalModel.EnumerationProjection art26p2IntroModel :=
   art26p2IntroMap.statement .duty "生产者"
     (decode := art26p2IntroMap.decodeExact
@@ -786,7 +787,7 @@ example : producer.expected .established .established .negated
     "仅核对第 33 条第 1 款。"
     [.art33p1IntakeDuty]
 @[legal_model] def art33p1Map : LegalModel.EnumerationMapping art33p1Model :=
-  art33p1Model.mapSingle "销售者应当建立并执行进货检查验收制度，验明产品合格证明和其他标识"
+  art33p1Model.mapSingleExplicit "销售者应当建立并执行进货检查验收制度，验明产品合格证明和其他标识" [.art33p1IntakeDuty]
 @[norm_projection] def art33p1Projection : LegalModel.EnumerationProjection art33p1Model :=
   art33p1Map.statement .duty "销售者"
     (decode := art33p1Map.decodeExact
@@ -799,7 +800,8 @@ example : producer.expected .established .established .negated
     "仅核对第 40 条第 1 款统领句。"
     [.art40p1SellerWarrantyIntro]
 @[legal_model] def art40p1IntroMap : LegalModel.EnumerationMapping art40p1IntroModel :=
-  art40p1IntroModel.mapSingle "售出的产品有下列情形之一的，销售者应当负责修理、更换、退货；给购买产品的消费者造成损失的，销售者应当赔偿损失："
+  art40p1IntroModel.mapSingleExplicit "售出的产品有下列情形之一的，销售者应当负责修理、更换、退货；给购买产品的消费者造成损失的，销售者应当赔偿损失："
+  [.art40p1SellerWarrantyIntro]
 @[norm_projection] def art40p1IntroProjection : LegalModel.EnumerationProjection art40p1IntroModel :=
   art40p1IntroMap.statement .duty "销售者"
     (decode := art40p1IntroMap.decodeExact
@@ -827,7 +829,8 @@ example : producer.expected .established .established .negated
     "仅核对第 40 条第 2 款。"
     [.art40p2SellerRecourse]
 @[legal_model] def art40p2Map : LegalModel.EnumerationMapping art40p2Model :=
-  art40p2Model.mapSingle "销售者依照前款规定负责修理、更换、退货、赔偿损失后，属于生产者的责任或者属于向销售者提供产品的其他销售者（以下简称供货者）的责任的，销售者有权向生产者、供货者追偿"
+  art40p2Model.mapSingleExplicit "销售者依照前款规定负责修理、更换、退货、赔偿损失后，属于生产者的责任或者属于向销售者提供产品的其他销售者（以下简称供货者）的责任的，销售者有权向生产者、供货者追偿"
+  [.art40p2SellerRecourse]
 @[norm_projection] def art40p2Projection : LegalModel.EnumerationProjection art40p2Model :=
   art40p2Map.statement .right "销售者"
     (decode := art40p2Map.decodeExact
@@ -844,7 +847,7 @@ example : producer.expected .established .established .negated
     "仅核对第 40 条第 3 款。"
     [.art40p3AdminOrder]
 @[legal_model] def art40p3Map : LegalModel.EnumerationMapping art40p3Model :=
-  art40p3Model.mapSingle "销售者未按照第一款规定给予修理、更换、退货或者赔偿损失的，由市场监督管理部门责令改正"
+  art40p3Model.mapSingleExplicit "销售者未按照第一款规定给予修理、更换、退货或者赔偿损失的，由市场监督管理部门责令改正" [.art40p3AdminOrder]
 @[norm_projection] def art40p3Projection : LegalModel.EnumerationProjection art40p3Model :=
   art40p3Map.statement .authority "市场监督管理部门"
     (decode := art40p3Map.decodeExact
@@ -859,7 +862,7 @@ example : producer.expected .established .established .negated
     "仅核对第 40 条第 4 款。"
     [.art40p4ContractOverride]
 @[legal_model] def art40p4Map : LegalModel.EnumerationMapping art40p4Model :=
-  art40p4Model.mapSingle "生产者之间，销售者之间，生产者与销售者之间订立的买卖合同、承揽合同有不同约定的，合同当事人按照合同约定执行"
+  art40p4Model.mapSingleExplicit "生产者之间，销售者之间，生产者与销售者之间订立的买卖合同、承揽合同有不同约定的，合同当事人按照合同约定执行" [.art40p4ContractOverride]
 @[norm_projection] def art40p4Projection : LegalModel.EnumerationProjection art40p4Model :=
   art40p4Map.statement .other "合同当事人"
     (decode := art40p4Map.decodeExact
@@ -873,7 +876,7 @@ example : producer.expected .established .established .negated
     "仅核对第 41 条第 1 款。"
     [.art41p1DefectLiability]
 @[legal_model] def art41p1Map : LegalModel.EnumerationMapping art41p1Model :=
-  art41p1Model.mapSingle "因产品存在缺陷造成人身、缺陷产品以外的其他财产（以下简称他人财产）损害的，生产者应当承担赔偿责任"
+  art41p1Model.mapSingleExplicit "因产品存在缺陷造成人身、缺陷产品以外的其他财产（以下简称他人财产）损害的，生产者应当承担赔偿责任" [.art41p1DefectLiability]
 @[norm_projection] def art41p1Projection : LegalModel.EnumerationProjection art41p1Model :=
   art41p1Map.statement .duty "生产者"
     (decode := art41p1Map.decodeExact
@@ -887,7 +890,7 @@ example : producer.expected .established .established .negated
     "仅核对第 41 条第 2 款统领句。"
     [.art41p2DefenceIntro]
 @[legal_model] def art41p2IntroMap : LegalModel.EnumerationMapping art41p2IntroModel :=
-  art41p2IntroModel.mapSingle "生产者能够证明有下列情形之一的，不承担赔偿责任："
+  art41p2IntroModel.mapSingleExplicit "生产者能够证明有下列情形之一的，不承担赔偿责任：" [.art41p2DefenceIntro]
 @[norm_projection] def art41p2IntroProjection : LegalModel.EnumerationProjection art41p2IntroModel :=
   art41p2IntroMap.statement .exemption "生产者"
     (decode := art41p2IntroMap.decodeExact
@@ -914,7 +917,7 @@ example : producer.expected .established .established .negated
     "仅核对第 43 条第 1 款第 1 句。"
     [.art43p1VictimChoice]
 @[legal_model] def art43p1S1Map : LegalModel.EnumerationMapping art43p1S1Model :=
-  art43p1S1Model.mapSingle "因产品存在缺陷造成人身、他人财产损害的，受害人可以向产品的生产者要求赔偿，也可以向产品的销售者要求赔偿"
+  art43p1S1Model.mapSingleExplicit "因产品存在缺陷造成人身、他人财产损害的，受害人可以向产品的生产者要求赔偿，也可以向产品的销售者要求赔偿" [.art43p1VictimChoice]
 @[norm_projection] def art43p1S1Projection : LegalModel.EnumerationProjection art43p1S1Model :=
   art43p1S1Map.statement .right "受害人"
     (decode := art43p1S1Map.decodeExact
@@ -929,7 +932,7 @@ example : producer.expected .established .established .negated
     "仅核对第 43 条第 1 款第 2 句。"
     [.art43p1SellerRecourse]
 @[legal_model] def art43p1S2Map : LegalModel.EnumerationMapping art43p1S2Model :=
-  art43p1S2Model.mapSingle "属于产品的生产者的责任，产品的销售者赔偿的，产品的销售者有权向产品的生产者追偿"
+  art43p1S2Model.mapSingleExplicit "属于产品的生产者的责任，产品的销售者赔偿的，产品的销售者有权向产品的生产者追偿" [.art43p1SellerRecourse]
 @[norm_projection] def art43p1S2Projection : LegalModel.EnumerationProjection art43p1S2Model :=
   art43p1S2Map.statement .right "产品的销售者"
     (decode := art43p1S2Map.decodeExact
@@ -944,7 +947,7 @@ example : producer.expected .established .established .negated
     "仅核对第 43 条第 1 款第 3 句。"
     [.art43p1ProducerRecourse]
 @[legal_model] def art43p1S3Map : LegalModel.EnumerationMapping art43p1S3Model :=
-  art43p1S3Model.mapSingle "属于产品的销售者的责任，产品的生产者赔偿的，产品的生产者有权向产品的销售者追偿"
+  art43p1S3Model.mapSingleExplicit "属于产品的销售者的责任，产品的生产者赔偿的，产品的生产者有权向产品的销售者追偿" [.art43p1ProducerRecourse]
 @[norm_projection] def art43p1S3Projection : LegalModel.EnumerationProjection art43p1S3Model :=
   art43p1S3Map.statement .right "产品的生产者"
     (decode := art43p1S3Map.decodeExact
@@ -958,7 +961,7 @@ example : producer.expected .established .established .negated
     "仅核对第 45 条第 1 款。"
     [.art45p1TwoYearLimitation]
 @[legal_model] def art45p1Map : LegalModel.EnumerationMapping art45p1Model :=
-  art45p1Model.mapSingle "因产品存在缺陷造成损害要求赔偿的诉讼时效期间为二年，自当事人知道或者应当知道其权益受到损害时起计算"
+  art45p1Model.mapSingleExplicit "因产品存在缺陷造成损害要求赔偿的诉讼时效期间为二年，自当事人知道或者应当知道其权益受到损害时起计算" [.art45p1TwoYearLimitation]
 @[norm_projection] def art45p1Projection : LegalModel.EnumerationProjection art45p1Model :=
   art45p1Map.statement .procedure "当事人"
     (decode := art45p1Map.decodeExact
@@ -973,7 +976,8 @@ example : producer.expected .established .established .negated
     "仅核对第 45 条第 2 款。"
     [.art45p2TenYearExtinction]
 @[legal_model] def art45p2Map : LegalModel.EnumerationMapping art45p2Model :=
-  art45p2Model.mapSingle "因产品存在缺陷造成损害要求赔偿的请求权，在造成损害的缺陷产品交付最初消费者满十年丧失；但是，尚未超过明示的安全使用期的除外"
+  art45p2Model.mapSingleExplicit "因产品存在缺陷造成损害要求赔偿的请求权，在造成损害的缺陷产品交付最初消费者满十年丧失；但是，尚未超过明示的安全使用期的除外"
+  [.art45p2TenYearExtinction]
 @[norm_projection] def art45p2Projection : LegalModel.EnumerationProjection art45p2Model :=
   art45p2Map.statement .procedure "受害人"
     (decode := art45p2Map.decodeExact

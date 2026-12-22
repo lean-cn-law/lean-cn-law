@@ -120,6 +120,26 @@ def NormSemanticsPilot.snapshot_cn_05_009 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",22,0,"4","对不宜长期保存的物品，可以按照国务院铁路主管部门的规定缩短处理期限。"],"owners":["CnLaw.Semantics.Economic.Railway.Delivery"],"spans":[[0,33]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",40,0,"1","铁路与道路交叉处，应当优先考虑设置立体交叉；未设立体交叉的，可以根据国家有关规定设置平交道口或者人行过道。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[42,46],[48,52]],"unmappedClauses":[{"start":0,"end":21,"text":"铁路与道路交叉处，应当优先考虑设置立体交叉","mapped":0,"total":20,"ambiguous":false}]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",40,0,"1","铁路与道路交叉处，应当优先考虑设置立体交叉；未设立体交叉的，可以根据国家有关规定设置平交道口或者人行过道。在城市规划区内设置平交道口或者人行过道，由铁路运输企业或者建有专用铁路、铁路专用线的企业或者其他单位和城市规划主管部门共同决定。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[42,46],[48,52]],"unmappedClauses":[{"start":0,"end":21,"text":"铁路与道路交叉处，应当优先考虑设置立体交叉","mapped":0,"total":20,"ambiguous":false},{"start":53,"end":116,"text":"在城市规划区内设置平交道口或者人行过道，由铁路运输企业或者建有专用铁路、铁路专用线的企业或者其他单位和城市规划主管部门共同决定","mapped":0,"total":61,"ambiguous":false}]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",43,0,"1","铁路公安机关和地方公安机关分工负责共同维护铁路治安秩序。车站和列车内的治安秩序，由铁路公安机关负责维护；铁路沿线的治安秩序，由地方公安机关和铁路公安机关共同负责维护，以地方公安机关为主。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[70,76]],"unmappedClauses":[{"start":0,"end":27,"text":"铁路公安机关和地方公安机关分工负责共同维护铁路治安秩序","mapped":0,"total":27,"ambiguous":false},{"start":28,"end":51,"text":"车站和列车内的治安秩序，由铁路公安机关负责维护","mapped":0,"total":22,"ambiguous":false}]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",43,0,"1","铁路沿线的治安秩序，由地方公安机关和铁路公安机关共同负责维护，以地方公安机关为主。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[18,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",46,0,"1","在铁路线路和铁路桥梁、涵洞两侧一定距离内，修建山塘、水库、堤坝，开挖河道、干渠，采石挖砂，打井取水"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[23,25],[26,28],[29,31],[34,36],[37,39],[40,44],[45,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",46,0,"1","在铁路线路和铁路桥梁、涵洞两侧一定距离内，修建山塘、水库、堤坝，开挖河道、干渠，采石挖砂，打井取水，影响铁路路基稳定或者危害铁路桥梁、涵洞安全的，由县级以上地方人民政府责令停止建设或者采挖、打井等活动，限期恢复原状或者责令采取必要的安全防护措施。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[23,25],[26,28],[29,31],[34,36],[37,39],[40,44],[45,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",46,0,"2","在铁路线路上架设电力、通讯线路，埋置电缆、管道设施，穿凿通过铁路路基的地下坑道"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[8,10],[11,15],[18,20],[21,25],[26,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",46,0,"2","在铁路线路上架设电力、通讯线路，埋置电缆、管道设施，穿凿通过铁路路基的地下坑道，必须经铁路运输企业同意，并采取安全防护措施。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[8,10],[11,15],[18,20],[21,25],[26,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",47,0,"1","禁止擅自在铁路线路上铺设平交道口和人行过道。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[12,16],[17,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",47,0,"2","平交道口和人行过道必须按照规定设置必要的标志和防护设施。"],"owners":["CnLaw.Semantics.Economic.Railway.SafetyProtection"],"spans":[[0,4],[5,9]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",69,0,"1","将多收的费用据为己有或者侵吞私分的，依照刑法有关规定追究刑事责任。"],"owners":["CnLaw.Semantics.Economic.Railway.PassengerFares"],"spans":[[0,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_009","2015-04-24",69,0,"1","铁路运输企业违反本法规定，多收运费、票款或者旅客、货物运输杂费的，必须将多收的费用退还付款人，无法退还的上缴国库。"],"owners":["CnLaw.Semantics.Economic.Railway.PassengerFares"],"spans":[[0,56]],"unmappedClauses":[]}
@@ -420,14 +440,6 @@ def NormSemanticsPilot.snapshot_cn_05_009 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Economic.Railway.PassengerFares.art69p1S2Model
     CnLaw.Semantics.Economic.Railway.PassengerFares.art69p1S2Projection
-    NormSemanticsPilot.snapshot_cn_05_009)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.Railway.PassengerFares","key":["cn_05_009","2015-04-24",14,0,"1","对无票乘车或者持失效车票乘车的，应当补收票款，并按照规定加收票款；","List CnLaw.Semantics.Economic.Railway.PassengerFares.PassengerFaresClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Economic.Railway.PassengerFares.art14p1S2Model
-    CnLaw.Semantics.Economic.Railway.PassengerFares.art14p1S2Projection
     NormSemanticsPilot.snapshot_cn_05_009)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.Railway.PassengerFares","key":["cn_05_009","2015-04-24",12,0,"1","铁路运输企业应当保证旅客按车票载明的日期、车次乘车，并到达目的站。","List CnLaw.Semantics.Economic.Railway.PassengerFares.PassengerFaresClause","enumeration"]}

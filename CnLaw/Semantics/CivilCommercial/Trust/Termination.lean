@@ -209,7 +209,7 @@ theorem unresolved_objections :
     "仅核对第 54 条第 1 款统领句。"
     [.art54p1DevolutionIntro]
 @[legal_model] def art54p1Map : LegalModel.EnumerationMapping art54p1Model :=
-  art54p1Model.mapSingle "信托终止的，信托财产归属于信托文件规定的人；信托文件未规定的，按下列顺序确定归属："
+  art54p1Model.mapSingleExplicit "信托终止的，信托财产归属于信托文件规定的人；信托文件未规定的，按下列顺序确定归属：" [.art54p1DevolutionIntro]
 @[norm_projection] def art54p1Projection : LegalModel.EnumerationProjection art54p1Model :=
   art54p1Map.statement .effect "信托财产"
     (decode := art54p1Map.decodeExact
@@ -235,7 +235,7 @@ theorem unresolved_objections :
     "补齐上游抽取记录截断的前提分句原文。"
     [.art55p1LeadCondition]
 @[legal_model] def art55p1LeadMap : LegalModel.EnumerationMapping art55p1LeadModel :=
-  art55p1LeadModel.mapSingle "依照前条规定，信托财产的归属确定后"
+  art55p1LeadModel.mapSingleExplicit "依照前条规定，信托财产的归属确定后" [.art55p1LeadCondition]
 
 @[legal_model] def art55p1Model : LegalModel (List TerminationClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_016", "2001-04-28"⟩ 55 "1"
@@ -244,7 +244,7 @@ theorem unresolved_objections :
     "仅核对第 55 条第 1 款拟制分句。"
     [.art55p1FictionalContinuation]
 @[legal_model] def art55p1Map : LegalModel.EnumerationMapping art55p1Model :=
-  art55p1Model.mapSingle "在该信托财产转移给权利归属人的过程中，信托视为存续，权利归属人视为受益人"
+  art55p1Model.mapSingleExplicit "在该信托财产转移给权利归属人的过程中，信托视为存续，权利归属人视为受益人" [.art55p1FictionalContinuation]
 @[norm_projection] def art55p1Projection : LegalModel.EnumerationProjection art55p1Model :=
   art55p1Map.statement .effect "信托"
     (decode := art55p1Map.decodeExact
@@ -258,7 +258,7 @@ theorem unresolved_objections :
     "仅核对第 56 条第 1 款。"
     [.art56p1EnforcementRespondent]
 @[legal_model] def art56p1Map : LegalModel.EnumerationMapping art56p1Model :=
-  art56p1Model.mapSingle "信托终止后，人民法院依据本法第十七条的规定对原信托财产进行强制执行的，以权利归属人为被执行人"
+  art56p1Model.mapSingleExplicit "信托终止后，人民法院依据本法第十七条的规定对原信托财产进行强制执行的，以权利归属人为被执行人" [.art56p1EnforcementRespondent]
 @[norm_projection] def art56p1Projection : LegalModel.EnumerationProjection art56p1Model :=
   art56p1Map.statement .procedure "人民法院"
     (decode := art56p1Map.decodeExact
@@ -272,7 +272,8 @@ theorem unresolved_objections :
     "仅核对第 57 条第 1 款。"
     [.art57p1LienOrClaim]
 @[legal_model] def art57p1Map : LegalModel.EnumerationMapping art57p1Model :=
-  art57p1Model.mapSingle "信托终止后，受托人依照本法规定行使请求给付报酬、从信托财产中获得补偿的权利时，可以留置信托财产或者对信托财产的权利归属人提出请求"
+  art57p1Model.mapSingleExplicit "信托终止后，受托人依照本法规定行使请求给付报酬、从信托财产中获得补偿的权利时，可以留置信托财产或者对信托财产的权利归属人提出请求"
+  [.art57p1LienOrClaim]
 @[norm_projection] def art57p1Projection : LegalModel.EnumerationProjection art57p1Model :=
   art57p1Map.statement .permission "受托人"
     (decode := art57p1Map.decodeExact
@@ -287,7 +288,7 @@ theorem unresolved_objections :
     "仅核对第 58 条第 1 款第 1 句。"
     [.art58p1LiquidationReport]
 @[legal_model] def art58p1S1Map : LegalModel.EnumerationMapping art58p1S1Model :=
-  art58p1S1Model.mapSingle "信托终止的，受托人应当作出处理信托事务的清算报告"
+  art58p1S1Model.mapSingleExplicit "信托终止的，受托人应当作出处理信托事务的清算报告" [.art58p1LiquidationReport]
 @[norm_projection] def art58p1S1Projection : LegalModel.EnumerationProjection art58p1S1Model :=
   art58p1S1Map.statement .duty "受托人"
     (decode := art58p1S1Map.decodeExact
@@ -302,7 +303,7 @@ theorem unresolved_objections :
     "仅核对第 58 条第 1 款第 2 句。"
     [.art58p1ReleaseLiability]
 @[legal_model] def art58p1S2Map : LegalModel.EnumerationMapping art58p1S2Model :=
-  art58p1S2Model.mapSingle "受益人或者信托财产的权利归属人对清算报告无异议的，受托人就清算报告所列事项解除责任"
+  art58p1S2Model.mapSingleExplicit "受益人或者信托财产的权利归属人对清算报告无异议的，受托人就清算报告所列事项解除责任" [.art58p1ReleaseLiability]
 @[norm_projection] def art58p1S2Projection : LegalModel.EnumerationProjection art58p1S2Model :=
   art58p1S2Map.statement .exemption "受托人"
     (decode := art58p1S2Map.decodeExact
@@ -318,6 +319,6 @@ theorem unresolved_objections :
     "补齐上游抽取记录截断的但书原文。"
     [.art58p1MisconductProviso]
 @[legal_model] def art58p1S3Map : LegalModel.EnumerationMapping art58p1S3Model :=
-  art58p1S3Model.mapSingle "但受托人有不正当行为的除外"
+  art58p1S3Model.mapSingleExplicit "但受托人有不正当行为的除外" [.art58p1MisconductProviso]
 
 end CnLaw.Semantics.Trust.Termination

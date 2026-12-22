@@ -261,7 +261,8 @@ theorem lane_edges :
     "仅核对第 28 条第 1 款第 1 句。"
     [.art28p1FacilityAndPassage]
 @[legal_model] def art28p1S1Map : LegalModel.EnumerationMapping art28p1S1Model :=
-  art28p1S1Model.mapSingle "任何单位、个人不得损坏、挪用或者擅自拆除、停用消防设施、器材，不得埋压、圈占、遮挡消火栓或者占用防火间距，不得占用、堵塞、封闭疏散通道、安全出口、消防车通道"
+  art28p1S1Model.mapSingleExplicit "任何单位、个人不得损坏、挪用或者擅自拆除、停用消防设施、器材，不得埋压、圈占、遮挡消火栓或者占用防火间距，不得占用、堵塞、封闭疏散通道、安全出口、消防车通道"
+  [.art28p1FacilityAndPassage]
 @[norm_projection] def art28p1S1Projection : LegalModel.EnumerationProjection art28p1S1Model :=
   art28p1S1Map.statement .prohibition "任何单位、个人"
     (decode := art28p1S1Map.decodeExact
@@ -275,7 +276,7 @@ theorem lane_edges :
     "仅核对第 28 条第 1 款第 2 句。"
     [.art28p1CrowdedBarriers]
 @[legal_model] def art28p1S2Map : LegalModel.EnumerationMapping art28p1S2Model :=
-  art28p1S2Model.mapSingle "人员密集场所的门窗不得设置影响逃生和灭火救援的障碍物"
+  art28p1S2Model.mapSingleExplicit "人员密集场所的门窗不得设置影响逃生和灭火救援的障碍物" [.art28p1CrowdedBarriers]
 @[norm_projection] def art28p1S2Projection : LegalModel.EnumerationProjection art28p1S2Model :=
   art28p1S2Map.statement .prohibition "人员密集场所"
     (decode := art28p1S2Map.decodeExact
@@ -289,7 +290,7 @@ theorem lane_edges :
     "仅核对第 60 条第 1 款统领句。"
     [.art60p1UnitPenaltyIntro]
 @[legal_model] def art60p1IntroMap : LegalModel.EnumerationMapping art60p1IntroModel :=
-  art60p1IntroModel.mapSingle "单位违反本法规定，有下列行为之一的，责令改正，处五千元以上五万元以下罚款："
+  art60p1IntroModel.mapSingleExplicit "单位违反本法规定，有下列行为之一的，责令改正，处五千元以上五万元以下罚款：" [.art60p1UnitPenaltyIntro]
 @[norm_projection] def art60p1IntroProjection : LegalModel.EnumerationProjection art60p1IntroModel :=
   art60p1IntroMap.statement .penalty "单位"
     (decode := art60p1IntroMap.decodeExact
@@ -320,7 +321,7 @@ theorem lane_edges :
     "仅核对第 60 条第 2 款。"
     [.art60p2PersonalPenalty]
 @[legal_model] def art60p2Map : LegalModel.EnumerationMapping art60p2Model :=
-  art60p2Model.mapSingle "个人有前款第二项、第三项、第四项、第五项行为之一的，处警告或者五百元以下罚款"
+  art60p2Model.mapSingleExplicit "个人有前款第二项、第三项、第四项、第五项行为之一的，处警告或者五百元以下罚款" [.art60p2PersonalPenalty]
 @[norm_projection] def art60p2Projection : LegalModel.EnumerationProjection art60p2Model :=
   art60p2Map.statement .penalty "个人"
     (decode := art60p2Map.decodeExact
@@ -335,7 +336,7 @@ theorem lane_edges :
     "仅核对第 60 条第 3 款。"
     [.art60p3ForcedExecution]
 @[legal_model] def art60p3Map : LegalModel.EnumerationMapping art60p3Model :=
-  art60p3Model.mapSingle "有本条第一款第三项、第四项、第五项、第六项行为，经责令改正拒不改正的，强制执行，所需费用由违法行为人承担"
+  art60p3Model.mapSingleExplicit "有本条第一款第三项、第四项、第五项、第六项行为，经责令改正拒不改正的，强制执行，所需费用由违法行为人承担" [.art60p3ForcedExecution]
 @[norm_projection] def art60p3Projection : LegalModel.EnumerationProjection art60p3Model :=
   art60p3Map.statement .penalty "违法行为人"
     (decode := art60p3Map.decodeExact

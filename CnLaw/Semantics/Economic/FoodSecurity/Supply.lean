@@ -469,7 +469,7 @@ example :
     "仅核对第 13 条第 1 款第 1 句。"
     [.art13p1CroplandUse]
 @[legal_model] def art13p1S1Map : LegalModel.EnumerationMapping art13p1S1Model :=
-  art13p1S1Model.mapSingle "耕地应当主要用于粮食和棉、油、糖、蔬菜等农产品及饲草饲料生产"
+  art13p1S1Model.mapSingleExplicit "耕地应当主要用于粮食和棉、油、糖、蔬菜等农产品及饲草饲料生产" [.art13p1CroplandUse]
 @[norm_projection] def art13p1S1Projection : LegalModel.EnumerationProjection art13p1S1Model :=
   art13p1S1Map.statement .duty "耕地"
     (decode := art13p1S1Map.decodeExact
@@ -482,7 +482,7 @@ example :
     "仅核对第 13 条第 1 款第 2 句。"
     [.art13p1GovControl]
 @[legal_model] def art13p1S2Map : LegalModel.EnumerationMapping art13p1S2Model :=
-  art13p1S2Model.mapSingle "县级以上地方人民政府应当根据粮食和重要农产品保供目标任务，加强耕地种植用途管控，落实耕地利用优先序，调整优化种植结构"
+  art13p1S2Model.mapSingleExplicit "县级以上地方人民政府应当根据粮食和重要农产品保供目标任务，加强耕地种植用途管控，落实耕地利用优先序，调整优化种植结构" [.art13p1GovControl]
 @[norm_projection] def art13p1S2Projection : LegalModel.EnumerationProjection art13p1S2Model :=
   art13p1S2Map.statement .duty "县级以上地方人民政府"
     (decode := art13p1S2Map.decodeExact
@@ -496,7 +496,7 @@ example :
     "仅核对第 13 条第 1 款第 3 句。"
     [.art13p1RulesByAgri]
 @[legal_model] def art13p1S3Map : LegalModel.EnumerationMapping art13p1S3Model :=
-  art13p1S3Model.mapSingle "具体办法由国务院农业农村主管部门制定"
+  art13p1S3Model.mapSingleExplicit "具体办法由国务院农业农村主管部门制定" [.art13p1RulesByAgri]
 @[norm_projection] def art13p1S3Projection : LegalModel.EnumerationProjection art13p1S3Model :=
   art13p1S3Map.statement .authority "国务院农业农村主管部门"
     (decode := art13p1S3Map.decodeExact
@@ -509,7 +509,7 @@ example :
     "仅核对第 13 条第 2 款第 1 句。"
     [.art13p2Supervision]
 @[legal_model] def art13p2S1Map : LegalModel.EnumerationMapping art13p2S1Model :=
-  art13p2S1Model.mapSingle "县级以上地方人民政府农业农村主管部门应当加强耕地种植用途管控日常监督"
+  art13p2S1Model.mapSingleExplicit "县级以上地方人民政府农业农村主管部门应当加强耕地种植用途管控日常监督" [.art13p2Supervision]
 @[norm_projection] def art13p2S1Projection : LegalModel.EnumerationProjection art13p2S1Model :=
   art13p2S1Map.statement .duty "县级以上地方人民政府农业农村主管部门"
     (decode := art13p2S1Map.decodeExact
@@ -522,7 +522,8 @@ example :
     "仅核对第 13 条第 2 款第 2 句。"
     [.art13p2VillageReport]
 @[legal_model] def art13p2S2Map : LegalModel.EnumerationMapping art13p2S2Model :=
-  art13p2S2Model.mapSingle "村民委员会、农村集体经济组织发现违反耕地种植用途管控要求行为的，应当及时向乡镇人民政府或者县级人民政府农业农村主管部门报告"
+  art13p2S2Model.mapSingleExplicit "村民委员会、农村集体经济组织发现违反耕地种植用途管控要求行为的，应当及时向乡镇人民政府或者县级人民政府农业农村主管部门报告"
+  [.art13p2VillageReport]
 @[norm_projection] def art13p2S2Projection : LegalModel.EnumerationProjection art13p2S2Model :=
   art13p2S2Map.statement .duty "村民委员会、农村集体经济组织"
     (decode := art13p2S2Map.decodeExact
@@ -537,7 +538,8 @@ example :
     "仅核对第 29 条第 1 款。"
     [.art29p1ReserveSystem]
 @[legal_model] def art29p1Map : LegalModel.EnumerationMapping art29p1Model :=
-  art29p1Model.mapSingle "国家建立政府粮食储备体系。政府粮食储备分为中央政府储备和地方政府储备。政府粮食储备用于调节粮食供求、稳定粮食市场、应对突发事件等"
+  art29p1Model.mapSingleExplicit "国家建立政府粮食储备体系。政府粮食储备分为中央政府储备和地方政府储备。政府粮食储备用于调节粮食供求、稳定粮食市场、应对突发事件等"
+  [.art29p1ReserveSystem]
 @[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Model :=
   art29p1Map.statement .composition "国家"
     (decode := art29p1Map.decodeExact
@@ -550,7 +552,8 @@ example :
     "仅核对第 29 条第 2 款。"
     [.art29p2ScaleLayout]
 @[legal_model] def art29p2Map : LegalModel.EnumerationMapping art29p2Model :=
-  art29p2Model.mapSingle "中央政府粮食储备规模和地方政府粮食储备总量规模由国务院确定并实行动态调整。政府粮食储备的品种结构、区域布局按照国务院有关规定确定"
+  art29p2Model.mapSingleExplicit "中央政府粮食储备规模和地方政府粮食储备总量规模由国务院确定并实行动态调整。政府粮食储备的品种结构、区域布局按照国务院有关规定确定"
+  [.art29p2ScaleLayout]
 @[norm_projection] def art29p2Projection : LegalModel.EnumerationProjection art29p2Model :=
   art29p2Map.statement .authority "国务院"
     (decode := art29p2Map.decodeExact
@@ -563,7 +566,7 @@ example :
     "仅核对第 29 条第 3 款。"
     [.art29p3Operations]
 @[legal_model] def art29p3Map : LegalModel.EnumerationMapping art29p3Model :=
-  art29p3Model.mapSingle "政府粮食储备的收购、销售、轮换、动用等应当严格按照国家有关规定执行"
+  art29p3Model.mapSingleExplicit "政府粮食储备的收购、销售、轮换、动用等应当严格按照国家有关规定执行" [.art29p3Operations]
 @[norm_projection] def art29p3Projection : LegalModel.EnumerationProjection art29p3Model :=
   art29p3Map.statement .duty "政府粮食储备的收购、销售、轮换、动用等主体"
     (decode := art29p3Map.decodeExact
@@ -576,7 +579,8 @@ example :
     "仅核对第 30 条第 1 款。"
     [.art30p1KeeperDuties]
 @[legal_model] def art30p1Map : LegalModel.EnumerationMapping art30p1Model :=
-  art30p1Model.mapSingle "承储政府粮食储备的企业或者其他组织应当遵守法律、法规和国家有关规定，实行储备与商业性经营业务分开，建立健全内部管理制度，落实安全生产责任和消防安全责任，对承储粮食数量、质量负责，实施粮食安全风险事项报告制度，确保政府粮食储备安全"
+  art30p1Model.mapSingleExplicit "承储政府粮食储备的企业或者其他组织应当遵守法律、法规和国家有关规定，实行储备与商业性经营业务分开，建立健全内部管理制度，落实安全生产责任和消防安全责任，对承储粮食数量、质量负责，实施粮食安全风险事项报告制度，确保政府粮食储备安全"
+  [.art30p1KeeperDuties]
 @[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Model :=
   art30p1Map.statement .duty "承储政府粮食储备的企业或者其他组织"
     (decode := art30p1Map.decodeExact
@@ -589,7 +593,7 @@ example :
     "仅核对第 30 条第 2 款。"
     [.art30p2DivestCommercial]
 @[legal_model] def art30p2Map : LegalModel.EnumerationMapping art30p2Model :=
-  art30p2Model.mapSingle "承储中央政府粮食储备和省级地方政府粮食储备的企业应当剥离商业性经营业务"
+  art30p2Model.mapSingleExplicit "承储中央政府粮食储备和省级地方政府粮食储备的企业应当剥离商业性经营业务" [.art30p2DivestCommercial]
 @[norm_projection] def art30p2Projection : LegalModel.EnumerationProjection art30p2Model :=
   art30p2Map.statement .duty "承储中央政府粮食储备和省级地方政府粮食储备的企业"
     (decode := art30p2Map.decodeExact
@@ -602,7 +606,7 @@ example :
     "仅核对第 30 条第 3 款。"
     [.art30p3FullRecord]
 @[legal_model] def art30p3Map : LegalModel.EnumerationMapping art30p3Model :=
-  art30p3Model.mapSingle "政府粮食储备的收购、销售、轮换、动用等应当进行全过程记录，实现政府粮食储备信息实时采集、处理、传输、共享，确保可查询、可追溯"
+  art30p3Model.mapSingleExplicit "政府粮食储备的收购、销售、轮换、动用等应当进行全过程记录，实现政府粮食储备信息实时采集、处理、传输、共享，确保可查询、可追溯" [.art30p3FullRecord]
 @[norm_projection] def art30p3Projection : LegalModel.EnumerationProjection art30p3Model :=
   art30p3Map.statement .duty "政府粮食储备的收购、销售、轮换、动用等主体"
     (decode := art30p3Map.decodeExact
@@ -615,7 +619,7 @@ example :
     "仅核对第 31 条第 1 款前段。"
     [.art31p1AccountingStorage]
 @[legal_model] def art31p1S1Map : LegalModel.EnumerationMapping art31p1S1Model :=
-  art31p1S1Model.mapSingle "承储政府粮食储备的企业或者其他组织应当保证政府粮食储备账实相符、账账相符，实行专仓储存、专人保管、专账记载"
+  art31p1S1Model.mapSingleExplicit "承储政府粮食储备的企业或者其他组织应当保证政府粮食储备账实相符、账账相符，实行专仓储存、专人保管、专账记载" [.art31p1AccountingStorage]
 @[norm_projection] def art31p1S1Projection : LegalModel.EnumerationProjection art31p1S1Model :=
   art31p1S1Map.statement .duty "承储政府粮食储备的企业或者其他组织"
     (decode := art31p1S1Map.decodeExact
@@ -628,7 +632,7 @@ example :
     "仅核对第 31 条第 1 款后段。"
     [.art31p1NoMisreport]
 @[legal_model] def art31p1S2Map : LegalModel.EnumerationMapping art31p1S2Model :=
-  art31p1S2Model.mapSingle "不得虚报、瞒报政府粮食储备数量、质量、品种"
+  art31p1S2Model.mapSingleExplicit "不得虚报、瞒报政府粮食储备数量、质量、品种" [.art31p1NoMisreport]
 @[norm_projection] def art31p1S2Projection : LegalModel.EnumerationProjection art31p1S2Model :=
   art31p1S2Map.statement .prohibition "承储政府粮食储备的企业或者其他组织"
     (decode := art31p1S2Map.decodeExact
@@ -641,7 +645,8 @@ example :
     "仅核对第 31 条第 2 款。"
     [.art31p2QualityTesting]
 @[legal_model] def art31p2Map : LegalModel.EnumerationMapping art31p2Model :=
-  art31p2Model.mapSingle "承储政府粮食储备的企业或者其他组织应当执行储备粮食质量安全检验监测制度，保证政府粮食储备符合规定的质量安全标准、达到规定的质量等级"
+  art31p2Model.mapSingleExplicit "承储政府粮食储备的企业或者其他组织应当执行储备粮食质量安全检验监测制度，保证政府粮食储备符合规定的质量安全标准、达到规定的质量等级"
+  [.art31p2QualityTesting]
 @[norm_projection] def art31p2Projection : LegalModel.EnumerationProjection art31p2Model :=
   art31p2Map.statement .duty "承储政府粮食储备的企业或者其他组织"
     (decode := art31p2Map.decodeExact
@@ -655,7 +660,7 @@ example :
     "补齐上游抽取记录截断的主语前缀原文。"
     [.art39p1LeadSubject]
 @[legal_model] def art39p1LeadMap : LegalModel.EnumerationMapping art39p1LeadModel :=
-  art39p1LeadModel.mapSingle "从事粮食收购、加工、销售的规模以上经营者"
+  art39p1LeadModel.mapSingleExplicit "从事粮食收购、加工、销售的规模以上经营者" [.art39p1LeadSubject]
 
 @[legal_model] def art39p1Model : LegalModel (List SupplyClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_065", "2023-12-29"⟩ 39 "1"
@@ -664,7 +669,7 @@ example :
     "仅核对第 39 条第 1 款行为部分。"
     [.art39p1InventoryDuty]
 @[legal_model] def art39p1Map : LegalModel.EnumerationMapping art39p1Model :=
-  art39p1Model.mapSingle "应当按照所在地省、自治区、直辖市人民政府的规定，执行特定情况下的粮食库存量"
+  art39p1Model.mapSingleExplicit "应当按照所在地省、自治区、直辖市人民政府的规定，执行特定情况下的粮食库存量" [.art39p1InventoryDuty]
 @[norm_projection] def art39p1Projection : LegalModel.EnumerationProjection art39p1Model :=
   art39p1Map.statement .duty "从事粮食收购、加工、销售的规模以上经营者"
     (decode := art39p1Map.decodeExact
@@ -678,7 +683,8 @@ example :
     "仅核对第 42 条第 1 款。"
     [.art42p1ProcessingSupport]
 @[legal_model] def art42p1Map : LegalModel.EnumerationMapping art42p1Model :=
-  art42p1Model.mapSingle "国家鼓励和引导粮食加工业发展，重点支持在粮食生产功能区和重要农产品生产保护区发展粮食加工业，协调推进粮食初加工、精深加工、综合利用加工，保障粮食加工产品有效供给和质量安全"
+  art42p1Model.mapSingleExplicit "国家鼓励和引导粮食加工业发展，重点支持在粮食生产功能区和重要农产品生产保护区发展粮食加工业，协调推进粮食初加工、精深加工、综合利用加工，保障粮食加工产品有效供给和质量安全"
+  [.art42p1ProcessingSupport]
 @[norm_projection] def art42p1Projection : LegalModel.EnumerationProjection art42p1Model :=
   art42p1Map.statement .purpose "国家"
     (decode := art42p1Map.decodeExact
@@ -691,7 +697,7 @@ example :
     "仅核对第 42 条第 2 款。"
     [.art42p2ProcessorDuties]
 @[legal_model] def art42p2Map : LegalModel.EnumerationMapping art42p2Model :=
-  art42p2Model.mapSingle "粮食加工经营者应当执行国家有关标准，不得掺杂使假、以次充好，对其加工的粮食质量安全负责，接受监督"
+  art42p2Model.mapSingleExplicit "粮食加工经营者应当执行国家有关标准，不得掺杂使假、以次充好，对其加工的粮食质量安全负责，接受监督" [.art42p2ProcessorDuties]
 @[norm_projection] def art42p2Projection : LegalModel.EnumerationProjection art42p2Model :=
   art42p2Map.statement .duty "粮食加工经营者"
     (decode := art42p2Map.decodeExact
@@ -704,7 +710,7 @@ example :
     "仅核对第 50 条第 1 款统领句。"
     [.art50p1EmergencyLaunch]
 @[legal_model] def art50p1Map : LegalModel.EnumerationMapping art50p1Model :=
-  art50p1Model.mapSingle "县级以上人民政府按照权限确认出现粮食应急状态的，应当及时启动应急响应，可以依法采取下列应急处置措施："
+  art50p1Model.mapSingleExplicit "县级以上人民政府按照权限确认出现粮食应急状态的，应当及时启动应急响应，可以依法采取下列应急处置措施：" [.art50p1EmergencyLaunch]
 @[norm_projection] def art50p1Projection : LegalModel.EnumerationProjection art50p1Model :=
   art50p1Map.statement .authority "县级以上人民政府"
     (decode := art50p1Map.decodeExact
@@ -732,7 +738,7 @@ example :
     "仅核对第 50 条第 2 款。"
     [.art50p2StateCouncilPrice]
 @[legal_model] def art50p2Map : LegalModel.EnumerationMapping art50p2Model :=
-  art50p2Model.mapSingle "必要时，国务院可以依照《中华人民共和国价格法》的规定采取相应措施"
+  art50p2Model.mapSingleExplicit "必要时，国务院可以依照《中华人民共和国价格法》的规定采取相应措施" [.art50p2StateCouncilPrice]
 @[norm_projection] def art50p2Projection : LegalModel.EnumerationProjection art50p2Model :=
   art50p2Map.statement .authority "国务院"
     (decode := art50p2Map.decodeExact
@@ -747,7 +753,8 @@ example :
     "仅核对第 50 条第 3 款。"
     [.art50p3PublicCooperation]
 @[legal_model] def art50p3Map : LegalModel.EnumerationMapping art50p3Model :=
-  art50p3Model.mapSingle "出现粮食应急状态时，有关单位和个人应当服从县级以上人民政府的统一指挥和调度，配合采取应急处置措施，协助维护粮食市场秩序"
+  art50p3Model.mapSingleExplicit "出现粮食应急状态时，有关单位和个人应当服从县级以上人民政府的统一指挥和调度，配合采取应急处置措施，协助维护粮食市场秩序"
+  [.art50p3PublicCooperation]
 @[norm_projection] def art50p3Projection : LegalModel.EnumerationProjection art50p3Model :=
   art50p3Map.statement .duty "有关单位和个人"
     (decode := art50p3Map.decodeExact
@@ -762,7 +769,7 @@ example :
     "仅核对第 50 条第 4 款。"
     [.art50p4Compensation]
 @[legal_model] def art50p4Map : LegalModel.EnumerationMapping art50p4Model :=
-  art50p4Model.mapSingle "因执行粮食应急处置措施给他人造成损失的，县级以上人民政府应当按照规定予以公平、合理补偿"
+  art50p4Model.mapSingleExplicit "因执行粮食应急处置措施给他人造成损失的，县级以上人民政府应当按照规定予以公平、合理补偿" [.art50p4Compensation]
 @[norm_projection] def art50p4Projection : LegalModel.EnumerationProjection art50p4Model :=
   art50p4Map.statement .duty "县级以上人民政府"
     (decode := art50p4Map.decodeExact
@@ -777,7 +784,7 @@ example :
     "仅核对第 51 条第 1 款。"
     [.art51p1TerminateRecover]
 @[legal_model] def art51p1Map : LegalModel.EnumerationMapping art51p1Model :=
-  art51p1Model.mapSingle "粮食应急状态消除后，县级以上人民政府应当及时终止实施应急处置措施，并恢复应对粮食应急状态的能力"
+  art51p1Model.mapSingleExplicit "粮食应急状态消除后，县级以上人民政府应当及时终止实施应急处置措施，并恢复应对粮食应急状态的能力" [.art51p1TerminateRecover]
 @[norm_projection] def art51p1Projection : LegalModel.EnumerationProjection art51p1Model :=
   art51p1Map.statement .duty "县级以上人民政府"
     (decode := art51p1Map.decodeExact
@@ -792,7 +799,7 @@ example :
     "仅核对第 67 条第 1 款统领句。"
     [.art67p1KeeperPenalty]
 @[legal_model] def art67p1Map : LegalModel.EnumerationMapping art67p1Model :=
-  art67p1Model.mapSingle "违反本法规定，承储政府粮食储备的企业或者其他组织有下列行为之一的，依照有关行政法规的规定处罚："
+  art67p1Model.mapSingleExplicit "违反本法规定，承储政府粮食储备的企业或者其他组织有下列行为之一的，依照有关行政法规的规定处罚：" [.art67p1KeeperPenalty]
 @[norm_projection] def art67p1Projection : LegalModel.EnumerationProjection art67p1Model :=
   art67p1Map.statement .penalty "承储政府粮食储备的企业或者其他组织"
     (decode := art67p1Map.decodeExact
@@ -819,7 +826,8 @@ example :
     "仅核对第 67 条第 2 款。"
     [.art67p2OperatorPenalty]
 @[legal_model] def art67p2Map : LegalModel.EnumerationMapping art67p2Model :=
-  art67p2Model.mapSingle "从事粮食收购、储存、加工、销售的经营者以及饲料、工业用粮企业未按照规定建立粮食经营台账，或者报送粮食基本数据和有关情况的，依照前款规定处罚"
+  art67p2Model.mapSingleExplicit "从事粮食收购、储存、加工、销售的经营者以及饲料、工业用粮企业未按照规定建立粮食经营台账，或者报送粮食基本数据和有关情况的，依照前款规定处罚"
+  [.art67p2OperatorPenalty]
 @[norm_projection] def art67p2Projection : LegalModel.EnumerationProjection art67p2Model :=
   art67p2Map.statement .penalty "从事粮食收购、储存、加工、销售的经营者以及饲料、工业用粮企业"
     (decode := art67p2Map.decodeExact
