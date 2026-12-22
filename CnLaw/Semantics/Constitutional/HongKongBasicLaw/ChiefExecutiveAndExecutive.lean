@@ -444,6 +444,54 @@ theorem art49_art50_joint_cap_and_lawful_contrasts :
     (art49And50JointDisposition.expected exhaustedTimelySigned).jointPostRepassCompliance = .established := by
   decide
 
+/-- 第 49、50 条同案联合评估全称三态刻画定理：
+对任意联合记录 `j`：
+1. `art50Outcome` 与 `art49Outcome` 分别精确等于由 `j` 原始字段构造的独立第 50 条、第 49 条输出（并将完整 `canLawfullyDissolveLegCo` 传入第 49 条）；
+2. `jointPostRepassCompliance` 精确等于 `art49Outcome.postRepassCompliance`；
+3. 当立法会以全体三分之二再通过、行政长官未签署且援引第 50 条解散时，联合合规结果精确等于由原始事由、协商失败、事前征询行政会议意见与本任期解散次数上限计算所得的完整第 50 条解散资格（包含 `.undetermined`），严格排除跳过事前征询或仅传解散次数的错误传值。 -/
+theorem art49_art50_joint_full_tristate_spec (j : Art49And50JointFacts) :
+    (art49And50JointDisposition.expected j).art50Outcome =
+      art50DissolutionOfLegCo.expected
+        ⟨j.refusedToSignRepassedBill, j.legCoRefusedBudgetOrImportantBill,
+         j.consultationsFailedToReachConsensus, j.consultedExecutiveCouncilBeforehand,
+         j.dissolutionsUsedInCurrentTerm⟩ ∧
+    (art49And50JointDisposition.expected j).art49Outcome =
+      art49BillReturnAndRepass.expected
+        ⟨j.billPassedDate, j.returnActionDate, j.deemedIncompatibleWithOverallInterests,
+         j.repassTally, j.repassDate, j.signActionDate, j.ceSignsAndPromulgates,
+         j.ceInvokesArt50Dissolution,
+         (art50DissolutionOfLegCo.expected
+           ⟨j.refusedToSignRepassedBill, j.legCoRefusedBudgetOrImportantBill,
+            j.consultationsFailedToReachConsensus, j.consultedExecutiveCouncilBeforehand,
+            j.dissolutionsUsedInCurrentTerm⟩).canLawfullyDissolveLegCo⟩ ∧
+    (art49And50JointDisposition.expected j).jointPostRepassCompliance =
+      (art49And50JointDisposition.expected j).art49Outcome.postRepassCompliance ∧
+    (voteOutcomeToStatus twoThirdsAllMembersRule j.repassTally = .established →
+     j.ceSignsAndPromulgates = .negated →
+     j.ceInvokesArt50Dissolution = .established →
+     (art49And50JointDisposition.expected j).jointPostRepassCompliance =
+       FactStatus.all
+         [(j.refusedToSignRepassedBill.or j.legCoRefusedBudgetOrImportantBill).and
+             j.consultationsFailedToReachConsensus,
+          j.consultedExecutiveCouncilBeforehand,
+          FactStatus.ofBool (decide (j.dissolutionsUsedInCurrentTerm == 0))]) := by
+  refine ⟨rfl, rfl, rfl, ?_⟩
+  intro hrepass hnosign hinvoke
+  simp [art49And50JointDisposition, art49BillReturnAndRepass, art50DissolutionOfLegCo,
+    LegalModel.withExpected, LegalModel.literal, hrepass, hnosign, hinvoke,
+    FactStatus.not, fs_negated_or, fs_negated_and, FactStatus.established_and]
+
+/-- 第 49、50 条首次解散事前征询三态对照回归：固定其余要件与已用 0 次，事前征询依次为是、否、未定时，联合合规依次返回是、否、未定。 -/
+example :
+    let passTally : Tally := { total := 90, present := 60, yes := 60 }
+    let mk (consulted : FactStatus) : Art49And50JointFacts :=
+      ⟨⟨2025, 1, 1⟩, ⟨2025, 2, 1⟩, .established, passTally, ⟨2025, 3, 1⟩, ⟨2025, 4, 2⟩,
+       .negated, .established, .established, .negated, .established, consulted, 0⟩
+    (art49And50JointDisposition.expected (mk .established)).jointPostRepassCompliance = .established ∧
+    (art49And50JointDisposition.expected (mk .negated)).jointPostRepassCompliance = .negated ∧
+    (art49And50JointDisposition.expected (mk .undetermined)).jointPostRepassCompliance = .undetermined := by
+  decide
+
 /-- 第 51 条：预算案遭拒申请临时拨款与立法会解散期间按上一财年开支标准批准短期临时拨款要件。 -/
 @[legal_model] structure Art51Facts where
   legCoRefusedBudget : FactStatus

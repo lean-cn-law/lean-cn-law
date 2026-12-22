@@ -8,7 +8,7 @@
 
 | 模块（`CnLaw.Semantics.Constitutional.HongKongBasicLaw.*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
 | --- | --- | --- | --- |
-| `GeneralAndCentralRelations` | 第 1 至 23 条 | 不可分离地位、高度自治四权授权、行政立法组成、五十年不变精确公历区间（`1997-07-01` 至 `2047-06-30`）、原有法律五类渊源保留与两项例外、中央管理外交防务与驻军不干预及应请求经中央批准并奉军委命令依法协助、特区立法备案与全国人大常委会发回权边界、附件三增减双征询与紧急状态发令、法院对国防外交国家行为无管辖权与两级证明书、中央部门与省区市不干预及设机构双批与存量机构独立守法、第 23 条七类自行立法禁止对象 | `art5_fifty_year_exact_boundary`、`art8_retention_blocked_by_contravention_or_amendment`、`art11_art17_return_scope_asymmetry`、`art14_request_alone_without_approval_or_order_not_compliant`、`art18_annex_amendment_requires_dual_consultation_and_scope`、`art19_act_of_state_bars_jurisdiction_and_requires_two_tier_cert`、`art22_existing_office_must_obey_hk_law_independently`、`art23_all_seven_categories_required` |
+| `GeneralAndCentralRelations` | 第 1 至 23 条 | 不可分离地位、高度自治四权授权、行政立法组成、五十年不变精确公历区间（`1997-07-01` 至 `2047-06-30`）、原有法律五类渊源保留与两项例外、中央管理外交防务与驻军不干预及应请求经中央批准并奉军委命令依法协助、特区立法备案与全国人大常委会发回权边界、附件三增减双征询与紧急状态发令、法院对国防外交国家行为无管辖权与两级证明书、中央部门与省区市不干预及拟设机构双批与已在港设立机构独立守法、第 23 条七类自行立法禁止对象 | `art5_fifty_year_exact_boundary`、`art8_retention_blocked_by_contravention_or_amendment`、`art11_art17_return_scope_asymmetry`、`art14_request_alone_without_approval_or_order_not_compliant`、`art18_annex_amendment_requires_dual_consultation_and_scope`、`art19_act_of_state_bars_jurisdiction_and_requires_two_tier_cert`、`art22_existing_office_must_obey_hk_law_independently`、`art23_all_seven_categories_required` |
 | `FundamentalRights` | 第 24 至 42 条 | 六类永久性居民（连续通常居住满 7 年、未满 21 周岁边界、第（六）项按对应读法排除前五项）与非永久性居民、第 24 条第 2 款第（三）项出生时父母资格双候选分歧、永久性居民专属选举权、九项表达结社罢工自由、人身自由与绝对禁止酷刑、通讯检查公共安全/刑事追查法定程序唯一例外、持有效证件离境免特别批准（同时覆盖香港居民与在港非居民持证人并衔接第 41 条）、三类国际公约适用与权利限制“依法规定 + 不抵触公约”双闸门、“新界”原居民合法传统权益及境内非居民权利义务 | `art24_par3_timing_divergence`、`art24_cat6_excludes_prior_five_categories`、`art24_seven_year_and_under21_boundaries`、`art26_requires_permanent_resident_status`、`art28_torture_absolutely_violates_art28`、`art30_inspection_requires_statutory_ground_and_procedure`、`art31_art41_non_resident_visitor_departure_protection`、`art39_restriction_requires_both_legality_and_covenant_conformity` |
 | `ChiefExecutiveAndExecutive` | 第 43、45 至 65 条 | 行政长官双重负责、当地产生与中央任命、五年任期与连任一次限制、向终审法院首席法官申报财产、十三项法定职权、法案三个月发回与全体议员三分之二再通过后一个月签署或依法按第 50 条解散、同案联立第 49/50 条一任仅限解散一次触发的二次拒签锁死定理、解散期间临时短期拨款上一财年开支上限、三种必须辞职事由、三态三司司长依次代理与六个月补选及 2005 年释法历史适用域/修改后转接、行政会议四类必征询与三类例外及不采纳多数意见记明理由、廉政公署与审计署独立性、主要官员满 15 年居港资格、政府六权、律政司刑事检察独立与对立法会四项负责 | `art46_art53_replacement_term_divergence`、`art46_art53_post_amendment_defers_to_amended_method`、`art49_three_month_and_one_month_calendar_boundaries`、`art49_art50_single_dissolution_cap_forces_signature`、`art51_direct_approval_capped_at_previous_year_level`、`art53_acting_order_and_six_month_boundary`、`art61_fifteen_year_boundary` |
 | `Legislature` | 第 66 至 79 条 | 立法会组成及非中国籍/外国居留权议员不超过全体 20% 精确上限（`5 * exempt ≤ total`）、第一届两年与此后四年任期、解散后三个公历月重选、主席互选及 40 周岁与连续居港 20 年资格、主席六权（政府议案优先）、立法会十权与六阶段弹劾程序（四分之一动议→终院首席法官主持独立调查委员会→向立法会提出报告并认定证据足→全体三分之二通过报中央决定）、议员提案三项禁区与涉及政府政策书面同意四因子闸门、全体二分之一法定人数、法案签署公布生效、发言与赴会豁免及七项丧失资格事由 | `art67_twenty_percent_exact_boundary`、`art70_three_month_reelection_boundary`、`art73_impeachment_exact_quarter_and_two_thirds_thresholds`、`art73_impeachment_requires_committee_report_to_legco`、`art74_forbidden_domains_bar_even_with_ce_consent`、`art75_quorum_half_exact_boundary`、`art79_present_vs_total_two_thirds_separation` |
@@ -25,8 +25,8 @@
    - 并列建立宽泛字面读法（不限定父母在子女出生时已满足第（一）或（二）项）与 1999 年 6 月 26 日全国人大常委会释法读法（子女出生时父母双方或一方须已符合第（一）或（二）项）两项 `.unverified` 候选解释，在父母于子女出生时尚未满七年居港、其后满七年的具体场景下证出非空真 `Interpretation.DisagreeOn`，并全称刻画两项读法的精确分歧域。
 2. **第 46 条与第 53 条第 2 款：行政长官任内缺位补选任期长度双候选分歧与修改后产生办法边界**（`art46_art53_replacement_term_divergence`、`art46_art53_exact_disagreement_domain`、`art46_art53_post_amendment_defers_to_amended_method`）
    - 依 2005 年 4 月 27 日全国人大常委会释法末段区分制度适用域：在 2007 年前未修改产生办法的五年任期选委会历史适用域内，并列建立第 46 条字面完整五年（60 个月）读法与 2005 年释法剩余任期读法两项 `.unverified` 候选解释，证出非空真 `Interpretation.DisagreeOn` 并全称刻画精确分歧域；若 2007 年后产生办法依法修改且未输入新办法月数，单凭旧制剩余任期规则返回 `none` 待核，不主张新制必然给出不同月数。
-3. **第 49 条与第 50 条第 2 款：同案联立下“一任仅限解散一次”触发的二次拒签签署锁死**（`art49And50JointDisposition`、`art49_art50_single_dissolution_cap_forces_signature`、`art49_art50_joint_cap_and_lawful_contrasts`）
-   - 将第 50 条合法解散资格与第 49 条重议后合规绑定于同一事件记录：当本任期内已行使过一次解散立法会权且立法会再以不少于全体议员三分之二多数通过发回原案时，**对任意第 50 条援引状态**（含声称援引解散、未援引及未明），联合合规成立当且仅当行政长官在一个公历月内签署公布；同时保留首次合法解散与按期签署对照。解散重选后仍拒签引发的必须辞职后果由第 52 条第（二）项另行管辖，不据此推广为全部处置。
+3. **第 49 条与第 50 条第 2 款：同案联立下“一任仅限解散一次”触发的二次拒签签署锁死及全称联合刻画**（`art49And50JointDisposition`、`art49_art50_single_dissolution_cap_forces_signature`、`art49_art50_joint_cap_and_lawful_contrasts`、`art49_art50_joint_full_tristate_spec`）
+   - 将第 50 条完整合法解散资格（含实体事由、协商失败、事前征询行政会议意见及一任一次上限）与第 49 条重议后合规绑定于同一事件记录：`art49_art50_joint_full_tristate_spec` 对任意联合记录全称证出两组投影等于同案原始字段构造的独立输出，且在再通过、未签、援引解散时联合合规精确等于完整第 50 条三态解散资格（含未定）；当本任期内已行使过一次解散立法会权且立法会再以不少于全体议员三分之二多数通过发回原案时，**对任意第 50 条援引状态**（含声称援引解散、未援引及未明），联合合规成立当且仅当行政长官在一个公历月内签署公布，同时保留首次合法解散与按期签署对照。解散重选后仍拒签引发的必须辞职后果由第 52 条第（二）项另行管辖，不据此推广为全部处置。
 4. **第 11 条第 2 款与第 17 条第 3 款：特区立法违背自治范围条款与全国人大常委会发回权的作用域不对称**（`art11_art17_return_scope_asymmetry`）
    - 证出仅涉及特区自治范围内条款的抵触立法虽违反第 11 条第 2 款全法不抵触红线，却不触发第 17 条第 3 款全国人大常委会限定于“中央管理事务及中央和香港特区关系条款”的发回权（体现中央备案发回与特区本地司法审查的宪制分工）。
 5. **第 61 条与第 101 条第 1 款：主要官员资格之十五年连续通常居住累加核对**（`art61_art101_principal_official_fifteen_year_asymmetry`）
@@ -107,11 +107,11 @@
 | 37 | 第 21 条第 1 款 | `GeneralAndCentralRelations.lean:L862` | `S017/Part001.lean:L44` (`i_36`) | 仓内逐字一致 |
 | 38 | 第 21 条第 2 款 | `GeneralAndCentralRelations.lean:L871` | `S017/Part001.lean:L45` (`i_37`) | 仓内逐字一致 |
 | 39 | 第 22 条第 2 款 | `GeneralAndCentralRelations.lean:L907` | `S017/Part001.lean:L47` (`i_39`) | 仓内逐字一致 |
-| 40 | 第 22 条第 1 款 | `GeneralAndCentralRelations.lean:L922` | `S017/Part001.lean:L46` (`i_38`) | 仓内逐字一致 |
-| 41 | 第 22 条第 3 款 | `GeneralAndCentralRelations.lean:L925` | `S017/Part001.lean:L48` (`i_40`) | 仓内逐字一致 |
-| 42 | 第 22 条第 4 款 | `GeneralAndCentralRelations.lean:L928` | `S017/Part001.lean:L49` (`i_41`) | 仓内逐字一致 |
-| 43 | 第 22 条第 5 款 | `GeneralAndCentralRelations.lean:L931` | `S017/Part001.lean:L50` (`i_42`) | 仓内逐字一致 |
-| 44 | 第 23 条第 1 款 | `GeneralAndCentralRelations.lean:L971` | `S017/Part001.lean:L51` (`i_43`) | 仓内逐字一致 |
+| 40 | 第 22 条第 1 款 | `GeneralAndCentralRelations.lean:L921` | `S017/Part001.lean:L46` (`i_38`) | 仓内逐字一致 |
+| 41 | 第 22 条第 3 款 | `GeneralAndCentralRelations.lean:L924` | `S017/Part001.lean:L48` (`i_40`) | 仓内逐字一致 |
+| 42 | 第 22 条第 4 款 | `GeneralAndCentralRelations.lean:L927` | `S017/Part001.lean:L49` (`i_41`) | 仓内逐字一致 |
+| 43 | 第 22 条第 5 款 | `GeneralAndCentralRelations.lean:L930` | `S017/Part001.lean:L50` (`i_42`) | 仓内逐字一致 |
+| 44 | 第 23 条第 1 款 | `GeneralAndCentralRelations.lean:L1004` | `S017/Part001.lean:L51` (`i_43`) | 仓内逐字一致 |
 | 45 | 第 24 条第 2 款 | `FundamentalRights.lean:L70` | `S017/Part001.lean:L53` (`i_45`) | 仓内骨架结构字段一致 + 固定镜像 `8cfb75cfc5` |
 | 46 | 第 24 条第 1 款 | `FundamentalRights.lean:L94` | `S017/Part001.lean:L52` (`i_44`) | 仓内逐字一致 |
 | 47 | 第 24 条第 3 款 | `FundamentalRights.lean:L97` | `S017/Part001.lean:L54` (`i_46`) | 仓内逐字一致 |
@@ -150,27 +150,27 @@
 | 80 | 第 49 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L284` | `S017/Part001.lean:L89` (`i_81`) | 仓内分句标点规范化一致（零异文） |
 | 81 | 第 50 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L333` | `S017/Part001.lean:L90` (`i_82`) | 仓内逐字一致 |
 | 82 | 第 50 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L345` | `S017/Part001.lean:L90–L91` | 仓内多款拼接逐字一致 |
-| 83 | 第 51 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L463` | `S017/Part001.lean:L92` | 仓内多款拼接逐字一致 |
-| 84 | 第 52 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L490` | `S017/Part001.lean:L93` (`i_85`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
-| 85 | 第 53 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L546` | `S017/Part001.lean:L94` (`i_86`) | 仓内逐字一致 |
-| 86 | 第 53 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L581` | `S017/Part001.lean:L94–L95` | 仓内多款拼接逐字一致 |
-| 87 | 第 54 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L719` | `S017/Part001.lean:L96` (`i_88`) | 仓内逐字一致 |
-| 88 | 第 55 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L745` | `S017/Part001.lean:L97–L99` | 仓内多款拼接逐字一致 |
-| 89 | 第 55 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L754` | `S017/Part001.lean:L98` (`i_90`) | 仓内逐字一致 |
-| 90 | 第 55 条第 3 款 | `ChiefExecutiveAndExecutive.lean:L757` | `S017/Part001.lean:L99` (`i_91`) | 仓内逐字一致 |
-| 91 | 第 56 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L788` | `S017/Part001.lean:L101` (`i_93`) | 仓内逐字一致 |
-| 92 | 第 56 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L799` | `S017/Part001.lean:L100` (`i_92`) | 仓内逐字一致 |
-| 93 | 第 56 条第 3 款 | `ChiefExecutiveAndExecutive.lean:L801` | `S017/Part001.lean:L102` (`i_94`) | 仓内逐字一致 |
-| 94 | 第 57 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L826` | `S017/Part001.lean:L103` (`i_95`) | 仓内逐字一致 |
-| 95 | 第 58 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L849` | `S017/Part001.lean:L104` (`i_96`) | 仓内逐字一致 |
-| 96 | 第 59 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L873` | `S017/Part001.lean:L105` (`i_97`) | 仓内逐字一致 |
-| 97 | 第 60 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L896` | `S017/Part001.lean:L107` (`i_99`) | 仓内逐字一致 |
-| 98 | 第 60 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L904` | `S017/Part001.lean:L106` (`i_98`) | 仓内逐字一致 |
-| 99 | 第 61 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L929` | `S017/Part001.lean:L108` (`i_100`) | 仓内逐字一致 |
-| 100 | 第 62 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L955` | `S017/Part001.lean:L109` (`i_101`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
-| 101 | 第 63 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1007` | `S017/Part001.lean:L110` (`i_102`) | 仓内逐字一致 |
-| 102 | 第 64 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1032` | `S017/Part001.lean:L111` (`i_103`) | 仓内逐字一致 |
-| 103 | 第 65 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1055` | `S017/Part001.lean:L112` (`i_104`) | 仓内逐字一致 |
+| 83 | 第 51 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L511` | `S017/Part001.lean:L92` | 仓内多款拼接逐字一致 |
+| 84 | 第 52 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L538` | `S017/Part001.lean:L93` (`i_85`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
+| 85 | 第 53 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L594` | `S017/Part001.lean:L94` (`i_86`) | 仓内逐字一致 |
+| 86 | 第 53 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L629` | `S017/Part001.lean:L94–L95` | 仓内多款拼接逐字一致 |
+| 87 | 第 54 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L767` | `S017/Part001.lean:L96` (`i_88`) | 仓内逐字一致 |
+| 88 | 第 55 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L793` | `S017/Part001.lean:L97–L99` | 仓内多款拼接逐字一致 |
+| 89 | 第 55 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L802` | `S017/Part001.lean:L98` (`i_90`) | 仓内逐字一致 |
+| 90 | 第 55 条第 3 款 | `ChiefExecutiveAndExecutive.lean:L805` | `S017/Part001.lean:L99` (`i_91`) | 仓内逐字一致 |
+| 91 | 第 56 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L836` | `S017/Part001.lean:L101` (`i_93`) | 仓内逐字一致 |
+| 92 | 第 56 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L847` | `S017/Part001.lean:L100` (`i_92`) | 仓内逐字一致 |
+| 93 | 第 56 条第 3 款 | `ChiefExecutiveAndExecutive.lean:L849` | `S017/Part001.lean:L102` (`i_94`) | 仓内逐字一致 |
+| 94 | 第 57 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L874` | `S017/Part001.lean:L103` (`i_95`) | 仓内逐字一致 |
+| 95 | 第 58 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L897` | `S017/Part001.lean:L104` (`i_96`) | 仓内逐字一致 |
+| 96 | 第 59 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L921` | `S017/Part001.lean:L105` (`i_97`) | 仓内逐字一致 |
+| 97 | 第 60 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L944` | `S017/Part001.lean:L107` (`i_99`) | 仓内逐字一致 |
+| 98 | 第 60 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L952` | `S017/Part001.lean:L106` (`i_98`) | 仓内逐字一致 |
+| 99 | 第 61 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L977` | `S017/Part001.lean:L108` (`i_100`) | 仓内逐字一致 |
+| 100 | 第 62 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1003` | `S017/Part001.lean:L109` (`i_101`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
+| 101 | 第 63 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1055` | `S017/Part001.lean:L110` (`i_102`) | 仓内逐字一致 |
+| 102 | 第 64 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1080` | `S017/Part001.lean:L111` (`i_103`) | 仓内逐字一致 |
+| 103 | 第 65 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L1103` | `S017/Part001.lean:L112` (`i_104`) | 仓内逐字一致 |
 | 104 | 第 66 条第 1 款 | `Legislature.lean:L64` | `S017/Part001.lean:L113` (`i_105`) | 仓内逐字一致 |
 | 105 | 第 67 条第 1 款 | `Legislature.lean:L89` | `S017/Part001.lean:L114` | 仓内多款拼接逐字一致 |
 | 106 | 第 68 条第 1 款 | `Legislature.lean:L116` | `S017/Part001.lean:L115` (`i_107`) | 仓内逐字一致 |

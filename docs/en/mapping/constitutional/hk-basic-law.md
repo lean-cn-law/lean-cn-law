@@ -25,8 +25,8 @@ All seven proofs track the statutory text and reference the relevant NPCSC inter
    - Models both the broad literal reading (parent acquires category (1) or (2) status at any time) and the 1999-06-26 NPCSC interpretation reading (at least one parent must already satisfy (1) or (2) at the child's birth) as `.unverified` `Interpretation.Candidate` records, proving non-vacuous `Interpretation.DisagreeOn` on a concrete witness and universally characterizing their exact disagreement domain.
 2. **Art. 46 vs. Art. 53(2): Replacement Chief Executive Term-Length Divergence and Post-Amendment Institutional Boundary** (`art46_art53_replacement_term_divergence`, `art46_art53_exact_disagreement_domain`, `art46_art53_post_amendment_defers_to_amended_method`)
    - Tracks the final paragraph of the 2005-04-27 NPCSC interpretation by scoping the dual-candidate comparison (`literal full-5-year (60-month)` vs. `2005 NPCSC remainder-term`) to the pre-2007 unamended five-year Election Committee regime, proving non-vacuous `Interpretation.DisagreeOn` and its exact disagreement domain; once the selection method is amended post-2007 without an explicit amended-method term input, the old remainder rule returns `none` (pending review) without asserting that the amended method necessarily prescribes a different month count.
-3. **Art. 49 vs. Art. 50(2): Same-Event Joint Disposition and Single-Dissolution-Per-Term Signature Lock** (`art49And50JointDisposition`, `art49_art50_single_dissolution_cap_forces_signature`, `art49_art50_joint_cap_and_lawful_contrasts`)
-   - Wires Art. 50's dissolution legality directly into Art. 49 on a single shared event record: once the Chief Executive has exhausted the once-per-term LegCo dissolution cap and LegCo re-passes a returned bill by a 2/3 majority of all members, **for arbitrary Art. 50 invocation status** (claimed, unclaimed, or undetermined), joint post-repass compliance holds if and only if the Chief Executive signs and promulgates the bill within one calendar month, while preserving first lawful dissolution and timely-signature contrasts. Mandatory resignation if a newly elected LegCo after dissolution again re-passes the disputed bill by 2/3 and the CE still refuses to sign is governed separately by Art. 52(2).
+3. **Art. 49 vs. Art. 50(2): Same-Event Joint Disposition, Full Universal Binding, and Single-Dissolution-Per-Term Signature Lock** (`art49And50JointDisposition`, `art49_art50_single_dissolution_cap_forces_signature`, `art49_art50_joint_cap_and_lawful_contrasts`, `art49_art50_joint_full_tristate_spec`)
+   - Wires Art. 50's full dissolution legality (substantive grounds, failed consultation, prior Executive Council consultation, and once-per-term cap) directly into Art. 49 on a single shared event record: `art49_art50_joint_full_tristate_spec` universally proves both projections match the standalone outputs from raw fields and that for any repassed, unsigned, invoked-dissolution case, joint compliance equals the complete three-valued Art. 50 qualification (including `.undetermined`). Once the Chief Executive has exhausted the once-per-term LegCo dissolution cap and LegCo re-passes a returned bill by a 2/3 majority of all members, **for arbitrary Art. 50 invocation status** (claimed, unclaimed, or undetermined), joint post-repass compliance holds if and only if the Chief Executive signs and promulgates the bill within one calendar month, while preserving first lawful dissolution and timely-signature contrasts. Mandatory resignation if a newly elected LegCo after dissolution again re-passes the disputed bill by 2/3 and the CE still refuses to sign is governed separately by Art. 52(2).
 4. **Art. 11(2) vs. Art. 17(3): Scope Asymmetry Between General Non-Contravention and NPCSC Return Power** (`art11_art17_return_scope_asymmetry`)
    - Proves that a local law contravening a Basic Law provision solely within HKSAR autonomy violates Art. 11(2) yet falls outside Art. 17(3)'s NPCSC return power (which is textually restricted to Central-managed affairs and Central–HKSAR relations), reflecting constitutional division of review responsibilities.
 5. **Art. 61 vs. Art. 101(1): Cumulative 15-Year Residence Requirement for Principal Officials** (`art61_art101_principal_official_fifteen_year_asymmetry`)
@@ -107,11 +107,11 @@ Programmatic extraction across all 9 `.lean` files under `CnLaw/Semantics/Consti
 | 37 | Art. 21 p1 | `GeneralAndCentralRelations.lean:L862` | `S017/Part001.lean:L44` (`i_36`) | Verbatim exact (in-repo N) |
 | 38 | Art. 21 p2 | `GeneralAndCentralRelations.lean:L871` | `S017/Part001.lean:L45` (`i_37`) | Verbatim exact (in-repo N) |
 | 39 | Art. 22 p2 | `GeneralAndCentralRelations.lean:L907` | `S017/Part001.lean:L47` (`i_39`) | Verbatim exact (in-repo N) |
-| 40 | Art. 22 p1 | `GeneralAndCentralRelations.lean:L922` | `S017/Part001.lean:L46` (`i_38`) | Verbatim exact (in-repo N) |
-| 41 | Art. 22 p3 | `GeneralAndCentralRelations.lean:L925` | `S017/Part001.lean:L48` (`i_40`) | Verbatim exact (in-repo N) |
-| 42 | Art. 22 p4 | `GeneralAndCentralRelations.lean:L928` | `S017/Part001.lean:L49` (`i_41`) | Verbatim exact (in-repo N) |
-| 43 | Art. 22 p5 | `GeneralAndCentralRelations.lean:L931` | `S017/Part001.lean:L50` (`i_42`) | Verbatim exact (in-repo N) |
-| 44 | Art. 23 p1 | `GeneralAndCentralRelations.lean:L971` | `S017/Part001.lean:L51` (`i_43`) | Verbatim exact (in-repo N) |
+| 40 | Art. 22 p1 | `GeneralAndCentralRelations.lean:L921` | `S017/Part001.lean:L46` (`i_38`) | Verbatim exact (in-repo N) |
+| 41 | Art. 22 p3 | `GeneralAndCentralRelations.lean:L924` | `S017/Part001.lean:L48` (`i_40`) | Verbatim exact (in-repo N) |
+| 42 | Art. 22 p4 | `GeneralAndCentralRelations.lean:L927` | `S017/Part001.lean:L49` (`i_41`) | Verbatim exact (in-repo N) |
+| 43 | Art. 22 p5 | `GeneralAndCentralRelations.lean:L930` | `S017/Part001.lean:L50` (`i_42`) | Verbatim exact (in-repo N) |
+| 44 | Art. 23 p1 | `GeneralAndCentralRelations.lean:L1004` | `S017/Part001.lean:L51` (`i_43`) | Verbatim exact (in-repo N) |
 | 45 | Art. 24 p2 | `FundamentalRights.lean:L70` | `S017/Part001.lean:L53` (`i_45`) | Skeleton structured-field match + mirror `8cfb75cfc5` |
 | 46 | Art. 24 p1 | `FundamentalRights.lean:L94` | `S017/Part001.lean:L52` (`i_44`) | Verbatim exact (in-repo N) |
 | 47 | Art. 24 p3 | `FundamentalRights.lean:L97` | `S017/Part001.lean:L54` (`i_46`) | Verbatim exact (in-repo N) |
@@ -150,27 +150,27 @@ Programmatic extraction across all 9 `.lean` files under `CnLaw/Semantics/Consti
 | 80 | Art. 49 p1 | `ChiefExecutiveAndExecutive.lean:L284` | `S017/Part001.lean:L89` (`i_81`) | Punctuation/split-normalized exact (0 wording diff) |
 | 81 | Art. 50 p1 | `ChiefExecutiveAndExecutive.lean:L333` | `S017/Part001.lean:L90` (`i_82`) | Verbatim exact (in-repo N) |
 | 82 | Art. 50 p2 | `ChiefExecutiveAndExecutive.lean:L345` | `S017/Part001.lean:L90–L91` | Verbatim joined (in-repo N) |
-| 83 | Art. 51 p1 | `ChiefExecutiveAndExecutive.lean:L463` | `S017/Part001.lean:L92` | Verbatim joined (in-repo N) |
-| 84 | Art. 52 p1 | `ChiefExecutiveAndExecutive.lean:L490` | `S017/Part001.lean:L93` (`i_85`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
-| 85 | Art. 53 p1 | `ChiefExecutiveAndExecutive.lean:L546` | `S017/Part001.lean:L94` (`i_86`) | Verbatim exact (in-repo N) |
-| 86 | Art. 53 p2 | `ChiefExecutiveAndExecutive.lean:L581` | `S017/Part001.lean:L94–L95` | Verbatim joined (in-repo N) |
-| 87 | Art. 54 p1 | `ChiefExecutiveAndExecutive.lean:L719` | `S017/Part001.lean:L96` (`i_88`) | Verbatim exact (in-repo N) |
-| 88 | Art. 55 p1 | `ChiefExecutiveAndExecutive.lean:L745` | `S017/Part001.lean:L97–L99` | Verbatim joined (in-repo N) |
-| 89 | Art. 55 p2 | `ChiefExecutiveAndExecutive.lean:L754` | `S017/Part001.lean:L98` (`i_90`) | Verbatim exact (in-repo N) |
-| 90 | Art. 55 p3 | `ChiefExecutiveAndExecutive.lean:L757` | `S017/Part001.lean:L99` (`i_91`) | Verbatim exact (in-repo N) |
-| 91 | Art. 56 p2 | `ChiefExecutiveAndExecutive.lean:L788` | `S017/Part001.lean:L101` (`i_93`) | Verbatim exact (in-repo N) |
-| 92 | Art. 56 p1 | `ChiefExecutiveAndExecutive.lean:L799` | `S017/Part001.lean:L100` (`i_92`) | Verbatim exact (in-repo N) |
-| 93 | Art. 56 p3 | `ChiefExecutiveAndExecutive.lean:L801` | `S017/Part001.lean:L102` (`i_94`) | Verbatim exact (in-repo N) |
-| 94 | Art. 57 p1 | `ChiefExecutiveAndExecutive.lean:L826` | `S017/Part001.lean:L103` (`i_95`) | Verbatim exact (in-repo N) |
-| 95 | Art. 58 p1 | `ChiefExecutiveAndExecutive.lean:L849` | `S017/Part001.lean:L104` (`i_96`) | Verbatim exact (in-repo N) |
-| 96 | Art. 59 p1 | `ChiefExecutiveAndExecutive.lean:L873` | `S017/Part001.lean:L105` (`i_97`) | Verbatim exact (in-repo N) |
-| 97 | Art. 60 p2 | `ChiefExecutiveAndExecutive.lean:L896` | `S017/Part001.lean:L107` (`i_99`) | Verbatim exact (in-repo N) |
-| 98 | Art. 60 p1 | `ChiefExecutiveAndExecutive.lean:L904` | `S017/Part001.lean:L106` (`i_98`) | Verbatim exact (in-repo N) |
-| 99 | Art. 61 p1 | `ChiefExecutiveAndExecutive.lean:L929` | `S017/Part001.lean:L108` (`i_100`) | Verbatim exact (in-repo N) |
-| 100 | Art. 62 p1 | `ChiefExecutiveAndExecutive.lean:L955` | `S017/Part001.lean:L109` (`i_101`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
-| 101 | Art. 63 p1 | `ChiefExecutiveAndExecutive.lean:L1007` | `S017/Part001.lean:L110` (`i_102`) | Verbatim exact (in-repo N) |
-| 102 | Art. 64 p1 | `ChiefExecutiveAndExecutive.lean:L1032` | `S017/Part001.lean:L111` (`i_103`) | Verbatim exact (in-repo N) |
-| 103 | Art. 65 p1 | `ChiefExecutiveAndExecutive.lean:L1055` | `S017/Part001.lean:L112` (`i_104`) | Verbatim exact (in-repo N) |
+| 83 | Art. 51 p1 | `ChiefExecutiveAndExecutive.lean:L511` | `S017/Part001.lean:L92` | Verbatim joined (in-repo N) |
+| 84 | Art. 52 p1 | `ChiefExecutiveAndExecutive.lean:L538` | `S017/Part001.lean:L93` (`i_85`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
+| 85 | Art. 53 p1 | `ChiefExecutiveAndExecutive.lean:L594` | `S017/Part001.lean:L94` (`i_86`) | Verbatim exact (in-repo N) |
+| 86 | Art. 53 p2 | `ChiefExecutiveAndExecutive.lean:L629` | `S017/Part001.lean:L94–L95` | Verbatim joined (in-repo N) |
+| 87 | Art. 54 p1 | `ChiefExecutiveAndExecutive.lean:L767` | `S017/Part001.lean:L96` (`i_88`) | Verbatim exact (in-repo N) |
+| 88 | Art. 55 p1 | `ChiefExecutiveAndExecutive.lean:L793` | `S017/Part001.lean:L97–L99` | Verbatim joined (in-repo N) |
+| 89 | Art. 55 p2 | `ChiefExecutiveAndExecutive.lean:L802` | `S017/Part001.lean:L98` (`i_90`) | Verbatim exact (in-repo N) |
+| 90 | Art. 55 p3 | `ChiefExecutiveAndExecutive.lean:L805` | `S017/Part001.lean:L99` (`i_91`) | Verbatim exact (in-repo N) |
+| 91 | Art. 56 p2 | `ChiefExecutiveAndExecutive.lean:L836` | `S017/Part001.lean:L101` (`i_93`) | Verbatim exact (in-repo N) |
+| 92 | Art. 56 p1 | `ChiefExecutiveAndExecutive.lean:L847` | `S017/Part001.lean:L100` (`i_92`) | Verbatim exact (in-repo N) |
+| 93 | Art. 56 p3 | `ChiefExecutiveAndExecutive.lean:L849` | `S017/Part001.lean:L102` (`i_94`) | Verbatim exact (in-repo N) |
+| 94 | Art. 57 p1 | `ChiefExecutiveAndExecutive.lean:L874` | `S017/Part001.lean:L103` (`i_95`) | Verbatim exact (in-repo N) |
+| 95 | Art. 58 p1 | `ChiefExecutiveAndExecutive.lean:L897` | `S017/Part001.lean:L104` (`i_96`) | Verbatim exact (in-repo N) |
+| 96 | Art. 59 p1 | `ChiefExecutiveAndExecutive.lean:L921` | `S017/Part001.lean:L105` (`i_97`) | Verbatim exact (in-repo N) |
+| 97 | Art. 60 p2 | `ChiefExecutiveAndExecutive.lean:L944` | `S017/Part001.lean:L107` (`i_99`) | Verbatim exact (in-repo N) |
+| 98 | Art. 60 p1 | `ChiefExecutiveAndExecutive.lean:L952` | `S017/Part001.lean:L106` (`i_98`) | Verbatim exact (in-repo N) |
+| 99 | Art. 61 p1 | `ChiefExecutiveAndExecutive.lean:L977` | `S017/Part001.lean:L108` (`i_100`) | Verbatim exact (in-repo N) |
+| 100 | Art. 62 p1 | `ChiefExecutiveAndExecutive.lean:L1003` | `S017/Part001.lean:L109` (`i_101`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
+| 101 | Art. 63 p1 | `ChiefExecutiveAndExecutive.lean:L1055` | `S017/Part001.lean:L110` (`i_102`) | Verbatim exact (in-repo N) |
+| 102 | Art. 64 p1 | `ChiefExecutiveAndExecutive.lean:L1080` | `S017/Part001.lean:L111` (`i_103`) | Verbatim exact (in-repo N) |
+| 103 | Art. 65 p1 | `ChiefExecutiveAndExecutive.lean:L1103` | `S017/Part001.lean:L112` (`i_104`) | Verbatim exact (in-repo N) |
 | 104 | Art. 66 p1 | `Legislature.lean:L64` | `S017/Part001.lean:L113` (`i_105`) | Verbatim exact (in-repo N) |
 | 105 | Art. 67 p1 | `Legislature.lean:L89` | `S017/Part001.lean:L114` | Verbatim joined (in-repo N) |
 | 106 | Art. 68 p1 | `Legislature.lean:L116` | `S017/Part001.lean:L115` (`i_107`) | Verbatim exact (in-repo N) |

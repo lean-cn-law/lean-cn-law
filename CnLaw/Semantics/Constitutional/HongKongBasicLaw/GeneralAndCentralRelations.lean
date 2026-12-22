@@ -880,7 +880,7 @@ theorem art21_requires_hk_resident_chinese_citizen (f : Art21Facts)
     (art21NpcParticipation.expected f).validHkNpcDeputy = .negated := by
   simp [art21NpcParticipation, LegalModel.literal, hnoncit, fs_and_negated, fs_negated_and]
 
-/-- 第 22 条：中央各部门与省区市不干预、在港设机构双批、存量及拟设机构持续守法、内地赴港审批及北京办事机构要件。 -/
+/-- 第 22 条：中央各部门与省区市不干预、拟设在港机构双批、已在港设立机构持续守法、内地赴港审批及北京办事机构要件。 -/
 @[legal_model] structure Art22Facts where
   centralDeptOrProvinceInterferes : FactStatus
   wantsOfficeInHk : FactStatus
@@ -906,13 +906,12 @@ theorem art21_requires_hk_resident_chinese_citizen (f : Art21Facts)
   LegalModel.literal
     (.inEdition ⟨"cn_02_017", "1997-07-01"⟩ (.ordinary 22) "2"
       "中央各部门、各省、自治区、直辖市如需在香港特别行政区设立机构，须征得香港特别行政区政府同意并经中央人民政府批准。")
-    "中央各部门及各省区市不得干预特区自行管理事务；拟在港设立机构须同时征得特区政府同意并经中央人民政府批准；一切已在港设立或拟设立的机构及其人员均须持续遵守香港法律（独立于当前是否拟新设机构）；中国其他地区人员赴港须办批准手续，定居人数须由中央主管部门征求特区政府意见后确定。"
-    "第2款设立双批与第3款存量及拟设机构人员持续守法分别独立判定；1999年全国人大常委会解释明确第22条第4款适用于香港永久性居民在内地所生的中国籍子女；第5款另赋予香港特区在北京设立办事机构的权利。"
+    "中央各部门及各省区市不得干预特区自行管理事务；拟在港设立机构须同时征得特区政府同意并经中央人民政府批准；已在港设立的一切机构及其人员须持续遵守香港法律（仅由实际已设机构触发，不将尚处于拟设审批阶段的机构提前纳入持续守法判定）；中国其他地区人员赴港须办批准手续，定居人数须由中央主管部门征求特区政府意见后确定。"
+    "第2款拟设机构双批与第3款已在港设立机构人员持续守法分别独立判定；1999年全国人大常委会解释明确第22条第4款适用于香港永久性居民在内地所生的中国籍子女；第5款另赋予香港特区在北京设立办事机构的权利。"
     (fun f =>
       let setupOk := f.wantsOfficeInHk.not.or
         (f.hksarGovConsentedOffice.and f.cpgApprovedOffice)
-      let lawOk := (f.hasEstablishedOfficeInHk.or f.wantsOfficeInHk).not.or
-        f.officeAndPersonnelObeyHkLaw
+      let lawOk := f.hasEstablishedOfficeInHk.not.or f.officeAndPersonnelObeyHkLaw
       let officeOk := setupOk.and lawOk
       let settleGate := f.isSettlementEntry.not.or f.quotaSetByCpgAfterConsultingHksar
       let entryOk := f.mainlandPersonEnteringHk.not.or (f.entryApprovalObtained.and settleGate)
@@ -935,13 +934,16 @@ theorem art21_requires_hk_resident_chinese_citizen (f : Art21Facts)
 
 theorem art22_hk_office_requires_both_consent_and_approval (f : Art22Facts)
     (hwants : f.wantsOfficeInHk = .established) :
-    (art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupAndComplianceOk = .established ↔
+    ((art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupApprovalOk = .established ↔
+      f.hksarGovConsentedOffice = .established ∧
+      f.cpgApprovedOffice = .established) ∧
+    ((art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupAndComplianceOk = .established ↔
       f.hksarGovConsentedOffice = .established ∧
       f.cpgApprovedOffice = .established ∧
-      f.officeAndPersonnelObeyHkLaw = .established := by
+      (f.hasEstablishedOfficeInHk = .negated ∨ f.officeAndPersonnelObeyHkLaw = .established)) := by
   simp [art22CentralDepartmentsAndEntry, LegalModel.literal, hwants,
-    FactStatus.not, fs_negated_or, fs_or_established, FactStatus.and_eq_established_iff,
-    and_assoc]
+    fs_or_eq_established_iff, fs_not_eq_established_iff,
+    FactStatus.and_eq_established_iff, and_assoc]
 
 /-- 第 22 条第 3 款存量机构独立守法定理：
 即使当前不拟新设机构（`wantsOfficeInHk = .negated`），只要存在已在港设立的存量机构（`hasEstablishedOfficeInHk = .established`），
@@ -954,6 +956,37 @@ theorem art22_existing_office_must_obey_hk_law_independently (f : Art22Facts)
     (art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupAndComplianceOk = f.officeAndPersonnelObeyHkLaw := by
   simp [art22CentralDepartmentsAndEntry, LegalModel.literal, hnowant, hexist,
     FactStatus.not, fs_established_or, fs_negated_or, FactStatus.established_and]
+
+/-- 第 22 条拟设阶段与存量机构对照回归：
+1. 拟设且尚无存量机构、双批齐备、未来人员守法未定时，设立审批、守法项与综合项均为 `.established`；
+2. 拟设缺批准时设立审批与综合项为 `.negated`；
+3. 不拟新设但已有存量机构违法时守法项与综合项为 `.negated`，存量机构守法未明时守法项与综合项保持 `.undetermined`。 -/
+example :
+    let proposedOnly := art22CentralDepartmentsAndEntry.expected
+      ⟨.negated, .established, .negated, .established, .established, .undetermined,
+       .negated, .negated, .negated, .negated⟩
+    let proposedMissingApproval := art22CentralDepartmentsAndEntry.expected
+      ⟨.negated, .established, .negated, .established, .negated, .undetermined,
+       .negated, .negated, .negated, .negated⟩
+    let existingViolating := art22CentralDepartmentsAndEntry.expected
+      ⟨.negated, .negated, .established, .negated, .negated, .negated,
+       .negated, .negated, .negated, .negated⟩
+    let existingUnknown := art22CentralDepartmentsAndEntry.expected
+      ⟨.negated, .negated, .established, .negated, .negated, .undetermined,
+       .negated, .negated, .negated, .negated⟩
+    (proposedOnly.hkOfficeSetupApprovalOk = .established ∧
+     proposedOnly.hkOfficeLawComplianceOk = .established ∧
+     proposedOnly.hkOfficeSetupAndComplianceOk = .established) ∧
+    (proposedMissingApproval.hkOfficeSetupApprovalOk = .negated ∧
+     proposedMissingApproval.hkOfficeLawComplianceOk = .established ∧
+     proposedMissingApproval.hkOfficeSetupAndComplianceOk = .negated) ∧
+    (existingViolating.hkOfficeSetupApprovalOk = .established ∧
+     existingViolating.hkOfficeLawComplianceOk = .negated ∧
+     existingViolating.hkOfficeSetupAndComplianceOk = .negated) ∧
+    (existingUnknown.hkOfficeSetupApprovalOk = .established ∧
+     existingUnknown.hkOfficeLawComplianceOk = .undetermined ∧
+     existingUnknown.hkOfficeSetupAndComplianceOk = .undetermined) := by
+  decide
 
 /-- 第 23 条明列的香港特别行政区应自行立法禁止的七类行为。 -/
 @[legal_model, legal_non_action] inductive Art23ProhibitedAct where
@@ -1379,10 +1412,10 @@ theorem art22_full_tristate_spec (f : Art22Facts) :
       f.wantsOfficeInHk = .established ∧
         (f.hksarGovConsentedOffice = .negated ∨ f.cpgApprovedOffice = .negated)) ∧
     ((art22CentralDepartmentsAndEntry.expected f).hkOfficeLawComplianceOk = .established ↔
-      (f.hasEstablishedOfficeInHk = .negated ∧ f.wantsOfficeInHk = .negated) ∨
+      f.hasEstablishedOfficeInHk = .negated ∨
         f.officeAndPersonnelObeyHkLaw = .established) ∧
     ((art22CentralDepartmentsAndEntry.expected f).hkOfficeLawComplianceOk = .negated ↔
-      (f.hasEstablishedOfficeInHk = .established ∨ f.wantsOfficeInHk = .established) ∧
+      f.hasEstablishedOfficeInHk = .established ∧
         f.officeAndPersonnelObeyHkLaw = .negated) ∧
     ((art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupAndComplianceOk =
       (art22CentralDepartmentsAndEntry.expected f).hkOfficeSetupApprovalOk.and
