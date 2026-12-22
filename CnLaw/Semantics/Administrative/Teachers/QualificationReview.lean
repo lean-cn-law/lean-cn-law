@@ -236,7 +236,7 @@ theorem result_despite_omitted_students :
     [.art10p1System]
 
 @[legal_model] def art10p1Mapping : LegalModel.EnumerationMapping art10p1Model :=
-  art10p1Model.mapSingle "国家实行教师资格制度"
+  art10p1Model.mapSingleExplicit "国家实行教师资格制度" [.art10p1System]
 
 @[norm_projection] def art10p1Projection : LegalModel.EnumerationProjection art10p1Model :=
   art10p1Mapping.statement .other "国家"
@@ -249,8 +249,9 @@ theorem result_despite_omitted_students :
     [.art10p2Qualification]
 
 @[legal_model] def art10p2Mapping : LegalModel.EnumerationMapping art10p2Model :=
-  art10p2Model.mapSingle
+  art10p2Model.mapSingleExplicit
     "中国公民凡遵守宪法和法律，热爱教育事业，具有良好的思想品德，具备本法规定的学历或者经国家教师资格考试合格，有教育教学能力，经认定合格的，可以取得教师资格"
+    [.art10p2Qualification]
 
 @[norm_projection] def art10p2Projection : LegalModel.EnumerationProjection art10p2Model :=
   art10p2Mapping.statement .permission "中国公民"
@@ -268,8 +269,9 @@ theorem result_despite_omitted_students :
     [.art14p1NoAcquire]
 
 @[legal_model] def art14p1NoAcquireMapping : LegalModel.EnumerationMapping art14p1NoAcquireModel :=
-  art14p1NoAcquireModel.mapSingle
+  art14p1NoAcquireModel.mapSingleExplicit
     "受到剥夺政治权利或者故意犯罪受到有期徒刑以上刑事处罚的，不能取得教师资格"
+    [.art14p1NoAcquire]
 
 @[norm_projection] def art14p1NoAcquireProjection :
     LegalModel.EnumerationProjection art14p1NoAcquireModel :=
@@ -287,7 +289,7 @@ theorem result_despite_omitted_students :
     [.art14p1LoseQualification]
 
 @[legal_model] def art14p1LoseMapping : LegalModel.EnumerationMapping art14p1LoseModel :=
-  art14p1LoseModel.mapSingle "已经取得教师资格的，丧失教师资格"
+  art14p1LoseModel.mapSingleExplicit "已经取得教师资格的，丧失教师资格" [.art14p1LoseQualification]
 
 @[norm_projection] def art14p1LoseProjection :
     LegalModel.EnumerationProjection art14p1LoseModel :=
@@ -304,7 +306,7 @@ theorem result_despite_omitted_students :
     [.art17p1GradualAppointment]
 
 @[legal_model] def art17p1GradualMapping : LegalModel.EnumerationMapping art17p1GradualModel :=
-  art17p1GradualModel.mapSingle "学校和其他教育机构应当逐步实行教师聘任制"
+  art17p1GradualModel.mapSingleExplicit "学校和其他教育机构应当逐步实行教师聘任制" [.art17p1GradualAppointment]
 
 @[norm_projection] def art17p1GradualProjection :
     LegalModel.EnumerationProjection art17p1GradualModel :=
@@ -321,8 +323,9 @@ theorem result_despite_omitted_students :
     [.art17p1AppointmentContract]
 
 @[legal_model] def art17p1ContractMapping : LegalModel.EnumerationMapping art17p1ContractModel :=
-  art17p1ContractModel.mapSingle
+  art17p1ContractModel.mapSingleExplicit
     "教师的聘任应当遵循双方地位平等的原则，由学校和教师签订聘任合同，明确规定双方的权利、义务和责任"
+    [.art17p1AppointmentContract]
 
 @[norm_projection] def art17p1ContractProjection :
     LegalModel.EnumerationProjection art17p1ContractModel :=
@@ -339,7 +342,7 @@ theorem result_despite_omitted_students :
     [.art17p2ImplementationRules]
 
 @[legal_model] def art17p2Mapping : LegalModel.EnumerationMapping art17p2Model :=
-  art17p2Model.mapSingle "实施教师聘任制的步骤、办法由国务院教育行政部门规定"
+  art17p2Model.mapSingleExplicit "实施教师聘任制的步骤、办法由国务院教育行政部门规定" [.art17p2ImplementationRules]
 
 @[norm_projection] def art17p2Projection : LegalModel.EnumerationProjection art17p2Model :=
   art17p2Mapping.statement .authority "国务院教育行政部门"
@@ -353,8 +356,9 @@ theorem result_despite_omitted_students :
     [.art22p1AssessmentDuty]
 
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Model :=
-  art22p1Model.mapSingle
+  art22p1Model.mapSingleExplicit
     "学校或者其他教育机构应当对教师的政治思想、业务水平、工作态度和工作成绩进行考核"
+    [.art22p1AssessmentDuty]
 
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Model :=
   art22p1Mapping.statement .duty "学校或者其他教育机构"
@@ -370,7 +374,7 @@ theorem result_despite_omitted_students :
     [.art22p2GuidanceSupervision]
 
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Model :=
-  art22p2Model.mapSingle "教育行政部门对教师的考核工作进行指导、监督"
+  art22p2Model.mapSingleExplicit "教育行政部门对教师的考核工作进行指导、监督" [.art22p2GuidanceSupervision]
 
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Model :=
   art22p2Mapping.statement .authority "教育行政部门"
@@ -384,7 +388,7 @@ theorem result_despite_omitted_students :
     [.art23p1AssessmentStandards]
 
 @[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
-  art23p1Model.mapSingle "考核应当客观、公正、准确，充分听取教师本人、其他教师以及学生的意见"
+  art23p1Model.mapSingleExplicit "考核应当客观、公正、准确，充分听取教师本人、其他教师以及学生的意见" [.art23p1AssessmentStandards]
 
 @[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
   art23p1Mapping.statement .duty "考核实施者"
@@ -396,7 +400,7 @@ theorem result_despite_omitted_students :
     [.art24p1ResultBasis]
 
 @[legal_model] def art24p1Mapping : LegalModel.EnumerationMapping art24p1Model :=
-  art24p1Model.mapSingle "教师考核结果是受聘任教、晋升工资、实施奖惩的依据"
+  art24p1Model.mapSingleExplicit "教师考核结果是受聘任教、晋升工资、实施奖惩的依据" [.art24p1ResultBasis]
 
 @[norm_projection] def art24p1Projection : LegalModel.EnumerationProjection art24p1Model :=
   art24p1Mapping.statement .other "教师考核结果"

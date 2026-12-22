@@ -297,7 +297,8 @@ example : checkProposal.expected .undetermined 50000000 10000000 none = .establi
     [.art14p1r0]
 
 @[legal_model] def nvart14p1r0Mapping : LegalModel.EnumerationMapping nvart14p1r0Model :=
-  nvart14p1r0Model.mapSingle "金融机构和特定非金融机构对国家反恐怖主义工作领导机构的办事机构公告的恐怖活动组织和人员的资金或者其他资产，应当立即予以冻结，并按照规定及时向国务院公安部门、国家安全部门和反洗钱行政主管部门报告"
+  nvart14p1r0Model.mapSingleExplicit "金融机构和特定非金融机构对国家反恐怖主义工作领导机构的办事机构公告的恐怖活动组织和人员的资金或者其他资产，应当立即予以冻结，并按照规定及时向国务院公安部门、国家安全部门和反洗钱行政主管部门报告"
+  [.art14p1r0]
 
 @[norm_projection] def nvart14p1r0Projection : LegalModel.EnumerationProjection nvart14p1r0Model :=
   nvart14p1r0Mapping.statement .duty "金融机构和特定非金融机构"
@@ -313,7 +314,7 @@ example : checkProposal.expected .undetermined 50000000 10000000 none = .establi
     [.art15p2r0]
 
 @[legal_model] def nvart15p2r0Mapping : LegalModel.EnumerationMapping nvart15p2r0Model :=
-  nvart15p2r0Model.mapSingle "国家反恐怖主义工作领导机构作出撤销认定的决定的，由国家反恐怖主义工作领导机构的办事机构予以公告"
+  nvart15p2r0Model.mapSingleExplicit "国家反恐怖主义工作领导机构作出撤销认定的决定的，由国家反恐怖主义工作领导机构的办事机构予以公告" [.art15p2r0]
 
 @[norm_projection] def nvart15p2r0Projection : LegalModel.EnumerationProjection nvart15p2r0Model :=
   nvart15p2r0Mapping.statement .procedure "国家反恐怖主义工作领导机构的办事机构"
@@ -327,7 +328,7 @@ example : checkProposal.expected .undetermined 50000000 10000000 none = .establi
     [.art15p2r1]
 
 @[legal_model] def nvart15p2r1Mapping : LegalModel.EnumerationMapping nvart15p2r1Model :=
-  nvart15p2r1Model.mapSingle "资金、资产已被冻结的，应当解除冻结"
+  nvart15p2r1Model.mapSingleExplicit "资金、资产已被冻结的，应当解除冻结" [.art15p2r1]
 
 @[norm_projection] def nvart15p2r1Projection : LegalModel.EnumerationProjection nvart15p2r1Model :=
   nvart15p2r1Mapping.statement .duty "国家反恐怖主义工作领导机构的办事机构"
@@ -342,7 +343,8 @@ example : checkProposal.expected .undetermined 50000000 10000000 none = .establi
     [.art83p1r0]
 
 @[legal_model] def nvart83p1r0Mapping : LegalModel.EnumerationMapping nvart83p1r0Model :=
-  nvart83p1r0Model.mapSingle "金融机构和特定非金融机构对国家反恐怖主义工作领导机构的办事机构公告的恐怖活动组织及恐怖活动人员的资金或者其他资产，未立即予以冻结的，由公安机关处二十万元以上五十万元以下罚款，并对直接负责的董事、高级管理人员和其他直接责任人员处十万元以下罚款；情节严重的，处五十万元以上罚款，并对直接负责的董事、高级管理人员和其他直接责任人员，处十万元以上五十万元以下罚款，可以并处五日以上十五日以下拘留"
+  nvart83p1r0Model.mapSingleExplicit "金融机构和特定非金融机构对国家反恐怖主义工作领导机构的办事机构公告的恐怖活动组织及恐怖活动人员的资金或者其他资产，未立即予以冻结的，由公安机关处二十万元以上五十万元以下罚款，并对直接负责的董事、高级管理人员和其他直接责任人员处十万元以下罚款；情节严重的，处五十万元以上罚款，并对直接负责的董事、高级管理人员和其他直接责任人员，处十万元以上五十万元以下罚款，可以并处五日以上十五日以下拘留"
+  [.art83p1r0]
 
 @[norm_projection] def nvart83p1r0Projection : LegalModel.EnumerationProjection nvart83p1r0Model :=
   nvart83p1r0Mapping.statement .penalty "金融机构和特定非金融机构"
@@ -358,7 +360,7 @@ example : checkProposal.expected .undetermined 50000000 10000000 none = .establi
     [.art95p1r0]
 
 @[legal_model] def nvart95p1r0Mapping : LegalModel.EnumerationMapping nvart95p1r0Model :=
-  nvart95p1r0Model.mapSingle "对依照本法规定查封、扣押、冻结、扣留、收缴的物品、资金等，经审查发现与恐怖主义无关的，应当及时解除有关措施，予以退还"
+  nvart95p1r0Model.mapSingleExplicit "对依照本法规定查封、扣押、冻结、扣留、收缴的物品、资金等，经审查发现与恐怖主义无关的，应当及时解除有关措施，予以退还" [.art95p1r0]
 
 @[norm_projection] def nvart95p1r0Projection : LegalModel.EnumerationProjection nvart95p1r0Model :=
   nvart95p1r0Mapping.statement .duty "有关部门"

@@ -204,7 +204,7 @@ example :
     [.art7p1r0]
 
 @[legal_model] def nvart7p1r0Mapping : LegalModel.EnumerationMapping nvart7p1r0Model :=
-  nvart7p1r0Model.mapSingle "有关人民政府和部门应当及时向社会公布突发事件相关信息和有关突发事件应对的决定、命令、措施等信息"
+  nvart7p1r0Model.mapSingleExplicit "有关人民政府和部门应当及时向社会公布突发事件相关信息和有关突发事件应对的决定、命令、措施等信息" [.art7p1r0]
 
 @[norm_projection] def nvart7p1r0Projection : LegalModel.EnumerationProjection nvart7p1r0Model :=
   nvart7p1r0Mapping.statement .duty "有关人民政府和部门"
@@ -218,7 +218,7 @@ example :
     [.art7p2r0]
 
 @[legal_model] def nvart7p2r0Mapping : LegalModel.EnumerationMapping nvart7p2r0Model :=
-  nvart7p2r0Model.mapSingle "任何单位和个人不得编造、故意传播有关突发事件的虚假信息"
+  nvart7p2r0Model.mapSingleExplicit "任何单位和个人不得编造、故意传播有关突发事件的虚假信息" [.art7p2r0]
 
 @[norm_projection] def nvart7p2r0Projection : LegalModel.EnumerationProjection nvart7p2r0Model :=
   nvart7p2r0Mapping.statement .prohibition "任何单位和个人"
@@ -231,7 +231,7 @@ example :
     [.art7p2r1]
 
 @[legal_model] def nvart7p2r1Mapping : LegalModel.EnumerationMapping nvart7p2r1Model :=
-  nvart7p2r1Model.mapSingle "有关人民政府和部门发现影响或者可能影响社会稳定、扰乱社会和经济管理秩序的虚假或者不完整信息的，应当及时发布准确的信息予以澄清"
+  nvart7p2r1Model.mapSingleExplicit "有关人民政府和部门发现影响或者可能影响社会稳定、扰乱社会和经济管理秩序的虚假或者不完整信息的，应当及时发布准确的信息予以澄清" [.art7p2r1]
 
 @[norm_projection] def nvart7p2r1Projection : LegalModel.EnumerationProjection nvart7p2r1Model :=
   nvart7p2r1Mapping.statement .duty "有关人民政府和部门"
@@ -246,7 +246,7 @@ example :
     [.art7p1TruncSeg0]
 
 @[legal_model] def nvart7p1TruncSeg0Mapping : LegalModel.EnumerationMapping nvart7p1TruncSeg0Model :=
-  nvart7p1TruncSeg0Model.mapSingle "国家建立健全突发事件信息发布制度"
+  nvart7p1TruncSeg0Model.mapSingleExplicit "国家建立健全突发事件信息发布制度" [.art7p1TruncSeg0]
 
 -- 第 97 条
 @[legal_model] def nvart97p1r0Model : LegalModel (List EmergencyFalseInfoNormClause) :=
@@ -256,7 +256,8 @@ example :
     [.art97p1r0]
 
 @[legal_model] def nvart97p1r0Mapping : LegalModel.EnumerationMapping nvart97p1r0Model :=
-  nvart97p1r0Model.mapSingle "违反本法规定，编造并传播有关突发事件的虚假信息，或者明知是有关突发事件的虚假信息而进行传播的，责令改正，给予警告；造成严重后果的，依法暂停其业务活动或者吊销其许可证件；负有直接责任的人员是公职人员的，还应当依法给予处分"
+  nvart97p1r0Model.mapSingleExplicit "违反本法规定，编造并传播有关突发事件的虚假信息，或者明知是有关突发事件的虚假信息而进行传播的，责令改正，给予警告；造成严重后果的，依法暂停其业务活动或者吊销其许可证件；负有直接责任的人员是公职人员的，还应当依法给予处分"
+  [.art97p1r0]
 
 @[norm_projection] def nvart97p1r0Projection : LegalModel.EnumerationProjection nvart97p1r0Model :=
   nvart97p1r0Mapping.statement .penalty "违反本法规定编造并传播虚假信息或明知虚假信息而传播的单位或个人"

@@ -1075,7 +1075,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art68p1r0]
 
 @[legal_model] def nvart68p1r0Mapping : LegalModel.EnumerationMapping nvart68p1r0Model :=
-  nvart68p1r0Model.mapSingle "期货经营机构不得违反规定为其股东、实际控制人或者股东、实际控制人的关联人提供融资或者担保，不得违反规定对外担保"
+  nvart68p1r0Model.mapSingleExplicit "期货经营机构不得违反规定为其股东、实际控制人或者股东、实际控制人的关联人提供融资或者担保，不得违反规定对外担保" [.art68p1r0]
 
 @[norm_projection] def nvart68p1r0Projection : LegalModel.EnumerationProjection nvart68p1r0Model :=
   nvart68p1r0Mapping.statement .prohibition "期货经营机构"
@@ -1089,7 +1089,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art69p1r0]
 
 @[legal_model] def nvart69p1r0Mapping : LegalModel.EnumerationMapping nvart69p1r0Model :=
-  nvart69p1r0Model.mapSingle "期货经营机构从事期货业务的人员应当正直诚实、品行良好，具备从事期货业务所需的专业能力"
+  nvart69p1r0Model.mapSingleExplicit "期货经营机构从事期货业务的人员应当正直诚实、品行良好，具备从事期货业务所需的专业能力" [.art69p1r0]
 
 @[norm_projection] def nvart69p1r0Projection : LegalModel.EnumerationProjection nvart69p1r0Model :=
   nvart69p1r0Mapping.statement .duty "期货经营机构从事期货业务的人员"
@@ -1102,7 +1102,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art69p2r0]
 
 @[legal_model] def nvart69p2r0Mapping : LegalModel.EnumerationMapping nvart69p2r0Model :=
-  nvart69p2r0Model.mapSingle "期货经营机构从事期货业务的人员不得私下接受客户委托从事期货交易"
+  nvart69p2r0Model.mapSingleExplicit "期货经营机构从事期货业务的人员不得私下接受客户委托从事期货交易" [.art69p2r0]
 
 @[norm_projection] def nvart69p2r0Projection : LegalModel.EnumerationProjection nvart69p2r0Model :=
   nvart69p2r0Mapping.statement .prohibition "期货经营机构从事期货业务的人员"
@@ -1115,7 +1115,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art69p3r0]
 
 @[legal_model] def nvart69p3r0Mapping : LegalModel.EnumerationMapping nvart69p3r0Model :=
-  nvart69p3r0Model.mapSingle "期货经营机构从事期货业务的人员在从事期货业务活动中，执行所属的期货经营机构的指令或者利用职务违反期货交易规则的，由所属的期货经营机构承担全部责任"
+  nvart69p3r0Model.mapSingleExplicit "期货经营机构从事期货业务的人员在从事期货业务活动中，执行所属的期货经营机构的指令或者利用职务违反期货交易规则的，由所属的期货经营机构承担全部责任"
+  [.art69p3r0]
 
 @[norm_projection] def nvart69p3r0Projection : LegalModel.EnumerationProjection nvart69p3r0Model :=
   nvart69p3r0Mapping.statement .other "所属的期货经营机构"
@@ -1130,7 +1131,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art70p1r0]
 
 @[legal_model] def nvart70p1r0Mapping : LegalModel.EnumerationMapping nvart70p1r0Model :=
-  nvart70p1r0Model.mapSingle "国务院期货监督管理机构应当制定期货经营机构持续性经营规则，对期货经营机构及其分支机构的经营条件、风险管理、内部控制、保证金存管、合规管理、风险监管指标、关联交易等方面作出规定"
+  nvart70p1r0Model.mapSingleExplicit "国务院期货监督管理机构应当制定期货经营机构持续性经营规则，对期货经营机构及其分支机构的经营条件、风险管理、内部控制、保证金存管、合规管理、风险监管指标、关联交易等方面作出规定"
+  [.art70p1r0]
 
 @[norm_projection] def nvart70p1r0Projection : LegalModel.EnumerationProjection nvart70p1r0Model :=
   nvart70p1r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1143,7 +1145,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art70p1r1]
 
 @[legal_model] def nvart70p1r1Mapping : LegalModel.EnumerationMapping nvart70p1r1Model :=
-  nvart70p1r1Model.mapSingle "期货经营机构应当符合持续性经营规则"
+  nvart70p1r1Model.mapSingleExplicit "期货经营机构应当符合持续性经营规则" [.art70p1r1]
 
 @[norm_projection] def nvart70p1r1Projection : LegalModel.EnumerationProjection nvart70p1r1Model :=
   nvart70p1r1Mapping.statement .duty "期货经营机构"
@@ -1157,7 +1159,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art71p1r0]
 
 @[legal_model] def nvart71p1r0Mapping : LegalModel.EnumerationMapping nvart71p1r0Model :=
-  nvart71p1r0Model.mapSingle "期货经营机构应当按照规定向国务院期货监督管理机构报送业务、财务等经营管理信息和资料"
+  nvart71p1r0Model.mapSingleExplicit "期货经营机构应当按照规定向国务院期货监督管理机构报送业务、财务等经营管理信息和资料" [.art71p1r0]
 
 @[norm_projection] def nvart71p1r0Projection : LegalModel.EnumerationProjection nvart71p1r0Model :=
   nvart71p1r0Mapping.statement .duty "期货经营机构"
@@ -1170,7 +1172,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art71p1r1]
 
 @[legal_model] def nvart71p1r1Mapping : LegalModel.EnumerationMapping nvart71p1r1Model :=
-  nvart71p1r1Model.mapSingle "国务院期货监督管理机构有权要求期货经营机构及其主要股东、实际控制人、其他关联人在指定的期限内提供有关信息、资料"
+  nvart71p1r1Model.mapSingleExplicit "国务院期货监督管理机构有权要求期货经营机构及其主要股东、实际控制人、其他关联人在指定的期限内提供有关信息、资料" [.art71p1r1]
 
 @[norm_projection] def nvart71p1r1Projection : LegalModel.EnumerationProjection nvart71p1r1Model :=
   nvart71p1r1Mapping.statement .authority "国务院期货监督管理机构"
@@ -1184,7 +1186,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art71p2r0]
 
 @[legal_model] def nvart71p2r0Mapping : LegalModel.EnumerationMapping nvart71p2r0Model :=
-  nvart71p2r0Model.mapSingle "期货经营机构及其主要股东、实际控制人或者其他关联人向国务院期货监督管理机构报送或者提供的信息、资料，应当真实、准确、完整"
+  nvart71p2r0Model.mapSingleExplicit "期货经营机构及其主要股东、实际控制人或者其他关联人向国务院期货监督管理机构报送或者提供的信息、资料，应当真实、准确、完整" [.art71p2r0]
 
 @[norm_projection] def nvart71p2r0Projection : LegalModel.EnumerationProjection nvart71p2r0Model :=
   nvart71p2r0Mapping.statement .duty "期货经营机构及其主要股东、实际控制人或者其他关联人"
@@ -1198,7 +1200,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art72p1r0]
 
 @[legal_model] def nvart72p1r0Mapping : LegalModel.EnumerationMapping nvart72p1r0Model :=
-  nvart72p1r0Model.mapSingle "期货经营机构涉及重大诉讼、仲裁，股权被冻结或者用于担保，以及发生其他重大事件时，应当自该事件发生之日起五日内向国务院期货监督管理机构提交书面报告"
+  nvart72p1r0Model.mapSingleExplicit "期货经营机构涉及重大诉讼、仲裁，股权被冻结或者用于担保，以及发生其他重大事件时，应当自该事件发生之日起五日内向国务院期货监督管理机构提交书面报告"
+  [.art72p1r0]
 
 @[norm_projection] def nvart72p1r0Projection : LegalModel.EnumerationProjection nvart72p1r0Model :=
   nvart72p1r0Mapping.statement .duty "期货经营机构"
@@ -1214,7 +1217,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art72p2r0]
 
 @[legal_model] def nvart72p2r0Mapping : LegalModel.EnumerationMapping nvart72p2r0Model :=
-  nvart72p2r0Model.mapSingle "期货经营机构的控股股东或者实际控制人应当配合期货经营机构履行前款规定的义务"
+  nvart72p2r0Model.mapSingleExplicit "期货经营机构的控股股东或者实际控制人应当配合期货经营机构履行前款规定的义务" [.art72p2r0]
 
 @[norm_projection] def nvart72p2r0Projection : LegalModel.EnumerationProjection nvart72p2r0Model :=
   nvart72p2r0Mapping.statement .duty "期货经营机构的控股股东或者实际控制人"
@@ -1228,7 +1231,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1r0]
 
 @[legal_model] def nvart73p1r0Mapping : LegalModel.EnumerationMapping nvart73p1r0Model :=
-  nvart73p1r0Model.mapSingle "期货经营机构不符合持续性经营规则或者出现经营风险的，国务院期货监督管理机构应当责令其限期改正"
+  nvart73p1r0Model.mapSingleExplicit "期货经营机构不符合持续性经营规则或者出现经营风险的，国务院期货监督管理机构应当责令其限期改正" [.art73p1r0]
 
 @[norm_projection] def nvart73p1r0Projection : LegalModel.EnumerationProjection nvart73p1r0Model :=
   nvart73p1r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1242,7 +1245,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1r1]
 
 @[legal_model] def nvart73p1r1Mapping : LegalModel.EnumerationMapping nvart73p1r1Model :=
-  nvart73p1r1Model.mapSingle "期货经营机构逾期未改正的，或者其行为严重危及该期货经营机构的稳健运行、损害交易者合法权益的，或者涉嫌严重违法违规正在被国务院期货监督管理机构调查的，国务院期货监督管理机构可以区别情形，对其采取下列措施"
+  nvart73p1r1Model.mapSingleExplicit "期货经营机构逾期未改正的，或者其行为严重危及该期货经营机构的稳健运行、损害交易者合法权益的，或者涉嫌严重违法违规正在被国务院期货监督管理机构调查的，国务院期货监督管理机构可以区别情形，对其采取下列措施"
+  [.art73p1r1]
 
 @[norm_projection] def nvart73p1r1Projection : LegalModel.EnumerationProjection nvart73p1r1Model :=
   nvart73p1r1Mapping.statement .authority "国务院期货监督管理机构"
@@ -1256,7 +1260,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p2r0]
 
 @[legal_model] def nvart73p2r0Mapping : LegalModel.EnumerationMapping nvart73p2r0Model :=
-  nvart73p2r0Model.mapSingle "对经过整改符合有关法律、行政法规规定以及持续性经营规则要求的期货经营机构，国务院期货监督管理机构应当自验收完毕之日起三日内解除对其采取的有关措施"
+  nvart73p2r0Model.mapSingleExplicit "对经过整改符合有关法律、行政法规规定以及持续性经营规则要求的期货经营机构，国务院期货监督管理机构应当自验收完毕之日起三日内解除对其采取的有关措施"
+  [.art73p2r0]
 
 @[norm_projection] def nvart73p2r0Projection : LegalModel.EnumerationProjection nvart73p2r0Model :=
   nvart73p2r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1272,7 +1277,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p3r0]
 
 @[legal_model] def nvart73p3r0Mapping : LegalModel.EnumerationMapping nvart73p3r0Model :=
-  nvart73p3r0Model.mapSingle "对经过整改仍未达到持续性经营规则要求，严重影响正常经营的期货经营机构，国务院期货监督管理机构有权撤销其部分或者全部期货业务许可、关闭其部分或者全部分支机构"
+  nvart73p3r0Model.mapSingleExplicit "对经过整改仍未达到持续性经营规则要求，严重影响正常经营的期货经营机构，国务院期货监督管理机构有权撤销其部分或者全部期货业务许可、关闭其部分或者全部分支机构"
+  [.art73p3r0]
 
 @[norm_projection] def nvart73p3r0Projection : LegalModel.EnumerationProjection nvart73p3r0Model :=
   nvart73p3r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1286,7 +1292,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i1TruncItem]
 
 @[legal_model] def nvart73p1i1TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i1TruncItemModel :=
-  nvart73p1i1TruncItemModel.mapSingle "限制或者暂停部分业务"
+  nvart73p1i1TruncItemModel.mapSingleExplicit "限制或者暂停部分业务" [.art73p1i1TruncItem]
 
 @[legal_model] def nvart73p1i2TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.2" "（二）停止核准新增业务；").literalModel
@@ -1295,7 +1301,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i2TruncItem]
 
 @[legal_model] def nvart73p1i2TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i2TruncItemModel :=
-  nvart73p1i2TruncItemModel.mapSingle "停止核准新增业务"
+  nvart73p1i2TruncItemModel.mapSingleExplicit "停止核准新增业务" [.art73p1i2TruncItem]
 
 @[legal_model] def nvart73p1i3TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.3" "（三）限制分配红利，限制向董事、监事、高级管理人员支付报酬、提供福利；").literalModel
@@ -1304,7 +1310,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i3TruncItem]
 
 @[legal_model] def nvart73p1i3TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i3TruncItemModel :=
-  nvart73p1i3TruncItemModel.mapSingle "限制分配红利，限制向董事、监事、高级管理人员支付报酬、提供福利"
+  nvart73p1i3TruncItemModel.mapSingleExplicit "限制分配红利，限制向董事、监事、高级管理人员支付报酬、提供福利" [.art73p1i3TruncItem]
 
 @[legal_model] def nvart73p1i4TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.4" "（四）限制转让财产或者在财产上设定其他权利；").literalModel
@@ -1313,7 +1319,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i4TruncItem]
 
 @[legal_model] def nvart73p1i4TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i4TruncItemModel :=
-  nvart73p1i4TruncItemModel.mapSingle "限制转让财产或者在财产上设定其他权利"
+  nvart73p1i4TruncItemModel.mapSingleExplicit "限制转让财产或者在财产上设定其他权利" [.art73p1i4TruncItem]
 
 @[legal_model] def nvart73p1i5TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.5" "（五）责令更换董事、监事、高级管理人员或者有关业务部门、分支机构的负责人员，或者限制其权利；").literalModel
@@ -1322,7 +1328,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i5TruncItem]
 
 @[legal_model] def nvart73p1i5TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i5TruncItemModel :=
-  nvart73p1i5TruncItemModel.mapSingle "责令更换董事、监事、高级管理人员或者有关业务部门、分支机构的负责人员，或者限制其权利"
+  nvart73p1i5TruncItemModel.mapSingleExplicit "责令更换董事、监事、高级管理人员或者有关业务部门、分支机构的负责人员，或者限制其权利" [.art73p1i5TruncItem]
 
 @[legal_model] def nvart73p1i6TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.6" "（六）限制期货经营机构自有资金或者风险准备金的调拨和使用；").literalModel
@@ -1331,7 +1337,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i6TruncItem]
 
 @[legal_model] def nvart73p1i6TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i6TruncItemModel :=
-  nvart73p1i6TruncItemModel.mapSingle "限制期货经营机构自有资金或者风险准备金的调拨和使用"
+  nvart73p1i6TruncItemModel.mapSingleExplicit "限制期货经营机构自有资金或者风险准备金的调拨和使用" [.art73p1i6TruncItem]
 
 @[legal_model] def nvart73p1i7TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.7" "（七）认定负有责任的董事、监事、高级管理人员为不适当人选；").literalModel
@@ -1340,7 +1346,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i7TruncItem]
 
 @[legal_model] def nvart73p1i7TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i7TruncItemModel :=
-  nvart73p1i7TruncItemModel.mapSingle "认定负有责任的董事、监事、高级管理人员为不适当人选"
+  nvart73p1i7TruncItemModel.mapSingleExplicit "认定负有责任的董事、监事、高级管理人员为不适当人选" [.art73p1i7TruncItem]
 
 @[legal_model] def nvart73p1i8TruncItemModel : LegalModel (List FuturesNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ 73 "1.8" "（八）责令负有责任的股东转让股权，限制负有责任的股东行使股东权利。").literalModel
@@ -1349,7 +1355,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art73p1i8TruncItem]
 
 @[legal_model] def nvart73p1i8TruncItemMapping : LegalModel.EnumerationMapping nvart73p1i8TruncItemModel :=
-  nvart73p1i8TruncItemModel.mapSingle "责令负有责任的股东转让股权，限制负有责任的股东行使股东权利"
+  nvart73p1i8TruncItemModel.mapSingleExplicit "责令负有责任的股东转让股权，限制负有责任的股东行使股东权利" [.art73p1i8TruncItem]
 
 -- 第 74 条
 @[legal_model] def nvart74p1r0Model : LegalModel (List FuturesNormClause) :=
@@ -1359,7 +1365,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art74p1r0]
 
 @[legal_model] def nvart74p1r0Mapping : LegalModel.EnumerationMapping nvart74p1r0Model :=
-  nvart74p1r0Model.mapSingle "期货经营机构违法经营或者出现重大风险，严重危害期货市场秩序、损害交易者利益的，国务院期货监督管理机构可以对该期货经营机构采取责令停业整顿、指定其他机构托管或者接管等监督管理措施"
+  nvart74p1r0Model.mapSingleExplicit "期货经营机构违法经营或者出现重大风险，严重危害期货市场秩序、损害交易者利益的，国务院期货监督管理机构可以对该期货经营机构采取责令停业整顿、指定其他机构托管或者接管等监督管理措施"
+  [.art74p1r0]
 
 @[norm_projection] def nvart74p1r0Projection : LegalModel.EnumerationProjection nvart74p1r0Model :=
   nvart74p1r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1373,7 +1380,8 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art74p2r0]
 
 @[legal_model] def nvart74p2r0Mapping : LegalModel.EnumerationMapping nvart74p2r0Model :=
-  nvart74p2r0Model.mapSingle "期货经营机构有前款所列情形，经国务院期货监督管理机构批准，可以对该期货经营机构直接负责的董事、监事、高级管理人员和其他直接责任人员采取以下措施"
+  nvart74p2r0Model.mapSingleExplicit "期货经营机构有前款所列情形，经国务院期货监督管理机构批准，可以对该期货经营机构直接负责的董事、监事、高级管理人员和其他直接责任人员采取以下措施"
+  [.art74p2r0]
 
 @[norm_projection] def nvart74p2r0Projection : LegalModel.EnumerationProjection nvart74p2r0Model :=
   nvart74p2r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1399,7 +1407,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art75p1r0]
 
 @[legal_model] def nvart75p1r0Mapping : LegalModel.EnumerationMapping nvart75p1r0Model :=
-  nvart75p1r0Model.mapSingle "期货经营机构的股东有虚假出资、抽逃出资行为的，国务院期货监督管理机构应当责令其限期改正，并可责令其转让所持期货经营机构的股权"
+  nvart75p1r0Model.mapSingleExplicit "期货经营机构的股东有虚假出资、抽逃出资行为的，国务院期货监督管理机构应当责令其限期改正，并可责令其转让所持期货经营机构的股权" [.art75p1r0]
 
 @[norm_projection] def nvart75p1r0Projection : LegalModel.EnumerationProjection nvart75p1r0Model :=
   nvart75p1r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1413,7 +1421,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art75p2r0]
 
 @[legal_model] def nvart75p2r0Mapping : LegalModel.EnumerationMapping nvart75p2r0Model :=
-  nvart75p2r0Model.mapSingle "在股东依照前款规定的要求改正违法行为、转让所持期货经营机构的股权前，国务院期货监督管理机构可以限制其股东权利"
+  nvart75p2r0Model.mapSingleExplicit "在股东依照前款规定的要求改正违法行为、转让所持期货经营机构的股权前，国务院期货监督管理机构可以限制其股东权利" [.art75p2r0]
 
 @[norm_projection] def nvart75p2r0Projection : LegalModel.EnumerationProjection nvart75p2r0Model :=
   nvart75p2r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1428,7 +1436,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art76p1r0]
 
 @[legal_model] def nvart76p1r0Mapping : LegalModel.EnumerationMapping nvart76p1r0Model :=
-  nvart76p1r0Model.mapSingle "期货经营机构有下列情形之一的，国务院期货监督管理机构应当依法办理相关业务许可证注销手续"
+  nvart76p1r0Model.mapSingleExplicit "期货经营机构有下列情形之一的，国务院期货监督管理机构应当依法办理相关业务许可证注销手续" [.art76p1r0]
 
 @[norm_projection] def nvart76p1r0Projection : LegalModel.EnumerationProjection nvart76p1r0Model :=
   nvart76p1r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1442,7 +1450,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art76p2r0]
 
 @[legal_model] def nvart76p2r0Mapping : LegalModel.EnumerationMapping nvart76p2r0Model :=
-  nvart76p2r0Model.mapSingle "期货经营机构在注销相关业务许可证前，应当结清相关期货业务，并依法返还交易者的保证金和其他资产"
+  nvart76p2r0Model.mapSingleExplicit "期货经营机构在注销相关业务许可证前，应当结清相关期货业务，并依法返还交易者的保证金和其他资产" [.art76p2r0]
 
 @[norm_projection] def nvart76p2r0Projection : LegalModel.EnumerationProjection nvart76p2r0Model :=
   nvart76p2r0Mapping.statement .duty "期货经营机构"
@@ -1470,7 +1478,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art77p1r0]
 
 @[legal_model] def nvart77p1r0Mapping : LegalModel.EnumerationMapping nvart77p1r0Model :=
-  nvart77p1r0Model.mapSingle "国务院期货监督管理机构认为必要时，可以委托期货服务机构对期货经营机构的财务状况、内部控制状况、资产价值进行审计或者评估"
+  nvart77p1r0Model.mapSingleExplicit "国务院期货监督管理机构认为必要时，可以委托期货服务机构对期货经营机构的财务状况、内部控制状况、资产价值进行审计或者评估" [.art77p1r0]
 
 @[norm_projection] def nvart77p1r0Projection : LegalModel.EnumerationProjection nvart77p1r0Model :=
   nvart77p1r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1484,7 +1492,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art77p1TruncSeg1]
 
 @[legal_model] def nvart77p1TruncSeg1Mapping : LegalModel.EnumerationMapping nvart77p1TruncSeg1Model :=
-  nvart77p1TruncSeg1Model.mapSingle "具体办法由国务院期货监督管理机构会同有关主管部门制定"
+  nvart77p1TruncSeg1Model.mapSingleExplicit "具体办法由国务院期货监督管理机构会同有关主管部门制定" [.art77p1TruncSeg1]
 
 -- 第 112 条
 @[legal_model] def nvart112p1r0Model : LegalModel (List FuturesNormClause) :=
@@ -1494,7 +1502,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p1r0]
 
 @[legal_model] def nvart112p1r0Mapping : LegalModel.EnumerationMapping nvart112p1r0Model :=
-  nvart112p1r0Model.mapSingle "国务院期货监督管理机构可以决定中止调查"
+  nvart112p1r0Model.mapSingleExplicit "国务院期货监督管理机构可以决定中止调查" [.art112p1r0]
 
 @[norm_projection] def nvart112p1r0Projection : LegalModel.EnumerationProjection nvart112p1r0Model :=
   nvart112p1r0Mapping.statement .authority "国务院期货监督管理机构"
@@ -1508,7 +1516,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p1r1]
 
 @[legal_model] def nvart112p1r1Mapping : LegalModel.EnumerationMapping nvart112p1r1Model :=
-  nvart112p1r1Model.mapSingle "被调查的当事人履行承诺的，国务院期货监督管理机构可以决定终止调查"
+  nvart112p1r1Model.mapSingleExplicit "被调查的当事人履行承诺的，国务院期货监督管理机构可以决定终止调查" [.art112p1r1]
 
 @[norm_projection] def nvart112p1r1Projection : LegalModel.EnumerationProjection nvart112p1r1Model :=
   nvart112p1r1Mapping.statement .authority "国务院期货监督管理机构"
@@ -1522,7 +1530,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p1r2]
 
 @[legal_model] def nvart112p1r2Mapping : LegalModel.EnumerationMapping nvart112p1r2Model :=
-  nvart112p1r2Model.mapSingle "被调查的当事人未履行承诺或者有国务院规定的其他情形的，应当恢复调查"
+  nvart112p1r2Model.mapSingleExplicit "被调查的当事人未履行承诺或者有国务院规定的其他情形的，应当恢复调查" [.art112p1r2]
 
 @[norm_projection] def nvart112p1r2Projection : LegalModel.EnumerationProjection nvart112p1r2Model :=
   nvart112p1r2Mapping.statement .duty "国务院期货监督管理机构"
@@ -1536,7 +1544,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p1r3]
 
 @[legal_model] def nvart112p1r3Mapping : LegalModel.EnumerationMapping nvart112p1r3Model :=
-  nvart112p1r3Model.mapSingle "具体办法由国务院规定"
+  nvart112p1r3Model.mapSingleExplicit "具体办法由国务院规定" [.art112p1r3]
 
 @[norm_projection] def nvart112p1r3Projection : LegalModel.EnumerationProjection nvart112p1r3Model :=
   nvart112p1r3Mapping.statement .other "国务院"
@@ -1549,7 +1557,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p2r0]
 
 @[legal_model] def nvart112p2r0Mapping : LegalModel.EnumerationMapping nvart112p2r0Model :=
-  nvart112p2r0Model.mapSingle "国务院期货监督管理机构中止或者终止调查的，应当按照规定公开相关信息"
+  nvart112p2r0Model.mapSingleExplicit "国务院期货监督管理机构中止或者终止调查的，应当按照规定公开相关信息" [.art112p2r0]
 
 @[norm_projection] def nvart112p2r0Projection : LegalModel.EnumerationProjection nvart112p2r0Model :=
   nvart112p2r0Mapping.statement .duty "国务院期货监督管理机构"
@@ -1563,6 +1571,7 @@ theorem resume_on_unperformed (o : FactStatus) :
     [.art112p1TruncSeg0]
 
 @[legal_model] def nvart112p1TruncSeg0Mapping : LegalModel.EnumerationMapping nvart112p1TruncSeg0Model :=
-  nvart112p1TruncSeg0Model.mapSingle "国务院期货监督管理机构对涉嫌期货违法的单位或者个人进行调查期间，被调查的当事人书面申请，承诺在国务院期货监督管理机构认可的期限内纠正涉嫌违法行为，赔偿有关交易者损失，消除损害或者不良影响的"
+  nvart112p1TruncSeg0Model.mapSingleExplicit "国务院期货监督管理机构对涉嫌期货违法的单位或者个人进行调查期间，被调查的当事人书面申请，承诺在国务院期货监督管理机构认可的期限内纠正涉嫌违法行为，赔偿有关交易者损失，消除损害或者不良影响的"
+  [.art112p1TruncSeg0]
 
 end CnLaw.Semantics.FuturesSupervision
