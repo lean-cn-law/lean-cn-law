@@ -105,12 +105,21 @@
 
 每个适用方面至少安排真实原始输入、等价表示（适用时）、真实差异或明确标注的合成反例、证据不足，区别哪些字段已经覆盖、哪些仍待审核。比较结果 `some true` 仅表示此比较范围通过，`some false` 仅表示可比较输入下有差异，`none` 表示无法比较或证据不足；不能据此自动定性法律漏洞或宣布解释获采纳。
 
-实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。旧 `--required-base` 和 `--require-complete-base` 不再用于必需 CI；保留它们只为重现历史报告。已经存在的证据保留，不把没有使用旧门禁理解成对新模型无须核对。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
+实际审核用例遵循分片生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。新增法律注册使用单法分片 `scripts/norm_verify_registrations/<law_id>.json`（尚未纳入 `corpus/manifest.json` 的全国法律用 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`，来源参数必传 `--fetch-pinned`、`--mirror-dir <dir>` 或单法 `--input <path>` 之一，一键校验摘要与结构并写入 `corpus/national/<law_id>/articles/*.md` 或无条号决定 `<law_id>.md`、`corpus/national/<law_id>/source.json` 及注册分片 `scripts/norm_verify_registrations/<law_id>.json`；若该法已在基础表 `scripts/norm_verify_registrations.json` 存在无 `complete_text` 的历史登记则原地更新该基础表，不触碰 `corpus/manifest.json`）。分片默认生成单法核验叶模块 `CnLaw/Generated/<Dept>/<SXXX>/NormVerify.lean`（既有部门叶模块 `CnLaw/Generated/<专题>/NormVerify.lean` 保持兼容），由顶层入口 `CnLaw/Generated/NormVerify.lean` 统一汇集；严禁手改生成文件，专题 PR 中无需为避免冲突强改顶层 `CnLaw/Generated/NormVerify.lean`（`--check --base <base>` 支持顶层汇总专题分支隔离，由主分支 `sync-status.yml` 自动同步）。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。审核侧基线不得删改以使退化静默通过。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。新增/修改文件已有精确版别、审核快照和显式类型化枚举或主体投影时，由 `--required-base` 重跑确定性对照，失败阻塞 CI；其他历史见证、未覆盖方面及解释待定仍作 advisory。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
 
 版本化模型的可选公开别名用 `namedProjections := [(.amended2018,"modelName")]` 按实际版别指定，不再填写空名称占位。多个案例确属同一法律、精确同文且类型化模型值定义等价时，对一个术语映射使用 `@[legal_versioned_mapping versionedModel]`；需要机关复用时将该属性加在相应的 `OrganizationReferences` 上。内核自动派生各匹配版别的映射。不同原文或模型值必须保留独立模板，门禁检查所有版本案例映射是否齐全。不要手写逐案 `rebind` 或用 `case0` 等索引选择法律版本。单一法律关系的投影不重复填 `paragraphRelations := [.相同关系]`，默认由 `relation` 派生；同款多个实际记录则仍完整显式登记关系列表，避免遗漏。同一版本化模型中位置、原文、参数及解释完全等价的案例必须共用 `.retained [版别...]`；架构核验读取已编译案例，对确定重复报错，对同文同参数但解释不同仅提示复核。相关条文确属同一版别时可使用 `source.atPosition` 派生其位置及引文，不重复填版别；直接固定正文和修正案重建证据仍独立核验。静态词项枚举映射写 `{ entries := [...] }` 即可：内核尝试证明词项非空、词项与值不重复、映射值与模型全集一致；任何条件失败仍是 Lean 编译错误。复杂证明可显式补充，不使用放宽预算或假设替代。若已按真实原文完成建模但 Norm 缺少结构化字段，本条不计完整 Norm–Semantics 覆盖，保留模型并报告 Norm 抽取缺陷候选；精确措辞不一致只提示人工确认等价改写，不自动定性为抽取错误。缺证不新增阻塞；已确认覆盖退化和确证建模遗漏仍须处理。
 
 ### E.1 原文完整度、关系忠实度、人工意见三条线
 
+0. **先跑离线分流与亚秒级预检脚手架**（写 Lean 前预检）：
+   - 运行 `python scripts/normverify_triage.py` 查看已固定独立全文、抽取干净（含 `.penalty` / `.effect` 罚则与法律效果）的高收益条文队列及既有未补投影的 `@[legal_model]` 模块，主动避开 `CnLawNational.N` 列项截断或重复引文的待重抽条文；
+   - 对目标条文运行 `python scripts/normverify_scaffold.py inspect --law-id <cn_XX_YYY> --articles <n...>` / `scaffold --law-id <cn_XX_YYY> --articles <n...> --namespace <Ns>` / `diagnose --law-id <cn_XX_YYY> --articles <n...> --file <path/to/Module.lean>`，在不启动 Lean 的情况下核查独立 `complete_text` 是否就位、`CnLawNational.{S,N}` 款项路径是否对齐、实质字符是否存在未映射或重复定位跨度，并生成基于 `CnLaw/Kernel/LegalModel/Builders.lean` 的零占位草稿骨架；
+   - 开发迭代中使用 `python scripts/normverify_fast.py --module <CnLaw.Semantics....> [--articles ...] [--json]` 在单次驱动内几秒跑完定向架构门禁、定向 `discoverNormVerifyFor`、投影回归与整条覆盖诊断；多工作区并发作业时传 `--worker-overlay <tmp_dir>` 将单文件 `.olean` 写入隔离目录并通过 `LEAN_PATH` 复用预热构建缓存，消除 `.lake` 写锁争用。
+1. **先读全条与实际抽取**：确定正式版别、精确条款项及完整正文；逐款、逐实际记录列出主体、行为、对象、条件、例外、范围、数量与法律效果。不要从一个标题、引文或已有定理推断整条已完成。
+2. **写可核验的法律模型**：动作优先直接使用 `Shared.ActionVocabulary.Action`；专题复合动作须绑定其解释并映射共享概念。机关引用已有法定组织模型；若词义映射包含已登记机关类别，用 `@[legal_organization_use]` 的 `OrganizationReferences` 把对应类型值关联其定义（例如“社会团体”复用既有类别，而非创造同名类别）；列举及实际对象组合用 `LegalModel.EnumerationMapping` 绑定真实模型值，条件和效果也明确表达。例如“主席、副主席”分别映射，人数不能只用两个词项代替配对；“等”须依原文和解释保留开放范围而非默认授权。
+3. **逐实际记录声明对照**：在专题加 `@[norm_projection]` 并用类型化解码核对实际主体、事项及前提。若一款拆成多个抽取记录，允许在同一精确款内就近绑定实际记录的原文片段，分别核验；同版、同款且唯一定位的节录映射自动合入整款覆盖，不必重复声明同一词义；重复节录位置仍待核；编号列举的统领句只含共同主体和法律行为类别时，可以用 `introductionSuffix` 核验各实际子项的主体与类别，仍须逐项单独核验事项及条件；印刷项号仅作定位。原文有合法语序变化时比较类型化集合而非顺序。只在已核印刷分隔符遗漏时使用 `recordSeparators`，绝不补实质文字；地域和时间限定使用 `territorialScope`、`proceduralTiming` 复核，数额或期间表达使用 `quantityConstraint` 并映射类型化数值与单位（例如“五年”对应五个自然年）；不能为迎合抽取错字段把数量假装成时间。
+4. **读取核验结果，不猜通过**：先生成并独立构建，再运行下面的增量命令。整条结论由独立固定全文、实际可读 Norm 和编译后的词义映射共同计算；只有实际通过的类型化投影所支持的映射才计入完整。长词优先解析包含的短词，独立重复位置尚未定位时仍待核；标点和连接词不是任意豁免，“或、但、除外、等”的逻辑必须实际保留。看具体未映射位置和未核记录，补模型或说明证据缺失，不通过扩大引文、空映射、屏蔽记录来抬高覆盖率。
+5. **处理门禁与审核**：已有实际类型化对照失配、已登记映射或完整覆盖退化、唯一定位的原文实质文字没有语义映射（包括分句内部的明确遗漏），均阻塞 CI。同条 Norm 有缺陷不能掩盖模型缺口；原文已完整映射但抽取缺项、无法确定位置或解释未决，产生独立复核发现，不计完整；未改历史存量不一刀切。最终分别汇报条文模型、实际记录对照、整条完整结论及历史正文见证。普通 PR 不为全仓统计重编译；全国覆盖快照由可信的机器运行定期刷新，作者不维护覆盖 JSON。
 1. **完整度以同版原文为准。** 逐定位条、款、项、句的原文选区。检查漏字、重复、错边界、串版和明示法律关系的遗漏。词项拼合只是文字层证据，不能据此证明全部法律关系已覆盖。局部定位歧义不能遮蔽另一处确定缺口。覆盖分母不从 Norm 摘录、模型数量或预览卡数取得。
 2. **忠实度有独立预期。** 逐个核主体、动作、条件、排除、范围、时间和数量，不用被测代码生成答案。只有精确版次、唯一引文和有据的字段解码都可用时，NormVerify 才对照条件或排除关系。有差异只说明该关系的实际输入和模型表达不同。缺字段、重复定位、错版和不支持的解码保持待核。外部句法工具的差异只提示核对。
 3. **人工意见有自己的对象。** 同版同选区也可能对应不同问题。一份意见不自动扩展到其他候选、整条或新版。正式读法和争点出自 Semantics，不从变异副本、解析提示或手写生成 JSON 出题。
@@ -125,12 +134,16 @@
 先对新/改模型用 pinned Lean 编译，再按需执行以下专用核验：
 
 ```sh
+# 0. 开发内循环（单模块极速验证；多工作区并行迭代追加 --worker-overlay /tmp/nv-worker-1 --no-build）
+python scripts/normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file <path/to/Module.lean>
+python scripts/normverify_fast.py --module <CnLaw.Semantics.Dept.Topic.Module>
+
 # 1. 必过架构门禁（检查 base..HEAD 已提交改动；本地 verify_all.py 不会自动调用，必须先提交到 HEAD 再单独执行）
 python scripts/check_semantics_conformance.py --base "<base-ref>"
 
-# 2a. NormVerify 重新生成（当修改 @[norm_projection]、NormVerify 登记、已纳入生成基线的词义映射或其他生成输入，或 2b 中 --check 报告生成物过期时执行；会写 CnLaw/Generated/*/NormVerify.lean）
+# 2a. NormVerify 重新生成（当修改 @[norm_projection]、scripts/norm_verify_registrations/<law_id>.json 分片、已纳入生成基线的词义映射或其他生成输入，或 2b 中 --check --base 报告叶模块过期时执行）
 python scripts/build_norm_verify.py
-lake build CnLaw.Generated.NormVerify CnLawNormVerify
+lake build CnLawNormVerify $(python scripts/build_norm_verify.py --print-affected-generated "<base-ref>")
 
 # 2b. 修改了既有生成输入时检查产物；无需把历史整条报告当门禁
 python scripts/build_norm_verify.py --check

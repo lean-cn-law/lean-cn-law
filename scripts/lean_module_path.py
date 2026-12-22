@@ -8,6 +8,12 @@ _COMPONENT = rf"(?:{_PLAIN}|«{_NUMBERED}»)"
 _MODULE = re.compile(rf"{_COMPONENT}(?:\.{_COMPONENT})*")
 
 
+CNLAW_IMPORT = re.compile(
+    rf"^\s*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(CnLaw(?:\.{_COMPONENT})+)(?=\s|$)",
+    re.MULTILINE,
+)
+
+
 def valid_module_name(name: str) -> bool:
     return _MODULE.fullmatch(name) is not None
 

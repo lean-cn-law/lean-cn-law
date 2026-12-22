@@ -22,7 +22,7 @@ import CnLaw.Generated.ValidityEvents
 class ConformanceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLawNormVerify.Discovery", "CnLawNormVerify.Adapter", "CnLaw.Kernel.LegalModel.Attributes", "CnLaw.Kernel.DatedReference"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLawNormVerify.Discovery", "CnLawNormVerify.Adapter", "CnLaw.Kernel.LegalModel.Attributes", "CnLaw.Kernel.DatedReference", "CnLaw.Kernel.LegalModel.Builders"], cwd=ROOT, check=True)
         # The search path belongs to the same pinned workspace throughout the
         # class; each fixture still has its own isolated prefix.
         cls.lean_path = subprocess.check_output(
@@ -460,6 +460,7 @@ namespace KnownOrganization
 end KnownOrganization
 """
         consumer_body = f"""import {owner}
+import CnLaw.Kernel.LegalModel.Builders
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace OrganizationConsumer
 @[legal_model, legal_non_action] inductive Actor where | named deriving DecidableEq
@@ -470,10 +471,10 @@ namespace OrganizationConsumer
   ⟨[("Named institution",[.named])], by decide, by decide, by decide, by decide⟩
 """
         good = """@[legal_model, legal_organization_use] def uses : OrganizationReferences labels :=
-  ⟨fun | .named => some (.organization KnownOrganization.organ)⟩
+  OrganizationReferences.uniformOrg labels KnownOrganization.organ
 """
         for adapter, passes in [("",False),(good,True),
-                                (good.replace("some (.organization KnownOrganization.organ)","none"),False)]:
+                                (good.replace("OrganizationReferences.uniformOrg labels KnownOrganization.organ","⟨fun _ => none⟩"),False)]:
             with self.subTest(adapter=adapter):
                 result = self.audit_edition_modules([(owner,owner_body),(consumer,consumer_body+adapter+"end OrganizationConsumer")],[consumer])
                 if passes:
@@ -669,18 +670,29 @@ namespace Probe
 @[legal_model] def concepts : LegalModel (Verb → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   ⟨binding.reading, fun | .decide => [.decide] | .approve => [.approve]⟩
 """
-        # The two legacy constructors are now prohibited even on a correctly
-        # bound adapter. Require those diagnostics and no binding errors.
-        def assert_only_legacy_actions(result):
+        # Keep the real shared vocabulary unchanged. Exercise deprecation
+        # separately in this fixture, including adapters with historical evidence.
+        good = self.audit(body + adapter)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        legacy = body + """
+@[legal_auxiliary "Historical action adapter"]
+def legacyDecide := CnLaw.Semantics.Shared.ActionVocabulary.Action.decide
+@[legal_auxiliary "Historical action adapter"]
+def legacyApprove := CnLaw.Semantics.Shared.ActionVocabulary.Action.approve
+attribute [deprecated "fixture only" (since := "2026-12-21")] legacyDecide legacyApprove
+"""
+
+        def assert_only_legacy_actions(code):
+            result = self.audit(legacy + code.replace("[.decide]", "[legacyDecide]")
+                                .replace("[.approve]", "[legacyApprove]"))
             self.assertNotEqual(result.returncode, 0)
             self.assertCountEqual(
                 [line for line in result.stdout.splitlines() if line.startswith("ERROR ")],
-                ["ERROR concepts: uses deprecated declaration "
-                 f"CnLaw.Semantics.Shared.ActionVocabulary.Action.{name}"
-                 for name in ("decide", "approve")])
+                ["ERROR concepts: uses deprecated declaration " + name
+                 for name in ("legacyDecide", "legacyApprove")], result.stdout)
             self.assertIn("2 structural conformance errors", result.stdout)
 
-        assert_only_legacy_actions(self.audit(body + adapter))
+        assert_only_legacy_actions(adapter)
         missing = self.audit(body)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("missing unique source-bound Shared action adapter", missing.stdout)
@@ -701,7 +713,8 @@ namespace Probe
         with_history = wrong_version_adapter.replace('edition := "2030-01-01" } } },',
           'edition := "2030-01-01" } }, supporting := [⟨binding.reading.source, .historicalText, "retained action"⟩] },')
         good_history = self.audit(body + with_history)
-        assert_only_legacy_actions(good_history)
+        self.assertEqual(good_history.returncode, 0, good_history.stdout + good_history.stderr)
+        assert_only_legacy_actions(with_history)
         unclassified = self.audit(body.replace(", legal_action", ""))
         self.assertNotEqual(unclassified.returncode, 0)
         self.assertIn("choose exactly one legal_action or legal_non_action", unclassified.stdout)
