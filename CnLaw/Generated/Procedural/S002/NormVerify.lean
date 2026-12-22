@@ -113,14 +113,6 @@ def NormSemanticsPilot.snapshot_cn_09_002 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.AdministrativeLitigation.FilingReview.nvArt51p3aProjection
     NormSemanticsPilot.snapshot_cn_09_002)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.AdministrativeLitigation.FilingReview","key":["cn_09_002","2017-06-27",51,0,"4","上级人民法院应当责令改正，并对直接负责的主管人员和其他直接责任人员依法给予处分。","List CnLaw.Semantics.AdministrativeLitigation.FilingReview.NvArt51p4bClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.AdministrativeLitigation.FilingReview.nvArt51p4bScope
-    CnLaw.Semantics.AdministrativeLitigation.FilingReview.nvArt51p4bProjection
-    NormSemanticsPilot.snapshot_cn_09_002)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.AdministrativeLitigation.FilingReview","key":["cn_09_002","2017-06-27",51,0,"4","当事人可以向上级人民法院投诉","List CnLaw.Semantics.AdministrativeLitigation.FilingReview.NvArt51p4aClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

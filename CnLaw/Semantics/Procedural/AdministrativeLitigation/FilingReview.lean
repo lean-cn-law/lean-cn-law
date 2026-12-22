@@ -920,7 +920,11 @@ example :
       "当事人可以向上级人民法院投诉")
     (prerequisites := ["对于不接收起诉状、接收起诉状后不出具书面凭证，以及不一次性告知当事人需要补正的起诉状内容的"])
 
-/-- 第51条第4款第2项规范投影。 -/
+/-- 第51条第4款后段原文字符映射（暂不附 `@[norm_projection]`）：
+    上游全国抽取记录 `CnLawNational/N/Procedural/S002/Part001.lean` (`i_85`) 将后段前提仅记为
+    「接到当事人投诉」，未限定该投诉须基于本款前段所列三类立案登记瑕疵事由（不接收起诉状、收状后不出具
+    书面凭证、不一次性告知补正内容）。为避免将缺乏事由限定的上游记录视作已核基准，本段撤下 `@[norm_projection]`
+    并保留原文映射待上游校准，前后段法定事由衔接见下方 `art51p4_superior_correction_linkage_cases`。 -/
 @[legal_model, legal_non_action] inductive NvArt51p4bClause where
   | clause
   deriving DecidableEq, Repr
@@ -928,20 +932,30 @@ example :
 @[legal_model] def nvArt51p4bScope : LegalModel (List NvArt51p4bClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_09_002", "2017-06-27"⟩ (.ordinary 51) "4"
     "上级人民法院应当责令改正，并对直接负责的主管人员和其他直接责任人员依法给予处分。").literalModel
-    "对应第51条第4款原文规范对照。"
-    "逐条原文—规则机器核验投影。"
+    "对应第51条第4款后段：仅在存在本款前段法定投诉事由且上级人民法院接到投诉时触发责令改正等后续处理。"
+    "仅保留第51条第4款后段原文字符映射，因上游抽取记录 i_85 后段仅列「接到当事人投诉」而缺前段事由限定，暂不声明类型化投影，待上游补齐事由衔接后再核。"
     [.clause]
 
 @[legal_model] def nvArt51p4bMapping : LegalModel.EnumerationMapping nvArt51p4bScope :=
   nvArt51p4bScope.mapSingle "上级人民法院应当责令改正，并对直接负责的主管人员和其他直接责任人员依法给予处分。"
 
-@[norm_projection] def nvArt51p4bProjection :
-    LegalModel.EnumerationProjection nvArt51p4bScope :=
-  nvArt51p4bMapping.statement .duty "上级人民法院"
-    (decode := nvArt51p4bMapping.decodeExact
-      "责令改正，并对直接负责的主管人员和其他直接责任人员依法给予处分"
-      "上级人民法院应当责令改正，并对直接负责的主管人员和其他直接责任人员依法给予处分。")
-    (prerequisites := ["接到当事人投诉"])
+/-- 第51条第4款前后段衔接与三情形对照定理：
+    上级人民法院依本款启动责令改正等后续处理的前提须同时满足（1）本款前段法定投诉事由
+    `complaint.expected accepted written missed` 成立且（2）已接到当事人投诉 `complaintReceived` 成立。
+    固定已收诉状、无补正告知遗漏且已收到当事人投诉时：
+    - 确未出具书面凭证 → 成立（`.established`）；
+    - 已出具书面凭证（投诉与本款事由无关）→ 否定（`.negated`），不能单凭收到投诉认定成立；
+    - 是否出具书面凭证未查明 → 未定（`.undetermined`），不得径行认定成立。 -/
+theorem art51p4_superior_correction_linkage_cases :
+    (∀ accepted written missed complaintReceived : FactStatus,
+      (complaint.expected accepted written missed).and complaintReceived = .established ↔
+        complaint.expected accepted written missed = .established ∧
+        complaintReceived = .established) ∧
+    (complaint.expected .established .negated .negated).and .established = .established ∧
+    (complaint.expected .established .established .negated).and .established = .negated ∧
+    (complaint.expected .established .undetermined .negated).and .established = .undetermined := by
+  refine ⟨fun accepted written missed complaintReceived =>
+      FactStatus.and_eq_established_iff _ _, ?_, ?_, ?_⟩ <;> decide
 
 /-- 第52条第1款第1项规范投影。 -/
 @[legal_model, legal_non_action] inductive NvArt52p1aClause where
