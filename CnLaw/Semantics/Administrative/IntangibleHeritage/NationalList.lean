@@ -246,7 +246,8 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 19 条第 1 款第 1 句。"
     [.art19Para1RecommendPower]
 @[legal_model] def art19Para1RecommendMap : LegalModel.EnumerationMapping art19Para1RecommendModel :=
-  art19Para1RecommendModel.mapSingle "省、自治区、直辖市人民政府可以从本省、自治区、直辖市非物质文化遗产代表性项目名录中向国务院文化主管部门推荐列入国家级非物质文化遗产代表性项目名录的项目"
+  art19Para1RecommendModel.mapSingleExplicit "省、自治区、直辖市人民政府可以从本省、自治区、直辖市非物质文化遗产代表性项目名录中向国务院文化主管部门推荐列入国家级非物质文化遗产代表性项目名录的项目"
+  [.art19Para1RecommendPower]
 @[norm_projection] def art19Para1RecommendProjection : LegalModel.EnumerationProjection art19Para1RecommendModel :=
   art19Para1RecommendMap.statement .permission "省、自治区、直辖市人民政府"
     (decode := art19Para1RecommendMap.decodeExact
@@ -260,7 +261,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 19 条第 1 款推荐材料统领句。"
     [.art19Para1MaterialStem]
 @[legal_model] def art19Para1StemMap : LegalModel.EnumerationMapping art19Para1StemModel :=
-  art19Para1StemModel.mapSingle "推荐时应当提交下列材料"
+  art19Para1StemModel.mapSingleExplicit "推荐时应当提交下列材料" [.art19Para1MaterialStem]
 @[norm_projection] def art19Para1StemProjection : LegalModel.EnumerationProjection art19Para1StemModel :=
   art19Para1StemMap.statement .duty "省、自治区、直辖市人民政府"
     (decode := art19Para1StemMap.decodeExact
@@ -288,7 +289,8 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 20 条第 1 款。"
     [.art20Para1PublicSuggestion]
 @[legal_model] def art20Para1Map : LegalModel.EnumerationMapping art20Para1Model :=
-  art20Para1Model.mapSingle "公民、法人和其他组织认为某项非物质文化遗产体现中华民族优秀传统文化，具有重大历史、文学、艺术、科学价值的，可以向省、自治区、直辖市人民政府或者国务院文化主管部门提出列入国家级非物质文化遗产代表性项目名录的建议"
+  art20Para1Model.mapSingleExplicit "公民、法人和其他组织认为某项非物质文化遗产体现中华民族优秀传统文化，具有重大历史、文学、艺术、科学价值的，可以向省、自治区、直辖市人民政府或者国务院文化主管部门提出列入国家级非物质文化遗产代表性项目名录的建议"
+  [.art20Para1PublicSuggestion]
 @[norm_projection] def art20Para1Projection : LegalModel.EnumerationProjection art20Para1Model :=
   art20Para1Map.statement .permission "公民、法人和其他组织"
     (decode := art20Para1Map.decodeExact
@@ -302,7 +304,8 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 21 条第 1 款。"
     [.art21Para1MultiRegionJoint]
 @[legal_model] def art21Para1Map : LegalModel.EnumerationMapping art21Para1Model :=
-  art21Para1Model.mapSingle "相同的非物质文化遗产项目，其形式和内涵在两个以上地区均保持完整的，可以同时列入国家级非物质文化遗产代表性项目名录"
+  art21Para1Model.mapSingleExplicit "相同的非物质文化遗产项目，其形式和内涵在两个以上地区均保持完整的，可以同时列入国家级非物质文化遗产代表性项目名录"
+  [.art21Para1MultiRegionJoint]
 @[norm_projection] def art21Para1Projection : LegalModel.EnumerationProjection art21Para1Model :=
   art21Para1Map.statement .permission "国务院文化主管部门"
     (decode := art21Para1Map.decodeExact
@@ -316,7 +319,8 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 22 条第 1 款。"
     [.art22Para1OrganizeReview]
 @[legal_model] def art22Para1Map : LegalModel.EnumerationMapping art22Para1Model :=
-  art22Para1Model.mapSingle "国务院文化主管部门应当组织专家评审小组和专家评审委员会，对推荐或者建议列入国家级非物质文化遗产代表性项目名录的非物质文化遗产项目进行初评和审议"
+  art22Para1Model.mapSingleExplicit "国务院文化主管部门应当组织专家评审小组和专家评审委员会，对推荐或者建议列入国家级非物质文化遗产代表性项目名录的非物质文化遗产项目进行初评和审议"
+  [.art22Para1OrganizeReview]
 @[norm_projection] def art22Para1Projection : LegalModel.EnumerationProjection art22Para1Model :=
   art22Para1Map.statement .duty "国务院文化主管部门"
     (decode := art22Para1Map.decodeExact
@@ -330,7 +334,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 22 条第 2 款第 1 句。"
     [.art22Para2PanelMajority]
 @[legal_model] def art22Para2PanelMap : LegalModel.EnumerationMapping art22Para2PanelModel :=
-  art22Para2PanelModel.mapSingle "初评意见应当经专家评审小组成员过半数通过"
+  art22Para2PanelModel.mapSingleExplicit "初评意见应当经专家评审小组成员过半数通过" [.art22Para2PanelMajority]
 @[norm_projection] def art22Para2PanelProjection : LegalModel.EnumerationProjection art22Para2PanelModel :=
   art22Para2PanelMap.statement .procedure "专家评审小组"
     (quantityConstraint := some "过半数")
@@ -342,7 +346,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 22 条第 2 款第 2 句。"
     [.art22Para2CommitteeDeliberate]
 @[legal_model] def art22Para2CommitteeMap : LegalModel.EnumerationMapping art22Para2CommitteeModel :=
-  art22Para2CommitteeModel.mapSingle "专家评审委员会对初评意见进行审议，提出审议意见"
+  art22Para2CommitteeModel.mapSingleExplicit "专家评审委员会对初评意见进行审议，提出审议意见" [.art22Para2CommitteeDeliberate]
 @[norm_projection] def art22Para2CommitteeProjection : LegalModel.EnumerationProjection art22Para2CommitteeModel :=
   art22Para2CommitteeMap.statement .procedure "专家评审委员会"
     (decode := art22Para2CommitteeMap.decodeExact
@@ -356,7 +360,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 22 条第 3 款。投影类别 .purpose 沿用上游锁定提取记录（CnLawNational.N.Administrative.S056）并符合内核定义（立法目的与原则），但原文“应当遵循”仍具法定强制遵循效力，不得误读为可任选目标；后续若统一调整为 .duty，须同步变更上游记录与本投影。"
     [.art22Para3ReviewPrinciples]
 @[legal_model] def art22Para3Map : LegalModel.EnumerationMapping art22Para3Model :=
-  art22Para3Model.mapSingle "评审工作应当遵循公开、公平、公正的原则"
+  art22Para3Model.mapSingleExplicit "评审工作应当遵循公开、公平、公正的原则" [.art22Para3ReviewPrinciples]
 @[norm_projection] def art22Para3Projection : LegalModel.EnumerationProjection art22Para3Model :=
   art22Para3Map.statement .purpose "评审工作"
     (decode := art22Para3Map.decodeExact
@@ -370,7 +374,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 23 条第 1 款第 1 句。"
     [.art23Para1PublicNotice]
 @[legal_model] def art23Para1NoticeMap : LegalModel.EnumerationMapping art23Para1NoticeModel :=
-  art23Para1NoticeModel.mapSingle "国务院文化主管部门应当将拟列入国家级非物质文化遗产代表性项目名录的项目予以公示，征求公众意见"
+  art23Para1NoticeModel.mapSingleExplicit "国务院文化主管部门应当将拟列入国家级非物质文化遗产代表性项目名录的项目予以公示，征求公众意见" [.art23Para1PublicNotice]
 @[norm_projection] def art23Para1NoticeProjection : LegalModel.EnumerationProjection art23Para1NoticeModel :=
   art23Para1NoticeMap.statement .duty "国务院文化主管部门"
     (decode := art23Para1NoticeMap.decodeExact
@@ -384,7 +388,7 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 23 条第 1 款第 2 句。"
     [.art23Para1TwentyDayMinimum]
 @[legal_model] def art23Para1DaysMap : LegalModel.EnumerationMapping art23Para1DaysModel :=
-  art23Para1DaysModel.mapSingle "公示时间不得少于二十日"
+  art23Para1DaysModel.mapSingleExplicit "公示时间不得少于二十日" [.art23Para1TwentyDayMinimum]
 @[norm_projection] def art23Para1DaysProjection : LegalModel.EnumerationProjection art23Para1DaysModel :=
   art23Para1DaysMap.statement .procedure "国务院文化主管部门"
     (quantityConstraint := some "二十日")
@@ -395,7 +399,8 @@ theorem submission_not_publication (p : FactStatus) :
     "仅核对第 24 条第 1 款。"
     [.art24Para1DraftAndSubmit]
 @[legal_model] def art24Para1Map : LegalModel.EnumerationMapping art24Para1Model :=
-  art24Para1Model.mapSingle "国务院文化主管部门根据专家评审委员会的审议意见和公示结果，拟订国家级非物质文化遗产代表性项目名录，报国务院批准、公布"
+  art24Para1Model.mapSingleExplicit "国务院文化主管部门根据专家评审委员会的审议意见和公示结果，拟订国家级非物质文化遗产代表性项目名录，报国务院批准、公布"
+  [.art24Para1DraftAndSubmit]
 @[norm_projection] def art24Para1Projection : LegalModel.EnumerationProjection art24Para1Model :=
   art24Para1Map.statement .procedure "国务院文化主管部门"
     (decode := art24Para1Map.decodeExact

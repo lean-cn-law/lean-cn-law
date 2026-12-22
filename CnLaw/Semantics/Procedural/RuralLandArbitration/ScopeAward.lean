@@ -415,7 +415,7 @@ example :
     "仅核对第 2 条第 1 款。"
     [.art2Para1ActScope]
 @[legal_model] def art2Para1Map : LegalModel.EnumerationMapping art2Para1Model :=
-  art2Para1Model.mapSingle "农村土地承包经营纠纷调解和仲裁，适用本法"
+  art2Para1Model.mapSingleExplicit "农村土地承包经营纠纷调解和仲裁，适用本法" [.art2Para1ActScope]
 @[norm_projection] def art2Para1Projection : LegalModel.EnumerationProjection art2Para1Model :=
   art2Para1Map.statement .purpose "本法"
     (decode := art2Para1Map.decodeExact
@@ -430,7 +430,7 @@ example :
     "仅核对第 2 条第 2 款统领句。"
     [.art2Para2DisputeStem]
 @[legal_model] def art2Para2StemMap : LegalModel.EnumerationMapping art2Para2StemModel :=
-  art2Para2StemModel.mapSingle "农村土地承包经营纠纷包括"
+  art2Para2StemModel.mapSingleExplicit "农村土地承包经营纠纷包括" [.art2Para2DisputeStem]
 @[norm_projection] def art2Para2StemProjection : LegalModel.EnumerationProjection art2Para2StemModel :=
   art2Para2StemMap.statement .composition "本法"
     (decode := art2Para2StemMap.decodeExact
@@ -461,7 +461,8 @@ example :
     "仅核对第 2 条第 3 款。"
     [.art2Para3ExpropriationExcluded]
 @[legal_model] def art2Para3Map : LegalModel.EnumerationMapping art2Para3Model :=
-  art2Para3Model.mapSingle "因征收集体所有的土地及其补偿发生的纠纷，不属于农村土地承包仲裁委员会的受理范围，可以通过行政复议或者诉讼等方式解决"
+  art2Para3Model.mapSingleExplicit "因征收集体所有的土地及其补偿发生的纠纷，不属于农村土地承包仲裁委员会的受理范围，可以通过行政复议或者诉讼等方式解决"
+  [.art2Para3ExpropriationExcluded]
 @[norm_projection] def art2Para3Projection : LegalModel.EnumerationProjection art2Para3Model :=
   art2Para3Map.statement .exemption "农村土地承包仲裁委员会"
     (decode := art2Para3Map.decodeExact
@@ -476,7 +477,7 @@ example :
     "仅核对第 10 条第 1 款。"
     [.art10Para1DraftAgreement]
 @[legal_model] def art10Para1Map : LegalModel.EnumerationMapping art10Para1Model :=
-  art10Para1Model.mapSingle "经调解达成协议的，村民委员会或者乡（镇）人民政府应当制作调解协议书"
+  art10Para1Model.mapSingleExplicit "经调解达成协议的，村民委员会或者乡（镇）人民政府应当制作调解协议书" [.art10Para1DraftAgreement]
 @[norm_projection] def art10Para1Projection : LegalModel.EnumerationProjection art10Para1Model :=
   art10Para1Map.statement .duty "村民委员会或者乡（镇）人民政府"
     (decode := art10Para1Map.decodeExact
@@ -490,7 +491,7 @@ example :
     "仅核对第 10 条第 2 款。"
     [.art10Para2AgreementEffective]
 @[legal_model] def art10Para2Map : LegalModel.EnumerationMapping art10Para2Model :=
-  art10Para2Model.mapSingle "调解协议书由双方当事人签名、盖章或者按指印，经调解人员签名并加盖调解组织印章后生效"
+  art10Para2Model.mapSingleExplicit "调解协议书由双方当事人签名、盖章或者按指印，经调解人员签名并加盖调解组织印章后生效" [.art10Para2AgreementEffective]
 @[norm_projection] def art10Para2Projection : LegalModel.EnumerationProjection art10Para2Model :=
   art10Para2Map.statement .procedure "调解协议书"
 
@@ -501,7 +502,8 @@ example :
     "仅核对第 11 条第 1 款。"
     [.art11Para1TribunalMediation]
 @[legal_model] def art11Para1Map : LegalModel.EnumerationMapping art11Para1Model :=
-  art11Para1Model.mapSingle "仲裁庭对农村土地承包经营纠纷应当进行调解。调解达成协议的，仲裁庭应当制作调解书；调解不成的，应当及时作出裁决"
+  art11Para1Model.mapSingleExplicit "仲裁庭对农村土地承包经营纠纷应当进行调解。调解达成协议的，仲裁庭应当制作调解书；调解不成的，应当及时作出裁决"
+  [.art11Para1TribunalMediation]
 @[norm_projection] def art11Para1Projection : LegalModel.EnumerationProjection art11Para1Model :=
   art11Para1Map.statement .duty "仲裁庭"
     (decode := art11Para1Map.decodeExact
@@ -515,7 +517,8 @@ example :
     "仅核对第 11 条第 2 款。"
     [.art11Para2MediationInstrument]
 @[legal_model] def art11Para2Map : LegalModel.EnumerationMapping art11Para2Model :=
-  art11Para2Model.mapSingle "调解书应当写明仲裁请求和当事人协议的结果。调解书由仲裁员签名，加盖农村土地承包仲裁委员会印章，送达双方当事人"
+  art11Para2Model.mapSingleExplicit "调解书应当写明仲裁请求和当事人协议的结果。调解书由仲裁员签名，加盖农村土地承包仲裁委员会印章，送达双方当事人"
+  [.art11Para2MediationInstrument]
 @[norm_projection] def art11Para2Projection : LegalModel.EnumerationProjection art11Para2Model :=
   art11Para2Map.statement .duty "仲裁庭"
     (decode := art11Para2Map.decodeExact
@@ -540,7 +543,7 @@ example :
     "仅核对第 11 条第 3 款反悔裁决分句。"
     [.art11Para3WithdrawalAward]
 @[legal_model] def art11Para3WithdrawalMap : LegalModel.EnumerationMapping art11Para3WithdrawalModel :=
-  art11Para3WithdrawalModel.mapSingle "及时作出裁决"
+  art11Para3WithdrawalModel.mapSingleExplicit "及时作出裁决" [.art11Para3WithdrawalAward]
 @[norm_projection] def art11Para3WithdrawalProjection : LegalModel.EnumerationProjection art11Para3WithdrawalModel :=
   art11Para3WithdrawalMap.statement .duty "仲裁庭"
     (prerequisites := ["在调解书签收前当事人反悔"])
@@ -551,7 +554,8 @@ example :
     "仅核对第 13 条第 1 款。"
     [.art13Para1CommitteeComposition]
 @[legal_model] def art13Para1Map : LegalModel.EnumerationMapping art13Para1Model :=
-  art13Para1Model.mapSingle "农村土地承包仲裁委员会由当地人民政府及其有关部门代表、有关人民团体代表、农村集体经济组织代表、农民代表和法律、经济等相关专业人员兼任组成，其中农民代表和法律、经济等相关专业人员不得少于组成人员的二分之一"
+  art13Para1Model.mapSingleExplicit "农村土地承包仲裁委员会由当地人民政府及其有关部门代表、有关人民团体代表、农村集体经济组织代表、农民代表和法律、经济等相关专业人员兼任组成，其中农民代表和法律、经济等相关专业人员不得少于组成人员的二分之一"
+  [.art13Para1CommitteeComposition]
 @[norm_projection] def art13Para1Projection : LegalModel.EnumerationProjection art13Para1Model :=
   art13Para1Map.statement .duty "农村土地承包仲裁委员会"
     (decode := art13Para1Map.decodeExact
@@ -566,7 +570,7 @@ example :
     "仅核对第 13 条第 2 款。"
     [.art13Para2CommitteeOfficers]
 @[legal_model] def art13Para2Map : LegalModel.EnumerationMapping art13Para2Model :=
-  art13Para2Model.mapSingle "农村土地承包仲裁委员会设主任一人、副主任一至二人和委员若干人。主任、副主任由全体组成人员选举产生"
+  art13Para2Model.mapSingleExplicit "农村土地承包仲裁委员会设主任一人、副主任一至二人和委员若干人。主任、副主任由全体组成人员选举产生" [.art13Para2CommitteeOfficers]
 @[norm_projection] def art13Para2Projection : LegalModel.EnumerationProjection art13Para2Model :=
   art13Para2Map.statement .procedure "农村土地承包仲裁委员会"
     (decode := art13Para2Map.decodeExact
@@ -581,7 +585,7 @@ example :
     "仅核对第 44 条第 1 款。"
     [.art44Para1AwardBasis]
 @[legal_model] def art44Para1Map : LegalModel.EnumerationMapping art44Para1Model :=
-  art44Para1Model.mapSingle "仲裁庭应当根据认定的事实和法律以及国家政策作出裁决并制作裁决书"
+  art44Para1Model.mapSingleExplicit "仲裁庭应当根据认定的事实和法律以及国家政策作出裁决并制作裁决书" [.art44Para1AwardBasis]
 @[norm_projection] def art44Para1Projection : LegalModel.EnumerationProjection art44Para1Model :=
   art44Para1Map.statement .duty "仲裁庭"
     (decode := art44Para1Map.decodeExact
@@ -595,7 +599,7 @@ example :
     "仅核对第 44 条第 2 款多数意见分句。"
     [.art44Para2MajorityOpinion]
 @[legal_model] def art44Para2MajorityMap : LegalModel.EnumerationMapping art44Para2MajorityModel :=
-  art44Para2MajorityModel.mapSingle "裁决应当按照多数仲裁员的意见作出"
+  art44Para2MajorityModel.mapSingleExplicit "裁决应当按照多数仲裁员的意见作出" [.art44Para2MajorityOpinion]
 @[norm_projection] def art44Para2MajorityProjection : LegalModel.EnumerationProjection art44Para2MajorityModel :=
   art44Para2MajorityMap.statement .procedure "仲裁庭"
     (decode := art44Para2MajorityMap.decodeExact "按照多数仲裁员的意见作出裁决" "裁决应当按照多数仲裁员的意见作出")
@@ -607,7 +611,7 @@ example :
     "仅核对第 44 条第 2 款少数意见分句。"
     [.art44Para2MinorityRecord]
 @[legal_model] def art44Para2MinorityMap : LegalModel.EnumerationMapping art44Para2MinorityModel :=
-  art44Para2MinorityModel.mapSingle "少数仲裁员的不同意见可以记入笔录"
+  art44Para2MinorityModel.mapSingleExplicit "少数仲裁员的不同意见可以记入笔录" [.art44Para2MinorityRecord]
 @[norm_projection] def art44Para2MinorityProjection : LegalModel.EnumerationProjection art44Para2MinorityModel :=
   art44Para2MinorityMap.statement .permission "少数仲裁员"
     (decode := art44Para2MinorityMap.decodeExact "将不同意见记入笔录" "少数仲裁员的不同意见可以记入笔录")
@@ -619,7 +623,7 @@ example :
     "仅核对第 44 条第 2 款首席意见分句。"
     [.art44Para2ChiefOpinion]
 @[legal_model] def art44Para2ChiefMap : LegalModel.EnumerationMapping art44Para2ChiefModel :=
-  art44Para2ChiefModel.mapSingle "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出"
+  art44Para2ChiefModel.mapSingleExplicit "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出" [.art44Para2ChiefOpinion]
 @[norm_projection] def art44Para2ChiefProjection : LegalModel.EnumerationProjection art44Para2ChiefModel :=
   art44Para2ChiefMap.statement .procedure "仲裁庭"
     (decode := art44Para2ChiefMap.decodeExact "按照首席仲裁员的意见作出裁决" "仲裁庭不能形成多数意见时，裁决应当按照首席仲裁员的意见作出")
@@ -632,7 +636,7 @@ example :
     "仅核对第 47 条第 1 款基础期限分句。"
     [.art47Para1SixtyDayLimit]
 @[legal_model] def art47Para1BaseMap : LegalModel.EnumerationMapping art47Para1BaseModel :=
-  art47Para1BaseModel.mapSingle "仲裁农村土地承包经营纠纷，应当自受理仲裁申请之日起六十日内结束"
+  art47Para1BaseModel.mapSingleExplicit "仲裁农村土地承包经营纠纷，应当自受理仲裁申请之日起六十日内结束" [.art47Para1SixtyDayLimit]
 @[norm_projection] def art47Para1BaseProjection : LegalModel.EnumerationProjection art47Para1BaseModel :=
   art47Para1BaseMap.statement .procedure "仲裁庭"
     (decode := art47Para1BaseMap.decodeExact "自受理仲裁申请之日起六十日内结束仲裁" "仲裁农村土地承包经营纠纷，应当自受理仲裁申请之日起六十日内结束")
@@ -646,7 +650,8 @@ example :
     "仅核对第 47 条第 1 款延长期限分句。"
     [.art47Para1ThirtyDayExtension]
 @[legal_model] def art47Para1ExtMap : LegalModel.EnumerationMapping art47Para1ExtModel :=
-  art47Para1ExtModel.mapSingle "案情复杂需要延长的，经农村土地承包仲裁委员会主任批准可以延长，并书面通知当事人，但延长期限不得超过三十日"
+  art47Para1ExtModel.mapSingleExplicit "案情复杂需要延长的，经农村土地承包仲裁委员会主任批准可以延长，并书面通知当事人，但延长期限不得超过三十日"
+  [.art47Para1ThirtyDayExtension]
 @[norm_projection] def art47Para1ExtProjection : LegalModel.EnumerationProjection art47Para1ExtModel :=
   art47Para1ExtMap.statement .procedure "农村土地承包仲裁委员会主任"
     (decode := art47Para1ExtMap.decodeExact "批准延长仲裁期限，并书面通知当事人" "案情复杂需要延长的，经农村土地承包仲裁委员会主任批准可以延长，并书面通知当事人，但延长期限不得超过三十日")
@@ -660,7 +665,7 @@ example :
     "仅核对第 48 条第 1 款起诉权分句。"
     [.art48Para1ThirtyDaySuit]
 @[legal_model] def art48Para1SuitMap : LegalModel.EnumerationMapping art48Para1SuitModel :=
-  art48Para1SuitModel.mapSingle "当事人不服仲裁裁决的，可以自收到裁决书之日起三十日内向人民法院起诉"
+  art48Para1SuitModel.mapSingleExplicit "当事人不服仲裁裁决的，可以自收到裁决书之日起三十日内向人民法院起诉" [.art48Para1ThirtyDaySuit]
 @[norm_projection] def art48Para1SuitProjection : LegalModel.EnumerationProjection art48Para1SuitModel :=
   art48Para1SuitMap.statement .right "当事人"
     (decode := art48Para1SuitMap.decodeExact
@@ -677,7 +682,7 @@ example :
     "仅核对第 48 条第 1 款生效分句。"
     [.art48Para1OverdueEffective]
 @[legal_model] def art48Para1EffectMap : LegalModel.EnumerationMapping art48Para1EffectModel :=
-  art48Para1EffectModel.mapSingle "逾期不起诉的，裁决书即发生法律效力"
+  art48Para1EffectModel.mapSingleExplicit "逾期不起诉的，裁决书即发生法律效力" [.art48Para1OverdueEffective]
 @[norm_projection] def art48Para1EffectProjection : LegalModel.EnumerationProjection art48Para1EffectModel :=
   art48Para1EffectMap.statement .effect "裁决书"
     (decode := art48Para1EffectMap.decodeExact

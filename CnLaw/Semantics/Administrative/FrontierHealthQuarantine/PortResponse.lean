@@ -597,7 +597,7 @@ example :
     "仅核对第 3 条第 1 款。"
     [.art3Para1Definition]
 @[legal_model] def art3Para1Map : LegalModel.EnumerationMapping art3Para1Model :=
-  art3Para1Model.mapSingle "本法所称传染病，包括检疫传染病、监测传染病和其他需要在口岸采取相应卫生检疫措施的新发传染病、突发原因不明的传染病"
+  art3Para1Model.mapSingleExplicit "本法所称传染病，包括检疫传染病、监测传染病和其他需要在口岸采取相应卫生检疫措施的新发传染病、突发原因不明的传染病" [.art3Para1Definition]
 @[norm_projection] def art3Para1Projection : LegalModel.EnumerationProjection art3Para1Model :=
   art3Para1Map.statement .composition "本法"
     (decode := art3Para1Map.decodeExact
@@ -610,7 +610,8 @@ example :
     "仅核对第 3 条第 2 款。"
     [.art3Para2CatalogueProcedure]
 @[legal_model] def art3Para2Map : LegalModel.EnumerationMapping art3Para2Model :=
-  art3Para2Model.mapSingle "检疫传染病目录，由国务院疾病预防控制部门会同海关总署编制、调整，报国务院批准后公布。监测传染病目录，由国务院疾病预防控制部门会同海关总署编制、调整并公布"
+  art3Para2Model.mapSingleExplicit "检疫传染病目录，由国务院疾病预防控制部门会同海关总署编制、调整，报国务院批准后公布。监测传染病目录，由国务院疾病预防控制部门会同海关总署编制、调整并公布"
+  [.art3Para2CatalogueProcedure]
 @[norm_projection] def art3Para2Projection : LegalModel.EnumerationProjection art3Para2Model :=
   art3Para2Map.statement .procedure "国务院疾病预防控制部门会同海关总署"
     (decode := art3Para2Map.decodeExact
@@ -624,7 +625,7 @@ example :
     "仅核对第 3 条第 3 款。"
     [.art3Para3CatalogueAdjustment]
 @[legal_model] def art3Para3Map : LegalModel.EnumerationMapping art3Para3Model :=
-  art3Para3Model.mapSingle "检疫传染病目录、监测传染病目录应当根据境内外传染病暴发、流行情况和危害程度及时调整"
+  art3Para3Model.mapSingleExplicit "检疫传染病目录、监测传染病目录应当根据境内外传染病暴发、流行情况和危害程度及时调整" [.art3Para3CatalogueAdjustment]
 @[norm_projection] def art3Para3Projection : LegalModel.EnumerationProjection art3Para3Model :=
   art3Para3Map.statement .duty "国务院疾病预防控制部门、海关总署"
     (decode := art3Para3Map.decodeExact
@@ -639,7 +640,7 @@ example :
     "仅核对第 11 条第 1 款。"
     [.art11Para1BasicInspection]
 @[legal_model] def art11Para1Map : LegalModel.EnumerationMapping art11Para1Model :=
-  art11Para1Model.mapSingle "对进境出境人员，海关可以要求如实申报健康状况及相关信息，进行体温检测、医学巡查，必要时可以查阅旅行证件"
+  art11Para1Model.mapSingleExplicit "对进境出境人员，海关可以要求如实申报健康状况及相关信息，进行体温检测、医学巡查，必要时可以查阅旅行证件" [.art11Para1BasicInspection]
 @[norm_projection] def art11Para1Projection : LegalModel.EnumerationProjection art11Para1Model :=
   art11Para1Map.statement .authority "海关"
     (decode := art11Para1Map.decodeExact
@@ -655,7 +656,8 @@ example :
     "仅核对第 11 条第 2 款。"
     [.art11Para2AdditionalInspection]
 @[legal_model] def art11Para2Map : LegalModel.EnumerationMapping art11Para2Model :=
-  art11Para2Model.mapSingle "除前款规定的检疫查验措施外，海关还可以根据情况对有关进境出境人员实施下列检疫查验措施：\n（一）要求提供疫苗接种证明或者其他预防措施证明并进行核查；\n（二）进行流行病学调查、医学检查；\n（三）法律、行政法规规定的其他检疫查验措施"
+  art11Para2Model.mapSingleExplicit "除前款规定的检疫查验措施外，海关还可以根据情况对有关进境出境人员实施下列检疫查验措施：\n（一）要求提供疫苗接种证明或者其他预防措施证明并进行核查；\n（二）进行流行病学调查、医学检查；\n（三）法律、行政法规规定的其他检疫查验措施"
+  [.art11Para2AdditionalInspection]
 @[norm_projection] def art11Para2Projection : LegalModel.EnumerationProjection art11Para2Model :=
   art11Para2Map.statement .authority "海关"
     (decode := art11Para2Map.decodeExact
@@ -670,7 +672,7 @@ example :
     "仅核对第 11 条第 3 款。"
     [.art11Para3RefusalOfEntry]
 @[legal_model] def art11Para3Map : LegalModel.EnumerationMapping art11Para3Model :=
-  art11Para3Model.mapSingle "进境的外国人拒绝接受本条规定的检疫查验措施的，海关可以作出不准其进境的决定，并同时通知移民管理机构"
+  art11Para3Model.mapSingleExplicit "进境的外国人拒绝接受本条规定的检疫查验措施的，海关可以作出不准其进境的决定，并同时通知移民管理机构" [.art11Para3RefusalOfEntry]
 @[norm_projection] def art11Para3Projection : LegalModel.EnumerationProjection art11Para3Model :=
   art11Para3Map.statement .authority "海关"
     (decode := art11Para3Map.decodeExact
@@ -684,7 +686,8 @@ example :
     "仅核对第 12 条第 1 款第 1 句。"
     [.art12Para1CustomsControl]
 @[legal_model] def art12Para1CustomsMap : LegalModel.EnumerationMapping art12Para1CustomsModel :=
-  art12Para1CustomsModel.mapSingle "海关依据检疫医师提供的检疫查验结果，对判定为检疫传染病染疫人、疑似染疫人的，应当立即采取有效的现场防控措施，并及时通知口岸所在地县级以上地方人民政府疾病预防控制部门"
+  art12Para1CustomsModel.mapSingleExplicit "海关依据检疫医师提供的检疫查验结果，对判定为检疫传染病染疫人、疑似染疫人的，应当立即采取有效的现场防控措施，并及时通知口岸所在地县级以上地方人民政府疾病预防控制部门"
+  [.art12Para1CustomsControl]
 @[norm_projection] def art12Para1CustomsProjection : LegalModel.EnumerationProjection art12Para1CustomsModel :=
   art12Para1CustomsMap.statement .duty "海关"
     (decode := art12Para1CustomsMap.decodeExact
@@ -700,7 +703,8 @@ example :
     "仅核对第 12 条第 1 款第 2 句。"
     [.art12Para1CdcTransfer]
 @[legal_model] def art12Para1CdcMap : LegalModel.EnumerationMapping art12Para1CdcModel :=
-  art12Para1CdcModel.mapSingle "接到通知的疾病预防控制部门应当及时组织将检疫传染病染疫人、疑似染疫人接送至县级以上地方人民政府指定的医疗机构或者其他场所实施隔离治疗或者医学观察"
+  art12Para1CdcModel.mapSingleExplicit "接到通知的疾病预防控制部门应当及时组织将检疫传染病染疫人、疑似染疫人接送至县级以上地方人民政府指定的医疗机构或者其他场所实施隔离治疗或者医学观察"
+  [.art12Para1CdcTransfer]
 @[norm_projection] def art12Para1CdcProjection : LegalModel.EnumerationProjection art12Para1CdcModel :=
   art12Para1CdcMap.statement .duty "接到通知的疾病预防控制部门"
     (decode := art12Para1CdcMap.decodeExact
@@ -716,7 +720,7 @@ example :
     "仅核对第 12 条第 1 款第 3 句。"
     [.art12Para1FacilityReceive]
 @[legal_model] def art12Para1FacilityMap : LegalModel.EnumerationMapping art12Para1FacilityModel :=
-  art12Para1FacilityModel.mapSingle "有关医疗机构和场所应当及时接收"
+  art12Para1FacilityModel.mapSingleExplicit "有关医疗机构和场所应当及时接收" [.art12Para1FacilityReceive]
 @[norm_projection] def art12Para1FacilityProjection : LegalModel.EnumerationProjection art12Para1FacilityModel :=
   art12Para1FacilityMap.statement .duty "有关医疗机构和场所"
     (decode := art12Para1FacilityMap.decodeExact "及时接收" "有关医疗机构和场所应当及时接收")
@@ -729,7 +733,8 @@ example :
     "仅核对第 12 条第 2 款第 1 句。"
     [.art12Para2CardAndNotice]
 @[legal_model] def art12Para2CustomsMap : LegalModel.EnumerationMapping art12Para2CustomsModel :=
-  art12Para2CustomsModel.mapSingle "对可能患有监测传染病的人员，海关应当发给就诊方便卡，并及时通知口岸所在地县级以上地方人民政府疾病预防控制部门"
+  art12Para2CustomsModel.mapSingleExplicit "对可能患有监测传染病的人员，海关应当发给就诊方便卡，并及时通知口岸所在地县级以上地方人民政府疾病预防控制部门"
+  [.art12Para2CardAndNotice]
 @[norm_projection] def art12Para2CustomsProjection : LegalModel.EnumerationProjection art12Para2CustomsModel :=
   art12Para2CustomsMap.statement .duty "海关"
     (decode := art12Para2CustomsMap.decodeExact
@@ -745,7 +750,7 @@ example :
     "仅核对第 12 条第 2 款第 2 句。"
     [.art12Para2PriorityCare]
 @[legal_model] def art12Para2HospitalMap : LegalModel.EnumerationMapping art12Para2HospitalModel :=
-  art12Para2HospitalModel.mapSingle "对持有就诊方便卡的人员，医疗机构应当优先诊治"
+  art12Para2HospitalModel.mapSingleExplicit "对持有就诊方便卡的人员，医疗机构应当优先诊治" [.art12Para2PriorityCare]
 @[norm_projection] def art12Para2HospitalProjection : LegalModel.EnumerationProjection art12Para2HospitalModel :=
   art12Para2HospitalMap.statement .duty "医疗机构"
     (decode := art12Para2HospitalMap.decodeExact "优先诊治" "对持有就诊方便卡的人员，医疗机构应当优先诊治")
@@ -757,7 +762,7 @@ example :
     "仅核对第 21 条第 1 款申报分句。"
     [.art21Para1DeclareRemains]
 @[legal_model] def art21Para1DeclareMap : LegalModel.EnumerationMapping art21Para1DeclareModel :=
-  art21Para1DeclareModel.mapSingle "托运尸体、骸骨进境出境的，托运人或者其代理人应当按照规定向海关如实申报"
+  art21Para1DeclareModel.mapSingleExplicit "托运尸体、骸骨进境出境的，托运人或者其代理人应当按照规定向海关如实申报" [.art21Para1DeclareRemains]
 @[norm_projection] def art21Para1DeclareProjection : LegalModel.EnumerationProjection art21Para1DeclareModel :=
   art21Para1DeclareMap.statement .duty "托运人或者其代理人"
     (decode := art21Para1DeclareMap.decodeExact "按照规定向海关如实申报" "托运尸体、骸骨进境出境的，托运人或者其代理人应当按照规定向海关如实申报")
@@ -770,7 +775,7 @@ example :
     "仅核对第 21 条第 1 款放行分句。"
     [.art21Para1PassRemains]
 @[legal_model] def art21Para1PassMap : LegalModel.EnumerationMapping art21Para1PassModel :=
-  art21Para1PassModel.mapSingle "经检疫查验合格后，方可进境出境"
+  art21Para1PassModel.mapSingleExplicit "经检疫查验合格后，方可进境出境" [.art21Para1PassRemains]
 @[norm_projection] def art21Para1PassProjection : LegalModel.EnumerationProjection art21Para1PassModel :=
   art21Para1PassMap.statement .permission "托运人或者其代理人"
     (prerequisites := ["经检疫查验合格"])
@@ -781,7 +786,7 @@ example :
     "仅核对第 21 条第 2 款。"
     [.art21Para2Cremation]
 @[legal_model] def art21Para2Map : LegalModel.EnumerationMapping art21Para2Model :=
-  art21Para2Model.mapSingle "因患检疫传染病死亡的，尸体应当就近火化"
+  art21Para2Model.mapSingleExplicit "因患检疫传染病死亡的，尸体应当就近火化" [.art21Para2Cremation]
 @[norm_projection] def art21Para2Projection : LegalModel.EnumerationProjection art21Para2Model :=
   art21Para2Map.statement .duty "因患检疫传染病死亡的，尸体"
     (decode := art21Para2Map.decodeExact "就近火化" "因患检疫传染病死亡的，尸体应当就近火化")
@@ -793,7 +798,8 @@ example :
     "仅核对第 22 条第 1 款。"
     [.art22Para1SpecialGoodsApproval]
 @[legal_model] def art22Para1Map : LegalModel.EnumerationMapping art22Para1Model :=
-  art22Para1Model.mapSingle "血液等人体组织、病原微生物、生物制品等关系公共卫生安全的货物、物品进境出境，除纳入药品、兽药、医疗器械管理的外，应当由海关事先实施卫生检疫审批，并经检疫查验合格后方可进境出境"
+  art22Para1Model.mapSingleExplicit "血液等人体组织、病原微生物、生物制品等关系公共卫生安全的货物、物品进境出境，除纳入药品、兽药、医疗器械管理的外，应当由海关事先实施卫生检疫审批，并经检疫查验合格后方可进境出境"
+  [.art22Para1SpecialGoodsApproval]
 @[norm_projection] def art22Para1Projection : LegalModel.EnumerationProjection art22Para1Model :=
   art22Para1Map.statement .duty "血液等人体组织、病原微生物、生物制品等关系公共卫生安全的货物、物品"
     (decode := art22Para1Map.decodeExact
@@ -808,7 +814,7 @@ example :
     "仅核对第 34 条第 1 款。"
     [.art34Para1ChapterScope]
 @[legal_model] def art34Para1Map : LegalModel.EnumerationMapping art34Para1Model :=
-  art34Para1Model.mapSingle "发生重大传染病疫情，需要在口岸采取应急处置措施的，适用本章规定"
+  art34Para1Model.mapSingleExplicit "发生重大传染病疫情，需要在口岸采取应急处置措施的，适用本章规定" [.art34Para1ChapterScope]
 @[norm_projection] def art34Para1Projection : LegalModel.EnumerationProjection art34Para1Model :=
   art34Para1Map.statement .purpose "口岸应急处置措施"
     (prerequisites := ["发生重大传染病疫情", "需要在口岸采取应急处置措施"])
@@ -820,7 +826,8 @@ example :
     "仅核对第 35 条第 1 款第 1 句。"
     [.art35Para1RequestApproval]
 @[legal_model] def art35Para1RequestMap : LegalModel.EnumerationMapping art35Para1RequestModel :=
-  art35Para1RequestModel.mapSingle "发生重大传染病疫情，需要在口岸采取应急处置措施的，海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门应当提请国务院批准启动应急响应"
+  art35Para1RequestModel.mapSingleExplicit "发生重大传染病疫情，需要在口岸采取应急处置措施的，海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门应当提请国务院批准启动应急响应"
+  [.art35Para1RequestApproval]
 @[norm_projection] def art35Para1RequestProjection : LegalModel.EnumerationProjection art35Para1RequestModel :=
   art35Para1RequestMap.statement .duty "海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门"
     (decode := art35Para1RequestMap.decodeExact
@@ -835,7 +842,8 @@ example :
     "仅核对第 35 条第 1 款第 2 句。"
     [.art35Para1CooperateResponse]
 @[legal_model] def art35Para1CooperateMap : LegalModel.EnumerationMapping art35Para1CooperateModel :=
-  art35Para1CooperateModel.mapSingle "海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门和其他有关部门应当依据各自职责，密切配合开展相关的应急处置工作"
+  art35Para1CooperateModel.mapSingleExplicit "海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门和其他有关部门应当依据各自职责，密切配合开展相关的应急处置工作"
+  [.art35Para1CooperateResponse]
 @[norm_projection] def art35Para1CooperateProjection : LegalModel.EnumerationProjection art35Para1CooperateModel :=
   art35Para1CooperateMap.statement .duty "海关总署、国务院卫生健康主管部门、国务院疾病预防控制部门和其他有关部门"
     (decode := art35Para1CooperateMap.decodeExact
@@ -849,7 +857,7 @@ example :
     "仅核对第 35 条第 2 款。"
     [.art35Para2LocalSupport]
 @[legal_model] def art35Para2Map : LegalModel.EnumerationMapping art35Para2Model :=
-  art35Para2Model.mapSingle "口岸所在地县级以上地方人民政府应当为应急处置提供场所、设施、设备、物资以及人力和技术等支持"
+  art35Para2Model.mapSingleExplicit "口岸所在地县级以上地方人民政府应当为应急处置提供场所、设施、设备、物资以及人力和技术等支持" [.art35Para2LocalSupport]
 @[norm_projection] def art35Para2Projection : LegalModel.EnumerationProjection art35Para2Model :=
   art35Para2Map.statement .duty "口岸所在地县级以上地方人民政府"
     (decode := art35Para2Map.decodeExact
@@ -863,7 +871,7 @@ example :
     "仅核对第 36 条第 1 款统领句。"
     [.art36Para1EmergencyStem]
 @[legal_model] def art36Para1StemMap : LegalModel.EnumerationMapping art36Para1StemModel :=
-  art36Para1StemModel.mapSingle "根据重大传染病疫情应急处置需要，经国务院决定，可以采取下列措施"
+  art36Para1StemModel.mapSingleExplicit "根据重大传染病疫情应急处置需要，经国务院决定，可以采取下列措施" [.art36Para1EmergencyStem]
 @[norm_projection] def art36Para1StemProjection : LegalModel.EnumerationProjection art36Para1StemModel :=
   art36Para1StemMap.statement .permission "国务院"
     (decode := art36Para1StemMap.decodeExact
@@ -894,7 +902,7 @@ example :
     "仅核对第 36 条第 2 款。"
     [.art36Para2AdvancePublish]
 @[legal_model] def art36Para2Map : LegalModel.EnumerationMapping art36Para2Model :=
-  art36Para2Model.mapSingle "采取前款规定的应急处置措施，应当事先公布"
+  art36Para2Model.mapSingleExplicit "采取前款规定的应急处置措施，应当事先公布" [.art36Para2AdvancePublish]
 @[norm_projection] def art36Para2Projection : LegalModel.EnumerationProjection art36Para2Model :=
   art36Para2Map.statement .duty "采取应急处置措施的单位"
     (decode := art36Para2Map.decodeExact "事先公布" "采取前款规定的应急处置措施，应当事先公布")
@@ -907,7 +915,7 @@ example :
     "仅核对第 37 条第 1 款。"
     [.art37Para1AdjustOrLift]
 @[legal_model] def art37Para1Map : LegalModel.EnumerationMapping art37Para1Model :=
-  art37Para1Model.mapSingle "采取本章规定的应急处置措施，应当根据重大传染病疫情防控的实际情况，及时调整或者解除，并予以公布"
+  art37Para1Model.mapSingleExplicit "采取本章规定的应急处置措施，应当根据重大传染病疫情防控的实际情况，及时调整或者解除，并予以公布" [.art37Para1AdjustOrLift]
 @[norm_projection] def art37Para1Projection : LegalModel.EnumerationProjection art37Para1Model :=
   art37Para1Map.statement .duty "采取应急处置措施的单位"
     (decode := art37Para1Map.decodeExact

@@ -269,7 +269,7 @@ theorem respondent_endpoints :
     "仅核对第 20 条第 1 款统领句。"
     [.art20Para1QualifyStem]
 @[legal_model] def art20Para1StemMap : LegalModel.EnumerationMapping art20Para1StemModel :=
-  art20Para1StemModel.mapSingle "申请农村土地承包经营纠纷仲裁应当符合下列条件"
+  art20Para1StemModel.mapSingleExplicit "申请农村土地承包经营纠纷仲裁应当符合下列条件" [.art20Para1QualifyStem]
 @[norm_projection] def art20Para1StemProjection : LegalModel.EnumerationProjection art20Para1StemModel :=
   art20Para1StemMap.statement .procedure "申请人"
     (decode := art20Para1StemMap.decodeExact
@@ -297,7 +297,8 @@ theorem respondent_endpoints :
     "仅核对第 21 条第 1 款。"
     [.art21Para1WrittenApplication]
 @[legal_model] def art21Para1Map : LegalModel.EnumerationMapping art21Para1Model :=
-  art21Para1Model.mapSingle "当事人申请仲裁，应当向纠纷涉及的土地所在地的农村土地承包仲裁委员会递交仲裁申请书。仲裁申请书可以邮寄或者委托他人代交。仲裁申请书应当载明申请人和被申请人的基本情况，仲裁请求和所根据的事实、理由，并提供相应的证据和证据来源"
+  art21Para1Model.mapSingleExplicit "当事人申请仲裁，应当向纠纷涉及的土地所在地的农村土地承包仲裁委员会递交仲裁申请书。仲裁申请书可以邮寄或者委托他人代交。仲裁申请书应当载明申请人和被申请人的基本情况，仲裁请求和所根据的事实、理由，并提供相应的证据和证据来源"
+  [.art21Para1WrittenApplication]
 @[norm_projection] def art21Para1Projection : LegalModel.EnumerationProjection art21Para1Model :=
   art21Para1Map.statement .procedure "当事人"
     (decode := art21Para1Map.decodeExact
@@ -310,7 +311,8 @@ theorem respondent_endpoints :
     "仅核对第 21 条第 2 款。"
     [.art21Para2OralApplication]
 @[legal_model] def art21Para2Map : LegalModel.EnumerationMapping art21Para2Model :=
-  art21Para2Model.mapSingle "书面申请确有困难的，可以口头申请，由农村土地承包仲裁委员会记入笔录，经申请人核实后由其签名、盖章或者按指印"
+  art21Para2Model.mapSingleExplicit "书面申请确有困难的，可以口头申请，由农村土地承包仲裁委员会记入笔录，经申请人核实后由其签名、盖章或者按指印"
+  [.art21Para2OralApplication]
 @[norm_projection] def art21Para2Projection : LegalModel.EnumerationProjection art21Para2Model :=
   art21Para2Map.statement .procedure "申请人"
     (prerequisites := ["书面申请确有困难"])
@@ -321,7 +323,8 @@ theorem respondent_endpoints :
     "仅核对第 22 条第 1 款统领句。"
     [.art22Para1ReviewStem]
 @[legal_model] def art22Para1StemMap : LegalModel.EnumerationMapping art22Para1StemModel :=
-  art22Para1StemModel.mapSingle "农村土地承包仲裁委员会应当对仲裁申请予以审查，认为符合本法第二十条规定的，应当受理。有下列情形之一的，不予受理；已受理的，终止仲裁程序"
+  art22Para1StemModel.mapSingleExplicit "农村土地承包仲裁委员会应当对仲裁申请予以审查，认为符合本法第二十条规定的，应当受理。有下列情形之一的，不予受理；已受理的，终止仲裁程序"
+  [.art22Para1ReviewStem]
 @[norm_projection] def art22Para1StemProjection : LegalModel.EnumerationProjection art22Para1StemModel :=
   art22Para1StemMap.statement .procedure "农村土地承包仲裁委员会"
     (decode := art22Para1StemMap.decodeExact
@@ -348,7 +351,8 @@ theorem respondent_endpoints :
     "仅核对第 23 条第 1 款。"
     [.art23Para1ApplicantNotice]
 @[legal_model] def art23Para1Map : LegalModel.EnumerationMapping art23Para1Model :=
-  art23Para1Model.mapSingle "农村土地承包仲裁委员会决定受理的，应当自收到仲裁申请之日起五个工作日内，将受理通知书、仲裁规则和仲裁员名册送达申请人；决定不予受理或者终止仲裁程序的，应当自收到仲裁申请或者发现终止仲裁程序情形之日起五个工作日内书面通知申请人，并说明理由"
+  art23Para1Model.mapSingleExplicit "农村土地承包仲裁委员会决定受理的，应当自收到仲裁申请之日起五个工作日内，将受理通知书、仲裁规则和仲裁员名册送达申请人；决定不予受理或者终止仲裁程序的，应当自收到仲裁申请或者发现终止仲裁程序情形之日起五个工作日内书面通知申请人，并说明理由"
+  [.art23Para1ApplicantNotice]
 @[norm_projection] def art23Para1Projection : LegalModel.EnumerationProjection art23Para1Model :=
   art23Para1Map.statement .procedure "农村土地承包仲裁委员会"
     (decode := art23Para1Map.decodeExact
@@ -363,7 +367,8 @@ theorem respondent_endpoints :
     "仅核对第 24 条第 1 款。"
     [.art24Para1RespondentService]
 @[legal_model] def art24Para1Map : LegalModel.EnumerationMapping art24Para1Model :=
-  art24Para1Model.mapSingle "农村土地承包仲裁委员会应当自受理仲裁申请之日起五个工作日内，将受理通知书、仲裁申请书副本、仲裁规则和仲裁员名册送达被申请人"
+  art24Para1Model.mapSingleExplicit "农村土地承包仲裁委员会应当自受理仲裁申请之日起五个工作日内，将受理通知书、仲裁申请书副本、仲裁规则和仲裁员名册送达被申请人"
+  [.art24Para1RespondentService]
 @[norm_projection] def art24Para1Projection : LegalModel.EnumerationProjection art24Para1Model :=
   art24Para1Map.statement .procedure "农村土地承包仲裁委员会"
     (decode := art24Para1Map.decodeExact

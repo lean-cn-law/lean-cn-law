@@ -244,7 +244,7 @@ theorem fine_edges :
     "仅核对第 14 条第 1 款。"
     [.art14Para1BoardingAndTelecom]
 @[legal_model] def art14Para1Map : LegalModel.EnumerationMapping art14Para1Model :=
-  art14Para1Model.mapSingle "海关可以登临交通运输工具进行检疫查验，对符合规定条件的，可以采取电讯方式进行检疫查验"
+  art14Para1Model.mapSingleExplicit "海关可以登临交通运输工具进行检疫查验，对符合规定条件的，可以采取电讯方式进行检疫查验" [.art14Para1BoardingAndTelecom]
 @[norm_projection] def art14Para1Projection : LegalModel.EnumerationProjection art14Para1Model :=
   art14Para1Map.statement .authority "海关"
     (decode := art14Para1Map.decodeExact
@@ -295,7 +295,7 @@ theorem fine_edges :
     "绑定 Response 法定构造子至第 45 条第 1 款原文。"
     [.correctAndWarn none]
 @[legal_model] def responseScopeMap : LegalModel.EnumerationMapping responseScopeModel :=
-  responseScopeModel.mapSingle "由海关责令改正，给予警告"
+  responseScopeModel.mapSingleExplicit "由海关责令改正，给予警告" [.correctAndWarn none]
 
 @[legal_model] def art14Para2Model : LegalModel (List CarrierNormClause) :=
   art14.literalModel
@@ -303,7 +303,8 @@ theorem fine_edges :
     "仅核对第 14 条第 2 款。"
     [.art14Para2PortMovementBan]
 @[legal_model] def art14Para2Map : LegalModel.EnumerationMapping art14Para2Model :=
-  art14Para2Model.mapSingle "除避险等紧急情况外，进境的交通运输工具在检疫查验结束前、出境的交通运输工具在检疫查验结束后至出境前，未经海关准许，不得驶离指定的检疫查验地点，不得装卸货物、物品，不得上下引航员以外的人员"
+  art14Para2Model.mapSingleExplicit "除避险等紧急情况外，进境的交通运输工具在检疫查验结束前、出境的交通运输工具在检疫查验结束后至出境前，未经海关准许，不得驶离指定的检疫查验地点，不得装卸货物、物品，不得上下引航员以外的人员"
+  [.art14Para2PortMovementBan]
 @[norm_projection] def art14Para2Projection : LegalModel.EnumerationProjection art14Para2Model :=
   art14Para2Map.statement .prohibition "进境出境交通运输工具"
     (decode := art14Para2Map.decodeExact
@@ -330,7 +331,7 @@ theorem fine_edges :
     "仅核对第 17 条负责人报告义务分句。"
     [.art17Para1MasterReportDuty]
 @[legal_model] def art17Para1ReportMap : LegalModel.EnumerationMapping art17Para1ReportModel :=
-  art17Para1ReportModel.mapSingle "交通运输工具负责人应当立即向海关报告"
+  art17Para1ReportModel.mapSingleExplicit "交通运输工具负责人应当立即向海关报告" [.art17Para1MasterReportDuty]
 @[norm_projection] def art17Para1ReportProjection : LegalModel.EnumerationProjection art17Para1ReportModel :=
   art17Para1ReportMap.statement .duty "交通运输工具负责人"
     (decode := art17Para1ReportMap.decodeExact "立即向海关报告" "交通运输工具负责人应当立即向海关报告")
@@ -344,7 +345,7 @@ theorem fine_edges :
     "仅核对第 17 条海关处置义务分句。"
     [.art17Para1CustomsMeasureDuty]
 @[legal_model] def art17Para1CustomsMap : LegalModel.EnumerationMapping art17Para1CustomsModel :=
-  art17Para1CustomsModel.mapSingle "海关应当依照本法规定采取相应的措施"
+  art17Para1CustomsModel.mapSingleExplicit "海关应当依照本法规定采取相应的措施" [.art17Para1CustomsMeasureDuty]
 @[norm_projection] def art17Para1CustomsProjection : LegalModel.EnumerationProjection art17Para1CustomsModel :=
   art17Para1CustomsMap.statement .duty "海关"
     (decode := art17Para1CustomsMap.decodeExact "依照本法规定采取相应的措施" "海关应当依照本法规定采取相应的措施")
@@ -357,7 +358,8 @@ theorem fine_edges :
     "仅核对第 45 条第 1 款统领句。"
     [.art45Para1CarrierPenaltyStem]
 @[legal_model] def art45Para1StemMap : LegalModel.EnumerationMapping art45Para1StemModel :=
-  art45Para1StemModel.mapSingle "违反本法规定，有下列情形之一的，对交通运输工具负责人，由海关责令改正，给予警告，可以并处五万元以下的罚款；情节严重的，并处五万元以上三十万元以下的罚款"
+  art45Para1StemModel.mapSingleExplicit "违反本法规定，有下列情形之一的，对交通运输工具负责人，由海关责令改正，给予警告，可以并处五万元以下的罚款；情节严重的，并处五万元以上三十万元以下的罚款"
+  [.art45Para1CarrierPenaltyStem]
 @[norm_projection] def art45Para1StemProjection : LegalModel.EnumerationProjection art45Para1StemModel :=
   art45Para1StemMap.statement .penalty "交通运输工具负责人"
     (decode := art45Para1StemMap.decodeExact
@@ -390,7 +392,7 @@ theorem fine_edges :
     "仅核对第 45 条第 2 款统领句。"
     [.art45Para2CargoPenaltyStem]
 @[legal_model] def art45Para2StemMap : LegalModel.EnumerationMapping art45Para2StemModel :=
-  art45Para2StemModel.mapSingle "有下列情形之一的，依照前款规定给予处罚"
+  art45Para2StemModel.mapSingleExplicit "有下列情形之一的，依照前款规定给予处罚" [.art45Para2CargoPenaltyStem]
 @[norm_projection] def art45Para2StemProjection : LegalModel.EnumerationProjection art45Para2StemModel :=
   art45Para2StemMap.statement .penalty
     "进境出境货物、物品的收发货人、收寄件人、携运人（携带人）、承运人或者其代理人；托运尸体、骸骨的托运人或者其代理人"

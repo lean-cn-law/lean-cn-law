@@ -294,7 +294,7 @@ example :
     "仅核对第 16 条第 1 款义务分句。"
     [.art16Para1ConsentAndRespect]
 @[legal_model] def art16Para1DutyMap : LegalModel.EnumerationMapping art16Para1DutyModel :=
-  art16Para1DutyModel.mapSingle "进行非物质文化遗产调查，应当征得调查对象的同意，尊重其风俗习惯"
+  art16Para1DutyModel.mapSingleExplicit "进行非物质文化遗产调查，应当征得调查对象的同意，尊重其风俗习惯" [.art16Para1ConsentAndRespect]
 @[norm_projection] def art16Para1DutyProjection : LegalModel.EnumerationProjection art16Para1DutyModel :=
   art16Para1DutyMap.statement .duty "进行非物质文化遗产调查的主体"
     (decode := art16Para1DutyMap.decodeExact
@@ -309,7 +309,7 @@ example :
     "仅核对第 16 条第 1 款禁令分句。"
     [.art16Para1NoHarm]
 @[legal_model] def art16Para1BanMap : LegalModel.EnumerationMapping art16Para1BanModel :=
-  art16Para1BanModel.mapSingle "不得损害其合法权益"
+  art16Para1BanModel.mapSingleExplicit "不得损害其合法权益" [.art16Para1NoHarm]
 @[norm_projection] def art16Para1BanProjection : LegalModel.EnumerationProjection art16Para1BanModel :=
   art16Para1BanMap.statement .prohibition "进行非物质文化遗产调查的主体"
     (decode := art16Para1BanMap.decodeExact "损害调查对象的合法权益" "不得损害其合法权益")
@@ -322,7 +322,8 @@ example :
     "仅核对第 17 条第 1 款抢救保存分句。"
     [.art17Para1RescueSave]
 @[legal_model] def art17Para1RescueMap : LegalModel.EnumerationMapping art17Para1RescueModel :=
-  art17Para1RescueModel.mapSingle "对通过调查或者其他途径发现的濒临消失的非物质文化遗产项目，县级人民政府文化主管部门应当立即予以记录并收集有关实物，或者采取其他抢救性保存措施"
+  art17Para1RescueModel.mapSingleExplicit "对通过调查或者其他途径发现的濒临消失的非物质文化遗产项目，县级人民政府文化主管部门应当立即予以记录并收集有关实物，或者采取其他抢救性保存措施"
+  [.art17Para1RescueSave]
 @[norm_projection] def art17Para1RescueProjection : LegalModel.EnumerationProjection art17Para1RescueModel :=
   art17Para1RescueMap.statement .duty "县级人民政府文化主管部门"
     (decode := art17Para1RescueMap.decodeExact
@@ -338,7 +339,7 @@ example :
     "仅核对第 17 条第 1 款支持传承分句。"
     [.art17Para1SupportTransmission]
 @[legal_model] def art17Para1SupportMap : LegalModel.EnumerationMapping art17Para1SupportModel :=
-  art17Para1SupportModel.mapSingle "对需要传承的，应当采取有效措施支持传承"
+  art17Para1SupportModel.mapSingleExplicit "对需要传承的，应当采取有效措施支持传承" [.art17Para1SupportTransmission]
 @[norm_projection] def art17Para1SupportProjection : LegalModel.EnumerationProjection art17Para1SupportModel :=
   art17Para1SupportMap.statement .duty "县级人民政府文化主管部门"
     (decode := art17Para1SupportMap.decodeExact
@@ -353,7 +354,7 @@ example :
     "仅核对第 25 条第 1 款。"
     [.art25Para1NationalPlan]
 @[legal_model] def art25Para1Map : LegalModel.EnumerationMapping art25Para1Model :=
-  art25Para1Model.mapSingle "国务院文化主管部门应当组织制定保护规划，对国家级非物质文化遗产代表性项目予以保护"
+  art25Para1Model.mapSingleExplicit "国务院文化主管部门应当组织制定保护规划，对国家级非物质文化遗产代表性项目予以保护" [.art25Para1NationalPlan]
 @[norm_projection] def art25Para1Projection : LegalModel.EnumerationProjection art25Para1Model :=
   art25Para1Map.statement .duty "国务院文化主管部门"
     (decode := art25Para1Map.decodeExact
@@ -367,7 +368,8 @@ example :
     "仅核对第 25 条第 2 款。"
     [.art25Para2LocalPlan]
 @[legal_model] def art25Para2Map : LegalModel.EnumerationMapping art25Para2Model :=
-  art25Para2Model.mapSingle "省、自治区、直辖市人民政府文化主管部门应当组织制定保护规划，对本级人民政府批准公布的地方非物质文化遗产代表性项目予以保护"
+  art25Para2Model.mapSingleExplicit "省、自治区、直辖市人民政府文化主管部门应当组织制定保护规划，对本级人民政府批准公布的地方非物质文化遗产代表性项目予以保护"
+  [.art25Para2LocalPlan]
 @[norm_projection] def art25Para2Projection : LegalModel.EnumerationProjection art25Para2Model :=
   art25Para2Map.statement .duty "省、自治区、直辖市人民政府文化主管部门"
     (decode := art25Para2Map.decodeExact
@@ -380,7 +382,7 @@ example :
     "仅核对第 25 条第 3 款。"
     [.art25Para3EndangeredFocus]
 @[legal_model] def art25Para3Map : LegalModel.EnumerationMapping art25Para3Model :=
-  art25Para3Model.mapSingle "制定非物质文化遗产代表性项目保护规划，应当对濒临消失的非物质文化遗产代表性项目予以重点保护"
+  art25Para3Model.mapSingleExplicit "制定非物质文化遗产代表性项目保护规划，应当对濒临消失的非物质文化遗产代表性项目予以重点保护" [.art25Para3EndangeredFocus]
 @[norm_projection] def art25Para3Projection : LegalModel.EnumerationProjection art25Para3Model :=
   art25Para3Map.statement .duty "制定非物质文化遗产代表性项目保护规划的部门"
     (decode := art25Para3Map.decodeExact
@@ -393,7 +395,8 @@ example :
     "仅核对第 27 条第 1 款。"
     [.art27Para1PlanOversight]
 @[legal_model] def art27Para1Map : LegalModel.EnumerationMapping art27Para1Model :=
-  art27Para1Model.mapSingle "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门应当对非物质文化遗产代表性项目保护规划的实施情况进行监督检查；发现保护规划未能有效实施的，应当及时纠正、处理"
+  art27Para1Model.mapSingleExplicit "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门应当对非物质文化遗产代表性项目保护规划的实施情况进行监督检查；发现保护规划未能有效实施的，应当及时纠正、处理"
+  [.art27Para1PlanOversight]
 @[norm_projection] def art27Para1Projection : LegalModel.EnumerationProjection art27Para1Model :=
   art27Para1Map.statement .duty "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门"
     (decode := art27Para1Map.decodeExact
@@ -406,7 +409,8 @@ example :
     "仅核对第 29 条第 1 款。"
     [.art29Para1RecognizeBearers]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门对本级人民政府批准公布的非物质文化遗产代表性项目，可以认定代表性传承人"
+  art29Para1Model.mapSingleExplicit "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门对本级人民政府批准公布的非物质文化遗产代表性项目，可以认定代表性传承人"
+  [.art29Para1RecognizeBearers]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .authority "国务院文化主管部门和省、自治区、直辖市人民政府文化主管部门"
     (decode := art29Para1Map.decodeExact
@@ -421,7 +425,8 @@ example :
     "仅核对第 29 条第 2 款。"
     [.art29Para2BearerCriteria]
 @[legal_model] def art29Para2Map : LegalModel.EnumerationMapping art29Para2Model :=
-  art29Para2Model.mapSingle "非物质文化遗产代表性项目的代表性传承人应当符合下列条件：\n（一）熟练掌握其传承的非物质文化遗产；\n（二）在特定领域内具有代表性，并在一定区域内具有较大影响；\n（三）积极开展传承活动"
+  art29Para2Model.mapSingleExplicit "非物质文化遗产代表性项目的代表性传承人应当符合下列条件：\n（一）熟练掌握其传承的非物质文化遗产；\n（二）在特定领域内具有代表性，并在一定区域内具有较大影响；\n（三）积极开展传承活动"
+  [.art29Para2BearerCriteria]
 @[norm_projection] def art29Para2Projection : LegalModel.EnumerationProjection art29Para2Model :=
   art29Para2Map.statement .composition "非物质文化遗产代表性项目的代表性传承人"
     (decode := art29Para2Map.decodeExact
@@ -435,7 +440,8 @@ example :
     "仅核对第 29 条第 3 款。"
     [.art29Para3BearerProcedure]
 @[legal_model] def art29Para3Map : LegalModel.EnumerationMapping art29Para3Model :=
-  art29Para3Model.mapSingle "认定非物质文化遗产代表性项目的代表性传承人，应当参照执行本法有关非物质文化遗产代表性项目评审的规定，并将所认定的代表性传承人名单予以公布"
+  art29Para3Model.mapSingleExplicit "认定非物质文化遗产代表性项目的代表性传承人，应当参照执行本法有关非物质文化遗产代表性项目评审的规定，并将所认定的代表性传承人名单予以公布"
+  [.art29Para3BearerProcedure]
 @[norm_projection] def art29Para3Projection : LegalModel.EnumerationProjection art29Para3Model :=
   art29Para3Map.statement .procedure "认定非物质文化遗产代表性项目的代表性传承人的部门"
     (decode := art29Para3Map.decodeExact
@@ -450,7 +456,8 @@ example :
     "仅核对第 31 条第 1 款。"
     [.art31Para1BearerDuties]
 @[legal_model] def art31Para1Map : LegalModel.EnumerationMapping art31Para1Model :=
-  art31Para1Model.mapSingle "非物质文化遗产代表性项目的代表性传承人应当履行下列义务：\n（一）开展传承活动，培养后继人才；\n（二）妥善保存相关的实物、资料；\n（三）配合文化主管部门和其他有关部门进行非物质文化遗产调查；\n（四）参与非物质文化遗产公益性宣传"
+  art31Para1Model.mapSingleExplicit "非物质文化遗产代表性项目的代表性传承人应当履行下列义务：\n（一）开展传承活动，培养后继人才；\n（二）妥善保存相关的实物、资料；\n（三）配合文化主管部门和其他有关部门进行非物质文化遗产调查；\n（四）参与非物质文化遗产公益性宣传"
+  [.art31Para1BearerDuties]
 @[norm_projection] def art31Para1Projection : LegalModel.EnumerationProjection art31Para1Model :=
   art31Para1Map.statement .duty "非物质文化遗产代表性项目的代表性传承人"
     (decode := art31Para1Map.decodeExact
@@ -464,7 +471,8 @@ example :
     "仅核对第 31 条第 2 款。"
     [.art31Para2CancelOrReassign]
 @[legal_model] def art31Para2Map : LegalModel.EnumerationMapping art31Para2Model :=
-  art31Para2Model.mapSingle "非物质文化遗产代表性项目的代表性传承人无正当理由不履行前款规定义务的，文化主管部门可以取消其代表性传承人资格，重新认定该项目的代表性传承人；丧失传承能力的，文化主管部门可以重新认定该项目的代表性传承人"
+  art31Para2Model.mapSingleExplicit "非物质文化遗产代表性项目的代表性传承人无正当理由不履行前款规定义务的，文化主管部门可以取消其代表性传承人资格，重新认定该项目的代表性传承人；丧失传承能力的，文化主管部门可以重新认定该项目的代表性传承人"
+  [.art31Para2CancelOrReassign]
 @[norm_projection] def art31Para2Projection : LegalModel.EnumerationProjection art31Para2Model :=
   art31Para2Map.statement .authority "文化主管部门"
     (decode := art31Para2Map.decodeExact
