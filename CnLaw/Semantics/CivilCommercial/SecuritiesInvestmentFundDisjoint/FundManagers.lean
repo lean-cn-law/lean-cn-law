@@ -160,17 +160,22 @@ theorem art13_establishment_iff (f : Art13Facts) :
   changeDenied : FactStatus
   changeReasonGiven : FactStatus
 
-/-- 第 14 条输出：设立 6 自然月审查合规、变更审批触发、变更审批及 60 日程序合规。 -/
+/-- 第 14 条输出：
+- `establishmentReviewCompliant`：设立申请 6 个自然月内决定、通知及不予批准说明理由的机关审查程序合规；
+- `changeRequiresApproval`：变更持股 ≥ 5% 股东、实际控制人或其他重大事项是否触发报批义务；
+- `changeImplementationPermitted`：基金管理公司是否获准实施该变更（不需报批直接允许，需报批则须经证监会批准）；
+- `changeAgencyProcedureCompliant`：证监会对需报批变更的审查程序是否合规（60 个自然日内决定、通知申请人及不予批准须说明理由；与是否批准的实体结论分离，确保合法驳回与无理由驳回可区分）。 -/
 @[legal_model] structure Art14Outcome where
   establishmentReviewCompliant : FactStatus
   changeRequiresApproval : FactStatus
-  changeReviewCompliant : FactStatus
+  changeImplementationPermitted : FactStatus
+  changeAgencyProcedureCompliant : FactStatus
 
 @[legal_model] def art14ApprovalTimelines : LegalModel (Art14Facts → Art14Outcome) :=
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 14) "1"
       "国务院证券监督管理机构应当自受理基金管理公司设立申请之日起六个月内依照本法第十三条规定的条件和审慎监管原则进行审查，作出批准或者不予批准的决定，并通知申请人；不予批准的，应当说明理由。")
-    "设立申请须自受理起 6 个自然月内作出决定并通知，不予批准须说明理由；变更持股 ≥ 5% 股东（精确交叉相乘 `totalShares ≤ 20 * changedShareholderShares`，分母为 0 或分子超分母保持待定）、变更实际控制人或其他重大事项须报证监会批准，并在受理起 60 个自然日内决定通知及驳回说明理由。"
+    "设立申请须自受理起 6 个自然月内作出决定并通知，不予批准须说明理由；变更持股 ≥ 5% 股东（精确交叉相乘 `totalShares ≤ 20 * changedShareholderShares`，分母为 0 或分子超分母保持待定）、变更实际控制人或其他重大事项须报证监会批准。模型将“公司是否获准实施变更（`changeImplementationPermitted`）”与“机关 60 日决定、通知及驳回说明理由程序合规（`changeAgencyProcedureCompliant`）”分列，确保依法不予批准且已说明理由时不再误判机关程序缺失。"
     "精确检验 6 个自然月（`withinCalendarMonths`）、60 个自然日（`withinCalendarDays`）与 5% 股权比例，分母无效时保持 `.undetermined`。"
     (fun f =>
       let estTimely := fsOfOptionBool (withinCalendarMonths f.establishmentAcceptedDate f.establishmentDecisionDate 6)
@@ -184,8 +189,9 @@ theorem art13_establishment_iff (f : Art13Facts) :
       let chgReason := fsImplies f.changeDenied f.changeReasonGiven
       { establishmentReviewCompliant := FactStatus.all [estTimely, f.establishmentNotified, estReason]
         changeRequiresApproval := requiresApproval
-        changeReviewCompliant :=
-          fsImplies requiresApproval (FactStatus.all [f.changeCsrcApproved, chgTimely, f.changeNotified, chgReason]) })
+        changeImplementationPermitted := fsImplies requiresApproval f.changeCsrcApproved
+        changeAgencyProcedureCompliant :=
+          fsImplies requiresApproval (FactStatus.all [chgTimely, f.changeNotified, chgReason]) })
     (supporting :=
       [⟨LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 14) "2"
           "基金管理公司变更持有百分之五以上股权的股东，变更公司的实际控制人，或者变更其他重大事项，应当报经国务院证券监督管理机构批准。国务院证券监督管理机构应当自受理申请之日起六十日内作出批准或者不予批准的决定，并通知申请人；不予批准的，应当说明理由。",
@@ -239,22 +245,64 @@ theorem art14_approval_timelines_iff (f : Art14Facts) :
     grind
 
 theorem art14_change_review_iff (f : Art14Facts) :
-    ((art14ApprovalTimelines.expected f).changeReviewCompliant = .established ↔
+    ((art14ApprovalTimelines.expected f).changeImplementationPermitted = .established ↔
       (art14ApprovalTimelines.expected f).changeRequiresApproval = .negated ∨
-      (f.changeCsrcApproved = .established ∧
-       withinCalendarDays f.changeAcceptedDate f.changeDecisionDate 60 false = some true ∧
+      f.changeCsrcApproved = .established) ∧
+    ((art14ApprovalTimelines.expected f).changeImplementationPermitted = .negated ↔
+      (art14ApprovalTimelines.expected f).changeRequiresApproval = .established ∧
+      f.changeCsrcApproved = .negated) ∧
+    ((art14ApprovalTimelines.expected f).changeAgencyProcedureCompliant = .established ↔
+      (art14ApprovalTimelines.expected f).changeRequiresApproval = .negated ∨
+      (withinCalendarDays f.changeAcceptedDate f.changeDecisionDate 60 false = some true ∧
        f.changeNotified = .established ∧
        (f.changeDenied = .negated ∨ f.changeReasonGiven = .established))) ∧
-    ((art14ApprovalTimelines.expected f).changeReviewCompliant = .negated ↔
+    ((art14ApprovalTimelines.expected f).changeAgencyProcedureCompliant = .negated ↔
       (art14ApprovalTimelines.expected f).changeRequiresApproval = .established ∧
-      (f.changeCsrcApproved = .negated ∨
-       withinCalendarDays f.changeAcceptedDate f.changeDecisionDate 60 false = some false ∨
+      (withinCalendarDays f.changeAcceptedDate f.changeDecisionDate 60 false = some false ∨
        f.changeNotified = .negated ∨
        (f.changeDenied = .established ∧ f.changeReasonGiven = .negated))) := by
   simp only [art14ApprovalTimelines, LegalModel.literal, FactStatus.all,
     fs_implies_est, fs_implies_neg, fs_and_est, fs_and_neg,
     fsOfOptionBool_est, fsOfOptionBool_neg]
   grind
+
+/-- 第 14 条第 2 款 5% 股权门槛与批准/有理由拒绝/无理由拒绝分离见证：
+1. 持股 5/100 触发报批，受理后第 10 日批准并通知：`changeRequiresApproval`、`changeImplementationPermitted` 与 `changeAgencyProcedureCompliant` 均为 `.established`；
+2. 同一 5/100 持股变更于第 10 日不予批准、已通知且已说明理由：未获准实施（`changeImplementationPermitted = .negated`），但机关审查程序合规（`changeAgencyProcedureCompliant = .established`）；
+3. 仅删去说明理由（`changeReasonGiven = .negated`）：机关审查程序立即转为 `.negated`，严格区分合法驳回与无理由驳回；
+4. 持股 4/100 且无实控人/重大事项变更：`changeRequiresApproval = .negated`，保留精确 5% 门槛边界。 -/
+theorem art14_denial_reason_and_five_percent_witnesses :
+    let mk (shares : Nat) (approved denied reason : FactStatus) : Art14Facts :=
+      { establishmentAcceptedDate := ⟨2024, 1, 1⟩
+        establishmentDecisionDate := ⟨2024, 3, 1⟩
+        establishmentNotified := .established
+        establishmentDenied := .negated
+        establishmentReasonGiven := .negated
+        totalShares := 100
+        changedShareholderShares := shares
+        changesActualController := .negated
+        changesOtherMajorMatter := .negated
+        changeCsrcApproved := approved
+        changeAcceptedDate := ⟨2024, 5, 1⟩
+        changeDecisionDate := ⟨2024, 5, 11⟩
+        changeNotified := .established
+        changeDenied := denied
+        changeReasonGiven := reason }
+    let oApproved := art14ApprovalTimelines.expected (mk 5 .established .negated .negated)
+    let oDeniedWithReason := art14ApprovalTimelines.expected (mk 5 .negated .established .established)
+    let oDeniedNoReason := art14ApprovalTimelines.expected (mk 5 .negated .established .negated)
+    let oBelow5Pct := art14ApprovalTimelines.expected (mk 4 .negated .negated .negated)
+    oApproved.changeRequiresApproval = .established ∧
+    oApproved.changeImplementationPermitted = .established ∧
+    oApproved.changeAgencyProcedureCompliant = .established ∧
+    oDeniedWithReason.changeRequiresApproval = .established ∧
+    oDeniedWithReason.changeImplementationPermitted = .negated ∧
+    oDeniedWithReason.changeAgencyProcedureCompliant = .established ∧
+    oDeniedNoReason.changeRequiresApproval = .established ∧
+    oDeniedNoReason.changeImplementationPermitted = .negated ∧
+    oDeniedNoReason.changeAgencyProcedureCompliant = .negated ∧
+    oBelow5Pct.changeRequiresApproval = .negated := by
+  decide
 
 /-! ## 第 15 条 · 公募基金管理人董监高及从业人员六类任职禁止 -/
 

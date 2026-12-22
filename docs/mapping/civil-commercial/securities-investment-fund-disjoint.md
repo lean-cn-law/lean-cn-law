@@ -12,7 +12,7 @@
 |---|---|---|
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/Common.lean` | 共用辅助原语 | `fsImplies`、`fsAny`、`fsIf`、`fsOfOptionBool`、强 Kleene 三值双向充要引理、`calendarDaysBetween?`、`withinCalendarDays`、`meetsAdvanceNoticeDays`、`withinCalendarMonths`、`withinCalendarYears`、`hasReachedCalendarYears`、`onOrAfterEffectiveDate`、`inFineRange`、`dualTierFineValid` |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/GeneralProvisions.lean` | 第 1–11 条（11 条） | 立法宗旨、境内募集适用域与《信托法》/《证券法》补漏顺位（`art2_scope_and_fallback_iff`）、公募按份额 vs 私募合同约定收益风险二分（`art3_rights_and_risk_iff`）、第 5–7 条基金财产独立性与出资额封顶/清算破产隔离/双向抵销禁止/强制执行隔离（`art5_independence_iff`、`art6_setoff_prohibition_iff`、`art7_enforcement_immunity_iff`）、税收代扣代缴、忠实勤勉与审慎经营、行业协会设立与证监会及派出机构授权监管 |
-| `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/FundManagers.lean` | 第 12–31 条（20 条） | 一般/公募管理人主体资格二分、第 13 条公募公司八项条件（实缴货币注册资本 ≥ 1 亿元人民币及主要股东最近 3 自然年无违法 `art13_establishment_iff`）、第 14 条设立 6 自然月与 ≥ 5% 股权/实控人/重大事项 60 自然日审批（`art14_approval_timelines_iff`、`art14_change_review_iff`）、第 15 条六类任职禁止（破产吊销未逾 5 自然年）、第 16 条 3 自然年经历及高管额外从业资格非对称（`art16_officer_qualifications_iff`）、第 17–22 条投资申报/竞业禁止/十二项职责/八项禁令/持有人利益优先/风险准备金优先赔付守恒（`art22_risk_reserve_iff_and_conservation`）、第 23–27 条股东限权/违规两步监管与验收后 3 日解除/边控冻结、第 28–31 条职责终止/6 自然月承接/离任审计/私募规范授权 |
+| `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/FundManagers.lean` | 第 12–31 条（20 条） | 一般/公募管理人主体资格二分、第 13 条公募公司八项条件（实缴货币注册资本 ≥ 1 亿元人民币及主要股东最近 3 自然年无违法 `art13_establishment_iff`）、第 14 条设立 6 自然月与 ≥ 5% 股权/实控人/重大事项 60 自然日审批（将公司是否获准实施变更 `changeImplementationPermitted` 与证监会 60 日决定、通知及驳回说明理由程序合规 `changeAgencyProcedureCompliant` 显式分离，`art14_approval_timelines_iff`、`art14_change_review_iff`、`art14_denial_reason_and_five_percent_witnesses`）、第 15 条六类任职禁止（破产吊销未逾 5 自然年）、第 16 条 3 自然年经历及高管额外从业资格非对称（`art16_officer_qualifications_iff`）、第 17–22 条投资申报/竞业禁止/十二项职责/八项禁令/持有人利益优先/风险准备金优先赔付守恒（`art22_risk_reserve_iff_and_conservation`）、第 23–27 条股东限权/违规两步监管与验收后 3 日解除/边控冻结、第 28–31 条职责终止/6 自然月承接/离任审计/私募规范授权 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/FundCustodians.lean` | 第 32–43 条（12 条） | 第 32 条商业银行（证监会会同国务院银行业监管机构联合核准）vs 其他金融机构（证监会单独核准）双轨核准（`art32_custodian_approval_iff`）、八项托管条件、第 34 条专门托管部门人员准用第 15/17/18 条与高管准用第 16 条二分（`art34_cross_reference_iff`）、第 35 条管理人托管人彻底隔离、十一项托管职责、第 37 条违法指令未生效拒执 vs 已生效通知报告双轨（`art37_instruction_handling_iff`）、准用第 20/22 条、第 39–43 条两步监管及 3 日解除/连续 3 自然年未开展业务取消资格/职责终止/6 自然月承接与离任审计 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/OperationAndPublicOffering.lean` | 第 44–57 条（14 条） | 封闭式与开放式定义及互斥证明（`art45_closed_and_open_mutually_exclusive`）、持有人七项权利及信息查阅权公私募二分（`art46_holder_rights_iff`）、持有人大会与日常机构职权及禁干涉投资红线、第 50 条公开募集法定界定（向特定对象累计超过 200 人 `art50_public_offering_iff`）、注册六文件/合同十七项/招募书九项/6 自然月审查、第 56 条发售 3 日前公布双候选精确分歧（`art56_advance_3days_candidates_disagree_iff`、`art56_advance_3days_disagreement_witness`）、第 57 条 6 自然月内募集及超期备案/重新注册双分流 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/TradingAndDisclosure.lean` | 第 61–71、74–77 条（15 条） | 第 62 条上市交易五项条件（合同期 ≥ 5 自然年、募资 ≥ 2 亿元、持有人 ≥ 1000 人 `art62_listing_conditions_iff`）、上市规则批准与终止上市四类事由、第 66 条默认每工作日办理 vs 合同另约须按约履行（履行待查保留待核）及申购/赎回“成立 vs 生效”双阶段区分（`art66_formation_effectiveness_iff`、`art66_contract_schedule_regression`）、第 67 条按时付赎回款与三类法定例外及独立当日报备义务（纳入整体合规判断且保留无例外按时支付正例 `art67_redemption_payment_iff`、`art67_same_day_filing_regression`）、第 68 条依证监会配套口径核定合格流动性资产与计算基数并支持特殊品种豁免的通用比例检验（直接机器证明与既有《运作管理办法》第 28 条 `SecuritiesFunds/InvestmentLimits.lean` 基金资产净值 5%、现金及一年内到期政府债券口径完全对齐 `art68_liquidity_reserve_iff`、`art68_measures_art28_alignment_and_boundaries`）、第 69 条申赎价格整数分加减与失败关闭、第 70 条净值计价错误 0.5% 公告备案门槛及双候选精确分歧（`art70_half_percent_candidates_disagree_iff`、`art70_half_percent_disagreement_witness`）、第 71 条资产组合投资与第 74–77 条信息披露质量/时效/十一类范围/五项禁令 |
@@ -53,24 +53,24 @@
 | 第 11 条 | `GeneralProvisions.lean`: `L457` | `S018/Part001.lean:25`（1 处：骨架逐字完全一致） |
 | 第 12 条 | `FundManagers.lean`: `L40`/`L49` | `S018/Part001.lean:26`、`S018/Part001.lean:27`（2 处：骨架逐字完全一致） |
 | 第 13 条 | `FundManagers.lean`: `L84` | `S018/Part001.lean:28`（1 处：换行排版归一（零字差）） |
-| 第 14 条 | `FundManagers.lean`: `L172`/`L191` | `S018/Part001.lean:29`、`S018/Part001.lean:30`（1×骨架逐字完全一致；1×骨架同款多规范拼接逐字一致） |
-| 第 15 条 | `FundManagers.lean`: `L275` | `S018/Part001.lean:31`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 16 条 | `FundManagers.lean`: `L335` | `S018/Part001.lean:32`（1 处：骨架逐字完全一致） |
-| 第 17 条 | `FundManagers.lean`: `L377`/`L387` | `S018/Part001.lean:33`、`S018/Part001.lean:34`（2 处：骨架逐字完全一致） |
-| 第 18 条 | `FundManagers.lean`: `L416` | `S018/Part001.lean:35`（1 处：骨架逐字完全一致） |
-| 第 19 条 | `FundManagers.lean`: `L451` | `S018/Part001.lean:36`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 20 条 | `FundManagers.lean`: `L495` | `S018/Part001.lean:37`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 21 条 | `FundManagers.lean`: `L533`/`L542`/`L545` | `S018/Part001.lean:38`、`S018/Part001.lean:39`、`S018/Part001.lean:40`（3 处：骨架逐字完全一致） |
-| 第 22 条 | `FundManagers.lean`: `L581`/`L592` | `S018/Part001.lean:41`、`S018/Part001.lean:42`（2 处：骨架逐字完全一致） |
-| 第 23 条 | `FundManagers.lean`: `L634`/`L648`/`L651` | `S018/Part001.lean:43`、`S018/Part001.lean:44`、`S018/Part001.lean:45`（1×骨架导语逐字+分项载于 cond/固定镜像；2×骨架逐字完全一致） |
-| 第 24 条 | `FundManagers.lean`: `L707`/`L720` | `S018/Part001.lean:46`、`S018/Part001.lean:47`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架同款多规范拼接逐字一致） |
-| 第 25 条 | `FundManagers.lean`: `L756` | `S018/Part001.lean:48`（1 处：骨架逐字完全一致） |
-| 第 26 条 | `FundManagers.lean`: `L777` | `S018/Part001.lean:49`（1 处：骨架逐字完全一致） |
-| 第 27 条 | `FundManagers.lean`: `L801` | `S018/Part001.lean:50`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 28 条 | `FundManagers.lean`: `L828` | `S018/Part001.lean:51`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 29 条 | `FundManagers.lean`: `L857`/`L868` | `S018/Part001.lean:52`、`S018/Part001.lean:53`（2 处：骨架同款多规范逐字一致） |
-| 第 30 条 | `FundManagers.lean`: `L900` | `S018/Part001.lean:54`（1 处：骨架逐字完全一致） |
-| 第 31 条 | `FundManagers.lean`: `L929` | `S018/Part001.lean:55`（1 处：骨架逐字完全一致） |
+| 第 14 条 | `FundManagers.lean`: `L177`/`L197` | `S018/Part001.lean:29`、`S018/Part001.lean:30`（1×骨架逐字完全一致；1×骨架同款多规范拼接逐字一致） |
+| 第 15 条 | `FundManagers.lean`: `L323` | `S018/Part001.lean:31`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 16 条 | `FundManagers.lean`: `L383` | `S018/Part001.lean:32`（1 处：骨架逐字完全一致） |
+| 第 17 条 | `FundManagers.lean`: `L425`/`L435` | `S018/Part001.lean:33`、`S018/Part001.lean:34`（2 处：骨架逐字完全一致） |
+| 第 18 条 | `FundManagers.lean`: `L464` | `S018/Part001.lean:35`（1 处：骨架逐字完全一致） |
+| 第 19 条 | `FundManagers.lean`: `L499` | `S018/Part001.lean:36`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 20 条 | `FundManagers.lean`: `L543` | `S018/Part001.lean:37`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 21 条 | `FundManagers.lean`: `L581`/`L590`/`L593` | `S018/Part001.lean:38`、`S018/Part001.lean:39`、`S018/Part001.lean:40`（3 处：骨架逐字完全一致） |
+| 第 22 条 | `FundManagers.lean`: `L629`/`L640` | `S018/Part001.lean:41`、`S018/Part001.lean:42`（2 处：骨架逐字完全一致） |
+| 第 23 条 | `FundManagers.lean`: `L682`/`L696`/`L699` | `S018/Part001.lean:43`、`S018/Part001.lean:44`、`S018/Part001.lean:45`（1×骨架导语逐字+分项载于 cond/固定镜像；2×骨架逐字完全一致） |
+| 第 24 条 | `FundManagers.lean`: `L755`/`L768` | `S018/Part001.lean:46`、`S018/Part001.lean:47`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架同款多规范拼接逐字一致） |
+| 第 25 条 | `FundManagers.lean`: `L804` | `S018/Part001.lean:48`（1 处：骨架逐字完全一致） |
+| 第 26 条 | `FundManagers.lean`: `L825` | `S018/Part001.lean:49`（1 处：骨架逐字完全一致） |
+| 第 27 条 | `FundManagers.lean`: `L849` | `S018/Part001.lean:50`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 28 条 | `FundManagers.lean`: `L876` | `S018/Part001.lean:51`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 29 条 | `FundManagers.lean`: `L905`/`L916` | `S018/Part001.lean:52`、`S018/Part001.lean:53`（2 处：骨架同款多规范逐字一致） |
+| 第 30 条 | `FundManagers.lean`: `L948` | `S018/Part001.lean:54`（1 处：骨架逐字完全一致） |
+| 第 31 条 | `FundManagers.lean`: `L977` | `S018/Part001.lean:55`（1 处：骨架逐字完全一致） |
 | 第 32 条 | `FundCustodians.lean`: `L33`/`L45` | `S018/Part001.lean:56`、`S018/Part001.lean:57`（1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
 | 第 33 条 | `FundCustodians.lean`: `L80` | `S018/Part001.lean:58`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
 | 第 34 条 | `FundCustodians.lean`: `L120`/`L129` | `S018/Part001.lean:59`、`S018/Part001.lean:60`（2 处：骨架逐字完全一致） |

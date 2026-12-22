@@ -91,6 +91,12 @@
   },
   {
     "law_id": "cn_03_018",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.FundManagers",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.FundManagers.art14_denial_reason_and_five_percent_witnesses"
+  },
+  {
+    "law_id": "cn_03_018",
     "article": "15",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.FundManagers",
     "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.FundManagers.art15_disqualification_iff"
