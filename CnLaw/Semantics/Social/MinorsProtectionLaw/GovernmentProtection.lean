@@ -51,10 +51,14 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
 
 theorem art81_tier_staffing_iff (x : GovtWorkstationInput)
     (ht : x.isTownshipOrSubdistrict = .established) :
-    (governmentInstitutionsAndWorkstations.expected x).2 = .established ↔
+    ((governmentInstitutionsAndWorkstations.expected x).2 = .established ↔
       x.establishedWorkstationOrStaff = .established ∧
-      x.guidesCommitteeDedicatedPost = .established := by
-  simp [governmentInstitutionsAndWorkstations, ht, checked, FactStatus.and_eq_established_iff]
+      x.guidesCommitteeDedicatedPost = .established) ∧
+    ((governmentInstitutionsAndWorkstations.expected x).2 = .negated ↔
+      x.establishedWorkstationOrStaff = .negated ∨
+      x.guidesCommitteeDedicatedPost = .negated) := by
+  simp [governmentInstitutionsAndWorkstations, ht, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 82 条：各级政府将家庭教育指导服务纳入城乡公共服务体系并宣传鼓励社会力量开展。 -/
 @[legal_model] def familyEducationPublicService :
@@ -69,8 +73,10 @@ theorem art81_tier_staffing_iff (x : GovtWorkstationInput)
      inPublicService.and (conductsPublicity.and supportsSocialProviders)⟩
 
 theorem art82_family_education_service_iff (a b c : FactStatus) :
-    familyEducationPublicService.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (familyEducationPublicService.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (familyEducationPublicService.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 /-- 第 83 条：前项为各级政府保障一般及留守困境残疾未成年人受教育权；后项为教育行政部门对未完成义务教育辍学者责令监护人送校的强制履职。 -/
@@ -92,7 +98,8 @@ theorem art82_family_education_service_iff (a b c : FactStatus) :
 
 theorem art83_dropout_enforcement_iff (g e d o : FactStatus)
     (he : e = .established) (hd : d = .established) :
-    (compulsoryEducationAndDropoutOrder.expected g e d o).2 = .established ↔ o = .established := by
+    ((compulsoryEducationAndDropoutOrder.expected g e d o).2 = .established ↔ o = .established) ∧
+    ((compulsoryEducationAndDropoutOrder.expected g e d o).2 = .negated ↔ o = .negated) := by
   simp [compulsoryEducationAndDropoutOrder, he, hd, checked, FactStatus.and]
 
 /-- 第 84 条：各级政府发展托育学前并支持社会力量兴办，县级以上地方政府培养培训保教人员。 -/
@@ -129,8 +136,10 @@ theorem art84_childcare_development_iff (d c t : FactStatus) :
      developsVocEd.and (guaranteesAccess.and supportsSocialTraining)⟩
 
 theorem art85_vocational_education_iff (a b c : FactStatus) :
-    vocationalEducationSupport.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (vocationalEducationSupport.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (vocationalEducationSupport.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 /-! ## 第 86–91 条：残疾教育双轨安置、校园与周边安全、卫生心理分工与分类保障 -/
@@ -165,10 +174,15 @@ theorem art86_disability_placement_partition_iff (x : DisabilityEducationInput)
     (hd : x.isDisabledMinor = .established) :
     ((disabledMinorInclusiveVsSpecialEducation.expected x).1 = .established ↔
       x.capableOfOrdinaryEducation = .established ∧ x.canAdaptToCampusLife = .established) ∧
+    ((disabledMinorInclusiveVsSpecialEducation.expected x).1 = .negated ↔
+      x.capableOfOrdinaryEducation = .negated ∨ x.canAdaptToCampusLife = .negated) ∧
     ((disabledMinorInclusiveVsSpecialEducation.expected x).2.1 = .established ↔
-      x.capableOfOrdinaryEducation = .negated) := by
+      x.capableOfOrdinaryEducation = .negated) ∧
+    ((disabledMinorInclusiveVsSpecialEducation.expected x).2.1 = .negated ↔
+      x.capableOfOrdinaryEducation = .established) := by
   simp [disabledMinorInclusiveVsSpecialEducation, hd, checked,
-    FactStatus.and_eq_established_iff, factStatus_not_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 87 条：地方政府及有关部门保障校园安全、监督指导责任落实并建立突发事件报告处置协调机制。 -/
 @[legal_model] def campusSafetyOversight :
@@ -183,8 +197,10 @@ theorem art86_disability_placement_partition_iff (x : DisabilityEducationInput)
      safeguardsCampus.and (supervisesUnits.and hasEmergencyMechanism)⟩
 
 theorem art87_campus_oversight_iff (a b c : FactStatus) :
-    campusSafetyOversight.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (campusSafetyOversight.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (campusSafetyOversight.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 /-- 第 88 条：公安机关和其他有关部门维护校园周边治安和交通秩序、设置监控与交通安全设施。 -/
@@ -201,8 +217,10 @@ theorem art87_campus_oversight_iff (a b c : FactStatus) :
        (maintainsOrder.and (installsSurveillanceAndTraffic.and preventsCrimes))⟩
 
 theorem art88_perimeter_security_iff (p o i c : FactStatus) :
-    campusPerimeterSecurityAndTraffic.expected p o i c = .established ↔
-      p = .established ∧ o = .established ∧ i = .established ∧ c = .established := by
+    (campusPerimeterSecurityAndTraffic.expected p o i c = .established ↔
+      p = .established ∧ o = .established ∧ i = .established ∧ c = .established) ∧
+    (campusPerimeterSecurityAndTraffic.expected p o i c = .negated ↔
+      p = .established ∧ (o = .negated ∨ i = .negated ∨ c = .negated)) := by
   cases p <;> cases o <;> cases i <;> cases c <;> decide
 
 /-- 第 89 条：地方政府三款职责——建设改善活动场所、鼓励学校假期开放文体设施、防止侵占破坏未成年人活动场地房屋设施。 -/
@@ -225,8 +243,10 @@ theorem art88_perimeter_security_iff (p o i c : FactStatus) :
      buildsVenues.and (encouragesHolidaySchoolAccess.and preventsEncroachment)⟩
 
 theorem art89_venue_protection_iff (a b c : FactStatus) :
-    activityVenuesHolidayOpeningAndAntiEncroachment.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (activityVenuesHolidayOpeningAndAntiEncroachment.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (activityVenuesHolidayOpeningAndAntiEncroachment.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 /-- 第 90 条卫生保健、疫苗接种与教育/卫健心理健康分工输入。 -/
@@ -291,11 +311,16 @@ theorem art90_health_education_competence_iff (x : HealthAndMentalSplitInput) :
 
 theorem art91_classified_support_iff (x : DistressedMinorSupportInput)
     (hd : x.isDistressedMinor = .established) :
-    classifiedSupportForDistressedMinors.expected x = .established ↔
+    (classifiedSupportForDistressedMinors.expected x = .established ↔
       x.lifeNeedMet = .established ∧ x.educationNeedMet = .established ∧
       x.safetyNeedMet = .established ∧ x.medicalRehabNeedMet = .established ∧
-      x.housingNeedMet = .established := by
-  simp [classifiedSupportForDistressedMinors, hd, checked, FactStatus.and_eq_established_iff]
+      x.housingNeedMet = .established) ∧
+    (classifiedSupportForDistressedMinors.expected x = .negated ↔
+      x.lifeNeedMet = .negated ∨ x.educationNeedMet = .negated ∨
+      x.safetyNeedMet = .negated ∨ x.medicalRehabNeedMet = .negated ∨
+      x.housingNeedMet = .negated) := by
+  simp [classifiedSupportForDistressedMinors, hd, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 95–99 条：长期监护收养终止、部门配合、保护热线、免费查询系统与社工培育 -/
 
@@ -354,8 +379,10 @@ theorem art96_guardianship_cooperation_iff (g c l i : FactStatus) :
      checked isCountyOrAbove (hotlineOpened.and timelyAcceptAndRefer)⟩
 
 theorem art97_hotline_duty_iff (c o t : FactStatus) :
-    nationalProtectionHotline.expected c o t = .established ↔
-      c = .established ∧ o = .established ∧ t = .established := by
+    (nationalProtectionHotline.expected c o t = .established ↔
+      c = .established ∧ o = .established ∧ t = .established) ∧
+    (nationalProtectionHotline.expected c o t = .negated ↔
+      c = .established ∧ (o = .negated ∨ t = .negated)) := by
   cases c <;> cases o <;> cases t <;> decide
 
 /-- 第 98 条：国家建立违法犯罪人员信息查询系统，向密切接触未成年人的单位“免费”提供查询服务（收费金额必须为 0 分）。 -/
@@ -372,8 +399,10 @@ theorem art97_hotline_duty_iff (c o t : FactStatus) :
        (systemOperational.and (FactStatus.ofBool (decide (feeFen = 0))))⟩
 
 theorem art98_free_query_system_iff (feeFen : Nat) :
-    nationalOffenderQuerySystem.expected .established .established feeFen = .established ↔
-      feeFen = 0 := by
+    (nationalOffenderQuerySystem.expected .established .established feeFen = .established ↔
+      feeFen = 0) ∧
+    (nationalOffenderQuerySystem.expected .established .established feeFen = .negated ↔
+      feeFen ≠ 0) := by
   by_cases h : feeFen = 0 <;>
     simp [nationalOffenderQuerySystem, checked, h, FactStatus.and, FactStatus.ofBool]
 
@@ -390,8 +419,10 @@ theorem art98_free_query_system_iff (feeFen : Nat) :
      cultivates.and (guides.and regulates)⟩
 
 theorem art99_social_work_support_iff (a b c : FactStatus) :
-    socialWorkCultivation.expected a b c = .established ↔
-      a = .established ∧ b = .established ∧ c = .established := by
+    (socialWorkCultivation.expected a b c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (socialWorkCultivation.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) := by
   cases a <;> cases b <;> cases c <;> decide
 
 end CnLaw.Semantics.Social.MinorsProtectionLaw.GovernmentProtection

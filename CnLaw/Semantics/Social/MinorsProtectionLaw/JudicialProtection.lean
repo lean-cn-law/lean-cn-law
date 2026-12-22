@@ -39,8 +39,10 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
      checked isFourJudicialOrgan fulfillsProtectionDuty⟩
 
 theorem art100_four_organ_duty_iff (o f : FactStatus) :
-    judicialFourOrganDuty.expected o f = .established ↔
-      o = .established ∧ f = .established := by
+    (judicialFourOrganDuty.expected o f = .established ↔
+      o = .established ∧ f = .established) ∧
+    (judicialFourOrganDuty.expected o f = .negated ↔
+      o = .established ∧ f = .negated) := by
   cases o <;> cases f <;> decide
 
 /-- 第 101 条专门机构人员与考核配置输入。 -/
@@ -72,12 +74,18 @@ theorem art100_four_organ_duty_iff (o f : FactStatus) :
 
 theorem art101_specialized_unit_female_requirement_iff (x : SpecializedJudicialUnitInput)
     (ho : x.isFourJudicialOrgan = .established) :
-    specializedOrganTrainingAndFemaleStaff.expected x = .established ↔
+    (specializedOrganTrainingAndFemaleStaff.expected x = .established ↔
       x.designatedSpecializedUnitOrStaff = .established ∧
       x.trainedAndFamiliarWithMinors = .established ∧
       x.includesFemaleStaff = .established ∧
-      x.adaptedEvaluationStandard = .established := by
-  simp [specializedOrganTrainingAndFemaleStaff, ho, checked, FactStatus.and_eq_established_iff]
+      x.adaptedEvaluationStandard = .established) ∧
+    (specializedOrganTrainingAndFemaleStaff.expected x = .negated ↔
+      x.designatedSpecializedUnitOrStaff = .negated ∨
+      x.trainedAndFamiliarWithMinors = .negated ∨
+      x.includesFemaleStaff = .negated ∨
+      x.adaptedEvaluationStandard = .negated) := by
+  simp [specializedOrganTrainingAndFemaleStaff, ho, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 102 条：办案考虑未成年人身心特点与成长需要、使用可理解语言表达方式并听取意见。 -/
 @[legal_model] def childFriendlyCommunicationAndHearing :
@@ -93,8 +101,10 @@ theorem art101_specialized_unit_female_requirement_iff (x : SpecializedJudicialU
        (considersTraits.and (usesComprehensibleLanguage.and hearsOpinion))⟩
 
 theorem art102_child_friendly_hearing_iff (h c u o : FactStatus) :
-    childFriendlyCommunicationAndHearing.expected h c u o = .established ↔
-      h = .established ∧ c = .established ∧ u = .established ∧ o = .established := by
+    (childFriendlyCommunicationAndHearing.expected h c u o = .established ↔
+      h = .established ∧ c = .established ∧ u = .established ∧ o = .established) ∧
+    (childFriendlyCommunicationAndHearing.expected h c u o = .negated ↔
+      h = .established ∧ (c = .negated ∨ u = .negated ∨ o = .negated)) := by
   cases h <;> cases c <;> cases u <;> cases o <;> decide
 
 /-- 第 103 条：涉案未成年人姓名、影像、住所、就读学校及其他可识别身份信息禁止披露（查找失踪、被拐卖未成年人等情形除外）。 -/
@@ -111,8 +121,10 @@ theorem art102_child_friendly_hearing_iff (h c u o : FactStatus) :
        (disclosedIdentifyingInfo.and missingOrTraffickedException.not)⟩
 
 theorem art103_identity_nondisclosure_iff (m d e : FactStatus) :
-    caseIdentityNonDisclosure.expected m d e = .established ↔
-      m = .established ∧ d = .established ∧ e = .negated := by
+    (caseIdentityNonDisclosure.expected m d e = .established ↔
+      m = .established ∧ d = .established ∧ e = .negated) ∧
+    (caseIdentityNonDisclosure.expected m d e = .negated ↔
+      m = .established ∧ (d = .negated ∨ e = .established)) := by
   cases m <;> cases d <;> cases e <;> decide
 
 /-- 第 104 条：法律援助/司法救助帮助义务、指派熟悉未成年人身心特点的律师与律协培训义务。 -/
@@ -154,8 +166,10 @@ theorem art104_legal_aid_assignment_iff (n p a t : FactStatus) (hn : n = .establ
      isProcuratorate.and involvesMinorLitigation⟩
 
 theorem art105_procuratorial_supervision_iff (p l : FactStatus) :
-    procuratorialLitigationSupervision.expected p l = .established ↔
-      p = .established ∧ l = .established := by
+    (procuratorialLitigationSupervision.expected p l = .established ↔
+      p = .established ∧ l = .established) ∧
+    (procuratorialLitigationSupervision.expected p l = .negated ↔
+      p = .negated ∨ l = .negated) := by
   cases p <;> cases l <;> decide
 
 /-- 第 106 条：前项为相关组织个人未代为起诉时检察院督促支持起诉权；后项为涉及公共利益时检察院提起公益诉讼权。 -/
@@ -224,9 +238,11 @@ theorem art107_age8_divorce_wishes_boundary (inh : FactStatus) :
 theorem art108_revocation_retains_support_duty (f i a : FactStatus) :
     (protectionOrderRevocationAndContinuedSupport.expected f i a .established).2 = .established ∧
     ((protectionOrderRevocationAndContinuedSupport.expected f i .established .negated).1 = .established ↔
-      f = .established ∨ i = .established) := by
+      f = .established ∨ i = .established) ∧
+    ((protectionOrderRevocationAndContinuedSupport.expected f i .established .negated).1 = .negated ↔
+      f = .negated ∧ i = .negated) := by
   simp [protectionOrderRevocationAndContinuedSupport, FactStatus.established_and,
-    factStatus_or_established_iff]
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 109 条：法院审理离婚、抚养、收养、监护、探望等涉未成年人案件，可自行或委托社会组织开展社会调查。 -/
 @[legal_model] def familyCaseSocialInvestigation :
@@ -240,8 +256,10 @@ theorem art108_revocation_retains_support_duty (f i a : FactStatus) :
    fun isFamilyCase involvingMinor => isFamilyCase.and involvingMinor⟩
 
 theorem art109_social_investigation_power_iff (f m : FactStatus) :
-    familyCaseSocialInvestigation.expected f m = .established ↔
-      f = .established ∧ m = .established := by
+    (familyCaseSocialInvestigation.expected f m = .established ↔
+      f = .established ∧ m = .established) ∧
+    (familyCaseSocialInvestigation.expected f m = .negated ↔
+      f = .negated ∨ m = .negated) := by
   cases f <;> cases m <;> decide
 
 /-! ## 第 110–113 条：合适成年人到场、一般不出庭、性侵女性询问与复归反歧视 -/
@@ -278,10 +296,12 @@ theorem art109_social_investigation_power_iff (f m : FactStatus) :
 theorem art110_appropriate_adult_and_testimony_safeguard_iff (x : AppropriateAdultTestimonyInput)
     (ht : x.trialMinorVictimOrWitness = .established)
     (hn : x.appearanceStrictlyNecessary = .established) :
-    (appropriateAdultAndNoCourtroomTestimony.expected x).2 = .established ↔
-      x.appliedPrivacyTechAndPsychIntervention = .established := by
+    ((appropriateAdultAndNoCourtroomTestimony.expected x).2 = .established ↔
+      x.appliedPrivacyTechAndPsychIntervention = .established) ∧
+    ((appropriateAdultAndNoCourtroomTestimony.expected x).2 = .negated ↔
+      x.appliedPrivacyTechAndPsychIntervention = .negated) := by
   simp [appropriateAdultAndNoCourtroomTestimony, ht, hn, checked, FactStatus.not,
-    factStatus_or_established_iff]
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 111 条：公检法协同其他部门对性侵害或暴力伤害未成年被害人及家庭实施心理干预、经济救助、法律援助、转学安置等综合保护。 -/
 @[legal_model] def victimComprehensiveProtection :
@@ -297,8 +317,10 @@ theorem art110_appropriate_adult_and_testimony_safeguard_iff (x : AppropriateAdu
        (multiAgencyCooperated.and implementedNecessaryMeasures)⟩
 
 theorem art111_victim_multi_agency_protection_iff (v c m : FactStatus) :
-    victimComprehensiveProtection.expected v c m = .established ↔
-      v = .established ∧ c = .established ∧ m = .established := by
+    (victimComprehensiveProtection.expected v c m = .established ↔
+      v = .established ∧ c = .established ∧ m = .established) ∧
+    (victimComprehensiveProtection.expected v c m = .negated ↔
+      v = .established ∧ (c = .negated ∨ m = .negated)) := by
   cases v <;> cases c <;> cases m <;> decide
 
 /-- 第 112 条性侵害或暴力伤害案件询问规范输入。 -/
@@ -325,11 +347,15 @@ theorem art111_victim_multi_agency_protection_iff (v c m : FactStatus) :
 theorem art112_female_interviewer_mandatory_iff (x : SexualViolenceInterviewInput)
     (hc : x.sexualOrViolenceMinorCase = .established)
     (hf : x.victimOrWitnessIsFemale = .established) :
-    oneTimeAudioVideoAndFemaleInterviewer.expected x = .established ↔
+    (oneTimeAudioVideoAndFemaleInterviewer.expected x = .established ↔
       x.syncAudioVideoAndSingleSessionEffort = .established ∧
-      x.conductedByFemaleStaff = .established := by
+      x.conductedByFemaleStaff = .established) ∧
+    (oneTimeAudioVideoAndFemaleInterviewer.expected x = .negated ↔
+      x.syncAudioVideoAndSingleSessionEffort = .negated ∨
+      x.conductedByFemaleStaff = .negated) := by
   simp [oneTimeAudioVideoAndFemaleInterviewer, hc, hf, checked, FactStatus.not,
-    FactStatus.and_eq_established_iff, factStatus_or_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 113 条：前项为教育感化挽救、教育为主惩罚为辅方针；后项为对违法犯罪未成年人依法处罚后在升学、就业等方面禁止歧视。 -/
 @[legal_model] def juvenileRehabilitationAndNoPostPenaltyDiscrimination :
@@ -349,8 +375,10 @@ theorem art112_female_interviewer_mandatory_iff (x : SexualViolenceInterviewInpu
       checked minorLawfullyPunished discriminatedInSchoolingOrJob)⟩
 
 theorem art113_anti_discrimination_after_penalty_iff (m e d : FactStatus) (hm : m = .established) :
-    (juvenileRehabilitationAndNoPostPenaltyDiscrimination.expected m e d).2 = .established ↔
-      d = .established := by
+    ((juvenileRehabilitationAndNoPostPenaltyDiscrimination.expected m e d).2 = .established ↔
+      d = .established) ∧
+    ((juvenileRehabilitationAndNoPostPenaltyDiscrimination.expected m e d).2 = .negated ↔
+      d = .negated) := by
   simp [juvenileRehabilitationAndNoPostPenaltyDiscrimination, hm, checked]
 
 /-! ## 第 114–116 条：司法建议一个月公历回复期限、法治宣传与社工司法参与 -/
@@ -398,8 +426,10 @@ theorem art114_one_month_calendar_deadline :
      checked isFourJudicialOrgan (tailoredToCaseTraits.and conductsLegalPublicity)⟩
 
 theorem art115_legal_publicity_iff (o t p : FactStatus) :
-    judicialLegalPublicityDuty.expected o t p = .established ↔
-      o = .established ∧ t = .established ∧ p = .established := by
+    (judicialLegalPublicityDuty.expected o t p = .established ↔
+      o = .established ∧ t = .established ∧ p = .established) ∧
+    (judicialLegalPublicityDuty.expected o t p = .negated ↔
+      o = .established ∧ (t = .negated ∨ p = .negated)) := by
   cases o <;> cases t <;> cases p <;> decide
 
 /-- 第 116 条：国家鼓励和支持社会组织、社会工作者参与司法保护六类工作（心理干预、法律援助、社会调查、社会观护、教育矫治、社区矫正等）。 -/
@@ -415,8 +445,10 @@ theorem art115_legal_publicity_iff (o t p : FactStatus) :
      isSocialOrgOrWorker.and participatesInJudicialSupport⟩
 
 theorem art116_social_judicial_support_iff (s p : FactStatus) :
-    socialParticipationInJudicialWork.expected s p = .established ↔
-      s = .established ∧ p = .established := by
+    (socialParticipationInJudicialWork.expected s p = .established ↔
+      s = .established ∧ p = .established) ∧
+    (socialParticipationInJudicialWork.expected s p = .negated ↔
+      s = .negated ∨ p = .negated) := by
   cases s <;> cases p <;> decide
 
 end CnLaw.Semantics.Social.MinorsProtectionLaw.JudicialProtection

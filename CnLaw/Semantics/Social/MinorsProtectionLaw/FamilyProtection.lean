@@ -50,13 +50,14 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
       checked x.isCohabitingAdultMember x.assistsUpbringingEducationProtection)⟩
 
 theorem art15_cohabiting_adult_duty_iff (x : FamilyEnvironmentInput) :
-    (familyEnvironmentAndAdultAssistance.expected x).2 = .established ↔
+    ((familyEnvironmentAndAdultAssistance.expected x).2 = .established ↔
       x.isCohabitingAdultMember = .established ∧
-      x.assistsUpbringingEducationProtection = .established := by
-  cases h : x.isCohabitingAdultMember
-  · simp [familyEnvironmentAndAdultAssistance, checked, h]
-  · simp [familyEnvironmentAndAdultAssistance, checked, h]
-  · simp [familyEnvironmentAndAdultAssistance, checked, h]
+      x.assistsUpbringingEducationProtection = .established) ∧
+    ((familyEnvironmentAndAdultAssistance.expected x).2 = .negated ↔
+      x.isCohabitingAdultMember = .established ∧
+      x.assistsUpbringingEducationProtection = .negated) := by
+  cases h : x.isCohabitingAdultMember <;>
+    simp [familyEnvironmentAndAdultAssistance, checked, h]
 
 /-! ## 第 16 条：父母或其他监护人的十项法定监护职责 -/
 
@@ -117,13 +118,20 @@ theorem art15_cohabiting_adult_duty_iff (x : FamilyEnvironmentInput) :
                          x.otherStatutoryDuties)))))))))⟩
 
 theorem art16_all_duties_iff (x : GuardianDutiesInput) (hg : x.isGuardian = .established) :
-    guardianTenDuties.expected x = .established ↔
+    (guardianTenDuties.expected x = .established ↔
       x.lifeHealthSafety = .established ∧ x.physicalMentalEmotionalCare = .established ∧
       x.moralLawFrugalityEducation = .established ∧ x.safetyEducation = .established ∧
       x.compulsoryEducationGuaranteed = .established ∧ x.restRecreationExercise = .established ∧
       x.propertyManagement = .established ∧ x.civilAgency = .established ∧
-      x.preventMisbehaviorReasonableDiscipline = .established ∧ x.otherStatutoryDuties = .established := by
-  simp [guardianTenDuties, hg, checked, FactStatus.and_eq_established_iff]
+      x.preventMisbehaviorReasonableDiscipline = .established ∧ x.otherStatutoryDuties = .established) ∧
+    (guardianTenDuties.expected x = .negated ↔
+      x.lifeHealthSafety = .negated ∨ x.physicalMentalEmotionalCare = .negated ∨
+      x.moralLawFrugalityEducation = .negated ∨ x.safetyEducation = .negated ∨
+      x.compulsoryEducationGuaranteed = .negated ∨ x.restRecreationExercise = .negated ∨
+      x.propertyManagement = .negated ∨ x.civilAgency = .negated ∨
+      x.preventMisbehaviorReasonableDiscipline = .negated ∨ x.otherStatutoryDuties = .negated) := by
+  simp [guardianTenDuties, hg, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 17 条：父母或其他监护人的十一类禁止行为 -/
 
@@ -189,7 +197,7 @@ theorem art16_all_duties_iff (x : GuardianDutiesInput) (hg : x.isGuardian = .est
                            x.otherRightsInfringement))))))))))⟩
 
 theorem art17_prohibition_triggered_iff (x : GuardianProhibitionsInput) (hg : x.isGuardian = .established) :
-    guardianElevenProhibitions.expected x = .established ↔
+    (guardianElevenProhibitions.expected x = .established ↔
       x.abuseAbandonIllegalAdoptionViolence = .established ∨
       x.abetOrUseForCrime = .established ∨
       x.cultSuperstitionTerrorismExtremism = .established ∨
@@ -200,8 +208,21 @@ theorem art17_prohibition_triggered_iff (x : GuardianProhibitionsInput) (hg : x.
       x.allowOrForceUnauthorizedLabor = .established ∨
       x.allowOrForceMarriageOrBetrothal = .established ∨
       x.unlawfulPropertyDisposalOrGain = .established ∨
-      x.otherRightsInfringement = .established := by
-  simp [guardianElevenProhibitions, hg, checked, factStatus_or_established_iff]
+      x.otherRightsInfringement = .established) ∧
+    (guardianElevenProhibitions.expected x = .negated ↔
+      x.abuseAbandonIllegalAdoptionViolence = .negated ∧
+      x.abetOrUseForCrime = .negated ∧
+      x.cultSuperstitionTerrorismExtremism = .negated ∧
+      x.smokingEcigAlcoholGamblingBeggingBullying = .negated ∧
+      x.causeDropoutCompulsoryEd = .negated ∧
+      x.allowNetAddictionHarmfulMedia = .negated ∧
+      x.allowEntryUnsuitableVenues = .negated ∧
+      x.allowOrForceUnauthorizedLabor = .negated ∧
+      x.allowOrForceMarriageOrBetrothal = .negated ∧
+      x.unlawfulPropertyDisposalOrGain = .negated ∧
+      x.otherRightsInfringement = .negated) := by
+  simp [guardianElevenProhibitions, hg, checked,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-! ## 第 18 条：居家、交通与户外安全防护 -/
 
@@ -226,11 +247,16 @@ theorem art17_prohibition_triggered_iff (x : GuardianProhibitionsInput) (hg : x.
          (x.trafficSafetyAndChildSeat.and x.preventsOutdoorDrowningAnimalHarm))⟩
 
 theorem art18_three_domain_safety_iff (x : HomeTrafficOutdoorInput) :
-    homeTrafficOutdoorSafety.expected x = .established ↔
+    (homeTrafficOutdoorSafety.expected x = .established ↔
       x.isGuardian = .established ∧ x.eliminatesHomeHazards = .established ∧
-      x.trafficSafetyAndChildSeat = .established ∧ x.preventsOutdoorDrowningAnimalHarm = .established := by
+      x.trafficSafetyAndChildSeat = .established ∧ x.preventsOutdoorDrowningAnimalHarm = .established) ∧
+    (homeTrafficOutdoorSafety.expected x = .negated ↔
+      x.isGuardian = .established ∧
+      (x.eliminatesHomeHazards = .negated ∨ x.trafficSafetyAndChildSeat = .negated ∨
+       x.preventsOutdoorDrowningAnimalHarm = .negated)) := by
   cases hg : x.isGuardian
-  · simp [homeTrafficOutdoorSafety, checked, hg, FactStatus.and_eq_established_iff]
+  · simp [homeTrafficOutdoorSafety, checked, hg,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
   · simp [homeTrafficOutdoorSafety, checked, hg]
   · simp [homeTrafficOutdoorSafety, checked, hg]
 
@@ -249,8 +275,10 @@ theorem art18_three_domain_safety_iff (x : HomeTrafficOutdoorInput) :
      checked (isGuardian.and affectsRights) (heardBefore.and consideredWishes)⟩
 
 theorem art19_prior_hearing_iff (g a h c : FactStatus) :
-    guardianOpinionHearing.expected g a h c = .established ↔
-      g = .established ∧ a = .established ∧ h = .established ∧ c = .established := by
+    (guardianOpinionHearing.expected g a h c = .established ↔
+      g = .established ∧ a = .established ∧ h = .established ∧ c = .established) ∧
+    (guardianOpinionHearing.expected g a h c = .negated ↔
+      g = .established ∧ a = .established ∧ (h = .negated ∨ c = .negated)) := by
   cases g <;> cases a <;> cases h <;> cases c <;> decide
 
 /-! ## 第 20 条：发现受侵害后的分级处置与报告 -/
@@ -320,13 +348,17 @@ theorem art23_weekly_contact_and_intervention_iff (m c : Nat) (x : DelegatedCare
     (hg : x.isDelegatedGuardian = .established)
     (hm : x.weeklyContactsMinor = some m)
     (hc : x.weeklyContactsCaregiver = some c) :
-    (delegatedCareFollowup.expected x).1 = .established ↔
+    ((delegatedCareFollowup.expected x).1 = .established ↔
       x.writtenNoticeSchool = .established ∧ x.writtenNoticeCommittee = .established ∧
       x.communicatesWithSchool = .established ∧ 1 ≤ m ∧ 1 ≤ c ∧
-      x.givesEmotionalCare = .established := by
+      x.givesEmotionalCare = .established) ∧
+    ((delegatedCareFollowup.expected x).1 = .negated ↔
+      x.writtenNoticeSchool = .negated ∨ x.writtenNoticeCommittee = .negated ∨
+      x.communicatesWithSchool = .negated ∨ ¬ (1 ≤ m) ∨ ¬ (1 ≤ c) ∨
+      x.givesEmotionalCare = .negated) := by
   by_cases h1 : 1 ≤ m <;> by_cases h2 : 1 ≤ c <;>
     simp [delegatedCareFollowup, hg, hm, hc, checked, h1, h2,
-      FactStatus.and_eq_established_iff, FactStatus.ofBool]
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
 
 /-! ## 第 24 条：离婚抚养禁止抢夺藏匿与探望配合例外 -/
 
@@ -365,8 +397,12 @@ theorem art24_divorce_snatch_and_visitation_iff (x : DivorceCustodyInput)
     (divorceCustodyAndVisitation.expected x).2.1 = x.snatchedOrHidChild ∧
     ((divorceCustodyAndVisitation.expected x).2.2 = .established ↔
       x.lawfulVisitationWithoutDisruption = .established ∧
-      x.visitationSuspendedByCourt = .negated) := by
-  simp [divorceCustodyAndVisitation, hd, checked, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.visitationSuspendedByCourt = .negated) ∧
+    ((divorceCustodyAndVisitation.expected x).2.2 = .negated ↔
+      x.lawfulVisitationWithoutDisruption = .negated ∨
+      x.visitationSuspendedByCourt = .established) := by
+  simp [divorceCustodyAndVisitation, hd, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 end CnLaw.Semantics.Social.MinorsProtectionLaw.FamilyProtection

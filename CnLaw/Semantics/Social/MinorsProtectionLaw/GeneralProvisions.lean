@@ -44,10 +44,13 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
          (x.promotesAllRoundDevelopment.and x.constitutionalBasis))⟩
 
 theorem art1_legislative_purpose_iff (x : LegislativePurposeInput) :
-    legislativePurpose.expected x = .established ↔
+    (legislativePurpose.expected x = .established ↔
       x.protectsHealth = .established ∧ x.safeguardsRights = .established ∧
-      x.promotesAllRoundDevelopment = .established ∧ x.constitutionalBasis = .established := by
-  simp [legislativePurpose, FactStatus.and_eq_established_iff]
+      x.promotesAllRoundDevelopment = .established ∧ x.constitutionalBasis = .established) ∧
+    (legislativePurpose.expected x = .negated ↔
+      x.protectsHealth = .negated ∨ x.safeguardsRights = .negated ∨
+      x.promotesAllRoundDevelopment = .negated ∨ x.constitutionalBasis = .negated) := by
+  simp [legislativePurpose, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 2 条：未成年人法定定义 -/
 
@@ -150,11 +153,16 @@ theorem art3_anti_discrimination_iff (x : EqualRightsInput) (hm : x.isMinor = .e
                (x.listensToMinorOpinion.and x.combinesProtectionAndEducation)))))⟩
 
 theorem art4_best_interests_iff (x : BestInterestsInput) (h : x.involvesMinor = .established) :
-    bestInterestsAssessment.expected x = .established ↔
+    (bestInterestsAssessment.expected x = .established ↔
       x.specialPriorityProtection = .established ∧ x.respectsDignity = .established ∧
       x.protectsPrivacyAndInfo = .established ∧ x.fitsDevelopmentalLaws = .established ∧
-      x.listensToMinorOpinion = .established ∧ x.combinesProtectionAndEducation = .established := by
-  simp [bestInterestsAssessment, h, checked, FactStatus.and_eq_established_iff]
+      x.listensToMinorOpinion = .established ∧ x.combinesProtectionAndEducation = .established) ∧
+    (bestInterestsAssessment.expected x = .negated ↔
+      x.specialPriorityProtection = .negated ∨ x.respectsDignity = .negated ∨
+      x.protectsPrivacyAndInfo = .negated ∨ x.fitsDevelopmentalLaws = .negated ∨
+      x.listensToMinorOpinion = .negated ∨ x.combinesProtectionAndEducation = .negated) := by
+  simp [bestInterestsAssessment, h, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 5 条：八类教育与抵制腐朽思想 -/
 
@@ -179,11 +187,16 @@ theorem art4_best_interests_iff (x : BestInterestsInput) (h : x.involvesMinor = 
          (x.resistsCorrosiveIdeologies.and x.guidesCoreValues))⟩
 
 theorem art5_education_duty_iff (x : ValuesEducationInput) :
-    valuesEducationDuty.expected x = .established ↔
+    (valuesEducationDuty.expected x = .established ↔
       x.obligatedSubject = .established ∧ x.conductsEightDomainEducation = .established ∧
-      x.resistsCorrosiveIdeologies = .established ∧ x.guidesCoreValues = .established := by
+      x.resistsCorrosiveIdeologies = .established ∧ x.guidesCoreValues = .established) ∧
+    (valuesEducationDuty.expected x = .negated ↔
+      x.obligatedSubject = .established ∧
+      (x.conductsEightDomainEducation = .negated ∨ x.resistsCorrosiveIdeologies = .negated ∨
+       x.guidesCoreValues = .negated)) := by
   cases hs : x.obligatedSubject
-  · simp [valuesEducationDuty, checked, hs, FactStatus.and_eq_established_iff]
+  · simp [valuesEducationDuty, checked, hs,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
   · simp [valuesEducationDuty, checked, hs]
   · simp [valuesEducationDuty, checked, hs]
 
@@ -214,12 +227,16 @@ theorem art5_education_duty_iff (x : ValuesEducationInput) :
       checked x.isEducationSubject (x.educatesRightsDefense.and x.enhancesSelfProtection))⟩
 
 theorem art6_shared_responsibility_iff (x : SharedResponsibilityInput) :
-    (sharedResponsibility.expected x).2 = .established ↔
+    ((sharedResponsibility.expected x).2 = .established ↔
       x.isEducationSubject = .established ∧
       x.educatesRightsDefense = .established ∧
-      x.enhancesSelfProtection = .established := by
+      x.enhancesSelfProtection = .established) ∧
+    ((sharedResponsibility.expected x).2 = .negated ↔
+      x.isEducationSubject = .established ∧
+      (x.educatesRightsDefense = .negated ∨ x.enhancesSelfProtection = .negated)) := by
   cases hs : x.isEducationSubject
-  · simp [sharedResponsibility, checked, hs, FactStatus.and_eq_established_iff]
+  · simp [sharedResponsibility, checked, hs,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
   · simp [sharedResponsibility, checked, hs]
   · simp [sharedResponsibility, checked, hs]
 
@@ -270,8 +287,10 @@ theorem art7_guardian_state_dual_duty (x : GuardianshipSupportInput) :
    fun countyOrAbove inPlan inBudget => checked countyOrAbove (inPlan.and inBudget)⟩
 
 theorem art8_county_and_above_budget_iff (c p b : FactStatus) :
-    planningAndBudgetDuty.expected c p b = .established ↔
-      c = .established ∧ p = .established ∧ b = .established := by
+    (planningAndBudgetDuty.expected c p b = .established ↔
+      c = .established ∧ p = .established ∧ b = .established) ∧
+    (planningAndBudgetDuty.expected c p b = .negated ↔
+      c = .established ∧ (p = .negated ∨ b = .negated)) := by
   cases c <;> cases p <;> cases b <;> decide
 
 /-! ## 第 9 条（2024 年修正）：妇女儿童工作机构统筹协调职责 -/
@@ -300,12 +319,17 @@ theorem art8_county_and_above_budget_iff (c p b : FactStatus) :
      (checked x.countyOrAboveWomenChildrenOrgan fourFunctions, x.relevantDeptWithinCompetence)⟩
 
 theorem art9_coordination_competence_iff (x : CoordinationOrganInput) :
-    (womenChildrenOrganCoordination.expected x).1 = .established ↔
+    ((womenChildrenOrganCoordination.expected x).1 = .established ↔
       x.countyOrAboveWomenChildrenOrgan = .established ∧
       x.organizes = .established ∧ x.coordinates = .established ∧
-      x.guides = .established ∧ x.supervises = .established := by
+      x.guides = .established ∧ x.supervises = .established) ∧
+    ((womenChildrenOrganCoordination.expected x).1 = .negated ↔
+      x.countyOrAboveWomenChildrenOrgan = .established ∧
+      (x.organizes = .negated ∨ x.coordinates = .negated ∨
+       x.guides = .negated ∨ x.supervises = .negated)) := by
   cases hc : x.countyOrAboveWomenChildrenOrgan
-  · simp [womenChildrenOrganCoordination, checked, hc, FactStatus.and_eq_established_iff]
+  · simp [womenChildrenOrganCoordination, checked, hc,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
   · simp [womenChildrenOrganCoordination, checked, hc]
   · simp [womenChildrenOrganCoordination, checked, hc]
 
@@ -352,11 +376,15 @@ theorem art9_coordination_competence_iff (x : CoordinationOrganInput) :
        (assistsAuthorities.and safeguardsRights)⟩
 
 theorem art10_assistance_duty_iff (m : MassOrganization → FactStatus) (a s : FactStatus) :
-    peopleOrgsAssistanceDuty.expected m a s = .established ↔
+    (peopleOrgsAssistanceDuty.expected m a s = .established ↔
       (anyOf massOrganizations.expected m = .established) ∧
-      a = .established ∧ s = .established := by
+      a = .established ∧ s = .established) ∧
+    (peopleOrgsAssistanceDuty.expected m a s = .negated ↔
+      (anyOf massOrganizations.expected m = .established) ∧
+      (a = .negated ∨ s = .negated)) := by
   cases h : anyOf massOrganizations.expected m
-  · simp [peopleOrgsAssistanceDuty, checked, h, FactStatus.and_eq_established_iff]
+  · simp [peopleOrgsAssistanceDuty, checked, h,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
   · simp [peopleOrgsAssistanceDuty, checked, h]
   · simp [peopleOrgsAssistanceDuty, checked, h]
 
@@ -425,11 +453,16 @@ theorem art10_assistance_duty_iff (m : MassOrganization → FactStatus) (a s : F
      (universalRight, mandatoryDuty, authorityDuty)⟩
 
 theorem art11_mandatory_report_iff (c : ReportingCase) :
-    (reportingFramework.expected c).2.1 = .established ↔
+    ((reportingFramework.expected c).2.1 = .established ↔
       anyOf mandatoryReporters.expected c.reporterCategory = .established ∧
       c.discoveredAtWork = .established ∧
-      (c.harmed = .established ∨ c.suspectedHarm = .established ∨ c.otherDanger = .established) := by
-  simp [reportingFramework, FactStatus.and_eq_established_iff, factStatus_or_established_iff]
+      (c.harmed = .established ∨ c.suspectedHarm = .established ∨ c.otherDanger = .established)) ∧
+    ((reportingFramework.expected c).2.1 = .negated ↔
+      anyOf mandatoryReporters.expected c.reporterCategory = .negated ∨
+      c.discoveredAtWork = .negated ∨
+      (c.harmed = .negated ∧ c.suspectedHarm = .negated ∧ c.otherDanger = .negated)) := by
+  simp [reportingFramework, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 11 条权利与义务的非对称性：非在职发现或普通公民虽有第 1 款检举权，但不触发第 2 款强制报告义务。 -/
 theorem art11_right_vs_duty_asymmetry (cat : MandatoryReporter → FactStatus) (h s d r : FactStatus) :
@@ -454,9 +487,11 @@ theorem art11_right_vs_duty_asymmetry (cat : MandatoryReporter → FactStatus) (
      research.and (discipline.and (major.and talent))⟩
 
 theorem art12_research_support_iff (a b c d : FactStatus) :
-    researchAndTalentSupport.expected a b c d = .established ↔
-      a = .established ∧ b = .established ∧ c = .established ∧ d = .established := by
-  simp [researchAndTalentSupport, FactStatus.and_eq_established_iff]
+    (researchAndTalentSupport.expected a b c d = .established ↔
+      a = .established ∧ b = .established ∧ c = .established ∧ d = .established) ∧
+    (researchAndTalentSupport.expected a b c d = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated ∨ d = .negated) := by
+  simp [researchAndTalentSupport, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 13 条：国家建立统计调查制度、开展健康与受教育等统计分析并发布有关信息。 -/
 @[legal_model] def statisticalSurveyDuty :
@@ -471,9 +506,11 @@ theorem art12_research_support_iff (a b c d : FactStatus) :
      systemEstablished.and (surveyAnalyzed.and infoPublished)⟩
 
 theorem art13_statistics_duty_iff (s a p : FactStatus) :
-    statisticalSurveyDuty.expected s a p = .established ↔
-      s = .established ∧ a = .established ∧ p = .established := by
-  simp [statisticalSurveyDuty, FactStatus.and_eq_established_iff]
+    (statisticalSurveyDuty.expected s a p = .established ↔
+      s = .established ∧ a = .established ∧ p = .established) ∧
+    (statisticalSurveyDuty.expected s a p = .negated ↔
+      s = .negated ∨ a = .negated ∨ p = .negated) := by
+  simp [statisticalSurveyDuty, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 14 条：对保护未成年人有显著成绩的组织和个人给予表彰和奖励。 -/
 @[legal_model] def commendationAndReward :
@@ -488,8 +525,10 @@ theorem art13_statistics_duty_iff (s a p : FactStatus) :
      checked validSubject outstandingAchievement⟩
 
 theorem art14_commendation_iff (s a : FactStatus) :
-    commendationAndReward.expected s a = .established ↔
-      s = .established ∧ a = .established := by
+    (commendationAndReward.expected s a = .established ↔
+      s = .established ∧ a = .established) ∧
+    (commendationAndReward.expected s a = .negated ↔
+      s = .established ∧ a = .negated) := by
   cases s <;> cases a <;> decide
 
 /-! ## 第 130 条：三项核心用语的法定定义 -/
@@ -586,25 +625,38 @@ theorem art14_commendation_iff (s a : FactStatus) :
            (b.bullyingOrInsultConduct.and b.physicalPropertyOrMentalHarm)))⟩
 
 theorem art130_close_contact_unit_iff (u : CloseContactUnitInput) :
-    isCloseContactUnit.expected u = .established ↔
+    (isCloseContactUnit.expected u = .established ↔
       u.educationInstitution = .established ∨ u.offCampusTraining = .established ∨
       u.rescueOrWelfareInstitution = .established ∨ u.infantCareOrEarlyEd = .established ∨
       u.offCampusDaycare = .established ∨ u.domesticService = .established ∨
-      u.minorMedicalInstitution = .established ∨ u.otherDutyBearingOrg = .established := by
-  simp [isCloseContactUnit, factStatus_or_established_iff]
+      u.minorMedicalInstitution = .established ∨ u.otherDutyBearingOrg = .established) ∧
+    (isCloseContactUnit.expected u = .negated ↔
+      u.educationInstitution = .negated ∧ u.offCampusTraining = .negated ∧
+      u.rescueOrWelfareInstitution = .negated ∧ u.infantCareOrEarlyEd = .negated ∧
+      u.offCampusDaycare = .negated ∧ u.domesticService = .negated ∧
+      u.minorMedicalInstitution = .negated ∧ u.otherDutyBearingOrg = .negated) := by
+  simp [isCloseContactUnit, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 theorem art130_school_definition_iff (cat : SchoolCategory → FactStatus) :
-    isStatutorySchool.expected cat = .established ↔
+    (isStatutorySchool.expected cat = .established ↔
       cat .ordinaryPrimarySecondary = .established ∨ cat .specialEducation = .established ∨
-      cat .secondaryVocational = .established ∨ cat .specialized = .established := by
-  simp [isStatutorySchool, schoolCategories, anyOf, factStatus_or_established_iff]
+      cat .secondaryVocational = .established ∨ cat .specialized = .established) ∧
+    (isStatutorySchool.expected cat = .negated ↔
+      cat .ordinaryPrimarySecondary = .negated ∧ cat .specialEducation = .negated ∧
+      cat .secondaryVocational = .negated ∧ cat .specialized = .negated) := by
+  simp [isStatutorySchool, schoolCategories, anyOf,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 theorem art130_bullying_elements_iff (b : StudentBullyingInput) :
-    isStudentBullying.expected b = .established ↔
+    (isStudentBullying.expected b = .established ↔
       b.betweenStudents = .established ∧ b.intentionalOrMalicious = .established ∧
       b.physicalVerbalOrOnlineMeans = .established ∧ b.bullyingOrInsultConduct = .established ∧
-      b.physicalPropertyOrMentalHarm = .established := by
-  simp [isStudentBullying, FactStatus.and_eq_established_iff]
+      b.physicalPropertyOrMentalHarm = .established) ∧
+    (isStudentBullying.expected b = .negated ↔
+      b.betweenStudents = .negated ∨ b.intentionalOrMalicious = .negated ∨
+      b.physicalVerbalOrOnlineMeans = .negated ∨ b.bullyingOrInsultConduct = .negated ∨
+      b.physicalPropertyOrMentalHarm = .negated) := by
+  simp [isStudentBullying, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 131 条：中国境内外国与无国籍未成年人保护 -/
 
@@ -627,10 +679,17 @@ theorem art130_bullying_elements_iff (b : StudentBullyingInput) :
          (inPrcTerritory.and (FactStatus.ofBool (decide (n < 18))))⟩
 
 theorem art131_territorial_protection_iff (n : Nat) (f t : FactStatus) :
-    foreignAndStatelessMinors.expected (some n) f t = .established ↔
-      f = .established ∧ t = .established ∧ n < 18 := by
-  by_cases h : n < 18 <;>
-    simp [foreignAndStatelessMinors, h, FactStatus.and_eq_established_iff, FactStatus.ofBool]
+    (foreignAndStatelessMinors.expected (some n) f t = .established ↔
+      f = .established ∧ t = .established ∧ n < 18) ∧
+    (foreignAndStatelessMinors.expected (some n) f t = .negated ↔
+      f = .negated ∨ t = .negated ∨ 18 ≤ n) := by
+  by_cases h : n < 18
+  · have hge : ¬ 18 ≤ n := Nat.not_le.mpr h
+    simp [foreignAndStatelessMinors, h, hge,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+  · have hge : 18 ≤ n := Nat.le_of_not_lt h
+    simp [foreignAndStatelessMinors, h, hge,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, FactStatus.ofBool]
 
 /-- 第 2 条与第 131 条的属人/属地保护边界对照：境外 17 岁外国人不落入两款直接范围，境内 17 岁外国人落入第 131 条。 -/
 theorem art2_art131_coverage_partition :

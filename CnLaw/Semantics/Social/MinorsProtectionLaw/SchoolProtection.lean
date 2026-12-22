@@ -66,8 +66,10 @@ theorem art25_school_mission_iff (x : SchoolMissionInput) (hs : x.isSchool = .es
      checked isKindergarten (careAndEd.and (followsLaws.and enlightenment))⟩
 
 theorem art26_kindergarten_duty_iff (k c f e : FactStatus) :
-    kindergartenCareAndEnlightenment.expected k c f e = .established ↔
-      k = .established ∧ c = .established ∧ f = .established ∧ e = .established := by
+    (kindergartenCareAndEnlightenment.expected k c f e = .established ↔
+      k = .established ∧ c = .established ∧ f = .established ∧ e = .established) ∧
+    (kindergartenCareAndEnlightenment.expected k c f e = .negated ↔
+      k = .established ∧ (c = .negated ∨ f = .negated ∨ e = .negated)) := by
   cases k <;> cases c <;> cases f <;> cases e <;> decide
 
 /-! ## 第 27–28 条：禁止体罚与保障受教育权及辍学劝返报告 -/
@@ -85,9 +87,12 @@ theorem art26_kindergarten_duty_iff (k c f e : FactStatus) :
      checked isStaff (corporal.or (disguisedCorporal.or otherInsult))⟩
 
 theorem art27_corporal_punishment_ban_iff (s c d o : FactStatus) (hs : s = .established) :
-    banCorporalPunishment.expected s c d o = .established ↔
-      c = .established ∨ d = .established ∨ o = .established := by
-  simp [banCorporalPunishment, hs, checked, factStatus_or_established_iff]
+    (banCorporalPunishment.expected s c d o = .established ↔
+      c = .established ∨ d = .established ∨ o = .established) ∧
+    (banCorporalPunishment.expected s c d o = .negated ↔
+      c = .negated ∧ d = .negated ∧ o = .negated) := by
+  simp [banCorporalPunishment, hs, checked,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 28 条开除禁令与义务教育辍学劝返报告输入。 -/
 @[legal_model] structure EducationRightInput where
@@ -119,10 +124,13 @@ theorem art27_corporal_punishment_ban_iff (s c d o : FactStatus) (hs : s = .esta
      (unlawfulExpulsion, registerPersuade, writtenReport)⟩
 
 theorem art28_expulsion_and_dropout_chain_iff (x : EducationRightInput) (hs : x.isSchool = .established) :
-    (educationRightAndDropoutReport.expected x).1 = .established ↔
-      x.expelledOrDisguisedExpelled = .established ∧ x.authorizedByStateRules = .negated := by
-  simp [educationRightAndDropoutReport, hs, checked, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+    ((educationRightAndDropoutReport.expected x).1 = .established ↔
+      x.expelledOrDisguisedExpelled = .established ∧ x.authorizedByStateRules = .negated) ∧
+    ((educationRightAndDropoutReport.expected x).1 = .negated ↔
+      x.expelledOrDisguisedExpelled = .negated ∨ x.authorizedByStateRules = .established) := by
+  simp [educationRightAndDropoutReport, hs, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-! ## 第 29–32 条：反歧视建档帮扶与德智体美劳专项教育 -/
 
@@ -173,8 +181,10 @@ theorem art29_school_care_iff (x : SchoolCareInput) (hs : x.isSchool = .establis
      checked isSchool (socialLife.and (mentalHealth.and (puberty.and lifeEd)))⟩
 
 theorem art30_guidance_duties_iff (s a b c d : FactStatus) :
-    schoolPsychologicalAndLifeEducation.expected s a b c d = .established ↔
-      s = .established ∧ a = .established ∧ b = .established ∧ c = .established ∧ d = .established := by
+    (schoolPsychologicalAndLifeEducation.expected s a b c d = .established ↔
+      s = .established ∧ a = .established ∧ b = .established ∧ c = .established ∧ d = .established) ∧
+    (schoolPsychologicalAndLifeEducation.expected s a b c d = .negated ↔
+      s = .established ∧ (a = .negated ∨ b = .negated ∨ c = .negated ∨ d = .negated)) := by
   cases s <;> cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 /-- 第 31 条：学校组织与年龄相适应的日常生活、生产和服务性三类劳动教育。 -/
@@ -190,8 +200,10 @@ theorem art30_guidance_duties_iff (s a b c d : FactStatus) :
      checked isSchool (ageFit.and (daily.and (productive.and service)))⟩
 
 theorem art31_labor_education_iff (s f a b c : FactStatus) :
-    ageAppropriateLaborEducation.expected s f a b c = .established ↔
-      s = .established ∧ f = .established ∧ a = .established ∧ b = .established ∧ c = .established := by
+    (ageAppropriateLaborEducation.expected s f a b c = .established ↔
+      s = .established ∧ f = .established ∧ a = .established ∧ b = .established ∧ c = .established) ∧
+    (ageAppropriateLaborEducation.expected s f a b c = .negated ↔
+      s = .established ∧ (f = .negated ∨ a = .negated ∨ b = .negated ∨ c = .negated)) := by
   cases s <;> cases f <;> cases a <;> cases b <;> cases c <;> decide
 
 /-- 第 32 条：学校、幼儿园开展勤俭节约、反对浪费、珍惜粮食、文明饮食等宣传教育活动。 -/
@@ -207,8 +219,10 @@ theorem art31_labor_education_iff (s f a b c : FactStatus) :
      checked isSchoolOrKindergarten (antiWasteCampaign.and greenHabits)⟩
 
 theorem art32_anti_waste_education_iff (k a g : FactStatus) :
-    frugalityAndGreenHabitsEducation.expected k a g = .established ↔
-      k = .established ∧ a = .established ∧ g = .established := by
+    (frugalityAndGreenHabitsEducation.expected k a g = .established ↔
+      k = .established ∧ a = .established ∧ g = .established) ∧
+    (frugalityAndGreenHabitsEducation.expected k a g = .negated ↔
+      k = .established ∧ (a = .negated ∨ g = .negated)) := by
   cases k <;> cases a <;> cases g <;> decide
 
 /-! ## 第 33 条：作息保障、义务教育节假日补课禁令与学前去小学化 -/
@@ -255,9 +269,16 @@ theorem art33_holiday_tutoring_and_preschool_iff (x : StudyRestInput)
       x.occupiedHolidayOrVacation = .established ∧
       x.compulsoryEducationStage = .established ∧
       x.organizedCollectiveRemedialClass = .established) ∧
+    ((studyRestAndRemedialBan.expected x).2.1 = .negated ↔
+      x.occupiedHolidayOrVacation = .negated ∨
+      x.compulsoryEducationStage = .negated ∨
+      x.organizedCollectiveRemedialClass = .negated) ∧
     ((studyRestAndRemedialBan.expected x).2.2 = .established ↔
-      x.preschoolMinor = .established ∧ x.taughtPrimarySchoolCurriculum = .established) := by
-  simp [studyRestAndRemedialBan, hs, hk, checked, FactStatus.and_eq_established_iff]
+      x.preschoolMinor = .established ∧ x.taughtPrimarySchoolCurriculum = .established) ∧
+    ((studyRestAndRemedialBan.expected x).2.2 = .negated ↔
+      x.preschoolMinor = .negated ∨ x.taughtPrimarySchoolCurriculum = .negated) := by
+  simp [studyRestAndRemedialBan, hs, hk, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 34–38 条：卫生保健、校园安全、校车、事故救护与反商业化 -/
 
@@ -274,8 +295,10 @@ theorem art33_holiday_tutoring_and_preschool_iff (x : StudyRestInput)
      checked isSchoolOrKindergarten (providesConditions.and assistsHealthDept)⟩
 
 theorem art34_hygiene_duty_iff (k c a : FactStatus) :
-    schoolHygieneAndHealthcare.expected k c a = .established ↔
-      k = .established ∧ c = .established ∧ a = .established := by
+    (schoolHygieneAndHealthcare.expected k c a = .established ↔
+      k = .established ∧ c = .established ∧ a = .established) ∧
+    (schoolHygieneAndHealthcare.expected k c a = .negated ↔
+      k = .established ∧ (c = .negated ∨ a = .negated)) := by
   cases k <;> cases c <;> cases a <;> decide
 
 /-- 第 35 条校园安全三款输入。 -/
@@ -340,11 +363,16 @@ theorem art35_campus_safety_three_tiers_iff (x : CampusSafetyInput) (hk : x.isSc
              (x.driverSafetyEducation.and x.minorRidingAndEmergencyTraining))))⟩
 
 theorem art36_school_bus_duty_iff (x : SchoolBusSafetyInput) (hb : x.usesSchoolBus = .established) :
-    schoolBusSafetySystem.expected x = .established ↔
+    (schoolBusSafetySystem.expected x = .established ↔
       x.hasManagementSystem = .established ∧ x.hasSafetyManager = .established ∧
       x.periodicBusInspection = .established ∧ x.driverSafetyEducation = .established ∧
-      x.minorRidingAndEmergencyTraining = .established := by
-  simp [schoolBusSafetySystem, hb, checked, FactStatus.and_eq_established_iff]
+      x.minorRidingAndEmergencyTraining = .established) ∧
+    (schoolBusSafetySystem.expected x = .negated ↔
+      x.hasManagementSystem = .negated ∨ x.hasSafetyManager = .negated ∨
+      x.periodicBusInspection = .negated ∨ x.driverSafetyEducation = .negated ∨
+      x.minorRidingAndEmergencyTraining = .negated) := by
+  simp [schoolBusSafetySystem, hb, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 37 条突发事件预案与人身伤害事故响应输入。 -/
 @[legal_model] structure EmergencyInjuryInput where
@@ -379,10 +407,14 @@ theorem art36_school_bus_duty_iff (x : SchoolBusSafetyInput) (hb : x.usesSchoolB
 theorem art37_accident_response_iff (x : EmergencyInjuryInput)
     (hk : x.isSchoolOrKindergarten = .established)
     (hi : x.injuryInCampusOrOrganizedActivity = .established) :
-    (emergencyPlanAndInjuryResponse.expected x).2 = .established ↔
+    ((emergencyPlanAndInjuryResponse.expected x).2 = .established ↔
       x.immediateRescue = .established ∧ x.properHandling = .established ∧
-      x.timelyGuardianNotice = .established ∧ x.reportedToAuthorities = .established := by
-  simp [emergencyPlanAndInjuryResponse, hk, hi, checked, FactStatus.and_eq_established_iff]
+      x.timelyGuardianNotice = .established ∧ x.reportedToAuthorities = .established) ∧
+    ((emergencyPlanAndInjuryResponse.expected x).2 = .negated ↔
+      x.immediateRescue = .negated ∨ x.properHandling = .negated ∨
+      x.timelyGuardianNotice = .negated ∨ x.reportedToAuthorities = .negated) := by
+  simp [emergencyPlanAndInjuryResponse, hk, hi, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 38 条：学校、幼儿园三项反商业化禁令（安排商业活动、推销或指定购买、与校外培训机构合作有偿辅导）。 -/
 @[legal_model] def banCommercializationAndPaidTutoring :
@@ -402,9 +434,12 @@ theorem art37_accident_response_iff (x : EmergencyInjuryInput)
        (commercialActivity.or (tiedSales.or paidTutoringCoop))⟩
 
 theorem art38_commercial_ban_iff (k a b c : FactStatus) (hk : k = .established) :
-    banCommercializationAndPaidTutoring.expected k a b c = .established ↔
-      a = .established ∨ b = .established ∨ c = .established := by
-  simp [banCommercializationAndPaidTutoring, hk, checked, factStatus_or_established_iff]
+    (banCommercializationAndPaidTutoring.expected k a b c = .established ↔
+      a = .established ∨ b = .established ∨ c = .established) ∧
+    (banCommercializationAndPaidTutoring.expected k a b c = .negated ↔
+      a = .negated ∧ b = .negated ∧ c = .negated) := by
+  simp [banCommercializationAndPaidTutoring, hk, checked,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-! ## 第 39–41 条：学生欺凌防控、性侵害零隐瞒报告与参照适用 -/
 
@@ -444,10 +479,13 @@ theorem art38_commercial_ban_iff (k a b c : FactStatus) (hk : k = .established) 
 
 theorem art39_bullying_escalation_iff (x : BullyingHandlingInput)
     (hs : x.isSchool = .established) (hser : x.seriousBullying = .established) :
-    (schoolBullyingPreventionAndReport.expected x).2.2 = .established ↔
-      x.concealed = .established ∨ x.reportedToPoliceAndEducation = .negated := by
+    ((schoolBullyingPreventionAndReport.expected x).2.2 = .established ↔
+      x.concealed = .established ∨ x.reportedToPoliceAndEducation = .negated) ∧
+    ((schoolBullyingPreventionAndReport.expected x).2.2 = .negated ↔
+      x.concealed = .negated ∧ x.reportedToPoliceAndEducation = .established) := by
   simp [schoolBullyingPreventionAndReport, hs, hser, checked,
-    FactStatus.and, factStatus_or_established_iff, factStatus_not_established_iff]
+    FactStatus.and, factStatus_or_established_iff, factStatus_or_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 40 条预防性侵害、性骚扰及零隐瞒报告输入。 -/
 @[legal_model] structure SexualHarmPreventionInput where
@@ -484,12 +522,17 @@ theorem art39_bullying_escalation_iff (x : BullyingHandlingInput)
 theorem art40_sexual_harm_zero_concealment_iff (x : SexualHarmPreventionInput)
     (hk : x.isSchoolOrKindergarten = .established)
     (ho : x.sexualAssaultOrHarassmentOccurred = .established) :
-    (sexualAssaultPreventionAndReport.expected x).2 = .established ↔
+    ((sexualAssaultPreventionAndReport.expected x).2 = .established ↔
       x.concealed = .established ∨
       x.reportedToPoliceAndEducation = .negated ∨
-      x.tookVictimProtectiveMeasures = .negated := by
+      x.tookVictimProtectiveMeasures = .negated) ∧
+    ((sexualAssaultPreventionAndReport.expected x).2 = .negated ↔
+      x.concealed = .negated ∧
+      x.reportedToPoliceAndEducation = .established ∧
+      x.tookVictimProtectiveMeasures = .established) := by
   simp [sexualAssaultPreventionAndReport, hk, ho, checked,
-    FactStatus.and, factStatus_or_established_iff, factStatus_not_established_iff]
+    FactStatus.and, factStatus_or_established_iff, factStatus_or_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 41 条明列参照适用第三章规定的机构类别。 -/
 @[legal_model, legal_non_action] inductive ReferenceCareAgency where
@@ -524,11 +567,11 @@ theorem art40_sexual_harm_zero_concealment_iff (x : SexualHarmPreventionInput)
      checked (anyOf referenceCareAgencies.expected agencyCat) compliesWithChapter3⟩
 
 theorem art41_reference_scope_iff (a : ReferenceCareAgency → FactStatus) (c : FactStatus) :
-    referenceApplicationToCareAgencies.expected a c = .established ↔
-      (anyOf referenceCareAgencies.expected a = .established) ∧ c = .established := by
-  cases h : anyOf referenceCareAgencies.expected a
-  · simp [referenceApplicationToCareAgencies, checked, h]
-  · simp [referenceApplicationToCareAgencies, checked, h]
-  · simp [referenceApplicationToCareAgencies, checked, h]
+    (referenceApplicationToCareAgencies.expected a c = .established ↔
+      (anyOf referenceCareAgencies.expected a = .established) ∧ c = .established) ∧
+    (referenceApplicationToCareAgencies.expected a c = .negated ↔
+      (anyOf referenceCareAgencies.expected a = .established) ∧ c = .negated) := by
+  cases h : anyOf referenceCareAgencies.expected a <;>
+    simp [referenceApplicationToCareAgencies, checked, h]
 
 end CnLaw.Semantics.Social.MinorsProtectionLaw.SchoolProtection

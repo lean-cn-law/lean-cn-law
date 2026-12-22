@@ -37,8 +37,10 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
      checked isObligatedParty (conductsLiteracyEd.and safeguardsOnlineRights)⟩
 
 theorem art64_literacy_duty_iff (p c s : FactStatus) :
-    networkLiteracyEducation.expected p c s = .established ↔
-      p = .established ∧ c = .established ∧ s = .established := by
+    (networkLiteracyEducation.expected p c s = .established ↔
+      p = .established ∧ c = .established ∧ s = .established) ∧
+    (networkLiteracyEducation.expected p c s = .negated ↔
+      p = .established ∧ (c = .negated ∨ s = .negated)) := by
   cases p <;> cases c <;> cases s <;> decide
 
 /-- 第 65 条：国家鼓励和支持健康网络内容创作传播以及面向未成年人的专用网络技术、产品、服务。 -/
@@ -54,8 +56,10 @@ theorem art64_literacy_duty_iff (p c s : FactStatus) :
      healthyContent.or minorSpecificTechProduct⟩
 
 theorem art65_online_support_iff (a b : FactStatus) :
-    healthyOnlineContentSupport.expected a b = .established ↔
-      a = .established ∨ b = .established := by
+    (healthyOnlineContentSupport.expected a b = .established ↔
+      a = .established ∨ b = .established) ∧
+    (healthyOnlineContentSupport.expected a b = .negated ↔
+      a = .negated ∧ b = .negated) := by
   cases a <;> cases b <;> decide
 
 /-- 第 66 条：网信部门及其他有关部门加强监督检查并依法惩处网络危害活动。 -/
@@ -71,8 +75,10 @@ theorem art65_online_support_iff (a b : FactStatus) :
      checked isCyberspaceOrRelevantDept (supervises.and punishesHarmfulActivities)⟩
 
 theorem art66_cyberspace_supervision_iff (d s p : FactStatus) :
-    cyberspaceSupervisionDuty.expected d s p = .established ↔
-      d = .established ∧ s = .established ∧ p = .established := by
+    (cyberspaceSupervisionDuty.expected d s p = .established ↔
+      d = .established ∧ s = .established ∧ p = .established) ∧
+    (cyberspaceSupervisionDuty.expected d s p = .negated ↔
+      d = .established ∧ (s = .negated ∨ p = .negated)) := by
   cases d <;> cases s <;> cases p <;> decide
 
 /-- 第 67 条：网信部门会同公安、文旅、新闻出版、电影、广电等部门按不同年龄阶段确定可能影响身心健康网络信息标准。 -/
@@ -88,8 +94,10 @@ theorem art66_cyberspace_supervision_iff (d s p : FactStatus) :
      jointDepartments.and (ageDifferentiated.and definesCategoryScopeStandards)⟩
 
 theorem art67_joint_standards_iff (j a d : FactStatus) :
-    ageTieredContentStandards.expected j a d = .established ↔
-      j = .established ∧ a = .established ∧ d = .established := by
+    (ageTieredContentStandards.expected j a d = .established ↔
+      j = .established ∧ a = .established ∧ d = .established) ∧
+    (ageTieredContentStandards.expected j a d = .negated ↔
+      j = .negated ∨ a = .negated ∨ d = .negated) := by
   cases j <;> cases a <;> cases d <;> decide
 
 /-- 第 68 条：前项为多部门防沉迷宣教监管指导义务，后项为任何组织或个人严禁以侵害身心健康方式干预沉迷的绝对禁令。 -/
@@ -109,8 +117,10 @@ theorem art67_joint_standards_iff (j a d : FactStatus) :
      (checked isRegulator deptDutyFulfilled, harmfulInterventionUsed)⟩
 
 theorem art68_harmful_intervention_ban_iff (r d h : FactStatus) :
-    (addictionPreventionAndHumaneIntervention.expected r d h).2 = .established ↔
-      h = .established := by
+    ((addictionPreventionAndHumaneIntervention.expected r d h).2 = .established ↔
+      h = .established) ∧
+    ((addictionPreventionAndHumaneIntervention.expected r d h).2 = .negated ↔
+      h = .negated) := by
   cases r <;> cases d <;> cases h <;> decide
 
 /-! ## 第 69–71 条：保护软件、课堂终端管控与监护人网络监管 -/
@@ -143,10 +153,14 @@ theorem art68_harmful_intervention_ban_iff (r d h : FactStatus) :
 
 theorem art69_terminal_disjunctive_compliance_iff (x : ProtectiveSoftwareInput)
     (ht : x.isTerminalMakerOrSeller = .established) :
-    (protectiveSoftwareMandate.expected x).2 = .established ↔
+    ((protectiveSoftwareMandate.expected x).2 = .established ↔
       x.preinstalledProtectiveSoftware = .established ∨
-      x.prominentlyInformedInstallMethod = .established := by
-  simp [protectiveSoftwareMandate, ht, checked, factStatus_or_established_iff]
+      x.prominentlyInformedInstallMethod = .established) ∧
+    ((protectiveSoftwareMandate.expected x).2 = .negated ↔
+      x.preinstalledProtectiveSoftware = .negated ∧
+      x.prominentlyInformedInstallMethod = .negated) := by
+  simp [protectiveSoftwareMandate, ht, checked,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 70 条学校智能终端管控与沉迷告知输入。 -/
 @[legal_model] structure CampusDeviceInput where
@@ -179,9 +193,12 @@ theorem art69_terminal_disjunctive_compliance_iff (x : ProtectiveSoftwareInput)
 theorem art70_classroom_device_and_notice_iff (x : CampusDeviceInput)
     (hs : x.isSchool = .established) :
     ((campusDeviceAndAddictionNotice.expected x).1 = .established ↔
-      x.studentBroughtDeviceToClassroom = .established ∧ x.schoolPermitted = .negated) := by
-  simp [campusDeviceAndAddictionNotice, hs, checked, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.studentBroughtDeviceToClassroom = .established ∧ x.schoolPermitted = .negated) ∧
+    ((campusDeviceAndAddictionNotice.expected x).1 = .negated ↔
+      x.studentBroughtDeviceToClassroom = .negated ∨ x.schoolPermitted = .established) := by
+  simp [campusDeviceAndAddictionNotice, hs, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 71 条：父母或其他监护人提高网络素养、安装保护软件或选用未成年人模式并合理安排上网时间。 -/
 @[legal_model] def guardianNetworkSupervision :
@@ -201,8 +218,10 @@ theorem art70_classroom_device_and_notice_iff (x : CampusDeviceInput)
        (literacyAndSupervision.and (protectiveSoftwareOrMode.and reasonableTime))⟩
 
 theorem art71_guardian_online_duty_iff (g l p t : FactStatus) :
-    guardianNetworkSupervision.expected g l p t = .established ↔
-      g = .established ∧ l = .established ∧ p = .established ∧ t = .established := by
+    (guardianNetworkSupervision.expected g l p t = .established ↔
+      g = .established ∧ l = .established ∧ p = .established ∧ t = .established) ∧
+    (guardianNetworkSupervision.expected g l p t = .negated ↔
+      g = .established ∧ (l = .negated ∨ p = .negated ∨ t = .negated)) := by
   cases g <;> cases l <;> cases p <;> cases t <;> decide
 
 /-! ## 第 72–76 条：个人信息 14 岁分界、私密信息、防沉迷、游戏 22–8 点宵禁与直播 16 岁分界 -/
@@ -295,10 +314,12 @@ theorem art72_minorPersonalInfoProtection_spec (x : MinorPersonalInfoInput) :
        (timelyPrompted.and tookProtectiveMeasures)⟩
 
 theorem art73_private_info_duty_iff (i d p m : FactStatus) (hi : i = .established) (hd : d = .established) :
-    privateInfoDisclosureAlert.expected i d p m = .established ↔
-      p = .established ∧ m = .established := by
+    (privateInfoDisclosureAlert.expected i d p m = .established ↔
+      p = .established ∧ m = .established) ∧
+    (privateInfoDisclosureAlert.expected i d p m = .negated ↔
+      p = .negated ∨ m = .negated) := by
   simp [privateInfoDisclosureAlert, hi, hd, checked,
-    FactStatus.and_eq_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 74 条三款防沉迷与在线教育禁令输入。 -/
 @[legal_model] structure AntiAddictionControlsInput where
@@ -453,12 +474,14 @@ theorem art76_livestream_age_threshold_iff (age : Option Nat) (idAuth consent : 
     livestreamPublisherAgeTier.expected (some 15) idAuth consent = .negated ∧
     (livestreamPublisherAgeTier.expected (some 16) idAuth consent = .established ↔
       idAuth = .established ∧ consent = .established) ∧
+    (livestreamPublisherAgeTier.expected (some 16) idAuth consent = .negated ↔
+      idAuth = .negated ∨ consent = .negated) ∧
     livestreamPublisherAgeTier.expected (some 17) .established .established = .established ∧
     livestreamPublisherAgeTier.expected (some 17) .established .negated = .negated ∧
     livestreamPublisherAgeTier.expected (some 17) .established .undetermined = .undetermined ∧
     livestreamPublisherAgeTier.expected (some 18) idAuth consent = .undetermined ∧
     livestreamPublisherAgeTier.expected none idAuth consent = .undetermined := by
-  refine ⟨?_, ?_, ?_, ?_, rfl, ?_, rfl, rfl, rfl, rfl, rfl⟩
+  refine ⟨?_, ?_, ?_, ?_, rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl⟩
   · intro h; simp [livestreamPublisherAgeTier, h]
   · intro n h hlt; simp [livestreamPublisherAgeTier, h, hlt]
   · intro n h hge hlt
@@ -468,6 +491,7 @@ theorem art76_livestream_age_threshold_iff (age : Option Nat) (idAuth consent : 
     have hnot16 : ¬ (n < 16) := by omega
     have hnot18 : ¬ (n < 18) := by omega
     simp [livestreamPublisherAgeTier, h, hnot16, hnot18]
+  · cases idAuth <;> cases consent <;> decide
   · cases idAuth <;> cases consent <;> decide
 
 /-! ## 第 77–80 条：网络欺凌通知处置、投诉举报渠道与网络服务提供者三级处置 -/
@@ -489,8 +513,10 @@ theorem art76_livestream_age_threshold_iff (age : Option Nat) (idAuth consent : 
      (committedCyberbullying, ispReceivedNotice.and ispTookTimelyMeasures.not)⟩
 
 theorem art77_cyberbullying_notice_takedown_iff (c n m : FactStatus) :
-    (cyberbullyingBanAndTakedown.expected c n m).2 = .established ↔
-      n = .established ∧ m = .negated := by
+    ((cyberbullyingBanAndTakedown.expected c n m).2 = .established ↔
+      n = .established ∧ m = .negated) ∧
+    ((cyberbullyingBanAndTakedown.expected c n m).2 = .negated ↔
+      n = .negated ∨ m = .established) := by
   cases c <;> cases n <;> cases m <;> decide
 
 /-- 第 78 条：网络产品和服务提供者须建立便捷合理有效投诉举报渠道、公开方式并及时受理处理。 -/
@@ -506,8 +532,10 @@ theorem art77_cyberbullying_notice_takedown_iff (c n m : FactStatus) :
      checked isProvider (channelEffective.and (methodsPublished.and timelyHandled))⟩
 
 theorem art78_complaint_channel_iff (p c m h : FactStatus) :
-    complaintReportingChannel.expected p c m h = .established ↔
-      p = .established ∧ c = .established ∧ m = .established ∧ h = .established := by
+    (complaintReportingChannel.expected p c m h = .established ↔
+      p = .established ∧ c = .established ∧ m = .established ∧ h = .established) ∧
+    (complaintReportingChannel.expected p c m h = .negated ↔
+      p = .established ∧ (c = .negated ∨ m = .negated ∨ h = .negated)) := by
   cases p <;> cases c <;> cases m <;> cases h <;> decide
 
 /-- 第 79 条：任何组织或个人发现网络产品服务含危害未成年人信息，享有向提供者或网信、公安等部门投诉举报权。 -/
@@ -522,7 +550,8 @@ theorem art78_complaint_channel_iff (p c m h : FactStatus) :
    fun discoveredHarmfulOnlineInfo => discoveredHarmfulOnlineInfo⟩
 
 theorem art79_public_report_right_iff (d : FactStatus) :
-    publicOnlineReportingRight.expected d = .established ↔ d = .established := by
+    (publicOnlineReportingRight.expected d = .established ↔ d = .established) ∧
+    (publicOnlineReportingRight.expected d = .negated ↔ d = .negated) := by
   cases d <;> decide
 
 /-- 第 80 条网络服务提供者三级递进内容处置输入。 -/
@@ -565,14 +594,24 @@ theorem art80_three_tier_isp_duty_iff (x : IspContentDisposalInput) (hi : x.isIs
     ((ispThreeTierContentDuty.expected x).1 = .established ↔
       x.mayAffectUnnotified = .established ∧ x.noticeAddedOrUserNotified = .negated ∧
       x.transmittedAnyway = .established) ∧
+    ((ispThreeTierContentDuty.expected x).1 = .negated ↔
+      x.mayAffectUnnotified = .negated ∨ x.noticeAddedOrUserNotified = .established ∨
+      x.transmittedAnyway = .negated) ∧
     ((ispThreeTierContentDuty.expected x).2.1 = .established ↔
       x.harmfulContentDiscovered = .established ∧
       x.stoppedDeletedSavedReportedCyberspacePolice = .negated) ∧
+    ((ispThreeTierContentDuty.expected x).2.1 = .negated ↔
+      x.harmfulContentDiscovered = .negated ∨
+      x.stoppedDeletedSavedReportedCyberspacePolice = .established) ∧
     ((ispThreeTierContentDuty.expected x).2.2 = .established ↔
       x.crimeAgainstMinorDiscovered = .established ∧
-      x.stoppedUserServiceSavedReportedPolice = .negated) := by
-  simp [ispThreeTierContentDuty, hi, checked, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.stoppedUserServiceSavedReportedPolice = .negated) ∧
+    ((ispThreeTierContentDuty.expected x).2.2 = .negated ↔
+      x.crimeAgainstMinorDiscovered = .negated ∨
+      x.stoppedUserServiceSavedReportedPolice = .established) := by
+  simp [ispThreeTierContentDuty, hi, checked,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 80 条关键区分定理：对“危害”内容仅加注显著提示而未立即停传删除并报网信公安，第 2 款仍构成违法（提示不能治愈危害内容）。 -/
 theorem art80_notice_cannot_cure_harmful_content :

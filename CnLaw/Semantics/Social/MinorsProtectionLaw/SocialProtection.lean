@@ -39,8 +39,10 @@ open CnLaw.Semantics.Social.MinorsProtectionLaw
    fun benefitsGrowth stateSupported => benefitsGrowth.and stateSupported⟩
 
 theorem art42_social_encouragement_iff (b s : FactStatus) :
-    socialEthosAndEncouragement.expected b s = .established ↔
-      b = .established ∧ s = .established := by
+    (socialEthosAndEncouragement.expected b s = .established ↔
+      b = .established ∧ s = .established) ∧
+    (socialEthosAndEncouragement.expected b s = .negated ↔
+      b = .negated ∨ s = .negated) := by
   cases b <;> cases s <;> decide
 
 /-- 第 43 条居民委员会、村民委员会两款职责输入。 -/
@@ -78,12 +80,16 @@ theorem art43_committee_delegation_supervision_iff (x : GrassrootsCommitteeInput
     (hc : x.isResidentsOrVillagersCommittee = .established)
     (hd : x.delegatedCareObserved = .established)
     (hl : x.caregiverLacksAbilityOrNeglects = .established) :
-    (grassrootsCommitteeDuty.expected x).2 = .established ↔
+    ((grassrootsCommitteeDuty.expected x).2 = .established ↔
       x.reportedToGovernment = .established ∧
       x.notifiedGuardian = .established ∧
-      x.urgedCaregiver = .established := by
+      x.urgedCaregiver = .established) ∧
+    ((grassrootsCommitteeDuty.expected x).2 = .negated ↔
+      x.reportedToGovernment = .negated ∨
+      x.notifiedGuardian = .negated ∨
+      x.urgedCaregiver = .negated) := by
   simp [grassrootsCommitteeDuty, hc, hd, hl, checked,
-    FactStatus.and_eq_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 44–47 条：公共场馆分级免费优惠、交通票价优惠与设施保障 -/
 
@@ -130,10 +136,11 @@ theorem art43_committee_delegation_supervision_iff (x : GrassrootsCommitteeInput
 
 theorem art44_mandatory_free_vs_discounted_iff (feeFen : Nat) (d : FactStatus) :
     (publicVenueFreeOrDiscountedAccess.expected .library feeFen d = .established ↔ feeFen = 0) ∧
+    (publicVenueFreeOrDiscountedAccess.expected .library feeFen d = .negated ↔ feeFen ≠ 0) ∧
     (publicVenueFreeOrDiscountedAccess.expected .museumOrDiscountedVenue 1000 .established = .established) := by
-  constructor
+  refine ⟨?_, ?_, by decide⟩
   · by_cases h : feeFen = 0 <;> simp [publicVenueFreeOrDiscountedAccess, h, FactStatus.ofBool]
-  · decide
+  · by_cases h : feeFen = 0 <;> simp [publicVenueFreeOrDiscountedAccess, h, FactStatus.ofBool]
 
 /-- 第 45 条：城市公共交通及公路、铁路、水路、航空客运按有关规定实施免费或优惠票价。 -/
 @[legal_model] def transportFareConcession :
@@ -148,8 +155,10 @@ theorem art44_mandatory_free_vs_discounted_iff (feeFen : Nat) (d : FactStatus) :
      checked isPassengerTransport grantsRegulatedConcession⟩
 
 theorem art45_transport_concession_iff (t g : FactStatus) :
-    transportFareConcession.expected t g = .established ↔
-      t = .established ∧ g = .established := by
+    (transportFareConcession.expected t g = .established ↔
+      t = .established ∧ g = .established) ∧
+    (transportFareConcession.expected t g = .negated ↔
+      t = .established ∧ g = .negated) := by
   cases t <;> cases g <;> decide
 
 /-- 第 46 条：国家鼓励大型公共场所、公共交通工具、旅游景区景点设置母婴室、婴儿护理台与幼儿卫生设施。 -/
@@ -165,8 +174,10 @@ theorem art45_transport_concession_iff (t g : FactStatus) :
      checked isEligibleVenue providesChildFacilities⟩
 
 theorem art46_facility_encouragement_iff (v f : FactStatus) :
-    nursingRoomAndChildFacilities.expected v f = .established ↔
-      v = .established ∧ f = .established := by
+    (nursingRoomAndChildFacilities.expected v f = .established ↔
+      v = .established ∧ f = .established) ∧
+    (nursingRoomAndChildFacilities.expected v f = .negated ↔
+      v = .established ∧ f = .negated) := by
   cases v <;> cases f <;> decide
 
 /-- 第 47 条：任何组织或者个人不得违反有关规定限制未成年人应当享有的照顾或者优惠。 -/
@@ -182,8 +193,10 @@ theorem art46_facility_encouragement_iff (v f : FactStatus) :
      entitledByRegulation.and unlawfullyRestricted⟩
 
 theorem art47_no_unlawful_restriction_iff (e r : FactStatus) :
-    banRestrictingConcessions.expected e r = .established ↔
-      e = .established ∧ r = .established := by
+    (banRestrictingConcessions.expected e r = .established ↔
+      e = .established ∧ r = .established) ∧
+    (banRestrictingConcessions.expected e r = .negated ↔
+      e = .negated ∨ r = .negated) := by
   cases e <;> cases r <;> decide
 
 /-! ## 第 48–53 条：健康文化鼓励、新闻报道底线、有害出版物、色情持有与广告禁令 -/
@@ -200,8 +213,10 @@ theorem art47_no_unlawful_restriction_iff (e r : FactStatus) :
    fun coveredMedium benefitsMinors => coveredMedium.and benefitsMinors⟩
 
 theorem art48_cultural_encouragement_iff (m b : FactStatus) :
-    healthyCulturalCreation.expected m b = .established ↔
-      m = .established ∧ b = .established := by
+    (healthyCulturalCreation.expected m b = .established ↔
+      m = .established ∧ b = .established) ∧
+    (healthyCulturalCreation.expected m b = .negated ↔
+      m = .negated ∨ b = .negated) := by
   cases m <;> cases b <;> decide
 
 /-- 第 49 条：新闻媒体报道涉及未成年人事件须客观审慎适度，不得侵犯名誉、隐私和其他合法权益。 -/
@@ -235,8 +250,10 @@ theorem art49_media_privacy_limits_iff (r o i : FactStatus) (hr : r = .establish
      actsOnCoveredMedium.and containsHarmfulContent⟩
 
 theorem art50_harmful_media_ban_iff (a h : FactStatus) :
-    banHarmfulPublications.expected a h = .established ↔
-      a = .established ∧ h = .established := by
+    (banHarmfulPublications.expected a h = .established ↔
+      a = .established ∧ h = .established) ∧
+    (banHarmfulPublications.expected a h = .negated ↔
+      a = .negated ∨ h = .negated) := by
   cases a <;> cases h <;> decide
 
 /-- 第 51 条：包含“可能影响”未成年人身心健康内容的出版物或网络信息须以显著方式作出提示。 -/
@@ -252,8 +269,10 @@ theorem art50_harmful_media_ban_iff (a h : FactStatus) :
      (publishesOrDisseminates.and mayAffectHealth).and prominentNoticeGiven.not⟩
 
 theorem art51_prominent_notice_duty_iff (p a n : FactStatus) :
-    prominentNoticeForAffectingMedia.expected p a n = .established ↔
-      p = .established ∧ a = .established ∧ n = .negated := by
+    (prominentNoticeForAffectingMedia.expected p a n = .established ↔
+      p = .established ∧ a = .established ∧ n = .negated) ∧
+    (prominentNoticeForAffectingMedia.expected p a n = .negated ↔
+      p = .negated ∨ a = .negated ∨ n = .established) := by
   cases p <;> cases a <;> cases n <;> decide
 
 /-- 第 52 条：绝对禁止制作、复制、发布、传播或者“持有”涉未成年人淫秽色情物品和网络信息。 -/
@@ -269,9 +288,12 @@ theorem art51_prominent_notice_duty_iff (p a n : FactStatus) :
      involvesChildPornography.and (producesOrDisseminates.or possesses)⟩
 
 theorem art52_possession_ban_iff (c d p : FactStatus) (hc : c = .established) :
-    banChildPornography.expected c d p = .established ↔
-      d = .established ∨ p = .established := by
-  simp [banChildPornography, hc, FactStatus.and_eq_established_iff, factStatus_or_established_iff]
+    (banChildPornography.expected c d p = .established ↔
+      d = .established ∨ p = .established) ∧
+    (banChildPornography.expected c d p = .negated ↔
+      d = .negated ∧ p = .negated) := by
+  simp [banChildPornography, hc, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 53 条：三项独立广告禁令（危害身心健康广告、校园/幼儿园内商业广告、利用校服教材等发布或变相发布商业广告）。 -/
 @[legal_model] def advertisingRestrictions :
@@ -286,9 +308,11 @@ theorem art52_possession_ban_iff (c d p : FactStatus) (hc : c = .established) :
      harmfulAd.or (commercialAdInSchool.or adViaUniformOrTextbook)⟩
 
 theorem art53_three_ad_bans_iff (a b c : FactStatus) :
-    advertisingRestrictions.expected a b c = .established ↔
-      a = .established ∨ b = .established ∨ c = .established := by
-  simp [advertisingRestrictions, factStatus_or_established_iff]
+    (advertisingRestrictions.expected a b c = .established ↔
+      a = .established ∨ b = .established ∨ c = .established) ∧
+    (advertisingRestrictions.expected a b c = .negated ↔
+      a = .negated ∧ b = .negated ∧ c = .negated) := by
+  simp [advertisingRestrictions, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-! ## 第 54–57 条：严重侵害禁令、产品质量警示、大型场所走失警报与住宿“五必须” -/
 
@@ -312,9 +336,11 @@ theorem art53_three_ad_bans_iff (a b c : FactStatus) :
      traffickingAbuseSexual.or (gangOrCrimeInstigation.or forcedBegging)⟩
 
 theorem art54_three_crime_bans_iff (a b c : FactStatus) :
-    banSeriousCrimesAgainstMinors.expected a b c = .established ↔
-      a = .established ∨ b = .established ∨ c = .established := by
-  simp [banSeriousCrimesAgainstMinors, factStatus_or_established_iff]
+    (banSeriousCrimesAgainstMinors.expected a b c = .established ↔
+      a = .established ∨ b = .established ∨ c = .established) ∧
+    (banSeriousCrimesAgainstMinors.expected a b c = .negated ↔
+      a = .negated ∧ b = .negated ∧ c = .negated) := by
+  simp [banSeriousCrimesAgainstMinors, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 55 条：用于未成年人的食品、药品、玩具、用具及游乐设施标准合规与未标注意事项禁售。 -/
 @[legal_model] def minorProductSafetyAndLabeling :
@@ -330,8 +356,10 @@ theorem art54_three_crime_bans_iff (a b c : FactStatus) :
       checked isMinorProduct noticesMarkedProminently.not)⟩
 
 theorem art55_unlabeled_sale_ban_iff (p s m : FactStatus) (hp : p = .established) :
-    (minorProductSafetyAndLabeling.expected p s m).2 = .established ↔ m = .negated := by
-  simp [minorProductSafetyAndLabeling, hp, checked, factStatus_not_established_iff]
+    ((minorProductSafetyAndLabeling.expected p s m).2 = .established ↔ m = .negated) ∧
+    ((minorProductSafetyAndLabeling.expected p s m).2 = .negated ↔ m = .established) := by
+  simp [minorProductSafetyAndLabeling, hp, checked,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 56 条公共场所安全、走失警报与优先救护输入。 -/
 @[legal_model] structure PublicVenueSafetyInput where
@@ -371,11 +399,15 @@ theorem art55_unlabeled_sale_ban_iff (p s m : FactStatus) (hp : p = .established
 theorem art56_lost_child_alert_and_priority_iff (x : PublicVenueSafetyInput)
     (hl : x.isLargePublicVenue = .established)
     (hr : x.receivedLostChildHelpRequest = .established) :
-    (publicVenueSafetyAndLostChildAlert.expected x).2.1 = .established ↔
+    ((publicVenueSafetyAndLostChildAlert.expected x).2.1 = .established ↔
       x.hasLostChildAlarmSystem = .established ∧
-      x.activatedAlarmSearchedAndReportedPolice = .established := by
+      x.activatedAlarmSearchedAndReportedPolice = .established) ∧
+    ((publicVenueSafetyAndLostChildAlert.expected x).2.1 = .negated ↔
+      x.hasLostChildAlarmSystem = .negated ∨
+      x.activatedAlarmSearchedAndReportedPolice = .negated) := by
   simp [publicVenueSafetyAndLostChildAlert, hl, hr, checked,
-    FactStatus.and_eq_established_iff, FactStatus.not, factStatus_or_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not, factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 57 条住宿经营者接待未成年人入住输入。 -/
 @[legal_model] structure LodgingCheckInInput where
@@ -406,10 +438,12 @@ theorem art57_lodging_inquiry_and_report_iff (x : LodgingCheckInInput)
     (ho : x.isLodgingOperator = .established)
     (hm : x.minorAloneOrWithAdult = .established)
     (hs : x.suspectedCrimeOrIllegality = .established) :
-    (lodgingMinorCheckInDuty.expected x).2 = .established ↔
-      x.immediatelyReportedPolice = .established ∧ x.timelyContactedGuardian = .established := by
+    ((lodgingMinorCheckInDuty.expected x).2 = .established ↔
+      x.immediatelyReportedPolice = .established ∧ x.timelyContactedGuardian = .established) ∧
+    ((lodgingMinorCheckInDuty.expected x).2 = .negated ↔
+      x.immediatelyReportedPolice = .negated ∨ x.timelyContactedGuardian = .negated) := by
   simp [lodgingMinorCheckInDuty, ho, hm, hs, checked,
-    FactStatus.and_eq_established_iff]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 58–60、63 条：不适宜场所与节假日例外、烟酒彩票、管制刀具与通信隐私例外 -/
 
@@ -480,11 +514,16 @@ theorem art58_arcade_holiday_exception_iff (h : FactStatus) :
       x.smokedOrDrankInMinorPublicPlace)⟩
 
 theorem art59_tobacco_alcohol_lottery_iff (x : TobaccoAlcoholLotteryInput) :
-    (tobaccoAlcoholLotteryAndSmokingBan.expected x).1 = .established ↔
+    ((tobaccoAlcoholLotteryAndSmokingBan.expected x).1 = .established ↔
       x.sitedNearSchoolOrKindergarten = .established ∨
       x.soldTobaccoAlcoholLotteryOrPaidPrizeToMinor = .established ∨
-      x.missingSignOrSkippedIdCheck = .established := by
-  simp [tobaccoAlcoholLotteryAndSmokingBan, factStatus_or_established_iff]
+      x.missingSignOrSkippedIdCheck = .established) ∧
+    ((tobaccoAlcoholLotteryAndSmokingBan.expected x).1 = .negated ↔
+      x.sitedNearSchoolOrKindergarten = .negated ∧
+      x.soldTobaccoAlcoholLotteryOrPaidPrizeToMinor = .negated ∧
+      x.missingSignOrSkippedIdCheck = .negated) := by
+  simp [tobaccoAlcoholLotteryAndSmokingBan,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 60 条：禁止向未成年人提供、销售管制刀具或其他可能致人严重伤害的器具，难以判明年龄须查验身份证件。 -/
 @[legal_model] def controlledKnivesAndDangerousItems :
@@ -499,8 +538,10 @@ theorem art59_tobacco_alcohol_lottery_iff (x : TobaccoAlcoholLotteryInput) :
      suppliedDangerousItemToMinor.or (ageUnclear.and askedForId.not)⟩
 
 theorem art60_dangerous_item_ban_iff (s u i : FactStatus) :
-    controlledKnivesAndDangerousItems.expected s u i = .established ↔
-      s = .established ∨ (u = .established ∧ i = .negated) := by
+    (controlledKnivesAndDangerousItems.expected s u i = .established ↔
+      s = .established ∨ (u = .established ∧ i = .negated)) ∧
+    (controlledKnivesAndDangerousItems.expected s u i = .negated ↔
+      s = .negated ∧ (u = .negated ∨ i = .established)) := by
   cases s <;> cases u <;> cases i <;> decide
 
 /-- 第 63 条未成年人通信、日记与网络通讯隐私核验输入。 -/
