@@ -242,7 +242,7 @@ theorem art108_revocation_retains_support_duty (f i a : FactStatus) :
     ((protectionOrderRevocationAndContinuedSupport.expected f i .established .negated).1 = .negated ↔
       f = .negated ∧ i = .negated) := by
   simp [protectionOrderRevocationAndContinuedSupport, FactStatus.established_and,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 109 条：法院审理离婚、抚养、收养、监护、探望等涉未成年人案件，可自行或委托社会组织开展社会调查。 -/
 @[legal_model] def familyCaseSocialInvestigation :
@@ -301,7 +301,7 @@ theorem art110_appropriate_adult_and_testimony_safeguard_iff (x : AppropriateAdu
     ((appropriateAdultAndNoCourtroomTestimony.expected x).2 = .negated ↔
       x.appliedPrivacyTechAndPsychIntervention = .negated) := by
   simp [appropriateAdultAndNoCourtroomTestimony, ht, hn, checked, FactStatus.not,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 111 条：公检法协同其他部门对性侵害或暴力伤害未成年被害人及家庭实施心理干预、经济救助、法律援助、转学安置等综合保护。 -/
 @[legal_model] def victimComprehensiveProtection :
@@ -355,7 +355,7 @@ theorem art112_female_interviewer_mandatory_iff (x : SexualViolenceInterviewInpu
       x.conductedByFemaleStaff = .negated) := by
   simp [oneTimeAudioVideoAndFemaleInterviewer, hc, hf, checked, FactStatus.not,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 113 条：前项为教育感化挽救、教育为主惩罚为辅方针；后项为对违法犯罪未成年人依法处罚后在升学、就业等方面禁止歧视。 -/
 @[legal_model] def juvenileRehabilitationAndNoPostPenaltyDiscrimination :

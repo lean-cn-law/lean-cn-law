@@ -92,7 +92,7 @@ theorem art27_corporal_punishment_ban_iff (s c d o : FactStatus) (hs : s = .esta
     (banCorporalPunishment.expected s c d o = .negated ↔
       c = .negated ∧ d = .negated ∧ o = .negated) := by
   simp [banCorporalPunishment, hs, checked,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 28 条开除禁令与义务教育辍学劝返报告输入。 -/
 @[legal_model] structure EducationRightInput where
@@ -130,7 +130,7 @@ theorem art28_expulsion_and_dropout_chain_iff (x : EducationRightInput) (hs : x.
       x.expelledOrDisguisedExpelled = .negated ∨ x.authorizedByStateRules = .established) := by
   simp [educationRightAndDropoutReport, hs, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-! ## 第 29–32 条：反歧视建档帮扶与德智体美劳专项教育 -/
 
@@ -439,7 +439,7 @@ theorem art38_commercial_ban_iff (k a b c : FactStatus) (hk : k = .established) 
     (banCommercializationAndPaidTutoring.expected k a b c = .negated ↔
       a = .negated ∧ b = .negated ∧ c = .negated) := by
   simp [banCommercializationAndPaidTutoring, hk, checked,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-! ## 第 39–41 条：学生欺凌防控、性侵害零隐瞒报告与参照适用 -/
 
@@ -484,8 +484,8 @@ theorem art39_bullying_escalation_iff (x : BullyingHandlingInput)
     ((schoolBullyingPreventionAndReport.expected x).2.2 = .negated ↔
       x.concealed = .negated ∧ x.reportedToPoliceAndEducation = .established) := by
   simp [schoolBullyingPreventionAndReport, hs, hser, checked,
-    FactStatus.and, factStatus_or_established_iff, factStatus_or_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    FactStatus.and, factStatus_or_established_iff, FactStatus.or_eq_negated_iff,
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 40 条预防性侵害、性骚扰及零隐瞒报告输入。 -/
 @[legal_model] structure SexualHarmPreventionInput where
@@ -531,8 +531,8 @@ theorem art40_sexual_harm_zero_concealment_iff (x : SexualHarmPreventionInput)
       x.reportedToPoliceAndEducation = .established ∧
       x.tookVictimProtectiveMeasures = .established) := by
   simp [sexualAssaultPreventionAndReport, hk, ho, checked,
-    FactStatus.and, factStatus_or_established_iff, factStatus_or_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    FactStatus.and, factStatus_or_established_iff, FactStatus.or_eq_negated_iff,
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 41 条明列参照适用第三章规定的机构类别。 -/
 @[legal_model, legal_non_action] inductive ReferenceCareAgency where

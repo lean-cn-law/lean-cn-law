@@ -60,21 +60,11 @@ theorem factStatus_or_established_iff (x y : FactStatus) :
     x.or y = .established ↔ x = .established ∨ y = .established := by
   cases x <;> cases y <;> decide
 
-/-- 强 Kleene 析取的否定等价刻画。 -/
-theorem factStatus_or_negated_iff (x y : FactStatus) :
-    x.or y = .negated ↔ x = .negated ∧ y = .negated :=
-  FactStatus.or_eq_negated_iff x y
-
 /-- 强 Kleene 否定的确证等价刻画。 -/
 @[legal_auxiliary "三值否定的确证条件"]
 theorem factStatus_not_established_iff (x : FactStatus) :
     x.not = .established ↔ x = .negated := by
   cases x <;> decide
-
-/-- 强 Kleene 否定的否定等价刻画。 -/
-theorem factStatus_not_negated_iff (x : FactStatus) :
-    x.not = .negated ↔ x = .established :=
-  FactStatus.not_eq_negated_iff x
 
 /-- `checked` 在前提已证实时的化简。 -/
 @[legal_auxiliary "前提确证时退化为内部三值判断"]

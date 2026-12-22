@@ -222,7 +222,7 @@ theorem art17_prohibition_triggered_iff (x : GuardianProhibitionsInput) (hg : x.
       x.unlawfulPropertyDisposalOrGain = .negated ∧
       x.otherRightsInfringement = .negated) := by
   simp [guardianElevenProhibitions, hg, checked,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-! ## 第 18 条：居家、交通与户外安全防护 -/
 
@@ -403,6 +403,6 @@ theorem art24_divorce_snatch_and_visitation_iff (x : DivorceCustodyInput)
       x.visitationSuspendedByCourt = .established) := by
   simp [divorceCustodyAndVisitation, hd, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 end CnLaw.Semantics.Social.MinorsProtectionLaw.FamilyProtection

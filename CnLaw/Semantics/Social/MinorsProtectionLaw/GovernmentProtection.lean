@@ -182,7 +182,7 @@ theorem art86_disability_placement_partition_iff (x : DisabilityEducationInput)
       x.capableOfOrdinaryEducation = .established) := by
   simp [disabledMinorInclusiveVsSpecialEducation, hd, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 87 条：地方政府及有关部门保障校园安全、监督指导责任落实并建立突发事件报告处置协调机制。 -/
 @[legal_model] def campusSafetyOversight :

@@ -160,7 +160,7 @@ theorem art69_terminal_disjunctive_compliance_iff (x : ProtectiveSoftwareInput)
       x.preinstalledProtectiveSoftware = .negated ∧
       x.prominentlyInformedInstallMethod = .negated) := by
   simp [protectiveSoftwareMandate, ht, checked,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 70 条学校智能终端管控与沉迷告知输入。 -/
 @[legal_model] structure CampusDeviceInput where
@@ -198,7 +198,7 @@ theorem art70_classroom_device_and_notice_iff (x : CampusDeviceInput)
       x.studentBroughtDeviceToClassroom = .negated ∨ x.schoolPermitted = .established) := by
   simp [campusDeviceAndAddictionNotice, hs, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 71 条：父母或其他监护人提高网络素养、安装保护软件或选用未成年人模式并合理安排上网时间。 -/
 @[legal_model] def guardianNetworkSupervision :
@@ -611,7 +611,7 @@ theorem art80_three_tier_isp_duty_iff (x : IspContentDisposalInput) (hi : x.isIs
       x.stoppedUserServiceSavedReportedPolice = .established) := by
   simp [ispThreeTierContentDuty, hi, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 80 条关键区分定理：对“危害”内容仅加注显著提示而未立即停传删除并报网信公安，第 2 款仍构成违法（提示不能治愈危害内容）。 -/
 theorem art80_notice_cannot_cure_harmful_content :

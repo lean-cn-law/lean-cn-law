@@ -462,7 +462,7 @@ theorem art11_mandatory_report_iff (c : ReportingCase) :
       c.discoveredAtWork = .negated ∨
       (c.harmed = .negated ∧ c.suspectedHarm = .negated ∧ c.otherDanger = .negated)) := by
   simp [reportingFramework, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 11 条权利与义务的非对称性：非在职发现或普通公民虽有第 1 款检举权，但不触发第 2 款强制报告义务。 -/
 theorem art11_right_vs_duty_asymmetry (cat : MandatoryReporter → FactStatus) (h s d r : FactStatus) :
@@ -635,7 +635,7 @@ theorem art130_close_contact_unit_iff (u : CloseContactUnitInput) :
       u.rescueOrWelfareInstitution = .negated ∧ u.infantCareOrEarlyEd = .negated ∧
       u.offCampusDaycare = .negated ∧ u.domesticService = .negated ∧
       u.minorMedicalInstitution = .negated ∧ u.otherDutyBearingOrg = .negated) := by
-  simp [isCloseContactUnit, factStatus_or_established_iff, factStatus_or_negated_iff]
+  simp [isCloseContactUnit, factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 theorem art130_school_definition_iff (cat : SchoolCategory → FactStatus) :
     (isStatutorySchool.expected cat = .established ↔
@@ -645,7 +645,7 @@ theorem art130_school_definition_iff (cat : SchoolCategory → FactStatus) :
       cat .ordinaryPrimarySecondary = .negated ∧ cat .specialEducation = .negated ∧
       cat .secondaryVocational = .negated ∧ cat .specialized = .negated) := by
   simp [isStatutorySchool, schoolCategories, anyOf,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 theorem art130_bullying_elements_iff (b : StudentBullyingInput) :
     (isStudentBullying.expected b = .established ↔

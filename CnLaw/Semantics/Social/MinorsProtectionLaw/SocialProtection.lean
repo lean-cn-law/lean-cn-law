@@ -293,7 +293,7 @@ theorem art52_possession_ban_iff (c d p : FactStatus) (hc : c = .established) :
     (banChildPornography.expected c d p = .negated ↔
       d = .negated ∧ p = .negated) := by
   simp [banChildPornography, hc, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 53 条：三项独立广告禁令（危害身心健康广告、校园/幼儿园内商业广告、利用校服教材等发布或变相发布商业广告）。 -/
 @[legal_model] def advertisingRestrictions :
@@ -312,7 +312,7 @@ theorem art53_three_ad_bans_iff (a b c : FactStatus) :
       a = .established ∨ b = .established ∨ c = .established) ∧
     (advertisingRestrictions.expected a b c = .negated ↔
       a = .negated ∧ b = .negated ∧ c = .negated) := by
-  simp [advertisingRestrictions, factStatus_or_established_iff, factStatus_or_negated_iff]
+  simp [advertisingRestrictions, factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-! ## 第 54–57 条：严重侵害禁令、产品质量警示、大型场所走失警报与住宿“五必须” -/
 
@@ -340,7 +340,7 @@ theorem art54_three_crime_bans_iff (a b c : FactStatus) :
       a = .established ∨ b = .established ∨ c = .established) ∧
     (banSeriousCrimesAgainstMinors.expected a b c = .negated ↔
       a = .negated ∧ b = .negated ∧ c = .negated) := by
-  simp [banSeriousCrimesAgainstMinors, factStatus_or_established_iff, factStatus_or_negated_iff]
+  simp [banSeriousCrimesAgainstMinors, factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 55 条：用于未成年人的食品、药品、玩具、用具及游乐设施标准合规与未标注意事项禁售。 -/
 @[legal_model] def minorProductSafetyAndLabeling :
@@ -359,7 +359,7 @@ theorem art55_unlabeled_sale_ban_iff (p s m : FactStatus) (hp : p = .established
     ((minorProductSafetyAndLabeling.expected p s m).2 = .established ↔ m = .negated) ∧
     ((minorProductSafetyAndLabeling.expected p s m).2 = .negated ↔ m = .established) := by
   simp [minorProductSafetyAndLabeling, hp, checked,
-    factStatus_not_established_iff, factStatus_not_negated_iff]
+    factStatus_not_established_iff, FactStatus.not_eq_negated_iff]
 
 /-- 第 56 条公共场所安全、走失警报与优先救护输入。 -/
 @[legal_model] structure PublicVenueSafetyInput where
@@ -407,7 +407,7 @@ theorem art56_lost_child_alert_and_priority_iff (x : PublicVenueSafetyInput)
       x.activatedAlarmSearchedAndReportedPolice = .negated) := by
   simp [publicVenueSafetyAndLostChildAlert, hl, hr, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    FactStatus.not, factStatus_or_established_iff, factStatus_or_negated_iff]
+    FactStatus.not, factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 57 条住宿经营者接待未成年人入住输入。 -/
 @[legal_model] structure LodgingCheckInInput where
@@ -523,7 +523,7 @@ theorem art59_tobacco_alcohol_lottery_iff (x : TobaccoAlcoholLotteryInput) :
       x.soldTobaccoAlcoholLotteryOrPaidPrizeToMinor = .negated ∧
       x.missingSignOrSkippedIdCheck = .negated) := by
   simp [tobaccoAlcoholLotteryAndSmokingBan,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 60 条：禁止向未成年人提供、销售管制刀具或其他可能致人严重伤害的器具，难以判明年龄须查验身份证件。 -/
 @[legal_model] def controlledKnivesAndDangerousItems :

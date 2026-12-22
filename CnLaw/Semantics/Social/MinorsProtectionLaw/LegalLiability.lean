@@ -95,7 +95,7 @@ theorem art118_two_stage_reprimand_iff (x : Art118GuardianMisconductInput) :
       (x.policeReceivedReport = .negated ∧ x.discoveredInJudicialCase = .negated)) := by
   simp [art118GuardianMisconductEscalation,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-! ## 第 119 条：学校、幼儿园等违反第 27、28、39 条的责令改正与处分 -/
 
@@ -524,7 +524,7 @@ theorem art128_official_sanction_iff (o n a f h : FactStatus) (ho : o = .establi
       (n = .negated ∧ a = .negated ∧ f = .negated) ∨ h = .negated) := by
   simp [art128OfficialMisconductSanction, ho, checked,
     FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
-    factStatus_or_established_iff, factStatus_or_negated_iff]
+    factStatus_or_established_iff, FactStatus.or_eq_negated_iff]
 
 /-- 第 129 条：违反本法造成损害的民事责任、构成违反治安管理行为的治安管理处罚及构成犯罪的刑事责任三轨并存。 -/
 @[legal_model] def art129CivilPublicSecurityCriminal :
