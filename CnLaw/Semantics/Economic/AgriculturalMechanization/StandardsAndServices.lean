@@ -899,7 +899,7 @@ theorem art17_demo_iff (gov act zone g adv : FactStatus) (pa : DemoPointActor �
       FactStatus → FactStatus → FactStatus × FactStatus) :=
   (⟨⟨.registered "cn_05_036", "2018-10-26", .ordinary 19, "2"⟩, "国家支持和保护农民在坚持家庭承包经营的基础上，自愿组织区域化、标准化种植，提高农业机械的作业水平。任何单位和个人不得以区域化、标准化种植为借口，侵犯农民的土地承包经营权。"⟩ : SourceText).literalModel
     "第一项要求坚持家庭承包经营基础、农民自愿组织区域化或标准化种植并提高农机作业水平；第二项严禁任何单位和个人以区域化或标准化种植为借口侵犯农民土地承包经营权。"
-    "即使项目宣称提高农机作业水平，只要违背自愿或侵犯土地承包经营权，即同时失去第一项保护并触发第二项禁止红线。"
+    "两句前提各自独立：第一句受保护的种植组织须同时满足坚持家庭承包经营基础、农民自愿、区域化或标准化种植及提高农机作业水平四项条件（仅违背自愿只否定第一句保护，不能据此推定第二句侵权成立）；第二句禁止红线仅在以区域化或标准化种植为借口且实际侵犯农民土地承包经营权两项事实同时成立时触发。"
     (fun preservesHousehold farmerVoluntary regionalOrStandard raisesOpLevel pretext infringesLandRight =>
       let protectedPlanting :=
         FactStatus.all [preservesHousehold, farmerVoluntary, regionalOrStandard, raisesOpLevel]
@@ -927,6 +927,21 @@ theorem art19_iff (cu ru re rc ph fv rs ro px il : FactStatus) :
 theorem art19_coerced_standardization_triggers_prohibition :
     art19PlantingAndLandRights.expected
       .negated .negated .established .established .established .established =
+      (.negated, .established) := by
+  decide
+
+/-- 第19条第2款两句独立三态对照：固定未获农民自愿且拟借标准化种植名义推进（其余第一句要件成立），
+当是否侵犯土地承包经营权依次取否、待核、真时，第一句受保护地位恒为否，第二句侵权禁令严格依次返回否、待核、真，
+不将单纯违背自愿直接等同于侵权成立。 -/
+theorem art19_nonvoluntary_pretext_infringement_tristate :
+    art19PlantingAndLandRights.expected
+      .established .negated .established .established .established .negated =
+      (.negated, .negated) ∧
+    art19PlantingAndLandRights.expected
+      .established .negated .established .established .established .undetermined =
+      (.negated, .undetermined) ∧
+    art19PlantingAndLandRights.expected
+      .established .negated .established .established .established .established =
       (.negated, .established) := by
   decide
 

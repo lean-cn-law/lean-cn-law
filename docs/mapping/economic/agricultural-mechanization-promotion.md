@@ -30,7 +30,7 @@
 | 12.1–2 | 第 1 款限定市场监督管理部门依法组织质量监督抽查；第 2 款限定国务院农业行政主管部门或省级农机主管部门对在用特定种类农机实施调查，并明确区分“拟调查事项属于四类法定列举范围（适用性、安全性、可靠性、售后服务状况任一维度）”与“四项维度调查内容全部核实开展”两层输出，另独立核验“并公布调查结果”要件（未公布在任一读法下均不确立公布后完整履职）；同时就“投诉情况和实际需要”及“四维度全称合取 vs 专项范围析取”双轴并列登记四组未核验候选解释，全称刻画全部八项输出、双轴精确分歧域、单维度（其余否定或待核）且结果未公布对照算例及三值未定保真。 | `art12_para1_iff`, `art12_para2_iff_and_disagreement_domain`, `art12_para2_undetermined_preserved`, `art12_para2_single_dimension_and_unpublished_boundary`, `art12_readings_disagree_on_need_without_complaints`, `art12_readings_disagree_on_single_dimension`, `art12_survey_candidates_holds_iff`, `art12_non_statutory_authority_fails_both` |
 | 13.1–2 | 第 1 款质量负责及零配件供应/培训售后约束生产者与销售者；第 2 款机具本体安全防护装置、警示标志和中文警示说明仅以生产者为直接义务主体，缺少中文警示即不合规。 | `art13_duties_iff`, `art13_seller_asymmetry_and_chinese_warning` |
 | 17.1 | 双轨核验县级以上政府因地制宜建立示范基地（授权性规范），以及生产者、经营者等（保留开放尾部）建立示范点引导使用先进适用农机。 | `art17_demo_iff` |
-| 19.1–2 | 第 1 款鼓励农民合作使用农机；第 2 款保护坚持家庭承包经营基础上的自愿区域化/标准化种植，同时设立“不得以区域化、标准化种植为借口侵犯农民土地承包经营权”的强制红线。 | `art19_iff`, `art19_coerced_standardization_triggers_prohibition` |
+| 19.1–2 | 第 1 款鼓励农民合作使用农机；第 2 款分立核验两句前提：第一句保护坚持家庭承包经营基础上的自愿区域化/标准化种植（仅违背自愿只否定保护，不自动推定侵权），第二句禁令仅在借口区域化/标准化种植且实际侵犯农民土地承包经营权同时成立时触发。 | `art19_iff`, `art19_coerced_standardization_triggers_prohibition`, `art19_nonvoluntary_pretext_infringement_tristate` |
 | 22.1 | 第 1 句覆盖各级人民政府（含乡级）扶持服务组织与信息网络建设；第 2 句核验服务组织按需提供示范推广、培训、维修、信息、中介等社会化服务。 | `art22_iff` |
 | 23.1 | 国家设立的基层农机技术推广机构须依托试验示范基地，面向农民或农业生产经营组织零收费（`0` 分）提供公益性推广培训等服务；向其收取 `1` 分即违背“无偿”，未知费用保持未定。 | `art23_free_service_iff`, `art23_zero_vs_one_fen_boundary` |
 | 24.1 | 并行核验维修仪器设备与技能人员资质、维修不合格触发免费重修（收 `1` 分重修费即违规），以及维修不合格致人身伤害或财产损失依法承担赔偿责任。 | `art24_repair_iff`, `art24_unqualified_no_harm_and_one_fen_violation` |
