@@ -1457,7 +1457,8 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
     for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
         if lid in live_gt["registered_laws"]:
             for akey in akeys:
-                complete_numbered.add((lid, akey))
+                if (lid, akey) not in partial_numbered and (lid, akey) not in source_unavail_numbered:
+                    complete_numbered.add((lid, akey))
 
     # Extraction stats across all 300 laws
     extraction_totals = Counter()
@@ -1664,7 +1665,9 @@ def rank_high_yield(
 
     for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
         if lid in live_gt["registered_laws"]:
-            complete_by_law[lid].update(akeys)
+            complete_by_law[lid].update(
+                akeys - partial_by_law.get(lid, set()) - source_unavail_by_law.get(lid, set())
+            )
 
     migrated_mods_by_law: dict[str, int] = Counter()
     unmigrated_mods_by_law: dict[str, int] = Counter()
@@ -1936,8 +1939,8 @@ def law_readiness_report(
                 }
             else:
                 merged_owners = sorted(set(existing.get("owners", [])) | set(leaf_owners))
-                new_status = "complete" if (existing.get("status") == "complete" or akey in live_clean_set) else existing.get("status", "partial")
-                conclusions_by_akey[akey] = {**existing, "status": new_status, "owners": merged_owners}
+                # Preserve explicit current-snapshot verdicts (`partial` / `sourceUnavailable`) from conclusions.json
+                conclusions_by_akey[akey] = {**existing, "owners": merged_owners}
 
     # Candidate CnLaw/Semantics files covering or mentioning articles of this law
     mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)

@@ -745,6 +745,15 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             '-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.GoodFaithProj",'
             '"key":["cn_03_001","2020-05-28",1,0,"1","民事主体从事民事活动，应当遵循诚信原则。","List T","enumeration"]}\n',
         )
+        # Leaf entry for cn_01_001 Art 2 (which is explicitly `partial` in conclusions.json): MUST NOT be promoted to `complete`!
+        self._write_utf8(
+            "CnLaw/Generated/Constitution/S001/NormVerify.lean",
+            "-- @norm-verify-advisory\n"
+            '-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"1","地方审计机关独立行使审计监督权，对本级人民政府负责。"],'
+            '"owners":["CnLaw.Semantics.Constitution.General.Audit"],"spans":[[0,24]],"unmappedClauses":[]}\n'
+            '-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.General.Audit",'
+            '"key":["cn_01_001","2018-03-11",2,0,"1","地方审计机关独立行使审计监督权，对本级人民政府负责。","List T","enumeration"]}\n',
+        )
         # Add a projected module for cn_03_001 alongside existing unprojected Binding.lean (so cn_03_001 appears in --deepen-registered!)
         self._write_utf8(
             "CnLaw/Semantics/CivilCommercial/Contracts/GoodFaithProj.lean",
@@ -764,19 +773,26 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             "@[legal_model] def mB : LegalModel Nat := ok\n",
         )
 
-        # 1) Summary & high-yield MUST count cn_03_001 Art 1 from live generated leaf even though conclusions.json is stale!
+        # 1) Summary & high-yield MUST count cn_03_001 Art 1 from live generated leaf even though conclusions.json is stale,
+        #    and MUST NOT promote cn_01_001 Art 2 (explicit `partial` in conclusions.json) to `complete`!
         summary = triage.scan_summary(root=self.root)
-        self.assertEqual(summary["conclusions"]["complete"], 2)  # cn_01_001#1 + cn_03_001#1
+        self.assertEqual(summary["conclusions"]["complete"], 2)  # cn_01_001#1 + cn_03_001#1 (NOT cn_01_001#2!)
+        self.assertEqual(summary["conclusions"]["partial"], 1)
         self.assertEqual(summary["live_registrations"]["registered_statutes"], 2)
         self.assertEqual(summary["live_registrations"]["registration_shards"], 1)
-        self.assertEqual(summary["live_registrations"]["generated_leaf_files"], 1)
-        self.assertEqual(summary["live_registrations"]["typed_projection_rows"], 1)
+        self.assertEqual(summary["live_registrations"]["generated_leaf_files"], 2)
+        self.assertEqual(summary["live_registrations"]["typed_projection_rows"], 2)
 
         hy = triage.rank_high_yield(top=10, root=self.root)
         by_id = {r["law_id"]: r for r in hy["ranked_statutes"]}
+        self.assertEqual(by_id["cn_01_001"]["already_complete_articles"], 1)
         self.assertEqual(by_id["cn_03_001"]["already_complete_articles"], 1)
         self.assertTrue(by_id["cn_03_001"]["is_registered"])
         self.assertEqual(by_id["cn_03_001"]["live_typed_projection_rows"], 1)
+
+        rep_const = triage.law_readiness_report("cn_01_001", ["1", "2"], root=self.root)
+        self.assertEqual(rep_const["articles"][0]["current_conclusion"], "complete")
+        self.assertEqual(rep_const["articles"][1]["current_conclusion"], "partial")
 
         rep_cc = triage.law_readiness_report("cn_03_001", ["1", "2"], root=self.root)
         self.assertTrue(rep_cc["is_registered"])

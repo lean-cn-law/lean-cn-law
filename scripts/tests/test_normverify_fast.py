@@ -432,6 +432,166 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         self.assertIn("CnLawNormVerify.enumerationProjectionRegressions", driver)
         self.assertIn("CnLawNormVerify.articleRecordCoverage", driver)
 
+    def test_sibling_co_owner_discovery_without_conclusions_and_law_preflight(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            (tmp_root / "reports").mkdir(parents=True)
+            (tmp_root / "scripts/norm_verify_registrations").mkdir(parents=True)
+            (tmp_root / "data/semantic_coverage").mkdir(parents=True)
+            (tmp_root / "corpus/national/cn_04_888").mkdir(parents=True)
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw").mkdir(parents=True)
+            (tmp_root / "CnLawNational/S/Administrative").mkdir(parents=True)
+            (tmp_root / "CnLawNational/N/Administrative").mkdir(parents=True)
+            (tmp_root / "CnLawNational/S/Administrative/S888.lean").write_text("", encoding="utf-8", newline="\n")
+            (tmp_root / "CnLawNational/N/Administrative/S888.lean").write_text("", encoding="utf-8", newline="\n")
+
+            (tmp_root / "reports/national_300_skeleton_index.json").write_text(
+                json.dumps(
+                    {
+                        "statutes": [
+                            {
+                                "law_id": "cn_04_888",
+                                "module": "CnLawNational.S.Administrative.S888",
+                                "department_en": "Administrative",
+                                "serial": 888,
+                                "title_zh": "中华人民共和国测试示范法",
+                                "mirror_path": "法律/测试示范法",
+                                "sha256": "a" * 64,
+                                "effective_date": "2025-05-01",
+                                "article_count": 10,
+                                "paragraph_count": 10,
+                                "is_unnumbered_body": False,
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (tmp_root / "corpus/manifest.json").write_text(json.dumps({"corpora": []}), encoding="utf-8")
+            (tmp_root / "scripts/norm_verify_registrations.json").write_text(
+                json.dumps({"sources": [], "groups": []}), encoding="utf-8"
+            )
+            # Stale empty conclusions.json!
+            (tmp_root / "reports/norm_verify_article_conclusions.json").write_text(
+                json.dumps({"schema": 1, "articles": []}), encoding="utf-8"
+            )
+            (tmp_root / "corpus/national/cn_04_888/source.json").write_text(
+                json.dumps(
+                    {
+                        "sources": [
+                            {
+                                "law_id": "cn_04_888",
+                                "edition": "2024-12-25",
+                                "effective_date": "2025-05-01",
+                                "kind": "consolidated_edition",
+                                "format": "per_article_dir",
+                                "file": "articles",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Module A & Module B share cn_04_888 art 5 (via coverage & bindings); Module C covers art 9 with matching edition
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModA.lean").write_text(
+                '@[legal_source] def s5 := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 5, "1"⟩, quotation := "" }\n'
+                "@[legal_model] def mA : Nat := 1\n"
+                "@[norm_projection] def pA := mA\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModB.lean").write_text(
+                '@[legal_source] def s5b := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 5, "1"⟩, quotation := "" }\n'
+                "@[legal_model] def mB : Nat := 2\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModC.lean").write_text(
+                '@[legal_source] def s9 := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 9, "1"⟩, quotation := "" }\n'
+                "@[legal_model] def mC : Nat := 3\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (tmp_root / "data/semantic_coverage/demo.json").write_text(
+                json.dumps(
+                    [
+                        {"law_id": "cn_04_888", "article": "5", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModA", "theorem": "tA"},
+                        {"law_id": "cn_04_888", "article": "5", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModB", "theorem": "tB"},
+                        {"law_id": "cn_04_888", "article": "9", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModC", "theorem": "tC"},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            # 1) Co-owner discovery finds ModB even when conclusions.json is completely empty!
+            co = nf._co_owners_from_conclusions("CnLaw.Semantics.Administrative.DemoLaw.ModA", root=tmp_root)
+            self.assertEqual(co, {"CnLaw.Semantics.Administrative.DemoLaw.ModB"})
+
+            # discover_module_scope exposes BOTH article co_owners and all law_sibling_modules
+            fake_sources = {"NormSemanticsPilot.s888": {"law": "cn_04_888", "law_aliases": []}}
+            scope = nf.discover_module_scope(
+                "CnLaw.Semantics.Administrative.DemoLaw.ModA", fake_sources, root=tmp_root
+            )
+            self.assertEqual(scope["co_owners"], ["CnLaw.Semantics.Administrative.DemoLaw.ModB"])
+            self.assertEqual(
+                scope["law_sibling_modules"],
+                [
+                    "CnLaw.Semantics.Administrative.DemoLaw.ModB",
+                    "CnLaw.Semantics.Administrative.DemoLaw.ModC",
+                ],
+            )
+
+            # 2) --law-preflight passes cleanly when all 3 modules share uniform edition 2024-12-25
+            ok_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(ok_rep["status"], "ok", ok_rep)
+            self.assertTrue(ok_rep["editionConsistent"])
+            self.assertEqual(ok_rep["observedEditions"], ["2024-12-25"])
+            self.assertEqual(ok_rep["scopeArticles"], ["5", "9"])
+            self.assertEqual(len(ok_rep["siblingModules"]), 3)
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 0)
+
+            # 3) Introducing an edition mismatch in ModC MUST fail --law-preflight with blocking error & CLI exit 1
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModC.lean").write_text(
+                '@[legal_source] def s9 := { provision := ⟨.registered "cn_04_888", "2025-05-01", .ordinary 9, "1"⟩, quotation := "" }\n'
+                "@[legal_model] def mC : Nat := 3\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            bad_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(bad_rep["status"], "failed")
+            self.assertFalse(bad_rep["editionConsistent"])
+            self.assertTrue(any("Edition mismatch" in e and "ModC" in e for e in bad_rep["errors"]))
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 1)
+
+            # 4) Missing corpus/national/<law_id>/source.json MUST fail --law-preflight (both unregistered and registered without complete_text!)
+            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModC.lean").write_text(
+                '@[legal_source] def s9 := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 9, "1"⟩, quotation := "" }\n'
+                "@[legal_model] def mC : Nat := 3\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            (tmp_root / "corpus/national/cn_04_888/source.json").unlink()
+            missing_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(missing_rep["status"], "failed")
+            self.assertTrue(any("Missing verified corpus source" in e for e in missing_rep["errors"]))
+
+            # Registered shard without complete_text and without source.json MUST also fail closed!
+            (tmp_root / "scripts/norm_verify_registrations/cn_04_888.json").write_text(
+                json.dumps({"law": "cn_04_888", "edition": "2024-12-25"}),
+                encoding="utf-8",
+            )
+            reg_no_corpus = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(reg_no_corpus["status"], "failed")
+            self.assertFalse(reg_no_corpus["corpusSourcePresent"])
+            self.assertTrue(any("Missing verified corpus source" in e for e in reg_no_corpus["errors"]))
+            with patch.object(nf, "ROOT", tmp_root), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nf.main(["--law-preflight", "cn_04_888"]), 1)
+
 
 @unittest.skipUnless(shutil.which("lake"), "Lean/Lake toolchain not on PATH (run via WSL Ubuntu)")
 class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
@@ -634,137 +794,6 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
             finally:
                 if fixture_path.exists():
                     fixture_path.unlink()
-
-    def test_sibling_co_owner_discovery_without_conclusions_and_law_preflight(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_root = Path(tmp)
-            (tmp_root / "reports").mkdir(parents=True)
-            (tmp_root / "scripts/norm_verify_registrations").mkdir(parents=True)
-            (tmp_root / "data/semantic_coverage").mkdir(parents=True)
-            (tmp_root / "corpus/national/cn_04_888").mkdir(parents=True)
-            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw").mkdir(parents=True)
-
-            (tmp_root / "reports/national_300_skeleton_index.json").write_text(
-                json.dumps(
-                    {
-                        "statutes": [
-                            {
-                                "law_id": "cn_04_888",
-                                "module": "CnLawNational.S.Administrative.S888",
-                                "department_en": "Administrative",
-                                "serial": 888,
-                                "title_zh": "中华人民共和国测试示范法",
-                                "mirror_path": "法律/测试示范法",
-                                "sha256": "a" * 64,
-                                "effective_date": "2025-05-01",
-                                "article_count": 10,
-                                "paragraph_count": 10,
-                                "is_unnumbered_body": False,
-                            }
-                        ]
-                    }
-                ),
-                encoding="utf-8",
-            )
-            (tmp_root / "corpus/manifest.json").write_text(json.dumps({"corpora": []}), encoding="utf-8")
-            (tmp_root / "scripts/norm_verify_registrations.json").write_text(
-                json.dumps({"sources": [], "groups": []}), encoding="utf-8"
-            )
-            # Stale empty conclusions.json!
-            (tmp_root / "reports/norm_verify_article_conclusions.json").write_text(
-                json.dumps({"schema": 1, "articles": []}), encoding="utf-8"
-            )
-            (tmp_root / "corpus/national/cn_04_888/source.json").write_text(
-                json.dumps(
-                    {
-                        "sources": [
-                            {
-                                "law_id": "cn_04_888",
-                                "edition": "2024-12-25",
-                                "effective_date": "2025-05-01",
-                                "kind": "consolidated_edition",
-                                "format": "per_article_dir",
-                                "file": "articles",
-                            }
-                        ]
-                    }
-                ),
-                encoding="utf-8",
-            )
-            # Module A & Module B share cn_04_888 art 5 (via coverage & bindings); Module C covers art 9 with matching edition
-            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModA.lean").write_text(
-                '@[legal_source] def s5 := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 5, "1"⟩, quotation := "" }\n'
-                "@[legal_model] def mA : Nat := 1\n"
-                "@[norm_projection] def pA := mA\n",
-                encoding="utf-8",
-                newline="\n",
-            )
-            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModB.lean").write_text(
-                '@[legal_source] def s5b := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 5, "1"⟩, quotation := "" }\n'
-                "@[legal_model] def mB : Nat := 2\n",
-                encoding="utf-8",
-                newline="\n",
-            )
-            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModC.lean").write_text(
-                '@[legal_source] def s9 := { provision := ⟨.registered "cn_04_888", "2024-12-25", .ordinary 9, "1"⟩, quotation := "" }\n'
-                "@[legal_model] def mC : Nat := 3\n",
-                encoding="utf-8",
-                newline="\n",
-            )
-            (tmp_root / "data/semantic_coverage/demo.json").write_text(
-                json.dumps(
-                    [
-                        {"law_id": "cn_04_888", "article": "5", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModA", "theorem": "tA"},
-                        {"law_id": "cn_04_888", "article": "5", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModB", "theorem": "tB"},
-                        {"law_id": "cn_04_888", "article": "9", "module": "CnLaw.Semantics.Administrative.DemoLaw.ModC", "theorem": "tC"},
-                    ]
-                ),
-                encoding="utf-8",
-            )
-
-            # 1) Co-owner discovery finds ModB even when conclusions.json is completely empty!
-            co = nf._co_owners_from_conclusions("CnLaw.Semantics.Administrative.DemoLaw.ModA", root=tmp_root)
-            self.assertEqual(co, {"CnLaw.Semantics.Administrative.DemoLaw.ModB"})
-
-            # discover_module_scope exposes BOTH article co_owners and all law_sibling_modules
-            fake_sources = {"NormSemanticsPilot.s888": {"law": "cn_04_888", "law_aliases": []}}
-            scope = nf.discover_module_scope(
-                "CnLaw.Semantics.Administrative.DemoLaw.ModA", fake_sources, root=tmp_root
-            )
-            self.assertEqual(scope["co_owners"], ["CnLaw.Semantics.Administrative.DemoLaw.ModB"])
-            self.assertEqual(
-                scope["law_sibling_modules"],
-                [
-                    "CnLaw.Semantics.Administrative.DemoLaw.ModB",
-                    "CnLaw.Semantics.Administrative.DemoLaw.ModC",
-                ],
-            )
-
-            # 2) --law-preflight passes cleanly when all 3 modules share uniform edition 2024-12-25
-            ok_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
-            self.assertEqual(ok_rep["status"], "ok", ok_rep)
-            self.assertTrue(ok_rep["editionConsistent"])
-            self.assertEqual(ok_rep["observedEditions"], ["2024-12-25"])
-            self.assertEqual(ok_rep["scopeArticles"], ["5", "9"])
-            self.assertEqual(len(ok_rep["siblingModules"]), 3)
-
-            # 3) Introducing an edition mismatch in ModC MUST fail --law-preflight with blocking error
-            (tmp_root / "CnLaw/Semantics/Administrative/DemoLaw/ModC.lean").write_text(
-                '@[legal_source] def s9 := { provision := ⟨.registered "cn_04_888", "2025-05-01", .ordinary 9, "1"⟩, quotation := "" }\n'
-                "@[legal_model] def mC : Nat := 3\n",
-                encoding="utf-8",
-                newline="\n",
-            )
-            bad_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
-            self.assertEqual(bad_rep["status"], "failed")
-            self.assertFalse(bad_rep["editionConsistent"])
-            self.assertTrue(any("Edition mismatch" in e and "ModC" in e for e in bad_rep["errors"]))
-
-            # 4) Missing corpus/national/<law_id>/source.json MUST fail --law-preflight
-            (tmp_root / "corpus/national/cn_04_888/source.json").unlink()
-            missing_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
-            self.assertEqual(missing_rep["status"], "failed")
-            self.assertTrue(any("Missing verified corpus source" in e for e in missing_rep["errors"]))
 
 
 if __name__ == "__main__":

@@ -2214,14 +2214,14 @@ def run_law_preflight(
     elif registered and any(s.get("complete_text") for s in reg_for_law):
         corpus_source_present = True
         corpus_edition = next(s["edition"] for s in reg_for_law if s.get("complete_text"))
-    elif not registered:
-        # Check whether manifest autodiscovery has a verified full-text entry
+    else:
+        # Check whether manifest autodiscovery has a verified full-text entry (fail closed if missing)
         _, all_sources = load_fast_registrations(
             root=root,
             registrations_path=registrations_path,
             autodiscover_manifest=True,
         )
-        auto_for_law = [s for s in all_sources.values() if s["law"] == law_id]
+        auto_for_law = [s for s in all_sources.values() if s["law"] == law_id and s.get("complete_text")]
         if auto_for_law:
             corpus_source_present = True
             corpus_edition = auto_for_law[0]["edition"]

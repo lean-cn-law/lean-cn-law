@@ -2673,6 +2673,27 @@ def _param_used_in_tokens(param_names: set[str], toks: list[_Tok]) -> bool:
     return False
 
 
+def _unwrap_outer_parens(toks: list[_Tok]) -> list[_Tok]:
+    """Strip balanced outer `(...)` pairs around an expression token slice."""
+    cur = toks
+    while len(cur) >= 2 and cur[0].kind == "sym" and cur[0].val == "(" and cur[-1].kind == "sym" and cur[-1].val == ")":
+        depth = 0
+        wraps_all = True
+        for idx, tk in enumerate(cur):
+            if tk.kind == "sym" and tk.val == "(":
+                depth += 1
+            elif tk.kind == "sym" and tk.val == ")":
+                depth -= 1
+                if depth == 0 and idx < len(cur) - 1:
+                    wraps_all = False
+                    break
+        if wraps_all and depth == 0:
+            cur = cur[1:-1]
+        else:
+            break
+    return cur
+
+
 def _detect_constant_projection_decode(
     body_toks: list[_Tok],
     decl_name: str,
@@ -2684,7 +2705,7 @@ def _detect_constant_projection_decode(
             continue
         # Case 1: `decode := <expr>`
         if i + 1 < n and body_toks[i + 1].val == ":=":
-            rhs = _extract_decode_rhs_tokens(body_toks, i + 2)
+            rhs = _unwrap_outer_parens(_extract_decode_rhs_tokens(body_toks, i + 2))
             if not rhs:
                 continue
             head = str(rhs[0].val) if rhs[0].kind == "ident" else ""
@@ -2700,7 +2721,57 @@ def _detect_constant_projection_decode(
                     ),
                 }
             if head in {"fun", "λ"}:
-                arrow_idx: int | None = None
+                # Pattern-matching lambda: `fun | "foo" => ... | _ => none`
+                if len(rhs) > 1 and rhs[1].kind == "sym" and rhs[1].val == "|":
+                    branch_bars: list[int] = []
+                    b_depth = 0
+                    for idx_b in range(1, len(rhs)):
+                        bt = rhs[idx_b]
+                        if bt.kind == "sym" and bt.val in {"(", "[", "{", "⟨"}:
+                            b_depth += 1
+                        elif bt.kind == "sym" and bt.val in {")", "]", "}", "⟩"}:
+                            b_depth = max(0, b_depth - 1)
+                        elif b_depth == 0 and bt.kind == "sym" and bt.val == "|":
+                            branch_bars.append(idx_b)
+                    # Multi-branch pattern matching genuinely discriminates on input.
+                    if len(branch_bars) >= 2:
+                        continue
+                    # Single-branch `fun | <pat> => <body>`: only constant if `<pat>` is `_` (or unused binder).
+                    first_bar = branch_bars[0]
+                    arrow_idx: int | None = None
+                    arrow_len = 1
+                    for idx in range(first_bar + 1, len(rhs)):
+                        if rhs[idx].val in {"=>", "↦"}:
+                            arrow_idx = idx
+                            arrow_len = 1
+                            break
+                        if (
+                            rhs[idx].val == "="
+                            and idx + 1 < len(rhs)
+                            and rhs[idx + 1].val == ">"
+                            and rhs[idx + 1].offset == rhs[idx].offset + 1
+                        ):
+                            arrow_idx = idx
+                            arrow_len = 2
+                            break
+                    if arrow_idx is None:
+                        continue
+                    pat_toks = rhs[first_bar + 1 : arrow_idx]
+                    # Literal string/constructor pattern inspects input; only lone `_` ignores it.
+                    if len(pat_toks) == 1 and pat_toks[0].kind == "ident" and pat_toks[0].val == "_":
+                        return {
+                            "code": "constant_projection_decode",
+                            "line": tk.line,
+                            "declaration": decl_name,
+                            "message": (
+                                f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` lambda `fun | _ => ...` "
+                                "ignores its input parameter (tautological constant decoder). Inspect the input text/record via "
+                                "`mapping.decode`, `decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate."
+                            ),
+                        }
+                    continue
+
+                arrow_idx = None
                 arrow_len = 1
                 for idx in range(1, len(rhs)):
                     if rhs[idx].val in {"=>", "↦"}:

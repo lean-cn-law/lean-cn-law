@@ -935,6 +935,12 @@ class NormVerifyScaffoldOneShotGuardTests(unittest.TestCase):
                         "  decode _ := some [.fiveYears]",
                         "@[norm_projection] def projConstFn : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := Function.const _ (some [.fiveYears]) }',
+                        "@[norm_projection] def projParenWildcard : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := (fun _ => some [.fiveYears]) }',
+                        "@[norm_projection] def projParenConst : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := (Function.const _ (some [.fiveYears])) }',
+                        "@[norm_projection] def projMatchWildcardOnly : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | _ => some [.fiveYears] }',
                         "end TestConstDecode",
                         "",
                     ]
@@ -952,6 +958,9 @@ class NormVerifyScaffoldOneShotGuardTests(unittest.TestCase):
                     "projUnusedParam": "constant_projection_decode",
                     "projWhereWildcard": "constant_projection_decode",
                     "projConstFn": "constant_projection_decode",
+                    "projParenWildcard": "constant_projection_decode",
+                    "projParenConst": "constant_projection_decode",
+                    "projMatchWildcardOnly": "constant_projection_decode",
                 },
             )
 
@@ -973,6 +982,13 @@ class NormVerifyScaffoldOneShotGuardTests(unittest.TestCase):
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => if text == "每届任期五年" then map98.decode "地方各级人民代表大会每届任期五年" else none }',
                         "@[norm_projection] def projRecord : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun r => if r.summary == "每届任期五年" then some [.fiveYears] else none }',
+                        "@[norm_projection] def projPatternMatchInline : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | "每届任期五年" => some [.fiveYears] | _ => none }',
+                        "@[norm_projection] def projPatternMatchMultiline : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会",',
+                        "    decode := fun",
+                        '      | "每届任期五年" => some [.fiveYears]',
+                        "      | _ => none }",
                         "end TestRealDecode",
                         "",
                     ]
