@@ -315,7 +315,7 @@ theorem no_automatic_restart :
     [.art42Size]
 
 @[legal_model] def art42SizeMapping : LegalModel.EnumerationMapping art42SizeClause :=
-  art42SizeClause.mapSingle "仲裁庭可以由三名仲裁员或者一名仲裁员组成"
+  art42SizeClause.mapSingleExplicit "仲裁庭可以由三名仲裁员或者一名仲裁员组成" [.art42Size]
 
 @[norm_projection] def art42SizeProjection : LegalModel.EnumerationProjection art42SizeClause :=
   art42SizeMapping.statement .permission "当事人"
@@ -331,7 +331,7 @@ theorem no_automatic_restart :
     [.art42Chair]
 
 @[legal_model] def art42ChairMapping : LegalModel.EnumerationMapping art42ChairClause :=
-  art42ChairClause.mapSingle "由三名仲裁员组成的，设首席仲裁员"
+  art42ChairClause.mapSingleExplicit "由三名仲裁员组成的，设首席仲裁员" [.art42Chair]
 
 @[norm_projection] def art42ChairProjection : LegalModel.EnumerationProjection art42ChairClause :=
   art42ChairMapping.statement .duty "由三名仲裁员组成的仲裁庭"
@@ -347,8 +347,9 @@ theorem no_automatic_restart :
     [.art43p1EachSelect]
 
 @[legal_model] def art43p1EachMapping : LegalModel.EnumerationMapping art43p1EachClause :=
-  art43p1EachClause.mapSingle
+  art43p1EachClause.mapSingleExplicit
     "当事人约定由三名仲裁员组成仲裁庭的，应当各自选定或者各自委托仲裁机构主任按照仲裁规则确定的程序指定一名仲裁员"
+    [.art43p1EachSelect]
 
 @[norm_projection] def art43p1EachProjection : LegalModel.EnumerationProjection art43p1EachClause :=
   art43p1EachMapping.statement .duty "当事人"
@@ -364,8 +365,9 @@ theorem no_automatic_restart :
     [.art43p1ThirdSelect]
 
 @[legal_model] def art43p1ThirdMapping : LegalModel.EnumerationMapping art43p1ThirdClause :=
-  art43p1ThirdClause.mapSingle
+  art43p1ThirdClause.mapSingleExplicit
     "第三名仲裁员由当事人共同选定，也可以由当事人共同委托仲裁机构主任按照仲裁规则确定的程序指定"
+    [.art43p1ThirdSelect]
 
 @[norm_projection] def art43p1ThirdProjection : LegalModel.EnumerationProjection art43p1ThirdClause :=
   art43p1ThirdMapping.statement .permission "当事人"
@@ -383,7 +385,7 @@ theorem no_automatic_restart :
     [.art43p1SpecialSelect]
 
 @[legal_model] def art43p1SpecialMapping : LegalModel.EnumerationMapping art43p1SpecialClause :=
-  art43p1SpecialClause.mapSingle "当事人约定第三名仲裁员由其各自选定的仲裁员共同选定的，从其约定"
+  art43p1SpecialClause.mapSingleExplicit "当事人约定第三名仲裁员由其各自选定的仲裁员共同选定的，从其约定" [.art43p1SpecialSelect]
 
 @[norm_projection] def art43p1SpecialProjection : LegalModel.EnumerationProjection art43p1SpecialClause :=
   art43p1SpecialMapping.statement .permission "当事人"
@@ -398,7 +400,7 @@ theorem no_automatic_restart :
     [.art43p1ThirdIsChair]
 
 @[legal_model] def art43p1ChairMapping : LegalModel.EnumerationMapping art43p1ChairClause :=
-  art43p1ChairClause.mapSingle "第三名仲裁员是首席仲裁员"
+  art43p1ChairClause.mapSingleExplicit "第三名仲裁员是首席仲裁员" [.art43p1ThirdIsChair]
 
 @[legal_model] def art43p2Clause : LegalModel (List TribunalNormClause) :=
   selection.withExpected [.art43p2SoleSelect]
@@ -406,8 +408,9 @@ theorem no_automatic_restart :
     (scopeNote := "对照第 43 条第 2 款全文，实体判断见 selection。")
 
 @[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Clause :=
-  art43p2Clause.mapSingle
+  art43p2Clause.mapSingleExplicit
     "当事人约定由一名仲裁员成立仲裁庭的，仲裁员由当事人共同选定，也可以由当事人共同委托仲裁机构主任按照仲裁规则确定的程序指定"
+    [.art43p2SoleSelect]
 
 @[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Clause :=
   art43p2Mapping.statement .permission "当事人"
@@ -422,8 +425,9 @@ theorem no_automatic_restart :
     (scopeNote := "对照第 44 条全文，实体判断见 fallback。")
 
 @[legal_model] def art44Mapping : LegalModel.EnumerationMapping art44Clause :=
-  art44Clause.mapSingle
+  art44Clause.mapSingleExplicit
     "当事人没有在仲裁规则规定的期限内约定仲裁庭的组成方式或者选定仲裁员的，由仲裁机构主任按照仲裁规则确定的程序确定或者指定"
+    [.art44Fallback]
 
 @[norm_projection] def art44Projection : LegalModel.EnumerationProjection art44Clause :=
   art44Mapping.statement .authority "仲裁机构主任"
@@ -439,8 +443,9 @@ theorem no_automatic_restart :
     (scopeNote := "对照第 45 条第 1 款全文，实体判断见 disclosure。")
 
 @[legal_model] def art45p1Mapping : LegalModel.EnumerationMapping art45p1Clause :=
-  art45p1Clause.mapSingle
+  art45p1Clause.mapSingleExplicit
     "仲裁员存在可能导致当事人对其独立性、公正性产生合理怀疑情形的，该仲裁员应当及时向仲裁机构书面披露"
+    [.art45p1Disclosure]
 
 @[norm_projection] def art45p1Projection : LegalModel.EnumerationProjection art45p1Clause :=
   art45p1Mapping.statement .duty "仲裁员"
@@ -456,7 +461,7 @@ theorem no_automatic_restart :
     [.art45p2Notice]
 
 @[legal_model] def art45p2Mapping : LegalModel.EnumerationMapping art45p2Clause :=
-  art45p2Clause.mapSingle "仲裁机构应当将仲裁员书面披露情况、仲裁庭的组成情况书面通知当事人"
+  art45p2Clause.mapSingleExplicit "仲裁机构应当将仲裁员书面披露情况、仲裁庭的组成情况书面通知当事人" [.art45p2Notice]
 
 @[norm_projection] def art45p2Projection : LegalModel.EnumerationProjection art45p2Clause :=
   art45p2Mapping.statement .duty "仲裁机构"
@@ -471,7 +476,7 @@ theorem no_automatic_restart :
     [.art46MustRecuse]
 
 @[legal_model] def art46MustRecuseMapping : LegalModel.EnumerationMapping art46MustRecuseClause :=
-  art46MustRecuseClause.mapSingle "仲裁员有下列情形之一的，必须回避"
+  art46MustRecuseClause.mapSingleExplicit "仲裁员有下列情形之一的，必须回避" [.art46MustRecuse]
 
 @[norm_projection] def art46MustRecuseProjection : LegalModel.EnumerationProjection art46MustRecuseClause :=
   art46MustRecuseMapping.statement .duty "仲裁员"
@@ -492,7 +497,7 @@ theorem no_automatic_restart :
     [.art46PartyRight]
 
 @[legal_model] def art46PartyRightMapping : LegalModel.EnumerationMapping art46PartyRightClause :=
-  art46PartyRightClause.mapSingle "当事人也有权提出回避申请"
+  art46PartyRightClause.mapSingleExplicit "当事人也有权提出回避申请" [.art46PartyRight]
 
 @[norm_projection] def art46PartyRightProjection : LegalModel.EnumerationProjection art46PartyRightClause :=
   art46PartyRightMapping.statement .right "当事人"
@@ -508,7 +513,7 @@ theorem no_automatic_restart :
     [.art47BeforeFirst]
 
 @[legal_model] def art47EarlyMapping : LegalModel.EnumerationMapping art47EarlyClause :=
-  art47EarlyClause.mapSingle "当事人提出回避申请，应当说明理由，在首次开庭前提出"
+  art47EarlyClause.mapSingleExplicit "当事人提出回避申请，应当说明理由，在首次开庭前提出" [.art47BeforeFirst]
 
 @[norm_projection] def art47EarlyProjection : LegalModel.EnumerationProjection art47EarlyClause :=
   art47EarlyMapping.statement .procedure "当事人"
@@ -526,7 +531,7 @@ theorem no_automatic_restart :
     [.art47LearnedLater]
 
 @[legal_model] def art47LaterMapping : LegalModel.EnumerationMapping art47LaterClause :=
-  art47LaterClause.mapSingle "回避事由在首次开庭后知道的，可以在最后一次开庭终结前提出"
+  art47LaterClause.mapSingleExplicit "回避事由在首次开庭后知道的，可以在最后一次开庭终结前提出" [.art47LearnedLater]
 
 @[norm_projection] def art47LaterProjection : LegalModel.EnumerationProjection art47LaterClause :=
   art47LaterMapping.statement .procedure "当事人"
@@ -544,7 +549,7 @@ theorem no_automatic_restart :
     [.art48DirectorDecides]
 
 @[legal_model] def art48DirectorMapping : LegalModel.EnumerationMapping art48DirectorClause :=
-  art48DirectorClause.mapSingle "仲裁员是否回避，由仲裁机构主任决定"
+  art48DirectorClause.mapSingleExplicit "仲裁员是否回避，由仲裁机构主任决定" [.art48DirectorDecides]
 
 @[norm_projection] def art48DirectorProjection : LegalModel.EnumerationProjection art48DirectorClause :=
   art48DirectorMapping.statement .authority "仲裁机构主任"
@@ -560,7 +565,7 @@ theorem no_automatic_restart :
     [.art48OthersDecide]
 
 @[legal_model] def art48OthersMapping : LegalModel.EnumerationMapping art48OthersClause :=
-  art48OthersClause.mapSingle "仲裁机构主任担任仲裁员时，其是否回避由仲裁机构的其他组成人员集体决定"
+  art48OthersClause.mapSingleExplicit "仲裁机构主任担任仲裁员时，其是否回避由仲裁机构的其他组成人员集体决定" [.art48OthersDecide]
 
 @[norm_projection] def art48OthersProjection : LegalModel.EnumerationProjection art48OthersClause :=
   art48OthersMapping.statement .authority "仲裁机构的其他组成人员集体"
@@ -574,7 +579,7 @@ theorem no_automatic_restart :
     (scopeNote := "对照第 49 条第 1 款全文，实体判断见 replacement。")
 
 @[legal_model] def art49p1Mapping : LegalModel.EnumerationMapping art49p1Clause :=
-  art49p1Clause.mapSingle "仲裁员因回避或者其他原因不能履行职责的，应当依照本法规定重新选定或者指定仲裁员"
+  art49p1Clause.mapSingleExplicit "仲裁员因回避或者其他原因不能履行职责的，应当依照本法规定重新选定或者指定仲裁员" [.art49p1Replace]
 
 @[norm_projection] def art49p1Projection : LegalModel.EnumerationProjection art49p1Clause :=
   art49p1Mapping.statement .duty "仲裁员"
@@ -590,8 +595,9 @@ theorem no_automatic_restart :
     [.art49p2PartyRequest]
 
 @[legal_model] def art49p2PartyMapping : LegalModel.EnumerationMapping art49p2PartyClause :=
-  art49p2PartyClause.mapSingle
+  art49p2PartyClause.mapSingleExplicit
     "因回避而重新选定或者指定仲裁员后，当事人可以请求已进行的仲裁程序重新进行，是否准许，由仲裁庭决定"
+    [.art49p2PartyRequest]
 
 @[norm_projection] def art49p2PartyProjection : LegalModel.EnumerationProjection art49p2PartyClause :=
   art49p2PartyMapping.statement .permission "当事人"
@@ -608,7 +614,7 @@ theorem no_automatic_restart :
     [.art49p2TribunalDecide]
 
 @[legal_model] def art49p2TribunalMapping : LegalModel.EnumerationMapping art49p2TribunalClause :=
-  art49p2TribunalClause.mapSingle "是否准许，由仲裁庭决定；仲裁庭也可以自行决定已进行的仲裁程序是否重新进行"
+  art49p2TribunalClause.mapSingleExplicit "是否准许，由仲裁庭决定；仲裁庭也可以自行决定已进行的仲裁程序是否重新进行" [.art49p2TribunalDecide]
 
 @[norm_projection] def art49p2TribunalProjection : LegalModel.EnumerationProjection art49p2TribunalClause :=
   art49p2TribunalMapping.statement .authority "仲裁庭"

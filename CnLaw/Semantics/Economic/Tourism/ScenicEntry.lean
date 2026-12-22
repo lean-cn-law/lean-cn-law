@@ -311,8 +311,9 @@ example :
     (scopeNote := "对照第 43 条第 1 款全文，实体判断见 hearing。")
 
 @[legal_model] def art43p1Mapping : LegalModel.EnumerationMapping art43p1Clause :=
-  art43p1Clause.mapSingle
+  art43p1Clause.mapSingleExplicit
     "利用公共资源建设的景区的门票以及景区内的游览场所、交通工具等另行收费项目，实行政府定价或者政府指导价，严格控制价格上涨。拟收费或者提高价格的，应当举行听证会，征求旅游者、经营者和有关方面的意见，论证其必要性、可行性"
+    [.art43p1PricingHearing]
 
 @[norm_projection] def art43p1Projection : LegalModel.EnumerationProjection art43p1Clause :=
   art43p1Mapping.statement .duty "利用公共资源建设的景区"
@@ -332,7 +333,7 @@ example :
     [.art43p2NoDisguisedHike]
 
 @[legal_model] def art43p2BanMapping : LegalModel.EnumerationMapping art43p2BanClause :=
-  art43p2BanClause.mapSingle "利用公共资源建设的景区，不得通过增加另行收费项目等方式变相涨价"
+  art43p2BanClause.mapSingleExplicit "利用公共资源建设的景区，不得通过增加另行收费项目等方式变相涨价" [.art43p2NoDisguisedHike]
 
 @[norm_projection] def art43p2BanProjection : LegalModel.EnumerationProjection art43p2BanClause :=
   art43p2BanMapping.statement .prohibition "利用公共资源建设的景区"
@@ -346,7 +347,7 @@ example :
     [.art43p2CostRecovered]
 
 @[legal_model] def art43p2CostMapping : LegalModel.EnumerationMapping art43p2CostClause :=
-  art43p2CostClause.mapSingle "另行收费项目已收回投资成本的，应当相应降低价格或者取消收费"
+  art43p2CostClause.mapSingleExplicit "另行收费项目已收回投资成本的，应当相应降低价格或者取消收费" [.art43p2CostRecovered]
 
 @[norm_projection] def art43p2CostProjection : LegalModel.EnumerationProjection art43p2CostClause :=
   art43p2CostMapping.statement .duty "利用公共资源建设的景区"
@@ -359,7 +360,7 @@ example :
     (scopeNote := "对照第 43 条第 3 款全文，实体判断见 publicVenueFreeOpening。")
 
 @[legal_model] def art43p3Mapping : LegalModel.EnumerationMapping art43p3Clause :=
-  art43p3Clause.mapSingle "公益性的城市公园、博物馆、纪念馆等，除重点文物保护单位和珍贵文物收藏单位外，应当逐步免费开放"
+  art43p3Clause.mapSingleExplicit "公益性的城市公园、博物馆、纪念馆等，除重点文物保护单位和珍贵文物收藏单位外，应当逐步免费开放" [.art43p3FreeOpening]
 
 @[norm_projection] def art43p3Projection : LegalModel.EnumerationProjection art43p3Clause :=
   art43p3Mapping.statement .duty "公益性的城市公园、博物馆、纪念馆等"
@@ -375,7 +376,7 @@ example :
     [.art44p1DisplayPrices]
 
 @[legal_model] def art44p1DisplayMapping : LegalModel.EnumerationMapping art44p1DisplayClause :=
-  art44p1DisplayClause.mapSingle "景区应当在醒目位置公示门票价格、另行收费项目的价格及团体收费价格"
+  art44p1DisplayClause.mapSingleExplicit "景区应当在醒目位置公示门票价格、另行收费项目的价格及团体收费价格" [.art44p1DisplayPrices]
 
 @[norm_projection] def art44p1DisplayProjection : LegalModel.EnumerationProjection art44p1DisplayClause :=
   art44p1DisplayMapping.statement .duty "景区"
@@ -389,7 +390,7 @@ example :
     [.art44p1SixMonthNotice]
 
 @[legal_model] def art44p1NoticeMapping : LegalModel.EnumerationMapping art44p1NoticeClause :=
-  art44p1NoticeClause.mapSingle "景区提高门票价格应当提前六个月公布"
+  art44p1NoticeClause.mapSingleExplicit "景区提高门票价格应当提前六个月公布" [.art44p1SixMonthNotice]
 
 @[norm_projection] def art44p1NoticeProjection : LegalModel.EnumerationProjection art44p1NoticeClause :=
   art44p1NoticeMapping.statement .duty "景区"
@@ -405,7 +406,7 @@ example :
     [.art44p2BundlePrefix]
 
 @[legal_model] def art44p2PrefixMapping : LegalModel.EnumerationMapping art44p2PrefixClause :=
-  art44p2PrefixClause.mapSingle "将不同景区的门票或者同一景区内不同游览场所的门票合并出售的"
+  art44p2PrefixClause.mapSingleExplicit "将不同景区的门票或者同一景区内不同游览场所的门票合并出售的" [.art44p2BundlePrefix]
 
 @[legal_model] def art44p2OverpriceClause : LegalModel (List ScenicEntryNormClause) :=
   LegalModel.literal
@@ -415,7 +416,7 @@ example :
     [.art44p2NoOverprice]
 
 @[legal_model] def art44p2OverpriceMapping : LegalModel.EnumerationMapping art44p2OverpriceClause :=
-  art44p2OverpriceClause.mapSingle "合并后的价格不得高于各单项门票的价格之和"
+  art44p2OverpriceClause.mapSingleExplicit "合并后的价格不得高于各单项门票的价格之和" [.art44p2NoOverprice]
 
 @[norm_projection] def art44p2OverpriceProjection : LegalModel.EnumerationProjection art44p2OverpriceClause :=
   art44p2OverpriceMapping.statement .prohibition "景区"
@@ -432,7 +433,7 @@ example :
     [.art44p2Conjunction]
 
 @[legal_model] def art44p2ConjMapping : LegalModel.EnumerationMapping art44p2ConjClause :=
-  art44p2ConjClause.mapSingle "且"
+  art44p2ConjClause.mapSingleExplicit "且" [.art44p2Conjunction]
 
 @[legal_model] def art44p2ChoiceClause : LegalModel (List ScenicEntryNormClause) :=
   LegalModel.literal
@@ -442,7 +443,7 @@ example :
     [.art44p2SingleTicketRight]
 
 @[legal_model] def art44p2ChoiceMapping : LegalModel.EnumerationMapping art44p2ChoiceClause :=
-  art44p2ChoiceClause.mapSingle "旅游者有权选择购买其中的单项票"
+  art44p2ChoiceClause.mapSingleExplicit "旅游者有权选择购买其中的单项票" [.art44p2SingleTicketRight]
 
 @[norm_projection] def art44p2ChoiceProjection : LegalModel.EnumerationProjection art44p2ChoiceClause :=
   art44p2ChoiceMapping.statement .right "旅游者"
@@ -455,7 +456,7 @@ example :
     (scopeNote := "对照第 44 条第 3 款全文，实体判断见 coreAttractionSuspension。")
 
 @[legal_model] def art44p3Mapping : LegalModel.EnumerationMapping art44p3Clause :=
-  art44p3Clause.mapSingle "景区内的核心游览项目因故暂停向旅游者开放或者停止提供服务的，应当公示并相应减少收费"
+  art44p3Clause.mapSingleExplicit "景区内的核心游览项目因故暂停向旅游者开放或者停止提供服务的，应当公示并相应减少收费" [.art44p3SuspensionDuty]
 
 @[norm_projection] def art44p3Projection : LegalModel.EnumerationProjection art44p3Clause :=
   art44p3Mapping.statement .duty "景区"
@@ -470,7 +471,7 @@ example :
     [.art45p1CapacityCap]
 
 @[legal_model] def art45p1CapMapping : LegalModel.EnumerationMapping art45p1CapClause :=
-  art45p1CapClause.mapSingle "景区接待旅游者不得超过景区主管部门核定的最大承载量"
+  art45p1CapClause.mapSingleExplicit "景区接待旅游者不得超过景区主管部门核定的最大承载量" [.art45p1CapacityCap]
 
 @[norm_projection] def art45p1CapProjection : LegalModel.EnumerationProjection art45p1CapClause :=
   art45p1CapMapping.statement .prohibition "景区"
@@ -486,7 +487,7 @@ example :
     [.art45p1PublishAndPlan]
 
 @[legal_model] def art45p1PlanMapping : LegalModel.EnumerationMapping art45p1PlanClause :=
-  art45p1PlanClause.mapSingle "景区应当公布景区主管部门核定的最大承载量，制定和实施旅游者流量控制方案"
+  art45p1PlanClause.mapSingleExplicit "景区应当公布景区主管部门核定的最大承载量，制定和实施旅游者流量控制方案" [.art45p1PublishAndPlan]
 
 @[norm_projection] def art45p1PlanProjection : LegalModel.EnumerationProjection art45p1PlanClause :=
   art45p1PlanMapping.statement .duty "景区"
@@ -500,7 +501,7 @@ example :
     [.art45p1Reservation]
 
 @[legal_model] def art45p1ReserveMapping : LegalModel.EnumerationMapping art45p1ReserveClause :=
-  art45p1ReserveClause.mapSingle "并可以采取门票预约等方式，对景区接待旅游者的数量进行控制"
+  art45p1ReserveClause.mapSingleExplicit "并可以采取门票预约等方式，对景区接待旅游者的数量进行控制" [.art45p1Reservation]
 
 @[norm_projection] def art45p1ReserveProjection : LegalModel.EnumerationProjection art45p1ReserveClause :=
   art45p1ReserveMapping.statement .permission "景区"
@@ -514,7 +515,7 @@ example :
     [.art45p2WarnReport]
 
 @[legal_model] def art45p2WarnMapping : LegalModel.EnumerationMapping art45p2WarnClause :=
-  art45p2WarnClause.mapSingle "旅游者数量可能达到最大承载量时，景区应当提前公告并同时向当地人民政府报告"
+  art45p2WarnClause.mapSingleExplicit "旅游者数量可能达到最大承载量时，景区应当提前公告并同时向当地人民政府报告" [.art45p2WarnReport]
 
 @[norm_projection] def art45p2WarnProjection : LegalModel.EnumerationProjection art45p2WarnClause :=
   art45p2WarnMapping.statement .duty "景区"
@@ -529,7 +530,7 @@ example :
     [.art45p2DivertCrowd]
 
 @[legal_model] def art45p2DivertMapping : LegalModel.EnumerationMapping art45p2DivertClause :=
-  art45p2DivertClause.mapSingle "景区和当地人民政府应当及时采取疏导、分流等措施"
+  art45p2DivertClause.mapSingleExplicit "景区和当地人民政府应当及时采取疏导、分流等措施" [.art45p2DivertCrowd]
 
 @[norm_projection] def art45p2DivertProjection : LegalModel.EnumerationProjection art45p2DivertClause :=
   art45p2DivertMapping.statement .duty "景区和当地人民政府"
@@ -542,8 +543,9 @@ example :
     (scopeNote := "对照第 105 条第 1 款全文，实体判断见 unqualifiedOpeningPenalty。")
 
 @[legal_model] def art105p1Mapping : LegalModel.EnumerationMapping art105p1Clause :=
-  art105p1Clause.mapSingle
+  art105p1Clause.mapSingleExplicit
     "景区不符合本法规定的开放条件而接待旅游者的，由景区主管部门责令停业整顿直至符合开放条件，并处二万元以上二十万元以下罚款"
+    [.art105p1UnqualifiedOpen]
 
 @[norm_projection] def art105p1Projection : LegalModel.EnumerationProjection art105p1Clause :=
   art105p1Mapping.statement .penalty "景区"
@@ -557,8 +559,9 @@ example :
     (scopeNote := "对照第 105 条第 2 款全文，实体判断见 overCapacityOrders。")
 
 @[legal_model] def art105p2Mapping : LegalModel.EnumerationMapping art105p2Clause :=
-  art105p2Clause.mapSingle
+  art105p2Clause.mapSingleExplicit
     "景区在旅游者数量可能达到最大承载量时，未依照本法规定公告或者未向当地人民政府报告，未及时采取疏导、分流等措施，或者超过最大承载量接待旅游者的，由景区主管部门责令改正，情节严重的，责令停业整顿一个月至六个月"
+    [.art105p2OverCapacity]
 
 @[norm_projection] def art105p2Projection : LegalModel.EnumerationProjection art105p2Clause :=
   art105p2Mapping.statement .penalty "景区"

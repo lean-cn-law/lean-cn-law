@@ -134,8 +134,9 @@ theorem four_cases :
     [.art86UndertakingDuty]
 
 @[legal_model] def art86UndertakingMapping : CnLaw.LegalModel.EnumerationMapping art86UndertakingClause :=
-  art86UndertakingClause.mapSingle
+  art86UndertakingClause.mapSingleExplicit
     "船舶检验、估价应当由国家授权或者其他具有专业资格的机构或者个人承担"
+    [.art86UndertakingDuty]
 
 @[norm_projection] def art86UndertakingProjection :
     CnLaw.LegalModel.EnumerationProjection art86UndertakingClause :=
@@ -151,8 +152,9 @@ theorem four_cases :
     [.art86ExclusionEffect]
 
 @[legal_model] def art86ExclusionMapping : CnLaw.LegalModel.EnumerationMapping art86ExclusionClause :=
-  art86ExclusionClause.mapSingle
+  art86ExclusionClause.mapSingleExplicit
     "非经国家授权或者未取得专业资格的机构或者个人所作的检验或者估价结论，海事法院不予采纳"
+    [.art86ExclusionEffect]
 
 @[norm_projection] def art86ExclusionProjection :
     CnLaw.LegalModel.EnumerationProjection art86ExclusionClause :=

@@ -348,7 +348,7 @@ example :
     [.art17Intro]
 
 @[legal_model] def art17IntroMapping : LegalModel.EnumerationMapping art17IntroClause :=
-  art17IntroClause.mapSingle "提供电子认证服务，应当具备下列条件"
+  art17IntroClause.mapSingleExplicit "提供电子认证服务，应当具备下列条件" [.art17Intro]
 
 @[norm_projection] def art17IntroProjection : LegalModel.EnumerationProjection art17IntroClause :=
   art17IntroMapping.statement .duty "提供电子认证服务的机构"
@@ -360,8 +360,9 @@ example :
     (scopeNote := "对照第 18 条第 1 款首句，实体判断见 application。")
 
 @[legal_model] def art18AppMapping : LegalModel.EnumerationMapping art18AppClause :=
-  art18AppClause.mapSingle
+  art18AppClause.mapSingleExplicit
     "从事电子认证服务，应当向国务院信息产业主管部门提出申请，并提交符合本法第十七条规定条件的相关材料"
+    [.art18Application]
 
 @[norm_projection] def art18AppProjection : LegalModel.EnumerationProjection art18AppClause :=
   art18AppMapping.statement .procedure "从事电子认证服务的申请人"
@@ -375,8 +376,9 @@ example :
     (scopeNote := "对照第 18 条第 1 款中句，实体判断见 decision。")
 
 @[legal_model] def art18DecisionMapping : LegalModel.EnumerationMapping art18DecisionClause :=
-  art18DecisionClause.mapSingle
+  art18DecisionClause.mapSingleExplicit
     "国务院信息产业主管部门接到申请后经依法审查，征求国务院商务主管部门等有关部门的意见后，自接到申请之日起四十五日内作出许可或者不予许可的决定"
+    [.art18Decision]
 
 @[norm_projection] def art18DecisionProjection : LegalModel.EnumerationProjection art18DecisionClause :=
   art18DecisionMapping.statement .procedure "国务院信息产业主管部门"
@@ -392,7 +394,7 @@ example :
     (scopeNote := "对照第 18 条第 1 款末句，实体判断见 followUp。")
 
 @[legal_model] def art18FollowUpMapping : LegalModel.EnumerationMapping art18FollowUpClause :=
-  art18FollowUpClause.mapSingle "予以许可的，颁发电子认证许可证书；不予许可的，应当书面通知申请人并告知理由"
+  art18FollowUpClause.mapSingleExplicit "予以许可的，颁发电子认证许可证书；不予许可的，应当书面通知申请人并告知理由" [.art18FollowUp]
 
 @[norm_projection] def art18FollowUpProjection : LegalModel.EnumerationProjection art18FollowUpClause :=
   art18FollowUpMapping.statement .procedure "国务院信息产业主管部门"
@@ -406,8 +408,9 @@ example :
     (scopeNote := "对照第 18 条第 2 款全文，实体判断见 publicDisclosure。")
 
 @[legal_model] def art18DisclosureMapping : LegalModel.EnumerationMapping art18DisclosureClause :=
-  art18DisclosureClause.mapSingle
+  art18DisclosureClause.mapSingleExplicit
     "取得认证资格的电子认证服务提供者，应当按照国务院信息产业主管部门的规定在互联网上公布其名称、许可证号等信息"
+    [.art18Disclosure]
 
 @[norm_projection] def art18DisclosureProjection : LegalModel.EnumerationProjection art18DisclosureClause :=
   art18DisclosureMapping.statement .duty "取得认证资格的电子认证服务提供者"
@@ -419,8 +422,9 @@ example :
     (scopeNote := "对照第 23 条第 1 款全文，实体判断见 notice。")
 
 @[legal_model] def art23NoticeMapping : LegalModel.EnumerationMapping art23NoticeClause :=
-  art23NoticeClause.mapSingle
+  art23NoticeClause.mapSingleExplicit
     "电子认证服务提供者拟暂停或者终止电子认证服务的，应当在暂停或者终止服务九十日前，就业务承接及其他有关事项通知有关各方"
+    [.art23Notice]
 
 @[norm_projection] def art23NoticeProjection : LegalModel.EnumerationProjection art23NoticeClause :=
   art23NoticeMapping.statement .duty "电子认证服务提供者"
@@ -436,8 +440,9 @@ example :
     (scopeNote := "对照第 23 条第 2 款全文，实体判断见 report。")
 
 @[legal_model] def art23ReportMapping : LegalModel.EnumerationMapping art23ReportClause :=
-  art23ReportClause.mapSingle
+  art23ReportClause.mapSingleExplicit
     "电子认证服务提供者拟暂停或者终止电子认证服务的，应当在暂停或者终止服务六十日前向国务院信息产业主管部门报告，并与其他电子认证服务提供者就业务承接进行协商，作出妥善安排"
+    [.art23Report]
 
 @[norm_projection] def art23ReportProjection : LegalModel.EnumerationProjection art23ReportClause :=
   art23ReportMapping.statement .duty "电子认证服务提供者"
@@ -453,8 +458,9 @@ example :
     (scopeNote := "对照第 23 条第 3 款全文，实体判断见 handover。")
 
 @[legal_model] def art23HandoverMapping : LegalModel.EnumerationMapping art23HandoverClause :=
-  art23HandoverClause.mapSingle
+  art23HandoverClause.mapSingleExplicit
     "电子认证服务提供者未能就业务承接事项与其他电子认证服务提供者达成协议的，应当申请国务院信息产业主管部门安排其他电子认证服务提供者承接其业务"
+    [.art23Handover]
 
 @[norm_projection] def art23HandoverProjection : LegalModel.EnumerationProjection art23HandoverClause :=
   art23HandoverMapping.statement .duty "电子认证服务提供者"
@@ -471,8 +477,9 @@ example :
     [.art23Revocation]
 
 @[legal_model] def art23RevocationMapping : LegalModel.EnumerationMapping art23RevocationClause :=
-  art23RevocationClause.mapSingle
+  art23RevocationClause.mapSingleExplicit
     "电子认证服务提供者被依法吊销电子认证许可证书的，其业务承接事项的处理按照国务院信息产业主管部门的规定执行"
+    [.art23Revocation]
 
 @[norm_projection] def art23RevocationProjection : LegalModel.EnumerationProjection art23RevocationClause :=
   art23RevocationMapping.statement .procedure "电子认证服务提供者"

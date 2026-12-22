@@ -270,6 +270,14 @@ theorem revocation_distinct :
     ("情况紧急，不立即作出海事强制令将造成损害或者使损害扩大", .emergencyHarm)
   ]
 
+theorem art56FullMapping_decode_pinned :
+    art56FullMapping.decode "作出海事强制令，应当具备下列条件" = some [.intro] ∧
+    art56FullMapping.decode "请求人有具体的海事请求" = some [.concreteClaim] ∧
+    art56FullMapping.decode "需要纠正被请求人违反法律规定或者合同约定的行为" = some [.correctionNeeded] ∧
+    art56FullMapping.decode "情况紧急，不立即作出海事强制令将造成损害或者使损害扩大" = some [.emergencyHarm] := by
+  decide
+
+
 @[norm_projection] def art56FullProjection : LegalModel.EnumerationProjection art56FullConditions :=
   art56FullMapping.statement .procedure "海事法院"
     (decode := fun text =>
@@ -303,8 +311,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 51 条全文，实体判断见 direction。")
 
 @[legal_model] def art51Mapping : LegalModel.EnumerationMapping art51Clause :=
-  art51Clause.mapSingle
+  art51Clause.mapSingleExplicit
     "海事强制令是指海事法院根据海事请求人的申请，为使其合法权益免受侵害，责令被请求人作为或者不作为的强制措施"
+    [.art51Def]
 
 @[norm_projection] def art51Projection : LegalModel.EnumerationProjection art51Clause :=
   art51Mapping.statement .composition "海事法院"
@@ -316,7 +325,7 @@ theorem revocation_distinct :
     [.art52Venue]
 
 @[legal_model] def art52Mapping : LegalModel.EnumerationMapping art52Clause :=
-  art52Clause.mapSingle "当事人在起诉前申请海事强制令，应当向海事纠纷发生地海事法院提出"
+  art52Clause.mapSingleExplicit "当事人在起诉前申请海事强制令，应当向海事纠纷发生地海事法院提出" [.art52Venue]
 
 @[norm_projection] def art52Projection : LegalModel.EnumerationProjection art52Clause :=
   art52Mapping.statement .procedure "当事人"
@@ -330,7 +339,7 @@ theorem revocation_distinct :
     (scopeNote := "对照第 53 条全文，实体判断见 preActionVenue。")
 
 @[legal_model] def art53Mapping : LegalModel.EnumerationMapping art53Clause :=
-  art53Clause.mapSingle "海事强制令不受当事人之间关于该海事请求的诉讼管辖协议或者仲裁协议的约束"
+  art53Clause.mapSingleExplicit "海事强制令不受当事人之间关于该海事请求的诉讼管辖协议或者仲裁协议的约束" [.art53NoAgreementBar]
 
 @[norm_projection] def art53Projection : LegalModel.EnumerationProjection art53Clause :=
   art53Mapping.statement .effect "海事强制令"
@@ -342,8 +351,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 54 条全文，实体判断见 application。")
 
 @[legal_model] def art54Mapping : LegalModel.EnumerationMapping art54Clause :=
-  art54Clause.mapSingle
+  art54Clause.mapSingleExplicit
     "海事请求人申请海事强制令，应当向海事法院提交书面申请。申请书应当载明申请理由，并附有关证据"
+    [.art54Application]
 
 @[norm_projection] def art54Projection : LegalModel.EnumerationProjection art54Clause :=
   art54Mapping.statement .duty "海事请求人"
@@ -356,8 +366,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 55 条全文，实体判断见 securityFailure。")
 
 @[legal_model] def art55Mapping : LegalModel.EnumerationMapping art55Clause :=
-  art55Clause.mapSingle
+  art55Clause.mapSingleExplicit
     "海事法院受理海事强制令申请，可以责令海事请求人提供担保。海事请求人不提供的，驳回其申请"
+    [.art55Security]
 
 @[norm_projection] def art55Projection : LegalModel.EnumerationProjection art55Clause :=
   art55Mapping.statement .authority "海事法院"
@@ -370,8 +381,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 57 条全文，实体判断见 reject 与 rulingTime。")
 
 @[legal_model] def art57Mapping : LegalModel.EnumerationMapping art57Clause :=
-  art57Clause.mapSingle
+  art57Clause.mapSingleExplicit
     "海事法院接受申请后，应当在四十八小时内作出裁定。裁定作出海事强制令的，应当立即执行；对不符合海事强制令条件的，裁定驳回其申请"
+    [.art57Order]
 
 @[norm_projection] def art57Projection : LegalModel.EnumerationProjection art57Clause :=
   art57Mapping.statement .procedure "海事法院"
@@ -385,8 +397,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 58 条第 1 款全文，实体判断见 review 与 stayViolation。")
 
 @[legal_model] def art58p1Mapping : LegalModel.EnumerationMapping art58p1Clause :=
-  art58p1Clause.mapSingle
+  art58p1Clause.mapSingleExplicit
     "当事人对裁定不服的，可以在收到裁定书之日起五日内申请复议一次。海事法院应当在收到复议申请之日起五日内作出复议决定。复议期间不停止裁定的执行"
+    [.art58p1Reconsideration]
 
 @[norm_projection] def art58p1Projection : LegalModel.EnumerationProjection art58p1Clause :=
   art58p1Mapping.statement .right "当事人"
@@ -400,8 +413,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 58 条第 2 款全文，实体判断见 revoke。")
 
 @[legal_model] def art58p2Mapping : LegalModel.EnumerationMapping art58p2Clause :=
-  art58p2Clause.mapSingle
+  art58p2Clause.mapSingleExplicit
     "利害关系人对海事强制令提出异议，海事法院经审查，认为理由成立的，应当裁定撤销海事强制令"
+    [.art58p2Objection]
 
 @[norm_projection] def art58p2Projection : LegalModel.EnumerationProjection art58p2Clause :=
   art58p2Mapping.statement .procedure "海事法院"
@@ -413,8 +427,9 @@ theorem revocation_distinct :
     (scopeNote := "对照第 60 条全文，实体判断见 compensate。")
 
 @[legal_model] def art60Mapping : LegalModel.EnumerationMapping art60Clause :=
-  art60Clause.mapSingle
+  art60Clause.mapSingleExplicit
     "海事请求人申请海事强制令错误的，应当赔偿被请求人或者利害关系人因此所遭受的损失"
+    [.art60Compensation]
 
 @[norm_projection] def art60Projection : LegalModel.EnumerationProjection art60Clause :=
   art60Mapping.statement .duty "海事请求人"

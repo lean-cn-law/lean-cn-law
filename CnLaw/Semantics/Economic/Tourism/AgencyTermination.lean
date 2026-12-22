@@ -246,8 +246,9 @@ example :
     (scopeNote := "对照第 14 条全文，干扰他人分支见 interference。")
 
 @[legal_model] def art14Mapping : LegalModel.EnumerationMapping art14Clause :=
-  art14Clause.mapSingle
+  art14Clause.mapSingleExplicit
     "旅游者在旅游活动中或者在解决纠纷时，不得损害当地居民的合法权益，不得干扰他人的旅游活动，不得损害旅游经营者和旅游从业人员的合法权益"
+    [.art14ConductBan]
 
 @[norm_projection] def art14Projection : LegalModel.EnumerationProjection art14Clause :=
   art14Mapping.statement .prohibition "旅游者"
@@ -262,7 +263,7 @@ example :
     [.art66p1Intro]
 
 @[legal_model] def art66p1IntroMapping : LegalModel.EnumerationMapping art66p1IntroClause :=
-  art66p1IntroClause.mapSingle "旅游者有下列情形之一的，旅行社可以解除合同"
+  art66p1IntroClause.mapSingleExplicit "旅游者有下列情形之一的，旅行社可以解除合同" [.art66p1Intro]
 
 @[norm_projection] def art66p1IntroProjection : LegalModel.EnumerationProjection art66p1IntroClause :=
   art66p1IntroMapping.statement .permission "旅行社"
@@ -280,7 +281,7 @@ example :
     [.art66p2Refund]
 
 @[legal_model] def art66p2RefundMapping : LegalModel.EnumerationMapping art66p2RefundClause :=
-  art66p2RefundClause.mapSingle "因前款规定情形解除合同的，组团社应当在扣除必要的费用后，将余款退还旅游者"
+  art66p2RefundClause.mapSingleExplicit "因前款规定情形解除合同的，组团社应当在扣除必要的费用后，将余款退还旅游者" [.art66p2Refund]
 
 @[norm_projection] def art66p2RefundProjection : LegalModel.EnumerationProjection art66p2RefundClause :=
   art66p2RefundMapping.statement .duty "组团社"
@@ -297,7 +298,7 @@ example :
     [.art66p2Compensation]
 
 @[legal_model] def art66p2CompMapping : LegalModel.EnumerationMapping art66p2CompClause :=
-  art66p2CompClause.mapSingle "给旅行社造成损失的，旅游者应当依法承担赔偿责任"
+  art66p2CompClause.mapSingleExplicit "给旅行社造成损失的，旅游者应当依法承担赔偿责任" [.art66p2Compensation]
 
 @[norm_projection] def art66p2CompProjection : LegalModel.EnumerationProjection art66p2CompClause :=
   art66p2CompMapping.statement .duty "旅游者"
@@ -310,8 +311,9 @@ example :
     (scopeNote := "对照第 72 条全文，实体判断见 compensation。")
 
 @[legal_model] def art72Mapping : LegalModel.EnumerationMapping art72Clause :=
-  art72Clause.mapSingle
+  art72Clause.mapSingleExplicit
     "旅游者在旅游活动中或者在解决纠纷时，损害旅行社、履行辅助人、旅游从业人员或者其他旅游者的合法权益的，依法承担赔偿责任"
+    [.art72HarmLiability]
 
 @[norm_projection] def art72Projection : LegalModel.EnumerationProjection art72Clause :=
   art72Mapping.statement .duty "旅游者"

@@ -431,8 +431,9 @@ example :
     (scopeNote := "对照第 18 条第 1 款全文，实体判断见 release。")
 
 @[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Clause :=
-  art18p1Clause.mapSingle
+  art18p1Clause.mapSingleExplicit
     "被请求人提供担保，或者当事人有正当理由申请解除海事请求保全的，海事法院应当及时解除保全"
+    [.art18p1Release]
 
 @[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Clause :=
   art18p1Mapping.statement .procedure "海事法院"
@@ -447,8 +448,9 @@ example :
     (scopeNote := "对照第 18 条第 2 款全文，实体判断见 releaseOrReturn。")
 
 @[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Clause :=
-  art18p2Clause.mapSingle
+  art18p2Clause.mapSingleExplicit
     "海事请求人在本法规定的期间内，未提起诉讼或者未按照仲裁协议申请仲裁的，海事法院应当及时解除保全或者返还担保"
+    [.art18p2LapseRelease]
 
 @[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Clause :=
   art18p2Mapping.statement .procedure "海事法院"
@@ -466,7 +468,7 @@ example :
     [.art23p1Intro]
 
 @[legal_model] def art23p1IntroMapping : LegalModel.EnumerationMapping art23p1IntroClause :=
-  art23p1IntroClause.mapSingle "有下列情形之一的，海事法院可以扣押当事船舶"
+  art23p1IntroClause.mapSingleExplicit "有下列情形之一的，海事法院可以扣押当事船舶" [.art23p1Intro]
 
 @[norm_projection] def art23p1IntroProjection : LegalModel.EnumerationProjection art23p1IntroClause :=
   art23p1IntroMapping.statement .authority "海事法院"
@@ -479,8 +481,9 @@ example :
     (scopeNote := "对照第 23 条第 2 款全文，实体判断见 other。")
 
 @[legal_model] def art23p2Mapping : LegalModel.EnumerationMapping art23p2Clause :=
-  art23p2Clause.mapSingle
+  art23p2Clause.mapSingleExplicit
     "海事法院可以扣押对海事请求负有责任的船舶所有人、光船承租人、定期租船人或者航次租船人在实施扣押时所有的其他船舶，但与船舶所有权或者占有有关的请求除外"
+    [.art23p2SisterShip]
 
 @[norm_projection] def art23p2Projection : LegalModel.EnumerationProjection art23p2Clause :=
   art23p2Mapping.statement .authority "海事法院"
@@ -494,7 +497,7 @@ example :
     (scopeNote := "对照第 23 条第 3 款全文，实体判断见 eligible。")
 
 @[legal_model] def art23p3Mapping : LegalModel.EnumerationMapping art23p3Clause :=
-  art23p3Clause.mapSingle "从事军事、政府公务的船舶不得被扣押"
+  art23p3Clause.mapSingleExplicit "从事军事、政府公务的船舶不得被扣押" [.art23p3PublicImmunity]
 
 @[norm_projection] def art23p3Projection : LegalModel.EnumerationProjection art23p3Clause :=
   art23p3Mapping.statement .prohibition "海事法院"
@@ -506,7 +509,7 @@ example :
     (scopeNote := "对照第 24 条统领句，三项例外明细见 art24p1AllExceptionsMapping。")
 
 @[legal_model] def art24p1IntroMapping : LegalModel.EnumerationMapping art24p1IntroClause :=
-  art24p1IntroClause.mapSingle "海事请求人不得因同一海事请求申请扣押已被扣押过的船舶，但有下列情形之一的除外"
+  art24p1IntroClause.mapSingleExplicit "海事请求人不得因同一海事请求申请扣押已被扣押过的船舶，但有下列情形之一的除外" [.art24p1Intro]
 
 @[norm_projection] def art24p1IntroProjection : LegalModel.EnumerationProjection art24p1IntroClause :=
   art24p1IntroMapping.statement .prohibition "海事请求人"
@@ -523,7 +526,7 @@ example :
     (scopeNote := "对照第 28 条第 1 款全文，实体判断见 pastLimit。")
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Clause :=
-  art28p1Clause.mapSingle "海事请求保全扣押船舶的期限为三十日"
+  art28p1Clause.mapSingleExplicit "海事请求保全扣押船舶的期限为三十日" [.art28p1ThirtyDays]
 
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Clause :=
   art28p1Mapping.statement .procedure "海事法院"
@@ -537,8 +540,9 @@ example :
     (scopeNote := "对照第 28 条第 2 款全文，实体判断见 inTime 与 unlimited。")
 
 @[legal_model] def art28p2Mapping : LegalModel.EnumerationMapping art28p2Clause :=
-  art28p2Clause.mapSingle
+  art28p2Clause.mapSingleExplicit
     "海事请求人在三十日内提起诉讼或者申请仲裁以及在诉讼或者仲裁过程中申请扣押船舶的，扣押船舶不受前款规定期限的限制"
+    [.art28p2Exception]
 
 @[norm_projection] def art28p2Projection : LegalModel.EnumerationProjection art28p2Clause :=
   art28p2Mapping.statement .exemption "海事请求人"
@@ -552,8 +556,9 @@ example :
     (scopeNote := "对照第 29 条全文，实体判断见 mayApply。")
 
 @[legal_model] def art29Mapping : LegalModel.EnumerationMapping art29Clause :=
-  art29Clause.mapSingle
+  art29Clause.mapSingleExplicit
     "船舶扣押期间届满，被请求人不提供担保，而且船舶不宜继续扣押的，海事请求人可以在提起诉讼或者申请仲裁后，向扣押船舶的海事法院申请拍卖船舶"
+    [.art29AuctionApply]
 
 @[norm_projection] def art29Projection : LegalModel.EnumerationProjection art29Clause :=
   art29Mapping.statement .permission "海事请求人"
@@ -567,8 +572,9 @@ example :
     (scopeNote := "对照第 30 条第 1 款全文，实体判断见 auctionApplicationReview。")
 
 @[legal_model] def art30p1Mapping : LegalModel.EnumerationMapping art30p1Clause :=
-  art30p1Clause.mapSingle
+  art30p1Clause.mapSingleExplicit
     "海事法院收到拍卖船舶的申请后，应当进行审查，作出准予或者不准予拍卖船舶的裁定"
+    [.art30p1Review]
 
 @[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Clause :=
   art30p1Mapping.statement .duty "海事法院"
@@ -584,7 +590,7 @@ example :
     [.art30p2PartyReconsider]
 
 @[legal_model] def art30p2PartyMapping : LegalModel.EnumerationMapping art30p2PartyClause :=
-  art30p2PartyClause.mapSingle "当事人对裁定不服的，可以在收到裁定书之日起五日内申请复议一次"
+  art30p2PartyClause.mapSingleExplicit "当事人对裁定不服的，可以在收到裁定书之日起五日内申请复议一次" [.art30p2PartyReconsider]
 
 @[norm_projection] def art30p2PartyProjection : LegalModel.EnumerationProjection art30p2PartyClause :=
   art30p2PartyMapping.statement .right "当事人"
@@ -602,7 +608,7 @@ example :
     [.art30p2CourtDecide]
 
 @[legal_model] def art30p2CourtMapping : LegalModel.EnumerationMapping art30p2CourtClause :=
-  art30p2CourtClause.mapSingle "海事法院应当在收到复议申请之日起五日内作出复议决定"
+  art30p2CourtClause.mapSingleExplicit "海事法院应当在收到复议申请之日起五日内作出复议决定" [.art30p2CourtDecide]
 
 @[norm_projection] def art30p2CourtProjection : LegalModel.EnumerationProjection art30p2CourtClause :=
   art30p2CourtMapping.statement .duty "海事法院"
@@ -620,6 +626,6 @@ example :
     [.art30p2StayExecution]
 
 @[legal_model] def art30p2StayMapping : LegalModel.EnumerationMapping art30p2StayClause :=
-  art30p2StayClause.mapSingle "复议期间停止裁定的执行"
+  art30p2StayClause.mapSingleExplicit "复议期间停止裁定的执行" [.art30p2StayExecution]
 
 end CnLaw.Semantics.Maritime.ShipArrest

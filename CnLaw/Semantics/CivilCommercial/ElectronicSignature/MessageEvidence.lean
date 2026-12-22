@@ -194,7 +194,7 @@ example :
     [.art9p1Intro]
 
 @[legal_model] def art9p1IntroMapping : LegalModel.EnumerationMapping art9p1IntroClause :=
-  art9p1IntroClause.mapSingle "数据电文有下列情形之一的，视为发件人发送"
+  art9p1IntroClause.mapSingleExplicit "数据电文有下列情形之一的，视为发件人发送" [.art9p1Intro]
 
 @[norm_projection] def art9p1IntroProjection : LegalModel.EnumerationProjection art9p1IntroClause :=
   art9p1IntroMapping.statement .composition "数据电文"
@@ -207,7 +207,7 @@ example :
     (scopeNote := "对照第 9 条第 2 款全文，实体判断见 attribution。")
 
 @[legal_model] def art9p2Mapping : LegalModel.EnumerationMapping art9p2Clause :=
-  art9p2Clause.mapSingle "当事人对前款规定的事项另有约定的，从其约定"
+  art9p2Clause.mapSingleExplicit "当事人对前款规定的事项另有约定的，从其约定" [.art9p2Agreement]
 
 @[norm_projection] def art9p2Projection : LegalModel.EnumerationProjection art9p2Clause :=
   art9p2Mapping.statement .permission "当事人"
@@ -222,7 +222,7 @@ example :
     [.art10AckDuty]
 
 @[legal_model] def art10AckDutyMapping : LegalModel.EnumerationMapping art10AckDutyClause :=
-  art10AckDutyClause.mapSingle "法律、行政法规规定或者当事人约定数据电文需要确认收讫的，应当确认收讫"
+  art10AckDutyClause.mapSingleExplicit "法律、行政法规规定或者当事人约定数据电文需要确认收讫的，应当确认收讫" [.art10AckDuty]
 
 @[norm_projection] def art10AckDutyProjection : LegalModel.EnumerationProjection art10AckDutyClause :=
   art10AckDutyMapping.statement .duty "数据电文发送方"
@@ -238,7 +238,7 @@ example :
     [.art10DeemedReceived]
 
 @[legal_model] def art10ReceivedMapping : LegalModel.EnumerationMapping art10ReceivedClause :=
-  art10ReceivedClause.mapSingle "发件人收到收件人的收讫确认时，数据电文视为已经收到"
+  art10ReceivedClause.mapSingleExplicit "发件人收到收件人的收讫确认时，数据电文视为已经收到" [.art10DeemedReceived]
 
 @[norm_projection] def art10ReceivedProjection : LegalModel.EnumerationProjection art10ReceivedClause :=
   art10ReceivedMapping.statement .composition "数据电文"
@@ -252,7 +252,7 @@ example :
     (scopeNote := "对照第 11 条第 1 款全文，实体判断见 dispatchTime。")
 
 @[legal_model] def art11p1Mapping : LegalModel.EnumerationMapping art11p1Clause :=
-  art11p1Clause.mapSingle "数据电文进入发件人控制之外的某个信息系统的时间，视为该数据电文的发送时间"
+  art11p1Clause.mapSingleExplicit "数据电文进入发件人控制之外的某个信息系统的时间，视为该数据电文的发送时间" [.art11p1Dispatch]
 
 @[norm_projection] def art11p1Projection : LegalModel.EnumerationProjection art11p1Clause :=
   art11p1Mapping.statement .composition "数据电文"
@@ -269,8 +269,9 @@ example :
     [.art11p2Designated]
 
 @[legal_model] def art11p2DesignatedMapping : LegalModel.EnumerationMapping art11p2DesignatedClause :=
-  art11p2DesignatedClause.mapSingle
+  art11p2DesignatedClause.mapSingleExplicit
     "收件人指定特定系统接收数据电文的，数据电文进入该特定系统的时间，视为该数据电文的接收时间"
+    [.art11p2Designated]
 
 @[norm_projection] def art11p2DesignatedProjection : LegalModel.EnumerationProjection art11p2DesignatedClause :=
   art11p2DesignatedMapping.statement .composition "数据电文"
@@ -288,8 +289,9 @@ example :
     [.art11p2Undesignated]
 
 @[legal_model] def art11p2UndesignatedMapping : LegalModel.EnumerationMapping art11p2UndesignatedClause :=
-  art11p2UndesignatedClause.mapSingle
+  art11p2UndesignatedClause.mapSingleExplicit
     "未指定特定系统的，数据电文进入收件人的任何系统的首次时间，视为该数据电文的接收时间"
+    [.art11p2Undesignated]
 
 @[norm_projection] def art11p2UndesignatedProjection : LegalModel.EnumerationProjection art11p2UndesignatedClause :=
   art11p2UndesignatedMapping.statement .composition "数据电文"
@@ -304,7 +306,7 @@ example :
     (scopeNote := "对照第 11 条第 3 款全文，实体判断见 receiptTime。")
 
 @[legal_model] def art11p3Mapping : LegalModel.EnumerationMapping art11p3Clause :=
-  art11p3Clause.mapSingle "当事人对数据电文的发送时间、接收时间另有约定的，从其约定"
+  art11p3Clause.mapSingleExplicit "当事人对数据电文的发送时间、接收时间另有约定的，从其约定" [.art11p3Agreement]
 
 @[norm_projection] def art11p3Projection : LegalModel.EnumerationProjection art11p3Clause :=
   art11p3Mapping.statement .permission "当事人"
@@ -319,7 +321,7 @@ example :
     [.art12p1Primary]
 
 @[legal_model] def art12p1PrimaryMapping : LegalModel.EnumerationMapping art12p1PrimaryClause :=
-  art12p1PrimaryClause.mapSingle "发件人的主营业地为数据电文的发送地点，收件人的主营业地为数据电文的接收地点"
+  art12p1PrimaryClause.mapSingleExplicit "发件人的主营业地为数据电文的发送地点，收件人的主营业地为数据电文的接收地点" [.art12p1Primary]
 
 @[norm_projection] def art12p1PrimaryProjection : LegalModel.EnumerationProjection art12p1PrimaryClause :=
   art12p1PrimaryMapping.statement .composition "发件人"
@@ -336,7 +338,7 @@ example :
     [.art12p1Habitual]
 
 @[legal_model] def art12p1HabitualMapping : LegalModel.EnumerationMapping art12p1HabitualClause :=
-  art12p1HabitualClause.mapSingle "没有主营业地的，其经常居住地为发送或者接收地点"
+  art12p1HabitualClause.mapSingleExplicit "没有主营业地的，其经常居住地为发送或者接收地点" [.art12p1Habitual]
 
 @[norm_projection] def art12p1HabitualProjection : LegalModel.EnumerationProjection art12p1HabitualClause :=
   art12p1HabitualMapping.statement .composition "发件人、收件人"
@@ -349,7 +351,7 @@ example :
     (scopeNote := "对照第 12 条第 2 款全文，实体判断见 location。")
 
 @[legal_model] def art12p2Mapping : LegalModel.EnumerationMapping art12p2Clause :=
-  art12p2Clause.mapSingle "当事人对数据电文的发送地点、接收地点另有约定的，从其约定"
+  art12p2Clause.mapSingleExplicit "当事人对数据电文的发送地点、接收地点另有约定的，从其约定" [.art12p2Agreement]
 
 @[norm_projection] def art12p2Projection : LegalModel.EnumerationProjection art12p2Clause :=
   art12p2Mapping.statement .permission "当事人"

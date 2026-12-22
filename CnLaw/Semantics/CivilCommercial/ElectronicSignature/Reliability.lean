@@ -260,7 +260,7 @@ theorem proof_changes_result (r : FactStatus) :
     [.art13p1Intro]
 
 @[legal_model] def art13p1IntroMapping : LegalModel.EnumerationMapping art13p1IntroClause :=
-  art13p1IntroClause.mapSingle "电子签名同时符合下列条件的，视为可靠的电子签名"
+  art13p1IntroClause.mapSingleExplicit "电子签名同时符合下列条件的，视为可靠的电子签名" [.art13p1Intro]
 
 @[norm_projection] def art13p1IntroProjection : LegalModel.EnumerationProjection art13p1IntroClause :=
   art13p1IntroMapping.statement .composition "电子签名"
@@ -280,7 +280,7 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 13 条第 2 款全文，实体判断见 agreementRule。")
 
 @[legal_model] def art13p2Mapping : LegalModel.EnumerationMapping art13p2Clause :=
-  art13p2Clause.mapSingle "当事人也可以选择使用符合其约定的可靠条件的电子签名"
+  art13p2Clause.mapSingleExplicit "当事人也可以选择使用符合其约定的可靠条件的电子签名" [.art13p2Agreement]
 
 @[norm_projection] def art13p2Projection : LegalModel.EnumerationProjection art13p2Clause :=
   art13p2Mapping.statement .permission "当事人"
@@ -292,7 +292,7 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 14 条全文，实体判断见 equivalenceRule。")
 
 @[legal_model] def art14Mapping : LegalModel.EnumerationMapping art14Clause :=
-  art14Clause.mapSingle "可靠的电子签名与手写签名或者盖章具有同等的法律效力"
+  art14Clause.mapSingleExplicit "可靠的电子签名与手写签名或者盖章具有同等的法律效力" [.art14Equivalence]
 
 @[norm_projection] def art14Projection : LegalModel.EnumerationProjection art14Clause :=
   art14Mapping.statement .effect "可靠的电子签名"
@@ -307,7 +307,7 @@ theorem proof_changes_result (r : FactStatus) :
     [.art15Safekeeping]
 
 @[legal_model] def art15SafekeepingMapping : LegalModel.EnumerationMapping art15SafekeepingClause :=
-  art15SafekeepingClause.mapSingle "电子签名人应当妥善保管电子签名制作数据"
+  art15SafekeepingClause.mapSingleExplicit "电子签名人应当妥善保管电子签名制作数据" [.art15Safekeeping]
 
 @[norm_projection] def art15SafekeepingProjection : LegalModel.EnumerationProjection art15SafekeepingClause :=
   art15SafekeepingMapping.statement .duty "电子签名人"
@@ -322,8 +322,9 @@ theorem proof_changes_result (r : FactStatus) :
     [.art15LossResponse]
 
 @[legal_model] def art15LossMapping : LegalModel.EnumerationMapping art15LossClause :=
-  art15LossClause.mapSingle
+  art15LossClause.mapSingleExplicit
     "电子签名人知悉电子签名制作数据已经失密或者可能已经失密时，应当及时告知有关各方，并终止使用该电子签名制作数据"
+    [.art15LossResponse]
 
 @[norm_projection] def art15LossProjection : LegalModel.EnumerationProjection art15LossClause :=
   art15LossMapping.statement .duty "电子签名人"
@@ -338,8 +339,9 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 20 条第 1 款全文，实体判断见 informationRule。")
 
 @[legal_model] def art20p1Mapping : LegalModel.EnumerationMapping art20p1Clause :=
-  art20p1Clause.mapSingle
+  art20p1Clause.mapSingleExplicit
     "电子签名人向电子认证服务提供者申请电子签名认证证书，应当提供真实、完整和准确的信息"
+    [.art20p1ApplicantInfo]
 
 @[norm_projection] def art20p1Projection : LegalModel.EnumerationProjection art20p1Clause :=
   art20p1Mapping.statement .duty "电子签名人"
@@ -353,8 +355,9 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 20 条第 2 款全文，实体判断见 providerVerification。")
 
 @[legal_model] def art20p2Mapping : LegalModel.EnumerationMapping art20p2Clause :=
-  art20p2Clause.mapSingle
+  art20p2Clause.mapSingleExplicit
     "电子认证服务提供者收到电子签名认证证书申请后，应当对申请人的身份进行查验，并对有关材料进行审查"
+    [.art20p2ProviderReview]
 
 @[norm_projection] def art20p2Projection : LegalModel.EnumerationProjection art20p2Clause :=
   art20p2Mapping.statement .duty "电子认证服务提供者"
@@ -368,8 +371,9 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 27 条全文，申请信息缺陷路径见 signerRule。")
 
 @[legal_model] def art27Mapping : LegalModel.EnumerationMapping art27Clause :=
-  art27Clause.mapSingle
+  art27Clause.mapSingleExplicit
     "电子签名人知悉电子签名制作数据已经失密或者可能已经失密未及时告知有关各方、并终止使用电子签名制作数据，未向电子认证服务提供者提供真实、完整和准确的信息，或者有其他过错，给电子签名依赖方、电子认证服务提供者造成损失的，承担赔偿责任"
+    [.art27SignerLiability]
 
 @[norm_projection] def art27Projection : LegalModel.EnumerationProjection art27Clause :=
   art27Mapping.statement .penalty "电子签名人"
@@ -386,8 +390,9 @@ theorem proof_changes_result (r : FactStatus) :
     (scopeNote := "对照第 28 条全文，实体判断见 providerRule。")
 
 @[legal_model] def art28Mapping : LegalModel.EnumerationMapping art28Clause :=
-  art28Clause.mapSingle
+  art28Clause.mapSingleExplicit
     "电子签名人或者电子签名依赖方因依据电子认证服务提供者提供的电子签名认证服务从事民事活动遭受损失，电子认证服务提供者不能证明自己无过错的，承担赔偿责任"
+    [.art28ProviderLiability]
 
 @[norm_projection] def art28Projection : LegalModel.EnumerationProjection art28Clause :=
   art28Mapping.statement .penalty "电子认证服务提供者"

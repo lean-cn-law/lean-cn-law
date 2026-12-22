@@ -226,8 +226,9 @@ example :
     (scopeNote := "对照第 142 条第 1 款全文，实体判断见 primaFacieDelivery。")
 
 @[legal_model] def art142p1Mapping : LegalModel.EnumerationMapping art142p1Clause :=
-  art142p1Clause.mapSingle
+  art142p1Clause.mapSingleExplicit
     "旅客或者收货人收受托运行李或者货物而未提出异议，为托运行李或者货物已经完好交付并与运输凭证相符的初步证据"
+    [.art142p1PrimaFacie]
 
 @[norm_projection] def art142p1Projection : LegalModel.EnumerationProjection art142p1Clause :=
   art142p1Mapping.statement .composition "旅客或者收货人"
@@ -243,8 +244,9 @@ example :
     [.art142p2DiscoveryDuty]
 
 @[legal_model] def art142p2DiscoveryMapping : LegalModel.EnumerationMapping art142p2DiscoveryClause :=
-  art142p2DiscoveryClause.mapSingle
+  art142p2DiscoveryClause.mapSingleExplicit
     "托运行李或者货物发生损失的，旅客或者收货人应当在发现损失后向承运人提出异议"
+    [.art142p2DiscoveryDuty]
 
 @[norm_projection] def art142p2DiscoveryProjection : LegalModel.EnumerationProjection art142p2DiscoveryClause :=
   art142p2DiscoveryMapping.statement .duty "旅客或者收货人"
@@ -347,7 +349,7 @@ theorem art142p2_objection_decode_pinned :
     (scopeNote := "对照第 142 条第 3 款全文，实体判断见 compliant。")
 
 @[legal_model] def art142p3Mapping : LegalModel.EnumerationMapping art142p3Clause :=
-  art142p3Clause.mapSingle "任何异议均应当在前款规定的期间内以书面形式提出"
+  art142p3Clause.mapSingleExplicit "任何异议均应当在前款规定的期间内以书面形式提出" [.art142p3Written]
 
 @[norm_projection] def art142p3Projection : LegalModel.EnumerationProjection art142p3Clause :=
   art142p3Mapping.statement .procedure "旅客或者收货人"
@@ -360,8 +362,9 @@ theorem art142p2_objection_decode_pinned :
     (scopeNote := "对照第 142 条第 4 款全文，实体判断见 claimBar。")
 
 @[legal_model] def art142p4Mapping : LegalModel.EnumerationMapping art142p4Clause :=
-  art142p4Clause.mapSingle
+  art142p4Clause.mapSingleExplicit
     "除承运人有欺诈行为外，旅客或者收货人未在本条第二款规定的期间内提出异议的，不能向承运人提出索赔诉讼"
+    [.art142p4ClaimBar]
 
 @[norm_projection] def art142p4Projection : LegalModel.EnumerationProjection art142p4Clause :=
   art142p4Mapping.statement .effect "旅客或者收货人"
@@ -377,8 +380,9 @@ theorem art142p2_objection_decode_pinned :
     (scopeNote := "对照第 148 条全文，实体判断见 recipient。")
 
 @[legal_model] def art148Mapping : LegalModel.EnumerationMapping art148Clause :=
-  art148Clause.mapSingle
+  art148Clause.mapSingleExplicit
     "依照本章规定提出的异议或者发出的指示，无论是向缔约承运人还是向实际承运人提出或者发出的，具有同等效力；但是，本法第一百二十三条规定的指示，仅在向缔约承运人发出时有效"
+    [.art148Equivalent]
 
 @[norm_projection] def art148Projection : LegalModel.EnumerationProjection art148Clause :=
   art148Mapping.statement .other "异议或指示"

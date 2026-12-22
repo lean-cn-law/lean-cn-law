@@ -418,6 +418,14 @@ example :
     ("选定的仲裁机构", .selectedInstitution)
   ]
 
+theorem art27p2ContentsMapping_decode_pinned :
+    art27p2ContentsMapping.decode "仲裁协议应当具有下列内容" = some [.intro] ∧
+    art27p2ContentsMapping.decode "请求仲裁的意思表示" = some [.intentToArbitrate] ∧
+    art27p2ContentsMapping.decode "仲裁事项" = some [.matters] ∧
+    art27p2ContentsMapping.decode "选定的仲裁机构" = some [.selectedInstitution] := by
+  decide
+
+
 @[norm_projection] def art27p2ContentsProjection : LegalModel.EnumerationProjection art27p2Contents :=
   art27p2ContentsMapping.statement .duty "仲裁协议"
     (decode := fun text =>
@@ -495,8 +503,9 @@ example :
     (scopeNote := "对照第 27 条第 1 款全文，实体判断见 written。")
 
 @[legal_model] def art27p1Mapping : LegalModel.EnumerationMapping art27p1Clause :=
-  art27p1Clause.mapSingle
+  art27p1Clause.mapSingleExplicit
     "仲裁协议包括合同中订立的仲裁条款和以其他书面方式在纠纷发生前或者纠纷发生后达成的请求仲裁的协议"
+    [.art27p1Written]
 
 @[norm_projection] def art27p1Projection : LegalModel.EnumerationProjection art27p1Clause :=
   art27p1Mapping.statement .composition "仲裁协议"
@@ -508,8 +517,9 @@ example :
     (scopeNote := "对照第 27 条第 3 款全文，实体判断见 deemed。")
 
 @[legal_model] def art27p3Mapping : LegalModel.EnumerationMapping art27p3Clause :=
-  art27p3Clause.mapSingle
+  art27p3Clause.mapSingleExplicit
     "一方当事人在申请仲裁时主张有仲裁协议，另一方当事人在首次开庭前不予否认的，经仲裁庭提示并记录，视为当事人之间存在仲裁协议"
+    [.art27p3Deemed]
 
 @[norm_projection] def art27p3Projection : LegalModel.EnumerationProjection art27p3Clause :=
   art27p3Mapping.statement .composition "当事人"
@@ -529,7 +539,7 @@ example :
     (scopeNote := "对照第 72 条全文，实体判断见 applicationEnd 与 withinPeriod。")
 
 @[legal_model] def art72Mapping : LegalModel.EnumerationMapping art72Clause :=
-  art72Clause.mapSingle "当事人申请撤销裁决的，应当自收到裁决书之日起三个月内提出"
+  art72Clause.mapSingleExplicit "当事人申请撤销裁决的，应当自收到裁决书之日起三个月内提出" [.art72Deadline]
 
 @[norm_projection] def art72Projection : LegalModel.EnumerationProjection art72Clause :=
   art72Mapping.statement .procedure "当事人"
@@ -546,7 +556,7 @@ example :
     [.art81p1Agreement]
 
 @[legal_model] def art81p1AgreementMapping : LegalModel.EnumerationMapping art81p1AgreementClause :=
-  art81p1AgreementClause.mapSingle "当事人可以书面约定仲裁地"
+  art81p1AgreementClause.mapSingleExplicit "当事人可以书面约定仲裁地" [.art81p1Agreement]
 
 @[norm_projection] def art81p1AgreementProjection : LegalModel.EnumerationProjection art81p1AgreementClause :=
   art81p1AgreementMapping.statement .permission "当事人"
@@ -561,8 +571,9 @@ example :
     [.art81p1GoverningLaw]
 
 @[legal_model] def art81p1GoverningLawMapping : LegalModel.EnumerationMapping art81p1GoverningLawClause :=
-  art81p1GoverningLawClause.mapSingle
+  art81p1GoverningLawClause.mapSingleExplicit
     "除当事人对仲裁程序的适用法另有约定外，以仲裁地作为仲裁程序的适用法及司法管辖法院的确定依据"
+    [.art81p1GoverningLaw]
 
 @[legal_model] def art81p1AwardPlaceClause : LegalModel (List ForeignReviewNormClause) :=
   LegalModel.literal
@@ -572,7 +583,7 @@ example :
     [.art81p1DeemedAwardPlace]
 
 @[legal_model] def art81p1AwardPlaceMapping : LegalModel.EnumerationMapping art81p1AwardPlaceClause :=
-  art81p1AwardPlaceClause.mapSingle "仲裁裁决视为在仲裁地作出"
+  art81p1AwardPlaceClause.mapSingleExplicit "仲裁裁决视为在仲裁地作出" [.art81p1DeemedAwardPlace]
 
 @[legal_model] def art81p2Clause : LegalModel (List ForeignReviewNormClause) :=
   seatFallback.withExpected [.art81p2Fallback]
@@ -580,8 +591,9 @@ example :
     (scopeNote := "对照第 81 条第 2 款全文，实体判断见 seatFallback。")
 
 @[legal_model] def art81p2Mapping : LegalModel.EnumerationMapping art81p2Clause :=
-  art81p2Clause.mapSingle
+  art81p2Clause.mapSingleExplicit
     "当事人对仲裁地没有约定或者约定不明确的，根据当事人约定的仲裁规则确定仲裁地；仲裁规则没有规定的，由仲裁庭根据案件情况，按照便利争议解决的原则确定仲裁地"
+    [.art81p2Fallback]
 
 @[norm_projection] def art81p2Projection : LegalModel.EnumerationProjection art81p2Clause :=
   art81p2Mapping.statement .procedure "仲裁庭"
@@ -621,6 +633,14 @@ example :
      .art82p1FilingRef)
   ]
 
+theorem art82p1OptionsMapping_decode_pinned :
+    art82p1OptionsMapping.decode "涉外海事纠纷或者在经国务院批准设立的自由贸易试验区、海南自由贸易港以及国家规定的其他区域内设立登记的企业之间发生的涉外纠纷，当事人书面约定仲裁的，可以选择由仲裁机构进行" = some [.art82p1InstitutionOption] ∧
+    art82p1OptionsMapping.decode "也可以选择以中华人民共和国为仲裁地，由符合本法规定条件的人员组成仲裁庭按照约定的仲裁规则进行" = some [.art82p1AdHocOption] ∧
+    art82p1OptionsMapping.decode "该仲裁庭应当在组庭后三个工作日内将当事人名称、仲裁地、仲裁庭的组成情况、仲裁规则向仲裁协会备案" = some [.art82p1FilingRef] := by
+  simp [art82p1OptionsMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms,
+    LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art82p1OptionsProjection : LegalModel.EnumerationProjection art82p1OptionsClause :=
   art82p1OptionsMapping.statement .permission "当事人"
     (decode := fun text =>
@@ -639,8 +659,9 @@ example :
     (scopeNote := "对照第 82 条第 1 款第二条记录，实体判断见 filingEnd 与 filing。")
 
 @[legal_model] def art82p1FilingMapping : LegalModel.EnumerationMapping art82p1FilingClause :=
-  art82p1FilingClause.mapSingle
+  art82p1FilingClause.mapSingleExplicit
     "该仲裁庭应当在组庭后三个工作日内将当事人名称、仲裁地、仲裁庭的组成情况、仲裁规则向仲裁协会备案"
+    [.art82p1Filing]
 
 @[norm_projection] def art82p1FilingProjection : LegalModel.EnumerationProjection art82p1FilingClause :=
   art82p1FilingMapping.statement .duty "仲裁庭"
@@ -655,8 +676,9 @@ example :
     (scopeNote := "对照第 82 条第 2 款首条记录（覆盖全款引文），实体判断见 interimMeasuresSubmission。")
 
 @[legal_model] def art82p2SubmitMapping : LegalModel.EnumerationMapping art82p2SubmitClause :=
-  art82p2SubmitClause.mapSingle
+  art82p2SubmitClause.mapSingleExplicit
     "当事人申请财产保全、证据保全、请求责令另一方当事人作出一定行为或者禁止其作出一定行为的，仲裁庭应当依法将当事人的申请提交人民法院，人民法院应当依法及时处理"
+    [.art82p2Submit]
 
 @[norm_projection] def art82p2SubmitProjection : LegalModel.EnumerationProjection art82p2SubmitClause :=
   art82p2SubmitMapping.statement .duty "仲裁庭"
@@ -672,7 +694,7 @@ example :
     [.art82p2CourtProcess]
 
 @[legal_model] def art82p2CourtMapping : LegalModel.EnumerationMapping art82p2CourtClause :=
-  art82p2CourtClause.mapSingle "人民法院应当依法及时处理"
+  art82p2CourtClause.mapSingleExplicit "人民法院应当依法及时处理" [.art82p2CourtProcess]
 
 @[norm_projection] def art82p2CourtProjection : LegalModel.EnumerationProjection art82p2CourtClause :=
   art82p2CourtMapping.statement .duty "人民法院"
@@ -685,8 +707,9 @@ example :
     (scopeNote := "对照第 83 条第 1 款统领句，四项明细见 art83p1GroundsMapping。")
 
 @[legal_model] def art83p1IntroMapping : LegalModel.EnumerationMapping art83p1IntroClause :=
-  art83p1IntroClause.mapSingle
+  art83p1IntroClause.mapSingleExplicit
     "当事人提出证据证明涉外仲裁裁决有下列情形之一的，经人民法院组成合议庭审查核实，裁定撤销"
+    [.art83p1Intro]
 
 @[norm_projection] def art83p1IntroProjection : LegalModel.EnumerationProjection art83p1IntroClause :=
   art83p1IntroMapping.statement .procedure "人民法院"
@@ -700,7 +723,7 @@ example :
     (scopeNote := "对照第 83 条第 2 款全文，实体判断见 annul。")
 
 @[legal_model] def art83p2Mapping : LegalModel.EnumerationMapping art83p2Clause :=
-  art83p2Clause.mapSingle "人民法院认定该裁决违背公共利益的，应当裁定撤销"
+  art83p2Clause.mapSingleExplicit "人民法院认定该裁决违背公共利益的，应当裁定撤销" [.art83p2PublicInterest]
 
 @[norm_projection] def art83p2Projection : LegalModel.EnumerationProjection art83p2Clause :=
   art83p2Mapping.statement .procedure "人民法院"
@@ -713,8 +736,9 @@ example :
     (scopeNote := "对照第 84 条第 1 款全文，实体判断见 refuse。")
 
 @[legal_model] def art84p1Mapping : LegalModel.EnumerationMapping art84p1Clause :=
-  art84p1Clause.mapSingle
+  art84p1Clause.mapSingleExplicit
     "被申请人提出证据证明涉外仲裁裁决有本法第八十三条第一款规定的情形之一的，经人民法院组成合议庭审查核实，裁定不予执行"
+    [.art84p1Refuse]
 
 @[norm_projection] def art84p1Projection : LegalModel.EnumerationProjection art84p1Clause :=
   art84p1Mapping.statement .procedure "人民法院"
@@ -730,7 +754,7 @@ example :
     [.art84p2PublicInterest]
 
 @[legal_model] def art84p2Mapping : LegalModel.EnumerationMapping art84p2Clause :=
-  art84p2Clause.mapSingle "人民法院认定执行该裁决违背公共利益的，应当裁定不予执行"
+  art84p2Clause.mapSingleExplicit "人民法院认定执行该裁决违背公共利益的，应当裁定不予执行" [.art84p2PublicInterest]
 
 @[norm_projection] def art84p2Projection : LegalModel.EnumerationProjection art84p2Clause :=
   art84p2Mapping.statement .procedure "人民法院"

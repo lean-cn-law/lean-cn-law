@@ -520,8 +520,9 @@ example :
     (scopeNote := "对照第 128 条全文，实体判断见 injury。")
 
 @[legal_model] def art128Mapping : LegalModel.EnumerationMapping art128Clause :=
-  art128Clause.mapSingle
+  art128Clause.mapSingleExplicit
     "因发生在民用航空器上或者在旅客上、下民用航空器过程中的事故，造成旅客人身伤亡的，承运人应当承担责任；但是，旅客的人身伤亡完全是由于旅客本人的健康状况造成的，承运人不承担责任"
+    [.art128Injury]
 
 @[norm_projection] def art128Projection : LegalModel.EnumerationProjection art128Clause :=
   art128Mapping.statement .duty "承运人"
@@ -536,8 +537,9 @@ example :
     (scopeNote := "对照第 129 条第 1 款全文，实体判断见 baggage。")
 
 @[legal_model] def art129p1Mapping : LegalModel.EnumerationMapping art129p1Clause :=
-  art129p1Clause.mapSingle
+  art129p1Clause.mapSingleExplicit
     "因发生在民用航空器上或者在旅客上、下民用航空器过程中的事件，造成旅客非托运行李（包括个人物件）毁灭、遗失或者损坏的，承运人应当对因其过错或者其受雇人、代理人过错造成的损失承担责任"
+    [.art129p1Unchecked]
 
 @[norm_projection] def art129p1Projection : LegalModel.EnumerationProjection art129p1Clause :=
   art129p1Mapping.statement .duty "承运人"
@@ -554,8 +556,9 @@ example :
     [.art129p2Checked]
 
 @[legal_model] def art129p2Mapping : LegalModel.EnumerationMapping art129p2Clause :=
-  art129p2Clause.mapSingle
+  art129p2Clause.mapSingleExplicit
     "因发生在航空运输期间的事件，造成旅客的托运行李毁灭、遗失或者损坏的，承运人应当承担责任"
+    [.art129p2Checked]
 
 @[norm_projection] def art129p2Projection : LegalModel.EnumerationProjection art129p2Clause :=
   art129p2Mapping.statement .duty "承运人"
@@ -572,8 +575,9 @@ example :
     [.art129p3Inherent]
 
 @[legal_model] def art129p3Mapping : LegalModel.EnumerationMapping art129p3Clause :=
-  art129p3Clause.mapSingle
+  art129p3Clause.mapSingleExplicit
     "旅客行李的毁灭、遗失或者损坏是由于行李本身的自然属性、质量或者缺陷造成的，承运人在此范围内不承担责任"
+    [.art129p3Inherent]
 
 @[norm_projection] def art129p3Projection : LegalModel.EnumerationProjection art129p3Clause :=
   art129p3Mapping.statement .exemption "承运人"
@@ -591,7 +595,7 @@ example :
     [.art129p4Def]
 
 @[legal_model] def art129p4Mapping : LegalModel.EnumerationMapping art129p4Clause :=
-  art129p4Clause.mapSingle "本法所称行李，包括托运行李和非托运行李"
+  art129p4Clause.mapSingleExplicit "本法所称行李，包括托运行李和非托运行李" [.art129p4Def]
 
 @[norm_projection] def art129p4Projection : LegalModel.EnumerationProjection art129p4Clause :=
   art129p4Mapping.statement .composition "本法"
@@ -608,8 +612,9 @@ example :
     [.art130p1Period]
 
 @[legal_model] def art130p1Mapping : LegalModel.EnumerationMapping art130p1Clause :=
-  art130p1Clause.mapSingle
+  art130p1Clause.mapSingleExplicit
     "本法所称航空运输期间，是指在机场内、民用航空器上或者机场外降落的任何地点，托运行李、货物处于承运人掌管之下的全部期间"
+    [.art130p1Period]
 
 @[norm_projection] def art130p1Projection : LegalModel.EnumerationProjection art130p1Clause :=
   art130p1Mapping.statement .composition "本法"
@@ -624,8 +629,9 @@ example :
     (scopeNote := "对照第 130 条第 2 款全文，实体判断见 carriage。")
 
 @[legal_model] def art130p2Mapping : LegalModel.EnumerationMapping art130p2Clause :=
-  art130p2Clause.mapSingle
+  art130p2Clause.mapSingleExplicit
     "航空运输期间不包括机场外的任何陆路运输、海上运输、内河运输过程；但是，此种陆路运输、海上运输、内河运输是为了履行航空运输合同而装载、交付或者转运，在没有相反证据的情况下，所发生的损失视为在航空运输期间发生的损失。承运人未经托运人同意，以其他运输方式代替合同约定采用航空方式的全部或者部分运输的，前述以其他方式履行的运输视为在航空运输期间"
+    [.art130p2SurfaceSub]
 
 @[norm_projection] def art130p2Projection : LegalModel.EnumerationProjection art130p2Clause :=
   art130p2Mapping.statement .composition "本法"
@@ -645,8 +651,9 @@ example :
     (scopeNote := "对照第 131 条统领句，四项原因明细见 art131CausesMapping。")
 
 @[legal_model] def art131IntroMapping : LegalModel.EnumerationMapping art131IntroClause :=
-  art131IntroClause.mapSingle
+  art131IntroClause.mapSingleExplicit
     "因发生在航空运输期间的事件，造成货物毁灭、遗失或者损坏的，承运人应当承担责任；但是，承运人证明货物的毁灭、遗失或者损坏完全是由于下列原因之一造成的，不承担责任"
+    [.art131Intro]
 
 @[norm_projection] def art131IntroProjection : LegalModel.EnumerationProjection art131IntroClause :=
   art131IntroMapping.statement .duty "承运人"
@@ -666,8 +673,9 @@ example :
     (scopeNote := "对照第 132 条全文，实体判断见 delay。")
 
 @[legal_model] def art132Mapping : LegalModel.EnumerationMapping art132Clause :=
-  art132Clause.mapSingle
+  art132Clause.mapSingleExplicit
     "旅客、行李或者货物在航空运输中因延误造成的损失，承运人应当承担责任；但是，承运人证明本人或者其受雇人、代理人为了避免损失的发生，已经采取一切合理措施或者不可能采取此种措施的，不承担责任"
+    [.art132Delay]
 
 @[norm_projection] def art132Projection : LegalModel.EnumerationProjection art132Clause :=
   art132Mapping.statement .duty "承运人"
@@ -685,8 +693,9 @@ example :
     [.art133p1Claimant]
 
 @[legal_model] def art133p1ClaimantMapping : LegalModel.EnumerationMapping art133p1ClaimantClause :=
-  art133p1ClaimantClause.mapSingle
+  art133p1ClaimantClause.mapSingleExplicit
     "在旅客、行李运输中，经承运人证明，损失是由索赔人或者代行权利人的过错造成或者促成的，应当根据造成或者促成此种损失的过错的程度，相应免除或者减轻承运人的责任"
+    [.art133p1Claimant]
 
 @[norm_projection] def art133p1ClaimantProjection : LegalModel.EnumerationProjection art133p1ClaimantClause :=
   art133p1ClaimantMapping.statement .exemption "承运人"
@@ -704,8 +713,9 @@ example :
     [.art133p1OtherInjury]
 
 @[legal_model] def art133p1OtherMapping : LegalModel.EnumerationMapping art133p1OtherClause :=
-  art133p1OtherClause.mapSingle
+  art133p1OtherClause.mapSingleExplicit
     "旅客以外的其他人就旅客人身伤亡提出赔偿请求时，经承运人证明，人身伤亡是旅客本人的过错造成或者促成的，同样应当根据造成或者促成此种损失的过错的程度，相应免除或者减轻承运人的责任"
+    [.art133p1OtherInjury]
 
 @[norm_projection] def art133p1OtherProjection : LegalModel.EnumerationProjection art133p1OtherClause :=
   art133p1OtherMapping.statement .exemption "承运人"
@@ -727,8 +737,9 @@ example :
     [.art133p2Cargo]
 
 @[legal_model] def art133p2Mapping : LegalModel.EnumerationMapping art133p2Clause :=
-  art133p2Clause.mapSingle
+  art133p2Clause.mapSingleExplicit
     "在货物运输中，经承运人证明，损失是由索赔人或者代行权利人的过错造成或者促成的，应当根据造成或者促成此种损失的过错的程度，相应免除或者减轻承运人的责任"
+    [.art133p2Cargo]
 
 @[norm_projection] def art133p2Projection : LegalModel.EnumerationProjection art133p2Clause :=
   art133p2Mapping.statement .exemption "承运人"
@@ -746,8 +757,9 @@ example :
     [.art134p1Limit]
 
 @[legal_model] def art134p1Mapping : LegalModel.EnumerationMapping art134p1Clause :=
-  art134p1Clause.mapSingle
+  art134p1Clause.mapSingleExplicit
     "对于依据本法第一百二十八条规定所产生的赔偿责任，按照造成损害的事故发生时我国参加的相关国际民用航空公约规定的赔偿责任限额确定"
+    [.art134p1Limit]
 
 @[norm_projection] def art134p1Projection : LegalModel.EnumerationProjection art134p1Clause :=
   art134p1Mapping.statement .procedure "承运人"
@@ -764,8 +776,9 @@ example :
     (scopeNote := "对照第 134 条第 2 款统领句，实体判断见 tiers。")
 
 @[legal_model] def art134p2IntroMapping : LegalModel.EnumerationMapping art134p2IntroClause :=
-  art134p2IntroClause.mapSingle
+  art134p2IntroClause.mapSingleExplicit
     "对于超过前款规定的赔偿责任限额的损害，承运人证明有下列情形之一的，不承担赔偿责任"
+    [.art134p2Intro]
 
 @[norm_projection] def art134p2IntroProjection : LegalModel.EnumerationProjection art134p2IntroClause :=
   art134p2IntroMapping.statement .exemption "承运人"
@@ -783,7 +796,7 @@ example :
     [.art134p2Item1]
 
 @[legal_model] def art134p2Item1Mapping : LegalModel.EnumerationMapping art134p2Item1Clause :=
-  art134p2Item1Clause.mapSingle "损失不是由于承运人或者其受雇人、代理人的过错造成"
+  art134p2Item1Clause.mapSingleExplicit "损失不是由于承运人或者其受雇人、代理人的过错造成" [.art134p2Item1]
 
 @[norm_projection] def art134p2Item1Projection : LegalModel.EnumerationProjection art134p2Item1Clause :=
   art134p2Item1Mapping.statement .exemption "承运人"
@@ -801,7 +814,7 @@ example :
     [.art134p2Item2]
 
 @[legal_model] def art134p2Item2Mapping : LegalModel.EnumerationMapping art134p2Item2Clause :=
-  art134p2Item2Clause.mapSingle "损失完全是由第三人的过错造成"
+  art134p2Item2Clause.mapSingleExplicit "损失完全是由第三人的过错造成" [.art134p2Item2]
 
 @[norm_projection] def art134p2Item2Projection : LegalModel.EnumerationProjection art134p2Item2Clause :=
   art134p2Item2Mapping.statement .exemption "承运人"
@@ -816,8 +829,9 @@ example :
     (scopeNote := "对照第 135 条全文，实体判断见 ordinary。")
 
 @[legal_model] def art135Mapping : LegalModel.EnumerationMapping art135Clause :=
-  art135Clause.mapSingle
+  art135Clause.mapSingleExplicit
     "在航空运输中，行李、货物毁灭、遗失、损坏，或者旅客、行李和货物延误所造成的损失，承运人的赔偿责任，以造成损害的事件或者延误发生时我国参加的相关国际民用航空公约规定的赔偿责任限额为限"
+    [.art135OrdinaryLimit]
 
 @[norm_projection] def art135Projection : LegalModel.EnumerationProjection art135Clause :=
   art135Mapping.statement .procedure "承运人"
@@ -834,8 +848,9 @@ example :
     (scopeNote := "对照第 137 条第 1 款全文，实体判断见 declaration。")
 
 @[legal_model] def art137p1Mapping : LegalModel.EnumerationMapping art137p1Clause :=
-  art137p1Clause.mapSingle
+  art137p1Clause.mapSingleExplicit
     "旅客或者托运人在交运托运行李或者货物时，特别声明在目的地点交付时的利益，并在必要时支付附加费的，除承运人证明旅客或者托运人声明的金额高于托运行李或者货物在目的地点交付时的实际利益外，承运人应当在声明金额范围内承担责任"
+    [.art137p1Declaration]
 
 @[norm_projection] def art137p1Projection : LegalModel.EnumerationProjection art137p1Clause :=
   art137p1Mapping.statement .duty "承运人"
@@ -855,8 +870,9 @@ example :
     [.art137p2BaseWeight]
 
 @[legal_model] def art137p2BaseMapping : LegalModel.EnumerationMapping art137p2BaseClause :=
-  art137p2BaseClause.mapSingle
+  art137p2BaseClause.mapSingleExplicit
     "托运行李或者货物的一部分或者托运行李、货物中的任何物件毁灭、遗失、损坏或者延误的，用以确定承运人赔偿责任限额的重量，仅为该一包件或者数包件的总重量"
+    [.art137p2BaseWeight]
 
 @[norm_projection] def art137p2BaseProjection : LegalModel.EnumerationProjection art137p2BaseClause :=
   art137p2BaseMapping.statement .procedure "承运人"
@@ -874,8 +890,9 @@ example :
     [.art137p2AffectedWeight]
 
 @[legal_model] def art137p2AffectedMapping : LegalModel.EnumerationMapping art137p2AffectedClause :=
-  art137p2AffectedClause.mapSingle
+  art137p2AffectedClause.mapSingleExplicit
     "但是，因托运行李或者货物的一部分或者托运行李、货物中的任何物件的毁灭、遗失、损坏或者延误，影响同一份行李票或者同一份航空货运单所列其他包件的价值的，确定承运人的赔偿责任限额时，此种包件的总重量也应当考虑在内"
+    [.art137p2AffectedWeight]
 
 @[norm_projection] def art137p2AffectedProjection : LegalModel.EnumerationProjection art137p2AffectedClause :=
   art137p2AffectedMapping.statement .procedure "承运人"
@@ -890,8 +907,9 @@ example :
     (scopeNote := "对照第 138 条全文，实体判断见 severance。")
 
 @[legal_model] def art138Mapping : LegalModel.EnumerationMapping art138Clause :=
-  art138Clause.mapSingle
+  art138Clause.mapSingleExplicit
     "任何旨在免除本法规定的承运人责任或者降低本法规定的赔偿责任限额的条款，均属无效；但是，此种条款的无效，不影响整个航空运输合同的效力"
+    [.art138Severance]
 
 @[norm_projection] def art138Projection : LegalModel.EnumerationProjection art138Clause :=
   art138Mapping.statement .effect
@@ -907,8 +925,9 @@ example :
     (scopeNote := "对照第 140 条第 1 款全文，实体判断见 misconduct 与 forfeiture。")
 
 @[legal_model] def art140p1Mapping : LegalModel.EnumerationMapping art140p1Clause :=
-  art140p1Clause.mapSingle
+  art140p1Clause.mapSingleExplicit
     "经证明，航空运输中的损失是由于承运人或者其受雇人、代理人的故意或者明知可能造成损失而轻率地作为或者不作为造成的，承运人无权援用本法有关旅客延误以及行李运输赔偿责任限制的规定"
+    [.art140p1Forfeiture]
 
 @[norm_projection] def art140p1Projection : LegalModel.EnumerationProjection art140p1Clause :=
   art140p1Mapping.statement .exemption "承运人"
@@ -923,8 +942,9 @@ example :
     (scopeNote := "对照第 140 条第 2 款全文，实体判断见 forfeiture。")
 
 @[legal_model] def art140p2Mapping : LegalModel.EnumerationMapping art140p2Clause :=
-  art140p2Clause.mapSingle
+  art140p2Clause.mapSingleExplicit
     "证明承运人的受雇人、代理人有此种作为或者不作为的，还应当证明该受雇人、代理人是在受雇、代理范围内行事"
+    [.art140p2StaffScope]
 
 @[norm_projection] def art140p2Projection : LegalModel.EnumerationProjection art140p2Clause :=
   art140p2Mapping.statement .procedure "承运人"
@@ -939,8 +959,9 @@ example :
     (scopeNote := "对照第 143 条全文，实体判断见 expiry 与 timely。")
 
 @[legal_model] def art143Mapping : LegalModel.EnumerationMapping art143Clause :=
-  art143Clause.mapSingle
+  art143Clause.mapSingleExplicit
     "航空运输的诉讼时效期间为二年，自民用航空器到达目的地点、应当到达目的地点或者运输终止之日起计算"
+    [.art143Limitation]
 
 @[norm_projection] def art143Projection : LegalModel.EnumerationProjection art143Clause :=
   art143Mapping.statement .procedure "航空运输的诉讼当事人"

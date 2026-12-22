@@ -418,8 +418,9 @@ example :
     (scopeNote := "对照第 35 条第 1 款全文，实体判断见 lowPrice。")
 
 @[legal_model] def art35p1Mapping : LegalModel.EnumerationMapping art35p1Clause :=
-  art35p1Clause.mapSingle
+  art35p1Clause.mapSingleExplicit
     "旅行社不得以不合理的低价组织旅游活动，诱骗旅游者，并通过安排购物或者另行付费旅游项目获取回扣等不正当利益"
+    [.art35p1LowPrice]
 
 @[norm_projection] def art35p1Projection : LegalModel.EnumerationProjection art35p1Clause :=
   art35p1Mapping.statement .prohibition "旅行社"
@@ -434,8 +435,9 @@ example :
     [.art35p2ShoppingBan]
 
 @[legal_model] def art35p2Mapping : LegalModel.EnumerationMapping art35p2Clause :=
-  art35p2Clause.mapSingle
+  art35p2Clause.mapSingleExplicit
     "旅行社组织、接待旅游者，不得指定具体购物场所，不得安排另行付费旅游项目。但是，经双方协商一致或者旅游者要求，且不影响其他旅游者行程安排的除外"
+    [.art35p2ShoppingBan]
 
 @[norm_projection] def art35p2Projection : LegalModel.EnumerationProjection art35p2Clause :=
   art35p2Mapping.statement .prohibition "旅行社"
@@ -447,18 +449,35 @@ example :
 
 @[legal_model] def art35p3Clause : LegalModel (List ContractPerfNormClause) :=
   requestGround.withExpected [.art35p3RefundRight]
-    (conclusion := "第 35 条第 3 款：违反前两款的旅游者有权在行程结束后 30 日内要求退货垫付或退费。")
+    (conclusion := "第 35 条第 3 款：发生旅行社违反前两款规定的情形时，旅游者有权在旅游行程结束后 30 日内要求旅行社办理退货并先行垫付退货货款，或者退还另行付费旅游项目的费用。")
     (scopeNote := "对照第 35 条第 3 款全文，实体判断见 requestGround。")
 
 @[legal_model] def art35p3Mapping : LegalModel.EnumerationMapping art35p3Clause :=
-  art35p3Clause.mapSingle
+  art35p3Clause.mapSingleExplicit
     "发生违反前两款规定情形的，旅游者有权在旅游行程结束后三十日内，要求旅行社为其办理退货并先行垫付退货货款，或者退还另行付费旅游项目的费用"
+    [.art35p3RefundRight]
 
 @[norm_projection] def art35p3Projection : LegalModel.EnumerationProjection art35p3Clause :=
   art35p3Mapping.statement .right "旅游者"
     (decode := art35p3Mapping.decodeWrapped "发生违反前两款规定情形的，旅游者有权在旅游行程结束后三十日内，")
     (prerequisites := ["发生违反前两款规定情形"])
     (proceduralTiming := some "旅游行程结束后三十日内")
+
+/-- 第 35 条第 3 款边界检验：旅行社违反第 2 款时旅游者于行程结束次日即可主张退货垫付；
+正常购物且旅行社无前两款违反情形时，不单凭购物事实触发退货或退费请求前提。 -/
+theorem art35p3_agency_violation_and_normal_shopping_boundary
+    (lure project linked : FactStatus) (d : Nat) (hd : 0 < d) :
+    requestGround.expected .negated linked .established = some true ∧
+    shoppingRemedy .goods (requestGround.expected .negated linked .established)
+      (some ⟨d, d + 1, d + 30, none⟩) = .applies (remedyFor .goods) ∧
+    requestGround.expected (lowPrice.expected .negated lure .established project) linked .negated =
+      some false := by
+  refine ⟨by cases linked <;> rfl, ?_, ?_⟩
+  · have h : requestGround.expected .negated linked .established = some true := by
+      cases linked <;> rfl
+    rw [h]
+    exact shopping_before_last_day .goods _ hd (by simp) (by simp) (by simp)
+  · cases lure <;> cases project <;> cases linked <;> rfl
 
 @[legal_model] def art58p1IntroClause : LegalModel (List ContractPerfNormClause) :=
   LegalModel.literal
@@ -468,7 +487,7 @@ example :
     [.art58p1Intro]
 
 @[legal_model] def art58p1IntroMapping : LegalModel.EnumerationMapping art58p1IntroClause :=
-  art58p1IntroClause.mapSingle "包价旅游合同应当采用书面形式，包括下列内容"
+  art58p1IntroClause.mapSingleExplicit "包价旅游合同应当采用书面形式，包括下列内容" [.art58p1Intro]
 
 @[norm_projection] def art58p1IntroProjection : LegalModel.EnumerationProjection art58p1IntroClause :=
   art58p1IntroMapping.statement .duty "旅行社"
@@ -482,7 +501,7 @@ example :
     (scopeNote := "对照第 58 条第 2 款全文，实体判断见 explanation。")
 
 @[legal_model] def art58p2Mapping : LegalModel.EnumerationMapping art58p2Clause :=
-  art58p2Clause.mapSingle "订立包价旅游合同时，旅行社应当向旅游者详细说明前款第二项至第八项所载内容"
+  art58p2Clause.mapSingleExplicit "订立包价旅游合同时，旅行社应当向旅游者详细说明前款第二项至第八项所载内容" [.art58p2Explain]
 
 @[norm_projection] def art58p2Projection : LegalModel.EnumerationProjection art58p2Clause :=
   art58p2Mapping.statement .duty "旅行社"
@@ -498,7 +517,7 @@ example :
     [.art63p1Cancel]
 
 @[legal_model] def art63p1CancelMapping : LegalModel.EnumerationMapping art63p1CancelClause :=
-  art63p1CancelClause.mapSingle "旅行社招徕旅游者组团旅游，因未达到约定人数不能出团的，组团社可以解除合同"
+  art63p1CancelClause.mapSingleExplicit "旅行社招徕旅游者组团旅游，因未达到约定人数不能出团的，组团社可以解除合同" [.art63p1Cancel]
 
 @[norm_projection] def art63p1CancelProjection : LegalModel.EnumerationProjection art63p1CancelClause :=
   art63p1CancelMapping.statement .permission "组团社"
@@ -514,7 +533,7 @@ example :
     [.art63p1Notice]
 
 @[legal_model] def art63p1NoticeMapping : LegalModel.EnumerationMapping art63p1NoticeClause :=
-  art63p1NoticeClause.mapSingle "但是，境内旅游应当至少提前七日通知旅游者，出境旅游应当至少提前三十日通知旅游者"
+  art63p1NoticeClause.mapSingleExplicit "但是，境内旅游应当至少提前七日通知旅游者，出境旅游应当至少提前三十日通知旅游者" [.art63p1Notice]
 
 @[norm_projection] def art63p1NoticeProjection : LegalModel.EnumerationProjection art63p1NoticeClause :=
   art63p1NoticeMapping.statement .duty "组团社"
@@ -533,7 +552,7 @@ example :
     [.art63p2Delegate]
 
 @[legal_model] def art63p2DelegateMapping : LegalModel.EnumerationMapping art63p2DelegateClause :=
-  art63p2DelegateClause.mapSingle "因未达到约定人数不能出团的，组团社经征得旅游者书面同意，可以委托其他旅行社履行合同"
+  art63p2DelegateClause.mapSingleExplicit "因未达到约定人数不能出团的，组团社经征得旅游者书面同意，可以委托其他旅行社履行合同" [.art63p2Delegate]
 
 @[norm_projection] def art63p2DelegateProjection : LegalModel.EnumerationProjection art63p2DelegateClause :=
   art63p2DelegateMapping.statement .permission "组团社"
@@ -549,7 +568,7 @@ example :
     [.art63p2Liability]
 
 @[legal_model] def art63p2LiabMapping : LegalModel.EnumerationMapping art63p2LiabClause :=
-  art63p2LiabClause.mapSingle "组团社对旅游者承担责任，受委托的旅行社对组团社承担责任"
+  art63p2LiabClause.mapSingleExplicit "组团社对旅游者承担责任，受委托的旅行社对组团社承担责任" [.art63p2Liability]
 
 @[norm_projection] def art63p2LiabProjection : LegalModel.EnumerationProjection art63p2LiabClause :=
   art63p2LiabMapping.statement .duty "组团社"
@@ -564,7 +583,7 @@ example :
     [.art63p2TouristCancel]
 
 @[legal_model] def art63p2CancelMapping : LegalModel.EnumerationMapping art63p2CancelClause :=
-  art63p2CancelClause.mapSingle "旅游者不同意的，可以解除合同"
+  art63p2CancelClause.mapSingleExplicit "旅游者不同意的，可以解除合同" [.art63p2TouristCancel]
 
 @[norm_projection] def art63p2CancelProjection : LegalModel.EnumerationProjection art63p2CancelClause :=
   art63p2CancelMapping.statement .permission "旅游者"
@@ -577,7 +596,7 @@ example :
     (scopeNote := "对照第 63 条第 3 款全文，实体判断见 shortfallFullRefund。")
 
 @[legal_model] def art63p3Mapping : LegalModel.EnumerationMapping art63p3Clause :=
-  art63p3Clause.mapSingle "因未达到约定的成团人数解除合同的，组团社应当向旅游者退还已收取的全部费用"
+  art63p3Clause.mapSingleExplicit "因未达到约定的成团人数解除合同的，组团社应当向旅游者退还已收取的全部费用" [.art63p3FullRefund]
 
 @[norm_projection] def art63p3Projection : LegalModel.EnumerationProjection art63p3Clause :=
   art63p3Mapping.statement .duty "组团社"
@@ -591,7 +610,7 @@ example :
     (scopeNote := "对照第 69 条第 1 款首条记录（覆盖全款引文），实体判断见 performanceCompliance。")
 
 @[legal_model] def art69p1PerformMapping : LegalModel.EnumerationMapping art69p1PerformClause :=
-  art69p1PerformClause.mapSingle "旅行社应当按照包价旅游合同的约定履行义务，不得擅自变更旅游行程安排"
+  art69p1PerformClause.mapSingleExplicit "旅行社应当按照包价旅游合同的约定履行义务，不得擅自变更旅游行程安排" [.art69p1Perform]
 
 @[norm_projection] def art69p1PerformProjection : LegalModel.EnumerationProjection art69p1PerformClause :=
   art69p1PerformMapping.statement .duty "旅行社"
@@ -605,7 +624,7 @@ example :
     [.art69p1NoChange]
 
 @[legal_model] def art69p1NoChangeMapping : LegalModel.EnumerationMapping art69p1NoChangeClause :=
-  art69p1NoChangeClause.mapSingle "不得擅自变更旅游行程安排"
+  art69p1NoChangeClause.mapSingleExplicit "不得擅自变更旅游行程安排" [.art69p1NoChange]
 
 @[norm_projection] def art69p1NoChangeProjection : LegalModel.EnumerationProjection art69p1NoChangeClause :=
   art69p1NoChangeMapping.statement .prohibition "旅行社"
@@ -617,8 +636,9 @@ example :
     (scopeNote := "对照第 69 条第 2 款首句，实体判断见 reception。")
 
 @[legal_model] def art69p2MandateMapping : LegalModel.EnumerationMapping art69p2MandateClause :=
-  art69p2MandateClause.mapSingle
+  art69p2MandateClause.mapSingleExplicit
     "经旅游者同意，旅行社将包价旅游合同中的接待业务委托给其他具有相应资质的地接社履行的，应当与地接社订立书面委托合同，约定双方的权利和义务，向地接社提供与旅游者订立的包价旅游合同的副本，并向地接社支付不低于接待和服务成本的费用"
+    [.art69p2Mandate]
 
 @[norm_projection] def art69p2MandateProjection : LegalModel.EnumerationProjection art69p2MandateClause :=
   art69p2MandateMapping.statement .duty "旅行社"
@@ -635,7 +655,7 @@ example :
     [.art69p2LocalService]
 
 @[legal_model] def art69p2ServiceMapping : LegalModel.EnumerationMapping art69p2ServiceClause :=
-  art69p2ServiceClause.mapSingle "地接社应当按照包价旅游合同和委托合同提供服务"
+  art69p2ServiceClause.mapSingleExplicit "地接社应当按照包价旅游合同和委托合同提供服务" [.art69p2LocalService]
 
 @[norm_projection] def art69p2ServiceProjection : LegalModel.EnumerationProjection art69p2ServiceClause :=
   art69p2ServiceMapping.statement .duty "地接社"
@@ -651,8 +671,9 @@ example :
     [.art70p1Breach]
 
 @[legal_model] def art70p1BreachMapping : LegalModel.EnumerationMapping art70p1BreachClause :=
-  art70p1BreachClause.mapSingle
+  art70p1BreachClause.mapSingleExplicit
     "旅行社不履行包价旅游合同义务或者履行合同义务不符合约定的，应当依法承担继续履行、采取补救措施或者赔偿损失等违约责任；造成旅游者人身损害、财产损失的，应当依法承担赔偿责任"
+    [.art70p1Breach]
 
 @[norm_projection] def art70p1BreachProjection : LegalModel.EnumerationProjection art70p1BreachClause :=
   art70p1BreachMapping.statement .duty "旅行社"
@@ -670,8 +691,9 @@ example :
     [.art70p1Punitive]
 
 @[legal_model] def art70p1PunitiveMapping : LegalModel.EnumerationMapping art70p1PunitiveClause :=
-  art70p1PunitiveClause.mapSingle
+  art70p1PunitiveClause.mapSingleExplicit
     "旅行社具备履行条件，经旅游者要求仍拒绝履行合同，造成旅游者人身损害、滞留等严重后果的，旅游者还可以要求旅行社支付旅游费用一倍以上三倍以下的赔偿金"
+    [.art70p1Punitive]
 
 @[norm_projection] def art70p1PunitiveProjection : LegalModel.EnumerationProjection art70p1PunitiveClause :=
   art70p1PunitiveMapping.statement .right "旅游者"
@@ -689,8 +711,9 @@ example :
     [.art70p2OwnCause]
 
 @[legal_model] def art70p2Mapping : LegalModel.EnumerationMapping art70p2Clause :=
-  art70p2Clause.mapSingle
+  art70p2Clause.mapSingleExplicit
     "由于旅游者自身原因导致包价旅游合同不能履行或者不能按照约定履行，或者造成旅游者人身损害、财产损失的，旅行社不承担责任"
+    [.art70p2OwnCause]
 
 @[norm_projection] def art70p2Projection : LegalModel.EnumerationProjection art70p2Clause :=
   art70p2Mapping.statement .exemption "旅行社"
@@ -704,8 +727,9 @@ example :
     (scopeNote := "对照第 70 条第 3 款全文，实体判断见 selfActivity。")
 
 @[legal_model] def art70p3Mapping : LegalModel.EnumerationMapping art70p3Clause :=
-  art70p3Clause.mapSingle
+  art70p3Clause.mapSingleExplicit
     "在旅游者自行安排活动期间，旅行社未尽到安全提示、救助义务的，应当对旅游者的人身损害、财产损失承担相应责任"
+    [.art70p3SelfActivity]
 
 @[norm_projection] def art70p3Projection : LegalModel.EnumerationProjection art70p3Clause :=
   art70p3Mapping.statement .duty "旅行社"
@@ -723,7 +747,7 @@ example :
     [.art71p1OrganizerLiable]
 
 @[legal_model] def art71p1LiableMapping : LegalModel.EnumerationMapping art71p1LiableClause :=
-  art71p1LiableClause.mapSingle "由于地接社、履行辅助人的原因导致违约的，由组团社承担责任"
+  art71p1LiableClause.mapSingleExplicit "由于地接社、履行辅助人的原因导致违约的，由组团社承担责任" [.art71p1OrganizerLiable]
 
 @[norm_projection] def art71p1LiableProjection : LegalModel.EnumerationProjection art71p1LiableClause :=
   art71p1LiableMapping.statement .duty "组团社"
@@ -738,7 +762,7 @@ example :
     [.art71p1Recourse]
 
 @[legal_model] def art71p1RecourseMapping : LegalModel.EnumerationMapping art71p1RecourseClause :=
-  art71p1RecourseClause.mapSingle "组团社承担责任后可以向地接社、履行辅助人追偿"
+  art71p1RecourseClause.mapSingleExplicit "组团社承担责任后可以向地接社、履行辅助人追偿" [.art71p1Recourse]
 
 @[norm_projection] def art71p1RecourseProjection : LegalModel.EnumerationProjection art71p1RecourseClause :=
   art71p1RecourseMapping.statement .right "组团社"
@@ -754,8 +778,9 @@ example :
     [.art71p2TouristChoice]
 
 @[legal_model] def art71p2ChoiceMapping : LegalModel.EnumerationMapping art71p2ChoiceClause :=
-  art71p2ChoiceClause.mapSingle
+  art71p2ChoiceClause.mapSingleExplicit
     "由于地接社、履行辅助人的原因造成旅游者人身损害、财产损失的，旅游者可以要求地接社、履行辅助人承担赔偿责任，也可以要求组团社承担赔偿责任"
+    [.art71p2TouristChoice]
 
 @[norm_projection] def art71p2ChoiceProjection : LegalModel.EnumerationProjection art71p2ChoiceClause :=
   art71p2ChoiceMapping.statement .right "旅游者"
@@ -771,7 +796,7 @@ example :
     [.art71p2Recourse]
 
 @[legal_model] def art71p2RecourseMapping : LegalModel.EnumerationMapping art71p2RecourseClause :=
-  art71p2RecourseClause.mapSingle "组团社承担责任后可以向地接社、履行辅助人追偿"
+  art71p2RecourseClause.mapSingleExplicit "组团社承担责任后可以向地接社、履行辅助人追偿" [.art71p2Recourse]
 
 @[norm_projection] def art71p2RecourseProjection : LegalModel.EnumerationProjection art71p2RecourseClause :=
   art71p2RecourseMapping.statement .right "组团社"
@@ -787,8 +812,9 @@ example :
     [.art71p2CarrierExempt]
 
 @[legal_model] def art71p2CarrierMapping : LegalModel.EnumerationMapping art71p2CarrierClause :=
-  art71p2CarrierClause.mapSingle
+  art71p2CarrierClause.mapSingleExplicit
     "但是，由于公共交通经营者的原因造成旅游者人身损害、财产损失的，由公共交通经营者依法承担赔偿责任，旅行社应当协助旅游者向公共交通经营者索赔"
+    [.art71p2CarrierExempt]
 
 @[norm_projection] def art71p2CarrierProjection : LegalModel.EnumerationProjection art71p2CarrierClause :=
   art71p2CarrierMapping.statement .exemption "旅行社"
@@ -804,7 +830,7 @@ example :
     [.art71p2CarrierAssist]
 
 @[legal_model] def art71p2AssistMapping : LegalModel.EnumerationMapping art71p2AssistClause :=
-  art71p2AssistClause.mapSingle "旅行社应当协助旅游者向公共交通经营者索赔"
+  art71p2AssistClause.mapSingleExplicit "旅行社应当协助旅游者向公共交通经营者索赔" [.art71p2CarrierAssist]
 
 @[norm_projection] def art71p2AssistProjection : LegalModel.EnumerationProjection art71p2AssistClause :=
   art71p2AssistMapping.statement .duty "旅行社"
