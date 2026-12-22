@@ -146,9 +146,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.articlesContiguousFrom_go_append
 #print axioms CnLaw.articlesStrictlyIncreasing_of_numbering_ok
 -- CnLaw.Kernel.Interpretation
-#print axioms CnLaw.Interpretation.NodeObservation.ApplicableDifferenceAt.disagreeOn
-#print axioms CnLaw.Interpretation.NodeObservation.DifferenceAt.comparison
-#print axioms CnLaw.Interpretation.NodeObservation.DifferenceAt.sameJudgmentHere
 #print axioms CnLaw.Interpretation.authority_activeOn_after_end_false
 #print axioms CnLaw.Interpretation.authority_activeOn_before_start_false
 #print axioms CnLaw.Interpretation.conclusionAt_requires_eligible
@@ -157,7 +154,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Interpretation.disjoint_domains_no_disagreement
 #print axioms CnLaw.Interpretation.eligible_branch_refutes_conclusionAt
 #print axioms CnLaw.Interpretation.inactive_source_not_eligible
-#print axioms CnLaw.Interpretation.liftKnownDifference
 #print axioms CnLaw.Interpretation.non_current_branch_isolated
 #print axioms CnLaw.Interpretation.not_disagree_of_equivalent
 #print axioms CnLaw.Interpretation.out_of_scope_branch_isolated
@@ -165,8 +161,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Interpretation.single_branch_failure_refutes_robustOn
 #print axioms CnLaw.Interpretation.superseded_not_in_current
 #print axioms CnLaw.Interpretation.unverified_not_in_current
--- CnLaw.Kernel.Interpretation.ParentTransport
-#print axioms CnLaw.Interpretation.NodeObservation.ComparisonEvidence.agrees
 -- CnLaw.Kernel.InterpretiveAuthority
 #print axioms CnLaw.InterpretiveAuthority.draft_carrier_not_authorized
 #print axioms CnLaw.InterpretiveAuthority.eligible_requires_basis_binding
@@ -177,16 +171,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.InterpretiveAuthority.unauthorized_has_no_binding
 #print axioms CnLaw.InterpretiveAuthority.wrong_document_number_not_authorized
 -- CnLaw.Kernel.LegalModel
-#print axioms CnLaw.LegalModel.TemporalFactRelation.asProperty_toRelation
 #print axioms CnLaw.LegalModel.supportedEdition_hasRule
--- CnLaw.Kernel.LegalModel.MediatedAction
-#print axioms CnLaw.LegalModel.MediatedAction.needsEvidence
-#print axioms CnLaw.LegalModel.MediatedAction.sameScope
--- CnLaw.Kernel.LegalModel.TemporalQuery
-#print axioms CnLaw.LegalModel.ClassificationEvidence.judgesObjectAt_unique
-#print axioms CnLaw.LegalModel.ObjectClassificationQuery.classifiesAt_of_selected
-#print axioms CnLaw.LegalModel.ObjectClassificationQuery.judgesDesignationAt_unique
-#print axioms CnLaw.LegalModel.ObjectClassificationQuery.refinement_unresolved_of_missing
 -- CnLaw.Kernel.Norm
 #print axioms CnLaw.Coverage.complete_of_readComplete
 #print axioms CnLaw.Coverage.exists_read_of_readComplete
@@ -203,9 +188,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.OfficeHolding.lookup_unique_sound
 #print axioms CnLaw.OfficeHolding.missing_record_is_undetermined
 #print axioms CnLaw.OfficeHolding.unconfirmed_holder_is_undetermined
--- CnLaw.Kernel.OfficeHolding.Temporal
-#print axioms CnLaw.OfficeHolding.Temporal.credential_of_confirmed_holder
-#print axioms CnLaw.OfficeHolding.Temporal.credential_of_conflict
 -- CnLaw.Kernel.Organization
 #print axioms CnLaw.Organization.FactStatus.all_eq_established_iff
 #print axioms CnLaw.Organization.FactStatus.all_eq_negated_iff
@@ -278,12 +260,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Organization.unanchored_territory_never_authorized
 #print axioms CnLaw.Organization.undetermined_facts_never_authorized
 #print axioms CnLaw.Organization.verifyBoundaryExceptionAt_sound
--- CnLaw.Kernel.QuantityCriteria
-#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_exact
-#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_mismatch
-#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_missing
-#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_qualitative
-#print axioms CnLaw.Semantics.ComparisonConditions.reportedQuantity_mismatched
 -- CnLaw.Kernel.RulePair
 #print axioms CnLaw.RulePair.blocked_has_no_effect
 #print axioms CnLaw.RulePair.conflict_iff
@@ -336,8 +312,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TimePeriod.combineDayClass_unknown_right
 -- CnLaw.Kernel.TemporalValidity
 #print axioms CnLaw.TemporalValidity.ProvisionWindow.not_inForce_cases
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_dateClock
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_sameLegalDay
 #print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_before_begins
 #print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_ended
 #print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_inForce_iff
@@ -25842,6 +25816,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.CorpusPosition.resolveAt_inForce_all_ancestors_inForce
 #print axioms CnLaw.CorpusPosition.security_section_heading_boundaries
 #print axioms CnLaw.CorpusPosition.security_section_headings_not_item_paths
+-- CnLaw.Semantics.Shared.QuantityCriteria
+#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_exact
+#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_mismatch
+#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_missing
+#print axioms CnLaw.Semantics.ComparisonConditions.assessQuantity_qualitative
+#print axioms CnLaw.Semantics.ComparisonConditions.reportedQuantity_mismatched
 -- CnLaw.Semantics.Shared.Relations
 #print axioms CnLaw.Semantics.Shared.Relations.mutual_established_iff
 -- CnLaw.Semantics.Shared.StatutoryAllocation
@@ -31341,7 +31321,3 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.NationalZ3Discoveries.wildlife_art55_ceiling_inversion_witness
 #print axioms CnLaw.Semantics.NationalZ3Discoveries.wildlife_art55_inversion_band
 #print axioms CnLaw.Semantics.NationalZ3Discoveries.wildlife_art55_patched_monotone
-
--- === CnLaw.Other ===
--- CnLaw.Syntax.Temporal
-#print axioms CnLaw.Syntax.treesAt_sound

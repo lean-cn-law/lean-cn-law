@@ -601,9 +601,12 @@ class ArticleDedupAndTestRoutingTests(unittest.TestCase):
                 "theorem boundary_neg : True := trivial\n",
             )
 
+            nested = "CnLaw/Semantics/Social/Demo/Tests/Boundary/RuleEvidence.lean"
+            _write_lf(root / nested, "-- @audit-tag boundary\ntheorem boundary_neg : True := trivial\n")
             flagged = article_dedup_index.find_evidence_only_semantics_modules(
                 root,
                 [
+                    nested,
                     "CnLaw/Semantics/Social/Demo/RuleEvidence.lean",
                     "CnLaw/Semantics/Social/Demo/OnlyTheorems.lean",
                     "CnLaw/Semantics/Social/Demo/Barrel.lean",

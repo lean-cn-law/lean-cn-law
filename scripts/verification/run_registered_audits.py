@@ -41,20 +41,30 @@ def registered_embedded_audits(*, root: Path = ROOT) -> list[Audit]:
     return audits
 
 
+def law_test_audit(path: Path, root: Path) -> Audit | None:
+    """Only a registered law test can be routed to the audit runner."""
+    if not is_semantics_test(path, root):
+        return None
+    with path.open(encoding="utf-8") as source:
+        header = source.readline().strip()
+    replay = header.startswith("-- @audit-replay ")
+    prefix = "-- @audit-replay " if replay else "-- @audit-tag "
+    if header.startswith(prefix) and (tag := header.removeprefix(prefix).strip()):
+        return Audit(path, tag, replay=replay)
+    return None
+
+
 def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audit]:
     audits = []
     for path in sorted((root / "CnLaw" / "Semantics").rglob("*.lean")):
         if not is_semantics_test(path, root):
             continue
-        with path.open(encoding="utf-8") as source:
-            header = source.readline().strip()
-        if header == "-- @audit-support":
+        if audit := law_test_audit(path, root):
+            audits.append(audit)
             continue
-        replay = header.startswith("-- @audit-replay ")
-        prefix = "-- @audit-replay " if replay else "-- @audit-tag "
-        if not header.startswith(prefix) or not header.removeprefix(prefix).strip():
-            raise ValueError(f"Missing audit registration: {path.relative_to(root)}")
-        audits.append(Audit(path, header.removeprefix(prefix).strip(), replay=replay))
+        with path.open(encoding="utf-8") as source:
+            if source.readline().strip() != "-- @audit-support":
+                raise ValueError(f"Missing audit registration: {path.relative_to(root)}")
 
     registry = root / "scripts/verification/audit_cases.json"
     if registry.is_file():

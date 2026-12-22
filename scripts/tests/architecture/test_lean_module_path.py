@@ -40,6 +40,37 @@ class NumberedModuleTests(unittest.TestCase):
             self.assertIn(f"import {module}", imports)
             self.assertIn(module, modules)
 
+    def test_live_modules_and_axioms_ignore_stale_snapshots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            chapter = root / "CnLaw/Semantics/ExampleLaw/1-Intro"
+            chapter.mkdir(parents=True)
+            article = chapter / "001-Identity.lean"
+            module = module_name_for_path(article.relative_to(root))
+            snapshots = {root / "CnLaw.lean": "-- pending sync",
+                         root / "CnLaw/AxiomAudit.lean": "import CnLaw"}
+            for path, body in snapshots.items():
+                path.write_text(body, encoding="utf8")
+            (root / "Main.lean").write_text("import CnLaw", encoding="utf8")
+            with patch.object(verify, "ROOT", root):
+                before = verify.project_lean_modules()
+                article.write_text("theorem liveProof : True := trivial", encoding="utf8")
+                for folder in ("Test", "Tests/Boundary"):
+                    fixture = chapter / folder / "Case.lean"
+                    fixture.parent.mkdir(parents=True)
+                    fixture.write_text("-- @audit-tag boundary", encoding="utf8")
+                modules = verify.project_lean_modules()
+                self.assertCountEqual(modules, [*before, module])
+                self.assertIn(f"import {module}", render_cnlaw_root(root).splitlines())
+                audit = verify.render_live_audit_source(
+                    modules, ["liveProof"], {article.relative_to(root).as_posix(): {"liveProof"}})
+                self.assertEqual(audit.splitlines(), [f"import {module}", "", "#print axioms liveProof"])
+                article.unlink()
+                self.assertEqual(verify.project_lean_modules(), before)
+                self.assertNotIn(f"import {module}", render_cnlaw_root(root))
+                for path, body in snapshots.items():
+                    self.assertEqual(path.read_text(encoding="utf8"), body)
+
     def test_noncanonical_and_instruction_like_paths_remain_rejected(self):
         for module in (
             "CnLaw.1-Intro.001-Identity",

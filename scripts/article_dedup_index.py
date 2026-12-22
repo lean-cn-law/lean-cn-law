@@ -38,6 +38,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from generated_hotspots import collect_topic_git_paths  # noqa: E402
+from verification.run_registered_audits import law_test_audit  # noqa: E402
 from sync_registry import strip_lean_comments_and_strings  # noqa: E402
 from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
@@ -509,7 +510,7 @@ def find_evidence_only_semantics_modules(
         if not (raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean")):
             continue
         target = root / raw_rel
-        if not target.is_file():
+        if not target.is_file() or law_test_audit(target, root) is not None:
             continue
         # Only flag newly added modules when base_sha confirms the file already existed on base.
         if _existed_in_base(root, base_sha, raw_rel):
@@ -538,7 +539,8 @@ def find_evidence_only_semantics_modules(
                 "is_zero_def": is_zero_def_theorem_only,
                 "message": (
                     f"{raw_rel}: newly added production module under CnLaw/Semantics/ ({reason_text}); "
-                    f"place boundary/negation tests under `{_SEMANTIC_TESTS_DIR}` (or keep proofs inside "
+                    f"keep existing legacy tests under `{_SEMANTIC_TESTS_DIR}`; place new boundary tests "
+                    "in the law’s Tests directory (or keep proofs inside "
                     "the primary model module) instead of creating standalone `*Evidence.lean` modules and mapping shards."
                 ),
             }
