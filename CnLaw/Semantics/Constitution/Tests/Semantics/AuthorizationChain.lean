@@ -1,7 +1,7 @@
 -- @audit-tag authorization
 import CnLaw.Kernel.Authorization
-import CnLaw.Kernel.OfficeHolding.Temporal
-import CnLaw.Kernel.Organization.ArchiveAt
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 
@@ -10,6 +10,7 @@ namespace CnLaw.AuthorizationChecks
 
 open CnLaw CnLaw.Authorization CnLaw.Organization CnLaw.Objects CnLaw.LawSource
 open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.PresidentialDomesticPowers
 open CnLaw.Semantics.Constitutional.Legislation.Promulgation CnLaw.Semantics.OrganizationAuthority
 
 private def person : ObjectId := ⟨"fixture-holder"⟩
@@ -20,7 +21,7 @@ private def pass : ObjectId → Bool → Nat → FactStatus :=
 
 private def applicable (_ : SourceText) (_ : Bool) : FactStatus := .established
 private def credential (_ : Bool) (_ : ObjectId)
-    (_ : CnLaw.OfficeHolding.OfficeId) : FactStatus := .established
+    (_ : ObjectId) : FactStatus := .established
 
 /-- The order-specific power origin is kept apart from the office's competence.
 The two legislature routes are conditions of the national signing rule, not
@@ -29,16 +30,22 @@ private def promulgationAuthorityChain {Instant Instrument : Type}
     (issuer : ObjectId)
     (decisionFor : ObjectId → Instant → Instrument → FactStatus) :
     CnLaw.Authorization.Chain Instant String String
-      (Unit ⊕ CnLaw.OfficeHolding.OfficeId) Instrument :=
+      (Unit ⊕ ObjectId) Instrument :=
   { origin := ⟨"CN", "人民",
         (GeneralPrinciple.popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source⟩
     first := .inl ()
-    startingSource := Presidency.presidentialActionsModelBinding.reading.source
+    startingSource := (domestic.modelInEdition ⟨.amended2018, by decide⟩).reading.source
     starts := fun instant instrument =>
-      Presidency.exercise .president .promulgate issuer (fun organ _ => decisionFor organ instant instrument)
+      let (_, _, _, _, check) := (domestic.modelInEdition ⟨.amended2018, by decide⟩).expected
+      check PresidentialElection.election.electPresident domestic.promulgation none domestic.legalDocument
+        ⟨"fixture.document"⟩ ⟨"fixture.decision"⟩ ⟨"fixture.event"⟩ (.object issuer)
+        (fun _ _ _ _ _ _ _ _ => .established)
+        (fun body _ _ _ _ _ _ _ => match body with
+          | .object actor => decisionFor actor instant instrument
+          | _ => .undetermined)
     steps := [{
       grantor := .inl ()
-      grantee := .inr Presidency.presidentOffice.expected
+      grantee := .inr PresidentialElection.election.electPresident.id
       source := if issuer = npcOrgId then (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source else (show CnLaw.LegalModel (List (_ × ObjectId)) from committeeStages).reading.source
       permits := fun _ _ => .established }] }
 
@@ -49,22 +56,28 @@ order was signed or that the law has been published. -/
 private def signAuthorizedAt {Instant Instrument : Type}
     (sourceInForce : CnLaw.LawSource.SourceText → Instant → FactStatus)
     (decisionFor : ObjectId → Instant → Instrument → FactStatus)
-    (holdingAt : Instant → ObjectId → CnLaw.OfficeHolding.OfficeId → FactStatus)
+    (holdingAt : Instant → ObjectId → ObjectId → FactStatus)
     (person : ObjectId) (issuer : ObjectId) (instant : Instant) (instrument : Instrument) :
     FactStatus :=
   (promulgationAuthorityChain issuer decisionFor).assess "CN" sourceInForce instant
-    (.inr Presidency.presidentOffice.expected) instrument (holdingAt instant person Presidency.presidentOffice.expected)
+    (.inr PresidentialElection.election.electPresident.id) instrument (holdingAt instant person PresidentialElection.election.electPresident.id)
 
-/-- Use the precise office relation without converting the query to a civil day.
-Day-precision archives can be imported separately with an explicit boundary map. -/
-private def signAuthorizedForHoldingAt {Instant Instrument : Type} [Ord Instant]
-    (rows : List (CnLaw.OfficeHolding.Temporal.Holding Instant))
-    (sourceInForce : CnLaw.LawSource.SourceText → Instant → FactStatus)
-    (decisionFor : ObjectId → Instant → Instrument → FactStatus)
-    (person : ObjectId) (issuer : ObjectId) (instant : Instant) (instrument : Instrument) :
-    FactStatus :=
+-- A unique holder for the office in this jurisdiction at the exact instant.
+private abbrev Tenure := TemporalObjectRelation Nat ObjectId (Option ObjectId)
+  ObjectId ObjectId ObjectId SourceText
+
+private def signAuthorizedForHoldingAt {Instrument : Type}
+    (rows : List Tenure)
+    (sourceInForce : SourceText → Nat → FactStatus)
+    (decisionFor : ObjectId → Nat → Instrument → FactStatus)
+    (person issuer : ObjectId) (instant : Nat) (instrument : Instrument) : FactStatus :=
   signAuthorizedAt sourceInForce decisionFor
-    (fun atInstant actor office => CnLaw.OfficeHolding.Temporal.credentialAt rows actor office atInstant)
+    (fun time actor office =>
+      let holder := TemporalObjectRelation.uniqueAttributeAtFor rows
+        [(⟨"role.country"⟩, PresidentialElection.election.electCountry), (⟨"role.office"⟩, office)]
+        (fun reading atTime => sourceInForce reading.source atTime == .established)
+        ⟨"relation.incumbent"⟩ time
+      ((holder.map (fun who => FactStatus.ofBool (who == actor))).getD .undetermined))
     person issuer instant instrument
 
 example : signAuthorizedAt applicable pass credential person npcOrgId true 7 = .established := rfl
@@ -78,13 +91,15 @@ example : signAuthorizedAt applicable pass credential person ⟨"non-competent-f
 
 -- Two instants in one caller-defined legal day. No statute is being deemed
 -- effective merely because the presidential order would be authorized.
-private def office := CnLaw.Semantics.Constitution.Presidency.presidentOffice.expected
+private def tenure (holder : ObjectId) (active : Nat → Bool)
+    (office : ObjectId := ⟨"cn.office.president"⟩) : Tenure :=
+  let roles : List (ObjectId × ObjectId) := [(⟨"role.country"⟩, ⟨"cn-prc"⟩), (⟨"role.office"⟩, office)]
+  ⟨fun role => roles.lookup role,
+   ⟨holder, [], [⟨holder, ⟨"relation.incumbent"⟩, holder, ⟨active⟩,
+      .interpreted PresidentialElection.election.model.reading⟩]⟩⟩
 
-private def postHandoff : CnLaw.OfficeHolding.Temporal.Holding Nat :=
-  ⟨person, office, 3, none, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source, .established⟩
-
-private def prior : CnLaw.OfficeHolding.Temporal.Holding Nat :=
-  ⟨⟨"fixture-prior"⟩, office, 1, some 3, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source, .established⟩
+private def postHandoff := tenure person (fun time => 3 ≤ time)
+private def prior := tenure ⟨"fixture-prior"⟩ (fun time => 1 ≤ time && time < 3)
 
 private def decisionAtIndex (_ : ObjectId) (_ : Nat) (instrument : Nat) : FactStatus :=
   FactStatus.ofBool (instrument == 7)
@@ -93,6 +108,16 @@ example : signAuthorizedForHoldingAt [prior, postHandoff] (fun _ _ => .establish
     decisionAtIndex person npcOrgId 2 7 = .negated := rfl
 example : signAuthorizedForHoldingAt [prior, postHandoff] (fun _ _ => .established)
     decisionAtIndex person npcOrgId 3 7 = .established := rfl
+
+#guard
+  let check := fun facts => signAuthorizedForHoldingAt facts (fun _ _ => .established)
+    decisionAtIndex person npcOrgId 3 7
+  check [] == .undetermined && check [prior] == .undetermined &&
+    check [tenure person (fun time => 3 ≤ time && time < 3)] == .undetermined &&
+    signAuthorizedForHoldingAt [postHandoff] (fun _ _ => .undetermined)
+      decisionAtIndex person npcOrgId 3 7 == .undetermined &&
+    check [postHandoff, tenure ⟨"another"⟩ (fun _ => true)] == .undetermined &&
+    check [tenure person (fun _ => true) ⟨"cn.office.vicePresident"⟩] == .undetermined
 
 private def genericChain (origin : String) : Chain Bool String String Nat Nat :=
   { origin := ⟨"order", origin, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source⟩
@@ -117,8 +142,8 @@ example : (genericChain "population").assess "order" applicable false 2 3 .estab
 -- retain their own instant and can give different authorization outcomes.
 private def archiveClock : CnLaw.TemporalValidity.EditionClock (Nat × Nat) := ⟨Prod.fst⟩
 
-example : ArchiveAt.organization archiveClock (10, 6) [] npcOrgId =
-    ArchiveAt.organization archiveClock (10, 19) [] npcOrgId := rfl
+example : resolveOrgAt [] npcOrgId (archiveClock.legalDay (10, 6)) =
+    resolveOrgAt [] npcOrgId (archiveClock.legalDay (10, 19)) := rfl
 
 private def grant : AuthorityGrant :=
   { grantId := "fixture", source := .statutorySubstantive, grantor := none, grantee := npcOrgId,
@@ -128,7 +153,7 @@ private def grant : AuthorityGrant :=
 private def exactFacts (instant : Nat × Nat) : AuthorityRequest :=
   ⟨npcOrgId, "fixture", 0, .established, FactStatus.ofBool (5 < instant.2), .negated, false⟩
 
-example : ArchiveAt.authority archiveClock (10, 4) [] grant exactFacts =
+example : evaluateAuthority [] grant { exactFacts (10, 4) with day := archiveClock.legalDay (10, 4) } =
     evaluateAuthority [] grant { exactFacts (10, 4) with day := 10 } := rfl
 
 end CnLaw.AuthorizationChecks

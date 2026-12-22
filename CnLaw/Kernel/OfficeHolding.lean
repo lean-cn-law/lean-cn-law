@@ -127,9 +127,9 @@ theorem conflicting_holders_are_undetermined (rows conflicting : List Holding)
     assessAct rows person office day authority = .undetermined := by
   simp [assessAct,h]
 
-attribute [deprecated "Day-only archive query. Use OfficeHolding.Temporal.lookupAt for instants."
+attribute [deprecated "Legacy day archive. Use TemporalObjectRelation for dated office evidence."
   (since := "2026-12-18")] lookup
-attribute [deprecated "Use OfficeHolding.Temporal.credentialAt and assess authorization separately."
+attribute [deprecated "Resolve dated office evidence separately from authorization."
   (since := "2026-12-18")] assessAct
 
 end CnLaw.OfficeHolding

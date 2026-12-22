@@ -723,7 +723,6 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/DerivedTerminology.lean"))
     run_cmd(lean_cmd("lake build CnLaw.Kernel.InterpretiveAuthority.CitedSelection "
                      "CnLaw.Kernel.ConductScope "
-                     "CnLaw.Kernel.Organization.ArchiveAt "
                      "CnLaw.Semantics.Constitutional.Legislation.Promulgation"))
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/AuthoritativeTerminology.lean"))
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/relations/ConductScope.lean"))

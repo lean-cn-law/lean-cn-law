@@ -39,12 +39,12 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 
 /-- 国家主席这一具体职位与自然人身份分离。任职档案及代理依据由
 OfficeHolding 记录，不把此职位标识直接当作某个现实人员已经当选。 -/
-@[legal_model, deprecated "Use PresidentialElection.election.presidentOfficeId." (since := "2026-12-21")]
+@[legal_model, deprecated "Use PresidentialElection.election.electPresident for the office role." (since := "2026-12-21")]
 def presidentOffice : CnLaw.LegalModel CnLaw.OfficeHolding.OfficeId :=
   ⟨{ presidentialElection.reading with
       conclusion := "此标识指国家主席职位，不与副主席或具体任职人员合并。"
       scopeNote := "具体人员的选举、继任或合法代理、期间和资格须另有证据。" },
-    PresidentialElection.election.presidentOfficeId⟩
+    ⟨"prc.office.president"⟩⟩
 
 @[legal_model] def presidentialElectionMapping : CnLaw.LegalModel.EnumerationMapping presidentialElection :=
   { entries := [("由全国人民代表大会选举",[(.elect,npcOrgId)])] }

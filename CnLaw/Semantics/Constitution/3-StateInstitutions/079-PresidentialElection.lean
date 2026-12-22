@@ -1,6 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Kernel.OfficeHolding
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
@@ -51,13 +50,16 @@ formalized_article article79
       , { formalization := fun node =>
           model root_field authority :=
             (election.electCountry, election.elector, election.electAction, election.offices) =>
-          model root_field presidentOfficeId : CnLaw.OfficeHolding.OfficeId :=
-            ⟨"prc.office.president"⟩ =>
           model electedAt :=
-            (fun (person event : ObjectId) (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office))
-                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `personnelAction) → (ClauseKey `office) → FactStatus) =>
-              (FactStatus.ofBool (body == election.elector && election.offices.contains office)).and
-                (evidence body person event election.electAction office)) => node }
+            (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+                (person event : ObjectId) (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
+              match body with
+              | .object actor =>
+                if body == election.elector && election.offices.contains office then
+                  ((facts.answer election.electAction.id [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
+                    (⟨"role.candidate"⟩, person), (⟨"role.position"⟩, office.id)]).map FactStatus.ofBool).getD .undetermined
+                else .negated
+              | _ => .undetermined) => node }
     | PUNCT "。"
   | S eligibility source 79 "2"
     -- AI 层级原文：句子｜有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。
@@ -212,6 +214,26 @@ open CnLaw.Semantics.Constitution
 private def editions : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 #guard election.authority.2 == (powerOrgans.npc, ⟨⟨"cn.action.elect"⟩⟩, [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩])
+#guard
+  let event : ObjectId := ⟨"fixture.election"⟩
+  let person : ObjectId := ⟨"fixture.person"⟩
+  let act : ObjectId := ⟨"cn.action.elect"⟩
+  let president : ClauseKey `office := ⟨⟨"cn.office.president"⟩⟩
+  let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, ⟨"cn-npc"⟩),
+    (⟨"role.candidate"⟩, person), (⟨"role.position"⟩, president.id)]
+  let reading := election.model.reading
+  let row := fun truth => (⟨fun role => roles.lookup role,
+    ⟨event, [], [⟨event, act, truth, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩ :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
+  let query := fun day records => election.electedAt ⟨day, [⟨act, [reading], []⟩], records, fun _ _ => true⟩
+  let check := query 20201201 [row true]
+  check person event powerOrgans.npc president == .established &&
+    check event person powerOrgans.npc president == .undetermined &&
+    check person event standing.committee president == .negated &&
+    check person event powerOrgans.npc ⟨⟨"cn.office.vicePresident"⟩⟩ == .undetermined &&
+    query 20201202 [row true] person event powerOrgans.npc president == .undetermined &&
+    query 20201201 [row false] person event powerOrgans.npc president == .negated &&
+    query 20201201 [row true, row false] person event powerOrgans.npc president == .undetermined
 #guard editions.all fun edition => (term.modelAt edition).any fun model =>
   let (offices, chamber, basis, ceiling, equalTerm, underCap) := model.expected
   offices == [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩] && chamber == powerOrgans.npc &&
