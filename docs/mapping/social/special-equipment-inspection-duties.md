@@ -1,19 +1,19 @@
-## 特种设备检验检测中，谁须报告隐患，谁能提出投诉
+## 锅炉检验、检验检测准入与严重事故隐患通报
 
-模块 `CnLaw.Semantics.Social.SpecialEquipment.InspectionDuties`，命名空间 `CnLaw.Semantics.SpecialEquipment.InspectionDuties`。
+模块 `CnLaw.Semantics.Social.SpecialEquipment.InspectionDuties`，命名空间 `CnLaw.Semantics.Social.SpecialEquipment.InspectionDuties`。
 
-[《中华人民共和国特种设备安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_ad5e293574484b48b45047ee0ede6099.html)（cn_06_022）于 2013-06-29 通过并公布，2014-01-01 施行。2026-12-19 逐句核对市场监管总局全文，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/特种设备安全法` 一致。查阅[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)并检索 2026-08-28 之后的修废信息，未见新版通过或废止决定。[2026-11-06 修改十五部法律的决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)未涉及本法。
+[《中华人民共和国特种设备安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_ad5e293574484b48b45047ee0ede6099.html)（cn_06_022）于 2013-06-29 通过并公布，2014-01-01 施行。2026-12-19 核对市场监管总局全文，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/特种设备安全法` 一致。第 50 条引导句末官网用半角冒号，镜像用全角冒号，引文止于冒号前。检索全国人大网等官方来源，未检出 2026-08-28 后通过的修订或废止决定。[2026-11-06 修改十五部法律的决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)未涉及本法。
 
-每次核对同一事项。主体或业务范围不符、尚未确认时，所问结论待核。范围内区分成立、不成立和待核。下表只判断列明的条件和义务，不推导处罚或免责。
+每次核查同一业务和时点。主体或业务不属所查范围、适用性未明时，模型不作判断。矛盾证据在输入前归为未定。并列必要条件有一项明确不符即可判不满足，其余情形有待核项则未定。技术规范内容、核准范围、“及时”和“立即”是否满足均由外部核定，不设统一时长。
 
 | 条款 | 判断与边界 | 证明 |
 | --- | --- | --- |
-| 51(1) | 人员从业前须经考核并取得相应资格。否认考核却确认依该考核取得资格时，原始合取不成立，人员结论因证据冲突待核。 | `equipment_qualification_iff`、`equipment_qualification_conflict` |
-| 51(2) | 按“以上”含本数，同一时点在 1 家执业未触及禁令，2、3 家均触及。家数不明时禁令判断待核，已知变更仍须依法办手续。先后任职不累加。 | `equipment_practice_count`、`equipment_practice_threshold`、`equipment_practice_scope` |
-| 52(1) | 检验检测工作须同时符合法律、行政法规和安全技术规范。任一项明确违反，即使另一项不明也不能认定全部合规。 | `equipment_work_standards` |
-| 53(2) | 机构或其人员在作业中发现严重事故隐患，须及时告知相关单位并立即报告主管部门。已及时告知但未立即报告，只有报告一项欠缺。未发现不能证明设备安全。 | `equipment_hazard_trigger`、`equipment_hazard_omissions` |
-| 54 | 生产、经营、使用单位须依安全技术规范向机构及其人员提供相关资料和必要条件。只交资料而未提供必要条件，配合要求仍未满足。 | `equipment_materials_and_conditions` |
-| 55(1) | 机构及其人员对作业中知悉的商业秘密负保密义务。即使受检单位已完成两项配合，资料是否属商业秘密仍须另查，属性未知且已在作业中知悉时结论待核。 | `equipment_secrecy_scope`、`equipment_materials_secrecy` |
-| 56 | 限检验机构或其检验人员与相应生产、经营、使用单位。利用检验工作并故意刁难，单位有权向主管部门投诉。部门已收到此类投诉而故意尚待查明时，投诉权依据待核，及时调查处理义务已触发。仅从事检测时两项待核。 | `equipment_complaint_right`、`equipment_complaint_receipt` |
+| 44.1–2 | 锅炉使用单位须按安全技术规范处理水（介）质并接受定期检验。清洗者须按规范清洗并接受监督检验。使用单位自行清洗时，即使两项作业都合规，接受定期检验也不能补足缺少的监督检验。 | `boiler_use_evidence`、`boiler_cleaning_evidence`、`boiler_inspections_independent` |
+| 50.1 | 从事法定监督或定期检验的机构，以及为生产、经营、使用提供检测服务的机构，须在工作前取得主管部门核准。第（一）至（三）项还要求人员适配、仪器和设备均适配、管理和责任制度均健全。已有核准但缺责任制度，仍未满足全部条件。 | `inspection_agency_entry` |
+| 51.1 | 拟从业人员须在工作前经考核并取得相应资格。即使机构具备全部条件，另一个拟上岗者经考核但取证未明，个人准入仍待核。 | `inspection_practitioner_entry`、`inspection_entry_separation` |
+| 51.2 | “以上”含本数。按同一时点实际执业的不同机构计数，0、1 家未命中同时执业禁令，2、3 家及更多命中。人数或历次任职数不能替代机构数。机构数未知则未定。未核变更手续及处罚。 | `inspection_concurrency_count`、`inspection_concurrency_unknown`、`inspection_concurrency_edges` |
+| 52.1 | 检验、检测工作须同时遵守法律、行政法规和安全技术规范。即使满足前两项，违反技术规范仍不合规。未核第 2 款服务质量。 | `inspection_work_standards` |
+| 53.2 | 逐一核查机构或人员。在检验、检测中发现严重事故隐患，同时触发及时告知相关单位和立即向主管部门报告两项义务。已告知但未立即报告，只命中报告缺项。未发现则两项均不触发。发现事实未明时，已履行的一项可排除缺项，履行未明或未履行的一项仍待核。 | `inspection_hazard_outcomes`、`inspection_hazard_channels` |
+| 54.1 | 生产、经营、使用单位须按规范向检验、检测机构及其人员提供相关资料和必要条件。只交资料不足，两项齐备也不能证明检验方遵守技术规范。资料真实性责任另核。 | `inspection_unit_cooperation`、`inspection_cooperation_limits` |
 
-“及时”“立即”、隐患严重程度、秘密属性和故意均由外部核实，不设统一时限。未核验机构准入、变更手续履行、服务质量、报告出具和监督抽查、资料真实性责任或经营限制。第 56 条按接诉启动调查的程序顺序建模，具体投诉是否属于该条仍需核实。
+以上只核所列要件，不据此授予从业许可或认定立法缺陷。抽取规则与模型的独立对照及法学复核待完成。
