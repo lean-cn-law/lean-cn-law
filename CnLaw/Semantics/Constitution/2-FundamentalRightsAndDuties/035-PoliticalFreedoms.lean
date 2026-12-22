@@ -19,10 +19,9 @@ open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 formalized_article article35
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
   | S politicalFreedoms source 35 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+    -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -31,20 +30,18 @@ formalized_article article35
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。" }
-    -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
       | VERB "有" =>
           model entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
             (fun inScope citizen => inScope.and citizen) =>
             { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。" }
-      -- AI 层级原文：名词短语｜言论、出版、集会、结社、游行、示威的自由
       | NOUN export_term speechFreedomTerm ["言论", "自由"] export_term publicationFreedomTerm ["出版", "自由"]
+        -- AI 层级原文：名词短语｜言论、出版、集会、结社、游行、示威的自由
         export_term assemblyFreedomTerm ["集会", "自由"]
         export_term associationFreedomTerm ["结社", "自由"]
         export_term processionFreedomTerm ["游行", "自由"]
         export_term demonstrationFreedomTerm ["示威", "自由"]
-        -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
-        | VERB .adjunction
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
                 { explanation := "表达意见的内容或活动，不等于其法律保障。" }
@@ -68,8 +65,7 @@ formalized_article article35
           | VERB "示威" .conj export_term demonstrationTerm =>
               model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
                 { explanation := "示威活动，与集会、游行分别识别。" }
-          | PART "的",
-            { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
+          | PART "的", { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
         | NOUN "自由" =>
             model freedomHead : ObjectId := ⟨"cn.constitution.art35.politicalFreedoms"⟩ =>
               { explanation := "六项并列动作共同修饰「自由」。" }

@@ -21,44 +21,34 @@ open CnLaw.Semantics.Constitution.PresidentialElection (election)
 formalized_article article83
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。
   | S continuance source 83 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-    | NOUN
+    -- AI 层级原文：句子｜中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model incumbentsState := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。" }
-      -- AI 层级原文：名词短语｜主席、副主席
-      | NOUN collect incumbents
+      | NOUN collect incumbents  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model incumbentsPresident : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
-        | PUNCT "、",
-          { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
+        | PUNCT "、", { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
         | NOUN "副主席" .conj =>
             model incumbentsVice : (ClauseKey `office) := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。" }
-    -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm as exercise =>
             { explanation := "表示继续行使本职权能。" }
       | NOUN "职权" =>
           model powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
             { explanation := "指当前职务的权能。" }
-      -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出的主席、副主席就职为止
-      | ADP .adjunction
-        | ADP "到",
-            { explanation := "引入继续行权终点。", value := .term continuance.inaugurate }
-        -- AI 层级原文：动词短语｜下届全国人民代表大会选出的主席、副主席就职
-        | VERB
-          -- AI 层级原文：名词短语｜下届全国人民代表大会选出的主席、副主席
-          | NOUN
-            -- AI 层级原文：动词短语·修饰｜下届全国人民代表大会选出的
-            | VERB .adjunction
-              -- AI 层级原文：名词短语｜下届全国人民代表大会
-              | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出的主席、副主席就职为止
+        | ADP "到", { explanation := "引入继续行权终点。", value := .term continuance.inaugurate }
+        | VERB  -- AI 层级原文：动词短语｜下届全国人民代表大会选出的主席、副主席就职
+          | NOUN  -- AI 层级原文：名词短语｜下届全国人民代表大会选出的主席、副主席
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜下届全国人民代表大会选出的
+              | NOUN  -- AI 层级原文：名词短语｜下届全国人民代表大会
                 | DET "下届" =>
                     model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
                       { explanation := "选举机关须为下届全国人大。" }
@@ -67,23 +57,19 @@ formalized_article article83
               | VERB "选出" =>
                   model elected : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                     { explanation := "须核下一届大会选出同一位继任者。" }
-              | PART "的",
-                  { explanation := "限定就职的继任者。", value := .term continuance.elected }
-            -- AI 层级原文：名词短语｜主席、副主席
-            | NOUN collect successors
+              | PART "的", { explanation := "限定就职的继任者。", value := .term continuance.elected }
+            | NOUN collect successors  -- AI 层级原文：名词短语｜主席、副主席
               | NOUN "主席" =>
                   model successorsPresident : (ClauseKey `office) := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。" }
-              | PUNCT "、",
-                { explanation := "主席、副主席并列。", value := .term continuance.successors }
+              | PUNCT "、", { explanation := "主席、副主席并列。", value := .term continuance.successors }
               | NOUN "副主席" .conj =>
                   model successorsVice : (ClauseKey `office) := election.electVicePresident =>
                     { explanation := "沿用第七十九条的国家职务。" }
           | VERB "就职" =>
               model inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>
                 { explanation := "实际就职为该职务此前继续行权的终点。" }
-        | ADP "为止",
-            { explanation := "终点以实际就职为准。", value := .term continuance.inaugurate }
+        | ADP "为止", { explanation := "终点以实际就职为准。", value := .term continuance.inaugurate }
       , { formalization := fun node =>
           model root_field offices := continuance.incumbents =>
           model continuityAt :=

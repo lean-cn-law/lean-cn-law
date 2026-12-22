@@ -14,45 +14,38 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 formalized_article article16
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国营企业在服从国家的统一领导和全面完成国家计划的前提下，在法律规定的范围内，有经营管理的自主权。
   | S operateAutonomously source 16 "1"
+    -- AI 层级原文：句子｜国营企业在服从国家的统一领导和全面完成国家计划的前提下，在法律规定的范围内，有经营管理的自主权。
       ({ conclusion := "在法定范围内，旧版规定附前提的经营管理自主权，1993 年起明定自主经营权。",
          scopeNote := "1993 年删除服从统一领导和全面完成国家计划这两项列明前提，不代表其他法律不设约束。",
          value := operatingAssessment stateRunTerm stateOwnedTerm conditions })
-    -- AI 层级原文：名词短语｜国营企业
-    | NOUN through .amended1988 export_term stateRunTerm
+    | NOUN through .amended1988 export_term stateRunTerm  -- AI 层级原文：名词短语｜国营企业
       | ADJ "国营" .amod =>
           model stateRun : ObjectId := ⟨"cn.constitution.art16.stateRunEnterprise"⟩ =>
               { explanation := "「国营」在「国营企业」中限定企业性质，可读作「国家经营」。本条规定适用范围，具体企业的经营关系另需证据。" }
       | NOUN "企业" =>
           model runEnterprise : ObjectId := ⟨"cn.constitution.art16.enterpriseCategory"⟩ =>
             { explanation := "旧版的主体仍是企业，须按国营性质核对。" }
-    -- AI 层级原文：名词短语｜国有企业
-    | NOUN retained_from .amended1993 export_term stateOwnedTerm
+    | NOUN retained_from .amended1993 export_term stateOwnedTerm  -- AI 层级原文：名词短语｜国有企业
       | ADJ "国有" .amod =>
           model stateOwned : ObjectId := ⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ =>
               { explanation := "「国有」在「国有企业」中限定企业性质，可读作「国家所有」。本条规定适用范围，具体企业的所有关系另需证据。" }
       | NOUN "企业" =>
           model ownedEnterprise : ObjectId := operateAutonomously.runEnterprise =>
             { explanation := "新版的主体仍是企业，不能以国有资产代替。" }
-    -- AI 层级原文：介词短语·修饰｜在服从国家的统一领导和全面完成国家计划的前提下，
     | ADP .adjunction through .amended1988 model conditions :=
+      -- AI 层级原文：介词短语·修饰｜在服从国家的统一领导和全面完成国家计划的前提下，
         ((follow, leadership, leader), (fulfill, plan, planIssuer), unity, precondition, legacyConditions)
       | ADP "在",
           { explanation := "引出同句旧版列明的两项共同前提。", value := .term operateAutonomously.legacyConditions }
-      -- AI 层级原文：名词短语｜服从国家的统一领导和全面完成国家计划的前提
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜服从国家的统一领导和全面完成国家计划的
-        | VERB .adjunction
-          -- AI 层级原文：动词短语｜服从国家的统一领导
-          | VERB
+      | NOUN  -- AI 层级原文：名词短语｜服从国家的统一领导和全面完成国家计划的前提
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜服从国家的统一领导和全面完成国家计划的
+          | VERB  -- AI 层级原文：动词短语｜服从国家的统一领导
             | VERB "服从" =>
                 model follow : ObjectId := ⟨"cn.constitution.art16.followUnifiedStateLeadership"⟩ =>
                     { explanation := "服从国家统一领导是旧版独立条件。" }
-            -- AI 层级原文：名词短语｜国家的统一领导
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜国家的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜国家的统一领导
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
                     model leader := stateNature.subject.id =>
                       { explanation := "旧版服从的是国家的统一领导。" }
@@ -67,16 +60,14 @@ formalized_article article16
               model listedForms : (FactStatus → FactStatus → FactStatus × FactStatus) :=
                 (fun congress other => (congress, other)) =>
                   { explanation := "保留两支各自证据，核某种方式时不要求两者同时采用。" }
-          -- AI 层级原文：动词短语｜全面完成国家计划
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜全面完成国家计划
             | ADV "全面" =>
                 model completePlan : ObjectId := ⟨"cn.constitution.art16.fulfillStatePlanCompletely"⟩ =>
                   { explanation := "限定所需完成国家计划的程度，不能以部分完成替代。" }
             | VERB "完成" =>
                 model fulfill := operateAutonomously.completePlan =>
                     { explanation := "全面完成国家计划是另一项旧版条件。" }
-            -- AI 层级原文：名词短语｜国家计划
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜国家计划
               | NOUN "国家" =>
                   model planIssuer := stateNature.subject.id =>
                     { explanation := "限定计划所属的主体，而非完成计划的企业。" }
@@ -91,8 +82,7 @@ formalized_article article16
           model legacyConditions : Bool := true =>
             { explanation := "旧版明确要求两项共同成立；此处不引用别条同形的「领导」解释。" }
       | PUNCT "，"
-    -- AI 层级原文：动词短语｜在法律规定的范围内，有经营管理的自主权
-    | VERB model operatingAssessment :=
+    | VERB model operatingAssessment :=  -- AI 层级原文：动词短语｜在法律规定的范围内，有经营管理的自主权
         (fun (earlier later : Option (ObjectId × ObjectId)) (conditions : Option
           ((ObjectId × ObjectId × ObjectId) × (ObjectId × ObjectId × ObjectId) × ObjectId × ObjectId × Bool)) => do
            let [(kind, enterprise)] := [earlier, later].reduceOption | none
@@ -122,20 +112,16 @@ formalized_article article16
                | none => (.established, .established)
              rule.activeStatus (inScope, category kind enterprise,
                withinStatute (prescribedBy statute prescription) legalScope legal, follows, meetsPlan)))
-      -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
         | ADP "在" =>
             model withinStatute :
               (PropertyAttribution ObjectId ObjectId → ObjectId →
                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun norm extent evidence => evidence norm.subject norm.property extent) =>
                 { explanation := "在与内合读，适用范围须由该法律规定支持。" }
-        -- AI 层级原文：名词短语｜法律规定的范围
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜法律规定的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜法律规定
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
+            | NOUN  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" =>
                   model statute : ObjectId := ⟨"cn.constitution.art16.managementStatute"⟩ =>
                     { explanation := "法定范围来自适用的法律。" }
@@ -160,17 +146,14 @@ formalized_article article16
                   blocked := fun _ => .negated
                   effect := .right }) =>
                 { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。" }
-      -- AI 层级原文：动词短语｜，有经营管理的自主权
-      | VERB through .amended1988 model original :=
+      | VERB through .amended1988 model original :=  -- AI 层级原文：动词短语｜，有经营管理的自主权
           (holding, oldOperation, oldManagement, oldRight)
         | PUNCT "，"
         | VERB "有" =>
             model holding : ObjectId := ⟨"cn.constitution.art16.holdsAutonomy"⟩ =>
               { explanation := "动词指向旧版的自主权。" }
-        -- AI 层级原文：名词短语｜经营管理的自主权
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜经营管理的
-          | VERB .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜经营管理的自主权
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜经营管理的
             | VERB "经营" =>
                 model oldOperation : ObjectId := ⟨"cn.constitution.art16.enterpriseOperation"⟩ =>
                   { explanation := "旧版自主权的经营方面。" }
@@ -181,11 +164,9 @@ formalized_article article16
           | NOUN "自主权" =>
               model oldRight : NKind := .right =>
                 { explanation := "旧版以名词「自主权」明示权利；条件仍由原文限定。" }
-      -- AI 层级原文：动词短语｜有权自主经营
       | VERB retained_from .amended1993 model revised := (autonomous operation newRight)
-        | AUX "有权" =>
-            model newRight : NKind := .right =>
-              { explanation := "新版在法定范围内有自主经营的权利。" }
+        -- AI 层级原文：动词短语｜有权自主经营
+        | AUX "有权" => model newRight : NKind := .right => { explanation := "新版在法定范围内有自主经营的权利。" }
         | ADV "自主" =>
             model autonomous : (ObjectId → NKind → PropertyAttribution ObjectId NKind) :=
               (fun action modality => ⟨action, modality⟩) =>
@@ -195,19 +176,18 @@ formalized_article article16
               { explanation := "新版明确的是在法定范围内自主经营。" }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国营企业依照法律规定，通过职工代表大会和其他形式，实行民主管理。
   | S democraticManagement source 16 "2"
+    -- AI 层级原文：句子｜国营企业依照法律规定，通过职工代表大会和其他形式，实行民主管理。
       ({ conclusion := "当版所指企业通过职工代表大会和其他形式依法实行民主管理。",
          scopeNote := "方式开放。这里只核某项方式是否适用，不由一项成立推得企业已全面履行职责。",
          value := match stateRunTerm, stateOwnedTerm with
            | some (kind, enterprise), none | none, some (kind, enterprise) =>
              some (managementAssessment kind enterprise)
            | _, _ => none })
-    -- AI 层级原文：名词短语｜国营企业
     | NOUN "国营企业" through .amended1988 use_term operateAutonomously.stateRunTerm
-    -- AI 层级原文：名词短语｜国有企业
     | NOUN "国有企业" retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
     | VERB model managementAssessment := (fun kind enterprise =>
+      -- AI 层级原文：动词短语｜依照法律规定，通过职工代表大会和其他形式，实行民主管理
            (enterprise, democracy, methods, fun (scope : FactStatus)
                (classify legal modes : ObjectId → ObjectId → FactStatus) =>
              let covered := classify kind enterprise
@@ -218,14 +198,12 @@ formalized_article article16
              (democracy.activeStatus (scope, covered),
                methods (scope.and (covered.and (accordingTo statute law legal)),
                  meeting, other))))
-      -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
             model accordingTo : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun statute provision evidence => evidence statute provision) =>
                 { explanation := "所选方式须符合法律规定。" }
-        -- AI 层级原文：名词短语｜法律规定
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art16.democraticManagementStatute"⟩ =>
                 { explanation := "此法源约束实际管理方式。" }
@@ -233,16 +211,13 @@ formalized_article article16
               model law : ObjectId := ⟨"cn.constitution.art16.democraticManagementLegalBasis"⟩ =>
                   { explanation := "具体方式合法所依据的规定，区别于实行民主管理的职责。" }
       | PUNCT "，"
-      -- AI 层级原文：介词短语·修饰｜通过职工代表大会和其他形式
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过职工代表大会和其他形式
         | ADP "通过" =>
             model via : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence character form => evidence form character) =>
                 { explanation := "实际方式必须具有民主管理性质。" }
-        -- AI 层级原文：名词短语｜职工代表大会和其他形式
-        | NOUN
-          -- AI 层级原文：名词短语｜职工代表大会
-          | NOUN export_term workersCongressTerm
+        | NOUN  -- AI 层级原文：名词短语｜职工代表大会和其他形式
+          | NOUN export_term workersCongressTerm  -- AI 层级原文：名词短语｜职工代表大会
             | NOUN "职工" =>
                 model workers : ObjectId := ⟨"cn.constitution.art16.congressWorkers"⟩ =>
                   { explanation := "大会所代表的职工群体。" }
@@ -256,8 +231,7 @@ formalized_article article16
               model listedForms : (FactStatus → FactStatus → FactStatus × FactStatus) :=
                 (fun congress other => (congress, other)) =>
                   { explanation := "保留两支各自证据，核某种方式时不要求两者同时采用。" }
-          -- AI 层级原文：名词短语｜其他形式
-          | NOUN .conj
+          | NOUN .conj  -- AI 层级原文：名词短语｜其他形式
             | ADJ "其他" =>
                 model openForm : ObjectId := ⟨"cn.constitution.art16.openManagementMethod"⟩ =>
                   { explanation := "方式开放，但具体其他方式仍须核证。" }
@@ -273,8 +247,7 @@ formalized_article article16
               blocked := fun _ => .negated
               effect := .duty } =>
               { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
-      -- AI 层级原文：名词短语｜民主管理
-      | NOUN export_term democraticManagementTerm
+      | NOUN export_term democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>
             model democraticCharacter : ObjectId := ⟨"cn.constitution.art16.democraticManagementCharacter"⟩ =>
               { explanation := "限定管理方式；不是企业权属。" }

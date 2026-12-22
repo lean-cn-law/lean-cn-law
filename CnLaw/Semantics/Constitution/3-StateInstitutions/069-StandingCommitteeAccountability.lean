@@ -17,33 +17,24 @@ open CnLaw.Semantics.Constitution.StandingCommitteeLeadership (leadership)
 formalized_article article69
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。
-  | S accountability source 69 "1"
+  | S accountability source 69 "1"  -- AI 层级原文：句子｜全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。
     | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as actor =>
         { explanation := "沿用第五十七条的全国人大常委会。" }
-    -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
-      | ADP .adjunction
-        | ADP "对",
-            { explanation := "引出负责和报告所指向的同一个机关。", value := .term accountability.recipient }
+    | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
+        | ADP "对", { explanation := "引出负责和报告所指向的同一个机关。", value := .term accountability.recipient }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
             { explanation := "沿用第二条的全国人民代表大会。" }
-      -- AI 层级原文：动词短语｜负责并报告工作
-      | VERB collect duties
+      | VERB collect duties  -- AI 层级原文：动词短语｜负责并报告工作
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。" }
-        | CCONJ "并",
-          { explanation := "并列两项义务，共用主体和相对机关。", value := .term accountability.obligation }
-        -- AI 层级原文：动词短语｜报告工作
-        | VERB .conj
+        | CCONJ "并", { explanation := "并列两项义务，共用主体和相对机关。", value := .term accountability.obligation }
+        | VERB .conj  -- AI 层级原文：动词短语｜报告工作
           | VERB "报告" =>
               model report : ObjectId := ⟨"cn.constitution.art69.report"⟩ =>
                 { explanation := "向同一相对机关报告工作。" }
-          | NOUN "工作" =>
-              model work := leadership.work =>
-                { explanation := "限定报告的内容。" }
+          | NOUN "工作" => model work := leadership.work => { explanation := "限定报告的内容。" }
       , { formalization := fun node =>
           model root_field obligation : (NKind × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId) :=
             (NKind.duty, accountability.actor, accountability.recipient,

@@ -16,16 +16,12 @@ open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 formalized_article article9
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有；由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外。
   | S resourceOwnership source 9 "1"
-    -- AI 层级原文：从句｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有
-    | S
-      -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜矿藏、水流、森林、山岭、草原、荒地、滩涂等
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
-          | NOUN collect listedResources
+    -- AI 层级原文：句子｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有；由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外。
+    | S  -- AI 层级原文：从句｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有
+      | NOUN  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜矿藏、水流、森林、山岭、草原、荒地、滩涂等
+          | NOUN collect listedResources  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
             | NOUN "矿藏" =>
                 model root_field mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
@@ -57,8 +53,7 @@ formalized_article article9
               model root_field openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
           , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
-        -- AI 层级原文：名词短语｜自然资源
-        | NOUN export_term naturalResourcesTerm
+        | NOUN export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
           | ADJ "自然" =>
               model root_field naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
                 { explanation := "限定这里所指的资源类别，不把所有财产都并入。" }
@@ -71,16 +66,14 @@ formalized_article article9
                 model resourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨resources, resourceOwnership.naturalCharacter⟩ => node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜都属于国家所有，即全民所有
-      | VERB
+      | VERB  -- AI 层级原文：动词短语｜都属于国家所有，即全民所有
         | ADV "都" =>
             model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐一覆盖本句范围中的资源；同时保留后面的集体例外。" }
         | VERB "属于" =>
             model defaultRelation : ObjectId := ⟨"cn.constitution.art9.belongsByDefault"⟩ =>
               { explanation := "表达一般归属，仍受后面的法定例外限定。" }
-        -- AI 层级原文：名词短语｜国家所有
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜国家所有
           | NOUN "国家" =>
               model root_field state := stateNature.subject.id =>
                 { explanation := "国家所有在本句由「即全民所有」说明。" }
@@ -93,8 +86,7 @@ formalized_article article9
               (ObjectId → ObjectId → ObjectId → PropertyAttribution (ObjectId × ObjectId) ObjectId) :=
               (fun owner legalMode publicMode => ⟨(owner, legalMode), publicMode⟩) =>
               { explanation := "全民所有说明国家所有的性质，不增加第二个并列所有人。" }
-        -- AI 层级原文：名词短语｜全民所有
-        | NOUN .appos
+        | NOUN .appos  -- AI 层级原文：名词短语｜全民所有
           | NOUN "全民" =>
               model allPeople := publicOwnershipFoundation.allPeopleOwner =>
                 { explanation := "归属在本句由国家所有说明，不等于另一个并列所有人。" }
@@ -118,14 +110,10 @@ formalized_article article9
                   defaultOwnershipExplanation.subject.2, resourceOwnership.allPeople,
                   defaultOwnershipExplanation.property)⟩ => node }
     | PUNCT "；"
-    -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
-    | S
-      -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜由法律规定属于集体所有的
-        | VERB .adjunction
-          -- AI 层级原文：介词短语·修饰｜由法律
-          | ADP .adjunction
+    | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
+      | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜由法律规定属于集体所有的
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
             | ADP "由" =>
                 model prescribedBy : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun evidence statute prescription => evidence statute prescription) =>
@@ -136,13 +124,11 @@ formalized_article article9
           | VERB "规定" =>
               model collectivePrescription : ObjectId := ⟨"cn.constitution.art9.prescribesCollectiveException"⟩ =>
                 { explanation := "需要法律确实规定集体所有，非仅出现集体管理。" }
-          -- AI 层级原文：动词短语｜属于集体所有
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜属于集体所有
             | VERB "属于" =>
                 model exceptionRelation : ObjectId := ⟨"cn.constitution.art9.belongsCollectively"⟩ =>
                   { explanation := "例外仍是权属判断，不同于经营或使用。" }
-            -- AI 层级原文：名词短语｜集体所有
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜集体所有
               | NOUN "集体" =>
                   model collectiveHolder := publicOwnershipFoundation.collectiveOwner =>
                     { explanation := "限定集体这一归属端，不由类别推定个案所有主体。" }
@@ -160,8 +146,7 @@ formalized_article article9
               model byLaw : (FactStatus → FactStatus → FactStatus) :=
                 FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
-        -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
-        | NOUN collect exceptionResources
+        | NOUN collect exceptionResources  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
           | NOUN "森林" =>
               model root_field exceptionForest := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
@@ -217,24 +202,18 @@ formalized_article article9
                     (rights mode)) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
-  | S protectResources source 9 "2"
+  | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
     | NOUN "国家" =>
         model root_field state := stateNature.subject.id =>
           { explanation := "两项职责共用主体；本句不分派给特定机关。" }
-    -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
-    | VERB
-      -- AI 层级原文：动词短语｜保障自然资源的合理利用
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
+      | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用
         | VERB "保障" =>
             model root_field guarantee : NKind := .duty =>
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
-        -- AI 层级原文：名词短语｜自然资源的合理利用
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜自然资源的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜自然资源
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自然资源的
+            | NOUN  -- AI 层级原文：名词短语｜自然资源
               | ADJ "自然" =>
                   model protectedNatural := resourceOwnership.naturalCharacter =>
                     { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
@@ -249,8 +228,7 @@ formalized_article article9
                 model useOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   (fun resource action quality => ⟨resource, (action, quality)⟩) =>
                     { explanation := "资源是合理利用的对象。" }
-          -- AI 层级原文：动词短语｜合理利用
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜合理利用
             | ADJ "合理" .amod =>
                 model reasonableness : ObjectId := ⟨"cn.constitution.art9.reasonableUseQuality"⟩ =>
                   { explanation := "限定利用的方式是否合理，不由此发放利用许可。" }
@@ -274,15 +252,12 @@ formalized_article article9
                     protectResources.reasonableUse.activeStatus (force, check protectResources.resources)
                   else .undetermined) => node }
       | PUNCT "，" []
-      -- AI 层级原文：动词短语｜保护珍贵的动物和植物
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
             model root_field protection : NKind := .duty =>
               { explanation := "对珍贵动植物的保护职责，不从中推断被指定的执法机关。" }
-        -- AI 层级原文：名词短语｜珍贵的动物和植物
-        | NOUN
-          -- AI 层级原文：形容词短语·修饰｜珍贵的
-          | ADJ .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜珍贵的动物和植物
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜珍贵的
             | ADJ "珍贵" =>
                 model root_field precious : ObjectId := ⟨"cn.constitution.art9.preciousSpeciesQualifier"⟩ =>
                   { explanation := "共同限定动物和植物；类别证据不代替珍贵性证据。" }
@@ -290,8 +265,7 @@ formalized_article article9
                 model qualifiedSpecies : (FactStatus → FactStatus → FactStatus) :=
                   FactStatus.and =>
                     { explanation := "珍贵性须就所查对象证明。" }
-          -- AI 层级原文：名词短语｜动物和植物
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜动物和植物
             | NOUN "动物" =>
                 model root_field animal : ObjectId := ⟨"cn.constitution.art9.animal"⟩ =>
                   { explanation := "所列保护对象类别之一；还须核对珍贵性。" }
@@ -318,22 +292,17 @@ formalized_article article9
                   else .undetermined) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源。
-  | S prohibitEncroachment source 9 "2"
-    -- AI 层级原文：动词短语｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源
-    | VERB
+  | S prohibitEncroachment source 9 "2"  -- AI 层级原文：句子｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源。
+    | VERB  -- AI 层级原文：动词短语｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源
       | VERB "禁止" =>
           model root_field modality : NKind := .prohibition =>
             { explanation := "禁止所列的两类行为；不由禁令自动推出处罚或授权。" }
-      -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏自然资源
-      | S
-        -- AI 层级原文：名词短语｜任何组织或者个人
-        | NOUN
+      | S  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏自然资源
+        | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model root_field anyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "不预先排除任何组织或个人；实际主体须核实。" }
-          -- AI 层级原文：名词短语｜组织或者个人
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜组织或者个人
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model root_field organization : ObjectId := ⟨"cn.constitution.art9.organizations"⟩ =>
@@ -346,17 +315,15 @@ formalized_article article9
                 use_term prohibitUndermine.personTerm =>
                   model root_field person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
                     { explanation := "个人分支；不以组织条件代替。" }
-        -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
-        | VERB collect actions
-          -- AI 层级原文：介词短语·修饰｜用任何手段
+        | VERB collect actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
           | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
+            -- AI 层级原文：介词短语·修饰｜用任何手段
             | ADP "用" =>
                 model byMeans :
                   (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   (fun manner actions => ⟨manner, actions⟩) =>
                   { explanation := "把不限种类的手段同时挂接到侵占、破坏，不另添特定手段要件。" }
-            -- AI 层级原文：名词短语｜任何手段
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜任何手段
               | DET "任何" =>
                   model root_field anyMeans : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "不限定特定手段，同时覆盖侵占与破坏。" }
@@ -365,8 +332,7 @@ formalized_article article9
                     { explanation := "与「任何」合用，不把侵占或破坏限缩为某类手段。" }
             , { description := "「任何手段」共辖侵占和破坏；不增加限于某种手段的条件。",
                 adjunctDistribution := .distributive }
-          -- AI 层级原文：动词短语｜侵占或者破坏
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜侵占或者破坏
             | VERB "侵占" =>
                 model root_field encroach : ObjectId := ⟨"cn.constitution.art9.encroachResources"⟩ =>
                   { explanation := "侵占是一个独立分支；不从该词推出个案定性。" }
@@ -377,8 +343,7 @@ formalized_article article9
             | VERB "破坏" .conj =>
                 model root_field damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }
-          -- AI 层级原文：名词短语｜自然资源
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜自然资源
             | ADJ "自然" =>
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }

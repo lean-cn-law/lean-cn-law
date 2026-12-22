@@ -14,11 +14,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
 from verification.article_boundary import ROOT, fingerprint, violations, outside_commands
 from verification import check_article_style
+from verification.article_layer_advisory import render_layer, TAG
 
 CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
 
 class ArticleBoundary(unittest.TestCase):
+    def test_label_follows_its_own_header(self):
+        header = "    | NOUN collect members"
+        short = TAG + "phrase｜A & B"
+        long = TAG + "phrase｜" + "並" * 55
+        self.assertEqual(render_layer(header, short), f"{header}  {short}\n")
+        self.assertEqual(render_layer(header + "  " + short, long),
+                         f"{header}\n      {long}\n")
+        annotated = header + " -- keep this"
+        self.assertEqual(render_layer(annotated, short), f"{annotated}\n      {short}\n")
+        quoted = f'    | S rule source 1 "{TAG}"'
+        self.assertEqual(render_layer(quoted, short), f"{quoted}\n      {short}\n")
+
     def test_collection_link_stays_on_its_direct_parent(self):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
         source = fixture.read_text(encoding="utf8")

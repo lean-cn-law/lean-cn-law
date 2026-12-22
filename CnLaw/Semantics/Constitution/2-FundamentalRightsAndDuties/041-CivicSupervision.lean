@@ -23,10 +23,9 @@ open CnLaw.Semantics.Constitution.PublicService
 formalized_article article41
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。
   | S oversight source 41 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+    -- AI 层级原文：句子｜中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -35,19 +34,14 @@ formalized_article article41
           use_term protectListedOwnership.citizenTerm =>
             model root_field holder := protectListedOwnership.citizen =>
               { explanation := "沿用公民身份术语。" }
-    -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
-      | ADP .adjunction
-        | ADP "对于",
-          { explanation := "批评和建议的对象。", value := .term oversight.targets }
-        -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
-        | NOUN
+    | VERB  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
+        | ADP "对于", { explanation := "批评和建议的对象。", value := .term oversight.targets }
+        | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
           | DET "任何" =>
               model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。" }
-          -- AI 层级原文：名词短语｜国家机关和国家工作人员
-          | NOUN collect targets
+          | NOUN collect targets  -- AI 层级原文：名词短语｜国家机关和国家工作人员
             | NOUN "国家机关" =>
                 model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
                   { explanation := "国家机关是这一短语所列的主体类别之一。" }
@@ -56,18 +50,13 @@ formalized_article article41
                 model criticizedOfficial : ObjectId := ⟨"cn.constitution.art41.stateOfficial"⟩ =>
                   { explanation := "与国家机关并列，不等同于所有个人。" }
       | PUNCT "，"
-      | VERB "有" =>
-          model criticismRight : NKind := .right =>
-            { explanation := "确认提出批评和建议的权利。" }
-      -- AI 层级原文：名词短语｜提出批评和建议的权利
-      | NOUN
-        -- AI 层级原文：动词短语｜提出批评和建议的
-        | VERB .adjunction
+      | VERB "有" => model criticismRight : NKind := .right => { explanation := "确认提出批评和建议的权利。" }
+      | NOUN  -- AI 层级原文：名词短语｜提出批评和建议的权利
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜提出批评和建议的
           | VERB "提出" =>
               model offerCriticism : ObjectId := ⟨"cn.constitution.art41.offerCriticism"⟩ =>
                 { explanation := "提出针对机关或工作人员的意见。" }
-          -- AI 层级原文：名词短语｜批评和建议
-          | NOUN collect opinions
+          | NOUN collect opinions  -- AI 层级原文：名词短语｜批评和建议
             | NOUN "批评" =>
                 model criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
                   { explanation := "批评不要求预先证明被批评者违法。" }
@@ -75,8 +64,7 @@ formalized_article article41
             | NOUN "建议" =>
                 model suggestion := serveAndAnswer.suggestions =>
                   { explanation := "同一建议概念，本句确认公民提出权，第二十七条另规定机关听取义务。" }
-          | PART "的",
-            { explanation := "提出两类意见的权利。", value := .term oversight.criticismEntitlement }
+          | PART "的", { explanation := "提出两类意见的权利。", value := .term oversight.criticismEntitlement }
         | NOUN "权利" =>
             model criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
               { explanation := "批评或建议的权利。" }
@@ -96,23 +84,17 @@ formalized_article article41
                 (scope, citizen person oversight.country holder, kind target)
               criticismRule.effect.2.map fun action => (action, status)) => node }
     | PUNCT "；"
-    -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利
     | VERB
-      -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员的违法失职行为
-      | ADP .adjunction
-        | ADP "对于",
-          { explanation := "申诉等针对所述行为。", value := .term oversight.conduct }
-        -- AI 层级原文：名词短语｜任何国家机关和国家工作人员的违法失职行为
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜任何国家机关和国家工作人员的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
-            | NOUN
+      -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员的违法失职行为
+        | ADP "对于", { explanation := "申诉等针对所述行为。", value := .term oversight.conduct }
+        | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员的违法失职行为
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜任何国家机关和国家工作人员的
+            | NOUN  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
               | DET "任何" =>
                   model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "统摄本短语所列范围。" }
-              -- AI 层级原文：名词短语｜国家机关和国家工作人员
-              | NOUN collect respondents
+              | NOUN collect respondents  -- AI 层级原文：名词短语｜国家机关和国家工作人员
                 | NOUN "国家机关" =>
                     model reportedOrgan := oversight.criticizedOrgan =>
                       { explanation := "国家机关是这一短语所列的主体类别之一。" }
@@ -120,10 +102,8 @@ formalized_article article41
                 | NOUN "国家工作人员" =>
                     model reportedOfficial := oversight.criticizedOfficial =>
                       { explanation := "与国家机关并列，不等同于所有个人。" }
-            | PART "的",
-              { explanation := "行为归于所指机关或工作人员。", value := .term oversight.respondents }
-          -- AI 层级原文：名词短语｜违法失职行为
-          | NOUN
+            | PART "的", { explanation := "行为归于所指机关或工作人员。", value := .term oversight.respondents }
+          | NOUN  -- AI 层级原文：名词短语｜违法失职行为
             | ADJ "违法" =>
                 model unlawful : ObjectId := ⟨"cn.constitution.art41.unlawful"⟩ =>
                   { explanation := "指提出内容所述违法，不要求提交前已有定论。" }
@@ -134,19 +114,12 @@ formalized_article article41
                 model conduct : ObjectId := ⟨"cn.constitution.art41.conduct"⟩ =>
                   { explanation := "违法失职行为是投诉所指事项。" }
       | PUNCT "，"
-      | VERB "有" =>
-          model filingRight : NKind := .right =>
-            { explanation := "确认通过有关机关提交三类请求的权利。" }
-      -- AI 层级原文：名词短语｜向有关国家机关提出申诉、控告或者检举的权利
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜向有关国家机关提出申诉、控告或者检举的
-        | VERB .adjunction
-          -- AI 层级原文：介词短语·修饰｜向有关国家机关
-          | ADP .adjunction
-            | ADP "向",
-              { explanation := "提出的接受方。", value := .term oversight.receivingOrgan }
-            -- AI 层级原文：名词短语｜有关国家机关
-            | NOUN
+      | VERB "有" => model filingRight : NKind := .right => { explanation := "确认通过有关机关提交三类请求的权利。" }
+      | NOUN  -- AI 层级原文：名词短语｜向有关国家机关提出申诉、控告或者检举的权利
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜向有关国家机关提出申诉、控告或者检举的
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜向有关国家机关
+            | ADP "向", { explanation := "提出的接受方。", value := .term oversight.receivingOrgan }
+            | NOUN  -- AI 层级原文：名词短语｜有关国家机关
               | ADJ "有关" =>
                   model relevant : ObjectId := ⟨"cn.constitution.art41.relevant"⟩ =>
                     { explanation := "须核对是有关机关。" }
@@ -156,8 +129,7 @@ formalized_article article41
           | VERB "提出" =>
               model file : ObjectId := ⟨"cn.constitution.art41.file"⟩ =>
                 { explanation := "提出的行为本身不同于请求成立。" }
-          -- AI 层级原文：名词短语｜申诉、控告或者检举
-          | NOUN collect forms
+          | NOUN collect forms  -- AI 层级原文：名词短语｜申诉、控告或者检举
             | NOUN "申诉" export_term appealTerm =>
                 model appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
@@ -169,8 +141,7 @@ formalized_article article41
             | NOUN "检举" export_term reportTerm =>
                 model report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
-          | PART "的",
-            { explanation := "三种提出方式均受保护。", value := .term oversight.filingEntitlement }
+          | PART "的", { explanation := "三种提出方式均受保护。", value := .term oversight.filingEntitlement }
         | NOUN "权利" =>
             model filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
               { explanation := "提出申诉、控告或检举的权利。" }
@@ -194,17 +165,13 @@ formalized_article article41
                 classify respondent, eligible, alleged respondent matter conduct)
               filingRule.effect.2.map fun form => (form, status)) => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜但是不得捏造或者歪曲事实进行诬告陷害
-    | VERB
-      | CCONJ "但是",
-        { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
+    | VERB  -- AI 层级原文：动词短语｜但是不得捏造或者歪曲事实进行诬告陷害
+      | CCONJ "但是", { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
       | AUX "不得" =>
           model abuseBan : NKind := .prohibition =>
             { explanation := "禁止独立于有权提出批评或申诉，不能因证据不足自动推出违反。" }
-      -- AI 层级原文：动词短语｜捏造或者歪曲事实
-      | VERB
-        -- AI 层级原文：动词短语｜捏造或者歪曲
-        | VERB collect alterations
+      | VERB  -- AI 层级原文：动词短语｜捏造或者歪曲事实
+        | VERB collect alterations  -- AI 层级原文：动词短语｜捏造或者歪曲
           | VERB "捏造" =>
               model fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
                 { explanation := "捏造事实，与歪曲是两个可独立满足的分支。" }
@@ -238,24 +205,18 @@ formalized_article article41
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               abuseRule.activeStatus (scope, classify person holder, evidence person event item factsItem)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。
   | S handlePetitions source 41 "2"
-    -- AI 层级原文：介词短语·修饰｜对于公民的申诉、控告或者检举
-    | ADP .adjunction
-      | ADP "对于",
-        { explanation := "查处义务的触发事项。", value := .term handlePetitions.petitions }
-      -- AI 层级原文：名词短语｜公民的申诉、控告或者检举
-      | NOUN
-        -- AI 层级原文：名词短语｜公民的
-        | NOUN .adjunction
+    -- AI 层级原文：句子｜对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。
+    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于公民的申诉、控告或者检举
+      | ADP "对于", { explanation := "查处义务的触发事项。", value := .term handlePetitions.petitions }
+      | NOUN  -- AI 层级原文：名词短语｜公民的申诉、控告或者检举
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field applicant := protectListedOwnership.citizen =>
                   { explanation := "沿用公民身份术语。" }
-          | PART "的",
-            { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
-        -- AI 层级原文：名词短语｜申诉、控告或者检举
-        | NOUN collect petitions
+          | PART "的", { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
+        | NOUN collect petitions  -- AI 层级原文：名词短语｜申诉、控告或者检举
           | NOUN "申诉" =>
               use_term oversight.appealTerm as petitionAppeal =>
                 { explanation := "所列提交方式之一，分别判断。" }
@@ -270,23 +231,13 @@ formalized_article article41
               use_term oversight.reportTerm as petitionReport =>
                 { explanation := "所列提交方式之一，分别判断。" }
     | PUNCT "，"
-    -- AI 层级原文：名词短语｜有关国家机关
-    | NOUN
-      | ADJ "有关" =>
-          model relevant := oversight.relevant =>
-            { explanation := "负责机关须与该次提交有法定关联。" }
-      | NOUN "国家机关" =>
-          model handlingOrgan := oversight.criticizedOrgan =>
-            { explanation := "负责处理的机关。" }
-    -- AI 层级原文：动词短语｜必须查清事实，负责处理
-    | VERB
-      | AUX "必须" =>
-          model dutyModality : NKind := .duty =>
-            { explanation := "依法承担查清事实及负责处理两项义务。" }
-      -- AI 层级原文：动词短语｜查清事实，负责处理
-      | VERB collect predicates
-        -- AI 层级原文：动词短语｜查清事实
-        | VERB
+    | NOUN  -- AI 层级原文：名词短语｜有关国家机关
+      | ADJ "有关" => model relevant := oversight.relevant => { explanation := "负责机关须与该次提交有法定关联。" }
+      | NOUN "国家机关" => model handlingOrgan := oversight.criticizedOrgan => { explanation := "负责处理的机关。" }
+    | VERB  -- AI 层级原文：动词短语｜必须查清事实，负责处理
+      | AUX "必须" => model dutyModality : NKind := .duty => { explanation := "依法承担查清事实及负责处理两项义务。" }
+      | VERB collect predicates  -- AI 层级原文：动词短语｜查清事实，负责处理
+        | VERB  -- AI 层级原文：动词短语｜查清事实
           | VERB "查清" =>
               model investigate : ObjectId := ⟨"cn.constitution.art41.investigate"⟩ =>
                 { explanation := "查清相应事项的事实。" }
@@ -294,8 +245,7 @@ formalized_article article41
               model submittedFacts : ObjectId := ⟨"cn.constitution.art41.submittedFacts"⟩ =>
                 { explanation := "调查的标的是提出事项所涉及事实。" }
         | PUNCT "，" []
-        -- AI 层级原文：动词短语｜负责处理
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜负责处理
           | VERB "负责" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art41.responsibility"⟩ =>
                 { explanation := "由相关机关对处理负责。" }
@@ -325,23 +275,17 @@ formalized_article article41
               handlePetitions.performanceKeys.map fun (action, basis) =>
                 (action, duty, performed organ event who action basis)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜任何人不得压制和打击报复。
-  | S prohibitRetaliation source 41 "2"
-    -- AI 层级原文：名词短语｜任何人
-    | NOUN
+  | S prohibitRetaliation source 41 "2"  -- AI 层级原文：句子｜任何人不得压制和打击报复。
+    | NOUN  -- AI 层级原文：名词短语｜任何人
       | DET "任何" =>
           model anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "统摄本短语所列范围。" }
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
             { explanation := "禁止不只约束承担处理义务的机关。" }
-    -- AI 层级原文：动词短语｜不得压制和打击报复
-    | VERB
-      | AUX "不得" =>
-          model ban : NKind := .prohibition =>
-            { explanation := "独立禁止压制或打击报复。" }
-      -- AI 层级原文：动词短语｜压制和打击报复
-      | VERB collect acts
+    | VERB  -- AI 层级原文：动词短语｜不得压制和打击报复
+      | AUX "不得" => model ban : NKind := .prohibition => { explanation := "独立禁止压制或打击报复。" }
+      | VERB collect acts  -- AI 层级原文：动词短语｜压制和打击报复
         | VERB "压制" =>
             model suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
               { explanation := "压制独立判断，不要求同时有报复。" }
@@ -364,20 +308,14 @@ formalized_article article41
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               retaliationRule.activeStatus (scope, classify actor person, evidence actor event target)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。
   | S seekCompensation source 41 "3"
-    -- AI 层级原文：名词短语｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人
-    | NOUN
-      -- AI 层级原文：动词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利而受到损失的
-      | VERB .adjunction
-        -- AI 层级原文：介词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利
-        | ADP .adjunction
-          | ADP "由于",
-            { explanation := "受损必须可归因于该侵权。", value := .term seekCompensation.infringement }
-          -- AI 层级原文：从句｜国家机关和国家工作人员侵犯公民权利
-          | S
-            -- AI 层级原文：名词短语｜国家机关和国家工作人员
-            | NOUN collect liableActors
+    -- AI 层级原文：句子｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。
+    | NOUN  -- AI 层级原文：名词短语｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利而受到损失的
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利
+          | ADP "由于", { explanation := "受损必须可归因于该侵权。", value := .term seekCompensation.infringement }
+          | S  -- AI 层级原文：从句｜国家机关和国家工作人员侵犯公民权利
+            | NOUN collect liableActors  -- AI 层级原文：名词短语｜国家机关和国家工作人员
               | NOUN "国家机关" =>
                   model responsibleOrgan := oversight.criticizedOrgan =>
                     { explanation := "国家机关是这一短语所列的主体类别之一。" }
@@ -388,8 +326,7 @@ formalized_article article41
             | VERB "侵犯" =>
                 model infringement : ObjectId := ⟨"cn.constitution.art41.infringement"⟩ =>
                   { explanation := "须核国家机关或国家工作人员侵犯公民权利。" }
-            -- AI 层级原文：名词短语｜公民权利
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜公民权利
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
                     model root_field protectedCitizen := protectListedOwnership.citizen =>
@@ -397,34 +334,23 @@ formalized_article article41
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>
                     { explanation := "与受侵害事实对应的公民权利。" }
-        | CCONJ "而",
-          { explanation := "损失与该侵害之间有因果关联。", value := .term seekCompensation.loss }
-        | AUX "受到",
-          { explanation := "损失由请求人承受。", value := .term seekCompensation.sufferer }
+        | CCONJ "而", { explanation := "损失与该侵害之间有因果关联。", value := .term seekCompensation.loss }
+        | AUX "受到", { explanation := "损失由请求人承受。", value := .term seekCompensation.sufferer }
         | NOUN "损失" =>
             model loss : ObjectId := ⟨"cn.constitution.art41.loss"⟩ =>
               { explanation := "所主张损失必须由该侵害造成。" }
-        | PART "的",
-          { explanation := "限定请求人。", value := .term seekCompensation.sufferer }
+        | PART "的", { explanation := "限定请求人。", value := .term seekCompensation.sufferer }
       | NOUN "人" =>
           model sufferer : ObjectId := ⟨"cn.constitution.art41.sufferer"⟩ =>
             { explanation := "请求权主体是因此受到损失的人，不另加国籍条件。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜有依照法律规定取得赔偿的权利
-    | VERB
-      | VERB "有" =>
-          model compensationModality : NKind := .right =>
-            { explanation := "依法律规定取得赔偿的权利。" }
-      -- AI 层级原文：名词短语｜依照法律规定取得赔偿的权利
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜依照法律规定取得赔偿的
-        | VERB .adjunction
-          -- AI 层级原文：介词短语·修饰｜依照法律规定
-          | ADP .adjunction
-            | ADP "依照",
-              { explanation := "赔偿须依照法律规定。", value := .term seekCompensation.rule }
-            -- AI 层级原文：名词短语｜法律规定
-            | NOUN
+    | VERB  -- AI 层级原文：动词短语｜有依照法律规定取得赔偿的权利
+      | VERB "有" => model compensationModality : NKind := .right => { explanation := "依法律规定取得赔偿的权利。" }
+      | NOUN  -- AI 层级原文：名词短语｜依照法律规定取得赔偿的权利
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律规定取得赔偿的
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
+            | ADP "依照", { explanation := "赔偿须依照法律规定。", value := .term seekCompensation.rule }
+            | NOUN  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm as law =>
                     { explanation := "适用法律另核。" }
@@ -437,8 +363,7 @@ formalized_article article41
           | NOUN "赔偿" export_term compensationTerm =>
               model compensation : ObjectId := ⟨"cn.constitution.art41.compensation"⟩ =>
                 { explanation := "侵权所致损失的赔偿，不同于第十三条征收征用的补偿。" }
-          | PART "的",
-            { explanation := "取得赔偿是权利。", value := .term seekCompensation.entitlement }
+          | PART "的", { explanation := "取得赔偿是权利。", value := .term seekCompensation.entitlement }
         | NOUN "权利" =>
             model entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
               { explanation := "返还或支付的具体请求另依法律。" }

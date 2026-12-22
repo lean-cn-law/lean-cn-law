@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -19,6 +20,22 @@ TAG = "-- AI 层级原文："
 
 CONTENT_ROLES = {"NOUN", "PROPN", "VERB", "ADJ", "NUM"}
 STRUCTURAL_ROLES = {"ADP", "ADV", "AUX", "CCONJ", "SCONJ", "DET", "PART"}
+
+
+def render_layer(line: str, label: str) -> str:
+    """Attach a generated label to its own header, never to the next child."""
+    code = line.rstrip("\r\n")
+    prefix, marker, _ = code.partition(TAG)
+    # Only replace a trailing generated comment, not a token in quoted text.
+    if marker and '--' not in prefix and not re.sub(r'"(?:[^"\\]|\\.)*"', '', prefix).count('"'):
+        code = prefix.rstrip()
+    inline = f"{code}  {label}"
+    width = sum(2 if unicodedata.east_asian_width(c) in "WF" else 1
+                for c in inline.expandtabs(8))
+    if width <= 120 and "--" not in code:
+        return inline + "\n"
+    indent = re.match(r"[ \t]*", code).group()
+    return f"{code}\n{indent}  {label}\n"
 
 
 def run_article_layer_parser(manifest: Path, env, *, include_style=False):
@@ -164,24 +181,25 @@ def main():
                 if not quote or i in wanted:
                     print(f"ADVISORY {label}:{i + 1}: 无法生成唯一、非空的层级原文标注")
                     continue
-                ws = re.match(r"[ \t]*", lines[i]).group()
-                wanted[i] = f'{ws}{TAG}{row["role"]}｜{quote}\n'
-        for i, expected in sorted(wanted.items()):
-            if lines[i - 1] != expected:
-                print(f"ADVISORY {label}:{i + 1}: "
-                      f"原文标注缺失或过时：{expected.strip()[len(TAG):]}")
-        for i in sorted(existing - {i - 1 for i in wanted}):
+                wanted[i] = f'{TAG}{row["role"]}｜{quote}'
+        consumed = set()
+        output = []
+        for i, line in enumerate(lines):
+            if i in wanted:
+                rendered = render_layer(line, wanted[i])
+                parts = rendered.splitlines(keepends=True)
+                if lines[i:i + len(parts)] != parts:
+                    print(f"ADVISORY {label}:{i + 1}: "
+                          f"原文标注缺失或过时：{wanted[i][len(TAG):]}")
+                elif len(parts) == 2:
+                    consumed.add(i + 1)
+                output.append(rendered)
+            elif i not in existing:
+                output.append(line)
+        for i in sorted(existing - consumed):
             print(f"ADVISORY {label}:{i + 1}: 孤立的层级原文标注：只标句子和短语，词叶不需此注释")
         labels += len(wanted)
         if args.fix and wanted:
-            # Keep prose outside macro commands, including the first sentence's label.
-            generated = existing | {i - 1 for i in wanted if lines[i - 1].lstrip().startswith(TAG)}
-            output = []
-            for i, line in enumerate(lines):
-                if i in wanted:
-                    output.append(wanted[i])
-                if i not in generated:
-                    output.append(line)
             source.write_text("".join(output), encoding="utf-8")
     print(f"Reviewed {labels} sentence and phrase labels in {articles} "
           "formalized_article commands (non-blocking).")

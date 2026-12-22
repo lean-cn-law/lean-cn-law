@@ -20,10 +20,8 @@ open CnLaw.Semantics.Constitution.PresidentialElection (election)
 formalized_article article82
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国副主席协助主席工作。
-  | S assistance source 82 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国副主席
-    | NOUN
+  | S assistance source 82 "1"  -- AI 层级原文：句子｜中华人民共和国副主席协助主席工作。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model viceState := stateNature.subject.id =>
@@ -31,13 +29,11 @@ formalized_article article82
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
-    -- AI 层级原文：动词短语｜协助主席工作
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜协助主席工作
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
             { explanation := "副主席具有协助主席工作的职责。" }
-      -- AI 层级原文：动词短语｜主席工作
-      | VERB .ccomp
+      | VERB .ccomp  -- AI 层级原文：动词短语｜主席工作
         | NOUN "主席" =>
             model principal : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
@@ -54,10 +50,8 @@ formalized_article article82
               (FactStatus.ofBool (holder == assistance.vice && principal == assistance.principal)).and
                 (observed person occasion assistance.assist assistance.work)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
-  | S delegation source 82 "2"
-    -- AI 层级原文：名词短语｜中华人民共和国副主席
-    | NOUN
+  | S delegation source 82 "2"  -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model viceState := stateNature.subject.id =>
@@ -65,42 +59,30 @@ formalized_article article82
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
-    -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
-    | VERB
-      -- AI 层级原文：动词短语｜受主席的委托
-      | VERB
-        | VERB "受",
-            { explanation := "主体须真实收到主席的授权。", value := .term delegation.entrust }
-        -- AI 层级原文：名词短语｜主席的委托
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜主席的
-          | NOUN .adjunction
+    | VERB  -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
+      | VERB  -- AI 层级原文：动词短语｜受主席的委托
+        | VERB "受", { explanation := "主体须真实收到主席的授权。", value := .term delegation.entrust }
+        | NOUN  -- AI 层级原文：名词短语｜主席的委托
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
             | NOUN "主席" =>
                 model principal : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
-            | PART "的",
-                { explanation := "限定委托者为主席。", value := .term delegation.principal }
+            | PART "的", { explanation := "限定委托者为主席。", value := .term delegation.principal }
           | NOUN "委托" =>
               model entrust : ObjectId := ⟨"cn.constitution.art82.entrust"⟩ =>
                 { explanation := "须有针对本次代行的委托。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜可以代行主席的部分职权
-      | VERB .conj
-        | AUX "可以" =>
-            model permissionKind : NKind := .permission =>
-              { explanation := "经委托才有本项代行许可。" }
+      | VERB .conj  -- AI 层级原文：动词短语｜可以代行主席的部分职权
+        | AUX "可以" => model permissionKind : NKind := .permission => { explanation := "经委托才有本项代行许可。" }
         | VERB "代行" =>
             model perform : ObjectId := ⟨"cn.constitution.art82.perform"⟩ =>
               { explanation := "代行不同于协助或承继职位。" }
-        -- AI 层级原文：名词短语｜主席的部分职权
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜主席的
-          | NOUN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜主席的部分职权
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
             | NOUN "主席" =>
                 model powerOwner : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
-            | PART "的",
-                { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
+            | PART "的", { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
           | DET "部分" =>
               model partialExtent : ObjectId := ⟨"cn.constitution.art82.partial"⟩ =>
                 { explanation := "只允许代行委托覆盖的部分职权。" }

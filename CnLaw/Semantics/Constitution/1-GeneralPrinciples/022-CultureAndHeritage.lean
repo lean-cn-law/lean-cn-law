@@ -15,30 +15,25 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereign
 formalized_article article22
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
   | S developCulture source 22 "1"
+    -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
     | NOUN "国家" =>
         model root_field state := stateNature.subject.id =>
           { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。" }
-    -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
     | VERB
-      -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
+      -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
       | VERB
+        -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
         | VERB "发展" =>
             model developServices : ObjectId := ⟨"cn.constitution.art22.developCulturalServices"⟩ =>
               { explanation := "发展后列各类文化事业。" }
-        -- AI 层级原文：名词短语｜为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
         | NOUN
-          -- AI 层级原文：动词短语·修饰｜为人民服务、为社会主义服务的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
-            | VERB collect goals
-              -- AI 层级原文：动词短语｜为人民服务
-              | VERB
-                -- AI 层级原文：介词短语·修饰｜为人民
-                | ADP .adjunction
-                  | ADP "为",
-                      { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
+          -- AI 层级原文：名词短语｜为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为人民服务、为社会主义服务的
+            | VERB collect goals  -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
+              | VERB  -- AI 层级原文：动词短语｜为人民服务
+                | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
+                  | ADP "为", { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
                   | NOUN "人民" =>
                       use_term popularSovereignty.peopleTerm as people =>
                         { explanation := "服务面向人民，人民不代替发展事业的国家。" }
@@ -46,12 +41,9 @@ formalized_article article22
                     model peopleService : ObjectId := ⟨"cn.constitution.art22.peopleService"⟩ =>
                       { explanation := "面向人民的服务目标。" }
               | PUNCT "、"
-              -- AI 层级原文：动词短语｜为社会主义服务
-              | VERB .conj
-                -- AI 层级原文：介词短语·修饰｜为社会主义
-                | ADP .adjunction
-                  | ADP "为",
-                      { explanation := "引出第二项服务的对象。", value := .term developCulture.socialistGoal }
+              | VERB .conj  -- AI 层级原文：动词短语｜为社会主义服务
+                | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为社会主义
+                  | ADP "为", { explanation := "引出第二项服务的对象。", value := .term developCulture.socialistGoal }
                   | NOUN "社会主义" =>
                       model socialistGoal := stateNature.ideology =>
                         { explanation := "此节点是第二项服务的对象，不能与国家或人民混用。" }
@@ -66,12 +58,10 @@ formalized_article article22
                   fromTargets := [`culturalServices]
                   target := `literatureOnly
                   reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
-          -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
           | NOUN collect serviceScope
-            -- AI 层级原文：名词短语｜文学艺术事业
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜文学艺术
-              | NOUN .adjunction collect literaryFields
+            -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
+            | NOUN  -- AI 层级原文：名词短语｜文学艺术事业
+              | NOUN .adjunction collect literaryFields  -- AI 层级原文：名词短语·修饰｜文学艺术
                 | NOUN "文学" =>
                     model literature : ObjectId := ⟨"cn.constitution.art22.literature"⟩ =>
                       { explanation := "文学是文学艺术事业的一个方面，共享事业中心词。" }
@@ -83,10 +73,8 @@ formalized_article article22
                     { explanation := "文化事业列表中的文学艺术事业。" }
               , { description := "就近读法的修饰对象。", syntaxRef := some `literatureOnly }
             | PUNCT "、"
-            -- AI 层级原文：名词短语｜新闻广播电视事业
-            | NOUN .conj
-              -- AI 层级原文：名词短语·修饰｜新闻广播电视
-              | NOUN .adjunction collect media
+            | NOUN .conj  -- AI 层级原文：名词短语｜新闻广播电视事业
+              | NOUN .adjunction collect media  -- AI 层级原文：名词短语·修饰｜新闻广播电视
                 | NOUN "新闻" =>
                     model news : ObjectId := ⟨"cn.constitution.art22.news"⟩ =>
                       { explanation := "新闻、广播、电视共同限定事业。" }
@@ -100,10 +88,8 @@ formalized_article article22
                   model newsAndBroadcast : ObjectId := ⟨"cn.constitution.art22.newsAndBroadcast"⟩ =>
                     { explanation := "新闻、广播与电视共同承接「事业」。" }
             | PUNCT "、"
-            -- AI 层级原文：名词短语｜出版发行事业
-            | NOUN .conj
-              -- AI 层级原文：名词短语·修饰｜出版发行
-              | NOUN .adjunction collect publicationSteps
+            | NOUN .conj  -- AI 层级原文：名词短语｜出版发行事业
+              | NOUN .adjunction collect publicationSteps  -- AI 层级原文：名词短语·修饰｜出版发行
                 | VERB "出版" =>
                     model publish : ObjectId := ⟨"cn.constitution.art22.publishingAction"⟩ =>
                       { explanation := "与发行共同限定事业类别。" }
@@ -114,8 +100,7 @@ formalized_article article22
                   model publishing : ObjectId := ⟨"cn.constitution.art22.publishing"⟩ =>
                     { explanation := "出版发行事业亦属列明发展对象。" }
             | PUNCT "、"
-            -- AI 层级原文：名词短语｜图书馆博物馆文化馆
-            | NOUN .conj collect venues
+            | NOUN .conj collect venues  -- AI 层级原文：名词短语｜图书馆博物馆文化馆
               | NOUN "图书馆" export_term libraryTerm =>
                   model library : ObjectId := ⟨"cn.constitution.art22.library"⟩ =>
                     { explanation := "图书馆与博物馆、文化馆为并列机构种类。" }
@@ -127,8 +112,7 @@ formalized_article article22
                     { explanation := "并列第三区分项，不要求与前两类同时成立。" }
             | CCONJ "和",
                 { explanation := "连接文化事业列举的末项，不及后文群众性文化活动。", value := .term developCulture.services }
-            -- AI 层级原文：名词短语｜其他文化事业
-            | NOUN .conj
+            | NOUN .conj  -- AI 层级原文：名词短语｜其他文化事业
               | ADJ "其他" =>
                   model openCultural : ObjectId := ⟨"cn.constitution.art22.otherCulturalCategory"⟩ =>
                     { explanation := "目录开放，并非凭名称一律接受。" }
@@ -141,20 +125,16 @@ formalized_article article22
               , { description := "「其他」保留开放类别；不凭名称为未列项目认定法律资格。" }
             , { description := "当前修饰对象是整个并列组。", syntaxRef := some `culturalServices }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜开展群众性的文化活动
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的文化活动
         | VERB "开展" =>
             model conductCulture : ObjectId := ⟨"cn.constitution.art22.conductCulturalActivities"⟩ =>
               { explanation := "国家开展群众性文化活动另成一项职责。" }
-        -- AI 层级原文：名词短语｜群众性的文化活动
-        | NOUN
-          -- AI 层级原文：形容词短语·修饰｜群众性的
-          | ADJ .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜群众性的文化活动
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
             | ADJ "群众性" =>
                 model massScope : ObjectId := ⟨"cn.constitution.art22.massCultureScope"⟩ =>
                   { explanation := "只修饰文化活动，不移到前项文化机构。" }
-            | PART "的",
-                { explanation := "群众性只修饰文化活动。", value := .term developCulture.massScope }
+            | PART "的", { explanation := "群众性只修饰文化活动。", value := .term developCulture.massScope }
           | NOUN "文化" =>
               model activityCultureDomain := developCulture.culturalDomain =>
                 { explanation := "款内活动的文化领域，和事业是不同种类。" }
@@ -217,20 +197,14 @@ formalized_article article22
                 return developCulture.goalsOn reading evidence) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
-  | S protectHeritage source 22 "2"
-    | NOUN "国家" =>
-        model state := stateNature.subject.id =>
-          { explanation := "遗产保护职责的国家主体。" }
-    -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
-    | VERB
+  | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
+    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "遗产保护职责的国家主体。" }
+    | VERB  -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
             { explanation := "规定保护职责，不确认个案登记或处罚。" }
-      -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
-      | NOUN
-        -- AI 层级原文：名词短语｜名胜古迹
-        | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
+        | NOUN  -- AI 层级原文：名词短语｜名胜古迹
           | NOUN "名胜" =>
               model landmark : ObjectId := ⟨"cn.constitution.art22.landmark"⟩ =>
                 { explanation := "名胜古迹一支的对象范围，不由本句给出名录。" }
@@ -238,26 +212,22 @@ formalized_article article22
               model historicSites : ObjectId := ⟨"cn.constitution.art22.historicSites"⟩ =>
                 { explanation := "名胜古迹属于独立保护类。" }
         | PUNCT "、"
-        -- AI 层级原文：名词短语｜珍贵文物
-        | NOUN .conj
+        | NOUN .conj  -- AI 层级原文：名词短语｜珍贵文物
           | ADJ "珍贵" =>
               model precious : ObjectId := ⟨"cn.constitution.art22.precious"⟩ =>
                 { explanation := "文物在本条明确由珍贵限定。" }
           | NOUN "文物" =>
               model relic : ObjectId := ⟨"cn.constitution.art22.relic"⟩ =>
                 { explanation := "作为珍贵文物类别的核心对象。" }
-        | CCONJ "和",
-            { explanation := "逐项判断保护类别，一项符合即落入保护范围。", value := .term FactStatus.or }
-        -- AI 层级原文：名词短语｜其他重要历史文化遗产
-        | NOUN .conj
+        | CCONJ "和", { explanation := "逐项判断保护类别，一项符合即落入保护范围。", value := .term FactStatus.or }
+        | NOUN .conj  -- AI 层级原文：名词短语｜其他重要历史文化遗产
           | ADJ "其他" =>
               model other : ObjectId := ⟨"cn.constitution.art22.otherHeritage"⟩ =>
                 { explanation := "开放项仍须有重要历史文化遗产证据。" }
           | ADJ "重要" =>
               model important : ObjectId := ⟨"cn.constitution.art22.important"⟩ =>
                 { explanation := "其他遗产须核对重要性，不由名目代替。" }
-          -- AI 层级原文：名词短语｜历史文化遗产
-          | NOUN export_term heritageTerm
+          | NOUN export_term heritageTerm  -- AI 层级原文：名词短语｜历史文化遗产
             | NOUN "历史" =>
                 model historicalCharacter : ObjectId := ⟨"cn.constitution.art22.historicalCharacter"⟩ =>
                   { explanation := "限定遗产的历史方面。" }

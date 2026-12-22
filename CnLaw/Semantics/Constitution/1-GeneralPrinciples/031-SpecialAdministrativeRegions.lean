@@ -18,33 +18,25 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 formalized_article article31
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
-  | S establishSpecialRegion source 31 "1"
+  | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
     | NOUN "国家" =>
         model root_field state := stateNature.subject.id =>
           { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
-    -- AI 层级原文：动词短语｜在必要时得设立特别行政区
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜在必要时
-      | ADP .adjunction
-        | ADP "在",
-          { explanation := "引入设立的必要性条件。", value := .term establishSpecialRegion.requirement }
-        -- AI 层级原文：名词短语｜必要时
-        | NOUN
+    | VERB  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在必要时
+        | ADP "在", { explanation := "引入设立的必要性条件。", value := .term establishSpecialRegion.requirement }
+        | NOUN  -- AI 层级原文：名词短语｜必要时
           | ADJ "必要" =>
               model requirement : ObjectId := ⟨"cn.constitution.art31.necessityToEstablish"⟩ =>
                 { explanation := "是否必要须就拟设立事项提供证据。" }
           | NOUN "时" =>
               model necessity : (FactStatus → FactStatus) := id =>
                 { explanation := "必要性须就具体设立事项核实，法条规定条件不等于该条件已满足。" }
-      | AUX "得" =>
-          model power : NKind := .power =>
-            { explanation := "设立权力以必要为条件，不是必须设立或已经设立。" }
+      | AUX "得" => model power : NKind := .power => { explanation := "设立权力以必要为条件，不是必须设立或已经设立。" }
       | VERB "设立" =>
           model establish : ObjectId := ⟨"cn.constitution.art31.establishRegion"⟩ =>
             { explanation := "设立不同于规定区内制度。" }
-      -- AI 层级原文：名词短语｜特别行政区
-      | NOUN export_term specialRegionTerm
+      | NOUN export_term specialRegionTerm  -- AI 层级原文：名词短语｜特别行政区
         | ADJ "特别" =>
             model root_field specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
               { explanation := "特区的类别性质，不适用一般行政分类的当然推定。" }
@@ -72,18 +64,13 @@ formalized_article article31
               node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。
   | S prescribeSpecialRegionSystem source 31 "1"
-    -- AI 层级原文：名词短语｜在特别行政区内实行的制度
-    | NOUN
-      -- AI 层级原文：动词短语·修饰｜在特别行政区内实行的
-      | VERB .adjunction
-        -- AI 层级原文：介词短语·修饰｜在特别行政区内
-        | ADP .adjunction
-          | ADP "在",
-            { explanation := "引出实行制度的地域。", value := .term prescribeSpecialRegionSystem.region }
-          -- AI 层级原文：名词短语｜特别行政区
-          | NOUN
+    -- AI 层级原文：句子｜在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。
+    | NOUN  -- AI 层级原文：名词短语｜在特别行政区内实行的制度
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜在特别行政区内实行的
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在特别行政区内
+          | ADP "在", { explanation := "引出实行制度的地域。", value := .term prescribeSpecialRegionSystem.region }
+          | NOUN  -- AI 层级原文：名词短语｜特别行政区
             | ADJ "特别" =>
                 model specialCategory := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
@@ -91,8 +78,7 @@ formalized_article article31
                 model root_field region := establishSpecialRegion.region =>
                   { explanation := "复用首句类别；这里限定区内实行的制度。" }
             , { formalization := fun node => use_term establishSpecialRegion.specialRegionTerm => node }
-          | ADP "内",
-            { explanation := "范围限于该特别行政区内。", value := .term prescribeSpecialRegionSystem.region }
+          | ADP "内", { explanation := "范围限于该特别行政区内。", value := .term prescribeSpecialRegionSystem.region }
         | VERB "实行" =>
             model implementedRegime : ObjectId := ⟨"cn.constitution.art31.regionImplementation"⟩ =>
               { explanation := "制度在本区实行是客体限定，不表示立法已经完成。" }
@@ -101,30 +87,25 @@ formalized_article article31
       | NOUN "制度" =>
           model regime : ObjectId := ⟨"cn.constitution.art31.regionRegime"⟩ =>
             { explanation := "在特别行政区内实行的制度；本句不指定具体制度。" }
-    -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜按照具体情况
-      | ADP .adjunction
+    | VERB  -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按照具体情况
         | ADP "按照" =>
             model accordingTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) := (fun evidence condition => evidence condition) =>
               { explanation := "查询拟定该区制度的具体情况，不把设立必要性当作此项证据。" }
-        -- AI 层级原文：名词短语｜具体情况
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜具体情况
           | ADJ "具体" =>
               model particular : ObjectId := ⟨"cn.constitution.art31.particularCircumstances"⟩ =>
                 { explanation := "针对该特区及其制度方案的具体情况。" }
           | NOUN "情况" =>
               model circumstances : ObjectId := ⟨"cn.constitution.art31.specificCircumstances"⟩ =>
                 { explanation := "只限定后句规定区内制度，不与前句必要性混同。" }
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
         | ADP "由" =>
             model legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as legislator =>
             { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
-      -- AI 层级原文：介词短语·修饰｜以法律
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以法律
         | ADP "以" =>
             model inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }

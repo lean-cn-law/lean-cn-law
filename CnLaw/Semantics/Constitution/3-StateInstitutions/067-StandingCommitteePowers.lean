@@ -23,31 +23,26 @@ formalized_article article67
   source 67
   where
   | S powers source "1"
+    -- AI 层级原文：句子｜全国人民代表大会常务委员会行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十三）决定驻外全权代表的任免；（十四）决定同外国缔结的条约和重要协定的批准和废除；（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；（十六）规定和决定授予国家的勋章和荣誉称号；（十七）决定特赦；（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（十九）决定全国总动员或者局部动员；（二十）决定全国或者个别省、自治区、直辖市的戒严；（二十一）全国人民代表大会授予的其他职权。
     | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
         { explanation := "第一层统领主体适用于所有编号项。" }
-    -- AI 层级原文：动词短语｜行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
     | VERB
+      -- AI 层级原文：动词短语｜行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十三）决定驻外全权代表的任免；（十四）决定同外国缔结的条约和重要协定的批准和废除；（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；（十六）规定和决定授予国家的勋章和荣誉称号；（十七）决定特赦；（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（十九）决定全国总动员或者局部动员；（二十）决定全国或者个别省、自治区、直辖市的戒严；（二十一）全国人民代表大会授予的其他职权。
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm as exerciseListed =>
             { explanation := "统领各项职权的行使。" }
-      -- AI 层级原文：名词短语｜下列职权
-      | NOUN
-        -- AI 层级原文：DET·修饰｜下列
-        | DET .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜下列职权
+        | DET .adjunction  -- AI 层级原文：DET·修饰｜下列
           | DET "下列"
             , { explanation := "指向下文所列各项。" }
-        | NOUN "职权" =>
-            model modality : NKind := .power =>
-              { explanation := "各项是依法授予的职权，不证明已经行使。" }
+        | NOUN "职权" => model modality : NKind := .power => { explanation := "各项是依法授予的职权，不证明已经行使。" }
       | PUNCT "："
-      -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
       | VERB collect items :
+        -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十三）决定驻外全权代表的任免；（十四）决定同外国缔结的条约和重要协定的批准和废除；（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；（十六）规定和决定授予国家的勋章和荣誉称号；（十七）决定特赦；（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（十九）决定全国总动员或者局部动员；（二十）决定全国或者个别省、自治区、直辖市的戒严；（二十一）全国人民代表大会授予的其他职权。
           (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectRef ⊕ (ClauseKey `office) ⊕ ObjectId) (ClauseKey `delegation))
-        -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
-        | VERB source 67 "1[1].1"
+        | VERB source 67 "1[1].1"  -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
           | PUNCT "（一）"
-          -- AI 层级原文：动词短语｜解释宪法
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜解释宪法
             | VERB "解释" =>
                 model interpretConstitutionBinding : (ClauseKey `action) := ⟨⟨"cn.action.interpretConstitution"⟩⟩ =>
                   { explanation := "解释宪法是本项明确的一项权能，不等同于监督实施。" }
@@ -55,15 +50,12 @@ formalized_article article67
                 use_term constitutionalSupremacy.constitutionTerm as interpretedConstitution =>
                   { explanation := "此处引用宪法。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜监督宪法的实施
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜监督宪法的实施
             | VERB "监督" =>
                 model superviseImplementationBinding : (ClauseKey `action) := ⟨⟨"cn.action.superviseConstitutionImplementation"⟩⟩ =>
                   { explanation := "监督的是宪法的实施，不是监督宪法本身。" }
-            -- AI 层级原文：名词短语｜宪法的实施
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜宪法的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜宪法的实施
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宪法的
                 | NOUN "宪法" =>
                     use_term constitutionalSupremacy.constitutionTerm as supervisedConstitution =>
                       { explanation := "此处引用宪法。" }
@@ -73,13 +65,11 @@ formalized_article article67
                   model implementation : ObjectId := ⟨"cn.constitution.art67.implementation"⟩ =>
                     { explanation := "监督对象是宪法的实施。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；
         | VERB source 67 "1[1].2"
+          -- AI 层级原文：动词短语｜（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；
           | PUNCT "（二）"
-          -- AI 层级原文：动词短语｜制定和修改除应当由全国人民代表大会制定的法律以外的其他法律
-          | VERB
-            -- AI 层级原文：动词短语｜制定和修改
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜制定和修改除应当由全国人民代表大会制定的法律以外的其他法律
+            | VERB  -- AI 层级原文：动词短语｜制定和修改
               | VERB "制定" =>
                   model enactStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.enactStatute"⟩⟩ =>
                     { explanation := "制定其他法律。" }
@@ -88,22 +78,17 @@ formalized_article article67
               | VERB "修改" .conj =>
                   model amendStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.amendStatute"⟩⟩ =>
                     { explanation := "修改其他法律。" }
-            -- AI 层级原文：名词短语｜除应当由全国人民代表大会制定的法律以外的其他法律
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜除应当由全国人民代表大会制定的法律以外的
-              | NOUN .adjunction
-                -- AI 层级原文：介词短语·修饰｜除应当由全国人民代表大会制定的法律以外
-                | ADP .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜除应当由全国人民代表大会制定的法律以外的其他法律
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜除应当由全国人民代表大会制定的法律以外的
+                | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜除应当由全国人民代表大会制定的法律以外
                   | ADP "除" =>
                       model exclusionStartBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.exclusionStart"⟩⟩ =>
                         { explanation := "引出保留给全国人大的立法范围。" }
-                  -- AI 层级原文：动词短语｜应当由全国人民代表大会制定
-                  | VERB
+                  | VERB  -- AI 层级原文：动词短语｜应当由全国人民代表大会制定
                     | AUX "应当" =>
                         model mandatedEnactmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.mandatedEnactment"⟩⟩ =>
                           { explanation := "排除标准是法律要求由全国人大制定。" }
-                    -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-                    | ADP .adjunction
+                    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
                       | ADP "由"
                         , { explanation := "引出应当制定法律的机关。" }
                       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress1 =>
@@ -128,13 +113,12 @@ formalized_article article67
                   use_term constitutionalSupremacy.nationalLawTerm as nationalLaw2_2 =>
                     { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；
         | VERB source 67 "1[1].3"
+          -- AI 层级原文：动词短语｜（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；
           | PUNCT "（三）"
-          -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触
           | VERB
-            -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
               | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress2 =>
@@ -146,17 +130,13 @@ formalized_article article67
                   model boundedRecessPeriodBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.boundedRecessPeriod"⟩⟩ =>
                     { explanation := "本项条件限定于闭会期间。" }
             | PUNCT "，"
-            -- AI 层级原文：介词短语·修饰｜对全国人民代表大会制定的法律
-            | ADP .adjunction
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会制定的法律
               | ADP "对" =>
                   model preposedLegislativeObjectBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.preposedLegislativeObject"⟩⟩ =>
                     { explanation := "指示前置法律对象而非时间条件。" }
-              -- AI 层级原文：名词短语｜全国人民代表大会制定的法律
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜全国人民代表大会制定的
-                | NOUN .adjunction
-                  -- AI 层级原文：动词短语｜全国人民代表大会制定
-                  | VERB
+              | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会制定的法律
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会制定的
+                  | VERB  -- AI 层级原文：动词短语｜全国人民代表大会制定
                     | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress3 =>
                         { explanation := "此处对象是全国人大，而非常委会。" }
                     | VERB "制定" =>
@@ -167,18 +147,15 @@ formalized_article article67
                 | NOUN "法律" =>
                     use_term constitutionalSupremacy.nationalLawTerm as nationalLaw3_1 =>
                       { explanation := "此处引用法律，保留本项对范围的限定。" }
-            -- AI 层级原文：动词短语｜进行部分补充和修改
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜进行部分补充和修改
               | VERB "进行" =>
                   model partialLegislativeActionBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialLegislativeAction"⟩⟩ =>
                     { explanation := "指向后载两种局部立法动作。" }
-              -- AI 层级原文：名词短语｜部分补充和修改
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜部分补充和修改
                 | ADJ "部分" =>
                     model partialExtentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialExtent"⟩⟩ =>
                       { explanation := "补充及修改只及法律的一部分。" }
-                -- AI 层级原文：动词短语｜补充和修改
-                | VERB
+                | VERB  -- AI 层级原文：动词短语｜补充和修改
                   | VERB "补充" =>
                       model supplementEnactedLawPartBinding : (ClauseKey `action) := ⟨⟨"cn.action.supplementEnactedLawPart"⟩⟩ =>
                         { explanation := "仅补充全国人大制定的法律的一部分。" }
@@ -188,22 +165,18 @@ formalized_article article67
                       model amendEnactedLawPartBinding : (ClauseKey `action) := ⟨⟨"cn.action.amendEnactedLawPart"⟩⟩ =>
                         { explanation := "仅修改全国人大制定的法律的一部分。" }
             | PUNCT "，"
-            -- AI 层级原文：动词短语｜但是不得同该法律的基本原则相抵触
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜但是不得同该法律的基本原则相抵触
               | CCONJ "但是" =>
                   model exceptionToPowerBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.exceptionToPower"⟩⟩ =>
                     { explanation := "引出对局部补充和修改的限制。" }
               | AUX "不得" =>
                   model prohibitedConflictBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.prohibitedConflict"⟩⟩ =>
                     { explanation := "抵触同一法律的基本原则的行为被禁止。" }
-              -- AI 层级原文：介词短语·修饰｜同该法律的基本原则
-              | ADP .adjunction
+              | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同该法律的基本原则
                 | ADP "同"
                   , { explanation := "引出不得抵触的比较对象。" }
-                -- AI 层级原文：名词短语｜该法律的基本原则
-                | NOUN
-                  -- AI 层级原文：名词短语·修饰｜该法律的
-                  | NOUN .adjunction
+                | NOUN  -- AI 层级原文：名词短语｜该法律的基本原则
+                  | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜该法律的
                     | DET "该" =>
                         model sameBoundLawBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sameBoundLaw"⟩⟩ =>
                           { explanation := "回指全国人大制定的前述法律。" }
@@ -222,11 +195,9 @@ formalized_article article67
                   model conflictWithBasicPrinciplesBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.conflictWithBasicPrinciples"⟩⟩ =>
                     { explanation := "抵触该法基本原则的补充或修改被排除。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（四）解释法律；
-        | VERB source 67 "1[1].4"
+        | VERB source 67 "1[1].4"  -- AI 层级原文：动词短语｜（四）解释法律；
           | PUNCT "（四）"
-          -- AI 层级原文：动词短语｜解释法律
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜解释法律
             | VERB "解释" =>
                 model interpretStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.interpretStatute"⟩⟩ =>
                   { explanation := "解释法律另列于第四项，不能以宪法解释代替。" }
@@ -234,13 +205,12 @@ formalized_article article67
                 use_term constitutionalSupremacy.nationalLawTerm as interpretedStatute =>
                   { explanation := "此处引用法律，保留本项对范围的限定。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；
         | VERB source 67 "1[1].5"
+          -- AI 层级原文：动词短语｜（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；
           | PUNCT "（五）"
-          -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
           | VERB
-            -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
               | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress4 =>
@@ -252,8 +222,7 @@ formalized_article article67
                   model boundedRecessPeriod2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.boundedRecessPeriod"⟩⟩ =>
                     { explanation := "本项条件限定于闭会期间。" }
             | PUNCT "，"
-            -- AI 层级原文：动词短语｜审查和批准
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜审查和批准
               | VERB "审查" =>
                   model reviewAdjustmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.reviewAdjustment"⟩⟩ =>
                     { explanation := "审查执行中必须作的部分调整。" }
@@ -262,16 +231,11 @@ formalized_article article67
               | VERB "批准" .conj =>
                   model approveAdjustmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.approveAdjustment"⟩⟩ =>
                     { explanation := "批准执行中必须作的部分调整。" }
-            -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜国民经济和社会发展计划、国家预算在执行过程中所必须作的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算
-                | NOUN
-                  -- AI 层级原文：名词短语｜国民经济和社会发展计划
-                  | NOUN
-                    -- AI 层级原文：名词短语·修饰｜国民经济和社会发展
-                    | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国民经济和社会发展计划、国家预算在执行过程中所必须作的
+                | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算
+                  | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划
+                    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国民经济和社会发展
                       | NOUN "国民经济" =>
                           model nationalEconomyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalEconomy"⟩⟩ =>
                             { explanation := "共同限定所涉计划。" }
@@ -287,14 +251,11 @@ formalized_article article67
                   | NOUN "国家预算" =>
                       model stateBudgetBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateBudget"⟩⟩ =>
                         { explanation := "调整的第二类依据是国家预算。" }
-                -- AI 层级原文：动词短语·修饰｜在执行过程中所必须作
-                | VERB .adjunction
-                  -- AI 层级原文：介词短语·修饰｜在执行过程中
-                  | ADP .adjunction
+                | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜在执行过程中所必须作
+                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在执行过程中
                     | ADP "在"
                       , { explanation := "引出计划或预算的执行过程。" }
-                    -- AI 层级原文：名词短语·修饰｜执行过程中
-                    | NOUN .adjunction
+                    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜执行过程中
                       | NOUN "执行" =>
                           model implementationOfPlanOrBudgetBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.implementationOfPlanOrBudget"⟩⟩ =>
                             { explanation := "调整须与该计划或预算的实际执行有关。" }
@@ -320,20 +281,16 @@ formalized_article article67
                   model adjustmentProposalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.adjustmentProposal"⟩⟩ =>
                     { explanation := "审查批准的直接对象是调整方案，不是原计划或整份预算。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；
         | VERB source 67 "1[1].6"
+          -- AI 层级原文：动词短语｜（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；
           | PUNCT "（六）"
-          -- AI 层级原文：动词短语｜监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作
             | VERB "监督" =>
                 model superviseInstitutionalWorkBinding : (ClauseKey `action) := ⟨⟨"cn.action.superviseInstitutionalWork"⟩⟩ =>
                   { explanation := "监督所列机关的工作。" }
-            -- AI 层级原文：名词短语｜国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜国务院、中央军事委员会、最高人民法院和最高人民检察院的工作
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院、中央军事委员会、最高人民法院和最高人民检察院的
+                | NOUN  -- AI 层级原文：名词短语｜国务院、中央军事委员会、最高人民法院和最高人民检察院
                   | PROPN "国务院" =>
                       model premierInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。" }
@@ -342,8 +299,7 @@ formalized_article article67
                       model militaryChairInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                         { explanation := "此处明指中央军事委员会这一机关。" }
                   | PUNCT "、"
-                  -- AI 层级原文：名词短语｜国家监察委员会、
-                  | NOUN retained_from .amended2018
+                  | NOUN retained_from .amended2018  -- AI 层级原文：名词短语｜国家监察委员会、
                     | PROPN "国家监察委员会" =>
                         model directorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。" }
@@ -362,20 +318,16 @@ formalized_article article67
                   model institutionalWorkBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.institutionalWork"⟩⟩ =>
                     { explanation := "监督对象是明列机关的工作。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；
         | VERB source 67 "1[1].7"
+          -- AI 层级原文：动词短语｜（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；
           | PUNCT "（七）"
-          -- AI 层级原文：动词短语｜撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令
             | VERB "撤销" =>
                 model annulStateCouncilInstrumentBinding : (ClauseKey `action) := ⟨⟨"cn.action.annulStateCouncilInstrument"⟩⟩ =>
                   { explanation := "撤销同上位法相抵触的国务院文件。" }
-            -- AI 层级原文：名词短语｜国务院制定的同宪法、法律相抵触的行政法规、决定和命令
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜国务院制定的
-              | NOUN .adjunction
-                -- AI 层级原文：动词短语｜国务院制定
-                | VERB
+            | NOUN  -- AI 层级原文：名词短语｜国务院制定的同宪法、法律相抵触的行政法规、决定和命令
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院制定的
+                | VERB  -- AI 层级原文：动词短语｜国务院制定
                   | PROPN "国务院" =>
                       model premierInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。" }
@@ -384,16 +336,12 @@ formalized_article article67
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
                 | PART "的"
                   , { explanation := "制定机关限定待撤销的文件。" }
-              -- AI 层级原文：名词短语·修饰｜同宪法、法律相抵触的
-              | NOUN .adjunction
-                -- AI 层级原文：动词短语｜同宪法、法律相抵触
-                | VERB
-                  -- AI 层级原文：介词短语·修饰｜同宪法、法律
-                  | ADP .adjunction
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜同宪法、法律相抵触的
+                | VERB  -- AI 层级原文：动词短语｜同宪法、法律相抵触
+                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法、法律
                     | ADP "同"
                       , { explanation := "引出抵触的对照规范。" }
-                    -- AI 层级原文：名词短语｜宪法、法律
-                    | NOUN
+                    | NOUN  -- AI 层级原文：名词短语｜宪法、法律
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm as constitution7_1 =>
                             { explanation := "此处引用宪法。" }
@@ -406,8 +354,7 @@ formalized_article article67
                         { explanation := "以国务院文件与宪法或法律相抵触为对象条件。" }
                 | PART "的"
                   , { explanation := "抵触条件限定所列文件。" }
-              -- AI 层级原文：名词短语｜行政法规、决定和命令
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜行政法规、决定和命令
                 | NOUN "行政法规" =>
                     model administrativeRegulationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeRegulation"⟩⟩ =>
                       { explanation := "国务院所制定的行政法规。" }
@@ -421,22 +368,19 @@ formalized_article article67
                     model stateCouncilOrderBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateCouncilOrder"⟩⟩ =>
                       { explanation := "国务院所制定的命令。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；
         | VERB source 67 "1[1].8"
+          -- AI 层级原文：动词短语｜（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；
           | PUNCT "（八）"
-          -- AI 层级原文：动词短语｜撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
           | VERB
+            -- AI 层级原文：动词短语｜撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
             | VERB "撤销" =>
                 model annulLocalInstrumentBinding : (ClauseKey `action) := ⟨⟨"cn.action.annulLocalInstrument"⟩⟩ =>
                   { explanation := "撤销同上位法相抵触的地方文件。" }
-            -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
             | NOUN
-              -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市国家权力机关制定的
-              | NOUN .adjunction
-                -- AI 层级原文：动词短语｜省、自治区、直辖市国家权力机关制定
-                | VERB
-                  -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关
-                  | NOUN
+              -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市国家权力机关制定的
+                | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市国家权力机关制定
+                  | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关
                     | NOUN "省" =>
                         model provinceBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.province"⟩⟩ =>
                           { explanation := "地区范围之一为省。" }
@@ -456,16 +400,12 @@ formalized_article article67
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
                 | PART "的"
                   , { explanation := "制定者限定后面的地方文件。" }
-              -- AI 层级原文：名词短语·修饰｜同宪法、法律和行政法规相抵触的
-              | NOUN .adjunction
-                -- AI 层级原文：动词短语｜同宪法、法律和行政法规相抵触
-                | VERB
-                  -- AI 层级原文：介词短语·修饰｜同宪法、法律和行政法规
-                  | ADP .adjunction
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜同宪法、法律和行政法规相抵触的
+                | VERB  -- AI 层级原文：动词短语｜同宪法、法律和行政法规相抵触
+                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法、法律和行政法规
                     | ADP "同"
                       , { explanation := "引出上位规范。" }
-                    -- AI 层级原文：名词短语｜宪法、法律和行政法规
-                    | NOUN
+                    | NOUN  -- AI 层级原文：名词短语｜宪法、法律和行政法规
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm as constitution8_1 =>
                             { explanation := "此处引用宪法。" }
@@ -483,8 +423,7 @@ formalized_article article67
                         { explanation := "以地方文件同宪法、法律或行政法规相抵触为对象条件。" }
                 | PART "的"
                   , { explanation := "抵触条件限定地方文件。" }
-              -- AI 层级原文：名词短语｜地方性法规和决议
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜地方性法规和决议
                 | NOUN "地方性法规" =>
                     model localRegulationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localRegulation"⟩⟩ =>
                       { explanation := "第一类撤销对象为地方性法规。" }
@@ -494,13 +433,12 @@ formalized_article article67
                     model localResolutionBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localResolution"⟩⟩ =>
                       { explanation := "第二类撤销对象为决议。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；
         | VERB source 67 "1[1].9"
+          -- AI 层级原文：动词短语｜（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；
           | PUNCT "（九）"
-          -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选
           | VERB
-            -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
               | ADP "在"
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress5 =>
@@ -512,16 +450,12 @@ formalized_article article67
                   model boundedRecessPeriod3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.boundedRecessPeriod"⟩⟩ =>
                     { explanation := "本项条件限定于闭会期间。" }
             | PUNCT "，"
-            -- AI 层级原文：介词短语·修饰｜根据国务院总理的提名
-            | ADP .adjunction
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据国务院总理的提名
               | ADP "根据"
                 , { explanation := "引出本次提名。" }
-              -- AI 层级原文：名词短语｜国务院总理的提名
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜国务院总理的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜国务院总理
-                  | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜国务院总理的提名
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院总理的
+                  | NOUN  -- AI 层级原文：名词短语｜国务院总理
                     | PROPN "国务院" =>
                         model premierInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                           { explanation := "此处明指国务院这一机关。" }
@@ -537,10 +471,8 @@ formalized_article article67
             | VERB "决定" =>
                 model chooseCabinetNomineeBinding : (ClauseKey `action) := ⟨⟨"cn.action.chooseCabinetNominee"⟩⟩ =>
                   { explanation := "在闭会及总理提名条件下决定本项职位人选。" }
-            -- AI 层级原文：名词短语｜部长、委员会主任、审计长、秘书长的人选
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜部长、委员会主任、审计长、秘书长的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜部长、委员会主任、审计长、秘书长的人选
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜部长、委员会主任、审计长、秘书长的
                 | NOUN "部长" =>
                     model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                       { explanation := "明列人选之一。" }
@@ -562,13 +494,12 @@ formalized_article article67
                   model personToBeChosenBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.personToBeChosen"⟩⟩ =>
                     { explanation := "只决定所列职位的人选。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
         | VERB source 67 "1[1].10"
+          -- AI 层级原文：动词短语｜（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
           | PUNCT "（十）"
-          -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选
           | VERB
-            -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
               | ADP "在"
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress6 =>
@@ -580,16 +511,12 @@ formalized_article article67
                   model boundedRecessPeriod4Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.boundedRecessPeriod"⟩⟩ =>
                     { explanation := "本项条件限定于闭会期间。" }
             | PUNCT "，"
-            -- AI 层级原文：介词短语·修饰｜根据中央军事委员会主席的提名
-            | ADP .adjunction
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据中央军事委员会主席的提名
               | ADP "根据"
                 , { explanation := "引出主席提名。" }
-              -- AI 层级原文：名词短语｜中央军事委员会主席的提名
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜中央军事委员会主席的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜中央军事委员会主席
-                  | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席的提名
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央军事委员会主席的
+                  | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席
                     | PROPN "中央军事委员会" =>
                         model militaryChairInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                           { explanation := "此处明指中央军事委员会这一机关。" }
@@ -605,10 +532,8 @@ formalized_article article67
             | VERB "决定" =>
                 model chooseMilitaryNomineeBinding : (ClauseKey `action) := ⟨⟨"cn.action.chooseMilitaryNominee"⟩⟩ =>
                   { explanation := "在闭会及军委主席提名条件下决定其他组成人员人选。" }
-            -- AI 层级原文：名词短语｜中央军事委员会其他组成人员的人选
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜中央军事委员会其他组成人员的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜中央军事委员会其他组成人员的人选
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央军事委员会其他组成人员的
                 | PROPN "中央军事委员会" =>
                     model militaryChairInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                       { explanation := "此处明指中央军事委员会这一机关。" }
@@ -624,22 +549,17 @@ formalized_article article67
                   model personToBeChosen2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.personToBeChosen"⟩⟩ =>
                     { explanation := "只决定军委其他组成人员的人选。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；
         | VERB retained_from .amended2018 source 67 "1[1].11"
+          -- AI 层级原文：动词短语｜（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；
 
           | PUNCT "（十一）"
-          -- AI 层级原文：动词短语｜根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员
-          | VERB
-            -- AI 层级原文：介词短语·修饰｜根据国家监察委员会主任的提请
-            | ADP .adjunction
+          | VERB  -- AI 层级原文：动词短语｜根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据国家监察委员会主任的提请
               | ADP "根据"
                 , { explanation := "引出国家监察委员会主任提请。" }
-              -- AI 层级原文：名词短语｜国家监察委员会主任的提请
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜国家监察委员会主任的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜国家监察委员会主任
-                  | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜国家监察委员会主任的提请
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家监察委员会主任的
+                  | NOUN  -- AI 层级原文：名词短语｜国家监察委员会主任
                     | PROPN "国家监察委员会" =>
                         model directorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。" }
@@ -655,15 +575,12 @@ formalized_article article67
             | VERB "任免" =>
                 model directSupervisionAppointmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.appointAndRemoveSupervisionOfficials"⟩⟩ =>
                   { explanation := "该项由常委会直接任免所列两种职务，不是全国人大选举监察委主任。" }
-            -- AI 层级原文：名词短语｜国家监察委员会副主任、委员
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜国家监察委员会
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜国家监察委员会副主任、委员
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家监察委员会
                 | PROPN "国家监察委员会" =>
                     model directorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                       { explanation := "此处明指国家监察委员会这一机关。" }
-              -- AI 层级原文：名词短语｜副主任、委员
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜副主任、委员
                 | NOUN "副主任" =>
                     model supervisionDeputyDirectorBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supervisionDeputyDirector"⟩⟩ =>
                       { explanation := "国家监察委员会的副主任。" }
@@ -672,23 +589,19 @@ formalized_article article67
                     model supervisionMemberBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supervisionMember"⟩⟩ =>
                       { explanation := "国家监察委员会的委员。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；
         | VERB source 67 "1[1].11" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；
             source 67 "1[1].12" retained_from .amended2018
           | PUNCT "（十一）" through .amended2004
           | PUNCT "（十二）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长
           | VERB
-            -- AI 层级原文：介词短语·修饰｜根据最高人民法院院长的提请
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据最高人民法院院长的提请
               | ADP "根据"
                 , { explanation := "引出最高人民法院院长的提请。" }
-              -- AI 层级原文：名词短语｜最高人民法院院长的提请
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜最高人民法院院长的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜最高人民法院院长
-                  | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜最高人民法院院长的提请
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜最高人民法院院长的
+                  | NOUN  -- AI 层级原文：名词短语｜最高人民法院院长
                     | PROPN "最高人民法院" =>
                         model courtInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                           { explanation := "此处明指最高人民法院这一机关。" }
@@ -704,10 +617,8 @@ formalized_article article67
             | VERB "任免" =>
                 model directCourtAppointmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.appointAndRemoveCourtOfficials"⟩⟩ =>
                   { explanation := "该项是直接任免，不是批准或选举。" }
-            -- AI 层级原文：名词短语｜最高人民法院副院长、审判员、审判委员会委员和军事法院院长
-            | NOUN
-              -- AI 层级原文：名词短语｜最高人民法院副院长
-              | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜最高人民法院副院长、审判员、审判委员会委员和军事法院院长
+              | NOUN  -- AI 层级原文：名词短语｜最高人民法院副院长
                 | PROPN "最高人民法院" =>
                     model courtInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                       { explanation := "此处明指最高人民法院这一机关。" }
@@ -719,8 +630,7 @@ formalized_article article67
                   model supremeCourtJudgeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtJudge"⟩⟩ =>
                     { explanation := "最高人民法院审判员。" }
               | PUNCT "、"
-              -- AI 层级原文：名词短语｜审判委员会委员
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜审判委员会委员
                 | NOUN "审判委员会" =>
                     model supremeCourtJudicialCommitteeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtJudicialCommittee"⟩⟩ =>
                       { explanation := "限定随后所列委员的委员会。" }
@@ -729,8 +639,7 @@ formalized_article article67
                       { explanation := "最高人民法院审判委员会委员。" }
               | CCONJ "和"
                 , { explanation := "军事法院院长与前列最高人民法院职位同属这一任免分句。" }
-              -- AI 层级原文：名词短语｜军事法院院长
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜军事法院院长
                 | PROPN "军事法院" =>
                     model militaryCourtBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.militaryCourt"⟩⟩ =>
                       { explanation := "后项院长所在的军事法院。" }
@@ -738,23 +647,19 @@ formalized_article article67
                     model militaryCourtPresidentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.militaryCourtPresident"⟩⟩ =>
                       { explanation := "军事法院院长。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；
         | VERB source 67 "1[1].12" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；
             source 67 "1[1].13" retained_from .amended2018
           | PUNCT "（十二）" through .amended2004
           | PUNCT "（十三）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
           | VERB
-            -- AI 层级原文：介词短语·修饰｜根据最高人民检察院检察长的提请
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据最高人民检察院检察长的提请
               | ADP "根据"
                 , { explanation := "引出最高人民检察院检察长提请。" }
-              -- AI 层级原文：名词短语｜最高人民检察院检察长的提请
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜最高人民检察院检察长的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜最高人民检察院检察长
-                  | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜最高人民检察院检察长的提请
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜最高人民检察院检察长的
+                  | NOUN  -- AI 层级原文：名词短语｜最高人民检察院检察长
                     | PROPN "最高人民检察院" =>
                         model procuratorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                           { explanation := "此处明指最高人民检察院这一机关。" }
@@ -770,10 +675,8 @@ formalized_article article67
             | VERB "任免" =>
                 model directProcuratorAppointmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.appointAndRemoveProcuratorialOfficials"⟩⟩ =>
                   { explanation := "第一分句的直接任免不同于第二分句的批准。" }
-            -- AI 层级原文：名词短语｜最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
-            | NOUN
-              -- AI 层级原文：名词短语｜最高人民检察院副检察长
-              | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
+              | NOUN  -- AI 层级原文：名词短语｜最高人民检察院副检察长
                 | PROPN "最高人民检察院" =>
                     model procuratorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                       { explanation := "此处明指最高人民检察院这一机关。" }
@@ -785,8 +688,7 @@ formalized_article article67
                   model procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩ =>
                     { explanation := "本项明列检察员。" }
               | PUNCT "、"
-              -- AI 层级原文：名词短语｜检察委员会委员
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜检察委员会委员
                 | NOUN "检察委员会" =>
                     model supremeProcuratorateCommitteeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeProcuratorateCommittee"⟩⟩ =>
                       { explanation := "限定随后所列委员的委员会。" }
@@ -795,8 +697,7 @@ formalized_article article67
                       { explanation := "最高人民检察院检察委员会委员。" }
               | CCONJ "和"
                 , { explanation := "军事检察院检察长与前列职位同属直接任免路线。" }
-              -- AI 层级原文：名词短语｜军事检察院检察长
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜军事检察院检察长
                 | PROPN "军事检察院" =>
                     model militaryProcuratorateBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.militaryProcuratorate"⟩⟩ =>
                       { explanation := "限定随后所列检察长的机关。" }
@@ -804,22 +705,17 @@ formalized_article article67
                     model militaryProcuratorHead : ObjectId := ⟨"cn.constitution.art67.militaryProcuratorHead"⟩ =>
                       { explanation := "军事检察院检察长，不是省级检察长。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜并且批准省、自治区、直辖市的人民检察院检察长的任免
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜并且批准省、自治区、直辖市的人民检察院检察长的任免
             | CCONJ "并且" =>
                 model additionalApprovalClauseBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.additionalApprovalClause"⟩⟩ =>
                   { explanation := "承接另一条批准路线，不把前句的提请移给本句。" }
             | VERB "批准" =>
                 model approveProvincialAppointmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.approveProvincialProcuratorAppointmentOrRemoval"⟩⟩ =>
                   { explanation := "第二分句行使批准权，不替代地方的具体任免。" }
-            -- AI 层级原文：名词短语｜省、自治区、直辖市的人民检察院检察长的任免
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的人民检察院检察长的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜省、自治区、直辖市的人民检察院检察长
-                | NOUN
-                  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
-                  | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市的人民检察院检察长的任免
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的人民检察院检察长的
+                | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市的人民检察院检察长
+                  | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
                     | NOUN "省" =>
                         model province2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.province"⟩⟩ =>
                           { explanation := "地区范围之一为省。" }
@@ -845,20 +741,17 @@ formalized_article article67
                   model underlyingProvincialAppointment : ObjectId := ⟨"cn.constitution.art67.underlyingProvincialAppointment"⟩ =>
                     { explanation := "本次被批准的省级检察长任免事项；不得以别案、别职或中央直接任免代入。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜决定驻外全权代表的任免；
         | VERB source 67 "1[1].13" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十三）决定驻外全权代表的任免；
             source 67 "1[1].14" retained_from .amended2018
           | PUNCT "（十三）" through .amended2004
           | PUNCT "（十四）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜决定驻外全权代表的任免
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜决定驻外全权代表的任免
             | VERB "决定" =>
                 model decideForeignRepresentativeAppointmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideForeignRepresentativeAppointment"⟩⟩ =>
                   { explanation := "决定驻外全权代表的任免。" }
-            -- AI 层级原文：名词短语｜驻外全权代表的任免
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜驻外全权代表的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜驻外全权代表的任免
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜驻外全权代表的
                 | NOUN "驻外全权代表" =>
                     model plenipotentiaryRepresentativeAbroadBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
                       { explanation := "明列的驻外全权代表。" }
@@ -868,28 +761,21 @@ formalized_article article67
                   model underlyingAppointmentAndRemovalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.underlyingAppointmentAndRemoval"⟩⟩ =>
                     { explanation := "作为决定对象的任免。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除；
         | VERB source 67 "1[1].14" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十四）决定同外国缔结的条约和重要协定的批准和废除；
             source 67 "1[1].15" retained_from .amended2018
           | PUNCT "（十四）" through .amended2004
           | PUNCT "（十五）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除
             | VERB "决定" =>
                 model decideTreatyActionBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideTreatyAction"⟩⟩ =>
                   { explanation := "决定同外国缔结的条约和重要协定的批准和废除。" }
-            -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定的批准和废除
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜同外国缔结的条约和重要协定的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定
-                | NOUN
-                  -- AI 层级原文：名词短语·修饰｜同外国缔结的
-                  | NOUN .adjunction
-                    -- AI 层级原文：动词短语｜同外国缔结
-                    | VERB
-                      -- AI 层级原文：介词短语·修饰｜同外国
-                      | ADP .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定的批准和废除
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜同外国缔结的条约和重要协定的
+                | NOUN  -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定
+                  | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜同外国缔结的
+                    | VERB  -- AI 层级原文：动词短语｜同外国缔结
+                      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同外国
                         | ADP "同"
                           , { explanation := "引出缔结相对方。" }
                         | NOUN "外国" =>
@@ -900,15 +786,13 @@ formalized_article article67
                             { explanation := "共同限定条约和重要协定。" }
                     | PART "的"
                       , { explanation := "缔结条件限定条约和重要协定。" }
-                  -- AI 层级原文：名词短语｜条约和重要协定
-                  | NOUN
+                  | NOUN  -- AI 层级原文：名词短语｜条约和重要协定
                     | NOUN "条约" =>
                         model treatyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.treaty"⟩⟩ =>
                           { explanation := "第一类缔约文书。" }
                     | CCONJ "和"
                       , { explanation := "同一决定范围下的两种文书。" }
-                    -- AI 层级原文：名词短语｜重要协定
-                    | NOUN .conj
+                    | NOUN .conj  -- AI 层级原文：名词短语｜重要协定
                       | ADJ "重要" =>
                           model importantAgreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.importantAgreement"⟩⟩ =>
                             { explanation := "重要只修饰协定。" }
@@ -917,8 +801,7 @@ formalized_article article67
                             { explanation := "第二类缔约文书是重要协定。" }
                 | PART "的"
                   , { explanation := "所列文书共同限定批准和废除。" }
-              -- AI 层级原文：名词短语｜批准和废除
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜批准和废除
                 | NOUN "批准" =>
                     model approvalOfAgreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.approvalOfAgreement"⟩⟩ =>
                       { explanation := "决定事项之一是批准。" }
@@ -928,24 +811,19 @@ formalized_article article67
                     model abrogationOfAgreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.abrogationOfAgreement"⟩⟩ =>
                       { explanation := "决定事项之一是废除。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度；
         | VERB source 67 "1[1].15" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十五）规定军人和外交人员的衔级制度和其他专门衔级制度；
             source 67 "1[1].16" retained_from .amended2018
           | PUNCT "（十五）" through .amended2004
           | PUNCT "（十六）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度
             | VERB "规定" =>
                 model prescribeRankSystemsBinding : (ClauseKey `action) := ⟨⟨"cn.action.prescribeRankSystems"⟩⟩ =>
                   { explanation := "规定明列或其他专门衔级制度。" }
-            -- AI 层级原文：名词短语｜军人和外交人员的衔级制度和其他专门衔级制度
-            | NOUN
-              -- AI 层级原文：名词短语｜军人和外交人员的衔级制度
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜军人和外交人员的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜军人和外交人员
-                  | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜军人和外交人员的衔级制度和其他专门衔级制度
+              | NOUN  -- AI 层级原文：名词短语｜军人和外交人员的衔级制度
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜军人和外交人员的
+                  | NOUN  -- AI 层级原文：名词短语｜军人和外交人员
                     | NOUN "军人" =>
                         model militaryPersonnelBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.militaryPersonnel"⟩⟩ =>
                           { explanation := "衔级制度的第一类适用人员。" }
@@ -961,8 +839,7 @@ formalized_article article67
                       { explanation := "为军人和外交人员规定的衔级制度。" }
               | CCONJ "和"
                 , { explanation := "连接明列衔级制度和其他专门制度。" }
-              -- AI 层级原文：名词短语｜其他专门衔级制度
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜其他专门衔级制度
                 | DET "其他" =>
                     model otherSpecialRanksBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.otherSpecialRanks"⟩⟩ =>
                       { explanation := "加入其他专门衔级制度。" }
@@ -973,15 +850,13 @@ formalized_article article67
                     model specialRankSystem2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.specialRankSystem"⟩⟩ =>
                       { explanation := "保留其他专门衔级制度。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜规定和决定授予国家的勋章和荣誉称号；
         | VERB source 67 "1[1].16" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十六）规定和决定授予国家的勋章和荣誉称号；
             source 67 "1[1].17" retained_from .amended2018
           | PUNCT "（十六）" through .amended2004
           | PUNCT "（十七）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜规定和决定授予国家的勋章和荣誉称号
-          | VERB
-            -- AI 层级原文：动词短语｜规定和决定
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜规定和决定授予国家的勋章和荣誉称号
+            | VERB  -- AI 层级原文：动词短语｜规定和决定
               | VERB "规定" =>
                   model prescribeAwardsBinding : (ClauseKey `action) := ⟨⟨"cn.action.prescribeAwards"⟩⟩ =>
                     { explanation := "规定国家勋章和荣誉称号的授予。" }
@@ -990,22 +865,18 @@ formalized_article article67
               | VERB "决定" .conj =>
                   model decideAwardsBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideAwards"⟩⟩ =>
                     { explanation := "决定授予国家勋章和荣誉称号。" }
-            -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
               | VERB "授予" =>
                   model awardBestowalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.awardBestowal"⟩⟩ =>
                     { explanation := "规定与决定均以授予为对象。" }
-              -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜国家的
-                | NOUN .adjunction
+              | NOUN  -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                   | NOUN "国家" =>
                       model nationalAwardBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalAward"⟩⟩ =>
                         { explanation := "限定国家级勋章和荣誉称号。" }
                   | PART "的"
                     , { explanation := "国家限定勋章及荣誉称号。" }
-                -- AI 层级原文：名词短语｜勋章和荣誉称号
-                | NOUN
+                | NOUN  -- AI 层级原文：名词短语｜勋章和荣誉称号
                   | NOUN "勋章" =>
                       model nationalMedalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalMedal"⟩⟩ =>
                         { explanation := "授予对象之一。" }
@@ -1015,13 +886,12 @@ formalized_article article67
                       model honoraryTitleBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.honoraryTitle"⟩⟩ =>
                         { explanation := "授予对象之一。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜决定特赦；
         | VERB source 67 "1[1].17" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十七）决定特赦；
             source 67 "1[1].18" retained_from .amended2018
           | PUNCT "（十七）" through .amended2004
           | PUNCT "（十八）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜决定特赦
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜决定特赦
             | VERB "决定" =>
                 model decideSpecialPardonBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideSpecialPardon"⟩⟩ =>
                   { explanation := "决定特赦。" }
@@ -1029,15 +899,14 @@ formalized_article article67
                 model specialPardonBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.specialPardon"⟩⟩ =>
                   { explanation := "该项明列决定特赦。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；
         | VERB source 67 "1[1].18" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十八）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；
             source 67 "1[1].19" retained_from .amended2018
           | PUNCT "（十八）" through .amended2004
           | PUNCT "（十九）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布
           | VERB
-            -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-            | ADP .adjunction
+            -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
               | ADP "在"
                 , { explanation := "引出必要的闭会条件。" }
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress7 =>
@@ -1049,22 +918,19 @@ formalized_article article67
                   model boundedRecessPeriod5Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.boundedRecessPeriod"⟩⟩ =>
                     { explanation := "本项条件限定于闭会期间。" }
             | PUNCT "，"
-            -- AI 层级原文：动词短语·修饰｜如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
             | VERB .adjunction
+              -- AI 层级原文：动词短语·修饰｜如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
               | ADV "如果" =>
                   model ifCircumstanceBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ifCircumstance"⟩⟩ =>
                     { explanation := "引出第二层实体条件。" }
               | VERB "遇到" =>
                   model encounterTriggerBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.encounterTrigger"⟩⟩ =>
                     { explanation := "须出现后列两个触发情形之一。" }
-              -- AI 层级原文：名词短语｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的
+              | NOUN  -- AI 层级原文：名词短语｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
                 | NOUN .adjunction
-                  -- AI 层级原文：动词短语｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约
-                  | VERB
-                    -- AI 层级原文：动词短语｜国家遭受武装侵犯
-                    | VERB
+                  -- AI 层级原文：名词短语·修饰｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的
+                  | VERB  -- AI 层级原文：动词短语｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约
+                    | VERB  -- AI 层级原文：动词短语｜国家遭受武装侵犯
                       | NOUN "国家" =>
                           model stateAsAffectedPartyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateAsAffectedParty"⟩⟩ =>
                             { explanation := "受侵犯的是国家。" }
@@ -1077,18 +943,15 @@ formalized_article article67
                     | CCONJ "或者" =>
                         model alternativeTriggersBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.alternativeTriggers"⟩⟩ =>
                           { explanation := "武装侵犯与履约必要性为可替代的两支。" }
-                    -- AI 层级原文：动词短语｜必须履行国际间共同防止侵略的条约
-                    | VERB .conj
+                    | VERB .conj  -- AI 层级原文：动词短语｜必须履行国际间共同防止侵略的条约
                       | AUX "必须" =>
                           model requiredTreatyPerformanceBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.requiredTreatyPerformance"⟩⟩ =>
                             { explanation := "条约必须履行才构成这一支。" }
                       | VERB "履行" =>
                           model mustPerformTreatyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.mustPerformTreaty"⟩⟩ =>
                             { explanation := "须有履行相应条约的义务。" }
-                      -- AI 层级原文：名词短语｜国际间共同防止侵略的条约
-                      | NOUN
-                        -- AI 层级原文：名词短语·修饰｜国际间共同防止侵略的
-                        | NOUN .adjunction
+                      | NOUN  -- AI 层级原文：名词短语｜国际间共同防止侵略的条约
+                        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国际间共同防止侵略的
                           | NOUN "国际间" =>
                               model internationalTreatyContextBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.internationalTreatyContext"⟩⟩ =>
                                 { explanation := "限定条约属于国际间共同防止侵略的安排。" }
@@ -1115,10 +978,8 @@ formalized_article article67
             | VERB "决定" =>
                 model decideStateOfWarBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideStateOfWar"⟩⟩ =>
                   { explanation := "仅在本项两层条件成立时决定战争状态的宣布。" }
-            -- AI 层级原文：名词短语｜战争状态的宣布
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜战争状态的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜战争状态的宣布
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜战争状态的
                 | NOUN "战争状态" =>
                     model stateOfWarBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateOfWar"⟩⟩ =>
                       { explanation := "决定对象是战争状态的宣布。" }
@@ -1128,20 +989,17 @@ formalized_article article67
                   model declarationOfStateOfWarBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.declarationOfStateOfWar"⟩⟩ =>
                     { explanation := "宣布本身和决定权限是不同事实。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜决定全国总动员或者局部动员；
         | VERB source 67 "1[1].19" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（十九）决定全国总动员或者局部动员；
             source 67 "1[1].20" retained_from .amended2018
           | PUNCT "（十九）" through .amended2004
           | PUNCT "（二十）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜决定全国总动员或者局部动员
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜决定全国总动员或者局部动员
             | VERB "决定" =>
                 model decideMobilizationBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideMobilization"⟩⟩ =>
                   { explanation := "分别保留全国总动员和局部动员。" }
-            -- AI 层级原文：名词短语｜全国总动员或者局部动员
-            | NOUN
-              -- AI 层级原文：名词短语｜全国总动员
-              | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜全国总动员或者局部动员
+              | NOUN  -- AI 层级原文：名词短语｜全国总动员
                 | ADJ "全国" =>
                     model nationalMobilizationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalMobilization"⟩⟩ =>
                       { explanation := "限定第一分支为全国。" }
@@ -1151,8 +1009,7 @@ formalized_article article67
               | CCONJ "或者" =>
                   model alternativeExtentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.alternativeExtent"⟩⟩ =>
                     { explanation := "全国总动员和局部动员为两个范围。" }
-              -- AI 层级原文：名词短语｜局部动员
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜局部动员
                 | ADJ "局部" =>
                     model partialMobilizationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialMobilization"⟩⟩ =>
                       { explanation := "限定第二分支为局部。" }
@@ -1160,26 +1017,23 @@ formalized_article article67
                     model partialMobilization2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialMobilization"⟩⟩ =>
                       { explanation := "该分支以局部动员为对象。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市；
         | VERB source 67 "1[1].20" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（二十）决定全国或者个别省、自治区、直辖市的戒严；
             source 67 "1[1].21" retained_from .amended2018
           | PUNCT "（二十）" through .amended2004
           | PUNCT "（二十一）" retained_from .amended2018
-          -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市的戒严
             | VERB "决定" =>
                 model decideEmergencyStatusBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideEmergencyStatus"⟩⟩ =>
                   { explanation := "依本版对象区分戒严与进入紧急状态。" }
-            -- AI 层级原文：名词短语·修饰｜全国或者个别省、自治区、直辖市
-            | NOUN .adjunction
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国或者个别省、自治区、直辖市的
               | NOUN "全国" =>
                   model entireCountryBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.entireCountry"⟩⟩ =>
                     { explanation := "全域分支是全国。" }
               | CCONJ "或者" =>
                   model alternativeExtent2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.alternativeExtent"⟩⟩ =>
                     { explanation := "分别保留全国与个别省级地区。" }
-              -- AI 层级原文：名词短语｜个别省、自治区、直辖市
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜个别省、自治区、直辖市
                 | ADJ "个别" =>
                     model individualProvincialRegionsBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.individualProvincialRegions"⟩⟩ =>
                       { explanation := "在省、自治区、直辖市三类中仅限个别。" }
@@ -1194,8 +1048,7 @@ formalized_article article67
                 | NOUN "直辖市" =>
                     model directMunicipality3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.directMunicipality"⟩⟩ =>
                       { explanation := "地区范围之一为直辖市。" }
-              | PART "的" [] through .amended1999,
-                { explanation := "地区范围限定旧版的戒严。" }
+              | PART "的" [] through .amended1999, { explanation := "地区范围限定旧版的戒严。" }
             | NOUN "戒严" through .amended1999 =>
                 model martialLawBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.martialLaw"⟩⟩ =>
                   { explanation := "旧版决定对象是戒严。" }
@@ -1206,17 +1059,14 @@ formalized_article article67
                 model emergencyStatusBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.emergencyStatus"⟩⟩ =>
                   { explanation := "2004 年起采用的法定状态。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜全国人民代表大会授予的其他职权。
         | VERB source 67 "1[1].21" retained_from .enacted1982 through .amended2004
+          -- AI 层级原文：动词短语｜（二十一）全国人民代表大会授予的其他职权。
             source 67 "1[1].22" retained_from .amended2018
           | PUNCT "（二十一）" through .amended2004
           | PUNCT "（二十二）" retained_from .amended2018
-          -- AI 层级原文：名词短语｜全国人民代表大会授予的其他职权
-          | NOUN
-            -- AI 层级原文：名词短语·修饰｜全国人民代表大会授予的
-            | NOUN .adjunction
-              -- AI 层级原文：动词短语｜全国人民代表大会授予
-              | VERB
+          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会授予的其他职权
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会授予的
+              | VERB  -- AI 层级原文：动词短语｜全国人民代表大会授予
                 | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress8 =>
                     { explanation := "此处对象是全国人大，而非常委会。" }
                 | VERB "授予" =>

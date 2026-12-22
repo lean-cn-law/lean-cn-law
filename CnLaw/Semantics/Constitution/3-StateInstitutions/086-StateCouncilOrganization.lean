@@ -22,19 +22,14 @@ open CnLaw.Semantics.Constitution.StateCouncilIdentity (identity)
 formalized_article article86
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国务院由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长。
   | S composition source 86 "1"
-    | PROPN "国务院" =>
-        use_term identity.cabinetTerm as cabinet =>
-          { explanation := "指第八十五条的国务院机关。" }
-    -- AI 层级原文：动词短语｜由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
+    -- AI 层级原文：句子｜国务院由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长。
+    | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条的国务院机关。" }
     | VERB
-      -- AI 层级原文：介词短语·修饰｜由下列人员
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "引出下列组成职务。", value := .term composition.slots }
-        -- AI 层级原文：名词短语｜下列人员
-        | NOUN
+      -- AI 层级原文：动词短语｜由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下列人员
+        | ADP "由", { explanation := "引出下列组成职务。", value := .term composition.slots }
+        | NOUN  -- AI 层级原文：名词短语｜下列人员
           | DET "下列" =>
               model listed : ObjectId := ⟨"cn.constitution.art86.listed"⟩ =>
                 { explanation := "指向冒号后的整组成员。" }
@@ -45,42 +40,33 @@ formalized_article article86
           model compose : ObjectId := ⟨"cn.constitution.art86.compose"⟩ =>
             { explanation := "列举国务院的组成。" }
       | PUNCT "："
-      -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
       | NOUN collect slots
+        -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
         | NOUN "总理" =>
             model premierSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.premier"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。" }
         | PUNCT "，"
-        -- AI 层级原文：名词短语｜副总理若干人
-        | NOUN .conj
+        | NOUN .conj  -- AI 层级原文：名词短语｜副总理若干人
           | NOUN "副总理" =>
               model viceSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.vicePremier"⟩⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。" }
-          | NUM "若干",
-              { explanation := "不规定明确人数。", value := .term composition.viceSeat.2 }
-          | NOUN "人",
-              { explanation := "计数单位为人。", value := .term composition.viceSeat.2 }
+          | NUM "若干", { explanation := "不规定明确人数。", value := .term composition.viceSeat.2 }
+          | NOUN "人", { explanation := "计数单位为人。", value := .term composition.viceSeat.2 }
         | PUNCT "，"
-        -- AI 层级原文：名词短语｜国务委员若干人
-        | NOUN .conj
+        | NOUN .conj  -- AI 层级原文：名词短语｜国务委员若干人
           | NOUN "国务委员" =>
               model councillorSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。" }
-          | NUM "若干",
-              { explanation := "不规定明确人数。", value := .term composition.councillorSeat.2 }
-          | NOUN "人",
-              { explanation := "计数单位为人。", value := .term composition.councillorSeat.2 }
+          | NUM "若干", { explanation := "不规定明确人数。", value := .term composition.councillorSeat.2 }
+          | NOUN "人", { explanation := "计数单位为人。", value := .term composition.councillorSeat.2 }
         | PUNCT "，"
-        -- AI 层级原文：名词短语｜各部部长
-        | NOUN .conj
-          | NOUN "各部",
-              { explanation := "各部部长为该类机关首长。", value := .term (⟨"prc.sc_ministry"⟩ : OrgType) }
+        | NOUN .conj  -- AI 层级原文：名词短语｜各部部长
+          | NOUN "各部", { explanation := "各部部长为该类机关首长。", value := .term (⟨"prc.sc_ministry"⟩ : OrgType) }
           | NOUN "部长" =>
               model ministerSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.minister"⟩⟩, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。" }
         | PUNCT "，"
-        -- AI 层级原文：名词短语｜各委员会主任
-        | NOUN .conj
+        | NOUN .conj  -- AI 层级原文：名词短语｜各委员会主任
           | NOUN "各委员会",
               { explanation := "限定为国务院各委员会的主任。", value := .term (⟨"prc.sc_commission"⟩ : OrgType) }
           | NOUN "主任" =>
@@ -101,18 +87,13 @@ formalized_article article86
             (fun (office : (ClauseKey `office)) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
             node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜国务院实行总理负责制。
-  | S councilResponsibility source 86 "2"
-    | PROPN "国务院" =>
-        use_term identity.cabinetTerm as council =>
-          { explanation := "指第八十五条的国务院机关。" }
-    -- AI 层级原文：动词短语｜实行总理负责制
-    | VERB
+  | S councilResponsibility source 86 "2"  -- AI 层级原文：句子｜国务院实行总理负责制。
+    | PROPN "国务院" => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
+    | VERB  -- AI 层级原文：动词短语｜实行总理负责制
       | VERB "实行" =>
           model practice : ObjectId := ⟨"cn.constitution.art86.practice"⟩ =>
             { explanation := "在国务院实行负责制。" }
-      -- AI 层级原文：名词短语｜总理负责制
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜总理负责制
         | NOUN "总理" =>
             model head : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
               { explanation := "国务院层级负责职务为总理。" }
@@ -126,10 +107,8 @@ formalized_article article86
             (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
               body == .organization councilResponsibility.council && office == councilResponsibility.head) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
-  | S departmentResponsibility source 86 "2"
-    -- AI 层级原文：名词短语｜各部、各委员会
-    | NOUN collect categories
+  | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
+    | NOUN collect categories  -- AI 层级原文：名词短语｜各部、各委员会
       | NOUN "各部" export_term ministryTerm =>
           model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
             { explanation := "国务院所属的部门类别。" }
@@ -138,20 +117,14 @@ formalized_article article86
       | NOUN "各委员会" .conj export_term commissionTerm =>
           model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
             { explanation := "国务院所属的部门类别。" }
-    -- AI 层级原文：动词短语｜实行部长、主任负责制
-    | VERB
-      | VERB "实行" =>
-          model practice := councilResponsibility.practice =>
-            { explanation := "负责制的实施。" }
-      -- AI 层级原文：名词短语｜部长、主任负责制
-      | NOUN
-        -- AI 层级原文：名词短语｜部长、主任
-        | NOUN collect heads
+    | VERB  -- AI 层级原文：动词短语｜实行部长、主任负责制
+      | VERB "实行" => model practice := councilResponsibility.practice => { explanation := "负责制的实施。" }
+      | NOUN  -- AI 层级原文：名词短语｜部长、主任负责制
+        | NOUN collect heads  -- AI 层级原文：名词短语｜部长、主任
           | NOUN "部长" =>
               model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                 { explanation := "部长负责本部。" }
-          | PUNCT "、",
-            { explanation := "部长与主任分别对应各类部门。", value := .term departmentResponsibility.heads }
+          | PUNCT "、", { explanation := "部长与主任分别对应各类部门。", value := .term departmentResponsibility.heads }
           | NOUN "主任" .conj =>
               model directorOffice : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
                 { explanation := "主任负责本委员会。" }
@@ -168,26 +141,17 @@ formalized_article article86
                 (body != .organization identity.cabinet && rules.contains (kind,office)),
                 memberOf body identity.cabinet kind]) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜国务院的组织由法律规定。
-  | S organizationReservation source 86 "3"
-    -- AI 层级原文：名词短语｜国务院的组织
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜国务院的
-      | NOUN .adjunction
-        | PROPN "国务院" =>
-            use_term identity.cabinetTerm as council =>
-              { explanation := "指第八十五条的国务院机关。" }
-        | PART "的",
-            { explanation := "保留事项属于国务院组织。", value := .term organizationReservation.council }
+  | S organizationReservation source 86 "3"  -- AI 层级原文：句子｜国务院的组织由法律规定。
+    | NOUN  -- AI 层级原文：名词短语｜国务院的组织
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院的
+        | PROPN "国务院" => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
+        | PART "的", { explanation := "保留事项属于国务院组织。", value := .term organizationReservation.council }
       | NOUN "组织" =>
           model subject : ObjectId := ⟨"cn.constitution.art86.subject"⟩ =>
             { explanation := "保留事项是组织。" }
-    -- AI 层级原文：动词短语｜由法律规定
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由法律
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "明确要求法律规定。", value := .term organizationReservation.statute }
+    | VERB  -- AI 层级原文：动词短语｜由法律规定
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
+        | ADP "由", { explanation := "明确要求法律规定。", value := .term organizationReservation.statute }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "法律保留的规范层级。" }

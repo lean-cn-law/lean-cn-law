@@ -17,33 +17,29 @@ open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 formalized_article article14
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。
   | S developProductivity source 14 "1"
-    -- AI 层级原文：名词短语｜国家
-    | NOUN
+    -- AI 层级原文：句子｜国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。
+    | NOUN  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" =>
           model root_field state := stateNature.subject.id =>
             { explanation := "措施、目标及发展生产力的共同主体。" }
       , { description := "默认读法的主语。"
           syntaxRef := some `productivityMainSubject }
-    -- AI 层级原文：介词短语·修饰｜通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
     | ADP .adjunction
+      -- AI 层级原文：介词短语·修饰｜通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
       | ADP "通过" =>
           model throughMeasures :
             (FactStatus → FactStatus → FactStatus → FactStatus) :=
             (fun scope evidence details => scope.and (evidence.and details)) =>
             { explanation := "把实际措施和该措施的限定证据一起纳入；不能用政策目标代替措施。" }
-      -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
       | VERB
-        -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平
-        | VERB
+        -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
+        | VERB  -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平
           | VERB "提高" =>
               model developWorkers : ObjectId := ⟨"cn.constitution.art14.developWorkers"⟩ =>
                 { explanation := "措施作用于劳动者积极性和技术水平两方面。" }
-          -- AI 层级原文：名词短语｜劳动者的积极性和技术水平
-          | NOUN
-            -- AI 层级原文：名词短语·修饰｜劳动者的
-            | NOUN .adjunction
+          | NOUN  -- AI 层级原文：名词短语｜劳动者的积极性和技术水平
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动者的
               | NOUN "劳动者" =>
                   model workers : ObjectId := ⟨"cn.constitution.art14.productivityWorkers"⟩ =>
                     { explanation := "同时限定积极性和技术水平，以劳动者为归属者。" }
@@ -51,8 +47,7 @@ formalized_article article14
                   model workerFacet : (ObjectId → List ObjectId → List ObjectId) :=
                     List.cons =>
                       { explanation := "劳动者同时限定积极性与技术水平。" }
-            -- AI 层级原文：名词短语｜积极性和技术水平
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜积极性和技术水平
               | NOUN "积极性" =>
                   model workerInitiative : ObjectId := ⟨"cn.constitution.art14.workerInitiative"⟩ =>
                     { explanation := "劳动者的积极性，不等于第三条地方积极性。" }
@@ -60,8 +55,7 @@ formalized_article article14
                   model jointTargets : (ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
                     (fun verb a b => [(verb, a), (verb, b)]) =>
                       { explanation := "提高支配两个独立对象。" }
-              -- AI 层级原文：名词短语｜技术水平
-              | NOUN .conj
+              | NOUN .conj  -- AI 层级原文：名词短语｜技术水平
                 | NOUN "技术" =>
                     model skillDomain : ObjectId := ⟨"cn.constitution.art14.workerSkills"⟩ =>
                       { explanation := "技术方面是本项水平的对象，而非任意水平。" }
@@ -69,15 +63,12 @@ formalized_article article14
                     model skills : ObjectId := ⟨"cn.constitution.art14.skills"⟩ =>
                       { explanation := "同由提高所支配的劳动者技术水平。" }
         | PUNCT "，"
-        -- AI 层级原文：动词短语｜推广先进的科学技术
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜推广先进的科学技术
           | VERB "推广" =>
               model diffuseScience : ObjectId := ⟨"cn.constitution.art14.diffuseScience"⟩ =>
                 { explanation := "推广先进科学技术是一项措施。" }
-          -- AI 层级原文：名词短语｜先进的科学技术
-          | NOUN
-            -- AI 层级原文：形容词短语·修饰｜先进的
-            | ADJ .adjunction
+          | NOUN  -- AI 层级原文：名词短语｜先进的科学技术
+            | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜先进的
               | ADJ "先进" =>
                   model advanced : ObjectId := ⟨"cn.constitution.art14.advancedCharacter"⟩ =>
                     { explanation := "限制推广对象，不能用任意科学技术代替。" }
@@ -92,15 +83,12 @@ formalized_article article14
                 model advancedScience : ObjectId := ⟨"cn.constitution.art14.advancedScience"⟩ =>
                   { explanation := "推广的客体是整个经「先进」限定的科学技术。" }
         | PUNCT "，"
-        -- AI 层级原文：动词短语｜完善经济管理体制和企业经营管理制度
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜完善经济管理体制和企业经营管理制度
           | VERB "完善" =>
               model improveManagement : ObjectId := ⟨"cn.constitution.art14.improveManagement"⟩ =>
                 { explanation := "同时面向经济管理体制与企业经营管理制度。" }
-          -- AI 层级原文：名词短语｜经济管理体制和企业经营管理制度
-          | NOUN
-            -- AI 层级原文：名词短语｜经济管理体制
-            | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜经济管理体制和企业经营管理制度
+            | NOUN  -- AI 层级原文：名词短语｜经济管理体制
               | NOUN "经济" =>
                   model managementEconomicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "限定第一种管理体制属于经济管理。" }
@@ -112,8 +100,7 @@ formalized_article article14
                     { explanation := "完善的第一个制度对象。" }
             | CCONJ "和",
                 { explanation := "完善统领两个对象，分别核证。", value := .term developProductivity.jointTargets }
-            -- AI 层级原文：名词短语｜企业经营管理制度
-            | NOUN .conj
+            | NOUN .conj  -- AI 层级原文：名词短语｜企业经营管理制度
               | NOUN "企业" =>
                   model enterprise : ObjectId := ⟨"cn.constitution.art14.enterprise"⟩ =>
                     { explanation := "统领经营与管理的机构类别，不是具体公司。" }
@@ -127,15 +114,12 @@ formalized_article article14
                   model enterpriseManagement : ObjectId := ⟨"cn.constitution.art14.enterpriseManagement"⟩ =>
                     { explanation := "完善的另一对象，不能由经济管理体制直接替代。" }
         | PUNCT "，"
-        -- AI 层级原文：动词短语｜实行各种形式的社会主义责任制
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜实行各种形式的社会主义责任制
           | VERB "实行" =>
               model useAccountability : ObjectId := ⟨"cn.constitution.art14.useAccountability"⟩ =>
                 { explanation := "实行各种形式的社会主义责任制，不列封闭形式清单。" }
-          -- AI 层级原文：名词短语｜各种形式的社会主义责任制
-          | NOUN
-            -- AI 层级原文：名词短语·修饰｜各种形式的
-            | NOUN .adjunction
+          | NOUN  -- AI 层级原文：名词短语｜各种形式的社会主义责任制
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各种形式的
               | DET "各种" =>
                   model variedForms : ObjectId :=
                     ⟨"cn.constitution.art14.diversityOfForms"⟩ =>
@@ -147,8 +131,7 @@ formalized_article article14
                   model formScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                     PropertyAttribution.mk =>
                       { explanation := "形式的多样性只修饰社会主义责任制。" }
-            -- AI 层级原文：名词短语｜社会主义责任制
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜社会主义责任制
               | NOUN "社会主义" =>
                   model responsibilitySocialism := stateNature.ideology =>
                     { explanation := "修饰责任制，不认定任意责任制均符合本项。" }
@@ -156,13 +139,11 @@ formalized_article article14
                   model socialistResponsibility : ObjectId := ⟨"cn.constitution.art14.socialistResponsibility"⟩ =>
                     { explanation := "实行的对象；「各种形式」不构成封闭清单。" }
         | PUNCT "，"
-        -- AI 层级原文：动词短语｜改进劳动组织
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜改进劳动组织
           | VERB "改进" =>
               model improveWork : ObjectId := ⟨"cn.constitution.art14.improveWork"⟩ =>
                 { explanation := "作用于劳动组织安排，不把这里的「组织」认作具体法人。" }
-          -- AI 层级原文：名词短语｜劳动组织
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜劳动组织
             | NOUN "劳动" =>
                 model workOrganized : ObjectId := ⟨"cn.constitution.art14.workOrganized"⟩ =>
                   { explanation := "被组织的是劳动，不把组织读成一个法律主体。" }
@@ -211,15 +192,13 @@ formalized_article article14
                     (fun status key => status.and (facet verb target key)) .established
                   (verb, target, developProductivity.throughMeasures active (evidence verb target) details)) => node }
     | PUNCT "，"
-    -- AI 层级原文：介词短语·修饰｜以不断提高劳动生产率和经济效益
-    | ADP .adjunction
+    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以不断提高劳动生产率和经济效益
       | ADP "以" =>
           model forPurpose :
             (List ObjectId → Option ObjectId → (List ObjectId × Option ObjectId)) :=
             (fun aims main => (aims, main)) =>
             { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。" }
-      -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
-      | VERB
+      | VERB  -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
         | ADV "不断" =>
             model continuously : ObjectId :=
               ⟨"cn.constitution.art14.continuously"⟩ =>
@@ -227,10 +206,8 @@ formalized_article article14
         | VERB "提高" =>
             model increaseResults : ObjectId := ⟨"cn.constitution.art14.increaseProductivityResults"⟩ =>
               { explanation := "用于目的从句，支配生产率和经济效益，不是第一项手段中的提高。" }
-        -- AI 层级原文：名词短语｜劳动生产率和经济效益
-        | NOUN
-          -- AI 层级原文：名词短语｜劳动生产率
-          | NOUN export_term laborProductivityTerm
+        | NOUN  -- AI 层级原文：名词短语｜劳动生产率和经济效益
+          | NOUN export_term laborProductivityTerm  -- AI 层级原文：名词短语｜劳动生产率
             | NOUN "劳动" =>
                 model workProductivity := developProductivity.workOrganized =>
                   { explanation := "限定生产率具体量度劳动。" }
@@ -241,8 +218,7 @@ formalized_article article14
               model jointAims : (ObjectId → ObjectId → List ObjectId) :=
                 (fun a b => [a, b]) =>
                   { explanation := "提高同时指向两个指标。" }
-          -- AI 层级原文：名词短语｜经济效益
-          | NOUN .conj export_term economicBenefitTerm
+          | NOUN .conj export_term economicBenefitTerm  -- AI 层级原文：名词短语｜经济效益
             | NOUN "经济" =>
                 model benefitEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定效益的领域，不推定其他效益。" }
@@ -257,13 +233,11 @@ formalized_article article14
                (developProductivity.increaseResults, developProductivity.economicBenefit,
                 developProductivity.benefitEconomicDomain)] => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜发展社会生产力
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜发展社会生产力
       | VERB "发展" =>
           model developMain : ObjectId := ⟨"cn.constitution.art14.developProductiveForces"⟩ =>
             { explanation := "默认主谓语；不同于目的从句中的提高。" }
-      -- AI 层级原文：名词短语｜社会生产力
-      | NOUN export_term productiveForcesTerm
+      | NOUN export_term productiveForcesTerm  -- AI 层级原文：名词短语｜社会生产力
         | NOUN "社会" =>
             model socialScope : ObjectId := ⟨"cn.constitution.art14.socialProductionScope"⟩ =>
               { explanation := "限定生产力的层面，不把个人产量直接当成社会生产力。" }
@@ -304,15 +278,10 @@ formalized_article article14
               (developProductivity.developMain, developProductivity.productiveForces, developProductivity.socialScope) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家厉行节约，反对浪费。
-  | S economize source 14 "2"
-    | NOUN "国家" =>
-        model state := stateNature.subject.id =>
-          { explanation := "政策主体，不是个案处罚机关。" }
-    -- AI 层级原文：动词短语｜厉行节约，反对浪费
-    | VERB
-      -- AI 层级原文：动词短语｜厉行节约
-      | VERB
+  | S economize source 14 "2"  -- AI 层级原文：句子｜国家厉行节约，反对浪费。
+    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "政策主体，不是个案处罚机关。" }
+    | VERB  -- AI 层级原文：动词短语｜厉行节约，反对浪费
+      | VERB  -- AI 层级原文：动词短语｜厉行节约
         | VERB "厉行" =>
             model practiceThrift : ObjectId := ⟨"cn.constitution.art14.practiceThrift"⟩ =>
               { explanation := "支配节约，表积极采取措施而不是单纯反对浪费。" }
@@ -320,8 +289,7 @@ formalized_article article14
             model root_field thrift : ObjectId := ⟨"cn.constitution.art14.thrift"⟩ =>
               { explanation := "国家厉行的政策目的；未指明具体限额或处罚。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜反对浪费
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜反对浪费
         | VERB "反对" =>
             model opposeWaste : ObjectId := ⟨"cn.constitution.art14.opposeWaste"⟩ =>
               { explanation := "对象是浪费，不推出有权处罚。" }
@@ -338,15 +306,12 @@ formalized_article article14
                    (economize.opposeWaste, scope.and (evidence economize.opposeWaste economize.waste))]) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。
   | S improveLiving source 14 "3"
-    | NOUN "国家" =>
-        model state := stateNature.subject.id =>
-          { explanation := "三个政策分支的共同主体。" }
-    -- AI 层级原文：动词短语｜合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活
+    -- AI 层级原文：句子｜国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。
+    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "三个政策分支的共同主体。" }
     | VERB
-      -- AI 层级原文：动词短语｜合理安排积累和消费
-      | VERB
+      -- AI 层级原文：动词短语｜合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活
+      | VERB  -- AI 层级原文：动词短语｜合理安排积累和消费
         | ADV "合理" =>
             model reasonable : ObjectId :=
               ⟨"cn.constitution.art14.reasonable"⟩ =>
@@ -354,28 +319,22 @@ formalized_article article14
         | VERB "安排" =>
             model arrange : ObjectId := ⟨"cn.constitution.art14.arrange"⟩ =>
               { explanation := "合理安排积累和消费，不预定固定比例。" }
-        -- AI 层级原文：名词短语｜积累和消费
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜积累和消费
           | NOUN "积累" =>
               model root_field accumulation : ObjectId := ⟨"cn.constitution.art14.accumulation"⟩ =>
                 { explanation := "安排的一个对象，与消费并列，不预定配比。" }
-          | CCONJ "和",
-              { explanation := "安排的两个对象分别评价。", value := .term developProductivity.jointTargets }
+          | CCONJ "和", { explanation := "安排的两个对象分别评价。", value := .term developProductivity.jointTargets }
           | NOUN "消费" .conj =>
               model root_field consumption : ObjectId := ⟨"cn.constitution.art14.consumption"⟩ =>
                 { explanation := "安排的另一个对象。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜兼顾国家、集体和个人的利益
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜兼顾国家、集体和个人的利益
         | VERB "兼顾" =>
             model balance : ObjectId := ⟨"cn.constitution.art14.balance"⟩ =>
               { explanation := "三个利益主体都纳入考量，不预定优先次序。" }
-        -- AI 层级原文：名词短语｜国家、集体和个人的利益
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜国家、集体和个人的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜国家、集体和个人
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜国家、集体和个人的利益
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家、集体和个人的
+            | NOUN  -- AI 层级原文：名词短语｜国家、集体和个人
               | NOUN "国家" =>
                   model nationalInterestHolder := stateNature.subject.id =>
                     { explanation := "在本短语里是利益主体，而不是独立出现的执行机关。" }
@@ -413,16 +372,12 @@ formalized_article article14
                     (fun holder => (holder, status.and (considered improveLiving.balance (interests).subject holder)))) =>
                   node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜在发展生产的基础上，逐步改善人民的物质生活和文化生活
-      | VERB .conj
-        -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
-        | ADP .adjunction
+      | VERB .conj  -- AI 层级原文：动词短语｜在发展生产的基础上，逐步改善人民的物质生活和文化生活
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
           | ADP "在",
               { explanation := "与上共同标出只限定改善生活的生产基础。", value := .term improveLiving.onProductionBasis }
-          -- AI 层级原文：名词短语｜发展生产的基础
-          | NOUN
-            -- AI 层级原文：动词短语·修饰｜发展生产的
-            | VERB .adjunction
+          | NOUN  -- AI 层级原文：名词短语｜发展生产的基础
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜发展生产的
               | VERB "发展" =>
                   model developProduction : ObjectId := ⟨"cn.constitution.art14.developProduction"⟩ =>
                     { explanation := "使生产发展，形成改善生活的共同基础。" }
@@ -446,10 +401,8 @@ formalized_article article14
         | VERB "改善" =>
             model improve : ObjectId := ⟨"cn.constitution.art14.improvePeopleLife"⟩ =>
               { explanation := "改善统领两种生活；不是独立的资格或待遇。" }
-        -- AI 层级原文：名词短语｜人民的物质生活和文化生活
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜人民的
-          | NOUN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜人民的物质生活和文化生活
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN "人民" =>
                 use_term popularSovereignty.peopleTerm as people =>
                   { explanation := "两类生活均属人民，复用第二条的主体概念。" }
@@ -457,10 +410,8 @@ formalized_article article14
                 model livesOf : (ObjectId → List (ObjectId × ObjectId) → PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
                   PropertyAttribution.mk =>
                     { explanation := "人民同时限定物质生活和文化生活。" }
-          -- AI 层级原文：名词短语｜物质生活和文化生活
-          | NOUN
-            -- AI 层级原文：名词短语｜物质生活
-            | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜物质生活和文化生活
+            | NOUN  -- AI 层级原文：名词短语｜物质生活
               | ADJ "物质" =>
                   model materialAspect : ObjectId := ⟨"cn.constitution.art14.materialAspect"⟩ =>
                     { explanation := "此处限定生活的物质方面。" }
@@ -471,8 +422,7 @@ formalized_article article14
                 model jointLives : (ObjectId → ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
                   (fun a x b y => [(a, x), (b, y)]) =>
                     { explanation := "物质生活与文化生活分开取证。" }
-            -- AI 层级原文：名词短语｜文化生活
-            | NOUN .conj
+            | NOUN .conj  -- AI 层级原文：名词短语｜文化生活
               | ADJ "文化" =>
                   model culturalAspect : ObjectId := ⟨"cn.constitution.art14.culturalAspect"⟩ =>
                     { explanation := "此处限定生活的文化方面。" }
@@ -524,34 +474,28 @@ formalized_article article14
                  (improveLiving.culturalLife, improveLiving.onProductionBasis develop (detail improveLiving.culturalLife))]) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家建立健全同经济发展水平相适应的社会保障制度。
   | S establishSocialSecurity source 14 "4" retained_from .amended2004
+    -- AI 层级原文：句子｜国家建立健全同经济发展水平相适应的社会保障制度。
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "制度建设义务的主体，并不直接决定个人待遇。" }
-    -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
-    | VERB
-      -- AI 层级原文：动词短语｜建立健全
-      | VERB collect systemActions
+    | VERB  -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
+      | VERB collect systemActions  -- AI 层级原文：动词短语｜建立健全
         | VERB "建立" =>
             model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
               { explanation := "建立制度是本款建设职责的内容之一。" }
         | VERB "健全" .conj =>
             model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
               { explanation := "健全针对同一制度，建立了不等于健全。" }
-      -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
-        | VERB .adjunction
-          -- AI 层级原文：介词短语·修饰｜同经济发展水平
-          | ADP .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同经济发展水平
             | ADP "同" =>
                 model compareLevel :
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun compare system level => compare system level) =>
                   { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。" }
-            -- AI 层级原文：名词短语｜经济发展水平
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜经济发展水平
               | NOUN "经济" =>
                   model economicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "制度所参照的是经济方面的水平。" }
@@ -570,8 +514,7 @@ formalized_article article14
               model fitOf : (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                 PropertyAttribution.mk =>
                   { explanation := "适应要求修饰制度，不是建制职责产生的前置事实。" }
-        -- AI 层级原文：名词短语｜社会保障制度
-        | NOUN export_term socialSecurityTerm
+        | NOUN export_term socialSecurityTerm  -- AI 层级原文：名词短语｜社会保障制度
           | NOUN "社会" =>
               model socialScope : ObjectId := ⟨"cn.constitution.art14.socialSecurityScope"⟩ =>
                 { explanation := "制度定位于社会层面，不指定个案。" }

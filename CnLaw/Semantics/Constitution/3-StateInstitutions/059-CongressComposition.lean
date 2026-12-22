@@ -28,8 +28,7 @@ open CnLaw.Semantics.ComparisonConditions (QuantitySample QuantityFinding assess
 formalized_article article59
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会由省、自治区、直辖市和军队选出的代表组成。
-  | S composition source 59 "1"
+  | S composition source 59 "1"  -- AI 层级原文：句子｜全国人民代表大会由省、自治区、直辖市和军队选出的代表组成。
       ({ conclusion := "全国人大由本版列明的各类单位选出的代表组成。",
          scopeNote := "本款列名不证明具体选举，也不排除其他法源的独立证据。",
          value := do
@@ -41,20 +40,13 @@ formalized_article article59
            return (congress, units, compose, electedAt) })
     | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
         { explanation := "复用第二条的全国人大。" }
-    -- AI 层级原文：动词短语｜由省、自治区、直辖市和军队选出的代表组成
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "引出组成人员。", value := .term composition.compose }
-        -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
-            | VERB
-              -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
-              | NOUN collect units
+    | VERB  -- AI 层级原文：动词短语｜由省、自治区、直辖市和军队选出的代表组成
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
+        | ADP "由", { explanation := "引出组成人员。", value := .term composition.compose }
+        | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
+            | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
+              | NOUN collect units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
                 | NOUN "省" =>
                     model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
                       { explanation := "列为代表选出单位，不在此分配名额。" }
@@ -81,8 +73,7 @@ formalized_article article59
               | VERB "选出" =>
                   model elect : ObjectId := ⟨"cn.constitution.art59.elect"⟩ =>
                     { explanation := "由各单位选出代表。" }
-            | PART "的",
-              { explanation := "整个选出关系修饰代表。", value := .term composition.elect }
+            | PART "的", { explanation := "整个选出关系修饰代表。", value := .term composition.elect }
           | NOUN "代表" export_term deputyTerm =>
               model deputy : ObjectId := ⟨"cn.constitution.art59.deputy"⟩ =>
                 { explanation := "全国人大的组成人员。" }
@@ -90,31 +81,23 @@ formalized_article article59
           model compose : ObjectId := ⟨"cn.constitution.art59.compose"⟩ =>
             { explanation := "代表组成全国人民代表大会。" }
     | PUNCT "。"
-  -- AI 层级原文：句子｜各少数民族都应当有适当名额的代表。
-  | S minoritySeats source 59 "1"
-    -- AI 层级原文：名词短语｜各少数民族
-    | NOUN
+  | S minoritySeats source 59 "1"  -- AI 层级原文：句子｜各少数民族都应当有适当名额的代表。
+    | NOUN  -- AI 层级原文：名词短语｜各少数民族
       | DET "各" =>
           model eachGroup : CnLaw.LegalModel.ScopeQuantifier := protectionAndRelations.minorityScope =>
             { explanation := "逐一涉及各少数民族。" }
       | NOUN "少数民族" =>
           use_term protectionAndRelations.minorityTerm as minority =>
             { explanation := "名额保障的受益群体。" }
-    -- AI 层级原文：动词短语｜都应当有适当名额的代表
-    | VERB
-      | ADV "都",
-        { explanation := "全称范围覆盖每一个少数民族。", value := .term minoritySeats.eachGroup }
+    | VERB  -- AI 层级原文：动词短语｜都应当有适当名额的代表
+      | ADV "都", { explanation := "全称范围覆盖每一个少数民族。", value := .term minoritySeats.eachGroup }
       | AUX "应当" =>
           model obligation : NKind := .duty =>
             { explanation := "要求保障代表名额，不向少数民族课以自行产生代表的义务。" }
-      | VERB "有",
-        { explanation := "名额要求指向代表。", value := .term minoritySeats.seats }
-      -- AI 层级原文：名词短语｜适当名额的代表
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜适当名额的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜适当名额
-          | NOUN
+      | VERB "有", { explanation := "名额要求指向代表。", value := .term minoritySeats.seats }
+      | NOUN  -- AI 层级原文：名词短语｜适当名额的代表
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜适当名额的
+          | NOUN  -- AI 层级原文：名词短语｜适当名额
             | ADJ "适当" .amod =>
                 model appropriate : (QuantitySample → Option QuantityFinding → FactStatus) :=
                   (assessQuantity (some (.qualitative .count
@@ -123,11 +106,8 @@ formalized_article article59
             | NOUN "名额" =>
                 model seats : ObjectId := ⟨"cn.constitution.art59.seats"⟩ =>
                   { explanation := "各少数民族的代表名额。" }
-          | PART "的",
-            { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
-        | NOUN "代表" =>
-            use_term composition.deputyTerm as deputy =>
-              { explanation := "本条所称全国人大代表。" }
+          | PART "的", { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
+        | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
       , { formalization := fun node =>
           model root_field standard :
             (NKind × CnLaw.LegalModel.ScopeQuantifier × ObjectId × ObjectId × ObjectId) :=
@@ -138,30 +118,20 @@ formalized_article article59
               if group.isEmpty || sample.caseKey != group then FactStatus.undetermined
               else appropriate sample finding) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。
-  | S presiding source 59 "2"
-    -- AI 层级原文：名词短语｜全国人民代表大会代表的选举
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜全国人民代表大会代表的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜全国人民代表大会代表
-        | NOUN
+  | S presiding source 59 "2"  -- AI 层级原文：句子｜全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。
+    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表的选举
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会代表的
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
           | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
               { explanation := "复用第二条的全国人大。" }
-          | NOUN "代表" =>
-              use_term composition.deputyTerm as deputy =>
-                { explanation := "本条所称全国人大代表。" }
-        | PART "的",
-          { explanation := "全国人大代表限定选举。", value := .term presiding.deputy }
+          | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
+        | PART "的", { explanation := "全国人大代表限定选举。", value := .term presiding.deputy }
       | NOUN "选举" export_term electionTerm =>
           model election : ObjectId := ⟨"cn.constitution.art59.election"⟩ =>
             { explanation := "全国人大代表的选举。" }
-    -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会主持
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "引出主持机关。", value := .term presiding.committee }
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会主持
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会
+        | ADP "由", { explanation := "引出主持机关。", value := .term presiding.committee }
         | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
             { explanation := "主持机关是常委会。" }
       | VERB "主持" =>
@@ -176,28 +146,21 @@ formalized_article article59
               let (actor, act, body, role, target) := procedure
               proof event actor act body role target) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜全国人民代表大会代表名额和代表产生办法由法律规定。
-  | S reservation source 59 "3"
-    -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
-    | NOUN
+  | S reservation source 59 "3"  -- AI 层级原文：句子｜全国人民代表大会代表名额和代表产生办法由法律规定。
+    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "复用第二条的全国人大。" }
-      -- AI 层级原文：名词短语｜代表名额和代表产生办法
-      | NOUN collect matters
+      | NOUN collect matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。" }
-        | CCONJ "和",
-          { explanation := "两项都由法律规定。", value := .term reservation.matters }
+        | CCONJ "和", { explanation := "两项都由法律规定。", value := .term reservation.matters }
         | NOUN "代表产生办法" =>
             model method : ObjectId := ⟨"cn.election.selectionMethod"⟩ =>
               { explanation := "代表产生办法单独核对法律规定。" }
-    -- AI 层级原文：动词短语｜由法律规定
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由法律
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "法律保留同时适用于两项。", value := .term reservation.law }
+    | VERB  -- AI 层级原文：动词短语｜由法律规定
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
+        | ADP "由", { explanation := "法律保留同时适用于两项。", value := .term reservation.law }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as law =>
               { explanation := "沿用第五条法律概念。" }

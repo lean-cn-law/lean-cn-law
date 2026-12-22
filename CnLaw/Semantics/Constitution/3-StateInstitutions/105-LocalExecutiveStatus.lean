@@ -29,21 +29,16 @@ formalized_article article105
   source 105
   where
 
-  -- AI 层级原文：句子｜地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。
   | S localExecutive source "1"
+    -- AI 层级原文：句子｜地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。
     | NOUN "地方各级人民政府" =>
         use_term localOrganization.localGovernmentTerm =>
           model government := ordinaryLocal.government =>
             { explanation := "两处判断共用地方政府主体。" }
-    -- AI 层级原文：动词短语｜是地方各级国家权力机关的执行机关
-    | VERB
-      | VERB "是" =>
-          model statusKind := (.definition : NKind) =>
-            { explanation := "第一项说明执行关系。" }
-      -- AI 层级原文：名词短语｜地方各级国家权力机关的执行机关
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜地方各级国家权力机关的
-        | NOUN .adjunction
+    | VERB  -- AI 层级原文：动词短语｜是地方各级国家权力机关的执行机关
+      | VERB "是" => model statusKind := (.definition : NKind) => { explanation := "第一项说明执行关系。" }
+      | NOUN  -- AI 层级原文：名词短语｜地方各级国家权力机关的执行机关
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级国家权力机关的
           | NOUN "地方各级" =>
               use_term powerOrgans.localLevelsTerm =>
                 model levels := powerOrgans.localLevels =>
@@ -52,9 +47,7 @@ formalized_article article105
               use_term powerOrgans.statePowerTerm =>
                 model power := powerOrgans.statePower =>
                   { explanation := "权力机关的职能限定。" }
-          | NOUN "机关" =>
-              model principal := localStatus.kind =>
-                { explanation := "对应第九十六条地方人大地位。" }
+          | NOUN "机关" => model principal := localStatus.kind => { explanation := "对应第九十六条地方人大地位。" }
           | PART "的", { explanation := "引出执行机关所属的权力机关。", value := .term localExecutive.principal }
         | NOUN "执行机关" =>
             model executive := identity.executive =>
@@ -67,13 +60,9 @@ formalized_article article105
                 (⟨"role.principalKind"⟩, localExecutive.principal), (⟨"role.power"⟩, localExecutive.power),
                 (⟨"role.level"⟩, localExecutive.levels.1)]) => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜是地方各级国家行政机关
-    | VERB .conj
-      | VERB "是" =>
-          model classification := localExecutive.statusKind =>
-            { explanation := "第二项说明行政机关类别。" }
-      -- AI 层级原文：名词短语｜地方各级国家行政机关
-      | NOUN
+    | VERB .conj  -- AI 层级原文：动词短语｜是地方各级国家行政机关
+      | VERB "是" => model classification := localExecutive.statusKind => { explanation := "第二项说明行政机关类别。" }
+      | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关
         | NOUN "地方各级" .nmod =>
             use_term powerOrgans.localLevelsTerm =>
               model scope := powerOrgans.localLevels =>
@@ -87,21 +76,18 @@ formalized_article article105
              localExecutive.administration) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。
   | S executiveResponsibility source "2"
+    -- AI 层级原文：句子｜地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。
     | NOUN "地方各级人民政府" =>
         use_term localOrganization.localGovernmentTerm =>
           model actor := localExecutive.government =>
             { explanation := "各级政府分别适用。" }
-    -- AI 层级原文：动词短语｜实行省长、市长、县长、区长、乡长、镇长负责制
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜实行省长、市长、县长、区长、乡长、镇长负责制
       | VERB "实行" =>
           model practice := councilResponsibility.practice =>
             { explanation := "制度规定不证明个人已任职。" }
-      -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
-      | NOUN
-        -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
-        | NOUN collect heads
+      | NOUN  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
+        | NOUN collect heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
           | NOUN "省长" =>
               model provinceHead := executiveHeads.provinceHead =>
                 { explanation := "复用第一百零一条的省长职务，未列副职。" }

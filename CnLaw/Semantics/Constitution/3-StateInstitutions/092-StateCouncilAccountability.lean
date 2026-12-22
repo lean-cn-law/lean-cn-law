@@ -19,30 +19,22 @@ open CnLaw.Semantics.Constitution.StateCouncilIdentity (identity)
 formalized_article article92
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。
   | S accountability source 92 "1"
-    | PROPN "国务院" =>
-        use_term identity.cabinetTerm as cabinet =>
-          { explanation := "指第八十五条规定的国务院。" }
-    -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
+    -- AI 层级原文：句子｜国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。
+    | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
     | VERB
-      -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
-      | VERB
-        -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
-        | ADP .adjunction
-          | ADP "对",
-              { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
+      -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
+      | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
+          | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
           | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-        -- AI 层级原文：动词短语｜负责并报告工作
-        | VERB collect regularActions
+        | VERB collect regularActions  -- AI 层级原文：动词短语｜负责并报告工作
           | VERB "负责" =>
               model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。" }
-          | CCONJ "并",
-            { explanation := "负责与报告两者并列。", value := .term accountability.regularActions }
-          -- AI 层级原文：动词短语｜报告工作
-          | VERB .conj
+          | CCONJ "并", { explanation := "负责与报告两者并列。", value := .term accountability.regularActions }
+          | VERB .conj  -- AI 层级原文：动词短语｜报告工作
             | VERB "报告" =>
                 model report := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                   { explanation := "报告指定机关。" }
@@ -53,45 +45,32 @@ formalized_article article92
             model root_field regular :=
               (accountability.recipient, accountability.regularActions, (none : Option ObjectRef)) => node }
       | PUNCT "；"
-      -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
-      | VERB .conj
-        -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
-        | ADP .adjunction
-          | ADP "在",
-              { explanation := "仅本分句有时间条件。", value := .term accountability.recessOf }
-          -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
-          | NOUN
+      | VERB .conj  -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
+          | ADP "在", { explanation := "仅本分句有时间条件。", value := .term accountability.recessOf }
+          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recessOf =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | VERB "闭会" =>
                 model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
                   { explanation := "形成本分句的全国人大闭会条件。" }
-            | NOUN "期间",
-                { explanation := "当次事项处在该机关闭会期间。", value := .term accountability.recess }
+            | NOUN "期间", { explanation := "当次事项处在该机关闭会期间。", value := .term accountability.recess }
         | PUNCT "，"
-        -- AI 层级原文：动词短语｜对全国人民代表大会常务委员会负责并报告工作
-        | VERB
-          -- AI 层级原文：介词短语·修饰｜对全国人民代表大会常务委员会
-          | ADP .adjunction
-            | ADP "对",
-                { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
+        | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会常务委员会负责并报告工作
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会常务委员会
+            | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as recipient2 =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-          -- AI 层级原文：动词短语｜负责并报告工作
-          | VERB collect recessActions
+          | VERB collect recessActions  -- AI 层级原文：动词短语｜负责并报告工作
             | VERB "负责" =>
                 model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                   { explanation := "负责与实际报告是不同义务。" }
-            | CCONJ "并",
-              { explanation := "负责与报告两者并列。", value := .term accountability.recessActions }
-            -- AI 层级原文：动词短语｜报告工作
-            | VERB .conj
+            | CCONJ "并", { explanation := "负责与报告两者并列。", value := .term accountability.recessActions }
+            | VERB .conj  -- AI 层级原文：动词短语｜报告工作
               | VERB "报告" =>
                   model report2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                     { explanation := "报告指定机关。" }
-              | NOUN "工作" =>
-                  model work2 := accountability.work =>
-                    { explanation := "报告国务院的工作。" }
+              | NOUN "工作" => model work2 := accountability.work => { explanation := "报告国务院的工作。" }
           , { formalization := fun node =>
               model root_field inRecess :=
                 (accountability.recipient2, accountability.recessActions, some accountability.recessOf) => node }

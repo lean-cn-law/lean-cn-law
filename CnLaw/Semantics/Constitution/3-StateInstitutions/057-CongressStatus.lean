@@ -14,28 +14,21 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
 formalized_article article57
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国全国人民代表大会是最高国家权力机关。
-  | S highest source 57 "1"
-    -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
-    | PROPN
+  | S highest source 57 "1"  -- AI 层级原文：句子｜中华人民共和国全国人民代表大会是最高国家权力机关。
+    | PROPN  -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
               { explanation := "全国人大法定全称中的国名。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "第二条列明的全国人民代表大会。" }
-    -- AI 层级原文：动词短语｜是最高国家权力机关
-    | VERB
-      | VERB "是" =>
-          model classification : NKind := .definition =>
-            { explanation := "界定机关地位，不授予具体权限。" }
-      -- AI 层级原文：名词短语｜最高国家权力机关
-      | NOUN
+    | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关
+      | VERB "是" => model classification : NKind := .definition => { explanation := "界定机关地位，不授予具体权限。" }
+      | NOUN  -- AI 层级原文：名词短语｜最高国家权力机关
         | ADJ "最高" .amod =>
             model rank : ObjectId := ⟨"cn.constitution.art57.highest"⟩ =>
               { explanation := "限定国家权力机关的地位。" }
-        -- AI 层级原文：名词短语｜国家权力机关
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜国家权力机关
           | NOUN "国家权力" =>
               use_term powerOrgans.statePowerTerm =>
                 model power := powerOrgans.statePower =>
@@ -49,30 +42,20 @@ formalized_article article57
             ⟨highest.congress, highest.classification, highest.rank, highest.power, highest.category⟩ =>
           model holds := (fun (actor : CnLaw.Objects.ObjectRef) => actor == status.subject) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜它的常设机关是全国人民代表大会常务委员会。
-  | S standing source 57 "1"
-    -- AI 层级原文：名词短语｜它的常设机关
-    | NOUN
-      -- AI 层级原文：PRON·修饰｜它的
-      | PRON .adjunction
-        | PRON "它" =>
-            model principal := highest.status.subject =>
-              { explanation := "回指上句全国人大。" }
-        | PART "的",
-          { explanation := "限定常设机关所属的机关。", value := .term standing.principal }
-      -- AI 层级原文：名词短语｜常设机关
-      | NOUN
+  | S standing source 57 "1"  -- AI 层级原文：句子｜它的常设机关是全国人民代表大会常务委员会。
+    | NOUN  -- AI 层级原文：名词短语｜它的常设机关
+      | PRON .adjunction  -- AI 层级原文：PRON·修饰｜它的
+        | PRON "它" => model principal := highest.status.subject => { explanation := "回指上句全国人大。" }
+        | PART "的", { explanation := "限定常设机关所属的机关。", value := .term standing.principal }
+      | NOUN  -- AI 层级原文：名词短语｜常设机关
         | ADJ "常设" .amod =>
             model permanent : ObjectId := ⟨"cn.constitution.art57.standing"⟩ =>
               { explanation := "常设关系不包含全部权力的移转。" }
         | NOUN "机关" =>
             model organ : ObjectId := ⟨"cn.constitution.art57.organ"⟩ =>
               { explanation := "所指是常设机关，不沿用上句最高地位。" }
-    -- AI 层级原文：动词短语｜是全国人民代表大会常务委员会
-    | VERB
-      | VERB "是" =>
-          model identification : NKind := .definition =>
-            { explanation := "明定常设机关的身份。" }
+    | VERB  -- AI 层级原文：动词短语｜是全国人民代表大会常务委员会
+      | VERB "是" => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
       | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
           model committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
             { explanation := "沿用已有全国人大常委会标识。" }

@@ -17,10 +17,9 @@ open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 formalized_article article8
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
   | S ruralOperatingSystem source 8 "1" retained_from .amended1999
-    -- AI 层级原文：名词短语｜农村集体经济组织
-    | NOUN
+    -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
+    | NOUN  -- AI 层级原文：名词短语｜农村集体经济组织
       | NOUN "农村" =>
           model root_field ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
             { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。" }
@@ -40,19 +39,14 @@ formalized_article article8
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
                 ruralOperatingSystem.economicScope)⟩ => node }
-    -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
       | VERB "实行" =>
           model root_field implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
             { explanation := "农村集体经济组织实行后接的双层经营体制，不推定某项合同已成立。" }
-      -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜家庭承包经营为基础、统分结合的
-        | VERB .adjunction
-          -- AI 层级原文：从句｜家庭承包经营为基础
-          | S
-            -- AI 层级原文：名词短语｜家庭承包经营
-            | NOUN export_term householdOperationTerm
+      | NOUN  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜家庭承包经营为基础、统分结合的
+          | S  -- AI 层级原文：从句｜家庭承包经营为基础
+            | NOUN export_term householdOperationTerm  -- AI 层级原文：名词短语｜家庭承包经营
               | NOUN "家庭" =>
                   model root_field operationHousehold : ObjectId := ⟨"cn.constitution.art8.householdOperationUnit"⟩ =>
                     { explanation := "以家庭为经营层面的单位，不直接写定土地所有人。" }
@@ -76,10 +70,8 @@ formalized_article article8
                 model root_field basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
                   { explanation := "把家庭承包经营放在双层经营体制的基础位置，不等同于体制的两项特征。" }
           | PUNCT "、" []
-          -- AI 层级原文：动词短语｜统分结合
-          | VERB .conj
-            -- AI 层级原文：动词短语｜统分
-            | VERB collect operationModes
+          | VERB .conj  -- AI 层级原文：动词短语｜统分结合
+            | VERB collect operationModes  -- AI 层级原文：动词短语｜统分
               | VERB "统" =>
                   model unifiedOperation : ObjectId := ⟨"cn.constitution.art8.unifiedOperation"⟩ =>
                     { explanation := "指体制中的统一经营一侧，不预设具体经营范围。" }
@@ -93,8 +85,7 @@ formalized_article article8
               model systemFeatures : (ObjectId × ObjectId → ObjectId → (ObjectId × ObjectId) × ObjectId) :=
                 (fun foundation integration => (foundation, integration)) =>
                   { explanation := "基础和统分结合共同限定双层经营体制。" }
-        -- AI 层级原文：名词短语｜双层经营体制
-        | NOUN export_term twoTierOperationTerm
+        | NOUN export_term twoTierOperationTerm  -- AI 层级原文：名词短语｜双层经营体制
           | ADJ "双层" =>
               model levelCount : Nat := 2 =>
                 { explanation := "体制是双层，不把「统分结合」另外计作第三层。" }
@@ -121,8 +112,8 @@ formalized_article article8
                   ruralOperatingSystem.integration)⟩ => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。
   | S ruralCooperatives source 8 "1"
+    -- AI 层级原文：句子｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。
       ({ conclusion := "按版列举的农村合作经济属于社会主义劳动群众集体所有制经济。",
          scopeNote := "1993 年改写前置对象，1999 年分设经营体制条句；「等」不封闭合作形式。",
          value := do
@@ -155,10 +146,9 @@ formalized_article article8
                rows.all (·.property == ruralCooperatives.ruralContext))
            return (named, [production, supply, credit, consumption], ownership.subject,
              ownership.property, openExamples, qualifiedRows.bind fun rows => rows.head?.map (·.property)) })
-    -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
-    | NOUN
-      -- AI 层级原文：介词短语｜农村中的
+    | NOUN  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
       | ADP .adjunction retained_from .amended1993 model ruralRange := (qualifyRange (withinArea ruralContext))
+        -- AI 层级原文：介词短语·修饰｜农村中的
         | NOUN "农村" =>
             model ruralContext : ObjectId := ⟨"cn.constitution.art8.ruralContext"⟩ =>
                 { explanation := "改文后前置的农村范围；1993 年默认覆盖两个并列成分。" }
@@ -170,11 +160,9 @@ formalized_article article8
             model qualifyRange : ((ObjectId → PropertyAttribution ObjectId ObjectId) → List ObjectId → List (PropertyAttribution ObjectId ObjectId)) :=
               (fun withinArea subjects => subjects.map withinArea) =>
                 { explanation := "农村中共同限定同一版的各并列项。" }
-      -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和
-      | NOUN through .amended1988
+      | NOUN through .amended1988  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和
         model earlyForms := (communeScope, [communes, cooperatives], earlyCoordination)
-        -- AI 层级原文：名词短语｜农村人民公社
-        | NOUN export_term ruralCommunesTerm
+        | NOUN export_term ruralCommunesTerm  -- AI 层级原文：名词短语｜农村人民公社
           | NOUN "农村" =>
               model communeScope := ruralOperatingSystem.ruralScope =>
                   { explanation := "早期农村修饰人民公社；不把农村人民公社回填到其他版次。" }
@@ -189,17 +177,13 @@ formalized_article article8
             model earlyCoordination : (List ObjectId → ObjectId → List ObjectId) :=
               List.concat =>
                 { explanation := "连接人民公社、农业生产合作社与其后的合作经济。" }
-      -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
-      | NOUN retained_from .amended1993 through .amended1993
+      | NOUN retained_from .amended1993 through .amended1993  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
         model householdForm :=
           (madePrimary (historicHousehold, outputLink, historicContracting) priority,
             responsibility, historicCoordination)
-        -- AI 层级原文：名词短语｜家庭联产承包为主的责任制
-        | NOUN export_term contractedResponsibilityTerm
-          -- AI 层级原文：动词短语·修饰｜家庭联产承包为主的
-          | VERB .adjunction
-            -- AI 层级原文：名词短语｜家庭联产承包
-            | NOUN
+        | NOUN export_term contractedResponsibilityTerm  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜家庭联产承包为主的
+            | NOUN  -- AI 层级原文：名词短语｜家庭联产承包
               | NOUN "家庭" =>
                   model historicHousehold := ruralOperatingSystem.operationHousehold =>
                       { explanation := "指家庭单位；这个旧版责任制不等同于后来的双层体制。" }
@@ -226,16 +210,13 @@ formalized_article article8
             model historicCoordination : (List ObjectId → ObjectId → List ObjectId) :=
               List.concat =>
                 { explanation := "连接家庭联产承包责任制与其后的合作经济。" }
-      -- AI 层级原文：名词短语｜其他生产、供销、信用、消费等各种形式的合作经济
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜其他生产、供销、信用、消费等各种形式的合作经济
         | DET "其他" through .amended1988 =>
             model otherCooperatives : (List ObjectId → ObjectId → Bool) :=
               (fun listed remaining => !listed.contains remaining) =>
                 { explanation := "在早期条文中指此前两项以外的合作经济形式。" }
-        -- AI 层级原文：名词短语·修饰｜生产、供销、信用、消费等各种形式的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜生产、供销、信用、消费等各种形式
-          | NOUN
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜生产、供销、信用、消费等各种形式的
+          | NOUN  -- AI 层级原文：名词短语｜生产、供销、信用、消费等各种形式
             | NOUN "生产" =>
                 model production : ObjectId := ⟨"cn.constitution.art8.productionCooperation"⟩ =>
                   { explanation := "列举的合作经济形式之一。" }
@@ -276,13 +257,11 @@ formalized_article article8
         model classifiedAs : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
           (fun subject category => ⟨subject, category⟩) =>
             { explanation := "将合作经济归入本句的所有制类别。" }
-    -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
-    | NOUN
+    | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
       | NOUN "社会主义" =>
           model socialistCharacter := stateNature.ideology =>
               { explanation := "限定所分类到的所有制经济，不推断单项产权。" }
-      -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
-      | NOUN .adjunction
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
         | NOUN "劳动群众" =>
             model ownersAsGroup := publicOwnershipFoundation.workersAsGroup =>
                 { explanation := "复用第六条的集体来源，非事实上的个人成员。" }
@@ -301,17 +280,14 @@ formalized_article article8
             model classification : NKind := .definition => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。
   | S boundedRuralRights source 8 "1"
-    -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
-    | NOUN
-      -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
-      | VERB .adjunction
+    -- AI 层级原文：句子｜参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。
+    | NOUN  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
         | VERB "参加" =>
             model root_field participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
               { explanation := "与农村集体经济组织的参加关系，不当然等同现行法上的登记成员身份。" }
-        -- AI 层级原文：名词短语｜农村集体经济组织
-        | NOUN export_term ruralCollectiveOrganizationTerm
+        | NOUN export_term ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
           | NOUN "农村" =>
               model rightsRuralScope := ruralOperatingSystem.ruralScope =>
                 { explanation := "参加对象限于农村集体经济组织，不等同于住在农村。" }
@@ -339,24 +315,19 @@ formalized_article article8
           model root_field holder : ObjectId := ⟨"cn.constitution.art8.participatingRuralWorker"⟩ =>
             { explanation := "权利主体是满足修饰条件的劳动者，不是任意农村居住人。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
       | VERB "有权" =>
           model root_field modality : NKind := .right =>
             { explanation := "权利覆盖列举的经营和饲养活动，且受共同范围限制。" }
-      -- AI 层级原文：动词短语｜在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
-      | VERB
-        -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
-        | ADP .adjunction
+      | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
           | ADP "在" =>
               model assessWithin :
                 ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
                 (fun facts scope action object => facts scope action object) =>
                 { explanation := "检查所问动作和对象是否落在同一法定范围里，不借用另一项活动的范围证据。" }
-          -- AI 层级原文：名词短语｜法律规定的范围
-          | NOUN
-            -- AI 层级原文：动词短语·修饰｜法律规定的
-            | VERB .adjunction
+          | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜法律规定的
               | NOUN "法律" =>
                   model scopeLaw : ObjectId := ⟨"cn.constitution.art8.applicableScopeLaw"⟩ =>
                     { explanation := "要求核实适用于所问活动的规范，不以一般“合法”标签代替。" }
@@ -381,15 +352,12 @@ formalized_article article8
                 { explanation := "适用法律确有该范围，并且本项活动已核实在范围内；任一不明按三态处理。" }
           , { description := "同一法定范围限定经营与饲养；不另猜许可或禁止。",
               adjunctDistribution := .distributive }
-        -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
-        | VERB
-          -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
-          | VERB
+        | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
+          | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
             | VERB "经营" =>
                 model root_field operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。" }
-            -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
-            | NOUN collect operationScope
+            | NOUN collect operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model root_field land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
@@ -398,8 +366,7 @@ formalized_article article8
                   model root_field hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
                     { explanation := "与自留地分别列入经营范围。" }
               | PUNCT "、" []
-              -- AI 层级原文：名词短语｜家庭副业
-              | NOUN .conj export_term householdSidelineTerm
+              | NOUN .conj export_term householdSidelineTerm  -- AI 层级原文：名词短语｜家庭副业
                 | NOUN "家庭" .compound =>
                     model sidelineHousehold := ruralOperatingSystem.operationHousehold =>
                       { explanation := "限定副业是家庭副业，不等同于任意经营。" }
@@ -415,8 +382,7 @@ formalized_article article8
               model permittedActivities : (ObjectId → List ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
                 (fun operate targets raise animal => targets.map (operate, ·) ++ [(raise, animal)]) =>
                   { explanation := "经营的三项和饲养的一项分别核对，不交叉配对。" }
-          -- AI 层级原文：动词短语｜饲养自留畜
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜饲养自留畜
             | VERB "饲养" =>
                 model root_field raise : ObjectId := ⟨"cn.constitution.art8.raiseRetainedLivestock"⟩ =>
                   { explanation := "另一谓语；专门作用于后接自留畜。" }
@@ -457,12 +423,10 @@ formalized_article article8
                     (sourced basis.property.1 basis.property.2) (within scope a b)) action target) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济，都是社会主义劳动群众集体所有制经济。
   | S urbanCooperatives source 8 "2"
-    -- AI 层级原文：名词短语｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜城镇中的
-      | NOUN .adjunction
+    -- AI 层级原文：句子｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济，都是社会主义劳动群众集体所有制经济。
+    | NOUN  -- AI 层级原文：名词短语｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城镇中的
         | NOUN "城镇" =>
             model root_field urban : ObjectId := ⟨"cn.constitution.art8.urbanArea"⟩ =>
               { explanation := "限定本款分类的城镇语境；不把乡村的旧称或单位类型套入。" }
@@ -474,10 +438,8 @@ formalized_article article8
             model areaRequirement : ((ObjectId → FactStatus) → PropertyAttribution ObjectId ObjectId → FactStatus) :=
               (fun known location => known location.property) =>
                 { explanation := "核对分类对象所处地域。" }
-      -- AI 层级原文：名词短语·修饰｜手工业、工业、建筑业、运输业、商业、服务业等行业的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜手工业、工业、建筑业、运输业、商业、服务业等行业
-        | NOUN
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜手工业、工业、建筑业、运输业、商业、服务业等行业的
+        | NOUN  -- AI 层级原文：名词短语｜手工业、工业、建筑业、运输业、商业、服务业等行业
           | NOUN "手工业" =>
               model root_field handicrafts : ObjectId := ⟨"cn.constitution.art8.handicrafts"⟩ =>
                 { explanation := "城镇合作经济例示涉及的行业之一。" }
@@ -511,10 +473,8 @@ formalized_article article8
             model industryQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               (fun aspect head => ⟨head, aspect⟩) =>
                 { explanation := "将行业限定附着到合作经济。" }
-      -- AI 层级原文：名词短语｜各种形式的合作经济
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜各种形式的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜各种形式的合作经济
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各种形式的
           | DET "各种" =>
               model allUrbanForms : CnLaw.LegalModel.ScopeQuantifier :=
                 ruralCooperatives.allForms =>
@@ -533,8 +493,7 @@ formalized_article article8
             model root_field form : ObjectId := ⟨"cn.constitution.art8.urbanCooperativeEconomy"⟩ =>
               { explanation := "分类的是这些行业中的合作经济形式，不是相关行业的全部经营体。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜都是社会主义劳动群众集体所有制经济
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜都是社会主义劳动群众集体所有制经济
       | ADV "都" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "在本款条件范围内对各种合作形式逐一分类；「等」并不封闭行业。" }
@@ -542,13 +501,11 @@ formalized_article article8
           model urbanClassification : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
             ruralCooperatives.classifiedAs =>
               { explanation := "各项合作经济共同归属本句的类别。" }
-      -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
         | NOUN "社会主义" =>
             model urbanIdeology := stateNature.ideology =>
               { explanation := "修饰分类结果所指的所有制经济，不等同于资产权属认定。" }
-        -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
-        | NOUN .adjunction
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
           | NOUN "劳动群众" =>
               model urbanWorkers := publicOwnershipFoundation.workersAsGroup =>
                 { explanation := "复用第六条的劳动群众概念，不认定个案成员。" }
@@ -594,24 +551,19 @@ formalized_article article8
                     verify urbanCooperatives.urbanCooperation form]) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
   | S protectAndSupport source 8 "3"
+    -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
     | NOUN "国家" =>
         model root_field state := stateNature.subject.id =>
           { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
-    -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
-    | VERB
-      -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
+      | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
         | VERB "保护" =>
             model root_field protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
-        -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜城乡集体经济组织
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
+            | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织
               | NOUN "城乡" =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
                     { explanation := "城乡都纳入，不能以农村范围排除城镇。" }
@@ -635,8 +587,7 @@ formalized_article article8
                 model belongingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   (fun aspect head => ⟨head, aspect⟩) =>
                     { explanation := "组织是两项保护对象的归属主体。" }
-          -- AI 层级原文：形容词短语·修饰｜合法的
-          | ADJ .adjunction
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model root_field lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
@@ -644,8 +595,7 @@ formalized_article article8
                 model lawfulScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   (fun aspect head => ⟨head, aspect⟩) =>
                     { explanation := "合法分别限定权利和利益。" }
-          -- AI 层级原文：名词短语｜权利和利益
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model root_field rights : ObjectId := ⟨"cn.constitution.art8.protectedRights"⟩ =>
                   { explanation := "保护对象之一，不能由其他利益的合法性代替。" }
@@ -668,10 +618,8 @@ formalized_article article8
                     (protectAndSupport.protect, protectedItem.subject,
                       FactStatus.all [force, belongs owned.property, verify protectedItem.property protectedItem.subject])) => node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
-      | VERB .conj
-        -- AI 层级原文：动词短语｜鼓励、指导和帮助
-        | VERB
+      | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
+        | VERB  -- AI 层级原文：动词短语｜鼓励、指导和帮助
           | VERB "鼓励" =>
               model root_field encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
@@ -686,10 +634,8 @@ formalized_article article8
           | VERB "帮助" .conj =>
               model root_field assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
-        -- AI 层级原文：名词短语｜集体经济的发展
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜集体经济的
-          | NOUN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜集体经济的发展
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜集体经济的
             | NOUN "集体" =>
                 model promotedCollective := publicOwnershipFoundation.collectiveOwnership =>
                   { explanation := "限定扶持对象是集体经济，不把具体组织的合法性条件套过来。" }

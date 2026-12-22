@@ -19,14 +19,10 @@ open CnLaw.Semantics.Constitution.CitizenshipAndRights
 formalized_article article39
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民的住宅不受侵犯。
-  | S dwellingInviolable source 39 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国公民
-        | NOUN
+  | S dwellingInviolable source 39 "1"  -- AI 层级原文：句子｜中华人民共和国公民的住宅不受侵犯。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model country := defineCitizenship.citizenshipState =>
@@ -42,8 +38,7 @@ formalized_article article39
       | NOUN "住宅" export_term dwellingTerm =>
           model dwelling : ObjectId := ⟨"cn.constitution.art39.dwelling"⟩ =>
             { explanation := "公民生活居住的住宅；是否属于同一公民的住宅须另以事实核实。" }
-    -- AI 层级原文：动词短语｜不受侵犯
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不" =>
           model negation : (FactStatus → FactStatus) := FactStatus.not =>
             { explanation := "否定住宅遭受侵犯；缺少侵犯证据不等于已证明未受侵犯。" }
@@ -82,17 +77,13 @@ formalized_article article39
                 (evidence residence protectedAgainst.subject protectedAgainst.property)) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜禁止非法搜查或者非法侵入公民的住宅。
-  | S prohibitDwellingIntrusions source 39 "1"
+  | S prohibitDwellingIntrusions source 39 "1"  -- AI 层级原文：句子｜禁止非法搜查或者非法侵入公民的住宅。
     | VERB "禁止" =>
         model banModality : NKind := .prohibition =>
           { explanation := "禁止两项非法行为，不据此认定刑事处分或授予搜查权。" }
-    -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
-    | VERB
-      -- AI 层级原文：动词短语｜非法搜查或者非法侵入
-      | VERB collect branches
-        -- AI 层级原文：动词短语｜非法搜查
-        | VERB
+    | VERB  -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
+      | VERB collect branches  -- AI 层级原文：动词短语｜非法搜查或者非法侵入
+        | VERB  -- AI 层级原文：动词短语｜非法搜查
           | ADV "非法" .advmod =>
               model unlawfulSearch : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩ =>
                 { explanation := "只核本次住宅搜查是否合法。" }
@@ -102,18 +93,15 @@ formalized_article article39
         | CCONJ "或者" =>
             model either : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
               { explanation := "任一分支达到自己的前提即适用，两项可同时发生。" }
-        -- AI 层级原文：动词短语｜非法侵入
-        | VERB .conj
+        | VERB .conj  -- AI 层级原文：动词短语｜非法侵入
           | ADV "非法" .advmod =>
               model unlawfulEntry : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩ =>
                 { explanation := "只核本次住宅侵入是否合法。" }
           | VERB "侵入" =>
               model entry : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩ =>
                 { explanation := "侵入单独判断，不以同时发生搜查为条件。" }
-      -- AI 层级原文：名词短语｜公民的住宅
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜公民的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜公民的住宅
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field targetCitizen :

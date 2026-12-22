@@ -25,50 +25,33 @@ formalized_article article100
   retained_from .enacted1982
   source 100
   where
-  -- AI 层级原文：句子｜省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。
   | S provinceLegislation source "1"
-    -- AI 层级原文：名词短语｜省、直辖市的人民代表大会和它们的常务委员会
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜省、直辖市的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜省、直辖市
-        | NOUN collect areas
-          | NOUN "省" =>
-              model province := divisionOutline.kindProvince =>
-                { explanation := "沿用第三十条的省类别。" }
+    -- AI 层级原文：句子｜省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。
+    | NOUN  -- AI 层级原文：名词短语｜省、直辖市的人民代表大会和它们的常务委员会
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市的
+        | NOUN collect areas  -- AI 层级原文：名词短语｜省、直辖市
+          | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
               use_term divisionOutline.municipalityTerm as municipality =>
                 { explanation := "沿用第三十条的直辖市类别。" }
         | PART "的", { explanation := "限定人大，也限定其常委会的所属。", value := .term provinceLegislation.congress }
-      -- AI 层级原文：名词短语｜人民代表大会和它们的常务委员会
-      | NOUN
-        | NOUN "人民代表大会" =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "制定机关之一。" }
+      | NOUN  -- AI 层级原文：名词短语｜人民代表大会和它们的常务委员会
+        | NOUN "人民代表大会" => model congress := ordinaryLocal.congress => { explanation := "制定机关之一。" }
         | CCONJ "和"
-        -- AI 层级原文：名词短语｜它们的常务委员会
-        | NOUN .conj
-          | PRON "它们的" =>
-              model owners := provinceLegislation.congress =>
-                { explanation := "回指本款各人大。" }
+        | NOUN .conj  -- AI 层级原文：名词短语｜它们的常务委员会
+          | PRON "它们的" => model owners := provinceLegislation.congress => { explanation := "回指本款各人大。" }
           | NOUN "常务委员会" =>
               use_term localStanding.localCommitteeTerm as committee =>
                 { explanation := "制定机关也可以是该人大常委会。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规相抵触的前提下
-      | ADP .adjunction
+    | VERB  -- AI 层级原文：动词短语｜在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规相抵触的前提下
         | ADP "在", { explanation := "引出制定前提。", value := .term provinceLegislation.premise }
-        -- AI 层级原文：动词短语｜不同宪法、法律、行政法规相抵触
-        | VERB
-          | ADV "不" =>
-              model negate := Bool.not =>
-                { explanation := "否定抵触，缺证不等于不抵触。" }
+        | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规相抵触
+          | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term provinceLegislation.conflict }
-          -- AI 层级原文：名词短语｜宪法、法律、行政法规
-          | NOUN collect standards
+          | NOUN collect standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "比较基准。" }
@@ -88,9 +71,7 @@ formalized_article article100
             model premise : ObjectId := ⟨"cn.condition.nonConflict"⟩ =>
               { explanation := "前提不等于施行手续。" }
       | PUNCT "，"
-      | AUX "可以" =>
-          model discretion := (.permission : NKind) =>
-            { explanation := "制定许可，不证明已制定。" }
+      | AUX "可以" => model discretion := (.permission : NKind) => { explanation := "制定许可，不证明已制定。" }
       | VERB "制定" =>
           model enact : ObjectId := ⟨"cn.action.enactLocalRegulation"⟩ =>
             { explanation := "制定地方性法规。" }
@@ -106,8 +87,7 @@ formalized_article article100
                   (⟨"role.draft"⟩, draft), (⟨"role.standard"⟩, standard)]).map provinceLegislation.negate
               else none) => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜报全国人民代表大会常务委员会备案
-    | VERB .conj
+    | VERB .conj  -- AI 层级原文：动词短语｜报全国人民代表大会常务委员会备案
       | VERB "报" =>
           model submit : ObjectId := ⟨"cn.action.submitLocalRegulation"⟩ =>
             { explanation := "须区分报送目的与接收机关。" }
@@ -115,9 +95,7 @@ formalized_article article100
           use_term standing.npcscTerm =>
             model recipient := standing.committeeInstitution.id =>
               { explanation := "备案机关。" }
-      | VERB "备案" =>
-          model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ =>
-            { explanation := "备案不等同批准。" }
+      | VERB "备案" => model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ => { explanation := "备案不等同批准。" }
       , { formalization := fun node =>
           model root_field procedure :=
             (fun (area actor : ObjectId) =>
@@ -128,44 +106,30 @@ formalized_article article100
               else none) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。
   | S cityLegislation source "2" retained_from .amended2018
-    -- AI 层级原文：名词短语｜设区的市的人民代表大会和它们的常务委员会
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜设区的市的
-      | NOUN .adjunction
-        | NOUN "设区的市" =>
-            model city := localElection.city =>
-              { explanation := "保留设区限定，不能仅凭市名识别。" }
+    -- AI 层级原文：句子｜设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。
+    | NOUN  -- AI 层级原文：名词短语｜设区的市的人民代表大会和它们的常务委员会
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜设区的市的
+        | NOUN "设区的市" => model city := localElection.city => { explanation := "保留设区限定，不能仅凭市名识别。" }
         | PART "的", { explanation := "限定人大，也限定其常委会的所属。", value := .term cityLegislation.congress }
-      -- AI 层级原文：名词短语｜人民代表大会和它们的常务委员会
-      | NOUN
-        | NOUN "人民代表大会" =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "制定机关之一。" }
+      | NOUN  -- AI 层级原文：名词短语｜人民代表大会和它们的常务委员会
+        | NOUN "人民代表大会" => model congress := ordinaryLocal.congress => { explanation := "制定机关之一。" }
         | CCONJ "和"
-        -- AI 层级原文：名词短语｜它们的常务委员会
-        | NOUN .conj
-          | PRON "它们的" =>
-              model owners := cityLegislation.congress =>
-                { explanation := "回指本款各人大。" }
+        | NOUN .conj  -- AI 层级原文：名词短语｜它们的常务委员会
+          | PRON "它们的" => model owners := cityLegislation.congress => { explanation := "回指本款各人大。" }
           | NOUN "常务委员会" =>
               use_term localStanding.localCommitteeTerm as committee =>
                 { explanation := "制定机关也可以是该人大常委会。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规
     | VERB
-      -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下
+      -- AI 层级原文：动词短语｜在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规
       | ADP .adjunction
+        -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下
         | ADP "在", { explanation := "引出制定前提。", value := .term cityLegislation.premise }
-        -- AI 层级原文：动词短语｜不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触
-        | VERB
-          | ADV "不" =>
-              model negate := Bool.not =>
-                { explanation := "否定抵触，缺证不等于不抵触。" }
+        | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触
+          | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term cityLegislation.conflict }
-          -- AI 层级原文：名词短语｜宪法、法律、行政法规和本省、自治区的地方性法规
-          | NOUN collect standards
+          | NOUN collect standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规和本省、自治区的地方性法规
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "比较基准。" }
@@ -179,18 +143,13 @@ formalized_article article100
                   model admin := constitutionalSupremacy.administrativeRegulation =>
                     { explanation := "行政法规与法律分列。" }
             | CCONJ "和"
-            -- AI 层级原文：名词短语｜本省、自治区的地方性法规
-            | NOUN .conj
-              -- AI 层级原文：名词短语·修饰｜本省、自治区的
-              | NOUN .adjunction
+            | NOUN .conj  -- AI 层级原文：名词短语｜本省、自治区的地方性法规
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本省、自治区的
                 | DET "本" =>
                     model own : ObjectId := ⟨"cn.scope.ownProvinceOrRegion"⟩ =>
                       { explanation := "限本市所属的省或自治区。" }
-                -- AI 层级原文：名词短语｜省、自治区
-                | NOUN collect superiors
-                  | NOUN "省" =>
-                      model province := divisionOutline.kindProvince =>
-                        { explanation := "本省。" }
+                | NOUN collect superiors  -- AI 层级原文：名词短语｜省、自治区
+                  | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "本省。" }
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
                       use_term divisionOutline.autonomousRegionTerm as region =>
@@ -207,9 +166,7 @@ formalized_article article100
             model premise : ObjectId := ⟨"cn.condition.nonConflict"⟩ =>
               { explanation := "前提不等于施行手续。" }
       | PUNCT "，"
-      | AUX "可以" =>
-          model discretion := (.permission : NKind) =>
-            { explanation := "制定许可，不证明已制定。" }
+      | AUX "可以" => model discretion := (.permission : NKind) => { explanation := "制定许可，不证明已制定。" }
       | ADP "依照法律规定" .obl =>
           model basis := constitutionalSupremacy.nationalLaw =>
             { explanation := "本款另要求法律依据。" }
@@ -235,18 +192,13 @@ formalized_article article100
                   | some (kind, regionId) => [(cityLegislation.own, regionId), (⟨"role.regionKind"⟩, kind)])).map cityLegislation.negate
               else none) => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜报本省、自治区人民代表大会常务委员会批准后施行
-    | VERB .conj
+    | VERB .conj  -- AI 层级原文：动词短语｜报本省、自治区人民代表大会常务委员会批准后施行
       | VERB "报" =>
           model submit : ObjectId := ⟨"cn.action.submitLocalRegulation"⟩ =>
             { explanation := "须区分报送目的与接收机关。" }
-      -- AI 层级原文：名词短语｜本省、自治区人民代表大会常务委员会
-      | NOUN
-        | DET "本" =>
-            model home := cityLegislation.own =>
-              { explanation := "本市所属区域。" }
-        -- AI 层级原文：名词短语｜省、自治区
-        | NOUN collect receivingAreas
+      | NOUN  -- AI 层级原文：名词短语｜本省、自治区人民代表大会常务委员会
+        | DET "本" => model home := cityLegislation.own => { explanation := "本市所属区域。" }
+        | NOUN collect receivingAreas  -- AI 层级原文：名词短语｜省、自治区
           | NOUN "省" =>
               model receivingProvince := divisionOutline.kindProvince =>
                 { explanation := "由省人大常委会批准。" }
@@ -254,18 +206,12 @@ formalized_article article100
           | NOUN "自治区" .conj =>
               use_term divisionOutline.autonomousRegionTerm as receivingRegion =>
                 { explanation := "由自治区人大常委会批准。" }
-        | NOUN "人民代表大会" =>
-            model parentBody := ordinaryLocal.congress =>
-              { explanation := "接收机关的所属人大。" }
+        | NOUN "人民代表大会" => model parentBody := ordinaryLocal.congress => { explanation := "接收机关的所属人大。" }
         | NOUN "常务委员会" =>
             use_term localStanding.localCommitteeTerm as recipient =>
               { explanation := "须核上级而非制定方的常委会。" }
-      | VERB "批准" =>
-          model approval := powers.approvePlan.id =>
-            { explanation := "批准不能由备案代替。" }
-      | ADP "后" =>
-          model after : ObjectId := ⟨"relation.time.after"⟩ =>
-            { explanation := "施行在批准之后。" }
+      | VERB "批准" => model approval := powers.approvePlan.id => { explanation := "批准不能由备案代替。" }
+      | ADP "后" => model after : ObjectId := ⟨"relation.time.after"⟩ => { explanation := "施行在批准之后。" }
       | VERB "施行" =>
           model implement : ObjectId := ⟨"cn.action.bringIntoEffect"⟩ =>
             { explanation := "获准不表示已施行。" }

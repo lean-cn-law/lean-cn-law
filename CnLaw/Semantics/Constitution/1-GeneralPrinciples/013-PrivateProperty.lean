@@ -18,22 +18,16 @@ open CnLaw.Semantics.Constitution.PublicProperty (inviolability)
 formalized_article article13
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国家保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权。
   | S protectListedOwnership source 13 "1" retained_from .enacted1982 through .amended1999
-    | NOUN "国家" =>
-        model state := stateNature.subject.id =>
-          { explanation := "此句只规定国家保护职责。" }
-    -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
-    | VERB
+    -- AI 层级原文：句子｜国家保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权。
+    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "此句只规定国家保护职责。" }
+    | VERB  -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
             { explanation := "保护的是所有权，不由此直接移转财产。" }
-      -- AI 层级原文：名词短语｜公民的合法的收入、储蓄、房屋和其他合法财产的所有权
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜公民的合法的收入、储蓄、房屋和其他合法财产的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语·修饰｜公民的
-          | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜公民的合法的收入、储蓄、房屋和其他合法财产的所有权
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的合法的收入、储蓄、房屋和其他合法财产的
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" export_term citizenTerm =>
                 model root_field citizen : ObjectId := ⟨"cn.constitution.citizen"⟩ =>
                   { explanation := "本款使用公民身份作为适用条件，不在此另定国籍条件。" }
@@ -42,8 +36,7 @@ formalized_article article13
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun classify holder category => classify holder category) =>
                     { explanation := "把公民条件接到所有权人，不能用财产身份替代。" }
-          -- AI 层级原文：形容词短语·修饰｜合法的
-          | ADJ .adjunction
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawfulAsset : ObjectId := ⟨"cn.constitution.art13.historicalLawfulAsset"⟩ =>
                   { explanation := "收入、储蓄、房屋和其他财产均须核对合法性。" }
@@ -52,8 +45,7 @@ formalized_article article13
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   protectListedOwnership.citizenHolder =>
                     { explanation := "将合法性应用于受保护的财产，各类别均适用。" }
-          -- AI 层级原文：名词短语｜收入、储蓄、房屋和其他合法财产
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜收入、储蓄、房屋和其他合法财产
             | NOUN "收入" =>
                 model income : ObjectId := ⟨"cn.constitution.art13.historicalIncome"⟩ =>
                   { explanation := "收入是列举的一项，不须同时是房屋。" }
@@ -70,8 +62,7 @@ formalized_article article13
                   (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
                   (fun income savings house other => income.or (savings.or (house.or other))) =>
                     { explanation := "同一财产可凭任一列举类别或其他合法财产分支取证。" }
-            -- AI 层级原文：名词短语｜其他合法财产
-            | NOUN .conj
+            | NOUN .conj  -- AI 层级原文：名词短语｜其他合法财产
               | ADJ "其他" =>
                   model openCategory : ObjectId := ⟨"cn.constitution.art13.historicalOtherAsset"⟩ =>
                     { explanation := "原文保留列举外的财产分支，不以前三类穷尽。" }
@@ -119,12 +110,10 @@ formalized_article article13
                  protection.effect, protectListedOwnership.ownership)) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜公民的合法的私有财产不受侵犯。
   | S privatePropertyRight source 13 "1" retained_from .amended2004
-    -- AI 层级原文：名词短语｜公民的合法的私有财产
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜公民的
-      | NOUN .adjunction
+    -- AI 层级原文：句子｜公民的合法的私有财产不受侵犯。
+    | NOUN  -- AI 层级原文：名词短语｜公民的合法的私有财产
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizenScope := protectListedOwnership.citizen =>
@@ -134,8 +123,7 @@ formalized_article article13
               ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
               (fun title holder asset nature => title holder asset nature) =>
                 { explanation := "公民与同一财产之间须有权属依据。" }
-      -- AI 层级原文：形容词短语·修饰｜合法的
-      | ADJ .adjunction
+      | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
         | ADJ "合法" =>
             model lawfulness : ObjectId := ⟨"cn.constitution.art13.lawfulPrivateProperty"⟩ =>
               { explanation := "只保护合法私有财产，不用公民身份代替财产合法性。" }
@@ -144,8 +132,7 @@ formalized_article article13
               ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun legal asset key => legal asset key) =>
                 { explanation := "合法性限定该项财产，不以公民身份替代。" }
-      -- AI 层级原文：名词短语｜私有财产
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜私有财产
         | ADJ "私有" =>
             model root_field privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
               { explanation := "限定权属性质；不把公共财产带入本款。" }
@@ -153,13 +140,11 @@ formalized_article article13
             model root_field property : ObjectId :=
               ⟨"cn.constitution.art13.privatePropertyOfCitizens"⟩ =>
                 { explanation := "本款保障的是公民的合法私有财产；具体财产和权利人须查证。" }
-    -- AI 层级原文：动词短语｜不受侵犯
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不" =>
           model negate : (Bool → Bool) := Bool.not =>
             { explanation := "否定受侵犯的可容许性，不证明现实中没有侵犯。" }
-      -- AI 层级原文：动词短语｜受侵犯
-      | VERB
+      | VERB  -- AI 层级原文：动词短语｜受侵犯
         | AUX "受" =>
             model patientOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
@@ -192,16 +177,14 @@ formalized_article article13
                 then some (privatePropertyRight.negate true) else none) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家依照法律规定保护公民的私有财产的继承权。
-  | S protectInheritance source 13 "2"
+  | S protectInheritance source 13 "2"  -- AI 层级原文：句子｜国家依照法律规定保护公民的私有财产的继承权。
       ({ conclusion := "国家依法保护公民财产相关的权利。旧版此句专指继承权，新版并列私有财产权与继承权。",
          scopeNote := "旧版私有财产限定继承权，新版它只在财产权一支内。不据本款决定具体继承人或份额。",
          value := protectedRights.map (fun evaluate => evaluate state) })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "保护义务的主体，不指定受理个案的机关。" }
-    -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
-    | VERB model protectedRights :=
+    | VERB model protectedRights :=  -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
         (match earlier, later with
          | some ((asset, nature), propertyClaim, (inherited, action)), none
          | none, some ((asset, nature), propertyClaim, (inherited, action)) =>
@@ -209,14 +192,12 @@ formalized_article article13
              some (protection asset propertyClaim inherited citizenScope ruleSource.property belongsTo)
            else none
          | _, _ => none)
-      -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction model ruleSource := (accordingTo statute law)
+      | ADP .adjunction model ruleSource := (accordingTo statute law)  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
             model accordingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
                 { explanation := "法律规定约束整个保护行为。" }
-        -- AI 层级原文：名词短语｜法律规定
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art13.statuteForProtectedClaims"⟩ =>
                   { explanation := "法律是依据的来源，须有适用规定，不只是提到某部法律。" }
@@ -245,10 +226,8 @@ formalized_article article13
                   commonAsset, legal basis, (propertyClaim.elim .negated claim).and privateAsset, claim inherited))) =>
               { explanation := "财产权与继承权各自需要证据。新版的私有财产限定财产权，旧版则限定继承权。",
                 value := .term protection }
-      -- AI 层级原文：名词短语｜公民的私有财产的继承权
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜公民的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜公民的私有财产的继承权
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenScope := protectListedOwnership.citizen =>
@@ -257,13 +236,10 @@ formalized_article article13
               model belongsTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) :=
                 (fun classify holder => classify holder) =>
                   { explanation := "权利主体为公民，新版两项共用。" }
-        -- AI 层级原文：名词短语｜私有财产的继承权
-        | NOUN through .amended1999 model earlier :=
+        | NOUN through .amended1999 model earlier :=  -- AI 层级原文：名词短语｜私有财产的继承权
             (inheritanceOf (historicalAsset, historicalPrivateCharacter) (historicalInheritance, inheritanceAction))
-          -- AI 层级原文：名词短语·修饰｜私有财产的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜私有财产
-            | NOUN
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜私有财产的
+            | NOUN  -- AI 层级原文：名词短语｜私有财产
               | ADJ "私有" =>
                   model historicalPrivateCharacter := privatePropertyRight.privateCharacter =>
                     { explanation := "修饰财产，继承权以此类财产为对象。" }
@@ -276,20 +252,17 @@ formalized_article article13
                     (ObjectId × ObjectId) × Option ObjectId × (ObjectId × ObjectId)) :=
                   (fun asset right => (asset, none, right)) =>
                     { explanation := "私有财产是本句继承权的对象。" }
-          -- AI 层级原文：名词短语｜继承权
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜继承权
             | VERB "继承" =>
                 model inheritanceAction : ObjectId := ⟨"cn.constitution.art13.inheritanceAction"⟩ =>
                   { explanation := "描述权利所关涉的承继行为，不决定继承人或份额。" }
             | NOUN "权" =>
                 model historicalInheritance : ObjectId := ⟨"cn.constitution.art13.inheritanceRight"⟩ =>
                     { explanation := "旧版只单列此项；它的对象是私有财产。" }
-        -- AI 层级原文：名词短语｜私有财产权和继承权
-        | NOUN retained_from .amended2004 model later :=
+        | NOUN retained_from .amended2004 model later :=  -- AI 层级原文：名词短语｜私有财产权和继承权
             (pairedClaims (currentAsset, currentPrivateCharacter) propertyRights
               (currentInheritance, currentInheritanceAction))
-          -- AI 层级原文：名词短语｜私有财产权
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜私有财产权
             | ADJ "私有" =>
                 model currentPrivateCharacter := privatePropertyRight.privateCharacter =>
                   { explanation := "新版首支的私有性质不修饰并列的继承权一词。" }
@@ -305,8 +278,7 @@ formalized_article article13
                   (ObjectId × ObjectId) × Option ObjectId × (ObjectId × ObjectId)) :=
                 (fun asset right inherited => (asset, some right, inherited)) =>
                   { explanation := "私有财产权与继承权并列，前项不充当后项的条件。" }
-          -- AI 层级原文：名词短语｜继承权
-          | NOUN .conj
+          | NOUN .conj  -- AI 层级原文：名词短语｜继承权
             | VERB "继承" =>
                 model currentInheritanceAction := protectInheritance.inheritanceAction =>
                   { explanation := "沿用旧版继承的行为含义，句法上已与财产权并列。" }
@@ -315,15 +287,13 @@ formalized_article article13
                     { explanation := "继承权仍受保护；不把并列的财产权读成其前置条件。" }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
   | S acquirePrivateProperty source 13 "3" retained_from .amended2004
+    -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
-    -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
-      | ADP .adjunction
+    | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了" =>
             model forPublicNeed :
               ((ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -331,12 +301,9 @@ formalized_article article13
               (fun evidence asset purpose need =>
                 evidence asset purpose.subject purpose.property need) =>
               { explanation := "本次措施必须对应这一财产的公共利益需要，不能用另一财产的需要替代。" }
-        -- AI 层级原文：名词短语｜公共利益的需要
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜公共利益的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜公共利益
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜公共利益的需要
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公共利益的
+            | NOUN  -- AI 层级原文：名词短语｜公共利益
               | ADJ "公共" =>
                   model publicPurpose := acquireLand.publicQualifier =>
                     { explanation := "此处的目的也必须是公共的，不以执行者自己的利益代替。" }
@@ -355,24 +322,21 @@ formalized_article article13
       | AUX "可以" =>
           model acquisitionModality : NKind := .power =>
             { explanation := "条件成立才有权力；有权本身不是已行使。" }
-      -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
             model inAccordance :
               ((ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
               (fun evidence asset act statute provision => evidence asset act statute provision) =>
               { explanation := "须核对同一财产、同一措施及具体适用规定；不能借用另一措施的依据。" }
-        -- AI 层级原文：名词短语｜法律规定
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art13.statuteForAcquisition"⟩ =>
                 { explanation := "须为本次征收或征用适用的法律，不得从土地规则自动转用。" }
           | NOUN "规定" =>
               model basis : ObjectId := ⟨"cn.constitution.art13.acquisitionLegalBasis"⟩ =>
                 { explanation := "两种取得方式都须另有法律依据。" }
-      -- AI 层级原文：介词短语·修饰｜对公民的私有财产
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对公民的私有财产
         | ADP "对" =>
             model directedAt :
               ((ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -380,31 +344,25 @@ formalized_article article13
               (fun identity title owner asset citizen privateClass =>
                 (identity owner citizen).and (privatePropertyRight.titleOf title owner asset privateClass)) =>
               { explanation := "公民身份和私有权属必须指向这一权利人和这一财产。" }
-        -- AI 层级原文：名词短语｜公民的私有财产
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜公民的
-          | NOUN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜公民的私有财产
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
                   model citizenScope := protectListedOwnership.citizen =>
                     { explanation := "核对同一财产的权利人是否为公民。" }
-            | PART "的",
-                { explanation := "公民与财产之间的私有权属。", value := .term privatePropertyRight.titleOf }
-          -- AI 层级原文：名词短语｜私有财产
-          | NOUN
+            | PART "的", { explanation := "公民与财产之间的私有权属。", value := .term privatePropertyRight.titleOf }
+          | NOUN  -- AI 层级原文：名词短语｜私有财产
             | ADJ "私有" =>
                 model privateCharacter := privatePropertyRight.privateCharacter =>
                   { explanation := "连接本条的私有权属条件，不从公民身份推定所有权。" }
             | NOUN "财产" =>
                 model property := privatePropertyRight.property =>
                   { explanation := "复用所指财产概念；本款的适用条件以本款法源证据为准。" }
-      -- AI 层级原文：动词短语｜实行征收或者征用并给予补偿
-      | VERB
+      | VERB  -- AI 层级原文：动词短语｜实行征收或者征用并给予补偿
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art13.implementation"⟩ =>
               { explanation := "补偿依附于已实行的行为，而不是仅有权实行。" }
-        -- AI 层级原文：动词短语｜征收或者征用
-        | VERB
+        | VERB  -- AI 层级原文：动词短语｜征收或者征用
           | VERB "征收" =>
               model taking : ObjectId := ⟨"cn.constitution.art13.expropriation"⟩ =>
                 { explanation := "私有财产征收；不从土地征收的个案事实推断。" }
@@ -418,8 +376,7 @@ formalized_article article13
             model compensationFollows :
               (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
               { explanation := "补偿职责跟随有权且实际实行的同一种措施；权力本身不使补偿职责成立。" }
-        -- AI 层级原文：动词短语｜给予补偿
-        | VERB
+        | VERB  -- AI 层级原文：动词短语｜给予补偿
           | VERB "给予" =>
               model grant : ObjectId := ⟨"cn.constitution.art13.grantCompensation"⟩ =>
                 { explanation := "在已实行的一支上产生给予补偿的职责，不表示已支付。" }

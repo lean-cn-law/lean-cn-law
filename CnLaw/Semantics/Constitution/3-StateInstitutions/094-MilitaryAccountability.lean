@@ -19,24 +19,19 @@ formalized_article article94
   retained_from .enacted1982
   source 94
   where
-  -- AI 层级原文：句子｜中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。
   | S accountability source "1"
-    -- AI 层级原文：名词短语｜中央军事委员会主席
-    | NOUN
+    -- AI 层级原文：句子｜中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。
+    | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席
       | PROPN "中央军事委员会" .nmod =>
           use_term leadership.commissionTerm as commission =>
             { explanation := "限定主席所属机关，责任主体为该机关的主席。" }
       | NOUN "主席" =>
           model chair := responsibility.head =>
             { explanation := "沿用第九十三条主席负责制的职务，不含副主席。" }
-    -- AI 层级原文：动词短语｜对全国人民代表大会和全国人民代表大会常务委员会负责
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜对全国人民代表大会和全国人民代表大会常务委员会
-      | ADP .adjunction
-        | ADP "对",
-          { explanation := "引出两项负责对象。", value := .term accountability.recipients }
-        -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-        | NOUN collect recipients
+    | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会和全国人民代表大会常务委员会负责
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会和全国人民代表大会常务委员会
+        | ADP "对", { explanation := "引出两项负责对象。", value := .term accountability.recipients }
+        | NOUN collect recipients  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
                 model congress := powerOrgans.npcInstitution.id =>

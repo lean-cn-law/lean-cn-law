@@ -23,12 +23,9 @@ open CnLaw.Semantics.Constitution.Motherland (safeguardHomeland)
 formalized_article article55
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜保卫祖国、抵抗侵略是中华人民共和国每一个公民的神圣职责。
-  | S defense source 55 "1"
-    -- AI 层级原文：动词短语｜保卫祖国、抵抗侵略
-    | VERB collect actions
-      -- AI 层级原文：动词短语｜保卫祖国
-      | VERB
+  | S defense source 55 "1"  -- AI 层级原文：句子｜保卫祖国、抵抗侵略是中华人民共和国每一个公民的神圣职责。
+    | VERB collect actions  -- AI 层级原文：动词短语｜保卫祖国、抵抗侵略
+      | VERB  -- AI 层级原文：动词短语｜保卫祖国
         | VERB "保卫" =>
             model protect := constitutionalMissions.protectCountry =>
               { explanation := "行为同第二十九条，在本款归于每一个公民。" }
@@ -36,31 +33,21 @@ formalized_article article55
             use_term safeguardHomeland.homelandTerm as homeland =>
               { explanation := "沿用第五十四条的祖国，不移用其维护行为。" }
       | PUNCT "、"
-      -- AI 层级原文：动词短语｜抵抗侵略
-      | VERB .conj
-        | VERB "抵抗" =>
-            model resist := constitutionalMissions.resistance =>
-              { explanation := "抵抗针对侵略。" }
+      | VERB .conj  -- AI 层级原文：动词短语｜抵抗侵略
+        | VERB "抵抗" => model resist := constitutionalMissions.resistance => { explanation := "抵抗针对侵略。" }
         | NOUN "侵略" =>
             model aggression := constitutionalMissions.resist =>
               { explanation := "不从职责断定侵略已经发生。" }
-    -- AI 层级原文：动词短语｜是中华人民共和国每一个公民的神圣职责
-    | VERB
-      | VERB "是" =>
-          model kind : NKind := .duty =>
-            { explanation := "将前述两项行为归为公民的规范责任。" }
-      -- AI 层级原文：名词短语｜中华人民共和国每一个公民的神圣职责
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜中华人民共和国每一个公民的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜中华人民共和国每一个公民
-          | NOUN
+    | VERB  -- AI 层级原文：动词短语｜是中华人民共和国每一个公民的神圣职责
+      | VERB "是" => model kind : NKind := .duty => { explanation := "将前述两项行为归为公民的规范责任。" }
+      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民的神圣职责
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国每一个公民的
+          | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
                   model country := stateNature.subject.id =>
                     { explanation := "限定公民身份。" }
-            -- AI 层级原文：名词短语｜每一个公民
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜每一个公民
               | DET "每一个" =>
                   model eachCitizen : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "逐一指向公民，不限于特定机构成员。" }
@@ -68,10 +55,8 @@ formalized_article article55
                   use_term protectListedOwnership.citizenTerm =>
                     model citizen := protectListedOwnership.citizen =>
                       { explanation := "两项行为的共同主体。" }
-          | PART "的",
-            { explanation := "标记规范责任的承担者。", value := .term defense.citizen }
-        -- AI 层级原文：名词短语｜神圣职责
-        | NOUN
+          | PART "的", { explanation := "标记规范责任的承担者。", value := .term defense.citizen }
+        | NOUN  -- AI 层级原文：名词短语｜神圣职责
           | ADJ "神圣" .amod =>
               model attributeOfDuty : ObjectId := ⟨"cn.constitution.art55.sacred"⟩ =>
                 { explanation := "保留原文评价，不以评价确定个案法律后果。" }
@@ -96,48 +81,34 @@ formalized_article article55
               (mode, quality, duty, quantifier, pairs.map fun (act, target) =>
                 (act, target, applies, observed event person act target))) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜依照法律服兵役和参加民兵组织是中华人民共和国公民的光荣义务。
-  | S legalService source 55 "2"
-    -- AI 层级原文：动词短语｜依照法律服兵役和参加民兵组织
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜依照法律
-      | ADP .adjunction
-        | ADP "依照",
-          { explanation := "法律依据覆盖服兵役与参加民兵组织。", value := .term legalService.law }
+  | S legalService source 55 "2"  -- AI 层级原文：句子｜依照法律服兵役和参加民兵组织是中华人民共和国公民的光荣义务。
+    | VERB  -- AI 层级原文：动词短语｜依照法律服兵役和参加民兵组织
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律
+        | ADP "依照", { explanation := "法律依据覆盖服兵役与参加民兵组织。", value := .term legalService.law }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as law =>
               { explanation := "具体适用哪一规定须另行取证。" }
-      -- AI 层级原文：动词短语｜服兵役和参加民兵组织
-      | VERB collect actions
-        -- AI 层级原文：动词短语｜服兵役
-        | VERB
+      | VERB collect actions  -- AI 层级原文：动词短语｜服兵役和参加民兵组织
+        | VERB  -- AI 层级原文：动词短语｜服兵役
           | VERB "服" =>
               model serve : ObjectId := ⟨"cn.constitution.art55.serve"⟩ =>
                 { explanation := "仅指服兵役这一行为。" }
           | NOUN "兵役" export_term serviceTerm =>
               model service : ObjectId := ⟨"cn.constitution.art55.service"⟩ =>
                 { explanation := "不在此区分役种或确定服役条件。" }
-        | CCONJ "和",
-          { explanation := "连接两个并列动宾短语。", value := .term legalService.actions }
-        -- AI 层级原文：动词短语｜参加民兵组织
-        | VERB .conj
+        | CCONJ "和", { explanation := "连接两个并列动宾短语。", value := .term legalService.actions }
+        | VERB .conj  -- AI 层级原文：动词短语｜参加民兵组织
           | VERB "参加" =>
               model join : ObjectId := ⟨"cn.constitution.art55.join"⟩ =>
                 { explanation := "参加的对象为民兵组织。" }
           | NOUN "民兵组织" export_term militiaTerm =>
               model militia : ObjectId := ⟨"cn.constitution.art55.militia"⟩ =>
                 { explanation := "指所参加的组织，区别于兵役。" }
-    -- AI 层级原文：动词短语｜是中华人民共和国公民的光荣义务
-    | VERB
-      | VERB "是" =>
-          model kind : NKind := .duty =>
-            { explanation := "将前述两项行为归为公民的规范责任。" }
-      -- AI 层级原文：名词短语｜中华人民共和国公民的光荣义务
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜中华人民共和国公民
-          | NOUN
+    | VERB  -- AI 层级原文：动词短语｜是中华人民共和国公民的光荣义务
+      | VERB "是" => model kind : NKind := .duty => { explanation := "将前述两项行为归为公民的规范责任。" }
+      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的光荣义务
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+          | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
                   model country := stateNature.subject.id =>
@@ -146,10 +117,8 @@ formalized_article article55
                 use_term protectListedOwnership.citizenTerm =>
                   model citizen := protectListedOwnership.citizen =>
                     { explanation := "两项行为的共同主体。" }
-          | PART "的",
-            { explanation := "标记规范责任的承担者。", value := .term legalService.citizen }
-        -- AI 层级原文：名词短语｜光荣义务
-        | NOUN
+          | PART "的", { explanation := "标记规范责任的承担者。", value := .term legalService.citizen }
+        | NOUN  -- AI 层级原文：名词短语｜光荣义务
           | ADJ "光荣" .amod =>
               model attributeOfDuty : ObjectId := ⟨"cn.constitution.art55.honorable"⟩ =>
                 { explanation := "保留原文评价，不以评价确定个案法律后果。" }

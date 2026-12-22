@@ -21,28 +21,21 @@ open CnLaw.Semantics.Constitution.DeputyDuties (publicContact)
 formalized_article article77
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会代表受原选举单位的监督。
-  | S supervision source 77 "1"
-    -- AI 层级原文：名词短语｜全国人民代表大会代表
-    | NOUN
+  | S supervision source 77 "1"  -- AI 层级原文：句子｜全国人民代表大会代表受原选举单位的监督。
+    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as statusCongress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as statusDeputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }
-    -- AI 层级原文：动词短语｜受原选举单位的监督
-    | VERB
-      | VERB "受",
-          { explanation := "确立代表与原选举单位的监督关系。", value := .term supervision.inspect }
-      -- AI 层级原文：名词短语｜原选举单位的监督
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜原选举单位的
-        | NOUN .adjunction
+    | VERB  -- AI 层级原文：动词短语｜受原选举单位的监督
+      | VERB "受", { explanation := "确立代表与原选举单位的监督关系。", value := .term supervision.inspect }
+      | NOUN  -- AI 层级原文：名词短语｜原选举单位的监督
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜原选举单位的
           | NOUN "原选举单位" =>
               use_term publicContact.electingUnitTerm as originalUnit =>
                 { explanation := "复用代表联系的原选举单位。" }
-          | PART "的",
-              { explanation := "监督来自该代表的原选举单位。", value := .term supervision.originalUnit }
+          | PART "的", { explanation := "监督来自该代表的原选举单位。", value := .term supervision.originalUnit }
         | VERB "监督" =>
             model inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
               { explanation := "监督为关系，须核本代表和原单位。" }
@@ -56,48 +49,36 @@ formalized_article article77
               (holding person mandate supervision.statusCongress supervision.statusDeputy).and
                 (returned person mandate supervisor supervision.originalUnit)) => node }
     | PUNCT "。"
-  | S recallPower source 77 "1"
-    | NOUN "原选举单位" =>
-        use_term publicContact.electingUnitTerm as elector =>
-          { explanation := "同一选举单位关系。" }
-    | VERB
-      | VERB "有",
-          { explanation := "引出有条件的法定权限。", value := .term recallPower.powerKind }
-      | NOUN "权" =>
-          model powerKind : NKind := .power =>
-            { explanation := "法定罢免职权。" }
-      | ADP .adjunction
-        | ADP "依照",
-            { explanation := "引出本次罢免程序的法律依据。", value := .term recallPower.procedure }
-        | NOUN
-          | VERB .adjunction
+  | S recallPower source 77 "1"  -- AI 层级原文：句子｜原选举单位有权依照法律规定的程序罢免本单位选出的代表。
+    | NOUN "原选举单位" => use_term publicContact.electingUnitTerm as elector => { explanation := "同一选举单位关系。" }
+    | VERB  -- AI 层级原文：动词短语｜有权依照法律规定的程序罢免本单位选出的代表
+      | VERB "有", { explanation := "引出有条件的法定权限。", value := .term recallPower.powerKind }
+      | NOUN "权" => model powerKind : NKind := .power => { explanation := "法定罢免职权。" }
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+        | ADP "依照", { explanation := "引出本次罢免程序的法律依据。", value := .term recallPower.procedure }
+        | NOUN  -- AI 层级原文：名词短语｜法律规定的程序
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜法律规定的
             | NOUN "法律" =>
                 use_term constitutionalSupremacy.nationalLawTerm as statute =>
                   { explanation := "沿用第五条的法律类别。" }
             | VERB "规定" =>
                 model prescribe : ObjectId := ⟨"cn.constitution.art77.prescribe"⟩ =>
                   { explanation := "罢免程序由法律规定。" }
-            | PART "的",
-                { explanation := "限定程序的规范来源。", value := .term recallPower.prescribe }
+            | PART "的", { explanation := "限定程序的规范来源。", value := .term recallPower.prescribe }
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art77.procedure"⟩ =>
                 { explanation := "针对本罢免事件核验程序。" }
       | VERB "罢免" =>
           model remove : ObjectId := ⟨"cn.constitution.art77.remove"⟩ =>
             { explanation := "罢免行为独立于监督。" }
-      | NOUN
-        | VERB .adjunction
-          | NOUN "本单位" =>
-              model thisUnit := recallPower.elector =>
-                { explanation := "回指提出罢免的原选举单位。" }
+      | NOUN  -- AI 层级原文：名词短语｜本单位选出的代表
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜本单位选出的
+          | NOUN "本单位" => model thisUnit := recallPower.elector => { explanation := "回指提出罢免的原选举单位。" }
           | VERB "选出" =>
               model elect : ObjectId := ⟨"cn.constitution.art77.elect"⟩ =>
                 { explanation := "须为该单位选出的代表。" }
-          | PART "的",
-              { explanation := "限定罢免所针对的代表。", value := .term recallPower.elect }
-        | NOUN "代表" =>
-            use_term composition.deputyTerm as deputy =>
-              { explanation := "同一代表身份。" }
+          | PART "的", { explanation := "限定罢免所针对的代表。", value := .term recallPower.elect }
+        | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "同一代表身份。" }
       , { formalization := fun node =>
           model root_field authority :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>

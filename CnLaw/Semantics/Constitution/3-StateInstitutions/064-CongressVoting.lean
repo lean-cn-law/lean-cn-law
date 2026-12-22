@@ -22,40 +22,30 @@ open CnLaw.VotingThreshold
 formalized_article article64
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。
   | S amendment source 64 "1"
-    -- AI 层级原文：名词短语｜宪法的修改
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜宪法的
-      | NOUN .adjunction
+    -- AI 层级原文：句子｜宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。
+    | NOUN  -- AI 层级原文：名词短语｜宪法的修改
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宪法的
         | NOUN "宪法" =>
           use_term constitutionalSupremacy.constitutionTerm as constitution =>
             { explanation := "修改的对象为宪法。" }
-        | PART "的",
-          { explanation := "将修改的对象限定为宪法。", value := .term amendment.constitution }
+        | PART "的", { explanation := "将修改的对象限定为宪法。", value := .term amendment.constitution }
       | VERB "修改" =>
         model revision : ObjectId := ⟨"cn.constitution.art64.revision"⟩ =>
           { explanation := "本案为宪法修改；不是召集临时会议。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议
       | ADP .adjunction
+        -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表
         | ADP "由",
           { explanation := "引出下方并列的两条提议路径，不把常委会当作通过机关。", value := .term amendment.committee }
-        -- AI 层级原文：名词短语｜全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
               { explanation := "实际提出修宪提议的机关。" }
-          | CCONJ "或者" =>
-              model eitherRoute := FactStatus.or =>
-                { explanation := "两条提议路径择一即可。" }
-          -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
-          | NOUN .conj
-            -- AI 层级原文：名词短语·修饰｜五分之一以上的
-            | NOUN .adjunction
-              -- AI 层级原文：名词短语｜五分之一以上
-              | NOUN
+          | CCONJ "或者" => model eitherRoute := FactStatus.or => { explanation := "两条提议路径择一即可。" }
+          | NOUN .conj  -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜五分之一以上的
+              | NOUN  -- AI 层级原文：名词短语｜五分之一以上
                 | NUM "五分之一" =>
                   model proposalRatio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为基数。" }
@@ -64,8 +54,7 @@ formalized_article article64
                     { explanation := "包含恰好五分之一。" }
               | PART "的",
                 { explanation := "比例限制提议代表这一支，不限缩常委会路径。", value := .term amendment.proposalComparator }
-            -- AI 层级原文：名词短语｜全国人民代表大会代表
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
                   { explanation := "全国人大本身；不等同常委会。" }
               | NOUN "代表" =>
@@ -88,50 +77,33 @@ formalized_article article64
                 (byDeputies matter amendment.deputyBody amendment.proposingDeputy amendment.propose
                   amendment.revision amendment.constitution)) => node }
     | PUNCT "，"
-    | CCONJ "并",
-      { explanation := "通过另有机关和票数要求；提议成立不是通过。", value := .term amendment.propose }
-    -- AI 层级原文：动词短语｜由全国人民代表大会以全体代表的三分之二以上的多数通过
-    | VERB .conj
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "引出通过机关。", value := .term amendment.congress }
+    | CCONJ "并", { explanation := "通过另有机关和票数要求；提议成立不是通过。", value := .term amendment.propose }
+    | VERB .conj  -- AI 层级原文：动词短语｜由全国人民代表大会以全体代表的三分之二以上的多数通过
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+        | ADP "由", { explanation := "引出通过机关。", value := .term amendment.congress }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
             { explanation := "全国人大本身；不等同常委会。" }
-      -- AI 层级原文：介词短语·修饰｜以全体代表的三分之二以上的多数
-      | ADP .adjunction
-        | ADP "以",
-          { explanation := "引出通过的赞成票门槛。", value := .term amendment.voteComparator }
-        -- AI 层级原文：名词短语｜全体代表的三分之二以上的多数
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜全体代表的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜全体代表
-            | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以全体代表的三分之二以上的多数
+        | ADP "以", { explanation := "引出通过的赞成票门槛。", value := .term amendment.voteComparator }
+        | NOUN  -- AI 层级原文：名词短语｜全体代表的三分之二以上的多数
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全体代表的
+            | NOUN  -- AI 层级原文：名词短语｜全体代表
               | DET "全体" =>
                 model allDeputies : ScopeQuantifier := .universal =>
                   { explanation := "所有代表，不是到会代表或投票代表。" }
               | NOUN "代表" =>
                 use_term composition.deputyTerm as voteDeputy =>
                   { explanation := "全国人大代表；人数由同案证据核定。" }
-            | PART "的",
-              { explanation := "明确表决门槛的分母。", value := .term amendment.allDeputies }
-          -- AI 层级原文：名词短语｜三分之二以上的多数
-          | NOUN
-            -- AI 层级原文：名词短语·修饰｜三分之二以上的
-            | NOUN .adjunction
-              -- AI 层级原文：名词短语｜三分之二以上
-              | NOUN
-                | NUM "三分之二" =>
-                  model voteRatio : (Nat × Nat) := (2, 3) =>
-                    { explanation := "通过修宪的赞成比例。" }
+            | PART "的", { explanation := "明确表决门槛的分母。", value := .term amendment.allDeputies }
+          | NOUN  -- AI 层级原文：名词短语｜三分之二以上的多数
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜三分之二以上的
+              | NOUN  -- AI 层级原文：名词短语｜三分之二以上
+                | NUM "三分之二" => model voteRatio : (Nat × Nat) := (2, 3) => { explanation := "通过修宪的赞成比例。" }
                 | ADV "以上" =>
                   model voteComparator : ThresholdKind := .atLeast =>
                     { explanation := "恰好三分之二也达到门槛。" }
-              | PART "的",
-                { explanation := "三分之二以上限定多数。", value := .term amendment.voteComparator }
-            | NOUN "多数",
-              { explanation := "按上述比例计算。", value := .term amendment.voteComparator }
+              | PART "的", { explanation := "三分之二以上限定多数。", value := .term amendment.voteComparator }
+            | NOUN "多数", { explanation := "按上述比例计算。", value := .term amendment.voteComparator }
       | VERB "通过" =>
         model adopt : ObjectId := ⟨"cn.constitution.art64.adoptMotion"⟩ =>
           { explanation := "只核验本案的表决机关与赞成门槛。" }
@@ -146,51 +118,36 @@ formalized_article article64
               if actor != amendment.congress then FactStatus.negated
               else voteThreshold.status (tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜法律和其他议案由全国人民代表大会以全体代表的过半数通过。
-  | S ordinaryMotion source 64 "2"
-    -- AI 层级原文：名词短语｜法律和其他议案
-    | NOUN
+  | S ordinaryMotion source 64 "2"  -- AI 层级原文：句子｜法律和其他议案由全国人民代表大会以全体代表的过半数通过。
+    | NOUN  -- AI 层级原文：名词短语｜法律和其他议案
       | NOUN "法律" =>
         use_term constitutionalSupremacy.nationalLawTerm as nationalLaw =>
           { explanation := "本款所说由全国人大表决的法律，不把行政法规并入此项。" }
-      | CCONJ "和",
-        { explanation := "两类事项各适用同一表决规则。", value := .term ordinaryMotion.adopt }
-      -- AI 层级原文：名词短语｜其他议案
-      | NOUN .conj
+      | CCONJ "和", { explanation := "两类事项各适用同一表决规则。", value := .term ordinaryMotion.adopt }
+      | NOUN .conj  -- AI 层级原文：名词短语｜其他议案
         | DET "其他",
           { explanation := "指本句法律之外的其他议案，不据此推定任何事项都是议案。", value := .term ordinaryMotion.otherBill }
         | NOUN "议案" =>
           model otherBill : ObjectId := ⟨"cn.constitution.art64.otherBill"⟩ =>
             { explanation := "议案类别由外部事实核定。" }
-    -- AI 层级原文：动词短语｜由全国人民代表大会以全体代表的过半数通过
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "引出通过机关。", value := .term ordinaryMotion.congress }
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会以全体代表的过半数通过
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+        | ADP "由", { explanation := "引出通过机关。", value := .term ordinaryMotion.congress }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
             { explanation := "全国人大本身；不等同常委会。" }
-      -- AI 层级原文：介词短语·修饰｜以全体代表的过半数
-      | ADP .adjunction
-        | ADP "以",
-          { explanation := "引出通过的赞成票门槛。", value := .term ordinaryMotion.voteThreshold }
-        -- AI 层级原文：名词短语｜全体代表的过半数
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜全体代表的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜全体代表
-            | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以全体代表的过半数
+        | ADP "以", { explanation := "引出通过的赞成票门槛。", value := .term ordinaryMotion.voteThreshold }
+        | NOUN  -- AI 层级原文：名词短语｜全体代表的过半数
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全体代表的
+            | NOUN  -- AI 层级原文：名词短语｜全体代表
               | DET "全体" =>
                 model allDeputies : ScopeQuantifier := .universal =>
                   { explanation := "所有代表，不是到会代表或投票代表。" }
               | NOUN "代表" =>
                 use_term composition.deputyTerm as voteDeputy =>
                   { explanation := "全国人大代表；人数由同案证据核定。" }
-            | PART "的",
-              { explanation := "明确表决门槛的分母。", value := .term ordinaryMotion.allDeputies }
-          | NUM "过半数" =>
-            model voteThreshold := strictHalf =>
-              { explanation := "严格超过全体代表的一半。" }
+            | PART "的", { explanation := "明确表决门槛的分母。", value := .term ordinaryMotion.allDeputies }
+          | NUM "过半数" => model voteThreshold := strictHalf => { explanation := "严格超过全体代表的一半。" }
       | VERB "通过" =>
         model adopt := amendment.adopt =>
           { explanation := "复用第一款的通过行为；本款适用不同事项与门槛。" }

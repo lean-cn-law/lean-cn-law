@@ -22,14 +22,10 @@ open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 formalized_article article84
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国主席缺位的时候，由副主席继任主席的职位。
-  | S succession source 84 "1"
-    -- AI 层级原文：名词短语·修饰｜中华人民共和国主席缺位的时候
-    | NOUN .adjunction
-      -- AI 层级原文：动词短语·修饰｜中华人民共和国主席缺位的
-      | VERB .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国主席
-        | NOUN
+  | S succession source 84 "1"  -- AI 层级原文：句子｜中华人民共和国主席缺位的时候，由副主席继任主席的职位。
+    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席缺位的时候
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席缺位的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model vacantOfficeState := stateNature.subject.id =>
@@ -40,32 +36,24 @@ formalized_article article84
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
               { explanation := "本句核对相应职务缺位。" }
-        | PART "的",
-            { explanation := "引出适用条件。", value := .term succession.vacancy }
-      | NOUN "时候",
-          { explanation := "限于缺位时。", value := .term succession.vacancy }
+        | PART "的", { explanation := "引出适用条件。", value := .term succession.vacancy }
+      | NOUN "时候", { explanation := "限于缺位时。", value := .term succession.vacancy }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜由副主席继任主席的职位
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由副主席
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "引出本句承担者。", value := .term succession.successor }
+    | VERB  -- AI 层级原文：动词短语｜由副主席继任主席的职位
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由副主席
+        | ADP "由", { explanation := "引出本句承担者。", value := .term succession.successor }
         | NOUN "副主席" =>
             model successor : (ClauseKey `office) := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。" }
       | VERB "继任" =>
           model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
             { explanation := "副主席依缺位规则继任主席。" }
-      -- AI 层级原文：名词短语｜主席的职位
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜主席的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜主席的职位
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN "主席" =>
               model target : (ClauseKey `office) := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
-          | PART "的",
-              { explanation := "继任对象是主席职位。", value := .term succession.target }
+          | PART "的", { explanation := "继任对象是主席职位。", value := .term succession.target }
         | NOUN "职位" =>
             model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
               { explanation := "职位与具体持有人分开。" }
@@ -79,14 +67,10 @@ formalized_article article84
                 vacant vacancyCase succession.vacantOffice,
                 (vacant vacancyCase succession.successor).not]) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
-  | S electVice source 84 "2"
-    -- AI 层级原文：名词短语·修饰｜中华人民共和国副主席缺位的时候
-    | NOUN .adjunction
-      -- AI 层级原文：动词短语·修饰｜中华人民共和国副主席缺位的
-      | VERB .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国副主席
-        | NOUN
+  | S electVice source 84 "2"  -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
+    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国副主席缺位的时候
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国副主席缺位的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model vacantOfficeState := stateNature.subject.id =>
@@ -97,17 +81,12 @@ formalized_article article84
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
               { explanation := "本句核对相应职务缺位。" }
-        | PART "的",
-            { explanation := "引出适用条件。", value := .term electVice.vacancy }
-      | NOUN "时候",
-          { explanation := "限于缺位时。", value := .term electVice.vacancy }
+        | PART "的", { explanation := "引出适用条件。", value := .term electVice.vacancy }
+      | NOUN "时候", { explanation := "限于缺位时。", value := .term electVice.vacancy }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜由全国人民代表大会补选
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "引出本句承担者。", value := .term electVice.elector }
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会补选
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+        | ADP "由", { explanation := "引出本句承担者。", value := .term electVice.elector }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
             { explanation := "沿用第二条的全国人民代表大会。" }
       | VERB "补选" =>
@@ -123,70 +102,49 @@ formalized_article article84
                 vacant vacancyCase electVice.vacantOffice,
                 (vacant vacancyCase election.electPresident).not]) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。
   | S jointVacancy source 84 "3"
-    -- AI 层级原文：名词短语·修饰｜中华人民共和国主席、副主席都缺位的时候
-    | NOUN .adjunction
-      -- AI 层级原文：动词短语·修饰｜中华人民共和国主席、副主席都缺位的
-      | VERB .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-        | NOUN
+    -- AI 层级原文：句子｜中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。
+    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席、副主席都缺位的时候
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席、副主席都缺位的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model vacantOfficesState := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。" }
-          -- AI 层级原文：名词短语｜主席、副主席
-          | NOUN collect vacantOffices
+          | NOUN collect vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
             | NOUN "主席" =>
                 model vacantOfficesPresident : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
-            | PUNCT "、",
-              { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
+            | PUNCT "、", { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
             | NOUN "副主席" .conj =>
                 model vacantOfficesVice : (ClauseKey `office) := election.electVicePresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
-        -- AI 层级原文：动词短语｜都缺位的
-        | VERB
-          | ADV "都",
-              { explanation := "两职均须缺位。", value := .term jointVacancy.vacantOffices }
+        | VERB  -- AI 层级原文：动词短语｜都缺位的
+          | ADV "都", { explanation := "两职均须缺位。", value := .term jointVacancy.vacantOffices }
           | VERB "缺位" =>
               model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
                 { explanation := "同一事件中两职均缺位。" }
-          | PART "的",
-              { explanation := "引出共同缺位条件。", value := .term jointVacancy.vacancy }
-      | NOUN "时候",
-          { explanation := "条件支配补选与补选前临时代理。", value := .term jointVacancy.vacancy }
+          | PART "的", { explanation := "引出共同缺位条件。", value := .term jointVacancy.vacancy }
+      | NOUN "时候", { explanation := "条件支配补选与补选前临时代理。", value := .term jointVacancy.vacancy }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜由全国人民代表大会补选
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
+    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会补选
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+        | ADP "由", { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
             { explanation := "沿用第二条的全国人民代表大会。" }
-      | VERB "补选" =>
-          model byElection := electVice.byElection =>
-            { explanation := "本款补选两职。" }
+      | VERB "补选" => model byElection := electVice.byElection => { explanation := "本款补选两职。" }
     | PUNCT "；"
-    -- AI 层级原文：动词短语｜在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜在补选以前
-      | ADP .adjunction
-        | ADP "在",
-            { explanation := "引出暂时代理的期间。", value := .term jointVacancy.pending }
-        | VERB "补选",
-            { explanation := "回指本次两职补选。", value := .term jointVacancy.byElection }
+    | VERB  -- AI 层级原文：动词短语｜在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在补选以前
+        | ADP "在", { explanation := "引出暂时代理的期间。", value := .term jointVacancy.pending }
+        | VERB "补选", { explanation := "回指本次两职补选。", value := .term jointVacancy.byElection }
         | ADP "以前" =>
             model pending : ObjectId := ⟨"cn.constitution.art84.pending"⟩ =>
               { explanation := "仅限本次补选以前。" }
       | PUNCT "，"
-      -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会委员长
-      | ADP .adjunction
-        | ADP "由",
-            { explanation := "引出暂时代理的职务。", value := .term jointVacancy.chair }
-        -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
-        | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会委员长
+        | ADP "由", { explanation := "引出暂时代理的职务。", value := .term jointVacancy.chair }
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
               { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "委员长" =>
@@ -198,14 +156,11 @@ formalized_article article84
       | VERB "代理" =>
           model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
             { explanation := "暂时代理主席职位，并不继任。" }
-      -- AI 层级原文：名词短语｜主席职位
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜主席职位
         | NOUN "主席" =>
             model actingOffice : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
-        | NOUN "职位" =>
-            model position := succession.position =>
-              { explanation := "代理主席职位。" }
+        | NOUN "职位" => model position := succession.position => { explanation := "代理主席职位。" }
       , { formalization := fun node =>
           model root_field rule :
             (List (ClauseKey `office) × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=

@@ -24,10 +24,8 @@ open CnLaw.Semantics.Constitution.ElectoralRights
 formalized_article article36
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民有宗教信仰自由。
-  | S religiousFreedom source 36 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+  | S religiousFreedom source 36 "1"  -- AI 层级原文：句子｜中华人民共和国公民有宗教信仰自由。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -36,15 +34,10 @@ formalized_article article36
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "自由适用于公民，不以有信仰作为前提。" }
-    -- AI 层级原文：动词短语｜有宗教信仰自由
-    | VERB
-      | VERB "有" =>
-          model entitled : NKind := .right =>
-            { explanation := "公民具有信仰自由，不以有信仰为条件。" }
-      -- AI 层级原文：名词短语｜宗教信仰自由
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜宗教信仰
-        | NOUN .adjunction
+    | VERB  -- AI 层级原文：动词短语｜有宗教信仰自由
+      | VERB "有" => model entitled : NKind := .right => { explanation := "公民具有信仰自由，不以有信仰为条件。" }
+      | NOUN  -- AI 层级原文：名词短语｜宗教信仰自由
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宗教信仰
           | NOUN "宗教" =>
               model root_field religion := votingAndCandidacy.religion =>
                 { explanation := "复用上一条的宗教限定，作为信仰自由的范围。" }
@@ -83,15 +76,13 @@ formalized_article article36
                 freedomStatus scope person field (fun who => identity who religiousFreedom.country)) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。
   | S coercionAndDiscrimination source 36 "2"
-    -- AI 层级原文：名词短语｜任何国家机关、社会团体和个人
-    | NOUN
+    -- AI 层级原文：句子｜任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。
+    | NOUN  -- AI 层级原文：名词短语｜任何国家机关、社会团体和个人
       | DET "任何" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。" }
-      -- AI 层级原文：名词短语｜国家机关
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜国家机关
         | NOUN "国家" =>
             model organCountry := complianceDuty.organState =>
               { explanation := "区分国家机关和国家本身。" }
@@ -100,41 +91,30 @@ formalized_article article36
               { explanation := "名单中的国家机关类别，不是国家本身。" }
         , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
       | PUNCT "、" []
-      -- AI 层级原文：名词短语｜社会团体
-      | NOUN .conj
+      | NOUN .conj  -- AI 层级原文：名词短语｜社会团体
         | NOUN "社会" =>
             model associationScope : ObjectId := ⟨"cn.constitution.art36.socialOrganizationScope"⟩ =>
               { explanation := "社会限定团体的种类。" }
-        | NOUN "团体" =>
-            model socialGroup := complianceDuty.associations =>
-              { explanation := "名单中的社会团体类别。" }
+        | NOUN "团体" => model socialGroup := complianceDuty.associations => { explanation := "名单中的社会团体类别。" }
         , { formalization := fun node => use_term complianceDuty.socialAssociationsTerm => node }
-      | CCONJ "和",
-        { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }
+      | CCONJ "和", { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }
       | NOUN "个人" .conj =>
           use_term prohibitUndermine.personTerm =>
             model individual : ObjectId := ⟨"cn.constitution.art36.individual"⟩ =>
               { explanation := "引用前文的个人类别，不移植第一条的备选管辖解释。" }
-    -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民
-    | VERB
-      -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
-      | VERB
-        | AUX "不得" =>
-            model banCoercion : NKind := .prohibition =>
-              { explanation := "禁止强制两种选择。" }
+    | VERB  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民
+      | VERB  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
+        | AUX "不得" => model banCoercion : NKind := .prohibition => { explanation := "禁止强制两种选择。" }
         | VERB "强制" =>
             model coercion : ObjectId := ⟨"cn.constitution.art36.coercion"⟩ =>
               { explanation := "强制与歧视是两项不同的行为。" }
-        -- AI 层级原文：从句｜公民信仰宗教或者不信仰宗教
-        | S
+        | S  -- AI 层级原文：从句｜公民信仰宗教或者不信仰宗教
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model coercionCitizen := protectListedOwnership.citizen =>
                   { explanation := "对象为公民；不得用行为证据代替公民身份。" }
-          -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
-          | VERB collect choices
-            -- AI 层级原文：动词短语｜信仰宗教
-            | VERB
+          | VERB collect choices  -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
+            | VERB  -- AI 层级原文：动词短语｜信仰宗教
               | VERB "信仰" =>
                   model believe : ObjectId := ⟨"cn.constitution.art36.beliefChoice"⟩ =>
                     { explanation := "强制公民作出信仰选择。" }
@@ -142,8 +122,7 @@ formalized_article article36
                   model coercedBelief : ObjectId := ⟨"cn.constitution.art36.coercedBelief"⟩ =>
                     { explanation := "一项禁止分支：强制公民信仰宗教。" }
             | CCONJ "或者"
-            -- AI 层级原文：动词短语｜不信仰宗教
-            | VERB .conj
+            | VERB .conj  -- AI 层级原文：动词短语｜不信仰宗教
               | ADV "不",
                 { explanation := "否定第二种被强制的选择。", value := .term coercionAndDiscrimination.notBelieve }
               | VERB "信仰" =>
@@ -186,20 +165,14 @@ formalized_article article36
                        forced yes.1 yes.2, forced no.1 no.2)
                   | _ => .undetermined) => node }
       | PUNCT "，" []
-      -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
-      | VERB .conj
-        | AUX "不得" =>
-            model banDiscrimination : NKind := .prohibition =>
-              { explanation := "禁止歧视两类公民。" }
+      | VERB .conj  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
+        | AUX "不得" => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
         | VERB "歧视" =>
             model discrimination : ObjectId := ⟨"cn.constitution.art36.discrimination"⟩ =>
               { explanation := "歧视与强制是两项不同的行为。" }
-        -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
-        | NOUN collect targets
-          -- AI 层级原文：名词短语｜信仰宗教的公民
-          | NOUN
-            -- AI 层级原文：动词短语·修饰｜信仰宗教的
-            | VERB .adjunction
+        | NOUN collect targets  -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
+          | NOUN  -- AI 层级原文：名词短语｜信仰宗教的公民
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜信仰宗教的
               | VERB "信仰" =>
                   model believer : ObjectId := ⟨"cn.constitution.art36.believerStatus"⟩ =>
                     { explanation := "在第一类歧视对象中限定信仰者。" }
@@ -213,10 +186,8 @@ formalized_article article36
                   model religiousCitizen := protectListedOwnership.citizen =>
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
           | CCONJ "和"
-          -- AI 层级原文：名词短语｜不信仰宗教的公民
-          | NOUN .conj
-            -- AI 层级原文：动词短语·修饰｜不信仰宗教的
-            | VERB .adjunction
+          | NOUN .conj  -- AI 层级原文：名词短语｜不信仰宗教的公民
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不信仰宗教的
               | ADV "不",
                 { explanation := "不信仰不是信仰状态缺证。", value := .term coercionAndDiscrimination.nonbeliever }
               | VERB "信仰" =>
@@ -271,30 +242,22 @@ formalized_article article36
                   | _ => .undetermined) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家保护正常的宗教活动。
-  | S protectNormalReligiousActivities source 36 "3"
+  | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
     | NOUN "国家" =>
         model root_field state := stateNature.subject.id =>
           { explanation := "保护义务的主体；本句不指定主管机关。" }
-    -- AI 层级原文：动词短语｜保护正常的宗教活动
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
           model protect : ObjectId := ⟨"cn.constitution.art36.protectNormalActivity"⟩ =>
             { explanation := "国家的保护义务，不能由此判定个案许可或处罚。" }
-      -- AI 层级原文：名词短语｜正常的宗教活动
-      | NOUN
-        -- AI 层级原文：形容词短语·修饰｜正常的
-        | ADJ .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜正常的宗教活动
+        | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜正常的
           | ADJ "正常" =>
               model normal : ObjectId := ⟨"cn.constitution.art36.normal"⟩ =>
                 { explanation := "是否正常需独立核证。" }
-          | PART "的",
-            { explanation := "正常限定宗教活动。", value := .term protectNormalReligiousActivities.normal }
-        -- AI 层级原文：名词短语｜宗教活动
-        | NOUN export_term religiousActivityTerm
-          | NOUN "宗教" =>
-              model religiousDomain := religiousFreedom.religion =>
-                { explanation := "限制此处活动类型。" }
+          | PART "的", { explanation := "正常限定宗教活动。", value := .term protectNormalReligiousActivities.normal }
+        | NOUN export_term religiousActivityTerm  -- AI 层级原文：名词短语｜宗教活动
+          | NOUN "宗教" => model religiousDomain := religiousFreedom.religion => { explanation := "限制此处活动类型。" }
           | NOUN "活动" =>
               model activity : ObjectId := ⟨"cn.constitution.art36.activity"⟩ =>
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
@@ -329,25 +292,19 @@ formalized_article article36
                   performed actor event protectNormalReligiousActivities.protect) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。
   | S prohibitReligiousAbuse source 36 "3"
-    -- AI 层级原文：名词短语｜任何人
-    | NOUN
+    -- AI 层级原文：句子｜任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。
+    | NOUN  -- AI 层级原文：名词短语｜任何人
       | DET "任何" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何人；不要求同一主体同时实施三类危害。" }
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art36.person"⟩ =>
             { explanation := "义务主体为任何人，不限公民。" }
-    -- AI 层级原文：动词短语｜不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
-    | VERB
-      | AUX "不得" =>
-          model banAbuse : NKind := .prohibition =>
-            { explanation := "禁止利用宗教进行所列活动。" }
-      -- AI 层级原文：动词短语｜利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
-      | VERB
-        -- AI 层级原文：动词短语·修饰｜利用宗教
-        | VERB .adjunction
+    | VERB  -- AI 层级原文：动词短语｜不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
+      | AUX "不得" => model banAbuse : NKind := .prohibition => { explanation := "禁止利用宗教进行所列活动。" }
+      | VERB  -- AI 层级原文：动词短语｜利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜利用宗教
           | VERB "利用" =>
               model means : ObjectId := ⟨"cn.constitution.art36.means"⟩ =>
                 { explanation := "同一活动须利用宗教；信仰事实本身不等于利用。" }
@@ -357,17 +314,13 @@ formalized_article article36
         | VERB "进行" =>
             model carryOut : ObjectId := ⟨"cn.constitution.art36.conductActivity"⟩ =>
               { explanation := "宗教手段要用于同一次实施的活动。" }
-        -- AI 层级原文：名词短语｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜破坏社会秩序
-            | VERB
+        | NOUN  -- AI 层级原文：名词短语｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的
+            | VERB  -- AI 层级原文：动词短语｜破坏社会秩序
               | VERB "破坏" =>
                   model disruption : ObjectId := ⟨"cn.constitution.art36.disruption"⟩ =>
                     { explanation := "以社会秩序为对象的危害。" }
-              -- AI 层级原文：名词短语｜社会秩序
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜社会秩序
                 | NOUN "社会" =>
                     model socialScope : ObjectId := ⟨"cn.constitution.art36.publicSocialScope"⟩ =>
                       { explanation := "限定相关秩序的社会性。" }
@@ -375,13 +328,11 @@ formalized_article article36
                     model publicOrder := maintainPublicOrder.order =>
                       { explanation := "使用同法社会秩序含义，不据名称预设危害。" }
             | PUNCT "、" []
-            -- AI 层级原文：动词短语｜损害公民身体健康
-            | VERB .conj
+            | VERB .conj  -- AI 层级原文：动词短语｜损害公民身体健康
               | VERB "损害" =>
                   model harm : ObjectId := ⟨"cn.constitution.art36.harm"⟩ =>
                     { explanation := "以公民身体健康为对象的危害。" }
-              -- AI 层级原文：名词短语｜公民身体健康
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜公民身体健康
                 | NOUN "公民" =>
                     use_term protectListedOwnership.citizenTerm =>
                       model affectedCitizen := protectListedOwnership.citizen =>
@@ -390,13 +341,11 @@ formalized_article article36
                     model bodyHealth : ObjectId := ⟨"cn.constitution.art36.citizenPhysicalHealth"⟩ =>
                       { explanation := "危害对象是公民身体健康，不用其他主体或权利来替代。" }
             | PUNCT "、" []
-            -- AI 层级原文：动词短语｜妨碍国家教育制度
-            | VERB .conj
+            | VERB .conj  -- AI 层级原文：动词短语｜妨碍国家教育制度
               | VERB "妨碍" =>
                   model impedance : ObjectId := ⟨"cn.constitution.art36.impedance"⟩ =>
                     { explanation := "以国家教育制度为对象的危害。" }
-              -- AI 层级原文：名词短语｜国家教育制度
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜国家教育制度
                 | NOUN "国家" =>
                     model educationState := stateNature.subject.id =>
                       { explanation := "限定被妨碍的教育制度的国家层面。" }
@@ -406,8 +355,7 @@ formalized_article article36
                 | NOUN "制度" =>
                     model educationalSystem : ObjectId := ⟨"cn.constitution.art36.nationalEducationSystem"⟩ =>
                       { explanation := "独立的第三类对象，需要同一活动的证据。" }
-            | PART "的",
-              { explanation := "三项危害并列修饰活动。", value := .term prohibitReligiousAbuse.activity }
+            | PART "的", { explanation := "三项危害并列修饰活动。", value := .term prohibitReligiousAbuse.activity }
           | NOUN "活动" =>
               model activity : ObjectId := ⟨"cn.constitution.art36.abuseActivity"⟩ =>
                 { explanation := "同一活动须关联手段和列明危害，不把两个事件拼起来。" }
@@ -464,48 +412,36 @@ formalized_article article36
                   injury) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
-  | S religiousIndependence source 36 "4"
-    -- AI 层级原文：名词短语｜宗教团体和宗教事务
-    | NOUN collect subjects
-      -- AI 层级原文：名词短语｜宗教团体
-      | NOUN
-        | NOUN "宗教" =>
-            model groupReligion := religiousFreedom.religion =>
-              { explanation := "限定第一类受保护对象。" }
+  | S religiousIndependence source 36 "4"  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
+    | NOUN collect subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
+      | NOUN  -- AI 层级原文：名词短语｜宗教团体
+        | NOUN "宗教" => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }
         | NOUN "团体" =>
             model religiousGroup : ObjectId := ⟨"cn.constitution.art36.religiousGroup"⟩ =>
               { explanation := "受保护对象之一，不指具体团体。" }
       | CCONJ "和"
-      -- AI 层级原文：名词短语｜宗教事务
-      | NOUN .conj
+      | NOUN .conj  -- AI 层级原文：名词短语｜宗教事务
         | NOUN "宗教" =>
             model affairReligion := religiousFreedom.religion =>
               { explanation := "限定宗教事务，不把一切事务自动带入。" }
         | NOUN "事务" =>
             model religiousAffair : ObjectId := ⟨"cn.constitution.art36.religiousAffair"⟩ =>
               { explanation := "受保护对象之一，与团体不要求同时出现。" }
-    -- AI 层级原文：动词短语｜不受外国势力的支配
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜不受外国势力的支配
       | ADV "不" =>
           model banControl : NKind := .prohibition =>
             { explanation := "禁止外国势力支配宗教团体或宗教事务。" }
-      | AUX "受",
-        { explanation := "团体和事务是支配的受事。", value := .term religiousIndependence.domination }
-      -- AI 层级原文：名词短语｜外国势力的支配
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜外国势力的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜外国势力
-          | NOUN
+      | AUX "受", { explanation := "团体和事务是支配的受事。", value := .term religiousIndependence.domination }
+      | NOUN  -- AI 层级原文：名词短语｜外国势力的支配
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜外国势力的
+          | NOUN  -- AI 层级原文：名词短语｜外国势力
             | ADJ "外国" =>
                 model foreignCharacter : ObjectId := ⟨"cn.constitution.art36.foreignCharacter"⟩ =>
                   { explanation := "外国性修饰所说势力，不能把正常的对外联系算成支配。" }
             | NOUN "势力" =>
                 model foreignForce : ObjectId := ⟨"cn.constitution.art36.foreignForce"⟩ =>
                   { explanation := "支配来自外国势力；不能以单纯外国人身份代替。" }
-          | PART "的",
-            { explanation := "外国势力是支配者。", value := .term religiousIndependence.foreignForce }
+          | PART "的", { explanation := "外国势力是支配者。", value := .term religiousIndependence.foreignForce }
         | NOUN "支配" =>
             model domination : ObjectId := ⟨"cn.constitution.art36.domination"⟩ =>
               { explanation := "要求实质支配的证据，不把普通交往当成支配。" }

@@ -22,10 +22,9 @@ open CnLaw.Semantics.Constitution.OverseasChinese (protectOverseas)
 formalized_article article54
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为。
   | S safeguardHomeland source 54 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+    -- AI 层级原文：句子｜中华人民共和国公民有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -34,32 +33,23 @@ formalized_article article54
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "公民个人的义务，不引入武装力量的主体条件。" }
-    -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为
-    | VERB
-      -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
-      | VERB
-        | VERB "有",
-          { explanation := "义务归于前述公民。", value := .term safeguardHomeland.obligation }
-        -- AI 层级原文：名词短语｜维护祖国的安全、荣誉和利益的义务
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜维护祖国的安全、荣誉和利益的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜维护祖国的安全、荣誉和利益
-            | VERB
+    | VERB  -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为
+      | VERB  -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
+        | VERB "有", { explanation := "义务归于前述公民。", value := .term safeguardHomeland.obligation }
+        | NOUN  -- AI 层级原文：名词短语｜维护祖国的安全、荣誉和利益的义务
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜维护祖国的安全、荣誉和利益的
+            | VERB  -- AI 层级原文：动词短语｜维护祖国的安全、荣誉和利益
               | VERB "维护" =>
                   model maintain : ObjectId := ⟨"cn.constitution.art54.maintain"⟩ =>
                     { explanation := "对每个对象分别判断维护行为。" }
-              -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜祖国的
-                | NOUN .adjunction
+              | NOUN  -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜祖国的
                   | NOUN "祖国" export_term homelandTerm =>
                       model homeland := constitutionalMissions.homeland =>
                         { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.homeland }
-                -- AI 层级原文：名词短语｜安全、荣誉和利益
-                | NOUN collect maintainedAspects
+                | NOUN collect maintainedAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
@@ -72,11 +62,8 @@ formalized_article article54
                   | NOUN "利益" =>
                       model interest := protectOverseas.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。" }
-            | PART "的",
-              { explanation := "整个动宾短语给出义务内容。", value := .term safeguardHomeland.maintain }
-          | NOUN "义务" =>
-              model obligation : NKind := .duty =>
-                { explanation := "维护三方面是本条的肯定义务。" }
+            | PART "的", { explanation := "整个动宾短语给出义务内容。", value := .term safeguardHomeland.maintain }
+          | NOUN "义务" => model obligation : NKind := .duty => { explanation := "维护三方面是本条的肯定义务。" }
         , { formalization := fun node =>
             model root_field positive :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus)
@@ -86,33 +73,25 @@ formalized_article article54
                 effect := (safeguardHomeland.obligation, safeguardHomeland.maintain,
                   safeguardHomeland.homeland, safeguardHomeland.maintainedAspects) } => node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
         | AUX "不得" =>
             model ban : NKind := .prohibition =>
               { explanation := "否定有危害行为，未限定为已经造成实际损失。" }
-        | VERB "有",
-          { explanation := "禁令指向有该类行为。", value := .term safeguardHomeland.endanger }
-        -- AI 层级原文：名词短语｜危害祖国的安全、荣誉和利益的行为
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜危害祖国的安全、荣誉和利益的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜危害祖国的安全、荣誉和利益
-            | VERB
+        | VERB "有", { explanation := "禁令指向有该类行为。", value := .term safeguardHomeland.endanger }
+        | NOUN  -- AI 层级原文：名词短语｜危害祖国的安全、荣誉和利益的行为
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜危害祖国的安全、荣誉和利益的
+            | VERB  -- AI 层级原文：动词短语｜危害祖国的安全、荣誉和利益
               | VERB "危害" =>
                   model endanger : ObjectId := ⟨"cn.constitution.art54.endanger"⟩ =>
                     { explanation := "对每个对象分别判断危害行为。" }
-              -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜祖国的
-                | NOUN .adjunction
+              | NOUN  -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜祖国的
                   | NOUN "祖国" =>
                       use_term safeguardHomeland.homelandTerm as endangered =>
                         { explanation := "与前分句的归属者相同。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.endangered }
-                -- AI 层级原文：名词短语｜安全、荣誉和利益
-                | NOUN collect endangeredAspects
+                | NOUN collect endangeredAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
                   | NOUN "安全" =>
                       model riskSecurity := safeguardHomeland.security =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
@@ -125,8 +104,7 @@ formalized_article article54
                   | NOUN "利益" =>
                       model riskInterest := safeguardHomeland.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。" }
-            | PART "的",
-              { explanation := "整个动宾短语限定行为。", value := .term safeguardHomeland.endanger }
+            | PART "的", { explanation := "整个动宾短语限定行为。", value := .term safeguardHomeland.endanger }
           | NOUN "行为",
             { explanation := "以危害行为本身为核对单位，不从义务未履行反推。", value := .term safeguardHomeland.endanger }
         , { formalization := fun node =>

@@ -30,42 +30,27 @@ formalized_article article106
   source 106
   where
 
-  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
-  | S correspondingTerm source "1"
-    -- AI 层级原文：名词短语｜地方各级人民政府每届任期
-    | NOUN
+  | S correspondingTerm source "1"  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
+    | NOUN  -- AI 层级原文：名词短语｜地方各级人民政府每届任期
       | NOUN "地方各级人民政府" =>
           use_term localOrganization.localGovernmentTerm =>
             model government := ordinaryLocal.government =>
               { explanation := "地方政府任期，不是个人任职年限。" }
-      | DET "每届" =>
-          model eachGov := termLength.eachTerm =>
-            { explanation := "逐届比较。" }
+      | DET "每届" => model eachGov := termLength.eachTerm => { explanation := "逐届比较。" }
       | NOUN "任期" =>
           use_term termLength.tenureTerm as govTerm =>
             { explanation := "比较年数，不推定起止日在同一天。" }
-    -- AI 层级原文：动词短语｜同本级人民代表大会每届任期相同
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜同本级人民代表大会每届任期
-      | ADP .adjunction
+    | VERB  -- AI 层级原文：动词短语｜同本级人民代表大会每届任期相同
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同本级人民代表大会每届任期
         | ADP "同", { explanation := "引出比较基准。", value := .term correspondingTerm.peer }
-        -- AI 层级原文：名词短语｜本级人民代表大会每届任期
-        | NOUN
-          | NOUN "本级" =>
-              model peer := executiveHeads.same =>
-                { explanation := "不能跨级借用任期。" }
+        | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会每届任期
+          | NOUN "本级" => model peer := executiveHeads.same => { explanation := "不能跨级借用任期。" }
           | NOUN "人民代表大会" =>
               model congress := ordinaryLocal.congress =>
                 { explanation := "沿用本级人大当版任期。" }
-          | DET "每届" =>
-              model eachBody := termLength.eachTerm =>
-                { explanation := "不涉及连任届数。" }
-          | NOUN "任期" =>
-              use_term termLength.tenureTerm as bodyTerm =>
-                { explanation := "依第九十八条当版确定。" }
-      | ADJ "相同" =>
-          model equalYears := duration.equality =>
-            { explanation := "以当版任期年数为准，不写死五年。" }
+          | DET "每届" => model eachBody := termLength.eachTerm => { explanation := "不涉及连任届数。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as bodyTerm => { explanation := "依第九十八条当版确定。" }
+      | ADJ "相同" => model equalYears := duration.equality => { explanation := "以当版任期年数为准，不写死五年。" }
       , { formalization := fun node =>
           model root_field comparison :=
             (correspondingTerm.government, correspondingTerm.eachGov, correspondingTerm.govTerm,

@@ -21,14 +21,10 @@ open CnLaw.Semantics.Constitution.PersonalFreedom
 formalized_article article40
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民的通信自由和通信秘密受法律的保护。
-  | S protectCommunication source 40 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民的通信自由和通信秘密
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国公民
-        | NOUN
+  | S protectCommunication source 40 "1"  -- AI 层级原文：句子｜中华人民共和国公民的通信自由和通信秘密受法律的保护。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的通信自由和通信秘密
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model country := stateNature.subject.id =>
@@ -37,12 +33,9 @@ formalized_article article40
               use_term protectListedOwnership.citizenTerm =>
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "两项通信权利适用的公民主体。" }
-        | PART "的",
-          { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
-      -- AI 层级原文：名词短语｜通信自由和通信秘密
-      | NOUN collect rights
-        -- AI 层级原文：名词短语｜通信自由
-        | NOUN export_term communicationFreedomTerm
+        | PART "的", { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
+      | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
+        | NOUN export_term communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
           | NOUN "通信" =>
               model root_field communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
                 { explanation := "两项权利共同的通信范围；不自行将某种传播方式纳入或排除。" }
@@ -50,28 +43,21 @@ formalized_article article40
               model freedom : ObjectId := ⟨"cn.constitution.art40.freedom"⟩ =>
                 { explanation := "通信自由是一项独立权利，不同于通信秘密。" }
         | CCONJ "和"
-        -- AI 层级原文：名词短语｜通信秘密
-        | NOUN .conj export_term communicationSecrecyTerm
+        | NOUN .conj export_term communicationSecrecyTerm  -- AI 层级原文：名词短语｜通信秘密
           | NOUN "通信" =>
               model secrecyScope := protectCommunication.communication =>
                 { explanation := "与通信自由共用通信范围，不把两项权利合并。" }
           | NOUN "秘密" =>
               model secrecy : ObjectId := ⟨"cn.constitution.art40.secrecy"⟩ =>
                 { explanation := "通信秘密受保护，不以一并侵犯通信自由为前提。" }
-    -- AI 层级原文：动词短语｜受法律的保护
-    | VERB
-      | AUX "受",
-        { explanation := "保护依据为法律。", value := .term protectCommunication.law }
-      -- AI 层级原文：名词短语·修饰｜法律的
-      | NOUN .adjunction
+    | VERB  -- AI 层级原文：动词短语｜受法律的保护
+      | AUX "受", { explanation := "保护依据为法律。", value := .term protectCommunication.law }
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律的
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as root_field law =>
               { explanation := "保护由法律落实，本句不规定每一种救济。" }
-        | PART "的",
-          { explanation := "法律所给的保护。", value := .term protectCommunication.law }
-      | VERB "保护" =>
-          model rightModality : NKind := .right =>
-            { explanation := "确认两项受保护的权利。" }
+        | PART "的", { explanation := "法律所给的保护。", value := .term protectCommunication.law }
+      | VERB "保护" => model rightModality : NKind := .right => { explanation := "确认两项受保护的权利。" }
       , { formalization := fun node =>
             model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
@@ -91,24 +77,18 @@ formalized_article article40
                 protectionFor right scope (classify instant person protectCommunication.country)) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。
   | S noCommunicationInterference source 40 "1"
-    -- AI 层级原文：从句｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外
+    -- AI 层级原文：句子｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。
     | S
+      -- AI 层级原文：从句｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外
       | ADP "除",
         { explanation := "引出针对本次通信检查的限定例外。", value := .term noCommunicationInterference.inspection }
-      -- AI 层级原文：介词短语·修饰｜因国家安全或者追查刑事犯罪的需要
-      | ADP .adjunction
-        | ADP "因",
-          { explanation := "须出于原文列举的需要。", value := .term noCommunicationInterference.need }
-        -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜国家安全或者追查刑事犯罪的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
-            | NOUN
-              -- AI 层级原文：名词短语｜国家安全
-              | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜因国家安全或者追查刑事犯罪的需要
+        | ADP "因", { explanation := "须出于原文列举的需要。", value := .term noCommunicationInterference.need }
+        | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家安全或者追查刑事犯罪的
+            | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
+              | NOUN  -- AI 层级原文：名词短语｜国家安全
                 | NOUN "国家" =>
                     model securityCountry := stateNature.subject.id =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
@@ -120,28 +100,23 @@ formalized_article article40
               | CCONJ "或者" =>
                   model eitherNeed : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                     { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
-              -- AI 层级原文：动词短语｜追查刑事犯罪
-              | VERB .conj
+              | VERB .conj  -- AI 层级原文：动词短语｜追查刑事犯罪
                 | VERB "追查" =>
                     model investigation : ObjectId := ⟨"cn.constitution.art40.criminalInvestigation"⟩ =>
                       { explanation := "作为通信检查的调查需要，不等于个案已有有罪判决。" }
                 | NOUN "刑事犯罪" =>
                     model criminalMatter : ObjectId := ⟨"cn.constitution.art40.criminalMatter"⟩ =>
                       { explanation := "限定追查属于刑事犯罪事项，不把民事、行政事项直接纳入。" }
-            | PART "的",
-              { explanation := "需要统摄两项事由。", value := .term noCommunicationInterference.need }
+            | PART "的", { explanation := "需要统摄两项事由。", value := .term noCommunicationInterference.need }
           | NOUN "需要" =>
               model need :
                 ((ObjectId → Option ObjectId → FactStatus) → ObjectId → Option ObjectId → FactStatus) :=
                 (fun evidence ground object => evidence ground object) =>
                 { explanation := "要求同一检查有这类实际需要；不是事由字样一出现就成立。" }
       | PUNCT "，"
-      -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
-      | ADP .adjunction
-        | ADP "由",
-          { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
-        -- AI 层级原文：名词短语｜公安机关或者检察机关
-        | NOUN collect organs
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
+        | ADP "由", { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
+        | NOUN collect organs  -- AI 层级原文：名词短语｜公安机关或者检察机关
           | PROPN "公安机关" =>
               model police : OrgType := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
@@ -151,14 +126,10 @@ formalized_article article40
           | PROPN "检察机关" =>
               model procuratorate : OrgType := arrestProtection.procuratorateOrganization =>
                 { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
-      -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
-      | ADP .adjunction
-        | ADP "依照",
-          { explanation := "检查须遵循该程序。", value := .term noCommunicationInterference.procedure }
-        -- AI 层级原文：名词短语｜法律规定的程序
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜法律规定的
-          | NOUN .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+        | ADP "依照", { explanation := "检查须遵循该程序。", value := .term noCommunicationInterference.procedure }
+        | NOUN  -- AI 层级原文：名词短语｜法律规定的程序
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
             | NOUN "法律" =>
                 use_term constitutionalSupremacy.nationalLawTerm as procedureSource =>
                   { explanation := "程序的依据必须是法律规定。" }
@@ -170,12 +141,9 @@ formalized_article article40
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art40.legallyPrescribedProcedure"⟩ =>
                 { explanation := "核验本次检查实际遵循的法定程序。" }
-      -- AI 层级原文：动词短语｜对通信进行检查
-      | VERB
-        -- AI 层级原文：介词短语·修饰｜对通信
-        | ADP .adjunction
-          | ADP "对",
-            { explanation := "检查对象是通信。", value := .term noCommunicationInterference.inspectedObject }
+      | VERB  -- AI 层级原文：动词短语｜对通信进行检查
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对通信
+          | ADP "对", { explanation := "检查对象是通信。", value := .term noCommunicationInterference.inspectedObject }
           | NOUN "通信" =>
               model inspectedObject := protectCommunication.communication =>
                 { explanation := "例外对象只限通信。" }
@@ -189,13 +157,11 @@ formalized_article article40
       | PART "外",
         { explanation := "至此结束检查例外，不扩及其他行为。", value := .term noCommunicationInterference.inspection }
     | PUNCT "，"
-    -- AI 层级原文：名词短语｜任何组织或者个人
-    | NOUN
+    | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
           model allActors : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "及于两类主体。" }
-      -- AI 层级原文：名词短语｜组织或者个人
-      | NOUN collect actors
+      | NOUN collect actors  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
@@ -203,17 +169,13 @@ formalized_article article40
         | NOUN "个人" =>
             model individual : ObjectId := ⟨"cn.constitution.art40.individual"⟩ =>
               { explanation := "一般禁止同样适用于个人。" }
-    -- AI 层级原文：动词短语｜不得以任何理由侵犯公民的通信自由和通信秘密
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜不得以任何理由侵犯公民的通信自由和通信秘密
       | AUX "不得" =>
           model banModality : NKind := .prohibition =>
             { explanation := "排除同一行为适用所列例外后，禁止侵犯任一受保护权利。" }
-      -- AI 层级原文：介词短语·修饰｜以任何理由
-      | ADP .adjunction
-        | ADP "以",
-          { explanation := "理由不能扩大例外。", value := .term noCommunicationInterference.reasons }
-        -- AI 层级原文：名词短语｜任何理由
-        | NOUN
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以任何理由
+        | ADP "以", { explanation := "理由不能扩大例外。", value := .term noCommunicationInterference.reasons }
+        | NOUN  -- AI 层级原文：名词短语｜任何理由
           | DET "任何" =>
               model allReasons : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "不因理由不同而免除禁令。" }
@@ -223,36 +185,26 @@ formalized_article article40
       | VERB "侵犯" =>
           model disjunction : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
             { explanation := "侵犯任一项权利即满足本句行为范围。" }
-      -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜公民的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
-          | PART "的",
-            { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
-        -- AI 层级原文：名词短语｜通信自由和通信秘密
-        | NOUN collect rights
-          -- AI 层级原文：名词短语｜通信自由
-          | NOUN
+          | PART "的", { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
+        | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
+          | NOUN  -- AI 层级原文：名词短语｜通信自由
             | NOUN "通信" =>
                 model freedomScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的自由。" }
-            | NOUN "自由" =>
-                model freedom := protectCommunication.freedom =>
-                  { explanation := "复用首句的自由。" }
+            | NOUN "自由" => model freedom := protectCommunication.freedom => { explanation := "复用首句的自由。" }
             , { formalization := fun node => use_term protectCommunication.communicationFreedomTerm => node }
           | CCONJ "和"
-          -- AI 层级原文：名词短语｜通信秘密
-          | NOUN .conj
+          | NOUN .conj  -- AI 层级原文：名词短语｜通信秘密
             | NOUN "通信" =>
                 model secrecyScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的秘密。" }
-            | NOUN "秘密" =>
-                model secrecy := protectCommunication.secrecy =>
-                  { explanation := "复用首句的秘密。" }
+            | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
             , { formalization := fun node => use_term protectCommunication.communicationSecrecyTerm => node }
       , { formalization := fun node =>
             model root_field prohibition :

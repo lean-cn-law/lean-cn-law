@@ -13,8 +13,24 @@ private def retainedBranch (s : TSyntax `term) : Option (Option Syntax) :=
   | `(node_version retained_from $_:term $[through $_:term]? absent) => some none
   | _ => none
 
+private def isSentence (kind : SyntaxNodeKind) : Bool :=
+  [`CnLaw.Syntax.articleSourceAddressInForce, `CnLaw.Syntax.articleSourceAddressAtRoot,
+    `CnLaw.Syntax.articleInheritedSourceAddress, `CnLaw.Syntax.articleInheritedSourceModel,
+    `CnLaw.Syntax.articleDeclaredSourceModel, `CnLaw.Syntax.articleSourceAtRoot].contains kind
+
+-- Render the unmarked / through branch in the parent preview. A window
+-- on the layer itself does not hide its own text. Real edition matching
+-- remains the responsibility of the external source check.
+private def laterBranch (s : Syntax) : Bool :=
+  if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
+    s[4].isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom
+  else if s.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||
+      s.isOfKind `CnLaw.Syntax.articleCollectedTerm then
+    s[3].getArgs.any (·.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom)
+  else false
+
 private partial def quotation (s : Syntax) : String :=
-  if leaves.contains s.getKind then s[2].isStrLit?.getD ""
+  if leaves.contains s.getKind || s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then s[2].isStrLit?.getD ""
   else if let `(ClauseTree.writtenToken $_:term $word:str) := (⟨s⟩ : TSyntax `term) then
     word.getString
   else if let `([$branches:term,*]) := (⟨s⟩ : TSyntax `term) then
@@ -23,13 +39,12 @@ private partial def quotation (s : Syntax) : String :=
     -- verified independently; never concatenate mutually exclusive source words.
     | some (some first :: _) => quotation first
     | some (none :: _) => ""
-    | _ => String.join (s.getArgs.toList.map quotation)
-  else String.join (s.getArgs.toList.map quotation)
+    | _ => String.join (s.getArgs.toList.map fun child => if laterBranch child then "" else quotation child)
+  else String.join (s.getArgs.toList.map fun child => if laterBranch child then "" else quotation child)
 private partial def layers (f : FileMap) (s : Syntax) : List Json :=
   let nested := s.getArgs.toList.flatMap (layers f)
   let kind := s.getKind
-  let sentence := [`CnLaw.Syntax.articleSourceAddressInForce, `CnLaw.Syntax.articleSourceAddressAtRoot,
-    `CnLaw.Syntax.articleDeclaredSourceModel, `CnLaw.Syntax.articleSourceAtRoot].contains kind
+  let sentence := isSentence kind
   if sentence || [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm].contains kind then
     let role := if sentence then "句子" else
       match s[1].getId.toString with
@@ -75,9 +90,7 @@ run_cmd checkInheritedFields
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
     (directSourceTerm : Bool := false) (parent : Syntax := .missing) : List Json :=
-  let owner := if [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm,
-      `CnLaw.Syntax.articleSourceAddressInForce, `CnLaw.Syntax.articleSourceAddressAtRoot,
-      `CnLaw.Syntax.articleSourceAtRoot].contains s.getKind then
+  let owner := if [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm].contains s.getKind || isSentence s.getKind then
     some ((f.toPosition (s.getPos?.getD ⟨0⟩)).line, quotation s)
     else owner
   let finding := fun (tag quote reason : String) =>

@@ -20,23 +20,19 @@ open CnLaw.Semantics.Constitution.StateInstitution
 formalized_article article4
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国各民族一律平等。
-  | S ethnicEquality source 4 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国各民族
-    | NOUN
+  | S ethnicEquality source 4 "1"  -- AI 层级原文：句子｜中华人民共和国各民族一律平等。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国各民族
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm as root_field state =>
             { explanation := "复用第一条同一国家的标识；此处限定平等原则涉及的各民族。" }
-      -- AI 层级原文：名词短语｜各民族
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜各民族
         | DET "各" =>
             model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "覆盖本句范围内的各民族，不按民族大小作例外。" }
         | NOUN "民族" export_term communityTerm =>
             model root_field community : ObjectId := ⟨"cn.constitution.art4.ethnicCommunities"⟩ =>
               { explanation := "以民族为平等关系的对象，不在本句定义民族身份、成员或识别规则。" }
-    -- AI 层级原文：形容词短语｜一律平等
-    | ADJ
+    | ADJ  -- AI 层级原文：形容词短语｜一律平等
       | ADV "一律" =>
           model uniformScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "各民族适用同一平等判断，不因具体民族不同而变更。" }
@@ -58,8 +54,8 @@ formalized_article article4
                 else none) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系。
   | S protectionAndRelations source 4 "1"
+    -- AI 层级原文：句子｜国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系。
       ({ conclusion := "国家保障合法权利和利益；同一国家维护并发展逐版列明的民族关系。",
          scopeNote := "合法性同时限定权利和利益；关系性质只列入该版原文所列各项。",
          value :=
@@ -71,18 +67,14 @@ formalized_article article4
     | NOUN "国家" =>
         model state : TemporalOrganization := stateNature.subject =>
           { explanation := "同一主体承担保障、维护与发展；本句不指派具体机关。" }
-    -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
-    | VERB
-      -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
+      | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
         | VERB "保障" =>
             model protect : ObjectId := ⟨"cn.constitution.art4.protectRightsInterests"⟩ =>
               { explanation := "保障的对象是后接的合法权利和合法利益。" }
-        -- AI 层级原文：名词短语｜各少数民族的合法的权利和利益
-        | NOUN model owners := (entitlement minority goods)
+        | NOUN model owners := (entitlement minority goods)  -- AI 层级原文：名词短语｜各少数民族的合法的权利和利益
           model lawfulGoods := (lawfulScope lawful owners.property)
-          -- AI 层级原文：名词短语·修饰｜各少数民族的
-          | NOUN .adjunction
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各少数民族的
             | DET "各" =>
                 model minorityScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "逐一涉及各少数民族，不能只保护某一民族。" }
@@ -93,8 +85,7 @@ formalized_article article4
                 model entitlement : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   PropertyAttribution.mk =>
                   { explanation := "受保障的两类对象都归于各少数民族。" }
-          -- AI 层级原文：形容词短语·修饰｜合法的
-          | ADJ .adjunction
+          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art4.lawful"⟩ =>
                   { explanation := "同时限定权利和利益，具体合法性须由相应法源和事实判断。" }
@@ -102,8 +93,7 @@ formalized_article article4
                 model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   PropertyAttribution.mk =>
                   { explanation := "合法性同时限定两个并列对象。" }
-          -- AI 层级原文：名词短语｜权利和利益
-          | NOUN model goods := (goodsPair rights interests)
+          | NOUN model goods := (goodsPair rights interests)  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art4.protectedRights"⟩ =>
                   { explanation := "权利是受保障对象之一；本句不另列其具体内容。" }
@@ -115,10 +105,8 @@ formalized_article article4
                 model interests : ObjectId := ⟨"cn.constitution.art4.protectedInterests"⟩ =>
                   { explanation := "利益与权利并列，不把二者视为完全相同。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜维护和发展各民族的平等、团结、互助关系
-      | VERB .conj
-        -- AI 层级原文：动词短语｜维护和发展
-        | VERB model actions := (actionPair maintain develop)
+      | VERB .conj  -- AI 层级原文：动词短语｜维护和发展各民族的平等、团结、互助关系
+        | VERB model actions := (actionPair maintain develop)  -- AI 层级原文：动词短语｜维护和发展
           | VERB "维护" =>
               model maintain : ObjectId := ⟨"cn.constitution.art4.maintainRelations"⟩ =>
                 { explanation := "与「发展」共享后接的各民族关系，而非前一分句的权利和利益。" }
@@ -129,10 +117,9 @@ formalized_article article4
           | VERB "发展" .conj =>
               model develop : ObjectId := ⟨"cn.constitution.art4.developRelations"⟩ =>
                 { explanation := "与「维护」并行；两项职责均取该版所列的民族关系。" }
-        -- AI 层级原文：名词短语｜各民族的平等、团结、互助关系
         | NOUN model groups := (relationScope community [relation])
-          -- AI 层级原文：名词短语·修饰｜各民族的
-          | NOUN .adjunction
+          -- AI 层级原文：名词短语｜各民族的平等、团结、互助关系
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各民族的
             | DET "各" =>
                 model communityScope : CnLaw.LegalModel.ScopeQuantifier :=
                   .universal =>
@@ -144,8 +131,7 @@ formalized_article article4
                 model relationScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   PropertyAttribution.mk =>
                   { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
-          -- AI 层级原文：名词短语·修饰｜平等、团结、互助
-          | NOUN .adjunction collect qualities
+          | NOUN .adjunction collect qualities  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
             | ADJ "平等" =>
                 model equal := ethnicEquality.relation =>
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。" }
@@ -168,22 +154,18 @@ formalized_article article4
             model responsibility : NKind := .duty => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。
   | S ethnicConductBans source 4 "1"
-    -- AI 层级原文：动词短语｜禁止对任何民族的歧视和压迫
-    | VERB
+    -- AI 层级原文：句子｜禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。
+    | VERB  -- AI 层级原文：动词短语｜禁止对任何民族的歧视和压迫
       | VERB "禁止" =>
           model root_field targetedModality : NKind := .prohibition =>
             { explanation := "本分句禁止对任一民族的歧视或压迫，不要求两者同时发生。" }
-      -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
-      | NOUN
-        -- AI 层级原文：介词短语·修饰｜对任何民族的
-        | ADP .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对任何民族的
           | ADP "对" =>
               model directedAt : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                 { explanation := "把民族放在受行为指向的一端，不将其当作行为人。" }
-          -- AI 层级原文：名词短语｜任何民族
-          | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜任何民族
             | DET "任何" =>
                 model root_field targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
@@ -194,8 +176,7 @@ formalized_article article4
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。" }
-        -- AI 层级原文：名词短语｜歧视和压迫
-        | NOUN collect targetedActions model targeting := ConditionGrouping.any
+        | NOUN collect targetedActions model targeting := ConditionGrouping.any  -- AI 层级原文：名词短语｜歧视和压迫
           | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
@@ -225,24 +206,19 @@ formalized_article article4
                   else .undetermined
                 | _ => .undetermined) => node }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜禁止破坏民族团结和制造民族分裂的行为
-    | VERB .conj
+    | VERB .conj  -- AI 层级原文：动词短语｜禁止破坏民族团结和制造民族分裂的行为
       | VERB "禁止" =>
           model root_field divisionModality : NKind := .prohibition =>
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
-      -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
-        | VERB .adjunction
-          -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
+      | NOUN  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
           | VERB collect conductObjects model harms := ConditionGrouping.any
-            -- AI 层级原文：动词短语｜破坏民族团结
-            | VERB
+            -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
+            | VERB  -- AI 层级原文：动词短语｜破坏民族团结
               | VERB "破坏" =>
                   model undermining : ObjectId := ⟨"cn.constitution.art4.undermineEthnicUnity"⟩ =>
                     { explanation := "破坏的宾语在此是民族团结，不因同字复用第一条的行为解释。" }
-              -- AI 层级原文：名词短语｜民族团结
-              | NOUN export_term ethnicUnityTerm
+              | NOUN export_term ethnicUnityTerm  -- AI 层级原文：名词短语｜民族团结
                 | NOUN "民族" =>
                     use_term ethnicEquality.communityTerm as unityGroup =>
                       { explanation := "限定本短语所涉及的民族群体。" }
@@ -254,13 +230,11 @@ formalized_article article4
                       model root_field unityTarget := ethnicConductBans.unityHead => node }
             | CCONJ "和",
                 { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。", value := .term ethnicConductBans.harms.combinePair }
-            -- AI 层级原文：动词短语｜制造民族分裂
-            | VERB .conj
+            | VERB .conj  -- AI 层级原文：动词短语｜制造民族分裂
               | VERB "制造" =>
                   model causing : ObjectId := ⟨"cn.constitution.art4.causeEthnicDivision"⟩ =>
                     { explanation := "另一分支的动作，不要求先发生前一分支。" }
-              -- AI 层级原文：名词短语｜民族分裂
-              | NOUN export_term ethnicDivisionTerm
+              | NOUN export_term ethnicDivisionTerm  -- AI 层级原文：名词短语｜民族分裂
                 | NOUN "民族" =>
                     use_term ethnicEquality.communityTerm as divisionGroup =>
                       { explanation := "限定本短语所涉及的民族群体。" }
@@ -299,22 +273,19 @@ formalized_article article4
                 | _ => .undetermined) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
   | S minorityDevelopment source 4 "2"
+    -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
     | NOUN "国家" =>
         model root_field state := stateNature.subject =>
           { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
-    -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
-    | ADP .adjunction
+    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
       | ADP "根据" =>
           model root_field basis : (ObjectId × ObjectId × List ObjectId) :=
             (let grounds := minorityDevelopment.groupFeatures
              (minorityDevelopment.assist, grounds.subject, grounds.property)) =>
             { explanation := "依据限定帮助行为，保留特点与需要的归属。" }
-      -- AI 层级原文：名词短语｜各少数民族的特点和需要
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜各少数民族的
-        | NOUN .adjunction
+      | NOUN  -- AI 层级原文：名词短语｜各少数民族的特点和需要
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各少数民族的
           | DET "各" =>
               model groupScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "以各少数民族为参照，特点和需要都依相应民族判断。" }
@@ -325,8 +296,7 @@ formalized_article article4
               model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
                 ⟨minorityDevelopment.groups, minorityDevelopment.grounds minorityDevelopment.features minorityDevelopment.needs⟩ =>
                 { explanation := "特点与需要归于各少数民族。" }
-        -- AI 层级原文：名词短语｜特点和需要
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜特点和需要
           | NOUN "特点" =>
               model root_field features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>
                 { explanation := "采取帮助措施时应当参照的群体特点，不作为民族身份标准。" }
@@ -337,13 +307,11 @@ formalized_article article4
               model root_field needs : ObjectId := ⟨"cn.constitution.art4.minorityNeeds"⟩ =>
                 { explanation := "与特点并列的另一类依据；缺实证不能代填具体需要。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
       | VERB "帮助" =>
           model root_field assist : ObjectId := ⟨"cn.constitution.art4.assistDevelopment"⟩ =>
             { explanation := "「根据……」修饰国家帮助如何进行，不是定义发展或自治地区。" }
-      -- AI 层级原文：名词短语｜各少数民族地区
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜各少数民族地区
         | DET "各" =>
             model areaScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "受帮助的是各少数民族地区，并非仅自治地方。" }
@@ -353,17 +321,13 @@ formalized_article article4
         | NOUN "地区" =>
             model root_field beneficiaries : ObjectId := ⟨"cn.constitution.art4.ethnicMinorityAreas"⟩ =>
               { explanation := "帮助面向少数民族地区，不等同于第三款或第三十条列明的民族自治地方。" }
-      -- AI 层级原文：动词短语｜加速经济和文化的发展
-      | VERB
+      | VERB  -- AI 层级原文：动词短语｜加速经济和文化的发展
         | VERB "加速" =>
             model speedUp : ObjectId := ⟨"cn.constitution.art4.accelerateDevelopment"⟩ =>
               { explanation := "帮助促使两个领域的发展加速；本款未规定速度或硬性期限。" }
-        -- AI 层级原文：名词短语｜经济和文化的发展
-        | NOUN
-          -- AI 层级原文：名词短语·修饰｜经济和文化的
-          | NOUN .adjunction
-            -- AI 层级原文：名词短语｜经济和文化
-            | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜经济和文化的发展
+          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济和文化的
+            | NOUN  -- AI 层级原文：名词短语｜经济和文化
               | NOUN "经济" =>
                   model root_field economic : ObjectId := ⟨"cn.constitution.art4.economicDevelopment"⟩ =>
                     { explanation := "发展的领域之一；不把「经济的发展」偷换成第二条的「经济事业」。" }
@@ -402,14 +366,10 @@ formalized_article article4
                 minorityDevelopment.basis⟩ => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。
-  | S regionalAutonomy source 4 "3"
-    -- AI 层级原文：名词短语｜各少数民族聚居的地方
-    | NOUN
-      -- AI 层级原文：动词短语·修饰｜各少数民族聚居的
-      | VERB .adjunction
-        -- AI 层级原文：名词短语｜各少数民族
-        | NOUN
+  | S regionalAutonomy source 4 "3"  -- AI 层级原文：句子｜各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。
+    | NOUN  -- AI 层级原文：名词短语｜各少数民族聚居的地方
+      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜各少数民族聚居的
+        | NOUN  -- AI 层级原文：名词短语｜各少数民族
           | DET "各" =>
               model settlementScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "遍及各少数民族，未规定聚居的人口门槛。" }
@@ -426,15 +386,12 @@ formalized_article article4
       | NOUN "地方" =>
           model root_field place : ObjectId := ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ =>
             { explanation := "原句的适用地域；不直接推定任何现实地方已依法成为民族自治地方。" }
-    -- AI 层级原文：动词短语｜实行区域自治，设立自治机关，行使自治权
-    | VERB
-      -- AI 层级原文：动词短语｜实行区域自治
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜实行区域自治，设立自治机关，行使自治权
+      | VERB  -- AI 层级原文：动词短语｜实行区域自治
         | VERB "实行" =>
             model root_field implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
               { explanation := "表示实行区域自治制度，不指认地区本身是某一行为主体。" }
-        -- AI 层级原文：名词短语｜区域自治
-        | NOUN export_term regionalAutonomyTerm
+        | NOUN export_term regionalAutonomyTerm  -- AI 层级原文：名词短语｜区域自治
           | NOUN "区域" =>
               model autonomyTerritory := regionalAutonomy.place =>
                 { explanation := "限定前文少数民族聚居的地域，而非自治行使主体。" }
@@ -445,13 +402,11 @@ formalized_article article4
               formalization := fun node =>
                 model root_field autonomy := regionalAutonomy.autonomySystem => node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜设立自治机关
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜设立自治机关
         | VERB "设立" =>
             model root_field establish : ObjectId := ⟨"cn.constitution.art4.establishAutonomousOrgans"⟩ =>
               { explanation := "表示组织设置，不由本款推定设立程序或任命权限。" }
-        -- AI 层级原文：名词短语｜自治机关
-        | NOUN export_term autonomousOrganTerm
+        | NOUN export_term autonomousOrganTerm  -- AI 层级原文：名词短语｜自治机关
           | NOUN "自治" =>
               model organPurpose := regionalAutonomy.autonomy =>
                 { explanation := "限定该类机关在区域自治中的性质，不等于授予全部自治权。" }
@@ -463,13 +418,11 @@ formalized_article article4
               formalization := fun node =>
                 model root_field organRole := regionalAutonomy.organClass => node }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜行使自治权
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜行使自治权
         | VERB "行使" =>
             model root_field exercise : ObjectId := ⟨"cn.constitution.art4.exercisePowerOfAutonomy"⟩ =>
               { explanation := "表示行使自治权；具体行使者及权限仍须核对有关规范。" }
-        -- AI 层级原文：名词短语｜自治权
-        | NOUN export_term autonomyPowerTerm
+        | NOUN export_term autonomyPowerTerm  -- AI 层级原文：名词短语｜自治权
           | NOUN "自治" =>
               model competenceScope := regionalAutonomy.autonomy =>
                 { explanation := "将权限限定在自治制度语境，不把其他地方职权纳入。" }
@@ -530,15 +483,12 @@ formalized_article article4
                 | _, _, _ => none) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜各民族自治地方都是中华人民共和国不可分离的部分。
-  | S autonomousAreasInState source 4 "3"
-    -- AI 层级原文：名词短语｜各民族自治地方
-    | NOUN
+  | S autonomousAreasInState source 4 "3"  -- AI 层级原文：句子｜各民族自治地方都是中华人民共和国不可分离的部分。
+    | NOUN  -- AI 层级原文：名词短语｜各民族自治地方
       | DET "各" =>
           model allAreas : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "就每个法定民族自治地方而言。" }
-      -- AI 层级原文：名词短语｜民族自治地方
-      | NOUN export_term autonomousAreasTerm
+      | NOUN export_term autonomousAreasTerm  -- AI 层级原文：名词短语｜民族自治地方
         | NOUN "民族" =>
             use_term ethnicEquality.communityTerm as areaCommunity =>
               { explanation := "民族限定本短语的自治类别，不直接认定某群体或其成员。" }
@@ -555,28 +505,23 @@ formalized_article article4
               model root_field classifiedAreas :
                 (List ObjectId) :=
                 autonomousAreasInState.lawfulAreas => node }
-    -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
       | ADV "都" =>
           model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "对每一个法定民族自治地方，而不是只对三种类别各取一个地方。" }
       | AUX "是" =>
           model classification : NKind := .definition =>
             { explanation := "说明整体与部分的关系，不是对分离行为的授权。" }
-      -- AI 层级原文：名词短语｜中华人民共和国不可分离的部分
-      | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国不可分离的部分
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm as root_field state =>
               { explanation := "整体是中华人民共和国，不是具体自治机关或上一级行政区。" }
-        -- AI 层级原文：形容词短语·修饰｜不可分离的
-        | ADJ .adjunction
-          -- AI 层级原文：形容词短语｜不可分离
-          | ADJ
+        | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不可分离的
+          | ADJ  -- AI 层级原文：形容词短语｜不可分离
             | ADV "不" =>
                 model root_field negationOfSeparability := true =>
                   { explanation := "否定「可分离」整个性质，不是否定「部分」。" }
-            -- AI 层级原文：动词短语｜可分离
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜可分离
               | AUX "可" =>
                   model separability : ObjectId := ⟨"cn.constitution.art4.possibilityOfSeparation"⟩ =>
                     { explanation := "「可」指分离可能性，外层「不」否定该可能性。" }
@@ -611,32 +556,26 @@ formalized_article article4
                else none) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由。
   | S culturalFreedoms source 4 "4"
-    -- AI 层级原文：名词短语｜各民族
-    | NOUN
+    -- AI 层级原文：句子｜各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由。
+    | NOUN  -- AI 层级原文：名词短语｜各民族
       | DET "各" =>
           model holderScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "两项自由的共同主体范围均为各民族。" }
       | NOUN "民族" =>
           use_term ethnicEquality.communityTerm as root_field holders =>
             { explanation := "两项自由共用各民族作为主体，不限于第一、二款所称少数民族。" }
-    -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由
-    | VERB
-      -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由
+      | VERB  -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由
         | ADV "都" =>
             model languageEach : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐一覆盖本句的各民族；本标记限定使用和发展本民族语言文字的自由。" }
         | VERB "有" =>
             model languageModality : NKind := .right =>
               { explanation := "宣示使用和发展语言文字的自由，不是强制行使。" }
-        -- AI 层级原文：名词短语｜使用和发展自己的语言文字的自由
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜使用和发展
-            | VERB collect languageActions
+        | NOUN  -- AI 层级原文：名词短语｜使用和发展自己的语言文字的自由
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
+            | VERB collect languageActions  -- AI 层级原文：动词短语｜使用和发展
               | VERB "使用" =>
                   model root_field useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
                     { explanation := "语言文字自由的行动之一；不把场景限缩为第一百三十九条的诉讼。" }
@@ -646,10 +585,8 @@ formalized_article article4
               | VERB "发展" =>
                   model root_field developLanguage : ObjectId := ⟨"cn.constitution.art4.developLanguageScript"⟩ =>
                     { explanation := "与使用共用本民族自己的语言文字作为对象；不要求两个行为同一时间发生。" }
-            -- AI 层级原文：名词短语｜自己的语言文字
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜自己的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜自己的语言文字
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自己的
                 | PRON "自己" =>
                     model root_field languageOwner := culturalFreedoms.holders =>
                       { explanation := "逐一回指本句的各民族，不指国家或任一外部群体。" }
@@ -657,8 +594,7 @@ formalized_article article4
                     model languagePossession : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨culturalFreedoms.languageOwner, culturalFreedoms.languageScript⟩ =>
                       { explanation := "所属民族随当前自由主体确定。" }
-              -- AI 层级原文：名词短语｜语言文字
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜语言文字
                 | NOUN "语言" =>
                     model languageFacet : ObjectId := ⟨"cn.constitution.art4.language"⟩ =>
                       { explanation := "语言是「语言文字」整体的一个对象，不由字形或方言名称判定归属。" }
@@ -677,20 +613,16 @@ formalized_article article4
               model root_field languageFreedom : ObjectId := ⟨"cn.constitution.art4.languageScriptFreedom"⟩ =>
                 { explanation := "自由的内容是使用与发展自己的语言文字，不因此推出个案执行程序。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜都有保持或者改革自己的风俗习惯的自由
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜都有保持或者改革自己的风俗习惯的自由
         | ADV "都" =>
             model customsEach : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐一覆盖本句的各民族；本标记限定保持或者改革本民族风俗习惯的自由。" }
         | VERB "有" =>
             model customsModality : NKind := .right =>
               { explanation := "宣示保持或者改革风俗习惯的自由，不是强制行使。" }
-        -- AI 层级原文：名词短语｜保持或者改革自己的风俗习惯的自由
-        | NOUN
-          -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
-          | VERB .adjunction
-            -- AI 层级原文：动词短语｜保持或者改革
-            | VERB collect customsActions
+        | NOUN  -- AI 层级原文：名词短语｜保持或者改革自己的风俗习惯的自由
+          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
+            | VERB collect customsActions  -- AI 层级原文：动词短语｜保持或者改革
               | VERB "保持" =>
                   model root_field retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
                     { explanation := "保持风俗习惯是自由的一种行使方式，不是一项必须保持的义务。" }
@@ -700,10 +632,8 @@ formalized_article article4
               | VERB "改革" =>
                   model root_field reformCustoms : ObjectId := ⟨"cn.constitution.art4.reformCustoms"⟩ =>
                     { explanation := "改革同样受本款保障，不据「或者」推定互斥或须选定单一方式。" }
-            -- AI 层级原文：名词短语｜自己的风俗习惯
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜自己的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜自己的风俗习惯
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自己的
                 | PRON "自己" =>
                     model root_field customsOwner := culturalFreedoms.holders =>
                       { explanation := "指逐一的本民族；与前一分句的回指一致。" }
@@ -711,8 +641,7 @@ formalized_article article4
                     model customsPossession : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨culturalFreedoms.customsOwner, culturalFreedoms.customaryPractice⟩ =>
                       { explanation := "所属民族随当前自由主体确定。" }
-              -- AI 层级原文：名词短语｜风俗习惯
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜风俗习惯
                 | NOUN "风俗" =>
                     model customFacet : ObjectId := ⟨"cn.constitution.art4.custom"⟩ =>
                       { explanation := "风俗是共同对象中的一类，保留或改革均不强制。" }

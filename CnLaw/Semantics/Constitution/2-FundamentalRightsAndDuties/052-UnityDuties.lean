@@ -19,10 +19,8 @@ open CnLaw.Semantics.Constitution.EthnicRelations (ethnicEquality ethnicConductB
 formalized_article article52
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
-  | S maintainUnity source 52 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+  | S maintainUnity source 52 "1"  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -31,23 +29,16 @@ formalized_article article52
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "两项维护义务共用公民主体。" }
-    -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
-    | VERB
-      | VERB "有",
-        { explanation := "将义务归于公民。", value := .term maintainUnity.obligation }
-      -- AI 层级原文：名词短语｜维护国家统一和全国各民族团结的义务
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜维护国家统一和全国各民族团结的
-        | VERB .adjunction
-          -- AI 层级原文：动词短语｜维护国家统一和全国各民族团结
-          | VERB
+    | VERB  -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
+      | VERB "有", { explanation := "将义务归于公民。", value := .term maintainUnity.obligation }
+      | NOUN  -- AI 层级原文：名词短语｜维护国家统一和全国各民族团结的义务
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜维护国家统一和全国各民族团结的
+          | VERB  -- AI 层级原文：动词短语｜维护国家统一和全国各民族团结
             | VERB "维护" =>
                 model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
                   { explanation := "同时支配国家统一和全国各民族团结。" }
-            -- AI 层级原文：名词短语｜国家统一和全国各民族团结
-            | NOUN
-              -- AI 层级原文：名词短语｜国家统一
-              | NOUN export_term nationalUnityTerm
+            | NOUN  -- AI 层级原文：名词短语｜国家统一和全国各民族团结
+              | NOUN export_term nationalUnityTerm  -- AI 层级原文：名词短语｜国家统一
                 | NOUN "国家" =>
                     model state := stateNature.subject.id =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。" }
@@ -57,17 +48,13 @@ formalized_article article52
                 , { formalization := fun node =>
                     model root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
-              | CCONJ "和",
-                { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
-              -- AI 层级原文：名词短语｜全国各民族团结
-              | NOUN .conj
-                -- AI 层级原文：名词短语｜全国各民族
-                | NOUN
+              | CCONJ "和", { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
+              | NOUN .conj  -- AI 层级原文：名词短语｜全国各民族团结
+                | NOUN  -- AI 层级原文：名词短语｜全国各民族
                   | NOUN "全国" .nmod =>
                       model nationwide := maintainUnity.country =>
                         { explanation := "各民族的地域范围为全国。" }
-                  -- AI 层级原文：名词短语｜各民族
-                  | NOUN
+                  | NOUN  -- AI 层级原文：名词短语｜各民族
                     | DET "各" =>
                         model everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
                           { explanation := "沿用第四条各民族的全称范围，不限少数民族。" }
@@ -82,11 +69,8 @@ formalized_article article52
                       (PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId) :=
                       ⟨(maintainUnity.nationwide, maintainUnity.everyCommunity, maintainUnity.community),
                         maintainUnity.solidarity⟩ => node }
-          | PART "的",
-            { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
-        | NOUN "义务" =>
-            model obligation : NKind := .duty =>
-              { explanation := "规定公民的义务，不在本条增设处罚。" }
+          | PART "的", { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
+        | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
       , { formalization := fun node =>
           model root_field maintenance :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)

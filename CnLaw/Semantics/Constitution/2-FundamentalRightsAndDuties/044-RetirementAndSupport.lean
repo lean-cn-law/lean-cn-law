@@ -21,21 +21,18 @@ open CnLaw.Semantics.Constitution.RestAndLeave
 formalized_article article44
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
   | S implementRetirement source 44 "1"
+    -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
           { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
-    -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction .advmod
+    | VERB  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
+      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
             model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence statute basis => evidence statute basis) =>
               { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。" }
-        -- AI 层级原文：名词短语｜法律规定
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as law =>
                 { explanation := "退休制度的具体条件和程序由法律规定。" }
@@ -45,20 +42,13 @@ formalized_article article44
       | VERB "实行" =>
           model implementationModality : NKind := .duty =>
             { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。" }
-      -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
-      | NOUN
-        -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
-        | NOUN .adjunction
-          -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员
-          | NOUN
-            -- AI 层级原文：名词短语｜企业事业组织的职工
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜企业事业组织的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜企业事业组织
-                | NOUN
-                  -- AI 层级原文：名词短语·修饰｜企业事业
-                  | NOUN .adjunction collect employerKinds
+      | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
+        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
+          | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员
+            | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业组织的
+                | NOUN  -- AI 层级原文：名词短语｜企业事业组织
+                  | NOUN .adjunction collect employerKinds  -- AI 层级原文：名词短语·修饰｜企业事业
                     | NOUN "企业" =>
                         model enterprise : ObjectId := ⟨"cn.constitution.art44.enterprise"⟩ =>
                           { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。" }
@@ -75,8 +65,7 @@ formalized_article article44
                     { explanation := "职工须属于该类组织；与国家机关工作人员分列。" }
             | CCONJ "和",
               { explanation := "职工与机关工作人员都列入制度范围。", value := .term implementRetirement.retirementSystem }
-            -- AI 层级原文：名词短语｜国家机关工作人员
-            | NOUN .conj
+            | NOUN .conj  -- AI 层级原文：名词短语｜国家机关工作人员
               | NOUN "国家机关" =>
                   model stateOrgan := oversight.criticizedOrgan =>
                     { explanation := "限定工作人员所在机关。" }
@@ -85,8 +74,7 @@ formalized_article article44
                     { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。" }
           | PART "的",
             { explanation := "退休制度覆盖前列两类人员。", value := .term implementRetirement.retirementSystem }
-        -- AI 层级原文：名词短语｜退休制度
-        | NOUN export_term retirementSystemTerm
+        | NOUN export_term retirementSystemTerm  -- AI 层级原文：名词短语｜退休制度
           | VERB "退休" =>
               model root_field retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
                 { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。" }
@@ -120,45 +108,33 @@ formalized_article article44
                 (implement.activeStatus (scope, actor, belongs, basis event system),
                  implemented event state system, retired event person retirement)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
-  | S protectRetiredLife source 44 "1"
-    -- AI 层级原文：名词短语｜退休人员的生活
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜退休人员的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜退休人员
-        | NOUN
+  | S protectRetiredLife source 44 "1"  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
+    | NOUN  -- AI 层级原文：名词短语｜退休人员的生活
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜退休人员的
+        | NOUN  -- AI 层级原文：名词短语｜退休人员
           | VERB "退休" =>
               model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
           | NOUN "人员" =>
               model retiredPerson : ObjectId := ⟨"cn.constitution.art44.retiredPerson"⟩ =>
                 { explanation := "第二句的受保护者。" }
-        | PART "的",
-          { explanation := "保障对象是退休人员的生活。", value := .term protectRetiredLife.retiredPerson }
+        | PART "的", { explanation := "保障对象是退休人员的生活。", value := .term protectRetiredLife.retiredPerson }
       | NOUN "生活" =>
           model livelihood : ObjectId := ⟨"cn.constitution.art44.livelihood"⟩ =>
             { explanation := "保障标的是退休人员生活，不在本条直接决定待遇数额。" }
-    -- AI 层级原文：动词短语｜受到国家和社会的保障
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜受到国家和社会的保障
       | AUX "受到" =>
           model receives : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
             PropertyAttribution.mk =>
             { explanation := "退休人员的生活是受保障对象；国家和社会是提供保障的两方。" }
-      -- AI 层级原文：名词短语·修饰｜国家和社会的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜国家和社会
-        | NOUN
-          | NOUN "国家" =>
-              model state := implementRetirement.state =>
-                { explanation := "保障的国家一方。" }
-          | CCONJ "和",
-            { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家和社会的
+        | NOUN  -- AI 层级原文：名词短语｜国家和社会
+          | NOUN "国家" => model state := implementRetirement.state => { explanation := "保障的国家一方。" }
+          | CCONJ "和", { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
           | NOUN "社会" .conj =>
               model society : ObjectId := ⟨"cn.constitution.art44.society"⟩ =>
                 { explanation := "社会一方与国家并列；未指定某个组织承担具体款项。" }
-        | PART "的",
-          { explanation := "两个主体共享保障这一中心词。", value := .term protectRetiredLife.support }
+        | PART "的", { explanation := "两个主体共享保障这一中心词。", value := .term protectRetiredLife.support }
       | NOUN "保障" =>
           model support : ObjectId := ⟨"cn.constitution.art44.supportForRetiredLife"⟩ =>
             { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }

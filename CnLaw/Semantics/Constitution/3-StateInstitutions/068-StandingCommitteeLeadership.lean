@@ -16,41 +16,32 @@ open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 formalized_article article68
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。
   | S leadership source 68 "1"
-    -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
-    | NOUN
+    -- AI 层级原文：句子｜全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。
+    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
       | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as employer =>
           { explanation := "沿用第五十七条的全国人大常委会。" }
-      | NOUN "委员长" =>
-          use_term offices.chairTerm as chair =>
-            { explanation := "沿用第六十五条的常委会职务。" }
-    -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议
+      | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
     | VERB collect acts
-      -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作
-      | VERB
+      -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议
+      | VERB  -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作
         | VERB "主持" =>
             model preside : ObjectId := ⟨"cn.constitution.art68.preside"⟩ =>
               { explanation := "职务行为的对象是常委会工作。" }
-        -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的工作
-        | NOUN
-          -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
-          | PROPN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的工作
+          | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-            | PART "的",
-                { explanation := "把工作归于全国人大常委会。", value := .term leadership.workOwner }
+            | PART "的", { explanation := "把工作归于全国人大常委会。", value := .term leadership.workOwner }
           | NOUN "工作" =>
               model work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩ =>
                 { explanation := "主持的对象是常委会工作。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜召集全国人民代表大会常务委员会会议
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜召集全国人民代表大会常务委员会会议
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art68.convene"⟩ =>
               { explanation := "与主持并列，共用委员长主语。" }
-        -- AI 层级原文：名词短语｜全国人民代表大会常务委员会会议
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会会议
           | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as meetingOwner =>
               { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "会议" =>
@@ -66,31 +57,20 @@ formalized_article article68
               (FactStatus.ofBool (mandates.contains (actor, action, owner, target))).and
                 (observed actor event action owner target)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜副委员长、秘书长协助委员长工作。
-  | S assistance source 68 "1"
-    -- AI 层级原文：名词短语｜副委员长、秘书长
-    | NOUN collect helpers
-      | NOUN "副委员长" =>
-          use_term offices.viceChairTerm as vice =>
-            { explanation := "沿用第六十五条的常委会职务。" }
-      | PUNCT "、",
-        { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
+  | S assistance source 68 "1"  -- AI 层级原文：句子｜副委员长、秘书长协助委员长工作。
+    | NOUN collect helpers  -- AI 层级原文：名词短语｜副委员长、秘书长
+      | NOUN "副委员长" => use_term offices.viceChairTerm as vice => { explanation := "沿用第六十五条的常委会职务。" }
+      | PUNCT "、", { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm as secretary =>
             { explanation := "沿用第六十五条的常委会职务。" }
-    -- AI 层级原文：动词短语｜协助委员长工作
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜协助委员长工作
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art68.assist"⟩ =>
             { explanation := "协助委员长履职，区别于主持或者召集。" }
-      -- AI 层级原文：动词短语｜委员长工作
-      | VERB .ccomp
-        | NOUN "委员长" =>
-            use_term offices.chairTerm as recipient =>
-              { explanation := "沿用第六十五条的常委会职务。" }
-        | VERB "工作" =>
-            model work := leadership.work =>
-              { explanation := "限定协助委员长工作的内容。" }
+      | VERB .ccomp  -- AI 层级原文：动词短语｜委员长工作
+        | NOUN "委员长" => use_term offices.chairTerm as recipient => { explanation := "沿用第六十五条的常委会职务。" }
+        | VERB "工作" => model work := leadership.work => { explanation := "限定协助委员长工作的内容。" }
       , { formalization := fun node =>
           model obligation :
             (NKind × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId × ObjectId) :=
@@ -104,27 +84,20 @@ formalized_article article68
                   recipient == obligation.2.2.2.2.1)).and
                 (observed body helper recipient event obligation.2.2.2.1 obligation.2.2.2.2.2)) => node }
     | PUNCT "。"
-  -- AI 层级原文：句子｜委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。
   | S chairsMeeting source 68 "2"
-    -- AI 层级原文：名词短语｜委员长、副委员长、秘书长
-    | NOUN collect members
-      | NOUN "委员长" =>
-          use_term offices.chairTerm as chair =>
-            { explanation := "沿用第六十五条的常委会职务。" }
-      | PUNCT "、",
-        { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
+    -- AI 层级原文：句子｜委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。
+    | NOUN collect members  -- AI 层级原文：名词短语｜委员长、副委员长、秘书长
+      | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
+      | PUNCT "、", { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "副委员长" .conj =>
           use_term offices.viceChairTerm as vice =>
             { explanation := "沿用第六十五条的常委会职务。" }
-      | PUNCT "、",
-        { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
+      | PUNCT "、", { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm as secretary =>
             { explanation := "沿用第六十五条的常委会职务。" }
-    -- AI 层级原文：动词短语｜组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作
-    | VERB
-      -- AI 层级原文：动词短语｜组成委员长会议
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作
+      | VERB  -- AI 层级原文：动词短语｜组成委员长会议
         | VERB "组成" =>
             model compose : ObjectId := ⟨"cn.constitution.art68.compose"⟩ =>
               { explanation := "把所列职务编入委员长会议。" }
@@ -132,30 +105,23 @@ formalized_article article68
             model body : OrgType := ⟨"prc.npcsc.chair_meeting"⟩ =>
               { explanation := "表示委员长会议这一组织类别。" }
       | PUNCT "，"
-      -- AI 层级原文：动词短语｜处理全国人民代表大会常务委员会的重要日常工作
-      | VERB .conj
+      | VERB .conj  -- AI 层级原文：动词短语｜处理全国人民代表大会常务委员会的重要日常工作
         | VERB "处理" =>
             model handle : ObjectId := ⟨"cn.constitution.art68.handle"⟩ =>
               { explanation := "后分句以所组成的委员长会议为处理事务的机关。" }
-        -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的重要日常工作
-        | NOUN
-          -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
-          | PROPN .adjunction
+        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的重要日常工作
+          | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-            | PART "的",
-                { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
-          -- AI 层级原文：名词短语｜重要日常工作
-          | NOUN
+            | PART "的", { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
+          | NOUN  -- AI 层级原文：名词短语｜重要日常工作
             | ADJ "重要" .amod =>
                 model importance : ObjectId := ⟨"cn.constitution.art68.important"⟩ =>
                   { explanation := "重要性须针对同一事务判断。" }
             | ADJ "日常" .amod =>
                 model routine : ObjectId := ⟨"cn.constitution.art68.routine"⟩ =>
                   { explanation := "须属于日常工作。" }
-            | NOUN "工作" =>
-                model work := leadership.work =>
-                  { explanation := "与第一款常委会工作的对象一致。" }
+            | NOUN "工作" => model work := leadership.work => { explanation := "与第一款常委会工作的对象一致。" }
       , { formalization := fun node =>
           model root_field composition := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
           model root_field jurisdiction : (OrgType × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=

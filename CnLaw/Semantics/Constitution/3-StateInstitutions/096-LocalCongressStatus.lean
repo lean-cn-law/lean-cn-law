@@ -14,31 +14,23 @@ formalized_article article96
   retained_from .enacted1982
   source 96
   where
-  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
-  | S localStatus source "1"
+  | S localStatus source "1"  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
     | NOUN "地方各级人民代表大会" =>
         use_term powerOrgans.localCongressTerm =>
           model body := ordinaryLocal.congress =>
             { explanation := "地方各级人大，不含全国人大或同级政府。" }
-    -- AI 层级原文：动词短语｜是地方国家权力机关
-    | VERB
-      | VERB "是" =>
-          model classification : NKind := .definition =>
-            { explanation := "确认机关地位，未列举具体职权。" }
-      -- AI 层级原文：名词短语｜地方国家权力机关
-      | NOUN
+    | VERB  -- AI 层级原文：动词短语｜是地方国家权力机关
+      | VERB "是" => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
+      | NOUN  -- AI 层级原文：名词短语｜地方国家权力机关
         | NOUN "地方" .nmod =>
             use_term powerOrgans.localLevelTerm as level =>
               { explanation := "限定国家权力机关为地方层次，不能推得全国最高地位。" }
-        -- AI 层级原文：名词短语｜国家权力机关
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜国家权力机关
           | NOUN "国家权力" =>
               use_term powerOrgans.statePowerTerm =>
                 model power := powerOrgans.statePower =>
                   { explanation := "与第二条同指国家权力。" }
-          | NOUN "机关" =>
-              model kind := powerOrgans.organKind =>
-                { explanation := "承接第二条的行权机关类别。" }
+          | NOUN "机关" => model kind := powerOrgans.organKind => { explanation := "承接第二条的行权机关类别。" }
       , { formalization := fun node =>
           model status :=
             (localStatus.classification, localStatus.body, localStatus.level, localStatus.power, localStatus.kind) =>
@@ -49,26 +41,21 @@ formalized_article article96
                 (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)]) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜县级以上的地方各级人民代表大会设立常务委员会。
-  | S localStanding source "2"
-    -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜县级以上的
-      | NOUN .adjunction
+  | S localStanding source "2"  -- AI 层级原文：句子｜县级以上的地方各级人民代表大会设立常务委员会。
+    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" export_term countyRankTerm =>
             model threshold : ObjectId := ⟨"cn.rank.local.county"⟩ =>
               { explanation := "层级标准，不等同于县这一行政区划类别。" }
         | ADP "以上" =>
             model inclusive : ObjectId := ⟨"relation.rank.atLeast"⟩ =>
               { explanation := "包含本级。具体单位是否达到该级要有依据。" }
-        | PART "的",
-            { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
+        | PART "的", { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm =>
             model body := localStatus.body =>
               { explanation := "受县级以上限定的地方人大。" }
-    -- AI 层级原文：动词短语｜设立常务委员会
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜设立常务委员会
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>
             { explanation := "设立规则不证明某地已经设立。" }

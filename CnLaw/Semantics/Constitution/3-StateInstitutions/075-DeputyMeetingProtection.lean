@@ -21,57 +21,40 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 formalized_article article75
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。
   | S proceedings source 75 "1"
-    -- AI 层级原文：名词短语｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决
-    | NOUN
-      -- AI 层级原文：名词短语｜全国人民代表大会代表
-      | NOUN
+    -- AI 层级原文：句子｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。
+    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决
+      | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as holderCongress =>
             { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm as holderDeputy =>
               { explanation := "沿用第五十九条的全国人大代表。" }
-      -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
-      | NOUN
-        -- AI 层级原文：介词短语·修饰｜在全国人民代表大会各种会议上的
-        | ADP .adjunction
-          | ADP "在",
-              { explanation := "限定后面两类受保障行为的地点和场合。", value := .term proceedings.meeting }
-          -- AI 层级原文：名词短语｜全国人民代表大会各种会议
-          | NOUN
+      | NOUN  -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
+        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会各种会议上的
+          | ADP "在", { explanation := "限定后面两类受保障行为的地点和场合。", value := .term proceedings.meeting }
+          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会各种会议
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as meetingBody =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | DET "各种" =>
                 model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖全国人大的各类会议。" }
-            | NOUN "会议" =>
-                use_term annual.meetingTerm as meeting =>
-                  { explanation := "对应本案发生的全国人大会议。" }
-          | ADP "上",
-              { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
-          | PART "的",
-              { explanation := "修饰发言和表决。", value := .term proceedings.meeting }
-        -- AI 层级原文：动词短语｜发言和表决
-        | VERB collect conduct
+            | NOUN "会议" => use_term annual.meetingTerm as meeting => { explanation := "对应本案发生的全国人大会议。" }
+          | ADP "上", { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
+          | PART "的", { explanation := "修饰发言和表决。", value := .term proceedings.meeting }
+        | VERB collect conduct  -- AI 层级原文：动词短语｜发言和表决
           | VERB "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。" }
-          | CCONJ "和",
-            { explanation := "并列发言和表决。", value := .term proceedings.conduct }
+          | CCONJ "和", { explanation := "并列发言和表决。", value := .term proceedings.conduct }
           | VERB "表决" =>
               model vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
                 { explanation := "会议表决属于列明保障行为。" }
     | PUNCT "，"
-    -- AI 层级原文：动词短语｜不受法律追究
-    | VERB
-      | ADV "不" =>
-          model exemptionKind : NKind := .exemption =>
-            { explanation := "本条效果是免于法律追究。" }
-      | VERB "受",
-          { explanation := "法律追究由该项保障排除。", value := .term proceedings.exemptionKind }
-      -- AI 层级原文：动词短语｜法律追究
-      | VERB
+    | VERB  -- AI 层级原文：动词短语｜不受法律追究
+      | ADV "不" => model exemptionKind : NKind := .exemption => { explanation := "本条效果是免于法律追究。" }
+      | VERB "受", { explanation := "法律追究由该项保障排除。", value := .term proceedings.exemptionKind }
+      | VERB  -- AI 层级原文：动词短语｜法律追究
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as legalBasis =>
               { explanation := "沿用第五条的法律类别。" }

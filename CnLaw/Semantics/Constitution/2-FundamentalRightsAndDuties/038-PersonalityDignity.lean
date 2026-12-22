@@ -20,14 +20,10 @@ open CnLaw.Semantics.Constitution.CitizenshipAndRights
 formalized_article article38
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
-  | S dignityInviolable source 38 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
-    | NOUN
-      -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-      | NOUN .adjunction
-        -- AI 层级原文：名词短语｜中华人民共和国公民
-        | NOUN
+  | S dignityInviolable source 38 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
+      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model country := defineCitizenship.citizenshipState =>
@@ -38,10 +34,8 @@ formalized_article article38
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
-        | PART "的",
-          { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
-      -- AI 层级原文：名词短语｜人格尊严
-      | NOUN export_term personalityDignityTerm
+        | PART "的", { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
+      | NOUN export_term personalityDignityTerm  -- AI 层级原文：名词短语｜人格尊严
         | NOUN "人格" =>
             model personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
               { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。" }
@@ -51,12 +45,9 @@ formalized_article article38
         , { formalization := fun node =>
               model root_field dignityScope : (PropertyAttribution ObjectId ObjectId) :=
                 ⟨dignityInviolable.dignity, dignityInviolable.personality⟩ => node }
-    -- AI 层级原文：动词短语｜不受侵犯
-    | VERB
-      | ADV "不",
-        { explanation := "否定侵犯，确认权利。", value := .term dignityInviolable.rightModality }
-      | AUX "受",
-        { explanation := "人格尊严是受保护的对象。", value := .term dignityInviolable.dignity }
+    | VERB  -- AI 层级原文：动词短语｜不受侵犯
+      | ADV "不", { explanation := "否定侵犯，确认权利。", value := .term dignityInviolable.rightModality }
+      | AUX "受", { explanation := "人格尊严是受保护的对象。", value := .term dignityInviolable.dignity }
       | VERB "侵犯" =>
           model rightModality : NKind := .right =>
             { explanation := "「不受侵犯」确认受保护的权利，不预判个案。" }
@@ -82,27 +73,22 @@ formalized_article article38
                 evidence instant event target dignityScope.subject dignityScope.property) => node }
     | PUNCT "。"
 
-  -- AI 层级原文：句子｜禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。
-  | S prohibitedDignityActs source 38 "1"
+  | S prohibitedDignityActs source 38 "1"  -- AI 层级原文：句子｜禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。
     | VERB "禁止" =>
         model banModality : NKind := .prohibition =>
           { explanation := "禁止下列行为，不从本句推出具体处罚。" }
-    -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
-    | VERB
-      -- AI 层级原文：介词短语·修饰｜用任何方法
-      | ADP .adjunction
+    | VERB  -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜用任何方法
         | ADP "用"
           , { explanation := "引出施行方式。", value := .term prohibitedDignityActs.means }
-        -- AI 层级原文：名词短语｜任何方法
-        | NOUN
+        | NOUN  -- AI 层级原文：名词短语｜任何方法
           | DET "任何" =>
               model root_field allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。" }
           | NOUN "方法" =>
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
                 { explanation := "三项行为共同的手段维度，不是第四种行为。" }
-      -- AI 层级原文：介词短语·修饰｜对公民
-      | ADP .adjunction
+      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对公民
         | ADP "对"
           , { explanation := "引出行为对象。", value := .term prohibitedDignityActs.targetCitizenship }
         | NOUN "公民" =>
@@ -115,8 +101,7 @@ formalized_article article38
           model directedConduct : (FactStatus → FactStatus → FactStatus) :=
             (fun target acted => target.and acted) =>
             { explanation := "三种行为均须针对同一公民，不另设第四种行为。" }
-      -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
-      | NOUN collect acts
+      | NOUN collect acts  -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。" }

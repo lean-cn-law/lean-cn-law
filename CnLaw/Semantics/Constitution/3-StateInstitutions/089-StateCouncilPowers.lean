@@ -25,267 +25,207 @@ formalized_article article89
   source 89
   where
   | S powers source "1"
+    -- AI 层级原文：句子｜国务院行使下列职权：（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政和监察等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）决定省、自治区、直辖市的范围内部分地区的戒严；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
     | PROPN "国务院" =>
         use_term identity.cabinetTerm =>
           model cabinet : CnLaw.Objects.ObjectRef := (.organization identity.cabinet) =>
             { explanation := "各项职权属于国务院。" }
-    -- AI 层级原文：动词短语｜行使下列职权：（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
     | VERB
+      -- AI 层级原文：动词短语｜行使下列职权：（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政和监察等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）决定省、自治区、直辖市的范围内部分地区的戒严；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm as exercise =>
             { explanation := "统领各子项的职权。" }
-      -- AI 层级原文：名词短语｜下列职权
-      | NOUN
-        -- AI 层级原文：DET·修饰｜下列
-        | DET .adjunction
-          | DET "下列",
-            { explanation := "下位项依此列举。" }
-        | NOUN "职权" =>
-            model modality : NKind := .power =>
-              { explanation := "限于职权登记。" }
+      | NOUN  -- AI 层级原文：名词短语｜下列职权
+        | DET .adjunction  -- AI 层级原文：DET·修饰｜下列
+          | DET "下列", { explanation := "下位项依此列举。" }
+        | NOUN "职权" => model modality : NKind := .power => { explanation := "限于职权登记。" }
       | PUNCT "："
-      -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
       | VERB collect items : (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectId ⊕ OrgType ⊕ ObjectRef) (ClauseKey `delegation))
-        -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；
+        -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政和监察等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）决定省、自治区、直辖市的范围内部分地区的戒严；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
         | VERB source 89 "1[1].1"
+          -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；
           | PUNCT "（一）"
-          -- AI 层级原文：介词短语·修饰｜根据宪法和法律
-          | ADP .adjunction
-            | ADP "根据",
-              { explanation := "引出并列制定依据。" }
-            -- AI 层级原文：名词短语｜宪法和法律
-            | NOUN
+          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据宪法和法律
+            | ADP "根据", { explanation := "引出并列制定依据。" }
+            | NOUN  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as constitution2 =>
                     { explanation := "引用同一法律概念。" }
-              | CCONJ "和",
-                { explanation := "宪法和法律都是依据。" }
+              | CCONJ "和", { explanation := "宪法和法律都是依据。" }
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm as statute4 =>
                     { explanation := "引用同一法律概念。" }
             , { description := "宪法和法律共同约束本项三类行为。", adjunctDistribution := .distributive }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜规定行政措施
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜规定行政措施
             | VERB "规定" =>
                 model prescribeBinding5 : (ClauseKey `action) := ⟨⟨"cn.action.prescribe"⟩⟩ =>
                   { explanation := "本分句的行为为规定。" }
-            -- AI 层级原文：名词短语｜行政措施
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜行政措施
               | NOUN "行政措施" =>
                   model administrativeMeasureBinding6 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeMeasure"⟩⟩ =>
                     { explanation := "此处限定本分句的行政措施。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜制定行政法规
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜制定行政法规
             | VERB "制定" =>
                 model enactBinding7 : (ClauseKey `action) := ⟨⟨"cn.action.enact"⟩⟩ =>
                   { explanation := "本分句的行为为制定。" }
-            -- AI 层级原文：名词短语｜行政法规
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜行政法规
               | NOUN "行政法规" =>
                   model administrativeRegulationBinding8 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeRegulation"⟩⟩ =>
                     { explanation := "此处限定本分句的行政法规。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜发布决定和命令
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜发布决定和命令
             | VERB "发布" =>
                 model issueBinding9 : (ClauseKey `action) := ⟨⟨"cn.action.issue"⟩⟩ =>
                   { explanation := "本分句的行为为发布。" }
-            -- AI 层级原文：名词短语｜决定和命令
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜决定和命令
               | NOUN "决定" =>
                   model decisionBinding10 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
                     { explanation := "此处限定本分句的决定。" }
-              | CCONJ "和",
-                { explanation := "两种同级文书。" }
+              | CCONJ "和", { explanation := "两种同级文书。" }
               | NOUN "命令" .conj =>
                   model orderBinding12 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
                     { explanation := "此处限定本分句的命令。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；
         | VERB source 89 "1[1].2"
+          -- AI 层级原文：动词短语｜（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；
           | PUNCT "（二）"
-          -- AI 层级原文：动词短语｜向全国人民代表大会或者全国人民代表大会常务委员会提出议案
-          | VERB
-            -- AI 层级原文：介词短语·修饰｜向全国人民代表大会或者全国人民代表大会常务委员会
-            | ADP .adjunction
-              | ADP "向",
-                { explanation := "引出可接收议案的两个机关。" }
-              -- AI 层级原文：名词短语｜全国人民代表大会或者全国人民代表大会常务委员会
-              | NOUN
+          | VERB  -- AI 层级原文：动词短语｜向全国人民代表大会或者全国人民代表大会常务委员会提出议案
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜向全国人民代表大会或者全国人民代表大会常务委员会
+              | ADP "向", { explanation := "引出可接收议案的两个机关。" }
+              | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会或者全国人民代表大会常务委员会
                 | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc14 =>
                     { explanation := "引用同一法律概念。" }
-                | CCONJ "或者",
-                  { explanation := "两机关分别可以为议案相对方。" }
+                | CCONJ "或者", { explanation := "两机关分别可以为议案相对方。" }
                 | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc16 =>
                     { explanation := "引用同一法律概念。" }
             | VERB "提出" =>
                 model submitBinding17 : (ClauseKey `action) := ⟨⟨"cn.action.submit"⟩⟩ =>
                   { explanation := "本分句的行为为提出。" }
-            -- AI 层级原文：名词短语｜议案
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜议案
               | NOUN "议案" =>
                   model billBinding18 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.bill"⟩⟩ =>
                     { explanation := "此处限定本分句的议案。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；
         | VERB source 89 "1[1].3"
+          -- AI 层级原文：动词短语｜（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；
           | PUNCT "（三）"
-          -- AI 层级原文：动词短语｜规定各部和各委员会的任务和职责
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜规定各部和各委员会的任务和职责
             | VERB "规定" =>
                 model prescribeBinding19 : (ClauseKey `action) := ⟨⟨"cn.action.prescribe"⟩⟩ =>
                   { explanation := "本分句的行为为规定。" }
-            -- AI 层级原文：名词短语｜各部和各委员会的任务和职责
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜各部和各委员会的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜各部和各委员会
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜各部和各委员会的任务和职责
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各部和各委员会的
+                | NOUN  -- AI 层级原文：名词短语｜各部和各委员会
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry20 =>
                         { explanation := "引用同一法律概念。" }
-                  | CCONJ "和",
-                    { explanation := "两类部委共同受本分句限定。" }
+                  | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm as commission22 =>
                         { explanation := "引用同一法律概念。" }
-                | PART "的",
-                  { explanation := "scope" }
-              -- AI 层级原文：名词短语｜任务和职责
-              | NOUN
+                | PART "的", { explanation := "scope" }
+              | NOUN  -- AI 层级原文：名词短语｜任务和职责
                 | NOUN "任务" =>
                     model taskBinding24 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.task"⟩⟩ =>
                       { explanation := "此处限定本分句的任务。" }
-                | CCONJ "和",
-                  { explanation := "任务和职责都由前置部委限定。" }
+                | CCONJ "和", { explanation := "任务和职责都由前置部委限定。" }
                 | NOUN "职责" .conj =>
                     model dutyBinding26 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.duty"⟩⟩ =>
                       { explanation := "此处限定本分句的职责。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜统一领导各部和各委员会的工作
-          | VERB .conj
-            -- AI 层级原文：动词短语｜统一领导
-            | VERB
+          | VERB .conj  -- AI 层级原文：动词短语｜统一领导各部和各委员会的工作
+            | VERB  -- AI 层级原文：动词短语｜统一领导
               | ADV "统一" =>
                   model unifiedBinding27 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.unified"⟩⟩ =>
                     { explanation := "此处限定本分句的统一。" }
               | VERB "领导" =>
                   model leadBinding28 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-            -- AI 层级原文：名词短语｜各部和各委员会的工作
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜各部和各委员会的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜各部和各委员会
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜各部和各委员会的工作
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各部和各委员会的
+                | NOUN  -- AI 层级原文：名词短语｜各部和各委员会
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry29 =>
                         { explanation := "引用同一法律概念。" }
-                  | CCONJ "和",
-                    { explanation := "两类部委共同受本分句限定。" }
+                  | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm as commission31 =>
                         { explanation := "引用同一法律概念。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding33 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "，"
-          | CCONJ "并且" [],
-            { explanation := "后句另指部委范围以外的全国性行政工作。" }
-          -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
-          | VERB .conj
+          | CCONJ "并且" [], { explanation := "后句另指部委范围以外的全国性行政工作。" }
+          | VERB .conj  -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
             | VERB "领导" =>
                 model leadBinding35 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                   { explanation := "本分句的行为为领导。" }
-            -- AI 层级原文：名词短语｜不属于各部和各委员会的全国性的行政工作
-            | NOUN
-              -- AI 层级原文：动词短语·修饰｜不属于各部和各委员会的
-              | VERB .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜不属于各部和各委员会的全国性的行政工作
+              | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜不属于各部和各委员会的
                 | VERB "不属于" =>
                     model notWithinBinding36 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.notWithin"⟩⟩ =>
                       { explanation := "此处限定本分句的不属于。" }
-                -- AI 层级原文：名词短语｜各部和各委员会
-                | NOUN
+                | NOUN  -- AI 层级原文：名词短语｜各部和各委员会
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry37 =>
                         { explanation := "引用同一法律概念。" }
-                  | CCONJ "和",
-                    { explanation := "两类部委共同受本分句限定。" }
+                  | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm as commission39 =>
                         { explanation := "引用同一法律概念。" }
-                | PART "的",
-                  { explanation := "排除已属于各部委的工作。" }
-              -- AI 层级原文：形容词短语·修饰｜全国性的
-              | ADJ .adjunction
+                | PART "的", { explanation := "排除已属于各部委的工作。" }
+              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜全国性的
                 | ADJ "全国性" =>
                     model nationalScopeBinding41 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalScope"⟩⟩ =>
                       { explanation := "此处限定本分句的全国性。" }
-                | PART "的",
-                  { explanation := "限于全国性的工作。" }
+                | PART "的", { explanation := "限于全国性的工作。" }
               | NOUN "行政工作" =>
                   model administrativeWorkBinding43 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeWork"⟩⟩ =>
                     { explanation := "此处限定本分句的行政工作。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；
         | VERB source 89 "1[1].4"
+          -- AI 层级原文：动词短语｜（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；
           | PUNCT "（四）"
-          -- AI 层级原文：动词短语｜统一领导全国地方各级国家行政机关的工作
-          | VERB
-            -- AI 层级原文：动词短语｜统一领导
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜统一领导全国地方各级国家行政机关的工作
+            | VERB  -- AI 层级原文：动词短语｜统一领导
               | ADV "统一" =>
                   model unifiedBinding44 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.unified"⟩⟩ =>
                     { explanation := "此处限定本分句的统一。" }
               | VERB "领导" =>
                   model leadBinding45 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-            -- AI 层级原文：名词短语｜全国地方各级国家行政机关的工作
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜全国地方各级国家行政机关的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜全国地方各级国家行政机关
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜全国地方各级国家行政机关的工作
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国地方各级国家行政机关的
+                | NOUN  -- AI 层级原文：名词短语｜全国地方各级国家行政机关
                   | DET "全国地方各级" =>
                       model allLocalLevelsBinding46 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.allLocalLevels"⟩⟩ =>
                         { explanation := "此处限定本分句的全国地方各级。" }
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding47 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩ =>
                         { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding49 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分
             | VERB "规定" =>
                 model prescribeBinding50 : (ClauseKey `action) := ⟨⟨"cn.action.prescribe"⟩⟩ =>
                   { explanation := "本分句的行为为规定。" }
-            -- AI 层级原文：名词短语｜中央和省、自治区、直辖市的国家行政机关的职权的具体划分
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的国家行政机关的职权的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜中央和省、自治区、直辖市的国家行政机关的职权
-                | NOUN
-                  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的国家行政机关的
-                  | NOUN .adjunction
-                    -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的
-                    | NOUN .adjunction
-                      -- AI 层级原文：名词短语｜中央和省、自治区、直辖市
-                      | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜中央和省、自治区、直辖市的国家行政机关的职权的具体划分
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的国家行政机关的职权的
+                | NOUN  -- AI 层级原文：名词短语｜中央和省、自治区、直辖市的国家行政机关的职权
+                  | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的国家行政机关的
+                    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的
+                      | NOUN  -- AI 层级原文：名词短语｜中央和省、自治区、直辖市
                         | NOUN "中央" =>
                             model centralBinding51 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.central"⟩⟩ =>
                               { explanation := "此处限定本分句的中央。" }
-                        | CCONJ "和",
-                          { explanation := "中央与后列地方层级构成划分两侧。" }
-                        -- AI 层级原文：名词短语｜省、自治区、直辖市
-                        | NOUN .conj
+                        | CCONJ "和", { explanation := "中央与后列地方层级构成划分两侧。" }
+                        | NOUN .conj  -- AI 层级原文：名词短语｜省、自治区、直辖市
                           | NOUN "省" =>
                               model provinceBinding53 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.province"⟩⟩ =>
                                 { explanation := "此处限定本分句的省。" }
@@ -297,18 +237,15 @@ formalized_article article89
                           | NOUN "直辖市" =>
                               model municipalityBinding55 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                                 { explanation := "此处限定本分句的直辖市。" }
-                      | PART "的",
-                        { explanation := "scope" }
+                      | PART "的", { explanation := "scope" }
                     | NOUN "国家行政机关" =>
                         model stateAdministrativeOrganBinding57 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateAdministrativeOrgan"⟩⟩ =>
                           { explanation := "此处限定本分句的国家行政机关。" }
-                    | PART "的",
-                      { explanation := "职权归属这些国家行政机关。" }
+                    | PART "的", { explanation := "职权归属这些国家行政机关。" }
                   | NOUN "职权" =>
                       model competenceBinding59 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.competence"⟩⟩ =>
                         { explanation := "此处限定本分句的职权。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
               | ADJ "具体" =>
                   model specificBinding61 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.specific"⟩⟩ =>
                     { explanation := "此处限定本分句的具体。" }
@@ -316,68 +253,52 @@ formalized_article article89
                   model allocationBinding62 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.allocation"⟩⟩ =>
                     { explanation := "此处限定本分句的划分。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（五）编制和执行国民经济和社会发展计划和国家预算；
-        | VERB source 89 "1[1].5"
+        | VERB source 89 "1[1].5"  -- AI 层级原文：动词短语｜（五）编制和执行国民经济和社会发展计划和国家预算；
           | PUNCT "（五）"
-          -- AI 层级原文：动词短语｜编制和执行国民经济和社会发展计划和国家预算
-          | VERB
-            -- AI 层级原文：动词短语｜编制和执行
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜编制和执行国民经济和社会发展计划和国家预算
+            | VERB  -- AI 层级原文：动词短语｜编制和执行
               | VERB "编制" =>
                   model prepareBinding63 : (ClauseKey `action) := ⟨⟨"cn.action.prepare"⟩⟩ =>
                     { explanation := "本分句的行为为编制。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "执行" .conj =>
                   model implementBinding65 : (ClauseKey `action) := ⟨⟨"cn.action.implement"⟩⟩ =>
                     { explanation := "本分句的行为为执行。" }
-            -- AI 层级原文：名词短语｜国民经济和社会发展计划和国家预算
-            | NOUN
-              -- AI 层级原文：名词短语｜国民经济和社会发展计划
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜国民经济和社会
-                | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划和国家预算
+              | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国民经济和社会
                   | NOUN "国民经济" =>
                       model nationalEconomyBinding66 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalEconomy"⟩⟩ =>
                         { explanation := "此处限定本分句的国民经济。" }
-                  | CCONJ "和",
-                    { explanation := "共同修饰发展计划。" }
+                  | CCONJ "和", { explanation := "共同修饰发展计划。" }
                   | NOUN "社会" .conj =>
                       model societyBinding68 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.society"⟩⟩ =>
                         { explanation := "此处限定本分句的社会。" }
                 | NOUN "发展计划" =>
                     model developmentPlanBinding69 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.developmentPlan"⟩⟩ =>
                       { explanation := "此处限定本分句的发展计划。" }
-              | CCONJ "和",
-                { explanation := "计划与国家预算同为编制和执行的对象。" }
+              | CCONJ "和", { explanation := "计划与国家预算同为编制和执行的对象。" }
               | NOUN "国家预算" .conj =>
                   model stateBudgetBinding71 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateBudget"⟩⟩ =>
                     { explanation := "此处限定本分句的国家预算。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（六）领导和管理经济工作和城乡建设；
-        | VERB source 89 "1[1].6"
+        | VERB source 89 "1[1].6"  -- AI 层级原文：动词短语｜（六）领导和管理经济工作和城乡建设；
           | PUNCT "（六）"
-          -- AI 层级原文：动词短语｜领导和管理经济工作和城乡建设
-          | VERB
-            -- AI 层级原文：动词短语｜领导和管理
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜领导和管理经济工作和城乡建设
+            | VERB  -- AI 层级原文：动词短语｜领导和管理
               | VERB "领导" =>
                   model leadBinding72 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding74 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                     { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜经济工作和城乡建设
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜经济工作和城乡建设
               | NOUN "经济工作" =>
                   model economicWorkBinding75 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.economicWork"⟩⟩ =>
                     { explanation := "此处限定本分句的经济工作。" }
-              | CCONJ "和",
-                { explanation := "连接经济工作和建设领域。" }
-              -- AI 层级原文：名词短语｜城乡建设
-              | NOUN .conj
+              | CCONJ "和", { explanation := "连接经济工作和建设领域。" }
+              | NOUN .conj  -- AI 层级原文：名词短语｜城乡建设
                 | NOUN "城乡建设" =>
                     model urbanRuralDevelopmentBinding77 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.urbanRuralDevelopment"⟩⟩ =>
                       { explanation := "此处限定本分句的城乡建设。" }
@@ -386,25 +307,20 @@ formalized_article article89
                     model ecologicalCivilizationBinding78 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ecologicalCivilization"⟩⟩ =>
                       { explanation := "此处限定本分句的生态文明建设。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；
         | VERB source 89 "1[1].7"
+          -- AI 层级原文：动词短语｜（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；
           | PUNCT "（七）"
-          -- AI 层级原文：动词短语｜领导和管理教育、科学、文化、卫生、体育和计划生育工作
-          | VERB
-            -- AI 层级原文：动词短语｜领导和管理
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜领导和管理教育、科学、文化、卫生、体育和计划生育工作
+            | VERB  -- AI 层级原文：动词短语｜领导和管理
               | VERB "领导" =>
                   model leadBinding79 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding81 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                     { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜教育、科学、文化、卫生、体育和计划生育工作
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜教育、科学、文化、卫生、体育和计划生育
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜教育、科学、文化、卫生、体育和计划生育工作
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜教育、科学、文化、卫生、体育和计划生育
                 | NOUN "教育" =>
                     model educationBinding82 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.education"⟩⟩ =>
                       { explanation := "此处限定本分句的教育。" }
@@ -424,8 +340,7 @@ formalized_article article89
                 | NOUN "体育" .conj =>
                     model sportsBinding86 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sports"⟩⟩ =>
                       { explanation := "此处限定本分句的体育。" }
-                | CCONJ "和",
-                  { explanation := "六个领域共同限定工作。" }
+                | CCONJ "和", { explanation := "六个领域共同限定工作。" }
                 | NOUN "计划生育" .conj =>
                     model familyPlanningBinding88 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.familyPlanning"⟩⟩ =>
                       { explanation := "此处限定本分句的计划生育。" }
@@ -433,27 +348,20 @@ formalized_article article89
                   model workBinding89 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（八）领导和管理民政、公安、司法行政等工作；
-        | VERB source 89 "1[1].8"
+        | VERB source 89 "1[1].8"  -- AI 层级原文：动词短语｜（八）领导和管理民政、公安、司法行政和监察等工作；
           | PUNCT "（八）"
-          -- AI 层级原文：动词短语｜领导和管理民政、公安、司法行政等工作
-          | VERB
-            -- AI 层级原文：动词短语｜领导和管理
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜领导和管理民政、公安、司法行政和监察等工作
+            | VERB  -- AI 层级原文：动词短语｜领导和管理
               | VERB "领导" =>
                   model leadBinding90 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding92 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                     { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜民政、公安、司法行政等工作
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜民政、公安、司法行政等
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜民政、公安、司法行政
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜民政、公安、司法行政和监察等工作
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜民政、公安、司法行政和监察等
+                | NOUN  -- AI 层级原文：名词短语｜民政、公安、司法行政和监察
                   | NOUN "民政" =>
                       model civilAffairsBinding93 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.civilAffairs"⟩⟩ =>
                         { explanation := "此处限定本分句的民政。" }
@@ -465,8 +373,7 @@ formalized_article article89
                   | NOUN "司法行政" .conj =>
                       model judicialAdministrationBinding95 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.judicialAdministration"⟩⟩ =>
                         { explanation := "此处限定本分句的司法行政。" }
-                  | CCONJ "和" [] through .amended2004,
-                    { explanation := "连接旧版工作范围的并列末项「监察」。" }
+                  | CCONJ "和" [] through .amended2004, { explanation := "连接旧版工作范围的并列末项「监察」。" }
                   | NOUN "监察" .conj through .amended2004 =>
                       model historicalAdministrativeSupervisionBinding97 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.historicalAdministrativeSupervision"⟩⟩ =>
                         { explanation := "此处限定本分句的监察。" }
@@ -477,214 +384,164 @@ formalized_article article89
                   model workBinding99 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（九）管理对外事务，同外国缔结条约和协定；
-        | VERB source 89 "1[1].9"
+        | VERB source 89 "1[1].9"  -- AI 层级原文：动词短语｜（九）管理对外事务，同外国缔结条约和协定；
           | PUNCT "（九）"
-          -- AI 层级原文：动词短语｜管理对外事务
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜管理对外事务
             | VERB "管理" =>
                 model manageBinding100 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                   { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜对外事务
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜对外事务
               | NOUN "对外事务" =>
                   model foreignAffairsBinding101 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignAffairs"⟩⟩ =>
                     { explanation := "此处限定本分句的对外事务。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜同外国缔结条约和协定
-          | VERB .conj
-            -- AI 层级原文：介词短语·修饰｜同外国
-            | ADP .adjunction
-              | ADP "同",
-                { explanation := "条约和协定的相对方。" }
+          | VERB .conj  -- AI 层级原文：动词短语｜同外国缔结条约和协定
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同外国
+              | ADP "同", { explanation := "条约和协定的相对方。" }
               | NOUN "外国" =>
                   model foreignStateBinding103 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignState"⟩⟩ =>
                     { explanation := "此处限定本分句的外国。" }
             | VERB "缔结" =>
                 model concludeBinding104 : (ClauseKey `action) := ⟨⟨"cn.action.conclude"⟩⟩ =>
                   { explanation := "本分句的行为为缔结。" }
-            -- AI 层级原文：名词短语｜条约和协定
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜条约和协定
               | NOUN "条约" =>
                   model treatyBinding105 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.treaty"⟩⟩ =>
                     { explanation := "此处限定本分句的条约。" }
-              | CCONJ "和",
-                { explanation := "两种可缔结的文书。" }
+              | CCONJ "和", { explanation := "两种可缔结的文书。" }
               | NOUN "协定" .conj =>
                   model agreementBinding107 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.agreement"⟩⟩ =>
                     { explanation := "此处限定本分句的协定。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十）领导和管理国防建设事业；
-        | VERB source 89 "1[1].10"
+        | VERB source 89 "1[1].10"  -- AI 层级原文：动词短语｜（十）领导和管理国防建设事业；
           | PUNCT "（十）"
-          -- AI 层级原文：动词短语｜领导和管理国防建设事业
-          | VERB
-            -- AI 层级原文：动词短语｜领导和管理
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜领导和管理国防建设事业
+            | VERB  -- AI 层级原文：动词短语｜领导和管理
               | VERB "领导" =>
                   model leadBinding108 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding110 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                     { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜国防建设事业
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜国防建设事业
               | NOUN "国防建设事业" =>
                   model defenseDevelopmentBinding111 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.defenseDevelopment"⟩⟩ =>
                     { explanation := "此处限定本分句的国防建设事业。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；
         | VERB source 89 "1[1].11"
+          -- AI 层级原文：动词短语｜（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；
           | PUNCT "（十一）"
-          -- AI 层级原文：动词短语｜领导和管理民族事务
-          | VERB
-            -- AI 层级原文：动词短语｜领导和管理
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜领导和管理民族事务
+            | VERB  -- AI 层级原文：动词短语｜领导和管理
               | VERB "领导" =>
                   model leadBinding112 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和",
-                { explanation := "两种行动共用后置对象。" }
+              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding114 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
                     { explanation := "本分句的行为为管理。" }
-            -- AI 层级原文：名词短语｜民族事务
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜民族事务
               | NOUN "民族事务" =>
                   model ethnicAffairsBinding115 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ethnicAffairs"⟩⟩ =>
                     { explanation := "此处限定本分句的民族事务。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜保障少数民族的平等权利和民族自治地方的自治权利
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜保障少数民族的平等权利和民族自治地方的自治权利
             | VERB "保障" =>
                 model safeguardBinding116 : (ClauseKey `action) := ⟨⟨"cn.action.safeguard"⟩⟩ =>
                   { explanation := "本分句的行为为保障。" }
-            -- AI 层级原文：名词短语｜少数民族的平等权利和民族自治地方的自治权利
-            | NOUN
-              -- AI 层级原文：名词短语｜少数民族的平等权利
-              | NOUN
-                -- AI 层级原文：名词短语·修饰｜少数民族的
-                | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜少数民族的平等权利和民族自治地方的自治权利
+              | NOUN  -- AI 层级原文：名词短语｜少数民族的平等权利
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜少数民族的
                   | NOUN "少数民族" =>
                       model ethnicMinoritiesBinding117 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ethnicMinorities"⟩⟩ =>
                         { explanation := "此处限定本分句的少数民族。" }
-                  | PART "的",
-                    { explanation := "scope" }
+                  | PART "的", { explanation := "scope" }
                 | NOUN "平等权利" =>
                     model equalRightsBinding119 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.equalRights"⟩⟩ =>
                       { explanation := "此处限定本分句的平等权利。" }
-              | CCONJ "和",
-                { explanation := "连接具有不同权利主体的两类权利。" }
-              -- AI 层级原文：名词短语｜民族自治地方的自治权利
-              | NOUN .conj
-                -- AI 层级原文：名词短语·修饰｜民族自治地方的
-                | NOUN .adjunction
+              | CCONJ "和", { explanation := "连接具有不同权利主体的两类权利。" }
+              | NOUN .conj  -- AI 层级原文：名词短语｜民族自治地方的自治权利
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜民族自治地方的
                   | NOUN "民族自治地方" =>
                       model ethnicAutonomousAreasBinding121 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ethnicAutonomousAreas"⟩⟩ =>
                         { explanation := "此处限定本分句的民族自治地方。" }
-                  | PART "的",
-                    { explanation := "scope" }
+                  | PART "的", { explanation := "scope" }
                 | NOUN "自治权利" =>
                     model autonomyRightsBinding123 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.autonomyRights"⟩⟩ =>
                       { explanation := "此处限定本分句的自治权利。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；
         | VERB source 89 "1[1].12"
+          -- AI 层级原文：动词短语｜（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；
           | PUNCT "（十二）"
-          -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
             | VERB "保护" =>
                 model protectBinding124 : (ClauseKey `action) := ⟨⟨"cn.action.protect"⟩⟩ =>
                   { explanation := "本分句的行为为保护。" }
-            -- AI 层级原文：名词短语｜华侨的正当的权利和利益
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜华侨的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜华侨的正当的权利和利益
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜华侨的
                 | NOUN "华侨" =>
                     model overseasChineseBinding125 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.overseasChinese"⟩⟩ =>
                       { explanation := "此处限定本分句的华侨。" }
-                | PART "的",
-                  { explanation := "scope" }
-              -- AI 层级原文：形容词短语·修饰｜正当的
-              | ADJ .adjunction
+                | PART "的", { explanation := "scope" }
+              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜正当的
                 | ADJ "正当" =>
                     model properBinding127 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.proper"⟩⟩ =>
                       { explanation := "此处限定本分句的正当。" }
-                | PART "的",
-                  { explanation := "共同限定华侨的权利和利益。" }
-              -- AI 层级原文：名词短语｜权利和利益
-              | NOUN
+                | PART "的", { explanation := "共同限定华侨的权利和利益。" }
+              | NOUN  -- AI 层级原文：名词短语｜权利和利益
                 | NOUN "权利" =>
                     model rightBinding129 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                       { explanation := "此处限定本分句的权利。" }
-                | CCONJ "和",
-                  { explanation := "保护同时及于权利和利益。" }
+                | CCONJ "和", { explanation := "保护同时及于权利和利益。" }
                 | NOUN "利益" .conj =>
                     model interestBinding131 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
                       { explanation := "此处限定本分句的利益。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
             | VERB "保护" =>
                 model protectBinding132 : (ClauseKey `action) := ⟨⟨"cn.action.protect"⟩⟩ =>
                   { explanation := "本分句的行为为保护。" }
-            -- AI 层级原文：名词短语｜归侨和侨眷的合法的权利和利益
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜归侨和侨眷的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜归侨和侨眷
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜归侨和侨眷的合法的权利和利益
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜归侨和侨眷的
+                | NOUN  -- AI 层级原文：名词短语｜归侨和侨眷
                   | NOUN "归侨" =>
                       model returnedOverseasChineseBinding133 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.returnedOverseasChinese"⟩⟩ =>
                         { explanation := "此处限定本分句的归侨。" }
-                  | CCONJ "和",
-                    { explanation := "归侨和侨眷的权利利益同受保护。" }
+                  | CCONJ "和", { explanation := "归侨和侨眷的权利利益同受保护。" }
                   | NOUN "侨眷" .conj =>
                       model relativesOfOverseasChineseBinding135 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.relativesOfOverseasChinese"⟩⟩ =>
                         { explanation := "此处限定本分句的侨眷。" }
-                | PART "的",
-                  { explanation := "scope" }
-              -- AI 层级原文：形容词短语·修饰｜合法的
-              | ADJ .adjunction
+                | PART "的", { explanation := "scope" }
+              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
                 | ADJ "合法" =>
                     model lawfulBinding137 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.lawful"⟩⟩ =>
                       { explanation := "此处限定本分句的合法。" }
-                | PART "的",
-                  { explanation := "合法限定后面的权利和利益。" }
-              -- AI 层级原文：名词短语｜权利和利益
-              | NOUN
+                | PART "的", { explanation := "合法限定后面的权利和利益。" }
+              | NOUN  -- AI 层级原文：名词短语｜权利和利益
                 | NOUN "权利" =>
                     model rightBinding139 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                       { explanation := "此处限定本分句的权利。" }
-                | CCONJ "和",
-                  { explanation := "连接两个保护对象。" }
+                | CCONJ "和", { explanation := "连接两个保护对象。" }
                 | NOUN "利益" .conj =>
                     model interestBinding141 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
                       { explanation := "此处限定本分句的利益。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；
         | VERB source 89 "1[1].13"
+          -- AI 层级原文：动词短语｜（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；
           | PUNCT "（十三）"
-          -- AI 层级原文：动词短语｜改变或者撤销各部、各委员会发布的不适当的命令、指示和规章
-          | VERB
-            -- AI 层级原文：动词短语｜改变或者撤销
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜改变或者撤销各部、各委员会发布的不适当的命令、指示和规章
+            | VERB  -- AI 层级原文：动词短语｜改变或者撤销
               | VERB "改变" =>
                   model alterBinding142 : (ClauseKey `action) := ⟨⟨"cn.action.alter"⟩⟩ =>
                     { explanation := "本分句的行为为改变。" }
-              | CCONJ "或者",
-                { explanation := "改变与撤销是不同处置方式。" }
+              | CCONJ "或者", { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
                   model revokeBinding144 : (ClauseKey `action) := ⟨⟨"cn.action.revoke"⟩⟩ =>
                     { explanation := "本分句的行为为撤销。" }
-            -- AI 层级原文：名词短语｜各部、各委员会发布的不适当的命令、指示和规章
-            | NOUN
-              -- AI 层级原文：动词短语·修饰｜各部、各委员会发布的
-              | VERB .adjunction
-                -- AI 层级原文：名词短语｜各部、各委员会
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜各部、各委员会发布的不适当的命令、指示和规章
+              | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜各部、各委员会发布的
+                | NOUN  -- AI 层级原文：名词短语｜各部、各委员会
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry145 =>
                         { explanation := "引用同一法律概念。" }
@@ -695,19 +552,15 @@ formalized_article article89
                 | VERB "发布" =>
                     model publicationBinding147 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publication"⟩⟩ =>
                       { explanation := "此处限定本分句的发布。" }
-                | PART "的",
-                  { explanation := "文书须由该组部委发布。" }
+                | PART "的", { explanation := "文书须由该组部委发布。" }
                 , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
-              -- AI 层级原文：形容词短语·修饰｜不适当的
-              | ADJ .adjunction
+              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不适当的
                 | ADJ "不适当" =>
                     model inappropriateBinding149 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
-                | PART "的",
-                  { explanation := "不适当限定文书。" }
+                | PART "的", { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
-              -- AI 层级原文：名词短语｜命令、指示和规章
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜命令、指示和规章
                 | NOUN "命令" =>
                     model orderBinding151 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
                       { explanation := "此处限定本分句的命令。" }
@@ -715,75 +568,59 @@ formalized_article article89
                 | NOUN "指示" .conj =>
                     model instructionBinding152 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.instruction"⟩⟩ =>
                       { explanation := "此处限定本分句的指示。" }
-                | CCONJ "和",
-                  { explanation := "列举同源三类文书。" }
+                | CCONJ "和", { explanation := "列举同源三类文书。" }
                 | NOUN "规章" .conj =>
                     model ruleBinding154 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rule"⟩⟩ =>
                       { explanation := "此处限定本分句的规章。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；
         | VERB source 89 "1[1].14"
+          -- AI 层级原文：动词短语｜（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；
           | PUNCT "（十四）"
-          -- AI 层级原文：动词短语｜改变或者撤销地方各级国家行政机关的不适当的决定和命令
-          | VERB
-            -- AI 层级原文：动词短语｜改变或者撤销
-            | VERB
+          | VERB  -- AI 层级原文：动词短语｜改变或者撤销地方各级国家行政机关的不适当的决定和命令
+            | VERB  -- AI 层级原文：动词短语｜改变或者撤销
               | VERB "改变" =>
                   model alterBinding155 : (ClauseKey `action) := ⟨⟨"cn.action.alter"⟩⟩ =>
                     { explanation := "本分句的行为为改变。" }
-              | CCONJ "或者",
-                { explanation := "改变与撤销是不同处置方式。" }
+              | CCONJ "或者", { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
                   model revokeBinding157 : (ClauseKey `action) := ⟨⟨"cn.action.revoke"⟩⟩ =>
                     { explanation := "本分句的行为为撤销。" }
-            -- AI 层级原文：名词短语｜地方各级国家行政机关的不适当的决定和命令
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜地方各级国家行政机关的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜地方各级国家行政机关
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关的不适当的决定和命令
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级国家行政机关的
+                | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关
                   | DET "地方各级" =>
                       model localLevelsBinding158 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localLevels"⟩⟩ =>
                         { explanation := "此处限定本分句的地方各级。" }
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding159 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩ =>
                         { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
                 , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
-              -- AI 层级原文：形容词短语·修饰｜不适当的
-              | ADJ .adjunction
+              | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不适当的
                 | ADJ "不适当" =>
                     model inappropriateBinding161 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
-                | PART "的",
-                  { explanation := "不适当限定文书。" }
+                | PART "的", { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
-              -- AI 层级原文：名词短语｜决定和命令
-              | NOUN
+              | NOUN  -- AI 层级原文：名词短语｜决定和命令
                 | NOUN "决定" =>
                     model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
                       { explanation := "此处限定本分句的决定。" }
-                | CCONJ "和",
-                  { explanation := "地方行政机关分支只列决定和命令。" }
+                | CCONJ "和", { explanation := "地方行政机关分支只列决定和命令。" }
                 | NOUN "命令" .conj =>
                     model orderBinding165 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
                       { explanation := "此处限定本分句的命令。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；
         | VERB source 89 "1[1].15"
+          -- AI 层级原文：动词短语｜（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；
           | PUNCT "（十五）"
-          -- AI 层级原文：动词短语｜批准省、自治区、直辖市的区域划分
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜批准省、自治区、直辖市的区域划分
             | VERB "批准" =>
                 model approveBinding166 : (ClauseKey `action) := ⟨⟨"cn.action.approve"⟩⟩ =>
                   { explanation := "本分句的行为为批准。" }
-            -- AI 层级原文：名词短语｜省、自治区、直辖市的区域划分
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜省、自治区、直辖市
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市的区域划分
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
+                | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市
                   | NOUN "省" =>
                       model provinceBinding167 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.province"⟩⟩ =>
                         { explanation := "此处限定本分句的省。" }
@@ -795,23 +632,18 @@ formalized_article article89
                   | NOUN "直辖市" =>
                       model municipalityBinding169 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                         { explanation := "此处限定本分句的直辖市。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
               | NOUN "区域划分" =>
                   model territorialDivisionBinding171 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
                     { explanation := "此处限定本分句的区域划分。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜批准自治州、县、自治县、市的建置和区域划分
-          | VERB .conj
+          | VERB .conj  -- AI 层级原文：动词短语｜批准自治州、县、自治县、市的建置和区域划分
             | VERB "批准" =>
                 model approveBinding172 : (ClauseKey `action) := ⟨⟨"cn.action.approve"⟩⟩ =>
                   { explanation := "本分句的行为为批准。" }
-            -- AI 层级原文：名词短语｜自治州、县、自治县、市的建置和区域划分
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜自治州、县、自治县、市的
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语｜自治州、县、自治县、市
-                | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜自治州、县、自治县、市的建置和区域划分
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自治州、县、自治县、市的
+                | NOUN  -- AI 层级原文：名词短语｜自治州、县、自治县、市
                   | NOUN "自治州" =>
                       model autonomousPrefectureBinding173 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.autonomousPrefecture"⟩⟩ =>
                         { explanation := "此处限定本分句的自治州。" }
@@ -827,28 +659,21 @@ formalized_article article89
                   | NOUN "市" =>
                       model cityBinding176 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.city"⟩⟩ =>
                         { explanation := "此处限定本分句的市。" }
-                | PART "的",
-                  { explanation := "scope" }
-              -- AI 层级原文：名词短语｜建置和区域划分
-              | NOUN
+                | PART "的", { explanation := "scope" }
+              | NOUN  -- AI 层级原文：名词短语｜建置和区域划分
                 | NOUN "建置" =>
                     model establishmentBinding178 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.establishment"⟩⟩ =>
                       { explanation := "此处限定本分句的建置。" }
-                | CCONJ "和",
-                  { explanation := "批准事项为建置和区域划分。" }
+                | CCONJ "和", { explanation := "批准事项为建置和区域划分。" }
                 | NOUN "区域划分" .conj =>
                     model territorialDivisionBinding180 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
                       { explanation := "此处限定本分句的区域划分。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区；
-        | VERB source 89 "1[1].16"
+        | VERB source 89 "1[1].16"  -- AI 层级原文：动词短语｜（十六）决定省、自治区、直辖市的范围内部分地区的戒严；
           | PUNCT "（十六）"
-          -- AI 层级原文：动词短语｜依照法律规定决定省、自治区、直辖市的范围内部分地区
-          | VERB
-            -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP .adjunction retained_from .amended2004
-              | ADP "依照",
-                { explanation := "引出本分句的法定依据。" }
+          | VERB  -- AI 层级原文：动词短语｜决定省、自治区、直辖市的范围内部分地区的戒严
+            | ADP .adjunction retained_from .amended2004  -- AI 层级原文：介词短语·修饰｜依照法律规定
+              | ADP "依照", { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm as statute182 =>
                     { explanation := "引用同一法律概念。" }
@@ -858,14 +683,10 @@ formalized_article article89
             | VERB "决定" =>
                 model decideBinding184 : (ClauseKey `action) := ⟨⟨"cn.action.decide"⟩⟩ =>
                   { explanation := "本分句的行为为决定。" }
-            -- AI 层级原文：名词短语｜省、自治区、直辖市的范围内部分地区
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的范围内部分地区
-              | NOUN .adjunction
-                -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
-                | NOUN .adjunction
-                  -- AI 层级原文：名词短语｜省、自治区、直辖市
-                  | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市的范围内部分地区的戒严
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的范围内部分地区的
+                | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
+                  | NOUN  -- AI 层级原文：名词短语｜省、自治区、直辖市
                     | NOUN "省" =>
                         model provinceBinding185 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.province"⟩⟩ =>
                           { explanation := "此处限定本分句的省。" }
@@ -877,16 +698,14 @@ formalized_article article89
                     | NOUN "直辖市" =>
                         model municipalityBinding187 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                           { explanation := "此处限定本分句的直辖市。" }
-                  | PART "的",
-                    { explanation := "scope" }
+                  | PART "的", { explanation := "scope" }
                 | ADP "范围内" =>
                     model withinBinding189 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.within"⟩⟩ =>
                       { explanation := "此处限定本分句的范围内。" }
                 | NOUN "部分地区" =>
                     model partialTerritoryBinding190 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialTerritory"⟩⟩ =>
                       { explanation := "此处限定本分句的部分地区。" }
-                | PART "的" [] through .amended1999,
-                  { explanation := "旧版由此把部分地区连到所决定的戒严。" }
+                | PART "的" [] through .amended1999, { explanation := "旧版由此把部分地区连到所决定的戒严。" }
               | NOUN "戒严" through .amended1999 =>
                   model martialLawBinding192 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.martialLaw"⟩⟩ =>
                     { explanation := "此处限定本分句的戒严。" }
@@ -897,41 +716,33 @@ formalized_article article89
                   model emergencyStatusBinding194 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.emergencyStatus"⟩⟩ =>
                     { explanation := "此处限定本分句的紧急状态。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；
         | VERB source 89 "1[1].17"
+          -- AI 层级原文：动词短语｜（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；
           | PUNCT "（十七）"
-          -- AI 层级原文：动词短语｜审定行政机构的编制
-          | VERB
+          | VERB  -- AI 层级原文：动词短语｜审定行政机构的编制
             | VERB "审定" =>
                 model examineAndDetermineBinding195 : (ClauseKey `action) := ⟨⟨"cn.action.examineAndDetermine"⟩⟩ =>
                   { explanation := "本分句的行为为审定。" }
-            -- AI 层级原文：名词短语｜行政机构的编制
-            | NOUN
-              -- AI 层级原文：名词短语·修饰｜行政机构的
-              | NOUN .adjunction
+            | NOUN  -- AI 层级原文：名词短语｜行政机构的编制
+              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜行政机构的
                 | NOUN "行政机构" =>
                     model administrativeBodyBinding196 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeBody"⟩⟩ =>
                       { explanation := "此处限定本分句的行政机构。" }
-                | PART "的",
-                  { explanation := "scope" }
+                | PART "的", { explanation := "scope" }
               | NOUN "编制" =>
                   model staffingBinding198 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.staffing"⟩⟩ =>
                     { explanation := "此处限定本分句的编制。" }
           | PUNCT "，"
-          -- AI 层级原文：动词短语｜依照法律规定任免、培训、考核和奖惩行政人员
-          | VERB .conj
-            -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP .adjunction
-              | ADP "依照",
-                { explanation := "引出本分句的法定依据。" }
+          | VERB .conj  -- AI 层级原文：动词短语｜依照法律规定任免、培训、考核和奖惩行政人员
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
+              | ADP "依照", { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm as statute200 =>
                     { explanation := "引用同一法律概念。" }
               | VERB "规定" =>
                   model statutoryRuleBinding201 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.statutoryRule"⟩⟩ =>
                     { explanation := "此处限定本分句的规定。" }
-            -- AI 层级原文：动词短语｜任免、培训、考核和奖惩
-            | VERB
+            | VERB  -- AI 层级原文：动词短语｜任免、培训、考核和奖惩
               | VERB "任免" =>
                   model appointRemoveBinding202 : (ClauseKey `action) := ⟨⟨"cn.action.appointRemove"⟩⟩ =>
                     { explanation := "本分句的行为为任免。" }
@@ -943,37 +754,30 @@ formalized_article article89
               | VERB "考核" .conj =>
                   model assessBinding204 : (ClauseKey `action) := ⟨⟨"cn.action.assess"⟩⟩ =>
                     { explanation := "本分句的行为为考核。" }
-              | CCONJ "和",
-                { explanation := "所列行为同受法律限定。" }
+              | CCONJ "和", { explanation := "所列行为同受法律限定。" }
               | VERB "奖惩" .conj =>
                   model rewardDisciplineBinding206 : (ClauseKey `action) := ⟨⟨"cn.action.rewardDiscipline"⟩⟩ =>
                     { explanation := "本分句的行为为奖惩。" }
-            -- AI 层级原文：名词短语｜行政人员
-            | NOUN
+            | NOUN  -- AI 层级原文：名词短语｜行政人员
               | NOUN "行政人员" =>
                   model administrativePersonnelBinding207 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativePersonnel"⟩⟩ =>
                     { explanation := "此处限定本分句的行政人员。" }
           | PUNCT "；"
-        -- AI 层级原文：动词短语｜（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
         | VERB source 89 "1[1].18"
+          -- AI 层级原文：动词短语｜（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
           | PUNCT "（十八）"
-          -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会授予的其他职权
-          | NOUN
-            -- AI 层级原文：动词短语·修饰｜全国人民代表大会和全国人民代表大会常务委员会授予的
-            | VERB .adjunction
-              -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-              | NOUN
+          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会授予的其他职权
+            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜全国人民代表大会和全国人民代表大会常务委员会授予的
+              | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
                 | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc208 =>
                     { explanation := "引用同一法律概念。" }
-                | CCONJ "和",
-                  { explanation := "两个机关并列为授权来源。" }
+                | CCONJ "和", { explanation := "两个机关并列为授权来源。" }
                 | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc210 =>
                     { explanation := "引用同一法律概念。" }
               | VERB "授予" =>
                   model delegateBinding211 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.delegate"⟩⟩ =>
                     { explanation := "此处限定本分句的授予。" }
-              | PART "的",
-                { explanation := "确有授权是其他职权的依据。" }
+              | PART "的", { explanation := "确有授权是其他职权的依据。" }
             | DET "其他" =>
                 model otherBinding213 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.other"⟩⟩ =>
                   { explanation := "此处限定本分句的其他。" }

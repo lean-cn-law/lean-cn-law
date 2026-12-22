@@ -20,10 +20,8 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 formalized_article article56
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
-  | S taxation source 56 "1"
-    -- AI 层级原文：名词短语｜中华人民共和国公民
-    | NOUN
+  | S taxation source 56 "1"  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
@@ -32,31 +30,21 @@ formalized_article article56
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "本条的一般义务主体。" }
-    -- AI 层级原文：动词短语｜有依照法律纳税的义务
-    | VERB
-      | VERB "有",
-        { explanation := "将义务归于公民。", value := .term taxation.obligation }
-      -- AI 层级原文：名词短语｜依照法律纳税的义务
-      | NOUN
-        -- AI 层级原文：动词短语·修饰｜依照法律纳税的
-        | VERB .adjunction
-          -- AI 层级原文：动词短语｜依照法律纳税
-          | VERB
-            -- AI 层级原文：介词短语·修饰｜依照法律
-            | ADP .adjunction
-              | ADP "依照",
-                { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
+    | VERB  -- AI 层级原文：动词短语｜有依照法律纳税的义务
+      | VERB "有", { explanation := "将义务归于公民。", value := .term taxation.obligation }
+      | NOUN  -- AI 层级原文：名词短语｜依照法律纳税的义务
+        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律纳税的
+          | VERB  -- AI 层级原文：动词短语｜依照法律纳税
+            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律
+              | ADP "依照", { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm as law =>
                     { explanation := "具体税项须有相应法律规定。" }
             | VERB "纳税" export_term payTaxTerm =>
                 model payTax : ObjectId := ⟨"cn.constitution.art56.payTax"⟩ =>
                   { explanation := "按税项和期间核对缴纳行为。" }
-          | PART "的",
-            { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
-        | NOUN "义务" =>
-            model obligation : NKind := .duty =>
-              { explanation := "义务成立不证明已经缴纳。" }
+          | PART "的", { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
+        | NOUN "义务" => model obligation : NKind := .duty => { explanation := "义务成立不证明已经缴纳。" }
       , { formalization := fun node =>
           model root_field taxRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)

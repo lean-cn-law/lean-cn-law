@@ -17,26 +17,19 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
 formalized_article article58
   retained_from .enacted1982
   where
-  -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。
-  | S legislation source 58 "1"
-    -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-    | NOUN collect actors
+  | S legislation source 58 "1"  -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。
+    | NOUN collect actors  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "全国人大，不扩至地方各级人大。" }
-      | CCONJ "和",
-        { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
+      | CCONJ "和", { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
       | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
           { explanation := "沿用第五十七条的常设机关身份。" }
-    -- AI 层级原文：动词短语｜行使国家立法权
-    | VERB
+    | VERB  -- AI 层级原文：动词短语｜行使国家立法权
       | VERB "行使" =>
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
             { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。" }
-      -- AI 层级原文：名词短语｜国家立法权
-      | NOUN export_term stateLegislationTerm
-        | NOUN "国家" =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定立法权的层级。" }
+      | NOUN export_term stateLegislationTerm  -- AI 层级原文：名词短语｜国家立法权
+        | NOUN "国家" => model country := stateNature.subject.id => { explanation := "限定立法权的层级。" }
         | NOUN "立法权" =>
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
               { explanation := "本句限定的权力，不泛指全部国家权力。" }
