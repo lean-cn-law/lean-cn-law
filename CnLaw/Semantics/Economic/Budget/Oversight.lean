@@ -2,363 +2,235 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
 /-!
-# 《中华人民共和国预算法》监督履职与违法责任
-2018-12-29 第二次修正并施行。第89至91条核监督或保护义务的履行，
-第92至95条各取两类事由核本条责任条件，第96条分事项核转致及刑事追责。
-https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410042787974/index.shtml
+# 《中华人民共和国预算法》第83至88条　监督与预算执行报告
+2018-12-29 第二次修正并施行。第83条限第2、3款。
+https://www.jgj.sh.gov.cn/xxgk/zcwj/jfgl/20240531/1f7e63cae8304eed846521f9501ff67b.html
 
-每次针对同一事项。事实相互矛盾时相关认定待核。主体不符或未核时不作实体判断。
-责任条件成立只表示本条有相应依据，适用前还要逐项核第96条。
+逐项核对同一监督事项或同一次报告。主体参数表示已核实该条指定主体及
+所涉事项的一致性，否定或待核时不作实体判断。否定结果仅指所问条件不满足。
 -/
 
 namespace CnLaw.Semantics.Budget.Oversight
 open CnLaw CnLaw.Organization
 
-/-- 主体范围按各条分别核定，不能从范围外推得免责。 -/
-@[legal_model] def withinScope (actor result : FactStatus) : FactStatus :=
-  if actor = .established then result else .undetermined
+@[legal_auxiliary "仅在输入适用性确证后返回计算值"]
+private def whenVerified (ok result : FactStatus) : FactStatus :=
+  if ok = .established then result else .undetermined
 
-/-- 第89条第1款分别查执行和决算两方面的覆盖。 -/
-@[legal_model] def auditCoverage : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 89 "1"
-       "县级以上政府审计部门依法对预算执行、决算实行审计监督。"
+@[legal_model] def localReach : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 83, "2"⟩,
+        "县级以上地方各级人民代表大会及其常务委员会对本级和下级预算、决算进行监督。"⟩
      methods := [.literal]
-     conclusion := "县级在内。两方面均依法监督才算覆盖齐全。"
-     scopeNote := "就两项均应接受监督的预算周期核查，不判断报告公开。"
-     externalFacts := ["是否县级以上政府审计部门，两方面是否分别依法实行审计监督。"] },
-   fun actor execution accounts => withinScope actor (execution.and accounts)⟩
+     conclusion := "县级以上地方人大及其常委会监督本级和下级。"
+     scopeNote := "按单份预算或决算判断。层级关系相互矛盾时待核。"
+     externalFacts := ["机关适格、属本级、属下级。"] },
+   fun actor own lower =>
+     if own = .established ∧ lower = .established then .undetermined
+     else whenVerified actor (own.or lower)⟩
 
-theorem budget_audit_both (a e d : FactStatus) :
-    (auditCoverage.expected a e d = .established ↔
-      a = .established ∧ e = .established ∧ d = .established) ∧
-    (auditCoverage.expected a e d = .negated ↔
-      a = .established ∧ (e = .negated ∨ d = .negated)) := by
-  cases a <;> cases e <;> cases d <;> decide
-
-/-- 否认前提事件却称已就该事件履行，相关记录须复核。 -/
-@[legal_model] def omission (event performed : FactStatus) : FactStatus :=
-  if event = .negated ∧ performed = .established then .undetermined
-  else event.and performed.not
-
-/-- 第90条。分别查监督检查、及时反映以及有违反预算行为却未依法纠正。 -/
-@[legal_model] def departmentReview :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
-      FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 90 "1"
-       "政府各部门负责监督检查所属各单位的预算执行，及时向本级政府财政部门反映本部门预算执行情况，依法纠正违反预算的行为。"
+@[legal_model] def townReach : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 83, "3"⟩,
+        "乡、民族乡、镇人民代表大会对本级预算、决算进行监督。"⟩
      methods := [.literal]
-     conclusion := "前两项履行不以查出违规为前提。纠正遗漏须有违规且未依法纠正。"
-     scopeNote := "只核本部门和所属单位，不自行确定及时的天数。"
-     externalFacts := ["政府部门身份，是否检查所属各单位，是否及时向本级政府财政部门反映本部门执行情况，违规及依法纠正情况。"] },
-   fun actor inspected reported breach corrected =>
-     (withinScope actor inspected, withinScope actor reported,
-      withinScope actor (omission breach corrected))⟩
+     conclusion := "乡、民族乡、镇人大监督本级。"
+     scopeNote := "仅核本款所列监督范围。"
+     externalFacts := ["乡级人大身份及是否本级预算或决算。"] },
+   fun actor own => whenVerified actor own⟩
 
-theorem budget_department_duties (i r b c : FactStatus) :
-    departmentReview.expected .established i r b c =
-      (i, r, if b = .negated ∧ c = .established then .undetermined else
-       if b = .negated ∨ c = .established then .negated
-       else if b = .established ∧ c = .negated then .established else .undetermined) := by
-  cases b <;> cases c <;> rfl
+theorem budget_local_reach (a o l : FactStatus) :
+    localReach.expected a o l =
+      (if a ≠ .established ∨ (o = .established ∧ l = .established) then .undetermined
+       else if o = .established ∨ l = .established then .established
+       else if o = .negated ∧ l = .negated then .negated else .undetermined) := by
+  cases a <;> cases o <;> cases l <;> decide
 
-/-- 第91条第2款。处理和保密分别查有无遗漏。 -/
-@[legal_model] def complaint :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 91 "2"
-       "接受检举、控告的国家机关应当依法进行处理，并为检举人、控告人保密。"
-     methods := [.literal]
-     conclusion := "接受后两项义务并存，履行一项不能抵销另一项。"
-     scopeNote := "只核国家机关对本条检举或控告的义务遗漏，不以查实违法为前提。"
-     externalFacts := ["国家机关身份，是否接受，是否依法处理，是否就已接受事项为检举人或控告人保密。"] },
-   fun actor received handled secret =>
-     (withinScope actor (omission received handled), withinScope actor (omission received secret))⟩
+theorem budget_town_reach (a o : FactStatus) :
+    townReach.expected a o = (if a = .established then o else .undetermined) ∧
+    localReach.expected a o .negated = townReach.expected a o := by
+  cases a <;> cases o <;> decide
 
-theorem budget_complaint_omissions (r h s : FactStatus) :
-    complaint.expected .established r h s =
-      (if r = .negated ∧ h = .established then .undetermined else
-       if r = .negated ∨ h = .established then .negated
-       else if r = .established ∧ h = .negated then .established else .undetermined,
-       if r = .negated ∧ s = .established then .undetermined else
-       if r = .negated ∨ s = .established then .negated
-       else if r = .established ∧ s = .negated then .established else .undetermined) := by
-  cases r <;> cases h <;> cases s <;> rfl
-
-theorem budget_oversight_wrong_actor (a i r b c : FactStatus) (ha : a ≠ .established) :
-    departmentReview.expected a i r b c = (.undetermined, .undetermined, .undetermined) ∧
-    complaint.expected a r b c = (.undetermined, .undetermined) := by
-  simp [departmentReview, complaint, withinScope, ha]
-
-/-! 以下每次核一个条文的一组事由。第一分量是责令改正依据，第二分量是
-对指定人员追责的依据。direct 表示属于负有直接责任的主管人员或其他直接责任人员。 -/
-
-@[legal_model] def responsibility (actor first second direct : FactStatus) :
-    FactStatus × FactStatus :=
-  let ground := first.or second
-  (withinScope actor ground, withinScope actor (ground.and direct))
-
-/-- 第二事由的限定事实指已发生的具体行为。否认该行为又肯定其限定事实，
-两项输出均暂缓。独立的条文条件仍可由 responsibility 核对。 -/
-@[legal_model] def assess (a x y z d : FactStatus) : FactStatus × FactStatus :=
-  if y = .negated ∧ z = .established then (.undetermined, .undetermined)
-  else responsibility a x (y.and z) d
-
-theorem budget_responsibility_cases (a x y d : FactStatus) :
-    responsibility a x y d =
-      (if a ≠ .established then (.undetermined, .undetermined)
-       else if x = .established ∨ y = .established then (.established, d)
-       else if x = .negated ∧ y = .negated then (.negated, .negated)
-       else (.undetermined, if d = .negated then .negated else .undetermined)) := by
-  cases a <;> cases x <;> cases y <;> cases d <;> rfl
-
-@[legal_model] def adjustmentAccount :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 92 "1"
-       "各级政府及有关部门有下列行为之一的，责令改正，对负有直接责任的主管人员和其他直接责任人员追究行政责任："
-     supporting := [
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 92 "1.2" "（二）违反本法规定，进行预算调整的；", .relatedProvision, "违法调整。"⟩,
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 92 "1.6" "（六）违反本法规定开设财政专户的。", .relatedProvision, "违法开设财政专户。"⟩]
-     methods := [.literal]
-     conclusion := "调整或开设财政专户违反本法，任一成立即有责令改正依据。对直接责任人员追究行政责任。"
-     scopeNote := "仅核这两类事由。未命中不排除其他事由，不选择具体处分。"
-     externalFacts := ["主体是否属于各级政府及有关部门，违法调整，开设财政专户，该开户是否违反本法，指定人员是否负直接责任。"] },
-   fun a first accountOpened contrary direct =>
-     assess a first accountOpened contrary direct⟩
-
-@[legal_model] def diversion :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 93 "1"
-       "各级政府及有关部门、单位有下列行为之一的，责令改正，对负有直接责任的主管人员和其他直接责任人员依法给予降级、撤职、开除的处分："
-     supporting := [
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 93 "1.4" "（四）违反本法规定，改变预算支出用途的；", .relatedProvision, "违法改变预算支出用途。"⟩,
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 93 "1.5" "（五）擅自改变上级政府专项转移支付资金用途的；", .relatedProvision, "擅改上级政府专项转移支付资金用途。"⟩]
-     methods := [.literal]
-     conclusion := "违法改变预算支出用途或擅改上级专项转移支付用途，任一成立即有责令改正依据。对直接责任人员依法给予降级、撤职、开除范围内的处分。"
-     scopeNote := "仅核这两类事由。未命中不排除其他事由，不选择具体处分。"
-     externalFacts := ["主体是否属于各级政府及有关部门、单位，违法改变预算支出用途，改变上级政府专项转移支付资金用途，该改变是否擅自作出，指定人员是否负直接责任。"] },
-   fun a first changed unauthorized direct =>
-     assess a first changed unauthorized direct⟩
-
-@[legal_model] def debt :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 94 "1"
-       "各级政府、各部门、各单位违反本法规定举借债务或者为他人债务提供担保，或者挪用重点支出资金，或者在预算之外及超预算标准建设楼堂馆所的，责令改正，对负有直接责任的主管人员和其他直接责任人员给予撤职、开除的处分。"
-     methods := [.literal]
-     conclusion := "违反本法举债或为他人债务提供违法担保，任一成立即有责令改正依据。对直接责任人员给予撤职、开除范围内的处分。"
-     scopeNote := "仅核这两类事由。未命中不排除其他事由，不选择具体处分。"
-     externalFacts := ["主体是否属于各级政府、各部门、各单位，违反本法举债，为他人债务提供担保，该担保是否违反本法，指定人员是否负直接责任。"] },
-   fun a first guaranteed contrary direct =>
-     assess a first guaranteed contrary direct⟩
-
-@[legal_model] def revenueFraud :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 95 "1"
-       "各级政府有关部门、单位及其工作人员有下列行为之一的，责令改正，追回骗取、使用的资金，有违法所得的没收违法所得，对单位给予警告或者通报批评；对负有直接责任的主管人员和其他直接责任人员依法给予处分："
-     supporting := [
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 95 "1.1" "（一）违反法律、法规的规定，改变预算收入上缴方式的；", .relatedProvision, "违反法律、法规改变预算收入上缴方式。"⟩,
-       ⟨.inEdition ⟨"cn_05_019", "2018-12-29"⟩ 95 "1.2" "（二）以虚报、冒领等手段骗取预算资金的；", .relatedProvision, "以虚报、冒领等手段骗取预算资金。"⟩]
-     methods := [.literal]
-     conclusion := "违法改变上缴方式或骗取预算资金，任一成立即有责令改正依据。对直接责任人员依法给予处分。"
-     scopeNote := "仅核这两类事由。未命中不排除其他事由，不选择具体处分。"
-     externalFacts := ["主体是否属于各级政府有关部门、单位及其工作人员，违反法律、法规改变预算收入上缴方式，使用虚报、冒领等欺骗手段，是否由该手段取得预算资金，指定人员是否负直接责任。"] },
-   fun a first deception obtained direct =>
-     assess a first deception obtained direct⟩
-
-/-- 四条的主体、事由分别代入。第二事由必须兼具行为和限定条件。
-第一事由已经成立时，第二事由未核不妨碍责令改正。 -/
-theorem budget_ground_composition (a x y z d : FactStatus) :
-    let second : FactStatus :=
-      if y = .negated ∨ z = .negated then .negated
-      else if y = .established ∧ z = .established then .established else .undetermined
-    let result := if y = .negated ∧ z = .established then (.undetermined, .undetermined)
-                  else responsibility a x second d
-    adjustmentAccount.expected a x y z d = result ∧
-    diversion.expected a x y z d = result ∧
-    debt.expected a x y z d = result ∧
-    revenueFraud.expected a x y z d = result := by
-  cases y <;> cases z <;> exact ⟨rfl, rfl, rfl, rfl⟩
-
-theorem budget_adjustment_account (x d : FactStatus) :
-    adjustmentAccount.expected .established x .established .negated d = (x, x.and d) ∧
-    adjustmentAccount.expected .established x .established .established d = (.established, d) := by
-  cases x <;> cases d <;> decide
-
-/-- 第93、94条明列的处分种类，供核对候选处分是否列入。 -/
-@[legal_model, legal_non_action] inductive Sanction where
-  | demotion -- 降级
-  | removal -- 撤职
-  | dismissal -- 开除
+/-- 调查对象可同时属于重大事项和特定问题。 -/
+@[legal_model, legal_non_action] inductive Ground where
+  | major | specific
   deriving DecidableEq
 
-@[legal_model] def diversionRange : LegalModel (List Sanction) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 93 "1" "降级、撤职、开除"
+@[legal_model] def grounds : LegalModel (List Ground) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 84, "1"⟩,
+        "各级人民代表大会和县级以上各级人民代表大会常务委员会有权就预算、决算中的重大事项或者特定问题组织调查"⟩
      methods := [.literal]
-     conclusion := "本条列出三种处分，降级在内。"
-     scopeNote := "仅列举处分种类，不推断裁量结果。" },
-   [.demotion, .removal, .dismissal]⟩
+     conclusion := "列出两类调查对象。"
+     scopeNote := "限预算、决算事项。" },
+   [.major, .specific]⟩
 
-@[legal_model] def diversionTerms : LegalModel.EnumerationMapping diversionRange :=
-  { entries := [("降级", [.demotion]), ("撤职", [.removal]), ("开除", [.dismissal])] }
+@[legal_model] def groundTerms : LegalModel.EnumerationMapping grounds where
+  entries := [("重大事项", [.major]), ("特定问题", [.specific])]
 
-@[legal_model] def debtRange : LegalModel (List Sanction) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 94 "1" "撤职、开除"
+@[legal_model] def investigate : LegalModel (FactStatus → (Ground → FactStatus) → FactStatus) :=
+  ⟨{ source := grounds.reading.source
      methods := [.literal]
-     conclusion := "本条明列撤职和开除。"
-     scopeNote := "不据此排除其他法律的规定。" },
-   [.removal, .dismissal]⟩
+     conclusion := "任一类成立即满足本条组织调查的事由要求。"
+     scopeNote := "仅核各级人大和县级以上人大常委会。"
+     externalFacts := ["机关与事项适格、两种事由各自的认定。"] },
+   fun actor f => whenVerified actor
+     (grounds.expected.foldr (fun g acc => (f g).or acc) .negated)⟩
 
-@[legal_model] def debtTerms : LegalModel.EnumerationMapping debtRange :=
-  { entries := [("撤职", [.removal]), ("开除", [.dismissal])] }
-
-/-- 核对拟议处分。个人责任条件未核时先保留未决。 -/
-@[legal_model] def diversionCandidate :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Sanction → FactStatus) :=
-  ⟨{ source := diversion.reading.source
-     supporting := diversion.reading.supporting
+@[legal_model] def cooperate : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 84, "1"⟩,
+        "各级人民代表大会和县级以上各级人民代表大会常务委员会有权就预算、决算中的重大事项或者特定问题组织调查，有关的政府、部门、单位和个人应当如实反映情况和提供必要的材料。"⟩
      methods := [.literal]
-     conclusion := "个人追责条件确定成立且处分在本条范围内，才列作候选。"
-     scopeNote := "限第4、5项，未列作候选不表示免责。" },
-   fun a x y z d s =>
-     let personal := (diversion.expected a x y z d).2
-     if personal = .undetermined then .undetermined
-     else personal.and (.ofBool (decide (s ∈ diversionRange.expected)))⟩
+     conclusion := "反映情况须如实，必要材料也须提供。"
+     scopeNote := "仅核已开展的本条调查中有关政府、部门、单位和个人的配合。"
+     externalFacts := ["调查及对象适格、如实反映、提供必要材料。"] },
+   fun subject truthful materials => whenVerified subject (truthful.and materials)⟩
 
-@[legal_model] def debtCandidate :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Sanction → FactStatus) :=
-  ⟨{ source := debt.reading.source
+theorem budget_investigation_grounds (a : FactStatus) (f : Ground → FactStatus) :
+    investigate.expected a f =
+      (if a ≠ .established then .undetermined
+       else if f .major = .established ∨ f .specific = .established then .established
+       else if f .major = .negated ∧ f .specific = .negated then .negated
+       else .undetermined) := by
+  change whenVerified a ((f .major).or ((f .specific).or .negated)) = _
+  cases a <;> cases f .major <;> cases f .specific <;> decide
+
+theorem budget_investigation_cooperation (a x y : FactStatus) :
+    cooperate.expected a x y =
+      (if a ≠ .established then .undetermined
+       else if x = .negated ∨ y = .negated then .negated
+       else if x = .established ∧ y = .established then .established else .undetermined) := by
+  cases a <;> cases x <;> cases y <;> decide
+
+@[legal_model] def replyDue : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 85, "1"⟩,
+        "各级人民代表大会和县级以上各级人民代表大会常务委员会举行会议时，人民代表大会代表或者常务委员会组成人员，依照法律规定程序就预算、决算中的有关问题提出询问或者质询，受询问或者受质询的有关的政府或者财政部门必须及时给予答复。"⟩
      methods := [.literal]
-     conclusion := "个人追责条件确定成立且处分在本条范围内，才列作候选。"
-     scopeNote := "限违法举债、违规担保，不判断具体选择。" },
-   fun a x y z d s =>
-     let personal := (debt.expected a x y z d).2
-     if personal = .undetermined then .undetermined
-     else personal.and (.ofBool (decide (s ∈ debtRange.expected)))⟩
+     conclusion := "会议期间依法定程序提出询问或质询，触发及时答复义务。"
+     scopeNote := "核对本条答复义务的触发，不判答复是否及时。"
+     externalFacts := ["法定会议主体、相应代表或组成人员、受问的有关政府或财政部门及预算决算问题均适格。另核会期内、程序合法、提出询问、提出质询。"] },
+   fun actors sitting procedure inquiry interpellation =>
+     whenVerified actors ((sitting.and procedure).and (inquiry.or interpellation))⟩
 
-theorem budget_diversion_grounds (a x y z d : FactStatus) (s : Sanction) :
-    diversionCandidate.expected a x y z d s = (diversion.expected a x y z d).2 := by
-  change (if (diversion.expected a x y z d).2 = .undetermined then _ else
-    (diversion.expected a x y z d).2.and (.ofBool (decide (s ∈ diversionRange.expected)))) = _
-  cases (diversion.expected a x y z d).2 <;> cases s <;> rfl
+theorem budget_reply_trigger (a s p i q : FactStatus) :
+    replyDue.expected a s p i q = .established ↔
+      a = .established ∧ s = .established ∧ p = .established ∧
+        (i = .established ∨ q = .established) := by
+  cases a <;> cases s <;> cases p <;> cases i <;> cases q <;> decide
 
-theorem budget_debt_guarantee (a x y z d : FactStatus) (s : Sanction) :
-    debtCandidate.expected a x y z d s =
-      (if (debt.expected a x y z d).2 = .undetermined then .undetermined
-       else if s = .demotion then .negated else (debt.expected a x y z d).2) := by
-  change (if (debt.expected a x y z d).2 = .undetermined then _ else
-    (debt.expected a x y z d).2.and (.ofBool (decide (s ∈ debtRange.expected)))) = _
-  cases (debt.expected a x y z d).2 <;> cases s <;> rfl
+theorem budget_reply_negative (a s p i q : FactStatus) :
+    replyDue.expected a s p i q = .negated ↔
+      a = .established ∧ (s = .negated ∨ p = .negated ∨
+        (i = .negated ∧ q = .negated)) := by
+  cases a <;> cases s <;> cases p <;> cases i <;> cases q <;> decide
 
-/-- 两种违法事实分别成立、直接责任均查实时，降级的列举范围不同。 -/
-theorem budget_demotion_difference (x : FactStatus) :
-    diversionCandidate.expected .established x .established .established .established .demotion =
-      .established ∧
-    debtCandidate.expected .established x .established .established .established .demotion =
-      .negated := by
-  cases x <;> decide
-
-/-- 第95条没收违法所得另有条件，不要求先确定个人直接责任。 -/
-@[legal_model] def confiscation :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := revenueFraud.reading.source
-     supporting := revenueFraud.reading.supporting
+@[legal_model] def window : LegalModel (Option Nat → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 86, "1"⟩,
+        "国务院和县级以上地方各级政府应当在每年六月至九月期间向本级人民代表大会常务委员会报告预算执行情况。"⟩
      methods := [.literal]
-     conclusion := "本条所选事由成立且有违法所得，才确认没收违法所得的依据。"
-     scopeNote := "仅第1、2项。追回资金另论，不将骗取的资金自动认作违法所得。"
-     externalFacts := ["是否有违法所得。"] },
-   fun a x y z gains =>
-     if y = .negated ∧ z = .established then .undetermined
-     else withinScope a ((revenueFraud.expected a x y z .undetermined).1.and gains)⟩
+     conclusion := "六月至九月包括首尾两个月。"
+     scopeNote := "按所核年度的月份判断，不输入日或跨年天数。"
+     externalFacts := ["报告月份，缺失或非有效月份待核。"] },
+   fun month => match month with
+     | none => .undetermined
+     | some m => if 1 ≤ m ∧ m ≤ 12 then FactStatus.ofBool (decide (6 ≤ m ∧ m ≤ 9))
+                 else .undetermined⟩
 
-theorem budget_remittance_fraud (a x y z g : FactStatus) :
-    confiscation.expected a x y z g =
-      (if a ≠ .established ∨ (y = .negated ∧ z = .established) then .undetermined
-       else if g = .negated ∨ (x = .negated ∧ (y = .negated ∨ z = .negated)) then .negated
-       else if g = .established ∧ (x = .established ∨ (y = .established ∧ z = .established))
-         then .established else .undetermined) := by
-  cases a <;> cases x <;> cases y <;> cases z <;> cases g <;> rfl
-
-theorem budget_gains_independent (d g : FactStatus) :
-    revenueFraud.expected .established .negated .established .established d = (.established, d) ∧
-    confiscation.expected .established .negated .established .established g = g := by
-  cases d <;> cases g <;> decide
-
-@[legal_model] def listedArticles : LegalModel (List ArticleId) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 96 "1"
-       "第九十二条、第九十三条、第九十四条、第九十五条"
+@[legal_model] def annual : LegalModel (FactStatus → Option Nat → FactStatus → FactStatus) :=
+  ⟨{ source := window.reading.source
      methods := [.literal]
-     conclusion := "第1款明列四条，以本法条号定位。"
-     scopeNote := "只限定本款转致，不限制第2款。" },
-   [92, 93, 94, 95]⟩
+     conclusion := "年度报告须在法定月份内向本级人大常委会作出。"
+     scopeNote := "仅核国务院和县级以上地方各级政府的一次预算执行情况报告。"
+     externalFacts := ["主体适格、月份、是否向本级人大常委会报告。"] },
+   fun actor month recipient => whenVerified actor ((window.expected month).and recipient)⟩
 
-@[legal_model] def articleTerms : LegalModel.EnumerationMapping listedArticles :=
-  { entries := [("第九十二条", [92]), ("第九十三条", [93]),
-                ("第九十四条", [94]), ("第九十五条", [95])] }
+theorem budget_window_partition (m : Nat) :
+    window.expected (some m) =
+      (if m = 0 ∨ 12 < m then .undetermined
+       else if m < 6 ∨ 9 < m then .negated else .established) := by
+  simp [window, FactStatus.ofBool]
+  grind
 
-/-- 每次核同一违法行为的一项处理或处罚。输入为相应条文下该项依据的判定，
-以及其他法律是否对同一事项另有规定。输出转依他法、本法依据未被本款转走。 -/
-@[legal_model] def referral : LegalModel (ArticleId → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 96 "1"
-       "本法第九十二条、第九十三条、第九十四条、第九十五条所列违法行为，其他法律对其处理、处罚另有规定的，依照其规定。"
-     methods := [.literal, .systematic]
-     conclusion := "按同一事项核对另法，不能以一项另有规定替代所有处理。"
-     scopeNote := "仅对第92至95条所列行为的本条候选事项分流。依据未定时不判断去向。"
-     externalFacts := ["本条该项依据，其他法律是否对同一事项另有规定。"] },
-   fun article basis special =>
-     if article ∉ listedArticles.expected then (.undetermined, .undetermined) else
-     if basis = .undetermined then (.undetermined, .undetermined)
-     else (basis.and special, basis.and special.not)⟩
+theorem budget_annual_route (a r : FactStatus) (m : Option Nat) :
+    annual.expected a m r =
+      (if a = .established then r.and (window.expected m) else .undetermined) := by
+  change whenVerified a ((window.expected m).and r) = _
+  cases a <;> cases r <;> cases window.expected m <;> decide
 
-theorem budget_referral_routes (k : ArticleId) (b s : FactStatus) :
-    referral.expected k b s =
-      (if k = 92 ∨ k = 93 ∨ k = 94 ∨ k = 95 then
-         if b = .negated then (.negated, .negated)
-         else if b = .undetermined ∨ s = .undetermined then (.undetermined, .undetermined)
-         else if s = .established then (.established, .negated) else (.negated, .established)
+theorem budget_annual_missing (a r : FactStatus) :
+    annual.expected a none r =
+      (if a = .established ∧ r = .negated then .negated else .undetermined) := by
+  cases a <;> cases r <;> decide
+
+theorem budget_annual_edges (r : FactStatus) :
+    annual.expected .established (some 5) r = .negated ∧
+    annual.expected .established (some 6) r = r ∧
+    annual.expected .established (some 7) r = r ∧
+    annual.expected .established (some 8) r = r ∧
+    annual.expected .established (some 9) r = r ∧
+    annual.expected .established (some 10) r = .negated := by
+  cases r <;> decide
+
+@[legal_model] def regular : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 87, "1"⟩,
+        "各级政府监督下级政府的预算执行；下级政府应当定期向上一级政府报告预算执行情况。"⟩
+     methods := [.literal]
+     conclusion := "下级政府须定期向上一级政府报告预算执行情况。"
+     scopeNote := "仅核报告要求。定期的具体频率由外部核实。"
+     externalFacts := ["下级政府身份、符合定期要求、已报上一级政府。"] },
+   fun actor periodic direct => whenVerified actor (periodic.and direct)⟩
+
+theorem budget_regular_reporting (a x y : FactStatus) :
+    regular.expected a x y =
+      (if a ≠ .established then .undetermined
+       else if x = .negated ∨ y = .negated then .negated
+       else if x = .established ∧ y = .established then .established else .undetermined) := by
+  cases a <;> cases x <;> cases y <;> decide
+
+@[legal_model] def finance :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
+  ⟨{ source := ⟨⟨.registered "cn_05_019", "2018-12-29", 88, "1"⟩,
+        "各级政府财政部门负责监督本级各部门及其所属各单位预算管理有关工作，并向本级政府和上一级政府财政部门报告预算执行情况。"⟩
+     methods := [.literal]
+     conclusion := "各级均核向本级政府报告，有上一级时另核向上一级政府财政部门报告。"
+     scopeNote := "按两个去向分别核验预算执行情况报告，不要求同次报送。不设上一级时第二项待核。"
+     externalFacts := ["财政部门适格、存在上一级、已报本级政府、已报上一级政府财政部门。"] },
+   fun actor hasUpper own superior =>
+     (whenVerified actor own, whenVerified (actor.and hasUpper) superior)⟩
+
+theorem budget_finance_recipients (a h x y : FactStatus) :
+    finance.expected a h x y =
+      (if a = .established then (x, if h = .established then y else .undetermined)
        else (.undetermined, .undetermined)) := by
-  simp only [referral, listedArticles, List.mem_cons, List.not_mem_nil, or_false]
-  by_cases h : k = 92 ∨ k = 93 ∨ k = 94 ∨ k = 95
-  · simp only [h, not_true_eq_false, ite_false, ite_true]
-    cases b <;> cases s <;> rfl
-  · simp [h]
+  cases a <;> cases h <;> cases x <;> cases y <;> decide
 
-/-- 对同一骗取预算资金行为，没收另有规定与责令改正另有规定分别查。 -/
-theorem budget_referral_by_measure (d g s : FactStatus) :
-    referral.expected 95 (revenueFraud.expected .established .negated .established .established d).1
-      .negated = (.negated, .established) ∧
-    referral.expected 95 (confiscation.expected .established .negated .established .established g) s =
-      (if g = .negated then (.negated, .negated)
-       else if g = .undetermined then (.undetermined, .undetermined) else (s, s.not)) := by
-  cases g <;> cases s <;> exact ⟨rfl, rfl⟩
+theorem budget_finance_top (own superior : FactStatus) :
+    finance.expected .established .negated own superior = (own, .undetermined) ∧
+    finance.expected .established .established own superior = (own, superior) := by
+  cases own <;> cases superior <;> decide
 
-@[legal_model] def criminal : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_019", "2018-12-29"⟩ 96 "2"
-       "违反本法规定，构成犯罪的，依法追究刑事责任。"
-     methods := [.literal]
-     conclusion := "违反本法和构成犯罪共同触发本款，不限于前款四条。"
-     scopeNote := "仅判本款追责条件，不自行认定犯罪或刑罚。"
-     externalFacts := ["同一行为是否违反本法，是否构成犯罪。"] },
-   fun breach crime => breach.and crime⟩
-
-theorem budget_crime_conditions (b c : FactStatus) :
-    (criminal.expected b c = .established ↔ b = .established ∧ c = .established) ∧
-    (criminal.expected b c = .negated ↔ b = .negated ∨ c = .negated) := by
-  cases b <;> cases c <;> decide
-
--- 固定主引及所有辅助引文的位置，含共享引文。每组以主引开头。
 example :
-    let positions := fun (r : Interpretation.Reading LawSource.SourceText) =>
-      (r.source :: r.supporting.map (·.source)).map (fun s =>
-        (s.provision.article, s.provision.paragraph))
-    [positions auditCoverage.reading, positions departmentReview.reading, positions complaint.reading,
-     positions adjustmentAccount.reading, positions diversion.reading, positions diversionRange.reading,
-     positions diversionCandidate.reading, positions debt.reading, positions debtRange.reading,
-     positions debtCandidate.reading, positions revenueFraud.reading, positions confiscation.reading,
-     positions listedArticles.reading, positions referral.reading, positions criminal.reading] =
-    [[(89, "1")], [(90, "1")], [(91, "2")],
-     [(92, "1"), (92, "1.2"), (92, "1.6")],
-     [(93, "1"), (93, "1.4"), (93, "1.5")], [(93, "1")],
-     [(93, "1"), (93, "1.4"), (93, "1.5")],
-     [(94, "1")], [(94, "1")], [(94, "1")],
-     [(95, "1"), (95, "1.1"), (95, "1.2")], [(95, "1"), (95, "1.1"), (95, "1.2")],
-     [(96, "1")], [(96, "1")], [(96, "2")]] := by rfl
+    [localReach.reading.source,
+     townReach.reading.source,
+     grounds.reading.source,
+     investigate.reading.source,
+     cooperate.reading.source,
+     replyDue.reading.source,
+     window.reading.source,
+     annual.reading.source,
+     regular.reading.source,
+     finance.reading.source].map
+       (fun x => (x.provision.article, x.provision.paragraph)) =
+    [(83, "2"), (83, "3"), (84, "1"), (84, "1"), (84, "1"), (85, "1"), (86, "1"), (86, "1"), (87, "1"), (88, "1")] := by rfl
+
+example :
+    (localReach.reading.supporting ++
+     townReach.reading.supporting ++
+     grounds.reading.supporting ++
+     investigate.reading.supporting ++
+     cooperate.reading.supporting ++
+     replyDue.reading.supporting ++
+     window.reading.supporting ++
+     annual.reading.supporting ++
+     regular.reading.supporting ++
+     finance.reading.supporting).map
+      (fun x => (x.source.provision.article, x.source.provision.paragraph)) = [] := by rfl
 
 end CnLaw.Semantics.Budget.Oversight
