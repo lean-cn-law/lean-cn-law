@@ -404,41 +404,62 @@ theorem art18_training_and_conduct_gate_iff (f : Art18PromotionGateFacts) :
   withinPrescribedProgramLength : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 19 条第 2 款双轨后果：视同工作时间（用于晋衔）与计入工龄（明确排除）。 -/
+/-- 第 19 条第 2 款双轨后果：
+- `countsAsWorkTimeForRank`：按本款是否视同晋衔工作时间（三要件全成立为 `.established`，任一否定为 `.negated`，其余 `.undetermined`）；
+- `countsAsSeniority`：按本款是否明确排除计入工龄（仅当三要件全成立、落入本款适用域时为 `.negated`；适用待核或明确不在本款域内时均保持 `.undetermined`，既不越域以本款排除工龄，亦不推定应计工龄）。 -/
 @[legal_model] structure Art19CollegeCreditResult where
   countsAsWorkTimeForRank : FactStatus
   countsAsSeniority : FactStatus
   deriving DecidableEq, Repr
 
 /-- 第 19 条：管理指挥/专业技术晋升一般与职务等级晋升一致；消防员按第 12 条执行，
-符合三要件的高校规定学制学习时间视同工作时间但不计入工龄。 -/
+符合三要件的高校规定学制学习时间视同工作时间但不计入工龄（仅限本款特定人员与特定期间，适用待核或域外不下确定工龄结论）。 -/
 @[legal_model] def art19CollegeStudyCreditModel :
     LegalModel (Art19CollegeCreditInput → Art19CollegeCreditResult) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 19, "2"⟩ "消防员的消防救援衔晋升，按照本条例第十二条的规定执行。通过全国普通高等学校招生统一考试、取得全日制大学专科以上学历的消防员晋升消防救援衔，其按照规定学制在普通高等学校学习的时间视同工作时间，但不计入工龄。")
-    "消防员同时满足高考统招、取得全日制大专以上学历且按规定学制计算时，高校学习时间视同晋衔工作时间，但无论是否满足均明文不计入工龄。"
-    "同时关联第 1 款管理指挥/专业技术晋升一般与职务晋升一致原则。"
+    "消防员同时满足高考统招、取得全日制大专以上学历且按规定学制计算时，高校学习时间视同晋衔工作时间，且本款明确排除其计入工龄；任一要件否定仅表示未获本款视同，要件待核或明确域外时本款均不对工龄作出确定排除或应计推定。"
+    "将“未获本款视同”与“本款明确排除工龄”严格分立：三要件之外其他学习期间能否计入工龄须另依人事及工龄规范核定；同时关联第 1 款管理指挥/专业技术晋升一般与职务晋升一致原则。"
     (fun i =>
       let credit := FactStatus.all [i.passedNationalGaokao, i.fullTimeAssociateOrAbove,
         i.withinPrescribedProgramLength]
-      ⟨credit, .negated⟩)
+      let seniority := if credit = .established then .negated else .undetermined
+      ⟨credit, seniority⟩)
     (methods := [.literal, .systematic])
     (supporting :=
       [.related (SourceText.mk ⟨.registered "cn_04_068", "2018-10-27", .ordinary 19, "1"⟩ "管理指挥人员、专业技术人员的消防救援衔晋升，一般与其职务等级晋升一致。") "第 1 款确立管理指挥与专业技术晋升同职务晋升一致原则。"])
-    (externalFacts := ["消防员招生方式、全日制学历层次及规定学制核定状态。"])
+    (externalFacts := ["消防员招生方式、全日制学历层次及规定学制核定状态；域外学习期间是否计工龄另依人事工龄规范核定。"])
 
-/-- 第 19 条全称双轨分离与三态保真定理：三要件全成立时晋衔工作时间视同成立，缺任一且未决保持未决，而工龄始终否定（永不混同）。 -/
+/-- 第 19 条第 2 款全称双轨分离与适用域限定定理：
+1. `countsAsWorkTimeForRank` 仅在三要件全成立时确立，任一要件否定时否定，其余保持未决；
+2. `countsAsSeniority` 仅在三要件全成立时由本款明确排除为 `.negated`，在要件待核或明确域外时均为 `.undetermined`（永不为 `.established`，既不越域排除亦不推定应计）；
+3. 显式核验三项齐、缺一待核、明确域外三种情形下的两个输出分量。 -/
 theorem art19_college_time_counts_for_rank_never_seniority (i : Art19CollegeCreditInput) :
-    (art19CollegeStudyCreditModel.expected i).countsAsSeniority = .negated ∧
     ((art19CollegeStudyCreditModel.expected i).countsAsWorkTimeForRank = .established ↔
       i.passedNationalGaokao = .established ∧
       i.fullTimeAssociateOrAbove = .established ∧
       i.withinPrescribedProgramLength = .established) ∧
+    ((art19CollegeStudyCreditModel.expected i).countsAsWorkTimeForRank = .negated ↔
+      i.passedNationalGaokao = .negated ∨
+      i.fullTimeAssociateOrAbove = .negated ∨
+      i.withinPrescribedProgramLength = .negated) ∧
+    ((art19CollegeStudyCreditModel.expected i).countsAsSeniority = .negated ↔
+      i.passedNationalGaokao = .established ∧
+      i.fullTimeAssociateOrAbove = .established ∧
+      i.withinPrescribedProgramLength = .established) ∧
+    ((art19CollegeStudyCreditModel.expected i).countsAsSeniority = .undetermined ↔
+      ¬ (i.passedNationalGaokao = .established ∧
+         i.fullTimeAssociateOrAbove = .established ∧
+         i.withinPrescribedProgramLength = .established)) ∧
+    (art19CollegeStudyCreditModel.expected i).countsAsSeniority ≠ .established ∧
+    art19CollegeStudyCreditModel.expected ⟨.established, .established, .established⟩ =
+      ⟨.established, .negated⟩ ∧
     art19CollegeStudyCreditModel.expected ⟨.established, .undetermined, .established⟩ =
-      ⟨.undetermined, .negated⟩ := by
-  refine ⟨rfl, ?_, rfl⟩
-  simp only [art19CollegeStudyCreditModel, LegalModel.literal, FactStatus.all_eq_established_iff,
-    List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+      ⟨.undetermined, .undetermined⟩ ∧
+    art19CollegeStudyCreditModel.expected ⟨.established, .negated, .established⟩ =
+      ⟨.negated, .undetermined⟩ := by
+  cases i with
+  | mk g d p => cases g <;> cases d <;> cases p <;> decide
 
 /-- 第 20 条：管理指挥、专业技术人员晋升批准权限（四级指挥员为最低衔，未列入晋升目标返回 `none`）。 -/
 @[legal_model] def commanderPromotionAuthority (isForestFire : Bool) :
