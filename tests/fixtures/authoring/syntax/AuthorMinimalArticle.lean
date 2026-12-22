@@ -6,6 +6,16 @@ import CnLaw.Kernel.Objects
 namespace CnLaw.AuthorMinimalArticle
 open CnLaw.Syntax CnLaw.Objects
 
+-- Parse, without elaborating, to detect revival of either retired spelling.
+run_cmd do
+  let env ← Lean.getEnv
+  for (before, after) in [("(| S\n  | VERB \"x\"", " => {})"),
+      ("(| S\n  | ADP .adjunction", "\n    | ADP \"x\")")] do
+    let parse := fun text => Lean.Parser.runParserCategory env `term text
+    unless (parse (before ++ after)).isOk do throwError "invalid control"
+    if (parse (before ++ " condition_input" ++ after)).isOk then
+      throwError "retired condition syntax accepted"
+
 -- Local evidence groups need neither a subordinate clause nor a second operation.
 /-- error: expected a predicate head or conjunct in the condition -/
 #guard_msgs in

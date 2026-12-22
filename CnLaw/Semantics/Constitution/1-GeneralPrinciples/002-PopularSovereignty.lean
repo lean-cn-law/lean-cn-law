@@ -488,19 +488,33 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
 /-- error: a condition phrase requires exactly one typed root field -/
 #guard_msgs in
 #check
-  (| VERB
-    | ADP .adjunction condition_input
-      | ADP "依照"
-      | NOUN "规定")
+  (| S
+    | VERB
+      | ADP .adjunction
+        | ADP "依照"
+        | NOUN "规定"
+      | ADP .adjunction
+        | NOUN "途径" => model root_field route : ObjectId := ⟨"route"⟩ => {}
+      | VERB
+        | VERB "管理"
+      , { description := "", formalization := fun node =>
+            model root_field group : ConditionGrouping := .all => node })
 
 /-- error: a condition phrase requires exactly one typed root field -/
 #guard_msgs in
 #check
-  (| VERB
-    | ADP .adjunction condition_input
-      | ADP "依照"
-      | NOUN "法律" => model root_field statute : ObjectId := ⟨"law"⟩ => {}
-      | NOUN "规定" => model root_field basis : ObjectId := ⟨"basis"⟩ => {})
+  (| S
+    | VERB
+      | ADP .adjunction
+        | ADP "依照"
+        | NOUN "法律" => model root_field statute : ObjectId := ⟨"law"⟩ => {}
+        | NOUN "规定" => model root_field basis : ObjectId := ⟨"basis"⟩ => {}
+      | ADP .adjunction
+        | NOUN "途径" => model root_field route : ObjectId := ⟨"route"⟩ => {}
+      | VERB
+        | VERB "管理"
+      , { description := "", formalization := fun node =>
+            model root_field group : ConditionGrouping := .all => node })
 
 -- Exercise the production compiler on the same two scope mutations.
 private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=

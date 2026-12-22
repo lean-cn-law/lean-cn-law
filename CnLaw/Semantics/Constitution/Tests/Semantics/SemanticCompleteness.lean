@@ -26,11 +26,13 @@ private def model := prohibitDetentionAndSearch.model.expected
 #guard !hasUniqueInputLeaf (ClauseTree.writtenToken .VERB "拘禁")
   `detentionAction
 
-/-- error: condition_input requires a word model on this token -/
+/-- error: expected a single typed condition predicate -/
 #guard_msgs in
 #check
-  (| VERB
-    | VERB "决定" condition_input => ClauseTree.writtenToken .VERB "决定")
+  (| S
+    | VERB .all
+      | VERB "决定" => ClauseTree.writtenToken .VERB "决定"
+      | VERB "执行" .conj => model action : ObjectId := ⟨"test.execution"⟩ => {})
 
 -- Both decisions have the same spelling, but each evidence key belongs to its own path.
 private def decisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) : Bool :=

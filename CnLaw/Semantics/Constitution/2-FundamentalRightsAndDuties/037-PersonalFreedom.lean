@@ -695,11 +695,11 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
 #check
   (| S
     | VERB
-      | VERB "批准" condition_input => model approve := true => {}
+      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
       | CCONJ "或者" .any
-      | VERB "决定" .conj condition_input => model decideCase := true => {}
+      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {}
       | CCONJ "并" .all
-      | VERB "执行" .conj condition_input => model executeCase := true => {})
+      | VERB "执行" .conj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.executeCase"⟩ => {})
 
 /-- error: misplaced condition coordinator -/
 #guard_msgs in
@@ -707,8 +707,8 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   (| S
     | VERB
       | CCONJ "或者" .any
-      | VERB "批准" condition_input => model approve := true => {}
-      | VERB "决定" .conj condition_input => model decideCase := true => {})
+      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
+      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {})
 
 -- A change of reading or direction never changes the source words.
 private def alterArrestLink (swap : Bool) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
