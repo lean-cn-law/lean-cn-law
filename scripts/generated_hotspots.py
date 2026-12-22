@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
+import subprocess
 
 from topic_base import TopicBaseError, read_base_file
 
@@ -127,6 +128,38 @@ def extract_marker_block(text: str, start_marker: str, end_marker: str, label: s
 
 def _normalize_rel(path: str) -> str:
     return path.strip().replace("\\", "/")
+
+
+def _git_nul_paths(root: Path, *args: str) -> list[str]:
+    raw = subprocess.check_output(["git", *args, "-z"], cwd=root)
+    return sorted(
+        {
+            _normalize_rel(item)
+            for item in raw.decode("utf-8").split("\0")
+            if _normalize_rel(item)
+        }
+    )
+
+
+def collect_topic_git_paths(root: Path, base_sha: str) -> dict[str, list[str]]:
+    """Collect topic, staged, unstaged, and untracked paths preserving deletions & rename endpoints."""
+    from semantic_crosscheck import committed_scope
+
+    _, _, topic = committed_scope(root, base_sha)
+    committed = sorted({_normalize_rel(p) for p in topic if _normalize_rel(p)})
+    staged = _git_nul_paths(root, "diff", "--no-renames", "--cached", "--name-only")
+    unstaged = _git_nul_paths(root, "diff", "--no-renames", "--name-only")
+    untracked = _git_nul_paths(root, "ls-files", "--others", "--exclude-standard")
+    uncommitted = sorted(set(staged) | set(unstaged) | set(untracked))
+    all_changed = sorted(set(committed) | set(uncommitted))
+    return {
+        "committed": committed,
+        "staged": staged,
+        "unstaged": unstaged,
+        "untracked": untracked,
+        "uncommitted": uncommitted,
+        "all": all_changed,
+    }
 
 
 def check_generated_hotspot_isolation(

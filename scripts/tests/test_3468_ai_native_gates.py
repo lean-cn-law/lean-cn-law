@@ -378,6 +378,201 @@ class ArticleDedupAndTestRoutingTests(unittest.TestCase):
                 [],
             )
 
+    def test_qualified_module_imports_recognized_while_commented_imports_still_flagged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _write_lf(
+                root / "CnLaw/Semantics/Test/Sample.lean",
+                "module\n\nnamespace CnLaw.Semantics.Test.Sample\n"
+                "public def threshold : Nat := 10\n"
+                "end CnLaw.Semantics.Test.Sample\n",
+            )
+            _write_lf(
+                root / "data/semantic_coverage/sample.json",
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "137",
+                            "module": "CnLaw.Semantics.Test.Sample",
+                            "theorem": "CnLaw.Semantics.Test.Sample.threshold_ok",
+                        }
+                    ]
+                )
+                + "\n",
+            )
+            _git(root, "add", "--", ".")
+            _git(root, "commit", "-qm", "base")
+            base_sha = _git(root, "rev-parse", "HEAD")
+
+            other_shard = "data/semantic_coverage/other.json"
+            _write_lf(
+                root / other_shard,
+                json.dumps(
+                    [
+                        {
+                            "law_id": "cn_03_013",
+                            "article": "137",
+                            "module": "CnLaw.Semantics.Test.Other",
+                            "theorem": "CnLaw.Semantics.Test.Other.other_ok",
+                        }
+                    ]
+                )
+                + "\n",
+            )
+
+            cases = [
+                (
+                    "commented_line_import",
+                    "-- import CnLaw.Semantics.Test.Sample\n"
+                    "/- public import CnLaw.Semantics.Test.Sample -/\n"
+                    'def s : String := "public import CnLaw.Semantics.Test.Sample"\n'
+                    "def otherVal : Nat := 10\n",
+                    1,
+                ),
+                (
+                    "plain_import",
+                    "import CnLaw.Semantics.Test.Sample\ndef otherVal : Nat := 10\n",
+                    0,
+                ),
+                (
+                    "module_public_import",
+                    "module\n\npublic import CnLaw.Semantics.Test.Sample\n"
+                    "def otherVal : Nat := CnLaw.Semantics.Test.Sample.threshold\n",
+                    0,
+                ),
+                (
+                    "module_private_import",
+                    "module\n\nprivate import CnLaw.Semantics.Test.Sample\ndef otherVal : Nat := 10\n",
+                    0,
+                ),
+                (
+                    "module_meta_and_all_import",
+                    "module\n\npublic meta import all CnLaw.Semantics.Test.Sample\ndef otherVal : Nat := 10\n",
+                    0,
+                ),
+            ]
+            for label, source, expected_count in cases:
+                with self.subTest(case=label):
+                    _write_lf(root / "CnLaw/Semantics/Test/Other.lean", source)
+                    dups = article_dedup_index.find_duplicate_article_registrations(
+                        root, base_sha, [other_shard]
+                    )
+                    self.assertEqual(len(dups), expected_count, f"{label}: {dups}")
+
+    def test_git_deletions_and_renames_detected_consistently_across_committed_staged_and_unstaged(self) -> None:
+        status_base = (
+            "# Status\n\nIntro prose.\n\n"
+            "<!-- status:start -->\n| Metric | Value |\n<!-- status:end -->\n"
+        )
+        sample_base = "theorem only_thm : True := trivial\n"
+
+        for mode in ("committed", "staged", "unstaged"):
+            # Scenario A: deleting docs/STATUS.md must be caught by both path collectors & check_hygiene.
+            with self.subTest(scenario="delete_class_b_hotspot", mode=mode):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    _git(root, "init", "-q")
+                    _write_lf(root / "docs/STATUS.md", status_base)
+                    _write_lf(root / "CnLaw/Semantics/Test/Sample.lean", sample_base)
+                    _git(root, "add", "--", ".")
+                    _git(root, "commit", "-qm", "base")
+                    base_sha = _git(root, "rev-parse", "HEAD")
+
+                    if mode == "unstaged":
+                        (root / "docs/STATUS.md").unlink()
+                    else:
+                        _git(root, "rm", "-q", "docs/STATUS.md")
+                        if mode == "committed":
+                            _git(root, "commit", "-qm", "delete status")
+
+                    changes = preflight_pr.collect_git_changes(root, base_sha)
+                    cli_paths = article_dedup_index._collect_topic_changed_paths(root, base_sha)
+                    self.assertEqual(changes["all"], cli_paths)
+                    self.assertIn("docs/STATUS.md", changes["all"])
+
+                    hygiene = preflight_pr.check_hygiene(root, changes, base_sha=base_sha)
+                    self.assertEqual(hygiene.status, "FAIL", hygiene.items)
+                    self.assertTrue(
+                        any("docs/STATUS.md" in item and "missing/deleted" in item for item in hygiene.items),
+                        hygiene.items,
+                    )
+
+            # Scenario B: renaming Sample.lean -> SampleEvidence.lean (R100) must be caught by BOTH entrypoints.
+            with self.subTest(scenario="rename_to_evidence_module", mode=mode):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    _git(root, "init", "-q")
+                    _write_lf(root / "docs/STATUS.md", status_base)
+                    _write_lf(root / "CnLaw/Semantics/Test/Sample.lean", sample_base)
+                    _git(root, "add", "--", ".")
+                    _git(root, "commit", "-qm", "base")
+                    base_sha = _git(root, "rev-parse", "HEAD")
+
+                    src = "CnLaw/Semantics/Test/Sample.lean"
+                    dst = "CnLaw/Semantics/Test/SampleEvidence.lean"
+                    if mode == "unstaged":
+                        (root / src).rename(root / dst)
+                    else:
+                        _git(root, "mv", src, dst)
+                        if mode == "committed":
+                            _git(root, "commit", "-qm", "rename sample to evidence")
+
+                    changes = preflight_pr.collect_git_changes(root, base_sha)
+                    cli_paths = article_dedup_index._collect_topic_changed_paths(root, base_sha)
+                    self.assertEqual(changes["all"], cli_paths)
+                    self.assertIn(src, changes["all"])
+                    self.assertIn(dst, changes["all"])
+
+                    preflight_res = preflight_pr.check_article_dedup_and_quality(root, base_sha, changes["all"])
+                    self.assertEqual(preflight_res.status, "FAIL", preflight_res.items)
+                    self.assertTrue(any(dst in item for item in preflight_res.items), preflight_res.items)
+
+                    cli_report = article_dedup_index.run_topic_checks(root, base_sha, cli_paths)
+                    self.assertEqual(len(cli_report["evidence_only_modules"]), 1)
+                    self.assertEqual(cli_report["evidence_only_modules"][0]["path"], dst)
+
+                    # Also verify CLI entrypoint (`article_dedup_index.main`) matches `preflight_pr`.
+                    buf = io.StringIO()
+                    with patch.object(article_dedup_index, "ROOT", root), redirect_stdout(buf):
+                        rc = article_dedup_index.main(["--check-topic", "--base", base_sha, "--json"])
+                    self.assertEqual(rc, 1)
+                    payload = json.loads(buf.getvalue())
+                    self.assertEqual(len(payload["evidence_only_modules"]), 1)
+                    self.assertEqual(payload["evidence_only_modules"][0]["path"], dst)
+
+            # Scenario C: Class B prose edit outside markers still passes; inside markers fails in all modes.
+            with self.subTest(scenario="class_b_outside_vs_inside", mode=mode):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    _git(root, "init", "-q")
+                    _write_lf(root / "docs/STATUS.md", status_base)
+                    _git(root, "add", "--", ".")
+                    _git(root, "commit", "-qm", "base")
+                    base_sha = _git(root, "rev-parse", "HEAD")
+
+                    _write_lf(root / "docs/STATUS.md", status_base.replace("Intro prose.", "Updated intro prose."))
+                    if mode in ("staged", "committed"):
+                        _git(root, "add", "--", "docs/STATUS.md")
+                    if mode == "committed":
+                        _git(root, "commit", "-qm", "prose outside markers")
+                    changes = preflight_pr.collect_git_changes(root, base_sha)
+                    self.assertEqual(
+                        preflight_pr.check_hygiene(root, changes, base_sha=base_sha).status,
+                        "PASS",
+                    )
+
+                    _write_lf(root / "docs/STATUS.md", status_base.replace("| Metric | Value |", "| Metric | 999 |"))
+                    if mode in ("staged", "committed"):
+                        _git(root, "add", "--", "docs/STATUS.md")
+                    if mode == "committed":
+                        _git(root, "commit", "-qm", "edit inside marker")
+                    changes2 = preflight_pr.collect_git_changes(root, base_sha)
+                    hygiene2 = preflight_pr.check_hygiene(root, changes2, base_sha=base_sha)
+                    self.assertEqual(hygiene2.status, "FAIL", hygiene2.items)
+                    self.assertTrue(any("<!-- status:start -->" in item for item in hygiene2.items))
+
     def test_evidence_only_and_zero_def_semantics_files_flagged_while_tests_semantics_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

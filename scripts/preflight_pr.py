@@ -34,6 +34,7 @@ from generated_hotspots import (  # noqa: E402
     CLASS_B_MIXED_HOTSPOTS,
     FORBIDDEN_TOPIC_HOTSPOTS,
     check_generated_hotspot_isolation,
+    collect_topic_git_paths,
 )
 import semantic_mutation_check as mutation  # noqa: E402
 from mapping_semantics import scan_mapping_semantics  # noqa: E402
@@ -81,65 +82,14 @@ def resolve_base_sha(root: Path, base: str) -> str:
 
 
 def collect_git_changes(root: Path, base_sha: str) -> dict[str, list[str]]:
-    committed = [
-        p.strip().replace("\\", "/")
-        for p in subprocess.check_output(
-            ["git", "diff", "--name-only", "--diff-filter=AM", f"{base_sha}..HEAD"],
-            cwd=root,
-            text=True,
-        ).splitlines()
-        if p.strip()
-    ]
-    unstaged = [
-        p.strip().replace("\\", "/")
-        for p in subprocess.check_output(
-            ["git", "diff", "--name-only", "--diff-filter=AM"],
-            cwd=root,
-            text=True,
-        ).splitlines()
-        if p.strip()
-    ]
-    staged = [
-        p.strip().replace("\\", "/")
-        for p in subprocess.check_output(
-            ["git", "diff", "--cached", "--name-only", "--diff-filter=AM"],
-            cwd=root,
-            text=True,
-        ).splitlines()
-        if p.strip()
-    ]
-    untracked = [
-        p.strip().replace("\\", "/")
-        for p in subprocess.check_output(
-            ["git", "ls-files", "--others", "--exclude-standard"],
-            cwd=root,
-            text=True,
-        ).splitlines()
-        if p.strip()
-    ]
-    # Keep the older gates' endpoint diff. Mapping evidence follows the
-    # PR snapshot, including both sides of renames and removed translations.
-    def mapping_paths(*args: str) -> set[str]:
-        raw = subprocess.check_output(
-            ["git", *args, "-z", "--", "docs/mapping", "docs/en/mapping"], cwd=root,
-        )
-        return set(raw.decode("utf-8").split("\0")) - {""}
-
-    diff = ("diff", "--no-renames", "--name-only")
-    from semantic_crosscheck import committed_scope
-
-    _, _, topic = committed_scope(root, base_sha)
-    mapping = {path for path in topic if path.startswith(("docs/mapping/", "docs/en/mapping/"))}
-    mapping.update(mapping_paths(*diff, "--cached"))
-    mapping.update(mapping_paths(*diff))
-    mapping.update(mapping_paths("ls-files", "--others", "--exclude-standard"))
-    all_changed = sorted(set(committed) | set(unstaged) | set(staged) | set(untracked))
-    uncommitted = sorted(set(unstaged) | set(staged) | set(untracked))
+    collected = collect_topic_git_paths(root, base_sha)
+    all_changed = collected["all"]
+    mapping = sorted(p for p in all_changed if p.startswith(("docs/mapping/", "docs/en/mapping/")))
     return {
-        "committed": sorted(set(committed)),
-        "uncommitted": uncommitted,
+        "committed": collected["committed"],
+        "uncommitted": collected["uncommitted"],
         "all": all_changed,
-        "mapping": sorted(mapping),
+        "mapping": mapping,
     }
 
 
@@ -182,16 +132,26 @@ def check_hygiene(
     if not allow_hotspots:
         errors.extend(check_generated_hotspot_isolation(root, base_sha, all_paths))
 
-    # 4. Bilingual mapping shard symmetry.
+    # 4. Bilingual mapping shard symmetry (allows joint removal, catches one-sided add or delete).
+    checked_mapping_pairs: set[str] = set()
     for rel in all_paths:
         if rel.startswith("docs/mapping/") and rel.endswith(".md") and Path(rel).name != "README.md":
-            en_rel = "docs/en/mapping/" + rel.removeprefix("docs/mapping/")
-            if not (root / en_rel).is_file():
-                errors.append(f"{rel}: missing paired English mapping shard {en_rel}")
+            suffix = rel.removeprefix("docs/mapping/")
         elif rel.startswith("docs/en/mapping/") and rel.endswith(".md") and Path(rel).name != "README.md":
-            zh_rel = "docs/mapping/" + rel.removeprefix("docs/en/mapping/")
-            if not (root / zh_rel).is_file():
-                errors.append(f"{rel}: missing paired Chinese mapping shard {zh_rel}")
+            suffix = rel.removeprefix("docs/en/mapping/")
+        else:
+            continue
+        if suffix in checked_mapping_pairs:
+            continue
+        checked_mapping_pairs.add(suffix)
+        zh_rel = f"docs/mapping/{suffix}"
+        en_rel = f"docs/en/mapping/{suffix}"
+        zh_exists = (root / zh_rel).is_file()
+        en_exists = (root / en_rel).is_file()
+        if zh_exists and not en_exists:
+            errors.append(f"{zh_rel}: missing paired English mapping shard {en_rel}")
+        elif en_exists and not zh_exists:
+            errors.append(f"{en_rel}: missing paired Chinese mapping shard {zh_rel}")
 
     if errors:
         return CheckResult("git_hygiene", "FAIL", f"{len(errors)} hygiene issue(s)", errors)

@@ -37,10 +37,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+from generated_hotspots import collect_topic_git_paths  # noqa: E402
 from sync_registry import strip_lean_comments_and_strings  # noqa: E402
 from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
-_IMPORT_LINE_RE = re.compile(r"^\s*import\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)", re.MULTILINE)
+_IMPORT_LINE_RE = re.compile(
+    r"^\s*(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\b",
+    re.MULTILINE,
+)
 _MODEL_DEF_RE = re.compile(
     r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|noncomputable|unsafe|partial)\s+)*"
     r"(?:def|abbrev|structure|inductive|class|opaque)\b"
@@ -779,20 +783,7 @@ def find_trivial_tautology_models(
 
 
 def _collect_topic_changed_paths(root: Path, base_sha: str) -> list[str]:
-    paths: set[str] = set()
-    commands = (
-        ["git", "diff", "--name-only", "--diff-filter=AM", f"{base_sha}..HEAD"],
-        ["git", "diff", "--name-only", "--diff-filter=AM"],
-        ["git", "diff", "--cached", "--name-only", "--diff-filter=AM"],
-        ["git", "ls-files", "--others", "--exclude-standard"],
-    )
-    for cmd in commands:
-        out = subprocess.check_output(cmd, cwd=root, text=True)
-        for line in out.splitlines():
-            clean = _normalize_rel(line)
-            if clean:
-                paths.add(clean)
-    return sorted(paths)
+    return collect_topic_git_paths(root, base_sha)["all"]
 
 
 def _resolve_base_sha(root: Path, base: str) -> str:
