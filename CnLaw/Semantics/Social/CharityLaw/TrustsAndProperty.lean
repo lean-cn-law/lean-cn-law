@@ -45,6 +45,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第五章 慈善信托（第 44、45.2、46–47、49–51 条） -/
 
 /-- 第 44 条慈善信托法律特征。 -/
@@ -65,10 +75,14 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
      x.trusteeActsInOwnNamePerIntent, x.conductsCharityActivities]⟩
 
 theorem charity_trust_def_iff (x : CharityTrustDefInput) :
-    charityTrustDefinition.expected x = .established ↔
+    (charityTrustDefinition.expected x = .established ↔
       x.charitablePurpose = .established ∧ x.lawfulEntrustment = .established ∧
-      x.trusteeActsInOwnNamePerIntent = .established ∧ x.conductsCharityActivities = .established := by
-  simp [charityTrustDefinition, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.trusteeActsInOwnNamePerIntent = .established ∧ x.conductsCharityActivities = .established) ∧
+    (charityTrustDefinition.expected x = .negated ↔
+      x.charitablePurpose = .negated ∨ x.lawfulEntrustment = .negated ∨
+      x.trusteeActsInOwnNamePerIntent = .negated ∨ x.conductsCharityActivities = .negated) := by
+  constructor <;> simp [charityTrustDefinition, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 45 条第 1–2 款：书面形式要求与未备案不得享受税收优惠的门禁。 -/
 @[legal_model] structure TrustFilingTaxInput where
@@ -102,13 +116,14 @@ theorem charity_trust_def_iff (x : CharityTrustDefInput) :
 
 theorem trust_tax_gate_requires_timely_filing (w : FactStatus) (d : Nat) :
     ((trustWrittenAndTaxGate.expected ⟨w, .established, some d⟩).eligibleForTaxPreference = .established ↔ d ≤ 7) ∧
-    (7 < d → (trustWrittenAndTaxGate.expected ⟨.established, .established, some d⟩).eligibleForTaxPreference = .negated) := by
+    ((trustWrittenAndTaxGate.expected ⟨w, .established, some d⟩).eligibleForTaxPreference = .negated ↔ 7 < d) := by
   constructor
   · by_cases h : d ≤ 7 <;> simp [trustWrittenAndTaxGate, h, FactStatus.ofBool] <;> decide
-  · intro h
-    have hnot : ¬ d ≤ 7 := by omega
-    simp [trustWrittenAndTaxGate, hnot, FactStatus.ofBool]
-    decide
+  · by_cases h : d ≤ 7
+    · have hnot : ¬ 7 < d := by omega
+      simp [trustWrittenAndTaxGate, h, hnot, FactStatus.ofBool]; decide
+    · have hgt : 7 < d := by omega
+      simp [trustWrittenAndTaxGate, h, hgt, FactStatus.ofBool]; decide
 
 theorem trust_written_and_tax_gate_complete_iff (x : TrustFilingTaxInput) :
     ((trustWrittenAndTaxGate.expected x).formalEstablishmentAndFilingMet = .established ↔
@@ -151,12 +166,17 @@ theorem trust_written_and_tax_gate_complete_iff (x : TrustFilingTaxInput) :
      x.trusteeDesignatesRelatedOrStaffRelated.not]⟩
 
 theorem trust_beneficiary_compliance_iff (x : TrustBeneficiarySelectionInput) :
-    trustBeneficiaryCompliance.expected x = .established ↔
+    (trustBeneficiaryCompliance.expected x = .established ↔
       x.settlorDesignatesRelated = .negated ∧
       x.trusteeOpenFairJust = .established ∧
-      x.trusteeDesignatesRelatedOrStaffRelated = .negated := by
-  simp [trustBeneficiaryCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.trusteeDesignatesRelatedOrStaffRelated = .negated) ∧
+    (trustBeneficiaryCompliance.expected x = .negated ↔
+      x.settlorDesignatesRelated = .established ∨
+      x.trusteeOpenFairJust = .negated ∨
+      x.trusteeDesignatesRelatedOrStaffRelated = .established) := by
+  constructor <;> simp [trustBeneficiaryCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 47 条慈善信托受托人封闭资格清单（仅慈善组织或信托公司）。 -/
 @[legal_model, legal_non_action] inductive EligibleTrusteeKind where
@@ -224,22 +244,40 @@ theorem trustee_qualification_complete_iff (k : Option EligibleTrusteeKind) (d :
      .ofBool (decide (1 ≤ x.annualMcaReportCount)), x.disclosedToPublic]⟩
 
 theorem trustee_annual_report_at_least_once (n : Nat) :
-    trusteeFiduciaryAndReporting.expected ⟨.established, .established, n, .established⟩ = .established ↔
-      1 ≤ n := by
-  by_cases h : 1 ≤ n <;> simp [trusteeFiduciaryAndReporting, h, FactStatus.all, FactStatus.ofBool] <;> decide
+    (trusteeFiduciaryAndReporting.expected ⟨.established, .established, n, .established⟩ = .established ↔
+      1 ≤ n) ∧
+    (trusteeFiduciaryAndReporting.expected ⟨.established, .established, n, .established⟩ = .negated ↔
+      n = 0) := by
+  constructor
+  · by_cases h : 1 ≤ n <;> simp [trusteeFiduciaryAndReporting, h, FactStatus.all, FactStatus.ofBool] <;> decide
+  · by_cases h : 1 ≤ n
+    · have hne : n ≠ 0 := by omega
+      simp [trusteeFiduciaryAndReporting, h, hne, FactStatus.all, FactStatus.ofBool]; decide
+    · have h0 : n = 0 := by omega
+      simp [trusteeFiduciaryAndReporting, h0, FactStatus.all, FactStatus.ofBool]; decide
 
 theorem trustee_fiduciary_and_reporting_complete_iff (x : TrusteeDutyInput) :
-    trusteeFiduciaryAndReporting.expected x = .established ↔
+    (trusteeFiduciaryAndReporting.expected x = .established ↔
       x.actsPerPurposeDiligentHonestPrudent = .established ∧
       x.timelyReportsToSettlor = .established ∧
       1 ≤ x.annualMcaReportCount ∧
-      x.disclosedToPublic = .established := by
+      x.disclosedToPublic = .established) ∧
+    (trusteeFiduciaryAndReporting.expected x = .negated ↔
+      x.actsPerPurposeDiligentHonestPrudent = .negated ∨
+      x.timelyReportsToSettlor = .negated ∨
+      x.annualMcaReportCount = 0 ∨
+      x.disclosedToPublic = .negated) := by
   rcases x with ⟨a, t, n, d⟩
-  by_cases h : 1 ≤ n
-  · simp [trusteeFiduciaryAndReporting, h, FactStatus.all, FactStatus.ofBool,
+  constructor
+  · by_cases h : 1 ≤ n <;> simp [trusteeFiduciaryAndReporting, h, FactStatus.all, FactStatus.ofBool,
       FactStatus.and_eq_established_iff]
-  · simp [trusteeFiduciaryAndReporting, h, FactStatus.all, FactStatus.ofBool,
-      FactStatus.and_eq_established_iff]
+  · by_cases h : 1 ≤ n
+    · have hne : n ≠ 0 := by omega
+      simp [trusteeFiduciaryAndReporting, h, hne, FactStatus.all, FactStatus.ofBool,
+        FactStatus.and_eq_negated_iff]
+    · have h0 : n = 0 := by omega
+      simp [trusteeFiduciaryAndReporting, h0, FactStatus.all, FactStatus.ofBool,
+        FactStatus.and_eq_negated_iff]
 
 /-- 第 50 条信托监察人监督职责与以自己名义起诉权。 -/
 @[legal_model] structure TrustSupervisorInput where
@@ -268,17 +306,25 @@ theorem trustee_fiduciary_and_reporting_complete_iff (x : TrusteeDutyInput) :
      ⟨trig, trig⟩⟩
 
 theorem supervisor_independent_standing_iff (x : TrustSupervisorInput) :
-    (trustSupervisorPowers.expected x).maySueInOwnName = .established ↔
-      x.supervisorDesignated = .established ∧ x.trusteeBreachOrDifficulty = .established :=
-  FactStatus.and_eq_established_iff x.supervisorDesignated x.trusteeBreachOrDifficulty
+    ((trustSupervisorPowers.expected x).maySueInOwnName = .established ↔
+      x.supervisorDesignated = .established ∧ x.trusteeBreachOrDifficulty = .established) ∧
+    ((trustSupervisorPowers.expected x).maySueInOwnName = .negated ↔
+      x.supervisorDesignated = .negated ∨ x.trusteeBreachOrDifficulty = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.supervisorDesignated x.trusteeBreachOrDifficulty,
+   FactStatus.and_eq_negated_iff x.supervisorDesignated x.trusteeBreachOrDifficulty⟩
 
 theorem trust_supervisor_powers_complete_iff (x : TrustSupervisorInput) :
     ((trustSupervisorPowers.expected x).mustReportToSettlor = .established ↔
       x.supervisorDesignated = .established ∧ x.trusteeBreachOrDifficulty = .established) ∧
+    ((trustSupervisorPowers.expected x).mustReportToSettlor = .negated ↔
+      x.supervisorDesignated = .negated ∨ x.trusteeBreachOrDifficulty = .negated) ∧
     ((trustSupervisorPowers.expected x).maySueInOwnName = .established ↔
       x.supervisorDesignated = .established ∧ x.trusteeBreachOrDifficulty = .established) ∧
+    ((trustSupervisorPowers.expected x).maySueInOwnName = .negated ↔
+      x.supervisorDesignated = .negated ∨ x.trusteeBreachOrDifficulty = .negated) ∧
     ((trustSupervisorPowers.expected x).mustReportToSettlor = (trustSupervisorPowers.expected x).maySueInOwnName) := by
-  refine ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_established_iff _ _, rfl⟩
+  refine ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+    FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _, rfl⟩
 
 /-- 第 51 条慈善信托两级法律适用衔接（第五章 → 慈善法其他条款 → 信托法）。 -/
 @[legal_model] structure TrustLawCascadeInput where
@@ -378,13 +424,18 @@ theorem art52_all_three_property_sources_covered (s : CharityPropertySource) :
   cases s <;> decide
 
 theorem property_exclusivity_iff (x : PropertyExclusivityInput) :
-    propertyExclusivityCompliance.expected x = .established ↔
+    (propertyExclusivityCompliance.expected x = .established ↔
       x.allUsedForCharityPerCharterAndAgreement = .established ∧
       x.distributedToFounderDonorOrMember = .negated ∧
-      x.dividedMisappropriatedWithheldOrEmbezzled = .negated := by
+      x.dividedMisappropriatedWithheldOrEmbezzled = .negated) ∧
+    (propertyExclusivityCompliance.expected x = .negated ↔
+      x.allUsedForCharityPerCharterAndAgreement = .negated ∨
+      x.distributedToFounderDonorOrMember = .established ∨
+      x.dividedMisappropriatedWithheldOrEmbezzled = .established) := by
   cases x with | mk src u d m =>
-    cases src <;> simp [propertyExclusivityCompliance, charityPropertySources,
-      FactStatus.all, FactStatus.and_eq_established_iff, factStatus_not_established_iff]
+    cases src <;> constructor <;> simp [propertyExclusivityCompliance, charityPropertySources,
+      FactStatus.all, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 54 条募集财产登记造册专款专用，以及不易储存运输实物的依法拍卖变卖净收入核算（整数分）。 -/
 @[legal_model] structure InKindAuctionInput where
@@ -531,10 +582,14 @@ theorem art55_investment_governance_complete_iff (x : InvestmentGovernanceInput)
      x.hasManagementSystem, x.tracksAndSupervises]⟩
 
 theorem project_management_iff (x : ProjectManagementInput) :
-    projectManagementCompliance.expected x = .established ↔
+    (projectManagementCompliance.expected x = .established ↔
       x.rationallyDesigned = .established ∧ x.optimizedAndLowCost = .established ∧
-      x.hasManagementSystem = .established ∧ x.tracksAndSupervises = .established := by
-  simp [projectManagementCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.hasManagementSystem = .established ∧ x.tracksAndSupervises = .established) ∧
+    (projectManagementCompliance.expected x = .negated ↔
+      x.rationallyDesigned = .negated ∨ x.optimizedAndLowCost = .negated ∨
+      x.hasManagementSystem = .negated ∨ x.tracksAndSupervises = .negated) := by
+  constructor <;> simp [projectManagementCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 58 条慈善项目终止后剩余捐赠财产处理：完整 `LegalModel` 绑定及“或者”德摩根冲突与双文件冲突的多解释证明（复核线索 `ef5a6e5e51ca`）。 -/
 @[legal_model] structure ProjectRemainderCase where
@@ -586,9 +641,13 @@ theorem art58_disjunctive_vs_conjunctive_divergence :
      openFairJust.and designatesManagerRelated.not⟩
 
 theorem art59_beneficiary_selection_iff (o d : FactStatus) :
-    charityBeneficiarySelection.expected o d = .established ↔
-      o = .established ∧ d = .negated := by
-  simp [charityBeneficiarySelection, FactStatus.and_eq_established_iff, factStatus_not_established_iff]
+    (charityBeneficiarySelection.expected o d = .established ↔
+      o = .established ∧ d = .negated) ∧
+    (charityBeneficiarySelection.expected o d = .negated ↔
+      o = .negated ∨ d = .established) := by
+  constructor <;> simp [charityBeneficiarySelection,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 60 条受益人资助协议违约改正请求权与拒不改正后的解除及返还财产请求权。 -/
 @[legal_model] structure BeneficiaryAgreementBreachInput where
@@ -614,24 +673,38 @@ theorem art59_beneficiary_selection_iff (o d : FactStatus) :
      (cureRight, cureRight.and x.refusedToCure)⟩
 
 theorem beneficiary_remedy_two_stage_iff (x : BeneficiaryAgreementBreachInput) :
-    (beneficiaryAgreementRemedy.expected x).2 = .established ↔
+    ((beneficiaryAgreementRemedy.expected x).2 = .established ↔
       x.hasAgreement = .established ∧
       (x.misusedProperty = .established ∨ x.otherSeriousBreach = .established) ∧
-      x.refusedToCure = .established := by
-  simp only [beneficiaryAgreementRemedy, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff, and_assoc]
+      x.refusedToCure = .established) ∧
+    ((beneficiaryAgreementRemedy.expected x).2 = .negated ↔
+      x.hasAgreement = .negated ∨
+      (x.misusedProperty = .negated ∧ x.otherSeriousBreach = .negated) ∨
+      x.refusedToCure = .negated) := by
+  constructor <;> simp only [beneficiaryAgreementRemedy,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff, and_assoc, or_assoc]
 
 theorem beneficiary_remedy_complete_iff (x : BeneficiaryAgreementBreachInput) :
     ((beneficiaryAgreementRemedy.expected x).1 = .established ↔
       x.hasAgreement = .established ∧
       (x.misusedProperty = .established ∨ x.otherSeriousBreach = .established)) ∧
+    ((beneficiaryAgreementRemedy.expected x).1 = .negated ↔
+      x.hasAgreement = .negated ∨
+      (x.misusedProperty = .negated ∧ x.otherSeriousBreach = .negated)) ∧
     ((beneficiaryAgreementRemedy.expected x).2 = .established ↔
       x.hasAgreement = .established ∧
       (x.misusedProperty = .established ∨ x.otherSeriousBreach = .established) ∧
-      x.refusedToCure = .established) := by
-  refine ⟨?_, beneficiary_remedy_two_stage_iff x⟩
-  simp only [beneficiaryAgreementRemedy, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+      x.refusedToCure = .established) ∧
+    ((beneficiaryAgreementRemedy.expected x).2 = .negated ↔
+      x.hasAgreement = .negated ∨
+      (x.misusedProperty = .negated ∧ x.otherSeriousBreach = .negated) ∨
+      x.refusedToCure = .negated) := by
+  refine ⟨?_, ?_, (beneficiary_remedy_two_stage_iff x).1, (beneficiary_remedy_two_stage_iff x).2⟩
+  · simp only [beneficiaryAgreementRemedy, FactStatus.and_eq_established_iff,
+      factStatus_or_established_iff]
+  · simp only [beneficiaryAgreementRemedy, FactStatus.and_eq_negated_iff,
+      factStatus_or_negated_iff]
 
 /-! ## 第 61 条第 1–4 款 × 民发〔2024〕76 号：慈善信托年度支出与管理费用阶梯断崖精确证明 -/
 

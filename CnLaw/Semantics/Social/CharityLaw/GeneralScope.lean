@@ -47,6 +47,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第一章 总则（第 1–7 条） -/
 
 @[legal_model, legal_non_action] inductive ParticipantRole where
@@ -83,7 +93,8 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
      if protectedParticipants.expected.contains role then lawfulInterest else .negated⟩
 
 theorem participant_protection_iff (r : ParticipantRole) (i : FactStatus) :
-    participantProtectionClaim.expected r i = .established ↔ i = .established := by
+    (participantProtectionClaim.expected r i = .established ↔ i = .established) ∧
+    (participantProtectionClaim.expected r i = .negated ↔ i = .negated) := by
   cases r <;> cases i <;> decide
 
 /-- 第 2 条适用范围与特别法优先规则。 -/
@@ -110,11 +121,15 @@ theorem participant_protection_iff (r : ParticipantRole) (i : FactStatus) :
      ⟨base, base.and x.hasSpecialLawRule.not, base.and x.hasSpecialLawRule⟩⟩
 
 theorem lex_specialis_overrides_general (x : ScopeInput) :
-    (applicabilityAndLexSpecialis.expected x).applyCharityLawDirectly = .established ↔
+    ((applicabilityAndLexSpecialis.expected x).applyCharityLawDirectly = .established ↔
       x.isStatutoryActor = .established ∧ x.isCharityOrRelatedActivity = .established ∧
-      x.hasSpecialLawRule = .negated := by
-  simp only [applicabilityAndLexSpecialis, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff, and_assoc]
+      x.hasSpecialLawRule = .negated) ∧
+    ((applicabilityAndLexSpecialis.expected x).applyCharityLawDirectly = .negated ↔
+      x.isStatutoryActor = .negated ∨ x.isCharityOrRelatedActivity = .negated ∨
+      x.hasSpecialLawRule = .established) := by
+  constructor <;> simp only [applicabilityAndLexSpecialis,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff, and_assoc, or_assoc]
 
 theorem special_law_triggers_deference (a c : FactStatus) :
     (applicabilityAndLexSpecialis.expected ⟨a, c, .established⟩).applyCharityLawDirectly =
@@ -124,14 +139,24 @@ theorem special_law_triggers_deference (a c : FactStatus) :
 theorem applicability_lex_specialis_complete_iff (x : ScopeInput) :
     ((applicabilityAndLexSpecialis.expected x).withinGeneralScope = .established ↔
       x.isStatutoryActor = .established ∧ x.isCharityOrRelatedActivity = .established) ∧
+    ((applicabilityAndLexSpecialis.expected x).withinGeneralScope = .negated ↔
+      x.isStatutoryActor = .negated ∨ x.isCharityOrRelatedActivity = .negated) ∧
     ((applicabilityAndLexSpecialis.expected x).applyCharityLawDirectly = .established ↔
       x.isStatutoryActor = .established ∧ x.isCharityOrRelatedActivity = .established ∧
       x.hasSpecialLawRule = .negated) ∧
+    ((applicabilityAndLexSpecialis.expected x).applyCharityLawDirectly = .negated ↔
+      x.isStatutoryActor = .negated ∨ x.isCharityOrRelatedActivity = .negated ∨
+      x.hasSpecialLawRule = .established) ∧
     ((applicabilityAndLexSpecialis.expected x).deferToSpecialLaw = .established ↔
       x.isStatutoryActor = .established ∧ x.isCharityOrRelatedActivity = .established ∧
-      x.hasSpecialLawRule = .established) := by
-  refine ⟨FactStatus.and_eq_established_iff _ _, lex_specialis_overrides_general x, ?_⟩
-  simp only [applicabilityAndLexSpecialis, FactStatus.and_eq_established_iff, and_assoc]
+      x.hasSpecialLawRule = .established) ∧
+    ((applicabilityAndLexSpecialis.expected x).deferToSpecialLaw = .negated ↔
+      x.isStatutoryActor = .negated ∨ x.isCharityOrRelatedActivity = .negated ∨
+      x.hasSpecialLawRule = .negated) := by
+  refine ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+    (lex_specialis_overrides_general x).1, (lex_specialis_overrides_general x).2, ?_, ?_⟩
+  · simp only [applicabilityAndLexSpecialis, FactStatus.and_eq_established_iff, and_assoc]
+  · simp only [applicabilityAndLexSpecialis, FactStatus.and_eq_negated_iff, or_assoc]
 
 /-- 第 3 条六类法定慈善活动。 -/
 @[legal_model, legal_non_action] inductive CharityCategory where
@@ -200,10 +225,14 @@ theorem applicability_lex_specialis_complete_iff (x : ScopeInput) :
      ⟨qualifies, art41, art93⟩⟩
 
 theorem charity_activity_iff (x : CharityActivityInput) :
-    (charityActivityCheck.expected x).qualifiesAsCharityActivity = .established ↔
+    ((charityActivityCheck.expected x).qualifiesAsCharityActivity = .established ↔
       x.statutoryActor = .established ∧ x.byPropertyOrServiceOrOtherWay = .established ∧
-      x.voluntary = .established ∧ x.publicWelfare = .established := by
-  simp [charityActivityCheck, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.voluntary = .established ∧ x.publicWelfare = .established) ∧
+    ((charityActivityCheck.expected x).qualifiesAsCharityActivity = .negated ↔
+      x.statutoryActor = .negated ∨ x.byPropertyOrServiceOrOtherWay = .negated ∨
+      x.voluntary = .negated ∨ x.publicWelfare = .negated) := by
+  constructor <;> simp [charityActivityCheck, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem charity_category_tier_split :
     (charityActivityCheck.expected ⟨.established, .established, .established, .established, .emergencyDisasterRelief⟩).qualifiesForArt41Item2 = true ∧
@@ -215,12 +244,15 @@ theorem charity_activity_complete_iff (x : CharityActivityInput) :
     ((charityActivityCheck.expected x).qualifiesAsCharityActivity = .established ↔
       x.statutoryActor = .established ∧ x.byPropertyOrServiceOrOtherWay = .established ∧
       x.voluntary = .established ∧ x.publicWelfare = .established) ∧
+    ((charityActivityCheck.expected x).qualifiesAsCharityActivity = .negated ↔
+      x.statutoryActor = .negated ∨ x.byPropertyOrServiceOrOtherWay = .negated ∨
+      x.voluntary = .negated ∨ x.publicWelfare = .negated) ∧
     ((charityActivityCheck.expected x).qualifiesForArt41Item2 = true ↔
       x.category = .povertyAlleviation ∨ x.category = .careForVulnerable ∨
       x.category = .emergencyDisasterRelief) ∧
     ((charityActivityCheck.expected x).qualifiesForArt93Land = true ↔
       x.category = .povertyAlleviation ∨ x.category = .careForVulnerable) := by
-  refine ⟨charity_activity_iff x, ?_, ?_⟩
+  refine ⟨(charity_activity_iff x).1, (charity_activity_iff x).2, ?_, ?_⟩
   · rcases x with ⟨a, b, c, d, cat⟩
     cases cat <;> simp [charityActivityCheck]
   · rcases x with ⟨a, b, c, d, cat⟩
@@ -255,13 +287,19 @@ theorem charity_activity_complete_iff (x : CharityActivityInput) :
        c.harmsPublicInterest.not, c.harmsOthersLawfulRights.not]⟩
 
 theorem conduct_compliance_iff (c : ConductPrinciplesInput) :
-    charityConductCompliance.expected c = .established ↔
+    (charityConductCompliance.expected c = .established ↔
       c.adheresPartyLeadership = .established ∧ c.lawful = .established ∧
       c.voluntary = .established ∧ c.honest = .established ∧ c.nonprofit = .established ∧
       c.violatesPublicMorals = .negated ∧ c.endangersNationalSecurity = .negated ∧
-      c.harmsPublicInterest = .negated ∧ c.harmsOthersLawfulRights = .negated := by
-  simp [charityConductCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      c.harmsPublicInterest = .negated ∧ c.harmsOthersLawfulRights = .negated) ∧
+    (charityConductCompliance.expected c = .negated ↔
+      c.adheresPartyLeadership = .negated ∨ c.lawful = .negated ∨
+      c.voluntary = .negated ∨ c.honest = .negated ∨ c.nonprofit = .negated ∨
+      c.violatesPublicMorals = .established ∨ c.endangersNationalSecurity = .established ∨
+      c.harmsPublicInterest = .established ∨ c.harmsOthersLawfulRights = .established) := by
+  constructor <;> simp [charityConductCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 5 条国家鼓励与支持依法开展慈善活动。 -/
 @[legal_model] def nationalEncouragementScope :
@@ -275,9 +313,11 @@ theorem conduct_compliance_iff (c : ConductPrinciplesInput) :
    fun actor lawfulCharity => actor.and lawfulCharity⟩
 
 theorem national_encouragement_iff (a l : FactStatus) :
-    nationalEncouragementScope.expected a l = .established ↔
-      a = .established ∧ l = .established :=
-  FactStatus.and_eq_established_iff a l
+    (nationalEncouragementScope.expected a l = .established ↔
+      a = .established ∧ l = .established) ∧
+    (nationalEncouragementScope.expected a l = .negated ↔
+      a = .negated ∨ l = .negated) :=
+  ⟨FactStatus.and_eq_established_iff a l, FactStatus.and_eq_negated_iff a l⟩
 
 /-- 第 6 条行政管理体制与业务主管单位双轨监管。 -/
 @[legal_model] structure AuthorityRoleInput where
@@ -316,24 +356,35 @@ theorem national_encouragement_iff (a l : FactStatus) :
       x.hasSupervisingUnit.and x.isSupervisingUnit⟩⟩
 
 theorem authority_supervising_unit_conditional (x : AuthorityRoleInput) :
-    (authorityCompetence.expected x).supervisingUnitGuidanceDuty = .established ↔
-      x.hasSupervisingUnit = .established ∧ x.isSupervisingUnit = .established :=
-  FactStatus.and_eq_established_iff x.hasSupervisingUnit x.isSupervisingUnit
+    ((authorityCompetence.expected x).supervisingUnitGuidanceDuty = .established ↔
+      x.hasSupervisingUnit = .established ∧ x.isSupervisingUnit = .established) ∧
+    ((authorityCompetence.expected x).supervisingUnitGuidanceDuty = .negated ↔
+      x.hasSupervisingUnit = .negated ∨ x.isSupervisingUnit = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.hasSupervisingUnit x.isSupervisingUnit,
+   FactStatus.and_eq_negated_iff x.hasSupervisingUnit x.isSupervisingUnit⟩
 
 theorem local_mca_requires_jurisdiction (x : AuthorityRoleInput) :
-    (authorityCompetence.expected x).localSupervisionDuty = .established ↔
-      x.isCountyOrAboveLocalMca = .established ∧ x.withinLocalJurisdiction = .established :=
-  FactStatus.and_eq_established_iff x.isCountyOrAboveLocalMca x.withinLocalJurisdiction
+    ((authorityCompetence.expected x).localSupervisionDuty = .established ↔
+      x.isCountyOrAboveLocalMca = .established ∧ x.withinLocalJurisdiction = .established) ∧
+    ((authorityCompetence.expected x).localSupervisionDuty = .negated ↔
+      x.isCountyOrAboveLocalMca = .negated ∨ x.withinLocalJurisdiction = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.isCountyOrAboveLocalMca x.withinLocalJurisdiction,
+   FactStatus.and_eq_negated_iff x.isCountyOrAboveLocalMca x.withinLocalJurisdiction⟩
 
 theorem authority_competence_complete_iff (x : AuthorityRoleInput) :
     ((authorityCompetence.expected x).coordinationDuty = x.isCountyOrAboveGov) ∧
     ((authorityCompetence.expected x).nationalSupervisionDuty = x.isStateCouncilMca) ∧
     ((authorityCompetence.expected x).localSupervisionDuty = .established ↔
       x.isCountyOrAboveLocalMca = .established ∧ x.withinLocalJurisdiction = .established) ∧
+    ((authorityCompetence.expected x).localSupervisionDuty = .negated ↔
+      x.isCountyOrAboveLocalMca = .negated ∨ x.withinLocalJurisdiction = .negated) ∧
     ((authorityCompetence.expected x).sectoralDuty = x.isRelevantDeptWithinScope) ∧
     ((authorityCompetence.expected x).supervisingUnitGuidanceDuty = .established ↔
-      x.hasSupervisingUnit = .established ∧ x.isSupervisingUnit = .established) :=
-  ⟨rfl, rfl, local_mca_requires_jurisdiction x, rfl, authority_supervising_unit_conditional x⟩
+      x.hasSupervisingUnit = .established ∧ x.isSupervisingUnit = .established) ∧
+    ((authorityCompetence.expected x).supervisingUnitGuidanceDuty = .negated ↔
+      x.hasSupervisingUnit = .negated ∨ x.isSupervisingUnit = .negated) :=
+  ⟨rfl, rfl, (local_mca_requires_jurisdiction x).1, (local_mca_requires_jurisdiction x).2,
+   rfl, (authority_supervising_unit_conditional x).1, (authority_supervising_unit_conditional x).2⟩
 
 /-- 第 7 条中华慈善日（每年 9 月 5 日，采用 `TimePeriod.Ymd` 精确校验合法公历日）。 -/
 @[legal_model] def chinaCharityDay : LegalModel (Ymd → Option Bool) :=
@@ -397,10 +448,14 @@ theorem china_charity_day_iff (d : Ymd) :
      x.publicFacingCharityPurpose, x.nonprofit]⟩
 
 theorem charity_org_status_iff (x : CharityOrgQualificationInput) :
-    charityOrgStatus.expected x = .established ↔
+    (charityOrgStatus.expected x = .established ↔
       x.lawfullyEstablished = .established ∧ x.compliesWithLaw = .established ∧
-      x.publicFacingCharityPurpose = .established ∧ x.nonprofit = .established := by
-  simp [charityOrgStatus, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.publicFacingCharityPurpose = .established ∧ x.nonprofit = .established) ∧
+    (charityOrgStatus.expected x = .negated ↔
+      x.lawfullyEstablished = .negated ∨ x.compliesWithLaw = .negated ∨
+      x.publicFacingCharityPurpose = .negated ∨ x.nonprofit = .negated) := by
+  constructor <;> simp [charityOrgStatus, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 10 条第 2–3 款：已经设立的非营利性组织申请认定为慈善组织的 20 日基期与至多 60 日延长期限。 -/
 @[legal_model] structure RecognitionExtension where
@@ -440,52 +495,95 @@ theorem recognition_ordinary_and_cap (e : RecognitionExtension) (d : Nat) :
   · intro h; simp [recognitionTimeLimit, h, show ¬ d ≤ 20 by omega]; decide
 
 theorem recognition_extension_iff (a b c : FactStatus) (d n : Nat) (h : 20 < d) :
-    recognitionTimeLimit.expected .established ⟨a, b, c, some n⟩ (some d) = .established ↔
-      a = .established ∧ b = .established ∧ c = .established ∧ n ≤ 60 ∧ d ≤ 20 + n := by
+    (recognitionTimeLimit.expected .established ⟨a, b, c, some n⟩ (some d) = .established ↔
+      a = .established ∧ b = .established ∧ c = .established ∧ n ≤ 60 ∧ d ≤ 20 + n) ∧
+    (recognitionTimeLimit.expected .established ⟨a, b, c, some n⟩ (some d) = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated ∨ ¬ (n ≤ 60 ∧ d ≤ 20 + n)) := by
   have hnot20 : ¬ d ≤ 20 := by omega
-  by_cases h80 : 80 < d
-  · simp [recognitionTimeLimit, hnot20, h80]
-    constructor
-    · intro heq; cases heq
-    · intro ⟨_, _, _, hn, hd⟩; omega
-  · simp [recognitionTimeLimit, hnot20, h80, FactStatus.and_eq_established_iff, and_assoc,
-      show ∀ p : Bool, FactStatus.ofBool p = .established ↔ p = true by intro p; cases p <;> decide]
+  constructor
+  · by_cases h80 : 80 < d
+    · simp [recognitionTimeLimit, hnot20, h80]
+      constructor
+      · intro heq; cases heq
+      · intro ⟨_, _, _, hn, hd⟩; omega
+    · simp [recognitionTimeLimit, hnot20, h80, FactStatus.and_eq_established_iff, and_assoc,
+        show ∀ p : Bool, FactStatus.ofBool p = .established ↔ p = true by intro p; cases p <;> decide]
+  · by_cases h80 : 80 < d
+    · simp [recognitionTimeLimit, hnot20, h80, FactStatus.and]
+      right; right; right; intro hn; omega
+    · simp [recognitionTimeLimit, hnot20, h80, FactStatus.and_eq_negated_iff, or_assoc,
+        show ∀ p : Bool, FactStatus.ofBool p = .negated ↔ p = false by intro p; cases p <;> decide]
 
 theorem recognition_time_limit_complete_iff (elig : FactStatus) (ext : RecognitionExtension)
     (elapsed : Option Nat) :
-    recognitionTimeLimit.expected elig ext elapsed = .established ↔
+    (recognitionTimeLimit.expected elig ext elapsed = .established ↔
       elig = .established ∧
       ∃ d, elapsed = some d ∧
         (d ≤ 20 ∨
          (20 < d ∧ d ≤ 80 ∧ ext.specialNeed = .established ∧
           ext.stateCouncilMcaApproval = .established ∧ ext.appropriate = .established ∧
-          ∃ n, ext.extraDays = some n ∧ n ≤ 60 ∧ d ≤ 20 + n)) := by
-  unfold recognitionTimeLimit
-  dsimp only
-  rw [FactStatus.and_eq_established_iff]
-  apply and_congr_right
-  intro _
-  cases elapsed with
-  | none => simp
-  | some d =>
-    by_cases h20 : d ≤ 20
-    · simp [h20]
-    · by_cases h80 : d > 80
-      · have hnotle80 : ¬ d ≤ 80 := by omega
-        simp [h20, h80, hnotle80]
-      · have hgt20 : 20 < d := by omega
-        have hle80 : d ≤ 80 := by omega
-        rcases ext with ⟨sn, ap, appr, ed⟩
-        cases ed with
-        | none =>
-          simp [h20, h80, FactStatus.and_eq_established_iff]
-        | some n =>
-          simp only [h20, h80, hgt20, hle80, ↓reduceIte, FactStatus.and_eq_established_iff,
-            Option.some.injEq, exists_eq_left', true_and, false_or]
-          have hofb : FactStatus.ofBool (decide (n ≤ 60 ∧ d ≤ 20 + n)) = .established ↔
-              n ≤ 60 ∧ d ≤ 20 + n := by
-            by_cases hn : n ≤ 60 ∧ d ≤ 20 + n <;> simp [hn, FactStatus.ofBool]
-          rw [hofb, and_assoc, and_assoc]
+          ∃ n, ext.extraDays = some n ∧ n ≤ 60 ∧ d ≤ 20 + n))) ∧
+    (recognitionTimeLimit.expected elig ext elapsed = .negated ↔
+      elig = .negated ∨
+      ∃ d, elapsed = some d ∧
+        (80 < d ∨
+         (20 < d ∧ d ≤ 80 ∧
+          (ext.specialNeed = .negated ∨ ext.stateCouncilMcaApproval = .negated ∨
+           ext.appropriate = .negated ∨
+           ∃ n, ext.extraDays = some n ∧ ¬ (n ≤ 60 ∧ d ≤ 20 + n))))) := by
+  constructor
+  · unfold recognitionTimeLimit
+    dsimp only
+    rw [FactStatus.and_eq_established_iff]
+    apply and_congr_right
+    intro _
+    cases elapsed with
+    | none => simp
+    | some d =>
+      by_cases h20 : d ≤ 20
+      · simp [h20]
+      · by_cases h80 : d > 80
+        · have hnotle80 : ¬ d ≤ 80 := by omega
+          simp [h20, h80, hnotle80]
+        · have hgt20 : 20 < d := by omega
+          have hle80 : d ≤ 80 := by omega
+          rcases ext with ⟨sn, ap, appr, ed⟩
+          cases ed with
+          | none =>
+            simp [h20, h80, FactStatus.and_eq_established_iff]
+          | some n =>
+            simp only [h20, h80, hgt20, hle80, ↓reduceIte, FactStatus.and_eq_established_iff,
+              Option.some.injEq, exists_eq_left', true_and, false_or]
+            have hofb : FactStatus.ofBool (decide (n ≤ 60 ∧ d ≤ 20 + n)) = .established ↔
+                n ≤ 60 ∧ d ≤ 20 + n := by
+              by_cases hn : n ≤ 60 ∧ d ≤ 20 + n <;> simp [hn, FactStatus.ofBool]
+            rw [hofb, and_assoc, and_assoc]
+  · unfold recognitionTimeLimit
+    dsimp only
+    rw [FactStatus.and_eq_negated_iff]
+    apply or_congr_right
+    cases elapsed with
+    | none => simp
+    | some d =>
+      by_cases h20 : d ≤ 20
+      · have hnotgt80 : ¬ 80 < d := by omega
+        have hnotgt20 : ¬ 20 < d := by omega
+        simp [h20, hnotgt80, hnotgt20]
+      · by_cases h80 : d > 80
+        · simp [h20, h80]
+        · have hgt20 : 20 < d := by omega
+          have hle80 : d ≤ 80 := by omega
+          rcases ext with ⟨sn, ap, appr, ed⟩
+          cases ed with
+          | none =>
+            simp [h20, h80, hgt20, hle80, FactStatus.and_eq_negated_iff]
+          | some n =>
+            simp only [h20, h80, hgt20, hle80, ↓reduceIte, FactStatus.and_eq_negated_iff,
+              Option.some.injEq, exists_eq_left', true_and, false_or]
+            have hofb : FactStatus.ofBool (decide (n ≤ 60 ∧ d ≤ 20 + n)) = .negated ↔
+                ¬ (n ≤ 60 ∧ d ≤ 20 + n) := by
+              by_cases hn : n ≤ 60 ∧ d ≤ 20 + n <;> simp [hn, FactStatus.ofBool]
+            rw [hofb, or_assoc, or_assoc]
 
 /-- 第 11 条慈善组织章程十项必备事项。 -/
 @[legal_model, legal_non_action] inductive CharterItem where
@@ -546,17 +644,32 @@ theorem recognition_time_limit_complete_iff (elig : FactStatus) (ext : Recogniti
    fun lawful hasItem => lawful.and (FactStatus.all (charterItems.expected.map hasItem))⟩
 
 theorem charter_compliance_iff (lawful : FactStatus) (hasItem : CharterItem → FactStatus) :
-    charterCompliance.expected lawful hasItem = .established ↔
-      lawful = .established ∧ ∀ item : CharterItem, hasItem item = .established := by
-  unfold charterCompliance
-  rw [FactStatus.and_eq_established_iff, FactStatus.all_eq_established_iff]
+    (charterCompliance.expected lawful hasItem = .established ↔
+      lawful = .established ∧ ∀ item : CharterItem, hasItem item = .established) ∧
+    (charterCompliance.expected lawful hasItem = .negated ↔
+      lawful = .negated ∨ ∃ item : CharterItem, hasItem item = .negated) := by
   constructor
-  · intro ⟨hl, hall⟩
-    refine ⟨hl, fun item => hall (hasItem item) (List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩)⟩
-  · intro ⟨hl, hall⟩
-    refine ⟨hl, fun s hs => ?_⟩
-    obtain ⟨item, _, rfl⟩ := List.mem_map.mp hs
-    exact hall item
+  · unfold charterCompliance
+    rw [FactStatus.and_eq_established_iff, FactStatus.all_eq_established_iff]
+    constructor
+    · intro ⟨hl, hall⟩
+      refine ⟨hl, fun item => hall (hasItem item) (List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩)⟩
+    · intro ⟨hl, hall⟩
+      refine ⟨hl, fun s hs => ?_⟩
+      obtain ⟨item, _, rfl⟩ := List.mem_map.mp hs
+      exact hall item
+  · unfold charterCompliance
+    rw [FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff]
+    constructor
+    · intro h
+      rcases h with hl | ⟨s, hs, hneg⟩
+      · exact Or.inl hl
+      · obtain ⟨item, _, rfl⟩ := List.mem_map.mp hs
+        exact Or.inr ⟨item, hneg⟩
+    · intro h
+      rcases h with hl | ⟨item, hneg⟩
+      · exact Or.inl hl
+      · exact Or.inr ⟨hasItem item, List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩, hneg⟩
 
 /-- 第 12 条内部治理结构与国家统一会计制度。 -/
 @[legal_model] structure GovernanceAccountingInput where
@@ -583,11 +696,16 @@ theorem charter_compliance_iff (lawful : FactStatus) (hasItem : CharterItem → 
      g.soundAccountingSupervision, g.acceptsGovOversight]⟩
 
 theorem governance_accounting_iff (g : GovernanceAccountingInput) :
-    governanceAndAccounting.expected g = .established ↔
+    (governanceAndAccounting.expected g = .established ↔
       g.soundInternalStructure = .established ∧ g.clearDecisionExecutionSupervision = .established ∧
       g.followsUnifiedAccounting = .established ∧ g.lawfulAccountingRecords = .established ∧
-      g.soundAccountingSupervision = .established ∧ g.acceptsGovOversight = .established := by
-  simp [governanceAndAccounting, FactStatus.all, FactStatus.and_eq_established_iff]
+      g.soundAccountingSupervision = .established ∧ g.acceptsGovOversight = .established) ∧
+    (governanceAndAccounting.expected g = .negated ↔
+      g.soundInternalStructure = .negated ∨ g.clearDecisionExecutionSupervision = .negated ∨
+      g.followsUnifiedAccounting = .negated ∨ g.lawfulAccountingRecords = .negated ∨
+      g.soundAccountingSupervision = .negated ∨ g.acceptsGovOversight = .negated) := by
+  constructor <;> simp [governanceAndAccounting, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 13 条年度工作报告和财务会计报告及其六项必备内容。 -/
 @[legal_model, legal_non_action] inductive AnnualReportTopic where
@@ -628,21 +746,39 @@ theorem governance_accounting_iff (g : GovernanceAccountingInput) :
      FactStatus.all (submittedWork :: submittedFinance :: annualReportTopics.expected.map topicPresent)⟩
 
 theorem annual_report_compliance_iff (w f : FactStatus) (t : AnnualReportTopic → FactStatus) :
-    annualReportCompliance.expected w f t = .established ↔
-      w = .established ∧ f = .established ∧ ∀ k : AnnualReportTopic, t k = .established := by
-  unfold annualReportCompliance
-  rw [FactStatus.all_eq_established_iff]
+    (annualReportCompliance.expected w f t = .established ↔
+      w = .established ∧ f = .established ∧ ∀ k : AnnualReportTopic, t k = .established) ∧
+    (annualReportCompliance.expected w f t = .negated ↔
+      w = .negated ∨ f = .negated ∨ ∃ k : AnnualReportTopic, t k = .negated) := by
   constructor
-  · intro h
-    refine ⟨h w (by simp), h f (by simp), fun k =>
-      h (t k) (by simp; right; right; exact ⟨k, by cases k <;> decide, rfl⟩)⟩
-  · intro ⟨hw, hf, hall⟩ s hs
-    simp only [List.mem_cons] at hs
-    rcases hs with rfl | rfl | hmem
-    · exact hw
-    · exact hf
-    · obtain ⟨k, _, rfl⟩ := List.mem_map.mp hmem
-      exact hall k
+  · unfold annualReportCompliance
+    rw [FactStatus.all_eq_established_iff]
+    constructor
+    · intro h
+      refine ⟨h w (by simp), h f (by simp), fun k =>
+        h (t k) (by simp; right; right; exact ⟨k, by cases k <;> decide, rfl⟩)⟩
+    · intro ⟨hw, hf, hall⟩ s hs
+      simp only [List.mem_cons] at hs
+      rcases hs with rfl | rfl | hmem
+      · exact hw
+      · exact hf
+      · obtain ⟨k, _, rfl⟩ := List.mem_map.mp hmem
+        exact hall k
+  · unfold annualReportCompliance
+    rw [FactStatus.all_eq_negated_iff]
+    constructor
+    · intro ⟨s, hs, hneg⟩
+      simp only [List.mem_cons] at hs
+      rcases hs with rfl | rfl | hmem
+      · exact Or.inl hneg
+      · exact Or.inr (Or.inl hneg)
+      · obtain ⟨k, _, rfl⟩ := List.mem_map.mp hmem
+        exact Or.inr (Or.inr ⟨k, hneg⟩)
+    · intro h
+      rcases h with hw | hf | ⟨k, hk⟩
+      · exact ⟨w, by simp, hw⟩
+      · exact ⟨f, by simp, hf⟩
+      · exact ⟨t k, by simp; right; right; exact ⟨k, by cases k <;> decide, rfl⟩, hk⟩
 
 /-- 第 14 条第 1 款：禁止利用关联关系损害三类法益。 -/
 @[legal_model] def relatedPartyHarmBan :
@@ -657,11 +793,15 @@ theorem annual_report_compliance_iff (w f : FactStatus) (t : AnnualReportTopic �
      coveredRole.and (usedRelation.and (harmedOrg.or (harmedBeneficiary.or harmedPublic)))⟩
 
 theorem related_party_harm_iff (r u o b p : FactStatus) :
-    relatedPartyHarmBan.expected r u o b p = .established ↔
+    (relatedPartyHarmBan.expected r u o b p = .established ↔
       r = .established ∧ u = .established ∧
-      (o = .established ∨ b = .established ∨ p = .established) := by
-  simp only [relatedPartyHarmBan, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+      (o = .established ∨ b = .established ∨ p = .established)) ∧
+    (relatedPartyHarmBan.expected r u o b p = .negated ↔
+      r = .negated ∨ u = .negated ∨
+      (o = .negated ∧ b = .negated ∧ p = .negated)) := by
+  constructor <;> simp only [relatedPartyHarmBan,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 15 条三项独立活动禁令。 -/
 @[legal_model] structure Art15ViolationInput where
@@ -680,11 +820,16 @@ theorem related_party_harm_iff (r u o b p : FactStatus) :
      (v.acceptsUnlawfulOrImmoralDonationCondition.or v.imposesUnlawfulOrImmoralBeneficiaryCondition)⟩
 
 theorem art15_violation_iff (v : Art15ViolationInput) :
-    charityActivityRedLines.expected v = .established ↔
+    (charityActivityRedLines.expected v = .established ↔
       v.harmsNationalSecurityOrPublicInterest = .established ∨
       v.acceptsUnlawfulOrImmoralDonationCondition = .established ∨
-      v.imposesUnlawfulOrImmoralBeneficiaryCondition = .established := by
-  simp only [charityActivityRedLines, factStatus_or_established_iff]
+      v.imposesUnlawfulOrImmoralBeneficiaryCondition = .established) ∧
+    (charityActivityRedLines.expected v = .negated ↔
+      v.harmsNationalSecurityOrPublicInterest = .negated ∧
+      v.acceptsUnlawfulOrImmoralDonationCondition = .negated ∧
+      v.imposesUnlawfulOrImmoralBeneficiaryCondition = .negated) := by
+  constructor <;> simp only [charityActivityRedLines,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 16 条负责人任职禁止四项情形、公历五年窗口与刑罚执行完毕前空档（多解释对照）。 -/
 @[legal_model, legal_non_action] inductive OfficerDisqualGround where
@@ -921,12 +1066,22 @@ theorem art17_two_year_leap_calendar_boundary :
 
 theorem liquidation_30day_and_court_fallback (d : Nat) :
     ((liquidationLifecycle.expected ⟨.established, .established, some d, .established, .negated, .negated, .negated⟩).timelyGroupFormation = .established ↔ d ≤ 30) ∧
-    (30 < d → (liquidationLifecycle.expected ⟨.established, .established, some d, .established, .negated, .negated, .negated⟩).mcaMayApplyCourtLiquidation = .established) := by
-  constructor
+    ((liquidationLifecycle.expected ⟨.established, .established, some d, .established, .negated, .negated, .negated⟩).timelyGroupFormation = .negated ↔ 30 < d) ∧
+    ((liquidationLifecycle.expected ⟨.established, .established, some d, .established, .negated, .negated, .negated⟩).mcaMayApplyCourtLiquidation = .established ↔ 30 < d) ∧
+    ((liquidationLifecycle.expected ⟨.established, .established, some d, .established, .negated, .negated, .negated⟩).mcaMayApplyCourtLiquidation = .negated ↔ d ≤ 30) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · by_cases h : d ≤ 30 <;> simp [liquidationLifecycle, h, FactStatus.ofBool] <;> decide
-  · intro h
-    simp [liquidationLifecycle, h, FactStatus.ofBool]
-    decide
+  · by_cases h : d ≤ 30
+    · have hnot : ¬ 30 < d := by omega
+      simp [liquidationLifecycle, h, hnot, FactStatus.ofBool]; decide
+    · have hgt : 30 < d := by omega
+      simp [liquidationLifecycle, h, hgt, FactStatus.ofBool]; decide
+  · by_cases h : 30 < d <;> simp [liquidationLifecycle, h, FactStatus.ofBool] <;> decide
+  · by_cases h : 30 < d
+    · have hnot : ¬ d ≤ 30 := by omega
+      simp [liquidationLifecycle, h, hnot, FactStatus.ofBool]; decide
+    · have hle : d ≤ 30 := by omega
+      simp [liquidationLifecycle, h, hle, FactStatus.ofBool]; decide
 
 /-- 复核线索 `e7129b60f5b0`：第 18 条第 3 款字面要求清算后剩余财产“转给宗旨相同或者相近的慈善组织”；
 当合格受让慈善组织集合为空（`eligibleRecipientCount = 0`）且仍有正额剩余财产（`remainingFen > 0`）时，
@@ -998,11 +1153,16 @@ theorem art18_empty_recipient_deadlock (rem : Nat) (hPos : 0 < rem)
      x.promotesExchange, x.enhancesCredibility, x.promotesCharityDevelopment]⟩
 
 theorem industry_assoc_duties_iff (x : IndustryAssocInput) :
-    industryAssociationDuties.expected x = .established ↔
+    (industryAssociationDuties.expected x = .established ↔
       x.lawfullyEstablished = .established ∧ x.reflectsIndustryDemands = .established ∧
       x.promotesExchange = .established ∧ x.enhancesCredibility = .established ∧
-      x.promotesCharityDevelopment = .established := by
-  simp [industryAssociationDuties, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.promotesCharityDevelopment = .established) ∧
+    (industryAssociationDuties.expected x = .negated ↔
+      x.lawfullyEstablished = .negated ∨ x.reflectsIndustryDemands = .negated ∨
+      x.promotesExchange = .negated ∨ x.enhancesCredibility = .negated ∨
+      x.promotesCharityDevelopment = .negated) := by
+  constructor <;> simp [industryAssociationDuties, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 20 条国务院立法授权（慈善组织组织形式与登记管理具体办法专属国务院制定）。 -/
 @[legal_model] def stateCouncilOrgRulemaking :
@@ -1016,9 +1176,11 @@ theorem industry_assoc_duties_iff (x : IndustryAssocInput) :
    fun isStateCouncil isTargetMatter => isStateCouncil.and isTargetMatter⟩
 
 theorem state_council_rulemaking_iff (sc tm : FactStatus) :
-    stateCouncilOrgRulemaking.expected sc tm = .established ↔
-      sc = .established ∧ tm = .established :=
-  FactStatus.and_eq_established_iff sc tm
+    (stateCouncilOrgRulemaking.expected sc tm = .established ↔
+      sc = .established ∧ tm = .established) ∧
+    (stateCouncilOrgRulemaking.expected sc tm = .negated ↔
+      sc = .negated ∨ tm = .negated) :=
+  ⟨FactStatus.and_eq_established_iff sc tm, FactStatus.and_eq_negated_iff sc tm⟩
 
 -- 纯内核回归验证
 example : chinaCharityDay.expected ⟨2026, 9, 5⟩ = some true ∧

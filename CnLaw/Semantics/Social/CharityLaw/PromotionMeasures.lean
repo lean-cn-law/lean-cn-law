@@ -45,6 +45,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第 83–90 条：规划共享与多主体税收优惠（含第 87 条三年结转精确核算） -/
 
 /-- 第 83–84 条政府规划政策、需求信息服务及跨部门信息共享机制。 -/
@@ -76,11 +86,16 @@ theorem art84_cross_dept_info_sharing_required (p d : FactStatus) :
   cases p <;> cases d <;> decide
 
 theorem gov_planning_sharing_iff (x : GovPromotionPlanningInput) :
-    govPlanningAndInfoSharing.expected x = .established ↔
+    (govPlanningAndInfoSharing.expected x = .established ↔
       x.includedInDevPlanAndPolicies = .established ∧
       x.deptsProvideDemandInfoAndGuidance = .established ∧
-      x.mcaBuiltCrossDeptInfoSharing = .established := by
-  simp [govPlanningAndInfoSharing, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.mcaBuiltCrossDeptInfoSharing = .established) ∧
+    (govPlanningAndInfoSharing.expected x = .negated ↔
+      x.includedInDevPlanAndPolicies = .negated ∨
+      x.deptsProvideDemandInfoAndGuidance = .negated ∨
+      x.mcaBuiltCrossDeptInfoSharing = .negated) := by
+  constructor <;> simp [govPlanningAndInfoSharing, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 85–86、88–90 条：慈善组织、慈善信托（受第 45 条备案制约）及受益人税收优惠与部门及时办理义务。 -/
 @[legal_model] structure TaxPreferenceActorsInput where
@@ -133,26 +148,39 @@ theorem art85_unfiled_trust_does_not_trigger_tax_handling (p : FactStatus) :
   cases p <;> decide
 
 theorem art86_charity_org_tax_preference_iff (x : TaxPreferenceActorsInput) :
-    (taxPreferenceEligibility.expected x).charityOrgEligible = .established ↔
-      x.isCharityOrgLawful = .established := Iff.rfl
+    ((taxPreferenceEligibility.expected x).charityOrgEligible = .established ↔
+      x.isCharityOrgLawful = .established) ∧
+    ((taxPreferenceEligibility.expected x).charityOrgEligible = .negated ↔
+      x.isCharityOrgLawful = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art89_beneficiary_tax_preference_iff (x : TaxPreferenceActorsInput) :
-    (taxPreferenceEligibility.expected x).beneficiaryEligible = .established ↔
-      x.isBeneficiaryReceivingCharityDonation = .established := Iff.rfl
+    ((taxPreferenceEligibility.expected x).beneficiaryEligible = .established ↔
+      x.isBeneficiaryReceivingCharityDonation = .established) ∧
+    ((taxPreferenceEligibility.expected x).beneficiaryEligible = .negated ↔
+      x.isBeneficiaryReceivingCharityDonation = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art90_timely_tax_procedure_iff (x : TaxPreferenceActorsInput) :
-    (taxPreferenceEligibility.expected x).timelyHandlingSatisfied = .established ↔
+    ((taxPreferenceEligibility.expected x).timelyHandlingSatisfied = .established ↔
       (x.isCharityOrgLawful = .established ∨
        (x.isCharityTrustLawful = .established ∧ x.trustTimelyFiledPerArt45 = .established) ∨
        x.isBeneficiaryReceivingCharityDonation = .established) ∧
-      x.deptProcessedTimely = .established := by
-  simp only [taxPreferenceEligibility, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+      x.deptProcessedTimely = .established) ∧
+    ((taxPreferenceEligibility.expected x).timelyHandlingSatisfied = .negated ↔
+      (x.isCharityOrgLawful = .negated ∧
+       (x.isCharityTrustLawful = .negated ∨ x.trustTimelyFiledPerArt45 = .negated) ∧
+       x.isBeneficiaryReceivingCharityDonation = .negated) ∨
+      x.deptProcessedTimely = .negated) := by
+  constructor <;> simp only [taxPreferenceEligibility,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 theorem trust_tax_preference_gated_by_art45 (x : TaxPreferenceActorsInput) :
-    (taxPreferenceEligibility.expected x).charityTrustEligible = .established ↔
-      x.isCharityTrustLawful = .established ∧ x.trustTimelyFiledPerArt45 = .established :=
-  FactStatus.and_eq_established_iff x.isCharityTrustLawful x.trustTimelyFiledPerArt45
+    ((taxPreferenceEligibility.expected x).charityTrustEligible = .established ↔
+      x.isCharityTrustLawful = .established ∧ x.trustTimelyFiledPerArt45 = .established) ∧
+    ((taxPreferenceEligibility.expected x).charityTrustEligible = .negated ↔
+      x.isCharityTrustLawful = .negated ∨ x.trustTimelyFiledPerArt45 = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.isCharityTrustLawful x.trustTimelyFiledPerArt45,
+   FactStatus.and_eq_negated_iff x.isCharityTrustLawful x.trustTimelyFiledPerArt45⟩
 
 /-- 第 87 条第 1 款企业慈善捐赠超限额部分三年结转扣除精确模型（金额单位：人民币分）。
 - 当年扣除上限 `cap0`，超出部分 `excess = donation - cap0`；
@@ -219,9 +247,12 @@ theorem art87_carryforward_conservation (x : EnterpriseCarryforwardInput) :
    fun fromOverseas isGoods forCharity => FactStatus.all [fromOverseas, isGoods, forCharity]⟩
 
 theorem art87_overseas_goods_iff (o g c : FactStatus) :
-    overseasDonationGoodsTaxRelief.expected o g c = .established ↔
-      o = .established ∧ g = .established ∧ c = .established := by
-  simp [overseasDonationGoodsTaxRelief, FactStatus.all, FactStatus.and_eq_established_iff]
+    (overseasDonationGoodsTaxRelief.expected o g c = .established ↔
+      o = .established ∧ g = .established ∧ c = .established) ∧
+    (overseasDonationGoodsTaxRelief.expected o g c = .negated ↔
+      o = .negated ∨ g = .negated ∨ c = .negated) := by
+  constructor <;> simp [overseasDonationGoodsTaxRelief, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-! ## 第 91–93 条：过户费免征、特殊优惠三领域与慈善服务设施用地限制 -/
 
@@ -365,13 +396,22 @@ theorem art93_charity_land_use_complete_iff (x : CharityLandUseInput) :
       x.isCharityOrg = .established ∧
       (x.activityCategory = .povertyAlleviation ∨ x.activityCategory = .careForVulnerable) ∧
       x.needsCharityServiceFacilityLand = .established) ∧
+    ((charityFacilityLandUse.expected x).eligibleToApplyAllocatedOrCollectiveLand = .negated ↔
+      x.isCharityOrg = .negated ∨
+      (x.activityCategory ≠ .povertyAlleviation ∧ x.activityCategory ≠ .careForVulnerable) ∨
+      x.needsCharityServiceFacilityLand = .negated) ∧
     ((charityFacilityLandUse.expected x).landUseChangeLawful = .established ↔
       x.changingLandUse = .negated ∨
-      (x.changingLandUse = .established ∧ x.completedStatutoryChangeProcedure = .established)) := by
+      (x.changingLandUse = .established ∧ x.completedStatutoryChangeProcedure = .established)) ∧
+    ((charityFacilityLandUse.expected x).landUseChangeLawful = .negated ↔
+      x.changingLandUse = .established ∧ x.completedStatutoryChangeProcedure = .negated) := by
   rcases x with ⟨org, cat, need, chg, proc⟩
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · cases org <;> cases cat <;> cases need <;>
       simp [charityFacilityLandUse, FactStatus.all, FactStatus.and]
+  · cases org <;> cases cat <;> cases need <;>
+      simp [charityFacilityLandUse, FactStatus.all, FactStatus.and]
+  · cases chg <;> cases proc <;> simp [charityFacilityLandUse]
   · cases chg <;> cases proc <;> simp [charityFacilityLandUse]
 
 /-! ## 第 94–102 条：金融、政府购买服务、社区、文化、冠名、表彰信用与涉外合作 -/
@@ -407,26 +447,39 @@ theorem art93_charity_land_use_complete_iff (x : CharityLandUseInput) :
       x.communityCharitySupported)⟩
 
 theorem art94_financial_service_support_iff (x : SupportEcosystemInput) :
-    (supportEcosystemCompliance.expected x).1 = .established ↔
-      x.financialServiceForCharityOrTrust = .established := Iff.rfl
+    ((supportEcosystemCompliance.expected x).1 = .established ↔
+      x.financialServiceForCharityOrTrust = .established) ∧
+    ((supportEcosystemCompliance.expected x).1 = .negated ↔
+      x.financialServiceForCharityOrTrust = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art96_community_charity_support_iff (x : SupportEcosystemInput) :
-    (supportEcosystemCompliance.expected x).2.2 = .established ↔
-      x.communityCharitySupported = .established := Iff.rfl
+    ((supportEcosystemCompliance.expected x).2.2 = .established ↔
+      x.communityCharitySupported = .established) ∧
+    ((supportEcosystemCompliance.expected x).2.2 = .negated ↔
+      x.communityCharitySupported = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art95_gov_purchase_requires_procurement_disclosure (q d : FactStatus) :
-    (supportEcosystemCompliance.expected ⟨.established, q, d, .established⟩).2.1 = .established ↔
-      q = .established ∧ d = .established :=
-  FactStatus.and_eq_established_iff q d
+    ((supportEcosystemCompliance.expected ⟨.established, q, d, .established⟩).2.1 = .established ↔
+      q = .established ∧ d = .established) ∧
+    ((supportEcosystemCompliance.expected ⟨.established, q, d, .established⟩).2.1 = .negated ↔
+      q = .negated ∨ d = .negated) :=
+  ⟨FactStatus.and_eq_established_iff q d, FactStatus.and_eq_negated_iff q d⟩
 
 theorem support_ecosystem_complete_iff (x : SupportEcosystemInput) :
     ((supportEcosystemCompliance.expected x).1 = .established ↔
       x.financialServiceForCharityOrTrust = .established) ∧
+    ((supportEcosystemCompliance.expected x).1 = .negated ↔
+      x.financialServiceForCharityOrTrust = .negated) ∧
     ((supportEcosystemCompliance.expected x).2.1 = .established ↔
       x.govPurchasesFromQualifiedCharity = .established ∧ x.disclosedPerProcurementLaw = .established) ∧
+    ((supportEcosystemCompliance.expected x).2.1 = .negated ↔
+      x.govPurchasesFromQualifiedCharity = .negated ∨ x.disclosedPerProcurementLaw = .negated) ∧
     ((supportEcosystemCompliance.expected x).2.2 = .established ↔
-      x.communityCharitySupported = .established) :=
-  ⟨Iff.rfl, FactStatus.and_eq_established_iff _ _, Iff.rfl⟩
+      x.communityCharitySupported = .established) ∧
+    ((supportEcosystemCompliance.expected x).2.2 = .negated ↔
+      x.communityCharitySupported = .negated) :=
+  ⟨Iff.rfl, Iff.rfl, FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+   Iff.rfl, Iff.rfl⟩
 
 /-- 第 97–98 条学校慈善文化教育、媒体公益宣传与社会场所便利支持。 -/
 @[legal_model] structure CultureAndVenueInput where
@@ -454,8 +507,10 @@ theorem support_ecosystem_complete_iff (x : SupportEcosystemInput) :
    fun x => (x.schoolIntegratesCharityCulture, x.mediaConductsCharityPublicity, x.orgProvidesVenueFacilitation)⟩
 
 theorem art98_venue_facilitation_iff (x : CultureAndVenueInput) :
-    (cultureAndVenuePromotion.expected x).2.2 = .established ↔
-      x.orgProvidesVenueFacilitation = .established := Iff.rfl
+    ((cultureAndVenuePromotion.expected x).2.2 = .established ↔
+      x.orgProvidesVenueFacilitation = .established) ∧
+    ((cultureAndVenuePromotion.expected x).2.2 = .negated ↔
+      x.orgProvidesVenueFacilitation = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art97_school_and_media_obligations (s m v : FactStatus) :
     cultureAndVenuePromotion.expected ⟨s, m, v⟩ = (s, m, v) := rfl
@@ -487,10 +542,13 @@ theorem art99_naming_requires_beneficiary_consent_and_approval (req app : FactSt
   cases req <;> cases app <;> decide
 
 theorem art99_donor_naming_complete_iff (x : DonorNamingInput) :
-    donorNamingRight.expected x = .established ↔
+    (donorNamingRight.expected x = .established ↔
       x.beneficiaryConsented = .established ∧
       (x.lawRequiresApproval = .negated ∨
-       (x.lawRequiresApproval = .established ∧ x.approvalObtained = .established)) := by
+       (x.lawRequiresApproval = .established ∧ x.approvalObtained = .established))) ∧
+    (donorNamingRight.expected x = .negated ↔
+      x.beneficiaryConsented = .negated ∨
+      (x.lawRequiresApproval = .established ∧ x.approvalObtained = .negated)) := by
   rcases x with ⟨bc, req, app⟩
   cases bc <;> cases req <;> cases app <;> decide
 
@@ -528,13 +586,18 @@ theorem art99_donor_naming_complete_iff (x : DonorNamingInput) :
       x.recordsIncludedInCreditSystem, overseasOk)⟩
 
 theorem art100_commendation_eligibility_iff (x : CommendationCreditOverseasInput) :
-    (commendationCreditAndOverseas.expected x).1 = .established ↔
-      x.outstandingContribution = .established ∧ x.countyPlusGovOrDeptCommends = .established :=
-  FactStatus.and_eq_established_iff x.outstandingContribution x.countyPlusGovOrDeptCommends
+    ((commendationCreditAndOverseas.expected x).1 = .established ↔
+      x.outstandingContribution = .established ∧ x.countyPlusGovOrDeptCommends = .established) ∧
+    ((commendationCreditAndOverseas.expected x).1 = .negated ↔
+      x.outstandingContribution = .negated ∨ x.countyPlusGovOrDeptCommends = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.outstandingContribution x.countyPlusGovOrDeptCommends,
+   FactStatus.and_eq_negated_iff x.outstandingContribution x.countyPlusGovOrDeptCommends⟩
 
 theorem art101_credit_incentive_inclusion_iff (x : CommendationCreditOverseasInput) :
-    (commendationCreditAndOverseas.expected x).2.1 = .established ↔
-      x.recordsIncludedInCreditSystem = .established := Iff.rfl
+    ((commendationCreditAndOverseas.expected x).2.1 = .established ↔
+      x.recordsIncludedInCreditSystem = .established) ∧
+    ((commendationCreditAndOverseas.expected x).2.1 = .negated ↔
+      x.recordsIncludedInCreditSystem = .negated) := ⟨Iff.rfl, Iff.rfl⟩
 
 theorem art102_overseas_requires_approval_and_filing (a : FactStatus) :
     (commendationCreditAndOverseas.expected ⟨.established, .established, .established, .established, a⟩).2.2 = a ∧
@@ -542,10 +605,13 @@ theorem art102_overseas_requires_approval_and_filing (a : FactStatus) :
   cases a <;> decide
 
 theorem art102_overseas_complete_iff (x : CommendationCreditOverseasInput) :
-    (commendationCreditAndOverseas.expected x).2.2 = .established ↔
+    ((commendationCreditAndOverseas.expected x).2.2 = .established ↔
       x.charityAcceptsOverseasDonationOrCooperates = .negated ∨
       (x.charityAcceptsOverseasDonationOrCooperates = .established ∧
-       x.completedStateApprovalAndFiling = .established) := by
+       x.completedStateApprovalAndFiling = .established)) ∧
+    ((commendationCreditAndOverseas.expected x).2.2 = .negated ↔
+      x.charityAcceptsOverseasDonationOrCooperates = .established ∧
+      x.completedStateApprovalAndFiling = .negated) := by
   rcases x with ⟨oc, cg, cr, ov, comp⟩
   cases ov <;> cases comp <;> simp [commendationCreditAndOverseas]
 

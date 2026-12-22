@@ -49,6 +49,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 @[legal_auxiliary "判断两公历日间隔是否落入 n 个公历年内（含届满日，无效或倒挂失败关闭）"]
 private def withinCalendarYears (years : Nat) (startDay checkDay : Ymd) : Option Bool :=
   if !startDay.valid || !checkDay.valid || checkDay.lt startDay then none
@@ -117,8 +127,12 @@ theorem art109_serious_triggers_revocation (v : Art109Violation) (s : FactStatus
 theorem art109_sanction_complete_iff (mca : FactStatus) (v : Option Art109Violation) (s : FactStatus) :
     ((art109Sanction.expected mca v s).orderCureAndWarnOrStopAndConfiscate = .established ↔
       v.isSome ∧ mca = .established) ∧
+    ((art109Sanction.expected mca v s).orderCureAndWarnOrStopAndConfiscate = .negated ↔
+      v.isNone ∨ mca = .negated) ∧
     ((art109Sanction.expected mca v s).revokeRegistrationAndAnnounce = .established ↔
-      v.isSome ∧ mca = .established ∧ s = .established) := by
+      v.isSome ∧ mca = .established ∧ s = .established) ∧
+    ((art109Sanction.expected mca v s).revokeRegistrationAndAnnounce = .negated ↔
+      v.isNone ∨ mca = .negated ∨ s = .negated) := by
   cases v with
   | none => cases mca <;> cases s <;> decide
   | some x => cases x <;> cases mca <;> cases s <;> decide
@@ -198,8 +212,12 @@ theorem art110_base_sanction_complete_iff (mca : FactStatus) (item : Option Art1
     (failedToCure leaked : FactStatus) :
     ((art110BaseSanction.expected mca item failedToCure leaked).orderCureWarnConfiscate = .established ↔
       item.isSome ∧ mca = .established) ∧
+    ((art110BaseSanction.expected mca item failedToCure leaked).orderCureWarnConfiscate = .negated ↔
+      item.isNone ∨ mca = .negated) ∧
     ((art110BaseSanction.expected mca item failedToCure leaked).orderStopActivityAndRectify = .established ↔
       item.isSome ∧ mca = .established ∧ failedToCure = .established) ∧
+    ((art110BaseSanction.expected mca item failedToCure leaked).orderStopActivityAndRectify = .negated ↔
+      item.isNone ∨ mca = .negated ∨ failedToCure = .negated) ∧
     ((art110BaseSanction.expected mca item failedToCure leaked).referToSecretLawPenalty = leaked) ∧
     ((art110BaseSanction.expected mca item failedToCure leaked).orgMonetaryFineAuthorized = false) := by
   cases item with
@@ -502,16 +520,28 @@ theorem art114_provincial_and_state_council_competence (prov sc : FactStatus) :
 theorem art114_platform_and_media_complete_iff (x : Art114Input) :
     ((art114PlatformAndMediaSanction.expected x).p1OrderCureLawful = .established ↔
       x.designatedPlatformViolatesArt27 = .established ∧ x.isProvincialOrAboveMca = .established) ∧
+    ((art114PlatformAndMediaSanction.expected x).p1OrderCureLawful = .negated ↔
+      x.designatedPlatformViolatesArt27 = .negated ∨ x.isProvincialOrAboveMca = .negated) ∧
     ((art114PlatformAndMediaSanction.expected x).p1CancelDesignationLawful = .established ↔
       x.designatedPlatformViolatesArt27 = .established ∧ x.overdueUncured = .established ∧
       x.isStateCouncilMca = .established) ∧
+    ((art114PlatformAndMediaSanction.expected x).p1CancelDesignationLawful = .negated ↔
+      x.designatedPlatformViolatesArt27 = .negated ∨ x.overdueUncured = .negated ∨
+      x.isStateCouncilMca = .negated) ∧
     ((art114PlatformAndMediaSanction.expected x).p2JointHandlingLawful = .established ↔
       x.undesignatedIspProvidesPublicFundraising = .established ∧ x.overdueUncured = .established ∧
       x.isCountyOrAboveMca = .established ∧ x.jointWithCacAndMiit = .established) ∧
+    ((art114PlatformAndMediaSanction.expected x).p2JointHandlingLawful = .negated ↔
+      x.undesignatedIspProvidesPublicFundraising = .negated ∨ x.overdueUncured = .negated ∨
+      x.isCountyOrAboveMca = .negated ∨ x.jointWithCacAndMiit = .negated) ∧
     ((art114PlatformAndMediaSanction.expected x).p3PublicCriticismLawful = .established ↔
       x.mediaFailedVerification = .established ∧ x.overdueUncured = .established ∧
-      x.isMediaCompetentDept = .established) := by
-  simp [art114PlatformAndMediaSanction, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.isMediaCompetentDept = .established) ∧
+    ((art114PlatformAndMediaSanction.expected x).p3PublicCriticismLawful = .negated ↔
+      x.mediaFailedVerification = .negated ∨ x.overdueUncured = .negated ∨
+      x.isMediaCompetentDept = .negated) := by
+  simp [art114PlatformAndMediaSanction, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 115–117 条：票据/证明/反馈违约、骗税与危害国家安全/公共利益（对比第 116 与 117 条吊销门槛）。 -/
 @[legal_model] structure Art115To117Input where
@@ -551,21 +581,32 @@ theorem art114_platform_and_media_complete_iff (x : Art114Input) :
       x.isCountyPlusMca.and x.endangersNationalSecurityOrPublicInterest⟩⟩
 
 theorem art115_overdue_stop_activity_iff (x : Art115To117Input) :
-    (art115To117Sanctions.expected x).art115StopActivity = .established ↔
+    ((art115To117Sanctions.expected x).art115StopActivity = .established ↔
       x.isCountyPlusMca = .established ∧ x.failedReceiptOrVolunteerCertOrFeedback = .established ∧
-      x.overdueUncured = .established := by
-  simp [art115To117Sanctions, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.overdueUncured = .established) ∧
+    ((art115To117Sanctions.expected x).art115StopActivity = .negated ↔
+      x.isCountyPlusMca = .negated ∨ x.failedReceiptOrVolunteerCertOrFeedback = .negated ∨
+      x.overdueUncured = .negated) := by
+  constructor <;> simp [art115To117Sanctions, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem art117_national_security_mandatory_revocation_iff (x : Art115To117Input) :
-    (art115To117Sanctions.expected x).art117RevokeRegistration = .established ↔
-      x.isCountyPlusMca = .established ∧ x.endangersNationalSecurityOrPublicInterest = .established :=
-  FactStatus.and_eq_established_iff x.isCountyPlusMca x.endangersNationalSecurityOrPublicInterest
+    ((art115To117Sanctions.expected x).art117RevokeRegistration = .established ↔
+      x.isCountyPlusMca = .established ∧ x.endangersNationalSecurityOrPublicInterest = .established) ∧
+    ((art115To117Sanctions.expected x).art117RevokeRegistration = .negated ↔
+      x.isCountyPlusMca = .negated ∨ x.endangersNationalSecurityOrPublicInterest = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.isCountyPlusMca x.endangersNationalSecurityOrPublicInterest,
+   FactStatus.and_eq_negated_iff x.isCountyPlusMca x.endangersNationalSecurityOrPublicInterest⟩
 
 theorem art116_tax_fraud_revocation_iff (x : Art115To117Input) :
-    (art115To117Sanctions.expected x).art116RevokeRegistration = .established ↔
+    ((art115To117Sanctions.expected x).art116RevokeRegistration = .established ↔
       x.isCountyPlusMca = .established ∧ x.taxFraud = .established ∧
-      x.taxFraudSerious = .established := by
-  simp [art115To117Sanctions, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.taxFraudSerious = .established) ∧
+    ((art115To117Sanctions.expected x).art116RevokeRegistration = .negated ↔
+      x.isCountyPlusMca = .negated ∨ x.taxFraud = .negated ∨
+      x.taxFraudSerious = .negated) := by
+  constructor <;> simp [art115To117Sanctions, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem art116_vs_art117_revocation_threshold :
     (art115To117Sanctions.expected ⟨.established, .negated, .negated, .established, .negated, .negated⟩).art116RevokeRegistration = .negated ∧
@@ -692,14 +733,25 @@ theorem art119_service_civil_liability_complete_iff (x : ServiceTortInput) :
       x.thirdPartyHarmed = .established ∧
       (x.charityFault = .established ∨ x.volunteerOrdinaryNegligence = .established ∨
        x.volunteerIntentOrGrossNegligence = .established)) ∧
+    ((art119ServiceCivilLiability.expected x).charityLiableToThirdParty = .negated ↔
+      x.thirdPartyHarmed = .negated ∨
+      (x.charityFault = .negated ∧ x.volunteerOrdinaryNegligence = .negated ∧
+       x.volunteerIntentOrGrossNegligence = .negated)) ∧
     ((art119ServiceCivilLiability.expected x).charityHasRecourseAgainstVolunteer = .established ↔
       x.thirdPartyHarmed = .established ∧ x.volunteerIntentOrGrossNegligence = .established) ∧
+    ((art119ServiceCivilLiability.expected x).charityHasRecourseAgainstVolunteer = .negated ↔
+      x.thirdPartyHarmed = .negated ∨ x.volunteerIntentOrGrossNegligence = .negated) ∧
     ((art119ServiceCivilLiability.expected x).charityLiableDamagesToVolunteer = .established ↔
       x.volunteerHarmed = .established ∧ x.volunteerHarmedByCharityFault = .established) ∧
+    ((art119ServiceCivilLiability.expected x).charityLiableDamagesToVolunteer = .negated ↔
+      x.volunteerHarmed = .negated ∨ x.volunteerHarmedByCharityFault = .negated) ∧
     ((art119ServiceCivilLiability.expected x).charityAppropriateCompToVolunteer = .established ↔
-      x.volunteerHarmed = .established ∧ x.volunteerHarmedByForceMajeure = .established) := by
-  simp [art119ServiceCivilLiability, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+      x.volunteerHarmed = .established ∧ x.volunteerHarmedByForceMajeure = .established) ∧
+    ((art119ServiceCivilLiability.expected x).charityAppropriateCompToVolunteer = .negated ↔
+      x.volunteerHarmed = .negated ∨ x.volunteerHarmedByForceMajeure = .negated) := by
+  simp [art119ServiceCivilLiability,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 第 120 条政府民政等部门及其工作人员六项失职追责。 -/
 @[legal_model, legal_non_action] inductive Art120OfficialMisconduct where
@@ -758,7 +810,9 @@ theorem art120_official_sanction_iff (m : Art120OfficialMisconduct) (d : FactSta
 
 theorem art120_official_sanction_complete_iff (m : Option Art120OfficialMisconduct) (d : FactStatus) :
     ((art120OfficialSanction.expected m d).1 = .established ↔ m.isSome) ∧
-    ((art120OfficialSanction.expected m d).2 = .established ↔ m.isSome ∧ d = .established) := by
+    ((art120OfficialSanction.expected m d).1 = .negated ↔ m.isNone) ∧
+    ((art120OfficialSanction.expected m d).2 = .established ↔ m.isSome ∧ d = .established) ∧
+    ((art120OfficialSanction.expected m d).2 = .negated ↔ m.isNone ∨ d = .negated) := by
   cases m with
   | none => cases d <;> decide
   | some x => cases x <;> cases d <;> decide
@@ -778,9 +832,14 @@ theorem art120_official_sanction_complete_iff (m : Option Art120OfficialMiscondu
 theorem art121_bridge_iff (v s c : FactStatus) :
     ((art121SecurityAndCriminalBridge.expected v s c).1 = .established ↔
       v = .established ∧ s = .established) ∧
+    ((art121SecurityAndCriminalBridge.expected v s c).1 = .negated ↔
+      v = .negated ∨ s = .negated) ∧
     ((art121SecurityAndCriminalBridge.expected v s c).2 = .established ↔
-      v = .established ∧ c = .established) :=
-  ⟨FactStatus.and_eq_established_iff v s, FactStatus.and_eq_established_iff v c⟩
+      v = .established ∧ c = .established) ∧
+    ((art121SecurityAndCriminalBridge.expected v s c).2 = .negated ↔
+      v = .negated ∨ c = .negated) :=
+  ⟨FactStatus.and_eq_established_iff v s, FactStatus.and_eq_negated_iff v s,
+   FactStatus.and_eq_established_iff v c, FactStatus.and_eq_negated_iff v c⟩
 
 -- 纯内核回归验证
 example : (art110RecidivismReadings.expected ⟨true, false, ⟨2025, 3, 1⟩, true, false, ⟨2026, 2, 28⟩, false⟩).literal = some false ∧

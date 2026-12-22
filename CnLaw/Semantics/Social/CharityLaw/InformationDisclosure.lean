@@ -45,6 +45,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第 75–78 条：统一平台、政府九项公开与慈善组织年报审计 -/
 
 /-- 第 75 条全国统一慈善信息平台四款职责。 -/
@@ -79,10 +89,17 @@ theorem unified_platform_duties_iff (x : UnifiedPlatformInput) :
     ((unifiedPlatformArchitecture.expected x).1 = .established ↔
       x.stateCouncilMcaProvidesFreePlatform = .established ∧
       x.countyPlusMcaDisclosesTimelyOnPlatform = .established) ∧
+    ((unifiedPlatformArchitecture.expected x).1 = .negated ↔
+      x.stateCouncilMcaProvidesFreePlatform = .negated ∨
+      x.countyPlusMcaDisclosesTimelyOnPlatform = .negated) ∧
     ((unifiedPlatformArchitecture.expected x).2 = .established ↔
       x.orgOrTrusteePublishesOnPlatform = .established ∧
-      x.orgOrTrusteeEnsuresTruthfulness = .established) :=
-  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_established_iff _ _⟩
+      x.orgOrTrusteeEnsuresTruthfulness = .established) ∧
+    ((unifiedPlatformArchitecture.expected x).2 = .negated ↔
+      x.orgOrTrusteePublishesOnPlatform = .negated ∨
+      x.orgOrTrusteeEnsuresTruthfulness = .negated) :=
+  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+   FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _⟩
 
 /-- 第 76 条县级以上人民政府民政部门和其他有关部门应当及时公开的九项慈善信息。 -/
 @[legal_model, legal_non_action] inductive GovDisclosureItem where
@@ -140,16 +157,27 @@ theorem unified_platform_duties_iff (x : UnifiedPlatformInput) :
    fun itemDisclosed => FactStatus.all (govDisclosureItems.expected.map itemDisclosed)⟩
 
 theorem gov_disclosure_all_nine_iff (f : GovDisclosureItem → FactStatus) :
-    govDisclosureCompliance.expected f = .established ↔
-      ∀ item : GovDisclosureItem, f item = .established := by
-  unfold govDisclosureCompliance
-  rw [FactStatus.all_eq_established_iff]
+    (govDisclosureCompliance.expected f = .established ↔
+      ∀ item : GovDisclosureItem, f item = .established) ∧
+    (govDisclosureCompliance.expected f = .negated ↔
+      ∃ item : GovDisclosureItem, f item = .negated) := by
   constructor
-  · intro h item
-    exact h (f item) (List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩)
-  · intro h x hx
-    obtain ⟨item, _, rfl⟩ := List.mem_map.mp hx
-    exact h item
+  · unfold govDisclosureCompliance
+    rw [FactStatus.all_eq_established_iff]
+    constructor
+    · intro h item
+      exact h (f item) (List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩)
+    · intro h x hx
+      obtain ⟨item, _, rfl⟩ := List.mem_map.mp hx
+      exact h item
+  · unfold govDisclosureCompliance
+    rw [FactStatus.all_eq_negated_iff]
+    constructor
+    · intro ⟨x, hx, hneg⟩
+      obtain ⟨item, _, rfl⟩ := List.mem_map.mp hx
+      exact ⟨item, hneg⟩
+    · intro ⟨item, hneg⟩
+      exact ⟨f item, List.mem_map.mpr ⟨item, by cases item <;> decide, rfl⟩, hneg⟩
 
 /-- 第 77 条慈善组织和慈善信托受托人信息公开三要素（真实、完整、及时）。 -/
 @[legal_model] def disclosureQualityStandard :
@@ -163,9 +191,12 @@ theorem gov_disclosure_all_nine_iff (f : GovDisclosureItem → FactStatus) :
    fun truthful complete timely => FactStatus.all [truthful, complete, timely]⟩
 
 theorem disclosure_quality_iff (tr co ti : FactStatus) :
-    disclosureQualityStandard.expected tr co ti = .established ↔
-      tr = .established ∧ co = .established ∧ ti = .established := by
-  simp [disclosureQualityStandard, FactStatus.all, FactStatus.and_eq_established_iff]
+    (disclosureQualityStandard.expected tr co ti = .established ↔
+      tr = .established ∧ co = .established ∧ ti = .established) ∧
+    (disclosureQualityStandard.expected tr co ti = .negated ↔
+      tr = .negated ∨ co = .negated ∨ ti = .negated) := by
+  constructor <;> simp [disclosureQualityStandard, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 78 条慈善组织基础信息、重大变更及年度报告公开（公募组织财报强制审计）。 -/
 @[legal_model] structure OrgAnnualDisclosureInput where
@@ -206,13 +237,18 @@ theorem art78_audit_only_for_public_fundraising_charities (aud : FactStatus) :
   cases aud <;> decide
 
 theorem art78_org_annual_disclosure_complete_iff (x : OrgAnnualDisclosureInput) :
-    orgAnnualDisclosureCompliance.expected x = .established ↔
+    (orgAnnualDisclosureCompliance.expected x = .established ↔
       x.disclosedCharterAndMembersAndMcaRequired = .established ∧
       (x.hadMaterialChange = .negated ∨
        (x.hadMaterialChange = .established ∧ x.timelyDisclosedMaterialChange = .established)) ∧
       x.disclosedAnnualWorkAndFinancialReports = .established ∧
       (x.hasPublicFundraisingQualification = .negated ∨
-       (x.hasPublicFundraisingQualification = .established ∧ x.financialReportAudited = .established)) := by
+       (x.hasPublicFundraisingQualification = .established ∧ x.financialReportAudited = .established))) ∧
+    (orgAnnualDisclosureCompliance.expected x = .negated ↔
+      x.disclosedCharterAndMembersAndMcaRequired = .negated ∨
+      (x.hadMaterialChange = .established ∧ x.timelyDisclosedMaterialChange = .negated) ∨
+      x.disclosedAnnualWorkAndFinancialReports = .negated ∨
+      (x.hasPublicFundraisingQualification = .established ∧ x.financialReportAudited = .negated)) := by
   rcases x with ⟨dc, hm, tm, da, pub, aud⟩
   cases dc <;> cases hm <;> cases tm <;> cases da <;> cases pub <;> cases aud <;> decide
 
@@ -332,13 +368,17 @@ theorem art79_calendar_six_months_and_companion_resolution :
      | .established => informedFundraising.and informedAssetUse⟩
 
 theorem art80_targeted_notice_iff (f u : FactStatus) :
-    targetedFundraisingDonorNotice.expected .established f u = .established ↔
-      f = .established ∧ u = .established :=
-  FactStatus.and_eq_established_iff f u
+    (targetedFundraisingDonorNotice.expected .established f u = .established ↔
+      f = .established ∧ u = .established) ∧
+    (targetedFundraisingDonorNotice.expected .established f u = .negated ↔
+      f = .negated ∨ u = .negated) :=
+  ⟨FactStatus.and_eq_established_iff f u, FactStatus.and_eq_negated_iff f u⟩
 
 theorem art80_targeted_notice_complete_iff (t f u : FactStatus) :
-    targetedFundraisingDonorNotice.expected t f u = .established ↔
-      t = .negated ∨ (t = .established ∧ f = .established ∧ u = .established) := by
+    (targetedFundraisingDonorNotice.expected t f u = .established ↔
+      t = .negated ∨ (t = .established ∧ f = .established ∧ u = .established)) ∧
+    (targetedFundraisingDonorNotice.expected t f u = .negated ↔
+      t = .established ∧ (f = .negated ∨ u = .negated)) := by
   cases t <;> cases f <;> cases u <;> decide
 
 /-- 第 81 条慈善组织及慈善信托受托人向受益人的三项告知义务。 -/
@@ -353,9 +393,12 @@ theorem art80_targeted_notice_complete_iff (t f u : FactStatus) :
    fun standards workflow norms => FactStatus.all [standards, workflow, norms]⟩
 
 theorem art81_beneficiary_notice_iff (s w n : FactStatus) :
-    beneficiaryStandardsNotice.expected s w n = .established ↔
-      s = .established ∧ w = .established ∧ n = .established := by
-  simp [beneficiaryStandardsNotice, FactStatus.all, FactStatus.and_eq_established_iff]
+    (beneficiaryStandardsNotice.expected s w n = .established ↔
+      s = .established ∧ w = .established ∧ n = .established) ∧
+    (beneficiaryStandardsNotice.expected s w n = .negated ↔
+      s = .negated ∨ w = .negated ∨ n = .negated) := by
+  constructor <;> simp [beneficiaryStandardsNotice, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 82 条强制不得公开的信息红线（绝对优先于一般信息公开义务）。 -/
 @[legal_model] structure ConfidentialityCheckInput where
@@ -391,10 +434,29 @@ theorem art82_confidentiality_overrides_general_disclosure (x : ConfidentialityC
       x.involvesStateSecret = .established ∨ x.involvesTradeSecret = .established ∨
       x.involvesPersonalPrivacy = .established ∨ x.donorWithheldIdentityOrContactConsent = .established ∨
       x.settlorWithheldIdentityOrContactConsent = .established) ∧
+    ((mandatoryConfidentialityBan.expected x).prohibitedToDisclose = .negated ↔
+      x.involvesStateSecret = .negated ∧ x.involvesTradeSecret = .negated ∧
+      x.involvesPersonalPrivacy = .negated ∧ x.donorWithheldIdentityOrContactConsent = .negated ∧
+      x.settlorWithheldIdentityOrContactConsent = .negated) ∧
+    ((mandatoryConfidentialityBan.expected x).permittedToDisclose = .established ↔
+      x.generalDisclosureTriggered = .established ∧
+      x.involvesStateSecret = .negated ∧ x.involvesTradeSecret = .negated ∧
+      x.involvesPersonalPrivacy = .negated ∧ x.donorWithheldIdentityOrContactConsent = .negated ∧
+      x.settlorWithheldIdentityOrContactConsent = .negated) ∧
+    ((mandatoryConfidentialityBan.expected x).permittedToDisclose = .negated ↔
+      x.generalDisclosureTriggered = .negated ∨
+      x.involvesStateSecret = .established ∨ x.involvesTradeSecret = .established ∨
+      x.involvesPersonalPrivacy = .established ∨ x.donorWithheldIdentityOrContactConsent = .established ∨
+      x.settlorWithheldIdentityOrContactConsent = .established) ∧
     ((mandatoryConfidentialityBan.expected x).prohibitedToDisclose = .established →
       (mandatoryConfidentialityBan.expected x).permittedToDisclose = .negated) := by
-  constructor
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · simp only [mandatoryConfidentialityBan, factStatus_or_established_iff]
+  · simp only [mandatoryConfidentialityBan, factStatus_or_negated_iff]
+  · simp only [mandatoryConfidentialityBan, FactStatus.and_eq_established_iff,
+      factStatus_not_established_iff, factStatus_or_negated_iff]
+  · simp only [mandatoryConfidentialityBan, FactStatus.and_eq_negated_iff,
+      factStatus_not_negated_iff, factStatus_or_established_iff]
   · intro h
     unfold mandatoryConfidentialityBan at h ⊢
     dsimp only at h ⊢

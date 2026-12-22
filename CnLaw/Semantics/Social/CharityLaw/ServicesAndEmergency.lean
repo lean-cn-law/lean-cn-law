@@ -38,6 +38,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第七章 慈善服务（第 62–69 条） -/
 
 @[legal_model, legal_non_action] inductive ServiceDeliveryMode where
@@ -80,10 +90,12 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
      else .negated⟩
 
 theorem charity_service_def_iff (p s n : FactStatus) (m : ServiceDeliveryMode) :
-    charityServiceQualification.expected p s n m = .established ↔
-      p = .established ∧ s = .established ∧ n = .established := by
-  cases m <;> simp [charityServiceQualification, serviceDeliveryModes,
-    FactStatus.all, FactStatus.and_eq_established_iff]
+    (charityServiceQualification.expected p s n m = .established ↔
+      p = .established ∧ s = .established ∧ n = .established) ∧
+    (charityServiceQualification.expected p s n m = .negated ↔
+      p = .negated ∨ s = .negated ∨ n = .negated) := by
+  cases m <;> constructor <;> simp [charityServiceQualification, serviceDeliveryModes,
+    FactStatus.all, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 63 条受益人与志愿者双重人格尊严和隐私保护。 -/
 @[legal_model] structure ServiceDignityPrivacyInput where
@@ -103,13 +115,19 @@ theorem charity_service_def_iff (p s n : FactStatus) (m : ServiceDeliveryMode) :
      x.infringesBeneficiaryPrivacy.not, x.infringesVolunteerPrivacy.not]⟩
 
 theorem service_dignity_privacy_iff (x : ServiceDignityPrivacyInput) :
-    serviceDignityAndPrivacy.expected x = .established ↔
+    (serviceDignityAndPrivacy.expected x = .established ↔
       x.respectsBeneficiaryDignity = .established ∧
       x.respectsVolunteerDignity = .established ∧
       x.infringesBeneficiaryPrivacy = .negated ∧
-      x.infringesVolunteerPrivacy = .negated := by
-  simp [serviceDignityAndPrivacy, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.infringesVolunteerPrivacy = .negated) ∧
+    (serviceDignityAndPrivacy.expected x = .negated ↔
+      x.respectsBeneficiaryDignity = .negated ∨
+      x.respectsVolunteerDignity = .negated ∨
+      x.infringesBeneficiaryPrivacy = .established ∨
+      x.infringesVolunteerPrivacy = .established) := by
+  constructor <;> simp [serviceDignityAndPrivacy, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 64 条专门技能慈善服务的国家/行业标准及志愿者前置培训义务。 -/
 @[legal_model] structure SpecializedSkillServiceInput where
@@ -150,10 +168,15 @@ theorem specialized_skill_complete_iff (x : SpecializedSkillServiceInput) :
     ((specializedSkillServiceCompliance.expected x).1 = .established ↔
       x.requiresSpecializedSkill = .negated ∨
       (x.requiresSpecializedSkill = .established ∧ x.followsNationalOrIndustryStandards = .established)) ∧
+    ((specializedSkillServiceCompliance.expected x).1 = .negated ↔
+      x.requiresSpecializedSkill = .established ∧ x.followsNationalOrIndustryStandards = .negated) ∧
     ((specializedSkillServiceCompliance.expected x).2 = .established ↔
       x.requiresSpecializedSkill = .negated ∨ x.recruitsVolunteers = .negated ∨
       (x.requiresSpecializedSkill = .established ∧ x.recruitsVolunteers = .established ∧
-       x.trainedVolunteers = .established)) := by
+       x.trainedVolunteers = .established)) ∧
+    ((specializedSkillServiceCompliance.expected x).2 = .negated ↔
+      x.requiresSpecializedSkill = .established ∧ x.recruitsVolunteers = .established ∧
+      x.trainedVolunteers = .negated) := by
   rcases x with ⟨req, std, rec, tr⟩
   cases req <;> cases std <;> cases rec <;> cases tr <;> decide
 
@@ -181,16 +204,24 @@ theorem specialized_skill_complete_iff (x : SpecializedSkillServiceInput) :
       x.needsWrittenAgreement.and x.signedAgreementWithTerms)⟩
 
 theorem volunteer_recruitment_mandatory_iff (x : VolunteerRecruitmentInput) :
-    (volunteerRecruitmentCompliance.expected x).1 = .established ↔
-      x.disclosedAllServiceInfo = .established ∧ x.informedPotentialRisks = .established :=
-  FactStatus.and_eq_established_iff x.disclosedAllServiceInfo x.informedPotentialRisks
+    ((volunteerRecruitmentCompliance.expected x).1 = .established ↔
+      x.disclosedAllServiceInfo = .established ∧ x.informedPotentialRisks = .established) ∧
+    ((volunteerRecruitmentCompliance.expected x).1 = .negated ↔
+      x.disclosedAllServiceInfo = .negated ∨ x.informedPotentialRisks = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.disclosedAllServiceInfo x.informedPotentialRisks,
+   FactStatus.and_eq_negated_iff x.disclosedAllServiceInfo x.informedPotentialRisks⟩
 
 theorem volunteer_recruitment_complete_iff (x : VolunteerRecruitmentInput) :
     ((volunteerRecruitmentCompliance.expected x).1 = .established ↔
       x.disclosedAllServiceInfo = .established ∧ x.informedPotentialRisks = .established) ∧
+    ((volunteerRecruitmentCompliance.expected x).1 = .negated ↔
+      x.disclosedAllServiceInfo = .negated ∨ x.informedPotentialRisks = .negated) ∧
     ((volunteerRecruitmentCompliance.expected x).2 = .established ↔
-      x.needsWrittenAgreement = .established ∧ x.signedAgreementWithTerms = .established) :=
-  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_established_iff _ _⟩
+      x.needsWrittenAgreement = .established ∧ x.signedAgreementWithTerms = .established) ∧
+    ((volunteerRecruitmentCompliance.expected x).2 = .negated ↔
+      x.needsWrittenAgreement = .negated ∨ x.signedAgreementWithTerms = .negated) :=
+  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+   FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _⟩
 
 /-- 第 66 条志愿者实名登记、服务记录与应要求无偿如实出具服务记录证明。 -/
 @[legal_model] structure VolunteerRecordInput where
@@ -220,10 +251,13 @@ theorem volunteer_certificate_triggered_by_request (c : FactStatus) :
   cases c <;> decide
 
 theorem volunteer_record_complete_iff (x : VolunteerRecordInput) :
-    volunteerRecordCompliance.expected x = .established ↔
+    (volunteerRecordCompliance.expected x = .established ↔
       x.realNameRegistered = .established ∧ x.recordedTimeContentEvaluation = .established ∧
       (x.volunteerRequestedCertificate = .negated ∨
-       (x.volunteerRequestedCertificate = .established ∧ x.issuedFreeAndTruthfulCertificate = .established)) := by
+       (x.volunteerRequestedCertificate = .established ∧ x.issuedFreeAndTruthfulCertificate = .established))) ∧
+    (volunteerRecordCompliance.expected x = .negated ↔
+      x.realNameRegistered = .negated ∨ x.recordedTimeContentEvaluation = .negated ∨
+      (x.volunteerRequestedCertificate = .established ∧ x.issuedFreeAndTruthfulCertificate = .negated)) := by
   rcases x with ⟨rn, rec, req, iss⟩
   cases rn <;> cases rec <;> cases req <;> cases iss <;> decide
 
@@ -253,17 +287,26 @@ theorem volunteer_record_complete_iff (x : VolunteerRecordInput) :
       x.volunteerFollowsManagement.and x.volunteerTakesNecessaryTraining)⟩
 
 theorem art68_volunteer_management_and_training_iff (x : VolunteerAssignmentInput) :
-    (volunteerFitnessAndDiscipline.expected x).2 = .established ↔
-      x.volunteerFollowsManagement = .established ∧ x.volunteerTakesNecessaryTraining = .established :=
-  FactStatus.and_eq_established_iff x.volunteerFollowsManagement x.volunteerTakesNecessaryTraining
+    ((volunteerFitnessAndDiscipline.expected x).2 = .established ↔
+      x.volunteerFollowsManagement = .established ∧ x.volunteerTakesNecessaryTraining = .established) ∧
+    ((volunteerFitnessAndDiscipline.expected x).2 = .negated ↔
+      x.volunteerFollowsManagement = .negated ∨ x.volunteerTakesNecessaryTraining = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.volunteerFollowsManagement x.volunteerTakesNecessaryTraining,
+   FactStatus.and_eq_negated_iff x.volunteerFollowsManagement x.volunteerTakesNecessaryTraining⟩
 
 theorem volunteer_fitness_and_discipline_iff (x : VolunteerAssignmentInput) :
     ((volunteerFitnessAndDiscipline.expected x).1 = .established ↔
       x.fitsAge = .established ∧ x.fitsEducation = .established ∧
       x.fitsSkill = .established ∧ x.fitsPhysicalCondition = .established) ∧
+    ((volunteerFitnessAndDiscipline.expected x).1 = .negated ↔
+      x.fitsAge = .negated ∨ x.fitsEducation = .negated ∨
+      x.fitsSkill = .negated ∨ x.fitsPhysicalCondition = .negated) ∧
     ((volunteerFitnessAndDiscipline.expected x).2 = .established ↔
-      x.volunteerFollowsManagement = .established ∧ x.volunteerTakesNecessaryTraining = .established) := by
-  simp [volunteerFitnessAndDiscipline, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.volunteerFollowsManagement = .established ∧ x.volunteerTakesNecessaryTraining = .established) ∧
+    ((volunteerFitnessAndDiscipline.expected x).2 = .negated ↔
+      x.volunteerFollowsManagement = .negated ∨ x.volunteerTakesNecessaryTraining = .negated) := by
+  simp [volunteerFitnessAndDiscipline, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 69 条必要条件保障及高危服务事前强制人身意外伤害保险。 -/
 @[legal_model] structure VolunteerProtectionInput where
@@ -295,10 +338,13 @@ theorem hazardous_service_requires_prior_insurance (ins : FactStatus) :
   cases ins <;> decide
 
 theorem volunteer_safety_protection_complete_iff (x : VolunteerProtectionInput) :
-    volunteerSafetyProtection.expected x = .established ↔
+    (volunteerSafetyProtection.expected x = .established ↔
       x.providesNecessaryConditionsAndRights = .established ∧
       (x.potentialPersonalDanger = .negated ∨
-       (x.potentialPersonalDanger = .established ∧ x.boughtAccidentInsuranceBeforeService = .established)) := by
+       (x.potentialPersonalDanger = .established ∧ x.boughtAccidentInsuranceBeforeService = .established))) ∧
+    (volunteerSafetyProtection.expected x = .negated ↔
+      x.providesNecessaryConditionsAndRights = .negated ∨
+      (x.potentialPersonalDanger = .established ∧ x.boughtAccidentInsuranceBeforeService = .negated)) := by
   rcases x with ⟨prov, dang, ins⟩
   cases prov <;> cases dang <;> cases ins <;> decide
 
@@ -334,18 +380,28 @@ theorem volunteer_safety_protection_complete_iff (x : VolunteerProtectionInput) 
      (govDuty, x.majorEmergencyNeedsRapidRelief.and x.charityParticipatesUnderGovGuidance)⟩
 
 theorem art71_charity_guided_participation_iff (x : EmergencyCoordinationInput) :
-    (emergencyCoordinationMechanism.expected x).2 = .established ↔
+    ((emergencyCoordinationMechanism.expected x).2 = .established ↔
       x.majorEmergencyNeedsRapidRelief = .established ∧
-      x.charityParticipatesUnderGovGuidance = .established :=
-  FactStatus.and_eq_established_iff x.majorEmergencyNeedsRapidRelief x.charityParticipatesUnderGovGuidance
+      x.charityParticipatesUnderGovGuidance = .established) ∧
+    ((emergencyCoordinationMechanism.expected x).2 = .negated ↔
+      x.majorEmergencyNeedsRapidRelief = .negated ∨
+      x.charityParticipatesUnderGovGuidance = .negated) :=
+  ⟨FactStatus.and_eq_established_iff x.majorEmergencyNeedsRapidRelief x.charityParticipatesUnderGovGuidance,
+   FactStatus.and_eq_negated_iff x.majorEmergencyNeedsRapidRelief x.charityParticipatesUnderGovGuidance⟩
 
 theorem emergency_coord_iff (x : EmergencyCoordinationInput) :
-    (emergencyCoordinationMechanism.expected x).1 = .established ↔
+    ((emergencyCoordinationMechanism.expected x).1 = .established ↔
       x.majorEmergencyNeedsRapidRelief = .established ∧
       x.govEstablishesCoordMechanism = .established ∧
       x.designatesDedicatedOrganAndStaff = .established ∧
-      x.providesDemandInfoAndGuidesOrderly = .established := by
-  simp [emergencyCoordinationMechanism, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.providesDemandInfoAndGuidesOrderly = .established) ∧
+    ((emergencyCoordinationMechanism.expected x).1 = .negated ↔
+      x.majorEmergencyNeedsRapidRelief = .negated ∨
+      x.govEstablishesCoordMechanism = .negated ∨
+      x.designatesDedicatedOrganAndStaff = .negated ∨
+      x.providesDemandInfoAndGuidesOrderly = .negated) := by
+  constructor <;> simp [emergencyCoordinationMechanism, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 72 条应急公开募捐的及时分配使用及应急处置与救援阶段至少每五日公开一次接收情况。 -/
 @[legal_model] structure EmergencyDisclosureInput where
@@ -380,20 +436,33 @@ theorem emergency_coord_iff (x : EmergencyCoordinationInput) :
 theorem art72_five_day_disclosure_iff (d : Nat) :
     (emergencyPublicDisclosure.expected ⟨.established, .established, .established, some d, .established⟩ = .established ↔
       d ≤ 5) ∧
+    (emergencyPublicDisclosure.expected ⟨.established, .established, .established, some d, .established⟩ = .negated ↔
+      5 < d) ∧
     (emergencyPublicDisclosure.expected ⟨.established, .established, .established, none, .established⟩ = .undetermined) ∧
     (emergencyPublicDisclosure.expected ⟨.established, .established, .negated, some 10, .established⟩ = .established) := by
-  refine ⟨?_, by decide, by decide⟩
-  by_cases h : d ≤ 5 <;> simp [emergencyPublicDisclosure, h, FactStatus.all, FactStatus.ofBool] <;> decide
+  refine ⟨?_, ?_, by decide, by decide⟩
+  · by_cases h : d ≤ 5 <;> simp [emergencyPublicDisclosure, h, FactStatus.all, FactStatus.ofBool] <;> decide
+  · by_cases h : d ≤ 5
+    · have hnot : ¬ 5 < d := by omega
+      simp [emergencyPublicDisclosure, h, hnot, FactStatus.all, FactStatus.ofBool]; decide
+    · have hgt : 5 < d := by omega
+      simp [emergencyPublicDisclosure, h, hgt, FactStatus.all, FactStatus.ofBool]; decide
 
 theorem art72_emergency_disclosure_complete_iff (x : EmergencyDisclosureInput) :
-    emergencyPublicDisclosure.expected x = .established ↔
+    (emergencyPublicDisclosure.expected x = .established ↔
       x.isEmergencyPublicFundraising = .negated ∨
       (x.isEmergencyPublicFundraising = .established ∧
        x.timelyAllocatedOrUsed = .established ∧
        x.timelyDisclosedAllocationAndUse = .established ∧
        (x.inEmergencyResponseAndRescueStage = .negated ∨
         (x.inEmergencyResponseAndRescueStage = .established ∧
-         ∃ d, x.daysSinceLastReceiptDisclosure = some d ∧ d ≤ 5))) := by
+         ∃ d, x.daysSinceLastReceiptDisclosure = some d ∧ d ≤ 5)))) ∧
+    (emergencyPublicDisclosure.expected x = .negated ↔
+      x.isEmergencyPublicFundraising = .established ∧
+      (x.timelyAllocatedOrUsed = .negated ∨
+       x.timelyDisclosedAllocationAndUse = .negated ∨
+       (x.inEmergencyResponseAndRescueStage = .established ∧
+        ∃ d, x.daysSinceLastReceiptDisclosure = some d ∧ 5 < d))) := by
   rcases x with ⟨em, alloc, stage, days, disc⟩
   cases days with
   | none =>
@@ -401,10 +470,12 @@ theorem art72_emergency_disclosure_complete_iff (x : EmergencyDisclosureInput) :
       simp [emergencyPublicDisclosure, FactStatus.all, FactStatus.and]
   | some d =>
     by_cases h : d ≤ 5
-    · cases em <;> cases alloc <;> cases stage <;> cases disc <;>
-        simp [emergencyPublicDisclosure, h, FactStatus.all, FactStatus.and, FactStatus.ofBool]
-    · cases em <;> cases alloc <;> cases stage <;> cases disc <;>
-        simp [emergencyPublicDisclosure, h, FactStatus.all, FactStatus.and, FactStatus.ofBool]
+    · have hnot : ¬ 5 < d := by omega
+      cases em <;> cases alloc <;> cases stage <;> cases disc <;>
+        simp [emergencyPublicDisclosure, h, hnot, FactStatus.all, FactStatus.and, FactStatus.ofBool]
+    · have hgt : 5 < d := by omega
+      cases em <;> cases alloc <;> cases stage <;> cases disc <;>
+        simp [emergencyPublicDisclosure, h, hgt, FactStatus.all, FactStatus.and, FactStatus.ofBool]
 
 /-- 第 74 条捐赠款物分配送达两级政府与基层组织协助义务。 -/
 @[legal_model] structure LogisticsFacilitationInput where

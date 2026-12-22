@@ -44,6 +44,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第十一章 监督管理（第 103–108 条） -/
 
 /-- 第 103 条县级以上人民政府民政部门监督检查与行业组织指导职责。 -/
@@ -59,9 +69,12 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
      FactStatus.all [isCountyPlusMca, inspectsActivities, guidesIndustryOrg]⟩
 
 theorem art103_supervision_iff (m i g : FactStatus) :
-    mcaSupervisionAndGuidance.expected m i g = .established ↔
-      m = .established ∧ i = .established ∧ g = .established := by
-  simp [mcaSupervisionAndGuidance, FactStatus.all, FactStatus.and_eq_established_iff]
+    (mcaSupervisionAndGuidance.expected m i g = .established ↔
+      m = .established ∧ i = .established ∧ g = .established) ∧
+    (mcaSupervisionAndGuidance.expected m i g = .negated ↔
+      m = .negated ∨ i = .negated ∨ g = .negated) := by
+  constructor <;> simp [mcaSupervisionAndGuidance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 104 条县级以上民政部门五项监督检查措施。 -/
 @[legal_model, legal_non_action] inductive SupervisoryMeasure where
@@ -163,19 +176,38 @@ theorem art104_supervisory_action_complete_iff (x : SupervisoryActionInput) :
       | _ =>
         x.isCountyPlusMca = .established ∧ x.suspectedViolation = .established ∧
         (x.targetIsCharityOrg = .established ∨ x.targetIsTrustTrustee = .established)) ∧
+    ((supervisoryActionAuthority.expected x).measureAuthorized = .negated ↔
+      match x.measure with
+      | .queryCharityFinancialAccounts =>
+        x.isCountyPlusMca = .negated ∨ x.suspectedViolation = .negated ∨
+        x.targetIsCharityOrg = .negated ∨ x.sameLevelGovApproved = .negated
+      | _ =>
+        x.isCountyPlusMca = .negated ∨ x.suspectedViolation = .negated ∨
+        (x.targetIsCharityOrg = .negated ∧ x.targetIsTrustTrustee = .negated)) ∧
     ((supervisoryActionAuthority.expected x).interviewAuthorized = .established ↔
       x.isCountyPlusMca = .established ∧ x.suspectedViolation = .established ∧
       (x.targetIsCharityOrg = .established ∨ x.targetIsTrustTrustee = .established)) ∧
+    ((supervisoryActionAuthority.expected x).interviewAuthorized = .negated ↔
+      x.isCountyPlusMca = .negated ∨ x.suspectedViolation = .negated ∨
+      (x.targetIsCharityOrg = .negated ∧ x.targetIsTrustTrustee = .negated)) ∧
     ((supervisoryActionAuthority.expected x).otherParticipantJointInvestigationAuthorized = .established ↔
       x.isCountyPlusMca = .established ∧ x.suspectedViolation = .established ∧
-      x.targetIsOtherParticipant = .established ∧ x.jointWithRelevantDepts = .established) := by
+      x.targetIsOtherParticipant = .established ∧ x.jointWithRelevantDepts = .established) ∧
+    ((supervisoryActionAuthority.expected x).otherParticipantJointInvestigationAuthorized = .negated ↔
+      x.isCountyPlusMca = .negated ∨ x.suspectedViolation = .negated ∨
+      x.targetIsOtherParticipant = .negated ∨ x.jointWithRelevantDepts = .negated) := by
   rcases x with ⟨mca, susp, org, tr, oth, app, jt, m⟩
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · cases m <;> simp [supervisoryActionAuthority, FactStatus.all, FactStatus.and_eq_established_iff,
       factStatus_or_established_iff, and_assoc]
+  · cases m <;> simp [supervisoryActionAuthority, FactStatus.all, FactStatus.and_eq_negated_iff,
+      factStatus_or_negated_iff, or_assoc]
   · simp [supervisoryActionAuthority, FactStatus.and_eq_established_iff,
       factStatus_or_established_iff, and_assoc]
+  · simp [supervisoryActionAuthority, FactStatus.and_eq_negated_iff,
+      factStatus_or_negated_iff, or_assoc]
   · simp [supervisoryActionAuthority, FactStatus.all, FactStatus.and_eq_established_iff]
+  · simp [supervisoryActionAuthority, FactStatus.all, FactStatus.and_eq_negated_iff]
 
 /-- 第 105 条检查调查人员不得少于二人及出示合法证件与检查调查通知书。 -/
 @[legal_model] structure InspectionProcedureInput where
@@ -197,11 +229,20 @@ theorem art104_supervisory_action_complete_iff (x : SupervisoryActionInput) :
 theorem art105_at_least_two_officers_iff (n : Nat) (cred notice : FactStatus) :
     (inspectionProceduralSafeguard.expected ⟨n, cred, notice⟩ = .established ↔
       2 ≤ n ∧ cred = .established ∧ notice = .established) ∧
+    (inspectionProceduralSafeguard.expected ⟨n, cred, notice⟩ = .negated ↔
+      n < 2 ∨ cred = .negated ∨ notice = .negated) ∧
     (inspectionProceduralSafeguard.expected ⟨1, .established, .established⟩ = .negated) ∧
     (inspectionProceduralSafeguard.expected ⟨2, .established, .established⟩ = .established) := by
-  refine ⟨?_, by decide, by decide⟩
-  by_cases h : 2 ≤ n <;> simp [inspectionProceduralSafeguard, h, FactStatus.all,
-    FactStatus.and_eq_established_iff, FactStatus.ofBool]
+  refine ⟨?_, ?_, by decide, by decide⟩
+  · by_cases h : 2 ≤ n <;> simp [inspectionProceduralSafeguard, h, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.ofBool]
+  · by_cases h : 2 ≤ n
+    · have hnot : ¬ n < 2 := by omega
+      simp [inspectionProceduralSafeguard, h, hnot, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+    · have hlt : n < 2 := by omega
+      simp [inspectionProceduralSafeguard, h, hlt, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool]
 
 /-- 第 106 条信用记录公布与第三方评估制度。 -/
 @[legal_model] structure CreditAndEvalInput where
@@ -229,9 +270,14 @@ theorem art105_at_least_two_officers_iff (n : Nat) (cred notice : FactStatus) :
 theorem art106_credit_and_eval_iff (x : CreditAndEvalInput) :
     ((creditRecordAndEvaluation.expected x).1 = .established ↔
       x.creditCoversOrgOfficersAndTrustees = .established ∧ x.creditPublishedToPublic = .established) ∧
+    ((creditRecordAndEvaluation.expected x).1 = .negated ↔
+      x.creditCoversOrgOfficersAndTrustees = .negated ∨ x.creditPublishedToPublic = .negated) ∧
     ((creditRecordAndEvaluation.expected x).2 = .established ↔
-      x.evalCoversGovernanceFinanceProjectsDisclosure = .established ∧ x.evalPublishedToPublic = .established) :=
-  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_established_iff _ _⟩
+      x.evalCoversGovernanceFinanceProjectsDisclosure = .established ∧ x.evalPublishedToPublic = .established) ∧
+    ((creditRecordAndEvaluation.expected x).2 = .negated ↔
+      x.evalCoversGovernanceFinanceProjectsDisclosure = .negated ∨ x.evalPublishedToPublic = .negated) :=
+  ⟨FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _,
+   FactStatus.and_eq_established_iff _ _, FactStatus.and_eq_negated_iff _ _⟩
 
 /-- 第 107 条慈善行业组织建立行业规范与行业自律义务。 -/
 @[legal_model] def industrySelfRegulation :
@@ -245,9 +291,11 @@ theorem art106_credit_and_eval_iff (x : CreditAndEvalInput) :
    fun hasNorms strengthensSelfReg => hasNorms.and strengthensSelfReg⟩
 
 theorem art107_self_regulation_iff (n s : FactStatus) :
-    industrySelfRegulation.expected n s = .established ↔
-      n = .established ∧ s = .established :=
-  FactStatus.and_eq_established_iff n s
+    (industrySelfRegulation.expected n s = .established ↔
+      n = .established ∧ s = .established) ∧
+    (industrySelfRegulation.expected n s = .negated ↔
+      n = .negated ∨ s = .negated) :=
+  ⟨FactStatus.and_eq_established_iff n s, FactStatus.and_eq_negated_iff n s⟩
 
 /-- 第 108 条普遍投诉举报权、及时调查处理义务与媒体社会曝光监督。 -/
 @[legal_model] structure ComplaintOversightInput where
@@ -274,20 +322,29 @@ theorem art107_self_regulation_iff (n s : FactStatus) :
      (validChannel.and x.receiverInvestigatedAndHandledTimely, x.publicOrMediaExposesViolation)⟩
 
 theorem art108_complaint_channel_iff (x : ComplaintOversightInput) :
-    (complaintAndPublicOversight.expected x).1 = .established ↔
+    ((complaintAndPublicOversight.expected x).1 = .established ↔
       (x.reportedToMca = .established ∨ x.reportedToOtherDept = .established ∨
        x.reportedToIndustryOrg = .established) ∧
-      x.receiverInvestigatedAndHandledTimely = .established := by
-  simp only [complaintAndPublicOversight, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+      x.receiverInvestigatedAndHandledTimely = .established) ∧
+    ((complaintAndPublicOversight.expected x).1 = .negated ↔
+      (x.reportedToMca = .negated ∧ x.reportedToOtherDept = .negated ∧
+       x.reportedToIndustryOrg = .negated) ∨
+      x.receiverInvestigatedAndHandledTimely = .negated) := by
+  constructor <;> simp only [complaintAndPublicOversight,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 theorem art108_complaint_and_oversight_complete_iff (x : ComplaintOversightInput) :
     ((complaintAndPublicOversight.expected x).1 = .established ↔
       (x.reportedToMca = .established ∨ x.reportedToOtherDept = .established ∨
        x.reportedToIndustryOrg = .established) ∧
       x.receiverInvestigatedAndHandledTimely = .established) ∧
+    ((complaintAndPublicOversight.expected x).1 = .negated ↔
+      (x.reportedToMca = .negated ∧ x.reportedToOtherDept = .negated ∧
+       x.reportedToIndustryOrg = .negated) ∨
+      x.receiverInvestigatedAndHandledTimely = .negated) ∧
     ((complaintAndPublicOversight.expected x).2 = x.publicOrMediaExposesViolation) :=
-  ⟨art108_complaint_channel_iff x, rfl⟩
+  ⟨(art108_complaint_channel_iff x).1, (art108_complaint_channel_iff x).2, rfl⟩
 
 /-! ## 第十三章 附则（第 122–125 条） -/
 
@@ -303,9 +360,11 @@ theorem art108_complaint_and_oversight_complete_iff (x : ComplaintOversightInput
    fun isCommunityOrUnit strictlyInternal => isCommunityOrUnit.and strictlyInternal⟩
 
 theorem art122_mutual_aid_strictly_internal (u i : FactStatus) :
-    internalMutualAidPermission.expected u i = .established ↔
-      u = .established ∧ i = .established :=
-  FactStatus.and_eq_established_iff u i
+    (internalMutualAidPermission.expected u i = .established ↔
+      u = .established ∧ i = .established) ∧
+    (internalMutualAidPermission.expected u i = .negated ↔
+      u = .negated ∨ i = .negated) :=
+  ⟨FactStatus.and_eq_established_iff u i, FactStatus.and_eq_negated_iff u i⟩
 
 /-- 第 123 条慈善组织以外的其他组织开展力所能及慈善活动的许可。 -/
 @[legal_model] def otherOrgCharityActivityPermission :
@@ -319,9 +378,11 @@ theorem art122_mutual_aid_strictly_internal (u i : FactStatus) :
    fun isNonCharityOrg lawfulAndWithinCapacity => isNonCharityOrg.and lawfulAndWithinCapacity⟩
 
 theorem art123_other_org_charity_iff (o l : FactStatus) :
-    otherOrgCharityActivityPermission.expected o l = .established ↔
-      o = .established ∧ l = .established :=
-  FactStatus.and_eq_established_iff o l
+    (otherOrgCharityActivityPermission.expected o l = .established ↔
+      o = .established ∧ l = .established) ∧
+    (otherOrgCharityActivityPermission.expected o l = .negated ↔
+      o = .negated ∨ l = .negated) :=
+  ⟨FactStatus.and_eq_established_iff o l, FactStatus.and_eq_negated_iff o l⟩
 
 /-- 第 124 条个人求助真实性义务、个人求助网络服务平台指定查验公开义务与第 114 条罚则隔离（2023 修正新增）。 -/
 @[legal_model] structure PersonalHelpSeekingInput where
@@ -363,23 +424,37 @@ theorem art124_platform_duties_and_art114_separation (x : PersonalHelpSeekingInp
       x.platformDesignatedByStateCouncilMca = .established ∧
       x.platformVerifiesTruthfulness = .established ∧
       x.platformDisclosesTimelyAndComprehensively = .established) ∧
+    ((personalHelpSeekingCompliance.expected x).platformDutiesCompliant = .negated ↔
+      x.platformDesignatedByStateCouncilMca = .negated ∨
+      x.platformVerifiesTruthfulness = .negated ∨
+      x.platformDisclosesTimelyAndComprehensively = .negated) ∧
     (personalHelpSeekingCompliance.expected x).directlyPenalizedByArt114PublicFundraisingClause = false ∧
     (personalHelpSeekingCompliance.expected x).subjectToDelegatedJointRegulation = true := by
-  simp [personalHelpSeekingCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+  simp [personalHelpSeekingCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem art124_personal_help_seeking_complete_iff (x : PersonalHelpSeekingInput) :
     ((personalHelpSeekingCompliance.expected x).seekerAndPublisherCompliant = .established ↔
       x.familyEconomicHardshipFromIllnessEtc = .established ∧
       x.seekerAndPublisherTruthful = .established ∧
       x.fabricatesOrConcealsToDefraud = .negated) ∧
+    ((personalHelpSeekingCompliance.expected x).seekerAndPublisherCompliant = .negated ↔
+      x.familyEconomicHardshipFromIllnessEtc = .negated ∨
+      x.seekerAndPublisherTruthful = .negated ∨
+      x.fabricatesOrConcealsToDefraud = .established) ∧
     ((personalHelpSeekingCompliance.expected x).platformDutiesCompliant = .established ↔
       x.platformDesignatedByStateCouncilMca = .established ∧
       x.platformVerifiesTruthfulness = .established ∧
       x.platformDisclosesTimelyAndComprehensively = .established) ∧
+    ((personalHelpSeekingCompliance.expected x).platformDutiesCompliant = .negated ↔
+      x.platformDesignatedByStateCouncilMca = .negated ∨
+      x.platformVerifiesTruthfulness = .negated ∨
+      x.platformDisclosesTimelyAndComprehensively = .negated) ∧
     (personalHelpSeekingCompliance.expected x).directlyPenalizedByArt114PublicFundraisingClause = false ∧
     (personalHelpSeekingCompliance.expected x).subjectToDelegatedJointRegulation = true := by
-  simp [personalHelpSeekingCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+  simp [personalHelpSeekingCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 125 条施行日历史条文与 2023 修正版施行边界公历对照（使用 `TimePeriod.Ymd`，不构造冲突 `Directive`）。 -/
 @[legal_model] def charityLawTemporalPhase : LegalModel (Ymd → Option Nat) :=

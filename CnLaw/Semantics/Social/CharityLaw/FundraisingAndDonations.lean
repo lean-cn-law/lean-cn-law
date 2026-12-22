@@ -44,6 +44,16 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑否定为否等价引理"]
+private theorem factStatus_not_negated_iff (s : FactStatus) :
+    s.not = .negated ↔ s = .established := by
+  cases s <;> decide
+
+@[legal_auxiliary "三值逻辑析取为否等价引理"]
+private theorem factStatus_or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第三章 慈善募捐（第 21、22.2、23–25、27.2、28、31–33 条） -/
 
 @[legal_model, legal_non_action] inductive FundraisingType where
@@ -81,9 +91,11 @@ private theorem factStatus_or_established_iff (a b : FactStatus) :
      if fundraisingTypes.expected.contains kind then isCharity.and basedOnPurpose else .negated⟩
 
 theorem fundraising_definition_iff (c p : FactStatus) (k : FundraisingType) :
-    charityFundraisingQualification.expected c p k = .established ↔
-      c = .established ∧ p = .established := by
-  cases k <;> exact FactStatus.and_eq_established_iff c p
+    (charityFundraisingQualification.expected c p k = .established ↔
+      c = .established ∧ p = .established) ∧
+    (charityFundraisingQualification.expected c p k = .negated ↔
+      c = .negated ∨ p = .negated) := by
+  cases k <;> exact ⟨FactStatus.and_eq_established_iff c p, FactStatus.and_eq_negated_iff c p⟩
 
 /-- 第 22 条第 2 款：其他法律、行政法规规定可公开募捐的非营利组织直接发证（免受满一年申请等待期限制）。 -/
 @[legal_model] def directPublicCertIssuance :
@@ -98,9 +110,12 @@ theorem fundraising_definition_iff (c p : FactStatus) (k : FundraisingType) :
      FactStatus.all [isNonprofit, authorizedByOtherStatute, isCountyPlusMca]⟩
 
 theorem direct_cert_issuance_iff (n a m : FactStatus) :
-    directPublicCertIssuance.expected n a m = .established ↔
-      n = .established ∧ a = .established ∧ m = .established := by
-  simp [directPublicCertIssuance, FactStatus.all, FactStatus.and_eq_established_iff]
+    (directPublicCertIssuance.expected n a m = .established ↔
+      n = .established ∧ a = .established ∧ m = .established) ∧
+    (directPublicCertIssuance.expected n a m = .negated ↔
+      n = .negated ∨ a = .negated ∨ m = .negated) := by
+  constructor <;> simp [directPublicCertIssuance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 23 条四类公开募捐方式与跨管辖区域备案规则（及捐赠人不受地域限制）。 -/
 @[legal_model, legal_non_action] inductive PublicFundraisingMethod where
@@ -173,6 +188,12 @@ theorem territorial_public_fundraising_complete_iff (x : TerritorialFundraisingI
         x.withinRegisteringMcaJurisdiction = .established ∨
         (x.trulyNecessaryOutside = .established ∧ x.filedWithActivityLocationMca = .established)
       | .mediaPublication | .otherPublicMethod => True) ∧
+    ((territorialPublicFundraising.expected x).territorialRuleSatisfied = .negated ↔
+      match x.method with
+      | .publicDonationBox | .publicCharityEvent =>
+        x.withinRegisteringMcaJurisdiction = .negated ∧
+        (x.trulyNecessaryOutside = .negated ∨ x.filedWithActivityLocationMca = .negated)
+      | .mediaPublication | .otherPublicMethod => False) ∧
     ((territorialPublicFundraising.expected x).donorUnrestrictedByRegion = true) := by
   rcases x with ⟨m, w, n, f⟩
   cases m <;> cases w <;> cases n <;> cases f <;> decide
@@ -214,20 +235,30 @@ theorem territorial_public_fundraising_complete_iff (x : TerritorialFundraisingI
      (complete, complete.and filed)⟩
 
 theorem fundraising_plan_iff (p : FundraisingPlanInput) :
-    (fundraisingPlanCompliance.expected p).2 = .established ↔
+    ((fundraisingPlanCompliance.expected p).2 = .established ↔
       (p.hasPurpose = .established ∧ p.hasTimeAndRegion = .established ∧
        p.hasLeaderAndOffice = .established ∧ p.hasDonationMethods = .established ∧
        p.hasBankAccount = .established ∧ p.hasBeneficiary = .established ∧
        p.hasUseOfFunds = .established ∧ p.hasFundraisingCost = .established ∧
        p.hasRemainderHandling = .established) ∧
-      (p.filedBeforeLaunchWithRegisteringMca = .established ∨ p.emergencyPostFilingApplies = .established) := by
-  simp only [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff, and_assoc]
+      (p.filedBeforeLaunchWithRegisteringMca = .established ∨ p.emergencyPostFilingApplies = .established)) ∧
+    ((fundraisingPlanCompliance.expected p).2 = .negated ↔
+      (p.hasPurpose = .negated ∨ p.hasTimeAndRegion = .negated ∨
+       p.hasLeaderAndOffice = .negated ∨ p.hasDonationMethods = .negated ∨
+       p.hasBankAccount = .negated ∨ p.hasBeneficiary = .negated ∨
+       p.hasUseOfFunds = .negated ∨ p.hasFundraisingCost = .negated ∨
+       p.hasRemainderHandling = .negated) ∨
+      (p.filedBeforeLaunchWithRegisteringMca = .negated ∧ p.emergencyPostFilingApplies = .negated)) := by
   constructor
-  · intro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, _, hf⟩
-    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hf⟩
-  · intro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hf⟩
-    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, trivial, hf⟩
+  · simp only [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
+      factStatus_or_established_iff, and_assoc]
+    constructor
+    · intro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, _, hf⟩
+      exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hf⟩
+    · intro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, hf⟩
+      exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, trivial, hf⟩
+  · simp [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_negated_iff,
+      factStatus_or_negated_iff, or_assoc]
 
 theorem fundraising_plan_complete_iff (p : FundraisingPlanInput) :
     ((fundraisingPlanCompliance.expected p).1 = .established ↔
@@ -236,15 +267,29 @@ theorem fundraising_plan_complete_iff (p : FundraisingPlanInput) :
       p.hasBankAccount = .established ∧ p.hasBeneficiary = .established ∧
       p.hasUseOfFunds = .established ∧ p.hasFundraisingCost = .established ∧
       p.hasRemainderHandling = .established) ∧
+    ((fundraisingPlanCompliance.expected p).1 = .negated ↔
+      p.hasPurpose = .negated ∨ p.hasTimeAndRegion = .negated ∨
+      p.hasLeaderAndOffice = .negated ∨ p.hasDonationMethods = .negated ∨
+      p.hasBankAccount = .negated ∨ p.hasBeneficiary = .negated ∨
+      p.hasUseOfFunds = .negated ∨ p.hasFundraisingCost = .negated ∨
+      p.hasRemainderHandling = .negated) ∧
     ((fundraisingPlanCompliance.expected p).2 = .established ↔
       (p.hasPurpose = .established ∧ p.hasTimeAndRegion = .established ∧
        p.hasLeaderAndOffice = .established ∧ p.hasDonationMethods = .established ∧
        p.hasBankAccount = .established ∧ p.hasBeneficiary = .established ∧
        p.hasUseOfFunds = .established ∧ p.hasFundraisingCost = .established ∧
        p.hasRemainderHandling = .established) ∧
-      (p.filedBeforeLaunchWithRegisteringMca = .established ∨ p.emergencyPostFilingApplies = .established)) := by
-  refine ⟨?_, fundraising_plan_iff p⟩
-  simp [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+      (p.filedBeforeLaunchWithRegisteringMca = .established ∨ p.emergencyPostFilingApplies = .established)) ∧
+    ((fundraisingPlanCompliance.expected p).2 = .negated ↔
+      (p.hasPurpose = .negated ∨ p.hasTimeAndRegion = .negated ∨
+       p.hasLeaderAndOffice = .negated ∨ p.hasDonationMethods = .negated ∨
+       p.hasBankAccount = .negated ∨ p.hasBeneficiary = .negated ∨
+       p.hasUseOfFunds = .negated ∨ p.hasFundraisingCost = .negated ∨
+       p.hasRemainderHandling = .negated) ∨
+      (p.filedBeforeLaunchWithRegisteringMca = .negated ∧ p.emergencyPostFilingApplies = .negated)) := by
+  refine ⟨?_, ?_, (fundraising_plan_iff p).1, (fundraising_plan_iff p).2⟩
+  · simp [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+  · simp [fundraisingPlanCompliance, FactStatus.all, FactStatus.and_eq_negated_iff]
 
 /-- 第 25 条公开募捐现场或载体显著位置五项公示义务。 -/
 @[legal_model] structure OnSitePublicityInput where
@@ -266,11 +311,16 @@ theorem fundraising_plan_complete_iff (p : FundraisingPlanInput) :
      x.showsPlan, x.showsContact, x.showsQueryMethod]⟩
 
 theorem onsite_publicity_iff (x : OnSitePublicityInput) :
-    onSitePublicityCompliance.expected x = .established ↔
+    (onSitePublicityCompliance.expected x = .established ↔
       x.prominentPosition = .established ∧ x.showsOrgName = .established ∧
       x.showsPublicCert = .established ∧ x.showsPlan = .established ∧
-      x.showsContact = .established ∧ x.showsQueryMethod = .established := by
-  simp [onSitePublicityCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.showsContact = .established ∧ x.showsQueryMethod = .established) ∧
+    (onSitePublicityCompliance.expected x = .negated ↔
+      x.prominentPosition = .negated ∨ x.showsOrgName = .negated ∨
+      x.showsPublicCert = .negated ∨ x.showsPlan = .negated ∨
+      x.showsContact = .negated ∨ x.showsQueryMethod = .negated) := by
+  constructor <;> simp [onSitePublicityCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 27 条第 2 款：国务院民政部门指定的互联网公开募捐服务平台的三项服务与三项禁止义务（2023 修正新增）。 -/
 @[legal_model] structure InternetPlatformDutiesInput where
@@ -293,12 +343,17 @@ theorem onsite_publicity_iff (x : OnSitePublicityInput) :
      x.insertedCommercialAdsOrLinks.not]⟩
 
 theorem internet_platform_compliance_iff (x : InternetPlatformDutiesInput) :
-    internetPlatformCompliance.expected x = .established ↔
+    (internetPlatformCompliance.expected x = .established ↔
       x.designatedByStateCouncilMca = .established ∧ x.providesDisplayPaymentQuery = .established ∧
       x.refusedQualifiedCharityWithoutJustCause = .negated ∧ x.chargedFeeToCharity = .negated ∧
-      x.insertedCommercialAdsOrLinks = .negated := by
-  simp [internetPlatformCompliance, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_not_established_iff]
+      x.insertedCommercialAdsOrLinks = .negated) ∧
+    (internetPlatformCompliance.expected x = .negated ↔
+      x.designatedByStateCouncilMca = .negated ∨ x.providesDisplayPaymentQuery = .negated ∨
+      x.refusedQualifiedCharityWithoutJustCause = .established ∨ x.chargedFeeToCharity = .established ∨
+      x.insertedCommercialAdsOrLinks = .established) := by
+  constructor <;> simp [internetPlatformCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 /-- 第 28 条媒体、网络服务提供者及电信运营商的双证验证义务。 -/
 @[legal_model] def mediaVerificationDuty :
@@ -313,14 +368,20 @@ theorem internet_platform_compliance_iff (x : InternetPlatformDutiesInput) :
      usedForPublic.and (verifiedRegCert.and verifiedPublicCert)⟩
 
 theorem media_verification_requires_both_certs (r p : FactStatus) :
-    mediaVerificationDuty.expected .established r p = .established ↔
-      r = .established ∧ p = .established := by
-  simp [mediaVerificationDuty, FactStatus.and_eq_established_iff]
+    (mediaVerificationDuty.expected .established r p = .established ↔
+      r = .established ∧ p = .established) ∧
+    (mediaVerificationDuty.expected .established r p = .negated ↔
+      r = .negated ∨ p = .negated) := by
+  constructor <;> simp [mediaVerificationDuty,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem media_verification_complete_iff (u r p : FactStatus) :
-    mediaVerificationDuty.expected u r p = .established ↔
-      u = .established ∧ r = .established ∧ p = .established := by
-  simp [mediaVerificationDuty, FactStatus.and_eq_established_iff]
+    (mediaVerificationDuty.expected u r p = .established ↔
+      u = .established ∧ r = .established ∧ p = .established) ∧
+    (mediaVerificationDuty.expected u r p = .negated ↔
+      u = .negated ∨ r = .negated ∨ p = .negated) := by
+  constructor <;> simp [mediaVerificationDuty,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 31–33 条募捐活动诚信、反摊派与禁止假借慈善骗取财产。 -/
 @[legal_model] structure FundraisingIntegrityInput where
@@ -357,28 +418,46 @@ theorem media_verification_complete_iff (u r p : FactStatus) :
       x.fakeCharityFraud⟩⟩
 
 theorem art31_anti_deception_iff (x : FundraisingIntegrityInput) :
-    (fundraisingIntegrityCheck.expected x).art31Compliant = .established ↔
-      x.protectsRightsAndInformed = .established ∧ x.deceivesOrInducesByFabrication = .negated := by
-  simp [fundraisingIntegrityCheck, FactStatus.and_eq_established_iff, factStatus_not_established_iff]
+    ((fundraisingIntegrityCheck.expected x).art31Compliant = .established ↔
+      x.protectsRightsAndInformed = .established ∧ x.deceivesOrInducesByFabrication = .negated) ∧
+    ((fundraisingIntegrityCheck.expected x).art31Compliant = .negated ↔
+      x.protectsRightsAndInformed = .negated ∨ x.deceivesOrInducesByFabrication = .established) := by
+  constructor <;> simp [fundraisingIntegrityCheck,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 theorem art32_anti_apportionment_and_order_iff (x : FundraisingIntegrityInput) :
-    (fundraisingIntegrityCheck.expected x).art32Compliant = .established ↔
-      x.forcesOrDisguisesApportionment = .negated ∧ x.obstructsPublicOrderOrLivelihood = .negated := by
-  simp [fundraisingIntegrityCheck, FactStatus.and_eq_established_iff, factStatus_not_established_iff]
+    ((fundraisingIntegrityCheck.expected x).art32Compliant = .established ↔
+      x.forcesOrDisguisesApportionment = .negated ∧ x.obstructsPublicOrderOrLivelihood = .negated) ∧
+    ((fundraisingIntegrityCheck.expected x).art32Compliant = .negated ↔
+      x.forcesOrDisguisesApportionment = .established ∨ x.obstructsPublicOrderOrLivelihood = .established) := by
+  constructor <;> simp [fundraisingIntegrityCheck,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_not_established_iff, factStatus_not_negated_iff]
 
 theorem art33_fake_charity_fraud_iff (x : FundraisingIntegrityInput) :
-    (fundraisingIntegrityCheck.expected x).art33ViolatedFraud = .established ↔
-      x.fakeCharityFraud = .established := by
-  simp [fundraisingIntegrityCheck]
+    ((fundraisingIntegrityCheck.expected x).art33ViolatedFraud = .established ↔
+      x.fakeCharityFraud = .established) ∧
+    ((fundraisingIntegrityCheck.expected x).art33ViolatedFraud = .negated ↔
+      x.fakeCharityFraud = .negated) :=
+  ⟨Iff.rfl, Iff.rfl⟩
 
 theorem fundraising_art31_art32_art33_iff (x : FundraisingIntegrityInput) :
     ((fundraisingIntegrityCheck.expected x).art31Compliant = .established ↔
       x.protectsRightsAndInformed = .established ∧ x.deceivesOrInducesByFabrication = .negated) ∧
+    ((fundraisingIntegrityCheck.expected x).art31Compliant = .negated ↔
+      x.protectsRightsAndInformed = .negated ∨ x.deceivesOrInducesByFabrication = .established) ∧
     ((fundraisingIntegrityCheck.expected x).art32Compliant = .established ↔
       x.forcesOrDisguisesApportionment = .negated ∧ x.obstructsPublicOrderOrLivelihood = .negated) ∧
+    ((fundraisingIntegrityCheck.expected x).art32Compliant = .negated ↔
+      x.forcesOrDisguisesApportionment = .established ∨ x.obstructsPublicOrderOrLivelihood = .established) ∧
     ((fundraisingIntegrityCheck.expected x).art33ViolatedFraud = .established ↔
-      x.fakeCharityFraud = .established) :=
-  ⟨art31_anti_deception_iff x, art32_anti_apportionment_and_order_iff x, art33_fake_charity_fraud_iff x⟩
+      x.fakeCharityFraud = .established) ∧
+    ((fundraisingIntegrityCheck.expected x).art33ViolatedFraud = .negated ↔
+      x.fakeCharityFraud = .negated) :=
+  ⟨(art31_anti_deception_iff x).1, (art31_anti_deception_iff x).2,
+   (art32_anti_apportionment_and_order_iff x).1, (art32_anti_apportionment_and_order_iff x).2,
+   (art33_fake_charity_fraud_iff x).1, (art33_fake_charity_fraud_iff x).2⟩
 
 /-! ## 第四章 慈善捐赠（第 34–38、39.2、40.2、41.2 地域连接点分歧、42.1、43 条） -/
 
@@ -408,21 +487,32 @@ theorem fundraising_art31_art32_art33_iff (x : FundraisingIntegrityInput) :
      (isDonation, isDonation.and (x.viaCharityOrg.or x.directToBeneficiary))⟩
 
 theorem art34_donation_voluntary_gratuitous_iff (x : DonationChannelInput) :
-    (donationDefinitionAndChannel.expected x).1 = .established ↔
+    ((donationDefinitionAndChannel.expected x).1 = .established ↔
       x.statutoryActor = .established ∧ x.charitablePurpose = .established ∧
-      x.voluntary = .established ∧ x.gratuitous = .established := by
-  simp [donationDefinitionAndChannel, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.voluntary = .established ∧ x.gratuitous = .established) ∧
+    ((donationDefinitionAndChannel.expected x).1 = .negated ↔
+      x.statutoryActor = .negated ∨ x.charitablePurpose = .negated ∨
+      x.voluntary = .negated ∨ x.gratuitous = .negated) := by
+  constructor <;> simp [donationDefinitionAndChannel, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 theorem donation_definition_and_channel_iff (x : DonationChannelInput) :
-    (donationDefinitionAndChannel.expected x).2 = .established ↔
+    ((donationDefinitionAndChannel.expected x).2 = .established ↔
       x.statutoryActor = .established ∧ x.charitablePurpose = .established ∧
       x.voluntary = .established ∧ x.gratuitous = .established ∧
-      (x.viaCharityOrg = .established ∨ x.directToBeneficiary = .established) := by
-  simp only [donationDefinitionAndChannel, FactStatus.all, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff, and_assoc]
+      (x.viaCharityOrg = .established ∨ x.directToBeneficiary = .established)) ∧
+    ((donationDefinitionAndChannel.expected x).2 = .negated ↔
+      x.statutoryActor = .negated ∨ x.charitablePurpose = .negated ∨
+      x.voluntary = .negated ∨ x.gratuitous = .negated ∨
+      (x.viaCharityOrg = .negated ∧ x.directToBeneficiary = .negated)) := by
   constructor
-  · intro ⟨h1, h2, h3, h4, _, hc⟩; exact ⟨h1, h2, h3, h4, hc⟩
-  · intro ⟨h1, h2, h3, h4, hc⟩; exact ⟨h1, h2, h3, h4, trivial, hc⟩
+  · simp only [donationDefinitionAndChannel, FactStatus.all, FactStatus.and_eq_established_iff,
+      factStatus_or_established_iff, and_assoc]
+    constructor
+    · intro ⟨h1, h2, h3, h4, _, hc⟩; exact ⟨h1, h2, h3, h4, hc⟩
+    · intro ⟨h1, h2, h3, h4, hc⟩; exact ⟨h1, h2, h3, h4, trivial, hc⟩
+  · simp [donationDefinitionAndChannel, FactStatus.all, FactStatus.and_eq_negated_iff,
+      factStatus_or_negated_iff, or_assoc]
 
 /-- 第 36 条六类可捐赠财产、实物标准及企业自有产品责任。 -/
 @[legal_model, legal_non_action] inductive DonatedAssetKind where
@@ -488,11 +578,17 @@ theorem donated_property_complete_iff (x : DonatedPropertyInput) :
     ((donatedPropertyCompliance.expected x).1 = .established ↔
       x.lawfulAndDisposable = .established ∧
       (x.kind = .physicalGoods → x.hasUseValueAndStandards = .established)) ∧
+    ((donatedPropertyCompliance.expected x).1 = .negated ↔
+      x.lawfulAndDisposable = .negated ∨
+      (x.kind = .physicalGoods ∧ x.hasUseValueAndStandards = .negated)) ∧
     ((donatedPropertyCompliance.expected x).2 = .established ↔
-      x.isOwnEnterpriseProduct = .established ∧ x.productQualityCompliant = .established) := by
+      x.isOwnEnterpriseProduct = .established ∧ x.productQualityCompliant = .established) ∧
+    ((donatedPropertyCompliance.expected x).2 = .negated ↔
+      x.isOwnEnterpriseProduct = .negated ∨ x.productQualityCompliant = .negated) := by
   rcases x with ⟨k, ld, uv, own, pq⟩
-  refine ⟨?_, FactStatus.and_eq_established_iff own pq⟩
-  cases k <;> cases ld <;> cases uv <;> simp [donatedPropertyCompliance, FactStatus.and]
+  refine ⟨?_, ?_, FactStatus.and_eq_established_iff own pq, FactStatus.and_eq_negated_iff own pq⟩
+  · cases k <;> cases ld <;> cases uv <;> simp [donatedPropertyCompliance, FactStatus.and]
+  · cases k <;> cases ld <;> cases uv <;> simp [donatedPropertyCompliance, FactStatus.and]
 
 /-- 第 37 条经营性活动公益承诺三步义务（事前协议、事后履约、向社会公开）。 -/
 @[legal_model] structure CommercialCharityPledgeInput where
@@ -513,12 +609,18 @@ theorem donated_property_complete_iff (x : DonatedPropertyInput) :
      x.performedAfterEvent, x.disclosedToPublic]⟩
 
 theorem commercial_pledge_iff (x : CommercialCharityPledgeInput) :
-    commercialCharityPledgeCompliance.expected x = .established ↔
+    (commercialCharityPledgeCompliance.expected x = .established ↔
       x.commercialActivityWithCharityPledge = .established ∧
       x.signedAgreementBeforeEvent = .established ∧
       x.performedAfterEvent = .established ∧
-      x.disclosedToPublic = .established := by
-  simp [commercialCharityPledgeCompliance, FactStatus.all, FactStatus.and_eq_established_iff]
+      x.disclosedToPublic = .established) ∧
+    (commercialCharityPledgeCompliance.expected x = .negated ↔
+      x.commercialActivityWithCharityPledge = .negated ∨
+      x.signedAgreementBeforeEvent = .negated ∨
+      x.performedAfterEvent = .negated ∨
+      x.disclosedToPublic = .negated) := by
+  constructor <;> simp [commercialCharityPledgeCompliance, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 38 条财政统一监（印）制捐赠票据开具义务与匿名/放弃票据记录义务。 -/
 @[legal_model] structure DonationReceiptInput where
@@ -577,11 +679,16 @@ theorem donation_receipt_complete_iff (x : DonationReceiptInput) :
      w.hasAssetQuality, w.hasPurpose, w.hasDeliveryTime]⟩
 
 theorem written_agreement_contents_iff (w : WrittenAgreementContentInput) :
-    writtenAgreementContents.expected w = .established ↔
+    (writtenAgreementContents.expected w = .established ↔
       w.hasPartiesNames = .established ∧ w.hasAssetKind = .established ∧
       w.hasAssetQuantity = .established ∧ w.hasAssetQuality = .established ∧
-      w.hasPurpose = .established ∧ w.hasDeliveryTime = .established := by
-  simp [writtenAgreementContents, FactStatus.all, FactStatus.and_eq_established_iff]
+      w.hasPurpose = .established ∧ w.hasDeliveryTime = .established) ∧
+    (writtenAgreementContents.expected w = .negated ↔
+      w.hasPartiesNames = .negated ∨ w.hasAssetKind = .negated ∨
+      w.hasAssetQuantity = .negated ∨ w.hasAssetQuality = .negated ∨
+      w.hasPurpose = .negated ∨ w.hasDeliveryTime = .negated) := by
+  constructor <;> simp [writtenAgreementContents, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 第 40 条第 2 款：禁止利用慈善捐赠违规宣传烟草制品或法律禁止宣传的产品和事项。 -/
 @[legal_model] def prohibitedDonationPromotion :
@@ -596,10 +703,13 @@ theorem written_agreement_contents_iff (w : WrittenAgreementContentInput) :
      usesCharityDonation.and (promotesTobaccoUnlawfully.or promotesProhibitedItem)⟩
 
 theorem prohibited_promotion_iff (u t p : FactStatus) :
-    prohibitedDonationPromotion.expected u t p = .established ↔
-      u = .established ∧ (t = .established ∨ p = .established) := by
-  simp only [prohibitedDonationPromotion, FactStatus.and_eq_established_iff,
-    factStatus_or_established_iff]
+    (prohibitedDonationPromotion.expected u t p = .established ↔
+      u = .established ∧ (t = .established ∨ p = .established)) ∧
+    (prohibitedDonationPromotion.expected u t p = .negated ↔
+      u = .negated ∨ (t = .negated ∧ p = .negated)) := by
+  constructor <;> simp only [prohibitedDonationPromotion,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    factStatus_or_established_iff, factStatus_or_negated_iff]
 
 /-- 复核线索 `2cf832569d27`（第 41 条第 1–2 款）：互联网公开承诺捐赠后经济显著恶化申请免除，
 “公开承诺捐赠地”在跨地域互联网场景下缺乏法定连接点优先级，三种合理解释在跨城案件中直接冲突。 -/
@@ -755,13 +865,15 @@ theorem donor_feedback_independent_of_query (q f : FactStatus) :
      | .established => FactStatus.all [x.compliesWithStateAssetRules, x.approved, x.filed]⟩
 
 theorem soe_donation_iff (x : SoeDonationInput) :
-    (x.isSoe = .established →
-      (soeDonationCompliance.expected x = .established ↔
-        x.compliesWithStateAssetRules = .established ∧ x.approved = .established ∧ x.filed = .established)) ∧
-    (x.isSoe = .negated → soeDonationCompliance.expected x = .established) := by
-  constructor
-  · intro h; simp [soeDonationCompliance, h, FactStatus.all, FactStatus.and_eq_established_iff]
-  · intro h; simp [soeDonationCompliance, h]
+    (soeDonationCompliance.expected x = .established ↔
+      x.isSoe = .negated ∨
+      (x.isSoe = .established ∧ x.compliesWithStateAssetRules = .established ∧
+       x.approved = .established ∧ x.filed = .established)) ∧
+    (soeDonationCompliance.expected x = .negated ↔
+      x.isSoe = .established ∧
+      (x.compliesWithStateAssetRules = .negated ∨ x.approved = .negated ∨ x.filed = .negated)) := by
+  rcases x with ⟨s, c, a, f⟩
+  cases s <;> cases c <;> cases a <;> cases f <;> decide
 
 -- 纯内核回归验证
 example : (territorialPublicFundraising.expected ⟨.publicDonationBox, .negated, .established, .negated⟩).territorialRuleSatisfied = .negated ∧
