@@ -53,7 +53,6 @@ formalized_article article3
           model root_field organs : ObjectId :=
             ⟨"cn.constitution.art3.stateOrgans"⟩ =>
             { explanation := "「国家机构」是本款组织原则所及的机关类别；不是具体机关名册或个案授权。"
-              value := .term organs
               scopeFacets := [⟨"类别范围", "具体机关身份、层级和职权另依有拘束力的法源及事实核对。"⟩] }
     -- AI 层级原文：动词短语｜实行民主集中制的原则
     | VERB
@@ -61,7 +60,6 @@ formalized_article article3
           model root_field implementation : ObjectId :=
             ⟨"cn.constitution.art3.implementDemocraticCentralism"⟩ =>
               { explanation := "「实行」把国家机构与本款原则联系起来，不在此推出某个表决或任免程序。"
-                value := .term implementation
                 scopeFacets := [⟨"规范性质", "原则性规范；具体实施制度仍须查其他条文及法律。"⟩] }
       -- AI 层级原文：名词短语｜民主集中制的原则
       | NOUN
@@ -71,7 +69,6 @@ formalized_article article3
               model root_field principle : ObjectId :=
                 ⟨"cn.constitution.democraticCentralism"⟩ =>
                   { explanation := "「民主集中制」是本款实行的组织原则。"
-                    value := .term principle
                     scopeFacets := [⟨"含义范围", "不直接推出具体表决规则，也不把它读成仅集中或仅民主。"⟩] }
           | PART "的"
         | NOUN "原则" =>
@@ -94,7 +91,6 @@ formalized_article article3
           use_term powerOrgans.npcTerm =>
             model npcOrgans := powerOrgans.npc =>
               { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
-                value := .term npcOrgans
                 scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
       | CCONJ "和"
       -- AI 层级原文：名词短语｜地方各级人民代表大会
@@ -131,7 +127,6 @@ formalized_article article3
       | ADV "都" =>
           model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "「都」把后面的产生、负责和监督关系一并覆盖到两类人民代表大会。"
-              value := .term quantifier
               scopeFacets := [⟨"量化范围", "覆盖本款列出的两类机关，不把某一类的属性误读为另一类的属性。"⟩] }
       -- AI 层级原文：动词短语｜由民主选举产生
       | VERB
@@ -143,7 +138,6 @@ formalized_article article3
             model root_field election : ObjectId :=
               ⟨"cn.constitution.art3.democraticElection"⟩ =>
                 { explanation := "「民主选举」是本款产生人民代表大会的方式；本款不区分直接选举与间接选举。"
-                  value := .term election
                   scopeFacets := [⟨"方式范围", "具体选民、候选人和选举程序另依选举法律及事实核对，不由本款直接证明。"⟩] }
         | VERB "产生" =>
             model elected : ObjectId := ⟨"cn.constitution.art3.formedByDemocraticElection"⟩ =>
@@ -163,7 +157,6 @@ formalized_article article3
             model root_field accountability : ObjectId :=
               ⟨"cn.constitution.art3.accountableToPeople"⟩ =>
                 { explanation := "「负责」表示人民代表大会对人民的宪法责任关系，不是具体追责程序。"
-                  value := .term accountability
                   scopeFacets := [⟨"关系范围", "责任关系的具体实现方式、法律后果和救济程序另核。"⟩] }
       | PUNCT "，" []
       -- AI 层级原文：动词短语｜受人民监督
@@ -179,7 +172,6 @@ formalized_article article3
             model root_field supervision : ObjectId :=
               ⟨"cn.constitution.art3.supervisedByPeople"⟩ =>
                 { explanation := "「受人民监督」表示人民代表大会处于人民监督之下的宪法关系。"
-                  value := .term supervision
                   scopeFacets := [⟨"关系范围", "「监督」不等于具体罢免或诉讼程序；本款也未限定唯一监督渠道。"⟩] }
       , { description := "「都」把三项关系分别施加于两类人民代表大会；三项各取自己的关系和对象。"
           formalization := fun node =>
@@ -303,7 +295,6 @@ formalized_article article3
           model root_field division : ObjectId :=
             ⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ =>
               { explanation := "「职权划分」是本款所规范的对象，不等于已经完成或认可某一具体权限配置。"
-                value := .term division
                 scopeFacets := [⟨"对象范围", "本款只提出划分原则；具体职权须从有效法源及组织形式核对。"⟩] }
       , { description := "本句被规范的对象是中央和地方国家机构的职权划分。",
           syntaxRef := some `divisionTopic }
@@ -371,14 +362,12 @@ formalized_article article3
                       model root_field localInitiative : ObjectId :=
                         ⟨"cn.constitution.art3.localInitiative"⟩ =>
                           { explanation := "「主动性」是要求在中央统一领导下充分发挥的地方面向。"
-                            value := .term localInitiative
                             scopeFacets := [⟨"关系范围", "主动性不是脱离中央统一领导或法律的自主权。"⟩] }
                   | PUNCT "、" []
                   | NOUN "积极性" .conj =>
                       model root_field localEnthusiasm : ObjectId :=
                         ⟨"cn.constitution.art3.localEnthusiasm"⟩ =>
                           { explanation := "「积极性」与「主动性」并列，是同一原则下并列要求充分发挥的另一个面向。"
-                            value := .term localEnthusiasm
                             scopeFacets := [⟨"关系范围", "不把两个并列词读成互相替代，也不当成具体职权清单。"⟩] }
                 , { description := "地方的主动性和积极性共同作为发挥的对象。"
                     formalization := fun node =>
@@ -398,7 +387,6 @@ formalized_article article3
             model root_field divisionPrinciple : ObjectId :=
               ⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ =>
                 { explanation := "中心词「原则」承接整个前置修饰语。"
-                  value := .term divisionPrinciple
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
       , { description := "职权划分遵循原文明示的一项复合原则。"
           formalization := fun node =>

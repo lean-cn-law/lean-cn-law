@@ -48,13 +48,11 @@ formalized_article article2
         | DET "一切" =>
             model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "「一切」限定权力归属的全称范围，不是逐项列举具体职权。"
-                value := .term quantifier
                 scopeFacets := [⟨"量化", "覆盖本款所称的一切权力；不表示每个公民逐一享有全部具体职权。"⟩] }
         | NOUN "权力" =>
             model root_field power : CnLaw.Objects.ObjectId :=
               ⟨"cn.constitution.allPower"⟩ =>
                 { explanation := "「一切权力」是本款归属原则的对象总体，不列举某一项具体职权。"
-                  value := .term power
                   scopeFacets := [⟨"对象范围", "具体机关如何取得并行使职权，须依宪法其他条文及法律另核。"⟩] }
     -- AI 层级原文：动词短语｜属于人民
     | VERB
@@ -62,13 +60,11 @@ formalized_article article2
           model root_field relation : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.art2.belongsToPeople"⟩ =>
               { explanation := "「属于」表示国家权力归属人民这一宪法来源关系，不直接授予个案请求权。"
-                value := .term relation
                 scopeFacets := [⟨"规范性质", "权力归属的宪法原则；不等同于具体机关职权、具体诉权或可强制执行规则。"⟩] }
       | NOUN "人民" export_term peopleTerm =>
           model root_field holder : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.people"⟩ =>
               { explanation := "「人民」是本款权力归属的主体，不是单个公民、组织或某个具体机关。"
-                value := .term holder
                 scopeFacets := [⟨"主体范围", "作为整体政治主体使用；成员、代表和行使程序不在本款展开。"⟩] }
       , { description := "「属于」连接一切权力与归属主体人民，说明权力来源原则。"
           formalization := fun node =>
@@ -89,7 +85,6 @@ formalized_article article2
             model root_field action : CnLaw.Objects.ObjectId :=
               ⟨"cn.constitution.art2.exerciseStatePower"⟩ =>
                 { explanation := "「行使」在本款指通过机关行使国家权力，与第三款一般管理公共事务的动作分开。"
-                  value := .term action
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
         -- AI 层级原文：名词短语｜国家权力
         | NOUN export_term statePowerTerm
@@ -100,14 +95,12 @@ formalized_article article2
               model root_field statePower : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.statePower"⟩ =>
                   { explanation := "「国家权力」是本款行使关系的对象，区别于前款概括的「一切权力」。"
-                    value := .term statePower
                     scopeFacets := [⟨"对象范围", "本款说明其行使机关，不另列举权力的具体内容或配置。"⟩] }
         | PART "的"
       | NOUN "机关" =>
           model organKind : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.statePowerOrgan"⟩ =>
               { explanation := "「机关」是中心词；本款以右侧的全国人大和地方各级人大限定其外延。"
-                value := .term organKind
                 scopeFacets := [⟨"类别限定", "本款只处理国家权力机关这一类别，不把其他国家机关或社会组织纳入。"⟩] }
       , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
     | VERB "是" =>
@@ -118,7 +111,6 @@ formalized_article article2
       | PROPN "全国人民代表大会" export_term npcTerm =>
           model npcInstitution : TemporalOrganization := ⟨⟨"cn-npc"⟩⟩ =>
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
-              value := .term npcInstitution
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
       -- AI 层级原文：名词短语｜地方各级人民代表大会
@@ -220,7 +212,6 @@ formalized_article article2
               model root_field action : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.managePublicAffairs"⟩ =>
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
-                    value := .term action
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
           -- AI 层级原文：名词短语｜国家事务
           | NOUN
@@ -231,7 +222,6 @@ formalized_article article2
                 model root_field stateAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.stateAffairs"⟩ =>
                     { explanation := "「国家事务」是本款第一项管理对象类别，不自行列举具体事项。"
-                      value := .term stateAffairs
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
             , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
         | PUNCT "，" []
@@ -255,7 +245,6 @@ formalized_article article2
                 model root_field economyCulture : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.economyCultureAffairs"⟩ =>
                     { explanation := "「经济和文化事业」是本款第二项管理对象类别，不能读成经济权或文化权已获直接授权。"
-                      value := .term economyCulture
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
             , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
         | PUNCT "，" []
@@ -273,7 +262,6 @@ formalized_article article2
                 model root_field socialAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.socialAffairs"⟩ =>
                     { explanation := "「社会事务」是本款第三项管理对象类别，与前两项并列且同样受到依法及方式限定。"
-                      value := .term socialAffairs
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"

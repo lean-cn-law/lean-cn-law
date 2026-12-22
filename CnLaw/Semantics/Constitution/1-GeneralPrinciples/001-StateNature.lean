@@ -224,7 +224,6 @@ formalized_article article1
                   scopeNote :=
                     "只解释本款的国家类别及其指向，不给出其他组织成为国家的判据，也不判断国际承认。" }⟩ =>
               { explanation := "「国家」是本款归类关系的类别端，不是另一个组织。"
-                value := .term category
                 scopeFacets :=
                   [⟨"类别范围",
                     "本款只给该组织作明文归类；国家类别的含义可依法源和时点区分，本款不是其他组织的认定标准。"⟩] }
