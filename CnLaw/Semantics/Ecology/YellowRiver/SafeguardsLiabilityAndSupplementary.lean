@@ -20,8 +20,10 @@ import CnLaw.Semantics.Ecology.YellowRiver.Common
    - 并列呈现关于主要负责人“引咎辞职”是否仅凭机关严重后果即严格触发（`strictInstitutional`）抑或另须
      查明主要负责人个人领导失察过错（`requiresPersonalFault`）的双候选解释（`.unverified`）及精确分歧域定理；
 3. **民事侵权与生态环境损害赔偿双轨独立及刑事追责衔接**（第 119–120 条）：
-   - 证明第 119 条第 1 款私益侵权责任与第 2 款公益生态环境损害修复赔偿请求权彼此独立（单纯妨碍防洪或破坏
-     文化遗产致他人损害不当然触发第 2 款生态环境损害请求权，反之亦然）；
+   - 显式建模第 119 条第 1 款“在黄河流域”行为地前提（`inYellowRiverBasin`，仅判断能否依本款触发侵权责任，
+     不否认流域外行为人依其他法律承担民事责任），并证明第 119 条第 1 款私益侵权责任与第 2 款公益生态环境损害
+     修复赔偿请求权彼此独立（单纯妨碍防洪或破坏文化遗产致他人损害不当然触发第 2 款生态环境损害请求权，反之亦然，
+     且第 2 款结论不随第 1 款行为地单独改变）；
 4. **十三条重要支流法定用语定义与 2023-04-01 施行日精确公历边界**（第 121–122 条）：
    - 完整枚举第 121 条第 3 项十三条黄河重要支流（`MajorTributary`）；
    - 调用 `CnLaw.Kernel.TimePeriod.Ymd` 精确证出 `2023-03-31`（未施行）、`2023-04-01`（施行）与非法日期
@@ -617,6 +619,8 @@ theorem art108_resignation_exact_disagreement_domain (f : Art108Facts) :
 
 @[legal_model] structure Art119Facts where
   violatedThisLaw : FactStatus
+  /-- 侵害行为是否发生在黄河流域（对应第 2 条第 2 款流域范围；第 119 条第 1 款法定行为地要件）。 -/
+  inYellowRiverBasin : FactStatus
   harmedResourcesEcologyPollutionFloodOrHeritage : FactStatus
   causedDamageToOthers : FactStatus
   causedBasinEcologicalEnvDamage : FactStatus
@@ -628,16 +632,17 @@ theorem art108_resignation_exact_disagreement_domain (f : Art108Facts) :
   publicEcoDamageClaimRightTriggered : FactStatus
   deriving DecidableEq
 
-/-- 第 119 条：私益民事侵权责任（第 1 款）与国家规定机关或法律规定组织生态环境损害修复赔偿请求权（第 2 款）双轨并立。 -/
+/-- 第 119 条：私益民事侵权责任（第 1 款，含“在黄河流域”行为地前提）与国家规定机关或法律规定组织生态环境损害修复赔偿请求权（第 2 款）双轨并立。 -/
 @[legal_model] def art119TortAndEcologicalDamageLiability : LegalModel (Art119Facts → Art119Result) :=
   LegalModel.literal
     (.inEdition ⟨"cn_07_022", "2023-04-01"⟩ 119 "1"
       "违反本法规定，在黄河流域破坏自然资源和生态、污染环境、妨碍防洪安全、破坏文化遗产等造成他人损害的，侵权人应当依法承担侵权责任。")
-    "第 1 款民事侵权责任覆盖四类违法致他人损害情形；第 2 款生态环境损害修复与赔偿请求权以造成黄河流域生态环境损害及请求主体适格为要件，两条救济轨道相互独立。"
-    "衔接《民法典》侵权责任编及生态环境损害赔偿制度。"
+    "第 1 款民事侵权责任要求同时满足违反本法规定、侵害行为发生在黄河流域、实施四类侵害行为及造成他人损害四项要件；第 2 款生态环境损害修复与赔偿请求权以违反本法规定、造成黄河流域生态环境损害及请求主体适格为要件，两条救济轨道相互独立，且第 2 款不随第 1 款行为地单独改变。"
+    "第 1 款仅判断能否依《黄河保护法》第 119 条第 1 款触发侵权责任（如流域外其他黄河供水区虽可违反第 52 条第 3 款，但行为不在流域内时不满足本款行为地要件），不否认依《民法典》等其他法律主张民事侵权请求权；衔接《民法典》侵权责任编及生态环境损害赔偿制度。"
     (fun f =>
       { privateTortLiabilityTriggered := FactStatus.all
-          [f.violatedThisLaw, f.harmedResourcesEcologyPollutionFloodOrHeritage,
+          [f.violatedThisLaw, f.inYellowRiverBasin,
+           f.harmedResourcesEcologyPollutionFloodOrHeritage,
            f.causedDamageToOthers]
         publicEcoDamageClaimRightTriggered := FactStatus.all
           [f.violatedThisLaw, f.causedBasinEcologicalEnvDamage,
@@ -646,14 +651,16 @@ theorem art108_resignation_exact_disagreement_domain (f : Art108Facts) :
       (.inEdition ⟨"cn_07_022", "2023-04-01"⟩ 119 "2"
         "违反本法规定，造成黄河流域生态环境损害的，国家规定的机关或者法律规定的组织有权请求侵权人承担修复责任、赔偿损失和相关费用。")
       "第 119 条第 2 款生态环境损害修复与赔偿请求权"])
-    (externalFacts := ["违反本法事实、四类侵害行为、他人损害事实、生态环境损害事实及公益请求主体资格。"])
+    (externalFacts := ["违反本法事实、侵害行为是否发生在黄河流域、四类侵害行为、他人损害事实、黄河流域生态环境损害事实及公益请求主体资格。"])
 
 theorem art119_tort_and_ecological_damage_liability_iff (f : Art119Facts) :
     ((art119TortAndEcologicalDamageLiability.expected f).privateTortLiabilityTriggered = .established ↔
-      f.violatedThisLaw = .established ∧ f.harmedResourcesEcologyPollutionFloodOrHeritage = .established ∧
+      f.violatedThisLaw = .established ∧ f.inYellowRiverBasin = .established ∧
+      f.harmedResourcesEcologyPollutionFloodOrHeritage = .established ∧
       f.causedDamageToOthers = .established) ∧
     ((art119TortAndEcologicalDamageLiability.expected f).privateTortLiabilityTriggered = .negated ↔
-      f.violatedThisLaw = .negated ∨ f.harmedResourcesEcologyPollutionFloodOrHeritage = .negated ∨
+      f.violatedThisLaw = .negated ∨ f.inYellowRiverBasin = .negated ∨
+      f.harmedResourcesEcologyPollutionFloodOrHeritage = .negated ∨
       f.causedDamageToOthers = .negated) ∧
     ((art119TortAndEcologicalDamageLiability.expected f).publicEcoDamageClaimRightTriggered = .established ↔
       f.violatedThisLaw = .established ∧ f.causedBasinEcologicalEnvDamage = .established ∧
@@ -664,17 +671,33 @@ theorem art119_tort_and_ecological_damage_liability_iff (f : Art119Facts) :
   simp [art119TortAndEcologicalDamageLiability, LegalModel.literal, FactStatus.all,
     FactStatus.and_eq_established_iff, fs_and_eq_negated_iff]
 
-/-- **第 119 条双轨独立性定理**：单纯破坏文化遗产或妨碍防洪致他人受损但未造成生态环境损害时，仅触发第 1 款侵权责任而不触发第 2 款生态损害赔偿；反之造成生态损害但无特定个人受损时，仍触发第 2 款公益修复赔偿请求权。 -/
+/-- **第 119 条双轨独立性与行为地边界定理**：
+1. 流域内单纯破坏文化遗产或妨碍防洪致他人受损但未造成生态环境损害时，仅触发第 1 款侵权责任而不触发第 2 款；
+2. 造成流域生态环境损害但无特定个人受损时，不触发第 1 款而仍触发第 2 款公益修复赔偿请求权；
+3. 固定违法、侵害与致他人损害三要件均成立且无流域生态损害，仅变动行为地 `inYellowRiverBasin` 为流域内（`.established`）、流域外其他供水区（`.negated`）与地域待查（`.undetermined`）时，第 1 款依次返回 `.established`、`.negated`、`.undetermined`（仅判断本款触发，不否认其他民事请求权）；
+4. 对任意事实记录，单独变动第 1 款行为地 `inYellowRiverBasin` 不改变第 2 款生态环境损害请求权输出。 -/
 theorem art119_private_tort_and_public_eco_damage_separation :
     let heritageOnlyPrivateHarm : Art119Facts :=
-      ⟨.established, .established, .established, .negated, .established⟩
+      ⟨.established, .established, .established, .established, .negated, .established⟩
     let purePublicEcoDamage : Art119Facts :=
-      ⟨.established, .established, .negated, .established, .established⟩
+      ⟨.established, .established, .established, .negated, .established, .established⟩
+    let inBasinPrivateTort : Art119Facts :=
+      ⟨.established, .established, .established, .established, .negated, .negated⟩
+    let outsideBasinSupplyZone : Art119Facts :=
+      ⟨.established, .negated, .established, .established, .negated, .negated⟩
+    let unknownBasinLocation : Art119Facts :=
+      ⟨.established, .undetermined, .established, .established, .negated, .negated⟩
     (art119TortAndEcologicalDamageLiability.expected heritageOnlyPrivateHarm).privateTortLiabilityTriggered = .established ∧
     (art119TortAndEcologicalDamageLiability.expected heritageOnlyPrivateHarm).publicEcoDamageClaimRightTriggered = .negated ∧
     (art119TortAndEcologicalDamageLiability.expected purePublicEcoDamage).privateTortLiabilityTriggered = .negated ∧
-    (art119TortAndEcologicalDamageLiability.expected purePublicEcoDamage).publicEcoDamageClaimRightTriggered = .established := by
-  decide
+    (art119TortAndEcologicalDamageLiability.expected purePublicEcoDamage).publicEcoDamageClaimRightTriggered = .established ∧
+    (art119TortAndEcologicalDamageLiability.expected inBasinPrivateTort).privateTortLiabilityTriggered = .established ∧
+    (art119TortAndEcologicalDamageLiability.expected outsideBasinSupplyZone).privateTortLiabilityTriggered = .negated ∧
+    (art119TortAndEcologicalDamageLiability.expected unknownBasinLocation).privateTortLiabilityTriggered = .undetermined ∧
+    (∀ (f : Art119Facts) (loc : FactStatus),
+      (art119TortAndEcologicalDamageLiability.expected { f with inYellowRiverBasin := loc }).publicEcoDamageClaimRightTriggered =
+        (art119TortAndEcologicalDamageLiability.expected f).publicEcoDamageClaimRightTriggered) := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, fun _ _ => rfl⟩
 
 @[legal_model] structure Art120Facts where
   violatedThisLaw : FactStatus
