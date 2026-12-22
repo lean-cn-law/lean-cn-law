@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 
 /-!
 # 《中华人民共和国证券投资基金法》第十四章 法律责任（上）（第 120–128、131–137 条）

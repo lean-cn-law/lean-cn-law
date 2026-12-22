@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.InvestmentLimits
 
 /-!

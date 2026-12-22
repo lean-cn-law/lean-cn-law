@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 
 /-!
 # 《中华人民共和国证券投资基金法》第八章与第十章 合同变更终止清算与非公开募集基金（第 78–82、88–96 条）

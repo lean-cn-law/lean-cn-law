@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 
 /-!
 # 《中华人民共和国证券投资基金法》第四章与第五章 基金运作方式、组织与公开募集（第 44–57 条）

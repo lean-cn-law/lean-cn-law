@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 
 /-!
 # 《中华人民共和国证券投资基金法》第二章 基金管理人（第 12–31 条）

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.Common
 
 /-!
 # 《中华人民共和国证券投资基金法》第一章 总则（第 1–11 条）
