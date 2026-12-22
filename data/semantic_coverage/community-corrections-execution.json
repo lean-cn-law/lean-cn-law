@@ -40,5 +40,11 @@
     "article": "48",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
     "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.custody_first_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "48",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Execution",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Execution.release_status"
   }
 ]

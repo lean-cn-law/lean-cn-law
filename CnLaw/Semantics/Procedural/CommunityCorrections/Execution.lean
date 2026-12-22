@@ -477,6 +477,9 @@ theorem release_before_limit (d : Nat) (h : d < 30) :
       r = .established ∧ a = .established) := by
   exact ⟨by simp [arrestLimits, within, Nat.le_of_lt h], FactStatus.and_eq_established_iff⟩
 
+theorem release_status (refusal arrested : FactStatus) :
+    releaseDuty.expected refusal arrested = refusal.and arrested := rfl
+
 
 -- 按专题范围独立核对绑定位置，防止规则计算未变而条款误移。
 example :

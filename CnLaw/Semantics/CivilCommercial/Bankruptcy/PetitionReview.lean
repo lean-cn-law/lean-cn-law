@@ -89,6 +89,11 @@ theorem unpaid_only (a m r : FactStatus) :
 
 example : debtor.expected ⟨.established, .undetermined, .negated, .negated⟩ = .undetermined := rfl
 
+theorem petition_status (f : Finances) :
+    (debtor.expected f, creditor.expected f) =
+      ((f.unpaidDue.and (f.insufficientAssets.or f.manifestInability)).or f.risk,
+       f.unpaidDue) := rfl
+
 /-- 核定日数与含本数上限的通用比较。 -/
 @[legal_auxiliary "通用可选自然数上界比较，不指定起算事件或法定长度"]
 def within (limit : Nat) : Option Nat → FactStatus

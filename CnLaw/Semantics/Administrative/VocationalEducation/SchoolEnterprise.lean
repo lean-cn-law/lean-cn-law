@@ -285,6 +285,11 @@ theorem unrelated_test (a u : FactStatus) :
       a = .established ∧ u = .established :=
   FactStatus.and_eq_established_iff _ _
 
+theorem unrelated_status (provider arranged unrelated : FactStatus) :
+    unrelatedPlacement.expected provider arranged unrelated =
+      if provider = .established then arranged.and unrelated else .undetermined := by
+  cases provider <;> rfl
+
 @[legal_model, legal_non_action] inductive Channel where
   | service | dispatch | illegal
   deriving DecidableEq, Repr

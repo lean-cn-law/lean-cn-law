@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_03_020",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.PetitionReview",
+    "theorem": "CnLaw.Semantics.Bankruptcy.PetitionReview.petition_status"
+  },
+  {
+    "law_id": "cn_03_020",
     "article": "10",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.PetitionReview",
     "theorem": "CnLaw.Semantics.Bankruptcy.PetitionReview.notice_limits"

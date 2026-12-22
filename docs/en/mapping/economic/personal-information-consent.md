@@ -6,7 +6,7 @@ Module `CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards`, namespa
 
 | Provision | Test and limits | Theorems |
 | --- | --- | --- |
-| 14.1 | Consent-based processing requires an informed, voluntary and explicit decision. This test covers the quality of consent only. | `quality_iff` |
+| 14.1 | Consent-based processing requires an informed, voluntary and explicit decision. This test covers the quality of consent only. Any confirmed failure defeats the test. If two conditions hold and the third is unknown, the result is undetermined. | `quality_iff`, `quality_status` |
 | 15.1–2 | Lack of a convenient channel leaves the right to withdraw intact. Withdrawal leaves the effect of prior processing based on that consent unchanged. This neither validates the original processing nor authorizes continued use. | `channel_gap`, `prior_effect_iff` |
 | 16 | Refusal of goods or services on grounds of dissent or withdrawal breaches this rule if processing is unnecessary for provision. Unknown necessity leaves a withdrawal-based refusal unresolved. | `refusal_iff`, `necessity_boundary` |
 | 28.1–2 | Use completed years at processing. Age 13 suffices for sensitivity. At 14 and 15 check other grounds. Unknown age with all other grounds ruled out leaves sensitivity open. Sensitive processing requires a specific purpose, sufficient necessity and strict safeguards. | `child_iff`, `age_boundary`, `protection_iff` |

@@ -181,7 +181,12 @@ theorem entitlement_iff (f : ResultFacts) (u c a b : FactStatus) :
 theorem procedure_iff (u a h d : FactStatus) :
     ruleProcedure.expected u a h d = .established ↔
       (u = .established ∧ a = .established) ∧ h = .established ∧ d = .established := by
-  simp only [ruleProcedure, scope_iff, FactStatus.and_eq_established_iff]
+  simp [ruleProcedure, scope_iff, FactStatus.and_eq_established_iff]
+
+theorem procedure_status (u a h d : FactStatus) :
+    ruleProcedure.expected u a h d =
+      if u = .established ∧ a = .established then h.and d else .undetermined := by
+  simp [ruleProcedure, withinScope, FactStatus.and_eq_established_iff]
 
 /-- 第45条两条路径共用同一组事实。已确定方式和数额记成立，
 两者均未确定记否定，部分确定或效力有争议记未定。仅约定时限不算确定两者。 -/
