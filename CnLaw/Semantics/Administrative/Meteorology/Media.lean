@@ -227,7 +227,7 @@ section NormVerifyProjections
     "仅承接第24条（1）对应条文原文。"
     [.nvArt24P1R1]
 @[legal_model] def nvArt24P1R1Map : LegalModel.EnumerationMapping nvArt24P1R1Model :=
-  nvArt24P1R1Model.mapSingle "各级广播、电视台站和省级人民政府指定的报纸，应当安排专门的时间或者版面，每天播发或者刊登公众气象预报或者灾害性天气警报"
+  nvArt24P1R1Model.mapSingleExplicit "各级广播、电视台站和省级人民政府指定的报纸，应当安排专门的时间或者版面，每天播发或者刊登公众气象预报或者灾害性天气警报" [.nvArt24P1R1]
 @[norm_projection] def nvArt24P1R1Projection : LegalModel.EnumerationProjection nvArt24P1R1Model :=
   nvArt24P1R1Map.statement .duty "各级广播、电视台站和省级人民政府指定的报纸"
     (decode := nvArt24P1R1Map.decodeExact "应当安排专门的时间或者版面，每天播发或者刊登公众气象预报或者灾害性天气警报" "各级广播、电视台站和省级人民政府指定的报纸，应当安排专门的时间或者版面，每天播发或者刊登公众气象预报或者灾害性天气警报")
@@ -240,7 +240,7 @@ section NormVerifyProjections
     "仅承接第24条（2）对应条文原文。"
     [.nvArt24P2R1]
 @[legal_model] def nvArt24P2R1Map : LegalModel.EnumerationMapping nvArt24P2R1Model :=
-  nvArt24P2R1Model.mapSingle "各级气象主管机构所属的气象台站应当保证其制作的气象预报节目的质量"
+  nvArt24P2R1Model.mapSingleExplicit "各级气象主管机构所属的气象台站应当保证其制作的气象预报节目的质量" [.nvArt24P2R1]
 @[norm_projection] def nvArt24P2R1Projection : LegalModel.EnumerationProjection nvArt24P2R1Model :=
   nvArt24P2R1Map.statement .duty "各级气象主管机构所属的气象台站"
     (decode := nvArt24P2R1Map.decodeExact "应当保证其制作的气象预报节目的质量" "各级气象主管机构所属的气象台站应当保证其制作的气象预报节目的质量")
@@ -252,7 +252,7 @@ section NormVerifyProjections
     "仅承接第24条（3）对应条文原文。"
     [.nvArt24P3R1]
 @[legal_model] def nvArt24P3R1Map : LegalModel.EnumerationMapping nvArt24P3R1Model :=
-  nvArt24P3R1Model.mapSingle "广播、电视播出单位改变气象预报节目播发时间安排的，应当事先征得有关气象台站的同意"
+  nvArt24P3R1Model.mapSingleExplicit "广播、电视播出单位改变气象预报节目播发时间安排的，应当事先征得有关气象台站的同意" [.nvArt24P3R1]
 @[norm_projection] def nvArt24P3R1Projection : LegalModel.EnumerationProjection nvArt24P3R1Model :=
   nvArt24P3R1Map.statement .procedure "广播、电视播出单位"
     (decode := nvArt24P3R1Map.decodeExact "改变气象预报节目播发时间安排的，应当事先征得有关气象台站的同意" "广播、电视播出单位改变气象预报节目播发时间安排的，应当事先征得有关气象台站的同意")
@@ -266,7 +266,7 @@ section NormVerifyProjections
     "仅承接第24条（3）对应条文原文。"
     [.nvArt24P3R2]
 @[legal_model] def nvArt24P3R2Map : LegalModel.EnumerationMapping nvArt24P3R2Model :=
-  nvArt24P3R2Model.mapSingle "对国计民生可能产生重大影响的灾害性天气警报和补充、订正的气象预报，应当及时增播或者插播"
+  nvArt24P3R2Model.mapSingleExplicit "对国计民生可能产生重大影响的灾害性天气警报和补充、订正的气象预报，应当及时增播或者插播" [.nvArt24P3R2]
 @[norm_projection] def nvArt24P3R2Projection : LegalModel.EnumerationProjection nvArt24P3R2Model :=
   nvArt24P3R2Map.statement .duty "广播、电视播出单位"
     (decode := nvArt24P3R2Map.decodeExact "对国计民生可能产生重大影响的灾害性天气警报和补充、订正的气象预报，应当及时增播或者插播" "对国计民生可能产生重大影响的灾害性天气警报和补充、订正的气象预报，应当及时增播或者插播")
@@ -280,7 +280,8 @@ section NormVerifyProjections
     "仅承接第25条（1）对应条文原文。"
     [.nvArt25P1R1]
 @[legal_model] def nvArt25P1R1Map : LegalModel.EnumerationMapping nvArt25P1R1Model :=
-  nvArt25P1R1Model.mapSingle "广播、电视、报纸、电信等媒体向社会传播气象预报和灾害性天气警报，必须使用气象主管机构所属的气象台站提供的适时气象信息，并标明发布时间和气象台站的名称"
+  nvArt25P1R1Model.mapSingleExplicit "广播、电视、报纸、电信等媒体向社会传播气象预报和灾害性天气警报，必须使用气象主管机构所属的气象台站提供的适时气象信息，并标明发布时间和气象台站的名称"
+  [.nvArt25P1R1]
 @[norm_projection] def nvArt25P1R1Projection : LegalModel.EnumerationProjection nvArt25P1R1Model :=
   nvArt25P1R1Map.statement .duty "广播、电视、报纸、电信等媒体"
     (decode := nvArt25P1R1Map.decodeExact "向社会传播气象预报和灾害性天气警报必须使用气象主管机构所属的气象台站提供的适时气象信息，并标明发布时间和气象台站的名称" "广播、电视、报纸、电信等媒体向社会传播气象预报和灾害性天气警报，必须使用气象主管机构所属的气象台站提供的适时气象信息，并标明发布时间和气象台站的名称")
@@ -293,7 +294,7 @@ section NormVerifyProjections
     "仅承接第25条（1）对应条文原文。"
     [.nvArt25P1R2]
 @[legal_model] def nvArt25P1R2Map : LegalModel.EnumerationMapping nvArt25P1R2Model :=
-  nvArt25P1R2Model.mapSingle "通过传播气象信息获得的收益，应当提取一部分支持气象事业的发展"
+  nvArt25P1R2Model.mapSingleExplicit "通过传播气象信息获得的收益，应当提取一部分支持气象事业的发展" [.nvArt25P1R2]
 @[norm_projection] def nvArt25P1R2Projection : LegalModel.EnumerationProjection nvArt25P1R2Model :=
   nvArt25P1R2Map.statement .duty "通过传播气象信息获得收益的主体"
     (decode := nvArt25P1R2Map.decodeExact "应当提取一部分收益支持气象事业的发展" "通过传播气象信息获得的收益，应当提取一部分支持气象事业的发展")
@@ -307,7 +308,7 @@ section NormVerifyProjections
     "仅承接第38条（1）对应条文原文。"
     [.nvArt38P1R1]
 @[legal_model] def nvArt38P1R1Map : LegalModel.EnumerationMapping nvArt38P1R1Model :=
-  nvArt38P1R1Model.mapSingle "违反本法规定，有下列行为之一的，由有关气象主管机构按照权限责令改正，给予警告，可以并处五万元以下的罚款"
+  nvArt38P1R1Model.mapSingleExplicit "违反本法规定，有下列行为之一的，由有关气象主管机构按照权限责令改正，给予警告，可以并处五万元以下的罚款" [.nvArt38P1R1]
 @[norm_projection] def nvArt38P1R1Projection : LegalModel.EnumerationProjection nvArt38P1R1Model :=
   nvArt38P1R1Map.statement .penalty "有关气象主管机构"
     (decode := nvArt38P1R1Map.decodeExact "按照权限责令改正，给予警告，可以并处五万元以下的罚款" "违反本法规定，有下列行为之一的，由有关气象主管机构按照权限责令改正，给予警告，可以并处五万元以下的罚款")
@@ -321,7 +322,7 @@ section NormVerifyProjections
     "仅承接第38条（1.1）对应条文原文。"
     [.nvArt38P1R2]
 @[legal_model] def nvArt38P1R2Map : LegalModel.EnumerationMapping nvArt38P1R2Model :=
-  nvArt38P1R2Model.mapSingle "非法向社会发布公众气象预报、灾害性天气警报的"
+  nvArt38P1R2Model.mapSingleExplicit "非法向社会发布公众气象预报、灾害性天气警报的" [.nvArt38P1R2]
 @[norm_projection] def nvArt38P1R2Projection : LegalModel.EnumerationProjection nvArt38P1R2Model :=
   nvArt38P1R2Map.statement .prohibition "任何单位或个人"
     (decode := nvArt38P1R2Map.decodeExact "不得非法向社会发布公众气象预报、灾害性天气警报" "非法向社会发布公众气象预报、灾害性天气警报的")
@@ -333,7 +334,7 @@ section NormVerifyProjections
     "仅承接第38条（1.2）对应条文原文。"
     [.nvArt38P1R3]
 @[legal_model] def nvArt38P1R3Map : LegalModel.EnumerationMapping nvArt38P1R3Model :=
-  nvArt38P1R3Model.mapSingle "广播、电视、报纸、电信等媒体向社会传播公众气象预报、灾害性天气警报，不使用气象主管机构所属的气象台站提供的适时气象信息的"
+  nvArt38P1R3Model.mapSingleExplicit "广播、电视、报纸、电信等媒体向社会传播公众气象预报、灾害性天气警报，不使用气象主管机构所属的气象台站提供的适时气象信息的" [.nvArt38P1R3]
 @[norm_projection] def nvArt38P1R3Projection : LegalModel.EnumerationProjection nvArt38P1R3Model :=
   nvArt38P1R3Map.statement .duty "广播、电视、报纸、电信等媒体"
     (decode := nvArt38P1R3Map.decodeExact "向社会传播公众气象预报、灾害性天气警报时，应当使用气象主管机构所属的气象台站提供的适时气象信息" "广播、电视、报纸、电信等媒体向社会传播公众气象预报、灾害性天气警报，不使用气象主管机构所属的气象台站提供的适时气象信息的")
@@ -346,7 +347,7 @@ section NormVerifyProjections
     "仅承接第38条（1.3）对应条文原文。"
     [.nvArt38P1R4]
 @[legal_model] def nvArt38P1R4Map : LegalModel.EnumerationMapping nvArt38P1R4Model :=
-  nvArt38P1R4Model.mapSingle "从事大气环境影响评价的单位进行工程建设项目大气环境影响评价时，使用的气象资料不符合国家气象技术标准的"
+  nvArt38P1R4Model.mapSingleExplicit "从事大气环境影响评价的单位进行工程建设项目大气环境影响评价时，使用的气象资料不符合国家气象技术标准的" [.nvArt38P1R4]
 @[norm_projection] def nvArt38P1R4Projection : LegalModel.EnumerationProjection nvArt38P1R4Model :=
   nvArt38P1R4Map.statement .duty "从事大气环境影响评价的单位"
     (decode := nvArt38P1R4Map.decodeExact "进行工程建设项目大气环境影响评价时，使用的气象资料应当符合国家气象技术标准" "从事大气环境影响评价的单位进行工程建设项目大气环境影响评价时，使用的气象资料不符合国家气象技术标准的")

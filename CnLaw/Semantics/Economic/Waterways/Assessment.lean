@@ -238,7 +238,8 @@ section NormVerifyProjections
     "仅承接第28条（1）对应条文原文。"
     [.nvArt28P1R1]
 @[legal_model] def nvArt28P1R1Map : LegalModel.EnumerationMapping nvArt28P1R1Model :=
-  nvArt28P1R1Model.mapSingle "建设与航道有关的工程，建设单位应当在工程可行性研究阶段就建设项目对航道通航条件的影响作出评价，并报送有审核权的交通运输主管部门或者航道管理机构审核，但下列工程除外"
+  nvArt28P1R1Model.mapSingleExplicit "建设与航道有关的工程，建设单位应当在工程可行性研究阶段就建设项目对航道通航条件的影响作出评价，并报送有审核权的交通运输主管部门或者航道管理机构审核，但下列工程除外"
+  [.nvArt28P1R1]
 @[norm_projection] def nvArt28P1R1Projection : LegalModel.EnumerationProjection nvArt28P1R1Model :=
   nvArt28P1R1Map.statement .duty "建设单位"
     (decode := nvArt28P1R1Map.decodeExact "在工程可行性研究阶段就建设项目对航道通航条件的影响作出评价，并报送有审核权的交通运输主管部门或者航道管理机构审核" "建设与航道有关的工程，建设单位应当在工程可行性研究阶段就建设项目对航道通航条件的影响作出评价，并报送有审核权的交通运输主管部门或者航道管理机构审核，但下列工程除外")
@@ -253,7 +254,7 @@ section NormVerifyProjections
     "仅承接第28条（2）对应条文原文。"
     [.nvArt28P2R1]
 @[legal_model] def nvArt28P2R1Map : LegalModel.EnumerationMapping nvArt28P2R1Model :=
-  nvArt28P2R1Model.mapSingle "建设单位报送的航道通航条件影响评价材料不符合本法规定的，可以进行补充或者修改，重新报送审核部门审核"
+  nvArt28P2R1Model.mapSingleExplicit "建设单位报送的航道通航条件影响评价材料不符合本法规定的，可以进行补充或者修改，重新报送审核部门审核" [.nvArt28P2R1]
 @[norm_projection] def nvArt28P2R1Projection : LegalModel.EnumerationProjection nvArt28P2R1Model :=
   nvArt28P2R1Map.statement .permission "建设单位"
     (decode := nvArt28P2R1Map.decodeExact "对不符合本法规定的航道通航条件影响评价材料进行补充或者修改，重新报送审核部门审核" "建设单位报送的航道通航条件影响评价材料不符合本法规定的，可以进行补充或者修改，重新报送审核部门审核")
@@ -266,7 +267,7 @@ section NormVerifyProjections
     "仅承接第28条（3）对应条文原文。"
     [.nvArt28P3R1]
 @[legal_model] def nvArt28P3R1Map : LegalModel.EnumerationMapping nvArt28P3R1Model :=
-  nvArt28P3R1Model.mapSingle "未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，建设单位不得建设"
+  nvArt28P3R1Model.mapSingleExplicit "未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，建设单位不得建设" [.nvArt28P3R1]
 @[norm_projection] def nvArt28P3R1Projection : LegalModel.EnumerationProjection nvArt28P3R1Model :=
   nvArt28P3R1Map.statement .prohibition "建设单位"
     (decode := nvArt28P3R1Map.decodeExact "不得建设" "未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，建设单位不得建设")
@@ -279,7 +280,7 @@ section NormVerifyProjections
     "仅承接第28条（3）对应条文原文。"
     [.nvArt28P3R2]
 @[legal_model] def nvArt28P3R2Map : LegalModel.EnumerationMapping nvArt28P3R2Model :=
-  nvArt28P3R2Model.mapSingle "政府投资项目未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，负责建设项目审批的部门不予批准"
+  nvArt28P3R2Model.mapSingleExplicit "政府投资项目未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，负责建设项目审批的部门不予批准" [.nvArt28P3R2]
 @[norm_projection] def nvArt28P3R2Projection : LegalModel.EnumerationProjection nvArt28P3R2Model :=
   nvArt28P3R2Map.statement .duty "负责建设项目审批的部门"
     (decode := nvArt28P3R2Map.decodeExact "不予批准" "政府投资项目未进行航道通航条件影响评价或者经审核部门审核认为建设项目不符合本法规定的，负责建设项目审批的部门不予批准")
@@ -292,7 +293,8 @@ section NormVerifyProjections
     "仅承接第29条（1）对应条文原文。"
     [.nvArt29P1R1]
 @[legal_model] def nvArt29P1R1Map : LegalModel.EnumerationMapping nvArt29P1R1Model :=
-  nvArt29P1R1Model.mapSingle "国务院或者国务院有关部门批准、核准的建设项目，以及与国务院交通运输主管部门直接管理的航道有关的建设项目的航道通航条件影响评价，由国务院交通运输主管部门审核"
+  nvArt29P1R1Model.mapSingleExplicit "国务院或者国务院有关部门批准、核准的建设项目，以及与国务院交通运输主管部门直接管理的航道有关的建设项目的航道通航条件影响评价，由国务院交通运输主管部门审核"
+  [.nvArt29P1R1]
 @[norm_projection] def nvArt29P1R1Projection : LegalModel.EnumerationProjection nvArt29P1R1Model :=
   nvArt29P1R1Map.statement .authority "国务院交通运输主管部门"
     (decode := nvArt29P1R1Map.decodeExact "审核国务院或者国务院有关部门批准、核准的建设项目，以及与国务院交通运输主管部门直接管理的航道有关的建设项目的航道通航条件影响评价" "国务院或者国务院有关部门批准、核准的建设项目，以及与国务院交通运输主管部门直接管理的航道有关的建设项目的航道通航条件影响评价，由国务院交通运输主管部门审核")
@@ -305,7 +307,8 @@ section NormVerifyProjections
     "仅承接第29条（1）对应条文原文。"
     [.nvArt29P1R2]
 @[legal_model] def nvArt29P1R2Map : LegalModel.EnumerationMapping nvArt29P1R2Model :=
-  nvArt29P1R2Model.mapSingle "其他建设项目的航道通航条件影响评价，按照省、自治区、直辖市人民政府的规定由县级以上地方人民政府交通运输主管部门或者航道管理机构审核"
+  nvArt29P1R2Model.mapSingleExplicit "其他建设项目的航道通航条件影响评价，按照省、自治区、直辖市人民政府的规定由县级以上地方人民政府交通运输主管部门或者航道管理机构审核"
+  [.nvArt29P1R2]
 @[norm_projection] def nvArt29P1R2Projection : LegalModel.EnumerationProjection nvArt29P1R2Model :=
   nvArt29P1R2Map.statement .authority "县级以上地方人民政府交通运输主管部门或者航道管理机构"
     (decode := nvArt29P1R2Map.decodeExact "按照省、自治区、直辖市人民政府的规定审核其他建设项目的航道通航条件影响评价" "其他建设项目的航道通航条件影响评价，按照省、自治区、直辖市人民政府的规定由县级以上地方人民政府交通运输主管部门或者航道管理机构审核")
@@ -318,7 +321,8 @@ section NormVerifyProjections
     "仅承接第39条（1）对应条文原文。"
     [.nvArt39P1R1]
 @[legal_model] def nvArt39P1R1Map : LegalModel.EnumerationMapping nvArt39P1R1Model :=
-  nvArt39P1R1Model.mapSingle "由有审核权的交通运输主管部门或者航道管理机构责令停止建设，限期补办手续，处三万元以下的罚款；逾期不补办手续继续建设的，由有审核权的交通运输主管部门或者航道管理机构责令恢复原状，处二十万元以上五十万元以下的罚款"
+  nvArt39P1R1Model.mapSingleExplicit "由有审核权的交通运输主管部门或者航道管理机构责令停止建设，限期补办手续，处三万元以下的罚款；逾期不补办手续继续建设的，由有审核权的交通运输主管部门或者航道管理机构责令恢复原状，处二十万元以上五十万元以下的罚款"
+  [.nvArt39P1R1]
 @[norm_projection] def nvArt39P1R1Projection : LegalModel.EnumerationProjection nvArt39P1R1Model :=
   nvArt39P1R1Map.statement .penalty "有审核权的交通运输主管部门或者航道管理机构"
     (decode := nvArt39P1R1Map.decodeExact "责令停止建设，限期补办手续，处三万元以下的罚款；逾期不补办手续继续建设的，责令恢复原状，处二十万元以上五十万元以下的罚款" "由有审核权的交通运输主管部门或者航道管理机构责令停止建设，限期补办手续，处三万元以下的罚款；逾期不补办手续继续建设的，由有审核权的交通运输主管部门或者航道管理机构责令恢复原状，处二十万元以上五十万元以下的罚款")
@@ -333,7 +337,8 @@ section NormVerifyProjections
     "仅承接第39条（2）对应条文原文。"
     [.nvArt39P2R1]
 @[legal_model] def nvArt39P2R1Map : LegalModel.EnumerationMapping nvArt39P2R1Model :=
-  nvArt39P2R1Model.mapSingle "报送的航道通航条件影响评价材料未通过审核，建设单位开工建设的，由有审核权的交通运输主管部门或者航道管理机构责令停止建设、恢复原状，处二十万元以上五十万元以下的罚款"
+  nvArt39P2R1Model.mapSingleExplicit "报送的航道通航条件影响评价材料未通过审核，建设单位开工建设的，由有审核权的交通运输主管部门或者航道管理机构责令停止建设、恢复原状，处二十万元以上五十万元以下的罚款"
+  [.nvArt39P2R1]
 @[norm_projection] def nvArt39P2R1Projection : LegalModel.EnumerationProjection nvArt39P2R1Model :=
   nvArt39P2R1Map.statement .penalty "有审核权的交通运输主管部门或者航道管理机构"
     (decode := nvArt39P2R1Map.decodeExact "责令停止建设、恢复原状，处二十万元以上五十万元以下的罚款" "报送的航道通航条件影响评价材料未通过审核，建设单位开工建设的，由有审核权的交通运输主管部门或者航道管理机构责令停止建设、恢复原状，处二十万元以上五十万元以下的罚款")
@@ -347,7 +352,8 @@ section NormVerifyProjections
     "仅承接第39条（3）对应条文原文。"
     [.nvArt39P3R1]
 @[legal_model] def nvArt39P3R1Map : LegalModel.EnumerationMapping nvArt39P3R1Model :=
-  nvArt39P3R1Model.mapSingle "违反航道通航条件影响评价的规定建成的项目导致航道通航条件严重下降的，由前两款规定的交通运输主管部门或者航道管理机构责令限期采取补救措施或者拆除；逾期未采取补救措施或者拆除的，由交通运输主管部门或者航道管理机构代为采取补救措施或者依法组织拆除，所需费用由建设单位承担"
+  nvArt39P3R1Model.mapSingleExplicit "违反航道通航条件影响评价的规定建成的项目导致航道通航条件严重下降的，由前两款规定的交通运输主管部门或者航道管理机构责令限期采取补救措施或者拆除；逾期未采取补救措施或者拆除的，由交通运输主管部门或者航道管理机构代为采取补救措施或者依法组织拆除，所需费用由建设单位承担"
+  [.nvArt39P3R1]
 @[norm_projection] def nvArt39P3R1Projection : LegalModel.EnumerationProjection nvArt39P3R1Model :=
   nvArt39P3R1Map.statement .penalty "前两款规定的交通运输主管部门或者航道管理机构"
     (decode := nvArt39P3R1Map.decodeExact "责令限期采取补救措施或者拆除；逾期未采取补救措施或者拆除的，代为采取补救措施或者依法组织拆除，所需费用由建设单位承担" "违反航道通航条件影响评价的规定建成的项目导致航道通航条件严重下降的，由前两款规定的交通运输主管部门或者航道管理机构责令限期采取补救措施或者拆除；逾期未采取补救措施或者拆除的，由交通运输主管部门或者航道管理机构代为采取补救措施或者依法组织拆除，所需费用由建设单位承担")
@@ -361,7 +367,7 @@ section NormVerifyProjections
     "仅承接第28条（1.1）对应条文原文。"
     [.nvArt28Map28i1]
 @[legal_model] def nvArt28Map28i1Map : LegalModel.EnumerationMapping nvArt28Map28i1Model :=
-  nvArt28Map28i1Model.mapSingle "临河、临湖的中小河流治理工程"
+  nvArt28Map28i1Model.mapSingleExplicit "临河、临湖的中小河流治理工程" [.nvArt28Map28i1]
 
 @[legal_model] def nvArt28Map28i2Model : LegalModel (List AssessmentNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 28 "1.2"
@@ -370,7 +376,7 @@ section NormVerifyProjections
     "仅承接第28条（1.2）对应条文原文。"
     [.nvArt28Map28i2]
 @[legal_model] def nvArt28Map28i2Map : LegalModel.EnumerationMapping nvArt28Map28i2Model :=
-  nvArt28Map28i2Model.mapSingle "不通航河流上建设的水工程"
+  nvArt28Map28i2Model.mapSingleExplicit "不通航河流上建设的水工程" [.nvArt28Map28i2]
 
 @[legal_model] def nvArt28Map28i3Model : LegalModel (List AssessmentNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 28 "1.3"
@@ -379,7 +385,7 @@ section NormVerifyProjections
     "仅承接第28条（1.3）对应条文原文。"
     [.nvArt28Map28i3]
 @[legal_model] def nvArt28Map28i3Map : LegalModel.EnumerationMapping nvArt28Map28i3Model :=
-  nvArt28Map28i3Model.mapSingle "现有水工程的水毁修复、除险加固、不涉及通航建筑物和不改变航道原通航条件的更新改造等不影响航道通航条件的工程"
+  nvArt28Map28i3Model.mapSingleExplicit "现有水工程的水毁修复、除险加固、不涉及通航建筑物和不改变航道原通航条件的更新改造等不影响航道通航条件的工程" [.nvArt28Map28i3]
 
 @[legal_model] def nvArt39Map39p1preModel : LegalModel (List AssessmentNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_05_046", "2016-07-02"⟩ 39 "1"
@@ -388,7 +394,7 @@ section NormVerifyProjections
     "仅承接第39条（1）对应条文原文。"
     [.nvArt39Map39p1pre]
 @[legal_model] def nvArt39Map39p1preMap : LegalModel.EnumerationMapping nvArt39Map39p1preModel :=
-  nvArt39Map39p1preModel.mapSingle "建设单位未依法报送航道通航条件影响评价材料而开工建设的"
+  nvArt39Map39p1preModel.mapSingleExplicit "建设单位未依法报送航道通航条件影响评价材料而开工建设的" [.nvArt39Map39p1pre]
 
 @[legal_model] def nvArt28P1FullItemsModel : LegalModel (List AssessmentNormClause) :=
   scopeText.literalModel

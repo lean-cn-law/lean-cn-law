@@ -259,7 +259,7 @@ section NormVerifyProjections
     "仅承接第13条（1）对应条文原文。"
     [.nvArt13P1R1]
 @[legal_model] def nvArt13P1R1Map : LegalModel.EnumerationMapping nvArt13P1R1Model :=
-  nvArt13P1R1Model.mapSingle "外交职务与外交衔级的基本对应关系为"
+  nvArt13P1R1Model.mapSingleExplicit "外交职务与外交衔级的基本对应关系为" [.nvArt13P1R1]
 @[norm_projection] def nvArt13P1R1Projection : LegalModel.EnumerationProjection nvArt13P1R1Model :=
   nvArt13P1R1Map.statement .composition "外交职务与外交衔级"
     (decode := nvArt13P1R1Map.decodeExact "基本对应关系为：特命全权大使：大使衔；代表、副代表：大使衔、公使衔、参赞衔；公使、公使衔参赞：公使衔；参赞：参赞衔；一等秘书：一等秘书衔；二等秘书：二等秘书衔；三等秘书：三等秘书衔；随员：随员衔" "外交职务与外交衔级的基本对应关系为")
@@ -271,7 +271,7 @@ section NormVerifyProjections
     "仅承接第14条（1）对应条文原文。"
     [.nvArt14P1R1]
 @[legal_model] def nvArt14P1R1Map : LegalModel.EnumerationMapping nvArt14P1R1Model :=
-  nvArt14P1R1Model.mapSingle "领事职务与外交衔级的基本对应关系为"
+  nvArt14P1R1Model.mapSingleExplicit "领事职务与外交衔级的基本对应关系为" [.nvArt14P1R1]
 @[norm_projection] def nvArt14P1R1Projection : LegalModel.EnumerationProjection nvArt14P1R1Model :=
   nvArt14P1R1Map.statement .composition "领事职务与外交衔级"
     (decode := nvArt14P1R1Map.decodeExact "基本对应关系为：总领事：大使衔、公使衔、参赞衔；副总领事：参赞衔；领事：参赞衔、一等秘书衔、二等秘书衔；副领事：三等秘书衔、随员衔；领事随员：随员衔" "领事职务与外交衔级的基本对应关系为")
@@ -283,7 +283,7 @@ section NormVerifyProjections
     "仅承接第17条（1.1）对应条文原文。"
     [.nvArt17P1R1]
 @[legal_model] def nvArt17P1R1Map : LegalModel.EnumerationMapping nvArt17P1R1Model :=
-  nvArt17P1R1Model.mapSingle "大使衔，由国务院总理批准授予"
+  nvArt17P1R1Model.mapSingleExplicit "大使衔，由国务院总理批准授予" [.nvArt17P1R1]
 @[norm_projection] def nvArt17P1R1Projection : LegalModel.EnumerationProjection nvArt17P1R1Model :=
   nvArt17P1R1Map.statement .authority "国务院总理"
     (decode := nvArt17P1R1Map.decodeExact "批准授予大使衔" "大使衔，由国务院总理批准授予")
@@ -295,7 +295,7 @@ section NormVerifyProjections
     "仅承接第17条（1.2）对应条文原文。"
     [.nvArt17P1R2]
 @[legal_model] def nvArt17P1R2Map : LegalModel.EnumerationMapping nvArt17P1R2Model :=
-  nvArt17P1R2Model.mapSingle "公使衔、参赞衔，由外交部或者其他派出部门批准，外交部部长授予"
+  nvArt17P1R2Model.mapSingleExplicit "公使衔、参赞衔，由外交部或者其他派出部门批准，外交部部长授予" [.nvArt17P1R2]
 @[norm_projection] def nvArt17P1R2Projection : LegalModel.EnumerationProjection nvArt17P1R2Model :=
   nvArt17P1R2Map.statement .authority "外交部或者其他派出部门批准，外交部部长授予"
     (decode := nvArt17P1R2Map.decodeExact "批准公使衔、参赞衔，并由外交部部长授予" "公使衔、参赞衔，由外交部或者其他派出部门批准，外交部部长授予")
@@ -307,7 +307,7 @@ section NormVerifyProjections
     "仅承接第17条（1.3）对应条文原文。"
     [.nvArt17P1R3]
 @[legal_model] def nvArt17P1R3Map : LegalModel.EnumerationMapping nvArt17P1R3Model :=
-  nvArt17P1R3Model.mapSingle "一等秘书衔、二等秘书衔，派遣时由派出部门批准和授予"
+  nvArt17P1R3Model.mapSingleExplicit "一等秘书衔、二等秘书衔，派遣时由派出部门批准和授予" [.nvArt17P1R3]
 @[norm_projection] def nvArt17P1R3Projection : LegalModel.EnumerationProjection nvArt17P1R3Model :=
   nvArt17P1R3Map.statement .authority "派出部门"
     (decode := nvArt17P1R3Map.decodeExact "批准和授予一等秘书衔、二等秘书衔" "一等秘书衔、二等秘书衔，派遣时由派出部门批准和授予")
@@ -321,7 +321,7 @@ section NormVerifyProjections
     "仅承接第17条（1.3）对应条文原文。"
     [.nvArt17P1R4]
 @[legal_model] def nvArt17P1R4Map : LegalModel.EnumerationMapping nvArt17P1R4Model :=
-  nvArt17P1R4Model.mapSingle "驻外工作期间由派出部门根据驻外外交机构的意见批准和授予"
+  nvArt17P1R4Model.mapSingleExplicit "驻外工作期间由派出部门根据驻外外交机构的意见批准和授予" [.nvArt17P1R4]
 @[norm_projection] def nvArt17P1R4Projection : LegalModel.EnumerationProjection nvArt17P1R4Model :=
   nvArt17P1R4Map.statement .authority "派出部门"
     (decode := nvArt17P1R4Map.decodeExact "根据驻外外交机构的意见批准和授予一等秘书衔、二等秘书衔" "驻外工作期间由派出部门根据驻外外交机构的意见批准和授予")
@@ -335,7 +335,7 @@ section NormVerifyProjections
     "仅承接第17条（1.4）对应条文原文。"
     [.nvArt17P1R5]
 @[legal_model] def nvArt17P1R5Map : LegalModel.EnumerationMapping nvArt17P1R5Model :=
-  nvArt17P1R5Model.mapSingle "三等秘书衔、随员衔，派遣时由派出部门批准和授予"
+  nvArt17P1R5Model.mapSingleExplicit "三等秘书衔、随员衔，派遣时由派出部门批准和授予" [.nvArt17P1R5]
 @[norm_projection] def nvArt17P1R5Projection : LegalModel.EnumerationProjection nvArt17P1R5Model :=
   nvArt17P1R5Map.statement .authority "派出部门"
     (decode := nvArt17P1R5Map.decodeExact "批准和授予三等秘书衔、随员衔" "三等秘书衔、随员衔，派遣时由派出部门批准和授予")
@@ -349,7 +349,7 @@ section NormVerifyProjections
     "仅承接第17条（1.4）对应条文原文。"
     [.nvArt17P1R6]
 @[legal_model] def nvArt17P1R6Map : LegalModel.EnumerationMapping nvArt17P1R6Model :=
-  nvArt17P1R6Model.mapSingle "驻外工作期间由驻外外交机构批准和授予"
+  nvArt17P1R6Model.mapSingleExplicit "驻外工作期间由驻外外交机构批准和授予" [.nvArt17P1R6]
 @[norm_projection] def nvArt17P1R6Projection : LegalModel.EnumerationProjection nvArt17P1R6Model :=
   nvArt17P1R6Map.statement .authority "驻外外交机构"
     (decode := nvArt17P1R6Map.decodeExact "批准和授予三等秘书衔、随员衔" "驻外工作期间由驻外外交机构批准和授予")
@@ -363,7 +363,7 @@ section NormVerifyProjections
     "仅承接第13条（1.1）对应条文原文。"
     [.nvArt13Map13i1]
 @[legal_model] def nvArt13Map13i1Map : LegalModel.EnumerationMapping nvArt13Map13i1Model :=
-  nvArt13Map13i1Model.mapSingle "特命全权大使：大使衔"
+  nvArt13Map13i1Model.mapSingleExplicit "特命全权大使：大使衔" [.nvArt13Map13i1]
 
 @[legal_model] def nvArt13Map13i2Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.2"
@@ -372,7 +372,7 @@ section NormVerifyProjections
     "仅承接第13条（1.2）对应条文原文。"
     [.nvArt13Map13i2]
 @[legal_model] def nvArt13Map13i2Map : LegalModel.EnumerationMapping nvArt13Map13i2Model :=
-  nvArt13Map13i2Model.mapSingle "代表、副代表：大使衔、公使衔、参赞衔"
+  nvArt13Map13i2Model.mapSingleExplicit "代表、副代表：大使衔、公使衔、参赞衔" [.nvArt13Map13i2]
 
 @[legal_model] def nvArt13Map13i3Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.3"
@@ -381,7 +381,7 @@ section NormVerifyProjections
     "仅承接第13条（1.3）对应条文原文。"
     [.nvArt13Map13i3]
 @[legal_model] def nvArt13Map13i3Map : LegalModel.EnumerationMapping nvArt13Map13i3Model :=
-  nvArt13Map13i3Model.mapSingle "公使、公使衔参赞：公使衔"
+  nvArt13Map13i3Model.mapSingleExplicit "公使、公使衔参赞：公使衔" [.nvArt13Map13i3]
 
 @[legal_model] def nvArt13Map13i4Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.4"
@@ -390,7 +390,7 @@ section NormVerifyProjections
     "仅承接第13条（1.4）对应条文原文。"
     [.nvArt13Map13i4]
 @[legal_model] def nvArt13Map13i4Map : LegalModel.EnumerationMapping nvArt13Map13i4Model :=
-  nvArt13Map13i4Model.mapSingle "参赞：参赞衔"
+  nvArt13Map13i4Model.mapSingleExplicit "参赞：参赞衔" [.nvArt13Map13i4]
 
 @[legal_model] def nvArt13Map13i5Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.5"
@@ -399,7 +399,7 @@ section NormVerifyProjections
     "仅承接第13条（1.5）对应条文原文。"
     [.nvArt13Map13i5]
 @[legal_model] def nvArt13Map13i5Map : LegalModel.EnumerationMapping nvArt13Map13i5Model :=
-  nvArt13Map13i5Model.mapSingle "一等秘书：一等秘书衔"
+  nvArt13Map13i5Model.mapSingleExplicit "一等秘书：一等秘书衔" [.nvArt13Map13i5]
 
 @[legal_model] def nvArt13Map13i6Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.6"
@@ -408,7 +408,7 @@ section NormVerifyProjections
     "仅承接第13条（1.6）对应条文原文。"
     [.nvArt13Map13i6]
 @[legal_model] def nvArt13Map13i6Map : LegalModel.EnumerationMapping nvArt13Map13i6Model :=
-  nvArt13Map13i6Model.mapSingle "二等秘书：二等秘书衔"
+  nvArt13Map13i6Model.mapSingleExplicit "二等秘书：二等秘书衔" [.nvArt13Map13i6]
 
 @[legal_model] def nvArt13Map13i7Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.7"
@@ -417,7 +417,7 @@ section NormVerifyProjections
     "仅承接第13条（1.7）对应条文原文。"
     [.nvArt13Map13i7]
 @[legal_model] def nvArt13Map13i7Map : LegalModel.EnumerationMapping nvArt13Map13i7Model :=
-  nvArt13Map13i7Model.mapSingle "三等秘书：三等秘书衔"
+  nvArt13Map13i7Model.mapSingleExplicit "三等秘书：三等秘书衔" [.nvArt13Map13i7]
 
 @[legal_model] def nvArt13Map13i8Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 13 "1.8"
@@ -426,7 +426,7 @@ section NormVerifyProjections
     "仅承接第13条（1.8）对应条文原文。"
     [.nvArt13Map13i8]
 @[legal_model] def nvArt13Map13i8Map : LegalModel.EnumerationMapping nvArt13Map13i8Model :=
-  nvArt13Map13i8Model.mapSingle "随员：随员衔"
+  nvArt13Map13i8Model.mapSingleExplicit "随员：随员衔" [.nvArt13Map13i8]
 
 @[legal_model] def nvArt14Map14i1Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 14 "1.1"
@@ -435,7 +435,7 @@ section NormVerifyProjections
     "仅承接第14条（1.1）对应条文原文。"
     [.nvArt14Map14i1]
 @[legal_model] def nvArt14Map14i1Map : LegalModel.EnumerationMapping nvArt14Map14i1Model :=
-  nvArt14Map14i1Model.mapSingle "总领事：大使衔、公使衔、参赞衔"
+  nvArt14Map14i1Model.mapSingleExplicit "总领事：大使衔、公使衔、参赞衔" [.nvArt14Map14i1]
 
 @[legal_model] def nvArt14Map14i2Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 14 "1.2"
@@ -444,7 +444,7 @@ section NormVerifyProjections
     "仅承接第14条（1.2）对应条文原文。"
     [.nvArt14Map14i2]
 @[legal_model] def nvArt14Map14i2Map : LegalModel.EnumerationMapping nvArt14Map14i2Model :=
-  nvArt14Map14i2Model.mapSingle "副总领事：参赞衔"
+  nvArt14Map14i2Model.mapSingleExplicit "副总领事：参赞衔" [.nvArt14Map14i2]
 
 @[legal_model] def nvArt14Map14i3Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 14 "1.3"
@@ -453,7 +453,7 @@ section NormVerifyProjections
     "仅承接第14条（1.3）对应条文原文。"
     [.nvArt14Map14i3]
 @[legal_model] def nvArt14Map14i3Map : LegalModel.EnumerationMapping nvArt14Map14i3Model :=
-  nvArt14Map14i3Model.mapSingle "领事：参赞衔、一等秘书衔、二等秘书衔"
+  nvArt14Map14i3Model.mapSingleExplicit "领事：参赞衔、一等秘书衔、二等秘书衔" [.nvArt14Map14i3]
 
 @[legal_model] def nvArt14Map14i4Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 14 "1.4"
@@ -462,7 +462,7 @@ section NormVerifyProjections
     "仅承接第14条（1.4）对应条文原文。"
     [.nvArt14Map14i4]
 @[legal_model] def nvArt14Map14i4Map : LegalModel.EnumerationMapping nvArt14Map14i4Model :=
-  nvArt14Map14i4Model.mapSingle "副领事：三等秘书衔、随员衔"
+  nvArt14Map14i4Model.mapSingleExplicit "副领事：三等秘书衔、随员衔" [.nvArt14Map14i4]
 
 @[legal_model] def nvArt14Map14i5Model : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 14 "1.5"
@@ -471,7 +471,7 @@ section NormVerifyProjections
     "仅承接第14条（1.5）对应条文原文。"
     [.nvArt14Map14i5]
 @[legal_model] def nvArt14Map14i5Map : LegalModel.EnumerationMapping nvArt14Map14i5Model :=
-  nvArt14Map14i5Model.mapSingle "领事随员：随员衔"
+  nvArt14Map14i5Model.mapSingleExplicit "领事随员：随员衔" [.nvArt14Map14i5]
 
 @[legal_model] def nvArt17Map17stemModel : LegalModel (List RankAuthorityNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_054", "2009-10-31"⟩ 17 "1"
@@ -480,7 +480,7 @@ section NormVerifyProjections
     "仅承接第17条（1）对应条文原文。"
     [.nvArt17Map17stem]
 @[legal_model] def nvArt17Map17stemMap : LegalModel.EnumerationMapping nvArt17Map17stemModel :=
-  nvArt17Map17stemModel.mapSingle "外交衔级按照下列权限批准和授予"
+  nvArt17Map17stemModel.mapSingleExplicit "外交衔级按照下列权限批准和授予" [.nvArt17Map17stem]
 
 end NormVerifyProjections
 

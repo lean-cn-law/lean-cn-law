@@ -392,7 +392,7 @@ section NormVerifyProjections
     "仅承接第7条（1）对应条文原文。"
     [.nvArt7P1R1]
 @[legal_model] def nvArt7P1R1Map : LegalModel.EnumerationMapping nvArt7P1R1Model :=
-  nvArt7P1R1Model.mapSingle "军人因战、因公死亡的，按照认定的死亡性质和相应的保险金标准，给付军人死亡保险金"
+  nvArt7P1R1Model.mapSingleExplicit "军人因战、因公死亡的，按照认定的死亡性质和相应的保险金标准，给付军人死亡保险金" [.nvArt7P1R1]
 @[norm_projection] def nvArt7P1R1Projection : LegalModel.EnumerationProjection nvArt7P1R1Model :=
   nvArt7P1R1Map.statement .duty "军人保险经办机构"
     (decode := nvArt7P1R1Map.decodeExact "按照认定的死亡性质和相应的保险金标准，给付军人死亡保险金" "军人因战、因公死亡的，按照认定的死亡性质和相应的保险金标准，给付军人死亡保险金")
@@ -406,7 +406,7 @@ section NormVerifyProjections
     "仅承接第8条（1）对应条文原文。"
     [.nvArt8P1R1]
 @[legal_model] def nvArt8P1R1Map : LegalModel.EnumerationMapping nvArt8P1R1Model :=
-  nvArt8P1R1Model.mapSingle "军人因战、因公、因病致残的，按照评定的残疾等级和相应的保险金标准，给付军人残疾保险金"
+  nvArt8P1R1Model.mapSingleExplicit "军人因战、因公、因病致残的，按照评定的残疾等级和相应的保险金标准，给付军人残疾保险金" [.nvArt8P1R1]
 @[norm_projection] def nvArt8P1R1Projection : LegalModel.EnumerationProjection nvArt8P1R1Model :=
   nvArt8P1R1Map.statement .duty "军人保险经办机构"
     (decode := nvArt8P1R1Map.decodeExact "按照评定的残疾等级和相应的保险金标准，给付军人残疾保险金" "军人因战、因公、因病致残的，按照评定的残疾等级和相应的保险金标准，给付军人残疾保险金")
@@ -420,7 +420,7 @@ section NormVerifyProjections
     "仅承接第9条（1）对应条文原文。"
     [.nvArt9P1R1]
 @[legal_model] def nvArt9P1R1Map : LegalModel.EnumerationMapping nvArt9P1R1Model :=
-  nvArt9P1R1Model.mapSingle "军人死亡和残疾的性质认定、残疾等级评定和相应的保险金标准，按照国家和军队有关规定执行"
+  nvArt9P1R1Model.mapSingleExplicit "军人死亡和残疾的性质认定、残疾等级评定和相应的保险金标准，按照国家和军队有关规定执行" [.nvArt9P1R1]
 @[norm_projection] def nvArt9P1R1Projection : LegalModel.EnumerationProjection nvArt9P1R1Model :=
   nvArt9P1R1Map.statement .procedure "国家和军队有关部门"
     (decode := nvArt9P1R1Map.decodeExact "按照国家和军队有关规定执行军人死亡和残疾的性质认定、残疾等级评定和相应的保险金标准" "军人死亡和残疾的性质认定、残疾等级评定和相应的保险金标准，按照国家和军队有关规定执行")
@@ -432,7 +432,7 @@ section NormVerifyProjections
     "仅承接第10条（1）对应条文原文。"
     [.nvArt10P1R1]
 @[legal_model] def nvArt10P1R1Map : LegalModel.EnumerationMapping nvArt10P1R1Model :=
-  nvArt10P1R1Model.mapSingle "军人因下列情形之一死亡或者致残的，不享受军人伤亡保险待遇"
+  nvArt10P1R1Model.mapSingleExplicit "军人因下列情形之一死亡或者致残的，不享受军人伤亡保险待遇" [.nvArt10P1R1]
 @[norm_projection] def nvArt10P1R1Projection : LegalModel.EnumerationProjection nvArt10P1R1Model :=
   nvArt10P1R1Map.statement .exemption "军人"
     (decode := nvArt10P1R1Map.decodeExact "不享受军人伤亡保险待遇" "军人因下列情形之一死亡或者致残的，不享受军人伤亡保险待遇")
@@ -446,7 +446,7 @@ section NormVerifyProjections
     "仅承接第11条（1）对应条文原文。"
     [.nvArt11P1R1]
 @[legal_model] def nvArt11P1R1Map : LegalModel.EnumerationMapping nvArt11P1R1Model :=
-  nvArt11P1R1Model.mapSingle "已经评定残疾等级的因战、因公致残的军人退出现役参加工作后旧伤复发的，依法享受相应的工伤待遇"
+  nvArt11P1R1Model.mapSingleExplicit "已经评定残疾等级的因战、因公致残的军人退出现役参加工作后旧伤复发的，依法享受相应的工伤待遇" [.nvArt11P1R1]
 @[norm_projection] def nvArt11P1R1Projection : LegalModel.EnumerationProjection nvArt11P1R1Model :=
   nvArt11P1R1Map.statement .right "已经评定残疾等级的因战、因公致残的军人"
     (decode := nvArt11P1R1Map.decodeExact "依法享受相应的工伤待遇" "已经评定残疾等级的因战、因公致残的军人退出现役参加工作后旧伤复发的，依法享受相应的工伤待遇")
@@ -459,7 +459,8 @@ section NormVerifyProjections
     "仅承接第16条（1）对应条文原文。"
     [.nvArt16P1R1]
 @[legal_model] def nvArt16P1R1Map : LegalModel.EnumerationMapping nvArt16P1R1Model :=
-  nvArt16P1R1Model.mapSingle "军人退出现役后参加职工基本养老保险的，由军队后勤（联勤）机关财务部门将军人退役养老保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续"
+  nvArt16P1R1Model.mapSingleExplicit "军人退出现役后参加职工基本养老保险的，由军队后勤（联勤）机关财务部门将军人退役养老保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续"
+  [.nvArt16P1R1]
 @[norm_projection] def nvArt16P1R1Projection : LegalModel.EnumerationProjection nvArt16P1R1Model :=
   nvArt16P1R1Map.statement .procedure "军队后勤（联勤）机关财务部门、地方社会保险经办机构"
     (decode := nvArt16P1R1Map.decodeExact "将军人退役养老保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续" "军人退出现役后参加职工基本养老保险的，由军队后勤（联勤）机关财务部门将军人退役养老保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续")
@@ -472,7 +473,7 @@ section NormVerifyProjections
     "仅承接第16条（2）对应条文原文。"
     [.nvArt16P2R1]
 @[legal_model] def nvArt16P2R1Map : LegalModel.EnumerationMapping nvArt16P2R1Model :=
-  nvArt16P2R1Model.mapSingle "军人服现役年限与入伍前和退出现役后参加职工基本养老保险的缴费年限合并计算"
+  nvArt16P2R1Model.mapSingleExplicit "军人服现役年限与入伍前和退出现役后参加职工基本养老保险的缴费年限合并计算" [.nvArt16P2R1]
 @[norm_projection] def nvArt16P2R1Projection : LegalModel.EnumerationProjection nvArt16P2R1Model :=
   nvArt16P2R1Map.statement .other "军人"
     (decode := nvArt16P2R1Map.decodeExact "服现役年限与入伍前和退出现役后参加职工基本养老保险的缴费年限合并计算" "军人服现役年限与入伍前和退出现役后参加职工基本养老保险的缴费年限合并计算")
@@ -484,7 +485,7 @@ section NormVerifyProjections
     "仅承接第49条（1）对应条文原文。"
     [.nvArt49P1R1]
 @[legal_model] def nvArt49P1R1Map : LegalModel.EnumerationMapping nvArt49P1R1Model :=
-  nvArt49P1R1Model.mapSingle "军人退出现役后参加失业保险的，其服现役年限视同失业保险缴费年限，与入伍前和退出现役后参加失业保险的缴费年限合并计算"
+  nvArt49P1R1Model.mapSingleExplicit "军人退出现役后参加失业保险的，其服现役年限视同失业保险缴费年限，与入伍前和退出现役后参加失业保险的缴费年限合并计算" [.nvArt49P1R1]
 @[norm_projection] def nvArt49P1R1Projection : LegalModel.EnumerationProjection nvArt49P1R1Model :=
   nvArt49P1R1Map.statement .effect "退出现役的军人"
     (decode := nvArt49P1R1Map.decodeExact "服现役年限视同失业保险缴费年限，并与入伍前和退出现役后参加失业保险的缴费年限合并计算" "军人退出现役后参加失业保险的，其服现役年限视同失业保险缴费年限，与入伍前和退出现役后参加失业保险的缴费年限合并计算")
@@ -499,7 +500,7 @@ section NormVerifyProjections
     "仅承接第10条（1.1）对应条文原文。"
     [.nvArt10Map10i1]
 @[legal_model] def nvArt10Map10i1Map : LegalModel.EnumerationMapping nvArt10Map10i1Model :=
-  nvArt10Map10i1Model.mapSingle "故意犯罪的"
+  nvArt10Map10i1Model.mapSingleExplicit "故意犯罪的" [.nvArt10Map10i1]
 
 @[legal_model] def nvArt10Map10i2Model : LegalModel (List BenefitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_06_021", "2012-04-27"⟩ 10 "1.2"
@@ -508,7 +509,7 @@ section NormVerifyProjections
     "仅承接第10条（1.2）对应条文原文。"
     [.nvArt10Map10i2]
 @[legal_model] def nvArt10Map10i2Map : LegalModel.EnumerationMapping nvArt10Map10i2Model :=
-  nvArt10Map10i2Model.mapSingle "醉酒或者吸毒的"
+  nvArt10Map10i2Model.mapSingleExplicit "醉酒或者吸毒的" [.nvArt10Map10i2]
 
 @[legal_model] def nvArt10Map10i3Model : LegalModel (List BenefitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_06_021", "2012-04-27"⟩ 10 "1.3"
@@ -517,7 +518,7 @@ section NormVerifyProjections
     "仅承接第10条（1.3）对应条文原文。"
     [.nvArt10Map10i3]
 @[legal_model] def nvArt10Map10i3Map : LegalModel.EnumerationMapping nvArt10Map10i3Model :=
-  nvArt10Map10i3Model.mapSingle "自残或者自杀的"
+  nvArt10Map10i3Model.mapSingleExplicit "自残或者自杀的" [.nvArt10Map10i3]
 
 @[legal_model] def nvArt10Map10i4Model : LegalModel (List BenefitsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_06_021", "2012-04-27"⟩ 10 "1.4"
@@ -526,7 +527,7 @@ section NormVerifyProjections
     "仅承接第10条（1.4）对应条文原文。"
     [.nvArt10Map10i4]
 @[legal_model] def nvArt10Map10i4Map : LegalModel.EnumerationMapping nvArt10Map10i4Model :=
-  nvArt10Map10i4Model.mapSingle "法律、行政法规和军事法规规定的其他情形"
+  nvArt10Map10i4Model.mapSingleExplicit "法律、行政法规和军事法规规定的其他情形" [.nvArt10Map10i4]
 
 end NormVerifyProjections
 

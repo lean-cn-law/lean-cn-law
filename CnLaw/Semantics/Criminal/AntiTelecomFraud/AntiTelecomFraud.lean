@@ -678,7 +678,7 @@ section NormVerifyProjections
     "仅承接第36条（1）对应条文原文。"
     [.nvArt36P1R1]
 @[legal_model] def nvArt36P1R1Map : LegalModel.EnumerationMapping nvArt36P1R1Model :=
-  nvArt36P1R1Model.mapSingle "对前往电信网络诈骗活动严重地区的人员，出境活动存在重大涉电信网络诈骗活动嫌疑的，移民管理机构可以决定不准其出境"
+  nvArt36P1R1Model.mapSingleExplicit "对前往电信网络诈骗活动严重地区的人员，出境活动存在重大涉电信网络诈骗活动嫌疑的，移民管理机构可以决定不准其出境" [.nvArt36P1R1]
 @[norm_projection] def nvArt36P1R1Projection : LegalModel.EnumerationProjection nvArt36P1R1Model :=
   nvArt36P1R1Map.statement .authority "移民管理机构"
     (decode := nvArt36P1R1Map.decodeExact "决定不准其出境" "对前往电信网络诈骗活动严重地区的人员，出境活动存在重大涉电信网络诈骗活动嫌疑的，移民管理机构可以决定不准其出境")
@@ -691,7 +691,8 @@ section NormVerifyProjections
     "仅承接第36条（2）对应条文原文。"
     [.nvArt36P2R1]
 @[legal_model] def nvArt36P2R1Map : LegalModel.EnumerationMapping nvArt36P2R1Model :=
-  nvArt36P2R1Model.mapSingle "因从事电信网络诈骗活动受过刑事处罚的人员，设区的市级以上公安机关可以根据犯罪情况和预防再犯罪的需要，决定自处罚完毕之日起六个月至三年以内不准其出境，并通知移民管理机构执行"
+  nvArt36P2R1Model.mapSingleExplicit "因从事电信网络诈骗活动受过刑事处罚的人员，设区的市级以上公安机关可以根据犯罪情况和预防再犯罪的需要，决定自处罚完毕之日起六个月至三年以内不准其出境，并通知移民管理机构执行"
+  [.nvArt36P2R1]
 @[norm_projection] def nvArt36P2R1Projection : LegalModel.EnumerationProjection nvArt36P2R1Model :=
   nvArt36P2R1Map.statement .authority "设区的市级以上公安机关"
     (decode := nvArt36P2R1Map.decodeExact "决定自处罚完毕之日起六个月至三年以内不准其出境，并通知移民管理机构执行" "因从事电信网络诈骗活动受过刑事处罚的人员，设区的市级以上公安机关可以根据犯罪情况和预防再犯罪的需要，决定自处罚完毕之日起六个月至三年以内不准其出境，并通知移民管理机构执行")
@@ -706,7 +707,7 @@ section NormVerifyProjections
     "仅承接第38条（1）对应条文原文。"
     [.nvArt38P1R1]
 @[legal_model] def nvArt38P1R1Map : LegalModel.EnumerationMapping nvArt38P1R1Model :=
-  nvArt38P1R1Model.mapSingle "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供帮助，构成犯罪的，依法追究刑事责任"
+  nvArt38P1R1Model.mapSingleExplicit "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供帮助，构成犯罪的，依法追究刑事责任" [.nvArt38P1R1]
 @[norm_projection] def nvArt38P1R1Projection : LegalModel.EnumerationProjection nvArt38P1R1Model :=
   nvArt38P1R1Map.statement .penalty "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供帮助的行为人"
     (decode := nvArt38P1R1Map.decodeExact "依法追究刑事责任" "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供帮助，构成犯罪的，依法追究刑事责任")
@@ -719,7 +720,8 @@ section NormVerifyProjections
     "仅承接第38条（2）对应条文原文。"
     [.nvArt38P2R1]
 @[legal_model] def nvArt38P2R1Map : LegalModel.EnumerationMapping nvArt38P2R1Model :=
-  nvArt38P2R1Model.mapSingle "前款行为尚不构成犯罪的，由公安机关处十日以上十五日以下拘留；没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足一万元的，处十万元以下罚款"
+  nvArt38P2R1Model.mapSingleExplicit "前款行为尚不构成犯罪的，由公安机关处十日以上十五日以下拘留；没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足一万元的，处十万元以下罚款"
+  [.nvArt38P2R1]
 @[norm_projection] def nvArt38P2R1Projection : LegalModel.EnumerationProjection nvArt38P2R1Model :=
   nvArt38P2R1Map.statement .penalty "公安机关"
     (decode := nvArt38P2R1Map.decodeExact "处十日以上十五日以下拘留；没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足一万元的，处十万元以下罚款" "前款行为尚不构成犯罪的，由公安机关处十日以上十五日以下拘留；没收违法所得，处违法所得一倍以上十倍以下罚款，没有违法所得或者违法所得不足一万元的，处十万元以下罚款")
@@ -733,7 +735,8 @@ section NormVerifyProjections
     "仅承接第39条（1）对应条文原文。"
     [.nvArt39P1R1]
 @[legal_model] def nvArt39P1R1Map : LegalModel.EnumerationMapping nvArt39P1R1Model :=
-  nvArt39P1R1Model.mapSingle "电信业务经营者违反本法规定，有下列情形之一的，由有关主管部门责令改正，情节较轻的，给予警告、通报批评，或者处五万元以上五十万元以下罚款；情节严重的，处五十万元以上五百万元以下罚款，并可以由有关主管部门责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对其直接负责的主管人员和其他直接责任人员，处一万元以上二十万元以下罚款"
+  nvArt39P1R1Model.mapSingleExplicit "电信业务经营者违反本法规定，有下列情形之一的，由有关主管部门责令改正，情节较轻的，给予警告、通报批评，或者处五万元以上五十万元以下罚款；情节严重的，处五十万元以上五百万元以下罚款，并可以由有关主管部门责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对其直接负责的主管人员和其他直接责任人员，处一万元以上二十万元以下罚款"
+  [.nvArt39P1R1]
 @[norm_projection] def nvArt39P1R1Projection : LegalModel.EnumerationProjection nvArt39P1R1Model :=
   nvArt39P1R1Map.statement .penalty "有关主管部门"
     (decode := nvArt39P1R1Map.decodeExact "责令改正，情节较轻的，给予警告、通报批评，或者处五万元以上五十万元以下罚款；情节严重的，处五十万元以上五百万元以下罚款，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对其直接负责的主管人员和其他直接责任人员，处一万元以上二十万元以下罚款" "电信业务经营者违反本法规定，有下列情形之一的，由有关主管部门责令改正，情节较轻的，给予警告、通报批评，或者处五万元以上五十万元以下罚款；情节严重的，处五十万元以上五百万元以下罚款，并可以由有关主管部门责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照，对其直接负责的主管人员和其他直接责任人员，处一万元以上二十万元以下罚款")
@@ -747,7 +750,8 @@ section NormVerifyProjections
     "仅承接第46条（1）对应条文原文。"
     [.nvArt46P1R1]
 @[legal_model] def nvArt46P1R1Map : LegalModel.EnumerationMapping nvArt46P1R1Model :=
-  nvArt46P1R1Model.mapSingle "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供相关帮助的违法犯罪人员，除依法承担刑事责任、行政责任以外，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任"
+  nvArt46P1R1Model.mapSingleExplicit "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供相关帮助的违法犯罪人员，除依法承担刑事责任、行政责任以外，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任"
+  [.nvArt46P1R1]
 @[norm_projection] def nvArt46P1R1Projection : LegalModel.EnumerationProjection nvArt46P1R1Model :=
   nvArt46P1R1Map.statement .penalty "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供相关帮助的违法犯罪人员"
     (decode := nvArt46P1R1Map.decodeExact "除依法承担刑事责任、行政责任以外，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任" "组织、策划、实施、参与电信网络诈骗活动或者为电信网络诈骗活动提供相关帮助的违法犯罪人员，除依法承担刑事责任、行政责任以外，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任")
@@ -760,7 +764,8 @@ section NormVerifyProjections
     "仅承接第46条（2）对应条文原文。"
     [.nvArt46P2R1]
 @[legal_model] def nvArt46P2R1Map : LegalModel.EnumerationMapping nvArt46P2R1Model :=
-  nvArt46P2R1Model.mapSingle "电信业务经营者、银行业金融机构、非银行支付机构、互联网服务提供者等违反本法规定，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任"
+  nvArt46P2R1Model.mapSingleExplicit "电信业务经营者、银行业金融机构、非银行支付机构、互联网服务提供者等违反本法规定，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任"
+  [.nvArt46P2R1]
 @[norm_projection] def nvArt46P2R1Projection : LegalModel.EnumerationProjection nvArt46P2R1Model :=
   nvArt46P2R1Map.statement .penalty "电信业务经营者、银行业金融机构、非银行支付机构、互联网服务提供者等"
     (decode := nvArt46P2R1Map.decodeExact "依照《中华人民共和国民法典》等法律的规定承担民事责任" "电信业务经营者、银行业金融机构、非银行支付机构、互联网服务提供者等违反本法规定，造成他人损害的，依照《中华人民共和国民法典》等法律的规定承担民事责任")
@@ -773,7 +778,7 @@ section NormVerifyProjections
     "仅承接第48条（1）对应条文原文。"
     [.nvArt48P1R1]
 @[legal_model] def nvArt48P1R1Map : LegalModel.EnumerationMapping nvArt48P1R1Model :=
-  nvArt48P1R1Model.mapSingle "有关单位和个人对依照本法作出的行政处罚和行政强制措施决定不服的，可以依法申请行政复议或者提起行政诉讼"
+  nvArt48P1R1Model.mapSingleExplicit "有关单位和个人对依照本法作出的行政处罚和行政强制措施决定不服的，可以依法申请行政复议或者提起行政诉讼" [.nvArt48P1R1]
 @[norm_projection] def nvArt48P1R1Projection : LegalModel.EnumerationProjection nvArt48P1R1Model :=
   nvArt48P1R1Map.statement .right "有关单位和个人"
     (decode := nvArt48P1R1Map.decodeExact "可以依法申请行政复议或者提起行政诉讼" "有关单位和个人对依照本法作出的行政处罚和行政强制措施决定不服的，可以依法申请行政复议或者提起行政诉讼")
@@ -786,7 +791,7 @@ section NormVerifyProjections
     "仅承接第50条（1）对应条文原文。"
     [.nvArt50P1R1]
 @[legal_model] def nvArt50P1R1Map : LegalModel.EnumerationMapping nvArt50P1R1Model :=
-  nvArt50P1R1Model.mapSingle "本法自2022年12月1日起施行"
+  nvArt50P1R1Model.mapSingleExplicit "本法自2022年12月1日起施行" [.nvArt50P1R1]
 @[norm_projection] def nvArt50P1R1Projection : LegalModel.EnumerationProjection nvArt50P1R1Model :=
   nvArt50P1R1Map.statement .effect "本法"
     (decode := nvArt50P1R1Map.decodeExact "自2022年12月1日起施行" "本法自2022年12月1日起施行")
@@ -799,7 +804,7 @@ section NormVerifyProjections
     "仅承接第39条（1.1）对应条文原文。"
     [.nvArt39Map39i1]
 @[legal_model] def nvArt39Map39i1Map : LegalModel.EnumerationMapping nvArt39Map39i1Model :=
-  nvArt39Map39i1Model.mapSingle "未落实国家有关规定确定的反电信网络诈骗内部控制机制的"
+  nvArt39Map39i1Model.mapSingleExplicit "未落实国家有关规定确定的反电信网络诈骗内部控制机制的" [.nvArt39Map39i1]
 
 @[legal_model] def nvArt39Map39i2Model : LegalModel (List AntiTelecomFraudNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_08_004", "2022-09-02"⟩ 39 "1.2"
@@ -808,7 +813,7 @@ section NormVerifyProjections
     "仅承接第39条（1.2）对应条文原文。"
     [.nvArt39Map39i2]
 @[legal_model] def nvArt39Map39i2Map : LegalModel.EnumerationMapping nvArt39Map39i2Model :=
-  nvArt39Map39i2Model.mapSingle "未履行电话卡、物联网卡实名制登记职责的"
+  nvArt39Map39i2Model.mapSingleExplicit "未履行电话卡、物联网卡实名制登记职责的" [.nvArt39Map39i2]
 
 @[legal_model] def nvArt39Map39i3Model : LegalModel (List AntiTelecomFraudNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_08_004", "2022-09-02"⟩ 39 "1.3"
@@ -817,7 +822,7 @@ section NormVerifyProjections
     "仅承接第39条（1.3）对应条文原文。"
     [.nvArt39Map39i3]
 @[legal_model] def nvArt39Map39i3Map : LegalModel.EnumerationMapping nvArt39Map39i3Model :=
-  nvArt39Map39i3Model.mapSingle "未履行对电话卡、物联网卡的监测识别、监测预警和相关处置职责的"
+  nvArt39Map39i3Model.mapSingleExplicit "未履行对电话卡、物联网卡的监测识别、监测预警和相关处置职责的" [.nvArt39Map39i3]
 
 @[legal_model] def nvArt39Map39i4Model : LegalModel (List AntiTelecomFraudNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_08_004", "2022-09-02"⟩ 39 "1.4"
@@ -826,7 +831,7 @@ section NormVerifyProjections
     "仅承接第39条（1.4）对应条文原文。"
     [.nvArt39Map39i4]
 @[legal_model] def nvArt39Map39i4Map : LegalModel.EnumerationMapping nvArt39Map39i4Model :=
-  nvArt39Map39i4Model.mapSingle "未对物联网卡用户进行风险评估，或者未限定物联网卡的开通功能、使用场景和适用设备的"
+  nvArt39Map39i4Model.mapSingleExplicit "未对物联网卡用户进行风险评估，或者未限定物联网卡的开通功能、使用场景和适用设备的" [.nvArt39Map39i4]
 
 @[legal_model] def nvArt39Map39i5Model : LegalModel (List AntiTelecomFraudNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_08_004", "2022-09-02"⟩ 39 "1.5"
@@ -835,7 +840,7 @@ section NormVerifyProjections
     "仅承接第39条（1.5）对应条文原文。"
     [.nvArt39Map39i5]
 @[legal_model] def nvArt39Map39i5Map : LegalModel.EnumerationMapping nvArt39Map39i5Model :=
-  nvArt39Map39i5Model.mapSingle "未采取措施对改号电话、虚假主叫或者具有相应功能的非法设备进行监测处置的"
+  nvArt39Map39i5Model.mapSingleExplicit "未采取措施对改号电话、虚假主叫或者具有相应功能的非法设备进行监测处置的" [.nvArt39Map39i5]
 
 @[legal_model] def nvArt39P1FullItemsModel : LegalModel (List AntiTelecomFraudNormClause) :=
   sourceArt39p1.literalModel

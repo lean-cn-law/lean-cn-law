@@ -328,7 +328,7 @@ section NormVerifyProjections
     "仅承接第12条（1）对应条文原文。"
     [.nvArt12P1R1]
 @[legal_model] def nvArt12P1R1Map : LegalModel.EnumerationMapping nvArt12P1R1Model :=
-  nvArt12P1R1Model.mapSingle "未经依法批准，任何组织或者个人不得迁移气象台站"
+  nvArt12P1R1Model.mapSingleExplicit "未经依法批准，任何组织或者个人不得迁移气象台站" [.nvArt12P1R1]
 @[norm_projection] def nvArt12P1R1Projection : LegalModel.EnumerationProjection nvArt12P1R1Model :=
   nvArt12P1R1Map.statement .prohibition "任何组织或者个人"
     (decode := nvArt12P1R1Map.decodeExact "不得迁移气象台站" "未经依法批准，任何组织或者个人不得迁移气象台站")
@@ -341,7 +341,7 @@ section NormVerifyProjections
     "仅承接第12条（1）对应条文原文。"
     [.nvArt12P1R2]
 @[legal_model] def nvArt12P1R2Map : LegalModel.EnumerationMapping nvArt12P1R2Model :=
-  nvArt12P1R2Model.mapSingle "确因实施城市规划或者国家重点工程建设，需要迁移国家基准气候站、基本气象站的，应当报经国务院气象主管机构批准"
+  nvArt12P1R2Model.mapSingleExplicit "确因实施城市规划或者国家重点工程建设，需要迁移国家基准气候站、基本气象站的，应当报经国务院气象主管机构批准" [.nvArt12P1R2]
 @[norm_projection] def nvArt12P1R2Projection : LegalModel.EnumerationProjection nvArt12P1R2Model :=
   nvArt12P1R2Map.statement .procedure "需要迁移国家基准气候站、基本气象站的单位"
     (decode := nvArt12P1R2Map.decodeExact "应当报经国务院气象主管机构批准" "确因实施城市规划或者国家重点工程建设，需要迁移国家基准气候站、基本气象站的，应当报经国务院气象主管机构批准")
@@ -354,7 +354,7 @@ section NormVerifyProjections
     "仅承接第12条（1）对应条文原文。"
     [.nvArt12P1R3]
 @[legal_model] def nvArt12P1R3Map : LegalModel.EnumerationMapping nvArt12P1R3Model :=
-  nvArt12P1R3Model.mapSingle "需要迁移其他气象台站的，应当报经省、自治区、直辖市气象主管机构批准"
+  nvArt12P1R3Model.mapSingleExplicit "需要迁移其他气象台站的，应当报经省、自治区、直辖市气象主管机构批准" [.nvArt12P1R3]
 @[norm_projection] def nvArt12P1R3Projection : LegalModel.EnumerationProjection nvArt12P1R3Model :=
   nvArt12P1R3Map.statement .procedure "需要迁移其他气象台站的单位"
     (decode := nvArt12P1R3Map.decodeExact "应当报经省、自治区、直辖市气象主管机构批准" "需要迁移其他气象台站的，应当报经省、自治区、直辖市气象主管机构批准")
@@ -367,7 +367,7 @@ section NormVerifyProjections
     "仅承接第12条（1）对应条文原文。"
     [.nvArt12P1R4]
 @[legal_model] def nvArt12P1R4Map : LegalModel.EnumerationMapping nvArt12P1R4Model :=
-  nvArt12P1R4Model.mapSingle "迁建费用由建设单位承担"
+  nvArt12P1R4Model.mapSingleExplicit "迁建费用由建设单位承担" [.nvArt12P1R4]
 @[norm_projection] def nvArt12P1R4Projection : LegalModel.EnumerationProjection nvArt12P1R4Model :=
   nvArt12P1R4Map.statement .duty "建设单位"
     (decode := nvArt12P1R4Map.decodeExact "承担迁建费用" "迁建费用由建设单位承担")
@@ -380,7 +380,7 @@ section NormVerifyProjections
     "仅承接第20条（1）对应条文原文。"
     [.nvArt20P1R1]
 @[legal_model] def nvArt20P1R1Map : LegalModel.EnumerationMapping nvArt20P1R1Model :=
-  nvArt20P1R1Model.mapSingle "禁止下列危害气象探测环境的行为：\n（一）在气象探测环境保护范围内设置障碍物、进行爆破和采石"
+  nvArt20P1R1Model.mapSingleExplicit "禁止下列危害气象探测环境的行为：\n（一）在气象探测环境保护范围内设置障碍物、进行爆破和采石" [.nvArt20P1R1]
 @[norm_projection] def nvArt20P1R1Projection : LegalModel.EnumerationProjection nvArt20P1R1Model :=
   nvArt20P1R1Map.statement .prohibition "任何组织和个人"
     (decode := nvArt20P1R1Map.decodeExact "禁止在气象探测环境保护范围内设置障碍物、进行爆破和采石" "禁止下列危害气象探测环境的行为：\n（一）在气象探测环境保护范围内设置障碍物、进行爆破和采石")
@@ -393,7 +393,7 @@ section NormVerifyProjections
     "仅承接第20条（1.2）对应条文原文。"
     [.nvArt20P1R2]
 @[legal_model] def nvArt20P1R2Map : LegalModel.EnumerationMapping nvArt20P1R2Model :=
-  nvArt20P1R2Model.mapSingle "在气象探测环境保护范围内设置影响气象探测设施工作效能的高频电磁辐射装置"
+  nvArt20P1R2Model.mapSingleExplicit "在气象探测环境保护范围内设置影响气象探测设施工作效能的高频电磁辐射装置" [.nvArt20P1R2]
 @[norm_projection] def nvArt20P1R2Projection : LegalModel.EnumerationProjection nvArt20P1R2Model :=
   nvArt20P1R2Map.statement .prohibition "任何组织和个人"
     (decode := nvArt20P1R2Map.decodeExact "禁止在气象探测环境保护范围内设置影响气象探测设施工作效能的高频电磁辐射装置" "在气象探测环境保护范围内设置影响气象探测设施工作效能的高频电磁辐射装置")
@@ -405,7 +405,7 @@ section NormVerifyProjections
     "仅承接第20条（1.3）对应条文原文。"
     [.nvArt20P1R3]
 @[legal_model] def nvArt20P1R3Map : LegalModel.EnumerationMapping nvArt20P1R3Model :=
-  nvArt20P1R3Model.mapSingle "在气象探测环境保护范围内从事其他影响气象探测的行为"
+  nvArt20P1R3Model.mapSingleExplicit "在气象探测环境保护范围内从事其他影响气象探测的行为" [.nvArt20P1R3]
 @[norm_projection] def nvArt20P1R3Projection : LegalModel.EnumerationProjection nvArt20P1R3Model :=
   nvArt20P1R3Map.statement .prohibition "任何组织和个人"
     (decode := nvArt20P1R3Map.decodeExact "禁止在气象探测环境保护范围内从事其他影响气象探测的行为" "在气象探测环境保护范围内从事其他影响气象探测的行为")
@@ -417,7 +417,7 @@ section NormVerifyProjections
     "仅承接第20条（2）对应条文原文。"
     [.nvArt20P2R1]
 @[legal_model] def nvArt20P2R1Map : LegalModel.EnumerationMapping nvArt20P2R1Model :=
-  nvArt20P2R1Model.mapSingle "气象探测环境保护范围的划定标准由国务院气象主管机构规定"
+  nvArt20P2R1Model.mapSingleExplicit "气象探测环境保护范围的划定标准由国务院气象主管机构规定" [.nvArt20P2R1]
 @[norm_projection] def nvArt20P2R1Projection : LegalModel.EnumerationProjection nvArt20P2R1Model :=
   nvArt20P2R1Map.statement .authority "国务院气象主管机构"
     (decode := nvArt20P2R1Map.decodeExact "规定气象探测环境保护范围的划定标准" "气象探测环境保护范围的划定标准由国务院气象主管机构规定")
@@ -429,7 +429,7 @@ section NormVerifyProjections
     "仅承接第20条（2）对应条文原文。"
     [.nvArt20P2R2]
 @[legal_model] def nvArt20P2R2Map : LegalModel.EnumerationMapping nvArt20P2R2Model :=
-  nvArt20P2R2Model.mapSingle "各级人民政府应当按照法定标准划定气象探测环境的保护范围，并纳入城市规划或者村庄和集镇规划"
+  nvArt20P2R2Model.mapSingleExplicit "各级人民政府应当按照法定标准划定气象探测环境的保护范围，并纳入城市规划或者村庄和集镇规划" [.nvArt20P2R2]
 @[norm_projection] def nvArt20P2R2Projection : LegalModel.EnumerationProjection nvArt20P2R2Model :=
   nvArt20P2R2Map.statement .duty "各级人民政府"
     (decode := nvArt20P2R2Map.decodeExact "应当按照法定标准划定气象探测环境的保护范围，并纳入城市规划或者村庄和集镇规划" "各级人民政府应当按照法定标准划定气象探测环境的保护范围，并纳入城市规划或者村庄和集镇规划")
@@ -441,7 +441,7 @@ section NormVerifyProjections
     "仅承接第21条（1）对应条文原文。"
     [.nvArt21P1R1]
 @[legal_model] def nvArt21P1R1Map : LegalModel.EnumerationMapping nvArt21P1R1Model :=
-  nvArt21P1R1Model.mapSingle "新建、扩建、改建建设工程，应当避免危害气象探测环境"
+  nvArt21P1R1Model.mapSingleExplicit "新建、扩建、改建建设工程，应当避免危害气象探测环境" [.nvArt21P1R1]
 @[norm_projection] def nvArt21P1R1Projection : LegalModel.EnumerationProjection nvArt21P1R1Model :=
   nvArt21P1R1Map.statement .duty "新建、扩建、改建建设工程"
     (decode := nvArt21P1R1Map.decodeExact "应当避免危害气象探测环境" "新建、扩建、改建建设工程，应当避免危害气象探测环境")
@@ -453,7 +453,7 @@ section NormVerifyProjections
     "仅承接第21条（1）对应条文原文。"
     [.nvArt21P1R2]
 @[legal_model] def nvArt21P1R2Map : LegalModel.EnumerationMapping nvArt21P1R2Model :=
-  nvArt21P1R2Model.mapSingle "确实无法避免的，建设单位应当事先征得省、自治区、直辖市气象主管机构的同意，并采取相应的措施后，方可建设"
+  nvArt21P1R2Model.mapSingleExplicit "确实无法避免的，建设单位应当事先征得省、自治区、直辖市气象主管机构的同意，并采取相应的措施后，方可建设" [.nvArt21P1R2]
 @[norm_projection] def nvArt21P1R2Projection : LegalModel.EnumerationProjection nvArt21P1R2Model :=
   nvArt21P1R2Map.statement .procedure "建设单位"
     (decode := nvArt21P1R2Map.decodeExact "确实无法避免的，应当事先征得省、自治区、直辖市气象主管机构的同意，并采取相应的措施后，方可建设" "确实无法避免的，建设单位应当事先征得省、自治区、直辖市气象主管机构的同意，并采取相应的措施后，方可建设")
@@ -467,7 +467,7 @@ section NormVerifyProjections
     "仅承接第22条（1）对应条文原文。"
     [.nvArt22P1R1]
 @[legal_model] def nvArt22P1R1Map : LegalModel.EnumerationMapping nvArt22P1R1Model :=
-  nvArt22P1R1Model.mapSingle "国家对公众气象预报和灾害性天气警报实行统一发布制度"
+  nvArt22P1R1Model.mapSingleExplicit "国家对公众气象预报和灾害性天气警报实行统一发布制度" [.nvArt22P1R1]
 @[norm_projection] def nvArt22P1R1Projection : LegalModel.EnumerationProjection nvArt22P1R1Model :=
   nvArt22P1R1Map.statement .other "国家"
     (decode := nvArt22P1R1Map.decodeExact "对公众气象预报和灾害性天气警报实行统一发布制度" "国家对公众气象预报和灾害性天气警报实行统一发布制度")
@@ -479,7 +479,7 @@ section NormVerifyProjections
     "仅承接第22条（2）对应条文原文。"
     [.nvArt22P2R1]
 @[legal_model] def nvArt22P2R1Map : LegalModel.EnumerationMapping nvArt22P2R1Model :=
-  nvArt22P2R1Model.mapSingle "各级气象主管机构所属的气象台站应当按照职责向社会发布公众气象预报和灾害性天气警报，并根据天气变化情况及时补充或者订正"
+  nvArt22P2R1Model.mapSingleExplicit "各级气象主管机构所属的气象台站应当按照职责向社会发布公众气象预报和灾害性天气警报，并根据天气变化情况及时补充或者订正" [.nvArt22P2R1]
 @[norm_projection] def nvArt22P2R1Projection : LegalModel.EnumerationProjection nvArt22P2R1Model :=
   nvArt22P2R1Map.statement .duty "各级气象主管机构所属的气象台站"
     (decode := nvArt22P2R1Map.decodeExact "应当按照职责向社会发布公众气象预报和灾害性天气警报，并根据天气变化情况及时补充或者订正" "各级气象主管机构所属的气象台站应当按照职责向社会发布公众气象预报和灾害性天气警报，并根据天气变化情况及时补充或者订正")
@@ -492,7 +492,7 @@ section NormVerifyProjections
     "仅承接第22条（2）对应条文原文。"
     [.nvArt22P2R2]
 @[legal_model] def nvArt22P2R2Map : LegalModel.EnumerationMapping nvArt22P2R2Model :=
-  nvArt22P2R2Model.mapSingle "其他任何组织或者个人不得向社会发布公众气象预报和灾害性天气警报"
+  nvArt22P2R2Model.mapSingleExplicit "其他任何组织或者个人不得向社会发布公众气象预报和灾害性天气警报" [.nvArt22P2R2]
 @[norm_projection] def nvArt22P2R2Projection : LegalModel.EnumerationProjection nvArt22P2R2Model :=
   nvArt22P2R2Map.statement .prohibition "其他任何组织或者个人"
     (decode := nvArt22P2R2Map.decodeExact "不得向社会发布公众气象预报和灾害性天气警报" "其他任何组织或者个人不得向社会发布公众气象预报和灾害性天气警报")
@@ -504,7 +504,7 @@ section NormVerifyProjections
     "仅承接第22条（3）对应条文原文。"
     [.nvArt22P3R1]
 @[legal_model] def nvArt22P3R1Map : LegalModel.EnumerationMapping nvArt22P3R1Model :=
-  nvArt22P3R1Model.mapSingle "国务院其他有关部门和省、自治区、直辖市人民政府其他有关部门所属的气象台站，可以发布供本系统使用的专项气象预报"
+  nvArt22P3R1Model.mapSingleExplicit "国务院其他有关部门和省、自治区、直辖市人民政府其他有关部门所属的气象台站，可以发布供本系统使用的专项气象预报" [.nvArt22P3R1]
 @[norm_projection] def nvArt22P3R1Projection : LegalModel.EnumerationProjection nvArt22P3R1Model :=
   nvArt22P3R1Map.statement .permission "国务院其他有关部门和省、自治区、直辖市人民政府其他有关部门所属的气象台站"
     (decode := nvArt22P3R1Map.decodeExact "可以发布供本系统使用的专项气象预报" "国务院其他有关部门和省、自治区、直辖市人民政府其他有关部门所属的气象台站，可以发布供本系统使用的专项气象预报")
@@ -516,7 +516,7 @@ section NormVerifyProjections
     "仅承接第22条（4）对应条文原文。"
     [.nvArt22P4R1]
 @[legal_model] def nvArt22P4R1Map : LegalModel.EnumerationMapping nvArt22P4R1Model :=
-  nvArt22P4R1Model.mapSingle "各级气象主管机构及其所属的气象台站应当提高公众气象预报和灾害性天气警报的准确性、及时性和服务水平"
+  nvArt22P4R1Model.mapSingleExplicit "各级气象主管机构及其所属的气象台站应当提高公众气象预报和灾害性天气警报的准确性、及时性和服务水平" [.nvArt22P4R1]
 @[norm_projection] def nvArt22P4R1Projection : LegalModel.EnumerationProjection nvArt22P4R1Model :=
   nvArt22P4R1Map.statement .duty "各级气象主管机构及其所属的气象台站"
     (decode := nvArt22P4R1Map.decodeExact "应当提高公众气象预报和灾害性天气警报的准确性、及时性和服务水平" "各级气象主管机构及其所属的气象台站应当提高公众气象预报和灾害性天气警报的准确性、及时性和服务水平")
@@ -528,7 +528,7 @@ section NormVerifyProjections
     "仅承接第30条（1）对应条文原文。"
     [.nvArt30P1R1]
 @[legal_model] def nvArt30P1R1Map : LegalModel.EnumerationMapping nvArt30P1R1Model :=
-  nvArt30P1R1Model.mapSingle "县级以上人民政府应当加强对人工影响天气工作的领导，并根据实际情况，有组织、有计划地开展人工影响天气工作"
+  nvArt30P1R1Model.mapSingleExplicit "县级以上人民政府应当加强对人工影响天气工作的领导，并根据实际情况，有组织、有计划地开展人工影响天气工作" [.nvArt30P1R1]
 @[norm_projection] def nvArt30P1R1Projection : LegalModel.EnumerationProjection nvArt30P1R1Model :=
   nvArt30P1R1Map.statement .duty "县级以上人民政府"
     (decode := nvArt30P1R1Map.decodeExact "应当加强对人工影响天气工作的领导，并根据实际情况，有组织、有计划地开展人工影响天气工作" "县级以上人民政府应当加强对人工影响天气工作的领导，并根据实际情况，有组织、有计划地开展人工影响天气工作")
@@ -540,7 +540,7 @@ section NormVerifyProjections
     "仅承接第30条（2）对应条文原文。"
     [.nvArt30P2R1]
 @[legal_model] def nvArt30P2R1Map : LegalModel.EnumerationMapping nvArt30P2R1Model :=
-  nvArt30P2R1Model.mapSingle "国务院气象主管机构应当加强对全国人工影响天气工作的管理和指导"
+  nvArt30P2R1Model.mapSingleExplicit "国务院气象主管机构应当加强对全国人工影响天气工作的管理和指导" [.nvArt30P2R1]
 @[norm_projection] def nvArt30P2R1Projection : LegalModel.EnumerationProjection nvArt30P2R1Model :=
   nvArt30P2R1Map.statement .duty "国务院气象主管机构"
     (decode := nvArt30P2R1Map.decodeExact "应当加强对全国人工影响天气工作的管理和指导" "国务院气象主管机构应当加强对全国人工影响天气工作的管理和指导")
@@ -552,7 +552,7 @@ section NormVerifyProjections
     "仅承接第30条（2）对应条文原文。"
     [.nvArt30P2R2]
 @[legal_model] def nvArt30P2R2Map : LegalModel.EnumerationMapping nvArt30P2R2Model :=
-  nvArt30P2R2Model.mapSingle "地方各级气象主管机构应当制定人工影响天气作业方案，并在本级人民政府的领导和协调下，管理、指导和组织实施人工影响天气作业"
+  nvArt30P2R2Model.mapSingleExplicit "地方各级气象主管机构应当制定人工影响天气作业方案，并在本级人民政府的领导和协调下，管理、指导和组织实施人工影响天气作业" [.nvArt30P2R2]
 @[norm_projection] def nvArt30P2R2Projection : LegalModel.EnumerationProjection nvArt30P2R2Model :=
   nvArt30P2R2Map.statement .duty "地方各级气象主管机构"
     (decode := nvArt30P2R2Map.decodeExact "应当制定人工影响天气作业方案，并在本级人民政府的领导和协调下，管理、指导和组织实施人工影响天气作业" "地方各级气象主管机构应当制定人工影响天气作业方案，并在本级人民政府的领导和协调下，管理、指导和组织实施人工影响天气作业")
@@ -564,7 +564,7 @@ section NormVerifyProjections
     "仅承接第30条（2）对应条文原文。"
     [.nvArt30P2R3]
 @[legal_model] def nvArt30P2R3Map : LegalModel.EnumerationMapping nvArt30P2R3Model :=
-  nvArt30P2R3Model.mapSingle "有关部门应当按照职责分工，配合气象主管机构做好人工影响天气的有关工作"
+  nvArt30P2R3Model.mapSingleExplicit "有关部门应当按照职责分工，配合气象主管机构做好人工影响天气的有关工作" [.nvArt30P2R3]
 @[norm_projection] def nvArt30P2R3Projection : LegalModel.EnumerationProjection nvArt30P2R3Model :=
   nvArt30P2R3Map.statement .duty "有关部门"
     (decode := nvArt30P2R3Map.decodeExact "应当按照职责分工，配合气象主管机构做好人工影响天气的有关工作" "有关部门应当按照职责分工，配合气象主管机构做好人工影响天气的有关工作")
@@ -576,7 +576,8 @@ section NormVerifyProjections
     "仅承接第30条（3）对应条文原文。"
     [.nvArt30P3R1]
 @[legal_model] def nvArt30P3R1Map : LegalModel.EnumerationMapping nvArt30P3R1Model :=
-  nvArt30P3R1Model.mapSingle "实施人工影响天气作业的组织必须具备省、自治区、直辖市气象主管机构规定的条件，并使用符合国务院气象主管机构要求的技术标准的作业设备，遵守作业规范"
+  nvArt30P3R1Model.mapSingleExplicit "实施人工影响天气作业的组织必须具备省、自治区、直辖市气象主管机构规定的条件，并使用符合国务院气象主管机构要求的技术标准的作业设备，遵守作业规范"
+  [.nvArt30P3R1]
 @[norm_projection] def nvArt30P3R1Projection : LegalModel.EnumerationProjection nvArt30P3R1Model :=
   nvArt30P3R1Map.statement .duty "实施人工影响天气作业的组织"
     (decode := nvArt30P3R1Map.decodeExact "必须具备省、自治区、直辖市气象主管机构规定的条件，并使用符合国务院气象主管机构要求的技术标准的作业设备，遵守作业规范" "实施人工影响天气作业的组织必须具备省、自治区、直辖市气象主管机构规定的条件，并使用符合国务院气象主管机构要求的技术标准的作业设备，遵守作业规范")
@@ -588,7 +589,8 @@ section NormVerifyProjections
     "仅承接第31条（1）对应条文原文。"
     [.nvArt31P1R1]
 @[legal_model] def nvArt31P1R1Map : LegalModel.EnumerationMapping nvArt31P1R1Model :=
-  nvArt31P1R1Model.mapSingle "各级气象主管机构应当加强对雷电灾害防御工作的组织管理，并会同有关部门指导对可能遭受雷击的建筑物、构筑物和其他设施安装的雷电灾害防护装置的检测工作"
+  nvArt31P1R1Model.mapSingleExplicit "各级气象主管机构应当加强对雷电灾害防御工作的组织管理，并会同有关部门指导对可能遭受雷击的建筑物、构筑物和其他设施安装的雷电灾害防护装置的检测工作"
+  [.nvArt31P1R1]
 @[norm_projection] def nvArt31P1R1Projection : LegalModel.EnumerationProjection nvArt31P1R1Model :=
   nvArt31P1R1Map.statement .duty "各级气象主管机构"
     (decode := nvArt31P1R1Map.decodeExact "应当加强对雷电灾害防御工作的组织管理，并会同有关部门指导对可能遭受雷击的建筑物、构筑物和其他设施安装的雷电灾害防护装置的检测工作" "各级气象主管机构应当加强对雷电灾害防御工作的组织管理，并会同有关部门指导对可能遭受雷击的建筑物、构筑物和其他设施安装的雷电灾害防护装置的检测工作")
@@ -600,7 +602,7 @@ section NormVerifyProjections
     "仅承接第31条（2）对应条文原文。"
     [.nvArt31P2R1]
 @[legal_model] def nvArt31P2R1Map : LegalModel.EnumerationMapping nvArt31P2R1Model :=
-  nvArt31P2R1Model.mapSingle "安装的雷电灾害防护装置应当符合国务院气象主管机构规定的使用要求"
+  nvArt31P2R1Model.mapSingleExplicit "安装的雷电灾害防护装置应当符合国务院气象主管机构规定的使用要求" [.nvArt31P2R1]
 @[norm_projection] def nvArt31P2R1Projection : LegalModel.EnumerationProjection nvArt31P2R1Model :=
   nvArt31P2R1Map.statement .duty "安装的雷电灾害防护装置"
     (decode := nvArt31P2R1Map.decodeExact "应当符合国务院气象主管机构规定的使用要求" "安装的雷电灾害防护装置应当符合国务院气象主管机构规定的使用要求")
@@ -612,7 +614,7 @@ section NormVerifyProjections
     "仅承接第37条（1）对应条文原文。"
     [.nvArt37P1R1]
 @[legal_model] def nvArt37P1R1Map : LegalModel.EnumerationMapping nvArt37P1R1Model :=
-  nvArt37P1R1Model.mapSingle "违反本法规定，安装不符合使用要求的雷电灾害防护装置的，由有关气象主管机构责令改正，给予警告"
+  nvArt37P1R1Model.mapSingleExplicit "违反本法规定，安装不符合使用要求的雷电灾害防护装置的，由有关气象主管机构责令改正，给予警告" [.nvArt37P1R1]
 @[norm_projection] def nvArt37P1R1Projection : LegalModel.EnumerationProjection nvArt37P1R1Model :=
   nvArt37P1R1Map.statement .penalty "有关气象主管机构"
     (decode := nvArt37P1R1Map.decodeExact "责令改正，给予警告" "违反本法规定，安装不符合使用要求的雷电灾害防护装置的，由有关气象主管机构责令改正，给予警告")
@@ -625,7 +627,7 @@ section NormVerifyProjections
     "仅承接第37条（1）对应条文原文。"
     [.nvArt37P1R2]
 @[legal_model] def nvArt37P1R2Map : LegalModel.EnumerationMapping nvArt37P1R2Model :=
-  nvArt37P1R2Model.mapSingle "使用不符合使用要求的雷电灾害防护装置给他人造成损失的，依法承担赔偿责任"
+  nvArt37P1R2Model.mapSingleExplicit "使用不符合使用要求的雷电灾害防护装置给他人造成损失的，依法承担赔偿责任" [.nvArt37P1R2]
 @[norm_projection] def nvArt37P1R2Projection : LegalModel.EnumerationProjection nvArt37P1R2Model :=
   nvArt37P1R2Map.statement .penalty "使用不符合使用要求的雷电灾害防护装置的单位或个人"
     (decode := nvArt37P1R2Map.decodeExact "依法承担赔偿责任" "使用不符合使用要求的雷电灾害防护装置给他人造成损失的，依法承担赔偿责任")

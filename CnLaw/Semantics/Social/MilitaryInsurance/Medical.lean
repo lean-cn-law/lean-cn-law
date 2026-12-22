@@ -222,7 +222,7 @@ section NormVerifyProjections
     "仅承接第20条（1）对应条文原文。"
     [.nvArt20P1R1]
 @[legal_model] def nvArt20P1R1Map : LegalModel.EnumerationMapping nvArt20P1R1Model :=
-  nvArt20P1R1Model.mapSingle "参加军人退役医疗保险的军官、文职干部和士官应当缴纳军人退役医疗保险费，国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助"
+  nvArt20P1R1Model.mapSingleExplicit "参加军人退役医疗保险的军官、文职干部和士官应当缴纳军人退役医疗保险费，国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助" [.nvArt20P1R1]
 @[norm_projection] def nvArt20P1R1Projection : LegalModel.EnumerationProjection nvArt20P1R1Model :=
   nvArt20P1R1Map.statement .duty "参加军人退役医疗保险的军官、文职干部和士官"
     (decode := nvArt20P1R1Map.decodeExact "缴纳军人退役医疗保险费" "参加军人退役医疗保险的军官、文职干部和士官应当缴纳军人退役医疗保险费，国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助")
@@ -234,7 +234,7 @@ section NormVerifyProjections
     "仅承接第20条（1）对应条文原文。"
     [.nvArt20P1R2]
 @[legal_model] def nvArt20P1R2Map : LegalModel.EnumerationMapping nvArt20P1R2Model :=
-  nvArt20P1R2Model.mapSingle "国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助"
+  nvArt20P1R2Model.mapSingleExplicit "国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助" [.nvArt20P1R2]
 @[norm_projection] def nvArt20P1R2Projection : LegalModel.EnumerationProjection nvArt20P1R2Model :=
   nvArt20P1R2Map.statement .right "参加军人退役医疗保险的军官、文职干部和士官"
     (decode := nvArt20P1R2Map.decodeExact "获得国家按照个人缴纳的军人退役医疗保险费的同等数额给予的补助" "国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助")
@@ -247,7 +247,7 @@ section NormVerifyProjections
     "仅承接第20条（2）对应条文原文。"
     [.nvArt20P2R1]
 @[legal_model] def nvArt20P2R1Map : LegalModel.EnumerationMapping nvArt20P2R1Model :=
-  nvArt20P2R1Model.mapSingle "义务兵和供给制学员不缴纳军人退役医疗保险费，国家按照规定的标准给予军人退役医疗保险补助"
+  nvArt20P2R1Model.mapSingleExplicit "义务兵和供给制学员不缴纳军人退役医疗保险费，国家按照规定的标准给予军人退役医疗保险补助" [.nvArt20P2R1]
 @[norm_projection] def nvArt20P2R1Projection : LegalModel.EnumerationProjection nvArt20P2R1Model :=
   nvArt20P2R1Map.statement .exemption "义务兵和供给制学员"
     (decode := nvArt20P2R1Map.decodeExact "不缴纳军人退役医疗保险费" "义务兵和供给制学员不缴纳军人退役医疗保险费，国家按照规定的标准给予军人退役医疗保险补助")
@@ -259,7 +259,7 @@ section NormVerifyProjections
     "仅承接第20条（2）对应条文原文。"
     [.nvArt20P2R2]
 @[legal_model] def nvArt20P2R2Map : LegalModel.EnumerationMapping nvArt20P2R2Model :=
-  nvArt20P2R2Model.mapSingle "国家按照规定的标准给予军人退役医疗保险补助"
+  nvArt20P2R2Model.mapSingleExplicit "国家按照规定的标准给予军人退役医疗保险补助" [.nvArt20P2R2]
 @[norm_projection] def nvArt20P2R2Projection : LegalModel.EnumerationProjection nvArt20P2R2Model :=
   nvArt20P2R2Map.statement .right "义务兵和供给制学员"
     (decode := nvArt20P2R2Map.decodeExact "获得国家按照规定的标准给予的军人退役医疗保险补助" "国家按照规定的标准给予军人退役医疗保险补助")
@@ -272,7 +272,8 @@ section NormVerifyProjections
     "仅承接第23条（1）对应条文原文。"
     [.nvArt23P1R1]
 @[legal_model] def nvArt23P1R1Map : LegalModel.EnumerationMapping nvArt23P1R1Model :=
-  nvArt23P1R1Model.mapSingle "军人退出现役后参加职工基本医疗保险的，由军队后勤（联勤）机关财务部门将军人退役医疗保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续"
+  nvArt23P1R1Model.mapSingleExplicit "军人退出现役后参加职工基本医疗保险的，由军队后勤（联勤）机关财务部门将军人退役医疗保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续"
+  [.nvArt23P1R1]
 @[norm_projection] def nvArt23P1R1Projection : LegalModel.EnumerationProjection nvArt23P1R1Model :=
   nvArt23P1R1Map.statement .procedure "军队后勤（联勤）机关财务部门、地方社会保险经办机构"
     (decode := nvArt23P1R1Map.decodeExact "将军人退役医疗保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续" "军人退出现役后参加职工基本医疗保险的，由军队后勤（联勤）机关财务部门将军人退役医疗保险关系和相应资金转入地方社会保险经办机构，地方社会保险经办机构办理相应的转移接续手续")
@@ -285,7 +286,7 @@ section NormVerifyProjections
     "仅承接第23条（2）对应条文原文。"
     [.nvArt23P2R1]
 @[legal_model] def nvArt23P2R1Map : LegalModel.EnumerationMapping nvArt23P2R1Model :=
-  nvArt23P2R1Model.mapSingle "军人服现役年限视同职工基本医疗保险缴费年限，与入伍前和退出现役后参加职工基本医疗保险的缴费年限合并计算"
+  nvArt23P2R1Model.mapSingleExplicit "军人服现役年限视同职工基本医疗保险缴费年限，与入伍前和退出现役后参加职工基本医疗保险的缴费年限合并计算" [.nvArt23P2R1]
 @[norm_projection] def nvArt23P2R1Projection : LegalModel.EnumerationProjection nvArt23P2R1Model :=
   nvArt23P2R1Map.statement .other "军人"
     (decode := nvArt23P2R1Map.decodeExact "服现役年限视同职工基本医疗保险缴费年限，与入伍前和退出现役后参加职工基本医疗保险的缴费年限合并计算" "军人服现役年限视同职工基本医疗保险缴费年限，与入伍前和退出现役后参加职工基本医疗保险的缴费年限合并计算")
@@ -297,7 +298,7 @@ section NormVerifyProjections
     "仅承接第32条（1）对应条文原文。"
     [.nvArt32P1R1]
 @[legal_model] def nvArt32P1R1Map : LegalModel.EnumerationMapping nvArt32P1R1Model :=
-  nvArt32P1R1Model.mapSingle "军人应当缴纳的保险费，由其所在单位代扣代缴"
+  nvArt32P1R1Model.mapSingleExplicit "军人应当缴纳的保险费，由其所在单位代扣代缴" [.nvArt32P1R1]
 @[norm_projection] def nvArt32P1R1Projection : LegalModel.EnumerationProjection nvArt32P1R1Model :=
   nvArt32P1R1Map.statement .duty "军人所在单位"
     (decode := nvArt32P1R1Map.decodeExact "代扣代缴军人应当缴纳的保险费" "军人应当缴纳的保险费，由其所在单位代扣代缴")
@@ -309,7 +310,7 @@ section NormVerifyProjections
     "仅承接第32条（2）对应条文原文。"
     [.nvArt32P2R1]
 @[legal_model] def nvArt32P2R1Map : LegalModel.EnumerationMapping nvArt32P2R1Model :=
-  nvArt32P2R1Model.mapSingle "随军未就业的军人配偶应当缴纳的保险费，由军人所在单位代扣代缴"
+  nvArt32P2R1Model.mapSingleExplicit "随军未就业的军人配偶应当缴纳的保险费，由军人所在单位代扣代缴" [.nvArt32P2R1]
 @[norm_projection] def nvArt32P2R1Projection : LegalModel.EnumerationProjection nvArt32P2R1Model :=
   nvArt32P2R1Map.statement .duty "军人所在单位"
     (decode := nvArt32P2R1Map.decodeExact "代扣代缴随军未就业的军人配偶应当缴纳的保险费" "随军未就业的军人配偶应当缴纳的保险费，由军人所在单位代扣代缴")
