@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第二章第一、二节：民用航空器国籍与权利（第 11–24 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 20–24 条：民用航空器优先权先于抵押权与随债权转移、援救报酬与保管维护必需费用“后发生先受偿”逆序规则、人民法院扣押行使方式、第 21/23 条精确公历三个月登记与终止期间（复用 `CnLaw.Kernel.TimePeriod` 并以 `.unverified` 候选解释并列呈现起算日排除与包含双读法及其精确分歧域，同时证明单纯登记不足以阻断满三个月终止），以及第 24 条共同利益执行拍卖费用先行拨付精确整数分（`Nat`）清偿顺位。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.AircraftNationalityAndRights
+namespace CnLaw.Semantics.Economic.CivilAviation.AircraftNationalityAndRights
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod CnLaw.Interpretation
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第十一条至第十五条：民用航空器定义与国籍登记 -/
 
@@ -751,4 +751,4 @@ theorem art24_auction_distribution_spec (p c l m : Nat) :
   dsimp only [art24AuctionDistributionFenModel, LegalModel.literal]
   omega
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.AircraftNationalityAndRights
+end CnLaw.Semantics.Economic.CivilAviation.AircraftNationalityAndRights

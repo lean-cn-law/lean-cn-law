@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第三章：航空人员与机组（第 36–49、51 条；不含主分支既有第 50 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 42–49、51 条：机组构成与机长独立驾驶资格、机长操作与职权命令服从、飞行前必检与拒绝起飞权、飞行中管束/请求旅客协助及特殊情况处置、机组人员调整建议权、遇险处置与严格撤离顺序（旅客先离→未经许可机组不得擅离→机长最后离机）、事故报告、遇险报告与合理援助，以及单人驾驶员航空器适用机长规定。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew
+namespace CnLaw.Semantics.Economic.CivilAviation.AviationPersonnelAndCrew
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第三十六条至第四十一条：航空人员分类、持证体检、持续考核与训练机构设备 -/
 
@@ -74,35 +74,39 @@ theorem art36_is_flight_crew_iff (r : Art36PersonnelRole) :
       r = .aviationTelecomPersonnel ∨ r = .aeronauticalInfoPersonnel ∨ r = .aviationWeatherPersonnel) := by
   cases r <;> decide
 
-/-- 第三十七条第一、二款：航空人员双轨资格准入与空勤人员/空管员发证前体格检查前置程序事实。 -/
+/-- 第三十七条第一、二款：航空人员双轨资格准入与空勤人员/空管员发证前体格检查前置程序事实。
+显性区分当前持证状态（`medicalCheckByQualifiedUnit`、`holdsCaacMedicalCert` 等，仅用于评估当前持证组合）
+与历史发证前事实（`medicalCertObtainedBeforeLicense`，仅用于评估第 37 条第 2 款发证前体检前置程序，不受当前证件状态变动回溯改写）。 -/
 @[legal_model] structure Art37QualificationFacts where
   role : Art36PersonnelRole
   specializedTrainingCompleted : FactStatus
   examPassed : FactStatus
   holdsEnterpriseTrainingCert : FactStatus
   holdsCaacLicense : FactStatus
+  /-- 当前体检状态：当前是否已接受符合国务院民用航空主管部门要求的体格检查单位的检查（仅用于当前持证组合）。 -/
   medicalCheckByQualifiedUnit : FactStatus
+  /-- 当前持证状态：当前是否持有国务院民用航空主管部门颁发的体格检查合格证书（仅用于当前持证组合，不改写既往发证前程序结论）。 -/
   holdsCaacMedicalCert : FactStatus
-  /-- 第 37 条第 2 款先后顺序事实：是否在取得执照或者训练合格证书前接受合规体检并取得体检合格证书
-  （`.established` = 按时先于取证完成；`.negated` = 事后补办、晚于取证；`.undetermined` = 顺序待核）。 -/
+  /-- 第 37 条第 2 款历史发证前事实：在取得执照或者训练合格证书前是否已接受符合民航主管部门要求的体检单位检查并取得体检合格证书
+  （`.established` = 按时先于取证完成；`.negated` = 事后补办或发证前未取得；`.undetermined` = 历史顺序或取证前事实待核）。 -/
   medicalCertObtainedBeforeLicense : FactStatus
 
-/-- 第三十七条输出：分别刻画是否属五类须体检人员、当前持证组合状态，以及第 37 条第 2 款发证前体检前置程序合规状态。
-注意：将当前持证组合与体检前置程序分离输出，不据此推断已发执照或训练合格证书的效力。 -/
+/-- 第三十七条输出：分别刻画是否属五类须体检人员、当前持证组合状态，以及第 37 条第 2 款发证前体检前置程序历史合规状态。
+注意：将当前持证组合与发证前历史程序彻底解耦，当前体检合格证书状态变更不会回溯改写发证前历史程序结论，且不据此推断已发执照或训练合格证书的效力。 -/
 @[legal_model] structure Art37Outcome where
   needsMedical : Bool
   currentCertificatesHeld : FactStatus
   preLicensingMedicalProcedureCompliant : FactStatus
 
 /-- 第三十七条：分别评估（1）是否须持体检合格证；（2）当前训练考核与持证组合状态；
-（3）第 2 款发证前体检前置程序合规状态（显性区分按时完成、事后补办与顺序待核，不推断已发执照效力）。 -/
+（3）第 2 款发证前体检前置程序历史合规状态（直接依据发证前历史事实字段核验，不混入当前持证状态，显性区分按时完成、事后补办与顺序待核，不推断已发执照效力）。 -/
 @[legal_model] def art37PersonnelQualificationModel :
     LegalModel (Art37QualificationFacts → Art37Outcome) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 37, "1"⟩
       "乘务员应当接受专门训练，取得公共航空运输企业颁发的训练合格证书，其他航空人员应当接受专门训练，经考核合格，取得国务院民用航空主管部门颁发的执照，方可履行相应的工作职责。")
     "乘务员须接受专门训练并取得公共航空运输企业颁发的训练合格证书；其余九类航空人员须专门训练、考核合格并取得民航主管部门执照；四类空勤人员与空中交通管制员在取得执照或训练合格证书前，还须经符合要求的体检单位检查并取得民航主管部门体检合格证书。"
-    "将当前持证组合（`currentCertificatesHeld`）与第 2 款体检前置程序（`preLicensingMedicalProcedureCompliant`）分列输出，以显性区分按时先检后证、事后补办与顺序待核，且不推断已发执照的效力。"
+    "将当前持证组合（`currentCertificatesHeld`）与第 2 款发证前历史前置程序（`preLicensingMedicalProcedureCompliant`）严格解耦：前者依据当前训练、考核、执照/训练合格证与当前体检持证状态判定，后者直接依据发证前历史事实字段 `medicalCertObtainedBeforeLicense` 判定，不受当前体检合格证状态（待核、失效或未持有）回溯改写，且不推断已发执照的效力。"
     (fun f =>
       let needsMedical :=
         art36IsFlightCrewModel.expected f.role || (f.role == .airTrafficController)
@@ -116,9 +120,7 @@ theorem art36_is_flight_crew_iff (r : Art36PersonnelRole) :
         if needsMedical then f.medicalCheckByQualifiedUnit.and f.holdsCaacMedicalCert
         else .established
       let preLicensingMedical :=
-        if needsMedical then
-          f.medicalCheckByQualifiedUnit.and
-            (f.holdsCaacMedicalCert.and f.medicalCertObtainedBeforeLicense)
+        if needsMedical then f.medicalCertObtainedBeforeLicense
         else .established
       { needsMedical := needsMedical
         currentCertificatesHeld := certTrack.and medicalCurrentTrack
@@ -127,9 +129,9 @@ theorem art36_is_flight_crew_iff (r : Art36PersonnelRole) :
       [.related (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 37, "2"⟩
         "空勤人员和空中交通管制员在取得执照或者训练合格证书前，还应当接受符合国务院民用航空主管部门要求的体格检查单位的检查，并取得国务院民用航空主管部门颁发的体格检查合格证书。")
         "第二款：空勤人员与空中交通管制员取证前须经合格体检并取得体检合格证书。"])
-    (externalFacts := ["航空人员角色、专门训练、考核合格、企业训练合格证书或民航执照、合格体检单位检查、体检合格证书状态，以及体检与体检合格证书是否在取得执照或训练合格证书前取得。"])
+    (externalFacts := ["航空人员角色、当前专门训练/考核/企业训练合格证或民航执照/当前体检单位检查与体检合格证状态，以及历史发证前是否已在取得执照或训练合格证书前完成合规体检并取得体检合格证书。"])
 
-/-- 第三十七条：双轨当前持证组合与五类发证前体检前置程序全称充要条件。 -/
+/-- 第三十七条：双轨当前持证组合、五类发证前历史前置程序全称充要条件，以及历史程序结论对任意当前持证状态变更的严格不变性。 -/
 theorem art37_personnel_qualification_iff (f : Art37QualificationFacts) :
     let r := art37PersonnelQualificationModel.expected f
     (r.needsMedical = true ↔
@@ -160,27 +162,40 @@ theorem art37_personnel_qualification_iff (f : Art37QualificationFacts) :
     (r.preLicensingMedicalProcedureCompliant = .established ↔
       match f.role with
       | .pilot | .flightEngineer | .cabinAttendant | .aviationSecurityOfficer | .airTrafficController =>
-        f.medicalCheckByQualifiedUnit = .established ∧ f.holdsCaacMedicalCert = .established ∧
         f.medicalCertObtainedBeforeLicense = .established
       | _ => True) ∧
     (r.preLicensingMedicalProcedureCompliant = .negated ↔
       match f.role with
       | .pilot | .flightEngineer | .cabinAttendant | .aviationSecurityOfficer | .airTrafficController =>
-        f.medicalCheckByQualifiedUnit = .negated ∨ f.holdsCaacMedicalCert = .negated ∨
         f.medicalCertObtainedBeforeLicense = .negated
-      | _ => False) := by
+      | _ => False) ∧
+    (∀ (tr ex ec lic curCheck curMed : FactStatus),
+      (art37PersonnelQualificationModel.expected
+        { f with specializedTrainingCompleted := tr, examPassed := ex,
+                 holdsEnterpriseTrainingCert := ec, holdsCaacLicense := lic,
+                 medicalCheckByQualifiedUnit := curCheck,
+                 holdsCaacMedicalCert := curMed }).preLicensingMedicalProcedureCompliant =
+      r.preLicensingMedicalProcedureCompliant) := by
   cases h : f.role <;>
     simp [art37PersonnelQualificationModel, art36IsFlightCrewModel, LegalModel.literal, h,
       and_est_iff, and_neg_iff, and_assoc, or_assoc]
 
-/-- 第三十七条第 2 款发证前体检先后顺序回归与区分定理：
-以现持两证且体检单位合规的驾驶员为例，显性区分按时完成（`.established`）、事后补办（`.negated`）
-与顺序待核（`.undetermined`），同时保持 `currentCertificatesHeld = .established` 而不推断已发执照效力；
-并同步验证乘务员与非体检地面人员分流。 -/
+/-- 第三十七条第 2 款发证前体检先后顺序回归与当前/历史解耦定理：
+1. 按时取证且当前双证齐全：两项输出均成立；
+2. 仅将当前持体检合格证改为待核（`.undetermined`）或已不持有（`.negated`），既往发证前档案不变：
+   `currentCertificatesHeld` 分别转为 `.undetermined`/`.negated`，而 `preLicensingMedicalProcedureCompliant` 保持 `.established` 不被回溯改写；
+3. 事后补办（`.negated`）与历史次序未知（`.undetermined`）完整保留；
+4. 同步验证乘务员迟办与非体检地面人员分流。 -/
 theorem art37_pre_licensing_medical_order_regression :
     let pilotOnTime : Art37QualificationFacts :=
       ⟨.pilot, .established, .established, .negated, .established,
        .established, .established, .established⟩
+    let pilotCurrentMedUnknown : Art37QualificationFacts :=
+      { pilotOnTime with holdsCaacMedicalCert := .undetermined }
+    let pilotCurrentMedLost : Art37QualificationFacts :=
+      { pilotOnTime with holdsCaacMedicalCert := .negated }
+    let pilotCurrentBothLost : Art37QualificationFacts :=
+      { pilotOnTime with medicalCheckByQualifiedUnit := .negated, holdsCaacMedicalCert := .negated }
     let pilotLate : Art37QualificationFacts :=
       { pilotOnTime with medicalCertObtainedBeforeLicense := .negated }
     let pilotOrderUnknown : Art37QualificationFacts :=
@@ -193,6 +208,12 @@ theorem art37_pre_licensing_medical_order_regression :
        .negated, .negated, .negated⟩
     (art37PersonnelQualificationModel.expected pilotOnTime).currentCertificatesHeld = .established ∧
     (art37PersonnelQualificationModel.expected pilotOnTime).preLicensingMedicalProcedureCompliant = .established ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentMedUnknown).currentCertificatesHeld = .undetermined ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentMedUnknown).preLicensingMedicalProcedureCompliant = .established ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentMedLost).currentCertificatesHeld = .negated ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentMedLost).preLicensingMedicalProcedureCompliant = .established ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentBothLost).currentCertificatesHeld = .negated ∧
+    (art37PersonnelQualificationModel.expected pilotCurrentBothLost).preLicensingMedicalProcedureCompliant = .established ∧
     (art37PersonnelQualificationModel.expected pilotLate).currentCertificatesHeld = .established ∧
     (art37PersonnelQualificationModel.expected pilotLate).preLicensingMedicalProcedureCompliant = .negated ∧
     (art37PersonnelQualificationModel.expected pilotOrderUnknown).currentCertificatesHeld = .established ∧
@@ -601,4 +622,4 @@ theorem art51_single_pilot_captain_rules_iff (n : Option Nat) (noOther : FactSta
   simp [art51SinglePilotCaptainRulesModel, LegalModel.literal, and_est_iff, and_neg_iff,
     exactCount_est_iff, exactCount_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew
+end CnLaw.Semantics.Economic.CivilAviation.AviationPersonnelAndCrew

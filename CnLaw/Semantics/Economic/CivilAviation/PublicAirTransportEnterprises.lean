@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第六章第一、二节：公共航空运输与公共航空运输企业（第 98–114 条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 106–114 条：定期航班航线审批与公布班期时刻、收费项目与国内/国际运价分流、不定期运输审批与不得影响航班正常经营、绝对禁运物品与作战军火审批、危险品许可与目录、旅客/行李/货物安检红线、国际检查检疫与禁入出过境通知、优先运输邮件、以及责任保险或相应财务担保。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises
+namespace CnLaw.Semantics.Economic.CivilAviation.PublicAirTransportEnterprises
 
 open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod CnLaw.Interpretation
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第九十八条至第一百零一条：公共航空运输定义、本章适用范围与国内/国际界分 -/
 
@@ -807,4 +807,4 @@ theorem art114_liability_insurance_or_guarantee_iff
   simp [art114LiabilityInsuranceOrGuaranteeModel, art114CoverageRisksModel, LegalModel.literal,
     allOf, and_est_iff, and_neg_iff, or_est_iff, or_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises
+end CnLaw.Semantics.Economic.CivilAviation.PublicAirTransportEnterprises

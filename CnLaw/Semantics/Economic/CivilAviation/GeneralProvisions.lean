@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第一章：总则（第 1–10 条）
@@ -9,10 +9,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 国家支持保障、生态环境保护与温室气体减排、安全生产主体责任与双重预防机制以及突出贡献表彰奖励。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.GeneralProvisions
+namespace CnLaw.Semantics.Economic.CivilAviation.GeneralProvisions
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第一条至第三条：立法目的、领空主权与根本原则 -/
 
@@ -365,4 +365,4 @@ theorem art10_commendation_iff (dev safe rules : FactStatus) :
   simp [art10CommendationModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.GeneralProvisions
+end CnLaw.Semantics.Economic.CivilAviation.GeneralProvisions

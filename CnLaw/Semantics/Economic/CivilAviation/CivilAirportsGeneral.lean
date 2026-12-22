@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第四章第一节：民用机场一般规定（第 52–64 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 60–64 条：运营人秩序安全义务、机场及周边无人机管制空域与探测反制设备按权限程序使用、机场时刻在容量范围内公开公平公正配置、使用费/服务费缴纳、废弃或改作他用报批手续。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.CivilAirportsGeneral
+namespace CnLaw.Semantics.Economic.CivilAviation.CivilAirportsGeneral
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第五十二条至第五十五条：民用机场分类、国土空间规划与项目建设公告 -/
 
@@ -508,4 +508,4 @@ theorem art64_airport_abandonment_or_conversion_iff (ab conv app : FactStatus) :
   simp [art64AirportAbandonmentOrConversionModel, LegalModel.literal,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.CivilAirportsGeneral
+end CnLaw.Semantics.Economic.CivilAviation.CivilAirportsGeneral

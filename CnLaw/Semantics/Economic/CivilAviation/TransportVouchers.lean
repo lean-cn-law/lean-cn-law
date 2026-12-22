@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第六章第三节：运输凭证（第 115–117、120、125、127 条）
@@ -13,10 +13,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 127 条：运输凭证书面形式（含合同书、信件、电报、电传、传真、数据电文等有形表现形式）及以数据电文出具时应旅客或托运人要求必须提供纸质凭证的强制义务。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.TransportVouchers
+namespace CnLaw.Semantics.Economic.CivilAviation.TransportVouchers
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第一百一十五条至第一百一十七条：客票与行李票 -/
 
@@ -285,4 +285,4 @@ theorem art127_written_form_and_paper_copy_iff (tang data req prov : FactStatus)
   simp [art127WrittenFormAndPaperCopyModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff, and_assoc, or_assoc]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.TransportVouchers
+end CnLaw.Semantics.Economic.CivilAviation.TransportVouchers

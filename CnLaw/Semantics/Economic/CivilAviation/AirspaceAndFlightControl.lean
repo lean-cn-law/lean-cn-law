@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第五章第一、二节：空域管理与飞行管理（第 73–85 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 82–85 条：空中禁区（特别批准例外）与空中限制区（遵守限制条件例外）区分、禁飞城市上空三项例外、飞行中禁止投掷物品两项例外、未经批准不得飞入飞出中国领空及有关部门必要制止措施权。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.AirspaceAndFlightControl
+namespace CnLaw.Semantics.Economic.CivilAviation.AirspaceAndFlightControl
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第七十三条至第七十五条：空域统一管理、低空经济统筹与办法制定权 -/
 
@@ -545,4 +545,4 @@ theorem art85_airspace_border_control_iff (io app : FactStatus) :
   simp [art85AirspaceBorderControlModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.AirspaceAndFlightControl
+end CnLaw.Semantics.Economic.CivilAviation.AirspaceAndFlightControl

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第二章第三节：民用航空器适航管理（第 25–35 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 34–35 条：民用无人驾驶航空器适航许可（含免予取得例外）与生产机构唯一产品识别码强制设置义务、国务院适航管理规定授权。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement
+namespace CnLaw.Semantics.Economic.CivilAviation.AirworthinessManagement
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第二十五条至第二十七条：设计机构、型号证书与设计更改 -/
 
@@ -512,4 +512,4 @@ theorem art35_airworthiness_regulation_authority_iff (sc law : FactStatus) :
       sc = .negated ∨ law = .negated) := by
   simp [art35AirworthinessRegulationAuthorityModel, LegalModel.literal, and_est_iff, and_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement
+end CnLaw.Semantics.Economic.CivilAviation.AirworthinessManagement

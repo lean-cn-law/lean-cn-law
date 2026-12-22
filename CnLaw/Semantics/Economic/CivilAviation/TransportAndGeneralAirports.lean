@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第四章第二、三节：运输机场与通用机场（第 65–72 条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 69–72 条：通用机场分类分级管理、省级政府因地制宜确定规模标准、省级发改编制布局规划（征得地区民航管理机构和其他相关单位同意报省级政府批准）与审批核准备案、县级以上质量与安全生产监管，以及对公众开放通用机场“许可制”与其他通用机场“备案制”双轨准入。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.TransportAndGeneralAirports
+namespace CnLaw.Semantics.Economic.CivilAviation.TransportAndGeneralAirports
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第六十五条至第六十八条：运输机场规划、运营许可与国际机场 -/
 
@@ -293,4 +293,4 @@ theorem art72_general_airport_dual_track_iff (pub lic fil : FactStatus) :
   simp [art72GeneralAirportDualTrackAccessModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.TransportAndGeneralAirports
+end CnLaw.Semantics.Economic.CivilAviation.TransportAndGeneralAirports

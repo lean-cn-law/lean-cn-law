@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart1.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-!
 # 《中华人民共和国民用航空法》第五章第三节：飞行保障（第 86–97 条）
@@ -11,10 +11,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart1.Common
 - 第 95–97 条：民航无线电专用频率保护与有害干扰未排除前强制停用义务、通信企业优先传输与气象主管机构资料供给、空中交通服务设施使用费和服务费。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.FlightSupportAndNavigation
+namespace CnLaw.Semantics.Economic.CivilAviation.FlightSupportAndNavigation
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
-open CnLaw.Semantics.Economic.CivilAviationPart1.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 /-! ## 第八十六条至第八十九条：空中交通服务、航路纠偏、空管员值勤与飞行动态监控 -/
 
@@ -504,4 +504,4 @@ theorem art97_ats_facility_fees_iff (used ufee sfee std : FactStatus) :
   simp [art97AtsFacilityFeesModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.FlightSupportAndNavigation
+end CnLaw.Semantics.Economic.CivilAviation.FlightSupportAndNavigation

@@ -13,7 +13,7 @@ import CnLaw.Kernel.Interpretation
 以确保与既有模块及本法后续分批专题零冲突并存。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart1.Common
+namespace CnLaw.Semantics.Economic.CivilAviation.Part1Common
 
 open CnLaw CnLaw.LawSource CnLaw.Organization
 
@@ -183,4 +183,4 @@ theorem exactCount_neg_iff (target : Nat) (x : Option Nat) :
   | some n =>
     by_cases h : n = target <;> simp [exactCount, FactStatus.ofBool, h]
 
-end CnLaw.Semantics.Economic.CivilAviationPart1.Common
+end CnLaw.Semantics.Economic.CivilAviation.Part1Common
