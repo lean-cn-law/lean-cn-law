@@ -26,6 +26,12 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
+/-- 旧调用沿用第一条正式树登记的组织身份。 -/
+@[legal_auxiliary "Compatibility projection of the article's registered identity",
+  deprecated CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party.organizationId (since := "2026-12-22")]
+abbrev communistPartyId : ObjectId :=
+  CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party.organizationId
+
 /-- 序言中的具名组织身份；历史或政治性叙述不形式化为个别强制权限。 -/
 @[legal_model] def politicalConsultativeConferenceId : OrgId := ⟨"cn-cppcc"⟩
 
