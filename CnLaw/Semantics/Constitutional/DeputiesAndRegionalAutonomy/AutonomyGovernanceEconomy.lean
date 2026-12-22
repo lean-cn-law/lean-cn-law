@@ -125,9 +125,15 @@ theorem art22_cadre_and_recruitment_complete_iff (f : Art22StaffingFacts) :
    fun followsStateRules prioritizedMinorities ruralPastoralPermitted =>
      FactStatus.all [followsStateRules, prioritizedMinorities, ruralPastoralPermitted]⟩
 
+/-- 第23条企事业单位招工优先完整三态刻画：对任意三输入完整证明肯定集、否定集（至少一项明确否定）及未决集（无明确否定且至少一项待核），排除将待核静默折算为否定的错误实现。 -/
 theorem art23_priority_iff (s p r : FactStatus) :
-    art23EnterprisePriorityHiring.expected s p r = .established ↔
-      s = .established ∧ p = .established ∧ r = .established := by
+    (art23EnterprisePriorityHiring.expected s p r = .established ↔
+      s = .established ∧ p = .established ∧ r = .established) ∧
+    (art23EnterprisePriorityHiring.expected s p r = .negated ↔
+      s = .negated ∨ p = .negated ∨ r = .negated) ∧
+    (art23EnterprisePriorityHiring.expected s p r = .undetermined ↔
+      s ≠ .negated ∧ p ≠ .negated ∧ r ≠ .negated ∧
+      (s = .undetermined ∨ p = .undetermined ∨ r = .undetermined)) := by
   cases s <;> cases p <;> cases r <;> decide
 
 /-- 第24条：组织本地方维护社会治安的公安部队——须同时符合国家军事制度、当地实际需要及国务院批准三项累计条件。 -/

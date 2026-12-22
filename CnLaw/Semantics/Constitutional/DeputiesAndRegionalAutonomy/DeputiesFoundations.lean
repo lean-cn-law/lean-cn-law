@@ -239,6 +239,54 @@ theorem art2_session_invalid_date (q : TermQuery)
     art2SessionBoundedInTerm.expected q = .unknown .invalidDate := by
   rcases h with h | h | h <;> simp [art2SessionBoundedInTerm, h]
 
+/-- 第2条第3款两套任期入口全称闭开区间与异常刻画定理：
+对任意 `q : TermQuery`，完整连接 `art2SessionBoundedInTerm`（事件止点读法）与 `art2CalendarBoundedInTerm`（公历五年读法）至各自闭开区间与异常分支：
+1. 任一日期非法时，两入口均返回 `.unknown .invalidDate`；
+2. 三日期均合法且下届第一次会议不晚于本届第一次会议（含同日，`q.currentFirstSession.lt q.nextFirstSession = false`）时，两入口均返回 `.unknown .chronologyViolation`；
+3. 三日期均合法且 `q.currentFirstSession.lt q.nextFirstSession = true` 的有效域内：
+   - 事件止点入口精确返回 `.determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt q.nextFirstSession)`（半开区间 `[本届, 下届)`）；
+   - 公历五年入口按独立公历五年终点计算结果分流：若 `computePeriodEnd q.currentFirstSession (.years 5) .excludeStartDay .noRollover (fun _ => .unknown)` 返回 `.unknown r`，则原样透传 `.unknown r`；若返回 `.determined fiveYearEnd`，则精确返回 `.determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt fiveYearEnd)`（半开区间 `[本届, 公历五年周年日)`）。 -/
+theorem art2_term_entries_complete_spec (q : TermQuery) :
+    ((q.currentFirstSession.valid = false ∨ q.nextFirstSession.valid = false ∨ q.queryDate.valid = false) →
+      art2SessionBoundedInTerm.expected q = .unknown .invalidDate ∧
+      art2CalendarBoundedInTerm.expected q = .unknown .invalidDate) ∧
+    ((q.currentFirstSession.valid = true ∧ q.nextFirstSession.valid = true ∧ q.queryDate.valid = true ∧
+      q.currentFirstSession.lt q.nextFirstSession = false) →
+      art2SessionBoundedInTerm.expected q = .unknown .chronologyViolation ∧
+      art2CalendarBoundedInTerm.expected q = .unknown .chronologyViolation) ∧
+    ((q.currentFirstSession.valid = true ∧ q.nextFirstSession.valid = true ∧ q.queryDate.valid = true ∧
+      q.currentFirstSession.lt q.nextFirstSession = true) →
+      art2SessionBoundedInTerm.expected q =
+        .determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt q.nextFirstSession) ∧
+      (∀ r, computePeriodEnd q.currentFirstSession (.years 5) .excludeStartDay .noRollover (fun _ => .unknown) = .unknown r →
+        art2CalendarBoundedInTerm.expected q = .unknown r) ∧
+      (∀ fiveYearEnd, computePeriodEnd q.currentFirstSession (.years 5) .excludeStartDay .noRollover (fun _ => .unknown) = .determined fiveYearEnd →
+        art2CalendarBoundedInTerm.expected q =
+          .determined (q.currentFirstSession.le q.queryDate && q.queryDate.lt fiveYearEnd))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    rcases h with h | h | h <;> simp [art2SessionBoundedInTerm, art2CalendarBoundedInTerm, h]
+  · rintro ⟨hv1, hv2, hv3, hlt⟩
+    simp [art2SessionBoundedInTerm, art2CalendarBoundedInTerm, hv1, hv2, hv3, hlt]
+  · rintro ⟨hv1, hv2, hv3, hlt⟩
+    refine ⟨?_, ?_, ?_⟩
+    · simp [art2SessionBoundedInTerm, hv1, hv2, hv3, hlt]
+    · intro r hr
+      simp [art2CalendarBoundedInTerm, art2CalendarFiveYearEnd, hv1, hv2, hv3, hlt, hr]
+    · intro fiveYearEnd hfe
+      simp [art2CalendarBoundedInTerm, art2CalendarFiveYearEnd, hv1, hv2, hv3, hlt, hfe]
+
+/-- 第2条第3款任期止点与同日时序异常回归对照：2023-03-05 至 2028-03-10，事件说 3 月 9 日是、10 日否；
+周年说 3 月 4 日是、5 日否；两届同为 2025-03-01 时两入口均报 `.unknown .chronologyViolation`。 -/
+example :
+    art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 9⟩⟩ = .determined true ∧
+    art2SessionBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 10⟩⟩ = .determined false ∧
+    art2CalendarBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 4⟩⟩ = .determined true ∧
+    art2CalendarBoundedInTerm.expected ⟨⟨2023, 3, 5⟩, ⟨2028, 3, 10⟩, ⟨2028, 3, 5⟩⟩ = .determined false ∧
+    art2SessionBoundedInTerm.expected ⟨⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩⟩ = .unknown .chronologyViolation ∧
+    art2CalendarBoundedInTerm.expected ⟨⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩, ⟨2025, 3, 1⟩⟩ = .unknown .chronologyViolation := by
+  decide
+
 /-! ## 第3—6条：政治指导、制度使命、人民中心与宪法忠诚 -/
 
 /-- 第3条代表参加行使国家权力的核心遵循要素。 -/
@@ -617,10 +665,15 @@ theorem art9_performing_duty_complete_iff (f : Art9DutyFacts) :
      | .negated, .originalConstituencyVoters => .negated
      | .undetermined, _ => .undetermined⟩
 
+/-- 第10条监督渠道完整 3×2 三态刻画：同时证明匹配肯定、已知不匹配否定及选举方式不明保持未定。 -/
 theorem art10_supervision_match_iff (d : FactStatus) (s : SupervisionSource) :
-    art10SupervisionMatch.expected d s = .established ↔
+    (art10SupervisionMatch.expected d s = .established ↔
       (d = .established ∧ s = .originalConstituencyVoters) ∨
-      (d = .negated ∧ s = .originalElectoralUnit) := by
+      (d = .negated ∧ s = .originalElectoralUnit)) ∧
+    (art10SupervisionMatch.expected d s = .negated ↔
+      (d = .established ∧ s = .originalElectoralUnit) ∨
+      (d = .negated ∧ s = .originalConstituencyVoters)) ∧
+    (art10SupervisionMatch.expected d s = .undetermined ↔ d = .undetermined) := by
   cases d <;> cases s <;> decide
 
 /-- 第11条第2款明列须加强同代表联系的四类国家机关。 -/

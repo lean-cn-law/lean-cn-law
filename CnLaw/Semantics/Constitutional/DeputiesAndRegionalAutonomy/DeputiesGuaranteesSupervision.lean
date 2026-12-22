@@ -948,13 +948,11 @@ theorem art9_and_art59_joint_compatibility_and_counterfactual :
     art9MissingWork = (.established, .negated) := by
   decide
 
-/-- 《代表法》自动规范张力候选（与第38条第1款配对的 11 组已建模条款）真实跨条联合相容定理：
-逐一直接调用 `CnLaw.Semantics.Deputies.Duties.immunity`（第38条第1款）与 11 组对应条款的真实入口函数：
-L222（第8.1条）、L492（第32.1条）、L751（第13.1条 `leaveRequest`）、L754（第23.1条）、L756（第47.2条）、
-L757（第7.1条）、L758（第9.3条）、L1273（第17.1条）、L1274（第24.1条）、L1275（第30.1条）、L1276（第36.1条），
-证明代表可在依法行权履职的同时于人大会议发言表决不受法律追究。
-（注：L752 第13.2条↔第59条与 L753 第15.1条↔第38条因既有 `Deputies.Duties` 分别仅建第13.1条请假与第15.3条撤回审议，
-本 PR 不将其计入已机证联合范围，严格区分“未机证联合”与“存在真实法律冲突”。） -/
+/-- 《代表法》自动规范张力候选（与第38条第1款配对的 11 组已建模条款：其中 9 组直接对应独立目标行为入口，2 组依赖第8条第2项合并履行事实）联合相容定理：
+逐一调用 `CnLaw.Semantics.Deputies.Duties.immunity`（第38条第1款）与以下条款入口：
+- 9 组直接对应真实入口：L222（第8.1条）、L492（第32.1条）、L754（第23.1条）、L756（第47.2条）、L757（第7.1条）、L758（第9.3条）、L1274（第24.1条）、L1275（第30.1条）、L1276（第36.1条）；
+- 2 组依赖第8条第2项合并履行事实构造相容场景（不计为独立目标行为入口的直接核验）：L751（第13.1条按时出席——既有 `Deputies.Duties.leaveRequest` 仅建模请假条件，无特殊原因未请假时不区分按时出席与无故迟到）与 L1273（第17.1条参加各项选举——`art17ElectionParticipation` 第二输出仅核定提意见权，不单独核验是否漏参加某次选举）。
+（注：与本定理及 `art9_and_art59_joint_compatibility_and_counterfactual`（1组）、`deputies_art39_joint_compatibility_with_3_modeled_pairs`（3组）合计：17 组《代表法》自动张力候选中 13 组直接对应真实入口机证、2 组依赖第8条合并事实、2 组——L752 第13.2条↔第59条与 L753 第15.1条↔第38条——因既有 `Deputies.Duties` 分别仅建模第13.1条与第15.3条且本 PR 不修改既有模块而未纳入机证联合范围，严格区分“未机证联合”与“存在真实法律冲突”。） -/
 theorem deputies_art38_joint_compatibility_with_11_modeled_pairs :
     CnLaw.Semantics.Deputies.Duties.immunity.expected .established .established (some .speak) = .established ∧
     CnLaw.Semantics.Deputies.Duties.immunity.expected .established .established (some .vote) = .established ∧
