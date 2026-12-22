@@ -197,7 +197,7 @@ formalized_article article2
         | NOUN
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
-                { explanation := "限定整个「途径和形式」组合为开放范围，不豁免法律对具体方式的要求。" }
+                { explanation := "「各种」未穷举途径和形式。核查具体管理行为时，法律依据须适用于所采用的方式。" }
           -- AI 层级原文：名词短语｜途径和形式
           | NOUN
             | NOUN "途径" =>
@@ -302,6 +302,14 @@ formalized_article article2
                      (publicManagement.manageSociety, publicManagement.socialAffairs)].contains (action, matter)
                 then some (managementContext (fun _ => evidence matter) (fun _ => evidence matter))
                 else none) =>
+            model managementAt :=
+              (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt Day) (event method : ObjectId)
+                  actor action matter =>
+                managementInputsFor actor action matter fun domain requirement =>
+                  ((facts.answer requirement
+                    [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor), (⟨"role.action"⟩, action),
+                     (⟨"role.matter"⟩, domain), (⟨"role.method"⟩, method)]).map FactStatus.ofBool).getD
+                    .undetermined) =>
             model affairsDomains :=
               [(publicManagement.economyCulture, publicManagement.domains),
                (publicManagement.socialAffairs, [publicManagement.socialFacet])] => node }
@@ -606,6 +614,35 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
 #guard readsBothManagementConditions managementRule.managementConditions
 #guard !readsBothManagementConditions (fun law _ => law)
 #guard !readsBothManagementConditions (fun _ means => means)
+
+-- The same matter can be managed by different methods. Applicable law
+-- and evidence of use must describe the same method, event and participants.
+#guard
+  let m := managementRule
+  let event : ObjectId := ⟨"fixture.event"⟩
+  let other : ObjectId := ⟨"fixture.other"⟩
+  let method : ObjectId := ⟨"fixture.method"⟩
+  let reading := (publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+  let record (e way key : ObjectId) (answer : Bool) :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+    let id : ObjectId := ⟨"fixture.observation"⟩
+    let roles : List (ObjectId × ObjectId) :=
+      [(⟨"role.method"⟩, way), (⟨"role.actor"⟩, m.actor), (⟨"role.action"⟩, m.action),
+       (⟨"role.matter"⟩, m.socialAffairs), (⟨"role.event"⟩, e)]
+    ⟨(fun role => roles.lookup role),
+      ⟨id, [], [⟨id, key, answer, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩
+  let query := fun day records =>
+    publicManagement.managementAt
+      ⟨day, [⟨m.legalBasis, [reading], []⟩, ⟨m.channels, [reading], []⟩], records, fun _ _ => true⟩
+      event method m.actor m.action m.socialAffairs
+  let legal := record event method m.legalBasis true
+  let used := record event method m.channels true
+  query 20201201 [legal, used] == some .established &&
+    query 20201201 [record event other m.legalBasis true, used] == some .undetermined &&
+    query 20201201 [record other method m.legalBasis true, used] == some .undetermined &&
+    query 20201201 [legal, record event other m.channels true] == some .undetermined &&
+    query 20201201 [record event method m.legalBasis false, used] == some .negated &&
+    query 20201202 [legal, used] == some .undetermined
 
 end CnLaw.ConstitutionArticle2Checks
 
