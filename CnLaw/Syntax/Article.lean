@@ -2681,8 +2681,10 @@ syntax " exposes " (ident)? : articleFieldExposure
 syntax (name := articleUseModel) "use_term " ident " as " (articleNodeRole)? ident
   (&" only " "[" term:max,+ "]" (&" default " term:max)?)? " => " term : term
 
+private def exportedValueName (termName : Name) : Name := termName.str "exportedModel"
+
 private def modelExportName (termName : TSyntax `ident) : TSyntax `ident :=
-  mkIdentFrom termName (termName.getId.str "exportedModel")
+  mkIdentFrom termName (exportedValueName termName.getId)
 
 private def reuseEditionEvidence (scope : Option (TSyntax `term)) (site : Syntax) :
     MacroM (TSyntax `term) := do
@@ -4870,8 +4872,10 @@ its view, so constructing the view from that identity is not a cycle. -/
 private partial def readsSentenceNode (word : NamedModelWord) (stx : Syntax) : Bool :=
   if stx.isIdent then
     let name := stx.getId
-    word.bound.getId.isPrefixOf name &&
-      !word.organization.any (fun org => org.id.getId.isPrefixOf name)
+    (word.bound.getId.isPrefixOf name &&
+      !word.organization.any (fun org => org.id.getId.isPrefixOf name)) ||
+      word.exportedTerm.any fun term =>
+        name == exportedValueName (termExportName word.bound.getId.getPrefix term.getId)
   else stx.getArgs.any (readsSentenceNode word)
 
 /-- A phrase can depend on root fields of its own children. Schedule only
@@ -4896,6 +4900,7 @@ private partial def scheduleModelNode (words : Array NamedModelWord) (node : Nam
   return (seen.insert key, scheduled.push node)
 
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
+    (termScope : Option (TSyntax `term))
     (initial : Array (TSyntax `command)) :
     MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array (TSyntax `command)) := do
   let roots := words.filter (·.role.isSome)
@@ -4920,6 +4925,10 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
       else "AI: typed source node referenced by a later root field")
     commands := commands.push (← `(@[formalized_node_payload, legal_auxiliary $description:str]
       def $bound : $nodeType := $nodeValue))
+    -- The next dependent may be a typed use_term within this very sentence.
+    if let some scope := termScope then
+      if let some exported := node.exportedTerm then
+        commands := commands.push (← exportedWordDeclaration mapping.getId node exported scope)
   for node in roots do
     let (slot, bound, nodeType) := (node.name, node.bound, node.type)
     let (fieldType, fieldValue) ← if temporalRoot node then
@@ -5345,7 +5354,7 @@ macro_rules
           def $names : CnLaw.Organization.IdentityNames $model :=
             ⟨[$(org.spelling)], by decide, by decide, by decide, false, []⟩))
       let (base, model, shape, boundWords, withModel) ←
-        compileSentenceModel mapping ⟨reading.raw⟩ words commands
+        compileSentenceModel mapping ⟨reading.raw⟩ words termScope commands
       commands := withModel
       for word in words do
         let slot := word.name
@@ -5353,14 +5362,9 @@ macro_rules
         let (bound, nodeType, nodeValue) := (word.bound, word.type, word.value)
         clauseCommands := clauseCommands.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]
           def $bound : $nodeType := $nodeValue))
-      for word in words do
-        let some exported := word.exportedTerm | continue
-        let some termScope := termScope | continue
-        let declaration ← exportedWordDeclaration mapping.getId word exported termScope
-        if boundWords.contains word.name.getId then
-          commands := commands.push declaration
-        else
-          clauseCommands := clauseCommands.push declaration
+        if let some scope := termScope then
+          if let some exported := word.exportedTerm then
+            clauseCommands := clauseCommands.push (← exportedWordDeclaration mapping.getId word exported scope)
       let (authoredTreeWithProofs, reports) ← collectAuthoredCompetitions mapping.getId authoredTree.raw
       competitionCommands := competitionCommands ++ reports
       let (loweredTree, phraseCommands) ← bindModelPhrases mapping.getId words authoredTreeWithProofs termScope

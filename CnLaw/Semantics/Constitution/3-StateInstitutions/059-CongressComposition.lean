@@ -100,9 +100,8 @@ formalized_article article59
           model eachGroup : CnLaw.LegalModel.ScopeQuantifier := protectionAndRelations.minorityScope =>
             { explanation := "逐一涉及各少数民族。" }
       | NOUN "少数民族" =>
-          use_term protectionAndRelations.minorityTerm =>
-            model minority := protectionAndRelations.minority =>
-              { explanation := "名额保障的受益群体。" }
+          use_term protectionAndRelations.minorityTerm as minority =>
+            { explanation := "名额保障的受益群体。" }
     -- AI 层级原文：动词短语｜都应当有适当名额的代表
     | VERB
       | ADV "都",

@@ -42,9 +42,8 @@ formalized_article article83
     -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
     | VERB
       | VERB "行使" =>
-          use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm =>
-            model exercise := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
-              { explanation := "表示继续行使本职权能。" }
+          use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm as exercise =>
+            { explanation := "表示继续行使本职权能。" }
       | NOUN "职权" =>
           model powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
             { explanation := "指当前职务的权能。" }

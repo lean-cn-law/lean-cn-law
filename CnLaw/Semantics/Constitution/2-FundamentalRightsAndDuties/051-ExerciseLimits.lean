@@ -132,15 +132,13 @@ formalized_article article51
               -- AI 层级原文：名词短语｜自由和权利
               | NOUN collect personalTargets
                 | NOUN "自由" =>
-                    use_term exerciseLimits.freedomTerm =>
-                      model otherFreedom := exerciseLimits.freedom =>
-                        { explanation := "他人的自由，独立于本次行使的对象。" }
+                    use_term exerciseLimits.freedomTerm as otherFreedom =>
+                      { explanation := "他人的自由，独立于本次行使的对象。" }
                 | CCONJ "和",
                   { explanation := "两类对象各自核对合法性。", value := .term exerciseLimits.personalTargets }
                 | NOUN "权利" =>
-                    use_term exerciseLimits.rightTerm =>
-                      model otherRight := exerciseLimits.entitlement =>
-                        { explanation := "他人的权利亦受合法限定。" }
+                    use_term exerciseLimits.rightTerm as otherRight =>
+                      { explanation := "他人的权利亦受合法限定。" }
       , { formalization := fun node =>
           model root_field restriction :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × ObjectId × FactStatus)

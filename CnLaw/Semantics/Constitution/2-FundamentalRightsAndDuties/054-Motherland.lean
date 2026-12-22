@@ -107,9 +107,8 @@ formalized_article article54
                 -- AI 层级原文：名词短语·修饰｜祖国的
                 | NOUN .adjunction
                   | NOUN "祖国" =>
-                      use_term safeguardHomeland.homelandTerm =>
-                        model endangered := safeguardHomeland.homeland =>
-                          { explanation := "与前分句的归属者相同。" }
+                      use_term safeguardHomeland.homelandTerm as endangered =>
+                        { explanation := "与前分句的归属者相同。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.endangered }
                 -- AI 层级原文：名词短语｜安全、荣誉和利益

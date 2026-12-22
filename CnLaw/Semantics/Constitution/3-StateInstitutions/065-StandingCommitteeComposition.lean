@@ -115,9 +115,8 @@ formalized_article article65
         -- AI 层级原文：名词短语｜少数民族代表
         | NOUN
           | NOUN "少数民族" =>
-              use_term protectionAndRelations.minorityTerm =>
-                model minorities := protectionAndRelations.minority =>
-                  { explanation := "沿用第四条的群体概念，不引入第五十九条的逐民族量化。" }
+              use_term protectionAndRelations.minorityTerm as minorities =>
+                { explanation := "沿用第四条的群体概念，不引入第五十九条的逐民族量化。" }
           | NOUN "代表",
             { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.requirement }
       , { formalization := fun node =>

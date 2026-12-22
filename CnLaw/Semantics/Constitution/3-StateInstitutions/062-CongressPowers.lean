@@ -210,9 +210,8 @@ formalized_article article62
                         { explanation := "明文要求的提名机关或职位。" }
                   | PART "的"
                 | NOUN "提名" =>
-                    use_term powers.nominationTerm =>
-                      model premierNomination := powers.presidentNomination =>
-                        { explanation := "本次所列其他国务院职务人选须有总理提名。" }
+                    use_term powers.nominationTerm as premierNomination =>
+                      { explanation := "本次所列其他国务院职务人选须有总理提名。" }
             | PUNCT "，"
             | VERB "决定" =>
                 model chooseCabinet : (ClauseKey `personnelAction) := ⟨⟨"cn.action.decideNominee"⟩⟩ =>
@@ -251,9 +250,8 @@ formalized_article article62
                         { explanation := "该项指明的职位。" }
                 | PART "的"
               | NOUN "人选" =>
-                  use_term powers.candidateTerm =>
-                    model cabinetCandidate := powers.premierCandidate =>
-                      { explanation := "指本分句列出的国务院职务人选。" }
+                  use_term powers.candidateTerm as cabinetCandidate =>
+                    { explanation := "指本分句列出的国务院职务人选。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
         | VERB source 62 "1[1].6"
@@ -286,9 +284,8 @@ formalized_article article62
                         { explanation := "明文要求的提名机关或职位。" }
                   | PART "的"
                 | NOUN "提名" =>
-                    use_term powers.nominationTerm =>
-                      model militaryNomination := powers.presidentNomination =>
-                        { explanation := "本次军委其他组成人员的人选须有军委主席提名。" }
+                    use_term powers.nominationTerm as militaryNomination =>
+                      { explanation := "本次军委其他组成人员的人选须有军委主席提名。" }
             | PUNCT "，"
             | VERB "决定" =>
                 model chooseMilitary : (ClauseKey `personnelAction) := ⟨⟨"cn.action.decideNominee"⟩⟩ =>
@@ -307,9 +304,8 @@ formalized_article article62
                         { explanation := "该项指明的职位。" }
                 | PART "的"
               | NOUN "人选" =>
-                  use_term powers.candidateTerm =>
-                    model militaryCandidate := powers.premierCandidate =>
-                      { explanation := "指本分句明列的军委其他组成人员人选。" }
+                  use_term powers.candidateTerm as militaryCandidate =>
+                    { explanation := "指本分句明列的军委其他组成人员人选。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（七）选举国家监察委员会主任；
         | VERB retained_from .amended2018 source 62 "1[1].7"
@@ -457,9 +453,8 @@ formalized_article article62
                           model reportUnderlyingBudget : (ClauseKey `subject) := ⟨⟨"cn.subject.stateBudget"⟩⟩ =>
                             { explanation := "执行情况报告的基础事项是前列的国家预算。" }
                       | NOUN "执行情况" =>
-                          use_term powers.implementationStatusTerm =>
-                            model budgetImplementationStatus := powers.planImplementationStatus =>
-                              { explanation := "报告所载的是预算执行情况，报告与预算分别列举。" }
+                          use_term powers.implementationStatusTerm as budgetImplementationStatus =>
+                            { explanation := "报告所载的是预算执行情况，报告与预算分别列举。" }
                     | PART "的"
                   | NOUN "报告" =>
                       model budgetReport : (ClauseKey `subject) := ⟨⟨"cn.subject.budgetExecutionReport"⟩⟩ =>
@@ -624,9 +619,8 @@ formalized_article article62
                           model residualAuthorityKind : (ClauseKey `rank ⊕ ClauseKey `domain ⊕ ClauseKey `category) := (.inr (.inr ⟨highest.category⟩)) =>
                             { explanation := "沿用第五十七条中的国家权力机关类别。" }
                 | VERB "行使" =>
-                    use_term powers.exerciseAuthorityTerm =>
-                      model exerciseResidual := powers.exerciseListed =>
-                        { explanation := "限定其他职权也须属于最高国家权力机关应当行使的范围。" }
+                    use_term powers.exerciseAuthorityTerm as exerciseResidual =>
+                      { explanation := "限定其他职权也须属于最高国家权力机关应当行使的范围。" }
               | PART "的"
             -- AI 层级原文：名词短语｜其他职权
             | NOUN

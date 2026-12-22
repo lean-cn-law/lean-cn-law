@@ -221,4 +221,27 @@ run_cmd do
   if directGrammarMarker (parsed shared) `CCONJ || directGrammarMarker (parsed optional) `CCONJ || directGrammarMarker (parsed projection) `PART then
     throwError "a dated alternative or an explicit projection cannot supply an implicit link"
 
+-- A later typed use within the same sentence depends on the exporting
+-- node, even if only the consumer is a public field.
+formalized_article sameSentence retained_from .enacted2020 where
+  | S linked source 10 "1"
+    | NOUN "Widget" export_term sourceTerm =>
+        model origin : ObjectId := ⟨"fixture.origin"⟩ => { explanation := "Original." }
+    | VERB "uses"
+    | NOUN "Widget" =>
+        use_term linked.sourceTerm as root_field copyOfA => { explanation := "Reused." }
+
+example : linked.model.expected.copyOfA = linked.origin := rfl
+example : linked.copyOfA = linked.sourceTerm.exportedModel.value := rfl
+
+/-- error: cyclic dependency between typed sentence nodes -/
+#guard_msgs in
+formalized_article cyclicSentence retained_from .enacted2020 where
+  | S cyclicReuse source 10 "1"
+    | NOUN "Widget" export_term sourceTerm =>
+        model origin : ObjectId := cyclicReuse.copyOfA => { explanation := "Original." }
+    | VERB "uses"
+    | NOUN "Widget" =>
+        use_term cyclicReuse.sourceTerm as root_field copyOfA => { explanation := "Reused." }
+
 end CnLaw.AuthorMinimalArticle

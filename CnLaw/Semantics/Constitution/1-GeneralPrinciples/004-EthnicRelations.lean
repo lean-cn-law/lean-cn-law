@@ -321,9 +321,8 @@ formalized_article article4
               model groupScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "以各少数民族为参照，特点和需要都依相应民族判断。" }
           | NOUN "少数民族" =>
-              use_term protectionAndRelations.minorityTerm =>
-                model root_field groups := protectionAndRelations.minority =>
-                  { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
+              use_term protectionAndRelations.minorityTerm as root_field groups =>
+                { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
           | PART "的" =>
               model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
                 ⟨minorityDevelopment.groups, minorityDevelopment.grounds minorityDevelopment.features minorityDevelopment.needs⟩ =>
@@ -351,9 +350,8 @@ formalized_article article4
             model areaScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "受帮助的是各少数民族地区，并非仅自治地方。" }
         | NOUN "少数民族" =>
-            use_term protectionAndRelations.minorityTerm =>
-              model beneficiaryGroups := protectionAndRelations.minority =>
-                { explanation := "少数民族限定受帮助地区；群体本身不等于地域。" }
+            use_term protectionAndRelations.minorityTerm as beneficiaryGroups =>
+              { explanation := "少数民族限定受帮助地区；群体本身不等于地域。" }
         | NOUN "地区" =>
             model root_field beneficiaries : ObjectId := ⟨"cn.constitution.art4.ethnicMinorityAreas"⟩ =>
               { explanation := "帮助面向少数民族地区，不等同于第三款或第三十条列明的民族自治地方。" }
@@ -418,9 +416,8 @@ formalized_article article4
               model settlementScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "遍及各少数民族，未规定聚居的人口门槛。" }
           | NOUN "少数民族" =>
-              use_term protectionAndRelations.minorityTerm =>
-                model root_field groups := protectionAndRelations.minority =>
-                  { explanation := "复用第一款的少数民族；在这里是聚居关系的群体端。" }
+              use_term protectionAndRelations.minorityTerm as root_field groups =>
+                { explanation := "复用第一款的少数民族；在这里是聚居关系的群体端。" }
         | VERB "聚居" =>
             model root_field concentration : ObjectId := ⟨"cn.constitution.art4.livesInConcentration"⟩ =>
               { explanation := "把群体与地方连起来；本款未给出认定聚居的人口阈值。" }

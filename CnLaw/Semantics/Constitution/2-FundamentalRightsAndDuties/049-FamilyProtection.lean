@@ -173,9 +173,8 @@ formalized_article article49
             model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
               { explanation := "仅限定本分句的子女。" }
         | NOUN "子女" =>
-            use_term familyCare.childTerm =>
-              model adultChild := familyCare.child =>
-                { explanation := "子女由亲子关系确定，不等同于儿童。" }
+            use_term familyCare.childTerm as adultChild =>
+              { explanation := "子女由亲子关系确定，不等同于儿童。" }
       -- AI 层级原文：动词短语｜有赡养扶助父母的义务
       | VERB
         | VERB "有",
@@ -195,9 +194,8 @@ formalized_article article49
                     model assist : ObjectId := ⟨"cn.constitution.art49.assist"⟩ =>
                       { explanation := "扶助义务单独核对。" }
               | NOUN "父母" =>
-                  use_term familyCare.parentTerm =>
-                    model recipient := familyCare.parent =>
-                      { explanation := "以对应亲子关系确定父母。" }
+                  use_term familyCare.parentTerm as recipient =>
+                    { explanation := "以对应亲子关系确定父母。" }
             | PART "的",
               { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
           | NOUN "义务" =>
