@@ -639,7 +639,8 @@ example :
     [.art15p1AbsoluteProhibition]
 
 @[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Model :=
-  art15p1Model.mapSingle "麻醉药品、精神药品、医疗用毒性药品、放射性药品等特殊药品，药品类易制毒化学品，以及戒毒治疗的药品、医疗器械和治疗方法，不得作广告"
+  art15p1Model.mapSingleExplicit "麻醉药品、精神药品、医疗用毒性药品、放射性药品等特殊药品，药品类易制毒化学品，以及戒毒治疗的药品、医疗器械和治疗方法，不得作广告"
+  [.art15p1AbsoluteProhibition]
 
 @[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Model :=
   art15p1Mapping.statement .prohibition
@@ -655,7 +656,8 @@ example :
     [.art15p2PrescriptionJournalOnly]
 
 @[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Model :=
-  art15p2Model.mapSingle "前款规定以外的处方药，只能在国务院卫生行政部门和国务院药品监督管理部门共同指定的医学、药学专业刊物上作广告"
+  art15p2Model.mapSingleExplicit "前款规定以外的处方药，只能在国务院卫生行政部门和国务院药品监督管理部门共同指定的医学、药学专业刊物上作广告"
+  [.art15p2PrescriptionJournalOnly]
 
 @[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Model :=
   art15p2Mapping.statement .permission "前款规定以外的处方药"
@@ -672,7 +674,7 @@ example :
     [.art16p1IntroProhibitedContent]
 
 @[legal_model] def art16p1IntroMapping : LegalModel.EnumerationMapping art16p1IntroModel :=
-  art16p1IntroModel.mapSingle "医疗、药品、医疗器械广告不得含有下列内容："
+  art16p1IntroModel.mapSingleExplicit "医疗、药品、医疗器械广告不得含有下列内容：" [.art16p1IntroProhibitedContent]
 
 @[norm_projection] def art16p1IntroProjection : LegalModel.EnumerationProjection art16p1IntroModel :=
   art16p1IntroMapping.statement .prohibition "医疗、药品、医疗器械广告"
@@ -688,7 +690,7 @@ example :
     [.art16p1Item1Assurance]
 
 @[legal_model] def art16p1Item1Mapping : LegalModel.EnumerationMapping art16p1Item1Model :=
-  art16p1Item1Model.mapSingle "（一）表示功效、安全性的断言或者保证；"
+  art16p1Item1Model.mapSingleExplicit "（一）表示功效、安全性的断言或者保证；" [.art16p1Item1Assurance]
 
 @[legal_model] def art16p1Item2Model : LegalModel (List PublicationReviewNormClause) :=
   (clinical.reading.source.atPosition 16 "1.2"
@@ -698,7 +700,7 @@ example :
     [.art16p1Item2CureRate]
 
 @[legal_model] def art16p1Item2Mapping : LegalModel.EnumerationMapping art16p1Item2Model :=
-  art16p1Item2Model.mapSingle "（二）说明治愈率或者有效率；"
+  art16p1Item2Model.mapSingleExplicit "（二）说明治愈率或者有效率；" [.art16p1Item2CureRate]
 
 @[legal_model] def art16p1Item3Model : LegalModel (List PublicationReviewNormClause) :=
   (clinical.reading.source.atPosition 16 "1.3"
@@ -708,7 +710,7 @@ example :
     [.art16p1Item3Comparison]
 
 @[legal_model] def art16p1Item3Mapping : LegalModel.EnumerationMapping art16p1Item3Model :=
-  art16p1Item3Model.mapSingle "（三）与其他药品、医疗器械的功效和安全性或者其他医疗机构比较；"
+  art16p1Item3Model.mapSingleExplicit "（三）与其他药品、医疗器械的功效和安全性或者其他医疗机构比较；" [.art16p1Item3Comparison]
 
 @[legal_model] def art16p1Item4Model : LegalModel (List PublicationReviewNormClause) :=
   (clinical.reading.source.atPosition 16 "1.4"
@@ -718,7 +720,7 @@ example :
     [.art16p1Item4Endorsement]
 
 @[legal_model] def art16p1Item4Mapping : LegalModel.EnumerationMapping art16p1Item4Model :=
-  art16p1Item4Model.mapSingle "（四）利用广告代言人作推荐、证明；"
+  art16p1Item4Model.mapSingleExplicit "（四）利用广告代言人作推荐、证明；" [.art16p1Item4Endorsement]
 
 @[legal_model] def art16p1Item5Model : LegalModel (List PublicationReviewNormClause) :=
   (clinical.reading.source.atPosition 16 "1.5"
@@ -728,7 +730,7 @@ example :
     [.art16p1Item5OtherStatutory]
 
 @[legal_model] def art16p1Item5Mapping : LegalModel.EnumerationMapping art16p1Item5Model :=
-  art16p1Item5Model.mapSingle "（五）法律、行政法规规定禁止的其他内容。"
+  art16p1Item5Model.mapSingleExplicit "（五）法律、行政法规规定禁止的其他内容。" [.art16p1Item5OtherStatutory]
 
 @[legal_model] def art16p2s1Model : LegalModel (List PublicationReviewNormClause) :=
   (rxContent.reading.source.atPosition 16 "2"
@@ -738,7 +740,7 @@ example :
     [.art16p2s1DrugInsertAndWarnings]
 
 @[legal_model] def art16p2s1Mapping : LegalModel.EnumerationMapping art16p2s1Model :=
-  art16p2s1Model.mapSingle "药品广告的内容不得与国务院药品监督管理部门批准的说明书不一致，并应当显著标明禁忌、不良反应"
+  art16p2s1Model.mapSingleExplicit "药品广告的内容不得与国务院药品监督管理部门批准的说明书不一致，并应当显著标明禁忌、不良反应" [.art16p2s1DrugInsertAndWarnings]
 
 @[norm_projection] def art16p2s1Projection : LegalModel.EnumerationProjection art16p2s1Model :=
   art16p2s1Mapping.statement .duty "药品广告"
@@ -754,7 +756,8 @@ example :
     [.art16p2s2PrescriptionAndOtcNotice]
 
 @[legal_model] def art16p2s2Mapping : LegalModel.EnumerationMapping art16p2s2Model :=
-  art16p2s2Model.mapSingle "处方药广告应当显著标明“本广告仅供医学药学专业人士阅读”，非处方药广告应当显著标明“请按药品说明书或者在药师指导下购买和使用”"
+  art16p2s2Model.mapSingleExplicit "处方药广告应当显著标明“本广告仅供医学药学专业人士阅读”，非处方药广告应当显著标明“请按药品说明书或者在药师指导下购买和使用”"
+  [.art16p2s2PrescriptionAndOtcNotice]
 
 @[norm_projection] def art16p2s2Projection : LegalModel.EnumerationProjection art16p2s2Model :=
   art16p2s2Mapping.statement .duty "处方药广告"
@@ -770,7 +773,8 @@ example :
     [.art16p3s1PersonalDeviceNotice]
 
 @[legal_model] def art16p3s1Mapping : LegalModel.EnumerationMapping art16p3s1Model :=
-  art16p3s1Model.mapSingle "推荐给个人自用的医疗器械的广告，应当显著标明“请仔细阅读产品说明书或者在医务人员的指导下购买和使用”"
+  art16p3s1Model.mapSingleExplicit "推荐给个人自用的医疗器械的广告，应当显著标明“请仔细阅读产品说明书或者在医务人员的指导下购买和使用”"
+  [.art16p3s1PersonalDeviceNotice]
 
 @[norm_projection] def art16p3s1Projection : LegalModel.EnumerationProjection art16p3s1Model :=
   art16p3s1Mapping.statement .duty "推荐给个人自用的医疗器械的广告"
@@ -786,7 +790,8 @@ example :
     [.art16p3s2RegisteredDeviceCaution]
 
 @[legal_model] def art16p3s2Mapping : LegalModel.EnumerationMapping art16p3s2Model :=
-  art16p3s2Model.mapSingle "医疗器械产品注册证明文件中有禁忌内容、注意事项的，广告中应当显著标明“禁忌内容或者注意事项详见说明书”"
+  art16p3s2Model.mapSingleExplicit "医疗器械产品注册证明文件中有禁忌内容、注意事项的，广告中应当显著标明“禁忌内容或者注意事项详见说明书”"
+  [.art16p3s2RegisteredDeviceCaution]
 
 @[norm_projection] def art16p3s2Projection : LegalModel.EnumerationProjection art16p3s2Model :=
   art16p3s2Mapping.statement .duty "医疗器械广告"
@@ -802,7 +807,7 @@ example :
     [.art18p1IntroProhibitedContent]
 
 @[legal_model] def art18p1IntroMapping : LegalModel.EnumerationMapping art18p1IntroModel :=
-  art18p1IntroModel.mapSingle "保健食品广告不得含有下列内容："
+  art18p1IntroModel.mapSingleExplicit "保健食品广告不得含有下列内容：" [.art18p1IntroProhibitedContent]
 
 @[norm_projection] def art18p1IntroProjection : LegalModel.EnumerationProjection art18p1IntroModel :=
   art18p1IntroMapping.statement .prohibition "保健食品广告"
@@ -818,7 +823,7 @@ example :
     [.art18p1Item1Assurance]
 
 @[legal_model] def art18p1Item1Mapping : LegalModel.EnumerationMapping art18p1Item1Model :=
-  art18p1Item1Model.mapSingle "（一）表示功效、安全性的断言或者保证；"
+  art18p1Item1Model.mapSingleExplicit "（一）表示功效、安全性的断言或者保证；" [.art18p1Item1Assurance]
 
 @[legal_model] def art18p1Item2Model : LegalModel (List PublicationReviewNormClause) :=
   (health.reading.source.atPosition 18 "1.2"
@@ -828,7 +833,7 @@ example :
     [.art18p1Item2DiseaseFunction]
 
 @[legal_model] def art18p1Item2Mapping : LegalModel.EnumerationMapping art18p1Item2Model :=
-  art18p1Item2Model.mapSingle "（二）涉及疾病预防、治疗功能；"
+  art18p1Item2Model.mapSingleExplicit "（二）涉及疾病预防、治疗功能；" [.art18p1Item2DiseaseFunction]
 
 @[legal_model] def art18p1Item3Model : LegalModel (List PublicationReviewNormClause) :=
   (health.reading.source.atPosition 18 "1.3"
@@ -838,7 +843,7 @@ example :
     [.art18p1Item3HealthEssential]
 
 @[legal_model] def art18p1Item3Mapping : LegalModel.EnumerationMapping art18p1Item3Model :=
-  art18p1Item3Model.mapSingle "（三）声称或者暗示广告商品为保障健康所必需；"
+  art18p1Item3Model.mapSingleExplicit "（三）声称或者暗示广告商品为保障健康所必需；" [.art18p1Item3HealthEssential]
 
 @[legal_model] def art18p1Item4Model : LegalModel (List PublicationReviewNormClause) :=
   (health.reading.source.atPosition 18 "1.4"
@@ -848,7 +853,7 @@ example :
     [.art18p1Item4Comparison]
 
 @[legal_model] def art18p1Item4Mapping : LegalModel.EnumerationMapping art18p1Item4Model :=
-  art18p1Item4Model.mapSingle "（四）与药品、其他保健食品进行比较；"
+  art18p1Item4Model.mapSingleExplicit "（四）与药品、其他保健食品进行比较；" [.art18p1Item4Comparison]
 
 @[legal_model] def art18p1Item5Model : LegalModel (List PublicationReviewNormClause) :=
   (health.reading.source.atPosition 18 "1.5"
@@ -858,7 +863,7 @@ example :
     [.art18p1Item5Endorsement]
 
 @[legal_model] def art18p1Item5Mapping : LegalModel.EnumerationMapping art18p1Item5Model :=
-  art18p1Item5Model.mapSingle "（五）利用广告代言人作推荐、证明；"
+  art18p1Item5Model.mapSingleExplicit "（五）利用广告代言人作推荐、证明；" [.art18p1Item5Endorsement]
 
 @[legal_model] def art18p1Item6Model : LegalModel (List PublicationReviewNormClause) :=
   (health.reading.source.atPosition 18 "1.6"
@@ -868,7 +873,7 @@ example :
     [.art18p1Item6OtherStatutory]
 
 @[legal_model] def art18p1Item6Mapping : LegalModel.EnumerationMapping art18p1Item6Model :=
-  art18p1Item6Model.mapSingle "（六）法律、行政法规规定禁止的其他内容。"
+  art18p1Item6Model.mapSingleExplicit "（六）法律、行政法规规定禁止的其他内容。" [.art18p1Item6OtherStatutory]
 
 @[legal_model] def art18p2Model : LegalModel (List PublicationReviewNormClause) :=
   healthBarrier.reading.source.literalModel
@@ -877,7 +882,7 @@ example :
     [.art18p2HealthFoodWarning]
 
 @[legal_model] def art18p2Mapping : LegalModel.EnumerationMapping art18p2Model :=
-  art18p2Model.mapSingle "保健食品广告应当显著标明“本品不能代替药物”"
+  art18p2Model.mapSingleExplicit "保健食品广告应当显著标明“本品不能代替药物”" [.art18p2HealthFoodWarning]
 
 @[norm_projection] def art18p2Projection : LegalModel.EnumerationProjection art18p2Model :=
   art18p2Mapping.statement .duty "保健食品广告"
@@ -892,7 +897,8 @@ example :
     [.art22p1TobaccoChannelsAndMinors]
 
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Model :=
-  art22p1Model.mapSingle "禁止在大众传播媒介或者公共场所、公共交通工具、户外发布烟草广告。禁止向未成年人发送任何形式的烟草广告"
+  art22p1Model.mapSingleExplicit "禁止在大众传播媒介或者公共场所、公共交通工具、户外发布烟草广告。禁止向未成年人发送任何形式的烟草广告"
+  [.art22p1TobaccoChannelsAndMinors]
 
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Model :=
   art22p1Mapping.statement .prohibition "任何单位或个人"
@@ -909,7 +915,7 @@ example :
     [.art22p2DisguisedTobaccoPromotion]
 
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Model :=
-  art22p2Model.mapSingle "禁止利用其他商品或者服务的广告、公益广告，宣传烟草制品名称、商标、包装、装潢以及类似内容"
+  art22p2Model.mapSingleExplicit "禁止利用其他商品或者服务的广告、公益广告，宣传烟草制品名称、商标、包装、装潢以及类似内容" [.art22p2DisguisedTobaccoPromotion]
 
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Model :=
   art22p2Mapping.statement .prohibition "任何单位或个人"
@@ -925,7 +931,8 @@ example :
     [.art22p3TobaccoNoticeProhibition]
 
 @[legal_model] def art22p3Mapping : LegalModel.EnumerationMapping art22p3Model :=
-  art22p3Model.mapSingle "烟草制品生产者或者销售者发布的迁址、更名、招聘等启事中，不得含有烟草制品名称、商标、包装、装潢以及类似内容"
+  art22p3Model.mapSingleExplicit "烟草制品生产者或者销售者发布的迁址、更名、招聘等启事中，不得含有烟草制品名称、商标、包装、装潢以及类似内容"
+  [.art22p3TobaccoNoticeProhibition]
 
 @[norm_projection] def art22p3Projection : LegalModel.EnumerationProjection art22p3Model :=
   art22p3Mapping.statement .prohibition "烟草制品生产者或者销售者"
@@ -942,7 +949,7 @@ example :
     [.art28p1FalseAdDefinition]
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Model :=
-  art28p1Model.mapSingle "广告以虚假或者引人误解的内容欺骗、误导消费者的，构成虚假广告"
+  art28p1Model.mapSingleExplicit "广告以虚假或者引人误解的内容欺骗、误导消费者的，构成虚假广告" [.art28p1FalseAdDefinition]
 
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
   art28p1Mapping.statement .composition "广告"
@@ -957,7 +964,7 @@ example :
     [.art28p2IntroFalseAdList]
 
 @[legal_model] def art28p2IntroMapping : LegalModel.EnumerationMapping art28p2IntroModel :=
-  art28p2IntroModel.mapSingle "广告有下列情形之一的，为虚假广告："
+  art28p2IntroModel.mapSingleExplicit "广告有下列情形之一的，为虚假广告：" [.art28p2IntroFalseAdList]
 
 @[norm_projection] def art28p2IntroProjection : LegalModel.EnumerationProjection art28p2IntroModel :=
   art28p2IntroMapping.statement .composition "广告"
@@ -973,7 +980,7 @@ example :
     [.art28p2Item1Nonexistent]
 
 @[legal_model] def art28p2Item1Mapping : LegalModel.EnumerationMapping art28p2Item1Model :=
-  art28p2Item1Model.mapSingle "（一）商品或者服务不存在的；"
+  art28p2Item1Model.mapSingleExplicit "（一）商品或者服务不存在的；" [.art28p2Item1Nonexistent]
 
 @[norm_projection] def art28p2Item1Projection : LegalModel.EnumerationProjection art28p2Item1Model :=
   art28p2Item1Mapping.statement .composition "广告"
@@ -989,7 +996,8 @@ example :
     [.art28p2Item2MaterialMismatch]
 
 @[legal_model] def art28p2Item2Mapping : LegalModel.EnumerationMapping art28p2Item2Model :=
-  art28p2Item2Model.mapSingle "（二）商品的性能、功能、产地、用途、质量、规格、成分、价格、生产者、有效期限、销售状况、曾获荣誉等信息，或者服务的内容、提供者、形式、质量、价格、销售状况、曾获荣誉等信息，以及与商品或者服务有关的允诺等信息与实际情况不符，对购买行为有实质性影响的；"
+  art28p2Item2Model.mapSingleExplicit "（二）商品的性能、功能、产地、用途、质量、规格、成分、价格、生产者、有效期限、销售状况、曾获荣誉等信息，或者服务的内容、提供者、形式、质量、价格、销售状况、曾获荣誉等信息，以及与商品或者服务有关的允诺等信息与实际情况不符，对购买行为有实质性影响的；"
+  [.art28p2Item2MaterialMismatch]
 
 @[norm_projection] def art28p2Item2Projection : LegalModel.EnumerationProjection art28p2Item2Model :=
   art28p2Item2Mapping.statement .composition "广告"
@@ -1005,7 +1013,8 @@ example :
     [.art28p2Item3FabricatedProof]
 
 @[legal_model] def art28p2Item3Mapping : LegalModel.EnumerationMapping art28p2Item3Model :=
-  art28p2Item3Model.mapSingle "（三）使用虚构、伪造或者无法验证的科研成果、统计资料、调查结果、文摘、引用语等信息作证明材料的；"
+  art28p2Item3Model.mapSingleExplicit "（三）使用虚构、伪造或者无法验证的科研成果、统计资料、调查结果、文摘、引用语等信息作证明材料的；"
+  [.art28p2Item3FabricatedProof]
 
 @[norm_projection] def art28p2Item3Projection : LegalModel.EnumerationProjection art28p2Item3Model :=
   art28p2Item3Mapping.statement .composition "广告"
@@ -1021,7 +1030,7 @@ example :
     [.art28p2Item4FabricatedEffect]
 
 @[legal_model] def art28p2Item4Mapping : LegalModel.EnumerationMapping art28p2Item4Model :=
-  art28p2Item4Model.mapSingle "（四）虚构使用商品或者接受服务的效果的；"
+  art28p2Item4Model.mapSingleExplicit "（四）虚构使用商品或者接受服务的效果的；" [.art28p2Item4FabricatedEffect]
 
 @[norm_projection] def art28p2Item4Projection : LegalModel.EnumerationProjection art28p2Item4Model :=
   art28p2Item4Mapping.statement .composition "广告"
@@ -1037,7 +1046,7 @@ example :
     [.art28p2Item5ResidualDeception]
 
 @[legal_model] def art28p2Item5Mapping : LegalModel.EnumerationMapping art28p2Item5Model :=
-  art28p2Item5Model.mapSingle "（五）以虚假或者引人误解的内容欺骗、误导消费者的其他情形。"
+  art28p2Item5Model.mapSingleExplicit "（五）以虚假或者引人误解的内容欺骗、误导消费者的其他情形。" [.art28p2Item5ResidualDeception]
 
 @[norm_projection] def art28p2Item5Projection : LegalModel.EnumerationProjection art28p2Item5Model :=
   art28p2Item5Mapping.statement .composition "广告"
@@ -1053,7 +1062,7 @@ example :
     [.art34p1ManagementSystems]
 
 @[legal_model] def art34p1Mapping : LegalModel.EnumerationMapping art34p1Model :=
-  art34p1Model.mapSingle "广告经营者、广告发布者应当按照国家有关规定，建立、健全广告业务的承接登记、审核、档案管理制度"
+  art34p1Model.mapSingleExplicit "广告经营者、广告发布者应当按照国家有关规定，建立、健全广告业务的承接登记、审核、档案管理制度" [.art34p1ManagementSystems]
 
 @[norm_projection] def art34p1Projection : LegalModel.EnumerationProjection art34p1Model :=
   art34p1Mapping.statement .duty "广告经营者、广告发布者"
@@ -1070,7 +1079,7 @@ example :
     [.art34p2s1VerifyDocumentsAndContent]
 
 @[legal_model] def art34p2s1Mapping : LegalModel.EnumerationMapping art34p2s1Model :=
-  art34p2s1Model.mapSingle "广告经营者、广告发布者依据法律、行政法规查验有关证明文件，核对广告内容"
+  art34p2s1Model.mapSingleExplicit "广告经营者、广告发布者依据法律、行政法规查验有关证明文件，核对广告内容" [.art34p2s1VerifyDocumentsAndContent]
 
 @[norm_projection] def art34p2s1Projection : LegalModel.EnumerationProjection art34p2s1Model :=
   art34p2s1Mapping.statement .duty "广告经营者、广告发布者"
@@ -1086,7 +1095,7 @@ example :
     [.art34p2s2OperatorProhibition]
 
 @[legal_model] def art34p2s2Mapping : LegalModel.EnumerationMapping art34p2s2Model :=
-  art34p2s2Model.mapSingle "对内容不符或者证明文件不全的广告，广告经营者不得提供设计、制作、代理服务"
+  art34p2s2Model.mapSingleExplicit "对内容不符或者证明文件不全的广告，广告经营者不得提供设计、制作、代理服务" [.art34p2s2OperatorProhibition]
 
 @[norm_projection] def art34p2s2Projection : LegalModel.EnumerationProjection art34p2s2Model :=
   art34p2s2Mapping.statement .prohibition "广告经营者"
@@ -1103,7 +1112,7 @@ example :
     [.art34p2s3PublisherProhibition]
 
 @[legal_model] def art34p2s3Mapping : LegalModel.EnumerationMapping art34p2s3Model :=
-  art34p2s3Model.mapSingle "广告发布者不得发布"
+  art34p2s3Model.mapSingleExplicit "广告发布者不得发布" [.art34p2s3PublisherProhibition]
 
 @[norm_projection] def art34p2s3Projection : LegalModel.EnumerationProjection art34p2s3Model :=
   art34p2s3Mapping.statement .prohibition "广告发布者"
@@ -1120,7 +1129,7 @@ example :
     [.art38p1s1EndorserFactBasisDuty]
 
 @[legal_model] def art38p1s1Mapping : LegalModel.EnumerationMapping art38p1s1Model :=
-  art38p1s1Model.mapSingle "广告代言人在广告中对商品、服务作推荐、证明，应当依据事实，符合本法和有关法律、行政法规规定"
+  art38p1s1Model.mapSingleExplicit "广告代言人在广告中对商品、服务作推荐、证明，应当依据事实，符合本法和有关法律、行政法规规定" [.art38p1s1EndorserFactBasisDuty]
 
 @[norm_projection] def art38p1s1Projection : LegalModel.EnumerationProjection art38p1s1Model :=
   art38p1s1Mapping.statement .duty "广告代言人"
@@ -1137,7 +1146,7 @@ example :
     [.art38p1s2EndorserPriorUseProhibition]
 
 @[legal_model] def art38p1s2Mapping : LegalModel.EnumerationMapping art38p1s2Model :=
-  art38p1s2Model.mapSingle "并不得为其未使用过的商品或者未接受过的服务作推荐、证明"
+  art38p1s2Model.mapSingleExplicit "并不得为其未使用过的商品或者未接受过的服务作推荐、证明" [.art38p1s2EndorserPriorUseProhibition]
 
 @[norm_projection] def art38p1s2Projection : LegalModel.EnumerationProjection art38p1s2Model :=
   art38p1s2Mapping.statement .prohibition "广告代言人"
@@ -1152,7 +1161,7 @@ example :
     [.art38p2UnderTenEndorserProhibition]
 
 @[legal_model] def art38p2Mapping : LegalModel.EnumerationMapping art38p2Model :=
-  art38p2Model.mapSingle "不得利用不满十周岁的未成年人作为广告代言人"
+  art38p2Model.mapSingleExplicit "不得利用不满十周岁的未成年人作为广告代言人" [.art38p2UnderTenEndorserProhibition]
 
 @[norm_projection] def art38p2Projection : LegalModel.EnumerationProjection art38p2Model :=
   art38p2Mapping.statement .prohibition "任何单位或者个人"
@@ -1168,7 +1177,8 @@ example :
     [.art38p3ThreeYearPenaltyEndorserProhibition]
 
 @[legal_model] def art38p3Mapping : LegalModel.EnumerationMapping art38p3Model :=
-  art38p3Model.mapSingle "对在虚假广告中作推荐、证明受到行政处罚未满三年的自然人、法人或者其他组织，不得利用其作为广告代言人"
+  art38p3Model.mapSingleExplicit "对在虚假广告中作推荐、证明受到行政处罚未满三年的自然人、法人或者其他组织，不得利用其作为广告代言人"
+  [.art38p3ThreeYearPenaltyEndorserProhibition]
 
 @[norm_projection] def art38p3Projection : LegalModel.EnumerationProjection art38p3Model :=
   art38p3Mapping.statement .prohibition "任何单位或者个人"
@@ -1186,7 +1196,8 @@ example :
     [.art45p1HostStopUnlawfulAdDuty]
 
 @[legal_model] def art45p1Mapping : LegalModel.EnumerationMapping art45p1Model :=
-  art45p1Model.mapSingle "公共场所的管理者或者电信业务经营者、互联网信息服务提供者对其明知或者应知的利用其场所或者信息传输、发布平台发送、发布违法广告的，应当予以制止"
+  art45p1Model.mapSingleExplicit "公共场所的管理者或者电信业务经营者、互联网信息服务提供者对其明知或者应知的利用其场所或者信息传输、发布平台发送、发布违法广告的，应当予以制止"
+  [.art45p1HostStopUnlawfulAdDuty]
 
 @[norm_projection] def art45p1Projection : LegalModel.EnumerationProjection art45p1Model :=
   art45p1Mapping.statement .duty "公共场所的管理者或者电信业务经营者、互联网信息服务提供者"
@@ -1203,7 +1214,8 @@ example :
     [.art46p1s1PriorReviewProcedure]
 
 @[legal_model] def art46p1s1Mapping : LegalModel.EnumerationMapping art46p1s1Model :=
-  art46p1s1Model.mapSingle "发布医疗、药品、医疗器械、农药、兽药和保健食品广告，以及法律、行政法规规定应当进行审查的其他广告，应当在发布前由有关部门（以下称广告审查机关）对广告内容进行审查；"
+  art46p1s1Model.mapSingleExplicit "发布医疗、药品、医疗器械、农药、兽药和保健食品广告，以及法律、行政法规规定应当进行审查的其他广告，应当在发布前由有关部门（以下称广告审查机关）对广告内容进行审查；"
+  [.art46p1s1PriorReviewProcedure]
 
 @[norm_projection] def art46p1s1Projection : LegalModel.EnumerationProjection art46p1s1Model :=
   art46p1s1Mapping.statement .procedure "广告审查机关"
@@ -1221,7 +1233,7 @@ example :
     [.art46p1s2UnreviewedPublishProhibition]
 
 @[legal_model] def art46p1s2Mapping : LegalModel.EnumerationMapping art46p1s2Model :=
-  art46p1s2Model.mapSingle "未经审查，不得发布"
+  art46p1s2Model.mapSingleExplicit "未经审查，不得发布" [.art46p1s2UnreviewedPublishProhibition]
 
 @[norm_projection] def art46p1s2Projection : LegalModel.EnumerationProjection art46p1s2Model :=
   art46p1s2Mapping.statement .prohibition "任何单位或者个人"

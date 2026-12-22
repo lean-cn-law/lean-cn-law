@@ -448,7 +448,7 @@ example :
     [.art26p1s1DevelopAsAgreed]
 
 @[legal_model] def art26p1s1Mapping : LegalModel.EnumerationMapping art26p1s1Model :=
-  art26p1s1Model.mapSingle "以出让方式取得土地使用权进行房地产开发的，必须按照土地使用权出让合同约定的土地用途、动工开发期限开发土地"
+  art26p1s1Model.mapSingleExplicit "以出让方式取得土地使用权进行房地产开发的，必须按照土地使用权出让合同约定的土地用途、动工开发期限开发土地" [.art26p1s1DevelopAsAgreed]
 
 @[norm_projection] def art26p1s1Projection : LegalModel.EnumerationProjection art26p1s1Model :=
   art26p1s1Mapping.statement .duty "以出让方式取得土地使用权进行房地产开发的"
@@ -464,7 +464,8 @@ example :
     [.art26p1s2IdleFeeAuthority]
 
 @[legal_model] def art26p1s2Mapping : LegalModel.EnumerationMapping art26p1s2Model :=
-  art26p1s2Model.mapSingle "超过出让合同约定的动工开发日期满一年未动工开发的，可以征收相当于土地使用权出让金百分之二十以下的土地闲置费"
+  art26p1s2Model.mapSingleExplicit "超过出让合同约定的动工开发日期满一年未动工开发的，可以征收相当于土地使用权出让金百分之二十以下的土地闲置费"
+  [.art26p1s2IdleFeeAuthority]
 
 @[norm_projection] def art26p1s2Projection : LegalModel.EnumerationProjection art26p1s2Model :=
   art26p1s2Mapping.statement .authority "出让方（土地管理部门）"
@@ -484,7 +485,7 @@ example :
     [.art26p1s3FreeRecoveryAuthority]
 
 @[legal_model] def art26p1s3Mapping : LegalModel.EnumerationMapping art26p1s3Model :=
-  art26p1s3Model.mapSingle "满二年未动工开发的，可以无偿收回土地使用权"
+  art26p1s3Model.mapSingleExplicit "满二年未动工开发的，可以无偿收回土地使用权" [.art26p1s3FreeRecoveryAuthority]
 
 @[norm_projection] def art26p1s3Projection : LegalModel.EnumerationProjection art26p1s3Model :=
   art26p1s3Mapping.statement .authority "出让方（土地管理部门）"
@@ -502,7 +503,8 @@ example :
     [.art26p1s4ForceMajeureAndGovDelayProviso]
 
 @[legal_model] def art26p1s4Mapping : LegalModel.EnumerationMapping art26p1s4Model :=
-  art26p1s4Model.mapSingle "但是，因不可抗力或者政府、政府有关部门的行为或者动工开发必需的前期工作造成动工开发迟延的除外"
+  art26p1s4Model.mapSingleExplicit "但是，因不可抗力或者政府、政府有关部门的行为或者动工开发必需的前期工作造成动工开发迟延的除外"
+  [.art26p1s4ForceMajeureAndGovDelayProviso]
 
 @[legal_model] def art38p1IntroModel : LegalModel (List DevelopmentTransferNormClause) :=
   barRule.reading.source.literalModel
@@ -511,7 +513,7 @@ example :
     [.art38p1IntroTransferProhibition]
 
 @[legal_model] def art38p1IntroMapping : LegalModel.EnumerationMapping art38p1IntroModel :=
-  art38p1IntroModel.mapSingle "下列房地产，不得转让："
+  art38p1IntroModel.mapSingleExplicit "下列房地产，不得转让：" [.art38p1IntroTransferProhibition]
 
 @[norm_projection] def art38p1IntroProjection : LegalModel.EnumerationProjection art38p1IntroModel :=
   art38p1IntroMapping.statement .prohibition "任何单位或个人"
@@ -528,7 +530,7 @@ example :
     [.art38p1Item1UnmetArt39]
 
 @[legal_model] def art38p1Item1Mapping : LegalModel.EnumerationMapping art38p1Item1Model :=
-  art38p1Item1Model.mapSingle "（一）以出让方式取得土地使用权的，不符合本法第三十九条规定的条件的；"
+  art38p1Item1Model.mapSingleExplicit "（一）以出让方式取得土地使用权的，不符合本法第三十九条规定的条件的；" [.art38p1Item1UnmetArt39]
 
 @[legal_model] def art38p1Item2Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.2"
@@ -538,7 +540,7 @@ example :
     [.art38p1Item2SeizedOrRestricted]
 
 @[legal_model] def art38p1Item2Mapping : LegalModel.EnumerationMapping art38p1Item2Model :=
-  art38p1Item2Model.mapSingle "（二）司法机关和行政机关依法裁定、决定查封或者以其他形式限制房地产权利的；"
+  art38p1Item2Model.mapSingleExplicit "（二）司法机关和行政机关依法裁定、决定查封或者以其他形式限制房地产权利的；" [.art38p1Item2SeizedOrRestricted]
 
 @[legal_model] def art38p1Item3Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.3"
@@ -548,7 +550,7 @@ example :
     [.art38p1Item3LandRecovered]
 
 @[legal_model] def art38p1Item3Mapping : LegalModel.EnumerationMapping art38p1Item3Model :=
-  art38p1Item3Model.mapSingle "（三）依法收回土地使用权的；"
+  art38p1Item3Model.mapSingleExplicit "（三）依法收回土地使用权的；" [.art38p1Item3LandRecovered]
 
 @[legal_model] def art38p1Item4Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.4"
@@ -558,7 +560,7 @@ example :
     [.art38p1Item4CoOwnedNoConsent]
 
 @[legal_model] def art38p1Item4Mapping : LegalModel.EnumerationMapping art38p1Item4Model :=
-  art38p1Item4Model.mapSingle "（四）共有房地产，未经其他共有人书面同意的；"
+  art38p1Item4Model.mapSingleExplicit "（四）共有房地产，未经其他共有人书面同意的；" [.art38p1Item4CoOwnedNoConsent]
 
 @[legal_model] def art38p1Item5Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.5"
@@ -568,7 +570,7 @@ example :
     [.art38p1Item5TitleDispute]
 
 @[legal_model] def art38p1Item5Mapping : LegalModel.EnumerationMapping art38p1Item5Model :=
-  art38p1Item5Model.mapSingle "（五）权属有争议的；"
+  art38p1Item5Model.mapSingleExplicit "（五）权属有争议的；" [.art38p1Item5TitleDispute]
 
 @[legal_model] def art38p1Item6Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.6"
@@ -578,7 +580,7 @@ example :
     [.art38p1Item6UnregisteredTitle]
 
 @[legal_model] def art38p1Item6Mapping : LegalModel.EnumerationMapping art38p1Item6Model :=
-  art38p1Item6Model.mapSingle "（六）未依法登记领取权属证书的；"
+  art38p1Item6Model.mapSingleExplicit "（六）未依法登记领取权属证书的；" [.art38p1Item6UnregisteredTitle]
 
 @[legal_model] def art38p1Item7Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.7"
@@ -588,7 +590,7 @@ example :
     [.art38p1Item7OtherStatutoryProhibition]
 
 @[legal_model] def art38p1Item7Mapping : LegalModel.EnumerationMapping art38p1Item7Model :=
-  art38p1Item7Model.mapSingle "（七）法律、行政法规规定禁止转让的其他情形。"
+  art38p1Item7Model.mapSingleExplicit "（七）法律、行政法规规定禁止转让的其他情形。" [.art38p1Item7OtherStatutoryProhibition]
 
 @[legal_model] def art39p1IntroModel : LegalModel (List DevelopmentTransferNormClause) :=
   transferRule.reading.source.literalModel
@@ -597,7 +599,7 @@ example :
     [.art39p1IntroGrantedTransferConditions]
 
 @[legal_model] def art39p1IntroMapping : LegalModel.EnumerationMapping art39p1IntroModel :=
-  art39p1IntroModel.mapSingle "以出让方式取得土地使用权的，转让房地产时，应当符合下列条件："
+  art39p1IntroModel.mapSingleExplicit "以出让方式取得土地使用权的，转让房地产时，应当符合下列条件：" [.art39p1IntroGrantedTransferConditions]
 
 @[norm_projection] def art39p1IntroProjection : LegalModel.EnumerationProjection art39p1IntroModel :=
   art39p1IntroMapping.statement .duty "以出让方式取得土地使用权的房地产权利人"
@@ -616,7 +618,7 @@ example :
     [.art39p1Item1LandPremiumAndCertificate]
 
 @[legal_model] def art39p1Item1Mapping : LegalModel.EnumerationMapping art39p1Item1Model :=
-  art39p1Item1Model.mapSingle "（一）按照出让合同约定已经支付全部土地使用权出让金，并取得土地使用权证书；"
+  art39p1Item1Model.mapSingleExplicit "（一）按照出让合同约定已经支付全部土地使用权出让金，并取得土地使用权证书；" [.art39p1Item1LandPremiumAndCertificate]
 
 @[legal_model] def art39p1Item2Model : LegalModel (List DevelopmentTransferNormClause) :=
   projects.reading.source.literalModel
@@ -625,7 +627,8 @@ example :
     [.art39p1Item2InvestmentAndTractConditions]
 
 @[legal_model] def art39p1Item2Mapping : LegalModel.EnumerationMapping art39p1Item2Model :=
-  art39p1Item2Model.mapSingle "（二）按照出让合同约定进行投资开发，属于房屋建设工程的，完成开发投资总额的百分之二十五以上，属于成片开发土地的，形成工业用地或者其他建设用地条件。"
+  art39p1Item2Model.mapSingleExplicit "（二）按照出让合同约定进行投资开发，属于房屋建设工程的，完成开发投资总额的百分之二十五以上，属于成片开发土地的，形成工业用地或者其他建设用地条件。"
+  [.art39p1Item2InvestmentAndTractConditions]
 
 @[legal_model] def art39p2Model : LegalModel (List DevelopmentTransferNormClause) :=
   builtPaper.reading.source.literalModel
@@ -634,7 +637,7 @@ example :
     [.art39p2BuiltHouseOwnershipCertificate]
 
 @[legal_model] def art39p2Mapping : LegalModel.EnumerationMapping art39p2Model :=
-  art39p2Model.mapSingle "转让房地产时房屋已经建成的，还应当持有房屋所有权证书"
+  art39p2Model.mapSingleExplicit "转让房地产时房屋已经建成的，还应当持有房屋所有权证书" [.art39p2BuiltHouseOwnershipCertificate]
 
 @[norm_projection] def art39p2Projection : LegalModel.EnumerationProjection art39p2Model :=
   art39p2Mapping.statement .duty "转让房地产的房地产权利人"
@@ -652,7 +655,8 @@ example :
     [.art40p1s1AllocatedTransferApprovalDuty]
 
 @[legal_model] def art40p1s1Mapping : LegalModel.EnumerationMapping art40p1s1Model :=
-  art40p1s1Model.mapSingle "以划拨方式取得土地使用权的，转让房地产时，应当按照国务院规定，报有批准权的人民政府审批"
+  art40p1s1Model.mapSingleExplicit "以划拨方式取得土地使用权的，转让房地产时，应当按照国务院规定，报有批准权的人民政府审批"
+  [.art40p1s1AllocatedTransferApprovalDuty]
 
 @[norm_projection] def art40p1s1Projection : LegalModel.EnumerationProjection art40p1s1Model :=
   art40p1s1Mapping.statement .duty "以划拨方式取得土地使用权的转让方"
@@ -670,7 +674,8 @@ example :
     [.art40p1s2TransfereeGrantProcedureDuty]
 
 @[legal_model] def art40p1s2Mapping : LegalModel.EnumerationMapping art40p1s2Model :=
-  art40p1s2Model.mapSingle "有批准权的人民政府准予转让的，应当由受让方办理土地使用权出让手续，并依照国家有关规定缴纳土地使用权出让金"
+  art40p1s2Model.mapSingleExplicit "有批准权的人民政府准予转让的，应当由受让方办理土地使用权出让手续，并依照国家有关规定缴纳土地使用权出让金"
+  [.art40p1s2TransfereeGrantProcedureDuty]
 
 @[norm_projection] def art40p1s2Projection : LegalModel.EnumerationProjection art40p1s2Model :=
   art40p1s2Mapping.statement .duty "受让方"
@@ -688,7 +693,8 @@ example :
     [.art40p2LeadAllocatedWaiverPremise]
 
 @[legal_model] def art40p2LeadMapping : LegalModel.EnumerationMapping art40p2LeadModel :=
-  art40p2LeadModel.mapSingle "以划拨方式取得土地使用权的，转让房地产报批时，有批准权的人民政府按照国务院规定决定可以不办理土地使用权出让手续的"
+  art40p2LeadModel.mapSingleExplicit "以划拨方式取得土地使用权的，转让房地产报批时，有批准权的人民政府按照国务院规定决定可以不办理土地使用权出让手续的"
+  [.art40p2LeadAllocatedWaiverPremise]
 
 @[legal_model] def art40p2Model : LegalModel (List DevelopmentTransferNormClause) :=
   (allocationRule.reading.source.atPosition 40 "2"
@@ -698,7 +704,7 @@ example :
     [.art40p2TransferorLandProceedsDuty]
 
 @[legal_model] def art40p2Mapping : LegalModel.EnumerationMapping art40p2Model :=
-  art40p2Model.mapSingle "转让方应当按照国务院规定将转让房地产所获收益中的土地收益上缴国家或者作其他处理"
+  art40p2Model.mapSingleExplicit "转让方应当按照国务院规定将转让房地产所获收益中的土地收益上缴国家或者作其他处理" [.art40p2TransferorLandProceedsDuty]
 
 @[norm_projection] def art40p2Projection : LegalModel.EnumerationProjection art40p2Model :=
   art40p2Mapping.statement .duty "转让方"
@@ -715,7 +721,7 @@ example :
     [.art41p1WrittenTransferContractDuty]
 
 @[legal_model] def art41p1Mapping : LegalModel.EnumerationMapping art41p1Model :=
-  art41p1Model.mapSingle "房地产转让，应当签订书面转让合同，合同中应当载明土地使用权取得的方式"
+  art41p1Model.mapSingleExplicit "房地产转让，应当签订书面转让合同，合同中应当载明土地使用权取得的方式" [.art41p1WrittenTransferContractDuty]
 
 @[norm_projection] def art41p1Projection : LegalModel.EnumerationProjection art41p1Model :=
   art41p1Mapping.statement .duty "房地产转让当事人"
@@ -732,7 +738,8 @@ example :
     [.art51p1AllocatedMortgageAuctionPriority]
 
 @[legal_model] def art51p1Mapping : LegalModel.EnumerationMapping art51p1Model :=
-  art51p1Model.mapSingle "设定房地产抵押权的土地使用权是以划拨方式取得的，依法拍卖该房地产后，应当从拍卖所得的价款中缴纳相当于应缴纳的土地使用权出让金的款额后，抵押权人方可优先受偿"
+  art51p1Model.mapSingleExplicit "设定房地产抵押权的土地使用权是以划拨方式取得的，依法拍卖该房地产后，应当从拍卖所得的价款中缴纳相当于应缴纳的土地使用权出让金的款额后，抵押权人方可优先受偿"
+  [.art51p1AllocatedMortgageAuctionPriority]
 
 @[norm_projection] def art51p1Projection : LegalModel.EnumerationProjection art51p1Model :=
   art51p1Mapping.statement .procedure "抵押权人"
@@ -751,7 +758,7 @@ example :
     [.art52p1s1NewHouseExcludedFromMortgage]
 
 @[legal_model] def art52p1s1Mapping : LegalModel.EnumerationMapping art52p1s1Model :=
-  art52p1s1Model.mapSingle "房地产抵押合同签订后，土地上新增的房屋不属于抵押财产"
+  art52p1s1Model.mapSingleExplicit "房地产抵押合同签订后，土地上新增的房屋不属于抵押财产" [.art52p1s1NewHouseExcludedFromMortgage]
 
 @[legal_model] def art52p1s2Model : LegalModel (List DevelopmentTransferNormClause) :=
   (additionsRule.reading.source.atPosition 52 "1"
@@ -761,7 +768,7 @@ example :
     [.art52p1s2JointAuctionPermission]
 
 @[legal_model] def art52p1s2Mapping : LegalModel.EnumerationMapping art52p1s2Model :=
-  art52p1s2Model.mapSingle "需要拍卖该抵押的房地产时，可以依法将土地上新增的房屋与抵押财产一同拍卖"
+  art52p1s2Model.mapSingleExplicit "需要拍卖该抵押的房地产时，可以依法将土地上新增的房屋与抵押财产一同拍卖" [.art52p1s2JointAuctionPermission]
 
 @[norm_projection] def art52p1s2Projection : LegalModel.EnumerationProjection art52p1s2Model :=
   art52p1s2Mapping.statement .permission "抵押权人"
@@ -779,7 +786,7 @@ example :
     [.art52p1s3NoPriorityOnNewHouseProceeds]
 
 @[legal_model] def art52p1s3Mapping : LegalModel.EnumerationMapping art52p1s3Model :=
-  art52p1s3Model.mapSingle "但对拍卖新增房屋所得，抵押权人无权优先受偿"
+  art52p1s3Model.mapSingleExplicit "但对拍卖新增房屋所得，抵押权人无权优先受偿" [.art52p1s3NoPriorityOnNewHouseProceeds]
 
 @[norm_projection] def art52p1s3Projection : LegalModel.EnumerationProjection art52p1s3Model :=
   art52p1s3Mapping.statement .prohibition "抵押权人"
@@ -796,7 +803,7 @@ example :
     [.art62p1MortgageRegistrationDuty]
 
 @[legal_model] def art62p1Mapping : LegalModel.EnumerationMapping art62p1Model :=
-  art62p1Model.mapSingle "房地产抵押时，应当向县级以上地方人民政府规定的部门办理抵押登记"
+  art62p1Model.mapSingleExplicit "房地产抵押时，应当向县级以上地方人民政府规定的部门办理抵押登记" [.art62p1MortgageRegistrationDuty]
 
 @[norm_projection] def art62p1Projection : LegalModel.EnumerationProjection art62p1Model :=
   art62p1Mapping.statement .duty "房地产抵押当事人"
@@ -813,7 +820,7 @@ example :
     [.art62p2DisposalTransferRegistrationDuty]
 
 @[legal_model] def art62p2Mapping : LegalModel.EnumerationMapping art62p2Model :=
-  art62p2Model.mapSingle "因处分抵押房地产而取得土地使用权和房屋所有权的，应当依照本章规定办理过户登记"
+  art62p2Model.mapSingleExplicit "因处分抵押房地产而取得土地使用权和房屋所有权的，应当依照本章规定办理过户登记" [.art62p2DisposalTransferRegistrationDuty]
 
 @[norm_projection] def art62p2Projection : LegalModel.EnumerationProjection art62p2Model :=
   art62p2Mapping.statement .duty "因处分抵押房地产而取得土地使用权和房屋所有权的权利人"

@@ -445,7 +445,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art51p1JointInquiryProposalRight]
 
 @[legal_model] def art51p1Mapping : LegalModel.EnumerationMapping art51p1Model :=
-  art51p1Model.mapSingle "全国人民代表大会常务委员会组成人员十人以上联名，省、自治区、直辖市、自治州、设区的市人民代表大会常务委员会组成人员五人以上联名，县级人民代表大会常务委员会组成人员三人以上联名，可以向常务委员会书面提出对本级人民政府及其部门和监察委员会、人民法院、人民检察院的质询案"
+  art51p1Model.mapSingleExplicit "全国人民代表大会常务委员会组成人员十人以上联名，省、自治区、直辖市、自治州、设区的市人民代表大会常务委员会组成人员五人以上联名，县级人民代表大会常务委员会组成人员三人以上联名，可以向常务委员会书面提出对本级人民政府及其部门和监察委员会、人民法院、人民检察院的质询案"
+  [.art51p1JointInquiryProposalRight]
 
 @[norm_projection] def art51p1Projection : LegalModel.EnumerationProjection art51p1Model :=
   art51p1Mapping.statement .right
@@ -463,7 +464,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art51p2InquiryContentDuty]
 
 @[legal_model] def art51p2Mapping : LegalModel.EnumerationMapping art51p2Model :=
-  art51p2Model.mapSingle "质询案应当写明质询对象、质询的问题和内容"
+  art51p2Model.mapSingleExplicit "质询案应当写明质询对象、质询的问题和内容" [.art51p2InquiryContentDuty]
 
 @[norm_projection] def art51p2Projection : LegalModel.EnumerationProjection art51p2Model :=
   art51p2Mapping.statement .duty "提出质询案的人员"
@@ -479,7 +480,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art52p1ReferInquiryForReplyAuthority]
 
 @[legal_model] def art52p1Mapping : LegalModel.EnumerationMapping art52p1Model :=
-  art52p1Model.mapSingle "质询案由委员长会议或者主任会议决定交由受质询的机关答复"
+  art52p1Model.mapSingleExplicit "质询案由委员长会议或者主任会议决定交由受质询的机关答复" [.art52p1ReferInquiryForReplyAuthority]
 
 @[norm_projection] def art52p1Projection : LegalModel.EnumerationProjection art52p1Model :=
   art52p1Mapping.statement .authority "委员长会议或者主任会议"
@@ -494,7 +495,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art52p2s1DecideReplyModeAuthority]
 
 @[legal_model] def art52p2s1Mapping : LegalModel.EnumerationMapping art52p2s1Model :=
-  art52p2s1Model.mapSingle "委员长会议或者主任会议可以决定由受质询机关在常务委员会会议上或者有关专门委员会会议上口头答复，或者由受质询机关书面答复"
+  art52p2s1Model.mapSingleExplicit "委员长会议或者主任会议可以决定由受质询机关在常务委员会会议上或者有关专门委员会会议上口头答复，或者由受质询机关书面答复"
+  [.art52p2s1DecideReplyModeAuthority]
 
 @[norm_projection] def art52p2s1Projection : LegalModel.EnumerationProjection art52p2s1Model :=
   art52p2s1Mapping.statement .authority "委员长会议或者主任会议"
@@ -509,7 +511,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art52p2s2ProposerAttendSpecialCommitteeRight]
 
 @[legal_model] def art52p2s2Mapping : LegalModel.EnumerationMapping art52p2s2Model :=
-  art52p2s2Model.mapSingle "在专门委员会会议上答复的，提质询案的常务委员会组成人员有权列席会议，发表意见"
+  art52p2s2Model.mapSingleExplicit "在专门委员会会议上答复的，提质询案的常务委员会组成人员有权列席会议，发表意见"
+  [.art52p2s2ProposerAttendSpecialCommitteeRight]
 
 @[norm_projection] def art52p2s2Projection : LegalModel.EnumerationProjection art52p2s2Model :=
   art52p2s2Mapping.statement .right "提质询案的常务委员会组成人员"
@@ -526,7 +529,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art52p2s3DistributeReplyReportAuthority]
 
 @[legal_model] def art52p2s3Mapping : LegalModel.EnumerationMapping art52p2s3Model :=
-  art52p2s3Model.mapSingle "委员长会议或者主任会议认为必要时，可以将答复质询案的情况报告印发常务委员会会议"
+  art52p2s3Model.mapSingleExplicit "委员长会议或者主任会议认为必要时，可以将答复质询案的情况报告印发常务委员会会议"
+  [.art52p2s3DistributeReplyReportAuthority]
 
 @[norm_projection] def art52p2s3Projection : LegalModel.EnumerationProjection art52p2s3Model :=
   art52p2s3Mapping.statement .authority "委员长会议或者主任会议"
@@ -542,7 +546,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art53p1MajorityRequestFurtherReplyRight]
 
 @[legal_model] def art53p1Mapping : LegalModel.EnumerationMapping art53p1Model :=
-  art53p1Model.mapSingle "提质询案的常务委员会组成人员的过半数对受质询机关的答复不满意的，可以提出要求，经委员长会议或者主任会议决定，由受质询机关再作答复"
+  art53p1Model.mapSingleExplicit "提质询案的常务委员会组成人员的过半数对受质询机关的答复不满意的，可以提出要求，经委员长会议或者主任会议决定，由受质询机关再作答复"
+  [.art53p1MajorityRequestFurtherReplyRight]
 
 @[norm_projection] def art53p1Projection : LegalModel.EnumerationProjection art53p1Model :=
   art53p1Mapping.statement .right "提质询案的常务委员会组成人员的过半数"
@@ -560,7 +565,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art54p1s1OralReplyHeadAttendanceDuty]
 
 @[legal_model] def art54p1s1Mapping : LegalModel.EnumerationMapping art54p1s1Model :=
-  art54p1s1Model.mapSingle "质询案以口头答复的，由受质询机关的负责人到会答复"
+  art54p1s1Model.mapSingleExplicit "质询案以口头答复的，由受质询机关的负责人到会答复" [.art54p1s1OralReplyHeadAttendanceDuty]
 
 @[norm_projection] def art54p1s1Projection : LegalModel.EnumerationProjection art54p1s1Model :=
   art54p1s1Mapping.statement .duty "受质询机关的负责人"
@@ -577,7 +582,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art54p1s2WrittenReplyHeadSignatureDuty]
 
 @[legal_model] def art54p1s2Mapping : LegalModel.EnumerationMapping art54p1s2Model :=
-  art54p1s2Model.mapSingle "质询案以书面答复的，由受质询机关的负责人签署"
+  art54p1s2Model.mapSingleExplicit "质询案以书面答复的，由受质询机关的负责人签署" [.art54p1s2WrittenReplyHeadSignatureDuty]
 
 @[norm_projection] def art54p1s2Projection : LegalModel.EnumerationProjection art54p1s2Model :=
   art54p1s2Mapping.statement .duty "受质询机关的负责人"
@@ -594,7 +599,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art56p1ChairMeetingProposeInvestigationAuthority]
 
 @[legal_model] def art56p1Mapping : LegalModel.EnumerationMapping art56p1Model :=
-  art56p1Model.mapSingle "委员长会议或者主任会议可以向本级人民代表大会常务委员会提议组织关于特定问题的调查委员会，提请常务委员会审议"
+  art56p1Model.mapSingleExplicit "委员长会议或者主任会议可以向本级人民代表大会常务委员会提议组织关于特定问题的调查委员会，提请常务委员会审议"
+  [.art56p1ChairMeetingProposeInvestigationAuthority]
 
 @[norm_projection] def art56p1Projection : LegalModel.EnumerationProjection art56p1Model :=
   art56p1Mapping.statement .authority "委员长会议或者主任会议"
@@ -609,7 +615,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art56p2OneFifthMembersProposeInvestigationRight]
 
 @[legal_model] def art56p2Mapping : LegalModel.EnumerationMapping art56p2Model :=
-  art56p2Model.mapSingle "五分之一以上常务委员会组成人员书面联名，可以向本级人民代表大会常务委员会提议组织关于特定问题的调查委员会，由委员长会议或者主任会议决定提请常务委员会审议，或者先交有关的专门委员会审议、提出报告，再决定提请常务委员会审议"
+  art56p2Model.mapSingleExplicit "五分之一以上常务委员会组成人员书面联名，可以向本级人民代表大会常务委员会提议组织关于特定问题的调查委员会，由委员长会议或者主任会议决定提请常务委员会审议，或者先交有关的专门委员会审议、提出报告，再决定提请常务委员会审议"
+  [.art56p2OneFifthMembersProposeInvestigationRight]
 
 @[norm_projection] def art56p2Projection : LegalModel.EnumerationProjection art56p2Model :=
   art56p2Mapping.statement .right "五分之一以上常务委员会组成人员"
@@ -626,7 +633,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art57p1s1InvestigationCommitteeCompositionProcedure]
 
 @[legal_model] def art57p1s1Mapping : LegalModel.EnumerationMapping art57p1s1Model :=
-  art57p1s1Model.mapSingle "调查委员会由主任委员、副主任委员和委员组成，由委员长会议或者主任会议在本级人民代表大会常务委员会组成人员和本级人民代表大会代表中提名，提请常务委员会审议通过"
+  art57p1s1Model.mapSingleExplicit "调查委员会由主任委员、副主任委员和委员组成，由委员长会议或者主任会议在本级人民代表大会常务委员会组成人员和本级人民代表大会代表中提名，提请常务委员会审议通过"
+  [.art57p1s1InvestigationCommitteeCompositionProcedure]
 
 @[norm_projection] def art57p1s1Projection : LegalModel.EnumerationProjection art57p1s1Model :=
   art57p1s1Mapping.statement .procedure "委员长会议或者主任会议"
@@ -642,7 +650,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art57p1s2EngageExpertsPermission]
 
 @[legal_model] def art57p1s2Mapping : LegalModel.EnumerationMapping art57p1s2Model :=
-  art57p1s2Model.mapSingle "调查委员会可以聘请有关专家参加调查工作"
+  art57p1s2Model.mapSingleExplicit "调查委员会可以聘请有关专家参加调查工作" [.art57p1s2EngageExpertsPermission]
 
 @[norm_projection] def art57p1s2Projection : LegalModel.EnumerationProjection art57p1s2Model :=
   art57p1s2Mapping.statement .permission "调查委员会"
@@ -657,7 +665,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art57p2InterestedPersonsRecusalProhibition]
 
 @[legal_model] def art57p2Mapping : LegalModel.EnumerationMapping art57p2Model :=
-  art57p2Model.mapSingle "与调查的问题有利害关系的常务委员会组成人员和其他人员不得参加调查委员会"
+  art57p2Model.mapSingleExplicit "与调查的问题有利害关系的常务委员会组成人员和其他人员不得参加调查委员会" [.art57p2InterestedPersonsRecusalProhibition]
 
 @[norm_projection] def art57p2Projection : LegalModel.EnumerationProjection art57p2Model :=
   art57p2Mapping.statement .prohibition "与调查的问题有利害关系的常务委员会组成人员和其他人员"
@@ -673,7 +681,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art59p1s1SubmitInvestigationReportDuty]
 
 @[legal_model] def art59p1s1Mapping : LegalModel.EnumerationMapping art59p1s1Model :=
-  art59p1s1Model.mapSingle "调查委员会应当向产生它的常务委员会提出调查报告"
+  art59p1s1Model.mapSingleExplicit "调查委员会应当向产生它的常务委员会提出调查报告" [.art59p1s1SubmitInvestigationReportDuty]
 
 @[norm_projection] def art59p1s1Projection : LegalModel.EnumerationProjection art59p1s1Model :=
   art59p1s1Mapping.statement .duty "调查委员会"
@@ -689,7 +697,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art59p1s2MakeResolutionOnReportAuthority]
 
 @[legal_model] def art59p1s2Mapping : LegalModel.EnumerationMapping art59p1s2Model :=
-  art59p1s2Model.mapSingle "常务委员会根据报告，可以作出相应的决议、决定"
+  art59p1s2Model.mapSingleExplicit "常务委员会根据报告，可以作出相应的决议、决定" [.art59p1s2MakeResolutionOnReportAuthority]
 
 @[norm_projection] def art59p1s2Projection : LegalModel.EnumerationProjection art59p1s2Model :=
   art59p1s2Mapping.statement .authority "常务委员会"
@@ -706,7 +714,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art61p1OrgansProposeRemovalAuthority]
 
 @[legal_model] def art61p1Mapping : LegalModel.EnumerationMapping art61p1Model :=
-  art61p1Model.mapSingle "县级以上地方各级人民政府、监察委员会、人民法院和人民检察院，可以向本级人民代表大会常务委员会提出对本法第六十条所列国家机关工作人员的撤职案"
+  art61p1Model.mapSingleExplicit "县级以上地方各级人民政府、监察委员会、人民法院和人民检察院，可以向本级人民代表大会常务委员会提出对本法第六十条所列国家机关工作人员的撤职案"
+  [.art61p1OrgansProposeRemovalAuthority]
 
 @[norm_projection] def art61p1Projection : LegalModel.EnumerationProjection art61p1Model :=
   art61p1Mapping.statement .authority "县级以上地方各级人民政府、监察委员会、人民法院和人民检察院"
@@ -722,7 +731,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art61p2DirectorMeetingProposeRemovalAuthority]
 
 @[legal_model] def art61p2Mapping : LegalModel.EnumerationMapping art61p2Model :=
-  art61p2Model.mapSingle "县级以上地方各级人民代表大会常务委员会主任会议，可以向常务委员会提出对本法第六十条所列国家机关工作人员的撤职案"
+  art61p2Model.mapSingleExplicit "县级以上地方各级人民代表大会常务委员会主任会议，可以向常务委员会提出对本法第六十条所列国家机关工作人员的撤职案"
+  [.art61p2DirectorMeetingProposeRemovalAuthority]
 
 @[norm_projection] def art61p2Projection : LegalModel.EnumerationProjection art61p2Model :=
   art61p2Mapping.statement .authority "县级以上地方各级人民代表大会常务委员会主任会议"
@@ -737,7 +747,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art61p3OneFifthMembersProposeRemovalAuthority]
 
 @[legal_model] def art61p3Mapping : LegalModel.EnumerationMapping art61p3Model :=
-  art61p3Model.mapSingle "县级以上地方各级人民代表大会常务委员会五分之一以上的组成人员书面联名，可以向常务委员会提出对本法第六十条所列国家机关工作人员的撤职案，由主任会议决定是否提请常务委员会会议审议；或者由主任会议提议，经全体会议决定，组织调查委员会，由以后的常务委员会会议根据调查委员会的报告审议决定"
+  art61p3Model.mapSingleExplicit "县级以上地方各级人民代表大会常务委员会五分之一以上的组成人员书面联名，可以向常务委员会提出对本法第六十条所列国家机关工作人员的撤职案，由主任会议决定是否提请常务委员会会议审议；或者由主任会议提议，经全体会议决定，组织调查委员会，由以后的常务委员会会议根据调查委员会的报告审议决定"
+  [.art61p3OneFifthMembersProposeRemovalAuthority]
 
 @[norm_projection] def art61p3Projection : LegalModel.EnumerationProjection art61p3Model :=
   art61p3Mapping.statement .authority "县级以上地方各级人民代表大会常务委员会五分之一以上的组成人员"
@@ -755,7 +766,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art62p1RemovalContentAndMaterialsDuty]
 
 @[legal_model] def art62p1Mapping : LegalModel.EnumerationMapping art62p1Model :=
-  art62p1Model.mapSingle "撤职案应当写明撤职的对象和理由，并提供有关的材料"
+  art62p1Model.mapSingleExplicit "撤职案应当写明撤职的对象和理由，并提供有关的材料" [.art62p1RemovalContentAndMaterialsDuty]
 
 @[norm_projection] def art62p1Projection : LegalModel.EnumerationProjection art62p1Model :=
   art62p1Mapping.statement .duty "撤职案提出人"
@@ -770,7 +781,8 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art62p2SubjectDefenseRight]
 
 @[legal_model] def art62p2Mapping : LegalModel.EnumerationMapping art62p2Model :=
-  art62p2Model.mapSingle "撤职案在提请表决前，被提出撤职的人员有权在常务委员会会议上提出申辩意见，或者书面提出申辩意见，由主任会议决定印发常务委员会会议"
+  art62p2Model.mapSingleExplicit "撤职案在提请表决前，被提出撤职的人员有权在常务委员会会议上提出申辩意见，或者书面提出申辩意见，由主任会议决定印发常务委员会会议"
+  [.art62p2SubjectDefenseRight]
 
 @[norm_projection] def art62p2Projection : LegalModel.EnumerationProjection art62p2Model :=
   art62p2Mapping.statement .right "被提出撤职的人员"
@@ -787,7 +799,7 @@ example : nationalRef.referent (.national,10) = some (.organization npcscOrgId) 
     [.art62p3SecretBallotMajorityProcedure]
 
 @[legal_model] def art62p3Mapping : LegalModel.EnumerationMapping art62p3Model :=
-  art62p3Model.mapSingle "撤职案的表决采用无记名投票的方式，由常务委员会全体组成人员的过半数通过"
+  art62p3Model.mapSingleExplicit "撤职案的表决采用无记名投票的方式，由常务委员会全体组成人员的过半数通过" [.art62p3SecretBallotMajorityProcedure]
 
 @[norm_projection] def art62p3Projection : LegalModel.EnumerationProjection art62p3Model :=
   art62p3Mapping.statement .procedure "常务委员会"

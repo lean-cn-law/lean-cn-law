@@ -261,7 +261,7 @@ example :
     [.art45p1IntroPresaleConditions]
 
 @[legal_model] def art45p1IntroMapping : LegalModel.EnumerationMapping art45p1IntroModel :=
-  art45p1IntroModel.mapSingle "商品房预售，应当符合下列条件："
+  art45p1IntroModel.mapSingleExplicit "商品房预售，应当符合下列条件：" [.art45p1IntroPresaleConditions]
 
 @[norm_projection] def art45p1IntroProjection : LegalModel.EnumerationProjection art45p1IntroModel :=
   art45p1IntroMapping.statement .duty "商品房预售人"
@@ -281,7 +281,7 @@ example :
     [.art45p1Item1LandPremiumAndCertificate]
 
 @[legal_model] def art45p1Item1Mapping : LegalModel.EnumerationMapping art45p1Item1Model :=
-  art45p1Item1Model.mapSingle "（一）已交付全部土地使用权出让金，取得土地使用权证书；"
+  art45p1Item1Model.mapSingleExplicit "（一）已交付全部土地使用权出让金，取得土地使用权证书；" [.art45p1Item1LandPremiumAndCertificate]
 
 @[legal_model] def art45p1Item2Model : LegalModel (List PresaleNormClause) :=
   (conditionsText.atPosition 45 "1.2"
@@ -291,7 +291,7 @@ example :
     [.art45p1Item2PlanningPermit]
 
 @[legal_model] def art45p1Item2Mapping : LegalModel.EnumerationMapping art45p1Item2Model :=
-  art45p1Item2Model.mapSingle "（二）持有建设工程规划许可证；"
+  art45p1Item2Model.mapSingleExplicit "（二）持有建设工程规划许可证；" [.art45p1Item2PlanningPermit]
 
 @[legal_model] def art45p1Item3Model : LegalModel (List PresaleNormClause) :=
   (conditionsText.atPosition 45 "1.3"
@@ -301,7 +301,8 @@ example :
     [.art45p1Item3InvestmentAndSchedule]
 
 @[legal_model] def art45p1Item3Mapping : LegalModel.EnumerationMapping art45p1Item3Model :=
-  art45p1Item3Model.mapSingle "（三）按提供预售的商品房计算，投入开发建设的资金达到工程建设总投资的百分之二十五以上，并已经确定施工进度和竣工交付日期；"
+  art45p1Item3Model.mapSingleExplicit "（三）按提供预售的商品房计算，投入开发建设的资金达到工程建设总投资的百分之二十五以上，并已经确定施工进度和竣工交付日期；"
+  [.art45p1Item3InvestmentAndSchedule]
 
 @[legal_model] def art45p1Item4Model : LegalModel (List PresaleNormClause) :=
   (conditionsText.atPosition 45 "1.4"
@@ -311,7 +312,8 @@ example :
     [.art45p1Item4PresaleRegistrationAndPermit]
 
 @[legal_model] def art45p1Item4Mapping : LegalModel.EnumerationMapping art45p1Item4Model :=
-  art45p1Item4Model.mapSingle "（四）向县级以上人民政府房产管理部门办理预售登记，取得商品房预售许可证明。"
+  art45p1Item4Model.mapSingleExplicit "（四）向县级以上人民政府房产管理部门办理预售登记，取得商品房预售许可证明。"
+  [.art45p1Item4PresaleRegistrationAndPermit]
 
 @[legal_model] def art45p2Model : LegalModel (List PresaleNormClause) :=
   filingText.literalModel
@@ -320,7 +322,7 @@ example :
     [.art45p2ContractFilingDuty]
 
 @[legal_model] def art45p2Mapping : LegalModel.EnumerationMapping art45p2Model :=
-  art45p2Model.mapSingle "商品房预售人应当按照国家有关规定将预售合同报县级以上人民政府房产管理部门和土地管理部门登记备案"
+  art45p2Model.mapSingleExplicit "商品房预售人应当按照国家有关规定将预售合同报县级以上人民政府房产管理部门和土地管理部门登记备案" [.art45p2ContractFilingDuty]
 
 @[norm_projection] def art45p2Projection : LegalModel.EnumerationProjection art45p2Model :=
   art45p2Mapping.statement .duty "商品房预售人"
@@ -337,7 +339,7 @@ example :
     [.art45p3ProceedsConstructionUseDuty]
 
 @[legal_model] def art45p3Mapping : LegalModel.EnumerationMapping art45p3Model :=
-  art45p3Model.mapSingle "商品房预售所得款项，必须用于有关的工程建设"
+  art45p3Model.mapSingleExplicit "商品房预售所得款项，必须用于有关的工程建设" [.art45p3ProceedsConstructionUseDuty]
 
 @[norm_projection] def art45p3Projection : LegalModel.EnumerationProjection art45p3Model :=
   art45p3Mapping.statement .duty "商品房预售人"
@@ -354,7 +356,8 @@ example :
     [.art68p1UnlawfulPresalePenalty]
 
 @[legal_model] def art68p1Mapping : LegalModel.EnumerationMapping art68p1Model :=
-  art68p1Model.mapSingle "违反本法第四十五条第一款的规定预售商品房的，由县级以上人民政府房产管理部门责令停止预售活动，没收违法所得，可以并处罚款"
+  art68p1Model.mapSingleExplicit "违反本法第四十五条第一款的规定预售商品房的，由县级以上人民政府房产管理部门责令停止预售活动，没收违法所得，可以并处罚款"
+  [.art68p1UnlawfulPresalePenalty]
 
 @[norm_projection] def art68p1Projection : LegalModel.EnumerationProjection art68p1Model :=
   art68p1Mapping.statement .penalty "违反本法第四十五条第一款的规定预售商品房的单位或个人"

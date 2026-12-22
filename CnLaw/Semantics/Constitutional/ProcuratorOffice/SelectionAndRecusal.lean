@@ -632,7 +632,7 @@ example :
     [.art14p1InitialSelectionProcedure]
 
 @[legal_model] def art14p1Mapping : LegalModel.EnumerationMapping art14p1Model :=
-  art14p1Model.mapSingle "初任检察官采用考试、考核的办法，按照德才兼备的标准，从具备检察官条件的人员中择优提出人选"
+  art14p1Model.mapSingleExplicit "初任检察官采用考试、考核的办法，按照德才兼备的标准，从具备检察官条件的人员中择优提出人选" [.art14p1InitialSelectionProcedure]
 
 @[norm_projection] def art14p1Projection : LegalModel.EnumerationProjection art14p1Model :=
   art14p1Mapping.statement .procedure "初任检察官"
@@ -648,7 +648,7 @@ example :
     [.art14p2s1ChiefProcuratorQualification]
 
 @[legal_model] def art14p2s1Mapping : LegalModel.EnumerationMapping art14p2s1Model :=
-  art14p2s1Model.mapSingle "人民检察院的检察长应当具有法学专业知识和法律职业经历"
+  art14p2s1Model.mapSingleExplicit "人民检察院的检察长应当具有法学专业知识和法律职业经历" [.art14p2s1ChiefProcuratorQualification]
 
 @[norm_projection] def art14p2s1Projection : LegalModel.EnumerationProjection art14p2s1Model :=
   art14p2s1Mapping.statement .duty "人民检察院的检察长"
@@ -664,7 +664,7 @@ example :
     [.art14p2s2DeputyAndCommitteeSelection]
 
 @[legal_model] def art14p2s2Mapping : LegalModel.EnumerationMapping art14p2s2Model :=
-  art14p2s2Model.mapSingle "副检察长、检察委员会委员应当从检察官、法官或者其他具备检察官条件的人员中产生"
+  art14p2s2Model.mapSingleExplicit "副检察长、检察委员会委员应当从检察官、法官或者其他具备检察官条件的人员中产生" [.art14p2s2DeputyAndCommitteeSelection]
 
 @[norm_projection] def art14p2s2Projection : LegalModel.EnumerationProjection art14p2s2Model :=
   art14p2s2Mapping.statement .procedure "副检察长、检察委员会委员"
@@ -680,7 +680,8 @@ example :
     [.art15p1PublicSelectionPermission]
 
 @[legal_model] def art15p1Mapping : LegalModel.EnumerationMapping art15p1Model :=
-  art15p1Model.mapSingle "人民检察院可以根据检察工作需要，从律师或者法学教学、研究人员等从事法律职业的人员中公开选拔检察官"
+  art15p1Model.mapSingleExplicit "人民检察院可以根据检察工作需要，从律师或者法学教学、研究人员等从事法律职业的人员中公开选拔检察官"
+  [.art15p1PublicSelectionPermission]
 
 @[norm_projection] def art15p1Projection : LegalModel.EnumerationProjection art15p1Model :=
   art15p1Mapping.statement .permission "人民检察院"
@@ -697,7 +698,7 @@ example :
     [.art15p2LeadGeneralQualificationPremise]
 
 @[legal_model] def art15p2LeadMapping : LegalModel.EnumerationMapping art15p2LeadModel :=
-  art15p2LeadModel.mapSingle "除应当具备检察官任职条件外"
+  art15p2LeadModel.mapSingleExplicit "除应当具备检察官任职条件外" [.art15p2LeadGeneralQualificationPremise]
 
 @[legal_model] def art15p2s1Model : LegalModel (List SelectionAndRecusalNormClause) :=
   (fiveYears.reading.source.atPosition 15 "2"
@@ -707,7 +708,7 @@ example :
     [.art15p2s1LawyerSelectionDuty]
 
 @[legal_model] def art15p2s1Mapping : LegalModel.EnumerationMapping art15p2s1Model :=
-  art15p2s1Model.mapSingle "参加公开选拔的律师应当实际执业不少于五年，执业经验丰富，从业声誉良好"
+  art15p2s1Model.mapSingleExplicit "参加公开选拔的律师应当实际执业不少于五年，执业经验丰富，从业声誉良好" [.art15p2s1LawyerSelectionDuty]
 
 @[norm_projection] def art15p2s1Projection : LegalModel.EnumerationProjection art15p2s1Model :=
   art15p2s1Mapping.statement .duty "参加公开选拔的律师"
@@ -725,7 +726,8 @@ example :
     [.art15p2s2AcademicSelectionDuty]
 
 @[legal_model] def art15p2s2Mapping : LegalModel.EnumerationMapping art15p2s2Model :=
-  art15p2s2Model.mapSingle "参加公开选拔的法学教学、研究人员应当具有中级以上职称，从事教学、研究工作五年以上，有突出研究能力和相应研究成果"
+  art15p2s2Model.mapSingleExplicit "参加公开选拔的法学教学、研究人员应当具有中级以上职称，从事教学、研究工作五年以上，有突出研究能力和相应研究成果"
+  [.art15p2s2AcademicSelectionDuty]
 
 @[norm_projection] def art15p2s2Projection : LegalModel.EnumerationProjection art15p2s2Model :=
   art15p2s2Mapping.statement .duty "参加公开选拔的法学教学、研究人员"
@@ -743,7 +745,7 @@ example :
     [.art18p1AppointmentGeneralProcedure]
 
 @[legal_model] def art18p1Mapping : LegalModel.EnumerationMapping art18p1Model :=
-  art18p1Model.mapSingle "检察官的任免，依照宪法和法律规定的任免权限和程序办理"
+  art18p1Model.mapSingleExplicit "检察官的任免，依照宪法和法律规定的任免权限和程序办理" [.art18p1AppointmentGeneralProcedure]
 
 @[norm_projection] def art18p1Projection : LegalModel.EnumerationProjection art18p1Model :=
   art18p1Mapping.statement .procedure "检察官的任免"
@@ -759,7 +761,7 @@ example :
     [.art18p2s1SppChiefElection]
 
 @[legal_model] def art18p2s1Mapping : LegalModel.EnumerationMapping art18p2s1Model :=
-  art18p2s1Model.mapSingle "最高人民检察院检察长由全国人民代表大会选举和罢免"
+  art18p2s1Model.mapSingleExplicit "最高人民检察院检察长由全国人民代表大会选举和罢免" [.art18p2s1SppChiefElection]
 
 @[norm_projection] def art18p2s1Projection : LegalModel.EnumerationProjection art18p2s1Model :=
   art18p2s1Mapping.statement .procedure "最高人民检察院检察长"
@@ -775,7 +777,7 @@ example :
     [.art18p2s2SppMembersAppointment]
 
 @[legal_model] def art18p2s2Mapping : LegalModel.EnumerationMapping art18p2s2Model :=
-  art18p2s2Model.mapSingle "副检察长、检察委员会委员和检察员，由检察长提请全国人民代表大会常务委员会任免"
+  art18p2s2Model.mapSingleExplicit "副检察长、检察委员会委员和检察员，由检察长提请全国人民代表大会常务委员会任免" [.art18p2s2SppMembersAppointment]
 
 @[norm_projection] def art18p2s2Projection : LegalModel.EnumerationProjection art18p2s2Model :=
   art18p2s2Mapping.statement .procedure "最高人民检察院副检察长、检察委员会委员和检察员"
@@ -790,7 +792,7 @@ example :
     [.art18p3s1LocalChiefElection]
 
 @[legal_model] def art18p3s1Mapping : LegalModel.EnumerationMapping art18p3s1Model :=
-  art18p3s1Model.mapSingle "地方各级人民检察院检察长由本级人民代表大会选举和罢免"
+  art18p3s1Model.mapSingleExplicit "地方各级人民检察院检察长由本级人民代表大会选举和罢免" [.art18p3s1LocalChiefElection]
 
 @[norm_projection] def art18p3s1Projection : LegalModel.EnumerationProjection art18p3s1Model :=
   art18p3s1Mapping.statement .procedure "地方各级人民检察院检察长"
@@ -806,7 +808,7 @@ example :
     [.art18p3s2LocalMembersAppointment]
 
 @[legal_model] def art18p3s2Mapping : LegalModel.EnumerationMapping art18p3s2Model :=
-  art18p3s2Model.mapSingle "副检察长、检察委员会委员和检察员，由检察长提请本级人民代表大会常务委员会任免"
+  art18p3s2Model.mapSingleExplicit "副检察长、检察委员会委员和检察员，由检察长提请本级人民代表大会常务委员会任免" [.art18p3s2LocalMembersAppointment]
 
 @[norm_projection] def art18p3s2Projection : LegalModel.EnumerationProjection art18p3s2Model :=
   art18p3s2Mapping.statement .procedure "地方各级人民检察院副检察长、检察委员会委员和检察员"
@@ -821,7 +823,8 @@ example :
     [.art18p4LocalChiefApprovalProcedure]
 
 @[legal_model] def art18p4Mapping : LegalModel.EnumerationMapping art18p4Model :=
-  art18p4Model.mapSingle "地方各级人民检察院检察长的任免，须报上一级人民检察院检察长提请本级人民代表大会常务委员会批准"
+  art18p4Model.mapSingleExplicit "地方各级人民检察院检察长的任免，须报上一级人民检察院检察长提请本级人民代表大会常务委员会批准"
+  [.art18p4LocalChiefApprovalProcedure]
 
 @[norm_projection] def art18p4Projection : LegalModel.EnumerationProjection art18p4Model :=
   art18p4Mapping.statement .procedure "地方各级人民检察院检察长的任免"
@@ -837,7 +840,8 @@ example :
     [.art18p5BranchOfficeAppointment]
 
 @[legal_model] def art18p5Mapping : LegalModel.EnumerationMapping art18p5Model :=
-  art18p5Model.mapSingle "省、自治区、直辖市人民检察院分院检察长、副检察长、检察委员会委员和检察员，由省、自治区、直辖市人民检察院检察长提请本级人民代表大会常务委员会任免"
+  art18p5Model.mapSingleExplicit "省、自治区、直辖市人民检察院分院检察长、副检察长、检察委员会委员和检察员，由省、自治区、直辖市人民检察院检察长提请本级人民代表大会常务委员会任免"
+  [.art18p5BranchOfficeAppointment]
 
 @[norm_projection] def art18p5Projection : LegalModel.EnumerationProjection art18p5Model :=
   art18p5Mapping.statement .procedure "省、自治区、直辖市人民检察院分院检察长、副检察长、检察委员会委员和检察员"
@@ -853,7 +857,8 @@ example :
     [.art18p6DispatchedOfficeAppointment]
 
 @[legal_model] def art18p6Mapping : LegalModel.EnumerationMapping art18p6Model :=
-  art18p6Model.mapSingle "省级人民检察院和设区的市级人民检察院依法设立作为派出机构的人民检察院的检察长、副检察长、检察委员会委员和检察员，由派出的人民检察院检察长提请本级人民代表大会常务委员会任免"
+  art18p6Model.mapSingleExplicit "省级人民检察院和设区的市级人民检察院依法设立作为派出机构的人民检察院的检察长、副检察长、检察委员会委员和检察员，由派出的人民检察院检察长提请本级人民代表大会常务委员会任免"
+  [.art18p6DispatchedOfficeAppointment]
 
 @[norm_projection] def art18p6Projection : LegalModel.EnumerationProjection art18p6Model :=
   art18p6Mapping.statement .procedure
@@ -870,7 +875,8 @@ example :
     [.art18p7BingtuanAndSpecialOfficeAppointment]
 
 @[legal_model] def art18p7Mapping : LegalModel.EnumerationMapping art18p7Model :=
-  art18p7Model.mapSingle "新疆生产建设兵团各级人民检察院、专门人民检察院的检察长、副检察长、检察委员会委员和检察员，依照全国人民代表大会常务委员会的有关规定任免"
+  art18p7Model.mapSingleExplicit "新疆生产建设兵团各级人民检察院、专门人民检察院的检察长、副检察长、检察委员会委员和检察员，依照全国人民代表大会常务委员会的有关规定任免"
+  [.art18p7BingtuanAndSpecialOfficeAppointment]
 
 @[norm_projection] def art18p7Projection : LegalModel.EnumerationProjection art18p7Model :=
   art18p7Mapping.statement .procedure
@@ -886,7 +892,8 @@ example :
     [.art21p1SuperiorChiefNonApprovalAuthority]
 
 @[legal_model] def art21p1Mapping : LegalModel.EnumerationMapping art21p1Model :=
-  art21p1Model.mapSingle "对于不具备本法规定条件或者违反法定程序被选举为人民检察院检察长的，上一级人民检察院检察长有权提请本级人民代表大会常务委员会不批准"
+  art21p1Model.mapSingleExplicit "对于不具备本法规定条件或者违反法定程序被选举为人民检察院检察长的，上一级人民检察院检察长有权提请本级人民代表大会常务委员会不批准"
+  [.art21p1SuperiorChiefNonApprovalAuthority]
 
 @[norm_projection] def art21p1Projection : LegalModel.EnumerationProjection art21p1Model :=
   art21p1Mapping.statement .authority "上一级人民检察院检察长"
@@ -903,7 +910,7 @@ example :
     [.art22p1s1AppointingOrganRevocationDuty]
 
 @[legal_model] def art22p1s1Mapping : LegalModel.EnumerationMapping art22p1s1Model :=
-  art22p1s1Model.mapSingle "发现违反本法规定的条件任命检察官的，任命机关应当撤销该项任命"
+  art22p1s1Model.mapSingleExplicit "发现违反本法规定的条件任命检察官的，任命机关应当撤销该项任命" [.art22p1s1AppointingOrganRevocationDuty]
 
 @[norm_projection] def art22p1s1Projection : LegalModel.EnumerationProjection art22p1s1Model :=
   art22p1s1Mapping.statement .duty "任命机关"
@@ -920,7 +927,8 @@ example :
     [.art22p1s2SuperiorOrganDemandRevocationDuty]
 
 @[legal_model] def art22p1s2Mapping : LegalModel.EnumerationMapping art22p1s2Model :=
-  art22p1s2Model.mapSingle "上级人民检察院发现下级人民检察院检察官的任命违反本法规定的条件的，应当要求下级人民检察院依法提请任命机关撤销该项任命"
+  art22p1s2Model.mapSingleExplicit "上级人民检察院发现下级人民检察院检察官的任命违反本法规定的条件的，应当要求下级人民检察院依法提请任命机关撤销该项任命"
+  [.art22p1s2SuperiorOrganDemandRevocationDuty]
 
 @[norm_projection] def art22p1s2Projection : LegalModel.EnumerationProjection art22p1s2Model :=
   art22p1s2Mapping.statement .duty "上级人民检察院"
@@ -936,7 +944,8 @@ example :
     [.art24p1IntroKinIncompatibility]
 
 @[legal_model] def art24p1IntroMapping : LegalModel.EnumerationMapping art24p1IntroModel :=
-  art24p1IntroModel.mapSingle "检察官之间有夫妻关系、直系血亲关系、三代以内旁系血亲以及近姻亲关系的，不得同时担任下列职务："
+  art24p1IntroModel.mapSingleExplicit "检察官之间有夫妻关系、直系血亲关系、三代以内旁系血亲以及近姻亲关系的，不得同时担任下列职务："
+  [.art24p1IntroKinIncompatibility]
 
 @[norm_projection] def art24p1IntroProjection : LegalModel.EnumerationProjection art24p1IntroModel :=
   art24p1IntroMapping.statement .prohibition
@@ -954,7 +963,7 @@ example :
     [.art24p1Item1SameOfficeLeadersAndCommittee]
 
 @[legal_model] def art24p1Item1Mapping : LegalModel.EnumerationMapping art24p1Item1Model :=
-  art24p1Item1Model.mapSingle "（一）同一人民检察院的检察长、副检察长、检察委员会委员；"
+  art24p1Item1Model.mapSingleExplicit "（一）同一人民检察院的检察长、副检察长、检察委员会委员；" [.art24p1Item1SameOfficeLeadersAndCommittee]
 
 @[norm_projection] def art24p1Item1Projection : LegalModel.EnumerationProjection art24p1Item1Model :=
   art24p1Item1Mapping.statement .prohibition
@@ -972,7 +981,7 @@ example :
     [.art24p1Item2SameOfficeLeadersAndOfficers]
 
 @[legal_model] def art24p1Item2Mapping : LegalModel.EnumerationMapping art24p1Item2Model :=
-  art24p1Item2Model.mapSingle "（二）同一人民检察院的检察长、副检察长和检察员；"
+  art24p1Item2Model.mapSingleExplicit "（二）同一人民检察院的检察长、副检察长和检察员；" [.art24p1Item2SameOfficeLeadersAndOfficers]
 
 @[norm_projection] def art24p1Item2Projection : LegalModel.EnumerationProjection art24p1Item2Model :=
   art24p1Item2Mapping.statement .prohibition
@@ -990,7 +999,7 @@ example :
     [.art24p1Item3SameDepartmentOfficers]
 
 @[legal_model] def art24p1Item3Mapping : LegalModel.EnumerationMapping art24p1Item3Model :=
-  art24p1Item3Model.mapSingle "（三）同一业务部门的检察员；"
+  art24p1Item3Model.mapSingleExplicit "（三）同一业务部门的检察员；" [.art24p1Item3SameDepartmentOfficers]
 
 @[norm_projection] def art24p1Item3Projection : LegalModel.EnumerationProjection art24p1Item3Model :=
   art24p1Item3Mapping.statement .prohibition
@@ -1008,7 +1017,7 @@ example :
     [.art24p1Item4AdjacentLevelLeaders]
 
 @[legal_model] def art24p1Item4Mapping : LegalModel.EnumerationMapping art24p1Item4Model :=
-  art24p1Item4Model.mapSingle "（四）上下相邻两级人民检察院的检察长、副检察长。"
+  art24p1Item4Model.mapSingleExplicit "（四）上下相邻两级人民检察院的检察长、副检察长。" [.art24p1Item4AdjacentLevelLeaders]
 
 @[norm_projection] def art24p1Item4Projection : LegalModel.EnumerationProjection art24p1Item4Model :=
   art24p1Item4Mapping.statement .prohibition
@@ -1025,7 +1034,7 @@ example :
     [.art25p1IntroFamilyPracticeRecusal]
 
 @[legal_model] def art25p1IntroMapping : LegalModel.EnumerationMapping art25p1IntroModel :=
-  art25p1IntroModel.mapSingle "检察官的配偶、父母、子女有下列情形之一的，检察官应当实行任职回避："
+  art25p1IntroModel.mapSingleExplicit "检察官的配偶、父母、子女有下列情形之一的，检察官应当实行任职回避：" [.art25p1IntroFamilyPracticeRecusal]
 
 @[norm_projection] def art25p1IntroProjection : LegalModel.EnumerationProjection art25p1IntroModel :=
   art25p1IntroMapping.statement .duty "检察官"
@@ -1044,7 +1053,8 @@ example :
     [.art25p1Item1JurisdictionLawFirmPartnerOrFounder]
 
 @[legal_model] def art25p1Item1Mapping : LegalModel.EnumerationMapping art25p1Item1Model :=
-  art25p1Item1Model.mapSingle "（一）担任该检察官所任职人民检察院辖区内律师事务所的合伙人或者设立人的；"
+  art25p1Item1Model.mapSingleExplicit "（一）担任该检察官所任职人民检察院辖区内律师事务所的合伙人或者设立人的；"
+  [.art25p1Item1JurisdictionLawFirmPartnerOrFounder]
 
 @[legal_model] def art25p1Item2Model : LegalModel (List SelectionAndRecusalNormClause) :=
   (recusal.reading.source.atPosition 25 "1.2"
@@ -1054,6 +1064,7 @@ example :
     [.art25p1Item2JurisdictionPaidLegalService]
 
 @[legal_model] def art25p1Item2Mapping : LegalModel.EnumerationMapping art25p1Item2Model :=
-  art25p1Item2Model.mapSingle "（二）在该检察官所任职人民检察院辖区内以律师身份担任诉讼代理人、辩护人，或者为诉讼案件当事人提供其他有偿法律服务的。"
+  art25p1Item2Model.mapSingleExplicit "（二）在该检察官所任职人民检察院辖区内以律师身份担任诉讼代理人、辩护人，或者为诉讼案件当事人提供其他有偿法律服务的。"
+  [.art25p1Item2JurisdictionPaidLegalService]
 
 end CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal

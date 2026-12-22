@@ -324,7 +324,8 @@ example :
     [.art52p1DesignateProtectionOfficer]
 
 @[legal_model] def art52p1Mapping : LegalModel.EnumerationMapping art52p1Model :=
-  art52p1Model.mapSingle "处理个人信息达到国家网信部门规定数量的个人信息处理者应当指定个人信息保护负责人，负责对个人信息处理活动以及采取的保护措施等进行监督"
+  art52p1Model.mapSingleExplicit "处理个人信息达到国家网信部门规定数量的个人信息处理者应当指定个人信息保护负责人，负责对个人信息处理活动以及采取的保护措施等进行监督"
+  [.art52p1DesignateProtectionOfficer]
 
 @[norm_projection] def art52p1Projection : LegalModel.EnumerationProjection art52p1Model :=
   art52p1Mapping.statement .duty "处理个人信息达到国家网信部门规定数量的个人信息处理者"
@@ -341,7 +342,8 @@ example :
     [.art52p2PublishAndReportOfficerContact]
 
 @[legal_model] def art52p2Mapping : LegalModel.EnumerationMapping art52p2Model :=
-  art52p2Model.mapSingle "个人信息处理者应当公开个人信息保护负责人的联系方式，并将个人信息保护负责人的姓名、联系方式等报送履行个人信息保护职责的部门"
+  art52p2Model.mapSingleExplicit "个人信息处理者应当公开个人信息保护负责人的联系方式，并将个人信息保护负责人的姓名、联系方式等报送履行个人信息保护职责的部门"
+  [.art52p2PublishAndReportOfficerContact]
 
 @[norm_projection] def art52p2Projection : LegalModel.EnumerationProjection art52p2Model :=
   art52p2Mapping.statement .duty "个人信息处理者"
@@ -356,7 +358,7 @@ example :
     [.art54p1PeriodicComplianceAudit]
 
 @[legal_model] def art54p1Mapping : LegalModel.EnumerationMapping art54p1Model :=
-  art54p1Model.mapSingle "个人信息处理者应当定期对其处理个人信息遵守法律、行政法规的情况进行合规审计"
+  art54p1Model.mapSingleExplicit "个人信息处理者应当定期对其处理个人信息遵守法律、行政法规的情况进行合规审计" [.art54p1PeriodicComplianceAudit]
 
 @[norm_projection] def art54p1Projection : LegalModel.EnumerationProjection art54p1Model :=
   art54p1Mapping.statement .duty "个人信息处理者"

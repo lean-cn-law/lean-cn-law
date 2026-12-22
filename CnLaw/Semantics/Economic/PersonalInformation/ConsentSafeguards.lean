@@ -288,7 +288,7 @@ example :
     [.art14p1s1ConsentQuality]
 
 @[legal_model] def art14p1s1Mapping : LegalModel.EnumerationMapping art14p1s1Model :=
-  art14p1s1Model.mapSingle "基于个人同意处理个人信息的，该同意应当由个人在充分知情的前提下自愿、明确作出"
+  art14p1s1Model.mapSingleExplicit "基于个人同意处理个人信息的，该同意应当由个人在充分知情的前提下自愿、明确作出" [.art14p1s1ConsentQuality]
 
 @[norm_projection] def art14p1s1Projection : LegalModel.EnumerationProjection art14p1s1Model :=
   art14p1s1Mapping.statement .duty "个人信息处理者"
@@ -305,7 +305,8 @@ example :
     [.art14p1s2SeparateOrWrittenConsentReferral]
 
 @[legal_model] def art14p1s2Mapping : LegalModel.EnumerationMapping art14p1s2Model :=
-  art14p1s2Model.mapSingle "法律、行政法规规定处理个人信息应当取得个人单独同意或者书面同意的，从其规定"
+  art14p1s2Model.mapSingleExplicit "法律、行政法规规定处理个人信息应当取得个人单独同意或者书面同意的，从其规定"
+  [.art14p1s2SeparateOrWrittenConsentReferral]
 
 @[legal_model] def art14p2Model : LegalModel (List ConsentSafeguardsNormClause) :=
   (consentQuality.reading.source.atPosition 14 "2"
@@ -315,7 +316,7 @@ example :
     [.art14p2ReconsentOnChange]
 
 @[legal_model] def art14p2Mapping : LegalModel.EnumerationMapping art14p2Model :=
-  art14p2Model.mapSingle "个人信息的处理目的、处理方式和处理的个人信息种类发生变更的，应当重新取得个人同意"
+  art14p2Model.mapSingleExplicit "个人信息的处理目的、处理方式和处理的个人信息种类发生变更的，应当重新取得个人同意" [.art14p2ReconsentOnChange]
 
 @[norm_projection] def art14p2Projection : LegalModel.EnumerationProjection art14p2Model :=
   art14p2Mapping.statement .duty "个人信息处理者"
@@ -332,7 +333,7 @@ example :
     [.art15p1s1WithdrawalRight]
 
 @[legal_model] def art15p1s1Mapping : LegalModel.EnumerationMapping art15p1s1Model :=
-  art15p1s1Model.mapSingle "基于个人同意处理个人信息的，个人有权撤回其同意"
+  art15p1s1Model.mapSingleExplicit "基于个人同意处理个人信息的，个人有权撤回其同意" [.art15p1s1WithdrawalRight]
 
 @[norm_projection] def art15p1s1Projection : LegalModel.EnumerationProjection art15p1s1Model :=
   art15p1s1Mapping.statement .right "个人"
@@ -349,7 +350,7 @@ example :
     [.art15p1s2ConvenientChannelDuty]
 
 @[legal_model] def art15p1s2Mapping : LegalModel.EnumerationMapping art15p1s2Model :=
-  art15p1s2Model.mapSingle "个人信息处理者应当提供便捷的撤回同意的方式"
+  art15p1s2Model.mapSingleExplicit "个人信息处理者应当提供便捷的撤回同意的方式" [.art15p1s2ConvenientChannelDuty]
 
 @[norm_projection] def art15p1s2Projection : LegalModel.EnumerationProjection art15p1s2Model :=
   art15p1s2Mapping.statement .duty "个人信息处理者"
@@ -364,7 +365,7 @@ example :
     [.art15p2PriorProcessingUnaffected]
 
 @[legal_model] def art15p2Mapping : LegalModel.EnumerationMapping art15p2Model :=
-  art15p2Model.mapSingle "个人撤回同意，不影响撤回前基于个人同意已进行的个人信息处理活动的效力"
+  art15p2Model.mapSingleExplicit "个人撤回同意，不影响撤回前基于个人同意已进行的个人信息处理活动的效力" [.art15p2PriorProcessingUnaffected]
 
 @[norm_projection] def art15p2Projection : LegalModel.EnumerationProjection art15p2Model :=
   art15p2Mapping.statement .effect "个人"
@@ -381,7 +382,8 @@ example :
     [.art16p1NoRefusalForRefusedOrWithdrawnConsent]
 
 @[legal_model] def art16p1Mapping : LegalModel.EnumerationMapping art16p1Model :=
-  art16p1Model.mapSingle "个人信息处理者不得以个人不同意处理其个人信息或者撤回同意为由，拒绝提供产品或者服务；处理个人信息属于提供产品或者服务所必需的除外"
+  art16p1Model.mapSingleExplicit "个人信息处理者不得以个人不同意处理其个人信息或者撤回同意为由，拒绝提供产品或者服务；处理个人信息属于提供产品或者服务所必需的除外"
+  [.art16p1NoRefusalForRefusedOrWithdrawnConsent]
 
 @[norm_projection] def art16p1Projection : LegalModel.EnumerationProjection art16p1Model :=
   art16p1Mapping.statement .prohibition "个人信息处理者"
@@ -398,7 +400,8 @@ example :
     [.art28p1SensitivePersonalInfoDefinition]
 
 @[legal_model] def art28p1Mapping : LegalModel.EnumerationMapping art28p1Model :=
-  art28p1Model.mapSingle "敏感个人信息是一旦泄露或者非法使用，容易导致自然人的人格尊严受到侵害或者人身、财产安全受到危害的个人信息，包括生物识别、宗教信仰、特定身份、医疗健康、金融账户、行踪轨迹等信息，以及不满十四周岁未成年人的个人信息"
+  art28p1Model.mapSingleExplicit "敏感个人信息是一旦泄露或者非法使用，容易导致自然人的人格尊严受到侵害或者人身、财产安全受到危害的个人信息，包括生物识别、宗教信仰、特定身份、医疗健康、金融账户、行踪轨迹等信息，以及不满十四周岁未成年人的个人信息"
+  [.art28p1SensitivePersonalInfoDefinition]
 
 @[norm_projection] def art28p1Projection : LegalModel.EnumerationProjection art28p1Model :=
   art28p1Mapping.statement .composition "本法"
@@ -414,7 +417,8 @@ example :
     [.art28p2SensitiveProcessingConditions]
 
 @[legal_model] def art28p2Mapping : LegalModel.EnumerationMapping art28p2Model :=
-  art28p2Model.mapSingle "只有在具有特定的目的和充分的必要性，并采取严格保护措施的情形下，个人信息处理者方可处理敏感个人信息"
+  art28p2Model.mapSingleExplicit "只有在具有特定的目的和充分的必要性，并采取严格保护措施的情形下，个人信息处理者方可处理敏感个人信息"
+  [.art28p2SensitiveProcessingConditions]
 
 @[norm_projection] def art28p2Projection : LegalModel.EnumerationProjection art28p2Model :=
   art28p2Mapping.statement .permission "个人信息处理者"
@@ -430,7 +434,8 @@ example :
     [.art29p1SensitiveSeparateAndWrittenConsent]
 
 @[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Model :=
-  art29p1Model.mapSingle "处理敏感个人信息应当取得个人的单独同意；法律、行政法规规定处理敏感个人信息应当取得书面同意的，从其规定"
+  art29p1Model.mapSingleExplicit "处理敏感个人信息应当取得个人的单独同意；法律、行政法规规定处理敏感个人信息应当取得书面同意的，从其规定"
+  [.art29p1SensitiveSeparateAndWrittenConsent]
 
 @[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Model :=
   art29p1Mapping.statement .duty "个人信息处理者"
@@ -446,7 +451,8 @@ example :
     [.art30p1SensitiveAdditionalNotice]
 
 @[legal_model] def art30p1Mapping : LegalModel.EnumerationMapping art30p1Model :=
-  art30p1Model.mapSingle "个人信息处理者处理敏感个人信息的，除本法第十七条第一款规定的事项外，还应当向个人告知处理敏感个人信息的必要性以及对个人权益的影响；依照本法规定可以不向个人告知的除外"
+  art30p1Model.mapSingleExplicit "个人信息处理者处理敏感个人信息的，除本法第十七条第一款规定的事项外，还应当向个人告知处理敏感个人信息的必要性以及对个人权益的影响；依照本法规定可以不向个人告知的除外"
+  [.art30p1SensitiveAdditionalNotice]
 
 @[norm_projection] def art30p1Projection : LegalModel.EnumerationProjection art30p1Model :=
   art30p1Mapping.statement .duty "个人信息处理者"
@@ -463,7 +469,7 @@ example :
     [.art31p1MinorGuardianConsent]
 
 @[legal_model] def art31p1Mapping : LegalModel.EnumerationMapping art31p1Model :=
-  art31p1Model.mapSingle "个人信息处理者处理不满十四周岁未成年人个人信息的，应当取得未成年人的父母或者其他监护人的同意"
+  art31p1Model.mapSingleExplicit "个人信息处理者处理不满十四周岁未成年人个人信息的，应当取得未成年人的父母或者其他监护人的同意" [.art31p1MinorGuardianConsent]
 
 @[norm_projection] def art31p1Projection : LegalModel.EnumerationProjection art31p1Model :=
   art31p1Mapping.statement .duty "个人信息处理者"
@@ -479,7 +485,7 @@ example :
     [.art31p2MinorDedicatedRules]
 
 @[legal_model] def art31p2Mapping : LegalModel.EnumerationMapping art31p2Model :=
-  art31p2Model.mapSingle "个人信息处理者处理不满十四周岁未成年人个人信息的，应当制定专门的个人信息处理规则"
+  art31p2Model.mapSingleExplicit "个人信息处理者处理不满十四周岁未成年人个人信息的，应当制定专门的个人信息处理规则" [.art31p2MinorDedicatedRules]
 
 @[norm_projection] def art31p2Projection : LegalModel.EnumerationProjection art31p2Model :=
   art31p2Mapping.statement .duty "个人信息处理者"
