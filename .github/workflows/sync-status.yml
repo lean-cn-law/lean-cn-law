@@ -92,6 +92,71 @@ jobs:
           python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json
           python3 scripts/build_norm_verify.py --check
 
+      - name: Preserve fresher NormVerify article conclusions from open rolling sync PR
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_WRITE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          sync_sha="$(
+            gh pr list -R "$GITHUB_REPOSITORY" \
+              --base main \
+              --head bot/sync-status \
+              --state open \
+              --json number,headRefName,headRefOid,isCrossRepository,author \
+              --jq '
+                [
+                  .[]
+                  | select(
+                      .isCrossRepository == false
+                      and .headRefName == "bot/sync-status"
+                      and (
+                        .author.login == "github-actions[bot]"
+                        or .author.login == "app/github-actions"
+                        or .author.login == "lean-cn-law-sync[bot]"
+                        or .author.login == "app/lean-cn-law-sync"
+                      )
+                    )
+                ]
+                | if length == 1 then .[0].headRefOid else "" end
+              ' 2>/dev/null || true
+          )"
+          if [[ ! "$sync_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "No trusted open same-repo bot/sync-status PR found; keeping main conclusions."
+            exit 0
+          fi
+          if ! git fetch --no-tags --depth=2 origin "$sync_sha"; then
+            echo "::warning::Failed to fetch bot/sync-status commit $sync_sha; keeping main conclusions."
+            exit 0
+          fi
+          author_email="$(git show -s --format='%ae' "$sync_sha" 2>/dev/null || true)"
+          committer_email="$(git show -s --format='%ce' "$sync_sha" 2>/dev/null || true)"
+          if [ "$author_email" != "41898282+github-actions[bot]@users.noreply.github.com" ] || \
+             [ "$committer_email" != "41898282+github-actions[bot]@users.noreply.github.com" ]; then
+            echo "Skipping conclusions carry-forward: unexpected commit author/committer ($author_email / $committer_email)."
+            exit 0
+          fi
+          candidate="$RUNNER_TEMP/pending-normverify-conclusions.json"
+          if ! git show "$sync_sha:reports/norm_verify_article_conclusions.json" > "$candidate" 2>/dev/null || [ ! -s "$candidate" ]; then
+            echo "Open bot/sync-status PR has no non-empty reports/norm_verify_article_conclusions.json; keeping main conclusions."
+            exit 0
+          fi
+          candidate_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' "$candidate" 2>/dev/null || true)"
+          main_rev=""
+          if [ -f reports/norm_verify_article_conclusions.json ]; then
+            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          fi
+          need_unshallow=false
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]] && ! git cat-file -e "${candidate_rev}^{commit}" 2>/dev/null; then
+            need_unshallow=true
+          fi
+          if [[ "$main_rev" =~ ^[0-9a-f]{40}$ ]] && ! git cat-file -e "${main_rev}^{commit}" 2>/dev/null; then
+            need_unshallow=true
+          fi
+          if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            git fetch --filter=blob:none --unshallow origin main || true
+          fi
+          python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"
+
       - name: Regenerate registries, AxiomAudit, sharded mappings, Phase-3 pages, and dashboards
         run: |
           printf 'Source `%s` · %s UTC\n' "$(git rev-parse HEAD)" "$(date -u '+%F %T')" >> "$GITHUB_STEP_SUMMARY"

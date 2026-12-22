@@ -325,6 +325,232 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 f"Skill must not instruct running unmerged companion-PR script {unmerged_script!r}",
             )
 
+    def test_carry_forward_conclusions_strict_monotonic_and_fail_closed(self) -> None:
+        from contextlib import redirect_stderr, redirect_stdout
+        import io
+        import json
+        from unittest.mock import patch
+
+        if str(ROOT / "scripts") not in sys.path:
+            sys.path.insert(0, str(ROOT / "scripts"))
+        import build_norm_verify
+
+        def make_payload(rev: str, *, covered: int = 120, **overrides: object) -> dict:
+            data: dict[str, object] = {
+                "schema": 1,
+                "revision": rev,
+                "inputFingerprint": "a" * 64,
+                "selection": "discovered",
+                "articles": [],
+                "summary": {
+                    "covered": covered,
+                    "total": 23249,
+                    "observedConclusions": 300,
+                },
+            }
+            data.update(overrides)
+            return data
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            scratch = Path(tmp) / "scratch"
+            scratch.mkdir()
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=Test",
+                        "-c",
+                        "user.email=test@example.invalid",
+                        "-c",
+                        "commit.gpgsign=false",
+                        *args,
+                    ],
+                    cwd=repo,
+                    text=True,
+                ).strip()
+
+            git("init", "-q")
+            (repo / "README.md").write_text("v1\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            git("commit", "-qm", "c1")
+            main_rev = git("rev-parse", "HEAD")
+
+            # Create a diverged branch off main_rev that is NOT an ancestor of final HEAD.
+            git("checkout", "-qb", "side")
+            (repo / "side.txt").write_text("diverged\n", encoding="utf-8", newline="\n")
+            git("add", "--", "side.txt")
+            git("commit", "-qm", "diverged")
+            diverged_rev = git("rev-parse", "HEAD")
+
+            # Advance main linearly: main_rev -> cand_rev -> head_rev.
+            git("checkout", "-q", "-")
+            (repo / "README.md").write_text("v2\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            git("commit", "-qm", "c2")
+            cand_rev = git("rev-parse", "HEAD")
+
+            (repo / "README.md").write_text("v3\n", encoding="utf-8", newline="\n")
+            git("add", "--", "README.md")
+            git("commit", "-qm", "c3")
+            head_rev = git("rev-parse", "HEAD")
+
+            target = repo / "reports/norm_verify_article_conclusions.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+
+            # 1. Strictly newer ancestor (main_rev -> cand_rev -> HEAD) succeeds & replaces target.
+            base_text = json.dumps(make_payload(main_rev, covered=82), indent=2) + "\n"
+            fresh_text = json.dumps(make_payload(cand_rev, covered=512), indent=2) + "\n"
+            target.write_text(base_text, encoding="utf-8", newline="\n")
+            cand = scratch / "cand.json"
+            cand.write_text(fresh_text, encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertTrue(applied, msg)
+            self.assertEqual(target.read_bytes(), fresh_text.encode("utf-8"))
+
+            # 2. Equal revision is a no-op and leaves target untouched.
+            same_rev_text = json.dumps(make_payload(cand_rev, covered=999), indent=2) + "\n"
+            cand.write_text(same_rev_text, encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), fresh_text.encode("utf-8"))
+
+            # 3. Older revision (main_rev < cand_rev) is rejected without touching target.
+            cand.write_text(base_text, encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), fresh_text.encode("utf-8"))
+
+            # 4. Diverged / non-ancestor revision is rejected without touching target.
+            target.write_text(base_text, encoding="utf-8", newline="\n")
+            cand.write_text(json.dumps(make_payload(diverged_rev, covered=700)) + "\n", encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), base_text.encode("utf-8"))
+
+            # 5. Missing commit (simulating shallow history miss) is rejected fail-closed.
+            cand.write_text(json.dumps(make_payload("f" * 40, covered=700)) + "\n", encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), base_text.encode("utf-8"))
+
+            # 6. Missing candidate file fails closed.
+            applied, msg = build_norm_verify.carry_forward_conclusions(scratch / "missing.json", target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), base_text.encode("utf-8"))
+
+            # 7. Malformed JSON, BOM, invalid schema, and bool summary values all fail closed.
+            bad_cases: list[tuple[str, bytes]] = [
+                ("malformed_json", b"{not valid json\n"),
+                ("utf8_bom", b"\xef\xbb\xbf" + fresh_text.encode("utf-8")),
+                ("not_dict", b"[]\n"),
+                ("bad_schema_num", (json.dumps(make_payload(cand_rev, schema=2)) + "\n").encode("utf-8")),
+                ("bool_schema", (json.dumps(make_payload(cand_rev, schema=True)) + "\n").encode("utf-8")),
+                ("bad_selection", (json.dumps(make_payload(cand_rev, selection="incremental")) + "\n").encode("utf-8")),
+                ("bad_rev_upper", (json.dumps(make_payload(cand_rev.upper())) + "\n").encode("utf-8")),
+                ("bad_fingerprint", (json.dumps(make_payload(cand_rev, inputFingerprint="abc")) + "\n").encode("utf-8")),
+                ("bad_articles", (json.dumps(make_payload(cand_rev, articles="invalid")) + "\n").encode("utf-8")),
+                (
+                    "bool_summary_covered",
+                    (
+                        json.dumps(
+                            make_payload(
+                                cand_rev,
+                                summary={"covered": True, "total": 23249, "observedConclusions": 10},
+                            )
+                        )
+                        + "\n"
+                    ).encode("utf-8"),
+                ),
+                (
+                    "negative_summary_total",
+                    (
+                        json.dumps(
+                            make_payload(
+                                cand_rev,
+                                summary={"covered": 10, "total": -1, "observedConclusions": 10},
+                            )
+                        )
+                        + "\n"
+                    ).encode("utf-8"),
+                ),
+                (
+                    "missing_observed",
+                    (
+                        json.dumps(make_payload(cand_rev, summary={"covered": 10, "total": 23249}))
+                        + "\n"
+                    ).encode("utf-8"),
+                ),
+            ]
+            for label, raw in bad_cases:
+                with self.subTest(case=label):
+                    cand.write_bytes(raw)
+                    applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+                    self.assertFalse(applied, f"{label} should be rejected: {msg}")
+                    self.assertEqual(target.read_bytes(), base_text.encode("utf-8"))
+
+            # 8. Corrupted existing target fails closed without overwriting.
+            corrupt_target_bytes = b"{corrupt\n"
+            target.write_bytes(corrupt_target_bytes)
+            cand.write_text(fresh_text, encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertFalse(applied, msg)
+            self.assertEqual(target.read_bytes(), corrupt_target_bytes)
+
+            # 9. Missing target with valid ancestor candidate (including HEAD itself) succeeds.
+            target.unlink()
+            head_text = json.dumps(make_payload(head_rev, covered=600, articles={"cn_01_001": []}), indent=2) + "\n"
+            cand.write_text(head_text, encoding="utf-8", newline="\n")
+            applied, msg = build_norm_verify.carry_forward_conclusions(cand, target, root=repo)
+            self.assertTrue(applied, msg)
+            self.assertEqual(target.read_bytes(), head_text.encode("utf-8"))
+
+            # 10. Standalone CLI degrades safely (exit 0) and enforces mutual exclusion.
+            with patch.object(build_norm_verify, "ROOT", repo):
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    build_norm_verify.main(["--carry-forward-conclusions", str(scratch / "missing.json")])
+                self.assertIn("NormVerify conclusions carry-forward:", buf.getvalue())
+
+                target.write_text(base_text, encoding="utf-8", newline="\n")
+                cand.write_text(fresh_text, encoding="utf-8", newline="\n")
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    build_norm_verify.main(["--carry-forward-conclusions", str(cand)])
+                self.assertEqual(target.read_bytes(), fresh_text.encode("utf-8"))
+
+                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                    build_norm_verify.main(["--carry-forward-conclusions", str(cand), "--check"])
+                self.assertNotEqual(cm.exception.code, 0)
+
+    def test_sync_status_workflow_push_carry_forward_step(self) -> None:
+        wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+
+        # Keep exactly one python3 - <<'PY' heredoc (the allowlist step) so existing regex extraction stays intact.
+        self.assertEqual(len(re.findall(r"python3 - <<'PY'", wf)), 1)
+
+        idx_refresh = wf.find("- name: Refresh actual NormVerify article conclusions")
+        idx_carry = wf.find("- name: Preserve fresher NormVerify article conclusions from open rolling sync PR")
+        idx_regen = wf.find("- name: Regenerate registries, AxiomAudit, sharded mappings, Phase-3 pages, and dashboards")
+        self.assertGreater(idx_refresh, 0)
+        self.assertGreater(idx_carry, idx_refresh)
+        self.assertGreater(idx_regen, idx_carry)
+
+        carry_step = wf[idx_carry:idx_regen]
+        self.assertIn("if: github.event_name == 'push'", carry_step)
+        self.assertIn(".isCrossRepository == false", carry_step)
+        self.assertIn('.headRefName == "bot/sync-status"', carry_step)
+        self.assertIn('"github-actions[bot]"', carry_step)
+        self.assertIn('"app/github-actions"', carry_step)
+        self.assertIn('"lean-cn-law-sync[bot]"', carry_step)
+        self.assertIn("41898282+github-actions[bot]@users.noreply.github.com", carry_step)
+        self.assertIn("git fetch --no-tags --depth=2 origin \"$sync_sha\"", carry_step)
+        self.assertIn("git fetch --filter=blob:none --unshallow origin main", carry_step)
+        self.assertIn('python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"', carry_step)
+
 
 if __name__ == "__main__":
     unittest.main()
