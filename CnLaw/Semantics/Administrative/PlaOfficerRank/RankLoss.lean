@@ -231,7 +231,7 @@ theorem court_cases :
     [.cancelOnRemovalAndStatusLoss]
 
 @[legal_model] def art27p1CancelMapping : LegalModel.EnumerationMapping art27p1CancelClause :=
-  art27p1CancelClause.mapSingle "对撤销军官职务并取消军官身份的人员，取消其军官军衔"
+  art27p1CancelClause.mapSingleExplicit "对撤销军官职务并取消军官身份的人员，取消其军官军衔" [.cancelOnRemovalAndStatusLoss]
 
 @[norm_projection] def art27p1CancelProjection : LegalModel.EnumerationProjection art27p1CancelClause :=
   art27p1CancelMapping.statement .duty "有权取消军官军衔的机关"
@@ -246,7 +246,7 @@ theorem court_cases :
     [.firstGrant]
 
 @[legal_model] def art27p1ApprovalBasisMapping : LegalModel.EnumerationMapping art27p1ApprovalBasis :=
-  art27p1ApprovalBasis.mapSingle "取消军官军衔的批准权限与首次批准授予该级军衔的权限相同"
+  art27p1ApprovalBasis.mapSingleExplicit "取消军官军衔的批准权限与首次批准授予该级军衔的权限相同" [.firstGrant]
 
 @[norm_projection] def art27p1ApprovalBasisProjection : LegalModel.EnumerationProjection art27p1ApprovalBasis :=
   art27p1ApprovalBasisMapping.statement .procedure "取消军官军衔的批准机关"
@@ -261,7 +261,7 @@ theorem court_cases :
     [.cancelOnExpulsion]
 
 @[legal_model] def art27p2CancelMapping : LegalModel.EnumerationMapping art27p2CancelClause :=
-  art27p2CancelClause.mapSingle "军官被开除军籍的，取消其军衔"
+  art27p2CancelClause.mapSingleExplicit "军官被开除军籍的，取消其军衔" [.cancelOnExpulsion]
 
 @[norm_projection] def art27p2CancelProjection : LegalModel.EnumerationProjection art27p2CancelClause :=
   art27p2CancelMapping.statement .duty "有权取消军衔的机关"
@@ -275,7 +275,7 @@ theorem court_cases :
     [.expulsion]
 
 @[legal_model] def art27p2ApprovalBasisMapping : LegalModel.EnumerationMapping art27p2ApprovalBasis :=
-  art27p2ApprovalBasis.mapSingle "取消军衔的批准权限与批准开除军籍的权限相同"
+  art27p2ApprovalBasis.mapSingleExplicit "取消军衔的批准权限与批准开除军籍的权限相同" [.expulsion]
 
 @[norm_projection] def art27p2ApprovalBasisProjection : LegalModel.EnumerationProjection art27p2ApprovalBasis :=
   art27p2ApprovalBasisMapping.statement .procedure "取消军衔的批准机关"
@@ -290,7 +290,7 @@ theorem court_cases :
     [(.active, .months 36)]
 
 @[legal_model] def art28p1DeprivationMapping : LegalModel.EnumerationMapping art28p1DeprivationTerms :=
-  art28p1DeprivationTerms.mapSingle "军官犯罪，被依法判处剥夺政治权利或者三年以上有期徒刑的，由法院判决剥夺其军衔"
+  art28p1DeprivationTerms.mapSingleExplicit "军官犯罪，被依法判处剥夺政治权利或者三年以上有期徒刑的，由法院判决剥夺其军衔" [(.active, .months 36)]
 
 @[norm_projection] def art28p1DeprivationProjection : LegalModel.EnumerationProjection art28p1DeprivationTerms :=
   art28p1DeprivationMapping.statement .penalty "法院"
@@ -306,7 +306,7 @@ theorem court_cases :
     [.retired]
 
 @[legal_model] def art28p2RetiredOfficerMapping : LegalModel.EnumerationMapping art28p2RetiredOfficer :=
-  art28p2RetiredOfficer.mapSingle "退役军官犯罪的，依照前款规定剥夺其军衔"
+  art28p2RetiredOfficer.mapSingleExplicit "退役军官犯罪的，依照前款规定剥夺其军衔" [.retired]
 
 @[norm_projection] def art28p2RetiredOfficerProjection : LegalModel.EnumerationProjection art28p2RetiredOfficer :=
   art28p2RetiredOfficerMapping.statement .penalty "法院"
@@ -321,7 +321,8 @@ theorem court_cases :
     [.referPostSentenceGrantToArt16]
 
 @[legal_model] def art28p3ReferralMapping : LegalModel.EnumerationMapping art28p3ReferralClause :=
-  art28p3ReferralClause.mapSingle "军官犯罪被剥夺军衔，在服刑期满后，需要在军队中服役并授予军官军衔的，依照本条例第十六条的规定办理"
+  art28p3ReferralClause.mapSingleExplicit "军官犯罪被剥夺军衔，在服刑期满后，需要在军队中服役并授予军官军衔的，依照本条例第十六条的规定办理"
+  [.referPostSentenceGrantToArt16]
 
 @[norm_projection] def art28p3ReferralProjection : LegalModel.EnumerationProjection art28p3ReferralClause :=
   art28p3ReferralMapping.statement .procedure "军官犯罪被剥夺军衔后需在军队中服役并授予军官军衔的人员"

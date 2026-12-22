@@ -27,6 +27,8 @@ def NormSemanticsPilot.snapshot_cn_04_031 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",5,0,"2","国家鼓励、支持企业事业组织、社会团体和个人，通过多种途径，投资进行人民防空工程建设；"],"owners":["CnLaw.Semantics.Administrative.PeacetimeCivilAirDefense.WorksAndNotices"],"spans":[[0,41]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",11,0,"2","城市的防护类别、防护标准，由国务院、中央军事委员会规定。"],"owners":["CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation"],"spans":[[3,7],[8,12],[14,17],[18,25]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",22,0,"1","城市新建民用建筑，按照国家有关规定修建战时可用于防空的地下室。"],"owners":["CnLaw.Semantics.Administrative.CivilAirDefense.Liability"],"spans":[[0,30]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",25,0,"1","人民防空主管部门对人民防空工程的维护管理进行监督检查。"],"owners":["CnLaw.Semantics.Administrative.PeacetimeCivilAirDefense.WorksAndNotices"],"spans":[[0,26]],"unmappedClauses":[]}
@@ -60,6 +62,10 @@ def NormSemanticsPilot.snapshot_cn_04_031 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",35,0,"3","县级以上地方各级人民政府根据需要可以组织试鸣防空警报；并在试鸣的五日以前发布公告。"],"owners":["CnLaw.Semantics.Administrative.PeacetimeCivilAirDefense.WorksAndNotices"],"spans":[[0,26],[27,40]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",35,0,"3","并在试鸣的五日以前发布公告。"],"owners":["CnLaw.Semantics.Administrative.PeacetimeCivilAirDefense.WorksAndNotices"],"spans":[[0,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",38,0,"2","预定的疏散地区，在本行政区域内的，由本级人民政府确定；跨越本行政区域的，由上一级人民政府确定。"],"owners":["CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation"],"spans":[[8,26],[27,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",39,0,"1","县级以上人民政府应当组织有关部门和单位，做好城市疏散人口安置和物资储运、供应的准备工作。"],"owners":["CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation"],"spans":[[22,30],[31,35],[36,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_031","2009-08-27",48,0,"1","城市新建民用建筑，违反国家有关规定不修建战时可用于防空的地下室的，由县级以上人民政府人民防空主管部门对当事人给予警告，并责令限期修建，可以并处十万元以下的罚款。"],"owners":["CnLaw.Semantics.Administrative.CivilAirDefense.Liability"],"spans":[[0,79]],"unmappedClauses":[]}
 

@@ -247,7 +247,7 @@ example :
     "国家决定实施国防动员后，县级以上人民政府根据需要可以动员符合条件的组织和公民担负国防勤务。"
     "仅第 57 条第 1 款。" [.art57p1MobilizePower]
 @[legal_model] def art57p1Map : LegalModel.EnumerationMapping art57p1Clause :=
-  art57p1Clause.mapSingle "国家决定实施国防动员后，县级以上人民政府根据国防动员实施的需要，可以动员符合本法规定条件的组织和公民担负国防勤务"
+  art57p1Clause.mapSingleExplicit "国家决定实施国防动员后，县级以上人民政府根据国防动员实施的需要，可以动员符合本法规定条件的组织和公民担负国防勤务" [.art57p1MobilizePower]
 @[norm_projection] def art57p1Projection : LegalModel.EnumerationProjection art57p1Clause :=
   art57p1Map.statement .authority "县级以上人民政府"
     (decode := art57p1Map.decodeExact "动员符合本法规定条件的组织和公民担负国防勤务"
@@ -260,7 +260,7 @@ example :
     "界定国防勤务包含支援保障军队作战、预防救助战争灾害与协助维护社会秩序三类任务。"
     "仅第 57 条第 2 款。" [.art57p2DefenseServiceDefinition]
 @[legal_model] def art57p2Map : LegalModel.EnumerationMapping art57p2Clause :=
-  art57p2Clause.mapSingle "本法所称国防勤务，是指支援保障军队作战、承担预防与救助战争灾害以及协助维护社会秩序的任务"
+  art57p2Clause.mapSingleExplicit "本法所称国防勤务，是指支援保障军队作战、承担预防与救助战争灾害以及协助维护社会秩序的任务" [.art57p2DefenseServiceDefinition]
 @[norm_projection] def art57p2Projection : LegalModel.EnumerationProjection art57p2Clause :=
   art57p2Map.statement .composition "本法"
     (decode := art57p2Map.decodeExact "界定国防勤务是指支援保障军队作战、承担预防与救助战争灾害以及协助维护社会秩序的任务"
@@ -272,7 +272,8 @@ example :
     "十八周岁至六十周岁的男性公民和十八周岁至五十五周岁的女性公民，应当依法担负国防勤务；但有下列情形之一的，免予担负国防勤务：").literalModel
     "一般公民担负国防勤务的年龄范围及免予情形统领句。" "仅第 58 条第 1 款统领句。" [.art58p1GeneralDutyStem]
 @[legal_model] def art58p1StemMap : LegalModel.EnumerationMapping art58p1StemClause :=
-  art58p1StemClause.mapSingle "十八周岁至六十周岁的男性公民和十八周岁至五十五周岁的女性公民，应当依法担负国防勤务；但有下列情形之一的，免予担负国防勤务"
+  art58p1StemClause.mapSingleExplicit "十八周岁至六十周岁的男性公民和十八周岁至五十五周岁的女性公民，应当依法担负国防勤务；但有下列情形之一的，免予担负国防勤务"
+  [.art58p1GeneralDutyStem]
 @[norm_projection] def art58p1StemProjection : LegalModel.EnumerationProjection art58p1StemClause :=
   art58p1StemMap.statement .duty "十八周岁至六十周岁的男性公民和十八周岁至五十五周岁的女性公民"
     (decode := art58p1StemMap.decodeExact "依法担负国防勤务"
@@ -290,55 +291,55 @@ example :
     "（一）在托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等从事管理和服务工作的公民；").literalModel
     "照护与福利救助机构管理服务人员免予担负国防勤务。" "第 58 条第 1 款第（一）项。" [.care]
 @[legal_model] def art58Item1Map : LegalModel.EnumerationMapping art58Item1 :=
-  art58Item1.mapSingle "在托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等从事管理和服务工作的公民"
+  art58Item1.mapSingleExplicit "在托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等从事管理和服务工作的公民" [.care]
 
 @[legal_model] def art58Item2 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.2"
     "（二）从事义务教育阶段学校教学、管理和服务工作的公民；").literalModel
     "义务教育阶段学校教学、管理与服务人员免予担负国防勤务。" "第 58 条第 1 款第（二）项。" [.education]
 @[legal_model] def art58Item2Map : LegalModel.EnumerationMapping art58Item2 :=
-  art58Item2.mapSingle "从事义务教育阶段学校教学、管理和服务工作的公民"
+  art58Item2.mapSingleExplicit "从事义务教育阶段学校教学、管理和服务工作的公民" [.education]
 
 @[legal_model] def art58Item3 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.3"
     "（三）在孕产期或者哺乳期内的女性公民；").literalModel
     "孕产期或者哺乳期内女性公民免予担负国防勤务。" "第 58 条第 1 款第（三）项。" [.maternity]
 @[legal_model] def art58Item3Map : LegalModel.EnumerationMapping art58Item3 :=
-  art58Item3.mapSingle "在孕产期或者哺乳期内的女性公民"
+  art58Item3.mapSingleExplicit "在孕产期或者哺乳期内的女性公民" [.maternity]
 
 @[legal_model] def art58Item4 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.4"
     "（四）患病无法担负国防勤务的公民；").literalModel
     "患病无法担负国防勤务的公民免予担负国防勤务。" "第 58 条第 1 款第（四）项。" [.illness]
 @[legal_model] def art58Item4Map : LegalModel.EnumerationMapping art58Item4 :=
-  art58Item4.mapSingle "患病无法担负国防勤务的公民"
+  art58Item4.mapSingleExplicit "患病无法担负国防勤务的公民" [.illness]
 
 @[legal_model] def art58Item5 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.5"
     "（五）丧失劳动能力的公民；").literalModel
     "丧失劳动能力的公民免予担负国防勤务。" "第 58 条第 1 款第（五）项。" [.incapacity]
 @[legal_model] def art58Item5Map : LegalModel.EnumerationMapping art58Item5 :=
-  art58Item5.mapSingle "丧失劳动能力的公民"
+  art58Item5.mapSingleExplicit "丧失劳动能力的公民" [.incapacity]
 
 @[legal_model] def art58Item6 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.6"
     "（六）在联合国等政府间国际组织任职，并且根据我国缔结或者参加的有关条约、协定免予担负国防勤务的公民；").literalModel
     "依国际条约协定免予担负国防勤务的国际组织任职公民免予担负。" "第 58 条第 1 款第（六）项。" [.international]
 @[legal_model] def art58Item6Map : LegalModel.EnumerationMapping art58Item6 :=
-  art58Item6.mapSingle "在联合国等政府间国际组织任职，并且根据我国缔结或者参加的有关条约、协定免予担负国防勤务的公民"
+  art58Item6.mapSingleExplicit "在联合国等政府间国际组织任职，并且根据我国缔结或者参加的有关条约、协定免予担负国防勤务的公民" [.international]
 
 @[legal_model] def art58Item7 : LegalModel (List Ground) :=
   (article58p1.atPosition 58 "1.7"
     "（七）其他经县级以上人民政府决定免予担负国防勤务的公民。").literalModel
     "其他经县级以上人民政府决定免予担负国防勤务的公民免予担负。" "第 58 条第 1 款第（七）项。" [.decision]
 @[legal_model] def art58Item7Map : LegalModel.EnumerationMapping art58Item7 :=
-  art58Item7.mapSingle "其他经县级以上人民政府决定免予担负国防勤务的公民"
+  art58Item7.mapSingleExplicit "其他经县级以上人民政府决定免予担负国防勤务的公民" [.decision]
 
 @[legal_model] def art58p2Clause : LegalModel (List CivilianDutyClause) :=
   article58p2.literalModel
     "有特殊专长的专业技术、专业技能人员担负特定国防勤务不受年龄限制。" "仅第 58 条第 2 款。" [.art58p2SpecialistExemption]
 @[legal_model] def art58p2Map : LegalModel.EnumerationMapping art58p2Clause :=
-  art58p2Clause.mapSingle "有特殊专长的专业技术、专业技能人员担负特定的国防勤务，不受前款规定的年龄限制"
+  art58p2Clause.mapSingleExplicit "有特殊专长的专业技术、专业技能人员担负特定的国防勤务，不受前款规定的年龄限制" [.art58p2SpecialistExemption]
 @[norm_projection] def art58p2Projection : LegalModel.EnumerationProjection art58p2Clause :=
   art58p2Map.statement .exemption "有特殊专长的专业技术、专业技能人员"
     (decode := art58p2Map.decodeExact "担负特定的国防勤务，不受年龄限制"

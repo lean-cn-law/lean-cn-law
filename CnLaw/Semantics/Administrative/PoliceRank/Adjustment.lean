@@ -240,7 +240,8 @@ theorem reassignment_boundary :
      .«三级警司», .«一级警员», .«二级警员»]
 
 @[legal_model] def art7p1RanksMapping : LegalModel.EnumerationMapping art7p1Ranks :=
-  art7p1Ranks.mapSingle "人民警察警衔设下列五等十三级"
+  art7p1Ranks.mapSingleExplicit "人民警察警衔设下列五等十三级"
+  [.«总警监», .«副总警监», .«一级警监», .«二级警监», .«三级警监», .«一级警督», .«二级警督», .«三级警督», .«一级警司», .«二级警司», .«三级警司», .«一级警员», .«二级警员»]
 
 @[norm_projection] def art7p1RanksProjection : LegalModel.EnumerationProjection art7p1Ranks :=
   art7p1RanksMapping.statement .composition "人民警察警衔"
@@ -275,7 +276,7 @@ theorem reassignment_boundary :
     [.technicalRankPrefix]
 
 @[legal_model] def art7p2PrefixMapping : LegalModel.EnumerationMapping art7p2Prefix :=
-  art7p2Prefix.mapSingle "担任专业技术职务的人民警察的警衔，在警衔前冠以“专业技术”"
+  art7p2Prefix.mapSingleExplicit "担任专业技术职务的人民警察的警衔，在警衔前冠以“专业技术”" [.technicalRankPrefix]
 
 @[norm_projection] def art7p2PrefixProjection : LegalModel.EnumerationProjection art7p2Prefix :=
   art7p2PrefixMapping.statement .composition "担任专业技术职务的人民警察"
@@ -289,7 +290,8 @@ theorem reassignment_boundary :
     [.«部正», .«部副», .«厅正», .«厅副», .«处正», .«处副», .«科正», .«科副», .«科员», .«办事员»]
 
 @[legal_model] def art8AdminPostsMapping : LegalModel.EnumerationMapping art8AdminPosts :=
-  art8AdminPosts.mapSingle "担任行政职务的人民警察实行下列职务等级编制警衔"
+  art8AdminPosts.mapSingleExplicit "担任行政职务的人民警察实行下列职务等级编制警衔"
+  [.«部正», .«部副», .«厅正», .«厅副», .«处正», .«处副», .«科正», .«科副», .«科员», .«办事员»]
 
 @[norm_projection] def art8AdminPostsProjection : LegalModel.EnumerationProjection art8AdminPosts :=
   art8AdminPostsMapping.statement .composition "担任行政职务的人民警察"
@@ -328,7 +330,7 @@ theorem reassignment_boundary :
     [.«高级技术», .«中级技术», .«初级技术»]
 
 @[legal_model] def art9TechPostsMapping : LegalModel.EnumerationMapping art9TechPosts :=
-  art9TechPosts.mapSingle "担任专业技术职务的人民警察实行下列职务等级编制警衔"
+  art9TechPosts.mapSingleExplicit "担任专业技术职务的人民警察实行下列职务等级编制警衔" [.«高级技术», .«中级技术», .«初级技术»]
 
 @[norm_projection] def art9TechPostsProjection : LegalModel.EnumerationProjection art9TechPosts :=
   art9TechPostsMapping.statement .composition "担任专业技术职务的人民警察"
@@ -361,8 +363,9 @@ theorem reassignment_boundary :
      .required (band .«办事员»).1, .required (band .«初级技术»).1]
 
 @[legal_model] def art16PromotionTargetsMapping : LegalModel.EnumerationMapping art16PromotionTargets :=
-  art16PromotionTargets.mapSingle
+  art16PromotionTargets.mapSingleExplicit
     "人民警察由于职务提升，其警衔低于新任职务等级编制警衔的最低警衔的，应当晋升至新任职务等级编制警衔的最低警衔"
+    [.required (band .«部正»).1, .required (band .«部副»).1, .required (band .«厅正»).1, .required (band .«厅副»).1, .required (band .«处正»).1, .required (band .«处副»).1, .required (band .«科正»).1, .required (band .«科副»).1, .required (band .«科员»).1, .required (band .«办事员»).1, .required (band .«初级技术»).1]
 
 @[norm_projection] def art16PromotionTargetsProjection : LegalModel.EnumerationProjection art16PromotionTargets :=
   art16PromotionTargetsMapping.statement .duty "人民警察"
@@ -381,8 +384,9 @@ theorem reassignment_boundary :
      .required (band .«科副»).2, .required (band .«科员»).2, .required (band .«办事员»).2]
 
 @[legal_model] def art20ReassignmentTargetsMapping : LegalModel.EnumerationMapping art20ReassignmentTargets :=
-  art20ReassignmentTargets.mapSingle
+  art20ReassignmentTargets.mapSingleExplicit
     "人民警察因不胜任现任职务被调任下级职务，其警衔高于新任职务等级编制警衔的最高警衔的，应当调整至新任职务等级编制警衔的最高警衔"
+    [.required (band .«部正»).2, .required (band .«部副»).2, .required (band .«厅正»).2, .required (band .«厅副»).2, .required (band .«处正»).2, .required (band .«处副»).2, .required (band .«科副»).2, .required (band .«科员»).2, .required (band .«办事员»).2]
 
 @[norm_projection] def art20ReassignmentTargetsProjection : LegalModel.EnumerationProjection art20ReassignmentTargets :=
   art20ReassignmentTargetsMapping.statement .duty "人民警察"
@@ -398,7 +402,7 @@ theorem reassignment_boundary :
     [.reassignmentApprovalSameAsOriginal]
 
 @[legal_model] def art20ApprovalClauseMapping : LegalModel.EnumerationMapping art20ApprovalClause :=
-  art20ApprovalClause.mapSingle "调整警衔的批准权限与原警衔的批准权限相同"
+  art20ApprovalClause.mapSingleExplicit "调整警衔的批准权限与原警衔的批准权限相同" [.reassignmentApprovalSameAsOriginal]
 
 @[norm_projection] def art20ApprovalClauseProjection : LegalModel.EnumerationProjection art20ApprovalClause :=
   art20ApprovalClauseMapping.statement .procedure "批准机关"

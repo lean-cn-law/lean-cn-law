@@ -242,7 +242,7 @@ example :
     "仅核对第 22 条全文。"
     [.art22ShelterDuty]
 @[legal_model] def art22DutyMap : LegalModel.EnumerationMapping art22DutyClause :=
-  art22DutyClause.mapSingle "城市新建民用建筑，按照国家有关规定修建战时可用于防空的地下室"
+  art22DutyClause.mapSingleExplicit "城市新建民用建筑，按照国家有关规定修建战时可用于防空的地下室" [.art22ShelterDuty]
 @[norm_projection] def art22DutyProjection : LegalModel.EnumerationProjection art22DutyClause :=
   art22DutyMap.statement .duty "城市新建民用建筑的建设单位"
     (decode := art22DutyMap.decodeExact "按照国家有关规定修建战时可用于防空的地下室"
@@ -254,8 +254,9 @@ example :
     "仅核对第 48 条全文与限期修建命令。"
     [.build]
 @[legal_model] def art48OrderMap : LegalModel.EnumerationMapping art48OrderModel :=
-  art48OrderModel.mapSingle
+  art48OrderModel.mapSingleExplicit
     "城市新建民用建筑，违反国家有关规定不修建战时可用于防空的地下室的，由县级以上人民政府人民防空主管部门对当事人给予警告，并责令限期修建，可以并处十万元以下的罚款"
+    [.build]
 @[norm_projection] def art48OrderProjection : LegalModel.EnumerationProjection art48OrderModel :=
   art48OrderMap.statement .penalty "县级以上人民政府人民防空主管部门"
     (decode := art48OrderMap.decodeExact
@@ -271,8 +272,9 @@ example :
     "仅核对第 49 条统领句的行政处罚规范。"
     [(.correct, .individual), (.correct, .unit)]
 @[legal_model] def art49PenaltyStemMap : LegalModel.EnumerationMapping art49PenaltyStem :=
-  art49PenaltyStem.mapSingle
+  art49PenaltyStem.mapSingleExplicit
     "有下列行为之一的，由县级以上人民政府人民防空主管部门对当事人给予警告，并责令限期改正违法行为，可以对个人并处五千元以下的罚款、对单位并处一万元至五万元的罚款；造成损失的，应当依法赔偿损失"
+    [(.correct, .individual), (.correct, .unit)]
 @[norm_projection] def art49PenaltyStemProjection : LegalModel.EnumerationProjection art49PenaltyStem :=
   art49PenaltyStemMap.statement .penalty "县级以上人民政府人民防空主管部门"
     (decode := art49PenaltyStemMap.decodeExact
@@ -285,7 +287,7 @@ example :
   (art49.atPosition 49 "1" "造成损失的，应当依法赔偿损失").literalModel
     "造成损失的应当依法赔偿损失。" "仅第 49 条赔偿分句。" [.art49CompensateLoss]
 @[legal_model] def art49CompensateMap : LegalModel.EnumerationMapping art49CompensateModel :=
-  art49CompensateModel.mapSingle "造成损失的，应当依法赔偿损失"
+  art49CompensateModel.mapSingleExplicit "造成损失的，应当依法赔偿损失" [.art49CompensateLoss]
 @[norm_projection] def art49CompensateProjection : LegalModel.EnumerationProjection art49CompensateModel :=
   art49CompensateMap.statement .duty "造成损失的当事人"
     (decode := art49CompensateMap.decodeExact "依法赔偿损失" "造成损失的，应当依法赔偿损失")

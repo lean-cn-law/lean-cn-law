@@ -484,7 +484,7 @@ example :
     "对违反军队纪律的预备役人员按中央军委有关规定可以降低预备役军衔等级。"
     "仅第 16 条第 1 款。" [.art16p1Reduction]
 @[legal_model] def art16p1Map : LegalModel.EnumerationMapping art16p1Model :=
-  art16p1Model.mapSingle "对违反军队纪律的预备役人员，按照中央军事委员会的有关规定，可以降低其预备役军衔等级"
+  art16p1Model.mapSingleExplicit "对违反军队纪律的预备役人员，按照中央军事委员会的有关规定，可以降低其预备役军衔等级" [.art16p1Reduction]
 @[norm_projection] def art16p1Projection : LegalModel.EnumerationProjection art16p1Model :=
   art16p1Map.statement .penalty "违反军队纪律的预备役人员"
     (decode := art16p1Map.decodeExact "可以降低其预备役军衔等级"
@@ -496,7 +496,8 @@ example :
     "取消身份的相应取消预备役军衔，犯罪被依法判处剥夺政治权利或有期徒刑以上刑罚的应当剥夺预备役军衔。"
     "仅第 16 条第 2 款。" [.art16p2CancelAndDeprive]
 @[legal_model] def art16p2Map : LegalModel.EnumerationMapping art16p2Model :=
-  art16p2Model.mapSingle "依照本法规定取消预备役人员身份的，相应取消其预备役军衔；预备役人员犯罪或者退出预备役后犯罪，被依法判处剥夺政治权利或者有期徒刑以上刑罚的，应当剥夺其预备役军衔"
+  art16p2Model.mapSingleExplicit "依照本法规定取消预备役人员身份的，相应取消其预备役军衔；预备役人员犯罪或者退出预备役后犯罪，被依法判处剥夺政治权利或者有期徒刑以上刑罚的，应当剥夺其预备役军衔"
+  [.art16p2CancelAndDeprive]
 @[norm_projection] def art16p2Projection : LegalModel.EnumerationProjection art16p2Model :=
   art16p2Map.statement .penalty "预备役人员"
     (decode := art16p2Map.decodeExact
@@ -509,7 +510,7 @@ example :
     "批准取消或者剥夺预备役军衔的权限与批准授予相应预备役军衔的权限相同。"
     "仅第 16 条第 3 款。" [.art16p3ApprovalSame]
 @[legal_model] def art16p3Map : LegalModel.EnumerationMapping art16p3Model :=
-  art16p3Model.mapSingle "批准取消或者剥夺预备役军衔的权限，与批准授予相应预备役军衔的权限相同"
+  art16p3Model.mapSingleExplicit "批准取消或者剥夺预备役军衔的权限，与批准授予相应预备役军衔的权限相同" [.art16p3ApprovalSame]
 @[norm_projection] def art16p3Projection : LegalModel.EnumerationProjection art16p3Model :=
   art16p3Map.statement .procedure "批准取消或者剥夺预备役军衔的机关"
     (decode := art16p3Map.decodeExact "批准取消或者剥夺预备役军衔的权限，与批准授予相应预备役军衔的权限相同"
@@ -521,8 +522,9 @@ example :
     "动员令或应急动员措施发布后，部队应根据上级命令迅速下达征召通知并通报登记地兵役机关和所在单位。"
     "仅第 36 条第 1 款。" [.art36p1DispatchCallupNotice]
 @[legal_model] def art36p1Map : LegalModel.EnumerationMapping art36p1Model :=
-  art36p1Model.mapSingle
+  art36p1Model.mapSingleExplicit
     "在国家发布动员令或者国务院、中央军事委员会依法采取必要的国防动员措施后，部队应当根据上级的命令，迅速向被征召的预备役人员下达征召通知，并通报其预备役登记地县、自治县、不设区的市、市辖区人民政府兵役机关和所在单位"
+    [.art36p1DispatchCallupNotice]
 @[norm_projection] def art36p1Projection : LegalModel.EnumerationProjection art36p1Model :=
   art36p1Map.statement .duty "部队"
     (decode := art36p1Map.decodeExact
@@ -535,7 +537,7 @@ example :
   (notice.reading.source.atPosition 36 "2" "预备役人员接到征召通知后，必须按照要求在规定时间到指定地点报到。").literalModel
     "接到征召通知后须按要求在规定时间到指定地点报到。" "仅第 36 条第 2 款第一句。" [.art36p2ReportOnNotice]
 @[legal_model] def art36p2ReportMap : LegalModel.EnumerationMapping art36p2ReportModel :=
-  art36p2ReportModel.mapSingle "预备役人员接到征召通知后，必须按照要求在规定时间到指定地点报到"
+  art36p2ReportModel.mapSingleExplicit "预备役人员接到征召通知后，必须按照要求在规定时间到指定地点报到" [.art36p2ReportOnNotice]
 @[norm_projection] def art36p2ReportProjection : LegalModel.EnumerationProjection art36p2ReportModel :=
   art36p2ReportMap.statement .duty "预备役人员"
     (decode := art36p2ReportMap.decodeExact "按照要求在规定时间到指定地点报到"
@@ -548,7 +550,8 @@ example :
     "国家发布动员令后，尚未接到征召通知的预备役人员，未经部队和预备役登记地兵役机关批准，不得离开预备役登记地").literalModel
     "动员令后未接征召通知的预备役人员未经两方批准不得离开登记地。" "仅第 36 条第 2 款第二句前分句。" [.art36p2NoUnapprovedDeparture]
 @[legal_model] def art36p2BarMap : LegalModel.EnumerationMapping art36p2BarModel :=
-  art36p2BarModel.mapSingle "国家发布动员令后，尚未接到征召通知的预备役人员，未经部队和预备役登记地兵役机关批准，不得离开预备役登记地"
+  art36p2BarModel.mapSingleExplicit "国家发布动员令后，尚未接到征召通知的预备役人员，未经部队和预备役登记地兵役机关批准，不得离开预备役登记地"
+  [.art36p2NoUnapprovedDeparture]
 @[norm_projection] def art36p2BarProjection : LegalModel.EnumerationProjection art36p2BarModel :=
   art36p2BarMap.statement .prohibition "尚未接到征召通知的预备役人员"
     (decode := art36p2BarMap.decodeExact "离开预备役登记地"
@@ -559,7 +562,7 @@ example :
   (notice.reading.source.atPosition 36 "2" "已经离开的，应当立即返回或者原地待命。").literalModel
     "已经离开登记地的应当立即返回或者原地待命。" "仅第 36 条第 2 款第二句后分句。" [.art36p2ReturnOrStandby]
 @[legal_model] def art36p2ReturnMap : LegalModel.EnumerationMapping art36p2ReturnModel :=
-  art36p2ReturnModel.mapSingle "已经离开的，应当立即返回或者原地待命"
+  art36p2ReturnModel.mapSingleExplicit "已经离开的，应当立即返回或者原地待命" [.art36p2ReturnOrStandby]
 @[norm_projection] def art36p2ReturnProjection : LegalModel.EnumerationProjection art36p2ReturnModel :=
   art36p2ReturnMap.statement .duty "已经离开预备役登记地的尚未接到征召通知的预备役人员"
     (decode := art36p2ReturnMap.decodeExact "立即返回或者原地待命" "已经离开的，应当立即返回或者原地待命")
@@ -570,14 +573,14 @@ example :
   measures.reading.source.literalModel
     "第 45 条规范约束主体为预备役人员所在单位。" "仅第 45 条主体片段。" [.art45EmployerSubject]
 @[legal_model] def art45SubjectMap : LegalModel.EnumerationMapping art45SubjectModel :=
-  art45SubjectModel.mapSingle "预备役人员所在单位"
+  art45SubjectModel.mapSingleExplicit "预备役人员所在单位" [.art45EmployerSubject]
 
 @[legal_model] def art45NoRetaliationModel : LegalModel (List ReservistClause) :=
   (measures.reading.source.atPosition 45 "1"
     "不得因预备役人员履行预备役职责，对其作出辞退、解聘或者解除劳动关系、免职、降低待遇、处分等处理。").literalModel
     "所在单位不得因预备役人员履行预备役职责作出六类明列处理及同类处理。" "仅第 45 条禁止内容。" [.art45NoRetaliation]
 @[legal_model] def art45NoRetaliationMap : LegalModel.EnumerationMapping art45NoRetaliationModel :=
-  art45NoRetaliationModel.mapSingle "不得因预备役人员履行预备役职责，对其作出辞退、解聘或者解除劳动关系、免职、降低待遇、处分等处理"
+  art45NoRetaliationModel.mapSingleExplicit "不得因预备役人员履行预备役职责，对其作出辞退、解聘或者解除劳动关系、免职、降低待遇、处分等处理" [.art45NoRetaliation]
 @[norm_projection] def art45Projection : LegalModel.EnumerationProjection art45NoRetaliationModel :=
   art45NoRetaliationMap.statement .prohibition "预备役人员所在单位"
     (decode := art45NoRetaliationMap.decodeExact
@@ -588,7 +591,7 @@ example :
   minimum.reading.source.literalModel
     "预备役军官、预备役军士在本衔级服预备役最低年限为四年。" "仅第 51 条第 1 款。" [.art51p1FourYearMinimum]
 @[legal_model] def art51p1Map : LegalModel.EnumerationMapping art51p1Model :=
-  art51p1Model.mapSingle "预备役军官、预备役军士在本衔级服预备役的最低年限为四年"
+  art51p1Model.mapSingleExplicit "预备役军官、预备役军士在本衔级服预备役的最低年限为四年" [.art51p1FourYearMinimum]
 @[norm_projection] def art51p1Projection : LegalModel.EnumerationProjection art51p1Model :=
   art51p1Map.statement .composition "预备役军官、预备役军士"
     (decode := art51p1Map.decodeExact "在本衔级服预备役的最低年限为四年"
@@ -599,7 +602,7 @@ example :
   (voluntary.reading.source.atPosition 51 "2" "预备役军官、预备役军士服预备役未满本衔级最低年限的，不得申请退出预备役").literalModel
     "未满本衔级最低年限不得申请退出预备役。" "仅第 51 条第 2 款前分句。" [.art51p2NoEarlyApply]
 @[legal_model] def art51p2BarMap : LegalModel.EnumerationMapping art51p2BarModel :=
-  art51p2BarModel.mapSingle "预备役军官、预备役军士服预备役未满本衔级最低年限的，不得申请退出预备役"
+  art51p2BarModel.mapSingleExplicit "预备役军官、预备役军士服预备役未满本衔级最低年限的，不得申请退出预备役" [.art51p2NoEarlyApply]
 @[norm_projection] def art51p2BarProjection : LegalModel.EnumerationProjection art51p2BarModel :=
   art51p2BarMap.statement .prohibition "预备役军官、预备役军士"
     (decode := art51p2BarMap.decodeExact "不得申请退出预备役"
@@ -610,7 +613,7 @@ example :
   (voluntary.reading.source.atPosition 51 "2" "满最低年限的，本人提出申请、经批准可以退出预备役。").literalModel
     "满最低年限本人申请经批准可退出预备役。" "仅第 51 条第 2 款后分句。" [.art51p2ApplyAfterMin]
 @[legal_model] def art51p2AllowMap : LegalModel.EnumerationMapping art51p2AllowModel :=
-  art51p2AllowModel.mapSingle "满最低年限的，本人提出申请、经批准可以退出预备役"
+  art51p2AllowModel.mapSingleExplicit "满最低年限的，本人提出申请、经批准可以退出预备役" [.art51p2ApplyAfterMin]
 @[norm_projection] def art51p2AllowProjection : LegalModel.EnumerationProjection art51p2AllowModel :=
   art51p2AllowMap.statement .permission "预备役军官、预备役军士"
     (decode := art51p2AllowMap.decodeExact "本人提出申请、经批准可以退出预备役"
@@ -621,7 +624,7 @@ example :
   (soldier.reading.source.atPosition 51 "3" "预备役兵服预备役年限为四年，其中，预备役列兵、上等兵各为二年。").literalModel
     "预备役兵服预备役年限为四年，列兵、上等兵各二年。" "仅第 51 条第 3 款第一句。" [.art51p3SoldierTerm]
 @[legal_model] def art51p3TermMap : LegalModel.EnumerationMapping art51p3TermModel :=
-  art51p3TermModel.mapSingle "预备役兵服预备役年限为四年，其中，预备役列兵、上等兵各为二年"
+  art51p3TermModel.mapSingleExplicit "预备役兵服预备役年限为四年，其中，预备役列兵、上等兵各为二年" [.art51p3SoldierTerm]
 @[norm_projection] def art51p3TermProjection : LegalModel.EnumerationProjection art51p3TermModel :=
   art51p3TermMap.statement .composition "预备役兵"
     (decode := art51p3TermMap.decodeExact "服预备役年限为四年，其中预备役列兵、上等兵各为二年"
@@ -632,7 +635,7 @@ example :
   (soldier.reading.source.atPosition 51 "3" "预备役兵服预备役未满四年的，不得申请退出预备役。").literalModel
     "预备役兵未满四年不得申请退出预备役。" "仅第 51 条第 3 款第二句。" [.art51p3SoldierNoEarlyApply]
 @[legal_model] def art51p3BarMap : LegalModel.EnumerationMapping art51p3BarModel :=
-  art51p3BarModel.mapSingle "预备役兵服预备役未满四年的，不得申请退出预备役"
+  art51p3BarModel.mapSingleExplicit "预备役兵服预备役未满四年的，不得申请退出预备役" [.art51p3SoldierNoEarlyApply]
 @[norm_projection] def art51p3BarProjection : LegalModel.EnumerationProjection art51p3BarModel :=
   art51p3BarMap.statement .prohibition "预备役兵"
     (decode := art51p3BarMap.decodeExact "不得申请退出预备役"
@@ -643,7 +646,7 @@ example :
   (soldier.reading.source.atPosition 51 "3" "预备役兵服预备役满四年未被选改为预备役军士的，应当退出预备役。").literalModel
     "预备役兵满四年未被选改为军士的应当退出预备役。" "仅第 51 条第 3 款第三句。" [.art51p3SoldierExitIfNotSelected]
 @[legal_model] def art51p3ExitMap : LegalModel.EnumerationMapping art51p3ExitModel :=
-  art51p3ExitModel.mapSingle "预备役兵服预备役满四年未被选改为预备役军士的，应当退出预备役"
+  art51p3ExitModel.mapSingleExplicit "预备役兵服预备役满四年未被选改为预备役军士的，应当退出预备役" [.art51p3SoldierExitIfNotSelected]
 @[norm_projection] def art51p3ExitProjection : LegalModel.EnumerationProjection art51p3ExitModel :=
   art51p3ExitMap.statement .duty "预备役兵"
     (decode := art51p3ExitMap.decodeExact "应当退出预备役"
@@ -654,7 +657,7 @@ example :
   (ageDuty.reading.source.atPosition 52 "1" "预备役人员服预备役达到最高年龄的，应当退出预备役。").literalModel
     "预备役人员服预备役达到最高年龄的应当退出预备役。" "仅第 52 条首句。" [.art52p1AgeExitDuty]
 @[legal_model] def art52p1ExitMap : LegalModel.EnumerationMapping art52p1ExitModel :=
-  art52p1ExitModel.mapSingle "预备役人员服预备役达到最高年龄的，应当退出预备役"
+  art52p1ExitModel.mapSingleExplicit "预备役人员服预备役达到最高年龄的，应当退出预备役" [.art52p1AgeExitDuty]
 @[norm_projection] def art52p1ExitProjection : LegalModel.EnumerationProjection art52p1ExitModel :=
   art52p1ExitMap.statement .duty "预备役人员"
     (decode := art52p1ExitMap.decodeExact "应当退出预备役"
@@ -665,7 +668,7 @@ example :
   (ageDuty.reading.source.atPosition 52 "1" "预备役人员服预备役的最高年龄：").literalModel
     "第 52 条最高年龄分档表统领句。" "仅第 52 条第二句统领句。" [.art52p1AgeTableStem]
 @[legal_model] def art52p1TableMap : LegalModel.EnumerationMapping art52p1TableModel :=
-  art52p1TableModel.mapSingle "预备役人员服预备役的最高年龄"
+  art52p1TableModel.mapSingleExplicit "预备役人员服预备役的最高年龄" [.art52p1AgeTableStem]
 @[norm_projection] def art52p1TableProjection : LegalModel.EnumerationProjection art52p1TableModel :=
   art52p1TableMap.statement .composition "预备役人员"
     (decode := art52p1TableMap.decodeExact
@@ -676,21 +679,22 @@ example :
 @[legal_model] def art52Item1FullModel : LegalModel (List ReservistClause) :=
   command.reading.source.literalModel "指挥管理军官最高年龄整项。" "第 52 条第（一）项。" [.art52Item1Full]
 @[legal_model] def art52Item1FullMap : LegalModel.EnumerationMapping art52Item1FullModel :=
-  art52Item1FullModel.mapSingle "预备役指挥管理军官：预备役尉官为四十五周岁，预备役校官为六十周岁"
+  art52Item1FullModel.mapSingleExplicit "预备役指挥管理军官：预备役尉官为四十五周岁，预备役校官为六十周岁" [.art52Item1Full]
 
 @[legal_model] def art52Item2FullModel : LegalModel (List ReservistClause) :=
   technical.reading.source.literalModel "专业技术军官最高年龄整项。" "第 52 条第（二）项。" [.art52Item2Full]
 @[legal_model] def art52Item2FullMap : LegalModel.EnumerationMapping art52Item2FullModel :=
-  art52Item2FullModel.mapSingle "预备役专业技术军官：预备役尉官为五十周岁，预备役校官为六十周岁"
+  art52Item2FullModel.mapSingleExplicit "预备役专业技术军官：预备役尉官为五十周岁，预备役校官为六十周岁" [.art52Item2Full]
 
 @[legal_model] def art52Item3FullModel : LegalModel (List ReservistClause) :=
   ncos.reading.source.literalModel "预备役军士最高年龄整项。" "第 52 条第（三）项。" [.art52Item3Full]
 @[legal_model] def art52Item3FullMap : LegalModel.EnumerationMapping art52Item3FullModel :=
-  art52Item3FullModel.mapSingle "预备役军士：预备役下士、中士、二级上士均为四十五周岁，预备役一级上士、三级军士长、二级军士长、一级军士长均为五十五周岁"
+  art52Item3FullModel.mapSingleExplicit "预备役军士：预备役下士、中士、二级上士均为四十五周岁，预备役一级上士、三级军士长、二级军士长、一级军士长均为五十五周岁"
+  [.art52Item3Full]
 
 @[legal_model] def art52Item4FullModel : LegalModel (List ReservistClause) :=
   troops.reading.source.literalModel "预备役兵最高年龄整项。" "第 52 条第（四）项。" [.art52Item4Full]
 @[legal_model] def art52Item4FullMap : LegalModel.EnumerationMapping art52Item4FullModel :=
-  art52Item4FullModel.mapSingle "预备役兵为三十周岁"
+  art52Item4FullModel.mapSingleExplicit "预备役兵为三十周岁" [.art52Item4Full]
 
 end CnLaw.Semantics.Reservists.Service

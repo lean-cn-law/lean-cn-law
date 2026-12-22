@@ -374,7 +374,8 @@ example :
     "国家的主权、统一、领土完整、安全和发展利益遭受威胁时，全国人民代表大会常务委员会依照宪法和有关法律的规定，决定全国总动员或者局部动员。").literalModel
     "国家核心利益遭受威胁时全国人大常委会依法决定全国总动员或者局部动员。" "仅第 13 条前句。" [.art13NpcscDecision]
 @[legal_model] def art13NpcscMap : LegalModel.EnumerationMapping art13NpcscModel :=
-  art13NpcscModel.mapSingle "国家的主权、统一、领土完整、安全和发展利益遭受威胁时，全国人民代表大会常务委员会依照宪法和有关法律的规定，决定全国总动员或者局部动员"
+  art13NpcscModel.mapSingleExplicit "国家的主权、统一、领土完整、安全和发展利益遭受威胁时，全国人民代表大会常务委员会依照宪法和有关法律的规定，决定全国总动员或者局部动员"
+  [.art13NpcscDecision]
 @[norm_projection] def art13NpcscProjection : LegalModel.EnumerationProjection art13NpcscModel :=
   art13NpcscMap.statement .authority "全国人民代表大会常务委员会"
     (decode := art13NpcscMap.decodeExact "决定全国总动员或者局部动员"
@@ -386,7 +387,7 @@ example :
     "中华人民共和国主席根据全国人民代表大会常务委员会的决定，发布动员令。").literalModel
     "中华人民共和国主席根据全国人大常委会的决定发布动员令。" "仅第 13 条后句。" [.art13PresidentOrder]
 @[legal_model] def art13PresidentMap : LegalModel.EnumerationMapping art13PresidentModel :=
-  art13PresidentModel.mapSingle "中华人民共和国主席根据全国人民代表大会常务委员会的决定，发布动员令"
+  art13PresidentModel.mapSingleExplicit "中华人民共和国主席根据全国人民代表大会常务委员会的决定，发布动员令" [.art13PresidentOrder]
 @[norm_projection] def art13PresidentProjection : LegalModel.EnumerationProjection art13PresidentModel :=
   art13PresidentMap.statement .authority "中华人民共和国主席"
     (decode := art13PresidentMap.decodeExact "发布动员令"
@@ -398,7 +399,7 @@ example :
     "国务院、中央军事委员会向全国人民代表大会常务委员会提出实施全国总动员或者局部动员的议案").literalModel
     "国务院、中央军事委员会向全国人大常委会提出动员议案。" "仅第 14 条第 1 款前句。" [.art14p1Proposal]
 @[legal_model] def art14p1ProposalMap : LegalModel.EnumerationMapping art14p1ProposalModel :=
-  art14p1ProposalModel.mapSingle "国务院、中央军事委员会向全国人民代表大会常务委员会提出实施全国总动员或者局部动员的议案"
+  art14p1ProposalModel.mapSingleExplicit "国务院、中央军事委员会向全国人民代表大会常务委员会提出实施全国总动员或者局部动员的议案" [.art14p1Proposal]
 @[norm_projection] def art14p1ProposalProjection : LegalModel.EnumerationProjection art14p1ProposalModel :=
   art14p1ProposalMap.statement .authority "国务院、中央军事委员会"
     (decode := art14p1ProposalMap.decodeExact "向全国人民代表大会常务委员会提出实施全国总动员或者局部动员的议案"
@@ -409,7 +410,7 @@ example :
     "根据全国人民代表大会常务委员会的决定和中华人民共和国主席发布的动员令，组织国防动员的实施。").literalModel
     "根据决定和动员令组织国防动员实施。" "仅第 14 条第 1 款后句。" [.art14p1Implementation]
 @[legal_model] def art14p1ImplMap : LegalModel.EnumerationMapping art14p1ImplModel :=
-  art14p1ImplModel.mapSingle "根据全国人民代表大会常务委员会的决定和中华人民共和国主席发布的动员令，组织国防动员的实施"
+  art14p1ImplModel.mapSingleExplicit "根据全国人民代表大会常务委员会的决定和中华人民共和国主席发布的动员令，组织国防动员的实施" [.art14p1Implementation]
 @[norm_projection] def art14p1ImplProjection : LegalModel.EnumerationProjection art14p1ImplModel :=
   art14p1ImplMap.statement .duty "国务院、中央军事委员会"
     (decode := art14p1ImplMap.decodeExact "组织国防动员的实施"
@@ -421,7 +422,8 @@ example :
     "国家的主权、统一、领土完整、安全和发展利益遭受直接威胁必须立即采取应对措施时，国务院、中央军事委员会可以根据应急处置的需要，采取本法规定的必要的国防动员措施").literalModel
     "遭受直接威胁须立即应对时，国务院和中央军委可根据应急需要采取必要国防动员措施。" "仅第 14 条第 2 款前句。" [.art14p2EmergencyMeasure]
 @[legal_model] def art14p2MeasureMap : LegalModel.EnumerationMapping art14p2MeasureModel :=
-  art14p2MeasureModel.mapSingle "国家的主权、统一、领土完整、安全和发展利益遭受直接威胁必须立即采取应对措施时，国务院、中央军事委员会可以根据应急处置的需要，采取本法规定的必要的国防动员措施"
+  art14p2MeasureModel.mapSingleExplicit "国家的主权、统一、领土完整、安全和发展利益遭受直接威胁必须立即采取应对措施时，国务院、中央军事委员会可以根据应急处置的需要，采取本法规定的必要的国防动员措施"
+  [.art14p2EmergencyMeasure]
 @[norm_projection] def art14p2MeasureProjection : LegalModel.EnumerationProjection art14p2MeasureModel :=
   art14p2MeasureMap.statement .authority "国务院、中央军事委员会"
     (decode := art14p2MeasureMap.decodeExact "采取本法规定的必要的国防动员措施"
@@ -432,7 +434,7 @@ example :
   (emergency.reading.source.atPosition 14 "2" "同时向全国人民代表大会常务委员会报告。").literalModel
     "采取应急措施同时向全国人大常委会报告。" "仅第 14 条第 2 款后句。" [.art14p2SimultaneousReport]
 @[legal_model] def art14p2ReportMap : LegalModel.EnumerationMapping art14p2ReportModel :=
-  art14p2ReportModel.mapSingle "同时向全国人民代表大会常务委员会报告"
+  art14p2ReportModel.mapSingleExplicit "同时向全国人民代表大会常务委员会报告" [.art14p2SimultaneousReport]
 @[norm_projection] def art14p2ReportProjection : LegalModel.EnumerationProjection art14p2ReportModel :=
   art14p2ReportMap.statement .duty "国务院、中央军事委员会"
     (decode := art14p2ReportMap.decodeExact "向全国人民代表大会常务委员会报告"
@@ -444,7 +446,7 @@ example :
   (reserve.reading.source.atPosition 42 "1" "战略物资按照国家有关规定调用。").literalModel
     "战略物资按照国家有关规定调用。" "仅第 42 条前句。" [.art42GeneralCall]
 @[legal_model] def art42GeneralMap : LegalModel.EnumerationMapping art42GeneralModel :=
-  art42GeneralModel.mapSingle "战略物资按照国家有关规定调用"
+  art42GeneralModel.mapSingleExplicit "战略物资按照国家有关规定调用" [.art42GeneralCall]
 @[norm_projection] def art42GeneralProjection : LegalModel.EnumerationProjection art42GeneralModel :=
   art42GeneralMap.statement .procedure "战略物资调用机关"
     (decode := art42GeneralMap.decodeExact "战略物资按照国家有关规定调用" "战略物资按照国家有关规定调用")
@@ -454,7 +456,7 @@ example :
     "国家决定实施国防动员后，战略物资的调用由国务院和中央军事委员会或者其授权的机关批准。").literalModel
     "动员决定后战略物资调用由国务院和中央军委或其授权机关批准。" "仅第 42 条后句。" [.art42MobilizedApproval]
 @[legal_model] def art42ApproveMap : LegalModel.EnumerationMapping art42ApproveModel :=
-  art42ApproveModel.mapSingle "国家决定实施国防动员后，战略物资的调用由国务院和中央军事委员会或者其授权的机关批准"
+  art42ApproveModel.mapSingleExplicit "国家决定实施国防动员后，战略物资的调用由国务院和中央军事委员会或者其授权的机关批准" [.art42MobilizedApproval]
 @[norm_projection] def art42ApproveProjection : LegalModel.EnumerationProjection art42ApproveModel :=
   art42ApproveMap.statement .authority "国务院和中央军事委员会或者其授权的机关"
     (decode := art42ApproveMap.decodeExact "批准战略物资的调用"
@@ -465,7 +467,7 @@ example :
   available.reading.source.literalModel
     "储备物资无法及时满足动员需要时，县级以上人民政府可以依法对民用资源征收、征用。" "仅第 63 条第 1 款。" [.art63p1RequisitionPower]
 @[legal_model] def art63p1Map : LegalModel.EnumerationMapping art63p1Model :=
-  art63p1Model.mapSingle "国家决定实施国防动员后，储备物资无法及时满足动员需要的，县级以上人民政府可以依法对民用资源进行征收、征用"
+  art63p1Model.mapSingleExplicit "国家决定实施国防动员后，储备物资无法及时满足动员需要的，县级以上人民政府可以依法对民用资源进行征收、征用" [.art63p1RequisitionPower]
 @[norm_projection] def art63p1Projection : LegalModel.EnumerationProjection art63p1Model :=
   art63p1Map.statement .authority "县级以上人民政府"
     (decode := art63p1Map.decodeExact "对民用资源进行征收、征用"
@@ -477,7 +479,8 @@ example :
     "本法所称民用资源，是指组织和个人所有或者使用的用于社会生产、服务和生活的设施、设备、交通工具、场所和其他资源。").literalModel
     "界定民用资源的法定外延。" "仅第 63 条第 2 款。" [.art63p2CivilianResourceDef]
 @[legal_model] def art63p2Map : LegalModel.EnumerationMapping art63p2Model :=
-  art63p2Model.mapSingle "本法所称民用资源，是指组织和个人所有或者使用的用于社会生产、服务和生活的设施、设备、交通工具、场所和其他资源"
+  art63p2Model.mapSingleExplicit "本法所称民用资源，是指组织和个人所有或者使用的用于社会生产、服务和生活的设施、设备、交通工具、场所和其他资源"
+  [.art63p2CivilianResourceDef]
 @[norm_projection] def art63p2Projection : LegalModel.EnumerationProjection art63p2Model :=
   art63p2Map.statement .composition "本法"
     (decode := art63p2Map.decodeExact "界定民用资源的法定概念，即组织和个人所有或者使用的用于社会生产、服务和生活的设施、设备、交通工具、场所和其他资源"
@@ -488,7 +491,7 @@ example :
   (procedure.reading.source.atPosition 64 "1" "任何组织和个人都有接受依法征收、征用民用资源的义务。").literalModel
     "任何组织和个人均有接受依法征收、征用民用资源的义务。" "仅第 64 条第 1 款。" [.art64p1AcceptObligation]
 @[legal_model] def art64p1Map : LegalModel.EnumerationMapping art64p1Model :=
-  art64p1Model.mapSingle "任何组织和个人都有接受依法征收、征用民用资源的义务"
+  art64p1Model.mapSingleExplicit "任何组织和个人都有接受依法征收、征用民用资源的义务" [.art64p1AcceptObligation]
 @[norm_projection] def art64p1Projection : LegalModel.EnumerationProjection art64p1Model :=
   art64p1Map.statement .duty "任何组织和个人"
     (decode := art64p1Map.decodeExact "接受依法征收、征用民用资源的义务" "任何组织和个人都有接受依法征收、征用民用资源的义务")
@@ -498,7 +501,7 @@ example :
     "需要使用民用资源的中国人民解放军现役部队和预备役部队、中国人民武装警察部队、民兵组织，应当提出征收、征用需求").literalModel
     "需要使用民用资源的武装力量与民兵组织应当提出征收、征用需求。" "仅第 64 条第 2 款第一分句。" [.art64p2ForcesDemand]
 @[legal_model] def art64p2DemandMap : LegalModel.EnumerationMapping art64p2DemandModel :=
-  art64p2DemandModel.mapSingle "需要使用民用资源的中国人民解放军现役部队和预备役部队、中国人民武装警察部队、民兵组织，应当提出征收、征用需求"
+  art64p2DemandModel.mapSingleExplicit "需要使用民用资源的中国人民解放军现役部队和预备役部队、中国人民武装警察部队、民兵组织，应当提出征收、征用需求" [.art64p2ForcesDemand]
 @[norm_projection] def art64p2DemandProjection : LegalModel.EnumerationProjection art64p2DemandModel :=
   art64p2DemandMap.statement .duty "中国人民解放军现役部队和预备役部队、中国人民武装警察部队、民兵组织"
     (decode := art64p2DemandMap.decodeExact "提出征收、征用需求"
@@ -510,7 +513,7 @@ example :
     "由县级以上人民政府依照法律规定的权限和程序统一组织征收、征用。").literalModel
     "县级以上人民政府依法定权限和程序统一组织征收、征用。" "仅第 64 条第 2 款第二分句。" [.art64p2GovUnifiedOrganize]
 @[legal_model] def art64p2OrganizeMap : LegalModel.EnumerationMapping art64p2OrganizeModel :=
-  art64p2OrganizeModel.mapSingle "由县级以上人民政府依照法律规定的权限和程序统一组织征收、征用"
+  art64p2OrganizeModel.mapSingleExplicit "由县级以上人民政府依照法律规定的权限和程序统一组织征收、征用" [.art64p2GovUnifiedOrganize]
 @[norm_projection] def art64p2OrganizeProjection : LegalModel.EnumerationProjection art64p2OrganizeModel :=
   art64p2OrganizeMap.statement .authority "县级以上人民政府"
     (decode := art64p2OrganizeMap.decodeExact "统一组织征收、征用"
@@ -521,7 +524,7 @@ example :
   records.reading.source.literalModel
     "县级以上人民政府应当对被征收、征用的民用资源予以登记并出具凭证。" "仅第 64 条第 2 款末句。" [.art64p2RegisterAndReceipt]
 @[legal_model] def art64p2RecordMap : LegalModel.EnumerationMapping art64p2RecordModel :=
-  art64p2RecordModel.mapSingle "县级以上人民政府应当对被征收、征用的民用资源予以登记并出具凭证"
+  art64p2RecordModel.mapSingleExplicit "县级以上人民政府应当对被征收、征用的民用资源予以登记并出具凭证" [.art64p2RegisterAndReceipt]
 @[norm_projection] def art64p2RecordProjection : LegalModel.EnumerationProjection art64p2RecordModel :=
   art64p2RecordMap.statement .duty "县级以上人民政府"
     (decode := art64p2RecordMap.decodeExact "对被征收、征用的民用资源予以登记并出具凭证"
@@ -531,7 +534,7 @@ example :
   exemptions.reading.source.literalModel
     "下列民用资源免予征收、征用。" "仅第 65 条统领句。" [.art65ExemptionStem]
 @[legal_model] def art65StemMap : LegalModel.EnumerationMapping art65StemModel :=
-  art65StemModel.mapSingle "下列民用资源免予征收、征用"
+  art65StemModel.mapSingleExplicit "下列民用资源免予征收、征用" [.art65ExemptionStem]
 @[norm_projection] def art65StemProjection : LegalModel.EnumerationProjection art65StemModel :=
   art65StemMap.statement .exemption "民用资源"
     (decode := art65StemMap.decodeExact "免予征收、征用" "下列民用资源免予征收、征用")
@@ -544,26 +547,26 @@ example :
   (exemptions.reading.source.atPosition 65 "1.1" "（一）个人和家庭生活必需的物品和居住场所；").literalModel
     "个人和家庭生活必需品与居住场所免予征收征用。" "第 65 条第（一）项。" [.household]
 @[legal_model] def art65Item1Map : LegalModel.EnumerationMapping art65Item1Model :=
-  art65Item1Model.mapSingle "个人和家庭生活必需的物品和居住场所"
+  art65Item1Model.mapSingleExplicit "个人和家庭生活必需的物品和居住场所" [.household]
 
 @[legal_model] def art65Item2Model : LegalModel (List Exemption) :=
   (exemptions.reading.source.atPosition 65 "1.2"
     "（二）托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等保障儿童、老人、残疾人和救助对象生活必需的物品和居住场所；").literalModel
     "社会照护福利救助机构保障对象生活必需品与居住场所免予征收征用。" "第 65 条第（二）项。" [.institution]
 @[legal_model] def art65Item2Map : LegalModel.EnumerationMapping art65Item2Model :=
-  art65Item2Model.mapSingle "托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等保障儿童、老人、残疾人和救助对象生活必需的物品和居住场所"
+  art65Item2Model.mapSingleExplicit "托育机构、幼儿园、儿童福利机构、养老机构、残疾人康复机构、救助管理机构等保障儿童、老人、残疾人和救助对象生活必需的物品和居住场所" [.institution]
 
 @[legal_model] def art65Item3Model : LegalModel (List Exemption) :=
   (exemptions.reading.source.atPosition 65 "1.3" "（三）法律、行政法规规定免予征收、征用的其他民用资源。").literalModel
     "法律、行政法规规定免予征收、征用的其他民用资源。" "第 65 条第（三）项。" [.otherLaw]
 @[legal_model] def art65Item3Map : LegalModel.EnumerationMapping art65Item3Model :=
-  art65Item3Model.mapSingle "法律、行政法规规定免予征收、征用的其他民用资源"
+  art65Item3Model.mapSingleExplicit "法律、行政法规规定免予征收、征用的其他民用资源" [.otherLaw]
 
 @[legal_model] def art67p1ReturnModel : LegalModel (List ResourceClause) :=
   (restitution.reading.source.atPosition 67 "1" "被征用的民用资源使用完毕，县级以上人民政府应当及时组织返还").literalModel
     "被征用民用资源使用完毕应及时组织返还。" "仅第 67 条第 1 款第一分句。" [.art67p1Return]
 @[legal_model] def art67p1ReturnMap : LegalModel.EnumerationMapping art67p1ReturnModel :=
-  art67p1ReturnModel.mapSingle "被征用的民用资源使用完毕，县级以上人民政府应当及时组织返还"
+  art67p1ReturnModel.mapSingleExplicit "被征用的民用资源使用完毕，县级以上人民政府应当及时组织返还" [.art67p1Return]
 @[norm_projection] def art67p1ReturnProjection : LegalModel.EnumerationProjection art67p1ReturnModel :=
   art67p1ReturnMap.statement .duty "县级以上人民政府"
     (decode := art67p1ReturnMap.decodeExact "及时组织返还"
@@ -575,7 +578,7 @@ example :
   (restitution.reading.source.atPosition 67 "1" "经过改造的，应当恢复原使用功能后返还").literalModel
     "经过改造的应当恢复原使用功能后返还。" "仅第 67 条第 1 款第二分句。" [.art67p1RestoreBeforeReturn]
 @[legal_model] def art67p1RestoreMap : LegalModel.EnumerationMapping art67p1RestoreModel :=
-  art67p1RestoreModel.mapSingle "经过改造的，应当恢复原使用功能后返还"
+  art67p1RestoreModel.mapSingleExplicit "经过改造的，应当恢复原使用功能后返还" [.art67p1RestoreBeforeReturn]
 @[norm_projection] def art67p1RestoreProjection : LegalModel.EnumerationProjection art67p1RestoreModel :=
   art67p1RestoreMap.statement .duty "县级以上人民政府"
     (decode := art67p1RestoreMap.decodeExact "恢复原使用功能后返还" "经过改造的，应当恢复原使用功能后返还")
@@ -585,13 +588,13 @@ example :
   compensation.reading.source.literalModel
     "毁损、灭失及因征收征用造成直接经济损失的给予公平合理补偿。" "仅第 67 条第 1 款末分句。" [.art67p1FairCompensation]
 @[legal_model] def art67p1CompMap : LegalModel.EnumerationMapping art67p1CompModel :=
-  art67p1CompModel.mapSingle "毁损、灭失的，以及因征收、征用造成直接经济损失的，给予公平、合理的补偿"
+  art67p1CompModel.mapSingleExplicit "毁损、灭失的，以及因征收、征用造成直接经济损失的，给予公平、合理的补偿" [.art67p1FairCompensation]
 
 @[legal_model] def art67p2Model : LegalModel (List ResourceClause) :=
   (restitution.reading.source.atPosition 67 "2" "民用资源征收、征用与补偿经费，按照国家有关规定执行。").literalModel
     "民用资源征收、征用与补偿经费按照国家有关规定执行。" "仅第 67 条第 2 款。" [.art67p2FundingExecution]
 @[legal_model] def art67p2Map : LegalModel.EnumerationMapping art67p2Model :=
-  art67p2Model.mapSingle "民用资源征收、征用与补偿经费，按照国家有关规定执行"
+  art67p2Model.mapSingleExplicit "民用资源征收、征用与补偿经费，按照国家有关规定执行" [.art67p2FundingExecution]
 @[norm_projection] def art67p2Projection : LegalModel.EnumerationProjection art67p2Model :=
   art67p2Map.statement .procedure "民用资源征收、征用与补偿经费的管理执行单位"
     (decode := art67p2Map.decodeExact "民用资源征收、征用与补偿经费按照国家有关规定执行"
@@ -603,7 +606,7 @@ example :
   specialBasis.reading.source.literalModel
     "国家决定实施国防动员后可在实施国防动员区域采取下列特别措施。" "仅第 73 条统领句。" [.art73Stem]
 @[legal_model] def art73StemMap : LegalModel.EnumerationMapping art73StemModel :=
-  art73StemModel.mapSingle "国家决定实施国防动员后，根据需要，可以依法在实施国防动员的区域采取下列特别措施"
+  art73StemModel.mapSingleExplicit "国家决定实施国防动员后，根据需要，可以依法在实施国防动员的区域采取下列特别措施" [.art73Stem]
 @[norm_projection] def art73StemProjection : LegalModel.EnumerationProjection art73StemModel :=
   art73StemMap.statement .permission "国家"
     (decode := art73StemMap.decodeExact "依法在实施国防动员的区域采取特别措施"
@@ -616,7 +619,8 @@ example :
     "对金融、交通运输、邮政、电信、新闻出版、广播电视、信息网络、无线电、能源水源供应、医药卫生、食品和粮食供应、商业贸易等行业实行管制；").literalModel
     "对重点行业实行管制。" "仅第 73 条第（一）项。" [.art73Item1IndustryControl]
 @[legal_model] def art73Item1Map : LegalModel.EnumerationMapping art73Item1Model :=
-  art73Item1Model.mapSingle "对金融、交通运输、邮政、电信、新闻出版、广播电视、信息网络、无线电、能源水源供应、医药卫生、食品和粮食供应、商业贸易等行业实行管制"
+  art73Item1Model.mapSingleExplicit "对金融、交通运输、邮政、电信、新闻出版、广播电视、信息网络、无线电、能源水源供应、医药卫生、食品和粮食供应、商业贸易等行业实行管制"
+  [.art73Item1IndustryControl]
 @[norm_projection] def art73Item1Projection : LegalModel.EnumerationProjection art73Item1Model :=
   art73Item1Map.statement .permission "国家"
     (decode := art73Item1Map.decodeExact
@@ -630,7 +634,7 @@ example :
     "对人员活动的区域、时间、方式以及物资、运载工具进出的区域进行必要的限制；").literalModel
     "对人员活动及物资运载工具进出区域进行必要限制。" "仅第 73 条第（二）项。" [.art73Item2MovementLimits]
 @[legal_model] def art73Item2Map : LegalModel.EnumerationMapping art73Item2Model :=
-  art73Item2Model.mapSingle "对人员活动的区域、时间、方式以及物资、运载工具进出的区域进行必要的限制"
+  art73Item2Model.mapSingleExplicit "对人员活动的区域、时间、方式以及物资、运载工具进出的区域进行必要的限制" [.art73Item2MovementLimits]
 @[norm_projection] def art73Item2Projection : LegalModel.EnumerationProjection art73Item2Model :=
   art73Item2Map.statement .permission "国家"
     (decode := art73Item2Map.decodeExact "对人员活动的区域、时间、方式以及物资、运载工具进出的区域进行必要的限制"
@@ -642,7 +646,7 @@ example :
   (specialBasis.reading.source.atPosition 73 "1" "在机关、团体和企业事业单位实行特殊工作制度；").literalModel
     "在机关、团体和企业事业单位实行特殊工作制度。" "仅第 73 条第（三）项。" [.art73Item3SpecialWorkSystem]
 @[legal_model] def art73Item3Map : LegalModel.EnumerationMapping art73Item3Model :=
-  art73Item3Model.mapSingle "在机关、团体和企业事业单位实行特殊工作制度"
+  art73Item3Model.mapSingleExplicit "在机关、团体和企业事业单位实行特殊工作制度" [.art73Item3SpecialWorkSystem]
 @[norm_projection] def art73Item3Projection : LegalModel.EnumerationProjection art73Item3Model :=
   art73Item3Map.statement .permission "国家"
     (decode := art73Item3Map.decodeExact "在机关、团体和企业事业单位实行特殊工作制度"
@@ -654,7 +658,7 @@ example :
   (specialBasis.reading.source.atPosition 73 "1" "为武装力量优先提供各种交通保障；").literalModel
     "为武装力量优先提供各种交通保障。" "仅第 73 条第（四）项。" [.art73Item4PriorityTransport]
 @[legal_model] def art73Item4Map : LegalModel.EnumerationMapping art73Item4Model :=
-  art73Item4Model.mapSingle "为武装力量优先提供各种交通保障"
+  art73Item4Model.mapSingleExplicit "为武装力量优先提供各种交通保障" [.art73Item4PriorityTransport]
 @[norm_projection] def art73Item4Projection : LegalModel.EnumerationProjection art73Item4Model :=
   art73Item4Map.statement .permission "国家"
     (decode := art73Item4Map.decodeExact "为武装力量优先提供各种交通保障" "为武装力量优先提供各种交通保障")
@@ -665,7 +669,7 @@ example :
   (specialBasis.reading.source.atPosition 73 "1" "需要采取的其他特别措施。").literalModel
     "需要采取的其他特别措施。" "仅第 73 条第（五）项。" [.art73Item5OtherSpecial]
 @[legal_model] def art73Item5Map : LegalModel.EnumerationMapping art73Item5Model :=
-  art73Item5Model.mapSingle "需要采取的其他特别措施"
+  art73Item5Model.mapSingleExplicit "需要采取的其他特别措施" [.art73Item5OtherSpecial]
 @[norm_projection] def art73Item5Projection : LegalModel.EnumerationProjection art73Item5Model :=
   art73Item5Map.statement .permission "国家"
     (decode := art73Item5Map.decodeExact "采取需要采取的其他特别措施" "需要采取的其他特别措施")
@@ -677,7 +681,7 @@ example :
     "在全国或者部分省、自治区、直辖市实行特别措施，由国务院、中央军事委员会决定并组织实施；").literalModel
     "在全国或部分省级区域实行特别措施由国务院和中央军委决定并组织实施。" "仅第 74 条第一分句。" [.art74NationalOrProvince]
 @[legal_model] def art74NationalMap : LegalModel.EnumerationMapping art74NationalModel :=
-  art74NationalModel.mapSingle "在全国或者部分省、自治区、直辖市实行特别措施，由国务院、中央军事委员会决定并组织实施"
+  art74NationalModel.mapSingleExplicit "在全国或者部分省、自治区、直辖市实行特别措施，由国务院、中央军事委员会决定并组织实施" [.art74NationalOrProvince]
 @[norm_projection] def art74NationalProjection : LegalModel.EnumerationProjection art74NationalModel :=
   art74NationalMap.statement .authority "国务院、中央军事委员会"
     (decode := art74NationalMap.decodeExact "决定并组织实施在全国或者部分省、自治区、直辖市实行特别措施"
@@ -689,7 +693,7 @@ example :
     "在省、自治区、直辖市范围内的部分地区实行特别措施，由国务院、中央军事委员会决定，").literalModel
     "在省内部分地区实行特别措施由国务院和中央军委决定。" "仅第 74 条第二分句。" [.art74WithinProvinceDecision]
 @[legal_model] def art74LocalDecideMap : LegalModel.EnumerationMapping art74LocalDecideModel :=
-  art74LocalDecideModel.mapSingle "在省、自治区、直辖市范围内的部分地区实行特别措施，由国务院、中央军事委员会决定"
+  art74LocalDecideModel.mapSingleExplicit "在省、自治区、直辖市范围内的部分地区实行特别措施，由国务院、中央军事委员会决定" [.art74WithinProvinceDecision]
 @[norm_projection] def art74LocalDecideProjection : LegalModel.EnumerationProjection art74LocalDecideModel :=
   art74LocalDecideMap.statement .authority "国务院、中央军事委员会"
     (decode := art74LocalDecideMap.decodeExact "决定在省、自治区、直辖市范围内的部分地区实行特别措施"
@@ -701,7 +705,7 @@ example :
     "由特别措施实施区域所在省、自治区、直辖市人民政府和同级军事机关组织实施。").literalModel
     "省内部分地区特别措施由所在省级人民政府和同级军事机关组织实施。" "仅第 74 条末分句。" [.art74WithinProvinceExecute]
 @[legal_model] def art74LocalExecMap : LegalModel.EnumerationMapping art74LocalExecModel :=
-  art74LocalExecModel.mapSingle "由特别措施实施区域所在省、自治区、直辖市人民政府和同级军事机关组织实施"
+  art74LocalExecModel.mapSingleExplicit "由特别措施实施区域所在省、自治区、直辖市人民政府和同级军事机关组织实施" [.art74WithinProvinceExecute]
 @[norm_projection] def art74LocalExecProjection : LegalModel.EnumerationProjection art74LocalExecModel :=
   art74LocalExecMap.statement .authority "特别措施实施区域所在省、自治区、直辖市人民政府和同级军事机关"
     (decode := art74LocalExecMap.decodeExact "组织实施特别措施"
