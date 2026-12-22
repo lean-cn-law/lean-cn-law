@@ -493,4 +493,38 @@ example :
       (.established, .negated) := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art23_restoration_negated_iff (r p o : FactStatus) (m : RestorationMeasure → FactStatus) :
+    art23RestorationDuty.expected r p m o = .negated ↔
+      r = .established ∧
+      (p = .negated ∨
+        (m .manualAfforestationGrass = .negated ∧
+         m .aerialSeeding = .negated ∧
+         m .sandClosureProtection = .negated ∧
+         m .ecologicalWaterAllocation = .negated ∧
+         o = .negated)) := by
+  simp [art23RestorationDuty, art23Measures, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art32_budget_negated_iff (g b s : FactStatus) :
+    ((art32BudgetAndSubprojects.expected g b s).1 = .negated ↔ g = .established ∧ b = .negated) ∧
+    ((art32BudgetAndSubprojects.expected g b s).2 = .negated ↔ g = .negated ∨ s = .negated) := by
+  simp [art32BudgetAndSubprojects, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art36_research_incentive_negated_iff (r o : FactStatus)
+    (d : Art36ResearchDomain → FactStatus) :
+    art36ResearchIncentive.expected r d o = .negated ↔
+      r = .negated ∨
+      (d .desertificationControl = .negated ∧
+       d .desertEnergy = .negated ∧
+       d .desertEconomicCrops = .negated ∧
+       d .waterSavingIrrigation = .negated ∧
+       d .grasslandDegradationPrevention = .negated ∧
+       d .drylandFarming = .negated ∧
+       o = .negated) := by
+  simp [art36ResearchIncentive, art36Domains, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Ecology.DesertificationControl.MeasuresAndLiability

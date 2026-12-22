@@ -453,4 +453,102 @@ example :
     art28NoHarmDuty.expected .established .negated .negated = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art20_development_negated_iff (b r f : FactStatus) :
+    art20DevelopmentPrinciple.expected b r f = .negated ↔
+      b = .negated ∨ r = .negated ∨ f = .negated := by
+  simp [art20DevelopmentPrinciple, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art21_priority_negated_iff (f : Art21PriorityFacts) :
+    art21WaterPriority.expected f = .negated ↔
+      f.domesticWaterMetFirst = .negated ∨
+      f.otherUsesBalanced = .negated ∨
+      (f.isAridOrSemiArid = .established ∧ f.ecologicalWaterConsidered = .negated) := by
+  simp [art21WaterPriority, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, or_assoc]
+
+theorem art22_transfer_negated_iff (p d b e : FactStatus) :
+    art22InterBasinTransfer.expected p d b e = .negated ↔
+      p = .negated ∨ d = .negated ∨ b = .negated ∨ e = .negated := by
+  simp [art22InterBasinTransfer, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art23_layout_negated_iff (f : Art23LocalLayoutFacts) :
+    art23LayoutCompliance.expected f = .negated ↔
+      f.fitsWaterAndFloodConditions = .negated ∨
+      f.scientificDemoDone = .negated ∨
+      (f.isWaterScarceRegion = .established ∧ f.limitsCityScaleAndHighWaterProjects = .negated) := by
+  simp [art23LayoutCompliance, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, or_assoc]
+
+theorem art24_encouraged_negated_iff (s : FactStatus) (a : UnconventionalWater → FactStatus) :
+    art24Encouraged.expected s a = .negated ↔
+      s = .negated ∨
+      (a .rainwater = .negated ∧ a .brackishWater = .negated ∧ a .seawater = .negated) := by
+  simp [art24Encouraged, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_assoc]
+
+theorem art25_rural_water_negated_iff (f : Art25RuralWaterFacts) :
+    ((art25RuralWater.expected f).1 = .negated ↔
+      f.proneToSalinizationOrWaterlogging = .established ∧ f.controlsGroundwaterLevel = .negated) ∧
+    ((art25RuralWater.expected f).2.1 = .negated ↔
+      f.collectiveOrMemberLawfulInvestment = .negated ∨
+      f.onOwnOrContractedCollectiveLand = .negated) ∧
+    ((art25RuralWater.expected f).2.2 = .negated ↔
+      f.buildingCollectiveReservoir = .established ∧
+      f.approvedByCountyOrAboveWaterDept = .negated) := by
+  simp [art25RuralWater, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art26_hydropower_negated_iff (b e m : FactStatus) :
+    art26HydropowerDuties.expected b e m = .negated ↔
+      b = .established ∧ (e = .negated ∨ m = .negated) := by
+  simp [art26HydropowerDuties, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art28_violation_negated_iff (a p o : FactStatus) :
+    art28NoHarmDuty.expected a p o = .negated ↔
+      a = .negated ∨ (p = .negated ∧ o = .negated) := by
+  simp [art28NoHarmDuty, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art29_resettlement_negated_iff (f : Art29ResettlementFacts) :
+    art29ResettlementCompliance.expected f = .negated ↔
+      f.hasProjectResettlement = .established ∧
+      (f.synchronizedWithConstruction = .negated ∨
+       f.planDraftedPerCapacity = .negated ∨
+       f.planLawfullyApproved = .negated ∨
+       f.implementedByLocalGov = .negated ∨
+       f.fundsInInvestmentPlan = .negated) := by
+  simp [art29ResettlementCompliance, FactStatus.all, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art30_flow_duty_negated_iff (a f l p : FactStatus) :
+    art30EcologicalFlowDuty.expected a f l p = .negated ↔
+      a = .established ∧ (f = .negated ∨ l = .negated ∨ p = .negated) := by
+  simp [art30EcologicalFlowDuty, FactStatus.all, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art30_flow_duty_tristate_iff (a f l p : FactStatus) :
+    (art30EcologicalFlowDuty.expected a f l p = .established ↔
+      a = .negated ∨ (f = .established ∧ l = .established ∧ p = .established)) ∧
+    (art30EcologicalFlowDuty.expected a f l p = .negated ↔
+      a = .established ∧ (f = .negated ∨ l = .negated ∨ p = .negated)) ∧
+    (art30EcologicalFlowDuty.expected .established .established .established p = p) := by
+  refine ⟨art30_flow_duty_iff a f l p, art30_flow_duty_negated_iff a f l p, ?_⟩
+  cases p <;> decide
+
+theorem art31_liability_negated_iff (f : Art31LiabilityFacts) :
+    ((art31RemediationAndCompensation.expected f).1 = .negated ↔
+      f.violatedApprovedPlan = .negated ∨
+      (f.planHarm .functionDegradation = .negated ∧
+       f.planHarm .groundwaterOverdraft = .negated ∧
+       f.planHarm .landSubsidence = .negated ∧
+       f.planHarm .waterPollution = .negated)) ∧
+    ((art31RemediationAndCompensation.expected f).2.1 = .negated ↔
+      f.miningOrUndergroundWorks = .negated ∨ f.dewateringHarm = .negated) ∧
+    ((art31RemediationAndCompensation.expected f).2.2 = .negated ↔
+      f.miningOrUndergroundWorks = .negated ∨ f.dewateringHarm = .negated ∨
+      f.lossToOthersLifeOrProduction = .negated) := by
+  simp [art31RemediationAndCompensation, art31PlanHarms, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff, or_assoc]
+
 end CnLaw.Semantics.Ecology.WaterLaw.Development

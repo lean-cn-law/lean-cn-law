@@ -562,4 +562,34 @@ example :
     (art51IndustrialAndPhaseOut.expected ⟨.established, .established, .established, .established, .established⟩).2 = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art46_dispatch_negated_iff (b o i n : FactStatus) :
+    ((art46AnnualDispatch.expected b o i n).1 = .negated ↔ b = .negated ∨ o = .negated) ∧
+    ((art46AnnualDispatch.expected b o i n).2 = .negated ↔ i = .established ∧ n = .negated) := by
+  simp [art46AnnualDispatch, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art50_agricultural_saving_negated_iff (p s e : FactStatus) :
+    art50AgriculturalSaving.expected p s e = .negated ↔
+      p = .negated ∨ s = .negated ∨ e = .negated := by
+  simp [art50AgriculturalSaving, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art54_improvement_negated_iff (g m : FactStatus) :
+    art54DrinkingWaterImprovement.expected g m = .negated ↔ g = .negated ∨ m = .negated := by
+  simp [art54DrinkingWaterImprovement, FactStatus.and_eq_negated_iff]
+
+theorem art55_water_fee_and_pricing_negated_iff (u j : FactStatus)
+    (p : WaterPricingPrinciple → FactStatus) :
+    (art55WaterFeeAndPricing.expected u j p).1 = u ∧
+    ((art55WaterFeeAndPricing.expected u j p).2 = .negated ↔
+      j = .negated ∨
+      p .costRecovery = .negated ∨
+      p .reasonableReturn = .negated ∨
+      p .qualityBasedPricing = .negated ∨
+      p .fairBurden = .negated) := by
+  refine ⟨rfl, ?_⟩
+  simp [art55WaterFeeAndPricing, art55PricingPrinciples, FactStatus.all,
+    FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Ecology.WaterLaw.AllocationAndConservation

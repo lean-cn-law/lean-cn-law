@@ -646,4 +646,57 @@ example :
     (art38RiverWorks.expected ⟨.established, .established, .established, .established, .negated⟩).2 = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art33_zone_duty_negated_iff (p d k q : FactStatus) :
+    (art33DrinkingWaterZoneDuty.expected p d k q = .negated ↔
+      p = .established ∧ (d = .negated ∨ k = .negated ∨ q = .negated)) ∧
+    (p ≠ .established → art33DrinkingWaterZoneDuty.expected p d k q = .undetermined) := by
+  constructor
+  · cases p <;> simp [art33DrinkingWaterZoneDuty, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · intro hne
+    simp [art33DrinkingWaterZoneDuty, hne]
+
+theorem art35_remedy_and_compensation_negated_iff (c o h l : FactStatus) :
+    ((art35IrrigationInterference.expected c o h l).1 = .negated ↔
+      c = .negated ∨ (o = .negated ∧ h = .negated)) ∧
+    ((art35IrrigationInterference.expected c o h l).2 = .negated ↔
+      c = .negated ∨ (o = .negated ∧ h = .negated) ∨ l = .negated) := by
+  simp [art35IrrigationInterference, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff,
+    or_assoc]
+
+theorem art36_groundwater_negated_iff (f : Art36GroundwaterFacts) :
+    (art36GroundwaterControl.expected f).1 = f.isOverdraftArea ∧
+    ((art36GroundwaterControl.expected f).2.1 = .negated ↔
+      f.isSevereOverdraftArea = .negated ∨ f.provincialGovApproved = .negated) ∧
+    ((art36GroundwaterControl.expected f).2.2 = .negated ↔
+      f.isCoastalArea = .established ∧
+      (f.scientificDemoDone = .negated ∨ f.preventsSubsidenceAndSeawaterIntrusion = .negated)) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simp [art36GroundwaterControl, FactStatus.and_eq_negated_iff]
+  · simp [art36GroundwaterControl, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art37_floodway_bans_negated_iff (f : Art37FloodwayFacts) :
+    ((art37FloodwayBans.expected f).1 = .negated ↔
+      f.inWaterway = .negated ∨
+      (f.dumpedObstacles = .negated ∧ f.plantedObstructingTreesOrTallCrops = .negated)) ∧
+    ((art37FloodwayBans.expected f).2 = .negated ↔
+      f.inRiverManagementScope = .negated ∨
+      (f.builtObstructingStructure = .negated ∧ f.endangeredRegimeDikeOrFloodway = .negated)) := by
+  simp [art37FloodwayBans, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art39_sand_mining_negated_iff (m p r d : FactStatus) :
+    ((art39SandMining.expected m p r d).1 = .negated ↔ m = .established ∧ p = .negated) ∧
+    ((art39SandMining.expected m p r d).2 = .negated ↔
+      m = .negated ∨ (r = .negated ∧ d = .negated)) := by
+  simp [art39SandMining, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art41_violation_negated_iff (w e d : FactStatus) :
+    art41ProjectProtectionViolation.expected w e d = .negated ↔
+      w = .negated ∨ (e = .negated ∧ d = .negated) := by
+  simp [art41ProjectProtectionViolation, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Ecology.WaterLaw.Protection

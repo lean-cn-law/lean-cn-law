@@ -704,4 +704,65 @@ example :
     (art8TieredRewards.expected .established .established .negated) = (.established, .negated) := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_purpose_negated_iff (f : Art1Goal → FactStatus) :
+    art1PurposeCheck.expected f = .negated ↔
+      f .preventDesertification = .negated ∨
+      f .treatDesertifiedLand = .negated ∨
+      f .safeguardEcologicalSecurity = .negated ∨
+      f .sustainableDevelopment = .negated := by
+  simp [art1PurposeCheck, art1Goals, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art3_all_principles_negated_iff (f : Art3Principle → FactStatus) :
+    art3PrincipleCompliance.expected f = .negated ↔
+      ∃ p ∈ art3Principles.expected, f p = .negated := by
+  simp only [art3PrincipleCompliance, FactStatus.all_eq_negated_iff, List.mem_map]
+  constructor
+  · rintro ⟨_, ⟨p, hp, rfl⟩, hneg⟩
+    exact ⟨p, hp, hneg⟩
+  · rintro ⟨p, hp, hneg⟩
+    exact ⟨f p, ⟨p, hp, rfl⟩, hneg⟩
+
+theorem art5_coordination_negated_iff (f w c : FactStatus) :
+    art5DepartmentCoordination.expected f w c = .negated ↔
+      f = .negated ∨ w = .negated ∨ c = .negated := by
+  simp [art5DepartmentCoordination, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art6_land_user_duties_negated_iff (u d : FactStatus) :
+    (art6LandUserDuties.expected u d).1 = u ∧
+    ((art6LandUserDuties.expected u d).2 = .negated ↔ u = .negated ∨ d = .negated) := by
+  refine ⟨rfl, ?_⟩
+  simp [art6LandUserDuties, FactStatus.and_eq_negated_iff]
+
+theorem art7_support_negated_iff (s i : FactStatus) :
+    art7ScienceAndCooperation.expected s i = .negated ↔ s = .negated ∧ i = .negated := by
+  simp [art7ScienceAndCooperation, FactStatus.or_eq_negated_iff]
+
+theorem art8_tiered_rewards_negated_iff (u n o : FactStatus) :
+    ((art8TieredRewards.expected u n o).1 = .negated ↔ u = .negated ∨ n = .negated) ∧
+    ((art8TieredRewards.expected u n o).2 = .negated ↔ u = .negated ∨ o = .negated) := by
+  simp [art8TieredRewards, FactStatus.and_eq_negated_iff]
+
+theorem art9_education_negated_iff (r e : FactStatus) :
+    art9PublicEducationDuty.expected r e = .negated ↔ r = .established ∧ e = .negated := by
+  simp [art9PublicEducationDuty, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art13_alignment_negated_iff (c u : FactStatus) :
+    art13LandUseAlignment.expected c u = .negated ↔ c = .negated ∨ u = .negated := by
+  simp [art13LandUseAlignment, FactStatus.and_eq_negated_iff]
+
+theorem art19_water_vegetation_negated_iff (f : Art19WaterForVegetationFacts) :
+    ((art19WaterVegetationDuty.expected f).1 = .negated ↔
+      f.inDesertifiedRegion = .established ∧
+      f.draftingWaterPlanOrSupplySchedule = .established ∧
+      (f.consideredWholeBasinVegetationWater = .negated ∨
+       f.preventsGroundwaterAndUpstreamOveruse = .negated)) ∧
+    ((art19WaterVegetationDuty.expected f).2 = .negated ↔
+      f.inDesertifiedRegion = .established ∧
+      f.planApproved = .established ∧
+      f.strictlyImplemented = .negated) := by
+  simp [art19WaterVegetationDuty, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff, and_assoc]
+
 end CnLaw.Semantics.Ecology.DesertificationControl.GovernanceAndPlanning

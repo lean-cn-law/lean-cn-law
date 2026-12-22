@@ -265,4 +265,31 @@ example :
     art61CooperationViolation.expected .negated .established .negated = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art58_obedience_duty_negated_iff (o d m : FactStatus) :
+    art58TemporaryMeasures.expected o d m = .negated ↔
+      o = .negated ∨ d = .negated ∨ m = .negated := by
+  simp [art58TemporaryMeasures, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art59_supervision_negated_iff (o v h : FactStatus) :
+    art59SupervisionDuty.expected o v h = .negated ↔
+      o = .established ∧ v = .established ∧ h = .negated := by
+  simp [art59SupervisionDuty, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, and_assoc]
+
+theorem art61_cooperation_violation_negated_iff (l r o : FactStatus) :
+    art61CooperationViolation.expected l r o = .negated ↔
+      l = .negated ∨ (r = .negated ∧ o = .negated) := by
+  simp [art61CooperationViolation, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art62_credential_duty_negated_iff (p s : FactStatus) :
+    art62CredentialDuty.expected p s = .negated ↔ p = .established ∧ s = .negated := by
+  simp [art62CredentialDuty, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art63_correction_order_negated_iff (s i d : FactStatus) :
+    art63SuperiorCorrectionOrder.expected s i d = .negated ↔
+      s = .negated ∨ (i = .negated ∧ d = .negated) := by
+  simp [art63SuperiorCorrectionOrder, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Ecology.WaterLaw.DisputesAndSupervision

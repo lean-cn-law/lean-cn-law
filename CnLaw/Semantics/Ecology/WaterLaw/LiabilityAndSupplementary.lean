@@ -1081,4 +1081,42 @@ example :
     art68EliminatedEquipmentSanction.expected .established .established 10000001 = (.established, .negated) := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art64_criminal_vs_disciplinary_negated_iff (s m r c : FactStatus) :
+    ((art64Liability.expected s m r c).1 = .negated ↔
+      s = .negated ∨ m = .negated ∨ r = .negated ∨ c = .negated) ∧
+    ((art64Liability.expected s m r c).2 = .negated ↔
+      s = .negated ∨ m = .negated ∨ r = .negated ∨ c = .established) := by
+  simp [art64Liability, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff, or_assoc]
+
+theorem art74_violence_negated_iff (d v c : FactStatus) :
+    ((art74DisputeViolence.expected d v c).1 = .negated ↔
+      d = .negated ∨ v = .negated ∨ c = .negated) ∧
+    ((art74DisputeViolence.expected d v c).2 = .negated ↔
+      d = .negated ∨ v = .negated ∨ c = .established) := by
+  simp [art74DisputeViolence, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    or_assoc]
+
+theorem art76_civil_liability_negated_iff (a p o : FactStatus) :
+    art76CivilLiability.expected a p o = .negated ↔
+      a = .negated ∨ (p = .negated ∧ o = .negated) := by
+  simp [art76CivilLiability, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art77_delegation_negated_iff (v s : FactStatus) :
+    art77SandMiningPenaltyDelegation.expected v s = .negated ↔ v = .negated ∨ s = .negated := by
+  simp [art77SandMiningPenaltyDelegation, FactStatus.and_eq_negated_iff]
+
+theorem art78_treaty_reservation_none_iff (t d r : FactStatus) :
+    art78TreatyPrimacy.expected t d r = none ↔
+      (t ≠ .negated ∧ d ≠ .negated ∧ r ≠ .established) ∧
+      (t = .undetermined ∨ d = .undetermined ∨ r = .undetermined) := by
+  cases t <;> cases d <;> cases r <;> decide
+
+theorem art79_water_project_negated_iff (b : Art79ProjectWaterBody → FactStatus) (p : FactStatus) :
+    art79IsWaterProject.expected b p = .negated ↔
+      (b .river = .negated ∧ b .lake = .negated ∧ b .groundwaterSource = .negated) ∨
+      p = .negated := by
+  simp [art79IsWaterProject, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_assoc]
+
 end CnLaw.Semantics.Ecology.WaterLaw.LiabilityAndSupplementary

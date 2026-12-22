@@ -457,4 +457,15 @@ example :
     (art18BindingAndModification.expected .established .established .established .negated).2 = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art16_survey_and_disclosure_negated_iff (f : Art16SurveyFacts) :
+    ((art16SurveyAndDisclosure.expected f).1 = .negated ↔
+      f.formulatingPlan = .established ∧
+      (f.scientificSurveyDone = .negated ∨ f.jointlyOrganizedByWaterAndPeers = .negated)) ∧
+    ((art16SurveyAndDisclosure.expected f).2 = .negated ↔
+      f.hydrologicalDataBasic = .established ∧ f.disclosedPerNationalRules = .negated) := by
+  simp [art16SurveyAndDisclosure, FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Ecology.WaterLaw.Planning

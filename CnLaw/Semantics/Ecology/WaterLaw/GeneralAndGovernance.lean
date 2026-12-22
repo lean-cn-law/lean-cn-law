@@ -484,4 +484,84 @@ example :
     art12Competence.expected .localCountyOrAboveWaterDept .established .negated .established = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_purpose_negated_iff (f : StatutoryGoal → FactStatus) :
+    art1PurposeCheck.expected f = .negated ↔
+      f .rationalUseAndProtection = .negated ∨
+      f .floodPrevention = .negated ∨
+      f .sustainableUse = .negated ∨
+      f .socioeconomicNeed = .negated := by
+  simp [art1PurposeCheck, art1Goals, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art2_scope_negated_iff (f : Art2ScopeFacts) :
+    art2Scope.expected f = .negated ↔
+      f.inPrcTerritory = .negated ∨
+      (((f.developOrUse = .negated ∧ f.conserveOrProtect = .negated ∧ f.manageWater = .negated) ∨
+        (f.waterKind .surfaceWater = .negated ∧ f.waterKind .groundwater = .negated)) ∧
+       f.preventWaterHazard = .negated) := by
+  simp [art2Scope, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_assoc]
+
+theorem art3_ownership_and_collective_use_negated_iff (f : Art3OwnershipFacts) :
+    (art3Ownership.expected f).1 = f.isWaterResource ∧
+    ((art3Ownership.expected f).2 = .negated ↔
+      f.isWaterResource = .negated ∨
+      (f.isCollectivePond = .negated ∧
+       (f.isReservoir = .negated ∨ f.builtByCollective = .negated ∨
+        f.managedByCollective = .negated))) := by
+  refine ⟨rfl, ?_⟩
+  simp [art3Ownership, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, or_assoc]
+
+theorem art4_coordination_negated_iff (p : FactStatus) (s : WaterUseSector → FactStatus) :
+    art4Coordination.expected p s = .negated ↔
+      p = .negated ∨
+      s .domestic = .negated ∨
+      s .productionBusiness = .negated ∨
+      s .ecologicalEnvironment = .negated := by
+  simp [art4Coordination, art4Sectors, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art6_rights_and_duty_negated_iff (d l : FactStatus) :
+    ((art6RightsAndDuty.expected d l).1 = .negated ↔ d = .negated ∨ l = .negated) ∧
+    (art6RightsAndDuty.expected d l).2 = d := by
+  refine ⟨?_, rfl⟩
+  simp [art6RightsAndDuty, FactStatus.and_eq_negated_iff]
+
+theorem art7_permit_and_exemption_negated_iff (f : Art7SystemFacts) :
+    ((art7PermitAndPaidUse.expected f).1 = .negated ↔
+      f.usesWaterResource = .negated ∨
+      (f.isCollectiveOrMember = .established ∧ f.fromOwnCollectivePondOrReservoir = .established)) ∧
+    ((art7PermitAndPaidUse.expected f).2 = .negated ↔
+      f.usesWaterResource = .negated ∨ f.isCollectiveOrMember = .negated ∨
+      f.fromOwnCollectivePondOrReservoir = .negated) := by
+  simp [art7PermitAndPaidUse, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff, or_assoc]
+
+theorem art8_water_saving_negated_iff (m t i u : FactStatus) :
+    ((art8WaterSavingDuties.expected m t i u).1 = .negated ↔
+      m = .negated ∨ t = .negated ∨ i = .negated) ∧
+    (art8WaterSavingDuties.expected m t i u).2 = u := by
+  refine ⟨?_, rfl⟩
+  simp [art8WaterSavingDuties, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art9_ecological_protection_negated_iff (v p h s w : FactStatus) :
+    art9EcologicalProtection.expected v p h s w = .negated ↔
+      v = .negated ∨ p = .negated ∨ h = .negated ∨ s = .negated ∨ w = .negated := by
+  simp [art9EcologicalProtection, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art10_science_support_negated_iff (a r p u : FactStatus) :
+    art10ScienceSupport.expected a r p u = .negated ↔
+      a = .negated ∨ (r = .negated ∧ p = .negated ∧ u = .negated) := by
+  simp [art10ScienceSupport, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_assoc]
+
+theorem art11_reward_negated_iff (u d a : FactStatus) :
+    art11RewardEligibility.expected u d a = .negated ↔
+      u = .negated ∨ d = .negated ∨ a = .negated := by
+  simp [art11RewardEligibility, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art13_division_negated_iff (c l r d : FactStatus) :
+    art13DepartmentDivision.expected c l r d = .negated ↔
+      (c = .negated ∨ d = .negated) ∧ (l = .negated ∨ r = .negated ∨ d = .negated) := by
+  simp [art13DepartmentDivision, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    or_assoc]
+
 end CnLaw.Semantics.Ecology.WaterLaw.GeneralAndGovernance

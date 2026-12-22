@@ -2,10 +2,10 @@
 
 本专题补齐两部生态环境领域基础法律尚未覆盖的全部条文，并与既有模型严格隔离、不重复改写既有文件：
 
-- [《中华人民共和国水法》](https://www.mee.gov.cn/ywgz/fgbz/fl/201610/t20161008_365107.shtml)（`cn_07_007`）：采用 2016-07-02 修正施行文本（共 82 条）。既有专题已覆盖第 53、67、71 条，本次新增覆盖其余全部 79 条（第 1–52、54–66、68–70、72–82 条），共 7 个模块、122 条公开定理（覆盖分片登记 86 条代表定理）。
-- [《中华人民共和国防沙治沙法》](https://www.mee.gov.cn/ywgz/fgbz/fl/201811/t20181114_673626.shtml)（`cn_07_012`）：采用 2018-10-26 修正施行文本（共 47 条）。既有专题已覆盖第 10、15–17、20–22、24–29、34–35、37–44 条，本次新增覆盖其余全部 24 条（第 1–9、11–14、18–19、23、30–33、36、45–47 条），共 2 个模块、40 条公开定理（覆盖分片登记 24 条代表定理）。
+- [《中华人民共和国水法》](https://www.mee.gov.cn/ywgz/fgbz/fl/201610/t20161008_365107.shtml)（`cn_07_007`）：采用 2016-07-02 修正施行文本（共 82 条）。既有专题已覆盖第 53、67、71 条，本次新增覆盖其余全部 79 条（第 1–52、54–66、68–70、72–82 条），共 7 个模块、167 条公开定理（覆盖分片登记 86 条代表定理）。
+- [《中华人民共和国防沙治沙法》](https://www.mee.gov.cn/ywgz/fgbz/fl/201811/t20181114_673626.shtml)（`cn_07_012`）：采用 2018-10-26 修正施行文本（共 47 条）。既有专题已覆盖第 10、15–17、20–22、24–29、34–35、37–44 条，本次新增覆盖其余全部 24 条（第 1–9、11–14、18–19、23、30–33、36、45–47 条），共 2 个模块、52 条公开定理（覆盖分片登记 24 条代表定理）。
 
-所有法条引文均逐字核对自仓库固定官方镜像（`lexifina/china-law@8cfb75cfc5`）。事实条件统一采用 `FactStatus` 三值语义，未查明或存在冲突的事实保留未定，不推定为合规或否定；金额统一以非负整数「分」表示，比例与滞纳金采用整数交叉相乘精确计算（不引入舍入规则）；跨法废止临界日期与留存施行日采用公历 `Ymd` 精确比较，杜绝固定天数近似。
+所有法条引文均逐字核对自仓库固定官方镜像（`lexifina/china-law@8cfb75cfc5`）。事实条件统一采用 `FactStatus` 三值语义，未查明或存在冲突的事实保留未定，不推定为合规或否定，且全部 9 个模块中的三态规则均配有完整等式或成立/否定双分支充要刻画定理（`*_eq` / `*_negated_iff` / `*_tristate_iff`）；金额统一以非负整数「分」表示，比例与滞纳金采用整数交叉相乘精确计算（不引入舍入规则）；跨法废止临界日期与留存施行日采用公历 `Ymd` 精确比较，杜绝固定天数近似。
 
 ### 一、《中华人民共和国水法》模块与关键边界（79 条）
 
@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | `CnLaw.Semantics.Ecology.WaterLaw.GeneralAndGovernance` | 第 1–13 条 | 领域与地表水/地下水范围；国家所有权与农村集体水塘、自建自管水库使用权（须同时满足修建和管理两项要件）；第 5 条县级以上水利基建与纳入计划全称三态等式（计划未查时保持未定）；取水许可与农村集体水塘水库但书；流域管理与行政区域管理分级职权 | `art2_scope_iff`, `art3_reservoir_requires_both_built_and_managed`, `art5_infrastructure_duty_eq`, `art7_permit_and_exemption_iff`, `art12_competence_eq` |
 | `CnLaw.Semantics.Ecology.WaterLaw.Planning` | 第 14–19 条 | 四类流域/区域规划分类；第 15 条全五类服从顺位及综合规划/涉土专业规划多规协调全称等式；第 17 条全部五条编制审核批准备案路线与未明分支全称等式；第 18 条严格执行与原批准机关修改锁全称等式；第 19 条按重要/跨省江河湖泊（流域机构同意书）、其他江河湖泊（地方水行政部门同意书）、非江河湖泊水工程（如第 79 条地下水源调配工程，保留流域综合规划要求但不适用江河湖泊同意书禁开工门槛，且不据此推定整体开工许可）及选址未明四分支与跨区行业征询全称等式 | `art15_compliance_eq`, `art17_approval_check_eq`, `art18_binding_and_modification_eq`, `art19_project_commencement_eq`, `art19_local_consent_insufficient_on_cross_provincial` |
-| `CnLaw.Semantics.Ecology.WaterLaw.Development` | 第 20–31 条 | 城乡居民生活用水优先及干旱半干旱地区生态用水；跨流域调水四要件；缺水地区限制城市规模与高耗水项目；农村集体修建水库审批；第 27 条永久拦河闸坝通行设施/获准补救、施工蓄水安排与费用承担及建坝后通航预留双分量全称等式；违反规划治理责任与疏干排水补救补偿 | `art21_priority_iff`, `art25_rural_water_spec`, `art27_dam_compliance_eq`, `art31_liability_spec` |
+| `CnLaw.Semantics.Ecology.WaterLaw.Development` | 第 20–31 条 | 城乡居民生活用水优先及干旱半干旱地区生态用水；跨流域调水四要件；缺水地区限制城市规模与高耗水项目；农村集体修建水库审批；第 27 条永久拦河闸坝通行设施/获准补救、施工蓄水安排与费用承担及建坝后通航预留双分量全称等式；第 30 条生态流量、水位与自然净化能力调度义务完整三态刻画；违反规划治理责任与疏干排水补救补偿 | `art21_priority_iff`, `art25_rural_water_spec`, `art27_dam_compliance_eq`, `art30_flow_duty_iff`, `art30_flow_duty_negated_iff`, `art30_flow_duty_tristate_iff`, `art31_liability_spec` |
 | `CnLaw.Semantics.Ecology.WaterLaw.Protection` | 第 32–43 条 | 第 32 条三分量全称等式：水功能区划分级审批（对照 2018 年机构改革前后称谓）、第 3 款水域纳污能力核定与限制排污总量意见（独立于日常是否超标）及第 4 款水质超标双线报告通报；第 34 条饮用水水源保护区排污口禁令、江河湖泊新改扩排污口双部门同意与环评审批全称等式及双候选分歧；第 38 条涉河建设审查合规与损坏补偿（含「违法工程除外」但书）双分量全称等式；第 40 条围湖造地绝对禁止、退地还湖与围垦河道四步审批例外三分量全称等式；第 42 条明确区分安全保障触发、限期除险触发与地方政府履行状态（水行政部门监督职责与具体期限另标范围）；第 43 条保护范围划定与四类危害活动禁令双分量全称等式（仅影响运行或仅危害安全可否单独触发待法学复核） | `art32_zoning_capacity_and_monitoring_eq`, `art32_agency_name_candidates_disagree`, `art34_outlet_rules_eq`, `art38_river_works_eq`, `art40_reclamation_eq`, `art42_safety_duty_eq`, `art43_protection_rules_eq` |
 | `CnLaw.Semantics.Ecology.WaterLaw.AllocationAndConservation` | 第 44–52、54–55 条 | 两级水中长期供求规划；跨省/省内水量分配与旱情预案及边界河流项目批准；年度用水总量控制边界；第 48 条直接取水许可与水资源费义务及合规双分量全称等式、候选分歧与普通独立塘库无分歧对照；超定额累进加价精确边界；第 50 条农业节水防渗与效率提升；淘汰名录经营性使用停止义务；第 52 条城市人民政府四项节水义务域内外全称等式；供水四项定价原则 | `art47_total_and_quota_eq`, `art48_withdrawal_permit_eq`, `art48_art7_exemption_divergence`, `art49_metering_and_surcharge_eq`, `art51_industrial_and_phaseout_eq`, `art52_urban_saving_out_of_scope_eq`, `art52_urban_saving_in_scope_eq`, `art55_water_fee_and_pricing_iff` |
 | `CnLaw.Semantics.Ecology.WaterLaw.DisputesAndSupervision` | 第 56–63 条 | 第 56 条跨行政区域水事纠纷裁决强制执行与交界禁建/现状冻结双分量全称等式；第 57 条单位与个人水事纠纷可调解、可直接民事诉讼（非调解前置）及单方改现状违法三分量全称等式；临时处置措施服从义务；第 60 条四项水政监督检查措施与措施未明返回未定全称等式、配合义务、亮证义务与上级责令改正 | `art56_inter_regional_dispute_eq`, `art57_private_dispute_eq`, `art60_power_authorized_eq`, `art62_credential_duty_iff` |
