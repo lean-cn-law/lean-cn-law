@@ -136,8 +136,9 @@ inductive RepaymentDecision where
 
 @[legal_model] def art41EmployerPayMapping :
     LegalModel.EnumerationMapping art41EmployerPayScope :=
-  art41EmployerPayScope.mapSingle
+  art41EmployerPayScope.mapSingleExplicit
     "职工所在用人单位未依法缴纳工伤保险费，发生工伤事故的，由用人单位支付工伤保险待遇"
+    [.employerPayWorkInjuryBenefit]
 
 @[norm_projection] def art41EmployerPayProjection :
     LegalModel.EnumerationProjection art41EmployerPayScope :=
@@ -159,7 +160,7 @@ inductive RepaymentDecision where
 
 @[legal_model] def art41FundAdvanceMapping :
     LegalModel.EnumerationMapping art41FundAdvanceScope :=
-  art41FundAdvanceScope.mapSingle "用人单位不支付的，从工伤保险基金中先行支付"
+  art41FundAdvanceScope.mapSingleExplicit "用人单位不支付的，从工伤保险基金中先行支付" [.fundAdvancePayment]
 
 @[norm_projection] def art41FundAdvanceProjection :
     LegalModel.EnumerationProjection art41FundAdvanceScope :=
@@ -181,7 +182,7 @@ inductive RepaymentDecision where
 
 @[legal_model] def art41EmployerRepayMapping :
     LegalModel.EnumerationMapping art41EmployerRepayScope :=
-  art41EmployerRepayScope.mapSingle "从工伤保险基金中先行支付的工伤保险待遇应当由用人单位偿还"
+  art41EmployerRepayScope.mapSingleExplicit "从工伤保险基金中先行支付的工伤保险待遇应当由用人单位偿还" [.employerRepayAdvance]
 
 @[norm_projection] def art41EmployerRepayProjection :
     LegalModel.EnumerationProjection art41EmployerRepayScope :=
@@ -204,8 +205,9 @@ inductive RepaymentDecision where
 
 @[legal_model] def art41AgencyRecoverMapping :
     LegalModel.EnumerationMapping art41AgencyRecoverScope :=
-  art41AgencyRecoverScope.mapSingle
+  art41AgencyRecoverScope.mapSingleExplicit
     "用人单位不偿还的，社会保险经办机构可以依照本法第六十三条的规定追偿"
+    [.agencyRecoverUnderArt63]
 
 @[norm_projection] def art41AgencyRecoverProjection :
     LegalModel.EnumerationProjection art41AgencyRecoverScope :=

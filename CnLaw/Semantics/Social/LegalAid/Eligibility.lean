@@ -309,7 +309,7 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
     [.observeEthicsAndDiscipline]
 
 @[legal_model] def art20EthicsMapping : LegalModel.EnumerationMapping art20EthicsScope :=
-  art20EthicsScope.mapSingle "法律援助人员应当恪守职业道德和执业纪律"
+  art20EthicsScope.mapSingleExplicit "法律援助人员应当恪守职业道德和执业纪律" [.observeEthicsAndDiscipline]
 
 @[norm_projection] def art20EthicsProjection :
     LegalModel.EnumerationProjection art20EthicsScope :=
@@ -328,7 +328,7 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
     [.prohibitCollectingProperty]
 
 @[legal_model] def art20NoFeeMapping : LegalModel.EnumerationMapping art20NoFeeScope :=
-  art20NoFeeScope.mapSingle "不得向受援人收取任何财物"
+  art20NoFeeScope.mapSingleExplicit "不得向受援人收取任何财物" [.prohibitCollectingProperty]
 
 @[norm_projection] def art20NoFeeProjection :
     LegalModel.EnumerationProjection art20NoFeeScope :=
@@ -343,8 +343,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
     (conclusion := "未委托辩护人且属第一款所列七类人员之一时，人民法院、人民检察院、公安机关应当通知法律援助机构指派律师担任辩护人。")
 
 @[legal_model] def art25MandatoryMapping : LegalModel.EnumerationMapping art25MandatoryScope :=
-  art25MandatoryScope.mapSingle
+  art25MandatoryScope.mapSingleExplicit
     "刑事案件的犯罪嫌疑人、被告人属于下列人员之一，没有委托辩护人的，人民法院、人民检察院、公安机关应当通知法律援助机构指派律师担任辩护人"
+    [.notifyMandatoryDefense]
 
 @[norm_projection] def art25MandatoryProjection :
     LegalModel.EnumerationProjection art25MandatoryScope :=
@@ -362,8 +363,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
 
 @[legal_model] def art25DiscretionaryMapping :
     LegalModel.EnumerationMapping art25DiscretionaryScope :=
-  art25DiscretionaryScope.mapSingle
+  art25DiscretionaryScope.mapSingleExplicit
     "其他适用普通程序审理的刑事案件，被告人没有委托辩护人的，人民法院可以通知法律援助机构指派律师担任辩护人"
+    [.notifyDiscretionaryDefense]
 
 @[norm_projection] def art25DiscretionaryProjection :
     LegalModel.EnumerationProjection art25DiscretionaryScope :=
@@ -380,8 +382,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
     (conclusion := "法律援助机构收到三类办案机关通知后，对无期、死刑可能或死刑复核被告人应当指派具有三年以上相关执业经历的律师担任辩护人。")
 
 @[legal_model] def art26ExperienceMapping : LegalModel.EnumerationMapping art26ExperienceScope :=
-  art26ExperienceScope.mapSingle
+  art26ExperienceScope.mapSingleExplicit
     "对可能被判处无期徒刑、死刑的人，以及死刑复核案件的被告人，法律援助机构收到人民法院、人民检察院、公安机关通知后，应当指派具有三年以上相关执业经历的律师担任辩护人"
+    [.assignExperiencedDefenseCounsel]
 
 @[norm_projection] def art26ExperienceProjection :
     LegalModel.EnumerationProjection art26ExperienceScope :=
@@ -401,8 +404,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
 
 @[legal_model] def art27InterferenceMapping :
     LegalModel.EnumerationMapping art27InterferenceScope :=
-  art27InterferenceScope.mapSingle
+  art27InterferenceScope.mapSingleExplicit
     "人民法院、人民检察院、公安机关通知法律援助机构指派律师担任辩护人时，不得限制或者损害犯罪嫌疑人、被告人委托辩护人的权利"
+    [.prohibitInterferingDefenseRight]
 
 @[norm_projection] def art27InterferenceProjection :
     LegalModel.EnumerationProjection art27InterferenceScope :=
@@ -420,8 +424,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
 
 @[legal_model] def art44p2SupplementMapping :
     LegalModel.EnumerationMapping art44p2SupplementScope :=
-  art44p2SupplementScope.mapSingle
+  art44p2SupplementScope.mapSingleExplicit
     "法律援助机构先行提供法律援助的，受援人应当及时补办有关手续，补充有关材料"
+    [.supplementFormalitiesAndMaterials]
 
 @[norm_projection] def art44p2SupplementProjection :
     LegalModel.EnumerationProjection art44p2SupplementScope :=
@@ -470,8 +475,9 @@ theorem other_staff (p : FactStatus) (h : p ≠ .established) :
 
 @[legal_model] def art63PenaltyIntroMapping :
     LegalModel.EnumerationMapping art63PenaltyIntroScope :=
-  art63PenaltyIntroScope.mapSingle
+  art63PenaltyIntroScope.mapSingleExplicit
     "律师、基层法律服务工作者有下列情形之一的，由司法行政部门依法给予处罚"
+    [.imposeAdministrativePenalty]
 
 @[norm_projection] def art63PenaltyIntroProjection :
     LegalModel.EnumerationProjection art63PenaltyIntroScope :=

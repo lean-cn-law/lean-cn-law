@@ -133,7 +133,7 @@ inductive Category where
     [.exemptFromMeansCondition]
 
 @[legal_model] def art32IntroMapping : LegalModel.EnumerationMapping art32IntroScope :=
-  art32IntroScope.mapSingle "有下列情形之一，当事人申请法律援助的，不受经济困难条件的限制"
+  art32IntroScope.mapSingleExplicit "有下列情形之一，当事人申请法律援助的，不受经济困难条件的限制" [.exemptFromMeansCondition]
 
 @[norm_projection] def art32IntroProjection :
     LegalModel.EnumerationProjection art32IntroScope :=
@@ -186,7 +186,7 @@ inductive Category where
     [.waiveMeansVerification]
 
 @[legal_model] def art42IntroMapping : LegalModel.EnumerationMapping art42IntroScope :=
-  art42IntroScope.mapSingle "法律援助申请人有材料证明属于下列人员之一的，免予核查经济困难状况"
+  art42IntroScope.mapSingleExplicit "法律援助申请人有材料证明属于下列人员之一的，免予核查经济困难状况" [.waiveMeansVerification]
 
 @[norm_projection] def art42IntroProjection :
     LegalModel.EnumerationProjection art42IntroScope :=

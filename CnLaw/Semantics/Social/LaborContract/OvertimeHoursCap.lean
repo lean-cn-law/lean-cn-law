@@ -163,8 +163,9 @@ inductive OvertimeLegality where
 /-- 第 41 条前段一般延长工作时间许可词表（仅映射一般情形分句，不硬编码追加特殊原因）。 -/
 @[legal_model] def art41GeneralOvertimeMapping :
     LegalModel.EnumerationMapping art41GeneralOvertimeScope :=
-  art41GeneralOvertimeScope.mapSingle
+  art41GeneralOvertimeScope.mapSingleExplicit
     "用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时"
+    [.general]
 
 /-- 第 41 条一般许可 `CnLawNational.N` 抽取记录对照投影：仅从 `i_55` 的一般许可短句解码 `[.general]`，
 核对许可主体、生产经营需要与协商前提及快照原文数量字段；绝不将固定追加的 `.specialReason` 视作从一般短句解析所得。 -/
@@ -197,8 +198,9 @@ inductive OvertimeLegality where
 /-- 第 41 条后段特殊原因与健康保障前提的完整原文分句词表（供原文字符映射核对，不冒充抽取前提已核）。 -/
 @[legal_model] def art41SpecialOvertimeMapping :
     LegalModel.EnumerationMapping art41SpecialOvertimeScope :=
-  art41SpecialOvertimeScope.mapSingle
+  art41SpecialOvertimeScope.mapSingleExplicit
     "因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时"
+    [.specialReason]
 
 /-- 验证一般许可投影仅从一般许可短句解出 `[.general]`（不伪造追加 `.specialReason`），
 且将“延长工作时间”改写为“缩短工作时间”时解码失败关闭。 -/
@@ -207,7 +209,7 @@ theorem art41_general_projection_scoped_only_to_general :
     art41GeneralOvertimeProjection.decode "经与工会和劳动者协商后可以缩短工作时间" = none := by
   simp [art41GeneralOvertimeProjection, LegalModel.EnumerationMapping.statement,
     LegalModel.EnumerationProjection.statement, LegalModel.EnumerationMapping.decodeWrapped,
-    art41GeneralOvertimeMapping, LegalModel.mapSingle, LegalModel.EnumerationMapping.single,
+    art41GeneralOvertimeMapping, LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit,
     LegalModel.EnumerationMapping.decode, art41GeneralOvertimeScope, LegalModel.literal, guard]
 
 /-- 第 41 条法定上限、余量超限计算与程序/健康/合法性综合判定函数的直接法源绑定。 -/

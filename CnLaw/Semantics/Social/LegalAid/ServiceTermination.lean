@@ -267,8 +267,9 @@ theorem receipt_unknown (n : FactStatus) :
     (conclusion := "法律援助人员接受指派后无正当理由禁止拒绝、拖延或者终止提供法律援助服务。")
 
 @[legal_model] def art46p1Mapping : LegalModel.EnumerationMapping art46p1Scope :=
-  art46p1Scope.mapSingle
+  art46p1Scope.mapSingleExplicit
     "法律援助人员接受指派后，无正当理由不得拒绝、拖延或者终止提供法律援助服务"
+    [.prohibitRefuseDelayTerminate]
 
 @[norm_projection] def art46p1Projection :
     LegalModel.EnumerationProjection art46p1Scope :=
@@ -289,7 +290,7 @@ theorem receipt_unknown (n : FactStatus) :
     [.reportProgressToRecipient]
 
 @[legal_model] def art46p2ReportMapping : LegalModel.EnumerationMapping art46p2ReportScope :=
-  art46p2ReportScope.mapSingle "法律援助人员应当按照规定向受援人通报法律援助事项办理情况"
+  art46p2ReportScope.mapSingleExplicit "法律援助人员应当按照规定向受援人通报法律援助事项办理情况" [.reportProgressToRecipient]
 
 @[norm_projection] def art46p2ReportProjection :
     LegalModel.EnumerationProjection art46p2ReportScope :=
@@ -308,7 +309,7 @@ theorem receipt_unknown (n : FactStatus) :
     [.prohibitHarmRecipientRights]
 
 @[legal_model] def art46p2NoHarmMapping : LegalModel.EnumerationMapping art46p2NoHarmScope :=
-  art46p2NoHarmScope.mapSingle "不得损害受援人合法权益"
+  art46p2NoHarmScope.mapSingleExplicit "不得损害受援人合法权益" [.prohibitHarmRecipientRights]
 
 @[norm_projection] def art46p2NoHarmProjection :
     LegalModel.EnumerationProjection art46p2NoHarmScope :=
@@ -329,6 +330,13 @@ theorem receipt_unknown (n : FactStatus) :
     ("及时提供证据材料", .timelyEvidence),
     ("协助、配合办理法律援助事项", .assistAndCooperate)
   ]
+
+theorem art47CooperationMapping_decode_pinned :
+    art47CooperationMapping.decode "受援人应当向法律援助人员如实陈述与法律援助事项有关的情况" = some [.truthfulStatement] ∧
+    art47CooperationMapping.decode "及时提供证据材料" = some [.timelyEvidence] ∧
+    art47CooperationMapping.decode "协助、配合办理法律援助事项" = some [.assistAndCooperate] := by
+  simp [art47CooperationMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art47CooperationProjection :
     LegalModel.EnumerationProjection art47CooperationScope :=
@@ -378,7 +386,7 @@ theorem receipt_unknown (n : FactStatus) :
     (conclusion := "具备第 48 条第 1 款列明情形之一时，法律援助机构应当作出终止法律援助的决定。")
 
 @[legal_model] def art48p1Mapping : LegalModel.EnumerationMapping art48p1Scope :=
-  art48p1Scope.mapSingle "有下列情形之一的，法律援助机构应当作出终止法律援助的决定"
+  art48p1Scope.mapSingleExplicit "有下列情形之一的，法律援助机构应当作出终止法律援助的决定" [.decideTermination]
 
 @[norm_projection] def art48p1Projection :
     LegalModel.EnumerationProjection art48p1Scope :=
@@ -394,7 +402,7 @@ theorem receipt_unknown (n : FactStatus) :
     (conclusion := "法律援助人员发现有第 48 条第 1 款规定情形的，应当及时向法律援助机构报告。")
 
 @[legal_model] def art48p2Mapping : LegalModel.EnumerationMapping art48p2Scope :=
-  art48p2Scope.mapSingle "法律援助人员发现有前款规定情形的，应当及时向法律援助机构报告"
+  art48p2Scope.mapSingleExplicit "法律援助人员发现有前款规定情形的，应当及时向法律援助机构报告" [.reportTerminationGround]
 
 @[norm_projection] def art48p2Projection :
     LegalModel.EnumerationProjection art48p2Scope :=
@@ -419,6 +427,12 @@ theorem receipt_unknown (n : FactStatus) :
 
 /-- 第 55 条对照投影（对齐上游单条合并快照 `i_75`）：分段解码前句了解进度（正常履职亦可行使）与后句投诉及请求更换；
 `prerequisites` 所列“未依法履行职责”在法律语义上仅限定后句投诉及请求更换，不构成了解办理情况的前置门槛。 -/
+
+theorem art55RemediesMapping_decode_pinned :
+    art55RemediesMapping.decode "受援人有权向法律援助机构、法律援助人员了解法律援助事项办理情况" = some [.inquireProgress] ∧
+    art55RemediesMapping.decode "法律援助机构、法律援助人员未依法履行职责的，受援人可以向司法行政部门投诉，并可以请求法律援助机构更换法律援助人员" = some [.complainAndRequestReplacement] := by
+  simp [art55RemediesMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 @[norm_projection] def art55RemediesProjection :
     LegalModel.EnumerationProjection art55RemediesScope :=
   art55RemediesMapping.statement .right "受援人"
@@ -442,6 +456,12 @@ theorem receipt_unknown (n : FactStatus) :
     ("司法行政部门应当建立法律援助工作投诉查处制度", .establishComplaintSystem),
     ("接到投诉后，应当依照有关规定受理和调查处理，并及时向投诉人告知处理结果", .handleAndNotifyComplaint)
   ]
+
+theorem art56ComplaintMapping_decode_pinned :
+    art56ComplaintMapping.decode "司法行政部门应当建立法律援助工作投诉查处制度" = some [.establishComplaintSystem] ∧
+    art56ComplaintMapping.decode "接到投诉后，应当依照有关规定受理和调查处理，并及时向投诉人告知处理结果" = some [.handleAndNotifyComplaint] := by
+  simp [art56ComplaintMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art56ComplaintProjection :
     LegalModel.EnumerationProjection art56ComplaintScope :=

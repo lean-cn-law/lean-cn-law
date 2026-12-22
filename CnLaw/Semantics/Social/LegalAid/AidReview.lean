@@ -356,6 +356,13 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     ("决定不给予法律援助的，应当书面告知申请人，并说明理由", .notifyDenialInWritingWithReasons)
   ]
 
+theorem art43p1Mapping_decode_pinned :
+    art43p1Mapping.decode "法律援助机构应当自收到法律援助申请之日起七日内进行审查，作出是否给予法律援助的决定" = some [.reviewWithin7DaysAndDecide] ∧
+    art43p1Mapping.decode "决定给予法律援助的，应当自作出决定之日起三日内指派法律援助人员为受援人提供法律援助" = some [.assignWithin3DaysOnGrant] ∧
+    art43p1Mapping.decode "决定不给予法律援助的，应当书面告知申请人，并说明理由" = some [.notifyDenialInWritingWithReasons] := by
+  simp [art43p1Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art43p1Projection :
     LegalModel.EnumerationProjection art43p1Scope :=
   art43p1Mapping.statement .procedure "法律援助机构"
@@ -386,6 +393,12 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     ("申请人提交的申请材料不齐全的，法律援助机构应当一次性告知申请人需要补充的材料或者要求申请人作出说明", .notifySupplementationOnce),
     ("申请人未按要求补充材料或者作出说明的，视为撤回申请", .deemApplicationWithdrawn)
   ]
+
+theorem art43p2Mapping_decode_pinned :
+    art43p2Mapping.decode "申请人提交的申请材料不齐全的，法律援助机构应当一次性告知申请人需要补充的材料或者要求申请人作出说明" = some [.notifySupplementationOnce] ∧
+    art43p2Mapping.decode "申请人未按要求补充材料或者作出说明的，视为撤回申请" = some [.deemApplicationWithdrawn] := by
+  simp [art43p2Mapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art43p2Projection :
     LegalModel.EnumerationProjection art43p2Scope :=
@@ -443,8 +456,9 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     [.decideEarlyAssistance]
 
 @[legal_model] def art44p1IntroMapping : LegalModel.EnumerationMapping art44p1IntroScope :=
-  art44p1IntroScope.mapSingle
+  art44p1IntroScope.mapSingleExplicit
     "法律援助机构收到法律援助申请后，发现有下列情形之一的，可以决定先行提供法律援助"
+    [.decideEarlyAssistance]
 
 @[norm_projection] def art44p1IntroProjection :
     LegalModel.EnumerationProjection art44p1IntroScope :=
@@ -465,8 +479,9 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     [.fileObjectionToJusticeDept]
 
 @[legal_model] def art49p1Mapping : LegalModel.EnumerationMapping art49p1Scope :=
-  art49p1Scope.mapSingle
+  art49p1Scope.mapSingleExplicit
     "申请人、受援人对法律援助机构不予法律援助、终止法律援助的决定有异议的，可以向设立该法律援助机构的司法行政部门提出"
+    [.fileObjectionToJusticeDept]
 
 @[norm_projection] def art49p1Projection :
     LegalModel.EnumerationProjection art49p1Scope :=
@@ -486,8 +501,9 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     [.reviewObjectionWithin5Days]
 
 @[legal_model] def art49p2Mapping : LegalModel.EnumerationMapping art49p2Scope :=
-  art49p2Scope.mapSingle
+  art49p2Scope.mapSingleExplicit
     "司法行政部门应当自收到异议之日起五日内进行审查，作出维持法律援助机构决定或者责令法律援助机构改正的决定"
+    [.reviewObjectionWithin5Days]
 
 @[norm_projection] def art49p2Projection :
     LegalModel.EnumerationProjection art49p2Scope :=
@@ -515,6 +531,12 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
     ("或者提起行政诉讼", .administrativeLitigation)
   ]
 
+theorem art49p3ChannelsMapping_decode_pinned :
+    art49p3ChannelsMapping.decode "申请人、受援人对司法行政部门维持法律援助机构决定不服的，可以依法申请行政复议" = some [.administrativeReconsideration] ∧
+    art49p3ChannelsMapping.decode "或者提起行政诉讼" = some [.administrativeLitigation] := by
+  simp [art49p3ChannelsMapping, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art49p3ChannelsProjection :
     LegalModel.EnumerationProjection art49p3ChannelsScope :=
   art49p3ChannelsMapping.statement .right "申请人、受援人"
@@ -529,8 +551,9 @@ theorem reviewed_channels (qualifies : Option Bool) (dissatisfied : Bool) (c : C
 
 @[legal_model] def art49p3ActionMapping :
     LegalModel.EnumerationMapping art49p3ActionScope :=
-  art49p3ActionScope.mapSingle
+  art49p3ActionScope.mapSingleExplicit
     "申请人、受援人对司法行政部门维持法律援助机构决定不服的，可以依法申请行政复议或者提起行政诉讼"
+    [.seekReconsiderationOrLitigation]
 
 @[legal_model] def aidReviewRuleActionAdapter :
     LegalModel (AidReviewRuleAction → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
