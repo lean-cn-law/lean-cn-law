@@ -255,14 +255,6 @@ def NormSemanticsPilot.snapshot_cn_04_034 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.FireProtection.Regime.art45p3Projection
     NormSemanticsPilot.snapshot_cn_04_034)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.FireProtection.Regime","key":["cn_04_034","2021-04-29",11,0,"1","住房和城乡建设主管部门依法对审查的结果负责。","List CnLaw.Semantics.FireProtection.Regime.RegimeClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.FireProtection.Regime.art11p1S2Model
-    CnLaw.Semantics.FireProtection.Regime.art11p1S2Projection
-    NormSemanticsPilot.snapshot_cn_04_034)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.FireProtection.Regime","key":["cn_04_034","2021-04-29",15,0,"4","消防安全检查的具体办法，由国务院应急管理部门制定。","List CnLaw.Semantics.FireProtection.Regime.RegimeClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

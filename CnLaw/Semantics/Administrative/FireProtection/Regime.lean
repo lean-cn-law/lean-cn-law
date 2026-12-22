@@ -375,19 +375,20 @@ example :
       "国务院住房和城乡建设主管部门规定的特殊建设工程，建设单位应当将消防设计文件报送住房和城乡建设主管部门审查，住房和城乡建设主管部门依法对审查的结果负责")
     (prerequisites := ["属于国务院住房和城乡建设主管部门规定的特殊建设工程"])
 
+/-- 第 11 条第 1 款后段原文映射（暂不附 `@[norm_projection]`）：
+    「住房和城乡建设主管部门依法对审查的结果负责」在规范性质上属于对审查结果依法承担责任的义务要求，
+    与住建部门依法享有的消防设计审查职权分属不同判断（此处不质疑住建部门依法享有的审查职权）。
+    上游抽取记录 `CnLawNational/N/Administrative/S034/Part001.lean` (`i_21`) 将该后项记为 `.power`，
+    与内核区分义务/责任与授权（`.power`/`.authority`）的语义不符。为避免把结果责任登记为独立授权，
+    本段仅保留原文字符映射与实际责任解释，将该记录隔离为待核，待上游抽取修正后再补接类型化投影。 -/
 @[legal_model] def art11p1S2Model : LegalModel (List RegimeClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_034", "2021-04-29"⟩ 11 "1"
     "住房和城乡建设主管部门依法对审查的结果负责。").literalModel
-    "住房和城乡建设主管部门依法对审查的结果负责。"
-    "仅核对第 11 条第 1 款住建主管部门责任记录。"
+    "住房和城乡建设主管部门依法对审查的结果承担法定责任（属结果责任义务，不将其作为独立授权处理）。"
+    "仅保留第 11 条第 1 款后段原文字符映射与责任解释；因上游抽取记录 i_21 将结果责任记为 .power，暂不声明类型化投影，待上游修正后补接。"
     [.art11p1ReviewResponsibility]
 @[legal_model] def art11p1S2Map : LegalModel.EnumerationMapping art11p1S2Model :=
   art11p1S2Model.mapSingleExplicit "住房和城乡建设主管部门依法对审查的结果负责" [.art11p1ReviewResponsibility]
-@[norm_projection] def art11p1S2Projection : LegalModel.EnumerationProjection art11p1S2Model :=
-  art11p1S2Map.statement .authority "住房和城乡建设主管部门"
-    (decode := art11p1S2Map.decodeExact
-      "依法对审查的结果负责"
-      "住房和城乡建设主管部门依法对审查的结果负责")
 
 @[legal_model] def art11p2Model : LegalModel (List RegimeClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_034", "2021-04-29"⟩ 11 "2"
