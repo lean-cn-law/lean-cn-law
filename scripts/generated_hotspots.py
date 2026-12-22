@@ -20,7 +20,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from topic_base import TopicBaseError, read_base_file
+from topic_base import TopicBaseError, topic_merge_base, read_base_file
 
 ROOT = Path(__file__).resolve().parent.parent
 TRUSTED_SYNC_BRANCHES: frozenset[str] = frozenset({"bot/sync-status", "bot/sync-contributors"})
@@ -235,6 +235,8 @@ def check_generated_hotspot_isolation(
     root: Path,
     base_sha: str | None,
     changed_paths: Sequence[str],
+    *,
+    allow_hotspots: bool = False,
 ) -> list[str]:
     """Validate two-class generated hotspot isolation for topic PRs.
 
@@ -242,6 +244,15 @@ def check_generated_hotspot_isolation(
     """
     normalized = sorted({_normalize_rel(p) for p in changed_paths if _normalize_rel(p)})
     changed_set = set(normalized)
+    # The local opt-in and trusted bot dispatches permit only generated
+    # outputs. They never exempt the central manifest from its own guard.
+    if allow_hotspots:
+        normalized = []
+    if base_sha and ("corpus/manifest.json" in changed_set or FORBIDDEN_TOPIC_HOTSPOTS.intersection(normalized)):
+        try:
+            base_sha = topic_merge_base(root, base_sha)
+        except TopicBaseError as exc:
+            return [str(exc)]
     restore_ref = base_sha if base_sha else "origin/main"
     errors: list[str] = []
 
@@ -393,8 +404,8 @@ def check_generated_hotspot_isolation(
     return errors
 
 
-def is_trusted_sync_pr_event(event_path: str | Path | None = None) -> bool:
-    """Return True only for same-repo rolling sync PRs created by trusted repo bots.
+def is_trusted_sync_event(event_path: str | Path | None = None) -> bool:
+    """Recognize same-repo rolling sync PRs and their built-in token dispatches.
 
     Never trusts fork PRs even if a fork names its branch `bot/sync-status`.
     """
@@ -410,11 +421,28 @@ def is_trusted_sync_pr_event(event_path: str | Path | None = None) -> bool:
         return False
     if not isinstance(payload, dict):
         return False
-    pr = payload.get("pull_request")
     repo = payload.get("repository")
-    if not isinstance(pr, dict) or not isinstance(repo, dict):
+    if not isinstance(repo, dict):
         return False
     repo_full = str(repo.get("full_name", "")).strip()
+    # publish_sync_branch.sh dispatches directly on the sync branch with
+    # GITHUB_TOKEN. There is no pull_request object in this event.
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        sender = payload.get("sender")
+        ref = os.environ.get("GITHUB_REF", "")
+        branch = ref.removeprefix("refs/heads/")
+        return (
+            bool(repo_full)
+            and repo_full == os.environ.get("GITHUB_REPOSITORY")
+            and ref.startswith("refs/heads/")
+            and branch in TRUSTED_SYNC_BRANCHES
+            and payload.get("ref") in (branch, ref)
+            and isinstance(sender, dict)
+            and sender.get("login") == os.environ.get("GITHUB_ACTOR") == "github-actions[bot]"
+        )
+    pr = payload.get("pull_request")
+    if not isinstance(pr, dict):
+        return False
     head = pr.get("head")
     user = pr.get("user")
     if not isinstance(head, dict) or not isinstance(user, dict):
@@ -454,20 +482,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--ci",
         action="store_true",
-        help="Enable GitHub Actions trusted same-repo sync-bot PR recognition",
+        help="Recognize trusted same-repo sync bot PRs and workflow dispatches",
     )
+    parser.add_argument("--allow-hotspots", action="store_true", help="Allow local generation; still check manifest")
     args = parser.parse_args(argv)
+    if args.allow_hotspots and (args.ci or not args.base):
+        parser.error("--allow-hotspots requires a local --base without --ci")
     if not args.check_topic:
         parser.error("Specify --check-topic")
     if not args.base:
         print("generated_hotspots: no --base specified; skipping topic hotspot isolation check.")
         return 0
-    if args.ci and is_trusted_sync_pr_event():
-        print("generated_hotspots: trusted same-repo sync bot PR; allowing generated hotspot refresh.")
-        return 0
+    trusted = args.ci and is_trusted_sync_event()
+    if trusted:
+        print("generated_hotspots: trusted same-repo sync bot event; allowing generated hotspot refresh.")
     base_sha = _resolve_base_sha(ROOT, args.base)
     changed = collect_topic_git_paths(ROOT, base_sha)["all"]
-    errors = check_generated_hotspot_isolation(ROOT, base_sha, changed)
+    errors = check_generated_hotspot_isolation(
+        ROOT, base_sha, changed, allow_hotspots=args.allow_hotspots or trusted
+    )
     if errors:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)

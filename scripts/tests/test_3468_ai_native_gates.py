@@ -11,9 +11,10 @@ Covers positive and negative controls for:
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -55,6 +56,55 @@ def _write_lf(path: Path, text: str) -> None:
 
 
 class TwoClassHotspotIsolationTests(unittest.TestCase):
+    def test_dispatch_only_allows_builtin_sync_on_matching_repository_and_branch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "commit", "--allow-empty", "-qm", "base")
+            _write_lf(root / "site/assets/contributors.json", "[]\n")
+            _git(root, "add", ".")
+            _git(root, "commit", "-qm", "refresh")
+            event = root / ".git/event.json"
+            repo = "lean-cn-law/lean-cn-law"
+            bot = "github-actions[bot]"
+            for branch in ("bot/sync-contributors", "bot/sync-status"):
+                payload = {"ref": branch, "repository": {"full_name": repo}, "sender": {"login": bot}}
+                _write_lf(event, json.dumps(payload))
+                env = dict(GITHUB_EVENT_PATH=str(event), GITHUB_EVENT_NAME="workflow_dispatch",
+                           GITHUB_REF=f"refs/heads/{branch}", GITHUB_REPOSITORY=repo, GITHUB_ACTOR=bot)
+                args = ["--check-topic", "--base", "HEAD^"]
+                for override, ci, expected in [
+                    ({}, True, 0), ({}, False, 1), ({"GITHUB_ACTOR": "contributor"}, True, 1),
+                    ({"GITHUB_REPOSITORY": "fork/lean-cn-law"}, True, 1),
+                    ({"GITHUB_REF": "refs/heads/topic"}, True, 1), ({"GITHUB_EVENT_NAME": "push"}, True, 1),
+                ]:
+                    with (
+                        self.subTest(branch=branch, override=override, ci=ci),
+                        patch.object(generated_hotspots, "ROOT", root),
+                        patch.dict(os.environ, env | override),
+                        redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()),
+                    ):
+                        self.assertEqual(generated_hotspots.main(args + (["--ci"] if ci else [])), expected)
+
+    def test_only_local_preflight_opt_in_forwards_hotspot_exception(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "commit", "--allow-empty", "-qm", "base")
+            _write_lf(root / "site/assets/contributors.json", "[]\n")
+            for fast in (True, False):
+                for allow in (True, False):
+                    with self.subTest(fast=fast, allow=allow), patch.object(
+                        preflight_pr, "_run_subprocess", return_value=(0, "")
+                    ) as run:
+                        code, _ = preflight_pr.run_preflight(
+                            root, "HEAD", fast=fast, skip_mutation=True, allow_hotspots=allow, jobs=1
+                        )
+                        self.assertEqual(code, 0 if allow else 1)
+                        commands = [c.args[0] for c in run.call_args_list if "scripts/verify_all.py" in c.args[0]]
+                        self.assertEqual(len(commands), 1)
+                        self.assertEqual("--allow-hotspots" in commands[0], allow)
+
     def test_hotspot_class_sets_and_backward_compatibility(self) -> None:
         self.assertEqual(len(generated_hotspots.CLASS_A_GENERATED_HOTSPOTS), 36)
         self.assertEqual(len(generated_hotspots.CLASS_B_MARKER_HOTSPOTS), 10)
@@ -95,9 +145,11 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
             self.assertIn(path, generated_hotspots.CLASS_B_MARKER_HOTSPOTS)
 
     def test_class_a_rejected_on_topic_pr_with_restore_command_and_allowed_for_generator(self) -> None:
-        base_sha = "a" * 40
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "commit", "--allow-empty", "-qm", "base")
+            base_sha = _git(root, "rev-parse", "HEAD")
             # Ordinary topic PR touching Class A files must fail with ready-to-copy restore command.
             errors = generated_hotspots.check_generated_hotspot_isolation(
                 root,
@@ -231,6 +283,38 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
             rev_err = generated_hotspots.check_generated_hotspot_isolation(root, base_sha, ["site/index.html"])
             self.assertEqual(len(rev_err), 1)
             self.assertIn("reversed/corrupted", rev_err[0])
+
+    def test_preflight_compares_generated_blocks_at_the_topic_fork(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            status = root / "docs/STATUS.md"
+
+            def update(prose: str, count: int) -> None:
+                _write_lf(status, f"{prose}\n<!-- status:start -->\n{count}\n<!-- status:end -->\n")
+                _git(root, "add", "--", "docs/STATUS.md")
+                _git(root, "commit", "-qm", prose)
+
+            update("Original", 1)
+            fork = _git(root, "rev-parse", "HEAD")
+            update("Original", 2)
+            upstream = _git(root, "rev-parse", "HEAD")
+            _git(root, "checkout", "-qb", "topic", fork)
+            update("Edited prose", 1)
+            errors = generated_hotspots.check_generated_hotspot_isolation(root, upstream, ["CnLaw.lean"])
+            self.assertIn(f"git checkout {fork} -- CnLaw.lean", errors[0])
+
+            # An upstream refresh must neither implicate prose nor excuse a manual edit.
+            for count, expected in [(1, "PASS"), (2, "FAIL"), (3, "FAIL")]:
+                with self.subTest(count=count):
+                    if count != 1:
+                        update("Edited prose", count)
+                    changes = preflight_pr.collect_git_changes(root, upstream)
+                    result = preflight_pr.check_hygiene(root, changes, base_sha=upstream)
+                    self.assertEqual(result.status, expected, result.items)
+                    if expected == "FAIL":
+                        self.assertIn("INSIDE", result.items[0])
+                        self.assertIn(f"git checkout {fork} -- docs/STATUS.md", result.items[0])
 
     def test_class_b_status_and_mapping_markers_and_cross_generator_scoping(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -976,7 +1060,8 @@ class ComputeCompassContributionBriefTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            self.assertTrue(generated_hotspots.is_trusted_sync_pr_event(same_repo_evt))
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request"):
+                self.assertTrue(generated_hotspots.is_trusted_sync_event(same_repo_evt))
 
             fork_evt = root / "evt_fork.json"
             fork_evt.write_text(
@@ -994,7 +1079,8 @@ class ComputeCompassContributionBriefTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            self.assertFalse(generated_hotspots.is_trusted_sync_pr_event(fork_evt))
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="pull_request"):
+                self.assertFalse(generated_hotspots.is_trusted_sync_event(fork_evt))
 
 
 if __name__ == "__main__":

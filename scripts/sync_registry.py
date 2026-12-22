@@ -33,7 +33,7 @@ from typing import Any
 
 import practice_portal
 from law_departments import DEPARTMENT_NAMES
-from topic_base import TopicBaseError, read_base_file as _git_show_optional
+from topic_base import TopicBaseError, topic_merge_base, read_base_file as _git_show_optional
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -1605,6 +1605,11 @@ def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
     each global generated file/block must either stay unchanged from base or match a complete fresh
     regeneration.
     """
+    if base and (root / ".git").exists():
+        try:
+            base = topic_merge_base(root, base)
+        except TopicBaseError as exc:
+            raise TopicBaseError(f"Cannot check CnLaw.lean and registry snapshots: {exc}") from exc
     validate_semantics_reachability(root)
     expected_imports = render_cnlaw_root(root)
     if render_cnlaw_root(root) != expected_imports:

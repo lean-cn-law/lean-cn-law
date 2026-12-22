@@ -150,6 +150,20 @@ class VerifyAllTests(unittest.TestCase):
                     self.assertEqual(verify_all.main(["--ci", "--stage", stage]), 7)
                     self.assertEqual(self.run.call_count, len(commands))
 
+    def test_local_hotspot_exception_is_narrow_and_unavailable_in_ci(self) -> None:
+        self.git.return_value = "a" * 40 + "\n"
+        self.assertEqual(verify_all.main(["--base", "main", "--allow-hotspots"]), 0)
+        commands = [cmd[0] for cmd in self.commands()]
+        self.assertEqual([cmd for cmd in self.commands() if "--allow-hotspots" in cmd], [
+            ("scripts/generated_hotspots.py", "--check-topic", "--base", "a" * 40, "--allow-hotspots")
+        ])
+        self.assertIn("scripts/article_dedup_index.py", commands)
+        self.assertIn("scripts/verification/repo_layout.py", commands)
+        self.assertIn("scripts/verify.py", commands)
+        for mode in ("--ci", "--no-base"):
+            with self.subTest(mode=mode), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                verify_all.main([mode, "--allow-hotspots"])
+
     def test_dispatched_wall_check_uses_single_parent(self) -> None:
         self.git.return_value = "c" * 40 + "\n"
         with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):

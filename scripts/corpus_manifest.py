@@ -51,6 +51,7 @@ VALID_NORM_LEVELS: frozenset[str] = frozenset(
         "constitution",
         "nationalLaw",
         "adminRegulation",
+        "supervisionRegulation",
         "judicialInterpretation",
         "departmentalRule",
         "localRegulation",
@@ -104,22 +105,32 @@ def resolve_module_name(
     return snake_to_pascal(corpus_id)
 
 
+# These Lean modules have independent producers. Reserve even absent files:
+# statute rendering first builds a flat map and only then relocates departments.
+RESERVED_MODULES = frozenset({
+    "AdminRegAudit", "AdminVersionRegression", "BoundaryWitnesses", "CorpusDigests",
+    "CrossLevelCascadeAudit", "DatedReferenceData", "EditionHistory", "JudicialInterpAudit",
+    "JudicialInterpAuthority", "NationalAudit310", "NormVerify", "SkeletonProofs", "ValidityEvents",
+})
+
+
 def build_module_name_map(
     editions: Iterable[Mapping[str, Any]],
     legacy_map: Mapping[str, str] | None = None,
 ) -> dict[str, str]:
     """Build a collision-checked `{corpus_id: ModuleName}` map for all editions."""
     resolved: dict[str, str] = {}
-    owners: dict[str, str] = {}
+    owners = {name.casefold(): "reserved generated module" for name in RESERVED_MODULES}
     for entry in editions:
         corpus_id = entry["id"]
         mod = resolve_module_name(entry, legacy_map)
-        prev = owners.get(mod)
-        if prev is not None and prev != corpus_id:
+        prev = owners.get(mod.casefold())
+        if prev is not None:
+            path = Path("CnLaw/Generated") / (entry.get("department") or "") / f"{mod}.lean"
             raise ValueError(
-                f"Lean generated module name collision: {prev!r} and {corpus_id!r} both resolve to {mod!r}"
+                f"Lean generated module name collision: {prev!r} and {corpus_id!r} at {path.as_posix()}"
             )
-        owners[mod] = corpus_id
+        owners[mod.casefold()] = corpus_id
         resolved[corpus_id] = mod
     return resolved
 
@@ -195,18 +206,28 @@ def _validate_shard_entry(path: Path, raw: Any) -> tuple[str, dict[str, Any]]:
 
     entry = dict(raw)
     entry.pop("group", None)
+    if group == "corpora":
+        entry.pop("historical_edition_of", None)
     entry.setdefault("china_law_path", "")
     if not isinstance(entry["china_law_path"], str):
         raise ValueError(f"{label}: 'china_law_path' must be a string")
     return group, entry
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON key in registration or manifest payload")
+    return result
+
+
 def iter_manifest_shards(root: Path = ROOT) -> list[tuple[Path, str, dict[str, Any]]]:
     """Read and validate all one-file corpus manifest shards under `corpus/manifest.d/*.json`."""
     shards_dir = root / MANIFEST_SHARDS_DIR
-    if not shards_dir.exists():
+    try:
+        mode = _plain_mode(shards_dir, MANIFEST_SHARDS_DIR)
+    except FileNotFoundError:
         return []
-    mode = _plain_mode(shards_dir, MANIFEST_SHARDS_DIR)
     if not stat.S_ISDIR(mode):
         raise ValueError(f"{MANIFEST_SHARDS_DIR}: expected a regular directory")
 
@@ -228,7 +249,7 @@ def iter_manifest_shards(root: Path = ROOT) -> list[tuple[Path, str, dict[str, A
         if raw_bytes.startswith(b"\xef\xbb\xbf"):
             raise ValueError(f"{rel}: UTF-8 BOM is not permitted")
         try:
-            payload = json.loads(raw_bytes.decode("utf-8"))
+            payload = json.loads(raw_bytes.decode("utf-8"), object_pairs_hook=_unique_json_object)
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError(f"{rel}: invalid JSON ({exc})") from exc
         group, entry = _validate_shard_entry(path, payload)
@@ -244,10 +265,16 @@ def list_manifest_shard_ids(root: Path = ROOT) -> list[str]:
 def load_corpus_manifest(root: Path = ROOT) -> dict[str, Any]:
     """Load `corpus/manifest.json` merged deterministically with `corpus/manifest.d/*.json`."""
     manifest_path = root / MANIFEST_PATH
-    base = json.loads(manifest_path.read_text(encoding="utf-8"))
+    base = json.loads(manifest_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object)
     if not isinstance(base, dict):
         raise ValueError(f"{MANIFEST_PATH}: expected a JSON object")
 
+    for field in ("corpora", "historical_editions"):
+        if not isinstance(base.get(field, []), list):
+            raise ValueError(f"{MANIFEST_PATH}: {field} must be a list")
+        for entry in base.get(field, []):
+            if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not entry["id"]:
+                raise ValueError(f"{MANIFEST_PATH}: invalid or missing corpus id in {field}")
     corpora = list(base.get("corpora", []))
     historical = list(base.get("historical_editions", []))
 
