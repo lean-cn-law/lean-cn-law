@@ -3888,6 +3888,37 @@ private def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
     Macro.throwErrorAt role "expected one focal sibling for the clause relation"
   return some (mkIdentFrom role (`Clause.Linking ++ role.getId), supporting, focal)
 
+private def hasConditionInput (line : TSyntax `articleIndentedLine) : Bool :=
+  (line.raw.find? (fun n => n.isAtom && n.getAtomVal == "condition_input")).isSome
+
+/-- Only a declared conditional with a logical operation opts into this
+inference. Follow predicate heads and conjuncts, never subjects, objects,
+modifier subtrees or review expressions. Existing explicit inputs select
+the whole operand set and are not supplemented by inference. -/
+private partial def predicateInput (line : TSyntax `articleIndentedLine) :
+    MacroM (TSyntax `articleIndentedLine) := do
+  match line with
+  | `(articleIndentedLine| | $tag:ident $text:str $[. $rel:ident]? $[export_term $term:ident]? => $v:term) =>
+    unless tag.getId == `VERB do return line
+    if rel.any (·.getId != `conj) then
+      Macro.throwErrorAt line "expected a predicate head or conjunct in the condition"
+    let `(model $_id:ident : $ty:term := $_value:term => $_note:term) := v |
+      Macro.throwErrorAt v "expected a single typed condition predicate"
+    unless ty.raw.isIdent && [`ObjectId, `CnLaw.Objects.ObjectId].contains ty.raw.getId &&
+        (conditionWordName? v).isSome do
+      Macro.throwErrorAt v "expected a single typed condition predicate"
+    `(articleIndentedLine| | $tag $text $[. $rel]? $[export_term $term]? condition_input => $v)
+  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
+    unless [`S, `VERB].contains tag.getId &&
+        marks.all (fun m => [`conj, `not, `all, `any].contains m.getId) do return line
+    let nested ← children.mapM predicateInput
+    if (nested.filter hasConditionInput).size > 1 &&
+        !(marks.any (fun m => [`all, `any].contains m.getId) ||
+          children.any (fun c => (conditionLink? c).isSome)) then
+      Macro.throwErrorAt line "ambiguous condition predicates require a grouping"
+    return ⟨line.raw.setArg 7 (line.raw[7].setArgs (nested.map (·.raw)))⟩
+  | _ => return line
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false) :
@@ -3990,6 +4021,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
     let endpoints ← clauseEndpoints children
+    let conditional := supporting && marks.any (·.getId == `conditional)
     let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
     let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
     let negate := modes[0]?.any (·.getId == `not)
@@ -3997,6 +4029,8 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if operation.size > 1 || operation.any (·.getId == `not) then
       Macro.throwErrorAt line "expected one operation optionally preceded by negation"
     let links := children.filterMap conditionLink?
+    let children ← if conditional && (!operation.isEmpty || !links.isEmpty) &&
+        !children.any hasConditionInput then children.mapM predicateInput else pure children
     let mut review := review
     let mut groupingField := none
     if let some note := review then
@@ -4007,8 +4041,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         if let some body := body then
           if let `(fun $_:ident => $chain:term) := body then groupingField ← groupingModel? chain
     if !modes.isEmpty || !links.isEmpty || groupingField.isSome then
-      let operands := children.map fun c =>
-        (c.raw.find? (fun n => n.isAtom && n.getAtomVal == "condition_input")).isSome
+      let operands := children.map hasConditionInput
       if (operands.filter id).size < 2 then Macro.throwErrorAt line "expected separate condition operands"
       let disjunction := links.contains .any || operation.any (·.getId == `any)
       if links.contains .any && links.contains .all then

@@ -113,12 +113,12 @@ formalized_article article37
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             -- AI 层级原文：动词短语｜批准或者决定
             | VERB collect procuratorateRoutes
-              | VERB "批准" condition_input =>
+              | VERB "批准" =>
                   model procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
                       { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。" }
               | CCONJ "或者" .any
-              | VERB "决定" .conj condition_input =>
+              | VERB "决定" .conj =>
                   model procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
                       { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。" }
@@ -130,7 +130,7 @@ formalized_article article37
             | PROPN "人民法院" =>
                 model root_field courtOrganization : OrgType := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
-            | VERB "决定" condition_input =>
+            | VERB "决定" =>
                 model courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
                     { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。" }
@@ -148,7 +148,7 @@ formalized_article article37
           | PROPN "公安机关" =>
               model root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
                 { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
-          | VERB "执行" condition_input =>
+          | VERB "执行" =>
               model publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                   { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
@@ -626,6 +626,31 @@ private def removeConditionGrouping (tree : ClauseTree CnLaw.LegalModel.ReviewTy
 private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   if [`procuratorateApproval, `procuratorateDecision, `courtDecision,
       `publicSecurityExecution].contains key then some (fun _ => .established) else none
+
+-- Same words as a predicate pair, but the second action is attached as an object.
+/-- error: expected a predicate head or conjunct in the condition -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional .all
+        | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
+        | VERB "执行" .obj => model executeCase : ObjectId := ⟨"test.execution"⟩ => {}
+      | VERB
+        | VERB "逮捕")
+
+/-- error: ambiguous condition predicates require a grouping -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional .all
+        | VERB
+          | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
+          | VERB "决定" .conj => model authorize : ObjectId := ⟨"test.decision"⟩ => {}
+        | VERB "执行" => model executeCase : ObjectId := ⟨"test.execution"⟩ => {}
+      | VERB
+        | VERB "逮捕")
 
 -- An ordinary coordination has no evidence operation. Explicit connectives
 -- require separate operands, and mixed readings need different tree levels.
