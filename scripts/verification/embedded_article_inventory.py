@@ -72,6 +72,8 @@ EARLY_ARTICLE_TESTS = (
     "3-StateInstitutions/102-LocalDeputySupervision.lean",
     "3-StateInstitutions/103-LocalCommitteeComposition.lean",
     "3-StateInstitutions/104-LocalCommitteePowers.lean",
+    "3-StateInstitutions/105-LocalExecutiveStatus.lean",
+    "3-StateInstitutions/106-LocalExecutiveTerm.lean",
     "3-StateInstitutions/112-AutonomousOrganComposition.lean",
 )
 
@@ -154,6 +156,12 @@ EMBEDDED_TEST_DEPENDENCIES = {
         "CnLawNational.N.Constitution.S001.Part002",
     ),
     "3-StateInstitutions/104-LocalCommitteePowers.lean": (
+        "CnLawNational.N.Constitution.S001.Part002",
+    ),
+    "3-StateInstitutions/105-LocalExecutiveStatus.lean": (
+        "CnLawNational.N.Constitution.S001.Part002",
+    ),
+    "3-StateInstitutions/106-LocalExecutiveTerm.lean": (
         "CnLawNational.N.Constitution.S001.Part002",
     ),
     "3-StateInstitutions/092-StateCouncilAccountability.lean": (

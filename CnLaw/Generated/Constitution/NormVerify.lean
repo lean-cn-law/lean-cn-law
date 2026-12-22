@@ -967,11 +967,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",104,0,"1","监督本级人民政府、监察委员会、人民法院和人民检察院的工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers"],"spans":[[0,28]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",105,0,"1","地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,24],[25,36]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",105,0,"1","地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«3-StateInstitutions».«105-LocalExecutiveStatus»"],"spans":[[0,24],[25,36]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",105,0,"2","地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus"],"spans":[[0,12],[13,15],[16,18],[19,21],[22,24],[25,30]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",105,0,"2","地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","CnLaw.Semantics.Constitution.«3-StateInstitutions».«105-LocalExecutiveStatus»"],"spans":[[0,12],[13,15],[16,18],[19,21],[22,24],[25,30]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",106,0,"1","地方各级人民政府每届任期同本级人民代表大会每届任期相同。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus"],"spans":[[0,27]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",106,0,"1","地方各级人民政府每届任期同本级人民代表大会每届任期相同。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutiveTerm»"],"spans":[[0,27]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",107,0,"1","县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions"],"spans":[[0,21],[22,33],[34,36],[37,39],[40,42],[43,45],[46,50],[51,60],[61,63],[64,66],[67,71],[72,76],[77,86],[87,94],[95,97],[98,100],[101,112]],"unmappedClauses":[]}
 

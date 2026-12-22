@@ -995,6 +995,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«102-LocalDeputySupervision»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«103-LocalCommitteeComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«104-LocalCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«105-LocalExecutiveStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutiveTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures
 import CnLaw.Semantics.Constitutional.AntiSecession.MeasuresAndProtection
