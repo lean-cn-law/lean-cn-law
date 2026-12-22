@@ -849,9 +849,10 @@ example : localStandingElectionAuthority (some .belowCounty) .established = .neg
 
 end CnLaw.Semantics.Constitution.LocalOrgans
 
--- The formal division trees bring in generic order simp rules. Restore
--- the Nat predecessor normal form only for clients opening the legacy
--- authority vocabulary, including selective imports of local offices.
-namespace CnLaw.Semantics.OrganizationAuthority
+-- Formal division trees import order simp rules absent from the old
+-- local-office API. Preserve the predecessor normal form for legacy
+-- constitutional-law proofs without exporting it to every user of an
+-- authority or period (symbolic lengths and age bounds use other forms).
+namespace CnLaw.Semantics.Constitutional
 attribute [scoped simp high] Nat.succ_le_succ_iff Nat.lt_succ_iff
-end CnLaw.Semantics.OrganizationAuthority
+end CnLaw.Semantics.Constitutional
