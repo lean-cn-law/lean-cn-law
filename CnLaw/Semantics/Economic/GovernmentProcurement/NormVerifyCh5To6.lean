@@ -672,6 +672,14 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("（三）政府采购人员的职业素质和专业技能。", .staffQualification)
   ]
 
+theorem art59InspectionContentMap_decode_pinned :
+    art59InspectionContentMap.decode "监督检查的主要内容是：" = some [.scopeHeading] ∧
+    art59InspectionContentMap.decode "（一）有关政府采购的法律、行政法规和规章的执行情况；" = some [.legalExecution] ∧
+    art59InspectionContentMap.decode "（二）采购范围、采购方式和采购程序的执行情况；" = some [.scopeMethodProcedure] ∧
+    art59InspectionContentMap.decode "（三）政府采购人员的职业素质和专业技能。" = some [.staffQualification] := by
+  simp [art59InspectionContentMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art59InspectionContentProj : EnumerationProjection art59InspectionContentModel :=
   art59InspectionContentMap.statement .other "政府采购监督管理部门"
     (decode := art59InspectionContentMap.decodeChain [
@@ -700,6 +708,12 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("政府采购监督管理部门不得设置集中采购机构", .establishCentralAgency),
     ("不得参与政府采购项目的采购活动。", .participateInProcurement)
   ]
+
+theorem art60SupervisorMap_decode_pinned :
+    art60SupervisorMap.decode "政府采购监督管理部门不得设置集中采购机构" = some [.establishCentralAgency] ∧
+    art60SupervisorMap.decode "不得参与政府采购项目的采购活动。" = some [.participateInProcurement] := by
+  simp [art60SupervisorMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art60SupervisorProj : EnumerationProjection art60SupervisorModel :=
   art60SupervisorMap.statement .prohibition "政府采购监督管理部门"

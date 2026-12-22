@@ -440,7 +440,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art3p1Prohibition]
 
 @[legal_model] def art3p1ProhibitionMapping : LegalModel.EnumerationMapping art3p1ProhibitionModel :=
-  art3p1ProhibitionModel.mapSingle "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人"
+  art3p1ProhibitionModel.mapSingleExplicit "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人" [.art3p1Prohibition]
 
 @[norm_projection] def art3p1ProhibitionProjection : LegalModel.EnumerationProjection art3p1ProhibitionModel :=
   art3p1ProhibitionMapping.statement .prohibition "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体"
@@ -455,7 +455,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art16p1ContributionForms]
 
 @[legal_model] def art16p1Mapping : LegalModel.EnumerationMapping art16p1Model :=
-  art16p1Model.mapSingle "合伙人可以用货币、实物、知识产权、土地使用权或者其他财产权利出资，也可以用劳务出资"
+  art16p1Model.mapSingleExplicit "合伙人可以用货币、实物、知识产权、土地使用权或者其他财产权利出资，也可以用劳务出资" [.art16p1ContributionForms]
 
 @[norm_projection] def art16p1Projection : LegalModel.EnumerationProjection art16p1Model :=
   art16p1Mapping.statement .permission "合伙人"
@@ -470,7 +470,8 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art16p2PropertyValuation]
 
 @[legal_model] def art16p2Mapping : LegalModel.EnumerationMapping art16p2Model :=
-  art16p2Model.mapSingle "合伙人以实物、知识产权、土地使用权或者其他财产权利出资，需要评估作价的，可以由全体合伙人协商确定，也可以由全体合伙人委托法定评估机构评估"
+  art16p2Model.mapSingleExplicit "合伙人以实物、知识产权、土地使用权或者其他财产权利出资，需要评估作价的，可以由全体合伙人协商确定，也可以由全体合伙人委托法定评估机构评估"
+  [.art16p2PropertyValuation]
 
 @[norm_projection] def art16p2Projection : LegalModel.EnumerationProjection art16p2Model :=
   art16p2Mapping.statement .permission "全体合伙人"
@@ -486,7 +487,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art16p3LaborMethod]
 
 @[legal_model] def art16p3Mapping : LegalModel.EnumerationMapping art16p3Model :=
-  art16p3Model.mapSingle "合伙人以劳务出资的，其评估办法由全体合伙人协商确定，并在合伙协议中载明"
+  art16p3Model.mapSingleExplicit "合伙人以劳务出资的，其评估办法由全体合伙人协商确定，并在合伙协议中载明" [.art16p3LaborMethod]
 
 @[norm_projection] def art16p3Projection : LegalModel.EnumerationProjection art16p3Model :=
   art16p3Mapping.statement .duty "全体合伙人"
@@ -502,7 +503,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art31p1UnanimousIntro]
 
 @[legal_model] def art31p1IntroMapping : LegalModel.EnumerationMapping art31p1IntroModel :=
-  art31p1IntroModel.mapSingle "除合伙协议另有约定外，合伙企业的下列事项应当经全体合伙人一致同意"
+  art31p1IntroModel.mapSingleExplicit "除合伙协议另有约定外，合伙企业的下列事项应当经全体合伙人一致同意" [.art31p1UnanimousIntro]
 
 @[norm_projection] def art31p1IntroProjection : LegalModel.EnumerationProjection art31p1IntroModel :=
   art31p1IntroMapping.statement .duty "全体合伙人"
@@ -538,7 +539,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art32p1NoCompetition]
 
 @[legal_model] def art32p1Mapping : LegalModel.EnumerationMapping art32p1Model :=
-  art32p1Model.mapSingle "合伙人不得自营或者同他人合作经营与本合伙企业相竞争的业务"
+  art32p1Model.mapSingleExplicit "合伙人不得自营或者同他人合作经营与本合伙企业相竞争的业务" [.art32p1NoCompetition]
 
 @[norm_projection] def art32p1Projection : LegalModel.EnumerationProjection art32p1Model :=
   art32p1Mapping.statement .prohibition "合伙人"
@@ -553,7 +554,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art32p2NoSelfDealing]
 
 @[legal_model] def art32p2Mapping : LegalModel.EnumerationMapping art32p2Model :=
-  art32p2Model.mapSingle "除合伙协议另有约定或者经全体合伙人一致同意外，合伙人不得同本合伙企业进行交易"
+  art32p2Model.mapSingleExplicit "除合伙协议另有约定或者经全体合伙人一致同意外，合伙人不得同本合伙企业进行交易" [.art32p2NoSelfDealing]
 
 @[norm_projection] def art32p2Projection : LegalModel.EnumerationProjection art32p2Model :=
   art32p2Mapping.statement .prohibition "合伙人"
@@ -570,7 +571,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art32p3NoHarm]
 
 @[legal_model] def art32p3Mapping : LegalModel.EnumerationMapping art32p3Model :=
-  art32p3Model.mapSingle "合伙人不得从事损害本合伙企业利益的活动"
+  art32p3Model.mapSingleExplicit "合伙人不得从事损害本合伙企业利益的活动" [.art32p3NoHarm]
 
 @[norm_projection] def art32p3Projection : LegalModel.EnumerationProjection art32p3Model :=
   art32p3Mapping.statement .prohibition "合伙人"
@@ -586,7 +587,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art33p1ByAgreement]
 
 @[legal_model] def art33p1S1Mapping : LegalModel.EnumerationMapping art33p1S1Model :=
-  art33p1S1Model.mapSingle "合伙企业的利润分配、亏损分担，按照合伙协议的约定办理"
+  art33p1S1Model.mapSingleExplicit "合伙企业的利润分配、亏损分担，按照合伙协议的约定办理" [.art33p1ByAgreement]
 
 @[norm_projection] def art33p1S1Projection : LegalModel.EnumerationProjection art33p1S1Model :=
   art33p1S1Mapping.statement .procedure "合伙人"
@@ -603,7 +604,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art33p1ByNegotiation]
 
 @[legal_model] def art33p1S2Mapping : LegalModel.EnumerationMapping art33p1S2Model :=
-  art33p1S2Model.mapSingle "合伙协议未约定或者约定不明确的，由合伙人协商决定"
+  art33p1S2Model.mapSingleExplicit "合伙协议未约定或者约定不明确的，由合伙人协商决定" [.art33p1ByNegotiation]
 
 @[norm_projection] def art33p1S2Projection : LegalModel.EnumerationProjection art33p1S2Model :=
   art33p1S2Mapping.statement .procedure "合伙人"
@@ -620,7 +621,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art33p1ByPaidRatio]
 
 @[legal_model] def art33p1S3Mapping : LegalModel.EnumerationMapping art33p1S3Model :=
-  art33p1S3Model.mapSingle "协商不成的，由合伙人按照实缴出资比例分配、分担"
+  art33p1S3Model.mapSingleExplicit "协商不成的，由合伙人按照实缴出资比例分配、分担" [.art33p1ByPaidRatio]
 
 @[norm_projection] def art33p1S3Projection : LegalModel.EnumerationProjection art33p1S3Model :=
   art33p1S3Mapping.statement .procedure "合伙人"
@@ -637,7 +638,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art33p1ByEqual]
 
 @[legal_model] def art33p1S4Mapping : LegalModel.EnumerationMapping art33p1S4Model :=
-  art33p1S4Model.mapSingle "无法确定出资比例的，由合伙人平均分配、分担"
+  art33p1S4Model.mapSingleExplicit "无法确定出资比例的，由合伙人平均分配、分担" [.art33p1ByEqual]
 
 @[norm_projection] def art33p1S4Projection : LegalModel.EnumerationProjection art33p1S4Model :=
   art33p1S4Mapping.statement .procedure "合伙人"
@@ -653,7 +654,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art33p2NoAllToSubset]
 
 @[legal_model] def art33p2Mapping : LegalModel.EnumerationMapping art33p2Model :=
-  art33p2Model.mapSingle "合伙协议不得约定将全部利润分配给部分合伙人或者由部分合伙人承担全部亏损"
+  art33p2Model.mapSingleExplicit "合伙协议不得约定将全部利润分配给部分合伙人或者由部分合伙人承担全部亏损" [.art33p2NoAllToSubset]
 
 @[norm_projection] def art33p2Projection : LegalModel.EnumerationProjection art33p2Model :=
   art33p2Mapping.statement .prohibition "合伙人"
@@ -668,7 +669,7 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art37p1GoodFaithThirdParty]
 
 @[legal_model] def art37p1Mapping : LegalModel.EnumerationMapping art37p1Model :=
-  art37p1Model.mapSingle "合伙企业对合伙人执行合伙事务以及对外代表合伙企业权利的限制，不得对抗善意第三人"
+  art37p1Model.mapSingleExplicit "合伙企业对合伙人执行合伙事务以及对外代表合伙企业权利的限制，不得对抗善意第三人" [.art37p1GoodFaithThirdParty]
 
 @[norm_projection] def art37p1Projection : LegalModel.EnumerationProjection art37p1Model :=
   art37p1Mapping.statement .prohibition "合伙企业"
@@ -684,7 +685,8 @@ example : matters.supporting.map (fun s => (s.provision.article, s.provision.par
     [.art46p1WithdrawalAtWill]
 
 @[legal_model] def art46p1Mapping : LegalModel.EnumerationMapping art46p1Model :=
-  art46p1Model.mapSingle "合伙协议未约定合伙期限的，合伙人在不给合伙企业事务执行造成不利影响的情况下，可以退伙，但应当提前三十日通知其他合伙人"
+  art46p1Model.mapSingleExplicit "合伙协议未约定合伙期限的，合伙人在不给合伙企业事务执行造成不利影响的情况下，可以退伙，但应当提前三十日通知其他合伙人"
+  [.art46p1WithdrawalAtWill]
 
 @[norm_projection] def art46p1Projection : LegalModel.EnumerationProjection art46p1Model :=
   art46p1Mapping.statement .permission "合伙人"

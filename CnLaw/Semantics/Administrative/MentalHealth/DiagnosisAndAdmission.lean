@@ -1598,7 +1598,7 @@ theorem liability75_punishment_cases :
     [.art25p1r0]
 
 @[legal_model] def art25p1r0Mapping : LegalModel.EnumerationMapping art25p1r0Model :=
-  art25p1r0Model.mapSingle "开展精神障碍诊断、治疗活动，应当具备下列条件，并依照医疗机构的管理规定办理有关手续"
+  art25p1r0Model.mapSingleExplicit "开展精神障碍诊断、治疗活动，应当具备下列条件，并依照医疗机构的管理规定办理有关手续" [.art25p1r0]
 
 @[norm_projection] def art25p1r0Projection : LegalModel.EnumerationProjection art25p1r0Model :=
   art25p1r0Mapping.statement .duty "开展精神障碍诊断、治疗活动的机构"
@@ -1615,7 +1615,7 @@ theorem liability75_punishment_cases :
     [.art25p1r1]
 
 @[legal_model] def art25p1r1Mapping : LegalModel.EnumerationMapping art25p1r1Model :=
-  art25p1r1Model.mapSingle "有与从事的精神障碍诊断、治疗相适应的精神科执业医师、护士"
+  art25p1r1Model.mapSingleExplicit "有与从事的精神障碍诊断、治疗相适应的精神科执业医师、护士" [.art25p1r1]
 
 @[norm_projection] def art25p1r1Projection : LegalModel.EnumerationProjection art25p1r1Model :=
   art25p1r1Mapping.statement .duty "开展精神障碍诊断、治疗活动的机构"
@@ -1632,7 +1632,7 @@ theorem liability75_punishment_cases :
     [.art25p1r2]
 
 @[legal_model] def art25p1r2Mapping : LegalModel.EnumerationMapping art25p1r2Model :=
-  art25p1r2Model.mapSingle "有满足开展精神障碍诊断、治疗需要的设施和设备"
+  art25p1r2Model.mapSingleExplicit "有满足开展精神障碍诊断、治疗需要的设施和设备" [.art25p1r2]
 
 @[norm_projection] def art25p1r2Projection : LegalModel.EnumerationProjection art25p1r2Model :=
   art25p1r2Mapping.statement .duty "开展精神障碍诊断、治疗活动的机构"
@@ -1649,7 +1649,7 @@ theorem liability75_punishment_cases :
     [.art25p1r3]
 
 @[legal_model] def art25p1r3Mapping : LegalModel.EnumerationMapping art25p1r3Model :=
-  art25p1r3Model.mapSingle "有完善的精神障碍诊断、治疗管理制度和质量监控制度"
+  art25p1r3Model.mapSingleExplicit "有完善的精神障碍诊断、治疗管理制度和质量监控制度" [.art25p1r3]
 
 @[norm_projection] def art25p1r3Projection : LegalModel.EnumerationProjection art25p1r3Model :=
   art25p1r3Mapping.statement .duty "开展精神障碍诊断、治疗活动的机构"
@@ -1666,7 +1666,7 @@ theorem liability75_punishment_cases :
     [.art25p2r4]
 
 @[legal_model] def art25p2r4Mapping : LegalModel.EnumerationMapping art25p2r4Model :=
-  art25p2r4Model.mapSingle "从事精神障碍诊断、治疗的专科医疗机构还应当配备从事心理治疗的人员"
+  art25p2r4Model.mapSingleExplicit "从事精神障碍诊断、治疗的专科医疗机构还应当配备从事心理治疗的人员" [.art25p2r4]
 
 @[norm_projection] def art25p2r4Projection : LegalModel.EnumerationProjection art25p2r4Model :=
   art25p2r4Mapping.statement .duty "从事精神障碍诊断、治疗的专科医疗机构"
@@ -1683,7 +1683,7 @@ theorem liability75_punishment_cases :
     [.art27p1r0]
 
 @[legal_model] def art27p1r0Mapping : LegalModel.EnumerationMapping art27p1r0Model :=
-  art27p1r0Model.mapSingle "精神障碍的诊断应当以精神健康状况为依据"
+  art27p1r0Model.mapSingleExplicit "精神障碍的诊断应当以精神健康状况为依据" [.art27p1r0]
 
 @[norm_projection] def art27p1r0Projection : LegalModel.EnumerationProjection art27p1r0Model :=
   art27p1r0Mapping.statement .duty "诊断机构及精神科执业医师"
@@ -1700,7 +1700,7 @@ theorem liability75_punishment_cases :
     [.art27p2r1]
 
 @[legal_model] def art27p2r1Mapping : LegalModel.EnumerationMapping art27p2r1Model :=
-  art27p2r1Model.mapSingle "除法律另有规定外，不得违背本人意志进行确定其是否患有精神障碍的医学检查"
+  art27p2r1Model.mapSingleExplicit "除法律另有规定外，不得违背本人意志进行确定其是否患有精神障碍的医学检查" [.art27p2r1]
 
 @[norm_projection] def art27p2r1Projection : LegalModel.EnumerationProjection art27p2r1Model :=
   art27p2r1Mapping.statement .prohibition "任何组织或个人"
@@ -1717,7 +1717,7 @@ theorem liability75_punishment_cases :
     [.art28p1r0]
 
 @[legal_model] def art28p1r0Mapping : LegalModel.EnumerationMapping art28p1r0Model :=
-  art28p1r0Model.mapSingle "疑似精神障碍患者的近亲属可以将其送往医疗机构进行精神障碍诊断"
+  art28p1r0Model.mapSingleExplicit "疑似精神障碍患者的近亲属可以将其送往医疗机构进行精神障碍诊断" [.art28p1r0]
 
 @[norm_projection] def art28p1r0Projection : LegalModel.EnumerationProjection art28p1r0Model :=
   art28p1r0Mapping.statement .permission "疑似精神障碍患者的近亲属"
@@ -1734,7 +1734,7 @@ theorem liability75_punishment_cases :
     [.art28p1r1]
 
 @[legal_model] def art28p1r1Mapping : LegalModel.EnumerationMapping art28p1r1Model :=
-  art28p1r1Model.mapSingle "对查找不到近亲属的流浪乞讨疑似精神障碍患者，由当地民政等有关部门按照职责分工，帮助送往医疗机构进行精神障碍诊断"
+  art28p1r1Model.mapSingleExplicit "对查找不到近亲属的流浪乞讨疑似精神障碍患者，由当地民政等有关部门按照职责分工，帮助送往医疗机构进行精神障碍诊断" [.art28p1r1]
 
 @[norm_projection] def art28p1r1Projection : LegalModel.EnumerationProjection art28p1r1Model :=
   art28p1r1Mapping.statement .duty "当地民政等有关部门"
@@ -1751,7 +1751,8 @@ theorem liability75_punishment_cases :
     [.art28p2r2]
 
 @[legal_model] def art28p2r2Mapping : LegalModel.EnumerationMapping art28p2r2Model :=
-  art28p2r2Model.mapSingle "疑似精神障碍患者发生伤害自身、危害他人安全的行为，或者有伤害自身、危害他人安全的危险的，其近亲属、所在单位、当地公安机关应当立即采取措施予以制止，并将其送往医疗机构进行精神障碍诊断"
+  art28p2r2Model.mapSingleExplicit "疑似精神障碍患者发生伤害自身、危害他人安全的行为，或者有伤害自身、危害他人安全的危险的，其近亲属、所在单位、当地公安机关应当立即采取措施予以制止，并将其送往医疗机构进行精神障碍诊断"
+  [.art28p2r2]
 
 @[norm_projection] def art28p2r2Projection : LegalModel.EnumerationProjection art28p2r2Model :=
   art28p2r2Mapping.statement .duty "近亲属、所在单位、当地公安机关"
@@ -1769,7 +1770,7 @@ theorem liability75_punishment_cases :
     [.art28p3r3]
 
 @[legal_model] def art28p3r3Mapping : LegalModel.EnumerationMapping art28p3r3Model :=
-  art28p3r3Model.mapSingle "医疗机构接到送诊的疑似精神障碍患者，不得拒绝为其作出诊断"
+  art28p3r3Model.mapSingleExplicit "医疗机构接到送诊的疑似精神障碍患者，不得拒绝为其作出诊断" [.art28p3r3]
 
 @[norm_projection] def art28p3r3Projection : LegalModel.EnumerationProjection art28p3r3Model :=
   art28p3r3Mapping.statement .prohibition "医疗机构"
@@ -1786,7 +1787,7 @@ theorem liability75_punishment_cases :
     [.art28p1Prefix]
 
 @[legal_model] def art28p1PrefixMapping : LegalModel.EnumerationMapping art28p1PrefixModel :=
-  art28p1PrefixModel.mapSingle "除个人自行到医疗机构进行精神障碍诊断外"
+  art28p1PrefixModel.mapSingleExplicit "除个人自行到医疗机构进行精神障碍诊断外" [.art28p1Prefix]
 
 @[legal_model] def art29p1r0Model : LegalModel (List DiagnosisAdmissionNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_059", "2018-04-27"⟩ 29 "1"
@@ -1796,7 +1797,7 @@ theorem liability75_punishment_cases :
     [.art29p1r0]
 
 @[legal_model] def art29p1r0Mapping : LegalModel.EnumerationMapping art29p1r0Model :=
-  art29p1r0Model.mapSingle "精神障碍的诊断应当由精神科执业医师作出"
+  art29p1r0Model.mapSingleExplicit "精神障碍的诊断应当由精神科执业医师作出" [.art29p1r0]
 
 @[norm_projection] def art29p1r0Projection : LegalModel.EnumerationProjection art29p1r0Model :=
   art29p1r0Mapping.statement .duty "精神科执业医师"
@@ -1813,7 +1814,7 @@ theorem liability75_punishment_cases :
     [.art29p2r1]
 
 @[legal_model] def art29p2r1Mapping : LegalModel.EnumerationMapping art29p2r1Model :=
-  art29p2r1Model.mapSingle "医疗机构接到依照本法第二十八条第二款规定送诊的疑似精神障碍患者，应当将其留院，立即指派精神科执业医师进行诊断，并及时出具诊断结论"
+  art29p2r1Model.mapSingleExplicit "医疗机构接到依照本法第二十八条第二款规定送诊的疑似精神障碍患者，应当将其留院，立即指派精神科执业医师进行诊断，并及时出具诊断结论" [.art29p2r1]
 
 @[norm_projection] def art29p2r1Projection : LegalModel.EnumerationProjection art29p2r1Model :=
   art29p2r1Mapping.statement .duty "医疗机构"
@@ -1831,7 +1832,7 @@ theorem liability75_punishment_cases :
     [.art30p1r0]
 
 @[legal_model] def art30p1r0Mapping : LegalModel.EnumerationMapping art30p1r0Model :=
-  art30p1r0Model.mapSingle "精神障碍的住院治疗实行自愿原则"
+  art30p1r0Model.mapSingleExplicit "精神障碍的住院治疗实行自愿原则" [.art30p1r0]
 
 @[norm_projection] def art30p1r0Projection : LegalModel.EnumerationProjection art30p1r0Model :=
   art30p1r0Mapping.statement .purpose "精神障碍的住院治疗"
@@ -1847,7 +1848,7 @@ theorem liability75_punishment_cases :
     [.art30p2r1]
 
 @[legal_model] def art30p2r1Mapping : LegalModel.EnumerationMapping art30p2r1Model :=
-  art30p2r1Model.mapSingle "诊断结论、病情评估表明，就诊者为严重精神障碍患者并有下列情形之一的，应当对其实施住院治疗"
+  art30p2r1Model.mapSingleExplicit "诊断结论、病情评估表明，就诊者为严重精神障碍患者并有下列情形之一的，应当对其实施住院治疗" [.art30p2r1]
 
 @[norm_projection] def art30p2r1Projection : LegalModel.EnumerationProjection art30p2r1Model :=
   art30p2r1Mapping.statement .duty "医疗机构"
@@ -1880,7 +1881,7 @@ theorem liability75_punishment_cases :
     [.art31p1r0]
 
 @[legal_model] def art31p1r0Mapping : LegalModel.EnumerationMapping art31p1r0Model :=
-  art31p1r0Model.mapSingle "精神障碍患者有本法第三十条第二款第一项情形的，经其监护人同意，医疗机构应当对患者实施住院治疗"
+  art31p1r0Model.mapSingleExplicit "精神障碍患者有本法第三十条第二款第一项情形的，经其监护人同意，医疗机构应当对患者实施住院治疗" [.art31p1r0]
 
 @[norm_projection] def art31p1r0Projection : LegalModel.EnumerationProjection art31p1r0Model :=
   art31p1r0Mapping.statement .duty "医疗机构"
@@ -1897,7 +1898,7 @@ theorem liability75_punishment_cases :
     [.art31p1r1]
 
 @[legal_model] def art31p1r1Mapping : LegalModel.EnumerationMapping art31p1r1Model :=
-  art31p1r1Model.mapSingle "监护人不同意的，医疗机构不得对患者实施住院治疗"
+  art31p1r1Model.mapSingleExplicit "监护人不同意的，医疗机构不得对患者实施住院治疗" [.art31p1r1]
 
 @[norm_projection] def art31p1r1Projection : LegalModel.EnumerationProjection art31p1r1Model :=
   art31p1r1Mapping.statement .prohibition "医疗机构"
@@ -1914,7 +1915,7 @@ theorem liability75_punishment_cases :
     [.art31p1r2]
 
 @[legal_model] def art31p1r2Mapping : LegalModel.EnumerationMapping art31p1r2Model :=
-  art31p1r2Model.mapSingle "监护人应当对在家居住的患者做好看护管理"
+  art31p1r2Model.mapSingleExplicit "监护人应当对在家居住的患者做好看护管理" [.art31p1r2]
 
 @[norm_projection] def art31p1r2Projection : LegalModel.EnumerationProjection art31p1r2Model :=
   art31p1r2Mapping.statement .duty "监护人"
@@ -1931,7 +1932,8 @@ theorem liability75_punishment_cases :
     [.art32p1r0]
 
 @[legal_model] def art32p1r0Mapping : LegalModel.EnumerationMapping art32p1r0Model :=
-  art32p1r0Model.mapSingle "精神障碍患者有本法第三十条第二款第二项情形，患者或者其监护人对需要住院治疗的诊断结论有异议，不同意对患者实施住院治疗的，可以要求再次诊断和鉴定"
+  art32p1r0Model.mapSingleExplicit "精神障碍患者有本法第三十条第二款第二项情形，患者或者其监护人对需要住院治疗的诊断结论有异议，不同意对患者实施住院治疗的，可以要求再次诊断和鉴定"
+  [.art32p1r0]
 
 @[norm_projection] def art32p1r0Projection : LegalModel.EnumerationProjection art32p1r0Model :=
   art32p1r0Mapping.statement .permission "精神障碍患者或者其监护人"
@@ -1948,7 +1950,7 @@ theorem liability75_punishment_cases :
     [.art32p2r1]
 
 @[legal_model] def art32p2r1Mapping : LegalModel.EnumerationMapping art32p2r1Model :=
-  art32p2r1Model.mapSingle "依照前款规定要求再次诊断的，应当自收到诊断结论之日起三日内向原医疗机构或者其他具有合法资质的医疗机构提出"
+  art32p2r1Model.mapSingleExplicit "依照前款规定要求再次诊断的，应当自收到诊断结论之日起三日内向原医疗机构或者其他具有合法资质的医疗机构提出" [.art32p2r1]
 
 @[norm_projection] def art32p2r1Projection : LegalModel.EnumerationProjection art32p2r1Model :=
   art32p2r1Mapping.statement .procedure "要求再次诊断的患者或者其监护人"
@@ -1967,7 +1969,7 @@ theorem liability75_punishment_cases :
     [.art32p2r2]
 
 @[legal_model] def art32p2r2Mapping : LegalModel.EnumerationMapping art32p2r2Model :=
-  art32p2r2Model.mapSingle "承担再次诊断的医疗机构应当在接到再次诊断要求后指派二名初次诊断医师以外的精神科执业医师进行再次诊断，并及时出具再次诊断结论"
+  art32p2r2Model.mapSingleExplicit "承担再次诊断的医疗机构应当在接到再次诊断要求后指派二名初次诊断医师以外的精神科执业医师进行再次诊断，并及时出具再次诊断结论" [.art32p2r2]
 
 @[norm_projection] def art32p2r2Projection : LegalModel.EnumerationProjection art32p2r2Model :=
   art32p2r2Mapping.statement .duty "承担再次诊断的医疗机构"
@@ -1985,7 +1987,7 @@ theorem liability75_punishment_cases :
     [.art32p2r3]
 
 @[legal_model] def art32p2r3Mapping : LegalModel.EnumerationMapping art32p2r3Model :=
-  art32p2r3Model.mapSingle "承担再次诊断的执业医师应当到收治患者的医疗机构面见、询问患者，该医疗机构应当予以配合"
+  art32p2r3Model.mapSingleExplicit "承担再次诊断的执业医师应当到收治患者的医疗机构面见、询问患者，该医疗机构应当予以配合" [.art32p2r3]
 
 @[norm_projection] def art32p2r3Projection : LegalModel.EnumerationProjection art32p2r3Model :=
   art32p2r3Mapping.statement .duty "承担再次诊断的执业医师"
@@ -2002,7 +2004,7 @@ theorem liability75_punishment_cases :
     [.art32p2r4]
 
 @[legal_model] def art32p2r4Mapping : LegalModel.EnumerationMapping art32p2r4Model :=
-  art32p2r4Model.mapSingle "该医疗机构应当予以配合"
+  art32p2r4Model.mapSingleExplicit "该医疗机构应当予以配合" [.art32p2r4]
 
 @[norm_projection] def art32p2r4Projection : LegalModel.EnumerationProjection art32p2r4Model :=
   art32p2r4Mapping.statement .duty "收治患者的医疗机构"
@@ -2019,7 +2021,7 @@ theorem liability75_punishment_cases :
     [.art32p3r5]
 
 @[legal_model] def art32p3r5Mapping : LegalModel.EnumerationMapping art32p3r5Model :=
-  art32p3r5Model.mapSingle "对再次诊断结论有异议的，可以自主委托依法取得执业资质的鉴定机构进行精神障碍医学鉴定"
+  art32p3r5Model.mapSingleExplicit "对再次诊断结论有异议的，可以自主委托依法取得执业资质的鉴定机构进行精神障碍医学鉴定" [.art32p3r5]
 
 @[norm_projection] def art32p3r5Projection : LegalModel.EnumerationProjection art32p3r5Model :=
   art32p3r5Mapping.statement .permission "对再次诊断结论有异议的患者或者其监护人"
@@ -2036,7 +2038,7 @@ theorem liability75_punishment_cases :
     [.art32p3r6]
 
 @[legal_model] def art32p3r6Mapping : LegalModel.EnumerationMapping art32p3r6Model :=
-  art32p3r6Model.mapSingle "医疗机构应当公示经公告的鉴定机构名单和联系方式"
+  art32p3r6Model.mapSingleExplicit "医疗机构应当公示经公告的鉴定机构名单和联系方式" [.art32p3r6]
 
 @[norm_projection] def art32p3r6Projection : LegalModel.EnumerationProjection art32p3r6Model :=
   art32p3r6Mapping.statement .duty "医疗机构"
@@ -2052,7 +2054,7 @@ theorem liability75_punishment_cases :
     [.art32p3r7]
 
 @[legal_model] def art32p3r7Mapping : LegalModel.EnumerationMapping art32p3r7Model :=
-  art32p3r7Model.mapSingle "接受委托的鉴定机构应当指定本机构具有该鉴定事项执业资格的二名以上鉴定人共同进行鉴定，并及时出具鉴定报告"
+  art32p3r7Model.mapSingleExplicit "接受委托的鉴定机构应当指定本机构具有该鉴定事项执业资格的二名以上鉴定人共同进行鉴定，并及时出具鉴定报告" [.art32p3r7]
 
 @[norm_projection] def art32p3r7Projection : LegalModel.EnumerationProjection art32p3r7Model :=
   art32p3r7Mapping.statement .duty "接受委托的鉴定机构"
@@ -2070,7 +2072,7 @@ theorem liability75_punishment_cases :
     [.art33p1r0]
 
 @[legal_model] def art33p1r0Mapping : LegalModel.EnumerationMapping art33p1r0Model :=
-  art33p1r0Model.mapSingle "鉴定人应当到收治精神障碍患者的医疗机构面见、询问患者，该医疗机构应当予以配合"
+  art33p1r0Model.mapSingleExplicit "鉴定人应当到收治精神障碍患者的医疗机构面见、询问患者，该医疗机构应当予以配合" [.art33p1r0]
 
 @[norm_projection] def art33p1r0Projection : LegalModel.EnumerationProjection art33p1r0Model :=
   art33p1r0Mapping.statement .duty "鉴定人"
@@ -2087,7 +2089,7 @@ theorem liability75_punishment_cases :
     [.art33p1r1]
 
 @[legal_model] def art33p1r1Mapping : LegalModel.EnumerationMapping art33p1r1Model :=
-  art33p1r1Model.mapSingle "该医疗机构应当予以配合"
+  art33p1r1Model.mapSingleExplicit "该医疗机构应当予以配合" [.art33p1r1]
 
 @[norm_projection] def art33p1r1Projection : LegalModel.EnumerationProjection art33p1r1Model :=
   art33p1r1Mapping.statement .duty "收治精神障碍患者的医疗机构"
@@ -2104,7 +2106,7 @@ theorem liability75_punishment_cases :
     [.art33p2r2]
 
 @[legal_model] def art33p2r2Mapping : LegalModel.EnumerationMapping art33p2r2Model :=
-  art33p2r2Model.mapSingle "鉴定人本人或者其近亲属与鉴定事项有利害关系，可能影响其独立、客观、公正进行鉴定的，应当回避"
+  art33p2r2Model.mapSingleExplicit "鉴定人本人或者其近亲属与鉴定事项有利害关系，可能影响其独立、客观、公正进行鉴定的，应当回避" [.art33p2r2]
 
 @[norm_projection] def art33p2r2Projection : LegalModel.EnumerationProjection art33p2r2Model :=
   art33p2r2Mapping.statement .duty "鉴定人"
@@ -2121,7 +2123,8 @@ theorem liability75_punishment_cases :
     [.art34p1r0]
 
 @[legal_model] def art34p1r0Mapping : LegalModel.EnumerationMapping art34p1r0Model :=
-  art34p1r0Model.mapSingle "鉴定机构、鉴定人应当遵守有关法律、法规、规章的规定，尊重科学，恪守职业道德，按照精神障碍鉴定的实施程序、技术方法和操作规范，依法独立进行鉴定，出具客观、公正的鉴定报告"
+  art34p1r0Model.mapSingleExplicit "鉴定机构、鉴定人应当遵守有关法律、法规、规章的规定，尊重科学，恪守职业道德，按照精神障碍鉴定的实施程序、技术方法和操作规范，依法独立进行鉴定，出具客观、公正的鉴定报告"
+  [.art34p1r0]
 
 @[norm_projection] def art34p1r0Projection : LegalModel.EnumerationProjection art34p1r0Model :=
   art34p1r0Mapping.statement .duty "鉴定机构、鉴定人"
@@ -2138,7 +2141,7 @@ theorem liability75_punishment_cases :
     [.art34p2r1]
 
 @[legal_model] def art34p2r1Mapping : LegalModel.EnumerationMapping art34p2r1Model :=
-  art34p2r1Model.mapSingle "鉴定人应当对鉴定过程进行实时记录并签名"
+  art34p2r1Model.mapSingleExplicit "鉴定人应当对鉴定过程进行实时记录并签名" [.art34p2r1]
 
 @[norm_projection] def art34p2r1Projection : LegalModel.EnumerationProjection art34p2r1Model :=
   art34p2r1Mapping.statement .duty "鉴定人"
@@ -2156,7 +2159,7 @@ theorem liability75_punishment_cases :
     [.art34p2r2]
 
 @[legal_model] def art34p2r2Mapping : LegalModel.EnumerationMapping art34p2r2Model :=
-  art34p2r2Model.mapSingle "记录的内容应当真实、客观、准确、完整，记录的文本或者声像载体应当妥善保存"
+  art34p2r2Model.mapSingleExplicit "记录的内容应当真实、客观、准确、完整，记录的文本或者声像载体应当妥善保存" [.art34p2r2]
 
 @[norm_projection] def art34p2r2Projection : LegalModel.EnumerationProjection art34p2r2Model :=
   art34p2r2Mapping.statement .duty "鉴定人"
@@ -2172,7 +2175,7 @@ theorem liability75_punishment_cases :
     [.art35p1r0]
 
 @[legal_model] def art35p1r0Mapping : LegalModel.EnumerationMapping art35p1r0Model :=
-  art35p1r0Model.mapSingle "再次诊断结论或者鉴定报告表明，不能确定就诊者为严重精神障碍患者，或者患者不需要住院治疗的，医疗机构不得对其实施住院治疗"
+  art35p1r0Model.mapSingleExplicit "再次诊断结论或者鉴定报告表明，不能确定就诊者为严重精神障碍患者，或者患者不需要住院治疗的，医疗机构不得对其实施住院治疗" [.art35p1r0]
 
 @[norm_projection] def art35p1r0Projection : LegalModel.EnumerationProjection art35p1r0Model :=
   art35p1r0Mapping.statement .prohibition "医疗机构"
@@ -2189,7 +2192,7 @@ theorem liability75_punishment_cases :
     [.art35p2r1]
 
 @[legal_model] def art35p2r1Mapping : LegalModel.EnumerationMapping art35p2r1Model :=
-  art35p2r1Model.mapSingle "再次诊断结论或者鉴定报告表明，精神障碍患者有本法第三十条第二款第二项情形的，其监护人应当同意对患者实施住院治疗"
+  art35p2r1Model.mapSingleExplicit "再次诊断结论或者鉴定报告表明，精神障碍患者有本法第三十条第二款第二项情形的，其监护人应当同意对患者实施住院治疗" [.art35p2r1]
 
 @[norm_projection] def art35p2r1Projection : LegalModel.EnumerationProjection art35p2r1Model :=
   art35p2r1Mapping.statement .duty "监护人"
@@ -2206,7 +2209,7 @@ theorem liability75_punishment_cases :
     [.art35p2r2]
 
 @[legal_model] def art35p2r2Mapping : LegalModel.EnumerationMapping art35p2r2Model :=
-  art35p2r2Model.mapSingle "监护人阻碍实施住院治疗或者患者擅自脱离住院治疗的，可以由公安机关协助医疗机构采取措施对患者实施住院治疗"
+  art35p2r2Model.mapSingleExplicit "监护人阻碍实施住院治疗或者患者擅自脱离住院治疗的，可以由公安机关协助医疗机构采取措施对患者实施住院治疗" [.art35p2r2]
 
 @[norm_projection] def art35p2r2Projection : LegalModel.EnumerationProjection art35p2r2Model :=
   art35p2r2Mapping.statement .permission "公安机关"
@@ -2223,7 +2226,7 @@ theorem liability75_punishment_cases :
     [.art35p3r3]
 
 @[legal_model] def art35p3r3Mapping : LegalModel.EnumerationMapping art35p3r3Model :=
-  art35p3r3Model.mapSingle "在相关机构出具再次诊断结论、鉴定报告前，收治精神障碍患者的医疗机构应当按照诊疗规范的要求对患者实施住院治疗"
+  art35p3r3Model.mapSingleExplicit "在相关机构出具再次诊断结论、鉴定报告前，收治精神障碍患者的医疗机构应当按照诊疗规范的要求对患者实施住院治疗" [.art35p3r3]
 
 @[norm_projection] def art35p3r3Projection : LegalModel.EnumerationProjection art35p3r3Model :=
   art35p3r3Mapping.statement .duty "收治精神障碍患者的医疗机构"
@@ -2240,7 +2243,7 @@ theorem liability75_punishment_cases :
     [.art36p1r0]
 
 @[legal_model] def art36p1r0Mapping : LegalModel.EnumerationMapping art36p1r0Model :=
-  art36p1r0Model.mapSingle "诊断结论表明需要住院治疗的精神障碍患者，本人没有能力办理住院手续的，由其监护人办理住院手续"
+  art36p1r0Model.mapSingleExplicit "诊断结论表明需要住院治疗的精神障碍患者，本人没有能力办理住院手续的，由其监护人办理住院手续" [.art36p1r0]
 
 @[norm_projection] def art36p1r0Projection : LegalModel.EnumerationProjection art36p1r0Model :=
   art36p1r0Mapping.statement .duty "监护人"
@@ -2257,7 +2260,7 @@ theorem liability75_punishment_cases :
     [.art36p1r1]
 
 @[legal_model] def art36p1r1Mapping : LegalModel.EnumerationMapping art36p1r1Model :=
-  art36p1r1Model.mapSingle "患者属于查找不到监护人的流浪乞讨人员的，由送诊的有关部门办理住院手续"
+  art36p1r1Model.mapSingleExplicit "患者属于查找不到监护人的流浪乞讨人员的，由送诊的有关部门办理住院手续" [.art36p1r1]
 
 @[norm_projection] def art36p1r1Projection : LegalModel.EnumerationProjection art36p1r1Model :=
   art36p1r1Mapping.statement .duty "送诊的有关部门"
@@ -2274,7 +2277,8 @@ theorem liability75_punishment_cases :
     [.art36p2r2]
 
 @[legal_model] def art36p2r2Mapping : LegalModel.EnumerationMapping art36p2r2Model :=
-  art36p2r2Model.mapSingle "精神障碍患者有本法第三十条第二款第二项情形，其监护人不办理住院手续的，由患者所在单位、村民委员会或者居民委员会办理住院手续，并由医疗机构在患者病历中予以记录"
+  art36p2r2Model.mapSingleExplicit "精神障碍患者有本法第三十条第二款第二项情形，其监护人不办理住院手续的，由患者所在单位、村民委员会或者居民委员会办理住院手续，并由医疗机构在患者病历中予以记录"
+  [.art36p2r2]
 
 @[norm_projection] def art36p2r2Projection : LegalModel.EnumerationProjection art36p2r2Model :=
   art36p2r2Mapping.statement .duty "患者所在单位、村民委员会或者居民委员会"
@@ -2291,7 +2295,7 @@ theorem liability75_punishment_cases :
     [.art36p2r3]
 
 @[legal_model] def art36p2r3Mapping : LegalModel.EnumerationMapping art36p2r3Model :=
-  art36p2r3Model.mapSingle "并由医疗机构在患者病历中予以记录"
+  art36p2r3Model.mapSingleExplicit "并由医疗机构在患者病历中予以记录" [.art36p2r3]
 
 @[norm_projection] def art36p2r3Projection : LegalModel.EnumerationProjection art36p2r3Model :=
   art36p2r3Mapping.statement .duty "医疗机构"
@@ -2308,7 +2312,7 @@ theorem liability75_punishment_cases :
     [.art37p1r0]
 
 @[legal_model] def art37p1r0Mapping : LegalModel.EnumerationMapping art37p1r0Model :=
-  art37p1r0Model.mapSingle "医疗机构及其医务人员应当将精神障碍患者在诊断、治疗过程中享有的权利，告知患者或者其监护人"
+  art37p1r0Model.mapSingleExplicit "医疗机构及其医务人员应当将精神障碍患者在诊断、治疗过程中享有的权利，告知患者或者其监护人" [.art37p1r0]
 
 @[norm_projection] def art37p1r0Projection : LegalModel.EnumerationProjection art37p1r0Model :=
   art37p1r0Mapping.statement .duty "医疗机构及其医务人员"
@@ -2325,7 +2329,8 @@ theorem liability75_punishment_cases :
     [.art38p1r0]
 
 @[legal_model] def art38p1r0Mapping : LegalModel.EnumerationMapping art38p1r0Model :=
-  art38p1r0Model.mapSingle "医疗机构应当配备适宜的设施、设备，保护就诊和住院治疗的精神障碍患者的人身安全，防止其受到伤害，并为住院患者创造尽可能接近正常生活的环境和条件"
+  art38p1r0Model.mapSingleExplicit "医疗机构应当配备适宜的设施、设备，保护就诊和住院治疗的精神障碍患者的人身安全，防止其受到伤害，并为住院患者创造尽可能接近正常生活的环境和条件"
+  [.art38p1r0]
 
 @[norm_projection] def art38p1r0Projection : LegalModel.EnumerationProjection art38p1r0Model :=
   art38p1r0Mapping.statement .duty "医疗机构"
@@ -2341,7 +2346,8 @@ theorem liability75_punishment_cases :
     [.art39p1r0]
 
 @[legal_model] def art39p1r0Mapping : LegalModel.EnumerationMapping art39p1r0Model :=
-  art39p1r0Model.mapSingle "医疗机构及其医务人员应当遵循精神障碍诊断标准和治疗规范，制定治疗方案，并向精神障碍患者或者其监护人告知治疗方案和治疗方法、目的以及可能产生的后果"
+  art39p1r0Model.mapSingleExplicit "医疗机构及其医务人员应当遵循精神障碍诊断标准和治疗规范，制定治疗方案，并向精神障碍患者或者其监护人告知治疗方案和治疗方法、目的以及可能产生的后果"
+  [.art39p1r0]
 
 @[norm_projection] def art39p1r0Projection : LegalModel.EnumerationProjection art39p1r0Model :=
   art39p1r0Mapping.statement .duty "医疗机构及其医务人员"
@@ -2357,7 +2363,8 @@ theorem liability75_punishment_cases :
     [.art40p1r0]
 
 @[legal_model] def art40p1r0Mapping : LegalModel.EnumerationMapping art40p1r0Model :=
-  art40p1r0Model.mapSingle "精神障碍患者在医疗机构内发生或者将要发生伤害自身、危害他人安全、扰乱医疗秩序的行为，医疗机构及其医务人员在没有其他可替代措施的情况下，可以实施约束、隔离等保护性医疗措施"
+  art40p1r0Model.mapSingleExplicit "精神障碍患者在医疗机构内发生或者将要发生伤害自身、危害他人安全、扰乱医疗秩序的行为，医疗机构及其医务人员在没有其他可替代措施的情况下，可以实施约束、隔离等保护性医疗措施"
+  [.art40p1r0]
 
 @[norm_projection] def art40p1r0Projection : LegalModel.EnumerationProjection art40p1r0Model :=
   art40p1r0Mapping.statement .permission "医疗机构及其医务人员"
@@ -2374,7 +2381,7 @@ theorem liability75_punishment_cases :
     [.art40p1r1]
 
 @[legal_model] def art40p1r1Mapping : LegalModel.EnumerationMapping art40p1r1Model :=
-  art40p1r1Model.mapSingle "实施保护性医疗措施应当遵循诊断标准和治疗规范，并在实施后告知患者的监护人"
+  art40p1r1Model.mapSingleExplicit "实施保护性医疗措施应当遵循诊断标准和治疗规范，并在实施后告知患者的监护人" [.art40p1r1]
 
 @[norm_projection] def art40p1r1Projection : LegalModel.EnumerationProjection art40p1r1Model :=
   art40p1r1Mapping.statement .duty "医疗机构及其医务人员"
@@ -2392,7 +2399,7 @@ theorem liability75_punishment_cases :
     [.art40p2r2]
 
 @[legal_model] def art40p2r2Mapping : LegalModel.EnumerationMapping art40p2r2Model :=
-  art40p2r2Model.mapSingle "禁止利用约束、隔离等保护性医疗措施惩罚精神障碍患者"
+  art40p2r2Model.mapSingleExplicit "禁止利用约束、隔离等保护性医疗措施惩罚精神障碍患者" [.art40p2r2]
 
 @[norm_projection] def art40p2r2Projection : LegalModel.EnumerationProjection art40p2r2Model :=
   art40p2r2Mapping.statement .prohibition "任何组织和个人"
@@ -2408,7 +2415,7 @@ theorem liability75_punishment_cases :
     [.art74p1r0]
 
 @[legal_model] def art74p1r0Mapping : LegalModel.EnumerationMapping art74p1r0Model :=
-  art74p1r0Model.mapSingle "医疗机构及其工作人员有下列行为之一的，由县级以上人民政府卫生行政部门责令改正，给予警告"
+  art74p1r0Model.mapSingleExplicit "医疗机构及其工作人员有下列行为之一的，由县级以上人民政府卫生行政部门责令改正，给予警告" [.art74p1r0]
 
 @[norm_projection] def art74p1r0Projection : LegalModel.EnumerationProjection art74p1r0Model :=
   art74p1r0Mapping.statement .penalty "医疗机构及其工作人员"
@@ -2425,7 +2432,8 @@ theorem liability75_punishment_cases :
     [.art74p1r1]
 
 @[legal_model] def art74p1r1Mapping : LegalModel.EnumerationMapping art74p1r1Model :=
-  art74p1r1Model.mapSingle "情节严重的，对直接负责的主管人员和其他直接责任人员依法给予或者责令给予降低岗位等级或者撤职、开除的处分，并可以责令有关医务人员暂停一个月以上六个月以下执业活动"
+  art74p1r1Model.mapSingleExplicit "情节严重的，对直接负责的主管人员和其他直接责任人员依法给予或者责令给予降低岗位等级或者撤职、开除的处分，并可以责令有关医务人员暂停一个月以上六个月以下执业活动"
+  [.art74p1r1]
 
 @[norm_projection] def art74p1r1Projection : LegalModel.EnumerationProjection art74p1r1Model :=
   art74p1r1Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -2442,7 +2450,7 @@ theorem liability75_punishment_cases :
     [.art74p1r2]
 
 @[legal_model] def art74p1r2Mapping : LegalModel.EnumerationMapping art74p1r2Model :=
-  art74p1r2Model.mapSingle "并可以责令有关医务人员暂停一个月以上六个月以下执业活动"
+  art74p1r2Model.mapSingleExplicit "并可以责令有关医务人员暂停一个月以上六个月以下执业活动" [.art74p1r2]
 
 @[norm_projection] def art74p1r2Projection : LegalModel.EnumerationProjection art74p1r2Model :=
   art74p1r2Mapping.statement .penalty "有关医务人员"
@@ -2476,7 +2484,7 @@ theorem liability75_punishment_cases :
     [.art75p1r0]
 
 @[legal_model] def art75p1r0Mapping : LegalModel.EnumerationMapping art75p1r0Model :=
-  art75p1r0Model.mapSingle "医疗机构及其工作人员有下列行为之一的，由县级以上人民政府卫生行政部门责令改正"
+  art75p1r0Model.mapSingleExplicit "医疗机构及其工作人员有下列行为之一的，由县级以上人民政府卫生行政部门责令改正" [.art75p1r0]
 
 @[norm_projection] def art75p1r0Projection : LegalModel.EnumerationProjection art75p1r0Model :=
   art75p1r0Mapping.statement .penalty "医疗机构及其工作人员"
@@ -2493,7 +2501,7 @@ theorem liability75_punishment_cases :
     [.art75p1r1]
 
 @[legal_model] def art75p1r1Mapping : LegalModel.EnumerationMapping art75p1r1Model :=
-  art75p1r1Model.mapSingle "对直接负责的主管人员和其他直接责任人员依法给予或者责令给予降低岗位等级或者撤职的处分"
+  art75p1r1Model.mapSingleExplicit "对直接负责的主管人员和其他直接责任人员依法给予或者责令给予降低岗位等级或者撤职的处分" [.art75p1r1]
 
 @[norm_projection] def art75p1r1Projection : LegalModel.EnumerationProjection art75p1r1Model :=
   art75p1r1Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -2510,7 +2518,7 @@ theorem liability75_punishment_cases :
     [.art75p1r2]
 
 @[legal_model] def art75p1r2Mapping : LegalModel.EnumerationMapping art75p1r2Model :=
-  art75p1r2Model.mapSingle "对有关医务人员，暂停六个月以上一年以下执业活动"
+  art75p1r2Model.mapSingleExplicit "对有关医务人员，暂停六个月以上一年以下执业活动" [.art75p1r2]
 
 @[norm_projection] def art75p1r2Projection : LegalModel.EnumerationProjection art75p1r2Model :=
   art75p1r2Mapping.statement .penalty "有关医务人员"
@@ -2528,7 +2536,7 @@ theorem liability75_punishment_cases :
     [.art75p1r3]
 
 @[legal_model] def art75p1r3Mapping : LegalModel.EnumerationMapping art75p1r3Model :=
-  art75p1r3Model.mapSingle "情节严重的，给予或者责令给予开除的处分，并吊销有关医务人员的执业证书"
+  art75p1r3Model.mapSingleExplicit "情节严重的，给予或者责令给予开除的处分，并吊销有关医务人员的执业证书" [.art75p1r3]
 
 @[norm_projection] def art75p1r3Projection : LegalModel.EnumerationProjection art75p1r3Model :=
   art75p1r3Mapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -2545,7 +2553,7 @@ theorem liability75_punishment_cases :
     [.art75p1r4]
 
 @[legal_model] def art75p1r4Mapping : LegalModel.EnumerationMapping art75p1r4Model :=
-  art75p1r4Model.mapSingle "并吊销有关医务人员的执业证书"
+  art75p1r4Model.mapSingleExplicit "并吊销有关医务人员的执业证书" [.art75p1r4]
 
 @[norm_projection] def art75p1r4Projection : LegalModel.EnumerationProjection art75p1r4Model :=
   art75p1r4Mapping.statement .penalty "有关医务人员"

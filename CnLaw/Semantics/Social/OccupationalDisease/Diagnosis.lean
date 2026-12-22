@@ -352,8 +352,9 @@ example :
     [.art44p1VenueChoice]
 
 @[legal_model] def art44p1NormMap : LegalModel.EnumerationMapping art44p1Norm :=
-  art44p1Norm.mapSingle
+  art44p1Norm.mapSingleExplicit
     "劳动者可以在用人单位所在地、本人户籍所在地或者经常居住地依法承担职业病诊断的医疗卫生机构进行职业病诊断。"
+    [.art44p1VenueChoice]
 
 @[norm_projection] def art44p1NormProjection : LegalModel.EnumerationProjection art44p1Norm :=
   art44p1NormMap.statement .permission "劳动者"
@@ -368,7 +369,7 @@ example :
     [.art46p1ComprehensiveIntro]
 
 @[legal_model] def art46p1IntroNormMap : LegalModel.EnumerationMapping art46p1IntroNorm :=
-  art46p1IntroNorm.mapSingle "职业病诊断，应当综合分析下列因素："
+  art46p1IntroNorm.mapSingleExplicit "职业病诊断，应当综合分析下列因素：" [.art46p1ComprehensiveIntro]
 
 @[norm_projection] def art46p1IntroNormProjection :
     LegalModel.EnumerationProjection art46p1IntroNorm :=
@@ -399,8 +400,9 @@ example :
     [.art46p2NoContraryEvidenceDiagnosis]
 
 @[legal_model] def art46p2NormMap : LegalModel.EnumerationMapping art46p2Norm :=
-  art46p2Norm.mapSingle
+  art46p2Norm.mapSingleExplicit
     "没有证据否定职业病危害因素与病人临床表现之间的必然联系的，应当诊断为职业病。"
+    [.art46p2NoContraryEvidenceDiagnosis]
 
 @[norm_projection] def art46p2NormProjection : LegalModel.EnumerationProjection art46p2Norm :=
   art46p2NormMap.statement .duty "职业病诊断机构"
@@ -416,8 +418,9 @@ example :
     [.art46p3PhysicianSignature]
 
 @[legal_model] def art46p3PhysicianNormMap : LegalModel.EnumerationMapping art46p3PhysicianNorm :=
-  art46p3PhysicianNorm.mapSingle
+  art46p3PhysicianNorm.mapSingleExplicit
     "职业病诊断证明书应当由参与诊断的取得职业病诊断资格的执业医师签署，"
+    [.art46p3PhysicianSignature]
 
 @[norm_projection] def art46p3PhysicianNormProjection :
     LegalModel.EnumerationProjection art46p3PhysicianNorm :=
@@ -434,7 +437,7 @@ example :
 
 @[legal_model] def art46p3InstitutionNormMap :
     LegalModel.EnumerationMapping art46p3InstitutionNorm :=
-  art46p3InstitutionNorm.mapSingle "并经承担职业病诊断的医疗卫生机构审核盖章。"
+  art46p3InstitutionNorm.mapSingleExplicit "并经承担职业病诊断的医疗卫生机构审核盖章。" [.art46p3InstitutionSeal]
 
 @[norm_projection] def art46p3InstitutionNormProjection :
     LegalModel.EnumerationProjection art46p3InstitutionNorm :=
@@ -453,8 +456,9 @@ example :
     [.art47p1EmployerProvideMaterials]
 
 @[legal_model] def art47p1EmployerNormMap : LegalModel.EnumerationMapping art47p1EmployerNorm :=
-  art47p1EmployerNorm.mapSingle
+  art47p1EmployerNorm.mapSingleExplicit
     "用人单位应当如实提供职业病诊断、鉴定所需的劳动者职业史和职业病危害接触史、工作场所职业病危害因素检测结果等资料；"
+    [.art47p1EmployerProvideMaterials]
 
 @[norm_projection] def art47p1EmployerNormProjection :
     LegalModel.EnumerationProjection art47p1EmployerNorm :=
@@ -468,7 +472,7 @@ example :
     [.art47p1HealthDeptSupervise]
 
 @[legal_model] def art47p1HealthDeptNormMap : LegalModel.EnumerationMapping art47p1HealthDeptNorm :=
-  art47p1HealthDeptNorm.mapSingle "卫生行政部门应当监督检查和督促用人单位提供上述资料；"
+  art47p1HealthDeptNorm.mapSingleExplicit "卫生行政部门应当监督检查和督促用人单位提供上述资料；" [.art47p1HealthDeptSupervise]
 
 @[norm_projection] def art47p1HealthDeptNormProjection :
     LegalModel.EnumerationProjection art47p1HealthDeptNorm :=
@@ -483,7 +487,7 @@ example :
 
 @[legal_model] def art47p1WorkerOthersNormMap :
     LegalModel.EnumerationMapping art47p1WorkerOthersNorm :=
-  art47p1WorkerOthersNorm.mapSingle "劳动者和有关机构也应当提供与职业病诊断、鉴定有关的资料。"
+  art47p1WorkerOthersNorm.mapSingleExplicit "劳动者和有关机构也应当提供与职业病诊断、鉴定有关的资料。" [.art47p1WorkerOthersProvide]
 
 @[norm_projection] def art47p1WorkerOthersNormProjection :
     LegalModel.EnumerationProjection art47p1WorkerOthersNorm :=
@@ -499,8 +503,9 @@ example :
 
 @[legal_model] def art47p2InstitutionNormMap :
     LegalModel.EnumerationMapping art47p2InstitutionNorm :=
-  art47p2InstitutionNorm.mapSingle
+  art47p2InstitutionNorm.mapSingleExplicit
     "职业病诊断、鉴定机构需要了解工作场所职业病危害因素情况时，可以对工作场所进行现场调查，也可以向卫生行政部门提出，"
+    [.art47p2InstitutionSiteInquiry]
 
 @[norm_projection] def art47p2InstitutionNormProjection :
     LegalModel.EnumerationProjection art47p2InstitutionNorm :=
@@ -517,7 +522,7 @@ example :
     [.art47p2HealthDeptOrganize10d]
 
 @[legal_model] def art47p2HealthDeptNormMap : LegalModel.EnumerationMapping art47p2HealthDeptNorm :=
-  art47p2HealthDeptNorm.mapSingle "卫生行政部门应当在十日内组织现场调查。"
+  art47p2HealthDeptNorm.mapSingleExplicit "卫生行政部门应当在十日内组织现场调查。" [.art47p2HealthDeptOrganize10d]
 
 @[norm_projection] def art47p2HealthDeptNormProjection :
     LegalModel.EnumerationProjection art47p2HealthDeptNorm :=
@@ -533,7 +538,7 @@ example :
     [.art47p2EmployerNoObstruction]
 
 @[legal_model] def art47p2EmployerNormMap : LegalModel.EnumerationMapping art47p2EmployerNorm :=
-  art47p2EmployerNorm.mapSingle "用人单位不得拒绝、阻挠。"
+  art47p2EmployerNorm.mapSingleExplicit "用人单位不得拒绝、阻挠。" [.art47p2EmployerNoObstruction]
 
 @[norm_projection] def art47p2EmployerNormProjection :
     LegalModel.EnumerationProjection art47p2EmployerNorm :=
@@ -552,8 +557,9 @@ example :
     [.art48p1AlternativeEvidenceDiagnosis]
 
 @[legal_model] def art48p1NormMap : LegalModel.EnumerationMapping art48p1Norm :=
-  art48p1Norm.mapSingle
+  art48p1Norm.mapSingleExplicit
     "职业病诊断、鉴定过程中，用人单位不提供工作场所职业病危害因素检测结果等资料的，诊断、鉴定机构应当结合劳动者的临床表现、辅助检查结果和劳动者的职业史、职业病危害接触史,并参考劳动者的自述、卫生行政部门提供的日常监督检查信息等，作出职业病诊断、鉴定结论。"
+    [.art48p1AlternativeEvidenceDiagnosis]
 
 @[norm_projection] def art48p1NormProjection : LegalModel.EnumerationProjection art48p1Norm :=
   art48p1NormMap.statement .procedure "诊断、鉴定机构"
@@ -571,8 +577,9 @@ example :
 
 @[legal_model] def art48p2InstitutionNormMap :
     LegalModel.EnumerationMapping art48p2InstitutionNorm :=
-  art48p2InstitutionNorm.mapSingle
+  art48p2InstitutionNorm.mapSingleExplicit
     "劳动者对用人单位提供的工作场所职业病危害因素检测结果等资料有异议，或者因劳动者的用人单位解散、破产，无用人单位提供上述资料的，诊断、鉴定机构应当提请卫生行政部门进行调查，"
+    [.art48p2InstitutionRequestInvestigation]
 
 @[norm_projection] def art48p2InstitutionNormProjection :
     LegalModel.EnumerationProjection art48p2InstitutionNorm :=
@@ -590,8 +597,9 @@ example :
     [.art48p2HealthDeptDetermine30d]
 
 @[legal_model] def art48p2HealthDeptNormMap : LegalModel.EnumerationMapping art48p2HealthDeptNorm :=
-  art48p2HealthDeptNorm.mapSingle
+  art48p2HealthDeptNorm.mapSingleExplicit
     "卫生行政部门应当自接到申请之日起三十日内对存在异议的资料或者工作场所职业病危害因素情况作出判定；"
+    [.art48p2HealthDeptDetermine30d]
 
 @[norm_projection] def art48p2HealthDeptNormProjection :
     LegalModel.EnumerationProjection art48p2HealthDeptNorm :=
@@ -607,7 +615,7 @@ example :
     [.art48p2RelevantDeptCooperate]
 
 @[legal_model] def art48p2CooperateNormMap : LegalModel.EnumerationMapping art48p2CooperateNorm :=
-  art48p2CooperateNorm.mapSingle "有关部门应当配合。"
+  art48p2CooperateNorm.mapSingleExplicit "有关部门应当配合。" [.art48p2RelevantDeptCooperate]
 
 @[norm_projection] def art48p2CooperateNormProjection :
     LegalModel.EnumerationProjection art48p2CooperateNorm :=
@@ -626,8 +634,9 @@ example :
     [.art52p1ApplyFirstAppraisal]
 
 @[legal_model] def art52p1NormMap : LegalModel.EnumerationMapping art52p1Norm :=
-  art52p1Norm.mapSingle
+  art52p1Norm.mapSingleExplicit
     "当事人对职业病诊断有异议的，可以向作出诊断的医疗卫生机构所在地地方人民政府卫生行政部门申请鉴定。"
+    [.art52p1ApplyFirstAppraisal]
 
 @[norm_projection] def art52p1NormProjection : LegalModel.EnumerationProjection art52p1Norm :=
   art52p1NormMap.statement .permission "当事人"
@@ -642,8 +651,9 @@ example :
     [.art52p2MunicipalOrganizeAppraisal]
 
 @[legal_model] def art52p2NormMap : LegalModel.EnumerationMapping art52p2Norm :=
-  art52p2Norm.mapSingle
+  art52p2Norm.mapSingleExplicit
     "职业病诊断争议由设区的市级以上地方人民政府卫生行政部门根据当事人的申请，组织职业病诊断鉴定委员会进行鉴定。"
+    [.art52p2MunicipalOrganizeAppraisal]
 
 @[norm_projection] def art52p2NormProjection : LegalModel.EnumerationProjection art52p2Norm :=
   art52p2NormMap.statement .authority "设区的市级以上地方人民政府卫生行政部门"
@@ -659,8 +669,9 @@ example :
     [.art52p3ApplyProvincialReappraisal]
 
 @[legal_model] def art52p3NormMap : LegalModel.EnumerationMapping art52p3Norm :=
-  art52p3Norm.mapSingle
+  art52p3Norm.mapSingleExplicit
     "当事人对设区的市级职业病诊断鉴定委员会的鉴定结论不服的，可以向省、自治区、直辖市人民政府卫生行政部门申请再鉴定。"
+    [.art52p3ApplyProvincialReappraisal]
 
 @[norm_projection] def art52p3NormProjection : LegalModel.EnumerationProjection art52p3Norm :=
   art52p3NormMap.statement .permission "当事人"
@@ -678,8 +689,9 @@ example :
     [.art55p1NotifySuspectedPatient]
 
 @[legal_model] def art55p1NormMap : LegalModel.EnumerationMapping art55p1Norm :=
-  art55p1Norm.mapSingle
+  art55p1Norm.mapSingleExplicit
     "医疗卫生机构发现疑似职业病病人时，应当告知劳动者本人并及时通知用人单位。"
+    [.art55p1NotifySuspectedPatient]
 
 @[norm_projection] def art55p1NormProjection : LegalModel.EnumerationProjection art55p1Norm :=
   art55p1NormMap.statement .duty "医疗卫生机构"
@@ -694,7 +706,7 @@ example :
     [.art55p2ArrangeDiagnosis]
 
 @[legal_model] def art55p2ArrangeNormMap : LegalModel.EnumerationMapping art55p2ArrangeNorm :=
-  art55p2ArrangeNorm.mapSingle "用人单位应当及时安排对疑似职业病病人进行诊断"
+  art55p2ArrangeNorm.mapSingleExplicit "用人单位应当及时安排对疑似职业病病人进行诊断" [.art55p2ArrangeDiagnosis]
 
 @[norm_projection] def art55p2ArrangeNormProjection :
     LegalModel.EnumerationProjection art55p2ArrangeNorm :=
@@ -711,8 +723,9 @@ example :
 
 @[legal_model] def art55p2ContractBarNormMap :
     LegalModel.EnumerationMapping art55p2ContractBarNorm :=
-  art55p2ContractBarNorm.mapSingle
+  art55p2ContractBarNorm.mapSingleExplicit
     "在疑似职业病病人诊断或者医学观察期间，不得解除或者终止与其订立的劳动合同。"
+    [.art55p2NoContractTermination]
 
 @[norm_projection] def art55p2ContractBarNormProjection :
     LegalModel.EnumerationProjection art55p2ContractBarNorm :=
@@ -728,7 +741,7 @@ example :
     [.art55p3EmployerBearCost]
 
 @[legal_model] def art55p3NormMap : LegalModel.EnumerationMapping art55p3Norm :=
-  art55p3Norm.mapSingle "疑似职业病病人在诊断、医学观察期间的费用，由用人单位承担。"
+  art55p3Norm.mapSingleExplicit "疑似职业病病人在诊断、医学观察期间的费用，由用人单位承担。" [.art55p3EmployerBearCost]
 
 @[norm_projection] def art55p3NormProjection : LegalModel.EnumerationProjection art55p3Norm :=
   art55p3NormMap.statement .duty "用人单位"

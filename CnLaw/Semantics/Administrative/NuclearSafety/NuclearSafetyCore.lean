@@ -568,8 +568,9 @@ inductive CoreNormUnit where
     [.art27p1Intro]
 
 @[legal_model] def art27p1IntroMapping : EnumerationMapping art27p1IntroModel :=
-  art27p1IntroModel.mapSingle
+  art27p1IntroModel.mapSingleExplicit
     "核设施首次装投料前，核设施营运单位应当向国务院核安全监督管理部门提出运行申请，并提交下列材料："
+    [.art27p1Intro]
 
 @[norm_projection] def art27p1IntroProjection : EnumerationProjection art27p1IntroModel :=
   art27p1IntroMapping.statement .duty "核设施营运单位"
@@ -587,7 +588,7 @@ inductive CoreNormUnit where
     [.art27p1Item1]
 
 @[legal_model] def art27p1Item1Mapping : EnumerationMapping art27p1Item1Model :=
-  art27p1Item1Model.mapSingle "（一）核设施运行申请书；"
+  art27p1Item1Model.mapSingleExplicit "（一）核设施运行申请书；" [.art27p1Item1]
 
 @[legal_model] def art27p1Item2Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -597,7 +598,7 @@ inductive CoreNormUnit where
     [.art27p1Item2]
 
 @[legal_model] def art27p1Item2Mapping : EnumerationMapping art27p1Item2Model :=
-  art27p1Item2Model.mapSingle "（二）最终安全分析报告；"
+  art27p1Item2Model.mapSingleExplicit "（二）最终安全分析报告；" [.art27p1Item2]
 
 @[legal_model] def art27p1Item3Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -607,7 +608,7 @@ inductive CoreNormUnit where
     [.art27p1Item3]
 
 @[legal_model] def art27p1Item3Mapping : EnumerationMapping art27p1Item3Model :=
-  art27p1Item3Model.mapSingle "（三）质量保证文件；"
+  art27p1Item3Model.mapSingleExplicit "（三）质量保证文件；" [.art27p1Item3]
 
 @[legal_model] def art27p1Item4Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -617,7 +618,7 @@ inductive CoreNormUnit where
     [.art27p1Item4]
 
 @[legal_model] def art27p1Item4Mapping : EnumerationMapping art27p1Item4Model :=
-  art27p1Item4Model.mapSingle "（四）应急预案；"
+  art27p1Item4Model.mapSingleExplicit "（四）应急预案；" [.art27p1Item4]
 
 @[legal_model] def art27p1Item5Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -627,7 +628,7 @@ inductive CoreNormUnit where
     [.art27p1Item5]
 
 @[legal_model] def art27p1Item5Mapping : EnumerationMapping art27p1Item5Model :=
-  art27p1Item5Model.mapSingle "（五）法律、行政法规规定的其他材料。"
+  art27p1Item5Model.mapSingleExplicit "（五）法律、行政法规规定的其他材料。" [.art27p1Item5]
 
 @[legal_model] def art27p2Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -638,7 +639,7 @@ inductive CoreNormUnit where
     [.art27p2]
 
 @[legal_model] def art27p2Mapping : EnumerationMapping art27p2Model :=
-  art27p2Model.mapSingle "核设施营运单位取得核设施运行许可证后，应当按照许可证的规定运行。"
+  art27p2Model.mapSingleExplicit "核设施营运单位取得核设施运行许可证后，应当按照许可证的规定运行。" [.art27p2]
 
 @[norm_projection] def art27p2Projection : EnumerationProjection art27p2Model :=
   art27p2Mapping.statement .duty "核设施营运单位"
@@ -652,8 +653,9 @@ inductive CoreNormUnit where
     [.art27p3]
 
 @[legal_model] def art27p3UnitMapping : EnumerationMapping art27p3UnitModel :=
-  art27p3UnitModel.mapSingle
+  art27p3UnitModel.mapSingleExplicit
     "核设施运行许可证的有效期为设计寿期。在有效期内，国务院核安全监督管理部门可以根据法律、行政法规和新的核安全标准的要求，对许可证规定的事项作出合理调整。"
+    [.art27p3]
 
 @[norm_projection] def art27p3UnitProjection : EnumerationProjection art27p3UnitModel :=
   art27p3UnitMapping.statement .authority "国务院核安全监督管理部门"
@@ -672,8 +674,9 @@ inductive CoreNormUnit where
     [.art27p4Intro]
 
 @[legal_model] def art27p4IntroMapping : EnumerationMapping art27p4IntroModel :=
-  art27p4IntroModel.mapSingle
+  art27p4IntroModel.mapSingleExplicit
     "核设施营运单位调整下列事项的，应当报国务院核安全监督管理部门批准："
+    [.art27p4Intro]
 
 @[norm_projection] def art27p4IntroProjection : EnumerationProjection art27p4IntroModel :=
   art27p4IntroMapping.statement .duty "核设施营运单位"
@@ -695,7 +698,7 @@ inductive CoreNormUnit where
     [.art27p4Item1]
 
 @[legal_model] def art27p4Item1Mapping : EnumerationMapping art27p4Item1Model :=
-  art27p4Item1Model.mapSingle "（一）作为颁发运行许可证依据的重要构筑物、系统和设备；"
+  art27p4Item1Model.mapSingleExplicit "（一）作为颁发运行许可证依据的重要构筑物、系统和设备；" [.art27p4Item1]
 
 @[legal_model] def art27p4Item2Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -705,7 +708,7 @@ inductive CoreNormUnit where
     [.art27p4Item2]
 
 @[legal_model] def art27p4Item2Mapping : EnumerationMapping art27p4Item2Model :=
-  art27p4Item2Model.mapSingle "（二）运行限值和条件；"
+  art27p4Item2Model.mapSingleExplicit "（二）运行限值和条件；" [.art27p4Item2]
 
 @[legal_model] def art27p4Item3Model : LegalModel (List CoreNormUnit) :=
   LegalModel.literal
@@ -716,7 +719,7 @@ inductive CoreNormUnit where
     [.art27p4Item3]
 
 @[legal_model] def art27p4Item3Mapping : EnumerationMapping art27p4Item3Model :=
-  art27p4Item3Model.mapSingle "（三）国务院核安全监督管理部门批准的与核安全有关的程序和其他文件。"
+  art27p4Item3Model.mapSingleExplicit "（三）国务院核安全监督管理部门批准的与核安全有关的程序和其他文件。" [.art27p4Item3]
 
 @[legal_model] def art28p1UnitModel : LegalModel (List CoreNormUnit) :=
   art28p1.literalModel
@@ -725,8 +728,9 @@ inductive CoreNormUnit where
     [.art28p1]
 
 @[legal_model] def art28p1UnitMapping : EnumerationMapping art28p1UnitModel :=
-  art28p1UnitModel.mapSingle
+  art28p1UnitModel.mapSingleExplicit
     "核设施运行许可证有效期届满需要继续运行的，核设施营运单位应当于有效期届满前五年，向国务院核安全监督管理部门提出延期申请，并对其是否符合核安全标准进行论证、验证，经审查批准后，方可继续运行。"
+    [.art28p1]
 
 @[norm_projection] def art28p1UnitProjection : EnumerationProjection art28p1UnitModel :=
   art28p1UnitMapping.statement .duty "核设施营运单位"
@@ -744,8 +748,9 @@ inductive CoreNormUnit where
     [.art66p1]
 
 @[legal_model] def art66p1UnitMapping : EnumerationMapping art66p1UnitModel :=
-  art66p1UnitModel.mapSingle
+  art66p1UnitModel.mapSingleExplicit
     "核设施营运单位应当就涉及公众利益的重大核安全事项通过问卷调查、听证会、论证会、座谈会，或者采取其他形式征求利益相关方的意见，并以适当形式反馈。"
+    [.art66p1]
 
 @[norm_projection] def art66p1UnitProjection : EnumerationProjection art66p1UnitModel :=
   art66p1UnitMapping.statement .duty "核设施营运单位"
@@ -759,8 +764,9 @@ inductive CoreNormUnit where
     [.art66p2]
 
 @[legal_model] def art66p2UnitMapping : EnumerationMapping art66p2UnitModel :=
-  art66p2UnitModel.mapSingle
+  art66p2UnitModel.mapSingleExplicit
     "核设施所在地省、自治区、直辖市人民政府应当就影响公众利益的重大核安全事项举行听证会、论证会、座谈会，或者采取其他形式征求利益相关方的意见，并以适当形式反馈。"
+    [.art66p2]
 
 @[norm_projection] def art66p2UnitProjection : EnumerationProjection art66p2UnitModel :=
   art66p2UnitMapping.statement .duty "核设施所在地省、自治区、直辖市人民政府"

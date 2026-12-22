@@ -343,7 +343,7 @@ inductive Art93DefUnit where
     [.intro]
 
 @[legal_model] def art93p1UnitMapping : EnumerationMapping art93p1UnitModel :=
-  art93p1UnitModel.mapSingle "本法中下列用语的含义："
+  art93p1UnitModel.mapSingleExplicit "本法中下列用语的含义：" [.intro]
 
 @[norm_projection] def art93p1UnitProjection : EnumerationProjection art93p1UnitModel :=
   art93p1UnitMapping.statement .composition "本法"
@@ -356,8 +356,9 @@ inductive Art93DefUnit where
     [.nuclearAccident]
 
 @[legal_model] def art93p2UnitMapping : EnumerationMapping art93p2UnitModel :=
-  art93p2UnitModel.mapSingle
+  art93p2UnitModel.mapSingleExplicit
     "核事故，是指核设施内的核燃料、放射性产物、放射性废物或者运入运出核设施的核材料所发生的放射性、毒害性、爆炸性或者其他危害性事故，或者一系列事故。"
+    [.nuclearAccident]
 
 @[norm_projection] def art93p2UnitProjection : EnumerationProjection art93p2UnitModel :=
   art93p2UnitMapping.statement .composition "核事故"
@@ -372,8 +373,9 @@ inductive Art93DefUnit where
     [.defenseInDepth]
 
 @[legal_model] def art93p3UnitMapping : EnumerationMapping art93p3UnitModel :=
-  art93p3UnitModel.mapSingle
+  art93p3UnitModel.mapSingleExplicit
     "纵深防御，是指通过设定一系列递进并且独立的防护、缓解措施或者实物屏障，防止核事故发生，减轻核事故后果。"
+    [.defenseInDepth]
 
 @[norm_projection] def art93p3UnitProjection : EnumerationProjection art93p3UnitModel :=
   art93p3UnitMapping.statement .composition "纵深防御"
@@ -388,8 +390,9 @@ inductive Art93DefUnit where
     [.nuclearOperator]
 
 @[legal_model] def art93p4UnitMapping : EnumerationMapping art93p4UnitModel :=
-  art93p4UnitModel.mapSingle
+  art93p4UnitModel.mapSingleExplicit
     "核设施营运单位，是指在中华人民共和国境内，申请或者持有核设施安全许可证，可以经营和运行核设施的单位。"
+    [.nuclearOperator]
 
 @[norm_projection] def art93p4UnitProjection : EnumerationProjection art93p4UnitModel :=
   art93p4UnitMapping.statement .composition "核设施营运单位"
@@ -402,8 +405,9 @@ inductive Art93DefUnit where
     [.nuclearSafetyEquipment]
 
 @[legal_model] def art93p5UnitMapping : EnumerationMapping art93p5UnitModel :=
-  art93p5UnitModel.mapSingle
+  art93p5UnitModel.mapSingleExplicit
     "核安全设备，是指在核设施中使用的执行核安全功能的设备，包括核安全机械设备和核安全电气设备。"
+    [.nuclearSafetyEquipment]
 
 @[norm_projection] def art93p5UnitProjection : EnumerationProjection art93p5UnitModel :=
   art93p5UnitMapping.statement .composition "核安全设备"
@@ -416,7 +420,7 @@ inductive Art93DefUnit where
     [.spentFuel]
 
 @[legal_model] def art93p6UnitMapping : EnumerationMapping art93p6UnitModel :=
-  art93p6UnitModel.mapSingle "乏燃料，是指在反应堆堆芯内受过辐照并从堆芯永久卸出的核燃料。"
+  art93p6UnitModel.mapSingleExplicit "乏燃料，是指在反应堆堆芯内受过辐照并从堆芯永久卸出的核燃料。" [.spentFuel]
 
 @[norm_projection] def art93p6UnitProjection : EnumerationProjection art93p6UnitModel :=
   art93p6UnitMapping.statement .composition "乏燃料"
@@ -429,7 +433,7 @@ inductive Art93DefUnit where
     [.shutdown]
 
 @[legal_model] def art93p7UnitMapping : EnumerationMapping art93p7UnitModel :=
-  art93p7UnitModel.mapSingle "停闭，是指核设施已经停止运行，并且不再启动。"
+  art93p7UnitModel.mapSingleExplicit "停闭，是指核设施已经停止运行，并且不再启动。" [.shutdown]
 
 @[norm_projection] def art93p7UnitProjection : EnumerationProjection art93p7UnitModel :=
   art93p7UnitMapping.statement .composition "停闭"
@@ -444,8 +448,9 @@ inductive Art93DefUnit where
     [.decommissioning]
 
 @[legal_model] def art93p8UnitMapping : EnumerationMapping art93p8UnitModel :=
-  art93p8UnitModel.mapSingle
+  art93p8UnitModel.mapSingleExplicit
     "退役，是指采取去污、拆除和清除等措施，使核设施不再使用的场所或者设备的辐射剂量满足国家相关标准的要求。"
+    [.decommissioning]
 
 @[norm_projection] def art93p8UnitProjection : EnumerationProjection art93p8UnitModel :=
   art93p8UnitMapping.statement .composition "退役"
@@ -460,8 +465,9 @@ inductive Art93DefUnit where
     [.experienceFeedback]
 
 @[legal_model] def art93p9UnitMapping : EnumerationMapping art93p9UnitModel :=
-  art93p9UnitModel.mapSingle
+  art93p9UnitModel.mapSingleExplicit
     "经验反馈，是指对核设施的事件、质量问题和良好实践等信息进行收集、筛选、评价、分析、处理和分发，总结推广良好实践经验，防止类似事件和问题重复发生。"
+    [.experienceFeedback]
 
 @[norm_projection] def art93p9UnitProjection : EnumerationProjection art93p9UnitModel :=
   art93p9UnitMapping.statement .composition "经验反馈"
@@ -476,7 +482,7 @@ inductive Art93DefUnit where
     [.consignor]
 
 @[legal_model] def art93p10UnitMapping : EnumerationMapping art93p10UnitModel :=
-  art93p10UnitModel.mapSingle "托运人，是指在中华人民共和国境内，申请将托运货物提交运输并获得批准的单位。"
+  art93p10UnitModel.mapSingleExplicit "托运人，是指在中华人民共和国境内，申请将托运货物提交运输并获得批准的单位。" [.consignor]
 
 @[norm_projection] def art93p10UnitProjection : EnumerationProjection art93p10UnitModel :=
   art93p10UnitMapping.statement .composition "托运人"

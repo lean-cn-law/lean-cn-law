@@ -54,7 +54,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.territorialApplication]
 
 @[legal_model] def art2Para1Map : EnumerationMapping art2Para1 :=
-  art2Para1.mapSingle "在中华人民共和国境内进行的政府采购适用本法"
+  art2Para1.mapSingleExplicit "在中华人民共和国境内进行的政府采购适用本法" [.territorialApplication]
 
 @[norm_projection] def art2Para1Proj : EnumerationProjection art2Para1 :=
   art2Para1Map.statement .purpose "本法"
@@ -69,7 +69,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.governmentProcurementDef]
 
 @[legal_model] def art2Para2Map : EnumerationMapping art2Para2 :=
-  art2Para2.mapSingle "本法所称政府采购，是指各级国家机关、事业单位和团体组织，使用财政性资金采购依法制定的集中采购目录以内的或者采购限额标准以上的货物、工程和服务的行为"
+  art2Para2.mapSingleExplicit "本法所称政府采购，是指各级国家机关、事业单位和团体组织，使用财政性资金采购依法制定的集中采购目录以内的或者采购限额标准以上的货物、工程和服务的行为"
+  [.governmentProcurementDef]
 
 @[norm_projection] def art2Para2Proj : EnumerationProjection art2Para2 :=
   art2Para2Map.statement .composition "各级国家机关、事业单位和团体组织"
@@ -85,7 +86,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.catalogueThresholdAuthority]
 
 @[legal_model] def art2Para3Map : EnumerationMapping art2Para3 :=
-  art2Para3.mapSingle "政府集中采购目录和采购限额标准依照本法规定的权限制定"
+  art2Para3.mapSingleExplicit "政府集中采购目录和采购限额标准依照本法规定的权限制定" [.catalogueThresholdAuthority]
 
 @[norm_projection] def art2Para3Proj : EnumerationProjection art2Para3 :=
   art2Para3Map.statement .procedure "有关部门"
@@ -101,7 +102,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.procurementDef]
 
 @[legal_model] def art2Para4Map : EnumerationMapping art2Para4 :=
-  art2Para4.mapSingle "本法所称采购，是指以合同方式有偿取得货物、工程和服务的行为，包括购买、租赁、委托、雇用等"
+  art2Para4.mapSingleExplicit "本法所称采购，是指以合同方式有偿取得货物、工程和服务的行为，包括购买、租赁、委托、雇用等" [.procurementDef]
 
 @[norm_projection] def art2Para4Proj : EnumerationProjection art2Para4 :=
   art2Para4Map.statement .composition "本法"
@@ -117,7 +118,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.goodsDef]
 
 @[legal_model] def art2Para5Map : EnumerationMapping art2Para5 :=
-  art2Para5.mapSingle "本法所称货物，是指各种形态和种类的物品，包括原材料、燃料、设备、产品等"
+  art2Para5.mapSingleExplicit "本法所称货物，是指各种形态和种类的物品，包括原材料、燃料、设备、产品等" [.goodsDef]
 
 @[norm_projection] def art2Para5Proj : EnumerationProjection art2Para5 :=
   art2Para5Map.statement .composition "本法"
@@ -133,7 +134,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.worksDef]
 
 @[legal_model] def art2Para6Map : EnumerationMapping art2Para6 :=
-  art2Para6.mapSingle "本法所称工程，是指建设工程，包括建筑物和构筑物的新建、改建、扩建、装修、拆除、修缮等"
+  art2Para6.mapSingleExplicit "本法所称工程，是指建设工程，包括建筑物和构筑物的新建、改建、扩建、装修、拆除、修缮等" [.worksDef]
 
 @[norm_projection] def art2Para6Proj : EnumerationProjection art2Para6 :=
   art2Para6Map.statement .composition "本法"
@@ -149,7 +150,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.servicesDef]
 
 @[legal_model] def art2Para7Map : EnumerationMapping art2Para7 :=
-  art2Para7.mapSingle "本法所称服务，是指除货物和工程以外的其他政府采购对象"
+  art2Para7.mapSingleExplicit "本法所称服务，是指除货物和工程以外的其他政府采购对象" [.servicesDef]
 
 @[norm_projection] def art2Para7Proj : EnumerationProjection art2Para7 :=
   art2Para7Map.statement .composition "本法"
@@ -168,7 +169,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.worksBiddingLawLink]
 
 @[legal_model] def art4Para1Map : EnumerationMapping art4Para1 :=
-  art4Para1.mapSingle "政府采购工程进行招标投标的，适用招标投标法"
+  art4Para1.mapSingleExplicit "政府采购工程进行招标投标的，适用招标投标法" [.worksBiddingLawLink]
 
 @[norm_projection] def art4Para1Proj : EnumerationProjection art4Para1 :=
   art4Para1Map.statement .other "政府采购工程"
@@ -186,7 +187,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.marketAccessProhibition]
 
 @[legal_model] def art5Para1Map : EnumerationMapping art5Para1 :=
-  art5Para1.mapSingle "任何单位和个人不得采用任何方式，阻挠和限制供应商自由进入本地区和本行业的政府采购市场"
+  art5Para1.mapSingleExplicit "任何单位和个人不得采用任何方式，阻挠和限制供应商自由进入本地区和本行业的政府采购市场" [.marketAccessProhibition]
 
 @[norm_projection] def art5Para1Proj : EnumerationProjection art5Para1 :=
   art5Para1Map.statement .prohibition "任何单位和个人"
@@ -204,7 +205,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.budgetExecutionDuty]
 
 @[legal_model] def art6Para1Map : EnumerationMapping art6Para1 :=
-  art6Para1.mapSingle "政府采购应当严格按照批准的预算执行"
+  art6Para1.mapSingleExplicit "政府采购应当严格按照批准的预算执行" [.budgetExecutionDuty]
 
 @[norm_projection] def art6Para1Proj : EnumerationProjection art6Para1 :=
   art6Para1Map.statement .duty "政府采购"
@@ -220,7 +221,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedDecentralizedCombine]
 
 @[legal_model] def art7Para1CombineMap : EnumerationMapping art7Para1Combine :=
-  art7Para1Combine.mapSingle "政府采购实行集中采购和分散采购相结合"
+  art7Para1Combine.mapSingleExplicit "政府采购实行集中采购和分散采购相结合" [.centralizedDecentralizedCombine]
 
 @[norm_projection] def art7Para1CombineProj : EnumerationProjection art7Para1Combine :=
   art7Para1CombineMap.statement .other "政府采购"
@@ -234,7 +235,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedScopeByCatalogue]
 
 @[legal_model] def art7Para1ScopeMap : EnumerationMapping art7Para1Scope :=
-  art7Para1Scope.mapSingle "集中采购的范围由省级以上人民政府公布的集中采购目录确定"
+  art7Para1Scope.mapSingleExplicit "集中采购的范围由省级以上人民政府公布的集中采购目录确定" [.centralizedScopeByCatalogue]
 
 @[norm_projection] def art7Para1ScopeProj : EnumerationProjection art7Para1Scope :=
   art7Para1ScopeMap.statement .authority "省级以上人民政府"
@@ -250,7 +251,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedCatalogueAuthority]
 
 @[legal_model] def art7Para2Map : EnumerationMapping art7Para2 :=
-  art7Para2.mapSingle "属于中央预算的政府采购项目，其集中采购目录由国务院确定并公布；属于地方预算的政府采购项目，其集中采购目录由省、自治区、直辖市人民政府或者其授权的机构确定并公布"
+  art7Para2.mapSingleExplicit "属于中央预算的政府采购项目，其集中采购目录由国务院确定并公布；属于地方预算的政府采购项目，其集中采购目录由省、自治区、直辖市人民政府或者其授权的机构确定并公布"
+  [.centralizedCatalogueAuthority]
 
 @[norm_projection] def art7Para2Proj : EnumerationProjection art7Para2 :=
   art7Para2Map.statement .authority "国务院；省、自治区、直辖市人民政府或者其授权的机构"
@@ -267,7 +269,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.catalogueMandatoryCentralized]
 
 @[legal_model] def art7Para3Map : EnumerationMapping art7Para3 :=
-  art7Para3.mapSingle "纳入集中采购目录的政府采购项目，应当实行集中采购"
+  art7Para3.mapSingleExplicit "纳入集中采购目录的政府采购项目，应当实行集中采购" [.catalogueMandatoryCentralized]
 
 @[norm_projection] def art7Para3Proj : EnumerationProjection art7Para3 :=
   art7Para3Map.statement .duty "纳入集中采购目录的政府采购项目"
@@ -283,7 +285,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.thresholdStandardAuthority]
 
 @[legal_model] def art8Para1Map : EnumerationMapping art8Para1 :=
-  art8Para1.mapSingle "政府采购限额标准，属于中央预算的政府采购项目，由国务院确定并公布；属于地方预算的政府采购项目，由省、自治区、直辖市人民政府或者其授权的机构确定并公布"
+  art8Para1.mapSingleExplicit "政府采购限额标准，属于中央预算的政府采购项目，由国务院确定并公布；属于地方预算的政府采购项目，由省、自治区、直辖市人民政府或者其授权的机构确定并公布"
+  [.thresholdStandardAuthority]
 
 @[norm_projection] def art8Para1Proj : EnumerationProjection art8Para1 :=
   art8Para1Map.statement .authority "国务院；省、自治区、直辖市人民政府或者其授权的机构"
@@ -302,7 +305,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.domesticProcurementDuty]
 
 @[legal_model] def art10Para1Map : EnumerationMapping art10Para1 :=
-  art10Para1.mapSingle "政府采购应当采购本国货物、工程和服务。但有下列情形之一的除外："
+  art10Para1.mapSingleExplicit "政府采购应当采购本国货物、工程和服务。但有下列情形之一的除外：" [.domesticProcurementDuty]
 
 @[norm_projection] def art10Para1Proj : EnumerationProjection art10Para1 :=
   art10Para1Map.statement .duty "政府采购"
@@ -320,7 +323,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.domesticExUnavailable]
 
 @[legal_model] def art10Para1Item1Map : EnumerationMapping art10Para1Item1 :=
-  art10Para1Item1.mapSingle "需要采购的货物、工程或者服务在中国境内无法获取或者无法以合理的商业条件获取的"
+  art10Para1Item1.mapSingleExplicit "需要采购的货物、工程或者服务在中国境内无法获取或者无法以合理的商业条件获取的" [.domesticExUnavailable]
 
 @[legal_model] def art10Para1Item2 : LegalModel (List GeneralProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 10) "1.2"
@@ -330,7 +333,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.domesticExOverseasUse]
 
 @[legal_model] def art10Para1Item2Map : EnumerationMapping art10Para1Item2 :=
-  art10Para1Item2.mapSingle "为在中国境外使用而进行采购的"
+  art10Para1Item2.mapSingleExplicit "为在中国境外使用而进行采购的" [.domesticExOverseasUse]
 
 @[legal_model] def art10Para1Item3 : LegalModel (List GeneralProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 10) "1.3"
@@ -340,7 +343,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.domesticExOtherLaw]
 
 @[legal_model] def art10Para1Item3Map : EnumerationMapping art10Para1Item3 :=
-  art10Para1Item3.mapSingle "其他法律、行政法规另有规定的"
+  art10Para1Item3.mapSingleExplicit "其他法律、行政法规另有规定的" [.domesticExOtherLaw]
 
 @[legal_model] def art10Para2 : LegalModel (List GeneralProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 10) "2"
@@ -350,7 +353,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.domesticDefinitionRule]
 
 @[legal_model] def art10Para2Map : EnumerationMapping art10Para2 :=
-  art10Para2.mapSingle "前款所称本国货物、工程和服务的界定，依照国务院有关规定执行"
+  art10Para2.mapSingleExplicit "前款所称本国货物、工程和服务的界定，依照国务院有关规定执行" [.domesticDefinitionRule]
 
 @[norm_projection] def art10Para2Proj : EnumerationProjection art10Para2 :=
   art10Para2Map.statement .composition "本国货物、工程和服务"
@@ -368,7 +371,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.publicDisclosureDuty]
 
 @[legal_model] def art11Para1Map : EnumerationMapping art11Para1 :=
-  art11Para1.mapSingle "政府采购的信息应当在政府采购监督管理部门指定的媒体上及时向社会公开发布，但涉及商业秘密的除外"
+  art11Para1.mapSingleExplicit "政府采购的信息应当在政府采购监督管理部门指定的媒体上及时向社会公开发布，但涉及商业秘密的除外" [.publicDisclosureDuty]
 
 @[norm_projection] def art11Para1Proj : EnumerationProjection art11Para1 :=
   art11Para1Map.statement .duty "政府采购的信息"
@@ -385,7 +388,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.recusalDuty]
 
 @[legal_model] def art12Para1DutyMap : EnumerationMapping art12Para1Duty :=
-  art12Para1Duty.mapSingle "在政府采购活动中，采购人员及相关人员与供应商有利害关系的，必须回避"
+  art12Para1Duty.mapSingleExplicit "在政府采购活动中，采购人员及相关人员与供应商有利害关系的，必须回避" [.recusalDuty]
 
 @[norm_projection] def art12Para1DutyProj : EnumerationProjection art12Para1Duty :=
   art12Para1DutyMap.statement .duty "采购人员及相关人员"
@@ -402,7 +405,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.recusalApplicationRight]
 
 @[legal_model] def art12Para1RightMap : EnumerationMapping art12Para1Right :=
-  art12Para1Right.mapSingle "供应商认为采购人员及相关人员与其他供应商有利害关系的，可以申请其回避"
+  art12Para1Right.mapSingleExplicit "供应商认为采购人员及相关人员与其他供应商有利害关系的，可以申请其回避" [.recusalApplicationRight]
 
 @[norm_projection] def art12Para1RightProj : EnumerationProjection art12Para1Right :=
   art12Para1RightMap.statement .right "供应商"
@@ -417,7 +420,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.relatedPersonnelDef]
 
 @[legal_model] def art12Para2Map : EnumerationMapping art12Para2 :=
-  art12Para2.mapSingle "前款所称相关人员，包括招标采购中评标委员会的组成人员，竞争性谈判采购中谈判小组的组成人员，询价采购中询价小组的组成人员等"
+  art12Para2.mapSingleExplicit "前款所称相关人员，包括招标采购中评标委员会的组成人员，竞争性谈判采购中谈判小组的组成人员，询价采购中询价小组的组成人员等" [.relatedPersonnelDef]
 
 @[norm_projection] def art12Para2Proj : EnumerationProjection art12Para2 :=
   art12Para2Map.statement .composition "相关人员"
@@ -470,7 +473,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.purchaserDef]
 
 @[legal_model] def art15Para1Map : EnumerationMapping art15Para1 :=
-  art15Para1.mapSingle "采购人是指依法进行政府采购的国家机关、事业单位、团体组织"
+  art15Para1.mapSingleExplicit "采购人是指依法进行政府采购的国家机关、事业单位、团体组织" [.purchaserDef]
 
 @[norm_projection] def art15Para1Proj : EnumerationProjection art15Para1 :=
   art15Para1Map.statement .composition "采购人"
@@ -486,7 +489,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedAgencyStatusAndSetup]
 
 @[legal_model] def art16Para1Map : EnumerationMapping art16Para1 :=
-  art16Para1.mapSingle "集中采购机构为采购代理机构。设区的市、自治州以上人民政府根据本级政府采购项目组织集中采购的需要设立集中采购机构"
+  art16Para1.mapSingleExplicit "集中采购机构为采购代理机构。设区的市、自治州以上人民政府根据本级政府采购项目组织集中采购的需要设立集中采购机构"
+  [.centralizedAgencyStatusAndSetup]
 
 @[norm_projection] def art16Para1Proj : EnumerationProjection art16Para1 :=
   art16Para1Map.statement .composition "集中采购机构"
@@ -502,7 +506,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedAgencyNatureAndMandate]
 
 @[legal_model] def art16Para2Map : EnumerationMapping art16Para2 :=
-  art16Para2.mapSingle "集中采购机构是非营利事业法人，根据采购人的委托办理采购事宜"
+  art16Para2.mapSingleExplicit "集中采购机构是非营利事业法人，根据采购人的委托办理采购事宜" [.centralizedAgencyNatureAndMandate]
 
 @[norm_projection] def art16Para2Proj : EnumerationProjection art16Para2 :=
   art16Para2Map.statement .composition "集中采购机构"
@@ -518,7 +522,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.centralizedAgencyPerformanceDuty]
 
 @[legal_model] def art17Para1Map : EnumerationMapping art17Para1 :=
-  art17Para1.mapSingle "集中采购机构进行政府采购活动，应当符合采购价格低于市场平均价格、采购效率更高、采购质量优良和服务良好的要求"
+  art17Para1.mapSingleExplicit "集中采购机构进行政府采购活动，应当符合采购价格低于市场平均价格、采购效率更高、采购质量优良和服务良好的要求"
+  [.centralizedAgencyPerformanceDuty]
 
 @[norm_projection] def art17Para1Proj : EnumerationProjection art17Para1 :=
   art17Para1Map.statement .duty "集中采购机构"
@@ -536,7 +541,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.catalogueMustDelegateCentralized]
 
 @[legal_model] def art18Para1MandatoryMap : EnumerationMapping art18Para1Mandatory :=
-  art18Para1Mandatory.mapSingle "采购人采购纳入集中采购目录的政府采购项目，必须委托集中采购机构代理采购"
+  art18Para1Mandatory.mapSingleExplicit "采购人采购纳入集中采购目录的政府采购项目，必须委托集中采购机构代理采购" [.catalogueMustDelegateCentralized]
 
 @[norm_projection] def art18Para1MandatoryProj : EnumerationProjection art18Para1Mandatory :=
   art18Para1MandatoryMap.statement .duty "采购人"
@@ -551,7 +556,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.nonCatalogueSelfOrDelegate]
 
 @[legal_model] def art18Para1OptionalMap : EnumerationMapping art18Para1Optional :=
-  art18Para1Optional.mapSingle "采购未纳入集中采购目录的政府采购项目，可以自行采购，也可以委托集中采购机构在委托的范围内代理采购"
+  art18Para1Optional.mapSingleExplicit "采购未纳入集中采购目录的政府采购项目，可以自行采购，也可以委托集中采购机构在委托的范围内代理采购"
+  [.nonCatalogueSelfOrDelegate]
 
 @[norm_projection] def art18Para1OptionalProj : EnumerationProjection art18Para1Optional :=
   art18Para1OptionalMap.statement .permission "采购人"
@@ -565,7 +571,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.generalCatalogueDelegateDuty]
 
 @[legal_model] def art18Para2GeneralMap : EnumerationMapping art18Para2General :=
-  art18Para2General.mapSingle "纳入集中采购目录属于通用的政府采购项目的，应当委托集中采购机构代理采购"
+  art18Para2General.mapSingleExplicit "纳入集中采购目录属于通用的政府采购项目的，应当委托集中采购机构代理采购" [.generalCatalogueDelegateDuty]
 
 @[norm_projection] def art18Para2GeneralProj : EnumerationProjection art18Para2General :=
   art18Para2GeneralMap.statement .duty "采购人"
@@ -579,7 +585,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.departmentSpecialCentralizedDuty]
 
 @[legal_model] def art18Para2DepartmentMap : EnumerationMapping art18Para2Department :=
-  art18Para2Department.mapSingle "属于本部门、本系统有特殊要求的项目，应当实行部门集中采购"
+  art18Para2Department.mapSingleExplicit "属于本部门、本系统有特殊要求的项目，应当实行部门集中采购" [.departmentSpecialCentralizedDuty]
 
 @[norm_projection] def art18Para2DepartmentProj : EnumerationProjection art18Para2Department :=
   art18Para2DepartmentMap.statement .duty "采购人"
@@ -593,7 +599,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.unitSpecialSelfProcurementPerm]
 
 @[legal_model] def art18Para2UnitMap : EnumerationMapping art18Para2Unit :=
-  art18Para2Unit.mapSingle "属于本单位有特殊要求的项目，经省级以上人民政府批准，可以自行采购"
+  art18Para2Unit.mapSingleExplicit "属于本单位有特殊要求的项目，经省级以上人民政府批准，可以自行采购" [.unitSpecialSelfProcurementPerm]
 
 @[norm_projection] def art18Para2UnitProj : EnumerationProjection art18Para2Unit :=
   art18Para2UnitMap.statement .permission "采购人"
@@ -609,7 +615,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.externalAgencyDelegationPerm]
 
 @[legal_model] def art19Para1Map : EnumerationMapping art19Para1 :=
-  art19Para1.mapSingle "采购人可以委托集中采购机构以外的采购代理机构，在委托的范围内办理政府采购事宜"
+  art19Para1.mapSingleExplicit "采购人可以委托集中采购机构以外的采购代理机构，在委托的范围内办理政府采购事宜" [.externalAgencyDelegationPerm]
 
 @[norm_projection] def art19Para1Proj : EnumerationProjection art19Para1 :=
   art19Para1Map.statement .permission "采购人"
@@ -623,7 +629,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.freeChoiceOfAgencyRight]
 
 @[legal_model] def art19Para2RightMap : EnumerationMapping art19Para2Right :=
-  art19Para2Right.mapSingle "采购人有权自行选择采购代理机构"
+  art19Para2Right.mapSingleExplicit "采购人有权自行选择采购代理机构" [.freeChoiceOfAgencyRight]
 
 @[norm_projection] def art19Para2RightProj : EnumerationProjection art19Para2Right :=
   art19Para2RightMap.statement .right "采购人"
@@ -637,7 +643,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.noDesignatedAgencyProhibition]
 
 @[legal_model] def art19Para2ProhibitionMap : EnumerationMapping art19Para2Prohibition :=
-  art19Para2Prohibition.mapSingle "任何单位和个人不得以任何方式为采购人指定采购代理机构"
+  art19Para2Prohibition.mapSingleExplicit "任何单位和个人不得以任何方式为采购人指定采购代理机构" [.noDesignatedAgencyProhibition]
 
 @[norm_projection] def art19Para2ProhibitionProj : EnumerationProjection art19Para2Prohibition :=
   art19Para2ProhibitionMap.statement .prohibition "任何单位和个人"
@@ -653,7 +659,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.agencyAgreementDuty]
 
 @[legal_model] def art20Para1Map : EnumerationMapping art20Para1 :=
-  art20Para1.mapSingle "采购人依法委托采购代理机构办理采购事宜的，应当由采购人与采购代理机构签订委托代理协议，依法确定委托代理的事项，约定双方的权利义务"
+  art20Para1.mapSingleExplicit "采购人依法委托采购代理机构办理采购事宜的，应当由采购人与采购代理机构签订委托代理协议，依法确定委托代理的事项，约定双方的权利义务"
+  [.agencyAgreementDuty]
 
 @[norm_projection] def art20Para1Proj : EnumerationProjection art20Para1 :=
   art20Para1Map.statement .duty "采购人"
@@ -670,7 +677,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierDef]
 
 @[legal_model] def art21Para1Map : EnumerationMapping art21Para1 :=
-  art21Para1.mapSingle "供应商是指向采购人提供货物、工程或者服务的法人、其他组织或者自然人"
+  art21Para1.mapSingleExplicit "供应商是指向采购人提供货物、工程或者服务的法人、其他组织或者自然人" [.supplierDef]
 
 @[norm_projection] def art21Para1Proj : EnumerationProjection art21Para1 :=
   art21Para1Map.statement .composition "供应商"
@@ -686,7 +693,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualificationIntro]
 
 @[legal_model] def art22Para1Map : EnumerationMapping art22Para1 :=
-  art22Para1.mapSingle "供应商参加政府采购活动应当具备下列条件："
+  art22Para1.mapSingleExplicit "供应商参加政府采购活动应当具备下列条件：" [.supplierQualificationIntro]
 
 @[norm_projection] def art22Para1Proj : EnumerationProjection art22Para1 :=
   art22Para1Map.statement .duty "供应商"
@@ -703,7 +710,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualCivilLiability]
 
 @[legal_model] def art22Para1Item1Map : EnumerationMapping art22Para1Item1 :=
-  art22Para1Item1.mapSingle "具有独立承担民事责任的能力"
+  art22Para1Item1.mapSingleExplicit "具有独立承担民事责任的能力" [.supplierQualCivilLiability]
 
 @[legal_model] def art22Para1Item2 : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "1.2"
@@ -713,7 +720,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualCreditAndAccounting]
 
 @[legal_model] def art22Para1Item2Map : EnumerationMapping art22Para1Item2 :=
-  art22Para1Item2.mapSingle "具有良好的商业信誉和健全的财务会计制度"
+  art22Para1Item2.mapSingleExplicit "具有良好的商业信誉和健全的财务会计制度" [.supplierQualCreditAndAccounting]
 
 @[legal_model] def art22Para1Item3 : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "1.3"
@@ -723,7 +730,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualEquipmentAndTech]
 
 @[legal_model] def art22Para1Item3Map : EnumerationMapping art22Para1Item3 :=
-  art22Para1Item3.mapSingle "具有履行合同所必需的设备和专业技术能力"
+  art22Para1Item3.mapSingleExplicit "具有履行合同所必需的设备和专业技术能力" [.supplierQualEquipmentAndTech]
 
 @[legal_model] def art22Para1Item4 : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "1.4"
@@ -733,7 +740,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualTaxAndSocialSecurity]
 
 @[legal_model] def art22Para1Item4Map : EnumerationMapping art22Para1Item4 :=
-  art22Para1Item4.mapSingle "有依法缴纳税收和社会保障资金的良好记录"
+  art22Para1Item4.mapSingleExplicit "有依法缴纳税收和社会保障资金的良好记录" [.supplierQualTaxAndSocialSecurity]
 
 @[legal_model] def art22Para1Item5 : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "1.5"
@@ -743,7 +750,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualNoMajorViolationThreeYears]
 
 @[legal_model] def art22Para1Item5Map : EnumerationMapping art22Para1Item5 :=
-  art22Para1Item5.mapSingle "参加政府采购活动前三年内，在经营活动中没有重大违法记录"
+  art22Para1Item5.mapSingleExplicit "参加政府采购活动前三年内，在经营活动中没有重大违法记录" [.supplierQualNoMajorViolationThreeYears]
 
 @[legal_model] def art22Para1Item6 : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "1.6"
@@ -753,7 +760,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierQualOtherStatutory]
 
 @[legal_model] def art22Para1Item6Map : EnumerationMapping art22Para1Item6 :=
-  art22Para1Item6.mapSingle "法律、行政法规规定的其他条件"
+  art22Para1Item6.mapSingleExplicit "法律、行政法规规定的其他条件" [.supplierQualOtherStatutory]
 
 @[legal_model] def art22Para2Perm : LegalModel (List PartyProvisionClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 22) "2"
@@ -763,7 +770,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.specialConditionsPerm]
 
 @[legal_model] def art22Para2PermMap : EnumerationMapping art22Para2Perm :=
-  art22Para2Perm.mapSingle "采购人可以根据采购项目的特殊要求，规定供应商的特定条件"
+  art22Para2Perm.mapSingleExplicit "采购人可以根据采购项目的特殊要求，规定供应商的特定条件" [.specialConditionsPerm]
 
 @[norm_projection] def art22Para2PermProj : EnumerationProjection art22Para2Perm :=
   art22Para2PermMap.statement .permission "采购人"
@@ -778,7 +785,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.noDiscriminatoryConditionsProhibition]
 
 @[legal_model] def art22Para2ProhibitionMap : EnumerationMapping art22Para2Prohibition :=
-  art22Para2Prohibition.mapSingle "但不得以不合理的条件对供应商实行差别待遇或者歧视待遇"
+  art22Para2Prohibition.mapSingleExplicit "但不得以不合理的条件对供应商实行差别待遇或者歧视待遇" [.noDiscriminatoryConditionsProhibition]
 
 @[norm_projection] def art22Para2ProhibitionProj : EnumerationProjection art22Para2Prohibition :=
   art22Para2ProhibitionMap.statement .prohibition "采购人"
@@ -794,7 +801,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.qualificationReviewPerm]
 
 @[legal_model] def art23Para1Map : EnumerationMapping art23Para1 :=
-  art23Para1.mapSingle "采购人可以要求参加政府采购的供应商提供有关资质证明文件和业绩情况，并根据本法规定的供应商条件和采购项目对供应商的特定要求，对供应商的资格进行审查"
+  art23Para1.mapSingleExplicit "采购人可以要求参加政府采购的供应商提供有关资质证明文件和业绩情况，并根据本法规定的供应商条件和采购项目对供应商的特定要求，对供应商的资格进行审查"
+  [.qualificationReviewPerm]
 
 @[norm_projection] def art23Para1Proj : EnumerationProjection art23Para1 :=
   art23Para1Map.statement .permission "采购人"
@@ -810,7 +818,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.consortiumFormationPerm]
 
 @[legal_model] def art24Para1Map : EnumerationMapping art24Para1 :=
-  art24Para1.mapSingle "两个以上的自然人、法人或者其他组织可以组成一个联合体，以一个供应商的身份共同参加政府采购"
+  art24Para1.mapSingleExplicit "两个以上的自然人、法人或者其他组织可以组成一个联合体，以一个供应商的身份共同参加政府采购" [.consortiumFormationPerm]
 
 @[norm_projection] def art24Para1Proj : EnumerationProjection art24Para1 :=
   art24Para1Map.statement .permission "两个以上的自然人、法人或者其他组织"
@@ -824,7 +832,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.consortiumQualAndAgreementDuty]
 
 @[legal_model] def art24Para2QualMap : EnumerationMapping art24Para2Qual :=
-  art24Para2Qual.mapSingle "以联合体形式进行政府采购的，参加联合体的供应商均应当具备本法第二十二条规定的条件，并应当向采购人提交联合协议，载明联合体各方承担的工作和义务"
+  art24Para2Qual.mapSingleExplicit "以联合体形式进行政府采购的，参加联合体的供应商均应当具备本法第二十二条规定的条件，并应当向采购人提交联合协议，载明联合体各方承担的工作和义务"
+  [.consortiumQualAndAgreementDuty]
 
 @[norm_projection] def art24Para2QualProj : EnumerationProjection art24Para2Qual :=
   art24Para2QualMap.statement .duty "参加联合体的供应商"
@@ -839,7 +848,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.consortiumContractJointLiabilityDuty]
 
 @[legal_model] def art24Para2ContractMap : EnumerationMapping art24Para2Contract :=
-  art24Para2Contract.mapSingle "联合体各方应当共同与采购人签订采购合同，就采购合同约定的事项对采购人承担连带责任"
+  art24Para2Contract.mapSingleExplicit "联合体各方应当共同与采购人签订采购合同，就采购合同约定的事项对采购人承担连带责任"
+  [.consortiumContractJointLiabilityDuty]
 
 @[norm_projection] def art24Para2ContractProj : EnumerationProjection art24Para2Contract :=
   art24Para2ContractMap.statement .duty "联合体各方"
@@ -856,7 +866,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.partyCollusionProhibition]
 
 @[legal_model] def art25Para1CollusionMap : EnumerationMapping art25Para1Collusion :=
-  art25Para1Collusion.mapSingle "政府采购当事人不得相互串通损害国家利益、社会公共利益和其他当事人的合法权益"
+  art25Para1Collusion.mapSingleExplicit "政府采购当事人不得相互串通损害国家利益、社会公共利益和其他当事人的合法权益" [.partyCollusionProhibition]
 
 @[norm_projection] def art25Para1CollusionProj : EnumerationProjection art25Para1Collusion :=
   art25Para1CollusionMap.statement .prohibition "政府采购当事人"
@@ -870,7 +880,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.partyExcludeCompetitionProhibition]
 
 @[legal_model] def art25Para1ExcludeMap : EnumerationMapping art25Para1Exclude :=
-  art25Para1Exclude.mapSingle "不得以任何手段排斥其他供应商参与竞争"
+  art25Para1Exclude.mapSingleExplicit "不得以任何手段排斥其他供应商参与竞争" [.partyExcludeCompetitionProhibition]
 
 @[norm_projection] def art25Para1ExcludeProj : EnumerationProjection art25Para1Exclude :=
   art25Para1ExcludeMap.statement .prohibition "政府采购当事人"
@@ -884,7 +894,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.supplierBriberyProhibition]
 
 @[legal_model] def art25Para2Map : EnumerationMapping art25Para2 :=
-  art25Para2.mapSingle "供应商不得以向采购人、采购代理机构、评标委员会的组成人员、竞争性谈判小组的组成人员、询价小组的组成人员行贿或者采取其他不正当手段谋取中标或者成交"
+  art25Para2.mapSingleExplicit "供应商不得以向采购人、采购代理机构、评标委员会的组成人员、竞争性谈判小组的组成人员、询价小组的组成人员行贿或者采取其他不正当手段谋取中标或者成交"
+  [.supplierBriberyProhibition]
 
 @[norm_projection] def art25Para2Proj : EnumerationProjection art25Para2 :=
   art25Para2Map.statement .prohibition "供应商"
@@ -898,7 +909,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.agencyBriberyProhibition]
 
 @[legal_model] def art25Para3Map : EnumerationMapping art25Para3 :=
-  art25Para3.mapSingle "采购代理机构不得以向采购人行贿或者采取其他不正当手段谋取非法利益"
+  art25Para3.mapSingleExplicit "采购代理机构不得以向采购人行贿或者采取其他不正当手段谋取非法利益" [.agencyBriberyProhibition]
 
 @[norm_projection] def art25Para3Proj : EnumerationProjection art25Para3 :=
   art25Para3Map.statement .prohibition "采购代理机构"

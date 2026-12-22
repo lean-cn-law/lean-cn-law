@@ -554,7 +554,7 @@ inductive LiabilityReferralUnit where
     [.art75p1Intro]
 
 @[legal_model] def art75p1UnitMapping : EnumerationMapping art75p1UnitModel :=
-  art75p1UnitModel.mapSingle "违反本法规定，有下列情形之一的，对直接负责的主管人员和其他直接责任人员依法给予处分："
+  art75p1UnitModel.mapSingleExplicit "违反本法规定，有下列情形之一的，对直接负责的主管人员和其他直接责任人员依法给予处分：" [.art75p1Intro]
 
 @[norm_projection] def art75p1UnitProjection : EnumerationProjection art75p1UnitModel :=
   art75p1UnitMapping.statement .penalty "直接负责的主管人员和其他直接责任人员"
@@ -590,8 +590,9 @@ inductive LiabilityReferralUnit where
     [.art76p1]
 
 @[legal_model] def art76p1UnitMapping : EnumerationMapping art76p1UnitModel :=
-  art76p1UnitModel.mapSingle
+  art76p1UnitModel.mapSingleExplicit
     "违反本法规定，危害核设施、核材料安全，或者编造、散布核安全虚假信息，构成违反治安管理行为的，由公安机关依法给予治安管理处罚。"
+    [.art76p1]
 
 @[norm_projection] def art76p1UnitProjection : EnumerationProjection art76p1UnitModel :=
   art76p1UnitMapping.statement .penalty "公安机关"
@@ -606,8 +607,9 @@ inductive LiabilityReferralUnit where
     [.art90p1]
 
 @[legal_model] def art90p1UnitMapping : EnumerationMapping art90p1UnitModel :=
-  art90p1UnitModel.mapSingle
+  art90p1UnitModel.mapSingleExplicit
     "因核事故造成他人人身伤亡、财产损失或者环境损害的，核设施营运单位应当按照国家核损害责任制度承担赔偿责任，但能够证明损害是因战争、武装冲突、暴乱等情形造成的除外。"
+    [.art90p1]
 
 @[norm_projection] def art90p1UnitProjection : EnumerationProjection art90p1UnitModel :=
   art90p1UnitMapping.statement .duty "核设施营运单位"
@@ -626,7 +628,7 @@ inductive LiabilityReferralUnit where
     [.art90p2SupplierExempt]
 
 @[legal_model] def art90p2SupplierMapping : EnumerationMapping art90p2SupplierModel :=
-  art90p2SupplierModel.mapSingle "为核设施营运单位提供设备、工程以及服务等的单位不承担核损害赔偿责任。"
+  art90p2SupplierModel.mapSingleExplicit "为核设施营运单位提供设备、工程以及服务等的单位不承担核损害赔偿责任。" [.art90p2SupplierExempt]
 
 @[norm_projection] def art90p2SupplierProjection : EnumerationProjection art90p2SupplierModel :=
   art90p2SupplierMapping.statement .exemption "为核设施营运单位提供设备、工程以及服务等的单位"
@@ -641,7 +643,7 @@ inductive LiabilityReferralUnit where
     [.art90p2OperatorRecourse]
 
 @[legal_model] def art90p2RecourseMapping : EnumerationMapping art90p2RecourseModel :=
-  art90p2RecourseModel.mapSingle "核设施营运单位与其有约定的，在承担赔偿责任后，可以按照约定追偿。"
+  art90p2RecourseModel.mapSingleExplicit "核设施营运单位与其有约定的，在承担赔偿责任后，可以按照约定追偿。" [.art90p2OperatorRecourse]
 
 @[norm_projection] def art90p2RecourseProjection : EnumerationProjection art90p2RecourseModel :=
   art90p2RecourseMapping.statement .right "核设施营运单位"
@@ -656,8 +658,9 @@ inductive LiabilityReferralUnit where
     [.art90p3]
 
 @[legal_model] def art90p3UnitMapping : EnumerationMapping art90p3UnitModel :=
-  art90p3UnitModel.mapSingle
+  art90p3UnitModel.mapSingleExplicit
     "核设施营运单位应当通过投保责任保险、参加互助机制等方式，作出适当的财务保证安排，确保能够及时、有效履行核损害赔偿责任。"
+    [.art90p3]
 
 @[norm_projection] def art90p3UnitProjection : EnumerationProjection art90p3UnitModel :=
   art90p3UnitMapping.statement .duty "核设施营运单位"
@@ -670,7 +673,7 @@ inductive LiabilityReferralUnit where
     [.art91p1]
 
 @[legal_model] def art91p1UnitMapping : EnumerationMapping art91p1UnitModel :=
-  art91p1UnitModel.mapSingle "违反本法规定，构成犯罪的，依法追究刑事责任。"
+  art91p1UnitModel.mapSingleExplicit "违反本法规定，构成犯罪的，依法追究刑事责任。" [.art91p1]
 
 @[norm_projection] def art91p1UnitProjection : EnumerationProjection art91p1UnitModel :=
   art91p1UnitMapping.statement .penalty "构成犯罪的单位或个人"
@@ -684,7 +687,7 @@ inductive LiabilityReferralUnit where
     [.art92p1]
 
 @[legal_model] def art92p1UnitMapping : EnumerationMapping art92p1UnitModel :=
-  art92p1UnitModel.mapSingle "军工、军事核安全，由国务院、中央军事委员会依照本法规定的原则另行规定。"
+  art92p1UnitModel.mapSingleExplicit "军工、军事核安全，由国务院、中央军事委员会依照本法规定的原则另行规定。" [.art92p1]
 
 @[norm_projection] def art92p1UnitProjection : EnumerationProjection art92p1UnitModel :=
   art92p1UnitMapping.statement .other "国务院、中央军事委员会"

@@ -178,7 +178,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art49p1Intro]
 
 @[legal_model] def art49p1IntroMapping : LegalModel.EnumerationMapping art49p1IntroModel :=
-  art49p1IntroModel.mapSingle "合伙人有下列情形之一的，经其他合伙人一致同意，可以决议将其除名"
+  art49p1IntroModel.mapSingleExplicit "合伙人有下列情形之一的，经其他合伙人一致同意，可以决议将其除名" [.art49p1Intro]
 
 @[norm_projection] def art49p1IntroProjection : LegalModel.EnumerationProjection art49p1IntroModel :=
   art49p1IntroMapping.statement .authority "其他合伙人"
@@ -215,7 +215,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art49p2NoticeDuty]
 
 @[legal_model] def art49p2NoticeMapping : LegalModel.EnumerationMapping art49p2NoticeModel :=
-  art49p2NoticeModel.mapSingle "对合伙人的除名决议应当书面通知被除名人"
+  art49p2NoticeModel.mapSingleExplicit "对合伙人的除名决议应当书面通知被除名人" [.art49p2NoticeDuty]
 
 @[norm_projection] def art49p2NoticeProjection : LegalModel.EnumerationProjection art49p2NoticeModel :=
   art49p2NoticeMapping.statement .duty "合伙企业"
@@ -232,7 +232,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art49p2EffectiveExit]
 
 @[legal_model] def art49p2EffectMapping : LegalModel.EnumerationMapping art49p2EffectModel :=
-  art49p2EffectModel.mapSingle "被除名人接到除名通知之日，除名生效，被除名人退伙"
+  art49p2EffectModel.mapSingleExplicit "被除名人接到除名通知之日，除名生效，被除名人退伙" [.art49p2EffectiveExit]
 
 @[norm_projection] def art49p2EffectProjection : LegalModel.EnumerationProjection art49p2EffectModel :=
   art49p2EffectMapping.statement .effect "被除名人"
@@ -250,7 +250,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art49p3ObjectionSuit]
 
 @[legal_model] def art49p3SuitMapping : LegalModel.EnumerationMapping art49p3SuitModel :=
-  art49p3SuitModel.mapSingle "被除名人对除名决议有异议的，可以自接到除名通知之日起三十日内，向人民法院起诉"
+  art49p3SuitModel.mapSingleExplicit "被除名人对除名决议有异议的，可以自接到除名通知之日起三十日内，向人民法院起诉" [.art49p3ObjectionSuit]
 
 @[norm_projection] def art49p3SuitProjection : LegalModel.EnumerationProjection art49p3SuitModel :=
   art49p3SuitMapping.statement .right "被除名人"
@@ -269,7 +269,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art51p1SettleRefund]
 
 @[legal_model] def art51p1SettleMapping : LegalModel.EnumerationMapping art51p1SettleModel :=
-  art51p1SettleModel.mapSingle "合伙人退伙，其他合伙人应当与该退伙人按照退伙时的合伙企业财产状况进行结算，退还退伙人的财产份额"
+  art51p1SettleModel.mapSingleExplicit "合伙人退伙，其他合伙人应当与该退伙人按照退伙时的合伙企业财产状况进行结算，退还退伙人的财产份额" [.art51p1SettleRefund]
 
 @[norm_projection] def art51p1SettleProjection : LegalModel.EnumerationProjection art51p1SettleModel :=
   art51p1SettleMapping.statement .duty "其他合伙人"
@@ -287,7 +287,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art51p1DeductDamages]
 
 @[legal_model] def art51p1DeductMapping : LegalModel.EnumerationMapping art51p1DeductModel :=
-  art51p1DeductModel.mapSingle "退伙人对给合伙企业造成的损失负有赔偿责任的，相应扣减其应当赔偿的数额"
+  art51p1DeductModel.mapSingleExplicit "退伙人对给合伙企业造成的损失负有赔偿责任的，相应扣减其应当赔偿的数额" [.art51p1DeductDamages]
 
 @[norm_projection] def art51p1DeductProjection : LegalModel.EnumerationProjection art51p1DeductModel :=
   art51p1DeductMapping.statement .duty "退伙人"
@@ -304,7 +304,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art51p2WaitUnfinished]
 
 @[legal_model] def art51p2WaitMapping : LegalModel.EnumerationMapping art51p2WaitModel :=
-  art51p2WaitModel.mapSingle "退伙时有未了结的合伙企业事务的，待该事务了结后进行结算"
+  art51p2WaitModel.mapSingleExplicit "退伙时有未了结的合伙企业事务的，待该事务了结后进行结算" [.art51p2WaitUnfinished]
 
 @[norm_projection] def art51p2WaitProjection : LegalModel.EnumerationProjection art51p2WaitModel :=
   art51p2WaitMapping.statement .procedure "其他合伙人"
@@ -322,7 +322,7 @@ theorem loss_while_waiting (a s d : Nat) :
     [.art54p1ShareLoss]
 
 @[legal_model] def art54p1LossMapping : LegalModel.EnumerationMapping art54p1LossModel :=
-  art54p1LossModel.mapSingle "合伙人退伙时，合伙企业财产少于合伙企业债务的，退伙人应当依照本法第三十三条第一款的规定分担亏损"
+  art54p1LossModel.mapSingleExplicit "合伙人退伙时，合伙企业财产少于合伙企业债务的，退伙人应当依照本法第三十三条第一款的规定分担亏损" [.art54p1ShareLoss]
 
 @[norm_projection] def art54p1LossProjection : LegalModel.EnumerationProjection art54p1LossModel :=
   art54p1LossMapping.statement .duty "退伙人"

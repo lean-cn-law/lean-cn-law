@@ -577,8 +577,9 @@ inductive Art2ScopeUnit where
     [.applicabilityScope]
 
 @[legal_model] def art2p1UnitMapping : EnumerationMapping art2p1UnitModel :=
-  art2p1UnitModel.mapSingle
+  art2p1UnitModel.mapSingleExplicit
     "在中华人民共和国领域及管辖的其他海域内，对核设施、核材料及相关放射性废物采取充分的预防、保护、缓解和监管等安全措施，防止由于技术原因、人为原因或者自然灾害造成核事故，最大限度减轻核事故情况下的放射性后果的活动，适用本法。"
+    [.applicabilityScope]
 
 @[norm_projection] def art2p1UnitProjection : EnumerationProjection art2p1UnitModel :=
   art2p1UnitMapping.statement .purpose
@@ -595,8 +596,9 @@ inductive Art2ScopeUnit where
     [.nuclearFacilityDef]
 
 @[legal_model] def art2p2UnitMapping : EnumerationMapping art2p2UnitModel :=
-  art2p2UnitModel.mapSingle
+  art2p2UnitModel.mapSingleExplicit
     "核设施，是指：\n（一）核电厂、核热电厂、核供汽供热厂等核动力厂及装置；\n（二）核动力厂以外的研究堆、实验堆、临界装置等其他反应堆；\n（三）核燃料生产、加工、贮存和后处理设施等核燃料循环设施；\n（四）放射性废物的处理、贮存、处置设施。"
+    [.nuclearFacilityDef]
 
 @[norm_projection] def art2p2UnitProjection : EnumerationProjection art2p2UnitModel :=
   art2p2UnitMapping.statement .composition "核设施"
@@ -612,8 +614,9 @@ inductive Art2ScopeUnit where
     [.nuclearMaterialDef]
 
 @[legal_model] def art2p3UnitMapping : EnumerationMapping art2p3UnitModel :=
-  art2p3UnitModel.mapSingle
+  art2p3UnitModel.mapSingleExplicit
     "核材料，是指：\n（一）铀－235材料及其制品；\n（二）铀－233材料及其制品；\n（三）钚－239材料及其制品；\n（四）法律、行政法规规定的其他需要管制的核材料。"
+    [.nuclearMaterialDef]
 
 @[norm_projection] def art2p3UnitProjection : EnumerationProjection art2p3UnitModel :=
   art2p3UnitMapping.statement .composition "核材料"
@@ -629,8 +632,9 @@ inductive Art2ScopeUnit where
     [.radioactiveWasteDef]
 
 @[legal_model] def art2p4UnitMapping : EnumerationMapping art2p4UnitModel :=
-  art2p4UnitModel.mapSingle
+  art2p4UnitModel.mapSingleExplicit
     "放射性废物，是指核设施运行、退役产生的，含有放射性核素或者被放射性核素污染，其浓度或者比活度大于国家确定的清洁解控水平，预期不再使用的废弃物。"
+    [.radioactiveWasteDef]
 
 @[norm_projection] def art2p4UnitProjection : EnumerationProjection art2p4UnitModel :=
   art2p4UnitMapping.statement .composition "放射性废物"

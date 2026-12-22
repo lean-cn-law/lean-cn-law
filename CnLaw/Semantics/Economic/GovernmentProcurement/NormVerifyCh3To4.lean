@@ -66,6 +66,17 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("（五）询价；", .methodInquiry),
     ("（六）国务院政府采购监督管理部门认定的其他采购方式。", .methodOtherApproved)]
 
+theorem art26Para1Map_decode_pinned :
+    art26Para1Map.decode "政府采购采用以下方式：" = some [.methodEnumIntro] ∧
+    art26Para1Map.decode "（一）公开招标；" = some [.methodOpenTender] ∧
+    art26Para1Map.decode "（二）邀请招标；" = some [.methodInvitedTender] ∧
+    art26Para1Map.decode "（三）竞争性谈判；" = some [.methodCompetitiveNegotiation] ∧
+    art26Para1Map.decode "（四）单一来源采购；" = some [.methodSingleSource] ∧
+    art26Para1Map.decode "（五）询价；" = some [.methodInquiry] ∧
+    art26Para1Map.decode "（六）国务院政府采购监督管理部门认定的其他采购方式。" = some [.methodOtherApproved] := by
+  simp [art26Para1Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art26Para1Proj : EnumerationProjection art26Para1 :=
   art26Para1Map.statement .composition "政府采购"
     (decode := fun text => do
@@ -88,7 +99,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.openTenderPrimaryDuty]
 
 @[legal_model] def art26Para2Map : EnumerationMapping art26Para2 :=
-  art26Para2.mapSingle "公开招标应作为政府采购的主要采购方式"
+  art26Para2.mapSingleExplicit "公开招标应作为政府采购的主要采购方式" [.openTenderPrimaryDuty]
 
 @[norm_projection] def art26Para2Proj : EnumerationProjection art26Para2 :=
   art26Para2Map.statement .duty "政府采购当事人"
@@ -106,7 +117,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.openTenderThresholdLeadIn]
 
 @[legal_model] def art27Para1LeadInMap : EnumerationMapping art27Para1LeadIn :=
-  art27Para1LeadIn.mapSingle "采购人采购货物或者服务应当采用公开招标方式的，其具体数额标准，"
+  art27Para1LeadIn.mapSingleExplicit "采购人采购货物或者服务应当采用公开招标方式的，其具体数额标准，" [.openTenderThresholdLeadIn]
 
 @[legal_model] def art27Para1Central : LegalModel (List ProcurementMethodClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 27) "1"
@@ -116,7 +127,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.openTenderCentralThresholdAuthority]
 
 @[legal_model] def art27Para1CentralMap : EnumerationMapping art27Para1Central :=
-  art27Para1Central.mapSingle "属于中央预算的政府采购项目，由国务院规定"
+  art27Para1Central.mapSingleExplicit "属于中央预算的政府采购项目，由国务院规定" [.openTenderCentralThresholdAuthority]
 
 @[norm_projection] def art27Para1CentralProj : EnumerationProjection art27Para1Central :=
   art27Para1CentralMap.statement .authority "国务院"
@@ -133,7 +144,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.openTenderLocalThresholdAuthority]
 
 @[legal_model] def art27Para1LocalMap : EnumerationMapping art27Para1Local :=
-  art27Para1Local.mapSingle "属于地方预算的政府采购项目，由省、自治区、直辖市人民政府规定"
+  art27Para1Local.mapSingleExplicit "属于地方预算的政府采购项目，由省、自治区、直辖市人民政府规定" [.openTenderLocalThresholdAuthority]
 
 @[norm_projection] def art27Para1LocalProj : EnumerationProjection art27Para1Local :=
   art27Para1LocalMap.statement .authority "省、自治区、直辖市人民政府"
@@ -150,7 +161,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.nonOpenTenderApprovalProcedure]
 
 @[legal_model] def art27Para1ApprovalMap : EnumerationMapping art27Para1Approval :=
-  art27Para1Approval.mapSingle "因特殊情况需要采用公开招标以外的采购方式的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门的批准"
+  art27Para1Approval.mapSingleExplicit "因特殊情况需要采用公开招标以外的采购方式的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门的批准"
+  [.nonOpenTenderApprovalProcedure]
 
 @[norm_projection] def art27Para1ApprovalProj : EnumerationProjection art27Para1Approval :=
   art27Para1ApprovalMap.statement .procedure "采购人"
@@ -167,7 +179,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.noSplittingAvoidanceProhibition]
 
 @[legal_model] def art28Para1Map : EnumerationMapping art28Para1 :=
-  art28Para1.mapSingle "采购人不得将应当以公开招标方式采购的货物或者服务化整为零或者以其他任何方式规避公开招标采购"
+  art28Para1.mapSingleExplicit "采购人不得将应当以公开招标方式采购的货物或者服务化整为零或者以其他任何方式规避公开招标采购" [.noSplittingAvoidanceProhibition]
 
 @[norm_projection] def art28Para1Proj : EnumerationProjection art28Para1 :=
   art28Para1Map.statement .prohibition "采购人"
@@ -187,6 +199,13 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("符合下列情形之一的货物或者服务，可以依照本法采用邀请招标方式采购：", .invitedTenderLeadIn),
     ("（一）具有特殊性，只能从有限范围的供应商处采购的；", .invitedTenderLimitedSuppliers),
     ("（二）采用公开招标方式的费用占政府采购项目总价值的比例过大的。", .invitedTenderExcessiveCostRatio)]
+
+theorem art29Para1Map_decode_pinned :
+    art29Para1Map.decode "符合下列情形之一的货物或者服务，可以依照本法采用邀请招标方式采购：" = some [.invitedTenderLeadIn] ∧
+    art29Para1Map.decode "（一）具有特殊性，只能从有限范围的供应商处采购的；" = some [.invitedTenderLimitedSuppliers] ∧
+    art29Para1Map.decode "（二）采用公开招标方式的费用占政府采购项目总价值的比例过大的。" = some [.invitedTenderExcessiveCostRatio] := by
+  simp [art29Para1Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art29Para1Proj : EnumerationProjection art29Para1 :=
   art29Para1Map.statement .permission "采购人"
@@ -218,6 +237,15 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("（二）技术复杂或者性质特殊，不能确定详细规格或者具体要求的；", .negotiationComplexSpec),
     ("（三）采用招标所需时间不能满足用户紧急需要的；", .negotiationUrgentNeed),
     ("（四）不能事先计算出价格总额的。", .negotiationUnestimablePrice)]
+
+theorem art30Para1Map_decode_pinned :
+    art30Para1Map.decode "符合下列情形之一的货物或者服务，可以依照本法采用竞争性谈判方式采购：" = some [.negotiationLeadIn] ∧
+    art30Para1Map.decode "（一）招标后没有供应商投标或者没有合格标的或者重新招标未能成立的；" = some [.negotiationNoResponsiveBid] ∧
+    art30Para1Map.decode "（二）技术复杂或者性质特殊，不能确定详细规格或者具体要求的；" = some [.negotiationComplexSpec] ∧
+    art30Para1Map.decode "（三）采用招标所需时间不能满足用户紧急需要的；" = some [.negotiationUrgentNeed] ∧
+    art30Para1Map.decode "（四）不能事先计算出价格总额的。" = some [.negotiationUnestimablePrice] := by
+  simp [art30Para1Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art30Para1Proj : EnumerationProjection art30Para1 :=
   art30Para1Map.statement .permission "采购人"
@@ -253,6 +281,14 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("（二）发生了不可预见的紧急情况不能从其他供应商处采购的；", .singleSourceUnforeseenEmergency),
     ("（三）必须保证原有采购项目一致性或者服务配套的要求，需要继续从原供应商处添购，且添购资金总额不超过原合同采购金额百分之十的。", .singleSourceConsistencyAddon)]
 
+theorem art31Para1Map_decode_pinned :
+    art31Para1Map.decode "符合下列情形之一的货物或者服务，可以依照本法采用单一来源方式采购：" = some [.singleSourceLeadIn] ∧
+    art31Para1Map.decode "（一）只能从唯一供应商处采购的；" = some [.singleSourceSoleSupplier] ∧
+    art31Para1Map.decode "（二）发生了不可预见的紧急情况不能从其他供应商处采购的；" = some [.singleSourceUnforeseenEmergency] ∧
+    art31Para1Map.decode "（三）必须保证原有采购项目一致性或者服务配套的要求，需要继续从原供应商处添购，且添购资金总额不超过原合同采购金额百分之十的。" = some [.singleSourceConsistencyAddon] := by
+  simp [art31Para1Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art31Para1Proj : EnumerationProjection art31Para1 :=
   art31Para1Map.statement .permission "采购人"
     (decode := fun text => do
@@ -279,7 +315,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.inquiryMethodPerm]
 
 @[legal_model] def art32Para1Map : EnumerationMapping art32Para1 :=
-  art32Para1.mapSingle "采购的货物规格、标准统一、现货货源充足且价格变化幅度小的政府采购项目，可以依照本法采用询价方式采购"
+  art32Para1.mapSingleExplicit "采购的货物规格、标准统一、现货货源充足且价格变化幅度小的政府采购项目，可以依照本法采用询价方式采购" [.inquiryMethodPerm]
 
 @[norm_projection] def art32Para1Proj : EnumerationProjection art32Para1 :=
   art32Para1Map.statement .permission "采购人"
@@ -354,7 +390,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.budgetListingReportDuty]
 
 @[legal_model] def art33Para1ReportMap : EnumerationMapping art33Para1Report :=
-  art33Para1Report.mapSingle "负有编制部门预算职责的部门在编制下一财政年度部门预算时，应当将该财政年度政府采购的项目及资金预算列出，报本级财政部门汇总"
+  art33Para1Report.mapSingleExplicit "负有编制部门预算职责的部门在编制下一财政年度部门预算时，应当将该财政年度政府采购的项目及资金预算列出，报本级财政部门汇总"
+  [.budgetListingReportDuty]
 
 @[norm_projection] def art33Para1ReportProj : EnumerationProjection art33Para1Report :=
   art33Para1ReportMap.statement .duty "负有编制部门预算职责的部门"
@@ -371,7 +408,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.budgetApprovalProcedure]
 
 @[legal_model] def art33Para1ApprovalMap : EnumerationMapping art33Para1Approval :=
-  art33Para1Approval.mapSingle "部门预算的审批，按预算管理权限和程序进行"
+  art33Para1Approval.mapSingleExplicit "部门预算的审批，按预算管理权限和程序进行" [.budgetApprovalProcedure]
 
 @[norm_projection] def art33Para1ApprovalProj : EnumerationProjection art33Para1Approval :=
   art33Para1ApprovalMap.statement .procedure "预算管理部门"
@@ -389,7 +426,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.invitedTenderRandomSelectionDuty]
 
 @[legal_model] def art34Para1Map : EnumerationMapping art34Para1 :=
-  art34Para1.mapSingle "货物或者服务项目采取邀请招标方式采购的，采购人应当从符合相应资格条件的供应商中，通过随机方式选择三家以上的供应商，并向其发出投标邀请书"
+  art34Para1.mapSingleExplicit "货物或者服务项目采取邀请招标方式采购的，采购人应当从符合相应资格条件的供应商中，通过随机方式选择三家以上的供应商，并向其发出投标邀请书"
+  [.invitedTenderRandomSelectionDuty]
 
 @[norm_projection] def art34Para1Proj : EnumerationProjection art34Para1 :=
   art34Para1Map.statement .duty "采购人"
@@ -408,7 +446,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.tenderMinimumTwentyDaysRule]
 
 @[legal_model] def art35Para1Map : EnumerationMapping art35Para1 :=
-  art35Para1.mapSingle "货物和服务项目实行招标方式采购的，自招标文件开始发出之日起至投标人提交投标文件截止之日止，不得少于二十日"
+  art35Para1.mapSingleExplicit "货物和服务项目实行招标方式采购的，自招标文件开始发出之日起至投标人提交投标文件截止之日止，不得少于二十日" [.tenderMinimumTwentyDaysRule]
 
 @[norm_projection] def art35Para1Proj : EnumerationProjection art35Para1 :=
   art35Para1Map.statement .procedure "采购人"
@@ -437,6 +475,15 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     ("（三）投标人的报价均超过了采购预算，采购人不能支付的；", .bidAbandonOverBudget),
     ("（四）因重大变故，采购任务取消的。", .bidAbandonTaskCancelled)]
 
+theorem art36Para1Map_decode_pinned :
+    art36Para1Map.decode "在招标采购中，出现下列情形之一的，应予废标：" = some [.bidAbandonLeadIn] ∧
+    art36Para1Map.decode "（一）符合专业条件的供应商或者对招标文件作实质响应的供应商不足三家的；" = some [.bidAbandonFewSuppliers] ∧
+    art36Para1Map.decode "（二）出现影响采购公正的违法、违规行为的；" = some [.bidAbandonUnlawfulConduct] ∧
+    art36Para1Map.decode "（三）投标人的报价均超过了采购预算，采购人不能支付的；" = some [.bidAbandonOverBudget] ∧
+    art36Para1Map.decode "（四）因重大变故，采购任务取消的。" = some [.bidAbandonTaskCancelled] := by
+  simp [art36Para1Map, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
+
 @[norm_projection] def art36Para1Proj : EnumerationProjection art36Para1 :=
   art36Para1Map.statement .procedure "采购人"
     (decode := fun text => do
@@ -462,7 +509,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.bidAbandonNoticeDuty]
 
 @[legal_model] def art36Para2Map : EnumerationMapping art36Para2 :=
-  art36Para2.mapSingle "废标后，采购人应当将废标理由通知所有投标人"
+  art36Para2.mapSingleExplicit "废标后，采购人应当将废标理由通知所有投标人" [.bidAbandonNoticeDuty]
 
 @[norm_projection] def art36Para2Proj : EnumerationProjection art36Para2 :=
   art36Para2Map.statement .duty "采购人"
@@ -480,7 +527,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     [.postAbandonRetenderDuty]
 
 @[legal_model] def art37Para1RetenderMap : EnumerationMapping art37Para1Retender :=
-  art37Para1Retender.mapSingle "废标后，除采购任务取消情形外，应当重新组织招标"
+  art37Para1Retender.mapSingleExplicit "废标后，除采购任务取消情形外，应当重新组织招标" [.postAbandonRetenderDuty]
 
 @[norm_projection] def art37Para1RetenderProj : EnumerationProjection art37Para1Retender :=
   art37Para1RetenderMap.statement .duty "采购人"
@@ -501,6 +548,12 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   art37Para1Approval.mapAtoms [
     ("需要采取其他方式采购的，应当在采购活动开始前获得", .postAbandonOtherMethodPriorTiming),
     ("批准", .postAbandonOtherMethodApprovalAction)]
+
+theorem art37Para1ApprovalMap_decode_pinned :
+    art37Para1ApprovalMap.decode "需要采取其他方式采购的，应当在采购活动开始前获得" = some [.postAbandonOtherMethodPriorTiming] ∧
+    art37Para1ApprovalMap.decode "批准" = some [.postAbandonOtherMethodApprovalAction] := by
+  simp [art37Para1ApprovalMap, LegalModel.mapAtoms, LegalModel.EnumerationMapping.ofAtoms, LegalModel.EnumerationMapping.decode]
+
 
 @[norm_projection] def art37Para1ApprovalProj : EnumerationProjection art37Para1Approval :=
   art37Para1ApprovalMap.statement .procedure "采购人"
@@ -527,8 +580,9 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 
 @[legal_model] def art37Para1ApprovingAuthorityMap :
     EnumerationMapping art37Para1ApprovingAuthority :=
-  art37Para1ApprovingAuthority.mapSingle
+  art37Para1ApprovingAuthority.mapSingleExplicit
     "设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门"
+    [.postAbandonApprovingAuthority]
 
 /-- 第三十七条权限与事前时点独立核验及任务取消例外保留对照：
 区分（1）有权机关事前批准、（2）仅采购人内部负责人事前签批（时间达标不能替代权限核验）、（3）有权机关事后批准（权限具备但时点不符），
@@ -559,7 +613,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negProcedureIntro]
 
 @[legal_model] def art38Para1IntroMap : EnumerationMapping art38Para1Intro :=
-  art38Para1Intro.mapSingle "采用竞争性谈判方式采购的，应当遵循下列程序"
+  art38Para1Intro.mapSingleExplicit "采用竞争性谈判方式采购的，应当遵循下列程序" [.negProcedureIntro]
 
 @[norm_projection] def art38Para1IntroProj : EnumerationProjection art38Para1Intro :=
   art38Para1IntroMap.statement .procedure "采购人"
@@ -573,7 +627,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negFormPanelDuty]
 
 @[legal_model] def art38Item1FormMap : EnumerationMapping art38Item1Form :=
-  art38Item1Form.mapSingle "（一）成立谈判小组"
+  art38Item1Form.mapSingleExplicit "（一）成立谈判小组" [.negFormPanelDuty]
 
 @[norm_projection] def art38Item1FormProj : EnumerationProjection art38Item1Form :=
   art38Item1FormMap.statement .duty "采购人"
@@ -588,7 +642,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negPanelCompositionDef]
 
 @[legal_model] def art38Item1CompositionMap : EnumerationMapping art38Item1Composition :=
-  art38Item1Composition.mapSingle "谈判小组由采购人的代表和有关专家共三人以上的单数组成"
+  art38Item1Composition.mapSingleExplicit "谈判小组由采购人的代表和有关专家共三人以上的单数组成" [.negPanelCompositionDef]
 
 @[norm_projection] def art38Item1CompositionProj : EnumerationProjection art38Item1Composition :=
   art38Item1CompositionMap.statement .composition "谈判小组"
@@ -603,7 +657,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negPanelExpertTwoThirdsProhibition]
 
 @[legal_model] def art38Item1ExpertsMap : EnumerationMapping art38Item1Experts :=
-  art38Item1Experts.mapSingle "其中专家的人数不得少于成员总数的三分之二"
+  art38Item1Experts.mapSingleExplicit "其中专家的人数不得少于成员总数的三分之二" [.negPanelExpertTwoThirdsProhibition]
 
 @[norm_projection] def art38Item1ExpertsProj : EnumerationProjection art38Item1Experts :=
   art38Item1ExpertsMap.statement .prohibition "谈判小组"
@@ -620,7 +674,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negDraftDocDuty]
 
 @[legal_model] def art38Item2DraftMap : EnumerationMapping art38Item2Draft :=
-  art38Item2Draft.mapSingle "（二）制定谈判文件"
+  art38Item2Draft.mapSingleExplicit "（二）制定谈判文件" [.negDraftDocDuty]
 
 @[norm_projection] def art38Item2DraftProj : EnumerationProjection art38Item2Draft :=
   art38Item2DraftMap.statement .duty "采购人"
@@ -635,7 +689,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negDocContentsDuty]
 
 @[legal_model] def art38Item2ContentsMap : EnumerationMapping art38Item2Contents :=
-  art38Item2Contents.mapSingle "谈判文件应当明确谈判程序、谈判内容、合同草案的条款以及评定成交的标准等事项"
+  art38Item2Contents.mapSingleExplicit "谈判文件应当明确谈判程序、谈判内容、合同草案的条款以及评定成交的标准等事项" [.negDocContentsDuty]
 
 @[norm_projection] def art38Item2ContentsProj : EnumerationProjection art38Item2Contents :=
   art38Item2ContentsMap.statement .duty "谈判文件"
@@ -649,7 +703,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negSelectSuppliersHeadingDuty]
 
 @[legal_model] def art38Item3HeadingMap : EnumerationMapping art38Item3Heading :=
-  art38Item3Heading.mapSingle "（三）确定邀请参加谈判的供应商名单"
+  art38Item3Heading.mapSingleExplicit "（三）确定邀请参加谈判的供应商名单" [.negSelectSuppliersHeadingDuty]
 
 @[norm_projection] def art38Item3HeadingProj : EnumerationProjection art38Item3Heading :=
   art38Item3HeadingMap.statement .duty "谈判小组"
@@ -664,7 +718,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negSelectThreeSuppliersDuty]
 
 @[legal_model] def art38Item3SelectMap : EnumerationMapping art38Item3Select :=
-  art38Item3Select.mapSingle "谈判小组从符合相应资格条件的供应商名单中确定不少于三家的供应商参加谈判，并向其提供谈判文件"
+  art38Item3Select.mapSingleExplicit "谈判小组从符合相应资格条件的供应商名单中确定不少于三家的供应商参加谈判，并向其提供谈判文件" [.negSelectThreeSuppliersDuty]
 
 @[norm_projection] def art38Item3SelectProj : EnumerationProjection art38Item3Select :=
   art38Item3SelectMap.statement .duty "谈判小组"
@@ -679,7 +733,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negConductNegotiationProcedure]
 
 @[legal_model] def art38Item4NegotiateMap : EnumerationMapping art38Item4Negotiate :=
-  art38Item4Negotiate.mapSingle "（四）谈判。谈判小组所有成员集中与单一供应商分别进行谈判"
+  art38Item4Negotiate.mapSingleExplicit "（四）谈判。谈判小组所有成员集中与单一供应商分别进行谈判" [.negConductNegotiationProcedure]
 
 @[norm_projection] def art38Item4NegotiateProj : EnumerationProjection art38Item4Negotiate :=
   art38Item4NegotiateMap.statement .procedure "谈判小组"
@@ -694,7 +748,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negConfidentialityProhibition]
 
 @[legal_model] def art38Item4ConfidentialMap : EnumerationMapping art38Item4Confidential :=
-  art38Item4Confidential.mapSingle "在谈判中，谈判的任何一方不得透露与谈判有关的其他供应商的技术资料、价格和其他信息"
+  art38Item4Confidential.mapSingleExplicit "在谈判中，谈判的任何一方不得透露与谈判有关的其他供应商的技术资料、价格和其他信息" [.negConfidentialityProhibition]
 
 @[norm_projection] def art38Item4ConfidentialProj : EnumerationProjection art38Item4Confidential :=
   art38Item4ConfidentialMap.statement .prohibition "谈判的任何一方"
@@ -709,7 +763,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negSubstantiveChangeNoticeDuty]
 
 @[legal_model] def art38Item4NoticeMap : EnumerationMapping art38Item4Notice :=
-  art38Item4Notice.mapSingle "谈判文件有实质性变动的，谈判小组应当以书面形式通知所有参加谈判的供应商"
+  art38Item4Notice.mapSingleExplicit "谈判文件有实质性变动的，谈判小组应当以书面形式通知所有参加谈判的供应商" [.negSubstantiveChangeNoticeDuty]
 
 @[norm_projection] def art38Item4NoticeProj : EnumerationProjection art38Item4Notice :=
   art38Item4NoticeMap.statement .duty "谈判小组"
@@ -724,7 +778,7 @@ theorem art37_timing_and_authority_distinguished :
     [.negFinalQuoteDuty]
 
 @[legal_model] def art38Item5FinalQuoteMap : EnumerationMapping art38Item5FinalQuote :=
-  art38Item5FinalQuote.mapSingle "（五）确定成交供应商。谈判结束后，谈判小组应当要求所有参加谈判的供应商在规定时间内进行最后报价"
+  art38Item5FinalQuote.mapSingleExplicit "（五）确定成交供应商。谈判结束后，谈判小组应当要求所有参加谈判的供应商在规定时间内进行最后报价" [.negFinalQuoteDuty]
 
 @[norm_projection] def art38Item5FinalQuoteProj : EnumerationProjection art38Item5FinalQuote :=
   art38Item5FinalQuoteMap.statement .duty "谈判小组"
@@ -740,7 +794,8 @@ theorem art37_timing_and_authority_distinguished :
     [.negAwardAndNotifyDuty]
 
 @[legal_model] def art38Item5AwardMap : EnumerationMapping art38Item5Award :=
-  art38Item5Award.mapSingle "采购人从谈判小组提出的成交候选人中根据符合采购需求、质量和服务相等且报价最低的原则确定成交供应商，并将结果通知所有参加谈判的未成交的供应商"
+  art38Item5Award.mapSingleExplicit "采购人从谈判小组提出的成交候选人中根据符合采购需求、质量和服务相等且报价最低的原则确定成交供应商，并将结果通知所有参加谈判的未成交的供应商"
+  [.negAwardAndNotifyDuty]
 
 @[norm_projection] def art38Item5AwardProj : EnumerationProjection art38Item5Award :=
   art38Item5AwardMap.statement .duty "采购人"
@@ -756,7 +811,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqProcedureIntro]
 
 @[legal_model] def art40Para1IntroMap : EnumerationMapping art40Para1Intro :=
-  art40Para1Intro.mapSingle "采取询价方式采购的，应当遵循下列程序"
+  art40Para1Intro.mapSingleExplicit "采取询价方式采购的，应当遵循下列程序" [.inqProcedureIntro]
 
 @[norm_projection] def art40Para1IntroProj : EnumerationProjection art40Para1Intro :=
   art40Para1IntroMap.statement .procedure "采购人"
@@ -770,7 +825,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqFormPanelDuty]
 
 @[legal_model] def art40Item1FormMap : EnumerationMapping art40Item1Form :=
-  art40Item1Form.mapSingle "（一）成立询价小组"
+  art40Item1Form.mapSingleExplicit "（一）成立询价小组" [.inqFormPanelDuty]
 
 @[norm_projection] def art40Item1FormProj : EnumerationProjection art40Item1Form :=
   art40Item1FormMap.statement .duty "采购人"
@@ -785,7 +840,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqPanelCompositionDef]
 
 @[legal_model] def art40Item1CompositionMap : EnumerationMapping art40Item1Composition :=
-  art40Item1Composition.mapSingle "询价小组由采购人的代表和有关专家共三人以上的单数组成"
+  art40Item1Composition.mapSingleExplicit "询价小组由采购人的代表和有关专家共三人以上的单数组成" [.inqPanelCompositionDef]
 
 @[norm_projection] def art40Item1CompositionProj : EnumerationProjection art40Item1Composition :=
   art40Item1CompositionMap.statement .composition "询价小组"
@@ -800,7 +855,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqPanelExpertTwoThirdsProhibition]
 
 @[legal_model] def art40Item1ExpertsMap : EnumerationMapping art40Item1Experts :=
-  art40Item1Experts.mapSingle "其中专家的人数不得少于成员总数的三分之二"
+  art40Item1Experts.mapSingleExplicit "其中专家的人数不得少于成员总数的三分之二" [.inqPanelExpertTwoThirdsProhibition]
 
 @[norm_projection] def art40Item1ExpertsProj : EnumerationProjection art40Item1Experts :=
   art40Item1ExpertsMap.statement .prohibition "询价小组"
@@ -815,7 +870,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqPanelPricingRulesDuty]
 
 @[legal_model] def art40Item1PricingMap : EnumerationMapping art40Item1Pricing :=
-  art40Item1Pricing.mapSingle "询价小组应当对采购项目的价格构成和评定成交的标准等事项作出规定"
+  art40Item1Pricing.mapSingleExplicit "询价小组应当对采购项目的价格构成和评定成交的标准等事项作出规定" [.inqPanelPricingRulesDuty]
 
 @[norm_projection] def art40Item1PricingProj : EnumerationProjection art40Item1Pricing :=
   art40Item1PricingMap.statement .duty "询价小组"
@@ -829,7 +884,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqSelectSuppliersHeadingDuty]
 
 @[legal_model] def art40Item2HeadingMap : EnumerationMapping art40Item2Heading :=
-  art40Item2Heading.mapSingle "（二）确定被询价的供应商名单"
+  art40Item2Heading.mapSingleExplicit "（二）确定被询价的供应商名单" [.inqSelectSuppliersHeadingDuty]
 
 @[norm_projection] def art40Item2HeadingProj : EnumerationProjection art40Item2Heading :=
   art40Item2HeadingMap.statement .duty "询价小组"
@@ -844,7 +899,8 @@ theorem art37_timing_and_authority_distinguished :
     [.inqSelectThreeSuppliersDuty]
 
 @[legal_model] def art40Item2SelectMap : EnumerationMapping art40Item2Select :=
-  art40Item2Select.mapSingle "询价小组根据采购需求，从符合相应资格条件的供应商名单中确定不少于三家的供应商，并向其发出询价通知书让其报价"
+  art40Item2Select.mapSingleExplicit "询价小组根据采购需求，从符合相应资格条件的供应商名单中确定不少于三家的供应商，并向其发出询价通知书让其报价"
+  [.inqSelectThreeSuppliersDuty]
 
 @[norm_projection] def art40Item2SelectProj : EnumerationProjection art40Item2Select :=
   art40Item2SelectMap.statement .duty "询价小组"
@@ -859,7 +915,7 @@ theorem art37_timing_and_authority_distinguished :
     [.inqSingleFinalPriceProcedure]
 
 @[legal_model] def art40Item3QuoteMap : EnumerationMapping art40Item3Quote :=
-  art40Item3Quote.mapSingle "（三）询价。询价小组要求被询价的供应商一次报出不得更改的价格"
+  art40Item3Quote.mapSingleExplicit "（三）询价。询价小组要求被询价的供应商一次报出不得更改的价格" [.inqSingleFinalPriceProcedure]
 
 @[norm_projection] def art40Item3QuoteProj : EnumerationProjection art40Item3Quote :=
   art40Item3QuoteMap.statement .procedure "询价小组"
@@ -874,7 +930,8 @@ theorem art37_timing_and_authority_distinguished :
     [.inqAwardAndNotifyDuty]
 
 @[legal_model] def art40Item4AwardMap : EnumerationMapping art40Item4Award :=
-  art40Item4Award.mapSingle "（四）确定成交供应商。采购人根据符合采购需求、质量和服务相等且报价最低的原则确定成交供应商，并将结果通知所有被询价的未成交的供应商"
+  art40Item4Award.mapSingleExplicit "（四）确定成交供应商。采购人根据符合采购需求、质量和服务相等且报价最低的原则确定成交供应商，并将结果通知所有被询价的未成交的供应商"
+  [.inqAwardAndNotifyDuty]
 
 @[norm_projection] def art40Item4AwardProj : EnumerationProjection art40Item4Award :=
   art40Item4AwardMap.statement .duty "采购人"
@@ -891,7 +948,7 @@ theorem art37_timing_and_authority_distinguished :
     [.acceptanceOrganizationDuty]
 
 @[legal_model] def art41Para1OrganizeMap : EnumerationMapping art41Para1Organize :=
-  art41Para1Organize.mapSingle "采购人或者其委托的采购代理机构应当组织对供应商履约的验收"
+  art41Para1Organize.mapSingleExplicit "采购人或者其委托的采购代理机构应当组织对供应商履约的验收" [.acceptanceOrganizationDuty]
 
 @[norm_projection] def art41Para1OrganizeProj : EnumerationProjection art41Para1Organize :=
   art41Para1OrganizeMap.statement .duty "采购人或者其委托的采购代理机构"
@@ -905,7 +962,8 @@ theorem art37_timing_and_authority_distinguished :
     [.acceptanceComplexQualityAgencyDuty]
 
 @[legal_model] def art41Para1QualityAgencyMap : EnumerationMapping art41Para1QualityAgency :=
-  art41Para1QualityAgency.mapSingle "大型或者复杂的政府采购项目，应当邀请国家认可的质量检测机构参加验收工作"
+  art41Para1QualityAgency.mapSingleExplicit "大型或者复杂的政府采购项目，应当邀请国家认可的质量检测机构参加验收工作"
+  [.acceptanceComplexQualityAgencyDuty]
 
 @[norm_projection] def art41Para1QualityAgencyProj : EnumerationProjection art41Para1QualityAgency :=
   art41Para1QualityAgencyMap.statement .duty "采购人"
@@ -920,7 +978,7 @@ theorem art37_timing_and_authority_distinguished :
     [.acceptanceSignAndLiabilityDuty]
 
 @[legal_model] def art41Para1SignMap : EnumerationMapping art41Para1Sign :=
-  art41Para1Sign.mapSingle "验收方成员应当在验收书上签字，并承担相应的法律责任"
+  art41Para1Sign.mapSingleExplicit "验收方成员应当在验收书上签字，并承担相应的法律责任" [.acceptanceSignAndLiabilityDuty]
 
 @[norm_projection] def art41Para1SignProj : EnumerationProjection art41Para1Sign :=
   art41Para1SignMap.statement .duty "验收方成员"
@@ -936,7 +994,7 @@ theorem art37_timing_and_authority_distinguished :
     [.archiveSafekeepingDuty]
 
 @[legal_model] def art42Para1KeepMap : EnumerationMapping art42Para1Keep :=
-  art42Para1Keep.mapSingle "采购人、采购代理机构对政府采购项目每项采购活动的采购文件应当妥善保存"
+  art42Para1Keep.mapSingleExplicit "采购人、采购代理机构对政府采购项目每项采购活动的采购文件应当妥善保存" [.archiveSafekeepingDuty]
 
 @[norm_projection] def art42Para1KeepProj : EnumerationProjection art42Para1Keep :=
   art42Para1KeepMap.statement .duty "采购人、采购代理机构"
@@ -950,7 +1008,7 @@ theorem art37_timing_and_authority_distinguished :
     [.archiveNoTamperProhibition]
 
 @[legal_model] def art42Para1NoTamperMap : EnumerationMapping art42Para1NoTamper :=
-  art42Para1NoTamper.mapSingle "不得伪造、变造、隐匿或者销毁"
+  art42Para1NoTamper.mapSingleExplicit "不得伪造、变造、隐匿或者销毁" [.archiveNoTamperProhibition]
 
 @[norm_projection] def art42Para1NoTamperProj : EnumerationProjection art42Para1NoTamper :=
   art42Para1NoTamperMap.statement .prohibition "采购人、采购代理机构"
@@ -966,7 +1024,7 @@ theorem art37_timing_and_authority_distinguished :
     [.archiveRetentionFifteenYearsDuty]
 
 @[legal_model] def art42Para1RetentionMap : EnumerationMapping art42Para1Retention :=
-  art42Para1Retention.mapSingle "采购文件的保存期限为从采购结束之日起至少保存十五年"
+  art42Para1Retention.mapSingleExplicit "采购文件的保存期限为从采购结束之日起至少保存十五年" [.archiveRetentionFifteenYearsDuty]
 
 @[norm_projection] def art42Para1RetentionProj : EnumerationProjection art42Para1Retention :=
   art42Para1RetentionMap.statement .duty "采购人、采购代理机构"
@@ -981,7 +1039,8 @@ theorem art37_timing_and_authority_distinguished :
     [.archiveScopeDef]
 
 @[legal_model] def art42Para2Map : EnumerationMapping art42Para2 :=
-  art42Para2.mapSingle "采购文件包括采购活动记录、采购预算、招标文件、投标文件、评标标准、评估报告、定标文件、合同文本、验收证明、质疑答复、投诉处理决定及其他有关文件、资料"
+  art42Para2.mapSingleExplicit "采购文件包括采购活动记录、采购预算、招标文件、投标文件、评标标准、评估报告、定标文件、合同文本、验收证明、质疑答复、投诉处理决定及其他有关文件、资料"
+  [.archiveScopeDef]
 
 @[norm_projection] def art42Para2Proj : EnumerationProjection art42Para2 :=
   art42Para2Map.statement .composition "采购文件"
@@ -995,7 +1054,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordContentsIntroDuty]
 
 @[legal_model] def art42Para3IntroMap : EnumerationMapping art42Para3Intro :=
-  art42Para3Intro.mapSingle "采购活动记录至少应当包括下列内容"
+  art42Para3Intro.mapSingleExplicit "采购活动记录至少应当包括下列内容" [.recordContentsIntroDuty]
 
 @[norm_projection] def art42Para3IntroProj : EnumerationProjection art42Para3Intro :=
   art42Para3IntroMap.statement .duty "采购人、采购代理机构"
@@ -1008,7 +1067,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordCategoryNameDuty]
 
 @[legal_model] def art42Para3Item1Map : EnumerationMapping art42Para3Item1 :=
-  art42Para3Item1.mapSingle "（一）采购项目类别、名称"
+  art42Para3Item1.mapSingleExplicit "（一）采购项目类别、名称" [.recordCategoryNameDuty]
 
 @[norm_projection] def art42Para3Item1Proj : EnumerationProjection art42Para3Item1 :=
   art42Para3Item1Map.statement .duty "采购人、采购代理机构"
@@ -1024,7 +1083,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordBudgetPriceDuty]
 
 @[legal_model] def art42Para3Item2Map : EnumerationMapping art42Para3Item2 :=
-  art42Para3Item2.mapSingle "（二）采购项目预算、资金构成和合同价格"
+  art42Para3Item2.mapSingleExplicit "（二）采购项目预算、资金构成和合同价格" [.recordBudgetPriceDuty]
 
 @[norm_projection] def art42Para3Item2Proj : EnumerationProjection art42Para3Item2 :=
   art42Para3Item2Map.statement .duty "采购人、采购代理机构"
@@ -1040,7 +1099,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordMethodAndReasonDuty]
 
 @[legal_model] def art42Para3Item3Map : EnumerationMapping art42Para3Item3 :=
-  art42Para3Item3.mapSingle "（三）采购方式，采用公开招标以外的采购方式的，应当载明原因"
+  art42Para3Item3.mapSingleExplicit "（三）采购方式，采用公开招标以外的采购方式的，应当载明原因" [.recordMethodAndReasonDuty]
 
 @[norm_projection] def art42Para3Item3Proj : EnumerationProjection art42Para3Item3 :=
   art42Para3Item3Map.statement .duty "采购人、采购代理机构"
@@ -1056,7 +1115,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordSupplierSelectionDuty]
 
 @[legal_model] def art42Para3Item4Map : EnumerationMapping art42Para3Item4 :=
-  art42Para3Item4.mapSingle "（四）邀请和选择供应商的条件及原因"
+  art42Para3Item4.mapSingleExplicit "（四）邀请和选择供应商的条件及原因" [.recordSupplierSelectionDuty]
 
 @[norm_projection] def art42Para3Item4Proj : EnumerationProjection art42Para3Item4 :=
   art42Para3Item4Map.statement .duty "采购人、采购代理机构"
@@ -1072,7 +1131,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordEvalAndAwardReasonDuty]
 
 @[legal_model] def art42Para3Item5Map : EnumerationMapping art42Para3Item5 :=
-  art42Para3Item5.mapSingle "（五）评标标准及确定中标人的原因"
+  art42Para3Item5.mapSingleExplicit "（五）评标标准及确定中标人的原因" [.recordEvalAndAwardReasonDuty]
 
 @[norm_projection] def art42Para3Item5Proj : EnumerationProjection art42Para3Item5 :=
   art42Para3Item5Map.statement .duty "采购人、采购代理机构"
@@ -1088,7 +1147,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordAbandonReasonDuty]
 
 @[legal_model] def art42Para3Item6Map : EnumerationMapping art42Para3Item6 :=
-  art42Para3Item6.mapSingle "（六）废标的原因"
+  art42Para3Item6.mapSingleExplicit "（六）废标的原因" [.recordAbandonReasonDuty]
 
 @[norm_projection] def art42Para3Item6Proj : EnumerationProjection art42Para3Item6 :=
   art42Para3Item6Map.statement .duty "采购人、采购代理机构"
@@ -1104,7 +1163,7 @@ theorem art37_timing_and_authority_distinguished :
     [.recordNonTenderNotesDuty]
 
 @[legal_model] def art42Para3Item7Map : EnumerationMapping art42Para3Item7 :=
-  art42Para3Item7.mapSingle "（七）采用招标以外采购方式的相应记载"
+  art42Para3Item7.mapSingleExplicit "（七）采用招标以外采购方式的相应记载" [.recordNonTenderNotesDuty]
 
 @[norm_projection] def art42Para3Item7Proj : EnumerationProjection art42Para3Item7 :=
   art42Para3Item7Map.statement .duty "采购人、采购代理机构"

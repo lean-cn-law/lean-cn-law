@@ -745,7 +745,7 @@ inductive TimelineNormUnit where
     [.art26p1]
 
 @[legal_model] def art26p1UnitMapping : EnumerationMapping art26p1UnitModel :=
-  art26p1UnitModel.mapSingle "核设施营运单位取得核设施建造许可证后，应当确保核设施整体性能满足核安全标准的要求。"
+  art26p1UnitModel.mapSingleExplicit "核设施营运单位取得核设施建造许可证后，应当确保核设施整体性能满足核安全标准的要求。" [.art26p1]
 
 @[norm_projection] def art26p1UnitProjection : EnumerationProjection art26p1UnitModel :=
   art26p1UnitMapping.statement .duty "核设施营运单位"
@@ -761,8 +761,9 @@ inductive TimelineNormUnit where
     [.art26p2Intro]
 
 @[legal_model] def art26p2IntroUnitMapping : EnumerationMapping art26p2IntroUnitModel :=
-  art26p2IntroUnitModel.mapSingle
+  art26p2IntroUnitModel.mapSingleExplicit
     "核设施建造许可证的有效期不得超过十年。有效期届满，需要延期建造的，应当报国务院核安全监督管理部门审查批准。但是，有下列情形之一且经评估不存在安全风险的除外："
+    [.art26p2Intro]
 
 @[norm_projection] def art26p2IntroUnitProjection : EnumerationProjection art26p2IntroUnitModel :=
   art26p2IntroUnitMapping.statement .duty "核设施营运单位"
@@ -806,7 +807,7 @@ inductive TimelineNormUnit where
     [.art26p3]
 
 @[legal_model] def art26p3UnitMapping : EnumerationMapping art26p3UnitModel :=
-  art26p3UnitModel.mapSingle "核设施建造完成后应当进行调试，验证其是否满足设计的核安全要求。"
+  art26p3UnitModel.mapSingleExplicit "核设施建造完成后应当进行调试，验证其是否满足设计的核安全要求。" [.art26p3]
 
 @[norm_projection] def art26p3UnitProjection : EnumerationProjection art26p3UnitModel :=
   art26p3UnitMapping.statement .duty "核设施营运单位"
@@ -821,8 +822,9 @@ inductive TimelineNormUnit where
     [.art32p1]
 
 @[legal_model] def art32p1UnitMapping : EnumerationMapping art32p1UnitModel :=
-  art32p1UnitModel.mapSingle
+  art32p1UnitModel.mapSingleExplicit
     "国务院核安全监督管理部门应当依照法定条件和程序，对核设施安全许可申请组织安全技术审查，满足核安全要求的，在技术审查完成之日起二十日内，依法作出准予许可的决定。"
+    [.art32p1]
 
 @[norm_projection] def art32p1UnitProjection : EnumerationProjection art32p1UnitModel :=
   art32p1UnitMapping.statement .procedure "国务院核安全监督管理部门"
@@ -840,8 +842,9 @@ inductive TimelineNormUnit where
     [.art32p2]
 
 @[legal_model] def art32p2UnitMapping : EnumerationMapping art32p2UnitModel :=
-  art32p2UnitModel.mapSingle
+  art32p2UnitModel.mapSingleExplicit
     "国务院核安全监督管理部门审批核设施建造、运行许可申请时，应当向国务院有关部门和核设施所在地省、自治区、直辖市人民政府征询意见，被征询意见的单位应当在三个月内给予答复。"
+    [.art32p2]
 
 @[norm_projection] def art32p2UnitProjection : EnumerationProjection art32p2UnitModel :=
   art32p2UnitMapping.statement .procedure "国务院核安全监督管理部门"

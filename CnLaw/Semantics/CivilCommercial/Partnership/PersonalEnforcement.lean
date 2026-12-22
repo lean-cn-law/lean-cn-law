@@ -239,7 +239,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art39p1UnlimitedJointLiability]
 
 @[legal_model] def art39p1Mapping : LegalModel.EnumerationMapping art39p1Model :=
-  art39p1Model.mapSingle "合伙企业不能清偿到期债务的，合伙人承担无限连带责任"
+  art39p1Model.mapSingleExplicit "合伙企业不能清偿到期债务的，合伙人承担无限连带责任" [.art39p1UnlimitedJointLiability]
 
 @[norm_projection] def art39p1Projection : LegalModel.EnumerationProjection art39p1Model :=
   art39p1Mapping.statement .duty "合伙人"
@@ -256,7 +256,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art41p1NoSetoff]
 
 @[legal_model] def art41p1SetoffMapping : LegalModel.EnumerationMapping art41p1SetoffModel :=
-  art41p1SetoffModel.mapSingle "合伙人发生与合伙企业无关的债务，相关债权人不得以其债权抵销其对合伙企业的债务"
+  art41p1SetoffModel.mapSingleExplicit "合伙人发生与合伙企业无关的债务，相关债权人不得以其债权抵销其对合伙企业的债务" [.art41p1NoSetoff]
 
 @[norm_projection] def art41p1SetoffProjection : LegalModel.EnumerationProjection art41p1SetoffModel :=
   art41p1SetoffMapping.statement .prohibition "相关债权人"
@@ -273,7 +273,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art41p1NoSubrogation]
 
 @[legal_model] def art41p1SubrogationMapping : LegalModel.EnumerationMapping art41p1SubrogationModel :=
-  art41p1SubrogationModel.mapSingle "也不得代位行使合伙人在合伙企业中的权利"
+  art41p1SubrogationModel.mapSingleExplicit "也不得代位行使合伙人在合伙企业中的权利" [.art41p1NoSubrogation]
 
 @[norm_projection] def art41p1SubrogationProjection : LegalModel.EnumerationProjection art41p1SubrogationModel :=
   art41p1SubrogationMapping.statement .prohibition "相关债权人"
@@ -290,7 +290,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p1OwnAssetsPrefix]
 
 @[legal_model] def art42p1PrefixMapping : LegalModel.EnumerationMapping art42p1PrefixModel :=
-  art42p1PrefixModel.mapSingle "合伙人的自有财产不足清偿其与合伙企业无关的债务的"
+  art42p1PrefixModel.mapSingleExplicit "合伙人的自有财产不足清偿其与合伙企业无关的债务的" [.art42p1OwnAssetsPrefix]
 
 @[legal_model] def art42p1ProfitModel : LegalModel (List PersonalEnforcementNormClause) :=
   (recourseText.atPosition 42 "1"
@@ -300,7 +300,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p1ProfitRecourse]
 
 @[legal_model] def art42p1ProfitMapping : LegalModel.EnumerationMapping art42p1ProfitModel :=
-  art42p1ProfitModel.mapSingle "该合伙人可以以其从合伙企业中分取的收益用于清偿"
+  art42p1ProfitModel.mapSingleExplicit "该合伙人可以以其从合伙企业中分取的收益用于清偿" [.art42p1ProfitRecourse]
 
 @[norm_projection] def art42p1ProfitProjection : LegalModel.EnumerationProjection art42p1ProfitModel :=
   art42p1ProfitMapping.statement .permission "合伙人"
@@ -317,7 +317,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p1CourtExecutionRight]
 
 @[legal_model] def art42p1ExecMapping : LegalModel.EnumerationMapping art42p1ExecModel :=
-  art42p1ExecModel.mapSingle "债权人也可以依法请求人民法院强制执行该合伙人在合伙企业中的财产份额用于清偿"
+  art42p1ExecModel.mapSingleExplicit "债权人也可以依法请求人民法院强制执行该合伙人在合伙企业中的财产份额用于清偿" [.art42p1CourtExecutionRight]
 
 @[norm_projection] def art42p1ExecProjection : LegalModel.EnumerationProjection art42p1ExecModel :=
   art42p1ExecMapping.statement .right "债权人"
@@ -334,7 +334,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p2NotifyAll]
 
 @[legal_model] def art42p2NotifyMapping : LegalModel.EnumerationMapping art42p2NotifyModel :=
-  art42p2NotifyModel.mapSingle "人民法院强制执行合伙人的财产份额时，应当通知全体合伙人"
+  art42p2NotifyModel.mapSingleExplicit "人民法院强制执行合伙人的财产份额时，应当通知全体合伙人" [.art42p2NotifyAll]
 
 @[norm_projection] def art42p2NotifyProjection : LegalModel.EnumerationProjection art42p2NotifyModel :=
   art42p2NotifyMapping.statement .duty "人民法院"
@@ -351,7 +351,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p2PriorityPurchase]
 
 @[legal_model] def art42p2PriorityMapping : LegalModel.EnumerationMapping art42p2PriorityModel :=
-  art42p2PriorityModel.mapSingle "其他合伙人有优先购买权"
+  art42p2PriorityModel.mapSingleExplicit "其他合伙人有优先购买权" [.art42p2PriorityPurchase]
 
 @[norm_projection] def art42p2PriorityProjection : LegalModel.EnumerationProjection art42p2PriorityModel :=
   art42p2PriorityMapping.statement .right "其他合伙人"
@@ -368,7 +368,8 @@ theorem shortfall_not_exit (a : Nat) :
     [.art42p2SettleOrReduce]
 
 @[legal_model] def art42p2SettleMapping : LegalModel.EnumerationMapping art42p2SettleModel :=
-  art42p2SettleModel.mapSingle "其他合伙人未购买，又不同意将该财产份额转让给他人的，依照本法第五十一条的规定为该合伙人办理退伙结算，或者办理削减该合伙人相应财产份额的结算"
+  art42p2SettleModel.mapSingleExplicit "其他合伙人未购买，又不同意将该财产份额转让给他人的，依照本法第五十一条的规定为该合伙人办理退伙结算，或者办理削减该合伙人相应财产份额的结算"
+  [.art42p2SettleOrReduce]
 
 @[norm_projection] def art42p2SettleProjection : LegalModel.EnumerationProjection art42p2SettleModel :=
   art42p2SettleMapping.statement .procedure "合伙企业"
@@ -385,7 +386,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art48p1Intro]
 
 @[legal_model] def art48p1IntroMapping : LegalModel.EnumerationMapping art48p1IntroModel :=
-  art48p1IntroModel.mapSingle "合伙人有下列情形之一的，当然退伙"
+  art48p1IntroModel.mapSingleExplicit "合伙人有下列情形之一的，当然退伙" [.art48p1Intro]
 
 @[norm_projection] def art48p1IntroProjection : LegalModel.EnumerationProjection art48p1IntroModel :=
   art48p1IntroMapping.statement .effect "合伙人"
@@ -424,7 +425,8 @@ theorem shortfall_not_exit (a : Nat) :
     [.art48p2ConvertLimited]
 
 @[legal_model] def art48p2ConvertMapping : LegalModel.EnumerationMapping art48p2ConvertModel :=
-  art48p2ConvertModel.mapSingle "合伙人被依法认定为无民事行为能力人或者限制民事行为能力人的，经其他合伙人一致同意，可以依法转为有限合伙人，普通合伙企业依法转为有限合伙企业"
+  art48p2ConvertModel.mapSingleExplicit "合伙人被依法认定为无民事行为能力人或者限制民事行为能力人的，经其他合伙人一致同意，可以依法转为有限合伙人，普通合伙企业依法转为有限合伙企业"
+  [.art48p2ConvertLimited]
 
 @[norm_projection] def art48p2ConvertProjection : LegalModel.EnumerationProjection art48p2ConvertModel :=
   art48p2ConvertMapping.statement .permission "合伙人"
@@ -441,7 +443,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art48p2ExitIfNotUnanimous]
 
 @[legal_model] def art48p2ExitMapping : LegalModel.EnumerationMapping art48p2ExitModel :=
-  art48p2ExitModel.mapSingle "其他合伙人未能一致同意的，该无民事行为能力或者限制民事行为能力的合伙人退伙"
+  art48p2ExitModel.mapSingleExplicit "其他合伙人未能一致同意的，该无民事行为能力或者限制民事行为能力的合伙人退伙" [.art48p2ExitIfNotUnanimous]
 
 @[norm_projection] def art48p2ExitProjection : LegalModel.EnumerationProjection art48p2ExitModel :=
   art48p2ExitMapping.statement .effect "无民事行为能力或者限制民事行为能力的合伙人"
@@ -458,7 +460,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art48p3EffectiveDate]
 
 @[legal_model] def art48p3Mapping : LegalModel.EnumerationMapping art48p3Model :=
-  art48p3Model.mapSingle "退伙事由实际发生之日为退伙生效日"
+  art48p3Model.mapSingleExplicit "退伙事由实际发生之日为退伙生效日" [.art48p3EffectiveDate]
 
 @[norm_projection] def art48p3Projection : LegalModel.EnumerationProjection art48p3Model :=
   art48p3Mapping.statement .effect "退伙人"
@@ -476,7 +478,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art74p1OwnAssetsPrefix]
 
 @[legal_model] def art74p1PrefixMapping : LegalModel.EnumerationMapping art74p1PrefixModel :=
-  art74p1PrefixModel.mapSingle "有限合伙人的自有财产不足清偿其与合伙企业无关的债务的"
+  art74p1PrefixModel.mapSingleExplicit "有限合伙人的自有财产不足清偿其与合伙企业无关的债务的" [.art74p1OwnAssetsPrefix]
 
 @[legal_model] def art74p1ProfitModel : LegalModel (List PersonalEnforcementNormClause) :=
   (limitedRecourseText.atPosition 74 "1"
@@ -486,7 +488,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art74p1ProfitRecourse]
 
 @[legal_model] def art74p1ProfitMapping : LegalModel.EnumerationMapping art74p1ProfitModel :=
-  art74p1ProfitModel.mapSingle "该合伙人可以以其从有限合伙企业中分取的收益用于清偿"
+  art74p1ProfitModel.mapSingleExplicit "该合伙人可以以其从有限合伙企业中分取的收益用于清偿" [.art74p1ProfitRecourse]
 
 @[norm_projection] def art74p1ProfitProjection : LegalModel.EnumerationProjection art74p1ProfitModel :=
   art74p1ProfitMapping.statement .permission "有限合伙人"
@@ -503,7 +505,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art74p1CourtExecutionRight]
 
 @[legal_model] def art74p1ExecMapping : LegalModel.EnumerationMapping art74p1ExecModel :=
-  art74p1ExecModel.mapSingle "债权人也可以依法请求人民法院强制执行该合伙人在有限合伙企业中的财产份额用于清偿"
+  art74p1ExecModel.mapSingleExplicit "债权人也可以依法请求人民法院强制执行该合伙人在有限合伙企业中的财产份额用于清偿" [.art74p1CourtExecutionRight]
 
 @[norm_projection] def art74p1ExecProjection : LegalModel.EnumerationProjection art74p1ExecModel :=
   art74p1ExecMapping.statement .right "债权人"
@@ -520,7 +522,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art74p2NotifyAll]
 
 @[legal_model] def art74p2NotifyMapping : LegalModel.EnumerationMapping art74p2NotifyModel :=
-  art74p2NotifyModel.mapSingle "人民法院强制执行有限合伙人的财产份额时，应当通知全体合伙人"
+  art74p2NotifyModel.mapSingleExplicit "人民法院强制执行有限合伙人的财产份额时，应当通知全体合伙人" [.art74p2NotifyAll]
 
 @[norm_projection] def art74p2NotifyProjection : LegalModel.EnumerationProjection art74p2NotifyModel :=
   art74p2NotifyMapping.statement .duty "人民法院"
@@ -537,7 +539,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art74p2PriorityPurchase]
 
 @[legal_model] def art74p2PriorityMapping : LegalModel.EnumerationMapping art74p2PriorityModel :=
-  art74p2PriorityModel.mapSingle "在同等条件下，其他合伙人有优先购买权"
+  art74p2PriorityModel.mapSingleExplicit "在同等条件下，其他合伙人有优先购买权" [.art74p2PriorityPurchase]
 
 @[norm_projection] def art74p2PriorityProjection : LegalModel.EnumerationProjection art74p2PriorityModel :=
   art74p2PriorityMapping.statement .right "其他合伙人"
@@ -554,7 +556,7 @@ theorem shortfall_not_exit (a : Nat) :
     [.art78p1LimitedAutomaticExit]
 
 @[legal_model] def art78p1Mapping : LegalModel.EnumerationMapping art78p1Model :=
-  art78p1Model.mapSingle "有限合伙人有本法第四十八条第一款第一项、第三项至第五项所列情形之一的，当然退伙"
+  art78p1Model.mapSingleExplicit "有限合伙人有本法第四十八条第一款第一项、第三项至第五项所列情形之一的，当然退伙" [.art78p1LimitedAutomaticExit]
 
 @[norm_projection] def art78p1Projection : LegalModel.EnumerationProjection art78p1Model :=
   art78p1Mapping.statement .effect "有限合伙人"

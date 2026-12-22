@@ -307,7 +307,7 @@ inductive LicensingNormUnit where
     [.art22p1]
 
 @[legal_model] def art22p1Mapping : LegalModel.EnumerationMapping art22p1Model :=
-  art22p1Model.mapSingle "国家建立核设施安全许可制度。"
+  art22p1Model.mapSingleExplicit "国家建立核设施安全许可制度。" [.art22p1]
 
 @[norm_projection] def art22p1Projection : LegalModel.EnumerationProjection art22p1Model :=
   art22p1Mapping.statement .other "国家"
@@ -322,7 +322,7 @@ inductive LicensingNormUnit where
     [.art22p2]
 
 @[legal_model] def art22p2Mapping : LegalModel.EnumerationMapping art22p2Model :=
-  art22p2Model.mapSingle "核设施营运单位进行核设施选址、建造、运行、退役等活动，应当向国务院核安全监督管理部门申请许可。"
+  art22p2Model.mapSingleExplicit "核设施营运单位进行核设施选址、建造、运行、退役等活动，应当向国务院核安全监督管理部门申请许可。" [.art22p2]
 
 @[norm_projection] def art22p2Projection : LegalModel.EnumerationProjection art22p2Model :=
   art22p2Mapping.statement .duty "核设施营运单位"
@@ -338,7 +338,7 @@ inductive LicensingNormUnit where
     [.art22p3]
 
 @[legal_model] def art22p3Mapping : LegalModel.EnumerationMapping art22p3Model :=
-  art22p3Model.mapSingle "核设施营运单位要求变更许可文件规定条件的，应当报国务院核安全监督管理部门批准。"
+  art22p3Model.mapSingleExplicit "核设施营运单位要求变更许可文件规定条件的，应当报国务院核安全监督管理部门批准。" [.art22p3]
 
 @[norm_projection] def art22p3Projection : LegalModel.EnumerationProjection art22p3Model :=
   art22p3Mapping.statement .duty "核设施营运单位"
@@ -354,8 +354,9 @@ inductive LicensingNormUnit where
     [.art23p1]
 
 @[legal_model] def art23p1Mapping : LegalModel.EnumerationMapping art23p1Model :=
-  art23p1Model.mapSingle
+  art23p1Model.mapSingleExplicit
     "核设施营运单位应当对地质、地震、气象、水文、环境和人口分布等因素进行科学评估，在满足核安全技术评价要求的前提下，向国务院核安全监督管理部门提交核设施选址安全分析报告，经审查符合核安全要求后，取得核设施场址选择审查意见书。"
+    [.art23p1]
 
 @[norm_projection] def art23p1Projection : LegalModel.EnumerationProjection art23p1Model :=
   art23p1Mapping.statement .duty "核设施营运单位"
@@ -371,8 +372,9 @@ inductive LicensingNormUnit where
     [.art25p1Intro]
 
 @[legal_model] def art25p1IntroMapping : LegalModel.EnumerationMapping art25p1IntroModel :=
-  art25p1IntroModel.mapSingle
+  art25p1IntroModel.mapSingleExplicit
     "核设施建造前，核设施营运单位应当向国务院核安全监督管理部门提出建造申请，并提交下列材料："
+    [.art25p1Intro]
 
 @[norm_projection] def art25p1IntroProjection : LegalModel.EnumerationProjection art25p1IntroModel :=
   art25p1IntroMapping.statement .duty "核设施营运单位"
@@ -390,7 +392,7 @@ inductive LicensingNormUnit where
     [.art25p1Item1]
 
 @[legal_model] def art25p1Item1Mapping : LegalModel.EnumerationMapping art25p1Item1Model :=
-  art25p1Item1Model.mapSingle "（一）核设施建造申请书；"
+  art25p1Item1Model.mapSingleExplicit "（一）核设施建造申请书；" [.art25p1Item1]
 
 @[legal_model] def art25p1Item2Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -400,7 +402,7 @@ inductive LicensingNormUnit where
     [.art25p1Item2]
 
 @[legal_model] def art25p1Item2Mapping : LegalModel.EnumerationMapping art25p1Item2Model :=
-  art25p1Item2Model.mapSingle "（二）初步安全分析报告；"
+  art25p1Item2Model.mapSingleExplicit "（二）初步安全分析报告；" [.art25p1Item2]
 
 @[legal_model] def art25p1Item3Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -410,7 +412,7 @@ inductive LicensingNormUnit where
     [.art25p1Item3]
 
 @[legal_model] def art25p1Item3Mapping : LegalModel.EnumerationMapping art25p1Item3Model :=
-  art25p1Item3Model.mapSingle "（三）环境影响评价文件；"
+  art25p1Item3Model.mapSingleExplicit "（三）环境影响评价文件；" [.art25p1Item3]
 
 @[legal_model] def art25p1Item4Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -420,7 +422,7 @@ inductive LicensingNormUnit where
     [.art25p1Item4]
 
 @[legal_model] def art25p1Item4Mapping : LegalModel.EnumerationMapping art25p1Item4Model :=
-  art25p1Item4Model.mapSingle "（四）质量保证文件；"
+  art25p1Item4Model.mapSingleExplicit "（四）质量保证文件；" [.art25p1Item4]
 
 @[legal_model] def art25p1Item5Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -430,7 +432,7 @@ inductive LicensingNormUnit where
     [.art25p1Item5]
 
 @[legal_model] def art25p1Item5Mapping : LegalModel.EnumerationMapping art25p1Item5Model :=
-  art25p1Item5Model.mapSingle "（五）法律、行政法规规定的其他材料。"
+  art25p1Item5Model.mapSingleExplicit "（五）法律、行政法规规定的其他材料。" [.art25p1Item5]
 
 @[legal_model] def art29p1Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -441,8 +443,9 @@ inductive LicensingNormUnit where
     [.art29p1]
 
 @[legal_model] def art29p1Mapping : LegalModel.EnumerationMapping art29p1Model :=
-  art29p1Model.mapSingle
+  art29p1Model.mapSingleExplicit
     "核设施终止运行后，核设施营运单位应当采取安全的方式进行停闭管理，保证停闭期间的安全，确保退役所需的基本功能、技术人员和文件。"
+    [.art29p1]
 
 @[norm_projection] def art29p1Projection : LegalModel.EnumerationProjection art29p1Model :=
   art29p1Mapping.statement .duty "核设施营运单位"
@@ -459,8 +462,9 @@ inductive LicensingNormUnit where
     [.art30p1Intro]
 
 @[legal_model] def art30p1IntroMapping : LegalModel.EnumerationMapping art30p1IntroModel :=
-  art30p1IntroModel.mapSingle
+  art30p1IntroModel.mapSingleExplicit
     "核设施退役前，核设施营运单位应当向国务院核安全监督管理部门提出退役申请，并提交下列材料："
+    [.art30p1Intro]
 
 @[norm_projection] def art30p1IntroProjection : LegalModel.EnumerationProjection art30p1IntroModel :=
   art30p1IntroMapping.statement .duty "核设施营运单位"
@@ -478,7 +482,7 @@ inductive LicensingNormUnit where
     [.art30p1Item1]
 
 @[legal_model] def art30p1Item1Mapping : LegalModel.EnumerationMapping art30p1Item1Model :=
-  art30p1Item1Model.mapSingle "（一）核设施退役申请书；"
+  art30p1Item1Model.mapSingleExplicit "（一）核设施退役申请书；" [.art30p1Item1]
 
 @[legal_model] def art30p1Item2Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -488,7 +492,7 @@ inductive LicensingNormUnit where
     [.art30p1Item2]
 
 @[legal_model] def art30p1Item2Mapping : LegalModel.EnumerationMapping art30p1Item2Model :=
-  art30p1Item2Model.mapSingle "（二）安全分析报告；"
+  art30p1Item2Model.mapSingleExplicit "（二）安全分析报告；" [.art30p1Item2]
 
 @[legal_model] def art30p1Item3Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -498,7 +502,7 @@ inductive LicensingNormUnit where
     [.art30p1Item3]
 
 @[legal_model] def art30p1Item3Mapping : LegalModel.EnumerationMapping art30p1Item3Model :=
-  art30p1Item3Model.mapSingle "（三）环境影响评价文件；"
+  art30p1Item3Model.mapSingleExplicit "（三）环境影响评价文件；" [.art30p1Item3]
 
 @[legal_model] def art30p1Item4Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -508,7 +512,7 @@ inductive LicensingNormUnit where
     [.art30p1Item4]
 
 @[legal_model] def art30p1Item4Mapping : LegalModel.EnumerationMapping art30p1Item4Model :=
-  art30p1Item4Model.mapSingle "（四）质量保证文件；"
+  art30p1Item4Model.mapSingleExplicit "（四）质量保证文件；" [.art30p1Item4]
 
 @[legal_model] def art30p1Item5Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -518,7 +522,7 @@ inductive LicensingNormUnit where
     [.art30p1Item5]
 
 @[legal_model] def art30p1Item5Mapping : LegalModel.EnumerationMapping art30p1Item5Model :=
-  art30p1Item5Model.mapSingle "（五）法律、行政法规规定的其他材料。"
+  art30p1Item5Model.mapSingleExplicit "（五）法律、行政法规规定的其他材料。" [.art30p1Item5]
 
 @[legal_model] def art30p2Model : LegalModel (List LicensingNormUnit) :=
   LegalModel.literal
@@ -529,8 +533,9 @@ inductive LicensingNormUnit where
     [.art30p2]
 
 @[legal_model] def art30p2Mapping : LegalModel.EnumerationMapping art30p2Model :=
-  art30p2Model.mapSingle
+  art30p2Model.mapSingleExplicit
     "核设施退役时，核设施营运单位应当按照合理、可行和尽可能低的原则处理、处置核设施场址的放射性物质，将构筑物、系统和设备的放射性水平降低至满足标准的要求。"
+    [.art30p2]
 
 @[norm_projection] def art30p2Projection : LegalModel.EnumerationProjection art30p2Model :=
   art30p2Mapping.statement .duty "核设施营运单位"
@@ -549,8 +554,9 @@ inductive LicensingNormUnit where
     [.art30p3]
 
 @[legal_model] def art30p3Mapping : LegalModel.EnumerationMapping art30p3Model :=
-  art30p3Model.mapSingle
+  art30p3Model.mapSingleExplicit
     "核设施退役后，核设施所在地省、自治区、直辖市人民政府环境保护主管部门应当对核设施场址及其周围环境中所含的放射性核素的种类和浓度组织监测。"
+    [.art30p3]
 
 @[norm_projection] def art30p3Projection : LegalModel.EnumerationProjection art30p3Model :=
   art30p3Mapping.statement .duty "核设施所在地省、自治区、直辖市人民政府环境保护主管部门"
@@ -567,8 +573,9 @@ inductive LicensingNormUnit where
     [.art33p1Entrust]
 
 @[legal_model] def art33p1EntrustMapping : LegalModel.EnumerationMapping art33p1EntrustModel :=
-  art33p1EntrustModel.mapSingle
+  art33p1EntrustModel.mapSingleExplicit
     "国务院核安全监督管理部门组织安全技术审查时，应当委托与许可申请单位没有利益关系的技术支持单位进行技术审评。"
+    [.art33p1Entrust]
 
 @[norm_projection] def art33p1EntrustProjection : LegalModel.EnumerationProjection art33p1EntrustModel :=
   art33p1EntrustMapping.statement .duty "国务院核安全监督管理部门"
@@ -584,8 +591,9 @@ inductive LicensingNormUnit where
     [.art33p1Responsibility]
 
 @[legal_model] def art33p1ResponsibilityMapping : LegalModel.EnumerationMapping art33p1ResponsibilityModel :=
-  art33p1ResponsibilityModel.mapSingle
+  art33p1ResponsibilityModel.mapSingleExplicit
     "受委托的技术支持单位应当对其技术评价结论的真实性、准确性负责。"
+    [.art33p1Responsibility]
 
 @[norm_projection] def art33p1ResponsibilityProjection : LegalModel.EnumerationProjection art33p1ResponsibilityModel :=
   art33p1ResponsibilityMapping.statement .duty "受委托的技术支持单位"

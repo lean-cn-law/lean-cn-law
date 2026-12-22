@@ -218,7 +218,7 @@ theorem consent_boundaries :
     [.art42p1SurgeryBan]
 
 @[legal_model] def art42p1Mapping : LegalModel.EnumerationMapping art42p1Model :=
-  art42p1Model.mapSingle "禁止对依照本法第三十条第二款规定实施住院治疗的精神障碍患者实施以治疗精神障碍为目的的外科手术"
+  art42p1Model.mapSingleExplicit "禁止对依照本法第三十条第二款规定实施住院治疗的精神障碍患者实施以治疗精神障碍为目的的外科手术" [.art42p1SurgeryBan]
 
 @[norm_projection] def art42p1Projection : LegalModel.EnumerationProjection art42p1Model :=
   art42p1Mapping.statement .prohibition "任何组织和个人"
@@ -235,7 +235,8 @@ theorem consent_boundaries :
     [.art43p1DutyIntro]
 
 @[legal_model] def art43p1IntroMapping : LegalModel.EnumerationMapping art43p1IntroModel :=
-  art43p1IntroModel.mapSingle "医疗机构对精神障碍患者实施下列治疗措施，应当向患者或者其监护人告知医疗风险、替代医疗方案等情况，并取得患者的书面同意；无法取得患者意见的，应当取得其监护人的书面同意，并经本医疗机构伦理委员会批准"
+  art43p1IntroModel.mapSingleExplicit "医疗机构对精神障碍患者实施下列治疗措施，应当向患者或者其监护人告知医疗风险、替代医疗方案等情况，并取得患者的书面同意；无法取得患者意见的，应当取得其监护人的书面同意，并经本医疗机构伦理委员会批准"
+  [.art43p1DutyIntro]
 
 @[norm_projection] def art43p1IntroProjection : LegalModel.EnumerationProjection art43p1IntroModel :=
   art43p1IntroMapping.statement .duty "医疗机构"
@@ -265,7 +266,7 @@ theorem consent_boundaries :
     [.art43p2EmergencyApproval]
 
 @[legal_model] def art43p2Mapping : LegalModel.EnumerationMapping art43p2Model :=
-  art43p2Model.mapSingle "实施前款第一项治疗措施，因情况紧急查找不到监护人的，应当取得本医疗机构负责人和伦理委员会批准"
+  art43p2Model.mapSingleExplicit "实施前款第一项治疗措施，因情况紧急查找不到监护人的，应当取得本医疗机构负责人和伦理委员会批准" [.art43p2EmergencyApproval]
 
 @[norm_projection] def art43p2Projection : LegalModel.EnumerationProjection art43p2Model :=
   art43p2Mapping.statement .duty "医疗机构"
@@ -282,7 +283,7 @@ theorem consent_boundaries :
     [.art43p3UnrelatedExperimentBan]
 
 @[legal_model] def art43p3Mapping : LegalModel.EnumerationMapping art43p3Model :=
-  art43p3Model.mapSingle "禁止对精神障碍患者实施与治疗其精神障碍无关的实验性临床医疗"
+  art43p3Model.mapSingleExplicit "禁止对精神障碍患者实施与治疗其精神障碍无关的实验性临床医疗" [.art43p3UnrelatedExperimentBan]
 
 @[norm_projection] def art43p3Projection : LegalModel.EnumerationProjection art43p3Model :=
   art43p3Mapping.statement .prohibition "任何组织和个人"

@@ -366,8 +366,9 @@ inductive PenaltyNormUnit where
     [.art77p1Intro]
 
 @[legal_model] def art77p1UnitMapping : EnumerationMapping art77p1UnitModel :=
-  art77p1UnitModel.mapSingle
+  art77p1UnitModel.mapSingleExplicit
     "违反本法规定，有下列情形之一的，由国务院核安全监督管理部门或者其他有关部门责令改正，给予警告；情节严重的，处二十万元以上一百万元以下的罚款；拒不改正的，责令停止建设或者停产整顿："
+    [.art77p1Intro]
 
 @[norm_projection] def art77p1UnitProjection : EnumerationProjection art77p1UnitModel :=
   art77p1UnitMapping.statement .penalty "国务院核安全监督管理部门或者其他有关部门"
@@ -404,8 +405,9 @@ inductive PenaltyNormUnit where
     [.art78p1]
 
 @[legal_model] def art78p1UnitMapping : EnumerationMapping art78p1UnitModel :=
-  art78p1UnitModel.mapSingle
+  art78p1UnitModel.mapSingleExplicit
     "违反本法规定，在规划限制区内建设可能威胁核设施安全的易燃、易爆、腐蚀性物品的生产、贮存设施或者人口密集场所的，由国务院核安全监督管理部门责令限期拆除，恢复原状，处十万元以上五十万元以下的罚款。"
+    [.art78p1]
 
 @[norm_projection] def art78p1UnitProjection : EnumerationProjection art78p1UnitModel :=
   art78p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -426,8 +428,9 @@ inductive PenaltyNormUnit where
     [.art79p1Intro]
 
 @[legal_model] def art79p1UnitMapping : EnumerationMapping art79p1UnitModel :=
-  art79p1UnitModel.mapSingle
+  art79p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位有下列情形之一的，由国务院核安全监督管理部门责令改正，处一百万元以上五百万元以下的罚款；拒不改正的，责令停止建设或者停产整顿；有违法所得的，没收违法所得；造成环境污染的，责令限期采取治理措施消除污染，逾期不采取措施的，指定有能力的单位代为履行，所需费用由污染者承担；对直接负责的主管人员和其他直接责任人员，处五万元以上二十万元以下的罚款："
+    [.art79p1Intro]
 
 @[norm_projection] def art79p1UnitProjection : EnumerationProjection art79p1UnitModel :=
   art79p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -465,8 +468,9 @@ inductive PenaltyNormUnit where
     [.art80p1Intro]
 
 @[legal_model] def art80p1UnitMapping : EnumerationMapping art80p1UnitModel :=
-  art80p1UnitModel.mapSingle
+  art80p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位有下列情形之一的，由国务院核安全监督管理部门责令改正，给予警告；情节严重的，处五十万元以上二百万元以下的罚款；造成环境污染的，责令限期采取治理措施消除污染，逾期不采取措施的，指定有能力的单位代为履行，所需费用由污染者承担："
+    [.art80p1Intro]
 
 @[norm_projection] def art80p1UnitProjection : EnumerationProjection art80p1UnitModel :=
   art80p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -481,7 +485,7 @@ inductive PenaltyNormUnit where
      "（一）未对核设施进行定期安全评价，或者不接受国务院核安全监督管理部门审查的；"⟩
     "第80条第（一）项列明未定期安全评价或不接受审查的情形。" "仅映射第80条第1款第（一）项官方子项。" [.art80p1Item1]
 @[legal_model] def art80p1Item1Mapping : EnumerationMapping art80p1Item1Model :=
-  art80p1Item1Model.mapSingle "（一）未对核设施进行定期安全评价，或者不接受国务院核安全监督管理部门审查的；"
+  art80p1Item1Model.mapSingleExplicit "（一）未对核设施进行定期安全评价，或者不接受国务院核安全监督管理部门审查的；" [.art80p1Item1]
 
 @[legal_model] def art80p1Item2Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
@@ -489,7 +493,7 @@ inductive PenaltyNormUnit where
      "（二）核设施终止运行后，未采取安全方式进行停闭管理，或者未确保退役所需的基本功能、技术人员和文件的；"⟩
     "第80条第（二）项列明终止运行后未安全停闭管理或未确保退役保障的情形。" "仅映射第80条第1款第（二）项官方子项。" [.art80p1Item2]
 @[legal_model] def art80p1Item2Mapping : EnumerationMapping art80p1Item2Model :=
-  art80p1Item2Model.mapSingle "（二）核设施终止运行后，未采取安全方式进行停闭管理，或者未确保退役所需的基本功能、技术人员和文件的；"
+  art80p1Item2Model.mapSingleExplicit "（二）核设施终止运行后，未采取安全方式进行停闭管理，或者未确保退役所需的基本功能、技术人员和文件的；" [.art80p1Item2]
 
 @[legal_model] def art80p1Item3Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
@@ -497,7 +501,7 @@ inductive PenaltyNormUnit where
      "（三）核设施退役时，未将构筑物、系统或者设备的放射性水平降低至满足标准的要求的；"⟩
     "第80条第（三）项列明退役时未将放射性水平降低至满足标准要求的情形。" "仅映射第80条第1款第（三）项官方子项。" [.art80p1Item3]
 @[legal_model] def art80p1Item3Mapping : EnumerationMapping art80p1Item3Model :=
-  art80p1Item3Model.mapSingle "（三）核设施退役时，未将构筑物、系统或者设备的放射性水平降低至满足标准的要求的；"
+  art80p1Item3Model.mapSingleExplicit "（三）核设施退役时，未将构筑物、系统或者设备的放射性水平降低至满足标准的要求的；" [.art80p1Item3]
 
 @[legal_model] def art80p1Item4Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
@@ -505,7 +509,8 @@ inductive PenaltyNormUnit where
      "（四）未将产生的放射性固体废物或者不能经净化排放的放射性废液转变为稳定的、标准化的固体废物，及时送交放射性废物处置单位处置的；"⟩
     "第80条第（四）项列明未按规定处理送交放射性固体废物或废液的情形。" "仅映射第80条第1款第（四）项官方子项。" [.art80p1Item4]
 @[legal_model] def art80p1Item4Mapping : EnumerationMapping art80p1Item4Model :=
-  art80p1Item4Model.mapSingle "（四）未将产生的放射性固体废物或者不能经净化排放的放射性废液转变为稳定的、标准化的固体废物，及时送交放射性废物处置单位处置的；"
+  art80p1Item4Model.mapSingleExplicit "（四）未将产生的放射性固体废物或者不能经净化排放的放射性废液转变为稳定的、标准化的固体废物，及时送交放射性废物处置单位处置的；"
+  [.art80p1Item4]
 
 @[legal_model] def art80p1Item5Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
@@ -513,7 +518,7 @@ inductive PenaltyNormUnit where
      "（五）未对产生的放射性废气进行处理，或者未达到国家放射性污染防治标准排放的。"⟩
     "第80条第（五）项列明未处理放射性废气或未达标排放的情形。" "仅映射第80条第1款第（五）项官方子项。" [.art80p1Item5]
 @[legal_model] def art80p1Item5Mapping : EnumerationMapping art80p1Item5Model :=
-  art80p1Item5Model.mapSingle "（五）未对产生的放射性废气进行处理，或者未达到国家放射性污染防治标准排放的。"
+  art80p1Item5Model.mapSingleExplicit "（五）未对产生的放射性废气进行处理，或者未达到国家放射性污染防治标准排放的。" [.art80p1Item5]
 
 /-! #### 第 81–85 条 -/
 
@@ -524,8 +529,9 @@ inductive PenaltyNormUnit where
     [.art81p1]
 
 @[legal_model] def art81p1UnitMapping : EnumerationMapping art81p1UnitModel :=
-  art81p1UnitModel.mapSingle
+  art81p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位未对核设施周围环境中所含的放射性核素的种类、浓度或者核设施流出物中的放射性核素总量实施监测，或者未按照规定报告监测结果的，由国务院环境保护主管部门或者所在地省、自治区、直辖市人民政府环境保护主管部门责令改正，处十万元以上五十万元以下的罚款。"
+    [.art81p1]
 
 @[norm_projection] def art81p1UnitProjection : EnumerationProjection art81p1UnitModel :=
   art81p1UnitMapping.statement .penalty "国务院环境保护主管部门或者所在地省、自治区、直辖市人民政府环境保护主管部门"
@@ -541,8 +547,9 @@ inductive PenaltyNormUnit where
     [.art82p1]
 
 @[legal_model] def art82p1UnitMapping : EnumerationMapping art82p1UnitModel :=
-  art82p1UnitModel.mapSingle
+  art82p1UnitModel.mapSingleExplicit
     "违反本法规定，受委托的技术支持单位出具虚假技术评价结论的，由国务院核安全监督管理部门处二十万元以上一百万元以下的罚款；有违法所得的，没收违法所得；对直接负责的主管人员和其他直接责任人员处十万元以上二十万元以下的罚款。"
+    [.art82p1]
 
 @[norm_projection] def art82p1UnitProjection : EnumerationProjection art82p1UnitModel :=
   art82p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -560,8 +567,9 @@ inductive PenaltyNormUnit where
     [.art83p1Intro]
 
 @[legal_model] def art83p1UnitMapping : EnumerationMapping art83p1UnitModel :=
-  art83p1UnitModel.mapSingle
+  art83p1UnitModel.mapSingleExplicit
     "违反本法规定，有下列情形之一的，由国务院核安全监督管理部门责令改正，处五十万元以上一百万元以下的罚款；有违法所得的，没收违法所得；对直接负责的主管人员和其他直接责任人员处二万元以上十万元以下的罚款："
+    [.art83p1Intro]
 
 @[norm_projection] def art83p1UnitProjection : EnumerationProjection art83p1UnitModel :=
   art83p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -575,7 +583,7 @@ inductive PenaltyNormUnit where
      "（一）未经许可，为核设施提供核安全设备设计、制造、安装或者无损检验服务的；"⟩
     "第83条第（一）项列明未经许可提供核安全设备服务的情形。" "仅映射第83条第1款第（一）项官方子项。" [.art83p1Item1]
 @[legal_model] def art83p1Item1Mapping : EnumerationMapping art83p1Item1Model :=
-  art83p1Item1Model.mapSingle "（一）未经许可，为核设施提供核安全设备设计、制造、安装或者无损检验服务的；"
+  art83p1Item1Model.mapSingleExplicit "（一）未经许可，为核设施提供核安全设备设计、制造、安装或者无损检验服务的；" [.art83p1Item1]
 
 @[legal_model] def art83p1Item2Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
@@ -583,7 +591,7 @@ inductive PenaltyNormUnit where
      "（二）未经注册，境外机构为境内核设施提供核安全设备设计、制造、安装或者无损检验服务的。"⟩
     "第83条第（二）项列明境外机构未经注册提供核安全设备服务的情形。" "仅映射第83条第1款第（二）项官方子项。" [.art83p1Item2]
 @[legal_model] def art83p1Item2Mapping : EnumerationMapping art83p1Item2Model :=
-  art83p1Item2Model.mapSingle "（二）未经注册，境外机构为境内核设施提供核安全设备设计、制造、安装或者无损检验服务的。"
+  art83p1Item2Model.mapSingleExplicit "（二）未经注册，境外机构为境内核设施提供核安全设备设计、制造、安装或者无损检验服务的。" [.art83p1Item2]
 
 @[legal_model] def art84p1UnitModel : LegalModel (List PenaltyNormUnit) :=
   art84p1.literalModel
@@ -592,8 +600,9 @@ inductive PenaltyNormUnit where
     [.art84p1]
 
 @[legal_model] def art84p1UnitMapping : EnumerationMapping art84p1UnitModel :=
-  art84p1UnitModel.mapSingle
+  art84p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位或者核安全设备制造、安装、无损检验单位聘用未取得相应资格证书的人员从事与核设施安全专业技术有关的工作的，由国务院核安全监督管理部门责令改正，处十万元以上五十万元以下的罚款；拒不改正的，暂扣或者吊销许可证，对直接负责的主管人员和其他直接责任人员处二万元以上十万元以下的罚款。"
+    [.art84p1]
 
 @[norm_projection] def art84p1UnitProjection : EnumerationProjection art84p1UnitModel :=
   art84p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -609,8 +618,9 @@ inductive PenaltyNormUnit where
     [.art85p1]
 
 @[legal_model] def art85p1UnitMapping : EnumerationMapping art85p1UnitModel :=
-  art85p1UnitModel.mapSingle
+  art85p1UnitModel.mapSingleExplicit
     "违反本法规定，未经许可持有核材料的，由国务院核工业主管部门没收非法持有的核材料，并处十万元以上五十万元以下的罚款；有违法所得的，没收违法所得。"
+    [.art85p1]
 
 @[norm_projection] def art85p1UnitProjection : EnumerationProjection art85p1UnitModel :=
   art85p1UnitMapping.statement .penalty "国务院核工业主管部门"
@@ -629,8 +639,9 @@ inductive PenaltyNormUnit where
     [.art86p1Intro]
 
 @[legal_model] def art86p1UnitMapping : EnumerationMapping art86p1UnitModel :=
-  art86p1UnitModel.mapSingle
+  art86p1UnitModel.mapSingleExplicit
     "违反本法规定，有下列情形之一的，由国务院核安全监督管理部门责令改正，处十万元以上五十万元以下的罚款；情节严重的，处五十万元以上二百万元以下的罚款；造成环境污染的，责令限期采取治理措施消除污染，逾期不采取措施的，指定有能力的单位代为履行，所需费用由污染者承担："
+    [.art86p1Intro]
 
 @[norm_projection] def art86p1UnitProjection : EnumerationProjection art86p1UnitModel :=
   art86p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -646,7 +657,7 @@ inductive PenaltyNormUnit where
     [.art86p1PolluterCost]
 
 @[legal_model] def art86p1PolluterCostMapping : EnumerationMapping art86p1PolluterCostModel :=
-  art86p1PolluterCostModel.mapSingle "所需费用由污染者承担"
+  art86p1PolluterCostModel.mapSingleExplicit "所需费用由污染者承担" [.art86p1PolluterCost]
 
 @[norm_projection] def art86p1PolluterCostProjection : EnumerationProjection art86p1PolluterCostModel :=
   art86p1PolluterCostMapping.statement .penalty "污染者"
@@ -684,8 +695,9 @@ inductive PenaltyNormUnit where
     [.art87p1Intro]
 
 @[legal_model] def art87p1UnitMapping : EnumerationMapping art87p1UnitModel :=
-  art87p1UnitModel.mapSingle
+  art87p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位有下列情形之一的，由国务院核安全监督管理部门责令改正，处十万元以上五十万元以下的罚款；对直接负责的主管人员和其他直接责任人员，处二万元以上五万元以下的罚款："
+    [.art87p1Intro]
 
 @[norm_projection] def art87p1UnitProjection : EnumerationProjection art87p1UnitModel :=
   art87p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -698,21 +710,21 @@ inductive PenaltyNormUnit where
     ⟨⟨.registered "cn_04_066", "2017-09-01", 87, "1.1"⟩, "（一）未按照规定制定场内核事故应急预案的；"⟩
     "第87条第（一）项列明未按规定制定场内核事故应急预案的情形。" "仅映射第87条第1款第（一）项官方子项。" [.art87p1Item1]
 @[legal_model] def art87p1Item1Mapping : EnumerationMapping art87p1Item1Model :=
-  art87p1Item1Model.mapSingle "（一）未按照规定制定场内核事故应急预案的；"
+  art87p1Item1Model.mapSingleExplicit "（一）未按照规定制定场内核事故应急预案的；" [.art87p1Item1]
 
 @[legal_model] def art87p1Item2Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
     ⟨⟨.registered "cn_04_066", "2017-09-01", 87, "1.2"⟩, "（二）未按照应急预案配备应急设备，未开展应急工作人员培训或者演练的；"⟩
     "第87条第（二）项列明未配备应急设备或未开展培训演练的情形。" "仅映射第87条第1款第（二）项官方子项。" [.art87p1Item2]
 @[legal_model] def art87p1Item2Mapping : EnumerationMapping art87p1Item2Model :=
-  art87p1Item2Model.mapSingle "（二）未按照应急预案配备应急设备，未开展应急工作人员培训或者演练的；"
+  art87p1Item2Model.mapSingleExplicit "（二）未按照应急预案配备应急设备，未开展应急工作人员培训或者演练的；" [.art87p1Item2]
 
 @[legal_model] def art87p1Item3Model : LegalModel (List PenaltyNormUnit) :=
   LegalModel.literal
     ⟨⟨.registered "cn_04_066", "2017-09-01", 87, "1.3"⟩, "（三）未按照核事故应急救援工作的要求，实施应急响应支援的。"⟩
     "第87条第（三）项列明未按要求实施应急响应支援的情形。" "仅映射第87条第1款第（三）项官方子项。" [.art87p1Item3]
 @[legal_model] def art87p1Item3Mapping : EnumerationMapping art87p1Item3Model :=
-  art87p1Item3Model.mapSingle "（三）未按照核事故应急救援工作的要求，实施应急响应支援的。"
+  art87p1Item3Model.mapSingleExplicit "（三）未按照核事故应急救援工作的要求，实施应急响应支援的。" [.art87p1Item3]
 
 @[legal_model] def art88p1UnitModel : LegalModel (List PenaltyNormUnit) :=
   art88p1.literalModel
@@ -721,8 +733,9 @@ inductive PenaltyNormUnit where
     [.art88p1]
 
 @[legal_model] def art88p1UnitMapping : EnumerationMapping art88p1UnitModel :=
-  art88p1UnitModel.mapSingle
+  art88p1UnitModel.mapSingleExplicit
     "违反本法规定，核设施营运单位未按照规定公开相关信息的，由国务院核安全监督管理部门责令改正；拒不改正的，处十万元以上五十万元以下的罚款。"
+    [.art88p1]
 
 @[norm_projection] def art88p1UnitProjection : EnumerationProjection art88p1UnitModel :=
   art88p1UnitMapping.statement .penalty "国务院核安全监督管理部门"
@@ -739,8 +752,9 @@ inductive PenaltyNormUnit where
     [.art89p1Admin]
 
 @[legal_model] def art89p1AdminMapping : EnumerationMapping art89p1AdminModel :=
-  art89p1AdminModel.mapSingle
+  art89p1AdminModel.mapSingleExplicit
     "违反本法规定，对国务院核安全监督管理部门或者其他有关部门依法进行的监督检查，从事核安全活动的单位拒绝、阻挠的，由国务院核安全监督管理部门或者其他有关部门责令改正，可以处十万元以上五十万元以下的罚款；拒不改正的，暂扣或者吊销其许可证；"
+    [.art89p1Admin]
 
 @[norm_projection] def art89p1AdminProjection : EnumerationProjection art89p1AdminModel :=
   art89p1AdminMapping.statement .penalty "国务院核安全监督管理部门或者其他有关部门"
@@ -758,7 +772,7 @@ inductive PenaltyNormUnit where
     [.art89p1Security]
 
 @[legal_model] def art89p1SecurityMapping : EnumerationMapping art89p1SecurityModel :=
-  art89p1SecurityModel.mapSingle "构成违反治安管理行为的，由公安机关依法给予治安管理处罚。"
+  art89p1SecurityModel.mapSingleExplicit "构成违反治安管理行为的，由公安机关依法给予治安管理处罚。" [.art89p1Security]
 
 @[norm_projection] def art89p1SecurityProjection : EnumerationProjection art89p1SecurityModel :=
   art89p1SecurityMapping.statement .penalty "公安机关"

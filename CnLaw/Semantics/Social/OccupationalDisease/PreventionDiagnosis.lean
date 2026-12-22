@@ -1615,8 +1615,9 @@ theorem all_source_article_positions_match :
     [.art5p1EmployerSystemLiability]
 
 @[legal_model] def art5p1NormMap : LegalModel.EnumerationMapping art5p1Norm :=
-  art5p1Norm.mapSingle
+  art5p1Norm.mapSingleExplicit
     "用人单位应当建立、健全职业病防治责任制，加强对职业病防治的管理，提高职业病防治水平，对本单位产生的职业病危害承担责任。"
+    [.art5p1EmployerSystemLiability]
 
 @[norm_projection] def art5p1NormProjection : LegalModel.EnumerationProjection art5p1Norm :=
   art5p1NormMap.statement .duty "用人单位"
@@ -1629,7 +1630,7 @@ theorem all_source_article_positions_match :
     [.art6p1PrincipalOverallDuty]
 
 @[legal_model] def art6p1NormMap : LegalModel.EnumerationMapping art6p1Norm :=
-  art6p1Norm.mapSingle "用人单位的主要负责人对本单位的职业病防治工作全面负责。"
+  art6p1Norm.mapSingleExplicit "用人单位的主要负责人对本单位的职业病防治工作全面负责。" [.art6p1PrincipalOverallDuty]
 
 @[norm_projection] def art6p1NormProjection : LegalModel.EnumerationProjection art6p1Norm :=
   art6p1NormMap.statement .duty "用人单位的主要负责人"
@@ -1644,8 +1645,9 @@ theorem all_source_article_positions_match :
     [.art17p1FeasibilityPreEvaluation]
 
 @[legal_model] def art17p1NormMap : LegalModel.EnumerationMapping art17p1Norm :=
-  art17p1Norm.mapSingle
+  art17p1Norm.mapSingleExplicit
     "新建、扩建、改建建设项目和技术改造、技术引进项目（以下统称建设项目）可能产生职业病危害的，建设单位在可行性论证阶段应当进行职业病危害预评价。"
+    [.art17p1FeasibilityPreEvaluation]
 
 @[norm_projection] def art17p1NormProjection : LegalModel.EnumerationProjection art17p1Norm :=
   art17p1NormMap.statement .duty "建设单位"
@@ -1663,8 +1665,9 @@ theorem all_source_article_positions_match :
     [.art17p2RadioactiveReportSubmission]
 
 @[legal_model] def art17p2SubmitNormMap : LegalModel.EnumerationMapping art17p2SubmitNorm :=
-  art17p2SubmitNorm.mapSingle
+  art17p2SubmitNorm.mapSingleExplicit
     "医疗机构建设项目可能产生放射性职业病危害的，建设单位应当向卫生行政部门提交放射性职业病危害预评价报告。"
+    [.art17p2RadioactiveReportSubmission]
 
 @[norm_projection] def art17p2SubmitNormProjection :
     LegalModel.EnumerationProjection art17p2SubmitNorm :=
@@ -1681,8 +1684,9 @@ theorem all_source_article_positions_match :
     [.art17p2HealthDept30dReview]
 
 @[legal_model] def art17p2ReviewNormMap : LegalModel.EnumerationMapping art17p2ReviewNorm :=
-  art17p2ReviewNorm.mapSingle
+  art17p2ReviewNorm.mapSingleExplicit
     "卫生行政部门应当自收到预评价报告之日起三十日内，作出审核决定并书面通知建设单位。"
+    [.art17p2HealthDept30dReview]
 
 @[norm_projection] def art17p2ReviewNormProjection :
     LegalModel.EnumerationProjection art17p2ReviewNorm :=
@@ -1701,8 +1705,9 @@ theorem all_source_article_positions_match :
     [.art17p2NoStartWithoutApproval]
 
 @[legal_model] def art17p2ProhibitNormMap : LegalModel.EnumerationMapping art17p2ProhibitNorm :=
-  art17p2ProhibitNorm.mapSingle
+  art17p2ProhibitNorm.mapSingleExplicit
     "未提交预评价报告或者预评价报告未经卫生行政部门审核同意的，不得开工建设。"
+    [.art17p2NoStartWithoutApproval]
 
 @[norm_projection] def art17p2ProhibitNormProjection :
     LegalModel.EnumerationProjection art17p2ProhibitNorm :=
@@ -1718,8 +1723,9 @@ theorem all_source_article_positions_match :
     [.art17p3ReportRequiredContents]
 
 @[legal_model] def art17p3NormMap : LegalModel.EnumerationMapping art17p3Norm :=
-  art17p3Norm.mapSingle
+  art17p3Norm.mapSingleExplicit
     "职业病危害预评价报告应当对建设项目可能产生的职业病危害因素及其对工作场所和劳动者健康的影响作出评价，确定危害类别和职业病防护措施。"
+    [.art17p3ReportRequiredContents]
 
 @[norm_projection] def art17p3NormProjection : LegalModel.EnumerationProjection art17p3Norm :=
   art17p3NormMap.statement .duty "职业病危害预评价报告"
@@ -1733,7 +1739,7 @@ theorem all_source_article_positions_match :
     [.art17p4ClassificationRulesPower]
 
 @[legal_model] def art17p4NormMap : LegalModel.EnumerationMapping art17p4Norm :=
-  art17p4Norm.mapSingle "建设项目职业病危害分类管理办法由国务院卫生行政部门制定。"
+  art17p4Norm.mapSingleExplicit "建设项目职业病危害分类管理办法由国务院卫生行政部门制定。" [.art17p4ClassificationRulesPower]
 
 @[norm_projection] def art17p4NormProjection : LegalModel.EnumerationProjection art17p4Norm :=
   art17p4NormMap.statement .authority "国务院卫生行政部门"
@@ -1750,8 +1756,9 @@ theorem all_source_article_positions_match :
     [.art26p1DailyMonitoringSystem]
 
 @[legal_model] def art26p1NormMap : LegalModel.EnumerationMapping art26p1Norm :=
-  art26p1Norm.mapSingle
+  art26p1Norm.mapSingleExplicit
     "用人单位应当实施由专人负责的职业病危害因素日常监测，并确保监测系统处于正常运行状态。"
+    [.art26p1DailyMonitoringSystem]
 
 @[norm_projection] def art26p1NormProjection : LegalModel.EnumerationProjection art26p1Norm :=
   art26p1NormMap.statement .duty "用人单位"
@@ -1764,8 +1771,9 @@ theorem all_source_article_positions_match :
     [.art26p2PeriodicEvalArchiveReportPublish]
 
 @[legal_model] def art26p2NormMap : LegalModel.EnumerationMapping art26p2Norm :=
-  art26p2Norm.mapSingle
+  art26p2Norm.mapSingleExplicit
     "用人单位应当按照国务院卫生行政部门的规定，定期对工作场所进行职业病危害因素检测、评价。检测、评价结果存入用人单位职业卫生档案，定期向所在地卫生行政部门报告并向劳动者公布。"
+    [.art26p2PeriodicEvalArchiveReportPublish]
 
 @[norm_projection] def art26p2NormProjection : LegalModel.EnumerationProjection art26p2Norm :=
   art26p2NormMap.statement .duty "用人单位"
@@ -1783,8 +1791,9 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art26p3AccreditedScopeNormMap :
     LegalModel.EnumerationMapping art26p3AccreditedScopeNorm :=
-  art26p3AccreditedScopeNorm.mapSingle
+  art26p3AccreditedScopeNorm.mapSingleExplicit
     "职业病危害因素检测、评价由依法设立的取得国务院卫生行政部门或者设区的市级以上地方人民政府卫生行政部门按照职责分工给予资质认可的职业卫生技术服务机构进行。"
+    [.art26p3AccreditedInstitutionsScope]
 
 @[legal_model] def art26p3ObjectiveNorm : LegalModel (List PreventionNormClause) :=
   LegalModel.literal ⟨⟨.registered "cn_06_015", "2018-12-29", 26, "3"⟩,
@@ -1794,7 +1803,7 @@ theorem all_source_article_positions_match :
     [.art26p3ObjectiveTrueEval]
 
 @[legal_model] def art26p3ObjectiveNormMap : LegalModel.EnumerationMapping art26p3ObjectiveNorm :=
-  art26p3ObjectiveNorm.mapSingle "职业卫生技术服务机构所作检测、评价应当客观、真实。"
+  art26p3ObjectiveNorm.mapSingleExplicit "职业卫生技术服务机构所作检测、评价应当客观、真实。" [.art26p3ObjectiveTrueEval]
 
 @[norm_projection] def art26p3ObjectiveNormProjection :
     LegalModel.EnumerationProjection art26p3ObjectiveNorm :=
@@ -1810,8 +1819,9 @@ theorem all_source_article_positions_match :
     [.art26p4ImmediateTreatment]
 
 @[legal_model] def art26p4TreatNormMap : LegalModel.EnumerationMapping art26p4TreatNorm :=
-  art26p4TreatNorm.mapSingle
+  art26p4TreatNorm.mapSingleExplicit
     "发现工作场所职业病危害因素不符合国家职业卫生标准和卫生要求时，用人单位应当立即采取相应治理措施"
+    [.art26p4ImmediateTreatment]
 
 @[norm_projection] def art26p4TreatNormProjection :
     LegalModel.EnumerationProjection art26p4TreatNorm :=
@@ -1829,8 +1839,9 @@ theorem all_source_article_positions_match :
     [.art26p4StopHazardousWork]
 
 @[legal_model] def art26p4StopNormMap : LegalModel.EnumerationMapping art26p4StopNorm :=
-  art26p4StopNorm.mapSingle
+  art26p4StopNorm.mapSingleExplicit
     "仍然达不到国家职业卫生标准和卫生要求的，必须停止存在职业病危害因素的作业"
+    [.art26p4StopHazardousWork]
 
 @[norm_projection] def art26p4StopNormProjection :
     LegalModel.EnumerationProjection art26p4StopNorm :=
@@ -1847,8 +1858,9 @@ theorem all_source_article_positions_match :
     [.art26p4ResumeAfterCompliance]
 
 @[legal_model] def art26p4ResumeNormMap : LegalModel.EnumerationMapping art26p4ResumeNorm :=
-  art26p4ResumeNorm.mapSingle
+  art26p4ResumeNorm.mapSingleExplicit
     "职业病危害因素经治理后，符合国家职业卫生标准和卫生要求的，方可重新作业。"
+    [.art26p4ResumeAfterCompliance]
 
 @[norm_projection] def art26p4ResumeNormProjection :
     LegalModel.EnumerationProjection art26p4ResumeNorm :=
@@ -1866,8 +1878,9 @@ theorem all_source_article_positions_match :
     [.art33p1ContractDisclosureWritten]
 
 @[legal_model] def art33p1DiscloseNormMap : LegalModel.EnumerationMapping art33p1DiscloseNorm :=
-  art33p1DiscloseNorm.mapSingle
+  art33p1DiscloseNorm.mapSingleExplicit
     "用人单位与劳动者订立劳动合同（含聘用合同，下同）时，应当将工作过程中可能产生的职业病危害及其后果、职业病防护措施和待遇等如实告知劳动者，并在劳动合同中写明，不得隐瞒或者欺骗。"
+    [.art33p1ContractDisclosureWritten]
 
 @[norm_projection] def art33p1DiscloseNormProjection :
     LegalModel.EnumerationProjection art33p1DiscloseNorm :=
@@ -1885,7 +1898,7 @@ theorem all_source_article_positions_match :
     [.art33p1NoConcealmentDeception]
 
 @[legal_model] def art33p1NoDeceiveNormMap : LegalModel.EnumerationMapping art33p1NoDeceiveNorm :=
-  art33p1NoDeceiveNorm.mapSingle "不得隐瞒或者欺骗。"
+  art33p1NoDeceiveNorm.mapSingleExplicit "不得隐瞒或者欺骗。" [.art33p1NoConcealmentDeception]
 
 @[norm_projection] def art33p1NoDeceiveNormProjection :
     LegalModel.EnumerationProjection art33p1NoDeceiveNorm :=
@@ -1899,8 +1912,9 @@ theorem all_source_article_positions_match :
     [.art33p2JobChangeDisclosure]
 
 @[legal_model] def art33p2NormMap : LegalModel.EnumerationMapping art33p2Norm :=
-  art33p2Norm.mapSingle
+  art33p2Norm.mapSingleExplicit
     "劳动者在已订立劳动合同期间因工作岗位或者工作内容变更，从事与所订立劳动合同中未告知的存在职业病危害的作业时，用人单位应当依照前款规定，向劳动者履行如实告知的义务，并协商变更原劳动合同相关条款。"
+    [.art33p2JobChangeDisclosure]
 
 @[norm_projection] def art33p2NormProjection : LegalModel.EnumerationProjection art33p2Norm :=
   art33p2NormMap.statement .duty "用人单位"
@@ -1917,8 +1931,9 @@ theorem all_source_article_positions_match :
     [.art33p3WorkerRefusalRight]
 
 @[legal_model] def art33p3RefuseNormMap : LegalModel.EnumerationMapping art33p3RefuseNorm :=
-  art33p3RefuseNorm.mapSingle
+  art33p3RefuseNorm.mapSingleExplicit
     "用人单位违反前两款规定的，劳动者有权拒绝从事存在职业病危害的作业"
+    [.art33p3WorkerRefusalRight]
 
 @[norm_projection] def art33p3RefuseNormProjection :
     LegalModel.EnumerationProjection art33p3RefuseNorm :=
@@ -1935,7 +1950,7 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art33p3NoTerminateNormMap :
     LegalModel.EnumerationMapping art33p3NoTerminateNorm :=
-  art33p3NoTerminateNorm.mapSingle "用人单位不得因此解除与劳动者所订立的劳动合同。"
+  art33p3NoTerminateNorm.mapSingleExplicit "用人单位不得因此解除与劳动者所订立的劳动合同。" [.art33p3NoTerminationForRefusal]
 
 @[norm_projection] def art33p3NoTerminateNormProjection :
     LegalModel.EnumerationProjection art33p3NoTerminateNorm :=
@@ -1954,8 +1969,9 @@ theorem all_source_article_positions_match :
     [.art37p1EmployerEmergencyAndReport]
 
 @[legal_model] def art37p1EmployerNormMap : LegalModel.EnumerationMapping art37p1EmployerNorm :=
-  art37p1EmployerNorm.mapSingle
+  art37p1EmployerNorm.mapSingleExplicit
     "发生或者可能发生急性职业病危害事故时，用人单位应当立即采取应急救援和控制措施，并及时报告所在地卫生行政部门和有关部门。"
+    [.art37p1EmployerEmergencyAndReport]
 
 @[norm_projection] def art37p1EmployerNormProjection :
     LegalModel.EnumerationProjection art37p1EmployerNorm :=
@@ -1974,7 +1990,7 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art37p1InvestigateNormMap :
     LegalModel.EnumerationMapping art37p1InvestigateNorm :=
-  art37p1InvestigateNorm.mapSingle "卫生行政部门接到报告后，应当及时会同有关部门组织调查处理；"
+  art37p1InvestigateNorm.mapSingleExplicit "卫生行政部门接到报告后，应当及时会同有关部门组织调查处理；" [.art37p1HealthDeptInvestigate]
 
 @[norm_projection] def art37p1InvestigateNormProjection :
     LegalModel.EnumerationProjection art37p1InvestigateNorm :=
@@ -1992,7 +2008,7 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art37p1TempControlNormMap :
     LegalModel.EnumerationMapping art37p1TempControlNorm :=
-  art37p1TempControlNorm.mapSingle "必要时，可以采取临时控制措施。"
+  art37p1TempControlNorm.mapSingleExplicit "必要时，可以采取临时控制措施。" [.art37p1HealthDeptTempControl]
 
 @[norm_projection] def art37p1TempControlNormProjection :
     LegalModel.EnumerationProjection art37p1TempControlNorm :=
@@ -2008,7 +2024,7 @@ theorem all_source_article_positions_match :
     [.art37p1HealthDeptMedicalRescue]
 
 @[legal_model] def art37p1RescueNormMap : LegalModel.EnumerationMapping art37p1RescueNorm :=
-  art37p1RescueNorm.mapSingle "卫生行政部门应当组织做好医疗救治工作。"
+  art37p1RescueNorm.mapSingleExplicit "卫生行政部门应当组织做好医疗救治工作。" [.art37p1HealthDeptMedicalRescue]
 
 @[norm_projection] def art37p1RescueNormProjection :
     LegalModel.EnumerationProjection art37p1RescueNorm :=
@@ -2022,8 +2038,9 @@ theorem all_source_article_positions_match :
     [.art37p2AcuteWorkerCareAndCost]
 
 @[legal_model] def art37p2NormMap : LegalModel.EnumerationMapping art37p2Norm :=
-  art37p2Norm.mapSingle
+  art37p2Norm.mapSingleExplicit
     "对遭受或者可能遭受急性职业病危害的劳动者，用人单位应当及时组织救治、进行健康检查和医学观察，所需费用由用人单位承担。"
+    [.art37p2AcuteWorkerCareAndCost]
 
 @[norm_projection] def art37p2NormProjection : LegalModel.EnumerationProjection art37p2Norm :=
   art37p2NormMap.statement .duty "用人单位"
@@ -2044,8 +2061,9 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art43p1InstitutionNormMap :
     LegalModel.EnumerationMapping art43p1InstitutionNorm :=
-  art43p1InstitutionNorm.mapSingle
+  art43p1InstitutionNorm.mapSingleExplicit
     "职业病诊断应当由取得《医疗机构执业许可证》的医疗卫生机构承担。"
+    [.art43p1LicensedInstitutionDiagnosis]
 
 @[norm_projection] def art43p1InstitutionNormProjection :
     LegalModel.EnumerationProjection art43p1InstitutionNorm :=
@@ -2064,7 +2082,7 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art43p1HealthDeptNormMap :
     LegalModel.EnumerationMapping art43p1HealthDeptNorm :=
-  art43p1HealthDeptNorm.mapSingle "卫生行政部门应当加强对职业病诊断工作的规范管理，"
+  art43p1HealthDeptNorm.mapSingleExplicit "卫生行政部门应当加强对职业病诊断工作的规范管理，" [.art43p1HealthDeptManage]
 
 @[norm_projection] def art43p1HealthDeptNormProjection :
     LegalModel.EnumerationProjection art43p1HealthDeptNorm :=
@@ -2080,7 +2098,7 @@ theorem all_source_article_positions_match :
 
 @[legal_model] def art43p1RulesPowerNormMap :
     LegalModel.EnumerationMapping art43p1RulesPowerNorm :=
-  art43p1RulesPowerNorm.mapSingle "具体管理办法由国务院卫生行政部门制定。"
+  art43p1RulesPowerNorm.mapSingleExplicit "具体管理办法由国务院卫生行政部门制定。" [.art43p1StateCouncilRulesPower]
 
 @[norm_projection] def art43p1RulesPowerNormProjection :
     LegalModel.EnumerationProjection art43p1RulesPowerNorm :=
@@ -2097,7 +2115,7 @@ theorem all_source_article_positions_match :
     [.art43p2ConditionsIntro]
 
 @[legal_model] def art43p2IntroNormMap : LegalModel.EnumerationMapping art43p2IntroNorm :=
-  art43p2IntroNorm.mapSingle "承担职业病诊断的医疗卫生机构还应当具备下列条件："
+  art43p2IntroNorm.mapSingleExplicit "承担职业病诊断的医疗卫生机构还应当具备下列条件：" [.art43p2ConditionsIntro]
 
 @[norm_projection] def art43p2IntroNormProjection :
     LegalModel.EnumerationProjection art43p2IntroNorm :=
@@ -2125,7 +2143,7 @@ theorem all_source_article_positions_match :
     [.art43p3NoRefusalOfDiagnosis]
 
 @[legal_model] def art43p3NormMap : LegalModel.EnumerationMapping art43p3Norm :=
-  art43p3Norm.mapSingle "承担职业病诊断的医疗卫生机构不得拒绝劳动者进行职业病诊断的要求。"
+  art43p3Norm.mapSingleExplicit "承担职业病诊断的医疗卫生机构不得拒绝劳动者进行职业病诊断的要求。" [.art43p3NoRefusalOfDiagnosis]
 
 @[norm_projection] def art43p3NormProjection : LegalModel.EnumerationProjection art43p3Norm :=
   art43p3NormMap.statement .prohibition "承担职业病诊断的医疗卫生机构"
@@ -2140,7 +2158,7 @@ theorem all_source_article_positions_match :
     [.art56p1GuaranteeStatutoryBenefits]
 
 @[legal_model] def art56p1NormMap : LegalModel.EnumerationMapping art56p1Norm :=
-  art56p1Norm.mapSingle "用人单位应当保障职业病病人依法享受国家规定的职业病待遇。"
+  art56p1Norm.mapSingleExplicit "用人单位应当保障职业病病人依法享受国家规定的职业病待遇。" [.art56p1GuaranteeStatutoryBenefits]
 
 @[norm_projection] def art56p1NormProjection : LegalModel.EnumerationProjection art56p1Norm :=
   art56p1NormMap.statement .duty "用人单位"
@@ -2153,8 +2171,9 @@ theorem all_source_article_positions_match :
     [.art56p2ArrangeTreatmentRehabCheck]
 
 @[legal_model] def art56p2NormMap : LegalModel.EnumerationMapping art56p2Norm :=
-  art56p2Norm.mapSingle
+  art56p2Norm.mapSingleExplicit
     "用人单位应当按照国家有关规定，安排职业病病人进行治疗、康复和定期检查。"
+    [.art56p2ArrangeTreatmentRehabCheck]
 
 @[norm_projection] def art56p2NormProjection : LegalModel.EnumerationProjection art56p2Norm :=
   art56p2NormMap.statement .duty "用人单位"
@@ -2167,8 +2186,9 @@ theorem all_source_article_positions_match :
     [.art56p3TransferUnfitPatient]
 
 @[legal_model] def art56p3NormMap : LegalModel.EnumerationMapping art56p3Norm :=
-  art56p3Norm.mapSingle
+  art56p3Norm.mapSingleExplicit
     "用人单位对不适宜继续从事原工作的职业病病人，应当调离原岗位，并妥善安置。"
+    [.art56p3TransferUnfitPatient]
 
 @[norm_projection] def art56p3NormProjection : LegalModel.EnumerationProjection art56p3Norm :=
   art56p3NormMap.statement .duty "用人单位"
@@ -2183,7 +2203,7 @@ theorem all_source_article_positions_match :
     [.art56p4GrantPostAllowance]
 
 @[legal_model] def art56p4NormMap : LegalModel.EnumerationMapping art56p4Norm :=
-  art56p4Norm.mapSingle "用人单位对从事接触职业病危害的作业的劳动者，应当给予适当岗位津贴。"
+  art56p4Norm.mapSingleExplicit "用人单位对从事接触职业病危害的作业的劳动者，应当给予适当岗位津贴。" [.art56p4GrantPostAllowance]
 
 @[norm_projection] def art56p4NormProjection : LegalModel.EnumerationProjection art56p4Norm :=
   art56p4NormMap.statement .duty "用人单位"
@@ -2200,8 +2220,9 @@ theorem all_source_article_positions_match :
     [.art58p1CivilCompensationClaim]
 
 @[legal_model] def art58p1NormMap : LegalModel.EnumerationMapping art58p1Norm :=
-  art58p1Norm.mapSingle
+  art58p1Norm.mapSingleExplicit
     "职业病病人除依法享有工伤保险外，依照有关民事法律，尚有获得赔偿的权利的，有权向用人单位提出赔偿要求。"
+    [.art58p1CivilCompensationClaim]
 
 @[norm_projection] def art58p1NormProjection : LegalModel.EnumerationProjection art58p1Norm :=
   art58p1NormMap.statement .right "职业病病人"
@@ -2216,8 +2237,9 @@ theorem all_source_article_positions_match :
     [.art59p1UninsuredEmployerSecurity]
 
 @[legal_model] def art59p1NormMap : LegalModel.EnumerationMapping art59p1Norm :=
-  art59p1Norm.mapSingle
+  art59p1Norm.mapSingleExplicit
     "劳动者被诊断患有职业病，但用人单位没有依法参加工伤保险的，其医疗和生活保障由该用人单位承担。"
+    [.art59p1UninsuredEmployerSecurity]
 
 @[norm_projection] def art59p1NormProjection : LegalModel.EnumerationProjection art59p1Norm :=
   art59p1NormMap.statement .duty "用人单位"
@@ -2233,7 +2255,7 @@ theorem all_source_article_positions_match :
     [.art60p1BenefitsUnchangedOnJobChange]
 
 @[legal_model] def art60p1NormMap : LegalModel.EnumerationMapping art60p1Norm :=
-  art60p1Norm.mapSingle "职业病病人变动工作单位，其依法享有的待遇不变。"
+  art60p1Norm.mapSingleExplicit "职业病病人变动工作单位，其依法享有的待遇不变。" [.art60p1BenefitsUnchangedOnJobChange]
 
 @[norm_projection] def art60p1NormProjection : LegalModel.EnumerationProjection art60p1Norm :=
   art60p1NormMap.statement .effect "职业病病人"
@@ -2247,8 +2269,9 @@ theorem all_source_article_positions_match :
     [.art60p2RestructuringCheckAndPlacement]
 
 @[legal_model] def art60p2NormMap : LegalModel.EnumerationMapping art60p2Norm :=
-  art60p2Norm.mapSingle
+  art60p2Norm.mapSingleExplicit
     "用人单位在发生分立、合并、解散、破产等情形时，应当对从事接触职业病危害的作业的劳动者进行健康检查，并按照国家有关规定妥善安置职业病病人。"
+    [.art60p2RestructuringCheckAndPlacement]
 
 @[norm_projection] def art60p2NormProjection : LegalModel.EnumerationProjection art60p2Norm :=
   art60p2NormMap.statement .duty "用人单位"
@@ -2263,8 +2286,9 @@ theorem all_source_article_positions_match :
     [.art61p1SocialAssistanceRight]
 
 @[legal_model] def art61p1NormMap : LegalModel.EnumerationMapping art61p1Norm :=
-  art61p1Norm.mapSingle
+  art61p1Norm.mapSingleExplicit
     "用人单位已经不存在或者无法确认劳动关系的职业病病人，可以向地方人民政府医疗保障、民政部门申请医疗救助和生活等方面的救助。"
+    [.art61p1SocialAssistanceRight]
 
 @[norm_projection] def art61p1NormProjection : LegalModel.EnumerationProjection art61p1Norm :=
   art61p1NormMap.statement .right "用人单位已经不存在或者无法确认劳动关系的职业病病人"
@@ -2279,8 +2303,9 @@ theorem all_source_article_positions_match :
     [.art61p2LocalGovtAdditionalMeasures]
 
 @[legal_model] def art61p2NormMap : LegalModel.EnumerationMapping art61p2Norm :=
-  art61p2Norm.mapSingle
+  art61p2Norm.mapSingleExplicit
     "地方各级人民政府应当根据本地区的实际情况，采取其他措施，使前款规定的职业病病人获得医疗救治。"
+    [.art61p2LocalGovtAdditionalMeasures]
 
 @[norm_projection] def art61p2NormProjection : LegalModel.EnumerationProjection art61p2Norm :=
   art61p2NormMap.statement .duty "地方各级人民政府"
@@ -2296,7 +2321,7 @@ theorem all_source_article_positions_match :
     [.art74p1TriggerCondition]
 
 @[legal_model] def art74p1TriggerNormMap : LegalModel.EnumerationMapping art74p1TriggerNorm :=
-  art74p1TriggerNorm.mapSingle "用人单位和医疗卫生机构未按照规定报告职业病、疑似职业病的，"
+  art74p1TriggerNorm.mapSingleExplicit "用人单位和医疗卫生机构未按照规定报告职业病、疑似职业病的，" [.art74p1TriggerCondition]
 
 @[legal_model] def art74p1PenaltyNorm : LegalModel (List PreventionNormClause) :=
   LegalModel.literal ⟨⟨.registered "cn_06_015", "2018-12-29", 74, "1"⟩,
@@ -2306,8 +2331,9 @@ theorem all_source_article_positions_match :
     [.art74p1PenaltySanctions]
 
 @[legal_model] def art74p1PenaltyNormMap : LegalModel.EnumerationMapping art74p1PenaltyNorm :=
-  art74p1PenaltyNorm.mapSingle
+  art74p1PenaltyNorm.mapSingleExplicit
     "由有关主管部门依据职责分工责令限期改正，给予警告，可以并处一万元以下的罚款；弄虚作假的，并处二万元以上五万元以下的罚款；对直接负责的主管人员和其他直接责任人员，可以依法给予降级或者撤职的处分。"
+    [.art74p1PenaltySanctions]
 
 @[norm_projection] def art74p1PenaltyNormProjection :
     LegalModel.EnumerationProjection art74p1PenaltyNorm :=
@@ -2323,7 +2349,7 @@ theorem all_source_article_positions_match :
     [.art77p1TriggerCondition]
 
 @[legal_model] def art77p1TriggerNormMap : LegalModel.EnumerationMapping art77p1TriggerNorm :=
-  art77p1TriggerNorm.mapSingle "用人单位违反本法规定，已经对劳动者生命健康造成严重损害的，"
+  art77p1TriggerNorm.mapSingleExplicit "用人单位违反本法规定，已经对劳动者生命健康造成严重损害的，" [.art77p1TriggerCondition]
 
 @[legal_model] def art77p1PenaltyNorm : LegalModel (List PreventionNormClause) :=
   LegalModel.literal ⟨⟨.registered "cn_06_015", "2018-12-29", 77, "1"⟩,
@@ -2333,8 +2359,9 @@ theorem all_source_article_positions_match :
     [.art77p1PenaltySanctions]
 
 @[legal_model] def art77p1PenaltyNormMap : LegalModel.EnumerationMapping art77p1PenaltyNorm :=
-  art77p1PenaltyNorm.mapSingle
+  art77p1PenaltyNorm.mapSingleExplicit
     "由卫生行政部门责令停止产生职业病危害的作业，或者提请有关人民政府按照国务院规定的权限责令关闭，并处十万元以上五十万元以下的罚款。"
+    [.art77p1PenaltySanctions]
 
 @[norm_projection] def art77p1PenaltyNormProjection :
     LegalModel.EnumerationProjection art77p1PenaltyNorm :=
@@ -2368,8 +2395,9 @@ theorem all_source_article_positions_match :
     [.art80p1PenaltySanctions]
 
 @[legal_model] def art80p1PenaltyNormMap : LegalModel.EnumerationMapping art80p1PenaltyNorm :=
-  art80p1PenaltyNorm.mapSingle
+  art80p1PenaltyNorm.mapSingleExplicit
     "由卫生行政部门责令立即停止违法行为，给予警告，没收违法所得；违法所得五千元以上的，并处违法所得二倍以上五倍以下的罚款；没有违法所得或者违法所得不足五千元的，并处五千元以上二万元以下的罚款；情节严重的，由原认可或者登记机关取消其相应的资格；对直接负责的主管人员和其他直接责任人员，依法给予降级、撤职或者开除的处分；构成犯罪的，依法追究刑事责任："
+    [.art80p1PenaltySanctions]
 
 @[norm_projection] def art80p1PenaltyNormProjection :
     LegalModel.EnumerationProjection art80p1PenaltyNorm :=
@@ -2386,8 +2414,9 @@ theorem all_source_article_positions_match :
     [.art81p1TriggerCondition]
 
 @[legal_model] def art81p1TriggerNormMap : LegalModel.EnumerationMapping art81p1TriggerNorm :=
-  art81p1TriggerNorm.mapSingle
+  art81p1TriggerNorm.mapSingleExplicit
     "职业病诊断鉴定委员会组成人员收受职业病诊断争议当事人的财物或者其他好处的，"
+    [.art81p1TriggerCondition]
 
 @[legal_model] def art81p1PenaltyNorm : LegalModel (List PreventionNormClause) :=
   LegalModel.literal ⟨⟨.registered "cn_06_015", "2018-12-29", 81, "1"⟩,
@@ -2397,8 +2426,9 @@ theorem all_source_article_positions_match :
     [.art81p1PenaltySanctions]
 
 @[legal_model] def art81p1PenaltyNormMap : LegalModel.EnumerationMapping art81p1PenaltyNorm :=
-  art81p1PenaltyNorm.mapSingle
+  art81p1PenaltyNorm.mapSingleExplicit
     "给予警告，没收收受的财物，可以并处三千元以上五万元以下的罚款，取消其担任职业病诊断鉴定委员会组成人员的资格，并从省、自治区、直辖市人民政府卫生行政部门设立的专家库中予以除名。"
+    [.art81p1PenaltySanctions]
 
 @[norm_projection] def art81p1PenaltyNormProjection :
     LegalModel.EnumerationProjection art81p1PenaltyNorm :=

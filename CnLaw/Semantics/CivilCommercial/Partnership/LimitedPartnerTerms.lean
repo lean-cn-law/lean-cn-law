@@ -245,7 +245,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art60p1ChapterPriority]
 
 @[legal_model] def art60p1Mapping : LegalModel.EnumerationMapping art60p1Model :=
-  art60p1Model.mapSingle "有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定"
+  art60p1Model.mapSingleExplicit "有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定" [.art60p1ChapterPriority]
 
 @[norm_projection] def art60p1Projection : LegalModel.EnumerationProjection art60p1Model :=
   art60p1Mapping.statement .other "有限合伙企业及其合伙人"
@@ -261,7 +261,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art69p1ProfitBar]
 
 @[legal_model] def art69p1Mapping : LegalModel.EnumerationMapping art69p1Model :=
-  art69p1Model.mapSingle "有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外"
+  art69p1Model.mapSingleExplicit "有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外" [.art69p1ProfitBar]
 
 @[norm_projection] def art69p1Projection : LegalModel.EnumerationProjection art69p1Model :=
   art69p1Mapping.statement .prohibition "有限合伙企业"
@@ -277,7 +277,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art70p1SelfDealing]
 
 @[legal_model] def art70p1Mapping : LegalModel.EnumerationMapping art70p1Model :=
-  art70p1Model.mapSingle "有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外"
+  art70p1Model.mapSingleExplicit "有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外" [.art70p1SelfDealing]
 
 @[norm_projection] def art70p1Projection : LegalModel.EnumerationProjection art70p1Model :=
   art70p1Mapping.statement .permission "有限合伙人"
@@ -293,7 +293,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art71p1Competition]
 
 @[legal_model] def art71p1Mapping : LegalModel.EnumerationMapping art71p1Model :=
-  art71p1Model.mapSingle "有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外"
+  art71p1Model.mapSingleExplicit "有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外" [.art71p1Competition]
 
 @[norm_projection] def art71p1Projection : LegalModel.EnumerationProjection art71p1Model :=
   art71p1Mapping.statement .permission "有限合伙人"
@@ -309,7 +309,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art72p1SharePledge]
 
 @[legal_model] def art72p1Mapping : LegalModel.EnumerationMapping art72p1Model :=
-  art72p1Model.mapSingle "有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外"
+  art72p1Model.mapSingleExplicit "有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外" [.art72p1SharePledge]
 
 @[norm_projection] def art72p1Projection : LegalModel.EnumerationProjection art72p1Model :=
   art72p1Mapping.statement .permission "有限合伙人"
@@ -326,7 +326,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art73p1OutsideTransfer]
 
 @[legal_model] def art73p1TransferMapping : LegalModel.EnumerationMapping art73p1TransferModel :=
-  art73p1TransferModel.mapSingle "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额"
+  art73p1TransferModel.mapSingleExplicit "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额" [.art73p1OutsideTransfer]
 
 @[norm_projection] def art73p1TransferProjection : LegalModel.EnumerationProjection art73p1TransferModel :=
   art73p1TransferMapping.statement .permission "有限合伙人"
@@ -343,7 +343,7 @@ theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     [.art73p1AdvanceNotice]
 
 @[legal_model] def art73p1NoticeMapping : LegalModel.EnumerationMapping art73p1NoticeModel :=
-  art73p1NoticeModel.mapSingle "但应当提前三十日通知其他合伙人"
+  art73p1NoticeModel.mapSingleExplicit "但应当提前三十日通知其他合伙人" [.art73p1AdvanceNotice]
 
 @[norm_projection] def art73p1NoticeProjection : LegalModel.EnumerationProjection art73p1NoticeModel :=
   art73p1NoticeMapping.statement .duty "有限合伙人"

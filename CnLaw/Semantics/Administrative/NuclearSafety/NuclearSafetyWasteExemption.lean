@@ -314,7 +314,7 @@ inductive Art43Unit where
     [.permitSystem]
 
 @[legal_model] def art43p1UnitMapping : EnumerationMapping art43p1UnitModel :=
-  art43p1UnitModel.mapSingle "国家建立放射性废物管理许可制度。"
+  art43p1UnitModel.mapSingleExplicit "国家建立放射性废物管理许可制度。" [.permitSystem]
 
 @[norm_projection] def art43p1UnitProjection : EnumerationProjection art43p1UnitModel :=
   art43p1UnitMapping.statement .other "国家"
@@ -327,7 +327,7 @@ inductive Art43Unit where
     [.specializedPermitDuty]
 
 @[legal_model] def art43p2UnitMapping : EnumerationMapping art43p2UnitModel :=
-  art43p2UnitModel.mapSingle "专门从事放射性废物处理、贮存、处置的单位，应当向国务院核安全监督管理部门申请许可。"
+  art43p2UnitModel.mapSingleExplicit "专门从事放射性废物处理、贮存、处置的单位，应当向国务院核安全监督管理部门申请许可。" [.specializedPermitDuty]
 
 @[norm_projection] def art43p2UnitProjection : EnumerationProjection art43p2UnitModel :=
   art43p2UnitMapping.statement .duty "专门从事放射性废物处理、贮存、处置的单位"
@@ -340,7 +340,7 @@ inductive Art43Unit where
     [.operatorExemption]
 
 @[legal_model] def art43p3UnitMapping : EnumerationMapping art43p3UnitModel :=
-  art43p3UnitModel.mapSingle "核设施营运单位利用与核设施配套建设的处理、贮存设施，处理、贮存本单位产生的放射性废物的，无需申请许可。"
+  art43p3UnitModel.mapSingleExplicit "核设施营运单位利用与核设施配套建设的处理、贮存设施，处理、贮存本单位产生的放射性废物的，无需申请许可。" [.operatorExemption]
 
 @[norm_projection] def art43p3UnitProjection : EnumerationProjection art43p3UnitModel :=
   art43p3UnitMapping.statement .exemption "核设施营运单位"
