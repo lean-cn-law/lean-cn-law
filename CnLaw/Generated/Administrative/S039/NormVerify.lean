@@ -243,14 +243,6 @@ def NormSemanticsPilot.snapshot_cn_04_039 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.art28p3FilingProjection
     NormSemanticsPilot.snapshot_cn_04_039)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport","key":["cn_04_039","2021-08-20",31,0,"1","在国家提倡一对夫妻生育一个子女期间，自愿终身只生育一个子女的夫妻，国家发给《独生子女父母光荣证》。","List CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.FamilyAidNormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.art31p1HonorCertScope
-    CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.art31p1HonorCertProjection
-    NormSemanticsPilot.snapshot_cn_04_039)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport","key":["cn_04_039","2021-08-20",21,0,"2","前款规定所需经费，按照国家有关规定列入财政预算或者由社会保险予以保障。","List CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport.ChildcareNormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

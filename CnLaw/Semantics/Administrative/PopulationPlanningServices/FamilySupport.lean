@@ -498,15 +498,20 @@ example (org : OrgType) :
   art28p3FilingMapping.statement .duty "托育机构"
     (decode := art28p3FilingMapping.decodeExact "向县级人民政府卫生健康主管部门备案" "托育机构应当向县级人民政府卫生健康主管部门备案。")
 
+/-- 第 31 条第 1 款原文映射（主体与模态待核，暂不附 `@[norm_projection]`）：
+    《人口与计划生育法》第 31 条第 1 款规定，在国家提倡一对夫妻生育一个子女期间、自愿终身只生育一个子女的夫妻，
+    由国家作为发证方发给《独生子女父母光荣证》，符合条件的夫妻为受领方；且本款历史资格不等同于第 2 款要求的
+    已实际获证（发证资格与获证后奖励条件在 `issue` / `reward` / `issue_not_receipt` 中分列核定）。
+    上游抽取记录 `CnLawNational/N/Administrative/S039.lean` (`i_57`) 将主体记为「自愿终身只生育一个子女的夫妻」、
+    事项记为「国家发给《独生子女父母光荣证》」、模态记为 `.permission`，混淆了发证方与受领方，也不能据之推导
+    夫妻被许可实施发证或国家可自行裁量是否发给。为避免对错误主体与模态组合给出类型化认可，本段仅保留原文字符映射，
+    将该组明确列为主体与模态待核，待上游抽取修正后再补接类型化投影。 -/
 @[legal_model] def art31p1HonorCertScope : LegalModel (List FamilyAidNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_04_039", "2021-08-20"⟩ 31 "1" "在国家提倡一对夫妻生育一个子女期间，自愿终身只生育一个子女的夫妻，国家发给《独生子女父母光荣证》。")
-    "符合历史时期条件的自愿独生子女夫妻由国家发给光荣证。" "限第31条第1款。" [.art31p1HonorCert]
+    "发证方为国家，受领方为在历史时期内自愿终身只生育一个子女的夫妻；不推定已获证或现时可补领。"
+    "仅保留第 31 条第 1 款原文字符映射；因上游抽取记录 i_57 混淆发证方与受领方并将模态记为 .permission，主体与模态均列为待核，暂不声明类型化投影。" [.art31p1HonorCert]
 @[legal_model] def art31p1HonorCertMapping :=
   art31p1HonorCertScope.mapSingleExplicit "在国家提倡一对夫妻生育一个子女期间，自愿终身只生育一个子女的夫妻，国家发给《独生子女父母光荣证》。" [.art31p1HonorCert]
-@[norm_projection] def art31p1HonorCertProjection :=
-  art31p1HonorCertMapping.statement .permission "自愿终身只生育一个子女的夫妻"
-    (decode := art31p1HonorCertMapping.decodeExact "国家发给《独生子女父母光荣证》" "在国家提倡一对夫妻生育一个子女期间，自愿终身只生育一个子女的夫妻，国家发给《独生子女父母光荣证》。")
-    (prerequisites := ["在国家提倡一对夫妻生育一个子女期间", "自愿终身只生育一个子女"])
 
 @[legal_model] def art31p2RewardsScope : LegalModel (List FamilyAidNormClause) :=
   LegalModel.literal (.inEdition ⟨"cn_04_039", "2021-08-20"⟩ 31 "2" "获得《独生子女父母光荣证》的夫妻，按照国家和省、自治区、直辖市有关规定享受独生子女父母奖励。")
