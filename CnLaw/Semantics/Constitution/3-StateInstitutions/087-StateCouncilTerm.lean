@@ -45,10 +45,8 @@ formalized_article article87
             { explanation := "引出任期比较的对象。", value := .term duration.legislature }
         -- AI 层级原文：名词短语｜全国人民代表大会每届任期
         | NOUN
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model legislature := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as legislature =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           -- AI 层级原文：名词短语｜每届任期
           | NOUN
             | DET "每届" =>

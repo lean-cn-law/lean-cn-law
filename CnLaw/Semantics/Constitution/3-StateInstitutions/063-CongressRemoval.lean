@@ -21,10 +21,8 @@ formalized_article article63
   where
   -- AI 层级原文：句子｜全国人民代表大会有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）国家监察委员会主任；最高人民法院院长；最高人民检察院检察长。
   | S removals source "1"
-    | PROPN "全国人民代表大会" =>
-        use_term powerOrgans.npcTerm =>
-          model congress := powerOrgans.npc =>
-            { explanation := "罢免权的机关。" }
+    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+        { explanation := "罢免权的机关。" }
     -- AI 层级原文：动词短语｜有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）国家监察委员会主任；最高人民法院院长；最高人民检察院检察长。
     | VERB
       | AUX "有权" =>

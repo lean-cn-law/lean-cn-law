@@ -24,10 +24,8 @@ formalized_article article66
     | VERB
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会每届任期
       | NOUN
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model root_field committee := standing.committee =>
-                { explanation := "第五十七条所指常委会。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as root_field committee =>
+            { explanation := "第五十七条所指常委会。" }
         | DET "每届",
           { explanation := "逐届配对比较。", value := .term duration.equalDuration }
         | NOUN "任期",
@@ -37,10 +35,8 @@ formalized_article article66
         | ADP "同"
         -- AI 层级原文：名词短语｜全国人民代表大会每届任期
         | NOUN
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model root_field congress := powerOrgans.npc =>
-                  { explanation := "对应的同届全国人大。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as root_field congress =>
+              { explanation := "对应的同届全国人大。" }
           | DET "每届",
             { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
           | NOUN "任期",
@@ -66,10 +62,8 @@ formalized_article article66
           | NOUN
             | ADJ "下届",
               { explanation := "选举机关是下届全国人大，须核对应届次。", value := .term duration.continuesAt }
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model root_field successorElector := powerOrgans.npc =>
-                    { explanation := "选出新常委会的机关。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as root_field successorElector =>
+                { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
               model root_field completion := FactStatus.not =>
                 { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。" }
@@ -80,10 +74,8 @@ formalized_article article66
               | ADJ "新",
                 { explanation := "新、旧常委会属同一制度机关的不同届次。", value := .term duration.continuesAt }
               | PART "的"
-            | NOUN "常务委员会" =>
-                use_term standing.npcscTerm =>
-                  model root_field electedBody := standing.committee =>
-                    { explanation := "这一选举的目标是新一届全国人大常委会。" }
+            | NOUN "常务委员会" => use_term standing.npcscTerm as root_field electedBody =>
+                { explanation := "这一选举的目标是新一届全国人大常委会。" }
         | PART "为止"
       , { formalization := fun node =>
           model root_field continuesAt :

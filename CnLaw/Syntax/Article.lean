@@ -3437,11 +3437,26 @@ private partial def stableWordExport (key : Name) (line : TSyntax `articleIndent
     window.isNone && children.any (stableWordExport key)
   | _ => false
 
-private def exportedWordDeclaration (mapping : Name) (word : NamedModelWord)
+/-- Reuse the public concrete reference only for a direct projection of
+this very identity. A category, a different name or an arbitrary computation
+cannot supply it. No lookup by spelling, article or declaration order. -/
+private partial def directReference (source : Name) (v : TSyntax `term) : Bool :=
+  match v with
+  | `(($inner:term)) => directReference source inner
+  | `(.organization $arg:ident) | `(.object $arg:ident) => arg.getId == source.str "id"
+  | _ => false
+
+private def exportedWordDeclaration (words : Array NamedModelWord) (mapping : Name) (word : NamedModelWord)
     (exported : TSyntax `ident) (scope : TSyntax `term) : MacroM (TSyntax `command) := do
   let id := modelExportName (mkIdentFrom exported (termExportName mapping exported.getId))
+  let mut payload : TSyntax `term := word.bound
+  if word.role.isNone && word.organization.any (·.categoryReadings.isNone) then
+    let refs := words.filter fun w => w.role.isSome && w.type.raw.isIdent &&
+      w.type.raw.getId.getString! == "ObjectRef" && directReference word.bound.getId w.value
+    if let #[ref] := refs then
+      payload ← `(($(ref.value) : CnLaw.Objects.ObjectRef))
   `(@[legal_auxiliary "AI: typed model of the exported word"]
-    def $id := (⟨$(word.bound), $scope⟩ : Terminology.ExportedModel _))
+    def $id := (⟨$payload, $scope⟩ : Terminology.ExportedModel _))
 
 -- A changed descendant does not make its direct parent optional. Require a
 -- stable printed child so a phrase made entirely of optional words cannot
@@ -3478,7 +3493,8 @@ private def flatCollection (line : Syntax) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident collect $_:ident $children:articleIndentedLine* $[, $_:term]?) :=
     (⟨line⟩ : TSyntax `articleIndentedLine) | return false
   return [`NOUN, `VERB].contains tag.getId && !containsVersionedNode line &&
-    simpleCoordination children (some tag.getId)
+    (simpleCoordination children (some tag.getId) ||
+      (tag.getId == `NOUN && simpleCoordination children (some `PROPN)))
 
 private def inferCollectedDependencies (line : Syntax) : Syntax := Id.run do
   unless flatCollection line do return line
@@ -4967,7 +4983,7 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     -- The next dependent may be a typed use_term within this very sentence.
     if let some scope := termScope then
       if let some exported := node.exportedTerm then
-        commands := commands.push (← exportedWordDeclaration mapping.getId node exported scope)
+        commands := commands.push (← exportedWordDeclaration words mapping.getId node exported scope)
   for node in roots do
     let (slot, bound, nodeType) := (node.name, node.bound, node.type)
     let (fieldType, fieldValue) ← if temporalRoot node then
@@ -5216,7 +5232,7 @@ macro_rules
               def $bound : $nodeType := $nodeValue))
             if let some exported := word.exportedTerm then
               if children.any (stableWordExport exported.getId) then
-                commands := commands.push (← exportedWordDeclaration mapping.getId word exported termScope)
+                commands := commands.push (← exportedWordDeclaration words mapping.getId word exported termScope)
             if let some anchor := word.anchor then
               let atNode := mkIdentFrom bound (bound.getId.appendAfter "AtNode")
               let read ← if inlineModel then `(ClauseTree.localValueAt) else `(ClauseTree.boundValueAt)
@@ -5421,7 +5437,7 @@ macro_rules
           def $bound : $nodeType := $nodeValue))
         if let some scope := termScope then
           if let some exported := word.exportedTerm then
-            clauseCommands := clauseCommands.push (← exportedWordDeclaration mapping.getId word exported scope)
+            clauseCommands := clauseCommands.push (← exportedWordDeclaration words mapping.getId word exported scope)
       let (authoredTreeWithProofs, reports) ← collectAuthoredCompetitions mapping.getId authoredTree.raw
       competitionCommands := competitionCommands ++ reports
       let (loweredTree, phraseCommands) ← bindModelPhrases mapping.getId words authoredTreeWithProofs termScope

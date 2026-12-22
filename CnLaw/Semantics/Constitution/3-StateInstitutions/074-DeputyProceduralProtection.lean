@@ -23,10 +23,8 @@ formalized_article article74
   | S protection source 74 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会代表
     | NOUN
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model deputyBody := powerOrgans.npc =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
+          { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as deputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }
@@ -42,10 +40,8 @@ formalized_article article74
         | NOUN
           -- AI 层级原文：名词短语·修饰｜全国人民代表大会会议
           | NOUN .adjunction
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model sittingBody := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as sittingBody =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
             | NOUN "会议" =>
                 use_term annual.meetingTerm as meeting =>
                   { explanation := "指该次全国人大会议。" }
@@ -64,10 +60,8 @@ formalized_article article74
       | NOUN
         -- AI 层级原文：动词短语·修饰｜全国人民代表大会闭会
         | VERB .adjunction
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model recessBody := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recessBody =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           | VERB "闭会" =>
               model recess : ObjectId := ⟨"cn.constitution.art74.recess"⟩ =>
                 { explanation := "指全国人大闭会。" }
@@ -80,10 +74,8 @@ formalized_article article74
             { explanation := "闭会路径沿用同一许可取反关系。" }
       -- AI 层级原文：动词短语｜全国人民代表大会常务委员会许可
       | VERB
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model standingCommittee := standing.committee =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
+            { explanation := "沿用第五十七条的全国人大常委会。" }
         | VERB "许可" =>
             model recessPermission := protection.sittingPermission =>
               { explanation := "本次措施的许可由常委会作出。" }

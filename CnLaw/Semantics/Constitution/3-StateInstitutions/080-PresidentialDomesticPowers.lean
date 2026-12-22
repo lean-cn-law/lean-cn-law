@@ -75,10 +75,8 @@ formalized_article article80
           | NOUN
             -- AI 层级原文：专名短语·修饰｜全国人民代表大会的
             | PROPN .adjunction
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congressDecisionBody := powerOrgans.npc =>
-                      { explanation := "沿用第二条的全国人民代表大会。", value := .term powerOrgans.npc }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressDecisionBody =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
               | PART "的",
                   { explanation := "规定该决定所属全国人大。", value := .term powerOrgans.npc }
             | NOUN "决定" =>
@@ -90,10 +88,8 @@ formalized_article article80
           | NOUN .conj
             -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
             | PROPN .adjunction
-              | PROPN "全国人民代表大会常务委员会" =>
-                  use_term standing.npcscTerm =>
-                    model committeeDecisionBody := standing.committee =>
-                      { explanation := "沿用第五十七条的全国人大常委会。", value := .term standing.committee }
+              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody =>
+                  { explanation := "沿用第五十七条的全国人大常委会。" }
               | PART "的",
                   { explanation := "规定该决定属于全国人大常委会。", value := .term standing.committee }
             | NOUN "决定",

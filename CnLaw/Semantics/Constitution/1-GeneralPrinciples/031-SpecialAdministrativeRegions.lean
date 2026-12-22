@@ -121,10 +121,8 @@ formalized_article article31
         | ADP "由" =>
             model legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model legislator := powerOrgans.npc =>
-                { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as legislator =>
+            { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以法律
       | ADP .adjunction
         | ADP "以" =>

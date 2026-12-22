@@ -27,10 +27,8 @@ formalized_article article75
     | NOUN
       -- AI 层级原文：名词短语｜全国人民代表大会代表
       | NOUN
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model holderCongress := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as holderCongress =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm as holderDeputy =>
               { explanation := "沿用第五十九条的全国人大代表。" }
@@ -42,10 +40,8 @@ formalized_article article75
               { explanation := "限定后面两类受保障行为的地点和场合。", value := .term proceedings.meeting }
           -- AI 层级原文：名词短语｜全国人民代表大会各种会议
           | NOUN
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model meetingBody := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as meetingBody =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
             | DET "各种" =>
                 model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖全国人大的各类会议。" }

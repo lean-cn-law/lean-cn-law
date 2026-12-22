@@ -39,10 +39,8 @@ formalized_article article59
                  ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
              (units.contains unit, proof event person unit elect deputy congress)
            return (congress, units, compose, electedAt) })
-    | PROPN "全国人民代表大会" =>
-        use_term powerOrgans.npcTerm =>
-          model congress := powerOrgans.npc =>
-            { explanation := "复用第二条的全国人大。" }
+    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+        { explanation := "复用第二条的全国人大。" }
     -- AI 层级原文：动词短语｜由省、自治区、直辖市和军队选出的代表组成
     | VERB
       -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
@@ -148,10 +146,8 @@ formalized_article article59
       | NOUN .adjunction
         -- AI 层级原文：名词短语｜全国人民代表大会代表
         | NOUN
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model congress := powerOrgans.npc =>
-                  { explanation := "复用第二条的全国人大。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+              { explanation := "复用第二条的全国人大。" }
           | NOUN "代表" =>
               use_term composition.deputyTerm as deputy =>
                 { explanation := "本条所称全国人大代表。" }
@@ -166,10 +162,8 @@ formalized_article article59
       | ADP .adjunction
         | ADP "由",
           { explanation := "引出主持机关。", value := .term presiding.committee }
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "主持机关是常委会。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+            { explanation := "主持机关是常委会。" }
       | VERB "主持" =>
           model chair : ObjectId := ⟨"cn.constitution.art59.presideDeputyElection"⟩ =>
             { explanation := "主持选举不等于选出代表。" }
@@ -186,10 +180,8 @@ formalized_article article59
   | S reservation source 59 "3"
     -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
     | NOUN
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "复用第二条的全国人大。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "复用第二条的全国人大。" }
       -- AI 层级原文：名词短语｜代表名额和代表产生办法
       | NOUN collect matters
         | NOUN "代表名额" =>

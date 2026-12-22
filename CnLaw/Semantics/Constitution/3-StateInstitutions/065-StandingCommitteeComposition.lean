@@ -22,10 +22,8 @@ formalized_article article65
   where
   -- AI 层级原文：句子｜全国人民代表大会常务委员会由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人。
   | S offices source 65 "1"
-    | PROPN "全国人民代表大会常务委员会" =>
-        use_term standing.npcscTerm =>
-          model committee := standing.committee =>
-            { explanation := "第五十七条所指全国人大常务委员会。" }
+    | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+        { explanation := "第五十七条所指全国人大常务委员会。" }
     -- AI 层级原文：动词短语｜由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人
     | VERB
       -- AI 层级原文：介词短语·修饰｜由下列人员
@@ -87,10 +85,8 @@ formalized_article article65
   | S representation source 65 "2"
     -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会组成人员中
     | NOUN .adjunction
-      | PROPN "全国人民代表大会常务委员会" =>
-          use_term standing.npcscTerm =>
-            model committee := standing.committee =>
-              { explanation := "名额义务的机关。" }
+      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+          { explanation := "名额义务的机关。" }
       | NOUN "组成人员",
         { explanation := "适当性认定以该届常委会实际组成为范围。", value := .term representation.requirement }
       | ADP "中"
@@ -130,10 +126,8 @@ formalized_article article65
     | PUNCT "。"
   -- AI 层级原文：句子｜全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。
   | S personnel source 65 "3"
-    | PROPN "全国人民代表大会" =>
-        use_term powerOrgans.npcTerm =>
-          model congress := powerOrgans.npc =>
-            { explanation := "全国人大行使选举与罢免权，不是常委会自行任免。" }
+    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+        { explanation := "全国人大行使选举与罢免权，不是常委会自行任免。" }
     -- AI 层级原文：动词短语｜选举并有权罢免全国人民代表大会常务委员会的组成人员
     | VERB
       -- AI 层级原文：动词短语｜选举并有权罢免
@@ -155,10 +149,8 @@ formalized_article article65
       | NOUN
         -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
         | NOUN .adjunction
-          | PROPN "全国人民代表大会常务委员会" =>
-              use_term standing.npcscTerm =>
-                model committee := standing.committee =>
-                  { explanation := "共同宾语所属机关。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+              { explanation := "共同宾语所属机关。" }
           | PART "的"
         | NOUN "组成人员",
           { explanation := "选举和罢免共用本常委会组成人员这一对象。", value := .term personnel.authority }
@@ -181,10 +173,8 @@ formalized_article article65
     | NOUN
       -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
       | NOUN .adjunction
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "限定主体是具体成员，不是该机关。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+            { explanation := "限定主体是具体成员，不是该机关。" }
         | PART "的"
       | NOUN "组成人员" =>
           model membership : ((ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus) → ObjectId → Int → FactStatus) :=

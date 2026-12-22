@@ -25,10 +25,8 @@ formalized_article article77
   | S supervision source 77 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会代表
     | NOUN
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model statusCongress := powerOrgans.npc =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as statusCongress =>
+          { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as statusDeputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }

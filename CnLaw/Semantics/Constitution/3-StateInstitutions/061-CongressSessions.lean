@@ -28,10 +28,8 @@ formalized_article article61
   | S annual source 61 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会会议
     | NOUN
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "本条所称全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "本条所称全国人民代表大会。" }
       | NOUN "会议" export_term meetingTerm =>
           model meeting : ObjectId := ⟨"cn.constitution.art61.meeting"⟩ =>
             { explanation := "全国人大会议，个案按会议标识查证。" }
@@ -57,10 +55,8 @@ formalized_article article61
       | ADP .adjunction
         | ADP "由",
           { explanation := "指明召集机关。", value := .term annual.committee }
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "常委会承担召集或必要性认定。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+            { explanation := "常委会承担召集或必要性认定。" }
       | VERB "召集" export_term conveneTerm =>
           model convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
             { explanation := "与举行会议分开。" }
@@ -77,10 +73,8 @@ formalized_article article61
         { explanation := "引出两个可独立满足的条件。", value := .term extraordinary.necessity }
       -- AI 层级原文：动词短语｜全国人民代表大会常务委员会认为必要
       | VERB
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "常委会承担召集或必要性认定。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+            { explanation := "常委会承担召集或必要性认定。" }
         -- AI 层级原文：动词短语｜认为必要
         | VERB
           | VERB "认为",
@@ -112,10 +106,8 @@ formalized_article article61
               { explanation := "比例限定提议代表。", value := .term extraordinary.ratio }
           -- AI 层级原文：名词短语｜全国人民代表大会代表
           | NOUN
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model congress := powerOrgans.npc =>
-                    { explanation := "本条所称全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+                { explanation := "本条所称全国人民代表大会。" }
             | NOUN "代表" =>
                 use_term composition.deputyTerm as deputy =>
                   { explanation := "全国人大代表。" }
@@ -136,10 +128,8 @@ formalized_article article61
             { explanation := "与通常召集行为同类。" }
       -- AI 层级原文：名词短语｜全国人民代表大会会议
       | NOUN
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model body := powerOrgans.npc =>
-                { explanation := "被召集会议所属机关。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as body =>
+            { explanation := "被召集会议所属机关。" }
         | NOUN "会议" =>
             use_term annual.meetingTerm as meeting =>
               { explanation := "全国人大会议，个案按会议标识查证。" }
@@ -166,10 +156,8 @@ formalized_article article61
       | VERB .adjunction
         -- AI 层级原文：动词短语｜全国人民代表大会举行会议
         | VERB
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model congress := powerOrgans.npc =>
-                  { explanation := "本条所称全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+              { explanation := "本条所称全国人民代表大会。" }
           | VERB "举行" =>
               model hold := annual.hold =>
                 { explanation := "本次会议正在举行。" }

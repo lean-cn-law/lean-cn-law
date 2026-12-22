@@ -23,16 +23,12 @@ formalized_article article71
   | S inquiry source 71 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
     | NOUN collect authorities
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "沿用第二条的全国人民代表大会。" }
       | CCONJ "和",
         { explanation := "明列两个机关。", value := .term inquiry.authorities }
-      | PROPN "全国人民代表大会常务委员会" .conj =>
-          use_term standing.npcscTerm =>
-            model standingCommittee := standing.committee =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
+          { explanation := "沿用第五十七条的全国人大常委会。" }
     -- AI 层级原文：动词短语｜认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议
     | VERB
       -- AI 层级原文：名词短语·修饰｜认为必要的时候
@@ -245,6 +241,10 @@ private def anotherBoard : CnLaw.Objects.ObjectRef := .organization ⟨"another-
 private def report : ObjectId := ⟨"report"⟩
 private def resolution : ObjectId := ⟨"resolution"⟩
 private def material : ObjectId := ⟨"record"⟩
+example : powerOrgans.npcTerm.exportedModel.value =
+    CnLaw.Objects.ObjectRef.object powerOrgans.npcInstitution.id := rfl
+example : standing.npcscTerm.exportedModel.value =
+    CnLaw.Objects.ObjectRef.object standing.committeeInstitution.id := rfl
 #guard inquiry.authorities == [powerOrgans.npc, standing.committee]
 #guard states.all fun necessity =>
   let assessed := fun body caseId question kind =>

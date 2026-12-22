@@ -22,10 +22,8 @@ formalized_article article57
           use_term stateNature.prcTerm =>
             model country := stateNature.subject.id =>
               { explanation := "全国人大法定全称中的国名。" }
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "第二条列明的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "第二条列明的全国人民代表大会。" }
     -- AI 层级原文：动词短语｜是最高国家权力机关
     | VERB
       | VERB "是" =>

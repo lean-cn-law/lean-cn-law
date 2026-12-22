@@ -19,20 +19,16 @@ formalized_article article69
   where
   -- AI 层级原文：句子｜全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。
   | S accountability source 69 "1"
-    | PROPN "全国人民代表大会常务委员会" =>
-        use_term standing.npcscTerm =>
-          model actor := standing.committee =>
-            { explanation := "沿用第五十七条的全国人大常委会。" }
+    | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as actor =>
+        { explanation := "沿用第五十七条的全国人大常委会。" }
     -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
     | VERB
       -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
       | ADP .adjunction
         | ADP "对",
             { explanation := "引出负责和报告所指向的同一个机关。", value := .term accountability.recipient }
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model recipient := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
       -- AI 层级原文：动词短语｜负责并报告工作
       | VERB collect duties
         | VERB "负责" =>

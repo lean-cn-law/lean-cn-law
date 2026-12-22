@@ -25,16 +25,12 @@ formalized_article article78
       | NOUN .adjunction
         -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
         | NOUN collect bodies
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model congress := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           | CCONJ "和",
             { explanation := "两个并列机关共用法律保留。", value := .term reservation.bodies }
-          | PROPN "全国人民代表大会常务委员会" .conj =>
-              use_term standing.npcscTerm =>
-                model standingCommittee := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
         | PART "的",
             { explanation := "确定组织和工作程序所归属的机关。", value := .term reservation.bodies }
       -- AI 层级原文：名词短语｜组织和工作程序

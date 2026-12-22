@@ -20,10 +20,8 @@ formalized_article article68
   | S leadership source 68 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
     | NOUN
-      | PROPN "全国人民代表大会常务委员会" .compound =>
-          use_term standing.npcscTerm =>
-            model employer := standing.committee =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+      | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as employer =>
+          { explanation := "沿用第五十七条的全国人大常委会。" }
       | NOUN "委员长" =>
           use_term offices.chairTerm as chair =>
             { explanation := "沿用第六十五条的常委会职务。" }
@@ -38,10 +36,8 @@ formalized_article article68
         | NOUN
           -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN .adjunction
-            | PROPN "全国人民代表大会常务委员会" =>
-                use_term standing.npcscTerm =>
-                  model workOwner := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "把工作归于全国人大常委会。", value := .term leadership.workOwner }
           | NOUN "工作" =>
@@ -55,10 +51,8 @@ formalized_article article68
               { explanation := "与主持并列，共用委员长主语。" }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会会议
         | NOUN
-          | PROPN "全国人民代表大会常务委员会" .compound =>
-              use_term standing.npcscTerm =>
-                model meetingOwner := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as meetingOwner =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "会议" =>
               model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
                 { explanation := "召集的对象是常委会会议。" }
@@ -147,10 +141,8 @@ formalized_article article68
         | NOUN
           -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN .adjunction
-            | PROPN "全国人民代表大会常务委员会" =>
-                use_term standing.npcscTerm =>
-                  model workOwner := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
           -- AI 层级原文：名词短语｜重要日常工作

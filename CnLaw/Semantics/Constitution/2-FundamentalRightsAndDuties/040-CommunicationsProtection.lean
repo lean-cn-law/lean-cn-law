@@ -148,7 +148,7 @@ formalized_article article40
           | CCONJ "或者" =>
               model eitherOrgan : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                 { explanation := "同一次检查由公安机关或检察机关实施。" }
-          | PROPN "检察机关" .conj =>
+          | PROPN "检察机关" =>
               model procuratorate : OrgType := arrestProtection.procuratorateOrganization =>
                 { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
       -- AI 层级原文：介词短语·修饰｜依照法律规定的程序

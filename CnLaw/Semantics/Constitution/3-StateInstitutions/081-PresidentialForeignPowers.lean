@@ -108,10 +108,8 @@ formalized_article article81
         | NOUN
           -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN .adjunction
-            | PROPN "全国人民代表大会常务委员会" =>
-                use_term standing.npcscTerm =>
-                  model standingDecider := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingDecider =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "决定属于常委会。", value := .term standing.committee }
           | NOUN "决定" =>

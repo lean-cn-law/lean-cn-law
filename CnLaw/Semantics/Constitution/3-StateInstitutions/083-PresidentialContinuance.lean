@@ -62,10 +62,8 @@ formalized_article article83
                 | DET "下届" =>
                     model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
                       { explanation := "选举机关须为下届全国人大。" }
-                | PROPN "全国人民代表大会" =>
-                    use_term powerOrgans.npcTerm =>
-                      model elector := powerOrgans.npc =>
-                        { explanation := "沿用第二条的全国人民代表大会。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
+                    { explanation := "沿用第二条的全国人民代表大会。" }
               | VERB "选出" =>
                   model elected : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                     { explanation := "须核下一届大会选出同一位继任者。" }

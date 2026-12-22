@@ -114,16 +114,12 @@ formalized_article article89
                 { explanation := "引出可接收议案的两个机关。" }
               -- AI 层级原文：名词短语｜全国人民代表大会或者全国人民代表大会常务委员会
               | NOUN
-                | PROPN "全国人民代表大会" =>
-                    use_term powerOrgans.npcTerm =>
-                      model npc14 := powerOrgans.npc =>
-                        { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc14 =>
+                    { explanation := "引用同一法律概念。" }
                 | CCONJ "或者",
                   { explanation := "两机关分别可以为议案相对方。" }
-                | PROPN "全国人民代表大会常务委员会" .conj =>
-                    use_term standing.npcscTerm =>
-                      model npcsc16 := standing.committee =>
-                        { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc16 =>
+                    { explanation := "引用同一法律概念。" }
             | VERB "提出" =>
                 model submitBinding17 : (ClauseKey `action) := ⟨⟨"cn.action.submit"⟩⟩ =>
                   { explanation := "本分句的行为为提出。" }
@@ -967,16 +963,12 @@ formalized_article article89
             | VERB .adjunction
               -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
               | NOUN
-                | PROPN "全国人民代表大会" =>
-                    use_term powerOrgans.npcTerm =>
-                      model npc208 := powerOrgans.npc =>
-                        { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc208 =>
+                    { explanation := "引用同一法律概念。" }
                 | CCONJ "和",
                   { explanation := "两个机关并列为授权来源。" }
-                | PROPN "全国人民代表大会常务委员会" .conj =>
-                    use_term standing.npcscTerm =>
-                      model npcsc210 := standing.committee =>
-                        { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc210 =>
+                    { explanation := "引用同一法律概念。" }
               | VERB "授予" =>
                   model delegateBinding211 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.delegate"⟩⟩ =>
                     { explanation := "此处限定本分句的授予。" }

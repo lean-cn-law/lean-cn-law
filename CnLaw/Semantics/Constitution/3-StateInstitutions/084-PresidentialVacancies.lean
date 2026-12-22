@@ -108,10 +108,8 @@ formalized_article article84
       | ADP .adjunction
         | ADP "由",
             { explanation := "引出本句承担者。", value := .term electVice.elector }
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model elector := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
       | VERB "补选" =>
           model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。" }
@@ -165,10 +163,8 @@ formalized_article article84
       | ADP .adjunction
         | ADP "由",
             { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model elector := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
       | VERB "补选" =>
           model byElection := electVice.byElection =>
             { explanation := "本款补选两职。" }
@@ -191,10 +187,8 @@ formalized_article article84
             { explanation := "引出暂时代理的职务。", value := .term jointVacancy.chair }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
         | NOUN
-          | PROPN "全国人民代表大会常务委员会" =>
-              use_term standing.npcscTerm =>
-                model committee := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "委员长" =>
               use_term offices.chairTerm as chair =>
                 { explanation := "复用第六十五条明确的委员长职务。" }

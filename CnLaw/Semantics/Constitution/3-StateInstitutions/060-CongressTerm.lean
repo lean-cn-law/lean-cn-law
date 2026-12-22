@@ -31,10 +31,8 @@ formalized_article article60
   | S termLength source 60 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会每届
     | NOUN
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "本条任期及换届所涉的全国人大。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "本条任期及换届所涉的全国人大。" }
       | DET "每届" =>
           model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "每届分别适用。" }
@@ -68,10 +66,8 @@ formalized_article article60
           | VERB
             -- AI 层级原文：名词短语｜全国人民代表大会任期
             | NOUN
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress := powerOrgans.npc =>
-                      { explanation := "本条任期及换届所涉的全国人大。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+                  { explanation := "本条任期及换届所涉的全国人大。" }
               | NOUN "任期" =>
                   use_term termLength.tenureTerm as tenure =>
                     { explanation := "本届任期。" }
@@ -90,10 +86,8 @@ formalized_article article60
       | NOUN "以前",
         { explanation := "沿用旧接口，含截止日。", value := .term ordinary.expiry }
     | PUNCT "，"
-    | PROPN "全国人民代表大会常务委员会" =>
-        use_term standing.npcscTerm =>
-          model committee := standing.committee =>
-            { explanation := "不将常委会替换为大会或其他机关。" }
+    | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+        { explanation := "不将常委会替换为大会或其他机关。" }
     -- AI 层级原文：动词短语｜必须完成下届全国人民代表大会代表的选举
     | VERB
       | AUX "必须" =>
@@ -113,10 +107,8 @@ formalized_article article60
                   { explanation := "指向下届，区别于延长任期的本届。" }
             -- AI 层级原文：名词短语｜全国人民代表大会代表
             | NOUN
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model nextCongress := powerOrgans.npc =>
-                      { explanation := "下届的全国人大。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as nextCongress =>
+                  { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
                   use_term composition.deputyTerm as deputy =>
                     { explanation := "沿用第五十九条的代表身份。" }
@@ -174,10 +166,8 @@ formalized_article article60
       | ADP .adjunction
         | ADP "由",
           { explanation := "由常委会表决。", value := .term exceptional.committee }
-        | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "不将常委会替换为大会或其他机关。" }
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+            { explanation := "不将常委会替换为大会或其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以全体组成人员的三分之二以上的多数
       | ADP .adjunction
         | ADP "以",
@@ -248,10 +238,8 @@ formalized_article article60
                 | DET "本届" =>
                     model current : ObjectId := ⟨"cn.constitution.art60.current"⟩ =>
                       { explanation := "指向本届全国人大。" }
-                | PROPN "全国人民代表大会" =>
-                    use_term powerOrgans.npcTerm =>
-                      model congress := powerOrgans.npc =>
-                        { explanation := "本条任期及换届所涉的全国人大。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+                    { explanation := "本条任期及换届所涉的全国人大。" }
               | PART "的",
                 { explanation := "限定任期所属。", value := .term exceptional.current }
             | NOUN "任期" =>
@@ -332,10 +320,8 @@ formalized_article article60
                   { explanation := "指向下届，区别于延长任期的本届。" }
             -- AI 层级原文：名词短语｜全国人民代表大会代表
             | NOUN
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model nextCongress := powerOrgans.npc =>
-                      { explanation := "下届的全国人大。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as nextCongress =>
+                  { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
                   use_term composition.deputyTerm as deputy =>
                     { explanation := "沿用第五十九条的代表身份。" }

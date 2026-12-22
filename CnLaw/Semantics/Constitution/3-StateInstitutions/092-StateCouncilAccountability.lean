@@ -32,10 +32,8 @@ formalized_article article92
         | ADP .adjunction
           | ADP "对",
               { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model recipient := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
         -- AI 层级原文：动词短语｜负责并报告工作
         | VERB collect regularActions
           | VERB "负责" =>
@@ -63,10 +61,8 @@ formalized_article article92
               { explanation := "仅本分句有时间条件。", value := .term accountability.recessOf }
           -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
           | NOUN
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model recessOf := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recessOf =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
             | VERB "闭会" =>
                 model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
                   { explanation := "形成本分句的全国人大闭会条件。" }
@@ -79,10 +75,8 @@ formalized_article article92
           | ADP .adjunction
             | ADP "对",
                 { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
-            | PROPN "全国人民代表大会常务委员会" =>
-                use_term standing.npcscTerm =>
-                  model recipient2 := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as recipient2 =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
           -- AI 层级原文：动词短语｜负责并报告工作
           | VERB collect recessActions
             | VERB "负责" =>

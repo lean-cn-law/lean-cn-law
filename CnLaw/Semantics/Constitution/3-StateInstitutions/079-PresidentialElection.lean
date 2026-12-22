@@ -50,10 +50,8 @@ formalized_article article79
       | ADP .adjunction
         | ADP "由",
             { explanation := "引出唯一明列的选举机关。", value := .term election.elector }
-        | PROPN "全国人民代表大会" =>
-            use_term powerOrgans.npcTerm =>
-              model elector := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
       | VERB "选举" =>
           model electAction : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
             { explanation := "在职务层面确立选举机关。" }
@@ -195,10 +193,8 @@ formalized_article article79
             { explanation := "以全国人大每届任期作为比较对象。", value := .term powerOrgans.npc }
         -- AI 层级原文：名词短语｜全国人民代表大会每届任期
         | NOUN
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model referenceBody := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。", value := .term powerOrgans.npc }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as referenceBody =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           | DET "每届",
               { explanation := "逐届比较全国人大任期。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
           | NOUN "任期" =>

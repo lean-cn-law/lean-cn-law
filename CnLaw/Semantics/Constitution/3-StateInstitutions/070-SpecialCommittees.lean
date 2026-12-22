@@ -27,10 +27,8 @@ formalized_article article70
                (if named.contains committee then .established
                 else if joinsOpenClasses && outsideList named committee then needed committee matter category (qualifier requestedAction necessary)
                 else .negated)) })
-    | PROPN "全国人民代表大会" =>
-        use_term powerOrgans.npcTerm =>
-          model issuer := powerOrgans.npc =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
+    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as issuer =>
+        { explanation := "沿用第二条的全国人民代表大会。" }
     -- AI 层级原文：动词短语｜设立民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
     | VERB
       | VERB "设立" =>
@@ -102,10 +100,8 @@ formalized_article article70
       | NOUN
         -- AI 层级原文：动词短语·修饰｜全国人民代表大会闭会
         | VERB .adjunction
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model sessionOf := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as sessionOf =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           | VERB "闭会" =>
               model recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
                 { explanation := "条件取决于全国人大闭会。" }
@@ -130,10 +126,8 @@ formalized_article article70
       | NOUN
         -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
         | PROPN .adjunction
-          | PROPN "全国人民代表大会常务委员会" =>
-              use_term standing.npcscTerm =>
-                model leader := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as leader =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
           | PART "的",
               { explanation := "限定领导机关为全国人大常委会。", value := .term recessLeadership.leader }
         | NOUN "领导" =>
@@ -173,16 +167,12 @@ formalized_article article70
         | NOUN
           -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
           | NOUN collect leaders
-            | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model congressLeader := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
             | CCONJ "和",
               { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
-            | PROPN "全国人民代表大会常务委员会" .conj =>
-                use_term standing.npcscTerm =>
-                  model standingLeader := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingLeader =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "领导" =>
               model leadership := recessLeadership.direct =>
                 { explanation := "本款同时列全国人大和常委会。" }

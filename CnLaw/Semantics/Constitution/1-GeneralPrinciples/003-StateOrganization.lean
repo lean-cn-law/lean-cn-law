@@ -87,11 +87,9 @@ formalized_article article3
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
     | NOUN collect representativeOrgans
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model npcOrgans := powerOrgans.npc =>
-              { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
-                scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npcOrgans =>
+          { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
+            scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
       | CCONJ "和"
       -- AI 层级原文：名词短语｜地方各级人民代表大会
       | NOUN .conj

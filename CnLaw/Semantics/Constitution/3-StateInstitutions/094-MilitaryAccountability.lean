@@ -42,7 +42,7 @@ formalized_article article94
                 model congress := powerOrgans.npcInstitution.id =>
                   { explanation := "全国人大是第一项负责对象。" }
           | CCONJ "和"
-          | PROPN "全国人民代表大会常务委员会" .conj =>
+          | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
                 model committee := standing.committeeInstitution.id =>
                   { explanation := "全国人大常委会是独立的第二项负责对象。" }

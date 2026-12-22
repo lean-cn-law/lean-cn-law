@@ -45,10 +45,8 @@ formalized_article article64
           { explanation := "引出下方并列的两条提议路径，不把常委会当作通过机关。", value := .term amendment.committee }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表
         | NOUN
-          | PROPN "全国人民代表大会常务委员会" =>
-            use_term standing.npcscTerm =>
-              model committee := standing.committee =>
-                { explanation := "实际提出修宪提议的机关。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+              { explanation := "实际提出修宪提议的机关。" }
           | CCONJ "或者" =>
               model eitherRoute := FactStatus.or =>
                 { explanation := "两条提议路径择一即可。" }
@@ -68,10 +66,8 @@ formalized_article article64
                 { explanation := "比例限制提议代表这一支，不限缩常委会路径。", value := .term amendment.proposalComparator }
             -- AI 层级原文：名词短语｜全国人民代表大会代表
             | NOUN
-              | PROPN "全国人民代表大会" =>
-                use_term powerOrgans.npcTerm =>
-                  model deputyBody := powerOrgans.npc =>
-                    { explanation := "全国人大本身；不等同常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
+                  { explanation := "全国人大本身；不等同常委会。" }
               | NOUN "代表" =>
                 use_term composition.deputyTerm as proposingDeputy =>
                   { explanation := "全国人大代表；人数由同案证据核定。" }
@@ -100,10 +96,8 @@ formalized_article article64
       | ADP .adjunction
         | ADP "由",
           { explanation := "引出通过机关。", value := .term amendment.congress }
-        | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "全国人大本身；不等同常委会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+            { explanation := "全国人大本身；不等同常委会。" }
       -- AI 层级原文：介词短语·修饰｜以全体代表的三分之二以上的多数
       | ADP .adjunction
         | ADP "以",
@@ -174,10 +168,8 @@ formalized_article article64
       | ADP .adjunction
         | ADP "由",
           { explanation := "引出通过机关。", value := .term ordinaryMotion.congress }
-        | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "全国人大本身；不等同常委会。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+            { explanation := "全国人大本身；不等同常委会。" }
       -- AI 层级原文：介词短语·修饰｜以全体代表的过半数
       | ADP .adjunction
         | ADP "以",

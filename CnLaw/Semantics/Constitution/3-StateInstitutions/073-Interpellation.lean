@@ -30,10 +30,8 @@ formalized_article article73
       | NOUN
         -- AI 层级原文：名词短语｜全国人民代表大会代表
         | NOUN
-          | PROPN "全国人民代表大会" =>
-              use_term powerOrgans.npcTerm =>
-                model deputyBody := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
           | NOUN "代表" =>
               use_term composition.deputyTerm as deputy =>
                 { explanation := "沿用第五十九条的全国人大代表。" }
@@ -45,10 +43,8 @@ formalized_article article73
           | NOUN
             -- AI 层级原文：动词短语·修饰｜全国人民代表大会开会
             | VERB .adjunction
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model deputySession := powerOrgans.npc =>
-                      { explanation := "沿用第二条的全国人民代表大会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputySession =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
               | VERB "开会" =>
                   model deputySitting := annual.hold =>
                     { explanation := "事实是全国人大开会。" }
@@ -59,10 +55,8 @@ formalized_article article73
       | NOUN .conj
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会组成人员
         | NOUN
-          | PROPN "全国人民代表大会常务委员会" =>
-              use_term standing.npcscTerm =>
-                model memberBody := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as memberBody =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "组成人员" =>
               use_term proposal.committeeMemberTerm as member =>
                 { explanation := "承接第七十二条的常委会组成人员。" }
@@ -74,10 +68,8 @@ formalized_article article73
           | NOUN
             -- AI 层级原文：动词短语·修饰｜常务委员会开会
             | VERB .adjunction
-              | PROPN "常务委员会" =>
-                  use_term standing.npcscTerm =>
-                    model memberSession := standing.committee =>
-                      { explanation := "在本句回指全国人大常委会。" }
+              | PROPN "常务委员会" => use_term standing.npcscTerm as memberSession =>
+                  { explanation := "在本句回指全国人大常委会。" }
               | VERB "开会" =>
                   model memberSitting := annual.hold =>
                     { explanation := "事实是常委会开会。" }

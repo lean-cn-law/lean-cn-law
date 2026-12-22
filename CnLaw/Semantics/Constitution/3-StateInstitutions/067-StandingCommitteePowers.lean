@@ -23,10 +23,8 @@ formalized_article article67
   source 67
   where
   | S powers source "1"
-    | PROPN "全国人民代表大会常务委员会" =>
-        use_term standing.npcscTerm =>
-          model committee := standing.committee =>
-            { explanation := "第一层统领主体适用于所有编号项。" }
+    | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+        { explanation := "第一层统领主体适用于所有编号项。" }
     -- AI 层级原文：动词短语｜行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
     | VERB
       | VERB "行使" =>
@@ -108,10 +106,8 @@ formalized_article article67
                     | ADP .adjunction
                       | ADP "由"
                         , { explanation := "引出应当制定法律的机关。" }
-                      | PROPN "全国人民代表大会" =>
-                          use_term powerOrgans.npcTerm =>
-                            model congress1 := powerOrgans.npc =>
-                              { explanation := "此处对象是全国人大，而非常委会。" }
+                      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress1 =>
+                          { explanation := "此处对象是全国人大，而非常委会。" }
                     | VERB "制定" =>
                         model enactingBodyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。" }
@@ -141,10 +137,8 @@ formalized_article article67
             | ADP .adjunction
               | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress2 := powerOrgans.npc =>
-                      { explanation := "此处对象是全国人大，而非常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress2 =>
+                  { explanation := "此处对象是全国人大，而非常委会。" }
               | NOUN "闭会" =>
                   model congressInRecessBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.congressInRecess"⟩⟩ =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。" }
@@ -163,10 +157,8 @@ formalized_article article67
                 | NOUN .adjunction
                   -- AI 层级原文：动词短语｜全国人民代表大会制定
                   | VERB
-                    | PROPN "全国人民代表大会" =>
-                        use_term powerOrgans.npcTerm =>
-                          model congress3 := powerOrgans.npc =>
-                            { explanation := "此处对象是全国人大，而非常委会。" }
+                    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress3 =>
+                        { explanation := "此处对象是全国人大，而非常委会。" }
                     | VERB "制定" =>
                         model enactingBody2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。" }
@@ -251,10 +243,8 @@ formalized_article article67
             | ADP .adjunction
               | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress4 := powerOrgans.npc =>
-                      { explanation := "此处对象是全国人大，而非常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress4 =>
+                  { explanation := "此处对象是全国人大，而非常委会。" }
               | NOUN "闭会" =>
                   model congressInRecess2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.congressInRecess"⟩⟩ =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。" }
@@ -513,10 +503,8 @@ formalized_article article67
             | ADP .adjunction
               | ADP "在"
                 , { explanation := "引出闭会条件。" }
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress5 := powerOrgans.npc =>
-                      { explanation := "此处对象是全国人大，而非常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress5 =>
+                  { explanation := "此处对象是全国人大，而非常委会。" }
               | NOUN "闭会" =>
                   model congressInRecess3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.congressInRecess"⟩⟩ =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。" }
@@ -583,10 +571,8 @@ formalized_article article67
             | ADP .adjunction
               | ADP "在"
                 , { explanation := "引出闭会条件。" }
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress6 := powerOrgans.npc =>
-                      { explanation := "此处对象是全国人大，而非常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress6 =>
+                  { explanation := "此处对象是全国人大，而非常委会。" }
               | NOUN "闭会" =>
                   model congressInRecess4Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.congressInRecess"⟩⟩ =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。" }
@@ -1054,10 +1040,8 @@ formalized_article article67
             | ADP .adjunction
               | ADP "在"
                 , { explanation := "引出必要的闭会条件。" }
-              | PROPN "全国人民代表大会" =>
-                  use_term powerOrgans.npcTerm =>
-                    model congress7 := powerOrgans.npc =>
-                      { explanation := "此处对象是全国人大，而非常委会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress7 =>
+                  { explanation := "此处对象是全国人大，而非常委会。" }
               | NOUN "闭会" =>
                   model congressInRecess5Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.congressInRecess"⟩⟩ =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。" }
@@ -1233,10 +1217,8 @@ formalized_article article67
             | NOUN .adjunction
               -- AI 层级原文：动词短语｜全国人民代表大会授予
               | VERB
-                | PROPN "全国人民代表大会" =>
-                    use_term powerOrgans.npcTerm =>
-                      model congress8 := powerOrgans.npc =>
-                        { explanation := "此处对象是全国人大，而非常委会。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress8 =>
+                    { explanation := "此处对象是全国人大，而非常委会。" }
                 | VERB "授予" =>
                     model grantByCongressBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.grantByCongress"⟩⟩ =>
                       { explanation := "其他职权须有全国人大的授予。" }

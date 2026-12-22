@@ -21,16 +21,12 @@ formalized_article article58
   | S legislation source 58 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
     | NOUN collect actors
-      | PROPN "全国人民代表大会" =>
-          use_term powerOrgans.npcTerm =>
-            model congress := powerOrgans.npc =>
-              { explanation := "全国人大，不扩至地方各级人大。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+          { explanation := "全国人大，不扩至地方各级人大。" }
       | CCONJ "和",
         { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
-      | PROPN "全国人民代表大会常务委员会" .conj =>
-          use_term standing.npcscTerm =>
-            model committee := standing.committee =>
-              { explanation := "沿用第五十七条的常设机关身份。" }
+      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
+          { explanation := "沿用第五十七条的常设机关身份。" }
     -- AI 层级原文：动词短语｜行使国家立法权
     | VERB
       | VERB "行使" =>
