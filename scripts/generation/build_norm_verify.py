@@ -378,7 +378,9 @@ def _build_law_token_map(sources: dict[str, dict], root: Path | None = None) -> 
                 token_map.setdefault(cid, set()).add(lid)
                 token_map.setdefault(f"editionRef_{cid}", set()).add(lid)
     if manifest_path.is_file():
-        for entry in json.loads(manifest_path.read_text(encoding="utf-8")).get("corpora", ()):
+        from corpus_manifest import load_corpus_manifest
+
+        for entry in load_corpus_manifest(resolved_root).get("corpora", ()):
             cid = entry.get("id")
             title = entry.get("title_zh")
             if cid and title and title in title_to_laws:
@@ -676,7 +678,9 @@ def attach_reviewed_law_aliases(sources: dict[str, dict], *, corpora=None, index
 
     root = ROOT if root is None else Path(root)
     if corpora is None:
-        corpora = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["corpora"]
+        from corpus_manifest import load_corpus_manifest
+
+        corpora = load_corpus_manifest(root)["corpora"]
     if links is None:
         links = json.loads((root / "corpus/catalog/sources.json").read_text(encoding="utf-8")).get("law_identity_links", [])
     index = load_national_index(root) if index is None else index

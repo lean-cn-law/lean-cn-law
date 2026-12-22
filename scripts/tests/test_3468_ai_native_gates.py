@@ -56,8 +56,8 @@ def _write_lf(path: Path, text: str) -> None:
 
 class TwoClassHotspotIsolationTests(unittest.TestCase):
     def test_hotspot_class_sets_and_backward_compatibility(self) -> None:
-        self.assertEqual(len(generated_hotspots.CLASS_A_GENERATED_HOTSPOTS), 17)
-        self.assertEqual(len(generated_hotspots.CLASS_B_MARKER_HOTSPOTS), 8)
+        self.assertEqual(len(generated_hotspots.CLASS_A_GENERATED_HOTSPOTS), 36)
+        self.assertEqual(len(generated_hotspots.CLASS_B_MARKER_HOTSPOTS), 10)
         self.assertEqual(
             generated_hotspots.CLASS_A_GENERATED_HOTSPOTS & generated_hotspots.CLASS_B_MIXED_HOTSPOTS,
             frozenset(),
@@ -69,6 +69,10 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
         for path in (
             "CnLaw.lean",
             "CnLaw/AxiomAudit.lean",
+            "CnLaw/Generated/SkeletonProofs.lean",
+            "CnLaw/Generated/CorpusDigests.lean",
+            "reports/skeleton_audit.json",
+            "results/faults.json",
             "results/unified_defects_ledger.json",
             "site/assets/theorem-map/progress-data.js",
             "site/assets/theorem-map/explain-data.js",
@@ -79,6 +83,8 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
         for path in (
             "README.md",
             "README_EN.md",
+            "docs/README.md",
+            "docs/en/README.md",
             "docs/STATUS.md",
             "docs/en/STATUS.md",
             "docs/legal-mapping.md",

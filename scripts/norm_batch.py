@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from build_skeleton import MODULE_NAMES
+from corpus_manifest import resolve_module_name
 from dated_references import day_key
 from norm_sources import CorpusIndex, Position, Rejection
 
@@ -145,7 +146,7 @@ def lean_position(p):
 
 def section(p):
     suffix = f"_{p.suffix}" if p.suffix else ""
-    return f"Generated.{MODULE_NAMES[p.corpus]}.sec_{p.article}{suffix}"
+    return f"Generated.{resolve_module_name(p.corpus, MODULE_NAMES)}.sec_{p.article}{suffix}"
 
 
 def owner_loc(p, index):

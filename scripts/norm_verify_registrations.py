@@ -129,7 +129,9 @@ def _derive_pinned_edition(shard: dict, law: str, root: Path, where: str) -> str
         if manifest_rel == "corpus/manifest.json":
             m_path = root / "corpus/manifest.json"
             if m_path.is_file():
-                m_data = json.loads(m_path.read_text(encoding="utf-8"))
+                from corpus_manifest import load_corpus_manifest
+
+                m_data = load_corpus_manifest(root)
                 by_id = {e.get("id"): e for e in m_data.get("corpora", [])}
                 cids = (
                     [ct["corpus_id"]]

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STAGES = {
     "topic": (
         ("sync_registry.py", "--check-topic"),
+        ("build_skeleton.py", "--check-topic"),
         ("defect_findings.py", "--check"),
         ("build_defect_ledger.py", "--check-topic"),
         ("verification/repo_layout.py", "--check"),
@@ -20,7 +21,7 @@ STAGES = {
         ("article_dedup_index.py", "--check-topic"),
     ),
     "regenerate": (
-        ("build_skeleton.py",),
+        ("build_skeleton.py", "--exclude-global"),
         ("build_site.py", "--exclude-phase3"),
     ),
     "checks": (

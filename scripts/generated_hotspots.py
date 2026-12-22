@@ -29,10 +29,42 @@ TRUSTED_SYNC_LOGINS: frozenset[str] = frozenset(
 )
 
 # Class A: pure auto-generated global files refreshed by post-merge workflows.
+SKELETON_GENERATOR_SCRIPTS: frozenset[str] = frozenset(
+    {
+        "scripts/build_skeleton.py",
+        "scripts/corpus_manifest.py",
+        "scripts/parsers.py",
+        "scripts/dated_references.py",
+        "scripts/edition_history.py",
+        "scripts/citation_index.py",
+        "scripts/civil_structure.py",
+        "scripts/generation/temporal_validity.py",
+    }
+)
+
 CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
     {
         "CnLaw.lean",
         "CnLaw/AxiomAudit.lean",
+        "CnLaw/Generated/CorpusDigests.lean",
+        "CnLaw/Generated/SkeletonProofs.lean",
+        "CnLaw/Generated/DatedReferenceData.lean",
+        "CnLaw/Generated/ValidityEvents.lean",
+        "CnLaw/Generated/EditionHistory.lean",
+        "reports/citation_index.json",
+        "reports/skeleton_audit.json",
+        "reports/civil_structure_refs.json",
+        "results/SCHEMA.md",
+        "results/faults.csv",
+        "results/faults.json",
+        "results/faults.jsonl",
+        "results/summary.csv",
+        "results/summary.json",
+        "results/by-family/reference.csv",
+        "results/by-family/numbering.csv",
+        "results/by-family/wording.csv",
+        "results/by-family/logic.csv",
+        "results/by-family/outdated.csv",
         "results/unified_defects_ledger.json",
         "site/assets/defects_ledger.json",
         "site/assets/contributors.json",
@@ -55,6 +87,25 @@ CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
 CLASS_A_GENERATOR_SCRIPTS: dict[str, frozenset[str]] = {
     "CnLaw.lean": frozenset({"scripts/sync_registry.py"}),
     "CnLaw/AxiomAudit.lean": frozenset({"scripts/sync_registry.py"}),
+    "CnLaw/Generated/CorpusDigests.lean": SKELETON_GENERATOR_SCRIPTS,
+    "CnLaw/Generated/SkeletonProofs.lean": SKELETON_GENERATOR_SCRIPTS,
+    "CnLaw/Generated/DatedReferenceData.lean": SKELETON_GENERATOR_SCRIPTS,
+    "CnLaw/Generated/ValidityEvents.lean": SKELETON_GENERATOR_SCRIPTS,
+    "CnLaw/Generated/EditionHistory.lean": SKELETON_GENERATOR_SCRIPTS,
+    "reports/citation_index.json": SKELETON_GENERATOR_SCRIPTS,
+    "reports/skeleton_audit.json": SKELETON_GENERATOR_SCRIPTS,
+    "reports/civil_structure_refs.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/SCHEMA.md": SKELETON_GENERATOR_SCRIPTS,
+    "results/faults.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/faults.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/faults.jsonl": SKELETON_GENERATOR_SCRIPTS,
+    "results/summary.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/summary.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/by-family/reference.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/by-family/numbering.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/by-family/wording.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/by-family/logic.csv": SKELETON_GENERATOR_SCRIPTS,
+    "results/by-family/outdated.csv": SKELETON_GENERATOR_SCRIPTS,
     "results/unified_defects_ledger.json": frozenset({"scripts/build_defect_ledger.py"}),
     "site/assets/defects_ledger.json": frozenset({"scripts/build_defect_ledger.py", "scripts/build_site.py"}),
     "site/assets/contributors.json": frozenset({"scripts/sync_contributors.py"}),
@@ -85,12 +136,15 @@ MARKER_STATUS_SUMMARY: tuple[str, str] = ("<!-- status-summary:start -->", "<!--
 MARKER_STATUS: tuple[str, str] = ("<!-- status:start -->", "<!-- status:end -->")
 MARKER_PORTAL_PROGRESS: tuple[str, str] = ("<!-- portal-progress:start -->", "<!-- portal-progress:end -->")
 MARKER_MAPPING_SHARDS: tuple[str, str] = ("<!-- mapping-shards:start -->", "<!-- mapping-shards:end -->")
+MARKER_TOPIC_NOTES: tuple[str, str] = ("<!-- topic-notes:start -->", "<!-- topic-notes:end -->")
 MARKER_CONTRIBUTORS: tuple[str, str] = ("<!-- contributors:start -->", "<!-- contributors:end -->")
 
 # Class B: mixed human-prose + auto-sync marker-block files.
 CLASS_B_MARKER_HOTSPOTS: dict[str, tuple[tuple[str, str], ...]] = {
     "README.md": (MARKER_STATUS_SUMMARY, MARKER_CONTRIBUTORS),
     "README_EN.md": (MARKER_STATUS_SUMMARY, MARKER_CONTRIBUTORS),
+    "docs/README.md": (MARKER_TOPIC_NOTES,),
+    "docs/en/README.md": (MARKER_TOPIC_NOTES,),
     "docs/STATUS.md": (MARKER_STATUS,),
     "docs/en/STATUS.md": (MARKER_STATUS,),
     "docs/legal-mapping.md": (MARKER_MAPPING_SHARDS,),
@@ -106,8 +160,13 @@ CLASS_B_MARKER_GENERATORS: dict[tuple[str, str], frozenset[str]] = {
     MARKER_STATUS: frozenset({"scripts/sync_registry.py"}),
     MARKER_PORTAL_PROGRESS: frozenset({"scripts/sync_registry.py", "scripts/build_site.py"}),
     MARKER_MAPPING_SHARDS: frozenset({"scripts/sync_registry.py"}),
+    MARKER_TOPIC_NOTES: frozenset({"scripts/sync_registry.py"}),
     MARKER_CONTRIBUTORS: frozenset({"scripts/sync_contributors.py"}),
 }
+
+MANIFEST_APPEND_ALLOW_SCRIPTS: frozenset[str] = frozenset(
+    {"scripts/fetch_corpus.py", "scripts/corpus_manifest.py"}
+)
 
 # Backward-compatible union of all Class A and Class B hotspot paths.
 FORBIDDEN_TOPIC_HOTSPOTS: frozenset[str] = CLASS_A_GENERATED_HOTSPOTS | CLASS_B_MIXED_HOTSPOTS
@@ -285,6 +344,51 @@ def check_generated_hotspot_isolation(
                     "but marker-block content must stay identical to base unless its generator script is changed). "
                     f"Restore command: `git checkout {restore_ref} -- {rel}`"
                 )
+
+    # 3. Sharded corpus manifest guard: forbid appending new corpus IDs to central corpus/manifest.json.
+    if "corpus/manifest.json" in changed_set and not (changed_set & MANIFEST_APPEND_ALLOW_SCRIPTS):
+        manifest_path = root / "corpus/manifest.json"
+        if not manifest_path.is_file():
+            errors.append(
+                f"corpus/manifest.json: missing/deleted on disk; restore with `git checkout {restore_ref} -- corpus/manifest.json`"
+            )
+        elif not base_sha:
+            errors.append(
+                "corpus/manifest.json: modified without a base SHA to verify no new entries were appended "
+                f"(add new statutes via corpus/manifest.d/<id>.json instead). Restore command: `git checkout {restore_ref} -- corpus/manifest.json`"
+            )
+        else:
+            try:
+                base_manifest_text = read_base_file(root, base_sha, "corpus/manifest.json")
+                cur_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                base_manifest = json.loads(base_manifest_text) if base_manifest_text is not None else None
+            except (TopicBaseError, OSError, json.JSONDecodeError) as exc:
+                errors.append(
+                    f"corpus/manifest.json: cannot verify manifest shard isolation against base {base_sha} ({exc}); "
+                    f"restore with `git checkout {restore_ref} -- corpus/manifest.json`"
+                )
+            else:
+                if not isinstance(cur_manifest, dict) or not isinstance(base_manifest, dict):
+                    errors.append(
+                        f"corpus/manifest.json: unreadable base or working-tree manifest; restore with `git checkout {restore_ref} -- corpus/manifest.json`"
+                    )
+                else:
+                    def _ids(doc: dict) -> set[str]:
+                        out: set[str] = set()
+                        for bucket in ("corpora", "historical_editions"):
+                            for item in doc.get(bucket, []):
+                                if isinstance(item, dict) and isinstance(item.get("id"), str):
+                                    out.add(item["id"])
+                        return out
+
+                    added_ids = sorted(_ids(cur_manifest) - _ids(base_manifest))
+                    if added_ids:
+                        examples = ", ".join(f"corpus/manifest.d/{cid}.json" for cid in added_ids[:3])
+                        errors.append(
+                            f"corpus/manifest.json: do not append new corpus entries ({added_ids}) to central corpus/manifest.json; "
+                            f"create one-file shard(s) instead ({examples}) and run `python scripts/build_skeleton.py --only <id>`. "
+                            f"Restore command: `git checkout {restore_ref} -- corpus/manifest.json`"
+                        )
 
     return errors
 
