@@ -9,7 +9,7 @@
 
 ### 一、《代表法》（`cn_02_023`）模块与核心证明
 
-模块根路径 `CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy` 下按章组织为 4 个独立模块：
+模块根路径 `CnLaw.Semantics.Constitutional.Deputies` 下按章组织为 4 个独立模块：
 
 | 模块 | 覆盖条款 | 核心制度要件、法定边界与已证结论 | 代表性公开定理 |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@
 
 ### 二、《民族区域自治法》（`cn_02_009`）模块与核心证明
 
-模块根路径 `CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy` 下按章组织为 4 个独立模块：
+模块根路径 `CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy` 下按章组织为 4 个独立模块：
 
 | 模块 | 覆盖条款 | 核心制度要件、法定边界与已证结论 | 代表性公开定理 |
 | --- | --- | --- | --- |

@@ -3,7 +3,7 @@ import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.AutonomyFoundations
+import CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy.AutonomyFoundations
 
 /-!
 # 《中华人民共和国民族区域自治法》第六、七章：上级国家机关职责、企业隶属同意门禁与附则

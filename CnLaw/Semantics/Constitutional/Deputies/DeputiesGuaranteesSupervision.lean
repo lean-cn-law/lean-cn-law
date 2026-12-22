@@ -6,9 +6,9 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitutional.Deputies.Duties
-import CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.DeputiesFoundations
-import CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.DeputiesSessionWork
-import CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.DeputiesRecessActivities
+import CnLaw.Semantics.Constitutional.Deputies.DeputiesFoundations
+import CnLaw.Semantics.Constitutional.Deputies.DeputiesSessionWork
+import CnLaw.Semantics.Constitutional.Deputies.DeputiesRecessActivities
 
 /-!
 # 《中华人民共和国全国人民代表大会和地方各级人民代表大会代表法》第四至六章：履职保障、监督与附则

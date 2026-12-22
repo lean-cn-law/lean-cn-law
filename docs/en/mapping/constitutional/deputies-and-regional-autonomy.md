@@ -9,7 +9,7 @@ Scoped quotation verification boundary: the 8 modules contain 239 `SourceText.in
 
 ### 1. Deputies Law (`cn_02_023`) Modules and Core Proofs
 
-Organized into four chapter-aligned modules under `CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy`:
+Organized into four chapter-aligned modules under `CnLaw.Semantics.Constitutional.Deputies`:
 
 | Module | Covered Articles | Statutory Rules, Boundaries, and Proved Results | Representative Public Theorems |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Organized into four chapter-aligned modules under `CnLaw.Semantics.Constitutiona
 
 ### 2. Law on Regional National Autonomy (`cn_02_009`) Modules and Core Proofs
 
-Organized into four chapter-aligned modules under `CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy`:
+Organized into four chapter-aligned modules under `CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy`:
 
 | Module | Covered Articles | Statutory Rules, Boundaries, and Proved Results | Representative Public Theorems |
 | --- | --- | --- | --- |
