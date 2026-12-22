@@ -42,6 +42,53 @@ from verify_national import (  # noqa: E402
 
 
 class TestNationalLayer12(unittest.TestCase):
+    def test_batched_build_preserves_orphans_and_requires_the_root_once(self):
+        import verify_national as verify
+
+        for modules in (["CnLawNational.Orphan"], ["CnLawNational.Orphan", "CnLawNational"]):
+            with mock.patch.object(verify, "national_lean_files", return_value=["fixture"]), \
+                 mock.patch.object(verify, "check_purity"), \
+                 mock.patch.object(verify, "national_lean_modules", return_value=modules), \
+                 mock.patch.object(verify, "run_cmd") as run, \
+                 mock.patch.object(verify, "collect_native_national_theorems", side_effect=StopIteration):
+                with self.assertRaises(StopIteration):
+                    verify.main()
+                self.assertEqual(run.call_args_list, [
+                    mock.call(verify.lean_cmd("lake build CnLawNational.Orphan CnLawNational")),
+                    mock.call([sys.executable, "scripts/evaluate_elements.py", "--check"]),
+                ])
+
+    def test_concurrent_benchmark_failure_blocks_national(self):
+        import verify_national as verify
+
+        def run(command, **kwargs):
+            if "scripts/evaluate_elements.py" in command:
+                raise RuntimeError("benchmark drift")
+            return "'tested' does not depend on any axioms"
+
+        with mock.patch.object(verify, "national_lean_files", return_value=["fixture"]), \
+             mock.patch.object(verify, "check_purity"), \
+             mock.patch.object(verify, "national_lean_modules", return_value=["CnLawNational"]), \
+             mock.patch.object(verify, "run_cmd", side_effect=run), \
+             mock.patch.object(verify, "collect_native_national_theorems", return_value=(["tested"], {"tested"})):
+            with self.assertRaisesRegex(RuntimeError, "benchmark drift"):
+                verify.main()
+
+    def test_nested_audit_name_is_a_regular_national_module(self) -> None:
+        import verify_national
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            audit = root / "CnLawNational/AxiomAudit.lean"
+            nested = root / "CnLawNational/N/Administrative/AxiomAudit.lean"
+            nested.parent.mkdir(parents=True)
+            audit.write_text("theorem rootOnly : True := True.intro\n", encoding="utf-8")
+            nested.write_text("theorem nestedProbe : True := True.intro\n", encoding="utf-8")
+            with mock.patch.object(verify_national, "ROOT", root):
+                self.assertEqual(verify_national.national_lean_modules(),
+                                 ["CnLawNational.N.Administrative.AxiomAudit"])
+                self.assertEqual(collect_declared_theorems(national_lean_files()), {"nestedProbe"})
+
     def test_skeleton_index_covers_all_300_live_statutes_and_effective_dates(self) -> None:
         idx_path = ROOT / "reports" / "national_300_skeleton_index.json"
         self.assertTrue(idx_path.is_file(), "Missing reports/national_300_skeleton_index.json")

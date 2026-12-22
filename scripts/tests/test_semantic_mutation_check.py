@@ -13,6 +13,7 @@ import contextlib
 import copy
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -22,6 +23,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_norm_verify  # noqa: E402
 import semantic_mutation_check as smc  # noqa: E402
 
 
@@ -163,6 +165,32 @@ class ScopeIsolationAndMaskingTests(unittest.TestCase):
         self.assertNotIn("<", masked)
         self.assertIn("x'", masked)
 
+    def test_raw_string_decoys_do_not_replace_real_mutation_targets(self) -> None:
+        src = (
+            'def eligible (n : Nat) : Bool :=\n'
+            '  let _note := r##"示例 "#\n'
+            'import CnLaw.Decoy\n'
+            'def phantom (m : Nat) := m < 99\n'
+            '"##\n'
+            '  decide (n < 3)\n'
+            'theorem boundary : eligible 3 = false := by decide\n'
+        )
+        decls, mutants = smc.generate_mutants_for_source(src, 'CnLaw/Raw.lean')
+        self.assertEqual([d.name for d in decls], ['eligible', 'boundary'])
+        self.assertFalse(smc._directly_imports(src, 'CnLaw.Decoy'))
+        self.assertEqual({(m.decl_name, m.line) for m in mutants}, {('eligible', 6)})
+        self.assertEqual({m.original for m in mutants}, {'<', '3'})
+        for m in mutants:
+            self.assertEqual(src[m.start_offset:m.end_offset], m.original)
+
+    def test_raw_string_delimiters_and_identifier_boundary(self) -> None:
+        for literal in ('r"end\\"', 'r#"" /- -- < 5"#', 'r###"a"##\nb"###'):
+            with self.subTest(literal=literal):
+                expected = ''.join('\n' if c == '\n' else ' ' for c in literal)
+                self.assertEqual(smc.mask_lean_source(literal + ' n < 3'), expected + ' n < 3')
+        self.assertEqual(smc.mask_lean_source('bar"a\\"b"'), 'bar' + ' ' * 6)
+        self.assertEqual(smc.mask_lean_source('r#"unfinished < 3'), ' ' * 17)
+
     def test_never_mutates_theorems_lemmas_examples_comments_strings_or_io_helpers(self) -> None:
         decls, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, "CnLaw/Demo.lean")
         decl_by_name = {d.name: d for d in decls}
@@ -198,6 +226,155 @@ class ScopeIsolationAndMaskingTests(unittest.TestCase):
         for m in mutants:
             self.assertGreaterEqual(m.line, 2, f"Mutated signature on line 1: {m}")
             self.assertNotEqual(m.original, "10")
+
+    def test_proofs_end_mutable_declarations(self) -> None:
+        cases = (
+            ("theorem", "  theorem test : 10 = 10 := rfl\n", 0),
+            ("lemma", "  private lemma test : 10 = 10 := rfl\n", 0),
+            ("example", "  example : 10 = 10 := by\n    rfl\n", 0),
+            ("example", "  example: 10 = 10 := rfl\n", 0),
+            ("example", "  example(n : Nat) : 10 = 10 := rfl\n", 0),
+            ("theorem", "  theorem«test» : 10 = 10 := rfl\n", 0),
+            ("theorem", "@[simp]theorem test : (10 : Nat) + 0 = 10 := rfl\n", 0),
+            ("theorem", "@[simp] theorem test : (10 : Nat) + 0 = 10 := rfl\n", 0),
+            ("theorem", "  @[simp]theorem test : (10 : Nat) + 0 = 10 := rfl\n", 0),
+            ("theorem", "  @[simp] theorem test : (10 : Nat) + 0 = 10 := rfl\n", 0),
+            ("theorem", "  @[simp] private theorem test : (10 : Nat) + 0 = 10 := rfl\n", 0),
+            ("theorem", "  @[simp]\n  theorem test : (10 : Nat) + 0 = 10 := rfl\n", 1),
+        )
+        for def_kind in ("def", "abbrev"):
+            for proof_kind, proof, attr_lines in cases:
+                with self.subTest(def_kind=def_kind, proof=proof):
+                    before = f"{def_kind} x : Nat := 5\n"
+                    after = "def y : Nat :=\n  7\n"
+                    src = before + proof + after
+                    decls, mutants = smc.generate_mutants_for_source(src, "CnLaw/Indented.lean")
+                    self.assertEqual([d.kind for d in decls], [def_kind, proof_kind, "def"])
+                    x, p, y = decls
+                    self.assertEqual((x.name, y.name), ("x", "y"))
+                    self.assertEqual((x.end_offset, x.end_line), (len(before), 1))
+                    self.assertIsNone(p.body_start_offset)
+                    attr_size = sum(len(s) for s in proof.splitlines(keepends=True)[:attr_lines])
+                    self.assertEqual(p.start_offset, len(before) + attr_size)
+                    self.assertEqual(p.start_line, 2 + attr_lines)
+                    self.assertEqual(p.end_offset, len(before + proof))
+                    self.assertEqual(y.start_offset, len(before + proof))
+                    self.assertEqual(y.start_line, 2 + proof.count("\n"))
+                    self.assertEqual(y.end_line, y.start_line + 1)
+
+                    expected = {
+                        ("x", "5", "4", before.index("5"), 1),
+                        ("x", "5", "6", before.index("5"), 1),
+                        ("y", "7", "6", src.rindex("7"), y.end_line),
+                        ("y", "7", "8", src.rindex("7"), y.end_line),
+                    }
+                    self.assertEqual(len(mutants), len(expected))
+                    self.assertEqual(
+                        {(m.decl_name, m.original, m.replacement, m.start_offset, m.line)
+                         for m in mutants},
+                        expected,
+                    )
+                    for m in mutants:
+                        self.assertEqual(m.end_offset, m.start_offset + 1)
+                        self.assertEqual(src[m.start_offset:m.end_offset], m.original)
+
+    def test_indented_definitions_do_not_expand_mutation_scope(self) -> None:
+        src = (
+            "  def hidden : Nat := 9\n"
+            "  abbrev hiddenAlias : Nat := 11\n"
+            "  theorem test : 10 = 10 := rfl\n"
+        )
+        decls, mutants = smc.generate_mutants_for_source(src, "CnLaw/Indented.lean")
+        self.assertEqual([d.kind for d in decls], ["theorem"])
+        self.assertEqual(mutants, [])
+
+    def test_indented_proof_prefix_identifiers_are_not_boundaries(self) -> None:
+        for name in ("theorem'", "lemma?", "example!", "theorem.foo", "theorem℘"):
+            with self.subTest(name=name):
+                src = (
+                    f"def {name} (x : Nat) : Nat := x\n"
+                    "def x : Nat :=\n"
+                    f"  {name} 42\n"
+                )
+                decls, mutants = smc.generate_mutants_for_source(src, "CnLaw/Indented.lean")
+                self.assertEqual([d.kind for d in decls], ["def", "def"])
+                self.assertEqual(decls[1].end_line, 3)
+                pos = src.index("42")
+                self.assertEqual(len(mutants), 2)
+                self.assertEqual(
+                    {(m.decl_name, m.original, m.replacement,
+                      m.start_offset, m.end_offset, m.line) for m in mutants},
+                    {("x", "42", replacement, pos, pos + 2, 3)
+                     for replacement in ("41", "43")},
+                )
+
+class RunCmdBoundaryTests(unittest.TestCase):
+    def test_local_and_downstream_command_vs_proof(self) -> None:
+        model = ("import Lean\nopen Lean Elab Command\nnamespace Toy\n"
+                 "def below (n : Nat) := decide (n < 7)\n")
+        for command, body in (
+            (True, 'theorem Anchor : True := True.intro\n'
+                   '  run_cmd if below 7 then throwError "gate failed"\n'),
+            (False, "theorem Anchor : below 7 = false := by\n  decide\n"),
+        ):
+            decls, mutants = smc.generate_mutants_for_source(model + body + "end Toy\n", "Toy.lean")
+            mutant = next(m for m in mutants if m.operator == "comparison_flip")
+            self.assertEqual((mutant.original, mutant.replacement), ("<", "≤"))
+            downstream = smc.parse_declarations("import Toy\nopen Lean Elab Command Toy\n" + body)
+            message = "gate failed" if command else "tactic 'decide' proved that the proposition is false"
+            with self.subTest(command=command, stage="local"):
+                result = smc.classify_compile_result(
+                    1, f"/tmp/Mutant.lean:6:3: error: {message}", mutant, decls,
+                )
+                self.assertEqual(result[:4], (
+                    ("INVALID", "none", "other_def_elaboration_error", []) if command
+                    else ("KILLED", "local", "proof_rejected", ["Anchor"])
+                ))
+            with self.subTest(command=command, stage="downstream"):
+                result = smc.classify_compile_result(
+                    0, "", mutant, decls, killed_downstream_rel="Consumer.lean",
+                    downstream_output=f"Consumer.lean:4:3: error: {message}",
+                    downstream_declarations=downstream,
+                )
+                self.assertEqual(result[:4], (
+                    ("INVALID", "none", "downstream_syntax_or_elab_error", []) if command
+                    else ("KILLED", "downstream", "downstream_proof_rejected", ["Anchor"])
+                ))
+
+    def test_run_cmd_identifier_prefixes_are_not_boundaries(self) -> None:
+        for name in ("run_cmd'", "run_cmd.foo", "run_cmd?", "run_cmd!", "run_cmd₂", "run_cmd℘"):
+            with self.subTest(name=name):
+                decls = smc.parse_declarations(f"theorem Anchor : True :=\n  {name}\n")
+                self.assertEqual([(d.name, d.end_line) for d in decls], [("Anchor", 2)])
+
+
+class ArrayLiteralBoundaryTests(unittest.TestCase):
+    def test_array_proof_rejection_is_killed(self) -> None:
+        for prefix, column in (("#[", 28), ("#v[", 29)):
+            with self.subTest(prefix=prefix):
+                source = ("namespace Toy\n"
+                          "def below (n : Nat) := decide (n < 7)\n"
+                          f"theorem OnLine : {prefix}below 7][0]! = false :=\n"
+                          f"  {prefix}below 7] |> fun _ => by decide\nend Toy\n")
+                decls, mutants = smc.generate_mutants_for_source(source, "Toy.lean")
+                mutant = next(m for m in mutants if m.operator == "comparison_flip")
+                result = smc.classify_compile_result(
+                    1, f"/tmp/Mutant.lean:4:{column}: error: Tactic `decide` proved that the proposition is false",
+                    mutant, decls,
+                )
+                self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", ["OnLine"]))
+
+    def test_array_def_keeps_mutations_and_hash_commands_remain_barriers(self) -> None:
+        for prefix in ("#[", "#v["):
+            for command in ("#guard true", "#customCheck"):
+                with self.subTest(prefix=prefix, command=command):
+                    source = ("def below (n : Nat) : Bool :=\n"
+                              f"  {prefix}decide (n < 7)][0]!\n"
+                              f"  {command}\n")
+                    decls, mutants = smc.generate_mutants_for_source(source, "Toy.lean")
+                    self.assertEqual([(d.name, d.end_line) for d in decls], [("below", 2)])
+                    self.assertIn(("below", "<", "≤"),
+                                  {(m.decl_name, m.original, m.replacement) for m in mutants})
 
 
 class MutationOperatorTests(unittest.TestCase):
@@ -260,6 +437,113 @@ class MutationOperatorTests(unittest.TestCase):
         self.assertEqual([m.mutant_id for m in sel_a], [f"demo-{i:02d}" for i in range(1, 9)])
 
 
+class DownstreamDiscoveryTests(unittest.TestCase):
+    def test_missing_import_avoids_lexing_but_candidates_are_checked(self):
+        with patch.object(smc, "mask_lean_source", wraps=smc.mask_lean_source) as mask:
+            self.assertFalse(smc._directly_imports("import Other", "Target"))
+            mask.assert_not_called()
+            self.assertFalse(smc._directly_imports("-- import Target", "Target"))
+            self.assertTrue(smc._directly_imports("import /- Other -/ Target", "Target"))
+            self.assertEqual(mask.call_count, 2)
+
+    def test_real_bridge_uses_generated_witness_entry(self) -> None:
+        self.assertEqual(
+            smc.discover_direct_importers("CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean"),
+            ["CnLaw/Generated/CivilCommercial/NormVerify.lean", "tests/semantics/CreditorRevocationDeadline.lean"],
+        )
+
+    def test_fragment_body_is_checked_through_generated_entry(self) -> None:
+        fragment = (ROOT / "scripts/norm_verify_witnesses.lean").read_text(encoding="utf-8")
+        generated = (ROOT / "CnLaw/Generated/CivilCommercial/NormVerify.lean").read_text(encoding="utf-8")
+        # Discovered checks follow the witness sections in the generated entry.
+        names = ("NormSemanticsPilot", "NormSemanticsPilot.CrossProvision",
+                 "NormSemanticsPilot.ExactTimePeriod")
+        sections = build_norm_verify.reviewed_sections()
+        body = "\n\n".join(sections[name] for name in names) + "\n"
+        self.assertIn(body, fragment)
+        start = generated.index("section\n")
+        self.assertEqual(generated[start:start + len(body)], body)
+        self.assertEqual(generated.splitlines().count("section"), len(names))
+        self.assertIn("def NormSemanticsPilot.civilCode", generated)
+        self.assertNotIn("def NormSemanticsPilot.civilCode", fragment)
+
+    def test_direct_imports_ignore_decoys_and_keep_existing_order(self) -> None:
+        module = "CnLaw.Semantics.Target"
+        direct = f"import {module}\n"
+        files = {
+            "CnLaw/Semantics/Target.lean": direct,
+            "CnLaw/Semantics/B.lean": f"import Std {module} -- comment\n",
+            "CnLaw/Semantics/A.lean": f"import /- comment -/ {module}\n",
+            "CnLaw/Findings/F.lean": direct,
+            "CnLaw/Generated/G.lean": direct,
+            "CnLaw/Examples/E.lean": direct,
+            "CnLaw/Kernel/K.lean": direct,
+            "CnLawNormVerify/N.lean": direct,
+            "scripts/judgments/witness.lean": direct,
+            "tests/semantics/Outputs.lean": direct,
+            "tests/semantics/Other.lean": "import CnLaw.Semantics.TargetExtra\n",
+            "tests/fixtures/Broken.lean": direct,
+            "CnLaw/Semantics/Comments.lean": f"/- outer /- nested -/\n{direct}-/\n-- {direct}",
+            "CnLaw/Semantics/String.lean": f'def text := "\n{direct}"\n',
+            "CnLaw/Semantics/Prefix.lean": f"import {module}Extra\nimport {module}.Child\nimport {module}'\n",
+            "CnLaw/Semantics/Transitive.lean": "import CnLaw.Semantics.A\n",
+            "CnLaw.lean": direct,
+            "CnLawNormVerify.lean": direct,
+            "CnLaw/Generated/.cache/Copy.lean": direct,
+            "CnLaw/Semantics/__pycache__/Copy.lean": direct,
+            ".lake/build/Copy.lean": direct,
+            "docs/Example.lean": direct,
+            "scripts/unrelated.lean": direct,
+            "scripts/norm_verify_witnesses.lean": direct,
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for rel, source in files.items():
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding="utf-8")
+            expected = [
+                "CnLaw/Semantics/A.lean", "CnLaw/Semantics/B.lean", "CnLaw/Findings/F.lean",
+                "CnLaw/Examples/E.lean", "CnLaw/Generated/G.lean", "CnLaw/Kernel/K.lean",
+                "CnLawNormVerify/N.lean", "scripts/judgments/witness.lean", "tests/semantics/Outputs.lean",
+            ]
+            self.assertEqual(smc.discover_direct_importers("CnLaw/Semantics/Target.lean", root), expected)
+            self.assertEqual(smc.discover_direct_importers("CnLaw/Semantics/Target.lean", root), expected)
+
+    def test_public_output_regressions_are_direct_consumers(self) -> None:
+        consumer = "tests/semantics/ReviewOutputs.lean"
+        for module in ("CivilCommercial/Contracts/ConstructionAuditAppraisal",
+                       "Procedural/Extradition/ExtraditionReview"):
+            self.assertIn(consumer, smc.discover_direct_importers(f"CnLaw/Semantics/{module}.lean"))
+        self.assertNotIn(consumer, smc.discover_direct_importers("CnLaw/Kernel/Organization.lean"))
+
+    def test_real_normverify_and_judgment_consumers(self) -> None:
+        cases = (
+            ("CnLaw/Semantics/Shared/ActionVocabulary.lean", "CnLawNormVerify/Conformance.lean"),
+            ("CnLaw/Semantics/Social/LaborContract/Basic.lean", "scripts/judgments/guiding_cases_labor_and_time_effect.lean"),
+        )
+        for module, consumer in cases:
+            with self.subTest(module=module):
+                self.assertIn(consumer, smc.discover_direct_importers(module))
+
+    def test_real_dry_run_reports_plan_and_fragment_without_compiling(self) -> None:
+        with tempfile.TemporaryDirectory() as td, patch.object(smc, "_run_isolated_lean_compile") as compile_lean:
+            out = Path(td) / "dry-run.json"
+            with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                rc = smc.main([
+                    "--file", "CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean",
+                    "--dry-run", "--check-downstream", "--json-out", str(out),
+                ])
+            self.assertEqual(rc, 0)
+            compile_lean.assert_not_called()
+            payload = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(payload["downstream_importers"], ["CnLaw/Generated/CivilCommercial/NormVerify.lean", "tests/semantics/CreditorRevocationDeadline.lean"])
+            self.assertEqual(payload["downstream_unchecked_sources"], ["scripts/norm_verify_witnesses.lean"])
+            self.assertNotIn("baseline_ok", payload)
+            self.assertIn("Not compiled independently", stdout.getvalue())
+            self.assertIn("no witness main execution", stdout.getvalue())
+
+
 class ClassificationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.decls, self.mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, "CnLaw/Demo.lean")
@@ -283,19 +567,95 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(decls, ["rate_anchor"])
         self.assertIn("decide", excerpt)
 
+    def test_stdin_proof_rejection_and_existing_invalid_boundaries(self) -> None:
+        source = "namespace Toy\ndef below (n : Nat) := decide (n < 7)\ntheorem Seven : below 7 = false := by decide\nend Toy\n"
+        decls, mutants = smc.generate_mutants_for_source(source, "CnLaw/Toy.lean")
+        mutant = next(m for m in mutants if m.original == "<" and m.replacement == "≤")
+        proof = "<stdin>:3:38: error: Tactic `decide` proved that the proposition is false"
+        tagged = proof.replace("error:", "error(lean.typeMismatch):")
+        for output in (proof, tagged, proof + "\n" + tagged):
+            with self.subTest(output=output):
+                result = smc.classify_compile_result(1, output, mutant, decls)
+                self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", ["Seven"]))
+        cases = (
+            (1, proof.replace(":3:38:", ":2:38:"), "def_elaboration_or_syntax_error"),
+            (1, proof.replace(":3:38:", ":99:38:"), "other_def_elaboration_error"),
+            (1, proof + "\n<stdin>:2:5: error: type mismatch", "def_elaboration_or_syntax_error"),
+            (1, proof + "\n<stdin>:3:5: error: expected token", "def_elaboration_or_syntax_error"),
+            (1, proof + "\nobject file does not exist", "environment_error"),
+            (1, proof + "\nmaximum recursion depth has been reached", "resource_limit"),
+            (124, proof, "timeout"),
+            (137, proof, "environment_error"),
+        )
+        for rc, output, reason in cases:
+            with self.subTest(rc=rc, output=output):
+                self.assertEqual(smc.classify_compile_result(rc, output, mutant, decls)[:4],
+                                 ("INVALID", "none", reason, []))
+        shifted = proof.replace(":3:38:", ":4:38:")
+        self.assertEqual(smc.classify_compile_result(1, shifted, mutant, decls, line_delta=1)[:4],
+                         ("KILLED", "local", "proof_rejected", ["Seven"]))
+
+    def test_stdin_source_must_be_exact_and_unmixed(self) -> None:
+        proof = f"<stdin>:{self.thm_line}:2: error: type mismatch"
+        for path in ("stdin", "./<stdin>", "/tmp/<stdin>", "<stdin>.lean",
+                     "<stdin>/Mutant.lean", "<other>/CnLaw/Demo.lean", "CnLaw/Unrelated.lean",
+                     "/tmp/Mutant.lean", "CnLaw/Demo.lean"):
+            other = proof.replace("<stdin>", path)
+            outputs = [proof + "\n" + other, other + "\n" + proof]
+            if path not in ("/tmp/Mutant.lean", "CnLaw/Demo.lean"):
+                outputs.append(other)
+            for output in outputs:
+                with self.subTest(output=output):
+                    self.assertEqual(smc.classify_compile_result(1, output, self.rate_mut, self.decls)[:4],
+                                     ("INVALID", "none", "unknown_compile_failure", []))
+        downstream = proof.replace("<stdin>", "CnLaw/Downstream.lean")
+        for output in (proof, proof.replace("<stdin>", "<stdin>/CnLaw/Downstream.lean"),
+                       proof + "\n" + downstream, downstream + "\n" + proof):
+            with self.subTest(downstream=output):
+                result = smc.classify_compile_result(
+                    0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Downstream.lean",
+                    downstream_output=output, downstream_declarations=self.decls,
+                )
+                self.assertEqual(result[:4], ("INVALID", "none", "downstream_unknown_compile_failure", []))
+
+    def test_file_compilation_never_accepts_stdin_diagnostics(self) -> None:
+        for path, expected in (("<stdin>", "INVALID"), ("/tmp/Mutant.lean", "KILLED"),
+                               ("CnLaw/Demo.lean", "KILLED")):
+            output = f"{path}:{self.thm_line}:2: error: type mismatch"
+            with self.subTest(path=path), patch.object(
+                smc, "_run_isolated_lean_compile", return_value=(1, output, None, "", []),
+            ):
+                record = smc._evaluate_one_mutant(
+                    SAMPLE_LEAN, self.rate_mut, self.decls, root=ROOT, timeout_sec=90, downstream_rels=[],
+                )
+                self.assertEqual(record["status"], expected)
+                if expected == "INVALID":
+                    self.assertEqual(record["reason_category"], "unknown_compile_failure")
+                    self.assertEqual(record["killed_by_declarations"], [])
+
     def test_classify_killed_downstream(self) -> None:
-        status, stage, reason, _, excerpt = smc.classify_compile_result(
+        status, stage, reason, decls, excerpt = smc.classify_compile_result(
             0,
             "",
             self.rate_mut,
             self.decls,
             killed_downstream_rel="CnLaw/Downstream.lean",
-            downstream_output="CnLaw/Downstream.lean:42:2: error: omega could not prove the goal\n",
+            downstream_output=f"CnLaw/Downstream.lean:{self.thm_line + 1}:2: error: omega could not prove the goal\n",
+            downstream_declarations=self.decls,
         )
         self.assertEqual(status, "KILLED")
         self.assertEqual(stage, "downstream")
         self.assertEqual(reason, "downstream_proof_rejected")
+        self.assertEqual(decls, ["rate_anchor"])
         self.assertIn("omega", excerpt)
+
+    def test_missing_lake_is_not_a_downstream_proof_rejection(self) -> None:
+        result = smc.classify_compile_result(
+            0, "", self.rate_mut, self.decls,
+            killed_downstream_rel="CnLaw/Downstream.lean",
+            downstream_output="bash: line 1: lake: command not found\n",
+        )
+        self.assertEqual(result[:3], ("INVALID", "none", "downstream_environment_error"))
 
     def test_classify_invalid_when_error_inside_mutated_def(self) -> None:
         out = f"/tmp/Mutant.lean:{self.rate_mut.line}:4: error: type mismatch\n"
@@ -330,7 +690,363 @@ class ClassificationTests(unittest.TestCase):
         )
         self.assertEqual(status, "INVALID")
         self.assertEqual(stage, "none")
-        self.assertEqual(reason, "downstream_syntax_or_elab_error")
+        self.assertEqual(reason, "downstream_environment_error")
+
+    def test_downstream_errors_require_matching_proof_owners(self) -> None:
+        proof = f"CnLaw/Downstream.lean:{self.thm_line + 1}:2: error: type mismatch\n"
+        definition = f"CnLaw/Downstream.lean:{self.rate_mut.line}:2: error: type mismatch\n"
+        cases = (
+            ("", "downstream_unknown_compile_failure"),
+            ("lean crashed", "downstream_unknown_compile_failure"),
+            ("timeout", "downstream_timeout"),
+            (definition, "downstream_syntax_or_elab_error"),
+            (proof + definition, "downstream_syntax_or_elab_error"),
+            ("CnLaw/Downstream.lean:9999:0: error: type mismatch", "downstream_syntax_or_elab_error"),
+            (proof.replace("Downstream.lean", "Unrelated.lean"), "downstream_unknown_compile_failure"),
+            (proof.replace("type mismatch", "unknown identifier 'missing'"), "downstream_syntax_or_elab_error"),
+            (proof.replace("type mismatch", "(deterministic) timeout at 'isDefEq'"), "downstream_resource_limit"),
+        )
+        for output, reason in cases:
+            with self.subTest(output=output):
+                result = smc.classify_compile_result(
+                    0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Downstream.lean",
+                    downstream_output=output, downstream_declarations=self.decls,
+                )
+                self.assertEqual(result[:4], ("INVALID", "none", reason, []))
+        unmapped = smc.classify_compile_result(
+            0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Downstream.lean",
+            downstream_output=proof,
+        )
+        self.assertEqual(unmapped[:3], ("INVALID", "none", "downstream_unknown_compile_failure"))
+
+    def test_downstream_all_proof_kinds_and_absolute_path(self) -> None:
+        proofs = [d for d in self.decls if d.kind in smc.PROOF_DECL_KINDS]
+        output = "\n".join(f"/tmp/repo/CnLaw/Downstream.lean:{d.start_line}:2: error: type mismatch" for d in proofs)
+        result = smc.classify_compile_result(
+            0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Downstream.lean",
+            downstream_output=output, downstream_declarations=self.decls,
+        )
+        self.assertEqual(result[:3], ("KILLED", "downstream", "downstream_proof_rejected"))
+        self.assertEqual(result[3], [d.name for d in proofs])
+
+    def test_commands_and_indented_defs_are_not_previous_proof_failures(self) -> None:
+        for command in ("#guard false", "  #guard false", "#customCheck false", "  def helper : Nat := true"):
+            with self.subTest(command=command):
+                source = f"import CnLaw.Semantics.Target\ntheorem intact : True := by trivial\n{command}\n"
+                declarations = smc.parse_declarations(source)
+                self.assertEqual([(d.name, d.end_line) for d in declarations], [("intact", 2)])
+                for downstream in (False, True):
+                    with self.subTest(downstream=downstream):
+                        if downstream:
+                            result = smc.classify_compile_result(
+                                0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Consumer.lean",
+                                downstream_output="CnLaw/Consumer.lean:3:0: error: expression did not evaluate to true",
+                                downstream_declarations=declarations,
+                            )
+                        else:
+                            result = smc.classify_compile_result(
+                                1, "/tmp/Mutant.lean:3:0: error: expression did not evaluate to true",
+                                self.rate_mut, declarations,
+                            )
+                        self.assertEqual(result[:2], ("INVALID", "none"))
+                        self.assertEqual(result[3], [])
+
+    def test_local_environment_resource_and_mixed_errors_are_invalid(self) -> None:
+        proof = f"/tmp/Mutant.lean:{self.thm_line + 1}:2: error: type mismatch\n"
+        other_def = next(d for d in self.decls if d.name == "zeroRule")
+        cases = (
+            ("bash: line 1: lake: command not found", "environment_error", []),
+            (proof.replace("type mismatch", "maximum recursion depth has been reached"), "resource_limit", []),
+            (proof.replace("/tmp/Mutant.lean", "CnLaw/Unrelated.lean"), "unknown_compile_failure", []),
+            ("lean crashed", "unknown_compile_failure", []),
+            (proof + f"/tmp/Mutant.lean:{other_def.start_line}:2: error: type mismatch\n",
+             "other_def_elaboration_error", ["rate_anchor"]),
+        )
+        for output, reason, declarations in cases:
+            with self.subTest(reason=reason):
+                result = smc.classify_compile_result(1, output, self.rate_mut, self.decls)
+                self.assertEqual(result[:4], ("INVALID", "none", reason, declarations))
+        for returncode in (-9, 137, 139):
+            with self.subTest(returncode=returncode):
+                result = smc.classify_compile_result(returncode, proof, self.rate_mut, self.decls)
+                self.assertEqual(result[:4], ("INVALID", "none", "environment_error", []))
+
+    def test_tagged_proof_diagnostics_preserve_kills_and_excerpt(self) -> None:
+        for downstream in (False, True):
+            path = "CnLaw/Consumer.lean" if downstream else "/tmp/Mutant.lean"
+            tagged = f"{path}:{self.thm_line}:2: error(lean.typeMismatch): type mismatch\n"
+            plain = f"{path}:{self.thm_line}:2: error: unsolved goals\n"
+            for output in (tagged, tagged + plain):
+                with self.subTest(downstream=downstream, output=output):
+                    result = smc.classify_compile_result(
+                        0 if downstream else 1, "" if downstream else output,
+                        self.rate_mut, self.decls,
+                        killed_downstream_rel=path if downstream else None,
+                        downstream_output=output if downstream else "",
+                        downstream_declarations=self.decls if downstream else None,
+                    )
+                    self.assertEqual(result[:4], (
+                        "KILLED", "downstream" if downstream else "local",
+                        "downstream_proof_rejected" if downstream else "proof_rejected", ["rate_anchor"],
+                    ))
+                    self.assertEqual(result[4], "type mismatch")
+
+    def test_mixed_tagged_definition_errors_never_count_as_kills(self) -> None:
+        other_def = next(d for d in self.decls if d.name == "zeroRule")
+        for downstream in (False, True):
+            path = "CnLaw/Consumer.lean" if downstream else "/tmp/Mutant.lean"
+            proof = f"{path}:{self.thm_line}:2: error: unsolved goals\n"
+            for code, message in (("lean.typeMismatch", "type mismatch"),
+                                  ("lean.unknownIdentifier", "Unknown identifier `missing`")):
+                definition = f"{path}:{other_def.start_line}:2: error({code}): {message}\n"
+                for output in (proof + definition, definition + proof):
+                    with self.subTest(downstream=downstream, code=code, output=output):
+                        result = smc.classify_compile_result(
+                            0 if downstream else 1, "" if downstream else output,
+                            self.rate_mut, self.decls,
+                            killed_downstream_rel=path if downstream else None,
+                            downstream_output=output if downstream else "",
+                            downstream_declarations=self.decls if downstream else None,
+                        )
+                        self.assertEqual(result[:2], ("INVALID", "none"))
+                        if code == "lean.typeMismatch":
+                            self.assertEqual(result[2], "downstream_syntax_or_elab_error" if downstream
+                                             else "other_def_elaboration_error")
+
+
+class DownstreamExecutionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.module = "CnLaw/Semantics/Target.lean"
+        self.plan = ["CnLaw/Generated/A.lean", "CnLawNormVerify/B.lean"]
+        for rel, source in [(self.module, SAMPLE_LEAN)] + [
+            (rel, "import CnLaw.Semantics.Target\ntheorem anchor : True := by trivial\n")
+            for rel in self.plan
+        ]:
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8", newline="\n")
+
+    def _run_module(self, **kwargs) -> dict:
+        return smc.run_module_mutation(
+            self.module, root=self.root, max_mutants=1, jobs=1, check_downstream=True, **kwargs,
+        )
+
+    def test_baseline_and_survivor_must_complete_the_same_plan(self) -> None:
+        with patch.object(smc, "_run_isolated_lean_compile", return_value=(0, "", None, "", self.plan)) as compile_lean:
+            result = self._run_module()
+        self.assertEqual(compile_lean.call_count, 2)
+        baseline, mutant = compile_lean.call_args_list
+        self.assertEqual(baseline.args[0], SAMPLE_LEAN)
+        self.assertNotEqual(mutant.args[0], SAMPLE_LEAN)
+        for call in (baseline, mutant):
+            self.assertEqual(call.kwargs["module_rel"], self.module)
+            self.assertEqual(call.kwargs["downstream_rels"], self.plan)
+        self.assertEqual(result["baseline_downstream_checked"], self.plan)
+        self.assertEqual(result["mutants"][0]["status"], "SURVIVED")
+        self.assertEqual(result["mutants"][0]["downstream_checked"], self.plan)
+
+    def test_unhealthy_or_incomplete_baseline_never_evaluates_mutants(self) -> None:
+        cases = (
+            (127, "lake: command not found", None, "", []),
+            (0, "", self.plan[0], f"{self.plan[0]}:2:0: error: type mismatch", self.plan[:1]),
+            (0, "", self.plan[0], "timeout", self.plan[:1]),
+            (0, "", None, "", []),
+            (0, "", None, "", self.plan[:1]),
+            (0, "", None, "", self.plan[::-1]),
+        )
+        for response in cases:
+            with self.subTest(response=response):
+                with patch.object(smc, "_run_isolated_lean_compile", return_value=response) as compile_lean:
+                    with patch.object(smc, "_evaluate_one_mutant") as evaluate:
+                        with self.assertRaisesRegex(RuntimeError, "Unmutated baseline failed"):
+                            self._run_module()
+                        evaluate.assert_not_called()
+                        compile_lean.assert_called_once()
+
+    def test_incomplete_mutant_checks_never_survive(self) -> None:
+        for checked in ([], self.plan[:1]):
+            with self.subTest(checked=checked):
+                with patch.object(smc, "_run_isolated_lean_compile", side_effect=[
+                    (0, "", None, "", self.plan), (0, "", None, "", checked),
+                ]):
+                    result = self._run_module()
+                record = result["mutants"][0]
+                self.assertEqual((record["status"], record["reason_category"]), ("INVALID", "downstream_incomplete"))
+                self.assertEqual(result["summary"]["valid_total"], 0)
+                self.assertIsNone(record["killed_by_module"])
+
+    def test_local_and_downstream_kills_preserve_early_stop_evidence(self) -> None:
+        line = next(d.start_line for d in smc.parse_declarations(SAMPLE_LEAN) if d.name == "rate_anchor")
+        cases = (
+            ((1, f"/tmp/Mutant.lean:{line}:2: error: type mismatch", None, "", []), "local", None, []),
+            ((0, "", self.plan[0], f"{self.plan[0]}:2:2: error: type mismatch", self.plan[:1]),
+             "downstream", self.plan[0], self.plan[:1]),
+        )
+        for response, stage, module, checked in cases:
+            with self.subTest(stage=stage):
+                with patch.object(smc, "_run_isolated_lean_compile", side_effect=[(0, "", None, "", self.plan), response]):
+                    result = self._run_module()
+                record = result["mutants"][0]
+                self.assertEqual((record["status"], record["kill_stage"]), ("KILLED", stage))
+                self.assertEqual(record["killed_by_module"], module)
+                self.assertEqual(record["downstream_checked"], checked)
+                self.assertTrue(record["killed_by_declarations"])
+
+    def test_actual_generated_source_maps_simulated_downstream_rejection(self) -> None:
+        module = "CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean"
+        downstream = "CnLaw/Generated/CivilCommercial/NormVerify.lean"
+        source = (ROOT / module).read_text(encoding="utf-8")
+        declarations, mutants = smc.generate_mutants_for_source(source, module)
+        ds_source = (ROOT / downstream).read_text(encoding="utf-8")
+        proof = next(d for d in smc.parse_declarations(ds_source) if d.name == "baselineDefense_certified")
+        output = f"{downstream}:{proof.start_line}:2: error: type mismatch"
+        with patch.object(smc, "_run_isolated_lean_compile", return_value=(0, "", downstream, output, [downstream])):
+            result = smc._evaluate_one_mutant(
+                source, mutants[0], declarations, root=ROOT, timeout_sec=90, downstream_rels=[downstream],
+            )
+        self.assertEqual((result["status"], result["kill_stage"]), ("KILLED", "downstream"))
+        self.assertEqual(result["killed_by_declarations"], ["baselineDefense_certified"])
+
+    @unittest.skipIf(smc.os.name == "nt", "POSIX subprocess/overlay harness; WSL needs separate integration")
+    def test_isolated_compile_records_attempts_and_stops_at_failure(self) -> None:
+        ok = subprocess.CompletedProcess([], 0, "")
+        failed = subprocess.CompletedProcess([], 1, f"{self.plan[0]}:2:0: error: type mismatch")
+        cases = (
+            ([ok, failed], self.plan[0], self.plan[:1], 2),
+            ([ok, subprocess.CompletedProcess([], -9, failed.stdout)], self.plan[0], self.plan[:1], 2),
+            ([ok, subprocess.TimeoutExpired("lean", 90)], self.plan[0], self.plan[:1], 2),
+            ([ok, ok, ok], None, self.plan, 3),
+        )
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*.lean")}
+        for responses, stopped, checked, count in cases:
+            with self.subTest(stopped=stopped, responses=responses):
+                with patch.object(smc.subprocess, "run", side_effect=responses) as run:
+                    result = smc._run_isolated_lean_compile(
+                        SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+                    )
+                self.assertEqual((result[0], result[2], result[4]), (0, stopped, checked))
+                self.assertEqual(run.call_count, count)
+                self.assertIn("--root=", run.call_args_list[0].args[0][-1])
+                self.assertIn("LEAN_PATH", run.call_args_list[1].args[0][-1])
+                if isinstance(responses[1], subprocess.CompletedProcess) and responses[1].returncode == -9:
+                    declarations, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, self.module)
+                    classified = smc.classify_compile_result(
+                        *result[:2], mutants[0], declarations, killed_downstream_rel=result[2],
+                        downstream_output=result[3], downstream_declarations=smc.parse_declarations(
+                            (self.root / self.plan[0]).read_text(encoding="utf-8")),
+                    )
+                    self.assertEqual(classified[:3], ("INVALID", "none", "downstream_environment_error"))
+        self.assertEqual({p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*.lean")}, before)
+
+    def test_wsl_command_uses_exec_and_preserves_the_script(self) -> None:
+        inner = 'td=$(mktemp -d); ds="CnLaw/Generated/A.lean"; printf "%s\\n" "$td" "$ds" "$LEAN_PATH"'
+        with patch.object(smc, "os") as host_os, patch.object(
+            smc, "_to_wsl_path", return_value="/mnt/c/work tree",
+        ) as to_wsl_path:
+            host_os.name = "nt"
+            command = smc._lean_shell_cmd(inner, root=self.root)
+        to_wsl_path.assert_called_once_with(self.root)
+        self.assertEqual(command, [
+            "wsl", "--exec", "bash", "-lc",
+            'export PATH="$HOME/.elan/bin:$PATH"; cd \'/mnt/c/work tree\' && ' + inner,
+        ])
+
+    def test_wsl_timeout_preserves_downstream_attempts(self) -> None:
+        plan = ["CnLaw/A.lean", "CnLaw/B.lean", "CnLaw/C.lean"]
+        declarations, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, self.module)
+        for checked in (plan[:1], plan[:2]):
+            prefix = "".join(f"__CNLAW_DS_CHECK__:{rel}\n" for rel in checked)
+            for output in (prefix.encode("utf-8"), prefix):
+                with self.subTest(checked=checked, output=output):
+                    with patch.object(smc, "os") as host_os, patch.object(
+                        smc, "_to_wsl_path", return_value="/mnt/c/work tree",
+                    ), patch.object(smc.subprocess, "run", side_effect=subprocess.TimeoutExpired(
+                        "wsl", 90, output=output,
+                    )):
+                        host_os.name = "nt"
+                        result = smc._run_isolated_lean_compile(
+                            SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=plan,
+                        )
+                    self.assertEqual(result, (0, "", checked[-1], "timeout", checked))
+                    classified = smc.classify_compile_result(
+                        *result[:2], mutants[0], declarations,
+                        killed_downstream_rel=result[2], downstream_output=result[3],
+                    )
+                    self.assertEqual(classified[:4], ("INVALID", "none", "downstream_timeout", []))
+
+    def test_wsl_timeout_without_attempts_remains_local(self) -> None:
+        declarations, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, self.module)
+        for plan in ([], self.plan):
+            for output in (None, b"", b"local compilation\n", "local compilation\n"):
+                with self.subTest(plan=plan, output=output):
+                    with patch.object(smc, "os") as host_os, patch.object(
+                        smc, "_to_wsl_path", return_value="/mnt/c/work tree",
+                    ), patch.object(smc.subprocess, "run", side_effect=subprocess.TimeoutExpired(
+                        "wsl", 90, output=output,
+                    )):
+                        host_os.name = "nt"
+                        result = smc._run_isolated_lean_compile(
+                            SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=plan,
+                        )
+                    self.assertEqual(result, (124, "timeout", None, "", []))
+                    classified = smc.classify_compile_result(
+                        *result[:2], mutants[0], declarations,
+                        killed_downstream_rel=result[2], downstream_output=result[3],
+                    )
+                    self.assertEqual(classified[:4], ("INVALID", "none", "timeout", []))
+
+    def test_wsl_normal_trace_parsing_is_preserved(self) -> None:
+        prefix = "".join(f"__CNLAW_DS_CHECK__:{rel}\n" for rel in self.plan)
+        failure = f"__CNLAW_DS_FAIL__:{self.plan[-1]}\n{self.plan[-1]}:2:0: error: type mismatch\n"
+        cases = (
+            (0, prefix, (0, "", None, "", self.plan)),
+            (0, prefix + failure, (0, "", self.plan[-1], failure.splitlines()[1], self.plan)),
+            (1, "local error", (1, "local error", None, "", [])),
+        )
+        for returncode, output, expected in cases:
+            with self.subTest(returncode=returncode, output=output):
+                with patch.object(smc, "os") as host_os, patch.object(
+                    smc, "_to_wsl_path", return_value="/mnt/c/work tree",
+                ), patch.object(smc.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], returncode, output,
+                )):
+                    host_os.name = "nt"
+                    result = smc._run_isolated_lean_compile(
+                        SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+                    )
+                self.assertEqual(result, expected)
+
+    @unittest.skipIf(smc.os.name == "nt", "Bash protocol simulation; not a WSL/Lean integration test")
+    def test_wsl_shell_keeps_inner_positional_parameters_literal(self) -> None:
+        # A shell function checks argv only. No Lean compilation is claimed here.
+        stub = '''lake() {
+  if [ "$2" = lean ]; then return 0; fi
+  [ "$1" = env ] && [ "$2" = sh ] && [ "$3" = -c ] &&
+    [ "$4" = 'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"' ] &&
+    [ "$5" = _ ] && [ -d "$6" ] && [ -f "$7" ]
+}
+'''
+        run_process = subprocess.run
+
+        def run_wsl(command: list[str], **kwargs) -> subprocess.CompletedProcess:
+            self.assertEqual(command[:4], ["wsl", "--exec", "bash", "-lc"])
+            self.assertEqual(len(command), 5)
+            self.assertIn('echo "__CNLAW_DS_CHECK__:$ds"', command[4])
+            self.assertIn('"$td/olean" "$ds"', command[4])
+            return run_process([*command[2:4], stub + command[4]], **kwargs)
+
+        with patch.object(smc, "os") as host_os, patch.object(
+            smc, "_to_wsl_path", return_value=self.root.as_posix(),
+        ), patch.object(smc.subprocess, "run", side_effect=run_wsl) as run:
+            host_os.name = "nt"
+            result = smc._run_isolated_lean_compile(
+                SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+            )
+        run.assert_called_once()
+        self.assertEqual(result, (0, "", None, "", self.plan))
 
 
 class ReportSyncAndCheckTests(unittest.TestCase):
@@ -413,12 +1129,427 @@ class ReportSyncAndCheckTests(unittest.TestCase):
         self._run_check(1, "Invalid benchmark.json")
 
 
+class EvidenceConsistencyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.payload = json.loads(smc.OUT_JSON.read_text(encoding="utf-8"))
+
+    def _record(self, payload: dict, mutant_id: str) -> tuple[dict, dict]:
+        for module in payload["modules"]:
+            for mutant in module["mutants"]:
+                if mutant["mutant_id"] == mutant_id:
+                    return module, mutant
+        self.fail(f"Missing real fixture {mutant_id}")
+
+    def _resummarize(self, payload: dict) -> None:
+        records = [mut for mod in payload["modules"] for mut in mod["mutants"]]
+        for mod in payload["modules"]:
+            mod["summary"] = smc._summarize_records(mod["mutants"])
+        payload["summary"].update(smc._summarize_records(records))
+        payload["summary"]["by_operator"] = {
+            op: smc._summarize_records([m for m in records if m["operator"] == op]) for op in smc.OPERATOR_ORDER
+        }
+
+    def _assert_rejected_with_synced_report(self, payload: dict) -> None:
+        self._resummarize(payload)
+        with tempfile.TemporaryDirectory() as td:
+            json_path, report_path = Path(td) / "benchmark.json", Path(td) / "report.md"
+            smc.write_benchmark_outputs(payload, json_path=json_path, report_path=report_path)
+            errors = smc.check_committed_outputs(json_path, report_path)
+        self.assertTrue(errors)
+        self.assertFalse(any("out of sync" in error for error in errors), errors)
+        self.assertTrue(any(".mutants[" in error or ".downstream_importers" in error
+                            or ".baseline_" in error for error in errors), errors)
+
+    def test_individual_local_kill_contradictions_rejected(self) -> None:
+        cases = (
+            {"killed_by_declarations": []},
+            {"reason_category": "all_theorems_passed"},
+            {"killed_by_module": "CnLaw/Nonexistent.lean"},
+            {"downstream_checked": ["CnLaw/Outside.lean"]},
+            {"kill_stage": "none"},
+            {"kill_stage": "downstream"},
+            {"killed_by_declarations": [""]},
+            {"killed_by_declarations": ["suggestion_referral", "suggestion_referral"]},
+        )
+        for change in cases:
+            with self.subTest(change=change):
+                payload = copy.deepcopy(self.payload)
+                _, mutant = self._record(payload, "constitutional-02")
+                mutant.update(change)
+                self._assert_rejected_with_synced_report(payload)
+
+    def test_survivor_requires_complete_ordered_plan_and_no_kill_evidence(self) -> None:
+        module, _ = self._record(self.payload, "economic-01")
+        plan = module["downstream_importers"]
+        self.assertGreater(len(plan), 1)
+        changes = (
+            {"downstream_checked": []}, {"downstream_checked": plan[:-1]},
+            {"downstream_checked": plan[1:]}, {"downstream_checked": plan[::-1]},
+            {"downstream_checked": plan + plan[-1:]},
+            {"reason_category": "proof_rejected"}, {"kill_stage": "local"},
+            {"killed_by_declarations": ["fake"]}, {"killed_by_module": plan[0]},
+        )
+        for change in changes:
+            with self.subTest(change=change):
+                payload = copy.deepcopy(self.payload)
+                _, mutant = self._record(payload, "economic-01")
+                mutant.update(change)
+                self._assert_rejected_with_synced_report(payload)
+
+    def test_downstream_kill_allows_early_stop_but_requires_last_attempt(self) -> None:
+        module, mutant = self._record(self.payload, "economic-01")
+        plan = module["downstream_importers"]
+        mutant.update(status="KILLED", kill_stage="downstream", reason_category="downstream_proof_rejected",
+                      killed_by_module=plan[0], downstream_checked=plan[:1])
+        self._resummarize(self.payload)
+        # v1 historically omits downstream declaration names; no new mandatory field.
+        self.assertEqual(smc.validate_benchmark_payload(self.payload), [])
+        for change in (
+            {"killed_by_module": plan[-1]}, {"killed_by_module": None},
+            {"killed_by_module": "CnLaw/Nonexistent.lean"}, {"downstream_checked": []},
+            {"downstream_checked": plan[1:2], "killed_by_module": plan[1]},
+            {"downstream_checked": plan[:2], "killed_by_module": plan[0]},
+            {"reason_category": "all_theorems_passed"}, {"kill_stage": "none"},
+        ):
+            with self.subTest(change=change):
+                payload = copy.deepcopy(self.payload)
+                _, record = self._record(payload, "economic-01")
+                record.update(change)
+                self._assert_rejected_with_synced_report(payload)
+        mutant.update(killed_by_module=plan[-1], downstream_checked=plan, killed_by_declarations=["anchor"])
+        self.assertEqual(smc.validate_benchmark_payload(self.payload), [])
+
+    def test_new_downstream_evidence_requires_declarations_after_rerender(self) -> None:
+        cases = (("legacy", [], True), ("same_module", [], False),
+                 ("same_module", ["anchor"], True), ("other_module", [], True))
+        for baseline_owner, declarations, valid in cases:
+            with self.subTest(baseline_owner=baseline_owner, declarations=declarations):
+                payload = copy.deepcopy(self.payload)
+                module, mutant = self._record(payload, "economic-01")
+                plan = module["downstream_importers"]
+                mutant.update(status="KILLED", kill_stage="downstream", reason_category="downstream_proof_rejected",
+                              killed_by_module=plan[0], downstream_checked=plan[:1], killed_by_declarations=declarations)
+                if baseline_owner != "legacy":
+                    owner = module if baseline_owner == "same_module" else payload["modules"][0]
+                    owner["baseline_downstream_checked"] = list(owner["downstream_importers"])
+                self._resummarize(payload)
+                with tempfile.TemporaryDirectory() as td:
+                    json_path, report_path = Path(td) / "benchmark.json", Path(td) / "report.md"
+                    smc.write_benchmark_outputs(payload, json_path=json_path, report_path=report_path)
+                    errors = smc.check_committed_outputs(json_path, report_path)
+                if valid:
+                    self.assertEqual(errors, [])
+                else:
+                    self.assertTrue(errors)
+                    self.assertTrue(any("killed_by_declarations" in error for error in errors), errors)
+                    self.assertFalse(any("out of sync" in error or "summary" in error for error in errors), errors)
+
+    def test_invalid_reason_phase_and_partial_coverage(self) -> None:
+        for reason in sorted(smc.LOCAL_INVALID_REASONS | smc.DOWNSTREAM_INVALID_REASONS):
+            with self.subTest(reason=reason):
+                payload = copy.deepcopy(self.payload)
+                module, mutant = self._record(payload, "economic-01")
+                mutant.update(status="INVALID", kill_stage="none", reason_category=reason,
+                              killed_by_module=None, killed_by_declarations=[], downstream_checked=[])
+                if reason in smc.DOWNSTREAM_INVALID_REASONS and reason != "downstream_incomplete":
+                    mutant["downstream_checked"] = module["downstream_importers"][:1]
+                if reason == "other_def_elaboration_error":
+                    mutant["killed_by_declarations"] = ["partial_proof_failure"]
+                self._resummarize(payload)
+                self.assertEqual(smc.validate_benchmark_payload(payload), [])
+                mutant["kill_stage"] = "local"
+                self._assert_rejected_with_synced_report(payload)
+        for reason, checked, declarations in (
+            ("all_theorems_passed", [], []), ("proof_rejected", [], []), ("invented_failure", [], []),
+            ("environment_error", [], ["fake"]), ("downstream_timeout", [], []),
+            ("timeout", ["CnLaw/Outside.lean"], []),
+        ):
+            with self.subTest(reason=reason):
+                payload = copy.deepcopy(self.payload)
+                _, mutant = self._record(payload, "constitutional-02")
+                mutant.update(status="INVALID", kill_stage="none", reason_category=reason,
+                              killed_by_declarations=declarations, downstream_checked=checked)
+                self._assert_rejected_with_synced_report(payload)
+
+    def test_policy_and_optional_new_baseline_evidence(self) -> None:
+        self.payload["selection_policy"]["check_downstream"] = False
+        self._assert_rejected_with_synced_report(self.payload)
+        for module in self.payload["modules"]:
+            module["downstream_importers"] = []
+            for mutant in module["mutants"]:
+                mutant["downstream_checked"] = []
+        self.assertEqual(smc.validate_benchmark_payload(self.payload), [])
+
+        payload = json.loads(smc.OUT_JSON.read_text(encoding="utf-8"))
+        for module in payload["modules"]:
+            module["baseline_downstream_checked"] = list(module["downstream_importers"])
+        self.assertEqual(smc.validate_benchmark_payload(payload), [])
+        module, _ = self._record(payload, "economic-01")
+        module["baseline_downstream_checked"] = []
+        self._assert_rejected_with_synced_report(payload)
+        module["baseline_downstream_checked"] = module["downstream_importers"]
+        module["baseline_ok"] = False
+        self._assert_rejected_with_synced_report(payload)
+
+    def test_bad_evidence_lists_fail_without_exceptions(self) -> None:
+        for field in ("downstream_importers", "downstream_checked", "killed_by_declarations"):
+            for value in (None, "not-a-list", [0], [""], ["   "], ["same", "same"]):
+                with self.subTest(field=field, value=value):
+                    payload = copy.deepcopy(self.payload)
+                    module, mutant = self._record(payload, "constitutional-02")
+                    (module if field == "downstream_importers" else mutant)[field] = value
+                    self.assertTrue(smc.validate_benchmark_payload(payload))
+
+
 class CommittedBenchmarkSyncTests(unittest.TestCase):
     def test_committed_artifacts_exist_and_pass_check(self) -> None:
         self.assertTrue(smc.OUT_JSON.is_file(), f"Missing committed {smc.OUT_JSON}")
         self.assertTrue(smc.OUT_REPORT.is_file(), f"Missing committed {smc.OUT_REPORT}")
         errors = smc.check_committed_outputs()
         self.assertEqual(errors, [])
+        payload = json.loads(smc.OUT_JSON.read_text(encoding="utf-8"))
+        summary = payload["summary"]
+        self.assertEqual((summary["total"], summary["killed"], summary["survived"], summary["invalid"]), (167, 135, 32, 0))
+
+    def test_tampered_constitutional_evidence_rejected_after_rerender(self) -> None:
+        payload = json.loads(smc.OUT_JSON.read_text(encoding="utf-8"))
+        mutant = next(m for mod in payload["modules"] for m in mod["mutants"]
+                      if m["mutant_id"] == "constitutional-02")
+        mutant.update(
+            killed_by_declarations=[], reason_category="all_theorems_passed",
+            killed_by_module="CnLaw/Nonexistent.lean", downstream_checked=["CnLaw/Outside.lean"],
+        )
+        with tempfile.TemporaryDirectory() as td:
+            json_file = Path(td) / "benchmark.json"
+            report_file = Path(td) / "report.md"
+            smc.write_benchmark_outputs(payload, json_path=json_file, report_path=report_file)
+            with patch.object(smc, "OUT_JSON", json_file), patch.object(smc, "OUT_REPORT", report_file):
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(smc.main(["--check"]), 1)
+
+
+class ExtendedOperatorsTests(unittest.TestCase):
+    SAMPLE_FACT_AND_TUPLE = """\
+namespace DemoThreeValued
+
+def checkPair (a b c : FactStatus) : FactStatus × FactStatus :=
+  let first := a.and b
+  let second := FactStatus.all [a, b, c]
+  match a with
+  | .undetermined => (.undetermined, second)
+  | _ => (first, second)
+
+theorem only_first_established (a b c : FactStatus) :
+    (checkPair a b c).1 = .established ↔ a = .established ∧ b = .established := by
+  sorry
+
+end DemoThreeValued
+"""
+
+    def test_core_only_excludes_extended_operators_by_default(self) -> None:
+        _, core_mutants = smc.generate_mutants_for_source(self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean")
+        self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core_mutants))
+
+    def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
+        for op, swap in [("and", "or"), ("or", "and")]:
+            for form in ("FactStatus.{} a b", "CnLaw.Organization.FactStatus.{} a b", "a.{} b"):
+                with self.subTest(op=op, form=form):
+                    body = form.format(op)
+                    signature = "def rule (a b : FactStatus) : FactStatus := "
+                    src = signature + body
+                    _, mutants = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    outputs = [smc.apply_mutant(src, m).removeprefix(signature) for m in mutants]
+                    neutral = ".established" if op == "and" else ".negated"
+                    rhs = body.removesuffix(" b") + " " + neutral
+                    lhs = body.removesuffix("a b") + neutral + " b" if "FactStatus." in form else "b"
+                    self.assertCountEqual(outputs, [
+                        rhs, lhs, form.format(swap),
+                        f"(match ({body}) with | .undetermined => .negated | v => v)",
+                    ])
+
+    def test_complete_branch_results_only_and_inline_patterns(self):
+        src = (
+            "def f (x : FactStatus) : FactStatus := match x with "
+            "| .negated => .undetermined | .undetermined => .established | _ => FactStatus.negated\n"
+            "def g (x y : Bool) : FactStatus := if x || y then .undetermined else .negated\n"
+            "def h (x : Bool) : String := if x then \".negated\" else \"FactStatus.established\"\n"
+            "def other (x : Bool) : Other := if x then .negated else .established\n"
+            "-- FactStatus then .negated else .undetermined\n"
+            "theorem ok : f .negated = .undetermined := by rfl\n"
+        )
+        _, ms = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        edits = [(m.start_offset, m.original, m.replacement) for m in ms
+                 if m.sub_operator in {"fact_undetermined_to_negated", "fact_decided_to_undetermined"}]
+        self.assertCountEqual(edits, [
+            (src.index(".undetermined"), ".undetermined", ".negated"),
+            (src.index(".established"), ".established", ".undetermined"),
+            (src.index("FactStatus.negated"), "FactStatus.negated", "FactStatus.undetermined"),
+            (src.index(".undetermined", src.index("def g")), ".undetermined", ".negated"),
+            (src.index(".negated", src.index("def g")), ".negated", ".undetermined"),
+        ])
+        _, core = smc.generate_mutants_for_source(src, "Demo.lean")
+        self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core))
+
+    def test_pipeline_bars_are_not_pattern_delimiters(self):
+        src = (
+            "def f (x : Option FactStatus) := (x.map (fun v => v)) |>.getD .undetermined\n"
+            "def g (x : Option FactStatus) := x.getD <| .undetermined\n"
+            "def h (x : FactStatus) := match x with | .undetermined => "
+            "(some x) |>.getD .undetermined | _ => x\n"
+        )
+        _, mutants = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        offsets = [m.start_offset for m in mutants if m.sub_operator == "fact_undetermined_to_negated"]
+        self.assertCountEqual(offsets, [src.index(".undetermined"),
+                                        src.index(".undetermined", src.index("def g")),
+                                        src.rindex(".undetermined")])
+
+    def test_multiline_operators_and_list_swaps(self):
+        for op, swap, args in [("all", "any", "[a, b]"), ("any", "all", "[a, b]"),
+                               ("and", "or", "a b"), ("or", "and", "a b")]:
+            for head in (["FactStatus."] if "[" in args else ["FactStatus.", "a."]):
+                with self.subTest(op=op, head=head):
+                    tail = "b" if head == "a." else args
+                    src = f"def f (a b : FactStatus) : FactStatus := {head}{op}\n  {tail}\n"
+                    _, ms = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    outputs = [smc.apply_mutant(src, m) for m in ms]
+                    self.assertEqual(outputs.count(src.replace("." + op, "." + swap)), 1)
+                    self.assertEqual(len(outputs), len(set(outputs)))
+                    for m in ms:
+                        self.assertEqual(src[m.start_offset:m.end_offset], m.original)
+
+    def test_author_priority_reserves_other_kinds_and_refills(self):
+        def generate(count):
+            src = "".join(f"def f{i} : FactStatus := .undetermined\n" for i in range(25))
+            src += "".join(f"def g{i} (a b : FactStatus) : FactStatus := a.and b\n" for i in range(count))
+            return smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)[1]
+
+        for count, preferred in [(0, 24), (1, 20), (10, 9)]:
+            candidates = generate(count)
+            chosen = smc.select_author_mutants(candidates, 24, id_prefix="T")
+            self.assertEqual([m.mutant_id for m in chosen], [f"T-{i:02d}" for i in range(1, 25)])
+            self.assertEqual(len({m.fingerprint for m in chosen}), 24)
+            self.assertEqual(sum(m.original == ".undetermined" for m in chosen), preferred)
+            self.assertEqual(chosen, smc.select_author_mutants(candidates, 24, id_prefix="T"))
+            for cap in (0, 1, 2, len(candidates)):
+                self.assertEqual(smc.select_author_mutants(candidates, cap),
+                                 smc.select_stratified_mutants(candidates, cap))
+        rest = [m for m in generate(10) if m.original != ".undetermined"]
+        self.assertEqual(smc.select_author_mutants(rest, 24), smc.select_stratified_mutants(rest, 24))
+
+    def test_author_priority_cli_is_explicit_and_exclusive(self):
+        args = ["--file", "Demo.lean", "--author-priority"]
+        with contextlib.redirect_stderr(io.StringIO()):
+            for bad in [["--core-only"], ["--prefer-base", "f" * 40]]:
+                with self.assertRaises(SystemExit):
+                    smc.main(args + bad)
+            with self.assertRaises(SystemExit):
+                smc.main(["--benchmark", "--author-priority"])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(smc, "ROOT", Path(tmp)):
+            Path(tmp, "Demo.lean").write_text("def f : FactStatus := .undetermined\n", encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(smc.main(args + ["--dry-run"]), 0)
+            self.assertIn("1 selected", output.getvalue())
+
+    def test_extended_generates_fact_status_collapse_and_tuple_corrupt_mutants(self) -> None:
+        _, ext_mutants = smc.generate_mutants_for_source(
+            self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean", include_extended=True
+        )
+        ops = {m.operator for m in ext_mutants}
+        self.assertIn("fact_status_collapse", ops)
+        self.assertIn("tuple_component_corrupt", ops)
+        sub_ops = {m.sub_operator for m in ext_mutants}
+        self.assertIn("fact_and_collapse_undetermined", sub_ops)
+        self.assertIn("fact_undetermined_to_negated", sub_ops)
+        self.assertIn("fact_all_drop_elem", sub_ops)
+        self.assertIn("tuple_swap_adjacent", sub_ops)
+        self.assertIn("tuple_duplicate_first", sub_ops)
+        self.assertIn("tuple_component_to_negated", sub_ops)
+        # Ensure pattern LHS `| .undetermined =>` and theorem body are never mutated
+        for m in ext_mutants:
+            self.assertEqual(m.decl_name, "checkPair")
+            self.assertNotIn("| .undetermined", m.original)
+            # Round-trip exact span check
+            applied = smc.apply_mutant(self.SAMPLE_FACT_AND_TUPLE, m)
+            self.assertNotEqual(applied, self.SAMPLE_FACT_AND_TUPLE)
+
+    def test_legal_model_wrapper_pair_is_not_corrupted_as_value_tuple(self) -> None:
+        src = (
+            "@[legal_model] def art1 : LegalModel (FactStatus → FactStatus) :=\n"
+            "  ⟨{ source := s, methods := [.literal] },\n"
+            "   fun a => a.and .established⟩\n"
+        )
+        _, ext_mutants = smc.generate_mutants_for_source(src, "CnLaw/DemoModel.lean", include_extended=True)
+        self.assertFalse(any(m.operator == "tuple_component_corrupt" for m in ext_mutants), ext_mutants)
+        self.assertTrue(any(m.operator == "fact_status_collapse" for m in ext_mutants), ext_mutants)
+
+    def test_fail_on_survived_flag_returns_nonzero_when_survivors_exist(self) -> None:
+        fake_res = {
+            "summary": {
+                "killed": 1,
+                "valid_total": 2,
+                "kill_rate": 0.5,
+                "killed_local": 1,
+                "killed_downstream": 0,
+                "survived": 1,
+                "invalid": 0,
+            },
+            "mutants": [
+                {
+                    "mutant_id": "M-01",
+                    "line": 10,
+                    "decl_name": "rule",
+                    "operator": "fact_status_collapse",
+                    "sub_operator": "fact_and_collapse_undetermined",
+                    "original": "a.and b",
+                    "replacement": "(match (a.and b) with | .undetermined => .negated | v => v)",
+                    "status": "SURVIVED",
+                }
+            ],
+            "downstream_importers": [],
+            "downstream_unchecked_sources": [],
+        }
+        with patch.object(smc, "run_module_mutation", return_value=fake_res):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean", "--fail-on-survived"]), 1)
+                self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean"]), 0)
+
+    def test_fail_on_survived_flag_returns_nonzero_when_zero_valid_samples(self) -> None:
+        cases = [
+            ("zero_candidates", 0, 0, 0, 1),
+            ("all_invalid", 2, 0, 2, 1),
+            ("all_killed", 2, 2, 0, 0),
+        ]
+        for label, cands, killed, invalid, expected_rc in cases:
+            fake_res = {
+                "candidates_generated": cands,
+                "summary": {
+                    "killed": killed,
+                    "valid_total": killed,
+                    "kill_rate": 1.0 if killed else 0.0,
+                    "killed_local": killed,
+                    "killed_downstream": 0,
+                    "survived": 0,
+                    "invalid": invalid,
+                },
+                "mutants": [],
+                "downstream_importers": [],
+                "downstream_unchecked_sources": [],
+            }
+            with self.subTest(case=label), patch.object(smc, "run_module_mutation", return_value=fake_res):
+                with tempfile.TemporaryDirectory() as tmp:
+                    output = Path(tmp) / "report.json"
+                    args = ["--file", "CnLaw/Demo.lean", "--json-out", str(output)]
+                    with contextlib.redirect_stdout(io.StringIO()) as log:
+                        self.assertEqual(smc.main(args), 0)
+                    self.assertEqual("no valid samples" in log.getvalue(), killed == 0)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), fake_res)
+                    output.unlink()
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                        self.assertEqual(smc.main([*args, "--fail-on-survived"]), expected_rc)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), fake_res)
+                if expected_rc:
+                    self.assertIn("at least 1 valid mutant sample", err.getvalue())
 
 
 if __name__ == "__main__":

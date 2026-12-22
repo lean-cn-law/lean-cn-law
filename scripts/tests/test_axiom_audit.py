@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,6 +21,13 @@ import verify  # noqa: E402
 
 @unittest.skipUnless(shutil.which("lake") or (Path.home() / ".elan/bin/lake").exists(), "Lean toolchain required")
 class AxiomAuditSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        # The parser now lives in a compiled Lean library module: cold CI has
+        # not built the inventory yet when the Python tests are first run.
+        subprocess.run(verify.lean_cmd("lake build CnLawNormVerify.Inventory"),
+                       cwd=ROOT, check=True)
+
     def check_source(self, source: str, public: list[str]) -> set[str]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -80,6 +88,15 @@ class AxiomAuditOutputTests(unittest.TestCase):
         names = {"Example.α", "Example.«中文定理»", "Example.«a.b»", "Example.a.b", "Example.«a b'»"}
         output = "\n".join(f"'{name}' does not depend on any axioms" for name in names)
         verify.verify_axiom_output_allowlist(output, names)
+
+    def test_escaped_name_containing_record_separator_requires_exact_inventory_match(self):
+        name = "Example.«a' does not depend on any axioms b»"
+        record = f"'{name}' depends on axioms: [propext]"
+        verify.verify_axiom_output_allowlist(record, {name})
+        with self.assertRaises(RuntimeError):
+            verify.verify_axiom_output_allowlist(record, {"Example.«a"})
+        with self.assertRaisesRegex(RuntimeError, "Disallowed"):
+            verify.verify_axiom_output_allowlist(record.replace("propext", "bad"), {name})
 
     def test_accepts_complete_mixed_records_and_multiline_axioms(self) -> None:
         output = """

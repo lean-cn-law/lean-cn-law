@@ -71,6 +71,10 @@ def _make_reg(
 class OfflineArtifactIntegrityTests(unittest.TestCase):
     """Unconditional offline tests (run with or without z3-solver installed)."""
 
+    def test_theorem_word_index_keeps_unicode_boundaries_and_overlapping_keywords(self):
+        text = "xtheorem hidden\ntheorem   longer_name\ntheorem\n中文名\ntheorem theorem following"
+        self.assertEqual(az3._theorem_words(text), {"longer_name", "中文名", "theorem", "following"})
+
     def test_committed_artifacts_and_cli_check_pass(self) -> None:
         self.assertEqual(az3.check_committed_outputs(), [])
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
@@ -156,6 +160,188 @@ class OfflineArtifactIntegrityTests(unittest.TestCase):
                 c_path.write_bytes(az3.render_csv_text(tampered["findings"]).encode("utf-8"))
                 self.assertTrue(any("Fabricated unnumbered paragraph citation" in e for e in az3.check_committed_outputs()))
 
+    def _assert_rerendered_row_cases(self, payload, cases) -> None:
+        rows = {f["id"]: f for f in payload["findings"]}
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            with (
+                patch.object(az3, "OUT_JSON", tmp / az3.OUT_JSON.name),
+                patch.object(az3, "OUT_CSV", tmp / az3.OUT_CSV.name),
+                patch.object(az3, "OUT_REPORT", tmp / az3.OUT_REPORT.name),
+            ):
+                for fid, changes, expected_error in cases:
+                    with self.subTest(fid=fid, changes=changes):
+                        original = rows[fid]
+                        original_state = original.copy()
+                        original.update(changes)
+                        try:
+                            payload["summary"].update(az3._finding_statistics(payload["findings"]))
+                            az3.OUT_JSON.write_bytes(az3.render_json_text(payload).encode("utf-8"))
+                            az3.OUT_CSV.write_bytes(az3.render_csv_text(payload["findings"]).encode("utf-8"))
+                            az3.OUT_REPORT.write_bytes(az3.render_report_md(payload).encode("utf-8"))
+                            errors = az3.check_committed_outputs()
+                            if expected_error is None:
+                                self.assertEqual(errors, [])
+                            else:
+                                self.assertTrue(any(expected_error in e for e in errors), errors)
+                                self.assertFalse(any("out of sync" in e or "does not match integer counts" in e for e in errors), errors)
+                        finally:
+                            original.clear()
+                            original.update(original_state)
+
+    def test_lean_registration_rejects_consistently_rerendered_tampering(self) -> None:
+        payload = json.loads(az3.OUT_JSON.read_text(encoding="utf-8"))
+        fid = "69e5573bbb0e"
+        cases = (
+            ({"lean_decl": "Wrong.roadTransport_art74_floor_inversion"}, "lean_decl"),
+            ({"lean_decl": f"{az3.LEAN_MODULE}.dualUseExport_art42_ceiling_inversion"}, "lean_decl"),
+            ({"lean_decl": "roadTransport_art74_floor_inversion"}, "lean_decl"),
+            ({"lean_file": "./" + az3.LEAN_FILE}, "lean_file"),
+            ({"basis": "mechanical", "lean_decl": "", "lean_file": ""}, "basis"),
+            ({"basis": "unknown"}, "basis"),
+        )
+        self._assert_rerendered_row_cases(payload, [
+            (fid, {}, None),
+            *((fid, changes, f"Lean registration mismatch for {fid}: {field} ") for changes, field in cases),
+        ])
+
+    def test_kind_class_and_witness_downgrade_rejected(self) -> None:
+        payload = json.loads(az3.OUT_JSON.read_text(encoding="utf-8"))
+        rows = {f["id"]: f for f in payload["findings"]}
+        downgrade = dict(basis="mechanical", lean_decl="", lean_file="")
+        fid = "69e5573bbb0e"
+        cases = [
+            (fid, dict(downgrade, kind=kind), f"Invalid kind for {fid}")
+            for kind in ("penalty-inversoin", "age-boundary-overlap", "integer-unsat")
+        ]
+        cases.append((fid, dict(downgrade, defect_class="unknown"), f"Invalid defect_class for {fid}"))
+        # Both directions in class C, including the geological multi-tier witness.
+        for fid, kind, extra in (
+            ("bca4a5998767", "boundary-overlap", {"patch_disjoint_verified": True, "overlap_value": "10000"}),
+            ("1b920dd8fe22", "boundary-gap", {"patch_gap_free_verified": True, "uncovered_value": "50000"}),
+            ("4141af92326d", "boundary-gap", {"patch_gap_free_verified": True, "uncovered_value": "3"}),
+        ):
+            changes = dict(downgrade, kind=kind)
+            expected = f"{kind.capitalize()} witness kind mismatch for {fid}"
+            cases.append((fid, changes, expected))
+            # Adding the other kind's required fields must not hide the old witness.
+            mixed = dict(json.loads(rows[fid]["z3_witness"]), **extra)
+            cases.append((fid, dict(changes, z3_witness=json.dumps(mixed)), expected))
+        # A patch flag alone is not an overlap witness, even if the old gap
+        # fields were removed instead of retained in a mixed witness.
+        fid = "bca4a5998767"
+        cases.append((fid, dict(downgrade, kind="boundary-overlap",
+                                z3_witness=json.dumps({"patch_disjoint_verified": True})),
+                      f"Incomplete boundary-overlap witness for {fid}"))
+        # Preserve the geological exception only with a nonempty consistent list.
+        fid = "4141af92326d"
+        for count in (0, 5, True):
+            witness = dict(json.loads(rows[fid]["z3_witness"]), overlap_count=count)
+            cases.append((fid, {"z3_witness": json.dumps(witness)},
+                          f"Incomplete boundary-overlap witness for {fid}"))
+        for fid in ("63902755cca3", "7c970fd04eb0"):
+            changes = dict(downgrade, kind="age-boundary-overlap")
+            expected = f"Incomplete or mismatched age-boundary-overlap witness for {fid}"
+            cases.append((fid, changes, expected))
+            mixed = dict(json.loads(rows[fid]["z3_witness"]), overlap_age_years=60,
+                         eligibility_range=[0, 60], dismissal_threshold=60, patch_disjoint_verified=True)
+            cases.append((fid, dict(changes, z3_witness=json.dumps(mixed)), expected))
+        self._assert_rerendered_row_cases(payload, cases)
+
+    def test_boundary_overlap_witness_formats_are_mutually_exclusive(self) -> None:
+        payload = json.loads(az3.OUT_JSON.read_text(encoding="utf-8"))
+        rows = {f["id"]: f for f in payload["findings"]}
+        scalar_id, tier_id = "1b920dd8fe22", "4141af92326d"
+        scalar, tiers = (json.loads(rows[fid]["z3_witness"]) for fid in (scalar_id, tier_id))
+        self.assertEqual(len(tiers["overlaps"]), 6)
+        cases = [(scalar_id, {}, None), (tier_id, {}, None)]
+        for fid, witness, extra in (
+            (tier_id, tiers, {"overlap_value": scalar["overlap_value"], "overlap_count": 0}),
+            (tier_id, tiers, {"overlap_value": scalar["overlap_value"]}),
+            (tier_id, tiers, {"overlap_value": None}),
+            (scalar_id, scalar, {"overlap_count": 0}),
+            (scalar_id, scalar, {"overlaps": [], "overlap_count": 0}),
+        ):
+            cases.append((fid, {"z3_witness": json.dumps(witness | extra)},
+                          f"Incomplete boundary-overlap witness for {fid}"))
+        self._assert_rerendered_row_cases(payload, cases)
+
+    def test_unregistered_mechanical_rows_remain_valid(self) -> None:
+        payload = json.loads(az3.OUT_JSON.read_text(encoding="utf-8"))
+        # Synthetic rows exercise the validator at an unregistered source key;
+        # these are not new findings or claims about a mirror provision.
+        fid = "69e5573bbb0e"
+        original = next(f for f in payload["findings"] if f["id"] == fid)
+        mechanical = dict(basis="mechanical", lean_decl="", lean_file="",
+                          citation_zh=original["citation_zh"].replace("第74条", "第740条"),
+                          provision_id=original["provision_id"].replace("/art74/", "/art740/"))
+        cases = [(fid, mechanical, None)]
+        for defect_class, kind, witness in (
+            ("class_b_integer_ratio_unsat", "integer-unsat", {
+                "ratio_lo": "1/2", "ratio_hi": "1/2", "unsat_seats_n": list(range(1, 21, 2)),
+                "smallest_solvable_n": 2, "smallest_solvable_excess_d": 1,
+                "patch_all_sat_1_to_20": True,
+            }),
+            ("class_c_boundary_gap_overlap", "boundary-gap", {
+                "uncovered_value": "0", "patch_gap_free_verified": True,
+                "unit": "yuan", "matched_tokens": ["超过0元", "不足0元"],
+            }),
+            ("class_c_boundary_gap_overlap", "boundary-overlap", {
+                "overlap_value": "0", "patch_disjoint_verified": True,
+                "unit": "yuan", "matched_tokens": ["0元以上", "0元以下"],
+                "branch_modalities": ["discretionary", "discretionary"],
+                "conflict_type": "floor_divergence_with_continuous_ceiling",
+                "hi_floor_yuan": "100", "lo_floor_yuan": "0",
+                "hi_ceil_yuan": "200", "lo_ceil_yuan": "200",
+            }),
+            ("class_d_age_period_limitation", "age-boundary-overlap", {
+                "overlap_age_years": 60, "eligibility_range": [0, 60],
+                "dismissal_threshold": 60, "patch_disjoint_verified": True,
+            }),
+        ):
+            changes = dict(mechanical, defect_class=defect_class, kind=kind, z3_witness=json.dumps(witness),
+                           z3_status="unsat_domain_gap" if kind == "integer-unsat" else "sat_counterexample")
+            cases.append((fid, changes, None))
+        self._assert_rerendered_row_cases(payload, cases)
+
+    def test_lean_registration_article_boundaries_and_shared_proofs(self) -> None:
+        title = "道路运输条例"
+        base = dict(id="synthetic", reg_short_title=title, kind="penalty-inversion")
+        slug = "7c11d2d8e900"
+        for art, label, tail, kind, expected in (
+            ("74", "第74条", "art74/p1/i2", "penalty-inversion", "proved"),
+            ("740", "第740条", "art740", "penalty-inversion", "mechanical"),
+            ("74_1", "第74条之一", "art74_1/p1", "penalty-inversion", "mechanical"),
+            ("74.01", "第74.01条", "art74.01", "penalty-inversion", "mechanical"),
+            ("0", "全文（第9行）", "full/line9", "penalty-inversion", "mechanical"),
+            ("74", "第74条 × 《行政复议法》第20条", "art74", "period-limitation-clash", "proved"),
+            ("74", "第74条 × 《行政诉讼法》第46条", "art74", "litigation-limitation-clash", "proved"),
+        ):
+            with self.subTest(art=art, kind=kind):
+                basis, decl, file = az3._lean_info(title, art, kind)
+                self.assertEqual(basis, expected)
+                row = dict(base, kind=kind, citation_zh=f"《{title}》（2026-03-20）{label}",
+                           provision_id=f"/cn/admin_reg/{slug}/{tail}",
+                           basis=basis, lean_decl=decl, lean_file=file)
+                errors: list[str] = []
+                az3._check_lean_registration(row, errors)
+                self.assertEqual(errors, [])
+                if basis == "mechanical":
+                    row["lean_decl"] = f"{az3.LEAN_MODULE}.roadTransport_art74_floor_inversion"
+                else:
+                    row["basis"] = "mechanical"
+                az3._check_lean_registration(row, errors)
+                self.assertTrue(any("Lean registration mismatch" in e for e in errors), errors)
+        # Article prefix or malformed location must not silently become unregistered.
+        basis, decl, file = az3._lean_info(title, "74", "penalty-inversion")
+        row = dict(base, citation_zh=f"《{title}》第74条", basis=basis, lean_decl=decl, lean_file=file)
+        for tail in ("art740", "art74_1", "art74.01", "art74junk", "full", "art74/i1"):
+            with self.subTest(tail=tail):
+                row["provision_id"] = f"/cn/admin_reg/{slug}/{tail}"
+                errors = []
+                az3._check_lean_registration(row, errors)
+                self.assertTrue(any("article mismatch" in e for e in errors), errors)
+
     def test_citation_helper_never_fabricates_unnumbered_para(self) -> None:
         p = Paragraph(para_no=0, text="一、测试正文。", line_no=9)
         cit = az3._format_reg_citation("暂行规定", "1955-12-29", 0, p)
@@ -236,6 +422,76 @@ class AdminRegsZ3EngineTests(unittest.TestCase):
         b_rows = [f for f in res["findings"] if f["defect_class"] == "class_b_integer_ratio_unsat"]
         self.assertEqual(len(b_rows), 1)
         self.assertEqual(json.loads(b_rows[0]["z3_witness"])["unsat_seats_n"], [1, 2, 3, 4])
+
+    def _boundary_counts(self, upper: str, lower: str, equality: str = "") -> tuple[int, int]:
+        guard = f"数值为{equality}或者" if equality else ""
+        text = f"数值大于{upper}的，按甲处理；{guard}不满{lower}的，按乙处理。"
+        reg = _make_reg("测试条例", {1: ("行政法规/测试条例/第001条.md", [Paragraph(1, text, line_no=3)])})
+        result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+        gaps = sum(f["kind"] == "boundary-gap" for f in result["findings"])
+        return gaps, len(result["summary"]["explicit_equal_guards_filtered"])
+
+    def test_class_c_repeated_item_numbers_across_paragraphs(self) -> None:
+        def gaps(paragraphs):
+            reg = _make_reg("合成对照", {1: ("行政法规/合成对照/第001条.md", paragraphs)})
+            result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+            return {f["provision_id"].split("/art1")[-1]: f["id"]
+                    for f in result["findings"] if f["kind"] == "boundary-gap"}
+
+        for left, right in (("8公里", "8000米"), ("8000米", "8公里"),
+                            ("8公斤", "8000克"), ("8000克", "8公斤"), ("8公里", "8公里")):
+            with self.subTest(left=left, right=right):
+                a, b = [Paragraph(i, "情形：", items=[f"大于{x}的，按甲处理；小于{x}的，按乙处理。"],
+                                  line_no=2*i+1) for i, x in enumerate((left, right), 1)]
+                together = gaps([a, b])
+                self.assertEqual(set(together), {"/p1/i1", "/p2/i1"})
+                self.assertEqual(len(set(together.values())), 2)
+                self.assertEqual(together["/p1/i1"], gaps([a])["/p1/i1"])
+                if left != right:
+                    self.assertEqual(together["/p2/i1"], gaps([b])["/p2/i1"])
+
+    def test_class_c_physical_unit_controls(self) -> None:
+        for threshold in ("8公里", "8千米", "8000米", "8公斤", "8千克", "8000克"):
+            with self.subTest(threshold=threshold):
+                self.assertEqual(self._boundary_counts(threshold, threshold), (1, 0))
+                self.assertEqual(self._boundary_counts(threshold, threshold, threshold), (0, 1))
+        for other in ("8公斤", "9公里", "8米"):
+            with self.subTest(other=other):
+                self.assertEqual(self._boundary_counts("8公里", other), (0, 0))
+                self.assertEqual(self._boundary_counts("8公里", "8公里", other), (1, 0))
+
+    def test_class_c_equivalent_physical_units(self) -> None:
+        for a, b in (
+            ("8公里", "8千米"),
+            ("8公里", "8000米"),
+            ("0.125千米", "125米"),
+            ("8公斤", "8千克"),
+            ("8公斤", "8000克"),
+            ("0.008吨", "8千克"),
+            ("0.001千克", "1克"),
+        ):
+            for first, second in ((a, b), (b, a)):
+                with self.subTest(first=first, second=second, case="gap"):
+                    self.assertEqual(self._boundary_counts(first, second), (1, 0))
+                with self.subTest(first=first, second=second, case="guard"):
+                    self.assertEqual(self._boundary_counts(first, first, second), (0, 1))
+        self.assertEqual(self._boundary_counts("8公斤", "8克"), (0, 0))
+        self.assertEqual(self._boundary_counts("8公斤", "8公斤", "8001克"), (1, 0))
+
+    def test_class_c_mixed_units_preserve_tokens_and_evidence_scope(self) -> None:
+        text = "数值大于125米的，按甲处理；数值不满0.125千米的，按乙处理。"
+        reg = _make_reg("测试条例", {1: ("行政法规/测试条例/第001条.md", [Paragraph(1, text, line_no=3)])})
+        result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+        gap, = [f for f in result["findings"] if f["kind"] == "boundary-gap"]
+        self.assertEqual((gap["basis"], gap["lean_decl"], gap["lean_file"]), ("mechanical", "", ""))
+        witness = json.loads(gap["z3_witness"])
+        self.assertEqual(witness["matched_tokens"], ["大于125米", "不满0.125千米"])
+        self.assertTrue(witness["patch_gap_free_verified"])
+        hint = gap["amendment_hint_zh"]
+        self.assertIn("Z3", hint)
+        self.assertIn("不超过", hint)
+        self.assertNotIn("Lean", hint)
+        self.assertNotIn("互斥", hint)
 
     def test_class_c_gaps_explicit_equal_guard_and_geological_vs_sibling_tiers(self) -> None:
         # 1. Strict gap (Flight Rules Art. 72) + explicit equal guard (1955 Work Years)

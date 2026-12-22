@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import os
 import re
 import stat
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath
 
-from parsers import china_law_article_paths
+from parsers import is_china_law_article_filename
 
 
 def article_directory_digest(member_digests: dict[str, str]) -> str:
@@ -20,12 +21,29 @@ def _require_digest(relative_path: str, expected: str, actual: str) -> None:
         raise ValueError(f"Checksum mismatch for {relative_path}: expected {expected}, got {actual}")
 
 
+# `pathlib.PurePath.is_reserved()` was removed in Python 3.15. Its documented replacement,
+# `os.path.isreserved()`, is only available on Windows (`ntpath`) from Python 3.13, so it is absent
+# on the POSIX CI even after an interpreter upgrade. The sibling conditions in `_relative_path`
+# already reject empty segments, traversal, trailing dots and spaces, and every reserved character,
+# so the only part of the standard-library check left to reproduce is its DOS device name set.
+_RESERVED_DOS_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    | {f"COM{suffix}" for suffix in "123456789\xb9\xb2\xb3"}
+    | {f"LPT{suffix}" for suffix in "123456789\xb9\xb2\xb3"}
+)
+
+
+def _is_reserved_device_name(name: str) -> bool:
+    """Mirror Python 3.12's `pathlib` reserved-name check for one separator-free segment."""
+    return name.partition(".")[0].rstrip(" ").upper() in _RESERVED_DOS_NAMES
+
+
 def _relative_path(value: object, field: str) -> PurePosixPath:
     if not isinstance(value, str) or any(
         part in ("", ".", "..")
         or part.endswith((".", " "))
         or re.search(r'[<>:"\\|?*\x00-\x1f]', part)
-        or PureWindowsPath(part).is_reserved()
+        or _is_reserved_device_name(part)
         for part in value.split("/")
     ):
         raise ValueError(f"{field}: invalid relative path {value!r}")
@@ -41,16 +59,22 @@ def _plain_mode(path: Path, label: str) -> int:
 
 
 def _scan_directory(directory: Path, root: Path) -> dict[str, Path]:
-    members = {}
-    pending = [directory]
+    members: dict[str, Path] = {}
+    dir_rel = directory.relative_to(root).as_posix()
+    pending: list[tuple[str, str]] = [(os.fspath(directory), "")]
     while pending:
-        for path in sorted(pending.pop().iterdir()):
-            label = path.relative_to(root).as_posix()
-            mode = _plain_mode(path, label)
+        cur_dir, rel_dir = pending.pop()
+        with os.scandir(cur_dir) as it:
+            entries = sorted(it, key=lambda e: e.name)
+        for entry in entries:
+            rel_path = f"{rel_dir}/{entry.name}" if rel_dir else entry.name
+            label = f"{dir_rel}/{rel_path}" if dir_rel != "." else rel_path
+            member = Path(entry.path)
+            mode = _plain_mode(member, label)
             if stat.S_ISDIR(mode):
-                pending.append(path)
+                pending.append((entry.path, rel_path))
             elif stat.S_ISREG(mode):
-                members[path.relative_to(directory).as_posix()] = path
+                members[rel_path] = member
             else:
                 raise ValueError(f"Unsupported corpus file type: {label}")
     return members
@@ -101,16 +125,17 @@ def read_verified_corpus(root: Path, entry: dict) -> dict[str, bytes]:
         issues += [f"Unexpected corpus file: {relative_path}/{name}" for name in sorted(added)]
         raise ValueError("\n".join(issues))
 
-    article_paths = set(china_law_article_paths(path))
-    if not article_paths:
+    article_names = {name for name in members if is_china_law_article_filename(name)}
+    if not article_names:
         raise ValueError(f"No article Markdown files in corpus directory: {relative_path}")
     verified = {}
+    rel_prefix = f"{relative_path}/" if relative_path != "." else ""
     for name in sorted(members):
         member = members[name]
-        source = member.relative_to(root).as_posix()
+        source = f"{rel_prefix}{name}"
         data = member.read_bytes()
         _require_digest(source, pins[name], hashlib.sha256(data).hexdigest())
-        if member in article_paths:
+        if name in article_names:
             verified[source] = data
     _require_digest(relative_path, expected, article_directory_digest(pins))
     return verified
