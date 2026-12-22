@@ -4,7 +4,7 @@ import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.VotingThreshold
 import CnLaw.Kernel.Interpretation
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.Common
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawCommon
 
 /-!
 # 《中华人民共和国香港特别行政区基本法》行政长官与行政机关（第43、45至65条）

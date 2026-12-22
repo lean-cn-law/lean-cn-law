@@ -2,8 +2,8 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.Common
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.GeneralAndCentralRelations
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawCommon
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawGeneralAndCentralRelations
 
 /-!
 # 《中华人民共和国香港特别行政区基本法》财政金融贸易与土地契约（第105至123条）

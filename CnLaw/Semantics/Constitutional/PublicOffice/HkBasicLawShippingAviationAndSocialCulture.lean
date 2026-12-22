@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.Common
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawCommon
 
 /-!
 # 《中华人民共和国香港特别行政区基本法》航运、民用航空与教科文体宗教劳工社会服务（第124至149条）

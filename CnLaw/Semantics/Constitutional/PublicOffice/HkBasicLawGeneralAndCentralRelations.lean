@@ -2,7 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.Common
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawCommon
 
 /-!
 # 《中华人民共和国香港特别行政区基本法》总则与中央和香港特别行政区的关系（第1至23条）

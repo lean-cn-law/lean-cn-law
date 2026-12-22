@@ -2,11 +2,11 @@
 
 [《中华人民共和国香港特别行政区基本法》](https://www.npc.gov.cn/zgrdw/npc/lfzt/rlys/2008-08/21/content_1882895.htm)（`cn_02_017`）于 1990 年 4 月 4 日经第七届全国人民代表大会第三次会议通过，自 1997 年 7 月 1 日起施行，正文共 9 章 160 条。仓内核验基准锚定仓库既有规范层 `CnLawNational/N/Constitutional/S017/Part001–002.lean`、骨架层 `CnLawNational/S/Constitutional/S017/Part001–002.lean` 与固定镜像索引 `corpus/catalog/mirror_8cfb75c.json:L4116–L4123`（`path: 法律/香港特别行政区基本法`，`articles: 160`，`sha256: 15c2d4dd8a8f02ccc984a8dcf847e5394d9c42fcbfb770d96ef6af28ff38625b`；全文尚未以 Markdown 单独收录至 `corpus/`），全部 159 条 / 249 处 `.inEdition` 引文的仓内分层核验回执详见第四节。
 
-本专题在既有行政长官任职资格模型（`CnLaw.Semantics.Constitutional.PublicOffice.Eligibility`，已于 `data/semantic_coverage/public-office.json` 登记第 44 条）的基础上，于独立目录 `CnLaw/Semantics/Constitutional/HongKongBasicLaw/` 下按章设立八个实质语义模块与一个纯技术辅助模块 `Common.lean`，完成其余全部 159 条条文（第 1 至 43 条、第 45 至 160 条）的形式化建模与覆盖登记（本法在 `data/semantic_coverage/` 中的条号登记覆盖达到 160/160 条）。其中登记覆盖、定理形式前提与法学专家复核状态彼此独立：双候选分歧与争议解释边界均标为待法学复核，不以模型输出替代法学裁断。所有自然月/年期限均复用 `CnLaw.Kernel.TimePeriod` 精确公历运算，表决人数与比例门槛均复用 `CnLaw.VotingThreshold`，金额与百分比比例均采用整数“分”与整数交叉相乘；外部事实判断（含第 53 条第 1 款三司司长代理可履职性）采用三态 `FactStatus` 保护未决事实 `FactStatus.undetermined`，仅路径分流器与数值计数器字段（`Bool`/`Nat`）要求输入已核定的结构分类或精确数值。
+本专题在既有行政长官任职资格模型（`CnLaw.Semantics.Constitutional.PublicOffice.Eligibility`，已于 `data/semantic_coverage/public-office.json` 登记第 44 条）的基础上，于独立目录 `CnLaw/Semantics/Constitutional/PublicOffice/` 下按章设立八个实质语义模块与一个纯技术辅助模块 `HkBasicLawCommon.lean`，完成其余全部 159 条条文（第 1 至 43 条、第 45 至 160 条）的形式化建模与覆盖登记（本法在 `data/semantic_coverage/` 中的条号登记覆盖达到 160/160 条）。其中登记覆盖、定理形式前提与法学专家复核状态彼此独立：双候选分歧与争议解释边界均标为待法学复核，不以模型输出替代法学裁断。所有自然月/年期限均复用 `CnLaw.Kernel.TimePeriod` 精确公历运算，表决人数与比例门槛均复用 `CnLaw.VotingThreshold`，金额与百分比比例均采用整数“分”与整数交叉相乘；外部事实判断（含第 53 条第 1 款三司司长代理可履职性）采用三态 `FactStatus` 保护未决事实 `FactStatus.undetermined`，仅路径分流器与数值计数器字段（`Bool`/`Nat`）要求输入已核定的结构分类或精确数值。
 
 ### 一、模块结构与条款覆盖总览
 
-| 模块（`CnLaw.Semantics.Constitutional.HongKongBasicLaw.*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
+| 模块（`CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLaw*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
 | --- | --- | --- | --- |
 | `GeneralAndCentralRelations` | 第 1 至 23 条 | 不可分离地位、高度自治四权授权、行政立法组成、五十年不变精确公历区间（`1997-07-01` 至 `2047-06-30`）、原有法律五类渊源保留与两项例外、中央管理外交防务与驻军不干预及应请求经中央批准并奉军委命令依法协助、特区立法备案与全国人大常委会发回权边界、附件三增减双征询与紧急状态发令、法院对国防外交国家行为无管辖权与两级证明书、中央部门与省区市不干预及拟设机构双批与已在港设立机构独立守法、第 23 条七类自行立法禁止对象 | `art5_fifty_year_exact_boundary`、`art8_retention_blocked_by_contravention_or_amendment`、`art11_art17_return_scope_asymmetry`、`art14_request_alone_without_approval_or_order_not_compliant`、`art18_annex_amendment_requires_dual_consultation_and_scope`、`art19_act_of_state_bars_jurisdiction_and_requires_two_tier_cert`、`art22_existing_office_must_obey_hk_law_independently`、`art23_all_seven_categories_required` |
 | `FundamentalRights` | 第 24 至 42 条 | 六类永久性居民（连续通常居住满 7 年、未满 21 周岁边界、第（六）项按对应读法排除前五项）与非永久性居民、第 24 条第 2 款第（三）项出生时父母资格双候选分歧、永久性居民专属选举权、九项表达结社罢工自由、人身自由与绝对禁止酷刑、通讯检查公共安全/刑事追查法定程序唯一例外、持有效证件离境免特别批准（同时覆盖香港居民与在港非居民持证人并衔接第 41 条）、三类国际公约适用与权利限制“依法规定 + 不抵触公约”双闸门、“新界”原居民合法传统权益及境内非居民权利义务 | `art24_par3_timing_divergence`、`art24_cat6_excludes_prior_five_categories`、`art24_seven_year_and_under21_boundaries`、`art26_requires_permanent_resident_status`、`art28_torture_absolutely_violates_art28`、`art30_inspection_requires_statutory_ground_and_procedure`、`art31_art41_non_resident_visitor_departure_protection`、`art39_restriction_requires_both_legality_and_covenant_conformity` |
@@ -43,7 +43,7 @@
 
 ### 四、全量 159 条 / 249 处引文仓内核验回执表
 
-经脚本对 `CnLaw/Semantics/Constitutional/HongKongBasicLaw/` 全部 9 个 `.lean` 模块逐处解析，共检出 `.inEdition ⟨"cn_02_017", "1997-07-01"⟩` 法条引文 **249 处**（覆盖全部 159 条新增条文；第 44 条保留于既有 `PublicOffice.Eligibility`）。对照仓内 `CnLawNational/N/Constitutional/S017/Part001–002.lean` 与固定镜像索引 `corpus/catalog/mirror_8cfb75c.json:L4116–L4123`（`articles: 160`，`sha256: 15c2d4dd8a8f02ccc984a8dcf847e5394d9c42fcbfb770d96ef6af28ff38625b`）的分层核验结果如下（**0 处措辞异文，0 处仓内无依据的纯镜像孤立引文**）：
+经脚本对 `CnLaw/Semantics/Constitutional/PublicOffice/` 全部 9 个 `.lean` 模块逐处解析，共检出 `.inEdition ⟨"cn_02_017", "1997-07-01"⟩` 法条引文 **249 处**（覆盖全部 159 条新增条文；第 44 条保留于既有 `PublicOffice.Eligibility`）。对照仓内 `CnLawNational/N/Constitutional/S017/Part001–002.lean` 与固定镜像索引 `corpus/catalog/mirror_8cfb75c.json:L4116–L4123`（`articles: 160`，`sha256: 15c2d4dd8a8f02ccc984a8dcf847e5394d9c42fcbfb770d96ef6af28ff38625b`）的分层核验结果如下（**0 处措辞异文，0 处仓内无依据的纯镜像孤立引文**）：
 - 仓内 `S017` 单条/多款 `Norm.quote` 逐字完全一致：**213 处**（单条 191 处 + 多款拼接 22 处）；
 - 仓内 `S017` 分句/句末标点规范化后逐字一致（零措辞异文）：**6 处**（第 49、84、85、87、93、160 条）；
 - 仓内 `S017` 骨架结构字段完整一致或首句/分句逐字子集匹配、完整整段/分项依托固定镜像 `8cfb75cfc5` 与[全国人大官网原文页](https://www.npc.gov.cn/zgrdw/npc/lfzt/rlys/2008-08/21/content_1882895.htm)：**30 处**（其中 8 处完整见于 `S017` 结构字段，22 处为 `S017` `Norm.quote` 逐字截断/首句或分句切分）；
@@ -53,7 +53,7 @@
 
 | 模块文件 | 条款范围 | `.inEdition` 引文数 |
 | --- | --- | --- |
-| `Common.lean` | 共用辅助 | 0 |
+| `HkBasicLawCommon.lean` | 共用辅助 | 0 |
 | `GeneralAndCentralRelations.lean` | 第 1–23 条 | 44 |
 | `FundamentalRights.lean` | 第 24–42 条 | 26 |
 | `ChiefExecutiveAndExecutive.lean` | 第 43、45–65 条 | 33 |

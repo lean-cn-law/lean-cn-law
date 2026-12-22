@@ -1,8 +1,8 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.Common
-import CnLaw.Semantics.Constitutional.HongKongBasicLaw.ChiefExecutiveAndExecutive
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawCommon
+import CnLaw.Semantics.Constitutional.PublicOffice.HkBasicLawChiefExecutiveAndExecutive
 
 /-!
 # 《中华人民共和国香港特别行政区基本法》司法机关、区域组织与公务人员（第80至104条）
