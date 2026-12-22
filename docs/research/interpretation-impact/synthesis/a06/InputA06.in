@@ -1,0 +1,34 @@
+import TemporalA06
+
+/- Generated from two pinned rows by audit/withdrawal.py. No decision label or
+   pre-computed objection rows enter this file. -/
+namespace A06
+open S7.Finite
+
+structure Node where
+  name : String
+  direct : Row
+  parents : Row
+  closed : Bool
+  deriving DecidableEq
+
+structure Claim where
+  name : String
+  source : String
+  permits : Row
+  fee : Nat
+  deriving DecidableEq
+
+structure Event where
+  id : String
+  prev : String
+  group : String
+  question : String
+  budget : Nat
+  states : Row
+  bad : Row
+  trigger : Row
+  causes : Row
+  nodes : List Node
+  claims : List Claim
+  deriving DecidableEq

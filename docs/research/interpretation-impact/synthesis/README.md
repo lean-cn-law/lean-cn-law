@@ -10,6 +10,10 @@
 |两种证据来源描述能否替换|[联合失效](kernel/Events637.lean#L71)要求角色约束相容，双方每个非空单次损失都可被对方某次损失包含。材料有限时，[所有极大损失](kernel/Front637.lean#L115)给出按此判据最小的表示。|同一原件的两份副本可能一起失效。对来源身份、实际故障过程的追问仍须回到原记录。|
 |哪些新检查可以跳过|[先投影到当前可用编号](kernel/Scope637.lean#L50)，再保留旧检查无法保证的极小新行。若所有编号子集均准入，有限表有唯一的最小行族。|[退出证明](kernel/Guard637.lean#L49)缺一项就可能误放。编号没在反对意见里出现，仍可能在册。|
 
+## 退出证明被撤销后，还能少查吗？
+
+[从 A05 到 A06 的逐项复验](a06/README.md)把 S7 的缺证、补证和撤销放到同一份名册上，再用过期凭据重放。三步共 28 个组合次，利用旧通过条件把完整检查从 84 行次减到 28 行次。独立退出证明再减 4 行次。含工作台的离线计时未显示稳定提速。下方两条命令已覆盖这项扩展。
+
 ## 建议复核顺序
 
 1. **看业务差异。** [七阶段案例、反事实和负对照](cases.md)给出原件链接、受控输入、计数单位及不允许作的推断。先看 S1 的交集，再看 S7 的 A06 和 A09。一个允许少查一行，一个恰好相反。
@@ -37,3 +41,5 @@ python3 -I -B docs/research/interpretation-impact/synthesis/verify.py --proofs -
 ### English summary
 
 The procurement studies test when evidence may be reused across changes. A common configuration must witness all relevant conditions. Under stated menu and fault assumptions, the Lean proofs characterize sufficient checks, preservation of feasible outcomes under correlated failures, and the least family of new rows needed for prior passing plans. The replay separates public examples from controlled inputs. It does not certify source authenticity, legal completeness, sign-off transfer or production savings. See the [audit and reproduction guide](audit.md) for pinned inputs and the two commands above.
+
+[Withdrawal and replay](a06/README.md) add 49 separately audited theorems and 112 matched readouts to the same verification entry point. The historical structural counts above stay fixed.

@@ -198,6 +198,11 @@ def verify_graph(work):
         totals["direct"]["edges"] == 5333 and totals["foldedInclusive"]["edges"] == 5803,
         "proof dependencies",
     )
+    for kind, sent, missing in (("direct", 2798, 793), ("foldedInclusive", 2930, 833), ("type", 76, 0)):
+        require(
+            (totals[kind]["senders"], totals[kind]["absent"]) == (sent, missing),
+            f"distinct sources and those absent from the old index: {kind}",
+        )
     require(measures["inS"] == 119 and measures["newS"]["size"] == 832, "procurement scope")
     require(measures["unresolvedFoldNames"] == 0, "unresolved folded reference")
 
@@ -283,6 +288,8 @@ def run(work, args):
     python("replay")
     python("retire")
     verify_replay(work)
+    shutil.copytree(ROOT / "a06", work / "a06")
+    python("withdrawal")
     print("S1–S7 finite replay PASS. The guard sources match both frozen digests.", flush=True)
     if not args.proofs:
         return

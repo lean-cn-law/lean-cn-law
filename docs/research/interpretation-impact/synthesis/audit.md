@@ -66,6 +66,7 @@ python3 -I -B "$here/verify.py" --proofs --jobs 4
 |`result/audit/value-edges.tsv`、`type-edges.tsv`|证明体关系和类型关系，分列|
 |`result/links/historical-corrected.tsv`、`stage-reach.tsv`、`kernel-paths.tsv`|旧图更正、各阶段实际可达关系、新内核与旧命题的路径|
 |`result/procurement-axioms.json`、`result/proofs/names.tsv`、`result/guardProofs/names.tsv`|采购登记目标和新增内核的逐项公理|
+|[A05 → A06](a06/README.md) 的 `result/a06/`|逐组合结果、阶段差异、配对耗时复算。证明模式另核本次 49 项、与旧内核的调用关系和 112 个输出。与历史结构表分列。|
 
 ### 复用中的三项教训
 

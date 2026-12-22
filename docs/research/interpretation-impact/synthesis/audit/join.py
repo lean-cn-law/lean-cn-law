@@ -604,13 +604,13 @@ def run():
 
         def degree(x):
             hits = {(a, v) for a, v in x if a in ids}
+            # Count each source once, even when it points to several targets.
+            senders = {a for a, _ in hits}
             return dict(
                 edges=len(hits),
-                senders=len(set(a for a, d in hits)),
+                senders=len(senders),
                 incoming=len(set(d for a, d in x if d in ids)),
-                absent=len(
-                    {a for a in ids if rows[a]["graph"] == "no" and any(a == b for b, _ in hits)}
-                ),
+                absent=sum(rows[a]["graph"] == "no" for a in senders),
             )
 
         return dict(

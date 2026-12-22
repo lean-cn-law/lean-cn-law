@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import subprocess
 import tempfile
 from pathlib import Path
@@ -130,3 +131,6 @@ report = dict(
 )
 (out / "runs.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
 print("names", len(full), "guards", h, "imports", len(base))
+
+# Keep historical counts fixed. Check A05→A06 in this exact S context.
+runpy.run_path(str(P / "withdrawal.py"))["verify_lean"](d, run, tool)
