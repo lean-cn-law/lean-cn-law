@@ -25,7 +25,7 @@ formalized_article article29
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model root_field state : ObjectId := stateNature.subject.id =>
+              model root_field state := stateNature.subject.id =>
                 { explanation := "复用第一条的国家组织身份。" }
         | PART "的",
           { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
@@ -35,7 +35,7 @@ formalized_article article29
             model root_field armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
               { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
-            model root_field forces : ObjectId := complianceDuty.armedForces =>
+            model root_field forces := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
         , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
     -- AI 层级原文：动词短语｜属于人民
@@ -63,7 +63,7 @@ formalized_article article29
       -- AI 层级原文：名词短语·修饰｜它的
       | NOUN .adjunction
         | PRON "它" =>
-            model root_field forces : ObjectId := armedForcesBelong.forces =>
+            model root_field forces := armedForcesBelong.forces =>
               { explanation := "直接回指同款上一句的武装力量，不回指人民或国家机关。" }
         | PART "的",
           { explanation := "任务归于前句武装力量。", value := .term constitutionalMissions.forces }
@@ -208,10 +208,10 @@ formalized_article article29
               -- AI 层级原文：名词短语｜武装力量
               | NOUN
                 | ADJ "武装" =>
-                    model root_field armed : ObjectId := armedForcesBelong.armed =>
+                    model root_field armed := armedForcesBelong.armed =>
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
-                    model root_field forces : ObjectId := armedForcesBelong.forces =>
+                    model root_field forces := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
                 , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
               | PART "的",

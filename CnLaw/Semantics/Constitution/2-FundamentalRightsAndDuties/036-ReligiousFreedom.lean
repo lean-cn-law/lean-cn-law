@@ -46,7 +46,7 @@ formalized_article article36
         -- AI 层级原文：名词短语·修饰｜宗教信仰
         | NOUN .adjunction
           | NOUN "宗教" =>
-              model root_field religion : ObjectId := votingAndCandidacy.religion =>
+              model root_field religion := votingAndCandidacy.religion =>
                 { explanation := "复用上一条的宗教限定，作为信仰自由的范围。" }
           | NOUN "信仰" =>
               model belief := votingAndCandidacy.religiousBelief =>
@@ -274,7 +274,7 @@ formalized_article article36
   -- AI 层级原文：句子｜国家保护正常的宗教活动。
   | S protectNormalReligiousActivities source 36 "3"
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "保护义务的主体；本句不指定主管机关。" }
     -- AI 层级原文：动词短语｜保护正常的宗教活动
     | VERB

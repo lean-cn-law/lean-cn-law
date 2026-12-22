@@ -2733,8 +2733,13 @@ private def checkPhraseModel (tree : TSyntax `term) : MacroM Unit := do
     Macro.throwErrorAt anchor "at_slot belongs to a word model"
   if let some exposure := exposure then
     Macro.throwErrorAt exposure "exposes belongs to a word model"
-  if role.isSome && (ty.isNone || offer.isSome) then
-    Macro.throwErrorAt tree "a phrase root field needs a type and cannot declare an interpretation offer"
+  if role.isSome && offer.isSome then
+    Macro.throwErrorAt tree "a phrase root field cannot declare an interpretation offer"
+
+private def nodeValueType (ty : Option (TSyntax `term)) (value : TSyntax `term) :
+    MacroM (TSyntax `term) := do
+  if let some ty := ty then return ty
+  `(type_of% $value)
 
 private def lowerNodeModel (tree : TSyntax `term) : MacroM (TSyntax `term) := do
   let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term
@@ -2743,9 +2748,7 @@ private def lowerNodeModel (tree : TSyntax `term) : MacroM (TSyntax `term) := do
   if offer.isSome || rendersModelTree body then
     checkPhraseModel tree
     return tree
-  let ty ← match ty with
-    | some ty => pure ty
-    | none => `(type_of% $value)
+  let ty ← nodeValueType ty value
   return markWordModel (← `(model $[$role:articleNodeRole]? $name:ident : $ty := $value
     $[at_slot $anchor]? $[$exposure:articleFieldExposure]? => $body))
 
@@ -2860,8 +2863,9 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
   if ownedSpelling.isSome then
     if let `(($body:term)) := (⟨tree⟩ : TSyntax `term) then
       return ← lowerNamedModelWords mapping body.raw words ownedSpelling scope
-  if let `(model $role:articleNodeRole $name:ident : $ty:term := $value:term => $body:term) :=
+  if let `(model $role:articleNodeRole $name:ident $[: $ty:term]? := $value:term => $body:term) :=
       (⟨tree⟩ : TSyntax `term) then
+    let ty ← nodeValueType ty value
     let bound := mkIdentFrom name (mapping ++ name.getId)
     return ← lowerNamedModelWords mapping body.raw
       (words.push ⟨name, bound, ty, value, some role, none, none, none, none⟩) ownedSpelling scope
@@ -3684,7 +3688,7 @@ private def memberBindings (line : TSyntax `articleIndentedLine) :
   if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
     if let some (_, some body) ← splitPhraseFields note then
       if let `(fun $node:ident => use_term $_:term =>
-          model root_field $id:ident : $_:term := $_:term => $out:ident) := body then
+          model root_field $id:ident $[: $_:term]? := $_:term => $out:ident) := body then
         if out.getId == node.getId then return #[id]
   return selectedWordIds line.raw
 

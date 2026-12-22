@@ -35,7 +35,7 @@ formalized_article article8
             { explanation := "中心词指组织类别，不认定具体成员或法人登记。" }
       , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。"
           formalization := fun node =>
-            model root_field actor : ObjectId := ruralOperatingSystem.actorHead =>
+            model root_field actor := ruralOperatingSystem.actorHead =>
             model organizationCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
@@ -64,7 +64,7 @@ formalized_article article8
                     { explanation := "这里的经营是制度的基础，不等同于国家保护义务。" }
               , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。"
                   formalization := fun node =>
-                    model root_field householdOperation : ObjectId := ruralOperatingSystem.householdOperationHead =>
+                    model root_field householdOperation := ruralOperatingSystem.householdOperationHead =>
                     model householdContractParts : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                       ⟨householdOperation, (ruralOperatingSystem.operationHousehold, ruralOperatingSystem.contracting)⟩ =>
                       node }
@@ -106,7 +106,7 @@ formalized_article article8
                 { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。" }
           , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。"
               formalization := fun node =>
-                model root_field system : ObjectId := ruralOperatingSystem.systemHead =>
+                model root_field system := ruralOperatingSystem.systemHead =>
                 model operationTiers :
                   (PropertyAttribution ObjectId (ObjectId × Nat × List ObjectId)) :=
                   ⟨system, (ruralOperatingSystem.operationDomain, ruralOperatingSystem.levelCount,
@@ -326,7 +326,7 @@ formalized_article article8
                 { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。" }
           , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。"
               formalization := fun node =>
-                model root_field participatingOrganization : ObjectId := boundedRuralRights.rightsOrganizationHead =>
+                model root_field participatingOrganization := boundedRuralRights.rightsOrganizationHead =>
                 model participantOrganizationCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                   ⟨participatingOrganization, (boundedRuralRights.rightsRuralScope,
@@ -372,7 +372,7 @@ formalized_article article8
                   { explanation := "法定范围须分别核对到动作和对象。" }
             , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。"
                 formalization := fun node =>
-                  model root_field statutoryScope : ObjectId := boundedRuralRights.statutoryScopeHead =>
+                  model root_field statutoryScope := boundedRuralRights.statutoryScopeHead =>
                   model root_field scopeBasis : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (boundedRuralRights.prescribedBy boundedRuralRights.scopeLaw boundedRuralRights.scopePrescription statutoryScope) => node }
           | ADP "内" =>
@@ -408,7 +408,7 @@ formalized_article article8
                       { explanation := "与自留地、自留山各为经营对象，不把饲养并入这一名词。" }
                 , { description := "经营的第三个对象，不解释为无限范围的营业权。"
                     formalization := fun node =>
-                      model root_field sideline : ObjectId := boundedRuralRights.sidelineHead =>
+                      model root_field sideline := boundedRuralRights.sidelineHead =>
                       model sidelineCharacter : (PropertyAttribution ObjectId ObjectId) :=
                         ⟨sideline, boundedRuralRights.sidelineHousehold⟩ => node }
           | CCONJ "和" =>
@@ -556,7 +556,7 @@ formalized_article article8
               model urbanCollective := publicOwnershipFoundation.collectiveOwner =>
                 { explanation := "群体归属不是个人产权证明。" }
           | NOUN "所有制" =>
-              model root_field category : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
+              model root_field category := publicOwnershipFoundation.collectiveOwnership =>
                 { explanation := "复用第六条的同一所有制性质，不据此认定单个企业的法律登记。" }
           , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
         | NOUN "经济" =>
@@ -597,7 +597,7 @@ formalized_article article8
   -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
   | S protectAndSupport source 8 "3"
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
     -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
     | VERB
@@ -626,7 +626,7 @@ formalized_article article8
                     { explanation := "中心词指应保护的组织类别，不是国有经济。" }
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。"
                   formalization := fun node =>
-                    model root_field organizations : ObjectId := protectAndSupport.protectionHead =>
+                    model root_field organizations := protectAndSupport.protectionHead =>
                     model protectedOrganizationCharacter :
                       (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                       ⟨organizations, (protectAndSupport.territorialScope,
@@ -705,7 +705,7 @@ formalized_article article8
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
           , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。"
               formalization := fun node =>
-                model root_field development : ObjectId := protectAndSupport.developmentHead =>
+                model root_field development := protectAndSupport.developmentHead =>
                 model developmentCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   (protectAndSupport.developmentOf protectAndSupport.promotedCollective protectAndSupport.promotionDomain development) => node }

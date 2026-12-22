@@ -30,7 +30,7 @@ formalized_article article42
               { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field workerCitizen : ObjectId := protectListedOwnership.citizen =>
+            model root_field workerCitizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     -- AI 层级原文：动词短语｜有劳动的权利和义务
     | VERB
@@ -250,7 +250,7 @@ formalized_article article42
               { explanation := "限定具备劳动能力者。", value := .term capableLabor.capacity }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizen : ObjectId := protectListedOwnership.citizen =>
+                model root_field citizen := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
         | PART "的",
           { explanation := "职责属于这里限定的公民。", value := .term capableLabor.citizen }
@@ -458,7 +458,7 @@ formalized_article article42
             { explanation := "政策倡导，而不是可强制的义务或处分依据。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizen : ObjectId := protectListedOwnership.citizen =>
+            model root_field citizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "从事" =>
           model participate : ObjectId := ⟨"cn.constitution.art42.participate"⟩ =>
@@ -502,7 +502,7 @@ formalized_article article42
               { explanation := "限定该公民的就业阶段。", value := .term preEmploymentTraining.beforeEmployment }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field trainee : ObjectId := protectListedOwnership.citizen =>
+                model root_field trainee := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "进行" =>
           model trainingDuty : NKind := .duty =>

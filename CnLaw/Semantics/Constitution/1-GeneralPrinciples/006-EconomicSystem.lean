@@ -26,7 +26,7 @@ formalized_article article6
         | NOUN .adjunction
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model root_field state : ObjectId := stateNature.subject.id =>
+                model root_field state := stateNature.subject.id =>
                   { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
           | PART "的" =>
               model nationalSystem : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
@@ -44,7 +44,7 @@ formalized_article article6
                 { explanation := "制度为整个经济制度，不是其基础中的一种所有制。" }
           , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。"
               formalization := fun node =>
-                model root_field economicSystem : ObjectId := publicOwnershipFoundation.economicSystemHead =>
+                model root_field economicSystem := publicOwnershipFoundation.economicSystemHead =>
                 model economicSystemCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨economicSystem, (publicOwnershipFoundation.economicDomain,
                     publicOwnershipFoundation.systemDescription)⟩ => node }
@@ -71,7 +71,7 @@ formalized_article article6
                 { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
           , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。"
               formalization := fun node =>
-                model root_field productionMeans : ObjectId := publicOwnershipFoundation.meansHead =>
+                model root_field productionMeans := publicOwnershipFoundation.meansHead =>
                 model productionPurpose : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨productionMeans, publicOwnershipFoundation.productiveUse⟩ => node }
         | PART "的" =>
@@ -87,7 +87,7 @@ formalized_article article6
               { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
         , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。"
             formalization := fun node =>
-              model root_field publicOwnership : ObjectId := publicOwnershipFoundation.publicOwnershipHead => node }
+              model root_field publicOwnership := publicOwnershipFoundation.publicOwnershipHead => node }
       , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
           formalization := fun node =>
             model nationalBasis : ((ObjectId × ObjectId) × (ObjectId × ObjectId) × (ObjectId × ObjectId)) :=
@@ -115,7 +115,7 @@ formalized_article article6
               { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
         , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。"
             formalization := fun node =>
-              model root_field ownershipByAll : ObjectId := publicOwnershipFoundation.allOwnershipHead => node }
+              model root_field ownershipByAll := publicOwnershipFoundation.allOwnershipHead => node }
       | CCONJ "和" =>
           model bothForms : (ObjectId → ObjectId → List ObjectId) := (fun a b => [a, b]) =>
             { explanation := "两种形式都接到前面的社会主义公有制。" }
@@ -137,7 +137,7 @@ formalized_article article6
               { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
         , { description := "公有制的另一种形式，不确认具体集体或资产权利。"
             formalization := fun node =>
-              model root_field collectiveOwnership : ObjectId := publicOwnershipFoundation.collectiveOwnershipHead => node }
+              model root_field collectiveOwnership := publicOwnershipFoundation.collectiveOwnershipHead => node }
       , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
           formalization := fun node =>
             model ownershipForms :
@@ -257,7 +257,7 @@ formalized_article article6
   -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
   | S primaryStageSystems source 6 "2" retained_from .amended1999
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
     | VERB
@@ -279,7 +279,7 @@ formalized_article article6
                 { explanation := "两个「坚持」共享的阶段条件，是否处于阶段须另有证据。" }
           , { description := "限定两个「坚持」；修正生效日不等同于初级阶段起止日。"
               formalization := fun node =>
-                model root_field primaryStage : ObjectId := primaryStageSystems.stageHead =>
+                model root_field primaryStage := primaryStageSystems.stageHead =>
                 model stageCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨primaryStage, (primaryStageSystems.stageQualifier, primaryStageSystems.primaryStageQualifier)⟩ =>
                   node }
@@ -299,7 +299,7 @@ formalized_article article6
               -- AI 层级原文：从句｜公有制为主体
               | S
                 | NOUN "公有制" =>
-                    model root_field publicComponent : ObjectId := publicOwnershipFoundation.publicOwnership =>
+                    model root_field publicComponent := publicOwnershipFoundation.publicOwnership =>
                       { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
                 | AUX "为" =>
                     model ownershipAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
@@ -368,8 +368,7 @@ formalized_article article6
                         { explanation := "术语所指仍是此前按劳分配原则。" }
                   , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
                       formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm =>
-                        model root_field workBasedDistribution : ObjectId :=
-                          primaryStageSystems.primaryWorkDistribution => node }
+                        model root_field workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
                 | AUX "为" =>
                     model distributionAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                       { explanation := "按劳分配在分配制度中居主体地位。" }

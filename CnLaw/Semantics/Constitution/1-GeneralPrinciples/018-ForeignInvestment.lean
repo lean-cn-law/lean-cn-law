@@ -21,7 +21,7 @@ formalized_article article18
   | S permitInvestment source 18 "1"
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model root_field state : ObjectId := stateNature.subject.id =>
+          model root_field state := stateNature.subject.id =>
             { explanation := "许可的规范主体，不直接指定准入审批机关。" }
     -- AI 层级原文：动词短语｜允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
     | VERB

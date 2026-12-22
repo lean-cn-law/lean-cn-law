@@ -40,7 +40,7 @@ formalized_article article47
               { explanation := "按我国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizen : ObjectId := protectListedOwnership.citizen =>
+            model root_field citizen := protectListedOwnership.citizen =>
               { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。" }
     -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
     | VERB

@@ -229,7 +229,7 @@ formalized_article article40
         | NOUN .adjunction
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizen : ObjectId := protectListedOwnership.citizen =>
+                model root_field citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的",
             { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }

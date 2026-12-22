@@ -41,7 +41,7 @@ formalized_article article10
       -- AI 层级原文：名词短语｜国家所有
       | NOUN
         | NOUN "国家" =>
-            model root_field state : ObjectId := stateNature.subject.id =>
+            model root_field state := stateNature.subject.id =>
               { explanation := "该类土地的所有者；城市类别的个案事实另核。" }
         | NOUN "所有" =>
             model root_field holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
@@ -87,7 +87,7 @@ formalized_article article10
                     { explanation := "中心词与农村并列，仍须另外证实具体区位。" }
               , { description := "城市郊区是与农村并列的地域类别，不等同于城市全部土地。"
                   formalization := fun node =>
-                    model root_field suburbanArea : ObjectId := collectiveLand.suburbHead =>
+                    model root_field suburbanArea := collectiveLand.suburbHead =>
                     model suburbIdentity :
                       (PropertyAttribution ObjectId ObjectId) :=
                       ⟨suburbanArea, collectiveLand.cityForSuburb⟩ => node }
@@ -134,7 +134,7 @@ formalized_article article10
                     { explanation := "该国家所有须在本例外明确有法律规定。" }
               , { description := "依法国家所有是例外，不从土地名称直接认定权属。"
                   formalization := fun node =>
-                    model root_field stateOwnershipException : ObjectId := collectiveLand.stateOwnershipHead =>
+                    model root_field stateOwnershipException := collectiveLand.stateOwnershipHead =>
                     model stateExceptionCharacter :
                       (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                       ⟨collectiveLand.exceptionOwner, (collectiveLand.exceptionOwnership,
@@ -161,7 +161,7 @@ formalized_article article10
                 { explanation := "权利类型为所有权，不同于使用权。" }
           , { description := "集体是所有者类别，不据此认定一个具体集体。"
               formalization := fun node =>
-                model root_field collectiveOwner : ObjectId := collectiveLand.collectiveOwnerHead =>
+                model root_field collectiveOwner := collectiveLand.collectiveOwnerHead =>
                 model ruralHoldingCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨collectiveLand.ruralCollectiveHolder, (collectiveLand.ruralCollectiveRelation,
@@ -231,7 +231,7 @@ formalized_article article10
                 { explanation := "沿用集体土地所有权，不把使用、承包视作所有。" }
           , { description := "沿用前一分句的所有者类别，不搬来前一分句的除外条件。"
               formalization := fun node =>
-                model root_field listedOwner : ObjectId := collectiveLand.reservedOwnershipMode =>
+                model root_field listedOwner := collectiveLand.reservedOwnershipMode =>
                 model listedHoldingCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨collectiveLand.reservedCollectiveHolder, (collectiveLand.reservedCollectiveRelation, listedOwner)⟩ =>
@@ -495,7 +495,7 @@ formalized_article article10
               { explanation := "权利客体是使用权本身，不能替换成土地。" }
       , { description := "依法可转让的是土地使用权，不是土地本体或所有权。"
           formalization := fun node =>
-            model root_field landUse : ObjectId := transferLandUse.landUseHead =>
+            model root_field landUse := transferLandUse.landUseHead =>
             model landUseCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               (transferLandUse.useOf transferLandUse.landObject transferLandUse.landUseAction landUse) => node }
     -- AI 层级原文：动词短语｜可以依照法律的规定转让

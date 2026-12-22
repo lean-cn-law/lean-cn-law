@@ -133,7 +133,11 @@ formalized_article modifierExample retained_from .enacted2020 where
         | PART "x", { explanation := "Local modifier." }
       | NOUN "B" =>
           model root_field target : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+            model root_field headValue := qualified.target => node }
 
+example : qualified.model.expected.headValue = (⟨"fixture.b"⟩ : ObjectId) := rfl
+#guard qualified.headValue != qualified.entity
 #guard (qualified.components.filter fun w => ["of", "x"].contains w.text).map
     (fun w => w.scopeFacets.map (·.description)) == [["ofAx"], ["ofAx"]]
 #guard qualified.components.any (fun w => w.text == "x" && w.explanation == "Local modifier.")

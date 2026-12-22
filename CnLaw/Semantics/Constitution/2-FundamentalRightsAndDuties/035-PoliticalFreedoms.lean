@@ -88,7 +88,7 @@ formalized_article article35
               { applies := fun (inScope, citizen) => politicalFreedoms.entitlementRelation inScope citizen
                 blocked := fun _ => .negated
                 effect := freedomsByActivity.map Prod.fst } =>
-            model root_field freedomCategory : ObjectId := politicalFreedoms.freedomHead =>
+            model root_field freedomCategory := politicalFreedoms.freedomHead =>
             model root_field freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun freedom inScope evidence =>

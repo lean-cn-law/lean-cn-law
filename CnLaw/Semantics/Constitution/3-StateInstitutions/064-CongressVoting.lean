@@ -206,7 +206,7 @@ formalized_article article64
         model adopt := amendment.adopt =>
           { explanation := "复用第一款的通过行为；本款适用不同事项与门槛。" }
       , { formalization := fun node =>
-          model root_field threshold : RatioThreshold := ordinaryMotion.voteThreshold =>
+          model root_field threshold := ordinaryMotion.voteThreshold =>
           model meetsVote :=
             (fun yes total => threshold.status (some (yes, total)) == .established) =>
           model voteAt :=

@@ -18,7 +18,7 @@ formalized_article article22
   -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
   | S developCulture source 22 "1"
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。" }
     -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
     | VERB

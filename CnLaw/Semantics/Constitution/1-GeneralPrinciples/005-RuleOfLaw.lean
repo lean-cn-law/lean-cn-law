@@ -18,7 +18,7 @@ formalized_article article5
   | S ruleOfLawState source 5 "1" retained_from .amended1999
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model root_field state : ObjectId := stateNature.subject.id =>
+          model root_field state := stateNature.subject.id =>
             { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
     -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
     | VERB
@@ -48,7 +48,7 @@ formalized_article article5
                   { explanation := "治国的对象与句首同属本款所指的国家，非其他国家。" }
           , { description := "「依法」修饰治国；整个「依法治国」是国家实行的治理原则。"
               formalization := fun node =>
-                model root_field governing : ObjectId := ruleOfLawState.governs =>
+                model root_field governing := ruleOfLawState.governs =>
                 model governanceBasis : (PropertyAttribution ObjectId ObjectId) :=
                   (ruleOfLawState.byLaw governing ruleOfLawState.basis) =>
                 model governedObject : (PropertyAttribution ObjectId ObjectId) :=
@@ -74,7 +74,7 @@ formalized_article article5
                   { explanation := "国家形态是建设目标，不是现成登记的另一国家。" }
           , { description := "整个短语是建设目标，不是另登记一个现实国家。"
               formalization := fun node =>
-                model root_field target : ObjectId := ruleOfLawState.stateAim =>
+                model root_field target := ruleOfLawState.stateAim =>
                 model goalCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨target, (ruleOfLawState.socialist, ruleOfLawState.aimKind)⟩ => node }
       , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。"
@@ -90,7 +90,7 @@ formalized_article article5
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
       source 5 "2" retained_from .amended1999
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
     | VERB
@@ -111,7 +111,7 @@ formalized_article article5
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
             , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。"
                 formalization := fun node =>
-                  model root_field system : ObjectId := legalUnity.institutionalSystem =>
+                  model root_field system := legalUnity.institutionalSystem =>
                   model systemCharacter : (PropertyAttribution ObjectId ObjectId) :=
                     ⟨system, legalUnity.socialist⟩ => node }
           | PART "的" =>
@@ -163,7 +163,7 @@ formalized_article article5
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "本款列出的一类规范，不自动纳入部门规章。"
               formalization := fun node =>
-                model root_field administrativeRegulation : ObjectId := constitutionalSupremacy.adminHead => node }
+                model root_field administrativeRegulation := constitutionalSupremacy.adminHead => node }
         | CCONJ "和" =>
             model regulations : (ObjectId → ObjectId → List ObjectId) :=
               legalUnity.coordinate =>
@@ -178,7 +178,7 @@ formalized_article article5
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "这里只列规范类别，不向早期版本回填现行制发主体。"
               formalization := fun node =>
-                model root_field localRegulation : ObjectId := constitutionalSupremacy.localHead => node }
+                model root_field localRegulation := constitutionalSupremacy.localHead => node }
     -- AI 层级原文：动词短语｜都不得同宪法相抵触
     | VERB
       | ADV "都" =>
@@ -263,7 +263,7 @@ formalized_article article5
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。"
               formalization := fun node =>
-                model root_field stateOrgans : ObjectId := complianceDuty.stateOrganHead =>
+                model root_field stateOrgans := complianceDuty.stateOrganHead =>
                 model stateOrganClassFor : (ObjectId → Option ObjectId) :=
                   (fun country => if country == complianceDuty.organState then some stateOrgans else none) => node }
         | CCONJ "和" =>
@@ -318,7 +318,7 @@ formalized_article article5
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。"
               formalization := fun node =>
-                model root_field units : ObjectId := complianceDuty.unitsHead =>
+                model root_field units := complianceDuty.unitsHead =>
                 model unitConstituent :
                   (ObjectId → Option ObjectId) :=
                   (fun kind => if kind == complianceDuty.enterpriseKind || kind == complianceDuty.institutionKind
@@ -412,7 +412,7 @@ formalized_article article5
                 Prod.mk =>
                   { explanation := "并列两项守法依据，任一违反事实须落在同一行为上。" }
           | NOUN "法律" .conj =>
-              model root_field laws : ObjectId := complianceDuty.laws =>
+              model root_field laws := complianceDuty.laws =>
                 { explanation := "与宪法并列，针对各自适用规范核查违规事实，不要求同一行为同时违反两者。" }
         | PART "的" =>
             model qualifiesConduct : ((ObjectId → ObjectId → Bool) → ObjectId → ObjectId × FactStatus → FactStatus) :=
@@ -438,7 +438,7 @@ formalized_article article5
               { explanation := "追究是规范所要求的动作，责任性质、程序和执行主体须另核。" }
         , { description := "确立追究要求；本句不指定何种责任、处罚、程序或执行机关。"
             formalization := fun node =>
-              model root_field accountabilityAction : ObjectId := accountability.pursuit => node }
+              model root_field accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
             model root_field rule :
@@ -524,7 +524,7 @@ formalized_article article5
                   complianceDuty.sources =>
                     { explanation := "分别保留宪法和法律作为规范边界。" }
             | NOUN "法律" .conj =>
-                model root_field laws : ObjectId := complianceDuty.laws =>
+                model root_field laws := complianceDuty.laws =>
                   { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
           | PART "的" =>
               model restrictedPrivilege : (ObjectId → ObjectId → List ObjectId → PropertyAttribution ObjectId (ObjectId × List ObjectId)) :=

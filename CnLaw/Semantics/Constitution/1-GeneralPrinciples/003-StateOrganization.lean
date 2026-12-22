@@ -46,7 +46,7 @@ formalized_article article3
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model root_field subject : TemporalOrganization := stateNature.subject =>
+              model root_field subject := stateNature.subject =>
                 { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
                   value := .term subject
                   scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
@@ -159,7 +159,7 @@ formalized_article article3
               { explanation := "人民是负责所指向的对象。" }
         | NOUN "人民" =>
             use_term popularSovereignty.peopleTerm =>
-              model root_field people : ObjectId := popularSovereignty.holder =>
+              model root_field people := popularSovereignty.holder =>
                 { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
                   value := .term people
                   scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }

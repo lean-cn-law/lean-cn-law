@@ -65,7 +65,7 @@ formalized_article article11
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
                 { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。" }
           , { formalization := fun node =>
-                model root_field individualEconomy : ObjectId := individualSupplement.individualHead =>
+                model root_field individualEconomy := individualSupplement.individualHead =>
                 model individualCharacterization :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                   ⟨individualEconomy, (individualSupplement.individualCharacter,
@@ -140,7 +140,7 @@ formalized_article article11
               model privateHead : ObjectId := ⟨"cn.constitution.art11.privateEconomy"⟩ =>
                 { explanation := "句中主体的经济类别，与其存在和发展分别核证。" }
           , { formalization := fun node =>
-                model root_field privateEconomy : ObjectId := permitPrivateEconomy.privateHead =>
+                model root_field privateEconomy := permitPrivateEconomy.privateHead =>
                 model privateCharacterization : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨privateEconomy, permitPrivateEconomy.privateCharacter⟩ => node }
         -- AI 层级原文：动词短语｜在法律规定的范围内存在和发展
@@ -271,8 +271,7 @@ formalized_article article11
               model nonPublicHead : ObjectId := ⟨"cn.constitution.art11.nonPublicEconomy"⟩ =>
                 { explanation := "整个主语归在非公有制经济下。" }
           , { formalization := fun node =>
-                model root_field nonPublicEconomy : ObjectId :=
-                  marketComponent.nonPublicHead => node }
+                model root_field nonPublicEconomy := marketComponent.nonPublicHead => node }
     | PUNCT "，"
     | AUX "是" =>
         model root_field component :
@@ -298,8 +297,7 @@ formalized_article article11
                 { explanation := "这是组成关系指向的经济体制，不是组成部分。" }
           , { formalization := fun node =>
                 use_term marketComponent.marketEconomyTerm =>
-                  model root_field marketEconomy : ObjectId :=
-                    marketComponent.marketEconomyHead => node }
+                  model root_field marketEconomy := marketComponent.marketEconomyHead => node }
         | PART "的" =>
             model partOf :
               (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=

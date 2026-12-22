@@ -251,7 +251,7 @@ formalized_article article4
                       { explanation := "复用同条前句的团结关系。" }
                 , { description := "把前句民族关系中的团结性质放在破坏的对象位置，不把任意团结都算进来。"
                     formalization := fun node =>
-                      model root_field unityTarget : ObjectId := ethnicConductBans.unityHead => node }
+                      model root_field unityTarget := ethnicConductBans.unityHead => node }
             | CCONJ "和" =>
                 model eitherHarm : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                   { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。" }
@@ -270,7 +270,7 @@ formalized_article article4
                       { explanation := "指民族之间的分裂，不能从团结证据不足反推。" }
                 , { description := "这里是制造的对象「民族分裂」，不是空间分割，也不能由团结缺证推出。"
                     formalization := fun node =>
-                      model root_field divisionTarget : ObjectId := ethnicConductBans.divisionHead => node }
+                      model root_field divisionTarget := ethnicConductBans.divisionHead => node }
           | PART "的" =>
               model conductObjects : (List (ObjectId × ObjectId)) :=
                 [(ethnicConductBans.undermining, ethnicConductBans.unityTarget), (ethnicConductBans.causing, ethnicConductBans.divisionTarget)] =>
@@ -306,7 +306,7 @@ formalized_article article4
   -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
   | S minorityDevelopment source 4 "2"
     | NOUN "国家" =>
-        model root_field state : TemporalOrganization := stateNature.subject =>
+        model root_field state := stateNature.subject =>
           { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
     -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
     | ADP .adjunction
@@ -324,7 +324,7 @@ formalized_article article4
                 { explanation := "以各少数民族为参照，特点和需要都依相应民族判断。" }
           | NOUN "少数民族" =>
               use_term protectionAndRelations.minorityTerm =>
-                model root_field groups : ObjectId := protectionAndRelations.minority =>
+                model root_field groups := protectionAndRelations.minority =>
                   { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
           | PART "的" =>
               model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
@@ -421,7 +421,7 @@ formalized_article article4
                 { explanation := "遍及各少数民族，未规定聚居的人口门槛。" }
           | NOUN "少数民族" =>
               use_term protectionAndRelations.minorityTerm =>
-                model root_field groups : ObjectId := protectionAndRelations.minority =>
+                model root_field groups := protectionAndRelations.minority =>
                   { explanation := "复用第一款的少数民族；在这里是聚居关系的群体端。" }
         | VERB "聚居" =>
             model root_field concentration : ObjectId := ⟨"cn.constitution.art4.livesInConcentration"⟩ =>
@@ -450,7 +450,7 @@ formalized_article article4
                 { explanation := "这里的自治是实行的制度，不等于设立的机关或行使的权力。" }
           , { description := "在符合本款所述条件的地域实行的区域自治制度。"
               formalization := fun node =>
-                model root_field autonomy : ObjectId := regionalAutonomy.autonomySystem => node }
+                model root_field autonomy := regionalAutonomy.autonomySystem => node }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜设立自治机关
       | VERB .conj
@@ -485,7 +485,7 @@ formalized_article article4
                 { explanation := "中心词指行使的权限，不从此款推定每项具体权限。" }
           , { description := "自治权是行使的对象；行使主体、方式和具体权限须分别依据有关条文。"
               formalization := fun node =>
-                model root_field autonomyPower : ObjectId := regionalAutonomy.competence => node }
+                model root_field autonomyPower := regionalAutonomy.competence => node }
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。"
           formalization := fun node =>
             model root_field exerciseByRole :
@@ -658,7 +658,7 @@ formalized_article article4
               -- AI 层级原文：名词短语·修饰｜自己的
               | NOUN .adjunction
                 | PRON "自己" =>
-                    model root_field languageOwner : ObjectId := culturalFreedoms.holders =>
+                    model root_field languageOwner := culturalFreedoms.holders =>
                       { explanation := "逐一回指本句的各民族，不指国家或任一外部群体。" }
                 | PART "的" =>
                     model languagePossession : (PropertyAttribution ObjectId ObjectId) :=
@@ -712,7 +712,7 @@ formalized_article article4
               -- AI 层级原文：名词短语·修饰｜自己的
               | NOUN .adjunction
                 | PRON "自己" =>
-                    model root_field customsOwner : ObjectId := culturalFreedoms.holders =>
+                    model root_field customsOwner := culturalFreedoms.holders =>
                       { explanation := "指逐一的本民族；与前一分句的回指一致。" }
                 | PART "的" =>
                     model customsPossession : (PropertyAttribution ObjectId ObjectId) :=
@@ -1155,10 +1155,10 @@ example (org : TemporalOrganization) (e : ObjectId) :
   if key == ethnicConductBans.protectedCommunity || key == ethnicConductBans.causing
   then .established else .negated) == .negated
 #guard ethnicConductBans.divisionStatus .established (fun key object =>
-  if key == ethnicConductBans.causing && object == ethnicConductBans.divisionTarget
+  if key == ethnicConductBans.causing && object == ethnicConductBans.divisionHead
   then .established else .negated) == .established
 #guard ethnicConductBans.divisionStatus .established (fun key object =>
-  if key == ethnicConductBans.causing && object == ethnicConductBans.unityTarget
+  if key == ethnicConductBans.causing && object == ethnicConductBans.unityHead
   then .established else .negated) == .negated
 #guard ethnicConductBans.divisionStatus .established (fun key _ =>
   if key == ethnicConductBans.discrimination then .established else .negated) == .negated

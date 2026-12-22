@@ -18,7 +18,7 @@ formalized_article article24
   -- AI 层级原文：句子｜国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。
   | S buildCivicCulture source 24 "1"
     | NOUN "国家" =>
-        model root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state := stateNature.subject.id =>
           { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
     -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
     | ADP .adjunction

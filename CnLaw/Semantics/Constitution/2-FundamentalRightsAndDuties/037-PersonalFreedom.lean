@@ -301,8 +301,7 @@ formalized_article article37
                 target := `deprivationOnly
                 reason := "「以其他方法」也可只就近限定「剥夺」，不及于「限制」。只有明确选中这项才按该限定范围推理。" }],
               formalization := fun node =>
-                model root_field personalFreedom : ObjectId :=
-                  prohibitDetentionAndSearch.libertyObject =>
+                model root_field personalFreedom := prohibitDetentionAndSearch.libertyObject =>
                 model libertyScope :
                   (PropertyAttribution ObjectId ObjectId) :=
                   ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
@@ -372,7 +371,7 @@ formalized_article article37
                 { explanation := "身体是搜查行为的对象；不由此认定任何具体检查程序。" }
         , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
             formalization := fun node =>
-              model root_field body : ObjectId := prohibitDetentionAndSearch.searchObject =>
+              model root_field body := prohibitDetentionAndSearch.searchObject =>
               model root_field bodySearchBan :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus)

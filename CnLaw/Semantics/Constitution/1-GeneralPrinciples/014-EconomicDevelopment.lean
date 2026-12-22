@@ -22,7 +22,7 @@ formalized_article article14
     -- AI 层级原文：名词短语｜国家
     | NOUN
       | NOUN "国家" =>
-          model root_field state : ObjectId := stateNature.subject.id =>
+          model root_field state := stateNature.subject.id =>
             { explanation := "措施、目标及发展生产力的共同主体。" }
       , { description := "默认读法的主语。"
           syntaxRef := some `productivityMainSubject }
