@@ -163,8 +163,7 @@ formalized_article article22
                 { explanation := "群众性限制此项活动，不倒挂为前项各文化机构的设立条件。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
-            model root_field serviceGoals : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.and =>
+            model root_field serviceGoals := FactStatus.and =>
             model root_field services : (List ObjectId) :=
               (developCulture.serviceScope.map Prod.fst) =>
             model root_field goalsOn :

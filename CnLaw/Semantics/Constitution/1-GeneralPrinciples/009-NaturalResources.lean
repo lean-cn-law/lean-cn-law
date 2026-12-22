@@ -54,7 +54,7 @@ formalized_article article9
                 model root_field tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
           | PART "等" =>
-              model root_field openExamples : Bool := true =>
+              model root_field openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
           , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
         -- AI 层级原文：名词短语｜自然资源

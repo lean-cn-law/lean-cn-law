@@ -110,8 +110,7 @@ formalized_article article37
           -- AI 层级原文：从句｜人民检察院批准或者决定
           | S
             | PROPN "人民检察院" =>
-                model root_field procuratorateOrganization : OrgType :=
-                  stateOrganAccountability.procuratorate =>
+                model root_field procuratorateOrganization := stateOrganAccountability.procuratorate =>
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             -- AI 层级原文：动词短语｜批准或者决定
             | VERB collect procuratorateRoutes
@@ -130,7 +129,7 @@ formalized_article article37
           -- AI 层级原文：从句｜人民法院决定
           | S .conj
             | PROPN "人民法院" =>
-                model root_field courtOrganization : OrgType := stateOrganAccountability.court =>
+                model root_field courtOrganization := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
             | VERB "决定" =>
                 model courtDecision : ObjectId :=

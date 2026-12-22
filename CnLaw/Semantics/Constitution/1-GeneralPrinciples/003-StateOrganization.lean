@@ -126,7 +126,7 @@ formalized_article article3
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。" }
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
             formalization := fun node => use_term powerOrgans.localCongressTerm =>
-              model root_field localCongress : CnLaw.Objects.ObjectRef := representativeOrigin.representativeLocalCongress => node }
+              model root_field localCongress := representativeOrigin.representativeLocalCongress => node }
       , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
     -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
     | VERB

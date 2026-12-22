@@ -126,7 +126,7 @@ class AuthorPreflightChecks(unittest.TestCase):
         national = "CnLawNational/N/ExampleLaw/S001/Part001.lean"
         deps = [article, test_only, national, national, ".lake/packages/External/Helper.lean"]
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             source = root / article
             source.parent.mkdir(parents=True)
             source.write_text(

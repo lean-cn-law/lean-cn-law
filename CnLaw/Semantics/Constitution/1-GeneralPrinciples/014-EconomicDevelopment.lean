@@ -586,8 +586,7 @@ formalized_article article14
             model root_field duty :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
               { applies := id, blocked := fun _ => .negated, effect := .duty } =>
-            model root_field suitability : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.and =>
+            model root_field suitability := FactStatus.and =>
             model root_field evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × NKind) :=

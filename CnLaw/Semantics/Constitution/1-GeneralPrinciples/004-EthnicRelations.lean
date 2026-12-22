@@ -235,7 +235,7 @@ formalized_article article4
         -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
         | VERB .adjunction
           -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
-          | VERB
+          | VERB collect conductObjects
             -- AI 层级原文：动词短语｜破坏民族团结
             | VERB
               | VERB "破坏" condition_input =>
@@ -271,10 +271,8 @@ formalized_article article4
                 , { description := "这里是制造的对象「民族分裂」，不是空间分割，也不能由团结缺证推出。"
                     formalization := fun node =>
                       model root_field divisionTarget := ethnicConductBans.divisionHead => node }
-          | PART "的" =>
-              model conductObjects : (List (ObjectId × ObjectId)) :=
-                [(ethnicConductBans.undermining, ethnicConductBans.unityTarget), (ethnicConductBans.causing, ethnicConductBans.divisionTarget)] =>
-                { explanation := "两个动宾短语共同限定行为，保留各自对象。" }
+          | PART "的",
+            { explanation := "两个动宾短语共同限定行为，保留各自对象。", value := .term ethnicConductBans.conductObjects }
         | NOUN "行为" =>
             model prohibitedConduct : (FactStatus → FactStatus → FactStatus) := ethnicConductBans.eitherHarm =>
               { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。" }
@@ -468,7 +466,7 @@ formalized_article article4
                 { explanation := "机关类别按第一百一十二条识别，不增设其他机关。" }
           , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。"
               formalization := fun node =>
-                model root_field organRole : OrgType := regionalAutonomy.organClass => node }
+                model root_field organRole := regionalAutonomy.organClass => node }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜行使自治权
       | VERB .conj
@@ -580,7 +578,7 @@ formalized_article article4
           -- AI 层级原文：形容词短语｜不可分离
           | ADJ
             | ADV "不" =>
-                model root_field negationOfSeparability : Bool := true =>
+                model root_field negationOfSeparability := true =>
                   { explanation := "否定「可分离」整个性质，不是否定「部分」。" }
             -- AI 层级原文：动词短语｜可分离
             | VERB

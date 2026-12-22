@@ -28,7 +28,7 @@ formalized_article article68
           use_term offices.chairTerm as chair =>
             { explanation := "沿用第六十五条的常委会职务。" }
     -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议
-    | VERB
+    | VERB collect acts
       -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作
       | VERB
         | VERB "主持" =>
@@ -65,10 +65,7 @@ formalized_article article68
       , { formalization := fun node =>
           model root_field mandates :
             (List ((CnLaw.Objects.ObjectRef × ObjectId) × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
-            [(⟨leadership.employer, leadership.chair⟩, leadership.preside,
-                leadership.workOwner, leadership.work),
-              (⟨leadership.employer, leadership.chair⟩, leadership.convene,
-                leadership.meetingOwner, leadership.meeting)] =>
+            (leadership.acts.map fun act => ((leadership.employer, leadership.chair), act)) =>
           model actionAt :=
             (fun (actor : CnLaw.Objects.ObjectRef × ObjectId) (event action : ObjectId) (owner : CnLaw.Objects.ObjectRef) (target : ObjectId)
                 (observed : (CnLaw.Objects.ObjectRef × ObjectId) → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>

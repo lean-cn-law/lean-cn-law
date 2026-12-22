@@ -659,8 +659,7 @@ formalized_article article11
                 { explanation := "是本版监管并列中的独立行为。" }
         , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。",
             formalization := fun node =>
-              model root_field administration : (FactStatus → FactStatus → FactStatus) :=
-                FactStatus.and =>
+              model root_field administration := FactStatus.and =>
               model regulation :
                 (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=

@@ -31,7 +31,7 @@ class ArticleBoundary(unittest.TestCase):
                                      # A grammatical link needs no collection, but it cannot
                                      # substitute for the explicit typed output tested below.
                                      ("| NOUN", 0)]:
-                candidate.write_text(source.replace("| NOUN collect members", header), encoding="utf8")
+                candidate.write_text(source.replace("| NOUN collect members", header, 1), encoding="utf8")
                 result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                          "--bindings", str(candidate)], cwd=ROOT, text=True,
                                         capture_output=True, check=True)
@@ -57,7 +57,7 @@ class ArticleBoundary(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("expected one initial member", result.stdout)
-            marker = '      | CCONJ "+",'
+            marker = '      | CCONJ "+", { explanation := "Together." }'
             self.assertEqual(source.count(marker), 1)
             misplaced = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
             candidate.write_text(misplaced, encoding="utf8")

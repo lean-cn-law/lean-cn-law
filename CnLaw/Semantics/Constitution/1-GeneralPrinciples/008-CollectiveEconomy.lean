@@ -502,7 +502,7 @@ formalized_article article8
               model root_field services : ObjectId := ⟨"cn.constitution.art8.services"⟩ =>
                 { explanation := "服务行业中的合作经济是该分类的例子。" }
           | PART "等" =>
-              model root_field openIndustries : Bool := true =>
+              model root_field openIndustries := true =>
                 { explanation := "行业列举开放，不因一个行业未列名而直接排除其合作经济。" }
           | NOUN "行业" =>
               model industryDomain : ObjectId := ⟨"cn.constitution.art8.industryDomain"⟩ =>

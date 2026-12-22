@@ -3698,15 +3698,26 @@ private def structuredMembers? (mapping : Name) (parts : Array (TSyntax `article
       else rows := rows.push (← `(($obj, [$args,*])))
   return some (← `([$rows,*]))
 
-/-- A reused phrase with one explicit root projection is a single member.
-    Its modifiers and internal word models remain on the subordinate tree. -/
+/-- Only a single projection returned by the phrase itself can stand for
+the whole constituent. Do not pick from its nested models by type or order. -/
+private def memberRoot? (note : TSyntax `term) (requireReuse : Bool) : MacroM (Option (TSyntax `ident)) := do
+  let some (_, some body) ← splitPhraseFields note | return none
+  let `(fun $node:ident => $inner:term) := body | return none
+  let inner ← match inner with
+    | `(use_term $_:term => $rest:term) => pure rest
+    | _ => if requireReuse then return none else pure inner
+  let `(model root_field $id:ident $[: $_:term]? := $_:term => $out:ident) := inner | return none
+  return if out.getId == node.getId then some id else none
+
 private def memberBindings (line : TSyntax `articleIndentedLine) :
     MacroM (Array (TSyntax `ident)) := do
   if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
-    if let some (_, some body) ← splitPhraseFields note then
-      if let `(fun $node:ident => use_term $_:term =>
-          model root_field $id:ident $[: $_:term]? := $_:term => $out:ident) := body then
-        if out.getId == node.getId then return #[id]
+    if let some id ← memberRoot? note true then return #[id]
+  if let some (head, object) := localPair? `VERB line then
+    if localWord `VERB head then
+      if let `(articleIndentedLine| | $pos:ident $[. $deps:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := object then
+        if pos.getId == `NOUN && (deps.isEmpty || deps.map (·.getId) == #[`obj]) then
+          if let some id ← memberRoot? note false then return (selectedWordIds head.raw).push id
   return selectedWordIds line.raw
 
 /-- In a fixed coordination each direct member contributes its own typed words,

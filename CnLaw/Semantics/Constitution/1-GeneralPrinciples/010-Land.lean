@@ -47,8 +47,7 @@ formalized_article article10
             model root_field holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
               { explanation := "中心词是所有权，而非管理或利用。" }
       , { formalization := fun node =>
-            model root_field applies : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.and =>
+            model root_field applies := FactStatus.and =>
             model normEffect : CnLaw.LegalModel.RelationalNormEffect := ⟨.definition, none⟩ =>
             model urbanHoldingCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
