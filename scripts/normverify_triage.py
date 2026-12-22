@@ -15,6 +15,8 @@ Usage:
   python scripts/normverify_triage.py --high-yield [--department <Dept>] [--top N] [--json]
   python scripts/normverify_triage.py --law-id <cn_XX_YYY> [--articles START END] [--json]
   python scripts/normverify_triage.py --unmigrated-semantics [--department <Dept>] [--top N] [--json]
+  python scripts/normverify_triage.py --unregistered-ready [--department <Dept>] [--top N] [--json]
+  python scripts/normverify_triage.py --deepen-registered [--department <Dept>] [--top N] [--json]
 """
 
 from __future__ import annotations
@@ -89,12 +91,21 @@ EDITION_FAMILY_DEF_RE = re.compile(
     r"@\[[^\]]*\blegal_edition_family\b[^\]]*\]\s*def\s+([A-Za-z_][A-Za-z0-9_']*)\b([\s\S]{0,1200}?)(?=\n(?:@\[|def |theorem |example |inductive |structure |end )|\Z)"
 )
 REGISTERED_PROVISION_RE = re.compile(
-    r'\.registered\s+"(?P<law>cn_\d+_\d+)"\s*,\s*"[^"]*"\s*,\s*'
+    r'\.registered\s+"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>[^"]*)"\s*,\s*'
     r"(?:\.ordinary\s+(?P<ord>\d+)|\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)|"
     r"(?:ArticleId\.)?body\b|(?P<plain>\d+))"
 )
+IN_EDITION_PROVISION_RE = re.compile(
+    r'\binEdition\s*⟨\s*"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>[^"]*)"\s*⟩\s*'
+    r"(?:\(\s*\.ordinary\s+(?P<ord>\d+)\s*\)|\.ordinary\s+(?P<ord2>\d+)|"
+    r"\(\s*\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)\s*\)|\.inserted\s+(?P<ins_b2>\d+)\s+(?P<ins_s2>\d+)|"
+    r"\(\s*(?:ArticleId\.)?body\s*\)|(?:ArticleId\.)?body\b|(?P<plain>\d+))"
+)
+EDITION_REF_TUPLE_RE = re.compile(
+    r'⟨\s*"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>\d{4}-\d{2}-\d{2})"\s*⟩'
+)
 FAMILY_SOURCE_CALL_RE = re.compile(
-    r"\b(?P<fam>[A-Za-z_][A-Za-z0-9_']*)\.source\s+\.[A-Za-z0-9_']+\s+"
+    r"\b(?P<fam>[A-Za-z_][A-Za-z0-9_']*)\.source\s+\.(?P<ed_ctor>[A-Za-z0-9_']+)\s+"
     r"(?:\(\s*\.ordinary\s+(?P<ord>\d+)\s*\)|\.ordinary\s+(?P<ord2>\d+)|"
     r"\(\s*\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)\s*\)|\.inserted\s+(?P<ins_b2>\d+)\s+(?P<ins_s2>\d+)|"
     r"(?P<plain>\d+))"
@@ -104,7 +115,7 @@ VERSIONED_AT_CALL_RE = re.compile(
     r"(?=\n(?:@\[|def |abbrev |theorem |example |end )|\Z)"
 )
 AT_ARTICLE_RE = re.compile(
-    r"\.at\s+\.[A-Za-z0-9_']+\s+"
+    r"\.at\s+\.(?P<ed_ctor>[A-Za-z0-9_']+)\s+"
     r"(?:\(\s*\.ordinary\s+(?P<ord>\d+)\s*\)|\.ordinary\s+(?P<ord2>\d+)|"
     r"\(\s*\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)\s*\)|\.inserted\s+(?P<ins_b2>\d+)\s+(?P<ins_s2>\d+)|"
     r"(?P<plain>\d+))"
@@ -218,6 +229,166 @@ def _load_registration_sources(root: Path) -> list[dict[str, Any]]:
             elif isinstance(row, list):
                 sources.extend(r for r in row if isinstance(r, dict) and "law" in r)
     return sources
+
+
+_TEXT_MAPPING_PREFIX = "-- @norm-verify-text-mapping "
+_TYPED_PROJECTION_PREFIX = "-- @norm-verify-typed-projection "
+
+
+def _key_article_to_akey(art_val: Any, suffix_val: Any) -> str | None:
+    if type(art_val) is int:
+        if art_val == 0:
+            return "body"
+        if art_val > 0:
+            return _article_key_from_parts(art_val, int(suffix_val or 0))
+        return None
+    if isinstance(art_val, str) and art_val:
+        return art_val
+    return None
+
+
+def _scan_live_normverify_ground_truth(
+    root: Path,
+    by_law_meta: dict[str, dict[str, Any]],
+    live_keys_by_law: dict[str, set[str]],
+) -> dict[str, Any]:
+    """Merge live registration shards and `CnLaw/Generated/**/NormVerify.lean` leaves."""
+    reg_sources = _load_registration_sources(root)
+    registered_laws: set[str] = set()
+    registered_editions_by_law: dict[str, set[str]] = defaultdict(set)
+    for src in reg_sources:
+        lid = src.get("law")
+        if isinstance(lid, str) and lid:
+            registered_laws.add(lid)
+            ed = src.get("edition")
+            if isinstance(ed, str) and ed:
+                registered_editions_by_law[lid].add(ed)
+
+    shards_dir = root / "scripts/norm_verify_registrations"
+    shard_count = len(list(shards_dir.glob("*.json"))) if shards_dir.is_dir() else 0
+
+    text_mapping_rows_by_law: Counter[str] = Counter()
+    typed_projection_rows_by_law: Counter[str] = Counter()
+    mapped_articles_by_law: dict[str, set[str]] = defaultdict(set)
+    projected_articles_by_law: dict[str, set[str]] = defaultdict(set)
+    unmapped_clause_articles_by_law: dict[str, set[str]] = defaultdict(set)
+    owners_by_law_article: dict[tuple[str, str], set[str]] = defaultdict(set)
+    projected_modules_by_law: dict[str, set[str]] = defaultdict(set)
+    mapped_modules_by_law: dict[str, set[str]] = defaultdict(set)
+    leaf_files: list[str] = []
+
+    gen_dir = root / "CnLaw/Generated"
+    if gen_dir.is_dir():
+        for leaf in sorted(gen_dir.rglob("NormVerify.lean")):
+            rel = leaf.relative_to(root).as_posix()
+            if rel == "CnLaw/Generated/NormVerify.lean":
+                continue
+            leaf_files.append(rel)
+            try:
+                text = leaf.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            for line in text.splitlines():
+                if line.startswith(_TEXT_MAPPING_PREFIX):
+                    try:
+                        obj = json.loads(line[len(_TEXT_MAPPING_PREFIX) :])
+                    except ValueError:
+                        continue
+                    key = obj.get("key")
+                    if not isinstance(key, list) or len(key) < 4:
+                        continue
+                    lid = key[0]
+                    if not isinstance(lid, str) or lid not in by_law_meta:
+                        continue
+                    akey = _key_article_to_akey(key[2], key[3])
+                    if akey is None:
+                        continue
+                    text_mapping_rows_by_law[lid] += 1
+                    if akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+                        mapped_articles_by_law[lid].add(akey)
+                        if obj.get("unmappedClauses"):
+                            unmapped_clause_articles_by_law[lid].add(akey)
+                        for owner in obj.get("owners", []):
+                            if isinstance(owner, str) and owner:
+                                owners_by_law_article[(lid, akey)].add(owner)
+                                mapped_modules_by_law[lid].add(owner)
+                elif line.startswith(_TYPED_PROJECTION_PREFIX):
+                    try:
+                        obj = json.loads(line[len(_TYPED_PROJECTION_PREFIX) :])
+                    except ValueError:
+                        continue
+                    key = obj.get("key")
+                    if not isinstance(key, list) or len(key) < 4:
+                        continue
+                    lid = key[0]
+                    if not isinstance(lid, str) or lid not in by_law_meta:
+                        continue
+                    akey = _key_article_to_akey(key[2], key[3])
+                    if akey is None:
+                        continue
+                    typed_projection_rows_by_law[lid] += 1
+                    if akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+                        projected_articles_by_law[lid].add(akey)
+                        owner = obj.get("owner")
+                        if isinstance(owner, str) and owner:
+                            owners_by_law_article[(lid, akey)].add(owner)
+                            projected_modules_by_law[lid].add(owner)
+
+    projected_clean_articles_by_law: dict[str, set[str]] = {
+        lid: (arts - unmapped_clause_articles_by_law.get(lid, set()))
+        for lid, arts in projected_articles_by_law.items()
+    }
+    return {
+        "registered_laws": registered_laws,
+        "registered_editions_by_law": {k: sorted(v) for k, v in registered_editions_by_law.items()},
+        "shard_count": shard_count,
+        "leaf_files": leaf_files,
+        "text_mapping_rows_by_law": text_mapping_rows_by_law,
+        "typed_projection_rows_by_law": typed_projection_rows_by_law,
+        "mapped_articles_by_law": mapped_articles_by_law,
+        "projected_articles_by_law": projected_articles_by_law,
+        "projected_clean_articles_by_law": projected_clean_articles_by_law,
+        "owners_by_law_article": owners_by_law_article,
+        "projected_modules_by_law": projected_modules_by_law,
+        "mapped_modules_by_law": mapped_modules_by_law,
+    }
+
+
+def _load_expected_editions_by_law(root: Path, statutes: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Fast metadata-only lookup of expected edition & corpus availability per law (zero full SHA-256 hashing)."""
+    expected: dict[str, dict[str, Any]] = {}
+    nat_dir = root / "corpus/national"
+    if nat_dir.is_dir():
+        for st in statutes:
+            lid = st["law_id"]
+            sp = nat_dir / lid / "source.json"
+            if not sp.is_file():
+                continue
+            try:
+                raw = json.loads(sp.read_text(encoding="utf-8"))
+                rows = _extract_manifest_rows(raw, sp.relative_to(root).as_posix())
+            except (OSError, ValueError):
+                continue
+            for row in rows:
+                if row.get("law_id") == lid and row.get("edition"):
+                    expected[lid] = {
+                        "edition": str(row["edition"]),
+                        "effective_date": str(row.get("effective_date", st.get("effective_date", ""))),
+                        "source_kind": "corpus_national_source_json",
+                    }
+                    break
+
+    # Supplement from registration sources (e.g. corpus/constitution-history/sources.json)
+    for src in _load_registration_sources(root):
+        lid = src.get("law")
+        ed = src.get("edition")
+        if isinstance(lid, str) and isinstance(ed, str) and lid not in expected:
+            expected[lid] = {
+                "edition": ed,
+                "effective_date": str(src.get("effective", "")),
+                "source_kind": "norm_verify_registration",
+            }
+    return expected
 
 
 def _scan_skeleton_statute(root: Path, statute: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -1036,6 +1207,7 @@ def _scan_semantics_modules(
 
     raw_cache: list[tuple[Path, str, str, str, str | None, str | None]] = []
     family_to_law: dict[str, str] = {}
+    family_ctor_editions: dict[str, dict[str, tuple[str, str]]] = {}
 
     for path in sorted(sem_dir.rglob("*.lean")):
         rel_sem = path.relative_to(sem_dir)
@@ -1054,7 +1226,10 @@ def _scan_semantics_modules(
         needs_clean = (
             (has_attr_syntax and (("legal_" in raw) or ("norm_projection" in raw) or ("edition_selection" in raw)))
             or ("EnumerationMapping" in raw)
-            or (include_bindings and ((".registered" in raw) or (".source" in raw) or ("fromEditions" in raw)))
+            or (
+                include_bindings
+                and ((".registered" in raw) or ("inEdition" in raw) or (".source" in raw) or ("fromEditions" in raw))
+            )
         )
         clean = strip_lean_comments_and_strings(raw) if needs_clean else None
         needs_mask = bool(
@@ -1062,6 +1237,7 @@ def _scan_semantics_modules(
             and clean
             and (
                 (".registered" in clean and REGISTERED_PROVISION_RE.search(raw) is not None)
+                or ("inEdition" in clean and IN_EDITION_PROVISION_RE.search(raw) is not None)
                 or ("legal_edition_family" in clean and EDITION_FAMILY_DEF_RE.search(raw) is not None)
             )
         )
@@ -1073,18 +1249,42 @@ def _scan_semantics_modules(
                 if masked[fm.start()] != "@":
                     continue
                 fname, body = fm.group(1), fm.group(2)
+                resolved_lid: str | None = None
                 cn_match = re.search(r'"(cn_\d+_\d+)"', body)
                 if cn_match:
-                    family_to_law[fname] = cn_match.group(1)
-                    continue
-                ref_match = re.search(r"\beditionRef_([A-Za-z0-9_]+)\.instrument\b", body)
-                if ref_match and ref_match.group(1) in corpus_to_national:
-                    family_to_law[fname] = corpus_to_national[ref_match.group(1)]
-                    continue
-                for title, lid in by_title_zh.items():
-                    if f'"{title}"' in body:
-                        family_to_law[fname] = lid
-                        break
+                    resolved_lid = cn_match.group(1)
+                else:
+                    ref_match = re.search(r"\beditionRef_([A-Za-z0-9_]+)\.instrument\b", body)
+                    if ref_match and ref_match.group(1) in corpus_to_national:
+                        resolved_lid = corpus_to_national[ref_match.group(1)]
+                    else:
+                        for title, lid in by_title_zh.items():
+                            if f'"{title}"' in body:
+                                resolved_lid = lid
+                                break
+                if resolved_lid:
+                    family_to_law[fname] = resolved_lid
+                # Also extract ctor -> (law_id, edition) pairs from the edition family body
+                local_refs = {
+                    m.group(1): (m.group(2), m.group(3))
+                    for m in re.finditer(
+                        r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^:=]+)?\s*:=\s*⟨\s*\"([^\"]+)\"\s*,\s*\"(\d{4}-\d{2}-\d{2})\"\s*⟩",
+                        body,
+                    )
+                }
+                ctor_map: dict[str, tuple[str, str]] = {}
+                for pm in re.finditer(
+                    r"\(\.([A-Za-z_][A-Za-z0-9_]*)\s*,\s*⟨\s*(?:⟨\s*(?:\"([^\"]+)\"|[A-Za-z_][A-Za-z0-9_]*)\s*,\s*\"(\d{4}-\d{2}-\d{2})\"\s*⟩|([A-Za-z_][A-Za-z0-9_]*))",
+                    body,
+                ):
+                    if pm.group(3):
+                        c_law = pm.group(2) or resolved_lid
+                        if c_law:
+                            ctor_map[pm.group(1)] = (c_law, pm.group(3))
+                    elif pm.group(4) and pm.group(4) in local_refs:
+                        ctor_map[pm.group(1)] = local_refs[pm.group(4)]
+                if ctor_map:
+                    family_ctor_editions[fname] = ctor_map
 
     modules: list[dict[str, Any]] = []
     for path, dept, mod_name, raw, clean, masked in raw_cache:
@@ -1094,12 +1294,15 @@ def _scan_semantics_modules(
         has_enum_mapping = bool(clean and ENUM_MAPPING_TOKEN_RE.search(clean))
 
         bound_articles: dict[str, set[str]] = defaultdict(set)
+        bound_editions: dict[str, set[str]] = defaultdict(set)
         if include_bindings and clean:
             if masked and ".registered" in clean:
                 for rm in REGISTERED_PROVISION_RE.finditer(raw):
                     if masked[rm.start() : rm.start() + 11] != ".registered":
                         continue
                     rlaw = rm["law"]
+                    if rm["ed"]:
+                        bound_editions[rlaw].add(rm["ed"])
                     if rm["ord"]:
                         bound_articles[rlaw].add(_article_key_from_parts(int(rm["ord"])))
                     elif rm["ins_b"]:
@@ -1108,11 +1311,35 @@ def _scan_semantics_modules(
                         bound_articles[rlaw].add(_article_key_from_parts(int(rm["plain"])))
                     else:
                         bound_articles[rlaw].add("body")
+            if masked and "inEdition" in clean:
+                for im in IN_EDITION_PROVISION_RE.finditer(raw):
+                    if masked[im.start() : im.start() + 9] != "inEdition":
+                        continue
+                    ilaw = im["law"]
+                    if im["ed"]:
+                        bound_editions[ilaw].add(im["ed"])
+                    ord_v = im["ord"] or im["ord2"] or im["plain"]
+                    ins_b = im["ins_b"] or im["ins_b2"]
+                    ins_s = im["ins_s"] or im["ins_s2"]
+                    if ord_v:
+                        bound_articles[ilaw].add(_article_key_from_parts(int(ord_v)))
+                    elif ins_b and ins_s:
+                        bound_articles[ilaw].add(_article_key_from_parts(int(ins_b), int(ins_s)))
+                    else:
+                        bound_articles[ilaw].add("body")
+            if masked and "cn_" in raw:
+                for em in EDITION_REF_TUPLE_RE.finditer(raw):
+                    if masked[em.start()] == "⟨":
+                        bound_editions[em["law"]].add(em["ed"])
             if family_to_law:
                 for fm in FAMILY_SOURCE_CALL_RE.finditer(clean):
-                    flaw = family_to_law.get(fm["fam"])
+                    fname = fm["fam"]
+                    flaw = family_to_law.get(fname)
                     if not flaw:
                         continue
+                    ed_info = family_ctor_editions.get(fname, {}).get(fm["ed_ctor"])
+                    if ed_info:
+                        bound_editions[ed_info[0]].add(ed_info[1])
                     ord_v = fm["ord"] or fm["ord2"] or fm["plain"]
                     ins_b = fm["ins_b"] or fm["ins_b2"]
                     ins_s = fm["ins_s"] or fm["ins_s2"]
@@ -1121,10 +1348,14 @@ def _scan_semantics_modules(
                     elif ins_b and ins_s:
                         bound_articles[flaw].add(_article_key_from_parts(int(ins_b), int(ins_s)))
                 for vm in VERSIONED_AT_CALL_RE.finditer(clean):
-                    flaw = family_to_law.get(vm["fam"])
+                    fname = vm["fam"]
+                    flaw = family_to_law.get(fname)
                     if not flaw:
                         continue
                     for am in AT_ARTICLE_RE.finditer(vm.group(0)):
+                        ed_info = family_ctor_editions.get(fname, {}).get(am["ed_ctor"])
+                        if ed_info:
+                            bound_editions[ed_info[0]].add(ed_info[1])
                         ord_v = am["ord"] or am["ord2"] or am["plain"]
                         ins_b = am["ins_b"] or am["ins_b2"]
                         ins_s = am["ins_s"] or am["ins_s2"]
@@ -1133,7 +1364,9 @@ def _scan_semantics_modules(
                         elif ins_b and ins_s:
                             bound_articles[flaw].add(_article_key_from_parts(int(ins_b), int(ins_s)))
 
-        linked_laws = sorted(set(mod_to_laws.get(mod_name, set())) | set(bound_articles.keys()))
+        linked_laws = sorted(
+            set(mod_to_laws.get(mod_name, set())) | set(bound_articles.keys()) | set(bound_editions.keys())
+        )
         modules.append({
             "module": mod_name,
             "path": path.relative_to(root).as_posix(),
@@ -1144,6 +1377,7 @@ def _scan_semantics_modules(
             "support_only": (not has_legal_model) and has_support_attr,
             "linked_laws": linked_laws,
             "bound_articles": {k: sorted(v, key=_article_sort_key) for k, v in bound_articles.items()},
+            "bound_editions": {k: sorted(v) for k, v in bound_editions.items()},
             "_raw": raw,
         })
 
@@ -1194,8 +1428,9 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
     mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
     semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=False)
 
-    # Current conclusions breakdown
+    # Current conclusions breakdown (merged with live registration shards & generated leaves)
     by_law_meta = {s["law_id"]: s for s in statutes}
+    live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
     complete_numbered: set[tuple[str, str]] = set()
     partial_numbered: set[tuple[str, str]] = set()
     source_unavail_numbered: set[tuple[str, str]] = set()
@@ -1218,6 +1453,11 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
             partial_numbered.add((law, akey))
         elif st_name == "sourceUnavailable":
             source_unavail_numbered.add((law, akey))
+
+    for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
+        if lid in live_gt["registered_laws"]:
+            for akey in akeys:
+                complete_numbered.add((lid, akey))
 
     # Extraction stats across all 300 laws
     extraction_totals = Counter()
@@ -1301,6 +1541,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
 
     total_numbered = extraction_totals["numbered_live_articles"]
     covered_count = len(complete_numbered)
+    reg_laws_in_catalog = live_gt["registered_laws"] & set(by_law_meta.keys())
 
     return {
         "national_totals": {
@@ -1309,6 +1550,16 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
             "unnumbered_bodies": extraction_totals["unnumbered_bodies"],
             "compiled_norms": total_compiled_norms,
             "registered_semantic_coverage_articles": len(art_to_cov_mods),
+        },
+        "live_registrations": {
+            "registered_statutes": len(reg_laws_in_catalog),
+            "unregistered_statutes": len(statutes) - len(reg_laws_in_catalog),
+            "registration_shards": live_gt["shard_count"],
+            "generated_leaf_files": len(live_gt["leaf_files"]),
+            "text_mapping_rows": sum(live_gt["text_mapping_rows_by_law"].values()),
+            "typed_projection_rows": sum(live_gt["typed_projection_rows_by_law"].values()),
+            "projected_articles": sum(len(v) for v in live_gt["projected_articles_by_law"].values()),
+            "projected_clean_articles": sum(len(v) for v in live_gt["projected_clean_articles_by_law"].values()),
         },
         "conclusions": {
             "complete": covered_count,
@@ -1393,6 +1644,7 @@ def rank_high_yield(
     complete_by_law: dict[str, set[str]] = defaultdict(set)
     source_unavail_by_law: dict[str, set[str]] = defaultdict(set)
     partial_by_law: dict[str, set[str]] = defaultdict(set)
+    live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
     for row in conclusions_doc.get("articles", []):
         law = row.get("law")
         meta = by_law_meta.get(law)
@@ -1409,6 +1661,10 @@ def rank_high_yield(
             source_unavail_by_law[law].add(akey)
         elif row.get("status") == "partial":
             partial_by_law[law].add(akey)
+
+    for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
+        if lid in live_gt["registered_laws"]:
+            complete_by_law[lid].update(akeys)
 
     migrated_mods_by_law: dict[str, int] = Counter()
     unmigrated_mods_by_law: dict[str, int] = Counter()
@@ -1531,6 +1787,10 @@ def rank_high_yield(
             "migrated_semantics_modules": migrated_mods_by_law[lid],
             "unmigrated_semantics_modules": unmigrated_mods_by_law[lid],
             "registered_coverage_articles": reg_cov_count,
+            "is_registered": lid in live_gt["registered_laws"],
+            "live_text_mapping_rows": live_gt["text_mapping_rows_by_law"].get(lid, 0),
+            "live_typed_projection_rows": live_gt["typed_projection_rows_by_law"].get(lid, 0),
+            "live_projected_articles": len(live_gt["projected_articles_by_law"].get(lid, set())),
             "_sort_key": (
                 -corpus_tier,
                 -(1 if len(source_unavail_by_law[lid]) > 0 else 0),
@@ -1647,8 +1907,9 @@ def law_readiness_report(
 
     norms_by_art = _scan_norm_statute(root, statute, secs, include_structured_lists=True)
 
-    # Current conclusions map for this law
+    # Current conclusions map for this law (merged with live registration shards & generated leaves)
     conclusions_doc = _load_conclusions(root)
+    live_gt = _scan_live_normverify_ground_truth(root, {law_id: statute}, live_keys_by_law)
     conclusions_by_akey: dict[str, dict[str, Any]] = {}
     for row in conclusions_doc.get("articles", []):
         if row.get("law") != law_id:
@@ -1659,6 +1920,24 @@ def law_readiness_report(
         if type(art_no) is int:
             akey = _article_key_from_parts(art_no, int(row.get("suffix", 0)))
             conclusions_by_akey[akey] = row
+
+    live_clean_set = live_gt["projected_clean_articles_by_law"].get(law_id, set())
+    live_mapped_set = live_gt["mapped_articles_by_law"].get(law_id, set()) | live_gt["projected_articles_by_law"].get(law_id, set())
+    if law_id in live_gt["registered_laws"]:
+        for akey in live_mapped_set:
+            leaf_owners = sorted(live_gt["owners_by_law_article"].get((law_id, akey), set()))
+            existing = conclusions_by_akey.get(akey)
+            if existing is None:
+                conclusions_by_akey[akey] = {
+                    "law": law_id,
+                    "status": "complete" if akey in live_clean_set else "partial",
+                    "owners": leaf_owners,
+                    "source": "generated_leaf",
+                }
+            else:
+                merged_owners = sorted(set(existing.get("owners", [])) | set(leaf_owners))
+                new_status = "complete" if (existing.get("status") == "complete" or akey in live_clean_set) else existing.get("status", "partial")
+                conclusions_by_akey[akey] = {**existing, "status": new_status, "owners": merged_owners}
 
     # Candidate CnLaw/Semantics files covering or mentioning articles of this law
     mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
@@ -1767,6 +2046,10 @@ def law_readiness_report(
         "effective_date": statute["effective_date"],
         "corpus_status": corpus_info["status"] if corpus_info else "none",
         "corpus_ids": corpus_info["corpus_ids"] if corpus_info else [],
+        "is_registered": law_id in live_gt["registered_laws"],
+        "registered_editions": live_gt["registered_editions_by_law"].get(law_id, []),
+        "live_text_mapping_rows": live_gt["text_mapping_rows_by_law"].get(law_id, 0),
+        "live_typed_projection_rows": live_gt["typed_projection_rows_by_law"].get(law_id, 0),
         "selected_article_count": len(articles_out),
         "tier_summary": dict(sorted(tier_counts.items())),
         "conclusion_summary": dict(sorted(conclusion_counts.items())),
@@ -1853,6 +2136,281 @@ def list_unmigrated_semantics(
     }
 
 
+def _check_law_editions_consistency(
+    law_id: str,
+    law_mods: list[dict[str, Any]],
+    expected_edition: str | None,
+    registered_editions: list[str] | None = None,
+) -> tuple[list[str], bool, list[dict[str, Any]]]:
+    """Check whether all `CnLaw/Semantics/` modules referencing `law_id` agree on edition."""
+    observed_set: set[str] = set()
+    by_mod: list[tuple[str, list[str]]] = []
+    for mod in law_mods:
+        eds = mod.get("bound_editions", {}).get(law_id, [])
+        if eds:
+            observed_set.update(eds)
+            by_mod.append((mod["module"], eds))
+    observed = sorted(observed_set)
+    allowed_set = set(registered_editions or [])
+    if expected_edition:
+        allowed_set.add(expected_edition)
+
+    warnings: list[dict[str, Any]] = []
+    if len(observed) > 1 and not (allowed_set and set(observed).issubset(allowed_set)):
+        warnings.append(
+            {
+                "code": "mixed_editions",
+                "editions": observed,
+                "modules": [{"module": m, "editions": eds} for m, eds in by_mod],
+                "message": f"Mixed editions detected across Semantics modules for {law_id}: {observed}",
+            }
+        )
+    if expected_edition and observed:
+        mismatched = [
+            {"module": m, "editions": [e for e in eds if e not in allowed_set]}
+            for m, eds in by_mod
+            if any(e not in allowed_set for e in eds)
+        ]
+        if mismatched:
+            warnings.append(
+                {
+                    "code": "edition_mismatch_vs_corpus",
+                    "expected_edition": expected_edition,
+                    "observed_editions": observed,
+                    "mismatched_modules": mismatched,
+                    "message": (
+                        f"Semantics edition(s) {observed} disagree with expected edition {expected_edition!r} "
+                        f"in {len(mismatched)} module(s)"
+                    ),
+                }
+            )
+    return observed, (len(warnings) == 0), warnings
+
+
+def list_unregistered_ready(
+    *,
+    department: str | None = None,
+    top: int = 25,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """Rank unregistered national laws that have migrated `@[legal_model]` modules, with per-law edition checks."""
+    statutes = _load_statutes(root)
+    valid_depts = sorted({s["department_en"] for s in statutes})
+    if department and department not in valid_depts:
+        raise ValueError(f"Unknown --department {department!r}; choose from {', '.join(valid_depts)}")
+    if top < 0:
+        raise ValueError("--top must be >= 0")
+
+    by_law_meta = {s["law_id"]: s for s in statutes}
+    live_keys_by_law: dict[str, set[str]] = {}
+    for st in statutes:
+        secs = _scan_skeleton_statute(root, st)
+        live_keys_by_law[st["law_id"]] = {v["article"] for v in secs.values()}
+
+    live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
+    expected_editions = _load_expected_editions_by_law(root, statutes)
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=True)
+
+    mods_by_law: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for mod in semantics_modules:
+        for lid in mod["linked_laws"]:
+            if lid in by_law_meta:
+                mods_by_law[lid].append(mod)
+
+    cov_articles_by_law: Counter[str] = Counter()
+    for (lid, akey) in art_to_cov_mods:
+        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+            cov_articles_by_law[lid] += 1
+
+    rows: list[dict[str, Any]] = []
+    unregistered_total = 0
+    legacy_only_count = 0
+    zero_semantics_count = 0
+
+    for st in statutes:
+        lid = st["law_id"]
+        if department and st["department_en"] != department:
+            continue
+        if lid in live_gt["registered_laws"]:
+            continue
+        unregistered_total += 1
+        law_mods = mods_by_law.get(lid, [])
+        migrated_mods = [m for m in law_mods if m["migrated"]]
+        unmigrated_mods = [m for m in law_mods if not m["migrated"] and not m["support_only"]]
+        if not migrated_mods:
+            if unmigrated_mods:
+                legacy_only_count += 1
+            else:
+                zero_semantics_count += 1
+            continue
+
+        exp_info = expected_editions.get(lid)
+        exp_ed = exp_info["edition"] if exp_info else None
+        obs_eds, ed_consistent, ed_warnings = _check_law_editions_consistency(lid, law_mods, exp_ed)
+        migrated_with_map = sum(1 for m in migrated_mods if m["has_enumeration_mapping"])
+        migrated_with_proj = sum(1 for m in migrated_mods if m["has_norm_projection"])
+        live_numbered_cnt = len(live_keys_by_law[lid] - {"body"})
+
+        rows.append(
+            {
+                "law_id": lid,
+                "short_title": st["short_title"],
+                "title_zh": st["title_zh"],
+                "department_en": st["department_en"],
+                "effective_date": st["effective_date"],
+                "expected_edition": exp_ed,
+                "corpus_source_ready": exp_info is not None,
+                "live_numbered_articles": live_numbered_cnt,
+                "migrated_modules_count": len(migrated_mods),
+                "migrated_with_projection_count": migrated_with_proj,
+                "migrated_without_projection_count": len(migrated_mods) - migrated_with_proj,
+                "migrated_with_enum_mapping_count": migrated_with_map,
+                "unmigrated_modules_count": len(unmigrated_mods),
+                "registered_coverage_articles": cov_articles_by_law[lid],
+                "editions_in_semantics": obs_eds,
+                "edition_consistent": ed_consistent,
+                "edition_warnings": ed_warnings,
+                "migrated_modules": sorted(m["module"] for m in migrated_mods),
+                "_sort_key": (
+                    0 if ed_consistent else 1,
+                    0 if exp_info is not None else 1,
+                    -len(migrated_mods),
+                    -cov_articles_by_law[lid],
+                    -migrated_with_map,
+                    lid,
+                ),
+            }
+        )
+
+    rows.sort(key=lambda r: r["_sort_key"])
+    total_ready = len(rows)
+    mixed_edition_count = sum(1 for r in rows if not r["edition_consistent"])
+    for idx, row in enumerate(rows, 1):
+        row.pop("_sort_key", None)
+        row["rank"] = idx
+    if top > 0:
+        rows = rows[:top]
+
+    return {
+        "department_filter": department,
+        "top": top,
+        "total_unregistered_laws": unregistered_total,
+        "total_unregistered_ready_laws": total_ready,
+        "mixed_or_mismatched_edition_laws": mixed_edition_count,
+        "unregistered_legacy_only_laws": legacy_only_count,
+        "unregistered_zero_semantics_laws": zero_semantics_count,
+        "laws": rows,
+    }
+
+
+def list_deepen_registered(
+    *,
+    department: str | None = None,
+    top: int = 25,
+    root: Path = ROOT,
+) -> dict[str, Any]:
+    """List already-registered national laws that still have unprojected migrated `CnLaw/Semantics/` modules."""
+    statutes = _load_statutes(root)
+    valid_depts = sorted({s["department_en"] for s in statutes})
+    if department and department not in valid_depts:
+        raise ValueError(f"Unknown --department {department!r}; choose from {', '.join(valid_depts)}")
+    if top < 0:
+        raise ValueError("--top must be >= 0")
+
+    by_law_meta = {s["law_id"]: s for s in statutes}
+    live_keys_by_law: dict[str, set[str]] = {}
+    for st in statutes:
+        secs = _scan_skeleton_statute(root, st)
+        live_keys_by_law[st["law_id"]] = {v["article"] for v in secs.values()}
+
+    live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
+    expected_editions = _load_expected_editions_by_law(root, statutes)
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=True)
+
+    mods_by_law: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for mod in semantics_modules:
+        for lid in mod["linked_laws"]:
+            if lid in by_law_meta:
+                mods_by_law[lid].append(mod)
+
+    cov_articles_by_law: Counter[str] = Counter()
+    for (lid, akey) in art_to_cov_mods:
+        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+            cov_articles_by_law[lid] += 1
+
+    rows: list[dict[str, Any]] = []
+    registered_total = 0
+
+    for st in statutes:
+        lid = st["law_id"]
+        if department and st["department_en"] != department:
+            continue
+        if lid not in live_gt["registered_laws"]:
+            continue
+        registered_total += 1
+        law_mods = mods_by_law.get(lid, [])
+        migrated_mods = [m for m in law_mods if m["migrated"]]
+        leaf_proj_mods = live_gt["projected_modules_by_law"].get(lid, set())
+        unprojected_mods = [
+            m for m in migrated_mods
+            if not m["has_norm_projection"] and m["module"] not in leaf_proj_mods
+        ]
+        if not unprojected_mods:
+            continue
+
+        reg_eds = live_gt["registered_editions_by_law"].get(lid, [])
+        exp_info = expected_editions.get(lid)
+        exp_ed = reg_eds[0] if len(reg_eds) == 1 else (exp_info["edition"] if exp_info else None)
+        obs_eds, ed_consistent, ed_warnings = _check_law_editions_consistency(
+            lid, law_mods, exp_ed, registered_editions=reg_eds
+        )
+        rows.append(
+            {
+                "law_id": lid,
+                "short_title": st["short_title"],
+                "title_zh": st["title_zh"],
+                "department_en": st["department_en"],
+                "registered_editions": reg_eds,
+                "live_numbered_articles": len(live_keys_by_law[lid] - {"body"}),
+                "live_text_mapping_rows": live_gt["text_mapping_rows_by_law"].get(lid, 0),
+                "live_typed_projection_rows": live_gt["typed_projection_rows_by_law"].get(lid, 0),
+                "live_projected_articles": len(live_gt["projected_articles_by_law"].get(lid, set())),
+                "migrated_modules_count": len(migrated_mods),
+                "projected_modules_count": len(migrated_mods) - len(unprojected_mods),
+                "unprojected_migrated_modules_count": len(unprojected_mods),
+                "unprojected_with_enum_mapping_count": sum(1 for m in unprojected_mods if m["has_enumeration_mapping"]),
+                "registered_coverage_articles": cov_articles_by_law[lid],
+                "editions_in_semantics": obs_eds,
+                "edition_consistent": ed_consistent,
+                "edition_warnings": ed_warnings,
+                "unprojected_migrated_modules": sorted(m["module"] for m in unprojected_mods),
+                "_sort_key": (
+                    -len(unprojected_mods),
+                    -cov_articles_by_law[lid],
+                    lid,
+                ),
+            }
+        )
+
+    rows.sort(key=lambda r: r["_sort_key"])
+    total_deepen = len(rows)
+    for idx, row in enumerate(rows, 1):
+        row.pop("_sort_key", None)
+        row["rank"] = idx
+    if top > 0:
+        rows = rows[:top]
+
+    return {
+        "department_filter": department,
+        "top": top,
+        "total_registered_laws": registered_total,
+        "total_laws_needing_deepening": total_deepen,
+        "laws": rows,
+    }
+
+
 def _print_summary_text(data: dict[str, Any]) -> None:
     nt = data["national_totals"]
     conc = data["conclusions"]
@@ -1871,6 +2429,14 @@ def _print_summary_text(data: dict[str, Any]) -> None:
         f"partial={conc['partial']} | sourceUnavailable={conc['sourceUnavailable']} "
         f"({conc['sourceUnavailable_numbered']} numbered) | observed={conc['observed_conclusions']}"
     )
+    if "live_registrations" in data:
+        lr = data["live_registrations"]
+        print(
+            f"Live NormVerify registrations: {lr['registered_statutes']}/{nt['live_statutes']} registered "
+            f"({lr['registration_shards']} shards, {lr['generated_leaf_files']} generated leaves, "
+            f"{lr['text_mapping_rows']} text-mapping rows, {lr['typed_projection_rows']} typed-projection rows, "
+            f"{lr['projected_articles']} projected articles; {lr['unregistered_statutes']} unregistered)"
+        )
     print(
         f"Verified corpus full texts: {cf['total_full_text_laws']}/{nt['live_statutes']} laws "
         f"({cf['total_full_text_articles']} numbered articles) — "
@@ -1987,6 +2553,44 @@ def _print_unmigrated_text(data: dict[str, Any]) -> None:
         )
 
 
+def _print_unregistered_ready_text(data: dict[str, Any]) -> None:
+    dept_note = f" (department={data['department_filter']})" if data["department_filter"] else ""
+    print(
+        f"=== Unregistered National Laws Ready for NormVerify Onboarding{dept_note} ===\n"
+        f"Unregistered total: {data['total_unregistered_laws']} | "
+        f"migrated_ready={data['total_unregistered_ready_laws']} "
+        f"(mixed/mismatched_editions={data['mixed_or_mismatched_edition_laws']}) | "
+        f"legacy_only={data['unregistered_legacy_only_laws']} | "
+        f"zero_semantics={data['unregistered_zero_semantics_laws']}"
+    )
+    print("rank\tlaw_id\tdept\tedition\ted_ok\tmig_mods\tmap_mods\tcov_arts\tlive_arts\ttitle")
+    for row in data["laws"]:
+        ed_str = row["expected_edition"] or ",".join(row["editions_in_semantics"]) or "-"
+        ed_ok = "ok" if row["edition_consistent"] else f"WARN({','.join(row['editions_in_semantics'])})"
+        print(
+            f"{row['rank']}\t{row['law_id']}\t{row['department_en']}\t{ed_str}\t{ed_ok}\t"
+            f"{row['migrated_modules_count']}\t{row['migrated_with_enum_mapping_count']}\t"
+            f"{row['registered_coverage_articles']}\t{row['live_numbered_articles']}\t{row['short_title']}"
+        )
+
+
+def _print_deepen_registered_text(data: dict[str, Any]) -> None:
+    dept_note = f" (department={data['department_filter']})" if data["department_filter"] else ""
+    print(
+        f"=== Registered National Laws With Unprojected Migrated Semantics Modules{dept_note} ===\n"
+        f"Registered total: {data['total_registered_laws']} | "
+        f"needing_deepening={data['total_laws_needing_deepening']}"
+    )
+    print("rank\tlaw_id\tdept\tunproj_mods\tproj_mods\tleaf_proj_arts\tcov_arts\ted_ok\ttitle")
+    for row in data["laws"]:
+        ed_ok = "ok" if row["edition_consistent"] else f"WARN({','.join(row['editions_in_semantics'])})"
+        print(
+            f"{row['rank']}\t{row['law_id']}\t{row['department_en']}\t"
+            f"{row['unprojected_migrated_modules_count']}\t{row['projected_modules_count']}\t"
+            f"{row['live_projected_articles']}\t{row['registered_coverage_articles']}\t{ed_ok}\t{row['short_title']}"
+        )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -1997,6 +2601,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--unmigrated-semantics",
         action="store_true",
         help="List existing CnLaw/Semantics/**/*.lean modules lacking @[legal_model] bindings",
+    )
+    mode.add_argument(
+        "--unregistered-ready",
+        action="store_true",
+        help="Rank unregistered national laws that have migrated @[legal_model] modules, with edition consistency checks",
+    )
+    mode.add_argument(
+        "--deepen-registered",
+        action="store_true",
+        help="List already-registered laws that have additional unprojected migrated CnLaw/Semantics modules",
     )
     parser.add_argument("--department", help="Filter by department, e.g. CivilCommercial, Economic, Social")
     parser.add_argument("--top", type=int, default=None, help="Maximum ranked entries to display (0 for all)")
@@ -2024,9 +2638,18 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
         parser.error("--articles requires --law-id")
     if args.law_id and (args.department or args.top is not None):
         parser.error("--law-id cannot be combined with --department or --top")
-    if not (args.high_yield or args.law_id or args.unmigrated_semantics):
+    if not (
+        args.high_yield
+        or args.law_id
+        or args.unmigrated_semantics
+        or args.unregistered_ready
+        or args.deepen_registered
+    ):
         if args.department or args.top is not None:
-            parser.error("--department and --top require --high-yield or --unmigrated-semantics")
+            parser.error(
+                "--department and --top require --high-yield, --unmigrated-semantics, "
+                "--unregistered-ready, or --deepen-registered"
+            )
 
     try:
         if args.law_id:
@@ -2053,6 +2676,24 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
                 print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False))
             else:
                 _print_unmigrated_text(payload)
+            return 0
+
+        if args.unregistered_ready:
+            top = 25 if args.top is None else args.top
+            payload = list_unregistered_ready(department=args.department, top=top, root=root)
+            if args.json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False))
+            else:
+                _print_unregistered_ready_text(payload)
+            return 0
+
+        if args.deepen_registered:
+            top = 25 if args.top is None else args.top
+            payload = list_deepen_registered(department=args.department, top=top, root=root)
+            if args.json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False))
+            else:
+                _print_deepen_registered_text(payload)
             return 0
 
         payload = scan_summary(root=root)

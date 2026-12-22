@@ -854,14 +854,89 @@ def _scan_semantics_lean_files(semantics_dir: Path, root: Path) -> dict[str, tup
     return found
 
 
+_FAST_REGISTERED_PROV_RE = re.compile(
+    r'\.registered\s+"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>[^"]*)"\s*,\s*'
+    r"(?:\.ordinary\s+(?P<ord>\d+)|\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)|"
+    r"(?:ArticleId\.)?body\b|(?P<plain>\d+))"
+)
+_FAST_IN_EDITION_PROV_RE = re.compile(
+    r'\binEdition\s*⟨\s*"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>[^"]*)"\s*⟩\s*'
+    r"(?:\(\s*\.ordinary\s+(?P<ord>\d+)\s*\)|\.ordinary\s+(?P<ord2>\d+)|"
+    r"\(\s*\.inserted\s+(?P<ins_b>\d+)\s+(?P<ins_s>\d+)\s*\)|\.inserted\s+(?P<ins_b2>\d+)\s+(?P<ins_s2>\d+)|"
+    r"\(\s*(?:ArticleId\.)?body\s*\)|(?:ArticleId\.)?body\b|(?P<plain>\d+))"
+)
+_FAST_EDITION_PAIR_RE = re.compile(r'⟨\s*"(?P<law>cn_\d+_\d+)"\s*,\s*"(?P<ed>\d{4}-\d{2}-\d{2})"\s*⟩')
+_FAST_LEGAL_MODEL_RE = re.compile(r"@\[[^\]]*\blegal_(?:versioned_)?model\b[^\]]*\]")
+_FAST_NORM_PROJ_RE = re.compile(r"@\[[^\]]*\bnorm_projection\b[^\]]*\]")
+_FAST_TEXT_MAPPING_PREFIX = "-- @norm-verify-text-mapping "
+
+
+def _extract_module_law_bindings(body: str) -> tuple[dict[str, list[str]], list[list[str]], bool, bool, bool]:
+    """Comment-safe extraction of `(editions_by_law, bound_articles, migrated, has_proj, has_enum_map)`."""
+    from semantic_mutation_check import mask_lean_source
+    from verification.verify import strip_lean_comments_and_strings
+
+    clean = strip_lean_comments_and_strings(body)
+    migrated = bool(_FAST_LEGAL_MODEL_RE.search(clean))
+    has_proj = bool(_FAST_NORM_PROJ_RE.search(clean))
+    has_enum_map = "EnumerationMapping" in clean
+
+    editions_by_law: dict[str, set[str]] = {}
+    bound_pairs: set[tuple[str, str]] = set()
+    if ".registered" in clean or "inEdition" in clean or "cn_" in body:
+        masked = mask_lean_source(body)
+        for rm in _FAST_REGISTERED_PROV_RE.finditer(body):
+            if masked[rm.start() : rm.start() + 11] != ".registered":
+                continue
+            lid = rm["law"]
+            if rm["ed"]:
+                editions_by_law.setdefault(lid, set()).add(rm["ed"])
+            if rm["ord"]:
+                akey = str(int(rm["ord"]))
+            elif rm["ins_b"]:
+                akey = f"{int(rm['ins_b'])}_{int(rm['ins_s'])}"
+            elif rm["plain"]:
+                akey = str(int(rm["plain"]))
+            else:
+                akey = "body"
+            bound_pairs.add((lid, akey))
+        for im in _FAST_IN_EDITION_PROV_RE.finditer(body):
+            if masked[im.start() : im.start() + 9] != "inEdition":
+                continue
+            lid = im["law"]
+            if im["ed"]:
+                editions_by_law.setdefault(lid, set()).add(im["ed"])
+            ord_v = im["ord"] or im["ord2"] or im["plain"]
+            ins_b = im["ins_b"] or im["ins_b2"]
+            ins_s = im["ins_s"] or im["ins_s2"]
+            if ord_v:
+                akey = str(int(ord_v))
+            elif ins_b and ins_s:
+                akey = f"{int(ins_b)}_{int(ins_s)}"
+            else:
+                akey = "body"
+            bound_pairs.add((lid, akey))
+        for pm in _FAST_EDITION_PAIR_RE.finditer(body):
+            if masked[pm.start()] == "⟨":
+                editions_by_law.setdefault(pm["law"], set()).add(pm["ed"])
+
+    return (
+        {k: sorted(v) for k, v in editions_by_law.items()},
+        sorted([lid, ak] for lid, ak in bound_pairs),
+        migrated,
+        has_proj,
+        has_enum_map,
+    )
+
+
 def _semantics_owner_index(root: Path) -> dict[str, dict[str, Any]]:
-    """Return per-module `{is_ed, is_org, laws, org_terms}` backed by an exact `(mtime_ns, size)` cache."""
+    """Return per-module `{is_ed, is_org, laws, org_terms, migrated, ...}` backed by an exact `(mtime_ns, size)` cache."""
     semantics_dir = root / "CnLaw/Semantics"
     files = _scan_semantics_lean_files(semantics_dir, root)
     if not files:
         return {}
     root_key = hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()[:16]
-    cache_path = Path(tempfile.gettempdir()) / f"cnlaw_fast_owner_idx_v1_{root_key}.json"
+    cache_path = Path(tempfile.gettempdir()) / f"cnlaw_fast_owner_idx_v2_{root_key}.json"
     cached: dict[str, dict[str, Any]] = {}
     if cache_path.is_file():
         try:
@@ -879,19 +954,27 @@ def _semantics_owner_index(root: Path) -> dict[str, dict[str, Any]]:
             isinstance(prev, dict)
             and prev.get("mtime_ns") == mtime_ns
             and prev.get("size") == size
+            and "editions_by_law" in prev
         ):
             result[mod] = prev
             continue
         body = lean_path.read_text(encoding="utf-8")
         is_ed = lean_path.name == "Editions.lean" or bool(LEGAL_EDITION_OWNER_RE.search(body))
         is_org = bool(LEGAL_ORG_OWNER_RE.search(body))
+        editions_by_law, bound_articles, migrated, has_proj, has_enum_map = _extract_module_law_bindings(body)
+        laws_found = sorted(set(LAW_ID_RE.findall(body)) | set(editions_by_law.keys()))
         entry = {
             "mtime_ns": mtime_ns,
             "size": size,
             "is_ed": is_ed,
             "is_org": is_org,
-            "laws": sorted(set(LAW_ID_RE.findall(body))) if (is_ed or is_org) else [],
+            "laws": laws_found,
             "org_terms": sorted(_extract_org_owner_terms(body)) if is_org else [],
+            "migrated": migrated,
+            "has_norm_projection": has_proj,
+            "has_enumeration_mapping": has_enum_map,
+            "editions_by_law": editions_by_law,
+            "bound_articles": bound_articles,
         }
         result[mod] = entry
         updated = True
@@ -906,21 +989,96 @@ def _semantics_owner_index(root: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
+def _load_coverage_article_index(root: Path) -> tuple[dict[str, set[tuple[str, str]]], dict[tuple[str, str], set[str]], dict[str, set[str]]]:
+    """Scan `data/semantic_coverage/*.json` -> `(mod_to_pairs, pair_to_mods, law_to_mods)`."""
+    mod_to_pairs: dict[str, set[tuple[str, str]]] = {}
+    pair_to_mods: dict[tuple[str, str], set[str]] = {}
+    law_to_mods: dict[str, set[str]] = {}
+    cov_dir = root / "data/semantic_coverage"
+    if not cov_dir.is_dir():
+        return mod_to_pairs, pair_to_mods, law_to_mods
+    for shard in sorted(cov_dir.glob("*.json")):
+        try:
+            rows = json.loads(shard.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            lid, art, mod = row.get("law_id"), row.get("article"), row.get("module")
+            if isinstance(lid, str) and art is not None and isinstance(mod, str) and lid and mod:
+                pair = (lid, str(art))
+                mod_to_pairs.setdefault(mod, set()).add(pair)
+                pair_to_mods.setdefault(pair, set()).add(mod)
+                law_to_mods.setdefault(lid, set()).add(mod)
+    return mod_to_pairs, pair_to_mods, law_to_mods
+
+
 def _co_owners_from_conclusions(target_mod: str, root: Path = ROOT) -> set[str]:
-    conclusions_path = root / "reports/norm_verify_article_conclusions.json"
-    if not conclusions_path.is_file():
-        return set()
-    try:
-        rows = json.loads(conclusions_path.read_text(encoding="utf-8")).get("articles", [])
-    except (OSError, ValueError):
-        return set()
+    """Discover article co-owners across conclusions.json, generated leaves, semantic_coverage, and Semantics bindings."""
     co_owners: set[str] = set()
-    for row in rows:
-        owners = row.get("owners", [])
-        if target_mod in owners:
-            for other in owners:
-                if other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
-                    co_owners.add(other)
+
+    def _add_if_exists(other: str) -> None:
+        if other and other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
+            co_owners.add(other)
+
+    # 1. conclusions.json (historical baseline)
+    conclusions_path = root / "reports/norm_verify_article_conclusions.json"
+    if conclusions_path.is_file():
+        try:
+            rows = json.loads(conclusions_path.read_text(encoding="utf-8")).get("articles", [])
+        except (OSError, ValueError):
+            rows = []
+        for row in rows:
+            owners = row.get("owners", [])
+            if target_mod in owners:
+                for other in owners:
+                    _add_if_exists(other)
+
+    # 2. Live generated leaves (`CnLaw/Generated/**/NormVerify.lean`)
+    gen_dir = root / "CnLaw/Generated"
+    if gen_dir.is_dir():
+        for leaf in sorted(gen_dir.rglob("NormVerify.lean")):
+            if leaf == gen_dir / "NormVerify.lean":
+                continue
+            try:
+                text = leaf.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if target_mod not in text:
+                continue
+            for line in text.splitlines():
+                if not line.startswith(_FAST_TEXT_MAPPING_PREFIX):
+                    continue
+                try:
+                    obj = json.loads(line[len(_FAST_TEXT_MAPPING_PREFIX) :])
+                except ValueError:
+                    continue
+                owners = obj.get("owners", [])
+                if target_mod in owners:
+                    for other in owners:
+                        _add_if_exists(other)
+
+    # 3. `data/semantic_coverage/*.json` shared `(law_id, article)` pairs
+    mod_to_pairs, pair_to_mods, _ = _load_coverage_article_index(root)
+    for pair in mod_to_pairs.get(target_mod, set()):
+        for other in pair_to_mods.get(pair, set()):
+            _add_if_exists(other)
+
+    # 4. `_semantics_owner_index` shared `(law_id, article)` bindings across migrated modules
+    owner_idx = _semantics_owner_index(root)
+    target_info = owner_idx.get(target_mod)
+    if target_info and target_info.get("bound_articles"):
+        target_pairs = {(row[0], row[1]) for row in target_info["bound_articles"]}
+        for mod, info in owner_idx.items():
+            if mod == target_mod or not info.get("migrated") or not info.get("bound_articles"):
+                continue
+            mod_pairs = {(row[0], row[1]) for row in info["bound_articles"]}
+            if target_pairs & mod_pairs:
+                _add_if_exists(mod)
+
     return co_owners
 
 
@@ -1038,11 +1196,21 @@ def discover_module_scope(
 
     direct_edition_owners: set[str] = set()
     direct_org_owners: set[str] = set()
-    for mod, info in _semantics_owner_index(root).items():
+    law_sibling_modules: set[str] = set()
+    owner_idx = _semantics_owner_index(root)
+    _, _, cov_law_to_mods = _load_coverage_article_index(root)
+    for lid in relevant_laws:
+        for other in cov_law_to_mods.get(lid, set()):
+            if other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
+                law_sibling_modules.add(other)
+    for mod, info in owner_idx.items():
         if mod == target_mod:
             continue
+        mod_laws = set(info["laws"])
+        if relevant_laws & mod_laws:
+            law_sibling_modules.add(mod)
         if info["is_ed"]:
-            if target_defines_edition or mod in closure or bool(relevant_laws & set(info["laws"])):
+            if target_defines_edition or mod in closure or bool(relevant_laws & mod_laws):
                 direct_edition_owners.add(mod)
         if info["is_org"]:
             if (
@@ -1063,6 +1231,7 @@ def discover_module_scope(
         "direct_edition_owners": sorted(direct_edition_owners),
         "direct_org_owners": sorted(direct_org_owners),
         "co_owners": sorted(co_owners),
+        "law_sibling_modules": sorted(law_sibling_modules),
         "candidate_article_bases": candidate_bases,
     }
 
@@ -1937,12 +2106,292 @@ def format_human_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any] | None:
+    """Read `corpus/national/<law_id>/source.json` metadata envelope if present."""
+    sp = root / "corpus/national" / law_id / "source.json"
+    if not sp.is_file():
+        return None
+    raw = json.loads(sp.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]]
+    if isinstance(raw, list):
+        rows = [r for r in raw if isinstance(r, dict)]
+    elif isinstance(raw, dict) and isinstance(raw.get("sources"), list):
+        rows = [r for r in raw["sources"] if isinstance(r, dict)]
+    elif isinstance(raw, dict):
+        rows = [raw]
+    else:
+        return None
+    for row in rows:
+        if row.get("law_id") == law_id:
+            return row
+    return rows[0] if rows else None
+
+
+def _collect_family_editions_for_law(law_id: str, owner_idx: dict[str, dict[str, Any]], root: Path) -> dict[str, dict[str, str]]:
+    """Map `family_name -> {ctor: edition}` for `@[legal_edition_family]` declarations belonging to `law_id`."""
+    families: dict[str, dict[str, str]] = {}
+    fam_re = re.compile(
+        r"@\[[^\]]*legal_edition_family[^\]]*\]\s*def\s+([A-Za-z_][A-Za-z0-9_']*)\b([\s\S]{0,1600}?)(?=\n(?:@\[|def |abbrev |inductive |structure |theorem |example |end )|\Z)"
+    )
+    pair_re = re.compile(
+        r"\(\.([A-Za-z_][A-Za-z0-9_]*)\s*,\s*⟨\s*(?:⟨\s*(?:\"([^\"]+)\"|[A-Za-z_][A-Za-z0-9_]*)\s*,\s*\"(\d{4}-\d{2}-\d{2})\"\s*⟩|([A-Za-z_][A-Za-z0-9_]*))"
+    )
+    ref_re = re.compile(
+        r"let\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::[^:=]+)?\s*:=\s*⟨\s*\"([^\"]+)\"\s*,\s*\"(\d{4}-\d{2}-\d{2})\"\s*⟩"
+    )
+    for mod, info in owner_idx.items():
+        if not info.get("is_ed") or law_id not in info.get("laws", []):
+            continue
+        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        if not p.is_file():
+            continue
+        body = p.read_text(encoding="utf-8")
+        for fm in fam_re.finditer(body):
+            fname, fbody = fm.group(1), fm.group(2)
+            if f'"{law_id}"' not in fbody:
+                continue
+            local_refs = {m.group(1): (m.group(2), m.group(3)) for m in ref_re.finditer(fbody)}
+            ctor_map: dict[str, str] = {}
+            for pm in pair_re.finditer(fbody):
+                if pm.group(3):
+                    c_law = pm.group(2) or law_id
+                    if c_law == law_id:
+                        ctor_map[pm.group(1)] = pm.group(3)
+                elif pm.group(4) and pm.group(4) in local_refs:
+                    c_law, c_ed = local_refs[pm.group(4)]
+                    if c_law == law_id:
+                        ctor_map[pm.group(1)] = c_ed
+            if ctor_map:
+                families[fname] = ctor_map
+    return families
+
+
+def run_law_preflight(
+    law_id: str,
+    *,
+    root: Path = ROOT,
+    registrations_path: Path | None = None,
+) -> dict[str, Any]:
+    """Whole-law preflight: check uniform edition, corpus source, and ALL sibling Semantics modules/articles for `law_id`."""
+    national_by_id = _load_national_catalog(root)
+    meta = national_by_id.get(law_id)
+    if meta is None:
+        raise ValueError(f"Unknown national law_id: {law_id!r}")
+
+    _, reg_sources = load_fast_registrations(
+        root=root,
+        registrations_path=registrations_path,
+        autodiscover_manifest=False,
+    )
+    reg_for_law = [s for s in reg_sources.values() if s["law"] == law_id]
+    registered = bool(reg_for_law)
+    registered_editions = sorted({s["edition"] for s in reg_for_law})
+    registration_owners = sorted({s["owner"] for s in reg_for_law})
+
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    corpus_meta: dict[str, Any] | None = None
+    try:
+        corpus_meta = _load_corpus_national_source_meta(law_id, root)
+    except (OSError, ValueError) as exc:
+        errors.append(f"Failed to parse corpus/national/{law_id}/source.json: {exc}")
+
+    corpus_edition: str | None = None
+    corpus_effective: str | None = None
+    corpus_source_present = False
+    if corpus_meta is not None:
+        corpus_source_present = True
+        corpus_edition = corpus_meta.get("edition")
+        corpus_effective = corpus_meta.get("effective_date")
+        if not corpus_edition:
+            errors.append(f"corpus/national/{law_id}/source.json is missing 'edition'")
+        if corpus_effective and corpus_effective != meta.get("effective_date"):
+            errors.append(
+                f"corpus/national/{law_id}/source.json effective_date {corpus_effective!r} "
+                f"disagrees with national skeleton index {meta.get('effective_date')!r}"
+            )
+    elif registered and any(s.get("complete_text") for s in reg_for_law):
+        corpus_source_present = True
+        corpus_edition = next(s["edition"] for s in reg_for_law if s.get("complete_text"))
+    elif not registered:
+        # Check whether manifest autodiscovery has a verified full-text entry
+        _, all_sources = load_fast_registrations(
+            root=root,
+            registrations_path=registrations_path,
+            autodiscover_manifest=True,
+        )
+        auto_for_law = [s for s in all_sources.values() if s["law"] == law_id]
+        if auto_for_law:
+            corpus_source_present = True
+            corpus_edition = auto_for_law[0]["edition"]
+        else:
+            errors.append(
+                f"Missing verified corpus source for {law_id}: corpus/national/{law_id}/source.json not found "
+                "and no complete_text registration exists"
+            )
+
+    if registered and corpus_edition and corpus_edition not in registered_editions:
+        errors.append(
+            f"Registration shard edition(s) {registered_editions} disagree with "
+            f"corpus/national/{law_id}/source.json edition {corpus_edition!r}"
+        )
+
+    expected_edition = registered_editions[0] if len(registered_editions) == 1 else corpus_edition
+    allowed_editions = set(registered_editions)
+    if corpus_edition:
+        allowed_editions.add(corpus_edition)
+
+    owner_idx = _semantics_owner_index(root)
+    mod_to_cov_pairs, _, cov_law_to_mods = _load_coverage_article_index(root)
+    family_editions = _collect_family_editions_for_law(law_id, owner_idx, root)
+    family_known_editions: set[str] = {
+        ed for ctor_map in family_editions.values() for ed in ctor_map.values()
+    }
+    if expected_edition and expected_edition in family_known_editions:
+        allowed_editions.update(family_known_editions)
+
+    candidate_mods: set[str] = set(cov_law_to_mods.get(law_id, set()))
+    for mod, info in owner_idx.items():
+        if law_id in info.get("laws", []):
+            candidate_mods.add(mod)
+
+    # Also detect modules using a `@[legal_edition_family]` belonging to `law_id` without mentioning `law_id` directly.
+    if family_editions:
+        fam_call_re = re.compile(
+            r"\b(" + "|".join(re.escape(fn) for fn in family_editions) + r")(?:\.source|\s+[\s\S]{0,400}?\.at)\s+\.([A-Za-z_][A-Za-z0-9_']*)"
+        )
+        for mod in owner_idx:
+            if mod in candidate_mods:
+                continue
+            p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+            if not p.is_file():
+                continue
+            txt = p.read_text(encoding="utf-8")
+            if any(fn in txt for fn in family_editions) and fam_call_re.search(txt):
+                candidate_mods.add(mod)
+
+    sibling_modules: list[dict[str, Any]] = []
+    observed_editions: set[str] = set()
+    scope_articles: set[str] = set()
+
+    for mod in sorted(candidate_mods):
+        info = owner_idx.get(mod)
+        if info is None:
+            continue
+        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        mod_eds = set(info.get("editions_by_law", {}).get(law_id, []))
+        mod_arts = {ak for lid, ak in info.get("bound_articles", []) if lid == law_id}
+        for lid, ak in mod_to_cov_pairs.get(mod, set()):
+            if lid == law_id:
+                mod_arts.add(ak)
+        if family_editions and p.is_file():
+            txt = p.read_text(encoding="utf-8")
+            for fn, ctor_map in family_editions.items():
+                if fn not in txt:
+                    continue
+                for cm in re.finditer(rf"\b{re.escape(fn)}\.source\s+\.([A-Za-z_][A-Za-z0-9_']*)", txt):
+                    if cm.group(1) in ctor_map:
+                        mod_eds.add(ctor_map[cm.group(1)])
+        sorted_eds = sorted(mod_eds)
+        sorted_arts = sorted(mod_arts, key=lambda k: (0, 0) if k == "body" else tuple(int(x) if x.isdigit() else 999999 for x in k.split("_")))
+        observed_editions.update(sorted_eds)
+        scope_articles.update(sorted_arts)
+        ed_mismatch = [e for e in sorted_eds if allowed_editions and e not in allowed_editions]
+        if ed_mismatch:
+            errors.append(
+                f"Edition mismatch in {mod}: uses {ed_mismatch}, expected {sorted(allowed_editions)}"
+            )
+        if info.get("migrated") and not info.get("has_norm_projection"):
+            warnings.append(
+                f"Migrated sibling module {mod} lacks `@[norm_projection]` "
+                "(will enter `--require-complete-base` scope upon registration)"
+            )
+        sibling_modules.append(
+            {
+                "module": mod,
+                "path": p.relative_to(root).as_posix() if p.is_file() else mod.replace(".", "/") + ".lean",
+                "migrated": bool(info.get("migrated")),
+                "hasNormProjection": bool(info.get("has_norm_projection")),
+                "hasEnumerationMapping": bool(info.get("has_enumeration_mapping")),
+                "editions": sorted_eds,
+                "articles": sorted_arts,
+            }
+        )
+
+    if len(observed_editions) > 1 and not (allowed_editions and observed_editions.issubset(allowed_editions)):
+        errors.append(
+            f"Mixed editions across CnLaw/Semantics modules for {law_id}: {sorted(observed_editions)}"
+        )
+
+    edition_consistent = not any("Edition mismatch" in e or "Mixed editions" in e or "disagree" in e for e in errors)
+    return {
+        "mode": "law_preflight",
+        "lawId": law_id,
+        "titleZh": meta["title_zh"],
+        "department": meta["department_en"],
+        "effectiveDate": meta["effective_date"],
+        "status": "failed" if errors else "ok",
+        "registered": registered,
+        "registeredEditions": registered_editions,
+        "registrationOwners": registration_owners,
+        "corpusSourcePresent": corpus_source_present,
+        "corpusEdition": corpus_edition,
+        "expectedEdition": expected_edition,
+        "observedEditions": sorted(observed_editions),
+        "editionConsistent": edition_consistent,
+        "siblingModules": sibling_modules,
+        "scopeArticles": sorted(scope_articles, key=lambda k: (0, 0) if k == "body" else tuple(int(x) if x.isdigit() else 999999 for x in k.split("_"))),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def format_law_preflight_human(report: dict[str, Any]) -> str:
+    lines = [
+        f"=== Law Preflight: {report['lawId']} 《{report['titleZh']}》 ({report['department']}, effective={report['effectiveDate']}) ===",
+        f"Status:          {report['status']}",
+        f"Registered:      {report['registered']} (editions={report['registeredEditions'] or ['unregistered']})",
+        f"Corpus source:   present={report['corpusSourcePresent']}, edition={report['corpusEdition'] or 'none'}",
+        f"Observed eds:    {report['observedEditions'] or ['none']} (consistent={report['editionConsistent']})",
+        f"Sibling modules: {len(report['siblingModules'])} ({len(report['scopeArticles'])} distinct articles in scope)",
+    ]
+    for sm in report["siblingModules"]:
+        tags = []
+        if sm["migrated"]:
+            tags.append("migrated")
+        else:
+            tags.append("legacy")
+        if sm["hasNormProjection"]:
+            tags.append("proj")
+        elif sm["hasEnumerationMapping"]:
+            tags.append("enum_map")
+        lines.append(
+            f"  - {sm['module']} [{'+'.join(tags)}] eds={sm['editions'] or ['-']} arts={len(sm['articles'])}"
+        )
+    if report["errors"]:
+        lines.append(f"\nBlocking Errors ({len(report['errors'])}):")
+        for err in report["errors"]:
+            lines.append(f"  ERROR: {err}")
+    if report["warnings"]:
+        lines.append(f"\nScope Warnings ({len(report['warnings'])}):")
+        for w in report["warnings"]:
+            lines.append(f"  WARN:  {w}")
+    return "\n".join(lines)
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument(
         "--module",
-        required=True,
         help="Target Semantics module name (e.g. CnLaw.Semantics.Constitution....) or .lean file path",
+    )
+    target.add_argument(
+        "--law-preflight",
+        dest="law_preflight",
+        metavar="LAW_ID",
+        help="Whole-law preflight: inspect every CnLaw/Semantics module for LAW_ID (edition uniformity, corpus source, scope)",
     )
     parser.add_argument(
         "--articles",
@@ -1989,6 +2438,25 @@ def build_arg_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
+    if args.law_preflight:
+        try:
+            report = run_law_preflight(
+                args.law_preflight,
+                root=ROOT,
+                registrations_path=args.registrations,
+            )
+        except Exception as exc:
+            if args.as_json:
+                print(json.dumps({"mode": "law_preflight", "lawId": args.law_preflight, "status": "failed", "errors": [str(exc)]}, ensure_ascii=False, indent=2))
+                return 1
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        if args.as_json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(format_law_preflight_human(report))
+        return 0 if report["status"] == "ok" else 1
+
     try:
         report = run_fast_verification(
             args.module,

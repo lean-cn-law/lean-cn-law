@@ -731,6 +731,88 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertTrue(art1_cands["CnLaw.Semantics.CivilCommercial.General.UnpairedQuoteMigrated"]["migrated"])
         self.assertNotIn("CnLaw.Semantics.CivilCommercial.General.UnpairedQuoteDecoy", art2_cands)
 
+    def test_live_shard_and_leaf_ground_truth_merges_with_stale_conclusions_and_supports_new_modes(self) -> None:
+        # Register cn_03_001 via shard + generated leaf while conclusions.json remains stale (0 complete for cn_03_001)
+        self._write_utf8(
+            "scripts/norm_verify_registrations/cn_03_001.json",
+            json.dumps({"law": "cn_03_001", "edition": "2020-05-28"}),
+        )
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-advisory\n"
+            '-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1,0,"1","民事主体从事民事活动，应当遵循诚信原则。"],'
+            '"owners":["CnLaw.Semantics.CivilCommercial.Contracts.GoodFaithProj"],"spans":[[0,18]],"unmappedClauses":[]}\n'
+            '-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.GoodFaithProj",'
+            '"key":["cn_03_001","2020-05-28",1,0,"1","民事主体从事民事活动，应当遵循诚信原则。","List T","enumeration"]}\n',
+        )
+        # Add a projected module for cn_03_001 alongside existing unprojected Binding.lean (so cn_03_001 appears in --deepen-registered!)
+        self._write_utf8(
+            "CnLaw/Semantics/CivilCommercial/Contracts/GoodFaithProj.lean",
+            '@[legal_source] def src1 : SourceText := { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 1, "1"⟩, quotation := "" }\n'
+            "@[legal_model] def m1 : LegalModel Nat := ok\n"
+            "@[norm_projection] def p1 := m1\n",
+        )
+        # Add two migrated modules for unregistered cn_04_001 with MIXED editions (2021-01-22 vs 2021-07-15)
+        self._write_utf8(
+            "CnLaw/Semantics/Administrative/Penalty/PartA.lean",
+            '@[legal_source] def sA : SourceText := { provision := ⟨.registered "cn_04_001", "2021-01-22", .ordinary 1, "1"⟩, quotation := "" }\n'
+            "@[legal_model] def mA : LegalModel Nat := ok\n",
+        )
+        self._write_utf8(
+            "CnLaw/Semantics/Administrative/Penalty/PartB.lean",
+            '@[legal_source] def sB : SourceText := { provision := ⟨.registered "cn_04_001", "2021-07-15", .ordinary 2, "1"⟩, quotation := "" }\n'
+            "@[legal_model] def mB : LegalModel Nat := ok\n",
+        )
+
+        # 1) Summary & high-yield MUST count cn_03_001 Art 1 from live generated leaf even though conclusions.json is stale!
+        summary = triage.scan_summary(root=self.root)
+        self.assertEqual(summary["conclusions"]["complete"], 2)  # cn_01_001#1 + cn_03_001#1
+        self.assertEqual(summary["live_registrations"]["registered_statutes"], 2)
+        self.assertEqual(summary["live_registrations"]["registration_shards"], 1)
+        self.assertEqual(summary["live_registrations"]["generated_leaf_files"], 1)
+        self.assertEqual(summary["live_registrations"]["typed_projection_rows"], 1)
+
+        hy = triage.rank_high_yield(top=10, root=self.root)
+        by_id = {r["law_id"]: r for r in hy["ranked_statutes"]}
+        self.assertEqual(by_id["cn_03_001"]["already_complete_articles"], 1)
+        self.assertTrue(by_id["cn_03_001"]["is_registered"])
+        self.assertEqual(by_id["cn_03_001"]["live_typed_projection_rows"], 1)
+
+        rep_cc = triage.law_readiness_report("cn_03_001", ["1", "2"], root=self.root)
+        self.assertTrue(rep_cc["is_registered"])
+        self.assertEqual(rep_cc["articles"][0]["current_conclusion"], "complete")
+
+        # 2) --unregistered-ready ranks unregistered cn_04_001 and flags its mixed editions!
+        unreg = triage.list_unregistered_ready(top=10, root=self.root)
+        self.assertEqual(unreg["total_unregistered_laws"], 2)  # cn_04_001, cn_08_001
+        self.assertEqual(unreg["total_unregistered_ready_laws"], 1)  # cn_04_001 has migrated modules
+        self.assertEqual(unreg["mixed_or_mismatched_edition_laws"], 1)
+        self.assertEqual(unreg["laws"][0]["law_id"], "cn_04_001")
+        self.assertFalse(unreg["laws"][0]["edition_consistent"])
+        self.assertEqual(unreg["laws"][0]["editions_in_semantics"], ["2021-01-22", "2021-07-15"])
+
+        # 3) --deepen-registered lists registered cn_03_001 with unprojected Binding.lean!
+        deepen = triage.list_deepen_registered(top=10, root=self.root)
+        self.assertEqual(deepen["total_registered_laws"], 2)
+        self.assertEqual(deepen["total_laws_needing_deepening"], 1)
+        self.assertEqual(deepen["laws"][0]["law_id"], "cn_03_001")
+        self.assertIn(
+            "CnLaw.Semantics.CivilCommercial.Contracts.Binding",
+            deepen["laws"][0]["unprojected_migrated_modules"],
+        )
+
+        # 4) CLI JSON & human modes for both new flags
+        for argv in (
+            ["--unregistered-ready", "--top", "5", "--json"],
+            ["--deepen-registered", "--top", "5", "--json"],
+            ["--unregistered-ready", "--department", "Administrative"],
+            ["--deepen-registered", "--department", "CivilCommercial"],
+        ):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(triage.main(argv, root=self.root), 0)
+            self.assertTrue(buf.getvalue().strip())
+
 
 class LiveRepositoryTriageTests(unittest.TestCase):
     """Integration and performance invariants against the real 300-law workspace (zero lake calls)."""

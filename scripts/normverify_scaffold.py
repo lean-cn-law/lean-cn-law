@@ -1608,6 +1608,185 @@ def _unrepresented_structured_spans(quote: str, field_values: list[str], min_cha
     return suspects
 
 
+_N_FIDELITY_GUIDANCE = (
+    "Consider keeping verbatim `EnumerationMapping` without `@[norm_projection]` "
+    "(honest `partial`) instead of over-claiming `complete`."
+)
+
+_N_FIDELITY_QUALIFIER_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"造成[^，。；]{0,8}(?:损失|损害)"),
+    re.compile(r"情节(?:特别)?严重"),
+    re.compile(r"有权机关"),
+    re.compile(r"(?:县级|设区的市、自治州|设区的市|省级|市级)?以上(?:地方)?人民政府"),
+    re.compile(r"除[^，。；]{1,20}外"),
+    re.compile(r"依法对[^，。；]{1,20}负责"),
+    re.compile(r"依据职责和管理权限"),
+    re.compile(r"全国统一制发"),
+    re.compile(r"按照国家[^，。；]{0,12}规定"),
+    re.compile(r"结合本部门、本地区"),
+)
+
+_N_FIDELITY_TEMPORAL_CUE_RE = re.compile(
+    r"(?:年|月|日|时|期|届|前|后|内|中|起|以来|以前|以后|之前|之后|期间|期限|有效期|"
+    r"即时|及时|定期|随时|当场|事前|事中|事后|阶段|环节|开始|结束|终止|届满|生效|施行|"
+    r"公布|发布|受理|立案|审理|执行|收到|接到|起算|次年|当年|年度|季度|每周|小时|分钟|"
+    r"节假日|战时|平时|汛期|过渡期|试行期|任期|会期|紧急情况|工作时间|突发|每届)"
+)
+
+_N_FIDELITY_MANDATORY_CUE_RE = re.compile(r"(?:应当|必须|负责)")
+_N_FIDELITY_PERMISSIVE_CUE_RE = re.compile(r"(?:可以|有权|行使|职权)")
+
+
+def _material_compact(text: str) -> str:
+    return "".join(c for c in text if not c.isspace() and c not in PUNCT_EXEMPT)
+
+
+def _phrase_represented_in_fields(phrase: str, combined_mat: str) -> bool:
+    p_mat = _material_compact(phrase)
+    if not p_mat:
+        return True
+    if p_mat in combined_mat:
+        return True
+    if len(p_mat) >= 4:
+        bigrams = [p_mat[i : i + 2] for i in range(len(p_mat) - 1)]
+        matched = sum(1 for bg in bigrams if bg in combined_mat)
+        return matched * 5 >= len(bigrams) * 3
+    return False
+
+
+def _scan_n_fidelity_risks(
+    units: dict[str, str],
+    records: list[NationalNormRecord],
+) -> list[dict[str, Any]]:
+    """Detect the 4 recurring upstream `CnLawNational.N` omission/distortion patterns."""
+    risks: list[dict[str, Any]] = []
+    readable = [r for r in records if r.read and r.kind != "empty"]
+    if not readable:
+        return risks
+
+    # Group readable records by deepest paragraph/item unit for Pattern 1 (qualifier omission).
+    grouped: dict[str, list[NationalNormRecord]] = {}
+    for rec in readable:
+        unit_key = rec.effective_item_path or rec.paragraph_path
+        grouped.setdefault(unit_key, []).append(rec)
+
+    for unit_key, grp_recs in sorted(grouped.items(), key=lambda kv: _unit_sort_key(kv[0])):
+        para_key = grp_recs[0].paragraph_path
+        official_text = units.get(unit_key) or units.get(para_key) or "".join(r.quote for r in grp_recs)
+        all_fields: list[str] = []
+        for r in grp_recs:
+            all_fields.extend([r.who, r.what, *r.cond, *r.exc, r.when, r.amt, r.scope])
+        combined_mat = _material_compact(" ".join(all_fields))
+        seen_phrases: set[str] = set()
+        omitted_qualifiers: list[str] = []
+        for pat in _N_FIDELITY_QUALIFIER_PATTERNS:
+            for match in pat.finditer(official_text):
+                phrase = match.group(0)
+                if phrase in seen_phrases:
+                    continue
+                seen_phrases.add(phrase)
+                if not _phrase_represented_in_fields(phrase, combined_mat):
+                    omitted_qualifiers.append(phrase)
+        if omitted_qualifiers:
+            risks.append(
+                {
+                    "code": "n_fidelity_omitted_qualifier",
+                    "severity": "warning",
+                    "pattern": 1,
+                    "path": unit_key,
+                    "qualifiers": omitted_qualifiers,
+                    "message": (
+                        f"[N-FIDELITY RISK] Path {unit_key!r}: official text contains key statutory qualifier(s) "
+                        f"{omitted_qualifiers!r} omitted from extracted `CnLawNational.N` structured fields. "
+                        f"{_N_FIDELITY_GUIDANCE}"
+                    ),
+                }
+            )
+
+    for rec in readable:
+        unit_key = rec.effective_item_path or rec.paragraph_path
+        official_text = units.get(unit_key) or units.get(rec.paragraph_path) or rec.quote
+        ctx = rec.quote or official_text
+
+        # Pattern 2: Non-temporal substantive condition stuffed into `when`.
+        when_val = rec.when.strip()
+        if when_val and not _N_FIDELITY_TEMPORAL_CUE_RE.search(when_val):
+            risks.append(
+                {
+                    "code": "n_fidelity_non_temporal_when",
+                    "severity": "warning",
+                    "pattern": 2,
+                    "path": unit_key,
+                    "item": rec.item_name,
+                    "recordIndex": rec.record_index,
+                    "when": when_val,
+                    "message": (
+                        f"[N-FIDELITY RISK] {rec.item_name}[{rec.record_index}] (path {unit_key!r}): "
+                        f"`N.when`={when_val!r} lacks a temporal/stage cue (substantive condition stuffed into `when`). "
+                        f"{_N_FIDELITY_GUIDANCE}"
+                    ),
+                }
+            )
+
+        # Pattern 3: Actor/recipient role inversion hint.
+        who = rec.who.strip()
+        if who and ctx:
+            esc_who = re.escape(who)
+            who_as_passive = bool(re.search(rf"(?:对|向|给|为|给予){esc_who}", ctx))
+            who_as_active_subj = bool(
+                re.search(rf"{esc_who}[^，。；]{{0,12}}(?:应当|必须|可以|有权|负责|不得|享有|承担)", ctx)
+            )
+            by_agent_match = re.search(
+                r"由([^，。；、]{2,20}?)(?:向|对|给|依法|应当|负责|组织|收取|核发|颁发|作出|决定|发给)",
+                ctx,
+            )
+            by_other_agent = False
+            if by_agent_match:
+                agent = by_agent_match.group(1).strip()
+                if agent and agent != who and who not in agent and agent not in who:
+                    if who_as_passive or re.search(rf"{esc_who}(?:应当向|向|的)", ctx):
+                        by_other_agent = True
+            if (who_as_passive and not who_as_active_subj) or by_other_agent:
+                risks.append(
+                    {
+                        "code": "n_fidelity_actor_role_inversion",
+                        "severity": "warning",
+                        "pattern": 3,
+                        "path": unit_key,
+                        "item": rec.item_name,
+                        "recordIndex": rec.record_index,
+                        "who": who,
+                        "message": (
+                            f"[N-FIDELITY RISK] {rec.item_name}[{rec.record_index}] (path {unit_key!r}): "
+                            f"`N.who`={who!r} appears in a passive/recipient position (`对/向/给...` or `由<other>...`), "
+                            f"suggesting actor/recipient inversion. {_N_FIDELITY_GUIDANCE}"
+                        ),
+                    }
+                )
+
+        # Pattern 4: `.power` / `.permission` modality assigned to mandatory duty text without permissive cue.
+        if rec.kind in {"power", "permission"} and ctx:
+            if _N_FIDELITY_MANDATORY_CUE_RE.search(ctx) and not _N_FIDELITY_PERMISSIVE_CUE_RE.search(ctx):
+                risks.append(
+                    {
+                        "code": "n_fidelity_modality_mismatch",
+                        "severity": "warning",
+                        "pattern": 4,
+                        "path": unit_key,
+                        "item": rec.item_name,
+                        "recordIndex": rec.record_index,
+                        "kind": rec.kind,
+                        "message": (
+                            f"[N-FIDELITY RISK] {rec.item_name}[{rec.record_index}] (path {unit_key!r}): "
+                            f"modality `.{rec.kind}` assigned to mandatory duty text (`应当`/`必须`/`负责`) "
+                            f"without permissive cue (`可以`/`有权`). {_N_FIDELITY_GUIDANCE}"
+                        ),
+                    }
+                )
+
+    return risks
+
+
 def inspect_articles(
     law_id: str,
     articles: list[ArticleNumber],
@@ -1998,6 +2177,9 @@ def inspect_articles(
                 }
             )
 
+        n_fidelity_risks = _scan_n_fidelity_risks(units, records)
+        warnings.extend(n_fidelity_risks)
+
         has_hard_ceiling = any(w["severity"] == "ceiling" for w in warnings)
         article_reports.append(
             {
@@ -2013,6 +2195,7 @@ def inspect_articles(
                 "records": record_rows,
                 "uncoveredByNationalQuotes": strict_uncovered_spans,
                 "unachievableMaterialSpans": achievable_uncovered_spans,
+                "nFidelityRisks": n_fidelity_risks,
                 "warnings": warnings,
             }
         )
@@ -2269,6 +2452,351 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
             if ctor_map:
                 families[fname] = ctor_map
     return families
+
+
+_BUILTIN_ENUM_CONSTRUCTORS: dict[str, list[str]] = {
+    "Bool": ["false", "true"],
+    "Option": ["none", "some"],
+    "Sum": ["inl", "inr"],
+    "Ordering": ["lt", "eq", "gt"],
+    "FactStatus": ["established", "negated", "undetermined"],
+}
+
+
+def _extract_inductive_constructors_from_decls(decls: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Extract `{enum_name: [ctor_names]}` from parsed top-level `inductive` declarations."""
+    result: dict[str, list[str]] = {}
+    for d in decls:
+        if d["kind"] != "inductive":
+            continue
+        dtoks: list[_Tok] = d["tokens"]
+        full_name = str(d["name"])
+        short_name = full_name.rsplit(".", 1)[-1]
+        # Find start of constructor list (`where` or first `|`)
+        start_idx = 0
+        for i, tk in enumerate(dtoks):
+            if tk.kind == "ident" and tk.val == "where":
+                start_idx = i + 1
+                break
+            if tk.kind == "sym" and tk.val == "|":
+                start_idx = i
+                break
+        ctors: list[str] = []
+        depth = 0
+        i = start_idx
+        while i < len(dtoks):
+            tk = dtoks[i]
+            if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
+                depth += 1
+            elif tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
+                depth = max(0, depth - 1)
+            elif depth == 0 and tk.kind == "ident" and tk.val == "deriving":
+                break
+            elif depth == 0 and tk.kind == "sym" and tk.val == "|":
+                if i + 1 < len(dtoks) and dtoks[i + 1].kind == "ident":
+                    ctors.append(str(dtoks[i + 1].val))
+            i += 1
+        if ctors:
+            result[full_name] = ctors
+            result[short_name] = ctors
+    return result
+
+
+def _collect_inductive_constructors(
+    cleaned_source: str,
+    local_decls: list[dict[str, Any]],
+    root: Path,
+) -> dict[str, list[str]]:
+    """Collect enum constructor lists from builtins, locally imported `CnLaw.Semantics.*`/`CnLaw.Kernel.*` files, and target file."""
+    enum_ctors: dict[str, list[str]] = {k: list(v) for k, v in _BUILTIN_ENUM_CONSTRUCTORS.items()}
+    seen_mods: set[str] = set()
+    queue: list[tuple[str, int]] = [
+        (imp, 0)
+        for imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", cleaned_source, flags=re.MULTILINE)
+        if imp.startswith(("CnLaw.Semantics.", "CnLaw.Kernel."))
+    ]
+    while queue:
+        imp, hop = queue.pop(0)
+        if imp in seen_mods:
+            continue
+        seen_mods.add(imp)
+        imp_path = (root / Path(*imp.split("."))).with_suffix(".lean")
+        if not imp_path.is_file():
+            continue
+        imp_raw = imp_path.read_text(encoding="utf-8")
+        if "inductive " in imp_raw or hop < 1:
+            imp_clean = strip_lean_comments_preserving_strings(imp_raw)
+            if "inductive " in imp_clean:
+                imp_toks = _tokenize_stripped_lean(imp_clean)
+                imp_decls = _split_top_level_decls(imp_toks, imp_clean)
+                enum_ctors.update(_extract_inductive_constructors_from_decls(imp_decls))
+            if hop < 1:
+                for sub_imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", imp_clean, flags=re.MULTILINE):
+                    if sub_imp.startswith("CnLaw.Semantics.") and sub_imp not in seen_mods:
+                        queue.append((sub_imp, hop + 1))
+
+    # Local declarations override imported names.
+    enum_ctors.update(_extract_inductive_constructors_from_decls(local_decls))
+    return enum_ctors
+
+
+def _extract_list_element_type_from_sig(sig_toks: list[_Tok]) -> str | None:
+    """Find `<T>` in `List <T>` inside a declaration type signature."""
+    for i, tk in enumerate(sig_toks):
+        if tk.kind == "ident" and str(tk.val) in {"List", "_root_.List"}:
+            j = i + 1
+            while j < len(sig_toks) and sig_toks[j].kind == "sym" and sig_toks[j].val == "(":
+                j += 1
+            if j < len(sig_toks) and sig_toks[j].kind == "ident":
+                return str(sig_toks[j].val).rsplit(".", 1)[-1]
+    return None
+
+
+def _extract_expected_list_literal_len(body_toks: list[_Tok]) -> int | None:
+    """Count top-level elements of the last `[...]` list literal in a LegalModel body when it holds enum ctors."""
+    best: int | None = None
+    i = 0
+    n = len(body_toks)
+    while i < n:
+        if body_toks[i].kind == "sym" and body_toks[i].val == "[":
+            depth = 1
+            k = i + 1
+            items = 0
+            has_ctor = False
+            has_str = False
+            cur_has_tok = False
+            while k < n and depth > 0:
+                tk = body_toks[k]
+                if tk.kind == "sym" and tk.val in {"[", "(", "{", "⟨"}:
+                    depth += 1
+                    cur_has_tok = True
+                elif tk.kind == "sym" and tk.val in {"]", ")", "}", "⟩"}:
+                    depth -= 1
+                    if depth == 0 and cur_has_tok:
+                        items += 1
+                elif depth == 1 and tk.kind == "sym" and tk.val == ",":
+                    if cur_has_tok:
+                        items += 1
+                        cur_has_tok = False
+                elif depth == 1:
+                    cur_has_tok = True
+                    if tk.kind == "str":
+                        has_str = True
+                    elif tk.kind == "ident" and (str(tk.val).startswith(".") or "." in str(tk.val)):
+                        if str(tk.val) not in {".literal", ".relatedProvision", ".companionNorm", ".authoritativeInterpretation", ".historicalText"}:
+                            has_ctor = True
+                k += 1
+            if depth == 0 and has_ctor and not has_str and items >= 1:
+                best = items
+            i = k
+            continue
+        i += 1
+    return best
+
+
+def _extract_decode_rhs_tokens(body_toks: list[_Tok], start_idx: int) -> list[_Tok]:
+    """Extract tokens of a `decode` field expression until the next sibling field or enclosing delimiter."""
+    rhs: list[_Tok] = []
+    depth = 0
+    k = start_idx
+    n = len(body_toks)
+    while k < n:
+        tk = body_toks[k]
+        if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
+            depth += 1
+            rhs.append(tk)
+            k += 1
+            continue
+        if tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
+            if depth == 0:
+                break
+            depth -= 1
+            rhs.append(tk)
+            k += 1
+            continue
+        if depth == 0 and tk.kind == "sym" and tk.val == ",":
+            break
+        if (
+            depth == 0
+            and k > start_idx
+            and tk.kind == "ident"
+            and tk.line > body_toks[k - 1].line
+            and k + 1 < n
+            and body_toks[k + 1].val == ":="
+            and str(tk.val)
+            in {
+                "relation",
+                "actor",
+                "focus",
+                "prerequisites",
+                "exceptions",
+                "territorialScope",
+                "proceduralTiming",
+                "quantityConstraint",
+                "auditModelOmissions",
+                "joinPrintedLines",
+                "recordSeparators",
+                "introductionSuffix",
+                "paragraphRelations",
+                "wrongActors",
+                "wrongStatements",
+            }
+        ):
+            break
+        rhs.append(tk)
+        k += 1
+    return rhs
+
+
+def _param_used_in_tokens(param_names: set[str], toks: list[_Tok]) -> bool:
+    """Return True if any parameter name in `param_names` is genuinely referenced (ignoring `let _ := param`)."""
+    n = len(toks)
+    for i, tk in enumerate(toks):
+        if tk.kind != "ident":
+            continue
+        val = str(tk.val)
+        stem = val.split(".", 1)[0]
+        if stem not in param_names:
+            continue
+        # Ignore dummy discard pattern `let _ := <param>`
+        if (
+            i >= 3
+            and toks[i - 3].kind == "ident"
+            and toks[i - 3].val == "let"
+            and toks[i - 2].kind == "ident"
+            and toks[i - 2].val == "_"
+            and toks[i - 1].val == ":="
+            and val == stem
+        ):
+            continue
+        return True
+    return False
+
+
+def _detect_constant_projection_decode(
+    body_toks: list[_Tok],
+    decl_name: str,
+) -> dict[str, Any] | None:
+    """Detect input-ignoring / constant `decode` definitions inside a `@[norm_projection]` declaration."""
+    n = len(body_toks)
+    for i, tk in enumerate(body_toks):
+        if tk.kind != "ident" or tk.val != "decode":
+            continue
+        # Case 1: `decode := <expr>`
+        if i + 1 < n and body_toks[i + 1].val == ":=":
+            rhs = _extract_decode_rhs_tokens(body_toks, i + 2)
+            if not rhs:
+                continue
+            head = str(rhs[0].val) if rhs[0].kind == "ident" else ""
+            if head in {"Function.const", "const"}:
+                return {
+                    "code": "constant_projection_decode",
+                    "line": tk.line,
+                    "declaration": decl_name,
+                    "message": (
+                        f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` uses constant `{head}` "
+                        "and ignores its input parameter. Inspect the input text/record via `mapping.decode`, "
+                        "`decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate on the parameter."
+                    ),
+                }
+            if head in {"fun", "λ"}:
+                arrow_idx: int | None = None
+                arrow_len = 1
+                for idx in range(1, len(rhs)):
+                    if rhs[idx].val in {"=>", "↦"}:
+                        arrow_idx = idx
+                        arrow_len = 1
+                        break
+                    if (
+                        rhs[idx].val == "="
+                        and idx + 1 < len(rhs)
+                        and rhs[idx + 1].val == ">"
+                        and rhs[idx + 1].offset == rhs[idx].offset + 1
+                    ):
+                        arrow_idx = idx
+                        arrow_len = 2
+                        break
+                if arrow_idx is None:
+                    continue
+                binder_toks = rhs[1:arrow_idx]
+                lambda_body = rhs[arrow_idx + arrow_len :]
+                params: list[str] = []
+                p_depth = 0
+                in_type = False
+                for bt in binder_toks:
+                    if bt.kind == "sym" and bt.val in {"(", "{", "["}:
+                        p_depth += 1
+                        in_type = False
+                    elif bt.kind == "sym" and bt.val in {")", "}", "]"}:
+                        p_depth = max(0, p_depth - 1)
+                        in_type = False
+                    elif bt.kind == "sym" and bt.val == ":":
+                        in_type = True
+                    elif not in_type and bt.kind == "ident":
+                        params.append(str(bt.val))
+                named_params = {p for p in params if p != "_"}
+                if not named_params or not _param_used_in_tokens(named_params, lambda_body):
+                    return {
+                        "code": "constant_projection_decode",
+                        "line": tk.line,
+                        "declaration": decl_name,
+                        "message": (
+                            f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` lambda ignores its "
+                            "input parameter (tautological constant decoder). Inspect the input text/record via "
+                            "`mapping.decode`, `decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate."
+                        ),
+                    }
+            # Direct `decode := some <model>.expected` (without inspecting input)
+            if head == "some" and any(
+                t.kind == "ident" and str(t.val).endswith(".expected") for t in rhs[1:]
+            ):
+                return {
+                    "code": "constant_projection_decode",
+                    "line": tk.line,
+                    "declaration": decl_name,
+                    "message": (
+                        f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` returns `*.expected` directly "
+                        "without inspecting its input parameter."
+                    ),
+                }
+        # Case 2: `where`-block equation `decode _ := ...` or `decode x := ...` or `decode (x : String) := ...`
+        elif i + 2 < n:
+            assign_idx: int | None = None
+            binder_toks: list[_Tok] = []
+            for j in range(i + 1, min(n, i + 10)):
+                if body_toks[j].val == ":=":
+                    assign_idx = j
+                    break
+                if body_toks[j].line != tk.line:
+                    break
+                binder_toks.append(body_toks[j])
+            if assign_idx is not None and binder_toks:
+                params = []
+                in_type = False
+                for bt in binder_toks:
+                    if bt.kind == "sym" and bt.val in {"(", "{", "["}:
+                        in_type = False
+                    elif bt.kind == "sym" and bt.val in {")", "}", "]"}:
+                        in_type = False
+                    elif bt.kind == "sym" and bt.val == ":":
+                        in_type = True
+                    elif not in_type and bt.kind == "ident":
+                        params.append(str(bt.val))
+                if params:
+                    rhs = _extract_decode_rhs_tokens(body_toks, assign_idx + 1)
+                    named_params = {p for p in params if p != "_"}
+                    if not named_params or not _param_used_in_tokens(named_params, rhs):
+                        return {
+                            "code": "constant_projection_decode",
+                            "line": tk.line,
+                            "declaration": decl_name,
+                            "message": (
+                                f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` equation ignores its "
+                                "input parameter (tautological constant decoder). Inspect the input text/record via "
+                                "`mapping.decode`, `decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate."
+                            ),
+                        }
+    return None
 
 
 def _split_top_level_decls(tokens: list[_Tok], cleaned: str) -> list[dict[str, Any]]:
@@ -2776,6 +3304,16 @@ def diagnose_lean_file(
     tokens = _tokenize_stripped_lean(cleaned)
     decls = _split_top_level_decls(tokens, cleaned)
     families = _load_imported_edition_families(cleaned, root)
+    enum_ctors = _collect_inductive_constructors(cleaned, decls, root)
+    func_list_return_types: dict[str, str] = {}
+    for d in decls:
+        if d["kind"] in {"def", "abbrev"}:
+            sig_end = next((idx_t for idx_t, t in enumerate(d["tokens"]) if t.val in {":=", "where"}), len(d["tokens"]))
+            sig_toks = d["tokens"][:sig_end]
+            if not any(t.kind == "ident" and str(t.val) in {"LegalModel", "CnLaw.LegalModel"} for t in sig_toks):
+                elem_t = _extract_list_element_type_from_sig(sig_toks)
+                if elem_t:
+                    func_list_return_types[str(d["name"]).rsplit(".", 1)[-1]] = elem_t
 
     hygiene_errors: list[dict[str, Any]] = []
     for m in re.finditer(r"\b(sorry|admit|native_decide)\b", cleaned):
@@ -2814,10 +3352,13 @@ def diagnose_lean_file(
     known_sources: dict[str, _ExtractedSourceAnchor] = {}
     versioned_editions: dict[str, dict[str, _ExtractedSourceAnchor]] = {}
     direct_models: dict[str, _ExtractedSourceAnchor] = {}
+    model_elem_types: dict[str, str] = {}
+    model_literal_list_lens: dict[str, int] = {}
     mappings_by_model: dict[str, list[dict[str, Any]]] = {}
     projections_by_model: dict[str, list[dict[str, Any]]] = {}
     standalone_sources: list[_ExtractedSourceAnchor] = []
     structural_warnings: list[dict[str, Any]] = []
+    guard_errors: list[dict[str, Any]] = []
 
     # Pass 1: Extract Edition.Reference aliases, SourceTexts, Readings, Versioned models, and direct LegalModels
     for d in decls:
@@ -3086,6 +3627,30 @@ def diagnose_lean_file(
             )
             if is_direct_legal_model:
                 direct_models[dname] = primary_anchor
+                sig_end = next((idx_t for idx_t, t in enumerate(dtoks) if t.val in {":=", "where"}), len(dtoks))
+                sig_toks = dtoks[:sig_end]
+                m_body_toks = dtoks[sig_end + 1 :] if sig_end < len(dtoks) else []
+                inferred_elem = _extract_list_element_type_from_sig(sig_toks)
+                if inferred_elem is None:
+                    for btk in m_body_toks:
+                        if btk.kind == "ident":
+                            sval = str(btk.val)
+                            if "." in sval and not sval.startswith("."):
+                                parts_q = sval.split(".")
+                                if len(parts_q) >= 2:
+                                    cand_enum, cand_ctor = parts_q[-2], parts_q[-1]
+                                    if cand_enum in enum_ctors and cand_ctor in enum_ctors[cand_enum]:
+                                        inferred_elem = cand_enum
+                                        break
+                            short_b = sval.rsplit(".", 1)[-1]
+                            if short_b in func_list_return_types:
+                                inferred_elem = func_list_return_types[short_b]
+                                break
+                if inferred_elem is not None:
+                    model_elem_types[dname] = inferred_elem
+                lit_len = _extract_expected_list_literal_len(m_body_toks)
+                if lit_len is not None:
+                    model_literal_list_lens[dname] = lit_len
                 # Also extract inline entries if built via `LegalModel.ofEntries` / `LegalModel.ofAtoms`
                 for idx_t, tk in enumerate(dtoks):
                     if tk.kind == "ident" and str(tk.val).endswith(("ofEntries", "ofAtoms")):
@@ -3124,12 +3689,21 @@ def diagnose_lean_file(
 
         # Check `EnumerationMapping.single` / `mapSingle` / `mapSingleExplicit`
         single_mapping_terms: list[str] | None = None
+        uses_unsafe_map_single = False
         for idx_t, tk in enumerate(body_toks):
             if tk.kind == "ident" and (
-                str(tk.val).endswith(("EnumerationMapping.single", "mapSingle", "mapSingleExplicit"))
+                str(tk.val).endswith(("EnumerationMapping.single", "EnumerationMapping.singleExplicit", "mapSingle", "mapSingleExplicit"))
                 or str(tk.val) in {"mapSingle", "mapSingleExplicit"}
                 or (target_model is not None and str(tk.val) == ".single")
             ):
+                sval = str(tk.val)
+                is_explicit = sval.endswith(("mapSingleExplicit", "EnumerationMapping.singleExplicit"))
+                if not is_explicit:
+                    uses_unsafe_map_single = True
+                if target_model is None and "." in sval and not sval.startswith("."):
+                    stem_cand = sval.rsplit(".", 1)[0].rsplit(".", 1)[-1]
+                    if stem_cand not in {"EnumerationMapping", "LegalModel", "CnLaw"}:
+                        target_model = stem_cand
                 if target_model is None and idx_t + 2 < len(body_toks) and body_toks[idx_t + 1].kind == "ident" and body_toks[idx_t + 2].kind == "str":
                     target_model = str(body_toks[idx_t + 1].val).rsplit(".", 1)[-1]
                     single_mapping_terms = [str(body_toks[idx_t + 2].val)]
@@ -3139,6 +3713,55 @@ def diagnose_lean_file(
                     target_model = target_model or str(body_toks[idx_t + 1].val).rsplit(".", 1)[-1]
                     single_mapping_terms = [str(body_toks[idx_t + 2].val)]
                 break
+
+        # Rule S1: Reject `.mapSingle` / `EnumerationMapping.single` on enums with >= 2 constructors.
+        if uses_unsafe_map_single:
+            sig_toks_m = dtoks[: max(0, body_idx - 1)]
+            resolved_enum: str | None = model_elem_types.get(target_model) if target_model else None
+            if resolved_enum is None:
+                # Check explicit `TermMapping <Type>` / `EnumerationMapping <Type>` / `List <Type>` in signature
+                for idx_s, stk in enumerate(sig_toks_m):
+                    if stk.kind == "ident" and str(stk.val).endswith(("TermMapping", "EnumerationMapping")):
+                        if idx_s + 1 < len(sig_toks_m) and sig_toks_m[idx_s + 1].kind == "ident":
+                            cand_t = str(sig_toks_m[idx_s + 1].val).rsplit(".", 1)[-1]
+                            if cand_t in enum_ctors:
+                                resolved_enum = cand_t
+                                break
+                            if cand_t in model_elem_types:
+                                resolved_enum = model_elem_types[cand_t]
+                                break
+                if resolved_enum is None:
+                    resolved_enum = _extract_list_element_type_from_sig(sig_toks_m)
+            if resolved_enum is None:
+                for btk in body_toks:
+                    if btk.kind == "ident" and "." in str(btk.val) and not str(btk.val).startswith("."):
+                        parts_q = str(btk.val).split(".")
+                        if len(parts_q) >= 2 and parts_q[-2] in enum_ctors and parts_q[-1] in enum_ctors[parts_q[-2]]:
+                            resolved_enum = parts_q[-2]
+                            break
+            ctors_found = enum_ctors.get(resolved_enum) if resolved_enum else None
+            ctor_count: int | None = len(ctors_found) if ctors_found is not None else None
+            if ctor_count is None and target_model in model_literal_list_lens and model_literal_list_lens[target_model] >= 2:
+                ctor_count = model_literal_list_lens[target_model]
+            if ctor_count is not None and ctor_count >= 2:
+                sample_term = single_mapping_terms[0] if single_mapping_terms else "term"
+                sample_ctor = f".{ctors_found[0]}" if ctors_found else ".ctor"
+                guard_errors.append(
+                    {
+                        "code": "multi_ctor_map_single",
+                        "line": d["line"],
+                        "declaration": dname,
+                        "targetModel": target_model,
+                        "enumType": resolved_enum,
+                        "constructorCount": ctor_count,
+                        "message": (
+                            f"Line {d['line']} (`{dname}`): `.mapSingle` / `EnumerationMapping.single` targets "
+                            f"multi-constructor enum `{resolved_enum or '<multi-ctor>'}` ({ctor_count} constructors), "
+                            f"which is vulnerable to silent constructor-swap bugs. "
+                            f'Use .mapSingleExplicit "{sample_term}" [{sample_ctor}] instead of .mapSingle.'
+                        ),
+                    }
+                )
 
         # Check `EnumerationMapping.ofEntries` / `ofAtoms` / `mapEntries` / `mapAtoms`
         is_builder_multi_map = False
@@ -3256,6 +3879,11 @@ def diagnose_lean_file(
 
         # Detect `@[norm_projection]` (`EnumerationProjection <targetModel>`)
         if "norm_projection" in attrs:
+            # Rule S2: Reject constant / input-ignoring `decode` lambdas in `@[norm_projection]`.
+            const_decode_err = _detect_constant_projection_decode(body_toks, dname)
+            if const_decode_err is not None:
+                guard_errors.append(const_decode_err)
+
             proj_target: str | None = None
             for idx_t, tk in enumerate(dtoks):
                 if tk.val in {":=", "where"}:
@@ -3869,6 +4497,8 @@ def diagnose_lean_file(
                         best_len = len(utext)
             unmapped_with_paths.append({**span, "unitPath": best_path})
 
+        n_fidelity_risks = _scan_n_fidelity_risks(units, nat_records)
+
         article_diagnoses.append(
             {
                 "article": akey,
@@ -3887,12 +4517,14 @@ def diagnose_lean_file(
                 "otherModeledEditions": sorted(other_modeled_editions),
                 "mappingIssues": mapping_issues,
                 "projectionIssues": projection_issues,
+                "nFidelityRisks": n_fidelity_risks,
             }
         )
 
     elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
     has_errors = bool(
         hygiene_errors
+        or guard_errors
         or structural_warnings
         or any(
             ad["quotationIssues"]
@@ -3920,6 +4552,7 @@ def diagnose_lean_file(
         "elapsedMs": elapsed_ms,
         "cleanLexicalMapping": not has_errors,
         "hygieneErrors": hygiene_errors,
+        "guardErrors": guard_errors,
         "structuralWarnings": structural_warnings,
         "articles": article_diagnoses,
     }
@@ -3975,6 +4608,7 @@ def scaffold_lean_module(
 
     lines: list[str] = [
         "import CnLaw.Kernel.LegalModel.Attributes",
+        "import CnLaw.Kernel.LegalModel.Builders",
         "import CnLaw.Semantics.Shared.ActionVocabulary",
     ]
     if use_constitution_family:
@@ -4164,10 +4798,14 @@ def scaffold_lean_module(
                 lines.extend(
                     [
                         f"-- TODO [2. 规则与映射 ({r['item']}[{r['recordIndex']}])]: 编写实质可执行规则函数、直接 `@[legal_model] LegalModel`",
-                        f"--   与 `@[legal_model] EnumerationMapping`（覆盖本段全部实质字符），再启用如下对照投影：",
+                        f"--   与 `@[legal_model] EnumerationMapping`（覆盖本段全部实质字符；多构造子枚举严禁使用 `mapSingle`，",
+                        f"--   须优先使用 `mapSingleExplicit` / `mapEntries` / `mapAtoms`），再启用如下对照投影：",
+                        f"--   @[legal_model] def <TODO_MappingName> :=",
+                        f"--     <TODO_ModelName>.mapSingleExplicit {lean_str(r['what'] or r['quote'])} [.<TODO_Ctor>]",
                         f"--   @[norm_projection] def art{art_ident}_p{loc_tag.replace('.', '_')}_proj{r['recordIndex']} :",
                         f"--       CnLaw.LegalModel.EnumerationProjection <TODO_ModelName> :=",
                         f"--     {{ relation := .{rel}, actor := {lean_str(r['who'])}, prerequisites := {prereq_lit}{extra_str}",
+                        "--       -- 提示：确保 decode 真正检查输入文本（严禁 `fun _ => some ...`）；必要时补充 wrongActors / wrongStatements 负向回归",
                         "--       decode := <TODO_MappingName>.decode, auditModelOmissions := true }",
                         "",
                     ]
@@ -4271,6 +4909,8 @@ def _format_diagnose_human(report: dict[str, Any]) -> str:
         out.append(f"  {UNPINNED_PREVIEW_BANNER}")
     for h in report["hygieneErrors"]:
         out.append(f"  [HYGIENE ERROR] {h['message']}")
+    for ge in report.get("guardErrors", []):
+        out.append(f"  [GUARD ERROR: {ge['code']}] {ge['message']}")
     for sw in report["structuralWarnings"]:
         out.append(f"  [STRUCTURAL WARNING] {sw['message']}")
     for art in report["articles"]:
@@ -4292,6 +4932,8 @@ def _format_diagnose_human(report: dict[str, Any]) -> str:
             out.append(f"  [MAPPING ISSUE: {mi['kind']}] {mi['message']}")
         for pi in art["projectionIssues"]:
             out.append(f"  [PROJECTION ISSUE] {pi['message']}")
+        for rf in art.get("nFidelityRisks", []):
+            out.append(f"  [N-FIDELITY RISK: {rf['code']}] {rf['message']}")
         if art["unmappedSourceSpans"]:
             out.append(f"  [UNMAPPED MATERIAL SPANS ({len(art['unmappedSourceSpans'])})]")
             for sp in art["unmappedSourceSpans"]:

@@ -484,6 +484,13 @@ def run_preflight(
         )
 
     # 5. Semantics architecture conformance & NormVerify read-only checks (on committed base..HEAD)
+    norm_verify_trigger_paths = [
+        p
+        for p in all_paths
+        if (p.startswith("scripts/norm_verify_registrations/") and p.endswith(".json"))
+        or p == "scripts/norm_verify_registrations.json"
+        or (p.startswith("CnLaw/Generated/") and p.endswith("/NormVerify.lean"))
+    ]
     if committed_sem:
         rc_conf, _ = _run_subprocess([py, "scripts/check_semantics_conformance.py", "--base", base_sha], root)
         results.append(
@@ -493,9 +500,13 @@ def run_preflight(
                 "check_semantics_conformance.py passed" if rc_conf == 0 else f"Failed (exit {rc_conf})",
             )
         )
+    else:
+        results.append(CheckResult("semantics_conformance", "SKIP", "No committed CnLaw/Semantics/*.lean changes"))
+
+    if committed_sem or norm_verify_trigger_paths:
         nv_rc = 0
         for flags in (
-            ["--check"],
+            ["--check", "--base", base_sha],
             ["--required-base", base_sha],
             ["--require-complete-base", base_sha],
         ):
@@ -509,7 +520,13 @@ def run_preflight(
             )
         )
     else:
-        results.append(CheckResult("semantics_conformance", "SKIP", "No committed CnLaw/Semantics/*.lean changes"))
+        results.append(
+            CheckResult(
+                "norm_verify",
+                "SKIP",
+                "No committed CnLaw/Semantics/*.lean or NormVerify shard/leaf changes",
+            )
+        )
 
     # 6. Human readability & optional PR draft cold-reader linter
     rc_hr, _ = _run_subprocess([py, "-m", "unittest", "scripts.tests.test_human_readability"], root)
