@@ -643,9 +643,9 @@ theorem art17_usage_full_outcome_spec (c : Art17UsageCase) :
   proceedsUsedForDonationPurposeFen : Nat
   deriving DecidableEq, Repr
 
-/-- 第17条第4款双读法并列结果：
-- `disjunctiveConditions`：实务通说析取读法（不易储存、不易运输或超过实际需要任一成立即可变卖）；
-- `strictConjunctiveAnd`：严格按条文字面“和”字要求三项同时具备（研究对照）。
+/-- 第17条第4款双读法并列结果（两路均为依据条文本身构建的未核验 `unverified` 候选读法，不作“实务通说”定性，分歧定性交由法学复核队列处理）：
+- `disjunctiveConditions`：目的解释析取候选读法（不易储存、不易运输或超过实际需要任一成立即可变卖）；
+- `strictConjunctiveAnd`：严格按条文字面“和”字要求三项同时具备的合取候选读法。
 两路均强制要求所取得的全部收入（100% 精确分值）用于捐赠目的。 -/
 @[legal_model] structure Art17SaleDualOutcome where
   disjunctiveConditions : FactStatus
@@ -659,7 +659,7 @@ theorem art17_usage_full_outcome_spec (c : Art17UsageCase) :
     (art1ProtectedParties.reading.source.atPosition (.ordinary 17) "4"
       "对于不易储存、运输和超过实际需要的受赠财产，受赠人可以变卖，所取得的全部收入，应当用于捐赠目的。")
     "无论采析取或字面合取条件，变卖所得全部收入均须 100% 用于捐赠目的（`proceedsUsedForDonationPurposeFen = saleProceedsFen` 且未超支）。原文“不易储存、运输和超过实际需要”的“和”字存在析取与严格合取两种文本读法，本模型并列呈现。"
-    "变卖收入为 0 分时视为尚未取得可核对收入，仅将收入去向核对子条件 `proceedsOk` 置为未决（在否定优先合取下，若前置变卖条件已否定，两读法最终输出仍为否定）；待法学复核对“和”字定性为立法用语习惯或解释空白。"
+    "变卖收入为 0 分时视为尚未取得可核对收入，仅将收入去向核对子条件 `proceedsOk` 置为未决（在否定优先合取下，若前置变卖条件已否定，两读法最终输出仍为否定）；两读法依据仅为条文本身且均处于未核验状态，不预设任一读法为实务通说，分歧送交仓库法学复核队列（Project #1）由法学复核定性。"
     (fun c =>
       let proceedsOk :=
         if c.saleProceedsFen == 0 then .undetermined
@@ -684,7 +684,7 @@ private def art17SaleCommonDomain (c : Art17SaleCase) : Prop :=
       { kind := .statutoryText
         sourceTitle := "《公益事业捐赠法》第17条第4款“不易储存、运输和超过实际需要”的析取读法"
         effectiveDate := some 19990901
-        scopeNote := "目的解释候选读法（满足任一情形即可变卖），待法学复核。" }
+        scopeNote := "目的解释析取候选读法（满足任一情形即可变卖）；依据仅为条文本身，证据状态为未核验，不作实务通说定性，分歧交由法学复核队列（Project #1）裁断。" }
     status := .unverified
     applies := art17SaleCommonDomain
     holds := fun c => (art17SaleOfDonatedProperty.expected c).disjunctiveConditions = .established }
@@ -702,7 +702,7 @@ private def art17SaleCommonDomain (c : Art17SaleCase) : Prop :=
       { kind := .statutoryText
         sourceTitle := "《公益事业捐赠法》第17条第4款字面“和”字严格合取读法"
         effectiveDate := some 19990901
-        scopeNote := "严格字面读法（须同时具备不易储存、不易运输与超过实际需要），待法学复核。" }
+        scopeNote := "严格字面合取候选读法（须同时具备不易储存、不易运输与超过实际需要）；依据仅为条文本身，证据状态为未核验，分歧交由法学复核队列（Project #1）裁断。" }
     status := .unverified
     applies := art17SaleCommonDomain
     holds := fun c => (art17SaleOfDonatedProperty.expected c).strictConjunctiveAnd = .established }

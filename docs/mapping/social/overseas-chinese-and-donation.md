@@ -49,7 +49,7 @@
 | 7 | 公益性社会团体受赠财产及其增值均受“社会公共财产”保护；公益性非营利事业单位未列于本条字面主体（另受第 17 条第 3 款与第 29 条保护）。 | `art7_appreciation_protected_and_institution_literal_boundary`、`art7_full_outcome_spec` |
 | 8.1–3 | 突出贡献由人民政府或有关部门表彰；公开表彰须事先征求捐赠人意见，非公开表彰不附该前置程序。 | `art8_public_commendation_requires_prior_consultation`、`art8_full_outcome_spec` |
 | 9 | 捐赠人自由择定合格受赠人，捐赠财产须同时具备有权处分与合法财产两项要件。 | `art9_property_requires_disposal_and_legality`、`art9_full_outcome_spec` |
-| 17.1–4 | 基金会年度资助比例以精确整数交叉相乘校验（分母为 0 返回未决）；变卖所得须 100% 用于捐赠目的（变卖收入为 0 分时仅收入核对子条件未决，前置变卖条件全否时仍输出否定）；针对第 4 款“不易储存、运输和超过实际需要”的“和”字并列析取与字面合取双候选读法并证出分歧。 | `art17_foundation_ratio_exact_boundary`、`art17_usage_full_outcome_spec`、`art17_sale_disjunctive_vs_conjunctive_disagree`、`art17_sale_partial_proceeds_fails`、`art17_sale_zero_proceeds_negated_grounds`、`art17_sale_exact_disagreement_domain` |
+| 17.1–4 | 基金会年度资助比例以精确整数交叉相乘校验（分母为 0 返回未决）；变卖所得须 100% 用于捐赠目的（变卖收入为 0 分时仅收入核对子条件未决，前置变卖条件全否时仍输出否定）；针对第 4 款“不易储存、运输和超过实际需要”的“和”字，仅依据条文本身并列析取与字面合取两项未核验（`unverified`）候选读法并证出分歧，不预设任一读法为实务通说，留待法学复核定性。 | `art17_foundation_ratio_exact_boundary`、`art17_usage_full_outcome_spec`、`art17_sale_disjunctive_vs_conjunctive_disagree`、`art17_sale_partial_proceeds_fails`、`art17_sale_zero_proceeds_negated_grounds`、`art17_sale_exact_disagreement_domain` |
 | 18 | 订立捐赠协议后变更用途须同时满足“确需改变”与“征得捐赠人同意”，无协议时本条返回未决（仍受第 5 条约束）。 | `art18_change_requires_both_necessity_and_consent`、`art18_full_scope_spec` |
 | 23 | 公益性社会团体工作人员工资与办公费用须出自利息等收入且不超过精确整数比例标准上限（分母为 0 时仅比例核对子条件未决，其余要件否定时仍输出否定）。 | `art23_admin_cost_exact_cap_and_source`、`art23_full_scope_spec` |
 | 24、25 | 企业所得税优惠（公司和其他企业）与个人所得税优惠（自然人和个体工商户）互斥；第 2 条涵盖的非企业法人及非企业其他组织不落入两条字面主体清单。 | `art24_enterprise_tax_relief_iff`、`art25_individual_tax_relief_iff`、`art24_art25_disjoint_and_non_enterprise_boundary`、`art24_art25_undetermined_preserved` |
@@ -63,5 +63,5 @@
 ### 三、待法学复核的跨条与文义分歧线索
 
 1. **《归侨侨眷权益保护法》第 9 条第 1 款与第 26 条的受保护企业范围差异**：第 9 条第 1 款保护“安置归侨的农场、林场等企业”，而第 26 条责令退还与赔偿条款字面仅写“安置归侨的农场、林场”。模型已以未核验候选读法并列呈现两读法并在其他安置归侨企业上证出分歧，留待法学复核定性（待补解释空白或立法技术瑕疵）。
-2. **《公益事业捐赠法》第 17 条第 4 款“和”字与第 30 条第（四）项“并且”的逻辑连接词边界**：第 17 条第 4 款“不易储存、运输和超过实际需要”与第 30 条第（四）项“未经海关许可并且未补缴应缴税额”在严格字面合取与实务/海关体系析取下得出不同结论，均以未核验双候选读法如实证出分歧，不代为裁断。
+2. **《公益事业捐赠法》第 17 条第 4 款“和”字与第 30 条第（四）项“并且”的逻辑连接词边界**：第 17 条第 4 款“不易储存、运输和超过实际需要”与第 30 条第（四）项“未经海关许可并且未补缴应缴税额”在严格字面合取与目的解释/海关监管体系析取候选读法下得出不同结论。两对候选读法均仅以法定条文本身为依据、证据状态均为未核验（`unverified`），均不预设任一读法为实务通说，亦不代为裁断；相关分歧按仓库法学复核工作流登记并进入 [Project #1](https://github.com/orgs/lean-cn-law/projects/1) 法学复核队列，交由具备法学背景的维护者与法学专家结合实务与配套规定定性。
 3. **《公益事业捐赠法》第 2 条与第 24—25 条、第 11 条与第 26 条的主体范围对照**：非企业法人及其他组织捐赠的税优归属，以及境外向县级以上人民政府直接捐赠物资时的进口减免税衔接，在现行条文字面上形成明确边界，属配套税法与海关法规衔接问题，本专题如实标注不夸大为立法瑕疵。
