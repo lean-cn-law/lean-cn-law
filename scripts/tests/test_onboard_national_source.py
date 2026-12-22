@@ -1466,6 +1466,116 @@ class OnboardNationalSourceTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(base_reg_path.read_bytes()).hexdigest(), ext_base_sha)
             self.assertFalse(law_dir.exists())
 
+    def test_existing_manifest_without_shard_protects_local_edits_and_supports_exact_backfill(self) -> None:
+        """An existing corpus/national/<law_id>/source.json without a registration shard must NOT
+        overwrite pre-existing local edits without --force, while allowing pure registration backfill
+        when on-disk bytes match both source.json and the input."""
+        art1 = "# 第一条\n\n为了规范测试行为，制定本法。\n".encode("utf-8")
+        art2 = (
+            "# 第二条\n\n适用范围包括：\n"
+            "（一）第一项情形；\n"
+            "（二）第二项情形。\n"
+        ).encode("utf-8")
+        dec_body = "一、决定第一段内容。\n\n二、决定第二段内容。\n".encode("utf-8")
+        dec_raw = (
+            '---\ntitle: "关于测试事项的决定"\nin_force: "2024-05-01"\nstatus: "现行有效"\n---\n'.encode("utf-8")
+            + dec_body
+        )
+
+        # Case 1: Unnumbered single_md decision (mirrors #3080 cn_02_008 reproduction)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            _, dec_id = _make_synthetic_repo(
+                tmp_root,
+                numbered_articles={"第001条.md": art1, "第002条.md": art2},
+                decision_body=dec_body,
+            )
+            orig_input = Path(tmp) / "orig_decision.md"
+            orig_input.write_bytes(dec_raw)
+
+            # Seed existing corpus/national/<dec_id>/{source.json,<dec_id>.md}, then remove the shard
+            # so the statute has a manifest on disk but is NOT yet registered in base or shard.
+            seed = ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(seed["status"], "onboarded")
+            shard_path = tmp_root / f"scripts/norm_verify_registrations/{dec_id}.json"
+            shard_path.unlink()
+
+            law_dir = tmp_root / f"corpus/national/{dec_id}"
+            body_path = law_dir / f"{dec_id}.md"
+            manifest_path = law_dir / "source.json"
+            clean_body_bytes = body_path.read_bytes()
+            clean_manifest_bytes = manifest_path.read_bytes()
+
+            # 1a. Negative control: append a local edit line to on-disk body, keep old source.json,
+            # run normal onboard WITHOUT --force using the clean original input -> MUST REFUSE & write nothing!
+            edited_body_bytes = clean_body_bytes + "本地尚未提交的修订备注。\n".encode("utf-8")
+            body_path.write_bytes(edited_body_bytes)
+            with self.assertRaisesRegex(ValueError, "Refusing to overwrite locally modified corpus file"):
+                ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(body_path.read_bytes(), edited_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertFalse(shard_path.exists())
+
+            # 1b. Negative control: restore clean body, but pass a different edition without --force -> MUST REFUSE!
+            body_path.write_bytes(clean_body_bytes)
+            with self.assertRaisesRegex(ValueError, "Refusing to replace existing corpus/national"):
+                ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2025-01-01")
+            self.assertEqual(body_path.read_bytes(), clean_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertFalse(shard_path.exists())
+
+            # 1c. Positive control: on-disk body matches source.json AND input matches -> backfill registration ONLY!
+            written_targets: list[Path] = []
+            real_commit_write = ons._commit_tracked_write
+
+            def spy_commit_write(target: Path, data: bytes, **kwargs: object) -> None:
+                written_targets.append(target.resolve())
+                real_commit_write(target, data, **kwargs)  # type: ignore[arg-type]
+
+            with mock.patch.object(ons, "_commit_tracked_write", side_effect=spy_commit_write):
+                res = ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(res["status"], "registered_existing")
+            self.assertEqual(written_targets, [shard_path.resolve()])
+            self.assertEqual(body_path.read_bytes(), clean_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertTrue(shard_path.is_file())
+            self.assertEqual(ons.verify_corpus_national_tree(tmp_root), 1)
+
+        # Case 2: Numbered per_article_dir statute with local edit on one article file
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            law_id, _ = _make_synthetic_repo(
+                tmp_root,
+                numbered_articles={"第001条.md": art1, "第002条.md": art2},
+            )
+            input_dir = Path(tmp) / "input"
+            input_dir.mkdir()
+            (input_dir / "第001条.md").write_bytes(art1)
+            (input_dir / "第002条.md").write_bytes(art2)
+
+            seed = ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(seed["status"], "onboarded")
+            shard_path = tmp_root / f"scripts/norm_verify_registrations/{law_id}.json"
+            shard_path.unlink()
+
+            art1_path = tmp_root / f"corpus/national/{law_id}/articles/第001条.md"
+            manifest_path = tmp_root / f"corpus/national/{law_id}/source.json"
+            clean_manifest = manifest_path.read_bytes()
+            edited_art1 = art1 + "本地编辑行。\n".encode("utf-8")
+            art1_path.write_bytes(edited_art1)
+
+            with self.assertRaisesRegex(ValueError, "Refusing to overwrite locally modified corpus file"):
+                ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(art1_path.read_bytes(), edited_art1)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest)
+            self.assertFalse(shard_path.exists())
+
+            # Restore clean art1 -> backfill succeeds without rewriting corpus files
+            art1_path.write_bytes(art1)
+            res_ok = ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(res_ok["status"], "registered_existing")
+            self.assertTrue(shard_path.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
