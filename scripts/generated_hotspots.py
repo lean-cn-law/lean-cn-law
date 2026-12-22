@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Two-class generated-content isolation for lean-cn-law topic PRs.
+
+Distinguishes:
+  - Class A (pure auto-generated global files): must remain untouched on ordinary
+    topic PRs unless the PR modifies the corresponding generator script itself.
+  - Class B (mixed human-prose + auto-sync marker-block files): manual prose edits
+    OUTSIDE paired auto-sync marker blocks are allowed, while any edit INSIDE a
+    marker block (without modifying its generator script) or any missing,
+    duplicated, or reversed marker fails closed.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from pathlib import Path
+
+from topic_base import TopicBaseError, read_base_file
+
+# Class A: pure auto-generated global files refreshed by post-merge workflows.
+CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
+    {
+        "CnLaw.lean",
+        "CnLaw/AxiomAudit.lean",
+        "results/unified_defects_ledger.json",
+        "site/assets/defects_ledger.json",
+        "site/assets/contributors.json",
+        "site/docs/dashboard.html",
+        "site/en/docs/dashboard.html",
+        "site/defects/index.html",
+        "site/en/defects/index.html",
+        "site/research/phase-3.html",
+        "site/en/research/phase-3.html",
+        "site/theorem-map/index.html",
+        "site/en/theorem-map/index.html",
+        "site/assets/theorem-map/progress-data.js",
+        "site/assets/theorem-map/explain-data.js",
+        "reports/norm_verify_article_conclusions.json",
+        "CnLaw/Generated/NormVerify.lean",
+    }
+)
+
+# Generator scripts permitted to regenerate their owned Class A targets in the same PR.
+CLASS_A_GENERATOR_SCRIPTS: dict[str, frozenset[str]] = {
+    "CnLaw.lean": frozenset({"scripts/sync_registry.py"}),
+    "CnLaw/AxiomAudit.lean": frozenset({"scripts/sync_registry.py"}),
+    "results/unified_defects_ledger.json": frozenset({"scripts/build_defect_ledger.py"}),
+    "site/assets/defects_ledger.json": frozenset({"scripts/build_defect_ledger.py", "scripts/build_site.py"}),
+    "site/assets/contributors.json": frozenset({"scripts/sync_contributors.py"}),
+    "site/docs/dashboard.html": frozenset({"scripts/build_site.py"}),
+    "site/en/docs/dashboard.html": frozenset({"scripts/build_site.py"}),
+    "site/defects/index.html": frozenset({"scripts/build_site.py", "scripts/build_defect_ledger.py"}),
+    "site/en/defects/index.html": frozenset({"scripts/build_site.py", "scripts/build_defect_ledger.py"}),
+    "site/research/phase-3.html": frozenset({"scripts/build_site.py"}),
+    "site/en/research/phase-3.html": frozenset({"scripts/build_site.py"}),
+    "site/theorem-map/index.html": frozenset(
+        {"scripts/build_site.py", "scripts/theorem_map_build.py", "scripts/build_theorem_map.py"}
+    ),
+    "site/en/theorem-map/index.html": frozenset(
+        {"scripts/build_site.py", "scripts/theorem_map_build.py", "scripts/build_theorem_map.py"}
+    ),
+    "site/assets/theorem-map/progress-data.js": frozenset(
+        {"scripts/theorem_map_build.py", "scripts/build_theorem_map.py", "scripts/build_site.py"}
+    ),
+    "site/assets/theorem-map/explain-data.js": frozenset(
+        {"scripts/theorem_map_build.py", "scripts/build_theorem_map.py", "scripts/build_site.py"}
+    ),
+    "reports/norm_verify_article_conclusions.json": frozenset({"scripts/build_norm_verify.py"}),
+    "CnLaw/Generated/NormVerify.lean": frozenset({"scripts/build_norm_verify.py"}),
+}
+
+# Paired auto-sync markers synced with scripts/sync_registry.py & scripts/sync_contributors.py.
+MARKER_STATUS_SUMMARY: tuple[str, str] = ("<!-- status-summary:start -->", "<!-- status-summary:end -->")
+MARKER_STATUS: tuple[str, str] = ("<!-- status:start -->", "<!-- status:end -->")
+MARKER_PORTAL_PROGRESS: tuple[str, str] = ("<!-- portal-progress:start -->", "<!-- portal-progress:end -->")
+MARKER_MAPPING_SHARDS: tuple[str, str] = ("<!-- mapping-shards:start -->", "<!-- mapping-shards:end -->")
+MARKER_CONTRIBUTORS: tuple[str, str] = ("<!-- contributors:start -->", "<!-- contributors:end -->")
+
+# Class B: mixed human-prose + auto-sync marker-block files.
+CLASS_B_MARKER_HOTSPOTS: dict[str, tuple[tuple[str, str], ...]] = {
+    "README.md": (MARKER_STATUS_SUMMARY, MARKER_CONTRIBUTORS),
+    "README_EN.md": (MARKER_STATUS_SUMMARY, MARKER_CONTRIBUTORS),
+    "docs/STATUS.md": (MARKER_STATUS,),
+    "docs/en/STATUS.md": (MARKER_STATUS,),
+    "docs/legal-mapping.md": (MARKER_MAPPING_SHARDS,),
+    "docs/en/legal-mapping.md": (MARKER_MAPPING_SHARDS,),
+    "site/index.html": (MARKER_PORTAL_PROGRESS,),
+    "site/en/index.html": (MARKER_PORTAL_PROGRESS,),
+}
+
+CLASS_B_MIXED_HOTSPOTS: frozenset[str] = frozenset(CLASS_B_MARKER_HOTSPOTS)
+
+CLASS_B_MARKER_GENERATORS: dict[tuple[str, str], frozenset[str]] = {
+    MARKER_STATUS_SUMMARY: frozenset({"scripts/sync_registry.py"}),
+    MARKER_STATUS: frozenset({"scripts/sync_registry.py"}),
+    MARKER_PORTAL_PROGRESS: frozenset({"scripts/sync_registry.py", "scripts/build_site.py"}),
+    MARKER_MAPPING_SHARDS: frozenset({"scripts/sync_registry.py"}),
+    MARKER_CONTRIBUTORS: frozenset({"scripts/sync_contributors.py"}),
+}
+
+# Backward-compatible union of all Class A and Class B hotspot paths.
+FORBIDDEN_TOPIC_HOTSPOTS: frozenset[str] = CLASS_A_GENERATED_HOTSPOTS | CLASS_B_MIXED_HOTSPOTS
+
+
+def extract_marker_block(text: str, start_marker: str, end_marker: str, label: str) -> str:
+    """Extract content strictly inside a single well-formed marker pair, failing closed on corruption."""
+    start_count = text.count(start_marker)
+    end_count = text.count(end_marker)
+    if start_count == 0 or end_count == 0:
+        raise ValueError(
+            f"{label}: missing required auto-sync marker pair {start_marker} .. {end_marker} "
+            f"(found start={start_count}, end={end_count})"
+        )
+    if start_count > 1 or end_count > 1:
+        raise ValueError(
+            f"{label}: duplicated auto-sync marker pair {start_marker} .. {end_marker} "
+            f"(found start={start_count}, end={end_count})"
+        )
+    start_idx = text.index(start_marker)
+    end_idx = text.index(end_marker)
+    if end_idx < start_idx:
+        raise ValueError(
+            f"{label}: reversed/corrupted auto-sync marker pair {start_marker} .. {end_marker}"
+        )
+    return text[start_idx + len(start_marker) : end_idx]
+
+
+def _normalize_rel(path: str) -> str:
+    return path.strip().replace("\\", "/")
+
+
+def check_generated_hotspot_isolation(
+    root: Path,
+    base_sha: str | None,
+    changed_paths: Sequence[str],
+) -> list[str]:
+    """Validate two-class generated hotspot isolation for topic PRs.
+
+    Returns a list of error messages (empty when clean).
+    """
+    normalized = sorted({_normalize_rel(p) for p in changed_paths if _normalize_rel(p)})
+    changed_set = set(normalized)
+    restore_ref = base_sha if base_sha else "origin/main"
+    errors: list[str] = []
+
+    # 1. Class A: pure auto-generated global files.
+    disallowed_class_a: list[str] = []
+    for rel in normalized:
+        if rel not in CLASS_A_GENERATED_HOTSPOTS:
+            continue
+        allowed_generators = CLASS_A_GENERATOR_SCRIPTS.get(rel, frozenset())
+        if changed_set & allowed_generators:
+            continue
+        disallowed_class_a.append(rel)
+
+    if disallowed_class_a:
+        restore_cmd = f"git checkout {restore_ref} -- {' '.join(disallowed_class_a)}"
+        errors.append(
+            "Topic PR touched Class A pure auto-generated global hotspot file(s) without modifying their "
+            f"generator script (restore to base and let post-merge sync-status.yml refresh): {disallowed_class_a}. "
+            f"Restore command: `{restore_cmd}`"
+        )
+
+    # 2. Class B: mixed human-prose + auto-sync marker-block files.
+    for rel in normalized:
+        marker_pairs = CLASS_B_MARKER_HOTSPOTS.get(rel)
+        if not marker_pairs:
+            continue
+        target = root / rel
+        if not target.is_file():
+            errors.append(
+                f"{rel}: Class B mixed hotspot file is missing/deleted on disk; "
+                f"restore with `git checkout {restore_ref} -- {rel}`"
+            )
+            continue
+
+        current_text = target.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+
+        # Validate every expected marker pair on the working-tree version first (fail closed).
+        current_blocks: dict[tuple[str, str], str] = {}
+        marker_corrupted = False
+        for start_marker, end_marker in marker_pairs:
+            try:
+                current_blocks[(start_marker, end_marker)] = extract_marker_block(
+                    current_text, start_marker, end_marker, rel
+                )
+            except ValueError as exc:
+                marker_corrupted = True
+                errors.append(
+                    f"{exc} (Class B hotspot marker integrity check failed; "
+                    f"restore with `git checkout {restore_ref} -- {rel}`)"
+                )
+        if marker_corrupted:
+            continue
+
+        # Determine which marker blocks still require comparison against base_sha.
+        unchecked_pairs = [
+            pair
+            for pair in marker_pairs
+            if not (changed_set & CLASS_B_MARKER_GENERATORS.get(pair, frozenset()))
+        ]
+        if not unchecked_pairs:
+            continue
+
+        if not base_sha:
+            errors.append(
+                f"{rel}: Class B mixed hotspot file was modified without a base SHA to verify "
+                f"auto-sync marker-block isolation; restore with `git checkout {restore_ref} -- {rel}`"
+            )
+            continue
+
+        try:
+            base_text = read_base_file(root, base_sha, rel)
+        except TopicBaseError as exc:
+            errors.append(
+                f"{rel}: cannot verify Class B auto-sync marker block against base {base_sha} ({exc}); "
+                f"restore with `git checkout {restore_ref} -- {rel}`"
+            )
+            continue
+
+        if base_text is None:
+            errors.append(
+                f"{rel}: Class B mixed hotspot file not found at base {base_sha}; "
+                "cannot verify marker-block isolation"
+            )
+            continue
+
+        base_norm = base_text.replace("\r\n", "\n")
+        for start_marker, end_marker in unchecked_pairs:
+            try:
+                base_block = extract_marker_block(
+                    base_norm, start_marker, end_marker, f"{base_sha}:{rel}"
+                )
+            except ValueError as exc:
+                errors.append(f"{exc} (base Class B marker block unreadable)")
+                continue
+
+            if current_blocks[(start_marker, end_marker)] != base_block:
+                errors.append(
+                    f"{rel}: Class B mixed hotspot altered content INSIDE auto-sync marker block "
+                    f"{start_marker} .. {end_marker} (manual prose edits outside marker blocks are allowed, "
+                    "but marker-block content must stay identical to base unless its generator script is changed). "
+                    f"Restore command: `git checkout {restore_ref} -- {rel}`"
+                )
+
+    return errors
