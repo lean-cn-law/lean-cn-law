@@ -484,4 +484,66 @@ theorem art83_branches_exclusive (s a d f c : FactStatus)
   simp only [art83RegulatorMisconductLiability, fs_and_established] at h
   simp [art83RegulatorMisconductLiability, h.2, fs_and_negated, fs_not_negated]
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art70_intentional_delay_tristate_iff (e d : FactStatus) :
+    (art70IntentionalDelayPenalty.expected e d = .established ↔
+      e = .established ∧ d = .established) ∧
+    (art70IntentionalDelayPenalty.expected e d = .negated ↔
+      e = .negated ∨ d = .negated) := by
+  simp [art70IntentionalDelayPenalty, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art71_mail_tampering_tristate_iff (a b c d e cr : FactStatus) :
+    (art71MailTamperingLiability.expected a b c d e cr = .established ↔
+      (a = .established ∨ b = .established ∨ c = .established ∨
+       d = .established ∨ e = .established) ∧ cr = .negated) ∧
+    (art71MailTamperingLiability.expected a b c d e cr = .negated ↔
+      (a = .negated ∧ b = .negated ∧ c = .negated ∧
+       d = .negated ∧ e = .negated) ∨ cr = .established) := by
+  simp [art71MailTamperingLiability, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art74_routes_to_price_law_negated_iff (e d o : FactStatus) :
+    art74PriceViolationRouting.expected e d o = .negated ↔
+      e = .negated ∨ (d = .negated ∧ o = .negated) := by
+  simp [art74PriceViolationRouting, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art75_user_and_civil_liability_tristate_iff (u cr b h intl : FactStatus) :
+    ((art75UserAndCivilLiability.expected u cr b h intl).1 = .established ↔
+      u = .established ∧ cr = .negated) ∧
+    ((art75UserAndCivilLiability.expected u cr b h intl).1 = .negated ↔
+      u = .negated ∨ cr = .established) ∧
+    ((art75UserAndCivilLiability.expected u cr b h intl).2.1 = .established ↔
+      b = .established ∧ h = .established) ∧
+    ((art75UserAndCivilLiability.expected u cr b h intl).2.1 = .negated ↔
+      b = .negated ∨ h = .negated) ∧
+    (art75UserAndCivilLiability.expected u cr b h intl).2.2 = intl := by
+  simp [art75UserAndCivilLiability, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art82_criminal_negated_iff (v c : FactStatus) :
+    art82CriminalReservation.expected v c = .negated ↔
+      v = .negated ∨ c = .negated := by
+  simp [art82CriminalReservation, FactStatus.and_eq_negated_iff]
+
+theorem art83_regulator_misconduct_tristate_iff (s a d f c : FactStatus) :
+    ((art83RegulatorMisconductLiability.expected s a d f c).1 = .established ↔
+      s = .established ∧ (a = .established ∨ d = .established ∨ f = .established) ∧
+      c = .established) ∧
+    ((art83RegulatorMisconductLiability.expected s a d f c).1 = .negated ↔
+      s = .negated ∨ (a = .negated ∧ d = .negated ∧ f = .negated) ∨ c = .negated) ∧
+    ((art83RegulatorMisconductLiability.expected s a d f c).2 = .established ↔
+      s = .established ∧ (a = .established ∨ d = .established ∨ f = .established) ∧
+      c = .negated) ∧
+    ((art83RegulatorMisconductLiability.expected s a d f c).2 = .negated ↔
+      s = .negated ∨ (a = .negated ∧ d = .negated ∧ f = .negated) ∨ c = .established) := by
+  simp [art83RegulatorMisconductLiability, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff, and_assoc, or_assoc]
+
 end CnLaw.Semantics.Economic.PostalLaw.LegalLiability

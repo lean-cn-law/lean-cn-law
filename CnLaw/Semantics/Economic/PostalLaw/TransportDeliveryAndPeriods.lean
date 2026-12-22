@@ -702,4 +702,164 @@ theorem art44_voucher_usable_tri_state_iff (d c f i cut : FactStatus) :
       d = .established ∨ c = .established ∨ (f = .established ∧ i = .established) ∨ cut = .established) := by
   cases d <;> cases c <;> cases f <;> cases i <;> cases cut <;> decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem priorityTransport_tristate_iff (u p l a : FactStatus) :
+    ((priorityTransportAndAccess.expected u p l a).1 = .established ↔
+      u = .established ∧ p = .established) ∧
+    ((priorityTransportAndAccess.expected u p l a).1 = .negated ↔
+      u = .established ∧ p = .negated) ∧
+    ((priorityTransportAndAccess.expected u p l a).2 = .established ↔
+      u = .established ∧ l = .established ∧ a = .established) ∧
+    ((priorityTransportAndAccess.expected u p l a).2 = .negated ↔
+      u = .established ∧ (l = .negated ∨ a = .negated)) := by
+  cases u <;>
+    simp [priorityTransportAndAccess, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem markedVehicle_tristate_iff (x : MarkedVehicleInput) :
+    ((markedVehicleRule.expected x).1 = .negated ↔
+      x.hasPostalMark = .negated ∨
+      x.carryingMail = .negated ∨
+      x.genuinelyNecessary = .negated ∨
+      x.trafficPoliceConsent = .negated ∨
+      x.safetyEnsured = .negated) ∧
+    ((markedVehicleRule.expected x).2 = .established ↔
+      x.hasPostalMark = .established ∧
+      (x.nonMailCommercialUse = .established ∨ x.leasedOrPermittedToOthers = .established)) ∧
+    ((markedVehicleRule.expected x).2 = .negated ↔
+      x.hasPostalMark = .negated ∨
+      (x.nonMailCommercialUse = .negated ∧ x.leasedOrPermittedToOthers = .negated)) := by
+  simp [markedVehicleRule, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem maritime_mail_exempt_negated_iff (m s : FactStatus) :
+    maritimeGeneralAverageExemption.expected m s = .negated ↔
+      m = .negated ∨ s = .negated := by
+  simp [maritimeGeneralAverageExemption, FactStatus.and_eq_negated_iff]
+
+theorem customsSupervision_negated_iff (cb b c i : FactStatus) :
+    customsInternationalSupervision.expected cb b c i = .negated ↔
+      cb = .negated ∨ (b = .negated ∧ c = .negated ∧ i = .negated) := by
+  simp [customsInternationalSupervision, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff]
+
+theorem quarantine_negated_iff (cb q : FactStatus) :
+    entryExitMailQuarantine.expected cb q = .negated ↔
+      cb = .established ∧ q = .negated := by
+  cases cb <;> cases q <;> decide
+
+theorem deliveryFacilitation_tristate_iff (m : Option DeliveryMode) (f c n : FactStatus) :
+    (deliveryFacilitationCheck.expected m f c n = .established ↔
+      m.isSome = true ∧ f = .established ∧ (c = .negated ∨ n = .established)) ∧
+    (deliveryFacilitationCheck.expected m f c n = .negated ↔
+      m.isSome = true ∧ (f = .negated ∨ (c = .established ∧ n = .negated))) := by
+  cases m <;>
+    simp [deliveryFacilitationCheck, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art35_breach_negated_iff (o c d l b : FactStatus) :
+    ((mailSecrecyAndDataProtection.expected o c d l b).1 = .negated ↔
+      o = .negated ∧ c = .negated ∧ d = .negated) ∧
+    ((mailSecrecyAndDataProtection.expected o c d l b).2 = .negated ↔
+      l = .negated ∨ b = .established) := by
+  simp [mailSecrecyAndDataProtection, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art36_coop_tristate_iff (x : LawfulInspectionCoopInput) :
+    ((lawfulInspectionCooperation.expected x).1 = .established ↔
+      x.nationalSecurityOrCrime = .established ∧
+      x.authorizedOrgan = .established ∧
+      x.lawfulProcedure = .established) ∧
+    ((lawfulInspectionCooperation.expected x).1 = .negated ↔
+      x.nationalSecurityOrCrime = .negated ∨
+      x.authorizedOrgan = .negated ∨
+      x.lawfulProcedure = .negated) ∧
+    ((lawfulInspectionCooperation.expected x).2 = .established ↔
+      x.nationalSecurityOrCrime = .established ∧
+      x.authorizedOrgan = .established ∧
+      x.lawfulProcedure = .established ∧
+      x.enterpriseCooperated = .established ∧
+      x.keptConfidential = .established) ∧
+    ((lawfulInspectionCooperation.expected x).2 = .negated ↔
+      x.nationalSecurityOrCrime = .established ∧
+      x.authorizedOrgan = .established ∧
+      x.lawfulProcedure = .established ∧
+      (x.enterpriseCooperated = .negated ∨ x.keptConfidential = .negated)) := by
+  have h1 : FactStatus.all [x.nationalSecurityOrCrime, x.authorizedOrgan, x.lawfulProcedure] =
+      .established ↔
+      x.nationalSecurityOrCrime = .established ∧
+      x.authorizedOrgan = .established ∧
+      x.lawfulProcedure = .established := by
+    simp [FactStatus.all, FactStatus.and_eq_established_iff]
+  refine ⟨h1, ?_, ?_, ?_⟩
+  · simp [lawfulInspectionCooperation, FactStatus.all, FactStatus.and_eq_negated_iff]
+  · simp only [lawfulInspectionCooperation]
+    split
+    · rename_i hv
+      rw [h1] at hv
+      simp [hv, FactStatus.and_eq_established_iff]
+    · rename_i hv
+      rw [h1] at hv
+      simp only [reduceCtorEq, false_iff, not_and]
+      intro hns ho hl
+      exact absurd ⟨hns, ho, hl⟩ hv
+  · simp only [lawfulInspectionCooperation]
+    split
+    · rename_i hv
+      rw [h1] at hv
+      simp [hv, FactStatus.and_eq_negated_iff]
+    · rename_i hv
+      rw [h1] at hv
+      simp only [reduceCtorEq, false_iff, not_and]
+      intro hns ho hl
+      exact absurd ⟨hns, ho, hl⟩ hv
+
+theorem tariffRegime_tristate_iff (c j a d : FactStatus) :
+    ((postalTariffRegime.expected c j a d).1 = .established ↔
+      c = .established ∧ j = .established) ∧
+    ((postalTariffRegime.expected c j a d).1 = .negated ↔
+      c = .negated ∨ j = .negated) ∧
+    ((postalTariffRegime.expected c j a d).2 = .established ↔
+      c = .negated ∧ a = .established) ∧
+    ((postalTariffRegime.expected c j a d).2 = .negated ↔
+      c = .established ∨ a = .negated) := by
+  simp [postalTariffRegime, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art40_hearing_and_costData_tristate_iff (e u o a c : FactStatus) :
+    ((tariffHearingAndCostData.expected e u o a c).1 = .established ↔
+      e = .established ∧ u = .established ∧ o = .established) ∧
+    ((tariffHearingAndCostData.expected e u o a c).1 = .negated ↔
+      e = .negated ∨ u = .negated ∨ o = .negated) ∧
+    ((tariffHearingAndCostData.expected e u o a c).2 = .negated ↔
+      a = .negated ∨ c = .negated) := by
+  simp [tariffHearingAndCostData, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art41_prohibitions_negated_iff (f r i : FactStatus) :
+    ((postageVoucherProhibition.expected f r i).1 = .negated ↔
+      f = .negated ∧ r = .negated) ∧
+    ((postageVoucherProhibition.expected f r i).2 = .negated ↔
+      i = .negated) := by
+  simp [postageVoucherProhibition, FactStatus.or_eq_negated_iff]
+
+theorem art42_stamp_issuance_tristate_iff (cat : StampCategory) (f p t d : FactStatus) :
+    (stampIssuanceCheck.expected cat f p t d = .established ↔
+      match cat with
+      | .definitive => f = .established
+      | .special => p = .established
+      | .commemorative => p = .established ∧ t = .established ∧ d = .established) ∧
+    (stampIssuanceCheck.expected cat f p t d = .negated ↔
+      match cat with
+      | .definitive => f = .negated
+      | .special => p = .negated
+      | .commemorative => p = .negated ∨ t = .negated ∨ d = .negated) := by
+  cases cat <;>
+    simp [stampIssuanceCheck, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.PostalLaw.TransportDeliveryAndPeriods

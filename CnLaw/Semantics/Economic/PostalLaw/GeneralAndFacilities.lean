@@ -504,4 +504,130 @@ theorem facility_interference_iff (m d i : FactStatus) :
       d = .established ∨ i = .established := by
   simp [facilityMaintenanceAndIntegrity, fs_or_established]
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem universalService_negated_iff (x : UniversalServiceInput) :
+    ((universalServiceRule.expected x).1 = .negated ↔
+      x.prescribedScope = .negated ∨
+      x.serviceStandard = .negated ∨
+      x.reasonableTariff = .negated ∨
+      x.continuousAllPrcUsers = .negated) ∧
+    ((universalServiceRule.expected x).2 = .negated ↔
+      x.isPostalEnterprise = .negated ∨
+      x.prescribedScope = .negated ∨
+      x.serviceStandard = .negated ∨
+      x.reasonableTariff = .negated ∨
+      x.continuousAllPrcUsers = .negated) := by
+  simp [universalServiceRule, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem correspondence_protection_negated_iff (x : CorrespondenceCheckInput) :
+    ((correspondenceProtection.expected x).1 = .negated ↔
+      (x.nationalSecurityNeed = .negated ∧ x.criminalInvestigationNeed = .negated) ∨
+      (x.byPublicSecurity = .negated ∧ x.byStateSecurity = .negated ∧
+       x.byProcuratorate = .negated) ∨
+      x.statutoryProcedure = .negated) ∧
+    ((correspondenceProtection.expected x).2 = .negated ↔
+      ((x.nationalSecurityNeed = .negated ∧ x.criminalInvestigationNeed = .negated) ∨
+       (x.byPublicSecurity = .negated ∧ x.byStateSecurity = .negated ∧
+        x.byProcuratorate = .negated) ∨
+       x.statutoryProcedure = .negated) ∧
+      x.otherStatutoryBasis = .negated) := by
+  simp [correspondenceProtection, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem regulatoryCompetence_tristate_iff (x : RegulatoryCompetenceInput) :
+    (regulatoryCompetence.expected x = .established ↔
+      (x.isNationalDept = .established ∧ x.nationalScope = .established) ∨
+      (x.isProvincialAgency = .established ∧ x.provincialScope = .established) ∨
+      (x.isSubProvincialAgency = .established ∧
+       x.subProvincialEstablishedByStateCouncilRule = .established ∧
+       x.subProvincialScope = .established)) ∧
+    (regulatoryCompetence.expected x = .negated ↔
+      (x.isNationalDept = .negated ∨ x.nationalScope = .negated) ∧
+      (x.isProvincialAgency = .negated ∨ x.provincialScope = .negated) ∧
+      (x.isSubProvincialAgency = .negated ∨
+       x.subProvincialEstablishedByStateCouncilRule = .negated ∨
+       x.subProvincialScope = .negated)) := by
+  simp [regulatoryCompetence, FactStatus.or_eq_established_iff, FactStatus.and_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem letterMonopoly_breach_negated_iff (l r p : FactStatus) :
+    letterMonopolyRule.expected l r p = .negated ↔
+      l = .negated ∨ r = .negated ∨ p = .established := by
+  simp [letterMonopolyRule, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem qualityAndSafety_negated_iff (e q s : FactStatus) :
+    qualityAndSafetyObligation.expected e q s = .negated ↔
+      e = .established ∧ (q = .negated ∨ s = .negated) := by
+  cases e <;>
+    simp [qualityAndSafetyObligation, FactStatus.and_eq_negated_iff]
+
+theorem fourOrganCoordination_negated_iff (x : SecurityCoordinationInput) :
+    fourOrganSecurityCoordination.expected x = .negated ↔
+      x.postalRegulatorCooperated = .negated ∨
+      x.publicSecurityCooperated = .negated ∨
+      x.stateSecurityCooperated = .negated ∨
+      x.customsCooperated = .negated ∨
+      x.mechanismEstablished = .negated := by
+  simp [fourOrganSecurityCoordination, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem facilityPlanning_tristate_iff (z : Option ConstructionZone) (p m b : FactStatus) :
+    (facilityPlanningCheck.expected z p m b = .established ↔
+      z.isSome = true ∧ p = .established ∧ m = .established ∧ b = .established) ∧
+    (facilityPlanningCheck.expected z p m b = .negated ↔
+      z.isSome = true ∧ (p = .negated ∨ m = .negated ∨ b = .negated)) := by
+  cases z <;>
+    simp [facilityPlanningCheck, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem publicVenueOutlet_tristate_iff (v : Option MandatoryOutletVenue)
+    (lg o s : FactStatus) :
+    (publicVenueOutletDuty.expected v lg o s = .established ↔
+      v.isSome = true ∧ lg = .established ∧ o = .established ∧ s = .established) ∧
+    (publicVenueOutletDuty.expected v lg o s = .negated ↔
+      v.isSome = true ∧ lg = .established ∧ (o = .negated ∨ s = .negated)) := by
+  cases v <;> cases lg <;>
+    simp [publicVenueOutletDuty, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem letterboxEnforcement_tristate_iff (x : LetterboxEnforcementInput) :
+    ((letterboxEnforcement.expected x).1 = .established ↔
+      x.isUrbanResidentialBuilding = .established ∧
+      x.installedToStandard = .established ∧
+      x.passedStandardAcceptance = .established) ∧
+    ((letterboxEnforcement.expected x).1 = .negated ↔
+      x.isUrbanResidentialBuilding = .established ∧
+      (x.installedToStandard = .negated ∨ x.passedStandardAcceptance = .negated)) ∧
+    ((letterboxEnforcement.expected x).2 = .negated ↔
+      x.isUrbanResidentialBuilding = .established ∧
+      (x.installedToStandard = .established ∨
+       x.rectificationOrdered = .negated ∨
+       x.deadlineExpiredUncured = .negated)) := by
+  cases h : x.isUrbanResidentialBuilding <;>
+    simp [letterboxEnforcement, h, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem processingFacility_negated_iff (p s c : FactStatus) :
+    processingFacilityDesignCheck.expected p s c = .negated ↔
+      p = .established ∧ (s = .negated ∨ c = .negated) := by
+  cases p <;>
+    simp [processingFacilityDesignCheck, FactStatus.and_eq_negated_iff]
+
+theorem expropriationGuard_tristate_iff (x : ExpropriationInput) :
+    ((expropriationGuard.expected x).1 = .established ↔
+      x.isProtectedPostalFacility = .established ∧ x.resettlementArranged = .established) ∧
+    ((expropriationGuard.expected x).1 = .negated ↔
+      x.isProtectedPostalFacility = .established ∧ x.resettlementArranged = .negated) ∧
+    ((expropriationGuard.expected x).2 = .established ↔
+      x.isProtectedPostalFacility = .established ∧
+      (x.resettlementCompleted = .established ∨ x.continuityMeasuresTaken = .established)) ∧
+    ((expropriationGuard.expected x).2 = .negated ↔
+      x.isProtectedPostalFacility = .established ∧
+      x.resettlementCompleted = .negated ∧ x.continuityMeasuresTaken = .negated) := by
+  cases h : x.isProtectedPostalFacility <;>
+    simp [expropriationGuard, h, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
+theorem facility_maintenance_tristate_iff (m d i : FactStatus) :
+    (facilityMaintenanceAndIntegrity.expected m d i).1 = m ∧
+    ((facilityMaintenanceAndIntegrity.expected m d i).2 = .negated ↔
+      d = .negated ∧ i = .negated) := by
+  simp [facilityMaintenanceAndIntegrity, FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.PostalLaw.GeneralAndFacilities

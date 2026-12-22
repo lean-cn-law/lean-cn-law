@@ -515,4 +515,112 @@ theorem contraband_crossBorder_routes_to_customs (h1 h2 : FactStatus) :
       h2 = .established) := by
   cases h1 <;> cases h2 <;> decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem stateSubsidy_tristate_iff (p u s f : FactStatus) :
+    ((stateSubsidyEligibility.expected p u s f).1 = .negated ↔
+      p = .negated ∨ (u = .negated ∧ s = .negated)) ∧
+    ((stateSubsidyEligibility.expected p u s f).2 = .established ↔
+      p = .established ∧ (u = .established ∨ s = .established) ∧ f = .established) ∧
+    ((stateSubsidyEligibility.expected p u s f).2 = .negated ↔
+      p = .negated ∨ (u = .negated ∧ s = .negated) ∨ f = .negated) := by
+  simp [stateSubsidyEligibility, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff, and_assoc, or_assoc]
+
+theorem universalServiceFund_negated_iff (a b c d : FactStatus) :
+    universalServiceFundProcedure.expected a b c d = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated ∨ d = .negated := by
+  simp [universalServiceFundProcedure, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem businessSeparation_negated_iff (p b s : FactStatus) :
+    businessLineSeparationRule.expected p b s = .negated ↔
+      p = .established ∧ b = .established ∧ s = .negated := by
+  cases p <;> cases b <;> cases s <;> decide
+
+theorem deliveryTimeAndNorm_negated_iff (p t n : FactStatus) :
+    deliveryTimeAndNormCheck.expected p t n = .negated ↔
+      p = .established ∧ (t = .negated ∨ n = .negated) := by
+  cases p <;>
+    simp [deliveryTimeAndNormCheck, FactStatus.and_eq_negated_iff]
+
+theorem mandatoryDisclosure_negated_iff (x : PublicDisclosureInput) :
+    mandatoryDisclosureRule.expected x = .negated ↔
+      x.coveredEnterprise = .established ∧
+      (x.serviceTypes = .negated ∨
+       x.businessHours = .negated ∨
+       x.tariffStandards = .negated ∨
+       x.inquiryAndCompensationRules = .negated ∨
+       x.qualityComplaintRules = .negated) := by
+  cases h : x.coveredEnterprise <;>
+    simp [mandatoryDisclosureRule, h, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem addressing_and_postalCode_tristate_iff (x : AddressingInput) :
+    ((addressingAndPostalCodeRule.expected x).1 = .negated ↔
+      x.recipientNameClear = .negated ∨
+      x.recipientAddressClear = .negated ∨
+      x.postalCodeAccurate = .negated) ∧
+    ((addressingAndPostalCodeRule.expected x).2 = .established ↔
+      x.freeLookupProvidedAtOutlet = .established ∧
+      x.compiledPerNationalRules = .established) ∧
+    ((addressingAndPostalCodeRule.expected x).2 = .negated ↔
+      x.freeLookupProvidedAtOutlet = .negated ∨
+      x.compiledPerNationalRules = .negated) := by
+  simp [addressingAndPostalCodeRule, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem prohibitedRestricted_tristate_iff (p r m : FactStatus) :
+    ((prohibitedRestrictedCompliance.expected p r m).1 = .established ↔
+      p = .established ∨ (r = .established ∧ m = .negated)) ∧
+    ((prohibitedRestrictedCompliance.expected p r m).1 = .negated ↔
+      p = .negated ∧ (r = .negated ∨ m = .established)) ∧
+    ((prohibitedRestrictedCompliance.expected p r m).2 = .established ↔
+      p = .negated ∧ (r = .negated ∨ m = .established)) ∧
+    ((prohibitedRestrictedCompliance.expected p r m).2 = .negated ↔
+      p = .established ∨ (r = .established ∧ m = .negated)) := by
+  simp [prohibitedRestrictedCompliance, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem acceptanceInspection_tristate_iff (x : AcceptanceInspectionInput) :
+    ((acceptanceInspectionRule.expected x).1 = .established ↔
+      (x.isLetter = .established ∧ x.systemEstablished = .established ∧
+       x.inspectedLetterContent = .negated ∧
+       ((x.necessaryToOpenLetter = .negated ∨ x.userAgreedInspection = .established) ∨
+        x.acceptedForMailing = .negated)) ∨
+      (x.isLetter = .negated ∧ x.systemEstablished = .established ∧
+       (x.acceptedForMailing = .negated ∨
+        (x.userAgreedInspection = .established ∧ x.inspectedOnSpot = .established)))) ∧
+    ((acceptanceInspectionRule.expected x).1 = .negated ↔
+      (x.isLetter = .established ∧
+       (x.systemEstablished = .negated ∨ x.inspectedLetterContent = .established ∨
+        (x.necessaryToOpenLetter = .established ∧ x.userAgreedInspection = .negated ∧
+         x.acceptedForMailing = .established))) ∨
+      (x.isLetter = .negated ∧
+       (x.systemEstablished = .negated ∨
+        (x.acceptedForMailing = .established ∧
+         (x.userAgreedInspection = .negated ∨ x.inspectedOnSpot = .negated))))) ∧
+    ((acceptanceInspectionRule.expected x).2 = .established ↔
+      x.isLetter = .established ∧ x.inspectedLetterContent = .established) ∧
+    ((acceptanceInspectionRule.expected x).2 = .negated ↔
+      x.isLetter = .negated ∨ x.inspectedLetterContent = .negated) := by
+  cases h : x.isLetter <;>
+    simp [acceptanceInspectionRule, h, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff, and_assoc, or_assoc]
+
+theorem contrabandHandling_tristate_iff (f cb s c : FactStatus) :
+    ((contrabandHandlingRule.expected f cb s c).1 = .established ↔
+      f = .established ∧ cb = .negated ∧ s = .established) ∧
+    ((contrabandHandlingRule.expected f cb s c).1 = .negated ↔
+      f = .negated ∨ cb = .established ∨ s = .negated) ∧
+    ((contrabandHandlingRule.expected f cb s c).2 = .established ↔
+      f = .established ∧ cb = .established ∧ c = .established) ∧
+    ((contrabandHandlingRule.expected f cb s c).2 = .negated ↔
+      f = .negated ∨ cb = .negated ∨ c = .negated) := by
+  simp [contrabandHandlingRule, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.PostalLaw.UniversalServiceAndOperation

@@ -473,4 +473,93 @@ theorem art66_report_handling_iff (r t l : FactStatus) :
       r = .established ∧ t = .established ∧ l = .established := by
   simp [violationReportHandling, fs_guarded_established, fs_and_established]
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art53_4_negated_iff (l r s : FactStatus) :
+    postLicenseCommercialRegistration.expected l r s = .negated ↔
+      l = .negated ∨ r = .negated ∨ s = .negated := by
+  simp [postLicenseCommercialRegistration, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art54_filing_required_negated_iff (b m d f : FactStatus) :
+    expressStructureChangeFiling.expected .established b m d f = .negated ↔
+      (b = .established ∨ m = .established ∨ d = .established) ∧ f = .negated := by
+  simp [expressStructureChangeFiling, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff, FactStatus.or_eq_established_iff]
+
+theorem art54_filing_required_tristate_iff (e b m d f : FactStatus) :
+    (expressStructureChangeFiling.expected e b m d f = .established ↔
+      e = .established ∧ ((b = .negated ∧ m = .negated ∧ d = .negated) ∨ f = .established)) ∧
+    (expressStructureChangeFiling.expected e b m d f = .negated ↔
+      e = .established ∧ (b = .established ∨ m = .established ∨ d = .established) ∧
+      f = .negated) := by
+  cases e <;>
+    simp [expressStructureChangeFiling, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art57_supervision_tristate_iff (e a r p : FactStatus) :
+    (internationalExpressSupervision.expected e a r p = .established ↔
+      e = .established ∧ a = .established ∧ (r = .negated ∨ p = .established)) ∧
+    (internationalExpressSupervision.expected e a r p = .negated ↔
+      e = .established ∧ (a = .negated ∨ (r = .established ∧ p = .negated))) := by
+  cases e <;>
+    simp [internationalExpressSupervision, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art58_cessation_tristate_iff (e s n l u : FactStatus) :
+    (expressCessationDuties.expected e s n l u = .established ↔
+      e = .established ∧ s = .established ∧
+      n = .established ∧ l = .established ∧ u = .established) ∧
+    (expressCessationDuties.expected e s n l u = .negated ↔
+      e = .established ∧ s = .established ∧
+      (n = .negated ∨ l = .negated ∨ u = .negated)) := by
+  cases e <;> cases s <;>
+    simp [expressCessationDuties, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art60_association_and_training_negated_iff (a op l e s : FactStatus) :
+    (expressAssociationAndTraining.expected a op l e s).2 = .negated ↔
+      op = .established ∧ (l = .negated ∨ e = .negated ∨ s = .negated) := by
+  cases op <;>
+    simp [expressAssociationAndTraining, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art61_routine_measures_eq (h v l c : FactStatus) :
+    supervisionMeasureAuthorized.expected ⟨.onsiteInspection, h, v, l, c⟩ = .established ∧
+    supervisionMeasureAuthorized.expected ⟨.inquireRelevantParties, h, v, l, c⟩ = .established ∧
+    supervisionMeasureAuthorized.expected ⟨.inspectAndCopyDocuments, h, v, l, c⟩ = .established :=
+  ⟨rfl, rfl, rfl⟩
+
+theorem art62_reporting_negated_iff (e n r p : FactStatus) :
+    operationalReportingDuty.expected e n r p = .negated ↔
+      e = .established ∧ n = .established ∧ r = .established ∧ p = .negated := by
+  cases e <;> cases n <;> cases r <;>
+    simp [operationalReportingDuty, FactStatus.all, FactStatus.and]
+
+theorem art63_inspection_procedure_snd_tristate_iff (cnt : Option Nat) (cred obs : FactStatus) :
+    ((inspectionProcedureCheck.expected cnt cred obs).2 = .established ↔
+      (∃ n, cnt = some n ∧ 2 ≤ n) ∧ cred = .established ∧ obs = .established) ∧
+    ((inspectionProcedureCheck.expected cnt cred obs).2 = .negated ↔
+      (∃ n, cnt = some n ∧ n < 2) ∨ cred = .negated ∨ obs = .negated) := by
+  cases cnt with
+  | none =>
+    simp [inspectionProcedureCheck, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some n =>
+    simp [inspectionProcedureCheck, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff, Nat.not_le, and_assoc, or_assoc]
+
+theorem art64_confidentiality_breach_negated_iff (s l d : FactStatus) :
+    regulatorTradeSecretConfidentiality.expected s l d = .negated ↔
+      s = .negated ∨ l = .negated ∨ d = .negated := by
+  simp [regulatorTradeSecretConfidentiality, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art66_report_handling_negated_iff (r t l : FactStatus) :
+    violationReportHandling.expected r t l = .negated ↔
+      r = .established ∧ (t = .negated ∨ l = .negated) := by
+  cases r <;>
+    simp [violationReportHandling, FactStatus.and_eq_negated_iff]
+
 end CnLaw.Semantics.Economic.PostalLaw.ExpressAndSupervision

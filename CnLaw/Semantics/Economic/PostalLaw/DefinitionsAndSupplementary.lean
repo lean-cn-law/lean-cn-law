@@ -288,4 +288,29 @@ theorem art87_commencement_milestones :
     art87OriginalCommencementCheck.expected ⟨2015, 4, 24⟩ = .determined (true, true) := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art84_core_definitions_letter_negated_iff (x : CoreDefinitionsInput) :
+    (art84CoreDefinitions.expected x).2.1 = .negated ↔
+      x.isPostcard = .negated ∧
+      (x.sealedAddressedInfoCarrier = .negated ∨ x.isBookNewspaperPeriodical = .established) := by
+  simp [art84CoreDefinitions, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art85_transitional_licensing_negated_iff (x : TransitionalExpressInput) :
+    ((art85TransitionalLicensing.expected x).1 = .negated ↔
+      x.prePromulgationRegistered = .negated ∨ x.isIntlFreightForwarder = .negated) ∧
+    ((art85TransitionalLicensing.expected x).2 = .negated ↔
+      x.prePromulgationRegistered = .negated ∨
+      x.isIntlFreightForwarder = .established ∨
+      x.meetsStatutoryConditions = .established ∨
+      x.cureDeadlineExpired = .negated) := by
+  simp [art85TransitionalLicensing, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art86_duty_negated_iff (p e : FactStatus) :
+    art86ProvincialSupportDuty.expected p e = .negated ↔
+      p = .established ∧ e = .negated := by
+  cases p <;> cases e <;> decide
+
 end CnLaw.Semantics.Economic.PostalLaw.DefinitionsAndSupplementary
