@@ -286,8 +286,9 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 49 条第 1 款。"
     [.art49Para1CriminalSanction]
 @[legal_model] def art49Para1Map : LegalModel.EnumerationMapping art49Para1Model :=
-  art49Para1Model.mapSingle
+  art49Para1Model.mapSingleExplicit
     "公职人员依法受到刑事责任追究的，监察机关应当根据司法机关的生效判决、裁定、决定及其认定的事实和情节，依照本法规定给予政务处分"
+    [.art49Para1CriminalSanction]
 @[norm_projection] def art49Para1Projection : LegalModel.EnumerationProjection art49Para1Model :=
   art49Para1Map.statement .duty "监察机关"
     (decode := art49Para1Map.decodeExact
@@ -301,8 +302,9 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 49 条第 2 款。"
     [.art49Para2AdminSanction]
 @[legal_model] def art49Para2Map : LegalModel.EnumerationMapping art49Para2Model :=
-  art49Para2Model.mapSingle
+  art49Para2Model.mapSingleExplicit
     "公职人员依法受到行政处罚，应当给予政务处分的，监察机关可以根据行政处罚决定认定的事实和情节，经立案调查核实后，依照本法给予政务处分"
+    [.art49Para2AdminSanction]
 @[norm_projection] def art49Para2Projection : LegalModel.EnumerationProjection art49Para2Model :=
   art49Para2Map.statement .authority "监察机关"
     (decode := art49Para2Map.decodeExact
@@ -316,8 +318,9 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 49 条第 3 款。"
     [.art49Para3Redetermination]
 @[legal_model] def art49Para3Map : LegalModel.EnumerationMapping art49Para3Model :=
-  art49Para3Model.mapSingle
+  art49Para3Model.mapSingleExplicit
     "监察机关根据本条第一款、第二款的规定作出政务处分后，司法机关、行政机关依法改变原生效判决、裁定、决定等，对原政务处分决定产生影响的，监察机关应当根据改变后的判决、裁定、决定等重新作出相应处理"
+    [.art49Para3Redetermination]
 @[norm_projection] def art49Para3Projection : LegalModel.EnumerationProjection art49Para3Model :=
   art49Para3Map.statement .duty "监察机关"
     (decode := art49Para3Map.decodeExact
@@ -332,8 +335,9 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 60 条第 1 款第 1 句。"
     [.art60Para1AdjustDuty]
 @[legal_model] def art60Para1AdjMap : LegalModel.EnumerationMapping art60Para1AdjModel :=
-  art60Para1AdjModel.mapSingle
+  art60Para1AdjModel.mapSingleExplicit
     "公职人员的政务处分决定被变更，需要调整该公职人员的职务、职级、衔级、级别、岗位和职员等级或者薪酬待遇等的，应当按照规定予以调整"
+    [.art60Para1AdjustDuty]
 @[norm_projection] def art60Para1AdjProjection : LegalModel.EnumerationProjection art60Para1AdjModel :=
   art60Para1AdjMap.statement .duty "有关机关"
     (decode := art60Para1AdjMap.decodeExact
@@ -348,8 +352,9 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 60 条第 1 款第 2 句。"
     [.art60Para1RestoreDuty]
 @[legal_model] def art60Para1RestMap : LegalModel.EnumerationMapping art60Para1RestModel :=
-  art60Para1RestModel.mapSingle
+  art60Para1RestModel.mapSingleExplicit
     "政务处分决定被撤销的，应当恢复该公职人员的级别、薪酬待遇，按照原职务、职级、衔级、岗位和职员等级安排相应的职务、职级、衔级、岗位和职员等级，并在原政务处分决定公布范围内为其恢复名誉"
+    [.art60Para1RestoreDuty]
 @[norm_projection] def art60Para1RestProjection : LegalModel.EnumerationProjection art60Para1RestModel :=
   art60Para1RestMap.statement .duty "有关机关"
     (decode := art60Para1RestMap.decodeExact
@@ -364,7 +369,7 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 60 条第 1 款第 3 句。"
     [.art60Para1ReturnPropertyDuty]
 @[legal_model] def art60Para1RetMap : LegalModel.EnumerationMapping art60Para1RetModel :=
-  art60Para1RetModel.mapSingle "没收、追缴财物错误的，应当依法予以返还、赔偿"
+  art60Para1RetModel.mapSingleExplicit "没收、追缴财物错误的，应当依法予以返还、赔偿" [.art60Para1ReturnPropertyDuty]
 @[norm_projection] def art60Para1RetProjection : LegalModel.EnumerationProjection art60Para1RetModel :=
   art60Para1RetMap.statement .duty "有关机关"
     (decode := art60Para1RetMap.decodeExact
@@ -378,7 +383,8 @@ theorem backPay_candidates_unverified_and_disagree :
     "仅核对第 60 条第 2 款。"
     [.art60Para2CompensationDuty]
 @[legal_model] def art60Para2Map : LegalModel.EnumerationMapping art60Para2Model :=
-  art60Para2Model.mapSingle "公职人员因有本法第五十七条、第五十八条规定的情形被撤销政务处分或者减轻政务处分的，应当对其薪酬待遇受到的损失予以补偿"
+  art60Para2Model.mapSingleExplicit "公职人员因有本法第五十七条、第五十八条规定的情形被撤销政务处分或者减轻政务处分的，应当对其薪酬待遇受到的损失予以补偿"
+  [.art60Para2CompensationDuty]
 @[norm_projection] def art60Para2Projection : LegalModel.EnumerationProjection art60Para2Model :=
   art60Para2Map.statement .duty "有关机关"
     (decode := art60Para2Map.decodeExact

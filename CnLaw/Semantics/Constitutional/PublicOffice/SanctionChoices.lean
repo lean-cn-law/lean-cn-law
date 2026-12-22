@@ -738,7 +738,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 8 条第 1 款统领句。"
     [.art8Para1Stem]
 @[legal_model] def art8Para1StemMap : LegalModel.EnumerationMapping art8Para1StemModel :=
-  art8Para1StemModel.mapSingle "政务处分的期间为"
+  art8Para1StemModel.mapSingleExplicit "政务处分的期间为" [.art8Para1Stem]
 @[norm_projection] def art8Para1StemProjection : LegalModel.EnumerationProjection art8Para1StemModel :=
   art8Para1StemMap.statement .procedure "政务处分决定"
     (decode := art8Para1StemMap.decodeExact
@@ -766,7 +766,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 8 条第 2 款。"
     [.art8Para2Effective]
 @[legal_model] def art8Para2Map : LegalModel.EnumerationMapping art8Para2Model :=
-  art8Para2Model.mapSingle "政务处分决定自作出之日起生效，政务处分期自政务处分决定生效之日起计算"
+  art8Para2Model.mapSingleExplicit "政务处分决定自作出之日起生效，政务处分期自政务处分决定生效之日起计算" [.art8Para2Effective]
 @[norm_projection] def art8Para2Projection : LegalModel.EnumerationProjection art8Para2Model :=
   art8Para2Map.statement .effect "政务处分决定"
     (decode := art8Para2Map.decode)
@@ -778,7 +778,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 11 条统领句。"
     [.art11Para1Stem]
 @[legal_model] def art11Para1StemMap : LegalModel.EnumerationMapping art11Para1StemModel :=
-  art11Para1StemModel.mapSingle "公职人员有下列情形之一的，可以从轻或者减轻给予政务处分"
+  art11Para1StemModel.mapSingleExplicit "公职人员有下列情形之一的，可以从轻或者减轻给予政务处分" [.art11Para1Stem]
 @[norm_projection] def art11Para1StemProjection : LegalModel.EnumerationProjection art11Para1StemModel :=
   art11Para1StemMap.statement .permission "监察机关"
     (decode := art11Para1StemMap.decodeExact
@@ -809,8 +809,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 12 条第 1 款。"
     [.art12Para1MinorRelief]
 @[legal_model] def art12Para1Map : LegalModel.EnumerationMapping art12Para1Model :=
-  art12Para1Model.mapSingle
+  art12Para1Model.mapSingleExplicit
     "公职人员违法行为情节轻微，且具有本法第十一条规定的情形之一的，可以对其进行谈话提醒、批评教育、责令检查或者予以诫勉，免予或者不予政务处分"
+    [.art12Para1MinorRelief]
 @[norm_projection] def art12Para1Projection : LegalModel.EnumerationProjection art12Para1Model :=
   art12Para1Map.statement .permission "监察机关"
     (decode := art12Para1Map.decodeExact
@@ -824,8 +825,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 12 条第 2 款。"
     [.art12Para2CoercedRelief]
 @[legal_model] def art12Para2Map : LegalModel.EnumerationMapping art12Para2Model :=
-  art12Para2Model.mapSingle
+  art12Para2Model.mapSingleExplicit
     "公职人员因不明真相被裹挟或者被胁迫参与违法活动，经批评教育后确有悔改表现的，可以减轻、免予或者不予政务处分"
+    [.art12Para2CoercedRelief]
 @[norm_projection] def art12Para2Projection : LegalModel.EnumerationProjection art12Para2Model :=
   art12Para2Map.statement .permission "监察机关"
     (decode := art12Para2Map.decodeExact
@@ -839,7 +841,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 1 款统领句。"
     [.art14Para1Stem]
 @[legal_model] def art14Para1StemMap : LegalModel.EnumerationMapping art14Para1StemModel :=
-  art14Para1StemModel.mapSingle "公职人员犯罪，有下列情形之一的，予以开除"
+  art14Para1StemModel.mapSingleExplicit "公职人员犯罪，有下列情形之一的，予以开除" [.art14Para1Stem]
 @[norm_projection] def art14Para1StemProjection : LegalModel.EnumerationProjection art14Para1StemModel :=
   art14Para1StemMap.statement .duty "监察机关"
     (decode := art14Para1StemMap.decodeExact
@@ -854,7 +856,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 1 款第 1 项。"
     [.art14Item1Intentional]
 @[legal_model] def art14Item1Map : LegalModel.EnumerationMapping art14Item1Model :=
-  art14Item1Model.mapSingle "因故意犯罪被判处管制、拘役或者有期徒刑以上刑罚（含宣告缓刑）的"
+  art14Item1Model.mapSingleExplicit "因故意犯罪被判处管制、拘役或者有期徒刑以上刑罚（含宣告缓刑）的" [.art14Item1Intentional]
 @[norm_projection] def art14Item1Projection : LegalModel.EnumerationProjection art14Item1Model :=
   art14Item1Map.statement .composition "公职人员"
     (decode := art14Item1Map.decodeExact
@@ -869,7 +871,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 1 款第 2 项。"
     [.art14Item2NegligentOver3Y]
 @[legal_model] def art14Item2Map : LegalModel.EnumerationMapping art14Item2Model :=
-  art14Item2Model.mapSingle "因过失犯罪被判处有期徒刑，刑期超过三年的"
+  art14Item2Model.mapSingleExplicit "因过失犯罪被判处有期徒刑，刑期超过三年的" [.art14Item2NegligentOver3Y]
 @[norm_projection] def art14Item2Projection : LegalModel.EnumerationProjection art14Item2Model :=
   art14Item2Map.statement .composition "公职人员"
     (decode := art14Item2Map.decodeExact
@@ -884,7 +886,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 1 款第 3 项。"
     [.art14Item3PoliticalRights]
 @[legal_model] def art14Item3Map : LegalModel.EnumerationMapping art14Item3Model :=
-  art14Item3Model.mapSingle "因犯罪被单处或者并处剥夺政治权利的"
+  art14Item3Model.mapSingleExplicit "因犯罪被单处或者并处剥夺政治权利的" [.art14Item3PoliticalRights]
 @[norm_projection] def art14Item3Projection : LegalModel.EnumerationProjection art14Item3Model :=
   art14Item3Map.statement .composition "公职人员"
     (decode := art14Item3Map.decodeExact
@@ -912,7 +914,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 2 款前半。"
     [.art14Para2GeneralExpulsion]
 @[legal_model] def art14Para2GeneralMap : LegalModel.EnumerationMapping art14Para2GeneralModel :=
-  art14Para2GeneralModel.mapSingle "因过失犯罪被判处管制、拘役或者三年以下有期徒刑的，一般应当予以开除"
+  art14Para2GeneralModel.mapSingleExplicit "因过失犯罪被判处管制、拘役或者三年以下有期徒刑的，一般应当予以开除" [.art14Para2GeneralExpulsion]
 @[norm_projection] def art14Para2GeneralProjection : LegalModel.EnumerationProjection art14Para2GeneralModel :=
   art14Para2GeneralMap.statement .duty "监察机关"
     (decode := art14Para2GeneralMap.decodeExact
@@ -928,7 +930,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 2 款后半。"
     [.art14Para2SpecialException]
 @[legal_model] def art14Para2ExcMap : LegalModel.EnumerationMapping art14Para2ExcModel :=
-  art14Para2ExcModel.mapSingle "案件情况特殊，予以撤职更为适当的，可以不予开除，但是应当报请上一级机关批准"
+  art14Para2ExcModel.mapSingleExplicit "案件情况特殊，予以撤职更为适当的，可以不予开除，但是应当报请上一级机关批准" [.art14Para2SpecialException]
 @[norm_projection] def art14Para2ExcProjection : LegalModel.EnumerationProjection art14Para2ExcModel :=
   art14Para2ExcMap.statement .permission "监察机关"
     (decode := art14Para2ExcMap.decode)
@@ -941,8 +943,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 3 款前半。"
     [.art14Para3Removal]
 @[legal_model] def art14Para3RemovalMap : LegalModel.EnumerationMapping art14Para3RemovalModel :=
-  art14Para3RemovalModel.mapSingle
+  art14Para3RemovalModel.mapSingleExplicit
     "公职人员因犯罪被单处罚金，或者犯罪情节轻微，人民检察院依法作出不起诉决定或者人民法院依法免予刑事处罚的，予以撤职"
+    [.art14Para3Removal]
 @[norm_projection] def art14Para3RemovalProjection : LegalModel.EnumerationProjection art14Para3RemovalModel :=
   art14Para3RemovalMap.statement .duty "监察机关"
     (decode := art14Para3RemovalMap.decodeExact
@@ -957,7 +960,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 14 条第 3 款后半。"
     [.art14Para3AdverseExpulsion]
 @[legal_model] def art14Para3AdverseMap : LegalModel.EnumerationMapping art14Para3AdverseModel :=
-  art14Para3AdverseModel.mapSingle "造成不良影响的，予以开除"
+  art14Para3AdverseModel.mapSingleExplicit "造成不良影响的，予以开除" [.art14Para3AdverseExpulsion]
 @[norm_projection] def art14Para3AdverseProjection : LegalModel.EnumerationProjection art14Para3AdverseModel :=
   art14Para3AdverseMap.statement .duty "监察机关"
     (decode := art14Para3AdverseMap.decode)
@@ -969,7 +972,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 16 条全文。"
     [.art16NoDuplicateSanction]
 @[legal_model] def art16ClauseMap : LegalModel.EnumerationMapping art16ClauseModel :=
-  art16ClauseModel.mapSingle "对公职人员的同一违法行为，监察机关和公职人员任免机关、单位不得重复给予政务处分和处分"
+  art16ClauseModel.mapSingleExplicit "对公职人员的同一违法行为，监察机关和公职人员任免机关、单位不得重复给予政务处分和处分" [.art16NoDuplicateSanction]
 @[norm_projection] def art16ClauseProjection : LegalModel.EnumerationProjection art16ClauseModel :=
   art16ClauseMap.statement .prohibition "监察机关和公职人员任免机关、单位"
     (decode := art16ClauseMap.decodeExact
@@ -983,7 +986,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 18 条全文。"
     [.art18LeadershipParallel]
 @[legal_model] def art18ClauseMap : LegalModel.EnumerationMapping art18ClauseModel :=
-  art18ClauseModel.mapSingle "担任领导职务的公职人员有违法行为，被罢免、撤销、免去或者辞去领导职务的，监察机关可以同时给予政务处分"
+  art18ClauseModel.mapSingleExplicit "担任领导职务的公职人员有违法行为，被罢免、撤销、免去或者辞去领导职务的，监察机关可以同时给予政务处分" [.art18LeadershipParallel]
 @[norm_projection] def art18ClauseProjection : LegalModel.EnumerationProjection art18ClauseModel :=
   art18ClauseMap.statement .permission "监察机关"
     (decode := art18ClauseMap.decodeExact
@@ -997,7 +1000,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 22 条第 1 款。"
     [.art22Para1GrassrootsSanction]
 @[legal_model] def art22Para1Map : LegalModel.EnumerationMapping art22Para1Model :=
-  art22Para1Model.mapSingle "基层群众性自治组织中从事管理的人员有违法行为的，监察机关可以予以警告、记过、记大过"
+  art22Para1Model.mapSingleExplicit "基层群众性自治组织中从事管理的人员有违法行为的，监察机关可以予以警告、记过、记大过" [.art22Para1GrassrootsSanction]
 @[norm_projection] def art22Para1Projection : LegalModel.EnumerationProjection art22Para1Model :=
   art22Para1Map.statement .permission "监察机关"
     (decode := art22Para1Map.decodeExact
@@ -1012,8 +1015,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 22 条第 2 款。"
     [.art22Para2SubsidyReduction]
 @[legal_model] def art22Para2Map : LegalModel.EnumerationMapping art22Para2Model :=
-  art22Para2Model.mapSingle
+  art22Para2Model.mapSingleExplicit
     "基层群众性自治组织中从事管理的人员受到政务处分的，应当由县级或者乡镇人民政府根据具体情况减发或者扣发补贴、奖金"
+    [.art22Para2SubsidyReduction]
 @[norm_projection] def art22Para2Projection : LegalModel.EnumerationProjection art22Para2Model :=
   art22Para2Map.statement .duty "县级或者乡镇人民政府"
     (decode := art22Para2Map.decodeExact
@@ -1028,8 +1032,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 23 条第 1 款前句。"
     [.art23Para1Item6Sanction]
 @[legal_model] def art23Para1SanctionMap : LegalModel.EnumerationMapping art23Para1SanctionModel :=
-  art23Para1SanctionModel.mapSingle
+  art23Para1SanctionModel.mapSingleExplicit
     "《中华人民共和国监察法》第十五条第六项规定的人员有违法行为的，监察机关可以予以警告、记过、记大过"
+    [.art23Para1Item6Sanction]
 @[norm_projection] def art23Para1SanctionProjection : LegalModel.EnumerationProjection art23Para1SanctionModel :=
   art23Para1SanctionMap.statement .permission "监察机关"
     (decode := art23Para1SanctionMap.decodeExact
@@ -1044,8 +1049,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 23 条第 1 款后句。"
     [.art23Para1SeriousMeasures]
 @[legal_model] def art23Para1SeriousMap : LegalModel.EnumerationMapping art23Para1SeriousModel :=
-  art23Para1SeriousModel.mapSingle
+  art23Para1SeriousModel.mapSingleExplicit
     "情节严重的，由所在单位直接给予或者监察机关建议有关机关、单位给予降低薪酬待遇、调离岗位、解除人事关系或者劳动关系等处理"
+    [.art23Para1SeriousMeasures]
 @[norm_projection] def art23Para1SeriousProjection : LegalModel.EnumerationProjection art23Para1SeriousModel :=
   art23Para1SeriousMap.statement .duty "所在单位或者有关机关、单位"
     (decode := art23Para1SeriousMap.decodeExact
@@ -1059,8 +1065,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 23 条第 2 款。"
     [.art23Para2Item2Referral]
 @[legal_model] def art23Para2Map : LegalModel.EnumerationMapping art23Para2Model :=
-  art23Para2Model.mapSingle
+  art23Para2Model.mapSingleExplicit
     "《中华人民共和国监察法》第十五条第二项规定的人员，未担任公务员、参照《中华人民共和国公务员法》管理的人员、事业单位工作人员或者国有企业人员职务的，对其违法行为依照前款规定处理"
+    [.art23Para2Item2Referral]
 @[norm_projection] def art23Para2Projection : LegalModel.EnumerationProjection art23Para2Model :=
   art23Para2Map.statement .procedure "监察机关"
     (decode := art23Para2Map.decodeExact
@@ -1074,7 +1081,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 26 条第 1 款。"
     [.art26Para1ExpulsionSeverance]
 @[legal_model] def art26Para1Map : LegalModel.EnumerationMapping art26Para1Model :=
-  art26Para1Model.mapSingle "公职人员被开除的，自政务处分决定生效之日起，应当解除其与所在机关、单位的人事关系或者劳动关系"
+  art26Para1Model.mapSingleExplicit "公职人员被开除的，自政务处分决定生效之日起，应当解除其与所在机关、单位的人事关系或者劳动关系" [.art26Para1ExpulsionSeverance]
 @[norm_projection] def art26Para1Projection : LegalModel.EnumerationProjection art26Para1Model :=
   art26Para1Map.statement .duty "被开除的公职人员所在机关、单位"
     (decode := art26Para1Map.decodeExact
@@ -1090,8 +1097,9 @@ example : [retirees.reading.source.provision,
     "仅核对第 26 条第 2 款前句。"
     [.art26Para2AutoRelease]
 @[legal_model] def art26Para2ReleaseMap : LegalModel.EnumerationMapping art26Para2ReleaseModel :=
-  art26Para2ReleaseModel.mapSingle
+  art26Para2ReleaseModel.mapSingleExplicit
     "公职人员受到开除以外的政务处分，在政务处分期内有悔改表现，并且没有再发生应当给予政务处分的违法行为的，政务处分期满后自动解除，晋升职务、职级、衔级、级别、岗位和职员等级、职称、薪酬待遇不再受原政务处分影响"
+    [.art26Para2AutoRelease]
 @[norm_projection] def art26Para2ReleaseProjection : LegalModel.EnumerationProjection art26Para2ReleaseModel :=
   art26Para2ReleaseMap.statement .effect "受到开除以外政务处分的公职人员"
     (decode := art26Para2ReleaseMap.decodeExact
@@ -1108,7 +1116,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 26 条第 2 款后句。"
     [.art26Para2NoRestoration]
 @[legal_model] def art26Para2NoRestMap : LegalModel.EnumerationMapping art26Para2NoRestModel :=
-  art26Para2NoRestModel.mapSingle "但是，解除降级、撤职的，不恢复原职务、职级、衔级、级别、岗位和职员等级、职称、薪酬待遇"
+  art26Para2NoRestModel.mapSingleExplicit "但是，解除降级、撤职的，不恢复原职务、职级、衔级、级别、岗位和职员等级、职称、薪酬待遇" [.art26Para2NoRestoration]
 @[norm_projection] def art26Para2NoRestProjection : LegalModel.EnumerationProjection art26Para2NoRestModel :=
   art26Para2NoRestMap.statement .exemption "受到降级、撤职处分的公职人员"
     (decode := art26Para2NoRestMap.decodeExact
@@ -1123,7 +1131,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 27 条第 1 款第 1 分句。"
     [.art27Para1RetiredNoSanction]
 @[legal_model] def art27Para1NoSanctionMap : LegalModel.EnumerationMapping art27Para1NoSanctionModel :=
-  art27Para1NoSanctionModel.mapSingle "已经退休的公职人员退休前或者退休后有违法行为的，不再给予政务处分"
+  art27Para1NoSanctionModel.mapSingleExplicit "已经退休的公职人员退休前或者退休后有违法行为的，不再给予政务处分" [.art27Para1RetiredNoSanction]
 @[norm_projection] def art27Para1NoSanctionProjection : LegalModel.EnumerationProjection art27Para1NoSanctionModel :=
   art27Para1NoSanctionMap.statement .exemption "已经退休的公职人员"
     (decode := art27Para1NoSanctionMap.decodeExact
@@ -1137,7 +1145,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 27 条第 1 款第 2 分句。"
     [.art27Para1RetiredInvestigate]
 @[legal_model] def art27Para1InvMap : LegalModel.EnumerationMapping art27Para1InvModel :=
-  art27Para1InvModel.mapSingle "但是可以对其立案调查"
+  art27Para1InvModel.mapSingleExplicit "但是可以对其立案调查" [.art27Para1RetiredInvestigate]
 @[norm_projection] def art27Para1InvProjection : LegalModel.EnumerationProjection art27Para1InvModel :=
   art27Para1InvMap.statement .permission "监察机关"
     (decode := art27Para1InvMap.decodeExact "可以对其立案调查" "但是可以对其立案调查")
@@ -1150,7 +1158,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 27 条第 1 款第 3 分句。"
     [.art27Para1RetiredAdjust]
 @[legal_model] def art27Para1AdjMap : LegalModel.EnumerationMapping art27Para1AdjModel :=
-  art27Para1AdjModel.mapSingle "依法应当予以降级、撤职、开除的，应当按照规定相应调整其享受的待遇"
+  art27Para1AdjModel.mapSingleExplicit "依法应当予以降级、撤职、开除的，应当按照规定相应调整其享受的待遇" [.art27Para1RetiredAdjust]
 @[norm_projection] def art27Para1AdjProjection : LegalModel.EnumerationProjection art27Para1AdjModel :=
   art27Para1AdjMap.statement .duty "有关机关"
     (decode := art27Para1AdjMap.decodeExact
@@ -1165,7 +1173,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 27 条第 1 款第 4 分句。"
     [.art27Para1RetiredProperty]
 @[legal_model] def art27Para1PropMap : LegalModel.EnumerationMapping art27Para1PropModel :=
-  art27Para1PropModel.mapSingle "对其违法取得的财物和用于违法行为的本人财物依照本法第二十五条的规定处理"
+  art27Para1PropModel.mapSingleExplicit "对其违法取得的财物和用于违法行为的本人财物依照本法第二十五条的规定处理" [.art27Para1RetiredProperty]
 @[norm_projection] def art27Para1PropProjection : LegalModel.EnumerationProjection art27Para1PropModel :=
   art27Para1PropMap.statement .procedure "监察机关"
     (decode := art27Para1PropMap.decodeExact
@@ -1179,7 +1187,7 @@ example : [retirees.reading.source.provision,
     "仅核对第 27 条第 2 款。"
     [.art27Para2FormerApply]
 @[legal_model] def art27Para2Map : LegalModel.EnumerationMapping art27Para2Model :=
-  art27Para2Model.mapSingle "已经离职或者死亡的公职人员在履职期间有违法行为的，依照前款规定处理"
+  art27Para2Model.mapSingleExplicit "已经离职或者死亡的公职人员在履职期间有违法行为的，依照前款规定处理" [.art27Para2FormerApply]
 @[norm_projection] def art27Para2Projection : LegalModel.EnumerationProjection art27Para2Model :=
   art27Para2Map.statement .procedure "监察机关"
     (decode := art27Para2Map.decodeExact

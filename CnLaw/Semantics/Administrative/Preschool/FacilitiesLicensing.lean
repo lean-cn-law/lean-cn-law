@@ -270,8 +270,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 25 条第 1 款。"
     [.art25Para1LayoutPlan]
 @[legal_model] def art25Para1Map : LegalModel.EnumerationMapping art25Para1Model :=
-  art25Para1Model.mapSingle
+  art25Para1Model.mapSingleExplicit
     "县级以上地方人民政府应当以县级行政区划为单位制定幼儿园布局规划，将普惠性幼儿园建设纳入城乡公共管理和公共服务设施统一规划，并按照非营利性教育用地性质依法以划拨等方式供地，不得擅自改变用途"
+    [.art25Para1LayoutPlan]
 @[norm_projection] def art25Para1Projection : LegalModel.EnumerationProjection art25Para1Model :=
   art25Para1Map.statement .duty "县级以上地方人民政府"
     (decode := art25Para1Map.decodeExact
@@ -285,8 +286,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 25 条第 2 款。"
     [.art25Para2CoverageRate]
 @[legal_model] def art25Para2Map : LegalModel.EnumerationMapping art25Para2Model :=
-  art25Para2Model.mapSingle
+  art25Para2Model.mapSingleExplicit
     "县级以上地方人民政府应当按照国家有关规定，结合本地实际，在幼儿园布局规划中合理确定普惠性幼儿园覆盖率"
+    [.art25Para2CoverageRate]
 @[norm_projection] def art25Para2Projection : LegalModel.EnumerationProjection art25Para2Model :=
   art25Para2Map.statement .duty "县级以上地方人民政府"
     (decode := art25Para2Map.decodeExact
@@ -300,8 +302,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 26 条第 1 款。"
     [.art26Para1SupportingKindergarten]
 @[legal_model] def art26Para1Map : LegalModel.EnumerationMapping art26Para1Model :=
-  art26Para1Model.mapSingle
+  art26Para1Model.mapSingleExplicit
     "新建居住区等应当按照幼儿园布局规划等相关规划和标准配套建设幼儿园。配套幼儿园应当与首期建设的居住区同步规划、同步设计、同步建设、同步验收、同步交付使用。建设单位应当按照有关规定将配套幼儿园作为公共服务设施移交地方人民政府，用于举办普惠性幼儿园"
+    [.art26Para1SupportingKindergarten]
 @[norm_projection] def art26Para1Projection : LegalModel.EnumerationProjection art26Para1Model :=
   art26Para1Map.statement .duty "新建居住区等建设单位"
     (decode := art26Para1Map.decodeExact
@@ -316,8 +319,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 26 条第 2 款。"
     [.art26Para2UnmetNeedPlan]
 @[legal_model] def art26Para2Map : LegalModel.EnumerationMapping art26Para2Model :=
-  art26Para2Model.mapSingle
+  art26Para2Model.mapSingleExplicit
     "现有普惠性幼儿园不能满足本区域适龄儿童入园需求的，县级人民政府应当通过新建、扩建以及利用公共设施改建等方式统筹解决"
+    [.art26Para2UnmetNeedPlan]
 @[norm_projection] def art26Para2Projection : LegalModel.EnumerationProjection art26Para2Model :=
   art26Para2Map.statement .duty "县级人民政府"
     (decode := art26Para2Map.decodeExact
@@ -331,7 +335,7 @@ theorem notice_and_placement_distinct :
     "仅核对第 29 条统领句。"
     [.art29Para1Stem]
 @[legal_model] def art29Para1StemMap : LegalModel.EnumerationMapping art29Para1StemModel :=
-  art29Para1StemModel.mapSingle "设立幼儿园，应当具备下列基本条件"
+  art29Para1StemModel.mapSingleExplicit "设立幼儿园，应当具备下列基本条件" [.art29Para1Stem]
 @[norm_projection] def art29Para1StemProjection : LegalModel.EnumerationProjection art29Para1StemModel :=
   art29Para1StemMap.statement .duty "设立幼儿园的单位或个人"
     (decode := art29Para1StemMap.decodeExact
@@ -364,8 +368,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 30 条全文。"
     [.art30ApprovalAndRegistration]
 @[legal_model] def art30ClauseMap : LegalModel.EnumerationMapping art30ClauseModel :=
-  art30ClauseModel.mapSingle
+  art30ClauseModel.mapSingleExplicit
     "设立幼儿园经县级人民政府教育行政部门依法审批、取得办学许可证后，依照有关法律、行政法规的规定进行相应法人登记"
+    [.art30ApprovalAndRegistration]
 @[norm_projection] def art30ClauseProjection : LegalModel.EnumerationProjection art30ClauseModel :=
   art30ClauseMap.statement .procedure "设立幼儿园的单位或个人"
     (decode := art30ClauseMap.decodeExact
@@ -379,8 +384,9 @@ theorem notice_and_placement_distinct :
     "仅核对第 31 条全文。"
     [.art31ChangeOrTermination]
 @[legal_model] def art31ClauseMap : LegalModel.EnumerationMapping art31ClauseModel :=
-  art31ClauseModel.mapSingle
+  art31ClauseModel.mapSingleExplicit
     "幼儿园变更、终止的，应当按照有关规定提前向县级人民政府教育行政部门报告并向社会公告，依法办理相关手续，妥善安置在园儿童"
+    [.art31ChangeOrTermination]
 @[norm_projection] def art31ClauseProjection : LegalModel.EnumerationProjection art31ClauseModel :=
   art31ClauseMap.statement .duty "幼儿园"
     (decode := art31ClauseMap.decodeExact

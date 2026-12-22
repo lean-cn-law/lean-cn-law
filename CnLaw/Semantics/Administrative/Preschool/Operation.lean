@@ -495,8 +495,9 @@ example : grounds.reading.supporting.map
     "仅核对第 34 条第 1 款。"
     [.art34Para1ForProfitBan]
 @[legal_model] def art34Para1Map : LegalModel.EnumerationMapping art34Para1Model :=
-  art34Para1Model.mapSingle
+  art34Para1Model.mapSingleExplicit
     "任何单位和个人不得利用财政性经费、国有资产、集体资产或者捐赠资产举办或者参与举办营利性民办幼儿园"
+    [.art34Para1ForProfitBan]
 @[norm_projection] def art34Para1Projection : LegalModel.EnumerationProjection art34Para1Model :=
   art34Para1Map.statement .prohibition "任何单位和个人"
     (decode := art34Para1Map.decodeExact
@@ -510,7 +511,7 @@ example : grounds.reading.supporting.map
     "仅核对第 34 条第 2 款前句。"
     [.art34Para2ConversionBan]
 @[legal_model] def art34Para2ConvertMap : LegalModel.EnumerationMapping art34Para2ConvertModel :=
-  art34Para2ConvertModel.mapSingle "公办幼儿园不得转制为民办幼儿园"
+  art34Para2ConvertModel.mapSingleExplicit "公办幼儿园不得转制为民办幼儿园" [.art34Para2ConversionBan]
 @[norm_projection] def art34Para2ConvertProjection : LegalModel.EnumerationProjection art34Para2ConvertModel :=
   art34Para2ConvertMap.statement .prohibition "公办幼儿园"
     (decode := art34Para2ConvertMap.decodeExact "转制为民办幼儿园" "公办幼儿园不得转制为民办幼儿园")
@@ -522,7 +523,7 @@ example : grounds.reading.supporting.map
     "仅核对第 34 条第 2 款后句。"
     [.art34Para2PublicSponsorBan]
 @[legal_model] def art34Para2SponsorMap : LegalModel.EnumerationMapping art34Para2SponsorModel :=
-  art34Para2SponsorModel.mapSingle "公办幼儿园不得举办或者参与举办营利性民办幼儿园和其他教育机构"
+  art34Para2SponsorModel.mapSingleExplicit "公办幼儿园不得举办或者参与举办营利性民办幼儿园和其他教育机构" [.art34Para2PublicSponsorBan]
 @[norm_projection] def art34Para2SponsorProjection : LegalModel.EnumerationProjection art34Para2SponsorModel :=
   art34Para2SponsorMap.statement .prohibition "公办幼儿园"
     (decode := art34Para2SponsorMap.decodeExact
@@ -536,7 +537,7 @@ example : grounds.reading.supporting.map
     "仅核对第 34 条第 3 款。"
     [.art34Para3ForeignCoopCompliance]
 @[legal_model] def art34Para3Map : LegalModel.EnumerationMapping art34Para3Model :=
-  art34Para3Model.mapSingle "以中外合作方式设立幼儿园，应当符合外商投资和中外合作办学有关法律法规的规定"
+  art34Para3Model.mapSingleExplicit "以中外合作方式设立幼儿园，应当符合外商投资和中外合作办学有关法律法规的规定" [.art34Para3ForeignCoopCompliance]
 @[norm_projection] def art34Para3Projection : LegalModel.EnumerationProjection art34Para3Model :=
   art34Para3Map.statement .duty "以中外合作方式设立幼儿园的申请者"
     (decode := art34Para3Map.decodeExact
@@ -550,7 +551,7 @@ example : grounds.reading.supporting.map
     "仅核对第 35 条第 1 款。"
     [.art35Para1SocialCapitalControlBan]
 @[legal_model] def art35Para1Map : LegalModel.EnumerationMapping art35Para1Model :=
-  art35Para1Model.mapSingle "社会资本不得通过兼并收购等方式控制公办幼儿园、非营利性民办幼儿园"
+  art35Para1Model.mapSingleExplicit "社会资本不得通过兼并收购等方式控制公办幼儿园、非营利性民办幼儿园" [.art35Para1SocialCapitalControlBan]
 @[norm_projection] def art35Para1Projection : LegalModel.EnumerationProjection art35Para1Model :=
   art35Para1Map.statement .prohibition "社会资本"
     (decode := art35Para1Map.decodeExact
@@ -563,7 +564,7 @@ example : grounds.reading.supporting.map
     "仅核对第 35 条第 2 款前句。"
     [.art35Para2ListingBan]
 @[legal_model] def art35Para2ListingMap : LegalModel.EnumerationMapping art35Para2ListingModel :=
-  art35Para2ListingModel.mapSingle "幼儿园不得直接或者间接作为企业资产在境内外上市"
+  art35Para2ListingModel.mapSingleExplicit "幼儿园不得直接或者间接作为企业资产在境内外上市" [.art35Para2ListingBan]
 @[norm_projection] def art35Para2ListingProjection : LegalModel.EnumerationProjection art35Para2ListingModel :=
   art35Para2ListingMap.statement .prohibition "幼儿园"
     (decode := art35Para2ListingMap.decodeExact
@@ -576,8 +577,9 @@ example : grounds.reading.supporting.map
     "仅核对第 35 条第 2 款后句。"
     [.art35Para2ListedCompanyBan]
 @[legal_model] def art35Para2ListedMap : LegalModel.EnumerationMapping art35Para2ListedModel :=
-  art35Para2ListedModel.mapSingle
+  art35Para2ListedModel.mapSingleExplicit
     "上市公司不得通过股票市场融资投资营利性民办幼儿园，不得通过发行股份或者支付现金等方式购买营利性民办幼儿园资产"
+    [.art35Para2ListedCompanyBan]
 @[norm_projection] def art35Para2ListedProjection : LegalModel.EnumerationProjection art35Para2ListedModel :=
   art35Para2ListedMap.statement .prohibition "上市公司"
     (decode := art35Para2ListedMap.decodeExact
@@ -591,7 +593,7 @@ example : grounds.reading.supporting.map
     "仅核对第 41 条首句。"
     [.art41StaffingStandards]
 @[legal_model] def art41StdMap : LegalModel.EnumerationMapping art41StdModel :=
-  art41StdModel.mapSingle "国务院教育行政部门会同有关部门制定幼儿园教职工配备标准"
+  art41StdModel.mapSingleExplicit "国务院教育行政部门会同有关部门制定幼儿园教职工配备标准" [.art41StaffingStandards]
 @[norm_projection] def art41StdProjection : LegalModel.EnumerationProjection art41StdModel :=
   art41StdMap.statement .duty "国务院教育行政部门会同有关部门"
     (decode := art41StdMap.decodeExact
@@ -605,8 +607,9 @@ example : grounds.reading.supporting.map
     "仅核对第 41 条次句。"
     [.art41PublicTeacherSupply]
 @[legal_model] def art41SupplyMap : LegalModel.EnumerationMapping art41SupplyModel :=
-  art41SupplyModel.mapSingle
+  art41SupplyModel.mapSingleExplicit
     "地方各级人民政府及有关部门按照相关标准保障公办幼儿园及时补充教师，并应当优先满足农村地区、革命老区、民族地区、边疆地区和欠发达地区公办幼儿园的需要"
+    [.art41PublicTeacherSupply]
 @[norm_projection] def art41SupplyProjection : LegalModel.EnumerationProjection art41SupplyModel :=
   art41SupplyMap.statement .duty "地方各级人民政府及有关部门"
     (decode := art41SupplyMap.decodeExact
@@ -619,7 +622,7 @@ example : grounds.reading.supporting.map
     "仅核对第 41 条末句。"
     [.art41KindergartenStaffingDuty]
 @[legal_model] def art41DutyMap : LegalModel.EnumerationMapping art41DutyModel :=
-  art41DutyModel.mapSingle "幼儿园及其举办者应当按照相关标准配足配齐教师和其他工作人员"
+  art41DutyModel.mapSingleExplicit "幼儿园及其举办者应当按照相关标准配足配齐教师和其他工作人员" [.art41KindergartenStaffingDuty]
 @[norm_projection] def art41DutyProjection : LegalModel.EnumerationProjection art41DutyModel :=
   art41DutyMap.statement .duty "幼儿园及其举办者"
     (decode := art41DutyMap.decodeExact
@@ -633,8 +636,9 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 1 款前半。"
     [.art44Para1BackgroundQuery]
 @[legal_model] def art44Para1QueryMap : LegalModel.EnumerationMapping art44Para1QueryModel :=
-  art44Para1QueryModel.mapSingle
+  art44Para1QueryModel.mapSingleExplicit
     "幼儿园聘任（聘用）园长、教师、保育员、卫生保健人员、安全保卫人员和其他工作人员时，应当向教育、公安等有关部门查询应聘者是否具有虐待、性侵害、性骚扰、拐卖、暴力伤害、吸毒、赌博等违法犯罪记录"
+    [.art44Para1BackgroundQuery]
 @[norm_projection] def art44Para1QueryProjection : LegalModel.EnumerationProjection art44Para1QueryModel :=
   art44Para1QueryMap.statement .duty "幼儿园"
     (decode := art44Para1QueryMap.decodeExact
@@ -649,8 +653,9 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 1 款后半。"
     [.art44Para1HiringBan]
 @[legal_model] def art44Para1BanMap : LegalModel.EnumerationMapping art44Para1BanModel :=
-  art44Para1BanModel.mapSingle
+  art44Para1BanModel.mapSingleExplicit
     "发现其有前述行为记录，或者有酗酒、严重违反师德师风行为等其他可能危害儿童身心安全情形的，不得聘任（聘用）"
+    [.art44Para1HiringBan]
 @[norm_projection] def art44Para1BanProjection : LegalModel.EnumerationProjection art44Para1BanModel :=
   art44Para1BanMap.statement .prohibition "幼儿园"
     (decode := art44Para1BanMap.decodeExact
@@ -665,8 +670,9 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 2 款前半。"
     [.art44Para2DismissAndReport]
 @[legal_model] def art44Para2DutyMap : LegalModel.EnumerationMapping art44Para2DutyModel :=
-  art44Para2DutyModel.mapSingle
+  art44Para2DutyModel.mapSingleExplicit
     "幼儿园发现在岗人员有前款规定可能危害儿童身心安全情形的，应当立即停止其工作，依法与其解除聘用合同或者劳动合同，并向县级人民政府教育行政部门进行报告"
+    [.art44Para2DismissAndReport]
 @[norm_projection] def art44Para2DutyProjection : LegalModel.EnumerationProjection art44Para2DutyModel :=
   art44Para2DutyMap.statement .duty "幼儿园"
     (decode := art44Para2DutyMap.decodeExact
@@ -687,7 +693,7 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 2 款后半原文映射；上游抽取在条件字段额外写入“并报告”，本模型不采纳该额外前提，按部分覆盖保留差异待复核。"
     [.art44Para2IndustryBanList]
 @[legal_model] def art44Para2AuthMap : LegalModel.EnumerationMapping art44Para2AuthModel :=
-  art44Para2AuthModel.mapSingle "县级人民政府教育行政部门可以将其纳入从业禁止人员名单"
+  art44Para2AuthModel.mapSingleExplicit "县级人民政府教育行政部门可以将其纳入从业禁止人员名单" [.art44Para2IndustryBanList]
 
 @[legal_model] def art44Para3BanModel : LegalModel (List OperationClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_080", "2024-11-08"⟩ 44 "3"
@@ -696,7 +702,7 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 3 款前半。"
     [.art44Para3SponsorBan]
 @[legal_model] def art44Para3BanMap : LegalModel.EnumerationMapping art44Para3BanModel :=
-  art44Para3BanModel.mapSingle "有本条第一款规定可能危害儿童身心安全情形的个人不得举办幼儿园"
+  art44Para3BanModel.mapSingleExplicit "有本条第一款规定可能危害儿童身心安全情形的个人不得举办幼儿园" [.art44Para3SponsorBan]
 @[norm_projection] def art44Para3BanProjection : LegalModel.EnumerationProjection art44Para3BanModel :=
   art44Para3BanMap.statement .prohibition "有本条第一款规定可能危害儿童身心安全情形的个人"
     (decode := art44Para3BanMap.decodeExact
@@ -711,7 +717,7 @@ example : grounds.reading.supporting.map
     "仅核对第 44 条第 3 款后半。"
     [.art44Para3ChangeSponsorDuty]
 @[legal_model] def art44Para3ChangeMap : LegalModel.EnumerationMapping art44Para3ChangeModel :=
-  art44Para3ChangeModel.mapSingle "已经举办的，应当依法变更举办者"
+  art44Para3ChangeModel.mapSingleExplicit "已经举办的，应当依法变更举办者" [.art44Para3ChangeSponsorDuty]
 @[norm_projection] def art44Para3ChangeProjection : LegalModel.EnumerationProjection art44Para3ChangeModel :=
   art44Para3ChangeMap.statement .duty "已经举办幼儿园的有本条第一款规定情形的个人"
     (decode := art44Para3ChangeMap.decodeExact
@@ -726,7 +732,7 @@ example : grounds.reading.supporting.map
     "仅核对第 59 条第 1 款。"
     [.art59Para1TransitionCooperation]
 @[legal_model] def art59Para1Map : LegalModel.EnumerationMapping art59Para1Model :=
-  art59Para1Model.mapSingle "幼儿园与小学应当互相衔接配合，共同帮助儿童做好入学准备和入学适应"
+  art59Para1Model.mapSingleExplicit "幼儿园与小学应当互相衔接配合，共同帮助儿童做好入学准备和入学适应" [.art59Para1TransitionCooperation]
 @[norm_projection] def art59Para1Projection : LegalModel.EnumerationProjection art59Para1Model :=
   art59Para1Map.statement .duty "幼儿园与小学"
     (decode := art59Para1Map.decodeExact
@@ -740,7 +746,7 @@ example : grounds.reading.supporting.map
     "仅核对第 59 条第 2 款前分句。"
     [.art59Para2PrimaryStyleBan]
 @[legal_model] def art59Para2BanMap : LegalModel.EnumerationMapping art59Para2BanModel :=
-  art59Para2BanModel.mapSingle "幼儿园不得采用小学化的教育方式，不得教授小学阶段的课程"
+  art59Para2BanModel.mapSingleExplicit "幼儿园不得采用小学化的教育方式，不得教授小学阶段的课程" [.art59Para2PrimaryStyleBan]
 @[norm_projection] def art59Para2BanProjection : LegalModel.EnumerationProjection art59Para2BanModel :=
   art59Para2BanMap.statement .prohibition "幼儿园"
     (decode := art59Para2BanMap.decodeExact
@@ -754,7 +760,7 @@ example : grounds.reading.supporting.map
     "核对第 59 条第 2 款防小学化目的分句。"
     [.art59Para2PreventPrimaryTail]
 @[legal_model] def art59Para2TailMap : LegalModel.EnumerationMapping art59Para2TailModel :=
-  art59Para2TailModel.mapSingle "防止保育和教育活动小学化"
+  art59Para2TailModel.mapSingleExplicit "防止保育和教育活动小学化" [.art59Para2PreventPrimaryTail]
 
 @[legal_model] def art59Para2ZeroModel : LegalModel (List OperationClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_080", "2024-11-08"⟩ 59 "2"
@@ -763,7 +769,7 @@ example : grounds.reading.supporting.map
     "仅核对第 59 条第 2 款后句。"
     [.art59Para2ZeroStartTeaching]
 @[legal_model] def art59Para2ZeroMap : LegalModel.EnumerationMapping art59Para2ZeroModel :=
-  art59Para2ZeroModel.mapSingle "小学坚持按照课程标准零起点教学"
+  art59Para2ZeroModel.mapSingleExplicit "小学坚持按照课程标准零起点教学" [.art59Para2ZeroStartTeaching]
 @[norm_projection] def art59Para2ZeroProjection : LegalModel.EnumerationProjection art59Para2ZeroModel :=
   art59Para2ZeroMap.statement .duty "小学"
     (decode := art59Para2ZeroMap.decodeExact "坚持按照课程标准零起点教学" "小学坚持按照课程标准零起点教学")
@@ -775,8 +781,9 @@ example : grounds.reading.supporting.map
     "仅核对第 59 条第 3 款。"
     [.art59Para3OffCampusTrainingBan]
 @[legal_model] def art59Para3Map : LegalModel.EnumerationMapping art59Para3Model :=
-  art59Para3Model.mapSingle
+  art59Para3Model.mapSingleExplicit
     "校外培训机构等其他任何机构不得对学前儿童开展半日制或者全日制培训，不得教授学前儿童小学阶段的课程"
+    [.art59Para3OffCampusTrainingBan]
 @[norm_projection] def art59Para3Projection : LegalModel.EnumerationProjection art59Para3Model :=
   art59Para3Map.statement .prohibition "校外培训机构等其他任何机构"
     (decode := art59Para3Map.decodeExact
@@ -790,8 +797,9 @@ example : grounds.reading.supporting.map
     "仅核对第 69 条第 1 款。"
     [.art69Para1FeeUsageAndMeals]
 @[legal_model] def art69Para1Map : LegalModel.EnumerationMapping art69Para1Model :=
-  art69Para1Model.mapSingle
+  art69Para1Model.mapSingleExplicit
     "幼儿园收取的费用应当主要用于保育和教育活动、保障教职工待遇、促进教职工发展和改善办园条件。学前儿童伙食费应当专款专用"
+    [.art69Para1FeeUsageAndMeals]
 @[norm_projection] def art69Para1Projection : LegalModel.EnumerationProjection art69Para1Model :=
   art69Para1Map.statement .duty "幼儿园"
     (decode := art69Para1Map.decodeExact
@@ -804,8 +812,9 @@ example : grounds.reading.supporting.map
     "仅核对第 69 条第 2 款。"
     [.art69Para2FeeDisclosure]
 @[legal_model] def art69Para2Map : LegalModel.EnumerationMapping art69Para2Model :=
-  art69Para2Model.mapSingle
+  art69Para2Model.mapSingleExplicit
     "幼儿园应当执行收费公示制度，收费项目和标准、服务内容、退费规则等应当向家长公示，接受社会监督"
+    [.art69Para2FeeDisclosure]
 @[norm_projection] def art69Para2Projection : LegalModel.EnumerationProjection art69Para2Model :=
   art69Para2Map.statement .duty "幼儿园"
     (decode := art69Para2Map.decodeExact
@@ -819,8 +828,9 @@ example : grounds.reading.supporting.map
     "仅核对第 69 条第 3 款。"
     [.art69Para3FeeAndSalesBan]
 @[legal_model] def art69Para3Map : LegalModel.EnumerationMapping art69Para3Model :=
-  art69Para3Model.mapSingle
+  art69Para3Model.mapSingleExplicit
     "幼儿园不得违反有关规定收取费用，不得向学前儿童及其家长组织征订教学材料，推销或者变相推销商品、服务等"
+    [.art69Para3FeeAndSalesBan]
 @[norm_projection] def art69Para3Projection : LegalModel.EnumerationProjection art69Para3Model :=
   art69Para3Map.statement .prohibition "幼儿园"
     (decode := art69Para3Map.decodeExact
@@ -833,8 +843,9 @@ example : grounds.reading.supporting.map
     "仅核对第 79 条第 1 款统领句。"
     [.art79Para1PenaltyStem]
 @[legal_model] def art79Para1StemMap : LegalModel.EnumerationMapping art79Para1StemModel :=
-  art79Para1StemModel.mapSingle
+  art79Para1StemModel.mapSingleExplicit
     "幼儿园有下列情形之一的，由县级以上地方人民政府教育等有关部门按照职责分工责令限期改正，并予以警告；有违法所得的，退还所收费用后没收违法所得；情节严重的，责令停止招生、吊销办学许可证"
+    [.art79Para1PenaltyStem]
 @[norm_projection] def art79Para1StemProjection : LegalModel.EnumerationProjection art79Para1StemModel :=
   art79Para1StemMap.statement .penalty "幼儿园"
     (decode := art79Para1StemMap.decodeExact
@@ -869,7 +880,7 @@ example : grounds.reading.supporting.map
     "仅核对第 79 条第 2 款。"
     [.art79Para2PlacementDuty]
 @[legal_model] def art79Para2Map : LegalModel.EnumerationMapping art79Para2Model :=
-  art79Para2Model.mapSingle "依照前款规定被吊销办学许可证的幼儿园，应当妥善安置在园儿童"
+  art79Para2Model.mapSingleExplicit "依照前款规定被吊销办学许可证的幼儿园，应当妥善安置在园儿童" [.art79Para2PlacementDuty]
 @[norm_projection] def art79Para2Projection : LegalModel.EnumerationProjection art79Para2Model :=
   art79Para2Map.statement .duty "依照前款规定被吊销办学许可证的幼儿园"
     (decode := art79Para2Map.decodeExact

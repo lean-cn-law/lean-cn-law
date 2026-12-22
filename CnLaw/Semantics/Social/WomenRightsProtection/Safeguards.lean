@@ -346,7 +346,7 @@ example :
     "仅核对第 21 条第 1 款前句。"
     [.art21Para1LifeHealthRight]
 @[legal_model] def art21Para1RightMap : LegalModel.EnumerationMapping art21Para1RightModel :=
-  art21Para1RightModel.mapSingle "妇女的生命权、身体权、健康权不受侵犯"
+  art21Para1RightModel.mapSingleExplicit "妇女的生命权、身体权、健康权不受侵犯" [.art21Para1LifeHealthRight]
 @[norm_projection] def art21Para1RightProjection : LegalModel.EnumerationProjection art21Para1RightModel :=
   art21Para1RightMap.statement .right "妇女"
     (decode := art21Para1RightMap.decodeExact
@@ -359,7 +359,7 @@ example :
     "仅核对第 21 条第 1 款后句。"
     [.art21Para1AbuseProhibition]
 @[legal_model] def art21Para1ProhibMap : LegalModel.EnumerationMapping art21Para1ProhibModel :=
-  art21Para1ProhibModel.mapSingle "禁止虐待、遗弃、残害、买卖以及其他侵害女性生命健康权益的行为"
+  art21Para1ProhibModel.mapSingleExplicit "禁止虐待、遗弃、残害、买卖以及其他侵害女性生命健康权益的行为" [.art21Para1AbuseProhibition]
 @[norm_projection] def art21Para1ProhibProjection : LegalModel.EnumerationProjection art21Para1ProhibModel :=
   art21Para1ProhibMap.statement .prohibition "任何组织和个人"
     (decode := art21Para1ProhibMap.decodeExact
@@ -372,7 +372,7 @@ example :
     "仅核对第 21 条第 2 款。"
     [.art21Para2SexSelectionProhibition]
 @[legal_model] def art21Para2Map : LegalModel.EnumerationMapping art21Para2Model :=
-  art21Para2Model.mapSingle "禁止进行非医学需要的胎儿性别鉴定和选择性别的人工终止妊娠"
+  art21Para2Model.mapSingleExplicit "禁止进行非医学需要的胎儿性别鉴定和选择性别的人工终止妊娠" [.art21Para2SexSelectionProhibition]
 @[norm_projection] def art21Para2Projection : LegalModel.EnumerationProjection art21Para2Model :=
   art21Para2Map.statement .prohibition "任何组织和个人"
     (decode := art21Para2Map.decodeExact
@@ -385,7 +385,7 @@ example :
     "仅核对第 21 条第 3 款前句。"
     [.art21Para3ConsentDuty]
 @[legal_model] def art21Para3ConsentMap : LegalModel.EnumerationMapping art21Para3ConsentModel :=
-  art21Para3ConsentModel.mapSingle "医疗机构施行生育手术、特殊检查或者特殊治疗时，应当征得妇女本人同意"
+  art21Para3ConsentModel.mapSingleExplicit "医疗机构施行生育手术、特殊检查或者特殊治疗时，应当征得妇女本人同意" [.art21Para3ConsentDuty]
 @[norm_projection] def art21Para3ConsentProjection : LegalModel.EnumerationProjection art21Para3ConsentModel :=
   art21Para3ConsentMap.statement .duty "医疗机构"
     (decode := art21Para3ConsentMap.decodeExact
@@ -399,7 +399,7 @@ example :
     "仅核对第 21 条第 3 款后句。"
     [.art21Para3RespectWishDuty]
 @[legal_model] def art21Para3WishMap : LegalModel.EnumerationMapping art21Para3WishModel :=
-  art21Para3WishModel.mapSingle "在妇女与其家属或者关系人意见不一致时，应当尊重妇女本人意愿"
+  art21Para3WishModel.mapSingleExplicit "在妇女与其家属或者关系人意见不一致时，应当尊重妇女本人意愿" [.art21Para3RespectWishDuty]
 @[norm_projection] def art21Para3WishProjection : LegalModel.EnumerationProjection art21Para3WishModel :=
   art21Para3WishMap.statement .duty "医疗机构"
     (decode := art21Para3WishMap.decode)
@@ -412,8 +412,9 @@ example :
     "仅核对第 24 条第 1 款。"
     [.art24Para1EducationDuty]
 @[legal_model] def art24Para1Map : LegalModel.EnumerationMapping art24Para1Model :=
-  art24Para1Model.mapSingle
+  art24Para1Model.mapSingleExplicit
     "学校应当根据女学生的年龄阶段，进行生理卫生、心理健康和自我保护教育，在教育、管理、设施等方面采取措施，提高其防范性侵害、性骚扰的自我保护意识和能力，保障女学生的人身安全和身心健康发展"
+    [.art24Para1EducationDuty]
 @[norm_projection] def art24Para1Projection : LegalModel.EnumerationProjection art24Para1Model :=
   art24Para1Map.statement .duty "学校"
     (decode := art24Para1Map.decodeExact
@@ -426,7 +427,7 @@ example :
     "仅核对第 24 条第 2 款首句。"
     [.art24Para2SystemDuty]
 @[legal_model] def art24Para2SystemMap : LegalModel.EnumerationMapping art24Para2SystemModel :=
-  art24Para2SystemModel.mapSingle "学校应当建立有效预防和科学处置性侵害、性骚扰的工作制度"
+  art24Para2SystemModel.mapSingleExplicit "学校应当建立有效预防和科学处置性侵害、性骚扰的工作制度" [.art24Para2SystemDuty]
 @[norm_projection] def art24Para2SystemProjection : LegalModel.EnumerationProjection art24Para2SystemModel :=
   art24Para2SystemMap.statement .duty "学校"
     (decode := art24Para2SystemMap.decodeExact
@@ -439,7 +440,7 @@ example :
     "仅核对第 24 条第 2 款次句前半。"
     [.art24Para2NoConcealment]
 @[legal_model] def art24Para2NoConcealMap : LegalModel.EnumerationMapping art24Para2NoConcealModel :=
-  art24Para2NoConcealModel.mapSingle "对性侵害、性骚扰女学生的违法犯罪行为，学校不得隐瞒"
+  art24Para2NoConcealModel.mapSingleExplicit "对性侵害、性骚扰女学生的违法犯罪行为，学校不得隐瞒" [.art24Para2NoConcealment]
 @[norm_projection] def art24Para2NoConcealProjection : LegalModel.EnumerationProjection art24Para2NoConcealModel :=
   art24Para2NoConcealMap.statement .prohibition "学校"
     (decode := art24Para2NoConcealMap.decodeExact
@@ -453,8 +454,9 @@ example :
     "仅核对第 24 条第 2 款次句后半。"
     [.art24Para2NotifyReportDuty]
 @[legal_model] def art24Para2NotifyMap : LegalModel.EnumerationMapping art24Para2NotifyModel :=
-  art24Para2NotifyModel.mapSingle
+  art24Para2NotifyModel.mapSingleExplicit
     "应当及时通知受害未成年女学生的父母或者其他监护人，向公安机关、教育行政部门报告，并配合相关部门依法处理"
+    [.art24Para2NotifyReportDuty]
 @[norm_projection] def art24Para2NotifyProjection : LegalModel.EnumerationProjection art24Para2NotifyModel :=
   art24Para2NotifyMap.statement .duty "学校"
     (decode := art24Para2NotifyMap.decodeExact
@@ -469,8 +471,9 @@ example :
     "仅核对第 24 条第 3 款。"
     [.art24Para3PrivacyDuty]
 @[legal_model] def art24Para3Map : LegalModel.EnumerationMapping art24Para3Model :=
-  art24Para3Model.mapSingle
+  art24Para3Model.mapSingleExplicit
     "对遭受性侵害、性骚扰的女学生，学校、公安机关、教育行政部门等相关单位和人员应当保护其隐私和个人信息，并提供必要的保护措施"
+    [.art24Para3PrivacyDuty]
 @[norm_projection] def art24Para3Projection : LegalModel.EnumerationProjection art24Para3Model :=
   art24Para3Map.statement .duty "学校、公安机关、教育行政部门等相关单位和人员"
     (decode := art24Para3Map.decodeExact
@@ -484,7 +487,7 @@ example :
     "仅核对第 25 条统领句。"
     [.art25Para1StemDuty]
 @[legal_model] def art25Para1StemMap : LegalModel.EnumerationMapping art25Para1StemModel :=
-  art25Para1StemModel.mapSingle "用人单位应当采取下列措施预防和制止对妇女的性骚扰"
+  art25Para1StemModel.mapSingleExplicit "用人单位应当采取下列措施预防和制止对妇女的性骚扰" [.art25Para1StemDuty]
 @[norm_projection] def art25Para1StemProjection : LegalModel.EnumerationProjection art25Para1StemModel :=
   art25Para1StemMap.statement .duty "用人单位"
     (decode := art25Para1StemMap.decodeExact
@@ -520,8 +523,9 @@ example :
     "仅核对第 26 条单条抽取对照；抽取条件仅修饰分号后的报告义务，日常登记、建制与安保义务依 `lodging` 独立判断。"
     [.art26LodgingDuty]
 @[legal_model] def art26ClauseMap : LegalModel.EnumerationMapping art26ClauseModel :=
-  art26ClauseModel.mapSingle
+  art26ClauseModel.mapSingleExplicit
     "住宿经营者应当及时准确登记住宿人员信息，健全住宿服务规章制度，加强安全保障措施；发现可能侵害妇女权益的违法犯罪行为，应当及时向公安机关报告"
+    [.art26LodgingDuty]
 @[norm_projection] def art26ClauseProjection : LegalModel.EnumerationProjection art26ClauseModel :=
   art26ClauseMap.statement .duty "住宿经营者"
     (decode := art26ClauseMap.decodeExact
@@ -536,8 +540,9 @@ example :
     "仅核对第 29 条第 1 款。"
     [.art29Para1HarassmentProhibition]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle
+  art29Para1Model.mapSingleExplicit
     "禁止以恋爱、交友为由或者在终止恋爱关系、离婚之后，纠缠、骚扰妇女，泄露、传播妇女隐私和个人信息"
+    [.art29Para1HarassmentProhibition]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .prohibition "任何组织和个人"
     (decode := art29Para1Map.decode)
@@ -548,7 +553,7 @@ example :
     "仅核对第 29 条第 2 款。"
     [.art29Para2ProtectionOrderRight]
 @[legal_model] def art29Para2Map : LegalModel.EnumerationMapping art29Para2Model :=
-  art29Para2Model.mapSingle "妇女遭受上述侵害或者面临上述侵害现实危险的，可以向人民法院申请人身安全保护令"
+  art29Para2Model.mapSingleExplicit "妇女遭受上述侵害或者面临上述侵害现实危险的，可以向人民法院申请人身安全保护令" [.art29Para2ProtectionOrderRight]
 @[norm_projection] def art29Para2Projection : LegalModel.EnumerationProjection art29Para2Model :=
   art29Para2Map.statement .right "妇女"
     (decode := art29Para2Map.decodeExact
@@ -562,8 +567,9 @@ example :
     "仅核对第 56 条第 1 款。"
     [.art56Para1CollectiveProhibition]
 @[legal_model] def art56Para1Map : LegalModel.EnumerationMapping art56Para1Model :=
-  art56Para1Model.mapSingle
+  art56Para1Model.mapSingleExplicit
     "村民自治章程、村规民约，村民会议、村民代表会议的决定以及其他涉及村民利益事项的决定，不得以妇女未婚、结婚、离婚、丧偶、户无男性等为由，侵害妇女在农村集体经济组织中的各项权益"
+    [.art56Para1CollectiveProhibition]
 @[norm_projection] def art56Para1Projection : LegalModel.EnumerationProjection art56Para1Model :=
   art56Para1Map.statement .prohibition
     "村民自治章程、村规民约，村民会议、村民代表会议的决定以及其他涉及村民利益事项的决定"
@@ -578,8 +584,9 @@ example :
     "仅核对第 56 条第 2 款。"
     [.art56Para2HusbandChildrenRight]
 @[legal_model] def art56Para2Map : LegalModel.EnumerationMapping art56Para2Model :=
-  art56Para2Model.mapSingle
+  art56Para2Model.mapSingleExplicit
     "因结婚男方到女方住所落户的，男方和子女享有与所在地农村集体经济组织成员平等的权益"
+    [.art56Para2HusbandChildrenRight]
 @[norm_projection] def art56Para2Projection : LegalModel.EnumerationProjection art56Para2Model :=
   art56Para2Map.statement .right "因结婚男方到女方住所落户的男方和子女"
     (decode := art56Para2Map.decodeExact
@@ -593,8 +600,9 @@ example :
     "仅核对第 64 条全文。"
     [.art64DivorceBar]
 @[legal_model] def art64ClauseMap : LegalModel.EnumerationMapping art64ClauseModel :=
-  art64ClauseModel.mapSingle
+  art64ClauseModel.mapSingleExplicit
     "女方在怀孕期间、分娩后一年内或者终止妊娠后六个月内，男方不得提出离婚；但是，女方提出离婚或者人民法院认为确有必要受理男方离婚请求的除外"
+    [.art64DivorceBar]
 @[norm_projection] def art64ClauseProjection : LegalModel.EnumerationProjection art64ClauseModel :=
   art64ClauseMap.statement .prohibition "男方"
     (decode := art64ClauseMap.decodeExact
@@ -612,8 +620,9 @@ example :
     "仅核对第 67 条第 1 款法院调查取证投影与全句原文映射；有关单位协助义务单独存在于全文，不由此推定已履行。"
     [.art67Para1CourtInquiry]
 @[legal_model] def art67Para1Map : LegalModel.EnumerationMapping art67Para1Model :=
-  art67Para1Model.mapSingle
+  art67Para1Model.mapSingleExplicit
     "离婚诉讼期间，夫妻一方申请查询登记在对方名下财产状况且确因客观原因不能自行收集的，人民法院应当进行调查取证，有关部门和单位应当予以协助"
+    [.art67Para1CourtInquiry]
 @[norm_projection] def art67Para1Projection : LegalModel.EnumerationProjection art67Para1Model :=
   art67Para1Map.statement .duty "人民法院"
     (decode := art67Para1Map.decodeExact
@@ -628,7 +637,7 @@ example :
     "仅核对第 67 条第 2 款前句。"
     [.art67Para2DeclarationDuty]
 @[legal_model] def art67Para2DeclMap : LegalModel.EnumerationMapping art67Para2DeclModel :=
-  art67Para2DeclModel.mapSingle "离婚诉讼期间，夫妻双方均有向人民法院申报全部夫妻共同财产的义务"
+  art67Para2DeclModel.mapSingleExplicit "离婚诉讼期间，夫妻双方均有向人民法院申报全部夫妻共同财产的义务" [.art67Para2DeclarationDuty]
 @[norm_projection] def art67Para2DeclProjection : LegalModel.EnumerationProjection art67Para2DeclModel :=
   art67Para2DeclMap.statement .duty "夫妻双方"
     (decode := art67Para2DeclMap.decodeExact
@@ -644,8 +653,9 @@ example :
     "仅核对第 67 条第 2 款后句。"
     [.art67Para2ConcealmentPenalty]
 @[legal_model] def art67Para2PenaltyMap : LegalModel.EnumerationMapping art67Para2PenaltyModel :=
-  art67Para2PenaltyModel.mapSingle
+  art67Para2PenaltyModel.mapSingleExplicit
     "一方隐藏、转移、变卖、损毁、挥霍夫妻共同财产，或者伪造夫妻共同债务企图侵占另一方财产的，在离婚分割夫妻共同财产时，对该方可以少分或者不分财产"
+    [.art67Para2ConcealmentPenalty]
 @[norm_projection] def art67Para2PenaltyProjection : LegalModel.EnumerationProjection art67Para2PenaltyModel :=
   art67Para2PenaltyMap.statement .penalty
     "隐藏、转移、变卖、损毁、挥霍夫妻共同财产或者伪造夫妻共同债务企图侵占另一方财产的一方"

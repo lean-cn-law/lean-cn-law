@@ -200,8 +200,9 @@ theorem grounds_separate :
     "仅核对第 21 条全文。"
     [.art21FactoryDocsAndSigns]
 @[legal_model] def art21ClauseMap : LegalModel.EnumerationMapping art21ClauseModel :=
-  art21ClauseModel.mapSingle
+  art21ClauseModel.mapSingleExplicit
     "特种设备出厂时，应当随附安全技术规范要求的设计文件、产品质量合格证明、安装及使用维护保养说明、监督检验证明等相关技术资料和文件，并在特种设备显著位置设置产品铭牌、安全警示标志及其说明"
+    [.art21FactoryDocsAndSigns]
 @[norm_projection] def art21ClauseProjection : LegalModel.EnumerationProjection art21ClauseModel :=
   art21ClauseMap.statement .duty "特种设备生产单位"
     (decode := art21ClauseMap.decodeExact
@@ -216,8 +217,9 @@ theorem grounds_separate :
     "仅核对第 27 条第 1 款。"
     [.art27Para1SaleStandard]
 @[legal_model] def art27Para1Map : LegalModel.EnumerationMapping art27Para1Model :=
-  art27Para1Model.mapSingle
+  art27Para1Model.mapSingleExplicit
     "特种设备销售单位销售的特种设备，应当符合安全技术规范及相关标准的要求，其设计文件、产品质量合格证明、安装及使用维护保养说明、监督检验证明等相关技术资料和文件应当齐全"
+    [.art27Para1SaleStandard]
 @[norm_projection] def art27Para1Projection : LegalModel.EnumerationProjection art27Para1Model :=
   art27Para1Map.statement .duty "特种设备销售单位"
     (decode := art27Para1Map.decodeExact
@@ -230,7 +232,7 @@ theorem grounds_separate :
     "仅核对第 27 条第 2 款。"
     [.art27Para2SaleRecordSystem]
 @[legal_model] def art27Para2Map : LegalModel.EnumerationMapping art27Para2Model :=
-  art27Para2Model.mapSingle "特种设备销售单位应当建立特种设备检查验收和销售记录制度"
+  art27Para2Model.mapSingleExplicit "特种设备销售单位应当建立特种设备检查验收和销售记录制度" [.art27Para2SaleRecordSystem]
 @[norm_projection] def art27Para2Projection : LegalModel.EnumerationProjection art27Para2Model :=
   art27Para2Map.statement .duty "特种设备销售单位"
     (decode := art27Para2Map.decodeExact
@@ -244,8 +246,9 @@ theorem grounds_separate :
     "仅核对第 27 条第 3 款。"
     [.art27Para3ProhibitedSales]
 @[legal_model] def art27Para3Map : LegalModel.EnumerationMapping art27Para3Model :=
-  art27Para3Model.mapSingle
+  art27Para3Model.mapSingleExplicit
     "禁止销售未取得许可生产的特种设备，未经检验和检验不合格的特种设备，或者国家明令淘汰和已经报废的特种设备"
+    [.art27Para3ProhibitedSales]
 @[norm_projection] def art27Para3Projection : LegalModel.EnumerationProjection art27Para3Model :=
   art27Para3Map.statement .prohibition "特种设备销售单位"
     (decode := art27Para3Map.decode)
@@ -256,8 +259,9 @@ theorem grounds_separate :
     "仅核对第 30 条第 1 款。"
     [.art30Para1ImportStandardsAndLicense]
 @[legal_model] def art30Para1Map : LegalModel.EnumerationMapping art30Para1Model :=
-  art30Para1Model.mapSingle
+  art30Para1Model.mapSingleExplicit
     "进口的特种设备应当符合我国安全技术规范的要求，并经检验合格；需要取得我国特种设备生产许可的，应当取得许可"
+    [.art30Para1ImportStandardsAndLicense]
 @[norm_projection] def art30Para1Projection : LegalModel.EnumerationProjection art30Para1Model :=
   art30Para1Map.statement .duty "进口特种设备单位"
     (decode := art30Para1Map.decode)
@@ -268,8 +272,9 @@ theorem grounds_separate :
     "仅核对第 30 条第 2 款。"
     [.art30Para2ImportChineseDocs]
 @[legal_model] def art30Para2Map : LegalModel.EnumerationMapping art30Para2Model :=
-  art30Para2Model.mapSingle
+  art30Para2Model.mapSingleExplicit
     "进口特种设备随附的技术资料和文件应当符合本法第二十一条的规定，其安装及使用维护保养说明、产品铭牌、安全警示标志及其说明应当采用中文"
+    [.art30Para2ImportChineseDocs]
 @[norm_projection] def art30Para2Projection : LegalModel.EnumerationProjection art30Para2Model :=
   art30Para2Map.statement .duty "进口特种设备单位"
     (decode := art30Para2Map.decode)
@@ -281,7 +286,7 @@ theorem grounds_separate :
     "仅核对第 30 条第 3 款。"
     [.art30Para3ImportExportInspectionLaw]
 @[legal_model] def art30Para3Map : LegalModel.EnumerationMapping art30Para3Model :=
-  art30Para3Model.mapSingle "特种设备的进出口检验，应当遵守有关进出口商品检验的法律、行政法规"
+  art30Para3Model.mapSingleExplicit "特种设备的进出口检验，应当遵守有关进出口商品检验的法律、行政法规" [.art30Para3ImportExportInspectionLaw]
 @[norm_projection] def art30Para3Projection : LegalModel.EnumerationProjection art30Para3Model :=
   art30Para3Map.statement .duty "特种设备进出口检验机构"
     (decode := art30Para3Map.decodeExact
@@ -294,7 +299,7 @@ theorem grounds_separate :
     "仅核对第 31 条全文。"
     [.art31AdvanceNotice]
 @[legal_model] def art31ClauseMap : LegalModel.EnumerationMapping art31ClauseModel :=
-  art31ClauseModel.mapSingle "进口特种设备，应当向进口地负责特种设备安全监督管理的部门履行提前告知义务"
+  art31ClauseModel.mapSingleExplicit "进口特种设备，应当向进口地负责特种设备安全监督管理的部门履行提前告知义务" [.art31AdvanceNotice]
 @[norm_projection] def art31ClauseProjection : LegalModel.EnumerationProjection art31ClauseModel :=
   art31ClauseMap.statement .duty "进口特种设备单位"
     (decode := art31ClauseMap.decodeExact
@@ -309,8 +314,9 @@ theorem grounds_separate :
     "仅核对第 82 条第 1 款统领句。"
     [.art82Para1BusinessPenaltyStem]
 @[legal_model] def art82Para1StemMap : LegalModel.EnumerationMapping art82Para1StemModel :=
-  art82Para1StemModel.mapSingle
+  art82Para1StemModel.mapSingleExplicit
     "违反本法规定，特种设备经营单位有下列行为之一的，责令停止经营，没收违法经营的特种设备，处三万元以上三十万元以下罚款；有违法所得的，没收违法所得"
+    [.art82Para1BusinessPenaltyStem]
 @[norm_projection] def art82Para1StemProjection : LegalModel.EnumerationProjection art82Para1StemModel :=
   art82Para1StemMap.statement .penalty "特种设备经营单位"
     (decode := art82Para1StemMap.decodeExact

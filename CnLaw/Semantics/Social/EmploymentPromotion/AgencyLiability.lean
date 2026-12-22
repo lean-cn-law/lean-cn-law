@@ -195,7 +195,7 @@ example : checkFine ⟨.established, .established, .established⟩ (some 1) [200
     "仅核对第 41 条统领句。"
     [.art41Stem]
 @[legal_model] def art41StemMap : LegalModel.EnumerationMapping art41StemModel :=
-  art41StemModel.mapSingle "职业中介机构不得有下列行为"
+  art41StemModel.mapSingleExplicit "职业中介机构不得有下列行为" [.art41Stem]
 @[norm_projection] def art41StemProjection : LegalModel.EnumerationProjection art41StemModel :=
   art41StemMap.statement .prohibition "职业中介机构"
     (decode := art41StemMap.decodeExact
@@ -223,8 +223,9 @@ example : checkFine ⟨.established, .established, .established⟩ (some 1) [200
     "仅核对第 66 条第 1 款。"
     [.art66Para1DocumentPenalty]
 @[legal_model] def art66Para1Map : LegalModel.EnumerationMapping art66Para1Model :=
-  art66Para1Model.mapSingle
+  art66Para1Model.mapSingleExplicit
     "违反本法规定，职业中介机构扣押劳动者居民身份证等证件的，由劳动行政部门责令限期退还劳动者，并依照有关法律规定给予处罚"
+    [.art66Para1DocumentPenalty]
 @[norm_projection] def art66Para1Projection : LegalModel.EnumerationProjection art66Para1Model :=
   art66Para1Map.statement .penalty "职业中介机构"
     (decode := art66Para1Map.decodeExact
@@ -239,8 +240,9 @@ example : checkFine ⟨.established, .established, .established⟩ (some 1) [200
     "仅核对第 66 条第 2 款。"
     [.art66Para2DepositPenalty]
 @[legal_model] def art66Para2Map : LegalModel.EnumerationMapping art66Para2Model :=
-  art66Para2Model.mapSingle
+  art66Para2Model.mapSingleExplicit
     "违反本法规定，职业中介机构向劳动者收取押金的，由劳动行政部门责令限期退还劳动者，并以每人五百元以上二千元以下的标准处以罚款"
+    [.art66Para2DepositPenalty]
 @[norm_projection] def art66Para2Projection : LegalModel.EnumerationProjection art66Para2Model :=
   art66Para2Map.statement .penalty "职业中介机构"
     (decode := art66Para2Map.decodeExact

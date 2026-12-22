@@ -480,7 +480,7 @@ example :
     "仅核对第 35 条第 1 款统领句。"
     [.art35Para1Stem]
 @[legal_model] def art35Para1StemMap : LegalModel.EnumerationMapping art35Para1StemModel :=
-  art35Para1StemModel.mapSingle "县级以上人民政府建立健全公共就业服务体系，设立公共就业服务机构，为劳动者免费提供下列服务"
+  art35Para1StemModel.mapSingleExplicit "县级以上人民政府建立健全公共就业服务体系，设立公共就业服务机构，为劳动者免费提供下列服务" [.art35Para1Stem]
 @[norm_projection] def art35Para1StemProjection : LegalModel.EnumerationProjection art35Para1StemModel :=
   art35Para1StemMap.statement .duty "县级以上人民政府"
     (decode := art35Para1StemMap.decodeExact
@@ -509,7 +509,7 @@ example :
     "仅核对第 35 条第 2 款前半。"
     [.art35Para2Quality]
 @[legal_model] def art35Para2QualityMap : LegalModel.EnumerationMapping art35Para2QualityModel :=
-  art35Para2QualityModel.mapSingle "公共就业服务机构应当不断提高服务的质量和效率"
+  art35Para2QualityModel.mapSingleExplicit "公共就业服务机构应当不断提高服务的质量和效率" [.art35Para2Quality]
 @[norm_projection] def art35Para2QualityProjection : LegalModel.EnumerationProjection art35Para2QualityModel :=
   art35Para2QualityMap.statement .duty "公共就业服务机构"
     (decode := art35Para2QualityMap.decodeExact
@@ -522,7 +522,7 @@ example :
     "仅核对第 35 条第 2 款后半。"
     [.art35Para2NoCommercial]
 @[legal_model] def art35Para2BanMap : LegalModel.EnumerationMapping art35Para2BanModel :=
-  art35Para2BanModel.mapSingle "不得从事经营性活动"
+  art35Para2BanModel.mapSingleExplicit "不得从事经营性活动" [.art35Para2NoCommercial]
 @[norm_projection] def art35Para2BanProjection : LegalModel.EnumerationProjection art35Para2BanModel :=
   art35Para2BanMap.statement .prohibition "公共就业服务机构"
     (decode := art35Para2BanMap.decodeExact "从事经营性活动" "不得从事经营性活动")
@@ -533,7 +533,7 @@ example :
     "仅核对第 35 条第 3 款。"
     [.art35Para3Budget]
 @[legal_model] def art35Para3Map : LegalModel.EnumerationMapping art35Para3Model :=
-  art35Para3Model.mapSingle "公共就业服务经费纳入同级财政预算"
+  art35Para3Model.mapSingleExplicit "公共就业服务经费纳入同级财政预算" [.art35Para3Budget]
 @[norm_projection] def art35Para3Projection : LegalModel.EnumerationProjection art35Para3Model :=
   art35Para3Map.statement .other "各级人民政府"
     (decode := art35Para3Map.decode)
@@ -544,7 +544,7 @@ example :
     "仅核对第 40 条第 1 款统领句。"
     [.art40Para1Stem]
 @[legal_model] def art40Para1StemMap : LegalModel.EnumerationMapping art40Para1StemModel :=
-  art40Para1StemModel.mapSingle "设立职业中介机构应当具备下列条件"
+  art40Para1StemModel.mapSingleExplicit "设立职业中介机构应当具备下列条件" [.art40Para1Stem]
 @[norm_projection] def art40Para1StemProjection : LegalModel.EnumerationProjection art40Para1StemModel :=
   art40Para1StemMap.statement .duty "设立职业中介机构的申请人"
     (decode := art40Para1StemMap.decodeExact
@@ -572,7 +572,7 @@ example :
     "仅核对第 40 条第 2 款。"
     [.art40Para2RegisterThenPermit]
 @[legal_model] def art40Para2Map : LegalModel.EnumerationMapping art40Para2Model :=
-  art40Para2Model.mapSingle "设立职业中介机构应当在工商行政管理部门办理登记后，向劳动行政部门申请行政许可"
+  art40Para2Model.mapSingleExplicit "设立职业中介机构应当在工商行政管理部门办理登记后，向劳动行政部门申请行政许可" [.art40Para2RegisterThenPermit]
 @[norm_projection] def art40Para2Projection : LegalModel.EnumerationProjection art40Para2Model :=
   art40Para2Map.statement .procedure "设立职业中介机构的申请人"
     (decode := art40Para2Map.decodeExact
@@ -587,7 +587,7 @@ example :
     "仅核对第 40 条第 3 款。"
     [.art40Para3UnlicensedBan]
 @[legal_model] def art40Para3Map : LegalModel.EnumerationMapping art40Para3Model :=
-  art40Para3Model.mapSingle "未经依法许可和登记的机构，不得从事职业中介活动"
+  art40Para3Model.mapSingleExplicit "未经依法许可和登记的机构，不得从事职业中介活动" [.art40Para3UnlicensedBan]
 @[norm_projection] def art40Para3Projection : LegalModel.EnumerationProjection art40Para3Model :=
   art40Para3Map.statement .prohibition "未经依法许可和登记的机构"
     (decode := art40Para3Map.decodeExact
@@ -600,7 +600,7 @@ example :
     "仅核对第 40 条第 4 款。"
     [.art40Para4SpecialRules]
 @[legal_model] def art40Para4Map : LegalModel.EnumerationMapping art40Para4Model :=
-  art40Para4Model.mapSingle "国家对外商投资职业中介机构和向劳动者提供境外就业服务的职业中介机构另有规定的，依照其规定"
+  art40Para4Model.mapSingleExplicit "国家对外商投资职业中介机构和向劳动者提供境外就业服务的职业中介机构另有规定的，依照其规定" [.art40Para4SpecialRules]
 @[norm_projection] def art40Para4Projection : LegalModel.EnumerationProjection art40Para4Model :=
   art40Para4Map.statement .exemption "外商投资职业中介机构和向劳动者提供境外就业服务的职业中介机构"
     (decode := art40Para4Map.decodeExact
@@ -615,7 +615,7 @@ example :
     "仅核对第 47 条第 1 款。"
     [.art47Para1GovtGuide]
 @[legal_model] def art47Para1Map : LegalModel.EnumerationMapping art47Para1Model :=
-  art47Para1Model.mapSingle "县级以上地方人民政府和有关部门根据市场需求和产业发展方向，鼓励、指导企业加强职业教育和培训"
+  art47Para1Model.mapSingleExplicit "县级以上地方人民政府和有关部门根据市场需求和产业发展方向，鼓励、指导企业加强职业教育和培训" [.art47Para1GovtGuide]
 @[norm_projection] def art47Para1Projection : LegalModel.EnumerationProjection art47Para1Model :=
   art47Para1Map.statement .duty "县级以上地方人民政府和有关部门"
     (decode := art47Para1Map.decodeExact
@@ -630,7 +630,7 @@ example :
     "仅核对第 47 条第 2 款。"
     [.art47Para2SchoolEnterprise]
 @[legal_model] def art47Para2Map : LegalModel.EnumerationMapping art47Para2Model :=
-  art47Para2Model.mapSingle "职业院校、职业技能培训机构与企业应当密切联系，实行产教结合，为经济建设服务，培养实用人才和熟练劳动者"
+  art47Para2Model.mapSingleExplicit "职业院校、职业技能培训机构与企业应当密切联系，实行产教结合，为经济建设服务，培养实用人才和熟练劳动者" [.art47Para2SchoolEnterprise]
 @[norm_projection] def art47Para2Projection : LegalModel.EnumerationProjection art47Para2Model :=
   art47Para2Map.statement .duty "职业院校、职业技能培训机构与企业"
     (decode := art47Para2Map.decodeExact
@@ -643,7 +643,7 @@ example :
     "仅核对第 47 条第 3 款。"
     [.art47Para3EnterpriseTraining]
 @[legal_model] def art47Para3Map : LegalModel.EnumerationMapping art47Para3Model :=
-  art47Para3Model.mapSingle "企业应当按照国家有关规定提取职工教育经费，对劳动者进行职业技能培训和继续教育培训"
+  art47Para3Model.mapSingleExplicit "企业应当按照国家有关规定提取职工教育经费，对劳动者进行职业技能培训和继续教育培训" [.art47Para3EnterpriseTraining]
 @[norm_projection] def art47Para3Projection : LegalModel.EnumerationProjection art47Para3Model :=
   art47Para3Map.statement .duty "企业"
     (decode := art47Para3Map.decodeExact
@@ -657,8 +657,9 @@ example :
     "仅核对第 52 条第 1 款。"
     [.art52Para1AssistanceSystem]
 @[legal_model] def art52Para1Map : LegalModel.EnumerationMapping art52Para1Model :=
-  art52Para1Model.mapSingle
+  art52Para1Model.mapSingleExplicit
     "各级人民政府建立健全就业援助制度，采取税费减免、贷款贴息、社会保险补贴、岗位补贴等办法，通过公益性岗位安置等途径，对就业困难人员实行优先扶持和重点帮助"
+    [.art52Para1AssistanceSystem]
 @[norm_projection] def art52Para1Projection : LegalModel.EnumerationProjection art52Para1Model :=
   art52Para1Map.statement .duty "各级人民政府"
     (decode := art52Para1Map.decodeExact
@@ -672,8 +673,9 @@ example :
     "仅核对第 52 条第 2 款前句。"
     [.art52Para2Definition]
 @[legal_model] def art52Para2DefMap : LegalModel.EnumerationMapping art52Para2DefModel :=
-  art52Para2DefModel.mapSingle
+  art52Para2DefModel.mapSingleExplicit
     "就业困难人员是指因身体状况、技能水平、家庭因素、失去土地等原因难以实现就业，以及连续失业一定时间仍未能实现就业的人员"
+    [.art52Para2Definition]
 @[norm_projection] def art52Para2DefProjection : LegalModel.EnumerationProjection art52Para2DefModel :=
   art52Para2DefMap.statement .composition "就业困难人员"
     (decode := art52Para2DefMap.decodeExact
@@ -687,7 +689,7 @@ example :
     "仅核对第 52 条第 2 款后句。"
     [.art52Para2ProvincialScope]
 @[legal_model] def art52Para2ScopeMap : LegalModel.EnumerationMapping art52Para2ScopeModel :=
-  art52Para2ScopeModel.mapSingle "就业困难人员的具体范围，由省、自治区、直辖市人民政府根据本行政区域的实际情况规定"
+  art52Para2ScopeModel.mapSingleExplicit "就业困难人员的具体范围，由省、自治区、直辖市人民政府根据本行政区域的实际情况规定" [.art52Para2ProvincialScope]
 @[norm_projection] def art52Para2ScopeProjection : LegalModel.EnumerationProjection art52Para2ScopeModel :=
   art52Para2ScopeMap.statement .authority "省、自治区、直辖市人民政府"
     (decode := art52Para2ScopeMap.decodeExact
@@ -700,7 +702,7 @@ example :
     "仅核对第 53 条前句。"
     [.art53PriorityPlacement]
 @[legal_model] def art53PriorityMap : LegalModel.EnumerationMapping art53PriorityModel :=
-  art53PriorityModel.mapSingle "政府投资开发的公益性岗位，应当优先安排符合岗位要求的就业困难人员"
+  art53PriorityModel.mapSingleExplicit "政府投资开发的公益性岗位，应当优先安排符合岗位要求的就业困难人员" [.art53PriorityPlacement]
 @[norm_projection] def art53PriorityProjection : LegalModel.EnumerationProjection art53PriorityModel :=
   art53PriorityMap.statement .duty "政府投资开发的公益性岗位"
     (decode := art53PriorityMap.decodeExact
@@ -714,7 +716,7 @@ example :
     "仅核对第 53 条后句。"
     [.art53PostSubsidy]
 @[legal_model] def art53SubsidyMap : LegalModel.EnumerationMapping art53SubsidyModel :=
-  art53SubsidyModel.mapSingle "被安排在公益性岗位工作的，按照国家规定给予岗位补贴"
+  art53SubsidyModel.mapSingleExplicit "被安排在公益性岗位工作的，按照国家规定给予岗位补贴" [.art53PostSubsidy]
 @[norm_projection] def art53SubsidyProjection : LegalModel.EnumerationProjection art53SubsidyModel :=
   art53SubsidyMap.statement .right "被安排在公益性岗位工作的人员"
     (decode := art53SubsidyMap.decodeExact
@@ -729,8 +731,9 @@ example :
     "仅核对第 56 条第 1 款。"
     [.art56Para1GovtEmployment]
 @[legal_model] def art56Para1Map : LegalModel.EnumerationMapping art56Para1Model :=
-  art56Para1Model.mapSingle
+  art56Para1Model.mapSingleExplicit
     "县级以上地方人民政府采取多种就业形式，拓宽公益性岗位范围，开发就业岗位，确保城市有就业需求的家庭至少有一人实现就业"
+    [.art56Para1GovtEmployment]
 @[norm_projection] def art56Para1Projection : LegalModel.EnumerationProjection art56Para1Model :=
   art56Para1Map.statement .duty "县级以上地方人民政府"
     (decode := art56Para1Map.decodeExact
@@ -743,8 +746,9 @@ example :
     "仅核对第 56 条第 2 款前句。"
     [.art56Para2FamilyApply]
 @[legal_model] def art56Para2ApplyMap : LegalModel.EnumerationMapping art56Para2ApplyModel :=
-  art56Para2ApplyModel.mapSingle
+  art56Para2ApplyModel.mapSingleExplicit
     "法定劳动年龄内的家庭人员均处于失业状况的城市居民家庭，可以向住所地街道、社区公共就业服务机构申请就业援助"
+    [.art56Para2FamilyApply]
 @[norm_projection] def art56Para2ApplyProjection : LegalModel.EnumerationProjection art56Para2ApplyModel :=
   art56Para2ApplyMap.statement .right "法定劳动年龄内的家庭人员均处于失业状况的城市居民家庭"
     (decode := art56Para2ApplyMap.decodeExact
@@ -758,7 +762,7 @@ example :
     "仅核对第 56 条第 2 款后句。"
     [.art56Para2AgencyOffer]
 @[legal_model] def art56Para2OfferMap : LegalModel.EnumerationMapping art56Para2OfferModel :=
-  art56Para2OfferModel.mapSingle "街道、社区公共就业服务机构经确认属实的，应当为该家庭中至少一人提供适当的就业岗位"
+  art56Para2OfferModel.mapSingleExplicit "街道、社区公共就业服务机构经确认属实的，应当为该家庭中至少一人提供适当的就业岗位" [.art56Para2AgencyOffer]
 @[norm_projection] def art56Para2OfferProjection : LegalModel.EnumerationProjection art56Para2OfferModel :=
   art56Para2OfferMap.statement .duty "街道、社区公共就业服务机构"
     (decode := art56Para2OfferMap.decodeExact
@@ -772,8 +776,9 @@ example :
     "仅核对第 67 条全文。"
     [.art67EducationFundPenalty]
 @[legal_model] def art67ClauseMap : LegalModel.EnumerationMapping art67ClauseModel :=
-  art67ClauseModel.mapSingle
+  art67ClauseModel.mapSingleExplicit
     "违反本法规定，企业未按照国家规定提取职工教育经费，或者挪用职工教育经费的，由劳动行政部门责令改正，并依法给予处罚"
+    [.art67EducationFundPenalty]
 @[norm_projection] def art67ClauseProjection : LegalModel.EnumerationProjection art67ClauseModel :=
   art67ClauseMap.statement .penalty "企业"
     (decode := art67ClauseMap.decodeExact

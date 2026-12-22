@@ -282,7 +282,7 @@ example :
     "仅核对第 27 条第 1 款。"
     [.art27Para1WomenEqualRight]
 @[legal_model] def art27Para1Map : LegalModel.EnumerationMapping art27Para1Model :=
-  art27Para1Model.mapSingle "国家保障妇女享有与男子平等的劳动权利"
+  art27Para1Model.mapSingleExplicit "国家保障妇女享有与男子平等的劳动权利" [.art27Para1WomenEqualRight]
 @[norm_projection] def art27Para1Projection : LegalModel.EnumerationProjection art27Para1Model :=
   art27Para1Map.statement .duty "国家"
     (decode := art27Para1Map.decodeExact
@@ -295,8 +295,9 @@ example :
     "仅核对第 27 条第 2 款。"
     [.art27Para2NoSexHiringBan]
 @[legal_model] def art27Para2Map : LegalModel.EnumerationMapping art27Para2Model :=
-  art27Para2Model.mapSingle
+  art27Para2Model.mapSingleExplicit
     "用人单位招用人员，除国家规定的不适合妇女的工种或者岗位外，不得以性别为由拒绝录用妇女或者提高对妇女的录用标准"
+    [.art27Para2NoSexHiringBan]
 @[norm_projection] def art27Para2Projection : LegalModel.EnumerationProjection art27Para2Model :=
   art27Para2Map.statement .prohibition "用人单位"
     (decode := art27Para2Map.decodeExact
@@ -311,7 +312,7 @@ example :
     "仅核对第 27 条第 3 款。"
     [.art27Para3NoMarriageBirthClause]
 @[legal_model] def art27Para3Map : LegalModel.EnumerationMapping art27Para3Model :=
-  art27Para3Model.mapSingle "用人单位录用女职工，不得在劳动合同中规定限制女职工结婚、生育的内容"
+  art27Para3Model.mapSingleExplicit "用人单位录用女职工，不得在劳动合同中规定限制女职工结婚、生育的内容" [.art27Para3NoMarriageBirthClause]
 @[norm_projection] def art27Para3Projection : LegalModel.EnumerationProjection art27Para3Model :=
   art27Para3Map.statement .prohibition "用人单位"
     (decode := art27Para3Map.decodeExact
@@ -325,7 +326,7 @@ example :
     "仅核对第 29 条第 1 款。"
     [.art29Para1DisabledRight]
 @[legal_model] def art29Para1Map : LegalModel.EnumerationMapping art29Para1Model :=
-  art29Para1Model.mapSingle "国家保障残疾人的劳动权利"
+  art29Para1Model.mapSingleExplicit "国家保障残疾人的劳动权利" [.art29Para1DisabledRight]
 @[norm_projection] def art29Para1Projection : LegalModel.EnumerationProjection art29Para1Model :=
   art29Para1Map.statement .duty "国家"
     (decode := art29Para1Map.decodeExact "保障残疾人的劳动权利" "国家保障残疾人的劳动权利")
@@ -336,7 +337,7 @@ example :
     "仅核对第 29 条第 2 款。"
     [.art29Para2GovtPlanning]
 @[legal_model] def art29Para2Map : LegalModel.EnumerationMapping art29Para2Model :=
-  art29Para2Model.mapSingle "各级人民政府应当对残疾人就业统筹规划，为残疾人创造就业条件"
+  art29Para2Model.mapSingleExplicit "各级人民政府应当对残疾人就业统筹规划，为残疾人创造就业条件" [.art29Para2GovtPlanning]
 @[norm_projection] def art29Para2Projection : LegalModel.EnumerationProjection art29Para2Model :=
   art29Para2Map.statement .duty "各级人民政府"
     (decode := art29Para2Map.decodeExact
@@ -349,7 +350,7 @@ example :
     "仅核对第 29 条第 3 款。"
     [.art29Para3NoDisabledDiscrim]
 @[legal_model] def art29Para3Map : LegalModel.EnumerationMapping art29Para3Model :=
-  art29Para3Model.mapSingle "用人单位招用人员，不得歧视残疾人"
+  art29Para3Model.mapSingleExplicit "用人单位招用人员，不得歧视残疾人" [.art29Para3NoDisabledDiscrim]
 @[norm_projection] def art29Para3Projection : LegalModel.EnumerationProjection art29Para3Model :=
   art29Para3Map.statement .prohibition "用人单位"
     (decode := art29Para3Map.decodeExact "歧视残疾人" "用人单位招用人员，不得歧视残疾人")
@@ -361,7 +362,7 @@ example :
     "仅核对第 31 条前半句。"
     [.art31RuralEqualRight]
 @[legal_model] def art31RightMap : LegalModel.EnumerationMapping art31RightModel :=
-  art31RightModel.mapSingle "农村劳动者进城就业享有与城镇劳动者平等的劳动权利"
+  art31RightModel.mapSingleExplicit "农村劳动者进城就业享有与城镇劳动者平等的劳动权利" [.art31RuralEqualRight]
 @[norm_projection] def art31RightProjection : LegalModel.EnumerationProjection art31RightModel :=
   art31RightMap.statement .right "农村劳动者"
     (decode := art31RightMap.decodeExact
@@ -375,7 +376,7 @@ example :
     "仅核对第 31 条后半句。"
     [.art31NoRuralDiscrimBarrier]
 @[legal_model] def art31BanMap : LegalModel.EnumerationMapping art31BanModel :=
-  art31BanModel.mapSingle "不得对农村劳动者进城就业设置歧视性限制"
+  art31BanModel.mapSingleExplicit "不得对农村劳动者进城就业设置歧视性限制" [.art31NoRuralDiscrimBarrier]
 @[norm_projection] def art31BanProjection : LegalModel.EnumerationProjection art31BanModel :=
   art31BanMap.statement .prohibition "任何组织或个人"
     (decode := art31BanMap.decodeExact
@@ -388,7 +389,7 @@ example :
     "仅核对第 62 条全文。"
     [.art62LawsuitRight]
 @[legal_model] def art62ClauseMap : LegalModel.EnumerationMapping art62ClauseModel :=
-  art62ClauseModel.mapSingle "违反本法规定，实施就业歧视的，劳动者可以向人民法院提起诉讼"
+  art62ClauseModel.mapSingleExplicit "违反本法规定，实施就业歧视的，劳动者可以向人民法院提起诉讼" [.art62LawsuitRight]
 @[norm_projection] def art62ClauseProjection : LegalModel.EnumerationProjection art62ClauseModel :=
   art62ClauseMap.statement .right "劳动者"
     (decode := art62ClauseMap.decodeExact
