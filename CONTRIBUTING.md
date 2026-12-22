@@ -70,9 +70,18 @@
 5. **工程开发 PR 与公众科普报告分离**
    - 常规形式化建模、语料收录与工具链 PR 不得混入图文公众报告（`site/public/`）；历史已冻结的一、二期研究报告与公众报告归档 HTML 严禁改动。
 
+### 优先方向与防碎片化合批指引
+
+为让社区算力、法学复核与独立审查吞吐产生最大杠杆，减少已覆盖法律上的碎片化拆单与重复工具内耗，建议按以下四个梯队选择任务（实时指标见[`docs/STATUS.md`](docs/STATUS.md)，详细里程碑验收标准见[`docs/ROADMAP.md`](docs/ROADMAP.md)）：
+
+1. **第一梯队**（当前核心卡点）：优先补齐尚未完成首次实质建模的现行全国性法律（运行 `python scripts/semantic_coverage.py --uncovered` 并核对开放 PR 与看板），以及推进[疑似漏洞复核中心](https://lean-cn-law.com/defects/index.html)与分部门法学复核队列（#442–#449）的人工定性，将已确认的真瑕疵转化为纯内核 Lean 4 反例与修法补丁证明。
+2. **第二梯队**（第三阶段未完成核心里程碑）：主攻两高高频司法解释深度建模与指导性案例校准（见[指导性案例校准指南](docs/guiding-case-calibration.md)，新证明放入所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/`）、1,800 款规范要件的法学专家独立双标（`--blind` / `--reviewed`，见[规范要件评测指南](docs/element-evaluation.md)）、多版本立法史回归，以及高频部门规章与跨省市地方备案审查横向对照（见[地方备案审查指南](docs/local-filing-review.md)）。
+3. **第三梯队**（已覆盖全国性法律深化——合批倡议）：对已在 `data/semantic_coverage/` 登记过的全国性法律补充例外、跨法衔接或深层章节时，**倡议按同法同章、共享前提与可独立审阅的规模合批提交（对齐 [`AGENTS.md`](AGENTS.md) 第四条第 2 款，只提醒、不限制投稿，也不固定捆绑法律部数）**，减少连续投递碎片化单条微 PR 造成的独立审查与 CI 队列积压；定向响应具体法学复核意见或证成独立法定漏洞反例仍可直接单法提交。
+4. **第四梯队**（工程门禁与治理基础设施——倡议先锚定真实痛点）：新增静态检查、架构门禁、评测基准或自动化脚本 PR 时，**建议先关联具体 Issue、讨论或复现瓶颈并核查开放 PR 避免重复实现**（倡议口径，不限制合理改进投稿）；凡可能影响在途 PR 的强制门禁须提供有界过渡窗口（详见[高影响基建核查清单](.agents/skills/lean-cn-law-pr-review/high-impact.md)）。
+
 ### 按专题推进全国法律建模与证据登记
 
-每部法律只计一次。补充例外、梳理法律间的衔接和纠正已有模型，与首次建模同样重要。欢迎在[社区分工讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/1735)找搭档。
+每部法律只计一次。补充例外、梳理法律间的衔接和纠正已有模型，与首次建模同样重要（对已登记法律的多轮深化，倡议参照上文第三梯队按同法同章、共享前提与可独立审阅的规模合批提交，只提醒、不限制投稿）。欢迎在[社区分工讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/1735)找搭档。
 
 1. **挑一个问题。** 运行 `python scripts/semantic_coverage.py --uncovered --department Economic` 查经济法中尚无专题登记的法律，去掉部门参数可查全国。先在源码、[开放 PR](https://github.com/lean-cn-law/lean-cn-law/pulls) 和 [Project #1](https://github.com/orgs/lean-cn-law/projects/1) 查重。已有成果可以补登记。新工作按章或专题共用一张 `Statute Batch` 卡，写明适用场景、关联条款、分工和验收边界。
 2. **一起核对。** 熟悉法律的伙伴可直接在卡片关联的 PR 上说明适用版本、条件、例外，以及改变哪个事实会怎样改变结论。建模者把这些判断写入双语映射，证明可执行规则的全称性质，并用从法源独立推得的[临界结果](https://github.com/lean-cn-law/lean-cn-law/discussions/1739)检验模型。
@@ -86,7 +95,7 @@
    - **逐字核对原文**：所有新增或修订条文引用必须以 `corpus/` 与国家官方数据库原文为准，禁止编造或删改。
    - **配套规范检索**：提交新发现时，写明核对过的生效司法解释、行政法规、部门规章及登记规范与对应条款，说明已解决、部分回应或尚未回应的具体场景；未查到适用条款时注明检索来源与日期。
    - **精确算术表达**：金额统一使用整数“分”（`Nat`），比例/继承份额采用正分母有理数，杜绝浮点近似。
-   - **防御性校验与全称定理**：对外公开的函数（尤其是返回 `Option` 的规则判定）应拦截非法输入，并为 `none` 分支与零值/临界边界补充全称量化定理（避免空真与遗漏分支）。
+   - **防御性校验、三态刻画与全称定理**：对外公开的函数（尤其是返回 `Option` 的规则判定）应拦截非法输入，并为 `none` 分支与零值/临界边界补充全称量化定理（避免空真与遗漏分支）；使用 `FactStatus` 时，若否定和待核影响不同处理，或另有边界证明要求，须在适用域内证明相应区别。若只承诺筛选肯定项，其他状态无需区分且无另证要求，证明肯定充要即可。多分量输出须逐项约束所承诺的性质，也可证明完整返回值等式。详见[形式化建模与证明自查清单](.agents/skills/lean-cn-law-formalize/proof-and-modeling-checklist.md)。
    - **反隐藏冲突铁律（No-Hiding Rule）**：正面形式化建模时若发现边界真空、罚则/算术倒挂、程序死锁、跨法冲突或多重解释分歧，**严禁通过擅自添设原文之外的前置条件绕过冲突**；须忠实建模、显性证明反例或分歧定理（多解释情形使用 `CnLaw/Kernel/Interpretation.lean`），并登记入缺陷复核队列。
    - **法律术语相对性（Legal Term Relativity）**：同一中文法律术语（如善意、占有、亲属、重大损失等）在不同部门法与具体法律中可能具有不同外延；除非制定法明文转致，须按所属法律与条文限定作用域，禁止合并为单一全局共享类型。
    - **纯内核零妥协**：严禁出现 `sorry`、`admit`、`native_decide`、自定义 `axiom` 或模块顶层 `set_option maxRecDepth`。
@@ -94,17 +103,27 @@
    - 确保已安装与 [`lean-toolchain`](lean-toolchain) 一致的 Lean `v4.36.0` 与 Python 3.10+。运行 `python -m pip install -r scripts/search-requirements.txt` 安装边界求解器。
    - `CnLaw/Generated/`、`reports/`、`results/` 与自动生成的站点 HTML 页面只通过脚本更新；若修改了由 `build_site.py` 渲染的文档页面（如 `ROADMAP.md`、`CONTRIBUTING.md`、`developer-guide.md`、`maintainer-playbook.md`、`audit-log.md`），请运行 `python scripts/build_site.py --exclude-phase3` 同步对应 HTML。
    - 若 CI 提示生成文件未同步，可从运行摘要下载 `generated-files-patch`，在 PR 分支根目录用 `git apply` 应用并提交。
-   - 在专题分支上分**提交前**与**变更进入本地 `HEAD` 后、提请审查（Ready）前**两阶段在仓库根目录运行全量核验与增量语义架构门禁（`<base-ref>` 替换为本次 PR 要比较的本地基线提交或引用）：
+   - 在专题分支上分**提交前**与**变更进入本地 `HEAD` 后、提请审查（Ready）前**两阶段在仓库根目录运行全量核验与一键作者侧预检（`<base-ref>` 替换为本次 PR 要比较的本地基线提交或引用）：
      ```sh
      # 1) 提交前（或每次更新工作区后）：运行全量本地核验
      python scripts/verify_all.py --base "<base-ref>"
-     # 2) 变更进入本地 HEAD 后、提请审查（Ready）前：运行增量语义架构门禁（仅检查 base..HEAD 已提交改动；追加或 amend 提交后须重跑）
+     # 2) 变更进入本地 HEAD 后、提请审查（Ready）前：运行统一作者侧一键预检
+     #    （串联映射作用域绑定核查、语义架构门禁、NormVerify 只读校验、静态高频缺陷排查、可读性检查与定向变异测试）
+     python scripts/preflight_pr.py --base "<base-ref>"
+     # 如需分步单独运行增量架构门禁或映射绑定核查（仅检查 base..HEAD 已提交改动；追加或 amend 提交后须重跑）：
      python scripts/check_semantics_conformance.py --base "<base-ref>"
+     python scripts/theorem_map_build.py --check-topic --base "<base-ref>"
      ```
+     作者预检默认在每个语义模块的 24 个变异名额中，优先抽取 9 个把待核改成否定的候选，其余名额按算子和定义轮转。任一组不足时由另一组补足。单文件复现使用 `python scripts/semantic_mutation_check.py --file <路径> --author-priority --check-downstream`。对存活变异先找能改变公开输出的输入，排除等价或不可达分支。
+
+     预检还按唯一条款或定理对齐变更涉及的双语映射行，提示明确的状态、条件连接、义务与数量边界差异。`mapping_semantics` 仅供复核。未配对、缺少共同信号或未提示的内容仍需逐条对照原文和模型。
+
      在 `main` 上执行无基线核验时，改用 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`（`check_semantics_conformance.py` 为增量差异门禁，不接受 `--no-base`；全仓盘点请使用 `--inventory`）。
    - 新的判例校准或回归证明应直接置于所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块；历史 `scripts/judgments/*.lean` 仅作存量回归保留（支持删除式迁出，CI 增量门禁拒绝在 `scripts/` 下新增或改写 `.lean` 文件，详见 [`scripts/README.md`](scripts/README.md)）。单独复测存量回放可执行 `lake build` 后运行 `lake env lean --run scripts/judgments/<文件名>.lean`。
-3. **独立审查与文档索引**
+3. **独立审查、超时接力收尾与文档索引**
+   - **按授权核实送审状态（区分 Ready 与明确保留的草稿）**：作者已授权送审且本地核验通过时，按[送审检查](.agents/skills/lean-cn-law-pr-repair/ready.md)直接以 Ready 提交或在同一轮核实 `isDraft=false`；明确标注保留（负控、开发中勿接管或等待前置依赖）以及 6 小时内仍在活跃推进的草稿均按作者原意保留。
    - PR 就绪后，由一名未参与撰写的独立审查者按 [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](.agents/skills/lean-cn-law-pr-review/SKILL.md) 执行渐进式审查（必查意图对齐、全系统对齐与安全底线，并按 diff 仅加载命中的专项与高影响清单），实质问题解决后给出 `VERDICT: CONVERGED`；外部 Fork PR 由维护者完整审阅差异后核准 CI。
+   - **放心提交，不必担心无暇跟进**：若您的 Ready PR 收到修改意见、已确认失败的必需 CI 或合并冲突后**超过 6 小时**暂无空跟进（或未声明保留的 Draft 超过 6 小时无动静），维护者核实实时状态后可直接接力按最新标准补齐完善（完整保留您的原始署名，不覆写提交历史），转为 Ready 后再交由未参与代修的独立审查者复审合入；如您希望自行慢慢打磨或专门保留草稿，只需在标题、正文、标签或评论中注明“保留草稿”“请勿接管”或“负控”即可。
    - 更多文档见：最高准则 [`AGENTS.md`](AGENTS.md) · 开源治理 [`GOVERNANCE.md`](GOVERNANCE.md) · 开发者指南 [`docs/developer-guide.md`](docs/developer-guide.md) · 维护者手册 [`docs/maintainer-playbook.md`](docs/maintainer-playbook.md) · 实时状态 [`docs/STATUS.md`](docs/STATUS.md) · 决策记录 [`docs/decisions.md`](docs/decisions.md) · PR 清单 [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)。
 
 ### 按法律部门构建试点模块
