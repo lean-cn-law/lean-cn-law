@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.Common
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.Common
 
 /-!
 # 《中华人民共和国民事诉讼法》（2023 年修正）第十九章与第二十章（执行一般规定与执行申请）语义模型

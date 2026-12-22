@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.Common
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.Common
 
 /-!
 # 《中华人民共和国民事诉讼法》（2023 年修正）第二十三章至第二十五章（涉外原则、管辖、送达取证与期间）语义模型

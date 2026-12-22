@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.Common
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.EnforcementGeneralAndApplication
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.Common
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.EnforcementGeneralAndApplication
 
 /-!
 # 《中华人民共和国民事诉讼法》（2023 年修正）第二十六章、第二十七章与附则（第 288–306 条）语义模型

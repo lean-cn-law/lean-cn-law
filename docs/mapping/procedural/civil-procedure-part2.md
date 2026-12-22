@@ -3,7 +3,7 @@
 ## 《中华人民共和国民事诉讼法》（2023 年修正）第 156–306 条：判决裁定、简易与小额、二审、特别程序、审判监督、督促与公示催告、执行及涉外特别规定
 
 [《中华人民共和国民事诉讼法》](https://flk.npc.gov.cn/)（`cn_09_003`，2023 年 9 月 1 日第十四届全国人大常委会第五次会议修正，2024 年 1 月 1 日施行；官方文本核对参照全国人大常委会法制工作委员会公开文本与[最高人民法院知识产权法庭公开全文](https://ipc.court.gov.cn/zh-cn/news/view-6231.html)）。
-本分片在独立目录 `CnLaw/Semantics/Procedural/CivilProcedurePart2/` 下覆盖第 156 条至第 306 条中主干尚未登记且与在途开放贡献互不重叠的全部 139 条条文（不触动主干既有模块覆盖的第 165、178、180、186、198、200–204 条，亦不触动在途开放贡献所涉第 253、264 条）。共用纯数学阈值、三值强克林逻辑引理及 `CnLaw.Kernel.TimePeriod` 精确公历运算工具置于 `CnLaw.Semantics.Procedural.CivilProcedurePart2.Common`。
+本分片在独立目录 `CnLaw/Semantics/Procedural/CivilProcedurePart1/` 下覆盖第 156 条至第 306 条中主干尚未登记且与在途开放贡献互不重叠的全部 139 条条文（不触动主干既有模块覆盖的第 165、178、180、186、198、200–204 条，亦不触动在途开放贡献所涉第 253、264 条）。共用纯数学阈值、三值强克林逻辑引理及 `CnLaw.Kernel.TimePeriod` 精确公历运算工具置于 `CnLaw.Semantics.Procedural.CivilProcedurePart1.Common`。
 
 | 模块与章节范围 | 覆盖条文（共 139 条） | 核心核验规则与关键边界 | 代表公开定理（共 151 条） |
 | --- | --- | --- | --- |

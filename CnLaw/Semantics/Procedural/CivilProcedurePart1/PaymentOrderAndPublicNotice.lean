@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.Common
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.Common
 
 /-!
 # 《中华人民共和国民事诉讼法》（2023 年修正）第十七章（督促程序）与第十八章（公示催告程序）语义模型

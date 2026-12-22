@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Procedural.CivilProcedurePart2.Common
+import CnLaw.Semantics.Procedural.CivilProcedurePart1.Common
 
 /-!
 # 《中华人民共和国民事诉讼法》（2023 年修正）第十六章（审判监督程序）语义模型
