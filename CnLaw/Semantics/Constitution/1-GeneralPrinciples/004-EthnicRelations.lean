@@ -1,3 +1,4 @@
+import CnLaw.Syntax.RuleConditions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
@@ -186,22 +187,21 @@ formalized_article article4
             | DET "任何" =>
                 model root_field targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
-            | NOUN "民族" condition_input =>
-                use_term ethnicEquality.communityTerm as protectedCommunity =>
+            | NOUN "民族" =>
+                use_term ethnicEquality.communityTerm as root_field protectedCommunity =>
                   { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
           | PART "的" =>
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。" }
         -- AI 层级原文：名词短语｜歧视和压迫
-        | NOUN collect targetedActions
-          | NOUN "歧视" condition_input =>
+        | NOUN collect targetedActions model targeting := ConditionGrouping.any
+          | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
-          | CCONJ "和" =>
-              model eitherConduct : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                { explanation := "两类行为分别禁止，核对一项时无需另项也已发生。" }
-          | NOUN "压迫" .conj condition_input =>
+          | CCONJ "和",
+              { explanation := "两类行为分别禁止，核对一项时无需另项也已发生。", value := .term ethnicConductBans.targeting.combinePair }
+          | NOUN "压迫" .conj =>
               model oppression : ObjectId := ⟨"cn.constitution.art4.oppression"⟩ =>
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
       , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
@@ -210,7 +210,7 @@ formalized_article article4
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
               { applies := fun (force, target, discriminates, oppresses) =>
-                  force.and (target.and (ethnicConductBans.eitherConduct discriminates oppresses))
+                  force.and (target.and (ethnicConductBans.targeting.combinePair discriminates oppresses))
                 blocked := fun _ => .negated
                 effect := .prohibition } =>
             model targetedStatus :
@@ -235,10 +235,10 @@ formalized_article article4
         -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
         | VERB .adjunction
           -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
-          | VERB collect conductObjects
+          | VERB collect conductObjects model harms := ConditionGrouping.any
             -- AI 层级原文：动词短语｜破坏民族团结
             | VERB
-              | VERB "破坏" condition_input =>
+              | VERB "破坏" =>
                   model undermining : ObjectId := ⟨"cn.constitution.art4.undermineEthnicUnity"⟩ =>
                     { explanation := "破坏的宾语在此是民族团结，不因同字复用第一条的行为解释。" }
               -- AI 层级原文：名词短语｜民族团结
@@ -252,12 +252,11 @@ formalized_article article4
                 , { description := "把前句民族关系中的团结性质放在破坏的对象位置，不把任意团结都算进来。"
                     formalization := fun node =>
                       model root_field unityTarget := ethnicConductBans.unityHead => node }
-            | CCONJ "和" =>
-                model eitherHarm : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                  { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。" }
+            | CCONJ "和",
+                { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。", value := .term ethnicConductBans.harms.combinePair }
             -- AI 层级原文：动词短语｜制造民族分裂
             | VERB .conj
-              | VERB "制造" condition_input =>
+              | VERB "制造" =>
                   model causing : ObjectId := ⟨"cn.constitution.art4.causeEthnicDivision"⟩ =>
                     { explanation := "另一分支的动作，不要求先发生前一分支。" }
               -- AI 层级原文：名词短语｜民族分裂
@@ -273,16 +272,15 @@ formalized_article article4
                       model root_field divisionTarget := ethnicConductBans.divisionHead => node }
           | PART "的",
             { explanation := "两个动宾短语共同限定行为，保留各自对象。", value := .term ethnicConductBans.conductObjects }
-        | NOUN "行为" =>
-            model prohibitedConduct : (FactStatus → FactStatus → FactStatus) := ethnicConductBans.eitherHarm =>
-              { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。" }
+        | NOUN "行为",
+            { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。", value := .term ethnicConductBans.harms.combinePair }
       , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。",
           formalization := fun node =>
             model root_field divisionRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
               { applies := fun (force, undermines, causes) =>
-                    force.and (ethnicConductBans.prohibitedConduct undermines causes)
+                    force.and (ethnicConductBans.harms.combinePair undermines causes)
                 blocked := fun _ => .negated
                 effect := .prohibition } =>
             model divisionStatus :
@@ -902,6 +900,17 @@ private def reattachLawful (tree : ProtectionTree) : ProtectionTree :=
   protectionAndRelations.retainedSource.evaluate .amended2018).isNone
 
 private def prohibitions := ethnicConductBans.model.expected
+
+-- Read the realized local groups independently of the projected rule.
+open CnLaw.Organization in
+private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part => do
+  let op ← part.value.cat.note.bind (·.conditionGrouping)
+  let c ← (ClauseTree.compileCondition (Facts := Unit) part
+    (fun _ => some (fun _ => .undetermined))).toOption
+  return (op, c.inputs)
+
+#guard localGroups == [(.any, [`discrimination, `oppression]),
+  (.any, [`undermining, `causing])]
 
 #guard prohibitions.targetedRule.activeStatus
   (.established, .established, .established, .negated) == .established

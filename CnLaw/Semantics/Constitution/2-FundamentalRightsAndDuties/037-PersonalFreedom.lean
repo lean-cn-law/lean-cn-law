@@ -225,11 +225,11 @@ formalized_article article37
       -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
       | VERB
         -- AI 层级原文：动词短语｜非法拘禁
-        | VERB
+        | VERB model detentionTest := ConditionGrouping.all
           | ADV "非法" .advmod =>
               model unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
                 { explanation := "与拘禁证据独立；缺证不判为合法。" }
-          | VERB "拘禁" condition_input =>
+          | VERB "拘禁" =>
               model detentionAction : ObjectId := ⟨"cn.constitution.art37.detention"⟩ =>
                 { explanation := "拘禁行为；是否非法另由证据核定。" }
         | CCONJ "和",
@@ -254,10 +254,10 @@ formalized_article article37
               model unlawfulOther : ObjectId := ⟨"cn.constitution.art37.unlawfulOther"⟩ =>
                 { explanation := "与剥夺或者限制的行为类别独立。" }
           -- AI 层级原文：动词短语｜剥夺或者限制
-          | VERB
+          | VERB model libertyTest := ConditionGrouping.any
             -- AI 层级原文：动词短语｜剥夺
             | VERB
-              | VERB "剥夺" condition_input =>
+              | VERB "剥夺" =>
                   model deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
                     { explanation := "剥夺公民的人身自由；其他方法与非法性另证。" }
               , { description := "「剥夺」是并列行为中的第一项，备选读法可只由此项承接「以其他方法」。",
@@ -266,7 +266,7 @@ formalized_article article37
               { explanation := "剥夺和限制择一，均以人身自由为对象。", value := .term prohibitDetentionAndSearch.libertyObject }
             -- AI 层级原文：动词短语｜限制
             | VERB .conj
-              | VERB "限制" condition_input =>
+              | VERB "限制" =>
                   model restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
                     { explanation := "限制公民的人身自由；所需方式随选定读法而定。" }
             , { description := "默认修饰对象是两个行为的并列组。", syntaxRef := some `deprivationOrRestriction }
@@ -311,9 +311,9 @@ formalized_article article37
                     (NKind × ObjectId) FactStatus) :=
                   { applies := fun (inScope, citizen, detention, unlawfulDetention,
                         otherMethod, deprivation, restriction, unlawfulOther) =>
-                      inScope.and ((unlawfulDetention.and detention).or
+                      inScope.and ((prohibitDetentionAndSearch.detentionTest.combinePair unlawfulDetention detention).or
                         (citizen.and (otherMethod.and (unlawfulOther.and
-                          (deprivation.or restriction)))))
+                          (prohibitDetentionAndSearch.libertyTest.combinePair deprivation restriction)))))
                     blocked := fun _ => .negated
                     effect := (prohibitDetentionAndSearch.detentionModality,
                       prohibitDetentionAndSearch.personalFreedom) } =>
@@ -345,11 +345,11 @@ formalized_article article37
           model root_field searchModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       -- AI 层级原文：动词短语｜非法搜查公民的身体
-      | VERB
+      | VERB model searchTest := ConditionGrouping.all
         | ADV "非法" .advmod =>
             model unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
               { explanation := "只限定身体搜查，不与拘禁的合法性混用。" }
-        | VERB "搜查" condition_input =>
+        | VERB "搜查" =>
             model searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
               { explanation := "搜查公民身体；是否非法另由证据核定。" }
         -- AI 层级原文：名词短语｜公民的身体
@@ -376,7 +376,7 @@ formalized_article article37
                   (FactStatus × FactStatus × FactStatus × FactStatus)
                   (NKind × ObjectId) FactStatus) :=
                 { applies := fun (inScope, citizen, search, unlawfulSearch) =>
-                    inScope.and (citizen.and (search.and unlawfulSearch))
+                    inScope.and (citizen.and (prohibitDetentionAndSearch.searchTest.combinePair unlawfulSearch search))
                   blocked := fun _ => .negated
                   effect := (prohibitDetentionAndSearch.searchModality,
                     prohibitDetentionAndSearch.body) } =>
@@ -623,6 +623,18 @@ private def statuses : List FactStatus := [.established, .negated, .undetermined
   statuses.all fun a => statuses.all fun b => statuses.all fun c => statuses.all fun execution =>
     active (.established, .established, .established, a, b, c, execution) ==
       ((a.or (b.or c)).and execution).not
+
+-- Read the realized local groups independently of the projected rule.
+open CnLaw.Organization in
+private def localGroups := prohibitDetentionAndSearch.syntax.subtrees.filterMap fun part => do
+  let op ← part.value.cat.note.bind (·.conditionGrouping)
+  let c ← (ClauseTree.compileCondition (Facts := Unit) part
+    (fun _ => some (fun _ => .undetermined))).toOption
+  return (op, c.inputs)
+
+#guard localGroups == [(.all, [`unlawfulDetention, `detentionAction]),
+  (.any, [`deprivationAction, `restrictionAction]),
+  (.all, [`unlawfulSearch, `searchAction])]
 
 -- Remove the condition marker from the realized tree but keep every original word.
 private def removeConditionGrouping (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)

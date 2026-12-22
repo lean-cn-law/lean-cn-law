@@ -3946,16 +3946,25 @@ private def groupedModifiers (children : TSyntaxArray `articleIndentedLine) :
     let specs := c.raw[4]
     return ⟨c.raw.setArg 4 (specs.setArgs (specs.getArgs.push input.raw))⟩
 
-/-- Only a declared conditional with a logical operation opts into this
-inference. Follow predicate heads and conjuncts, never subjects, objects,
-modifier subtrees or review expressions. Existing explicit inputs select
+private def namedOperation? (spec : TSyntax `articlePhraseExport) : Option (TSyntax `ident) :=
+  match spec with
+  | `(articlePhraseExport| model $id:ident := $v:term) =>
+    if v.raw.isIdent && [`ConditionGrouping.all, `ConditionGrouping.any].contains v.raw.getId
+    then some id else none
+  | _ => none
+
+/-- An explicit logical group selects its direct typed operands, independently
+of clause linking. Follow matching heads and conjuncts, never descend into
+objects or modifier subtrees. A direct adverbial operand must itself carry
+a typed key. Existing explicit inputs select
 the whole operand set and are not supplemented by inference. -/
-private partial def predicateInput (line : TSyntax `articleIndentedLine) :
+private partial def predicateInput (head : Name) (line : TSyntax `articleIndentedLine) :
     MacroM (TSyntax `articleIndentedLine) := do
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str $[. $rel:ident]? $[export_term $term:ident]? => $v:term) =>
-    unless tag.getId == `VERB do return line
-    if rel.any (·.getId != `conj) then
+    let modifier := tag.getId == `ADV && rel.any (·.getId == `advmod)
+    unless tag.getId == head || modifier do return line
+    if !modifier && rel.any (·.getId != `conj) then
       Macro.throwErrorAt line "expected a predicate head or conjunct in the condition"
     let `(model $_id:ident : $ty:term := $_value:term => $_note:term) := v |
       Macro.throwErrorAt v "expected a single typed condition predicate"
@@ -3964,11 +3973,12 @@ private partial def predicateInput (line : TSyntax `articleIndentedLine) :
       Macro.throwErrorAt v "expected a single typed condition predicate"
     `(articleIndentedLine| | $tag $text $[. $rel]? $[export_term $term]? condition_input => $v)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
-    unless [`S, `VERB].contains tag.getId &&
+    unless (tag.getId == `S || tag.getId == head) &&
         marks.all (fun m => [`conj, `not, `all, `any].contains m.getId) do return line
-    let nested ← children.mapM predicateInput
+    let nested ← children.mapM (predicateInput (if tag.getId == `S then `VERB else tag.getId))
     if (nested.filter hasConditionInput).size > 1 &&
-        !(marks.any (fun m => [`all, `any].contains m.getId) ||
+        !(exports.any (fun e => (namedOperation? e).isSome) ||
+          marks.any (fun m => [`all, `any].contains m.getId) ||
           children.any (fun c => (conditionLink? c).isSome)) then
       Macro.throwErrorAt line "ambiguous condition predicates require a grouping"
     return ⟨line.raw.setArg 7 (line.raw[7].setArgs (nested.map (·.raw)))⟩
@@ -4076,7 +4086,6 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
     let endpoints ← clauseEndpoints children
-    let conditional := supporting && marks.any (·.getId == `conditional)
     let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
     let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
     let negate := modes[0]?.any (·.getId == `not)
@@ -4084,8 +4093,13 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if operation.size > 1 || operation.any (·.getId == `not) then
       Macro.throwErrorAt line "expected one operation optionally preceded by negation"
     let links := children.filterMap conditionLink?
-    let children ← if conditional && (!operation.isEmpty || !links.isEmpty) &&
-        !children.any hasConditionInput then children.mapM predicateInput else pure children
+    let head := if tag.getId == `S then `VERB else tag.getId
+    -- A named operator can be consumed by the rule and reviewed on this
+    -- very node. Never infer a condition from the POS or a bare collection.
+    let named := exports.filterMap namedOperation?
+    if named.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
+    let children ← if (!operation.isEmpty || !links.isEmpty || !named.isEmpty) &&
+        !children.any hasConditionInput then children.mapM (predicateInput head) else pure children
     let mut review := review
     let mut groupingField := none
     if let some note := review then
@@ -4096,6 +4110,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         if let some body := body then
           if let `(fun $_:ident => $chain:term) := body then groupingField ← groupingModel? chain
     let children ← if groupingField.isSome then groupedModifiers children else pure children
+    if let some (id : TSyntax `ident) := named[0]? then
+      if groupingField.isSome then Macro.throwErrorAt id "duplicate condition reading"
+      groupingField := some id
     if !modes.isEmpty || !links.isEmpty || groupingField.isSome then
       let operands := children.map hasConditionInput
       if (operands.filter id).size < 2 then Macro.throwErrorAt line "expected separate condition operands"
@@ -4201,6 +4218,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
+      | `(articlePhraseExport| model $id:ident := $value:term) =>
+        unless named.any (·.getId == id.getId) do Macro.throwErrorAt id "expected a condition operation"
+        child ← `(model root_field $id:ident : ConditionGrouping := $value:term => $child:term)
       | `(articlePhraseExport| condition_input) =>
         let some key := inputKey | Macro.throwErrorAt spec "missing condition input"
         child ← `(ClauseTree.withConditionInput $child $(quote key.getId))

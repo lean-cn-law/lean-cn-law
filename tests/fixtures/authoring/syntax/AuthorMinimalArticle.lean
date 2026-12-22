@@ -6,6 +6,29 @@ import CnLaw.Kernel.Objects
 namespace CnLaw.AuthorMinimalArticle
 open CnLaw.Syntax CnLaw.Objects
 
+-- Local evidence groups need neither a subordinate clause nor a second operation.
+/-- error: expected a predicate head or conjunct in the condition -/
+#guard_msgs in
+#check
+  (| S
+    | NOUN .any
+      | NOUN "a" => model first : ObjectId := ⟨"a"⟩ => {}
+      | NOUN "b" .obj => model second : ObjectId := ⟨"b"⟩ => {})
+/-- error: expected separate condition operands -/
+#guard_msgs in
+#check
+  (| S
+    | VERB .all
+      | ADV "x" .advmod
+      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {})
+/-- error: duplicate condition reading -/
+#guard_msgs in
+#check
+  (| S
+    | VERB .any model combine := ConditionGrouping.all
+      | ADV "x" .advmod => model qualifier : ObjectId := ⟨"x"⟩ => {}
+      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {})
+
 -- The authoring prefix must not reserve an ordinary Lean name.
 example (model : Nat → Nat) : model (1 + 0) = model 1 := rfl
 
