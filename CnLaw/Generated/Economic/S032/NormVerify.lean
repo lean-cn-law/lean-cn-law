@@ -15,6 +15,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_05_032 CnLawNational.S.Economic.S032.statute "2014-08-31"
 #guard CnLawNational.S.Economic.S032.sha256 == "16177c00ef3b055257831a04cfdce4920eb6630d2ceceb012c35ca179e70e940"
 
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",1,0,"1","为了规范政府采购行为，提高政府采购资金的使用效益，维护国家利益和社会公共利益，保护政府采购当事人的合法权益，促进廉政建设，制定本法。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[2,10],[11,24],[25,38],[39,53],[54,60]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",2,0,"1","在中华人民共和国境内进行的政府采购适用本法。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,21]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",2,0,"2","本法所称政府采购，是指各级国家机关、事业单位和团体组织，使用财政性资金采购依法制定的集中采购目录以内的或者采购限额标准以上的货物、工程和服务的行为。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,73]],"unmappedClauses":[]}
@@ -28,6 +30,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",2,0,"6","本法所称工程，是指建设工程，包括建筑物和构筑物的新建、改建、扩建、装修、拆除、修缮等。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,42]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",2,0,"7","本法所称服务，是指除货物和工程以外的其他政府采购对象。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",3,0,"1","政府采购应当遵循公开透明原则、公平竞争原则、公正原则和诚实信用原则。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[8,14],[15,21],[22,26],[27,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",4,0,"1","政府采购工程进行招标投标的，适用招标投标法。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,21]],"unmappedClauses":[]}
 
@@ -44,6 +48,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",7,0,"3","纳入集中采购目录的政府采购项目，应当实行集中采购。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,24]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",8,0,"1","政府采购限额标准，属于中央预算的政府采购项目，由国务院确定并公布；属于地方预算的政府采购项目，由省、自治区、直辖市人民政府或者其授权的机构确定并公布。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,74]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",9,0,"1","政府采购应当有助于实现国家的经济和社会发展政策目标，包括保护环境，扶持不发达地区和少数民族地区，促进中小企业发展等。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[28,32],[33,47],[48,56]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",10,0,"1","政府采购应当采购本国货物、工程和服务。但有下列情形之一的除外："],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,31]],"unmappedClauses":[]}
 
@@ -62,6 +68,10 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",12,0,"1","在政府采购活动中，采购人员及相关人员与供应商有利害关系的，必须回避。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",12,0,"2","前款所称相关人员，包括招标采购中评标委员会的组成人员，竞争性谈判采购中谈判小组的组成人员，询价采购中询价小组的组成人员等。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,60]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",13,0,"1","各级人民政府财政部门是负责政府采购监督管理的部门，依法履行对政府采购活动的监督管理职责。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[0,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",14,0,"1","政府采购当事人是指在政府采购活动中享有权利和承担义务的各类主体，包括采购人、供应商和采购代理机构等。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[34,37],[38,41],[42,48]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",15,0,"1","采购人是指依法进行政府采购的国家机关、事业单位、团体组织。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh1To2"],"spans":[[0,28]],"unmappedClauses":[]}
 
@@ -408,6 +418,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",85,0,"1","对因严重自然灾害和其他不可抗力事件所实施的紧急采购和涉及国家安全和秘密的采购，不适用本法。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh7To9"],"spans":[[0,45]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",86,0,"1","军事采购法规由中央军事委员会另行制定。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh7To9"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",87,0,"1","本法实施的具体步骤和办法由国务院规定。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurementCompletion.GeneralPrinciplesAndOversight"],"spans":[[5,9],[10,12],[13,16]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",88,0,"1","本法自2003年1月1日起施行。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh7To9"],"spans":[[0,16]],"unmappedClauses":[]}
 
