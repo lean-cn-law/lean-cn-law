@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第八章民用航空安全保卫（第163–172条）
@@ -13,10 +13,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   5. 第172条：通用航空安保分类分级管理。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity
+namespace CnLaw.Semantics.Economic.CivilAviation.AviationSecurity
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第163–164条：民航安保管理体制与公安机关职责 -/
 
@@ -67,9 +67,12 @@ theorem art164_airport_public_security_iff (p o c : FactStatus) :
 
 /-! ## 第165–166条：安全检查、不在场开包检查、控制区准入与设备人员资质 -/
 
-/-- 第165条安全检查与不在场开包核验输入。 -/
+/-- 第165条安全检查与不在场开包核验输入（显式区分“实际接受过检查”与“完整按规定标准受检”）。 -/
 @[legal_model] structure Art165ScreeningFacts where
   stateCouncilExempt : FactStatus
+  /-- 是否实际接受过安全检查（包括部分检查或未按完整规定标准完成的检查；`.negated` 仅表示从未接受任何安全检查）。 -/
+  actuallyInspected : FactStatus
+  /-- 是否按民航主管部门规定程序与标准完整接受安全检查。 -/
   screenedPerStandard : FactStatus
   securityRiskCleared : FactStatus
   isBaggageOrCargo : FactStatus
@@ -81,7 +84,7 @@ theorem art164_airport_public_security_iff (p o c : FactStatus) :
 
 /-- 第165条三输出：
 1. `notBarredByArt165Screening`：未触发第165条第3款安检禁入红线（仅排除本条安检禁入本身，不替代登机牌、控制区通行证等其他准入许可）；
-2. `barredFromRestrictedArea`：触发第165条第3款不得进入民用机场控制区红线（非免检而未按规定受检，或经检查仍无法排除安全风险嫌疑）；
+2. `barredFromRestrictedArea`：触发第165条第3款不得进入民用机场控制区红线（非免检而未按规定受检，或实际经检查——无论是否完整按标准完成——仍无法排除安全风险嫌疑）；
 3. `absenteeOpenBagLawful`：第165条第2款不在场开包检查程序要件齐备。 -/
 @[legal_auxiliary "第165条安检禁入红线与不在场开包三输出结构"]
 structure Art165ScreeningOutcome where
@@ -95,16 +98,17 @@ structure Art165ScreeningOutcome where
     LegalModel (Art165ScreeningFacts → Art165ScreeningOutcome) :=
   LegalModel.literal
     ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 165, "1"⟩, "旅客、行李和货物应当接受安全检查；但是，国务院规定免检的除外。"⟩
-    "第1款国务院规定免检仅免除接受安检的义务（故免检且未受检时不触发未检禁入）；非免检者未经安检或不按规定接受安检，以及任何对象经检查仍无法排除安全风险嫌疑的，均触发第3款不得进入民用机场控制区红线；法定安检机构对有安全风险嫌疑的行李货物实施不在场开包检查，必须全程录像、事后书面告知并依规处理违禁危险品。"
-    "严格区分“免检未检”（不触发未检禁入）与“已按规定受检但无法排除安全风险嫌疑”（即使具有免检资格仍触发第3款禁入红线）；第一输出 `notBarredByArt165Screening` 仅排除本条安检禁入，不构成登机或控制区通行许可。不在场开包检查仅适用于行李和货物，不适用于人身。"
+    "第1款国务院规定免检仅免除接受安检的义务（故免检且实际未受检时不触发未检禁入）；非免检者未经安检或不按规定接受安检，以及任何对象实际经检查（包括仅接受部分或非标准检查）仍无法排除安全风险嫌疑的，均触发第3款不得进入民用机场控制区红线；法定安检机构对有安全风险嫌疑的行李货物实施不在场开包检查，必须全程录像、事后书面告知并依规处理违禁危险品。"
+    "显式分离实际受检事实（`actuallyInspected`）与完整按标准受检事实（`screenedPerStandard`），并取 `actuallyInspected.or screenedPerStandard` 刻画“经检查”前提：免检且从未受检不触发禁入；即使具有免检资格，只要实际接受部分或完整检查且无法排除安全风险嫌疑，仍触发第3款禁入红线；第一输出 `notBarredByArt165Screening` 仅排除本条安检禁入，不构成登机或控制区通行许可。不在场开包检查仅适用于行李和货物，不适用于人身。"
     (supporting := [
       .related ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 165, "2"⟩, "公共航空运输企业、运输机场运营人设立的民用航空安全检查机构对于存在安全风险嫌疑的行李和货物，可以在旅客、托运人或者其代理人不在场的情况下实施开包检查。不在场开包检查应当全程录像并在检查后书面告知，检查中发现的违禁物品和危险物品按照规定程序处理。"⟩ "第2款不在场开包检查条件与程序。",
       .related ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 165, "3"⟩, "未经安全检查、不按照规定接受安全检查、经检查无法排除安全风险嫌疑的旅客、行李和货物不得进入民用机场控制区。"⟩ "第3款三类不得进入控制区红线。",
       .related ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 165, "4"⟩, "民用航空安全检查程序、标准由国务院民用航空主管部门制定。"⟩ "第4款安检程序标准制定权。"])
-    (externalFacts := ["国务院规定免检、按标准接受安检、经检查已排除安全风险嫌疑、属于行李或货物、系法定安检机构、存在安全风险嫌疑、全程录像、检查后书面告知、违禁危险品依规处置。"])
+    (externalFacts := ["国务院规定免检、实际接受过检查、完整按规定标准接受安检、经检查已排除安全风险嫌疑、属于行李或货物、系法定安检机构、存在安全风险嫌疑、全程录像、检查后书面告知、违禁危险品依规处置。"])
     (fun f =>
       let unscreenedBar := f.stateCouncilExempt.not.and f.screenedPerStandard.not
-      let inspectedUnresolvedRiskBar := f.screenedPerStandard.and f.securityRiskCleared.not
+      let wasInspected := f.actuallyInspected.or f.screenedPerStandard
+      let inspectedUnresolvedRiskBar := wasInspected.and f.securityRiskCleared.not
       let barred := unscreenedBar.or inspectedUnresolvedRiskBar
       let notBarred := barred.not
       let absenteeOk :=
@@ -115,20 +119,24 @@ structure Art165ScreeningOutcome where
                 (f.writtenNoticeGivenAfter.and f.prohibitedItemsHandledPerRule))))
       ⟨notBarred, barred, absenteeOk⟩)
 
-/-- 第165条全称充要刻画（分离免检未检与已查仍无法排除安全风险，并保留三态未决边界）。 -/
+/-- 第165条全称充要刻画（分离免检未检、部分检查未排险与按标准受检未排险，并保留三态未决边界）。 -/
 theorem art165_security_screening_iff (f : Art165ScreeningFacts) :
     ((art165SecurityScreening.expected f).notBarredByArt165Screening = .established ↔
       (f.stateCouncilExempt = .established ∨ f.screenedPerStandard = .established) ∧
-      (f.screenedPerStandard = .negated ∨ f.securityRiskCleared = .established)) ∧
+      ((f.actuallyInspected = .negated ∧ f.screenedPerStandard = .negated) ∨
+       f.securityRiskCleared = .established)) ∧
     ((art165SecurityScreening.expected f).notBarredByArt165Screening = .negated ↔
       (f.stateCouncilExempt = .negated ∧ f.screenedPerStandard = .negated) ∨
-      (f.screenedPerStandard = .established ∧ f.securityRiskCleared = .negated)) ∧
+      ((f.actuallyInspected = .established ∨ f.screenedPerStandard = .established) ∧
+       f.securityRiskCleared = .negated)) ∧
     ((art165SecurityScreening.expected f).barredFromRestrictedArea = .established ↔
       (f.stateCouncilExempt = .negated ∧ f.screenedPerStandard = .negated) ∨
-      (f.screenedPerStandard = .established ∧ f.securityRiskCleared = .negated)) ∧
+      ((f.actuallyInspected = .established ∨ f.screenedPerStandard = .established) ∧
+       f.securityRiskCleared = .negated)) ∧
     ((art165SecurityScreening.expected f).barredFromRestrictedArea = .negated ↔
       (f.stateCouncilExempt = .established ∨ f.screenedPerStandard = .established) ∧
-      (f.screenedPerStandard = .negated ∨ f.securityRiskCleared = .established)) ∧
+      ((f.actuallyInspected = .negated ∧ f.screenedPerStandard = .negated) ∨
+       f.securityRiskCleared = .established)) ∧
     ((art165SecurityScreening.expected f).absenteeOpenBagLawful = .established ↔
       f.isBaggageOrCargo = .established ∧ f.isAuthorizedScreeningBody = .established ∧
       f.hasSecurityRiskSuspicion = .established ∧ f.fullProcessVideoRecorded = .established ∧
@@ -141,25 +149,37 @@ theorem art165_security_screening_iff (f : Art165ScreeningFacts) :
     or_eq_established_iff, FactStatus.or_eq_negated_iff, not_eq_established_iff,
     not_eq_negated_iff]
 
-/-- 第165条免检例外与已查未排险边界区分见证：
-1. 国务院规定免检且未受检：不触发未检禁入（`barredFromRestrictedArea = .negated`）；
-2. 已按标准受检且无法排除安全风险嫌疑：普通旅客与免检对象均触发第3款禁入红线（`barredFromRestrictedArea = .established`），免检不覆盖已查风险；
-3. 普通旅客按标准受检且已排除风险：不触发禁入红线（保留正常安检排险通过结果）；
-4. 非免检且未受检：触发未检禁入红线；
-5. 免检资格未决且未受检，或已受检而排险状态未决：均保持 `.undetermined`。 -/
+/-- 第165条免检未检、部分检查未排险、按标准已查未排险与合规已排险边界区分见证：
+1. 免检且从未接受检查：不触发第3款禁入红线（`barredFromRestrictedArea = .negated`）；
+2. 免检但实际接受部分检查（未按完整标准完成）且仍未排除安全风险嫌疑：仍触发第3款禁入红线（`barredFromRestrictedArea = .established`）；
+3. 已按标准受检且无法排除安全风险嫌疑：普通旅客与免检对象均触发第3款禁入红线；
+4. 普通旅客按标准受检且已排除风险：不触发禁入红线（仅排除本条安检禁入，不构成通行许可）；
+5. 非免检未按标准受检（含未检或仅部分检查）：触发禁入红线；
+6. 未决边界：免检未按标准但实际是否受检未知且未排险，或已部分检查而排险未决，均保持 `.undetermined`。 -/
 theorem art165_exempt_vs_inspected_risk_witness :
-    let mkF (ex sc cl : FactStatus) : Art165ScreeningFacts :=
-      ⟨ex, sc, cl, .negated, .negated, .negated, .negated, .negated, .negated⟩
-    (art165SecurityScreening.expected (mkF .established .negated .undetermined)).barredFromRestrictedArea = .negated ∧
-    (art165SecurityScreening.expected (mkF .established .negated .undetermined)).notBarredByArt165Screening = .established ∧
-    (art165SecurityScreening.expected (mkF .negated .established .negated)).barredFromRestrictedArea = .established ∧
-    (art165SecurityScreening.expected (mkF .established .established .negated)).barredFromRestrictedArea = .established ∧
-    (art165SecurityScreening.expected (mkF .established .established .negated)).notBarredByArt165Screening = .negated ∧
-    (art165SecurityScreening.expected (mkF .negated .established .established)).barredFromRestrictedArea = .negated ∧
-    (art165SecurityScreening.expected (mkF .negated .established .established)).notBarredByArt165Screening = .established ∧
-    (art165SecurityScreening.expected (mkF .negated .negated .undetermined)).barredFromRestrictedArea = .established ∧
-    (art165SecurityScreening.expected (mkF .undetermined .negated .undetermined)).barredFromRestrictedArea = .undetermined ∧
-    (art165SecurityScreening.expected (mkF .established .established .undetermined)).barredFromRestrictedArea = .undetermined := by
+    let mkF (ex insp sc cl : FactStatus) : Art165ScreeningFacts :=
+      ⟨ex, insp, sc, cl, .negated, .negated, .negated, .negated, .negated, .negated⟩
+    -- 1. 免检未检
+    (art165SecurityScreening.expected (mkF .established .negated .negated .undetermined)).barredFromRestrictedArea = .negated ∧
+    (art165SecurityScreening.expected (mkF .established .negated .negated .undetermined)).notBarredByArt165Screening = .established ∧
+    (art165SecurityScreening.expected (mkF .established .negated .negated .negated)).barredFromRestrictedArea = .negated ∧
+    -- 2. 免检但接受部分检查（非标准）且未排险：必须禁入
+    (art165SecurityScreening.expected (mkF .established .established .negated .negated)).barredFromRestrictedArea = .established ∧
+    (art165SecurityScreening.expected (mkF .established .established .negated .negated)).notBarredByArt165Screening = .negated ∧
+    -- 3. 按标准已查未排险（普通与免检均禁入）
+    (art165SecurityScreening.expected (mkF .negated .established .established .negated)).barredFromRestrictedArea = .established ∧
+    (art165SecurityScreening.expected (mkF .established .established .established .negated)).barredFromRestrictedArea = .established ∧
+    (art165SecurityScreening.expected (mkF .established .established .established .negated)).notBarredByArt165Screening = .negated ∧
+    -- 4. 合规已排险
+    (art165SecurityScreening.expected (mkF .negated .established .established .established)).barredFromRestrictedArea = .negated ∧
+    (art165SecurityScreening.expected (mkF .negated .established .established .established)).notBarredByArt165Screening = .established ∧
+    -- 5. 非免检未检或仅部分检查（不按照规定接受安检）
+    (art165SecurityScreening.expected (mkF .negated .negated .negated .undetermined)).barredFromRestrictedArea = .established ∧
+    (art165SecurityScreening.expected (mkF .negated .established .negated .established)).barredFromRestrictedArea = .established ∧
+    -- 6. 三态未决边界
+    (art165SecurityScreening.expected (mkF .undetermined .negated .negated .undetermined)).barredFromRestrictedArea = .undetermined ∧
+    (art165SecurityScreening.expected (mkF .established .undetermined .negated .negated)).barredFromRestrictedArea = .undetermined ∧
+    (art165SecurityScreening.expected (mkF .established .established .negated .undetermined)).barredFromRestrictedArea = .undetermined := by
   decide
 
 /-- 第166条第1–2款：安检仪器设备须经民航主管部门许可；安检人员须取得国家职业资格证书。 -/
@@ -399,4 +419,4 @@ theorem art172_ga_security_grading_iff (g o p m : FactStatus) :
       g = .negated ∨ o = .negated ∨ p = .negated ∨ m = .negated) := by
   simp [art172GeneralAviationSecurityGrading, FactStatus.and_eq_established_iff, and_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity
+end CnLaw.Semantics.Economic.CivilAviation.AviationSecurity

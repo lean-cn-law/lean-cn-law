@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十章对第三人损害的赔偿责任（第185–200条）
@@ -13,11 +13,11 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   5. 第199–200条：**精确公历二年诉讼时效与任何情况不得超过三年绝对上限**（`CnLaw.TimePeriod.computePeriodEnd`，附起算日双候选解释分歧 `.unverified` 及闰年验证），及第三人界定与两项排除适用情形。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability
+namespace CnLaw.Semantics.Economic.CivilAviation.ThirdPartySurfaceLiability
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
 open CnLaw.Interpretation
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第185–188条：第三人损害无过错责任、飞行中界定、运营人认定与非法使用连带 -/
 
@@ -960,4 +960,4 @@ theorem art200_chapter_ten_scope_iff (r : Art200VictimRole) (inf cont : FactStat
     simp [art200ChapterTenScope, FactStatus.and_eq_established_iff, and_eq_negated_iff,
       not_eq_established_iff, not_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability
+end CnLaw.Semantics.Economic.CivilAviation.ThirdPartySurfaceLiability

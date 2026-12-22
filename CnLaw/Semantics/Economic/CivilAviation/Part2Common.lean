@@ -8,12 +8,12 @@ import CnLaw.Kernel.TimePeriod
 # 《中华人民共和国民用航空法》第二部分公用内核辅助原语
 
 - 官方法源：《中华人民共和国民用航空法》（2025年12月27日修订，2026年7月1日起施行，`cn_05_024`）。
-- 模块职责：为本专题目录 `CnLaw.Semantics.Economic.CivilAviationPart2` 下各章实质语义模块提供
+- 模块职责：为本专题目录 `CnLaw.Semantics.Economic.CivilAviation` 下各章实质语义模块提供
   纯逻辑、纯整数算术与精确公历辅助原语及全称双充要引理。本文件不声明独立 `@[legal_model]` 规则、
   不声明 `@[legal_edition_family]`（与全法其余分片及既有模块保持严格零碰撞）。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.Common
+namespace CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod
 
@@ -501,4 +501,4 @@ theorem afterCalendarPeriod_eq_negated_iff
     · simp [hs, ha, he]
     · simp [hs, ha, he]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.Common
+end CnLaw.Semantics.Economic.CivilAviation.Part2Common

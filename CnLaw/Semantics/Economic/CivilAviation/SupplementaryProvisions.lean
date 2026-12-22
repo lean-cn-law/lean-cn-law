@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十六章附则（第257–262条）
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   6. 第262条：本法自 **2026年7月1日** 起施行的精确公历边界校验（`Ymd` 序数校验，不重复声明 `@[legal_edition_family]`）。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.SupplementaryProvisions
+namespace CnLaw.Semantics.Economic.CivilAviation.SupplementaryProvisions
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第257–258条：政府性基金与无人驾驶航空器特别法优先 -/
 
@@ -220,4 +220,4 @@ theorem art262_effective_date_boundary :
     art262EffectiveDateRule.expected ⟨2026, 2, 30⟩ = .undetermined := by
   decide
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.SupplementaryProvisions
+end CnLaw.Semantics.Economic.CivilAviation.SupplementaryProvisions

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第九章搜寻援救和事故调查（第173–184条）
@@ -12,11 +12,11 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   4. 第183条：**精确公历十二个月**事故调查报告公布期限（直接调用 `CnLaw.TimePeriod.computePeriodEnd`）与特殊情况及时公布进展义务，并列 `.unverified` 双候选解释核验“自事故发生之日起十二个月内”排除/包含起算日分歧及闰年截断见证。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.SearchRescueAndAccidentInvestigation
+namespace CnLaw.Semantics.Economic.CivilAviation.SearchRescueAndAccidentInvestigation
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
 open CnLaw.Interpretation
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第173–176条：应急预案与搜寻援救触发链条 -/
 
@@ -619,4 +619,4 @@ theorem art184_offshore_investigation_iff (a p t : FactStatus) :
       a = .negated ∨ p = .negated ∨ t = .negated) := by
   simp [art184OffshoreAccidentInvestigation, FactStatus.and_eq_established_iff, and_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.SearchRescueAndAccidentInvestigation
+end CnLaw.Semantics.Economic.CivilAviation.SearchRescueAndAccidentInvestigation

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第六章第四节、第五节未覆盖条款（第136、139、141、144–147、149–151条）
@@ -14,10 +14,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   5. 第145–147、149–151条缔约承运人与实际承运人界定（含授权推定）、责任范围、双向行为归责及第147条第2款/第3款单向保护、受雇人/代理人限额援用与双重赔偿封顶、程序并诉与通知参诉权。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.CarrierLiabilityAndActualCarrier
+namespace CnLaw.Semantics.Economic.CivilAviation.CarrierLiabilityAndActualCarrier
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第136条：赔偿责任限额的公布机关 -/
 
@@ -539,4 +539,4 @@ theorem art151_suit_joinder_iff (a : FactStatus) (sel : Art151DefendantSelection
     ((art151SuitJoinderAndInternalRights.expected a sel i).2.2 = .negated ↔ i = .negated) := by
   cases sel <;> cases a <;> cases i <;> decide
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.CarrierLiabilityAndActualCarrier
+end CnLaw.Semantics.Economic.CivilAviation.CarrierLiabilityAndActualCarrier

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十三章发展促进与第十四章监督管理（第220–232条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   2. 第227–232条：分类分级监督检查频次方式、**第228条六项法定监督检查措施**（完整枚举与第5项两级强化审批门禁：危及安全证据暂扣证照、扣押航空器/查封场所须经民航主管部门负责人或获授权地区民航管理机构主要负责人批准）及当事人配合义务、突发事件/特殊保障特别运营偏离措施审批、大数据监管与数据安全及统计资料报送、安全信息收集分析发布报告制度、全社会民航法治安全宣传教育。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.DevelopmentAndSupervision
+namespace CnLaw.Semantics.Economic.CivilAviation.DevelopmentAndSupervision
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第220–226条：民用航空发展促进与低空经济 -/
 
@@ -356,4 +356,4 @@ theorem art232_safety_publicity_iff (s e : FactStatus) :
     (art232SafetyPublicityDuty.expected s e = .negated ↔ s = .negated ∨ e = .negated) := by
   simp [art232SafetyPublicityDuty, FactStatus.and_eq_established_iff, and_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.DevelopmentAndSupervision
+end CnLaw.Semantics.Economic.CivilAviation.DevelopmentAndSupervision

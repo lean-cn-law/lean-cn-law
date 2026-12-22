@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十五章法律责任（下：通导设备、危险品安检、无证运营、旅客权益、乘机限制与刑纪衔接，第245–256条）
@@ -13,10 +13,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   5. 第252–256条：严重妨害民航安全秩序限期限制乘机、统计与安全信息报告逾期5–20万、监管人员违纪处分、治安处罚与刑事责任衔接、航空人员因**故意犯罪**（排除过失犯罪）被判刑罚由民航主管部门吊销执照。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.LiabilityOperationsSecurityAndCompliance
+namespace CnLaw.Semantics.Economic.CivilAviation.LiabilityOperationsSecurityAndCompliance
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第245–248条：通导监设备、禁运危险品、安检双罚与三类无证/未备案运营 -/
 
@@ -500,4 +500,4 @@ theorem art256_intentional_crime_revocation_iff (p i s : FactStatus) :
   simp [art256IntentionalCrimeLicenseRevocation, FactStatus.and_eq_established_iff,
     and_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.LiabilityOperationsSecurityAndCompliance
+end CnLaw.Semantics.Economic.CivilAviation.LiabilityOperationsSecurityAndCompliance

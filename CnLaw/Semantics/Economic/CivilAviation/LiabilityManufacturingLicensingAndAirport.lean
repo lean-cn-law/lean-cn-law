@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十五章法律责任（上：投资、制造适航、人员培训、机场与空管飞行，第233–244条）
@@ -14,11 +14,11 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   6. 第241–244条未经空管许可飞行（所有人/承租人1–3月暂扣与机长1–6月暂扣，附精确公历校验）、第242条机长六项违法与第243条机组三项违法完整枚举及**按飞行次线性倍增罚款**（`inScaledClosedRange`）、第244条空管员超时与酒药履职处罚。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.LiabilityManufacturingLicensingAndAirport
+namespace CnLaw.Semantics.Economic.CivilAviation.LiabilityManufacturingLicensingAndAirport
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
 open CnLaw.Interpretation
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第233–236条：民航投资、制造维修油料、质量事故与适航飞行违法责任 -/
 
@@ -725,4 +725,4 @@ theorem art244_atc_controller_liability_iff
     or_eq_established_iff, FactStatus.or_eq_negated_iff,
     inClosedRange_eq_established_iff, inClosedRange_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.LiabilityManufacturingLicensingAndAirport
+end CnLaw.Semantics.Economic.CivilAviation.LiabilityManufacturingLicensingAndAirport

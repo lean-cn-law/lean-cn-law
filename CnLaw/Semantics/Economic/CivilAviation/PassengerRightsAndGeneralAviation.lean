@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第六章第六节旅客权益保护与第七章通用航空（第152–162条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   2. 第157–162条：通用航空法定界定、经营性通用航空运营许可四项条件（含定期载客实缴注册资本不低于人民币三千万元 `3_000_000_000` 分）与非经营性备案、书面合同义务及**紧急情况应急救援飞行除外**、安全与生态环境保护、第三人责任险及定期运输附加客货责任险/财务担保、定期运输叠加遵守第六章。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.PassengerRightsAndGeneralAviation
+namespace CnLaw.Semantics.Economic.CivilAviation.PassengerRightsAndGeneralAviation
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第152–156条：旅客权益保护 -/
 
@@ -490,4 +490,4 @@ theorem art162_scheduled_ga_classification_iff (s c6 cl : FactStatus) :
   simp [art162ScheduledGaAndClassification, or_eq_established_iff, FactStatus.or_eq_negated_iff,
     not_eq_established_iff, not_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.PassengerRightsAndGeneralAviation
+end CnLaw.Semantics.Economic.CivilAviation.PassengerRightsAndGeneralAviation

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Economic.CivilAviationPart2.Common
+import CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-!
 # 《中华人民共和国民用航空法》第十一章对外国民用航空器的特别规定与第十二章涉外关系的法律适用（第201–219条）
@@ -10,10 +10,10 @@ import CnLaw.Semantics.Economic.CivilAviationPart2.Common
   2. 第214–219条：涉外冲突规范完整体系——所有权与抵押权（国籍登记国法）、优先权（法院地法）、运输合同（意思自治优先且受强制法除外、无选择适用最密切联系国法）、第三人损害（侵权行为地法、公海上空适用法院地法）与**同国籍航空器碰撞（无论何地碰撞均适用国籍登记国法）**，以及第219条主权/安全/发展利益与社会公共利益保留红线。
 -/
 
-namespace CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws
+namespace CnLaw.Semantics.Economic.CivilAviation.ForeignAircraftAndConflictOfLaws
 
 open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.TimePeriod CnLaw.LegalModel
-open CnLaw.Semantics.Economic.CivilAviationPart2.Common
+open CnLaw.Semantics.Economic.CivilAviation.Part2Common
 
 /-! ## 第201–213条：对外国民用航空器的特别规定 -/
 
@@ -578,4 +578,4 @@ theorem art219_public_order_reservation_iff (sel harm pub : FactStatus) :
     or_eq_established_iff, FactStatus.or_eq_negated_iff, not_eq_established_iff,
     not_eq_negated_iff]
 
-end CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws
+end CnLaw.Semantics.Economic.CivilAviation.ForeignAircraftAndConflictOfLaws
