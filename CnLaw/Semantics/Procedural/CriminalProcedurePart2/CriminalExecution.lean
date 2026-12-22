@@ -524,17 +524,18 @@ theorem art266_proposal_copy_iff (p c : FactStatus) :
   simp [art266TempOutsideProposalCopy, or_eq_established_iff, FactStatus.or_eq_negated_iff,
     not_eq_established_iff, not_eq_negated_iff]
 
-/-- 第267条暂予监外执行决定抄送与检察院一个月内异议重新核查输入。 -/
+/-- 第267条暂予监外执行决定抄送、检察院一个月内送交书面意见与决定批准机关收件后立即重新核查输入。 -/
 @[legal_model] structure Art267TempOutsideSupervisionFacts where
   decisionMade : FactStatus
   procuratorateDeemsImproper : FactStatus
   noticeDate : Ymd
   opinionDate : Ymd
+  organReceivedWrittenOpinion : FactStatus
   startRule : StartRule := .excludeStartDay
   policy : HolidayPolicy := .noRollover
   schedule : DaySchedule := calendarOnlySchedule
 
-/-- 第267条三项输出：决定机关须抄送检察院、检察院一个月内送交书面意见合限、决定批准机关须立即重新核查。 -/
+/-- 第267条三项输出：决定机关须抄送检察院、检察院一个月内送交书面意见合限、决定批准机关收件后须立即重新核查。 -/
 @[legal_auxiliary "第267条暂予监外执行检察异议三输出结构"]
 structure Art267TempOutsideSupervisionOutcome where
   mustCopyDecisionToProcuratorate : FactStatus
@@ -542,20 +543,22 @@ structure Art267TempOutsideSupervisionOutcome where
   mustImmediatelyReexamine : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第267条：暂予监外执行决定抄送检察院；检察院认为不当的应自接到通知日起一个月内送交书面意见，机关接到后应立即重新核查。 -/
+/-- 第267条：暂予监外执行决定抄送检察院；检察院认为不当的应自接到通知日起一个月内送交书面意见，决定或者批准机关接到书面意见后应立即重新核查（收件触发与检察院送交及时性彼此独立，逾期送交但机关已收件时不免除重新核查义务）。 -/
 @[legal_model] def art267TempOutsideSupervision :
     LegalModel (Art267TempOutsideSupervisionFacts → Art267TempOutsideSupervisionOutcome) :=
   LegalModel.literal
     ⟨⟨.registered "cn_09_001", "2018-10-26", .ordinary 267, "1"⟩, "决定或者批准暂予监外执行的机关应当将暂予监外执行决定抄送人民检察院。人民检察院认为暂予监外执行不当的，应当自接到通知之日起一个月以内将书面意见送交决定或者批准暂予监外执行的机关，决定或者批准暂予监外执行的机关接到人民检察院的书面意见后，应当立即对该决定进行重新核查。"⟩
-    "决定批准机关负有抄送检察院义务；检察院异议书面意见期限为精确公历一个月（`PeriodSpec.months 1`）；收到及时异议后触发立即重新核查义务。"
-    "采用精确公历月运算。"
-    (externalFacts := ["作出决定或批准、检察院认为不当、接到通知日与送交书面意见日。"])
+    "决定批准机关负有抄送检察院义务；检察院异议书面意见送交期限为精确公历一个月（`PeriodSpec.months 1`）；决定批准机关接到检察院书面意见后触发立即重新核查义务，与检察院是否在一个月内送交分离判定。"
+    "采用精确公历月运算；检察院逾期送交但决定批准机关已实际收件时，第二分量（一个月内送交合限）为否定，第三分量（立即重新核查义务）仍成立，不以送交超期豁免法定核查义务。"
+    (externalFacts := ["作出决定或批准、检察院认为不当、接到通知日、送交书面意见日及决定或者批准机关是否已接到书面意见。"])
     (fun f =>
-      let timely := (f.decisionMade.and f.procuratorateDeemsImproper).and
+      let activeObjection := f.decisionMade.and f.procuratorateDeemsImproper
+      let timely := activeObjection.and
         (withinCalendarPeriod f.noticeDate f.opinionDate (.months 1) f.startRule f.policy f.schedule)
-      ⟨f.decisionMade, timely, timely⟩)
+      let reexamine := activeObjection.and f.organReceivedWrittenOpinion
+      ⟨f.decisionMade, timely, reexamine⟩)
 
-/-- 第267条全称充要刻画。 -/
+/-- 第267条全称三输出充要刻画（分别锁定抄送义务、一个月送交时限与收件后立即重新核查三态条件）。 -/
 theorem art267_temp_outside_supervision_iff (f : Art267TempOutsideSupervisionFacts) :
     ((art267TempOutsideSupervision.expected f).mustCopyDecisionToProcuratorate = .established ↔
       f.decisionMade = .established) ∧
@@ -572,9 +575,41 @@ theorem art267_temp_outside_supervision_iff (f : Art267TempOutsideSupervisionFac
       ∃ endDay,
         exactPeriodEnd f.noticeDate (.months 1) f.startRule f.policy f.schedule = .determined endDay ∧
         f.noticeDate.valid = true ∧ f.opinionDate.valid = true ∧ endDay.valid = true ∧
-        f.noticeDate.toOrdinal ≤ f.opinionDate.toOrdinal ∧ endDay.toOrdinal < f.opinionDate.toOrdinal) := by
+        f.noticeDate.toOrdinal ≤ f.opinionDate.toOrdinal ∧ endDay.toOrdinal < f.opinionDate.toOrdinal) ∧
+    ((art267TempOutsideSupervision.expected f).mustImmediatelyReexamine = .established ↔
+      f.decisionMade = .established ∧ f.procuratorateDeemsImproper = .established ∧
+      f.organReceivedWrittenOpinion = .established) ∧
+    ((art267TempOutsideSupervision.expected f).mustImmediatelyReexamine = .negated ↔
+      f.decisionMade = .negated ∨ f.procuratorateDeemsImproper = .negated ∨
+      f.organReceivedWrittenOpinion = .negated) := by
   simp [art267TempOutsideSupervision, FactStatus.and_eq_established_iff, and_eq_negated_iff,
     withinCalendarPeriod_eq_established_iff, withinCalendarPeriod_eq_negated_iff, and_assoc, or_assoc]
+
+/-- 第267条收件三态独立性与逾期已收对照定理：
+1. 固定 2026-03-10 接通知、2026-04-09 及时送交时，已收件、未收件、收件待证仅改变第三项立即核查触发（分别对应成立、否定、待核），前两项保持成立不变；
+2. 2026-04-13 逾期送交且机关已收件时，第二项送交合限为否定，而第三项立即重新核查义务仍为成立。 -/
+theorem art267_receipt_and_late_opinion_contrasts :
+    art267TempOutsideSupervision.expected
+      { decisionMade := .established, procuratorateDeemsImproper := .established,
+        noticeDate := ⟨2026, 3, 10⟩, opinionDate := ⟨2026, 4, 9⟩,
+        organReceivedWrittenOpinion := .established } =
+      ⟨.established, .established, .established⟩ ∧
+    art267TempOutsideSupervision.expected
+      { decisionMade := .established, procuratorateDeemsImproper := .established,
+        noticeDate := ⟨2026, 3, 10⟩, opinionDate := ⟨2026, 4, 9⟩,
+        organReceivedWrittenOpinion := .negated } =
+      ⟨.established, .established, .negated⟩ ∧
+    art267TempOutsideSupervision.expected
+      { decisionMade := .established, procuratorateDeemsImproper := .established,
+        noticeDate := ⟨2026, 3, 10⟩, opinionDate := ⟨2026, 4, 9⟩,
+        organReceivedWrittenOpinion := .undetermined } =
+      ⟨.established, .established, .undetermined⟩ ∧
+    art267TempOutsideSupervision.expected
+      { decisionMade := .established, procuratorateDeemsImproper := .established,
+        noticeDate := ⟨2026, 3, 10⟩, opinionDate := ⟨2026, 4, 13⟩,
+        organReceivedWrittenOpinion := .established } =
+      ⟨.established, .negated, .established⟩ := by
+  decide
 
 /-- 第268条第1款明列的暂予监外执行罪犯应当及时收监的三项情形。 -/
 @[legal_model, legal_non_action] inductive Art268ReincarcerationGround where
