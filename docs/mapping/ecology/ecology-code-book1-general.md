@@ -14,13 +14,13 @@
 | `CnLaw.Semantics.Ecology.EcologyCodeBook1.PlanningAndZoning` | 第56至67条 | 第三章规划和生态环境分区管控：四类国家规划体系（第56条）、国土空间用途管制与规划许可双门槛（第58条）、三区三线与涉空间专项规划衔接（第59条）、生态保护红线严守不损害与省级监管评估（第60条）、未达标重点区域限期达标规划及公布（第62条）、生态环境分区管控方案报上一级备案且先备案后公布实施顺序校验（第66条）、三类管控单元与生态环境准入清单禁止（第67条）。 | `art58_spatial_use_permit_full_spec`, `art59_spatial_planning_full_spec`, `art60_ecological_redline_full_spec`, `art62_attainment_plan_full_spec`, `art66_zoning_control_plan_full_spec`, `art66_filing_before_publication_order_spec`, `art67_access_list_full_spec` |
 | `CnLaw.Semantics.Ecology.EcologyCodeBook1.StandardsAndMonitoring` | 第68至81条 | 第四章标准和监测：第69条省级地方生态环境质量标准制定权限（国家未规定项目可定，已规定项目须严格严于国家标准之精确数值比较及国务院生态部门备案）、标准专家论证与公开征求意见（第72条）、标准全文网站免费查阅下载（第73条）、不合格监测设备生产进口销售使用禁令（第77条）、监测数据真实准确完整三性责任（第78条）、监测机构资质与备案（第79条）、监测数据弄虚作假与干扰破坏监测设施（含指使）双重禁止（第80条）。 | `art69_local_quality_standard_full_spec`, `art69_strictness_boundary_witnesses`, `art73_standard_free_publication_full_spec`, `art77_sites_equipment_full_spec`, `art78_data_quality_full_spec`, `art80_anti_tampering_full_spec` |
 | `CnLaw.Semantics.Ecology.EcologyCodeBook1.ImpactAssessmentGeneralAndPlan` | 第82至94条 | 第五章第一、二节环评一般规定与规划环评：未依法环评禁止实施规划/开工建设刚性门槛（第83条）、第84条第1款个案环评客观公开公正原则与第2款国家鼓励多方参与分立判定、综合规划篇章或说明及缺件不予审批（第86条）、九类专项规划报告书与指导性规划回转第86条互斥分流（第87条）、县级规划省级规定适用边界（第88条）、专项规划公众征求意见与不予公开但书（第90条）、专家库随机抽取审查小组（第92条）、第93条第2款“作为决策重要依据”与第3款实际采纳分立及未采纳说明存档析取/合取双候选全称三态与分歧域证明、重大影响规划跟踪评价（第94条）。 | `art83_mandatory_eia_gate_full_spec`, `art84_eia_principles_full_spec`, `art84_para1_independent_of_para2`, `art86_comprehensive_plan_eia_full_spec`, `art87_guiding_plan_track_exclusivity`, `art90_public_consultation_full_spec`, `art92_review_panel_full_spec`, `art93_review_adoption_full_spec`, `art93_basis_independent_of_adoption`, `art93_non_adoption_dual_disagreement_full_spec`, `art93_non_adoption_nontautological_witnesses` |
-| `CnLaw.Semantics.Ecology.EcologyCodeBook1.ImpactAssessmentProjects` | 第95至101、103至105、108至110条 | 第五章第三节建设项目环评（严格排除第102、106、107条）：三级分类管理名录对应（第95条）、报告书八项法定内容（第96条）、整体建设项目规划免规划环评与已有规划环评简化衔接（第97条）、委托与自行编制技术能力门槛（第98条）、受托技术单位无利益关联等五项资质与备案（第99条）、禁止指定技术单位（第100条）、第95与第101条报告书vs报告表/登记表公众征求意见不对称、收到报告书全文公开与责成补征（第103条）、国务院直审/省级分权/跨区争议共同上一级提级最终权限三轨管辖解释（第104条）、五项应当不予批准刚性情形（第105条）、建设运行落实与后评价双备案（第108至109条）、投产跟踪检查查因查责（第110条）。 | `art95_classified_eia_full_spec`, `art95_art101_consultation_tier_asymmetry`, `art97_anti_duplication_full_spec`, `art99_technical_unit_qual_full_spec`, `art104_approval_jurisdiction_full_spec`, `art105_mandatory_disapproval_full_spec`, `art109_post_evaluation_full_spec` |
+| `CnLaw.Semantics.Ecology.EcologyCodeBook1.ImpactAssessmentProjects` | 第95至101、103至105、108至110条 | 第五章第三节建设项目环评（严格排除第102、106、107条）：三级分类管理名录对应（第95条）、报告书八项法定内容（第96条）、整体建设项目规划免规划环评与已有规划环评简化衔接（第97条）、委托与自行编制技术能力门槛（第98条）、受托技术单位无利益关联等五项资质与备案（第99条）、禁止指定技术单位（第100条）、第95与第101条报告书vs报告表/登记表报批前说明情况并充分征求有关单位/专家/公众三类主体意见及附具采纳说明全流程合规不对称、收到报告书全文公开与责成补征（第103条）、国务院直审/省级分权/跨区争议共同上一级提级最终权限三轨管辖解释（第104条）、五项应当不予批准刚性情形（第105条）、建设运行落实与后评价双备案（第108至109条）、投产跟踪检查查因查责（第110条）。 | `art95_classified_eia_full_spec`, `art101_project_consultation_full_spec`, `art95_art101_consultation_tier_asymmetry`, `art97_anti_duplication_full_spec`, `art99_technical_unit_qual_full_spec`, `art104_approval_jurisdiction_full_spec`, `art105_mandatory_disapproval_full_spec`, `art109_post_evaluation_full_spec` |
 | `CnLaw.Semantics.Ecology.EcologyCodeBook1.CompensationAndEmergency` | 第111至126条 | 第六章生态保护补偿与第七章突发事件应对：三类补偿机制与六种方式（第111条）、财政纵向分类补偿与专款专用（第113条）、地区间横向补偿及中央省级引导支持（第114条）、市场化购买与补偿基金（第115条）、五阶段全周期应对（第117条）、四级事件分级及国务院批准标准（第118条）、生产经营者事前储备演练与事发五步即时处置（第121条）、次生生态危害防控（第122条）、三级应急预案与备案（第123条）、预警发布与部门研判建议（第124条）、相邻行政区域及时通报与联动响应（第125条）、事后立即评估与结果公布（第126条）。 | `art111_compensation_eligibility_full_spec`, `art113_vertical_compensation_full_spec`, `art114_horizontal_compensation_full_spec`, `art118_emergency_grading_full_spec`, `art121_operator_emergency_full_spec`, `art125_cross_region_notice_full_spec`, `art126_post_assessment_full_spec` |
 | `CnLaw.Semantics.Ecology.EcologyCodeBook1.GuaranteesAndPublicParticipation` | 第127至145条 | 第八章保障措施与第九章信息公开与公众参与（不含第146、147条）：国家主体实际采取六类及兜底有利生态保障政策措施（第127条）、预算投入匹配（第128条）、参与与捐赠双轨税收优惠（第129条）、高耗高污差别化价格（第130条）、财政性资金公共机构绿色优先采购（第131条）、四类绿色金融产品（第132条）、为生态保护依法转产搬迁关闭之政府支持（第136条）、三级官方生态信息发布权（第138条）、信息准确一致（第139条）、企业自愿公开与重点排污许可强制四性披露双轨（第140条）、规划/标准/环评公众参与保障（第143条）、举报渠道公布及污染违法/机关不履职双轨举报权（第145条）。 | `art127_guarantee_policies_full_spec`, `art128_fiscal_budget_full_spec`, `art131_green_procurement_full_spec`, `art136_transition_support_full_spec`, `art138_official_disclosure_full_spec`, `art140_enterprise_disclosure_full_spec`, `art143_rulemaking_participation_full_spec`, `art145_reporting_rights_full_spec` |
 
 ### 解释分歧线索与模型边界
 
-1. **所有外部事实输入均保持三态未决保留**：未查明事实统一保持未定状态，绝不静默折叠为否定或放行。第104条三轨互斥分流是对最终法定审批权限归属的体系解释，不能据此排除第1款项目客观上存在跨区争议事实或推断实际受委托经办机关。
+1. **采用 `FactStatus` 的外部事实输入均保持三态未决保留**：对所有采用 `FactStatus` 的待证外部事实，未查明状态统一保持未定，绝不静默折叠为否定或放行（采用已分类枚举作为输入参数的条款如第95条 `ProjectImpactDegree` 仅接收已完成影响分级分类的枚举值，不另设待分类选项）。第104条三轨互斥分流是对最终法定审批权限归属的体系解释，不能据此排除第1款项目客观上存在跨区争议事实或推断实际受委托经办机关。
 2. **两项待法学复核的文本解释分歧（均以未核验候选读法并列呈现，不自动选边）**：
    - 第49条第3、4款“被淘汰的设备、材料、产品，不得转让给他人使用”：在国家公布淘汰目录至规定淘汰期限届满前的过渡期内，禁止转让系自列入目录即时生效抑或自淘汰期限届满后生效。两项候选读法已从原始事实全称刻画全部三态返回值（含非法日期仅令依赖日期的届满后读法保持未定，见 `art49_transfer_ban_dual_eval_full_spec`），在日期合法且已列入目录的有体物于届满日及之前转让情形下严格相反分歧（见 `art49_transfer_ban_dual_disagreement_full_spec`）；目录表述某日期“前”时，调用方须先确定最后允许日作为 `deadlineDate`。
    - 第93条第3款“在审批中未采纳生态环境影响报告书结论以及审查意见的，应当作出说明，并存档备查”：触发说明存档义务系报告书结论与审查意见任一未采纳即触发（析取读法）抑或二者均未采纳始触发（合取读法）。两项候选读法已从原始采纳事实全称刻画全部三态返回值，在双采纳事实均已查明的适用域内于“一采一弃”的混合采纳场景严格相反分歧，在未决域则分别保留未定（见 `art93_non_adoption_dual_disagreement_full_spec`）。
@@ -31,8 +31,8 @@
 经脚本对 `CnLaw/Semantics/Ecology/EcologyCodeBook1/` 全部 10 个 `.lean` 模块逐处解析，共检出 `.inEdition ⟨"cn_07_001", "2026-08-15"⟩` 法条引文 **254 处**（覆盖全部 142 条指定条款），相对仓内 `CnLawNational/N/Ecology/S001/Part001–002.lean` 与固定镜像索引 `corpus/catalog/mirror_8cfb75c.json:L3476–L3483`（`articles: 1242`，`sha256: 3d835a166433024fc70056605a801aff75bf7692382392c4302975302b53e1e6`）分层统计如下（**0 处措辞异文**）：
 - 仓内 `S001` 单条/多款 `Norm.quote` 逐字完全一致：**225 处**（单条 206 处 + 多款拼接 19 处）；
 - 仓内 `S001` 分句/句末标点规范化后逐字一致（零措辞异文）：**18 处**；
-- 仓内 `S001` 骨架截断/首句或结构字段一致、全文依托固定镜像 `8cfb75cfc5` 与全国人大常委会公报特刊：**10 处**（9 处截断/首句 + 1 处第 105 条第 1 款第 4 项 `ImpactAssessmentProjects.lean:L537` 完整见于 `S001/Part002.lean:L53` 结构字段）；
-- 仓内 `S001` 截断范围外、仅依托固定镜像 `8cfb75cfc5` 与官方公报：**1 处**（第 105 条第 1 款第 5 项 `ImpactAssessmentProjects.lean:L538`，因 `S001/Part002.lean:L53` 的 `Norm.quote` 截断于第 4 项末尾，第 5 项要点已载于同条 `cond` 字段，完整项文依托固定镜像与公报特刊）。
+- 仓内 `S001` 骨架截断/首句或结构字段一致、全文依托固定镜像 `8cfb75cfc5` 与全国人大常委会公报特刊：**10 处**（9 处截断/首句 + 1 处第 105 条第 1 款第 4 项 `ImpactAssessmentProjects.lean:L561` 完整见于 `S001/Part002.lean:L53` 结构字段）；
+- 仓内 `S001` 截断范围外、仅依托固定镜像 `8cfb75cfc5` 与官方公报：**1 处**（第 105 条第 1 款第 5 项 `ImpactAssessmentProjects.lean:L562`，因 `S001/Part002.lean:L53` 的 `Norm.quote` 截断于第 4 项末尾，第 5 项要点已载于同条 `cond` 字段，完整项文依托固定镜像与公报特刊）。
 
 #### 分文件引文计数（合计 254 处）
 
@@ -236,25 +236,25 @@
 | 180 | 第 100 条第 2 款/项 | `ImpactAssessmentProjects.lean:L316` | `S001/Part002.lean:L40` (`i_160`) | 仓内逐字一致 |
 | 181 | 第 100 条第 3 款/项 | `ImpactAssessmentProjects.lean:L317` | `S001/Part002.lean:L41` (`i_161`) | 仓内逐字一致 |
 | 182 | 第 100 条第 4 款/项 | `ImpactAssessmentProjects.lean:L318` | `S001/Part002.lean:L42` (`i_162`) | 仓内逐字一致 |
-| 183 | 第 101 条第 1 款/项 | `ImpactAssessmentProjects.lean:L357` | `S001/Part002.lean:L43` (`i_163`) | 仓内逐字一致 |
-| 184 | 第 101 条第 2 款/项 | `ImpactAssessmentProjects.lean:L362` | `S001/Part002.lean:L44` (`i_164`) | 仓内逐字一致 |
-| 185 | 第 103 条第 1 款/项 | `ImpactAssessmentProjects.lean:L406` | `S001/Part002.lean:L49` (`i_169`) | 仓内逐字一致 |
-| 186 | 第 104 条第 1 款/项 | `ImpactAssessmentProjects.lean:L437` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
-| 187 | 第 104 条第 1.1 款/项 | `ImpactAssessmentProjects.lean:L441` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
-| 188 | 第 104 条第 1.2 款/项 | `ImpactAssessmentProjects.lean:L442` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
-| 189 | 第 104 条第 1.3 款/项 | `ImpactAssessmentProjects.lean:L443` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
-| 190 | 第 104 条第 1.4 款/项 | `ImpactAssessmentProjects.lean:L444` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
-| 191 | 第 104 条第 3 款/项 | `ImpactAssessmentProjects.lean:L477` | `S001/Part002.lean:L52` (`i_172`) | 仓内逐字一致 |
-| 192 | 第 104 条第 2 款/项 | `ImpactAssessmentProjects.lean:L483` | `S001/Part002.lean:L51` (`i_171`) | 仓内逐字一致 |
-| 193 | 第 105 条第 1 款/项 | `ImpactAssessmentProjects.lean:L530` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
-| 194 | 第 105 条第 1.1 款/项 | `ImpactAssessmentProjects.lean:L534` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
-| 195 | 第 105 条第 1.2 款/项 | `ImpactAssessmentProjects.lean:L535` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
-| 196 | 第 105 条第 1.3 款/项 | `ImpactAssessmentProjects.lean:L536` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
-| 197 | 第 105 条第 1.4 款/项 | `ImpactAssessmentProjects.lean:L537` | `S001/Part002.lean:L53` | 仓内骨架引导与字段一致 + 固定镜像 `8cfb75cfc5` |
-| 198 | 第 105 条第 1.5 款/项 | `ImpactAssessmentProjects.lean:L538` | `S001/Part002.lean:L53` | 仓内仅存条首引导，分项依托固定镜像 `8cfb75cfc5` |
-| 199 | 第 108 条第 1 款/项 | `ImpactAssessmentProjects.lean:L604` | `S001/Part002.lean:L57` (`i_177`) | 仓内逐字一致 |
-| 200 | 第 109 条第 1 款/项 | `ImpactAssessmentProjects.lean:L639` | `S001/Part002.lean:L58` (`i_178`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
-| 201 | 第 110 条第 1 款/项 | `ImpactAssessmentProjects.lean:L685` | `S001/Part002.lean:L59` (`i_179`) | 仓内分句标点规范化一致（零异文） |
+| 183 | 第 101 条第 1 款/项 | `ImpactAssessmentProjects.lean:L365` | `S001/Part002.lean:L43` (`i_163`) | 仓内逐字一致 |
+| 184 | 第 101 条第 2 款/项 | `ImpactAssessmentProjects.lean:L370` | `S001/Part002.lean:L44` (`i_164`) | 仓内逐字一致 |
+| 185 | 第 103 条第 1 款/项 | `ImpactAssessmentProjects.lean:L430` | `S001/Part002.lean:L49` (`i_169`) | 仓内逐字一致 |
+| 186 | 第 104 条第 1 款/项 | `ImpactAssessmentProjects.lean:L461` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
+| 187 | 第 104 条第 1.1 款/项 | `ImpactAssessmentProjects.lean:L465` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
+| 188 | 第 104 条第 1.2 款/项 | `ImpactAssessmentProjects.lean:L466` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
+| 189 | 第 104 条第 1.3 款/项 | `ImpactAssessmentProjects.lean:L467` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
+| 190 | 第 104 条第 1.4 款/项 | `ImpactAssessmentProjects.lean:L468` | `S001/Part002.lean:L50` (`i_170`) | 仓内逐字一致 |
+| 191 | 第 104 条第 3 款/项 | `ImpactAssessmentProjects.lean:L501` | `S001/Part002.lean:L52` (`i_172`) | 仓内逐字一致 |
+| 192 | 第 104 条第 2 款/项 | `ImpactAssessmentProjects.lean:L507` | `S001/Part002.lean:L51` (`i_171`) | 仓内逐字一致 |
+| 193 | 第 105 条第 1 款/项 | `ImpactAssessmentProjects.lean:L554` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
+| 194 | 第 105 条第 1.1 款/项 | `ImpactAssessmentProjects.lean:L558` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
+| 195 | 第 105 条第 1.2 款/项 | `ImpactAssessmentProjects.lean:L559` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
+| 196 | 第 105 条第 1.3 款/项 | `ImpactAssessmentProjects.lean:L560` | `S001/Part002.lean:L53` (`i_173`) | 仓内逐字一致 |
+| 197 | 第 105 条第 1.4 款/项 | `ImpactAssessmentProjects.lean:L561` | `S001/Part002.lean:L53` | 仓内骨架引导与字段一致 + 固定镜像 `8cfb75cfc5` |
+| 198 | 第 105 条第 1.5 款/项 | `ImpactAssessmentProjects.lean:L562` | `S001/Part002.lean:L53` | 仓内仅存条首引导，分项依托固定镜像 `8cfb75cfc5` |
+| 199 | 第 108 条第 1 款/项 | `ImpactAssessmentProjects.lean:L628` | `S001/Part002.lean:L57` (`i_177`) | 仓内逐字一致 |
+| 200 | 第 109 条第 1 款/项 | `ImpactAssessmentProjects.lean:L663` | `S001/Part002.lean:L58` (`i_178`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
+| 201 | 第 110 条第 1 款/项 | `ImpactAssessmentProjects.lean:L709` | `S001/Part002.lean:L59` (`i_179`) | 仓内分句标点规范化一致（零异文） |
 | 202 | 第 111 条第 1 款/项 | `CompensationAndEmergency.lean:L38` | `S001/Part002.lean:L60` (`i_180`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
 | 203 | 第 111 条第 2 款/项 | `CompensationAndEmergency.lean:L63` | `S001/Part002.lean:L61` (`i_181`) | 仓内分句标点规范化一致（零异文） |
 | 204 | 第 112 条第 1 款/项 | `CompensationAndEmergency.lean:L113` | `S001/Part002.lean:L62` (`i_182`) | 仓内分句标点规范化一致（零异文） |

@@ -338,15 +338,23 @@ theorem art100_liability_anti_designation_full_spec (f : Art100Facts) :
       f.externalUnitOrPersonDesignatesTechUnit = .negated) := by
   simp [art100EiaLiabilityAndAntiDesignation, LegalModel.literal]
 
-/-- 第101条：报告书建设项目报批前公众征求意见（含不予公开除外）与附具采纳说明要件。 -/
+/-- 第101条：报告书建设项目报批前向可能受影响公众说明情况、充分征求有关单位/专家/公众意见（含不予公开除外）与附具采纳说明要件。 -/
 @[legal_model] structure Art101Facts where
   docType : ProjectEiaDocument
   exemptFromPublicDisclosureByState : FactStatus
-  consultedAffectedPublicBeforeSubmission : FactStatus
+  /-- 报批前举行论证会、听证会或者采取其他形式，向可能受影响的公众说明情况。 -/
+  explainedSituationToAffectedPublic : FactStatus
+  /-- 报批前充分征求有关单位的意见。 -/
+  consultedRelevantUnits : FactStatus
+  /-- 报批前充分征求专家的意见。 -/
+  consultedExperts : FactStatus
+  /-- 报批前充分征求公众的意见。 -/
+  consultedPublic : FactStatus
+  /-- 报批的报告书附具对有关单位、专家和公众的意见采纳或者不采纳的说明（第2款）。 -/
   attachedAdoptionExplanation : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第101条双输出：`(触发报批前向可能受影响公众征求意见义务, 征求意见与附具说明程序合规)`。 -/
+/-- 第101条双输出：`(触发报批前说明情况并征求意见义务, 第1款说明情况与三类主体征询及第2款附具说明全流程合规)`。 -/
 @[legal_model] structure Art101Outcome where
   consultationRequired : FactStatus
   procedureCompliant : FactStatus
@@ -356,7 +364,7 @@ theorem art100_liability_anti_designation_full_spec (f : Art100Facts) :
   LegalModel.literal
     (.inEdition ⟨"cn_07_001", "2026-08-15"⟩ (.ordinary 101) "1"
       "除国家规定不予公开的情形外，对生态环境可能造成重大影响、应当编制生态环境影响报告书的建设项目，建设单位应当在报批建设项目生态环境影响报告书前，举行论证会、听证会，或者采取其他形式，向可能受影响的公众说明情况，充分征求有关单位、专家和公众的意见。")
-    "第101条强制报批前公众征求意见及附具采纳说明仅适用于“应当编制生态环境影响报告书”的重大影响项目（不含报告表与登记表），且排除国家规定不予公开的情形。"
+    "第101条强制报批前说明情况、充分征求有关单位/专家/公众意见及附具采纳说明，仅适用于“应当编制生态环境影响报告书”的重大影响项目（不含报告表与登记表），且排除国家规定不予公开的情形；触发后须同时完成向可能受影响公众说明情况、充分征求有关单位/专家/公众三类主体意见及附具意见采纳或不采纳说明方为程序合规。"
     "未充分征求意见的后续行政责令补征由第103条承接。"
     (supporting := [
       .related (.inEdition ⟨"cn_07_001", "2026-08-15"⟩ (.ordinary 101) "2" "建设单位报批的生态环境影响报告书应当附具对有关单位、专家和公众的意见采纳或者不采纳的说明。") "第101条第2款附具意见采纳或不采纳说明。"
@@ -366,8 +374,18 @@ theorem art100_liability_anti_designation_full_spec (f : Art100Facts) :
         | .reportBook => .established
         | .reportForm | .registrationForm => .negated
       let req := isReportBook.and f.exemptFromPublicDisclosureByState.not
-      ⟨req, req.not.or (f.consultedAffectedPublicBeforeSubmission.and f.attachedAdoptionExplanation)⟩)
-    (externalFacts := ["项目环评文件类别", "是否属国家规定不予公开情形", "是否充分征求意见并附具采纳或不采纳说明"])
+      let stepsMet :=
+        f.explainedSituationToAffectedPublic.and
+          (f.consultedRelevantUnits.and
+            (f.consultedExperts.and
+              (f.consultedPublic.and f.attachedAdoptionExplanation)))
+      ⟨req, req.not.or stepsMet⟩)
+    (externalFacts :=
+      ["项目环评文件类别",
+       "是否属国家规定不予公开情形",
+       "报批前是否向可能受影响的公众说明情况",
+       "报批前是否充分征求有关单位、专家与公众三类主体意见",
+       "报批报告书是否附具对有关单位、专家和公众意见采纳或不采纳的说明"])
 
 theorem art101_project_consultation_full_spec (f : Art101Facts) :
     ((art101ProjectPublicConsultation.expected f).consultationRequired = .established ↔
@@ -376,11 +394,17 @@ theorem art101_project_consultation_full_spec (f : Art101Facts) :
       f.docType ≠ .reportBook ∨ f.exemptFromPublicDisclosureByState = .established) ∧
     ((art101ProjectPublicConsultation.expected f).procedureCompliant = .established ↔
       (f.docType ≠ .reportBook ∨ f.exemptFromPublicDisclosureByState = .established) ∨
-      (f.consultedAffectedPublicBeforeSubmission = .established ∧
+      (f.explainedSituationToAffectedPublic = .established ∧
+       f.consultedRelevantUnits = .established ∧
+       f.consultedExperts = .established ∧
+       f.consultedPublic = .established ∧
        f.attachedAdoptionExplanation = .established)) ∧
     ((art101ProjectPublicConsultation.expected f).procedureCompliant = .negated ↔
       (f.docType = .reportBook ∧ f.exemptFromPublicDisclosureByState = .negated) ∧
-      (f.consultedAffectedPublicBeforeSubmission = .negated ∨
+      (f.explainedSituationToAffectedPublic = .negated ∨
+       f.consultedRelevantUnits = .negated ∨
+       f.consultedExperts = .negated ∨
+       f.consultedPublic = .negated ∨
        f.attachedAdoptionExplanation = .negated)) := by
   cases hd : f.docType <;>
     simp [hd, art101ProjectPublicConsultation, LegalModel.literal,
@@ -709,16 +733,45 @@ theorem art110_post_commission_tracking_full_spec (f : Art110Facts) :
     fs_or_eq_negated_iff, fs_and_eq_established_iff, fs_and_eq_negated_iff,
     fs_not_eq_established_iff, fs_not_eq_negated_iff, and_assoc, or_assoc]
 
-/-- 跨条不对称定理（第95条 ↔ 第101条）：按第95条分类管理，仅重大影响（编制报告书）项目在非不予公开情形下触发第101条报批前公众征求意见义务；
-轻度影响（报告表）与影响很小（登记表）项目均不触发第101条强制报批前公众征求意见。 -/
+/-- 跨条不对称定理（第95条 ↔ 第101条）：按第95条分类管理，仅重大影响（编制报告书）项目在非不予公开情形下触发第101条报批前说明情况与三类主体征求意见义务；
+轻度影响（报告表）与影响很小（登记表）项目均不触发第101条强制报批前征求意见。 -/
 theorem art95_art101_consultation_tier_asymmetry (d : ProjectImpactDegree)
-    (exempt consulted explained : FactStatus) :
+    (exempt explained units experts pub attached : FactStatus) :
     let doc := art95ClassifiedEiaDocument.expected d
-    let out := art101ProjectPublicConsultation.expected ⟨doc, exempt, consulted, explained⟩
+    let out := art101ProjectPublicConsultation.expected
+      ⟨doc, exempt, explained, units, experts, pub, attached⟩
     (d = .major → (out.consultationRequired = .established ↔ exempt = .negated)) ∧
     (d ≠ .major → out.consultationRequired = .negated) := by
   cases d <;> cases exempt <;>
     simp [art95ClassifiedEiaDocument, art101ProjectPublicConsultation,
       LegalModel.withExpected, LegalModel.literal, FactStatus.and, FactStatus.not]
+
+/-- 第101条完整程序对照回归：全套五步完成合规；仅漏说明或任一类对象征询或附具说明即判否；仅单步待核保留未定；报告表项目不触发。 -/
+example :
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .established, .established, .established, .established⟩ =
+      ⟨.established, .established⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .negated, .established, .established, .established, .established⟩ =
+      ⟨.established, .negated⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .negated, .established, .established, .established⟩ =
+      ⟨.established, .negated⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .established, .negated, .established, .established⟩ =
+      ⟨.established, .negated⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .established, .established, .negated, .established⟩ =
+      ⟨.established, .negated⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .established, .undetermined, .established, .established⟩ =
+      ⟨.established, .undetermined⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportBook, .negated, .established, .established, .established, .established, .negated⟩ =
+      ⟨.established, .negated⟩ ∧
+    art101ProjectPublicConsultation.expected
+      ⟨.reportForm, .negated, .negated, .negated, .negated, .negated, .negated⟩ =
+      ⟨.negated, .established⟩ := by
+  decide
 
 end CnLaw.Semantics.Ecology.EcologyCodeBook1.ImpactAssessmentProjects
