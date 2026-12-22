@@ -165,7 +165,7 @@ formalized_article article37
             model root_field arrest : ObjectId :=
               ⟨"cn.constitution.art37.arrest"⟩ =>
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
-        , { description := "没有合法的批准、决定路径或没有公安机关执行时，不得逮捕；不由此确定具体逮捕程序或责任。",
+        , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
             formalization := fun node =>
               model root_field arrestModality : NKind := .prohibition =>
               model arrestInputs :
@@ -198,6 +198,15 @@ formalized_article article37
                       inScope.and (citizen.and (arrest.and (procedure.evaluate facts)))
                     blocked := fun _ => .negated
                     effect := (arrestProtection.arrestModality, arrestProtection.arrest) }) =>
+              model safeguardFor :=
+                (fun (person : ObjectId) (scope : FactStatus)
+                    (identity : ObjectId → ObjectId → FactStatus) =>
+                  arrestProtection.arrestRuleFromTree.map fun ban =>
+                    (personalFreedomInviolable.entitlement.conclusion
+                      (scope, identity person defineCitizenship.citizenClass)).map fun right =>
+                      (person, right, ban.effect, fun event occurs procedure =>
+                        ban.activeStatus (arrestProtection.arrestInputs scope person event identity
+                          occurs procedure))) =>
               model arrestStatusFromNationality :
                 (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
                   FactStatus → FactStatus → Except ConditionError FactStatus) :=
@@ -896,6 +905,33 @@ private def event37 : ObjectId := ⟨"case.arrest"⟩
   personalFreedomInviolable.protectedFor person37 .established
     (fun who country kind => if who == person37 && country == GeneralPrinciple.stateNature.subject.id &&
        kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined) == status
+
+-- The holder can invoke the safeguard before any arrest. Its content
+-- is the conditional prohibition, never an individual's power to arrest.
+#guard
+  let identify := fun who kind =>
+    if who == person37 && kind == PrivateProperty.protectListedOwnership.citizen then
+      CnLaw.Organization.FactStatus.established else .undetermined
+  let query := arrestProtection.safeguardFor
+  (match query person37 .established identify with
+    | .ok (.ok (holder, (.right, freedom), effect, check)) =>
+      let denied := fun _ _ _ _ => CnLaw.Organization.FactStatus.negated
+      let occurred := fun who event act =>
+        if who == person37 && event == event37 && act == secondSentence.arrest then
+          CnLaw.Organization.FactStatus.established else .undetermined
+      holder == person37 && freedom == personalFreedomInviolable.personalFreedom &&
+        effect == (.prohibition, secondSentence.arrest) &&
+        check event37 (fun _ _ _ => .negated) denied == .negated &&
+        check event37 occurred denied == .established &&
+        check ⟨"case.other.event"⟩ occurred denied == .undetermined &&
+        check event37 occurred (fun _ _ _ _ => .undetermined) == .undetermined
+    | _ => false) &&
+  (match query ⟨"case.other"⟩ .established identify with
+    | .ok (.error .undetermined) => true
+    | _ => false) &&
+  (match query person37 .negated identify with
+    | .ok (.error .negated) => true
+    | _ => false)
 
 private def procedure37 (record : ObjectId) (issuer : OrgType) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=
