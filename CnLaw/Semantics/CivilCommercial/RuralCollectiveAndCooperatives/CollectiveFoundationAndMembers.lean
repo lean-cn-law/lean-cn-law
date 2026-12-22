@@ -790,4 +790,93 @@ example :
     nameAndDomicileCompliant.expected ⟨.negated, some .village, .established⟩ = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem qualifiesAsCollectiveOrg_negated_iff (f : OrgDefinitionFacts) :
+    qualifiesAsCollectiveOrg.expected f = .negated ↔
+      f.collectiveLandBasis = .negated ∨
+      f.representsCollectiveOwnership = .negated ∨
+      f.dualTierOperatingSystem = .negated := by
+  cases ht : f.tier with
+  | none =>
+    simp [qualifiesAsCollectiveOrg, ht, FactStatus.all, FactStatus.and_eq_negated_iff]
+  | some t =>
+    cases t <;>
+      simp [qualifiesAsCollectiveOrg, orgTiers, ht, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem legislativePurposeCompliance_negated_iff (a b c : FactStatus) :
+    legislativePurposeCompliance.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  simp [legislativePurposeCompliance, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem governanceRolePositioning_negated_iff (a b c : FactStatus) :
+    governanceRolePositioning.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  simp [governanceRolePositioning, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem adheresToAllPrinciples_negated_iff (check : StatutoryPrinciple → FactStatus) :
+    adheresToAllPrinciples.expected check = .negated ↔
+      ∃ p ∈ statutoryPrinciples.expected, check p = .negated := by
+  simp [adheresToAllPrinciples, FactStatus.all_eq_negated_iff]
+
+theorem operationalConductCompliant_negated_iff (f : OperationalConductFacts) :
+    operationalConductCompliant.expected f = .negated ↔
+      f.compliesWithLaw = .negated ∨
+      f.observesSocialMorality = .negated ∨
+      f.observesBusinessEthics = .negated ∨
+      f.actsInGoodFaith = .negated ∨
+      f.bearsSocialResponsibility = .negated := by
+  simp [operationalConductCompliant, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art6_specialLegalPerson_eq (reg : FactStatus) (contrib debt : Nat) :
+    (legalPersonAndLiability.expected reg contrib debt).specialLegalPerson = reg :=
+  rfl
+
+theorem art8_violatesWomenEqualRights_tristate_iff
+    (p : Option ProhibitedGenderPretext) (other inf : FactStatus) :
+    (violatesWomenEqualRights.expected p other inf = .established ↔
+      (p.isSome = true ∨ other = .established) ∧ inf = .established) ∧
+    (violatesWomenEqualRights.expected p other inf = .negated ↔
+      (p = none ∧ other = .negated) ∨ inf = .negated) := by
+  cases p with
+  | none =>
+    simp [violatesWomenEqualRights, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+  | some pr =>
+    cases pr <;>
+      simp [violatesWomenEqualRights, prohibitedGenderPretexts, FactStatus.ofBool,
+        FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art9_award_negated_iff (o s : FactStatus) :
+    outstandingContributionAwardEligible.expected o s = .negated ↔
+      o = .negated ∨ s = .negated := by
+  simp [outstandingContributionAwardEligible, FactStatus.and_eq_negated_iff]
+
+theorem art14_duty_negated_iff (m l : FactStatus) :
+    boundToExecuteDecision.expected m l = .negated ↔
+      m = .negated ∨ l = .negated := by
+  simp [boundToExecuteDecision, FactStatus.and_eq_negated_iff]
+
+theorem art21_name_and_domicile_negated_iff (f : NameAndDomicileFacts) :
+    nameAndDomicileCompliant.expected f = .negated ↔
+      f.hasStatutoryKeyword = .negated ∨ f.domicileIsPrincipalOffice = .negated := by
+  cases hd : f.divisionTag with
+  | none =>
+    simp [nameAndDomicileCompliant, hd, FactStatus.all, FactStatus.and_eq_negated_iff]
+  | some tag =>
+    cases tag <;>
+      simp [nameAndDomicileCompliant, nameDivisionTags, hd, FactStatus.all,
+        FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art25_registrationLifecycle_tristate_iff (m d i s r : FactStatus) :
+    ((registrationLifecycle.expected m d i s r).mustFileChangeRegistration = .negated ↔
+      m = .negated ∧ d = .negated ∧ i = .negated) ∧
+    ((registrationLifecycle.expected m d i s r).orgTerminated = .established ↔
+      s = .established ∧ r = .established) ∧
+    ((registrationLifecycle.expected m d i s r).orgTerminated = .negated ↔
+      s = .negated ∨ r = .negated) := by
+  simp [registrationLifecycle, FactStatus.or_eq_negated_iff, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, and_assoc]
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectiveFoundationAndMembers

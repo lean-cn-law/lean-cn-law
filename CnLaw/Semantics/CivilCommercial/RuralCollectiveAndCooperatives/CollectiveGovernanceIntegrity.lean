@@ -339,4 +339,74 @@ example :
        .established, .established, .negated⟩).disciplineOrAdminPenaltyTriggered = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art33_minutes_tristate_iff (o : RecordedOrgan) (held c p : FactStatus) :
+    (meetingMinutesCompliant.expected o held c p = .established ↔
+      held = .negated ∨ (held = .established ∧ c = .established ∧ p = .established)) ∧
+    (meetingMinutesCompliant.expected o held c p = .negated ↔
+      held = .established ∧ (c = .negated ∨ p = .negated)) := by
+  cases held <;>
+    simp [meetingMinutesCompliant, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art34_crossAppointment_tristate_iff (v b : FactStatus) :
+    (crossAppointmentPermitted.expected v b = .established ↔
+      v = .established ∧ b = .negated) ∧
+    (crossAppointmentPermitted.expected v b = .negated ↔
+      v = .negated ∨ b = .established) := by
+  simp [crossAppointmentPermitted, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art34_barred_negated_iff (f : SupervisorCandidateFacts) :
+    barredFromSupervisorLiteral.expected f = .negated ↔
+      f.isCouncilMemberOrRelative = .negated ∧
+      f.isFinanceStaffOrRelative = .negated ∧
+      f.isAccountingStaffOrRelative = .negated := by
+  simp [barredFromSupervisorLiteral, FactStatus.or_eq_negated_iff, and_assoc]
+
+theorem art35_fiduciary_negated_iff (a b c : FactStatus) :
+    officerFiduciaryDutyMet.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  simp [officerFiduciaryDutyMet, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art58_officerViolationConsequence_tristate_iff (f : OfficerViolationFacts) :
+    ((officerViolationConsequence.expected f).rectificationOrderTriggered = .negated ↔
+      f.isCoveredOfficer = .negated ∨ f.committedArt35p2Act = .negated) ∧
+    ((officerViolationConsequence.expected f).disciplineOrAdminPenaltyTriggered = .established ↔
+      f.isCoveredOfficer = .established ∧ f.committedArt35p2Act = .established ∧
+      f.seriousCircumstance = .established) ∧
+    ((officerViolationConsequence.expected f).disciplineOrAdminPenaltyTriggered = .negated ↔
+      f.isCoveredOfficer = .negated ∨ f.committedArt35p2Act = .negated ∨
+      f.seriousCircumstance = .negated) ∧
+    ((officerViolationConsequence.expected f).civilCompensationTriggered = .established ↔
+      f.isCoveredOfficer = .established ∧ f.committedArt35p2Act = .established ∧
+      f.causedCollectiveLoss = .established) ∧
+    ((officerViolationConsequence.expected f).civilCompensationTriggered = .negated ↔
+      f.isCoveredOfficer = .negated ∨ f.committedArt35p2Act = .negated ∨
+      f.causedCollectiveLoss = .negated) ∧
+    ((officerViolationConsequence.expected f).criminalLiabilityTriggered = .established ↔
+      f.isCoveredOfficer = .established ∧ f.committedArt35p2Act = .established ∧
+      f.constitutesCrime = .established) ∧
+    ((officerViolationConsequence.expected f).criminalLiabilityTriggered = .negated ↔
+      f.isCoveredOfficer = .negated ∨ f.committedArt35p2Act = .negated ∨
+      f.constitutesCrime = .negated) ∧
+    ((officerViolationConsequence.expected f).guaranteeInvalid = .established ↔
+      f.isCoveredOfficer = .established ∧ f.committedArt35p2Act = .established ∧
+      f.actKind = .guaranteeWithCollectiveProperty) ∧
+    ((officerViolationConsequence.expected f).guaranteeInvalid = .negated ↔
+      f.isCoveredOfficer = .negated ∨ f.committedArt35p2Act = .negated ∨
+      f.actKind ≠ .guaranteeWithCollectiveProperty) := by
+  simp [officerViolationConsequence, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+    FactStatus.ofBool_eq_negated_iff, and_assoc, or_assoc]
+
+theorem art58p2_guaranteeEffective_tristate_iff (c : GuaranteeCounterpartyCase) :
+    (guaranteeEffectiveUnderArt58p2.expected c = .established ↔
+      c.officerGuaranteeBreach = .negated) ∧
+    (guaranteeEffectiveUnderArt58p2.expected c = .negated ↔
+      c.officerGuaranteeBreach = .established) := by
+  simp [guaranteeEffectiveUnderArt58p2, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectiveGovernanceIntegrity

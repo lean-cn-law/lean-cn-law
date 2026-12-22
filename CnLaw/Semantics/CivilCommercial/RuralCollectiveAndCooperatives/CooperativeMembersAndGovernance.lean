@@ -694,4 +694,53 @@ example :
     coopMinutesValid.expected .established .negated = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art19_memberQualification_tristate_iff (f : MemberQualificationFacts) :
+    (memberQualificationLiteral.expected f = .established ↔
+      (match f.category with
+       | .citizen => f.hasFullCivilCapacity = .established ∨ f.hasLimitedCivilCapacity = .established
+       | _ => f.engagesDirectlyRelatedBusiness = .established ∧
+              f.hasPublicAffairsManagementFunction = .negated) ∧
+      f.canUseCoopServices = .established ∧
+      f.acceptsAndObeysCharter = .established ∧
+      f.completedCharterFormalities = .established) ∧
+    (memberQualificationLiteral.expected f = .negated ↔
+      (match f.category with
+       | .citizen => f.hasFullCivilCapacity = .negated ∧ f.hasLimitedCivilCapacity = .negated
+       | _ => f.engagesDirectlyRelatedBusiness = .negated ∨
+              f.hasPublicAffairsManagementFunction = .established) ∨
+      f.canUseCoopServices = .negated ∨
+      f.acceptsAndObeysCharter = .negated ∨
+      f.completedCharterFormalities = .negated) := by
+  cases hc : f.category <;>
+    simp [memberQualificationLiteral, hc, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+      FactStatus.or_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art33_orgGovernance_tristate_iff (f : OrgGovernanceFacts) :
+    (orgGovernanceCompliant.expected f = .established ↔
+      f.hasOneChairAsLegalRep = .established ∧
+      f.officersElectedFromMembers = .established ∧
+      f.boardAndSupervisorOnePersonOneVote = .established ∧
+      (f.officeHolderRole = .supervisor ∨ f.alsoServesAsSupervisor = false)) ∧
+    (orgGovernanceCompliant.expected f = .negated ↔
+      f.hasOneChairAsLegalRep = .negated ∨
+      f.officersElectedFromMembers = .negated ∨
+      f.boardAndSupervisorOnePersonOneVote = .negated ∨
+      (f.officeHolderRole ≠ .supervisor ∧ f.alsoServesAsSupervisor = true)) := by
+  cases hr : f.officeHolderRole <;> cases hs : f.alsoServesAsSupervisor <;>
+    simp [orgGovernanceCompliant, hr, hs, FactStatus.all, FactStatus.ofBool,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art34_minutes_negated_iff (c s : FactStatus) :
+    coopMinutesValid.expected c s = .negated ↔
+      c = .negated ∨ s = .negated :=
+  FactStatus.and_eq_negated_iff c s
+
+theorem art38_publicOfficialDisqualified_eq (d : FactStatus) (r : CoopOfficeRole) :
+    publicOfficialDisqualified.expected d r = d := by
+  cases r <;> cases d <;> rfl
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CooperativeMembersAndGovernance

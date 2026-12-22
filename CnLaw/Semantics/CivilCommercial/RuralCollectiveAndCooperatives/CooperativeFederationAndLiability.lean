@@ -548,4 +548,78 @@ example :
     stateFarmWorkerLawApplicable.expected .stateFarm .established .established = .established := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art57_to_61_federationGovernance_tristate_iff (f : FederationGovernanceFacts) :
+    (federationGovernanceAssessment.expected f).legalPersonLicenseTypeValid = f.registeredUnderLaw ∧
+    (federationGovernanceAssessment.expected f).surplusPlanCompliant =
+      f.surplusRuleFollowsLawPrinciplesAndCharter ∧
+    ((federationGovernanceAssessment.expected f).governanceStructureCompliant = .established ↔
+      f.hasAllMemberAssembly = .established ∧
+      f.attemptsRepresentativeAssembly = .negated ∧
+      f.chairAndDirectorsAppointedByMemberCoops = .established) ∧
+    ((federationGovernanceAssessment.expected f).governanceStructureCompliant = .negated ↔
+      f.hasAllMemberAssembly = .negated ∨
+      f.attemptsRepresentativeAssembly = .established ∨
+      f.chairAndDirectorsAppointedByMemberCoops = .negated) := by
+  simp [federationGovernanceAssessment, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art64_to_68_coopSupportPolicies_tristate_iff (f : CoopSupportFacts) :
+    (coopSupportPoliciesAssessment.expected f).eligibleForProjectEntrustment =
+      f.qualifiedForStateAgriProject ∧
+    (coopSupportPoliciesAssessment.expected f).entitledToTaxPreference =
+      f.engagesAgriTaxPreferenceScope ∧
+    ((coopSupportPoliciesAssessment.expected f).entitledToAgriElectricityRate = .negated ↔
+      f.engagesPrimaryProcessingElectricity = .negated ∨ f.meetsStateCouncilDeptRules = .negated) ∧
+    ((coopSupportPoliciesAssessment.expected f).auxiliaryLandManagedAsFarmland = .negated ↔
+      f.hasAuxiliaryProductionFacilityLand = .negated ∨ f.meetsStateCouncilDeptRules = .negated) := by
+  simp [coopSupportPoliciesAssessment, FactStatus.and_eq_negated_iff]
+
+theorem art69_interference_liability_negated_iff (k : ProhibitedCoopInterference)
+    (a l : FactStatus) :
+    interferenceLiabilityTriggered.expected k a l = .negated ↔
+      a = .negated ∨ l = .negated := by
+  cases k <;>
+    simp [interferenceLiabilityTriggered, prohibitedCoopInterferences, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
+theorem art70_fraudRegistrationSanction_tristate_iff (f : FraudRegistrationFacts) :
+    ((fraudRegistrationSanction.expected f).rectificationOrderTriggered = .established ↔
+      (f.providedFalseMaterials = .established ∨ f.usedOtherFraudulentMeans = .established) ∧
+      f.obtainedRegistration = .established) ∧
+    ((fraudRegistrationSanction.expected f).rectificationOrderTriggered = .negated ↔
+      (f.providedFalseMaterials = .negated ∧ f.usedOtherFraudulentMeans = .negated) ∨
+      f.obtainedRegistration = .negated) ∧
+    ((fraudRegistrationSanction.expected f).fineWithinStatutoryCap = .established ↔
+      (f.providedFalseMaterials = .established ∨ f.usedOtherFraudulentMeans = .established) ∧
+      f.obtainedRegistration = .established ∧ f.proposedFineFen ≤ 500_000) ∧
+    ((fraudRegistrationSanction.expected f).fineWithinStatutoryCap = .negated ↔
+      (f.providedFalseMaterials = .negated ∧ f.usedOtherFraudulentMeans = .negated) ∨
+      f.obtainedRegistration = .negated ∨ 500_000 < f.proposedFineFen) ∧
+    ((fraudRegistrationSanction.expected f).revocationTriggered = .established ↔
+      (f.providedFalseMaterials = .established ∨ f.usedOtherFraudulentMeans = .established) ∧
+      f.obtainedRegistration = .established ∧ f.seriousCircumstance = .established) ∧
+    ((fraudRegistrationSanction.expected f).revocationTriggered = .negated ↔
+      (f.providedFalseMaterials = .negated ∧ f.usedOtherFraudulentMeans = .negated) ∨
+      f.obtainedRegistration = .negated ∨ f.seriousCircumstance = .negated) := by
+  simp [fraudRegistrationSanction, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+    FactStatus.ofBool_eq_negated_iff, Nat.not_le, and_assoc, or_assoc]
+
+theorem art72_false_report_negated_iff (s f c : FactStatus) :
+    falseFinancialReportLiability.expected s f c = .negated ↔
+      s = .negated ∨ (f = .negated ∧ c = .negated) := by
+  simp [falseFinancialReportLiability, FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
+
+theorem art73_state_farm_worker_negated_iff (k : StateAgriculturalEnterpriseKind)
+    (c a : FactStatus) :
+    stateFarmWorkerLawApplicable.expected k c a = .negated ↔
+      c = .negated ∨ a = .negated := by
+  cases k <;>
+    simp [stateFarmWorkerLawApplicable, stateAgriculturalEnterpriseKinds, FactStatus.all,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool]
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CooperativeFederationAndLiability

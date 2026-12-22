@@ -545,4 +545,73 @@ example :
        .negated, .established, .established⟩).distributableResidualToMembersFen = 500_000 := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art39_finance_system_negated_iff (m a : FactStatus) :
+    financeSystemCompliant.expected m a = .negated ↔
+      m = .negated ∨ a = .negated := by
+  simp [financeSystemCompliant, FactStatus.and_eq_negated_iff]
+
+theorem art40_placement_tristate_iff (docPlaced : AnnualMeetingReportDoc → FactStatus)
+    (days : Option Nat) :
+    (preMeetingPlacementCompliant.expected docPlaced days = .established ↔
+      (∀ doc ∈ annualMeetingReportDocs.expected, docPlaced doc = .established) ∧
+      ∃ d, days = some d ∧ 15 ≤ d) ∧
+    (preMeetingPlacementCompliant.expected docPlaced days = .negated ↔
+      (∃ doc ∈ annualMeetingReportDocs.expected, docPlaced doc = .negated) ∨
+      ∃ d, days = some d ∧ d < 15) := by
+  cases days with
+  | none =>
+    simp [preMeetingPlacementCompliant, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff]
+  | some d =>
+    simp [preMeetingPlacementCompliant, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_established_iff,
+      FactStatus.all_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art41_separateAccounting_fst_eq (b : SeparateAccountingBooks) :
+    (separateAccountingAssessment.expected b).1 = b.separatelyAccounted :=
+  rfl
+
+theorem art42_reserveExtraction_tristate_iff (auth : FactStatus) (s e : Nat)
+    (u : ReserveFundUse) (quant : FactStatus) :
+    (reserveExtractionCompliant.expected auth s e u quant = .established ↔
+      auth = .established ∧ e ≤ s ∧ quant = .established) ∧
+    (reserveExtractionCompliant.expected auth s e u quant = .negated ↔
+      auth = .negated ∨ s < e ∨ quant = .negated) := by
+  cases u <;>
+    simp [reserveExtractionCompliant, reserveFundUses, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.ofBool_eq_established_iff, FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art43_account_negated_iff (o : FactStatus) (r : MemberAccountEntry → FactStatus) :
+    memberAccountCompliant.expected o r = .negated ↔
+      o = .negated ∨ ∃ e ∈ memberAccountEntries.expected, r e = .negated := by
+  simp [memberAccountCompliant, FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff]
+
+theorem art45_auditMechanism_tristate_iff (sup intA rep ext : FactStatus) :
+    (coopAuditMechanismCompliant.expected sup intA rep ext = .established ↔
+      (sup = .established ∧ intA = .established ∧ rep = .established) ∨
+      (sup = .negated ∧ ext = .established)) ∧
+    (coopAuditMechanismCompliant.expected sup intA rep ext = .negated ↔
+      (sup = .established ∧ (intA = .negated ∨ rep = .negated)) ∨
+      (sup = .negated ∧ ext = .negated)) := by
+  cases sup <;>
+    simp [coopAuditMechanismCompliant, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff]
+
+theorem art51_art54_liquidationSettlement_tristate_iff (f : LiquidationSettlementFacts) :
+    ((liquidationSettlementAssessment.expected f).planExecutable = .established ↔
+      f.planCoversWagesTaxDebtsResidual = .established ∧
+      (f.approvedByAssembly = .established ∨ f.confirmedByCourt = .established)) ∧
+    ((liquidationSettlementAssessment.expected f).planExecutable = .negated ↔
+      f.planCoversWagesTaxDebtsResidual = .negated ∨
+      (f.approvedByAssembly = .negated ∧ f.confirmedByCourt = .negated)) ∧
+    ((liquidationSettlementAssessment.expected f).liquidatorCompensationLiability = .negated ↔
+      (f.liquidatorIntentionalBreach = .negated ∧ f.liquidatorGrossNegligence = .negated) ∨
+      f.causedLossToMembersOrCreditors = .negated) := by
+  simp [liquidationSettlementAssessment, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CooperativeFinanceAndLiquidation

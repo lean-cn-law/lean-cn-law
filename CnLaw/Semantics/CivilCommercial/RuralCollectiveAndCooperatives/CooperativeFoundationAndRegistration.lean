@@ -659,4 +659,96 @@ example :
     externalInvestmentLiabilityCapFen.expected 200_000 500_000 = 200_000 := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art1_to_3_definition_negated_iff (f : CoopDefinitionFacts) :
+    coopDefinitionAndScopeMet.expected f = .negated ↔
+      f.householdContractBasis = .negated ∨
+      f.voluntaryAndDemocraticMutualAid = .negated ∨
+      f.primaryServiceToMembers = .negated ∨
+      f.activeCategories = [] := by
+  simp [coopDefinitionAndScopeMet, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.ofBool_eq_negated_iff]
+
+theorem art4_principles_negated_iff (f : CoopPrinciple → FactStatus) :
+    followsAllCoopPrinciples.expected f = .negated ↔
+      ∃ p ∈ coopPrinciples.expected, f p = .negated := by
+  simp [followsAllCoopPrinciples, FactStatus.all_eq_negated_iff]
+
+theorem art7_to_9_coopGeneralStatus_tristate_iff (f : CoopGeneralStatusFacts) :
+    (coopGeneralStatus.expected f).hasLegalPersonStatus = f.registeredUnderLaw ∧
+    ((coopGeneralStatus.expected f).protectedAgainstInfringement = .negated ↔
+      f.infringedByThirdParty = .established) ∧
+    ((coopGeneralStatus.expected f).conductCompliant = .established ↔
+      f.obeysLawAndEthics = .established ∧ f.activityWithinCharterScope = .established) ∧
+    ((coopGeneralStatus.expected f).conductCompliant = .negated ↔
+      f.obeysLawAndEthics = .negated ∨ f.activityWithinCharterScope = .negated) ∧
+    ((coopGeneralStatus.expected f).mayFormOrJoinFederation = .negated ↔
+      f.registeredUnderLaw = .negated ∨ f.voluntarilyElectsFederation = .negated) := by
+  simp [coopGeneralStatus, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art10_art11_stateSupportAndCoordination_tristate_iff (a c d : FactStatus) :
+    (stateSupportAndCoordinationMet.expected a c d).1 = a ∧
+    ((stateSupportAndCoordinationMet.expected a c d).2 = .negated ↔
+      c = .negated ∨ d = .negated) := by
+  simp [stateSupportAndCoordinationMet, FactStatus.and_eq_negated_iff]
+
+theorem art13_capitalContribution_tristate_iff (f : CapitalContributionFacts) :
+    (capitalContributionValid.expected f = .established ↔
+      (f.assetKind = .currency ∨
+       (f.monetaryAppraisable = .established ∧ f.lawfullyTransferable = .established)) ∧
+      f.prohibitedByLawOrAdminReg = .negated ∧
+      f.usesClaimToOffsetContribution = .negated ∧
+      f.usesContributionToOffsetDebt = .negated) ∧
+    (capitalContributionValid.expected f = .negated ↔
+      (f.assetKind ≠ .currency ∧
+       (f.monetaryAppraisable = .negated ∨ f.lawfullyTransferable = .negated)) ∨
+      f.prohibitedByLawOrAdminReg = .established ∨
+      f.usesClaimToOffsetContribution = .established ∨
+      f.usesContributionToOffsetDebt = .established) := by
+  cases hk : f.assetKind <;>
+    simp [capitalContributionValid, hk, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.not_eq_established_iff,
+      FactStatus.not_eq_negated_iff]
+
+theorem art15_charter_complete_negated_iff (r : CoopCharterItem → FactStatus) :
+    coopCharterComplete.expected r = .negated ↔
+      ∃ c ∈ coopCharterItems.expected, r c = .negated := by
+  simp [coopCharterComplete, FactStatus.all_eq_negated_iff]
+
+theorem art16_registrationProcedure_tristate_iff (f : RegistrationProcedureFacts) :
+    (registrationProcedureCompliant.expected f = .established ↔
+      (∀ doc ∈ registrationDocuments.expected, f.documentsSubmitted doc = .established) ∧
+      (∃ d, f.processingDays = some d ∧ d ≤ 20) ∧
+      f.chargedFeeFen = 0 ∧
+      f.notifiedAgriDepartment = .established) ∧
+    (registrationProcedureCompliant.expected f = .negated ↔
+      (∃ doc ∈ registrationDocuments.expected, f.documentsSubmitted doc = .negated) ∨
+      (∃ d, f.processingDays = some d ∧ 20 < d) ∨
+      f.chargedFeeFen ≠ 0 ∨
+      f.notifiedAgriDepartment = .negated) := by
+  cases hp : f.processingDays with
+  | none =>
+    simp [registrationProcedureCompliant, hp, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff,
+      FactStatus.ofBool_eq_negated_iff]
+  | some d =>
+    simp [registrationProcedureCompliant, hp, FactStatus.all, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_established_iff,
+      FactStatus.all_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art17_annual_report_negated_iff (f p : FactStatus) :
+    annualReportDutyMet.expected f p = .negated ↔
+      f = .negated ∨ p = .negated :=
+  FactStatus.and_eq_negated_iff f p
+
+theorem art17_annual_report_tristate_iff (f p : FactStatus) :
+    (annualReportDutyMet.expected f p = .established ↔ f = .established ∧ p = .established) ∧
+    (annualReportDutyMet.expected f p = .negated ↔ f = .negated ∨ p = .negated) ∧
+    (annualReportDutyMet.expected f p = .undetermined ↔
+      (f ≠ .negated ∧ p ≠ .negated) ∧ (f = .undetermined ∨ p = .undetermined)) := by
+  cases f <;> cases p <;> decide
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CooperativeFoundationAndRegistration

@@ -784,4 +784,86 @@ example :
     (localGovViolationRemedies.expected .established .negated .established) = (.established, .established) := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art49_priority_project_negated_iff (s q : FactStatus)
+    (r : Option PrioritySupportRegion) :
+    (fiscalProjectPriorityEligible.expected s q r).1 = .negated ↔
+      s = .negated ∨ q = .negated := by
+  simp [fiscalProjectPriorityEligible, FactStatus.and_eq_negated_iff]
+
+theorem art50_art51_tax_and_cost_negated_iff (a b c d : FactStatus) :
+    ((taxPreferenceAndCostAccounting.expected a b c d).1 = .negated ↔
+      a = .negated ∨ b = .negated) ∧
+    ((taxPreferenceAndCostAccounting.expected a b c d).2 = .negated ↔
+      c = .negated ∨ d = .negated) := by
+  simp [taxPreferenceAndCostAccounting, FactStatus.and_eq_negated_iff]
+
+theorem art53_to_55_support_tristate_iff (f : LandTalentInfraSupportFacts) :
+    ((landTalentInfraSupportMet.expected f).1 = .negated ↔
+      f.villagePlanArrangesLand = .negated ∨ f.reclaimedQuotaIncomeProtected = .negated) ∧
+    (landTalentInfraSupportMet.expected f).2.1 = f.talentPlanAndIncentiveSet ∧
+    (landTalentInfraSupportMet.expected f).2.2 = f.publicFacilityInfraSupported := by
+  simp [landTalentInfraSupportMet, FactStatus.and_eq_negated_iff]
+
+theorem art56p1_internalDisputeRoutes_tristate_iff (f : InternalDisputeFacts) :
+    ((internalDisputeRoutes.expected f).mediationAvailable = .established ↔
+      f.membershipObjection = .established ∨ f.internalGovernanceOrDistributionDispute = .established) ∧
+    ((internalDisputeRoutes.expected f).mediationAvailable = .negated ↔
+      f.membershipObjection = .negated ∧ f.internalGovernanceOrDistributionDispute = .negated) ∧
+    (internalDisputeRoutes.expected f).arbitrationAvailable =
+      (internalDisputeRoutes.expected f).directLitigationAvailable ∧
+    ((internalDisputeRoutes.expected f).directLitigationAvailable = .negated ↔
+      (f.membershipObjection = .negated ∧ f.internalGovernanceOrDistributionDispute = .negated) ∨
+      f.unwillingOrMediationFailed = .negated) := by
+  simp [internalDisputeRoutes, FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art56p2_procuratorial_tristate_iff (f : WomenRightsProcuratorialFacts) :
+    (procuratorialPublicInterestTriggered.expected f = .established ↔
+      f.duringMembershipConfirmation = .established ∧
+      f.infringesWomenRights = .established ∧
+      f.harmsPublicInterest = .established) ∧
+    (procuratorialPublicInterestTriggered.expected f = .negated ↔
+      f.duringMembershipConfirmation = .negated ∨
+      f.infringesWomenRights = .negated ∨
+      f.harmsPublicInterest = .negated) := by
+  simp [procuratorialPublicInterestTriggered, FactStatus.all, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+
+theorem art59_standing_eq (x : FactStatus) :
+    orgDirectLitigationStanding.expected x = x :=
+  rfl
+
+theorem art62_localGovViolationRemedies_negated_iff (i d s : FactStatus) :
+    ((localGovViolationRemedies.expected i d s).1 = .negated ↔
+      i = .negated ∧ d = .negated) ∧
+    ((localGovViolationRemedies.expected i d s).2 = .negated ↔
+      (i = .negated ∧ d = .negated) ∨ s = .negated) := by
+  simp [localGovViolationRemedies, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff]
+
+theorem art63_remedies_eq (a : FactStatus) :
+    orgAdminRemedyStanding.expected a = (a, a) :=
+  rfl
+
+theorem art64_actingInLieu_tristate_iff (e v m : FactStatus) :
+    ((actingInLieuRule.expected e v m).1 = .established ↔
+      e = .negated ∧ v = .established) ∧
+    ((actingInLieuRule.expected e v m).1 = .negated ↔
+      e = .established ∨ v = .negated) ∧
+    ((actingInLieuRule.expected e v m).2 = .negated ↔
+      e = .established ∨ v = .negated ∨ m = .negated) := by
+  simp [actingInLieuRule, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, or_assoc]
+
+theorem art66_exemptFromReconfirmation_tristate_iff (d : Ymd) (c : FactStatus) :
+    (exemptFromReconfirmation.expected d c = .established ↔
+      d.valid = true ∧ d.lt statuteEffectiveDate.expected = true ∧ c = .established) ∧
+    (exemptFromReconfirmation.expected d c = .negated ↔
+      d.valid = true ∧ (d.lt statuteEffectiveDate.expected = false ∨ c = .negated)) := by
+  cases hv : d.valid <;>
+    simp [exemptFromReconfirmation, hv, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff]
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectiveSupportAndRemedies

@@ -594,4 +594,82 @@ example :
     financialAccountingCompliant.expected ⟨.established, .established, .negated, .negated, .established⟩ = .negated := by
   decide
 
+/-! ## 三态否定与完整刻画补充定理 -/
+
+theorem art38_nonHouseholdLand_tristate_iff (h : FactStatus) (m : NonHouseholdLandMode)
+    (p : FactStatus) :
+    (nonHouseholdLandOperationPermitted.expected h m p = .established ↔
+      h = .negated ∧ p = .established) ∧
+    (nonHouseholdLandOperationPermitted.expected h m p = .negated ↔
+      h = .established ∨ p = .negated) := by
+  cases m <;>
+    simp [nonHouseholdLandOperationPermitted, nonHouseholdLandModes, FactStatus.ofBool,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+      FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff]
+
+theorem art39_commercialConstructionLand_tristate_iff (f : CommercialLandUseFacts) :
+    (commercialConstructionLandUseCompliant.expected f = .established ↔
+      f.meetsStateRegulations = .established ∧
+      f.prioritizesRuralIndustryAndConstruction = .established ∧
+      (f.paidTransferByGrantOrLease = .negated ∨
+       (f.paidTransferByGrantOrLease = .established ∧ f.lawfulProcedureCompleted = .established))) ∧
+    (commercialConstructionLandUseCompliant.expected f = .negated ↔
+      f.meetsStateRegulations = .negated ∨
+      f.prioritizesRuralIndustryAndConstruction = .negated ∨
+      (f.paidTransferByGrantOrLease = .established ∧ f.lawfulProcedureCompleted = .negated)) := by
+  cases hp : f.paidTransferByGrantOrLease <;>
+    simp [commercialConstructionLandUseCompliant, hp, FactStatus.all,
+      FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+theorem art43_systems_negated_iff (has : PropertyManagementSystemItem → FactStatus) :
+    propertyManagementCompliant.expected has = .negated ↔
+      ∃ i ∈ propertyManagementSystemItems.expected, has i = .negated := by
+  simp [propertyManagementCompliant, FactStatus.all_eq_negated_iff]
+
+theorem art44_compliant_negated_iff (f : FinancialAccountingFacts) :
+    financialAccountingCompliant.expected f = .negated ↔
+      f.followsStateAccountingSystem = .negated ∨
+      (f.hasAccountingOrg = .negated ∧
+       f.hasAppointedAccountantsAndLead = .negated ∧
+       f.entrustedLawfulAgencyBookkeeping = .negated) ∨
+      f.depositedInPersonalAccount = .established := by
+  simp [financialAccountingCompliant, FactStatus.all, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff, and_assoc]
+
+theorem art45_disclosure_negated_iff (a b c : FactStatus) :
+    financialDisclosureCompliant.expected a b c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated := by
+  simp [financialDisclosureCompliant, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+theorem art46_inspection_tristate_iff (docReady : PreMeetingDocument → FactStatus)
+    (days : Option Nat) :
+    (preMeetingInspectionCompliant.expected docReady days = .established ↔
+      (∀ doc ∈ preMeetingDocuments.expected, docReady doc = .established) ∧
+      ∃ d, days = some d ∧ 10 ≤ d) ∧
+    (preMeetingInspectionCompliant.expected docReady days = .negated ↔
+      (∃ doc ∈ preMeetingDocuments.expected, docReady doc = .negated) ∨
+      ∃ d, days = some d ∧ d < 10) := by
+  cases days with
+  | none =>
+    simp [preMeetingInspectionCompliant, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_negated_iff]
+  | some d =>
+    simp [preMeetingInspectionCompliant, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, FactStatus.all_eq_established_iff,
+      FactStatus.all_eq_negated_iff, FactStatus.ofBool_eq_established_iff,
+      FactStatus.ofBool_eq_negated_iff, Nat.not_le]
+
+theorem art47_auditSupervisionScope_tristate_iff (org fiscal : FactStatus) :
+    (auditSupervisionScope.expected org fiscal).subjectToAgriRuralAndTownshipAudit = org ∧
+    ((auditSupervisionScope.expected org fiscal).subjectToStateAuditOfficeFiscalAudit = .negated ↔
+      org = .negated ∨ fiscal = .negated) := by
+  simp [auditSupervisionScope, FactStatus.and_eq_negated_iff]
+
+theorem art48_supervision_tristate_iff (lawful accepted : FactStatus) :
+    (propertySupervisionAccepted.expected lawful accepted = .established ↔
+      lawful = .negated ∨ (lawful = .established ∧ accepted = .established)) ∧
+    (propertySupervisionAccepted.expected lawful accepted = .negated ↔
+      lawful = .established ∧ accepted = .negated) := by
+  cases lawful <;> cases accepted <;> decide
+
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectivePropertyAndDistribution
