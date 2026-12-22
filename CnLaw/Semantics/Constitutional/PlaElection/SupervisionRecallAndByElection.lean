@@ -336,7 +336,7 @@ theorem art29_vs_art36_county_election_vs_recall_asymmetry (t : Tally) (f1 f2 : 
 /-- 第 37 条全称层级、县级独立常规表决、应急委员会代为接受与三值保真定理：
 1. 受理机关按县级 vs 设区的市及以上/全国精确区分；
 2. 县级代表常规表决严格独立于 `unableToConveneCongressDueToMission`、`acceptedByRegimentAndAboveEc` 及 `notifiedCongressDeputiesTimely`，仅依赖书面提出、军人大会全体过半数表决及双重备案（50/100 否、51/100 是；仅有委员会代受而无合格表决时为否）；
-3. 设区的市及以上和全国人大代表保留常规军人代表大会表决与第 37 条第 2 款应急委员会代受（含及时通报与双重备案）双路径。 -/
+3. 设区的市及以上和全国人大代表在能否召开军人代表大会已证实、已否定、待定三种状态下均全称刻画最终接受及备案结果：待定分支由常规票决通过或“待定前提 ∧ 委员会代受 ∧ 及时通报”析取并与书面提出及双重备案合取，排除待定塌缩为恒否，同时保留任一备案明确缺失即否。 -/
 theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts) :
     (art37ResignationRecipient .townshipLevel = none ∧
      art37ResignationRecipient .countyLevel = some .originalDistrictEcOrServicemensCommittee ∧
@@ -387,6 +387,31 @@ theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts)
         f.notifiedCongressDeputiesTimely = .negated ∨
         f.filedWithSameLevelPcsc = .negated ∨
         f.filedWithHigherMilitaryEc = .negated)) ∧
+    ((f.level = .prefecturalOrAutonomousPrefecture ∨ f.level = .provincialLevel ∨
+        f.level = .nationalPeoplesCongress) → f.unableToConveneCongressDueToMission = .undetermined →
+      (art37ResignationAcceptedAndFiled f =
+        FactStatus.all
+          [f.submittedInWriting,
+           FactStatus.or
+             (match evaluateVote art36RecallVoteRule f.tallyIfAssemblyOrCongressMet with
+              | some .approved => .established
+              | some _ => .negated
+              | none => .undetermined)
+             (FactStatus.all
+               [.undetermined, f.acceptedByRegimentAndAboveEc, f.notifiedCongressDeputiesTimely]),
+           f.filedWithSameLevelPcsc,
+           f.filedWithHigherMilitaryEc]) ∧
+      (art37ResignationAcceptedAndFiled f = .established ↔
+        f.submittedInWriting = .established ∧
+        evaluateVote art36RecallVoteRule f.tallyIfAssemblyOrCongressMet = some .approved ∧
+        f.filedWithSameLevelPcsc = .established ∧
+        f.filedWithHigherMilitaryEc = .established) ∧
+      (art37ResignationAcceptedAndFiled f = .negated ↔
+        f.submittedInWriting = .negated ∨
+        ((∃ o, evaluateVote art36RecallVoteRule f.tallyIfAssemblyOrCongressMet = some o ∧ o ≠ .approved) ∧
+         (f.acceptedByRegimentAndAboveEc = .negated ∨ f.notifiedCongressDeputiesTimely = .negated)) ∨
+        f.filedWithSameLevelPcsc = .negated ∨
+        f.filedWithHigherMilitaryEc = .negated)) ∧
     (∀ u : FactStatus,
       art37ResignationAcceptedAndFiled
         ⟨.countyLevel, .established, u, ⟨100, 0, 60, 51⟩, .negated, .negated, .established, .established⟩ =
@@ -395,7 +420,7 @@ theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts)
         ⟨.countyLevel, .established, u, ⟨100, 0, 60, 50⟩, .established, .established, .established, .established⟩ =
         .negated) := by
   rcases f with ⟨lvl, w, em, t, acc, notf, p1, p2⟩
-  refine ⟨⟨rfl, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨rfl, rfl, rfl, rfl, rfl⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro hl; subst hl; rfl
   · intro hl
     subst hl
@@ -429,6 +454,60 @@ theorem art37_emergency_bypass_excludes_county_level (f : Art37ResignationFacts)
     rcases hl with rfl | rfl | rfl <;>
       (cases w <;> cases acc <;> cases notf <;> cases p1 <;> cases p2 <;>
         simp [art37ResignationAcceptedAndFiled, FactStatus.all, FactStatus.and])
+  · intro hl hem
+    subst hem
+    have hor_est : ∀ a b : FactStatus, FactStatus.or a b = .established ↔ a = .established ∨ b = .established := by
+      intro a b; cases a <;> cases b <;> decide
+    have hor_neg : ∀ a b : FactStatus, FactStatus.or a b = .negated ↔ a = .negated ∧ b = .negated := by
+      intro a b; cases a <;> cases b <;> decide
+    have hgate_est :
+        (match evaluateVote art36RecallVoteRule t with
+         | some .approved => FactStatus.established
+         | some _ => .negated
+         | none => .undetermined) = .established ↔
+        evaluateVote art36RecallVoteRule t = some .approved := by
+      cases hv : evaluateVote art36RecallVoteRule t with
+      | none => simp
+      | some o => cases o <;> simp
+    have hgate_neg :
+        (match evaluateVote art36RecallVoteRule t with
+         | some .approved => FactStatus.established
+         | some _ => .negated
+         | none => .undetermined) = .negated ↔
+        ∃ o, evaluateVote art36RecallVoteRule t = some o ∧ o ≠ .approved := by
+      cases hv : evaluateVote art36RecallVoteRule t with
+      | none => simp
+      | some o => cases o <;> simp
+    have hstep :
+        (FactStatus.all
+          [w,
+           FactStatus.or
+             (match evaluateVote art36RecallVoteRule t with
+              | some .approved => .established
+              | some _ => .negated
+              | none => .undetermined)
+             (FactStatus.all [.undetermined, acc, notf]),
+           p1, p2] = .established ↔
+          w = .established ∧
+          evaluateVote art36RecallVoteRule t = some .approved ∧
+          p1 = .established ∧ p2 = .established) ∧
+        (FactStatus.all
+          [w,
+           FactStatus.or
+             (match evaluateVote art36RecallVoteRule t with
+              | some .approved => .established
+              | some _ => .negated
+              | none => .undetermined)
+             (FactStatus.all [.undetermined, acc, notf]),
+           p1, p2] = .negated ↔
+          w = .negated ∨
+          ((∃ o, evaluateVote art36RecallVoteRule t = some o ∧ o ≠ .approved) ∧
+           (acc = .negated ∨ notf = .negated)) ∨
+          p1 = .negated ∨ p2 = .negated) := by
+      constructor
+      · simp [FactStatus.all, FactStatus.and_eq_established_iff, hor_est, hgate_est]
+      · simp [FactStatus.all, FactStatus.and_eq_negated_iff, hor_neg, hgate_neg]
+    rcases hl with rfl | rfl | rfl <;> exact ⟨rfl, hstep.1, hstep.2⟩
   · intro u
     cases u <;> decide
 

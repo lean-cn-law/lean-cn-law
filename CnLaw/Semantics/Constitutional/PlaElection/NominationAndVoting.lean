@@ -142,8 +142,10 @@ theorem art18_joint_nomination_boundary_9_vs_10 (f : Art18NominationFacts) :
     simp [art18EvaluateNomination, hp, hi, FactStatus.ofBool, FactStatus.all, FactStatus.and]
 
 theorem art18_untruthful_profile_triggers_notification (f : Art18NominationFacts) :
-    (art18EvaluateNomination f).mustNotifyVotersOfUntruthfulProfile = .established ↔
-      f.candidateProfileTruthful = .negated := by
+    ((art18EvaluateNomination f).mustNotifyVotersOfUntruthfulProfile = .established ↔
+      f.candidateProfileTruthful = .negated) ∧
+    ((art18EvaluateNomination f).mustNotifyVotersOfUntruthfulProfile = .negated ↔
+      f.candidateProfileTruthful = .established) := by
   cases h : f.candidateProfileTruthful <;> simp [art18EvaluateNomination, h, FactStatus.not]
 
 /-- 第 21 条：军人代表大会选举人大代表时，代表候选人不限于本级军人代表大会代表。 -/
