@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 STAGES = {
     "topic": (
         ("sync_registry.py", "--check-topic"),
+        ("defect_findings.py", "--check"),
         ("build_defect_ledger.py", "--check-topic"),
+        ("verification/repo_layout.py", "--check"),
     ),
     "regenerate": (
         ("build_skeleton.py",),
@@ -29,9 +31,10 @@ STAGES = {
     "core": (("verify.py",),),
     "core-proofs": (("verify.py", "--external-regressions"),),
     "national": (("verify_national.py",),),
+    "norm-verify": (("verify_norm_verify_audit.py",),),
 }
 # Locally, the topic site check and verify.py check generated files on disk.
-LOCAL_STAGES = ("topic", "checks", "departments", "core", "national")
+LOCAL_STAGES = ("topic", "checks", "departments", "core", "national", "norm-verify")
 
 
 def resolve_commit(ref: str) -> str:
@@ -76,7 +79,12 @@ def main(argv: list[str] | None = None) -> int:
 
     def execute(spec):
         script, *options = spec
-        if base and "--check-topic" in options:
+        if script == "verification/repo_layout.py":
+            # Omitting --base means HEAD^1 for layout (including push CI).
+            # Only an explicit local --no-base disables the parent comparison.
+            if base or args.no_base:
+                options.extend(("--base", base or ""))
+        elif base and "--check-topic" in options:
             options.extend(("--base", base))
         command = [sys.executable, f"scripts/{script}", *options]
         print("+", *command, flush=True)
