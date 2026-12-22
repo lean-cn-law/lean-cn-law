@@ -35,7 +35,7 @@ formalized_article article12
               { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。" }
       , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。"
           formalization := fun node =>
-            model root_field property : ObjectId :=
+            model property : ObjectId :=
               ⟨"cn.constitution.art12.socialistPublicProperty"⟩ =>
             model root_field publicPropertyClassification :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
@@ -93,11 +93,11 @@ formalized_article article12
                 { explanation := "保护职责指向首款的整个公共财产类别。" }
         , { formalization := fun node => use_term inviolability.socialistPublicPropertyTerm => node }
       , { formalization := fun node =>
-            model root_field protectedClass :
+            model protectedClass :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (inviolability.socialistScope protectProperty.protectedProperty inviolability.propertyDomain
                 protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, protectedProperty) => inScope.and protectedProperty
                 blocked := fun _ => .negated
@@ -186,13 +186,13 @@ formalized_article article12
                   { explanation := "两类权属均须针对该行为指向的财产，不是针对另一笔资产。" }
             , { description := "两个修饰语共享「财产」，保护两类财产，不要求个案同时属于国家和集体。",
                 formalization := fun node =>
-                  model root_field ownershipObject :
+                  model ownershipObject :
                     (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (prohibitPropertyHarm.ownershipOf prohibitPropertyHarm.assets
                       (prohibitPropertyHarm.stateAssets, prohibitPropertyHarm.collectiveAssets)) => node }
       , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=

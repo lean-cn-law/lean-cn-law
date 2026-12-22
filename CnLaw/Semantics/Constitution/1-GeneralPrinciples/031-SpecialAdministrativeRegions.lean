@@ -117,7 +117,7 @@ formalized_article article31
             { explanation := "本句规定立法途径，既不设立具体特区，也不直接决定已制定的制度。" }
       , { description := "具体情况、立法主体及法律形式分别核证；不由本条直接确定某特别行政区应实行的具体制度。",
           formalization := fun node =>
-            model root_field path :
+            model path :
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
             model root_field legislativePath :

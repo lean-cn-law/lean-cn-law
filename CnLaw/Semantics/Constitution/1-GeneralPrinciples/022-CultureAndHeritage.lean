@@ -142,11 +142,11 @@ formalized_article article22
               model publicCulture : ObjectId := ⟨"cn.constitution.art22.publicCulture"⟩ =>
                 { explanation := "群众性限制此项活动，不倒挂为前项各文化机构的设立条件。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
-            model root_field serviceGoals := FactStatus.and =>
-            model root_field services :=
+            model modality : NKind := .duty =>
+            model serviceGoals := FactStatus.and =>
+            model services :=
               (developCulture.serviceScope.map Prod.fst) =>
-            model root_field goalsOn :
+            model goalsOn :
               (Bool → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=
               (fun coversAll evidence =>
                 developCulture.services.map fun target =>
@@ -240,7 +240,7 @@ formalized_article article22
         , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
       , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
           formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, landmarks, preciousRelics, otherImportantHeritage) =>

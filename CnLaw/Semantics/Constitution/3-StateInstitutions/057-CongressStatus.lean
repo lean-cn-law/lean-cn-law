@@ -60,7 +60,7 @@ formalized_article article57
           model committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
             { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
-          model root_field committee : CnLaw.Objects.ObjectRef := (.organization standing.committeeInstitution.id) =>
+          model committee : CnLaw.Objects.ObjectRef := (.organization standing.committeeInstitution.id) =>
           model root_field relation :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
             ⟨standing.committee, standing.identification, standing.permanent, standing.organ,

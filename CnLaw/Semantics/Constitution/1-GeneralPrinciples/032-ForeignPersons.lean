@@ -63,7 +63,7 @@ formalized_article article32
                     { explanation := "独立核证的受保护对象类别。" }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
             formalization := fun node =>
-              model root_field protection :
+              model protection :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, foreignPerson, insideChina, lawfulInterest) =>
                     inScope.and ((foreignPerson.and insideChina).and lawfulInterest)
@@ -134,7 +134,7 @@ formalized_article article32
                 { explanation := "原文所指为中华人民共和国的法律。" }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
-              model root_field compliance :
+              model compliance :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, foreignPerson, insideChina) =>
                     inScope.and (foreignPerson.and insideChina)
@@ -215,13 +215,13 @@ formalized_article article32
               { explanation := "实际赋权须另有有效授予事实。" }
       , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。",
           formalization := fun node =>
-            model root_field grant :
+            model grant :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, foreignPerson, requested, politicalGround) =>
                   inScope.and ((foreignPerson.and requested).and politicalGround)
                 blocked := fun _ => .negated
                 effect := asylum.discretion } =>
-            model root_field grantFor :
+            model grantFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who inScope evidence =>
                 if who == asylum.state then
@@ -229,7 +229,7 @@ formalized_article article32
                     (inScope, evidence asylum.applicant, evidence asylum.asylumRequest,
                       evidence asylum.politicalGround)
                 else .negated) =>
-            model root_field conferred :
+            model conferred :
               (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableScope, effectiveGrant) => applicableScope.and effectiveGrant) =>
             model root_field conferredFor :

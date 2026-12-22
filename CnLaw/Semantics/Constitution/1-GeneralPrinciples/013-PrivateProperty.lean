@@ -387,7 +387,7 @@ formalized_article article13
           formalization := fun node =>
             -- occurred 只表示所选措施已实施，不得先合并两项实施证据。
             -- 按措施查询用 acquisitionFor，核对具体财产用 acquisitionForAsset。
-            model root_field acquisition :
+            model acquisition :
               (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus ×
                 FactStatus → FactStatus × FactStatus) :=
               (fun (inScope, citizen, privateAsset, publicNeed, legalBasis, takes, requisitions, occurred) =>

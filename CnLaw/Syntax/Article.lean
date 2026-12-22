@@ -5013,15 +5013,43 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
 
 /-- Collect explicit sentence field reads before expanding any sentence.
     Keep the full target name even when a later projection selects a subfield. -/
-private partial def articleReads (seen : NameSet) (stx : Syntax) : NameSet := Id.run do
+private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := false) : NameSet := Id.run do
   if stx.isIdent then
     let mut id := stx.getId
     while !id.isAnonymous do
       if let .str (.str (.str _ "model") "expected") _ := id then
         return seen.insert id
+      if inValue then
+        if let .str (.str .anonymous _) _ := id then return seen.insert id
       id := id.getPrefix
     return seen
-  return stx.getArgs.foldl articleReads seen
+  -- Only a declared sentence field RHS can request a phrase result. Display metadata
+  -- and sibling text must not change the sentence's public shape.
+  if stx.isOfKind `CnLaw.Syntax.articleNodeModel then
+    if let `(model $[$role:articleNodeRole]? $_:ident $[: $_:term]? := $value:term
+          $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
+      return stx.getArgs.foldl (fun acc arg => articleReads acc arg (role.isSome && arg == value.raw)) seen
+  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue) seen
+
+/-- A declared field needs its phrase inputs before sentence construction.
+Reads from downstream queries must not promote private computations
+(particularly those that depend on the completed syntax tree). -/
+private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) :
+    MacroM Syntax := do
+  let `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $chain:term) :=
+    (⟨stx⟩ : TSyntax ``Lean.Parser.Term.structInstField) | return stx
+  unless key.getId == `formalization do return stx
+  -- A term export may enclose the chain. Keep its scope and proof terms
+  -- intact and visit only named results rendered by this phrase.
+  let body ← chain.raw.rewriteBottomUpM fun part => do
+    let `(model $id:ident $[: $ty:term]? := $value:term => $rest:term) :=
+      (⟨part⟩ : TSyntax `term) | return part
+    unless reads.contains (mapping ++ id.getId) do return part
+    unless rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel ||
+        (rest.raw.isIdent && rest.raw.getId == node.getId) do return part
+    return (← `(model root_field $id:ident $[: $ty:term]? := $value => $rest)).raw
+  if body == chain.raw then return stx
+  return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
 
 macro_rules
   | `(formalized_article $name:ident
@@ -5078,7 +5106,16 @@ macro_rules
     for item in items, idx in [:items.size] do
       let others := reads.eraseIdxIfInBounds idx
       let projections := fun key => (reads[idx]!.contains key, others.any (·.contains key))
-      let authoredItem : TSyntax `articleSentenceSpec := ⟨item.raw.rewriteBottomUp inferCollectedDependencies⟩
+      -- Each successful pass promotes at least one previously local
+      -- dependency. Stop at the first unchanged tree, including cycles.
+      let mut withDependencies := item.raw
+      let mut requested := reads[idx]!
+      repeat
+        let next ← withDependencies.rewriteBottomUpM (inferPhraseFields item.raw[2].getId requested)
+        if next == withDependencies then break
+        withDependencies := next
+        requested := articleReads {} withDependencies
+      let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
             authoredItem.raw.isOfKind `CnLaw.Syntax.articleSourceAddressInForce) then

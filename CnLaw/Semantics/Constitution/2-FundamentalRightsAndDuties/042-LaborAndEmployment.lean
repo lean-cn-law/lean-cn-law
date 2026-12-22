@@ -114,7 +114,7 @@ formalized_article article42
                 model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
                   { explanation := "这里是从事劳动的工作条件。" }
       , { formalization := fun node =>
-          model root_field measureDuty : NKind := .duty =>
+          model measureDuty : NKind := .duty =>
           model root_field unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor employmentMeasures.government)
               blocked := fun _ => .negated

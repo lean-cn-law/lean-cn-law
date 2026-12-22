@@ -125,11 +125,11 @@ formalized_article article2
             model localCongressHead : OrgType := ⟨"prc.local_people_congress"⟩ =>
               { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。" }
         , { formalization := fun node =>
-              model root_field localCongress : CnLaw.Objects.ObjectRef :=
+              model localCongress : CnLaw.Objects.ObjectRef :=
                 (.organizationType powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
-            model root_field npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>
+            model npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>
             model root_field exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
               ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
                 [powerOrgans.npc, powerOrgans.localCongress]⟩ =>
@@ -236,7 +236,7 @@ formalized_article article2
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
           formalization := fun node =>
-            model root_field managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
+            model managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
             model root_field managementConditions :
               (CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus →
                 CnLaw.Organization.FactStatus) :=

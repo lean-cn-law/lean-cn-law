@@ -45,7 +45,7 @@ formalized_article article50
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
-            model root_field abroadRule :
+            model abroadRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor, member, qualified) =>

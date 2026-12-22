@@ -145,7 +145,7 @@ formalized_article article1
                               [CnLaw.Syntax.Terminology.Offer.simple
                                 ``stateNature.alliance
                               "联盟是独立对象；工人与农民限定其构成方向，不据此认定全员参加、排除其他参与者或认定个案成员。"] =>
-                              model root_field allianceComposition : (PropertyCoordination ObjectId
+                              model allianceComposition : (PropertyCoordination ObjectId
                                   (TemporalRelation Day ObjectId ObjectId ObjectId)) :=
                                 (let role := TemporalRelation.during stateNature.reading.retainedWindow dateClock
                                    stateNature.reading stateNature.allianceHead

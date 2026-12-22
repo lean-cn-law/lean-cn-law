@@ -51,7 +51,7 @@ formalized_article article33
                 { explanation := "原有公民标识在这里取得国籍定义，不另造同名类别。" }
       , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。",
           formalization := fun node =>
-            model root_field recognition :
+            model recognition :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, isPerson, hasNationality) => inScope.and (isPerson.and hasNationality)
                 blocked := fun _ => .negated
@@ -99,7 +99,7 @@ formalized_article article33
             { explanation := "法律面前的平等，不由条文推出个案待遇已经相同。" }
       , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。",
           formalization := fun node =>
-            model root_field equality :
+            model equality :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, citizen) => inScope.and citizen
                 blocked := fun _ => .negated
@@ -194,7 +194,7 @@ formalized_article article33
               model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。" }
         , { formalization := fun node =>
-              model root_field right :
+              model right :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, citizen, sourcedRight) => inScope.and (citizen.and sourcedRight)
                   blocked := fun _ => .negated
@@ -245,7 +245,7 @@ formalized_article article33
                 { explanation := "义务的依据须分别查证，不将享有权利当作前提。" }
         , { description := "「同时」连接同一主体的两类规范，不把先履行义务设为享有权利的条件。",
             formalization := fun node =>
-              model root_field duty :
+              model duty :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, citizen, sourcedDuty) => inScope.and (citizen.and sourcedDuty)
                   blocked := fun _ => .negated

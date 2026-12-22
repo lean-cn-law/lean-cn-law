@@ -154,7 +154,7 @@ formalized_article article18
                         { explanation := "与中国企业或其他经济组织的经济合作；形式并不封闭。" }
           , { description := "依法的限定覆盖两个谓语；投资须核对在中国，合作须核对中国方面的企业或其他经济组织。",
               formalization := fun node =>
-                model root_field permit :
+                model permit :
                   (CnLaw.RulePair.Rule
                     (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus ×
                       FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
@@ -288,12 +288,12 @@ formalized_article article18
                 { explanation := "在中国境内的中外合资经营企业是第三类。" }
       , { description := "境内限定覆盖三类组织，并列不要求兼具三种身份；这里不列个人。",
           formalization := fun node =>
-            model root_field scope :
+            model scope :
               (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (inChina, foreignEnterprise, otherForeignEconomicOrg, jointVenture) =>
                 entitiesComply.within inChina (entitiesComply.includingVentures
                   (entitiesComply.foreignEntities foreignEnterprise otherForeignEconomicOrg) jointVenture)) =>
-            model root_field entityFacts :
+            model entityFacts :
               ((ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus × FactStatus) :=
               (fun evidence =>
                 (evidence entitiesComply.domesticPresence, evidence entitiesComply.foreignEnterprise,
@@ -334,7 +334,7 @@ formalized_article article18
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
       , { formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, listedEntity) => inScope.and listedEntity
                 blocked := fun _ => .negated
@@ -408,7 +408,7 @@ formalized_article article18
               { explanation := "表达受保护的权利，不选择个案救济机关。" }
       , { description := "保护的是回指对象的合法权益，不以本句顶替个案的资格和权利证据。",
           formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule
                 (FactStatus × (FactStatus × FactStatus × FactStatus × FactStatus) × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, target, lawfulInterest) =>

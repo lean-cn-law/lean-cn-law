@@ -400,7 +400,7 @@ formalized_article article4
                 { explanation := "这里的自治是实行的制度，不等于设立的机关或行使的权力。" }
           , { description := "在符合本款所述条件的地域实行的区域自治制度。"
               formalization := fun node =>
-                model root_field autonomy := regionalAutonomy.autonomySystem => node }
+                model autonomy := regionalAutonomy.autonomySystem => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜设立自治机关
         | VERB "设立" =>
@@ -416,7 +416,7 @@ formalized_article article4
                 { explanation := "机关类别按第一百一十二条识别，不增设其他机关。" }
           , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。"
               formalization := fun node =>
-                model root_field organRole := regionalAutonomy.organClass => node }
+                model organRole := regionalAutonomy.organClass => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜行使自治权
         | VERB "行使" =>
@@ -431,7 +431,7 @@ formalized_article article4
                 { explanation := "中心词指行使的权限，不从此款推定每项具体权限。" }
           , { description := "自治权是行使的对象；行使主体、方式和具体权限须分别依据有关条文。"
               formalization := fun node =>
-                model root_field autonomyPower := regionalAutonomy.competence => node }
+                model autonomyPower := regionalAutonomy.competence => node }
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。"
           formalization := fun node =>
             model root_field exerciseByRole :

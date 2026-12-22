@@ -133,7 +133,7 @@ formalized_article article36
                     { explanation := "一项禁止分支：强制公民不信仰宗教。" }
         , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。",
             formalization := fun node =>
-              model root_field coercionRule :
+              model coercionRule :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus ×
                     FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
@@ -204,7 +204,7 @@ formalized_article article36
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
         , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。",
             formalization := fun node =>
-              model root_field discriminationRule :
+              model discriminationRule :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus ×
                     FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
@@ -263,7 +263,7 @@ formalized_article article36
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
       , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。",
           formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, religiousActivity, normal) =>
                   inScope.and (religiousActivity.and normal)
@@ -361,7 +361,7 @@ formalized_article article36
                 { explanation := "同一活动须关联手段和列明危害，不把两个事件拼起来。" }
       , { description := "同一次行为须以宗教为手段，并涉及三类危害之一；不据此认定制裁。",
           formalization := fun node =>
-            model root_field abuseBan :
+            model abuseBan :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
@@ -447,7 +447,7 @@ formalized_article article36
               { explanation := "要求实质支配的证据，不把普通交往当成支配。" }
       , { description := "「支配」须有事实证明；仅有外国身份或正常对外交往，不足以认定。",
           formalization := fun node =>
-            model root_field independence :
+            model independence :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
               { applies := fun (inScope, religiousGroup, religiousAffair, foreignDomination) =>

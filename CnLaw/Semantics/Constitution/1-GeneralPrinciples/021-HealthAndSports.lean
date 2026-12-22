@@ -137,7 +137,7 @@ formalized_article article21
                     { explanation := "是举办的客体，医疗卫生是其用途范围。" }
         , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
             formalization := fun node =>
-              model root_field support :
+              model support :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, ruralCollective, stateEnterpriseOrInstitution, streetOrg, hostsFacility) =>

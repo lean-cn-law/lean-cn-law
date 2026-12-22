@@ -151,7 +151,7 @@ formalized_article article24
               { explanation := "是加强的宾语，也是前两组活动的共同制度目标。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
-            model root_field programs : (List (ObjectId × ObjectId)) :=
+            model programs : (List (ObjectId × ObjectId)) :=
               (buildCivicCulture.programScope.flatMap fun (program, topics) =>
                 topics.map (fun topic => (topic, program))) =>
             model root_field educationFor :

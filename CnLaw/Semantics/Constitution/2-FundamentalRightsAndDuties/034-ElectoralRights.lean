@@ -142,7 +142,7 @@ formalized_article article34
                   { explanation := "与选举权共用身份、周岁和法定例外条件。" }
       , { description := "两个权利适用同一年龄、身份和法定例外。列举的九项属性不属于资格条件；剥夺政治权利证据不明，不当作不存在例外。",
           formalization := fun node =>
-            model root_field entitlement :
+            model entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) FactStatus) :=
               { applies := fun (inScope, citizen, adult, _) =>
@@ -162,7 +162,7 @@ formalized_article article34
                 if (votingAndCandidacy.roleForRight right).isSome then
                   votingAndCandidacy.noDistinction nonDiscrimination.property.1 criterion
                 else .undetermined) =>
-            model root_field roleForRight : (ObjectId → Option (NKind × ObjectId)) :=
+            model roleForRight : (ObjectId → Option (NKind × ObjectId)) :=
               (fun id => if id == votingAndCandidacy.entitlement.effect.1 then some (votingAndCandidacy.entitled, votingAndCandidacy.votes)
                 else if id == votingAndCandidacy.entitlement.effect.2 then
                   let passive := votingAndCandidacy.electedAs votingAndCandidacy.standsForElection

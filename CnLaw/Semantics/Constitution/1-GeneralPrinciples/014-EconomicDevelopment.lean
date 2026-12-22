@@ -252,7 +252,7 @@ formalized_article article14
             reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
           formalization := fun node =>
             model root_field modality : NKind := .purpose =>
-            model root_field aims :=
+            model aims :=
               (developProductivity.jointAims developProductivity.productivity developProductivity.economicBenefit) =>
             model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
               ⟨developProductivity.continuously, aims⟩ =>
@@ -526,10 +526,10 @@ formalized_article article14
                 { explanation := "一个制度，不是某种个案社会保障待遇。" }
       , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。",
           formalization := fun node =>
-            model root_field duty :
+            model duty :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
               { applies := id, blocked := fun _ => .negated, effect := .duty } =>
-            model root_field suitability := FactStatus.and =>
+            model suitability := FactStatus.and =>
             model root_field evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × NKind) :=

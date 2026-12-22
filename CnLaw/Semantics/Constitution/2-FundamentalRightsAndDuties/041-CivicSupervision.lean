@@ -253,7 +253,7 @@ formalized_article article41
               model handle : ObjectId := ⟨"cn.constitution.art41.handle"⟩ =>
                 { explanation := "此处读作同一机关负责去处理，本身不认定投诉成立。" }
       , { formalization := fun node =>
-          model root_field performanceKeys : List (ObjectId × ObjectId) :=
+          model performanceKeys : List (ObjectId × ObjectId) :=
             (handlePetitions.predicates.map fun (head, relation, dependent) =>
               if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
           model root_field handlingRule :

@@ -143,6 +143,29 @@ formalized_article phraseExample retained_from .enacted2020 where
 example : directed.model.Shape := ⟨directed.route⟩
 example : directed.model.expected.route = (⟨"a"⟩, ⟨"b"⟩) := rfl
 
+-- A typed phrase consumer makes its exact inputs addressable. The lexical
+-- inputs and a private calculation do not become additional public fields.
+formalized_article phrasePaths retained_from .enacted2020 where
+  | S routeParts source 18 "1"
+    | NOUN
+      | NOUN "a" => model fromKey : ObjectId := ⟨"a"⟩ => { explanation := "routeParts.hidden" }
+      , { formalization := fun node =>
+          model startIdentity := routeParts.fromKey =>
+          model startKey := (routeParts.startIdentity, true) => node }
+    | NOUN
+      | NOUN "b" => model toKey : ObjectId := ⟨"b"⟩ => { explanation := "Endpoint." }
+      , { formalization := fun node =>
+          model endKey := (routeParts.toKey, true) =>
+          model root_field route := (routeParts.startKey, routeParts.endKey) =>
+          model hidden := route.1 =>
+          model afterRoute := routeParts.hidden => node }
+    | PUNCT "."
+
+example : routeParts.model.Shape :=
+  ⟨routeParts.startIdentity, routeParts.startKey, routeParts.endKey, routeParts.route⟩
+example : routeParts.model.expected.route = ((⟨"a"⟩, true), (⟨"b"⟩, true)) := rfl
+#guard routeParts.model.expected.startKey != routeParts.model.expected.endKey
+
 /-- error: the sentence needs a unique result or explicit root fields -/
 #guard_msgs in
 formalized_article missingTarget retained_from .enacted2020 where

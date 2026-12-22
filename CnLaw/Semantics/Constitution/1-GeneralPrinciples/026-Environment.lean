@@ -77,7 +77,7 @@ formalized_article article26
                 model otherHazard : ObjectId := ⟨"cn.constitution.art26.otherHazard"⟩ =>
                   { explanation := "其他公害的开放类别，须逐案核证。" }
           , { formalization := fun node =>
-                model root_field hazards :=
+                model hazards :=
                   (protectEnvironment.hazardScope.map Prod.fst) => node }
         , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。",
             formalization := fun node =>

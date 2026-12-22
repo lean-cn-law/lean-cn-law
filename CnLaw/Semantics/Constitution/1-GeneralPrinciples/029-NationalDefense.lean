@@ -131,7 +131,7 @@ formalized_article article29
               { explanation := "另列为人民服务；「努力」只限定这一项。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
-            model root_field scopeFor :
+            model scopeFor :
               (ObjectId → List (NKind × ObjectId × ObjectId × Option ObjectId)) :=
               (fun candidate => if candidate == constitutionalMissions.forces then
                 [(NKind.purpose, constitutionalMissions.consolidation, constitutionalMissions.consolidate, none),

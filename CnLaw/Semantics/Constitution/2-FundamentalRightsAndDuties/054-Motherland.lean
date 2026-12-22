@@ -65,7 +65,7 @@ formalized_article article54
             | PART "的", { explanation := "整个动宾短语给出义务内容。", value := .term safeguardHomeland.maintain }
           | NOUN "义务" => model obligation : NKind := .duty => { explanation := "维护三方面是本条的肯定义务。" }
         , { formalization := fun node =>
-            model root_field positive :
+            model positive :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus)
                 (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, member) => scope.and member

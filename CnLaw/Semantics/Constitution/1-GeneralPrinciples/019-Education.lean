@@ -70,7 +70,7 @@ formalized_article article19
                 model literacy : ObjectId := ⟨"cn.constitution.art19.scientificCulturalLiteracy"⟩ =>
                   { explanation := "全民科学文化水平是提高的对象，不是已完成的指标或一个学历条件。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field duties :
               (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == developEducation.state then
@@ -401,7 +401,7 @@ formalized_article article19
                   { explanation := "教育事业作为行为客体，不与创办其他事业混同。" }
       , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。",
           formalization := fun node =>
-            model root_field support :
+            model support :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, collective, stateEnterpriseOrInstitution, otherSocial, legalBasis) =>
@@ -457,7 +457,7 @@ formalized_article article19
             model putonghua : ObjectId := ⟨"cn.constitution.art19.putonghua"⟩ =>
               { explanation := "推广的对象；本款并未规定禁止使用其他语言或方言。" }
       , { formalization := fun node =>
-            model root_field promotion : NKind := .duty =>
+            model promotion : NKind := .duty =>
             model root_field policy :
               (ObjectId → Option (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == promotePutonghua.state then

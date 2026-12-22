@@ -153,7 +153,7 @@ formalized_article article60
           model approve : ObjectId := ⟨"cn.constitution.art60.approve"⟩ =>
             { explanation := "表决必须针对本次换届的推迟与延任。" }
       , { formalization := fun node =>
-          model root_field threshold : VoteRule :=
+          model threshold : VoteRule :=
             { quorum := none, approvalBase := exceptional.base
               approval := ⟨exceptional.ratio.1, exceptional.ratio.2, exceptional.inclusive⟩ } => node }
     | PUNCT "，"
