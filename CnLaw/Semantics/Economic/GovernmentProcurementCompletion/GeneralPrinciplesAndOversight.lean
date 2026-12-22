@@ -375,41 +375,60 @@ inductive Art9ReadingMode where
     "将第9条直接目标读法与实施条例第6条政策工具中介读法并列登记为未核验候选解释。"
     "不预设任一口径为有权解释；保留两读法在缺乏已制定政策措施情形下的精确分歧。"
 
-/-- 第 9 条全分支与精确分歧域刻画定理：完整刻画两种读法下全部 2 个输出字段的三态条件，
-并证明两读法在 `policyDutySatisfied = .established` 上完全一致，当且仅当不存在
-“落入范围、目标已获认可、实质有助于目标，但 `hasFormulatedPolicyMeasure ≠ .established`”的情形。 -/
+/-- 第 9 条全分支与精确分歧域刻画定理：按目标类别直接锁定两种读法入口的 `goalWithinArt9Scope`
+（四类明列目标恒为 `.established`，开放列举目标 `otherNationalPolicyGoal` 严格等于外部核定字段 `c.recognizedNationalPolicy`），
+再与范围、贡献及政策措施要件组合刻画 `policyDutySatisfied` 的三态充要条件与两读法精确分歧域。 -/
 theorem art9_full_characterization_and_exact_disagreement (c : Art9PolicyCase) :
-    ((art9Evaluate .directObjective c).goalWithinArt9Scope =
-      art9GoalRecognized c.goal c.recognizedNationalPolicy) ∧
-    ((art9Evaluate .instrumentMediated c).goalWithinArt9Scope =
-      art9GoalRecognized c.goal c.recognizedNationalPolicy) ∧
-    ((art9Evaluate .directObjective c).policyDutySatisfied = .established ↔
+    (c.goal = .otherNationalPolicyGoal →
+      (art9EvaluateModel.expected .directObjective c).goalWithinArt9Scope = c.recognizedNationalPolicy ∧
+      (art9EvaluateModel.expected .instrumentMediated c).goalWithinArt9Scope = c.recognizedNationalPolicy) ∧
+    (c.goal ≠ .otherNationalPolicyGoal →
+      (art9EvaluateModel.expected .directObjective c).goalWithinArt9Scope = .established ∧
+      (art9EvaluateModel.expected .instrumentMediated c).goalWithinArt9Scope = .established) ∧
+    ((art9EvaluateModel.expected .directObjective c).policyDutySatisfied = .established ↔
       c.withinProcurementScope = .established ∧
-      art9GoalRecognized c.goal c.recognizedNationalPolicy = .established ∧
+      (c.goal ≠ .otherNationalPolicyGoal ∨ c.recognizedNationalPolicy = .established) ∧
       c.contributesToGoal = .established) ∧
-    ((art9Evaluate .directObjective c).policyDutySatisfied = .negated ↔
+    ((art9EvaluateModel.expected .directObjective c).policyDutySatisfied = .negated ↔
       c.withinProcurementScope = .negated ∨
-      art9GoalRecognized c.goal c.recognizedNationalPolicy = .negated ∨
+      (c.goal = .otherNationalPolicyGoal ∧ c.recognizedNationalPolicy = .negated) ∨
       c.contributesToGoal = .negated) ∧
-    ((art9Evaluate .instrumentMediated c).policyDutySatisfied = .established ↔
+    ((art9EvaluateModel.expected .instrumentMediated c).policyDutySatisfied = .established ↔
       c.withinProcurementScope = .established ∧
-      art9GoalRecognized c.goal c.recognizedNationalPolicy = .established ∧
+      (c.goal ≠ .otherNationalPolicyGoal ∨ c.recognizedNationalPolicy = .established) ∧
       c.contributesToGoal = .established ∧
       c.hasFormulatedPolicyMeasure = .established) ∧
-    ((art9Evaluate .instrumentMediated c).policyDutySatisfied = .negated ↔
+    ((art9EvaluateModel.expected .instrumentMediated c).policyDutySatisfied = .negated ↔
       c.withinProcurementScope = .negated ∨
-      art9GoalRecognized c.goal c.recognizedNationalPolicy = .negated ∨
+      (c.goal = .otherNationalPolicyGoal ∧ c.recognizedNationalPolicy = .negated) ∨
       c.contributesToGoal = .negated ∨
       c.hasFormulatedPolicyMeasure = .negated) ∧
-    (((art9Evaluate .directObjective c).policyDutySatisfied = .established ↔
-      (art9Evaluate .instrumentMediated c).policyDutySatisfied = .established) ↔
+    (((art9EvaluateModel.expected .directObjective c).policyDutySatisfied = .established ↔
+      (art9EvaluateModel.expected .instrumentMediated c).policyDutySatisfied = .established) ↔
       ¬ (c.withinProcurementScope = .established ∧
-         art9GoalRecognized c.goal c.recognizedNationalPolicy = .established ∧
+         (c.goal ≠ .otherNationalPolicyGoal ∨ c.recognizedNationalPolicy = .established) ∧
          c.contributesToGoal = .established ∧
          c.hasFormulatedPolicyMeasure ≠ .established)) := by
   cases c with
   | mk g sc contrib rec meas =>
     cases g <;> cases sc <;> cases contrib <;> cases rec <;> cases meas <;> decide
+
+/-- 第 9 条开放目标外部核定对照定理：对非明列目标 `otherNationalPolicyGoal`，即使范围、贡献与政策措施均已确立，
+外部认定为否定或未核定时，两种读法的范围判定与政策功能满足结论仍相应保持否定或未核定；明列目标则不依赖外部认定。 -/
+theorem art9_open_goal_requires_external_recognition :
+    art9EvaluateModel.expected .directObjective
+      ⟨.otherNationalPolicyGoal, .established, .established, .negated, .established⟩ = ⟨.negated, .negated⟩ ∧
+    art9EvaluateModel.expected .instrumentMediated
+      ⟨.otherNationalPolicyGoal, .established, .established, .negated, .established⟩ = ⟨.negated, .negated⟩ ∧
+    art9EvaluateModel.expected .directObjective
+      ⟨.otherNationalPolicyGoal, .established, .established, .undetermined, .established⟩ = ⟨.undetermined, .undetermined⟩ ∧
+    art9EvaluateModel.expected .instrumentMediated
+      ⟨.otherNationalPolicyGoal, .established, .established, .undetermined, .established⟩ = ⟨.undetermined, .undetermined⟩ ∧
+    art9EvaluateModel.expected .directObjective
+      ⟨.environmentalProtection, .established, .established, .negated, .established⟩ = ⟨.established, .established⟩ ∧
+    art9EvaluateModel.expected .instrumentMediated
+      ⟨.environmentalProtection, .established, .established, .negated, .established⟩ = ⟨.established, .established⟩ := by
+  decide
 
 /-- 第 9 条非空真分歧见证定理：对明列“保护环境”目标，采购活动实质有助于环保但尚无专门制定政策工具时，
 直接目标读法与政策工具中介读法给出相反结论。 -/
