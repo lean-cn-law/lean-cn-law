@@ -848,3 +848,10 @@ example : localStandingElectionAuthority (some .county) .undetermined = .undeter
 example : localStandingElectionAuthority (some .belowCounty) .established = .negated := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans
+
+-- The formal division trees bring in generic order simp rules. Restore
+-- the Nat predecessor normal form only for clients opening the legacy
+-- authority vocabulary, including selective imports of local offices.
+namespace CnLaw.Semantics.OrganizationAuthority
+attribute [scoped simp high] Nat.succ_le_succ_iff Nat.lt_succ_iff
+end CnLaw.Semantics.OrganizationAuthority
