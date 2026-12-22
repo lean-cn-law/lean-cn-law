@@ -1,10 +1,11 @@
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Administrative.RoadTraffic.EnforcementSafeguards
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
 /-!
 # 《中华人民共和国道路交通安全法》执法监督与轻微违法放行
-2021-04-29 修正并施行。第82、84、85、87条选段。
+2021-04-29 修正并施行。第82、84、85、87条。
 https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/205308/index.html
 
 依次核对缴库、层级监督、受理线索与放行。
@@ -160,5 +161,420 @@ example :
      positions supervision.reading, positions investigation.reading, positions release.reading] =
     [((82, "1"), []), ((82, "1"), []), ((84, "3"), []), ((85, "2"), []),
      ((87, "2"), [(87, "1")])] := by rfl
+
+/-! ### 第82条　依法罚款须依适用规范分离决定与收缴，两类收入须全额入库。
+罚缴分离的法定例外由有关法律、行政法规另核，未知时不推定。缴库逐笔核实，与分离例外无关。
+以下枚举为核对问题。结果按款项顺序排列，未提供的事实保留待核。 -/
+
+@[legal_model] structure FineAccountingFacts where
+  trafficAuthority : FactStatus := .undetermined
+  lawfulFine : FactStatus := .undetermined
+  exception : FactStatus := .undetermined
+  separated : FactStatus := .undetermined
+  kind : Option Receipt := none
+  inScope : FactStatus := .undetermined
+  due : Option Nat := none
+  paid : Option Nat := none
+
+@[legal_model, legal_non_action] inductive FineAccountingPoint where
+  | separationDue
+  | combinedBreach
+  | treasuryGap
+  deriving DecidableEq, Repr
+
+@[legal_model] def fineAccountingP1 : LegalModel (List FineAccountingPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 82) "1"
+    "公安机关交通管理部门依法实施罚款的行政处罚，应当依照有关法律、行政法规的规定，实施罚款决定与罚款收缴分离；收缴的罚款以及依法没收的违法所得，应当全部上缴国库。").literalModel
+    "依法罚款须依适用规范分离决定与收缴，两类收入须全额入库。" "第82条第1款，问题顺序对应下列结果。"
+    [.separationDue, .combinedBreach, .treasuryGap]
+
+@[legal_model] def fineAccountingP1Terms : LegalModel.EnumerationMapping fineAccountingP1 :=
+  fineAccountingP1.mapSingle
+    "公安机关交通管理部门依法实施罚款的行政处罚，应当依照有关法律、行政法规的规定，实施罚款决定与罚款收缴分离；收缴的罚款以及依法没收的违法所得，应当全部上缴国库。"
+
+@[legal_model] def fineAccounting : LegalModel (FineAccountingFacts → List FactStatus) :=
+  ⟨{ source := fineAccountingP1.reading.source
+     methods := [.literal]
+     supporting := []
+     conclusion := "依法罚款须依适用规范分离决定与收缴，两类收入须全额入库。"
+     scopeNote := "罚缴分离的法定例外由有关法律、行政法规另核，未知时不推定。缴库逐笔核实，与分离例外无关。" },
+   fun x =>
+     let duty := (x.trafficAuthority.and x.lawfulFine).and x.exception.not
+     let gap := match x.kind with
+       | some k => treasury.expected k x.inScope x.due x.paid
+       | none => .undetermined
+     (fineAccountingP1.expected).map fun
+       | .separationDue => duty
+       | .combinedBreach => duty.and x.separated.not
+       | .treasuryGap => gap⟩
+
+theorem fine_accounting_results (x : FineAccountingFacts) :
+    fineAccounting.expected x =
+      let duty := (x.trafficAuthority.and x.lawfulFine).and x.exception.not
+      let gap := match x.kind with
+        | some k => treasury.expected k x.inScope x.due x.paid
+        | none => .undetermined
+      [duty,
+       duty.and x.separated.not,
+       gap] := by rfl
+
+example : (fineAccounting.expected {
+    trafficAuthority := .established,
+    lawfulFine := .established,
+    exception := .negated,
+    separated := .negated})[1]? =
+    some .established := by decide
+example : (fineAccounting.expected {
+    trafficAuthority := .established,
+    lawfulFine := .established,
+    exception := .established,
+    separated := .negated})[1]? =
+    some .negated := by decide
+example : (fineAccounting.expected {
+    trafficAuthority := .established,
+    lawfulFine := .established,
+    separated := .negated})[1]? =
+    some .undetermined := by decide
+example : (fineAccounting.expected {kind := some .proceeds, inScope := .established, due := some 5, paid := some 4})[2]? =
+    some .established := by decide
+
+example :
+    [fineAccountingP1.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(82, "1")] := rfl
+
+/-! ### 第84条　区分接受行政监察、公安督察和上下级交管监督。
+前两款对象为交管部门或其交通警察。行政监察机关依法实施监督时核接受义务。公安机关督察部门依法监督的事项可单涉执行法律、法规或遵守纪律。
+以下枚举为核对问题。结果按款项顺序排列，未提供的事实保留待核。 -/
+
+@[legal_model] structure OversightChannelsFacts where
+  department : FactStatus := .undetermined
+  officer : FactStatus := .undetermined
+  enforcement : FactStatus := .undetermined
+  lawfulAdministrativeSupervision : FactStatus := .undetermined
+  accepted : FactStatus := .undetermined
+  policeInspector : FactStatus := .undetermined
+  law : FactStatus := .undetermined
+  regulations : FactStatus := .undetermined
+  discipline : FactStatus := .undetermined
+  hierarchy : FactStatus := .undetermined
+  lowerEnforcement : FactStatus := .undetermined
+  supervised : FactStatus := .undetermined
+
+@[legal_model, legal_non_action] inductive OversightChannelsPoint where
+  | acceptanceDue
+  | refusal
+  | inspectionDue
+  | hierarchyDuty
+  | hierarchyGap
+  deriving DecidableEq, Repr
+
+@[legal_model] def oversightChannelsP1 : LegalModel (List OversightChannelsPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 84) "1"
+    "公安机关交通管理部门及其交通警察的行政执法活动，应当接受行政监察机关依法实施的监督。").literalModel
+    "区分接受行政监察、公安督察和上下级交管监督。" "第84条第1款，问题顺序对应下列结果。"
+    [.acceptanceDue, .refusal]
+
+@[legal_model] def oversightChannelsP1Terms : LegalModel.EnumerationMapping oversightChannelsP1 :=
+  oversightChannelsP1.mapSingle
+    "公安机关交通管理部门及其交通警察的行政执法活动，应当接受行政监察机关依法实施的监督。"
+
+@[legal_model] def oversightChannelsP2 : LegalModel (List OversightChannelsPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 84) "2"
+    "公安机关督察部门应当对公安机关交通管理部门及其交通警察执行法律、法规和遵守纪律的情况依法进行监督。").literalModel
+    "区分接受行政监察、公安督察和上下级交管监督。" "第84条第2款，问题顺序对应下列结果。"
+    [.inspectionDue]
+
+@[legal_model] def oversightChannelsP2Terms : LegalModel.EnumerationMapping oversightChannelsP2 :=
+  oversightChannelsP2.mapSingle
+    "公安机关督察部门应当对公安机关交通管理部门及其交通警察执行法律、法规和遵守纪律的情况依法进行监督。"
+
+@[legal_model] def oversightChannelsP3 : LegalModel (List OversightChannelsPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 84) "3"
+    "上级公安机关交通管理部门应当对下级公安机关交通管理部门的执法活动进行监督。").literalModel
+    "区分接受行政监察、公安督察和上下级交管监督。" "第84条第3款，问题顺序对应下列结果。"
+    [.hierarchyDuty, .hierarchyGap]
+
+@[legal_model] def oversightChannelsP3Terms : LegalModel.EnumerationMapping oversightChannelsP3 :=
+  oversightChannelsP3.mapSingle
+    "上级公安机关交通管理部门应当对下级公安机关交通管理部门的执法活动进行监督。"
+
+@[legal_model] def oversightChannels : LegalModel (OversightChannelsFacts → List FactStatus) :=
+  ⟨{ source := oversightChannelsP1.reading.source
+     methods := [.literal]
+     supporting := [⟨oversightChannelsP2.reading.source, .relatedProvision, "同条配套条件及效果。"⟩,
+       ⟨oversightChannelsP3.reading.source, .relatedProvision, "同条配套条件及效果。"⟩]
+     conclusion := "区分接受行政监察、公安督察和上下级交管监督。"
+     scopeNote := "前两款对象为交管部门或其交通警察。行政监察机关依法实施监督时核接受义务。公安机关督察部门依法监督的事项可单涉执行法律、法规或遵守纪律。" },
+   fun x =>
+     let subject := x.department.or x.officer
+     let acceptance := (subject.and x.enforcement).and x.lawfulAdministrativeSupervision
+     let higher := supervision.expected x.hierarchy x.lowerEnforcement x.supervised
+     (oversightChannelsP1.expected ++
+      oversightChannelsP2.expected ++
+      oversightChannelsP3.expected).map fun
+       | .acceptanceDue => acceptance
+       | .refusal => acceptance.and x.accepted.not
+       | .inspectionDue => (x.policeInspector.and subject).and (x.law.or (x.regulations.or x.discipline))
+       | .hierarchyDuty => higher.1
+       | .hierarchyGap => higher.2⟩
+
+theorem oversight_channels_results (x : OversightChannelsFacts) :
+    oversightChannels.expected x =
+      let subject := x.department.or x.officer
+      let acceptance := (subject.and x.enforcement).and x.lawfulAdministrativeSupervision
+      let higher := supervision.expected x.hierarchy x.lowerEnforcement x.supervised
+      [acceptance,
+       acceptance.and x.accepted.not,
+       (x.policeInspector.and subject).and (x.law.or (x.regulations.or x.discipline)),
+       higher.1,
+       higher.2] := by rfl
+
+example : (oversightChannels.expected {
+    officer := .established,
+    enforcement := .established,
+    lawfulAdministrativeSupervision := .established,
+    accepted := .negated})[1]? =
+    some .established := by decide
+example : (oversightChannels.expected {
+    officer := .established,
+    enforcement := .established,
+    lawfulAdministrativeSupervision := .negated,
+    accepted := .negated})[1]? =
+    some .negated := by decide
+example : (oversightChannels.expected {
+    department := .established,
+    policeInspector := .established,
+    discipline := .established})[2]? =
+    some .established := by decide
+example : (oversightChannels.expected {
+    department := .established,
+    policeInspector := .negated,
+    discipline := .established})[2]? =
+    some .negated := by decide
+
+example :
+    [oversightChannelsP1.reading,
+     oversightChannelsP2.reading,
+     oversightChannelsP3.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(84, "1"), (84, "2"), (84, "3")] := rfl
+
+/-! ### 第85条　执行职务应接受社会和公民监督，检举控告权与收件查处分开。
+检举、控告均可针对不严格执法或违法违纪。收件输入限本款线索，不要求先查实。及时性由外部核定。
+以下枚举为核对问题。结果按款项顺序排列，未提供的事实保留待核。 -/
+
+@[legal_model] structure PublicOversightFacts where
+  department : FactStatus := .undetermined
+  officer : FactStatus := .undetermined
+  onDuty : FactStatus := .undetermined
+  publicWatch : FactStatus := .undetermined
+  citizenWatch : FactStatus := .undetermined
+  accepted : FactStatus := .undetermined
+  unit : FactStatus := .undetermined
+  person : FactStatus := .undetermined
+  lax : FactStatus := .undetermined
+  unlawful : FactStatus := .undetermined
+  indiscipline : FactStatus := .undetermined
+  body : FactStatus := .undetermined
+  report : FactStatus := .undetermined
+  accusation : FactStatus := .undetermined
+  remit : FactStatus := .undetermined
+  timely : FactStatus := .undetermined
+
+@[legal_model, legal_non_action] inductive PublicOversightPoint where
+  | acceptanceDue
+  | acceptanceGap
+  | reportRight
+  | investigateDue
+  | delay
+  deriving DecidableEq, Repr
+
+@[legal_model] def publicOversightP1 : LegalModel (List PublicOversightPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 85) "1"
+    "公安机关交通管理部门及其交通警察执行职务，应当自觉接受社会和公民的监督。").literalModel
+    "执行职务应接受社会和公民监督，检举控告权与收件查处分开。" "第85条第1款，问题顺序对应下列结果。"
+    [.acceptanceDue, .acceptanceGap]
+
+@[legal_model] def publicOversightP1Terms : LegalModel.EnumerationMapping publicOversightP1 :=
+  publicOversightP1.mapSingle
+    "公安机关交通管理部门及其交通警察执行职务，应当自觉接受社会和公民的监督。"
+
+@[legal_model] def publicOversightP2 : LegalModel (List PublicOversightPoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 85) "2"
+    "任何单位和个人都有权对公安机关交通管理部门及其交通警察不严格执法以及违法违纪行为进行检举、控告。收到检举、控告的机关，应当依据职责及时查处。").literalModel
+    "执行职务应接受社会和公民监督，检举控告权与收件查处分开。" "第85条第2款，问题顺序对应下列结果。"
+    [.reportRight, .investigateDue, .delay]
+
+@[legal_model] def publicOversightP2Terms : LegalModel.EnumerationMapping publicOversightP2 :=
+  publicOversightP2.mapSingle
+    "任何单位和个人都有权对公安机关交通管理部门及其交通警察不严格执法以及违法违纪行为进行检举、控告。收到检举、控告的机关，应当依据职责及时查处。"
+
+@[legal_model] def publicOversight : LegalModel (PublicOversightFacts → List FactStatus) :=
+  ⟨{ source := publicOversightP1.reading.source
+     methods := [.literal]
+     supporting := [⟨publicOversightP2.reading.source, .relatedProvision, "同条配套条件及效果。"⟩]
+     conclusion := "执行职务应接受社会和公民监督，检举控告权与收件查处分开。"
+     scopeNote := "检举、控告均可针对不严格执法或违法违纪。收件输入限本款线索，不要求先查实。及时性由外部核定。" },
+   fun x =>
+     let subject := x.department.or x.officer
+     let duty := (subject.and x.onDuty).and (x.publicWatch.or x.citizenWatch)
+     let handle := investigation.expected x.body x.report x.accusation x.remit
+     (publicOversightP1.expected ++
+      publicOversightP2.expected).map fun
+       | .acceptanceDue => duty
+       | .acceptanceGap => duty.and x.accepted.not
+       | .reportRight => (x.unit.or x.person).and (subject.and (x.lax.or (x.unlawful.or x.indiscipline)))
+       | .investigateDue => handle
+       | .delay => handle.and x.timely.not⟩
+
+theorem public_oversight_results (x : PublicOversightFacts) :
+    publicOversight.expected x =
+      let subject := x.department.or x.officer
+      let duty := (subject.and x.onDuty).and (x.publicWatch.or x.citizenWatch)
+      let handle := investigation.expected x.body x.report x.accusation x.remit
+      [duty,
+       duty.and x.accepted.not,
+       (x.unit.or x.person).and (subject.and (x.lax.or (x.unlawful.or x.indiscipline))),
+       handle,
+       handle.and x.timely.not] := by rfl
+
+example : (publicOversight.expected {
+    officer := .established,
+    onDuty := .established,
+    citizenWatch := .established,
+    accepted := .negated})[1]? =
+    some .established := by decide
+example : (publicOversight.expected {person := .established, department := .established, lax := .established})[2]? =
+    some .established := by decide
+example : (publicOversight.expected {
+    person := .established,
+    department := .established,
+    lax := .negated,
+    unlawful := .negated,
+    indiscipline := .negated})[2]? =
+    some .negated := by decide
+example : (publicOversight.expected {
+    body := .established,
+    accusation := .established,
+    remit := .established,
+    timely := .negated})[4]? =
+    some .established := by decide
+
+example :
+    [publicOversightP1.reading,
+     publicOversightP2.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(85, "1"), (85, "2")] := rfl
+
+/-! ### 第87条　违法触发及时纠正和依法处罚，轻微未影响通行时另核放行前步骤。
+主体限交管部门及其交通警察。处罚核事实和本法依据，轻微程序中的口头警告计入，不要求另罚。放行前指出违法与口头警告沿用主干判断。
+以下枚举为核对问题。结果按款项顺序排列，未提供的事实保留待核。 -/
+
+@[legal_model] structure ViolationResponseFacts where
+  actor : FactStatus := .undetermined
+  violation : FactStatus := .undetermined
+  timelyCorrection : FactStatus := .undetermined
+  sanctioned : FactStatus := .undetermined
+  factual : FactStatus := .undetermined
+  statutory : FactStatus := .undetermined
+  minor : FactStatus := .undetermined
+  affected : FactStatus := .undetermined
+  pointed : FactStatus := .undetermined
+  warned : FactStatus := .undetermined
+  released : FactStatus := .undetermined
+
+@[legal_model, legal_non_action] inductive ViolationResponsePoint where
+  | correctionGap
+  | penaltyDue
+  | penaltyGap
+  | releaseRoute
+  | ready
+  | releaseGap
+  deriving DecidableEq, Repr
+
+@[legal_model] def violationResponseP1 : LegalModel (List ViolationResponsePoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 87) "1"
+    "公安机关交通管理部门及其交通警察对道路交通安全违法行为，应当及时纠正。").literalModel
+    "违法触发及时纠正和依法处罚，轻微未影响通行时另核放行前步骤。" "第87条第1款，问题顺序对应下列结果。"
+    [.correctionGap]
+
+@[legal_model] def violationResponseP1Terms : LegalModel.EnumerationMapping violationResponseP1 :=
+  violationResponseP1.mapSingle
+    "公安机关交通管理部门及其交通警察对道路交通安全违法行为，应当及时纠正。"
+
+@[legal_model] def violationResponseP2 : LegalModel (List ViolationResponsePoint) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_044", "2021-04-29"⟩ (.ordinary 87) "2"
+    "公安机关交通管理部门及其交通警察应当依据事实和本法的有关规定对道路交通安全违法行为予以处罚。对于情节轻微，未影响道路通行的，指出违法行为，给予口头警告后放行。").literalModel
+    "违法触发及时纠正和依法处罚，轻微未影响通行时另核放行前步骤。" "第87条第2款，问题顺序对应下列结果。"
+    [.penaltyDue, .penaltyGap, .releaseRoute, .ready, .releaseGap]
+
+@[legal_model] def violationResponseP2Terms : LegalModel.EnumerationMapping violationResponseP2 :=
+  violationResponseP2.mapSingle
+    "公安机关交通管理部门及其交通警察应当依据事实和本法的有关规定对道路交通安全违法行为予以处罚。对于情节轻微，未影响道路通行的，指出违法行为，给予口头警告后放行。"
+
+@[legal_model] def violationResponse : LegalModel (ViolationResponseFacts → List FactStatus) :=
+  ⟨{ source := violationResponseP1.reading.source
+     methods := [.literal]
+     supporting := [⟨violationResponseP2.reading.source, .relatedProvision, "同条配套条件及效果。"⟩]
+     conclusion := "违法触发及时纠正和依法处罚，轻微未影响通行时另核放行前步骤。"
+     scopeNote := "主体限交管部门及其交通警察。处罚核事实和本法依据，轻微程序中的口头警告计入，不要求另罚。放行前指出违法与口头警告沿用主干判断。" },
+   fun x =>
+     let duty := correction.expected x.actor x.violation
+     let route := release.expected x.actor x.violation x.minor x.affected
+     let prerequisites := (releaseCheck.expected x.actor x.violation x.minor x.affected
+       x.pointed x.warned).2
+     (violationResponseP1.expected ++
+      violationResponseP2.expected).map fun
+       | .correctionGap => duty.and x.timelyCorrection.not
+       | .penaltyDue => duty
+       | .penaltyGap => duty.and (x.sanctioned.and (x.factual.and x.statutory)).not
+       | .releaseRoute => route
+       | .ready => prerequisites
+       | .releaseGap => route.and (prerequisites.and x.released).not⟩
+
+theorem violation_response_results (x : ViolationResponseFacts) :
+    violationResponse.expected x =
+      let duty := correction.expected x.actor x.violation
+      let route := release.expected x.actor x.violation x.minor x.affected
+      let prerequisites := (releaseCheck.expected x.actor x.violation x.minor x.affected
+        x.pointed x.warned).2
+      [duty.and x.timelyCorrection.not,
+       duty,
+       duty.and (x.sanctioned.and (x.factual.and x.statutory)).not,
+       route,
+       prerequisites,
+       route.and (prerequisites.and x.released).not] := by rfl
+
+example : (violationResponse.expected {actor := .established, violation := .established, timelyCorrection := .negated})[0]? =
+    some .established := by decide
+example : (violationResponse.expected {
+    actor := .established,
+    violation := .established,
+    sanctioned := .established,
+    statutory := .negated})[2]? =
+    some .established := by decide
+example : (violationResponse.expected {
+    actor := .established,
+    violation := .established,
+    minor := .established,
+    affected := .negated,
+    pointed := .established,
+    warned := .negated})[4]? =
+    some .negated := by decide
+example : (violationResponse.expected {
+    actor := .established,
+    violation := .established,
+    minor := .established,
+    affected := .negated,
+    pointed := .established,
+    warned := .established})[4]? =
+    some .established := by decide
+
+example :
+    [violationResponseP1.reading,
+     violationResponseP2.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(87, "1"), (87, "2")] := rfl
 
 end CnLaw.Semantics.Administrative.RoadTraffic.EnforcementOversight

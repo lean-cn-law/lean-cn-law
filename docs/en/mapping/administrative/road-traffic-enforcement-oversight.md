@@ -10,6 +10,10 @@ Module `CnLaw.Semantics.Administrative.RoadTraffic.EnforcementOversight`, namesp
 | 84(3) | A superior traffic authority must supervise enforcement by a subordinate traffic authority. Completed supervision leaves the duty intact and rules out nonperformance. | `traffic_supervision_duty` |
 | 85(2) | For a verified body and a report or accusation within this paragraph, receipt and remit are both required. After receipt, a confirmed lack of remit rules out this duty. Uncertain remit leaves it open. | `traffic_complaint_remit` |
 | 87(2) | For a verified actor, a violation must be minor and leave traffic unaffected. If the violation is uncertain but the conduct is clearly more than minor, this route is excluded. | `traffic_release_route` |
+| 82 | `fineAccounting` Test separation under applicable law and full remittance of both revenue types. | `fine_accounting_results` |
+| 84 | `oversightChannels` Separate lawful administrative supervision, internal police inspection and hierarchical oversight. | `oversight_channels_results` |
+| 85 | `publicOversight` Check public oversight on duty, the right to report misconduct and timely handling by the competent recipient. | `public_oversight_results` |
+| 87 | `violationResponse` Test timely correction, sanctions based on facts and the Act, and both steps before release. | `violation_response_results` |
 
 The existing EnforcementSafeguards checks leave the outcome open unless remit (Article 85) or the violation (Article 87) is confirmed. These supplementary checks treat each as a necessary condition. A known negative suffices to rule out the combination. The choice of scope needs legal review. Unverified actors remain outside the assessment.
 
