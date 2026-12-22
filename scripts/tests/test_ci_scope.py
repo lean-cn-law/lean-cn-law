@@ -17,7 +17,9 @@ from verification import ci_scope
 class ScopeTests(unittest.TestCase):
     def test_documentation_boundary(self):
         for path in ("README.md", "README_EN.md", "CONTRIBUTING.md", "CONTRIBUTING_EN.md",
+                     "AGENTS.md", "ARCHITECTURE.md", "GOVERNANCE.md",
                      "docs/developer-guide.md", "docs/en/maintainer-playbook.md",
+                     "docs/runbooks/national-z3-replay.md", "docs/tooling/model-boundaries.md",
                      "docs/topics/中文 标题.md", "site/docs/contributing.html", "site/en/docs/roadmap.html",
                      ".agents/skills/README.md", ".agents/skills/lean-cn-law-pr-review/SKILL.md",
                      ".agents/skills/lean-cn-law-pr-review/tracks/semantics.md"):
@@ -318,6 +320,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("ref: main", wall)
         self.assertIn("python3 scripts/sync_contributors.py --check", wall)
 
+    def test_followup_run_name_preserves_both_endpoints_for_subscribers(self):
+        workflow = (ROOT / ".github/workflows/review-evidence-followup.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "run-name: review-followup ${{ github.event.before || inputs.before }} "
+            "${{ github.event.after || inputs.after }}",
+            workflow.splitlines(),
+        )
+
     def test_background_work_does_not_replace_checks_or_drop_push_intervals(self):
         workflows = ROOT / ".github/workflows"
         inventory = (workflows / "semantics-inventory.yml").read_text()
@@ -345,8 +355,11 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("if: ${{ !(" + guard + ") }}", header)
             self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
         labels = (workflows / "triage-and-label.yml").read_text()
-        self.assertIn("!startsWith(github.event.workflow_run.display_title, 'Inactive PR #')", labels)
-        self.assertIn("github.event_name != 'workflow_run' ||", labels)
+        self.assertNotIn("workflow_run:", labels)
+        governance = (workflows / "pr-governance.yml").read_text()
+        self.assertIn("github.event.pull_request.state == 'open' &&", governance)
+        self.assertIn("github.event.pull_request.draft == false", governance)
+        self.assertNotIn("workflow_run:", governance)
 
     def test_lake_cache_writes_only_on_main_after_verification(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
@@ -432,8 +445,10 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_judicial_links.py",
             "scripts/tests/test_legislation_coverage.py",
             "scripts/tests/test_publish_community_workflow.py",
+            "scripts/tests/test_pr_governance.py",
             "scripts/tests/test_reader_navigation.py",
             "scripts/tests/test_repo_infra.py",
+            "scripts/tests/test_repo_layout.py",
             "scripts/tests/test_review_ledger.py",
             "scripts/tests/test_review_pages.py",
             "scripts/tests/test_rsi_review_evidence.py",
@@ -441,6 +456,7 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_sync_contributors.py",
             "scripts/tests/test_triage_and_rsi.py",
             "scripts/tests/test_triage_coalescing.py",
+            "scripts/tests/test_workflow_normverify_scale.py",
         ))
         for lane, job in (("core", core), ("national", national)):
             self.assertNotIn("needs:", job)
@@ -474,7 +490,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(national.index(audit), national.index("actions/cache/save@"))
         for step in (core + national).split("      - name:"):
             if any(key in step for key in ("elan", "actions/cache", "lake_cache_key", "--stage core-proofs",
-                                           "--stage departments", "--stage national", "check_semantics_conformance")):
+                                           "--stage departments", "--stage national", "check_semantics_conformance",
+                                           "verify_coverage.py")):
                 self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
 
     def test_browser_probe_skip_is_wired_into_both_lanes_and_doc_regressions(self):
