@@ -7,7 +7,7 @@ import re
 import stat
 from pathlib import Path, PurePosixPath
 
-from parsers import ARTICLE_LABEL_RE
+from parsers import is_china_law_article_filename
 
 
 def article_directory_digest(member_digests: dict[str, str]) -> str:
@@ -125,13 +125,7 @@ def read_verified_corpus(root: Path, entry: dict) -> dict[str, bytes]:
         issues += [f"Unexpected corpus file: {relative_path}/{name}" for name in sorted(added)]
         raise ValueError("\n".join(issues))
 
-    def _is_article_member(rel_name: str) -> bool:
-        if "/" in rel_name or not rel_name.endswith(".md"):
-            return False
-        stem = rel_name[:-3]
-        return stem.endswith("条") or bool(ARTICLE_LABEL_RE.fullmatch(stem))
-
-    article_names = {name for name in members if _is_article_member(name)}
+    article_names = {name for name in members if is_china_law_article_filename(name)}
     if not article_names:
         raise ValueError(f"No article Markdown files in corpus directory: {relative_path}")
     verified = {}
