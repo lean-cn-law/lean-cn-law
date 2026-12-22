@@ -898,5 +898,11 @@
     "article": "299",
     "module": "CnLaw.Semantics.Procedural.CivilProcedurePart2.ForeignArbitrationAssistanceAndSupplementary",
     "theorem": "CnLaw.Semantics.Procedural.CivilProcedurePart2.ForeignArbitrationAssistanceAndSupplementary.art299_art300_art301_recognition_refusal_integration"
+  },
+  {
+    "law_id": "cn_09_003",
+    "article": "227",
+    "module": "CnLaw.Semantics.Procedural.CivilProcedurePart2.PaymentOrderAndPublicNotice",
+    "theorem": "CnLaw.Semantics.Procedural.CivilProcedurePart2.PaymentOrderAndPublicNotice.art227_national_day_2026_holiday_rollover_witnesses"
   }
 ]

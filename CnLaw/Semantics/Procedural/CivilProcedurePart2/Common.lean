@@ -53,6 +53,18 @@ def withinCalendarDays (startDate actionDate : Ymd) (days : Nat) : FactStatus :=
     | none => .undetermined
     | some cutoff => FactStatus.ofBool (actionDate.le cutoff)
 
+/-- 精确公历加日并衔接《民事诉讼法》第 85 条第 2、3 款（起算日不计、末日遇法定休假日顺延至休假日后首个工作日）
+检验行为日是否在依法调整后的截止日（含）以内；日期无效、倒序、节假日表未覆盖或存在日程冲突时保持 `.undetermined`。 -/
+@[legal_auxiliary "公历加日并衔接法定休假日末日顺延的截止日以内判定辅助函数，底层调用 CnLaw.TimePeriod.computePeriodEnd"]
+def withinCalendarDaysWithHolidayRollover (startDate actionDate : Ymd) (days : Nat)
+    (schedule : DaySchedule) : FactStatus :=
+  if !startDate.valid || !actionDate.valid || actionDate.lt startDate then
+    .undetermined
+  else
+    match computePeriodEnd startDate (.days days) .excludeStartDay .rolloverToNextWorkday schedule with
+    | .unknown _ => .undetermined
+    | .determined cutoff => FactStatus.ofBool (actionDate.le cutoff)
+
 /-- 精确公历加日后检验核查日是否已满指定日数（达满日当日或之后），日期无效或倒序保持 `.undetermined`。 -/
 @[legal_auxiliary "公历加日满期判定辅助函数，底层调用 CnLaw.Kernel.TimePeriod.Ymd.addDays?"]
 def reachedCalendarDays (startDate checkDate : Ymd) (days : Nat) : FactStatus :=
@@ -337,6 +349,35 @@ theorem withinCalendarDays_spec (s a : Ymd) (d : Nat) :
         | some c =>
           simp only [fs_ofBool_eq_established_iff, fs_ofBool_eq_negated_iff,
             Option.some.injEq, exists_eq_left']
+          exact ⟨trivial, trivial⟩
+      · have hlt' : a.lt s = true := by cases h : a.lt s <;> simp_all
+        simp [hs, ha, hlt']
+    · have ha' : a.valid = false := by cases h : a.valid <;> simp_all
+      simp [hs, ha']
+  · have hs' : s.valid = false := by cases h : s.valid <;> simp_all
+    simp [hs']
+
+@[legal_auxiliary "三值公历日内含法定休假日顺延辅助引理：withinCalendarDaysWithHolidayRollover 完整三态刻画"]
+theorem withinCalendarDaysWithHolidayRollover_spec (s a : Ymd) (d : Nat) (sched : DaySchedule) :
+    (withinCalendarDaysWithHolidayRollover s a d sched = .established ↔
+      s.valid = true ∧ a.valid = true ∧ a.lt s = false ∧
+      ∃ c, computePeriodEnd s (.days d) .excludeStartDay .rolloverToNextWorkday sched = .determined c ∧
+        a.le c = true) ∧
+    (withinCalendarDaysWithHolidayRollover s a d sched = .negated ↔
+      s.valid = true ∧ a.valid = true ∧ a.lt s = false ∧
+      ∃ c, computePeriodEnd s (.days d) .excludeStartDay .rolloverToNextWorkday sched = .determined c ∧
+        a.le c = false) := by
+  unfold withinCalendarDaysWithHolidayRollover
+  by_cases hs : s.valid = true
+  · by_cases ha : a.valid = true
+    · by_cases hlt : a.lt s = false
+      · simp only [hs, ha, hlt, Bool.not_true, Bool.false_or, Bool.false_eq_true, ↓reduceIte,
+          true_and]
+        cases hper : computePeriodEnd s (.days d) .excludeStartDay .rolloverToNextWorkday sched with
+        | unknown _ => simp
+        | determined c =>
+          simp only [fs_ofBool_eq_established_iff, fs_ofBool_eq_negated_iff,
+            TimeOutcome.determined.injEq, exists_eq_left']
           exact ⟨trivial, trivial⟩
       · have hlt' : a.lt s = true := by cases h : a.lt s <;> simp_all
         simp [hs, ha, hlt']
