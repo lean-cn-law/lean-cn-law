@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import shlex
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -120,6 +121,28 @@ class RepoInfraTests(unittest.TestCase):
             "topic PRs should leave both untouched at base and let post-merge sync-status.yml refresh them.",
         )
 
+    def test_all_tracked_text_files_committed_with_lf(self) -> None:
+        listing = subprocess.run(
+            ["git", "ls-files", "--eol", "-z"],
+            cwd=ROOT, check=True, capture_output=True,
+        )
+        offenders = []
+        for record in listing.stdout.decode("utf-8", "surrogateescape").split("\0"):
+            if not record:
+                continue
+            meta, _, rel = record.partition("\t")
+            index_eol = meta.split()[0] if meta.split() else ""
+            if index_eol in ("i/crlf", "i/mixed"):
+                offenders.append(f"{rel} ({meta.strip()})")
+        self.assertEqual(
+            offenders,
+            [],
+            "Tracked text files must be committed with LF line endings, as required by "
+            "`.gitattributes` (`* text=auto eol=lf`). A CRLF blob here means the commit "
+            "path bypassed git's clean filters (e.g. API or plumbing commit); rewrite the "
+            "file with LF and commit it through a normal git commit.",
+        )
+
     def test_agents_md_remains_timeless_constitution(self) -> None:
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         # AGENTS.md should not embed volatile corpus milestone counts or local untracked paths
@@ -169,12 +192,42 @@ class RepoInfraTests(unittest.TestCase):
             self.assertRegex(fm, r"(?m)^description:\s*.+$")
             self.assertIn(f"{skill}/SKILL.md", readme)
 
+    def test_maintainer_playbooks_have_runnable_preview_commands(self) -> None:
+        import repo_rsi_digest
+
+        # Check the commands for the workflow shipped with this checkout.
+        deployed = (ROOT / ".github/workflows/pr-governance.yml").is_file()
+        modes = ("--governance-item", "--merge-gate-backfill") if deployed else ("--triage-item",)
+        parser = repo_rsi_digest.build_arg_parser()
+        for folder in (ROOT / "docs", ROOT / "docs/en"):
+            manual = (folder / "maintainer-playbook.md").read_text(encoding="utf-8")
+            examples = re.findall(r"`python3? scripts/repo_rsi_digest\.py ([^`\n]+)`", manual)
+            for mode in modes:
+                with self.subTest(folder=folder.name, mode=mode):
+                    previews = [shlex.split(s) for s in examples if mode in s and "--dry-run" in s]
+                    self.assertTrue(previews)
+                    for argv in previews:
+                        args = parser.parse_args(["42" if arg in {"编号", "NUMBER"} else arg for arg in argv])
+                        self.assertTrue(args.dry_run)
+                        if mode == "--merge-gate-backfill":
+                            self.assertTrue(args.merge_gate_backfill)
+                        elif mode == "--governance-item":
+                            self.assertEqual(args.governance_item, 42)
+                        else:
+                            self.assertEqual(args.triage_item, 42)
+
     def test_author_repair_route_and_pr_verification_commands(self) -> None:
         rel = ".agents/skills/lean-cn-law-pr-repair/SKILL.md"
         self.assertIn(f"]({rel})", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
         skill = (ROOT / rel).read_text(encoding="utf-8")
         self.assertTrue(skill.endswith("\n"))
         self.assertIn("../lean-cn-law-pr-review/SKILL.md", skill)
+        self.assertIn("maintainer-finish.md", skill)
+        relay_doc = ROOT / ".agents/skills/lean-cn-law-pr-repair/maintainer-finish.md"
+        self.assertTrue(relay_doc.is_file(), "Missing maintainer-finish.md relay protocol")
+        relay_raw = relay_doc.read_bytes()
+        self.assertFalse(relay_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertNotIn(b"\r\n", relay_raw)
         commands = [shlex.split(line) for line in skill.splitlines() if line.startswith(("python ", "python3 "))]
         checks = [cmd for cmd in commands if cmd[1:2] == ["scripts/verify_all.py"]]
         self.assertTrue(any("--stage" not in cmd for cmd in checks), "Missing full pre-commit verification")
@@ -198,34 +251,29 @@ class RepoInfraTests(unittest.TestCase):
             pattern = line.split()[0]
             self.assertNotEqual(pattern, "*", "Global '*' wildcard in CODEOWNERS causes review-email floods")
         patterns = {line.split()[0]: line.split()[1:] for line in lines}
-        for dept_dir in (
-            "/CnLaw/Semantics/Constitutional/",
-            "/CnLaw/Semantics/CivilCommercial/",
-            "/CnLaw/Semantics/Administrative/",
-            "/CnLaw/Semantics/Economic/",
-            "/CnLaw/Semantics/Social/",
-            "/CnLaw/Semantics/Ecology/",
-            "/CnLaw/Semantics/Criminal/",
-            "/CnLaw/Semantics/Procedural/",
-        ):
-            self.assertIn(dept_dir, patterns, f"Missing department CODEOWNERS route: {dept_dir}")
-            self.assertNotIn("@YinkaiYu", patterns[dept_dir], f"Owner should not be auto-pinged on {dept_dir}")
-        owner_paths = {pat for pat, owners in patterns.items() if "@YinkaiYu" in owners}
-        allowed_owner_paths = {
+        self.assertEqual(patterns.get("/CnLaw/Kernel/"), ["@lean-cn-law/kernel-and-ci"])
+        self.assertEqual(patterns.get("/scripts/"), ["@lean-cn-law/kernel-and-ci"])
+        self.assertEqual(patterns.get("/.github/workflows/"), ["@lean-cn-law/kernel-and-ci"])
+        self.assertEqual(patterns.get("/.github/actions/"), ["@lean-cn-law/kernel-and-ci"])
+        self.assertEqual(patterns.get("/site/"), ["@lean-cn-law/site-and-docs"])
+        for route in (
             "/AGENTS.md",
+            "/ARCHITECTURE.md",
             "/GOVERNANCE.md",
             "/LICENSE",
             "/docs/decisions.md",
             "/docs/ROADMAP.md",
             "/docs/en/ROADMAP.md",
             "/.github/",
-            "/.github/workflows/",
-            "/.github/actions/",
-        }
-        self.assertTrue(
-            owner_paths.issubset(allowed_owner_paths),
-            f"@YinkaiYu unexpectedly routed on non-constitutional paths: {owner_paths - allowed_owner_paths}",
-        )
+        ):
+            self.assertEqual(patterns.get(route), ["@lean-cn-law/governance"], route)
+        for pattern in patterns:
+            self.assertFalse(
+                pattern.startswith("/CnLaw/Semantics/"),
+                f"Department semantics must stay out of CODEOWNERS: {pattern}",
+            )
+        self.assertNotIn("/docs/mapping/", patterns)
+        self.assertNotIn("/docs/en/mapping/", patterns)
 
     def test_status_sync_keeps_generated_commit_on_its_input_revision(self) -> None:
         workflow = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
