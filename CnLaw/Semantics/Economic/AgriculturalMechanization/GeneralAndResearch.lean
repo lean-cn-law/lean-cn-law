@@ -773,4 +773,171 @@ theorem art10_import_without_utilization_rejected (u : FactStatus) :
       (fun a => if a = .production then .established else .negated) = (u, .established) := by
   cases u <;> decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 1 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt1P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1P1Scope : LegalModel (List NVArt1P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 1) "1" "为了鼓励、扶持农民和农业生产经营组织使用先进适用的农业机械，促进农业机械化，建设现代农业，制定本法。")
+    "第 1 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 1 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt1P1Mapping : LegalModel.EnumerationMapping nvArt1P1Scope :=
+  nvArt1P1Scope.mapSingle "为了鼓励、扶持农民和农业生产经营组织使用先进适用的农业机械，促进农业机械化，建设现代农业，制定本法。"
+
+/-- 第 2 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt2P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2P1Scope : LegalModel (List NVArt2P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 2) "1" "本法所称农业机械化，是指运用先进适用的农业机械装备农业，改善农业生产经营条件，不断提高农业的生产技术水平和经济效益、生态效益的过程。")
+    "第 2 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 2 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt2P1Mapping : LegalModel.EnumerationMapping nvArt2P1Scope :=
+  nvArt2P1Scope.mapSingle "本法所称农业机械化，是指运用先进适用的农业机械装备农业，改善农业生产经营条件，不断提高农业的生产技术水平和经济效益、生态效益的过程。"
+
+/-- 第 2 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt2P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2P2Scope : LegalModel (List NVArt2P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 2) "2" "本法所称农业机械，是指用于农业生产及其产品初加工等相关农事活动的机械、设备。")
+    "第 2 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 2 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt2P2Mapping : LegalModel.EnumerationMapping nvArt2P2Scope :=
+  nvArt2P2Scope.mapSingle "本法所称农业机械，是指用于农业生产及其产品初加工等相关农事活动的机械、设备。"
+
+/-- 第 3 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt3P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt3P1Scope : LegalModel (List NVArt3P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 3) "1" "县级以上人民政府应当把推进农业机械化纳入国民经济和社会发展计划，采取财政支持和实施国家规定的税收优惠政策以及金融扶持等措施，逐步提高对农业机械化的资金投入，充分发挥市场机制的作用，按照因地制宜、经济有效、保障安全、保护环境的原则，促进农业机械化的发展。")
+    "第 3 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 3 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt3P1Mapping : LegalModel.EnumerationMapping nvArt3P1Scope :=
+  nvArt3P1Scope.mapSingle "县级以上人民政府应当把推进农业机械化纳入国民经济和社会发展计划，采取财政支持和实施国家规定的税收优惠政策以及金融扶持等措施，逐步提高对农业机械化的资金投入，充分发挥市场机制的作用，按照因地制宜、经济有效、保障安全、保护环境的原则，促进农业机械化的发展。"
+
+/-- 第 5 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt5P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt5P1Scope : LegalModel (List NVArt5P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 5) "1" "国家采取措施，开展农业机械化科技知识的宣传和教育，培养农业机械化专业人才，推进农业机械化信息服务，提高农业机械化水平。")
+    "第 5 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 5 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt5P1Mapping : LegalModel.EnumerationMapping nvArt5P1Scope :=
+  nvArt5P1Scope.mapSingle "国家采取措施，开展农业机械化科技知识的宣传和教育，培养农业机械化专业人才，推进农业机械化信息服务，提高农业机械化水平。"
+
+/-- 第 6 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt6P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6P1Scope : LegalModel (List NVArt6P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 6) "1" "国务院农业行政主管部门和其他负责农业机械化有关工作的部门，按照各自的职责分工，密切配合，共同做好农业机械化促进工作。")
+    "第 6 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 6 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt6P1Mapping : LegalModel.EnumerationMapping nvArt6P1Scope :=
+  nvArt6P1Scope.mapSingle "国务院农业行政主管部门和其他负责农业机械化有关工作的部门，按照各自的职责分工，密切配合，共同做好农业机械化促进工作。"
+
+/-- 第 6 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt6P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6P2Scope : LegalModel (List NVArt6P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 6) "2" "县级以上地方人民政府主管农业机械化工作的部门和其他有关部门，按照各自的职责分工，密切配合，共同做好本行政区域的农业机械化促进工作。")
+    "第 6 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 6 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt6P2Mapping : LegalModel.EnumerationMapping nvArt6P2Scope :=
+  nvArt6P2Scope.mapSingle "县级以上地方人民政府主管农业机械化工作的部门和其他有关部门，按照各自的职责分工，密切配合，共同做好本行政区域的农业机械化促进工作。"
+
+/-- 第 7 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt7P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7P1Scope : LegalModel (List NVArt7P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 7) "1" "省级以上人民政府及其有关部门应当组织有关单位采取技术攻关、试验、示范等措施，促进基础性、关键性、公益性农业机械科学研究和先进适用的农业机械的推广应用。")
+    "第 7 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 7 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt7P1Mapping : LegalModel.EnumerationMapping nvArt7P1Scope :=
+  nvArt7P1Scope.mapSingle "省级以上人民政府及其有关部门应当组织有关单位采取技术攻关、试验、示范等措施，促进基础性、关键性、公益性农业机械科学研究和先进适用的农业机械的推广应用。"
+
+/-- 第 8 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt8P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt8P1Scope : LegalModel (List NVArt8P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 8) "1" "国家支持有关科研机构和院校加强农业机械化科学技术研究，根据不同的农业生产条件和农民需求，研究开发先进适用的农业机械；支持农业机械科研、教学与生产、推广相结合，促进农业机械与农业生产技术的发展要求相适应。")
+    "第 8 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 8 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt8P1Mapping : LegalModel.EnumerationMapping nvArt8P1Scope :=
+  nvArt8P1Scope.mapSingle "国家支持有关科研机构和院校加强农业机械化科学技术研究，根据不同的农业生产条件和农民需求，研究开发先进适用的农业机械；支持农业机械科研、教学与生产、推广相结合，促进农业机械与农业生产技术的发展要求相适应。"
+
+/-- 第 9 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt9P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt9P1Scope : LegalModel (List NVArt9P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 9) "1" "国家支持农业机械生产者开发先进适用的农业机械，采用先进技术、先进工艺和先进材料，提高农业机械产品的质量和技术水平，降低生产成本，提供系列化、标准化、多功能和质量优良、节约能源、价格合理的农业机械产品。")
+    "第 9 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 9 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt9P1Mapping : LegalModel.EnumerationMapping nvArt9P1Scope :=
+  nvArt9P1Scope.mapSingle "国家支持农业机械生产者开发先进适用的农业机械，采用先进技术、先进工艺和先进材料，提高农业机械产品的质量和技术水平，降低生产成本，提供系列化、标准化、多功能和质量优良、节约能源、价格合理的农业机械产品。"
+
+/-- 第 10 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt10P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10P1Scope : LegalModel (List NVArt10P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 10) "1" "国家支持引进、利用先进的农业机械、关键零配件和技术，鼓励引进外资从事农业机械的研究、开发、生产和经营。")
+    "第 10 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 10 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt10P1Mapping : LegalModel.EnumerationMapping nvArt10P1Scope :=
+  nvArt10P1Scope.mapSingle "国家支持引进、利用先进的农业机械、关键零配件和技术，鼓励引进外资从事农业机械的研究、开发、生产和经营。"
+
 end CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch

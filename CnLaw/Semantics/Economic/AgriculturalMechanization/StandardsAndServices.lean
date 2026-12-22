@@ -1422,4 +1422,246 @@ theorem art29_tier_asymmetry_and_free_boundary :
     art29Para2FreeInfoService.expected .established (fun _ => .established) ben none = .undetermined := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 11 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt11P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11P1Scope : LegalModel (List NVArt11P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 11) "1" "国家加强农业机械化标准体系建设，制定和完善农业机械产品质量、维修质量和作业质量等标准。对农业机械产品涉及人身安全、农产品质量安全和环境保护的技术要求，应当按照有关法律、行政法规的规定制定强制执行的技术规范。")
+    "第 11 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 11 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt11P1Mapping : LegalModel.EnumerationMapping nvArt11P1Scope :=
+  nvArt11P1Scope.mapSingle "国家加强农业机械化标准体系建设，制定和完善农业机械产品质量、维修质量和作业质量等标准。对农业机械产品涉及人身安全、农产品质量安全和环境保护的技术要求，应当按照有关法律、行政法规的规定制定强制执行的技术规范。"
+
+/-- 第 12 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P1Scope : LegalModel (List NVArt12P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 12) "1" "市场监督管理部门应当依法组织对农业机械产品质量的监督抽查，加强对农业机械产品市场的监督管理工作。")
+    "第 12 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P1Mapping : LegalModel.EnumerationMapping nvArt12P1Scope :=
+  nvArt12P1Scope.mapSingle "市场监督管理部门应当依法组织对农业机械产品质量的监督抽查，加强对农业机械产品市场的监督管理工作。"
+
+/-- 第 12 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt12P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12P2Scope : LegalModel (List NVArt12P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 12) "2" "国务院农业行政主管部门和省级人民政府主管农业机械化工作的部门根据农业机械使用者的投诉情况和农业生产的实际需要，可以组织对在用的特定种类农业机械产品的适用性、安全性、可靠性和售后服务状况进行调查，并公布调查结果。")
+    "第 12 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 12 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt12P2Mapping : LegalModel.EnumerationMapping nvArt12P2Scope :=
+  nvArt12P2Scope.mapSingle "国务院农业行政主管部门和省级人民政府主管农业机械化工作的部门根据农业机械使用者的投诉情况和农业生产的实际需要，可以组织对在用的特定种类农业机械产品的适用性、安全性、可靠性和售后服务状况进行调查，并公布调查结果。"
+
+/-- 第 13 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt13P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13P1Scope : LegalModel (List NVArt13P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 13) "1" "农业机械生产者、销售者应当对其生产、销售的农业机械产品质量负责，并按照国家有关规定承担零配件供应和培训等售后服务责任。")
+    "第 13 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 13 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt13P1Mapping : LegalModel.EnumerationMapping nvArt13P1Scope :=
+  nvArt13P1Scope.mapSingle "农业机械生产者、销售者应当对其生产、销售的农业机械产品质量负责，并按照国家有关规定承担零配件供应和培训等售后服务责任。"
+
+/-- 第 13 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt13P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13P2Scope : LegalModel (List NVArt13P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 13) "2" "农业机械生产者应当按照国家标准、行业标准和保障人身安全的要求，在其生产的农业机械产品上设置必要的安全防护装置、警示标志和中文警示说明。")
+    "第 13 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 13 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt13P2Mapping : LegalModel.EnumerationMapping nvArt13P2Scope :=
+  nvArt13P2Scope.mapSingle "农业机械生产者应当按照国家标准、行业标准和保障人身安全的要求，在其生产的农业机械产品上设置必要的安全防护装置、警示标志和中文警示说明。"
+
+/-- 第 17 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt17P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt17P1Scope : LegalModel (List NVArt17P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 17) "1" "县级以上人民政府可以根据实际情况，在不同的农业区域建立农业机械化示范基地，并鼓励农业机械生产者、经营者等建立农业机械示范点，引导农民和农业生产经营组织使用先进适用的农业机械。")
+    "第 17 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 17 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt17P1Mapping : LegalModel.EnumerationMapping nvArt17P1Scope :=
+  nvArt17P1Scope.mapSingle "县级以上人民政府可以根据实际情况，在不同的农业区域建立农业机械化示范基地，并鼓励农业机械生产者、经营者等建立农业机械示范点，引导农民和农业生产经营组织使用先进适用的农业机械。"
+
+/-- 第 19 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt19P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt19P1Scope : LegalModel (List NVArt19P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 19) "1" "国家鼓励和支持农民合作使用农业机械，提高农业机械利用率和作业效率，降低作业成本。")
+    "第 19 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 19 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt19P1Mapping : LegalModel.EnumerationMapping nvArt19P1Scope :=
+  nvArt19P1Scope.mapSingle "国家鼓励和支持农民合作使用农业机械，提高农业机械利用率和作业效率，降低作业成本。"
+
+/-- 第 19 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt19P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt19P2Scope : LegalModel (List NVArt19P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 19) "2" "国家支持和保护农民在坚持家庭承包经营的基础上，自愿组织区域化、标准化种植，提高农业机械的作业水平。任何单位和个人不得以区域化、标准化种植为借口，侵犯农民的土地承包经营权。")
+    "第 19 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 19 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt19P2Mapping : LegalModel.EnumerationMapping nvArt19P2Scope :=
+  nvArt19P2Scope.mapSingle "国家支持和保护农民在坚持家庭承包经营的基础上，自愿组织区域化、标准化种植，提高农业机械的作业水平。任何单位和个人不得以区域化、标准化种植为借口，侵犯农民的土地承包经营权。"
+
+/-- 第 22 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt22P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt22P1Scope : LegalModel (List NVArt22P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 22) "1" "各级人民政府应当采取措施，鼓励和扶持发展多种形式的农业机械服务组织，推进农业机械化信息网络建设，完善农业机械化服务体系。农业机械服务组织应当根据农民、农业生产经营组织的需求，提供农业机械示范推广、实用技术培训、维修、信息、中介等社会化服务。")
+    "第 22 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 22 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt22P1Mapping : LegalModel.EnumerationMapping nvArt22P1Scope :=
+  nvArt22P1Scope.mapSingle "各级人民政府应当采取措施，鼓励和扶持发展多种形式的农业机械服务组织，推进农业机械化信息网络建设，完善农业机械化服务体系。农业机械服务组织应当根据农民、农业生产经营组织的需求，提供农业机械示范推广、实用技术培训、维修、信息、中介等社会化服务。"
+
+/-- 第 23 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt23P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt23P1Scope : LegalModel (List NVArt23P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 23) "1" "国家设立的基层农业机械技术推广机构应当以试验示范基地为依托，为农民和农业生产经营组织无偿提供公益性农业机械技术的推广、培训等服务。")
+    "第 23 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 23 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt23P1Mapping : LegalModel.EnumerationMapping nvArt23P1Scope :=
+  nvArt23P1Scope.mapSingle "国家设立的基层农业机械技术推广机构应当以试验示范基地为依托，为农民和农业生产经营组织无偿提供公益性农业机械技术的推广、培训等服务。"
+
+/-- 第 24 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt24P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt24P1Scope : LegalModel (List NVArt24P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 24) "1" "从事农业机械维修，应当具备与维修业务相适应的仪器、设备和具有农业机械维修职业技能的技术人员，保证维修质量。维修质量不合格的，维修者应当免费重新修理；造成人身伤害或者财产损失的，维修者应当依法承担赔偿责任。")
+    "第 24 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 24 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt24P1Mapping : LegalModel.EnumerationMapping nvArt24P1Scope :=
+  nvArt24P1Scope.mapSingle "从事农业机械维修，应当具备与维修业务相适应的仪器、设备和具有农业机械维修职业技能的技术人员，保证维修质量。维修质量不合格的，维修者应当免费重新修理；造成人身伤害或者财产损失的，维修者应当依法承担赔偿责任。"
+
+/-- 第 25 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt25P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt25P1Scope : LegalModel (List NVArt25P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 25) "1" "农业机械生产者、经营者、维修者可以依照法律、行政法规的规定，自愿成立行业协会，实行行业自律，为会员提供服务，维护会员的合法权益。")
+    "第 25 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 25 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt25P1Mapping : LegalModel.EnumerationMapping nvArt25P1Scope :=
+  nvArt25P1Scope.mapSingle "农业机械生产者、经营者、维修者可以依照法律、行政法规的规定，自愿成立行业协会，实行行业自律，为会员提供服务，维护会员的合法权益。"
+
+/-- 第 26 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt26P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt26P1Scope : LegalModel (List NVArt26P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 26) "1" "国家采取措施，鼓励和支持农业机械生产者增加新产品、新技术、新工艺的研究开发投入，并对农业机械的科研开发和制造实施税收优惠政策。")
+    "第 26 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 26 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt26P1Mapping : LegalModel.EnumerationMapping nvArt26P1Scope :=
+  nvArt26P1Scope.mapSingle "国家采取措施，鼓励和支持农业机械生产者增加新产品、新技术、新工艺的研究开发投入，并对农业机械的科研开发和制造实施税收优惠政策。"
+
+/-- 第 26 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt26P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt26P2Scope : LegalModel (List NVArt26P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 26) "2" "中央和地方财政预算安排的科技开发资金应当对农业机械工业的技术创新给予支持。")
+    "第 26 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 26 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt26P2Mapping : LegalModel.EnumerationMapping nvArt26P2Scope :=
+  nvArt26P2Scope.mapSingle "中央和地方财政预算安排的科技开发资金应当对农业机械工业的技术创新给予支持。"
+
+/-- 第 29 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt29P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt29P1Scope : LegalModel (List NVArt29P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 29) "1" "地方各级人民政府应当采取措施加强农村机耕道路等农业机械化基础设施的建设和维护，为农业机械化创造条件。")
+    "第 29 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 29 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt29P1Mapping : LegalModel.EnumerationMapping nvArt29P1Scope :=
+  nvArt29P1Scope.mapSingle "地方各级人民政府应当采取措施加强农村机耕道路等农业机械化基础设施的建设和维护，为农业机械化创造条件。"
+
+/-- 第 29 条第 2 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt29P2Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt29P2Scope : LegalModel (List NVArt29P2Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 29) "2" "县级以上地方人民政府主管农业机械化工作的部门应当建立农业机械化信息搜集、整理、发布制度，为农民和农业生产经营组织免费提供信息服务。")
+    "第 29 条第 2 款完整原文条款范围逐字映射。"
+    "仅用于核对第 29 条第 2 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt29P2Mapping : LegalModel.EnumerationMapping nvArt29P2Scope :=
+  nvArt29P2Scope.mapSingle "县级以上地方人民政府主管农业机械化工作的部门应当建立农业机械化信息搜集、整理、发布制度，为农民和农业生产经营组织免费提供信息服务。"
+
 end CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices

@@ -427,4 +427,66 @@ theorem art35_amendment_implies_original_and_invalid_fails_closed (d : Ymd) :
       simp [hle2004, FactStatus.ofBool]
     · simp [art35TemporalApplicability, LegalModel.withExpected, hv] at h2018
 
+/-! ## 逐条原文—规则机器核验（NormVerify）完整原文映射 -/
+
+/-- 第 30 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt30P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt30P1Scope : LegalModel (List NVArt30P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 30) "1" "违反本法第十五条规定的，依照产品质量法的有关规定予以处罚；构成犯罪的，依法追究刑事责任。")
+    "第 30 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 30 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt30P1Mapping : LegalModel.EnumerationMapping nvArt30P1Scope :=
+  nvArt30P1Scope.mapSingle "违反本法第十五条规定的，依照产品质量法的有关规定予以处罚；构成犯罪的，依法追究刑事责任。"
+
+/-- 第 31 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt31P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt31P1Scope : LegalModel (List NVArt31P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 31) "1" "农业机械驾驶、操作人员违反国家规定的安全操作规程，违章作业的，责令改正，依照有关法律、行政法规的规定予以处罚；构成犯罪的，依法追究刑事责任。")
+    "第 31 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 31 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt31P1Mapping : LegalModel.EnumerationMapping nvArt31P1Scope :=
+  nvArt31P1Scope.mapSingle "农业机械驾驶、操作人员违反国家规定的安全操作规程，违章作业的，责令改正，依照有关法律、行政法规的规定予以处罚；构成犯罪的，依法追究刑事责任。"
+
+/-- 第 33 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt33P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt33P1Scope : LegalModel (List NVArt33P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 33) "1" "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门违反本法规定，强制或者变相强制农业机械生产者、销售者对其生产、销售的农业机械产品进行鉴定的，由上级主管机关或者监察机关责令限期改正，并对直接负责的主管人员和其他直接责任人员给予行政处分。")
+    "第 33 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 33 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt33P1Mapping : LegalModel.EnumerationMapping nvArt33P1Scope :=
+  nvArt33P1Scope.mapSingle "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门违反本法规定，强制或者变相强制农业机械生产者、销售者对其生产、销售的农业机械产品进行鉴定的，由上级主管机关或者监察机关责令限期改正，并对直接负责的主管人员和其他直接责任人员给予行政处分。"
+
+/-- 第 35 条第 1 款原文分句逐字对照项。 -/
+@[legal_model, legal_non_action] inductive NVArt35P1Clause where
+  | clause1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt35P1Scope : LegalModel (List NVArt35P1Clause) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_05_036", "2018-10-26"⟩ (.ordinary 35) "1" "本法自2004年11月1日起施行。")
+    "第 35 条第 1 款完整原文条款范围逐字映射。"
+    "仅用于核对第 35 条第 1 款法定原文与模型法源逐字覆盖。"
+    [.clause1]
+
+@[legal_model] def nvArt35P1Mapping : LegalModel.EnumerationMapping nvArt35P1Scope :=
+  nvArt35P1Scope.mapSingle "本法自2004年11月1日起施行。"
+
 end CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement
