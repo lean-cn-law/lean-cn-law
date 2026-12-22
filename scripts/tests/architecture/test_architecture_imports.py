@@ -14,6 +14,15 @@ from verification.check_architecture_imports import (
 
 
 class ArchitectureImports(unittest.TestCase):
+    def test_generated_data_is_outside_the_formalized_tree(self):
+        generated = "CnLaw.Generated.Sample"
+        graph = {"Old": {generated}, "Article": {"Kernel"}, "Kernel": {"CnLaw.GeneratedExamples"}}
+        self.assertEqual(check_imports(graph, {"Article"}, {"Old"}), (1, 0))
+        for owner in ("Article", "Kernel"):
+            with self.subTest(owner=owner), self.assertRaisesRegex(
+                    ValueError, "Generated dependency: Article → .*CnLaw.Generated.Sample"):
+                check_imports({**graph, owner: {generated}}, {"Article"}, {"Old"})
+
     def test_model_comments_and_type_only_dependencies(self):
         law = Path("CnLaw/Semantics/Example/Article.lean")
         self.assertEqual(module_roles(law, "-- formalized_article example\n@[simp] def outside := 1"),

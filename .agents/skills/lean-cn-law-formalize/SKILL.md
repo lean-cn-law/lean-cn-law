@@ -62,7 +62,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
      - 条号使用显式 `ArticleId.ordinary` / `.inserted` / `.dotted` / `.body`，禁止旧 `⟨n, s⟩`（`ArticleId.mk`）、已弃用的 `ArticleKey` / `ArticleId.numbered` 与 `DatedReference`；
      - 有限法律枚举显式标注 `@[legal_action]` 或 `@[legal_non_action]`，沿用旧动作枚举时保留其唯一适配器与 `EnumerationMapping`；新树上入口由条文本身定义动作，需要复用时明确引用定义出处，不把同名动作全局合并；
      - 版次和时效使用注册法源、树上的沿用范围及真实改动节点；树接口统一生成登记，不手写各版模型，也不跨文件复制裸法源声明；
-     - 普通 `CnLaw/Semantics/` 严禁导入 `CnLawNational.*`、`CnLawNormVerify.*` 或 `CnLaw.Generated.*.NormVerify`；
+     - 普通 `CnLaw/Semantics/` 严禁导入 `CnLawNational.*`、`CnLawNormVerify.*` 或 `CnLaw.Generated.*.NormVerify`；正式 `formalized_article` 的直接及传递依赖均不得进入 `CnLaw.Generated`，独立材料由核验入口加载；
      - `scripts/**/*.lean` 属于**仅允许删除式迁移**的历史存量，CI 增量门禁会直接拒绝在 `scripts/` 下新增或改写任何 `.lean` 文件。
   2. **先查再写——核心原语与共享组件速查表**（避免重复造轮子）：
 

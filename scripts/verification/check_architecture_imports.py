@@ -87,6 +87,12 @@ def check_imports(graph, modern, legacy, required_modern=()) -> tuple[int, int]:
         for _, path in sorted(reachable.items())
     ]
     errors.extend("Direct legacy import: " + " → ".join(pair) for pair in sorted(direct))
+    generated = {dep for deps in graph.values() for dep in deps
+                 if dep == "CnLaw.Generated" or dep.startswith("CnLaw.Generated.")}
+    if generated:
+        paths, _ = paths_to_legacy(graph, modern, generated)
+        errors.extend("Generated dependency: " + " → ".join(path)
+                      for _, path in sorted(paths.items()))
     errors.extend(f"Formalized module has lost its authored tree: {name}"
                   for name in sorted(set(required_modern) & graph.keys() - modern))
     if errors:
