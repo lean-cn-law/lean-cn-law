@@ -735,6 +735,31 @@ theorem art53_locator_addresses_and_statuses :
     lookupArt53Statutory "3" = none :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-- 独立锁定第53条四个法定单元在词项映射 `art53StatutoryUnitsMapping.decode` 与按键查询 `lookupArt53Statutory`
+    两端均指向各自具体构造子单元素列表且两端一致：
+    - 仅对调词项映射中任两项右端构造子（如 `.para1Item2PublicConversion` 与 `.para2DropoutPrevention`），
+      对应断言立即在内核被拒绝；
+    - 仅调换整行顺序而不改变对应关系时，`decode` 与按键查询结果均保持不变并继续通过。 -/
+theorem art53_mapping_decode_matches_statutory_lookup :
+    (art53StatutoryUnitsMapping.decode
+        "县级以上人民政府或者其教育行政部门有下列情形之一的，由上级人民政府或者其教育行政部门责令限期改正、通报批评；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予行政处分" =
+      some [.para1Lead] ∧
+      (lookupArt53Statutory "1").map (fun r => [r.unit]) = some [.para1Lead]) ∧
+    (art53StatutoryUnitsMapping.decode
+        "（一)将学校分为重点学校和非重点学校的" =
+      some [.para1Item1KeySchool] ∧
+      (lookupArt53Statutory "1.1").map (fun r => [r.unit]) = some [.para1Item1KeySchool]) ∧
+    (art53StatutoryUnitsMapping.decode
+        "改变或者变相改变公办学校性质的" =
+      some [.para1Item2PublicConversion] ∧
+      (lookupArt53Statutory "1.2").map (fun r => [r.unit]) = some [.para1Item2PublicConversion]) ∧
+    (art53StatutoryUnitsMapping.decode
+        "县级人民政府教育行政部门或者乡镇人民政府未采取措施组织适龄儿童、少年入学或者防止辍学的，依照前款规定追究法律责任" =
+      some [.para2DropoutPrevention] ∧
+      (lookupArt53Statutory "2").map (fun r => [r.unit]) = some [.para2DropoutPrevention]) := by
+  simp [art53StatutoryUnitsMapping, LegalModel.mapEntries, LegalModel.EnumerationMapping.ofEntries,
+    LegalModel.EnumerationMapping.decode, lookupArt53Statutory, art53LocatorLinks]
+
 /-- 第56条第1款：学校违规收费责令退费及处分责任。 -/
 @[legal_model, legal_non_action] inductive Art56p1Refund where
   | orderRefundAndSanction
