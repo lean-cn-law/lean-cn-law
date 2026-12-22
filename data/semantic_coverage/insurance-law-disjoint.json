@@ -1060,5 +1060,11 @@
     "article": "185",
     "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.LegalLiabilityPart2AndSupp",
     "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.LegalLiabilityPart2AndSupp.art185_commencement_date_full_spec"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "97",
+    "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.BusinessOperationsAndSolvency",
+    "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.BusinessOperationsAndSolvency.art97_exact_twenty_percent_boundary_witnesses"
   }
 ]

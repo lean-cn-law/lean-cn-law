@@ -118,40 +118,72 @@ theorem art96_reinsurance_full_spec (f : Art96Facts) :
       f.isCededOrAssumedReinsurance = .negated) := by
   simp [art96ReinsuranceAuthorization, LegalModel.literal, fsAnd3_est, fsAnd3_neg]
 
-/-- 第97条：按注册资本总额20%提取保证金（`regCap ≤ 5 * deposit`）、存指定银行及清算专用禁动。 -/
+/-- 第97条：法定资本保证金按注册资本总额20%精确提取、存指定银行及清算专用禁动事实输入。
+`statutoryGuaranteeDepositFen` 仅指依法按本条提取并专户管理的法定资本保证金金额（分），不含公司在银行账户中留存的其他自有或业务资金。 -/
 @[legal_model] structure Art97Facts where
   registeredCapitalFen : Option Nat
-  guaranteeDepositFen : Option Nat
+  statutoryGuaranteeDepositFen : Option Nat
   depositedInDesignatedBank : FactStatus
   usedDeposit : FactStatus
   usedForLiquidationDebtSettlement : FactStatus
   deriving DecidableEq, Repr
 
-@[legal_model] def art97GuaranteeDepositCompliance : LegalModel (Art97Facts → FactStatus) :=
+/-- 第97条结构化输出：
+- `exactTwentyPercentRatio`：法定保证金提取额是否精确等于注册资本总额的 20%（仅在 `r % 5 = 0` 时以 `5 * d = r` 双向锁定，拒绝少提与上侧多提的比例等同；分币不可被 5 整除时保持 `.undetermined`）；
+- `noUnderDeposit`：法定保证金提取额是否不低于 20% 下界（`r ≤ 5 * d`，仅表达“未少提”，不等同于精确 20% 比例合规，亦不从上侧超额直接推定第 164 条行政处罚）；
+- `exactStatutoryCompliance`：精确 20% 比例、存入指定银行与清算专用禁动三项要件的整体合取。 -/
+@[legal_model] structure Art97Outcome where
+  exactTwentyPercentRatio : FactStatus
+  noUnderDeposit : FactStatus
+  exactStatutoryCompliance : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art97GuaranteeDepositCompliance : LegalModel (Art97Facts → Art97Outcome) :=
   LegalModel.literal
     (.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 97) "1"
       "保险公司应当按照其注册资本总额的百分之二十提取保证金，存入国务院保险监督管理机构指定的银行，除公司清算时用于清偿债务外，不得动用。")
-    "保险公司须按注册资本总额20%提取保证金（精确整数交叉相乘 `regCap ≤ 5 * deposit`）存入指定银行，且除公司清算时清偿债务外严禁动用。"
-    "违反本条提存或动用保证金的行政处罚见第164条第（一）项。"
+    "保险公司须按注册资本总额的20%提取法定保证金存入指定银行，除公司清算时用于清偿债务外不得动用；模型区分“精确等于20%比例（5*d = r）”与“未少提（r ≤ 5*d）”。"
+    "输入 `statutoryGuaranteeDepositFen` 仅计法定保证金提取额，不含账户另有资金；当注册资本以分为单位可被 5 整除（如以元或角计价）时，以 `5 * d = r` 双向锁定精确 20%（拒绝 25% 或多提 1 分的比例等同）；分币不可被 5 整除时，因《保险法》第 97 条及金融监管总局《保险公司资本保证金管理办法》第 3 条未规定分以下舍入规则，精确比例项保持 `.undetermined`。超额提取不构成少提，亦不直接推定第 164 条第（一）项行政处罚。"
     (fun f =>
-      let ratioOk : FactStatus :=
-        match f.registeredCapitalFen, f.guaranteeDepositFen with
+      let exactRatio : FactStatus :=
+        match f.registeredCapitalFen, f.statutoryGuaranteeDepositFen with
+        | some r, some d =>
+          if r % 5 = 0 then FactStatus.ofBool (decide (5 * d = r))
+          else .undetermined
+        | _, _ => .undetermined
+      let noUnder : FactStatus :=
+        match f.registeredCapitalFen, f.statutoryGuaranteeDepositFen with
         | some r, some d => FactStatus.ofBool (decide (r ≤ 5 * d))
         | _, _ => .undetermined
       let useOk := f.usedDeposit.not.or f.usedForLiquidationDebtSettlement
-      fsAnd3 ratioOk f.depositedInDesignatedBank useOk)
-    (externalFacts := ["注册资本与保证金（分）、是否存入指定银行及动用是否限于清算清偿债务"])
+      let compliant := fsAnd3 exactRatio f.depositedInDesignatedBank useOk
+      ⟨exactRatio, noUnder, compliant⟩)
+    (externalFacts := ["注册资本总额与法定资本保证金提取额（分，不含账户另有资金）、是否存入指定银行及动用是否限于清算清偿债务"])
 
 theorem art97_guarantee_deposit_full_spec (f : Art97Facts) :
-    (art97GuaranteeDepositCompliance.expected f = .established ↔
-      (∃ r d, f.registeredCapitalFen = some r ∧ f.guaranteeDepositFen = some d ∧ r ≤ 5 * d) ∧
+    ((art97GuaranteeDepositCompliance.expected f).exactTwentyPercentRatio = .established ↔
+      ∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        r % 5 = 0 ∧ 5 * d = r) ∧
+    ((art97GuaranteeDepositCompliance.expected f).exactTwentyPercentRatio = .negated ↔
+      ∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        r % 5 = 0 ∧ 5 * d ≠ r) ∧
+    ((art97GuaranteeDepositCompliance.expected f).noUnderDeposit = .established ↔
+      ∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        r ≤ 5 * d) ∧
+    ((art97GuaranteeDepositCompliance.expected f).noUnderDeposit = .negated ↔
+      ∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        5 * d < r) ∧
+    ((art97GuaranteeDepositCompliance.expected f).exactStatutoryCompliance = .established ↔
+      (∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        r % 5 = 0 ∧ 5 * d = r) ∧
       f.depositedInDesignatedBank = .established ∧
       (f.usedDeposit = .negated ∨ f.usedForLiquidationDebtSettlement = .established)) ∧
-    (art97GuaranteeDepositCompliance.expected f = .negated ↔
-      (∃ r d, f.registeredCapitalFen = some r ∧ f.guaranteeDepositFen = some d ∧ 5 * d < r) ∨
+    ((art97GuaranteeDepositCompliance.expected f).exactStatutoryCompliance = .negated ↔
+      (∃ r d, f.registeredCapitalFen = some r ∧ f.statutoryGuaranteeDepositFen = some d ∧
+        r % 5 = 0 ∧ 5 * d ≠ r) ∨
       f.depositedInDesignatedBank = .negated ∨
       (f.usedDeposit = .established ∧ f.usedForLiquidationDebtSettlement = .negated)) := by
-  cases hr : f.registeredCapitalFen <;> cases hd : f.guaranteeDepositFen
+  cases hr : f.registeredCapitalFen <;> cases hd : f.statutoryGuaranteeDepositFen
   · simp [art97GuaranteeDepositCompliance, LegalModel.literal, hr, hd, fsAnd3_est, fsAnd3_neg,
       fs_or_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_established_iff,
       fs_not_eq_negated_iff]
@@ -162,17 +194,52 @@ theorem art97_guarantee_deposit_full_spec (f : Art97Facts) :
       fs_or_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_established_iff,
       fs_not_eq_negated_iff]
   · case some.some r d =>
-    have h1 : FactStatus.ofBool (decide (r ≤ 5 * d)) = .established ↔ r ≤ 5 * d := by
+    have hle1 : FactStatus.ofBool (decide (r ≤ 5 * d)) = .established ↔ r ≤ 5 * d := by
       by_cases h : r ≤ 5 * d <;> simp [FactStatus.ofBool, h]
-    have h2 : FactStatus.ofBool (decide (r ≤ 5 * d)) = .negated ↔ 5 * d < r := by
+    have hle2 : FactStatus.ofBool (decide (r ≤ 5 * d)) = .negated ↔ 5 * d < r := by
       by_cases h : r ≤ 5 * d
       · have hlt : ¬ 5 * d < r := by omega
         simp [FactStatus.ofBool, h, hlt]
       · have hlt : 5 * d < r := by omega
         simp [FactStatus.ofBool, h, hlt]
-    simp [art97GuaranteeDepositCompliance, LegalModel.literal, hr, hd, fsAnd3_est, fsAnd3_neg,
-      fs_or_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_established_iff,
-      fs_not_eq_negated_iff, h1, h2]
+    by_cases hmod : r % 5 = 0
+    · have heq1 : FactStatus.ofBool (decide (5 * d = r)) = .established ↔ 5 * d = r := by
+        by_cases h : 5 * d = r <;> simp [FactStatus.ofBool, h]
+      have heq2 : FactStatus.ofBool (decide (5 * d = r)) = .negated ↔ 5 * d ≠ r := by
+        by_cases h : 5 * d = r <;> simp [FactStatus.ofBool, h]
+      simp [art97GuaranteeDepositCompliance, LegalModel.literal, hr, hd, hmod, fsAnd3_est,
+        fsAnd3_neg, fs_or_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_established_iff,
+        fs_not_eq_negated_iff, hle1, hle2, heq1, heq2]
+    · simp [art97GuaranteeDepositCompliance, LegalModel.literal, hr, hd, hmod, fsAnd3_est,
+        fsAnd3_neg, fs_or_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_established_iff,
+        fs_not_eq_negated_iff, hle1, hle2]
+
+/-- 第97条精确20%保证金双侧边界与缺额/不可整除见证（注册资本 2 亿元 = 20,000,000,000 分）：
+1. 恰提 40 亿元分（4,000,000,000 分 = 4000 万元）：精确比例、未少提与整体合规均为 `.established`；
+2. 少提 1 分（3,999,999,999 分）：精确比例、未少提与整体合规均为 `.negated`；
+3. 多提 1 分（4,000,000,001 分）及提 5000 万元（5,000,000,000 分 = 25%）：精确比例与整体精确合规均为 `.negated`（拒绝上侧多提的比例等同），但 `noUnderDeposit` 为 `.established`（未少提，不推定行政处罚）；
+4. 提取额缺失（`none`）：三项均保持 `.undetermined`；
+5. 注册资本以分为单位不能被 5 整除（`20,000,000,001` 分）：精确比例与整体合规保持 `.undetermined`。 -/
+theorem art97_exact_twenty_percent_boundary_witnesses :
+    let mk (r d : Option Nat) : Art97Facts :=
+      { registeredCapitalFen := r
+        statutoryGuaranteeDepositFen := d
+        depositedInDesignatedBank := .established
+        usedDeposit := .negated
+        usedForLiquidationDebtSettlement := .negated }
+    let oExact := art97GuaranteeDepositCompliance.expected (mk (some 20000000000) (some 4000000000))
+    let oUnder := art97GuaranteeDepositCompliance.expected (mk (some 20000000000) (some 3999999999))
+    let oOver1 := art97GuaranteeDepositCompliance.expected (mk (some 20000000000) (some 4000000001))
+    let oOver25 := art97GuaranteeDepositCompliance.expected (mk (some 20000000000) (some 5000000000))
+    let oMissing := art97GuaranteeDepositCompliance.expected (mk (some 20000000000) none)
+    let oIndiv := art97GuaranteeDepositCompliance.expected (mk (some 20000000001) (some 4000000000))
+    oExact = ⟨.established, .established, .established⟩ ∧
+    oUnder = ⟨.negated, .negated, .negated⟩ ∧
+    oOver1 = ⟨.negated, .established, .negated⟩ ∧
+    oOver25 = ⟨.negated, .established, .negated⟩ ∧
+    oMissing = ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+    oIndiv = ⟨.undetermined, .negated, .undetermined⟩ := by
+  decide
 
 /-- 第98条：依保障被保险人利益、保证偿付能力原则及监管办法提取和结转各项责任准备金。 -/
 @[legal_model] structure Art98Facts where
