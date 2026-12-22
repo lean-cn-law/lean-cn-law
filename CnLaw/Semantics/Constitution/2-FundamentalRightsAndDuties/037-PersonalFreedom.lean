@@ -114,16 +114,14 @@ formalized_article article37
             -- AI 层级原文：动词短语｜批准或者决定
             | VERB collect procuratorateRoutes
               | VERB "批准" condition_input =>
-                  model root_field procuratorateApproval : ObjectId :=
+                  model procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
-                      { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。"
-                        value := .term procuratorateApproval  }
+                      { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。" }
               | CCONJ "或者"
               | VERB "决定" .conj condition_input =>
-                  model root_field procuratorateDecision : ObjectId :=
+                  model procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
-                      { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。"
-                        value := .term procuratorateDecision  }
+                      { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。" }
               , { description := "检察院批准和检察院决定择一。", conditionGrouping := some .any }
           | CCONJ "或者",
             { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
@@ -133,10 +131,9 @@ formalized_article article37
                 model root_field courtOrganization : OrgType := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
             | VERB "决定" condition_input =>
-                model root_field courtDecision : ObjectId :=
+                model courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
-                    { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。"
-                      value := .term courtDecision  }
+                    { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。" }
           , { description := "「或者」连接人民检察院批准、人民检察院决定与人民法院决定三条择一授权路径。",
               conditionGrouping := some .any,
               formalization := fun node =>
@@ -153,10 +150,9 @@ formalized_article article37
               model root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
                 { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
           | VERB "执行" condition_input =>
-              model root_field publicSecurityExecution : ObjectId :=
+              model publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
-                  { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。"
-                    value := .term publicSecurityExecution  }
+                  { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
         , { description := "「非经」统摄授权路径，并与「并由公安机关执行」共同作为不受逮捕的例外前提。",
             scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")],
             conditionGrouping := some .unlessAll }
@@ -237,7 +233,7 @@ formalized_article article37
               model unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
                 { explanation := "与拘禁证据独立；缺证不判为合法。" }
           | VERB "拘禁" condition_input =>
-              model root_field detentionAction : ObjectId := ⟨"cn.constitution.art37.detention"⟩ =>
+              model detentionAction : ObjectId := ⟨"cn.constitution.art37.detention"⟩ =>
                 { explanation := "拘禁行为；是否非法另由证据核定。" }
         | CCONJ "和",
           { explanation := "连接两类独立禁止的行为。", value := .term prohibitDetentionAndSearch.detentionModality }
@@ -265,7 +261,7 @@ formalized_article article37
             -- AI 层级原文：动词短语｜剥夺
             | VERB
               | VERB "剥夺" condition_input =>
-                  model root_field deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
+                  model deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
                     { explanation := "剥夺公民的人身自由；其他方法与非法性另证。" }
               , { description := "「剥夺」是并列行为中的第一项，备选读法可只由此项承接「以其他方法」。",
                   syntaxRef := some `deprivationOnly }
@@ -274,7 +270,7 @@ formalized_article article37
             -- AI 层级原文：动词短语｜限制
             | VERB .conj
               | VERB "限制" condition_input =>
-                  model root_field restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
+                  model restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
                     { explanation := "限制公民的人身自由；所需方式随选定读法而定。" }
             , { description := "默认修饰对象是两个行为的并列组。", syntaxRef := some `deprivationOrRestriction }
           -- AI 层级原文：名词短语｜公民的人身自由
@@ -358,7 +354,7 @@ formalized_article article37
             model unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
               { explanation := "只限定身体搜查，不与拘禁的合法性混用。" }
         | VERB "搜查" condition_input =>
-            model root_field searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
+            model searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
               { explanation := "搜查公民身体；是否非法另由证据核定。" }
         -- AI 层级原文：名词短语｜公民的身体
         | NOUN

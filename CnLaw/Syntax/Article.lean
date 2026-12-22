@@ -3869,6 +3869,20 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       match conditionWordName? render with
       | some name => pure name
       | none => Macro.throwErrorAt marker "condition_input requires a word model on this token"
+    -- A named condition is already a sentence input. Promote only its own
+    -- lexical model, never a sibling or a model in its review expression.
+    let render ← match condition with
+      | none => pure render
+      | some key => do
+        let raw ← render.raw.rewriteBottomUpM fun node => do
+          let some word := wordModel? node | return node
+          let `(model $id:ident : $ty:term := $v:term
+                $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? => $body:term) := word |
+            return node
+          unless id.getId == key.getId do return node
+          return (markWordModel (← `(model root_field $id : $ty := $v
+            $[at_slot $anchor]? $[$exposure:articleFieldExposure]? => $body))).raw
+        pure (⟨raw⟩ : TSyntax `term)
     let render ← match exported with
       | some id =>
         let render ← if tag.getId == `PROPN || tag.getId == `NOUN then

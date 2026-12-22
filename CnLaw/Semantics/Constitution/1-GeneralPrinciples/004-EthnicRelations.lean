@@ -187,7 +187,7 @@ formalized_article article4
                 model root_field targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
             | NOUN "民族" condition_input =>
-                use_term ethnicEquality.communityTerm as root_field protectedCommunity =>
+                use_term ethnicEquality.communityTerm as protectedCommunity =>
                   { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
           | PART "的" =>
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
@@ -196,13 +196,13 @@ formalized_article article4
         -- AI 层级原文：名词短语｜歧视和压迫
         | NOUN collect targetedActions
           | NOUN "歧视" condition_input =>
-              model root_field discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
+              model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
           | CCONJ "和" =>
               model eitherConduct : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                 { explanation := "两类行为分别禁止，核对一项时无需另项也已发生。" }
           | NOUN "压迫" .conj condition_input =>
-              model root_field oppression : ObjectId := ⟨"cn.constitution.art4.oppression"⟩ =>
+              model oppression : ObjectId := ⟨"cn.constitution.art4.oppression"⟩ =>
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
       , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
           formalization := fun node =>
@@ -239,7 +239,7 @@ formalized_article article4
             -- AI 层级原文：动词短语｜破坏民族团结
             | VERB
               | VERB "破坏" condition_input =>
-                  model root_field undermining : ObjectId := ⟨"cn.constitution.art4.undermineEthnicUnity"⟩ =>
+                  model undermining : ObjectId := ⟨"cn.constitution.art4.undermineEthnicUnity"⟩ =>
                     { explanation := "破坏的宾语在此是民族团结，不因同字复用第一条的行为解释。" }
               -- AI 层级原文：名词短语｜民族团结
               | NOUN export_term ethnicUnityTerm
@@ -258,7 +258,7 @@ formalized_article article4
             -- AI 层级原文：动词短语｜制造民族分裂
             | VERB .conj
               | VERB "制造" condition_input =>
-                  model root_field causing : ObjectId := ⟨"cn.constitution.art4.causeEthnicDivision"⟩ =>
+                  model causing : ObjectId := ⟨"cn.constitution.art4.causeEthnicDivision"⟩ =>
                     { explanation := "另一分支的动作，不要求先发生前一分支。" }
               -- AI 层级原文：名词短语｜民族分裂
               | NOUN export_term ethnicDivisionTerm

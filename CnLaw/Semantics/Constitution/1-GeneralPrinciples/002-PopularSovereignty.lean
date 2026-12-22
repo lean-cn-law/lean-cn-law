@@ -181,10 +181,9 @@ formalized_article article2
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
           | NOUN "规定" condition_input =>
-              model root_field legalBasis : CnLaw.Objects.ObjectId :=
+              model legalBasis : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
                   { explanation := "「法律规定」是管理活动的法定依据要求；具体依据与程序须另查实际适用法律。"
-                    value := .term legalBasis
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
         , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
@@ -206,10 +205,9 @@ formalized_article article2
                   { explanation := "表示人民参与管理的途径，不替代法律依据。" }
             | CCONJ "和"
             | NOUN "形式" .conj condition_input =>
-                model root_field channels : CnLaw.Objects.ObjectId :=
+                model channels : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.channelsAndForms"⟩ =>
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
-                      value := .term channels
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
         , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
