@@ -84,7 +84,7 @@ formalized_article article79
                   { explanation := "沿用第三十四条选举权。" }
           | CCONJ "和",
             { explanation := "选举权与被选举权两项均需核定。", value := .term eligibility.rights }
-          | NOUN "被选举权" .conj =>
+          | NOUN "被选举权" =>
               use_term votingAndCandidacy.candidacyRightTerm =>
                 model candidate := votingAndCandidacy.candidacyRight =>
                   { explanation := "沿用第三十四条被选举权。" }

@@ -213,7 +213,7 @@ formalized_article article28
               model applyBoth : (List ObjectId → FactStatus → List (ObjectId × FactStatus)) :=
                 (fun actions status => actions.map fun act => (act, status)) =>
                   { explanation := "惩办和改造共享对象资格，各自列出，不证明实际执行。" }
-          | VERB "改造" .conj =>
+          | VERB "改造" =>
               model rehabilitate : ObjectId := ⟨"cn.constitution.art28.rehabilitate"⟩ =>
                   { explanation := "与惩办分开，不认定任何具体措施。" }
         -- AI 层级原文：名词短语｜犯罪分子

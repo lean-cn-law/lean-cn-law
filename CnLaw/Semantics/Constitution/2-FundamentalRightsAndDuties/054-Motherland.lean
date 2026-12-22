@@ -64,12 +64,12 @@ formalized_article article54
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
                   | PUNCT "、"
-                  | NOUN "荣誉" .conj =>
+                  | NOUN "荣誉" =>
                       model honor : ObjectId := ⟨"cn.constitution.art54.honor"⟩ =>
                         { explanation := "荣誉与安全、利益分别取证。" }
                   | CCONJ "和",
                     { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.maintainedAspects }
-                  | NOUN "利益" .conj =>
+                  | NOUN "利益" =>
                       model interest := protectOverseas.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。" }
             | PART "的",
@@ -118,12 +118,12 @@ formalized_article article54
                       model riskSecurity := safeguardHomeland.security =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
                   | PUNCT "、"
-                  | NOUN "荣誉" .conj =>
+                  | NOUN "荣誉" =>
                       model riskHonor := safeguardHomeland.honor =>
                         { explanation := "荣誉与安全、利益分别取证。" }
                   | CCONJ "和",
                     { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.endangeredAspects }
-                  | NOUN "利益" .conj =>
+                  | NOUN "利益" =>
                       model riskInterest := safeguardHomeland.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。" }
             | PART "的",

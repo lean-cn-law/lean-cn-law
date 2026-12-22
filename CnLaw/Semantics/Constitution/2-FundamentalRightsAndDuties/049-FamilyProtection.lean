@@ -29,16 +29,16 @@ formalized_article article49
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。" }
       | PUNCT "、"
-      | NOUN "家庭" .conj export_term familyTerm =>
+      | NOUN "家庭" export_term familyTerm =>
           model family : ObjectId := ⟨"cn.constitution.art49.family"⟩ =>
             { explanation := "保护家庭本身，区别于家庭生活领域的平等。" }
       | PUNCT "、"
-      | NOUN "母亲" .conj export_term motherTerm =>
+      | NOUN "母亲" export_term motherTerm =>
           model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
             { explanation := "母亲是单独列举的保护对象。" }
       | CCONJ "和",
         { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
-      | NOUN "儿童" .conj export_term childrenTerm =>
+      | NOUN "儿童" export_term childrenTerm =>
           model children := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。" }
     -- AI 层级原文：动词短语｜受国家的保护
@@ -264,12 +264,12 @@ formalized_article article49
               model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                 { explanation := "老人独立列举，不预设年龄界线。" }
           | PUNCT "、"
-          | NOUN "妇女" .conj =>
+          | NOUN "妇女" =>
               use_term equalLifeRights.womenTerm as women =>
                 { explanation := "沿用第四十八条妇女。" }
           | CCONJ "和",
             { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
-          | NOUN "儿童" .conj =>
+          | NOUN "儿童" =>
               use_term protectFamily.childrenTerm as children =>
                 { explanation := "与首款儿童同义。" }
       , { formalization := fun node =>

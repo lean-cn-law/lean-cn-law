@@ -173,7 +173,7 @@ formalized_article article48
                   { explanation := "权利与利益并列。" }
             | CCONJ "和",
               { explanation := "两类保护对象。", value := .term stateEqualityMeasures.objects }
-            | NOUN "利益" .conj =>
+            | NOUN "利益" =>
                 model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
@@ -261,7 +261,7 @@ formalized_article article48
                 { explanation := "培养与选拔分别是国家措施。" }
           | CCONJ "和",
             { explanation := "培养、选拔并列。", value := .term stateEqualityMeasures.actions }
-          | VERB "选拔" .conj =>
+          | VERB "选拔" =>
               model selection : ObjectId := ⟨"cn.constitution.art48.selection"⟩ =>
                 { explanation := "选拔不等于任何特定人自动任职。" }
         -- AI 层级原文：名词短语｜妇女干部

@@ -207,7 +207,7 @@ formalized_article article47
               { explanation := "给予鼓励，不自动认定某一奖项。" }
         | CCONJ "和",
           { explanation := "鼓励和帮助分项核对。", value := .term encourageCreativeWork.measures }
-        | NOUN "帮助" .conj =>
+        | NOUN "帮助" =>
             model assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
               { explanation := "给予帮助，不推定某一金额或拨付。" }
       , { formalization := fun node =>

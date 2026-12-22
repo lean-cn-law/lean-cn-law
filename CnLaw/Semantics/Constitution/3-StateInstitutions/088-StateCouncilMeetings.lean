@@ -136,7 +136,7 @@ formalized_article article88
               { explanation := "总理召集两类会议。" }
         | CCONJ "和",
           { explanation := "两种行动各自适用。", value := .term proceedings.actions }
-        | VERB "主持" .conj =>
+        | VERB "主持" =>
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。" }
       -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议

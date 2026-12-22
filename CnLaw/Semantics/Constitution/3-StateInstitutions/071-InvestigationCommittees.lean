@@ -167,12 +167,12 @@ formalized_article article71
                 { explanation := "复用第五条的国家机关类别。" }
         | PUNCT "、",
           { explanation := "并列国家机关和社会团体。", value := .term materials.suppliers }
-        | NOUN "社会团体" .conj =>
+        | NOUN "社会团体" =>
             use_term complianceDuty.socialAssociationsTerm as socialGroup =>
               { explanation := "复用第五条的社会团体类别。" }
         | CCONJ "和",
           { explanation := "接入公民这一并列类别。", value := .term materials.suppliers }
-        | NOUN "公民" .conj =>
+        | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizen := protectListedOwnership.citizen =>
                 { explanation := "第三类潜在材料提供者。" }

@@ -112,7 +112,7 @@ formalized_article article24
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。" }
           | CCONJ "和"
-          | VERB "执行" .conj =>
+          | VERB "执行" =>
               model implement : ObjectId := ⟨"cn.constitution.art24.implement"⟩ =>
                   { explanation := "执行不由制定自动推出。" }
         -- AI 层级原文：名词短语｜各种守则、公约

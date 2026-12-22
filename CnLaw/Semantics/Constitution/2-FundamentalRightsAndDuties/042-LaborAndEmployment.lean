@@ -431,7 +431,7 @@ formalized_article article42
             model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
               { explanation := "奖励所列主体之一。" }
         | CCONJ "和"
-        | NOUN "先进工作者" .conj =>
+        | NOUN "先进工作者" =>
             model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
               { explanation := "独立并列，不要求兼为劳动模范。" }
       , { formalization := fun node =>

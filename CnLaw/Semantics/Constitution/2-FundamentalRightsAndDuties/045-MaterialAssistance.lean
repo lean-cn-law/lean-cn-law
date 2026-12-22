@@ -355,12 +355,12 @@ formalized_article article45
               use_term laborRights.laborTerm as labor =>
                 { explanation := "帮助安排劳动，复用第四十二条。" }
           | PUNCT "、"
-          | NOUN "生活" .conj =>
+          | NOUN "生活" =>
               model life : ObjectId := ⟨"cn.constitution.art45.life"⟩ =>
                 { explanation := "帮助安排生活是另一项。" }
           | CCONJ "和",
             { explanation := "教育与劳动、生活并列。", value := .term disabilitySupport.arrange }
-          | NOUN "教育" .conj =>
+          | NOUN "教育" =>
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。" }
       , { formalization := fun node =>

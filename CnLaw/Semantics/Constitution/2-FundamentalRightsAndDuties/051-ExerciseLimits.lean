@@ -53,7 +53,7 @@ formalized_article article51
                     { explanation := "可单独行使自由，不要求同时行使两类。" }
               | CCONJ "和",
                 { explanation := "并列两类行使对象。", value := .term exerciseLimits.kinds }
-              | NOUN "权利" .conj export_term rightTerm =>
+              | NOUN "权利" export_term rightTerm =>
                   model entitlement := protectOverseas.right =>
                     { explanation := "权利本身与行使权利的行为有别。" }
           | PART "的",
@@ -137,7 +137,7 @@ formalized_article article51
                         { explanation := "他人的自由，独立于本次行使的对象。" }
                 | CCONJ "和",
                   { explanation := "两类对象各自核对合法性。", value := .term exerciseLimits.personalTargets }
-                | NOUN "权利" .conj =>
+                | NOUN "权利" =>
                     use_term exerciseLimits.rightTerm =>
                       model otherRight := exerciseLimits.entitlement =>
                         { explanation := "他人的权利亦受合法限定。" }

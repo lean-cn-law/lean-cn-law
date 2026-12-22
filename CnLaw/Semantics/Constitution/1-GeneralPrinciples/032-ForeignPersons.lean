@@ -69,7 +69,7 @@ formalized_article article32
                   model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
               | CCONJ "和"
-              | NOUN "利益" .conj =>
+              | NOUN "利益" =>
                   model protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",

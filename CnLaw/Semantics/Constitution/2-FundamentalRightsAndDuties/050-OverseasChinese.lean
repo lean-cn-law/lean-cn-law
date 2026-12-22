@@ -53,7 +53,7 @@ formalized_article article50
                     { explanation := "权利存否不由利益推定。" }
               | CCONJ "和",
                 { explanation := "并列两类保护对象。", value := .term protectOverseas.abroadObjects }
-              | NOUN "利益" .conj =>
+              | NOUN "利益" =>
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
@@ -82,7 +82,7 @@ formalized_article article50
                     { explanation := "归侨身份须单独取证。" }
               | CCONJ "和",
                 { explanation := "归侨与侨眷并列，不要求一人兼具两种身份。", value := .term protectOverseas.groups }
-              | NOUN "侨眷" .conj export_term relativeTerm =>
+              | NOUN "侨眷" export_term relativeTerm =>
                   model relative : ObjectId := ⟨"cn.constitution.art50.relative"⟩ =>
                     { explanation := "侨眷身份不能由归侨身份直接推出。" }
             | PART "的",
@@ -103,7 +103,7 @@ formalized_article article50
                     { explanation := "权利存否不由利益推定。" }
               | CCONJ "和",
                 { explanation := "并列两类保护对象。", value := .term protectOverseas.domesticObjects }
-              | NOUN "利益" .conj =>
+              | NOUN "利益" =>
                   model localInterest := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>

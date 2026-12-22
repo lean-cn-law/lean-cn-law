@@ -53,7 +53,7 @@ formalized_article article76
                 { explanation := "沿用第五条的宪法。" }
           | CCONJ "和",
             { explanation := "共同限定遵守动作。", value := .term publicDuty.provisions }
-          | NOUN "法律" .conj =>
+          | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "与宪法同受遵守义务支配。" }
       | PUNCT "，"
@@ -94,12 +94,12 @@ formalized_article article76
                     { explanation := "第一类活动。" }
               | PUNCT "、",
                 { explanation := "并列生产与工作。", value := .term publicDuty.activities }
-              | NOUN "工作" .conj =>
+              | NOUN "工作" =>
                   model work : ObjectId := ⟨"cn.constitution.art76.work"⟩ =>
                     { explanation := "第二类活动。" }
               | CCONJ "和",
                 { explanation := "接入社会活动。", value := .term publicDuty.activities }
-              | NOUN "社会活动" .conj =>
+              | NOUN "社会活动" =>
                   model socialActivity : ObjectId := ⟨"cn.constitution.art76.socialActivity"⟩ =>
                     { explanation := "第三类活动。" }
             | ADP "中",
@@ -184,7 +184,7 @@ formalized_article article76
                   { explanation := "指选出本代表的原单位，须查代表与单位的关系。" }
             | CCONJ "和",
               { explanation := "代表还应联系人民。", value := .term publicContact.contacts }
-            | NOUN "人民" .conj =>
+            | NOUN "人民" =>
                 model peopleContact : ObjectId := ⟨"cn.constitution.art76.peopleContact"⟩ =>
                   { explanation := "另一类联系对象。" }
         | VERB "保持" =>
@@ -210,7 +210,7 @@ formalized_article article76
                 { explanation := "听取人民的意见和要求。" }
           | CCONJ "和",
             { explanation := "听取与反映分别成立。", value := .term publicContact.responseActions }
-          | VERB "反映" .conj =>
+          | VERB "反映" =>
               model reflect : ObjectId := ⟨"cn.constitution.art76.reflect"⟩ =>
                 { explanation := "反映人民的意见和要求。" }
         -- AI 层级原文：名词短语｜人民的意见和要求
@@ -229,7 +229,7 @@ formalized_article article76
                   { explanation := "听取和反映的第一类内容。" }
             | CCONJ "和",
               { explanation := "连接意见与要求。", value := .term publicContact.feedback }
-            | NOUN "要求" .conj =>
+            | NOUN "要求" =>
                 model requests : ObjectId := ⟨"cn.constitution.art76.requests"⟩ =>
                   { explanation := "听取和反映的第二类内容。" }
       | PUNCT "，"

@@ -56,7 +56,7 @@ formalized_article article46
                 { explanation := "确认公民有受教育的权利。" }
           | CCONJ "和",
             { explanation := "权利与义务并存，分别核对。", value := .term educationOfCitizens.modalities }
-          | NOUN "义务" .conj =>
+          | NOUN "义务" =>
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
       , { formalization := fun node =>

@@ -158,13 +158,15 @@ formalized_article reusedCollection retained_from .enacted2020 where
     | NOUN collect members
       | NOUN "A" =>
           use_term choices.firstTerm as localA => { explanation := "Reused here." }
-      | CCONJ "+"
+      | CCONJ "+",
+          { explanation := "Together.", value := .term repeated.members }
       | NOUN "B" =>
           model localB : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
 
 example : repeated.localA = choices.a := rfl
 #guard repeated.members == [choices.a, choices.b]
 #guard repeated.components.any (fun w => w.text == "A" && w.explanation == "Reused here.")
+#guard repeated.components.any (fun w => w.text == "+" && w.explanation == "Together.")
 #guard repeated.members != [choices.b, choices.a]
 
 open Lean in

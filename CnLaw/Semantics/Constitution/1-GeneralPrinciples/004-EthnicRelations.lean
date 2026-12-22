@@ -650,7 +650,7 @@ formalized_article article4
               | CCONJ "和" =>
                   model languageCoordination : Clause.Linking := .unorderedAddition =>
                     { explanation := "列举范围包括使用和发展，不要求同时实施。" }
-              | VERB "发展" .conj =>
+              | VERB "发展" =>
                   model root_field developLanguage : ObjectId := ⟨"cn.constitution.art4.developLanguageScript"⟩ =>
                     { explanation := "与使用共用本民族自己的语言文字作为对象；不要求两个行为同一时间发生。" }
             -- AI 层级原文：名词短语｜自己的语言文字
@@ -704,7 +704,7 @@ formalized_article article4
               | CCONJ "或者" =>
                   model customsCoordination : Clause.Linking := .disjunction =>
                     { explanation := "可选择保持或改革，不排除两种方式并用。" }
-              | VERB "改革" .conj =>
+              | VERB "改革" =>
                   model root_field reformCustoms : ObjectId := ⟨"cn.constitution.art4.reformCustoms"⟩ =>
                     { explanation := "改革同样受本款保障，不据「或者」推定互斥或须选定单一方式。" }
             -- AI 层级原文：名词短语｜自己的风俗习惯

@@ -81,7 +81,7 @@ formalized_article article90
                 { explanation := "首长召集对应部门会议。" }
           | CCONJ "和",
             { explanation := "召集、主持都有相同的部门范围。", value := .term departments.meetingActions }
-          | VERB "主持" .conj =>
+          | VERB "主持" =>
               model chair : ObjectId := ⟨"cn.constitution.art90.chair"⟩ =>
                 { explanation := "首长主持对应部门会议。" }
         -- AI 层级原文：名词短语｜部务会议或者
@@ -221,12 +221,12 @@ formalized_article article90
               { explanation := "部委发布的命令。" }
         | PUNCT "、",
           { explanation := "列举三种发文类型。", value := .term publication.instruments }
-        | NOUN "指示" .conj =>
+        | NOUN "指示" =>
             model instruction : ObjectId := ⟨"cn.constitution.art90.instruction"⟩ =>
               { explanation := "部委发布的指示。" }
         | CCONJ "和",
           { explanation := "最后一项同属可发布的文种。", value := .term publication.instruments }
-        | NOUN "规章" .conj =>
+        | NOUN "规章" =>
             model departmentalRule : ObjectId := ⟨"cn.constitution.art90.rule"⟩ =>
               { explanation := "部委发布的规章。" }
       , { formalization := fun node =>

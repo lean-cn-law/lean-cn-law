@@ -198,12 +198,12 @@ formalized_article article70
                 { explanation := "三个动作之一，共用议案对象。" }
           | PUNCT "、",
             { explanation := "分隔研究与审议。", value := .term billWork.operations }
-          | VERB "审议" .conj =>
+          | VERB "审议" =>
               model consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
           | CCONJ "和",
             { explanation := "连结拟订与其前的并列动作。", value := .term billWork.operations }
-          | VERB "拟订" .conj =>
+          | VERB "拟订" =>
               model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
         -- AI 层级原文：名词短语｜有关议案

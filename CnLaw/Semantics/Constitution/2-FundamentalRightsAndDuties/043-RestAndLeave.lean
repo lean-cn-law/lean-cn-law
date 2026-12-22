@@ -88,7 +88,7 @@ formalized_article article43
                     { explanation := "设施供休息使用，复用第一款概念。" }
               | CCONJ "和",
                 { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
-              | VERB "休养" .conj =>
+              | VERB "休养" =>
                   model recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
                     { explanation := "与休息并列的设施用途，不据此确定医疗待遇。" }
             | PART "的",

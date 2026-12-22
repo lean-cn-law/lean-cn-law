@@ -3442,7 +3442,8 @@ private def simpleCoordination (children : Array (TSyntax `articleIndentedLine))
         pos == (if index + 2 == children.size then `CCONJ else `PUNCT) &&
           !containsVersionedNode child.raw &&
           (unmarked.isNone || ((child.raw.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
-            child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf) && child.raw[3].getArgs.isEmpty))
+            child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
+            child.raw.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf) && child.raw[3].getArgs.isEmpty))
 
 private def flatCollection (line : Syntax) : Bool := Id.run do
   unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false

@@ -200,7 +200,7 @@ formalized_article article59
               { explanation := "法定名额事项，区别于个别群体名额是否适当。" }
         | CCONJ "和",
           { explanation := "两项都由法律规定。", value := .term reservation.matters }
-        | NOUN "代表产生办法" .conj =>
+        | NOUN "代表产生办法" =>
             model method : ObjectId := ⟨"cn.election.selectionMethod"⟩ =>
               { explanation := "代表产生办法单独核对法律规定。" }
     -- AI 层级原文：动词短语｜由法律规定

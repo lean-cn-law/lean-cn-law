@@ -29,7 +29,7 @@ formalized_article article26
               model protect : ObjectId := ⟨"cn.constitution.art26.protect"⟩ =>
                 { explanation := "保护两类环境。" }
           | CCONJ "和"
-          | VERB "改善" .conj =>
+          | VERB "改善" =>
               model improve : ObjectId := ⟨"cn.constitution.art26.improve"⟩ =>
                 { explanation := "改善两类环境，不必与保护同时为一个行动。" }
         -- AI 层级原文：名词短语｜生活环境和生态环境
@@ -141,7 +141,7 @@ formalized_article article26
               model organizePlanting : ObjectId := ⟨"cn.constitution.art26.organizePlanting"⟩ =>
                 { explanation := "组织植树造林，与鼓励分开。" }
           | CCONJ "和"
-          | VERB "鼓励" .conj =>
+          | VERB "鼓励" =>
               model encouragePlanting : ObjectId := ⟨"cn.constitution.art26.encouragePlanting"⟩ =>
                 { explanation := "鼓励不等于授予个案补贴。" }
         -- AI 层级原文：动词短语｜植树造林

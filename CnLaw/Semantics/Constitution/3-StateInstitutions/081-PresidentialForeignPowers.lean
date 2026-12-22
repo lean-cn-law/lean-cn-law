@@ -127,7 +127,7 @@ formalized_article article81
                 { explanation := "派遣驻外全权代表。" }
           | CCONJ "和",
             { explanation := "连接派遣和召回，二者共用对象。", value := .term (⟨"cn.constitution.art81.dispatch"⟩ : ObjectId) }
-          | VERB "召回" .conj =>
+          | VERB "召回" =>
               model recallAgent : ObjectId := ⟨"cn.constitution.art81.recallAgent"⟩ =>
                 { explanation := "召回驻外全权代表。" }
         -- AI 层级原文：名词短语｜驻外全权代表
@@ -151,7 +151,7 @@ formalized_article article81
                 { explanation := "批准外国条约与重要协定。" }
           | CCONJ "和",
             { explanation := "连接批准与废除。", value := .term (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) }
-          | VERB "废除" .conj =>
+          | VERB "废除" =>
               model abrogate : ObjectId := ⟨"cn.constitution.art81.abrogate"⟩ =>
                 { explanation := "废除外国条约与重要协定。" }
         -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定

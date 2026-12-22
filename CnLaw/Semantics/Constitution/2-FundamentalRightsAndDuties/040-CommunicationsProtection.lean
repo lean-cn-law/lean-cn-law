@@ -200,7 +200,7 @@ formalized_article article40
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
         | CCONJ "或者"
-        | NOUN "个人" .conj =>
+        | NOUN "个人" =>
             model individual : ObjectId := ⟨"cn.constitution.art40.individual"⟩ =>
               { explanation := "一般禁止同样适用于个人。" }
     -- AI 层级原文：动词短语｜不得以任何理由侵犯公民的通信自由和通信秘密

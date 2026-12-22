@@ -282,7 +282,7 @@ formalized_article article27
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
                     { explanation := "倾听的对象之一。" }
               | CCONJ "和"
-              | NOUN "建议" .conj =>
+              | NOUN "建议" =>
                   model suggestions : ObjectId := ⟨"cn.constitution.art27.suggestions"⟩ =>
                     { explanation := "倾听的另一对象，不从中推定采纳义务。" }
         | PUNCT "，"
