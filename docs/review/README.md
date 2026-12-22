@@ -109,7 +109,7 @@ python scripts/review_points.py scripts/tests/fixtures/review_points/points.json
 
 - **自动分流状态**：已在台账中确认、有正式处置、登记了独立法学复核或已获维护者采纳的条目，会自动归入 **「社区已复核」**；已有公开认领的待核项单列在 **「有人认领」**，不再进入默认自动出题队列。再次访问时，新发现、需要重审（`reopened`）及高优先级条目会排在前面；在线访问期间若检测到站点清单更新，页面顶部会提示刷新。
 - **证明范围勘误**：原筛查或索引概括超过定理范围时，在 [proof-scope.jsonl](proof-scope.jsonl) 用候选编号和原定理全名定位，写明同文件内支持更正的定理（`proof`）、复核问题与准确摘要。在专题 PR 中运行 `python scripts/review_ledger.py` 与 `python scripts/verify_all.py --base "<base-ref>"` 核验（勿在专题 PR 中提交全局热点 `results/unified_defects_ledger.json` 或 `site/assets/defects_ledger.json`，合并后由 `sync-status.yml` 自动重算并同步站点展示；本地预览可另行试跑 `build_defect_ledger.py` 与 `build_site.py` 后丢弃热点改动）。原扫描材料与公开复核状态保留，另按下列流程处理法律意见。
-- **全国语义体检事件**：认领、意见、异议、模型修订与复核处置统一按 [维护手册](../maintainer-playbook.md) 登记在 `results/national_300_semantic_audit/review_events.jsonl`。
+- **全国语义体检事件**：认领、意见、异议、模型修订与复核处置统一按 [维护手册](../maintainer-playbook.md) 登记在 `results/national_300_semantic_audit/review_events.jsonl`。登记处置时请注明复核人、理由和来源评论。离线校验只核对字段与链接格式，署名和处置依据由维护者对照原评论核实。
 - **对照样本与专题复核事件**：可在 `docs/review/links/` 下新增按日期命名的 JSONL 分片（按文件名和行号顺序追加，使用完整记录 ID 及仓库内公开相对路径），支持以下事件类型：
   - `work`（专题工作）、`opinion`（社区意见）、`self`（作者自查）；
   - `independent`（独立法学复核者的公开判断）、`adopted`（维护者在独立复核后明确采纳）、`reopened`（出现新证据需要重审）——这三类必须写明 `reviewer`、`reason`（含法源、版本、条件与理由）及 `edition`（语料镜像完整提交号），合入前由维护者核实身份、独立性、依据与范围；语料换版后需重新确认，不得静默沿用。
@@ -126,7 +126,8 @@ python scripts/review_points.py scripts/tests/fixtures/review_points/points.json
 
 ### 数据归并与确定性核对规则
 
-- **共用去重引擎**：页面构建时直接调用 `build_defect_ledger.build_ledger` 合并多通道重复项，保留原始材料与历史编号；含数值算例的条目归入「计算结果合理吗？」，其余按主要来源分入对应问题栏，并补充台账外的规范配对与行政法规静态检查。
+- **共用去重引擎**：页面构建时直接调用 `build_defect_ledger.build_ledger` 合并多通道重复项，保留原始材料与历史编号；含数值算例的条目归入「计算结果合理吗？」，其余按主要来源分入对应问题栏。
+- **台账外的题源**包括规范配对、行政法规静态检查和经核准的读法复核题。[宪法第九十六条第二款登记卡](standing-committee-scope.json)通过 `norm_verify` 渠道进入「原文支持结论吗？」栏，核对模型对层级范围的理解。这道题不计入统一台账总数。
 - **语义与配对回溯**：
   - 语义线索取自九份部门分册（宪法与宪法相关法共用同一部门入口），按原始 ID 关联 `proof_index_part_a.json` / `proof_index_part_b.json` 及数值发现；证明链接仅指向对应 Lean 模型中的定理。
   - 规范配对采用原始对象规范化 SHA-256 编号（实现见 [`scripts/build_review.py`](../../scripts/build_review.py)），按法律、条款、主体、规范类型、行为和引文离线查回生成文件中的条件与例外，并采用骨架实际记录的语料镜像路径（原文未写明条件时绝不推定无限制）。
@@ -143,7 +144,9 @@ python scripts/review_impact.py snapshot --lean -o ../after.json
 python scripts/review_impact.py diff ../before.json ../after.json
 ```
 
-快照只收录统一账本题目的公开材料，含已认领与已复核项。工具记录 Git HEAD，工作区有修改时加上 `+local`。需要复现确切提交时请用干净检出。摘要校验用于发现文件损坏，不能证明来源或署名。
+快照收录带有 `evidence` 的公开材料，包括统一账本题目（按 `primary_id` 对应题号）和通过校验的已核准登记卡。已认领与已复核的题目也在其中。工具记录 Git HEAD，工作区有修改时加上 `+local`。需要复现确切提交时请用干净检出。摘要校验用于发现文件损坏，不能证明来源或署名。
+
+以读法题 `361dfe5b9568` 为例，法源、模型或核验依据与登记卡摘要失配时，系统会停发整道题。与上次含该题的快照比较，`material` 显示 `removed`，恢复后与停发期间的快照比较则显示 `added`。这两个标记只说明题目在两版快照中的有无，不能据此推断人工撤回或台账增删。
 
 - 只查材料变化可省略 `--lean`。启用时，工具先构建 `CnLaw`，从定理命题追踪项目内定义与类型。编译失败或依赖图缺项时会终止。`uncompiled_sides` 列出未启用编译核验的版本（`before` 或 `after`）。只有两侧都启用时，`compared_declarations` 才为真。
 - 先按题号和版本查看覆盖范围。`unlinked` 列出没有关联任何根定理的题目，含未启用编译核验的版本。`unresolved` 仅列出已启用核验、已有定理名却未能解析的依据。覆盖缺口本身不会让题目进入 `affected`。
@@ -151,6 +154,12 @@ python scripts/review_impact.py diff ../before.json ../after.json
 - 结果供安排复验。工具不比较证明策略或外部库实现，不判定数学等价、法源适用性或法律结论。未关联的依据和未解析的声明仍需另查。报告不会自动改动浏览器进度、公开事件或确认统计。
 
 维护提取器时，可用 `lake build CnLawNormVerify.ReviewDeclarations` 单独构建 `CnLawNormVerify/ReviewDeclarations.lean`。运行 `python scripts/tests/review_declarations_e2e.py` 可检查同名定理的前提变化和依赖定义变化。
+
+### 更新读法复核题的登记卡
+
+1. **重新核准依据。** 对照 2018 年宪法原文、版别和条款位置，复核 `standingCommitteeScope` 的读法、模型、见证和登记的回归调用。核对生成模块实际导入的快照及生效的 `#guard`。未核准时保持停发。
+2. **重算摘要。** 按 [`scope_question`](../../scripts/build_review.py) 的顺序核对绑定、版别正文和全国库快照的 SHA-256。快照按 N、S 顺序读取，每层先取 `Constitution/S001.lean`，再按文件名排序读取其 `Part*.lean`。结构化数据使用 `canonical`，模型与见证按 `matches` 的起止标记截取并去除首尾空白，见证源文件和生成模块中的片段须一致。
+3. **同步登记卡并复验。** 同步更新已核准的固定摘要和登记卡的 `binding`、`sourceDigest`、`modelDigest`、`reviewDigest`。题号取自声明全名。核对 `scripts/tests/` 下引用该题号的 `test_norm_review_question.py`、`test_review_evidence.py` 和 `test_review_pages.py`，运行这三组回归并比较更新前后的快照。不要仅替换摘要来恢复出题。
 
 ### 跨版本核对模型绑定
 
@@ -204,6 +213,25 @@ python scripts/review_desk.py --artifact ../artifact "$BEFORE" "$AFTER" "../work
 打开 `../desk/pilot.html` 或 `../desk/en/pilot.html`。程序用当前公开题库和两端快照复算清单，逐题核对完整原包和顺序。缺包、混入邻题、重复、陈旧或无可用题时停止，不能据此判定没有影响。页面展示变化字段、新增证明或依赖路径。覆盖提醒与排除项请结合原清单查看。内容核对不认证快照来源。
 
 换包或反向比较时重新生成页面。同一语料版的旧记录可在「导入记录」查看。材料标识和整份清单摘要都相同才可续写，其他记录仅供回查；换语料版时请保留原页与原文件。重新核对前不会沿用浏览器的完成标记。需离开时用「导出我的记录」保存草稿。
+
+#### 从增量工作台导入个人复核记录
+
+收到「导出我的记录」保存的 JSON 文件后，先核实意见已公开，并检查理由中没有隐私信息。把文件另存为 `../legal-review.json`，将 `REVIEWER` 设为复核者署名，`SOURCE` 设为公开意见的仓库相对路径。按生成工作台时的方式选用下面一条命令，预览社区意见的 JSONL 记录。
+
+```sh
+# 本地快照与原题包
+python scripts/review_ledger.py --ingest-notes ../legal-review.json --kind opinion \
+  --reviewer "$REVIEWER" --source "$SOURCE" --follow-up ../before.json ../after.json ../follow-up
+
+# 自动交接的完整公开产物、可信事件的前后完整 SHA 与原收件包
+python scripts/review_ledger.py --ingest-notes ../legal-review.json --kind opinion \
+  --reviewer "$REVIEWER" --source "$SOURCE" --artifact ../artifact \
+  --follow-up "$BEFORE" "$AFTER" "../work/$BEFORE-$AFTER/bundle"
+```
+
+命令会重新核对清单和题包，只接收本批次内与当前材料一致的记录。已完成的判断除「材料不足」外须填写公开依据。若还需核对证明版本，追加 `--proof-evidence` 和对应的证明证据文件路径。默认仅输出预览，核对后可用 `--out` 指定登记文件。独立法学复核仍须按上文要求核实身份和依据。
+
+#### 回收整批待核结果
 
 整批保存后可「导出整批待核结果」。每条需写理由，除「材料不足」外还要逐行填写公开依据。下载的 `results.jsonl` 只含原交换协议五个字段。以下命令按原包回收为**未完成的备料**，不会产生正式意见。它不校验路径版本，请保留配对的清单与快照，不要将同键结果跨批复用。导出前按以下工具名和最长判断标签保守预留单题及整批容量。更长的工具名可能需要进一步缩短输入。不要在依据中写入私人信息。
 

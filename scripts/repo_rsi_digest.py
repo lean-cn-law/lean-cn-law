@@ -20,6 +20,13 @@ Two primary modes:
    Parses YAML Issue Forms and paginated PR changed-file lists to non-destructively
    apply missing `dept:*`, `track:*`, `needs-owner-decision`, and `needs-legal-review`
    labels without ever overwriting manual maintainer edits.
+
+3. PR Governance (`--governance-event` / `--governance-item` / `--merge-gate-backfill`):
+   Used by `.github/workflows/pr-governance.yml` with built-in GITHUB_TOKEN.
+   Applies the same path-based labels on PR events, keeps the `merge-gate` commit
+   status in sync with blocking labels (`needs-legal-review`, `needs-owner-decision`,
+   `do-not-merge`) and maintains one idempotent warning comment about other open
+   PRs covering the same statute or overlapping files.
 """
 
 from __future__ import annotations
@@ -28,13 +35,18 @@ import argparse
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+import errno
 from functools import cache
+from http.client import BadStatusLine, HTTPException, IncompleteRead
 import json
 import os
 from pathlib import Path
 import re
+import socket
+import ssl
 import subprocess
 import sys
+import time
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -67,6 +79,48 @@ TRACK_LABELS: tuple[str, ...] = (TRACK_LEAN, TRACK_LEGAL, TRACK_CROSS)
 LABEL_OWNER_DECISION = "needs-owner-decision"
 LABEL_LEGAL_REVIEW = "needs-legal-review"
 LABEL_GOOD_FIRST_REVIEW = "good-first-review"
+LABEL_DO_NOT_MERGE = "do-not-merge"
+BLOCKING_LABELS: tuple[str, ...] = (
+    LABEL_LEGAL_REVIEW,
+    LABEL_OWNER_DECISION,
+    LABEL_DO_NOT_MERGE,
+)
+MERGE_GATE_CONTEXT = "merge-gate"
+DUPLICATE_COMMENT_MARKER = "<!-- pr-governance:duplicates -->"
+MAX_DUPLICATE_SWEEP_PAGES = 20
+GOVERNANCE_GATE_ONLY_ACTIONS: frozenset[str] = frozenset({"labeled", "unlabeled"})
+
+# Automation accounts excluded from human review, author and WIP statistics.
+# GraphQL can report bot logins without the REST `[bot]` suffix.
+IGNORED_BOT_LOGINS: frozenset[str] = frozenset(
+    {
+        "copilot-pull-request-reviewer",
+        "copilot-pull-request-reviewer[bot]",
+        "github-actions",
+        "github-actions[bot]",
+    }
+)
+
+
+def _is_ignored_bot_login(login: Any) -> bool:
+    return isinstance(login, str) and login.strip().casefold() in IGNORED_BOT_LOGINS
+
+
+def _normalize_author_login(item: dict[str, Any]) -> tuple[str, str]:
+    """Return ``(casefold_key, display_candidate)`` for an issue/PR author."""
+    raw_author = item.get("author") or (item.get("user") or {}).get("login")
+    author = raw_author.strip() if isinstance(raw_author, str) and raw_author.strip() else "unknown"
+    key = author.casefold()
+    if key == "unknown":
+        return "unknown", "unknown"
+    return key, author
+
+
+def _record_author_display(display_map: dict[str, str], key: str, candidate: str) -> None:
+    """Keep a deterministic display spelling independent of snapshot item order."""
+    prev = display_map.get(key)
+    if prev is None or candidate < prev:
+        display_map[key] = candidate
 
 # Actionable PR backlog triage thresholds and transition-window manifests
 REREVIEW_WAIT_HOURS = 12
@@ -75,6 +129,7 @@ TRANSITION_EXPIRY_WARNING_DAYS = 7
 TRANSITION_WINDOW_FILES: tuple[tuple[str, str], ...] = (
     ("semantics_conformance_transition", "scripts/verification/semantics_conformance_transition.json"),
     ("normverify_transition", "scripts/verification/normverify_transition.json"),
+    ("complete_text_transition", "scripts/verification/complete_text_transition.json"),
 )
 
 # Constitutional / governance paths that require owner attention
@@ -95,7 +150,16 @@ CONSTITUTIONAL_PATHS: frozenset[str] = frozenset(
 # `needs-owner-decision` while remaining auditable for non-author convergence.
 HIGH_IMPACT_INFRA_EXACT: frozenset[str] = frozenset(
     {
+        "ARCHITECTURE.md",
+        "CnLawNormVerify.lean",
         "scripts/sync_registry.py",
+        "scripts/audit_high_impact_merges.py",
+        "scripts/generation/build_norm_verify.py",
+        "scripts/build_norm_verify.py",
+        "scripts/norm_verify_registrations.py",
+        "scripts/onboard_national_source.py",
+        "scripts/build_defect_ledger.py",
+        "scripts/defect_findings.py",
     }
 )
 HIGH_IMPACT_INFRA_PREFIXES: tuple[str, ...] = (
@@ -104,6 +168,7 @@ HIGH_IMPACT_INFRA_PREFIXES: tuple[str, ...] = (
     "scripts/check_",
     "scripts/verification/",
     "CnLaw/Kernel/",
+    "CnLawNormVerify/",
     ".agents/skills/",
 )
 
@@ -121,6 +186,12 @@ KNOWN_HOTSPOT_FILES: frozenset[str] = frozenset(
     {
         "CnLaw.lean",
         "CnLaw/AxiomAudit.lean",
+        "CnLaw/Generated/NormVerify.lean",
+        "reports/norm_verify_article_conclusions.json",
+        "scripts/norm_verify_registrations.json",
+        "results/faults.json",
+        "results/national_300_semantic_audit/proof_index_part_a.json",
+        "results/national_300_semantic_audit/proof_index_part_b.json",
         "results/unified_defects_ledger.json",
         "docs/legal-mapping.md",
         "docs/en/legal-mapping.md",
@@ -172,6 +243,14 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/en/topics/constitutional/", "dept:constitutional"),
     ("reports/national_300_semantic_audit/01_", "dept:constitutional"),
     ("reports/national_300_semantic_audit/02_", "dept:constitutional"),
+    ("scripts/norm_verify_registrations/cn_01_", "dept:constitutional"),
+    ("scripts/norm_verify_registrations/cn_02_", "dept:constitutional"),
+    ("corpus/national/cn_01_", "dept:constitutional"),
+    ("corpus/national/cn_02_", "dept:constitutional"),
+    ("data/defect_findings/cn_01_", "dept:constitutional"),
+    ("data/defect_findings/cn_02_", "dept:constitutional"),
+    ("data/semantic_coverage/cn_01_", "dept:constitutional"),
+    ("data/semantic_coverage/cn_02_", "dept:constitutional"),
     ("CnLaw/Semantics/CivilCommercial/", "dept:civil-commercial"),
     ("CnLaw/Generated/CivilCommercial/", "dept:civil-commercial"),
     ("docs/mapping/civil-commercial/", "dept:civil-commercial"),
@@ -179,6 +258,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/civil-commercial/", "dept:civil-commercial"),
     ("docs/en/topics/civil-commercial/", "dept:civil-commercial"),
     ("reports/national_300_semantic_audit/03_", "dept:civil-commercial"),
+    ("scripts/norm_verify_registrations/cn_03_", "dept:civil-commercial"),
+    ("corpus/national/cn_03_", "dept:civil-commercial"),
+    ("data/defect_findings/cn_03_", "dept:civil-commercial"),
+    ("data/semantic_coverage/cn_03_", "dept:civil-commercial"),
     ("CnLaw/Semantics/Administrative/", "dept:administrative"),
     ("CnLaw/Generated/Administrative/", "dept:administrative"),
     ("docs/mapping/administrative/", "dept:administrative"),
@@ -186,6 +269,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/administrative/", "dept:administrative"),
     ("docs/en/topics/administrative/", "dept:administrative"),
     ("reports/national_300_semantic_audit/04_", "dept:administrative"),
+    ("scripts/norm_verify_registrations/cn_04_", "dept:administrative"),
+    ("corpus/national/cn_04_", "dept:administrative"),
+    ("data/defect_findings/cn_04_", "dept:administrative"),
+    ("data/semantic_coverage/cn_04_", "dept:administrative"),
     ("CnLaw/Semantics/Economic/", "dept:economic"),
     ("CnLaw/Generated/Economic/", "dept:economic"),
     ("docs/mapping/economic/", "dept:economic"),
@@ -193,6 +280,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/economic/", "dept:economic"),
     ("docs/en/topics/economic/", "dept:economic"),
     ("reports/national_300_semantic_audit/05_", "dept:economic"),
+    ("scripts/norm_verify_registrations/cn_05_", "dept:economic"),
+    ("corpus/national/cn_05_", "dept:economic"),
+    ("data/defect_findings/cn_05_", "dept:economic"),
+    ("data/semantic_coverage/cn_05_", "dept:economic"),
     ("CnLaw/Semantics/Social/", "dept:social"),
     ("CnLaw/Generated/Social/", "dept:social"),
     ("docs/mapping/social/", "dept:social"),
@@ -200,6 +291,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/social/", "dept:social"),
     ("docs/en/topics/social/", "dept:social"),
     ("reports/national_300_semantic_audit/06_", "dept:social"),
+    ("scripts/norm_verify_registrations/cn_06_", "dept:social"),
+    ("corpus/national/cn_06_", "dept:social"),
+    ("data/defect_findings/cn_06_", "dept:social"),
+    ("data/semantic_coverage/cn_06_", "dept:social"),
     ("CnLaw/Semantics/Ecology/", "dept:ecological"),
     ("CnLaw/Semantics/Ecological/", "dept:ecological"),
     ("CnLaw/Generated/Ecology/", "dept:ecological"),
@@ -210,6 +305,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/ecology/", "dept:ecological"),
     ("docs/en/topics/ecology/", "dept:ecological"),
     ("reports/national_300_semantic_audit/07_", "dept:ecological"),
+    ("scripts/norm_verify_registrations/cn_07_", "dept:ecological"),
+    ("corpus/national/cn_07_", "dept:ecological"),
+    ("data/defect_findings/cn_07_", "dept:ecological"),
+    ("data/semantic_coverage/cn_07_", "dept:ecological"),
     ("CnLaw/Semantics/Criminal/", "dept:criminal"),
     ("CnLaw/Generated/Criminal/", "dept:criminal"),
     ("docs/mapping/criminal/", "dept:criminal"),
@@ -217,6 +316,10 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/criminal/", "dept:criminal"),
     ("docs/en/topics/criminal/", "dept:criminal"),
     ("reports/national_300_semantic_audit/08_", "dept:criminal"),
+    ("scripts/norm_verify_registrations/cn_08_", "dept:criminal"),
+    ("corpus/national/cn_08_", "dept:criminal"),
+    ("data/defect_findings/cn_08_", "dept:criminal"),
+    ("data/semantic_coverage/cn_08_", "dept:criminal"),
     ("CnLaw/Semantics/Procedural/", "dept:procedural"),
     ("CnLaw/Generated/Procedural/", "dept:procedural"),
     ("docs/mapping/procedural/", "dept:procedural"),
@@ -224,12 +327,17 @@ PATH_DEPT_RULES: tuple[tuple[str, str], ...] = (
     ("docs/topics/procedural/", "dept:procedural"),
     ("docs/en/topics/procedural/", "dept:procedural"),
     ("reports/national_300_semantic_audit/09_", "dept:procedural"),
+    ("scripts/norm_verify_registrations/cn_09_", "dept:procedural"),
+    ("corpus/national/cn_09_", "dept:procedural"),
+    ("data/defect_findings/cn_09_", "dept:procedural"),
+    ("data/semantic_coverage/cn_09_", "dept:procedural"),
 )
 
 # High-signal doctrinal paths requiring substantive legal review (#1463 precision guard:
 # explicitly excludes docs/findings-for-public.md which ~90% of routine PRs touch).
 HIGH_SIGNAL_LEGAL_PREFIXES: tuple[str, ...] = (
     "CnLaw/Findings/",
+    "data/defect_findings/",
     "results/by-family/",
     "reports/national_300_semantic_audit/",
     "reports/expert_review_packets/",
@@ -499,6 +607,7 @@ def classify_pr(
             (f.startswith("CnLaw/Semantics/") and not f.startswith("CnLaw/Semantics/Shared/"))
             or f.startswith("CnLaw/Findings/")
             or f.startswith("CnLawNational/")
+            or f.startswith("data/defect_findings/")
             or f.startswith("data/semantic_coverage/")
             or f.startswith("corpus/")
             for f in norm_files
@@ -599,6 +708,32 @@ def _extract_label_names(item: dict[str, Any]) -> list[str]:
     return out
 
 
+def _governance_label_names(item: Any, *, context: str = "PR") -> list[str]:
+    """Validate label data for merge-gate decisions instead of defaulting to empty.
+
+    ``_extract_label_names`` is lenient for digest statistics. Governance must
+    tell "confirmed no labels" (an explicit empty list) apart from missing or
+    malformed label data, which can never justify a ``merge-gate`` success.
+    """
+    if not isinstance(item, dict):
+        raise RuntimeError(f"{context}: metadata is not an object")
+    labels = item.get("labels")
+    if not isinstance(labels, list):
+        raise RuntimeError(f"{context}: missing or invalid labels list")
+    names: list[str] = []
+    for entry in labels:
+        if isinstance(entry, str):
+            name = entry
+        elif isinstance(entry, dict):
+            name = entry.get("name")
+        else:
+            name = None
+        if not isinstance(name, str) or not name.strip():
+            raise RuntimeError(f"{context}: invalid label entry {entry!r}")
+        names.append(name)
+    return names
+
+
 def _parse_iso_dt(value: str | None) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
@@ -674,6 +809,9 @@ class RSIMetrics:
     stale_conflicting_prs: list[int] = field(default_factory=list)
     expiring_transition_prs: list[dict[str, Any]] = field(default_factory=list)
     ready_prs_by_author: list[tuple[str, int]] = field(default_factory=list)
+    wip_prs_by_author: list[tuple[str, int, int]] = field(default_factory=list)
+    automation_prs_excluded: int = 0
+    fair_queue: list[dict[str, Any]] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)
     queue_changes: dict[str, Any] = field(default_factory=dict)
 
@@ -1059,16 +1197,26 @@ def compute_rsi_metrics(
     unknown = 0
     single_pr_count = 0
     ready_author_counter: Counter[str] = Counter()
+    draft_author_counter: Counter[str] = Counter()
+    author_display: dict[str, str] = {}
+    automation_prs_excluded = 0
+    ready_records: list[tuple[int, str, str, datetime | None, bool]] = []
 
-    for pr in open_prs:
+    for index, pr in enumerate(open_prs):
         is_draft = bool(pr.get("draft", False))
         if is_draft:
             draft_count += 1
         else:
             ready_count += 1
-            raw_author = pr.get("author") or (pr.get("user") or {}).get("login")
-            pr_author = raw_author.strip() if isinstance(raw_author, str) and raw_author.strip() else "unknown"
-            ready_author_counter[pr_author] += 1
+        author_key, pr_author = _normalize_author_login(pr)
+        if _is_ignored_bot_login(pr_author):
+            automation_prs_excluded += 1
+        else:
+            _record_author_display(author_display, author_key, pr_author)
+            if is_draft:
+                draft_author_counter[author_key] += 1
+            else:
+                ready_author_counter[author_key] += 1
         labels = _extract_label_names(pr)
         if not labels:
             unlabeled_prs += 1
@@ -1080,7 +1228,18 @@ def compute_rsi_metrics(
         if mergeable not in {"CONFLICTING", "FALSE", "MERGEABLE", "TRUE"}:
             unknown += 1
         if "number" in pr:
-            queue.setdefault(review_stage(pr), []).append(int(pr["number"]))
+            stage = review_stage(pr)
+            queue.setdefault(stage, []).append(int(pr["number"]))
+            if not is_draft and not _is_ignored_bot_login(pr_author):
+                created_dt = _parse_snapshot_timestamp(
+                    pr.get("created_at"), f"open_prs[{index}].created_at"
+                )
+                has_head_review_block = bool(
+                    pr.get("has_current_head_objection") or pr.get("current_head_audit_converged")
+                )
+                ready_records.append(
+                    (int(pr["number"]), author_key, stage, created_dt, has_head_review_block)
+                )
         if is_single_article_pr(pr):
             single_pr_count += 1
         for fpath in pr.get("files", []):
@@ -1100,11 +1259,15 @@ def compute_rsi_metrics(
     ]
     known_hits = sum(count for path, count in hotspot_counter.items() if path in KNOWN_HOTSPOT_FILES)
 
+    merged_author_display: dict[str, str] = {}
+    for pr in merged_recent:
+        merged_key, merged_author = _normalize_author_login(pr)
+        if _is_ignored_bot_login(merged_author):
+            continue
+        _record_author_display(merged_author_display, merged_key, merged_author)
     merged_authors = sorted(
-        {
-            str(pr.get("author") or (pr.get("user") or {}).get("login") or "unknown")
-            for pr in merged_recent
-        }
+        merged_author_display.values(),
+        key=lambda name: (name.casefold(), name),
     )
 
     repo_name = str(snapshot.get("repo", DEFAULT_REPO))
@@ -1115,9 +1278,51 @@ def compute_rsi_metrics(
         transition_windows=transition_windows,
     )
     ready_prs_by_author = sorted(
-        ready_author_counter.items(),
+        ((author_display[key], count) for key, count in ready_author_counter.items()),
         key=lambda item: (-item[1], item[0].casefold(), item[0]),
     )
+    wip_prs_by_author = sorted(
+        (
+            (author_display[key], ready_author_counter.get(key, 0), draft_author_counter.get(key, 0))
+            for key in set(ready_author_counter) | set(draft_author_counter)
+        ),
+        key=lambda row: (-(row[1] + row[2]), -row[1], row[0].casefold(), row[0]),
+    )
+    wip_totals = {
+        key: ready_author_counter.get(key, 0) + draft_author_counter.get(key, 0)
+        for key in set(ready_author_counter) | set(draft_author_counter)
+    }
+    merged_author_keys = set(merged_author_display)
+    fair_queue_rows = []
+    for number, author_key, stage, created_dt, has_head_review_block in ready_records:
+        # Newcomer: a known author with no merged PR in the lookback window.
+        newcomer = author_key != "unknown" and author_key not in merged_author_keys
+        fair_queue_rows.append(
+            (
+                0 if newcomer else 1,
+                wip_totals[author_key],
+                created_dt or datetime.max.replace(tzinfo=timezone.utc),
+                number,
+                author_display[author_key],
+                newcomer,
+                wip_totals[author_key],
+                stage,
+                created_dt,
+                has_head_review_block,
+            )
+        )
+    fair_queue_rows.sort(key=lambda row: row[:4])
+    fair_queue = [
+        {
+            "number": number,
+            "author": author,
+            "newcomer": newcomer,
+            "author_wip": author_wip,
+            "stage": stage,
+            "created_at": created_dt.isoformat().replace("+00:00", "Z") if created_dt else None,
+        }
+        for _, _, _, number, author, newcomer, author_wip, stage, created_dt, _ in fair_queue_rows
+    ]
 
     issue_ratio = (single_issue_count / len(open_issues)) if open_issues else 0.0
     pr_ratio = (single_pr_count / len(open_prs)) if open_prs else 0.0
@@ -1161,6 +1366,20 @@ def compute_rsi_metrics(
         recs.append(
             f"Ready PR concentration: `@{top_author}` holds {top_count}/{ready_count} ({top_count / ready_count:.0%}) Ready PRs; encourage per-department batching and cross-author review before submitting new batches."
         )
+    # The full queue shows all stages. First-review advice is actionable only
+    # for PRs that do not already have a review, an uncleared current-HEAD
+    # objection (including COMMENTED verdicts), or another prerequisite.
+    awaiting_review = [
+        entry
+        for entry, row in zip(fair_queue, fair_queue_rows)
+        if entry["stage"] == "Independent review" and not row[-1]
+    ]
+    newcomer_queue = [entry for entry in awaiting_review if entry["newcomer"]]
+    if newcomer_queue and len(newcomer_queue) < len(awaiting_review):
+        lead = ", ".join(f"#{entry['number']}" for entry in newcomer_queue[:5])
+        recs.append(
+            f"{len(newcomer_queue)} Ready PR(s) from newcomer authors (no merged PR in the last {window_hours}h) lead the Fair Queueing first-review order ({lead}): prioritize their first review."
+        )
     if known_hits >= 3:
         recs.append(
             f"Global hotspot churn detected ({known_hits} touches across known hotspot files): verify `--check-topic` isolation and guide PRs to sharded paths."
@@ -1175,7 +1394,7 @@ def compute_rsi_metrics(
         )
     if open_prs and (unlabeled_prs / len(open_prs)) >= 0.30:
         recs.append(
-            f"{unlabeled_prs}/{len(open_prs)} open PRs lack labels: verify `triage-and-label.yml` and backfill legacy PRs."
+            f"{unlabeled_prs}/{len(open_prs)} open PRs lack labels: verify `pr-governance.yml` / `triage-and-label.yml` and backfill legacy PRs."
         )
     if conflicting_prs >= 5:
         recs.append(
@@ -1204,6 +1423,9 @@ def compute_rsi_metrics(
         stale_conflicting_prs=stale_conflicting_prs,
         expiring_transition_prs=expiring_transition_prs,
         ready_prs_by_author=ready_prs_by_author,
+        wip_prs_by_author=wip_prs_by_author,
+        automation_prs_excluded=automation_prs_excluded,
+        fair_queue=fair_queue,
         open_issues_total=len(open_issues),
         merged_prs_window=len(merged_recent),
         merged_pr_authors=merged_authors,
@@ -1343,8 +1565,60 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
             lines.append(
                 f"| _{others_authors} other author(s)_ | {others_prs} | {others_prs / metrics.open_prs_ready:.1%} |"
             )
+    elif metrics.open_prs_ready:
+        lines.append("- No human-authored Ready PRs right now.")
     else:
         lines.append("- No Ready open PRs right now.")
+
+    lines.extend(["", "### WIP Exposure by Author (Ready + Draft)", ""])
+    if metrics.wip_prs_by_author and metrics.open_prs_total > 0:
+        lines.append("| Author | Ready PRs | Draft PRs | Total WIP | Share of Open PRs |")
+        lines.append("| --- | ---: | ---: | ---: | ---: |")
+        for author, ready, draft in metrics.wip_prs_by_author[:10]:
+            total = ready + draft
+            share = total / metrics.open_prs_total
+            author_cell = "未知作者" if author == "unknown" else f"`@{author}`"
+            lines.append(f"| {author_cell} | {ready} | {draft} | {total} | {share:.1%} |")
+        if len(metrics.wip_prs_by_author) > 10:
+            others_authors = len(metrics.wip_prs_by_author) - 10
+            others_total = sum(ready + draft for _, ready, draft in metrics.wip_prs_by_author[10:])
+            lines.append(
+                f"| _{others_authors} other author(s)_ | | | {others_total} | {others_total / metrics.open_prs_total:.1%} |"
+            )
+        if metrics.automation_prs_excluded:
+            lines.append("")
+            lines.append(
+                f"Excludes {metrics.automation_prs_excluded} open PR(s) authored by automation accounts."
+            )
+    elif metrics.open_prs_total > 0:
+        lines.append("- No human-authored open PRs right now.")
+        if metrics.automation_prs_excluded:
+            lines.append(
+                f"Excludes {metrics.automation_prs_excluded} open PR(s) authored by automation accounts."
+            )
+    else:
+        lines.append("- No open PRs right now.")
+
+    lines.extend(["", "### Fair Queueing Review Order (newcomer & low-WIP first)", ""])
+    if metrics.fair_queue:
+        lines.append("| # | PR | Author | Newcomer | Author WIP | Created (UTC) | Stage |")
+        lines.append("| ---: | --- | --- | :---: | ---: | --- | --- |")
+        for rank, entry in enumerate(metrics.fair_queue[:15], start=1):
+            num = entry["number"]
+            author = entry["author"]
+            author_cell = "未知作者" if author == "unknown" else f"`@{author}`"
+            newcomer = "YES" if entry.get("newcomer") else "no"
+            created = entry.get("created_at") or "unknown"
+            lines.append(
+                f"| {rank} | [#{num}](https://github.com/{metrics.repo}/pull/{num}) | {author_cell} | "
+                f"{newcomer} | {entry.get('author_wip', 0)} | {created} | {entry.get('stage', '')} |"
+            )
+        if len(metrics.fair_queue) > 15:
+            lines.append(f"… (+{len(metrics.fair_queue) - 15} more Ready PR(s) in the same order.)")
+    elif metrics.open_prs_ready:
+        lines.append("- No human-authored Ready PRs right now.")
+    else:
+        lines.append("- No Ready PRs right now.")
 
     lines.append("")
     lines.extend(["## Review queue", "", "Refresh CI, threads and head SHA before merging.", ""])
@@ -1402,12 +1676,71 @@ def _resolve_github_token() -> str:
     return ""
 
 
+_GH_REQUEST_TIMEOUT_SECONDS = 30
+_GH_RETRY_ATTEMPTS = 4
+_GH_RETRY_BASE_SECONDS = 1.0
+_TRANSIENT_SSL_ERRORS: tuple[type[BaseException], ...] = (
+    ssl.SSLEOFError,
+    ssl.SSLSyscallError,
+    ssl.SSLZeroReturnError,
+    ssl.SSLWantReadError,
+    ssl.SSLWantWriteError,
+)
+_TRANSIENT_HTTP_ERRORS: tuple[type[BaseException], ...] = (
+    IncompleteRead,
+    BadStatusLine,
+)
+_TRANSIENT_ERRNOS: frozenset[int] = frozenset(
+    code
+    for name in ("EHOSTUNREACH", "ENETUNREACH", "ENETDOWN")
+    if (code := getattr(errno, name, None)) is not None
+)
+_EAI_AGAIN: int | None = getattr(socket, "EAI_AGAIN", None)
+
+
+def _is_transient_network_error(exc: BaseException) -> bool:
+    """Return True only for transient connection/TLS drops worth retrying.
+
+    Deterministic configuration or TLS verification failures (such as
+    ``ssl.SSLCertVerificationError``, ``http.client.InvalidURL``, or
+    string-reason ``URLError`` like ``unknown url type``) return False.
+    """
+    seen: set[int] = set()
+    cur: BaseException = exc
+    while isinstance(cur, URLError):
+        if isinstance(cur, HTTPError) or id(cur) in seen:
+            return False
+        seen.add(id(cur))
+        reason = cur.reason
+        if not isinstance(reason, BaseException):
+            return False
+        cur = reason
+    if isinstance(cur, ssl.SSLError):
+        return isinstance(cur, _TRANSIENT_SSL_ERRORS)
+    if isinstance(cur, (ConnectionError, TimeoutError)):
+        return True
+    if isinstance(cur, _TRANSIENT_HTTP_ERRORS):
+        return True
+    if isinstance(cur, socket.gaierror):
+        return _EAI_AGAIN is not None and cur.errno == _EAI_AGAIN
+    if isinstance(cur, OSError):
+        return cur.errno in _TRANSIENT_ERRNOS
+    return False
+
+
 def _gh_request(
     method: str,
     url: str,
     token: str,
     payload: dict[str, Any] | None = None,
 ) -> tuple[Any, dict[str, str]]:
+    """Send a GitHub REST/GraphQL request with bounded retries on transient drops.
+
+    ``_GH_REQUEST_TIMEOUT_SECONDS`` (30s) is a per-attempt socket timeout, not an
+    overall request deadline. Retryable reads (``GET`` and read-only GraphQL
+    queries) may run up to ``_GH_RETRY_ATTEMPTS`` (4) attempts with 1s/2s/4s
+    backoff (worst-case wall-clock 4 * 30s + 7s = 127s). Write requests run once.
+    """
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -1420,17 +1753,46 @@ def _gh_request(
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json; charset=utf-8"
 
-    req = Request(url, data=data, headers=headers, method=method)
-    try:
-        with urlopen(req, timeout=30) as resp:
-            raw = resp.read().decode("utf-8")
-            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-            return (json.loads(raw) if raw else None), resp_headers
-    except HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}") from exc
-    except URLError as exc:
-        raise RuntimeError(f"GitHub API network error on {url}: {exc}") from exc
+    # A write may have succeeded even if its response never arrived. A second
+    # label POST could undo a maintainer's intervening removal.
+    query = (payload or {}).get("query")
+    graphql_read = (
+        method == "POST" and url == f"{API_BASE}/graphql"
+        and isinstance(query, str) and re.match(r"\s*query\b", query)
+        and "operationName" not in (payload or {})
+    )
+    attempts = _GH_RETRY_ATTEMPTS if method == "GET" or graphql_read else 1
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        req = Request(url, data=data, headers=headers, method=method)
+        try:
+            # Per-attempt socket timeout (30s); cumulative retry duration can reach
+            # attempts * _GH_REQUEST_TIMEOUT_SECONDS + sum(backoff delays).
+            with urlopen(req, timeout=_GH_REQUEST_TIMEOUT_SECONDS) as resp:
+                raw = resp.read().decode("utf-8")
+                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
+                return (json.loads(raw) if raw else None), resp_headers
+        except HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"GitHub API {method} {url} failed ({exc.code}): {body}") from exc
+        except (URLError, OSError, HTTPException) as exc:
+            if not _is_transient_network_error(exc):
+                if isinstance(exc, URLError):
+                    raise RuntimeError(f"GitHub API network error on {url}: {exc}") from exc
+                raise
+            # Transient TLS/network drops (e.g. ssl.SSLEOFError, IncompleteRead) are
+            # retried with exponential backoff before reporting the request as failed.
+            last_error = exc
+            if attempt == attempts:
+                break
+            delay = _GH_RETRY_BASE_SECONDS * (2 ** (attempt - 1))
+            print(
+                f"GitHub API {method} {url} transient error (attempt {attempt}/{attempts}): "
+                f"{exc}; retrying in {delay:g}s",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+    raise RuntimeError(f"GitHub API network error on {url}: {last_error}") from last_error
 
 
 def _gh_paginate(url: str, token: str, *, updated_since: datetime | None = None) -> list[Any]:
@@ -1453,16 +1815,56 @@ def _gh_paginate(url: str, token: str, *, updated_since: datetime | None = None)
     return items
 
 
-def fetch_pr_files(repo: str, number: int, token: str) -> list[str]:
+@dataclass(frozen=True)
+class PrFileChanges:
+    """One destination per REST file record, plus the paths removed by renames."""
+
+    destinations: tuple[str, ...]
+    renamed_from: dict[str, str]
+    count: int
+
+    @property
+    def paths(self) -> list[str]:
+        return list(dict.fromkeys((*self.destinations, *self.renamed_from.values())))
+
+    def complete_for(self, expected: object) -> bool:
+        return type(expected) is int and expected == self.count == len(set(self.destinations))
+
+
+def _pr_file_changes(entries: list[Any]) -> PrFileChanges:
+    destinations: list[str] = []
+    renamed_from: dict[str, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get("filename")
+        path = _normalize_repo_path(name) if isinstance(name, str) else ""
+        if entry.get("status") == "renamed":
+            old = entry.get("previous_filename")
+            previous = _normalize_repo_path(old) if isinstance(old, str) else ""
+            if not previous or not path or previous == path:
+                raise ValueError("Missing or invalid rename endpoint in PR files")
+            renamed_from[path] = previous
+        if path:
+            destinations.append(path)
+    return PrFileChanges(tuple(destinations), renamed_from, len(entries))
+
+
+def fetch_pr_files(repo: str, number: int, token: str) -> list[Any]:
+    """Fetch one REST record per file. A rename can contribute two affected paths."""
     url = f"{API_BASE}/repos/{repo}/pulls/{number}/files?per_page=100"
-    entries = _gh_paginate(url, token)
-    return [str(entry["filename"]) for entry in entries if isinstance(entry, dict) and "filename" in entry]
+    return _gh_paginate(url, token)
 
 
 def fetch_repo_labels(repo: str, token: str) -> set[str]:
     url = f"{API_BASE}/repos/{repo}/labels?per_page=100"
     entries = _gh_paginate(url, token)
     return {str(entry["name"]) for entry in entries if isinstance(entry, dict) and "name" in entry}
+
+
+def fetch_open_pull_rows(repo: str, token: str) -> list[Any]:
+    """List open pull requests. Used for backfill candidates and shared-commit scope."""
+    return _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?state=open&per_page=100", token)
 
 
 def apply_labels_to_item(
@@ -1510,48 +1912,18 @@ def run_triage_event(
         planned = classify_issue(title, body, existing)
         return apply_labels_to_item(repo, number, planned, token, dry_run=dry_run)
 
-    if event_name in {"workflow_run", "schedule"}:
+    if event_name == "schedule":
         # Read only trusted GitHub metadata. No PR checkout, caches or artifacts.
-        run = payload.get("workflow_run", {})
-        scheduled = event_name == "schedule"
-        if not scheduled and (run.get("event") != "pull_request" or not run.get("head_sha")):
-            return []
-        # A unique association avoids listing all open PRs on every push.
-        # Always check live metadata before classification. Fork events can
-        # omit associations, and several PRs can point at exactly the same SHA.
-        source = run.get("head_repository") or {}
-        owner = (source.get("owner") or {}).get("login")
-        branch = run.get("head_branch")
-        links = [] if scheduled else (run.get("pull_requests") or [])
-        number = links[0].get("number") if len(links) == 1 else None
-        if type(number) is int and number > 0:
-            pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
-            if pr.get("state") != "open" or pr.get("number") != number:
-                return []
-            prs = [pr]
-        else:
-            # Fork runs often have no PR number. Filter at the API boundary
-            # without trusting the branch name (or the result) as identity.
-            params = {"state": "open", "per_page": 100}
-            if not scheduled and owner and branch and source.get("id"):
-                params["head"] = f"{owner}:{branch}"
-            prs = _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?{urlencode(params)}", token)
-        source_id = source.get("id")
+        prs = _gh_paginate(
+            f"{API_BASE}/repos/{repo}/pulls?{urlencode({'state': 'open', 'per_page': 100})}",
+            token,
+        )
         added: list[str] = []
         for pr in prs:
-            if pr["draft"]:
+            if pr.get("draft"):
                 continue
-            if scheduled:
-                if set(_extract_label_names(pr)) & set(TRACK_LABELS):
-                    continue
-            else:
-                head = pr["head"]
-                if head["sha"] != run["head_sha"]:
-                    continue
-                if source_id and (head.get("repo") or {}).get("id") != source_id:
-                    continue
-                if branch and head.get("ref") != branch:
-                    continue
+            if set(_extract_label_names(pr)) & set(TRACK_LABELS):
+                continue
             added.extend(run_triage_item(repo, int(pr["number"]), token, dry_run=dry_run))
         return added
 
@@ -1560,8 +1932,8 @@ def run_triage_event(
         number = int(pr["number"])
         existing = _extract_label_names(pr)
         head_ref = str((pr.get("head") or {}).get("ref", ""))
-        changed_files = fetch_pr_files(repo, number, token)
-        planned = classify_pr(changed_files, existing, head_ref=head_ref)
+        changed_files = _pr_file_changes(fetch_pr_files(repo, number, token))
+        planned = classify_pr(changed_files.paths, existing, head_ref=head_ref)
         return apply_labels_to_item(repo, number, planned, token, dry_run=dry_run)
 
     print(f"Event {event_name!r} is not handled by triage; no action taken.")
@@ -1585,11 +1957,751 @@ def run_triage_item(
         if pr_meta.get("draft") or pr_meta.get("state") == "closed":
             return []
         head_ref = str((pr_meta.get("head") or {}).get("ref", ""))
-        changed_files = fetch_pr_files(repo, item_number, token)
-        planned = classify_pr(changed_files, existing, head_ref=head_ref)
+        changed_files = _pr_file_changes(fetch_pr_files(repo, item_number, token))
+        planned = classify_pr(changed_files.paths, existing, head_ref=head_ref)
     else:
         planned = classify_issue(str(item.get("title", "")), str(item.get("body") or ""), existing)
     return apply_labels_to_item(repo, item_number, planned, token, dry_run=dry_run)
+
+
+# ---------------------------------------------------------------------------
+# PR Governance: merge-gate status, duplicate-work warning and event dispatch
+# ---------------------------------------------------------------------------
+
+
+@cache
+def _statute_index() -> tuple[re.Pattern[str], dict[str, tuple[str, str]]]:
+    """Map indexed statute names to (law_id, short_title) for title overlap checks."""
+    index = Path(__file__).resolve().parents[1] / "reports/national_300_skeleton_index.json"
+    aliases: dict[str, tuple[str, str]] = {}
+    for law in json.loads(index.read_text(encoding="utf-8"))["statutes"]:
+        entry = (str(law["law_id"]), str(law["short_title"]))
+        for title in (law["title_zh"], law["short_title"]):
+            aliases.setdefault(str(title), entry)
+    names = "|".join(map(re.escape, sorted(aliases, key=len, reverse=True)))
+    # Statute names run directly against neighboring CJK text on both sides
+    # (e.g. 修订药品管理法 / 药品管理法全部), so only ASCII word chars block a
+    # match. 宪法相关法 names a department, not 宪法.
+    return re.compile(rf"(?<![A-Za-z0-9_])(?:{names})"), aliases
+
+
+def find_statute_ids(text: str) -> dict[str, str]:
+    """Return {law_id: short_title} for statutes named in free text."""
+    if not text:
+        return {}
+    pattern, aliases = _statute_index()
+    masked = text.replace("宪法相关法", " ")
+    found: dict[str, str] = {}
+
+    def record(match: re.Match[str]) -> str:
+        law_id, short_title = aliases[match.group()]
+        found.setdefault(law_id, short_title)
+        return " "
+
+    pattern.sub(record, masked)
+    return found
+
+
+def merge_gate_status(labels: list[str] | set[str]) -> tuple[str, str]:
+    present = set(labels)
+    blocking = [label for label in BLOCKING_LABELS if label in present]
+    if blocking:
+        return "failure", "Blocked by label: " + ", ".join(blocking)
+    return "success", "No blocking labels"
+
+
+def post_merge_gate(
+    repo: str,
+    sha: str,
+    state: str,
+    description: str,
+    token: str,
+    *,
+    dry_run: bool = False,
+) -> None:
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError(f"invalid head commit sha: {sha!r}")
+    if state not in {"success", "failure"}:
+        raise ValueError(f"invalid merge-gate state: {state!r}")
+    if dry_run:
+        print(f"[dry-run] Would set {MERGE_GATE_CONTEXT}={state} on {sha[:12]}: {description}")
+        return
+    payload = {
+        "state": state,
+        "context": MERGE_GATE_CONTEXT,
+        "description": description[:140],
+    }
+    _gh_request("POST", f"{API_BASE}/repos/{repo}/statuses/{sha}", token, payload)
+    print(f"Set {MERGE_GATE_CONTEXT}={state} on {sha[:12]}: {description}")
+
+
+MERGE_GATE_RECONCILE_ROUNDS = 3
+
+
+def _scope_label_sets(
+    repo: str,
+    number: int,
+    head_sha: str,
+    target_labels: list[str],
+    token: str,
+    *,
+    scope_rows: list[Any] | None = None,
+) -> list[list[str]]:
+    """Label sets of every open non-draft PR whose head commit is ``head_sha``.
+
+    GitHub commit statuses attach to the commit SHA, so all PRs pointing at
+    that commit share one ``merge-gate`` context.  A success decision must
+    account for blocking labels on every one of them, not only the PR being
+    processed; any malformed row fails loudly instead of being skipped.
+    """
+    label_sets = [target_labels]
+    rows = fetch_open_pull_rows(repo, token) if scope_rows is None else scope_rows
+    for row in rows:
+        if not isinstance(row, dict):
+            raise RuntimeError("Open PR listing entry is not an object")
+        other = row.get("number")
+        if type(other) is not int or other <= 0:
+            raise RuntimeError("Open PR listing entry has no valid number")
+        if other == number:
+            continue
+        state = row.get("state")
+        draft = row.get("draft")
+        if state in {"closed", "merged"}:
+            continue
+        if state != "open" or draft not in (True, False):
+            raise RuntimeError(f"Open PR listing entry #{other} has invalid state or draft")
+        if draft:
+            continue
+        head = row.get("head")
+        row_sha = head.get("sha") if isinstance(head, dict) else None
+        if not isinstance(row_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", row_sha):
+            raise RuntimeError(f"Open PR listing entry #{other} has no valid head sha")
+        if row_sha != head_sha:
+            continue
+        label_sets.append(_governance_label_names(row, context=f"Open PR #{other}"))
+    return label_sets
+
+
+def _live_backfill_scope(
+    repo: str, number: int, head_sha: str, token: str, rows: list[Any]
+) -> list[Any]:
+    """Use the bulk listing for discovery only, never as live sibling labels."""
+    refreshed = []
+    for row in rows:
+        other = row.get("number") if isinstance(row, dict) else None
+        head = row.get("head") if isinstance(row, dict) else None
+        if (
+            type(other) is int and other > 0 and other != number
+            and isinstance(head, dict) and head.get("sha") == head_sha
+        ):
+            row, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{other}", token)
+            if not isinstance(row, dict) or row.get("number") != other:
+                raise RuntimeError(f"Cannot confirm shared commit scope for PR #{other}")
+        # Keep every row for the same strict validation as the event path.
+        refreshed.append(row)
+    return refreshed
+
+
+def _merge_gate_snapshot(
+    repo: str,
+    number: int,
+    pr: Any,
+    token: str,
+    *,
+    labels: list[str] | None = None,
+    scope_rows: list[Any] | None = None,
+) -> tuple[str, str, str] | None:
+    """Return ``(head_sha, state, description)`` for an open non-draft PR.
+
+    A PR that already carries a blocking label is ``failure`` on its own;
+    otherwise blocking labels of every open non-draft PR sharing its head
+    commit are merged in (see ``_scope_label_sets``).
+    """
+    if not isinstance(pr, dict) or pr.get("state") != "open" or pr.get("draft"):
+        return None
+    head_sha = str(((pr.get("head") or {}).get("sha")) or "")
+    if labels is None:
+        labels = _governance_label_names(pr, context=f"PR #{number}")
+    state, description = merge_gate_status(labels)
+    if state == "failure":
+        return head_sha, state, description
+    if scope_rows is not None:
+        scope_rows = _live_backfill_scope(repo, number, head_sha, token, scope_rows)
+    combined: list[str] = []
+    for label_set in _scope_label_sets(
+        repo, number, head_sha, labels, token, scope_rows=scope_rows
+    ):
+        combined.extend(label_set)
+    state, description = merge_gate_status(combined)
+    return head_sha, state, description
+
+
+def reconcile_merge_gate(
+    repo: str,
+    number: int,
+    token: str,
+    *,
+    dry_run: bool = False,
+    max_rounds: int = MERGE_GATE_RECONCILE_ROUNDS,
+    scope_rows: list[Any] | None = None,
+    expected_head: str | None = None,
+) -> str | None:
+    """Write merge-gate from live PR state, then re-read and repair any drift.
+
+    Every writer (PR event and manual backfill) goes through this single
+    read-write-recheck loop, so a stale snapshot can never leave the last word:
+    if the head commit or the labels changed during the write, the next round
+    re-reads them and writes again. Event runs refresh the open list before
+    and after a write. Backfill refreshes only same-commit siblings from its
+    listing. A target with blocking labels needs no sibling lookups. When
+    reconciling a particular commit, return None if its representative left.
+    Dry runs only preview from one live read and never write or re-check.
+    """
+    pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+    for _ in range(max_rounds):
+        if not isinstance(pr, dict) or pr.get("state") != "open" or pr.get("draft"):
+            print(f"Skipping merge-gate for PR #{number}: not an open non-draft pull request.")
+            return None
+        head_sha = str(((pr.get("head") or {}).get("sha")) or "")
+        if not re.fullmatch(r"[0-9a-f]{40}", head_sha):
+            print(f"Skipping merge-gate for PR #{number}: invalid head sha", file=sys.stderr)
+            return None
+        if expected_head is not None and head_sha != expected_head:
+            return None
+        pending = _merge_gate_snapshot(repo, number, pr, token, scope_rows=scope_rows)
+        head_sha, state, description = pending
+        post_merge_gate(repo, head_sha, state, description, token, dry_run=dry_run)
+        if dry_run:
+            return state
+        pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+        after = _merge_gate_snapshot(repo, number, pr, token, scope_rows=scope_rows)
+        if expected_head is not None and (after is None or after[0] != expected_head):
+            return None
+        if after == pending or after is None:
+            return state
+    raise RuntimeError(
+        f"merge-gate for PR #{number} kept drifting after {max_rounds} writes"
+    )
+
+
+_OPEN_PR_METADATA_QUERY = """
+query($owner:String!, $name:String!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequests(states:OPEN, first:100, after:$cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        isDraft
+        headRefName
+        labels(first:30) { nodes { name } }
+        author { login }
+      }
+    }
+  }
+}
+"""
+
+
+def fetch_open_pr_metadata(repo: str, token: str) -> list[dict[str, Any]]:
+    """List open PR numbers, titles, labels and branches without their bodies."""
+    owner, _, name = repo.partition("/")
+    if not owner or not name:
+        raise ValueError(f"invalid repository: {repo!r}")
+    items: list[dict[str, Any]] = []
+    seen_numbers: set[int] = set()
+    cursors: set[str] = set()
+    cursor: str | None = None
+    while True:
+        variables: dict[str, Any] = {"owner": owner, "name": name}
+        if cursor:
+            variables["cursor"] = cursor
+        data, _ = _gh_request(
+            "POST",
+            f"{API_BASE}/graphql",
+            token,
+            {"query": _OPEN_PR_METADATA_QUERY, "variables": variables},
+        )
+        if not isinstance(data, dict):
+            raise RuntimeError("Unexpected GraphQL response while listing open PRs")
+        if data.get("errors"):
+            raise RuntimeError(f"GitHub GraphQL error while listing open PRs: {data['errors']}")
+        connection = ((data.get("data") or {}).get("repository") or {}).get("pullRequests")
+        if not isinstance(connection, dict) or not isinstance(connection.get("nodes"), list):
+            raise RuntimeError("Missing open PR metadata page")
+        for node in connection["nodes"]:
+            if (not isinstance(node, dict) or type(node.get("number")) is not int
+                    or not isinstance(node.get("title"), str)):
+                raise RuntimeError("Incomplete open PR metadata")
+            number = node["number"]
+            if number in seen_numbers:
+                raise RuntimeError("Repeated PR in open PR metadata")
+            seen_numbers.add(number)
+            labels = [
+                str(label["name"])
+                for label in ((node.get("labels") or {}).get("nodes") or [])
+                if isinstance(label, dict) and label.get("name")
+            ]
+            items.append(
+                {
+                    "number": number,
+                    "title": str(node.get("title") or ""),
+                    "draft": bool(node.get("isDraft")),
+                    "head_ref": str(node.get("headRefName") or ""),
+                    "labels": labels,
+                    "author": str((node.get("author") or {}).get("login") or ""),
+                }
+            )
+        page_info = connection.get("pageInfo") or {}
+        if page_info.get("hasNextPage") is False:
+            break
+        cursor = page_info.get("endCursor")
+        if page_info.get("hasNextPage") is not True or not isinstance(cursor, str) or not cursor:
+            raise RuntimeError("Incomplete open PR metadata pagination")
+        if cursor in cursors:
+            raise RuntimeError("Repeated cursor in open PR metadata")
+        cursors.add(cursor)
+    return items
+
+
+_OPEN_PR_FILES_QUERY = """
+query($owner:String!, $name:String!, $cursor:String) {
+  repository(owner:$owner, name:$name) {
+    pullRequests(states:OPEN, first:100, after:$cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        headRefName
+        author { login }
+        changedFiles
+        files(first:100) {
+          totalCount
+          pageInfo { hasNextPage }
+          nodes { path changeType }
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def _sweep_node_files(files_conn: Any, changed_files: Any) -> tuple[list[str], bool]:
+    """Return one open PR's listed changed paths and whether the list is complete."""
+    if not isinstance(files_conn, dict) or not isinstance(files_conn.get("nodes"), list):
+        return [], False
+    nodes = files_conn["nodes"]
+    paths = [
+        entry["path"] for entry in nodes
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str) and entry["path"]
+    ]
+    total = files_conn.get("totalCount")
+    complete = (
+        (files_conn.get("pageInfo") or {}).get("hasNextPage") is False
+        and type(total) is int and type(changed_files) is int
+        and total == changed_files == len(nodes) == len(set(paths))
+    )
+    return paths, complete
+
+
+def _renamed_sources(repo: str, number: int, paths: set[str], renamed: set[str], token: str) -> set[str]:
+    """GraphQL omits the prior name. Require matching REST records before clearing a warning."""
+    data, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}/files?per_page=100", token)
+    if not isinstance(data, list):
+        raise ValueError("Invalid PR file list")
+    files = _pr_file_changes(data)
+    if (not files.complete_for(len(paths)) or set(files.destinations) != paths
+            or set(files.renamed_from) != renamed):
+        raise ValueError("PR file list changed during rename lookup")
+    return set(files.renamed_from.values())
+
+
+def find_path_overlaps(
+    repo: str,
+    current_number: int,
+    current_files: set[str],
+    excluded: set[int],
+    token: str,
+) -> tuple[dict[int, list[str]], bool]:
+    """Find open PRs sharing real changed files and whether the sweep was complete.
+
+    GitHub issue search indexes title/body/comments only, never changed files,
+    so overlaps are checked against every open PR's real changed files (GraphQL
+    ``files`` connection).  ``complete`` is False when the sweep raised, hit its
+    page budget, or met a PR whose changed-file list was truncated (GitHub
+    returns at most 100 files per page); only the listed files of a truncated
+    PR are used as partial evidence.  Callers must keep an existing warning
+    instead of clearing it from an incomplete sweep.
+    """
+    owner, _, name = repo.partition("/")
+    if not owner or not name:
+        raise ValueError(f"invalid repository: {repo!r}")
+    current = {_normalize_repo_path(path) for path in current_files if path}
+    overlaps: dict[int, list[str]] = {}
+    seen_numbers: set[int] = set()
+    complete = True
+    cursor: str | None = None
+    # Bound extra REST calls separately. No per-PR requests for ordinary changes.
+    rename_budget = MAX_DUPLICATE_SWEEP_PAGES
+    for _ in range(MAX_DUPLICATE_SWEEP_PAGES):
+        variables: dict[str, Any] = {"owner": owner, "name": name}
+        if cursor:
+            variables["cursor"] = cursor
+        try:
+            data, _ = _gh_request(
+                "POST",
+                f"{API_BASE}/graphql",
+                token,
+                {"query": _OPEN_PR_FILES_QUERY, "variables": variables},
+            )
+        except RuntimeError as error:
+            print(f"Path-overlap sweep unavailable: {error}", file=sys.stderr)
+            complete = False
+            break
+        if not isinstance(data, dict) or data.get("errors"):
+            print("Path-overlap sweep returned an error response.", file=sys.stderr)
+            complete = False
+            break
+        connection = ((data.get("data") or {}).get("repository") or {}).get("pullRequests")
+        if not isinstance(connection, dict) or not isinstance(connection.get("nodes"), list):
+            print("Path-overlap sweep returned an unexpected GraphQL response.", file=sys.stderr)
+            complete = False
+            break
+        for node in connection["nodes"]:
+            if not isinstance(node, dict) or type(node.get("number")) is not int:
+                complete = False
+                continue
+            number = node["number"]
+            if number in seen_numbers:
+                complete = False
+            seen_numbers.add(number)
+            if number == current_number or number in excluded:
+                continue
+            author = node.get("author") if isinstance(node.get("author"), dict) else {}
+            if str(node.get("headRefName") or "").startswith("bot/") or str(
+                author.get("login") or ""
+            ).endswith("[bot]"):
+                continue
+            paths, files_complete = _sweep_node_files(node.get("files"), node.get("changedFiles"))
+            if not files_complete:
+                complete = False
+            touched = {_normalize_repo_path(path) for path in paths}
+            if files_complete:
+                renamed = {
+                    _normalize_repo_path(entry["path"]) for entry in node["files"]["nodes"]
+                    if entry.get("changeType") == "RENAMED"
+                }
+                if renamed and rename_budget:
+                    rename_budget -= 1
+                    try:
+                        touched.update(_renamed_sources(repo, number, touched, renamed, token))
+                    except (RuntimeError, ValueError) as error:
+                        print(f"Rename lookup incomplete on #{number}: {error}", file=sys.stderr)
+                        complete = False
+                elif renamed:
+                    complete = False
+            shared = current & touched
+            if shared:
+                overlaps[number] = sorted(shared.union(overlaps.get(number, ())))
+        page_info = connection.get("pageInfo") or {}
+        if page_info.get("hasNextPage") is False:
+            break
+        next_cursor = page_info.get("endCursor")
+        if page_info.get("hasNextPage") is not True or not isinstance(next_cursor, str) or not next_cursor:
+            complete = False
+            break
+        cursor = next_cursor
+    else:
+        print("Path-overlap sweep exceeded its page budget.", file=sys.stderr)
+        complete = False
+    return overlaps, complete
+
+
+def _sanitize_inline(text: str, limit: int = 80) -> str:
+    cleaned = " ".join(str(text).replace("`", "'").split())
+    if len(cleaned) <= limit:
+        return cleaned
+    return cleaned[: limit - 3] + "..."
+
+
+def render_duplicate_comment(
+    matches: dict[int, dict[str, Any]],
+    *,
+    complete: bool = True,
+) -> str:
+    lines = [DUPLICATE_COMMENT_MARKER, "### 跨 PR 撞题检查", ""]
+    if not matches:
+        if complete:
+            lines.append("当前没有检测到同一部法律或同路径重叠的其他开放 PR；此提示会随本 PR 更新自动刷新。")
+        else:
+            lines.append("本次重叠检索未完整完成，暂未能确认是否存在同一部法律或同路径重叠；后续刷新会重新核对。")
+        return "\n".join(lines) + "\n"
+    lines.extend(
+        [
+            "此 PR 打开或更新时检测到以下可能重叠的开放 PR（仅作协作提示，不阻塞合并）：",
+            "",
+        ]
+    )
+    for other in sorted(matches):
+        entry = matches[other]
+        reasons: list[str] = []
+        statutes = entry.get("statutes") or []
+        if statutes:
+            reasons.append("同一部法律 " + "、".join(f"《{name}》" for name in statutes))
+        shared_files = entry.get("files") or []
+        if shared_files:
+            shown = "、".join(f"`{_sanitize_inline(path)}`" for path in shared_files[:3])
+            suffix = " 等" if len(shared_files) > 3 else ""
+            reasons.append(f"同路径修改 {len(shared_files)} 个文件（{shown}{suffix}）")
+        lines.append(f"- #{other}：" + "；".join(reasons))
+    if not complete:
+        lines.extend(["", "注意：本次重叠检索未完整完成，以上为已发现的部分结果，其余将在后续刷新中核对。"])
+    lines.extend(["", "如属重复工作，请先与相关 PR 作者对齐；如各自独立，可忽略本提示。"])
+    return "\n".join(lines) + "\n"
+
+
+def _overlap_snapshot(pr: dict[str, Any]) -> tuple[Any, ...]:
+    """Only inputs that can change the PR's title or file comparison."""
+    head, base = pr.get("head") or {}, pr.get("base") or {}
+    return (pr.get("number"), pr.get("title"), head.get("sha"), head.get("ref"),
+            base.get("sha"), base.get("ref"), pr.get("changed_files"))
+
+
+def sync_duplicate_comment(
+    repo: str,
+    number: int,
+    matches: dict[int, dict[str, Any]],
+    token: str,
+    *,
+    complete: bool = True,
+    dry_run: bool = False,
+    source_pr: dict[str, Any] | None = None,
+) -> str:
+    """Preserve positive evidence on incomplete sweeps and reject stale writes."""
+    url = f"{API_BASE}/repos/{repo}/issues/{number}/comments?per_page=100"
+    comments = _gh_paginate(url, token)
+    existing: dict[str, Any] | None = None
+    for comment in comments:
+        if not isinstance(comment, dict):
+            continue
+        login = str((comment.get("user") or {}).get("login") or "")
+        body = str(comment.get("body") or "")
+        if login.endswith("[bot]") and body.startswith(DUPLICATE_COMMENT_MARKER):
+            existing = comment
+            break
+    if not matches and existing is None:
+        return "unchanged"
+    if not complete and existing is not None:
+        # A previously cleared comment contains no positive evidence to preserve.
+        if not matches or existing.get("body") != render_duplicate_comment({}):
+            print(f"Incomplete overlap sweep on #{number}; keeping the existing warning comment.")
+            return "unchanged"
+    body = render_duplicate_comment(matches, complete=complete)
+    if source_pr is not None and not dry_run:
+        # Manual and event jobs can overlap. Recheck after both the sweep and
+        # comment pagination, before creating or replacing any reminder.
+        live, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+        if (not isinstance(live, dict) or live.get("state") != "open" or live.get("draft")
+                or _overlap_snapshot(live) != _overlap_snapshot(source_pr)):
+            print(f"Skipping stale overlap report for #{number}.")
+            return "unchanged"
+    if existing is None:
+        if dry_run:
+            print(f"[dry-run] Would post duplicate-work warning on #{number}")
+            return "dry-run"
+        _gh_request(
+            "POST", f"{API_BASE}/repos/{repo}/issues/{number}/comments", token, {"body": body}
+        )
+        print(f"Posted duplicate-work warning on #{number}")
+        return "created"
+    comment_id = existing.get("id")
+    if str(existing.get("body") or "") == body or not isinstance(comment_id, int):
+        return "unchanged"
+    if dry_run:
+        print(f"[dry-run] Would update duplicate-work comment {comment_id} on #{number}")
+        return "dry-run"
+    _gh_request(
+        "PATCH", f"{API_BASE}/repos/{repo}/issues/comments/{comment_id}", token, {"body": body}
+    )
+    print(f"Updated duplicate-work comment on #{number}")
+    return "updated"
+
+
+def report_duplicate_work(
+    repo: str,
+    number: int,
+    title: str,
+    files: PrFileChanges,
+    token: str,
+    *,
+    dry_run: bool = False,
+    source_pr: dict[str, Any] | None = None,
+) -> str:
+    own_statutes = find_statute_ids(title)
+    matches: dict[int, dict[str, Any]] = {}
+    excluded: set[int] = {number}
+    if own_statutes:
+        for pr in fetch_open_pr_metadata(repo, token):
+            other = pr["number"]
+            if other == number:
+                continue
+            if pr["head_ref"].startswith("bot/") or str(pr.get("author") or "").endswith("[bot]"):
+                excluded.add(other)
+                continue
+            shared = set(own_statutes) & set(find_statute_ids(pr["title"]))
+            if shared:
+                matches[other] = {
+                    "statutes": sorted(own_statutes[law_id] for law_id in shared),
+                    "files": [],
+                }
+    current_files = set(files.paths)
+    complete = True
+    if current_files:
+        overlaps, complete = find_path_overlaps(
+            repo, number, current_files, excluded, token
+        )
+        for other, shared_files in overlaps.items():
+            entry = matches.setdefault(other, {"statutes": [], "files": []})
+            entry["files"] = shared_files
+    if source_pr is not None:
+        # The current PR is excluded from the GraphQL sweep. Its own REST
+        # listing can also be truncated or repeat paths across pages.
+        complete = complete and files.complete_for(source_pr.get("changed_files"))
+    return sync_duplicate_comment(
+        repo, number, matches, token, complete=complete, dry_run=dry_run, source_pr=source_pr
+    )
+
+
+def govern_pr(
+    repo: str,
+    number: int,
+    token: str,
+    *,
+    action: str = "",
+    dry_run: bool = False,
+) -> list[str]:
+    """Run auto-labeling, merge-gate refresh and duplicate warning for one PR."""
+    pr, _ = _gh_request("GET", f"{API_BASE}/repos/{repo}/pulls/{number}", token)
+    if not isinstance(pr, dict) or pr.get("state") != "open" or pr.get("draft"):
+        print(f"Skipping PR #{number}: not an open non-draft pull request.")
+        return []
+    head = pr.get("head") or {}
+    head_ref = str(head.get("ref") or "")
+    title = str(pr.get("title") or "")
+    existing = _governance_label_names(pr, context=f"PR #{number}")
+    added: list[str] = []
+    gate_only = action in GOVERNANCE_GATE_ONLY_ACTIONS
+    if not gate_only:
+        changed_files = _pr_file_changes(fetch_pr_files(repo, number, token))
+        if not head_ref.startswith("bot/") and not changed_files.complete_for(
+            pr.get("changed_files")
+        ):
+            raise RuntimeError(
+                f"PR #{number} file list is incomplete: {changed_files.count} record(s), "
+                f"{len(set(changed_files.destinations))} unique destination(s), "
+                f"changed_files={pr.get('changed_files')!r}; refusing to classify "
+                "or write merge-gate"
+            )
+        planned = classify_pr(changed_files.paths, existing, head_ref=head_ref)
+        added = apply_labels_to_item(repo, number, planned, token, dry_run=dry_run)
+    if dry_run:
+        # Preview from the labels that would exist after this run without writing.
+        snapshot = _merge_gate_snapshot(
+            repo, number, pr, token, labels=[*existing, *added]
+        )
+        if snapshot is not None:
+            head_sha, state, description = snapshot
+            post_merge_gate(repo, head_sha, state, description, token, dry_run=True)
+    else:
+        reconcile_merge_gate(repo, number, token)
+    if not gate_only and not head_ref.startswith("bot/"):
+        report_duplicate_work(repo, number, title, changed_files, token, dry_run=dry_run, source_pr=pr)
+    return added
+
+
+def run_governance_event(
+    event_path: Path,
+    repo: str,
+    token: str,
+    *,
+    dry_run: bool = False,
+) -> list[str]:
+    """Run PR governance for a pull_request_target payload file."""
+    payload = json.loads(event_path.read_text(encoding="utf-8"))
+    pr = payload.get("pull_request")
+    number = payload.get("number")
+    if not isinstance(pr, dict) or type(number) is not int or number <= 0:
+        print("Event payload has no pull request; no action taken.")
+        return []
+    action = str(payload.get("action") or "")
+    return govern_pr(repo, number, token, action=action, dry_run=dry_run)
+
+
+def run_governance_item(
+    repo: str,
+    item_number: int,
+    token: str,
+    *,
+    dry_run: bool = False,
+) -> list[str]:
+    """Run full PR governance for one pull request number."""
+    return govern_pr(repo, item_number, token, action="", dry_run=dry_run)
+
+
+def _backfill_members(rows: list[Any]) -> dict[str, set[int]]:
+    """Group the active PR numbers by the commit whose status they share."""
+    members: dict[str, set[int]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise RuntimeError("Invalid PR entry in shared-commit backfill")
+        if row.get("state") in {"closed", "merged"}:
+            continue
+        if row.get("state") != "open" or type(row.get("draft")) is not bool:
+            raise RuntimeError("Invalid PR state in shared-commit backfill")
+        if row["draft"]:
+            continue
+        number = row.get("number")
+        head = row.get("head")
+        sha = head.get("sha") if isinstance(head, dict) else None
+        if type(number) is not int or number <= 0 or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise RuntimeError("Invalid PR identity in shared-commit backfill")
+        members.setdefault(sha, set()).add(number)
+    return members
+
+
+def run_merge_gate_backfill(repo: str, token: str, *, dry_run: bool = False) -> int:
+    """Refresh merge-gate statuses for all open non-draft pull requests.
+
+    Re-read siblings around each write. A second listing detects PRs that
+    joined or left a shared commit during the sweep without paginating all
+    open PRs for every candidate.
+    """
+    prs = fetch_open_pull_rows(repo, token)
+    numbers: list[int] = []
+    for pr in prs:
+        number = pr.get("number") if isinstance(pr, dict) else None
+        if type(number) is int and number > 0 and number not in numbers:
+            numbers.append(number)
+    count = 0
+    for number in numbers:
+        if reconcile_merge_gate(
+            repo, number, token, dry_run=dry_run, scope_rows=prs
+        ) is not None:
+            count += 1
+    if not dry_run and count:
+        before = _backfill_members(prs)
+        latest = fetch_open_pull_rows(repo, token)
+        for sha, members in _backfill_members(latest).items():
+            previous = before.get(sha, set())
+            if previous == members or not (previous or members.intersection(numbers)):
+                continue
+            for number in sorted(members):
+                if reconcile_merge_gate(
+                    repo, number, token, scope_rows=latest, expected_head=sha
+                ) is not None:
+                    break
+    print(f"merge-gate backfill: {count} open PRs")
+    return count
 
 
 _OPEN_QUERY = """
@@ -1638,19 +2750,89 @@ _AUDIT_CONVERGED = {
 _AUDIT_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED)(?![A-Z0-9a-z])")
 _AUDIT_UNVERIFIED = re.compile(r"(?<![A-Z0-9a-z])UNVERIFIED(?![A-Z0-9a-z])")
 _AUDIT_ANY_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED|UNVERIFIED)(?![A-Z0-9a-z])")
-_AUDIT_TOP_BULLET = re.compile(r"^- \*\*([^*]+)\*\*:?[ \t]+(.*)$")
-_AUDIT_ANY_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\*\*([^*]+)\*\*(?::[ \t]*|[ \t]+)(.*)$")
-_AUDIT_LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d+[.)])[ \t]+(.*)$")
-_AUDIT_V2_STATUS = re.compile(
-    r"^(?:\*\*|__)?(PASS|BLOCK|UNVERIFIED)(?:\*\*|__)?(?:([ \t\u3000—–\-:：。/／|｜\x00].*)|)$"
+_AUDIT_TOP_BULLET = re.compile(r"^- \*\*([^*]+)\*\*(?:：[ \t]*|:[ \t]+|[ \t]+)(.*)$")
+# Scan the entire suffix for objections, even when the separator isn't
+# recognized by the item grammar. Only _AUDIT_TOP_BULLET can supply a pass.
+_AUDIT_BOLD_KEY = re.compile(
+    r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:\*\*[^*]+\*\*|__(?:(?!__).)+__)"
 )
-_AUDIT_V2_SCOPE = re.compile(r"^\*\*Scope\*\*:[ \t]*(.*)$")
-_AUDIT_V2_HIGH_IMPACT = re.compile(r"^\*\*High-Impact\*\*:[ \t]*(.*)$")
-_AUDIT_V2_MICRO_RSI = frozenset({"**Micro-RSI**", "### Micro-RSI"})
+# A formatted key followed by a separator is an item, even if it cannot
+# supply a positive audit. Keep ordinary emphasized prose out of this rule.
+_AUDIT_ANY_BULLET = re.compile(_AUDIT_BOLD_KEY.pattern + r"(?=[\W_]).*")
+_AUDIT_LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d+[.)])[ \t]+(.*)$")
+_V2_STATUS_MAP: dict[str, str] = {
+    "PASS": "PASS",
+    "通过": "PASS",
+    "BLOCK": "BLOCK",
+    "阻塞": "BLOCK",
+    "UNVERIFIED": "UNVERIFIED",
+    "未核实": "UNVERIFIED",
+}
+_AUDIT_V2_STATUS = re.compile(
+    r"^(?:\*\*|__)?(PASS|BLOCK|UNVERIFIED|通过|阻塞|未核实)(?:\*\*|__)?(?:([ \t\u3000—–\-:：。，,/／|｜（(\x00].*)|)$"
+)
+_AUDIT_SLASH_BLOCK = re.compile(
+    r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:BLOCK|FAIL|CHANGES_REQUIRED|阻塞)(?:\*\*|__)?(?![A-Za-z0-9])"
+)
+_AUDIT_SLASH_UNVERIFIED = re.compile(
+    r"^[/／|｜ \t\u3000\x00]*(?:\*\*|__)?(?:UNVERIFIED|未核实)(?:\*\*|__)?(?![A-Za-z0-9])"
+)
+# Markdown emphasis delimits a status even when adjacent to other words.
+# Only suppress a token after a clear local denial, never across clauses.
+_AUDIT_ZH_STATUS = re.compile(r"(?<![^\W_])(阻塞|未核实)(?![^\W_])")
+_AUDIT_ZH_DENIAL = re.compile(r"(?:不存在|未发现|没有|已排除|(?<!有)无|非)$")
+# Quotes and inline filenames do not end a clause. Split before removing
+# spaces so sentence-final periods and dots inside a name stay distinct.
+_AUDIT_ZH_CLAUSE_BREAK = re.compile(r"[，。；！？,;!?]|\.(?![a-zA-Z0-9])")
+# Modal phrases scope over the clause, regardless of the verification verb.
+# A lone negative character needs a local predicate: it can also be part
+# of an unrelated word (不同, 疑点) elsewhere in an affirmative rationale.
+_AUDIT_ZH_QUALIFIER = re.compile(
+    r"无法|无从|没法|不能|未能|尚未|并未|未曾|难以|未必|不敢|不可|不足以|是否|存疑|尚待|有待"
+    r"|(?:[非不未没难否]|不是|没有)(?:确认|核实|验证|认定|断言|确定|证明|证实|说明|保证|判定)?$"
+)
+_AUDIT_V2_SCOPE = re.compile(r"^\*\*(?:Scope|审查范围)\*\*[:：][ \t]*(.*)$")
+_AUDIT_V2_SCOPE_SPLIT = re.compile(r"[,，、]")
+_AUDIT_V2_HIGH_IMPACT = re.compile(r"^\*\*(?:High-Impact|高影响基建)\*\*[:：][ \t]*(.*)$")
+_AUDIT_V2_MICRO_RSI = frozenset({"**Micro-RSI**", "### Micro-RSI", "**流程改进建议**", "### 流程改进建议"})
+_V2_SCOPE_PREFIXES = ("**Scope**", "**审查范围**")
+_V2_HIGH_IMPACT_PREFIXES = ("**High-Impact**", "**高影响基建**")
+_V2_HIGH_IMPACT_REQUIRED_VALUES = frozenset({"REQUIRED", "必查"})
+_V2_DISALLOWED_HEADERS = ("**Blocking Findings**", "**阻塞项**")
 _V2_CORE = frozenset({"Intent", "System", "Safety"})
 _V2_TRACKS = frozenset({"S", "K", "E", "W", "G"})
 _V2_HIGH_IMPACT_KEY = "High-Impact"
 _V2_ALL_KEYS = _V2_CORE | _V2_TRACKS | {_V2_HIGH_IMPACT_KEY}
+_V2_CORE_ALIASES: dict[str, str] = {
+    "Intent": "Intent",
+    "意图对齐": "Intent",
+    "System": "System",
+    "全系统对齐": "System",
+    "Safety": "Safety",
+    "安全底线": "Safety",
+}
+_V2_TRACK_ALIASES: dict[str, str] = {
+    "S": "S",
+    "法律语义": "S",
+    "K": "K",
+    "Lean 内核": "K",
+    "Lean内核": "K",
+    "E": "E",
+    "工程与自动化": "E",
+    "W": "W",
+    "文档与站点": "W",
+    "G": "G",
+    "治理与协作": "G",
+}
+_V2_HIGH_IMPACT_ALIASES: dict[str, str] = {
+    "High-Impact": _V2_HIGH_IMPACT_KEY,
+    "高影响基建": _V2_HIGH_IMPACT_KEY,
+}
+_V2_KEY_ALIASES: dict[str, str] = {
+    **_V2_CORE_ALIASES,
+    **_V2_TRACK_ALIASES,
+    **_V2_HIGH_IMPACT_ALIASES,
+}
 _AUDIT_RATIONALE_CONTENT = re.compile(r"[0-9A-Za-z\u4e00-\u9fff]")
 _AUDIT_HEAD_SHA = re.compile(r"[0-9a-f]{40}")
 _AUDIT_HIDDEN = re.compile(
@@ -1743,19 +2925,97 @@ def _strip_list_nested_hidden(text: str) -> tuple[str, bool, bool]:
     return ("\n".join(out), has_example, incomplete)
 
 
-def _scan_visible_bullet_objections(lines: list[str]) -> tuple[bool, bool, bool]:
-    """Return ``(has_block, has_unverified, has_noncanonical)`` across visible list bullets."""
-    has_block = has_unverified = has_noncanonical = False
-    for line in lines:
-        mb = _AUDIT_ANY_BULLET.fullmatch(line)
-        if not mb:
+def _bullet_objection(text: str) -> str | None:
+    """Scan all visible status tokens. A denial applies to one token only."""
+    ms = _AUDIT_V2_STATUS.match(text)
+    status = _V2_STATUS_MAP[ms.group(1)] if ms else None
+    lead = (ms.group(2) or "").lstrip(" \t\u3000\x00") if ms else ""
+    slash = status == "PASS" and lead[:1] in {"/", "／", "|", "｜"}
+    if status == "BLOCK" or _AUDIT_CONFLICT.search(text) or (slash and _AUDIT_SLASH_BLOCK.match(lead)):
+        return "BLOCK"
+    unverified = bool(
+        status == "UNVERIFIED" or _AUDIT_UNVERIFIED.search(text)
+        or (slash and _AUDIT_SLASH_UNVERIFIED.match(lead))
+    )
+    # Search only the gap since the last token, even in a long list.
+    start = 0
+    for match in _AUDIT_ZH_STATUS.finditer(text):
+        clause = _AUDIT_ZH_CLAUSE_BREAK.split(text[start:match.start()])[-1]
+        prefix = re.sub(r"[\s*_]+", "", clause)
+        start = match.end()
+        denial = _AUDIT_ZH_DENIAL.search(prefix)
+        if denial:
+            context = prefix[:denial.start()].rstrip("：“‘「『（【《:('\"[")
+            if not _AUDIT_ZH_QUALIFIER.search(context):
+                continue
+        if match.group(1) == "阻塞":
+            return "BLOCK"
+        unverified = True
+    return "UNVERIFIED" if unverified else None
+
+
+_AUDIT_NEXT_BLOCK = re.compile(r"^(?:(?:[-*+]|\d+[.)]|#{1,6})(?:[ \t]|$)|>|\|.*\|)")
+
+
+def _bullet_text(lines: list[str], index: int, rest: str, content_indent: int) -> str:
+    """Join visible prose for objections only. Positive evidence stays line-based."""
+    parts = [rest]
+    blank = False
+    for i in range(index + 1, len(lines)):
+        line = lines[i].expandtabs(4)
+        text = line.lstrip(" ")
+        if not text:
+            blank = True
             continue
-        rest = mb.group(2).strip()
-        if _AUDIT_CONFLICT.search(rest):
-            has_block = True
-        elif _AUDIT_UNVERIFIED.search(rest):
-            has_unverified = True
-        if not _AUDIT_TOP_BULLET.fullmatch(line):
+        if (
+            _AUDIT_NEXT_BLOCK.match(text) or _AUDIT_VERDICT.match(text) or _AUDIT_SIGNATURE.fullmatch(text)
+            or text in _AUDIT_V2_MICRO_RSI or text.startswith(_V2_SCOPE_PREFIXES + _V2_HIGH_IMPACT_PREFIXES)
+        ):
+            break
+        if blank:
+            # After a blank, lazy continuation ends. A new paragraph must
+            # belong to this item and not be an indented code example.
+            if not content_indent <= len(line) - len(text) < content_indent + 4:
+                break
+            parts.append("。")
+            blank = False
+        parts.append(text)
+    return " ".join(parts).lstrip(" \t\u3000:：")
+
+
+def _scan_visible_bullet_objections(lines: list[str]) -> tuple[bool, bool, bool]:
+    """Return (block, unverified, noncanonical) independently of positive evidence."""
+    has_block = has_unverified = has_noncanonical = False
+    # A blank followed by four extra spaces starts code at the current
+    # list depth. Ignore even bold-looking keys until the code ends.
+    indents = [0]
+    after_blank_or_code = False
+    for index, line in enumerate(lines):
+        expanded = line.expandtabs(4)
+        text = expanded.lstrip(" ")
+        if not text:
+            after_blank_or_code = True
+            continue
+        indent = len(expanded) - len(text)
+        # Less-indented prose can still continue the same list paragraph.
+        if after_blank_or_code or _AUDIT_NEXT_BLOCK.match(text):
+            while indent < indents[-1]:
+                indents.pop()
+        if after_blank_or_code and indent >= indents[-1] + 4:
+            continue
+        after_blank_or_code = False
+        marker = _AUDIT_LIST_START.match(text)
+        if not marker:
+            continue
+        indents.append(indent + marker.start(1))
+        key = _AUDIT_BOLD_KEY.match(line)
+        if not key:
+            continue
+        rest = _bullet_text(lines, index, line[key.end():], indents[-1])
+        objection = _bullet_objection(rest)
+        has_block |= objection == "BLOCK"
+        has_unverified |= objection == "UNVERIFIED"
+        if _AUDIT_ANY_BULLET.fullmatch(line) and not _AUDIT_TOP_BULLET.fullmatch(line):
             has_noncanonical = True
     return (has_block, has_unverified, has_noncanonical)
 
@@ -1797,20 +3057,35 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
     incomplete |= nested_incomplete
     heading = visible.partition("\n")[0].rstrip(" \t\x00")
     expected_v1 = f"### Independent 3-Track Audit (`{head}`)" if valid_head else ""
-    expected_v2 = f"### Independent PR Audit (`{head}`)" if valid_head else ""
+    expected_v2_headings = (
+        {
+            f"### Independent PR Audit (`{head}`)",
+            f"### 独立 PR 审查（`{head}`）",
+            f"### 独立 PR 审查 (`{head}`)",
+        }
+        if valid_head
+        else set()
+    )
     if heading.startswith("### Independent 3-Track Audit") and heading != expected_v1:
         return ("", None, False)
-    if heading.startswith("### Independent PR Audit") and heading != expected_v2:
+    if (
+        heading.startswith("### Independent PR Audit")
+        or heading.startswith("### 独立 PR 审查")
+    ) and heading not in expected_v2_headings:
         return ("", None, False)
     if incomplete:
         return (None, None, False)
 
-    lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
-    lines = [line for line in lines if line.strip()]
+    visible_lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
+    lines = [line for line in visible_lines if line.strip()]
     if lines and _AUDIT_SIGNATURE.fullmatch(lines[-1]):
         lines.pop()
     verdicts = [line for line in lines if _AUDIT_VERDICT.match(line)]
-    proto = "v2" if (valid_head and heading == expected_v2) else ("v1" if (valid_head and heading == expected_v1) else None)
+    proto = (
+        "v2"
+        if (valid_head and heading in expected_v2_headings)
+        else ("v1" if (valid_head and heading == expected_v1) else None)
+    )
     if any(_AUDIT_CONFLICT.search(line) for line in verdicts):
         return ("CHANGES_REQUIRED", proto, False)
     if any(_AUDIT_UNVERIFIED.search(line) for line in verdicts):
@@ -1827,94 +3102,62 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
             audit_lines = body_lines
             micro_lines = []
 
-        has_block = has_unverified = duplicate_item = bad_pass = False
+        # Check both sections before interpreting any item as positive evidence.
+        has_block, has_unverified, _ = _scan_visible_bullet_objections(visible_lines)
+        duplicate_item = bad_pass = False
         for line in micro_lines:
             stripped = line.lstrip(" \t")
-            if stripped.startswith("**Scope**") or stripped.startswith("**High-Impact**"):
+            if (stripped.startswith(_V2_SCOPE_PREFIXES) or stripped.startswith(_V2_HIGH_IMPACT_PREFIXES)
+                    or _AUDIT_ANY_BULLET.fullmatch(line)):
                 invalid = True
-            else:
-                mb = _AUDIT_ANY_BULLET.fullmatch(line)
-                if mb and mb.group(1).strip() in _V2_ALL_KEYS:
-                    invalid = True
-                    ms = _AUDIT_V2_STATUS.match(mb.group(2).strip())
-                    if ms:
-                        if ms.group(1) == "BLOCK":
-                            has_block = True
-                        elif ms.group(1) == "UNVERIFIED":
-                            has_unverified = True
-                    elif _AUDIT_CONFLICT.search(mb.group(2)):
-                        has_block = True
-                    elif _AUDIT_UNVERIFIED.search(mb.group(2)):
-                        has_unverified = True
 
         scope_values: list[str] = []
         hi_values: list[str] = []
         items: dict[str, str] = {}
         for line in audit_lines:
             stripped = line.lstrip(" \t")
-            if stripped.startswith("**Scope**"):
+            if stripped.startswith(_V2_SCOPE_PREFIXES):
                 ms = _AUDIT_V2_SCOPE.fullmatch(line)
                 if ms:
                     scope_values.append(ms.group(1).strip())
                 else:
                     invalid = True
-            elif stripped.startswith("**High-Impact**"):
+            elif stripped.startswith(_V2_HIGH_IMPACT_PREFIXES):
                 mh = _AUDIT_V2_HIGH_IMPACT.fullmatch(line)
                 if mh:
                     hi_values.append(mh.group(1).strip())
                 else:
                     invalid = True
-            elif stripped.startswith(("**Blocking Findings**",)):
+            elif stripped.startswith(_V2_DISALLOWED_HEADERS):
                 invalid = True
             elif _AUDIT_ANY_BULLET.fullmatch(line) or stripped.startswith(("- **", "* **", "+ **")):
-                mb_any = _AUDIT_ANY_BULLET.fullmatch(line)
                 mb_top = _AUDIT_TOP_BULLET.fullmatch(line)
-                if not mb_any:
-                    if _AUDIT_CONFLICT.search(stripped):
-                        has_block = True
-                    elif _AUDIT_UNVERIFIED.search(stripped):
-                        has_unverified = True
+                if not mb_top:
+                    # Explicit objections on noncanonical items were scanned above.
+                    # Preserve the fallback for malformed or unclosed bold labels.
+                    if not _AUDIT_BOLD_KEY.match(line):
+                        objection = _bullet_objection(stripped)
+                        has_block |= objection == "BLOCK"
+                        has_unverified |= objection == "UNVERIFIED"
                     invalid = True
                     continue
-                if not mb_top:
-                    # Indented or non-'-' list markers cannot supply positive evidence,
-                    # but still propagate explicit BLOCK/UNVERIFIED objections.
-                    invalid = True
-                key = mb_any.group(1).strip()
-                rest = mb_any.group(2).strip()
+                key = _V2_KEY_ALIASES.get(mb_top.group(1).strip())
+                rest = mb_top.group(2).strip()
                 ms = _AUDIT_V2_STATUS.match(rest)
                 if not ms:
-                    if _AUDIT_CONFLICT.search(rest):
-                        has_block = True
-                    elif _AUDIT_UNVERIFIED.search(rest):
-                        has_unverified = True
                     invalid = True
                     continue
-                status = ms.group(1)
-                tail = ms.group(2) or ""
-                if status == "BLOCK":
-                    has_block = True
-                elif status == "UNVERIFIED":
-                    has_unverified = True
-                elif status == "PASS":
+                status = _V2_STATUS_MAP[ms.group(1)]
+                if status == "PASS":
+                    tail = ms.group(2) or ""
                     lead = tail.lstrip(" \t\u3000\x00")
-                    if lead[:1] in {"/", "／", "|", "｜"}:
-                        if _AUDIT_CONFLICT.search(tail):
-                            has_block = True
-                        elif _AUDIT_UNVERIFIED.search(tail):
-                            has_unverified = True
+                    if lead[:1] in {"/", "／", "|", "｜"} or not _has_non_empty_rationale(tail):
                         bad_pass = True
-                    elif _AUDIT_CONFLICT.search(tail):
-                        has_block = True
-                    elif _AUDIT_UNVERIFIED.search(tail):
-                        has_unverified = True
-                    elif not _has_non_empty_rationale(tail):
-                        bad_pass = True
-                if key not in _V2_ALL_KEYS:
+                if key is None:
                     invalid = True
                 elif key in items:
                     duplicate_item = True
-                elif mb_top:
+                else:
                     items[key] = status
 
         if has_block:
@@ -1936,18 +3179,19 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
         ):
             return ("", "v2", False)
 
-        raw_tokens = [tok.strip() for tok in scope_values[0].split(",")]
+        raw_tokens = [tok.strip() for tok in _AUDIT_V2_SCOPE_SPLIT.split(scope_values[0])]
+        norm_tokens = [_V2_TRACK_ALIASES.get(tok) for tok in raw_tokens]
         if (
-            not raw_tokens
-            or any(tok not in _V2_TRACKS for tok in raw_tokens)
-            or len(raw_tokens) != len(set(raw_tokens))
+            not norm_tokens
+            or any(tok is None for tok in norm_tokens)
+            or len(norm_tokens) != len(set(norm_tokens))
         ):
             return ("", "v2", False)
-        declared_scope = set(raw_tokens)
+        declared_scope = {tok for tok in norm_tokens if tok is not None}
 
         hi_declared = False
         if hi_values:
-            if hi_values[0] != "REQUIRED":
+            if hi_values[0] not in _V2_HIGH_IMPACT_REQUIRED_VALUES:
                 return ("", "v2", False)
             hi_declared = True
 
@@ -1957,8 +3201,7 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
         return ("", "v2", False)
 
     if proto == "v1":
-        body_lines = lines[1:-1] if (len(lines) >= 2 and lines[-1] in verdicts) else lines[1:]
-        v1_has_block, v1_has_unverified, v1_has_noncanonical_bullet = _scan_visible_bullet_objections(body_lines)
+        v1_has_block, v1_has_unverified, v1_has_noncanonical_bullet = _scan_visible_bullet_objections(visible_lines)
         if v1_has_block:
             return ("CHANGES_REQUIRED", "v1", False)
         if v1_has_unverified:
@@ -2050,11 +3293,13 @@ def _evaluate_head_reviews(
         state = review["state"]
         if (
             reviewer.get("__typename") != "User" or not login or login.casefold() == author.casefold()
+            or _is_ignored_bot_login(login)
             or state == "PENDING" or (review.get("commit") or {}).get("oid") != head
         ):
             continue
         key = login.casefold()
-        if state == "COMMENTED":
+        # Parse an audit independently of the formal approval bit.
+        if state in ("COMMENTED", "APPROVED"):
             verdict, proto, hi_ok = _audit_details(review.get("body") or "", head)
         else:
             verdict, proto, hi_ok = ("", None, False)
@@ -2079,12 +3324,11 @@ def _evaluate_head_reviews(
     if not converged_entries:
         return (False, False, None, False, "NOT_APPLICABLE", False)
 
+    # A legacy audit from another reviewer cannot erase verified high-impact evidence.
+    if any(hi_ok for _, hi_ok in converged_entries):
+        return (True, True, "v2", True, "VERIFIED", False)
     if any(proto == "v1" for proto, _ in converged_entries):
         return (True, True, "v1", False, "NOT_APPLICABLE", False)
-
-    hi_verified = any(hi_ok for _, hi_ok in converged_entries)
-    if hi_verified:
-        return (True, True, "v2", True, "VERIFIED", False)
     if high_impact_needed is False:
         return (True, True, "v2", False, "NOT_REQUIRED", False)
     if high_impact_needed is True:
@@ -2111,6 +3355,21 @@ def _independent_converged_head(
     return _independent_audit_state(node, author, high_impact_needed=high_impact_needed)[0]
 
 
+def _required_checks_failed(context_nodes: list[dict[str, Any]]) -> bool:
+    """Only classify one settled, unambiguous result per required check."""
+    required = {"verify", "verify-national"}
+    runs = [c for c in context_nodes if c.get("name") in required]
+    if len(runs) != len(required) or {c["name"] for c in runs} != required:
+        return False
+    failures = {"FAILURE", "TIMED_OUT"}
+    outcomes = {c.get("conclusion") for c in runs}
+    return (
+        all(c.get("status") == "COMPLETED" for c in runs)
+        and outcomes <= failures | {"SUCCESS"}
+        and bool(outcomes & failures)
+    )
+
+
 def _review_metadata(
     node: dict[str, Any],
     *,
@@ -2132,6 +3391,7 @@ def _review_metadata(
         r for r in reviews["nodes"]
         if r.get("author")
         and r["author"]["__typename"] == "User"
+        and not _is_ignored_bot_login(r["author"].get("login"))
         and (not author or r["author"]["login"].casefold() != author.casefold())
     ]
     approvals = [r for r in opinions if r["state"] == "APPROVED"]
@@ -2155,10 +3415,16 @@ def _review_metadata(
             for c in context_nodes
         )
     )
+    head_oid = node.get("headRefOid")
+    valid_head_oid = isinstance(head_oid, str) and bool(head_oid)
+    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
     if has_action_required:
         checks_detail = "ACTION_REQUIRED"
     elif passed:
         checks_detail = "SUCCESS"
+    elif (complete and commit_matches_head and _AUDIT_HEAD_SHA.fullmatch(head_oid)
+          and rollup.get("state") == "FAILURE" and _required_checks_failed(context_nodes)):
+        checks_detail = "FAILURE"
     elif rollup_present and (
         rollup is None
         or (
@@ -2190,9 +3456,11 @@ def _review_metadata(
     else:
         converged, text_converged, proto, hi_verified, hi_state = (False, False, None, False, "NOT_APPLICABLE")
 
-    head_oid = node.get("headRefOid")
-    valid_head_oid = isinstance(head_oid, str) and bool(head_oid)
-    all_cr_reviews = [r for r in reviews["nodes"] if r.get("state") == "CHANGES_REQUESTED"]
+    all_cr_reviews = [
+        r for r in reviews["nodes"]
+        if r.get("state") == "CHANGES_REQUESTED"
+        and not _is_ignored_bot_login((r.get("author") or {}).get("login"))
+    ]
     cr_all_stale_sha = (
         opinions_complete
         and valid_head_oid
@@ -2206,7 +3474,6 @@ def _review_metadata(
     )
     # Bind the new triage buckets to the commit supplying both the CI rollup and
     # revision time, without changing the existing review_stage contract.
-    commit_matches_head = valid_head_oid and commit_obj.get("oid") == head_oid
     stale_changes_requested_only = bool(
         changes_requested and cr_all_stale_sha and not head_has_objection and commit_matches_head
     )
@@ -2382,8 +3649,11 @@ def fetch_live_snapshot(
         files: list[str] = []
         files_complete = False
         if file_fetches < max_pr_file_fetches:
-            files = fetch_pr_files(repo, int(pr["number"]), token)
-            files_complete = len(files) < 3000
+            changes = _pr_file_changes(fetch_pr_files(repo, int(pr["number"]), token))
+            files = changes.paths
+            # REST caps records, not the number of paths touched by renames.
+            expected = pr.get("changed_files", changes.count)
+            files_complete = changes.count < 3000 and changes.complete_for(expected)
             file_fetches += 1
         node = pr_nodes.get((pr["number"], (pr.get("head") or {}).get("sha")))
         meta = (
@@ -2419,7 +3689,7 @@ def fetch_live_snapshot(
     for pr in merged_recent:
         files = []
         if file_fetches < max_pr_file_fetches + 20:
-            files = fetch_pr_files(repo, int(pr["number"]), token)
+            files = _pr_file_changes(fetch_pr_files(repo, int(pr["number"]), token)).paths
             file_fetches += 1
         merged_out.append(
             {
@@ -2468,9 +3738,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--baseline", type=Path, help="Compare queues with an earlier --json-out for the same repository")
     parser.add_argument("--max-pr-file-fetches", type=int, default=40, help="Cap live PR file-list API fetches")
     parser.add_argument("--triage-event", type=Path, help="Run GitHub Actions event triage from GITHUB_EVENT_PATH")
-    parser.add_argument("--event-name", default="", help="GitHub Actions event name (issues / workflow_run / schedule)")
+    parser.add_argument("--event-name", default="", help="GitHub Actions event name (issues / schedule)")
     parser.add_argument("--triage-item", type=int, help="Run triage on a single Issue or PR number")
-    parser.add_argument("--dry-run", action="store_true", help="Do not mutate GitHub labels")
+    parser.add_argument("--governance-event", type=Path, help="Run PR governance from a GITHUB_EVENT_PATH payload")
+    parser.add_argument("--governance-item", type=int, help="Run PR governance for one pull request number")
+    parser.add_argument(
+        "--merge-gate-backfill",
+        action="store_true",
+        help="Refresh merge-gate statuses for all open non-draft pull requests",
+    )
+    parser.add_argument("--dry-run", action="store_true", help="Do not mutate GitHub labels, comments or statuses")
     return parser
 
 
@@ -2479,7 +3756,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.baseline:
-        if args.triage_event is not None or args.triage_item is not None:
+        if (
+            args.triage_event is not None
+            or args.triage_item is not None
+            or args.governance_event is not None
+            or args.governance_item is not None
+            or args.merge_gate_backfill
+        ):
             parser.error("--baseline is for digest mode only")
         try:
             for output in (args.output, args.json_out):
@@ -2488,6 +3771,27 @@ def main(argv: list[str] | None = None) -> int:
             previous = json.loads(args.baseline.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
             parser.error(f"--baseline: {error}")
+
+    governance_modes = [
+        args.governance_event is not None,
+        args.governance_item is not None,
+        args.merge_gate_backfill,
+    ]
+    if any(governance_modes):
+        if sum(governance_modes) != 1:
+            parser.error("choose only one of --governance-event, --governance-item, --merge-gate-backfill")
+        if args.triage_event is not None or args.triage_item is not None:
+            parser.error("triage and governance modes cannot be combined")
+        if args.governance_item is not None and args.governance_item <= 0:
+            parser.error("--governance-item must be a positive pull request number")
+        token = _resolve_github_token()
+        if args.governance_event is not None:
+            run_governance_event(args.governance_event, args.repo, token, dry_run=args.dry_run)
+        elif args.governance_item is not None:
+            run_governance_item(args.repo, args.governance_item, token, dry_run=args.dry_run)
+        else:
+            run_merge_gate_backfill(args.repo, token, dry_run=args.dry_run)
+        return 0
 
     if args.triage_event is not None:
         token = _resolve_github_token()
