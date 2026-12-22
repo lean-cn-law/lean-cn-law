@@ -2876,13 +2876,17 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
           $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? => $render:term) := model |
       Macro.throwErrorAt model "invalid named model word"
     let bound := mkIdentFrom name (mapping ++ name.getId)
-    let field ← exposure.mapM fun spec => do
-      let `(articleFieldExposure| exposes $[$field:ident]?) := spec |
-        Macro.throwErrorAt spec "expected a field exposure"
-      if let some field := field then return field
-      unless role.any (fun r => r.raw[0].getAtomVal == "root_field") do
-        Macro.throwErrorAt spec "bare exposes requires a root_field"
-      return mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId)
+    -- Bare exposure names this very sentence field. An explicit projection
+    -- can refer to another declaration and does not imply a new field.
+    let (role, field) ← match exposure with
+      | none => pure (role, none)
+      | some spec => do
+        let `(articleFieldExposure| exposes $[$field:ident]?) := spec |
+          Macro.throwErrorAt spec "expected a field exposure"
+        if let some field := field then pure (role, some field)
+        else
+          let own := mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId)
+          pure (some (← `(articleNodeRole| root_field)), some own)
     -- AI: The node header already carries the original text and native lexical
     -- category. A typed value can supply just its review fields.
     let render ← match render with

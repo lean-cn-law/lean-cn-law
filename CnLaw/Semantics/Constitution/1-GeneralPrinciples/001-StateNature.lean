@@ -358,7 +358,7 @@ formalized_article article1
                 value := .temporalConcept stateNature.ideology
                 scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
       | NOUN "制度" =>
-          model root_field classification : (ObjectId × ObjectId) :=
+          model classification : (ObjectId × ObjectId) :=
                 ⟨⟨"cn.constitution.socialistSystem"⟩, stateNature.ideology⟩
               exposes =>
               { explanation := "具体制度是否符合条件，由「社会主义制度」短语的解释按时点核查。"

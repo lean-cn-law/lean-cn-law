@@ -73,6 +73,20 @@ example : ((showFields.components.filter fun word =>
     ["甲", "乙"].contains word.text).map (·.value)) =
     [.term showFields.pair, .term (⟨"fixture.right"⟩ : ObjectId)] := rfl
 
+-- Exposing the word's own field implies root membership. A separate
+-- local word of the same type does not acquire that interface.
+formalized_article exposedExample retained_from .enacted2020 where
+  | S ownField source 11 "1"
+    | NOUN
+      | NOUN "owner" =>
+          model localOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+      | NOUN "alias" =>
+          model ownerAlias := ownField.localOwner exposes => { explanation := "Same owner." }
+    | PUNCT "."
+
+example : ownField.model.expected.ownerAlias = ownField.localOwner := rfl
+example : ownField.model.Shape := ⟨ownField.ownerAlias⟩
+
 /- Only the Type binder is supplied. The next argument and ordinary
 functions in the same sentence must remain available to the caller. -/
 formalized_article familyExample retained_from .enacted2020 where
