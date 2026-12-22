@@ -21,8 +21,8 @@ Building alongside the pre-existing Chief Executive eligibility model (`CnLaw.Se
 
 All seven proofs track the statutory text and reference the relevant NPCSC interpretations (the 1999, 2005, 2011, and 2016 NPCSC interpretations are external references not yet onboarded in `corpus/`; the 1997 Decision on Art. 160 is indexed at `corpus/catalog/mirror_8cfb75c.json:L372–L379`, `sha256: a8409a5a0a1afcb5c93556379e96e0b0b1a65e2e8e9f5fbe86188ca47e4cd64c`) without hiding conflicts or pre-empting final doctrinal classification (legislative technical defect, interpretive gap, or deliberate institutional design):
 
-1. **Art. 24(2)(3): Parent-Status Timing Divergence for Chinese-Citizen Children Born Outside Hong Kong** (`art24_par3_timing_divergence`, `art24_par3_exact_disagreement_domain`)
-   - Models both the broad literal reading (parent acquires category (1) or (2) status at any time) and the 1999-06-26 NPCSC interpretation reading (at least one parent must already satisfy (1) or (2) at the child's birth) as `.unverified` `Interpretation.Candidate` records, proving non-vacuous `Interpretation.DisagreeOn` on a concrete witness and universally characterizing their exact disagreement domain.
+1. **Art. 24(2)(3): Parent-Status Timing Substantive Divergence and Missing-Evidence Distinction for Chinese-Citizen Children Born Outside Hong Kong** (`art24_par3_timing_divergence`, `art24_par3_exact_disagreement_domain`, `art24_par3_decided_vs_missing_evidence_cases`)
+   - Models both the broad literal reading (parent acquires category (1) or (2) status at any time) and the 1999-06-26 NPCSC interpretation reading (at least one parent must already satisfy (1) or (2) at the child's birth) as `.unverified` `Interpretation.Candidate` records; each candidate's `applies` guard requires its corresponding parent-qualification fact to be decided (`≠ .undetermined`). Over their common domain (both parent-qualification facts decided), `art24_par3_exact_disagreement_domain` universally proves that the two candidates yield opposite conclusions if and only if one is `.established` and the other is explicitly `.negated` (matching the three-valued business outputs), with `art24_par3_timing_divergence` witnessing non-vacuous `Interpretation.DisagreeOn` when the parent attained qualification only after birth; when birth-time qualification evidence is missing (`parentCat1Or2AtChildBirth = .undetermined`) while current qualification is established, the 1999 NPCSC candidate does not apply (so no opposite substantive conclusion is reported) and the business output `cat3Npcsc1999Standard` stays `.undetermined` without blocking independent qualification such as 7-year continuous ordinary residence under category (2); when birth-time qualification is established, both readings hold.
 2. **Art. 46 vs. Art. 53(2): Replacement Chief Executive Term-Length Divergence and Post-Amendment Institutional Boundary** (`art46_art53_replacement_term_divergence`, `art46_art53_exact_disagreement_domain`, `art46_art53_post_amendment_defers_to_amended_method`)
    - Tracks the final paragraph of the 2005-04-27 NPCSC interpretation by scoping the dual-candidate comparison (`literal full-5-year (60-month)` vs. `2005 NPCSC remainder-term`) to the pre-2007 unamended five-year Election Committee regime, proving non-vacuous `Interpretation.DisagreeOn` and its exact disagreement domain; once the selection method is amended post-2007 without an explicit amended-method term input, the old remainder rule returns `none` (pending review) without asserting that the amended method necessarily prescribes a different month count.
 3. **Art. 49 vs. Art. 50(2): Same-Event Joint Disposition, Full Universal Binding, and Single-Dissolution-Per-Term Signature Lock** (`art49And50JointDisposition`, `art49_art50_single_dissolution_cap_forces_signature`, `art49_art50_joint_cap_and_lawful_contrasts`, `art49_art50_joint_full_tristate_spec`)
@@ -54,17 +54,19 @@ Programmatic extraction across all 9 `.lean` files under `CnLaw/Semantics/Consti
 | Module File | Article Scope | `.inEdition` Quotes |
 | --- | --- | --- |
 | `HkBasicLawCommon.lean` | Shared helpers | 0 |
-| `GeneralAndCentralRelations.lean` | Arts. 1–23 | 44 |
-| `FundamentalRights.lean` | Arts. 24–42 | 26 |
-| `ChiefExecutiveAndExecutive.lean` | Arts. 43, 45–65 | 33 |
-| `Legislature.lean` | Arts. 66–79 | 18 |
-| `JudiciaryDistrictsAndCivilService.lean` | Arts. 80–104 | 32 |
-| `EconomyAndFinance.lean` | Arts. 105–123 | 30 |
-| `ShippingAviationAndSocialCulture.lean` | Arts. 124–149 | 40 |
-| `ExternalAffairsInterpretationAndAmendment.lean` | Arts. 150–160 | 26 |
+| `HkBasicLawGeneralAndCentralRelations.lean` | Arts. 1–23 | 44 |
+| `HkBasicLawFundamentalRights.lean` | Arts. 24–42 | 26 |
+| `HkBasicLawChiefExecutiveAndExecutive.lean` | Arts. 43, 45–65 | 33 |
+| `HkBasicLawLegislature.lean` | Arts. 66–79 | 18 |
+| `HkBasicLawJudiciaryDistrictsAndCivilService.lean` | Arts. 80–104 | 32 |
+| `HkBasicLawEconomyAndFinance.lean` | Arts. 105–123 | 30 |
+| `HkBasicLawShippingAviationAndSocialCulture.lean` | Arts. 124–149 | 40 |
+| `HkBasicLawExternalAffairsInterpretationAndAmendment.lean` | Arts. 150–160 | 26 |
 | **Total** | **159 articles** | **249** |
 
 #### Per-Quote Verification Receipt (249 Quotes)
+
+> Note: The "Lean Module & Line" column below uses abbreviated filenames without the `HkBasicLaw` prefix, corresponding to `CnLaw/Semantics/Constitutional/PublicOffice/HkBasicLaw<ShortName>`.
 
 | # | Article & Paragraph | Lean Module & Line | In-Repo `S017` Baseline | Verification Tier |
 | --- | --- | --- | --- | --- |
@@ -116,28 +118,28 @@ Programmatic extraction across all 9 `.lean` files under `CnLaw/Semantics/Consti
 | 46 | Art. 24 p1 | `FundamentalRights.lean:L94` | `S017/Part001.lean:L52` (`i_44`) | Verbatim exact (in-repo N) |
 | 47 | Art. 24 p3 | `FundamentalRights.lean:L97` | `S017/Part001.lean:L54` (`i_46`) | Verbatim exact (in-repo N) |
 | 48 | Art. 24 p4 | `FundamentalRights.lean:L100` | `S017/Part001.lean:L55` (`i_47`) | Verbatim exact (in-repo N) |
-| 49 | Art. 25 p1 | `FundamentalRights.lean:L204` | `S017/Part001.lean:L56` (`i_48`) | Verbatim exact (in-repo N) |
-| 50 | Art. 26 p1 | `FundamentalRights.lean:L225` | `S017/Part001.lean:L57` (`i_49`) | Verbatim exact (in-repo N) |
-| 51 | Art. 27 p1 | `FundamentalRights.lean:L252` | `S017/Part001.lean:L58` (`i_50`) | Verbatim exact (in-repo N) |
-| 52 | Art. 28 p2 | `FundamentalRights.lean:L309` | `S017/Part001.lean:L60` (`i_52`) | Verbatim exact (in-repo N) |
-| 53 | Art. 28 p1 | `FundamentalRights.lean:L323` | `S017/Part001.lean:L59` (`i_51`) | Verbatim exact (in-repo N) |
-| 54 | Art. 29 p1 | `FundamentalRights.lean:L343` | `S017/Part001.lean:L61` | Verbatim joined (in-repo N) |
-| 55 | Art. 30 p1 | `FundamentalRights.lean:L368` | `S017/Part001.lean:L62` (`i_54`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
-| 56 | Art. 31 p1 | `FundamentalRights.lean:L405` | `S017/Part001.lean:L63` | Verbatim joined (in-repo N) |
-| 57 | Art. 32 p1 | `FundamentalRights.lean:L439` | `S017/Part001.lean:L64` (`i_56`) | Verbatim exact (in-repo N) |
-| 58 | Art. 32 p2 | `FundamentalRights.lean:L448` | `S017/Part001.lean:L65` (`i_57`) | Verbatim exact (in-repo N) |
-| 59 | Art. 33 p1 | `FundamentalRights.lean:L472` | `S017/Part001.lean:L66` (`i_58`) | Verbatim exact (in-repo N) |
-| 60 | Art. 34 p1 | `FundamentalRights.lean:L494` | `S017/Part001.lean:L67` (`i_59`) | Verbatim exact (in-repo N) |
-| 61 | Art. 35 p1 | `FundamentalRights.lean:L519` | `S017/Part001.lean:L68` (`i_60`) | Verbatim exact (in-repo N) |
-| 62 | Art. 35 p2 | `FundamentalRights.lean:L529` | `S017/Part001.lean:L69` (`i_61`) | Verbatim exact (in-repo N) |
-| 63 | Art. 36 p1 | `FundamentalRights.lean:L555` | `S017/Part001.lean:L70` | Verbatim joined (in-repo N) |
-| 64 | Art. 37 p1 | `FundamentalRights.lean:L582` | `S017/Part001.lean:L71` (`i_63`) | Verbatim exact (in-repo N) |
-| 65 | Art. 38 p1 | `FundamentalRights.lean:L606` | `S017/Part001.lean:L72` (`i_64`) | Verbatim exact (in-repo N) |
-| 66 | Art. 39 p1 | `FundamentalRights.lean:L630` | `S017/Part001.lean:L73` (`i_65`) | Verbatim exact (in-repo N) |
-| 67 | Art. 39 p2 | `FundamentalRights.lean:L653` | `S017/Part001.lean:L74` (`i_66`) | Verbatim exact (in-repo N) |
-| 68 | Art. 40 p1 | `FundamentalRights.lean:L685` | `S017/Part001.lean:L75` (`i_67`) | Verbatim exact (in-repo N) |
-| 69 | Art. 41 p1 | `FundamentalRights.lean:L710` | `S017/Part001.lean:L76` (`i_68`) | Verbatim exact (in-repo N) |
-| 70 | Art. 42 p1 | `FundamentalRights.lean:L753` | `S017/Part001.lean:L77` (`i_69`) | Verbatim exact (in-repo N) |
+| 49 | Art. 25 p1 | `FundamentalRights.lean:L210` | `S017/Part001.lean:L56` (`i_48`) | Verbatim exact (in-repo N) |
+| 50 | Art. 26 p1 | `FundamentalRights.lean:L231` | `S017/Part001.lean:L57` (`i_49`) | Verbatim exact (in-repo N) |
+| 51 | Art. 27 p1 | `FundamentalRights.lean:L258` | `S017/Part001.lean:L58` (`i_50`) | Verbatim exact (in-repo N) |
+| 52 | Art. 28 p2 | `FundamentalRights.lean:L315` | `S017/Part001.lean:L60` (`i_52`) | Verbatim exact (in-repo N) |
+| 53 | Art. 28 p1 | `FundamentalRights.lean:L329` | `S017/Part001.lean:L59` (`i_51`) | Verbatim exact (in-repo N) |
+| 54 | Art. 29 p1 | `FundamentalRights.lean:L349` | `S017/Part001.lean:L61` | Verbatim joined (in-repo N) |
+| 55 | Art. 30 p1 | `FundamentalRights.lean:L374` | `S017/Part001.lean:L62` (`i_54`) | Skeleton lead/truncated subset + mirror `8cfb75cfc5` |
+| 56 | Art. 31 p1 | `FundamentalRights.lean:L411` | `S017/Part001.lean:L63` | Verbatim joined (in-repo N) |
+| 57 | Art. 32 p1 | `FundamentalRights.lean:L445` | `S017/Part001.lean:L64` (`i_56`) | Verbatim exact (in-repo N) |
+| 58 | Art. 32 p2 | `FundamentalRights.lean:L454` | `S017/Part001.lean:L65` (`i_57`) | Verbatim exact (in-repo N) |
+| 59 | Art. 33 p1 | `FundamentalRights.lean:L478` | `S017/Part001.lean:L66` (`i_58`) | Verbatim exact (in-repo N) |
+| 60 | Art. 34 p1 | `FundamentalRights.lean:L500` | `S017/Part001.lean:L67` (`i_59`) | Verbatim exact (in-repo N) |
+| 61 | Art. 35 p1 | `FundamentalRights.lean:L525` | `S017/Part001.lean:L68` (`i_60`) | Verbatim exact (in-repo N) |
+| 62 | Art. 35 p2 | `FundamentalRights.lean:L535` | `S017/Part001.lean:L69` (`i_61`) | Verbatim exact (in-repo N) |
+| 63 | Art. 36 p1 | `FundamentalRights.lean:L561` | `S017/Part001.lean:L70` | Verbatim joined (in-repo N) |
+| 64 | Art. 37 p1 | `FundamentalRights.lean:L588` | `S017/Part001.lean:L71` (`i_63`) | Verbatim exact (in-repo N) |
+| 65 | Art. 38 p1 | `FundamentalRights.lean:L612` | `S017/Part001.lean:L72` (`i_64`) | Verbatim exact (in-repo N) |
+| 66 | Art. 39 p1 | `FundamentalRights.lean:L636` | `S017/Part001.lean:L73` (`i_65`) | Verbatim exact (in-repo N) |
+| 67 | Art. 39 p2 | `FundamentalRights.lean:L659` | `S017/Part001.lean:L74` (`i_66`) | Verbatim exact (in-repo N) |
+| 68 | Art. 40 p1 | `FundamentalRights.lean:L691` | `S017/Part001.lean:L75` (`i_67`) | Verbatim exact (in-repo N) |
+| 69 | Art. 41 p1 | `FundamentalRights.lean:L716` | `S017/Part001.lean:L76` (`i_68`) | Verbatim exact (in-repo N) |
+| 70 | Art. 42 p1 | `FundamentalRights.lean:L759` | `S017/Part001.lean:L77` (`i_69`) | Verbatim exact (in-repo N) |
 | 71 | Art. 43 p2 | `ChiefExecutiveAndExecutive.lean:L50` | `S017/Part001.lean:L79` (`i_71`) | Verbatim exact (in-repo N) |
 | 72 | Art. 43 p1 | `ChiefExecutiveAndExecutive.lean:L58` | `S017/Part001.lean:L78` (`i_70`) | Verbatim exact (in-repo N) |
 | 73 | Art. 45 p1 | `ChiefExecutiveAndExecutive.lean:L81` | `S017/Part001.lean:L81` (`i_73`) | Verbatim exact (in-repo N) |

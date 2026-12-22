@@ -21,8 +21,8 @@
 
 以下七项纯内核定理均忠实于基本法法定原文并参考相关全国人大常委会法律解释（1999、2005、2011、2016 年释法作为仓外参考背景尚未入库 `corpus/`；1997 年关于第 160 条处理香港原有法律的决定索引见 `corpus/catalog/mirror_8cfb75c.json:L372–L379`，`sha256: a8409a5a0a1afcb5c93556379e96e0b0b1a65e2e8e9f5fbe86188ca47e4cd64c`），不隐蔽冲突，亦不越权替代法学专家作最终定性（立法技术瑕疵、待补解释空白或立法有意制度安排）：
 
-1. **第 24 条第 2 款第（三）项：港外出生中国籍子女之父母资格时点双候选分歧**（`art24_par3_timing_divergence`、`art24_par3_exact_disagreement_domain`）
-   - 并列建立宽泛字面读法（不限定父母在子女出生时已满足第（一）或（二）项）与 1999 年 6 月 26 日全国人大常委会释法读法（子女出生时父母双方或一方须已符合第（一）或（二）项）两项 `.unverified` 候选解释，在父母于子女出生时尚未满七年居港、其后满七年的具体场景下证出非空真 `Interpretation.DisagreeOn`，并全称刻画两项读法的精确分歧域。
+1. **第 24 条第 2 款第（三）项：港外出生中国籍子女之父母资格时点双候选实体分歧与缺证区分**（`art24_par3_timing_divergence`、`art24_par3_exact_disagreement_domain`、`art24_par3_decided_vs_missing_evidence_cases`）
+   - 并列建立宽泛字面读法（不限定父母在子女出生时已满足第（一）或（二）项）与 1999 年 6 月 26 日全国人大常委会释法读法（子女出生时父母双方或一方须已符合第（一）或（二）项）两项 `.unverified` 候选解释；两候选 `applies` 均要求对应父母资格事实已核定（`≠ .undetermined`）。在共同适用域（两项父母资格均已核定）内，全称证出两候选给出相反结论当且仅当恰有一方为成立（`.established`）、另一方明确为否定（`.negated`），并在出生时尚未满七年、其后满七年的情形下证出非空真 `Interpretation.DisagreeOn`；当仅出生时资格证明材料缺失（`parentCat1Or2AtChildBirth = .undetermined`）而现时资格已证时，1999 释法候选不适用（不报告实体相反结论），且业务输出 `cat3Npcsc1999Standard` 保留 `.undetermined`，严格区分补证待核与实体否定，且不阻断如连续通常居港满 7 年等其他永久性居民类别（如第（二）项）独立成立；当出生时已符合时两读法同真。
 2. **第 46 条与第 53 条第 2 款：行政长官任内缺位补选任期长度双候选分歧与修改后产生办法边界**（`art46_art53_replacement_term_divergence`、`art46_art53_exact_disagreement_domain`、`art46_art53_post_amendment_defers_to_amended_method`）
    - 依 2005 年 4 月 27 日全国人大常委会释法末段区分制度适用域：在 2007 年前未修改产生办法的五年任期选委会历史适用域内，并列建立第 46 条字面完整五年（60 个月）读法与 2005 年释法剩余任期读法两项 `.unverified` 候选解释，证出非空真 `Interpretation.DisagreeOn` 并全称刻画精确分歧域；若 2007 年后产生办法依法修改且未输入新办法月数，单凭旧制剩余任期规则返回 `none` 待核，不主张新制必然给出不同月数。
 3. **第 49 条与第 50 条第 2 款：同案联立下“一任仅限解散一次”触发的二次拒签签署锁死及全称联合刻画**（`art49And50JointDisposition`、`art49_art50_single_dissolution_cap_forces_signature`、`art49_art50_joint_cap_and_lawful_contrasts`、`art49_art50_joint_full_tristate_spec`）
@@ -54,17 +54,19 @@
 | 模块文件 | 条款范围 | `.inEdition` 引文数 |
 | --- | --- | --- |
 | `HkBasicLawCommon.lean` | 共用辅助 | 0 |
-| `GeneralAndCentralRelations.lean` | 第 1–23 条 | 44 |
-| `FundamentalRights.lean` | 第 24–42 条 | 26 |
-| `ChiefExecutiveAndExecutive.lean` | 第 43、45–65 条 | 33 |
-| `Legislature.lean` | 第 66–79 条 | 18 |
-| `JudiciaryDistrictsAndCivilService.lean` | 第 80–104 条 | 32 |
-| `EconomyAndFinance.lean` | 第 105–123 条 | 30 |
-| `ShippingAviationAndSocialCulture.lean` | 第 124–149 条 | 40 |
-| `ExternalAffairsInterpretationAndAmendment.lean` | 第 150–160 条 | 26 |
+| `HkBasicLawGeneralAndCentralRelations.lean` | 第 1–23 条 | 44 |
+| `HkBasicLawFundamentalRights.lean` | 第 24–42 条 | 26 |
+| `HkBasicLawChiefExecutiveAndExecutive.lean` | 第 43、45–65 条 | 33 |
+| `HkBasicLawLegislature.lean` | 第 66–79 条 | 18 |
+| `HkBasicLawJudiciaryDistrictsAndCivilService.lean` | 第 80–104 条 | 32 |
+| `HkBasicLawEconomyAndFinance.lean` | 第 105–123 条 | 30 |
+| `HkBasicLawShippingAviationAndSocialCulture.lean` | 第 124–149 条 | 40 |
+| `HkBasicLawExternalAffairsInterpretationAndAmendment.lean` | 第 150–160 条 | 26 |
 | **合计** | **159 条** | **249** |
 
 #### 逐处引文核验回执（249 处）
+
+> 注：下表“Lean 模块与行号”列沿用不带 `HkBasicLaw` 前缀的简写文件名，对应仓内路径为 `CnLaw/Semantics/Constitutional/PublicOffice/HkBasicLaw<简写文件名>`。
 
 | 序号 | 条款与款次 | Lean 模块与行号 | 仓内 `S017` 基准位置 | 核验层级 |
 | --- | --- | --- | --- | --- |
@@ -116,28 +118,28 @@
 | 46 | 第 24 条第 1 款 | `FundamentalRights.lean:L94` | `S017/Part001.lean:L52` (`i_44`) | 仓内逐字一致 |
 | 47 | 第 24 条第 3 款 | `FundamentalRights.lean:L97` | `S017/Part001.lean:L54` (`i_46`) | 仓内逐字一致 |
 | 48 | 第 24 条第 4 款 | `FundamentalRights.lean:L100` | `S017/Part001.lean:L55` (`i_47`) | 仓内逐字一致 |
-| 49 | 第 25 条第 1 款 | `FundamentalRights.lean:L204` | `S017/Part001.lean:L56` (`i_48`) | 仓内逐字一致 |
-| 50 | 第 26 条第 1 款 | `FundamentalRights.lean:L225` | `S017/Part001.lean:L57` (`i_49`) | 仓内逐字一致 |
-| 51 | 第 27 条第 1 款 | `FundamentalRights.lean:L252` | `S017/Part001.lean:L58` (`i_50`) | 仓内逐字一致 |
-| 52 | 第 28 条第 2 款 | `FundamentalRights.lean:L309` | `S017/Part001.lean:L60` (`i_52`) | 仓内逐字一致 |
-| 53 | 第 28 条第 1 款 | `FundamentalRights.lean:L323` | `S017/Part001.lean:L59` (`i_51`) | 仓内逐字一致 |
-| 54 | 第 29 条第 1 款 | `FundamentalRights.lean:L343` | `S017/Part001.lean:L61` | 仓内多款拼接逐字一致 |
-| 55 | 第 30 条第 1 款 | `FundamentalRights.lean:L368` | `S017/Part001.lean:L62` (`i_54`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
-| 56 | 第 31 条第 1 款 | `FundamentalRights.lean:L405` | `S017/Part001.lean:L63` | 仓内多款拼接逐字一致 |
-| 57 | 第 32 条第 1 款 | `FundamentalRights.lean:L439` | `S017/Part001.lean:L64` (`i_56`) | 仓内逐字一致 |
-| 58 | 第 32 条第 2 款 | `FundamentalRights.lean:L448` | `S017/Part001.lean:L65` (`i_57`) | 仓内逐字一致 |
-| 59 | 第 33 条第 1 款 | `FundamentalRights.lean:L472` | `S017/Part001.lean:L66` (`i_58`) | 仓内逐字一致 |
-| 60 | 第 34 条第 1 款 | `FundamentalRights.lean:L494` | `S017/Part001.lean:L67` (`i_59`) | 仓内逐字一致 |
-| 61 | 第 35 条第 1 款 | `FundamentalRights.lean:L519` | `S017/Part001.lean:L68` (`i_60`) | 仓内逐字一致 |
-| 62 | 第 35 条第 2 款 | `FundamentalRights.lean:L529` | `S017/Part001.lean:L69` (`i_61`) | 仓内逐字一致 |
-| 63 | 第 36 条第 1 款 | `FundamentalRights.lean:L555` | `S017/Part001.lean:L70` | 仓内多款拼接逐字一致 |
-| 64 | 第 37 条第 1 款 | `FundamentalRights.lean:L582` | `S017/Part001.lean:L71` (`i_63`) | 仓内逐字一致 |
-| 65 | 第 38 条第 1 款 | `FundamentalRights.lean:L606` | `S017/Part001.lean:L72` (`i_64`) | 仓内逐字一致 |
-| 66 | 第 39 条第 1 款 | `FundamentalRights.lean:L630` | `S017/Part001.lean:L73` (`i_65`) | 仓内逐字一致 |
-| 67 | 第 39 条第 2 款 | `FundamentalRights.lean:L653` | `S017/Part001.lean:L74` (`i_66`) | 仓内逐字一致 |
-| 68 | 第 40 条第 1 款 | `FundamentalRights.lean:L685` | `S017/Part001.lean:L75` (`i_67`) | 仓内逐字一致 |
-| 69 | 第 41 条第 1 款 | `FundamentalRights.lean:L710` | `S017/Part001.lean:L76` (`i_68`) | 仓内逐字一致 |
-| 70 | 第 42 条第 1 款 | `FundamentalRights.lean:L753` | `S017/Part001.lean:L77` (`i_69`) | 仓内逐字一致 |
+| 49 | 第 25 条第 1 款 | `FundamentalRights.lean:L210` | `S017/Part001.lean:L56` (`i_48`) | 仓内逐字一致 |
+| 50 | 第 26 条第 1 款 | `FundamentalRights.lean:L231` | `S017/Part001.lean:L57` (`i_49`) | 仓内逐字一致 |
+| 51 | 第 27 条第 1 款 | `FundamentalRights.lean:L258` | `S017/Part001.lean:L58` (`i_50`) | 仓内逐字一致 |
+| 52 | 第 28 条第 2 款 | `FundamentalRights.lean:L315` | `S017/Part001.lean:L60` (`i_52`) | 仓内逐字一致 |
+| 53 | 第 28 条第 1 款 | `FundamentalRights.lean:L329` | `S017/Part001.lean:L59` (`i_51`) | 仓内逐字一致 |
+| 54 | 第 29 条第 1 款 | `FundamentalRights.lean:L349` | `S017/Part001.lean:L61` | 仓内多款拼接逐字一致 |
+| 55 | 第 30 条第 1 款 | `FundamentalRights.lean:L374` | `S017/Part001.lean:L62` (`i_54`) | 仓内骨架截断/首句一致 + 固定镜像 `8cfb75cfc5` |
+| 56 | 第 31 条第 1 款 | `FundamentalRights.lean:L411` | `S017/Part001.lean:L63` | 仓内多款拼接逐字一致 |
+| 57 | 第 32 条第 1 款 | `FundamentalRights.lean:L445` | `S017/Part001.lean:L64` (`i_56`) | 仓内逐字一致 |
+| 58 | 第 32 条第 2 款 | `FundamentalRights.lean:L454` | `S017/Part001.lean:L65` (`i_57`) | 仓内逐字一致 |
+| 59 | 第 33 条第 1 款 | `FundamentalRights.lean:L478` | `S017/Part001.lean:L66` (`i_58`) | 仓内逐字一致 |
+| 60 | 第 34 条第 1 款 | `FundamentalRights.lean:L500` | `S017/Part001.lean:L67` (`i_59`) | 仓内逐字一致 |
+| 61 | 第 35 条第 1 款 | `FundamentalRights.lean:L525` | `S017/Part001.lean:L68` (`i_60`) | 仓内逐字一致 |
+| 62 | 第 35 条第 2 款 | `FundamentalRights.lean:L535` | `S017/Part001.lean:L69` (`i_61`) | 仓内逐字一致 |
+| 63 | 第 36 条第 1 款 | `FundamentalRights.lean:L561` | `S017/Part001.lean:L70` | 仓内多款拼接逐字一致 |
+| 64 | 第 37 条第 1 款 | `FundamentalRights.lean:L588` | `S017/Part001.lean:L71` (`i_63`) | 仓内逐字一致 |
+| 65 | 第 38 条第 1 款 | `FundamentalRights.lean:L612` | `S017/Part001.lean:L72` (`i_64`) | 仓内逐字一致 |
+| 66 | 第 39 条第 1 款 | `FundamentalRights.lean:L636` | `S017/Part001.lean:L73` (`i_65`) | 仓内逐字一致 |
+| 67 | 第 39 条第 2 款 | `FundamentalRights.lean:L659` | `S017/Part001.lean:L74` (`i_66`) | 仓内逐字一致 |
+| 68 | 第 40 条第 1 款 | `FundamentalRights.lean:L691` | `S017/Part001.lean:L75` (`i_67`) | 仓内逐字一致 |
+| 69 | 第 41 条第 1 款 | `FundamentalRights.lean:L716` | `S017/Part001.lean:L76` (`i_68`) | 仓内逐字一致 |
+| 70 | 第 42 条第 1 款 | `FundamentalRights.lean:L759` | `S017/Part001.lean:L77` (`i_69`) | 仓内逐字一致 |
 | 71 | 第 43 条第 2 款 | `ChiefExecutiveAndExecutive.lean:L50` | `S017/Part001.lean:L79` (`i_71`) | 仓内逐字一致 |
 | 72 | 第 43 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L58` | `S017/Part001.lean:L78` (`i_70`) | 仓内逐字一致 |
 | 73 | 第 45 条第 1 款 | `ChiefExecutiveAndExecutive.lean:L81` | `S017/Part001.lean:L81` (`i_73`) | 仓内逐字一致 |

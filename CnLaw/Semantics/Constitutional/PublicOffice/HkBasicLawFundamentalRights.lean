@@ -105,7 +105,8 @@ open CnLaw.Semantics.Constitutional.HongKongBasicLaw
 
 /-- 第 24 条第 2 款第（三）项双候选解释对：
 第一分量为宽泛字面读法（不限定父母于子女出生时已满足第（一）或（二）项），
-第二分量为 1999 年全国人大常委会释法读法（子女出生时父母双方或一方须已满足第（一）或（二）项）。 -/
+第二分量为 1999 年全国人大常委会释法读法（子女出生时父母双方或一方须已满足第（一）或（二）项）。
+两候选各自的 `applies` 均要求对应父母资格事实已核定（`≠ .undetermined`），严格区分证据不足（业务三态保留 `.undetermined`、不落入实体否定比较域）与实体结论相反（一成一否）。 -/
 @[legal_model] def art24Par3DualCandidates :
     LegalModel (Candidate Art24Facts × Candidate Art24Facts) :=
   art24ResidencyStatus.withExpected
@@ -115,9 +116,11 @@ open CnLaw.Semantics.Constitutional.HongKongBasicLaw
        basis := { kind := .statutoryText
                   sourceTitle := "中华人民共和国香港特别行政区基本法第二十四条第二款第（三）项"
                   effectiveDate := some 19970701
-                  scopeNote := "仅按正文未明示“出生时”时间限定作宽泛字面读法，供与1999年全国人大常委会释法对照。" }
+                  scopeNote := "仅按正文未明示“出生时”时间限定作宽泛字面读法，且限定父母曾否符合资格已核定（非未定），供与1999年全国人大常委会释法对照。" }
        status := .unverified
-       applies := fun f => f.isChineseCitizen = .established ∧ f.bornOutsideHk = .established
+       applies := fun f =>
+         f.isChineseCitizen = .established ∧ f.bornOutsideHk = .established ∧
+         f.parentCat1Or2Ever ≠ .undetermined
        holds := fun f => (art24ResidencyStatus.expected f).cat3LiteralBroadStandard = .established },
      { id := "hkbl_art24_2_3_npcsc_1999"
        provisionId := "cn_02_017#art24p2i3"
@@ -125,23 +128,26 @@ open CnLaw.Semantics.Constitutional.HongKongBasicLaw
        basis := { kind := .legislativeInterpretation
                   sourceTitle := "全国人民代表大会常务委员会关于《中华人民共和国香港特别行政区基本法》第二十二条第四款和第二十四条第二款第（三）项的解释"
                   effectiveDate := some 19990626
-                  scopeNote := "明确无论在特区成立前或后出生，子女出生时父母双方或一方须已符合第（一）或（二）项条件。" }
+                  scopeNote := "明确无论在特区成立前或后出生，子女出生时父母双方或一方须已符合第（一）或（二）项条件；出生时资格材料缺失（`.undetermined`）不作实体否定而于业务三态保留未定。" }
        status := .unverified
-       applies := fun f => f.isChineseCitizen = .established ∧ f.bornOutsideHk = .established
+       applies := fun f =>
+         f.isChineseCitizen = .established ∧ f.bornOutsideHk = .established ∧
+         f.parentCat1Or2AtChildBirth ≠ .undetermined
        holds := fun f => (art24ResidencyStatus.expected f).cat3Npcsc1999Standard = .established })
-    "第24条第2款第（三）项并列保留宽泛字面候选解释与1999年全国人大常委会释法候选解释，供法学复核对照定性。"
-    "两候选状态均暂标 `.unverified`，不在形式化模型层替法学专家裁定最终审查结论。"
+    "第24条第2款第（三）项并列保留宽泛字面候选解释与1999年全国人大常委会释法候选解释，限定两候选均在对应父母资格事实已核定时适用，避免将缺证（`.undetermined`）误报为实体否定。"
+    "两候选状态均暂标 `.unverified`，不在形式化模型层替法学专家裁定最终审查结论；出生时资格资料缺失时业务输出 `cat3Npcsc1999Standard` 保持 `.undetermined`。"
 
-/-- 非空真分歧定理：当香港以外出生的中国籍子女出生时父母尚未满七年居港、其后才取得第（二）项身份时，
-字面宽泛读法与 1999 年全国人大常委会释法读法给出相反结论。 -/
+/-- 非空真实体分歧定理：在两候选共同适用域（港外出生中国籍子女且两项父母资格事实均已核定）内，
+当已查明子女出生时父母尚未符合第（一）或（二）项、其后才取得资格时，宽泛读法成立而 1999 年释法读法明确否定。 -/
 theorem art24_par3_timing_divergence :
     DisagreeOn
-      (fun f => f.isChineseCitizen = .established ∧ f.bornOutsideHk = .established)
+      (fun f => art24Par3DualCandidates.expected.1.applies f ∧
+        art24Par3DualCandidates.expected.2.applies f)
       art24Par3DualCandidates.expected.1.holds
       art24Par3DualCandidates.expected.2.holds := by
   refine ⟨⟨.established, .negated, some 0, .established, .negated, .established,
            .negated, .negated, .negated, some 10, .negated, .negated⟩,
-          ⟨rfl, rfl⟩, Or.inl ⟨?_, ?_⟩⟩
+          ⟨⟨rfl, rfl, by decide⟩, ⟨rfl, rfl, by decide⟩⟩, Or.inl ⟨?_, ?_⟩⟩
   · dsimp only [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected,
       LegalModel.literal]
     decide
@@ -768,18 +774,86 @@ theorem art42_binds_both_residents_and_other_persons (f : Art42Facts)
 
 /-! ## 全输出字段三态普遍刻画与双读法精确分歧域定理（第 24 至 42 条） -/
 
-/-- 第 24 条第 2 款第（三）项双候选读法精确分歧域定理：
-在共同适用域（香港以外出生的中国籍子女）内，两候选均非永真/永假，且给出相反结论当且仅当
-`parentCat1Or2Ever = .established` 与 `parentCat1Or2AtChildBirth = .established` 真值相异。 -/
+/-- 第 24 条第 2 款第（三）项双候选读法精确实体分歧域定理：
+在两候选共同适用域（港外出生中国籍子女，且 `parentCat1Or2Ever` 与 `parentCat1Or2AtChildBirth` 均已核定而非 `.undetermined`）内，
+两候选给出相反结论当且仅当恰有一方为 `.established` 而另一方明确为 `.negated`（且业务三态对应为一是、另一否）；
+任一项父母资格事实处于 `.undetermined`（缺证待补）时不落入两候选共同适用域，不在候选比较层报告实体相反结论。 -/
 theorem art24_par3_exact_disagreement_domain (f : Art24Facts)
-    (hc : f.isChineseCitizen = .established) (hb : f.bornOutsideHk = .established) :
-    (art24Par3DualCandidates.expected.1.holds f ↔ ¬ art24Par3DualCandidates.expected.2.holds f) ↔
-      ((f.parentCat1Or2Ever = .established ∧ f.parentCat1Or2AtChildBirth ≠ .established) ∨
-       (f.parentCat1Or2AtChildBirth = .established ∧ f.parentCat1Or2Ever ≠ .established)) := by
+    (h1 : art24Par3DualCandidates.expected.1.applies f)
+    (h2 : art24Par3DualCandidates.expected.2.applies f) :
+    ((art24Par3DualCandidates.expected.1.holds f ↔ ¬ art24Par3DualCandidates.expected.2.holds f) ↔
+      ((f.parentCat1Or2Ever = .established ∧ f.parentCat1Or2AtChildBirth = .negated) ∨
+       (f.parentCat1Or2AtChildBirth = .established ∧ f.parentCat1Or2Ever = .negated))) ∧
+    ((art24Par3DualCandidates.expected.1.holds f ↔ ¬ art24Par3DualCandidates.expected.2.holds f) ↔
+      (((art24ResidencyStatus.expected f).cat3LiteralBroadStandard = .established ∧
+        (art24ResidencyStatus.expected f).cat3Npcsc1999Standard = .negated) ∨
+       ((art24ResidencyStatus.expected f).cat3Npcsc1999Standard = .established ∧
+        (art24ResidencyStatus.expected f).cat3LiteralBroadStandard = .negated))) := by
+  rcases h1 with ⟨hc, hb, hever⟩
+  rcases h2 with ⟨_, _, hbirth⟩
   simp only [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected,
-    LegalModel.literal, hc, hb, FactStatus.all_eq_established_iff, List.mem_cons,
-    List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, true_and]
-  cases f.parentCat1Or2Ever <;> cases f.parentCat1Or2AtChildBirth <;> decide
+    LegalModel.literal, hc, hb, FactStatus.all, FactStatus.and] at *
+  cases hev : f.parentCat1Or2Ever <;> cases hbi : f.parentCat1Or2AtChildBirth <;>
+    simp [hev, hbi] at hever hbirth ⊢
+
+/-- 第 24 条第 2 款第（三）项已定实体分歧、出生时缺证待核与同真三例对照（并附本人满 7 年居港不因第（三）项缺证受阻对照）：
+固定港外出生中国籍子女且父母现已符合第（一）或（二）项（`parentCat1Or2Ever = .established`），仅变动 `parentCat1Or2AtChildBirth`：
+1. 取 `.negated`（已查明出生时尚不符合，后来才符合）：两候选均适用，业务三态得（是、否），释法路径总永久居民资格为否，构成实质分歧；
+2. 取 `.undetermined`（出生时资格材料缺失）：宽泛读法适用且成立，1999 释法候选不适用（不报告实体相反结论），业务输出 `cat3Npcsc1999Standard` 与总永久居民资格均保留 `.undetermined`；若本人另已连续通常居港满 7 年，则第（二）项成立、两路径总永久居民资格均为 `.established`；
+3. 取 `.established`（已查明出生时即符合）：两候选均适用且同真，业务三态及两路径总永久居民资格均为 `.established`。 -/
+theorem art24_par3_decided_vs_missing_evidence_cases :
+    let fNeg : Art24Facts :=
+      ⟨.established, .negated, some 0, .established, .negated, .established,
+       .negated, .negated, .negated, some 10, .negated, .negated⟩
+    let fUnk : Art24Facts :=
+      ⟨.established, .negated, some 0, .established, .undetermined, .established,
+       .negated, .negated, .negated, some 10, .negated, .negated⟩
+    let fUnkRes7 : Art24Facts :=
+      ⟨.established, .negated, some 7, .established, .undetermined, .established,
+       .negated, .negated, .negated, some 10, .negated, .negated⟩
+    let fEst : Art24Facts :=
+      ⟨.established, .negated, some 0, .established, .established, .established,
+       .negated, .negated, .negated, some 10, .negated, .negated⟩
+    (art24Par3DualCandidates.expected.1.applies fNeg ∧
+     art24Par3DualCandidates.expected.2.applies fNeg ∧
+     art24Par3DualCandidates.expected.1.holds fNeg ∧
+     ¬ art24Par3DualCandidates.expected.2.holds fNeg ∧
+     (art24ResidencyStatus.expected fNeg).cat3LiteralBroadStandard = .established ∧
+     (art24ResidencyStatus.expected fNeg).cat3Npcsc1999Standard = .negated ∧
+     (art24ResidencyStatus.expected fNeg).permanentResidentNpcsc1999 = .negated) ∧
+    (art24Par3DualCandidates.expected.1.applies fUnk ∧
+     ¬ art24Par3DualCandidates.expected.2.applies fUnk ∧
+     art24Par3DualCandidates.expected.1.holds fUnk ∧
+     (art24ResidencyStatus.expected fUnk).cat3LiteralBroadStandard = .established ∧
+     (art24ResidencyStatus.expected fUnk).cat3Npcsc1999Standard = .undetermined ∧
+     (art24ResidencyStatus.expected fUnk).permanentResidentNpcsc1999 = .undetermined) ∧
+    ((art24ResidencyStatus.expected fUnkRes7).cat3Npcsc1999Standard = .undetermined ∧
+     (art24ResidencyStatus.expected fUnkRes7).cat2 = .established ∧
+     (art24ResidencyStatus.expected fUnkRes7).permanentResidentNpcsc1999 = .established ∧
+     (art24ResidencyStatus.expected fUnkRes7).permanentResidentLiteralBroad = .established) ∧
+    (art24Par3DualCandidates.expected.1.applies fEst ∧
+     art24Par3DualCandidates.expected.2.applies fEst ∧
+     art24Par3DualCandidates.expected.1.holds fEst ∧
+     art24Par3DualCandidates.expected.2.holds fEst ∧
+     (art24ResidencyStatus.expected fEst).cat3LiteralBroadStandard = .established ∧
+     (art24ResidencyStatus.expected fEst).cat3Npcsc1999Standard = .established ∧
+     (art24ResidencyStatus.expected fEst).permanentResidentNpcsc1999 = .established) := by
+  refine ⟨⟨⟨rfl, rfl, by decide⟩, ⟨rfl, rfl, by decide⟩, ?_, ?_, rfl, rfl, rfl⟩,
+          ⟨⟨rfl, rfl, by decide⟩, ?_, ?_, rfl, rfl, rfl⟩,
+          ⟨rfl, rfl, rfl, rfl⟩,
+          ⟨⟨rfl, rfl, by decide⟩, ⟨rfl, rfl, by decide⟩, ?_, ?_, rfl, rfl, rfl⟩⟩
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    decide
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    decide
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    intro h; exact h.2.2 rfl
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    decide
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    decide
+  · dsimp [art24Par3DualCandidates, art24ResidencyStatus, LegalModel.withExpected, LegalModel.literal]
+    decide
 
 theorem art24_full_tristate_spec (f : Art24Facts) :
     ((art24ResidencyStatus.expected f).cat1 = .established ↔
