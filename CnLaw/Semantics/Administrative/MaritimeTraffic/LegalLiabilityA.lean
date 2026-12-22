@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.Common
+import CnLaw.Semantics.Administrative.MaritimeTraffic.Common
 
 /-!
 # 《中华人民共和国海上交通安全法》第九章（法律责任）上篇（第95至103、105条）

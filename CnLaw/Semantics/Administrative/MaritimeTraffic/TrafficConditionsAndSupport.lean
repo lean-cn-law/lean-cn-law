@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.Common
+import CnLaw.Semantics.Administrative.MaritimeTraffic.Common
 
 /-!
 # 《中华人民共和国海上交通安全法》第三章（海上交通条件和航行保障）

@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.Common
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.NavigationAndOperationsA
+import CnLaw.Semantics.Administrative.MaritimeTraffic.Common
+import CnLaw.Semantics.Administrative.MaritimeTraffic.NavigationAndOperationsA
 
 /-!
 # 《中华人民共和国海上交通安全法》第六章未认领条款（第67–71、73、78–79条）与第七章（第80–87条）

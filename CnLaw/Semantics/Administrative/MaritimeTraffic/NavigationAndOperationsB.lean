@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.Common
+import CnLaw.Semantics.Administrative.MaritimeTraffic.Common
 
 /-!
 # 《中华人民共和国海上交通安全法》第四章（航行、停泊、作业）下篇（第47至56条）

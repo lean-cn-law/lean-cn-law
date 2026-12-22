@@ -1,6 +1,6 @@
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.Common
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.PassengerCargoTransport
-import CnLaw.Semantics.Administrative.MaritimeTrafficSafetyDisjoint.SearchRescueAndAccident
+import CnLaw.Semantics.Administrative.MaritimeTraffic.Common
+import CnLaw.Semantics.Administrative.MaritimeTraffic.PassengerCargoTransport
+import CnLaw.Semantics.Administrative.MaritimeTraffic.SearchRescueAndAccident
 
 /-!
 # 《中华人民共和国海上交通安全法》第九章下篇（第106至116条）与第十章附则（第117至122条）
