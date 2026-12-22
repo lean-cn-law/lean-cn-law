@@ -2112,19 +2112,19 @@ def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any]
     if not sp.is_file():
         return None
     raw = json.loads(sp.read_text(encoding="utf-8"))
-    rows: list[dict[str, Any]]
-    if isinstance(raw, list):
-        rows = [r for r in raw if isinstance(r, dict)]
-    elif isinstance(raw, dict) and isinstance(raw.get("sources"), list):
-        rows = [r for r in raw["sources"] if isinstance(r, dict)]
-    elif isinstance(raw, dict):
-        rows = [raw]
-    else:
-        return None
-    for row in rows:
-        if row.get("law_id") == law_id:
-            return row
-    return rows[0] if rows else None
+    rows = raw.get("sources", [raw]) if isinstance(raw, dict) else raw
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("expected a source record or a list of records")
+    matches = [row for row in rows if row.get("law_id") == law_id]
+    if len(matches) != 1 or matches[0].get("kind") != "consolidated_edition":
+        raise ValueError(f"expected one consolidated edition for {law_id}")
+    row = matches[0]
+    effective = row.get("effective", row.get("effective_date"))
+    if not isinstance(effective, str) or not effective.strip() or effective != row.get("effective_date", effective):
+        raise ValueError(f"missing or conflicting effective dates for {law_id}")
+    if not isinstance(row.get("edition"), str) or not row["edition"].strip():
+        raise ValueError(f"missing edition for {law_id}")
+    return {**row, "effective_date": effective}
 
 
 def _collect_family_editions_for_law(law_id: str, owner_idx: dict[str, dict[str, Any]], root: Path) -> dict[str, dict[str, str]]:
@@ -2203,18 +2203,16 @@ def run_law_preflight(
     if corpus_meta is not None:
         corpus_source_present = True
         corpus_edition = corpus_meta.get("edition")
-        corpus_effective = corpus_meta.get("effective_date")
-        if not corpus_edition:
-            errors.append(f"corpus/national/{law_id}/source.json is missing 'edition'")
-        if corpus_effective and corpus_effective != meta.get("effective_date"):
+        corpus_effective = corpus_meta["effective_date"]
+        if corpus_effective != meta.get("effective_date"):
             errors.append(
                 f"corpus/national/{law_id}/source.json effective_date {corpus_effective!r} "
                 f"disagrees with national skeleton index {meta.get('effective_date')!r}"
             )
-    elif registered and any(s.get("complete_text") for s in reg_for_law):
+    elif not errors and registered and any(s.get("complete_text") for s in reg_for_law):
         corpus_source_present = True
         corpus_edition = next(s["edition"] for s in reg_for_law if s.get("complete_text"))
-    else:
+    elif not errors:
         # Check whether manifest autodiscovery has a verified full-text entry (fail closed if missing)
         _, all_sources = load_fast_registrations(
             root=root,

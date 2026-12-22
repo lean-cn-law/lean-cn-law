@@ -779,6 +779,65 @@ class NormVerifyScaffoldBoilerplateTests(unittest.TestCase):
 class NormVerifyScaffoldOneShotGuardTests(unittest.TestCase):
     """Positive & negative unit tests for Rules S1 (multi-ctor mapSingle), S2 (constant decode), and S3 (N-fidelity)."""
 
+    def test_decode_patterns_and_compact_arrows(self) -> None:
+        cases = {
+            "namedConstant": "fun | text => some [.fiveYears]",
+            "compactArrow": "fun _=>some [.fiveYears]",
+            "unicodeArrow": "fun text↦some [.fiveYears]",
+            "sameBranches": 'fun | "a" => some [.fiveYears] | _ => some [.fiveYears]',
+            "readsText": "fun | text => map98.decode text",
+            "branches": 'fun | "a" => some [.fiveYears] | _ => none',
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Patterns.lean"
+            path.write_text("".join(
+                f"@[norm_projection] def {name} : CnLaw.LegalModel.EnumerationProjection m98 :=\n"
+                f'  {{ relation := .other, actor := "actor", decode := {expr} }}\n'
+                for name, expr in cases.items()
+            ), encoding="utf-8")
+            report = scaffold.diagnose_lean_file("cn_01_001", [98], path)
+            blocked = {e["declaration"] for e in report["guardErrors"] if e["code"] == "constant_projection_decode"}
+            self.assertEqual(blocked, {"namedConstant", "compactArrow", "unicodeArrow", "sameBranches"})
+
+    def test_map_single_keeps_qualified_model_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Models.lean"
+            path.write_text("""
+def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (.ordinary 98) "1" "应当或者可以。"
+namespace A
+inductive State where | first | second
+@[legal_model] def m : CnLaw.LegalModel (List State) := LegalModel.literal s1 "c" "s" [.first]
+end A
+namespace B
+inductive State where | only
+@[legal_model] def m : CnLaw.LegalModel (List State) := LegalModel.literal s1 "c" "s" [.only]
+end B
+@[legal_model] def bad := A.m.mapSingle "应当"
+@[legal_model] def good := EnumerationMapping.single B.m "可以"
+""", encoding="utf-8")
+            report = scaffold.diagnose_lean_file("cn_01_001", [98], path)
+            errors = [e["declaration"] for e in report["guardErrors"] if e["code"] == "multi_ctor_map_single"]
+            self.assertEqual(errors, ["bad"])
+
+    def test_map_single_keeps_qualified_enum_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Qualified.lean"
+            for decls in (
+                "inductive A.State where | first | second\ninductive B.State where | only",
+                "namespace B\ninductive State where | only\nend B\nnamespace A\ninductive State where | first | second\nend A",
+            ):
+                with self.subTest(decls=decls):
+                    path.write_text(decls + """
+def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (.ordinary 98) "1" "应当或者可以。"
+@[legal_model] def dual : CnLaw.LegalModel (List A.State) := LegalModel.literal s1 "c" "s" [.first]
+@[legal_model] def one : CnLaw.LegalModel (List B.State) := LegalModel.literal s1 "c" "s" [.only]
+@[legal_model] def bad := dual.mapSingle "应当"
+@[legal_model] def good := one.mapSingle "可以"
+""", encoding="utf-8")
+                    report = scaffold.diagnose_lean_file("cn_01_001", [98], path)
+                    errors = [e["declaration"] for e in report["guardErrors"] if e["code"] == "multi_ctor_map_single"]
+                    self.assertEqual(errors, ["bad"])
+
     def test_s1_rejects_multi_ctor_map_single_local_and_imported_and_allows_singleton_or_explicit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)

@@ -544,6 +544,31 @@ class NormVerifyFastUnitTest(unittest.TestCase):
                 ],
             )
 
+            source_path = tmp_root / "corpus/national/cn_04_888/source.json"
+            original = source_path.read_text(encoding="utf-8")
+            source = json.loads(original)["sources"][0]
+            for label, rows in (
+                ("wrong law", [dict(source, law_id="cn_04_999")]),
+                ("wrong kind", [dict(source, kind="amendment")]),
+                ("ambiguous", [source, source]),
+                ("missing", []),
+                ("wrong effective", [dict(source, effective="2025-01-01")]),
+            ):
+                with self.subTest(label=label):
+                    source_path.write_text(json.dumps({"sources": rows}), encoding="utf-8")
+                    result = nf.run_law_preflight("cn_04_888", root=tmp_root)
+                    self.assertEqual(result["status"], "failed", result)
+                    self.assertFalse(result["corpusSourcePresent"])
+            # Real national manifests use "effective", not the fixture's "effective_date".
+            actual = source.copy()
+            actual["effective"] = actual.pop("effective_date")
+            source_path.write_text(json.dumps([actual]), encoding="utf-8")
+            self.assertEqual(nf.run_law_preflight("cn_04_888", root=tmp_root)["status"], "ok")
+            source_path.write_text(json.dumps([dict(actual, effective="2025-01-01")]), encoding="utf-8")
+            mismatch = nf.run_law_preflight("cn_04_888", root=tmp_root)
+            self.assertEqual(mismatch["status"], "failed")
+            self.assertFalse(mismatch["editionConsistent"])
+            source_path.write_text(original, encoding="utf-8")
             # 2) --law-preflight passes cleanly when all 3 modules share uniform edition 2024-12-25
             ok_rep = nf.run_law_preflight("cn_04_888", root=tmp_root)
             self.assertEqual(ok_rep["status"], "ok", ok_rep)

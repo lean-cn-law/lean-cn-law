@@ -256,6 +256,7 @@ def _scan_live_normverify_ground_truth(
     reg_sources = _load_registration_sources(root)
     registered_laws: set[str] = set()
     registered_editions_by_law: dict[str, set[str]] = defaultdict(set)
+    current_editions: dict[str, set[str]] = defaultdict(set)
     for src in reg_sources:
         lid = src.get("law")
         if isinstance(lid, str) and lid:
@@ -263,6 +264,15 @@ def _scan_live_normverify_ground_truth(
             ed = src.get("edition")
             if isinstance(ed, str) and ed:
                 registered_editions_by_law[lid].add(ed)
+                effective = src.get("effective") or src.get("effective_date")
+                if not effective or effective == by_law_meta.get(lid, {}).get("effective_date"):
+                    current_editions[lid].add(ed)
+
+    # A national manifest, when present, must agree with the registration.
+    # Without one, multiple indistinguishable editions cannot establish current coverage.
+    for lid, meta in by_law_meta.items():
+        if lid in current_editions and (root / "corpus/national" / lid / "source.json").is_file():
+            current_editions[lid].intersection_update({_national_edition(root, meta)})
 
     shards_dir = root / "scripts/norm_verify_registrations"
     shard_count = len(list(shards_dir.glob("*.json"))) if shards_dir.is_dir() else 0
@@ -288,51 +298,57 @@ def _scan_live_normverify_ground_truth(
                 text = leaf.read_text(encoding="utf-8")
             except OSError:
                 continue
+            # A projection may precede its mapping. Join within this leaf on the
+            # full text key (including edition, paragraph and quotation) and owner.
+            mappings: set[tuple[Any, ...]] = set()
+            projections: list[tuple[tuple[Any, ...], str, str]] = []
             for line in text.splitlines():
                 if line.startswith(_TEXT_MAPPING_PREFIX):
-                    try:
-                        obj = json.loads(line[len(_TEXT_MAPPING_PREFIX) :])
-                    except ValueError:
-                        continue
-                    key = obj.get("key")
-                    if not isinstance(key, list) or len(key) < 4:
-                        continue
-                    lid = key[0]
-                    if not isinstance(lid, str) or lid not in by_law_meta:
-                        continue
-                    akey = _key_article_to_akey(key[2], key[3])
-                    if akey is None:
-                        continue
+                    prefix = _TEXT_MAPPING_PREFIX
+                elif line.startswith(_TYPED_PROJECTION_PREFIX):
+                    prefix = _TYPED_PROJECTION_PREFIX
+                else:
+                    continue
+                try:
+                    obj = json.loads(line[len(prefix) :])
+                except ValueError:
+                    continue
+                key = obj.get("key") if isinstance(obj, dict) else None
+                is_mapping = prefix == _TEXT_MAPPING_PREFIX
+                if not isinstance(key, list) or len(key) != (6 if is_mapping else 8):
+                    continue
+                if not all(isinstance(key[i], str) for i in (0, 1, 4, 5)) or type(key[3]) is not int:
+                    continue
+                lid, edition = key[:2]
+                if lid not in by_law_meta or current_editions.get(lid) != {edition}:
+                    continue
+                akey = _key_article_to_akey(key[2], key[3])
+                if akey is None or akey == "body" or akey not in live_keys_by_law.get(lid, set()):
+                    continue
+                if is_mapping:
                     text_mapping_rows_by_law[lid] += 1
-                    if akey in (live_keys_by_law.get(lid, set()) - {"body"}):
-                        mapped_articles_by_law[lid].add(akey)
-                        if obj.get("unmappedClauses"):
-                            unmapped_clause_articles_by_law[lid].add(akey)
-                        for owner in obj.get("owners", []):
+                    mapped_articles_by_law[lid].add(akey)
+                    if obj.get("unmappedClauses"):
+                        unmapped_clause_articles_by_law[lid].add(akey)
+                    owners = obj.get("owners")
+                    if isinstance(owners, list):
+                        for owner in owners:
                             if isinstance(owner, str) and owner:
                                 owners_by_law_article[(lid, akey)].add(owner)
                                 mapped_modules_by_law[lid].add(owner)
-                elif line.startswith(_TYPED_PROJECTION_PREFIX):
-                    try:
-                        obj = json.loads(line[len(_TYPED_PROJECTION_PREFIX) :])
-                    except ValueError:
-                        continue
-                    key = obj.get("key")
-                    if not isinstance(key, list) or len(key) < 4:
-                        continue
-                    lid = key[0]
-                    if not isinstance(lid, str) or lid not in by_law_meta:
-                        continue
-                    akey = _key_article_to_akey(key[2], key[3])
-                    if akey is None:
-                        continue
-                    typed_projection_rows_by_law[lid] += 1
-                    if akey in (live_keys_by_law.get(lid, set()) - {"body"}):
-                        projected_articles_by_law[lid].add(akey)
-                        owner = obj.get("owner")
-                        if isinstance(owner, str) and owner:
-                            owners_by_law_article[(lid, akey)].add(owner)
-                            projected_modules_by_law[lid].add(owner)
+                                mappings.add((*key, owner))
+                else:
+                    owner = obj.get("owner")
+                    if isinstance(owner, str) and owner:
+                        projections.append((tuple(key[:6]), akey, owner))
+
+            for text_key, akey, owner in projections:
+                if (*text_key, owner) not in mappings:
+                    continue
+                lid = text_key[0]
+                typed_projection_rows_by_law[lid] += 1
+                projected_articles_by_law[lid].add(akey)
+                projected_modules_by_law[lid].add(owner)
 
     projected_clean_articles_by_law: dict[str, set[str]] = {
         lid: (arts - unmapped_clause_articles_by_law.get(lid, set()))
@@ -354,29 +370,37 @@ def _scan_live_normverify_ground_truth(
     }
 
 
+def _national_edition(root: Path, statute: dict[str, Any]) -> str | None:
+    lid = statute["law_id"]
+    sp = root / "corpus/national" / lid / "source.json"
+    if not sp.is_file():
+        return None
+    try:
+        rows = _extract_manifest_rows(json.loads(sp.read_text(encoding="utf-8")), sp.relative_to(root).as_posix())
+    except (OSError, ValueError):
+        return None
+    matches = [row for row in rows if row.get("law_id") == lid]
+    if len(matches) != 1 or matches[0].get("kind") != "consolidated_edition":
+        return None
+    row = matches[0]
+    effective = row.get("effective", row.get("effective_date"))
+    if not effective or effective != row.get("effective_date", effective) or effective != statute.get("effective_date"):
+        return None
+    edition = row.get("edition")
+    return edition if isinstance(edition, str) and edition.strip() else None
+
+
 def _load_expected_editions_by_law(root: Path, statutes: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Fast metadata-only lookup of expected edition & corpus availability per law (zero full SHA-256 hashing)."""
     expected: dict[str, dict[str, Any]] = {}
-    nat_dir = root / "corpus/national"
-    if nat_dir.is_dir():
-        for st in statutes:
-            lid = st["law_id"]
-            sp = nat_dir / lid / "source.json"
-            if not sp.is_file():
-                continue
-            try:
-                raw = json.loads(sp.read_text(encoding="utf-8"))
-                rows = _extract_manifest_rows(raw, sp.relative_to(root).as_posix())
-            except (OSError, ValueError):
-                continue
-            for row in rows:
-                if row.get("law_id") == lid and row.get("edition"):
-                    expected[lid] = {
-                        "edition": str(row["edition"]),
-                        "effective_date": str(row.get("effective_date", st.get("effective_date", ""))),
-                        "source_kind": "corpus_national_source_json",
-                    }
-                    break
+    for st in statutes:
+        edition = _national_edition(root, st)
+        if edition:
+            expected[st["law_id"]] = {
+                "edition": edition,
+                "effective_date": st.get("effective_date", ""),
+                "source_kind": "corpus_national_source_json",
+            }
 
     # Supplement from registration sources (e.g. corpus/constitution-history/sources.json)
     for src in _load_registration_sources(root):
@@ -1454,11 +1478,12 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
         elif st_name == "sourceUnavailable":
             source_unavail_numbered.add((law, akey))
 
-    for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
-        if lid in live_gt["registered_laws"]:
-            for akey in akeys:
-                if (lid, akey) not in partial_numbered and (lid, akey) not in source_unavail_numbered:
-                    complete_numbered.add((lid, akey))
+    # Leaf inventories report mappings and projections, not verified records
+    # or all material positions required by full_article_conclusion().
+    for lid, akeys in live_gt["mapped_articles_by_law"].items():
+        for akey in akeys:
+            if (lid, akey) not in complete_numbered and (lid, akey) not in source_unavail_numbered:
+                partial_numbered.add((lid, akey))
 
     # Extraction stats across all 300 laws
     extraction_totals = Counter()
@@ -1565,7 +1590,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
         "conclusions": {
             "complete": covered_count,
             "coverage_pct": round((covered_count / total_numbered * 100.0), 4) if total_numbered else 0.0,
-            "partial": status_counter.get("partial", 0),
+            "partial": len(partial_numbered),
             "sourceUnavailable": status_counter.get("sourceUnavailable", 0),
             "sourceUnavailable_numbered": len(source_unavail_numbered),
             "observed_conclusions": len(conclusion_rows),
@@ -1663,11 +1688,8 @@ def rank_high_yield(
         elif row.get("status") == "partial":
             partial_by_law[law].add(akey)
 
-    for lid, akeys in live_gt["projected_clean_articles_by_law"].items():
-        if lid in live_gt["registered_laws"]:
-            complete_by_law[lid].update(
-                akeys - partial_by_law.get(lid, set()) - source_unavail_by_law.get(lid, set())
-            )
+    for lid, akeys in live_gt["mapped_articles_by_law"].items():
+        partial_by_law[lid].update(akeys - complete_by_law[lid] - source_unavail_by_law[lid])
 
     migrated_mods_by_law: dict[str, int] = Counter()
     unmigrated_mods_by_law: dict[str, int] = Counter()
@@ -1917,15 +1939,14 @@ def law_readiness_report(
     for row in conclusions_doc.get("articles", []):
         if row.get("law") != law_id:
             continue
-        if not row.get("currentSnapshot") and conclusions_by_akey:
+        if not row.get("currentSnapshot") or row.get("snapshotSha256") != statute.get("sha256"):
             continue
         art_no = row.get("article")
         if type(art_no) is int:
             akey = _article_key_from_parts(art_no, int(row.get("suffix", 0)))
             conclusions_by_akey[akey] = row
 
-    live_clean_set = live_gt["projected_clean_articles_by_law"].get(law_id, set())
-    live_mapped_set = live_gt["mapped_articles_by_law"].get(law_id, set()) | live_gt["projected_articles_by_law"].get(law_id, set())
+    live_mapped_set = live_gt["mapped_articles_by_law"].get(law_id, set())
     if law_id in live_gt["registered_laws"]:
         for akey in live_mapped_set:
             leaf_owners = sorted(live_gt["owners_by_law_article"].get((law_id, akey), set()))
@@ -1933,7 +1954,7 @@ def law_readiness_report(
             if existing is None:
                 conclusions_by_akey[akey] = {
                     "law": law_id,
-                    "status": "complete" if akey in live_clean_set else "partial",
+                    "status": "partial",
                     "owners": leaf_owners,
                     "source": "generated_leaf",
                 }

@@ -731,6 +731,51 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertTrue(art1_cands["CnLaw.Semantics.CivilCommercial.General.UnpairedQuoteMigrated"]["migrated"])
         self.assertNotIn("CnLaw.Semantics.CivilCommercial.General.UnpairedQuoteDecoy", art2_cands)
 
+    def test_leaf_credit_requires_current_edition_and_the_same_mapping(self) -> None:
+        law, edition = "cn_03_001", "2020-05-28"
+        self._write_utf8("scripts/norm_verify_registrations/cn_03_001.json", json.dumps({"law": law, "edition": edition}))
+        owner = "CnLaw.Semantics.Example"
+        key = [law, edition, 1, 0, "1", "引用"]
+        historical = [law, "2010-01-01", *key[2:]]
+        for label, mapping, projection in (
+            ("other edition", historical, historical),
+            ("wrong owner", key, key),
+            ("missing mapping", None, key),
+            ("different paragraph", key, [*key[:4], "2", key[5]]),
+            ("different quote", key, [*key[:5], "其他"]),
+            ("one of two paragraphs", [law, edition, 2, 1, "1", "引用"], [law, edition, 2, 1, "1", "引用"]),
+            ("current", key, key),
+        ):
+            with self.subTest(label=label):
+                leaf = "-- @norm-verify-typed-projection " + json.dumps(
+                    {"key": [*projection, "List T", "enumeration"], "owner": "Other" if label == "wrong owner" else owner}
+                ) + "\n"
+                if mapping:
+                    leaf += "-- @norm-verify-text-mapping " + json.dumps(
+                        {"key": mapping, "owners": [owner], "spans": [[0, 2]], "unmappedClauses": []}
+                    ) + "\n"
+                self._write_utf8("CnLaw/Generated/CivilCommercial/S001/NormVerify.lean", leaf)
+                article_key = "2_1" if projection[3] else "1"
+                rep = triage.law_readiness_report(law, [article_key, article_key], root=self.root)
+                article = rep["articles"][0]
+                joined = label in {"current", "one of two paragraphs"}
+                self.assertEqual(rep["live_typed_projection_rows"], int(joined))
+                if joined:
+                    self.assertEqual(article["current_conclusion"], "partial")
+                if label in {"other edition", "missing mapping"}:
+                    self.assertNotIn(owner, article["conclusion_owners"])
+                self.assertNotIn("Other", article["conclusion_owners"])
+                self.assertEqual(triage.scan_summary(root=self.root)["conclusions"]["complete"], 1)
+
+    def test_readiness_ignores_historical_and_stale_conclusions(self) -> None:
+        path = self.root / "reports/norm_verify_article_conclusions.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for change in ({"currentSnapshot": False}, {"snapshotSha256": "e" * 64}):
+            with self.subTest(change=change):
+                path.write_text(json.dumps({"articles": [dict(data["articles"][0], **change)]}), encoding="utf-8")
+                rep = triage.law_readiness_report("cn_01_001", ["1", "1"], root=self.root)
+                self.assertNotEqual(rep["articles"][0]["current_conclusion"], "complete")
+
     def test_live_shard_and_leaf_ground_truth_merges_with_stale_conclusions_and_supports_new_modes(self) -> None:
         # Register cn_03_001 via shard + generated leaf while conclusions.json remains stale (0 complete for cn_03_001)
         self._write_utf8(
@@ -773,11 +818,11 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             "@[legal_model] def mB : LegalModel Nat := ok\n",
         )
 
-        # 1) Summary & high-yield MUST count cn_03_001 Art 1 from live generated leaf even though conclusions.json is stale,
-        #    and MUST NOT promote cn_01_001 Art 2 (explicit `partial` in conclusions.json) to `complete`!
+        # 1) The live leaf supplies progress and owners. Only a verified current
+        # conclusion establishes complete coverage, even for a projection with no gaps listed.
         summary = triage.scan_summary(root=self.root)
-        self.assertEqual(summary["conclusions"]["complete"], 2)  # cn_01_001#1 + cn_03_001#1 (NOT cn_01_001#2!)
-        self.assertEqual(summary["conclusions"]["partial"], 1)
+        self.assertEqual(summary["conclusions"]["complete"], 1)
+        self.assertEqual(summary["conclusions"]["partial"], 2)
         self.assertEqual(summary["live_registrations"]["registered_statutes"], 2)
         self.assertEqual(summary["live_registrations"]["registration_shards"], 1)
         self.assertEqual(summary["live_registrations"]["generated_leaf_files"], 2)
@@ -786,7 +831,9 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         hy = triage.rank_high_yield(top=10, root=self.root)
         by_id = {r["law_id"]: r for r in hy["ranked_statutes"]}
         self.assertEqual(by_id["cn_01_001"]["already_complete_articles"], 1)
-        self.assertEqual(by_id["cn_03_001"]["already_complete_articles"], 1)
+        self.assertEqual(by_id["cn_03_001"]["already_complete_articles"], 0)
+        self.assertEqual(by_id["cn_03_001"]["partial_articles"], 1)
+        self.assertEqual(by_id["cn_03_001"]["live_projected_articles"], 1)
         self.assertTrue(by_id["cn_03_001"]["is_registered"])
         self.assertEqual(by_id["cn_03_001"]["live_typed_projection_rows"], 1)
 
@@ -796,7 +843,8 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
 
         rep_cc = triage.law_readiness_report("cn_03_001", ["1", "2"], root=self.root)
         self.assertTrue(rep_cc["is_registered"])
-        self.assertEqual(rep_cc["articles"][0]["current_conclusion"], "complete")
+        self.assertEqual(rep_cc["articles"][0]["current_conclusion"], "partial")
+        self.assertIn("CnLaw.Semantics.CivilCommercial.Contracts.GoodFaithProj", rep_cc["articles"][0]["conclusion_owners"])
 
         # 2) --unregistered-ready ranks unregistered cn_04_001 and flags its mixed editions!
         unreg = triage.list_unregistered_ready(top=10, root=self.root)
