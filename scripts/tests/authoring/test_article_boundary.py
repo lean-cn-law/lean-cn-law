@@ -36,7 +36,17 @@ class ArticleBoundary(unittest.TestCase):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
         source = fixture.read_text(encoding="utf8")
         marker = '      | CCONJ "&"'
-        self.assertEqual(source.count(marker), 1)
+        # Other examples deliberately reuse the same coordinator. Vary
+        # only the direct collection whose public field is checked below.
+        start = source.index("formalized_article collectionExample ")
+        end = source.index("formalized_article ", start + 1)
+        group = source[start:end]
+        self.assertEqual(group.count(marker), 1)
+
+        def change_group(old, new):
+            self.assertEqual(group.count(old), 1)
+            return source[:start] + group.replace(old, new) + source[end:]
+
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "Link.lean"
             for header, expected in [("| NOUN collect members", 0),
@@ -44,7 +54,7 @@ class ArticleBoundary(unittest.TestCase):
                                      # A grammatical link needs no collection, but it cannot
                                      # substitute for the explicit typed output tested below.
                                      ("| NOUN", 0)]:
-                candidate.write_text(source.replace("| NOUN collect members", header, 1), encoding="utf8")
+                candidate.write_text(change_group("| NOUN collect members", header), encoding="utf8")
                 result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                          "--bindings", str(candidate)], cwd=ROOT, text=True,
                                         capture_output=True, check=True)
@@ -54,13 +64,13 @@ class ArticleBoundary(unittest.TestCase):
                                            capture_output=True, text=True)
                     self.assertNotEqual(check.returncode, 0)
                     self.assertIn("Invalid field `members`", check.stdout)
-            shared = source.replace(marker, marker + '\n      | NOUN "head"')
+            shared = change_group(marker, marker + '\n      | NOUN "head"')
             candidate.write_text(shared, encoding="utf8")
             report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                      "--bindings", str(candidate)], cwd=ROOT, text=True,
                                     capture_output=True, check=True)
             self.assertIn("[CCONJ] &", report.stdout)
-            nested = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
+            nested = change_group(marker, '      | NOUN .adjunction\n  ' + marker)
             candidate.write_text(nested, encoding="utf8")
             result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                      "--bindings", str(candidate)], cwd=ROOT, text=True,
