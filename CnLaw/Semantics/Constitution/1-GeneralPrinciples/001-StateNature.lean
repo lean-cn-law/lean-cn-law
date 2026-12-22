@@ -241,15 +241,15 @@ formalized_article article1
                   ⟨stateNature.socialismTerm,
                     `article1SocialismGeneral, fun _ =>
                       ObjectClassificationQuery.interpretClassification (fun _ c => c.criterion)
-                        fundamentalSystem.model.expected.classification.2⟩
+                        fundamentalSystem.classification.2⟩
                   ⟨stateNature.socialismTerm,
                     `article1SocialismAtDate, fun _ =>
                       ObjectClassificationQuery.interpretDesignation
                         ({ partyLeadership.reading.editionContext with window := partyLeadership.reading.retainedWindow })
-                        fundamentalSystem.model.expected.owner.id ⟨"cn.constitution.inUse"⟩
+                        fundamentalSystem.owner.id ⟨"cn.constitution.inUse"⟩
                         (fun query actual =>
                           query.classifiesAt (fun _ c => c.criterion)
-                            fundamentalSystem.model.expected.classification.2
+                            fundamentalSystem.classification.2
                             actual true ∧
                           query.classifiesAt (fun _ c => c.criterion)
                             ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩ actual true)⟩
@@ -286,7 +286,7 @@ formalized_article article1
                               ⟨fun _ _ => [meaning], fun _ key r => [criteria answer key r], fun _ _ => true⟩
                             observed := fun _ _ => True
                             selectedAt := fun key _ => some ⟨meaning, criteria answer key meaning⟩
-                            facts := [⟨fundamentalSystem.model.expected.owner.id, ⟨"cn.constitution.inUse"⟩,
+                            facts := [⟨fundamentalSystem.owner.id, ⟨"cn.constitution.inUse"⟩,
                               current, ⟨id⟩, .recorded meaning.source⟩] }
                         let classified (answer : Option Bool) (key object : ObjectId)
                             (proof : (criteria answer key meaning).criterion.expected object) :
@@ -371,10 +371,10 @@ formalized_article article1
                     q.agreesWithRecordedRoleAt article1.retainedWindow
                       ((fundamentalSystem.socialismFromFirst.interpret
                         fundamentalSystem.reading))
-                      fundamentalSystem.model.expected.owner.id
+                      fundamentalSystem.owner.id
                       fundamentalSystem.model.expected.role records true →
                     Facts.uniqueVerifiedValueAt records q.classification.sourceValid
-                      (q.object, fundamentalSystem.model.expected.owner.id)
+                      (q.object, fundamentalSystem.owner.id)
                       fundamentalSystem.model.expected.role q.instant = some true
                   proof := by
                     intro t q records confirmed
@@ -385,7 +385,7 @@ formalized_article article1
                       ObjectId (ContextualClassification ObjectId)) (inForce : Prop) (qualifies : ObjectId → Prop)
                       (answer : Bool),
                     ¬ inForce → ¬ q.judgesDesignationAt inForce
-                      fundamentalSystem.model.expected.owner.id ⟨"cn.constitution.inUse"⟩ qualifies answer
+                      fundamentalSystem.owner.id ⟨"cn.constitution.inUse"⟩ qualifies answer
                   proof := by
                     intro t q inForce qualifies answer notInForce judged
                     exact notInForce judged.1 }])
