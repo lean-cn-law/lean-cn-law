@@ -62,12 +62,15 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["被检查及延伸检查对象是否配合无拒绝隐瞒", "是否有证据证明可能存在安全隐患", "是否采取风控措施并及时公布", "检查人员是否出示证件并保守商业秘密"])
 
 theorem art99_enforcement_compliant_iff (f : Art99Facts) :
-    (art99SupervisionInspectionAndRiskControl.expected f).enforcementActionCompliant = .established ↔
+    ((art99SupervisionInspectionAndRiskControl.expected f).enforcementActionCompliant = .established ↔
       (f.evidenceShowsPossibleSafetyHazard = .negated ∨
        f.riskControlMeasuresTakenAndPublished = .established) ∧
-      f.inspectorsShowedCredentialsAndKeptTradeSecrets = .established := by
-  simp [art99SupervisionInspectionAndRiskControl, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+      f.inspectorsShowedCredentialsAndKeptTradeSecrets = .established) ∧
+    ((art99SupervisionInspectionAndRiskControl.expected f).enforcementActionCompliant = .negated ↔
+      (f.evidenceShowsPossibleSafetyHazard = .established ∧
+       f.riskControlMeasuresTakenAndPublished = .negated) ∨
+      f.inspectorsShowedCredentialsAndKeptTradeSecrets = .negated) := by
+  simp [art99SupervisionInspectionAndRiskControl, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 101 条：国家及省级药品质量抽查检验结果定期公告与原范围更正要件。 -/
 @[legal_model] structure Art101Facts where
@@ -90,13 +93,17 @@ theorem art99_enforcement_compliant_iff (f : Art99Facts) :
     (externalFacts := ["公告机关是否为国务院或省级药监部门", "是否定期公告抽检结果", "是否存在公告不当", "是否在原公告范围内更正"])
 
 theorem art101_improper_announcement_requires_same_scope_correction (f : Art101Facts) :
-    art101SamplingResultAnnouncement.expected f = .established ↔
+    (art101SamplingResultAnnouncement.expected f = .established ↔
       f.issuerIsStateCouncilOrProvincialDrugAdmin = .established ∧
       f.periodicallyAnnouncesSamplingResults = .established ∧
       (f.announcementWasImproper = .negated ∨
-       f.correctedWithinOriginalAnnouncementScope = .established) := by
-  simp [art101SamplingResultAnnouncement, LegalModel.literal, fs_all_cons_established_iff,
-    fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.correctedWithinOriginalAnnouncementScope = .established)) ∧
+    (art101SamplingResultAnnouncement.expected f = .negated ↔
+      f.issuerIsStateCouncilOrProvincialDrugAdmin = .negated ∨
+      f.periodicallyAnnouncesSamplingResults = .negated ∨
+      (f.announcementWasImproper = .established ∧
+       f.correctedWithinOriginalAnnouncementScope = .negated)) := by
+  simp [art101SamplingResultAnnouncement, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 102 条：复验申请法定受理机构渠道枚举。 -/
 @[legal_model, legal_non_action] inductive Art102ReinspectionTarget where
@@ -269,10 +276,13 @@ theorem art102_exact_disagreement_domain (f : Art102Facts)
     (externalFacts := ["是否对适用主体遵守 GXP 情况进行检查", "是否监督其持续符合法定要求"])
 
 theorem art103_gxp_inspection_iff (f : Art103Facts) :
-    art103GxpComplianceInspection.expected f = .established ↔
+    (art103GxpComplianceInspection.expected f = .established ↔
       f.inspectsApplicableGxpCompliance = .established ∧
-      f.supervisesContinuousStatutoryConformity = .established := by
-  simp [art103GxpComplianceInspection, LegalModel.literal, fs_and_eq_established_iff]
+      f.supervisesContinuousStatutoryConformity = .established) ∧
+    (art103GxpComplianceInspection.expected f = .negated ↔
+      f.inspectsApplicableGxpCompliance = .negated ∨
+      f.supervisesContinuousStatutoryConformity = .negated) := by
+  simp [art103GxpComplianceInspection, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 104 条：职业化、专业化药品检查员队伍及任职素质要件。 -/
 @[legal_model] structure Art104Facts where
@@ -290,10 +300,13 @@ theorem art103_gxp_inspection_iff (f : Art103Facts) :
     (externalFacts := ["检查员是否熟悉药品法律法规", "检查员是否具备药品专业知识"])
 
 theorem art104_inspector_qual_iff (f : Art104Facts) :
-    art104DrugInspectorQualification.expected f = .established ↔
+    (art104DrugInspectorQualification.expected f = .established ↔
       f.inspectorFamiliarWithDrugLawsAndRegs = .established ∧
-      f.inspectorPossessesPharmaceuticalExpertise = .established := by
-  simp [art104DrugInspectorQualification, LegalModel.literal, fs_and_eq_established_iff]
+      f.inspectorPossessesPharmaceuticalExpertise = .established) ∧
+    (art104DrugInspectorQualification.expected f = .negated ↔
+      f.inspectorFamiliarWithDrugLawsAndRegs = .negated ∨
+      f.inspectorPossessesPharmaceuticalExpertise = .negated) := by
+  simp [art104DrugInspectorQualification, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 105 条：药品安全信用档案公开更新与不良信用记录增加检查频次/联合惩戒要件。 -/
 @[legal_model] structure Art105Facts where
@@ -319,11 +332,13 @@ theorem art104_inspector_qual_iff (f : Art104Facts) :
     (externalFacts := ["是否建立公布并及时更新信用档案", "主体是否存在不良信用记录", "是否增加监督检查频次"])
 
 theorem art105_adverse_credit_requires_higher_frequency (f : Art105Facts) :
-    (art105DrugSafetyCreditArchive.expected f).creditSupervisionCompliant = .established ↔
+    ((art105DrugSafetyCreditArchive.expected f).creditSupervisionCompliant = .established ↔
       f.maintainsCreditArchivePublicAndUpdated = .established ∧
-      (f.hasAdverseCreditRecord = .negated ∨ f.increasedInspectionFrequency = .established) := by
-  simp [art105DrugSafetyCreditArchive, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+      (f.hasAdverseCreditRecord = .negated ∨ f.increasedInspectionFrequency = .established)) ∧
+    ((art105DrugSafetyCreditArchive.expected f).creditSupervisionCompliant = .negated ↔
+      f.maintainsCreditArchivePublicAndUpdated = .negated ∨
+      (f.hasAdverseCreditRecord = .established ∧ f.increasedInspectionFrequency = .negated)) := by
+  simp [art105DrugSafetyCreditArchive, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 第 106 至 113 条：举报保护、信息统一公布、应急、约谈、反地方保护、利益回避与行刑衔接 -/
 
@@ -360,12 +375,15 @@ theorem art105_adverse_credit_requires_higher_frequency (f : Art105Facts) :
     (externalFacts := ["是否公布邮箱电话并及时处理", "举报是否查证属实及是否按规定奖励", "举报人信息是否保密", "所在单位是否打击报复"])
 
 theorem art106_whistleblower_agency_iff (f : Art106Facts) :
-    (art106WhistleblowerProtectionAndReward.expected f).agencyHandlingCompliant = .established ↔
+    ((art106WhistleblowerProtectionAndReward.expected f).agencyHandlingCompliant = .established ↔
       f.publishedEmailPhoneAndHandlesReportsTimely = .established ∧
       (f.reportVerifiedTrue = .negated ∨ f.rewardGrantedPerRegulations = .established) ∧
-      f.whistleblowerInfoKeptConfidential = .established := by
-  simp [art106WhistleblowerProtectionAndReward, LegalModel.literal, fs_all_cons_established_iff,
-    fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+      f.whistleblowerInfoKeptConfidential = .established) ∧
+    ((art106WhistleblowerProtectionAndReward.expected f).agencyHandlingCompliant = .negated ↔
+      f.publishedEmailPhoneAndHandlesReportsTimely = .negated ∨
+      (f.reportVerifiedTrue = .established ∧ f.rewardGrantedPerRegulations = .negated) ∨
+      f.whistleblowerInfoKeptConfidential = .negated) := by
+  simp [art106WhistleblowerProtectionAndReward, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 107 条：药品安全信息发布权限主体枚举。 -/
 @[legal_model, legal_non_action] inductive Art107Publisher where
@@ -466,13 +484,17 @@ theorem art107_provincial_release_limited_to_local_warning_or_event :
     (externalFacts := ["政府是否制定应急预案", "单位是否制定处置方案并开展培训演练", "是否发生药品安全事件", "发生事件后是否立即响应防止危害扩大"])
 
 theorem art108_emergency_iff (f : Art108Facts) :
-    art108EmergencyPlanAndResponse.expected f = .established ↔
+    (art108EmergencyPlanAndResponse.expected f = .established ↔
       f.countyOrAboveGovHasEmergencyPlan = .established ∧
       f.unitHasDisposalPlanWithTrainingAndDrills = .established ∧
       (f.drugSafetyIncidentOccurred = .negated ∨
-       f.govAndUnitImmediatelyRespondedToPreventExpansion = .established) := by
-  simp [art108EmergencyPlanAndResponse, LegalModel.literal, fs_all_cons_established_iff,
-    fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.govAndUnitImmediatelyRespondedToPreventExpansion = .established)) ∧
+    (art108EmergencyPlanAndResponse.expected f = .negated ↔
+      f.countyOrAboveGovHasEmergencyPlan = .negated ∨
+      f.unitHasDisposalPlanWithTrainingAndDrills = .negated ∨
+      (f.drugSafetyIncidentOccurred = .established ∧
+       f.govAndUnitImmediatelyRespondedToPreventExpansion = .negated)) := by
+  simp [art108EmergencyPlanAndResponse, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 109 条：系统性风险/区域性重大隐患未消除之责任约谈、立即整改与考核纳入要件。 -/
 @[legal_model] structure Art109Facts where
@@ -514,10 +536,13 @@ theorem art108_emergency_iff (f : Art108Facts) :
     (externalFacts := ["药监部门是否未及时发现系统性风险或消除隐患", "地方政府是否未履责或未消除区域性重大隐患", "是否依法约谈主要负责人", "是否立即整改并纳入评议考核记录"])
 
 theorem art109_interview_trigger_iff (f : Art109Facts) :
-    (art109RegulatoryAccountabilityInterview.expected f).interviewTriggered = .established ↔
+    ((art109RegulatoryAccountabilityInterview.expected f).interviewTriggered = .established ↔
       f.drugAdminFailedDetectSystemicRiskOrEliminateHazard = .established ∨
-      f.localGovFailedDutyOrRegionalMajorHazard = .established := by
-  simp [art109RegulatoryAccountabilityInterview, LegalModel.literal, fs_or_eq_established_iff]
+      f.localGovFailedDutyOrRegionalMajorHazard = .established) ∧
+    ((art109RegulatoryAccountabilityInterview.expected f).interviewTriggered = .negated ↔
+      f.drugAdminFailedDetectSystemicRiskOrEliminateHazard = .negated ∧
+      f.localGovFailedDutyOrRegionalMajorHazard = .negated) := by
+  simp [art109RegulatoryAccountabilityInterview, LegalModel.literal, fs_or_eq_established_iff, fs_or_eq_negated_iff]
 
 /-- 第 110 条：禁止地方保护主义限制排斥外地药品准入要件。 -/
 @[legal_model] structure Art110Facts where
@@ -574,12 +599,15 @@ theorem art110_local_protectionism_barred (f : Art110Facts) :
     (externalFacts := ["部门或技术机构是否参与药品生产经营", "是否以其名义推荐或监制监销药品", "工作人员是否参与药品生产经营"])
 
 theorem art111_conflict_violation_iff (f : Art111Facts) :
-    (art111RegulatoryConflictOfInterestBan.expected f).conflictOfInterestViolated = .established ↔
+    ((art111RegulatoryConflictOfInterestBan.expected f).conflictOfInterestViolated = .established ↔
       f.agencyOrTechInstParticipatesInDrugBusiness = .established ∨
       f.agencyOrTechInstRecommendsOrSupervisesMfgSaleInItsName = .established ∨
-      f.staffParticipatesInDrugBusiness = .established := by
-  simp [art111RegulatoryConflictOfInterestBan, LegalModel.literal, fs_any_cons_established_iff,
-    fs_any_nil]
+      f.staffParticipatesInDrugBusiness = .established) ∧
+    ((art111RegulatoryConflictOfInterestBan.expected f).conflictOfInterestViolated = .negated ↔
+      f.agencyOrTechInstParticipatesInDrugBusiness = .negated ∧
+      f.agencyOrTechInstRecommendsOrSupervisesMfgSaleInItsName = .negated ∧
+      f.staffParticipatesInDrugBusiness = .negated) := by
+  simp [art111RegulatoryConflictOfInterestBan, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 112 条：五类特殊管理药品国务院特殊管理规定优先适用要件。 -/
 @[legal_model] structure Art112Facts where
@@ -601,12 +629,15 @@ theorem art111_conflict_violation_iff (f : Art111Facts) :
     (externalFacts := ["是否属五类特殊管理药品", "国务院是否另有特殊管理规定", "是否遵守该特殊管理规定"])
 
 theorem art112_special_rules_precedence_iff (f : Art112Facts) :
-    art112SpecialManagedDrugPrecedence.expected f = .established ↔
+    (art112SpecialManagedDrugPrecedence.expected f = .established ↔
       (f.isFiveSpecialManagedDrugCategory = .negated ∨
        f.stateCouncilHasOtherSpecialManagementRules = .negated) ∨
-      f.compliesWithThoseSpecialRules = .established := by
-  simp [art112SpecialManagedDrugPrecedence, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_and_eq_negated_iff]
+      f.compliesWithThoseSpecialRules = .established) ∧
+    (art112SpecialManagedDrugPrecedence.expected f = .negated ↔
+      (f.isFiveSpecialManagedDrugCategory = .established ∧
+       f.stateCouncilHasOtherSpecialManagementRules = .established) ∧
+      f.compliesWithThoseSpecialRules = .negated) := by
+  simp [art112SpecialManagedDrugPrecedence, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_and_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 113 条：药品违法行为行刑双向移送与检验认定无害化处理协助要件。 -/
 @[legal_model] structure Art113Facts where
@@ -642,14 +673,19 @@ theorem art112_special_rules_precedence_iff (f : Art112Facts) :
     (externalFacts := ["药监是否发现涉嫌犯罪并及时移送公安", "司法机关免刑或不追刑但需追行政责任时是否及时移送药监", "司法机关商请检验认定无害化处理协助时有关部门是否及时协助"])
 
 theorem art113_two_way_transfer_iff (f : Art113Facts) :
-    art113CriminalAdminTwoWayTransfer.expected f = .established ↔
+    (art113CriminalAdminTwoWayTransfer.expected f = .established ↔
       (f.drugAdminFoundSuspectedCrime = .negated ∨ f.transferredTimelyToPublicSecurity = .established) ∧
       (f.judicialExemptedCrimeButAdminLiabilityNeeded = .negated ∨
        f.judicialTransferredTimelyToDrugAdmin = .established) ∧
       (f.judicialRequestedTestingOpinionOrDisposalAssist = .negated ∨
-       f.relevantDeptsTimelyProvidedAssistance = .established) := by
-  simp [art113CriminalAdminTwoWayTransfer, LegalModel.literal, fs_all_cons_established_iff,
-    fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.relevantDeptsTimelyProvidedAssistance = .established)) ∧
+    (art113CriminalAdminTwoWayTransfer.expected f = .negated ↔
+      (f.drugAdminFoundSuspectedCrime = .established ∧ f.transferredTimelyToPublicSecurity = .negated) ∨
+      (f.judicialExemptedCrimeButAdminLiabilityNeeded = .established ∧
+       f.judicialTransferredTimelyToDrugAdmin = .negated) ∨
+      (f.judicialRequestedTestingOpinionOrDisposalAssist = .established ∧
+       f.relevantDeptsTimelyProvidedAssistance = .negated)) := by
+  simp [art113CriminalAdminTwoWayTransfer, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 99、101 至 113 条） -/
 

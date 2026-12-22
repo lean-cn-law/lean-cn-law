@@ -46,11 +46,15 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["是否开展药品价格监测与成本调查", "是否依法查处价格垄断和哄抬价格", "是否维护药品价格秩序"])
 
 theorem art84_price_supervision_iff (f : Art84Facts) :
-    art84DrugPriceSupervision.expected f = .established ↔
+    (art84DrugPriceSupervision.expected f = .established ↔
       f.monitorsDrugPricesAndSurveysCost = .established ∧
       f.investigatesPriceMonopolyAndPriceGouging = .established ∧
-      f.maintainsOrderlyDrugPricing = .established := by
-  simp [art84DrugPriceSupervision, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.maintainsOrderlyDrugPricing = .established) ∧
+    (art84DrugPriceSupervision.expected f = .negated ↔
+      f.monitorsDrugPricesAndSurveysCost = .negated ∨
+      f.investigatesPriceMonopolyAndPriceGouging = .negated ∨
+      f.maintainsOrderlyDrugPricing = .negated) := by
+  simp [art84DrugPriceSupervision, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 85 条：市场调节价药品定价原则、标明零售价与禁暴利/垄断/欺诈要件。 -/
 @[legal_model] structure Art85Facts where
@@ -87,10 +91,13 @@ theorem art84_price_supervision_iff (f : Art84Facts) :
     (externalFacts := ["是否依法实行市场调节价", "定价是否公平合理诚实信用质价相符", "是否遵守价格管理规定并标明零售价", "是否存在暴利/价格垄断/价格欺诈"])
 
 theorem art85_pricing_violations_block_compliance (f : Art85Facts) :
-    (art85MarketRegulatedPricing.expected f).prohibitedPricingConduct = .established ↔
+    ((art85MarketRegulatedPricing.expected f).prohibitedPricingConduct = .established ↔
       f.engagesInProfiteering = .established ∨ f.engagesInPriceMonopoly = .established ∨
-      f.engagesInPriceFraud = .established := by
-  simp [art85MarketRegulatedPricing, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.engagesInPriceFraud = .established) ∧
+    ((art85MarketRegulatedPricing.expected f).prohibitedPricingConduct = .negated ↔
+      f.engagesInProfiteering = .negated ∧ f.engagesInPriceMonopoly = .negated ∧
+      f.engagesInPriceFraud = .negated) := by
+  simp [art85MarketRegulatedPricing, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 86 条：四类主体向药品价格主管部门提供实际购销价格与数量资料要件。 -/
 @[legal_model] structure Art86Facts where
@@ -114,13 +121,17 @@ theorem art85_pricing_violations_block_compliance (f : Art85Facts) :
     (externalFacts := ["是否为四类义务主体", "是否提供实际购销价格与数量资料", "是否依法提交给药品价格主管部门"])
 
 theorem art86_price_reporting_iff (f : Art86Facts) :
-    art86PriceAndVolumeReporting.expected f = .established ↔
+    (art86PriceAndVolumeReporting.expected f = .established ↔
       f.isCoveredEntity = .negated ∨
       (f.providesActualPurchaseSalePrices = .established ∧
        f.providesActualPurchaseSaleQuantities = .established ∧
-       f.submittedLawfullyToPricingAuthority = .established) := by
-  simp [art86PriceAndVolumeReporting, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.submittedLawfullyToPricingAuthority = .established)) ∧
+    (art86PriceAndVolumeReporting.expected f = .negated ↔
+      f.isCoveredEntity = .established ∧
+      (f.providesActualPurchaseSalePrices = .negated ∨
+       f.providesActualPurchaseSaleQuantities = .negated ∨
+       f.submittedLawfullyToPricingAuthority = .negated)) := by
+  simp [art86PriceAndVolumeReporting, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 87 条：医疗机构患者用药价格清单与常用药价格如实公布要件。 -/
 @[legal_model] structure Art87Facts where
@@ -141,11 +152,15 @@ theorem art86_price_reporting_iff (f : Art86Facts) :
     (externalFacts := ["是否向患者提供所用药品价格清单", "是否按规定如实公布常用药品价格", "是否加强合理用药管理"])
 
 theorem art87_hospital_price_list_iff (f : Art87Facts) :
-    art87MedicalInstPriceDisclosure.expected f = .established ↔
+    (art87MedicalInstPriceDisclosure.expected f = .established ↔
       f.providesPatientDrugPriceList = .established ∧
       f.truthfullyPublishesCommonDrugPrices = .established ∧
-      f.strengthensRationalMedicationManagement = .established := by
-  simp [art87MedicalInstPriceDisclosure, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.strengthensRationalMedicationManagement = .established) ∧
+    (art87MedicalInstPriceDisclosure.expected f = .negated ↔
+      f.providesPatientDrugPriceList = .negated ∨
+      f.truthfullyPublishesCommonDrugPrices = .negated ∨
+      f.strengthensRationalMedicationManagement = .negated) := by
+  simp [art87MedicalInstPriceDisclosure, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 88 条：药品购销回扣与商业贿赂双边绝对禁令要件。 -/
 @[legal_model] structure Art88Facts where
@@ -179,11 +194,15 @@ theorem art87_hospital_price_list_iff (f : Art87Facts) :
     (externalFacts := ["购销单位是否给予或收受回扣及不正当利益", "供药方或代理人是否向医疗机构人员给付财物", "医疗机构人员是否收受供药方或代理人财物"])
 
 theorem art88_any_bribery_branch_violates (f : Art88Facts) :
-    (art88CommercialBriberyProhibition.expected f).briberyViolationOccurred = .established ↔
+    ((art88CommercialBriberyProhibition.expected f).briberyViolationOccurred = .established ↔
       f.entityGivesOrReceivesKickbackInProcurement = .established ∨
       f.supplierOrAgentGivesPropertyToHospitalStaff = .established ∨
-      f.hospitalStaffReceivesPropertyFromSupplierOrAgent = .established := by
-  simp [art88CommercialBriberyProhibition, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.hospitalStaffReceivesPropertyFromSupplierOrAgent = .established) ∧
+    ((art88CommercialBriberyProhibition.expected f).briberyViolationOccurred = .negated ↔
+      f.entityGivesOrReceivesKickbackInProcurement = .negated ∧
+      f.supplierOrAgentGivesPropertyToHospitalStaff = .negated ∧
+      f.hospitalStaffReceivesPropertyFromSupplierOrAgent = .negated) := by
+  simp [art88CommercialBriberyProhibition, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 89 条：药品广告事前审批禁令要件。 -/
 @[legal_model] structure Art89Facts where
@@ -211,12 +230,15 @@ theorem art88_any_bribery_branch_violates (f : Art88Facts) :
     (externalFacts := ["是否为药品广告", "是否经广告主所在地省级广告审查机关批准", "是否已发布"])
 
 theorem art89_unapproved_ad_violation_iff (f : Art89Facts) :
-    (art89DrugAdPreApproval.expected f).unapprovedPublicationViolation = .established ↔
+    ((art89DrugAdPreApproval.expected f).unapprovedPublicationViolation = .established ↔
       f.isDrugAdvertisement = .established ∧
       f.approvedByProvincialAdReviewAuthority = .negated ∧
-      f.publishedAdvertisement = .established := by
-  simp [art89DrugAdPreApproval, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil,
-    fs_not_eq_established_iff]
+      f.publishedAdvertisement = .established) ∧
+    ((art89DrugAdPreApproval.expected f).unapprovedPublicationViolation = .negated ↔
+      f.isDrugAdvertisement = .negated ∨
+      f.approvedByProvincialAdReviewAuthority = .established ∨
+      f.publishedAdvertisement = .negated) := by
+  simp [art89DrugAdPreApproval, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 90 条：药品广告真实合法/说明书基准/禁断言代言与非药品广告禁涉药宣传要件。 -/
 @[legal_model] structure Art90Facts where
@@ -277,11 +299,13 @@ theorem art90_drug_and_nondrug_ad_redlines :
     (externalFacts := ["是否属药品价格或广告事项", "本法是否已作明确规定", "是否符合价格法/反垄断法/反不正当竞争法/广告法等规定"])
 
 theorem art91_fallback_laws_triggered_iff (f : Art91Facts) :
-    art91SupplementaryPriceAndAdLaws.expected f = .established ↔
+    (art91SupplementaryPriceAndAdLaws.expected f = .established ↔
       (f.isDrugPriceOrAdMatter = .negated ∨ f.expresslyStipulatedInThisLaw = .established) ∨
-      f.compliesWithPriceAntiMonopolyUnfairCompAdLaws = .established := by
-  simp [art91SupplementaryPriceAndAdLaws, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_negated_iff]
+      f.compliesWithPriceAntiMonopolyUnfairCompAdLaws = .established) ∧
+    (art91SupplementaryPriceAndAdLaws.expected f = .negated ↔
+      (f.isDrugPriceOrAdMatter = .established ∧ f.expresslyStipulatedInThisLaw = .negated) ∧
+      f.compliesWithPriceAntiMonopolyUnfairCompAdLaws = .negated) := by
+  simp [art91SupplementaryPriceAndAdLaws, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_negated_iff, fs_and_eq_established_iff, fs_or_eq_negated_iff]
 
 /-! ## 第九章：药品储备和供应（第 92 至 97 条） -/
 
@@ -317,10 +341,13 @@ theorem art91_fallback_laws_triggered_iff (f : Art91Facts) :
     (externalFacts := ["是否建立中央和地方两级药品储备", "是否发生重大灾情/疫情/其他突发事件", "紧急调用是否符合突发事件应对法"])
 
 theorem art92_emergency_requisition_iff (f : Art92Facts) :
-    (art92DrugReserveAndEmergencyRequisition.expected f).emergencyRequisitionAuthorized = .established ↔
+    ((art92DrugReserveAndEmergencyRequisition.expected f).emergencyRequisitionAuthorized = .established ↔
       f.majorDisasterEpidemicOrEmergencyOccurred = .established ∧
-      f.followsEmergencyResponseLawForRequisition = .established := by
-  simp [art92DrugReserveAndEmergencyRequisition, LegalModel.literal, fs_and_eq_established_iff]
+      f.followsEmergencyResponseLawForRequisition = .established) ∧
+    ((art92DrugReserveAndEmergencyRequisition.expected f).emergencyRequisitionAuthorized = .negated ↔
+      f.majorDisasterEpidemicOrEmergencyOccurred = .negated ∨
+      f.followsEmergencyResponseLawForRequisition = .negated) := by
+  simp [art92DrugReserveAndEmergencyRequisition, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 93 条：国家基本药物制度遴选、生产储备与基本用药供给要件。 -/
 @[legal_model] structure Art93Facts where
@@ -341,11 +368,15 @@ theorem art92_emergency_requisition_iff (f : Art92Facts) :
     (externalFacts := ["是否遴选适当数量基本药物品种", "是否加强组织生产和储备", "是否提高供给能力满足基本用药需求"])
 
 theorem art93_essential_medicines_iff (f : Art93Facts) :
-    art93EssentialMedicinesSystem.expected f = .established ↔
+    (art93EssentialMedicinesSystem.expected f = .established ↔
       f.selectedAppropriateEssentialMedicines = .established ∧
       f.strengthensProductionAndReserve = .established ∧
-      f.enhancesSupplyCapacityForBasicDiseaseNeeds = .established := by
-  simp [art93EssentialMedicinesSystem, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.enhancesSupplyCapacityForBasicDiseaseNeeds = .established) ∧
+    (art93EssentialMedicinesSystem.expected f = .negated ↔
+      f.selectedAppropriateEssentialMedicines = .negated ∨
+      f.strengthensProductionAndReserve = .negated ∨
+      f.enhancesSupplyCapacityForBasicDiseaseNeeds = .negated) := by
+  simp [art93EssentialMedicinesSystem, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 94 条：药品供求监测体系与短缺药品预警应对要件。 -/
 @[legal_model] structure Art94Facts where
@@ -366,12 +397,15 @@ theorem art93_essential_medicines_iff (f : Art93Facts) :
     (externalFacts := ["是否及时收集汇总分析短缺药品供求信息", "是否出现短缺风险", "是否实行预警并采取应对措施"])
 
 theorem art94_monitoring_warning_iff (f : Art94Facts) :
-    art94ShortageMonitoringAndWarning.expected f = .established ↔
+    (art94ShortageMonitoringAndWarning.expected f = .established ↔
       f.collectsAndAnalyzesShortageSupplyDemandInfo = .established ∧
       (f.shortageRiskDetected = .negated ∨
-       f.issuesEarlyWarningAndTakesResponseMeasures = .established) := by
-  simp [art94ShortageMonitoringAndWarning, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.issuesEarlyWarningAndTakesResponseMeasures = .established)) ∧
+    (art94ShortageMonitoringAndWarning.expected f = .negated ↔
+      f.collectsAndAnalyzesShortageSupplyDemandInfo = .negated ∨
+      (f.shortageRiskDetected = .established ∧
+       f.issuesEarlyWarningAndTakesResponseMeasures = .negated)) := by
+  simp [art94ShortageMonitoringAndWarning, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 95 条：短缺药品清单管理及持有人停止生产短缺药品强制报告要件。 -/
 @[legal_model] structure Art95Facts where
@@ -402,11 +436,13 @@ theorem art94_monitoring_warning_iff (f : Art94Facts) :
     (externalFacts := ["药品是否列入短缺药品清单", "持有人是否停止生产该药品", "是否按规定向国务院或省级药监部门报告"])
 
 theorem art95_stop_shortage_production_requires_report (f : Art95Facts) :
-    (art95ShortageListAndStopProductionReport.expected f).mahCompliance = .established ↔
+    ((art95ShortageListAndStopProductionReport.expected f).mahCompliance = .established ↔
       (f.drugOnShortageDrugList = .negated ∨ f.mahStopsProduction = .negated) ∨
-      f.reportedToStateCouncilOrProvincialDrugAdmin = .established := by
-  simp [art95ShortageListAndStopProductionReport, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_and_eq_negated_iff]
+      f.reportedToStateCouncilOrProvincialDrugAdmin = .established) ∧
+    ((art95ShortageListAndStopProductionReport.expected f).mahCompliance = .negated ↔
+      (f.drugOnShortageDrugList = .established ∧ f.mahStopsProduction = .established) ∧
+      f.reportedToStateCouncilOrProvincialDrugAdmin = .negated) := by
+  simp [art95ShortageListAndStopProductionReport, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_and_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 96 条：临床急需短缺药品及重大传染病/罕见病新药优先审评审批要件。 -/
 @[legal_model] structure Art96Facts where
@@ -427,12 +463,15 @@ theorem art95_stop_shortage_production_requires_report (f : Art95Facts) :
     (externalFacts := ["是否为临床急需短缺药品", "是否为防治重大传染病新药", "是否为防治罕见病新药"])
 
 theorem art96_priority_review_iff (f : Art96Facts) :
-    art96PriorityReviewForShortageAndMajorDiseases.expected f = .established ↔
+    (art96PriorityReviewForShortageAndMajorDiseases.expected f = .established ↔
       f.isClinicallyUrgentShortageDrug = .established ∨
       f.isNewDrugForMajorInfectiousDisease = .established ∨
-      f.isNewDrugForRareDisease = .established := by
-  simp [art96PriorityReviewForShortageAndMajorDiseases, LegalModel.literal,
-    fs_any_cons_established_iff, fs_any_nil]
+      f.isNewDrugForRareDisease = .established) ∧
+    (art96PriorityReviewForShortageAndMajorDiseases.expected f = .negated ↔
+      f.isClinicallyUrgentShortageDrug = .negated ∧
+      f.isNewDrugForMajorInfectiousDisease = .negated ∧
+      f.isNewDrugForRareDisease = .negated) := by
+  simp [art96PriorityReviewForShortageAndMajorDiseases, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 97 条：短缺药品出口限制/禁止、政府供应干预与企业生产供应保障义务要件。 -/
 @[legal_model] structure Art97Facts where
@@ -465,9 +504,11 @@ theorem art96_priority_review_iff (f : Art96Facts) :
     (externalFacts := ["是否为短缺药品", "国务院是否采取限制或禁止出口措施", "企业是否拟出口该药品", "企业是否按规定保障药品生产和供应"])
 
 theorem art97_export_control_iff (f : Art97Facts) :
-    (art97ShortageExportControlAndSupplyDuty.expected f).exportBlocked = .established ↔
-      f.isShortageDrug = .established ∧ f.stateCouncilRestrictsOrProhibitsExport = .established := by
-  simp [art97ShortageExportControlAndSupplyDuty, LegalModel.literal, fs_and_eq_established_iff]
+    ((art97ShortageExportControlAndSupplyDuty.expected f).exportBlocked = .established ↔
+      f.isShortageDrug = .established ∧ f.stateCouncilRestrictsOrProhibitsExport = .established) ∧
+    ((art97ShortageExportControlAndSupplyDuty.expected f).exportBlocked = .negated ↔
+      f.isShortageDrug = .negated ∨ f.stateCouncilRestrictsOrProhibitsExport = .negated) := by
+  simp [art97ShortageExportControlAndSupplyDuty, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 84 至 97 条） -/
 

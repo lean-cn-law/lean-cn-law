@@ -44,9 +44,11 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.MedicalInstitutio
     (externalFacts := ["是否违反本法规定", "行为是否构成犯罪"])
 
 theorem art114_criminal_liability_iff (f : Art114Facts) :
-    art114CriminalLiabilityEscalation.expected f = .established ↔
-      f.violatesThisLaw = .established ∧ f.constitutesCrime = .established := by
-  simp [art114CriminalLiabilityEscalation, LegalModel.literal, fs_and_eq_established_iff]
+    (art114CriminalLiabilityEscalation.expected f = .established ↔
+      f.violatesThisLaw = .established ∧ f.constitutesCrime = .established) ∧
+    (art114CriminalLiabilityEscalation.expected f = .negated ↔
+      f.violatesThisLaw = .negated ∨ f.constitutesCrime = .negated) := by
+  simp [art114CriminalLiabilityEscalation, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 119 条：药品使用单位使用假药/劣药处罚分流与医疗卫生人员执业证书吊销要件。 -/
 @[legal_model] structure Art119Facts where
@@ -79,13 +81,17 @@ theorem art114_criminal_liability_iff (f : Art114Facts) :
     (externalFacts := ["是否为药品使用单位", "是否使用假药", "是否使用劣药", "是否情节严重", "责任人员是否持有医疗卫生人员执业证书"])
 
 theorem art119_revoke_practice_cert_iff (f : Art119Facts) :
-    (art119DrugUsingUnitCounterfeitSubstandard.expected f).mustRevokeMedicalPracticeCert = .established ↔
+    ((art119DrugUsingUnitCounterfeitSubstandard.expected f).mustRevokeMedicalPracticeCert = .established ↔
       f.isDrugUsingUnit = .established ∧
       (f.usedCounterfeitDrug = .established ∨ f.usedSubstandardDrug = .established) ∧
       f.circumstancesSerious = .established ∧
-      f.responsibleStaffHoldsMedicalPracticeCert = .established := by
-  simp [art119DrugUsingUnitCounterfeitSubstandard, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff]
+      f.responsibleStaffHoldsMedicalPracticeCert = .established) ∧
+    ((art119DrugUsingUnitCounterfeitSubstandard.expected f).mustRevokeMedicalPracticeCert = .negated ↔
+      f.isDrugUsingUnit = .negated ∨
+      (f.usedCounterfeitDrug = .negated ∧ f.usedSubstandardDrug = .negated) ∨
+      f.circumstancesSerious = .negated ∨
+      f.responsibleStaffHoldsMedicalPracticeCert = .negated) := by
+  simp [art119DrugUsingUnitCounterfeitSubstandard, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff]
 
 /-! ## 第 125 至 128 条：无批临床试验/包材/标签、GXP 梯度与 10%–50% 收入罚、七项程序违法 -/
 
@@ -223,15 +229,23 @@ theorem art126_income_percentage_exact_cross_multiplication :
     (externalFacts := ["是否触犯七项违法行为之一", "是否逾期不改正", "罚款额（分）"])
 
 theorem art127_seven_grounds_iff (f : Art127Facts) :
-    (art127SevenProceduralViolations.expected f).violationTriggered = .established ↔
+    ((art127SevenProceduralViolations.expected f).violationTriggered = .established ↔
       f.bioequivalenceTrialUnfiled = .established ∨
       f.trialSafetyRiskUnaddressedOrUnreported = .established ∨
       f.traceabilitySystemNotImplemented = .established ∨
       f.annualReportNotSubmitted = .established ∨
       f.nonMajorChangeNotFiledOrReported = .established ∨
       f.postMarketRiskPlanNotFormulated = .established ∨
-      f.postMarketResearchOrEvalNotConducted = .established := by
-  simp [art127SevenProceduralViolations, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.postMarketResearchOrEvalNotConducted = .established) ∧
+    ((art127SevenProceduralViolations.expected f).violationTriggered = .negated ↔
+      f.bioequivalenceTrialUnfiled = .negated ∧
+      f.trialSafetyRiskUnaddressedOrUnreported = .negated ∧
+      f.traceabilitySystemNotImplemented = .negated ∧
+      f.annualReportNotSubmitted = .negated ∧
+      f.nonMajorChangeNotFiledOrReported = .negated ∧
+      f.postMarketRiskPlanNotFormulated = .negated ∧
+      f.postMarketResearchOrEvalNotConducted = .negated) := by
+  simp [art127SevenProceduralViolations, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 128 条：标签说明书不符合规定（排除假劣药处罚）责令改正警告及情节严重吊销注册证书要件。 -/
 @[legal_model] structure Art128Facts where
@@ -257,11 +271,13 @@ theorem art127_seven_grounds_iff (f : Art127Facts) :
     (externalFacts := ["是否依法应当按假药/劣药处罚", "标签说明书是否未按规定印贴注明信息或标志", "是否情节严重"])
 
 theorem art128_counterfeit_substandard_excludes_art128 (f : Art128Facts) :
-    (art128LabelInsertMinorDefectPenalty.expected f).art128RectifyWarningApplies = .established ↔
+    ((art128LabelInsertMinorDefectPenalty.expected f).art128RectifyWarningApplies = .established ↔
       f.punishableAsCounterfeitOrSubstandard = .negated ∧
-      f.labelOrInsertNonConforming = .established := by
-  simp [art128LabelInsertMinorDefectPenalty, LegalModel.literal, fs_and_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.labelOrInsertNonConforming = .established) ∧
+    ((art128LabelInsertMinorDefectPenalty.expected f).art128RectifyWarningApplies = .negated ↔
+      f.punishableAsCounterfeitOrSubstandard = .established ∨
+      f.labelOrInsertNonConforming = .negated) := by
+  simp [art128LabelInsertMinorDefectPenalty, LegalModel.literal, fs_and_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 第 129 至 133 条：违法购进/记录/平台/进口未备案/制剂市售罚则（含 5 万元货值保底） -/
 
@@ -333,11 +349,13 @@ theorem art129_five_wan_floor_exact_boundaries :
     (externalFacts := ["是否未按规定记录购销", "零售是否未正确说明用法用量等", "是否未按规定调配处方", "是否情节严重"])
 
 theorem art130_violation_iff (f : Art130Facts) :
-    (art130DistributorRecordAndDispensingPenalty.expected f).rectifyAndWarningTriggered = .established ↔
+    ((art130DistributorRecordAndDispensingPenalty.expected f).rectifyAndWarningTriggered = .established ↔
       f.failedPurchaseSaleRecord = .established ∨ f.retailFailedExplainUsageDosage = .established ∨
-      f.improperPrescriptionDispensing = .established := by
-  simp [art130DistributorRecordAndDispensingPenalty, LegalModel.literal,
-    fs_any_cons_established_iff, fs_any_nil]
+      f.improperPrescriptionDispensing = .established) ∧
+    ((art130DistributorRecordAndDispensingPenalty.expected f).rectifyAndWarningTriggered = .negated ↔
+      f.failedPurchaseSaleRecord = .negated ∧ f.retailFailedExplainUsageDosage = .negated ∧
+      f.improperPrescriptionDispensing = .negated) := by
+  simp [art130DistributorRecordAndDispensingPenalty, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 131 条：药品网售第三方平台未履行审核、报告、停服义务之 20–200 万 / 200–500 万元罚款要件。 -/
 @[legal_model] structure Art131Facts where
@@ -398,10 +416,13 @@ theorem art131_platform_fine_boundaries :
     (externalFacts := ["是否进口已获药品注册证书的药品", "是否未按规定向口岸药监部门备案", "是否逾期不改正"])
 
 theorem art132_overdue_revokes_cert_iff (f : Art132Facts) :
-    (art132ImportPortFilingPenalty.expected f).revokeRegistrationCertTriggered = .established ↔
+    ((art132ImportPortFilingPenalty.expected f).revokeRegistrationCertTriggered = .established ↔
       f.importedRegisteredDrug = .established ∧ f.failedPortDrugAdminFiling = .established ∧
-      f.overdueNotRectified = .established := by
-  simp [art132ImportPortFilingPenalty, LegalModel.literal, fs_and_eq_established_iff, and_assoc]
+      f.overdueNotRectified = .established) ∧
+    ((art132ImportPortFilingPenalty.expected f).revokeRegistrationCertTriggered = .negated ↔
+      f.importedRegisteredDrug = .negated ∨ f.failedPortDrugAdminFiling = .negated ∨
+      f.overdueNotRectified = .negated) := by
+  simp [art132ImportPortFilingPenalty, LegalModel.literal, fs_and_eq_established_iff, and_assoc, fs_and_eq_negated_iff, or_assoc]
 
 /-- 第 133 条：医疗机构制剂市场销售之 5 万元货值保底与 2–5 倍 / 5–15 倍罚款要件。 -/
 @[legal_model] structure Art133Facts where
@@ -651,11 +672,15 @@ theorem art135_ten_wan_floor_exact_boundaries :
     (externalFacts := ["持有人是否为境外企业", "对象是否为其指定的中国境内企业法人", "是否未依法履行相关义务"])
 
 theorem art136_designee_liability_iff (f : Art136Facts) :
-    art136OverseasDesigneeMahLiability.expected f = .established ↔
+    (art136OverseasDesigneeMahLiability.expected f = .established ↔
       f.mahIsOverseasEnterprise = .established ∧
       f.isDesignatedDomesticCorporateEntity = .established ∧
-      f.failedStatutoryMahObligation = .established := by
-  simp [art136OverseasDesigneeMahLiability, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.failedStatutoryMahObligation = .established) ∧
+    (art136OverseasDesigneeMahLiability.expected f = .negated ↔
+      f.mahIsOverseasEnterprise = .negated ∨
+      f.isDesignatedDomesticCorporateEntity = .negated ∨
+      f.failedStatutoryMahObligation = .negated) := by
+  simp [art136OverseasDesigneeMahLiability, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 137 条：六项法定从重处罚情形要件。 -/
 @[legal_model] structure Art137Facts where
@@ -683,14 +708,21 @@ theorem art136_designee_liability_iff (f : Art136Facts) :
     (externalFacts := ["是否触犯六项法定从重处罚情形之一"])
 
 theorem art137_aggravated_iff (f : Art137Facts) :
-    art137AggravatingCircumstances.expected f = .established ↔
+    (art137AggravatingCircumstances.expected f = .established ↔
       f.impersonationInvolvingSpecialManagedDrugs = .established ∨
       f.counterfeitOrSubstandardTargetingPregnantOrChildren = .established ∨
       f.counterfeitOrSubstandardBiologicalProduct = .established ∨
       f.counterfeitOrSubstandardCausedPersonalInjury = .established ∨
       f.recidivistAfterCounterfeitOrSubstandardSanction = .established ∨
-      f.refusedInspectionTamperedEvidenceOrSeizedItems = .established := by
-  simp [art137AggravatingCircumstances, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.refusedInspectionTamperedEvidenceOrSeizedItems = .established) ∧
+    (art137AggravatingCircumstances.expected f = .negated ↔
+      f.impersonationInvolvingSpecialManagedDrugs = .negated ∧
+      f.counterfeitOrSubstandardTargetingPregnantOrChildren = .negated ∧
+      f.counterfeitOrSubstandardBiologicalProduct = .negated ∧
+      f.counterfeitOrSubstandardCausedPersonalInjury = .negated ∧
+      f.recidivistAfterCounterfeitOrSubstandardSanction = .negated ∧
+      f.refusedInspectionTamperedEvidenceOrSeizedItems = .negated) := by
+  simp [art137AggravatingCircumstances, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 138 条：药品检验机构出具虚假检验报告（单位 20–100 万、个人 ≤ 5 万、情节严重撤资格）及不实致损赔偿要件。 -/
 @[legal_model] structure Art138Facts where

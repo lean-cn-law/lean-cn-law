@@ -46,12 +46,15 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["处罚机关是否为按职责分工的县级以上药监部门", "是否涉及撤销许可或吊销许可证件", "是否由原批准发证部门决定"])
 
 theorem art139_revocation_requires_original_issuer (f : Art139Facts) :
-    art139PenaltyJurisdiction.expected f = .established ↔
+    (art139PenaltyJurisdiction.expected f = .established ↔
       f.penaltyAuthorityIsCountyOrAboveDrugAdminPerDuty = .established ∧
       (f.involvesLicenseRevocationOrCancellation = .negated ∨
-       f.decidedByOriginalApprovingOrIssuingDept = .established) := by
-  simp [art139PenaltyJurisdiction, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.decidedByOriginalApprovingOrIssuingDept = .established)) ∧
+    (art139PenaltyJurisdiction.expected f = .negated ↔
+      f.penaltyAuthorityIsCountyOrAboveDrugAdminPerDuty = .negated ∨
+      (f.involvesLicenseRevocationOrCancellation = .established ∧
+       f.decidedByOriginalApprovingOrIssuingDept = .negated)) := by
+  simp [art139PenaltyJurisdiction, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 140 条：违规聘用人员责令解聘及 5–20 万元罚款要件。 -/
 @[legal_model] structure Art140Facts where
@@ -221,9 +224,14 @@ theorem art141_commercial_and_official_bribery_full_spec (f : Art141Facts) :
 theorem art142_bribe_taking_sanctions_iff (f : Art142Facts) :
     ((art142IndividualBribeTakingPenalty.expected f).enterpriseFiveYearIndustryBanTriggered = .established ↔
       f.enterpriseStaffReceivedBribe = .established ∧ f.circumstancesSerious = .established) ∧
+    ((art142IndividualBribeTakingPenalty.expected f).enterpriseFiveYearIndustryBanTriggered = .negated ↔
+      f.enterpriseStaffReceivedBribe = .negated ∨ f.circumstancesSerious = .negated) ∧
     ((art142IndividualBribeTakingPenalty.expected f).medicalPracticeCertRevocationTriggered = .established ↔
-      f.medicalInstStaffReceivedBribe = .established ∧ f.circumstancesSerious = .established) := by
-  simp [art142IndividualBribeTakingPenalty, LegalModel.literal, fs_and_eq_established_iff]
+      f.medicalInstStaffReceivedBribe = .established ∧ f.circumstancesSerious = .established) ∧
+    ((art142IndividualBribeTakingPenalty.expected f).medicalPracticeCertRevocationTriggered = .negated ↔
+      f.medicalInstStaffReceivedBribe = .negated ∨ f.circumstancesSerious = .negated) := by
+  simp [art142IndividualBribeTakingPenalty, LegalModel.literal,
+    fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 跨条不对称与主体/活动范围区分见证定理（第 141 条第 1、2 款 vs. 第 142 条）：
 1. 经营企业在药品购销中收受回扣且情节严重、罚款 30 万元时，罚款合规且触发双重吊证（罚款少一分则否；情节严重改为否或待核时吊证相应为否或待核）；
@@ -292,7 +300,11 @@ theorem art141_art142_bribery_ban_asymmetry :
     (art142IndividualBribeTakingPenalty.expected
       ⟨.negated, .established, .established⟩).medicalPracticeCertRevocationTriggered = .established ∧
     (art142IndividualBribeTakingPenalty.expected
-      ⟨.negated, .established, .established⟩).enterpriseFiveYearIndustryBanTriggered = .negated := by
+      ⟨.negated, .established, .established⟩).enterpriseFiveYearIndustryBanTriggered = .negated ∧
+    (art142IndividualBribeTakingPenalty.expected
+      ⟨.established, .negated, .undetermined⟩).enterpriseFiveYearIndustryBanTriggered = .undetermined ∧
+    (art142IndividualBribeTakingPenalty.expected
+      ⟨.negated, .established, .undetermined⟩).medicalPracticeCertRevocationTriggered = .undetermined := by
   decide
 
 /-- 第 143 条：编造散布虚假药品安全信息构成违反治安管理行为之治安处罚要件。 -/
@@ -311,10 +323,13 @@ theorem art141_art142_bribery_ban_asymmetry :
     (externalFacts := ["是否编造或散布虚假药品安全信息", "是否构成违反治安管理行为"])
 
 theorem art143_false_info_penalty_iff (f : Art143Facts) :
-    art143FalseInfoPublicSecurityPenalty.expected f = .established ↔
+    (art143FalseInfoPublicSecurityPenalty.expected f = .established ↔
       f.fabricatedOrSpreadFalseDrugSafetyInfo = .established ∧
-      f.constitutesPublicSecurityViolation = .established := by
-  simp [art143FalseInfoPublicSecurityPenalty, LegalModel.literal, fs_and_eq_established_iff]
+      f.constitutesPublicSecurityViolation = .established) ∧
+    (art143FalseInfoPublicSecurityPenalty.expected f = .negated ↔
+      f.fabricatedOrSpreadFalseDrugSafetyInfo = .negated ∨
+      f.constitutesPublicSecurityViolation = .negated) := by
+  simp [art143FalseInfoPublicSecurityPenalty, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-! ## 第 145 至 151 条：监管与地方政府失职责任、二阶 vs. 三阶处分不对称与货值计算 -/
 
@@ -348,12 +363,15 @@ theorem art143_false_info_penalty_iff (f : Art143Facts) :
     (externalFacts := ["部门或技术机构是否参与生产经营", "是否情节严重", "工作人员个人是否参与生产经营"])
 
 theorem art145_staff_direct_discipline_without_seriousness (f : Art145Facts) :
-    (art145RegulatoryBusinessParticipationLiability.expected f).disciplinarySanctionTriggered = .established ↔
+    ((art145RegulatoryBusinessParticipationLiability.expected f).disciplinarySanctionTriggered = .established ↔
       (f.agencyOrTechInstParticipatedInDrugBusiness = .established ∧
        f.circumstancesSerious = .established) ∨
-      f.staffParticipatedInDrugBusiness = .established := by
-  simp [art145RegulatoryBusinessParticipationLiability, LegalModel.literal,
-    fs_or_eq_established_iff, fs_and_eq_established_iff]
+      f.staffParticipatedInDrugBusiness = .established) ∧
+    ((art145RegulatoryBusinessParticipationLiability.expected f).disciplinarySanctionTriggered = .negated ↔
+      (f.agencyOrTechInstParticipatedInDrugBusiness = .negated ∨
+       f.circumstancesSerious = .negated) ∧
+      f.staffParticipatedInDrugBusiness = .negated) := by
+  simp [art145RegulatoryBusinessParticipationLiability, LegalModel.literal, fs_or_eq_established_iff, fs_and_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff]
 
 /-- 第 146 条：监督检验中违法收取检验费用退还、处分与撤销检验资格要件。 -/
 @[legal_model] structure Art146Facts where
@@ -378,10 +396,13 @@ theorem art145_staff_direct_discipline_without_seriousness (f : Art145Facts) :
     (externalFacts := ["是否在药品监督检验中违法收取检验费用", "是否情节严重"])
 
 theorem art146_unlawful_fee_iff (f : Art146Facts) :
-    (art146UnlawfulInspectionFeeLiability.expected f).revokeInspectionQualTriggered = .established ↔
+    ((art146UnlawfulInspectionFeeLiability.expected f).revokeInspectionQualTriggered = .established ↔
       f.unlawfullyChargedSupervisionInspectionFee = .established ∧
-      f.circumstancesSerious = .established := by
-  simp [art146UnlawfulInspectionFeeLiability, LegalModel.literal, fs_and_eq_established_iff]
+      f.circumstancesSerious = .established) ∧
+    ((art146UnlawfulInspectionFeeLiability.expected f).revokeInspectionQualTriggered = .negated ↔
+      f.unlawfullyChargedSupervisionInspectionFee = .negated ∨
+      f.circumstancesSerious = .negated) := by
+  simp [art146UnlawfulInspectionFeeLiability, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 147 条：药监部门违法向不符合条件对象核发临床试验/注册证书/三类许可证应当撤销并处分要件。 -/
 @[legal_model] structure Art147Facts where
@@ -402,11 +423,15 @@ theorem art146_unlawful_fee_iff (f : Art146Facts) :
     (externalFacts := ["是否违规批准临床试验", "是否违规颁发药品注册证书", "是否违规颁发生产/经营/制剂许可证"])
 
 theorem art147_revoke_and_discipline_iff (f : Art147Facts) :
-    art147UnlawfulPermitGrantLiability.expected f = .established ↔
+    (art147UnlawfulPermitGrantLiability.expected f = .established ↔
       f.unlawfullyApprovedClinicalTrial = .established ∨
       f.unlawfullyIssuedDrugRegistrationCert = .established ∨
-      f.unlawfullyIssuedMfgDistOrPrepLicense = .established := by
-  simp [art147UnlawfulPermitGrantLiability, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.unlawfullyIssuedMfgDistOrPrepLicense = .established) ∧
+    (art147UnlawfulPermitGrantLiability.expected f = .negated ↔
+      f.unlawfullyApprovedClinicalTrial = .negated ∧
+      f.unlawfullyIssuedDrugRegistrationCert = .negated ∧
+      f.unlawfullyIssuedMfgDistOrPrepLicense = .negated) := by
+  simp [art147UnlawfulPermitGrantLiability, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 公职人员处分严厉程度分级（用于精确对照第 148 条二阶与第 149 条三阶处分档次）。 -/
 @[legal_model, legal_non_action] inductive OfficialSeverityTier where
@@ -496,15 +521,22 @@ theorem art147_revoke_and_discipline_iff (f : Art147Facts) :
     (externalFacts := ["是否触犯四项药监等部门失职情形之一", "情节严厉程度档次（一般/情节较重/情节严重）"])
 
 theorem art149_serious_mandates_expulsion_iff (f : Art149Facts) :
-    (art149DrugAdminDerelictionDiscipline.expected f).mandatoryExpulsionOnly = .established ↔
+    ((art149DrugAdminDerelictionDiscipline.expected f).mandatoryExpulsionOnly = .established ↔
       f.severity = .serious ∧
       (f.concealedFalsifiedDelayedOrOmittedIncidentReport = .established ∨
        f.failedTimelyInvestigateDiscoveredViolation = .established ∨
        f.failedDetectSystemicRiskOrEliminateHazardCausingSevereImpact = .established ∨
-       f.otherDerelictionCausingSevereImpactOrMajorLoss = .established) := by
+       f.otherDerelictionCausingSevereImpactOrMajorLoss = .established)) ∧
+    ((art149DrugAdminDerelictionDiscipline.expected f).mandatoryExpulsionOnly = .negated ↔
+      f.severity ≠ .serious ∨
+      (f.concealedFalsifiedDelayedOrOmittedIncidentReport = .negated ∧
+       f.failedTimelyInvestigateDiscoveredViolation = .negated ∧
+       f.failedDetectSystemicRiskOrEliminateHazardCausingSevereImpact = .negated ∧
+       f.otherDerelictionCausingSevereImpactOrMajorLoss = .negated)) := by
   cases hs : f.severity <;>
     simp [art149DrugAdminDerelictionDiscipline, LegalModel.literal, hs,
-      fs_any_cons_established_iff, fs_any_nil_established]
+      fs_any_cons_established_iff, fs_any_cons_negated_iff,
+      fs_any_nil_established, fs_any_nil_negated]
 
 /-- 跨条处分梯度不对称定理（第 148 条 vs. 第 149 条）：
 同样存在第（一）项“瞒报、谎报、缓报、漏报药品安全事件”且达“情节严重”时，
@@ -596,11 +628,13 @@ theorem art151_goods_value_pricing_fallback (p m : Nat) :
     (externalFacts := ["是否属中药材种植/采集/饲养管理活动", "是否符合有关法律法规规定"])
 
 theorem art152_herbal_cultivation_iff (f : Art152Facts) :
-    art152HerbalCultivationCrossRef.expected f = .established ↔
+    (art152HerbalCultivationCrossRef.expected f = .established ↔
       f.isHerbalPlantingCollectionOrBreeding = .negated ∨
-      f.compliesWithRelevantLawsAndRegs = .established := by
-  simp [art152HerbalCultivationCrossRef, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.compliesWithRelevantLawsAndRegs = .established) ∧
+    (art152HerbalCultivationCrossRef.expected f = .negated ↔
+      f.isHerbalPlantingCollectionOrBreeding = .established ∧
+      f.compliesWithRelevantLawsAndRegs = .negated) := by
+  simp [art152HerbalCultivationCrossRef, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 153 条：地区性民间习用药材管理办法联合制定主体要件。 -/
 @[legal_model] structure Art153Facts where
@@ -618,11 +652,13 @@ theorem art152_herbal_cultivation_iff (f : Art152Facts) :
     (externalFacts := ["是否属地区性民间习用药材", "是否符合国务院药监与中医药主管部门联合制定的管理办法"])
 
 theorem art153_folk_herbs_iff (f : Art153Facts) :
-    art153RegionalFolkHerbsMeasures.expected f = .established ↔
+    (art153RegionalFolkHerbsMeasures.expected f = .established ↔
       f.isRegionalFolkMedicinalMaterial = .negated ∨
-      f.compliesWithJointDrugAdminAndTcmMeasures = .established := by
-  simp [art153RegionalFolkHerbsMeasures, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.compliesWithJointDrugAdminAndTcmMeasures = .established) ∧
+    (art153RegionalFolkHerbsMeasures.expected f = .negated ↔
+      f.isRegionalFolkMedicinalMaterial = .established ∧
+      f.compliesWithJointDrugAdminAndTcmMeasures = .negated) := by
+  simp [art153RegionalFolkHerbsMeasures, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 154 条：解放军和武警部队执行本法具体办法制定授权要件。 -/
 @[legal_model] structure Art154Facts where
@@ -640,11 +676,13 @@ theorem art153_folk_herbs_iff (f : Art153Facts) :
     (externalFacts := ["主体是否为解放军或武警部队单位", "是否符合国务院、中央军委依据本法制定的具体办法"])
 
 theorem art154_military_measures_iff (f : Art154Facts) :
-    art154MilitaryImplementationMeasures.expected f = .established ↔
+    (art154MilitaryImplementationMeasures.expected f = .established ↔
       f.isPlaOrArmedPoliceUnit = .negated ∨
-      f.compliesWithStateCouncilAndCmcMeasures = .established := by
-  simp [art154MilitaryImplementationMeasures, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.compliesWithStateCouncilAndCmcMeasures = .established) ∧
+    (art154MilitaryImplementationMeasures.expected f = .negated ↔
+      f.isPlaOrArmedPoliceUnit = .established ∧
+      f.compliesWithStateCouncilAndCmcMeasures = .negated) := by
+  simp [art154MilitaryImplementationMeasures, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 155 条：2019 年修订版自 2019 年 12 月 1 日起施行精确公历时间边界要件。 -/
 @[legal_model] structure Art155Facts where

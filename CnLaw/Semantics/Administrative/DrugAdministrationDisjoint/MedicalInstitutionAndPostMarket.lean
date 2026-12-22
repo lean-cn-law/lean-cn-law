@@ -50,11 +50,13 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.DistributionAndIm
     (externalFacts := ["是否配备依法资格认定的药师或其他药学技术人员", "操作人员是否为药学技术人员", "是否直接从事药剂技术工作"])
 
 theorem art69_non_pharma_tech_barred (f : Art69Facts) :
-    (art69MedicalInstPharmacistStaffing.expected f).unauthorizedPharmacyWorkViolation = .established ↔
+    ((art69MedicalInstPharmacistStaffing.expected f).unauthorizedPharmacyWorkViolation = .established ↔
       f.operatorIsPharmacyTechnician = .negated ∧
-      f.directlyPerformsPharmacyTechnicalWork = .established := by
-  simp [art69MedicalInstPharmacistStaffing, LegalModel.literal, fs_and_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.directlyPerformsPharmacyTechnicalWork = .established) ∧
+    ((art69MedicalInstPharmacistStaffing.expected f).unauthorizedPharmacyWorkViolation = .negated ↔
+      f.operatorIsPharmacyTechnician = .established ∨
+      f.directlyPerformsPharmacyTechnicalWork = .negated) := by
+  simp [art69MedicalInstPharmacistStaffing, LegalModel.literal, fs_and_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 70 条：医疗机构进货检查验收与不合格禁止购进使用要件。 -/
 @[legal_model] structure Art70Facts where
@@ -82,12 +84,15 @@ theorem art69_non_pharma_tech_barred (f : Art69Facts) :
     (externalFacts := ["是否建立并执行进货检查验收制度", "是否验明合格证明和其他标识", "是否符合规定要求"])
 
 theorem art70_medical_incoming_iff (f : Art70Facts) :
-    (art70MedicalInstIncomingInspection.expected f).purchaseAndUseAllowed = .established ↔
+    ((art70MedicalInstIncomingInspection.expected f).purchaseAndUseAllowed = .established ↔
       f.establishedAndExecutedIncomingInspection = .established ∧
       f.verifiedQualificationCertAndOtherMarks = .established ∧
-      f.meetsPrescribedRequirements = .established := by
-  simp [art70MedicalInstIncomingInspection, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.meetsPrescribedRequirements = .established) ∧
+    ((art70MedicalInstIncomingInspection.expected f).purchaseAndUseAllowed = .negated ↔
+      f.establishedAndExecutedIncomingInspection = .negated ∨
+      f.verifiedQualificationCertAndOtherMarks = .negated ∨
+      f.meetsPrescribedRequirements = .negated) := by
+  simp [art70MedicalInstIncomingInspection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 71 条：医疗机构药品仓储设施、卫生环境与保管制度要件。 -/
 @[legal_model] structure Art71Facts where
@@ -109,11 +114,15 @@ theorem art70_medical_incoming_iff (f : Art70Facts) :
     (externalFacts := ["是否具备相适应场所设备仓储和卫生环境", "是否制定执行保管制度", "是否采取必要冷藏防冻防潮防虫防鼠措施"])
 
 theorem art71_storage_iff (f : Art71Facts) :
-    art71MedicalInstDrugStorage.expected f = .established ↔
+    (art71MedicalInstDrugStorage.expected f = .established ↔
       f.hasCommensuratePremisesEquipmentWarehouseSanitation = .established ∧
       f.formulatedAndExecutedStorageSystem = .established ∧
-      f.tookNecessaryTempMoisturePestRodentMeasures = .established := by
-  simp [art71MedicalInstDrugStorage, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.tookNecessaryTempMoisturePestRodentMeasures = .established) ∧
+    (art71MedicalInstDrugStorage.expected f = .negated ↔
+      f.hasCommensuratePremisesEquipmentWarehouseSanitation = .negated ∨
+      f.formulatedAndExecutedStorageSystem = .negated ∨
+      f.tookNecessaryTempMoisturePestRodentMeasures = .negated) := by
+  simp [art71MedicalInstDrugStorage, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 72 条：医疗机构合理用药审核及其他药品使用单位准用要件。 -/
 @[legal_model] structure Art72Facts where
@@ -143,13 +152,17 @@ theorem art71_storage_iff (f : Art71Facts) :
     (externalFacts := ["主体是否为医疗机构或其他药品使用单位", "是否坚持安全有效经济合理原则", "是否遵循临床指导原则诊疗指南与说明书", "是否审核处方和用药医嘱适宜性"])
 
 theorem art72_rational_use_iff (f : Art72Facts) :
-    art72RationalMedicationAndOtherUnits.expected f = .established ↔
+    (art72RationalMedicationAndOtherUnits.expected f = .established ↔
       f.isMedicalInstOrOtherDrugUsingUnit = .negated ∨
       (f.adheresToSafeEffectiveEconomicalRationalPrinciples = .established ∧
        f.followsClinicalGuidelinesAndPackageInserts = .established ∧
-       f.reviewsPrescriptionAndOrderAppropriateness = .established) := by
-  simp [art72RationalMedicationAndOtherUnits, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.reviewsPrescriptionAndOrderAppropriateness = .established)) ∧
+    (art72RationalMedicationAndOtherUnits.expected f = .negated ↔
+      f.isMedicalInstOrOtherDrugUsingUnit = .established ∧
+      (f.adheresToSafeEffectiveEconomicalRationalPrinciples = .negated ∨
+       f.followsClinicalGuidelinesAndPackageInserts = .negated ∨
+       f.reviewsPrescriptionAndOrderAppropriateness = .negated)) := by
+  simp [art72RationalMedicationAndOtherUnits, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 73 条：医疗机构药师处方调配核对与配伍禁忌/超剂量拒绝调配要件。 -/
 @[legal_model] structure Art73Facts where
@@ -213,11 +226,15 @@ theorem art58_art73_prescription_override_symmetry
     (externalFacts := ["是否经省级药监部门批准", "是否取得医疗机构制剂许可证", "是否标明有效期且在有效期内或已到期重审发证"])
 
 theorem art74_prep_license_iff (f : Art74Facts) :
-    art74PreparationLicenseGate.expected f = .established ↔
+    (art74PreparationLicenseGate.expected f = .established ↔
       f.approvedByProvincialDrugAdmin = .established ∧
       f.holdsMedicalInstPreparationLicense = .established ∧
-      f.licenseSpecifiesValidityAndNotExpired = .established := by
-  simp [art74PreparationLicenseGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.licenseSpecifiesValidityAndNotExpired = .established) ∧
+    (art74PreparationLicenseGate.expected f = .negated ↔
+      f.approvedByProvincialDrugAdmin = .negated ∨
+      f.holdsMedicalInstPreparationLicense = .negated ∨
+      f.licenseSpecifiesValidityAndNotExpired = .negated) := by
+  simp [art74PreparationLicenseGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 75 条：医疗机构配制制剂条件、核准工艺与药用原辅包要求要件。 -/
 @[legal_model] structure Art75Facts where
@@ -244,12 +261,15 @@ theorem art74_prep_license_iff (f : Art74Facts) :
     (externalFacts := ["是否具备保证质量的设施制度仪器与卫生环境", "是否按核准工艺配制", "原料辅料包装材料是否符合药用要求"])
 
 theorem art75_compounding_iff (f : Art75Facts) :
-    art75PreparationCompoundingStandards.expected f = .established ↔
+    (art75PreparationCompoundingStandards.expected f = .established ↔
       f.hasQualityAssuringFacilitiesSystemsInstrumentsSanitation = .established ∧
       f.followsApprovedCompoundingProcess = .established ∧
-      f.rawMaterialsExcipientsPackagingMeetPharmaUse = .established := by
-  simp [art75PreparationCompoundingStandards, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.rawMaterialsExcipientsPackagingMeetPharmaUse = .established) ∧
+    (art75PreparationCompoundingStandards.expected f = .negated ↔
+      f.hasQualityAssuringFacilitiesSystemsInstrumentsSanitation = .negated ∨
+      f.followsApprovedCompoundingProcess = .negated ∨
+      f.rawMaterialsExcipientsPackagingMeetPharmaUse = .negated) := by
+  simp [art75PreparationCompoundingStandards, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第七章：药品上市后管理（第 77 条、第 79 至 83 条） -/
 
@@ -272,12 +292,15 @@ theorem art75_compounding_iff (f : Art75Facts) :
     (externalFacts := ["是否制定药品上市后风险管理计划", "是否主动开展上市后研究", "是否进一步确证安全性有效性和质量可控性"])
 
 theorem art77_post_market_plan_iff (f : Art77Facts) :
-    art77PostMarketRiskPlanAndResearch.expected f = .established ↔
+    (art77PostMarketRiskPlanAndResearch.expected f = .established ↔
       f.formulatedPostMarketRiskManagementPlan = .established ∧
       f.conductsProactivePostMarketResearch = .established ∧
-      f.furtherConfirmsSafetyEfficacyQuality = .established := by
-  simp [art77PostMarketRiskPlanAndResearch, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.furtherConfirmsSafetyEfficacyQuality = .established) ∧
+    (art77PostMarketRiskPlanAndResearch.expected f = .negated ↔
+      f.formulatedPostMarketRiskManagementPlan = .negated ∨
+      f.conductsProactivePostMarketResearch = .negated ∨
+      f.furtherConfirmsSafetyEfficacyQuality = .negated) := by
+  simp [art77PostMarketRiskPlanAndResearch, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 79 条：药品生产过程变更分类级别。 -/
 @[legal_model, legal_non_action] inductive Art79ChangeClass where
@@ -351,11 +374,13 @@ theorem art79_major_vs_other_change_gate :
     (externalFacts := ["是否主动收集跟踪分析疑似不良反应信息", "是否已识别药品风险", "对已识别风险是否及时采取风险控制措施"])
 
 theorem art80_adr_monitoring_iff (f : Art80Facts) :
-    art80MahAdrMonitoring.expected f = .established ↔
+    (art80MahAdrMonitoring.expected f = .established ↔
       f.proactivelyCollectsAndAnalyzesSuspectedAdr = .established ∧
-      (f.riskIdentified = .negated ∨ f.timelyTakesRiskControlMeasures = .established) := by
-  simp [art80MahAdrMonitoring, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+      (f.riskIdentified = .negated ∨ f.timelyTakesRiskControlMeasures = .established)) ∧
+    (art80MahAdrMonitoring.expected f = .negated ↔
+      f.proactivelyCollectsAndAnalyzesSuspectedAdr = .negated ∨
+      (f.riskIdentified = .established ∧ f.timelyTakesRiskControlMeasures = .negated)) := by
+  simp [art80MahAdrMonitoring, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 81 条：四类法定疑似不良反应报告义务主体枚举（供与第 134 条罚则主体覆盖对照）。 -/
 @[legal_model, legal_non_action] inductive Art81ReportingEntity where
@@ -479,12 +504,15 @@ theorem art81_five_and_fifteen_day_calendar_boundaries :
     (externalFacts := ["药品是否存在质量问题或其他安全隐患", "持有人是否履行停售告知召回公开报告义务", "必要时是否立即停产", "生产经营企业与医疗机构是否配合"])
 
 theorem art82_failure_to_recall_triggers_provincial_order (f : Art82Facts) :
-    (art82DrugRecallAndMandatoryOrder.expected f).provincialDrugAdminMustOrderRecall = .established ↔
+    ((art82DrugRecallAndMandatoryOrder.expected f).provincialDrugAdminMustOrderRecall = .established ↔
       f.hasQualityIssueOrSafetyHazard = .established ∧
       (f.mahStoppedSaleNotifiedRecalledDisclosedReported = .negated ∨
-       (f.necessitatesProductionStop = .established ∧ f.mahImmediatelyStoppedProduction = .negated)) := by
-  simp [art82DrugRecallAndMandatoryOrder, LegalModel.literal, fs_and_eq_established_iff,
-    fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
+       (f.necessitatesProductionStop = .established ∧ f.mahImmediatelyStoppedProduction = .negated))) ∧
+    ((art82DrugRecallAndMandatoryOrder.expected f).provincialDrugAdminMustOrderRecall = .negated ↔
+      f.hasQualityIssueOrSafetyHazard = .negated ∨
+      (f.mahStoppedSaleNotifiedRecalledDisclosedReported = .established ∧
+       (f.necessitatesProductionStop = .negated ∨ f.mahImmediatelyStoppedProduction = .established))) := by
+  simp [art82DrugRecallAndMandatoryOrder, LegalModel.literal, fs_and_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff, fs_or_eq_established_iff]
 
 /-- 第 83 条：上市后定期评价、强制注销药品注册证书、四禁止与监督销毁要件。 -/
 @[legal_model] structure Art83Facts where
@@ -529,11 +557,13 @@ theorem art82_failure_to_recall_triggers_provincial_order (f : Art82Facts) :
     (externalFacts := ["是否开展上市后评价", "评价是否认定疗效不确切/不良反应大/危害健康", "是否已注销注册证书", "是否超过有效期", "是否在药监监督下销毁或无害化处理"])
 
 theorem art83_cancelled_or_expired_requires_supervised_disposal (f : Art83Facts) :
-    (art83PostMarketEvalCancellationAndDisposal.expected f).disposalCompliant = .established ↔
+    ((art83PostMarketEvalCancellationAndDisposal.expected f).disposalCompliant = .established ↔
       (f.registrationCertificateCancelled = .negated ∧ f.drugExpired = .negated) ∨
-      f.destroyedOrHarmlesslyDisposedUnderSupervision = .established := by
-  simp [art83PostMarketEvalCancellationAndDisposal, LegalModel.literal,
-    fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff]
+      f.destroyedOrHarmlesslyDisposedUnderSupervision = .established) ∧
+    ((art83PostMarketEvalCancellationAndDisposal.expected f).disposalCompliant = .negated ↔
+      (f.registrationCertificateCancelled = .established ∨ f.drugExpired = .established) ∧
+      f.destroyedOrHarmlesslyDisposedUnderSupervision = .negated) := by
+  simp [art83PostMarketEvalCancellationAndDisposal, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 69 至 75、77、79 至 83 条） -/
 

@@ -54,11 +54,15 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["是否经省级药监部门批准", "是否取得药品生产许可证", "是否标明有效期与生产范围", "是否在有效期内及许可范围内生产"])
 
 theorem art41_manufacturing_license_iff (f : Art41Facts) :
-    art41ManufacturingLicenseGate.expected f = .established ↔
+    (art41ManufacturingLicenseGate.expected f = .established ↔
       f.approvedByProvincialDrugAdmin = .established ∧ f.holdsDrugManufacturingLicense = .established ∧
       f.licenseSpecifiesValidityAndScope = .established ∧
-      f.withinValidityOrRenewedUponExpiry = .established ∧ f.withinLicensedScope = .established := by
-  simp [art41ManufacturingLicenseGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.withinValidityOrRenewedUponExpiry = .established ∧ f.withinLicensedScope = .established) ∧
+    (art41ManufacturingLicenseGate.expected f = .negated ↔
+      f.approvedByProvincialDrugAdmin = .negated ∨ f.holdsDrugManufacturingLicense = .negated ∨
+      f.licenseSpecifiesValidityAndScope = .negated ∨
+      f.withinValidityOrRenewedUponExpiry = .negated ∨ f.withinLicensedScope = .negated) := by
+  simp [art41ManufacturingLicenseGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 42 条：从事药品生产活动的四项法定条件要件。 -/
 @[legal_model] structure Art42Facts where
@@ -80,12 +84,17 @@ theorem art41_manufacturing_license_iff (f : Art41Facts) :
     (externalFacts := ["是否具备四项法定药品生产条件"])
 
 theorem art42_all_four_conditions_required (f : Art42Facts) :
-    art42ManufacturingConditions.expected f = .established ↔
+    (art42ManufacturingConditions.expected f = .established ↔
       f.hasCertifiedPharmaEngTechsAndWorkers = .established ∧
       f.hasCommensuratePlantFacilitiesSanitation = .established ∧
       f.hasQaQcOrgStaffAndInstruments = .established ∧
-      f.hasQualityRegsConformingToGmp = .established := by
-  simp [art42ManufacturingConditions, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.hasQualityRegsConformingToGmp = .established) ∧
+    (art42ManufacturingConditions.expected f = .negated ↔
+      f.hasCertifiedPharmaEngTechsAndWorkers = .negated ∨
+      f.hasCommensuratePlantFacilitiesSanitation = .negated ∨
+      f.hasQaQcOrgStaffAndInstruments = .negated ∨
+      f.hasQualityRegsConformingToGmp = .negated) := by
+  simp [art42ManufacturingConditions, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 43 条：药品生产 GMP 持续合规与法定代表人全面负责要件。 -/
 @[legal_model] structure Art43Facts where
@@ -112,12 +121,15 @@ theorem art42_all_four_conditions_required (f : Art42Facts) :
     (externalFacts := ["是否遵守 GMP", "是否健全质量管理体系并持续合规", "法定代表人/主要负责人是否全面负责"])
 
 theorem art43_gmp_leadership_iff (f : Art43Facts) :
-    art43ManufacturingGmpAndLeadership.expected f = .established ↔
+    (art43ManufacturingGmpAndLeadership.expected f = .established ↔
       f.compliesWithGmp = .established ∧ f.establishedSoundManufacturingQms = .established ∧
       f.continuousStatutoryCompliance = .established ∧
-      f.legalRepAndPrincipalLeadFullResponsibility = .established := by
-  simp [art43ManufacturingGmpAndLeadership, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.legalRepAndPrincipalLeadFullResponsibility = .established) ∧
+    (art43ManufacturingGmpAndLeadership.expected f = .negated ↔
+      f.compliesWithGmp = .negated ∨ f.establishedSoundManufacturingQms = .negated ∨
+      f.continuousStatutoryCompliance = .negated ∨
+      f.legalRepAndPrincipalLeadFullResponsibility = .negated) := by
+  simp [art43ManufacturingGmpAndLeadership, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 44 条：药品生产标准/工艺/记录禁编造与中药饮片炮制规范阶梯要件。 -/
 @[legal_model] structure Art44Facts where
@@ -195,12 +207,15 @@ theorem art44_decoction_piece_fallback_requires_no_national_std :
     (externalFacts := ["原料辅料是否符合药用要求", "是否符合 GMP 要求", "是否按规定审核供应商"])
 
 theorem art45_raw_materials_iff (f : Art45Facts) :
-    art45RawMaterialsAndSupplierAudit.expected f = .established ↔
+    (art45RawMaterialsAndSupplierAudit.expected f = .established ↔
       f.rawMaterialsExcipientsMeetPharmaUse = .established ∧
       f.rawMaterialsExcipientsMeetGmp = .established ∧
-      f.supplierAuditedAsPrescribed = .established := by
-  simp [art45RawMaterialsAndSupplierAudit, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.supplierAuditedAsPrescribed = .established) ∧
+    (art45RawMaterialsAndSupplierAudit.expected f = .negated ↔
+      f.rawMaterialsExcipientsMeetPharmaUse = .negated ∨
+      f.rawMaterialsExcipientsMeetGmp = .negated ∨
+      f.supplierAuditedAsPrescribed = .negated) := by
+  simp [art45RawMaterialsAndSupplierAudit, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 46 条：直接接触药品的包装材料和容器标准及不合格责令停用要件。 -/
 @[legal_model] structure Art46Facts where
@@ -230,11 +245,13 @@ theorem art45_raw_materials_iff (f : Art45Facts) :
     (externalFacts := ["直接接触包材容器是否符合药用要求", "是否符合保障人体健康安全的标准"])
 
 theorem art46_unqualified_triggers_stop_use (f : Art46Facts) :
-    (art46DirectContactPackaging.expected f).mustOrderStopUse = .established ↔
+    ((art46DirectContactPackaging.expected f).mustOrderStopUse = .established ↔
       f.meetsPharmaceuticalUseRequirement = .negated ∨
-      f.meetsHumanHealthSafetyStandards = .negated := by
-  simp [art46DirectContactPackaging, LegalModel.literal, fs_not_eq_established_iff,
-    fs_and_eq_negated_iff]
+      f.meetsHumanHealthSafetyStandards = .negated) ∧
+    ((art46DirectContactPackaging.expected f).mustOrderStopUse = .negated ↔
+      f.meetsPharmaceuticalUseRequirement = .established ∧
+      f.meetsHumanHealthSafetyStandards = .established) := by
+  simp [art46DirectContactPackaging, LegalModel.literal, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_and_eq_established_iff, fs_not_eq_negated_iff]
 
 /-- 第 47 条：药品生产企业质量检验与质量受权人签字出厂放行要件。 -/
 @[legal_model] structure Art47Facts where
@@ -270,11 +287,15 @@ theorem art46_unqualified_triggers_stop_use (f : Art46Facts) :
     (externalFacts := ["是否进行质量检验", "是否符合国家药品标准", "是否建立出厂放行规程", "是否符合放行标准条件", "是否经质量受权人签字"])
 
 theorem art47_factory_release_iff (f : Art47Facts) :
-    (art47FactoryQualityRelease.expected f).factoryReleasePermitted = .established ↔
+    ((art47FactoryQualityRelease.expected f).factoryReleasePermitted = .established ↔
       f.qualityInspectedByManufacturer = .established ∧ f.meetsNationalDrugStandard = .established ∧
       f.establishedFactoryReleaseSop = .established ∧ f.meetsFactoryReleaseCriteria = .established ∧
-      f.signedByQualifiedPersonBeforeRelease = .established := by
-  simp [art47FactoryQualityRelease, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.signedByQualifiedPersonBeforeRelease = .established) ∧
+    ((art47FactoryQualityRelease.expected f).factoryReleasePermitted = .negated ↔
+      f.qualityInspectedByManufacturer = .negated ∨ f.meetsNationalDrugStandard = .negated ∨
+      f.establishedFactoryReleaseSop = .negated ∨ f.meetsFactoryReleaseCriteria = .negated ∨
+      f.signedByQualifiedPersonBeforeRelease = .negated) := by
+  simp [art47FactoryQualityRelease, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 48 至 50 条：包装发运中药材、标签说明书与直接接触人员健康禁入 -/
 
@@ -306,13 +327,17 @@ theorem art47_factory_release_iff (f : Art47Facts) :
     (externalFacts := ["包装是否适合药品质量与储运医疗使用", "是否发运中药材", "每件包装是否注明品名/产地/日期/供货单位并附合格标志"])
 
 theorem art48_herbal_shipping_iff (f : Art48Facts) :
-    art48PackagingAndHerbalShipping.expected f = .established ↔
+    (art48PackagingAndHerbalShipping.expected f = .established ↔
       f.packagingSuitableForQualityStorageTransportMedicalUse = .established ∧
       (f.isShippingChineseHerbalMaterials = .negated ∨
        (f.everyPackageHasPackaging = .established ∧ f.marksNameOriginDateSupplier = .established ∧
-        f.attachesQualityQualifiedMark = .established)) := by
-  simp [art48PackagingAndHerbalShipping, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+        f.attachesQualityQualifiedMark = .established))) ∧
+    (art48PackagingAndHerbalShipping.expected f = .negated ↔
+      f.packagingSuitableForQualityStorageTransportMedicalUse = .negated ∨
+      (f.isShippingChineseHerbalMaterials = .established ∧
+       (f.everyPackageHasPackaging = .negated ∨ f.marksNameOriginDateSupplier = .negated ∨
+        f.attachesQualityQualifiedMark = .negated))) := by
+  simp [art48PackagingAndHerbalShipping, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 49 条：药品标签、说明书法定载明与六类特殊药品专用标志要件。 -/
 @[legal_model] structure Art49Facts where
@@ -345,13 +370,17 @@ theorem art48_herbal_shipping_iff (f : Art48Facts) :
     (externalFacts := ["是否印贴标签并附说明书", "是否载明全部法定事项", "文字清晰且生产日期有效期显著易辨识", "是否属六类特殊标志药品及是否印有规定标志"])
 
 theorem art49_label_insert_iff (f : Art49Facts) :
-    art49LabelAndPackageInsert.expected f = .established ↔
+    (art49LabelAndPackageInsert.expected f = .established ↔
       f.hasPrintedOrAffixedLabelAndInsert = .established ∧
       f.containsAllRequiredStatutoryItems = .established ∧
       f.textClearAndDatesProminentlyLegible = .established ∧
-      (f.isSpecialMarkedCategory = .negated ∨ f.printsPrescribedSpecialMark = .established) := by
-  simp [art49LabelAndPackageInsert, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+      (f.isSpecialMarkedCategory = .negated ∨ f.printsPrescribedSpecialMark = .established)) ∧
+    (art49LabelAndPackageInsert.expected f = .negated ↔
+      f.hasPrintedOrAffixedLabelAndInsert = .negated ∨
+      f.containsAllRequiredStatutoryItems = .negated ∨
+      f.textClearAndDatesProminentlyLegible = .negated ∨
+      (f.isSpecialMarkedCategory = .established ∧ f.printsPrescribedSpecialMark = .negated)) := by
+  simp [art49LabelAndPackageInsert, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 50 条：直接接触药品工作人员年度健康检查与污染疾病禁入要件。 -/
 @[legal_model] structure Art50Facts where
@@ -379,12 +408,15 @@ theorem art49_label_insert_iff (f : Art49Facts) :
     (externalFacts := ["是否直接接触药品", "是否完成年度健康检查", "是否患有传染病或其他可能污染药品的疾病"])
 
 theorem art50_disease_bars_direct_contact (f : Art50Facts) :
-    (art50DirectContactHealthGate.expected f).employmentCompliant = .established ↔
+    ((art50DirectContactHealthGate.expected f).employmentCompliant = .established ↔
       f.directlyContactsDrugs = .negated ∨
       (f.completedAnnualHealthCheck = .established ∧
-       f.hasInfectiousOrDrugContaminatingDisease = .negated) := by
-  simp [art50DirectContactHealthGate, LegalModel.literal, fs_or_eq_established_iff,
-    fs_and_eq_established_iff, fs_not_eq_established_iff]
+       f.hasInfectiousOrDrugContaminatingDisease = .negated)) ∧
+    ((art50DirectContactHealthGate.expected f).employmentCompliant = .negated ↔
+      f.directlyContactsDrugs = .established ∧
+      (f.completedAnnualHealthCheck = .negated ∨
+       f.hasInfectiousOrDrugContaminatingDisease = .established)) := by
+  simp [art50DirectContactHealthGate, LegalModel.literal, fs_or_eq_established_iff, fs_and_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 41 至 50 条） -/
 

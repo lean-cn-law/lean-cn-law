@@ -48,12 +48,17 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["是否加强药品管理", "是否保证药品质量", "是否保障公众用药安全和合法权益", "是否保护和促进公众健康"])
 
 theorem art1_purpose_all_four_required (f : Art1Facts) :
-    art1LegislativePurpose.expected f = .established ↔
+    (art1LegislativePurpose.expected f = .established ↔
       f.strengthensDrugAdministration = .established ∧
       f.guaranteesDrugQuality = .established ∧
       f.safeguardsPublicMedicationSafetyAndRights = .established ∧
-      f.protectsAndPromotesPublicHealth = .established := by
-  simp [art1LegislativePurpose, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.protectsAndPromotesPublicHealth = .established) ∧
+    (art1LegislativePurpose.expected f = .negated ↔
+      f.strengthensDrugAdministration = .negated ∨
+      f.guaranteesDrugQuality = .negated ∨
+      f.safeguardsPublicMedicationSafetyAndRights = .negated ∨
+      f.protectsAndPromotesPublicHealth = .negated) := by
+  simp [art1LegislativePurpose, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 2 条：地域/行为适用范围与药品法定定义要件。 -/
 @[legal_model] structure Art2Facts where
@@ -99,20 +104,28 @@ theorem art1_purpose_all_four_required (f : Art1Facts) :
     (externalFacts := ["活动是否发生在中华人民共和国境内", "是否从事研制/生产/经营/使用/监管活动", "物质是否具备药品三要件"])
 
 theorem art2_drug_definition_requires_all_three_elements (f : Art2Facts) :
-    (art2ScopeAndDrugDefinition.expected f).qualifiesAsStatutoryDrug = .established ↔
+    ((art2ScopeAndDrugDefinition.expected f).qualifiesAsStatutoryDrug = .established ↔
       f.intendedForHumanDiseasePreventTreatDiagnose = .established ∧
       f.purposefullyRegulatesHumanPhysiology = .established ∧
-      f.specifiesIndicationsDosageAndUsage = .established := by
-  simp [art2ScopeAndDrugDefinition, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.specifiesIndicationsDosageAndUsage = .established) ∧
+    ((art2ScopeAndDrugDefinition.expected f).qualifiesAsStatutoryDrug = .negated ↔
+      f.intendedForHumanDiseasePreventTreatDiagnose = .negated ∨
+      f.purposefullyRegulatesHumanPhysiology = .negated ∨
+      f.specifiesIndicationsDosageAndUsage = .negated) := by
+  simp [art2ScopeAndDrugDefinition, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 theorem art2_law_applies_iff (f : Art2Facts) :
-    (art2ScopeAndDrugDefinition.expected f).lawApplies = .established ↔
+    ((art2ScopeAndDrugDefinition.expected f).lawApplies = .established ↔
       f.withinPrcTerritory = .established ∧
       (f.engagesInDrugResearch = .established ∨ f.engagesInDrugProduction = .established ∨
        f.engagesInDrugDistribution = .established ∨ f.engagesInDrugUse = .established ∨
-       f.engagesInDrugSupervision = .established) := by
-  simp [art2ScopeAndDrugDefinition, LegalModel.literal, fs_and_eq_established_iff,
-    fs_any_cons_established_iff, fs_any_nil]
+       f.engagesInDrugSupervision = .established)) ∧
+    ((art2ScopeAndDrugDefinition.expected f).lawApplies = .negated ↔
+      f.withinPrcTerritory = .negated ∨
+      (f.engagesInDrugResearch = .negated ∧ f.engagesInDrugProduction = .negated ∧
+       f.engagesInDrugDistribution = .negated ∧ f.engagesInDrugUse = .negated ∧
+       f.engagesInDrugSupervision = .negated)) := by
+  simp [art2ScopeAndDrugDefinition, LegalModel.literal, fs_and_eq_established_iff, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff, fs_and_eq_negated_iff]
 
 /-- 第 3 条：药品管理基本原则与三性保障目标要件。 -/
 @[legal_model] structure Art3Facts where
@@ -137,11 +150,15 @@ theorem art2_law_applies_iff (f : Art2Facts) :
     (externalFacts := ["是否以人民健康为中心", "是否贯彻风险管理/全程管控/社会共治三原则", "是否建立科学严格监管并保障安全有效可及"])
 
 theorem art3_principles_established_iff (f : Art3Facts) :
-    art3ManagementPrinciples.expected f = .established ↔
+    (art3ManagementPrinciples.expected f = .established ↔
       f.peopleHealthCentered = .established ∧ f.riskManagementPrinciple = .established ∧
       f.fullProcessControlPrinciple = .established ∧ f.socialCoGovernancePrinciple = .established ∧
-      f.scientificStrictSupervision = .established ∧ f.ensuresSafetyEfficacyAccessibility = .established := by
-  simp [art3ManagementPrinciples, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.scientificStrictSupervision = .established ∧ f.ensuresSafetyEfficacyAccessibility = .established) ∧
+    (art3ManagementPrinciples.expected f = .negated ↔
+      f.peopleHealthCentered = .negated ∨ f.riskManagementPrinciple = .negated ∨
+      f.fullProcessControlPrinciple = .negated ∨ f.socialCoGovernancePrinciple = .negated ∨
+      f.scientificStrictSupervision = .negated ∨ f.ensuresSafetyEfficacyAccessibility = .negated) := by
+  simp [art3ManagementPrinciples, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 4 条：现代药与传统药发展及野生药材资源/中药品种保护要件。 -/
 @[legal_model] structure Art4Facts where
@@ -168,13 +185,17 @@ theorem art3_principles_established_iff (f : Art3Facts) :
     (externalFacts := ["是否发展现代药与传统药", "是否保护野生药材资源与中药品种", "是否鼓励培育道地中药材"])
 
 theorem art4_herbal_protection_iff (f : Art4Facts) :
-    art4ModernTraditionalAndHerbalProtection.expected f = .established ↔
+    (art4ModernTraditionalAndHerbalProtection.expected f = .established ↔
       f.developsModernAndTraditionalDrugs = .established ∧
       f.protectsWildMedicinalResources = .established ∧
       f.protectsTcmVarieties = .established ∧
-      f.encouragesAuthenticRegionalHerbs = .established := by
-  simp [art4ModernTraditionalAndHerbalProtection, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.encouragesAuthenticRegionalHerbs = .established) ∧
+    (art4ModernTraditionalAndHerbalProtection.expected f = .negated ↔
+      f.developsModernAndTraditionalDrugs = .negated ∨
+      f.protectsWildMedicinalResources = .negated ∨
+      f.protectsTcmVarieties = .negated ∨
+      f.encouragesAuthenticRegionalHerbs = .negated) := by
+  simp [art4ModernTraditionalAndHerbalProtection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 5 条：鼓励新药研制与合法权益保护要件。 -/
 @[legal_model] structure Art5Facts where
@@ -195,11 +216,15 @@ theorem art4_herbal_protection_iff (f : Art4Facts) :
     (externalFacts := ["主体是否为公民/法人/其他组织", "是否开展新药研发", "其合法权益是否获得尊重和保护"])
 
 theorem art5_new_drug_rights_protected_iff (f : Art5Facts) :
-    art5NewDrugInnovationProtection.expected f = .established ↔
+    (art5NewDrugInnovationProtection.expected f = .established ↔
       f.entityIsCitizenLegalPersonOrOtherOrg = .established ∧
       f.conductsNewDrugResearchAndDevelopment = .established ∧
-      f.lawfulRightsRespectedAndProtected = .established := by
-  simp [art5NewDrugInnovationProtection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.lawfulRightsRespectedAndProtected = .established) ∧
+    (art5NewDrugInnovationProtection.expected f = .negated ↔
+      f.entityIsCitizenLegalPersonOrOtherOrg = .negated ∨
+      f.conductsNewDrugResearchAndDevelopment = .negated ∨
+      f.lawfulRightsRespectedAndProtected = .negated) := by
+  simp [art5NewDrugInnovationProtection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 6 至 10 条：持有人总责、全过程合规与政府监管体系 -/
 
@@ -225,13 +250,19 @@ theorem art5_new_drug_rights_protected_iff (f : Art5Facts) :
     (externalFacts := ["主体是否为药品上市许可持有人", "是否对安全性/有效性/质量可控性承担全过程责任"])
 
 theorem art6_mah_lifecycle_iff (f : Art6Facts) :
-    art6MahLifecycleAccountability.expected f = .established ↔
+    (art6MahLifecycleAccountability.expected f = .established ↔
       f.isMarketingAuthorizationHolder = .established ∧
       f.assumesSafetyResponsibility = .established ∧
       f.assumesEfficacyResponsibility = .established ∧
       f.assumesQualityControllabilityResponsibility = .established ∧
-      f.coversFullLifecycle = .established := by
-  simp [art6MahLifecycleAccountability, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.coversFullLifecycle = .established) ∧
+    (art6MahLifecycleAccountability.expected f = .negated ↔
+      f.isMarketingAuthorizationHolder = .negated ∨
+      f.assumesSafetyResponsibility = .negated ∨
+      f.assumesEfficacyResponsibility = .negated ∨
+      f.assumesQualityControllabilityResponsibility = .negated ∨
+      f.coversFullLifecycle = .negated) := by
+  simp [art6MahLifecycleAccountability, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 7 条：药品活动全过程依法依规与信息真实、准确、完整、可追溯要件。 -/
 @[legal_model] structure Art7Facts where
@@ -254,12 +285,15 @@ theorem art6_mah_lifecycle_iff (f : Art6Facts) :
     (externalFacts := ["是否遵守法律法规规章标准规范", "全过程信息是否真实/准确/完整/可追溯"])
 
 theorem art7_data_integrity_all_five_required (f : Art7Facts) :
-    art7FullProcessComplianceAndDataIntegrity.expected f = .established ↔
+    (art7FullProcessComplianceAndDataIntegrity.expected f = .established ↔
       f.compliesWithLawsRegsRulesStandardsNorms = .established ∧
       f.informationAuthentic = .established ∧ f.informationAccurate = .established ∧
-      f.informationComplete = .established ∧ f.informationTraceable = .established := by
-  simp [art7FullProcessComplianceAndDataIntegrity, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.informationComplete = .established ∧ f.informationTraceable = .established) ∧
+    (art7FullProcessComplianceAndDataIntegrity.expected f = .negated ↔
+      f.compliesWithLawsRegsRulesStandardsNorms = .negated ∨
+      f.informationAuthentic = .negated ∨ f.informationAccurate = .negated ∨
+      f.informationComplete = .negated ∨ f.informationTraceable = .negated) := by
+  simp [art7FullProcessComplianceAndDataIntegrity, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 8 条：三级药品监督管理部门职权层级枚举。 -/
 @[legal_model, legal_non_action] inductive Art8JurisdictionLevel where
@@ -339,12 +373,15 @@ theorem art8_state_council_requires_plan_cooperation (m c : FactStatus) :
     (externalFacts := ["是否为县级以上地方政府", "是否履行统一领导协调/突发事件应对/机制建设职责"])
 
 theorem art9_local_gov_duty_iff (f : Art9Facts) :
-    art9LocalGovernmentResponsibility.expected f = .established ↔
+    (art9LocalGovernmentResponsibility.expected f = .established ↔
       f.isCountyOrAboveLocalGov = .established ∧ f.unifiedLeadershipAndCoordination = .established ∧
       f.handlesDrugSafetyEmergencies = .established ∧
-      f.establishesSupervisionAndInfoSharingMechanisms = .established := by
-  simp [art9LocalGovernmentResponsibility, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.establishesSupervisionAndInfoSharingMechanisms = .established) ∧
+    (art9LocalGovernmentResponsibility.expected f = .negated ↔
+      f.isCountyOrAboveLocalGov = .negated ∨ f.unifiedLeadershipAndCoordination = .negated ∨
+      f.handlesDrugSafetyEmergencies = .negated ∨
+      f.establishesSupervisionAndInfoSharingMechanisms = .negated) := by
+  simp [art9LocalGovernmentResponsibility, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 10 条：县级以上人民政府规划纳入与预算经费保障要件。 -/
 @[legal_model] structure Art10Facts where
@@ -366,12 +403,15 @@ theorem art9_local_gov_duty_iff (f : Art9Facts) :
     (externalFacts := ["是否为县级以上政府", "是否纳入本级规划", "经费是否列入本级预算", "是否加强能力建设"])
 
 theorem art10_planning_and_budget_iff (f : Art10Facts) :
-    art10PlanningAndBudgetGuarantee.expected f = .established ↔
+    (art10PlanningAndBudgetGuarantee.expected f = .established ↔
       f.isCountyOrAboveGov = .established ∧ f.includedInEconomicSocialDevPlan = .established ∧
       f.fundingIncludedInSameLevelBudget = .established ∧
-      f.strengthensSupervisionCapacity = .established := by
-  simp [art10PlanningAndBudgetGuarantee, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.strengthensSupervisionCapacity = .established) ∧
+    (art10PlanningAndBudgetGuarantee.expected f = .negated ↔
+      f.isCountyOrAboveGov = .negated ∨ f.includedInEconomicSocialDevPlan = .negated ∨
+      f.fundingIncludedInSameLevelBudget = .negated ∨
+      f.strengthensSupervisionCapacity = .negated) := by
+  simp [art10PlanningAndBudgetGuarantee, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 11 至 15 条：技术机构、追溯与警戒、宣传舆论、行业自律与表彰 -/
 
@@ -421,14 +461,19 @@ theorem art10_planning_and_budget_iff (f : Art10Facts) :
     "具体检验机构出具虚假报告的法律责任见第138条。"
 
 theorem art11_technical_institution_iff (f : Art11Facts) :
-    art11TechnicalInstitutionCompetence.expected f = .established ↔
+    (art11TechnicalInstitutionCompetence.expected f = .established ↔
       f.establishedOrDesignatedByDrugAdmin = .established ∧
       f.task.isSome = true ∧
-      f.conductedForLawfulSupervision = .established := by
+      f.conductedForLawfulSupervision = .established) ∧
+    (art11TechnicalInstitutionCompetence.expected f = .negated ↔
+      f.establishedOrDesignatedByDrugAdmin = .negated ∨
+      f.task.isNone = true ∨
+      f.conductedForLawfulSupervision = .negated) := by
   cases ht : f.task <;>
     simp [art11TechnicalInstitutionCompetence, art11TechnicalInstitutionFunctions,
       LegalModel.withExpected, LegalModel.literal, ht,
-      fs_all_cons_established_iff, fs_all_nil_established]
+      fs_all_cons_established_iff, fs_all_cons_negated_iff,
+      fs_all_nil_established, fs_all_nil_negated]
 
 /-- 第 12 条：国家药品追溯制度与药物警戒制度要件。 -/
 @[legal_model] structure Art12Facts where
@@ -462,11 +507,15 @@ theorem art11_technical_institution_iff (f : Art11Facts) :
     (externalFacts := ["国务院药监部门是否制定统一追溯标准", "是否推进追溯信息互通互享", "是否对不良反应及其他有害反应开展监测识别评估控制"])
 
 theorem art12_both_systems_iff (f : Art12Facts) :
-    (art12TraceabilityAndPharmacovigilance.expected f).bothSystemsCompliant = .established ↔
+    ((art12TraceabilityAndPharmacovigilance.expected f).bothSystemsCompliant = .established ↔
       f.stateCouncilSetsUnifiedTraceabilityStandards = .established ∧
       f.promotesTraceabilityDataInteroperability = .established ∧
-      f.monitorsIdentifiesAssessesControlsAdverseReactions = .established := by
-  simp [art12TraceabilityAndPharmacovigilance, LegalModel.literal, fs_and_eq_established_iff, and_assoc]
+      f.monitorsIdentifiesAssessesControlsAdverseReactions = .established) ∧
+    ((art12TraceabilityAndPharmacovigilance.expected f).bothSystemsCompliant = .negated ↔
+      f.stateCouncilSetsUnifiedTraceabilityStandards = .negated ∨
+      f.promotesTraceabilityDataInteroperability = .negated ∨
+      f.monitorsIdentifiesAssessesControlsAdverseReactions = .negated) := by
+  simp [art12TraceabilityAndPharmacovigilance, LegalModel.literal, fs_and_eq_established_iff, and_assoc, fs_and_eq_negated_iff, or_assoc]
 
 /-- 第 13 条：药品安全宣传教育及新闻媒体报道四要件。 -/
 @[legal_model] structure Art13Facts where
@@ -503,12 +552,15 @@ theorem art12_both_systems_iff (f : Art12Facts) :
     (externalFacts := ["政府与行业协会是否开展宣教", "媒体是否履行公益宣传与舆论监督", "报道是否全面/科学/客观/公正"])
 
 theorem art13_media_reporting_requires_four_standards (f : Art13Facts) :
-    (art13PublicEducationAndMediaStandards.expected f).mediaReportingCompliant = .established ↔
+    ((art13PublicEducationAndMediaStandards.expected f).mediaReportingCompliant = .established ↔
       f.mediaConductsPublicInterestEducationAndOversight = .established ∧
       f.mediaReportComprehensive = .established ∧ f.mediaReportScientific = .established ∧
-      f.mediaReportObjective = .established ∧ f.mediaReportFair = .established := by
-  simp [art13PublicEducationAndMediaStandards, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.mediaReportObjective = .established ∧ f.mediaReportFair = .established) ∧
+    ((art13PublicEducationAndMediaStandards.expected f).mediaReportingCompliant = .negated ↔
+      f.mediaConductsPublicInterestEducationAndOversight = .negated ∨
+      f.mediaReportComprehensive = .negated ∨ f.mediaReportScientific = .negated ∨
+      f.mediaReportObjective = .negated ∨ f.mediaReportFair = .negated) := by
+  simp [art13PublicEducationAndMediaStandards, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 14 条：药品行业协会四项自律职责要件。 -/
 @[legal_model] structure Art14Facts where
@@ -530,11 +582,13 @@ theorem art13_media_reporting_requires_four_standards (f : Art13Facts) :
     (externalFacts := ["是否加强行业自律", "是否健全行业规范", "是否推动诚信体系", "是否引导督促会员依法开展活动"])
 
 theorem art14_association_duties_iff (f : Art14Facts) :
-    art14IndustryAssociationSelfRegulation.expected f = .established ↔
+    (art14IndustryAssociationSelfRegulation.expected f = .established ↔
       f.strengthensSelfRegulation = .established ∧ f.establishesIndustryNorms = .established ∧
-      f.promotesIntegritySystem = .established ∧ f.guidesMembersLawfulOperations = .established := by
-  simp [art14IndustryAssociationSelfRegulation, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.promotesIntegritySystem = .established ∧ f.guidesMembersLawfulOperations = .established) ∧
+    (art14IndustryAssociationSelfRegulation.expected f = .negated ↔
+      f.strengthensSelfRegulation = .negated ∨ f.establishesIndustryNorms = .negated ∨
+      f.promotesIntegritySystem = .negated ∨ f.guidesMembersLawfulOperations = .negated) := by
+  simp [art14IndustryAssociationSelfRegulation, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 15 条：药品工作突出贡献表彰与奖励要件。 -/
 @[legal_model] structure Art15Facts where
@@ -556,11 +610,15 @@ theorem art14_association_duties_iff (f : Art14Facts) :
     (externalFacts := ["授奖主体是否为县级以上政府及有关部门", "单位或个人是否在五大领域做出突出贡献", "是否符合国家表彰奖励规定"])
 
 theorem art15_commendation_iff (f : Art15Facts) :
-    art15CommendationAndReward.expected f = .established ↔
+    (art15CommendationAndReward.expected f = .established ↔
       f.grantingAuthorityIsCountyOrAboveGovOrDept = .established ∧
       f.outstandingContributionInCoveredDrugWork = .established ∧
-      f.followsNationalAwardRegulations = .established := by
-  simp [art15CommendationAndReward, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.followsNationalAwardRegulations = .established) ∧
+    (art15CommendationAndReward.expected f = .negated ↔
+      f.grantingAuthorityIsCountyOrAboveGovOrDept = .negated ∨
+      f.outstandingContributionInCoveredDrugWork = .negated ∨
+      f.followsNationalAwardRegulations = .negated) := by
+  simp [art15CommendationAndReward, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 1 至 15 条） -/
 

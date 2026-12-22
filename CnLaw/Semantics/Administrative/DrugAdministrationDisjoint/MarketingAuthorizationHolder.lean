@@ -64,10 +64,13 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["是否取得药品注册证书", "是否为企业或药品研制机构等", "是否承担全周期法定责任", "法定代表人/主要负责人是否履行全面质量责任"])
 
 theorem art30_mah_status_iff (f : Art30Facts) :
-    (art30MahStatusAndLiability.expected f).qualifiesAsMah = .established ↔
+    ((art30MahStatusAndLiability.expected f).qualifiesAsMah = .established ↔
       f.obtainedDrugRegistrationCertificate = .established ∧
-      f.isEnterpriseOrDrugResearchInstitution = .established := by
-  simp [art30MahStatusAndLiability, LegalModel.literal, fs_and_eq_established_iff]
+      f.isEnterpriseOrDrugResearchInstitution = .established) ∧
+    ((art30MahStatusAndLiability.expected f).qualifiesAsMah = .negated ↔
+      f.obtainedDrugRegistrationCertificate = .negated ∨
+      f.isEnterpriseOrDrugResearchInstitution = .negated) := by
+  simp [art30MahStatusAndLiability, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-- 第 31 条：持有人质量保证体系、独立质量管理人员及受托企业定期审核要件。 -/
 @[legal_model] structure Art31Facts where
@@ -95,13 +98,17 @@ theorem art30_mah_status_iff (f : Art30Facts) :
     (externalFacts := ["是否建立药品质量保证体系", "是否配备独立专门质量管理人员", "是否存在受托生产/经营企业", "是否对受托企业定期审核"])
 
 theorem art31_entrusted_requires_audit (f : Art31Facts) :
-    art31MahQualityAssuranceAndAudit.expected f = .established ↔
+    (art31MahQualityAssuranceAndAudit.expected f = .established ↔
       f.establishedQualityAssuranceSystem = .established ∧
       f.dedicatedStaffIndependentlyManageQuality = .established ∧
       (f.usesEntrustedManufacturerOrDistributor = .negated ∨
-       f.periodicallyAuditsEntrusteeQms = .established) := by
-  simp [art31MahQualityAssuranceAndAudit, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.periodicallyAuditsEntrusteeQms = .established)) ∧
+    (art31MahQualityAssuranceAndAudit.expected f = .negated ↔
+      f.establishedQualityAssuranceSystem = .negated ∨
+      f.dedicatedStaffIndependentlyManageQuality = .negated ∨
+      (f.usesEntrustedManufacturerOrDistributor = .established ∧
+       f.periodicallyAuditsEntrusteeQms = .negated)) := by
+  simp [art31MahQualityAssuranceAndAudit, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 32 条：持有人生产方式枚举。 -/
 @[legal_model, legal_non_action] inductive Art32ProductionMode where
@@ -308,13 +315,17 @@ theorem art34_retail_requires_license_while_self_wholesale_does_not :
     (externalFacts := ["是否委托储存或运输药品", "是否评估受托方质量保证与风险管理能力", "是否签订含质量责任与操作规程的协议", "是否监督受托方"])
 
 theorem art35_entrusted_logistics_iff (f : Art35Facts) :
-    art35EntrustedStorageAndTransport.expected f = .established ↔
+    (art35EntrustedStorageAndTransport.expected f = .established ↔
       f.entrustsStorageOrTransport = .negated ∨
       (f.assessedEntrusteeQaAndRiskCapability = .established ∧
        f.signedAgreementSpecifyingLiabilityAndSop = .established ∧
-       f.supervisesEntrustee = .established) := by
-  simp [art35EntrustedStorageAndTransport, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.supervisesEntrustee = .established)) ∧
+    (art35EntrustedStorageAndTransport.expected f = .negated ↔
+      f.entrustsStorageOrTransport = .established ∧
+      (f.assessedEntrusteeQaAndRiskCapability = .negated ∨
+       f.signedAgreementSpecifyingLiabilityAndSop = .negated ∨
+       f.supervisesEntrustee = .negated)) := by
+  simp [art35EntrustedStorageAndTransport, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 36 条：四类主体药品追溯制度实施要件。 -/
 @[legal_model] structure Art36Facts where
@@ -339,13 +350,17 @@ theorem art35_entrusted_logistics_iff (f : Art35Facts) :
     (externalFacts := ["主体是否为持有人/生产企业/经营企业/医疗机构", "是否建立并实施追溯制度", "是否按规定提供追溯信息并保证可追溯"])
 
 theorem art36_traceability_duty_iff (f : Art36Facts) :
-    art36EntityTraceabilityDuty.expected f = .established ↔
+    (art36EntityTraceabilityDuty.expected f = .established ↔
       f.isCoveredEntity = .negated ∨
       (f.establishedAndImplementedTraceabilitySystem = .established ∧
        f.providesTraceabilityInfoAsPrescribed = .established ∧
-       f.guaranteesDrugTraceability = .established) := by
-  simp [art36EntityTraceabilityDuty, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.guaranteesDrugTraceability = .established)) ∧
+    (art36EntityTraceabilityDuty.expected f = .negated ↔
+      f.isCoveredEntity = .established ∧
+      (f.establishedAndImplementedTraceabilitySystem = .negated ∨
+       f.providesTraceabilityInfoAsPrescribed = .negated ∨
+       f.guaranteesDrugTraceability = .negated)) := by
+  simp [art36EntityTraceabilityDuty, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 37 条：持有人年度报告制度要件。 -/
 @[legal_model] structure Art37Facts where
@@ -366,11 +381,15 @@ theorem art36_traceability_duty_iff (f : Art36Facts) :
     (externalFacts := ["是否建立年度报告制度", "是否每年报告生产销售/上市后研究/风险管理情况", "是否向省级药监部门报告"])
 
 theorem art37_annual_report_iff (f : Art37Facts) :
-    art37AnnualReportDuty.expected f = .established ↔
+    (art37AnnualReportDuty.expected f = .established ↔
       f.establishedAnnualReportSystem = .established ∧
       f.reportsProductionSalesPostMarketAndRiskAnnually = .established ∧
-      f.submittedToProvincialDrugAdmin = .established := by
-  simp [art37AnnualReportDuty, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.submittedToProvincialDrugAdmin = .established) ∧
+    (art37AnnualReportDuty.expected f = .negated ↔
+      f.establishedAnnualReportSystem = .negated ∨
+      f.reportsProductionSalesPostMarketAndRiskAnnually = .negated ∨
+      f.submittedToProvincialDrugAdmin = .negated) := by
+  simp [art37AnnualReportDuty, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 38 至 40 条：境外持有人境内连带责任、中药饮片义务与许可转让 -/
 
@@ -404,13 +423,17 @@ theorem art37_annual_report_iff (f : Art37Facts) :
     (externalFacts := ["持有人是否为境外企业", "是否指定中国境内企业法人", "境内法人是否履行持有人义务并承担连带责任"])
 
 theorem art38_overseas_mah_requires_joint_liable_domestic_designee (f : Art38Facts) :
-    (art38OverseasMahDomesticDesignee.expected f).complianceStatus = .established ↔
+    ((art38OverseasMahDomesticDesignee.expected f).complianceStatus = .established ↔
       f.mahIsOverseasEnterprise = .negated ∨
       (f.designatedDomesticEnterpriseLegalPerson = .established ∧
        f.designeeFulfillsMahObligations = .established ∧
-       f.designeeBearsJointAndSeveralLiability = .established) := by
-  simp [art38OverseasMahDomesticDesignee, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.designeeBearsJointAndSeveralLiability = .established)) ∧
+    ((art38OverseasMahDomesticDesignee.expected f).complianceStatus = .negated ↔
+      f.mahIsOverseasEnterprise = .established ∧
+      (f.designatedDomesticEnterpriseLegalPerson = .negated ∨
+       f.designeeFulfillsMahObligations = .negated ∨
+       f.designeeBearsJointAndSeveralLiability = .negated)) := by
+  simp [art38OverseasMahDomesticDesignee, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 39 条：中药饮片生产企业履行持有人相关义务要件。 -/
 @[legal_model] structure Art39Facts where
@@ -434,13 +457,17 @@ theorem art38_overseas_mah_requires_joint_liable_domestic_designee (f : Art38Fac
     (externalFacts := ["是否为中药饮片生产企业", "是否履行持有人相关义务", "是否实行生产销售全过程管理", "是否建立中药饮片追溯体系"])
 
 theorem art39_decoction_piece_duties_iff (f : Art39Facts) :
-    art39DecoctionPieceManufacturerDuties.expected f = .established ↔
+    (art39DecoctionPieceManufacturerDuties.expected f = .established ↔
       f.isDecoctionPieceManufacturer = .negated ∨
       (f.fulfillsRelevantMahObligations = .established ∧
        f.managesFullProductionAndSalesProcess = .established ∧
-       f.establishedDecoctionTraceabilitySystem = .established) := by
-  simp [art39DecoctionPieceManufacturerDuties, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil]
+       f.establishedDecoctionTraceabilitySystem = .established)) ∧
+    (art39DecoctionPieceManufacturerDuties.expected f = .negated ↔
+      f.isDecoctionPieceManufacturer = .established ∧
+      (f.fulfillsRelevantMahObligations = .negated ∨
+       f.managesFullProductionAndSalesProcess = .negated ∨
+       f.establishedDecoctionTraceabilitySystem = .negated)) := by
+  simp [art39DecoctionPieceManufacturerDuties, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 40 条：药品上市许可转让审批与受让方能力要件。 -/
 @[legal_model] structure Art40Facts where
@@ -462,11 +489,15 @@ theorem art39_decoction_piece_duties_iff (f : Art39Facts) :
     (externalFacts := ["是否经国务院药监部门批准", "受让方是否具备质量管理/风险防控/责任赔偿能力", "受让方是否履行持有人义务"])
 
 theorem art40_transfer_gate_iff (f : Art40Facts) :
-    art40MahTransferGate.expected f = .established ↔
+    (art40MahTransferGate.expected f = .established ↔
       f.approvedByStateCouncilDrugAdmin = .established ∧
       f.transfereeHasQualityRiskCompensationCapabilities = .established ∧
-      f.transfereeFulfillsMahObligations = .established := by
-  simp [art40MahTransferGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.transfereeFulfillsMahObligations = .established) ∧
+    (art40MahTransferGate.expected f = .negated ↔
+      f.approvedByStateCouncilDrugAdmin = .negated ∨
+      f.transfereeHasQualityRiskCompensationCapabilities = .negated ∨
+      f.transfereeFulfillsMahObligations = .negated) := by
+  simp [art40MahTransferGate, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 30 至 32、34 至 40 条） -/
 

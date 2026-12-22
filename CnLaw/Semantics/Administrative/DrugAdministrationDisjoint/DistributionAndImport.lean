@@ -115,12 +115,17 @@ theorem art34_art51_mah_wholesale_vs_retail_license_asymmetry :
     (externalFacts := ["是否具备四项法定药品经营条件"])
 
 theorem art52_distribution_conditions_iff (f : Art52Facts) :
-    art52DistributionConditions.expected f = .established ↔
+    (art52DistributionConditions.expected f = .established ↔
       f.hasCertifiedPharmacistOrPharmaTechs = .established ∧
       f.hasCommensuratePremisesEquipmentWarehouseSanitation = .established ∧
       f.hasCommensurateQaOrgOrStaff = .established ∧
-      f.hasQualityRegsConformingToGsp = .established := by
-  simp [art52DistributionConditions, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.hasQualityRegsConformingToGsp = .established) ∧
+    (art52DistributionConditions.expected f = .negated ↔
+      f.hasCertifiedPharmacistOrPharmaTechs = .negated ∨
+      f.hasCommensuratePremisesEquipmentWarehouseSanitation = .negated ∨
+      f.hasCommensurateQaOrgOrStaff = .negated ∨
+      f.hasQualityRegsConformingToGsp = .negated) := by
+  simp [art52DistributionConditions, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 53 条：药品经营 GSP 持续合规、零售连锁总部统一管理与法定代表人全面负责要件。 -/
 @[legal_model] structure Art53Facts where
@@ -151,12 +156,15 @@ theorem art52_distribution_conditions_iff (f : Art52Facts) :
     (externalFacts := ["是否遵守 GSP 并健全质量管理体系", "是否为零售连锁总部及是否统一管理所属门店", "法定代表人/主要负责人是否全面负责"])
 
 theorem art53_chain_hq_requires_unified_qms (f : Art53Facts) :
-    art53GspAndRetailChainManagement.expected f = .established ↔
+    (art53GspAndRetailChainManagement.expected f = .established ↔
       f.compliesWithGspAndSoundQms = .established ∧
       (f.isRetailChainHeadquarters = .negated ∨ f.chainHqUnifiedQmsAndManagesStores = .established) ∧
-      f.legalRepAndPrincipalLeadFullResponsibility = .established := by
-  simp [art53GspAndRetailChainManagement, LegalModel.literal, fs_all_cons_established_iff,
-    fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff]
+      f.legalRepAndPrincipalLeadFullResponsibility = .established) ∧
+    (art53GspAndRetailChainManagement.expected f = .negated ↔
+      f.compliesWithGspAndSoundQms = .negated ∨
+      (f.isRetailChainHeadquarters = .established ∧ f.chainHqUnifiedQmsAndManagesStores = .negated) ∨
+      f.legalRepAndPrincipalLeadFullResponsibility = .negated) := by
+  simp [art53GspAndRetailChainManagement, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_all_cons_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 54 条：处方药与非处方药分类管理制度要件。 -/
 @[legal_model] structure Art54Facts where
@@ -177,11 +185,13 @@ theorem art53_chain_hq_requires_unified_qms (f : Art53Facts) :
     (externalFacts := ["是否为处方药", "是否按处方药分类管理规则销售调配", "是否遵守国务院药监与卫健部门联合制定的分类管理办法"])
 
 theorem art54_rx_classification_iff (f : Art54Facts) :
-    art54RxOtcClassification.expected f = .established ↔
+    (art54RxOtcClassification.expected f = .established ↔
       (f.isPrescriptionDrug = .negated ∨ f.dispensedPerPrescriptionClassificationRules = .established) ∧
-      f.compliesWithJointClassificationMeasures = .established := by
-  simp [art54RxOtcClassification, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+      f.compliesWithJointClassificationMeasures = .established) ∧
+    (art54RxOtcClassification.expected f = .negated ↔
+      (f.isPrescriptionDrug = .established ∧ f.dispensedPerPrescriptionClassificationRules = .negated) ∨
+      f.compliesWithJointClassificationMeasures = .negated) := by
+  simp [art54RxOtcClassification, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 第 55 至 60 条：合法购进渠道、验收记录、零售处方核对、保管与集贸市场中药材 -/
 
@@ -237,12 +247,15 @@ theorem art54_rx_classification_iff (f : Art54Facts) :
     (externalFacts := ["是否建立并执行进货检查验收制度", "是否验明药品合格证明和其他标识", "药品是否符合规定要求"])
 
 theorem art56_incoming_inspection_iff (f : Art56Facts) :
-    (art56DistributorIncomingInspection.expected f).purchaseAndSaleAllowed = .established ↔
+    ((art56DistributorIncomingInspection.expected f).purchaseAndSaleAllowed = .established ↔
       f.establishedAndExecutedIncomingInspection = .established ∧
       f.verifiedQualificationCertAndOtherMarks = .established ∧
-      f.meetsPrescribedRequirements = .established := by
-  simp [art56DistributorIncomingInspection, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.meetsPrescribedRequirements = .established) ∧
+    ((art56DistributorIncomingInspection.expected f).purchaseAndSaleAllowed = .negated ↔
+      f.establishedAndExecutedIncomingInspection = .negated ∨
+      f.verifiedQualificationCertAndOtherMarks = .negated ∨
+      f.meetsPrescribedRequirements = .negated) := by
+  simp [art56DistributorIncomingInspection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 57 条：药品经营企业真实完整购销记录要件。 -/
 @[legal_model] structure Art57Facts where
@@ -264,12 +277,17 @@ theorem art56_incoming_inspection_iff (f : Art56Facts) :
     (externalFacts := ["购销记录是否真实完整", "是否注明药品身份批号有效期/持有人生产企业购销单位/数量价格日期及其他规定内容"])
 
 theorem art57_records_iff (f : Art57Facts) :
-    art57PurchaseSaleRecords.expected f = .established ↔
+    (art57PurchaseSaleRecords.expected f = .established ↔
       f.hasAuthenticAndCompleteRecords = .established ∧
       f.specifiesDrugIdentityAndBatchExpiry = .established ∧
       f.specifiesMahManufacturerCounterparty = .established ∧
-      f.specifiesQuantityPriceDateAndOtherRequired = .established := by
-  simp [art57PurchaseSaleRecords, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.specifiesQuantityPriceDateAndOtherRequired = .established) ∧
+    (art57PurchaseSaleRecords.expected f = .negated ↔
+      f.hasAuthenticAndCompleteRecords = .negated ∨
+      f.specifiesDrugIdentityAndBatchExpiry = .negated ∨
+      f.specifiesMahManufacturerCounterparty = .negated ∨
+      f.specifiesQuantityPriceDateAndOtherRequired = .negated) := by
+  simp [art57PurchaseSaleRecords, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 58 条：药品零售说明、处方核对/配伍禁忌超剂量拒绝调配及中药材标明产地要件。 -/
 @[legal_model] structure Art58Facts where
@@ -347,12 +365,15 @@ theorem art58_overdose_requires_physician_override :
     (externalFacts := ["是否制定执行保管制度", "是否采取必要冷藏防冻防潮防虫防鼠措施", "是否执行入库和出库检查"])
 
 theorem art59_storage_iff (f : Art59Facts) :
-    art59DistributorStorageAndInventoryInspection.expected f = .established ↔
+    (art59DistributorStorageAndInventoryInspection.expected f = .established ↔
       f.formulatedAndExecutedStorageSystem = .established ∧
       f.tookNecessaryTempMoisturePestRodentMeasures = .established ∧
-      f.executedInboundAndOutboundInspection = .established := by
-  simp [art59DistributorStorageAndInventoryInspection, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.executedInboundAndOutboundInspection = .established) ∧
+    (art59DistributorStorageAndInventoryInspection.expected f = .negated ↔
+      f.formulatedAndExecutedStorageSystem = .negated ∨
+      f.tookNecessaryTempMoisturePestRodentMeasures = .negated ∨
+      f.executedInboundAndOutboundInspection = .negated) := by
+  simp [art59DistributorStorageAndInventoryInspection, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 60 条：城乡集市贸易市场出售中药材范围及国务院除外规定要件。 -/
 @[legal_model] structure Art60Facts where
@@ -373,10 +394,13 @@ theorem art59_storage_iff (f : Art59Facts) :
     (externalFacts := ["拟出售品种是否为中药材", "国务院是否另有禁止或限制规定"])
 
 theorem art60_trade_fair_herbal_only_iff (f : Art60Facts) :
-    art60TradeFairHerbalSale.expected f = .established ↔
-      f.category = .chineseHerbalMaterial ∧ f.stateCouncilProvidesOtherwise = .negated := by
+    (art60TradeFairHerbalSale.expected f = .established ↔
+      f.category = .chineseHerbalMaterial ∧ f.stateCouncilProvidesOtherwise = .negated) ∧
+    (art60TradeFairHerbalSale.expected f = .negated ↔
+      f.category ≠ .chineseHerbalMaterial ∨ f.stateCouncilProvidesOtherwise = .established) := by
   cases hc : f.category <;>
-    simp [art60TradeFairHerbalSale, LegalModel.literal, hc, fs_not_eq_established_iff]
+    simp [art60TradeFairHerbalSale, LegalModel.literal, hc,
+      fs_not_eq_established_iff, fs_not_eq_negated_iff]
 
 /-- 跨条不对称定理（第 24 条 vs. 第 55 条 vs. 第 60 条）：
 同为未列入审批管理目录的品种，中药材同时豁免第 24 条注册审批、豁免第 55 条合法渠道购进限制
@@ -436,13 +460,17 @@ theorem art24_art55_art60_herbal_material_vs_decoction_piece_asymmetry :
     (externalFacts := ["是否向省级药监部门备案", "是否审核资质并管理经营行为", "发现违法是否及时制止并立即报告县级药监", "发现严重违法是否立即停止平台服务"])
 
 theorem art62_serious_violation_requires_immediate_service_stop (f : Art62Facts) :
-    (art62OnlinePlatformDuties.expected f).violationResponseCompliant = .established ↔
+    ((art62OnlinePlatformDuties.expected f).violationResponseCompliant = .established ↔
       (f.discoveredViolation = .negated ∨
        f.timelyStoppedAndImmediatelyReportedToCountyDrugAdmin = .established) ∧
       (f.discoveredSeriousViolation = .negated ∨
-       f.immediatelyStoppedPlatformService = .established) := by
-  simp [art62OnlinePlatformDuties, LegalModel.literal, fs_and_eq_established_iff,
-    fs_or_eq_established_iff, fs_not_eq_established_iff]
+       f.immediatelyStoppedPlatformService = .established)) ∧
+    ((art62OnlinePlatformDuties.expected f).violationResponseCompliant = .negated ↔
+      (f.discoveredViolation = .established ∧
+       f.timelyStoppedAndImmediatelyReportedToCountyDrugAdmin = .negated) ∨
+      (f.discoveredSeriousViolation = .established ∧
+       f.immediatelyStoppedPlatformService = .negated)) := by
+  simp [art62OnlinePlatformDuties, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 63 条：新发现和从境外引种药材审批要件。 -/
 @[legal_model] structure Art63Facts where
@@ -460,11 +488,13 @@ theorem art62_serious_violation_requires_immediate_service_stop (f : Art62Facts)
     (externalFacts := ["是否属于新发现或从境外引种的药材", "是否经国务院药监部门批准"])
 
 theorem art63_new_herb_requires_state_council_approval (f : Art63Facts) :
-    art63NewOrForeignIntroducedHerbSale.expected f = .established ↔
+    (art63NewOrForeignIntroducedHerbSale.expected f = .established ↔
       f.isNewlyDiscoveredOrForeignIntroducedHerb = .negated ∨
-      f.approvedByStateCouncilDrugAdmin = .established := by
-  simp [art63NewOrForeignIntroducedHerbSale, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.approvedByStateCouncilDrugAdmin = .established) ∧
+    (art63NewOrForeignIntroducedHerbSale.expected f = .negated ↔
+      f.isNewlyDiscoveredOrForeignIntroducedHerb = .established ∧
+      f.approvedByStateCouncilDrugAdmin = .negated) := by
+  simp [art63NewOrForeignIntroducedHerbSale, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 64 条：药品口岸进口备案、海关凭通关单放行与抽查检验要件。 -/
 @[legal_model] structure Art64Facts where
@@ -502,11 +532,15 @@ theorem art63_new_herb_requires_state_council_approval (f : Art63Facts) :
     (externalFacts := ["是否从允许药品进口口岸进口", "是否向口岸药监部门备案", "是否持有进口药品通关单", "口岸药监是否通知检验机构抽检"])
 
 theorem art64_no_clearance_sheet_bars_customs_release (f : Art64Facts) :
-    (art64DrugPortImportAndCustoms.expected f).importProcedureFullyCompliant = .established ↔
+    ((art64DrugPortImportAndCustoms.expected f).importProcedureFullyCompliant = .established ↔
       f.importedViaApprovedDrugPort = .established ∧ f.filedWithPortDrugAdmin = .established ∧
       f.holdsImportDrugClearanceSheet = .established ∧
-      f.notifiedInspectionInstituteForSampling = .established := by
-  simp [art64DrugPortImportAndCustoms, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.notifiedInspectionInstituteForSampling = .established) ∧
+    ((art64DrugPortImportAndCustoms.expected f).importProcedureFullyCompliant = .negated ↔
+      f.importedViaApprovedDrugPort = .negated ∨ f.filedWithPortDrugAdmin = .negated ∨
+      f.holdsImportDrugClearanceSheet = .negated ∨
+      f.notifiedInspectionInstituteForSampling = .negated) := by
+  simp [art64DrugPortImportAndCustoms, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 65 条：医疗机构因临床急需少量进口审批与特定目的限用要件。 -/
 @[legal_model] structure Art65Facts where
@@ -535,12 +569,17 @@ theorem art64_no_clearance_sheet_bars_customs_release (f : Art64Facts) :
     (externalFacts := ["是否为医疗机构因临床急需少量进口", "是否经国务院药监或授权省级政府批准", "是否在指定医疗机构内用于特定医疗目的"])
 
 theorem art65_urgent_import_iff (f : Art65Facts) :
-    art65UrgentClinicalSmallImport.expected f = .established ↔
+    (art65UrgentClinicalSmallImport.expected f = .established ↔
       f.clinicallyUrgentSmallQuantityByMedicalInst = .established ∧
       f.approvedByStateCouncilOrAuthorizedProvincialGov = .established ∧
       f.usedOnlyWithinDesignatedMedicalInst = .established ∧
-      f.usedOnlyForSpecificMedicalPurpose = .established := by
-  simp [art65UrgentClinicalSmallImport, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.usedOnlyForSpecificMedicalPurpose = .established) ∧
+    (art65UrgentClinicalSmallImport.expected f = .negated ↔
+      f.clinicallyUrgentSmallQuantityByMedicalInst = .negated ∨
+      f.approvedByStateCouncilOrAuthorizedProvincialGov = .negated ∨
+      f.usedOnlyWithinDesignatedMedicalInst = .negated ∨
+      f.usedOnlyForSpecificMedicalPurpose = .negated) := by
+  simp [art65UrgentClinicalSmallImport, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 66 条：麻醉药品与国家规定范围内精神药品进出口准许证要件。 -/
 @[legal_model] structure Art66Facts where
@@ -559,11 +598,13 @@ theorem art65_urgent_import_iff (f : Art65Facts) :
     (externalFacts := ["进出口品种是否为麻醉药品或国家规定范围内精神药品", "是否持有国务院药监部门颁发的进出口准许证"])
 
 theorem art66_controlled_permit_iff (f : Art66Facts) :
-    art66ControlledDrugImportExportPermit.expected f = .established ↔
+    (art66ControlledDrugImportExportPermit.expected f = .established ↔
       f.isNarcoticOrRegulatedPsychotropicDrug = .negated ∨
-      f.holdsStateCouncilDrugAdminImportOrExportPermit = .established := by
-  simp [art66ControlledDrugImportExportPermit, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff]
+      f.holdsStateCouncilDrugAdminImportOrExportPermit = .established) ∧
+    (art66ControlledDrugImportExportPermit.expected f = .negated ↔
+      f.isNarcoticOrRegulatedPsychotropicDrug = .established ∧
+      f.holdsStateCouncilDrugAdminImportOrExportPermit = .negated) := by
+  simp [art66ControlledDrugImportExportPermit, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 67 条：禁止进口疗效不确切、不良反应大或危害人体健康药品要件。 -/
 @[legal_model] structure Art67Facts where
@@ -583,10 +624,13 @@ theorem art66_controlled_permit_iff (f : Art66Facts) :
     (externalFacts := ["药品是否疗效不确切", "是否不良反应大", "是否因其他原因危害人体健康"])
 
 theorem art67_import_prohibited_iff (f : Art67Facts) :
-    art67ImportProhibition.expected f = .established ↔
+    (art67ImportProhibition.expected f = .established ↔
       f.uncertainEfficacy = .established ∨ f.severeAdverseReactions = .established ∨
-      f.otherwiseEndangersHumanHealth = .established := by
-  simp [art67ImportProhibition, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil]
+      f.otherwiseEndangersHumanHealth = .established) ∧
+    (art67ImportProhibition.expected f = .negated ↔
+      f.uncertainEfficacy = .negated ∧ f.severeAdverseReactions = .negated ∧
+      f.otherwiseEndangersHumanHealth = .negated) := by
+  simp [art67ImportProhibition, LegalModel.literal, fs_any_cons_established_iff, fs_any_nil, fs_any_cons_negated_iff]
 
 /-- 第 68 条：三类药品销售前或进口时强制指定检验要件。 -/
 @[legal_model] structure Art68Facts where
@@ -616,12 +660,15 @@ theorem art67_import_prohibited_iff (f : Art67Facts) :
     (externalFacts := ["是否属三类强制检验药品之一", "是否经指定检验机构检验", "检验是否合格"])
 
 theorem art68_uninspected_or_failed_blocked (f : Art68Facts) :
-    (art68MandatoryDesignatedInspection.expected f).saleOrImportPermitted = .established ↔
+    ((art68MandatoryDesignatedInspection.expected f).saleOrImportPermitted = .established ↔
       (f.firstTimeSoldInChina = .negated ∧ f.prescribedBiologicalProduct = .negated ∧
        f.otherStateCouncilPrescribedDrug = .negated) ∨
-      (f.inspectedByDesignatedInstitute = .established ∧ f.passedInspection = .established) := by
-  simp [art68MandatoryDesignatedInspection, LegalModel.literal, fs_or_eq_established_iff,
-    fs_not_eq_established_iff, fs_any_cons_negated_iff, fs_any_nil, fs_and_eq_established_iff]
+      (f.inspectedByDesignatedInstitute = .established ∧ f.passedInspection = .established)) ∧
+    ((art68MandatoryDesignatedInspection.expected f).saleOrImportPermitted = .negated ↔
+      (f.firstTimeSoldInChina = .established ∨ f.prescribedBiologicalProduct = .established ∨
+       f.otherStateCouncilPrescribedDrug = .established) ∧
+      (f.inspectedByDesignatedInstitute = .negated ∨ f.passedInspection = .negated)) := by
+  simp [art68MandatoryDesignatedInspection, LegalModel.literal, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_any_cons_negated_iff, fs_any_nil, fs_and_eq_established_iff, fs_any_cons_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 51 至 60、62 至 68 条） -/
 

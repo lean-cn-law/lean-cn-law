@@ -63,11 +63,13 @@ open CnLaw.Semantics.Administrative.DrugAdministrationDisjoint
     (externalFacts := ["是否为儿童用药品", "是否符合儿童生理特征", "是否为新品种/剂型/规格", "是否属于临床价值导向药物创新"])
 
 theorem art16_pediatric_priority_iff (f : Art16Facts) :
-    (art16InnovationAndPediatricPriority.expected f).pediatricPriorityReviewQualified = .established ↔
+    ((art16InnovationAndPediatricPriority.expected f).pediatricPriorityReviewQualified = .established ↔
       f.isPediatricDrug = .established ∧ f.fitsChildPhysiologicalCharacteristics = .established ∧
-      f.isNewVarietyDosageFormOrSpec = .established := by
-  simp [art16InnovationAndPediatricPriority, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.isNewVarietyDosageFormOrSpec = .established) ∧
+    ((art16InnovationAndPediatricPriority.expected f).pediatricPriorityReviewQualified = .negated ↔
+      f.isPediatricDrug = .negated ∨ f.fitsChildPhysiologicalCharacteristics = .negated ∨
+      f.isNewVarietyDosageFormOrSpec = .negated) := by
+  simp [art16InnovationAndPediatricPriority, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 17 条：药品研制活动遵守 GLP、GCP 与持续合规要件。 -/
 @[legal_model] structure Art17Facts where
@@ -91,10 +93,13 @@ theorem art16_pediatric_priority_iff (f : Art16Facts) :
     (externalFacts := ["是否遵守 GLP", "是否遵守 GCP", "是否保证研制全过程持续符合法定要求"])
 
 theorem art17_research_norms_iff (f : Art17Facts) :
-    art17ResearchQualityNorms.expected f = .established ↔
+    (art17ResearchQualityNorms.expected f = .established ↔
       f.compliesWithGlp = .established ∧ f.compliesWithGcp = .established ∧
-      f.continuousStatutoryCompliance = .established := by
-  simp [art17ResearchQualityNorms, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.continuousStatutoryCompliance = .established) ∧
+    (art17ResearchQualityNorms.expected f = .negated ↔
+      f.compliesWithGlp = .negated ∨ f.compliesWithGcp = .negated ∨
+      f.continuousStatutoryCompliance = .negated) := by
+  simp [art17ResearchQualityNorms, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 18 条：药物非临床研究条件与数据资料样品真实性要件。 -/
 @[legal_model] structure Art18Facts where
@@ -115,12 +120,15 @@ theorem art17_research_norms_iff (f : Art17Facts) :
     (externalFacts := ["是否符合国家有关规定", "是否具备相适应的人员场地设备仪器和管理制度", "是否保证数据资料和样品真实性"])
 
 theorem art18_non_clinical_iff (f : Art18Facts) :
-    art18NonClinicalResearchConditions.expected f = .established ↔
+    (art18NonClinicalResearchConditions.expected f = .established ↔
       f.compliesWithNationalProvisions = .established ∧
       f.hasCommensurateStaffSiteEquipmentSystems = .established ∧
-      f.guaranteesDataMaterialsSamplesAuthenticity = .established := by
-  simp [art18NonClinicalResearchConditions, LegalModel.literal,
-    fs_all_cons_established_iff, fs_all_nil]
+      f.guaranteesDataMaterialsSamplesAuthenticity = .established) ∧
+    (art18NonClinicalResearchConditions.expected f = .negated ↔
+      f.compliesWithNationalProvisions = .negated ∨
+      f.hasCommensurateStaffSiteEquipmentSystems = .negated ∨
+      f.guaranteesDataMaterialsSamplesAuthenticity = .negated) := by
+  simp [art18NonClinicalResearchConditions, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 20 至 23 条：临床试验伦理、知情同意、风险处置与拓展性同情用药 -/
 
@@ -149,11 +157,15 @@ theorem art18_non_clinical_iff (f : Art18Facts) :
     (externalFacts := ["是否符合伦理原则", "是否制定试验方案", "是否经伦理委员会审查同意", "伦理审查是否独立客观公正"])
 
 theorem art20_ethics_review_iff (f : Art20Facts) :
-    art20EthicsCommitteeReview.expected f = .established ↔
+    (art20EthicsCommitteeReview.expected f = .established ↔
       f.compliesWithEthicalPrinciples = .established ∧ f.hasClinicalTrialProtocol = .established ∧
       f.approvedByEthicsCommittee = .established ∧
-      f.ethicsReviewIndependentObjectiveFair = .established := by
-  simp [art20EthicsCommitteeReview, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.ethicsReviewIndependentObjectiveFair = .established) ∧
+    (art20EthicsCommitteeReview.expected f = .negated ↔
+      f.compliesWithEthicalPrinciples = .negated ∨ f.hasClinicalTrialProtocol = .negated ∨
+      f.approvedByEthicsCommittee = .negated ∨
+      f.ethicsReviewIndependentObjectiveFair = .negated) := by
+  simp [art20EthicsCommitteeReview, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 21 条：临床试验受试者知情同意与权益保护要件。 -/
 @[legal_model] structure Art21Facts where
@@ -174,11 +186,15 @@ theorem art20_ethics_review_iff (f : Art20Facts) :
     (externalFacts := ["是否如实说明目的和风险", "是否取得受试者或其监护人自愿签署的知情同意书", "是否采取有效措施保护受试者合法权益"])
 
 theorem art21_informed_consent_iff (f : Art21Facts) :
-    art21InformedConsent.expected f = .established ↔
+    (art21InformedConsent.expected f = .established ↔
       f.truthfullyExplainedPurposeAndRisks = .established ∧
       f.voluntarySignedInformedConsent = .established ∧
-      f.effectiveMeasuresProtectSubjectRights = .established := by
-  simp [art21InformedConsent, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.effectiveMeasuresProtectSubjectRights = .established) ∧
+    (art21InformedConsent.expected f = .negated ↔
+      f.truthfullyExplainedPurposeAndRisks = .negated ∨
+      f.voluntarySignedInformedConsent = .negated ∨
+      f.effectiveMeasuresProtectSubjectRights = .negated) := by
+  simp [art21InformedConsent, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-- 第 22 条：临床试验期间安全风险处置与报告要件。 -/
 @[legal_model] structure Art22Facts where
@@ -210,12 +226,15 @@ theorem art21_informed_consent_iff (f : Art21Facts) :
     (externalFacts := ["试验期间是否发现安全性问题或其他风险", "申办者是否及时调整/暂停/终止", "是否向国务院药监部门报告", "是否存在必要情形"])
 
 theorem art22_risk_violation_iff (f : Art22Facts) :
-    (art22TrialSafetyRiskResponse.expected f).sponsorViolationTriggered = .established ↔
+    ((art22TrialSafetyRiskResponse.expected f).sponsorViolationTriggered = .established ↔
       f.safetyIssueOrOtherRiskFound = .established ∧
       (f.sponsorTimelyAdjustedPausedOrTerminated = .negated ∨
-       f.sponsorReportedToStateCouncilDrugAdmin = .negated) := by
-  simp [art22TrialSafetyRiskResponse, LegalModel.literal, fs_and_eq_established_iff,
-    fs_not_eq_established_iff, fs_and_eq_negated_iff]
+       f.sponsorReportedToStateCouncilDrugAdmin = .negated)) ∧
+    ((art22TrialSafetyRiskResponse.expected f).sponsorViolationTriggered = .negated ↔
+      f.safetyIssueOrOtherRiskFound = .negated ∨
+      (f.sponsorTimelyAdjustedPausedOrTerminated = .established ∧
+       f.sponsorReportedToStateCouncilDrugAdmin = .established)) := by
+  simp [art22TrialSafetyRiskResponse, LegalModel.literal, fs_and_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 23 条：拓展性临床试验药物同情使用五重门禁要件。 -/
 @[legal_model] structure Art23Facts where
@@ -242,15 +261,23 @@ theorem art22_risk_violation_iff (f : Art22Facts) :
     (externalFacts := ["是否正在开展临床试验", "是否严重危及生命且无有效疗法", "医学观察是否可能获益", "是否符合伦理并经审查与知情同意", "是否在开展试验机构内用于同病情患者"])
 
 theorem art23_outside_institution_or_different_condition_blocked (f : Art23Facts) :
-    art23ExpandedAccessUse.expected f = .established ↔
+    (art23ExpandedAccessUse.expected f = .established ↔
       f.drugInOngoingClinicalTrial = .established ∧
       f.lifeThreateningWithNoEffectiveTreatment = .established ∧
       f.medicalObservationIndicatesPossibleBenefit = .established ∧
       f.compliesWithEthicalPrinciples = .established ∧
       f.reviewedAndInformedConsentObtained = .established ∧
       f.withinSameTrialInstitution = .established ∧
-      f.otherPatientsHaveSameCondition = .established := by
-  simp [art23ExpandedAccessUse, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil]
+      f.otherPatientsHaveSameCondition = .established) ∧
+    (art23ExpandedAccessUse.expected f = .negated ↔
+      f.drugInOngoingClinicalTrial = .negated ∨
+      f.lifeThreateningWithNoEffectiveTreatment = .negated ∨
+      f.medicalObservationIndicatesPossibleBenefit = .negated ∨
+      f.compliesWithEthicalPrinciples = .negated ∨
+      f.reviewedAndInformedConsentObtained = .negated ∨
+      f.withinSameTrialInstitution = .negated ∨
+      f.otherPatientsHaveSameCondition = .negated) := by
+  simp [art23ExpandedAccessUse, LegalModel.literal, fs_all_cons_established_iff, fs_all_nil, fs_all_cons_negated_iff]
 
 /-! ## 第 24 至 25、27 至 29 条：上市注册、关联审评、公开保密、标准阶梯与通用名排他 -/
 
@@ -362,15 +389,19 @@ theorem art24_unlisted_herbal_exempt_but_listed_required :
     (externalFacts := ["药品三性是否通过审评", "申请人质量管理/风险防控/责任赔偿能力是否合格", "化学原料药及辅料包材标准工艺标签说明书是否同步审评核准"])
 
 theorem art25_bundled_approval_iff (f : Art25Facts) :
-    (art25RegistrationReviewAndBundling.expected f).bundledReviewCompliant = .established ↔
+    ((art25RegistrationReviewAndBundling.expected f).bundledReviewCompliant = .established ↔
       f.drugSafetyEfficacyQualityVerified = .established ∧
       f.applicantQualityRiskCompensationCapable = .established ∧
       (f.usesChemicalApi = .negated ∨ f.chemicalApiJointlyReviewedAndApproved = .established) ∧
       f.excipientsAndDirectPackagingJointlyReviewed = .established ∧
-      f.standardProcessLabelInsertJointlyApproved = .established := by
-  simp [art25RegistrationReviewAndBundling, LegalModel.literal,
-    fs_and_eq_established_iff, fs_all_cons_established_iff, fs_all_nil,
-    fs_or_eq_established_iff, fs_not_eq_established_iff, and_assoc]
+      f.standardProcessLabelInsertJointlyApproved = .established) ∧
+    ((art25RegistrationReviewAndBundling.expected f).bundledReviewCompliant = .negated ↔
+      f.drugSafetyEfficacyQualityVerified = .negated ∨
+      f.applicantQualityRiskCompensationCapable = .negated ∨
+      (f.usesChemicalApi = .established ∧ f.chemicalApiJointlyReviewedAndApproved = .negated) ∨
+      f.excipientsAndDirectPackagingJointlyReviewed = .negated ∨
+      f.standardProcessLabelInsertJointlyApproved = .negated) := by
+  simp [art25RegistrationReviewAndBundling, LegalModel.literal, fs_and_eq_established_iff, fs_all_cons_established_iff, fs_all_nil, fs_or_eq_established_iff, fs_not_eq_established_iff, and_assoc, fs_all_cons_negated_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff, or_assoc]
 
 /-- 第 27 条：审评审批制度完善、批准结论公开与商业秘密保密要件。 -/
 @[legal_model] structure Art27Facts where
@@ -403,12 +434,15 @@ theorem art25_bundled_approval_iff (f : Art25Facts) :
     (externalFacts := ["药品是否已批准上市", "审评结论和依据是否依法公开", "审评审批中知悉的商业秘密是否保密"])
 
 theorem art27_approved_must_disclose_and_always_protect_secrets (f : Art27Facts) :
-    (art27TransparencyAndTradeSecretProtection.expected f).overallCompliant = .established ↔
+    ((art27TransparencyAndTradeSecretProtection.expected f).overallCompliant = .established ↔
       (f.drugApprovedForMarketing = .negated ∨
        f.reviewConclusionAndBasisDisclosedLawfully = .established) ∧
-      f.tradeSecretsKnownInReviewKeptConfidential = .established := by
-  simp [art27TransparencyAndTradeSecretProtection, LegalModel.literal,
-    fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff]
+      f.tradeSecretsKnownInReviewKeptConfidential = .established) ∧
+    ((art27TransparencyAndTradeSecretProtection.expected f).overallCompliant = .negated ↔
+      (f.drugApprovedForMarketing = .established ∧
+       f.reviewConclusionAndBasisDisclosedLawfully = .negated) ∨
+      f.tradeSecretsKnownInReviewKeptConfidential = .negated) := by
+  simp [art27TransparencyAndTradeSecretProtection, LegalModel.literal, fs_and_eq_established_iff, fs_or_eq_established_iff, fs_not_eq_established_iff, fs_and_eq_negated_iff, fs_or_eq_negated_iff, fs_not_eq_negated_iff]
 
 /-- 第 28 条：国家药品标准与经核准更高药品质量标准阶梯适用要件。 -/
 @[legal_model] structure Art28Facts where
@@ -485,9 +519,11 @@ theorem art28_higher_approved_standard_overrides_national_only_pass :
     (externalFacts := ["药品名称是否列入国家药品标准", "是否将该名称作为药品商标使用"])
 
 theorem art29_generic_name_bars_trademark (f : Art29Facts) :
-    (art29GenericNameTrademarkBar.expected f).trademarkUseViolation = .established ↔
-      f.listedInNationalDrugStandard = .established ∧ f.usedAsDrugTrademark = .established := by
-  simp [art29GenericNameTrademarkBar, LegalModel.literal, fs_and_eq_established_iff]
+    ((art29GenericNameTrademarkBar.expected f).trademarkUseViolation = .established ↔
+      f.listedInNationalDrugStandard = .established ∧ f.usedAsDrugTrademark = .established) ∧
+    ((art29GenericNameTrademarkBar.expected f).trademarkUseViolation = .negated ↔
+      f.listedInNationalDrugStandard = .negated ∨ f.usedAsDrugTrademark = .negated) := by
+  simp [art29GenericNameTrademarkBar, LegalModel.literal, fs_and_eq_established_iff, fs_and_eq_negated_iff]
 
 /-! ## 全输出字段三态普遍刻画定理（第 16 至 18、20 至 25、27 至 29 条） -/
 
