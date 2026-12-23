@@ -101,15 +101,12 @@ formalized_article article48
             model rights : ObjectId := ⟨"cn.constitution.art48.rights"⟩ =>
               { explanation := "该权利涵盖各项列举生活领域。" }
       , { formalization := fun node =>
-          model equalityRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
-            { applies := fun (scope, roleEvidence, domain, additionalCoverage) =>
-                let named := equalLifeRights.domains
-
-                if equalLifeRights.allAspects != .universal then .undetermined
-                else scope.and ((roleEvidence equalLifeRights.women).and
-                  (equalLifeRights.nonExhaustive (named.contains domain) additionalCoverage))
-              blocked := fun _ => .negated
-              effect := (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality) } =>
+          model equalityRule :=
+            ((((CompiledCondition.fact.atNode equalLifeRights.women).combine FactStatus.and
+                (CompiledCondition.mk (fun facts : ObjectId × FactStatus =>
+                  equalLifeRights.nonExhaustive (equalLifeRights.domains.contains facts.1) facts.2) [])).withScope.underReading
+              (equalLifeRights.allAspects == .universal)).toRule
+              (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality)) =>
           model equalityAt :=
             (fun (person event domain : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)

@@ -96,14 +96,13 @@ formalized_article article45
             model legalRight : ObjectId := ⟨"cn.constitution.art45.legalRight"⟩ =>
               { explanation := "以法定情形和公民身份为前提。" }
       , { formalization := fun node =>
-          model rightToAssistance : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
-            { applies := fun (scope, facts) =>
-                let qualifying := materialAssistance.either (facts materialAssistance.oldAge)
-                  (materialAssistance.either (facts materialAssistance.illness) (facts materialAssistance.lost))
-                scope.and ((facts materialAssistance.citizen).and qualifying)
-              blocked := fun _ => .negated
-              effect := (materialAssistance.entitlement, materialAssistance.assistance,
-                materialAssistance.providerState, materialAssistance.providerSociety) } =>
+          model rightToAssistance :=
+            (((CompiledCondition.fact.atNode materialAssistance.citizen).sameCase FactStatus.and
+                ([materialAssistance.oldAge, materialAssistance.illness].foldr
+                  (fun key rest => (CompiledCondition.fact.atNode key).sameCase materialAssistance.either rest)
+                  (CompiledCondition.fact.atNode materialAssistance.lost))).withScope.toRule
+              (materialAssistance.entitlement, materialAssistance.assistance,
+               materialAssistance.providerState, materialAssistance.providerSociety)) =>
           model assistanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (citizenship : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -303,15 +302,12 @@ formalized_article article45
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。" }
       , { formalization := fun node =>
-          model arrangementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, evidence) =>
-                let disability := (evidence disabilitySupport.visualDisability).or
-                  ((evidence disabilitySupport.hearingDisability).or ((evidence disabilitySupport.speechDisability).or
-                    (evidence disabilitySupport.otherDisability)))
-                scope.and ((evidence disabilitySupport.beneficiary).and disability)
-              blocked := fun _ => .negated
-              effect := (disabilitySupport.assistance, disabilitySupport.supporterState, disabilitySupport.supporterSociety,
-                disabilitySupport.areas) } =>
+          model arrangementRule :=
+            (((CompiledCondition.fact.atNode disabilitySupport.beneficiary).sameCase FactStatus.and
+                (CompiledCondition.fact.atNodes [disabilitySupport.visualDisability, disabilitySupport.hearingDisability,
+                  disabilitySupport.speechDisability, disabilitySupport.otherDisability] FactStatus.any)).withScope.toRule
+              (disabilitySupport.assistance, disabilitySupport.supporterState, disabilitySupport.supporterSociety,
+               disabilitySupport.areas)) =>
           model arrangementsAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (citizenship : ObjectId → ObjectId → FactStatus)

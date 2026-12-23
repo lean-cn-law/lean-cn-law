@@ -207,6 +207,14 @@ def CompiledCondition.combine (left : CompiledCondition A)
   ⟨fun facts => link (left.evaluate facts.1) (right.evaluate facts.2),
     left.inputs ++ right.inputs⟩
 
+/-- Both observations must be made in the same context. The caller
+provides a single case reader, already scoped to the event and parties. -/
+def CompiledCondition.sameCase (left : CompiledCondition Facts)
+    (link : FactStatus → FactStatus → FactStatus) (right : CompiledCondition Facts) :
+    CompiledCondition Facts :=
+  let both := left.combine link right
+  ⟨fun facts => both.evaluate (facts, facts), both.inputs⟩
+
 /-- Combine a separately observed fact with a requirement. Use the same
 operation as the tree, with the original nesting and three-valued logic. -/
 def CompiledCondition.prepend (plan : CompiledCondition Facts) (group : ConditionGrouping) :

@@ -186,13 +186,10 @@ formalized_article article41
             { explanation := "承接第三十八条行为；本句另外写明使用捏造或歪曲的事实。" }
       , { formalization := fun node =>
           -- 底层输入限同一主体、同一事件、同一事实项，不能先逐行为跨项取或。
-          model abuseRule :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
-            { applies := fun (scope, citizen, evidence) =>
-                let falsehood := oversight.eitherAlteration (oversight.alterations.map evidence)
-                scope.and (citizen.and (oversight.performsAbuse falsehood (evidence oversight.maliciousAccusation)))
-              blocked := fun _ => .negated
-              effect := oversight.abuseBan } =>
+          model abuseRule :=
+            ((((CompiledCondition.fact.atNodes oversight.alterations oversight.eitherAlteration).sameCase
+                oversight.performsAbuse (CompiledCondition.fact.atNode oversight.maliciousAccusation)).prepend .all).withScope.toRule
+              oversight.abuseBan) =>
           model abuseAt :=
             (fun (person event item : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)

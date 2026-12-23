@@ -851,6 +851,21 @@ open CnLaw.Organization in
     run (fun a b => let observed := b; a.and observed) == run FactStatus.and &&
     run (fun a b => a.and b.not) == .undetermined
 
+-- Swapping the case changes both reads together. Positive evidence
+-- from two different cases cannot satisfy a conjunction in either case.
+open CnLaw.Organization in
+#guard
+  let left : CompiledCondition FactStatus := ⟨id, [`left]⟩
+  let right : CompiledCondition FactStatus := ⟨id, [`right]⟩
+  let test := fun op => (left.atNode true).sameCase op (right.atNode false)
+  let separate := fun (event key : Bool) => if event == key then FactStatus.established else .negated
+  (test FactStatus.and).inputs == [`left, `right] &&
+    (test FactStatus.and).evaluate (fun _ => .established) == .established &&
+    (test FactStatus.and).evaluate (fun k => if k then .undetermined else .established) == .undetermined &&
+    [true, false].all fun event =>
+      (test FactStatus.and).evaluate (separate event) == .negated &&
+      (test FactStatus.or).evaluate (separate event) == .established
+
 -- An unsupported reading cannot decide even a negative scope observation.
 open CnLaw.Organization in
 #guard
