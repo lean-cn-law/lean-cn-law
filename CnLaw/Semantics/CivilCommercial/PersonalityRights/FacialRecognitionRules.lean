@@ -8,7 +8,7 @@ import CnLaw.Kernel.Organization
 # 人脸识别司法解释 · 人格权益侵害、同意抗辩、免责联动、物业刷脸与不溯及既往边界
 
 法源：《最高人民法院关于审理使用人脸识别技术处理个人信息相关民事案件适用法律若干问题的规定》
-（法释〔2021〕15号，2021-06-08 公布，2021-08-01 施行，语料 `corpus/facial_recognition_rules.md`）。
+（法释〔2021〕15号，2021-06-08 审判委员会通过，2021-07-27 公布，最高法官网 2021-07-28 发布，2021-08-01 施行，语料 `corpus/facial_recognition_rules.md`）。
 官方发布页：https://www.court.gov.cn/fabu/xiangqing/315851.html
 
 已建模核心条款与结构导航：
@@ -32,7 +32,7 @@ open CnLaw.Generated.ValidityEvents
 
 /-! ## 一、版本家族、整法施行与不溯及既往边界（第 16 条） -/
 
-/-- 已登记的 2021 年发布版本（法释〔2021〕15号，2021-06-08 公布，2021-08-01 施行）。 -/
+/-- 已登记的 2021 年发布版本（法释〔2021〕15号，2021-06-08 通过、2021-07-27 公布、最高法官网 2021-07-28 发布、2021-08-01 施行；语料版本登记标识沿用 `edition_facial_recognition_rules_2021_06_08`）。 -/
 inductive Edition where
   | v2021
   deriving DecidableEq, Repr
@@ -195,6 +195,12 @@ structure ConsentDefenseInput where
   otherCoercion : FactStatus
   deriving DecidableEq, Repr
 
+/-- 第 4 条三类无效同意瑕疵条件（不乘以是否主张抗辩 `consentClaimed`），供第 4 条同意抗辩审查与第 5 条第（四）项免责联动共同复用。 -/
+@[legal_auxiliary "第 4 条三类无效同意瑕疵条件的共享逻辑谓词，由同文件已绑定法源的 consentDefenseRejected 与 civilLiabilityExempt 共同复用，避免第 5 条第（四）项联动受 consentClaimed 双重否定绕过"]
+def consentVitiated (c : ConsentDefenseInput) : FactStatus :=
+  let item1 := c.conditionedOnProductOrService.and c.necessaryForProductOrService.not
+  anyStatus [item1, c.bundledWithOtherAuth, c.otherCoercion]
+
 /-- 第 4 条：存在三类情形之一时，信息处理者以已征得同意为由抗辩的，人民法院不予支持。
 第（一）项仅在要求同意才提供产品/服务且处理人脸信息不属于提供该产品/服务所必需时触发。 -/
 @[legal_model]
@@ -205,9 +211,7 @@ def consentDefenseRejected : LegalModel (ConsentDefenseInput → FactStatus) :=
      conclusion := "同意抗辩在满足“非必需的拒绝服务强制”“与其他授权捆绑”或“其他强迫/变相强迫”任一情形时不予支持；属于提供产品或服务所必需时，不触发第（一）项，但仍受第（二）（三）项约束。"
      scopeNote := "仅判定同意抗辩是否被第4条排除，不自动认定不存在第5条其他非同意免责事由。"
      externalFacts := ["是否主张同意抗辩、是否以同意为提供服务前提、处理人脸信息是否为服务所必需、是否存在捆绑或其他强迫。"] },
-   fun c =>
-     let item1 := c.conditionedOnProductOrService.and c.necessaryForProductOrService.not
-     c.consentClaimed.and (anyStatus [item1, c.bundledWithOtherAuth, c.otherCoercion])⟩
+   fun c => c.consentClaimed.and (consentVitiated c)⟩
 
 theorem art4_consent_defense_rejected_iff (c : ConsentDefenseInput) :
     consentDefenseRejected.expected c = .established ↔
@@ -218,7 +222,7 @@ theorem art4_consent_defense_rejected_iff (c : ConsentDefenseInput) :
        c.otherCoercion = .established) := by
   have hnot (s : FactStatus) : s.not = .established ↔ s = .negated := by
     cases s <;> decide
-  simp [consentDefenseRejected, FactStatus.and_eq_established_iff,
+  simp [consentDefenseRejected, consentVitiated, FactStatus.and_eq_established_iff,
     anyStatus_cons_established_iff, anyStatus_nil_established_iff, hnot]
 
 /-- 第 4 条第（一）项但书：当处理人脸信息确为提供产品/服务所必需，且无捆绑或其他强迫时，第 4 条不排除同意抗辩。 -/
@@ -264,7 +268,7 @@ def civilLiabilityExempt : LegalModel (ExemptionInput → ConsentDefenseInput �
      externalFacts := ["第5条五类法定免责事实及第4条同意抗辩瑕疵事实的核定结果。"] },
    fun ex cd =>
      let effectiveConsentExemption :=
-       ex.withinConsentScope.and (consentDefenseRejected.expected cd).not
+       ex.withinConsentScope.and (consentVitiated cd).not
      anyStatus
        [ ex.publicHealthOrEmergency
        , ex.publicSecurityStatute
@@ -272,14 +276,48 @@ def civilLiabilityExempt : LegalModel (ExemptionInput → ConsentDefenseInput �
        , effectiveConsentExemption
        , ex.otherStatutoryGround ]⟩
 
+/-- 第 5 条五类免责事由与第 4 条跨条联动的全称充要刻画：
+任一非同意免责事由成立，或第（四）项在同意范围内合理处理成立且不存在第 4 条三类同意瑕疵时，免责成立。 -/
+theorem art5_civil_liability_exempt_iff (ex : ExemptionInput) (cd : ConsentDefenseInput) :
+    civilLiabilityExempt.expected ex cd = .established ↔
+      ex.publicHealthOrEmergency = .established ∨
+      ex.publicSecurityStatute = .established ∨
+      ex.publicInterestNewsSupervision = .established ∨
+      (ex.withinConsentScope = .established ∧
+        ((cd.conditionedOnProductOrService = .negated ∨
+          cd.necessaryForProductOrService = .established) ∧
+         cd.bundledWithOtherAuth = .negated ∧
+         cd.otherCoercion = .negated)) ∨
+      ex.otherStatutoryGround = .established := by
+  have hvit : (consentVitiated cd).not = .established ↔
+      ((cd.conditionedOnProductOrService = .negated ∨
+        cd.necessaryForProductOrService = .established) ∧
+       cd.bundledWithOtherAuth = .negated ∧
+       cd.otherCoercion = .negated) := by
+    simp only [consentVitiated]
+    cases cd.conditionedOnProductOrService <;> cases cd.necessaryForProductOrService <;>
+      cases cd.bundledWithOtherAuth <;> cases cd.otherCoercion <;> decide
+  simp [civilLiabilityExempt, anyStatus_cons_established_iff, anyStatus_nil_established_iff,
+    FactStatus.and_eq_established_iff, hvit]
+
+/-- 跨条联动补强定理：只要存在第 4 条无效同意瑕疵，无论 `consentClaimed` 为肯定、否定或待定，
+均直接阻断仅依赖第 5 条第（四）项同意免责的主张。 -/
+theorem art4_vitiated_consent_blocks_art5_regardless_of_claimed
+    (scope : FactStatus) (cd : ConsentDefenseInput)
+    (hv : consentVitiated cd = .established) :
+    civilLiabilityExempt.expected ⟨.negated, .negated, .negated, scope, .negated⟩ cd = .negated := by
+  have h1 : FactStatus.and scope (consentVitiated cd).not = .negated := by
+    rw [hv]
+    cases scope <;> decide
+  simp [civilLiabilityExempt, h1, anyStatus, FactStatus.or]
+
 /-- 跨条联动核心定理：仅依赖第 5 条第（四）项同意免责时，若同意落入第 4 条无效抗辩情形，免责主张被阻断。 -/
 theorem art4_invalid_consent_blocks_art5_item4 (scope : FactStatus) (cd : ConsentDefenseInput)
     (hrej : consentDefenseRejected.expected cd = .established) :
     civilLiabilityExempt.expected ⟨.negated, .negated, .negated, scope, .negated⟩ cd = .negated := by
-  have h1 : FactStatus.and scope (consentDefenseRejected.expected cd).not = .negated := by
-    rw [hrej]
-    cases scope <;> decide
-  simp [civilLiabilityExempt, h1, anyStatus, FactStatus.or]
+  have hv : consentVitiated cd = .established :=
+    ((FactStatus.and_eq_established_iff cd.consentClaimed (consentVitiated cd)).mp hrej).2
+  exact art4_vitiated_consent_blocks_art5_regardless_of_claimed scope cd hv
 
 /-- 跨条联动对称定理：即使同意抗辩落入第 4 条无效情形，第 5 条第（一）项紧急情形免责仍可独立成立。 -/
 theorem art5_emergency_survives_art4_rejection (s2 s3 s4 s5 : FactStatus) (cd : ConsentDefenseInput) :
@@ -301,6 +339,18 @@ theorem art6p3_unproved_exemption_fails :
     exemptionBurdenSatisfied.expected .established .negated = .negated ∧
     exemptionBurdenSatisfied.expected .established .established = .established := by
   decide
+
+/-- 第 6 条第 3 款完整三态刻画：主张且举证成立时成立；任一被否定时否定；其余未核定情形保持待定。 -/
+theorem art6p3_exemption_burden_three_valued (asserted proved : FactStatus) :
+    (exemptionBurdenSatisfied.expected asserted proved = .established ↔
+      asserted = .established ∧ proved = .established) ∧
+    (exemptionBurdenSatisfied.expected asserted proved = .negated ↔
+      asserted = .negated ∨ proved = .negated) ∧
+    (exemptionBurdenSatisfied.expected asserted proved = .undetermined ↔
+      (asserted = .undetermined ∧ proved ≠ .negated) ∨
+      (asserted ≠ .negated ∧ proved = .undetermined)) := by
+  simp only [exemptionBurdenSatisfied]
+  cases asserted <;> cases proved <;> decide
 
 /-! ## 六、第 8 条：财产损害赔偿与合理维权开支（精确整数“分”） -/
 
@@ -516,11 +566,14 @@ example :
   decide
 
 example :
-    -- 商场非必需强制刷脸消费：同意抗辩被第4条排除，进而阻断第5条第（四）项免责
+    -- 商场非必需强制刷脸消费：同意抗辩被第4条排除，进而阻断第5条第（四）项免责；
+    -- 即使未填报 consentClaimed（.negated 或 .undetermined），只要存在第4条捆绑/强制瑕疵仍阻断第5条第（四）项免责
     let coerced : ConsentDefenseInput := ⟨.established, .established, .negated, .negated, .negated⟩
+    let coercedUnclaimed : ConsentDefenseInput := ⟨.negated, .established, .negated, .negated, .negated⟩
     let onlyConsent : ExemptionInput := ⟨.negated, .negated, .negated, .established, .negated⟩
     consentDefenseRejected.expected coerced = .established ∧
-    civilLiabilityExempt.expected onlyConsent coerced = .negated := by
+    civilLiabilityExempt.expected onlyConsent coerced = .negated ∧
+    civilLiabilityExempt.expected onlyConsent coercedUnclaimed = .negated := by
   decide
 
 example :
