@@ -406,4 +406,36 @@ private def claimUnder (sourceId : ObjectId) :=
   (fun sourceId person item act basis => .ofBool (sourceId == RuleOfLaw.constitutionalSupremacy.constitution &&
     person == recognizedPerson && item == ⟨"case.item"⟩ && act == rightsAndDuties.perform &&
     basis == rightsAndDuties.dutyPrescription)) == .established
+
+-- Same sentence and spelling, two distinct occurrences. The deliberately
+-- different value tests selection only and is not an interpretation of law.
+namespace CitizenshipUseChecks
+open CnLaw.Syntax.Terminology CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple
+private def origin := stateNature.prcTerm.exportedModel
+private def sites := defineCitizenship.termEntries.filter (·.term == stateNature.prcTerm)
+private def alternative : Candidate ObjectId := ⟨stateNature.prcTerm, `fixture, fun _ => ⟨"fixture"⟩⟩
+private def context : QueryContext ObjectId Bool Nat ObjectId :=
+  ⟨defineCitizenship.model.reading, fun _ _ _ => true,
+    fun c _ _ evidence => c.key == origin.term.declaration || evidence,
+    fun value _ _ => some value⟩
+private def overrideAt (site : Entry) : LocalReading origin context :=
+  ⟨site, alternative, by
+    refine ⟨19821204, true, rfl, by decide, by decide, ?_⟩
+    change stateNature.subject ≠ (⟨"fixture"⟩ : ObjectId)
+    decide⟩
+#guard match sites with
+  | [a,b] =>
+    let ask := fun site choice day evidence =>
+      origin.queryUseAt context sites site CnLaw.TemporalValidity.dateClock day evidence choice
+    let changeA := some (overrideAt a)
+    ask a none 19821204 true == some defineCitizenship.nationalityState &&
+    ask a changeA 19821204 true == some ⟨"fixture"⟩ &&
+    ask b changeA 19821204 true == some defineCitizenship.citizenshipState &&
+    ask a changeA 19821204 false == none &&
+    ask a none 19880412 true == none &&
+    ask a (some (overrideAt { a with firstToken := b.firstToken + 1 })) 19821204 true == none &&
+    origin.queryUseAt context [a,a] a CnLaw.TemporalValidity.dateClock 19821204 true == none
+  | _ => false
+end CitizenshipUseChecks
 CNLAW-END-TESTS -/

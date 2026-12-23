@@ -8,7 +8,7 @@ import CnLaw.Syntax.Sentence
 import CnLaw.Kernel.LegalModel.EditionBindings
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.InterpretiveCitation
+import CnLaw.Kernel.InterpretiveAuthority.CitedSelection
 
 /-! AI: A clause layout consumes its ordered review components; it never reparses or copies the quotation. -/
 namespace CnLaw.Syntax
@@ -238,17 +238,23 @@ def knownDifference (left right : Option Answer) : Prop :=
   | some a, some b => a ≠ b
   | _, _ => False
 
-/-- AI: The author supplies a single fact witness and a proof about the existing two models. -/
-def QueryContext.distinguish {Value Factual Instant Answer : Type}
+abbrev QueryContext.Distinguishes {Value Factual Instant Answer : Type}
     (context : QueryContext Value Factual Instant Answer)
     (prior proposed : Candidate Value) (atTime : Instant) (facts : Factual)
-    (evidence : prior.term = proposed.term ∧ prior.key ≠ proposed.key ∧
+    : Prop :=
+  prior.term = proposed.term ∧ prior.key ≠ proposed.key ∧
       (context.applies context.reading atTime facts &&
         context.candidateApplies prior context.reading atTime facts &&
         context.candidateApplies proposed context.reading atTime facts) = true ∧
       knownDifference
         (context.evaluate (prior.bind context.reading).expected atTime facts)
-        (context.evaluate (proposed.bind context.reading).expected atTime facts)) :
+        (context.evaluate (proposed.bind context.reading).expected atTime facts)
+
+/-- AI: The author supplies a single fact witness and a proof about the existing two models. -/
+def QueryContext.distinguish {Value Factual Instant Answer : Type}
+    (context : QueryContext Value Factual Instant Answer)
+    (prior proposed : Candidate Value) (atTime : Instant) (facts : Factual)
+    (evidence : context.Distinguishes prior proposed atTime facts) :
     DifferenceEvidence :=
   match first : context.evaluate (prior.bind context.reading).expected atTime facts,
       second : context.evaluate (proposed.bind context.reading).expected atTime facts with
@@ -2426,6 +2432,7 @@ end NodeCompetition
 
 /-- A reusable value and the registered editions of its defining occurrence. -/
 structure Terminology.ExportedModel (Value : Type u) where
+  term : Terminology.TermId
   value : Value
   editions : List CnLaw.Edition.Reference
 
@@ -2440,6 +2447,99 @@ def Terminology.ExportedModel.covers (model : ExportedModel Value)
 def Terminology.ExportedModel.reuse (model : ExportedModel Value)
     (editions : List CnLaw.Edition.Reference) (_available : model.covers editions = true) : Value :=
   model.value
+
+namespace Terminology
+
+/-- The unmarked interpretation keeps the actual export. A use does not
+create a new term identity or copy its source tree. -/
+def ExportedModel.inherited (origin : ExportedModel Value) : Candidate Value :=
+  ⟨origin.term, origin.term.declaration, fun _ => origin.value⟩
+
+/-- An explicit choice addresses one occurrence. Its witness uses the same
+observation and default as the query. It does not establish applicability now. -/
+structure LocalReading {Value Facts Instant Answer : Type}
+    (origin : ExportedModel Value) (context : QueryContext Value Facts Instant Answer) where
+  site : Entry
+  candidate : Candidate Value
+  distinct : ∃ instant facts, context.Distinguishes origin.inherited candidate instant facts
+
+private def Entry.activeUse (entry : Entry) (reading : CnLaw.LegalModel.ConceptReading)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) : Bool :=
+  !entry.declaresTerm && entry.tokenCount > 0 &&
+  (entry.fixedSources.getD [entry.source]).contains reading.source &&
+  match entry.recordedWindows.filter (·.1 == reading.source.provision.edition) with
+  | [(_, some window)] => window.validInterval && window.statusAtInstant clock now == .inForce
+  | _ => false
+
+open CnLaw.InterpretiveAuthority
+
+/-- Typed readings of cited instruments for one question. Coverage is
+evidence for the actual facts and instant, never an index flag. -/
+structure CitedReadings {Facts Instant : Type} (Value : Type) (now : Instant) (facts : Facts) where
+  policy : CompetencePolicy
+  covers : InterpretiveAuthorization → Instant → Facts → Prop
+  sources : List ((citation : AuthoritativeTermCitation) ×
+    (List (Candidate Value) × Coverage (covers citation.instrument.expected now facts)))
+  defaultKey : CnLaw.LawSource.SourceText → Option Lean.Name := fun _ => none
+  requested : Option (CnLaw.LawSource.SourceText × Lean.Name) := none
+
+/-- Query a use at its own printed location. Other occurrences retain the
+default. Reject stale, foreign or ambiguous requests before evaluating them. -/
+def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
+    (origin : ExportedModel Value) (context : QueryContext Value Facts Instant Answer)
+    (entries : List Entry) (site : Entry)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
+    (choice : Option (LocalReading origin context) := none)
+    (authorities : Option (CitedReadings Value now facts) := none) : Option Answer := do
+  -- A same-law citation must be covered by this edition of the export.
+  -- Cross-law applicability needs its own source evidence.
+  let location := context.reading.source.provision
+  let .registered instrument := location.law | none
+  guard (origin.editions.contains ⟨instrument, location.edition⟩)
+  let valid := fun (e : Entry) =>
+    e.term == origin.term && e.activeUse context.reading clock now
+  let unique := fun (e : Entry) =>
+    valid e && match entries.filter (fun row => valid row && row.firstToken == e.firstToken &&
+        row.tokenCount == e.tokenCount) with
+      | [row] => row.spelling == e.spelling
+      | _ => false
+  guard (unique site)
+  let requested ← match choice with
+    | none => pure none
+    | some localReading => do
+      guard (unique localReading.site)
+      pure (if localReading.site.firstToken == site.firstToken &&
+          localReading.site.tokenCount == site.tokenCount then some localReading.candidate else none)
+  guard (context.applies context.reading now facts)
+  let (selected, reading) ← match requested, authorities with
+    | some comparison, _ => pure (comparison, context.reading)
+    | none, none => pure (origin.inherited, context.reading)
+    | none, some inventory => do
+      let target : ExactInterpretiveTarget := ⟨context.reading.source, site.firstToken, site.tokenCount⟩
+      let assessments := inventory.sources.map fun item =>
+        item.1.assessForAt target (item.2.1.map fun c => (c, item.1.instrument.reading))
+          inventory.policy clock now inventory.covers facts item.2.2
+      let choose := fun (models : List (Candidate Value × CnLaw.LegalModel.ConceptReading)) => do
+        let (_, basis) :: _ := models | none
+        let key ← match inventory.requested with
+          | some (source, key) => do
+            guard (source == basis.source)
+            pure key
+          | none => inventory.defaultKey basis.source <|>
+              (match models with | [(c, _)] => some c.key | _ => none)
+        selectForComparison key (models.map fun row => (row.1.key, row))
+      match selectDefault origin.inherited assessments with
+      | .localDecision candidate => do
+        guard inventory.requested.isNone
+        pure (candidate, context.reading)
+      | .fromSource source _ | .unresolvedSourceText source => choose source.source.readings
+      | _ => none
+  let [(_, answer)] ← querySelectedAt origin.term reading [selected]
+    (fun _ _ => true) (fun candidate basis instant => context.candidateApplies candidate basis instant facts)
+    (fun value instant => context.evaluate value instant facts) now | none
+  answer
+
+end Terminology
 
 def NodeCompetition.Alternatives.accepts (alternatives : Alternatives Model)
     (allowed : List Lean.Name) (preferred : Option Lean.Name) : Bool :=
@@ -3137,7 +3237,7 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
           `(($bound, $reading))
         else `($bound)
         let declaration : TSyntax `command ← `(@[legal_auxiliary "AI: typed reusable model of this phrase"]
-          def $exportedModel := (⟨$payload, $editions⟩ : Terminology.ExportedModel _))
+          def $exportedModel := (⟨⟨(term_declaration_id% : Terminology.TermId).declaration.getPrefix⟩, $payload, $editions⟩ : Terminology.ExportedModel _))
         pure (declarations.push declaration)
       | _, _ => pure declarations
     return (result.raw, declarations)
@@ -3475,7 +3575,7 @@ private def exportedWordDeclaration (words : Array NamedModelWord) (mapping : Na
     if let #[ref] := refs then
       payload ← `(($(ref.value) : CnLaw.Objects.ObjectRef))
   `(@[legal_auxiliary "AI: typed model of the exported word"]
-    def $id := (⟨$payload, $scope⟩ : Terminology.ExportedModel _))
+    def $id := (⟨⟨(term_declaration_id% : Terminology.TermId).declaration.getPrefix⟩, $payload, $scope⟩ : Terminology.ExportedModel _))
 
 -- A changed descendant does not make its direct parent optional. Require a
 -- stable printed child so a phrase made entirely of optional words cannot

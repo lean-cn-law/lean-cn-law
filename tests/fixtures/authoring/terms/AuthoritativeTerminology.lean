@@ -244,4 +244,45 @@ private def checkedFromCatalogue (day : Nat) :=
 #guard readResult (checkedFromCatalogue 20200301) == "pending"
 #guard readResult (checkedFromCatalogue 20191231) == "local"
 
+
+-- The same spelling occurs twice. Only one occurrence is cited.
+private def firstUse : Entry :=
+  { owner with
+    declaresTerm := false
+    recordedWindows := [("v1", some ⟨.corpus "fixture-law-a", 20190101, none⟩)] }
+private def lastUse := { firstUse with firstToken := 2 }
+private def exported : ExportedModel Bool := ⟨term, false, [⟨"fixture-law-a", "v1"⟩]⟩
+private def occurrenceQuery : QueryContext Bool Bool Nat Bool :=
+  ⟨{ source := original, methods := [.literal], conclusion := "fixture", scopeNote := "test" },
+    fun _ _ _ => true, fun _ _ _ _ => true, fun v _ _ => some v⟩
+private def officialValue : Candidate Bool := ⟨term, `officialReading, fun _ => true⟩
+private def answerAt (site : Entry) (day : Nat) (readings : List (Candidate Bool))
+    (scope : Coverage (covers authority day true)) :=
+  exported.queryUseAt occurrenceQuery [firstUse,lastUse] site CnLaw.TemporalValidity.dateClock day true
+    none (some { policy := competence, covers, sources := [⟨official, readings, scope⟩] })
+#guard answerAt firstUse 20200301 [officialValue] (.established rfl) == some true
+#guard answerAt lastUse 20200301 [officialValue] (.established rfl) == some false
+#guard answerAt firstUse 20210101 [officialValue] (.established rfl) == some false
+#guard answerAt firstUse 20200301 [officialValue] .unknown == none
+#guard answerAt firstUse 20200301 [officialValue,exported.inherited] (.established rfl) == none
+#guard answerAt firstUse 20200301 [{officialValue with term := homograph}] (.established rfl) == none
+
+#guard { exported with editions := [⟨"other", "v1"⟩] }.queryUseAt occurrenceQuery [firstUse]
+  firstUse CnLaw.TemporalValidity.dateClock 20200301 true == none
+#guard { exported with editions := [⟨"fixture-law-a", "v2"⟩] }.queryUseAt occurrenceQuery [firstUse]
+  firstUse CnLaw.TemporalValidity.dateClock 20200301 true == none
+-- Authority determines which document applies. The two proposed readings
+-- of that document are still selectable at the exact instrument source.
+private def compareAt (day : Nat) (which : Option (SourceText × Lean.Name)) :=
+  let contrary : Candidate Bool := ⟨term, `contrary, fun _ => false⟩
+  let literal : Candidate Bool := ⟨term, `literal, fun r => r.source == instrumentSource⟩
+  exported.queryUseAt occurrenceQuery [firstUse] firstUse CnLaw.TemporalValidity.dateClock day true
+    none (some { policy := competence, covers, requested := which
+                 defaultKey := fun _ => some `literal
+                 sources := [⟨official, [literal, contrary], .established rfl⟩] })
+#guard compareAt 20200301 none == some true
+#guard compareAt 20200301 (some (instrumentSource, `contrary)) == some false
+#guard compareAt 20200301 (some (original, `contrary)) == none
+#guard compareAt 20200301 (some (instrumentSource, `unknown)) == none
+#guard compareAt 20210101 (some (instrumentSource, `contrary)) == none
 end CnLaw.AuthoritativeTerminologyChecks
