@@ -147,11 +147,8 @@ formalized_article article2
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun evidence statute basis => evidence statute basis) =>
-              { explanation := "引出三个管理分支共同适用的具体法律依据，不作授权结论。" }
+      | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        | ADP "依照" , { explanation := "引出三个管理分支共同适用的具体法律依据，不作授权结论。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
@@ -163,11 +160,8 @@ formalized_article article2
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
         , { description := "以法律规定为依据。" }
       | PUNCT "，" .punct
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
-        | ADP "通过" =>
-            model throughMeans : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun evidence channel form => evidence channel form) =>
-              { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
+      | ADP .adjunction condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
+        | ADP "通过" , { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
         | NOUN  -- AI 层级原文：名词短语｜各种途径和形式
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
@@ -246,9 +240,10 @@ formalized_article article2
             model managementContext :
               ((ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun statute channels =>
-                match CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax (Facts := Unit)
-                    [(`legalBasis, fun _ => publicManagement.accordingTo statute publicManagement.statute publicManagement.legalBasis),
-                     (`channels, fun _ => publicManagement.throughMeans channels publicManagement.channel meansScope.subject)] with
+                let readers : List (Lean.Name × (Unit → FactStatus)) :=
+                    [(`legalBasis, fun _ => statute publicManagement.statute publicManagement.legalBasis),
+                     (`channels, fun _ => channels publicManagement.channel meansScope.subject)]
+                match CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax readers with
                 | .ok rule => rule.evaluate ()
                 | .error _ => .undetermined) =>
             model managementInputsFor :
@@ -374,7 +369,7 @@ private def inheritedSyntaxMarkers (tree : ClauseTree CnLaw.LegalModel.ReviewTyp
 #guard inheritedSyntaxMarkers powerOrgans.syntax ==
   [("的", "人民行使国家权力的"), ("和", "全国人民代表大会和地方各级人民代表大会")]
 #guard inheritedSyntaxMarkers publicManagement.syntax ==
-  [("和", "途径和形式"), ("，", managementGroup), ("，", managementGroup)]
+  [("依照", "依照法律规定"), ("通过", "通过各种途径和形式"), ("和", "途径和形式"), ("，", managementGroup), ("，", managementGroup)]
 
 example : publicManagement.domains =
     [publicManagement.economyFacet, publicManagement.cultureFacet] := rfl
@@ -570,6 +565,13 @@ example (facts : ObjectId → ObjectId → FactStatus) :
     localEvidence managementRule.stateAffairs facts ∧
     localEvidence managementRule.economyCulture facts ∧
     localEvidence managementRule.socialAffairs facts := ⟨rfl, rfl, rfl⟩
+
+-- The two readers are independent, including their first arguments.
+example (statute channels : ObjectId → ObjectId → FactStatus) :
+    publicManagement.managementContext statute channels =
+      publicManagement.managementConditions
+        (statute publicManagement.statute publicManagement.legalBasis)
+        (channels publicManagement.channel publicManagement.channels) := rfl
 
 example (evidence : ObjectId → FactStatus) :
     publicManagement.managementContext (fun _ => evidence) (fun _ => evidence) =

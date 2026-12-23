@@ -774,6 +774,27 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
             model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
     | PUNCT "."
 
+-- Evidence keys are scoped to their subtrees, irrespective of the POS.
+formalized_article conditionRoles retained_from .enacted2020 where
+  | S keyedGroup source 152 "1"
+    | NOUN .any
+      | ADJ condition first
+        | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | NOUN condition second
+        | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+
+example : keyedGroup.model.Shape := ⟨keyedGroup.first, keyedGroup.second⟩
+
+/-- error: condition must name a unique operand within this scope -/
+#guard_msgs in
+#check
+  (| S
+    | NOUN .any
+      | ADJ condition second
+        | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => {}
+      | NOUN condition second
+        | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {})
+
 -- Relation arguments are part of the returned model. Its operator is not.
 formalized_article relationArguments retained_from .enacted2020 where
   | S governedPair source 150 "1"

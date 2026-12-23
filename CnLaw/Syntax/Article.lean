@@ -3454,6 +3454,7 @@ syntax (name := articleSourceParagraphWindows) atomic(
 -- Contextual keywords here leave ordinary Lean identifiers available.
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
+syntax &"condition " ident : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
 syntax articleModelIntro ident " := " term:max : articlePhraseExport
 syntax articleModelIntro ident : articlePhraseExport
@@ -4222,36 +4223,20 @@ private def clauseEndpoints (children : TSyntaxArray `articleIndentedLine) :
     Macro.throwErrorAt role "expected one focal sibling for the clause relation"
   return some (mkIdentFrom role (`Clause.Linking ++ role.getId), supporting, focal)
 
-/-- A typed group over direct modifiers with a single shared head takes
-one public fact key per modifier. Keep these keys in the lowering context,
-without injecting tokens into the author's syntax. -/
-private def modifierInputs (site : Syntax) (children : TSyntaxArray `articleIndentedLine) :
-    MacroM (Array (Option Name)) := do
-  let phrases := children.filter fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase
-  let modifier := fun (c : TSyntax `articleIndentedLine) =>
-    c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-      c.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
-  unless phrases.size >= 3 && (phrases.filter (fun c => !modifier c)).size == 1 do
-    Macro.throwErrorAt site "expected multiple condition modifiers and a single head"
-  -- Only the group's own typed evaluator can disambiguate a modifier.
-  -- A nested group's keys or a name literal in review text cannot select it.
-  let mut requested : Array Name := #[]
-  for part in site.topDown do
-    unless part.isOfKind ``Lean.Parser.Term.app && part[0].isIdent do continue
-    let [(`CnLaw.Syntax.ClauseTree.compileInputs, [])] ← Macro.resolveGlobalName part[0].getId | continue
-    let some args := part[1].getArgs.back? | continue
-    let `([$rows:term,*]) := (⟨args⟩ : TSyntax `term) | continue
-    for row in rows.getElems do
-      let `(($key:term, $_:term)) := row | continue
-      unless key.raw.isOfKind ``Lean.Parser.Term.quotedName do continue
-      if let some name := key.raw[0].isNameLit? then requested := requested.push name
-  children.mapM fun c => do
-    unless modifier c do return none
-    let keys := c.raw[7].getArgs.flatMap conditionRoots
-    let selected := requested.flatMap fun name => keys.filter (fun id => id.getId == name)
-    let #[key] := (if requested.isEmpty then keys else selected) |
-      Macro.throwErrorAt c "a condition phrase requires exactly one typed root field"
-    return some key.getId
+/-- Evidence belongs to the marked subtree. The evaluator may refer to its
+readers through a local name, a function or an imported declaration. -/
+private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Option Name) := do
+  unless line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return none
+  let keys := line.raw[4].getArgs.filterMap fun spec =>
+    match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+    | `(articlePhraseExport| condition $key:ident) => some key
+    | _ => none
+  if keys.isEmpty then return none
+  let #[key] := keys | Macro.throwErrorAt line "duplicate condition anchor"
+  let hits := (line.raw[7].getArgs.flatMap conditionRoots).filter (·.getId == key.getId)
+  unless hits.size == 1 do
+    Macro.throwErrorAt key "condition must name a unique operand within this scope"
+  return some key.getId
 
 private def namedOperation? (spec : TSyntax `articlePhraseExport) : Option (TSyntax `ident) :=
   match spec with
@@ -4431,7 +4416,8 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if named.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
     let mut review := review
     let mut groupingField := none
-    let mut scopes := children.map fun _ => (none : Option Name)
+    let anchor ← conditionAnchor? line
+    let inputs := if let some key := anchor then #[key] else inputs
     if let some note := review then
       if let some (fields, body) ← splitPhraseFields note then
         for field in fields do
@@ -4440,11 +4426,30 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         if let some body := body then
           if let `(fun $_:ident => $chain:term) := body then
             groupingField ← groupingModel? chain
-            if groupingField.isSome then scopes ← modifierInputs chain children
-    let selections ← if groupingField.isSome then pure (scopes.map Option.toArray)
-      else if !operation.isEmpty || !links.isEmpty || !named.isEmpty then
-        children.mapM (predicateInput head)
+    let modifier := fun (c : TSyntax `articleIndentedLine) =>
+      c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+        c.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
+    let anchors ← children.mapM conditionAnchor?
+    -- Preserve implicit, unambiguous modifier groups. Never read the evaluator.
+    let anchors ← if groupingField.isSome && !anchors.any Option.isSome then do
+        let phrases := children.filter (·.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase)
+        unless phrases.size >= 3 && (phrases.filter (fun c => !modifier c)).size == 1 do
+          Macro.throwErrorAt line "expected multiple condition modifiers and a single head"
+        children.mapM fun c => do
+          unless modifier c do return none
+          let #[id] := c.raw[7].getArgs.flatMap conditionRoots |
+            Macro.throwErrorAt c "a condition phrase requires exactly one typed root field"
+          return some id.getId
+      else pure anchors
+    let grouped := groupingField.isSome || !operation.isEmpty || !links.isEmpty || !named.isEmpty
+    if anchor.isSome && (grouped || anchors.any Option.isSome) then
+      Macro.throwErrorAt line "a condition operand cannot also be a condition group"
+    let explicit := anchors.any Option.isSome
+    let selections ← if explicit then pure (anchors.map Option.toArray)
+      else if grouped then children.mapM (predicateInput head)
       else pure (children.map fun _ => #[])
+    let scopes := children.mapIdx fun i c =>
+      if grouped && modifier c then anchors[i]! else none
     if let some (id : TSyntax `ident) := named[0]? then
       if groupingField.isSome then Macro.throwErrorAt id "duplicate condition reading"
       groupingField := some id
@@ -4547,6 +4552,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id [$parts:str,*] => $child)
       | `(articlePhraseExport| export_term $id:ident) =>
         child ← `(export_term $id => $child)
+      | `(articlePhraseExport| condition $_:ident) => pure ()
       | `(articlePhraseExport| collect $id:ident) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
