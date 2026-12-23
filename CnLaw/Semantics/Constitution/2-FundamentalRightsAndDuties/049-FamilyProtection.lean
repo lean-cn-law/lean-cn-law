@@ -115,7 +115,7 @@ formalized_article article49
             | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.careSteps }
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
-          model raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model raiseRule :=
             ((CompiledCondition.fact.prepend .all).withScope.toRule (familyCare.raiseDuty, familyCare.careSteps)) =>
           model raiseAt :=
             (fun (event parentId childId : ObjectId) (scope : FactStatus)
@@ -151,7 +151,7 @@ formalized_article article49
             | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
-          model supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model supportRule :=
             ((CompiledCondition.fact.prepend .all).withScope.toRule
               (familyCare.supportDuty, familyCare.supportSteps)) =>
           model supportAt :=
@@ -177,7 +177,7 @@ formalized_article article49
               model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
                 { explanation := "破坏行为的对象是婚姻自由。" }
       , { formalization := fun node =>
-          model disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model disruptRule :=
             (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
               (familyProhibitions.disruptBan, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom])) =>
           model disruptAt :=
@@ -202,7 +202,7 @@ formalized_article article49
           | CCONJ "和", { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
           | NOUN "儿童" => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
       , { formalization := fun node =>
-          model abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model abuseRule :=
             (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
               (familyProhibitions.abuseBan, familyProhibitions.abuse, familyProhibitions.victims)) =>
           model abuseAt :=

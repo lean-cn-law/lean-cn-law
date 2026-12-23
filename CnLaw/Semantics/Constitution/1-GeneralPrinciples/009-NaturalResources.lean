@@ -236,8 +236,7 @@ formalized_article article9
                   { explanation := "与合理性共同构成职责对象，个案行为仍须判断。" }
             , { description := "把合理利用作为职责对象；本句不授权具体利用。"
                 formalization := fun node =>
-                  model reasonableUse :
-                    (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
+                  model reasonableUse :=
                     (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule protectResources.guarantee) =>
                   model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }

@@ -185,8 +185,7 @@ formalized_article article5
               { explanation := "是否抵触是需要独立证据的关系，不从规范类型本身推导。" }
       , { description := "同一候选规范的类型、适用范围与抵触事实都须先核对。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+            model rule :=
               ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalSupremacy.modality) =>
             model conflictStatus :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -400,8 +399,7 @@ formalized_article article5
               model accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+            model rule :=
               ((CompiledCondition.fact.prepend .any).withScope.toRule accountability.modality) =>
             model accountabilityStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=

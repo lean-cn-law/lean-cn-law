@@ -78,9 +78,7 @@ formalized_article article43
               model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
         , { formalization := fun node =>
-              model developFacilities :
-                (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
-                  (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+              model developFacilities :=
                 ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
                   (supportRest.development, supportRest.beneficiary,
                     supportRest.facilities, supportRest.purposes)) =>
@@ -118,9 +116,7 @@ formalized_article article43
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
         , { formalization := fun node =>
-              model regulateTimeAndLeave :
-                (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
-                  (NKind × ObjectId × List ObjectId) FactStatus) :=
+              model regulateTimeAndLeave :=
                 ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
                   (supportRest.regulation, supportRest.employee,
                     supportRest.subjects.map Prod.snd)) =>

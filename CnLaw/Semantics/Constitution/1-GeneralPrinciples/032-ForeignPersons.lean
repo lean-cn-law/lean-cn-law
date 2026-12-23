@@ -130,8 +130,7 @@ formalized_article article32
                 { explanation := "原文所指为中华人民共和国的法律。" }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
-              model compliance :
-                (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+              model compliance :=
                 ((CompiledCondition.fact.prepend .all).withScope.toRule protectAndComply.mandatory) =>
               model complianceFor :
                 (ObjectId → (ObjectId → FactStatus) → FactStatus) :=

@@ -57,8 +57,7 @@ formalized_article article40
         | PART "的", { explanation := "法律所给的保护。", value := .term protectCommunication.law }
       | VERB "保护" => model rightModality : NKind := .right => { explanation := "确认两项受保护的权利。" }
       , { formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+            model protection :=
               (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule (protectCommunication.rightModality,
                   protectCommunication.rights.map Prod.snd)) =>
             model protectionFor :

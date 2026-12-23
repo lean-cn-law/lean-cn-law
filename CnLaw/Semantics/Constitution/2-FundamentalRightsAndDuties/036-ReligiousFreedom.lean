@@ -46,10 +46,9 @@ formalized_article article36
                 { explanation := "信仰是受保障的自由范围，不是公民资格。" }
           , { formalization := fun node => use_term votingAndCandidacy.religiousBeliefTerm => node }
         | NOUN "自由" =>
-            model beliefRule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List ObjectId) FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule [⟨"cn.constitution.art36.freedomToBelieve"⟩,
-                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩]) =>
+            model beliefRule :=
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule ([⟨"cn.constitution.art36.freedomToBelieve"⟩,
+                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] : List ObjectId)) =>
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
@@ -258,9 +257,7 @@ formalized_article article36
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
       , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。",
           formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              ((CompiledCondition.fact.prepend .all).withScope.toRule .duty) =>
+            model protection := ((CompiledCondition.fact.prepend .all).withScope.toRule NKind.duty) =>
             model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun actor inScope e =>

@@ -119,9 +119,7 @@ formalized_article article27
               { explanation := "反对官僚主义是导向，不直接产生处罚。" }
       , { description := "主体是国家机关；工作人员是培训考核的对象，不是本款统辖各项制度的主体。",
           formalization := fun node =>
-            model governance :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
+            model governance := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
@@ -261,9 +259,7 @@ formalized_article article27
                 { explanation := "努力限定服务方式，不预断结果。" }
       , { description := "五项动作共享两类主体；「经常」限定联系，「努力」限定服务，不当成已完成的事实。",
           formalization := fun node =>
-            model service :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              ((CompiledCondition.fact.prepend .any).withScope.toRule .duty) =>
+            model service := ((CompiledCondition.fact.prepend .any).withScope.toRule NKind.duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
@@ -352,8 +348,7 @@ formalized_article article27
               { explanation := "依法公开完成的宣誓事实，另于义务判断。" }
       , { description := "公开是履行要求，不是义务成立的条件；未证公开不等同于宣誓或任职无效。",
           formalization := fun node =>
-            model oath :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+            model oath :=
               ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalOath.dutyKind) =>
             model assessment :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →

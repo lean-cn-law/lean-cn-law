@@ -6109,12 +6109,47 @@ private def coordinatedResults (mapping : Name) (item : Syntax) :
       "the coordinated result is not read by its enclosing model")
   return (selected, checks)
 
+open Lean.Elab Lean.Elab.Term Lean.Meta in
+private def ruleBindings (item : Syntax) : TermElabM NameSet := do
+  let mapping := item[2].getId
+  let mut collections : NameSet := {}
+  for part in item.topDown do
+    if let `(articlePhraseExport| collect $id:ident $[: $_:term]?) :=
+        (⟨part⟩ : TSyntax `articlePhraseExport) then
+      collections := collections.insert (mapping ++ id.getId)
+  let mut rules : NameSet := {}
+  for part in item.topDown do
+    unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
+    let `(model $[$_:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $_:term) :=
+      (⟨part⟩ : TSyntax `term) | continue
+    let key := mapping ++ name.getId
+    -- Look only at the resulting type. Local declarations are scheduled
+    -- later; a provisional argument must never decide the result head.
+    let term := ty.getD value
+    -- All sentence-local references, including use_term aliases, have
+    -- the same namespace. Only collect fixes its outer type in advance.
+    let deps := (articleReads {} term.raw true).toList.filter (·.getPrefix == mapping)
+    let rec infer : List Name → TermElabM Bool
+      | [] => do
+        let t ← if ty.isSome then elabType term else inferType (← elabTerm term none)
+        let t ← withReducible (whnf (← instantiateMVars t))
+        return t.isAppOf `CnLaw.RulePair.Rule
+      | n :: ns => do
+        let domain ← if collections.contains n then do
+          let u ← mkFreshLevelMVar
+          let element ← mkFreshExprMVar (mkSort (.succ u))
+          pure (mkApp (mkConst ``List [u]) element)
+        else mkFreshTypeMVar
+        withLocalDeclD n domain fun _ => infer ns
+    let some true ← withoutModifyingState (observing? (withoutErrToSorry (infer deps))) | continue
+    rules := rules.insert key
+  return rules
+
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/
-private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do
+private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do
   let mapping := item[2].getId
   let exportedInputs := articleReads {} item
-  let mut rules : NameSet := {}
   let mut scopes : NameMap Syntax := {}
   let mut users : NameMap NameSet := {}
   let mut evaluators : Array (NamedModelWord × Bool × Nat × Syntax) := #[]
@@ -6129,17 +6164,13 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
       if let [(decl, [])] ← Macro.resolveGlobalName fn.getId then
         if decl == `CnLaw.Organization.FactStatus.and || decl == `CnLaw.Organization.FactStatus.or then
           operators := operators.insert (mapping ++ consumer.getId) op
-    let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term => $rest:term) :=
+    let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | continue
     let key := mapping ++ name.getId
+    if rules.contains key && (rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel) then
+      scopes := scopes.insert key rest.raw
+    let some ty := ty | continue
     let head := if ty.raw.isOfKind ``Lean.Parser.Term.paren then ty.raw[1] else ty.raw
-    if head.isOfKind ``Lean.Parser.Term.app && head[0].isIdent then
-      if let [(`CnLaw.RulePair.Rule, [])] ← Macro.resolveGlobalName head[0].getId then
-        rules := rules.insert key
-        -- A rule produced by a constituent owns its own result. An
-        -- enclosing evaluator must not replace that constituent's field.
-        if rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel then
-          scopes := scopes.insert key rest.raw
     unless head.isOfKind ``Lean.Parser.Term.arrow do continue
     let reads := articleReads {} value.raw true
     if reads.contains (mapping.str "syntax") then continue
@@ -6266,7 +6297,7 @@ private def dependencyClosure (deps : NameMap NameSet) (seeds : NameSet) : NameS
 /-- A rule composed from local models can coexist with independent
     sentence fields. Follow the inputs of selected results transitively:
     a helper used by a public query does not become a second result. -/
-private def sentenceRuleResults (item : Syntax) : MacroM (Syntax × NameMap NameSet) := do
+private def sentenceRuleResults (rules : NameSet) (item : Syntax) : MacroM (Syntax × NameMap NameSet) := do
   let mapping := item[2].getId
   let mut candidates : NameSet := {}
   let mut dependencies : NameMap NameSet := {}
@@ -6279,22 +6310,19 @@ private def sentenceRuleResults (item : Syntax) : MacroM (Syntax × NameMap Name
     let reads := articleReads {} value.raw true
     dependencies := dependencies.insert key reads
     if role.isNone then
-      let some t := ty | continue
-      let head := if t.raw.isOfKind ``Lean.Parser.Term.paren then t.raw[1] else t.raw
-      unless head.isOfKind ``Lean.Parser.Term.app && head[0].isIdent do continue
-      let [(`CnLaw.RulePair.Rule, [])] ← Macro.resolveGlobalName head[0].getId | continue
+      unless rules.contains key do continue
       candidates := candidates.insert key
     inputs := reads.foldl (fun acc id => acc.insert id) inputs
   if candidates.isEmpty then return (item, dependencies)
   let used := dependencyClosure dependencies inputs
   let result ← item.rewriteBottomUpM fun part => do
-    let `(model $name:ident : $ty:term := $value:term => $rest:term) :=
+    let `(model $name:ident $[: $ty:term]? := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | return part
     let key := mapping ++ name.getId
     unless candidates.contains key && !used.contains key do return part
     let some refs := dependencies.find? key | return part
     unless refs.toList.any dependencies.contains do return part
-    return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
+    return (← `(model root_field $name:ident $[: $ty:term]? := $value => $rest)).raw
   return (result, dependencies)
 
 /-- A declared field needs its phrase inputs before sentence construction.
@@ -6443,7 +6471,33 @@ private def appendDeclaredSentence (mapping authored family : Ident)
     windows base words projectable citedPhrases clauseCommands
   return (clauseCommands, fixed, view)
 
-macro_rules
+private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys originalReads : NameSet) :
+    MacroM (TSyntax `articleSentenceSpec × NameSet × NameMap NameSet × Array (TSyntax `command)) := do
+  let rules := ruleKeys.filter fun k => k.getPrefix == item.raw[2].getId
+  let (queried, evidenceChecks) ← inferEvidenceQueries rules item.raw
+  -- Validate the actual scheduled declaration, after all local inputs
+  -- have concrete types. Inference must not publish a non-rule.
+  let mut checks := evidenceChecks
+  for rule in rules.toList do
+    let id := mkIdent rule
+    checks := checks.push (← `(run_cmd do
+      let info ← Lean.getConstInfo ``$id
+      let type ← Lean.Elab.Command.liftTermElabM do Lean.Meta.withReducible (Lean.Meta.whnf info.type)
+      unless type.isAppOf $(quote `CnLaw.RulePair.Rule) do
+        throwError "the compiled node is not a rule"))
+  let selectors ← shapeSelectors item.raw[2].getId queried
+  let selected ← if selectors.isEmpty then pure queried else promoteResults selectors queried
+  let (results, deps) ← sentenceRuleResults rules selected
+  let mapping := item.raw[2].getId
+  let initial := if results == item.raw then originalReads else articleReads {} results
+  let requested := dependencyClosure deps initial
+  let (withDependencies, inputs) ← (results.rewriteBottomUpM
+    (inferPhraseFields mapping requested)).run {}
+  let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
+  return (authoredItem, inputs, deps, checks)
+
+private def expandFormalizedArticle (ruleKeys : NameSet) (stx : Syntax) : MacroM Syntax :=
+  match stx with
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
       $[source $rootSource:articleRootSource]? where $items:articleSentenceSpec*) => do
@@ -6508,16 +6562,8 @@ macro_rules
       -- Close over named dependencies without reclassifying their nodes
       -- as public fields. Resolve a chain once, including cyclic inputs,
       -- and leave cycle reporting to the existing declaration scheduler.
-      let (queried, evidenceChecks) ← inferEvidenceQueries item.raw
-      let selectors ← shapeSelectors item.raw[2].getId queried
-      let selected ← if selectors.isEmpty then pure queried else promoteResults selectors queried
-      let (results, deps) ← sentenceRuleResults selected
       let mapping := item.raw[2].getId
-      let initial := if results == item.raw then reads[idx]! else articleReads {} results
-      let requested := dependencyClosure deps initial
-      let (withDependencies, inputs) ← (results.rewriteBottomUpM
-        (inferPhraseFields mapping requested)).run {}
-      let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
+      let (authoredItem, inputs, deps, evidenceChecks) ← prepareSentence item ruleKeys reads[idx]!
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
             authoredItem.raw.isOfKind `CnLaw.Syntax.articleSourceAddressInForce) then
@@ -7000,5 +7046,16 @@ macro_rules
       return mkNullNode (compiled.push entry |>.push typedEntry |>.push checked)
     else
       return mkNullNode compiled
+  | _ => Macro.throwUnsupported
+
+open Lean.Elab Command in
+@[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
+  adaptExpander fun stx => do
+    let rules ← liftTermElabM do
+      let mut result : NameSet := {}
+      for item in stx.getArgs.back!.getArgs do
+        for key in (← ruleBindings item).toList do result := result.insert key
+      pure result
+    liftMacroM (expandFormalizedArticle rules stx)
 
 end CnLaw.Syntax

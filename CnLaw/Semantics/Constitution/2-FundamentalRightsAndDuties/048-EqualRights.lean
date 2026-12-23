@@ -142,7 +142,7 @@ formalized_article article48
                 model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
-            model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+            model protectionRule :=
               ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
                 (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
                   stateEqualityMeasures.objects)) =>
@@ -221,7 +221,7 @@ formalized_article article48
               model cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。" }
         , { formalization := fun node =>
-            model cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+            model cadreRule :=
               ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
                 (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
                   stateEqualityMeasures.actions)) =>

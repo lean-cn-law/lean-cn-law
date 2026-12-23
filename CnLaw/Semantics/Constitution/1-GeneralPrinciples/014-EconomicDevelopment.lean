@@ -526,9 +526,7 @@ formalized_article article14
                 { explanation := "一个制度，不是某种个案社会保障待遇。" }
       , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。",
           formalization := fun node =>
-            model duty :
-              (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.toRule .duty) =>
+            model duty := (CnLaw.Syntax.CompiledCondition.fact.toRule NKind.duty) =>
             model suitability := FactStatus.and =>
             model evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →

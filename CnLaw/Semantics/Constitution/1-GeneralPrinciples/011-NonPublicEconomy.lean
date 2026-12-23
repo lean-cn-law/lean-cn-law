@@ -542,8 +542,7 @@ formalized_article article11
                 model interest : ObjectId := ⟨"cn.constitution.art11.privateProtectedInterest"⟩ =>
                   { explanation := "保护利益并不由权利的证据代替。" }
         , { formalization := fun node =>
-              model protection :
-                (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+              model protection :=
                 ((CompiledCondition.fact.prepend .all).withScope.toRule
                   protectAndAdministerPrivate.protectionKind) =>
               model protectedObjects :

@@ -328,9 +328,7 @@ formalized_article article18
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
       , { formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule entitiesComply.kind) =>
+            model rule := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule entitiesComply.kind) =>
             model complianceDuty :
               (FactStatus → (ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun scope evidence => do

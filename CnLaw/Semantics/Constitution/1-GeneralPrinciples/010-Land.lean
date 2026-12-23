@@ -473,8 +473,7 @@ formalized_article article10
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
       , { formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
+            model rule :=
               ((CompiledCondition.fact.prepend .all).withScope.toRule transferLandUse.modality) =>
             model transferStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=

@@ -114,7 +114,7 @@ formalized_article article42
                   { explanation := "这里是从事劳动的工作条件。" }
       , { formalization := fun node =>
           model measureDuty : NKind := .duty =>
-          model unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model unconditionalMeasures :=
             ((CompiledCondition.fact.atNode employmentMeasures.stateActor).withScope.toRule
               (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))) =>
           model measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -338,8 +338,7 @@ formalized_article article42
             model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
               { explanation := "所提倡的活动。" }
       , { formalization := fun node =>
-            model competitionPolicy :
-              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
+            model competitionPolicy :=
               ((CompiledCondition.fact.atNode promoteAndReward.stateActor).withScope.toRule
                 (promoteAndReward.encourage, promoteAndReward.competition)) => node }
     | PUNCT "，"

@@ -1071,8 +1071,7 @@ formalized_article unaryEvidenceExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
-            { applies := id, blocked := fun _ => .negated, effect := unaryEvidence.act } =>
+          model rule := (let plan := CompiledCondition.fact; plan.toRule unaryEvidence.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => unaryEvidence.rule.activeStatus (facts unaryEvidence.manner)) =>
           model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -1092,14 +1091,38 @@ formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
-            { applies := id, blocked := fun _ => .negated, effect := ambiguousEvidence.act } =>
+          model rule := (CompiledCondition.fact.toRule ambiguousEvidence.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.manner)) =>
           model checkTwo : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.act)) => node }
 
 example : ambiguousEvidence.model.Shape := ⟨ambiguousEvidence.members, ambiguousEvidence.rule⟩
+
+-- An ordinary field with the same spelling does not make a rule.
+open CnLaw.Organization in
+structure Observation where
+  act : ObjectId
+  activeStatus : FactStatus → FactStatus
+
+open CnLaw.Organization in
+formalized_article sameSpellingExample retained_from .enacted2020 where
+  | S sameSpelling source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model rule := (Observation.mk sameSpelling.act id) =>
+          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => sameSpelling.rule.activeStatus (facts sameSpelling.manner)) =>
+          model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => sameSpelling.rule.activeStatus (facts sameSpelling.act sameSpelling.manner)) => node }
+
+example : sameSpelling.model.Shape := ⟨sameSpelling.members⟩
 
 -- The source name still occurs, but the receiver now blocks every case.
 /-- error: inferred evidence query does not evaluate its source rule -/
@@ -1115,8 +1138,7 @@ formalized_article differentReceiverExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
-            { applies := id, blocked := fun _ => .negated, effect := differentReceiver.act } =>
+          model rule := (CompiledCondition.fact.toRule differentReceiver.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts =>
               let other := { differentReceiver.rule with blocked := fun _ => .established }

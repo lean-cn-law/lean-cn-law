@@ -56,8 +56,7 @@ formalized_article article37
       , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
           formalization := fun node =>
             model inviolability : NKind := .right =>
-            model entitlement :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
+            model entitlement :=
               (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
                 (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom)) =>
             model protectedSphere :
