@@ -20,7 +20,7 @@
 
 第 102 条第一款用一个分句节点统领两组代表及其监督主体。`model supervisor` 读取本层的两组区域和相应主体，内核能把这个唯一查询纳入整句结果。第二款直接用 `localSupervision.supervisor`，无需再标 `root_field`。漏掉一组或有多个候选时，不能靠出现次序选取。
 
-同句内部按 `句名.节点名` 直接使用模型。修饰语先于中心词出现时也一样。例如第 004 条“经济和文化的发展”中，“的”的 `developmentFields` 引用后面的 `minorityDevelopment.development`。内核按依赖先定义中心词，原文顺序不变。依赖成环会报错，不要为调整定义顺序而标 `root_field`。第 005 条的 `legalUnity.dignity` 由 `maintenanceTargets` 使用，这种计算输入无需再作为独立字段返回。仅供句内计算的值去掉标记后，仍应核对查询读到的主体、对象和适用版次。
+同句内部按 `句名.节点名` 直接使用模型。修饰语先于中心词出现时也一样。例如第 004 条“经济和文化的发展”中，“的”的 `developmentFields` 引用后面的 `minorityDevelopment.development`。内核按依赖先定义中心词，原文顺序不变。词和短语也按同一规则处理。第 004 条“自己的语言文字”中，“的”引用后面的整个 `culturalFreedoms.languageScript`，不能换成另一个短语 `customaryPractice`。依赖成环会报错，不要为调整定义顺序而标 `root_field`。第 005 条的 `legalUnity.dignity` 由 `maintenanceTargets` 使用，这种计算输入无需再作为独立字段返回。仅供句内计算的值去掉标记后，仍应核对查询读到的主体、对象和适用版次。
 
 删除 `root_field` 前要同时核对具名节点和所选版次的整句返回字段。有 `collect` 时，集合本身已足够生成整句结构，遗漏其他结论仍可能编译通过。用同一份个案事实从整句结果读取结论，并核查历史缺席。
 

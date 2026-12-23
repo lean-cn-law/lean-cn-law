@@ -294,7 +294,7 @@ formalized_article article18
               (fun evidence =>
                 (evidence entitiesComply.domesticPresence, evidence entitiesComply.foreignEnterprise,
                  evidence entitiesComply.otherForeignEconomicOrg, evidence entitiesComply.jointVenture)) =>
-            model root_field detailedEntities :
+            model detailedEntities :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × FactStatus × FactStatus) :=

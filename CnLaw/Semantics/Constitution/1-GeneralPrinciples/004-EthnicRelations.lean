@@ -599,7 +599,7 @@ formalized_article article4
                       { explanation := "文字是同一自由的另一对象，不以同时存在对应口语为行使条件。" }
                 , { description := "「语言文字」是使用和发展的共同对象；这里不判断属于哪一个群体。"
                     formalization := fun node =>
-                      model root_field languageScript : ObjectId :=
+                      model languageScript : ObjectId :=
                         ⟨"cn.constitution.art4.languageScript"⟩ => node }
             | PART "的" =>
                 model languageContent : (PropertyAttribution ObjectId (List ObjectId)) :=
@@ -646,7 +646,7 @@ formalized_article article4
                       { explanation := "习惯也是共同对象的一类，不从其存在推定法律效力。" }
                 , { description := "「风俗习惯」是保持与改革的共同对象；这里不判定某一习惯的具体内容。"
                     formalization := fun node =>
-                      model root_field customaryPractice : ObjectId :=
+                      model customaryPractice : ObjectId :=
                         ⟨"cn.constitution.art4.customaryPractice"⟩ => node }
             | PART "的" =>
                 model customsContent : (PropertyAttribution ObjectId (List ObjectId)) :=

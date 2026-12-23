@@ -5216,7 +5216,8 @@ private partial def readsSentenceNode (word : NamedModelWord) (stx : Syntax) : B
 qualified references within this sentence. The constructor below still uses
 the original field order. -/
 private partial def scheduleModelNode (words : Array NamedModelWord) (node : NamedModelWord)
-    (active : NameSet) (done : NameSet) (order : Array NamedModelWord) :
+    (active : NameSet) (done : NameSet) (order : Array NamedModelWord)
+    (opened : NameMap NameSet := {}) :
     MacroM (NameSet × Array NamedModelWord) := do
   let key := node.name.getId
   if done.contains key then return (done, order)
@@ -5226,9 +5227,10 @@ private partial def scheduleModelNode (words : Array NamedModelWord) (node : Nam
   let mut scheduled := order
   for child in words do
     if !seen.contains child.name.getId &&
-        (readsSentenceNode child node.value.raw ||
+        ((opened.find? key).any (·.contains child.name.getId) ||
+         readsSentenceNode child node.value.raw ||
          readsSentenceNode child node.type.raw) then
-      let (next, earlier) ← scheduleModelNode words child (active.insert key) seen scheduled
+      let (next, earlier) ← scheduleModelNode words child (active.insert key) seen scheduled opened
       seen := next
       scheduled := earlier
   return (seen.insert key, scheduled.push node)
@@ -5236,14 +5238,68 @@ private partial def scheduleModelNode (words : Array NamedModelWord) (node : Nam
 /-- Declaration order follows actual references even for nodes that are
 not fields of the sentence. The source tree and constructor stay ordered. -/
 private def scheduleModelNodes (words requested : Array NamedModelWord)
-    (done : NameSet := {}) : MacroM (NameSet × Array NamedModelWord) := do
+    (done : NameSet := {}) (opened : NameMap NameSet := {}) : MacroM (NameSet × Array NamedModelWord) := do
   let mut bound := done
   let mut order := #[]
   for node in requested do
-    let (next, scheduled) ← scheduleModelNode words node {} bound order
+    let (next, scheduled) ← scheduleModelNode words node {} bound order opened
     bound := next
     order := scheduled
   return (bound, order)
+
+/-- Private words and phrases can depend on one another in either direction.
+Schedule the original declarations, including local opens, without changing
+the syntax tree, exports or the set of public sentence fields. -/
+private def schedulePrivateModels (mapping : Name) (words : Array NamedModelWord)
+    (bound : NameSet) (scope : Option (TSyntax `term))
+    (phrases : Array (TSyntax `command)) :
+    MacroM (Array NamedModelWord × Array (TSyntax `command)) := do
+  let mut nodes := words
+  let mut opened : NameMap NameSet := {}
+  let mut payloads : NameMap (TSyntax `command) := {}
+  let mut keys := #[]
+  for cmd in phrases do
+    let (decl, locals) := match cmd with
+      | `(open $_:ident ($ids:ident*) in $inner:command) =>
+        (inner, ids.foldl (fun (s : NameSet) id => s.insert id.getId) {})
+      | _ => (cmd, {})
+    let `(@[formalized_node_payload, legal_auxiliary $_:str]
+        def $id:ident $[: $ty:term]? := $value:term) := decl | do
+      keys := keys.push none
+      continue
+    let name := mkIdentFrom id (id.getId.replacePrefix mapping .anonymous)
+    let k := name.getId
+    if payloads.contains k || words.any (fun w => w.name.getId == k) then
+      Macro.throwErrorAt id "a typed node must have a unique name in this syntax tree"
+    nodes := nodes.push ⟨name, id, ← nodeValueType ty value, value, none, none, none, none, none⟩
+    keys := keys.push (some k)
+    payloads := payloads.insert k cmd
+    opened := opened.insert k locals
+  let mut output := #[]
+  let (done, early) ← scheduleModelNodes nodes words bound opened
+  for word in early do
+    if let some cmd := payloads.find? word.name.getId then
+      output := output.push cmd
+    else
+      let (id, ty, value) := (word.bound, word.type, word.value)
+      output := output.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]
+        def $id : $ty := $value))
+      if let some editions := scope then
+        if let some exported := word.exportedTerm then
+          output := output.push (← exportedWordDeclaration words mapping word exported editions)
+  let mut seen := done
+  for cmd in phrases, key in keys do
+    let some k := key | do
+      output := output.push cmd
+      continue
+    if seen.contains k then continue
+    let some node := nodes.find? (fun n => n.name.getId == k) | unreachable!
+    let (next, order) ← scheduleModelNodes nodes #[node] seen opened
+    seen := next
+    for n in order do
+      let some declaration := payloads.find? n.name.getId | unreachable!
+      output := output.push declaration
+  return (early.filter (fun w => !payloads.contains w.name.getId), output)
 
 private def finalWords (words : Array NamedModelWord) : Array NamedModelWord :=
   words.filter fun node => !words.any fun consumer =>
@@ -6156,18 +6212,11 @@ macro_rules
       let (base, model, shape, boundWords, withModel) ←
         compileSentenceModel mapping ⟨reading.raw⟩ words termScope sentenceInputs commands
       commands := withModel
-      let (_, remaining) ← scheduleModelNodes words words boundWords
-      for word in remaining do
-        deferredNodes := deferredNodes.push word
-        let (bound, nodeType, nodeValue) := (word.bound, word.type, word.value)
-        clauseCommands := clauseCommands.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]
-          def $bound : $nodeType := $nodeValue))
-        if let some scope := termScope then
-          if let some exported := word.exportedTerm then
-            clauseCommands := clauseCommands.push (← exportedWordDeclaration words mapping.getId word exported scope)
       let (authoredTreeWithProofs, reports) ← collectAuthoredCompetitions mapping.getId authoredTree.raw
       competitionCommands := competitionCommands ++ reports
       let (loweredTree, phraseCommands) ← bindModelPhrases mapping.getId words authoredTreeWithProofs termScope
+      let (remaining, phraseCommands) ← schedulePrivateModels mapping.getId words boundWords termScope phraseCommands
+      deferredNodes := deferredNodes ++ remaining
       authoredTree := ⟨loweredTree⟩
       let (lowered, termCommands) ← bindTermExports mapping.getId authoredTree.raw
       authoredTree := ⟨lowered⟩

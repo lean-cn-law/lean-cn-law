@@ -245,7 +245,7 @@ formalized_article article11
               model nonPublicHead : ObjectId := ⟨"cn.constitution.art11.nonPublicEconomy"⟩ =>
                 { explanation := "整个主语归在非公有制经济下。" }
           , { formalization := fun node =>
-                model root_field nonPublicEconomy := marketComponent.nonPublicHead => node }
+                model nonPublicEconomy := marketComponent.nonPublicHead => node }
     | PUNCT "，"
     | AUX "是" =>
         model root_field component :
@@ -268,7 +268,7 @@ formalized_article article11
                 { explanation := "这是组成关系指向的经济体制，不是组成部分。" }
           , { formalization := fun node =>
                 use_term marketComponent.marketEconomyTerm =>
-                  model root_field marketEconomy := marketComponent.marketEconomyHead => node }
+                  model marketEconomy := marketComponent.marketEconomyHead => node }
         | PART "的" =>
             model partOf :
               (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=

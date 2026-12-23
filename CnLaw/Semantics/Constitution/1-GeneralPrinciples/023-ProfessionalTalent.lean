@@ -78,7 +78,7 @@ formalized_article article23
               model intellectualBody : ObjectId := ⟨"cn.constitution.art23.intellectualBody"⟩ =>
                 { explanation := "扩大的是知识分子的整体队伍，而非提升某个个人的资格。" }
         , { formalization := fun node =>
-              model root_field expansionRole :=
+              model expansionRole :=
                 (developTalent.expand, developTalent.intellectualBody, developTalent.intellectuals) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜创造条件，充分发挥他们在社会主义现代化建设中的作用
@@ -119,9 +119,9 @@ formalized_article article23
               | PART "的", { explanation := "限定所发挥的是谁的作用。", value := .term developTalent.referent }
               , { description := "「他们」默认承接知识分子的队伍；宽读同时涵盖前项专业人才。"
                   formalization := fun node =>
-                    model root_field closestReferents : (List ObjectId) :=
+                    model closestReferents : (List ObjectId) :=
                       [developTalent.referent] =>
-                    model root_field broadReferents :
+                    model broadReferents :
                       (SyntaxModelAlternative developTalent.closestReferents
                         (fun (actors : List ObjectId) (_ : Unit) => actors)) :=
                       { key := `professionalsAndIntellectuals

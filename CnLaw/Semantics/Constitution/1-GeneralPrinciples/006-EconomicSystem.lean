@@ -79,7 +79,7 @@ formalized_article article6
               { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
         , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。"
             formalization := fun node =>
-              model root_field publicOwnership := publicOwnershipFoundation.publicOwnershipHead => node }
+              model publicOwnership := publicOwnershipFoundation.publicOwnershipHead => node }
       , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
           formalization := fun node =>
             model nationalBasis : ((ObjectId × ObjectId) × (ObjectId × ObjectId) × (ObjectId × ObjectId)) :=
@@ -325,7 +325,7 @@ formalized_article article6
                         { explanation := "术语所指仍是此前按劳分配原则。" }
                   , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
                       formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm =>
-                        model root_field workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
+                        model workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
                 | AUX "为" =>
                     model distributionAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                       { explanation := "按劳分配在分配制度中居主体地位。" }

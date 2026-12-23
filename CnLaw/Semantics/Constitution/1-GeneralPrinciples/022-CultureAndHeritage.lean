@@ -155,10 +155,10 @@ formalized_article article22
                     some (developCulture.goals.foldl (fun status (recipient, service) =>
                       developCulture.serviceGoals status (evidence target service recipient)) FactStatus.established)
                     else none)) =>
-            model root_field assessGoals :
+            model assessGoals :
               (Bool → (ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=
               (fun coversAll evidence => developCulture.goalsOn coversAll (fun obj goal _ => evidence obj goal)) =>
-            model root_field narrowerGoals :
+            model narrowerGoals :
               (SyntaxModelAlternative true
                 (fun (all : Bool) (_ : Unit) =>
                   developCulture.assessGoals all (fun _ _ => .undetermined))) :=

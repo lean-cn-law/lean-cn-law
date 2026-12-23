@@ -96,7 +96,7 @@ formalized_article article9
               model allOwnedMode := publicOwnershipFoundation.ownershipByAll =>
                 { explanation := "沿用第六条所有制概念，句中用来说明国家所有。" }
           , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm =>
-                model root_field ownershipByAll := resourceOwnership.allOwnedMode => node }
+                model ownershipByAll := resourceOwnership.allOwnedMode => node }
         , { description := "「全民所有」同位说明本句中的国家所有，不增加并列所有人。"
             formalization := fun node =>
               model classification : NKind := .definition =>

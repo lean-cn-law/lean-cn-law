@@ -121,7 +121,7 @@ formalized_article article24
               (fun context conduct => buildCivicCulture.actions.flatMap fun action =>
                 buildCivicCulture.instruments.map fun object =>
                   (action, object, (context buildCivicCulture.urbanRuralCommunities).and (conduct action object))) =>
-            model root_field communityForContext :
+            model communityForContext :
               ((ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
               (fun belongs conduct =>

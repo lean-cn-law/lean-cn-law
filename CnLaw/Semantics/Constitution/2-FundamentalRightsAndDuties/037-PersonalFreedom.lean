@@ -141,7 +141,7 @@ formalized_article article37
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
         , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
             formalization := fun node =>
-              model root_field arrestModality : NKind := .prohibition =>
+              model arrestModality : NKind := .prohibition =>
               model arrestInputs :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) →

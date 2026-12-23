@@ -257,10 +257,10 @@ formalized_article article14
               (developProductivity.jointAims developProductivity.productivity developProductivity.economicBenefit) =>
             model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
               ⟨developProductivity.continuously, aims⟩ =>
-            model root_field purposeAndMain : (List ObjectId × Option ObjectId) :=
+            model purposeAndMain : (List ObjectId × Option ObjectId) :=
               (developProductivity.forPurpose developProductivity.aims
                 (some developProductivity.productiveForces)) =>
-            model root_field sharedPurpose :
+            model sharedPurpose :
               (SyntaxModelAlternative developProductivity.purposeAndMain
                 (fun (reading : List ObjectId × Option ObjectId) (_ : Unit) => reading)) :=
               { key := `sharedProductivityPurpose

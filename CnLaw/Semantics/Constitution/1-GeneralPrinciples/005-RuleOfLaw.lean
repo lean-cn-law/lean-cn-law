@@ -399,7 +399,7 @@ formalized_article article5
               { explanation := "追究是规范所要求的动作，责任性质、程序和执行主体须另核。" }
         , { description := "确立追究要求；本句不指定何种责任、处罚、程序或执行机关。"
             formalization := fun node =>
-              model root_field accountabilityAction := accountability.pursuit => node }
+              model accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
             model root_field rule :

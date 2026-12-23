@@ -1015,6 +1015,38 @@ formalized_article internalCycle retained_from .enacted2020 where
     | VERB "acts" =>
         model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
 
+-- The modifier reads a phrase, the phrase reads its own child. Neither is
+-- a public result. The ordered output still reflects the original leaves.
+formalized_article privatePhraseOrder retained_from .enacted2020 where
+  | S forwardPhrase source 130 "3"
+    | PART "modifier" =>
+        model modifier := forwardPhrase.groupValue => { explanation := "Refers to the whole phrase." }
+    | NOUN
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      , { formalization := fun node =>
+          model groupValue := forwardPhrase.head => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+example : forwardPhrase.model.Shape := ⟨forwardPhrase.action⟩
+example : forwardPhrase.modifier = forwardPhrase.head := rfl
+#guard (ClauseTree.components forwardPhrase.syntax).map (·.text) == ["modifier", "head", "acts"]
+
+/-- error: cyclic dependency between typed sentence nodes -/
+#guard_msgs in
+formalized_article privatePhraseCycle retained_from .enacted2020 where
+  | S backwardPhrase source 130 "4"
+    | PART "modifier" =>
+        model modifier := backwardPhrase.groupValue => { explanation := "Refers to the whole phrase." }
+    | NOUN
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      , { formalization := fun node =>
+          model groupValue := backwardPhrase.modifier => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
 -- Equal object identifiers and identical source words do not establish a shared
 -- registration. Only direct aliases of the source-bound owner inherit it.
 formalized_article registeredObjects retained_from .enacted2020 where

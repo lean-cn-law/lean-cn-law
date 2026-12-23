@@ -116,7 +116,7 @@ formalized_article article10
                     { explanation := "该国家所有须在本例外明确有法律规定。" }
               , { description := "依法国家所有是例外，不从土地名称直接认定权属。"
                   formalization := fun node =>
-                    model root_field stateOwnershipException := collectiveLand.stateOwnershipHead =>
+                    model stateOwnershipException := collectiveLand.stateOwnershipHead =>
                     model stateExceptionCharacter :
                       (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                       ⟨collectiveLand.exceptionOwner, (collectiveLand.exceptionOwnership,
@@ -140,7 +140,7 @@ formalized_article article10
                 { explanation := "权利类型为所有权，不同于使用权。" }
           , { description := "集体是所有者类别，不据此认定一个具体集体。"
               formalization := fun node =>
-                model root_field collectiveOwner := collectiveLand.collectiveOwnerHead =>
+                model collectiveOwner := collectiveLand.collectiveOwnerHead =>
                 model ruralHoldingCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨collectiveLand.ruralCollectiveHolder, (collectiveLand.ruralCollectiveRelation,
@@ -204,7 +204,7 @@ formalized_article article10
                 { explanation := "沿用集体土地所有权，不把使用、承包视作所有。" }
           , { description := "沿用前一分句的所有者类别，不搬来前一分句的除外条件。"
               formalization := fun node =>
-                model root_field listedOwner := collectiveLand.reservedOwnershipMode =>
+                model listedOwner := collectiveLand.reservedOwnershipMode =>
                 model listedHoldingCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨collectiveLand.reservedCollectiveHolder, (collectiveLand.reservedCollectiveRelation, listedOwner)⟩ =>
