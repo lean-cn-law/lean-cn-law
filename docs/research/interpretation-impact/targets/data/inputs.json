@@ -1,0 +1,68 @@
+{
+  "source_sha256": {
+    "cases.json": "d6aa1ca5f2aef9f41057483cbde906674300d61a839381564b3b8fb795b1c324",
+    "replay.csv": "4e02f2da9d05222bad781a349a4e19bfa7372db2eeb09b22be73ea1a4b9a6844",
+    "Objects.lean": "234ad7e6e3f07842a935f7957fbf4a4aced871ac1d77e6fec3b8c66914d83779",
+    "Applications.lean": "c9fa252b12db5290f983fd0f3e37eaa951c17ee44abb9f6c0e743677b318433a",
+    "CASES.md": "5892e8d87f3d45130efa51cfa3ad8745bec92913facf1b4bbb5f7d714ceaf1b3",
+    "SHA256SUMS": "0aca4f2e5118990dc7d17751782b8dfe5f28fe2f3a39abfb351489da2f9032a0"
+  },
+  "records": {
+    "P1": {
+      "facts": "一审据70条第1、2项撤销行政裁决，责令重作",
+      "reported": "二审撤销一审判决并驳回原诉",
+      "observation": "1/0",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-3652.html",
+      "limits": "仅核对象和判决方向，不核专利技术"
+    },
+    "P2": {
+      "facts": "一审据70条第1、2项撤销第561421号决定，判令重作",
+      "reported": "二审撤销一审判决并驳回原诉",
+      "observation": "1/0",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-5068.html",
+      "limits": "权利要求技术判断外置"
+    },
+    "P3": {
+      "facts": "一审据70条第2项撤销第56930号决定，判令重作",
+      "reported": "二审驳回上诉维持原判",
+      "observation": "0/1",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-5829.html",
+      "limits": "不由维持推定全部原审理由一致"
+    },
+    "P4": {
+      "facts": "最高法确认程序合法，所诉程序抗辩未获支持",
+      "reported": "二审驳回上诉维持原判",
+      "observation": "1/1",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-3425.html",
+      "limits": "69条判决不由只处理撤销等路径的函数产生"
+    },
+    "C1": {
+      "facts": "12年、7年",
+      "reported": "决定执行15年",
+      "observation": "144/228/1",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/448751.html",
+      "limits": "未核终局，忽略附加刑"
+    },
+    "C2": {
+      "facts": "10年6个月、12年",
+      "reported": "决定执行14年",
+      "observation": "144/240/1",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/46402.html",
+      "limits": "只复算给定月数区间，未核旧法及终局"
+    },
+    "C3": {
+      "facts": "14年、5年",
+      "reported": "决定执行16年",
+      "observation": "168/228/1",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/118951.html",
+      "limits": "报道提到服判，不推定已生效"
+    },
+    "C4": {
+      "facts": "列7罪，所引材料没有分列各罪刑期",
+      "reported": "该案维持25年",
+      "observation": "60/240/0/60/300/1",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/209951.html",
+      "limits": "严禁与旧案再审合并。缺逐罪数据，不倒填合计"
+    }
+  }
+}

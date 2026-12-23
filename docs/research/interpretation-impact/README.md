@@ -1,5 +1,9 @@
 # 从最小区分见证到法律后果追踪与安全复用
 
+[判断目标的遗漏与复用边界](targets/README.md) · [跨模型复验](targets/replay.py) · [新样本逐项对照](targets/data/cases.tsv)
+
+新增研究从基建所需的判断出发，用不同部门法的模型检验共同遗漏、联合见证与最少补查。下列政府采购研究保留为综合样本。
+
 [统一研究入口](synthesis/README.md) · [政府采购七阶段对照](synthesis/cases.md) · [通用数学内核](synthesis/proofs.md) · [联合审计与复验](synthesis/audit.md)
 
 同一案件的处置相同，触发条件、依据或签认可否沿用？从[江门市人民医院采购投诉的三张名单](synthesis/cases.md)开始，逐步核对共同见证、关联来源和变更后的最少检查。研究沿用[第 1–36 轮](rounds/README.md)与[第 37–63 轮](evidence/README.md)的原证明，单列适用前提和反例。下方保留各版模型与早期回放入口。

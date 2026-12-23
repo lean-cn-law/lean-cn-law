@@ -1,0 +1,10 @@
+id	stage	question	request	court	unit	status	source
+2a16b8ae8d	诉讼	退还价款	147560	147560	分	明确处理	https://www.court.gov.cn/zixun/xiangqing/393481.html
+2a16b8ae8d	诉讼	增加赔偿金额	价款十倍	1475600	分	明确处理	https://www.court.gov.cn/zixun/xiangqing/393481.html
+ad02e61f65	诉讼	退还价款	25100	25100	分	明确处理	https://www.court.gov.cn/zixun/xiangqing/14729.html
+ad02e61f65	诉讼	增加赔偿金额	251000	251000	分	明确处理	https://www.court.gov.cn/zixun/xiangqing/14729.html
+ad02e61f65	诉讼	交通费	300000	50000	分	明确处理	https://www.court.gov.cn/zixun/xiangqing/14729.html
+ad02e61f65	诉讼	精神抚慰金	300000	未单列	分	处理未知	https://www.court.gov.cn/zixun/xiangqing/14729.html
+9260da839c	仲裁金额另列	劳动者是否给付违约金	用人单位请求，仲裁主张5000000分	法院驳回，未单列诉请数额	处理方向	明确处理	https://www.court.gov.cn/zixun/xiangqing/431252.html
+e6bd16e33a	诉讼	劳动者是否给付违约金	请求无需给付	判令给付，酌定，数额未载	处理方向	明确处理	https://www.court.gov.cn/zixun/xiangqing/431252.html
+e6bd16e33a	诉讼	劳动者是否返还补偿	请求无需返还	判令返还，具体数额未载	处理方向	明确处理	https://www.court.gov.cn/zixun/xiangqing/431252.html
