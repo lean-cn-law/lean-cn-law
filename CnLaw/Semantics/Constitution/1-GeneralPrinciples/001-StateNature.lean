@@ -624,7 +624,7 @@ formalized_article article1
                          article1.retainedWindow.inForceAt facts.clock facts.instant ∧
                          facts.event = (fundamentalSystem.owner,
                            prohibitUndermine.action.id,
-                           fundamentalSystem.model.expected.classification))) =>
+                           fundamentalSystem.classification))) =>
                   model subjectDisjunction := CnLaw.Interpretation.NodeObservation.orKnown => node }
         | VERB  -- AI 层级原文：动词短语｜破坏社会主义制度
           | VERB "破坏" export_term damageTerm =>

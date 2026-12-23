@@ -2976,11 +2976,16 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
     -- A local projection needs a typed field. Only another sentence needs
     -- the additional source anchor and edition-checked reference.
     let (readHere, readElsewhere) := projections ((mapping.str "model").str "expected" ++ name.getId)
-    let role ← if role.isNone && (readHere || readElsewhere) then do
+    let (_, cited) := projections bound.getId
+    -- A node reference needs an occurrence, not necessarily a constructor
+    -- field. Preserve typed aggregate consumers of the sentence's own Shape.
+    let (aggregate, _) := projections ((mapping.str "model").str "Shape")
+    let role ← if role.isNone && (readHere || readElsewhere || (cited && aggregate)) then do
       pure (some (← `(articleNodeRole| root_field)))
     else pure role
-    let field := if readElsewhere then
-      some (mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId))
+    let field := if readElsewhere || cited then
+      if role.isSome then some (mkIdentFrom name ((mapping.str "model").str "Shape" ++ name.getId))
+      else some bound
     else none
     -- AI: The node header already carries the original text and native lexical
     -- category. A typed value can supply just its review fields.
@@ -4504,27 +4509,28 @@ private partial def relationAnchors (subjects : Array Name) (s : Syntax) : Macro
 /-- A selected word inherits its immediate phrase, never an adjacent
 phrase's role. The checked source projection independently verifies the
 actual parent in each printing, including optional conjuncts. -/
-private partial def selectedAnchors (role : TSyntax `term) (s : Syntax) : MacroM Syntax := do
+private partial def selectedAnchors (wanted : Option (Name → Bool)) (role : TSyntax `term) (s : Syntax) : MacroM Syntax := do
   let s ← normalizeLexicalLine s
   if let some model := wordModel? s then
-    if let `(model $id:ident : $ty:term := $v:term => $body:term) := model then
+    if let `(model $[$decl:articleNodeRole]? $id:ident : $ty:term := $v:term => $body:term) := model then
+      if !(wanted.map (· id.getId)).getD decl.isNone then return s
       let key := quote id.getId
-      return (markWordModel (← `(model $id:ident : $ty:term := $v:term at_slot (⟨$key, $role⟩ : Anchor) => $body))).raw
+      return (markWordModel (← `(model $[$decl:articleNodeRole]? $id:ident : $ty:term := $v:term at_slot (⟨$key, $role⟩ : Anchor) => $body))).raw
   match s with
-  | .node info k args => return .node info k (← args.mapM (selectedAnchors role))
+  | .node info k args => return .node info k (← args.mapM (selectedAnchors wanted role))
   | _ => return s
 
-private partial def anchorSelectedLine (parent : TSyntax `term)
+private partial def anchorSelectedLine (wanted : Option (Name → Bool)) (parent : TSyntax `term)
     (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `articleIndentedLine) := do
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) := line |
-    return ⟨← selectedAnchors parent line.raw⟩
+    return ⟨← selectedAnchors wanted parent line.raw⟩
   let role ← if tag.getId == `S then `(PhraseKind.sentence)
     else if children.any (fun c => directConjunct c && !containsVersionedNode c.raw) then `(PhraseKind.coordination)
     else if marks.any (·.getId == `adjunction) then `(PhraseKind.modifier)
     else if [`NOUN, `PROPN].contains tag.getId then `(PhraseKind.nominal)
     else if [`VERB, `AUX, `ADJ].contains tag.getId then `(PhraseKind.predicate)
     else pure parent
-  let nested ← children.mapM (anchorSelectedLine role)
+  let nested ← children.mapM (anchorSelectedLine wanted role)
   `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $nested:articleIndentedLine* $[, $review:term]?)
 
 private def numberedChild (child : TSyntax `articleIndentedLine) :=
@@ -5225,7 +5231,7 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   let mut fields : Array Syntax := #[]
   let mut values : Array (TSyntax `term) := #[]
   let mut order := #[]
-  for root in roots do
+  for root in roots ++ words.filter (fun w => w.field.isSome && w.role.isNone) do
     let (seen, scheduled) ← scheduleModelNode words root {} boundWords order
     boundWords := seen
     order := scheduled
@@ -5270,10 +5276,11 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
 /-- Collect explicit sentence field reads before expanding any sentence.
     Keep the full target name even when a later projection selects a subfield. -/
 private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := false)
-    (locals : NameSet := {}) : NameSet := Id.run do
+    (locals : NameSet := {}) (direct := false) : NameSet := Id.run do
   if stx.isIdent then
     let mut id := stx.getId
     if locals.contains id.getRoot then return seen
+    if direct && id == (id.getRoot.str "model").str "Shape" then return seen.insert id
     while !id.isAnonymous do
       if let .str (.str (.str _ "model") "expected") _ := id then
         return seen.insert id
@@ -5283,14 +5290,14 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
     return seen
   if let some (id, body) := localScope? stx then
     return stx.getArgs.foldl (fun acc arg =>
-      articleReads acc arg inValue (if arg == body then locals.insert id else locals)) seen
+      articleReads acc arg inValue (if arg == body then locals.insert id else locals) direct) seen
   -- Only a declared sentence field RHS can request a phrase result. Display metadata
   -- and sibling text must not change the sentence's public shape.
   if stx.isOfKind `CnLaw.Syntax.articleNodeModel then
     if let `(model $[$role:articleNodeRole]? $_:ident $[: $_:term]? := $value:term
           $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
-      return stx.getArgs.foldl (fun acc arg => articleReads acc arg (role.isSome && arg == value.raw) locals) seen
-  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals) seen
+      return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct) seen
+  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct) seen
 
 /-- A declared field needs its phrase inputs before sentence construction.
 Reads from downstream queries must not promote private computations
@@ -5314,11 +5321,31 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
   if body == chain.raw then return stx
   return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
 
+private def appendNodeCitations (mapping authored history : TSyntax `ident)
+    (base : TSyntax `term) (words : Array NamedModelWord)
+    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let mut clauseCommands := initial
+  for input in words do
+    let (some anchor, some field) := (input.anchor, input.field) | continue
+    let word := input.name
+    let reference := mkIdentFrom word (mapping.getId.str (word.getId.getString! ++ "Ref"))
+    let node := mkIdentFrom word (mapping.getId ++ word.getId)
+    let project ← if field.getId == node.getId || temporalRoot input then
+      `(CnLaw.LegalModel.ClauseField.mk ``$node (fun _ => $node))
+    else `(clause_field $field)
+    clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: typed citation generated by the target word"]
+      def $reference :=
+        let projection := $project
+        have : projection.select ($base).expected = $node := rfl
+        ClauseTree.bindField $authored $anchor projection $base (($history).rules)))
+  return clauseCommands
+
 macro_rules
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
       $[source $rootSource:articleRootSource]? where $items:articleSentenceSpec*) => do
     let reads := items.map fun item => articleReads {} item.raw
+    let citations := items.map fun item => articleReads {} item.raw (direct := true)
     let mut commands : Array (TSyntax `command) := #[]
     -- AI: Without explicit compatibility inputs, resolve the single declaration
     -- from the authored namespace, not by searching or guessing an instrument.
@@ -5367,8 +5394,13 @@ macro_rules
     let mut insertions : Array (TSyntax `term) := #[]
     let mut collectedSources : Array CollectedSource := #[]
     for item in items, idx in [:items.size] do
+      let otherCitations := citations.eraseIdxIfInBounds idx
+      let hereCitations := citations[idx]!
       let others := reads.eraseIdxIfInBounds idx
-      let projections := fun key => (reads[idx]!.contains key, others.any (·.contains key))
+      let projections := fun key =>
+        if let .str (.str (.str _ "model") "expected") _ := key then
+          (reads[idx]!.contains key, others.any (·.contains key))
+        else (false, false)
       -- Each successful pass promotes at least one previously local
       -- dependency. Stop at the first unchanged tree, including cycles.
       let mut withDependencies := item.raw
@@ -5505,7 +5537,7 @@ macro_rules
                 | none => pure child
               let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope
               selected := bindings
-              prepared := prepared.push (← anchorSelectedLine (← `(PhraseKind.sentence)) child)
+              prepared := prepared.push (← anchorSelectedLine none (← `(PhraseKind.sentence)) child)
             for child in children do
               collectedSources := collectedSources.push ⟨mapping.getId, editionScope, child⟩
           else if let some first := children[0]? then
@@ -5661,6 +5693,10 @@ macro_rules
               retainedEditionsTerm family windows first last
             | none => pure (⟨declared.raw⟩ : TSyntax `term)
           let children ← resolveTermWords children (← `(Terminology.editionRefs $family $editions))
+          let children ← if otherCitations.any (fun names => names.toList.any (fun n => n.getRoot == mapping.getId)) then do
+            let wanted := fun id => otherCitations.any (·.contains (mapping.getId ++ id))
+            children.mapM (anchorSelectedLine (some wanted) (← `(PhraseKind.sentence)))
+          else pure children
           let native ← children.mapIdxM (fun index child =>
             lowerIndentedLine child mapping.getId (path := .num `inheritedRelation index))
           let (number, path, declared) ← if inheritedFixed then do
@@ -5705,7 +5741,12 @@ macro_rules
       let tree ← lowerNestedIndentedTerms tree.raw
       let reuseScope ← `(Terminology.editionRefs $family $editions)
       let termScope := if containsVersionedNode tree then none else some reuseScope
-      let lower := fun t => lowerNamedModelWords projections mapping.getId t #[] none (some reuseScope)
+      -- A fixed tree owns the same lexical occurrences at every location.
+      -- Edition-selected trees keep their selected evaluators and anchors.
+      let fixedReads := fun key =>
+        if declaredAddress.isSome || termScope.isNone then projections key
+        else (hereCitations.contains key, otherCitations.any (·.contains key))
+      let lower := fun t => lowerNamedModelWords fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower tree
       let (loweredWords, words, sentenceInputs) ← match ← inferPhraseResult mapping.getId directChildren tree words with
         | some (promoted, privateInputs) => do
@@ -5825,16 +5866,7 @@ macro_rules
       clauseCommands := clauseCommands.push (← `(reviewed_clause $mapping : $component of $base at .retained
         $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
         ClauseTree.review $authored (fun binding _ => binding) $base))
-      for input in words do
-        let (some anchor, some field) := (input.anchor, input.field) | continue
-        let word := input.name
-        let reference := mkIdentFrom word (mapping.getId.str (word.getId.getString! ++ "Ref"))
-        let node := mkIdentFrom word (mapping.getId ++ word.getId)
-        clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: typed citation generated by the target word"]
-          def $reference :=
-            let projection := clause_field $field
-            have : projection.select ($base).expected = $node := rfl
-            ClauseTree.bindField $authored $anchor projection $base (($history).rules)))
+      clauseCommands ← appendNodeCitations mapping authored history base words clauseCommands
       let cached := mkIdentFrom mapping (mapping.getId.str "preparedLayout")
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: reuse the verified text layout across retained editions"]
         private def $cached :=

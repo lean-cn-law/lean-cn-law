@@ -6,7 +6,7 @@
 
 先查具名节点的直接调用，再查整句投影和按版返回值。例如第 095 条的 `ordinaryLocal.required` 已可供本句和测试直接调用。`ordinaryLocal.model.reading` 保存解释和法源，`ordinaryLocal.model.expected` 保存整句选出的值。移除 `required` 的 `root_field` 后，直接调用仍通过，但整句返回的结构会失去该字段。核对生成的 `model.Shape` 和按版使用者才能判断接口是否改变。术语登记不能替代这种检查。
 
-核对引用时，先确定目标节点、版本和时点，再检查该处沿用或覆盖的解释。局部变量的字段不算句子引用。用 `shadowed` 和 `renamed` 保持记录的值相同、只改变局部名字，检查返回字段没有增加。`outerRead` 在非递归 `let` 的初始值中引用原节点，仍应识别。第 001 条中只把跨句的 `fundamentalSystem.model.expected.classification` 换成节点名会失去 `classificationRef`，迁移时须保留同文异位和错版检查。
+核对引用时，先确定目标节点、版本和时点，再检查该处沿用或覆盖的解释。局部变量的字段不算句子引用。用 `shadowed` 和 `renamed` 保持记录的值相同、只改变局部名字，检查返回字段没有增加。`outerRead` 在非递归 `let` 的初始值中引用原节点，仍应识别。第 001 条的直接引用必须保留 `classificationRef`，六版均能定位。只移动同文的字段归属应使解析失败。夹具 `partialResult.owner` 由后句直接引用，整句仍只返回 `members`，未登记版次不得取得该词。
 
 检查中间短语时，把一端改为对另一端的重复引用，保留原文和两个输入。通用夹具 `routeParts` 经两条路径取得起点和终点，`wrongParts` 重复取起点，不能生成完整结果。第 106 条的 `comparison` 只给出比较对象，未读取“相同”的 `equalYears`，仍要显式选择整句字段。保留同一短语内的个案查询，并验证其不会被额外公开。第 097 条的 `route` 直接读取两组分层选举对象，`electionAt` 另做个案核验。第 094 条的 `duty` 与 `performanceAt` 各自读取机关、主席、负责行为和接收机关列表，必须明确选择前者。只编译条文可能仍然成功，另用 `example : accountability.model.expected.duty = accountability.duty := rfl` 检查原字段是否保留。
 
@@ -150,7 +150,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `inserted_from` | 保留 | 第 001 条句级新增要输出首次新增事件。后起的地址也可能由迁入产生。 |
 | `model` | 已合并 | 词、短语共用。Lean 可推导确定类型和自身审阅值。第 086 条的数量只显示 `viceSeat.2`，不可替换成整对。 |
 | `root_field` | 已合并 | 已读取的词字段和唯一汇总全部输入的最终结果可省略标记。同句计算依赖只决定声明次序和术语解析，不增加句级返回字段。核对调用时还须追踪 `let`、`def` 别名及按版取值，见第 065 条两个席位和第 092 条两个责任分支。词的独立路径、同类型和显示文字均不能单独要求公开。第 060 条的 `duration` 引用本句全部五个输入。将 `termLength.years` 偷换成字面量 `5` 即使值相等也会失去依赖。第 070 条的两个机关同型，交换后仍有完整输入，须由闭会状态的独立查询拒绝。第 068 条的 `mandates` 汇总 `collect acts`、任职机关与职位，可同时保留集合和汇总结果的原有字段顺序。第 041 条的 `person` 只在后续查询使用，无法从 `retaliationRule` 推得，应显式保留。两个独立结果即使类型不同也不能单凭类型决定要提供哪些字段。词和短语投影同样从已有值取类型，如第四条的 `model root_field unityTarget := ethnicConductBans.unityHead`。同型的“分裂”不能替换“团结”，按行为和对象成对回归。未定类型的构造子仍要注明类型。时间字段显式写 `Type → …` 或 `(T : Type) → …`。宏识别第一层，Lean 检查实例化。第 001 条的 `workers` 和 `alliance` 取得时间类型，`feature` 仍需时钟。普通 `Nat → Nat` 保留参数。不要用类型别名隐藏时间参数，也不要从审阅值或词性猜时间。 |
-| 跨句字段 | 已推导 | 第 001 条同句直接读 `fundamentalSystem.classification`。后句按法源引用 `fundamentalSystem.model.expected.classification`，由第一个“制度”生成字段和按版定位的 `classificationRef`。只导出 `socialistSystemTerm` 不能区分两个“制度”的落点。复用术语只提供已有定义，不再生成另一份定义。 |
+| 跨句字段 | 已推导 | 第 001 条同句直接读 `fundamentalSystem.classification`。后句也直接引用 `fundamentalSystem.classification`，由第一个“制度”生成字段和按版定位的 `classificationRef`。只导出 `socialistSystemTerm` 不能区分两个“制度”的落点。复用术语只提供已有定义，不再生成另一份定义。 |
 | `collect` | 部分推导 | 由所在短语取当版直属成员。唯一同型时省集合类型。第 062、067、089 条的职权项含不同角色和对象，要给出统一的操作数类型。仅凭并列无法决定是给出整项权限、动宾配对还是单独的对象清单。第 004 条的 `collect conductObjects` 从每支的动词和宾语短语唯一的 `root_field` 取一对，不能把“民族”这一内部限定词也摊进来。第 068 条的 `collect acts` 按支保留动作、所属机关和对象，句中只补共用的职务主体。第 062 条异型分句须保留提名范围，第 063 条可直接读职位。第 041 条同层固定词组可由 collect 生成后续成员的 `.conj`。这仅给出成员，查处义务的触发条件由“或者”节点的 FactStatus.any 给出。仅换成 FactStatus.all 时，单项提交回归必须失败。单一中心语不是集合。 |
 | `export_term` | 保留 | 定义词义与稳定术语身份。已有成员和唯一模型可以随术语导出。普通短语在稳定版次范围内只绑定一个直接模型时，即使整句已经先计算这个值，引用端仍写 `use_term powerOrgans.localCongressTerm as body`。不能从下层挑一个词充当整段，也不在多个直接模型中猜默认项。第 095、096 条中行政区划与地方人大分类各有自己的体系。第 096 条查具体机关还要核对该时点存续与分类证据，不能只凭层级或设立记录。 |
 | 同字与同指 | 依原句确定角色 | 第 001 条的 `stateNature.prcTerm` 指国名，`stateNature.stateTerm` 是分类关系中的类别。第 004 条 `protectionAndRelations.stateActorTerm` 在“国家保障”处给出国家作为规范主体的默认解释。后者与国名默认指同一对象，引用位置、解释和依据仍各自可查。按本句分别核职责、权限、共同主体和履行证据。“国家机关”“国家所有”“国家安全”不因有相同两字就套用主体解释。 |

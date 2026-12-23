@@ -308,7 +308,16 @@ formalized_article incompleteSummary retained_from .enacted2020 where
       , { formalization := fun node =>
           model summary := ((⟨"fixture.x"⟩ : ObjectId), partialResult.members) => node }
 
+  | S localUse source 17 "2"
+    | NOUN "Y" => model referent := partialResult.owner => { explanation := "Same object." }
+
+-- Citation follows the target even though its payload stays private to the tree.
 example : partialResult.model.Shape := ⟨partialResult.members⟩
+example : localUse.referent = partialResult.owner := rfl
+#guard (partialResult.ownerRef.resolve? localUse.model.reading.source).any fun use =>
+  use.value == partialResult.owner && use.target == partialResult.model.reading.source
+#guard (partialResult.ownerRef.resolve?
+  { localUse.model.reading.source with provision.edition := "unregistered" }).isNone
 
 -- A local projection does not read the sentence, even if the local
 -- happens to have the sentence's name. Its initializer can still do so.
