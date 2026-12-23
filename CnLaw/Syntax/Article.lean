@@ -5855,6 +5855,7 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
   let mut rules : NameSet := {}
   let mut scopes : NameMap Syntax := {}
   let mut users : NameMap NameSet := {}
+  let mut evaluators : Array (NamedModelWord × Bool × Nat × Syntax) := #[]
   let mut queries : NameSet := {}
   for part in item.topDown do
     unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
@@ -5870,26 +5871,79 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
         if rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel then
           scopes := scopes.insert key rest.raw
     unless head.isOfKind ``Lean.Parser.Term.arrow do continue
-    unless (value.raw.find? fun x => x.isIdent && (match x.getId with | .str _ "activeStatus" => true | _ => false)).isSome do continue
     let reads := articleReads {} value.raw true
     if reads.contains (mapping.str "syntax") then continue
-    -- Inspect complete argument domains, never the tail of a curried
-    -- relation (an object pair is not unary classification evidence).
+    -- Count complete callback domains. A relational observation must not
+    -- be confused with its final unary argument.
     let mut cursor := head
     let mut evidence := false
+    let mut relational := false
+    let mut objects := 0
     while cursor.isOfKind ``Lean.Parser.Term.arrow do
       let `($arg:term → $rest:term) := (⟨cursor⟩ : TSyntax `term) | break
       cursor := rest.raw
-      let `(($a:ident → $b:ident)) := arg | continue
-      let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | continue
-      let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName b.getId | continue
-      evidence := true
-    unless evidence do continue
+      if arg.raw.isIdent then
+        if let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName arg.raw.getId then
+          objects := objects + 1
+      let `(($domain:term)) := arg | continue
+      let mut tail := domain
+      let mut arity := 0
+      while true do
+        let `($a:ident → $b:term) := tail | break
+        let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | break
+        arity := arity + 1
+        tail := b
+      unless tail.raw.isIdent do continue
+      let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName tail.raw.getId | continue
+      evidence := evidence || arity == 1
+      relational := relational || arity > 1
+    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping)) then
+      if let `((fun $_* => $_)) := value then
+        evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
+          none, none, none, none, none⟩, relational, objects, cursor)
+    unless evidence && (value.raw.find? fun x => x.isIdent && (match x.getId with | .str _ "activeStatus" => true | _ => false)).isSome do continue
     for ref in reads.toList do
       users := users.insert ref ((users.getD ref {}).insert key)
     if role.isNone then queries := queries.insert key
   let mut selected : NameSet := {}
   let mut checks := #[]
+  -- A query taking multi-object evidence may refine a simpler decision.
+  -- Keep the unique decision it evaluates, never choose by field order.
+  let mut pairs := #[]
+  for (p, detailed, inputs, base) in evaluators do
+    if detailed then continue
+    for (q, richer, supplied, result) in evaluators do
+      if richer && (readsSentenceNode p q.value.raw ||
+          readsSentenceNode { p with bound := p.name } q.value.raw) then
+        -- A refinement either keeps the decision type, or maps evidence
+        -- over a list of results. An arbitrary helper is not an output.
+        let ty := fun (t : Syntax) => (⟨t⟩ : TSyntax `term)
+        let isStatus := fun (id : Ident) => do
+          let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName id.getId | return false
+          return true
+        let enriches ← match ty base, ty result with
+          | `(List ($a:ident × $b:ident)), `(List ($x:ident × $y:ident × $status:ident)) => do
+            let true := a.getId == x.getId && b.getId == y.getId && (← isStatus status) | pure false
+            let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | pure false
+            let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName b.getId | pure false
+            pure (q.value.raw.find? fun stx => match ty stx with
+              | `(($f:ident $_).map $_) => f.getId == p.name.getId || f.getId == p.bound.getId
+              | _ => false).isSome
+          | _, _ => pure false
+        -- Refining just a callback on the same arguments may expose
+        -- an intermediate step of a longer chain. Require a new object
+        -- argument or a decision unpacking a tuple of facts.
+        let grouped := match p.type with
+          | `(($_:term × $_:term → $_:term)) => true
+          | _ => false
+        let decision ← match ty base with
+          | `($status:ident) | `($status:ident × $_) => isStatus status
+          | _ => pure false
+        let same := decision && base == result && (supplied > inputs || grouped)
+        if same || enriches then pairs := pairs.push (p, q)
+  if let #[(source, consumer)] := pairs then
+    selected := selected.insert source.bound.getId
+    checks := checks.push (← verifyModelRead consumer.bound source.bound "inferred sentence result is not read by its query")
   for rule in rules.toList do
     let [q] := (users.getD rule {}).toList | continue
     if exportedInputs.contains q || !queries.contains q then continue

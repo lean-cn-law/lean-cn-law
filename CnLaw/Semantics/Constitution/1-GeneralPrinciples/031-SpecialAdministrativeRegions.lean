@@ -46,7 +46,7 @@ formalized_article article31
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
       , { formalization := fun node =>
             model modality := establishSpecialRegion.power =>
-            model root_field establishment :
+            model establishment :
               (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region evidence =>
                 if who == establishSpecialRegion.state && region == establishSpecialRegion.region
@@ -121,7 +121,7 @@ formalized_article article31
             model path :
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
-            model root_field legislativePath :
+            model legislativePath :
               (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region form evidence =>
                 if region == prescribeSpecialRegionSystem.region then

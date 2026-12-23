@@ -68,7 +68,7 @@ formalized_article article11
                     individualSupplement.individualWorkers, individualSupplement.workerAreas)⟩ => node }
       , { description := "在法律规定范围内的限制作用于所说的城乡劳动者个体经济。",
           formalization := fun node =>
-            model root_field supplement :
+            model supplement :
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (inScope, individualWorkersEconomy, withinLaw) =>
                 inScope.and (individualSupplement.restrictIndividual individualWorkersEconomy withinLaw)) => node }
@@ -248,7 +248,7 @@ formalized_article article11
                 model nonPublicEconomy := marketComponent.nonPublicHead => node }
     | PUNCT "，"
     | AUX "是" =>
-        model root_field component :
+        model component :
           (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
           (fun (inScope, individual, privateEconomy, otherNonPublic, withinLaw) =>
             inScope.and (marketComponent.restrictTo
@@ -439,7 +439,7 @@ formalized_article article11
         , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
       , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。"
           formalization := fun node =>
-            model root_field actions :
+            model actions :
               (FactStatus → ObjectId → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun inScope actor classify means =>

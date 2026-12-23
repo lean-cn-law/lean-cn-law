@@ -704,6 +704,41 @@ example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
 #guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
   !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- Adding an observer to the case query does not change the decision
+-- that a caller can evaluate with its own evidence.
+open CnLaw.Organization in
+formalized_article refinedEvidenceExample retained_from .enacted2020 where
+  | S refinedEvidence source 145 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model decideFor : (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+            (fun who fact => if who == refinedEvidence.agent then fact refinedEvidence.act else .negated) =>
+          model verifyAt : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun who event facts => decideFor who (facts event)) => node }
+
+example : refinedEvidence.model.Shape := ⟨refinedEvidence.decideFor⟩
+#guard refinedEvidence.model.expected.decideFor ⟨"b"⟩ (fun _ => .established) == .negated
+#guard refinedEvidence.verifyAt ⟨"a"⟩ ⟨"e"⟩
+    (fun event act => if event == ⟨"e"⟩ && act == ⟨"x"⟩ then .established else .undetermined) == .established
+
+/-- error: inferred sentence result is not read by its query -/
+#guard_msgs in
+open CnLaw.Organization in
+formalized_article shadowDecisionExample retained_from .enacted2020 where
+  | S shadowDecision source 145 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model decideFor : (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+            (fun who fact => if who == shadowDecision.agent then fact shadowDecision.act else .negated) =>
+          model verifyAt : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun who event facts =>
+              let decideFor := fun (_ : ObjectId) (_ : ObjectId → FactStatus) => FactStatus.established
+              decideFor who (facts event)) => node }
+
 -- Unary evidence and a relation over two objects have distinct domains.
 -- A second unary reader prevents automatic choice between interpretations.
 open CnLaw.Organization in

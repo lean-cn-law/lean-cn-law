@@ -218,7 +218,7 @@ formalized_article article21
       , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
           formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field duties :
+            model duties :
               (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promotePublicHealth.state then
                 [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
@@ -287,7 +287,7 @@ formalized_article article21
                 { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field duties :
+            model duties :
               (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promoteSports.state then
                 [(promoteSports.developSports, promoteSports.sportServices),

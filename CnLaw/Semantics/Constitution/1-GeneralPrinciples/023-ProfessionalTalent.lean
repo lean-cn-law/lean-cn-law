@@ -49,7 +49,7 @@ formalized_article article23
                   { explanation := "培养对象不因「各种」成为封闭专业名单，也不等同于知识分子队伍。" }
         , { description := "培养须与其服务方向相合；不把这个条件移到扩大队伍或发挥作用。"
             formalization := fun node =>
-              model root_field trainingFor :
+              model trainingFor :
                 (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                   FactStatus × ObjectId) :=
                 (fun scope who category service =>
