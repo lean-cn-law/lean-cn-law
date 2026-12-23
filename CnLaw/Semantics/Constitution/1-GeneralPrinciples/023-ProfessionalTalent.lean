@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：专业人才与知识分子
@@ -10,15 +11,15 @@ namespace CnLaw.Semantics.Constitution.ProfessionalTalent
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article23
   retained_from .enacted1982
   where
   | S developTalent source 23 "1"
     -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
     | VERB
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
       | VERB  -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才

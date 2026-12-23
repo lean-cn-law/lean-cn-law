@@ -64,9 +64,9 @@ formalized_article article4
              some (state, (protect, owners.subject, lawfulGoods.subject, lawfulGoods.property),
                (actions, groups.subject, shared, qualities))
            | _, _, _ => none })
-    | NOUN "国家" =>
+    | NOUN "国家" export_term stateActorTerm =>
         model state := stateNature.subject =>
-          { explanation := "同一主体承担保障、维护与发展；本句不指派具体机关。" }
+          { explanation := "本句以国家为保障、维护和发展的主体，默认指本宪法所称的中华人民共和国。第一条的国家类别不能代替这里的主体，也不据此指定履行机关。" }
     | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
       | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
         | VERB "保障" =>
@@ -275,9 +275,8 @@ formalized_article article4
 
   | S minorityDevelopment source 4 "2"
     -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
       | ADP "根据" =>
           model root_field basis : (ObjectId × ObjectId × List ObjectId) :=
@@ -1111,6 +1110,22 @@ private def terms (entries : List CnLaw.Syntax.Terminology.Entry) :=
 
 #guard (terms ethnicEquality.termEntries).contains "民族"
 #guard (terms (protectionAndRelations.termOccurrencesAt .enacted1982)).contains "少数民族"
+-- Same spelling, different semantic roles. The actor defaults to the
+-- state itself, without registering a new organization or an executing body.
+#guard protectionAndRelations.stateActorTerm != GeneralPrinciple.stateNature.stateTerm &&
+  protectionAndRelations.stateActorTerm != GeneralPrinciple.stateNature.prcTerm
+#guard retained.all fun era =>
+  let definitions := (protectionAndRelations.termOccurrencesAt era).filter
+    (·.term == protectionAndRelations.stateActorTerm)
+  match definitions with
+  | [one] => one.declaresTerm && one.spelling == "国家" && one.organizationKey.isNone &&
+    (editionFamily.reference? era).any fun ref =>
+      minorityDevelopment.termEntries.any fun e =>
+        !e.declaresTerm && e.term == one.term && e.spelling == one.spelling &&
+        (e.fixedSources.getD []).any fun src => src.provision.edition == ref.key
+  | _ => false
+example : minorityDevelopment.state = GeneralPrinciple.stateNature.subject := rfl
+
 -- The first occurrence qualifies the grounds, the second qualifies the areas.
 #guard retained.all fun era =>
   (editionFamily.reference? era).any fun ref =>

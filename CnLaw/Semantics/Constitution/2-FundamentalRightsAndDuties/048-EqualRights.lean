@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：妇女平等、同工同酬及干部培养选拔
@@ -21,7 +22,7 @@ open CnLaw.Semantics.Constitution.LaborAndEmployment
 
 
 
-
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article48
   retained_from .enacted1982
@@ -121,9 +122,8 @@ formalized_article article48
     | PUNCT "。"
   | S stateEqualityMeasures source 48 "2"
     -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部
       | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益
         | VERB "保护" => model protection : NKind := .duty => { explanation := "保护权利和利益为国家的单列职责。" }

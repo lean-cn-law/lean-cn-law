@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：集体经济与农村劳动者的经营权
@@ -13,6 +14,7 @@ namespace CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article8
   retained_from .enacted1982
@@ -561,9 +563,8 @@ formalized_article article8
 
   | S protectAndSupport source 8 "3"
     -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
       | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
         | VERB "保护" =>

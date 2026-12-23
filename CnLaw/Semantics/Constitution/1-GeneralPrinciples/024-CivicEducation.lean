@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：精神文明建设与公德教育
@@ -11,15 +12,15 @@ namespace CnLaw.Semantics.Constitution.CivicEducation
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article24
   retained_from .enacted1982
   where
   | S buildCivicCulture source 24 "1"
     -- AI 层级原文：句子｜国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
       | ADP "通过", { explanation := "第一组建设途径是普及教育。", value := .term buildCivicCulture.popularize }
       | VERB  -- AI 层级原文：动词短语｜普及理想教育、道德教育、文化教育、纪律和法制教育
@@ -193,9 +194,8 @@ formalized_article article24
          scopeNote := "在人民中就近限定第一组教育；第二组独立取证。反对思想不直接设定个人禁令或制裁。"
          value := some (state, advocacy.map Prod.fst, opposition, policies state,
            [(publicEducation, publicTopics), (materialistEducation, doctrines.map Prod.snd)], assess state) })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。" }
     | VERB model policies :=
       -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
         (fun (holder : ObjectId) (actor : ObjectId) =>

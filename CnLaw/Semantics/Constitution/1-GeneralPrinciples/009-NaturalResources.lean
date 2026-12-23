@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：自然资源的归属、保护和禁令
@@ -12,6 +13,7 @@ namespace CnLaw.Semantics.Constitution.NaturalResources
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article9
   retained_from .enacted1982
@@ -203,9 +205,8 @@ formalized_article article9
     | PUNCT "。"
 
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "两项职责共用主体；本句不分派给特定机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "两项职责共用主体；本句不分派给特定机关。" }
     | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
       | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用
         | VERB "保障" =>

@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 婚姻家庭保护及家庭成员的义务
@@ -17,6 +18,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.PopulationPolicy (populationPolicy)
 open CnLaw.Semantics.Constitution.EducationRights (cultivateFullDevelopment)
 open CnLaw.Semantics.Constitution.EqualRights (equalLifeRights)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article49
   retained_from .enacted1982
@@ -42,7 +44,7 @@ formalized_article article49
       | VERB "受", { explanation := "前列四项都是受保护对象。", value := .term protectFamily.protection }
       | NOUN  -- AI 层级原文：名词短语｜国家的保护
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
-          | NOUN "国家" => model state := stateNature.subject => { explanation := "保护职责归于国家。" }
+          | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "保护职责归于国家。" }
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
       , { formalization := fun node =>

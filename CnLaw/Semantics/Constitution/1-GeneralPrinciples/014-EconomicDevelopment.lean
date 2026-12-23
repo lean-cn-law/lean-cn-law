@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：发展生产力、民生与社会保障
@@ -13,6 +14,7 @@ namespace CnLaw.Semantics.Constitution.EconomicDevelopment
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article14
   retained_from .enacted1982
@@ -20,9 +22,8 @@ formalized_article article14
   | S developProductivity source 14 "1"
     -- AI 层级原文：句子｜国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。
     | NOUN  -- AI 层级原文：名词短语｜国家
-      | NOUN "国家" =>
-          model root_field state := stateNature.subject =>
-            { explanation := "措施、目标及发展生产力的共同主体。" }
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+          { explanation := "措施、目标及发展生产力的共同主体。" }
       , { description := "默认读法的主语。"
           syntaxRef := some `productivityMainSubject }
     | ADP .adjunction
@@ -279,7 +280,7 @@ formalized_article article14
     | PUNCT "。"
 
   | S economize source 14 "2"  -- AI 层级原文：句子｜国家厉行节约，反对浪费。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "政策主体，不是个案处罚机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "政策主体，不是个案处罚机关。" }
     | VERB  -- AI 层级原文：动词短语｜厉行节约，反对浪费
       | VERB  -- AI 层级原文：动词短语｜厉行节约
         | VERB "厉行" =>
@@ -308,7 +309,7 @@ formalized_article article14
 
   | S improveLiving source 14 "3"
     -- AI 层级原文：句子｜国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "三个政策分支的共同主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "三个政策分支的共同主体。" }
     | VERB
       -- AI 层级原文：动词短语｜合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活
       | VERB  -- AI 层级原文：动词短语｜合理安排积累和消费
@@ -476,9 +477,8 @@ formalized_article article14
 
   | S establishSocialSecurity source 14 "4" retained_from .amended2004
     -- AI 层级原文：句子｜国家建立健全同经济发展水平相适应的社会保障制度。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "制度建设义务的主体，并不直接决定个人待遇。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "制度建设义务的主体，并不直接决定个人待遇。" }
     | VERB  -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
       | VERB collect systemActions  -- AI 层级原文：动词短语｜建立健全
         | VERB "建立" =>

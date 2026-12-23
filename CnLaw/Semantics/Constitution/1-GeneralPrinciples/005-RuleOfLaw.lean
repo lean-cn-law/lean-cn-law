@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：法治、宪法遵守与责任
@@ -10,6 +11,7 @@ namespace CnLaw.Semantics.Constitution.RuleOfLaw
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article5
   retained_from .enacted1982
@@ -79,9 +81,8 @@ formalized_article article5
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家维护社会主义法制的统一和尊严。
       source 5 "2" retained_from .amended1999
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     | VERB  -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
       | VERB "维护" =>
           model root_field modality : NKind := .duty =>

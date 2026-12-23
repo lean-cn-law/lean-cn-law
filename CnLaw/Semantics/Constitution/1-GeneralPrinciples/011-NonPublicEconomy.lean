@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：个体、私营和其他非公有制经济
@@ -14,6 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.LegalModel CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.EconomicOrder
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article11
   retained_from .enacted1982
@@ -112,9 +114,8 @@ formalized_article article11
 
   | S permitPrivateEconomy source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家允许私营经济在法律规定的范围内存在和发展。
-    | NOUN "国家" =>
-        model permittingState := stateNature.subject =>
-          { explanation := "国家为许可规范的主体；本句不指定审批人员。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as permittingState =>
+        { explanation := "国家为许可规范的主体；本句不指定审批人员。" }
     | VERB  -- AI 层级原文：动词短语｜允许私营经济在法律规定的范围内存在和发展
       | VERB "允许" =>
           model permissionModality : NKind := .permission =>
@@ -304,9 +305,8 @@ formalized_article article11
       ({ conclusion := "保护当版所列经济的合法权利和利益。",
          scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。",
          value := protectedInterests.map (fun evaluate => evaluate state) })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
     | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
         (do
           guard (individualCharacter == individualSupplement.individualCharacter)
@@ -395,7 +395,7 @@ formalized_article article11
 
   | S administerIndividual source 11 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家通过行政管理，指导、帮助和监督个体经济。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "国家是本句三项行为的主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "国家是本句三项行为的主体。" }
     | VERB  -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过行政管理
         | ADP "通过" =>
@@ -502,9 +502,8 @@ formalized_article article11
 
   | S protectAndAdministerPrivate source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理
       | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益
         | VERB "保护" =>
@@ -616,9 +615,8 @@ formalized_article article11
 
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
     -- AI 层级原文：句子｜国家对个体经济、私营经济实行引导、监督和管理。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜对个体经济、私营经济实行引导、监督和管理
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对个体经济、私营经济
         | ADP "对" =>
@@ -690,9 +688,8 @@ formalized_article article11
              (fun force => regulation force nonPublic byLaw)
              (if who == state then inScope else .negated)) })
       retained_from .amended2004
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家是两支的主体；本句不指定具体机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家是两支的主体；本句不指定具体机关。" }
     | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
       | VERB model promotion := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
         -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展

@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：科学技术发展、普及与奖励
@@ -10,15 +11,15 @@ namespace CnLaw.Semantics.Constitution.ScienceAndTechnology
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article20
   retained_from .enacted1982
   where
   | S scienceAndTechnology source 20 "1"
     -- AI 层级原文：句子｜国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。" }
     | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
       | VERB  -- AI 层级原文：动词短语｜发展自然科学和社会科学事业
         | VERB "发展" =>

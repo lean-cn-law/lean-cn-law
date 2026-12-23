@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：私有财产与继承
@@ -14,13 +15,14 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.Land
 open CnLaw.Semantics.Constitution.PublicProperty (inviolability)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article13
   retained_from .enacted1982
   where
   | S protectListedOwnership source 13 "1" retained_from .enacted1982 through .amended1999
     -- AI 层级原文：句子｜国家保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "此句只规定国家保护职责。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "此句只规定国家保护职责。" }
     | VERB  -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
@@ -181,9 +183,8 @@ formalized_article article13
       ({ conclusion := "国家依法保护公民财产相关的权利。旧版此句专指继承权，新版并列私有财产权与继承权。",
          scopeNote := "旧版私有财产限定继承权，新版它只在财产权一支内。不据本款决定具体继承人或份额。",
          value := protectedRights.map (fun evaluate => evaluate state) })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "保护义务的主体，不指定受理个案的机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "保护义务的主体，不指定受理个案的机关。" }
     | VERB model protectedRights :=  -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
         (match earlier, later with
          | some ((asset, nature), propertyClaim, (inherited, action)), none
@@ -289,9 +290,8 @@ formalized_article article13
 
   | S acquirePrivateProperty source 13 "3" retained_from .amended2004
     -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了" =>

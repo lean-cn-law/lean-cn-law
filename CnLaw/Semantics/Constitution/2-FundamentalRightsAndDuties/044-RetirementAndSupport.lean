@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：退休制度和退休人员的生活保障
@@ -17,15 +18,15 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.CivicSupervision
 open CnLaw.Semantics.Constitution.RestAndLeave
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article44
   retained_from .enacted1982
   where
   | S implementRetirement source 44 "1"
     -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
       | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>

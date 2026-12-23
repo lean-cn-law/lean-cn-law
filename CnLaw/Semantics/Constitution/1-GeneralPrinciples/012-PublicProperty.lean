@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 import CnLaw.Syntax.SharedAdjunct
 /-!
@@ -11,6 +12,7 @@ namespace CnLaw.Semantics.Constitution.PublicProperty
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article12
   retained_from .enacted1982
@@ -71,9 +73,8 @@ formalized_article article12
     | PUNCT "。"
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
     | VERB  -- AI 层级原文：动词短语｜保护社会主义的公共财产
       | VERB "保护" =>
           model protection : ObjectId := ⟨"cn.constitution.art12.protectPublicProperty"⟩ =>

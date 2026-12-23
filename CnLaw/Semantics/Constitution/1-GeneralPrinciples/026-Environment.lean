@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：环境保护与绿化
@@ -10,14 +11,14 @@ namespace CnLaw.Semantics.Constitution.Environment
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article26
   retained_from .enacted1982
   where
   | S protectEnvironment source 26 "1"  -- AI 层级原文：句子｜国家保护和改善生活环境和生态环境，防治污染和其他公害。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境，防治污染和其他公害
       | VERB  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境
         | VERB collect actions  -- AI 层级原文：动词短语｜保护和改善
@@ -116,7 +117,7 @@ formalized_article article26
     | PUNCT "。"
 
   | S forests source 26 "2"  -- AI 层级原文：句子｜国家组织和鼓励植树造林，保护林木。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "组织、鼓励与保护的共同国家主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "组织、鼓励与保护的共同国家主体。" }
     | VERB  -- AI 层级原文：动词短语｜组织和鼓励植树造林，保护林木
       | VERB  -- AI 层级原文：动词短语｜组织和鼓励植树造林
         | VERB collect plantingActions  -- AI 层级原文：动词短语｜组织和鼓励

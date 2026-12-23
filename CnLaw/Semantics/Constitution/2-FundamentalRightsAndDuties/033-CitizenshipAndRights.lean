@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：公民身份、平等和人权
@@ -14,6 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article33
   retained_from .enacted1982
@@ -119,9 +121,8 @@ formalized_article article33
     | PUNCT "。"
 
   | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。
-    | NOUN "国家" =>
-        model responsibleState := stateNature.subject =>
-          { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
+        { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
     | VERB  -- AI 层级原文：动词短语｜尊重和保障人权
       | VERB collect actions  -- AI 层级原文：动词短语｜尊重和保障
         | VERB "尊重" =>
@@ -390,6 +391,24 @@ private def humanFacts (second : FactStatus) :=
 #guard [.established, .negated, .undetermined].all fun status =>
   humanFacts status == [(respectHumanRights.respect, .established), (respectHumanRights.protect, status)]
 #guard responsibility ⟨"other"⟩ respectHumanRights.protect .established (fun _ => .established) == .negated
+
+-- An identical default ObjectId does not make the proper name and
+-- the state acting under a duty interchangeable terms at this occurrence.
+open CnLaw.Syntax.Terminology in
+#guard
+  let origin := EthnicRelations.protectionAndRelations.stateActorTerm.exportedModel
+  let proper := GeneralPrinciple.stateNature.prcTerm.exportedModel
+  let query : QueryContext ObjectId ObjectId Nat FactStatus :=
+    ⟨respectHumanRights.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+      fun who _ action => some (responsibility who action .established (fun _ => .established))⟩
+  let check := fun (term : ExportedModel ObjectId) day action =>
+    term.queryUseAt query respectHumanRights.termEntries none CnLaw.TemporalValidity.dateClock day action
+  origin.value == proper.value && origin.term != proper.term &&
+    [respectHumanRights.respect, respectHumanRights.protect].all fun action =>
+      check origin 20040314 action == some .established &&
+      check proper 20040314 action == none &&
+      check origin 19990315 action == none &&
+      check origin 20040314 ⟨"fixture.unrelated"⟩ == some .negated
 
 private def rightEvidence (sourceId person item action basis : ObjectId) : FactStatus :=
   if sourceId == RuleOfLaw.constitutionalSupremacy.nationalLaw && person == recognizedPerson &&

@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.NormProjection
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：土地归属、征收征用与利用
@@ -13,6 +14,7 @@ namespace CnLaw.Semantics.Constitution.Land
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
 open CnLaw.Semantics.Constitution.CollectiveEconomy (boundedRuralRights)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article10
   retained_from .enacted1982
@@ -237,9 +239,8 @@ formalized_article article10
          value := do
            guard (power == .power && targetsLand land)
            selectedExercise acquisitionPurpose governedBy })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "本款的权力主体，不等同于已确定具体执行机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "本款的权力主体，不等同于已确定具体执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对土地实行征用
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了" =>

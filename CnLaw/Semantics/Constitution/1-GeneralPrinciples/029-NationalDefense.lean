@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：武装力量的归属、任务与国家职责
@@ -13,6 +14,7 @@ namespace CnLaw.Semantics.Constitution.NationalDefense
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
 open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article29
   retained_from .enacted1982
@@ -162,7 +164,8 @@ formalized_article article29
 
   | S buildDefenseInstitutions source 29 "2"
     -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "加强建设和增强国防力量的国家职责。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "加强建设和增强国防力量的国家职责。" }
     | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
       | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
         | VERB "加强" =>

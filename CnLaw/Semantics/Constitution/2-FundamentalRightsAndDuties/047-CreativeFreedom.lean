@@ -4,6 +4,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：科学文化自由与对创造性工作的鼓励和帮助
@@ -25,7 +26,7 @@ open CnLaw.Semantics.Constitution.CultureAndHeritage
 
 
 
-
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article47
   retained_from .enacted1982
@@ -92,9 +93,8 @@ formalized_article article47
     | PUNCT "。"
   | S encourageCreativeWork source 47 "1"
     -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | ADP .adjunction
       -- AI 层级原文：介词短语·修饰｜对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作
       | ADP "对于", { explanation := "指向符合两项修饰的工作。", value := .term encourageCreativeWork.work }

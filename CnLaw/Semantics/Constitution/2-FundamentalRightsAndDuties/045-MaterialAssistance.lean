@@ -3,6 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：物质帮助、优抚和残疾公民的安排
@@ -20,6 +21,7 @@ open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 open CnLaw.Semantics.Constitution.HealthAndSports
 open CnLaw.Semantics.Constitution.LaborAndEmployment
 open CnLaw.Semantics.Constitution.RetirementAndSupport
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article45
   retained_from .enacted1982
@@ -73,9 +75,8 @@ formalized_article article45
             | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜从国家和社会
               | ADP "从", { explanation := "引出物质帮助来源。", value := .term materialAssistance.receive }
               | NOUN  -- AI 层级原文：名词短语｜国家和社会
-                | NOUN "国家" =>
-                    model providerState := stateNature.subject =>
-                      { explanation := "国家作为所列责任或保障来源之一。" }
+                | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as providerState =>
+                    { explanation := "国家作为所列责任或保障来源之一。" }
                 | CCONJ "和", { explanation := "国家和社会都是帮助来源。", value := .term materialAssistance.receive }
                 | NOUN "社会" .conj =>
                     model providerSociety := protectRetiredLife.society =>
@@ -113,15 +114,14 @@ formalized_article article45
                 if k == citizen then citizenship person country k
                 else if k == lost then loss event person k labor ability
                 else condition event person k)
-              let (_, aid, government, society) := rightToAssistance.effect
+              let (_, aid, stateActor, society) := rightToAssistance.effect
               let actual := fun provider => received event person provider receive material aid
-              (applicable, actual (.inl government), actual (.inr society))) => node }
+              (applicable, actual (.inl stateActor), actual (.inr society))) => node }
     | PUNCT "。"
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
-    | NOUN "国家" =>
-        model government := stateNature.subject =>
-          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
       | VERB "发展" =>
           model development : NKind := .duty =>
@@ -171,7 +171,7 @@ formalized_article article45
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
           model root_field developmentRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor) => scope.and (actor developAssistanceSystems.government)
+            { applies := fun (scope, actor) => scope.and (actor developAssistanceSystems.stateActor)
               blocked := fun _ => .negated
               effect := (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
                 developAssistanceSystems.systems) } =>
@@ -181,14 +181,13 @@ formalized_article article45
               let due := developmentRule.activeStatus (scope, actor)
               let (_, aid, targets) := developmentRule.effect
               targets.map fun system =>
-                (system, due, developed event government system needed recipient enjoy aid)) => node }
+                (system, due, developed event stateActor system needed recipient enjoy aid)) => node }
     | PUNCT "。"
   | S servicesForMilitaryFamilies source 45 "2"
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
-      | NOUN "国家" =>
-          model supporterState := stateNature.subject =>
-            { explanation := "国家作为所列责任或保障来源之一。" }
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
+          { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和",
         { explanation := "两方共同对应三项职责。", value := .term servicesForMilitaryFamilies.serviceProviders }
       | NOUN "社会" .conj =>
@@ -240,17 +239,16 @@ formalized_article article45
               (fun (event person : ObjectId) (scope : FactStatus)
                   (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
                   (performed : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-                let (_, government, society) := serviceProviders
+                let (_, stateActor, society) := serviceProviders
                 services.map fun (act, group, target) =>
                   let actual := fun provider => performed event person provider act group target
-                  (act, scope.and (eligible event person group), actual (.inl government), actual (.inr society))) => node }
+                  (act, scope.and (eligible event person group), actual (.inl stateActor), actual (.inr society))) => node }
     | PUNCT "。"
   | S disabilitySupport source 45 "3"
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
-      | NOUN "国家" =>
-          model supporterState := stateNature.subject =>
-            { explanation := "国家作为所列责任或保障来源之一。" }
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
+          { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和", { explanation := "两方均承担帮助职责。", value := .term disabilitySupport.assistance }
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
@@ -322,10 +320,10 @@ formalized_article article45
                 (helped : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → FactStatus) =>
               let due := arrangementRule.activeStatus (scope, fun k =>
                 if k == beneficiary then citizenship person k else disability event person has k)
-              let (_, government, society, targets) := arrangementRule.effect
+              let (_, stateActor, society, targets) := arrangementRule.effect
               targets.map fun target =>
                 let actual := fun provider => helped event person provider arrange target
-                (target, due, actual (.inl government), actual (.inr society))) => node }
+                (target, due, actual (.inl stateActor), actual (.inr society))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.MaterialAssistance
@@ -366,6 +364,10 @@ private def claim (condition : ObjectId) (eligibility citizen : FactStatus) : Fa
   claim reason .undetermined .established == .undetermined &&
   claim reason .established .undetermined == .undetermined)
 #guard claim materialAssistance.ability .established .established == .negated
+#guard systems.activeStatus (.established, fun who =>
+  if who == CnLaw.Semantics.Constitution.RetirementAndSupport.protectRetiredLife.society then .established else .undetermined) == .undetermined
+#guard systems.activeStatus (.established, fun who =>
+  .ofBool (who == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject)) == .established
 #guard systems.activeStatus (.established, fun _ => .established) == .established
 #guard systems.activeStatus (.established, fun _ => .undetermined) == .undetermined
 

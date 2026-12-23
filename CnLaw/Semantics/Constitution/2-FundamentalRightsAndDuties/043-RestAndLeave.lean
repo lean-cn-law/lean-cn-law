@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：休息、休养设施、工作时间和休假制度
@@ -15,6 +16,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.EconomicDevelopment
 open CnLaw.Semantics.Constitution.StateEnterprise
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article43
   retained_from .enacted1982
@@ -53,9 +55,8 @@ formalized_article article43
                  enjoyed person event entitlement.effect.2)) => node }
     | PUNCT "。"
   | S supportRest source 43 "2"  -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "两项制度措施的主体，未指定某一执行机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "两项制度措施的主体，未指定某一执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
       | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
         | VERB "发展" => model development : NKind := .duty => { explanation := "对两种用途的设施承担发展职责。" }

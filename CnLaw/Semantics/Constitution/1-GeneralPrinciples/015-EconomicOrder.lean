@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：经济体制、宏观调控与经济秩序
@@ -14,6 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.StateOwnershipEconomy
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article15
   retained_from .enacted1982
@@ -31,7 +33,7 @@ formalized_article article15
                implement == establishSystem.implement)
              return (state, system, none)
            | _, _, _ => none })
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "历版共用的规范主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
     | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
       -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
       | ADP "在", { explanation := "与「上」共同引出下述制度基础。", value := .term establishSystem.onFoundation }
@@ -77,7 +79,8 @@ formalized_article article15
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
     -- AI 层级原文：句子｜国家通过经济计划的综合平衡和市场调节的辅助作用，保证国民经济按比例地协调发展。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "国家为两项途径与保证目的的共同主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家为两项途径与保证目的的共同主体。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
       | ADP "通过" =>
           model through : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
@@ -185,9 +188,8 @@ formalized_article article15
     | PUNCT "。"
 
   | S regulateEconomy source 15 "2" retained_from .amended1993  -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "两项职责的国家主体，不是个案授权机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "两项职责的国家主体，不是个案授权机关。" }
     | VERB  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
       | VERB  -- AI 层级原文：动词短语｜加强经济立法
         | VERB "加强" =>
@@ -242,9 +244,8 @@ formalized_article article15
          scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。",
          value := assessedProhibition issuer })
     | NOUN retained_from .amended1993 model issuer := prohibitingState  -- AI 层级原文：名词短语｜国家
-      | NOUN "国家" =>
-          model prohibitingState := stateNature.subject =>
-            { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as prohibitingState =>
+          { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
     | VERB model assessedProhibition := (fun (issuer : Option ObjectId) => do
       -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
            guard (issuer.isSome == legal.isSome && legal.isSome != plan.isSome)

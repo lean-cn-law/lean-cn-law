@@ -3,6 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：教育事业、教育范围与普通话
@@ -16,14 +17,14 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
 open CnLaw.Semantics.Constitution.CollectiveEnterprise
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article19
   retained_from .enacted1982
   where
   | S developEducation source 19 "1"  -- AI 层级原文：句子｜国家发展社会主义的教育事业，提高全国人民的科学文化水平。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "两项职责共用主体，不指派某个具体机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "两项职责共用主体，不指派某个具体机关。" }
     | VERB collect educationScope  -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
       | VERB  -- AI 层级原文：动词短语｜发展社会主义的教育事业
         | VERB "发展" =>
@@ -87,7 +88,7 @@ formalized_article article19
 
   | S educationalStages source 19 "2"
     -- AI 层级原文：句子｜国家举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "各教育阶段措施的共同主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "各教育阶段措施的共同主体。" }
     | VERB  -- AI 层级原文：动词短语｜举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育
       | VERB  -- AI 层级原文：动词短语｜举办各种学校
         | VERB "举办" =>
@@ -186,9 +187,8 @@ formalized_article article19
 
   | S widerEducation source 19 "3"
     -- AI 层级原文：句子｜国家发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "四项政策的共同主体，不据此指定个案学校。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "四项政策的共同主体，不据此指定个案学校。" }
     | VERB
       -- AI 层级原文：动词短语｜发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才
       | VERB  -- AI 层级原文：动词短语｜发展各种教育设施
@@ -326,7 +326,7 @@ formalized_article article19
 
   | S encourageSocialEducation source 19 "4"
     -- AI 层级原文：句子｜国家鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "本条的鼓励主体，不指定准入机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "本条的鼓励主体，不指定准入机关。" }
     | VERB  -- AI 层级原文：动词短语｜鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
       | VERB "鼓励" =>
           model encourage : ObjectId := ⟨"cn.constitution.art19.encourageLegalEducation"⟩ =>
@@ -438,7 +438,7 @@ formalized_article article19
     | PUNCT "。"
 
   | S promotePutonghua source 19 "5"  -- AI 层级原文：句子｜国家推广全国通用的普通话。
-    | NOUN "国家" => model state := stateNature.subject => { explanation := "推广普通话的规范主体。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "推广普通话的规范主体。" }
     | VERB  -- AI 层级原文：动词短语｜推广全国通用的普通话
       | VERB "推广" =>
           model promote : ObjectId := ⟨"cn.constitution.art19.promoteStandardMandarin"⟩ =>

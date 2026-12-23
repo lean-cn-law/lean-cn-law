@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：社会主义经济制度、所有制与分配
@@ -12,6 +13,7 @@ namespace CnLaw.Semantics.Constitution.EconomicSystem
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article6
   retained_from .enacted1982
@@ -227,9 +229,8 @@ formalized_article article6
 
   | S primaryStageSystems source 6 "2" retained_from .amended1999
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
-    | NOUN "国家" =>
-        model root_field state := stateNature.subject =>
-          { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+        { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     | VERB
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段

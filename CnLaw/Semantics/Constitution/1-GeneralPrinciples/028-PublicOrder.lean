@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：维护社会秩序
@@ -14,6 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
 open CnLaw.Semantics.Constitution.CommunicationsProtection
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article28
   retained_from .enacted1982
@@ -23,9 +25,8 @@ formalized_article article28
       ({ conclusion := "国家维护社会秩序，区分当版列明的行为类别和已认定犯罪主体的处理。",
          scopeNote := "1999 年改变安全活动的分类，本条不能据名称直接确定个案罪责或执法权限。",
          value := orderAssessment state })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     | VERB model orderAssessment := (fun (state : ObjectId) => do
       -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
            let historical := previous.bind fun restrict => oldActivity.map restrict

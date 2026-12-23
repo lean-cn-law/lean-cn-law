@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-Administrative
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：特别行政区的设立和制度
@@ -14,14 +15,14 @@ namespace CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
 open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article31
   retained_from .enacted1982
   where
   | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
     | VERB  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在必要时
         | ADP "在", { explanation := "引入设立的必要性条件。", value := .term establishSpecialRegion.requirement }

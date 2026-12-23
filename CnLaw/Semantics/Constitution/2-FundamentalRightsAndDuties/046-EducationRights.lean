@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：受教育的权利义务和全面发展
@@ -15,6 +16,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 open CnLaw.Semantics.Constitution.Education
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article46
   retained_from .enacted1982
@@ -72,9 +74,8 @@ formalized_article article46
     | PUNCT "。"
   | S cultivateFullDevelopment source 46 "2"
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
     | VERB  -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
       | VERB "培养" =>
           model cultivation : NKind := .duty =>

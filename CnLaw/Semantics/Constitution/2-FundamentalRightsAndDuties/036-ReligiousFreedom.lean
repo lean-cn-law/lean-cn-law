@@ -3,6 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法第二章：宗教信仰自由
@@ -20,6 +21,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermin
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 open CnLaw.Semantics.Constitution.ElectoralRights
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article36
   retained_from .enacted1982
@@ -241,9 +243,8 @@ formalized_article article36
     | PUNCT "。"
 
   | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "保护义务的主体；本句不指定主管机关。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "保护义务的主体；本句不指定主管机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
           model protect : ObjectId := ⟨"cn.constitution.art36.protectNormalActivity"⟩ =>

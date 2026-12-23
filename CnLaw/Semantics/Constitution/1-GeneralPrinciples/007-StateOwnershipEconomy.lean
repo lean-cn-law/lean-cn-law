@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
 /-!
 # 宪法总纲：国有经济的地位与保障
@@ -12,6 +13,7 @@ namespace CnLaw.Semantics.Constitution.StateOwnershipEconomy
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article7
   retained_from .enacted1982
@@ -108,9 +110,8 @@ formalized_article article7
       ({ conclusion := "国家保障当版所指经济的巩固及发展。",
          scopeNote := "保障义务不指派具体机关或措施。",
          value := aspects.map (fun scope => (state, scope.subject, (scope.property, guarantee))) })
-    | NOUN "国家" =>
-        model state := stateNature.subject =>
-          { explanation := "国家承担保障义务，不指定个案承担机构。" }
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+        { explanation := "国家承担保障义务，不指定个案承担机构。" }
     | VERB  -- AI 层级原文：动词短语｜保障国营经济的巩固和发展
       | VERB "保障" =>
           model guarantee : NKind := .duty =>
