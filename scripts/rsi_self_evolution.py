@@ -782,7 +782,7 @@ def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> li
                 continue
             event = str(run.get("event") or "").lower()
             branch = str(run.get("head_branch") or "")
-            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch"}:
+            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch", "pull_request_target"}:
                 relevant.append(run)
         if not relevant:
             continue

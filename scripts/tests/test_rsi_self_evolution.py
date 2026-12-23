@@ -546,6 +546,21 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertTrue(by_path[".github/workflows/national-z3-replay.yml"]["broken"])
         self.assertEqual(by_path[".github/workflows/national-z3-replay.yml"]["consecutive_failures"], 1)
 
+        # Once a newer pull_request_target run succeeds (runs main workflow), recovery must clear broken=True.
+        recovered = [
+            {
+                "path": ".github/workflows/pr-governance.yml",
+                "name": "PR Governance",
+                "runs": [
+                    {"status": "completed", "conclusion": "success", "event": "pull_request_target", "head_branch": "feat/any-pr", "created_at": "2026-12-23T21:37:00Z"},
+                    {"status": "completed", "conclusion": "startup_failure", "event": "pull_request_target", "head_branch": "feat/old", "created_at": "2026-12-23T21:29:00Z"},
+                ],
+            }
+        ]
+        rec_health = rse.analyze_workflow_health(recovered)
+        self.assertFalse(rec_health[0]["broken"])
+        self.assertEqual(rec_health[0]["consecutive_failures"], 0)
+
     def test_build_agent_evolution_queue_prioritizes_and_embeds_parseable_json(self) -> None:
         analysis = {
             "generated_at": NOW.isoformat(),
