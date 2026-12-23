@@ -6218,7 +6218,7 @@ private def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomai
     if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← homogeneousReduction ty)) then
       evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
           none, none, none, none, none⟩, relational, objects, cursor)
-    unless evidence && (value.raw.find? fun x => x.isIdent && (match x.getId with | .str _ "activeStatus" => true | _ => false)).isSome do continue
+    unless evidence do continue
     for ref in reads.toList do
       users := users.insert ref ((users.getD ref {}).insert key)
     if role.isNone then queries := queries.insert key
@@ -6281,7 +6281,13 @@ private def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomai
     checks := checks.push (← `(run_cmd do
       let info ← Lean.getConstInfo ``$target
       let some body := info.value? | throwError "missing rule query"
-      let expr ← Lean.Elab.Command.liftTermElabM do Lean.Meta.zetaReduce body
+      let env ← Lean.getEnv
+      let expr ← Lean.Elab.Command.liftTermElabM do
+        let expanded ← Lean.Meta.deltaExpand (← Lean.Meta.zetaReduce body) fun n =>
+          n != ``$source && match env.find? n with
+          | some (.defnInfo d) => d.hints.isAbbrev
+          | _ => false
+        Lean.Meta.zetaReduce expanded
       unless (expr.find? fun e => e.isAppOf $(quote `CnLaw.RulePair.Rule.activeStatus) &&
           e.getAppArgs[2]?.any (fun arg => arg.isConstOf ``$source)).isSome do
         throwError "inferred evidence query does not evaluate its source rule"))

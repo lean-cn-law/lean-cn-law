@@ -1146,6 +1146,11 @@ example : unaryEvidence.model.expected.checkOne = unaryEvidence.checkOne := rfl
 private abbrev UnaryObservation := ObjectId → CnLaw.Organization.FactStatus
 private abbrev UnaryCheck := UnaryObservation → CnLaw.Organization.FactStatus
 
+-- Neither the query source nor the field name mentions the kernel operation.
+private abbrev observeRule {α : Type}
+    (rule : CnLaw.RulePair.Rule CnLaw.Organization.FactStatus α CnLaw.Organization.FactStatus)
+    (fact : CnLaw.Organization.FactStatus) := rule.activeStatus fact
+
 -- Both inferred record projections and declared list projections must
 -- keep the same evidence query when written with local dot notation.
 open CnLaw.Organization in
@@ -1165,7 +1170,7 @@ formalized_article projectedEvidenceExample retained_from .enacted2020 where
             (let effects := projectedEvidence.pairs.map Prod.fst
              CompiledCondition.fact.toRule (projectedEvidence.binding.property, effects)) =>
           model checkOne : UnaryCheck :=
-            (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.manner)) =>
+            (fun facts => observeRule projectedEvidence.rule (facts projectedEvidence.manner)) =>
           model checkTwo : ((ObjectId → UnaryObservation) → FactStatus) :=
             (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.act projectedEvidence.manner)) => node }
 
@@ -1190,7 +1195,7 @@ formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.manner)) =>
           model checkTwo : (UnaryObservation → FactStatus) :=
-            (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.act)) => node }
+            (fun facts => observeRule ambiguousEvidence.rule (facts ambiguousEvidence.act)) => node }
 
 example : ambiguousEvidence.model.Shape := ⟨ambiguousEvidence.members, ambiguousEvidence.rule⟩
 
@@ -1237,7 +1242,7 @@ formalized_article differentReceiverExample retained_from .enacted2020 where
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts =>
               let other := { differentReceiver.rule with blocked := fun _ => .established }
-              other.activeStatus (facts differentReceiver.manner)) => node }
+              observeRule other (facts differentReceiver.manner)) => node }
 
 -- Only an actual dependency makes the shared pair the result. A copy
 -- or a shadowing let has the same behavior but does not read that pair.
