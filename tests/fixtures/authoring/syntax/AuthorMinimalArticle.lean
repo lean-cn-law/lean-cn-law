@@ -393,6 +393,26 @@ run_cmd do
     | NOUN "B" .conj
     | CCONJ "+"
     | NOUN "C" .conj)
+  let dated ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "+" through .amended2004 => { explanation := "scope" }
+    | NOUN "B" .conj through .amended2004 => someValue)
+  let changed ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "+" through .amended1999 => { explanation := "scope" }
+    | NOUN "B" .conj through .amended2004 => someValue)
+  let wrongRole ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "+" through .amended2004 => { explanation := "scope" }
+    | NOUN "B" .obj through .amended2004 => someValue)
+  let resolves := fun (line : TSyntax `articleIndentedLine) =>
+    let children : Array (TSyntax `articleIndentedLine) := (parsed line)[7].getArgs.map (⟨·⟩)
+    finalCoordinator children 1 (some ⟨children[1]!.raw[4]⟩)
+  unless resolves dated && !resolves changed && !resolves wrongRole do
+    throwError "a coordinator must not outlive or guess the window of an optional member"
   unless directGrammarMarker (parsed list) `CCONJ && !directGrammarMarker (parsed detached) `CCONJ &&
       !directGrammarMarker (parsed mixed) `CCONJ do
     throwError "only a single explicit group can inherit its coordinator"

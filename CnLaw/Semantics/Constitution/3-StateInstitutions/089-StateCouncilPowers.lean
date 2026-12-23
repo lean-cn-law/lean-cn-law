@@ -158,7 +158,7 @@ formalized_article article89
                   model workBinding33 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "，"
-          | CCONJ "并且" [], { explanation := "后句另指部委范围以外的全国性行政工作。" }
+          | CCONJ "并且", { explanation := "后句另指部委范围以外的全国性行政工作。" }
           | VERB .conj  -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
             | VERB "领导" =>
                 model leadBinding35 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
@@ -373,7 +373,7 @@ formalized_article article89
                   | NOUN "司法行政" .conj =>
                       model judicialAdministrationBinding95 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.judicialAdministration"⟩⟩ =>
                         { explanation := "此处限定本分句的司法行政。" }
-                  | CCONJ "和" [] through .amended2004, { explanation := "连接旧版工作范围的并列末项「监察」。" }
+                  | CCONJ "和" through .amended2004 => { explanation := "连接旧版工作范围的并列末项「监察」。" }
                   | NOUN "监察" .conj through .amended2004 =>
                       model historicalAdministrativeSupervisionBinding97 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.historicalAdministrativeSupervision"⟩⟩ =>
                         { explanation := "此处限定本分句的监察。" }
@@ -705,7 +705,7 @@ formalized_article article89
                 | NOUN "部分地区" =>
                     model partialTerritoryBinding190 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialTerritory"⟩⟩ =>
                       { explanation := "此处限定本分句的部分地区。" }
-                | PART "的" [] through .amended1999, { explanation := "旧版由此把部分地区连到所决定的戒严。" }
+                | PART "的" through .amended1999 => { explanation := "旧版由此把部分地区连到所决定的戒严。" }
               | NOUN "戒严" through .amended1999 =>
                   model martialLawBinding192 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.martialLaw"⟩⟩ =>
                     { explanation := "此处限定本分句的戒严。" }

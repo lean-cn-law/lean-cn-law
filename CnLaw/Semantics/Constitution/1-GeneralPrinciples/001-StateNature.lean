@@ -111,7 +111,7 @@ formalized_article article1
                             stateNature.reading.retained⟩ =>
                           { explanation := "在本款定义工人阶级领导这一动作；具体关系和适用时点按本款核对。"
                             scopeFacets := [⟨"动作范围", "限于工人阶级的领导，不直接认定某机关或个人有具体权限。"⟩] }
-                    | PART "的" []
+                    | PART "的"
                         , { explanation := "把工人阶级领导接到人民民主专政。"
                             scopeFacets := [⟨"修饰范围", "直接限定「人民民主专政」；整个制度短语再修饰「社会主义」。"⟩] }
                     , { description := "由「工人」限定「阶级」，「领导」及其后的「的」把领导关系接到人民民主专政。"
@@ -122,7 +122,7 @@ formalized_article article1
                   | VERB .adjunction .conj  -- AI 层级原文：动词短语·修饰｜以工农联盟为基础的
                       (foundationRef := NodeProjection.field stateNature.subjectBinding
                         `foundation .modifier (fun shape => Prod.mk shape.regime.id shape.alliance))
-                    | ADP "以" []
+                    | ADP "以"
                         , { explanation := "引出「以……为基础」的关系，后接作为基础的对象。"
                             scopeFacets := [⟨"关系起点", "仅在「以……为基础」结构中引出作为基础的工农联盟。"⟩] }
                     | NOUN  -- AI 层级原文：名词短语｜工农联盟
@@ -169,7 +169,7 @@ formalized_article article1
                           { explanation := "限定工农联盟与人民民主专政的基础关系；按时点读取本款解释。"
                             value := .termAtType foundationRelation
                             scopeFacets := [⟨"限定范围", "记录工农联盟是该政治制度的基础，不等于第二款所说的根本制度地位。"⟩] }
-                    | PART "的" []
+                    | PART "的"
                         , { explanation := "把工农联盟为基础接到人民民主专政。"
                             scopeFacets := [⟨"修饰范围", "直接限定人民民主专政，不凭此确定任何人的参与。"⟩] }
                     , { description := "「以……为基础」以工农联盟为宾语，整个短语限定人民民主专政。"

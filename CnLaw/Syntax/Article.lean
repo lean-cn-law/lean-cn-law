@@ -3514,11 +3514,35 @@ def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
     else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
   | _ => false
 
+/-- The final coordinator joins the two direct neighbours. An earlier
+optional member does not change either endpoint. A dated coordinator
+may also accompany a final member with exactly the same window. -/
+def finalCoordinator (children : Array (TSyntax `articleIndentedLine)) (index : Nat)
+    (window : Option (TSyntax `articleNodeWindow) := none) : Bool := Id.run do
+  unless index > 0 && index + 2 <= children.size &&
+      (children.extract (index + 2) children.size).all (fun c =>
+        c.raw[1].getId == `PUNCT && hasStablePrinting c) &&
+      children[index]!.raw[1].getId == `CCONJ &&
+      (children.filter (·.raw[1].getId == `CCONJ)).size == 1 do return false
+  let right := children[index + 1]!
+  unless directConjunct right do return false
+  let i := if children[index - 1]!.raw[1].getId == `PUNCT then 2 else 1
+  if index < i then return false
+  let left := children[index - i]!
+  unless left.raw[1].getId != `PUNCT && hasStablePrinting left do return false
+  if hasStablePrinting right then return true
+  let some window := window | return false
+  let `(articleIndentedLine| | $_:ident $_:str . $_:ident $w:articleNodeWindow $[=> $_:term]?) := right
+    | return false
+  return w.raw == window.raw
+
 /-- Only a separator between stable siblings, immediately before a direct
 conjunct, inherits a grammatical scope. Do not inspect its spelling or
 infer the legal interpretation of coordination. -/
 private def directSeparator (parent : Option IndentedParentRelation)
     (children : Array (TSyntax `articleIndentedLine)) (index : Nat) : Bool := Id.run do
+  if let some (.grammatical _) := parent then
+    if finalCoordinator children index then return true
   if index == 0 || children[index]?.map (·.raw[1].getId) != some `PUNCT then return false
   let some left := children[index - 1]? | return false
   let some right := children[index + 1]? | return false
@@ -3536,6 +3560,13 @@ named reference, preserving its existing anchor and its own source token. -/
 private def inheritParentRelation (parent : Option IndentedParentRelation)
     (line : TSyntax `articleIndentedLine) (owner : Syntax := .missing)
     (separator : Bool := false) : MacroM (TSyntax `articleIndentedLine) := do
+  -- A reviewed particle inherits a named adjunct. An adposition can
+  -- share its projection only with an explicitly linked verb.
+  let projectedMarker := fun (pos : Name) => match parent with
+    | some (.projected _ paired) =>
+      owner[2].getArgs.any (fun mark => mark[1].getId == `adjunction) &&
+        (pos == `PART || (paired && pos == `ADP))
+    | _ => false
   -- Reuse the explicit parent expansion, including its source and facets.
   let line ← match line with
     | `(articleIndentedLine| | $tag:ident $text:str) => do
@@ -3545,7 +3576,7 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
     | `(articleIndentedLine| | $tag:ident $text:str , $review:term) => do
       let `({ $fields:structInstField,* }) := review | pure line
       if hasWordReviewValue fields.getElems then pure line
-      else if separator || directGrammarMarker owner tag.getId then
+      else if separator || directGrammarMarker owner tag.getId || projectedMarker tag.getId then
         `(articleIndentedLine| | $tag $text [] , $review)
       else if tag.getId == `CCONJ then
         Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
@@ -4161,6 +4192,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       | some name, none =>
         let markers := children.filterMap fun child => match child with
           | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) => some tag.getId
+          | `(articleIndentedLine| | $tag:ident $_text:str , { $fields:structInstField,* }) =>
+            if tag.getId == `ADP && marks.any (·.getId == `adjunction) &&
+                !hasWordReviewValue fields.getElems then some tag.getId else none
           | _ => none
         pure (some (.projected name ((markers.filter (· != `PART)) == #[`ADP, `VERB])) : Option IndentedParentRelation)
       | none, some anchor =>
@@ -4846,6 +4880,15 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
     let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
     let retained ← children.mapIdxM fun index child => do
+      if let `(articleIndentedLine| | $tag:ident $text:str $window:articleNodeWindow => $review:term) :=
+          (child : TSyntax `articleIndentedLine) then
+        if let `({ $fields:structInstField,* }) := review then
+          if !hasWordReviewValue fields.getElems &&
+              (directGrammarMarker line.raw tag.getId ||
+                (parent.isSome && finalCoordinator children index (some window))) then
+            let plain ← `(articleIndentedLine| | $tag $text [] , $review)
+            let inherited ← inheritParentRelation parent plain
+            return ← restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
         let plain ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)

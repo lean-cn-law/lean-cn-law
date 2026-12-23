@@ -307,7 +307,7 @@ formalized_article article67
                   | PROPN "最高人民法院" =>
                       model courtInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                         { explanation := "此处明指最高人民法院这一机关。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                     , { explanation := "继续列举职务监督所涉及的机关。" }
                   | PROPN "最高人民检察院" .conj =>
                       model procuratorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
@@ -1048,7 +1048,7 @@ formalized_article article67
                 | NOUN "直辖市" =>
                     model directMunicipality3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.directMunicipality"⟩⟩ =>
                       { explanation := "地区范围之一为直辖市。" }
-              | PART "的" [] through .amended1999, { explanation := "地区范围限定旧版的戒严。" }
+              | PART "的" through .amended1999 => { explanation := "地区范围限定旧版的戒严。" }
             | NOUN "戒严" through .amended1999 =>
                 model martialLawBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.martialLaw"⟩⟩ =>
                   { explanation := "旧版决定对象是戒严。" }
