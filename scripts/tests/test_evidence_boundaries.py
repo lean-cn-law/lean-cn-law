@@ -10,12 +10,17 @@ TOPICS = ("Residents", "Fisheries", "Tourism", "FarmerBurden", "Relic", "Donatio
 
 class EvidenceBoundaryTests(unittest.TestCase):
     def test_separate_topics(self):
+        topic_paths = []
+        all_imports = set()
         for topic in TOPICS:
+            path = Path("tests/semantics") / f"{topic}Evidence.lean"
+            lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+            imports = [line.removeprefix("import ") for line in lines
+                       if line.startswith("import CnLaw.Semantics.")]
+            self.assertTrue(imports, topic)
+            all_imports.update(imports)
+            topic_paths.append((topic, path))
+        subprocess.run(["lake", "build", *sorted(all_imports)], cwd=ROOT, check=True)
+        for topic, path in topic_paths:
             with self.subTest(topic=topic):
-                path = Path("tests/semantics") / f"{topic}Evidence.lean"
-                lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-                imports = [line.removeprefix("import ") for line in lines
-                           if line.startswith("import CnLaw.Semantics.")]
-                self.assertTrue(imports)
-                subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
                 subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, check=True)

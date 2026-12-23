@@ -366,6 +366,56 @@ exit "$STATUS"
             with patch.object(ci.subprocess, "check_output", side_effect=OSError("query unavailable")):
                 self.assertFalse(ci.lake_inputs(root, ci.FAST_TARGETS))
 
+    def test_core_seed_lake_seeds_semantics_test_imports_without_root_oleans(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            seed = root / "seed"
+            tests_dir = seed / "tests/semantics"
+            tests_dir.mkdir(parents=True)
+            (tests_dir / "ReviewOutputs.lean").write_text(
+                "import CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect\n"
+                "import CnLaw\n"
+                "import CnLawNational\n"
+                "import CnLaw.Bad..Escape\n",
+                encoding="utf-8",
+            )
+            direct = "CnLaw/Semantics/CivilCommercial/Contracts/GiftDefect"
+            transitive = "CnLaw/Semantics/CivilCommercial/Contracts/GiftHelper"
+            unrelated = "CnLaw/Semantics/Administrative/Unrelated"
+            for mod in (direct, transitive, unrelated):
+                src = seed / (mod + ".lean")
+                src.parent.mkdir(parents=True, exist_ok=True)
+                src.touch()
+            cache = Path(".lake/build/lib/lean")
+            for artifact in (
+                cache / (direct + ".olean"),
+                Path(".lake/build/ir") / (direct + ".c.hash"),
+                cache / (transitive + ".olean"),
+                cache / (unrelated + ".olean"),
+                cache / "CnLaw.olean",
+                cache / "CnLawNational.olean",
+            ):
+                (root / artifact).parent.mkdir(parents=True, exist_ok=True)
+                (root / artifact).write_bytes(b"cached")
+            self.assertEqual(
+                ci.semantics_test_imports(seed),
+                ("CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect",),
+            )
+            response = transitive.replace("/", ".") + "\nCnLaw\nCnLawNational\n"
+            with patch.object(ci.subprocess, "check_output", return_value=response) as query:
+                ci.seed_lake(root, seed, "core")
+                self.assertIn("--no-build", query.call_args.args[0])
+                self.assertIn("+CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect:transImports",
+                              query.call_args.args[0])
+            self.assertEqual((seed / cache / (direct + ".olean")).read_bytes(), b"cached")
+            self.assertEqual((seed / Path(".lake/build/ir") / (direct + ".c.hash")).read_bytes(), b"cached")
+            self.assertEqual((seed / cache / (transitive + ".olean")).read_bytes(), b"cached")
+            self.assertFalse((seed / cache / (unrelated + ".olean")).exists())
+            self.assertFalse((seed / cache / "CnLaw.olean").exists())
+            self.assertFalse((seed / cache / "CnLawNational.olean").exists())
+
     def test_full_core_runs_topic_checks_and_department_builds(self):
         steps = (ROOT / ".github/workflows/ci.yml").read_text().split("      - name:")
         for group, stages in (("site", ["topic --ci", "checks --ci"]), ("departments", ["departments"])):
