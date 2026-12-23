@@ -26,7 +26,7 @@
 | 第 18 条 | 同等条件应考虑数量、价格、支付方式及期限等因素。`equal_conditions_iff`。 |
 | 第 19 条 | 章程明确期间优先；章程未规定或不明确时依通知期间；通知期间短于 30 日或不明确时为 30 日。`exercise_window_spec`、`exercise_timely_iff`、`exercise_period_boundaries`。 |
 | 第 20 条 | 其他股东主张优先购买后转让股东放弃的，优先购买主张不予支持（章程或全体股东约定除外），合理损失赔偿请求支持。`withdrawal_outcomes_iff`。 |
-| 第 21 条 | 未征求同意或欺诈、恶意串通损害优先购买权的，按同等条件购买请求支持，但受 30 日及一年期限限制：30 日保持精确整日区间；一年以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 1` 按公历年自登记日精确计算（末日计入，2月29日遇平年按2月28日）。一年是登记后的最长除斥上限，尚未办理变更登记的，一年期间尚未起算，不阻断主张；登记前已主张的按未超过一年处理；登记状态不明或登记日期缺失保留未定。仅请求确认合同或股权变动效力而未同时主张购买且确属侵害优先购买权情形的驳回，非因自身原因无法行使并请求赔偿的除外；受让人因优先购买无法实现合同目的可请求转让股东承担民事责任。`period_boundaries`、`withinOneYear_not_registered`、`withinOneYear_invalid_fail_closed`、`infringing_transfer_outcomes_iff`。 |
+| 第 21 条 | 未征求同意或欺诈、恶意串通损害优先购买权的，按同等条件购买请求支持，但受 30 日及一年期限限制：30 日保持精确整日区间；一年以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 1` 按公历年自登记日精确计算（末日计入，2月29日遇平年按2月28日）。一年是登记后的最长除斥上限，尚未办理变更登记的，一年期间尚未起算，不阻断主张；登记前已主张的按未超过一年处理；登记状态不明或登记日期缺失保留未定。仅请求确认合同或股权变动效力而未同时主张购买且确属侵害优先购买权情形的驳回，非因自身原因无法行使并请求赔偿的除外；受让人因优先购买无法实现合同目的可请求转让股东承担民事责任。`period_boundaries`、`withinOneYear_not_registered`、`withinOneYear_invalid_fail_closed`、`infringing_transfer_outcomes_iff`、`infringing_transfer_purchase_three_valued`、`infringing_transfer_status_only_expanded_iff`、`infringing_transfer_art21_review_examples`。 |
 | 第 22 条 | 拍卖对外转让依相关法律、司法解释确定书面通知、通知、同等条件；依法设立产权交易场所转让国有股权可参照交易规则。`special_transfer_iff`。 |
 | 第 23 条 | 监事会或不设监事会的监事对董事、高级管理人员起诉，董事会或执行董事对监事或他人起诉时，公司为原告及法定代表安排。`supervisory_action_role_iff`、`board_action_role_iff`。 |
 | 第 24 条 | 符合条件股东依第 151 条第 2、3 款直接起诉应列公司为第三人；其他符合条件股东以相同请求申请参加列为共同原告。`derivative_party_iff`。 |

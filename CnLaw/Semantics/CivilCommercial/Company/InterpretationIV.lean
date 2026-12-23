@@ -1254,6 +1254,72 @@ theorem infringing_transfer_outcomes_iff (f : InfringingTransferFacts) :
       FactStatus.all_eq_established_iff, fact_not_established_iff]
   · simp [infringingTransferOutcomes, FactStatus.all_eq_established_iff]
 
+/-- 防误报；不作为缺陷入库；待法学复核。直接将第 21 条第 1 款同等条件购买支持结论的
+三态连接到 `within30Days` 与 `withinOneYear` 两条独立期限判定（不遮蔽一年上限）。 -/
+theorem infringing_transfer_purchase_three_valued (f : InfringingTransferFacts) :
+    ((infringingTransferOutcomes f).equalConditionsPurchaseSupported = .established ↔
+      f.infringement = .established ∧ f.equalConditionsClaim = .established ∧
+      within30Days f.daysSinceKnowEqualTerms = .established ∧
+      withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus = .established) ∧
+    ((infringingTransferOutcomes f).equalConditionsPurchaseSupported = .negated ↔
+      f.infringement = .negated ∨ f.equalConditionsClaim = .negated ∨
+      within30Days f.daysSinceKnowEqualTerms = .negated ∨
+      withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus = .negated) ∧
+    ((infringingTransferOutcomes f).equalConditionsPurchaseSupported = .undetermined ↔
+      f.infringement ≠ .negated ∧ f.equalConditionsClaim ≠ .negated ∧
+      within30Days f.daysSinceKnowEqualTerms ≠ .negated ∧
+      withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus ≠ .negated ∧
+      (f.infringement = .undetermined ∨ f.equalConditionsClaim = .undetermined ∨
+        within30Days f.daysSinceKnowEqualTerms = .undetermined ∨
+        withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus = .undetermined)) := by
+  dsimp only [infringingTransferOutcomes, periodEligible, FactStatus.all]
+  cases f.infringement <;> cases f.equalConditionsClaim <;>
+    cases within30Days f.daysSinceKnowEqualTerms <;>
+    cases withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus <;>
+    decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。直接将第 21 条第 2 款驳回结论展开至
+非自身原因不能行使与请求赔偿两项例外条件。 -/
+theorem infringing_transfer_status_only_expanded_iff (f : InfringingTransferFacts) :
+    (infringingTransferOutcomes f).statusOnlyClaimRejected = .established ↔
+      f.infringement = .established ∧
+      f.onlyConfirmationClaim = .established ∧
+      f.simultaneousPurchaseClaim = .negated ∧
+      (f.nonSelfReasonUnableToExercise = .negated ∨ f.damagesClaim = .negated) := by
+  dsimp only [infringingTransferOutcomes, nonSelfDamagesException, FactStatus.all]
+  cases f.infringement <;> cases f.onlyConfirmationClaim <;>
+    cases f.simultaneousPurchaseClaim <;> cases f.nonSelfReasonUnableToExercise <;>
+    cases f.damagesClaim <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。第 21 条双期限与驳回例外的回归对照：
+（1）2022-03-01 登记、2023-02-28 主张（知悉后 8 日）两期限均通过；
+（2）推至 2023-03-03 仍在 30 日内但已逾登记满一年上限，返回否定；
+（3）已登记但登记日期缺失且知悉后 8 日主张，一年上限待核返回未定；
+（4）仅请求确认效力时，非自身原因不能行使并请求赔偿才阻断驳回。 -/
+theorem infringing_transfer_art21_review_examples :
+    let base : InfringingTransferFacts :=
+      { infringement := .established
+        equalConditionsClaim := .established
+        daysSinceKnowEqualTerms := some 8
+        registrationStatus := .established
+        registrationChangeDate := some ⟨2022, 3, 1⟩
+        claimDate := some ⟨2023, 2, 28⟩
+        onlyConfirmationClaim := .established
+        simultaneousPurchaseClaim := .negated
+        nonSelfReasonUnableToExercise := .negated
+        damagesClaim := .established
+        preemptionExercised := .negated
+        transfereePurposeFrustrated := .negated }
+    (infringingTransferOutcomes base).equalConditionsPurchaseSupported = .established ∧
+    (infringingTransferOutcomes
+      { base with daysSinceKnowEqualTerms := some 11, claimDate := some ⟨2023, 3, 3⟩ }).equalConditionsPurchaseSupported = .negated ∧
+    (infringingTransferOutcomes
+      { base with registrationChangeDate := none }).equalConditionsPurchaseSupported = .undetermined ∧
+    (infringingTransferOutcomes base).statusOnlyClaimRejected = .established ∧
+    (infringingTransferOutcomes
+      { base with nonSelfReasonUnableToExercise := .established }).statusOnlyClaimRejected = .negated := by
+  decide
+
 @[legal_model] structure SpecialTransferBasis where
   statutoryOrInterpretiveBasis : FactStatus
   exchangeRulesAvailable : FactStatus
