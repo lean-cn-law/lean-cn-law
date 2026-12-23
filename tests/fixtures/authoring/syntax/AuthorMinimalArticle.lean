@@ -186,7 +186,7 @@ formalized_article phrasePaths retained_from .enacted2020 where
       | NOUN "b" => model toKey : ObjectId := ⟨"b"⟩ => { explanation := "Endpoint." }
       , { formalization := fun node =>
           model endKey := (routeParts.toKey, true) =>
-          model root_field route := (routeParts.startKey, routeParts.endKey) =>
+          model route := (routeParts.startKey, routeParts.endKey) =>
           model hidden := route.1 =>
           model afterRoute := routeParts.hidden => node }
     | PUNCT "."
@@ -200,6 +200,25 @@ example : routeParts.model.Shape :=
   ⟨routeParts.route⟩
 example : routeParts.model.expected.route = ((⟨"a"⟩, true), (⟨"b"⟩, true)) := rfl
 #guard routeParts.startKey != routeParts.endKey
+
+-- Keep both words but connect both endpoints to the same intermediate.
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article wrongPaths retained_from .enacted2020 where
+  | S wrongParts source 18 "1"
+    | NOUN export_term wrongTerm
+      | NOUN "a" => model fromKey : ObjectId := ⟨"a"⟩ => { explanation := "wrongParts.hidden" }
+      , { formalization := fun node =>
+          model startIdentity := wrongParts.fromKey =>
+          model startKey := (wrongParts.startIdentity, true) => node }
+    | NOUN
+      | NOUN "b" => model toKey : ObjectId := ⟨"b"⟩ => { explanation := "Endpoint." }
+      , { formalization := fun node =>
+          model endKey := (wrongParts.toKey, true) =>
+          model route := (wrongParts.startKey, wrongParts.startKey) =>
+          model hidden := route.1 =>
+          model afterRoute := wrongParts.hidden => node }
+    | PUNCT "."
 
 /-- error: the sentence needs a unique result or explicit root fields -/
 #guard_msgs in
@@ -303,7 +322,12 @@ formalized_article nestedSummary retained_from .enacted2020 where
     | VERB
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model summary := (outerSummary.act, outerSummary.members) => node }
+          model summary := (outerSummary.act, outerSummary.members) =>
+          model part := outerSummary.members =>
+          model checkAct := (fun act => act == outerSummary.act && !outerSummary.part.isEmpty) => node }
+
+example : outerSummary.model.Shape := ⟨outerSummary.members, outerSummary.summary⟩
+#guard outerSummary.checkAct outerSummary.act
 
 example : outerSummary.model.expected.summary =
     (outerSummary.act, [outerSummary.first, outerSummary.second]) := rfl

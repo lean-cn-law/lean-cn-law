@@ -5078,10 +5078,10 @@ private def finalWords (words : Array NamedModelWord) : Array NamedModelWord :=
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
 private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
-    MacroM (Option Syntax) := do
+    MacroM (Option (Syntax × NameSet)) := do
   if (finalWords words).size < 2 then return none
   -- A collection can be nested in a subject or object. In that case only
-  -- consider the sole model of a direct sentence child, never a local operation.
+  -- consider models of direct sentence children, never a local operation.
   let mut nested := false
   for word in words do
     if word.role.isNone then continue
@@ -5098,24 +5098,53 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
     for child in children do
       let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
       let some (_, some body) ← splitPhraseFields review | continue
-      let `(fun $node:ident => model $id:ident $[: $_:term]? := $_:term => $out:ident) := body | continue
-      if out.getId == node.getId then directResults := directResults.insert id.getId
+      let `(fun $node:ident => $chain:term) := body | continue
+      let mut current := chain
+      let mut names := #[]
+      repeat
+        let `(model $id:ident $[: $_:term]? := $_:term => $rest:term) := current | break
+        names := names.push id.getId
+        current := rest
+      if current.raw.isIdent && current.raw.getId == node.getId then
+        for name in names do directResults := directResults.insert name
     if directResults.isEmpty then return none
-  let allowed := directResults
-  let visit : Syntax → StateT Nat MacroM Syntax := fun stx => do
-    let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
+  -- Collect named computations before selecting a result. An intermediate
+  -- phrase can itself depend on other phrases; only qualified edges count.
+  let gather : Syntax → StateT (Array NamedModelWord) MacroM Syntax := fun stx => do
+    let `(model $name:ident $[: $ty:term]? := $value:term => $_:term) :=
         (⟨stx⟩ : TSyntax `term) | return stx
-    if !allowed.isEmpty && !allowed.contains name.getId then return stx
     if words.any (fun word => word.name.getId == name.getId) then return stx
     let bound := mkIdentFrom name (mapping ++ name.getId)
     let node : NamedModelWord := ⟨name, bound, ← nodeValueType ty value, value,
       none, none, none, none, none⟩
-    let (seen, _) ← scheduleModelNode words node {} {} #[]
-    unless words.all (fun word => seen.contains word.name.getId) do return stx
-    modify (· + 1)
+    modify (·.push node)
+    return stx
+  let (_, phrases) ← (tree.rewriteBottomUpM gather).run #[]
+  let mut names : NameSet := {}
+  for phrase in phrases do
+    if names.contains phrase.name.getId then return none
+    names := names.insert phrase.name.getId
+  -- Preserve the direct summary when a separate case query also reaches
+  -- all words indirectly. Never break a tie by declaration order.
+  let mut results := #[]
+  for pool in #[words, words ++ phrases] do
+    for phrase in phrases do
+      if nested && !directResults.contains phrase.name.getId then continue
+      let (seen, _) ← scheduleModelNode pool phrase {} {} #[]
+      if words.all (fun word => seen.contains word.name.getId) then
+        results := results.push (phrase.name.getId, seen)
+    unless results.isEmpty do break
+  let #[(result, seen)] := results | return none
+  let mut inputs : NameSet := {}
+  for phrase in phrases do
+    let key := phrase.name.getId
+    if key != result && seen.contains key then inputs := inputs.insert key
+  let promoted ← tree.rewriteBottomUpM fun stx => do
+    let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
+        (⟨stx⟩ : TSyntax `term) | return stx
+    unless result == name.getId || inputs.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
-  let (result, count) ← (Syntax.rewriteBottomUpM (m := StateT Nat MacroM) visit tree).run 0
-  return if count == 1 then some result else none
+  return some (promoted, inputs)
 
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
     (termScope : Option (TSyntax `term)) (inputs : NameSet)
@@ -5621,9 +5650,11 @@ macro_rules
       let termScope := if containsVersionedNode tree then none else some reuseScope
       let lower := fun t => lowerNamedModelWords projections mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower tree
-      let (loweredWords, words) ← match ← inferPhraseResult mapping.getId directChildren tree words with
-        | some promoted => lower promoted
-        | none => pure (loweredWords, words)
+      let (loweredWords, words, sentenceInputs) ← match ← inferPhraseResult mapping.getId directChildren tree words with
+        | some (promoted, privateInputs) => do
+          let (lowered, fields) ← lower promoted
+          pure (lowered, fields, privateInputs.foldl (fun acc key => acc.insert key) inputs)
+        | none => pure (loweredWords, words, inputs)
       let mut authoredTree : TSyntax `term := ⟨loweredWords⟩
       let mut seen : NameSet := {}
       for word in words do
@@ -5649,7 +5680,7 @@ macro_rules
           def $names : CnLaw.Organization.IdentityNames $model :=
             ⟨[$(org.spelling)], by decide, by decide, by decide, false, []⟩))
       let (base, model, shape, boundWords, withModel) ←
-        compileSentenceModel mapping ⟨reading.raw⟩ words termScope inputs commands
+        compileSentenceModel mapping ⟨reading.raw⟩ words termScope sentenceInputs commands
       commands := withModel
       for word in words do
         let slot := word.name

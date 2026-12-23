@@ -36,7 +36,7 @@ formalized_article article69
                 { explanation := "向同一相对机关报告工作。" }
           | NOUN "工作" => model work := leadership.work => { explanation := "限定报告的内容。" }
       , { formalization := fun node =>
-          model root_field obligation : (NKind × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId) :=
+          model obligation : (NKind × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId) :=
             (NKind.duty, accountability.actor, accountability.recipient,
               (accountability.duties.map Prod.fst), accountability.work) =>
           model performanceAt :=

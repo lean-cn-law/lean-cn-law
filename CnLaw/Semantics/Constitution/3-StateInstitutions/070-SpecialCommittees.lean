@@ -178,7 +178,7 @@ formalized_article article70
               model bill : ObjectId := ⟨"cn.constitution.art70.bill"⟩ =>
                 { explanation := "为三个动作共同指向的议案。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (NKind × CnLaw.LegalModel.ScopeQuantifier × CnLaw.Objects.ObjectRef × List CnLaw.Objects.ObjectRef × ObjectId ×
               List ObjectId × ObjectId × ObjectId) :=
             (.duty, billWork.scope, billWork.unit, billWork.leaders, billWork.leadership,

@@ -142,7 +142,7 @@ formalized_article article44
       , { formalization := fun node =>
             model protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → ObjectId → FactStatus))
                 (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
               { applies := fun (scope, retired) => scope.and

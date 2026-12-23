@@ -103,7 +103,7 @@ formalized_article article12
               { applies := fun (inScope, protectedProperty) => inScope.and protectedProperty
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model root_field dutyFor :
+            model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
               (fun inScope actor classify =>
                 (protectProperty.rule.activeStatus
