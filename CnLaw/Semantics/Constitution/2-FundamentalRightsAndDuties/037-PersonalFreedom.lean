@@ -310,15 +310,10 @@ formalized_article article37
         , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
             formalization := fun node =>
               model body := prohibitDetentionAndSearch.searchObject =>
-              model bodySearchBan :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus)
-                  (NKind × ObjectId) FactStatus) :=
-                { applies := fun (inScope, citizen, search, unlawfulSearch) =>
-                    inScope.and (citizen.and (prohibitDetentionAndSearch.searchTest.combinePair unlawfulSearch search))
-                  blocked := fun _ => .negated
-                  effect := (prohibitDetentionAndSearch.searchModality,
-                    prohibitDetentionAndSearch.body) } =>
+              model bodySearchBan :=
+                (((CompiledCondition.fact.combine (flip prohibitDetentionAndSearch.searchTest.combinePair)
+                    CompiledCondition.fact).prepend .all).withScope.toRule
+                  (prohibitDetentionAndSearch.searchModality, prohibitDetentionAndSearch.body)) =>
               model evidenceFor :
                 (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                   ObjectId → FactStatus) :=

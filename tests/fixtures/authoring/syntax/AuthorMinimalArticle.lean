@@ -925,6 +925,30 @@ open CnLaw.Organization in
     [.error .negated, .error .negated, .error .negated] => true
   | _, _, _ => false
 
+-- A dependent rule cannot bypass the supplied rule's exception, or
+-- inherit its effect. Unknown evidence on either side remains unknown.
+open CnLaw.Organization in
+#guard
+  let premise := CompiledCondition.fact.toRule CnLaw.NKind.right
+  let run := fun block =>
+    let actual := { premise with blocked := fun _ => block }
+    let duty := (CompiledCondition.ofRule actual).withScope.toRule CnLaw.NKind.duty
+    duty.conclusion (.established, .established)
+  match run .negated, run .established, run .undetermined with
+  | .ok .duty, .error .negated, .error .undetermined => true
+  | _, _, _ => false
+
+-- Only the selected members participate. The reduction is supplied by
+-- the interpretation and changes neither the observations nor their keys.
+open CnLaw.Organization in
+#guard
+  let base : CompiledCondition FactStatus := ⟨id, [`observed]⟩
+  let evidence := fun n : Nat => if n == 1 then FactStatus.established else .undetermined
+  let plan := base.atNodes [1, 2] FactStatus.any
+  plan.inputs == [`observed] && plan.evaluate evidence == .established &&
+    (base.atNodes [1, 2] FactStatus.all).evaluate evidence == .undetermined &&
+    (base.atNodes [2, 3] FactStatus.any).evaluate evidence == .undetermined
+
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
 #check

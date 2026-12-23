@@ -48,14 +48,10 @@ formalized_article article39
       , { formalization := fun node =>
             model protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
-            model protection :
-              (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus) × FactStatus)
-                (NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, identity, residence) =>
-                  let citizenship := dwellingInviolable.citizenship
-                  scope.and ((citizenship.activeStatus identity).and residence)
-                blocked := fun _ => .negated
-                effect := (.right, dwellingInviolable.protectedAgainst.subject) } =>
+            model protection :=
+              (((CompiledCondition.ofRule dwellingInviolable.citizenship).combine
+                  FactStatus.and CompiledCondition.fact).withScope.toRule
+                (NKind.right, dwellingInviolable.protectedAgainst.subject)) =>
             model protectedAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →

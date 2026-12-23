@@ -254,13 +254,10 @@ formalized_article article41
           model performanceKeys : List (ObjectId × ObjectId) :=
             (handlePetitions.predicates.map fun (head, relation, dependent) =>
               if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
-          model handlingRule :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, citizen, responsible, submitted) =>
-                let eligible := handlePetitions.anySubmission (handlePetitions.petitions.map submitted)
-                scope.and (citizen.and (responsible.and eligible))
-              blocked := fun _ => .negated
-              effect := (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst) } =>
+          model handlingRule :=
+            ((((CompiledCondition.fact.atNodes handlePetitions.petitions
+                handlePetitions.anySubmission).prepend .all).prepend .all).withScope.toRule
+              (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst)) =>
           model dutiesAt :=
             (fun (who event organ : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -366,13 +363,10 @@ formalized_article article41
             model entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
               { explanation := "返还或支付的具体请求另依法律。" }
       , { formalization := fun node =>
-          model compensationRule :
-            (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, actor, infringed, harmed, caused, legalBasis) =>
-                let official := FactStatus.any (seekCompensation.liableActors.map actor)
-                scope.and (official.and (infringed.and (harmed.and (caused.and legalBasis))))
-              blocked := fun _ => .negated
-              effect := (seekCompensation.compensationModality, seekCompensation.compensation) } =>
+          model compensationRule :=
+            (((CompiledCondition.fact.atNodes seekCompensation.liableActors FactStatus.any).combine
+                FactStatus.and (((CompiledCondition.fact.prepend .all).prepend .all).prepend .all)).withScope.toRule
+              (seekCompensation.compensationModality, seekCompensation.compensation)) =>
           model compensationFor :
             ({Key : Type} → Key → (Key → FactStatus) →
               (Key → ObjectId → FactStatus) → (Key → FactStatus) →

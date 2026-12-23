@@ -192,6 +192,12 @@ def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
 It may itself be the applicability of a provision with no other conditions. -/
 def CompiledCondition.fact : CompiledCondition FactStatus := ⟨id, []⟩
 
+/-- When the premise is another rule, keep its own applicability and
+exceptions. The conclusion of the new rule is independent of its effect. -/
+def CompiledCondition.ofRule (rule : RulePair.Rule Facts Effect FactStatus) :
+    CompiledCondition Facts :=
+  ⟨rule.activeStatus, []⟩
+
 /-- Combine observations from independent parts of the same case using
 the relation bound to their governing node. Each side keeps its own
 evidence type and source keys. -/
@@ -212,6 +218,13 @@ The caller still controls time, identity and the observation itself. -/
 def CompiledCondition.atNode {α : Type} (plan : CompiledCondition Facts) (node : α) :
     CompiledCondition (α → Facts) :=
   ⟨fun observe => plan.evaluate (observe node), plan.inputs⟩
+
+/-- Evaluate the same plan at each selected member. Only the bound
+interpretation determines how to combine the resulting observations. -/
+def CompiledCondition.atNodes {α : Type} (plan : CompiledCondition Facts)
+    (nodes : List α) (reduce : List FactStatus → FactStatus) :
+    CompiledCondition (α → Facts) :=
+  ⟨fun observe => reduce (nodes.map fun key => (plan.atNode key).evaluate observe), plan.inputs⟩
 
 /-- Restrict any compiled requirement to a separately established scope.
 Preserve the operand identities and keep the actual evidence as the second

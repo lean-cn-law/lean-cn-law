@@ -241,13 +241,9 @@ formalized_article article22
         , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
       , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
           formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, landmarks, preciousRelics, otherImportantHeritage) =>
-                  inScope.and (landmarks.or (preciousRelics.or otherImportantHeritage))
-                blocked := fun _ => .negated
-                effect := protectHeritage.protectionKind } =>
+            model protection :=
+              (((CompiledCondition.fact.prepend .any).prepend .any).withScope.toRule
+                protectHeritage.protectionKind) =>
             model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope actor evidence =>
