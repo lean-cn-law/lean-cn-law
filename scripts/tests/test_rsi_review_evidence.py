@@ -450,13 +450,70 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
                 meta = rsi._review_metadata(self.node(*reviews), files=["docs/ROADMAP.md"], files_complete=True)
                 self.assertFalse(meta["independent_converged_head"])
 
-        # Only Reviewer A posting a full converged audit clears A's UNVERIFIED.
+        # Only Reviewer A posting a full converged audit clears A's UNVERIFIED,
+        # OR an independent successor Reviewer B explicitly writing `补验核销 @a：<实证>` in a full V2 CONVERGED audit.
         cleared = rsi._review_metadata(
             self.node(self.review(login="a", body=unverified_item), self.review(login="a", body=AUDIT_V2)),
             files=["docs/ROADMAP.md"],
             files_complete=True,
         )
         self.assertTrue(cleared["independent_converged_head"])
+
+        successor_clear = AUDIT_V2.replace(
+            "- **E**: PASS — 新增逻辑具备 fail-closed 边界和单元测试。",
+            "- **E**: PASS — 补验核销 @a：已独立复核原缺口并在最新提交验证通过。",
+        )
+        self.assertIn("补验核销 @a", successor_clear)
+        cleared_by_b = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_clear)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertTrue(cleared_by_b["independent_converged_head"])
+
+        # Explicit BLOCK from Reviewer A CANNOT be cleared by Reviewer B's `补验核销 @a`.
+        cannot_clear_block = rsi._review_metadata(
+            self.node(self.review(login="a", body=contradiction_block), self.review(login="b", body=successor_clear)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertFalse(cannot_clear_block["independent_converged_head"])
+
+        # High-impact PR: successor B's V2 audit MUST include High-Impact to clear A's UNVERIFIED.
+        hi_blocked = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_clear)),
+            files=[".agents/skills/lean-cn-law-pr-review/SKILL.md"],
+            files_complete=True,
+        )
+        self.assertFalse(hi_blocked["independent_converged_head"])
+        successor_hi_clear = AUDIT_V2_HIGH_IMPACT.replace(
+            "- **E**: PASS — 边界校验和正反回归全部通过。",
+            "- **E**: PASS — 补验核销 @a：已独立复核全部高影响路径与单测通过。",
+        )
+        self.assertIn("补验核销 @a", successor_hi_clear)
+        hi_cleared = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_hi_clear)),
+            files=[".agents/skills/lean-cn-law-pr-review/SKILL.md"],
+            files_complete=True,
+        )
+        self.assertTrue(hi_cleared["independent_converged_head"])
+
+        # Unified Chinese advisory sections (`**非阻塞后继增强**` + `**仓库自进化建议**`) both parse cleanly,
+        # while duplicate same-category evolution sections (`**仓库自进化建议**` + `**Micro-RSI**`) are rejected.
+        both_advisory = AUDIT_V2.replace(
+            "**VERDICT: CONVERGED**",
+            "**非阻塞后继增强**\n- [后继增强] cn_08_001#86 | 接续建模撤销假释 | 新增全称定理\n\n"
+            "**仓库自进化建议**\n- [基建进化] scripts/preflight_pr.py | 补齐预检 | 增补单测\n\n"
+            "**VERDICT: CONVERGED**",
+        )
+        self.assertEqual(rsi._audit_verdict(both_advisory, HEAD), "CONVERGED")
+        dup_evolution = AUDIT_V2.replace(
+            "**VERDICT: CONVERGED**",
+            "**仓库自进化建议**\n- [基建进化] scripts/preflight_pr.py | 补齐预检 | 增补单测\n\n"
+            "**Micro-RSI**\n- 重复的自进化区块不应通过。\n\n"
+            "**VERDICT: CONVERGED**",
+        )
+        self.assertNotEqual(rsi._audit_verdict(dup_evolution, HEAD), "CONVERGED")
 
     def test_v2_outer_high_impact_check_and_incomplete_file_fetch_budget(self):
         # Missing High-Impact on a high-impact path blocks convergence (even if file list is partial).
