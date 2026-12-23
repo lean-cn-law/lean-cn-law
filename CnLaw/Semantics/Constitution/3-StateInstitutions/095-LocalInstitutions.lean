@@ -57,7 +57,7 @@ formalized_article article95
             model government := autonomousComposition.government =>
               { explanation := "与人大并列的政府类别，不把自治地方的限定移入。" }
       , { formalization := fun node =>
-          model root_field required :=
+          model required :=
             (fun (system area : ObjectId) body =>
               system == divisionOutline.system && ordinaryLocal.areas.contains area &&
                 ordinaryLocal.bodies.contains body) =>
@@ -96,7 +96,7 @@ formalized_article article95
           model prescribe := reservation.prescribe =>
             { explanation := "复用第七十八条的规定行为，不带入全国人大的组织范围。" }
       , { formalization := fun node =>
-          model root_field reserved :=
+          model reserved :=
             (fun body (matter form : ObjectId) =>
               localOrganization.organs.contains body && matter == localOrganization.structureOf &&
                 form == localOrganization.statute) =>
@@ -183,7 +183,7 @@ formalized_article article95
               { explanation := "组织和工作都由法律规定。" }
       | VERB "规定" => model prescribe := localOrganization.prescribe => { explanation := "本句的规范规定行为。" }
       , { formalization := fun node =>
-          model root_field bases :=
+          model bases :=
             (autonomyReservation.sections.map fun part =>
               (autonomyReservation.constitution, autonomyReservation.chapter, part,
                autonomyReservation.specify, autonomyReservation.basic, autonomyReservation.principles)) =>

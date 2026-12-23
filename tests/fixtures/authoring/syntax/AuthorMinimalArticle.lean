@@ -637,6 +637,27 @@ formalized_article sharedDataExample retained_from .enacted2020 where
 example : sharedData.model.Shape := ⟨sharedData.members, sharedData.payload⟩
 #guard sharedData.applies ⟨"a"⟩ ⟨"x"⟩ && !sharedData.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- A rule can itself be a predicate. Evaluating facts does not replace the rule.
+formalized_article functionalRuleExample retained_from .enacted2020 where
+  | S functionalRule source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model required := (fun (who what : ObjectId) =>
+            functionalRule.members.contains who && what == functionalRule.act) =>
+          model establishedAt := (fun (fact : Option Bool) (who what : ObjectId) =>
+            if functionalRule.required who what && functionalRule.manner == ⟨"z"⟩ then fact else some false) => node }
+
+example : functionalRule.model.Shape := ⟨functionalRule.members, functionalRule.required⟩
+#guard functionalRule.establishedAt none ⟨"a"⟩ ⟨"x"⟩ == none
+#guard functionalRule.establishedAt (some true) ⟨"a"⟩ ⟨"x"⟩ == some true
+#guard functionalRule.establishedAt (some true) ⟨"z"⟩ ⟨"x"⟩ == some false
+
 formalized_article copiedDataExample retained_from .enacted2020 where
   | S copiedData source 135 "1"
     | NOUN collect members

@@ -278,7 +278,7 @@ formalized_article projections retained_from .enacted1982 where
         model view : (CnLaw.Objects.ObjectId × Bool) := (⟨"fixture.organization"⟩, true) =>
           { explanation := "测试组织", value := .term view }
     | NOUN "标识" =>
-        model root_field direct : CnLaw.Objects.ObjectId := identifier.view.fst =>
+        model direct : CnLaw.Objects.ObjectId := identifier.view.fst =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 #guard identifier.model.expected.direct == identifier.view.fst
@@ -351,7 +351,7 @@ private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :
 formalized_article archived retained_from .amended2004 where
   | S anchorClause source 4 "1"
     | NOUN "中华人民共和国各民族一律平等" =>
-        model root_field marker : String := "anchor" =>
+        model marker : String := "anchor" =>
           { explanation := "只核对地址。", value := .term marker }
     | PUNCT "。"
   | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试", value := some qualities })

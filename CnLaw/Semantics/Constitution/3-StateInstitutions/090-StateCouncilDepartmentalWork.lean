@@ -103,12 +103,13 @@ formalized_article article90
               model issue : ObjectId := ⟨"cn.constitution.art90.issue"⟩ =>
                 { explanation := "讨论决定的对象。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (List (CnLaw.Objects.ObjectRef × (ClauseKey `office)) × ObjectId × List ObjectId × List ObjectId) :=
             (departments.heads, departments.work, departments.meetingActions, departments.decisionActions) =>
           model canLeadMeeting :=
             (fun (kind : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
-              departments.heads.contains (kind, office) && departments.meetingActions.contains act &&
+              let (heads, _, actions, _) := departments.rule
+              heads.contains (kind, office) && actions.contains act &&
                 ((kind == departments.ministry && meeting == departments.ministryMeeting) ||
                   (kind == departments.commission &&
                     departments.commissionMeetings.contains meeting))) => node }

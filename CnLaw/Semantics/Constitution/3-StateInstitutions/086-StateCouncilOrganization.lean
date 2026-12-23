@@ -81,10 +81,10 @@ formalized_article article86
             model secretarySeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.secretaryGeneral"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。" }
       , { formalization := fun node =>
-          model root_field compositionRule :=
+          model compositionRule :=
             (composition.cabinet, composition.slots) =>
           model seatScope :=
-            (fun (office : (ClauseKey `office)) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
+            (fun (office : (ClauseKey `office)) => (composition.compositionRule.2.find? (fun row => row.1 == office)).map Prod.snd) =>
             node }
     | PUNCT "。"
   | S councilResponsibility source 86 "2"  -- AI 层级原文：句子｜国务院实行总理负责制。

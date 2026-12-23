@@ -56,14 +56,14 @@ formalized_article article84
             model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
               { explanation := "职位与具体持有人分开。" }
       , { formalization := fun node =>
-          model root_field rule :=
+          model rule :=
             (succession.successor, succession.succeed, succession.target) =>
           model successionAt :=
             (fun (holder : (ClauseKey `office)) (vacancyCase : ObjectId)
                 (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all [.ofBool (holder == succession.successor),
+              FactStatus.all [.ofBool (holder == succession.rule.1),
                 vacant vacancyCase succession.vacantOffice,
-                (vacant vacancyCase succession.successor).not]) => node }
+                (vacant vacancyCase succession.rule.1).not]) => node }
     | PUNCT "。"
   | S electVice source 84 "2"  -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
     | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国副主席缺位的时候
@@ -89,13 +89,13 @@ formalized_article article84
           model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。" }
       , { formalization := fun node =>
-          model root_field authority :=
+          model authority :=
             (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
           model electionRequiredAt :=
             (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)
                 (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all [.ofBool (actor == electVice.elector),
-                vacant vacancyCase electVice.vacantOffice,
+              FactStatus.all [.ofBool (actor == electVice.authority.1),
+                vacant vacancyCase electVice.authority.2.2,
                 (vacant vacancyCase election.electPresident).not]) => node }
     | PUNCT "。"
   | S jointVacancy source 84 "3"
@@ -156,24 +156,25 @@ formalized_article article84
               { explanation := "沿用第七十九条的国家职务。" }
         | NOUN "职位" => model position := succession.position => { explanation := "代理主席职位。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (List (ClauseKey `office) × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=
             (jointVacancy.vacantOffices, jointVacancy.elector, jointVacancy.byElection,
               jointVacancy.committee, jointVacancy.chair, jointVacancy.actingOffice) =>
           model bothVacant :=
             (fun (vacancyCase : ObjectId) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all (jointVacancy.vacantOffices.map (vacant vacancyCase))) =>
+              FactStatus.all (jointVacancy.rule.1.map (vacant vacancyCase))) =>
           model electionRequiredAt :=
             (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              (FactStatus.ofBool (actor == jointVacancy.elector)).and (bothVacant vacancyCase vacant)) =>
+              (FactStatus.ofBool (actor == jointVacancy.rule.2.1)).and (bothVacant vacancyCase vacant)) =>
           model actingAt :=
             (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : (ClauseKey `office))
                 (vacant : ObjectId → (ClauseKey `office) → FactStatus)
                 (pending : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
+              let (_, elector, electionAct, committee, chair, acting) := jointVacancy.rule
               FactStatus.all [.ofBool
-                (organ == jointVacancy.committee && role == jointVacancy.chair && office == jointVacancy.actingOffice),
+                (organ == committee && role == chair && office == acting),
                 bothVacant vacancyCase vacant,
-                pending vacancyCase jointVacancy.elector jointVacancy.byElection jointVacancy.pending]) => node }
+                pending vacancyCase elector electionAct jointVacancy.pending]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PresidentialVacancies

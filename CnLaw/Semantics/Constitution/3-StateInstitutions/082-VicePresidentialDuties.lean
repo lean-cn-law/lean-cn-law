@@ -88,7 +88,7 @@ formalized_article article82
               model power : ObjectId := ⟨"cn.constitution.art82.power"⟩ =>
                 { explanation := "须核具体职权在此次委托范围内。" }
       , { formalization := fun node =>
-          model root_field permission :
+          model permission :
             (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (delegation.permissionKind, delegation.vice, delegation.principal, delegation.entrust,
               delegation.perform, delegation.partialExtent) =>
@@ -96,10 +96,11 @@ formalized_article article82
             (fun (holder principal : (ClauseKey `office)) (person event r delegatedPower : ObjectId)
                 (entrusted : (ClauseKey `office) → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (within : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (holder == delegation.vice && principal == delegation.principal &&
+              let (_, vice, delegator, entrust, _, extent) := delegation.permission
+              FactStatus.all [.ofBool (holder == vice && principal == delegator &&
                 principal == delegation.powerOwner),
-                entrusted principal person event r delegation.entrust,
-                within r event delegatedPower delegation.power delegation.partialExtent]) => node }
+                entrusted principal person event r entrust,
+                within r event delegatedPower delegation.power extent]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.VicePresidentialDuties

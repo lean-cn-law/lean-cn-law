@@ -80,16 +80,17 @@ formalized_article article77
           | PART "的", { explanation := "限定罢免所针对的代表。", value := .term recallPower.elect }
         | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "同一代表身份。" }
       , { formalization := fun node =>
-          model root_field authority :=
+          model authority :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>
           model authorizedAt :=
             (fun (person mandate event : ObjectId) (unit : CnLaw.Objects.ObjectRef)
                 (holding : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (returned : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (followed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              let (_, _, statute, procedure) := recallPower.authority
               FactStatus.all [holding person mandate powerOrgans.npc recallPower.deputy,
                 returned person mandate unit recallPower.thisUnit,
-                followed person mandate unit event recallPower.statute recallPower.procedure]) => node }
+                followed person mandate unit event statute procedure]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.DeputySupervisionAndRecall

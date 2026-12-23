@@ -164,7 +164,7 @@ formalized_article article91
               model interference : ObjectId := ⟨"cn.constitution.art91.interference"⟩ =>
                 { explanation := "禁止的是干涉。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
              (CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office) × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
             (independence.agency, independence.cabinet, independence.premier, independence.statute,
               independence.independent, independence.auditObject, independence.prohibition, independence.interference) =>
@@ -173,15 +173,17 @@ formalized_article article91
                 (event : ObjectId)
                 (classified : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus)
                 (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `office) → ObjectId → FactStatus) =>
+              let (agency, cabinet, premier, statute, _, audit, _, _) := independence.rule
               FactStatus.all [.ofBool ((kind,authority,leadership) ==
-                (independence.agency,independence.auditObject,independence.premier)),
-                .ofBool (organ != .object independence.cabinet),
-                classified organ independence.cabinet kind,
-                evidence organ event authority leadership independence.statute]) =>
+                (agency, audit, premier)),
+                .ofBool (organ != CnLaw.Objects.ObjectRef.object cabinet),
+                classified organ cabinet kind,
+                evidence organ event authority leadership statute]) =>
           model interferenceBar :=
             (fun (subject behavior : ObjectId) =>
+              let (_, _, _, _, _, _, _, interference) := independence.rule
               independence.outsiders.contains subject &&
-                behavior == independence.interference) => node }
+                behavior == interference) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilAudit

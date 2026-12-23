@@ -5458,11 +5458,18 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   -- sentence's data result. Check the actual constants after elaboration:
   -- a shadowed binder or a value-equal copy cannot establish this edge.
   let mut checks := #[]
-  if results.isEmpty then
+  let soleEvaluator := match results with
+    | #[(name, _)] => phrases.any (fun p => p.name.getId == name && isQuery p)
+    | _ => false
+  if results.isEmpty || soleEvaluator then
     if let #[chain] := chains then
       let direct := phrases.filter fun p => chain.contains p.name.getId
-      if let #[data] := direct.filter (fun p => !isQuery p) then
-        let queries := direct.filter isQuery
+      let referenced := direct.filter fun p => direct.any fun q =>
+        isQuery q && readsSentenceNode p q.value.raw
+      let dataNodes := direct.filter (fun p => !isQuery p)
+      let candidates := if dataNodes.isEmpty then referenced else dataNodes
+      if let #[data] := candidates then
+        let queries := direct.filter fun p => isQuery p && p.name.getId != data.name.getId
         let localData := { data with bound := data.name }
         let consumes := fun (q : NamedModelWord) =>
           let shadows := q.value.raw.find? fun part =>
@@ -5481,13 +5488,13 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
           if (words.filter (fun w => covered.contains w.name.getId)).size >= 2 &&
               words.all supported && !deferred.any (fun earlier =>
                 readsSentenceNode earlier data.value.raw || readsSentenceNode earlier data.type.raw) then
-            results := results.push (data.name.getId, covered)
+            results := #[(data.name.getId, covered)]
             let source := data.bound
             checks := checks.push (← `(run_cmd do
               let sourceInfo ← Lean.getConstInfo ``$source
               let ty ← Lean.Elab.Command.liftTermElabM do Lean.Meta.whnf sourceInfo.type
-              if ty.isForall then
-                throwError "a function cannot be inferred as the shared data result"))
+              if ty.isForall != $(quote (isQuery data)) then
+                throwError "the selected node has an incompatible query type"))
             for query in queries do
               let target := query.bound
               checks := checks.push (← `(run_cmd do

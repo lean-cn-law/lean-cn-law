@@ -59,7 +59,7 @@ formalized_article article85
               model administration : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩) =>
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。" }
       , { formalization := fun node =>
-          model root_field status :
+          model status :
             (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (identity.cabinet, identity.centralGovernment, identity.principal, identity.executive,
               identity.administration, identity.administrativeRank) =>
@@ -67,7 +67,8 @@ formalized_article article85
             (fun (organ : CnLaw.Objects.ObjectRef) => if organ == .object identity.cabinet then some status else none) =>
           model executesFor :=
             (fun (organ principal : CnLaw.Objects.ObjectRef) =>
-              organ == .object identity.cabinet && principal == identity.principal) => node }
+              let (cabinet, _, authority, _, _, _) := identity.status
+              organ == CnLaw.Objects.ObjectRef.object cabinet && principal == authority) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilIdentity
