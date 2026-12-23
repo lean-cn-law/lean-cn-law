@@ -65,7 +65,7 @@ formalized_article article103
           | NUM "若干人" => model memberCount : Option Nat := none => { explanation := "不推定与副主任人数相等。" }
       | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
       , { formalization := fun node =>
-          model root_field seats :=
+          model seats :=
             (localSeats.inclusive, localSeats.threshold, localSeats.congress, localSeats.committee, localSeats.compose,
              localSeats.chair, (localSeats.vice, localSeats.viceCount), (localSeats.ordinary, localSeats.memberCount)) => node }
     | PUNCT "，"
@@ -80,7 +80,7 @@ formalized_article article103
         | VERB "报告" .conj => model report := accountability.report => { explanation := "报告本委员会工作。" }
       | NOUN "工作" => model work := accountability.work => { explanation := "报告对象。" }
       , { formalization := fun node =>
-          model root_field performanceAt :=
+          model performanceAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) committee congress matter action => do
               let .category sys cat := localSeats.recipient | none
               if localSeats.duties.contains action then

@@ -203,7 +203,7 @@ formalized_article article107
                 model order := StateCouncilPowers.powers.orderBinding12.id =>
                   { explanation := "上级行政机关命令。" }
       , { formalization := fun node =>
-          model root_field implementation :=
+          model implementation :=
             (fun place issuer level document =>
               if townshipDuties.places.contains place &&
                 ((issuer == townshipDuties.congress && level == townshipDuties.same && document == townshipDuties.resolution) ||
@@ -221,7 +221,7 @@ formalized_article article107
           model work : ObjectId := ⟨"cn.subject.administrativeWork"⟩ =>
             { explanation := "不照搬第一款列举。" }
       , { formalization := fun node =>
-          model root_field administrationRule :=
+          model administrationRule :=
             (townshipDuties.places, townshipDuties.government, townshipDuties.manage,
               townshipDuties.scope, townshipDuties.work) => node }
     | PUNCT "。"

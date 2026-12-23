@@ -310,6 +310,40 @@ formalized_article incompleteSummary retained_from .enacted2020 where
 
 example : partialResult.model.Shape := ⟨partialResult.members⟩
 
+-- Each predicate reads its own action. Swapping the actions preserves
+-- the words and the union of the inputs but loses both local bindings.
+formalized_article pairedPredicates retained_from .enacted2020 where
+  | S paired source 134 "1"
+    | NOUN "A" => model actor : ObjectId := ⟨"a"⟩ => { explanation := "Actor." }
+    | VERB
+      | VERB "X" => model first : ObjectId := ⟨"x"⟩ => { explanation := "First." }
+      , { formalization := fun node =>
+          model left := (paired.actor, paired.first) => node }
+    | VERB .conj
+      | VERB "Y" => model second : ObjectId := ⟨"y"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model right := (paired.actor, paired.second) => node }
+    | PUNCT "."
+
+example : paired.model.Shape := ⟨paired.left, paired.right⟩
+example : paired.model.expected.left = (paired.actor, paired.first) := rfl
+example : paired.model.expected.right = (paired.actor, paired.second) := rfl
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article swappedPredicates retained_from .enacted2020 where
+  | S swapped source 134 "1"
+    | NOUN "A" => model actor : ObjectId := ⟨"a"⟩ => { explanation := "Actor." }
+    | VERB
+      | VERB "X" => model first : ObjectId := ⟨"x"⟩ => { explanation := "First." }
+      , { formalization := fun node =>
+          model left := (swapped.actor, swapped.second) => node }
+    | VERB .conj
+      | VERB "Y" => model second : ObjectId := ⟨"y"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model right := (swapped.actor, swapped.first) => node }
+    | PUNCT "."
+
 -- A collection within the first phrase supplies a direct sentence result.
 -- Moving the same calculation down into the collection keeps it local.
 formalized_article nestedSummary retained_from .enacted2020 where

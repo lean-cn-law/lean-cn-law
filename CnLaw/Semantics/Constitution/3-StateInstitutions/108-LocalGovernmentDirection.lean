@@ -63,7 +63,7 @@ formalized_article article108
             model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ =>
               { explanation := "不以领导关系证明已有决定。" }
       , { formalization := fun node =>
-          model root_field direction :=
+          model direction :=
             (governmentDirection.inclusive, governmentDirection.rank, governmentDirection.actor,
               governmentDirection.lead, governmentDirection.agencies, governmentDirection.work) => node }
     | PUNCT "，"
@@ -96,7 +96,7 @@ formalized_article article108
             model decision := StateCouncilPowers.powers.decisionBinding10.id =>
               { explanation := "本句未列命令。" }
       , { formalization := fun node =>
-          model root_field competenceAt :=
+          model competenceAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer link (kind : ObjectRef) document form act => do
               let .category sys cat := governmentDirection.actor | none
               let .category issuerSystem issuerKind := kind | none

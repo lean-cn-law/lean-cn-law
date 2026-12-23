@@ -5134,15 +5134,51 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
       if words.all (fun word => seen.contains word.name.getId) then
         results := results.push (phrase.name.getId, seen)
     unless results.isEmpty do break
-  let #[(result, seen)] := results | return none
+  -- A coordinated predicate can give one result per direct branch. Each
+  -- branch must own an input and account for every input in its subtree.
+  -- Shared arguments outside the predicates need coverage by the group.
+  let mut selected : NameSet := {}
+  let mut seen : NameSet := {}
+  if let #[(result, covered)] := results then
+    selected := selected.insert result
+    seen := covered
+  else
+    unless results.isEmpty do return none
+    let mut count := 0
+    for child in children do
+      unless child.raw[1].isIdent && child.raw[1].getId == `VERB do continue
+      let `(articleIndentedLine| | $_tag:ident $[. $marks:ident]* $_exports:articlePhraseExport* $parts:articleIndentedLine* , $review:term) := child | return none
+      unless (if count == 0 then marks.isEmpty else marks.size == 1 && directConjunct child) do return none
+      let some (_, some body) ← splitPhraseFields review | return none
+      let `(fun $node:ident => model $id:ident $[: $_:term]? := $_:term => $out:ident) := body | return none
+      unless out.getId == node.getId do return none
+      let some phrase := phrases.find? (·.name.getId == id.getId) | return none
+      let (covered, _) ← scheduleModelNode (words ++ phrases) phrase {} {} #[]
+      -- Match declarations, never a mention in a review or query.
+      let declares := fun (key : Name) (part : Syntax) => Id.run do
+        let t : TSyntax `term := ⟨part⟩
+        if let `(model $n:ident $[: $_:term]? := $_:term => $_:term) := t then
+          return n.getId == key
+        if let `(use_term $_:ident as $n:ident => $_:term) := t then
+          return n.getId == key
+        if let `(articlePhraseExport| collect $n:ident) :=
+            (⟨part⟩ : TSyntax `articlePhraseExport) then return n.getId == key
+        return false
+      let localInputs := words.filter fun word =>
+        parts.any fun part => (part.raw.find? (declares word.name.getId)).isSome
+      unless !localInputs.isEmpty && localInputs.all (fun w => covered.contains w.name.getId) do return none
+      selected := selected.insert id.getId
+      seen := covered.foldl (fun acc key => acc.insert key) seen
+      count := count + 1
+    unless count > 1 && words.all (fun w => seen.contains w.name.getId) do return none
   let mut inputs : NameSet := {}
   for phrase in phrases do
     let key := phrase.name.getId
-    if key != result && seen.contains key then inputs := inputs.insert key
+    if !selected.contains key && seen.contains key then inputs := inputs.insert key
   let promoted ← tree.rewriteBottomUpM fun stx => do
     let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
         (⟨stx⟩ : TSyntax `term) | return stx
-    unless result == name.getId || inputs.contains name.getId do return stx
+    unless selected.contains name.getId || inputs.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
   return some (promoted, inputs)
 
