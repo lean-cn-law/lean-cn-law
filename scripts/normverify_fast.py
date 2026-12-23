@@ -1324,7 +1324,11 @@ def discover_module_scope(
 ) -> dict[str, Any]:
     """Compute minimal transitive closure, relevant laws, direct edition/org owners, and article candidates."""
     evidence_diagnostics: list[dict[str, Any]] = []
-    co_owners = _co_owners_from_conclusions(target_mod, root, diagnostics=evidence_diagnostics) if include_co_owners else set()
+    if include_co_owners:
+        co_owners = _co_owners_from_conclusions(target_mod, root, diagnostics=evidence_diagnostics)
+    else:
+        co_owners = set()
+        evidence_diagnostics.extend(_scan_generated_leaf_diagnostics(root))
     seeds = [target_mod, *sorted(co_owners)]
 
     closure: set[str] = set()

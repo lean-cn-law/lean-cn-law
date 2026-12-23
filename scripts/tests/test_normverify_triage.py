@@ -1025,6 +1025,24 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertTrue(any(d["code"] == "incomplete_coverage_record" for d in rep_bad_cov["coverage_diagnostics"]))
         self.assertNotIn("", [c["module"] for c in rep_bad_cov["articles"][0]["semantics_candidates"]])
 
+        # CLI text modes (--law-id, --deepen-registered, --unregistered-ready) also surface diagnostic WARNINGs explicitly.
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-text-mapping " + json.dumps({"key": [law, edition, 1, 0, "1", "引用"]}) + "\n",
+        )
+        for cli_argv, expected_substr in (
+            (["--law-id", law, "--articles", "1", "1"], "malformed generated leaf marker record"),
+            (["--deepen-registered", "--top", "10"], "malformed generated leaf marker record"),
+            (["--unregistered-ready", "--top", "10"], "malformed semantic coverage shard record"),
+        ):
+            with self.subTest(cli_argv=cli_argv):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    self.assertEqual(triage.main(cli_argv, root=self.root), 0)
+                text_out = buf.getvalue()
+                self.assertIn("WARNING:", text_out)
+                self.assertIn(expected_substr, text_out)
+
 
 class LiveRepositoryTriageTests(unittest.TestCase):
     """Integration and performance invariants against the real 300-law workspace (zero lake calls)."""

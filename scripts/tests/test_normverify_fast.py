@@ -840,6 +840,15 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             self.assertIn("missing_or_invalid_owner", diag_codes)
             self.assertIn("incomplete_coverage_record", diag_codes)
 
+            # `--no-co-owners` MUST ALSO surface both malformed leaf and coverage diagnostics (never silently drop leaves).
+            scope_bad_no_co = nf.discover_module_scope(mod_a, fake_sources, root=tmp_root, include_co_owners=False)
+            self.assertEqual(scope_bad_no_co["co_owners"], [])
+            diag_codes_no_co = {d["code"] for d in scope_bad_no_co["evidenceDiagnostics"]}
+            self.assertTrue(
+                {"missing_or_empty_spans", "missing_or_invalid_owners", "malformed_json", "incomplete_coverage_record"}
+                <= diag_codes_no_co
+            )
+
             pref_bad = nf.run_law_preflight("cn_04_890", root=tmp_root)
             self.assertEqual(pref_bad["status"], "failed")
             self.assertTrue(len(pref_bad["evidenceDiagnostics"]) >= 5)

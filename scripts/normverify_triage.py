@@ -2670,6 +2670,20 @@ def list_deepen_registered(
     }
 
 
+def _print_evidence_diagnostic_warnings(
+    leaf_diags: list[dict[str, Any]] | None = None,
+    cov_diags: list[dict[str, Any]] | None = None,
+) -> None:
+    if leaf_diags:
+        print(f"WARNING: {len(leaf_diags)} malformed generated leaf marker record(s) skipped:")
+        for diag in leaf_diags[:10]:
+            print(f"  - {diag['message']}")
+    if cov_diags:
+        print(f"WARNING: {len(cov_diags)} malformed semantic coverage shard record(s) skipped:")
+        for diag in cov_diags[:10]:
+            print(f"  - {diag['message']}")
+
+
 def _print_summary_text(data: dict[str, Any]) -> None:
     nt = data["national_totals"]
     conc = data["conclusions"]
@@ -2696,14 +2710,7 @@ def _print_summary_text(data: dict[str, Any]) -> None:
             f"{lr['text_mapping_rows']} text-mapping rows, {lr['typed_projection_rows']} typed-projection rows, "
             f"{lr['projected_articles']} projected articles; {lr['unregistered_statutes']} unregistered)"
         )
-        if lr.get("leaf_diagnostics"):
-            print(f"WARNING: {len(lr['leaf_diagnostics'])} malformed generated leaf marker record(s) skipped:")
-            for diag in lr["leaf_diagnostics"][:10]:
-                print(f"  - {diag['message']}")
-        if lr.get("coverage_diagnostics"):
-            print(f"WARNING: {len(lr['coverage_diagnostics'])} malformed semantic coverage shard record(s) skipped:")
-            for diag in lr["coverage_diagnostics"][:10]:
-                print(f"  - {diag['message']}")
+        _print_evidence_diagnostic_warnings(lr.get("leaf_diagnostics"), lr.get("coverage_diagnostics"))
     print(
         f"Verified corpus full texts: {cf['total_full_text_laws']}/{nt['live_statutes']} laws "
         f"({cf['total_full_text_articles']} numbered articles) — "
@@ -2779,6 +2786,7 @@ def _print_law_report_text(data: dict[str, Any]) -> None:
         f"Selected live articles: {data['selected_article_count']} | "
         f"Tiers: {data['tier_summary']} | Conclusions: {data['conclusion_summary']}"
     )
+    _print_evidence_diagnostic_warnings(data.get("leaf_diagnostics"), data.get("coverage_diagnostics"))
     print("article\treadable\trecords\ttier\tquote_cov\tconclusion\tcandidates")
     for art in data["articles"]:
         qc = art["corpus_quote_coverage"]
@@ -2830,6 +2838,7 @@ def _print_unregistered_ready_text(data: dict[str, Any]) -> None:
         f"legacy_only={data['unregistered_legacy_only_laws']} | "
         f"zero_semantics={data['unregistered_zero_semantics_laws']}"
     )
+    _print_evidence_diagnostic_warnings(cov_diags=data.get("coverage_diagnostics"))
     print("rank\tlaw_id\tdept\tedition\ted_ok\tmig_mods\tmap_mods\tcov_arts\tlive_arts\ttitle")
     for row in data["laws"]:
         ed_str = row["expected_edition"] or ",".join(row["editions_in_semantics"]) or "-"
@@ -2848,6 +2857,7 @@ def _print_deepen_registered_text(data: dict[str, Any]) -> None:
         f"Registered total: {data['total_registered_laws']} | "
         f"needing_deepening={data['total_laws_needing_deepening']}"
     )
+    _print_evidence_diagnostic_warnings(data.get("leaf_diagnostics"), data.get("coverage_diagnostics"))
     print("rank\tlaw_id\tdept\tunproj_mods\tproj_mods\tleaf_proj_arts\tcov_arts\tauth_ed\tinferred_ed\ted_ok\ttitle")
     for row in data["laws"]:
         auth_ed = row.get("authoritative_edition") or "-"

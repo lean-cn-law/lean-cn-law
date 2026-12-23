@@ -2409,16 +2409,16 @@ def _tokenize_stripped_lean(cleaned: str) -> list[_Tok]:
 
 
 def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str, dict[str, tuple[str, str]]]:
-    """Load `@[legal_edition_family]` constructor -> `(law_id, edition)` maps from imported modules + current file."""
+    """Load `@[legal_edition_family]` constructor -> `(law_id, edition)` maps from transitively imported modules + current file."""
     families: dict[str, dict[str, tuple[str, str]]] = {}
-    sources_to_scan = [cleaned_source]
-    for imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", cleaned_source, flags=re.MULTILINE):
-        if imp.startswith("CnLaw.Semantics."):
-            imp_path = (root / Path(*imp.split("."))).with_suffix(".lean")
-            if imp_path.is_file():
-                imported = imp_path.read_text(encoding="utf-8")
-                if "legal_edition_family" in imported:
-                    sources_to_scan.append(strip_lean_comments_preserving_strings(imported))
+    sources_to_scan = [
+        imp_clean
+        for _, imp_clean in _collect_transitive_imported_modules(
+            cleaned_source, root, include_kernel_direct=False
+        )
+        if "legal_edition_family" in imp_clean
+    ]
+    sources_to_scan.append(cleaned_source)
 
     pair_re = re.compile(
         r"\(\.([A-Za-z_][A-Za-z0-9_]*)\s*,\s*⟨\s*(?:⟨\s*\"([^\"]+)\"\s*,\s*\"([^\"]+)\"\s*⟩|([A-Za-z_][A-Za-z0-9_]*))"
@@ -2860,6 +2860,7 @@ def _split_top_level_bars(
     outer_bar_col: int | None = None
     in_nested_match = False
     nested_match_line = -1
+    nested_match_col = -1
     nested_bar_ambiguous = False
     n = len(toks)
     for idx, tk in enumerate(toks):
@@ -2879,6 +2880,7 @@ def _split_top_level_bars(
                 if cur or arms:
                     in_nested_match = True
                     nested_match_line = tk.line
+                    nested_match_col = _col(tk)
                 cur.append(tk)
                 continue
             if tk.kind == "sym" and tk.val == "|":
@@ -2886,8 +2888,11 @@ def _split_top_level_bars(
                     outer_bar_col = _col(tk)
                 if in_nested_match:
                     if line_starts is not None and outer_bar_col is not None and tk.line > nested_match_line:
-                        if _col(tk) > outer_bar_col:
-                            # Clearly belongs to the indented inner `match`/`fun |` arm.
+                        if _col(tk) > outer_bar_col or (
+                            nested_match_col < outer_bar_col and _col(tk) >= nested_match_col
+                        ):
+                            # Clearly belongs to the indented inner `match`/`fun |` arm (including when the
+                            # outer `|` appeared inline after `fun |` or `match ... with |`).
                             cur.append(tk)
                             continue
                         # Dedented back to outer `|` column: closes inner match and starts next outer arm.
@@ -3254,29 +3259,32 @@ def _constant_pattern_decoder(
     line_starts: list[int] | None = None,
 ) -> tuple[str, str]:
     """Return `("constant" | "non_constant" | "ambiguous", reason)` for simple pattern-matching `fun | ...` decoders."""
-    bars = [idx for idx, t in enumerate(rhs) if t.kind == "sym" and t.val == "|"]
+    arms, nested_ambig = _split_top_level_bars(rhs[1:], line_starts=line_starts)
     reference = None
-    saw_ambiguous = ""
-    for idx, start in enumerate(bars):
-        last = idx == len(bars) - 1
-        branch = rhs[start + 1 : len(rhs) if last else bars[idx + 1]]
+    saw_ambiguous = (
+        "unparenthesized nested `match`/`fun |` inside pattern lambda"
+        if nested_ambig
+        else ""
+    )
+    for idx, branch in enumerate(arms):
+        last = idx == len(arms) - 1
         if len(branch) < 3 or branch[1].kind != "sym" or branch[1].val not in {"=>", "↦"}:
-            return "non_constant", ""
+            return ("ambiguous", saw_ambiguous) if saw_ambiguous else ("non_constant", "")
         pattern, body = branch[0], branch[2:]
         if last:
             if pattern.kind != "ident" or "." in str(pattern.val):
-                return "non_constant", ""
+                return ("ambiguous", saw_ambiguous) if saw_ambiguous else ("non_constant", "")
             if pattern.val != "_":
                 verdict, reason = _analyze_param_dependency({str(pattern.val)}, body, line_starts=line_starts)
                 if verdict == "used":
                     return "non_constant", ""
-                if verdict == "ambiguous":
+                if verdict == "ambiguous" and not saw_ambiguous:
                     saw_ambiguous = reason
         elif pattern.kind not in {"str", "int"}:
-            return "non_constant", ""
+            return ("ambiguous", saw_ambiguous) if saw_ambiguous else ("non_constant", "")
         tokens = [(t.kind, t.val) for t in body]
         if reference is not None and tokens != reference:
-            return "non_constant", ""
+            return ("ambiguous", saw_ambiguous) if saw_ambiguous else ("non_constant", "")
         reference = tokens
     if saw_ambiguous:
         return "ambiguous", saw_ambiguous

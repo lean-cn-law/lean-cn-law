@@ -1209,6 +1209,102 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             self.assertEqual(rep_good["structuralWarnings"], [])
             self.assertTrue(rep_good["cleanLexicalMapping"])
 
+            # Transitive edition family: SharedEnum imports Editions.lean, consumer imports ONLY SharedEnum.
+            editions_file = tmp_root / "CnLaw/Semantics/Demo/Editions.lean"
+            editions_file.write_text(
+                "\n".join(
+                    [
+                        "namespace DemoEd",
+                        '@[legal_edition_family] def demoFamily := [(.amended2018, ⟨⟨"cn_01_001", "2018-03-11"⟩, ""⟩), (.amended2004, ⟨⟨"cn_01_001", "2004-03-14"⟩, ""⟩)]',
+                        "end DemoEd",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            shared_trans = tmp_root / "CnLaw/Semantics/Demo/SharedTransitive.lean"
+            shared_trans.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Semantics.Demo.Editions",
+                        "open DemoEd",
+                        "namespace SharedTrans",
+                        "@[legal_model, legal_non_action] inductive TransDual where",
+                        "  | alpha",
+                        "  | beta",
+                        "  deriving DecidableEq",
+                        'def s1 := demoFamily.source .amended2018 (.ordinary 1) "1" "地方各级人民代表大会每届任期五年。"',
+                        '@[legal_model] def mTrans : CnLaw.LegalModel (List TransDual) := CnLaw.LegalModel.literal s1 "c" "s" [.alpha]',
+                        'def sOld := demoFamily.source .amended2004 (.ordinary 1) "1" "地方各级人民代表大会每届任期五年。"',
+                        '@[legal_model] def mTransOld : CnLaw.LegalModel (List TransDual) := CnLaw.LegalModel.literal sOld "c" "s" [.alpha]',
+                        "end SharedTrans",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            use_trans_bad = tmp_root / "CnLaw/Semantics/Demo/UseTransitiveBad.lean"
+            use_trans_bad.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Semantics.Demo.SharedTransitive",
+                        "open SharedTrans",
+                        '@[legal_model] def mapTransBad := mTrans.mapSingle "每届任期五年"',
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep_trans_bad = scaffold.diagnose_lean_file(
+                "cn_01_001", [1], use_trans_bad, edition="2018-03-11", source_file=preview, root=tmp_root
+            )
+            self.assertEqual(
+                {e["declaration"] for e in rep_trans_bad["guardErrors"] if e["code"] == "multi_ctor_map_single"},
+                {"mapTransBad"},
+            )
+            use_trans_good = tmp_root / "CnLaw/Semantics/Demo/UseTransitiveGood.lean"
+            use_trans_good.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Semantics.Demo.SharedTransitive",
+                        "open SharedTrans",
+                        '@[legal_model] def mapTransGood := mTrans.mapSingleExplicit "地方各级人民代表大会每届任期五年" [.alpha]',
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep_trans_good = scaffold.diagnose_lean_file(
+                "cn_01_001", [1], use_trans_good, edition="2018-03-11", source_file=preview, root=tmp_root
+            )
+            self.assertEqual(rep_trans_good["guardErrors"], [])
+            self.assertEqual(rep_trans_good["structuralWarnings"], [])
+            self.assertTrue(rep_trans_good["cleanLexicalMapping"])
+            self.assertEqual(rep_trans_good["articles"][0]["mapped"], 16)
+
+            use_trans_old = tmp_root / "CnLaw/Semantics/Demo/UseTransitiveOld.lean"
+            use_trans_old.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Semantics.Demo.SharedTransitive",
+                        "open SharedTrans",
+                        '@[legal_model] def mapTransOld := mTransOld.mapSingleExplicit "地方各级人民代表大会每届任期五年" [.alpha]',
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep_trans_old = scaffold.diagnose_lean_file(
+                "cn_01_001", [1], use_trans_old, edition="2018-03-11", source_file=preview, root=tmp_root
+            )
+            self.assertEqual(rep_trans_old["guardErrors"], [])
+            self.assertEqual(rep_trans_old["articles"][0]["mapped"], 0)
+
     def test_s2_shadowed_decode_param_and_ambiguous_needs_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
@@ -1245,6 +1341,21 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => match "a" with | text => match "b" with | "b" => map98.decode text | _ => none }',
                         "@[norm_projection] def projShadowPatFun : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => let text := "固定"; map98.decode text }',
+                        "@[norm_projection] def projShadowPatFunParensMatch : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => (match "a" with | text => map98.decode text | _ => none) }',
+                        "@[norm_projection] def projShadowPatFunIndentedMatch : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun',
+                        "      | text =>",
+                        '        match "a" with',
+                        "        | text => map98.decode text",
+                        "        | _ => none }",
+                        "@[norm_projection] def projShadowPatFunInlineOuterIndentedInner : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text =>',
+                        '      match "a" with',
+                        "      | text => map98.decode text",
+                        "      | _ => none }",
+                        "@[norm_projection] def projShadowPatFunInlineMatch : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => match "a" with | text => map98.decode text | _ => none }',
                         "@[norm_projection] def projShadowWhere : CnLaw.LegalModel.EnumerationProjection m98 where",
                         "  relation := .other",
                         '  actor := "地方各级人民代表大会"',
@@ -1252,6 +1363,8 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                         # Genuine input-dependent decoders -> MUST NOT be flagged!
                         "@[norm_projection] def projDirectUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => map98.decode text }',
+                        "@[norm_projection] def projPatFunRealMatchUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => (match text with | "a" => some [.fiveYears] | _ => none) }',
                         "@[norm_projection] def projLetRenameUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let s := text.trim; map98.decode s }',
                         "@[norm_projection] def projLetShadowAfterRhsUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
@@ -1281,6 +1394,9 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                     "projShadowMatch",
                     "projShadowNestedMatchIndented",
                     "projShadowPatFun",
+                    "projShadowPatFunParensMatch",
+                    "projShadowPatFunIndentedMatch",
+                    "projShadowPatFunInlineOuterIndentedInner",
                     "projShadowWhere",
                 },
             )
@@ -1289,8 +1405,17 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                 for w in rep["structuralWarnings"]
                 if w["code"] == "decode_dependency_needs_review"
             }
-            self.assertEqual(review_decls, {"projTacticPending", "projShadowNestedMatchInline"})
-            for ok_decl in ("projDirectUse", "projLetRenameUse", "projLetShadowAfterRhsUse", "projDoBindUse"):
+            self.assertEqual(
+                review_decls,
+                {"projTacticPending", "projShadowNestedMatchInline", "projShadowPatFunInlineMatch"},
+            )
+            for ok_decl in (
+                "projDirectUse",
+                "projPatFunRealMatchUse",
+                "projLetRenameUse",
+                "projLetShadowAfterRhsUse",
+                "projDoBindUse",
+            ):
                 self.assertNotIn(ok_decl, const_decls)
                 self.assertNotIn(ok_decl, review_decls)
 
