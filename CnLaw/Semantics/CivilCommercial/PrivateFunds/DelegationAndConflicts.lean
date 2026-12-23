@@ -110,11 +110,55 @@ theorem fine_ranges (b d : FactStatus) :
 theorem delegated_iff (m a q d : FactStatus) :
     delegationFines.expected m a q d = ranges (improperDelegation.expected m a q) d := rfl
 
+theorem conflict_fines_eq (traded first : FactStatus) (t : Transaction) (d : FactStatus) :
+    conflictFines.expected traded first t d =
+      ranges (traded.and (first.or (proceduralBreach.expected t))) d := rfl
+
 theorem conflict_iff (traded first : FactStatus) (t : Transaction) (d : FactStatus) :
     (conflictFines.expected traded first t d).manager = some (10000000, 100000000) ↔
       traded = .established ∧ (first = .established ∨ proceduralBreach.expected t = .established) := by
   exact (fine_ranges _ d).1.trans (by
     simp only [FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff])
+
+theorem conflict_fines_iff (traded first : FactStatus) (t : Transaction) (d : FactStatus) :
+    ((conflictFines.expected traded first t d).manager = some (10000000, 100000000) ↔
+      traded = .established ∧ (first = .established ∨ proceduralBreach.expected t = .established)) ∧
+    ((conflictFines.expected traded first t d).person = some (3000000, 30000000) ↔
+      traded = .established ∧
+        (first = .established ∨ proceduralBreach.expected t = .established) ∧
+        d = .established) ∧
+    ((conflictFines.expected traded first t d).manager = none ↔
+      ¬ (traded = .established ∧
+        (first = .established ∨ proceduralBreach.expected t = .established))) ∧
+    ((conflictFines.expected traded first t d).person = none ↔
+      ¬ (traded = .established ∧
+        (first = .established ∨ proceduralBreach.expected t = .established)) ∨
+      d ≠ .established) := by
+  have h := fine_ranges (traded.and (first.or (proceduralBreach.expected t))) d
+  simp only [conflict_fines_eq, ne_eq, FactStatus.and_eq_established_iff,
+    FactStatus.or_eq_established_iff] at h ⊢
+  refine ⟨h.1, ?_, h.2.2.1, h.2.2.2⟩
+  constructor
+  · intro hp
+    rcases h.2.1.mp hp with ⟨⟨ht, hb⟩, hd⟩
+    exact ⟨ht, hb, hd⟩
+  · rintro ⟨ht, hb, hd⟩
+    exact h.2.1.mpr ⟨⟨ht, hb⟩, hd⟩
+
+theorem conflict_fines_person_edges :
+    conflictFines.expected .established .established
+      ⟨.established, .established, .established, .established⟩ .established =
+        ⟨some (10000000, 100000000), some (3000000, 30000000)⟩ ∧
+    conflictFines.expected .established .negated
+      ⟨.established, .negated, .established, .established⟩ .established =
+        ⟨some (10000000, 100000000), some (3000000, 30000000)⟩ ∧
+    conflictFines.expected .established .negated
+      ⟨.established, .negated, .established, .established⟩ .undetermined =
+        ⟨some (10000000, 100000000), none⟩ ∧
+    conflictFines.expected .undetermined .established
+      ⟨.established, .established, .established, .established⟩ .established =
+        ⟨none, none⟩ := by
+  decide
 
 theorem no_transaction (first d : FactStatus) (t : Transaction) :
     conflictFines.expected .negated first t d = ⟨none, none⟩ := by rfl
@@ -134,3 +178,4 @@ theorem provision_locations :
        (.ordinary 53, "1"), (.ordinary 54, "1"), (.ordinary 28, "1")] := by decide
 
 end CnLaw.Semantics.PrivateFunds.DelegationAndConflicts
+
