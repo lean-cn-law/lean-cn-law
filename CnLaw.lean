@@ -317,6 +317,7 @@ import CnLaw.Semantics.Administrative.FoodSafety.InspectionReports
 import CnLaw.Semantics.Administrative.FoodSafety.LabelSales
 import CnLaw.Semantics.Administrative.FoodSafety.LabelsAdsAndSpecialFoods
 import CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary
+import CnLaw.Semantics.Administrative.FoodSafety.LiquidFoodTransport
 import CnLaw.Semantics.Administrative.FoodSafety.PenaltyTiers
 import CnLaw.Semantics.Administrative.FoodSafety.ProductionAndProcessControl
 import CnLaw.Semantics.Administrative.FoodWaste.Enforcement

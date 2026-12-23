@@ -3432,6 +3432,23 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary.art152_special_regimes_iff
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary.art153_system_adjustment_iff
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.LiabilityAndSupplementary.art154_commencement_iff
+-- CnLaw.Semantics.Administrative.FoodSafety.LiquidFoodTransport
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.carrier_nonfood_edge
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.carrier_practice_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.document_compliance_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.document_compliance_negated_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.document_compliance_undetermined_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.permit_condition_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.permit_missing_edges
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.receiver_check_edges
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.receiver_check_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.receiver_unchecked_seal_ne_established
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.shipper_check_edges
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.shipper_check_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.shipper_unchecked_ne_established
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.unlicensed_penalty_edges
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.unlicensed_penalty_iff
+#print axioms CnLaw.Semantics.FoodSafety.LiquidFoodTransport.unlicensed_penalty_negated_iff
 -- CnLaw.Semantics.Administrative.FoodSafety.PenaltyTiers
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.PenaltyTiers.article122Paragraph1_confiscation_cases
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.PenaltyTiers.article122Paragraph1_established
