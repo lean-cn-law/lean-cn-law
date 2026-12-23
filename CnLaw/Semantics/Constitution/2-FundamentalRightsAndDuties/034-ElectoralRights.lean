@@ -414,4 +414,40 @@ private def voteRecord (voter right : ObjectId) (status : FactStatus) :=
 #guard votingAndCandidacy.actionAt Nat 2018 adultVoter rightRule.effect.2
   (fun t who key act => .ofBool (t == 2018 && who == adultVoter && key == rightRule.effect.2 &&
     act == ⟨"cn.constitution.art34.actOfBeingElected"⟩)) == some .established
+
+-- Resolve the actual national reference before asking about eligibility.
+-- The alternate country is a sensitivity control only.
+namespace EligibilityReading
+open CnLaw.Syntax.Terminology GeneralPrinciple votingAndCandidacy
+private def origin := stateNature.prcTerm.exportedModel
+private def context : QueryContext ObjectId (ObjectId × Option Nat) Nat FactStatus :=
+  ⟨votingAndCandidacy.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+   fun nation instant facts =>
+    some (eligibilityAt Nat instant adultVoter facts.1 .established
+      (fun _ who kind => .ofBool (who == adultVoter && kind == citizen &&
+        nation == CitizenshipAndRights.defineCitizenship.citizenshipState))
+      (fun _ _ _ _ => facts.2) (fun _ _ _ _ _ _ => .negated))⟩
+private def changed (site : Entry) : LocalReading origin context :=
+  ⟨site, ⟨stateNature.prcTerm, `differentCountry, fun _ => ⟨"fixture.other"⟩⟩, by
+    refine ⟨19821204, (voteRight, some 18), rfl, by decide, by decide, ?_⟩
+    change FactStatus.established ≠ FactStatus.negated
+    decide⟩
+#guard match termEntries.filter (·.term == stateNature.prcTerm) with
+  | [site] =>
+    let ask := fun rows right age choice =>
+      origin.queryUseAt context rows none CnLaw.TemporalValidity.dateClock 19821204 (right, age) choice
+    [voteRight, candidacyRight].all fun right =>
+      ask termEntries right (some 18) none == some (qualification right adultVoter (some 18) .negated) &&
+      ask termEntries right (some 18) (some (changed site)) == some .negated &&
+      ask termEntries right none none == some .undetermined &&
+      ask [] right (some 18) none == none &&
+      ask (site :: termEntries) right (some 18) none == none
+  | _ => false
+-- The same location is valid only with the source for the selected edition.
+#guard [19821204, 19880412, 19930329, 19990315, 20040314, 20180311].all fun day =>
+  let results := sentences.filterMap fun row =>
+    let editionQuery := { context with reading := { context.reading with source := row.source } }
+    origin.queryUseAt editionQuery termEntries none CnLaw.TemporalValidity.dateClock day (voteRight, some 18)
+  results == [.established]
+end EligibilityReading
 CNLAW-END-TESTS -/

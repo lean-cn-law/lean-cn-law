@@ -430,6 +430,8 @@ private def overrideAt (site : Entry) : LocalReading origin context :=
     let ask := fun site choice day evidence =>
       origin.queryUseAt context sites site CnLaw.TemporalValidity.dateClock day evidence choice
     let changeA := some (overrideAt a)
+    ask none none 19821204 true == none &&
+    ask none changeA 19821204 true == none &&
     ask a none 19821204 true == some defineCitizenship.nationalityState &&
     ask a changeA 19821204 true == some ⟨"fixture"⟩ &&
     ask b changeA 19821204 true == some defineCitizenship.citizenshipState &&

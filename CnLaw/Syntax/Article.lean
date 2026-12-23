@@ -2471,7 +2471,7 @@ structure CitedReadings {Facts Instant : Type} (Value : Type) (now : Instant) (f
 default. Reject stale, foreign or ambiguous requests before evaluating them. -/
 def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
     (origin : ExportedModel Value) (context : QueryContext Value Facts Instant Answer)
-    (entries : List Entry) (site : Entry)
+    (entries : List Entry) (site : Option Entry)
     (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
     (choice : Option (LocalReading origin context) := none)
     (authorities : Option (CitedReadings Value now facts) := none) : Option Answer := do
@@ -2482,8 +2482,15 @@ def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
   guard (origin.editions.contains ⟨instrument, location.edition⟩)
   let valid := fun (e : Entry) =>
     e.term == origin.term && e.activeUse context.reading clock now
+  -- Infer the location only after restricting by term, legal source and date.
+  -- A choice is never a substitute for an ambiguous query target.
+  let active := entries.filter valid
+  let site ← match site, active with
+    | some e, _ => some e
+    | none, [e] => some e
+    | none, _ => none
   let unique := fun (e : Entry) =>
-    valid e && match entries.filter (fun row => valid row && row.firstToken == e.firstToken &&
+    valid e && match active.filter (fun row => row.firstToken == e.firstToken &&
         row.tokenCount == e.tokenCount) with
       | [row] => row.spelling == e.spelling
       | _ => false
