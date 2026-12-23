@@ -320,4 +320,25 @@ theorem announcement_has_referent (basis : Basis) (office : Office)
   | inr other =>
     cases basis <;> cases office <;> simp [office_effect_by_basis] at h
 
+/-- 第54条和第56条的公告主体按其所属人大分别核实。
+    逐项对照机关档案中的标识，防止引用仍然存在却错指另一层级。 -/
+theorem national_presidium_referent :
+    publisherRefs.referent .nationalPresidium =
+      some (.organizationType CnLaw.Semantics.Constitution.Congress.presidiumType) := rfl
+
+/-- 乡级与其他地方人大使用地方人大主席团类别。 -/
+theorem local_presidium_referent :
+    publisherRefs.referent .localPresidium =
+      some (.organizationType localPresidiumType) := rfl
+
+/-- 全国人大常委会对应具名中央机关。 -/
+theorem national_standing_committee_referent :
+    publisherRefs.referent .nationalStandingCommittee =
+      some (.organization CnLaw.Semantics.OrganizationAuthority.npcscOrgId) := rfl
+
+/-- 地方人大常委会对应机关类别，具体辖区仍须在模型外核实。 -/
+theorem local_standing_committee_referent :
+    publisherRefs.referent .localStandingCommittee =
+      some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType) := rfl
+
 end CnLaw.Semantics.Constitutional.Election.OfficeExit

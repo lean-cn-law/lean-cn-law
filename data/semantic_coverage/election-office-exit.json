@@ -40,5 +40,29 @@
     "article": "54",
     "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
     "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.announcement_has_referent"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.national_presidium_referent"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.local_presidium_referent"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "56",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.national_standing_committee_referent"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "56",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.local_standing_committee_referent"
   }
 ]
