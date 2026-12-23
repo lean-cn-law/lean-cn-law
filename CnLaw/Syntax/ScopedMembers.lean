@@ -113,15 +113,16 @@ inductive ClauseOperand (Action Detail Open : Type) where
   | detail (value : Detail)
   | openClause (value : Open)
 
-/-- Inject a value into its declared position in a list of distinct types.
+/-- Inject or recover a value at its declared position in a list of distinct types.
 This is only used by the scoped clause reader, not a global coercion on sums. -/
 class ClauseAlternative (Value Choices : Type) where
   inject : Value → Choices
+  project? : Choices → Option Value
 
-instance : ClauseAlternative Value Value := ⟨id⟩
-instance : ClauseAlternative Value (Value ⊕ Rest) := ⟨.inl⟩
+instance : ClauseAlternative Value Value := ⟨id, some⟩
+instance : ClauseAlternative Value (Value ⊕ Rest) := ⟨.inl, Sum.getLeft?⟩
 instance [ClauseAlternative Value Rest] : ClauseAlternative Value (First ⊕ Rest) :=
-  ⟨.inr ∘ ClauseAlternative.inject⟩
+  ⟨.inr ∘ ClauseAlternative.inject, fun value => value.getRight?.bind ClauseAlternative.project?⟩
 
 instance [ClauseAlternative Value Action] (value : Value) : CoeDep Value value (ClauseOperand Action Detail Open) :=
   ⟨.action (ClauseAlternative.inject value)⟩
@@ -176,6 +177,25 @@ structure NumberedAuthority (Mode Action Detail Open : Type) where
   exercise : CnLaw.Objects.ObjectId
   mode : Mode
   items : List (String × GovernedItem Action Detail Open)
+
+/-- Locate a unique unqualified grant. Never detach an action or a target
+from its governing conditions, or silently pick one of two matching items. -/
+def NumberedAuthority.simpleGrant? [DecidableEq Mode] [DecidableEq Verb] [DecidableEq Target]
+    [ClauseAlternative Verb Action] [ClauseAlternative Target Detail]
+    (authority : NumberedAuthority Mode Action Detail Open)
+    (mode : Mode) (verb : Verb) (target : Target) : Option String := do
+  guard (authority.mode = mode)
+  let [address] := authority.items.filterMap fun (address, item) => do
+    let .governed [clause] := item | none
+    guard clause.conditions.isEmpty
+    guard (clause.actionScope.values.all (·.binding.isNone))
+    let [action] := clause.actions | none
+    let [value] := clause.target.values.filterMap (·.binding) | none
+    guard (ClauseAlternative.project? action = some verb)
+    guard (ClauseAlternative.project? value = some target)
+    return address
+    | none
+  return address
 
 def SelectedNode.governedItem
     (item : RoseTree (SelectedNode (ClauseOperand Action Detail Open))) :

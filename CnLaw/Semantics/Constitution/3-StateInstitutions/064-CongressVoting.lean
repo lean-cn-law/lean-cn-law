@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Kernel.VotingEvidence
 
 /-!
@@ -17,6 +18,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 open CnLaw.Semantics.Constitution.CongressComposition
+open CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.VotingThreshold
 
 formalized_article article64
@@ -32,7 +34,8 @@ formalized_article article64
         | PART "的", { explanation := "将修改的对象限定为宪法。", value := .term amendment.constitution }
       | VERB "修改" =>
         model revision : ObjectId := ⟨"cn.constitution.art64.revision"⟩ =>
-          { explanation := "本案为宪法修改；不是召集临时会议。" }
+          { explanation := "引用第六十二条修改宪法的职权。修宪议案类别另用于核对提议和表决记录。" }
+      , { formalization := fun node => model amendmentPower := powers.amendment => node }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议
       | ADP .adjunction
@@ -164,6 +167,7 @@ end CnLaw.Semantics.Constitution.CongressVoting
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Syntax.EffectVerification
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting
@@ -268,5 +272,117 @@ private def checkVotes : Terminology.QueryContext amendment.model.Shape
     ask 20180311 none == some (.undetermined, .undetermined) &&
     ask 20180311 (some (4, 3)) == some (.undetermined, .undetermined) &&
     ask 20180311 (some (1, 2)) == some (.established, .negated)
+
+open CnLaw.Semantics.Constitution.StateInstitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.EffectVerification
+
+-- Only the first item supplies this action on this object. Duplicating the
+-- grant, adding a condition or selecting oversight must not pass this check.
+#guard amendment.amendmentPower.id == ⟨"cn.action.amendConstitution"⟩
+#guard (powers.modelAt .amended2018).any fun law =>
+  let a := law.expected
+  let find := fun items => { a with items }.simpleGrant? .power amendment.amendmentPower amendment.constitution
+  match a.items with
+  | (address, .governed [clause]) :: _ =>
+    find a.items == some "（一）" && (find (a.items ++ a.items)).isNone &&
+    (find [(address, .governed [{ clause with conditions := [clause.target] }])]).isNone &&
+    (find [(address, .governed [{ clause with actions := [.inl powers.oversight] }])]).isNone &&
+    (a.simpleGrant? .power amendment.amendmentPower motion64).isNone &&
+    (a.simpleGrant? .right amendment.amendmentPower amendment.constitution).isNone
+  | _ => false
+
+private def mandate64 (edition : Edition) (day : Nat) :=
+  (popularSovereignty.retainedBinding edition).bind fun root =>
+  (powers.retainedBinding edition).bind fun grant =>
+  let origin := Authorization.Origin.mk popularSovereignty.state popularSovereignty.holder root.model.reading.source
+  grant.directPowerAt origin article62.sourceWindow TemporalValidity.dateClock day
+    amendment.amendmentPower amendment.constitution
+    (fun _ (matter : ObjectId) => FactStatus.ofBool (matter == motion64))
+
+#guard [(Edition.enacted1982,19821204),(.amended1988,19880412),(.amended1993,19930329),
+    (.amended1999,19990315),(.amended2004,20040314),(.amended2018,20180311)].all fun (edition, day) =>
+  (mandate64 edition day).any fun (address, chain) =>
+    address == "（一）" && chain.power.expected.1 == ⟨"cn-npc"⟩ &&
+    (mandate64 edition (day - 1)).isNone
+
+private def applicable64 (source : LawSource.SourceText) (day : Nat) :=
+  FactStatus.ofBool (article2.sourceInForceAt TemporalValidity.dateClock day source ||
+    article62.sourceInForceAt TemporalValidity.dateClock day source)
+private abbrev Act64 := Occurrence Nat Unit ObjectId Nat ObjectId
+private def act64 (key day : Nat) (body action : ObjectId) : Act64 :=
+  ⟨key, fun _ => some body, action, (· = day)⟩
+
+private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
+    (count : Option (Nat × Nat)) (proof : FactStatus) := do
+  let (_, chain) ← mandate64 .amended2018 day
+  votingRule.queryUseAt
+    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun _ instant request =>
+      match event.participants () with
+      | none => some FactStatus.undetermined
+      | some actor =>
+        some (authorized chain popularSovereignty.state applicable64 () amendment.adopt
+        (fun e _ _ => if e.id == 2 then proof else .undetermined) event instant request |>.and
+          (amendment.voteAt request (.object actor)
+            (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ count)))⟩
+    article64.sourceWindow TemporalValidity.dateClock day matter
+
+#guard
+  let vote := act64 2 20180312 ⟨"cn-npc"⟩ amendment.adopt
+  let assess := fun event => checkAdoption64 event 20180312 motion64
+  let enough := some (8,12)
+  assess vote enough .established == some .established &&
+    assess vote (some (7,12)) .established == some .negated &&
+    assess vote none .established == some .undetermined &&
+    assess vote enough .undetermined == some .undetermined &&
+    assess { vote with id := 3 } enough .established == some .undetermined &&
+    assess { vote with participants := fun _ => some ⟨"cn-npcsc"⟩ } enough .established == some .negated &&
+    assess { vote with action := amendment.propose } enough .established == some .negated &&
+    checkAdoption64 vote 20180312 another64 enough .established == some .negated &&
+    (checkAdoption64 vote 20180310 motion64 enough .established).isNone
+
+private def propose64 (event : Act64) (day : Nat) (matter : ObjectId) :=
+  if event.action != amendment.propose || event.participants () != some ⟨"cn-npcsc"⟩ then FactStatus.negated
+  else (votingRule.queryUseAt
+    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun _ _ request =>
+      some (amendment.proposalAt request (committeeProof64 motion64 .established) (signatures64 motion64 none))⟩
+    article64.sourceWindow TemporalValidity.dateClock day matter).getD .undetermined
+
+private def adopt64 (event : Act64) (day : Nat) (matter : ObjectId) :=
+  (checkAdoption64 event day matter (some (8,12)) .established).getD .undetermined
+
+private def first64 := act64 1 20180311 ⟨"cn-npcsc"⟩ amendment.propose
+private def second64 := act64 2 20180312 ⟨"cn-npc"⟩ amendment.adopt
+#guard propose64 first64 20180311 motion64 == .established &&
+  propose64 first64 20180310 motion64 == .undetermined &&
+  propose64 first64 20180311 another64 == .undetermined &&
+  adopt64 second64 20180312 motion64 == .established
+
+-- The evidence above checks the step results. These structural implications
+-- hold independently of their computation and of any later commencement rule.
+example : ¬ Performed [propose64, adopt64] motion64 [second64, first64] := by
+  intro h
+  have bad := (List.pairwise_cons.mp h.1.2.2).1 first64 (by simp) 20180312 20180311 rfl rfl
+  exact (by decide : ¬ (20180312 : Nat) < 20180311) bad
+
+example : ¬ Performed [propose64, adopt64] motion64 [second64] :=
+  fun h => (by decide : (2 : Nat) ≠ 1) h.2.2.1
+
+example : ¬ EffectiveAt [propose64, adopt64] (fun _ _ => .undetermined) motion64
+    [first64, second64] 20180313 :=
+  fun h => (by decide : FactStatus.undetermined ≠ .established) h.2.2
+
+example (propose64 adopt64 : Act64 → Nat → ObjectId → FactStatus)
+    (proposal : propose64 first64 20180311 motion64 = .established)
+    (approval : adopt64 second64 20180312 motion64 = .established) :
+    Performed [propose64, adopt64] motion64 [first64, second64] := by
+  refine ⟨?_, by decide, rfl, ?_⟩
+  · simp [Occurrence.inSequence, Occurrence.strictlyBefore, first64, second64, act64]
+  · intro pair member t occurs
+    simp only [List.zip_cons_cons, List.zip_nil_left, List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl
+    · change t = 20180311 at occurs
+      subst t; exact proposal
+    · change t = 20180312 at occurs
+      subst t; exact approval
 
 CNLAW-END-TESTS -/
