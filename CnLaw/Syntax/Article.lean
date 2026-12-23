@@ -189,6 +189,14 @@ def select (term : TermId) (reading : ConceptReading)
       (candidates.map (·.key)).eraseDups.length != candidates.length then none
   else some (candidates.map fun candidate => (candidate.key, candidate.bind reading))
 
+/-- Project the selected reading. An edition-only lookup has no case
+instant and cannot establish that the law was in force on a given day. -/
+def readAt {Edition Value Answer : Type} (edition : Edition)
+    (lookup : Edition → Option (LegalModel Value)) (observe : Value → Option Answer) :
+    Option Answer := do
+  let model ← lookup edition
+  observe model.expected
+
 /-- AI: Evaluate only the chosen models at an applicable occurrence. Never combine the results
 or turn unresolved evidence into a negative answer. -/
 def querySelectedAt (term : TermId) (reading : ConceptReading)
@@ -1906,13 +1914,14 @@ def RetainedSource.baseParagraph {Edition : Type} (_ : CnLaw.Edition.Family Edit
 /-- A model query uses the selected node and authored reading. It does not
 construct a review projection or compare the text with an archive. -/
 def RetainedSource.declaredModelAt? {Edition Value : Type} {Component : Type u}
-    [DecidableEq Edition] (editions : List Edition) (source : RetainedSource Edition Component Value)
+    [DecidableEq Edition] (family : CnLaw.Edition.Family Edition) (editions : List Edition) (source : RetainedSource Edition Component Value)
     (syntaxAt : RetainedNode Edition Component) (edition : Edition) : Option (LegalModel Value) :=
   match (syntaxAt edition).join with
   | none => none
   | some tree => do
     guard (editions.contains edition)
     let reading ← source.readingAt edition
+    guard (Versioned.namedProjectionMatches family reading edition)
     let value ← source.evaluate edition tree
     return ⟨reading, value⟩
 
@@ -2574,6 +2583,30 @@ def AnchoredClauseField.queryUseAt {Model Value Facts Instant Answer : Type}
   let first ← binding.firstToken
   let origin := { binding.inherited with interpret := fun _ => use.value }
   origin.queryAt ⟨use.target, first, 1⟩ context clock now facts (choice.map Subtype.val) authorities
+
+/-- A whole sentence can be the target of an interpretation too. Its
+identity and full token interval come from the retained binding. Use the
+lightweight edition lookup for ordinary projections without a dated choice. -/
+def RetainedSentenceBinding.inherited (binding : RetainedSentenceBinding Value) :
+    Terminology.Candidate Value :=
+  ⟨⟨binding.view.key⟩, binding.view.key, fun _ => binding.model.expected⟩
+
+def RetainedSentenceBinding.queryUseAt {Value Facts Instant Answer : Type}
+    (binding : RetainedSentenceBinding Value)
+    (context : Terminology.QueryContext Value Facts Instant Answer)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
+    (choice : Option { c : Terminology.Candidate Value //
+      ∃ instant sample, ({ context with reading := binding.model.reading } : Terminology.QueryContext Value Facts Instant Answer).Distinguishes binding.inherited c instant sample } := none)
+    (authorities : Option (Terminology.CitedReadings Value now facts) := none) : Option Answer := do
+  let source := binding.model.reading.source
+  guard (context.reading.source == source)
+  guard (CnLaw.LegalModel.sourceInForce windowFor (clock.legalDay now) source)
+  let count := binding.view.reviewTokens.length
+  guard (count > 0)
+  binding.inherited.queryAt ⟨source, 0, count⟩
+    { context with reading := binding.model.reading } clock now facts
+    (choice.map Subtype.val) authorities
 
 def NodeCompetition.Alternatives.accepts (alternatives : Alternatives Model)
     (allowed : List Lean.Name) (preferred : Option Lean.Name) : Bool :=
@@ -5678,7 +5711,7 @@ macro_rules
               def $binding :=
                 ArticleSentence.declaredViewBinding? $key $family $editions $retainedSource $retainedSyntax))
             clauseCommands := clauseCommands.push (← `(
-              def $modelAt := RetainedSource.declaredModelAt? $editions $retainedSource $retainedSyntax))
+              def $modelAt := RetainedSource.declaredModelAt? $family $editions $retainedSource $retainedSyntax))
             clauseCommands := clauseCommands.push (← `(
               def $modelIn (edition : CnLaw.Edition.Selection $editions)
                   (available : ($modelAt edition.val).isSome = true := by decide +kernel) :=
@@ -5891,7 +5924,7 @@ macro_rules
         clauseCommands := clauseCommands.push (← `(
           def $checked := ArticleSentence.declaredViewBinding? $key $family $editions $source $fixed))
         clauseCommands := clauseCommands.push (← `(
-          def $modelAt := RetainedSource.declaredModelAt? $editions $source $fixed))
+          def $modelAt := RetainedSource.declaredModelAt? $family $editions $source $fixed))
         clauseCommands := clauseCommands.push (← `(
           @[legal_auxiliary "AI: edition review projected from the exact printed source"]
           def $view := fun edition => ($checked edition).map RetainedSentenceBinding.view))

@@ -335,6 +335,45 @@ private def useQuestion : Terminology.QueryContext ObjectId Bool Nat ObjectId :=
     ask 20200101 false none == none &&
     ask 20191231 true none == none
 
+formalized_article recordExample
+  retained_from .enacted2020
+  source 51
+  where
+  | S recordItem source "1"
+    | NOUN "Item" => model subject : ObjectId := ⟨"example.item"⟩ => { explanation := "Object." }
+
+-- Reading a sentence result uses the whole sentence as its target. A
+-- comparison is local to the selected source and cannot fill missing facts.
+#guard
+  let bad := { recordItem.retainedSource with
+    readingAt := fun _ => some { recordItem.model.reading with source.provision.edition := "foreign" } }
+  (RetainedSource.declaredModelAt? articleEditionDefaults.family [.enacted2020] bad
+    recordItem.retainedSyntax .enacted2020).isNone
+
+private def boundRegistration :=
+  (recordItem.retainedBinding .enacted2020).get (by decide +kernel)
+
+private def registrationQuestion :
+    Terminology.QueryContext recordItem.model.Shape Bool Nat ObjectId :=
+  ⟨boundRegistration.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+    fun value _ known => if known then some value.subject else none⟩
+
+#guard
+  let ask := fun day known choice =>
+    boundRegistration.queryUseAt registrationQuestion recordExample.sourceWindow
+      CnLaw.TemporalValidity.dateClock day known choice
+  let other : Terminology.Candidate recordItem.model.Shape :=
+    ⟨boundRegistration.inherited.term, `other, fun _ => ⟨⟨"fixture.y"⟩⟩⟩
+  ask 20200101 true none == Terminology.readAt Edition.enacted2020 recordItem.modelAt (some ·.subject) &&
+    ask 20200101 true none == some recordItem.subject &&
+    ask 20200101 true (some ⟨other, by
+      refine ⟨20200101, true, rfl, by decide +kernel, by decide +kernel, ?_⟩
+      change (⟨"example.item"⟩ : ObjectId) ≠ ⟨"fixture.y"⟩
+      decide⟩) == some ⟨"fixture.y"⟩ &&
+    ask 20200101 false none == none && ask 20191231 true none == none &&
+    (boundRegistration.queryUseAt { registrationQuestion with reading := localUse.model.reading }
+      recordExample.sourceWindow CnLaw.TemporalValidity.dateClock 20200101 true).isNone
+
 -- A local projection does not read the sentence, even if the local
 -- happens to have the sentence's name. Its initializer can still do so.
 structure Replica where

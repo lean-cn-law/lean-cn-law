@@ -22,6 +22,7 @@ open CnLaw.Semantics.Constitution.LocalCongressStatus
 
 open CnLaw.Semantics.Constitution.CongressTerm
 open CnLaw.Semantics.Constitution.LocalCongressTerms
+open CnLaw.Syntax.Terminology (readAt)
 open CnLaw.Semantics.Constitution.LocalPersonnel
 open CnLaw.Semantics.Constitution.StateCouncilTerm
 
@@ -60,11 +61,11 @@ formalized_article article106
               match correspondingTerm.comparison with
               | (government, _, _, _, congress, _, _) =>
                 if organ != government then none else
-                match [ (originalFive.modelAt edition).bind (·.expected.termFor congress area districts),
-                  (originalThree.modelAt edition).bind (·.expected.termFor congress area districts),
-                  (revisedFive.modelAt edition).bind (·.expected.termFor congress area districts),
-                  (revisedThree.modelAt edition).bind (·.expected.termFor congress area districts),
-                  (uniformTerm.modelAt edition).bind (·.expected.termFor congress) ].filterMap id with
+                match [ readAt edition originalFive.modelAt (·.termFor congress area districts),
+                  readAt edition originalThree.modelAt (·.termFor congress area districts),
+                  readAt edition revisedFive.modelAt (·.termFor congress area districts),
+                  readAt edition revisedThree.modelAt (·.termFor congress area districts),
+                  readAt edition uniformTerm.modelAt (·.termFor congress) ].filterMap id with
                 | [(_, _, count, _)] => some (correspondingTerm.equalYears years count)
                 | _ => none) => node }
     | PUNCT "。"
@@ -98,4 +99,32 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
       [some false, some false, some false, some false, some true, some true] &&
     query .enacted1982 city (some false) 3 == some true &&
     correspondingTerm.agreesWithTerm .amended2018 ordinaryLocal.congress city (some true) 5 == none
+
+-- Preserve both comparison endpoints independently of the dated answer.
+example : correspondingTerm.model.expected.comparison = correspondingTerm.comparison := rfl
+
+-- A hypothetical comparison on the source sentence never changes the default.
+open CnLaw.Semantics.Constitution.LocalCongressTerms
+private def fixedFive :=
+  (originalFive.retainedBinding .enacted1982).get (by decide +kernel)
+private def question : Terminology.QueryContext originalFive.model.Shape (Option Bool) Nat Nat :=
+  ⟨fixedFive.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+    fun rule _ district => (rule.termFor ordinaryLocal.congress divisionOutline.kindCity district).map
+      (·.2.2.1)⟩
+private def changed : Terminology.Candidate originalFive.model.Shape :=
+  ⟨fixedFive.inherited.term, `different, fun _ =>
+    { fixedFive.model.expected with termFor := fun body area district =>
+        (originalFive.termFor body area district).map fun (a,b,_,d) => (a,b,4,d) }⟩
+
+#guard
+  let ask := fun day known choice =>
+    fixedFive.queryUseAt question article98.sourceWindow TemporalValidity.dateClock day known choice
+  ask 19821204 (some true) none == some 5 &&
+    ask 19821204 (some true) (some ⟨changed, by
+      refine ⟨19821204, some true, rfl, by decide +kernel, by decide +kernel, ?_⟩
+      change (5 : Nat) ≠ 4
+      decide⟩) == some 4 &&
+    ask 19821204 none none == none &&
+    ask 20180311 (some true) none == none &&
+    ask 19821204 (some true) none == some 5
 CNLAW-END-TESTS -/
