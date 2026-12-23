@@ -27,7 +27,7 @@ formalized_article article87
       | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
       | NOUN  -- AI 层级原文：名词短语｜每届任期
         | DET "每届" =>
-            model everyCabinetTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
+            model everyCabinetTerm := termLength.eachTerm =>
               { explanation := "逐届适用。" }
         | NOUN "任期" => use_term termLength.tenureTerm as cabinetTerm => { explanation := "同第六十条的任期概念。" }
     | VERB  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
@@ -38,7 +38,7 @@ formalized_article article87
               { explanation := "沿用第二条的全国人民代表大会。" }
           | NOUN  -- AI 层级原文：名词短语｜每届任期
             | DET "每届" =>
-                model everyLegislativeTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
+                model everyLegislativeTerm := termLength.eachTerm =>
                   { explanation := "逐届适用。" }
             | NOUN "任期" =>
                 use_term termLength.tenureTerm as legislativeTerm =>

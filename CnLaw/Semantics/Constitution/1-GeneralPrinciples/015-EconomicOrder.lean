@@ -291,7 +291,7 @@ formalized_article article15
       | S  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
-              model quantifier : CnLaw.LegalModel.ScopeQuantifier := prohibitUndermine.subjectQuantifier =>
+              model quantifier := prohibitUndermine.subjectQuantifier =>
                 { explanation := "对每一行为人分别核对其类别和行为，不能借用他人的行为事实。" }
           | NOUN  -- AI 层级原文：名词短语｜组织或者个人
             | NOUN "组织" =>

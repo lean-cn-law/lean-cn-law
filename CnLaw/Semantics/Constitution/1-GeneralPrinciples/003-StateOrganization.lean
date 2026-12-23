@@ -91,7 +91,7 @@ formalized_article article3
                 { explanation := "复用第二条的地方层级。" }
           | NOUN  -- AI 层级原文：名词短语｜各级
             | DET "各" =>
-                model representativeLevelQuantifier : CnLaw.LegalModel.ScopeQuantifier :=
+                model representativeLevelQuantifier :=
                   powerOrgans.levelQuantifier =>
                     { explanation := "复用第二条的逐级量化；不列举具体层级。" }
             | NOUN "级" =>

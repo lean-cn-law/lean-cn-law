@@ -223,7 +223,7 @@ formalized_article article60
         | NOUN  -- AI 层级原文：名词短语｜一年
           | NUM "一" => model years : Nat := 1 => { explanation := "结束后一年。" }
           | NOUN "年" =>
-              model year : CnLaw.Semantics.ComparisonConditions.Unit := termLength.year =>
+              model year := termLength.year =>
                 { explanation := "公历年，与通常届期的单位相同。" }
         | NOUN "内", { explanation := "含末日。", value := .term recovery.years }
     | PUNCT "，"

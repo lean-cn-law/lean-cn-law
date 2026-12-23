@@ -315,7 +315,7 @@ formalized_article article6
                 | VERB  -- AI 层级原文：动词短语｜按劳分配
                   | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
                     | ADP "按" =>
-                        model distributionBasis : UD.DepRel := publicOwnershipPrinciples.byLabour =>
+                        model distributionBasis := publicOwnershipPrinciples.byLabour =>
                           { explanation := "沿用按劳修饰分配的关系。" }
                     | NOUN "劳" =>
                         model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>

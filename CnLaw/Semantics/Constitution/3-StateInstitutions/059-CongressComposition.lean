@@ -84,7 +84,7 @@ formalized_article article59
   | S minoritySeats source 59 "1"  -- AI 层级原文：句子｜各少数民族都应当有适当名额的代表。
     | NOUN  -- AI 层级原文：名词短语｜各少数民族
       | DET "各" =>
-          model eachGroup : CnLaw.LegalModel.ScopeQuantifier := protectionAndRelations.minorityScope =>
+          model eachGroup := protectionAndRelations.minorityScope =>
             { explanation := "逐一涉及各少数民族。" }
       | NOUN "少数民族" =>
           use_term protectionAndRelations.minorityTerm as minority =>

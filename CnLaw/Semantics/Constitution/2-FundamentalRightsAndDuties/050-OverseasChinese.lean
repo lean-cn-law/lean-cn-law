@@ -54,7 +54,7 @@ formalized_article article50
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
         | VERB "保护" =>
-            model domesticDuty : NKind := protectOverseas.abroadDuty =>
+            model domesticDuty := protectOverseas.abroadDuty =>
               { explanation := "保护归侨和侨眷的合法权利与利益。" }
         | NOUN  -- AI 层级原文：名词短语｜归侨和侨眷的合法的权利和利益
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜归侨和侨眷的

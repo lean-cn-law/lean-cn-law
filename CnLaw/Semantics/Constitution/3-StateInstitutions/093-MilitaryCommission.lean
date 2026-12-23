@@ -26,7 +26,7 @@ formalized_article article93
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本条规定的国家机关。" }
       | PROPN "中央军事委员会" export_term commissionTerm =>
-          model commission : ObjectId := powers.militaryChairInstitution =>
+          model commission := powers.militaryChairInstitution =>
             { explanation := "沿用第六十二条选举军委主席所指的机关，区别于主席本人。" }
     | VERB  -- AI 层级原文：动词短语｜领导全国武装力量
       | VERB "领导" =>
@@ -114,7 +114,7 @@ formalized_article article93
             { explanation := "指第一款规定的中央军事委员会。" }
       | NOUN  -- AI 层级原文：名词短语｜每届任期
         | DET "每届" =>
-            model everyCommissionTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
+            model everyCommissionTerm := termLength.eachTerm =>
               { explanation := "逐届适用。" }
         | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm => { explanation := "同第六十条的任期概念。" }
     | VERB  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
@@ -125,7 +125,7 @@ formalized_article article93
               { explanation := "沿用第二条的全国人民代表大会。" }
           | NOUN  -- AI 层级原文：名词短语｜每届任期
             | DET "每届" =>
-                model everyLegislativeTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
+                model everyLegislativeTerm := termLength.eachTerm =>
                   { explanation := "逐届适用。" }
             | NOUN "任期" =>
                 use_term termLength.tenureTerm as legislativeTerm =>

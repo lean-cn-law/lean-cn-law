@@ -251,7 +251,7 @@ formalized_article article37
                   model libertySphere := personalFreedomInviolable.personalSphere =>
                     { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。" }
               | NOUN "自由" =>
-                  model libertyObject : ObjectId :=
+                  model libertyObject :=
                     personalFreedomInviolable.personalFreedom =>
                     { explanation := "复用第一款的人身自由概念；本款禁止对其非法剥夺或限制。" }
               , { formalization := fun node => use_term personalFreedomInviolable.personalFreedomTerm => node }

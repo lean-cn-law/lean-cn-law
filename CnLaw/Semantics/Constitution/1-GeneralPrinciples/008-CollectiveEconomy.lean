@@ -486,7 +486,7 @@ formalized_article article8
       | NOUN  -- AI 层级原文：名词短语｜各种形式的合作经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各种形式的
           | DET "各种" =>
-              model allUrbanForms : CnLaw.LegalModel.ScopeQuantifier :=
+              model allUrbanForms :=
                 ruralCooperatives.allForms =>
                   { explanation := "各种针对合作形式，并非行业清单封闭。" }
           | NOUN "形式" =>

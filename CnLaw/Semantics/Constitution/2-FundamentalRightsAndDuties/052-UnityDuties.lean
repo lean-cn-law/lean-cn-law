@@ -54,7 +54,7 @@ formalized_article article52
                         { explanation := "各民族的地域范围为全国。" }
                   | NOUN  -- AI 层级原文：名词短语｜各民族
                     | DET "各" =>
-                        model everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
+                        model everyCommunity := ethnicEquality.quantifier =>
                           { explanation := "沿用第四条各民族的全称范围，不限少数民族。" }
                     | NOUN "民族" =>
                         use_term ethnicEquality.communityTerm as community =>
