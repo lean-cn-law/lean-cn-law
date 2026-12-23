@@ -6,6 +6,8 @@
 
 先查具名节点的直接调用，再查整句投影和按版返回值。例如第 095 条的 `ordinaryLocal.required` 已可供本句和测试直接调用。`ordinaryLocal.model.reading` 保存解释和法源，`ordinaryLocal.model.expected` 保存整句选出的值。移除 `required` 的 `root_field` 后，直接调用仍通过，但整句返回的结构会失去该字段。核对生成的 `model.Shape` 和按版使用者才能判断接口是否改变。术语登记不能替代这种检查。
 
+核对引用时，先确定目标节点、版本和时点，再检查该处沿用或覆盖的解释。局部变量的字段不算句子引用。用 `shadowed` 和 `renamed` 保持记录的值相同、只改变局部名字，检查返回字段没有增加。`outerRead` 在非递归 `let` 的初始值中引用原节点，仍应识别。第 001 条中只把跨句的 `fundamentalSystem.model.expected.classification` 换成节点名会失去 `classificationRef`，迁移时须保留同文异位和错版检查。
+
 检查中间短语时，把一端改为对另一端的重复引用，保留原文和两个输入。通用夹具 `routeParts` 经两条路径取得起点和终点，`wrongParts` 重复取起点，不能生成完整结果。第 106 条的 `comparison` 只给出比较对象，未读取“相同”的 `equalYears`，仍要显式选择整句字段。保留同一短语内的个案查询，并验证其不会被额外公开。第 097 条的 `route` 直接读取两组分层选举对象，`electionAt` 另做个案核验。第 094 条的 `duty` 与 `performanceAt` 各自读取机关、主席、负责行为和接收机关列表，必须明确选择前者。只编译条文可能仍然成功，另用 `example : accountability.model.expected.duty = accountability.duty := rfl` 检查原字段是否保留。
 
 并列谓词的结果按分支核对。第 103 条组成和履职、第 107 条执行和管理、第 108 条领导和改变或撤销决定，各自的具名结果可从直接并列层取得。用 `paired` 和 `swapped` 验证交换两个动作后即使总体输入相同也不能自动导出。第 105 条第一处“是”的 `statusKind` 经第二分支的 `classification` 使用，第一分支的执行关系并不读取这个值。保留两个显式字段，不能只查整句的输入并集。第 014 条的 `sharedPurpose` 引用 `purposeAndMain` 表达竞争解释，不能据此合并这两项或替作者选择默认以外的解释。

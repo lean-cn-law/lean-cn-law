@@ -310,6 +310,56 @@ formalized_article incompleteSummary retained_from .enacted2020 where
 
 example : partialResult.model.Shape := ⟨partialResult.members⟩
 
+-- A local projection does not read the sentence, even if the local
+-- happens to have the sentence's name. Its initializer can still do so.
+structure Replica where
+  owner : ObjectId
+
+formalized_article shadowedSummary retained_from .enacted2020 where
+  | S shadowed source 17 "1"
+    | NOUN "X" =>
+        model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model summary := ((let shadowed : Replica := ⟨⟨"fixture.x"⟩⟩; shadowed.owner), shadowed.members) => node }
+
+example : shadowed.model.Shape := ⟨shadowed.members⟩
+
+formalized_article renamedSummary retained_from .enacted2020 where
+  | S renamed source 17 "1"
+    | NOUN "X" =>
+        model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model summary := ((let otherResult : Replica := ⟨⟨"fixture.x"⟩⟩; otherResult.owner), renamed.members) => node }
+
+example : renamed.model.Shape := ⟨renamed.members⟩
+
+formalized_article initializerSummary retained_from .enacted2020 where
+  | S outerRead source 17 "1"
+    | NOUN "X" =>
+        model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model summary := ((let outerRead : Replica := ⟨outerRead.owner⟩; outerRead.owner), outerRead.members) => node }
+
+example : outerRead.model.expected.summary = (outerRead.owner, outerRead.members) := rfl
+
 -- Each predicate reads its own action. Swapping the actions preserves
 -- the words and the union of the inputs but loses both local bindings.
 formalized_article pairedPredicates retained_from .enacted2020 where

@@ -5037,6 +5037,19 @@ private partial def timeFamilyType (ty : TSyntax `term) : Bool :=
 private def temporalRoot (word : NamedModelWord) : Bool :=
   word.role.isSome && timeFamilyType word.type
 
+/-- Dependency discovery runs before elaboration. In a non-recursive let
+the declaration is in the outer scope and only its body sees the new name.
+Keep this analysis separate from the expression Lean actually elaborates. -/
+private def localScope? (stx : Syntax) : Option (Name × Syntax) := do
+  let t : TSyntax `term := ⟨stx⟩
+  if let `(let $id:ident $[: $_:term]? := $_:term; $body:term) := t then
+    return (id.getId, body.raw)
+  if let `(fun $id:ident => $body:term) := t then
+    return (id.getId, body.raw)
+  if let `(fun ($id:ident : $_:term) => $body:term) := t then
+    return (id.getId, body.raw)
+  none
+
 /-- A qualified field such as `sentence.view.id` reads `sentence.view`.
 The identity generated for an owned organization already exists before
 its view, so constructing the view from that identity is not a cycle. -/
@@ -5047,6 +5060,9 @@ private partial def readsSentenceNode (word : NamedModelWord) (stx : Syntax) : B
       !word.organization.any (fun org => org.id.getId.isPrefixOf name)) ||
       word.exportedTerm.any fun term =>
         name == exportedValueName (termExportName word.bound.getId.getPrefix term.getId)
+  else if let some (id, body) := localScope? stx then
+    stx.getArgs.any fun arg =>
+      (!(id.isPrefixOf word.bound.getId) || arg != body) && readsSentenceNode word arg
   else stx.getArgs.any (readsSentenceNode word)
 
 /-- A phrase can depend on root fields of its own children. Schedule only
@@ -5253,9 +5269,11 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
 
 /-- Collect explicit sentence field reads before expanding any sentence.
     Keep the full target name even when a later projection selects a subfield. -/
-private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := false) : NameSet := Id.run do
+private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := false)
+    (locals : NameSet := {}) : NameSet := Id.run do
   if stx.isIdent then
     let mut id := stx.getId
+    if locals.contains id.getRoot then return seen
     while !id.isAnonymous do
       if let .str (.str (.str _ "model") "expected") _ := id then
         return seen.insert id
@@ -5263,13 +5281,16 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
         if let .str (.str .anonymous _) _ := id then return seen.insert id
       id := id.getPrefix
     return seen
+  if let some (id, body) := localScope? stx then
+    return stx.getArgs.foldl (fun acc arg =>
+      articleReads acc arg inValue (if arg == body then locals.insert id else locals)) seen
   -- Only a declared sentence field RHS can request a phrase result. Display metadata
   -- and sibling text must not change the sentence's public shape.
   if stx.isOfKind `CnLaw.Syntax.articleNodeModel then
     if let `(model $[$role:articleNodeRole]? $_:ident $[: $_:term]? := $value:term
           $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
-      return stx.getArgs.foldl (fun acc arg => articleReads acc arg (role.isSome && arg == value.raw)) seen
-  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue) seen
+      return stx.getArgs.foldl (fun acc arg => articleReads acc arg (role.isSome && arg == value.raw) locals) seen
+  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals) seen
 
 /-- A declared field needs its phrase inputs before sentence construction.
 Reads from downstream queries must not promote private computations
