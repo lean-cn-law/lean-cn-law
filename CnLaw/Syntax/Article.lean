@@ -5422,23 +5422,12 @@ private def operationInput? (spec : TSyntax `articlePhraseExport) : Option Name 
   guard (op.raw.isIdent && (namedOperation? spec).isNone)
   return id.getId
 
-/-- A homogeneous reduction depends on its input and output types, not
-on the name of the evidence type or how the author wrote the reducer. -/
-private def homogeneousReduction (ty : TSyntax `term) : MacroM Bool := do
-  let `(($domain:term → $codomain:ident)) := ty | return false
-  let [(result, [])] ← Macro.resolveGlobalName codomain.getId | return false
-  let status := fun (t : Syntax) => do
-    if !t.isIdent then return false
-    let [(input, [])] ← Macro.resolveGlobalName t.getId | return false
-    return input == result
-  let mut cursor := domain
-  let mut arity := 0
-  while true do
-    let `($a:term × $b:term) := cursor | break
-    unless ← status a.raw do return false
-    arity := arity + 1
-    cursor := b
-  return arity > 0 && (← status cursor.raw)
+private structure QueryDomain where
+  unary : Bool := false
+  relational : Bool := false
+  objects : Nat := 0
+  reduction : Bool := false
+  result : Expr
 
 private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax :=
   tree.rewriteBottomUpM fun stx => do
@@ -5552,7 +5541,7 @@ private def relationOperands (children : Array (TSyntax `articleIndentedLine))
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
-private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
+private def inferPhraseResult (domains : NameMap QueryDomain) (deferred : Array NamedModelWord) (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
     MacroM (Option (Syntax × NameSet × Array (TSyntax `command))) := do
   if (finalWords words).size < 2 then return none
   -- A collection can be nested in a subject or object. In that case only
@@ -5799,10 +5788,11 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
       let mut verified := #[]
       for clause in content do
         let localModels := phrases.filter (owns clause)
-        let candidates ← localModels.filterM fun p => homogeneousReduction p.type
+        let candidates := localModels.filter fun p =>
+          (domains.get? (mapping ++ p.name.getId)).any (·.reduction)
         let #[fold] := candidates | break
         let users := localModels.filter fun q =>
-          isQuery q && q.name.getId != fold.name.getId &&
+          domains.contains (mapping ++ q.name.getId) && q.name.getId != fold.name.getId &&
             (readsSentenceNode fold q.value.raw || readsSentenceNode { fold with bound := fold.name } q.value.raw)
         if users.isEmpty then break
         verified := verified ++ (← verifyReads fold.bound users)
@@ -6109,12 +6099,6 @@ private def coordinatedResults (mapping : Name) (item : Syntax) :
       "the coordinated result is not read by its enclosing model")
   return (selected, checks)
 
-private structure QueryDomain where
-  unary : Bool := false
-  relational : Bool := false
-  objects : Nat := 0
-  result : Expr
-
 /- Inspect complete elaborated domains, so an abbreviation or extra
 parentheses cannot turn a binary observation into a unary one. -/
 open Lean.Meta in
@@ -6124,6 +6108,16 @@ private def queryDomain? (type : Expr) : MetaM (Option QueryDomain) := withReduc
     let mut domain : QueryDomain := { result := ← whnf result }
     for arg in args do
       let t ← whnf (← inferType arg)
+      -- One product input, at least two components of the result type.
+      -- Stop at the result itself, which may also be a product.
+      if args.size == 1 then
+        let mut tail := t
+        while tail.isAppOfArity ``Prod 2 do
+          unless ← isDefEq tail.appFn!.appArg! result do break
+          tail ← whnf tail.appArg!
+          if ← isDefEq tail result then
+            domain := { domain with reduction := true }
+            break
       if t.isConstOf `CnLaw.Objects.ObjectId then
         domain := { domain with objects := domain.objects + 1 }
       unless t.isForall do continue
@@ -6212,10 +6206,10 @@ private def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomai
     if rules.contains key && (rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel) then
       scopes := scopes.insert key rest.raw
     let some ty := ty | continue
-    let some ⟨evidence, relational, objects, cursor⟩ := domains.get? key | continue
+    let some ⟨evidence, relational, objects, grouped, cursor⟩ := domains.get? key | continue
     let reads := articleReads {} value.raw true
     if reads.contains (mapping.str "syntax") then continue
-    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← homogeneousReduction ty)) then
+    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || grouped) then
       evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
           none, none, none, none, none⟩, relational, objects, cursor)
     unless evidence do continue
@@ -6256,7 +6250,7 @@ private def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomai
         -- Refining just a callback on the same arguments may expose
         -- an intermediate step of a longer chain. Require a new object
         -- argument or a decision unpacking a tuple of facts.
-        let grouped ← homogeneousReduction p.type
+        let grouped := (domains.get? p.bound.getId).any (·.reduction)
         -- A single applicability decision can govern multiple actions.
         -- The richer query must actually read that decision.
         let perAction := actionQueries.contains q.bound.getId
@@ -6923,7 +6917,7 @@ private def expandFormalizedArticle (ruleKeys : NameSet) (domains : NameMap Quer
             acc.insert (Name.mkSimple key.getString!) else acc) required
         lowerNamedModelWords needed fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower inputs tree
-      let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
+      let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult domains deferredNodes mapping.getId directChildren tree words with
         | some (promoted, privateInputs, checks) => do
           let required := privateInputs.foldl (fun acc key => acc.insert key) inputs
           let (lowered, fields) ← lower required promoted

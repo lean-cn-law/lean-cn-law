@@ -1121,6 +1121,76 @@ formalized_article shadowDecisionExample retained_from .enacted2020 where
               decideFor who (facts event)) => node }
 
 -- Unary evidence and a relation over two objects have distinct domains.
+-- Neither the product spine nor the reducer's arrow is written at the node.
+private abbrev EvidencePair := CnLaw.Organization.FactStatus × CnLaw.Organization.FactStatus
+private abbrev CombineEvidence :=
+  CnLaw.Organization.FactStatus × EvidencePair → CnLaw.Organization.FactStatus
+
+open CnLaw.Organization in
+formalized_article groupedEvidenceExample retained_from .enacted2020 where
+  | S groupedEvidence source 145 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model decideFor : CombineEvidence :=
+            (fun (a, b, c) => a.and (b.or c)) =>
+          model verifyAt : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => groupedEvidence.decideFor (facts groupedEvidence.agent groupedEvidence.act,
+              .negated, .established)) => node }
+
+example : groupedEvidence.model.Shape := ⟨groupedEvidence.decideFor⟩
+#guard groupedEvidence.model.expected.decideFor (.established, .negated, .undetermined) == .undetermined
+#guard groupedEvidence.verifyAt (fun _ _ => .negated) == .negated
+
+
+-- A mixed product is not a reduction. The local helper is independent
+-- of the homonymous model and must not promote it into the sentence.
+open CnLaw.Organization in
+formalized_article mixedEvidenceExample retained_from .enacted2020 where
+  | S mixedEvidence source 145 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model decideFor : (FactStatus × FactStatus × Bool → FactStatus) :=
+            (fun (a, b, c) => if c then a else b) =>
+          model verifyAt : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun facts =>
+              let decideFor := fun (x : FactStatus × FactStatus × Bool) => x.1
+              decideFor (facts mixedEvidence.agent mixedEvidence.act, .established, false)) => node }
+
+example : mixedEvidence.model.Shape := ⟨mixedEvidence.verifyAt⟩
+#guard mixedEvidence.model.expected.verifyAt (fun _ _ => .negated) == .negated
+
+-- Two equally typed reductions belong to distinct clauses.
+open CnLaw.Organization in
+formalized_article parallelEvidenceExample retained_from .enacted2020 where
+  | S parallelEvidence source 160 "1"
+    | S
+      | VERB
+        | NOUN "A" => model a : ObjectId := ⟨"a"⟩ => { explanation := "A." }
+        | VERB "X" => model x : ObjectId := ⟨"x"⟩ => { explanation := "X." }
+        , { formalization := fun node =>
+            model first : CombineEvidence := (fun (a, b, c) => a.and (b.or c)) =>
+            model leftAt : ((ObjectId → FactStatus) → FactStatus) :=
+              (fun f => parallelEvidence.first (f parallelEvidence.a, f parallelEvidence.x, .negated)) => node }
+    | S
+      | VERB
+        | NOUN "B" => model b : ObjectId := ⟨"b"⟩ => { explanation := "B." }
+        | VERB "Y" => model y : ObjectId := ⟨"y"⟩ => { explanation := "Y." }
+        , { formalization := fun node =>
+            model second : (FactStatus × FactStatus × FactStatus → FactStatus) :=
+              (fun (a, b, c) => a.or (b.and c)) =>
+            model rightAt : ((ObjectId → FactStatus) → FactStatus) :=
+              (fun f => parallelEvidence.second (f parallelEvidence.b, f parallelEvidence.y, .established)) => node }
+
+example : parallelEvidence.model.Shape := ⟨parallelEvidence.first, parallelEvidence.second⟩
+#guard parallelEvidence.model.expected.first (.negated, .established, .established) == .negated
+#guard parallelEvidence.model.expected.second (.negated, .established, .established) == .established
+#guard parallelEvidence.leftAt (fun key => if key == ⟨"a"⟩ then .negated else .established) == .negated
+#guard parallelEvidence.rightAt (fun key => if key == ⟨"b"⟩ then .negated else .established) == .established
+
 -- A second unary reader prevents automatic choice between interpretations.
 open CnLaw.Organization in
 formalized_article unaryEvidenceExample retained_from .enacted2020 where
