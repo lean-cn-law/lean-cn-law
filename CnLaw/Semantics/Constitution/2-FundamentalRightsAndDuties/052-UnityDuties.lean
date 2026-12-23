@@ -44,7 +44,7 @@ formalized_article article52
                     model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
                       { explanation := "指国家统一，不等同于法制统一或统一领导。" }
                 , { formalization := fun node =>
-                    model root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
+                    model nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
               | CCONJ "和", { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
               | NOUN .conj  -- AI 层级原文：名词短语｜全国各民族团结
@@ -63,7 +63,7 @@ formalized_article article52
                     model solidarity := ethnicConductBans.unityTarget =>
                       { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。" }
                 , { formalization := fun node =>
-                    model root_field ethnicUnity :
+                    model ethnicUnity :
                       (PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId) :=
                       ⟨(maintainUnity.nationwide, maintainUnity.everyCommunity, maintainUnity.community),
                         maintainUnity.solidarity⟩ => node }

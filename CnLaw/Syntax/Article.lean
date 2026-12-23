@@ -5829,10 +5829,11 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
 /-- Collect explicit sentence field reads before expanding any sentence.
     Keep the full target name even when a later projection selects a subfield. -/
 private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := false)
-    (locals : NameSet := {}) (direct := false) : NameSet := Id.run do
+    (locals : NameSet := {}) (direct := false) (includeLocal := false) : NameSet := Id.run do
   if stx.isIdent then
     let mut id := stx.getId
     if locals.contains id.getRoot then return seen
+    if includeLocal && inValue && id.isAtomic then return seen.insert id
     if direct && id == (id.getRoot.str "model").str "Shape" then return seen.insert id
     while !id.isAnonymous do
       if let .str (.str (.str _ "model") "expected") _ := id then
@@ -5843,14 +5844,14 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
     return seen
   if let some (id, body) := localScope? stx then
     return stx.getArgs.foldl (fun acc arg =>
-      articleReads acc arg inValue (if arg == body then locals.insert id else locals) direct) seen
+      articleReads acc arg inValue (if arg == body then locals.insert id else locals) direct includeLocal) seen
   -- Only a declared sentence field RHS can request a phrase result. Display metadata
   -- and sibling text must not change the sentence's public shape.
   if stx.isOfKind `CnLaw.Syntax.articleNodeModel then
     if let `(model $[$role:articleNodeRole]? $_:ident $[: $_:term]? := $value:term
           $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
-      return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct) seen
-  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct) seen
+      return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct includeLocal) seen
+  return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct includeLocal) seen
 
 /-- A projection receives the sentence Shape even when its fields are read
 through a local binder. Count only selectors of this sentence's binding. -/
@@ -5884,6 +5885,75 @@ private def shapeSelectors (mapping : Name) (item : Syntax) : MacroM NameSet := 
     for n in (articleReads {} body true).toList do
       if n.getPrefix == binder then fields := fields.insert (Name.mkSimple n.getString!)
   return fields
+
+/-- A coordination can supply an ordered group of independently named results.
+Keep the actual members: either an enclosing model reads every member result,
+or each verb–object branch reads its own verbal heads. Never include modifiers
+or descend into the object looking for additional actions. -/
+private def coordinatedResults (mapping : Name) (item : Syntax) :
+    MacroM (NameSet × Array (TSyntax `command)) := do
+  unless (item.find? fun t => t.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      directConjunct ⟨t⟩).isSome do return ({}, #[])
+  let mut readers : Array (Ident × NameSet) := #[]
+  for part in item.topDown do
+    if let `(model $id:ident $[: $_:term]? := $value:term => $_:term) :=
+        (⟨part⟩ : TSyntax `term) then
+      readers := readers.push (id, articleReads {} value.raw true (includeLocal := true))
+  let readBy := fun (id : Ident) (names : NameSet) =>
+    names.contains (mapping ++ id.getId) || names.contains id.getId
+  let qualify := fun (id : Ident) => mkIdentFrom id (mapping ++ id.getId)
+  let mut candidates := #[]
+  for group in item.topDown do
+    unless group.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
+    let `(articleIndentedLine| | $pos:ident $parts:articleIndentedLine* $[, $_:term]?) :=
+      (⟨group⟩ : TSyntax `articleIndentedLine) | continue
+    let members := parts.filter fun p => !coordinationSeparator p
+    unless members.size > 1 && !directConjunct members[0]! && (members.extract 1).all directConjunct &&
+        !containsVersionedNode group do continue
+    let mut results := #[]
+    let mut edges := #[]
+    for member in members do
+      let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $review:term) := member | break
+      unless tag.getId == pos.getId && marks.all (·.getId == `conj) do break
+      let some result ← memberRoot? review false | break
+      if pos.getId == `VERB then
+        let some (head, object) := localPair? `VERB member | break
+        unless object.raw[1].getId == `NOUN do break
+        let mut verbs := #[head]
+        unless localWord `VERB head do
+          let `(articleIndentedLine| | $v:ident $children:articleIndentedLine*) := head | break
+          unless v.getId == `VERB do break
+          verbs := children.filter fun c => !coordinationSeparator c
+        unless !verbs.isEmpty && localWord `VERB verbs[0]! &&
+            (verbs.extract 1).all (fun c => localWord `VERB c (some `conj)) do break
+        -- A verb can carry a modality or an entire rule. Only action
+        -- identifiers belong to this projection, never those other values.
+        let mut keys := #[]
+        for verb in verbs do
+          let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $rhs:term) := verb | break
+          let `(model $key:ident : $ty:term := $_:term => $_:term) := rhs | break
+          unless ty.raw.isIdent do break
+          let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName ty.raw.getId | break
+          keys := keys.push key
+        unless keys.size == verbs.size do break
+        let some (_, body) := readers.find? (·.1.getId == result.getId) | break
+        unless keys.all (fun k => readBy k body) do break
+        edges := edges ++ keys.map (fun k => (result, k))
+      results := results.push result
+    unless results.size == members.size do continue
+    if pos.getId == `NOUN then
+      for (consumer, body) in readers do
+        if results.all (fun k => readBy k body) then
+          edges := edges ++ results.map (fun k => (consumer, k))
+    unless edges.isEmpty do candidates := candidates.push edges
+  let #[edges] := candidates | return ({}, #[])
+  let mut selected : NameSet := {}
+  let mut checks := #[]
+  for (consumer, key) in edges do
+    selected := selected.insert key.getId
+    checks := checks.push (← verifyModelRead (qualify consumer) (qualify key)
+      "the coordinated result is not read by its enclosing model")
+  return (selected, checks)
 
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/
@@ -6021,6 +6091,9 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
       unless (expr.find? fun e => e.isAppOf $(quote `CnLaw.RulePair.Rule.activeStatus) &&
           e.getAppArgs[2]?.any (fun arg => arg.isConstOf ``$source)).isSome do
         throwError "inferred evidence query does not evaluate its source rule"))
+  let (members, memberChecks) ← coordinatedResults mapping item
+  for member in members.toList do selected := selected.insert (mapping ++ member)
+  checks := checks ++ memberChecks
   if selected.isEmpty then return (item, #[])
   let names := selected.foldl (fun acc key => acc.insert (Name.mkSimple key.getString!)) ({} : NameSet)
   let result ← promoteResults names item

@@ -105,7 +105,7 @@ formalized_article article6
               { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
         , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。"
             formalization := fun node =>
-              model root_field ownershipByAll := publicOwnershipFoundation.allOwnershipHead => node }
+              model ownershipByAll := publicOwnershipFoundation.allOwnershipHead => node }
       | CCONJ "和" =>
           model bothForms : (ObjectId → ObjectId → List ObjectId) := (fun a b => [a, b]) =>
             { explanation := "两种形式都接到前面的社会主义公有制。" }
@@ -125,7 +125,7 @@ formalized_article article6
               { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
         , { description := "公有制的另一种形式，不确认具体集体或资产权利。"
             formalization := fun node =>
-              model root_field collectiveOwnership := publicOwnershipFoundation.collectiveOwnershipHead => node }
+              model collectiveOwnership := publicOwnershipFoundation.collectiveOwnershipHead => node }
       , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
           formalization := fun node =>
             model ownershipForms :

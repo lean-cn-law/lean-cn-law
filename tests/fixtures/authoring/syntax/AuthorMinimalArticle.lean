@@ -709,6 +709,43 @@ example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
 #guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
   !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- Coordinated nominal results retain both typed identities. Equal lexical
+-- spellings must not collapse the members or determine their order.
+formalized_article coordinatedExample retained_from .enacted2020 where
+  | S coordinated source 146 "1"
+    | NOUN
+      | NOUN
+        | NOUN "A" => model leftId : ObjectId := ⟨"left"⟩ => { explanation := "Named input." }
+        , { formalization := fun node => model leftValue := coordinated.leftId => node }
+      | CCONJ "/"
+      | NOUN .conj
+        | NOUN "A" => model rightId : ObjectId := ⟨"right"⟩ => { explanation := "Named input." }
+        , { formalization := fun node => model rightValue := coordinated.rightId => node }
+      , { formalization := fun node =>
+            model ordered := (coordinated.leftValue, coordinated.rightValue) => node }
+    | PUNCT "."
+
+example : coordinated.model.Shape := ⟨coordinated.leftValue, coordinated.rightValue⟩
+#guard coordinated.ordered == ((⟨"left"⟩ : ObjectId), (⟨"right"⟩ : ObjectId))
+#guard coordinated.model.expected.leftValue != coordinated.model.expected.rightValue
+
+-- Same text. The local rightValue hides the actual right-hand member.
+/-- error: the coordinated result is not read by its enclosing model -/
+#guard_msgs in
+formalized_article shadowedGroupExample retained_from .enacted2020 where
+  | S shadowedGroup source 146 "1"
+    | NOUN
+      | NOUN
+        | NOUN "A" => model leftId : ObjectId := ⟨"left"⟩ => { explanation := "Named input." }
+        , { formalization := fun node => model leftValue := shadowedGroup.leftId => node }
+      | CCONJ "/"
+      | NOUN .conj
+        | NOUN "A" => model rightId : ObjectId := ⟨"right"⟩ => { explanation := "Named input." }
+        , { formalization := fun node => model rightValue := shadowedGroup.rightId => node }
+      , { formalization := fun node =>
+            model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
+    | PUNCT "."
+
 -- The query refines one decision per action. Preserve the decision as a
 -- function, so that callers can supply facts different from the example.
 open CnLaw.Organization in

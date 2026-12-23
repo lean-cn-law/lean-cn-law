@@ -119,6 +119,14 @@ open protectOverseas
 private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 #guard national50.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
 #guard national50.map (·.kind) == [protectOverseas.abroadRule.effect.1]
+-- The verbs carry duty modalities. They remain inside the rules, never
+-- additional action identifiers in the returned record.
+example : protectOverseas.model.expected =
+    { abroadObjects := protectOverseas.abroadObjects
+      groups := protectOverseas.groups
+      domesticObjects := protectOverseas.domesticObjects
+      domesticRule := protectOverseas.domesticRule } := rfl
+
 #guard protectOverseas.model.expected.domesticRule.effect.1 == .duty
 #guard sentences.all fun row =>
   let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)

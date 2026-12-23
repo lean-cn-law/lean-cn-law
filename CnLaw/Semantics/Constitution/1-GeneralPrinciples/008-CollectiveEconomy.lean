@@ -565,7 +565,7 @@ formalized_article article8
     | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
       | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
         | VERB "保护" =>
-            model root_field protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
+            model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
@@ -627,18 +627,18 @@ formalized_article article8
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
         | VERB  -- AI 层级原文：动词短语｜鼓励、指导和帮助
           | VERB "鼓励" =>
-              model root_field encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
+              model encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
           | PUNCT "、"
           | VERB "指导" .conj =>
-              model root_field guide : ObjectId := ⟨"cn.constitution.art8.guideDevelopment"⟩ =>
+              model guide : ObjectId := ⟨"cn.constitution.art8.guideDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不直接创设指令权限。" }
           | CCONJ "和" =>
               model supportActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
                 (fun encourage guide assist => [encourage, guide, assist]) =>
                   { explanation := "三个动作共享发展对象。" }
           | VERB "帮助" .conj =>
-              model root_field assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
+              model assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
         | NOUN  -- AI 层级原文：名词短语｜集体经济的发展
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜集体经济的
