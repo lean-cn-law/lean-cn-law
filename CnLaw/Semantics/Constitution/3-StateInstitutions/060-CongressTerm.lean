@@ -378,4 +378,15 @@ private def decide60 := exceptional.permissionAt event60 (blocked60 event60 .est
 -- 推迟本届第三次会议与推迟换届选举不同。下列票数仅用于假设的错事件测试。
 #guard decide60 (ballot60 meeting60 npcscOrgId (tally60 20)) == (.permission,.undetermined)
 #guard decide60 (fun _ _ _ _ _ _ => none) == (.permission,.undetermined)
+
+-- Check the rule in the actual 1982 source window, independently of any vote.
+#guard Id.run do
+  let some binding := exceptional.retainedBinding .enacted1982 | return false
+  let relation := binding.asRelation article60.sourceWindow TemporalValidity.dateClock ObjectRef
+  let rows := fun day => relation.history.attributesAt (fun _ _ => true) binding.view.key day
+  let [rule] := rows 19821204 | return false
+  let threshold := rule.value.authorization.2.2.1.approval
+  return threshold == atLeastTwoThirds &&
+    (rows 19821203).isEmpty && (rows 19880412).isEmpty
+
 CNLAW-END-TESTS -/

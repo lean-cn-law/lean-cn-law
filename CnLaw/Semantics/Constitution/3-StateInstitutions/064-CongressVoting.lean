@@ -255,4 +255,22 @@ example (yes total : Nat) :
   change decide (1 * total < 2 * yes) = _
   rw [Nat.one_mul]
 
+
+-- Identical counts can satisfy a proposal but fail adoption. A stale source
+-- has no applicable rule, distinct from unknown evidence under an active rule.
+private def votingRule := (amendment.retainedBinding .amended2018).get (by decide +kernel)
+private def checkVotes : Terminology.QueryContext amendment.model.Shape
+    (Option (Nat × Nat)) Nat (FactStatus × FactStatus) :=
+  ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+    fun rule _ tally => some (rule.proposalThreshold.status tally, rule.voteThreshold.status tally)⟩
+#guard
+  let ask := fun date tally => votingRule.queryUseAt checkVotes article64.sourceWindow
+    TemporalValidity.dateClock date tally
+  ask 20180310 (some (2, 3)) == none &&
+    ask 20180311 (some (2, 3)) == some (.established, .established) &&
+    ask 20180311 (some (1, 5)) == some (.established, .negated) &&
+    ask 20180311 none == some (.undetermined, .undetermined) &&
+    ask 20180311 (some (4, 3)) == some (.undetermined, .undetermined) &&
+    ask 20180311 (some (1, 2)) == some (.established, .negated)
+
 CNLAW-END-TESTS -/

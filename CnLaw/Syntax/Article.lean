@@ -1751,6 +1751,13 @@ private def generatedComponentFields (component : SourceComponent Component) :
     (if component.explanation.trimAscii.isEmpty then [] else [.conclusion]) ++
     (if component.scopeFacets.isEmpty then [] else [.scopeFacets]) }
 
+/-- AI: Expose the checker view and the typed query from the same checked
+model. An edition-specific value need not be extracted from an existential. -/
+structure RetainedSentenceBinding (Value : Type) where
+  view : ArticleSentence
+  model : LegalModel Value
+  sameModel : HEq view.model model
+
 /-- AI: Select using the same Versioned model and the same adapter as the generated frontend bindings. -/
 def ArticleSentence.atEdition? {Edition Value : Type} {Component : Type u} [DecidableEq Edition]
     (key : Lean.Name) {base : LegalModel Value} (versions : Versioned Edition Value)
@@ -1761,7 +1768,7 @@ def ArticleSentence.atEdition? {Edition Value : Type} {Component : Type u} [Deci
     (fieldUses : CnLaw.LawSource.SourceText → List ArticleFieldUse := fun _ => [])
     (nodeReadings : CnLaw.LawSource.SourceText → List (Nat × ArticleSubreading) := fun _ => [])
     (prepared : Option (PreparedReviewLayout layout (mapping.components.map SourceComponent.text)) := none)
-    (generatedReview : Bool := false) : Option ArticleSentence :=
+    (generatedReview : Bool := false) : Option (RetainedSentenceBinding Value) :=
   match versions.ruleAt? edition with
   | none => none
   | some sourced =>
@@ -1790,15 +1797,8 @@ def ArticleSentence.atEdition? {Edition Value : Type} {Component : Type u} [Deci
         let projections := (layout.indexedProjections 0).2
         let generated := fun Instant => projections.filterMap fun (i, node) =>
           (node.generate bound Instant).map (fun value => (i, value))
-        some ⟨key, Value, model, tokens, selected, bound, generated,
-          fieldUses model.reading.source⟩
-
-/-- AI: Expose the checker view and the typed query from the same checked
-model. An edition-specific value need not be extracted from an existential. -/
-structure RetainedSentenceBinding (Value : Type) where
-  view : ArticleSentence
-  model : LegalModel Value
-  sameModel : HEq view.model model
+        some ⟨⟨key, Value, model, tokens, selected, bound, generated,
+          fieldUses model.reading.source⟩, model, HEq.rfl⟩
 
 /-- AI: Verify the independently sourced edition and quotation before evaluating
 the typed model on the selected tree. The same tree supplies review and references. -/
@@ -2591,6 +2591,22 @@ def RetainedSentenceBinding.inherited (binding : RetainedSentenceBinding Value) 
     Terminology.Candidate Value :=
   ⟨⟨binding.view.key⟩, binding.view.key, fun _ => binding.model.expected⟩
 
+/-- Project the rule from the retained tree, before supplying case facts.
+Roles are the existing typed projections of this sentence. The history holds
+the rule itself, never the result of evaluating it on one sample. -/
+def RetainedSentenceBinding.asRelation (binding : RetainedSentenceBinding Value)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (Operand : Type) :
+    CnLaw.Objects.TemporalObjectRelation Instant (CnLaw.LegalModel.ClauseField Value Operand) Operand
+      (CnLaw.LawSource.Provision × Lean.Name) Lean.Name Value CnLaw.LawSource.SourceText :=
+  let reading := binding.model.reading
+  let key := binding.view.key
+  let id := (reading.source.provision, key)
+  let period : CnLaw.LegalModel.PropertyPeriod Instant :=
+    ⟨fun t => CnLaw.LegalModel.sourceInForce windowFor (clock.legalDay t) reading.source⟩
+  ⟨fun field => field.select binding.model.expected,
+    ⟨id, [reading], [⟨id, key, binding.model.expected, period, .interpreted reading⟩]⟩⟩
+
 def RetainedSentenceBinding.queryUseAt {Value Facts Instant Answer : Type}
     (binding : RetainedSentenceBinding Value)
     (context : Terminology.QueryContext Value Facts Instant Answer)
@@ -2601,10 +2617,13 @@ def RetainedSentenceBinding.queryUseAt {Value Facts Instant Answer : Type}
     (authorities : Option (Terminology.CitedReadings Value now facts) := none) : Option Answer := do
   let source := binding.model.reading.source
   guard (context.reading.source == source)
-  guard (CnLaw.LegalModel.sourceInForce windowFor (clock.legalDay now) source)
+  let rule := binding.asRelation windowFor clock Value
+  let [active] := rule.history.attributesAt (fun r t => context.applies r t facts)
+    binding.view.key now | none
   let count := binding.view.reviewTokens.length
   guard (count > 0)
-  binding.inherited.queryAt ⟨source, 0, count⟩
+  let origin := { binding.inherited with interpret := fun _ => active.value }
+  origin.queryAt ⟨source, 0, count⟩
     { context with reading := binding.model.reading } clock now facts
     (choice.map Subtype.val) authorities
 
@@ -5465,6 +5484,23 @@ private def appendNodeCitations (mapping authored history family : TSyntax `iden
         ClauseTree.bindField $authored $anchor projection $base (($history).rules) $identity $windowFor))
   return clauseCommands
 
+private def appendRetainedBinding (mapping authored history adapter : TSyntax `ident)
+    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command) × TSyntax `term) := do
+  let mut clauseCommands := initial
+  let cached := mkIdentFrom mapping (mapping.getId.str "preparedLayout")
+  clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: reuse the verified text layout across retained editions"]
+    private def $cached :=
+      (ClauseTree.layout $authored).prepareForReview (($mapping).components.map CnLaw.LegalModel.SourceComponent.text)))
+  let key := quote mapping.getId
+  let checked := mkIdentFrom mapping (mapping.getId.str "retainedBinding")
+  clauseCommands := clauseCommands.push (← `(
+    def $checked := fun edition =>
+      ArticleSentence.atEdition? $key $history $mapping (ClauseTree.layout $authored) $adapter edition
+        (fun _ => []) (fun source => ClauseTree.references source $authored)
+        (ClauseTree.editionSubreadings $authored) (some $cached)))
+  let view ← `(fun edition => ($checked edition).map RetainedSentenceBinding.view)
+  return (clauseCommands, view)
+
 macro_rules
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
@@ -5986,15 +6022,8 @@ macro_rules
         $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
         ClauseTree.review $authored (fun binding _ => binding) $base))
       clauseCommands ← appendNodeCitations mapping authored history family windows base words clauseCommands
-      let cached := mkIdentFrom mapping (mapping.getId.str "preparedLayout")
-      clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: reuse the verified text layout across retained editions"]
-        private def $cached :=
-          (ClauseTree.layout $authored).prepareForReview (($mapping).components.map CnLaw.LegalModel.SourceComponent.text)))
-      let key := quote mapping.getId
-      let view ← `(fun edition =>
-        ArticleSentence.atEdition? $key $history $mapping (ClauseTree.layout $authored) $adapter edition
-          (fun _ => []) (fun source => ClauseTree.references source $authored)
-          (ClauseTree.editionSubreadings $authored) (some $cached))
+      let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
+      clauseCommands := boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
         let registered := mkIdentFrom mapping (mapping.getId.str "termEntries")
         let evidence ← match windows with | some known => pure known | none => `([])

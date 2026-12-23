@@ -55,19 +55,34 @@ formalized_article article106
           model comparison :=
             (correspondingTerm.government, correspondingTerm.eachGov, correspondingTerm.govTerm,
               correspondingTerm.peer, correspondingTerm.congress, correspondingTerm.eachBody,
-              correspondingTerm.bodyTerm) =>
+              correspondingTerm.bodyTerm, correspondingTerm.equalYears) =>
           model agreesWithTerm :=
             (fun edition (organ : CnLaw.Objects.ObjectRef) (area : ObjectId) districts (years : Nat) =>
               match correspondingTerm.comparison with
-              | (government, _, _, _, congress, _, _) =>
+              | (government, eachGov, govTerm, _, congress, eachBody, bodyTerm, equalYears) =>
                 if organ != government then none else
                 match [ readAt edition originalFive.modelAt (·.termFor congress area districts),
                   readAt edition originalThree.modelAt (·.termFor congress area districts),
                   readAt edition revisedFive.modelAt (·.termFor congress area districts),
                   readAt edition revisedThree.modelAt (·.termFor congress area districts),
                   readAt edition uniformTerm.modelAt (·.termFor congress) ].filterMap id with
-                | [(_, _, count, _)] => some (correspondingTerm.equalYears years count)
-                | _ => none) => node }
+                | [(scope, quantity, count, .calendarYear)] =>
+                  if eachGov == scope && eachBody == scope && govTerm == quantity && bodyTerm == quantity
+                  then some (equalYears years count) else none
+                | _ => none) =>
+          model agreesAt :=
+            (fun edition (facts : CnLaw.Syntax.RelationClaims.EvidenceAt TemporalValidity.Day)
+                (executive assembly place area : ObjectId) districts years => do
+              let ref ← editionFamily.reference? edition
+              let window ← editionFamily.windowFor? articleEditionDefaults.windows ref
+              guard (window.validInterval && decide (window.statusAt facts.instant = TemporalValidity.ValidityStatus.inForce))
+              let (.category gs g, _, _, same, .category cs c, _, _, _) := correspondingTerm.comparison | none
+              guard (facts.classificationAt gs executive g == some true)
+              guard (facts.classificationAt cs assembly c == some true)
+              guard (facts.classificationAt divisionOutline.system place area == some true)
+              guard (facts.answer same [(⟨"role.government"⟩, executive), (⟨"role.congress"⟩, assembly),
+                (⟨"role.place"⟩, place)] == some true)
+              correspondingTerm.agreesWithTerm edition (.category gs g) area districts years) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalExecutiveTerm
@@ -127,4 +142,53 @@ private def changed : Terminology.Candidate originalFive.model.Shape :=
     ask 19821204 none none == none &&
     ask 20180311 (some true) none == none &&
     ask 19821204 (some true) none == some 5
+
+-- The dated rule retains the two distinct parties and the source of the comparison.
+private def termBinding := (correspondingTerm.retainedBinding .amended2004).get (by decide +kernel)
+#guard
+  let rule := termBinding.asRelation article106.sourceWindow TemporalValidity.dateClock ObjectRef
+  let gov := rule.participants ⟨`government, fun m => m.comparison.1⟩
+  let body := rule.participants ⟨`congress, fun m => m.comparison.2.2.2.2.1⟩
+  let rows := fun day => rule.history.attributesAt (fun _ _ => true) termBinding.view.key day
+  gov == ordinaryLocal.government && body == ordinaryLocal.congress && gov != body &&
+    rule.history.id.1 == termBinding.model.reading.source.provision &&
+    (rows 20040313).isEmpty && (rows 20040314).length == 1 &&
+    (rows 20180310).length == 1 && (rows 20180311).isEmpty &&
+    (rule.history.attributesAt (fun _ _ => false) termBinding.view.key 20040314).isEmpty
+
+
+-- A coincidentally equal number of years does not establish a local pairing.
+#guard
+  let g : ObjectId := ⟨"test.executive"⟩
+  let c : ObjectId := ⟨"test.assembly"⟩
+  let p : ObjectId := ⟨"test.place"⟩
+  let sys : ObjectId := ⟨"cn.classification.state-organ"⟩
+  let area := divisionOutline.kindCounty
+  let reading := termBinding.model.reading
+  let basis := CnLaw.LegalModel.PropertyBasis.recorded reading.source
+  let period : CnLaw.LegalModel.PropertyPeriod Nat := ⟨fun d => d < 20050101⟩
+  let life := fun who => CnLaw.Objects.RelationClaims.existenceRecord who who period basis true
+  let member := fun system who kind =>
+    CnLaw.Objects.RelationClaims.classificationRecord who system who kind period basis true
+  let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
+  let pair := fun (a b place : ObjectId) (ok : Bool) =>
+    let roles : List (ObjectId × ObjectId) :=
+      [(⟨"role.government"⟩, a), (⟨"role.congress"⟩, b), (⟨"role.place"⟩, place)]
+    (⟨fun role => roles.lookup role, ⟨p, [], [⟨p, same, ok, period, basis⟩]⟩⟩ :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat LawSource.SourceText)
+  let ask := fun day system pairs years =>
+    let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
+      ⟨day, [⟨same, [reading], []⟩, ⟨CnLaw.Objects.RelationClaims.classificationKey, [reading], []⟩],
+        [life g, life c, life p, member system g ⟨"prc.local_people_government"⟩,
+          member sys c ⟨"prc.local_people_congress"⟩, member divisionOutline.system p area] ++ pairs,
+        fun _ _ => true⟩
+    correspondingTerm.agreesAt .amended2004 evidence g c p area none years
+  let ok := pair g c p true
+  ask 20040314 sys [ok] 5 == some true && ask 20040314 sys [ok] 3 == some false &&
+    ask 20040313 sys [ok] 5 == none && ask 20050101 sys [ok] 5 == none &&
+    ask 20040314 sys [] 5 == none && ask 20040314 divisionOutline.system [ok] 5 == none &&
+    ask 20040314 sys [pair c g p true] 5 == none &&
+    ask 20040314 sys [pair g c ⟨"test.other"⟩ true] 5 == none &&
+    ask 20040314 sys [ok, pair g c p false] 5 == none
+
 CNLAW-END-TESTS -/

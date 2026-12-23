@@ -232,4 +232,15 @@ private def candidate61 : ObjectId := ⟨"presidium-a"⟩
         then .established else .undetermined) ==
     (if electedFor == meeting61 then session else session.and .undetermined)
 
+
+-- Check the rule in the actual 1982 source window, independently of any vote.
+#guard Id.run do
+  let some binding := extraordinary.retainedBinding .enacted1982 | return false
+  let relation := binding.asRelation article61.sourceWindow TemporalValidity.dateClock ObjectRef
+  let rows := fun day => relation.history.attributesAt (fun _ _ => true) binding.view.key day
+  let [rule] := rows 19821204 | return false
+  let threshold := rule.value.authority.2.2.2.2.2.2.2.2
+  return threshold == (⟨1, 5, .atLeast⟩ : RatioThreshold) &&
+    (rows 19821203).isEmpty && (rows 19880412).isEmpty
+
 CNLAW-END-TESTS -/
