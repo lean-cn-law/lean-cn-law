@@ -341,4 +341,70 @@ theorem local_standing_committee_referent :
     publisherRefs.referent .localStandingCommittee =
       some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeType) := rfl
 
+/-! ## 第55条第一款　接受辞职的表决与决议报送
+
+沿用票数和公告模型各自的解释。表决基数与通过比例分别核对，决议报送与接受辞职的表决分别核对。 -/
+
+/-- 第55条第一款的表决要件及后续程序，不据表决结果推定决议已经报送。 -/
+@[legal_model, legal_non_action] inductive AcceptanceClause where
+  | acceptanceVote | fullMembership | strictMajority
+  | acceptedResolution | nextStandingCommittee | filing | announcement
+  deriving DecidableEq, Repr
+
+@[legal_model] def voteClauses : LegalModel (List AcceptanceClause) :=
+  ⟨majority.reading, [.acceptanceVote, .fullMembership, .strictMajority]⟩
+
+@[legal_model] def voteTerms : LegalModel.EnumerationMapping voteClauses where
+  entries := [("常务委员会接受辞职", [.acceptanceVote]),
+              ("须经常务委员会组成人员的", [.fullMembership]),
+              ("过半数通过", [.strictMajority])]
+
+@[norm_projection] def voteProjection : LegalModel.EnumerationProjection voteClauses where
+  relation := .procedure
+  actor := "常务委员会"
+  focus := .statement
+  prerequisites := []
+  quantityConstraint := some "过半数"
+  decode := fun text => do
+    let [vote, requirement] := text.splitOn "须经" | none
+    let [membership, threshold] := requirement.splitOn "的" | none
+    let decision ← voteTerms.decode ("常务委员会" ++ vote)
+    let basis ← voteTerms.decode ("须经" ++ membership ++ "的")
+    let ratio ← voteTerms.decode threshold
+    return decision ++ basis ++ ratio
+  variants := [(fun s => s.replace "组成人员" "出席人员", none),
+               (fun s => s.replace "过半数" "半数以上", none)]
+  wrongActors := ["主席团"]
+  auditModelOmissions := true
+
+@[legal_model] def resolutionClauses : LegalModel (List AcceptanceClause) :=
+  ⟨{ disclosure.reading with
+      scopeNote := "仅核第一款接受辞职的决议所触发的报送、备案、公告，不据此判断是否已经履行。" },
+   [.acceptedResolution, .nextStandingCommittee, .filing, .announcement]⟩
+
+@[legal_model] def resolutionTerms : LegalModel.EnumerationMapping resolutionClauses where
+  entries := [("接受辞职的决议", [.acceptedResolution]),
+              ("须报送上一级人民代表大会常务委员会", [.nextStandingCommittee]),
+              ("备案", [.filing]), ("公告", [.announcement])]
+
+@[norm_projection] def resolutionProjection : LegalModel.EnumerationProjection resolutionClauses where
+  relation := .duty
+  actor := "接受辞职的常务委员会"
+  focus := .statement
+  prerequisites := []
+  decode := fun text => do
+    let tail ← text.dropPrefix? "将"
+    let [decision, destination] := tail.toString.splitOn "报送" | none
+    let [body, duties] := destination.splitOn "常务委员会" | none
+    let resolution ← resolutionTerms.decode decision
+    let superior ← resolutionTerms.decode ("须报送" ++ body ++ "常务委员会")
+    let steps ← LegalModel.decodeCoveredClauses "、" resolutionTerms.decode duties
+    guard (resolution == [.acceptedResolution] && steps.all fun v => v == .filing || v == .announcement)
+    return resolution ++ superior ++ steps
+  variants := [(fun s => s.replace "上一级" "本级", none),
+               (fun s => s.replace "备案、" "", some false),
+               (fun s => s.replace "、公告" "", some false)]
+  wrongActors := ["上一级人民代表大会常务委员会"]
+  auditModelOmissions := true
+
 end CnLaw.Semantics.Constitutional.Election.OfficeExit
