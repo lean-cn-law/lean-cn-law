@@ -1069,6 +1069,354 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         self.assertIn("git fetch --filter=blob:none --unshallow origin main || git fetch --unshallow origin main || true", carry_step)
         self.assertIn('python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"', carry_step)
 
+    def test_sync_workflows_concurrency_app_token_and_publish_dispatch(self) -> None:
+        sync_wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+        contrib_wf = (ROOT / ".github/workflows/contributors.yml").read_text(encoding="utf-8")
+
+        # 1. Split push vs refresh concurrency so push storms never cancel scheduled/manual refreshes.
+        self.assertIn("group: main-writeback-${{ github.event_name == 'push' && 'push' || 'refresh' }}", sync_wf)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'push' }}", sync_wf)
+
+        # 2. Both sync workflows lock down main + official repo + generated-sync environment and least-privilege sync App.
+        for name, wf in (("sync-status.yml", sync_wf), ("contributors.yml", contrib_wf)):
+            self.assertIn("github.ref == 'refs/heads/main' &&", wf.replace("github.ref == 'refs/heads/main' && ", "github.ref == 'refs/heads/main' &&\n"), name)
+            self.assertIn("github.repository == 'lean-cn-law/lean-cn-law'", wf, name)
+            self.assertIn("environment: generated-sync", wf, name)
+            self.assertIn("actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc", wf, name)
+            self.assertIn("client-id: ${{ vars.SYNC_APP_CLIENT_ID }}", wf, name)
+            self.assertIn("private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}", wf, name)
+            self.assertIn("repositories: lean-cn-law", wf, name)
+            self.assertIn("permission-contents: write", wf, name)
+            self.assertNotIn("PAGES_APP_PRIVATE_KEY", wf, name)
+            self.assertNotIn("permission-pull-requests", wf, name)
+            self.assertIn('gh workflow run publish-community.yml -R "$GITHUB_REPOSITORY" --ref main', wf, name)
+
+        self.assertIn("github.actor != 'lean-cn-law-sync[bot]'", sync_wf)
+        idx_refresh = sync_wf.find("- name: Refresh actual NormVerify article conclusions")
+        idx_resync = sync_wf.find("- name: Sync refreshed conclusions onto latest main before regenerating")
+        idx_carry = sync_wf.find("- name: Preserve fresher NormVerify article conclusions from open rolling sync PR")
+        self.assertGreater(idx_resync, idx_refresh)
+        self.assertGreater(idx_carry, idx_resync)
+
+    def test_publish_sync_branch_defers_push_churn_when_pr_already_passed_ci(self) -> None:
+        bash = _find_native_bash()
+        if not bash:
+            self.skipTest("native bash unavailable")
+        script_path = ROOT / "scripts/publish_sync_branch.sh"
+        script_text = script_path.read_text(encoding="utf-8")
+
+        for event_name, passed_count, mergeable, lease_rc, expect_deferred, expect_push_attempted in (
+            ("push", "1", "MERGEABLE", 0, True, False),
+            ("push", "1", "CONFLICTING", 0, False, True),
+            ("push", "0", "MERGEABLE", 0, False, True),
+            ("push", "", "MERGEABLE", 0, True, False),
+            ("workflow_dispatch", "1", "MERGEABLE", 0, False, True),
+            ("workflow_dispatch", "0", "MERGEABLE", 1, False, True),
+        ):
+            with self.subTest(
+                event_name=event_name,
+                passed_count=passed_count,
+                mergeable=mergeable,
+                lease_rc=lease_rc,
+            ):
+                harness = textwrap.dedent(
+                    f"""\
+                    set -e
+                    branch=bot/sync-status
+                    GITHUB_REPOSITORY="lean-cn-law/lean-cn-law"
+                    GITHUB_EVENT_NAME="{event_name}"
+                    gh() {{
+                      if [ "$1" = pr ] && [ "$2" = list ]; then
+                        printf '3666\\t1111111111111111111111111111111111111111\\t{mergeable}\\n'
+                        return 0
+                      fi
+                      if [ "$1" = run ] && [ "$2" = list ]; then
+                        case "$*" in
+                          *conclusion*) echo "{passed_count}" ;;
+                          *) echo "0" ;;
+                        esac
+                        return 0
+                      fi
+                    }}
+                    git() {{
+                      if [ "$1" = rev-parse ] && [ "$2" = HEAD ]; then
+                        echo "2222222222222222222222222222222222222222"
+                        return 0
+                      fi
+                      if [ "$1" = fetch ]; then
+                        return 1
+                      fi
+                      if [ "$1" = push ]; then
+                        echo "CALLED_GIT_PUSH $*"
+                        return {lease_rc}
+                      fi
+                      return 0
+                    }}
+                    {script_text}
+                    echo "REACHED_END"
+                    """
+                )
+                proc = subprocess.run([bash, "-c", harness], capture_output=True, text=True, check=False)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                if expect_deferred:
+                    self.assertIn("already passed CI and is awaiting merge", proc.stdout)
+                    self.assertNotIn("CALLED_GIT_PUSH", proc.stdout)
+                elif expect_push_attempted:
+                    self.assertIn(
+                        "CALLED_GIT_PUSH push --force-with-lease=refs/heads/bot/sync-status:1111111111111111111111111111111111111111",
+                        proc.stdout,
+                    )
+                    self.assertNotIn(" --force ", proc.stdout)
+                    if lease_rc != 0:
+                        self.assertIn("moved concurrently; deferring publication", proc.stdout)
+                        self.assertNotIn("REACHED_END", proc.stdout)
+                    else:
+                        self.assertIn("REACHED_END", proc.stdout)
+
+    def test_sync_writeback_masks_and_always_restores_extraheader(self) -> None:
+        bash = _find_native_bash()
+        if not bash:
+            self.skipTest("native bash unavailable")
+
+        for wf_name in ("sync-status.yml", "contributors.yml"):
+            wf = (ROOT / ".github/workflows" / wf_name).read_text(encoding="utf-8")
+            self.assertIn('echo "::add-mask::$push_hdr"', wf, wf_name)
+            self.assertIn("trap restore_extraheader EXIT", wf, wf_name)
+            self.assertIn("SYNC_APP_CLIENT_ID: ${{ vars.SYNC_APP_CLIENT_ID }}", wf, wf_name)
+            self.assertNotIn('elif [ -n "${{ vars.SYNC_APP_CLIENT_ID }}"', wf, wf_name)
+            self.assertIn("continue-on-error: true", wf.split("id: sync-app", 1)[1].split("- name:", 1)[0], wf_name)
+
+        retry_sh = (ROOT / "scripts/sync_status_retry.sh").read_text(encoding="utf-8")
+        self.assertIn('echo "::add-mask::$push_hdr"', retry_sh)
+        self.assertIn("trap restore_extraheader EXIT", retry_sh)
+        self.assertIn("main_rev=", retry_sh)
+        self.assertIn("need_unshallow=true", retry_sh)
+
+        # Exercise the ACTUAL extraheader swap + `if git push origin HEAD:main` block from sync-status.yml
+        # on push success (rc=0), push failure fall-through (rc=1), and mid-step abort.
+        sync_wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+        wb = sync_wf.split("id: writeback", 1)[1].split("run: |\n", 1)[1].split("\n      - name:", 1)[0]
+        wb = textwrap.dedent(wb)
+        push_block = wb[wb.index('orig_hdr="$(git config'):wb.index('echo "pushed_main=false" >> "$GITHUB_OUTPUT"\ngit fetch')]
+
+        for mode, push_rc in (("push_success", 0), ("push_failure", 1), ("mid_step_error", 2)):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                repo = Path(tmp)
+                gh_out = repo / "gh_output"
+                gh_sum = repo / "gh_summary"
+                gh_out.write_text("", encoding="utf-8")
+                gh_sum.write_text("", encoding="utf-8")
+                subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+                subprocess.run(
+                    ["git", "config", "http.https://github.com/.extraheader", "AUTHORIZATION: basic ORIGINAL_HDR"],
+                    cwd=repo,
+                    check=True,
+                )
+                git_stub = textwrap.dedent(
+                    f"""\
+                    git() {{
+                      if [ "$1" = push ]; then
+                        if [ "{mode}" = "mid_step_error" ]; then
+                          echo "SIMULATED_ABORT"
+                          exit 42
+                        fi
+                        return {push_rc}
+                      fi
+                      command git "$@"
+                    }}
+                    """
+                )
+                harness = (
+                    "set -e\n"
+                    f'GITHUB_OUTPUT="{_posix_path(gh_out)}"\n'
+                    f'GITHUB_STEP_SUMMARY="{_posix_path(gh_sum)}"\n'
+                    'SYNC_APP_CLIENT_ID="Iv23test"\n'
+                    'SYNC_PUSH_TOKEN="ghs_secret_sync_app_token_value"\n'
+                    + git_stub
+                    + push_block
+                    + '\necho "AFTER_FALLTHROUGH"\n'
+                )
+                proc = subprocess.run([bash, "-c", harness], cwd=repo, capture_output=True, text=True, check=False)
+                if mode == "mid_step_error":
+                    self.assertEqual(proc.returncode, 42)
+                else:
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertIn("::add-mask::", proc.stdout)
+                if mode == "push_success":
+                    self.assertIn("pushed_main=true", gh_out.read_text(encoding="utf-8"))
+                elif mode == "push_failure":
+                    self.assertIn("AFTER_FALLTHROUGH", proc.stdout)
+                final_hdr = subprocess.check_output(
+                    ["git", "config", "--get", "http.https://github.com/.extraheader"],
+                    cwd=repo,
+                    text=True,
+                ).strip()
+                self.assertEqual(final_hdr, "AUTHORIZATION: basic ORIGINAL_HDR")
+
+    def test_sync_refreshed_conclusions_resyncs_onto_advanced_main(self) -> None:
+        import json
+
+        bash = _find_native_bash()
+        if not bash:
+            self.skipTest("native bash unavailable")
+
+        wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+        inline = wf.split("- name: Sync refreshed conclusions onto latest main before regenerating", 1)[1].split("run: |\n", 1)[1]
+        step = textwrap.dedent(inline.split("\n      - name:", 1)[0])
+
+        def git_run(cwd: Path, *args: str) -> str:
+            return subprocess.check_output(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "-c",
+                    "core.autocrlf=false",
+                    *args,
+                ],
+                cwd=cwd,
+                text=True,
+            ).strip()
+
+        def make_snap(rev: str, covered: int, law: str) -> dict:
+            return {
+                "schema": 1,
+                "revision": rev,
+                "inputFingerprint": "c" * 64,
+                "selection": "discovered",
+                "articles": [
+                    {
+                        "law": law,
+                        "edition": "v1",
+                        "article": i + 1,
+                        "suffix": 0,
+                        "owners": ["CnLaw.Semantics.Demo"],
+                        "status": "complete",
+                    }
+                    for i in range(covered)
+                ],
+                "summary": {
+                    "covered": covered,
+                    "total": 23249,
+                    "observedConclusions": covered,
+                },
+            }
+
+        py_posix = _posix_path(Path(sys.executable))
+        jq_shim = textwrap.dedent(
+            """\
+            python3() {
+              "$TEST_PYTHON" -B "$@"
+            }
+            if ! command -v jq >/dev/null 2>&1; then
+              jq() {
+                "$TEST_PYTHON" -B -c '
+            import json, sys
+            data = json.load(open(sys.argv[2], encoding="utf-8"))
+            rev = data.get("revision") if isinstance(data, dict) else None
+            print(rev if isinstance(rev, str) else "")
+            ' "$2" "$3"
+              }
+            fi
+            """
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            origin = tmp_p / "origin.git"
+            work = tmp_p / "work"
+            runner_temp = tmp_p / "runner_temp"
+            runner_temp.mkdir()
+            subprocess.run(["git", "init", "--bare", "-q", str(origin)], check=True)
+            subprocess.run(["git", "clone", "-q", origin.as_uri(), str(work)], check=True)
+            git_run(work, "checkout", "-qb", "main")
+            (work / "scripts/generation").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "scripts/build_norm_verify.py", work / "scripts/build_norm_verify.py")
+            shutil.copy2(ROOT / "scripts/generation/build_norm_verify.py", work / "scripts/generation/build_norm_verify.py")
+            (work / "reports").mkdir(parents=True, exist_ok=True)
+            git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
+            git_run(work, "commit", "-qm", "seed")
+            rev_old = git_run(work, "rev-parse", "HEAD")
+
+            # Seed 25 prior commits so --depth=20 is genuinely shallow and rev_old lies past the boundary.
+            for idx in range(25):
+                (work / "hist.txt").write_text(f"h-{idx}\n", encoding="utf-8", newline="\n")
+                git_run(work, "add", "--", "hist.txt")
+                git_run(work, "commit", "-qm", f"h-{idx}")
+
+            (work / "reports/norm_verify_article_conclusions.json").write_text(
+                json.dumps(make_snap(rev_old, 2, "cn_01_001"), indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+            git_run(work, "commit", "-qm", "c1-base")
+            rev_c1 = git_run(work, "rev-parse", "HEAD")
+            git_run(work, "push", "-q", "origin", "main")
+
+            # Runner checks out shallow C1 (depth=20), computes fresh conclusions for C1...
+            clone_ok = tmp_p / "runner_clone_ok"
+            clone_fail_unsh = tmp_p / "runner_clone_fail_unsh"
+            subprocess.run(["git", "clone", "-q", "--branch", "main", "--depth=20", origin.as_uri(), str(clone_ok)], check=True)
+            subprocess.run(["git", "clone", "-q", "--branch", "main", "--depth=20", origin.as_uri(), str(clone_fail_unsh)], check=True)
+            self.assertEqual(git_run(clone_ok, "rev-parse", "--is-shallow-repository"), "true")
+
+            fresh_payload = make_snap(rev_c1, 5, "cn_02_035")
+            for cdir in (clone_ok, clone_fail_unsh):
+                (cdir / "reports/norm_verify_article_conclusions.json").write_text(
+                    json.dumps(fresh_payload, indent=2) + "\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+
+            # ...meanwhile main advances to C2 on origin!
+            (work / "other.txt").write_text("concurrent-pr\n", encoding="utf-8", newline="\n")
+            git_run(work, "add", "--", "other.txt")
+            git_run(work, "commit", "-qm", "c2-concurrent")
+            rev_c2 = git_run(work, "rev-parse", "HEAD")
+            git_run(work, "push", "-q", "origin", "main")
+
+            # 1. Shallow clone unshallows cleanly, resets to C2, and preserves fresh C1 conclusions.
+            proc_ok = subprocess.run(
+                [bash, "-eo", "pipefail", "-c", jq_shim + step],
+                cwd=clone_ok,
+                capture_output=True,
+                text=True,
+                env={**os.environ, "TEST_PYTHON": py_posix, "RUNNER_TEMP": _posix_path(runner_temp)},
+            )
+            self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
+            self.assertEqual(git_run(clone_ok, "rev-parse", "HEAD"), rev_c2)
+            actual = json.loads((clone_ok / "reports/norm_verify_article_conclusions.json").read_text(encoding="utf-8"))
+            self.assertEqual(actual["revision"], rev_c1)
+            self.assertEqual(actual["summary"]["covered"], 5)
+
+            # 2. Failed unshallow on shallow boundary fails closed with ::error:: and non-zero exit.
+            fail_unsh_wrapper = textwrap.dedent(
+                """\
+                git() {
+                  for arg in "$@"; do
+                    if [ "$arg" = "--unshallow" ]; then
+                      return 1
+                    fi
+                  done
+                  command git "$@"
+                }
+                """
+            )
+            proc_fail = subprocess.run(
+                [bash, "-eo", "pipefail", "-c", jq_shim + fail_unsh_wrapper + step],
+                cwd=clone_fail_unsh,
+                capture_output=True,
+                text=True,
+                env={**os.environ, "TEST_PYTHON": py_posix, "RUNNER_TEMP": _posix_path(runner_temp)},
+            )
+            self.assertNotEqual(proc_fail.returncode, 0)
+            self.assertIn("::error::Failed to preserve refreshed NormVerify conclusions", proc_fail.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
