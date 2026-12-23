@@ -5658,36 +5658,44 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
       return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct) seen
   return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct) seen
 
-/-- A sentence without an explicit output selection can return its
-    node-backed rules together. A rule used to construct another rule
-    stays an input. Neither case queries nor unrelated words select fields. -/
+/-- A rule composed from local models can coexist with independent
+    sentence fields. Follow the inputs of selected results transitively:
+    a helper used by a public query does not become a second result. -/
 private def sentenceRuleResults (item : Syntax) : MacroM Syntax := do
-  if (item.find? (fun part => part.isAtom && part.getAtomVal == "root_field")).isSome then
-    return item
   let mapping := item[2].getId
-  let mut candidates : NameMap NameSet := {}
+  let mut candidates : NameSet := {}
+  let mut dependencies : NameMap NameSet := {}
   let mut inputs : NameSet := {}
-  let mut declared : NameSet := {}
   for part in item.topDown do
     unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
-    let `(model $name:ident $[: $ty:term]? := $value:term => $_:term) :=
+    let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $_:term) :=
       (⟨part⟩ : TSyntax `term) | continue
-    declared := declared.insert (mapping ++ name.getId)
-    let some t := ty | continue
-    let head := if t.raw.isOfKind ``Lean.Parser.Term.paren then t.raw[1] else t.raw
-    unless head.isOfKind ``Lean.Parser.Term.app && head[0].isIdent &&
-        head[0].getId == `CnLaw.RulePair.Rule do continue
+    let key := mapping ++ name.getId
     let reads := articleReads {} value.raw true
-    unless reads.toList.any (fun id => id.getPrefix == mapping) do continue
-    candidates := candidates.insert (mapping ++ name.getId) reads
+    dependencies := dependencies.insert key reads
+    if role.isNone then
+      let some t := ty | continue
+      let head := if t.raw.isOfKind ``Lean.Parser.Term.paren then t.raw[1] else t.raw
+      unless head.isOfKind ``Lean.Parser.Term.app && head[0].isIdent do continue
+      let [(`CnLaw.RulePair.Rule, [])] ← Macro.resolveGlobalName head[0].getId | continue
+      candidates := candidates.insert key
     inputs := reads.foldl (fun acc id => acc.insert id) inputs
   if candidates.isEmpty then return item
+  let mut pending := inputs.toList
+  while let key :: rest := pending do
+    pending := rest
+    if let some refs := dependencies.find? key then
+      for ref in refs.toList do
+        unless inputs.contains ref do
+          inputs := inputs.insert ref
+          pending := ref :: pending
   item.rewriteBottomUpM fun part => do
     let `(model $name:ident : $ty:term := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | return part
     let key := mapping ++ name.getId
-    let some refs := candidates.find? key | return part
-    unless refs.toList.any declared.contains && !inputs.contains key do return part
+    unless candidates.contains key && !inputs.contains key do return part
+    let some refs := dependencies.find? key | return part
+    unless refs.toList.any dependencies.contains do return part
     return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
 
 /-- A declared field needs its phrase inputs before sentence construction.

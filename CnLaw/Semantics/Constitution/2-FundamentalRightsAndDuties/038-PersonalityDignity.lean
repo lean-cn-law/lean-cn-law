@@ -48,7 +48,7 @@ formalized_article article38
           model rightModality : NKind := .right =>
             { explanation := "「不受侵犯」确认受保护的权利，不预判个案。" }
       , { formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus))
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, identity) =>

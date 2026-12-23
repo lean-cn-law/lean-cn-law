@@ -46,7 +46,7 @@ formalized_article article42
             model laborDuty : NKind := .duty =>
               { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
       , { formalization := fun node =>
-          model root_field rightAndDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List NKind × ObjectId) FactStatus) :=
+          model rightAndDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, citizen) => laborRights.links scope citizen
               blocked := fun _ => .negated
               effect := laborRights.laborScope } =>
@@ -166,7 +166,7 @@ formalized_article article42
                 model benefits : ObjectId := ⟨"cn.constitution.art42.benefits"⟩ =>
                   { explanation := "福利待遇与劳动报酬并列。" }
       , { formalization := fun node =>
-          model root_field qualifiedImprovement : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model qualifiedImprovement : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor, evidence) => scope.and ((actor employmentMeasures.stateActor).and
                 (evidence employmentMeasures.productionBasis))
               blocked := fun _ => .negated
@@ -391,7 +391,7 @@ formalized_article article42
             use_term laborRights.laborTerm as volunteerLabor =>
               { explanation := "此处为倡导从事的义务劳动。" }
       , { formalization := fun node =>
-          model root_field encouragementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) (NKind × ObjectId) FactStatus) :=
+          model encouragementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, actor, citizen) => scope.and ((actor promoteVolunteering.stateActor).and citizen)
               blocked := fun _ => .negated
               effect := (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter) } => node }

@@ -56,7 +56,7 @@ formalized_article article37
       , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
           formalization := fun node =>
             model inviolability : NKind := .right =>
-            model root_field entitlement :
+            model entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
               { applies := fun (inScope, citizen) => inScope.and citizen
                 blocked := fun _ => .negated
@@ -261,7 +261,7 @@ formalized_article article37
                 model libertyScope :
                   (PropertyAttribution ObjectId ObjectId) :=
                   ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
-                model root_field freedomDeprivationBan :
+                model freedomDeprivationBan :
                   (CnLaw.RulePair.Rule
                     (FactStatus × FactStatus × FactStatus × FactStatus ×
                       FactStatus × FactStatus × FactStatus × FactStatus)
@@ -322,7 +322,7 @@ formalized_article article37
         , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
             formalization := fun node =>
               model body := prohibitDetentionAndSearch.searchObject =>
-              model root_field bodySearchBan :
+              model bodySearchBan :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus)
                   (NKind × ObjectId) FactStatus) :=

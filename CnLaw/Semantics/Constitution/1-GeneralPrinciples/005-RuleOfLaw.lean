@@ -185,11 +185,11 @@ formalized_article article5
               { explanation := "是否抵触是需要独立证据的关系，不从规范类型本身推导。" }
       , { description := "同一候选规范的类型、适用范围与抵触事实都须先核对。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (force, listedKind, conflicts) => force.and (listedKind.and conflicts)
                 blocked := fun _ => .negated
-                effect := .prohibition } =>
+                effect := constitutionalSupremacy.modality } =>
             model conflictStatus :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force classified conflicts =>
@@ -402,12 +402,12 @@ formalized_article article5
               model accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (force, unconstitutional, violatesLaw) =>
                   force.and (unconstitutional.or violatesLaw)
                 blocked := fun _ => .negated
-                effect := .duty } =>
+                effect := accountability.modality } =>
             model accountabilityStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force check =>
@@ -488,13 +488,13 @@ formalized_article article5
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }
       , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
               { applies := fun (force, organization, person, exceeds) =>
                   force.and ((noPrivilege.eligible organization person).and exceeds)
                 blocked := fun _ => .negated
-                effect := .prohibition } =>
+                effect := noPrivilege.modality } =>
             model privilegeStatus :
               (FactStatus → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) → FactStatus) :=

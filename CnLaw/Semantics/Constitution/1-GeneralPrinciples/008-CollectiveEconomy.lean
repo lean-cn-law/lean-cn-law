@@ -401,13 +401,13 @@ formalized_article article8
                   { explanation := "饲养的对象；该权利也受法律规定范围限制。" }
       , { description := "适用法源、主体条件、经核的法定范围和所列活动都须明确。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 NKind FactStatus) :=
               { applies := fun (inForce, eligible, withinLaw, coveredActivity) =>
                   FactStatus.all [inForce, eligible, withinLaw, coveredActivity]
                 blocked := fun _ => .negated
-                effect := .right } =>
+                effect := boundedRuralRights.modality } =>
             model rightFor :
               (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=

@@ -83,7 +83,7 @@ formalized_article article44
               model retirementSystem : ObjectId := ⟨"cn.constitution.art44.retirementSystem"⟩ =>
                 { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
       , { formalization := fun node =>
-            model root_field implement :
+            model implement :
               (CnLaw.RulePair.Rule
                 (FactStatus × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
                   (ObjectId → ObjectId → FactStatus))

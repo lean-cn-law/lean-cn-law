@@ -1080,6 +1080,28 @@ example : coordinatedRules.model.Shape := ⟨coordinatedRules.firstRule, coordin
   coordinatedRules.model.expected.firstRule.applies true &&
   !coordinatedRules.model.expected.secondRule.applies true
 
+-- A public query consumes one rule through a helper. A second rule on a
+-- different node is an independent result, even with the same type.
+open CnLaw.RulePair in
+formalized_article mixedResults retained_from .enacted2020 where
+  | S mixedRules source 130 "8"
+    | VERB
+      | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
+      , { formalization := fun node =>
+          model premise : (Rule Bool ObjectId) :=
+            { applies := id, blocked := fun _ => false, effect := mixedRules.left } =>
+          model intermediate := mixedRules.premise.effect =>
+          model root_field answer := mixedRules.intermediate => node }
+    | VERB .conj
+      | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model independent : (Rule Bool ObjectId) :=
+            { applies := id, blocked := fun _ => false, effect := mixedRules.right } => node }
+
+example : mixedRules.model.Shape := ⟨mixedRules.answer, mixedRules.independent⟩
+#guard mixedRules.model.expected.answer == mixedRules.left &&
+  mixedRules.model.expected.independent.effect == mixedRules.right
+
 -- The modifier reads a phrase, the phrase reads its own child. Neither is
 -- a public result. The ordered output still reflects the original leaves.
 formalized_article privatePhraseOrder retained_from .enacted2020 where

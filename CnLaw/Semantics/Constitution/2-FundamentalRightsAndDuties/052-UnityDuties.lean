@@ -70,7 +70,7 @@ formalized_article article52
           | PART "的", { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
       , { formalization := fun node =>
-          model root_field maintenance :
+          model maintenance :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, member) => scope.and member

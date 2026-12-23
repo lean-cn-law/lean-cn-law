@@ -236,11 +236,11 @@ formalized_article article9
                   { explanation := "与合理性共同构成职责对象，个案行为仍须判断。" }
             , { description := "把合理利用作为职责对象；本句不授权具体利用。"
                 formalization := fun node =>
-                  model root_field reasonableUse :
+                  model reasonableUse :
                     (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
                     { applies := fun (inScope, resource) => inScope.and resource
                       blocked := fun _ => .negated
-                      effect := .duty } =>
+                      effect := protectResources.guarantee } =>
                   model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }
         , { description := "用同一自然资源类别的证据判断保障义务。"
@@ -274,12 +274,12 @@ formalized_article article9
                 model root_field plant : ObjectId := ⟨"cn.constitution.art9.plant"⟩ =>
                   { explanation := "所列保护对象类别之一；同样核对珍贵性。" }
           , { description := "「珍贵」共同限定动物和植物。", formalization := fun node =>
-              model root_field preserve :
+              model preserve :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, animal, plant, precious) =>
                     inScope.and (protectResources.qualifiedSpecies (protectResources.speciesKinds animal plant) precious)
                   blocked := fun _ => .negated
-                  effect := .duty } =>
+                  effect := protectResources.protection } =>
               model preserveFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
                 (fun force classify qualifier =>
@@ -351,14 +351,14 @@ formalized_article article9
                       ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, organization, person, encroaches, damages, resource) =>
                   inScope.and ((prohibitEncroachment.eitherActor organization person).and
                     ((prohibitEncroachment.eitherAction encroaches damages).and resource))
                 blocked := fun _ => .negated
-                effect := .prohibition } =>
+                effect := prohibitEncroachment.modality } =>
             model prohibitionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=

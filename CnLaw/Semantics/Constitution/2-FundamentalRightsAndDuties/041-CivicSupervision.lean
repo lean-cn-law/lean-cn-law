@@ -67,7 +67,7 @@ formalized_article article41
             model criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
               { explanation := "批评或建议的权利。" }
       , { formalization := fun node =>
-          model root_field criticismRule :
+          model criticismRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, target) =>
                 if oversight.anyTarget == .universal then
@@ -144,7 +144,7 @@ formalized_article article41
             model filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
               { explanation := "提出申诉、控告或检举的权利。" }
       , { formalization := fun node =>
-          model root_field filingRule :
+          model filingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, actor, receiver, alleged) =>
                 let subject := if oversight.anyRespondent == .universal then
@@ -190,7 +190,7 @@ formalized_article article41
             { explanation := "承接第三十八条行为；本句另外写明使用捏造或歪曲的事实。" }
       , { formalization := fun node =>
           -- 底层输入限同一主体、同一事件、同一事实项，不能先逐行为跨项取或。
-          model root_field abuseRule :
+          model abuseRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, citizen, evidence) =>
                 let falsehood := oversight.eitherAlteration (oversight.alterations.map evidence)
@@ -366,7 +366,7 @@ formalized_article article41
             model entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
               { explanation := "返还或支付的具体请求另依法律。" }
       , { formalization := fun node =>
-          model root_field compensationRule :
+          model compensationRule :
             (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, actor, infringed, harmed, caused, legalBasis) =>
                 let official := FactStatus.any (seekCompensation.liableActors.map actor)
