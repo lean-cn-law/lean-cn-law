@@ -298,7 +298,7 @@ formalized_article article14
             model waste : ObjectId := ⟨"cn.constitution.art14.waste"⟩ =>
               { explanation := "与节约相配合，不从反对推得任何机关享有处罚权。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model policyActions :
               (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
                 (fun applies who evidence =>

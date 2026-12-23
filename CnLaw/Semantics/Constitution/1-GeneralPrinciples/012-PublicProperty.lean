@@ -58,7 +58,7 @@ formalized_article article12
                 { explanation := "首款的概括性行为，不限于下款具体列举的侵占、破坏。" }
       , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。",
           formalization := fun node =>
-            model root_field principle : NKind := .purpose =>
+            model principle : NKind := .purpose =>
             model permissionFor :
               (FactStatus → (ObjectId → FactStatus) → ObjectId → FactStatus × Option Bool) :=
               (fun force classify act =>

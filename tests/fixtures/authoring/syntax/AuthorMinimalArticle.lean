@@ -774,6 +774,37 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
             model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
     | PUNCT "."
 
+-- A standalone norm kind survives a case evaluator that reads all lexical inputs.
+open CnLaw.Organization in
+formalized_article normAndEvidence retained_from .enacted2020 where
+  | S casePolicy source 148 "1"
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      | NOUN "A" => model item : ObjectId := ⟨"a"⟩ => { explanation := "Item." }
+      , { formalization := fun node =>
+          model kind : NKind := .purpose =>
+          model assess : (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun force facts => force.and (facts casePolicy.act casePolicy.item)) => node }
+
+example : casePolicy.model.Shape := ⟨NKind.purpose⟩
+#guard casePolicy.model.expected.kind == .purpose &&
+  casePolicy.assess .established (fun _ _ => .undetermined) == .undetermined
+
+-- Two kinds do not identify a unique modality. Keep the independent evaluation.
+open CnLaw.Organization in
+formalized_article twoNorms retained_from .enacted2020 where
+  | S twoPolicies source 149 "1"
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      | NOUN "A" => model item : ObjectId := ⟨"a"⟩ => { explanation := "Item." }
+      , { formalization := fun node =>
+          model other : NKind := .duty =>
+          model kind : NKind := .purpose =>
+          model assess : (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun force facts => force.and (facts twoPolicies.act twoPolicies.item)) => node }
+
+example : twoPolicies.model.Shape := ⟨twoPolicies.assess⟩
+
 -- Only the domain of a unique partial evidence query supplies fields.
 -- The repeated act is an alias. The observation is used only in the answer.
 open CnLaw.Organization in

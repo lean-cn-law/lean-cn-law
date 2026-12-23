@@ -5744,6 +5744,30 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
           return none
     unless summary || querySet do return none
   let mut inputs : NameSet := {}
+  -- A direct predicate's standalone norm kind needs no case evidence.
+  -- Select it only in the chain owning the unique evidence evaluator.
+  -- Keep the evaluator itself on the tree, with all its normal inputs.
+  if let [answer] := selected.toList then
+    if let #[chain] := chains.filter (·.contains answer) then
+      let direct := phrases.filter fun p => chain.contains p.name.getId
+      let mut kinds := #[]
+      let mut evidence := false
+      for p in direct do
+        if p.type.raw.isIdent then
+          if let [(`CnLaw.NKind, [])] ← Macro.resolveGlobalName p.type.raw.getId then
+            kinds := kinds.push p
+        if p.name.getId == answer && isQuery p then
+          let t := if p.type.raw.isOfKind ``Lean.Parser.Term.paren then p.type.raw[1] else p.type.raw
+          if let `($arg:ident → $_) := (⟨t⟩ : TSyntax `term) then
+            if let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName arg.getId then
+              evidence := true
+      if let #[kind] := kinds then
+        let localKind := { kind with bound := kind.name }
+        if evidence && kind.value.raw.isOfKind ``Lean.Parser.Term.dotIdent &&
+            words.all (·.role.isNone) && !phrases.any (fun p =>
+            readsSentenceNode kind p.value.raw || readsSentenceNode localKind p.value.raw) then
+          selected := ({} : NameSet).insert kind.name.getId
+          seen := selected
   -- Reuse the same input classification as explicit phrase dependencies.
   -- A computed threshold remains queryable on its node. Only its enclosing
   -- rule belongs to the sentence result when the rule consumes it.
