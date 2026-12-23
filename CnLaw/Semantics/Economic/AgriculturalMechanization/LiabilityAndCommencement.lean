@@ -489,4 +489,57 @@ theorem art35_amendment_implies_original_and_invalid_fails_closed (d : Ymd) :
 @[legal_model] def nvArt35P1Mapping : LegalModel.EnumerationMapping nvArt35P1Scope :=
   nvArt35P1Scope.mapSingle "本法自2004年11月1日起施行。"
 
+/-! ## 责任条款的主体、触发事由与后果，以及附则日期
+
+第30、31条将“构成犯罪的”保留在刑事追责分句中。第31、33条另用责任模型实际枚举的
+人员、机关解码主体，分别检查少列一类主体和混淆处理机关的情形。 -/
+
+@[norm_projection] def art30PenaltyProjection : EnumerationProjection nvArt30P1Scope :=
+  nvArt30P1Mapping.statement .penalty "违反本法第十五条规定的行为人"
+    (decode := nvArt30P1Mapping.decodeWrapped "违反本法第十五条规定的，" "。")
+    (prerequisites := ["违反本法第十五条规定"])
+    (variants := [(fun s => s.replace "构成犯罪的，" "", none)])
+    (wrongActors := ["农业机械驾驶、操作人员"])
+
+@[norm_projection] def art31PenaltyProjection : EnumerationProjection nvArt31P1Scope :=
+  nvArt31P1Mapping.statement .penalty "农业机械驾驶、操作人员"
+    (decode := nvArt31P1Mapping.decodeWrapped "农业机械驾驶、操作人员违反国家规定的安全操作规程，违章作业的，" "。")
+    (prerequisites := ["违反国家规定的安全操作规程，违章作业"])
+    (variants := [(fun s => s.replace "责令改正，" "", none),
+                  (fun s => s.replace "构成犯罪的，" "", none)])
+    (wrongActors := ["农业机械生产者、销售者"])
+
+@[norm_projection] def art31OperatorProjection : EnumerationProjection art31OperatorRoles :=
+  art31OperatorRolesMapping.subject .penalty
+    "责令改正，依照有关法律、行政法规的规定予以处罚；构成犯罪的，依法追究刑事责任"
+    (decode := art31OperatorRolesMapping.decodeStrippedSplit "、" "农业机械")
+    (prerequisites := ["违反国家规定的安全操作规程，违章作业"])
+    (variants := [(fun _ => "农业机械操作人员", some false),
+                  (fun _ => "农业机械使用者", none)])
+
+@[norm_projection] def art33PenaltyProjection : EnumerationProjection nvArt33P1Scope :=
+  nvArt33P1Mapping.statement .penalty "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门"
+    (decode := nvArt33P1Mapping.decodeWrapped
+      "国务院农业行政主管部门和县级以上地方人民政府主管农业机械化工作的部门违反本法规定，强制或者变相强制农业机械生产者、销售者对其生产、销售的农业机械产品进行鉴定的，" "。")
+    (prerequisites := ["违反本法规定，强制或者变相强制农业机械生产者、销售者对其生产、销售的农业机械产品进行鉴定"])
+    (variants := [(fun s => s.replace "监察机关" "所在单位", none),
+                  (fun s => s.replace "和其他直接责任人员" "", none)])
+    (wrongActors := ["上级主管机关或者监察机关"])
+
+@[norm_projection] def art33AuthorityProjection : EnumerationProjection art33CoercingAuthorities :=
+  art33CoercingAuthoritiesMapping.subject .penalty
+    "由上级主管机关或者监察机关责令限期改正，并对直接负责的主管人员和其他直接责任人员给予行政处分"
+    (decode := art33CoercingAuthoritiesMapping.decodeSplit "和")
+    (prerequisites := ["违反本法规定，强制或者变相强制农业机械生产者、销售者对其生产、销售的农业机械产品进行鉴定"])
+    (variants := [(fun _ => "国务院农业行政主管部门", some false),
+                  (fun _ => "县级以上地方人民政府主管农业机械化工作的部门", some false)])
+
+/-- 条文中的施行日由公历模型的原施行日生成，与法源版别各自核验。 -/
+@[norm_projection] def art35CommencementProjection : EnumerationProjection nvArt35P1Scope :=
+  let d := art35DateAnchors.expected.originalCommencement
+  nvArt35P1Mapping.statement .effect "本法"
+    (decode := nvArt35P1Mapping.decodeWrapped "本法" "。")
+    (proceduralTiming := some s!"{d.year}年{d.month}月{d.day}日")
+    (variants := [(fun _ => "自2018年10月26日起施行", none)])
+
 end CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement
