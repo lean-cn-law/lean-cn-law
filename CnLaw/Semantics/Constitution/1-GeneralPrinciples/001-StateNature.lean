@@ -40,7 +40,7 @@ formalized_article article1
   | S stateNature source 1 "1"
     -- AI 层级原文：句子｜中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。
     | PROPN "中华人民共和国" export_term prcTerm =>
-        model root_field subject : ObjectId := (CnLaw.Organization.named ⟨"cn-prc"⟩) =>
+        model subject : ObjectId := (CnLaw.Organization.named ⟨"cn-prc"⟩) =>
           { explanation := "本节点定义条文所指的国家对象，并保留既有标识。"
             scopeFacets := [⟨"主体", "只标识所指国家，不认定成立日期、组织类别或权限。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
@@ -75,7 +75,7 @@ formalized_article article1
                             "前三项是相对稳定的背景；第四项是成员判定的文义解释，若有替代读法，只与第四项比较。"
                           model := some ``stateNature.workerClassLiteral
                           formalization := fun node =>
-                              model root_field workers : ((Time : Type) → TemporalConcept ObjectId) :=
+                              model workers : ((Time : Type) → TemporalConcept ObjectId) :=
                                 (fun _ => ⟨⟨"cn.constitution.workerClass"⟩,
                                   stateNature.reading.retained⟩) =>
                               model workerClassKind :=
@@ -106,7 +106,7 @@ formalized_article article1
                                   proposal := "文义解释：同一对象在同一时点既被认定为人、又具有工人身份，则属于工人阶级。" } =>
                                 node }
                     | VERB "领导" export_term workerLeadershipTerm =>
-                        model root_field leading : (TemporalConcept ObjectId) :=
+                        model leading : (TemporalConcept ObjectId) :=
                           ⟨⟨"cn.constitution.art1.workerLeadership"⟩,
                             stateNature.reading.retained⟩ =>
                           { explanation := "在本款定义工人阶级领导这一动作；具体关系和适用时点按本款核对。"
@@ -152,7 +152,7 @@ formalized_article article1
                                    (⟨"cn.constitution.art1.composition"⟩ : ObjectId)
                                  ⟨stateNature.allianceHead, role stateNature.workerStatus,
                                    role stateNature.peasantStatus⟩) =>
-                              model root_field alliance : ((Time : Type) → TemporalConcept ObjectId) :=
+                              model alliance : ((Time : Type) → TemporalConcept ObjectId) :=
                                 (fun _ => ⟨stateNature.allianceComposition.subject,
                                   stateNature.reading.retained⟩) =>
                                 node }
@@ -185,7 +185,7 @@ formalized_article article1
                       reason := "第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
                         "这不是排除候选的规则；候选尚不参与法律推理。" }] }
               | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm =>
-                    model root_field regime : (TemporalConcept ObjectId) :=
+                    model regime : (TemporalConcept ObjectId) :=
                       ⟨⟨"cn.constitution.peoplesDemocraticDictatorship"⟩,
                         stateNature.reading.retained⟩ =>
                     { explanation := "对象类别是政治制度。"
@@ -199,14 +199,14 @@ formalized_article article1
             , { description := "带有两项限定的人民民主专政，经「的」修饰社会主义。"
                 syntaxCandidates := [{ key := some `directStateQualifier, fromTargets := [`socialismTerm], target := `stateTerm, reason := "本款采用与「的」相邻的「社会主义」为修饰对象。此候选不参与法律推理。" }] }
           | NOUN "社会主义" export_term socialismTerm =>
-                  model root_field ideology : ObjectId := ⟨"cn.constitution.socialism"⟩ =>
+                  model ideology : ObjectId := ⟨"cn.constitution.socialism"⟩ =>
                     { explanation := "引用同一个社会主义概念；本款用前面的制度短语限定它。"
                       value := .temporalConcept ideology
                       scopeFacets := [⟨"概念范围", "在这里说明国家的社会主义性质；其具体含义按时点和法源核对。"⟩,
                         ⟨"计数与指称", "别处可用「这种社会主义」区分主义类型。本处用它说明国家性质，原文没在数主义，也不据此断定有多少项制度。"⟩] }
           , { description := "整个制度短语先修饰社会主义。" }
         | NOUN "国家" export_term stateTerm =>
-            model root_field category : OrganizationCategory :=
+            model category : OrganizationCategory :=
               ⟨⟨"state"⟩, stateNature.reading.retained.map fun reading =>
                 { reading with
                   conclusion := "本款把中华人民共和国表述为国家。"

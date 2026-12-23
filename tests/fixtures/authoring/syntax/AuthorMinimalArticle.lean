@@ -104,11 +104,11 @@ ancestor. Intervening nodes need not themselves declare a model. -/
 formalized_article ancestorExample retained_from .enacted2020 where
   | S nesting source 2 "1"
     | NOUN "甲" =>
-        model root_field subject : (Type → ObjectId) :=
+        model subject : (Type → ObjectId) :=
           fun _ => ⟨"example.outer"⟩ =>
           { explanation := "外层模型。", value := .termAtType subject }
     | NOUN "乙" =>
-        model root_field innerValue : ObjectId := ⟨"example.inner"⟩ =>
+        model innerValue : ObjectId := ⟨"example.inner"⟩ =>
           { explanation := "内层模型。" }
     | VERB .adjunction (outerRef := NodeProjection.field nesting.subjectBinding
         `outer .modifier (fun shape => shape.subject))
@@ -122,6 +122,11 @@ formalized_article ancestorExample retained_from .enacted2020 where
             | PART "所" [-3]
     | PUNCT "。"
 
+example (T : Type) : (nesting.model T).expected.subject = nesting.subject T := rfl
+example (T : Type) : (nesting.model T).expected.innerValue = nesting.innerValue := rfl
+-- Both selectors produce ObjectId. Swapping the two selectors must be observable.
+#guard nesting.outerRef.project Nat == (⟨"example.outer"⟩ : ObjectId)
+#guard nesting.innerRef.project Nat == (⟨"example.inner"⟩ : ObjectId)
 #guard (nesting.model Nat).reading.source.quotation == "甲乙的之在所。"
 
 example : ((nesting.components.filter fun word =>

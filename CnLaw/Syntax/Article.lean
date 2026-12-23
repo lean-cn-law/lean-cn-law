@@ -5403,6 +5403,13 @@ private def operationInput? (spec : TSyntax `articlePhraseExport) : Option Name 
   guard (op.raw.isIdent && (namedOperation? spec).isNone)
   return id.getId
 
+private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax :=
+  tree.rewriteBottomUpM fun stx => do
+    let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
+        (⟨stx⟩ : TSyntax `term) | return stx
+    unless selected.contains name.getId do return stx
+    return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
+
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
@@ -5740,11 +5747,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   for phrase in phrases do
     let key := phrase.name.getId
     if !selected.contains key && seen.contains key then inputs := inputs.insert key
-  let promoted ← tree.rewriteBottomUpM fun stx => do
-    let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
-        (⟨stx⟩ : TSyntax `term) | return stx
-    unless selected.contains name.getId do return stx
-    return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
+  let promoted ← promoteResults selected tree
   return some (promoted, inputs, checks)
 
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
@@ -5846,6 +5849,39 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
           $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
       return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct) seen
   return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct) seen
+
+/-- A projection receives the sentence Shape even when its fields are read
+through a local binder. Count only selectors of this sentence's binding. -/
+private def shapeSelectors (mapping : Name) (item : Syntax) : MacroM NameSet := do
+  let mut fields : NameSet := {}
+  for part in item.topDown do
+    if let `(model $[$_:articleNodeRole]? $_:ident $[: $_:term]? := $_:term =>
+        { $review:structInstField,* }) := (⟨part⟩ : TSyntax `term) then
+      for field in review.getElems do
+        let `(Lean.Parser.Term.structInstField| $key:ident := .classification $a:term $b:term) :=
+          field | continue
+        unless key.getId == `value do continue
+        for sel in #[a, b] do
+          unless sel.raw.isOfKind ``Lean.Parser.Term.paren do continue
+          let v := sel.raw[1]
+          if v.isOfKind ``Lean.Parser.Term.proj && v[0].isOfKind ``Lean.Parser.Term.cdot &&
+              v[2].isIdent then
+            fields := fields.insert v[2].getId
+    unless part.isOfKind ``Lean.Parser.Term.app && part[0].isIdent do continue
+    let args := part[1].getArgs
+    unless args.size >= 3 && args[0]!.isIdent && args[0]!.getId == mapping.str "subjectBinding" do continue
+    let [(head, [])] ← Macro.resolveGlobalName part[0].getId | continue
+    let some idx := (match head with
+      | `CnLaw.Syntax.NodeProjection.field => some 3
+      | `CnLaw.Syntax.NodeProjection.fixedModifierWord => some 2
+      | _ => none) | continue
+    let some arg := args[idx]? | continue
+    let sel := if arg.isOfKind ``Lean.Parser.Term.paren then arg[1] else arg
+    unless sel.isOfKind ``Lean.Parser.Term.«fun» do continue
+    let some (binder, body) := localScope? sel | continue
+    for n in (articleReads {} body true).toList do
+      if n.getPrefix == binder then fields := fields.insert (Name.mkSimple n.getString!)
+  return fields
 
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/
@@ -6226,7 +6262,9 @@ macro_rules
       -- as public fields. Resolve a chain once, including cyclic inputs,
       -- and leave cycle reporting to the existing declaration scheduler.
       let (queried, evidenceChecks) ← inferEvidenceQueries item.raw
-      let (results, deps) ← sentenceRuleResults queried
+      let selectors ← shapeSelectors item.raw[2].getId queried
+      let selected ← if selectors.isEmpty then pure queried else promoteResults selectors queried
+      let (results, deps) ← sentenceRuleResults selected
       let mapping := item.raw[2].getId
       let initial := if results == item.raw then reads[idx]! else articleReads {} results
       let requested := dependencyClosure deps initial
