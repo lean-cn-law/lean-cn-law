@@ -151,6 +151,28 @@ formalized_article reusedRoute retained_from .enacted2020 where
 
 example : inheritedRoute.route = ((⟨"a"⟩ : ObjectId), (⟨"b"⟩ : ObjectId)) := rfl
 
+-- A reference stays one leaf. Follow the declaration identity in the selected
+-- edition to inspect its ordered constituents without exporting them again.
+#guard let citing := inheritedRoute.syntax
+  citing.components.map (·.text) == ["AB"] &&
+  match inheritedRoute.termEntries with
+  | [ref] =>
+    !ref.declaresTerm && ref.term == directed.routeTerm &&
+    match directed.termEntries.filter (fun entry =>
+        entry.declaresTerm && entry.term == ref.term &&
+        entry.source.provision.law == ref.source.provision.law &&
+        entry.source.provision.edition == ref.source.provision.edition) with
+    | [entry] =>
+      entry.source.quotation == "AB." && entry.firstToken == 0 && entry.tokenCount == 2 &&
+        match directed.syntax.subtrees.filter (fun node => node.value.cat.terms.any fun (term, declares, _) =>
+            declares && term == ref.term) with
+        | [phrase] =>
+          (ClauseTree.components phrase).map (fun c => (c.text, c.explanation)) ==
+            [("A", "Origin."), ("B", "Target.")]
+        | _ => false
+    | _ => false
+  | _ => false
+
 -- A typed phrase consumer makes its exact inputs addressable. The lexical
 -- inputs and a private calculation do not become additional public fields.
 formalized_article phrasePaths retained_from .enacted2020 where

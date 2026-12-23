@@ -91,6 +91,8 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 用 `python3 scripts/query_terminology.py --index .lake/terminology-catalogue.sqlite --require-full-at <索引提交> 法律` 查看每个声明的 `definitionHistory`。同名分列，引用另见 `occurrences`。需要指定底本时加 `--edition 2018-03-11`，按案件日期查则加 `--at 1999-03-15`，两者只选一个。日期只在生效窗口唯一且没有未知窗口时自动选版。例中 1999 年 3 月 14 日对应第五条第二款，次日对应第三款。
 
+复用短语时，按引用的术语声明全名和查询时点定位原文。用当版的词位与长度核对原树中的声明节点，分段术语按 `sourceSegments` 核对。只在审阅时沿原节点读取子项，不在引用处复制子树或另存一套成员。来源唯一也不能代替解释选择。对象生命周期、分类体系和关系证据仍须在个案时点分别核实。
+
 先核 `selectionStatus`，再读 `selectedDefinition`。版次唯一也可能只有沿用窗口，`locationStatus` 为 `unrecorded` 时回查该版档案，不把首版条号当作本版出处。声明沿用不证明解释当然适用。跨声明的拆分、合并须另查两版正式树和独立回归，不能按同名归并。
 
 

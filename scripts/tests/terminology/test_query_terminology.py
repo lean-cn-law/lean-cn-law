@@ -104,6 +104,28 @@ class TerminologyLookup(unittest.TestCase):
         self.assertEqual(selected["occurrences"], [candidate])
         self.assertEqual(selected["models"][0]["source"], "law:v1:1:2")
 
+    def test_dated_phrase_locator_preserves_candidates_and_tracks_the_selected_tree(self):
+        row = self.index["entries"][0]
+        row.update(source="law:v1:5:1", printedDefinitions=[
+            {"source": "law:v1:5:1", "quotation": "AB.", "firstToken": 0, "tokenCount": 2},
+            {"source": "law:v2:5:1", "quotation": "XAB.", "firstToken": 1, "tokenCount": 2}],
+            recordedWindows=[{"edition": "v1", "window": {"from": 20000101, "until": 20100101}},
+                             {"edition": "v2", "window": {"from": 20100101, "until": None}}])
+        def locate(day):
+            result, = MODULE.lookup(self.index, row["id"], day)["matches"]
+            self.assertEqual([m["model"] for m in result["models"]], ["A", "B"])
+            return result
+
+        self.assertNotIn("selectedDefinition", locate("1999-12-31"))
+        for day, first, quotation in [("2009-12-31", 0, "AB."), ("2010-01-01", 1, "XAB.")]:
+            selected = locate(day)["selectedDefinition"]
+            self.assertEqual((selected["firstToken"], selected["tokenCount"], selected["quotation"]),
+                             (first, 2, quotation))
+        row["recordedWindows"][0]["window"]["until"] = 20100102
+        overlap = locate("2010-01-01")
+        self.assertEqual(overlap["selectionStatus"], "ambiguous")
+        self.assertNotIn("selectedDefinition", overlap)
+
     def test_same_declaration_moves_without_selecting_a_homonym_or_a_use(self):
         row = self.index["entries"][0]
         row.update(source="law:v1:5:2", printedSources=["law:v1:5:2", "law:v2:6:3"],
