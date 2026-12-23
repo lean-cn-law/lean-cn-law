@@ -150,21 +150,16 @@ formalized_article article18
                         { explanation := "与中国企业或其他经济组织的经济合作；形式并不封闭。" }
           , { description := "依法的限定覆盖两个谓语；投资须核对在中国，合作须核对中国方面的企业或其他经济组织。",
               formalization := fun node =>
-                model permit :
-                  (CnLaw.RulePair.Rule
-                    (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus ×
-                      FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
-                    NKind FactStatus) :=
-                  { applies := fun (inScope, foreignLink, enterprise, economicOrg, person, legalBasis,
-                      invests, inChina, cooperates, chineseEnterprise, chineseEconomicOrg) =>
-                      let investor := permitInvestment.foreignScope foreignLink
-                        (permitInvestment.orPerson (permitInvestment.organizations enterprise economicOrg) person)
-                      let activity := (permitInvestment.investIn invests inChina).or
-                        (permitInvestment.withPartner cooperates
-                          (permitInvestment.eitherPartner chineseEnterprise chineseEconomicOrg))
-                      inScope.and ((investor.and legalBasis).and activity)
-                    blocked := fun _ => .negated
-                    effect := permitInvestment.permissionKind } =>
+                model permit :=
+                  (CompiledCondition.fact.combine permitInvestment.eitherPartner CompiledCondition.fact
+                    |> CompiledCondition.fact.combine permitInvestment.withPartner
+                    |> CompiledCondition.fact.combine FactStatus.or
+                    |>.splitFirst permitInvestment.investIn
+                    |>.prepend .all |>.splitFirst FactStatus.and
+                    |>.contramap (fun (foreignLink, enterprise, economicOrg, person, rest) =>
+                      (permitInvestment.foreignScope foreignLink
+                        (permitInvestment.orPerson (permitInvestment.organizations enterprise economicOrg) person), rest))
+                    |>.withScope |>.toRule permitInvestment.permissionKind) =>
                 model permissionFor :
                   (FactStatus → (ObjectId → FactStatus) →
                     (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) →
@@ -395,13 +390,12 @@ formalized_article article18
               { explanation := "表达受保护的权利，不选择个案救济机关。" }
       , { description := "保护的是回指对象的合法权益，不以本句顶替个案的资格和权利证据。",
           formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule
-                (FactStatus × (FactStatus × FactStatus × FactStatus × FactStatus) × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, target, lawfulInterest) =>
-                  protectEntities.protectedWhen (protectEntities.holderScope inScope (protectEntities.entityScope target)) lawfulInterest
-                blocked := fun _ => .negated
-                effect := protectEntities.protectionKind } =>
+            model protection :=
+              (CompiledCondition.fact.combine protectEntities.holderScope
+                  (CompiledCondition.fact.contramap protectEntities.entityScope)
+                |>.combine protectEntities.protectedWhen CompiledCondition.fact
+                |>.contramap (fun (scope, target, lawful) => ((scope, target), lawful))
+                |>.toRule protectEntities.protectionKind) =>
             model protectionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × FactStatus)) :=

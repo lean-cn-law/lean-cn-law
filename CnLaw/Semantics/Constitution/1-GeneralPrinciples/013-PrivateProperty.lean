@@ -83,15 +83,11 @@ formalized_article article13
               { explanation := "所有权是本句保护的权利，需要单独查明财产与权利人的关系。" }
       , { description := "旧版保护列举财产及其他合法财产的所有权；四类不必同时成立，归属与合法性仍须查明。",
           formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (inScope, citizenOwner, lawful, income, savings, house, otherAsset) =>
-                  inScope.and ((citizenOwner.and lawful).and
-                    (protectListedOwnership.listedAlternatives income savings house otherAsset))
-                blocked := fun _ => .negated
-                effect := protectListedOwnership.protectionKind } =>
+            model protection :=
+              (CompiledCondition.fact.contramap (fun (income, savings, house, other) =>
+                  protectListedOwnership.listedAlternatives income savings house other)
+                |>.prepend .all |>.splitFirst FactStatus.and
+                |>.withScope |>.toRule protectListedOwnership.protectionKind) =>
             model protectionForAsset :
               (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) →

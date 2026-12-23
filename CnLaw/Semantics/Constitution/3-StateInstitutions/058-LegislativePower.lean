@@ -34,14 +34,11 @@ formalized_article article58
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
               { explanation := "本句限定的权力，不泛指全部国家权力。" }
       , { formalization := fun node =>
-          model authority :
-            (CnLaw.RulePair.Rule (FactStatus × CnLaw.Objects.ObjectRef)
-              (NKind × ObjectId × PropertyAttribution ObjectId ObjectId) FactStatus) :=
-            { applies := fun (scope, actor) =>
-                if actor == .unidentified then scope.and .undetermined
-                else if legislation.actors.contains actor then scope else .negated
-              blocked := fun _ => .negated
-              effect := (.power, legislation.exercise, ⟨legislation.country, legislation.legislative⟩) } =>
+          model authority :=
+            (CompiledCondition.fact.contramap (fun (actor : ObjectRef) =>
+                if actor == .unidentified then .undetermined else FactStatus.ofBool (legislation.actors.contains actor))
+              |>.withScope |>.toRule (NKind.power, legislation.exercise,
+                (⟨legislation.country, legislation.legislative⟩ : PropertyAttribution ObjectId ObjectId))) =>
           model exerciseAt :=
             (fun (scope : FactStatus) (actor : CnLaw.Objects.ObjectRef) (event provision : ObjectId)
                 (applicable procedure observed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId →

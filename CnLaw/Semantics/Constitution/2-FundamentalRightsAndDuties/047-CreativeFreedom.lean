@@ -170,18 +170,16 @@ formalized_article article47
             model assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
               { explanation := "给予帮助，不推定某一金额或拨付。" }
       , { formalization := fun node =>
-          model supportRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor, status, engaged, benefit) =>
-                let area := FactStatus.any (encourageCreativeWork.fields.map engaged)
-
-
-
-                scope.and ((actor encourageCreativeWork.state).and ((status encourageCreativeWork.holder).and
-                  (area.and ((status encourageCreativeWork.creative).and
-                    (benefit encourageCreativeWork.benefit encourageCreativeWork.people)))))
-              blocked := fun _ => .negated
-              effect := (encourageCreativeWork.support, encourageCreativeWork.work,
-                encourageCreativeWork.measures) } =>
+          model supportRule :=
+            (CompiledCondition.fact.atNode encourageCreativeWork.people
+              |>.atNode encourageCreativeWork.benefit
+              |> (CompiledCondition.fact.atNode encourageCreativeWork.creative).combine FactStatus.and
+              |> (CompiledCondition.fact.atNodes encourageCreativeWork.fields FactStatus.any).combine FactStatus.and
+              |> (CompiledCondition.fact.atNode encourageCreativeWork.holder).combine FactStatus.and
+              |>.contramap (fun (status, engaged, benefit) => (status, engaged, status, benefit))
+              |> (CompiledCondition.fact.atNode encourageCreativeWork.state).combine FactStatus.and
+              |>.withScope |>.toRule (encourageCreativeWork.support, encourageCreativeWork.work,
+                encourageCreativeWork.measures)) =>
           model supportFor :
             ({Key : Type} → Key → FactStatus → (ObjectId → FactStatus) →
               (Key → ObjectId → FactStatus) →

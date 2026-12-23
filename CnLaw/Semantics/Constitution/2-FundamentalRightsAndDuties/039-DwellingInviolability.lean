@@ -104,17 +104,13 @@ formalized_article article39
               { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。" }
       , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
           formalization := fun node =>
-            model prohibition :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
-                (NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, citizen, residence, acts, unlawful) =>
-                  let prohibited := prohibitDwellingIntrusions.branches.map fun (condition, act) =>
-                    (acts act).and (unlawful condition)
-                  scope.and (citizen.and (residence.and
-                    (prohibited.foldr prohibitDwellingIntrusions.either .negated)))
-                blocked := fun _ => .negated
-                effect := (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling) } =>
+            model prohibition :=
+              ((CompiledCondition.fact.prepend .all).atNodes prohibitDwellingIntrusions.branches
+                  (List.foldr prohibitDwellingIntrusions.either .negated)
+                |>.contramap (fun (facts : (ObjectId → FactStatus) × (ObjectId → FactStatus))
+                    (condition, act) => (facts.1 act, facts.2 condition))
+                |>.prepend .all |>.prepend .all |>.withScope
+                |>.toRule (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling)) =>
             model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →

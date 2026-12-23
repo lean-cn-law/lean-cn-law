@@ -321,16 +321,16 @@ formalized_article article11
                      classify individual, privateOwner.elim .negated classify,
                      otherOwner.elim .negated classify, legal lawfulObjects.subject target))) : Option _)
       | VERB "保护" =>
-          model protection :
-            (Bool → Bool → CnLaw.RulePair.Rule
-              (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-            (fun hasPrivate hasOther =>
-              { applies := fun (inScope, individual, privateEconomy, other, lawfulInterest) =>
-                  let covered := individual.or
-                    ((if hasPrivate then privateEconomy else .negated).or (if hasOther then other else .negated))
-                  inScope.and (covered.and lawfulInterest)
-                blocked := fun _ => .negated
-                effect := .duty }) =>
+          model protection :=
+            (fun (hasPrivate hasOther : Bool) =>
+              (CompiledCondition.fact.prepend .any
+                |>.contramap (fun (privateEconomy, other) =>
+                  (if hasPrivate then privateEconomy else FactStatus.negated,
+                   if hasOther then other else FactStatus.negated))
+                |>.prepend .any |>.combine FactStatus.and CompiledCondition.fact
+                |>.contramap (fun (individual, privateEconomy, other, lawful) =>
+                  ((individual, privateEconomy, other), lawful))
+                |>.withScope |>.toRule NKind.duty)) =>
               { explanation := "主体类别之外，还须有权利或利益合法的证据。" }
       | NOUN model owners :=  -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
           (entitlement (individualScope, privateEconomy.map Prod.fst, other.map Prod.fst) goods)

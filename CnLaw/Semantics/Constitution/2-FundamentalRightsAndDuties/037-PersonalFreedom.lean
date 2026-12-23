@@ -249,28 +249,28 @@ formalized_article article37
                 model libertyScope :
                   (PropertyAttribution ObjectId ObjectId) :=
                   ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
-                model freedomDeprivationBan :
-                  (CnLaw.RulePair.Rule
-                    (FactStatus × FactStatus × FactStatus × FactStatus ×
-                      FactStatus × FactStatus × FactStatus × FactStatus)
-                    (NKind × ObjectId) FactStatus) :=
-                  { applies := fun (inScope, citizen, detention, unlawfulDetention,
-                        otherMethod, deprivation, restriction, unlawfulOther) =>
-                      inScope.and ((prohibitDetentionAndSearch.detentionTest.combinePair unlawfulDetention detention).or
-                        (citizen.and (otherMethod.and (unlawfulOther.and
-                          (prohibitDetentionAndSearch.libertyTest.combinePair deprivation restriction)))))
-                    blocked := fun _ => .negated
-                    effect := (prohibitDetentionAndSearch.detentionModality,
-                      prohibitDetentionAndSearch.personalFreedom) } =>
+                model freedomConditions :=
+                  ((CompiledCondition.fact.prepend prohibitDetentionAndSearch.detentionTest).combine FactStatus.or
+                      (CompiledCondition.fact.prepend prohibitDetentionAndSearch.libertyTest
+                        |>.prepend .all |>.prepend .all |>.prepend .all)
+                    |>.contramap (fun (citizen, detention, unlawfulDetention, otherMethod, deprivation, restriction, unlawfulOther) =>
+                      ((unlawfulDetention, detention), (citizen, otherMethod, unlawfulOther, deprivation, restriction)))
+                    |>.withScope) =>
+                model freedomDeprivationBan :=
+                  (CompiledCondition.toRule prohibitDetentionAndSearch.freedomConditions
+                    (prohibitDetentionAndSearch.detentionModality,
+                      prohibitDetentionAndSearch.personalFreedom)) =>
                 -- 备选挂接只改变「限制」是否要求「以其他方法」。
                 model freedomRuleForSyntax :
                   (Option Lean.Name → Except SyntaxSelectionError (type_of% prohibitDetentionAndSearch.freedomDeprivationBan)) :=
                   (fun choice => do
                     let tree := prohibitDetentionAndSearch.syntax
                     let original := prohibitDetentionAndSearch.freedomDeprivationBan
-                    let narrow := { original with applies := (fun facts =>
-                      let (scope, citizen, _, _, _, _, restriction, unlawfulOther) := facts
-                      (original.applies facts).or (scope.and (citizen.and (restriction.and unlawfulOther)))) }
+                    let narrow := prohibitDetentionAndSearch.freedomConditions.sameCase FactStatus.or
+                      (CompiledCondition.fact.prepend .all |>.prepend .all |>.withScope
+                        |>.contramap (fun (scope, citizen, _, _, _, _, restriction, unlawfulOther) =>
+                          (scope, citizen, restriction, unlawfulOther)))
+                      |>.toRule original.effect
                     let observe := fun (rule : type_of% prohibitDetentionAndSearch.freedomDeprivationBan) facts => rule.activeStatus facts
                     let alternative : SyntaxModelAlternative original observe :=
                       { key := `onlyDeprivation

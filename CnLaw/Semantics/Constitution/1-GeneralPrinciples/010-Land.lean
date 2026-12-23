@@ -366,18 +366,17 @@ formalized_article article10
                   { explanation := "个人是另一个独立分支，不复制第一条的个案判断。" }
     | VERB  -- AI 层级原文：动词短语｜不得侵占、买卖、出租或者以其他形式非法转让土地
       | AUX "不得" =>
-          model rule :
-            (Bool → CnLaw.RulePair.Rule
-              (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus ×
-                FactStatus × FactStatus × FactStatus × FactStatus)
-              NKind FactStatus) :=
-            (fun hasRental =>
-              { applies := fun (inScope, organization, person, encroaches, trades, rents, transfers, unlawful, land) =>
-                  let acts := encroaches.or (trades.or ((if hasRental then rents else .negated).or
-                    (transfers.and unlawful)))
-                  inScope.and ((prohibitLandTransfer.eitherActor organization person).and (acts.and land))
-                blocked := fun _ => .negated
-                effect := .prohibition }) =>
+          model rule :=
+            (fun (hasRental : Bool) =>
+              (CompiledCondition.fact.prepend .all
+                |> (CompiledCondition.fact.combine
+                  (fun rents other => (if hasRental then rents else FactStatus.negated).or other))
+                |>.prepend .any |>.prepend .any
+                |>.combine FactStatus.and CompiledCondition.fact
+                |>.contramap (fun (encroaches, trades, rents, transfers, unlawful, land) =>
+                  ((encroaches, trades, rents, transfers, unlawful), land))
+                |>.prepend .all |>.splitFirst prohibitLandTransfer.eitherActor
+                |>.withScope |>.toRule NKind.prohibition)) =>
               { explanation := "非法限定末项转让；主体、行为、土地对象和法源范围分别用已核证据。" }
       | VERB  -- AI 层级原文：动词短语｜侵占、买卖、出租或者以其他形式非法转让
         | VERB "侵占" =>

@@ -107,13 +107,11 @@ formalized_article article51
                     use_term exerciseLimits.rightTerm as otherRight =>
                       { explanation := "他人的权利亦受合法限定。" }
       , { formalization := fun node =>
-          model restriction :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × ObjectId × FactStatus)
-              (NKind × ObjectId × List ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, citizenStatus, kind, exercised) =>
-                if exerciseLimits.kinds.contains kind then scope.and (citizenStatus.and exercised) else .negated
-              blocked := fun _ => .negated
-              effect := (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets) } =>
+          model restriction :=
+            (CompiledCondition.fact.prepend .all
+              |>.contramap (fun (kind, exercised) => (FactStatus.ofBool (exerciseLimits.kinds.contains kind), exercised))
+              |>.prepend .all |>.withScope
+              |>.toRule (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets)) =>
           model limitAt :=
             (fun (event actor kind other : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
