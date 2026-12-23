@@ -115,9 +115,8 @@ formalized_article article42
       , { formalization := fun node =>
           model measureDuty : NKind := .duty =>
           model unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor) => scope.and (actor employmentMeasures.stateActor)
-              blocked := fun _ => .negated
-              effect := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2)) } =>
+            ((CompiledCondition.fact.atNode employmentMeasures.stateActor).withScope.toRule
+              (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))) =>
           model measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
             (fun target evidence => if unconditionalMeasures.effect.2.contains target then
                 evidence target employmentMeasures.channelScope.subject
@@ -341,9 +340,8 @@ formalized_article article42
       , { formalization := fun node =>
             model competitionPolicy :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, actor) => scope.and (actor promoteAndReward.stateActor)
-                blocked := fun _ => .negated
-                effect := (promoteAndReward.encourage, promoteAndReward.competition) } => node }
+              ((CompiledCondition.fact.atNode promoteAndReward.stateActor).withScope.toRule
+                (promoteAndReward.encourage, promoteAndReward.competition)) => node }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
       | VERB "奖励" =>

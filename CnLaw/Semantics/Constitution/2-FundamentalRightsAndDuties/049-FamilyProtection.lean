@@ -49,9 +49,8 @@ formalized_article article49
         | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
       , { formalization := fun node =>
           model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor) => scope.and (actor protectFamily.state)
-              blocked := fun _ => .negated
-              effect := (protectFamily.protection, protectFamily.protectedGroups) } =>
+            ((CompiledCondition.fact.atNode protectFamily.state).withScope.toRule
+              (protectFamily.protection, protectFamily.protectedGroups)) =>
           model protectionAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -119,9 +118,7 @@ formalized_article article49
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
           model raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, kin, status) => scope.and (kin.and status)
-              blocked := fun _ => .negated
-              effect := (familyCare.raiseDuty, familyCare.careSteps) } =>
+            ((CompiledCondition.fact.prepend .all).withScope.toRule (familyCare.raiseDuty, familyCare.careSteps)) =>
           model raiseAt :=
             (fun (event parentId childId : ObjectId) (scope : FactStatus)
                 (kin : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -157,9 +154,8 @@ formalized_article article49
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
           model supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, kin, status) => scope.and (kin.and status)
-              blocked := fun _ => .negated
-              effect := (familyCare.supportDuty, familyCare.supportSteps) } =>
+            ((CompiledCondition.fact.prepend .all).withScope.toRule
+              (familyCare.supportDuty, familyCare.supportSteps)) =>
           model supportAt :=
             (fun (event childId parentId : ObjectId) (scope : FactStatus)
                 (kin : ObjectId → ObjectId → ObjectId → FactStatus)

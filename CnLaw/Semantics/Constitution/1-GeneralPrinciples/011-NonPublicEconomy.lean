@@ -544,10 +544,8 @@ formalized_article article11
         , { formalization := fun node =>
               model protection :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, privateEconomy, lawfulInterest) =>
-                    inScope.and (privateEconomy.and lawfulInterest)
-                  blocked := fun _ => .negated
-                  effect := protectAndAdministerPrivate.protectionKind } =>
+                ((CompiledCondition.fact.prepend .all).withScope.toRule
+                  protectAndAdministerPrivate.protectionKind) =>
               model protectedObjects :
                 (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=

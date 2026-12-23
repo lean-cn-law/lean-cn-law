@@ -826,6 +826,30 @@ open CnLaw.Organization in
       limited.activeStatus (3, some false, .negated) == .negated
   | _, _ => false
 
+-- Scope stays outside the chosen group. Negation must not negate scope.
+open CnLaw.Organization in
+example (scope a b : FactStatus) (group : ConditionGrouping) :
+    (CompiledCondition.fact.prepend group).withScope.evaluate (scope, a, b) =
+      scope.and (group.combinePair a b) := by rfl
+
+open CnLaw.Organization in
+#guard
+  let run := fun group => (CompiledCondition.fact.prepend group).withScope.evaluate
+  run .all (.established, .established, .undetermined) == .undetermined &&
+    run .any (.established, .established, .undetermined) == .established &&
+    run .any (.negated, .negated, .established) == .negated &&
+    run (.not .all) (.negated, .negated, .negated) == .negated
+
+-- Same observation, two different participants. Missing evidence stays unknown.
+open CnLaw.Organization in
+#guard
+  let read := fun (key : ObjectId) => FactStatus.ofBool (key == keyedGroup.first)
+  let run := fun (key : ObjectId) => (CompiledCondition.fact.atNode key).withScope.evaluate
+  run keyedGroup.first (.established, read) == .established &&
+    run keyedGroup.second (.established, read) == .negated &&
+    run keyedGroup.first (.undetermined, read) == .undetermined &&
+    run keyedGroup.first (.established, fun _ => .undetermined) == .undetermined
+
 -- All nine evidence combinations and any effect, including an actual
 -- actor-specific fact supplied by the caller, agree with the old rule.
 open CnLaw.Organization in

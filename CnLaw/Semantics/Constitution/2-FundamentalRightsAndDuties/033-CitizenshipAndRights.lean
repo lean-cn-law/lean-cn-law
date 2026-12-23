@@ -51,9 +51,7 @@ formalized_article article33
           formalization := fun node =>
             model recognition :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, isPerson, hasNationality) => inScope.and (isPerson.and hasNationality)
-                blocked := fun _ => .negated
-                effect := defineCitizenship.definitionKind } =>
+              ((CompiledCondition.fact.prepend .all).withScope.toRule defineCitizenship.definitionKind) =>
             model recognizeFrom :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun country category inScope evidence =>
@@ -189,9 +187,7 @@ formalized_article article33
         , { formalization := fun node =>
               model right :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, citizen, sourcedRight) => inScope.and (citizen.and sourcedRight)
-                  blocked := fun _ => .negated
-                  effect := .right } =>
+                ((CompiledCondition.fact.prepend .all).withScope.toRule .right) =>
               model rightFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
@@ -240,9 +236,7 @@ formalized_article article33
             formalization := fun node =>
               model duty :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, citizen, sourcedDuty) => inScope.and (citizen.and sourcedDuty)
-                  blocked := fun _ => .negated
-                  effect := rightsAndDuties.mandatory } =>
+                ((CompiledCondition.fact.prepend .all).withScope.toRule rightsAndDuties.mandatory) =>
               model dutyFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>

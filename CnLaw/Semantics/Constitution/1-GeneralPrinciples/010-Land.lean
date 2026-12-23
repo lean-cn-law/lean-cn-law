@@ -475,10 +475,7 @@ formalized_article article10
       , { formalization := fun node =>
             model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, landUseRight, legalBasis) =>
-                  inScope.and (landUseRight.and legalBasis)
-                blocked := fun _ => .negated
-                effect := transferLandUse.modality } =>
+              ((CompiledCondition.fact.prepend .all).withScope.toRule transferLandUse.modality) =>
             model transferStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun force action basis =>

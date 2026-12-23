@@ -171,10 +171,9 @@ formalized_article article45
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
           model developmentRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor) => scope.and (actor developAssistanceSystems.stateActor)
-              blocked := fun _ => .negated
-              effect := (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
-                developAssistanceSystems.systems) } =>
+            ((CompiledCondition.fact.atNode developAssistanceSystems.stateActor).withScope.toRule
+              (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
+                developAssistanceSystems.systems)) =>
           model systemsAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

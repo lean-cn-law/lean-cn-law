@@ -170,12 +170,24 @@ def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
 It may itself be the applicability of a provision with no other conditions. -/
 def CompiledCondition.fact : CompiledCondition FactStatus := ⟨id, []⟩
 
+/-- Combine a separately observed fact with a requirement. Use the same
+operation as the tree, with the original nesting and three-valued logic. -/
+def CompiledCondition.prepend (plan : CompiledCondition Facts) (group : ConditionGrouping) :
+    CompiledCondition (FactStatus × Facts) :=
+  ⟨fun (first, rest) => group.combinePair first (plan.evaluate rest), plan.inputs⟩
+
+/-- Supply evidence for the actual bound participant in this interpretation.
+The caller still controls time, identity and the observation itself. -/
+def CompiledCondition.atNode {α : Type} (plan : CompiledCondition Facts) (node : α) :
+    CompiledCondition (α → Facts) :=
+  ⟨fun observe => plan.evaluate (observe node), plan.inputs⟩
+
 /-- Restrict any compiled requirement to a separately established scope.
 Preserve the operand identities and keep the actual evidence as the second
 input. Scope alone cannot establish that evidence. -/
 def CompiledCondition.withScope (plan : CompiledCondition Facts) :
     CompiledCondition (FactStatus × Facts) :=
-  ⟨fun (scope, facts) => scope.and (plan.evaluate facts), plan.inputs⟩
+  plan.prepend .all
 
 /-- Apply the effect selected by the interpretation to the compiled
 condition. Scope, actor and case checks come from the same observation.

@@ -187,9 +187,7 @@ formalized_article article5
           formalization := fun node =>
             model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (force, listedKind, conflicts) => force.and (listedKind.and conflicts)
-                blocked := fun _ => .negated
-                effect := constitutionalSupremacy.modality } =>
+              ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalSupremacy.modality) =>
             model conflictStatus :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force classified conflicts =>
@@ -404,10 +402,7 @@ formalized_article article5
           formalization := fun node =>
             model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (force, unconstitutional, violatesLaw) =>
-                  force.and (unconstitutional.or violatesLaw)
-                blocked := fun _ => .negated
-                effect := accountability.modality } =>
+              ((CompiledCondition.fact.prepend .any).withScope.toRule accountability.modality) =>
             model accountabilityStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force check =>

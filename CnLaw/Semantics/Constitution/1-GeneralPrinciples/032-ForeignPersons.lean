@@ -132,10 +132,7 @@ formalized_article article32
             formalization := fun node =>
               model compliance :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, foreignPerson, insideChina) =>
-                    inScope.and (foreignPerson.and insideChina)
-                  blocked := fun _ => .negated
-                  effect := protectAndComply.mandatory } =>
+                ((CompiledCondition.fact.prepend .all).withScope.toRule protectAndComply.mandatory) =>
               model complianceFor :
                 (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun law evidence =>

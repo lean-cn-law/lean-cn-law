@@ -263,9 +263,7 @@ formalized_article article27
           formalization := fun node =>
             model service :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, stateOrgan, stateWorker) => inScope.and (stateOrgan.or stateWorker)
-                blocked := fun _ => .negated
-                effect := .duty } =>
+              ((CompiledCondition.fact.prepend .any).withScope.toRule .duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
@@ -356,10 +354,7 @@ formalized_article article27
           formalization := fun node =>
             model oath :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (constitutionalInForce, stateWorker, takingOffice) =>
-                  constitutionalInForce.and (stateWorker.and takingOffice)
-                blocked := fun _ => .negated
-                effect := constitutionalOath.dutyKind } =>
+              ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalOath.dutyKind) =>
             model assessment :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 FactStatus → (ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus) :=

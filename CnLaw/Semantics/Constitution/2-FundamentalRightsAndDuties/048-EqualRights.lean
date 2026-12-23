@@ -143,10 +143,9 @@ formalized_article article48
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
             model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
-              { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
-                blocked := fun _ => .negated
-                effect := (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
-                  stateEqualityMeasures.objects) } =>
+              ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
+                (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
+                  stateEqualityMeasures.objects)) =>
             model protectionAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -223,10 +222,9 @@ formalized_article article48
                 { explanation := "培养和选拔共享妇女干部对象。" }
         , { formalization := fun node =>
             model cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-              { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
-                blocked := fun _ => .negated
-                effect := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
-                  stateEqualityMeasures.actions) } =>
+              ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
+                (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
+                  stateEqualityMeasures.actions)) =>
             model cadresAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

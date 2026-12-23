@@ -81,10 +81,9 @@ formalized_article article43
               model developFacilities :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-                { applies := fun (scope, actor) => scope.and (actor supportRest.state)
-                  blocked := fun _ => .negated
-                  effect := (supportRest.development, supportRest.beneficiary,
-                    supportRest.facilities, supportRest.purposes) } =>
+                ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
+                  (supportRest.development, supportRest.beneficiary,
+                    supportRest.facilities, supportRest.purposes)) =>
               model facilitiesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -122,10 +121,9 @@ formalized_article article43
               model regulateTimeAndLeave :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × List ObjectId) FactStatus) :=
-                { applies := fun (scope, actor) => scope.and (actor supportRest.state)
-                  blocked := fun _ => .negated
-                  effect := (supportRest.regulation, supportRest.employee,
-                    supportRest.subjects.map Prod.snd) } =>
+                ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
+                  (supportRest.regulation, supportRest.employee,
+                    supportRest.subjects.map Prod.snd)) =>
               model rulesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (regulated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

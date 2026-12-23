@@ -260,10 +260,7 @@ formalized_article article36
           formalization := fun node =>
             model protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, religiousActivity, normal) =>
-                  inScope.and (religiousActivity.and normal)
-                blocked := fun _ => .negated
-                effect := .duty } =>
+              ((CompiledCondition.fact.prepend .all).withScope.toRule .duty) =>
             model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun actor inScope e =>
