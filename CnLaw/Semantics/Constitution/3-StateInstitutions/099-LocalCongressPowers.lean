@@ -55,7 +55,7 @@ formalized_article article99
               model implement : ObjectId := ⟨"cn.action.implement"⟩ =>
                 { explanation := "遵守证据不代替执行。" }
       , { formalization := fun node =>
-          model root_field ensureAt :=
+          model ensureAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution territory standard activity => do
               let .category sys cat := localGuarantee.body | none
               if localGuarantee.standards.contains standard && localGuarantee.implementation.contains activity then
@@ -112,7 +112,7 @@ formalized_article article99
               model plan : ObjectId := ⟨"cn.subject.localConstructionPlan"⟩ =>
                 { explanation := "区别于第二款的计划。" }
       , { formalization := fun node =>
-          model root_field competence :=
+          model competence :=
             (fun (act target : ObjectId) (field : Option ObjectId) =>
               if (localGuarantee.resolutionActs.contains act && target == localGuarantee.resolution && field.isNone) ||
                 (localGuarantee.planningActs.contains act && target == localGuarantee.plan &&
@@ -160,7 +160,7 @@ formalized_article article99
                 model report : ObjectId := ⟨"cn.subject.executionReport"⟩ =>
                   { explanation := "核对报告所涉事项。" }
       , { formalization := fun node =>
-          model root_field reviewScope :=
+          model reviewScope :=
             (fun (act matter : ObjectId) (asReport : Bool) =>
               if countyOversight.reviewActs.contains act && countyOversight.instruments.contains matter then
                 some (countyOversight.body, countyOversight.inclusive, countyOversight.rank, countyOversight.area,
@@ -190,7 +190,7 @@ formalized_article article99
               model decision : ObjectId := ⟨"cn.subject.localStandingDecision"⟩ =>
                 { explanation := "不能据此改变政府命令。" }
       , { formalization := fun node =>
-          model root_field remedyAt :=
+          model remedyAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer decision act => do
               let .category sys cat := countyOversight.body | none
               if countyOversight.remedies.contains act then
@@ -295,6 +295,8 @@ open CnLawNational.N.Constitution.S001
     test 20201201 actor issuer actor == some (none, none)
 
 -- The selected sentence must expose the same operations as its named nodes.
+example : (localGuarantee.modelAt .amended2018).map (·.expected.ensureAt) = some localGuarantee.ensureAt := rfl
+example : (localGuarantee.modelAt .amended2018).map (·.expected.competence) = some localGuarantee.competence := rfl
 example : (countyOversight.modelAt .amended2018).map (·.expected.reviewScope) = some countyOversight.reviewScope := rfl
 example : (countyOversight.modelAt .amended2018).map (·.expected.remedyAt) = some countyOversight.remedyAt := rfl
 CNLAW-END-TESTS -/

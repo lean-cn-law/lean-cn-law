@@ -130,7 +130,7 @@ formalized_article article95
           use_term regionalAutonomy.autonomousOrganTerm as organ =>
               { explanation := "自治机关的具体组成另见第一百一十二条。" }
       , { formalization := fun node =>
-          model root_field required :=
+          model required :=
             (fun (system area : ObjectId) (body : ObjectRef) =>
               system == divisionOutline.system && autonomousLocal.areas.contains area &&
                 body == autonomousLocal.organ) => node }

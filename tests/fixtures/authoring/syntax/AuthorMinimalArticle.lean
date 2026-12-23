@@ -560,6 +560,105 @@ formalized_article swappedPredicates retained_from .enacted2020 where
           model right := (swapped.actor, swapped.first) => node }
     | PUNCT "."
 
+-- All three predicates have the same text. The collection and action
+-- determine a query, but an unrelated detail stays local to the tree.
+formalized_article groupQueryExample retained_from .enacted2020 where
+  | S groupQuery source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model applies := (fun who what => groupQuery.members.contains who && what == groupQuery.act) => node }
+
+example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
+#guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
+  !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
+
+-- Even a value-equal literal does not read the collection.
+formalized_article detachedQueryExample retained_from .enacted2020 where
+  | S detachedQuery source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model applies := (fun who what => ([⟨"a"⟩, ⟨"b"⟩] : List ObjectId).contains who && what == detachedQuery.act) => node }
+
+example : detachedQuery.model.Shape := ⟨detachedQuery.members⟩
+
+-- Two answers on one predicate cannot implicitly choose each other's role.
+formalized_article ambiguousQueryExample retained_from .enacted2020 where
+  | S ambiguousQuery source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model applies := (fun who what => ambiguousQuery.members.contains who && what == ambiguousQuery.act) =>
+          model alternative := (fun who what => ambiguousQuery.members.contains who && what != ambiguousQuery.act) => node }
+
+example : ambiguousQuery.model.Shape := ⟨ambiguousQuery.members⟩
+#guard ambiguousQuery.applies ⟨"a"⟩ ⟨"x"⟩ && !ambiguousQuery.alternative ⟨"a"⟩ ⟨"x"⟩
+
+-- Both groups have the same type. Each predicate must consume its own group.
+formalized_article localGroupsExample retained_from .enacted2020 where
+  | S localGroups source 136 "1"
+    | VERB
+      | VERB "X" => model actX : ObjectId := ⟨"X"⟩ => { explanation := "Act." }
+      | ADV "Z" => model mannerX : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | NOUN collect lefts
+        | NOUN "A" => model one : ObjectId := ⟨"A"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "B" .conj => model two : ObjectId := ⟨"B"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model checkLeft := (fun who what => localGroups.lefts.contains who && what == localGroups.actX) => node }
+    | VERB .conj
+      | VERB "Y" => model actY : ObjectId := ⟨"Y"⟩ => { explanation := "Act." }
+      | ADV "Z" => model mannerY : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | NOUN collect rights
+        | NOUN "C" => model three : ObjectId := ⟨"C"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "D" .conj => model four : ObjectId := ⟨"D"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model checkRight := (fun who what => localGroups.rights.contains who && what == localGroups.actY) => node }
+
+#guard localGroups.model.expected.checkLeft ⟨"A"⟩ ⟨"X"⟩ &&
+  localGroups.model.expected.checkRight ⟨"C"⟩ ⟨"Y"⟩ &&
+  !localGroups.model.expected.checkLeft ⟨"C"⟩ ⟨"X"⟩
+
+formalized_article swappedGroupsExample retained_from .enacted2020 where
+  | S swappedGroups source 136 "1"
+    | VERB
+      | VERB "X" => model actX : ObjectId := ⟨"X"⟩ => { explanation := "Act." }
+      | ADV "Z" => model mannerX : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | NOUN collect lefts
+        | NOUN "A" => model one : ObjectId := ⟨"A"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "B" .conj => model two : ObjectId := ⟨"B"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model checkLeft := (fun who what => swappedGroups.rights.contains who && what == swappedGroups.actX) => node }
+    | VERB .conj
+      | VERB "Y" => model actY : ObjectId := ⟨"Y"⟩ => { explanation := "Act." }
+      | ADV "Z" => model mannerY : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | NOUN collect rights
+        | NOUN "C" => model three : ObjectId := ⟨"C"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "D" .conj => model four : ObjectId := ⟨"D"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model checkRight := (fun who what => swappedGroups.lefts.contains who && what == swappedGroups.actY) => node }
+
+example : swappedGroups.model.Shape := ⟨swappedGroups.lefts, swappedGroups.rights⟩
+
 -- A collection within the first phrase supplies a direct sentence result.
 -- Moving the same calculation down into the collection keeps it local.
 formalized_article nestedSummary retained_from .enacted2020 where

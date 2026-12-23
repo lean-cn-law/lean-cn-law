@@ -76,7 +76,7 @@ formalized_article article100
       | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
           { explanation := "本款制定的文种。" }
       , { formalization := fun node =>
-          model root_field nonConflictAt :=
+          model nonConflictAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard =>
               if provinceLegislation.standards.contains standard then
                 (facts.answer provinceLegislation.conflict [(⟨"role.author"⟩, actor), (⟨"role.place"⟩, territory),
@@ -93,7 +93,7 @@ formalized_article article100
               { explanation := "备案机关。" }
       | VERB "备案" => model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ => { explanation := "备案不等同批准。" }
       , { formalization := fun node =>
-          model root_field procedure :=
+          model procedure :=
             (fun (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) =>
               if provinceLegislation.areas.contains area &&
                  [Sum.inl provinceLegislation.congress, Sum.inr provinceLegislation.committee].contains actor then
@@ -168,7 +168,7 @@ formalized_article article100
       | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
           { explanation := "本款制定的文种。" }
       , { formalization := fun node =>
-          model root_field nonConflictAt :=
+          model nonConflictAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard
               (superior : Option (ObjectId × ObjectId)) =>
               if cityLegislation.standards.any (fun entry => entry.1 == standard &&
@@ -206,7 +206,7 @@ formalized_article article100
           model implement : ObjectId := ⟨"cn.action.bringIntoEffect"⟩ =>
             { explanation := "获准不表示已施行。" }
       , { formalization := fun node =>
-          model root_field procedure :=
+          model procedure :=
             (fun (area : ObjectId) (districts : Option Bool) (actor : ObjectRef ⊕ ObjectId) (parent : ObjectId) =>
               if (area, districts) == cityLegislation.city && cityLegislation.receivingAreas.contains parent &&
                 [Sum.inl cityLegislation.congress, Sum.inr cityLegislation.committee].contains actor then

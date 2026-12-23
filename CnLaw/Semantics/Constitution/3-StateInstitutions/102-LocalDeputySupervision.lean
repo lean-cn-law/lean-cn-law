@@ -138,7 +138,7 @@ formalized_article article102
           | PART "的", { explanation := "限定罢免对象。", value := .term localRecall.elect }
         | NOUN "代表" => use_term localElection.localDeputyTerm as target => { explanation := "不能跨人替代。" }
       , { formalization := fun node =>
-          model root_field recallAt :=
+          model recallAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) area districts actorKind actor
                 body deputy election recallEvent => do
               let (expected, _, organ, position) ← localSupervision.supervisor area districts

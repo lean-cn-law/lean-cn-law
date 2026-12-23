@@ -5258,11 +5258,14 @@ private partial def operandResult? (operators : NameSet) (words phrases : Array 
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
-private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
+private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
     MacroM (Option (Syntax × NameSet)) := do
   if (finalWords words).size < 2 then return none
   -- A collection can be nested in a subject or object. In that case only
   -- consider models of direct sentence children, never a local operation.
+  -- A nominal collection may inline a nested group's members. Keep this
+  -- information for dependency coverage only, never synthesize a second value.
+  let mut inlined : Array (Name × Name) := #[]
   let mut nested := false
   for word in words do
     if word.role.isNone then continue
@@ -5274,6 +5277,19 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
         c.raw[4].getArgs.any matchesCollection) then continue
     unless children.any (fun c => (c.raw.find? matchesCollection).isSome) do return none
     nested := true
+    let members := words.filter fun w => readsSentenceNode w word.value.raw
+    if members.isEmpty then continue
+    for parent in words do
+      unless parent.role.isSome && parent.name.getId != word.name.getId &&
+          members.all (fun w => readsSentenceNode w parent.value.raw) do continue
+      let encloses := fun (stx : Syntax) => Id.run do
+        unless stx.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false
+        for spec in stx[4].getArgs do
+          if let `(articlePhraseExport| collect $n:ident) := (⟨spec⟩ : TSyntax `articlePhraseExport) then
+            if n.getId == parent.name.getId then return (stx.find? matchesCollection).isSome
+        return false
+      if children.any (fun c => (c.raw.find? encloses).isSome) then
+        inlined := inlined.push (parent.name.getId, word.name.getId)
   let mut directResults : NameSet := {}
   let mut operators : NameSet := {}
   if nested || words.all (·.role.isNone) then
@@ -5330,9 +5346,10 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
           -- evaluator taking extra facts is not a field of the rule.
           operatorField := (phrases.find? (·.value.raw.isIdent)).map (·.name.getId)
     unless results.isEmpty do break
-  -- A coordinated predicate can give one result per direct branch. Each
-  -- branch must own an input and account for every input in its subtree.
-  -- Shared arguments outside the predicates need coverage by the group.
+  -- A data summary must cover every input. A query on collections can
+  -- leave lexical detail on the tree: each direct predicate must own a
+  -- unique function, read its own inputs and consume its local collections.
+  -- The predicates together must consume all shared collections too.
   let mut selected : NameSet := {}
   let mut seen : NameSet := {}
   if let #[(result, covered)] := results then
@@ -5341,6 +5358,9 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
     seen := covered
   else
     unless results.isEmpty do return none
+    let mut complete := true
+    let mut queries := words.any (·.role.isSome)
+    let mut queryInputs : NameSet := {}
     let mut count := 0
     for child in children do
       unless child.raw[1].isIdent && child.raw[1].getId == `VERB do continue
@@ -5363,11 +5383,31 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
         return false
       let localInputs := words.filter fun word =>
         parts.any fun part => (part.raw.find? (declares word.name.getId)).isSome
-      unless !localInputs.isEmpty && localInputs.all (fun w => covered.contains w.name.getId) do return none
+      let queryCoverage := inlined.foldl (fun acc pair =>
+        if covered.contains pair.1 then acc.insert pair.2 else acc) covered
+      let used := fun (w : NamedModelWord) => covered.contains w.name.getId
+      unless localInputs.any used do return none
+      complete := complete && localInputs.all used
+      let rhs := phrase.value.raw
+      let fn := if rhs.isOfKind ``Lean.Parser.Term.paren then rhs[1] else rhs
+      queries := queries && fn.isOfKind ``Lean.Parser.Term.«fun» &&
+        localInputs.all (fun w => w.role.isNone || queryCoverage.contains w.name.getId) &&
+        localInputs.any (fun w => w.role.isNone && used w)
+      queryInputs := queryCoverage.foldl (fun acc key => acc.insert key) queryInputs
       selected := selected.insert id.getId
       seen := covered.foldl (fun acc key => acc.insert key) seen
       count := count + 1
-    unless count > 1 && words.all (fun w => seen.contains w.name.getId) do return none
+    let summary := count > 1 && complete && words.all (fun w => seen.contains w.name.getId)
+    let querySet := queries && count > 0 && phrases.size == count &&
+      words.all (fun w => w.role.isNone || queryInputs.contains w.name.getId)
+    -- A previous clause can publish a node only after sentence models
+    -- have been built. Do not move a query ahead of its actual dependencies.
+    if querySet && !summary && !deferred.isEmpty then
+      for input in words ++ phrases do
+        if seen.contains input.name.getId && deferred.any (fun earlier =>
+            readsSentenceNode earlier input.value.raw || readsSentenceNode earlier input.type.raw) then
+          return none
+    unless summary || querySet do return none
   let mut inputs : NameSet := {}
   for phrase in phrases do
     let key := phrase.name.getId
@@ -5601,6 +5641,7 @@ macro_rules
     let mut inheritedChecks : Array (TSyntax `term) := #[]
     let mut insertions : Array (TSyntax `term) := #[]
     let mut collectedSources : Array CollectedSource := #[]
+    let mut deferredNodes : Array NamedModelWord := #[]
     for item in items, idx in [:items.size] do
       let otherCitations := citations.eraseIdxIfInBounds idx
       let hereCitations := citations[idx]!
@@ -5950,7 +5991,7 @@ macro_rules
         else (hereCitations.contains key, otherCitations.any (·.contains key))
       let lower := fun t => lowerNamedModelWords fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower tree
-      let (loweredWords, words, sentenceInputs) ← match ← inferPhraseResult mapping.getId directChildren tree words with
+      let (loweredWords, words, sentenceInputs) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
         | some (promoted, privateInputs) => do
           let (lowered, fields) ← lower promoted
           pure (lowered, fields, privateInputs.foldl (fun acc key => acc.insert key) inputs)
@@ -5985,6 +6026,7 @@ macro_rules
       for word in words do
         let slot := word.name
         if boundWords.contains slot.getId then continue
+        deferredNodes := deferredNodes.push word
         let (bound, nodeType, nodeValue) := (word.bound, word.type, word.value)
         clauseCommands := clauseCommands.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]
           def $bound : $nodeType := $nodeValue))
