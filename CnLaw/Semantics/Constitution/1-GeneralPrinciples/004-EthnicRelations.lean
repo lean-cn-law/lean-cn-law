@@ -65,7 +65,7 @@ formalized_article article4
                (actions, groups.subject, shared, qualities))
            | _, _, _ => none })
     | NOUN "国家" =>
-        model state : TemporalOrganization := stateNature.subject =>
+        model state := stateNature.subject.id =>
           { explanation := "同一主体承担保障、维护与发展；本句不指派具体机关。" }
     | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
       | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
@@ -360,9 +360,9 @@ formalized_article article4
               (minorityDevelopment.groupScope, minorityDevelopment.groups,
                 minorityDevelopment.areaScope, minorityDevelopment.beneficiaryGroups) =>
             model assistance :
-              (ObjectRelation Bool (TemporalOrganization ⊕ ObjectId) (ObjectId × ObjectId × List ObjectId)) :=
-              ⟨fun isState => if isState then .inl minorityDevelopment.state
-                else .inr minorityDevelopment.beneficiaries,
+              (ObjectRelation Bool ObjectId (ObjectId × ObjectId × List ObjectId)) :=
+              ⟨fun isState => if isState then minorityDevelopment.state.id
+                else minorityDevelopment.beneficiaries,
                 minorityDevelopment.basis⟩ => node }
     | PUNCT "。"
 
@@ -466,9 +466,9 @@ formalized_article article4
                 return autonomousComposition.membersFor area) =>
             model exerciseRequest :
               (Edition → ObjectId → ObjectRef →
-                TemporalOrganization → ObjectId → Option (CnLaw.LegalModel.ScopeCondition
+                ObjectId → ObjectId → Option (CnLaw.LegalModel.ScopeCondition
                   (CnLaw.LegalModel.ConceptReading × ObjectId ×
-                    ObjectRef × ObjectId × ObjectRelation Bool (TemporalOrganization ⊕ ObjectId) ObjectId))) :=
+                    ObjectRef × ObjectId × ObjectRelation Bool ObjectId ObjectId))) :=
               (fun edition area category institution event =>
                 match regionalAutonomy.candidateTypes edition area, regionalAutonomy.exerciseByRole,
                     autonomousComposition.retainedSource.readingAt edition with
@@ -477,7 +477,7 @@ formalized_article article4
                   | .inr power =>
                     if kinds.contains category then
                       some (.requires (reading, area, category, event,
-                        ⟨fun actor => if actor then .inl institution else .inr power, role.property⟩))
+                        ⟨fun actor => if actor then institution else power, role.property⟩))
                     else some .excluded
                   | _ => none
                 | _, _, _ => none) => node }
@@ -541,7 +541,7 @@ formalized_article article4
       , { description := "把法定民族自治地方与国家整体相连，保留「不可」的否定，不自动生成处罚规范。"
           formalization := fun node =>
             model partOfState :
-              (Option (ObjectRelation Bool (List ObjectId ⊕ TemporalOrganization)
+              (Option (ObjectRelation Bool (List ObjectId ⊕ ObjectId)
                 (ObjectId × ObjectId × Bool))) :=
               (if autonomousAreasInState.allAreas == .universal &&
                    autonomousAreasInState.classification == .definition &&
@@ -550,7 +550,7 @@ formalized_article article4
                    autonomousAreasInState.areaCommunity == ethnicEquality.community &&
                    autonomousAreasInState.areaSystem == regionalAutonomy.autonomy then
                 some ⟨fun isPart => if isPart then .inl autonomousAreasInState.classifiedAreas
-                  else .inr autonomousAreasInState.state,
+                  else .inr autonomousAreasInState.state.id,
                   (autonomousAreasInState.relation, autonomousAreasInState.inseparable.subject,
                     autonomousAreasInState.inseparable.property.2)⟩
                else none) => node }
@@ -780,7 +780,7 @@ private def relationQualities (e : Edition) :=
 
 #guard retained.all fun e => (protectionAndRelations.modelAt e).any fun model =>
   let (state, (act, groups, scope, goods), (actions, communities, relations, _)) := model.expected
-  state == GeneralPrinciple.stateNature.subject && state == ethnicEquality.state && act == protectionAndRelations.protect &&
+  state == GeneralPrinciple.stateNature.subject.id && state == ethnicEquality.state.id && act == protectionAndRelations.protect &&
   groups == protectionAndRelations.minority && scope == protectionAndRelations.lawful &&
   goods == [protectionAndRelations.rights, protectionAndRelations.interests] &&
   actions == [protectionAndRelations.maintain, protectionAndRelations.develop] &&
@@ -975,7 +975,7 @@ private theorem equalStandingRequiresMembership
 #guard (ethnicEquality.equalStandingFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
 #guard (autonomousAreasInState.partOfState).any (fun relation =>
   relation.participants true == .inl constituentState.classifiedAreas &&
-  relation.participants false == .inr constituentState.state &&
+  relation.participants false == .inr constituentState.state.id &&
   relation.property == (constituentState.relation, autonomousAreasInState.separation, false))
 #guard constituentState.state == ethnicEquality.state
 #guard constituentState.classifiedAreas ==
@@ -1005,7 +1005,7 @@ private def legacyClass4 (kind : OrgType) : ObjectRef :=
   regionalAutonomy.candidateTypes .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
 #guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
 
-private def institution : TemporalOrganization := ⟨⟨"fixture.institution"⟩⟩
+private def institution : ObjectId := ⟨"fixture.institution"⟩
 open ethnicConductBans in
 example (force : FactStatus) (facts : ObjectId → FactStatus) :
     targetedStatus force facts = targetedRule.activeStatus
@@ -1030,12 +1030,12 @@ private def classificationOfLegacyArea : LocalOrgans.Unit → ObjectId
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
 open CnLaw.Semantics.Constitution.StateInstitution in
-example (area : LocalOrgans.Unit) (category : ObjectRef) (institution : TemporalOrganization) (event : ObjectId) :
+example (area : LocalOrgans.Unit) (category : ObjectRef) (institution : ObjectId) (event : ObjectId) :
     regionalAutonomy.exerciseRequest .amended2018 (classificationOfLegacyArea area) category institution event =
       if ((autonomousOrganTypesBinding.expected area).map legacyClass4).contains category then
         (autonomousComposition.retainedSource.readingAt .amended2018).map (fun reading =>
           .requires (reading, classificationOfLegacyArea area, category, event,
-          ⟨fun actor => if actor then .inl institution else .inr regionalAutonomy.autonomyPower,
+          ⟨fun actor => if actor then institution else regionalAutonomy.autonomyPower,
             regionalAutonomy.exercise⟩))
       else some .excluded := by cases area <;> rfl
 
@@ -1046,16 +1046,16 @@ private def event : ObjectId := ⟨"fixture.event"⟩
   | .requires (reading, area, kind, occurrence, link) =>
     reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
     kind == legacyClass4 localGovernmentType && occurrence == event &&
-    link.participants true == .inl institution && link.participants false == .inr regionalAutonomy.autonomyPower &&
+    link.participants true == institution && link.participants false == regionalAutonomy.autonomyPower &&
     link.property == regionalAutonomy.exercise
   | _ => false
 #guard (request (legacyClass4 autonomousOrganRole.expected) institution event).any fun result =>
   match result with | .excluded => true | _ => false
 #guard (request (.category divisionOutline.system ⟨localGovernmentType.key⟩) institution event).any fun result =>
   match result with | .excluded => true | _ => false
-#guard institution.categoryStatusAt ([] : List (OrganizationCategoryRecord Nat))
+#guard (⟨institution⟩ : TemporalOrganization).categoryStatusAt ([] : List (OrganizationCategoryRecord Nat))
   (fun _ _ => true) localGovernmentType 1 == .undetermined
-example (org : TemporalOrganization) (e : ObjectId) :
+example (org : ObjectId) (e : ObjectId) :
     ∀ result ∈ request (legacyClass4 localGovernmentType) org e,
       ¬ result.afterEvidence (fun _ => False) := by
   intro result h
@@ -1069,8 +1069,8 @@ example (org : TemporalOrganization) (e : ObjectId) :
    (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
    (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
-#guard minorityDevelopment.assistance.participants true == .inl minorityDevelopment.state
-#guard minorityDevelopment.assistance.participants false == .inr minorityDevelopment.beneficiaries
+#guard minorityDevelopment.assistance.participants true == minorityDevelopment.state.id
+#guard minorityDevelopment.assistance.participants false == minorityDevelopment.beneficiaries
 #guard minorityDevelopment.assistance.property ==
   (minorityDevelopment.assist, protectionAndRelations.minority,
     [minorityDevelopment.features, minorityDevelopment.needs])

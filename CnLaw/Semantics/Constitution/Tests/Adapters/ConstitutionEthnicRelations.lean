@@ -35,7 +35,7 @@ private def equalityEffect : Option NKind := do
 private def protectionEffect : Option NKind := do
   let (state, (action, holder, scope, objects), (actions, groups, relation, qualities)) :=
     protection.expected
-  guard (state == stateNature.subject && action == id4 "protectRightsInterests" &&
+  guard (state == stateNature.subject.id && action == id4 "protectRightsInterests" &&
     holder == id4 "ethnicMinorities" && scope == id4 "lawful" &&
     objects == [id4 "protectedRights", id4 "protectedInterests"] &&
     actions == [id4 "maintainRelations", id4 "developRelations"] &&
@@ -49,7 +49,7 @@ private def assistanceEffect : Option NKind := do
   let groups := id4 "ethnicMinorities"
   guard (m.state == stateNature.subject && m.beneficiaries == id4 "ethnicMinorityAreas" &&
     m.assistanceScope == (.universal, groups, .universal, groups) &&
-    link.participants true == .inl m.state && link.participants false == .inr m.beneficiaries &&
+    link.participants true == m.state.id && link.participants false == m.beneficiaries &&
     link.property == m.basis && m.basis == (id4 "assistDevelopment", groups,
       [id4 "minorityFeatures", id4 "minorityNeeds"]))
   let purposes := minorityDevelopment.developmentPurpose.map fun r =>
@@ -66,7 +66,7 @@ private def areaEffect : Option NKind := do
        ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
        ⟨"cn.category.administrative-division.autonomous-county"⟩] &&
     m.quantifier == .universal && m.state == stateNature.subject &&
-    link.participants true == .inl m.classifiedAreas && link.participants false == .inr m.state &&
+    link.participants true == .inl m.classifiedAreas && link.participants false == .inr m.state.id &&
     link.property == (id4 "inseparablePartOfState", id4 "territorialSeparation", false) &&
     autonomousAreasInState.separability == id4 "possibilityOfSeparation")
   return autonomousAreasInState.classification
