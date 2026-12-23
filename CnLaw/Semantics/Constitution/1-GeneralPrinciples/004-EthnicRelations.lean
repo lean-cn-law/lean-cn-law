@@ -496,14 +496,11 @@ formalized_article article4
               model areaSystem := regionalAutonomy.autonomy =>
                 { explanation := "在地域上适用的自治制度，不以聚居事实代替法定设立。" }
         | NOUN "地方" =>
-            model lawfulAreas : (List ObjectId) :=
-              autonomousAreas.units =>
+            model lawfulAreas := autonomousAreas.units =>
                 { explanation := "中心词指法定民族自治地方类别，不指自治机关或任何聚居地。" }
         , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。"
             formalization := fun node =>
-              model root_field classifiedAreas :
-                (List ObjectId) :=
-                autonomousAreasInState.lawfulAreas => node }
+              model root_field classifiedAreas := autonomousAreasInState.lawfulAreas => node }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
       | ADV "都" =>
           model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>

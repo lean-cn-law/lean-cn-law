@@ -28,7 +28,7 @@ formalized_article article74
     | PUNCT "，"
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会会议主席团许可
       | ADP "非经" =>
-          model withoutPermission : (FactStatus → FactStatus) := FactStatus.not =>
+          model withoutPermission := FactStatus.not =>
             { explanation := "无适格许可时本条保障成立，许可缺证保持待定。" }
       | VERB  -- AI 层级原文：动词短语｜全国人民代表大会会议主席团许可
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会会议主席团
@@ -55,7 +55,7 @@ formalized_article article74
         | NOUN "期间", { explanation := "界定适用常委会许可的闭会期间。", value := .term protection.recess }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会常务委员会许可
       | ADP "非经" =>
-          model withoutRecessPermission : (FactStatus → FactStatus) := protection.withoutPermission =>
+          model withoutRecessPermission := protection.withoutPermission =>
             { explanation := "闭会路径沿用同一许可取反关系。" }
       | VERB  -- AI 层级原文：动词短语｜全国人民代表大会常务委员会许可
         | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>

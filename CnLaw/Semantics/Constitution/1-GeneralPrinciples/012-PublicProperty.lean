@@ -48,7 +48,7 @@ formalized_article article12
           model solemnCharacter : ObjectId := ⟨"cn.constitution.art12.solemnCharacter"⟩ =>
             { explanation := "表明原则的郑重性质，不直接规定限制或处罚的等级。" }
       | VERB  -- AI 层级原文：动词短语｜不可侵犯
-        | ADV "不" => model deny : (Bool → Bool) := Bool.not => { explanation := "否定可侵犯，不否定财产的公共性质。" }
+        | ADV "不" => model deny := Bool.not => { explanation := "否定可侵犯，不否定财产的公共性质。" }
         | VERB  -- AI 层级原文：动词短语｜可侵犯
           | AUX "可" =>
               model permissible : Bool := true =>
@@ -129,7 +129,7 @@ formalized_article article12
                   model organization : ObjectId := ⟨"cn.constitution.art12.organization"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。" }
             | CCONJ "或者" =>
-                model actorAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model actorAlternative := FactStatus.or =>
                   { explanation := "组织、个人是独立主体分支，任一成立即可。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
@@ -157,7 +157,7 @@ formalized_article article12
                 model encroach : ObjectId := ⟨"cn.constitution.art12.encroach"⟩ =>
                   { explanation := "与破坏择一，使用同一个财产范围。" }
             | CCONJ "或者" =>
-                model conductAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model conductAlternative := FactStatus.or =>
                   { explanation := "侵占和破坏是独立行为分支，不要求同时成立。" }
             | VERB "破坏" .conj =>
                 model destroy : ObjectId := ⟨"cn.constitution.art12.destroy"⟩ =>
@@ -174,7 +174,7 @@ formalized_article article12
                       PropertyAttribution.mk =>
                         { explanation := "国家为权属一支，财产中心词由两支共用。" }
               | CCONJ "和" =>
-                  model ownershipAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                  model ownershipAlternative := FactStatus.or =>
                     { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。" }
               | NOUN .conj  -- AI 层级原文：名词短语｜集体的
                 | NOUN "集体" =>

@@ -25,7 +25,7 @@ formalized_article article82
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as viceState =>
           { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
-          model vice : (ClauseKey `office) := election.electVicePresident =>
+          model vice := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
     | VERB  -- AI 层级原文：动词短语｜协助主席工作
       | VERB "协助" =>
@@ -33,7 +33,7 @@ formalized_article article82
             { explanation := "副主席具有协助主席工作的职责。" }
       | VERB .ccomp  -- AI 层级原文：动词短语｜主席工作
         | NOUN "主席" =>
-            model principal : (ClauseKey `office) := election.electPresident =>
+            model principal := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
         | VERB "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
@@ -53,7 +53,7 @@ formalized_article article82
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as viceState =>
           { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
-          model vice : (ClauseKey `office) := election.electVicePresident =>
+          model vice := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
     | VERB  -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
       | VERB  -- AI 层级原文：动词短语｜受主席的委托
@@ -61,7 +61,7 @@ formalized_article article82
         | NOUN  -- AI 层级原文：名词短语｜主席的委托
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
             | NOUN "主席" =>
-                model principal : (ClauseKey `office) := election.electPresident =>
+                model principal := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
             | PART "的", { explanation := "限定委托者为主席。", value := .term delegation.principal }
           | NOUN "委托" =>
@@ -76,7 +76,7 @@ formalized_article article82
         | NOUN  -- AI 层级原文：名词短语｜主席的部分职权
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
             | NOUN "主席" =>
-                model powerOwner : (ClauseKey `office) := election.electPresident =>
+                model powerOwner := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
             | PART "的", { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
           | DET "部分" =>

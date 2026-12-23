@@ -30,7 +30,7 @@ formalized_article article81
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as presidentState =>
           { explanation := "限定中华人民共和国。" }
       | NOUN "主席" =>
-          model president : (ClauseKey `office) := election.electPresident =>
+          model president := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。" }
     | VERB model directMeasures :=  -- AI 层级原文：动词短语｜代表中华人民共和国，接受外国使节
         ([(represent, Sum.inl representedState), (receive, Sum.inr envoy)] ++ stateAffair.toList)

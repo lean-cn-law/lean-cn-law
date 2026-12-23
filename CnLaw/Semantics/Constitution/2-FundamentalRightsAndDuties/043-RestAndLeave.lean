@@ -30,7 +30,7 @@ formalized_article article43
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
     | VERB  -- AI 层级原文：动词短语｜有休息的权利
       | VERB "有" =>
-          model membership : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model membership := FactStatus.and =>
             { explanation := "将休息权系于本款所属劳动者。" }
       | NOUN  -- AI 层级原文：名词短语｜休息的权利
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜休息的

@@ -43,7 +43,7 @@ formalized_article article11
                 individualSupplement.individualScopePrescription individualSupplement.individualScope) =>
                 { explanation := "核同一法律、规定和范围的证据。" }
         | PART "的" =>
-            model restrictIndividual : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model restrictIndividual := FactStatus.and =>
               { explanation := "上述范围限定后接的个体经济。" }
       | NOUN  -- AI 层级原文：名词短语｜城乡劳动者个体经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡劳动者
@@ -212,7 +212,7 @@ formalized_article article11
                 marketComponent.marketScope) =>
               { explanation := "在…内共同要求有相应法律规定的范围依据。" }
         | PART "的" =>
-            model restrictTo : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model restrictTo := FactStatus.and =>
               { explanation := "法律范围修饰整个列举及其上位类别。" }
       | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济等非公有制经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济、私营经济等
@@ -480,8 +480,7 @@ formalized_article article11
               model complementedDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "以公有制经济为被补充者，而非某一资产。" }
         | PART "的" =>
-            model supplementObject : (ObjectId → ObjectId → ObjectId → ObjectId × ObjectId × ObjectId) :=
-              individualSupplement.complementContext =>
+            model supplementObject := individualSupplement.complementContext =>
                 { explanation := "其后的补充地位以社会主义公有制经济为对象。" }
       | NOUN "补充" =>
           model root_field supplement :
@@ -529,9 +528,7 @@ formalized_article article11
                 model lawfulness : ObjectId := ⟨"cn.constitution.art11.privateLawfulProtectionObject"⟩ =>
                   { explanation := "权利和利益分别核对合法性。" }
             | PART "的" =>
-                model lawfulQualification :
-                  ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  protectAndAdministerPrivate.rightsHolder =>
+                model lawfulQualification := protectAndAdministerPrivate.rightsHolder =>
                     { explanation := "权利和利益各自读取合法性证据。" }
           | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
@@ -568,9 +565,7 @@ formalized_article article11
       | VERB .conj  -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对私营经济
           | ADP "对" =>
-              model regulatedTarget :
-                ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                protectAndAdministerPrivate.rightsHolder =>
+              model regulatedTarget := protectAndAdministerPrivate.rightsHolder =>
                   { explanation := "监管分支独立判定其对象。" }
           | NOUN  -- AI 层级原文：名词短语｜私营经济
             | ADJ "私营" =>
@@ -592,8 +587,7 @@ formalized_article article11
               model root_field supervise : ObjectId := ⟨"cn.constitution.art11.superviseRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
           | CCONJ "和" =>
-              model regulatoryActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
-                administerIndividual.administrativeActions =>
+              model regulatoryActions := administerIndividual.administrativeActions =>
                   { explanation := "连接引导、监督和管理，共用私营经济对象。" }
           | VERB "管理" .conj =>
               model root_field manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
@@ -620,7 +614,7 @@ formalized_article article11
     | VERB  -- AI 层级原文：动词短语｜对个体经济、私营经济实行引导、监督和管理
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对个体经济、私营经济
         | ADP "对" =>
-            model twoRegulatoryTargets : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+            model twoRegulatoryTargets := FactStatus.or =>
               { explanation := "两个列明对象各自核对，任一类别满足即可。" }
         | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济
           | NOUN  -- AI 层级原文：名词短语｜个体经济
@@ -652,8 +646,7 @@ formalized_article article11
             model supervise := protectAndAdministerPrivate.supervise =>
               { explanation := "是本版监管并列中的独立行为。" }
         | CCONJ "和" =>
-            model regulatoryActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
-              protectAndAdministerPrivate.regulatoryActions =>
+            model regulatoryActions := protectAndAdministerPrivate.regulatoryActions =>
                 { explanation := "连接对两个所列对象实施的三项行为。" }
         | VERB "管理" .conj =>
             model manage := protectAndAdministerPrivate.manage =>

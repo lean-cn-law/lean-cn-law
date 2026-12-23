@@ -4588,19 +4588,22 @@ private structure CollectedSource where
   line : TSyntax `articleIndentedLine
 
 /-- Only a complete flat export with one plain model per word supplies an
-ordered selection. Do not infer homogeneity from the surface category. -/
+ordered selection. Check a named member without a type annotation against
+the common declared type at reuse. Never infer a type from spelling or POS. -/
 private def flatTerm? (line : TSyntax `articleIndentedLine) :
     Option (TSyntax `ident × TSyntax `ident × Option (TSyntax `articleNodeWindow) ×
-      Array (TSyntax `articleIndentedLine)) := do
+      Array (TSyntax `articleIndentedLine) × TSyntax `term) := do
   let `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]? export_term $key:ident $words:articleIndentedLine*) := line | none
   guard (!words.isEmpty)
   let mut types := #[]
   for word in words do
     let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $render:term) := word | none
-    let `(model $_:ident : $ty:term := $_:term => { $_:structInstField,* }) := render | none
-    types := types.push ty
-  guard (types.all (· == types[0]!))
-  return (key, root, range, words)
+    let `(model $_:ident $[: $ty:term]? := $value:term => { $_:structInstField,* }) := render | none
+    if let some declared := ty then types := types.push declared
+    else guard value.raw.isIdent
+  let some common := types[0]? | none
+  guard (types.all (· == common))
+  return (key, root, range, words, common)
 
 /-- Project just the language categories of this one production. An explicit
 adjectival dependent requires a unique unmarked head. With no dependency
@@ -4627,18 +4630,25 @@ private def termSelection (root key : TSyntax `ident)
   if head.getId == modifier.getId then Macro.throwErrorAt root "modifier cannot also be the head"
   `(articlePhraseExport| model $key:ident := ($head:ident, $modifier:ident))
 
+private def selectExportedPhrase (history : Syntax) (child : TSyntax `articleIndentedLine) :
+    MacroM (TSyntax `articleIndentedLine) := do
+  let some (key, root, range, words, _) := flatTerm? child | return child
+  unless (history.find? (fun s => s.isIdent && s.getId == key.getId)).isSome do return child
+  let selection ← termSelection root key words
+  `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]? $selection:articlePhraseExport export_term $key:ident $words:articleIndentedLine*)
+
 private def inheritCollectedWords (sources : Array CollectedSource)
     (scope : Option (TSyntax `articleEditionScope)) (termId tag : TSyntax `ident)
     (window : Option (TSyntax `articleNodeWindow)) (spelling : TSyntax `str) :
     MacroM (TSyntax `ident × Array (TSyntax `articleIndentedLine)) := do
   let mut matchesFound := #[]
   for src in sources do
-    let some (key, root, range, words) := flatTerm? src.line | continue
+    let some (key, root, range, words, common) := flatTerm? src.line | continue
     unless termExportName src.owner key.getId == termId.getId do continue
     unless root.getId == tag.getId && src.scope == scope && range == window do
       Macro.throwErrorAt termId "collected term has a different category or edition window"
-    matchesFound := matchesFound.push (src.owner, key, words)
-  let #[(owner, collection, words)] := matchesFound |
+    matchesFound := matchesFound.push (src.owner, key, words, common)
+  let #[(owner, collection, words, common)] := matchesFound |
     Macro.throwErrorAt termId "expected one earlier exported collection in this article"
   let mut printed := ""
   let mut inherited := #[]
@@ -4648,12 +4658,12 @@ private def inheritCollectedWords (sources : Array CollectedSource)
     printed := printed ++ text.getString
     let localPos := mkIdentFrom tag pos.getId
     let localText : TSyntax `str := ⟨Syntax.mkStrLit text.getString (info := spelling.raw.getHeadInfo)⟩
-    let `(model $id:ident : $ty:term := $_:term => { $fields:structInstField,* }) := render |
+    let `(model $id:ident $[: $_:term]? := $_:term => { $fields:structInstField,* }) := render |
       Macro.throwErrorAt word "expected a single plain model on the exported member"
     let ref := mkIdentFrom localPos (owner ++ id.getId)
     let localId := mkIdentFrom localPos id.getId
     inherited := inherited.push (← `(articleIndentedLine| | $localPos $localText $[. $dep:ident]? =>
-      model $localId:ident : $ty:term := $ref:ident => { $fields:structInstField,* }))
+      model $localId:ident : $common:term := $ref:ident => { $fields:structInstField,* }))
   unless !words.isEmpty && printed == spelling.getString do
     Macro.throwErrorAt spelling "collected term differs from its exported spelling"
   return (mkIdentFrom termId collection.getId, inherited)
@@ -5571,13 +5581,7 @@ macro_rules
             for child in children do
               -- Use an exported phrase's own name for its ordered value when
               -- requested. An unrelated export must not consume the word locals.
-              let child ← match flatTerm? child with
-                | some (key, root, range, words) =>
-                  if history.raw.find? (fun s => s.isIdent && s.getId == key.getId) |>.isSome then
-                    let selection ← termSelection root key words
-                    `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]? $selection:articlePhraseExport export_term $key:ident $words:articleIndentedLine*)
-                  else pure child
-                | none => pure child
+              let child ← selectExportedPhrase history.raw child
               let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope
               selected := bindings
               prepared := prepared.push (← anchorSelectedLine none (← `(PhraseKind.sentence)) child)

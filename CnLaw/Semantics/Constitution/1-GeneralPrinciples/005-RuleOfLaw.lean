@@ -148,8 +148,7 @@ formalized_article article5
               formalization := fun node =>
                 model root_field administrativeRegulation := constitutionalSupremacy.adminHead => node }
         | CCONJ "和" =>
-            model regulations : (ObjectId → ObjectId → List ObjectId) :=
-              legalUnity.coordinate =>
+            model regulations := legalUnity.coordinate =>
                 { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
         | NOUN .conj export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
           | ADJ "地方性" =>
@@ -308,8 +307,7 @@ formalized_article article5
             use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
               { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
         | CCONJ "和" =>
-            model sources : (ObjectId → ObjectId → List ObjectId) :=
-              legalUnity.coordinate =>
+            model sources := legalUnity.coordinate =>
                 { explanation := "每类主体分别遵守宪法和法律。" }
         | NOUN "法律" .conj =>
             model root_field laws : ObjectId := ⟨"cn.constitution.art5.complianceLaws"⟩ =>
@@ -450,8 +448,7 @@ formalized_article article5
               model root_field organization : ObjectId := ⟨"cn.constitution.art5.organizations"⟩ =>
                 { explanation := "复用主体类别的术语标识，不从第一条自动采用某个限缩解释。" }
         | CCONJ "或者" =>
-            model eligible : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.or =>
+            model eligible := FactStatus.or =>
                 { explanation := "组织或个人任一类别成立即可。" }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
@@ -477,8 +474,7 @@ formalized_article article5
                 use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
                   { explanation := "宪法是这里的规范边界之一。" }
             | CCONJ "和" =>
-                model boundaries : (ObjectId → ObjectId → List ObjectId) :=
-                  complianceDuty.sources =>
+                model boundaries := complianceDuty.sources =>
                     { explanation := "分别保留宪法和法律作为规范边界。" }
             | NOUN "法律" .conj =>
                 model root_field laws := complianceDuty.laws =>

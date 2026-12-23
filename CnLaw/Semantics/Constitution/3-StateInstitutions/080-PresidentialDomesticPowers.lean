@@ -33,7 +33,7 @@ formalized_article article80
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定国家主席职务所属国家。" }
       | NOUN "主席" =>
-          model headOfState : (ClauseKey `office) := election.electPresident =>
+          model headOfState := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。" }
     | VERB model assessDecision :=
       -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令

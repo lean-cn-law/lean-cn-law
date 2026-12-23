@@ -24,7 +24,7 @@ formalized_article article88
   where
   | S leadership source "1"  -- AI 层级原文：句子｜总理领导国务院的工作。
     | NOUN "总理" =>
-        model premier : (ClauseKey `office) := councilResponsibility.head =>
+        model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
     | VERB  -- AI 层级原文：动词短语｜领导国务院的工作
       | VERB "领导" =>
@@ -58,7 +58,7 @@ formalized_article article88
             { explanation := "所列职务协助总理。" }
       | VERB  -- AI 层级原文：动词短语｜总理工作
         | NOUN "总理" =>
-            model recipient : (ClauseKey `office) := leadership.premier =>
+            model recipient := leadership.premier =>
               { explanation := "与国务院组成中的对应职务一致。" }
         | VERB "工作" => model work := leadership.work => { explanation := "协助总理的工作。" }
       , { formalization := fun node =>
@@ -71,7 +71,7 @@ formalized_article article88
   | S standingMeeting source "2"  -- AI 层级原文：句子｜总理、副总理、国务委员、秘书长组成国务院常务会议。
     | NOUN collect members  -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
       | NOUN "总理" =>
-          model premier : (ClauseKey `office) := councilResponsibility.head =>
+          model premier := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "副总理" .conj =>
@@ -101,7 +101,7 @@ formalized_article article88
     | PUNCT "。"
   | S proceedings source "3"  -- AI 层级原文：句子｜总理召集和主持国务院常务会议和国务院全体会议。
     | NOUN "总理" =>
-        model premier : (ClauseKey `office) := councilResponsibility.head =>
+        model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
     | VERB  -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
       | VERB collect actions  -- AI 层级原文：动词短语｜召集和主持

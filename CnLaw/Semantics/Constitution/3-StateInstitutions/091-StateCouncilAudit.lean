@@ -111,7 +111,7 @@ formalized_article article91
                 use_term identity.cabinetTerm as cabinet =>
                   { explanation := "指第八十五条规定的国务院。" }
             | NOUN "总理" =>
-                model premier : (ClauseKey `office) := councilResponsibility.head =>
+                model premier := councilResponsibility.head =>
                   { explanation := "领导主体为国务院总理。" }
           | VERB "领导" =>
               model lead : ObjectId := ⟨"cn.constitution.art91.lead"⟩ =>

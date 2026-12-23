@@ -31,7 +31,7 @@ formalized_article article46
               { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。" }
     | VERB  -- AI 层级原文：动词短语｜有受教育的权利和义务
       | VERB "有" =>
-          model qualifies : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model qualifies := FactStatus.and =>
             { explanation := "同一公民身份是两项规范共同的适用范围。" }
       | NOUN  -- AI 层级原文：名词短语｜受教育的权利和义务
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜受教育的

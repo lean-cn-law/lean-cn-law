@@ -34,7 +34,7 @@ formalized_article article18
                 model foreignRelation : ObjectId := ⟨"cn.constitution.art18.foreignRelation"⟩ =>
                   { explanation := "三类申请对象都须核对涉外身份。" }
             | PART "的" =>
-                model foreignScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+                model foreignScope := FactStatus.and =>
                   { explanation := "外国限定申请主体的整个并列范围。" }
           | NOUN  -- AI 层级原文：名词短语｜企业和其他经济组织或者个人
             | NOUN  -- AI 层级原文：名词短语｜企业和其他经济组织
@@ -42,7 +42,7 @@ formalized_article article18
                   model investorEnterprise : ObjectId := ⟨"cn.constitution.art18.investorEnterprise"⟩ =>
                     { explanation := "许可主体的企业类别；另核涉外身份。" }
               | CCONJ "和" =>
-                  model organizations : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                  model organizations := FactStatus.or =>
                     { explanation := "列举可单独适用的两类组织，不要求兼具两种身份。" }
               | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
                 | ADJ "其他" =>
@@ -55,7 +55,7 @@ formalized_article article18
                     model investorOrganization : ObjectId := ⟨"cn.constitution.art18.investorOrganization"⟩ =>
                       { explanation := "许可主体的其他经济组织类别。" }
             | CCONJ "或者" =>
-                model orPerson : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model orPerson := FactStatus.or =>
                   { explanation := "个人与前述组织择一，不从组织身份的否定推出个人身份。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
@@ -88,7 +88,7 @@ formalized_article article18
             | VERB  -- AI 层级原文：动词短语｜在中国投资
               | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国
                 | ADP "在" =>
-                    model investIn : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+                    model investIn := FactStatus.and =>
                       { explanation := "投资须在中国，此地点条件不移到经济合作。" }
                 | PROPN "中国" =>
                     model investmentLocation : ObjectId := ⟨"cn.constitution.art18.investmentLocation"⟩ =>
@@ -100,7 +100,7 @@ formalized_article article18
             | VERB .conj  -- AI 层级原文：动词短语｜同中国的企业或者其他经济组织进行各种形式的经济合作
               | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同中国的企业或者其他经济组织
                 | ADP "同" =>
-                    model withPartner : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+                    model withPartner := FactStatus.and =>
                       { explanation := "经济合作须有符合本款的中方相对人。" }
                 | NOUN  -- AI 层级原文：名词短语｜中国的企业或者其他经济组织
                   | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中国的
@@ -115,7 +115,7 @@ formalized_article article18
                         model domesticEnterprise : ObjectId := ⟨"cn.constitution.art18.domesticEnterprise"⟩ =>
                           { explanation := "经济合作的一类中国方面相对人。" }
                     | CCONJ "或者" =>
-                        model eitherPartner : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                        model eitherPartner := FactStatus.or =>
                           { explanation := "中方企业与其他经济组织可分别作为相对人。" }
                     | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
                       | ADJ "其他" =>
@@ -226,7 +226,7 @@ formalized_article article18
     | NOUN  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国境内的
         | ADP "在" =>
-            model within : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model within := FactStatus.and =>
               { explanation := "境内范围与任一列明的主体资格须同时具备。" }
         | NOUN  -- AI 层级原文：名词短语｜中国境内
           | PROPN "中国" =>
@@ -247,7 +247,7 @@ formalized_article article18
               model foreignEnterprise : ObjectId := ⟨"cn.constitution.art18.foreignEnterprise"⟩ =>
                 { explanation := "属于境内适用时的第一类组织。" }
         | CCONJ "和" =>
-            model foreignEntities : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+            model foreignEntities := FactStatus.or =>
               { explanation := "外国企业和其他外国经济组织分别归类。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜其他外国经济组织
           | ADJ "其他" =>
@@ -263,7 +263,7 @@ formalized_article article18
               model otherForeignEconomicOrg : ObjectId := ⟨"cn.constitution.art18.otherForeignEconomicOrg"⟩ =>
                 { explanation := "其他外国经济组织是第二类。" }
         | CCONJ "以及" =>
-            model includingVentures : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+            model includingVentures := FactStatus.or =>
               { explanation := "合资经营企业是第三类，不以同时属于前两类为条件。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜中外合资经营的企业
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中外合资经营的
@@ -277,7 +277,7 @@ formalized_article article18
                 model jointOperation : ObjectId := ⟨"cn.constitution.art18.jointOperation"⟩ =>
                   { explanation := "共同经营方面，区别于只持有财产。" }
             | PART "的" =>
-                model jointlyOperated : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+                model jointlyOperated := FactStatus.and =>
                   { explanation := "合资与经营共同限定企业，不能仅凭出资认定。" }
           | NOUN "企业" =>
               model jointVenture : ObjectId := ⟨"cn.constitution.art18.jointVenture"⟩ =>
@@ -357,11 +357,10 @@ formalized_article article18
     | NOUN  -- AI 层级原文：名词短语｜它们的合法的权利和利益
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它们的
         | PRON "它们" =>
-            model root_field entityScope :
-              (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) := entitiesComply.scope =>
+            model root_field entityScope := entitiesComply.scope =>
                 { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。" }
         | PART "的" =>
-            model holderScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model holderScope := FactStatus.and =>
               { explanation := "归属于前句主体的权益才在本句范围内。" }
       | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
         | ADJ "合法" =>
@@ -382,7 +381,7 @@ formalized_article article18
               { explanation := "与权利分开取合法性证据。" }
     | VERB  -- AI 层级原文：动词短语｜受中华人民共和国法律的保护
       | AUX "受" =>
-          model protectedWhen : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model protectedWhen := FactStatus.and =>
             { explanation := "主体属于适用范围且相应权益合法才落入本句保护。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律的保护
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国法律的

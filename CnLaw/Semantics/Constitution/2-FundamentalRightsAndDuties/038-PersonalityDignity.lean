@@ -28,9 +28,7 @@ formalized_article article38
               { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model citizenship :
-                  (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.recognition =>
+                model citizenship := defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
         | PART "的", { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
       | NOUN export_term personalityDignityTerm  -- AI 层级原文：名词短语｜人格尊严
@@ -91,9 +89,7 @@ formalized_article article38
           , { explanation := "引出行为对象。", value := .term prohibitedDignityActs.targetCitizenship }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
-              model targetCitizenship :
-                (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                defineCitizenship.recognition =>
+              model targetCitizenship := defineCitizenship.recognition =>
                 { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。" }
       | VERB "进行" =>
           model directedConduct : (FactStatus → FactStatus → FactStatus) :=

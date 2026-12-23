@@ -43,9 +43,7 @@ formalized_article article13
                 model lawfulAsset : ObjectId := ⟨"cn.constitution.art13.historicalLawfulAsset"⟩ =>
                   { explanation := "收入、储蓄、房屋和其他财产均须核对合法性。" }
             | PART "的" =>
-                model qualifiedAsset :
-                  ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  protectListedOwnership.citizenHolder =>
+                model qualifiedAsset := protectListedOwnership.citizenHolder =>
                     { explanation := "将合法性应用于受保护的财产，各类别均适用。" }
           | NOUN  -- AI 层级原文：名词短语｜收入、储蓄、房屋和其他合法财产
             | NOUN "收入" =>
@@ -144,7 +142,7 @@ formalized_article article13
                 { explanation := "本款保障的是公民的合法私有财产；具体财产和权利人须查证。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不" =>
-          model negate : (Bool → Bool) := Bool.not =>
+          model negate := Bool.not =>
             { explanation := "否定受侵犯的可容许性，不证明现实中没有侵犯。" }
       | VERB  -- AI 层级原文：动词短语｜受侵犯
         | AUX "受" =>
@@ -367,14 +365,13 @@ formalized_article article13
               model taking : ObjectId := ⟨"cn.constitution.art13.expropriation"⟩ =>
                 { explanation := "私有财产征收；不从土地征收的个案事实推断。" }
           | CCONJ "或者" =>
-              model alternatives : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+              model alternatives := FactStatus.or =>
                 { explanation := "征收、征用各自成立即可，不要求同时具备。" }
           | VERB "征用" .conj =>
               model requisition : ObjectId := ⟨"cn.constitution.art13.requisition"⟩ =>
                 { explanation := "私有财产征用；与征收分别核证。" }
         | ADV "并" =>
-            model compensationFollows :
-              (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model compensationFollows := FactStatus.and =>
               { explanation := "补偿职责跟随有权且实际实行的同一种措施；权力本身不使补偿职责成立。" }
         | VERB  -- AI 层级原文：动词短语｜给予补偿
           | VERB "给予" =>

@@ -29,7 +29,7 @@ formalized_article article84
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
               { explanation := "限定中华人民共和国。" }
           | NOUN "主席" =>
-              model vacantOffice : (ClauseKey `office) := election.electPresident =>
+              model vacantOffice := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
@@ -41,7 +41,7 @@ formalized_article article84
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由副主席
         | ADP "由", { explanation := "引出本句承担者。", value := .term succession.successor }
         | NOUN "副主席" =>
-            model successor : (ClauseKey `office) := election.electVicePresident =>
+            model successor := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。" }
       | VERB "继任" =>
           model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
@@ -49,7 +49,7 @@ formalized_article article84
       | NOUN  -- AI 层级原文：名词短语｜主席的职位
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN "主席" =>
-              model target : (ClauseKey `office) := election.electPresident =>
+              model target := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
           | PART "的", { explanation := "继任对象是主席职位。", value := .term succession.target }
         | NOUN "职位" =>
@@ -72,7 +72,7 @@ formalized_article article84
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
               { explanation := "限定中华人民共和国。" }
           | NOUN "副主席" =>
-              model vacantOffice : (ClauseKey `office) := election.electVicePresident =>
+              model vacantOffice := election.electVicePresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
@@ -107,11 +107,11 @@ formalized_article article84
               { explanation := "限定中华人民共和国。" }
           | NOUN collect vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
             | NOUN "主席" =>
-                model vacantOfficesPresident : (ClauseKey `office) := election.electPresident =>
+                model vacantOfficesPresident := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
             | PUNCT "、", { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
             | NOUN "副主席" .conj =>
-                model vacantOfficesVice : (ClauseKey `office) := election.electVicePresident =>
+                model vacantOfficesVice := election.electVicePresident =>
                   { explanation := "沿用第七十九条的国家职务。" }
         | VERB  -- AI 层级原文：动词短语｜都缺位的
           | ADV "都", { explanation := "两职均须缺位。", value := .term jointVacancy.vacantOffices }
@@ -152,7 +152,7 @@ formalized_article article84
             { explanation := "暂时代理主席职位，并不继任。" }
       | NOUN  -- AI 层级原文：名词短语｜主席职位
         | NOUN "主席" =>
-            model actingOffice : (ClauseKey `office) := election.electPresident =>
+            model actingOffice := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
         | NOUN "职位" => model position := succession.position => { explanation := "代理主席职位。" }
       , { formalization := fun node =>

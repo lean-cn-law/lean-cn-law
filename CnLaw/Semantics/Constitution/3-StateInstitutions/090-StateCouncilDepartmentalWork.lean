@@ -32,7 +32,7 @@ formalized_article article90
               use_term departmentResponsibility.ministryTerm as ministry =>
                 { explanation := "国务院各部。" }
           | NOUN "部长" =>
-              model minister : (ClauseKey `office) := departmentResponsibility.ministerOffice =>
+              model minister := departmentResponsibility.ministerOffice =>
                 { explanation := "负责本部工作的首长。" }
         | PUNCT "、", { explanation := "按部门类别配对各自负责人。", value := .term departments.heads }
         | NOUN .conj  -- AI 层级原文：名词短语｜各委员会主任
@@ -40,7 +40,7 @@ formalized_article article90
               use_term departmentResponsibility.commissionTerm as commission =>
                 { explanation := "国务院各委员会。" }
           | NOUN "主任" =>
-              model director : (ClauseKey `office) := departmentResponsibility.directorOffice =>
+              model director := departmentResponsibility.directorOffice =>
                 { explanation := "负责本委员会工作的首长。" }
     | VERB
       -- AI 层级原文：动词短语｜负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题

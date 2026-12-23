@@ -27,9 +27,7 @@ formalized_article article39
               { explanation := "沿用第三十三条所指的国籍国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model citizenship :
-                  (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.recognition =>
+                model citizenship := defineCitizenship.recognition =>
                   { explanation := "公民身份沿用第三十三条，不等同于房屋所有权。" }
         | PART "的",
           { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term dwellingInviolable.citizenship }
@@ -38,7 +36,7 @@ formalized_article article39
             { explanation := "公民生活居住的住宅；是否属于同一公民的住宅须另以事实核实。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不" =>
-          model negation : (FactStatus → FactStatus) := FactStatus.not =>
+          model negation := FactStatus.not =>
             { explanation := "否定住宅遭受侵犯；缺少侵犯证据不等于已证明未受侵犯。" }
       | AUX "受" =>
           model affects : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
@@ -88,7 +86,7 @@ formalized_article article39
               model search : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩ =>
                 { explanation := "对象为住宅；不能拿第三十七条的身体搜查事实替代。" }
         | CCONJ "或者" =>
-            model either : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+            model either := FactStatus.or =>
               { explanation := "任一分支达到自己的前提即适用，两项可同时发生。" }
         | VERB .conj  -- AI 层级原文：动词短语｜非法侵入
           | ADV "非法" .advmod =>
@@ -101,9 +99,7 @@ formalized_article article39
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field targetCitizen :
-                  (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.recognition =>
+                model root_field targetCitizen := defineCitizenship.recognition =>
                   { explanation := "所核身份是住宅关联的公民，不是实施搜查或侵入的人。" }
           | PART "的",
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }

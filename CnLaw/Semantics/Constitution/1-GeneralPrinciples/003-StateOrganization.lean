@@ -95,14 +95,11 @@ formalized_article article3
                   powerOrgans.levelQuantifier =>
                     { explanation := "复用第二条的逐级量化；不列举具体层级。" }
             | NOUN "级" =>
-                model representativeLevelScope :
-                  (ObjectId × CnLaw.LegalModel.ScopeQuantifier) := powerOrgans.localLevels =>
+                model representativeLevelScope := powerOrgans.localLevels =>
                   { explanation := "「级」承接本短语的层级范围，不另设层级名单。" }
           , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。"
               formalization := fun node => use_term powerOrgans.localLevelsTerm =>
-                model representativeLocalLevels :
-                  (ObjectId × CnLaw.LegalModel.ScopeQuantifier) :=
-                  representativeOrigin.representativeLevelScope => node }
+                model representativeLocalLevels := representativeOrigin.representativeLevelScope => node }
         | NOUN "人民代表大会" =>
             model representativeLocalCongress := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。" }

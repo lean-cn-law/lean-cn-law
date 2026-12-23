@@ -41,7 +41,7 @@ formalized_article article17
               historical.elim .established (fun (accept, target, plan, issuer) =>
                 planEvidence accept target plan issuer))))
       | ADP "在" =>
-          model withinScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model withinScope := FactStatus.and =>
             { explanation := "在该前提下的权利限于本款活动。" }
       | NOUN  -- AI 层级原文：名词短语｜接受国家计划指导和遵守有关法律的前提
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜接受国家计划指导和遵守有关法律的
@@ -160,8 +160,7 @@ formalized_article article17
       | ADP .adjunction through .amended1988 model before := (managementBasis oldStatute oldLaw)
         -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
-            model managementBasis : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              democraticManagement.accordingTo =>
+            model managementBasis := democraticManagement.accordingTo =>
                 { explanation := "旧版直接限定实行民主管理。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
@@ -239,8 +238,7 @@ formalized_article article17
       | ADP .adjunction retained_from .amended1993 model after := (actionBasis newStatute newLaw)
         -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
-            model actionBasis : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              democraticManagement.accordingTo =>
+            model actionBasis := democraticManagement.accordingTo =>
                 { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>

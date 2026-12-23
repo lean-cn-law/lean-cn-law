@@ -35,9 +35,7 @@ formalized_article article37
               { explanation := "公民所属国家复用第三十三条。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizenForFreedom :
-                  (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                  defineCitizenship.recognition =>
+                model root_field citizenForFreedom := defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
         | PART "的",
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
@@ -81,9 +79,7 @@ formalized_article article37
             { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizenForArrest :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              defineCitizenship.recognition =>
+            model root_field citizenForArrest := defineCitizenship.recognition =>
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
@@ -240,9 +236,7 @@ formalized_article article37
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model root_field citizenForDeprivation :
-                      (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                      defineCitizenship.recognition =>
+                    model root_field citizenForDeprivation := defineCitizenship.recognition =>
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
@@ -317,9 +311,7 @@ formalized_article article37
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
-                  model root_field citizenForSearch :
-                    (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                    defineCitizenship.recognition =>
+                  model root_field citizenForSearch := defineCitizenship.recognition =>
                     { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }

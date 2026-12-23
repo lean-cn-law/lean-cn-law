@@ -83,7 +83,7 @@ formalized_article article15
         { explanation := "国家为两项途径与保证目的的共同主体。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
       | ADP "通过" =>
-          model through : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model through := FactStatus.and =>
             { explanation := "相关途径须有各自的事实依据，不以目标已经达到作为途径成立的证据。" }
       | NOUN  -- AI 层级原文：名词短语｜经济计划的综合平衡和市场调节的辅助作用
         | NOUN  -- AI 层级原文：名词短语｜经济计划的综合平衡
@@ -299,7 +299,7 @@ formalized_article article15
                   model organization : ObjectId := ⟨"cn.constitution.art15.organization"⟩ =>
                       { explanation := "与个人择一的行为主体。" }
             | CCONJ "或者" =>
-                model eitherClass : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model eitherClass := FactStatus.or =>
                   { explanation := "组织和个人有一类成立即可。另一类未核且本类为否时仍缺证。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>

@@ -48,7 +48,7 @@ formalized_article article45
                 model illness : ObjectId := ⟨"cn.constitution.art45.illness"⟩ =>
                   { explanation := "疾病是一项独立情形，不要求同时年老。" }
             | CCONJ "或者" =>
-                model either : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model either := FactStatus.or =>
                   { explanation := "三项择一，不要求共同成立。" }
             | VERB .conj  -- AI 层级原文：动词短语｜丧失劳动能力
               | VERB "丧失" =>

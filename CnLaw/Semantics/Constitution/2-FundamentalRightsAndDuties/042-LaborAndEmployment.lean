@@ -32,7 +32,7 @@ formalized_article article42
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     | VERB  -- AI 层级原文：动词短语｜有劳动的权利和义务
       | VERB "有" =>
-          model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model links := FactStatus.and =>
             { explanation := "同一劳动概念分别承载权利和义务。" }
       | NOUN collect laborScope  -- AI 层级原文：名词短语｜劳动的权利和义务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动的
@@ -183,7 +183,7 @@ formalized_article article42
   | S capableLabor source 42 "3"  -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
     | NOUN "劳动" => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
     | VERB "是" =>
-        model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+        model links := FactStatus.and =>
           { explanation := "把劳动归为适格公民的职责。" }
     | NOUN  -- AI 层级原文：名词短语｜一切有劳动能力的公民的光荣职责
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜一切有劳动能力的公民的
@@ -251,7 +251,7 @@ formalized_article article42
                   { explanation := "企业同类不代表性质相同。" }
             , { formalization := fun node => use_term operateAutonomously.stateOwnedTerm => node }
           | CCONJ "和" =>
-              model eitherEmployer : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+              model eitherEmployer := FactStatus.or =>
                 { explanation := "两类均列入，个别劳动者所属组织符合其中一类即可。" }
           | NOUN .conj  -- AI 层级原文：名词短语｜城乡集体经济组织
             | NOUN "城乡" =>

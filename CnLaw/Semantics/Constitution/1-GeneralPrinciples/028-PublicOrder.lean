@@ -93,7 +93,7 @@ formalized_article article28
                 model treason : ObjectId := ⟨"cn.constitution.art28.treason"⟩ =>
                     { explanation := "列举类型，不能用指控代替经认定的犯罪事实。" }
             | CCONJ "和" =>
-                model eitherSecurity : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model eitherSecurity := FactStatus.or =>
                   { explanation := "命中叛国或该版的其他活动之一。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他反革命的
               | ADJ "其他" =>
@@ -171,7 +171,7 @@ formalized_article article28
                     model economicDomain := publicOwnershipFoundation.economicDomain =>
                       { explanation := "在依法认定外，还须核对是否指向该类经济。" }
             | CCONJ "和" =>
-                model eitherCrime : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                model eitherCrime := FactStatus.or =>
                   { explanation := "各活动分别取证，命中一类即可。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他犯罪
               | ADJ "其他" =>
@@ -181,7 +181,7 @@ formalized_article article28
                   model separateCrime : ObjectId := ⟨"cn.constitution.art28.separateCrime"⟩ =>
                       { explanation := "其他犯罪类别，不把此标签当作个案有罪。" }
             | PART "的" =>
-                model criminalScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+                model criminalScope := FactStatus.and =>
                   { explanation := "本读法要求该组活动另有犯罪证据。" }
           | NOUN "活动" =>
               model sanctionActivity : ObjectId := ⟨"cn.constitution.art28.sanctionClassifiedActivity"⟩ =>

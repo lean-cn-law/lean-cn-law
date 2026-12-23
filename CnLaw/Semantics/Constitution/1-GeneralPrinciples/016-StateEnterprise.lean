@@ -31,7 +31,7 @@ formalized_article article16
           model stateOwned : ObjectId := ⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ =>
               { explanation := "「国有」在「国有企业」中限定企业性质，可读作「国家所有」。本条规定适用范围，具体企业的所有关系另需证据。" }
       | NOUN "企业" =>
-          model ownedEnterprise : ObjectId := operateAutonomously.runEnterprise =>
+          model ownedEnterprise := operateAutonomously.runEnterprise =>
             { explanation := "新版的主体仍是企业，不能以国有资产代替。" }
     | ADP .adjunction through .amended1988 model conditions :=
       -- AI 层级原文：介词短语·修饰｜在服从国家的统一领导和全面完成国家计划的前提下，

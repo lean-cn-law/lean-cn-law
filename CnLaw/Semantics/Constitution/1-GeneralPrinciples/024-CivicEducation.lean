@@ -361,8 +361,7 @@ formalized_article article24
                     model historical : ObjectId := ⟨"cn.constitution.art24.historical"⟩ =>
                         { explanation := "本组教育内容之一，不是个人行为禁令。" }
             | PART "的" =>
-                model doctrineScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  civicAdvocacy.subjectScope =>
+                model doctrineScope := civicAdvocacy.subjectScope =>
                   { explanation := "限定第二组教育的内容。" }
           | NOUN "教育" =>
               model materialistProgram : ObjectId := ⟨"cn.constitution.art24.materialistProgram"⟩ =>
@@ -380,8 +379,7 @@ formalized_article article24
                   model capitalist : ObjectId := ⟨"cn.constitution.art24.capitalistThoughtAspect"⟩ =>
                     { explanation := "限定思想，不直接判定某人的行为。" }
               | PART "的" =>
-                  model capitalism : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  civicAdvocacy.subjectScope =>
+                  model capitalism := civicAdvocacy.subjectScope =>
                     { explanation := "限定资本主义的思想。" }
             | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜封建主义的
@@ -389,8 +387,7 @@ formalized_article article24
                   model feudal : ObjectId := ⟨"cn.constitution.art24.feudalThoughtAspect"⟩ =>
                     { explanation := "另一个政策反对类别，不直接处罚个人。" }
               | PART "的" =>
-                  model feudalScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  civicAdvocacy.subjectScope =>
+                  model feudalScope := civicAdvocacy.subjectScope =>
                     { explanation := "限定封建主义的思想。" }
             | CCONJ "和" =>
                 model alternatives :
@@ -402,8 +399,7 @@ formalized_article article24
                   model remainingThought : ObjectId := ⟨"cn.constitution.art24.otherThoughtAspect"⟩ =>
                     { explanation := "开放的其他类别，仍受腐朽一词限定。" }
               | PART "的" =>
-                  model otherScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  civicAdvocacy.subjectScope =>
+                  model otherScope := civicAdvocacy.subjectScope =>
                     { explanation := "限定其他思想。" }
           | ADJ "腐朽" =>
               model corrupt : ObjectId := ⟨"cn.constitution.art24.corruptCharacter"⟩ =>

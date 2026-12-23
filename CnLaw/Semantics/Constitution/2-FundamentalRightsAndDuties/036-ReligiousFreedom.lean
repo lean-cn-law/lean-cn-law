@@ -55,9 +55,7 @@ formalized_article article36
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
-            model root_field entitlement :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List ObjectId) FactStatus) :=
-              religiousFreedom.beliefRule =>
+            model root_field entitlement := religiousFreedom.beliefRule =>
             model root_field freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun subject inScope evidence =>

@@ -441,8 +441,7 @@ formalized_article article8
             model root_field urban : ObjectId := ⟨"cn.constitution.art8.urbanArea"⟩ =>
               { explanation := "限定本款分类的城镇语境；不把乡村的旧称或单位类型套入。" }
         | ADP "中" =>
-            model withinTown : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              ruralCooperatives.withinArea =>
+            model withinTown := ruralCooperatives.withinArea =>
                 { explanation := "限定城镇范围。" }
         | PART "的" =>
             model areaRequirement : ((ObjectId → FactStatus) → PropertyAttribution ObjectId ObjectId → FactStatus) :=
@@ -493,8 +492,7 @@ formalized_article article8
               model urbanWays := ruralCooperatives.ways =>
                 { explanation := "各种形式是同一分类下的方式，不限制为前款列出的四种。" }
           | PART "的" =>
-              model urbanFormQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                ruralCooperatives.formQualifier =>
+              model urbanFormQualifier := ruralCooperatives.formQualifier =>
                   { explanation := "各形式限定合作经济。" }
         | NOUN "合作" =>
             model urbanCooperation := ruralCooperatives.cooperationCharacter =>
@@ -508,8 +506,7 @@ formalized_article article8
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "在本款条件范围内对各种合作形式逐一分类；「等」并不封闭行业。" }
       | AUX "是" =>
-          model urbanClassification : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-            ruralCooperatives.classifiedAs =>
+          model urbanClassification := ruralCooperatives.classifiedAs =>
               { explanation := "各项合作经济共同归属本句的类别。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
         | NOUN "社会主义" =>

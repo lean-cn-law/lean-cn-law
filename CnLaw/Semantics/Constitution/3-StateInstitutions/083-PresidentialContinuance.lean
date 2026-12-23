@@ -28,11 +28,11 @@ formalized_article article83
           { explanation := "限定中华人民共和国。" }
       | NOUN collect incumbents  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
-            model incumbentsPresident : (ClauseKey `office) := election.electPresident =>
+            model incumbentsPresident := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
         | PUNCT "、", { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
         | NOUN "副主席" .conj =>
-            model incumbentsVice : (ClauseKey `office) := election.electVicePresident =>
+            model incumbentsVice := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。" }
     | VERB  -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
       | VERB "行使" =>
@@ -58,11 +58,11 @@ formalized_article article83
               | PART "的", { explanation := "限定就职的继任者。", value := .term continuance.elected }
             | NOUN collect successors  -- AI 层级原文：名词短语｜主席、副主席
               | NOUN "主席" =>
-                  model successorsPresident : (ClauseKey `office) := election.electPresident =>
+                  model successorsPresident := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。" }
               | PUNCT "、", { explanation := "主席、副主席并列。", value := .term continuance.successors }
               | NOUN "副主席" .conj =>
-                  model successorsVice : (ClauseKey `office) := election.electVicePresident =>
+                  model successorsVice := election.electVicePresident =>
                     { explanation := "沿用第七十九条的国家职务。" }
           | VERB "就职" =>
               model inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>

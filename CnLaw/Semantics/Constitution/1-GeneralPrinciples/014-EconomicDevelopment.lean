@@ -393,7 +393,7 @@ formalized_article article14
                 model productionBasis : ObjectId := ⟨"cn.constitution.art14.productionBasis"⟩ =>
                   { explanation := "本分支共同的生产发展基础，不前移到另两项政策。" }
           | ADP "上" =>
-              model onProductionBasis : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+              model onProductionBasis := FactStatus.and =>
                 { explanation := "生产发展是物质与文化生活两项改善的共同基础，不是安排积累消费或兼顾利益的前提。" }
         | PUNCT "，"
         | ADV "逐步" =>

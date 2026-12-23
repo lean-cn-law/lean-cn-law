@@ -96,7 +96,7 @@ formalized_article article40
                 , { formalization := fun node =>
                       export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm => node }
               | CCONJ "或者" =>
-                  model eitherNeed : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+                  model eitherNeed := FactStatus.or =>
                     { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
               | VERB .conj  -- AI 层级原文：动词短语｜追查刑事犯罪
                 | VERB "追查" =>
@@ -119,7 +119,7 @@ formalized_article article40
               model police := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
           | CCONJ "或者" =>
-              model eitherOrgan : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+              model eitherOrgan := FactStatus.or =>
                 { explanation := "同一次检查由公安机关或检察机关实施。" }
           | PROPN "检察机关" =>
               model procuratorate := arrestProtection.procuratorateOrganization =>
@@ -181,7 +181,7 @@ formalized_article article40
               model reasons : ObjectId := ⟨"cn.constitution.art40.otherReasons"⟩ =>
                 { explanation := "一般理由不能扩大本句列出的例外。" }
       | VERB "侵犯" =>
-          model disjunction : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+          model disjunction := FactStatus.or =>
             { explanation := "侵犯任一项权利即满足本句行为范围。" }
       | NOUN  -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的

@@ -235,7 +235,7 @@ formalized_article article6
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
         | ADP "在" =>
-            model during : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+            model during := FactStatus.and =>
               { explanation := "效力与阶段事实共同限制两个坚持。" }
         | NOUN export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
           | NOUN "社会主义" =>
@@ -336,7 +336,7 @@ formalized_article article6
               | S .conj  -- AI 层级原文：从句｜多种分配方式并存
                 | NOUN  -- AI 层级原文：名词短语｜多种分配方式
                   | DET "多种" =>
-                      model diverseMethods : (List ObjectId → Bool) := primaryStageSystems.diverseOwnership =>
+                      model diverseMethods := primaryStageSystems.diverseOwnership =>
                         { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
                   | NOUN "分配" =>
                       model distributionDomain : ObjectId := ⟨"cn.constitution.art6.distributionDomain"⟩ =>
@@ -359,8 +359,7 @@ formalized_article article6
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
         , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
             formalization := fun node =>
-              model root_field inStage :
-                (FactStatus → FactStatus → FactStatus) := primaryStageSystems.during =>
+              model root_field inStage := primaryStageSystems.during =>
               model stagePolicies :
                 (FactStatus → (ObjectId → FactStatus) →
                   Option (List (ObjectRelation Bool (ObjectId ⊕ ObjectId)

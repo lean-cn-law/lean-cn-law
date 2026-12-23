@@ -183,7 +183,7 @@ formalized_article article41
             model factsItem : ObjectId := ⟨"cn.constitution.art41.factsItem"⟩ =>
               { explanation := "捏造或歪曲的对象，须与本次诬告陷害相连。" }
       | VERB "进行" =>
-          model performsAbuse : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model performsAbuse := FactStatus.and =>
             { explanation := "同一行为中以捏造或歪曲的事实进行诬告陷害。" }
       | VERB "诬告陷害" =>
           model maliciousAccusation := prohibitedDignityActs.falseAccusation =>

@@ -33,14 +33,14 @@ formalized_article article7
           model stateRun : ObjectId := ⟨"cn.constitution.art7.stateRunEconomy"⟩ =>
             { explanation := "旧版「国营」修饰经济，可按「国家经营」理解。「国」在此是经营主体的简称，不等于国家类别的定义，不据此确认具体经营者或资产归属。" }
       | NOUN "经济" =>
-          model stateRunEconomyHead : ObjectId := publicOwnershipFoundation.economicDomain =>
+          model stateRunEconomyHead := publicOwnershipFoundation.economicDomain =>
             { explanation := "中心词指经济领域，经营或所有的限定仍以本版原文为准。" }
     | NOUN retained_from .amended1993 export_term stateOwnedEconomyTerm  -- AI 层级原文：名词短语｜国有经济
       | ADJ "国有" .amod =>
           model stateOwned : ObjectId := ⟨"cn.constitution.art7.stateOwnedEconomy"⟩ =>
             { explanation := "「国有」修饰经济，结合本句「即社会主义全民所有制经济」可读作「国家所有」。这里的「国」指向所有关系的主体，不确定具体资产权属或实际经营者。" }
       | NOUN "经济" =>
-          model stateOwnedEconomyHead : ObjectId := publicOwnershipFoundation.economicDomain =>
+          model stateOwnedEconomyHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "沿用经济领域的范围，国有是本版所有制表述。" }
     | VERB  -- AI 层级原文：动词短语｜是社会主义全民所有制经济
       | VERB through .amended1988 collect copula  -- AI 层级原文：动词短语｜是

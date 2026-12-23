@@ -145,16 +145,14 @@ formalized_article article9
                       ⟨collectiveOwnerMode, (resourceOwnership.exceptionRelation, resourceOwnership.collectiveHolder)⟩ =>
                       node }
           | PART "的" =>
-              model byLaw : (FactStatus → FactStatus → FactStatus) :=
-                FactStatus.and =>
+              model byLaw := FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
         | NOUN collect exceptionResources  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
           | NOUN "森林" =>
               model root_field exceptionForest := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
           | CCONJ "和" =>
-              model exceptionKinds : (FactStatus → FactStatus → FactStatus) :=
-                FactStatus.or =>
+              model exceptionKinds := FactStatus.or =>
                   { explanation := "就一项资源核查，五类中任一类均可进入例外审查。" }
           | NOUN "山岭" .conj =>
               model root_field exceptionMountain := resourceOwnership.mountain =>
@@ -263,16 +261,14 @@ formalized_article article9
                 model root_field precious : ObjectId := ⟨"cn.constitution.art9.preciousSpeciesQualifier"⟩ =>
                   { explanation := "共同限定动物和植物；类别证据不代替珍贵性证据。" }
             | PART "的" =>
-                model qualifiedSpecies : (FactStatus → FactStatus → FactStatus) :=
-                  FactStatus.and =>
+                model qualifiedSpecies := FactStatus.and =>
                     { explanation := "珍贵性须就所查对象证明。" }
           | NOUN  -- AI 层级原文：名词短语｜动物和植物
             | NOUN "动物" =>
                 model root_field animal : ObjectId := ⟨"cn.constitution.art9.animal"⟩ =>
                   { explanation := "所列保护对象类别之一；还须核对珍贵性。" }
             | CCONJ "和" =>
-                model speciesKinds : (FactStatus → FactStatus → FactStatus) :=
-                  FactStatus.or =>
+                model speciesKinds := FactStatus.or =>
                     { explanation := "两类均受保护，不要求同一对象兼属两类。" }
             | NOUN "植物" .conj =>
                 model root_field plant : ObjectId := ⟨"cn.constitution.art9.plant"⟩ =>
@@ -309,8 +305,7 @@ formalized_article article9
                   model root_field organization : ObjectId := ⟨"cn.constitution.art9.organizations"⟩ =>
                     { explanation := "组织分支；不把前条某一限缩解释自动搬来。" }
             | CCONJ "或者" =>
-                model eitherActor : (FactStatus → FactStatus → FactStatus) :=
-                  FactStatus.or =>
+                model eitherActor := FactStatus.or =>
                     { explanation := "组织与个人任一分支均可满足主体条件。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
@@ -338,8 +333,7 @@ formalized_article article9
                 model root_field encroach : ObjectId := ⟨"cn.constitution.art9.encroachResources"⟩ =>
                   { explanation := "侵占是一个独立分支；不从该词推出个案定性。" }
             | CCONJ "或者" =>
-                model eitherAction : (FactStatus → FactStatus → FactStatus) :=
-                  FactStatus.or =>
+                model eitherAction := FactStatus.or =>
                     { explanation := "侵占或破坏任一行为均落入禁止范围。" }
             | VERB "破坏" .conj =>
                 model root_field damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
