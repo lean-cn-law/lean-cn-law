@@ -4217,6 +4217,26 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
     return nested.flatten
   | _ => return #[]
 
+/-- Apply a fixed phrase's named function to its immediate lexical arguments.
+No descent into modifiers or other phrases. Lean checks the ordered argument
+types, including projections that distinguish identically spelled words. -/
+private def fixedApplication (mapping : Name) (op : TSyntax `term)
+    (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
+  unless op.raw.isIdent && !mapping.isAnonymous && children.size >= 2 do
+    Macro.throwErrorAt op "expected a function on direct named operands"
+  let mut args := #[]
+  let mut seen : NameSet := {}
+  for line in children do
+    let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $rhs:term) := line |
+      Macro.throwErrorAt line "expected a direct lexical operand"
+    let some id := conditionWordName? rhs |
+      Macro.throwErrorAt line "expected a single named operand"
+    if seen.contains id.getId then
+      Macro.throwErrorAt line "ambiguous phrase operand"
+    seen := seen.insert id.getId
+    args := args.push (mkIdentFrom id (mapping ++ id.getId))
+  `($op $args*)
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
@@ -4449,8 +4469,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
       | `(articlePhraseExport| model $id:ident := $value:term) =>
-        unless named.any (·.getId == id.getId) do Macro.throwErrorAt id "expected a condition operation"
-        child ← `(model root_field $id:ident : ConditionGrouping := $value:term => $child:term)
+        if named.any (·.getId == id.getId) then
+          child ← `(model root_field $id:ident : ConditionGrouping := $value:term => $child:term)
+        else
+          unless exports.size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
+          let application ← fixedApplication mapping value children
+          child ← `(model root_field $id:ident : (type_of% $application) := $application => $child:term)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     if let some key := scopeKey then
       child ← `(ClauseTree.withConditionInput $child $(quote key))
@@ -5440,6 +5464,12 @@ Reads from downstream queries must not promote private computations
 (particularly those that depend on the completed syntax tree). -/
 private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) :
     StateT NameSet MacroM Syntax := do
+  if let `(articlePhraseExport| model $id:ident := $op:term) :=
+      (⟨stx⟩ : TSyntax `articlePhraseExport) then
+    if op.raw.isIdent && (namedOperation? ⟨stx⟩).isNone && reads.contains (mapping ++ id.getId) &&
+        !reads.contains ((mapping.str "model").str "expected" ++ id.getId) then
+      modify fun names => names.insert id.getId
+    return stx
   let `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $chain:term) :=
     (⟨stx⟩ : TSyntax ``Lean.Parser.Term.structInstField) | return stx
   unless key.getId == `formalization do return stx

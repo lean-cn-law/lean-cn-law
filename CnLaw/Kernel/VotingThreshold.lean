@@ -44,6 +44,10 @@ structure RatioThreshold where
   kind : ThresholdKind
   deriving DecidableEq, Repr
 
+/-- Preserve the ratio as a single operand when applying its boundary. -/
+def RatioThreshold.ofRatio (ratio : Nat × Nat) (kind : ThresholdKind) : RatioThreshold :=
+  ⟨ratio.1, ratio.2, kind⟩
+
 /-- A ratio threshold is well-formed when `den > 0` and `num ≤ den`
 (and if `.strictlyMore`, `num < den` so that achieving `count ≤ base` is possible). -/
 def RatioThreshold.valid (t : RatioThreshold) : Bool :=

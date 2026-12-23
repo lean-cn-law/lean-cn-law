@@ -392,6 +392,32 @@ example : orderedPair.model.Shape := ⟨(3, 5)⟩
 example : orderedPair.model.expected.operands = (3, 5) := rfl
 #guard orderedPair.checkPair () && !orderedPair.relation 5 3
 
+-- A typed operation takes its immediate operands in tree order.
+formalized_article differenceRule retained_from .enacted2020 where
+  | S difference source 55 "1"
+    | NOUN model remainder := Nat.sub
+      | NUM "X" => model total : Nat := 7 => { explanation := "Whole." }
+      | NUM "Y" => model removed : Nat := 2 => { explanation := "Part." }
+
+example : difference.model.expected.remainder = 5 := rfl
+
+/-- error: expected a direct lexical operand -/
+#guard_msgs in
+formalized_article nestedDifferenceRule retained_from .enacted2020 where
+  | S nestedDifference source 56 "1"
+    | NOUN model remainder := Nat.sub
+      | NUM "X" => model total : Nat := 7 => { explanation := "Whole." }
+      | NOUN
+        | NUM "Y" => model removed : Nat := 2 => { explanation := "Part." }
+
+/-- error: ambiguous phrase operand -/
+#guard_msgs in
+formalized_article duplicateDifferenceRule retained_from .enacted2020 where
+  | S duplicateDifference source 57 "1"
+    | NOUN model remainder := Nat.sub
+      | NUM "X" => model total : Nat := 7 => { explanation := "Whole." }
+      | NUM "Y" => model total : Nat := 2 => { explanation := "Part." }
+
 -- Same words and operator, but one endpoint has disappeared.
 /-- error: the sentence needs a unique result or explicit root fields -/
 #guard_msgs in

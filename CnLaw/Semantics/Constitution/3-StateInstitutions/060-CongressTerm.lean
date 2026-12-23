@@ -144,7 +144,7 @@ formalized_article article60
                     { explanation := "这里限常委会组成人员。" }
             | PART "的", { explanation := "全体成员为计算基数。", value := .term exceptional.members }
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜三分之二以上的
-            | NOUN  -- AI 层级原文：名词短语｜三分之二以上
+            | NOUN model approval := RatioThreshold.ofRatio  -- AI 层级原文：名词短语｜三分之二以上
               | NUM "三分之二" => model ratio : (Nat × Nat) := (2, 3) => { explanation := "按整数交叉相乘核对比例。" }
               | ADV "以上" => model inclusive : ThresholdKind := .atLeast => { explanation := "恰好达到门槛也通过。" }
             | PART "的", { explanation := "修饰多数。", value := .term exceptional.inclusive }
@@ -155,7 +155,7 @@ formalized_article article60
       , { formalization := fun node =>
           model threshold : VoteRule :=
             { quorum := none, approvalBase := exceptional.base
-              approval := ⟨exceptional.ratio.1, exceptional.ratio.2, exceptional.inclusive⟩ } => node }
+              approval := exceptional.approval } => node }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜可以推迟选举，延长本届全国人民代表大会的任期
       | AUX "可以" => model allowance : NKind := .permission => { explanation := "通过后的许可，不说明已经执行。" }
