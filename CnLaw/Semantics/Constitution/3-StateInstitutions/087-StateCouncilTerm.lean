@@ -78,19 +78,19 @@ formalized_article article87
       | VERB  -- AI 层级原文：动词短语｜不得超过两届
         | AUX "不得" => model force : NKind := .prohibition => { explanation := "禁止超出两届。" }
         | VERB "超过" =>
-            model exceed : ObjectId := ⟨"cn.constitution.art87.exceed"⟩ =>
+            model exceed : NumericComparison true false := .gt =>
               { explanation := "恰好两届在本上限以内。" }
         | NOUN  -- AI 层级原文：名词短语｜两届
           | NUM "两" => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
           | NOUN "届", { explanation := "届数是任职期间的计数。", value := .term limit.holding }
       , { formalization := fun node =>
-          model root_field rule :=
-            (limit.offices, limit.consecutive, limit.maximum, limit.force) =>
+          model rule :=
+            (limit.offices, limit.consecutive, limit.holding, limit.maximum, limit.force, limit.exceed) =>
           model exceedsLimit :=
             (fun (office : (ClauseKey `office)) (consecutiveTerms : Nat) =>
               match limit.rule with
-              | (offices, _, maximum, _) =>
-                if offices.contains office then some (decide (consecutiveTerms > maximum)) else none) => node }
+              | (offices, _, _, maximum, _, op) =>
+                if offices.contains office then some (op.test consecutiveTerms maximum) else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilTerm
@@ -129,6 +129,14 @@ open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
 #guard duration.sameDuration 5 5 && duration.sameDuration 6 6 && !duration.sameDuration 5 6
 #guard limit.offices == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
 #guard limit.force == .prohibition
+#guard Id.run do
+  let some b := limit.retainedBinding .amended2018 | return false
+  let rel := b.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
+  let active := rel.history.attributesAt (fun _ _ => true) b.view.key
+  let [row] := active 20180311 | return false
+  let (offices, consecutive, holding, bound, kind, op) := row.value.rule
+  return (active 20180310).isEmpty && offices == limit.offices && consecutive == limit.consecutive &&
+    holding == limit.holding && bound == 2 && kind == NKind.prohibition && !op.test 2 bound && op.test 3 bound
 #guard limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 2 == some false && limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 3 == some true
 #guard limit.exceedsLimit ⟨⟨"cn.office.vicePremier"⟩⟩ 3 == some true &&
   limit.exceedsLimit ⟨⟨"cn.office.stateCouncillor"⟩⟩ 3 == some true

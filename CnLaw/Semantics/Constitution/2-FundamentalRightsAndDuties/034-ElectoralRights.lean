@@ -39,6 +39,7 @@ formalized_article article34
                 model fullYears : ObjectId := ⟨"cn.constitution.art34.completedYears"⟩ =>
                   { explanation := "年龄按整周岁，不以居住期限或其他时间替代。" }
           | PART "的", { explanation := "年满十八周岁限定公民。", value := .term votingAndCandidacy.ageReached }
+          , { formalization := fun node => model reached : NumericComparison false false := .ge => node }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizen := defineCitizenship.citizenClass =>
@@ -211,7 +212,7 @@ formalized_article article34
                 if (votingAndCandidacy.roleForRight right).isSome then
                   votingAndCandidacy.entitlement.activeStatus
                     (inScope, evidence votingAndCandidacy.citizen,
-                      (years.map (fun age => .ofBool (decide (votingAndCandidacy.minimumAge ≤ age)))).getD .undetermined,
+                      (years.map (fun age => .ofBool (votingAndCandidacy.reached.test age votingAndCandidacy.minimumAge))).getD .undetermined,
                       votingAndCandidacy.exception
                         (votingAndCandidacy.accordingTo evidence votingAndCandidacy.deprivationBasis)
                         (evidence votingAndCandidacy.deprivationAct) (evidence votingAndCandidacy.politicalRights))
@@ -225,7 +226,7 @@ formalized_article article34
               (fun _ instant individual requested scope identity years loss =>
                 if (votingAndCandidacy.roleForRight requested).isSome then
                   let age := (years instant individual votingAndCandidacy.ageReached votingAndCandidacy.fullYears).map
-                    (fun attained => FactStatus.ofBool (decide (votingAndCandidacy.minimumAge ≤ attained)))
+                    (fun attained => FactStatus.ofBool (votingAndCandidacy.reached.test attained votingAndCandidacy.minimumAge))
                   let patient := votingAndCandidacy.deprivationPatient individual votingAndCandidacy.deprivationAct
                   let legalLoss := votingAndCandidacy.accordingTo
                     (fun basis => loss instant patient.subject basis patient.property

@@ -34,7 +34,7 @@ formalized_article article66
           | DET "每届", { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
           | NOUN "任期", { explanation := "全国人大对应届次的任期长度。", value := .term duration.equalDuration }
       | ADJ "相同" =>
-          model root_field equalDuration : (Nat → Nat → Bool) := (· == ·) =>
+          model root_field equalDuration : (Nat → Nat → Bool) := NumericComparison.eq.test =>
             { explanation := "用同一口径核对两届任期长度的相等关系。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
@@ -88,7 +88,7 @@ formalized_article article66
           model root_field prohibition : NKind := .prohibition =>
             { explanation := "有超过法定届数的禁止。" }
       | VERB "超过" =>
-          model exceeds : (Nat → Nat → Bool) := (· > ·) =>
+          model exceeds : (Nat → Nat → Bool) := (NumericComparison.gt (upper := true) (equality := true)).test =>
             { explanation := "恰为两届不超过上限。" }
       | NUM "两" => model limit : Nat := 2 => { explanation := "连续任职上限为两届。" }
       | NOUN "届", { explanation := "计量的是连续任职届数。", value := .term consecutiveTenure.limit }

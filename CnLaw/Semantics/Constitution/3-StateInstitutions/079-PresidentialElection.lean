@@ -77,10 +77,10 @@ formalized_article article79
         | PART "的", { explanation := "两项权利限定候选公民。", value := .term eligibility.rights }
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜年满四十五周岁的
         | VERB "年满" =>
-            model completed : ObjectId := ⟨"cn.constitution.art79.completed"⟩ =>
+            model completed := votingAndCandidacy.reached =>
               { explanation := "已达到年龄下限，四十五周岁包含本数。" }
         | NUM "四十五" => model minimumAge : Nat := 45 => { explanation := "法定最低已满周岁。" }
-        | NOUN "周岁", { explanation := "以已满周岁为计量单位。", value := .term eligibility.completed }
+        | NOUN "周岁", { explanation := "以已满周岁为计量单位。", value := .term votingAndCandidacy.fullYears }
         | PART "的", { explanation := "年龄限定候选公民。", value := .term eligibility.minimumAge }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenCountry =>
@@ -117,7 +117,7 @@ formalized_article article79
               match eligibility.conditions with
               | (_, citizenCountry, citizen, minimumAge, rights, offices) =>
                 let ageStatus := match age person occasion with
-                  | some years => FactStatus.ofBool (minimumAge ≤ years)
+                  | some years => FactStatus.ofBool (eligibility.completed.test years minimumAge)
                   | none => FactStatus.undetermined
                 FactStatus.all [.ofBool (offices.contains office),
                   citizenship person occasion citizenCountry citizen,
@@ -146,8 +146,9 @@ formalized_article article79
           let ceiling := oldHoldingLimit.map (fun (_, _, _, _, limit) => limit)
           some (offices, referenceBody, congressTerm, ceiling,
               fun (office : (ClauseKey `office)) (presidentialYears congressYears : Nat) =>
-                offices.contains office && presidentialYears == congressYears,
-              fun (consecutiveTerms : Nat) => ceiling.map (fun limit => decide (consecutiveTerms ≤ limit))))
+                offices.contains office && equality.test presidentialYears congressYears,
+              fun (consecutiveTerms : Nat) => oldHoldingLimit.map
+                (fun (_, _, kind, op, limit) => kind == NKind.prohibition && !op.test consecutiveTerms limit)))
       | NOUN  -- AI 层级原文：名词短语｜每届任期
         | DET "每届" =>
             model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -162,7 +163,7 @@ formalized_article article79
               { explanation := "逐届比较全国人大任期。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
           | NOUN "任期" => use_term termLength.tenureTerm as congressTerm => { explanation := "对照第六十条任期。" }
       | ADJ "相同" =>
-          model equality : ObjectId := ⟨"cn.constitution.art79.equality"⟩ =>
+          model equality : NumericComparison true true := .eq =>
             { explanation := "规定任期相同。" }
       | PUNCT "，" through .amended2004
       | VERB .conj through .amended2004  -- AI 层级原文：动词短语｜连续任职不得超过两届
@@ -175,7 +176,7 @@ formalized_article article79
               { explanation := "针对连续任职的届数。" }
         | AUX "不得" => model historicalKind : NKind := .prohibition => { explanation := "旧版禁止超过上限。" }
         | VERB "超过" =>
-            model exceed : ObjectId := ⟨"cn.constitution.art79.exceed"⟩ =>
+            model exceed : NumericComparison true false := .gt =>
               { explanation := "超过两届才触发旧版禁止。" }
         | NOUN  -- AI 层级原文：名词短语｜两届
           | NUM "两" =>
@@ -183,7 +184,7 @@ formalized_article article79
                 { explanation := "旧版明列两届上限。", value := .term termLength.tenure }
           | NOUN "届", { explanation := "按连续任职届数计量。", value := .term termLength.tenure }
       , { description := "任期相同持续适用；连续届数仅在旧版文字存在。"
-          formalization := fun node => model durationRelation : ObjectId := equality => node }
+          formalization := fun node => model durationRelation := equality => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PresidentialElection
@@ -234,6 +235,7 @@ private def editions : List Edition :=
     basis == ⟨"cn.constitution.art60.tenure"⟩ &&
     ceiling == (if edition == .amended2018 then none else some 2) &&
     equalTerm ⟨⟨"cn.office.president"⟩⟩ 5 5 && equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 5 5 && !equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 4 5 &&
+    !equalTerm ⟨⟨"cn.office.president"⟩⟩ 6 5 &&
     !equalTerm ⟨⟨"cn.office.premier"⟩⟩ 5 5 &&
     underCap 2 == (if edition == .amended2018 then none else some true) &&
     underCap 3 == (if edition == .amended2018 then none else some false)
