@@ -23,10 +23,8 @@ formalized_article article39
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model country := defineCitizenship.citizenshipState =>
-                  { explanation := "沿用第三十三条所指的国籍国家。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+              { explanation := "沿用第三十三条所指的国籍国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenship :
@@ -157,6 +155,9 @@ open CnLaw.Semantics.Constitution.CitizenshipAndRights
 private def sentences := article39.reviewProjection.sentences
 private def protectedText := "中华人民共和国公民的住宅不受侵犯。"
 private def prohibitionText := "禁止非法搜查或者非法侵入公民的住宅。"
+example : CnLaw.Semantics.Constitution.DwellingInviolability.dwellingInviolable.country =
+    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
+
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.quotation == protectedText)).length == 6

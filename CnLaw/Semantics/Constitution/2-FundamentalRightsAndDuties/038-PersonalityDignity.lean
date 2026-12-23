@@ -24,10 +24,8 @@ formalized_article article38
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model country := defineCitizenship.citizenshipState =>
-                  { explanation := "公民身份所属国家。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+              { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenship :
@@ -163,6 +161,9 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PersonalityDignity
 
 private def sentences := article38.reviewProjection.sentences
+
+example : CnLaw.Semantics.Constitution.PersonalityDignity.dignityInviolable.country =
+    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
 
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

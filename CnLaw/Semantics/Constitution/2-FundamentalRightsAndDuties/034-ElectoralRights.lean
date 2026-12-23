@@ -25,10 +25,8 @@ formalized_article article34
     | S
       -- AI 层级原文：从句｜中华人民共和国年满十八周岁的公民，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都有选举权和被选举权
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国年满十八周岁的公民
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model country := defineCitizenship.citizenshipState =>
-                { explanation := "公民身份所属国家复用第三十三条。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+            { explanation := "公民身份所属国家复用第三十三条。" }
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜年满十八周岁的
           | VERB "年满" =>
               model ageReached : ObjectId := ⟨"cn.constitution.art34.ageReached"⟩ =>
@@ -263,6 +261,9 @@ open CnLaw CnLaw.Organization
 open CnLaw.Semantics.Constitution.ElectoralRights
 
 private def sentences := article34.reviewProjection.sentences
+example : CnLaw.Semantics.Constitution.ElectoralRights.votingAndCandidacy.country =
+    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
+
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 

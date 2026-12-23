@@ -31,10 +31,8 @@ formalized_article article37
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人身自由
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model country := defineCitizenship.citizenshipState =>
-                  { explanation := "公民所属国家复用第三十三条。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+              { explanation := "公民所属国家复用第三十三条。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizenForFreedom :
@@ -388,6 +386,9 @@ open prohibitDetentionAndSearch (freedomRuleForSyntax article37ConductStatusForE
 
 private abbrev ArrestFacts :=
   FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus
+
+example : CnLaw.Semantics.Constitution.PersonalFreedom.personalFreedomInviolable.country =
+    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
 
 #guard prohibitDetentionAndSearch.syntax.matchesSyntaxAttachment `onlyDeprivation
   [["以其他方法"]] ["剥夺或者限制"] "剥夺"

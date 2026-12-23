@@ -71,10 +71,8 @@ formalized_article article33
 
   | S equalBeforeLaw source 33 "2"  -- AI 层级原文：句子｜中华人民共和国公民在法律面前一律平等。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model citizenshipCountry := defineCitizenship.citizenshipState =>
-              { explanation := "本国公民适用平等保障。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenshipCountry =>
+          { explanation := "本国公民适用平等保障。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model equalityCitizen := protectListedOwnership.citizen =>
@@ -276,6 +274,9 @@ open CnLaw CnLaw.Organization
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 private def sentences := article33.reviewProjection.sentences
+example : CnLaw.Semantics.Constitution.CitizenshipAndRights.equalBeforeLaw.citizenshipCountry =
+    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
+
 #guard sentences.length == 20
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDuties)
