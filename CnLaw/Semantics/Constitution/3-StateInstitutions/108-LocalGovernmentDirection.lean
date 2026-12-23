@@ -88,10 +88,8 @@ formalized_article article108
               | NOUN "下级" .nmod =>
                   model subordination := governmentDirection.lower =>
                     { explanation := "不能换成本级。" }
-              | NOUN "人民政府" =>
-                  use_term ordinaryLocal.governmentTerm =>
-                    model government := governmentDirection.subordinate =>
-                      { explanation := "下级政府决定。" }
+              | NOUN "人民政府" => use_term ordinaryLocal.governmentTerm as government =>
+                  { explanation := "下级政府决定。" }
           | PART "的", { explanation := "限定决定的来源。", value := .term governmentDirection.decision }
         | ADJ "不适当的" .amod => model defect := countyOversight.defect => { explanation := "不是仅审查抵触。" }
         | NOUN "决定" =>

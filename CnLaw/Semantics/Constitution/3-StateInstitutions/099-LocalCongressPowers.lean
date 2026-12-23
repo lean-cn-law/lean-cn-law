@@ -45,10 +45,8 @@ formalized_article article99
                 use_term constitutionalSupremacy.nationalLawTerm as law =>
                   { explanation := "与行政法规分列。" }
             | PUNCT "、"
-            | NOUN "行政法规" .conj =>
-                use_term constitutionalSupremacy.administrativeRegulationTerm =>
-                  model admin := constitutionalSupremacy.administrativeRegulation =>
-                    { explanation := "第三种法源。" }
+            | NOUN "行政法规" .conj => use_term constitutionalSupremacy.administrativeRegulationTerm as admin =>
+                { explanation := "第三种法源。" }
           | PART "的", { explanation := "三种法源均涉及遵守和执行。", value := .term localGuarantee.ensure }
         | NOUN collect implementation  -- AI 层级原文：名词短语｜遵守和执行
           | NOUN "遵守" => model observe : ObjectId := ⟨"cn.action.observe"⟩ => { explanation := "与执行分别核实。" }

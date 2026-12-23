@@ -60,10 +60,8 @@ formalized_article article100
                 use_term constitutionalSupremacy.nationalLawTerm as law =>
                   { explanation := "不得抵触法律。" }
             | PUNCT "、"
-            | NOUN "行政法规" .conj =>
-                use_term constitutionalSupremacy.administrativeRegulationTerm =>
-                  model admin := constitutionalSupremacy.administrativeRegulation =>
-                    { explanation := "行政法规与法律分列。" }
+            | NOUN "行政法规" .conj => use_term constitutionalSupremacy.administrativeRegulationTerm as admin =>
+                { explanation := "行政法规与法律分列。" }
           | VERB "相抵触" =>
               model conflict := constitutionalSupremacy.conflict =>
                 { explanation := "逐项核实抵触事实。" }
@@ -75,10 +73,8 @@ formalized_article article100
       | VERB "制定" =>
           model enact : ObjectId := ⟨"cn.action.enactLocalRegulation"⟩ =>
             { explanation := "制定地方性法规。" }
-      | NOUN "地方性法规" =>
-          use_term constitutionalSupremacy.localRegulationTerm =>
-            model instrument := constitutionalSupremacy.localRegulation =>
-              { explanation := "本款制定的文种。" }
+      | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
+          { explanation := "本款制定的文种。" }
       , { formalization := fun node =>
           model root_field nonConflictAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard =>
@@ -138,10 +134,8 @@ formalized_article article100
                 use_term constitutionalSupremacy.nationalLawTerm as law =>
                   { explanation := "不得抵触法律。" }
             | PUNCT "、"
-            | NOUN "行政法规" .conj =>
-                use_term constitutionalSupremacy.administrativeRegulationTerm =>
-                  model admin := constitutionalSupremacy.administrativeRegulation =>
-                    { explanation := "行政法规与法律分列。" }
+            | NOUN "行政法规" .conj => use_term constitutionalSupremacy.administrativeRegulationTerm as admin =>
+                { explanation := "行政法规与法律分列。" }
             | CCONJ "和"
             | NOUN .conj  -- AI 层级原文：名词短语｜本省、自治区的地方性法规
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本省、自治区的
@@ -155,10 +149,8 @@ formalized_article article100
                       use_term divisionOutline.autonomousRegionTerm as region =>
                         { explanation := "本自治区。" }
                 | PART "的", { explanation := "限定比较基准的制定区域。", value := .term cityLegislation.own }
-              | NOUN "地方性法规" =>
-                  use_term constitutionalSupremacy.localRegulationTerm =>
-                    model superiorLaw := constitutionalSupremacy.localRegulation =>
-                      { explanation := "上级地方性法规。" }
+              | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as superiorLaw =>
+                  { explanation := "上级地方性法规。" }
           | VERB "相抵触" =>
               model conflict := constitutionalSupremacy.conflict =>
                 { explanation := "逐项核实抵触事实。" }
@@ -173,10 +165,8 @@ formalized_article article100
       | VERB "制定" =>
           model enact : ObjectId := ⟨"cn.action.enactLocalRegulation"⟩ =>
             { explanation := "制定地方性法规。" }
-      | NOUN "地方性法规" =>
-          use_term constitutionalSupremacy.localRegulationTerm =>
-            model instrument := constitutionalSupremacy.localRegulation =>
-              { explanation := "本款制定的文种。" }
+      | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
+          { explanation := "本款制定的文种。" }
       , { formalization := fun node =>
           model root_field nonConflictAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard
