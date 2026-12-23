@@ -1395,7 +1395,7 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("github.event.pull_request.number ||", group)
         self.assertIn("needs.resolve.outputs.scope ||", group)
         self.assertIn("format('dispatch-{0}', github.run_id)", group)
-        self.assertRegex(group, r"(?m)^      queue: max[ \t]*$")
+        self.assertNotRegex(group, r"(?m)^[ \t]*queue:")
         self.assertRegex(group, r"(?m)^      cancel-in-progress: false[ \t]*$")
 
     def test_resolve_normalizes_manual_pr_number_for_the_shared_group(self):

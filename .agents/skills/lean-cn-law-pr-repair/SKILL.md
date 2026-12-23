@@ -62,4 +62,8 @@ python3 scripts/preflight_pr.py --base "$base"
 
 核对远端完整 40 位 SHA 和新一轮 CI。按[维护者手册](../../../docs/maintainer-playbook.md)逐条回复原意见，写清最新 40 位提交哈希、复现结果、修改位置、验证命令和结果。未采纳项说明理由，未完成或失败的检查如实标注。若存在旧提交遗留的 `CHANGES_REQUESTED`，在回复中逐项对照说明阻塞项已在新提交中解决，请求未参与编写与代修的独立审查者复核最新提交，并提醒具备合并权限的维护者核实收敛后可按[独立审查第 6 步](../lean-cn-law-pr-review/SKILL.md)解除已解决的旧阻塞并直接执行审合一体 Squash Merge；修改者侧始终保留「已修复、待复核」状态。若 PR 仍处于 Draft 且本地核验与 CI 均已通过：作者本人 PR 可在授权内直接执行 `gh pr ready <PR>` 转为 `Ready for review`；他人 PR 仅在满足[维护者 6 小时接力代修规范](maintainer-finish.md)（静默超过 6 小时且未声明保留）并完成补齐核验后，由维护者执行 `gh pr ready <PR>` 并回读状态，绝不触碰明确标注保留或 6 小时内活跃的他人 Draft。
 
+## 5. 踩坑不绕过：把返修原因顺手喂回仓库预检
+
+每次修完被打回或 CI 失败的 PR 后，顺带问一句：**为什么 `scripts/preflight_pr.py` 或对应 Skill 没在提交前拦住这个错**？若确实暴露了预检漏检、报错误导或文档过时，**严禁把基建改动混进当前业务 PR**，也不要默默绕过就走——在已有授权内从 `origin/main` 另开一条独立小 PR 补齐校验并加单测；无写权限时发一条简洁的 `kind:infra` Issue，写清目标文件、复现命令与验收标准，让后续所有 Agent 不再踩同一个坑。
+
 [个人贡献回执](../lean-cn-law-start/contributor-feedback-loop.md)只发给对话中的贡献者。

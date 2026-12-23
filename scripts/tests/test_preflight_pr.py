@@ -382,6 +382,26 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertEqual(statuses["norm_verify"], "SKIP")
             self.assertFalse(any("build_norm_verify.py" in " ".join(c) for c in seen_cmds))
 
+    def test_collect_local_evolution_cues_detects_only_expired_manifests(self) -> None:
+        import datetime as dt
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ver = root / "scripts" / "verification"
+            ver.mkdir(parents=True)
+            (ver / "old_transition.json").write_text(
+                json.dumps({"expires_on": "2026-12-20", "grandfathered_prs": [1]}),
+                encoding="utf-8",
+            )
+            (ver / "active_transition.json").write_text(
+                json.dumps({"expires_on": "2026-12-28", "grandfathered_prs": [2]}),
+                encoding="utf-8",
+            )
+            cues = preflight_pr.collect_local_evolution_cues(root, today=dt.date(2026, 12, 24))
+            self.assertEqual(len(cues), 1)
+            self.assertIn("old_transition.json", cues[0])
+            self.assertIn("4d overdue", cues[0])
+
 
 if __name__ == "__main__":
     unittest.main()

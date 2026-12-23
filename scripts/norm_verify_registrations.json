@@ -48,7 +48,11 @@
       "items": "CnLawNational.N.Constitutional.S007.items",
       "statute": "CnLawNational.S.Constitutional.S007.statute",
       "fingerprint": "CnLawNational.S.Constitutional.S007.sha256",
-      "sha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9"
+      "sha256": "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9",
+      "complete_text": {
+        "manifest": "corpus/national/cn_02_007/source.json",
+        "file": "articles"
+      }
     },
     {
       "declaration": "NormSemanticsPilot.electoral",

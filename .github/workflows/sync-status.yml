@@ -92,6 +92,97 @@ jobs:
           python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json
           python3 scripts/build_norm_verify.py --check
 
+      - name: Preserve fresher NormVerify article conclusions from open rolling sync PR
+        id: carry
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_WRITE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          # A failed lookup cannot establish that rewriting the rolling PR is safe.
+          # Keep regeneration and the fallback artifact, but defer publication.
+          if ! sync_sha="$(
+            gh pr list -R "$GITHUB_REPOSITORY" \
+              --base main \
+              --head bot/sync-status \
+              --state open \
+              --json number,headRefName,headRefOid,isCrossRepository,author \
+              --jq '
+                [
+                  .[]
+                  | select(.isCrossRepository == false and .headRefName == "bot/sync-status")
+                  | if (.author.login == "github-actions[bot]"
+                        or .author.login == "app/github-actions"
+                        or .author.login == "lean-cn-law-sync[bot]"
+                        or .author.login == "app/lean-cn-law-sync")
+                    then .headRefOid else "untrusted" end
+                ]
+                | if length == 0 then "none" elif length == 1 then .[0] else "ambiguous" end
+              '
+          )"; then
+            echo "::warning::Could not check the rolling PR; deferring writeback."
+            exit 0
+          fi
+          if [ "$sync_sha" = none ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$sync_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning::No unique trusted rolling PR; deferring writeback."
+            exit 0
+          fi
+          if ! git fetch --no-tags --depth=2 origin "$sync_sha"; then
+            echo "::warning::Failed to fetch bot/sync-status commit $sync_sha; keeping main conclusions."
+            exit 0
+          fi
+          author_email="$(git show -s --format='%ae' "$sync_sha" 2>/dev/null || true)"
+          committer_email="$(git show -s --format='%ce' "$sync_sha" 2>/dev/null || true)"
+          if [ "$author_email" != "41898282+github-actions[bot]@users.noreply.github.com" ] || \
+             [ "$committer_email" != "41898282+github-actions[bot]@users.noreply.github.com" ]; then
+            echo "Skipping conclusions carry-forward: unexpected commit author/committer ($author_email / $committer_email)."
+            exit 0
+          fi
+          candidate="$RUNNER_TEMP/pending-normverify-conclusions.json"
+          if ! git show "$sync_sha:reports/norm_verify_article_conclusions.json" > "$candidate" 2>/dev/null || [ ! -s "$candidate" ]; then
+            echo "Open bot/sync-status PR has no non-empty reports/norm_verify_article_conclusions.json; keeping main conclusions."
+            exit 0
+          fi
+          candidate_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' "$candidate" 2>/dev/null || true)"
+          main_rev=""
+          if [ -f reports/norm_verify_article_conclusions.json ]; then
+            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          fi
+          need_unshallow=false
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${candidate_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$candidate_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
+          fi
+          if [[ "$main_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${main_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$main_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
+            if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]] &&
+               ! git merge-base --is-ancestor "$main_rev" "$candidate_rev" 2>/dev/null; then
+              need_unshallow=true
+            fi
+          fi
+          if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ]; then
+            git fetch --filter=blob:none --unshallow origin main || git fetch --unshallow origin main || true
+          fi
+          python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"
+          # The standalone helper deliberately exits zero on a rejected input.
+          # Publish only after proving we retained this revision or a newer one.
+          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ && "$kept_rev" =~ ^[0-9a-f]{40}$ ]] &&
+             git merge-base --is-ancestor "$candidate_rev" "$kept_rev" 2>/dev/null &&
+             git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Cannot confirm the rolling snapshot was preserved; deferring writeback."
+          fi
+
       - name: Regenerate registries, AxiomAudit, sharded mappings, Phase-3 pages, and dashboards
         run: |
           printf 'Source `%s` · %s UTC\n' "$(git rev-parse HEAD)" "$(date -u '+%F %T')" >> "$GITHUB_STEP_SUMMARY"
@@ -266,7 +357,7 @@ jobs:
           fi
 
       - name: Write back to main (with protected-branch rolling PR fallback)
-        if: steps.changes.outputs.changed == 'true'
+        if: steps.changes.outputs.changed == 'true' && (github.event_name != 'push' || steps.carry.outputs.publish == 'true')
         id: writeback
         env:
           USE_BUILTIN_TOKEN: ${{ secrets.SYNC_WRITE_TOKEN == '' }}
