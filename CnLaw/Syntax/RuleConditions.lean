@@ -166,9 +166,16 @@ def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
   if actor == subject && members.any (fun entry => entry.1 == action && entry.2.1 == matter)
   then some (plan.evaluate facts) else none
 
-/-- With no additional conditional constituent the query supplies only
-the status of the rule's scope, including its temporal applicability. -/
-def CompiledCondition.scope : CompiledCondition FactStatus := ⟨id, []⟩
+/-- The caller has already evaluated this input in the selected context.
+It may itself be the applicability of a provision with no other conditions. -/
+def CompiledCondition.fact : CompiledCondition FactStatus := ⟨id, []⟩
+
+/-- Restrict any compiled requirement to a separately established scope.
+Preserve the operand identities and keep the actual evidence as the second
+input. Scope alone cannot establish that evidence. -/
+def CompiledCondition.withScope (plan : CompiledCondition Facts) :
+    CompiledCondition (FactStatus × Facts) :=
+  ⟨fun (scope, facts) => scope.and (plan.evaluate facts), plan.inputs⟩
 
 /-- Apply the effect selected by the interpretation to the compiled
 condition. Scope, actor and case checks come from the same observation.

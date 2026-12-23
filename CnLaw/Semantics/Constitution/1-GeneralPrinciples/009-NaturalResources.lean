@@ -238,9 +238,7 @@ formalized_article article9
                 formalization := fun node =>
                   model reasonableUse :
                     (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-                    { applies := fun (inScope, resource) => inScope.and resource
-                      blocked := fun _ => .negated
-                      effect := protectResources.guarantee } =>
+                    (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule protectResources.guarantee) =>
                   model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }
         , { description := "用同一自然资源类别的证据判断保障义务。"

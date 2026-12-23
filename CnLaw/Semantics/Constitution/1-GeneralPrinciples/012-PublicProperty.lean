@@ -100,9 +100,7 @@ formalized_article article12
                 protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
             model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, protectedProperty) => inScope.and protectedProperty
-                blocked := fun _ => .negated
-                effect := .duty } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
             model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
               (fun inScope actor classify =>

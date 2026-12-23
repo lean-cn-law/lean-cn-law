@@ -80,9 +80,8 @@ formalized_article article49
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
       , { formalization := fun node =>
           model planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
-            { applies := fun (scope, married) => scope.and married
-              blocked := fun _ => .negated
-              effect := (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy)) =>
           model planningAt :=
             (fun (event first second : ObjectId) (scope : FactStatus)
                 (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -185,9 +184,8 @@ formalized_article article49
                 { explanation := "破坏行为的对象是婚姻自由。" }
       , { formalization := fun node =>
           model disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, act) => scope.and act
-              blocked := fun _ => .negated
-              effect := (familyProhibitions.disruptBan, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom]) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (familyProhibitions.disruptBan, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom])) =>
           model disruptAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -211,9 +209,8 @@ formalized_article article49
           | NOUN "儿童" => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
       , { formalization := fun node =>
           model abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
-            { applies := fun (scope, act) => scope.and act
-              blocked := fun _ => .negated
-              effect := (familyProhibitions.abuseBan, familyProhibitions.abuse, familyProhibitions.victims) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (familyProhibitions.abuseBan, familyProhibitions.abuse, familyProhibitions.victims)) =>
           model abuseAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

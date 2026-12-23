@@ -58,9 +58,8 @@ formalized_article article37
             model inviolability : NKind := .right =>
             model entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
-              { applies := fun (inScope, citizen) => inScope.and citizen
-                blocked := fun _ => .negated
-                effect := (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom) } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+                (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom)) =>
             model protectedSphere :
               (PropertyAttribution ObjectId ObjectId) :=
               ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>

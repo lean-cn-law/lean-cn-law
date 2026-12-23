@@ -1,3 +1,4 @@
+import CnLaw.Syntax.RuleConditions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-!
@@ -243,9 +244,7 @@ formalized_article article16
       | VERB "实行" =>
           model democracy :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-            { applies := fun (inScope, enterprise) => inScope.and enterprise
-              blocked := fun _ => .negated
-              effect := .duty } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
               { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
       | NOUN export_term democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>

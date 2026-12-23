@@ -66,10 +66,9 @@ formalized_article article54
             model positive :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus)
                 (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-              { applies := fun (scope, member) => scope.and member
-                blocked := fun _ => .negated
-                effect := (safeguardHomeland.obligation, safeguardHomeland.maintain,
-                  safeguardHomeland.homeland, safeguardHomeland.maintainedAspects) } => node }
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+                (safeguardHomeland.obligation, safeguardHomeland.maintain,
+                  safeguardHomeland.homeland, safeguardHomeland.maintainedAspects)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
         | AUX "不得" =>

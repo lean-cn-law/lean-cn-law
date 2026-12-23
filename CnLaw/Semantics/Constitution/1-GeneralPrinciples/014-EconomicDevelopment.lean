@@ -528,7 +528,7 @@ formalized_article article14
           formalization := fun node =>
             model duty :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.scope.toRule .duty) =>
+              (CnLaw.Syntax.CompiledCondition.fact.toRule .duty) =>
             model suitability := FactStatus.and =>
             model evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →

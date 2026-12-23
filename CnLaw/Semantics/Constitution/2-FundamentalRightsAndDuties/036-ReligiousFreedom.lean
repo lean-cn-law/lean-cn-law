@@ -48,10 +48,8 @@ formalized_article article36
         | NOUN "自由" =>
             model beliefRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List ObjectId) FactStatus) :=
-              { applies := fun (inScope, citizen) => inScope.and citizen
-                blocked := fun _ => .negated
-                effect := [⟨"cn.constitution.art36.freedomToBelieve"⟩,
-                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule [⟨"cn.constitution.art36.freedomToBelieve"⟩,
+                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩]) =>
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>

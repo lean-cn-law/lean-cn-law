@@ -121,9 +121,7 @@ formalized_article article27
           formalization := fun node =>
             model governance :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, stateOrgan) => inScope.and stateOrgan
-                blocked := fun _ => .negated
-                effect := .duty } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>

@@ -166,9 +166,7 @@ formalized_article article26
             formalization := fun node =>
               model conservation :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, forests) => inScope.and forests
-                  blocked := fun _ => .negated
-                  effect := .duty } => node }
+                (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) => node }
       , { description := "保护林木不以前两项植树造林的证据为前提。"
           formalization := fun node =>
             model duties :

@@ -330,9 +330,7 @@ formalized_article article18
       , { formalization := fun node =>
             model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, listedEntity) => inScope.and listedEntity
-                blocked := fun _ => .negated
-                effect := entitiesComply.kind } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule entitiesComply.kind) =>
             model complianceDuty :
               (FactStatus → (ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun scope evidence => do

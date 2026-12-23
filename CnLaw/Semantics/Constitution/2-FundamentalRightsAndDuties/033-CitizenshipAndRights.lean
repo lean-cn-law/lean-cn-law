@@ -97,9 +97,7 @@ formalized_article article33
           formalization := fun node =>
             model equality :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, citizen) => inScope.and citizen
-                blocked := fun _ => .negated
-                effect := .right } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .right) =>
             model equalityFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun kind inScope evidence =>

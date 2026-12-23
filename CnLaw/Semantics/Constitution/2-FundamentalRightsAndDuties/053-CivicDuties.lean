@@ -114,11 +114,10 @@ formalized_article article53
           model duties :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × List (ObjectId × Option ObjectId × ObjectId)) FactStatus) :=
-            { applies := fun (scope, member) => scope.and member
-              blocked := fun _ => .negated
-              effect := (civicDuties.modality, civicDuties.clauses.flatMap fun (act, first, second) =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (civicDuties.modality, civicDuties.clauses.flatMap fun (act, first, second) =>
                 if act == complianceDuty.compliance then [(act, none, first), (act, none, second)]
-                else [(act, some first, second)]) } =>
+                else [(act, some first, second)])) =>
           model dutiesAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

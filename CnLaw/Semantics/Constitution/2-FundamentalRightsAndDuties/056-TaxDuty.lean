@@ -47,9 +47,8 @@ formalized_article article56
           model taxRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId) FactStatus) :=
-            { applies := fun (scope, member) => scope.and member
-              blocked := fun _ => .negated
-              effect := (taxation.obligation, taxation.law, taxation.payTax) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (taxation.obligation, taxation.law, taxation.payTax)) =>
           model taxAt :=
             (fun (person tax period provision : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

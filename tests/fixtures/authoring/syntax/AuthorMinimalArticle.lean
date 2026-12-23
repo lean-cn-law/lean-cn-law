@@ -826,14 +826,36 @@ open CnLaw.Organization in
       limited.activeStatus (3, some false, .negated) == .negated
   | _, _ => false
 
+-- All nine evidence combinations and any effect, including an actual
+-- actor-specific fact supplied by the caller, agree with the old rule.
+open CnLaw.Organization in
+example (scope observed : FactStatus) (effect : α) :
+    (CompiledCondition.fact.withScope.toRule effect).conclusion (scope, observed) =
+      (CnLaw.RulePair.Rule.conclusion
+        { applies := fun (s, f) => FactStatus.and s f
+          blocked := fun _ => .negated
+          effect := effect } (scope, observed)) := by
+  cases scope <;> cases observed <;> rfl
+
+open CnLaw.Organization in
+#guard
+  (keyedGroup.syntax.conditionPlan (Facts := Bool) fun present key =>
+    if key == `first then some (FactStatus.ofBool present) else none).toOption.any fun plan =>
+      let limitedPlan := plan.withScope
+      limitedPlan.inputs == [`first, `second] &&
+        limitedPlan.evaluate (.negated, true) == .negated &&
+        limitedPlan.evaluate (.established, true) == .established &&
+        limitedPlan.evaluate (.established, false) == .undetermined &&
+        limitedPlan.evaluate (.undetermined, true) == .undetermined
+
 -- Distinct legal effects are evaluated separately. An exception to
 -- one of them does not imply priority or a new effect for the others.
 open CnLaw.Organization in
 #guard
-  let duty := CompiledCondition.scope.toRule CnLaw.NKind.duty
-  let limited := CompiledCondition.scope.toRule CnLaw.NKind.power
-    (exceptionPlan := some CompiledCondition.scope)
-  let right := CompiledCondition.scope.toRule CnLaw.NKind.right
+  let duty := CompiledCondition.fact.toRule CnLaw.NKind.duty
+  let limited := CompiledCondition.fact.toRule CnLaw.NKind.power
+    (exceptionPlan := some CompiledCondition.fact)
+  let right := CompiledCondition.fact.toRule CnLaw.NKind.right
   let check : FactStatus → List (Except FactStatus CnLaw.NKind) := fun status => [duty, limited, right].map fun rule => rule.conclusion status
   match check .established, check .undetermined, check .negated with
   | [.ok .duty, .error .negated, .ok .right],

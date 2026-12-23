@@ -66,10 +66,9 @@ formalized_article article55
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId × CnLaw.LegalModel.ScopeQuantifier ×
                 List (ObjectId × ObjectId)) FactStatus) :=
-            { applies := fun (scope, member) => scope.and member
-              blocked := fun _ => .negated
-              effect := (defense.kind, defense.attributeOfDuty, defense.responsibility,
-                defense.eachCitizen, defense.actions) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (defense.kind, defense.attributeOfDuty, defense.responsibility,
+                defense.eachCitizen, defense.actions)) =>
           model defenseAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -125,10 +124,9 @@ formalized_article article55
           model serviceRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId × ObjectId × List (ObjectId × ObjectId)) FactStatus) :=
-            { applies := fun (scope, member) => scope.and member
-              blocked := fun _ => .negated
-              effect := (legalService.kind, legalService.attributeOfDuty, legalService.responsibility,
-                legalService.law, legalService.actions) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (legalService.kind, legalService.attributeOfDuty, legalService.responsibility,
+                legalService.law, legalService.actions)) =>
           model serviceAt :=
             (fun (event person provision : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

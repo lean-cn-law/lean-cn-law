@@ -73,9 +73,8 @@ formalized_article article52
           model maintenance :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, member) => scope.and member
-              blocked := fun _ => .negated
-              effect := (maintainUnity.obligation, maintainUnity.maintain) } =>
+            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+              (maintainUnity.obligation, maintainUnity.maintain)) =>
           model maintenanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

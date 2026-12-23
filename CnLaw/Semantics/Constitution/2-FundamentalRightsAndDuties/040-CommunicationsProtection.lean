@@ -59,10 +59,8 @@ formalized_article article40
       , { formalization := fun node =>
             model protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
-              { applies := fun (scope, citizen) => scope.and citizen
-                blocked := fun _ => .negated
-                effect := (protectCommunication.rightModality,
-                  protectCommunication.rights.map Prod.snd) } =>
+              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule (protectCommunication.rightModality,
+                  protectCommunication.rights.map Prod.snd)) =>
             model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun right scope identity =>
