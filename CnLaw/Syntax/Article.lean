@@ -5259,7 +5259,7 @@ private partial def operandResult? (operators : NameSet) (words phrases : Array 
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
 private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
-    MacroM (Option (Syntax × NameSet)) := do
+    MacroM (Option (Syntax × NameSet × Array (TSyntax `command))) := do
   if (finalWords words).size < 2 then return none
   -- A collection can be nested in a subject or object. In that case only
   -- consider models of direct sentence children, never a local operation.
@@ -5291,26 +5291,27 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
       if children.any (fun c => (c.raw.find? encloses).isSome) then
         inlined := inlined.push (parent.name.getId, word.name.getId)
   let mut directResults : NameSet := {}
+  let mut chains := #[]
   let mut operators : NameSet := {}
-  if nested || words.all (·.role.isNone) then
-    for child in children do
-      let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
-      let some (_, some body) ← splitPhraseFields review | continue
-      let `(fun $node:ident => $chain:term) := body | continue
-      let mut current := chain
-      let mut names := #[]
-      repeat
-        let `(model $id:ident $[: $_:term]? := $_:term => $rest:term) := current | break
-        names := names.push id.getId
-        current := rest
-      if current.raw.isIdent && current.raw.getId == node.getId then
-        if names.size == 2 then
-          for part in _children do
-            let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $rhs:term) := part | continue
-            let `(model $operator:ident $[: $_:term]? := $_:term => $_:term) := rhs | continue
-            operators := operators.insert operator.getId
-        for name in names do directResults := directResults.insert name
-    if nested && directResults.isEmpty then return none
+  for child in children do
+    let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
+    let some (_, some body) ← splitPhraseFields review | continue
+    let `(fun $node:ident => $chain:term) := body | continue
+    let mut current := chain
+    let mut names := #[]
+    repeat
+      let `(model $id:ident $[: $_:term]? := $_:term => $rest:term) := current | break
+      names := names.push id.getId
+      current := rest
+    if current.raw.isIdent && current.raw.getId == node.getId then
+      if !names.isEmpty then chains := chains.push names
+      if names.size == 2 then
+        for part in _children do
+          let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $rhs:term) := part | continue
+          let `(model $operator:ident $[: $_:term]? := $_:term => $_:term) := rhs | continue
+          operators := operators.insert operator.getId
+      for name in names do directResults := directResults.insert name
+  if nested && directResults.isEmpty then return none
   -- Collect named computations before selecting a result. An intermediate
   -- phrase can itself depend on other phrases; only qualified edges count.
   let gather : Syntax → StateT (Array NamedModelWord) MacroM Syntax := fun stx => do
@@ -5346,6 +5347,49 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
           -- evaluator taking extra facts is not a field of the rule.
           operatorField := (phrases.find? (·.value.raw.isIdent)).map (·.name.getId)
     unless results.isEmpty do break
+  let isQuery := fun (p : NamedModelWord) =>
+    let rhs := p.value.raw
+    (if rhs.isOfKind ``Lean.Parser.Term.paren then rhs[1] else rhs).isOfKind ``Lean.Parser.Term.«fun»
+  -- A single data model shared by the local evaluators is the
+  -- sentence's data result. Check the actual constants after elaboration:
+  -- a shadowed binder or a value-equal copy cannot establish this edge.
+  let mut checks := #[]
+  if results.isEmpty then
+    if let #[chain] := chains then
+      let direct := phrases.filter fun p => chain.contains p.name.getId
+      if let #[data] := direct.filter (fun p => !isQuery p) then
+        let queries := direct.filter isQuery
+        let localData := { data with bound := data.name }
+        let consumes := fun (q : NamedModelWord) =>
+          let shadows := q.value.raw.find? fun part =>
+            (localScope? part).any (fun b => b.1 == data.name.getId)
+          readsSentenceNode data q.value.raw ||
+            (shadows.isNone && readsSentenceNode localData q.value.raw)
+        if !queries.isEmpty && queries.all consumes then
+          let (covered, _) ← scheduleModelNode (words ++ phrases) data {} {} #[]
+          -- Do not bypass operandResult?'s partition check when the
+          -- evaluator supplies an operator omitted from the data.
+          let supported := fun (w : NamedModelWord) =>
+            let ty := if w.type.raw.isOfKind ``Lean.Parser.Term.paren then w.type.raw[1] else w.type.raw
+            covered.contains w.name.getId ||
+              (!(data.value.raw.isOfKind ``Lean.Parser.Term.tuple && ty.isOfKind ``Lean.Parser.Term.arrow) &&
+                (w.role.isNone || queries.any (fun q => readsSentenceNode w q.value.raw)))
+          if (words.filter (fun w => covered.contains w.name.getId)).size >= 2 &&
+              words.all supported && !deferred.any (fun earlier =>
+                readsSentenceNode earlier data.value.raw || readsSentenceNode earlier data.type.raw) then
+            results := results.push (data.name.getId, covered)
+            let source := data.bound
+            checks := checks.push (← `(run_cmd do
+              let sourceInfo ← Lean.getConstInfo ``$source
+              let ty ← Lean.Elab.Command.liftTermElabM do Lean.Meta.whnf sourceInfo.type
+              if ty.isForall then
+                throwError "a function cannot be inferred as the shared data result"))
+            for query in queries do
+              let target := query.bound
+              checks := checks.push (← `(run_cmd do
+                let info ← Lean.getConstInfo ``$target
+                unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
+                  throwError "inferred sentence result is not read by its query"))
   -- A data summary must cover every input. A query on collections can
   -- leave lexical detail on the tree: each direct predicate must own a
   -- unique function, read its own inputs and consume its local collections.
@@ -5388,9 +5432,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
       let used := fun (w : NamedModelWord) => covered.contains w.name.getId
       unless localInputs.any used do return none
       complete := complete && localInputs.all used
-      let rhs := phrase.value.raw
-      let fn := if rhs.isOfKind ``Lean.Parser.Term.paren then rhs[1] else rhs
-      queries := queries && fn.isOfKind ``Lean.Parser.Term.«fun» &&
+      queries := queries && isQuery phrase &&
         localInputs.all (fun w => w.role.isNone || queryCoverage.contains w.name.getId) &&
         localInputs.any (fun w => w.role.isNone && used w)
       queryInputs := queryCoverage.foldl (fun acc key => acc.insert key) queryInputs
@@ -5417,7 +5459,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
         (⟨stx⟩ : TSyntax `term) | return stx
     unless selected.contains name.getId || inputs.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
-  return some (promoted, inputs)
+  return some (promoted, inputs, checks)
 
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
     (termScope : Option (TSyntax `term)) (inputs : NameSet)
@@ -5991,11 +6033,11 @@ macro_rules
         else (hereCitations.contains key, otherCitations.any (·.contains key))
       let lower := fun t => lowerNamedModelWords fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower tree
-      let (loweredWords, words, sentenceInputs) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
-        | some (promoted, privateInputs) => do
+      let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
+        | some (promoted, privateInputs, checks) => do
           let (lowered, fields) ← lower promoted
-          pure (lowered, fields, privateInputs.foldl (fun acc key => acc.insert key) inputs)
-        | none => pure (loweredWords, words, inputs)
+          pure (lowered, fields, privateInputs.foldl (fun acc key => acc.insert key) inputs, checks)
+        | none => pure (loweredWords, words, inputs, #[])
       let mut authoredTree : TSyntax `term := ⟨loweredWords⟩
       let mut seen : NameSet := {}
       for word in words do
@@ -6061,7 +6103,7 @@ macro_rules
       clauseCommands := clauseCommands ++ termCommands ++ phraseCommands.extract 0 split
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "定稿句法树的机器生成引用"]
         def $authored : ClauseTree $component := $authoredTree))
-      clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size
+      clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size ++ checks
       if mentionsBinding `syntaxCandidates authoredTree.raw then
         let key := quote mapping.getId
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))

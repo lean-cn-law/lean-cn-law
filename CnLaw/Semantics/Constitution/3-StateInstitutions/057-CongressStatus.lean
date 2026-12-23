@@ -35,7 +35,7 @@ formalized_article article57
               model category := powerOrgans.organKind =>
                 { explanation := "承接第二条行使国家权力的机关。" }
       , { formalization := fun node =>
-          model root_field status :
+          model status :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × ObjectId)) :=
             ⟨highest.congress, highest.classification, highest.rank, highest.power, highest.category⟩ =>
           model holds := (fun (actor : CnLaw.Objects.ObjectRef) => actor == status.subject) => node }

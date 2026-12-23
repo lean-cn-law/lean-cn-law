@@ -75,7 +75,7 @@ formalized_article article92
               model inRecess :=
                 (accountability.recipient2, accountability.recessActions, some accountability.recessOf) => node }
       , { formalization := fun node =>
-          model root_field rule : (ObjectId × NKind × List (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef)) :=
+          model rule : (ObjectId × NKind × List (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef)) :=
             (accountability.cabinet, .duty, [accountability.regular,accountability.inRecess]) =>
           model dutyAt :=
             (fun (actor : ObjectId) (recipient : CnLaw.Objects.ObjectRef) (event action : ObjectId)

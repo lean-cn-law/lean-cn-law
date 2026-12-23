@@ -87,7 +87,7 @@ formalized_article article91
             model oversight : ObjectId := ⟨"cn.constitution.art91.oversight"⟩ =>
               { explanation := "两个对象分支共用此行为。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
             (audit.cabinet, audit.agency, audit.establish, audit.oversight,
               [(audit.departments, audit.localGovernments, audit.fiscal),

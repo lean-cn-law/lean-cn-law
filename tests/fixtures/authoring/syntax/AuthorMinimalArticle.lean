@@ -578,6 +578,56 @@ example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
 #guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
   !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- Only an actual dependency makes the shared pair the result. A copy
+-- or a shadowing let has the same behavior but does not read that pair.
+formalized_article sharedDataExample retained_from .enacted2020 where
+  | S sharedData source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model payload := (sharedData.members, sharedData.act) =>
+          model applies := (fun (who what : ObjectId) => payload.1.contains who && what == payload.2) => node }
+
+example : sharedData.model.Shape := ⟨sharedData.members, sharedData.payload⟩
+#guard sharedData.applies ⟨"a"⟩ ⟨"x"⟩ && !sharedData.applies ⟨"z"⟩ ⟨"x"⟩
+
+formalized_article copiedDataExample retained_from .enacted2020 where
+  | S copiedData source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model payload := (copiedData.members, copiedData.act) =>
+          model applies := (fun (who what : ObjectId) => copiedData.members.contains who && what == copiedData.act) => node }
+
+example : copiedData.model.Shape := ⟨copiedData.members⟩
+#guard copiedData.applies ⟨"a"⟩ ⟨"x"⟩
+
+formalized_article shadowedDataExample retained_from .enacted2020 where
+  | S shadowedData source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model payload := (shadowedData.members, shadowedData.act) =>
+          model applies := (fun (who what : ObjectId) => let payload := (shadowedData.members, shadowedData.act); payload.1.contains who && what == payload.2) => node }
+
+example : shadowedData.model.Shape := ⟨shadowedData.members⟩
+#guard shadowedData.applies ⟨"a"⟩ ⟨"x"⟩
+
 -- Even a value-equal literal does not read the collection.
 formalized_article detachedQueryExample retained_from .enacted2020 where
   | S detachedQuery source 135 "1"

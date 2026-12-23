@@ -69,7 +69,7 @@ formalized_article article83
                 { explanation := "实际就职为该职务此前继续行权的终点。" }
         | ADP "为止", { explanation := "终点以实际就职为准。", value := .term continuance.inaugurate }
       , { formalization := fun node =>
-          model root_field offices := continuance.incumbents =>
+          model offices := continuance.incumbents =>
           model continuityAt :=
             (fun (office : (ClauseKey `office)) (outgoing transition : ObjectId) (asOf : Int)
                 (holding : ObjectId → (ClauseKey `office) → Int → FactStatus)

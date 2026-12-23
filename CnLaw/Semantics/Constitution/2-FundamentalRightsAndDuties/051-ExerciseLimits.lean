@@ -107,7 +107,7 @@ formalized_article article51
                     use_term exerciseLimits.rightTerm as otherRight =>
                       { explanation := "他人的权利亦受合法限定。" }
       , { formalization := fun node =>
-          model root_field restriction :
+          model restriction :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × ObjectId × FactStatus)
               (NKind × ObjectId × List ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizenStatus, kind, exercised) =>

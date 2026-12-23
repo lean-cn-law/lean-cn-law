@@ -79,7 +79,7 @@ formalized_article article49
           | PART "的", { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
       , { formalization := fun node =>
-          model root_field planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
+          model planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, married) => scope.and married
               blocked := fun _ => .negated
               effect := (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy) } =>

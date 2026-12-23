@@ -106,7 +106,7 @@ formalized_article article79
               model eligibleVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
                 { explanation := "国家副主席职务。" }
       , { formalization := fun node =>
-          model root_field conditions : (NKind × ObjectId × ObjectId × Nat × List ObjectId × List (ClauseKey `office)) :=
+          model conditions : (NKind × ObjectId × ObjectId × Nat × List ObjectId × List (ClauseKey `office)) :=
             (eligibility.permissionKind, eligibility.citizenCountry, eligibility.citizen, eligibility.minimumAge,
               eligibility.rights, eligibility.offices) =>
           model qualifiesAt :=

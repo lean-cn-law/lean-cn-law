@@ -91,7 +91,7 @@ formalized_article article60
             use_term presiding.electionTerm as election =>
               { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
-          model root_field deadline :
+          model deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
             (ordinary.committee, ordinary.obligation, ordinary.complete, ordinary.nextTerm,
               ordinary.nextCongress, ordinary.deputy, ordinary.election, ordinary.months) =>
@@ -247,7 +247,7 @@ formalized_article article60
             use_term presiding.electionTerm as election =>
               { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
-          model root_field deadline :
+          model deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
             (ordinary.committee, recovery.obligation, recovery.complete, recovery.nextTerm,
               recovery.nextCongress, recovery.deputy, recovery.election, recovery.years) =>

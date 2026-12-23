@@ -62,7 +62,7 @@ formalized_article article55
               model responsibility : ObjectId := ⟨"cn.constitution.art55.defenseDuty"⟩ =>
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
-          model root_field defenseRule :
+          model defenseRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId × CnLaw.LegalModel.ScopeQuantifier ×
                 List (ObjectId × ObjectId)) FactStatus) :=
@@ -122,7 +122,7 @@ formalized_article article55
               model responsibility : ObjectId := ⟨"cn.constitution.art55.obligation"⟩ =>
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
-          model root_field serviceRule :
+          model serviceRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId × ObjectId × List (ObjectId × ObjectId)) FactStatus) :=
             { applies := fun (scope, member) => scope.and member

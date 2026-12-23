@@ -101,7 +101,7 @@ formalized_article article86
             model responsibility : ObjectId := ⟨"cn.constitution.art86.responsibility"⟩ =>
               { explanation := "国务院的总理负责制。" }
       , { formalization := fun node =>
-          model root_field rule :=
+          model rule :=
             (councilResponsibility.council, councilResponsibility.head, councilResponsibility.responsibility) =>
           model responsibleHere :=
             (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
@@ -134,7 +134,7 @@ formalized_article article86
             model responsibility := councilResponsibility.responsibility =>
               { explanation := "部委各自的负责制。" }
       , { formalization := fun node =>
-          model root_field rules :=
+          model rules :=
             (List.zip departmentResponsibility.categories departmentResponsibility.heads) =>
           model responsibilityAt :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office))

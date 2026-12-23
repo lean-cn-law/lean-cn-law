@@ -111,7 +111,7 @@ formalized_article article53
                 model morals := civicAdvocacy.civicVirtue =>
                   { explanation := "复用第二十四条的公德概念，不把国家提倡的内容直接当作违法判据。" }
       , { formalization := fun node =>
-          model root_field duties :
+          model duties :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × List (ObjectId × Option ObjectId × ObjectId)) FactStatus) :=
             { applies := fun (scope, member) => scope.and member

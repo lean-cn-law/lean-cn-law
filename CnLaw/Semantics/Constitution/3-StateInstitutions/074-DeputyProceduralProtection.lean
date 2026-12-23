@@ -78,7 +78,7 @@ formalized_article article74
             model trial : ObjectId := ⟨"cn.constitution.art74.trial"⟩ =>
               { explanation := "第二种明确列举的措施。" }
       , { formalization := fun node =>
-          model root_field authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
+          model authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
             (protection.presidium, protection.standingCommittee) =>
           model protectionAt :=
             (fun (person period event measure : ObjectId)

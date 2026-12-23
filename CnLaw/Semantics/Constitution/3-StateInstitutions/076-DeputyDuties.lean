@@ -99,7 +99,7 @@ formalized_article article76
               model implementation : ObjectId := ⟨"cn.constitution.art76.implementation"⟩ =>
                 { explanation := "须核对被协助的实施行为。" }
       , { formalization := fun node =>
-          model root_field duties :
+          model duties :
             (List (ObjectId × List ObjectId × Option ObjectId × Bool)) :=
               [(publicDuty.observe, publicDuty.provisions, some publicDuty.exemplary, false),
                 (publicDuty.keep, [publicDuty.secret], none, false),
@@ -195,7 +195,7 @@ formalized_article article76
             model serve : ObjectId := ⟨"cn.constitution.art76.serve"⟩ =>
               { explanation := "应努力为人民服务。" }
       , { formalization := fun node =>
-          model root_field duties :
+          model duties :
             (List (ObjectId × List ObjectId × Option ObjectId × ObjectId)) :=
               ([(publicContact.maintain, publicContact.contacts, some publicContact.close, publicContact.contactRelation)] ++
               (publicContact.responseActions.map fun action =>

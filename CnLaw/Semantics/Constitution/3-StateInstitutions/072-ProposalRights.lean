@@ -83,7 +83,7 @@ formalized_article article72
           | PART "的", { explanation := "前面整支限定议案。", value := .term proposal.belongs }
         | NOUN "议案" => model bill := billWork.bill => { explanation := "与第七十条同为议案。" }
       , { formalization := fun node =>
-          model root_field routes :=
+          model routes :=
             (proposal.respectively proposal.capacities proposal.authorities) =>
           model maySubmitAt :=
             (fun (person motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId) (body : CnLaw.Objects.ObjectRef)

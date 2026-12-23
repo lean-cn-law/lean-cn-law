@@ -44,7 +44,7 @@ formalized_article article56
           | PART "的", { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "义务成立不证明已经缴纳。" }
       , { formalization := fun node =>
-          model root_field taxRule :
+          model taxRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, member) => scope.and member

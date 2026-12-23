@@ -176,7 +176,7 @@ formalized_article article90
             model departmentalRule : ObjectId := ⟨"cn.constitution.art90.rule"⟩ =>
               { explanation := "部委发布的规章。" }
       , { formalization := fun node =>
-          model root_field rule :
+          model rule :
             (List CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
             (publication.publishers, publication.cabinetActs.2, publication.statute,
               publication.cabinetActs.1,

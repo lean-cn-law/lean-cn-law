@@ -39,7 +39,7 @@ formalized_article article82
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
               { explanation := "协助指向主席的工作。" }
       , { formalization := fun node =>
-          model root_field duty :
+          model duty :
             (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId) :=
             (.duty, assistance.vice, assistance.principal, assistance.assist, assistance.work) =>
           model assistanceAt :=
