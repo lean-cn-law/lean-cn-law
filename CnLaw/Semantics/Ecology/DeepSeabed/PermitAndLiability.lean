@@ -71,6 +71,14 @@ open CnLaw.LawSource (SourceText)
 @[legal_model] def mayEngageExplorationOrDevelopment (hasPermit hasIsaContract : FactStatus) : FactStatus :=
   hasPermit.and hasIsaContract
 
+/-- 许可与国际海底管理局合同缺一即否，均未排除但未齐备时待核。 -/
+theorem authorization_status (permit contract : FactStatus) :
+    mayEngageExplorationOrDevelopment permit contract =
+      if permit = .negated ∨ contract = .negated then .negated
+      else if permit = .established ∧ contract = .established then .established
+      else .undetermined := by
+  cases permit <;> cases contract <;> rfl
+
 @[legal_model] def activityAuthorizationBinding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourceArt8p2
      methods := [.literal]

@@ -7,8 +7,8 @@ Module `CnLaw.Semantics.Ecology.Desertification.Treatment`, namespace `CnLaw.Sem
 
 | Provision | Rule and scope of proof | Public theorems |
 |---|---|---|
-| Art. 28(1) | An entity or individual conducting treatment for profit departs from the plan. This establishes the first ground. | `planBreach_iff` |
-| Art. 29 | Completion triggers the duty to apply for inspection. On a pass the receiving department must issue a certificate. On failure the operator must continue treatment. Pending inspection and unknown status are distinct. | `duties_spec` |
+| Art. 28(1) | An entity or individual conducting treatment for profit departs from the plan. This establishes the first ground. Unknown compliance in for-profit treatment leaves the breach open. | `planBreach_iff`, `planBreach_status` |
+| Art. 29 | Completion triggers the duty to apply for inspection. On a pass the receiving department must issue a certificate. On failure the operator must continue treatment. Pending inspection and unknown status are distinct. Unknown inspection status leaves both certification and continued treatment open. | `duties_spec`, `duties_status` |
 | Art. 41 | Either the first ground or failure to continue as required after a failed inspection suffices. The local government department at or above county level responsible for receiving for-profit treatment applications orders cessation and correction within a time limit. | `violation_iff`, `order_iff` |
 | Art. 41 | An optional additional fine ranges from one to three times treatment costs, inclusive. An unknown cost cannot establish compliance with the range. | `fine_iff`, `unverified_cost`, `fine_boundaries`, `zero_cost` |
 
