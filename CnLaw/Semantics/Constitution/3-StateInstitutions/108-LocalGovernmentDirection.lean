@@ -49,7 +49,7 @@ formalized_article article108
                   model attached : ObjectId := ⟨"cn.relation.attachedTo"⟩ =>
                     { explanation := "工作部门须属于该政府。" }
               | NOUN "各工作部门" =>
-                  model department : ObjectId := ⟨"cn.organ.governmentDepartment"⟩ =>
+                  model department : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩) =>
                     { explanation := "所属各部门。" }
             | CCONJ "和", { explanation := "两类工作的领导关系。", value := .term governmentDirection.lead }
             | NOUN .conj  -- AI 层级原文：名词短语｜下级人民政府
@@ -58,7 +58,7 @@ formalized_article article108
                     { explanation := "不擅自收窄成下一级。" }
               | NOUN "人民政府" =>
                   use_term ordinaryLocal.governmentTerm =>
-                    model subordinate := (ObjectId.ofString ordinaryLocal.government.key) =>
+                    model subordinate := ordinaryLocal.government =>
                       { explanation := "不是同级政府。" }
           | PART "的", { explanation := "工作归属两类机关。", value := .term governmentDirection.lead }
         | NOUN "工作" =>
@@ -101,14 +101,16 @@ formalized_article article108
               { explanation := "本句未列命令。" }
       , { formalization := fun node =>
           model root_field competenceAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer link kind document form act =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer link (kind : ObjectRef) document form act => do
+              let .category sys cat := governmentDirection.actor | none
+              let .category issuerSystem issuerKind := kind | none
               if governmentDirection.issuers.contains (link, kind) && governmentDirection.remedies.contains act &&
                 form == governmentDirection.decision then
                 some (governmentDirection.mode,
                   facts.answer governmentDirection.inclusive [(⟨"role.body"⟩, actor),
-                    (⟨"role.organKind"⟩, ObjectId.ofString governmentDirection.actor.key),
+                    (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat),
                     (⟨"role.rank"⟩, governmentDirection.rank)],
-                  facts.answer link [(⟨"role.superior"⟩, actor), (⟨"role.issuer"⟩, issuer), (⟨"role.kind"⟩, kind)],
+                  facts.answer link [(⟨"role.superior"⟩, actor), (⟨"role.issuer"⟩, issuer), (⟨"role.issuerSystem"⟩, issuerSystem), (⟨"role.kind"⟩, issuerKind)],
                   facts.answer governmentDirection.defect [(⟨"role.decision"⟩, document),
                     (⟨"role.objectKind"⟩, form), (⟨"role.issuer"⟩, issuer)])
               else none) => node }
@@ -129,9 +131,9 @@ open CnLawNational.N.Constitution.S001
   rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rows.all fun r => String.join r.tree.tokens == String.join (i_232.rules.map (·.quote))
 #guard
-  let expected : List (ObjectId × ObjectId) :=
-    [(⟨"cn.relation.attachedTo"⟩, ⟨"cn.organ.governmentDepartment"⟩),
-     (⟨"cn.relation.subordinateLevel"⟩, ⟨"prc.local_people_government"⟩)]
+  let expected : List (ObjectId × ObjectRef) :=
+    [(⟨"cn.relation.attachedTo"⟩, .category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩),
+     (⟨"cn.relation.subordinateLevel"⟩, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩)]
   governmentDirection.issuers == expected && governmentDirection.agencies == expected
 #guard
   let actor : ObjectId := ⟨"test.government"⟩
@@ -140,17 +142,17 @@ open CnLawNational.N.Constitution.S001
   let form : ObjectId := ⟨"cn.qualifier.decision"⟩
   let defect : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
   let link : ObjectId := ⟨"cn.relation.attachedTo"⟩
-  let department : ObjectId := ⟨"cn.organ.governmentDepartment"⟩
+  let department : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩)
   let reading := governmentDirection.model.reading
   let record := fun key (roles : List (ObjectId × ObjectId)) =>
     (⟨fun role => roles.lookup role, ⟨doc, [], [⟨doc, key, true, ⟨fun d => d == 20201201⟩,
       .recorded reading.source⟩]⟩⟩ : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
   let rows := [record defect [(⟨"role.decision"⟩, doc), (⟨"role.objectKind"⟩, form), (⟨"role.issuer"⟩, unit)],
-    record link [(⟨"role.superior"⟩, actor), (⟨"role.issuer"⟩, unit), (⟨"role.kind"⟩, department)]]
+    record link [(⟨"role.superior"⟩, actor), (⟨"role.issuer"⟩, unit), (⟨"role.issuerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.kind"⟩, ⟨"cn.organ.governmentDepartment"⟩)]]
   let test := governmentDirection.competenceAt ⟨20201201, [⟨defect, [reading], []⟩,
     ⟨link, [reading], []⟩], rows, fun _ _ => true⟩ actor unit link
   test department doc form ⟨"cn.action.change"⟩ == some (.power, none, some true, some true) &&
     test department actor form ⟨"cn.action.revoke"⟩ == some (.power, none, some true, none) &&
     test department doc ⟨"cn.qualifier.order"⟩ ⟨"cn.action.revoke"⟩ == none &&
-    test ⟨"prc.local_people_government"⟩ doc form ⟨"cn.action.revoke"⟩ == none
+    test (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) doc form ⟨"cn.action.revoke"⟩ == none
 CNLAW-END-TESTS -/

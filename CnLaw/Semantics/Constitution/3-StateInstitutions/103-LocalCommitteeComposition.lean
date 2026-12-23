@@ -82,10 +82,11 @@ formalized_article article103
       | NOUN "工作" => model work := accountability.work => { explanation := "报告对象。" }
       , { formalization := fun node =>
           model root_field performanceAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) committee congress matter action =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) committee congress matter action => do
+              let .category sys cat := localSeats.recipient | none
               if localSeats.duties.contains action then
                 facts.answer action [(⟨"role.actor"⟩, committee), (⟨"role.actorKind"⟩, localSeats.committee),
-                  (localSeats.same, congress), (⟨"role.recipientKind"⟩, ObjectId.ofString localSeats.recipient.key),
+                  (localSeats.same, congress), (⟨"role.recipientSystem"⟩, sys), (⟨"role.recipientKind"⟩, cat),
                   (⟨"role.matter"⟩, matter), (⟨"role.subject"⟩, localSeats.work)]
               else none) => node }
     | PUNCT "。"
@@ -209,7 +210,7 @@ open CnLawNational.N.Constitution.S001
     let scope := ["prc.state_administrative_organ"] ++ (if e == .amended2018 then ["prc.supervision_organ"] else []) ++
       ["prc.people_court","prc.people_procuratorate"]
     let missing := query ⟨20201201, [], [], fun _ _ => true⟩ ⟨"person"⟩ ⟨"body"⟩ oversight ⟨"employer"⟩
-    actor.key == "prc.local_people_congress" && inclusive == ⟨"relation.rank.atLeast"⟩ &&
+    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && inclusive == ⟨"relation.rank.atLeast"⟩ &&
       rank == ⟨"cn.rank.local.county"⟩ && committee == ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
       mode == .prohibition && (categories.map (·.key)) == scope &&
       missing == (if e == .amended2018 then some (none, none) else none)

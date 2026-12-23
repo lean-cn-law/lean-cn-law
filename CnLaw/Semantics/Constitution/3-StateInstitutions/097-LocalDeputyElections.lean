@@ -122,18 +122,23 @@ formalized_article article97
                 item.1 == kind && (item.2.isNone || item.2 == districts)
               match localElection.indirectAreas.any accepts, localElection.directAreas.any accepts with
               | true, false => some (localElection.upper, localElection.deputy, localElection.elect,
-                  ObjectId.ofString localElection.electorCongress.key, localElection.immediatelyBelow)
+                  (Sum.inl localElection.electorCongress : ObjectRef ⊕ ObjectId), localElection.immediatelyBelow)
               | false, true => some (localElection.lower, localElection.directDeputy, localElection.directElection,
-                  localElection.voters, localElection.direct)
+                  Sum.inr localElection.voters, localElection.direct)
               | _, _ => none) =>
           model electionAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
                 kind districts event actor body candidate => do
               let (organ, role, action, who, how) ← localElection.route kind districts
-              facts.answer action [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
-                (⟨"role.actorKind"⟩, who), (⟨"role.mode"⟩, how), (⟨"role.body"⟩, body),
-                (⟨"role.bodyKind"⟩, ObjectId.ofString organ.key), (⟨"role.areaKind"⟩, kind),
-                (⟨"role.candidate"⟩, candidate), (⟨"role.position"⟩, role)]) => node }
+              let .category sys cat := organ | none
+              let actorRoles : List (ObjectId × ObjectId) ← match who with
+                | .inl (.category system category) => some [(⟨"role.actorSystem"⟩, system), (⟨"role.actorKind"⟩, category)]
+                | .inr voter => some [(⟨"role.actorKind"⟩, voter)]
+                | _ => none
+              facts.answer action (actorRoles ++ ([(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
+                (⟨"role.mode"⟩, how), (⟨"role.body"⟩, body),
+                (⟨"role.bodySystem"⟩, sys), (⟨"role.bodyKind"⟩, cat), (⟨"role.areaKind"⟩, kind),
+                (⟨"role.candidate"⟩, candidate), (⟨"role.position"⟩, role)] : List (ObjectId × ObjectId)))) => node }
     | PUNCT "。"
 
   | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
@@ -159,10 +164,11 @@ formalized_article article97
       | VERB "规定" => model prescribe := reservation.prescribe => { explanation := "不从产生办法推出具体名额。" }
       , { formalization := fun node =>
           model root_field regulatedBy :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) provision matter =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) provision matter => do
+              let .category sys cat := localQuota.owner | none
               if localQuota.matters.contains matter then
                 facts.answer localQuota.prescribe [(⟨"role.provision"⟩, provision),
-                  (⟨"role.organKind"⟩, ObjectId.ofString localQuota.owner.key),
+                  (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat),
                   (⟨"role.form"⟩, localQuota.statute), (⟨"role.subject"⟩, matter)]
               else none) => node }
     | PUNCT "。"
@@ -185,8 +191,8 @@ open CnLawNational.N.Constitution.S001
       String.join (rules.map (·.quote)) == String.join r.tree.tokens
 #guard
   let path := fun area flag => (localElection.route area flag).map fun r => r.2.2.2
-  let via := some ((⟨"prc.local_people_congress"⟩ : ObjectId), (⟨"relation.administration.immediateLower"⟩ : ObjectId))
-  let direct := some ((⟨"cn.role.elector"⟩ : ObjectId), (⟨"cn.election.direct"⟩ : ObjectId))
+  let via := some ((Sum.inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩) : ObjectRef ⊕ ObjectId), (⟨"relation.administration.immediateLower"⟩ : ObjectId))
+  let direct := some ((Sum.inr ⟨"cn.role.elector"⟩ : ObjectRef ⊕ ObjectId), (⟨"cn.election.direct"⟩ : ObjectId))
   [divisionOutline.kindProvince, divisionOutline.kindMunicipality].all (fun k => path k none == via) &&
     [divisionOutline.kindCounty, cityDivision.district, divisionOutline.kindTownship,
       divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all (fun k => path k none == direct) &&
@@ -199,7 +205,7 @@ open CnLawNational.N.Constitution.S001
   let person : ObjectId := ⟨"test.candidate"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
     (⟨"role.actorKind"⟩, ⟨"cn.role.elector"⟩), (⟨"role.mode"⟩, ⟨"cn.election.direct"⟩),
-    (⟨"role.body"⟩, body), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
+    (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
     (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
   let reading := localElection.model.reading

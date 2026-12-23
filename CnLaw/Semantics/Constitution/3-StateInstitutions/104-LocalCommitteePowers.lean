@@ -82,25 +82,25 @@ formalized_article article104
                     { explanation := "本级政府。" }
             | PUNCT "、"
             | NOUN "监察委员会" .conj retained_from .amended2018 =>
-                model commission := stateOrganAccountability.supervisionCommission =>
+                model commission : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.supervisionCommission.key)) =>
                   { explanation := "本款自二〇一八年明列。" }
             | PUNCT "、" retained_from .amended2018
             | NOUN "人民法院" .conj =>
-                model court := stateOrganAccountability.court =>
+                model court : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.court.key)) =>
                   { explanation := "监督其工作。" }
             | CCONJ "和", { explanation := "检察院与前列机关同受监督。", value := .term standingPowers.inspect }
             | NOUN "人民检察院" .conj =>
-                model prosecution := stateOrganAccountability.procuratorate =>
+                model prosecution : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.procuratorate.key)) =>
                   { explanation := "不等同法院。" }
           | PART "的", { explanation := "各机关工作。", value := .term standingPowers.inspect }
         | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ => { explanation := "监督的对象。" }
     | PUNCT "；"
     | VERB .conj model cancellation :=
       -- AI 层级原文：动词短语｜撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议
-        (fun (organ : ObjectId) level instrument =>
-          if organ == ObjectId.ofString governmentIssuer.key && level == sameLevel && instruments.contains instrument then
+        (fun (organ : ObjectRef) level instrument =>
+          if organ == governmentIssuer && level == sameLevel && instruments.contains instrument then
             some (revoke, unsuitable)
-          else if organ == ObjectId.ofString congressIssuer.key && level == lower && instrument == resolution then
+          else if organ == congressIssuer && level == lower && instrument == resolution then
             some (rescind, inappropriate)
           else none)
       | VERB  -- AI 层级原文：动词短语｜撤销本级人民政府的不适当的决定和命令
@@ -156,11 +156,12 @@ formalized_article article104
     | PUNCT "；"
     | VERB .conj model deputyAction :=
       -- AI 层级原文：动词短语｜在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表
-        (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) session body act =>
+        (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) session body act => do
+          let .category sys cat := recessBody | none
           if deputyActs.contains act then
             some (higher, targetBody, individual, seat,
               facts.answer recess [(⟨"role.session"⟩, session), (⟨"role.body"⟩, body),
-                (own, ObjectId.ofString recessBody.key)])
+                (⟨"role.ownerSystem"⟩, sys), (own, cat)])
           else none)
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在本级人民代表大会闭会期间
         | ADP "在", { explanation := "仅最后一组的期间。", value := .term standingPowers.recess }
@@ -215,8 +216,8 @@ open CnLawNational.N.Constitution.S001
     .amended1999, .amended2004, .amended2018]
   dates.all fun e => (standingPowers.modelAt e).any fun m =>
     let (_, rank, _, actor, major, oversight, revoke, staffing, _) := m.expected
-    let government : ObjectId := ⟨"prc.local_people_government"⟩
-    let congress : ObjectId := ⟨"prc.local_people_congress"⟩
+    let government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
+    let congress : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
     let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
     let lower : ObjectId := ⟨"relation.administration.immediateLower"⟩
     let resolution : ObjectId := ⟨"cn.subject.localResolution"⟩
@@ -225,7 +226,7 @@ open CnLawNational.N.Constitution.S001
     let agencies := ["prc.local_people_government"] ++
       (if e == .amended2018 then ["prc.supervision_organ"] else []) ++
       ["prc.people_court","prc.people_procuratorate"]
-    (oversight.2.2.1.map (·.key)) == agencies && oversight.2.1 == same &&
+    oversight.2.2.1 == (agencies.map fun k => ObjectRef.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString k)) && oversight.2.1 == same &&
       actor == ⟨"cn.organ.localCongress.standingCommittee"⟩ && rank == ⟨"cn.rank.local.county"⟩ &&
       major.1 == [⟨"cn.action.discuss"⟩, ⟨"cn.action.decide"⟩] &&
       major.2.2.2.1 == ⟨"cn.qualifier.major"⟩ && staffing.1.2 == ⟨"cn.scope.competence"⟩ &&
@@ -241,7 +242,7 @@ open CnLawNational.N.Constitution.S001
     let body : ObjectId := ⟨"test.congress"⟩
     let recess : ObjectId := ⟨"cn.condition.localCongressRecess"⟩
     let roles : List (ObjectId × ObjectId) := [(⟨"role.session"⟩, event), (⟨"role.body"⟩, body),
-      (⟨"cn.relation.sameLevel"⟩, ⟨"prc.local_people_congress"⟩)]
+      (⟨"role.ownerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"cn.relation.sameLevel"⟩, ⟨"prc.local_people_congress"⟩)]
     let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
       ⟨fun role => roles.lookup role,
         ⟨event, [], [⟨event, recess, true, ⟨fun d => d == 20201201⟩, .recorded m.reading.source⟩]⟩⟩

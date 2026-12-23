@@ -59,10 +59,11 @@ formalized_article article99
                 { explanation := "遵守证据不代替执行。" }
       , { formalization := fun node =>
           model root_field ensureAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution territory standard activity =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution territory standard activity => do
+              let .category sys cat := localGuarantee.body | none
               if localGuarantee.standards.contains standard && localGuarantee.implementation.contains activity then
                 facts.answer localGuarantee.ensure [(⟨"role.actor"⟩, institution),
-                  (⟨"role.organKind"⟩, ObjectId.ofString localGuarantee.body.key),
+                  (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat),
                   (localGuarantee.area, territory), (⟨"role.standard"⟩, standard), (⟨"role.activity"⟩, activity)]
               else none) => node }
     | PUNCT "；"
@@ -194,11 +195,12 @@ formalized_article article99
                 { explanation := "不能据此改变政府命令。" }
       , { formalization := fun node =>
           model root_field remedyAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer decision act =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer decision act => do
+              let .category sys cat := countyOversight.body | none
               if countyOversight.remedies.contains act then
                 some (countyOversight.modality, countyOversight.choice,
                   facts.answer countyOversight.inclusive [(⟨"role.body"⟩, actor),
-                    (⟨"role.organKind"⟩, ObjectId.ofString countyOversight.body.key), (⟨"role.rank"⟩, countyOversight.rank)],
+                    (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat), (⟨"role.rank"⟩, countyOversight.rank)],
                   facts.answer countyOversight.defect [(⟨"role.decision"⟩, decision),
                     (⟨"role.objectKind"⟩, countyOversight.decision), (⟨"role.issuer"⟩, issuer),
                     (⟨"role.issuerKind"⟩, countyOversight.issuer), (countyOversight.same, actor)])

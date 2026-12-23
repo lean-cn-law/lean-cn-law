@@ -193,7 +193,7 @@ formalized_article article107
               model higher : ObjectId := ⟨"cn.relation.superiorLevel"⟩ =>
                 { explanation := "上级不局限于上一级。" }
           | NOUN "国家行政机关" =>
-              model administration := stateOrganAccountability.administration =>
+              model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.administration.key)) =>
                 { explanation := "不能换成人大。" }
           | PART "的", { explanation := "限定决定和命令。", value := .term townshipDuties.administration }
           | NOUN collect orders  -- AI 层级原文：名词短语｜决定和命令
@@ -294,7 +294,7 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
   dates.all fun e => (countyAdministration.modelAt e).any fun m =>
     let (threshold, _, actor, authority, management, publication, personnel) := m.expected
     let (_, territory, activities, _, _, matters, scope, _) := management
-    actor.key == "prc.local_people_government" && threshold == ⟨"cn.rank.local.county"⟩ &&
+    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ && threshold == ⟨"cn.rank.local.county"⟩ &&
       authority.2 == ⟨"cn.scope.competence"⟩ && territory == ⟨"cn.scope.ownAdministrativeArea"⟩ &&
       activities.length == 6 && scope == ⟨"cn.scope.nonExhaustive"⟩ &&
       matters.length == (if e == .amended2018 then 6 else 7) &&
@@ -310,7 +310,7 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
   let order : ObjectId := ⟨"cn.qualifier.order"⟩
   let resolution : ObjectId := ⟨"cn.subject.localResolution"⟩
   let congress := ordinaryLocal.congress
-  let agency := stateOrganAccountability.administration
+  let agency : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩
   (execute congress peer resolution).isSome && (execute agency superior order).isSome &&
     (execute congress peer order).isNone && (execute agency superior resolution).isNone &&
     (execute agency peer order).isNone &&

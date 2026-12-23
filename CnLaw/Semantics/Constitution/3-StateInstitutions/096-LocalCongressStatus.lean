@@ -17,7 +17,7 @@ formalized_article article96
   | S localStatus source "1"  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
     | NOUN "地方各级人民代表大会" =>
         use_term powerOrgans.localCongressTerm =>
-          model body := ordinaryLocal.congress =>
+          model body := powerOrgans.localCongress =>
             { explanation := "地方各级人大，不含全国人大或同级政府。" }
     | VERB  -- AI 层级原文：动词短语｜是地方国家权力机关
       | VERB "是" => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
@@ -35,9 +35,11 @@ formalized_article article96
           model status :=
             (localStatus.classification, localStatus.body, localStatus.level, localStatus.power, localStatus.kind) =>
           model instanceAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution place => do
+              let .category system kind := localStatus.body | none
+              guard (facts.classificationAt system institution kind == some true)
               facts.answer localStatus.kind [(⟨"role.institution"⟩, institution), (⟨"role.place"⟩, place),
-                (⟨"role.organKind"⟩, ObjectId.ofString localStatus.body.key),
+                (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
                 (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)]) => node }
     | PUNCT "。"
 
@@ -53,7 +55,7 @@ formalized_article article96
         | PART "的", { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm =>
-            model body := localStatus.body =>
+            model body := powerOrgans.localCongress =>
               { explanation := "受县级以上限定的地方人大。" }
     | VERB  -- AI 层级原文：动词短语｜设立常务委员会
       | VERB "设立" =>
@@ -67,9 +69,11 @@ formalized_article article96
             (localStanding.body, localStanding.inclusive, localStanding.threshold,
               localStanding.establish, localStanding.committee) =>
           model appliesAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution => do
+              let .category system kind := localStanding.body | none
+              guard (facts.classificationAt system institution kind == some true)
               facts.answer localStanding.inclusive [(⟨"role.institution"⟩, institution),
-                (⟨"role.organKind"⟩, ObjectId.ofString localStanding.body.key),
+                (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
                 (⟨"role.threshold"⟩, localStanding.threshold)]) =>
           model establishmentAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution committee =>
@@ -95,9 +99,9 @@ open CnLawNational.N.Constitution.S001
     i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules
       rules.map (·.quote) == [String.join r.tree.tokens]
-#guard localStatus.status == (.definition, ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.localLevel"⟩,
+#guard localStatus.status == (.definition, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.localLevel"⟩,
   ⟨"cn.constitution.statePower"⟩, ⟨"cn.constitution.statePowerOrgan"⟩)
-#guard localStanding.mandate == (⟨"prc.local_people_congress"⟩, ⟨"relation.rank.atLeast"⟩,
+#guard localStanding.mandate == (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"relation.rank.atLeast"⟩,
   ⟨"cn.rank.local.county"⟩, ⟨"cn.action.establishLocalOrgan"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩)
 #guard
   let owner : ObjectId := ⟨"fixture.local.congress"⟩
@@ -108,16 +112,36 @@ open CnLawNational.N.Constitution.S001
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨owner, [], [⟨owner, relation, value, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let rank := fun who kind => observe [(⟨"role.institution"⟩, who), (⟨"role.organKind"⟩, kind),
+  let system : ObjectId := ⟨"cn.classification.state-organ"⟩
+  let rank := fun who kind => observe [(⟨"role.institution"⟩, who), (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
     (⟨"role.threshold"⟩, localStanding.threshold)] localStanding.inclusive
   let done := observe [(⟨"role.institution"⟩, owner), (⟨"role.committee"⟩, committee),
     (⟨"role.organKind"⟩, localStanding.committee)] localStanding.establish true
-  let facts := fun rows => (⟨20201201, [⟨localStanding.inclusive, [reading], []⟩,
-    ⟨localStanding.establish, [reading], []⟩], rows, fun _ _ => true⟩ :
+  let life := CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ owner
+    ⟨fun (_ : Nat) => true⟩ (.recorded reading.source) true
+  let membership := fun sys untilDay => CnLaw.Objects.RelationClaims.classificationRecord
+    ⟨"fixture.class"⟩ sys owner ⟨"prc.local_people_congress"⟩
+    ⟨fun (d : Nat) => d < untilDay⟩ (.recorded reading.source) true
+  let evidence := fun rows => (⟨20201201, [⟨localStanding.inclusive, [reading], []⟩,
+    ⟨CnLaw.Objects.RelationClaims.classificationKey, [reading], []⟩,
+    ⟨localStatus.kind, [reading], []⟩, ⟨localStanding.establish, [reading], []⟩], rows, fun _ _ => true⟩ :
       RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
+  let facts := fun rows => evidence (life :: membership system 20201202 :: rows)
   let ok := rank owner ⟨"prc.local_people_congress"⟩ true
   let check := fun rows => localStanding.establishmentAt (facts rows) owner committee
-  localStanding.appliesAt (facts [ok]) owner == some true &&
+  let withProof := fun extra => localStanding.establishmentAt (evidence (ok :: done :: extra)) owner committee
+  let place : ObjectId := ⟨"fixture.place"⟩
+  let status := observe [(⟨"role.institution"⟩, owner), (⟨"role.place"⟩, place),
+    (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩),
+    (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)] localStatus.kind true
+  localStatus.instanceAt (facts [status]) owner place == some true &&
+    localStatus.instanceAt (facts [status]) other place == none &&
+    localStatus.instanceAt (evidence [life,status]) owner place == none &&
+    withProof [life, membership system 20201202] == some true &&
+    withProof [life, membership ⟨"cn.classification.administrative-division"⟩ 20201202] == none &&
+    withProof [life, membership system 20201201] == none &&
+    withProof [membership system 20201202] == none &&
+    localStanding.appliesAt (facts [ok]) owner == some true &&
     localStanding.appliesAt (facts [rank owner ⟨"prc.local_people_congress"⟩ false]) owner == some false &&
     check [ok,done] == some true && check [ok] == none && check [done] == none &&
     check [rank owner ⟨"prc.local_people_government"⟩ true,done] == none &&

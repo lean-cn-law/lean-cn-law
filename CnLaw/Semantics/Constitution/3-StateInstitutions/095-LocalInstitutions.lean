@@ -50,11 +50,12 @@ formalized_article article95
             { explanation := "规定当地设立机关，不证明某地已经完成设立。" }
       | NOUN collect bodies  -- AI 层级原文：名词短语｜人民代表大会和人民政府
         | NOUN "人民代表大会" =>
-            model congress := powerOrgans.localCongressHead =>
+            model congress := powerOrgans.localCongress =>
               { explanation := "本地的人大，不指全国人大。" }
         | CCONJ "和"
         | NOUN "人民政府" .conj export_term governmentTerm =>
-            model government := autonomousComposition.government =>
+            model government : ObjectRef :=
+              (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString autonomousComposition.government.key)) =>
               { explanation := "与人大并列的政府类别，不把自治地方的限定移入。" }
       , { formalization := fun node =>
           model root_field required :=
@@ -64,10 +65,11 @@ formalized_article article95
           model establishedAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
                 system area body place =>
-              if ordinaryLocal.required system area body then
+              do
+                guard (ordinaryLocal.required system area body)
+                let .category organSystem kind := body | none
                 facts.answer ordinaryLocal.establish [(⟨"role.place"⟩, place), (⟨"role.areaKind"⟩, area),
-                  (⟨"role.organKind"⟩, ObjectId.ofString body.key)]
-              else none) => node }
+                  (⟨"role.organSystem"⟩, organSystem), (⟨"role.organKind"⟩, kind)]) => node }
     | PUNCT "。"
 
   | S localOrganization source "2"  -- AI 层级原文：句子｜地方各级人民代表大会和地方各级人民政府的组织由法律规定。
@@ -76,7 +78,7 @@ formalized_article article95
         | NOUN collect organs  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府
           | NOUN "地方各级人民代表大会" =>
               use_term powerOrgans.localCongressTerm =>
-                model congress := ordinaryLocal.congress =>
+                model congress := powerOrgans.localCongress =>
                   { explanation := "地方各级的人大，取机关类别核对组织规定。" }
           | CCONJ "和"
           | NOUN "地方各级人民政府" .conj export_term localGovernmentTerm =>
@@ -102,10 +104,11 @@ formalized_article article95
                 form == localOrganization.statute) =>
           model provisionAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) body matter form provision =>
-              if localOrganization.reserved body matter form then
+              do
+                guard (localOrganization.reserved body matter form)
+                let .category organSystem kind := body | none
                 facts.answer localOrganization.prescribe [(⟨"role.provision"⟩, provision),
-                  (⟨"role.organKind"⟩, ObjectId.ofString body.key), (⟨"role.subject"⟩, matter)]
-              else none) => node }
+                  (⟨"role.organSystem"⟩, organSystem), (⟨"role.organKind"⟩, kind), (⟨"role.subject"⟩, matter)]) => node }
     | PUNCT "。"
 
   | S autonomousLocal source "3"  -- AI 层级原文：句子｜自治区、自治州、自治县设立自治机关。
@@ -225,18 +228,19 @@ open CnLawNational.N.Constitution.S001
   let system := divisionOutline.system
   let other := autonomousLocal.required system
   ordinaryLocal.areas.all (fun area =>
-    ordinaryLocal.required system area powerOrgans.localCongressHead &&
-    ordinaryLocal.required system area ⟨"prc.local_people_government"⟩ &&
+    ordinaryLocal.required system area powerOrgans.localCongress &&
+    ordinaryLocal.required system area (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) &&
     !other area autonomousLocal.organ) &&
+  !ordinaryLocal.required system ordinaryLocal.city (.category system ⟨"prc.local_people_congress"⟩) &&
   !ordinaryLocal.required ⟨"other.system"⟩ ordinaryLocal.city ordinaryLocal.congress &&
   autonomousLocal.areas == [divisionOutline.kindAutonomousRegion,
     divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] &&
   autonomousLocal.areas.all (fun area => other area ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩ &&
-    !other area ordinaryLocal.congress) && autonomousLocal.establish == ordinaryLocal.establish
+    !other area powerOrgans.localCongressHead) && autonomousLocal.establish == ordinaryLocal.establish
 #guard
   let place : ObjectId := ⟨"fixture.locality"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.place"⟩, place),
-    (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩)]
+    (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.organSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩)]
   let reading := ordinaryLocal.model.reading
   let act : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=

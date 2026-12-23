@@ -50,7 +50,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
           model root_field termFor :=
-            (fun (body : CnLaw.Organization.OrgType) (kind : ObjectId) (districts : Option Bool) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == originalFive.body && originalFive.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
                 some (originalFive.eachTerm, originalFive.duration, originalFive.years, originalFive.year)
@@ -103,7 +103,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
           model root_field termFor :=
-            (fun (body : CnLaw.Organization.OrgType) (kind : ObjectId) (districts : Option Bool) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == originalThree.body && originalThree.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
                 some (originalThree.eachTerm, originalThree.duration, originalThree.years, originalThree.year)
@@ -146,7 +146,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
           model root_field termFor :=
-            (fun (body : CnLaw.Organization.OrgType) (kind : ObjectId) (districts : Option Bool) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == revisedFive.body && revisedFive.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
                 some (revisedFive.eachTerm, revisedFive.duration, revisedFive.years, revisedFive.year)
@@ -181,7 +181,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
           model root_field termFor :=
-            (fun (body : CnLaw.Organization.OrgType) (kind : ObjectId) (districts : Option Bool) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == revisedThree.body && revisedThree.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
                 some (revisedThree.eachTerm, revisedThree.duration, revisedThree.years, revisedThree.year)
@@ -202,7 +202,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
           model termFor :=
-            (fun (body : CnLaw.Organization.OrgType) =>
+            (fun (body : CnLaw.Objects.ObjectRef) =>
               if body == uniformTerm.body then
                 some (uniformTerm.eachTerm, uniformTerm.duration, uniformTerm.years, uniformTerm.year)
               else none) => node }

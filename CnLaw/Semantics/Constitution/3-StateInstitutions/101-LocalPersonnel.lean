@@ -206,7 +206,8 @@ formalized_article article101
       , { formalization := fun node =>
           model root_field procedureAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event act institution position
-                candidate superiorChief committee =>
+                candidate superiorChief committee => do
+              let .category sys cat := procuratorApproval.owner | none
               if procuratorApproval.triggers.contains act && institution == procuratorApproval.institution &&
                 position == procuratorApproval.position then
                 some (procuratorApproval.required,
@@ -219,7 +220,7 @@ formalized_article article101
                   facts.answer procuratorApproval.approve [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
                     (⟨"role.candidate"⟩, candidate), (⟨"role.actor"⟩, committee),
                     (⟨"role.organKind"⟩, procuratorApproval.committee),
-                    (procuratorApproval.level, ObjectId.ofString procuratorApproval.owner.key)])
+                    (⟨"role.ownerSystem"⟩, sys), (procuratorApproval.level, cat)])
               else none) => node }
     | PUNCT "。"
 
@@ -248,7 +249,7 @@ open CnLawNational.N.Constitution.S001
     entry ⟨"prc.people_procuratorate"⟩ ⟨"cn.office.procuratorGeneral"⟩]
   dates.all fun e => (localOfficers.modelAt e).any fun m =>
     let (actor, inclusive, rank, actions, positions) := m.expected
-    actor.key == "prc.local_people_congress" && inclusive == ⟨"relation.rank.atLeast"⟩ &&
+    actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && inclusive == ⟨"relation.rank.atLeast"⟩ &&
       rank == ⟨"cn.rank.local.county"⟩ && actions == [⟨"cn.action.elect"⟩, ⟨"cn.action.remove"⟩] &&
       positions == (if e == .amended2018 then
         entry ⟨"prc.supervision_organ"⟩ ⟨"cn.office.supervisionDirector"⟩ :: fixed else fixed)
@@ -267,7 +268,7 @@ open CnLawNational.N.Constitution.S001
   let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.action"⟩, elect),
     (⟨"role.candidate"⟩, person), (⟨"role.actor"⟩, committee),
     (⟨"role.organKind"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩),
-    (⟨"cn.relation.superiorLevel"⟩, ⟨"prc.local_people_congress"⟩)]
+    (⟨"role.ownerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"cn.relation.superiorLevel"⟩, ⟨"prc.local_people_congress"⟩)]
   let reading := procuratorApproval.model.reading
   let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,

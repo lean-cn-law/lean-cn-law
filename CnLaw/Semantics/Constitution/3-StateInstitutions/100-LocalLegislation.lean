@@ -98,9 +98,9 @@ formalized_article article100
       | VERB "备案" => model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ => { explanation := "备案不等同批准。" }
       , { formalization := fun node =>
           model root_field procedure :=
-            (fun (area actor : ObjectId) =>
+            (fun (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) =>
               if provinceLegislation.areas.contains area &&
-                 [ObjectId.ofString provinceLegislation.congress.key, provinceLegislation.committee].contains actor then
+                 [Sum.inl provinceLegislation.congress, Sum.inr provinceLegislation.committee].contains actor then
                 some (provinceLegislation.discretion, provinceLegislation.enact, provinceLegislation.instrument,
                   provinceLegislation.submit, provinceLegislation.recipient, provinceLegislation.file)
               else none) => node }
@@ -217,9 +217,9 @@ formalized_article article100
             { explanation := "获准不表示已施行。" }
       , { formalization := fun node =>
           model root_field procedure :=
-            (fun (area : ObjectId) (districts : Option Bool) (actor parent : ObjectId) =>
+            (fun (area : ObjectId) (districts : Option Bool) (actor : ObjectRef ⊕ ObjectId) (parent : ObjectId) =>
               if (area, districts) == cityLegislation.city && cityLegislation.receivingAreas.contains parent &&
-                [ObjectId.ofString cityLegislation.congress.key, cityLegislation.committee].contains actor then
+                [Sum.inl cityLegislation.congress, Sum.inr cityLegislation.committee].contains actor then
                 some (cityLegislation.discretion, cityLegislation.basis, cityLegislation.enact,
                   cityLegislation.instrument, cityLegislation.submit, cityLegislation.home, parent,
                   cityLegislation.recipient, cityLegislation.approval, cityLegislation.after, cityLegislation.implement)
@@ -250,7 +250,7 @@ open CnLawNational.N.Constitution.S001
   dates.filter (fun e => (cityLegislation.modelAt e).isSome) == [.amended2018] &&
     dates.all (fun e => (provinceLegislation.modelAt e).isSome)
 #guard
-  let body : ObjectId := ⟨"prc.local_people_congress"⟩
+  let body : ObjectRef ⊕ ObjectId := .inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)
   let committee : ObjectId := ⟨"cn.organ.localCongress.standingCommittee"⟩
   let filing := fun area organ => (provinceLegislation.procedure area organ).map fun r => r.2.2.2.2
   let consent := fun flag actor parent =>
@@ -258,14 +258,14 @@ open CnLawNational.N.Constitution.S001
   let target := some (committee, (⟨"cn.action.approve"⟩ : ObjectId),
     (⟨"relation.time.after"⟩ : ObjectId), (⟨"cn.action.bringIntoEffect"⟩ : ObjectId))
   filing divisionOutline.kindProvince body == some (⟨"cn-npcsc"⟩, ⟨"cn.action.fileForRecord"⟩) &&
-    filing divisionOutline.kindMunicipality committee == filing divisionOutline.kindProvince body &&
+    filing divisionOutline.kindMunicipality (.inr committee) == filing divisionOutline.kindProvince body &&
     filing divisionOutline.kindAutonomousRegion body == none &&
-    consent (some true) committee divisionOutline.kindProvince == target &&
+    consent (some true) (.inr committee) divisionOutline.kindProvince == target &&
     consent (some true) body divisionOutline.kindAutonomousRegion == target &&
     consent none body divisionOutline.kindProvince == none &&
     consent (some false) body divisionOutline.kindProvince == none &&
     consent (some true) body divisionOutline.kindMunicipality == none &&
-    consent (some true) ⟨"cn-npcsc"⟩ divisionOutline.kindProvince == none
+    consent (some true) (.inr ⟨"cn-npcsc"⟩) divisionOutline.kindProvince == none
 #guard
   let actor : ObjectId := ⟨"test.local"⟩
   let city : ObjectId := ⟨"test.city"⟩

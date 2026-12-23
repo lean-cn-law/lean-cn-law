@@ -185,7 +185,7 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
   let person : ObjectId := ⟨"test.candidate"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
     (⟨"role.actorKind"⟩, ⟨"cn.role.elector"⟩), (⟨"role.mode"⟩, ⟨"cn.election.direct"⟩),
-    (⟨"role.body"⟩, body), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
+    (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
     (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
   let reading := localElection.model.reading

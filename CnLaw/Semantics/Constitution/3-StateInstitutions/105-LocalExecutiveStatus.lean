@@ -54,9 +54,10 @@ formalized_article article105
               { explanation := "复用执行关系，不移入最高层级。" }
       , { formalization := fun node =>
           model root_field executesFor :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) government organ area =>
+            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) government organ area => do
+              let .category sys cat := localExecutive.government | none
               facts.answer localExecutive.executive [(⟨"role.actor"⟩, government), (⟨"role.principal"⟩, organ),
-                (⟨"role.place"⟩, area), (⟨"role.actorKind"⟩, ObjectId.ofString localExecutive.government.key),
+                (⟨"role.place"⟩, area), (⟨"role.actorSystem"⟩, sys), (⟨"role.actorKind"⟩, cat),
                 (⟨"role.principalKind"⟩, localExecutive.principal), (⟨"role.power"⟩, localExecutive.power),
                 (⟨"role.level"⟩, localExecutive.levels.1)]) => node }
     | PUNCT "，"
@@ -116,7 +117,7 @@ formalized_article article105
               { explanation := "共用负责制关系，不引入国务院的负责主体。" }
       , { formalization := fun node =>
           model root_field applies :=
-            (fun (organ : CnLaw.Organization.OrgType) (office : ObjectId) =>
+            (fun (organ : CnLaw.Objects.ObjectRef) (office : ObjectId) =>
               if organ == executiveResponsibility.actor && executiveResponsibility.heads.contains office then
                 some (executiveResponsibility.practice, office, executiveResponsibility.system)
               else none) => node }
@@ -142,7 +143,7 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
       String.join (rules.map (·.quote)) == String.join r.tree.tokens
 #guard
   let (mode, actor, scope, category) := localExecutive.administrativeStatus
-  mode == .definition && actor.key == "prc.local_people_government" &&
+  mode == .definition && actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ &&
     scope.1 == ⟨"cn.constitution.localLevel"⟩ && category.key == "prc.state_administrative_organ" &&
     executiveResponsibility.heads == [⟨"cn.office.province.head"⟩, ⟨"cn.office.city.head"⟩,
       ⟨"cn.office.county.head"⟩, ⟨"cn.office.district.head"⟩, ⟨"cn.office.township.head"⟩, ⟨"cn.office.town.head"⟩] &&
@@ -154,7 +155,7 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
   let congress : ObjectId := ⟨"test.congress"⟩
   let area : ObjectId := ⟨"test.area"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.actor"⟩, government), (⟨"role.principal"⟩, congress),
-    (⟨"role.place"⟩, area), (⟨"role.actorKind"⟩, ⟨"prc.local_people_government"⟩),
+    (⟨"role.place"⟩, area), (⟨"role.actorSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.actorKind"⟩, ⟨"prc.local_people_government"⟩),
     (⟨"role.principalKind"⟩, ⟨"cn.constitution.statePowerOrgan"⟩), (⟨"role.power"⟩, ⟨"cn.constitution.statePower"⟩),
     (⟨"role.level"⟩, ⟨"cn.constitution.localLevel"⟩)]
   let pred : ObjectId := ⟨"cn.constitution.art85.executive"⟩

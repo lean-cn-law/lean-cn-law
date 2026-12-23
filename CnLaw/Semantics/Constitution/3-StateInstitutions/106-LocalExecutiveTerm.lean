@@ -57,7 +57,7 @@ formalized_article article106
               correspondingTerm.peer, correspondingTerm.congress, correspondingTerm.eachBody,
               correspondingTerm.bodyTerm) =>
           model agreesWithTerm :=
-            (fun edition (organ : CnLaw.Organization.OrgType) (area : ObjectId) districts (years : Nat) =>
+            (fun edition (organ : CnLaw.Objects.ObjectRef) (area : ObjectId) districts (years : Nat) =>
               if organ != correspondingTerm.government then none else
               match [ (originalFive.modelAt edition).bind (fun _ =>
                         originalFive.termFor correspondingTerm.congress area districts),
