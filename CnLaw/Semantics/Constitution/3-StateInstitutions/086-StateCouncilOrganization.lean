@@ -105,7 +105,9 @@ formalized_article article86
             (councilResponsibility.council, councilResponsibility.head, councilResponsibility.responsibility) =>
           model responsibleHere :=
             (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
-              body == .object councilResponsibility.council && office == councilResponsibility.head) => node }
+              match councilResponsibility.rule with
+              | (council, head, _) =>
+                body == ObjectRef.object council && office == head) => node }
     | PUNCT "。"
   | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
     | NOUN collect categories  -- AI 层级原文：名词短语｜各部、各委员会

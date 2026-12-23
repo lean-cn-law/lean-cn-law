@@ -186,11 +186,13 @@ formalized_article article90
                 (belongs : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus)
                 (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
                 (basedOn : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (publication.publishers.contains kind && publication.instruments.contains form),
-                belongs publisher publication.cabinetActs.2 kind,
-                within publisher event publication.scope form,
-                basedOn publisher event publication.statute publication.cabinetActs.2
-                  publication.cabinetActs.1]) => node }
+              match publication.rule with
+              | (publishers, cabinet, statute, acts, scope, instruments) =>
+                FactStatus.all [.ofBool (publishers.contains kind && instruments.contains form),
+                  belongs publisher cabinet kind,
+                  within publisher event scope form,
+                  basedOn publisher event statute cabinet
+                    acts]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork

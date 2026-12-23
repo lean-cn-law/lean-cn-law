@@ -88,7 +88,9 @@ formalized_article article87
             (limit.offices, limit.consecutive, limit.maximum, limit.force) =>
           model exceedsLimit :=
             (fun (office : (ClauseKey `office)) (consecutiveTerms : Nat) =>
-              if limit.offices.contains office then some (decide (consecutiveTerms > limit.maximum)) else none) => node }
+              match limit.rule with
+              | (offices, _, maximum, _) =>
+                if offices.contains office then some (decide (consecutiveTerms > maximum)) else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilTerm

@@ -45,8 +45,10 @@ formalized_article article82
           model assistanceAt :=
             (fun (holder principal : (ClauseKey `office)) (person occasion : ObjectId)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              (FactStatus.ofBool (holder == assistance.vice && principal == assistance.principal)).and
-                (observed person occasion assistance.assist assistance.work)) => node }
+              match assistance.duty with
+              | (_, vice, chair, assist, work) =>
+                (FactStatus.ofBool (holder == vice && principal == chair)).and
+                  (observed person occasion assist work)) => node }
     | PUNCT "。"
   | S delegation source 82 "2"  -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席

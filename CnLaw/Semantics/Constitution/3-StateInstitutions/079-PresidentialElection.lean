@@ -114,12 +114,14 @@ formalized_article article79
                 (citizenship : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (right : ObjectId → ObjectId → ObjectId → FactStatus)
                 (age : ObjectId → ObjectId → Option Nat) =>
-              let ageStatus := match age person occasion with
-                | some years => FactStatus.ofBool (eligibility.minimumAge ≤ years)
-                | none => FactStatus.undetermined
-              FactStatus.all [.ofBool (eligibility.offices.contains office),
-                citizenship person occasion eligibility.citizenCountry eligibility.citizen,
-                ageStatus, FactStatus.all (eligibility.rights.map (right person occasion))]) => node }
+              match eligibility.conditions with
+              | (_, citizenCountry, citizen, minimumAge, rights, offices) =>
+                let ageStatus := match age person occasion with
+                  | some years => FactStatus.ofBool (minimumAge ≤ years)
+                  | none => FactStatus.undetermined
+                FactStatus.all [.ofBool (offices.contains office),
+                  citizenship person occasion citizenCountry citizen,
+                  ageStatus, FactStatus.all (rights.map (right person occasion))]) => node }
     | PUNCT "。"
   | S term source 79 "3"
     -- AI 层级原文：句子｜中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。

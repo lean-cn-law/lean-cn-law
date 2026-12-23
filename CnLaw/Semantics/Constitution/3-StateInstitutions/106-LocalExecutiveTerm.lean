@@ -57,19 +57,16 @@ formalized_article article106
               correspondingTerm.bodyTerm) =>
           model agreesWithTerm :=
             (fun edition (organ : CnLaw.Objects.ObjectRef) (area : ObjectId) districts (years : Nat) =>
-              if organ != correspondingTerm.government then none else
-              match [ (originalFive.modelAt edition).bind (fun _ =>
-                        originalFive.termFor correspondingTerm.congress area districts),
-                      (originalThree.modelAt edition).bind (fun _ =>
-                        originalThree.termFor correspondingTerm.congress area districts),
-                      (revisedFive.modelAt edition).bind (fun _ =>
-                        revisedFive.termFor correspondingTerm.congress area districts),
-                      (revisedThree.modelAt edition).bind (fun _ =>
-                        revisedThree.termFor correspondingTerm.congress area districts),
-                      (uniformTerm.modelAt edition).bind (fun _ =>
-                        uniformTerm.termFor correspondingTerm.congress) ].filterMap id with
-              | [(_, _, count, _)] => some (correspondingTerm.equalYears years count)
-              | _ => none) => node }
+              match correspondingTerm.comparison with
+              | (government, _, _, _, congress, _, _) =>
+                if organ != government then none else
+                match [ (originalFive.modelAt edition).bind (·.expected.termFor congress area districts),
+                  (originalThree.modelAt edition).bind (·.expected.termFor congress area districts),
+                  (revisedFive.modelAt edition).bind (·.expected.termFor congress area districts),
+                  (revisedThree.modelAt edition).bind (·.expected.termFor congress area districts),
+                  (uniformTerm.modelAt edition).bind (·.expected.termFor congress) ].filterMap id with
+                | [(_, _, count, _)] => some (correspondingTerm.equalYears years count)
+                | _ => none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalExecutiveTerm
