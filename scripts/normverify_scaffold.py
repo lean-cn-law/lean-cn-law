@@ -2401,7 +2401,7 @@ def _tokenize_stripped_lean(cleaned: str) -> list[_Tok]:
             continue
         start = i
         while i < n and not cleaned[i].isspace() and cleaned[i] not in _SINGLE_SYMS and cleaned[i] != '"':
-            if cleaned.startswith((":=", "@[", "↦"), i):
+            if cleaned.startswith((":=", "@[", "↦", "←"), i):
                 break
             i += 1
         tokens.append(_Tok("ident", cleaned[start:i], line, start))
@@ -2507,62 +2507,111 @@ def _extract_inductive_constructors_from_decls(decls: list[dict[str, Any]]) -> d
     return result
 
 
-def _collect_inductive_constructors(
-    cleaned_source: str,
-    local_decls: list[dict[str, Any]],
-    root: Path,
-) -> dict[str, list[str]]:
-    """Collect enum constructor lists from builtins, locally imported `CnLaw.Semantics.*`/`CnLaw.Kernel.*` files, and target file."""
-    enum_ctors: dict[str, list[str]] = {k: list(v) for k, v in _BUILTIN_ENUM_CONSTRUCTORS.items()}
-    seen_mods: set[str] = set()
-    queue: list[tuple[str, int]] = [
-        (imp, 0)
-        for imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", cleaned_source, flags=re.MULTILINE)
-        if imp.startswith(("CnLaw.Semantics.", "CnLaw.Kernel."))
-    ]
-    while queue:
-        imp, hop = queue.pop(0)
-        if imp in seen_mods:
-            continue
-        seen_mods.add(imp)
-        imp_path = (root / Path(*imp.split("."))).with_suffix(".lean")
-        if not imp_path.is_file():
-            continue
-        imp_raw = imp_path.read_text(encoding="utf-8")
-        if "inductive " in imp_raw or hop < 1:
-            imp_clean = strip_lean_comments_preserving_strings(imp_raw)
-            if "inductive " in imp_clean:
-                imp_toks = _tokenize_stripped_lean(imp_clean)
-                imp_decls = _split_top_level_decls(imp_toks, imp_clean)
-                enum_ctors.update(_extract_inductive_constructors_from_decls(imp_decls))
-            if hop < 1:
-                for sub_imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", imp_clean, flags=re.MULTILINE):
-                    if sub_imp.startswith("CnLaw.Semantics.") and sub_imp not in seen_mods:
-                        queue.append((sub_imp, hop + 1))
-
-    # Local declarations override imported names.
-    enum_ctors.update(_extract_inductive_constructors_from_decls(local_decls))
-    # Expose a suffix only when it identifies a single declaration across all imports.
+def _expose_unambiguous_suffix_aliases(mapping: dict[str, Any]) -> None:
+    """Expose dot-suffix aliases only when a suffix identifies a single entry across all keys."""
     aliases: dict[str, set[str]] = {}
-    for name in enum_ctors:
+    for name in list(mapping):
         suffix = name
         while "." in suffix:
             suffix = suffix.split(".", 1)[1]
             aliases.setdefault(suffix, set()).add(name)
     for alias, names in aliases.items():
         if len(names) == 1:
-            enum_ctors.setdefault(alias, enum_ctors[next(iter(names))])
+            mapping.setdefault(alias, mapping[next(iter(names))])
+
+
+def _collect_transitive_imported_modules(
+    cleaned_source: str,
+    root: Path,
+    *,
+    include_kernel_direct: bool = True,
+) -> list[tuple[str, str]]:
+    """Return `(module_name, cleaned_text)` for imported modules in dependency-first topological order.
+
+    Follows all transitive `CnLaw.Semantics.*` imports (and direct `CnLaw.Kernel.*` imports when requested).
+    """
+    visited: set[str] = set()
+    ordered: list[tuple[str, str]] = []
+
+    def _visit(mod: str, is_root_import: bool) -> None:
+        if mod in visited:
+            return
+        if mod.startswith("CnLaw.Kernel.") and not (include_kernel_direct and is_root_import):
+            return
+        if not mod.startswith(("CnLaw.Semantics.", "CnLaw.Kernel.")):
+            return
+        visited.add(mod)
+        imp_path = (root / Path(*mod.split("."))).with_suffix(".lean")
+        if not imp_path.is_file():
+            return
+        imp_raw = imp_path.read_text(encoding="utf-8")
+        imp_clean = strip_lean_comments_preserving_strings(imp_raw)
+        if mod.startswith("CnLaw.Semantics."):
+            for sub_imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", imp_clean, flags=re.MULTILINE):
+                if sub_imp.startswith("CnLaw.Semantics."):
+                    _visit(sub_imp, False)
+        ordered.append((mod, imp_clean))
+
+    for imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", cleaned_source, flags=re.MULTILINE):
+        _visit(imp, True)
+    return ordered
+
+
+def _extract_opened_namespaces(decls: list[dict[str, Any]]) -> list[str]:
+    """Collect `open <Namespace>` targets declared at top level in a file."""
+    opened: list[str] = []
+    for d in decls:
+        if d["kind"] != "open":
+            continue
+        dtoks = d["tokens"]
+        for tk in dtoks[1:]:
+            if tk.kind == "ident":
+                val = str(tk.val)
+                if val in {"in", "hiding", "renaming"}:
+                    break
+                if val not in opened:
+                    opened.append(val)
+    return opened
+
+
+def _collect_inductive_constructors(
+    cleaned_source: str,
+    local_decls: list[dict[str, Any]],
+    root: Path,
+) -> dict[str, list[str]]:
+    """Collect enum constructor lists from builtins, transitively imported `CnLaw.Semantics.*` & `CnLaw.Kernel.*` files, and target file."""
+    enum_ctors: dict[str, list[str]] = {k: list(v) for k, v in _BUILTIN_ENUM_CONSTRUCTORS.items()}
+    for _, imp_clean in _collect_transitive_imported_modules(cleaned_source, root, include_kernel_direct=True):
+        if "inductive " in imp_clean:
+            imp_toks = _tokenize_stripped_lean(imp_clean)
+            imp_decls = _split_top_level_decls(imp_toks, imp_clean)
+            enum_ctors.update(_extract_inductive_constructors_from_decls(imp_decls))
+
+    # Local declarations override imported names.
+    enum_ctors.update(_extract_inductive_constructors_from_decls(local_decls))
+    _expose_unambiguous_suffix_aliases(enum_ctors)
     return enum_ctors
 
 
-def _resolve_name(name: str, namespace: str, symbols: dict[str, Any]) -> str:
+def _resolve_name(
+    name: str,
+    namespace: str,
+    symbols: dict[str, Any],
+    opened_namespaces: list[str] | None = None,
+) -> str:
     if name.startswith("_root_."):
         return name.removeprefix("_root_.")
-    while namespace:
-        qualified = f"{namespace}.{name}"
+    cur_ns = namespace
+    while cur_ns:
+        qualified = f"{cur_ns}.{name}"
         if qualified in symbols:
             return qualified
-        namespace = namespace.rpartition(".")[0]
+        cur_ns = cur_ns.rpartition(".")[0]
+    if opened_namespaces:
+        for open_ns in opened_namespaces:
+            qualified = f"{open_ns}.{name}"
+            if qualified in symbols:
+                return qualified
     return name
 
 
@@ -2674,29 +2723,455 @@ def _extract_decode_rhs_tokens(body_toks: list[_Tok], start_idx: int) -> list[_T
     return rhs
 
 
-def _param_used_in_tokens(param_names: set[str], toks: list[_Tok]) -> bool:
-    """Return True if any parameter name in `param_names` is genuinely referenced (ignoring `let _ := param`)."""
-    n = len(toks)
-    for i, tk in enumerate(toks):
-        if tk.kind != "ident":
+_PATTERN_CONSTRUCTOR_IDENTS = frozenset(
+    {"some", "none", "true", "false", "nil", "cons", "ok", "error", "inl", "inr", "unit", "mk"}
+)
+_INFIX_OR_CONTINUATION_VALS = frozenset(
+    {"|", "else", "then", "with", "where", "++", "&&", "||", "==", "!=", "<=", ">=", "+", "-", "*", "/", "<|>", ">>=", "|>", "->", "→"}
+)
+_STMT_START_IDENTS = frozenset({"let", "have", "return", "guard", "if", "match", "pure", "unless", "for"})
+
+
+def _compute_line_starts(cleaned: str) -> list[int]:
+    line_starts = [0]
+    pos = 0
+    while True:
+        nxt = cleaned.find("\n", pos)
+        if nxt < 0:
+            break
+        line_starts.append(nxt + 1)
+        pos = nxt + 1
+    return line_starts
+
+
+def _extract_pattern_bound_vars(pat_toks: list[_Tok]) -> set[str]:
+    """Extract variable names introduced by a Lean 4 binder/pattern token slice (excluding constructors, types, `_`)."""
+    bound: set[str] = set()
+    in_type = False
+    type_depth = 0
+    for idx, tk in enumerate(pat_toks):
+        if tk.kind == "sym":
+            if tk.val == ":":
+                in_type = True
+                type_depth = 0
+                continue
+            if in_type:
+                if tk.val in {"(", "[", "{", "⟨"}:
+                    type_depth += 1
+                elif tk.val in {")", "]", "}", "⟩"}:
+                    if type_depth == 0:
+                        in_type = False
+                    else:
+                        type_depth -= 1
+                elif tk.val == "," and type_depth == 0:
+                    in_type = False
+            continue
+        if in_type or tk.kind != "ident":
             continue
         val = str(tk.val)
-        stem = val.split(".", 1)[0]
-        if stem not in param_names:
-            continue
-        # Ignore dummy discard pattern `let _ := <param>`
         if (
-            i >= 3
-            and toks[i - 3].kind == "ident"
-            and toks[i - 3].val == "let"
-            and toks[i - 2].kind == "ident"
-            and toks[i - 2].val == "_"
-            and toks[i - 1].val == ":="
-            and val == stem
+            val in {"_", "mut", "rec"}
+            or val in _PATTERN_CONSTRUCTOR_IDENTS
+            or val.startswith(".")
+            or "." in val
+            or (val and val[0].isupper())
         ):
             continue
-        return True
-    return False
+        bound.add(val)
+    return bound
+
+
+def _parse_let_lhs(lhs_toks: list[_Tok], is_rec: bool) -> tuple[set[str], set[str], bool]:
+    """Return `(bound_in_rest, bound_in_rhs, is_wildcard_discard)` for tokens between `let`/`have` and `:=`/`←`."""
+    toks = list(lhs_toks)
+    if toks and toks[0].kind == "ident" and toks[0].val == "mut":
+        toks = toks[1:]
+    if not toks:
+        return set(), set(), False
+    if len(toks) == 1 and toks[0].kind == "ident" and toks[0].val == "_":
+        return set(), set(), True
+
+    # Destructuring pattern (`let [a, b] := ...`, `let ⟨a, b⟩ := ...`, `let (a, b) := ...`)
+    if toks[0].kind == "sym" and toks[0].val in {"[", "⟨", "("}:
+        pvars = _extract_pattern_bound_vars(toks)
+        return pvars, (set(pvars) if is_rec else set()), False
+
+    # Simple or function binder (`let x [: T] := ...` or `let f (a : T) b [: R] := ...`)
+    if toks[0].kind == "ident":
+        head = str(toks[0].val)
+        bound_in_rest = set() if head == "_" else {head}
+        # Split off optional return type `: R` at depth 0
+        param_toks: list[_Tok] = []
+        depth = 0
+        for tk in toks[1:]:
+            if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
+                depth += 1
+            elif tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
+                depth = max(0, depth - 1)
+            elif depth == 0 and tk.kind == "sym" and tk.val == ":":
+                break
+            param_toks.append(tk)
+        bound_in_rhs = _extract_pattern_bound_vars(param_toks)
+        if is_rec:
+            bound_in_rhs |= bound_in_rest
+        return bound_in_rest, bound_in_rhs, (head == "_" and not param_toks)
+
+    pvars = _extract_pattern_bound_vars(toks)
+    return pvars, (set(pvars) if is_rec else set()), False
+
+
+def _find_matching_delim(toks: list[_Tok], open_idx: int) -> int:
+    pairs = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
+    open_sym = str(toks[open_idx].val)
+    close_sym = pairs[open_sym]
+    depth = 1
+    k = open_idx + 1
+    while k < len(toks):
+        if toks[k].kind == "sym":
+            if toks[k].val == open_sym:
+                depth += 1
+            elif toks[k].val == close_sym:
+                depth -= 1
+                if depth == 0:
+                    return k
+        k += 1
+    return len(toks)
+
+
+def _split_top_level_bars(toks: list[_Tok]) -> list[list[_Tok]]:
+    """Split a token slice at depth-0 `|` symbols (ignoring nested delimiters and nested match/fun)."""
+    arms: list[list[_Tok]] = []
+    cur: list[_Tok] = []
+    depth = 0
+    for tk in toks:
+        if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
+            depth += 1
+            cur.append(tk)
+        elif tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
+            depth = max(0, depth - 1)
+            cur.append(tk)
+        elif depth == 0 and tk.kind == "sym" and tk.val == "|":
+            if cur:
+                arms.append(cur)
+                cur = []
+        else:
+            cur.append(tk)
+    if cur:
+        arms.append(cur)
+    return arms
+
+
+def _analyze_param_dependency(
+    param_names: set[str],
+    toks: list[_Tok],
+    *,
+    line_starts: list[int] | None = None,
+) -> tuple[str, str]:
+    """Scope-aware dependency analysis of `toks` on `param_names`.
+
+    Returns `(verdict, reason)` where `verdict` is:
+    - `"used"`: reliably references an unshadowed outer parameter in `param_names`
+    - `"unused"`: reliably never references any unshadowed outer parameter (constant/shadowed decoder)
+    - `"ambiguous"`: complex shadowing or tactic/layout construct cannot be reliably disambiguated
+    """
+    if not param_names:
+        return "unused", "no named input parameter"
+
+    def _col(tk: _Tok) -> int:
+        if line_starts is not None and 1 <= tk.line <= len(line_starts):
+            return tk.offset - line_starts[tk.line - 1]
+        return 0
+
+    def _walk(slice_toks: list[_Tok], active: frozenset[str]) -> tuple[str, str]:
+        if not active or not slice_toks:
+            return "unused", ""
+        cur_active = set(active)
+        ambiguous_reason = ""
+        i = 0
+        n = len(slice_toks)
+        while i < n:
+            tk = slice_toks[i]
+
+            # Delimited subexpression: inner bindings do NOT leak past the closing delimiter.
+            if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
+                close_i = _find_matching_delim(slice_toks, i)
+                sub_verdict, sub_reason = _walk(slice_toks[i + 1 : close_i], frozenset(cur_active))
+                if sub_verdict == "used":
+                    return "used", ""
+                if sub_verdict == "ambiguous" and not ambiguous_reason:
+                    ambiguous_reason = sub_reason
+                i = close_i + 1
+                continue
+
+            # Tactic block (`by ...`): local context can be mutated arbitrarily; do not falsely certify.
+            if tk.kind == "ident" and tk.val == "by":
+                tactic_toks = slice_toks[i + 1 :]
+                if any(
+                    t.kind == "ident" and str(t.val).split(".", 1)[0] in cur_active
+                    for t in tactic_toks
+                ):
+                    ambiguous_reason = (
+                        "tactic block (`by`) references outer parameter name; cannot statically verify dependency"
+                    )
+                break
+
+            # `let` / `have` binding: RHS sees outer scope (except function args / `let rec`), rest sees shadowed scope.
+            if tk.kind == "ident" and tk.val in {"let", "have"}:
+                is_rec = tk.val == "let" and i + 1 < n and slice_toks[i + 1].kind == "ident" and slice_toks[i + 1].val == "rec"
+                lhs_start = i + 2 if is_rec else i + 1
+                depth = 0
+                op_idx: int | None = None
+                for k in range(lhs_start, n):
+                    kt = slice_toks[k]
+                    if kt.kind == "sym" and kt.val in {"(", "[", "{", "⟨"}:
+                        depth += 1
+                    elif kt.kind == "sym" and kt.val in {")", "]", "}", "⟩"}:
+                        depth = max(0, depth - 1)
+                    elif depth == 0 and kt.kind == "sym" and kt.val in {":=", "←"}:
+                        op_idx = k
+                        break
+                if op_idx is None:
+                    if any(
+                        t.kind == "ident" and str(t.val).split(".", 1)[0] in cur_active
+                        for t in slice_toks[lhs_start:]
+                    ):
+                        ambiguous_reason = f"incomplete `{tk.val}` binding without `:=`/`←`"
+                    break
+
+                lhs_toks = slice_toks[lhs_start:op_idx]
+                bound_in_rest, bound_in_rhs, is_wildcard_discard = _parse_let_lhs(lhs_toks, is_rec)
+
+                # Locate boundary between RHS and continuation `<rest>`
+                let_col = _col(tk)
+                depth = 0
+                rhs_end = n
+                rest_start = n
+                clean_boundary = False
+                for k in range(op_idx + 1, n):
+                    kt = slice_toks[k]
+                    if kt.kind == "sym" and kt.val in {"(", "[", "{", "⟨"}:
+                        depth += 1
+                    elif kt.kind == "sym" and kt.val in {")", "]", "}", "⟩"}:
+                        depth = max(0, depth - 1)
+                    elif depth == 0 and kt.kind == "sym" and kt.val == ";":
+                        rhs_end = k
+                        rest_start = k + 1
+                        clean_boundary = True
+                        break
+                    elif depth == 0 and k > op_idx + 1 and kt.line > slice_toks[k - 1].line:
+                        if line_starts is not None:
+                            if _col(kt) <= let_col and str(kt.val) not in _INFIX_OR_CONTINUATION_VALS:
+                                rhs_end = k
+                                rest_start = k
+                                clean_boundary = True
+                                break
+                        elif kt.kind == "ident" and str(kt.val) in _STMT_START_IDENTS:
+                            rhs_end = k
+                            rest_start = k
+                            clean_boundary = True
+                            break
+
+                rhs_toks = slice_toks[op_idx + 1 : rhs_end]
+                shadowed_now = bound_in_rest & cur_active
+
+                if is_wildcard_discard:
+                    unwrapped_rhs = _unwrap_outer_parens(rhs_toks)
+                    if len(unwrapped_rhs) == 1 and unwrapped_rhs[0].kind == "ident":
+                        # Pure dummy discard `let _ := text` does not count as using `text`.
+                        pass
+                    else:
+                        sub_v, sub_r = _walk(rhs_toks, frozenset(cur_active - bound_in_rhs))
+                        if sub_v == "used":
+                            return "used", ""
+                        if sub_v == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sub_r
+                else:
+                    # Guard against layout-ambiguous multiline shadowed `let`:
+                    # e.g. `let text := foo\n    bar text` with no `;` and deeper indent.
+                    rhs_active = frozenset(cur_active - bound_in_rhs)
+                    if shadowed_now and rhs_toks and not clean_boundary and any(t.line > tk.line for t in rhs_toks):
+                        same_line_rhs = [t for t in rhs_toks if t.line == tk.line]
+                        later_line_rhs = [t for t in rhs_toks if t.line > tk.line]
+                        sv1, sr1 = _walk(same_line_rhs, rhs_active)
+                        if sv1 == "used":
+                            return "used", ""
+                        if sv1 == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sr1
+                        if any(
+                            t.kind == "ident" and str(t.val).split(".", 1)[0] in shadowed_now
+                            for t in later_line_rhs
+                        ):
+                            ambiguous_reason = (
+                                f"multiline shadowed `{tk.val}` binding for {sorted(shadowed_now)} "
+                                "without explicit `;` separator cannot be reliably disambiguated"
+                            )
+                        else:
+                            sv2, sr2 = _walk(later_line_rhs, rhs_active)
+                            if sv2 == "used":
+                                return "used", ""
+                            if sv2 == "ambiguous" and not ambiguous_reason:
+                                ambiguous_reason = sr2
+                    else:
+                        sub_v, sub_r = _walk(rhs_toks, rhs_active)
+                        if sub_v == "used":
+                            return "used", ""
+                        if sub_v == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sub_r
+
+                cur_active -= bound_in_rest
+                i = rest_start
+                continue
+
+            # Inner lambda `fun ... => ...` or `fun | pat => ...`
+            if tk.kind == "ident" and tk.val in {"fun", "λ"}:
+                if i + 1 < n and slice_toks[i + 1].kind == "sym" and slice_toks[i + 1].val == "|":
+                    for arm in _split_top_level_bars(slice_toks[i + 1 :]):
+                        arrow_idx = next(
+                            (idx for idx, t in enumerate(arm) if t.kind == "sym" and t.val in {"=>", "↦"}), None
+                        )
+                        if arrow_idx is None:
+                            continue
+                        pat_vars = _extract_pattern_bound_vars(arm[:arrow_idx])
+                        sub_v, sub_r = _walk(arm[arrow_idx + 1 :], frozenset(cur_active - pat_vars))
+                        if sub_v == "used":
+                            return "used", ""
+                        if sub_v == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sub_r
+                    break
+                depth = 0
+                arrow_idx = None
+                for k in range(i + 1, n):
+                    kt = slice_toks[k]
+                    if kt.kind == "sym" and kt.val in {"(", "[", "{", "⟨"}:
+                        depth += 1
+                    elif kt.kind == "sym" and kt.val in {")", "]", "}", "⟩"}:
+                        depth = max(0, depth - 1)
+                    elif depth == 0 and kt.kind == "sym" and kt.val in {"=>", "↦"}:
+                        arrow_idx = k
+                        break
+                if arrow_idx is not None:
+                    lam_vars = _extract_pattern_bound_vars(slice_toks[i + 1 : arrow_idx])
+                    sub_v, sub_r = _walk(slice_toks[arrow_idx + 1 :], frozenset(cur_active - lam_vars))
+                    if sub_v == "used":
+                        return "used", ""
+                    if sub_v == "ambiguous" and not ambiguous_reason:
+                        ambiguous_reason = sub_r
+                break
+
+            # `match <scrutinees> with | pat => body ...`
+            if tk.kind == "ident" and tk.val == "match":
+                depth = 0
+                with_idx = None
+                for k in range(i + 1, n):
+                    kt = slice_toks[k]
+                    if kt.kind == "sym" and kt.val in {"(", "[", "{", "⟨"}:
+                        depth += 1
+                    elif kt.kind == "sym" and kt.val in {")", "]", "}", "⟩"}:
+                        depth = max(0, depth - 1)
+                    elif depth == 0 and kt.kind == "ident" and kt.val == "with":
+                        with_idx = k
+                        break
+                if with_idx is not None:
+                    sv, sr = _walk(slice_toks[i + 1 : with_idx], frozenset(cur_active))
+                    if sv == "used":
+                        return "used", ""
+                    if sv == "ambiguous" and not ambiguous_reason:
+                        ambiguous_reason = sr
+                    for arm in _split_top_level_bars(slice_toks[with_idx + 1 :]):
+                        arrow_idx = next(
+                            (idx for idx, t in enumerate(arm) if t.kind == "sym" and t.val in {"=>", "↦"}), None
+                        )
+                        if arrow_idx is None:
+                            continue
+                        pat_vars = _extract_pattern_bound_vars(arm[:arrow_idx])
+                        sv2, sr2 = _walk(arm[arrow_idx + 1 :], frozenset(cur_active - pat_vars))
+                        if sv2 == "used":
+                            return "used", ""
+                        if sv2 == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sr2
+                break
+
+            # `if [let pat := scrut | h : cond | cond] then t_branch else e_branch`
+            if tk.kind == "ident" and tk.val == "if":
+                depth = 0
+                if_depth = 0
+                then_idx = None
+                else_idx = None
+                for k in range(i + 1, n):
+                    kt = slice_toks[k]
+                    if kt.kind == "sym" and kt.val in {"(", "[", "{", "⟨"}:
+                        depth += 1
+                    elif kt.kind == "sym" and kt.val in {")", "]", "}", "⟩"}:
+                        depth = max(0, depth - 1)
+                    elif depth == 0 and kt.kind == "ident":
+                        if kt.val == "if":
+                            if_depth += 1
+                        elif kt.val == "then" and if_depth == 0 and then_idx is None:
+                            then_idx = k
+                        elif kt.val == "else":
+                            if if_depth == 0:
+                                else_idx = k
+                                break
+                            if_depth -= 1
+                if then_idx is not None:
+                    cond_toks = slice_toks[i + 1 : then_idx]
+                    t_branch = slice_toks[then_idx + 1 : else_idx] if else_idx is not None else slice_toks[then_idx + 1 :]
+                    e_branch = slice_toks[else_idx + 1 :] if else_idx is not None else []
+                    t_bound: set[str] = set()
+                    if cond_toks and cond_toks[0].kind == "ident" and cond_toks[0].val == "let":
+                        eq_idx = next((idx for idx, t in enumerate(cond_toks) if t.val == ":="), None)
+                        if eq_idx is not None:
+                            t_bound = _extract_pattern_bound_vars(cond_toks[1:eq_idx])
+                            cond_eval = cond_toks[eq_idx + 1 :]
+                        else:
+                            cond_eval = cond_toks[1:]
+                    elif len(cond_toks) >= 2 and cond_toks[0].kind == "ident" and cond_toks[1].val == ":":
+                        t_bound = {str(cond_toks[0].val)}
+                        cond_eval = cond_toks[2:]
+                    else:
+                        cond_eval = cond_toks
+                    for branch_toks, branch_active in (
+                        (cond_eval, frozenset(cur_active)),
+                        (t_branch, frozenset(cur_active - t_bound)),
+                        (e_branch, frozenset(cur_active)),
+                    ):
+                        sv, sr = _walk(branch_toks, branch_active)
+                        if sv == "used":
+                            return "used", ""
+                        if sv == "ambiguous" and not ambiguous_reason:
+                            ambiguous_reason = sr
+                    break
+
+            # Skip record field label `<field> :=` inside `{ ... }`
+            if tk.kind == "ident" and i + 1 < n and slice_toks[i + 1].kind == "sym" and slice_toks[i + 1].val == ":=":
+                i += 2
+                continue
+
+            # Genuine identifier reference
+            if tk.kind == "ident":
+                val = str(tk.val)
+                stem = val.split(".", 1)[0]
+                if stem in cur_active:
+                    return "used", ""
+
+            i += 1
+
+        if ambiguous_reason:
+            return "ambiguous", ambiguous_reason
+        return "unused", "no unshadowed reference to input parameter"
+
+    return _walk(toks, frozenset(param_names))
+
+
+def _param_used_in_tokens(
+    param_names: set[str],
+    toks: list[_Tok],
+    *,
+    line_starts: list[int] | None = None,
+) -> bool:
+    """Return True if any parameter name in `param_names` is genuinely referenced (ignoring shadowed bindings & `let _ := param`)."""
+    verdict, _ = _analyze_param_dependency(param_names, toks, line_starts=line_starts)
+    return verdict == "used"
 
 
 def _unwrap_outer_parens(toks: list[_Tok]) -> list[_Tok]:
@@ -2720,35 +3195,55 @@ def _unwrap_outer_parens(toks: list[_Tok]) -> list[_Tok]:
     return cur
 
 
-def _constant_pattern_decoder(rhs: list[_Tok]) -> bool:
-    """Prove constancy for simple literal branches ending in an unused catch-all."""
+def _constant_pattern_decoder(
+    rhs: list[_Tok],
+    *,
+    line_starts: list[int] | None = None,
+) -> tuple[str, str]:
+    """Return `("constant" | "non_constant" | "ambiguous", reason)` for simple pattern-matching `fun | ...` decoders."""
     bars = [idx for idx, t in enumerate(rhs) if t.kind == "sym" and t.val == "|"]
     reference = None
+    saw_ambiguous = ""
     for idx, start in enumerate(bars):
         last = idx == len(bars) - 1
         branch = rhs[start + 1 : len(rhs) if last else bars[idx + 1]]
         if len(branch) < 3 or branch[1].kind != "sym" or branch[1].val not in {"=>", "↦"}:
-            return False
+            return "non_constant", ""
         pattern, body = branch[0], branch[2:]
         if last:
             if pattern.kind != "ident" or "." in str(pattern.val):
-                return False
-            if pattern.val != "_" and _param_used_in_tokens({str(pattern.val)}, body):
-                return False
+                return "non_constant", ""
+            if pattern.val != "_":
+                verdict, reason = _analyze_param_dependency({str(pattern.val)}, body, line_starts=line_starts)
+                if verdict == "used":
+                    return "non_constant", ""
+                if verdict == "ambiguous":
+                    saw_ambiguous = reason
         elif pattern.kind not in {"str", "int"}:
-            return False
+            return "non_constant", ""
         tokens = [(t.kind, t.val) for t in body]
         if reference is not None and tokens != reference:
-            return False
+            return "non_constant", ""
         reference = tokens
-    return reference is not None
+    if saw_ambiguous:
+        return "ambiguous", saw_ambiguous
+    if reference is not None:
+        return "constant", "all pattern branches return an identical value without reading input"
+    return "non_constant", ""
 
 
 def _detect_constant_projection_decode(
     body_toks: list[_Tok],
     decl_name: str,
+    *,
+    line_starts: list[int] | None = None,
 ) -> dict[str, Any] | None:
-    """Detect input-ignoring / constant `decode` definitions inside a `@[norm_projection]` declaration."""
+    """Detect input-ignoring / shadowed-constant `decode` definitions inside a `@[norm_projection]` declaration.
+
+    Returns a dict with `severity` (`"error"` for `constant_projection_decode`, `"warning"` for
+    `decode_dependency_needs_review` when complex shadowing/tactics cannot be reliably disambiguated),
+    or `None` when genuine input dependency is verified.
+    """
     n = len(body_toks)
     for i, tk in enumerate(body_toks):
         if tk.kind != "ident" or tk.val != "decode":
@@ -2761,6 +3256,7 @@ def _detect_constant_projection_decode(
             head = str(rhs[0].val) if rhs[0].kind == "ident" else ""
             if head in {"Function.const", "const"}:
                 return {
+                    "severity": "error",
                     "code": "constant_projection_decode",
                     "line": tk.line,
                     "declaration": decl_name,
@@ -2772,17 +3268,30 @@ def _detect_constant_projection_decode(
                 }
             if head in {"fun", "λ"}:
                 if len(rhs) > 1 and rhs[1].kind == "sym" and rhs[1].val == "|":
-                    if not _constant_pattern_decoder(rhs):
-                        continue
-                    return {
-                        "code": "constant_projection_decode",
-                        "line": tk.line,
-                        "declaration": decl_name,
-                        "message": (
-                            f"Line {tk.line} (`{decl_name}`): `decode` returns the same result for every input. "
-                            "Inspect the input text/record or use `mapping.decode`."
-                        ),
-                    }
+                    pat_verdict, pat_reason = _constant_pattern_decoder(rhs, line_starts=line_starts)
+                    if pat_verdict == "constant":
+                        return {
+                            "severity": "error",
+                            "code": "constant_projection_decode",
+                            "line": tk.line,
+                            "declaration": decl_name,
+                            "message": (
+                                f"Line {tk.line} (`{decl_name}`): `decode` returns the same result for every input. "
+                                "Inspect the input text/record or use `mapping.decode`."
+                            ),
+                        }
+                    if pat_verdict == "ambiguous":
+                        return {
+                            "severity": "warning",
+                            "code": "decode_dependency_needs_review",
+                            "line": tk.line,
+                            "declaration": decl_name,
+                            "message": (
+                                f"Line {tk.line} (`{decl_name}`): `decode` input dependency requires manual review "
+                                f"({pat_reason})."
+                            ),
+                        }
+                    continue
 
                 arrow_idx = next(
                     (idx for idx, t in enumerate(rhs) if t.kind == "sym" and t.val in {"=>", "↦"}), None
@@ -2806,15 +3315,33 @@ def _detect_constant_projection_decode(
                     elif not in_type and bt.kind == "ident":
                         params.append(str(bt.val))
                 named_params = {p for p in params if p != "_"}
-                if not named_params or not _param_used_in_tokens(named_params, lambda_body):
+                if not named_params:
+                    verdict, reason = "unused", "wildcard-only parameter"
+                else:
+                    verdict, reason = _analyze_param_dependency(
+                        named_params, lambda_body, line_starts=line_starts
+                    )
+                if verdict == "unused":
                     return {
+                        "severity": "error",
                         "code": "constant_projection_decode",
                         "line": tk.line,
                         "declaration": decl_name,
                         "message": (
                             f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` lambda ignores its "
-                            "input parameter (tautological constant decoder). Inspect the input text/record via "
+                            "input parameter (tautological or shadowed constant decoder). Inspect the input text/record via "
                             "`mapping.decode`, `decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate."
+                        ),
+                    }
+                if verdict == "ambiguous":
+                    return {
+                        "severity": "warning",
+                        "code": "decode_dependency_needs_review",
+                        "line": tk.line,
+                        "declaration": decl_name,
+                        "message": (
+                            f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` input dependency "
+                            f"requires manual review ({reason})."
                         ),
                     }
             # Direct `decode := some <model>.expected` (without inspecting input)
@@ -2822,6 +3349,7 @@ def _detect_constant_projection_decode(
                 t.kind == "ident" and str(t.val).endswith(".expected") for t in rhs[1:]
             ):
                 return {
+                    "severity": "error",
                     "code": "constant_projection_decode",
                     "line": tk.line,
                     "declaration": decl_name,
@@ -2856,15 +3384,33 @@ def _detect_constant_projection_decode(
                 if params:
                     rhs = _extract_decode_rhs_tokens(body_toks, assign_idx + 1)
                     named_params = {p for p in params if p != "_"}
-                    if not named_params or not _param_used_in_tokens(named_params, rhs):
+                    if not named_params:
+                        verdict, reason = "unused", "wildcard-only parameter"
+                    else:
+                        verdict, reason = _analyze_param_dependency(
+                            named_params, rhs, line_starts=line_starts
+                        )
+                    if verdict == "unused":
                         return {
+                            "severity": "error",
                             "code": "constant_projection_decode",
                             "line": tk.line,
                             "declaration": decl_name,
                             "message": (
                                 f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` equation ignores its "
-                                "input parameter (tautological constant decoder). Inspect the input text/record via "
+                                "input parameter (tautological or shadowed constant decoder). Inspect the input text/record via "
                                 "`mapping.decode`, `decodeExact`, `decodeWrapped`, `decodeStripped`, or an explicit predicate."
+                            ),
+                        }
+                    if verdict == "ambiguous":
+                        return {
+                            "severity": "warning",
+                            "code": "decode_dependency_needs_review",
+                            "line": tk.line,
+                            "declaration": decl_name,
+                            "message": (
+                                f"Line {tk.line} (`{decl_name}`): `@[norm_projection]` `decode` equation input "
+                                f"dependency requires manual review ({reason})."
                             ),
                         }
     return None
@@ -3378,11 +3924,147 @@ def diagnose_lean_file(
 
     raw_lean = lf.read_text(encoding="utf-8")
     cleaned = strip_lean_comments_preserving_strings(raw_lean)
+    line_starts = _compute_line_starts(cleaned)
     tokens = _tokenize_stripped_lean(cleaned)
     decls = _split_top_level_decls(tokens, cleaned)
+    opened_namespaces = _extract_opened_namespaces(decls)
     families = _load_imported_edition_families(cleaned, root)
     enum_ctors = _collect_inductive_constructors(cleaned, decls, root)
     func_list_return_types: dict[str, str] = {}
+
+    # Collect imported `CnLaw.Semantics.*` sources, models, function list-return types, and model element types
+    # in dependency-first order so imported `SharedEnum` (holding enum + `s1` + model) resolves completely.
+    imported_sources: dict[str, _ExtractedSourceAnchor] = {}
+    imported_models: dict[str, _ExtractedSourceAnchor] = {}
+    model_elem_types: dict[str, str] = {}
+    model_literal_list_lens: dict[str, int] = {}
+    imported_mods = _collect_transitive_imported_modules(cleaned, root, include_kernel_direct=False)
+    for _, imp_clean in imported_mods:
+        if not any(
+            kw in imp_clean
+            for kw in ("LegalModel", "legal_model", "SourceText", "inEdition", ".source", "legal_source", "List ")
+        ):
+            continue
+        imp_toks = _tokenize_stripped_lean(imp_clean)
+        imp_decls = _split_top_level_decls(imp_toks, imp_clean)
+        imp_opened = _extract_opened_namespaces(imp_decls)
+        imp_edition_refs: dict[str, tuple[str, str]] = {}
+        imp_known_sources: dict[str, _ExtractedSourceAnchor] = dict(imported_sources)
+        imp_warnings: list[dict[str, Any]] = []
+        for idcl in imp_decls:
+            if idcl["kind"] not in {"def", "abbrev"}:
+                continue
+            isig_end = next((idx_t for idx_t, t in enumerate(idcl["tokens"]) if t.val in {":=", "where"}), len(idcl["tokens"]))
+            isig_toks = idcl["tokens"][:isig_end]
+            if not any(t.kind == "ident" and str(t.val) in {"LegalModel", "CnLaw.LegalModel"} for t in isig_toks):
+                ielem_t = _extract_list_element_type_from_sig(isig_toks)
+                if ielem_t:
+                    func_list_return_types[_qualified_decl_name(idcl)] = _resolve_name(
+                        ielem_t, idcl["namespace"], enum_ctors, imp_opened
+                    )
+        _expose_unambiguous_suffix_aliases(func_list_return_types)
+        for idcl in imp_decls:
+            if idcl["kind"] not in {"def", "abbrev"}:
+                continue
+            idname = idcl["name"]
+            iqname = _qualified_decl_name(idcl)
+            idtoks: list[_Tok] = idcl["tokens"]
+            iattrs: list[str] = idcl["attrs"]
+            for idx_t in range(len(idtoks) - 5):
+                if (
+                    idtoks[idx_t].val == ":="
+                    and idtoks[idx_t + 1].val == "⟨"
+                    and idtoks[idx_t + 2].kind == "str"
+                    and idtoks[idx_t + 4].kind == "str"
+                    and idtoks[idx_t + 5].val == "⟩"
+                    and any("Reference" in str(t.val) for t in idtoks[:idx_t] if t.kind == "ident")
+                ):
+                    imp_edition_refs[idname] = (str(idtoks[idx_t + 2].val), str(idtoks[idx_t + 4].val))
+                    break
+            isig_idents = [str(t.val) for t in idtoks[: next((idx_t for idx_t, t in enumerate(idtoks) if t.val in {":=", "where"}), len(idtoks))] if t.kind == "ident"]
+            if (
+                any(x.endswith(("EnumerationMapping", "EnumerationProjection", "IdentityNames")) for x in isig_idents)
+                or "norm_projection" in iattrs
+            ):
+                continue
+            iinline = _extract_inline_sources_from_tokens(
+                idtoks, idname, families, imp_edition_refs, imp_known_sources, law_id, resolved.edition, imp_warnings
+            )
+            iprimary: _ExtractedSourceAnchor | None = iinline[0] if iinline else None
+            ibody_idx = next((idx_t + 1 for idx_t, t in enumerate(idtoks) if t.val in {":=", "where"}), 0)
+            ibody_toks = idtoks[ibody_idx:]
+            if iprimary is None:
+                for tk in ibody_toks:
+                    if tk.kind == "ident":
+                        cand_s = _resolve_name(str(tk.val), idcl["namespace"], imp_known_sources, imp_opened)
+                        stem_s = str(tk.val).split(".", 1)[0]
+                        ref = imp_known_sources.get(cand_s) or imp_known_sources.get(stem_s)
+                        if ref is not None:
+                            iprimary = _ExtractedSourceAnchor(**{**ref.__dict__, "line": idcl["line"], "decl_name": idname})
+                            break
+            if iprimary is not None:
+                imp_known_sources[iqname] = iprimary
+                imp_known_sources[idname] = iprimary
+                imported_sources[iqname] = iprimary
+                is_imp_lm = "legal_model" in iattrs and (
+                    any(x in {"LegalModel", "CnLaw.LegalModel"} for x in isig_idents)
+                    or any(
+                        t.kind == "ident"
+                        and (
+                            str(t.val)
+                            in {
+                                "LegalModel.mk",
+                                "CnLaw.LegalModel.mk",
+                                "LegalModel.literal",
+                                "CnLaw.LegalModel.literal",
+                                "LegalModel.withExpected",
+                                "CnLaw.LegalModel.withExpected",
+                                "LegalModel.atSource",
+                                "CnLaw.LegalModel.atSource",
+                                "LegalModel.withRelatedSources",
+                                "CnLaw.LegalModel.withRelatedSources",
+                                "LegalModel.ofEntries",
+                                "CnLaw.LegalModel.ofEntries",
+                                "LegalModel.ofAtoms",
+                                "CnLaw.LegalModel.ofAtoms",
+                                "LegalModel.validity",
+                                "CnLaw.LegalModel.validity",
+                            }
+                            or str(t.val).endswith((".literalModel", ".atSource", ".withExpected", ".withRelatedSources"))
+                        )
+                        for t in idtoks
+                    )
+                )
+                if is_imp_lm:
+                    imported_models[iqname] = iprimary
+                    isig_end = next((idx_t for idx_t, t in enumerate(idtoks) if t.val in {":=", "where"}), len(idtoks))
+                    isig_toks = idtoks[:isig_end]
+                    iinferred = _extract_list_element_type_from_sig(isig_toks)
+                    if iinferred is None:
+                        for btk in ibody_toks:
+                            if btk.kind == "ident":
+                                sval = str(btk.val)
+                                if "." in sval and not sval.startswith("."):
+                                    en, ct = sval.rsplit(".", 1)
+                                    cand_e = _resolve_name(en, idcl["namespace"], enum_ctors, imp_opened)
+                                    if ct in enum_ctors.get(cand_e, []):
+                                        iinferred = cand_e
+                                        break
+                                fn_n = _resolve_name(sval, idcl["namespace"], func_list_return_types, imp_opened)
+                                if fn_n in func_list_return_types:
+                                    iinferred = func_list_return_types[fn_n]
+                                    break
+                    if iinferred is not None:
+                        model_elem_types[iqname] = _resolve_name(iinferred, idcl["namespace"], enum_ctors, imp_opened)
+                    ilit_len = _extract_expected_list_literal_len(ibody_toks)
+                    if ilit_len is not None:
+                        model_literal_list_lens[iqname] = ilit_len
+
+    _expose_unambiguous_suffix_aliases(imported_sources)
+    _expose_unambiguous_suffix_aliases(imported_models)
+    _expose_unambiguous_suffix_aliases(model_elem_types)
+    _expose_unambiguous_suffix_aliases(model_literal_list_lens)
+
     for d in decls:
         if d["kind"] in {"def", "abbrev"}:
             sig_end = next((idx_t for idx_t, t in enumerate(d["tokens"]) if t.val in {":=", "where"}), len(d["tokens"]))
@@ -3390,7 +4072,9 @@ def diagnose_lean_file(
             if not any(t.kind == "ident" and str(t.val) in {"LegalModel", "CnLaw.LegalModel"} for t in sig_toks):
                 elem_t = _extract_list_element_type_from_sig(sig_toks)
                 if elem_t:
-                    func_list_return_types[_qualified_decl_name(d)] = _resolve_name(elem_t, d["namespace"], enum_ctors)
+                    func_list_return_types[_qualified_decl_name(d)] = _resolve_name(
+                        elem_t, d["namespace"], enum_ctors, opened_namespaces
+                    )
 
     hygiene_errors: list[dict[str, Any]] = []
     for m in re.finditer(r"\b(sorry|admit|native_decide)\b", cleaned):
@@ -3426,11 +4110,9 @@ def diagnose_lean_file(
         module_name = ".".join(lf.resolve().relative_to(root.resolve()).with_suffix("").parts)
 
     edition_refs: dict[str, tuple[str, str]] = {}
-    known_sources: dict[str, _ExtractedSourceAnchor] = {}
+    known_sources: dict[str, _ExtractedSourceAnchor] = dict(imported_sources)
     versioned_editions: dict[str, dict[str, _ExtractedSourceAnchor]] = {}
     direct_models: dict[str, _ExtractedSourceAnchor] = {}
-    model_elem_types: dict[str, str] = {}
-    model_literal_list_lens: dict[str, int] = {}
     mappings_by_model: dict[str, list[dict[str, Any]]] = {}
     projections_by_model: dict[str, list[dict[str, Any]]] = {}
     standalone_sources: list[_ExtractedSourceAnchor] = []
@@ -3629,10 +4311,11 @@ def diagnose_lean_file(
                 )
                 for tk in search_order:
                     if tk.kind == "ident":
+                        full_s = _resolve_name(str(tk.val), d["namespace"], known_sources, opened_namespaces)
                         parts = str(tk.val).split(".")
                         stem = parts[0]
-                        if stem in known_sources:
-                            ref = known_sources[stem]
+                        ref = known_sources.get(full_s) or known_sources.get(stem)
+                        if ref is not None:
                             primary_anchor = _ExtractedSourceAnchor(
                                 law=ref.law,
                                 registration=ref.registration,
@@ -3714,16 +4397,18 @@ def diagnose_lean_file(
                             sval = str(btk.val)
                             if "." in sval and not sval.startswith("."):
                                 enum_name, ctor = sval.rsplit(".", 1)
-                                cand_enum = _resolve_name(enum_name, d["namespace"], enum_ctors)
+                                cand_enum = _resolve_name(enum_name, d["namespace"], enum_ctors, opened_namespaces)
                                 if ctor in enum_ctors.get(cand_enum, []):
                                     inferred_elem = cand_enum
                                     break
-                            function_name = _resolve_name(sval, d["namespace"], func_list_return_types)
+                            function_name = _resolve_name(sval, d["namespace"], func_list_return_types, opened_namespaces)
                             if function_name in func_list_return_types:
                                 inferred_elem = func_list_return_types[function_name]
                                 break
                 if inferred_elem is not None:
-                    model_elem_types[_qualified_decl_name(d)] = _resolve_name(inferred_elem, d["namespace"], enum_ctors)
+                    model_elem_types[_qualified_decl_name(d)] = _resolve_name(
+                        inferred_elem, d["namespace"], enum_ctors, opened_namespaces
+                    )
                 lit_len = _extract_expected_list_literal_len(m_body_toks)
                 if lit_len is not None:
                     model_literal_list_lens[_qualified_decl_name(d)] = lit_len
@@ -3763,77 +4448,120 @@ def diagnose_lean_file(
         body_idx = next((idx_t + 1 for idx_t, t in enumerate(dtoks) if t.val in {":=", "where"}), 0)
         body_toks = dtoks[body_idx:]
 
-        # Check `EnumerationMapping.single` / `mapSingle` / `mapSingleExplicit`
-        single_mapping_terms: list[str] | None = None
-        uses_unsafe_map_single = False
+        # Check EVERY `EnumerationMapping.single` / `mapSingle` / `mapSingleExplicit` call in `body_toks`
+        # (never stop after the first explicit branch so branch-swapped `if/else` produces identical diagnostics).
+        single_calls: list[dict[str, Any]] = []
         for idx_t, tk in enumerate(body_toks):
             if tk.kind == "ident" and (
-                str(tk.val).endswith(("EnumerationMapping.single", "EnumerationMapping.singleExplicit", "mapSingle", "mapSingleExplicit"))
+                str(tk.val).endswith(
+                    (
+                        "EnumerationMapping.single",
+                        "EnumerationMapping.singleExplicit",
+                        "mapSingle",
+                        "mapSingleExplicit",
+                        ".singleExplicit",
+                    )
+                )
                 or str(tk.val) in {"mapSingle", "mapSingleExplicit"}
                 or (target_model is not None and str(tk.val) == ".single")
             ):
                 sval = str(tk.val)
-                is_explicit = sval.endswith(("mapSingleExplicit", "EnumerationMapping.singleExplicit"))
-                if not is_explicit:
-                    uses_unsafe_map_single = True
-                if target_model is None and "." in sval and not sval.startswith("."):
+                is_explicit = sval.endswith(("mapSingleExplicit", "EnumerationMapping.singleExplicit", ".singleExplicit"))
+                call_target: str | None = target_model
+                call_term: str | None = None
+                if "." in sval and not sval.startswith("."):
                     stem_cand = sval.rsplit(".", 1)[0]
                     if stem_cand.rsplit(".", 1)[-1] not in {"EnumerationMapping", "LegalModel", "CnLaw"}:
-                        target_model = stem_cand
-                if target_model is None and idx_t + 2 < len(body_toks) and body_toks[idx_t + 1].kind == "ident" and body_toks[idx_t + 2].kind == "str":
-                    target_model = str(body_toks[idx_t + 1].val)
-                    single_mapping_terms = [str(body_toks[idx_t + 2].val)]
+                        call_target = stem_cand
+                if (
+                    idx_t + 2 < len(body_toks)
+                    and body_toks[idx_t + 1].kind == "ident"
+                    and body_toks[idx_t + 2].kind == "str"
+                ):
+                    call_target = call_target or str(body_toks[idx_t + 1].val)
+                    call_term = str(body_toks[idx_t + 2].val)
                 elif idx_t + 1 < len(body_toks) and body_toks[idx_t + 1].kind == "str":
-                    single_mapping_terms = [str(body_toks[idx_t + 1].val)]
-                elif idx_t + 2 < len(body_toks) and body_toks[idx_t + 1].kind == "ident" and body_toks[idx_t + 2].kind == "str":
-                    target_model = target_model or str(body_toks[idx_t + 1].val)
-                    single_mapping_terms = [str(body_toks[idx_t + 2].val)]
-                break
+                    call_term = str(body_toks[idx_t + 1].val)
+                single_calls.append(
+                    {
+                        "is_explicit": is_explicit,
+                        "target_model": call_target,
+                        "term": call_term,
+                        "line": tk.line,
+                    }
+                )
 
-        # Rule S1: Reject `.mapSingle` / `EnumerationMapping.single` on enums with >= 2 constructors.
-        if uses_unsafe_map_single:
-            sig_toks_m = dtoks[: max(0, body_idx - 1)]
-            model = _resolve_name(target_model, d["namespace"], model_elem_types) if target_model else None
+        single_mapping_terms: list[str] | None = None
+        if single_calls:
+            collected_terms = list(dict.fromkeys(c["term"] for c in single_calls if c["term"] is not None))
+            if collected_terms:
+                single_mapping_terms = collected_terms
+            if target_model is None:
+                target_model = next((c["target_model"] for c in single_calls if c["target_model"]), None)
+
+        # Rule S1: Reject `.mapSingle` / `EnumerationMapping.single` on enums with >= 2 constructors
+        # across EVERY unsafe call site in the declaration body.
+        sig_toks_m = dtoks[: max(0, body_idx - 1)]
+        seen_s1_keys: set[tuple[str, str | None, str | None]] = set()
+        for call in single_calls:
+            if call["is_explicit"]:
+                continue
+            call_target_raw = call["target_model"] or target_model
+            model = (
+                _resolve_name(call_target_raw, d["namespace"], model_elem_types, opened_namespaces)
+                if call_target_raw
+                else None
+            )
             resolved_enum: str | None = model_elem_types.get(model) if model else None
             if resolved_enum is None:
                 # Check explicit `TermMapping <Type>` / `EnumerationMapping <Type>` / `List <Type>` in signature
                 for idx_s, stk in enumerate(sig_toks_m):
                     if stk.kind == "ident" and str(stk.val).endswith(("TermMapping", "EnumerationMapping")):
                         if idx_s + 1 < len(sig_toks_m) and sig_toks_m[idx_s + 1].kind == "ident":
-                            cand_t = _resolve_name(str(sig_toks_m[idx_s + 1].val), d["namespace"], enum_ctors)
+                            cand_t = _resolve_name(
+                                str(sig_toks_m[idx_s + 1].val), d["namespace"], enum_ctors, opened_namespaces
+                            )
                             if cand_t in enum_ctors:
                                 resolved_enum = cand_t
                                 break
-                            model_name = _resolve_name(str(sig_toks_m[idx_s + 1].val), d["namespace"], model_elem_types)
+                            model_name = _resolve_name(
+                                str(sig_toks_m[idx_s + 1].val), d["namespace"], model_elem_types, opened_namespaces
+                            )
                             if model_name in model_elem_types:
                                 resolved_enum = model_elem_types[model_name]
                                 break
                 if resolved_enum is None:
                     elem = _extract_list_element_type_from_sig(sig_toks_m)
                     if elem:
-                        resolved_enum = _resolve_name(elem, d["namespace"], enum_ctors)
+                        resolved_enum = _resolve_name(elem, d["namespace"], enum_ctors, opened_namespaces)
             if resolved_enum is None:
                 for btk in body_toks:
                     if btk.kind == "ident" and "." in str(btk.val) and not str(btk.val).startswith("."):
                         enum_name, ctor = str(btk.val).rsplit(".", 1)
-                        candidate = _resolve_name(enum_name, d["namespace"], enum_ctors)
+                        candidate = _resolve_name(enum_name, d["namespace"], enum_ctors, opened_namespaces)
                         if ctor in enum_ctors.get(candidate, []):
                             resolved_enum = candidate
                             break
             ctors_found = enum_ctors.get(resolved_enum) if resolved_enum else None
             ctor_count: int | None = len(ctors_found) if ctors_found is not None else None
-            if ctor_count is None and target_model:
-                model = _resolve_name(target_model, d["namespace"], model_literal_list_lens)
-                ctor_count = model_literal_list_lens.get(model)
+            if ctor_count is None and call_target_raw:
+                model_len_key = _resolve_name(
+                    call_target_raw, d["namespace"], model_literal_list_lens, opened_namespaces
+                )
+                ctor_count = model_literal_list_lens.get(model_len_key)
             if ctor_count is not None and ctor_count >= 2:
-                sample_term = single_mapping_terms[0] if single_mapping_terms else "term"
+                dedup_key = (dname, call_target_raw, resolved_enum)
+                if dedup_key in seen_s1_keys:
+                    continue
+                seen_s1_keys.add(dedup_key)
+                sample_term = call["term"] or (single_mapping_terms[0] if single_mapping_terms else "term")
                 sample_ctor = f".{ctors_found[0]}" if ctors_found else ".ctor"
                 guard_errors.append(
                     {
                         "code": "multi_ctor_map_single",
                         "line": d["line"],
                         "declaration": dname,
-                        "targetModel": target_model,
+                        "targetModel": call_target_raw,
                         "enumType": resolved_enum,
                         "constructorCount": ctor_count,
                         "message": (
@@ -3845,6 +4573,8 @@ def diagnose_lean_file(
                     }
                 )
 
+        # Keep raw target before stripping qualifier so imported models can resolve by qualified or opened name.
+        target_model_raw = target_model
         # The downstream mapping inventory uses declaration-local names.
         if target_model:
             target_model = target_model.rsplit(".", 1)[-1]
@@ -3909,6 +4639,11 @@ def diagnose_lean_file(
                                 if candidate_terms:
                                     terms = candidate_terms
                                     break
+            if target_model not in direct_models and target_model_raw is not None:
+                imp_key = _resolve_name(target_model_raw, d["namespace"], imported_models, opened_namespaces)
+                imp_anchor = imported_models.get(imp_key) or imported_models.get(target_model)
+                if imp_anchor is not None:
+                    direct_models[target_model] = imp_anchor
             if target_model not in direct_models:
                 structural_warnings.append(
                     {
@@ -3918,7 +4653,7 @@ def diagnose_lean_file(
                         "target": target_model,
                         "message": (
                             f"Line {d['line']}: EnumerationMapping `{dname}` targets `{target_model}`, "
-                            "which was not resolved as a local `@[legal_model] LegalModel`."
+                            "which was not resolved as a local or imported `@[legal_model] LegalModel`."
                         ),
                     }
                 )
@@ -3965,10 +4700,17 @@ def diagnose_lean_file(
 
         # Detect `@[norm_projection]` (`EnumerationProjection <targetModel>`)
         if "norm_projection" in attrs:
-            # Rule S2: Reject constant / input-ignoring `decode` lambdas in `@[norm_projection]`.
-            const_decode_err = _detect_constant_projection_decode(body_toks, dname)
-            if const_decode_err is not None:
-                guard_errors.append(const_decode_err)
+            # Rule S2: Reject constant / shadowed input-ignoring `decode` lambdas in `@[norm_projection]`,
+            # and retain pending review warning when complex shadowing/tactics cannot be reliably disambiguated.
+            const_decode_diag = _detect_constant_projection_decode(
+                body_toks, dname, line_starts=line_starts
+            )
+            if const_decode_diag is not None:
+                severity = const_decode_diag.pop("severity", "error")
+                if severity == "warning":
+                    structural_warnings.append(const_decode_diag)
+                else:
+                    guard_errors.append(const_decode_diag)
 
             proj_target: str | None = None
             for idx_t, tk in enumerate(dtoks):

@@ -285,7 +285,31 @@ def _scan_live_normverify_ground_truth(
     owners_by_law_article: dict[tuple[str, str], set[str]] = defaultdict(set)
     projected_modules_by_law: dict[str, set[str]] = defaultdict(set)
     mapped_modules_by_law: dict[str, set[str]] = defaultdict(set)
+    leaf_diagnostics: list[dict[str, Any]] = []
+    leaf_diagnostics_by_law: dict[str, list[dict[str, Any]]] = defaultdict(list)
     leaf_files: list[str] = []
+
+    def _record_leaf_diag(
+        rel_path: str,
+        line_no: int,
+        marker: str,
+        code: str,
+        detail: str,
+        lid_hint: str | None = None,
+        akey_hint: str | None = None,
+    ) -> None:
+        diag = {
+            "file": rel_path,
+            "line": line_no,
+            "marker": marker,
+            "law_id": lid_hint,
+            "article": akey_hint,
+            "code": code,
+            "message": f"{rel_path}:{line_no}: malformed {marker} record ({detail})",
+        }
+        leaf_diagnostics.append(diag)
+        if lid_hint:
+            leaf_diagnostics_by_law[lid_hint].append(diag)
 
     gen_dir = root / "CnLaw/Generated"
     if gen_dir.is_dir():
@@ -296,33 +320,120 @@ def _scan_live_normverify_ground_truth(
             leaf_files.append(rel)
             try:
                 text = leaf.read_text(encoding="utf-8")
-            except OSError:
+            except OSError as exc:
+                _record_leaf_diag(rel, 0, "generated_leaf", "unreadable_leaf", str(exc))
                 continue
             # A projection may precede its mapping. Join within this leaf on the
             # full text key (including edition, paragraph and quotation) and owner.
             mappings: set[tuple[Any, ...]] = set()
             projections: list[tuple[tuple[Any, ...], str, str]] = []
-            for line in text.splitlines():
+            for line_no, line in enumerate(text.splitlines(), 1):
                 if line.startswith(_TEXT_MAPPING_PREFIX):
                     prefix = _TEXT_MAPPING_PREFIX
+                    marker = "text_mapping"
                 elif line.startswith(_TYPED_PROJECTION_PREFIX):
                     prefix = _TYPED_PROJECTION_PREFIX
+                    marker = "typed_projection"
                 else:
                     continue
+                is_mapping = prefix == _TEXT_MAPPING_PREFIX
                 try:
                     obj = json.loads(line[len(prefix) :])
-                except ValueError:
+                except ValueError as exc:
+                    _record_leaf_diag(rel, line_no, marker, "malformed_json", f"invalid JSON: {exc}")
                     continue
-                key = obj.get("key") if isinstance(obj, dict) else None
-                is_mapping = prefix == _TEXT_MAPPING_PREFIX
-                if not isinstance(key, list) or len(key) != (6 if is_mapping else 8):
+                if not isinstance(obj, dict):
+                    _record_leaf_diag(rel, line_no, marker, "malformed_record", "expected JSON object")
                     continue
-                if not all(isinstance(key[i], str) for i in (0, 1, 4, 5)) or type(key[3]) is not int:
+                key = obj.get("key")
+                expected_len = 6 if is_mapping else 8
+                lid_hint = key[0] if isinstance(key, list) and key and isinstance(key[0], str) and key[0].strip() else None
+                if not isinstance(key, list) or len(key) != expected_len:
+                    _record_leaf_diag(
+                        rel, line_no, marker, "malformed_key", f"expected key list of length {expected_len}", lid_hint
+                    )
+                    continue
+                if (
+                    not all(isinstance(key[i], str) for i in (0, 1, 4, 5))
+                    or not key[0].strip()
+                    or not key[1].strip()
+                    or type(key[3]) is not int
+                ):
+                    _record_leaf_diag(
+                        rel, line_no, marker, "malformed_key", "invalid key field types or empty law/edition", lid_hint
+                    )
                     continue
                 lid, edition = key[:2]
+                akey = _key_article_to_akey(key[2], key[3])
+                if is_mapping:
+                    owners = obj.get("owners")
+                    valid_owners = (
+                        isinstance(owners, list)
+                        and len(owners) > 0
+                        and all(isinstance(o, str) and o.strip() for o in owners)
+                    )
+                    if not valid_owners:
+                        _record_leaf_diag(
+                            rel,
+                            line_no,
+                            marker,
+                            "missing_or_invalid_owners",
+                            "text-mapping requires non-empty `owners` list of module names",
+                            lid,
+                            akey,
+                        )
+                        continue
+                    spans = obj.get("spans")
+                    valid_spans = (
+                        isinstance(spans, list)
+                        and len(spans) > 0
+                        and all(
+                            isinstance(s, list)
+                            and len(s) == 2
+                            and type(s[0]) is int
+                            and type(s[1]) is int
+                            and 0 <= s[0] < s[1]
+                            for s in spans
+                        )
+                    )
+                    if not valid_spans:
+                        _record_leaf_diag(
+                            rel,
+                            line_no,
+                            marker,
+                            "missing_or_empty_spans",
+                            "text-mapping requires non-empty valid `[start, end]` spans",
+                            lid,
+                            akey,
+                        )
+                        continue
+                else:
+                    if not (isinstance(key[6], str) and key[6].strip() and isinstance(key[7], str) and key[7].strip()):
+                        _record_leaf_diag(
+                            rel,
+                            line_no,
+                            marker,
+                            "malformed_projection_key",
+                            "typed-projection requires non-empty type and kind metadata in key[6..7]",
+                            lid,
+                            akey,
+                        )
+                        continue
+                    owner = obj.get("owner")
+                    if not isinstance(owner, str) or not owner.strip():
+                        _record_leaf_diag(
+                            rel,
+                            line_no,
+                            marker,
+                            "missing_or_invalid_owner",
+                            "typed-projection requires a non-empty string `owner`",
+                            lid,
+                            akey,
+                        )
+                        continue
+
                 if lid not in by_law_meta or current_editions.get(lid) != {edition}:
                     continue
-                akey = _key_article_to_akey(key[2], key[3])
                 if akey is None or akey == "body" or akey not in live_keys_by_law.get(lid, set()):
                     continue
                 if is_mapping:
@@ -330,17 +441,12 @@ def _scan_live_normverify_ground_truth(
                     mapped_articles_by_law[lid].add(akey)
                     if obj.get("unmappedClauses"):
                         unmapped_clause_articles_by_law[lid].add(akey)
-                    owners = obj.get("owners")
-                    if isinstance(owners, list):
-                        for owner in owners:
-                            if isinstance(owner, str) and owner:
-                                owners_by_law_article[(lid, akey)].add(owner)
-                                mapped_modules_by_law[lid].add(owner)
-                                mappings.add((*key, owner))
+                    for owner in obj["owners"]:
+                        owners_by_law_article[(lid, akey)].add(owner)
+                        mapped_modules_by_law[lid].add(owner)
+                        mappings.add((*key, owner))
                 else:
-                    owner = obj.get("owner")
-                    if isinstance(owner, str) and owner:
-                        projections.append((tuple(key[:6]), akey, owner))
+                    projections.append((tuple(key[:6]), akey, obj["owner"]))
 
             for text_key, akey, owner in projections:
                 if (*text_key, owner) not in mappings:
@@ -367,6 +473,8 @@ def _scan_live_normverify_ground_truth(
         "owners_by_law_article": owners_by_law_article,
         "projected_modules_by_law": projected_modules_by_law,
         "mapped_modules_by_law": mapped_modules_by_law,
+        "leaf_diagnostics": leaf_diagnostics,
+        "leaf_diagnostics_by_law": dict(leaf_diagnostics_by_law),
     }
 
 
@@ -1586,6 +1694,8 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
             "typed_projection_rows": sum(live_gt["typed_projection_rows_by_law"].values()),
             "projected_articles": sum(len(v) for v in live_gt["projected_articles_by_law"].values()),
             "projected_clean_articles": sum(len(v) for v in live_gt["projected_clean_articles_by_law"].values()),
+            "malformed_leaf_records": len(live_gt["leaf_diagnostics"]),
+            "leaf_diagnostics": live_gt["leaf_diagnostics"],
         },
         "conclusions": {
             "complete": covered_count,
@@ -1950,6 +2060,8 @@ def law_readiness_report(
     if law_id in live_gt["registered_laws"]:
         for akey in live_mapped_set:
             leaf_owners = sorted(live_gt["owners_by_law_article"].get((law_id, akey), set()))
+            if not leaf_owners:
+                continue
             existing = conclusions_by_akey.get(akey)
             if existing is None:
                 conclusions_by_akey[akey] = {
@@ -2074,6 +2186,9 @@ def law_readiness_report(
         "registered_editions": live_gt["registered_editions_by_law"].get(law_id, []),
         "live_text_mapping_rows": live_gt["text_mapping_rows_by_law"].get(law_id, 0),
         "live_typed_projection_rows": live_gt["typed_projection_rows_by_law"].get(law_id, 0),
+        "leaf_diagnostics": [
+            d for d in live_gt["leaf_diagnostics"] if d["law_id"] in (None, law_id)
+        ],
         "selected_article_count": len(articles_out),
         "tier_summary": dict(sorted(tier_counts.items())),
         "conclusion_summary": dict(sorted(conclusion_counts.items())),
@@ -2165,8 +2280,10 @@ def _check_law_editions_consistency(
     law_mods: list[dict[str, Any]],
     expected_edition: str | None,
     registered_editions: list[str] | None = None,
+    *,
+    authoritative_edition: str | None = None,
 ) -> tuple[list[str], bool, list[dict[str, Any]]]:
-    """Check whether all `CnLaw/Semantics/` modules referencing `law_id` agree on edition."""
+    """Check whether all `CnLaw/Semantics/` modules and registrations for `law_id` agree with the authoritative edition."""
     observed_set: set[str] = set()
     by_mod: list[tuple[str, list[str]]] = []
     for mod in law_mods:
@@ -2175,11 +2292,29 @@ def _check_law_editions_consistency(
             observed_set.update(eds)
             by_mod.append((mod["module"], eds))
     observed = sorted(observed_set)
-    allowed_set = set(registered_editions or [])
-    if expected_edition:
-        allowed_set.add(expected_edition)
+    reg_list = list(registered_editions or [])
 
     warnings: list[dict[str, Any]] = []
+    if authoritative_edition and reg_list and authoritative_edition not in reg_list:
+        warnings.append(
+            {
+                "code": "edition_drift_vs_authoritative",
+                "authoritative_edition": authoritative_edition,
+                "registered_editions": reg_list,
+                "message": (
+                    f"Registered edition(s) {reg_list} for {law_id} disagree with "
+                    f"authoritative edition {authoritative_edition!r}"
+                ),
+            }
+        )
+        allowed_set = {authoritative_edition}
+        target_edition = authoritative_edition
+    else:
+        allowed_set = set(reg_list)
+        target_edition = authoritative_edition or expected_edition
+        if target_edition:
+            allowed_set.add(target_edition)
+
     if len(observed) > 1 and not (allowed_set and set(observed).issubset(allowed_set)):
         warnings.append(
             {
@@ -2189,7 +2324,7 @@ def _check_law_editions_consistency(
                 "message": f"Mixed editions detected across Semantics modules for {law_id}: {observed}",
             }
         )
-    if expected_edition and observed:
+    if target_edition and observed:
         mismatched = [
             {"module": m, "editions": [e for e in eds if e not in allowed_set]}
             for m, eds in by_mod
@@ -2199,11 +2334,12 @@ def _check_law_editions_consistency(
             warnings.append(
                 {
                     "code": "edition_mismatch_vs_corpus",
-                    "expected_edition": expected_edition,
+                    "expected_edition": target_edition,
+                    "authoritative_edition": authoritative_edition,
                     "observed_editions": observed,
                     "mismatched_modules": mismatched,
                     "message": (
-                        f"Semantics edition(s) {observed} disagree with expected edition {expected_edition!r} "
+                        f"Semantics edition(s) {observed} disagree with expected edition {target_edition!r} "
                         f"in {len(mismatched)} module(s)"
                     ),
                 }
@@ -2386,9 +2522,19 @@ def list_deepen_registered(
 
         reg_eds = live_gt["registered_editions_by_law"].get(lid, [])
         exp_info = expected_editions.get(lid)
-        exp_ed = reg_eds[0] if len(reg_eds) == 1 else (exp_info["edition"] if exp_info else None)
+        authoritative_ed = (
+            exp_info["edition"]
+            if exp_info and exp_info.get("source_kind") == "corpus_national_source_json"
+            else None
+        )
+        inferred_ed = reg_eds[0] if len(reg_eds) == 1 else (exp_info["edition"] if exp_info else None)
+        exp_ed = authoritative_ed or inferred_ed
         obs_eds, ed_consistent, ed_warnings = _check_law_editions_consistency(
-            lid, law_mods, exp_ed, registered_editions=reg_eds
+            lid,
+            law_mods,
+            exp_ed,
+            registered_editions=reg_eds,
+            authoritative_edition=authoritative_ed,
         )
         rows.append(
             {
@@ -2396,6 +2542,9 @@ def list_deepen_registered(
                 "short_title": st["short_title"],
                 "title_zh": st["title_zh"],
                 "department_en": st["department_en"],
+                "authoritative_edition": authoritative_ed,
+                "inferred_edition": inferred_ed,
+                "expected_edition": exp_ed,
                 "registered_editions": reg_eds,
                 "live_numbered_articles": len(live_keys_by_law[lid] - {"body"}),
                 "live_text_mapping_rows": live_gt["text_mapping_rows_by_law"].get(lid, 0),
@@ -2431,6 +2580,8 @@ def list_deepen_registered(
         "top": top,
         "total_registered_laws": registered_total,
         "total_laws_needing_deepening": total_deepen,
+        "malformed_leaf_records": len(live_gt["leaf_diagnostics"]),
+        "leaf_diagnostics": live_gt["leaf_diagnostics"],
         "laws": rows,
     }
 
@@ -2461,6 +2612,10 @@ def _print_summary_text(data: dict[str, Any]) -> None:
             f"{lr['text_mapping_rows']} text-mapping rows, {lr['typed_projection_rows']} typed-projection rows, "
             f"{lr['projected_articles']} projected articles; {lr['unregistered_statutes']} unregistered)"
         )
+        if lr.get("leaf_diagnostics"):
+            print(f"WARNING: {len(lr['leaf_diagnostics'])} malformed generated leaf marker record(s) skipped:")
+            for diag in lr["leaf_diagnostics"][:10]:
+                print(f"  - {diag['message']}")
     print(
         f"Verified corpus full texts: {cf['total_full_text_laws']}/{nt['live_statutes']} laws "
         f"({cf['total_full_text_articles']} numbered articles) — "
@@ -2605,13 +2760,16 @@ def _print_deepen_registered_text(data: dict[str, Any]) -> None:
         f"Registered total: {data['total_registered_laws']} | "
         f"needing_deepening={data['total_laws_needing_deepening']}"
     )
-    print("rank\tlaw_id\tdept\tunproj_mods\tproj_mods\tleaf_proj_arts\tcov_arts\ted_ok\ttitle")
+    print("rank\tlaw_id\tdept\tunproj_mods\tproj_mods\tleaf_proj_arts\tcov_arts\tauth_ed\tinferred_ed\ted_ok\ttitle")
     for row in data["laws"]:
-        ed_ok = "ok" if row["edition_consistent"] else f"WARN({','.join(row['editions_in_semantics'])})"
+        auth_ed = row.get("authoritative_edition") or "-"
+        inf_ed = row.get("inferred_edition") or "-"
+        ed_ok = "ok" if row["edition_consistent"] else f"DRIFT({','.join(row['editions_in_semantics']) or ','.join(row['registered_editions'])})"
         print(
             f"{row['rank']}\t{row['law_id']}\t{row['department_en']}\t"
             f"{row['unprojected_migrated_modules_count']}\t{row['projected_modules_count']}\t"
-            f"{row['live_projected_articles']}\t{row['registered_coverage_articles']}\t{ed_ok}\t{row['short_title']}"
+            f"{row['live_projected_articles']}\t{row['registered_coverage_articles']}\t"
+            f"{auth_ed}\t{inf_ed}\t{ed_ok}\t{row['short_title']}"
         )
 
 

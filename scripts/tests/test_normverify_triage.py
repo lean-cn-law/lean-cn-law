@@ -877,6 +877,116 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
                 self.assertEqual(triage.main(argv, root=self.root), 0)
             self.assertTrue(buf.getvalue().strip())
 
+    def test_deepen_registered_preserves_authoritative_vs_inferred_edition_and_flags_drift(self) -> None:
+        # Authoritative official edition E2 = 2024-05-28 in corpus/national/cn_03_001/source.json
+        # Unique registration shard AND unprojected Semantics module both use E1 = 2020-05-28 -> MUST report drift!
+        self._write_utf8(
+            "corpus/national/cn_03_001/source.json",
+            json.dumps(
+                [
+                    {
+                        "law_id": "cn_03_001",
+                        "edition": "2024-05-28",
+                        "effective": "2021-01-01",
+                        "kind": "consolidated_edition",
+                        "format": "single_md",
+                        "file": "cn_03_001.md",
+                    }
+                ],
+                ensure_ascii=False,
+            ),
+        )
+        self._write_utf8(
+            "scripts/norm_verify_registrations/cn_03_001.json",
+            json.dumps({"law": "cn_03_001", "edition": "2020-05-28"}),
+        )
+        # Binding.lean in fixture already binds cn_03_001 with edition 2020-05-28 and has no @[norm_projection].
+        drift_rep = triage.list_deepen_registered(top=10, root=self.root)
+        cc_row = next(r for r in drift_rep["laws"] if r["law_id"] == "cn_03_001")
+        self.assertEqual(cc_row["authoritative_edition"], "2024-05-28")
+        self.assertEqual(cc_row["inferred_edition"], "2020-05-28")
+        self.assertEqual(cc_row["registered_editions"], ["2020-05-28"])
+        self.assertFalse(cc_row["edition_consistent"])
+        warn_codes = {w["code"] for w in cc_row["edition_warnings"]}
+        self.assertIn("edition_drift_vs_authoritative", warn_codes)
+        self.assertIn("edition_mismatch_vs_corpus", warn_codes)
+
+        # Updating registration AND unprojected module to E2 = 2024-05-28 -> E2 vs E2 MUST be consistent!
+        self._write_utf8(
+            "scripts/norm_verify_registrations/cn_03_001.json",
+            json.dumps({"law": "cn_03_001", "edition": "2024-05-28"}),
+        )
+        self._write_utf8(
+            "CnLaw/Semantics/CivilCommercial/Contracts/Binding.lean",
+            '@[legal_source] def src1 : SourceText := { provision := ⟨.registered "cn_03_001", "2024-05-28", .ordinary 1, "1"⟩, quotation := "" }\n'
+            "@[legal_model] def m1 : LegalModel Nat := ok\n",
+        )
+        aligned_rep = triage.list_deepen_registered(top=10, root=self.root)
+        cc_ok = next(r for r in aligned_rep["laws"] if r["law_id"] == "cn_03_001")
+        self.assertEqual(cc_ok["authoritative_edition"], "2024-05-28")
+        self.assertEqual(cc_ok["inferred_edition"], "2024-05-28")
+        self.assertTrue(cc_ok["edition_consistent"])
+        self.assertEqual(cc_ok["edition_warnings"], [])
+
+    def test_malformed_leaf_records_rejected_from_coverage_and_reported_as_diagnostics(self) -> None:
+        law, edition = "cn_03_001", "2020-05-28"
+        owner = "CnLaw.Semantics.CivilCommercial.Contracts.GoodOwner"
+        self._write_utf8("scripts/norm_verify_registrations/cn_03_001.json", json.dumps({"law": law, "edition": edition}))
+
+        # 1) Text-mapping with article key ONLY (missing owners & spans) -> NOT partial coverage + explicit diagnostic
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-text-mapping " + json.dumps({"key": [law, edition, 1, 0, "1", "引用"]}) + "\n",
+        )
+        rep1 = triage.law_readiness_report(law, ["1", "1"], root=self.root)
+        self.assertEqual(rep1["live_text_mapping_rows"], 0)
+        self.assertEqual(rep1["articles"][0]["current_conclusion"], "unobserved")
+        self.assertEqual(rep1["articles"][0]["conclusion_owners"], [])
+        self.assertTrue(any(d["code"] == "missing_or_invalid_owners" for d in rep1["leaf_diagnostics"]))
+        sum1 = triage.scan_summary(root=self.root)
+        self.assertEqual(sum1["conclusions"]["partial"], 1)  # only cn_01_001 art 2 from fixture conclusions.json
+        self.assertEqual(sum1["live_registrations"]["malformed_leaf_records"], 1)
+
+        # 2) Text-mapping with valid owners but EMPTY spans: [] + paired typed-projection -> NOT partial, NOT projected!
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-text-mapping "
+            + json.dumps({"key": [law, edition, 1, 0, "1", "引用"], "owners": [owner], "spans": [], "unmappedClauses": []})
+            + "\n"
+            + "-- @norm-verify-typed-projection "
+            + json.dumps({"key": [law, edition, 1, 0, "1", "引用", "List T", "enumeration"], "owner": owner})
+            + "\n",
+        )
+        rep2 = triage.law_readiness_report(law, ["1", "1"], root=self.root)
+        self.assertEqual(rep2["live_text_mapping_rows"], 0)
+        self.assertEqual(rep2["live_typed_projection_rows"], 0)
+        self.assertEqual(rep2["articles"][0]["current_conclusion"], "unobserved")
+        self.assertEqual(rep2["articles"][0]["conclusion_owners"], [])
+        self.assertTrue(any(d["code"] == "missing_or_empty_spans" for d in rep2["leaf_diagnostics"]))
+        sum2 = triage.scan_summary(root=self.root)
+        self.assertEqual(sum2["live_registrations"]["projected_articles"], 0)
+        self.assertEqual(sum2["live_registrations"]["malformed_leaf_records"], 1)
+
+        # 3) Positive: valid owners + non-empty spans + valid typed-projection -> credited cleanly with 0 diagnostics!
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-text-mapping "
+            + json.dumps({"key": [law, edition, 1, 0, "1", "引用"], "owners": [owner], "spans": [[0, 2]], "unmappedClauses": []})
+            + "\n"
+            + "-- @norm-verify-typed-projection "
+            + json.dumps({"key": [law, edition, 1, 0, "1", "引用", "List T", "enumeration"], "owner": owner})
+            + "\n",
+        )
+        rep3 = triage.law_readiness_report(law, ["1", "1"], root=self.root)
+        self.assertEqual(rep3["live_text_mapping_rows"], 1)
+        self.assertEqual(rep3["live_typed_projection_rows"], 1)
+        self.assertEqual(rep3["articles"][0]["current_conclusion"], "partial")
+        self.assertEqual(rep3["articles"][0]["conclusion_owners"], [owner])
+        self.assertEqual(rep3["leaf_diagnostics"], [])
+        sum3 = triage.scan_summary(root=self.root)
+        self.assertEqual(sum3["live_registrations"]["projected_articles"], 1)
+        self.assertEqual(sum3["live_registrations"]["malformed_leaf_records"], 0)
+
 
 class LiveRepositoryTriageTests(unittest.TestCase):
     """Integration and performance invariants against the real 300-law workspace (zero lake calls)."""

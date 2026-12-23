@@ -991,7 +991,144 @@ def _semantics_owner_index(root: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
-def _load_coverage_article_index(root: Path) -> tuple[dict[str, set[tuple[str, str]]], dict[tuple[str, str], set[str]], dict[str, set[str]]]:
+_FAST_TYPED_PROJECTION_PREFIX = "-- @norm-verify-typed-projection "
+
+
+def _validate_leaf_marker_record(
+    line: str,
+    rel: str,
+    line_no: int,
+) -> tuple[str | None, dict[str, Any] | None, dict[str, Any] | None]:
+    """Validate a generated leaf `@norm-verify-text-mapping` or `@norm-verify-typed-projection` line.
+
+    Returns `(marker_kind, parsed_obj, diagnostic)` where `marker_kind` is None for non-marker lines.
+    Malformed or incomplete records return `(marker_kind, None, diagnostic)` instead of being silently skipped.
+    """
+    if line.startswith(_FAST_TEXT_MAPPING_PREFIX):
+        marker_kind = "text_mapping"
+        raw_payload = line[len(_FAST_TEXT_MAPPING_PREFIX) :]
+    elif line.startswith(_FAST_TYPED_PROJECTION_PREFIX):
+        marker_kind = "typed_projection"
+        raw_payload = line[len(_FAST_TYPED_PROJECTION_PREFIX) :]
+    else:
+        return None, None, None
+
+    def _diag(code: str, detail: str, lid: str | None = None) -> dict[str, Any]:
+        return {
+            "file": rel,
+            "line": line_no,
+            "marker": marker_kind,
+            "law_id": lid,
+            "code": code,
+            "message": f"{rel}:{line_no}: malformed {marker_kind} record ({detail})",
+        }
+
+    try:
+        obj = json.loads(raw_payload)
+    except ValueError as exc:
+        return marker_kind, None, _diag("malformed_json", f"invalid JSON: {exc}")
+    if not isinstance(obj, dict):
+        return marker_kind, None, _diag("malformed_record", "expected JSON object")
+
+    key = obj.get("key")
+    expected_len = 6 if marker_kind == "text_mapping" else 8
+    lid_hint = key[0] if isinstance(key, list) and key and isinstance(key[0], str) and key[0].strip() else None
+    if not isinstance(key, list) or len(key) != expected_len:
+        return marker_kind, None, _diag("malformed_key", f"expected key list of length {expected_len}", lid_hint)
+    if (
+        not all(isinstance(key[i], str) for i in (0, 1, 4, 5))
+        or not key[0].strip()
+        or not key[1].strip()
+        or type(key[3]) is not int
+        or not (
+            (type(key[2]) is int and key[2] >= 0)
+            or (isinstance(key[2], str) and bool(key[2].strip()))
+        )
+    ):
+        return marker_kind, None, _diag("malformed_key", "invalid key field types or empty law/edition", lid_hint)
+
+    if marker_kind == "text_mapping":
+        owners = obj.get("owners")
+        if not isinstance(owners, list) or not owners or not all(isinstance(o, str) and o.strip() for o in owners):
+            return marker_kind, None, _diag(
+                "missing_or_invalid_owners",
+                "text-mapping requires a non-empty `owners` list of module names",
+                lid_hint,
+            )
+        spans = obj.get("spans")
+        valid_spans = (
+            isinstance(spans, list)
+            and len(spans) > 0
+            and all(
+                isinstance(s, list)
+                and len(s) == 2
+                and type(s[0]) is int
+                and type(s[1]) is int
+                and 0 <= s[0] < s[1]
+                for s in spans
+            )
+        )
+        if not valid_spans:
+            return marker_kind, None, _diag(
+                "missing_or_empty_spans",
+                "text-mapping requires non-empty valid `[start, end]` spans",
+                lid_hint,
+            )
+        return marker_kind, obj, None
+
+    # typed_projection
+    if not (isinstance(key[6], str) and key[6].strip() and isinstance(key[7], str) and key[7].strip()):
+        return marker_kind, None, _diag(
+            "malformed_projection_key",
+            "typed-projection requires non-empty type and kind metadata in key[6..7]",
+            lid_hint,
+        )
+    owner = obj.get("owner")
+    if not isinstance(owner, str) or not owner.strip():
+        return marker_kind, None, _diag(
+            "missing_or_invalid_owner",
+            "typed-projection requires a non-empty string `owner`",
+            lid_hint,
+        )
+    return marker_kind, obj, None
+
+
+def _scan_generated_leaf_diagnostics(root: Path, *, law_id: str | None = None) -> list[dict[str, Any]]:
+    """Inspect `CnLaw/Generated/**/NormVerify.lean` markers and return explicit diagnostics for malformed records."""
+    diags: list[dict[str, Any]] = []
+    gen_dir = root / "CnLaw/Generated"
+    if not gen_dir.is_dir():
+        return diags
+    for leaf in sorted(gen_dir.rglob("NormVerify.lean")):
+        if leaf == gen_dir / "NormVerify.lean":
+            continue
+        rel = leaf.relative_to(root).as_posix()
+        try:
+            text = leaf.read_text(encoding="utf-8")
+        except OSError as exc:
+            diags.append(
+                {
+                    "file": rel,
+                    "line": 0,
+                    "marker": "generated_leaf",
+                    "law_id": None,
+                    "code": "unreadable_leaf",
+                    "message": f"{rel}: failed to read generated leaf ({exc})",
+                }
+            )
+            continue
+        for line_no, line in enumerate(text.splitlines(), 1):
+            _, _, diag = _validate_leaf_marker_record(line, rel, line_no)
+            if diag is not None and (law_id is None or diag["law_id"] in (None, law_id)):
+                diags.append(diag)
+    return diags
+
+
+def _load_coverage_article_index(
+    root: Path,
+    *,
+    diagnostics: list[dict[str, Any]] | None = None,
+) -> tuple[dict[str, set[tuple[str, str]]], dict[tuple[str, str], set[str]], dict[str, set[str]]]:
     """Scan `data/semantic_coverage/*.json` -> `(mod_to_pairs, pair_to_mods, law_to_mods)`."""
     mod_to_pairs: dict[str, set[tuple[str, str]]] = {}
     pair_to_mods: dict[tuple[str, str], set[str]] = {}
@@ -1000,25 +1137,86 @@ def _load_coverage_article_index(root: Path) -> tuple[dict[str, set[tuple[str, s
     if not cov_dir.is_dir():
         return mod_to_pairs, pair_to_mods, law_to_mods
     for shard in sorted(cov_dir.glob("*.json")):
+        rel = shard.relative_to(root).as_posix()
         try:
             rows = json.loads(shard.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as exc:
+            if diagnostics is not None:
+                diagnostics.append(
+                    {
+                        "file": rel,
+                        "line": 0,
+                        "marker": "semantic_coverage",
+                        "law_id": None,
+                        "code": "malformed_coverage_json",
+                        "message": f"{rel}: failed to parse coverage shard JSON ({exc})",
+                    }
+                )
             continue
         if not isinstance(rows, list):
+            if diagnostics is not None:
+                diagnostics.append(
+                    {
+                        "file": rel,
+                        "line": 0,
+                        "marker": "semantic_coverage",
+                        "law_id": None,
+                        "code": "malformed_coverage_shard",
+                        "message": f"{rel}: expected JSON list of coverage records",
+                    }
+                )
             continue
-        for row in rows:
+        for idx, row in enumerate(rows):
             if not isinstance(row, dict):
+                if diagnostics is not None:
+                    diagnostics.append(
+                        {
+                            "file": rel,
+                            "line": idx + 1,
+                            "marker": "semantic_coverage",
+                            "law_id": None,
+                            "code": "malformed_coverage_record",
+                            "message": f"{rel}[{idx}]: expected coverage record object",
+                        }
+                    )
                 continue
             lid, art, mod = row.get("law_id"), row.get("article"), row.get("module")
-            if isinstance(lid, str) and art is not None and isinstance(mod, str) and lid and mod:
+            if (
+                isinstance(lid, str)
+                and lid.strip()
+                and art is not None
+                and str(art).strip()
+                and isinstance(mod, str)
+                and mod.strip()
+            ):
                 pair = (lid, str(art))
                 mod_to_pairs.setdefault(mod, set()).add(pair)
                 pair_to_mods.setdefault(pair, set()).add(mod)
                 law_to_mods.setdefault(lid, set()).add(mod)
+            elif diagnostics is not None:
+                lid_hint = lid.strip() if isinstance(lid, str) and lid.strip() else None
+                diagnostics.append(
+                    {
+                        "file": rel,
+                        "line": idx + 1,
+                        "marker": "semantic_coverage",
+                        "law_id": lid_hint,
+                        "code": "incomplete_coverage_record",
+                        "message": (
+                            f"{rel}[{idx}]: incomplete coverage record "
+                            "(requires non-empty `law_id`, `article`, and `module`)"
+                        ),
+                    }
+                )
     return mod_to_pairs, pair_to_mods, law_to_mods
 
 
-def _co_owners_from_conclusions(target_mod: str, root: Path = ROOT) -> set[str]:
+def _co_owners_from_conclusions(
+    target_mod: str,
+    root: Path = ROOT,
+    *,
+    diagnostics: list[dict[str, Any]] | None = None,
+) -> set[str]:
     """Discover article co-owners across conclusions.json, generated leaves, semantic_coverage, and Semantics bindings."""
     co_owners: set[str] = set()
 
@@ -1045,26 +1243,38 @@ def _co_owners_from_conclusions(target_mod: str, root: Path = ROOT) -> set[str]:
         for leaf in sorted(gen_dir.rglob("NormVerify.lean")):
             if leaf == gen_dir / "NormVerify.lean":
                 continue
+            rel = leaf.relative_to(root).as_posix()
             try:
                 text = leaf.read_text(encoding="utf-8")
-            except OSError:
+            except OSError as exc:
+                if diagnostics is not None:
+                    diagnostics.append(
+                        {
+                            "file": rel,
+                            "line": 0,
+                            "marker": "generated_leaf",
+                            "law_id": None,
+                            "code": "unreadable_leaf",
+                            "message": f"{rel}: failed to read generated leaf ({exc})",
+                        }
+                    )
                 continue
-            if target_mod not in text:
-                continue
-            for line in text.splitlines():
-                if not line.startswith(_FAST_TEXT_MAPPING_PREFIX):
+            for line_no, line in enumerate(text.splitlines(), 1):
+                marker_kind, obj, diag = _validate_leaf_marker_record(line, rel, line_no)
+                if marker_kind is None:
                     continue
-                try:
-                    obj = json.loads(line[len(_FAST_TEXT_MAPPING_PREFIX) :])
-                except ValueError:
+                if diag is not None:
+                    if diagnostics is not None:
+                        diagnostics.append(diag)
                     continue
-                owners = obj.get("owners", [])
-                if target_mod in owners:
-                    for other in owners:
-                        _add_if_exists(other)
+                if marker_kind == "text_mapping" and obj is not None:
+                    owners = obj["owners"]
+                    if target_mod in owners:
+                        for other in owners:
+                            _add_if_exists(other)
 
     # 3. `data/semantic_coverage/*.json` shared `(law_id, article)` pairs
-    mod_to_pairs, pair_to_mods, _ = _load_coverage_article_index(root)
+    mod_to_pairs, pair_to_mods, _ = _load_coverage_article_index(root, diagnostics=diagnostics)
     for pair in mod_to_pairs.get(target_mod, set()):
         for other in pair_to_mods.get(pair, set()):
             _add_if_exists(other)
@@ -1113,7 +1323,8 @@ def discover_module_scope(
     article_filters: set[tuple[int | str, int]] | None = None,
 ) -> dict[str, Any]:
     """Compute minimal transitive closure, relevant laws, direct edition/org owners, and article candidates."""
-    co_owners = _co_owners_from_conclusions(target_mod, root) if include_co_owners else set()
+    evidence_diagnostics: list[dict[str, Any]] = []
+    co_owners = _co_owners_from_conclusions(target_mod, root, diagnostics=evidence_diagnostics) if include_co_owners else set()
     seeds = [target_mod, *sorted(co_owners)]
 
     closure: set[str] = set()
@@ -1200,7 +1411,9 @@ def discover_module_scope(
     direct_org_owners: set[str] = set()
     law_sibling_modules: set[str] = set()
     owner_idx = _semantics_owner_index(root)
-    _, _, cov_law_to_mods = _load_coverage_article_index(root)
+    _, _, cov_law_to_mods = _load_coverage_article_index(
+        root, diagnostics=None if include_co_owners else evidence_diagnostics
+    )
     for lid in relevant_laws:
         for other in cov_law_to_mods.get(lid, set()):
             if other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
@@ -1235,6 +1448,7 @@ def discover_module_scope(
         "co_owners": sorted(co_owners),
         "law_sibling_modules": sorted(law_sibling_modules),
         "candidate_article_bases": candidate_bases,
+        "evidenceDiagnostics": evidence_diagnostics,
     }
 
 
@@ -2109,7 +2323,7 @@ def format_human_report(report: dict[str, Any]) -> str:
 
 
 def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any] | None:
-    """Read `corpus/national/<law_id>/source.json` metadata envelope if present."""
+    """Read `corpus/national/<law_id>/source.json` and verify physical corpus body files exist and are non-empty."""
     sp = root / "corpus/national" / law_id / "source.json"
     if not sp.is_file():
         return None
@@ -2126,6 +2340,53 @@ def _load_corpus_national_source_meta(law_id: str, root: Path) -> dict[str, Any]
         raise ValueError(f"missing or conflicting effective dates for {law_id}")
     if not isinstance(row.get("edition"), str) or not row["edition"].strip():
         raise ValueError(f"missing edition for {law_id}")
+
+    rel_file = row.get("file")
+    if not isinstance(rel_file, str) or not rel_file.strip():
+        raise ValueError(f"missing corpus body path (`file`) for {law_id}")
+    corpus_root = (root / "corpus").resolve()
+    target = (sp.parent / rel_file).resolve()
+    if not target.is_relative_to(corpus_root):
+        raise ValueError(f"corpus body path escapes corpus/ for {law_id}: {rel_file!r}")
+
+    fmt = row.get("format") or ("per_article_dir" if isinstance(row.get("files_sha256"), dict) else "single_md")
+    if fmt == "per_article_dir":
+        if not target.is_dir():
+            raise ValueError(f"missing corpus body directory for {law_id}: {rel_file!r}")
+        pins = row.get("files_sha256")
+        if pins is not None:
+            if not isinstance(pins, dict) or not pins:
+                raise ValueError(f"empty or invalid files_sha256 map for {law_id}")
+            pinned_body_files = [
+                name for name in sorted(pins) if name not in ("README.md", "目录.md")
+            ]
+            if not pinned_body_files:
+                raise ValueError(f"missing corpus body files in files_sha256 for {law_id}")
+            for name in pinned_body_files:
+                fp = (target / name).resolve()
+                if not fp.is_relative_to(target) or not fp.is_file():
+                    raise ValueError(f"missing pinned corpus body file for {law_id}: {rel_file}/{name}")
+                if fp.stat().st_size == 0 or not fp.read_text(encoding="utf-8").strip():
+                    raise ValueError(f"empty pinned corpus body file for {law_id}: {rel_file}/{name}")
+        body_files = [
+            p
+            for p in sorted(target.iterdir())
+            if p.is_file()
+            and p.suffix == ".md"
+            and p.name not in ("README.md", "目录.md")
+            and p.stat().st_size > 0
+            and p.read_text(encoding="utf-8").strip()
+        ]
+        if not body_files:
+            raise ValueError(
+                f"missing corpus body text for {law_id}: directory {rel_file!r} contains no non-empty article files"
+            )
+    else:
+        if not target.is_file():
+            raise ValueError(f"missing corpus body file for {law_id}: {rel_file!r}")
+        if target.stat().st_size == 0 or not target.read_text(encoding="utf-8").strip():
+            raise ValueError(f"empty corpus body file for {law_id}: {rel_file!r}")
+
     return {**row, "effective_date": effective}
 
 
@@ -2237,13 +2498,25 @@ def run_law_preflight(
             f"corpus/national/{law_id}/source.json edition {corpus_edition!r}"
         )
 
-    expected_edition = registered_editions[0] if len(registered_editions) == 1 else corpus_edition
-    allowed_editions = set(registered_editions)
-    if corpus_edition:
-        allowed_editions.add(corpus_edition)
+    authoritative_edition = corpus_edition if corpus_meta is not None else None
+    inferred_edition = registered_editions[0] if len(registered_editions) == 1 else corpus_edition
+    expected_edition = authoritative_edition or inferred_edition
+    if authoritative_edition and registered and authoritative_edition not in registered_editions:
+        allowed_editions = {authoritative_edition}
+    else:
+        allowed_editions = set(registered_editions)
+        if corpus_edition:
+            allowed_editions.add(corpus_edition)
 
     owner_idx = _semantics_owner_index(root)
-    mod_to_cov_pairs, _, cov_law_to_mods = _load_coverage_article_index(root)
+    cov_diags: list[dict[str, Any]] = []
+    mod_to_cov_pairs, _, cov_law_to_mods = _load_coverage_article_index(root, diagnostics=cov_diags)
+    evidence_diagnostics: list[dict[str, Any]] = [
+        d for d in cov_diags if d["law_id"] in (None, law_id)
+    ]
+    evidence_diagnostics.extend(_scan_generated_leaf_diagnostics(root, law_id=law_id))
+    for diag in evidence_diagnostics:
+        errors.append(f"Coverage/leaf evidence error: {diag['message']}")
     family_editions = _collect_family_editions_for_law(law_id, owner_idx, root)
     family_known_editions: set[str] = {
         ed for ctor_map in family_editions.values() for ed in ctor_map.values()
@@ -2337,11 +2610,14 @@ def run_law_preflight(
         "registrationOwners": registration_owners,
         "corpusSourcePresent": corpus_source_present,
         "corpusEdition": corpus_edition,
+        "authoritativeEdition": authoritative_edition,
+        "inferredEdition": inferred_edition,
         "expectedEdition": expected_edition,
         "observedEditions": sorted(observed_editions),
         "editionConsistent": edition_consistent,
         "siblingModules": sibling_modules,
         "scopeArticles": sorted(scope_articles, key=lambda k: (0, 0) if k == "body" else tuple(int(x) if x.isdigit() else 999999 for x in k.split("_"))),
+        "evidenceDiagnostics": evidence_diagnostics,
         "errors": errors,
         "warnings": warnings,
     }

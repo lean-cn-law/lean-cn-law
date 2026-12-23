@@ -1058,6 +1058,234 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             rep_good = scaffold.diagnose_lean_file("cn_01_001", [98], good)
             self.assertEqual(rep_good["guardErrors"], [])
 
+    def test_s1_scans_all_branches_symmetry_and_all_explicit_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            header = (
+                "inductive DualState where | first | second deriving DecidableEq\n"
+                'def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (.ordinary 98) "1" "应当或者可以。"\n'
+                '@[legal_model] def dual : CnLaw.LegalModel (List DualState) := LegalModel.literal s1 "c" "s" [.first]\n'
+            )
+            p1 = tmp_path / "ExplicitThenUnsafe.lean"
+            p1.write_text(
+                header
+                + '@[legal_model] def branched (b : Bool) : CnLaw.LegalModel.EnumerationMapping dual :=\n'
+                + '  if b then dual.mapSingleExplicit "应当" [.first] else dual.mapSingle "应当"\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            p2 = tmp_path / "UnsafeThenExplicit.lean"
+            p2.write_text(
+                header
+                + '@[legal_model] def branched (b : Bool) : CnLaw.LegalModel.EnumerationMapping dual :=\n'
+                + '  if b then dual.mapSingle "应当" else dual.mapSingleExplicit "应当" [.first]\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            p_ok = tmp_path / "AllExplicit.lean"
+            p_ok.write_text(
+                header
+                + '@[legal_model] def branched (b : Bool) : CnLaw.LegalModel.EnumerationMapping dual :=\n'
+                + '  if b then dual.mapSingleExplicit "应当" [.first] else dual.mapSingleExplicit "可以" [.first]\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            r1 = scaffold.diagnose_lean_file("cn_01_001", [98], p1)
+            r2 = scaffold.diagnose_lean_file("cn_01_001", [98], p2)
+            r_ok = scaffold.diagnose_lean_file("cn_01_001", [98], p_ok)
+
+            e1 = [e for e in r1["guardErrors"] if e["code"] == "multi_ctor_map_single"]
+            e2 = [e for e in r2["guardErrors"] if e["code"] == "multi_ctor_map_single"]
+            self.assertEqual(len(e1), 1)
+            self.assertEqual(e1, e2)
+            self.assertEqual(e1[0]["declaration"], "branched")
+            self.assertEqual(e1[0]["constructorCount"], 2)
+            self.assertEqual(r_ok["guardErrors"], [])
+
+    def test_s1_imported_shared_enum_with_model_and_source_in_shared_module(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            shared_enum = tmp_root / "CnLaw/Semantics/Demo/SharedEnum.lean"
+            shared_enum.parent.mkdir(parents=True)
+            shared_enum.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.LegalModel.Builders",
+                        "namespace SharedEnum",
+                        "@[legal_model, legal_non_action] inductive ImportedDual where",
+                        "  | firstCase",
+                        "  | secondCase",
+                        "  deriving DecidableEq",
+                        'def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (.ordinary 1) "1" "地方各级人民代表大会每届任期五年。"',
+                        '@[legal_model] def mImp : CnLaw.LegalModel (List ImportedDual) := CnLaw.LegalModel.literal s1 "c" "s" [.firstCase]',
+                        "end SharedEnum",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            preview = tmp_root / "preview.md"
+            preview.write_text("第一条 地方各级人民代表大会每届任期五年。\n", encoding="utf-8", newline="\n")
+            (tmp_root / "reports").mkdir()
+            (tmp_root / "reports/national_300_skeleton_index.json").write_text(
+                json.dumps(
+                    {
+                        "statutes": [
+                            {
+                                "law_id": "cn_01_001",
+                                "module": "CnLawNational.S.Constitution.S001",
+                                "department_en": "Constitution",
+                                "serial": 1,
+                                "title_zh": "中华人民共和国宪法",
+                                "mirror_path": "宪法",
+                                "sha256": "a" * 64,
+                                "effective_date": "2018-03-11",
+                                "article_count": 1,
+                                "paragraph_count": 1,
+                                "is_unnumbered_body": False,
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (tmp_root / "CnLawNational/N/Constitution").mkdir(parents=True)
+            (tmp_root / "CnLawNational/N/Constitution/S001.lean").write_text("", encoding="utf-8", newline="\n")
+            (tmp_root / "scripts").mkdir()
+            (tmp_root / "scripts/norm_verify_registrations.json").write_text(
+                json.dumps({"sources": [], "groups": []}), encoding="utf-8"
+            )
+
+            # Negative: both model `mImp` AND source `s1` live in imported `SharedEnum` -> unsafe calls MUST be blocked!
+            use_bad = tmp_root / "CnLaw/Semantics/Demo/UseSharedBad.lean"
+            use_bad.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.LegalModel.Builders",
+                        "import CnLaw.Semantics.Demo.SharedEnum",
+                        "open SharedEnum",
+                        "namespace DemoUseSharedBad",
+                        '@[legal_model] def mapOpenBad := mImp.mapSingle "每届任期五年"',
+                        '@[legal_model] def mapQualBad := SharedEnum.mImp.mapSingle "每届任期五年"',
+                        '@[legal_model] def mapSingleFnBad := CnLaw.LegalModel.EnumerationMapping.single mImp "每届任期五年"',
+                        "end DemoUseSharedBad",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep_bad = scaffold.diagnose_lean_file(
+                "cn_01_001", [1], use_bad, edition="2018-03-11", source_file=preview, root=tmp_root
+            )
+            blocked = {e["declaration"]: e["constructorCount"] for e in rep_bad["guardErrors"] if e["code"] == "multi_ctor_map_single"}
+            self.assertEqual(blocked, {"mapOpenBad": 2, "mapQualBad": 2, "mapSingleFnBad": 2})
+
+            # Positive: explicit mapping targeting imported `mImp` passes with 0 guard errors & 0 unresolved target warnings!
+            use_good = tmp_root / "CnLaw/Semantics/Demo/UseSharedGood.lean"
+            use_good.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Kernel.LegalModel.Attributes",
+                        "import CnLaw.Kernel.LegalModel.Builders",
+                        "import CnLaw.Semantics.Demo.SharedEnum",
+                        "open SharedEnum",
+                        "namespace DemoUseSharedGood",
+                        '@[legal_model] def mapOpenOk := mImp.mapSingleExplicit "地方各级人民代表大会每届任期五年" [.firstCase]',
+                        "end DemoUseSharedGood",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep_good = scaffold.diagnose_lean_file(
+                "cn_01_001", [1], use_good, edition="2018-03-11", source_file=preview, root=tmp_root
+            )
+            self.assertEqual(rep_good["guardErrors"], [])
+            self.assertEqual(rep_good["structuralWarnings"], [])
+            self.assertTrue(rep_good["cleanLexicalMapping"])
+
+    def test_s2_shadowed_decode_param_and_ambiguous_needs_review(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            lean_file = tmp_path / "ShadowedDecode.lean"
+            lean_file.write_text(
+                "\n".join(
+                    [
+                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Kernel.LegalModel.Builders",
+                        "namespace TestShadowedDecode",
+                        "@[legal_model, legal_non_action] inductive TermAtom where | fiveYears deriving DecidableEq",
+                        'def s98 := constitutionFamily.source .amended2018 (.ordinary 98) "1" "地方各级人民代表大会每届任期五年。"',
+                        '@[legal_model] def m98 : CnLaw.LegalModel (List TermAtom) := LegalModel.literal s98 "c" "s" [.fiveYears]',
+                        '@[legal_model] def map98 := m98.mapSingleExplicit "地方各级人民代表大会每届任期五年" [.fiveYears]',
+                        # Shadowed constant decoders -> MUST emit constant_projection_decode!
+                        "@[norm_projection] def projShadowLetSemi : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let text := "固定"; map98.decode text }',
+                        "@[norm_projection] def projShadowLetNewline : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => do',
+                        '      let text := "固定"',
+                        "      map98.decode text }",
+                        "@[norm_projection] def projShadowHave : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => have text := "固定"; map98.decode text }',
+                        "@[norm_projection] def projShadowInnerFun : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => (fun text => map98.decode text) "固定" }',
+                        "@[norm_projection] def projShadowMatch : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => match "固定" with | text => map98.decode text }',
+                        "@[norm_projection] def projShadowPatFun : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => let text := "固定"; map98.decode text }',
+                        "@[norm_projection] def projShadowWhere : CnLaw.LegalModel.EnumerationProjection m98 where",
+                        "  relation := .other",
+                        '  actor := "地方各级人民代表大会"',
+                        '  decode text := let text := "固定"; map98.decode text',
+                        # Genuine input-dependent decoders -> MUST NOT be flagged!
+                        "@[norm_projection] def projDirectUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => map98.decode text }',
+                        "@[norm_projection] def projLetRenameUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let s := text.trim; map98.decode s }',
+                        "@[norm_projection] def projLetShadowAfterRhsUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => let text := text.trim; map98.decode text }',
+                        "@[norm_projection] def projDoBindUse : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => do let text ← map98.decode text; return text }',
+                        # Unreliably disambiguated tactic block -> MUST retain pending needs-review diagnostic (NOT pass cleanly)!
+                        "@[norm_projection] def projTacticPending : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => by exact (fun text => map98.decode text) "固定" }',
+                        "end TestShadowedDecode",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+                newline="\n",
+            )
+            rep = scaffold.diagnose_lean_file("cn_01_001", [98], lean_file)
+            self.assertFalse(rep["cleanLexicalMapping"])
+            const_decls = {e["declaration"] for e in rep["guardErrors"] if e["code"] == "constant_projection_decode"}
+            self.assertEqual(
+                const_decls,
+                {
+                    "projShadowLetSemi",
+                    "projShadowLetNewline",
+                    "projShadowHave",
+                    "projShadowInnerFun",
+                    "projShadowMatch",
+                    "projShadowPatFun",
+                    "projShadowWhere",
+                },
+            )
+            review_decls = {
+                w["declaration"]
+                for w in rep["structuralWarnings"]
+                if w["code"] == "decode_dependency_needs_review"
+            }
+            self.assertEqual(review_decls, {"projTacticPending"})
+            for ok_decl in ("projDirectUse", "projLetRenameUse", "projLetShadowAfterRhsUse", "projDoBindUse"):
+                self.assertNotIn(ok_decl, const_decls)
+                self.assertNotIn(ok_decl, review_decls)
+
     def test_s3_n_fidelity_scanner_detects_all_4_patterns_and_avoids_false_positives(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
