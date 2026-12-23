@@ -154,12 +154,8 @@ formalized_article article13
               { explanation := "原则不等于认定一次行为已经侵犯财产，也不自动推出处罚。" }
       , { description := "确认保护范围，不先认定某次妨害已构成侵犯或可以处罚。",
           formalization := fun node =>
-            model root_field protection :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, citizen, privateAsset, lawful) =>
-                  inScope.and ((citizen.and privateAsset).and lawful)
-                blocked := fun _ => .negated
-                effect := .right } =>
+            model root_field protection :=
+              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule NKind.right) =>
             model protectionInContext :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →

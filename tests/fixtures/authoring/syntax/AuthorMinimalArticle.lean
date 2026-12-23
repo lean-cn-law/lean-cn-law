@@ -840,6 +840,19 @@ open CnLaw.Organization in
     run .any (.negated, .negated, .established) == .negated &&
     run (.not .all) (.negated, .negated, .negated) == .negated
 
+-- Scope is a separate prerequisite even when every operand is required.
+open CnLaw.Organization in
+example (s a b c : FactStatus) :
+    ((CompiledCondition.fact.prepend .all).prepend .all).withScope.evaluate (s, a, b, c) =
+      s.and ((a.and b).and c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+open CnLaw.Organization in
+example (s a b c : FactStatus) :
+    ((CompiledCondition.fact.prepend .all).prepend .all).withScope.evaluate (s, a, b, c) =
+      FactStatus.all [s, a, b, c] := by
+  cases a <;> cases b <;> cases c <;> rfl
+
 -- Same observation, two different participants. Missing evidence stays unknown.
 open CnLaw.Organization in
 #guard

@@ -1,3 +1,4 @@
+import CnLaw.Syntax.RuleConditions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-!
@@ -43,14 +44,10 @@ formalized_article article50
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
-            model abroadRule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
-                (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
-              { applies := fun (scope, actor, member, qualified) =>
-                  scope.and (actor.and (member.and qualified))
-                blocked := fun _ => .negated
-                effect := (protectOverseas.abroadDuty, [protectOverseas.overseas],
-                  protectOverseas.legitimate, protectOverseas.abroadObjects) } => node }
+            model abroadRule :=
+              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule
+                (protectOverseas.abroadDuty, [protectOverseas.overseas],
+                  protectOverseas.legitimate, protectOverseas.abroadObjects)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
         | VERB "保护" =>

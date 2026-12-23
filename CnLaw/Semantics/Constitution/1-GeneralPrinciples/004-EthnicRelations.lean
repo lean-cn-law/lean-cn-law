@@ -187,13 +187,9 @@ formalized_article article4
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
       , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
           formalization := fun node =>
-            model targetedRule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (force, target, discriminates, oppresses) =>
-                  force.and (target.and (ethnicConductBans.targeting.combinePair discriminates oppresses))
-                blocked := fun _ => .negated
-                effect := ethnicConductBans.targetedModality } =>
+            model targetedRule :=
+              (((CompiledCondition.fact.prepend ethnicConductBans.targeting).prepend .all).withScope.toRule
+                ethnicConductBans.targetedModality) =>
             model targetedStatus :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun force get =>
@@ -250,13 +246,9 @@ formalized_article article4
             { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。", value := .term ethnicConductBans.harms.combinePair }
       , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。",
           formalization := fun node =>
-            model divisionRule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (force, undermines, causes) =>
-                    force.and (ethnicConductBans.harms.combinePair undermines causes)
-                blocked := fun _ => .negated
-                effect := ethnicConductBans.divisionModality } =>
+            model divisionRule :=
+              ((CompiledCondition.fact.prepend ethnicConductBans.harms).withScope.toRule
+                ethnicConductBans.divisionModality) =>
             model divisionStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force get =>

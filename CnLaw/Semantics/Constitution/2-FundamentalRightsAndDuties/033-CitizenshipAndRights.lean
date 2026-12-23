@@ -130,12 +130,8 @@ formalized_article article33
             { explanation := "国家尊重和保障的对象，不附加公民身份条件。" }
       , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。",
           formalization := fun node =>
-            model protection :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, humanRight, respect, protect) =>
-                  inScope.and (humanRight.and (respect.or protect))
-                blocked := fun _ => .negated
-                effect := .duty } =>
+            model protection :=
+              (((CompiledCondition.fact.prepend .any).prepend .all).withScope.toRule NKind.duty) =>
             model responsibility :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who action inScope evidence =>
