@@ -1531,16 +1531,25 @@ structure AnchoredClauseField (Model Value : Type) where
   targets : List (LegalModel Model)
   span : Option (Nat × Nat)
   quotation : String
+  firstToken : Option Nat
+  inherited : Terminology.Candidate Value
+  windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow
 
 /-- AI: Only the node that declares this field can supply its anchor. -/
 def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Anchor)
     (field : ClauseField Model Value) (base : LegalModel Model)
-    (targets : List (LegalModel Model)) : AnchoredClauseField Model Value :=
+    (targets : List (LegalModel Model))
+    (identity : Terminology.TermId := ⟨field.name⟩)
+    (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow :=
+      fun _ => none) : AnchoredClauseField Model Value :=
   let texts := tree.components.map SourceComponent.text
-  let span := if tree.offersField anchor.slot field.name then
-    (tree.layout.tree? texts).bind (·.uniqueSlotSpan? anchor.slot)
-    else none
-  ⟨field, base.reading.source, targets, span, String.join texts⟩
+  let located := if tree.offersField anchor.slot field.name then tree.layout.tree? texts else none
+  let span := located.bind (·.uniqueSlotSpan? anchor.slot)
+  -- Authority citations count tokens, whereas the review span counts characters.
+  let first := located.bind fun actual => span.bind fun range =>
+    actual.tokenSyntax.findIdx? (·.span == range)
+  ⟨field, base.reading.source, targets, span, String.join texts, first,
+    ⟨identity, identity.declaration, fun _ => field.select base.expected⟩, windowFor⟩
 
 /-- AI: The citing author supplies no target geometry, field or history separately. -/
 def AnchoredClauseField.resolve? (binding : AnchoredClauseField Model Value)
@@ -2475,6 +2484,42 @@ structure CitedReadings {Facts Instant : Type} (Value : Type) (now : Instant) (f
   defaultKey : CnLaw.LawSource.SourceText → Option Lean.Name := fun _ => none
   requested : Option (CnLaw.LawSource.SourceText × Lean.Name) := none
 
+/-- Once an exact occurrence has been located, named nodes and exported
+terms use the same defaults, comparisons and authoritative interpretations. -/
+private def Candidate.queryAt {Value Facts Instant Answer : Type}
+    (origin : Candidate Value) (target : ExactInterpretiveTarget)
+    (context : QueryContext Value Facts Instant Answer)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
+    (requested : Option (Candidate Value))
+    (authorities : Option (CitedReadings Value now facts)) : Option Answer := do
+  guard (context.applies context.reading now facts)
+  let (selected, reading) ← match requested, authorities with
+    | some comparison, _ => pure (comparison, context.reading)
+    | none, none => pure (origin, context.reading)
+    | none, some inventory => do
+      let assessments := inventory.sources.map fun item =>
+        item.1.assessForAt target (item.2.1.map fun c => (c, item.1.instrument.reading))
+          inventory.policy clock now inventory.covers facts item.2.2
+      let choose := fun (models : List (Candidate Value × CnLaw.LegalModel.ConceptReading)) => do
+        let (_, basis) :: _ := models | none
+        let key ← match inventory.requested with
+          | some (source, key) => do
+            guard (source == basis.source)
+            pure key
+          | none => inventory.defaultKey basis.source <|>
+              (match models with | [(c, _)] => some c.key | _ => none)
+        selectForComparison key (models.map fun row => (row.1.key, row))
+      match selectDefault origin assessments with
+      | .localDecision candidate => do
+        guard inventory.requested.isNone
+        pure (candidate, context.reading)
+      | .fromSource source _ | .unresolvedSourceText source => choose source.source.readings
+      | _ => none
+  let [(_, answer)] ← querySelectedAt origin.term reading [selected]
+    (fun _ _ => true) (fun candidate basis instant => context.candidateApplies candidate basis instant facts)
+    (fun value instant => context.evaluate value instant facts) now | none
+  answer
+
 /-- Query a use at its own printed location. Other occurrences retain the
 default. Reject stale, foreign or ambiguous requests before evaluating them. -/
 def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
@@ -2509,36 +2554,26 @@ def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
       guard (unique localReading.site)
       pure (if localReading.site.firstToken == site.firstToken &&
           localReading.site.tokenCount == site.tokenCount then some localReading.candidate else none)
-  guard (context.applies context.reading now facts)
-  let (selected, reading) ← match requested, authorities with
-    | some comparison, _ => pure (comparison, context.reading)
-    | none, none => pure (origin.inherited, context.reading)
-    | none, some inventory => do
-      let target : ExactInterpretiveTarget := ⟨context.reading.source, site.firstToken, site.tokenCount⟩
-      let assessments := inventory.sources.map fun item =>
-        item.1.assessForAt target (item.2.1.map fun c => (c, item.1.instrument.reading))
-          inventory.policy clock now inventory.covers facts item.2.2
-      let choose := fun (models : List (Candidate Value × CnLaw.LegalModel.ConceptReading)) => do
-        let (_, basis) :: _ := models | none
-        let key ← match inventory.requested with
-          | some (source, key) => do
-            guard (source == basis.source)
-            pure key
-          | none => inventory.defaultKey basis.source <|>
-              (match models with | [(c, _)] => some c.key | _ => none)
-        selectForComparison key (models.map fun row => (row.1.key, row))
-      match selectDefault origin.inherited assessments with
-      | .localDecision candidate => do
-        guard inventory.requested.isNone
-        pure (candidate, context.reading)
-      | .fromSource source _ | .unresolvedSourceText source => choose source.source.readings
-      | _ => none
-  let [(_, answer)] ← querySelectedAt origin.term reading [selected]
-    (fun _ _ => true) (fun candidate basis instant => context.candidateApplies candidate basis instant facts)
-    (fun value instant => context.evaluate value instant facts) now | none
-  answer
+  origin.inherited.queryAt ⟨context.reading.source, site.firstToken, site.tokenCount⟩
+    context clock now facts requested authorities
+
 
 end Terminology
+
+/-- Read a cited lexical node without registering an artificial term use.
+The comparison is specific to this binding and the caller's question. -/
+def AnchoredClauseField.queryUseAt {Model Value Facts Instant Answer : Type}
+    (binding : AnchoredClauseField Model Value)
+    (context : Terminology.QueryContext Value Facts Instant Answer)
+    (clock : CnLaw.TemporalValidity.EditionClock Instant) (now : Instant) (facts : Facts)
+    (choice : Option { c : Terminology.Candidate Value //
+      ∃ instant sample, context.Distinguishes binding.inherited c instant sample } := none)
+    (authorities : Option (Terminology.CitedReadings Value now facts) := none) : Option Answer := do
+  let use ← binding.resolve? context.reading.source
+  guard (CnLaw.LegalModel.sourceInForce binding.windowFor (clock.legalDay now) use.target)
+  let first ← binding.firstToken
+  let origin := { binding.inherited with interpret := fun _ => use.value }
+  origin.queryAt ⟨use.target, first, 1⟩ context clock now facts (choice.map Subtype.val) authorities
 
 def NodeCompetition.Alternatives.accepts (alternatives : Alternatives Model)
     (allowed : List Lean.Name) (preferred : Option Lean.Name) : Bool :=
@@ -5321,15 +5356,23 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
   if body == chain.raw then return stx
   return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
 
-private def appendNodeCitations (mapping authored history : TSyntax `ident)
+private def appendNodeCitations (mapping authored history family : TSyntax `ident) (windows : Option (TSyntax `term))
     (base : TSyntax `term) (words : Array NamedModelWord)
     (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let windowFor ← match windows with
+    | some evidence => `(CnLaw.LegalModel.editionWindowFor? $family $evidence)
+    | none => `(fun _ => none)
   let mut clauseCommands := initial
   for input in words do
     let (some anchor, some field) := (input.anchor, input.field) | continue
     let word := input.name
     let reference := mkIdentFrom word (mapping.getId.str (word.getId.getString! ++ "Ref"))
     let node := mkIdentFrom word (mapping.getId ++ word.getId)
+    let identity ← match input.exportedTerm with
+      | some name => do
+        let exported := modelExportName (mkIdentFrom name (termExportName mapping.getId name.getId))
+        `(($exported).term)
+      | none => `((⟨``$node⟩ : Terminology.TermId))
     let project ← if field.getId == node.getId || temporalRoot input then
       `(CnLaw.LegalModel.ClauseField.mk ``$node (fun _ => $node))
     else `(clause_field $field)
@@ -5337,7 +5380,7 @@ private def appendNodeCitations (mapping authored history : TSyntax `ident)
       def $reference :=
         let projection := $project
         have : projection.select ($base).expected = $node := rfl
-        ClauseTree.bindField $authored $anchor projection $base (($history).rules)))
+        ClauseTree.bindField $authored $anchor projection $base (($history).rules) $identity $windowFor))
   return clauseCommands
 
 macro_rules
@@ -5866,7 +5909,7 @@ macro_rules
       clauseCommands := clauseCommands.push (← `(reviewed_clause $mapping : $component of $base at .retained
         $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
         ClauseTree.review $authored (fun binding _ => binding) $base))
-      clauseCommands ← appendNodeCitations mapping authored history base words clauseCommands
+      clauseCommands ← appendNodeCitations mapping authored history family windows base words clauseCommands
       let cached := mkIdentFrom mapping (mapping.getId.str "preparedLayout")
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: reuse the verified text layout across retained editions"]
         private def $cached :=

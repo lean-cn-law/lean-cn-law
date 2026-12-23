@@ -319,6 +319,22 @@ example : localUse.referent = partialResult.owner := rfl
 #guard (partialResult.ownerRef.resolve?
   { localUse.model.reading.source with provision.edition := "unregistered" }).isNone
 
+private def useQuestion : Terminology.QueryContext ObjectId Bool Nat ObjectId :=
+  ⟨localUse.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+    fun value _ known => if known then some value else none⟩
+
+#guard
+  let ask := fun day facts choice => partialResult.ownerRef.queryUseAt useQuestion CnLaw.TemporalValidity.dateClock day facts choice
+  let replacement : Terminology.Candidate ObjectId :=
+    ⟨partialResult.ownerRef.inherited.term, `another, fun _ => ⟨"fixture.y"⟩⟩
+  ask 20200101 true none == some partialResult.owner &&
+    ask 20200101 true (some ⟨replacement, by
+      refine ⟨20200101, true, rfl, by decide, by decide, ?_⟩
+      change (⟨"fixture.x"⟩ : ObjectId) ≠ ⟨"fixture.y"⟩
+      decide⟩) == some ⟨"fixture.y"⟩ &&
+    ask 20200101 false none == none &&
+    ask 20191231 true none == none
+
 -- A local projection does not read the sentence, even if the local
 -- happens to have the sentence's name. Its initializer can still do so.
 structure Replica where

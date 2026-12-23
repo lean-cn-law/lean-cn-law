@@ -725,6 +725,24 @@ private def systemRows := rows.filter (·.source.quotation == system)
   (classificationReference.resolve? row.source).any fun use =>
     use.target == row.source && use.value == fundamentalSystem.classification
 
+-- The second token follows four characters. Never use its character offset
+-- as an authority's token number, or the other occurrence of the same noun.
+#guard classificationReference.firstToken == some 1 &&
+  classificationReference.span == some (4, 6) &&
+  stateNature.ideologyRef.inherited.term == stateNature.socialismTerm
+
+private def querySystem (source : CnLaw.LawSource.SourceText) (day : Nat) :=
+  let question : Terminology.QueryContext (ObjectId × ObjectId) Unit Nat (ObjectId × ObjectId) :=
+    ⟨{ fundamentalSystem.model.reading with source := source },
+      fun _ _ _ => true, fun _ _ _ _ => true, fun value _ _ => some value⟩
+  classificationReference.queryUseAt question CnLaw.TemporalValidity.dateClock day ()
+
+#guard [("1982-12-04", 19821204), ("1988-04-12", 19880412), ("1993-03-29", 19930329),
+    ("1999-03-15", 19990315), ("2004-03-14", 20040314), ("2018-03-11", 20180311)].all fun (edition, day) =>
+  systemRows.all fun row =>
+    querySystem row.source day ==
+      (if row.source.provision.edition == edition then some fundamentalSystem.classification else none)
+
 -- Put the declaration on the other occurrence of the same word.
 private def misplacedClassification : ClauseTree LegalModel.ReviewTypeBinding :=
   RoseTree.map (fun label => match label with
