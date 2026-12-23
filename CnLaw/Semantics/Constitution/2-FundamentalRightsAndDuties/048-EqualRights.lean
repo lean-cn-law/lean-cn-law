@@ -175,12 +175,11 @@ formalized_article article48
                   model pay := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。" }
         , { formalization := fun node =>
-            model equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
-              { applies := fun (scope, actor, woman, man, sameWork) =>
-                  scope.and ((actor stateEqualityMeasures.state).and (woman.and (man.and
-                    (sameWork stateEqualityMeasures.sameWork stateEqualityMeasures.work))))
-                blocked := fun _ => .negated
-                effect := (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay) } =>
+            model equalPayRule :=
+              (((CompiledCondition.fact.atNode stateEqualityMeasures.state).combine
+                FactStatus.and ((((CompiledCondition.fact.atNode stateEqualityMeasures.work).atNode
+                  stateEqualityMeasures.sameWork).prepend .all).prepend .all)).withScope.toRule
+                (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay)) =>
             model assessPay :
               ((Key : Type) → Key → FactStatus → (ObjectId → FactStatus) →
                 (Key → ObjectId → FactStatus) →
@@ -262,6 +261,10 @@ private def women (kind : ObjectId) : FactStatus :=
   if kind == equalLifeRights.women then .established else .negated
 private def state (id : ObjectId) : FactStatus :=
   if id == stateEqualityMeasures.state then .established else .negated
+-- Evidence for the reversed pair cannot establish the same-work premise.
+#guard pay.activeStatus (.established, state, .established, .established, fun relation domain =>
+  if relation == stateEqualityMeasures.work && domain == stateEqualityMeasures.sameWork
+  then .established else .undetermined) == .undetermined
 #guard [equalLifeRights.political, equalLifeRights.economic, equalLifeRights.cultural,
     equalLifeRights.social, equalLifeRights.family].all (fun context =>
   equality.activeStatus (.established, women, context, .negated) == .established)

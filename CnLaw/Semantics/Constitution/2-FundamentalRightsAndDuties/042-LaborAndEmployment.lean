@@ -164,11 +164,10 @@ formalized_article article42
                 model benefits : ObjectId := ⟨"cn.constitution.art42.benefits"⟩ =>
                   { explanation := "福利待遇与劳动报酬并列。" }
       , { formalization := fun node =>
-          model qualifiedImprovement : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, actor, evidence) => scope.and ((actor employmentMeasures.stateActor).and
-                (evidence employmentMeasures.productionBasis))
-              blocked := fun _ => .negated
-              effect := (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd) } =>
+          model qualifiedImprovement :=
+            (((CompiledCondition.fact.atNode employmentMeasures.stateActor).combine
+              FactStatus.and (CompiledCondition.fact.atNode employmentMeasures.productionBasis)).withScope.toRule
+              (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd)) =>
           model improvementAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (foundation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -354,11 +353,10 @@ formalized_article article42
             model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
               { explanation := "独立并列，不要求兼为劳动模范。" }
       , { formalization := fun node =>
-          model awards : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) NKind FactStatus) :=
-            { applies := fun (scope, actor, qualifying) => scope.and ((actor promoteAndReward.stateActor).and
-                (FactStatus.any (promoteAndReward.recipients.map qualifying)))
-              blocked := fun _ => .negated
-              effect := promoteAndReward.reward } =>
+          model awards :=
+            (((CompiledCondition.fact.atNode promoteAndReward.stateActor).combine
+              FactStatus.and (CompiledCondition.fact.atNodes promoteAndReward.recipients FactStatus.any)).withScope.toRule
+              promoteAndReward.reward) =>
           model awardAt :=
             (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (qualifies : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -428,11 +426,11 @@ formalized_article article42
               model training : ObjectId := ⟨"cn.constitution.art42.training"⟩ =>
                 { explanation := "劳动就业训练的行为。" }
       , { formalization := fun node =>
-          model trainingRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, actor, citizen, evidence) => scope.and ((actor preEmploymentTraining.stateActor).and
-                (citizen.and ((evidence preEmploymentTraining.beforeEmployment).and (evidence preEmploymentTraining.necessary))))
-              blocked := fun _ => .negated
-              effect := (preEmploymentTraining.trainingDuty, preEmploymentTraining.training) } =>
+          model trainingRule :=
+            (((CompiledCondition.fact.atNode preEmploymentTraining.stateActor).combine
+              FactStatus.and ((CompiledCondition.fact.atNodes
+                [preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary] FactStatus.all).prepend .all)).withScope.toRule
+              (preEmploymentTraining.trainingDuty, preEmploymentTraining.training)) =>
           model trainingFor :=
             (fun (person event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -533,6 +531,10 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
   if k == promoteAndReward.modelWorker then .established else .negated) == .established
 #guard promoteAndReward.awards.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
 
+#guard promoteAndReward.awards.activeStatus (.negated, state, fun _ => .established) == .negated
+#guard qualified.activeStatus (.established, (fun _ => .negated), fun _ => .established) == .negated
+#guard preEmploymentTraining.trainingRule.activeStatus
+  (.established, state, .undetermined, fun _ => .established) == .undetermined
 #guard preEmploymentTraining.trainingRule.activeStatus (.established, state, .established, fun _ => .established)
   == .established
 #guard preEmploymentTraining.trainingRule.activeStatus (.established, state, .established, fun k =>
