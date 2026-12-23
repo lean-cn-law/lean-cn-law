@@ -320,6 +320,23 @@ formalized_article reviewedSeparatorExample retained_from .enacted2020 where
 
 #guard (reviewedSeparators.components.filter (·.text == "/")).all (·.explanation == "Same note.")
 
+formalized_article overrideSeparatorExample retained_from .enacted2020 where
+  | S overriddenSeparators source 130 "1"
+    | VERB
+      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | PUNCT "/", { explanation := "Same note.", value := .term overriddenSeparators.target }
+      | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | PUNCT "/", { explanation := "Same note.", value := .term overriddenSeparators.target }
+      | NOUN "Z" .obj => model target : ObjectId := ⟨"fixture.z"⟩ => { explanation := "Object." }
+
+#guard ((overriddenSeparators.components.filter (·.text == "/")).map
+  (fun word => word.scopeFacets.map (·.description))) == [[], []]
+
+#guard (overriddenSeparators.components.filter (·.text == "/")).all (·.explanation == "Same note.")
+
+example : ((overriddenSeparators.components.filter (·.text == "/")).map (·.value)) =
+    [.term overriddenSeparators.target, .term overriddenSeparators.target] := rfl
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN collect alternatives
