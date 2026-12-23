@@ -225,7 +225,7 @@ formalized_article article45
             model serviceFamily : ObjectId := ⟨"cn.constitution.art45.serviceFamily"⟩ =>
               { explanation := "与前一项的烈士家属区分，不假定互斥。" }
         , { formalization := fun node =>
-            model root_field serviceProviders : (NKind × ObjectId × ObjectId) :=
+            model serviceProviders : (NKind × ObjectId × ObjectId) :=
               (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
             model services : List (ObjectId × ObjectId × Option ObjectId) :=
               [(servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
@@ -345,7 +345,7 @@ private def arrangements := disabilitySupport.model.expected.arrangementRule
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == [right.effect.1, systems.effect.1, (servicesForMilitaryFamilies.model.expected.serviceProviders).1,
+#guard national.map (·.kind) == [right.effect.1, systems.effect.1, (servicesForMilitaryFamilies.serviceProviders).1,
   arrangements.effect.1]
 #guard right.effect.2.1 == systems.effect.2.1
 #guard systems.effect.2.2.eraseDups.length == 3

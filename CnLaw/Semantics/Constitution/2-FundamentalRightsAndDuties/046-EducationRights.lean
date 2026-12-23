@@ -137,7 +137,7 @@ formalized_article article46
                   cultivateFullDevelopment.comprehensive,
 
                   cultivateFullDevelopment.dimensions) } =>
-            model root_field coversDimension :
+            model coversDimension :
               (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun candidate evidence =>
                 cultivateFullDevelopment.openDimensions
@@ -174,7 +174,7 @@ private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNa
 
 private def education := educationOfCitizens.model.expected.educationRule
 private def cultivation := cultivateFullDevelopment.model.expected.cultivationRule
-private def dimension := cultivateFullDevelopment.model.expected.coversDimension
+private def dimension := cultivateFullDevelopment.coversDimension
 -- The independent data groups the first sentence under a right; the exact
 -- original explicitly includes a duty as well.
 #guard national.map (·.kind) == [.right, cultivation.effect.1]

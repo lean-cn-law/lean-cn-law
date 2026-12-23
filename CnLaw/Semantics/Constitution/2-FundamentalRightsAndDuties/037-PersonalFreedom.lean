@@ -35,7 +35,7 @@ formalized_article article37
               { explanation := "公民所属国家复用第三十三条。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizenForFreedom := defineCitizenship.recognition =>
+                model citizenForFreedom := defineCitizenship.recognition =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
         | PART "的",
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
@@ -75,7 +75,7 @@ formalized_article article37
     -- AI 层级原文：句子｜任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。
     | NOUN  -- AI 层级原文：名词短语｜任何公民
       | DET "任何" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -90,7 +90,7 @@ formalized_article article37
         | S  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
           | S  -- AI 层级原文：从句｜人民检察院批准或者决定
             | PROPN "人民检察院" =>
-                model root_field procuratorateOrganization := stateOrganAccountability.procuratorate =>
+                model procuratorateOrganization := stateOrganAccountability.procuratorate =>
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             | VERB collect procuratorateRoutes  -- AI 层级原文：动词短语｜批准或者决定
               | VERB "批准" =>
@@ -107,7 +107,7 @@ formalized_article article37
             { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
           | S .conj  -- AI 层级原文：从句｜人民法院决定
             | PROPN "人民法院" =>
-                model root_field courtOrganization := stateOrganAccountability.court =>
+                model courtOrganization := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
             | VERB "决定" =>
                 model courtDecision : ObjectId :=
@@ -123,7 +123,7 @@ formalized_article article37
             { explanation := "执行条件与授权条件须共同满足。", value := .term arrestProtection.publicSecurityExecution }
           | ADP "由", { explanation := "指定执行机关。", value := .term arrestProtection.publicSecurityOrganization }
           | PROPN "公安机关" =>
-              model root_field publicSecurityOrganization : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.public_security_organ"⟩) =>
+              model publicSecurityOrganization : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.public_security_organ"⟩) =>
                 { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
           | VERB "执行" =>
               model publicSecurityExecution : ObjectId :=
@@ -502,10 +502,10 @@ private def publicSecurityClass37 : CnLaw.Objects.ObjectRef :=
   .category ⟨"cn.classification.state-organ"⟩ ⟨publicSecurityType.key⟩
 
 private def secondSentence := arrestProtection.model.expected
-#guard secondSentence.quantified == .universal
-#guard secondSentence.procuratorateOrganization == peopleProcuratorateClass37
-#guard secondSentence.courtOrganization == peopleCourtClass37
-#guard secondSentence.publicSecurityOrganization == publicSecurityClass37
+#guard arrestProtection.quantified == .universal
+#guard arrestProtection.procuratorateOrganization == peopleProcuratorateClass37
+#guard arrestProtection.courtOrganization == peopleCourtClass37
+#guard arrestProtection.publicSecurityOrganization == publicSecurityClass37
 #guard secondSentence.procuratorateApproval ==
   (⟨"cn.constitution.art37.procuratorateApproval"⟩ : CnLaw.Objects.ObjectId)
 #guard secondSentence.procuratorateDecision ==
@@ -540,7 +540,7 @@ private def secondSentence := arrestProtection.model.expected
     | _ => false)
 
 -- Each occurrence must resolve the Article 33 definition, not the spelling.
-#guard firstSentence.citizenForFreedom.effect == .definition
+#guard personalFreedomInviolable.citizenForFreedom.effect == .definition
 #guard arrestProtection.citizenForArrest.activeStatus
   (.established, .established, .undetermined) == .undetermined
 #guard arrestProtection.citizenForArrest.activeStatus

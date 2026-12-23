@@ -137,7 +137,7 @@ formalized_article article13
             model privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
               { explanation := "限定权属性质；不把公共财产带入本款。" }
         | NOUN "财产" =>
-            model root_field property : ObjectId :=
+            model property : ObjectId :=
               ⟨"cn.constitution.art13.privatePropertyOfCitizens"⟩ =>
                 { explanation := "本款保障的是公民的合法私有财产；具体财产和权利人须查证。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
@@ -453,6 +453,15 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.
 open CnLaw.Semantics.Constitution.PrivateProperty
 
 private def sentences := article13.reviewProjection.sentences
+#guard
+  [("2004-03-14", "1"), ("2018-03-11", "1")].all fun (edition, paragraph) =>
+    let citing := { privatePropertyRight.model.reading.source with provision.edition := edition }
+    (privatePropertyRight.propertyRef.resolve? citing).any fun use =>
+      use.value == privatePropertyRight.property && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == paragraph
+#guard (privatePropertyRight.propertyRef.resolve?
+    { privatePropertyRight.model.reading.source with provision.edition := "1999-03-15" }).isNone
+
 #guard sentences.length == 14
 #guard (sentences.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition)
   == ["2004-03-14", "2018-03-11"]
@@ -486,7 +495,7 @@ example (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactSta
       (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) := rfl
 
 private def acquisition := acquirePrivateProperty.acquisition
-#guard acquirePrivateProperty.property == privatePropertyRight.model.expected.property
+#guard acquirePrivateProperty.property == privatePropertyRight.property
 #guard acquisition
   (.established, .established, .established, .established, .established, .established, .negated, .established)
     == (.established, .established)

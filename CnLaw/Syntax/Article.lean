@@ -4028,7 +4028,7 @@ private def memberRoot? (note : TSyntax `term) (requireReuse : Bool) : MacroM (O
   let inner ← match inner with
     | `(use_term $_:term => $rest:term) => pure rest
     | _ => if requireReuse then return none else pure inner
-  let `(model root_field $id:ident $[: $_:term]? := $_:term => $out:ident) := inner | return none
+  let `(model $[$_role:articleNodeRole]? $id:ident $[: $_:term]? := $_:term => $out:ident) := inner | return none
   return if out.getId == node.getId then some id else none
 
 private def memberBindings (line : TSyntax `articleIndentedLine) :
@@ -5660,7 +5660,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
 private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Array NamedModelWord)
     (termScope : Option (TSyntax `term)) (inputs : NameSet)
     (initial : Array (TSyntax `command)) :
-    MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array (TSyntax `command)) := do
+    MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array NamedModelWord × Array (TSyntax `command)) := do
   let explicit := words.filter fun node =>
     node.role.isSome && (!inputs.contains node.name.getId || node.field.isSome)
   -- Without an interface choice, infer only a unique final result. The same
@@ -5689,8 +5689,11 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   -- references still go through the same dependency scheduler.
   let requested := words.filter fun w =>
     inputs.contains w.name.getId || w.field.isSome || outputs.any (·.name.getId == w.name.getId)
-  let (boundWords, order) ← scheduleModelNodes words requested
-  for node in order do
+  let (resultNodes, order) ← scheduleModelNodes words requested
+  -- Term exports must be available to later clauses. Compiling them early
+  -- does not make them part of this sentence's result dependency graph.
+  let (boundWords, termOnly) ← scheduleModelNodes words (words.filter (·.exportedTerm.isSome)) resultNodes
+  for node in order ++ termOnly do
     let (bound, nodeType, nodeValue) := (node.bound, node.type, node.value)
     let description := Syntax.mkStrLit (if node.role.isSome then
       "AI: typed value of the named syntax node"
@@ -5726,7 +5729,7 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     commands := commands.push (← `(@[legal_model] def $model : LegalModel $shape :=
       ⟨$reading, $ctor $values*⟩))
     `($model)
-  return (result, model, shape, boundWords, commands)
+  return (result, model, shape, boundWords, termOnly, commands)
 
 /-- Collect explicit sentence field reads before expanding any sentence.
     Keep the full target name even when a later projection selects a subfield. -/
@@ -6416,7 +6419,15 @@ macro_rules
           otherCitations.any (fun names => names.toList.any (fun n => n.getRoot == mapping.getId)) then
         (tree.rewriteBottomUpM (citePhraseFields mapping.getId (fun n => (fixedReads n).2))).run #[]
       else pure (tree, #[])
-      let lower := fun required t => lowerNamedModelWords required fixedReads mapping.getId t #[] none (some reuseScope)
+      -- Expansion has supplied the actual operands of collect and other
+      -- derived expressions. Schedule their declared dependencies as well.
+      -- A read never changes the visibility of an existing result.
+      let expanded := dependencyClosure deps (articleReads {} tree)
+      let lower := fun (required : NameSet) t =>
+        let needed := expanded.foldl (fun acc key =>
+          if key.getPrefix == mapping.getId && deps.contains key then
+            acc.insert (Name.mkSimple key.getString!) else acc) required
+        lowerNamedModelWords needed fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower inputs tree
       let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
         | some (promoted, privateInputs, checks) => do
@@ -6448,14 +6459,14 @@ macro_rules
         clauseCommands := clauseCommands.push (← `(@[legal_model, legal_organization]
           def $names : CnLaw.Organization.IdentityNames $model :=
             ⟨[$(org.spelling)], by decide, by decide, by decide, false, []⟩))
-      let (base, model, shape, boundWords, withModel) ←
+      let (base, model, shape, boundWords, termOnly, withModel) ←
         compileSentenceModel mapping ⟨reading.raw⟩ words termScope sentenceInputs commands
       commands := withModel
       let (authoredTreeWithProofs, reports) ← collectAuthoredCompetitions mapping.getId authoredTree.raw
       competitionCommands := competitionCommands ++ reports
       let (loweredTree, phraseCommands) ← bindModelPhrases mapping.getId words authoredTreeWithProofs termScope
       let (remaining, phraseCommands) ← schedulePrivateModels mapping.getId words boundWords termScope phraseCommands
-      deferredNodes := deferredNodes ++ remaining
+      deferredNodes := deferredNodes ++ termOnly ++ remaining
       authoredTree := ⟨loweredTree⟩
       let (lowered, termCommands) ← bindTermExports mapping.getId authoredTree.raw
       authoredTree := ⟨lowered⟩

@@ -77,7 +77,7 @@ formalized_article article44
             { explanation := "退休制度覆盖前列两类人员。", value := .term implementRetirement.retirementSystem }
         | NOUN export_term retirementSystemTerm  -- AI 层级原文：名词短语｜退休制度
           | VERB "退休" =>
-              model root_field retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
+              model retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
                 { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。" }
           | NOUN "制度" =>
               model retirementSystem : ObjectId := ⟨"cn.constitution.art44.retirementSystem"⟩ =>
@@ -179,6 +179,17 @@ private def national := CnLawNational.N.Constitution.S001.i_104.rules
 private def sentences := article44.reviewProjection.sentences
 private def implement := implementRetirement.model.expected.implement
 private def protection := protectRetiredLife.model.expected.protection
+#guard
+  [("1982-12-04", "1"), ("1988-04-12", "1"),
+   ("1993-03-29", "1"), ("1999-03-15", "1"),
+   ("2004-03-14", "1"), ("2018-03-11", "1")].all fun (edition, paragraph) =>
+    let citing := { implementRetirement.model.reading.source with provision.edition := edition }
+    (implementRetirement.retirementRef.resolve? citing).any fun use =>
+      use.value == implementRetirement.retirement && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == paragraph
+#guard (implementRetirement.retirementRef.resolve?
+    { implementRetirement.model.reading.source with provision.edition := "unregistered" }).isNone
+
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)

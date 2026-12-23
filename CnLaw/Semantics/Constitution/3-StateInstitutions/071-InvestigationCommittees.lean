@@ -218,6 +218,8 @@ example : standing.npcscTerm.exportedModel.value =
   inquiry.resolutionAt powerOrgans.npc board inquiryId report resolution received corresponds == reportStatus &&
   inquiry.resolutionAt powerOrgans.npc anotherBoard inquiryId report resolution received corresponds == .undetermined &&
   inquiry.resolutionAt powerOrgans.npc board inquiryId otherId resolution received corresponds == .undetermined
+-- 提前生成调查委员会的术语不应将个案判断加入整句结果。
+example : materials.model.expected = (⟨materials.suppliers⟩ : materials.model.Shape) := rfl
 #guard materials.suppliers.length == 3 && materials.suppliers.eraseDups.length == 3
 #guard states.all fun activeStatus =>
   let category := fun actor kind => FactStatus.ofBool

@@ -227,7 +227,7 @@ formalized_article article4
                       { explanation := "复用同条前句的团结关系。" }
                 , { description := "把前句民族关系中的团结性质放在破坏的对象位置，不把任意团结都算进来。"
                     formalization := fun node =>
-                      model root_field unityTarget := ethnicConductBans.unityHead => node }
+                      model unityTarget := ethnicConductBans.unityHead => node }
             | CCONJ "和",
                 { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。", value := .term ethnicConductBans.harms.combinePair }
             | VERB .conj  -- AI 层级原文：动词短语｜制造民族分裂
@@ -243,7 +243,7 @@ formalized_article article4
                       { explanation := "指民族之间的分裂，不能从团结证据不足反推。" }
                 , { description := "这里是制造的对象「民族分裂」，不是空间分割，也不能由团结缺证推出。"
                     formalization := fun node =>
-                      model root_field divisionTarget := ethnicConductBans.divisionHead => node }
+                      model divisionTarget := ethnicConductBans.divisionHead => node }
           | PART "的",
             { explanation := "两个动宾短语共同限定行为，保留各自对象。", value := .term ethnicConductBans.conductObjects }
         | NOUN "行为",
@@ -373,7 +373,7 @@ formalized_article article4
               model settlementScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "遍及各少数民族，未规定聚居的人口门槛。" }
           | NOUN "少数民族" =>
-              use_term protectionAndRelations.minorityTerm as root_field groups =>
+              use_term protectionAndRelations.minorityTerm as groups =>
                 { explanation := "复用第一款的少数民族；在这里是聚居关系的群体端。" }
         | VERB "聚居" =>
             model concentration : ObjectId := ⟨"cn.constitution.art4.livesInConcentration"⟩ =>
@@ -388,7 +388,7 @@ formalized_article article4
     | VERB  -- AI 层级原文：动词短语｜实行区域自治，设立自治机关，行使自治权
       | VERB  -- AI 层级原文：动词短语｜实行区域自治
         | VERB "实行" =>
-            model root_field implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
+            model implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
               { explanation := "表示实行区域自治制度，不指认地区本身是某一行为主体。" }
         | NOUN export_term regionalAutonomyTerm  -- AI 层级原文：名词短语｜区域自治
           | NOUN "区域" =>
@@ -532,7 +532,7 @@ formalized_article article4
                   (autonomousAreasInState.separability, !autonomousAreasInState.negationOfSeparability)⟩ =>
                 { explanation := "不可分离限定部分与整体的关系。" }
         | NOUN "部分" =>
-            model root_field relation : ObjectId := ⟨"cn.constitution.art4.inseparablePartOfState"⟩ =>
+            model relation : ObjectId := ⟨"cn.constitution.art4.inseparablePartOfState"⟩ =>
               { explanation := "限定民族自治地方与国家的整体部分关系，不抵消前句的法定自治。" }
       , { description := "把法定民族自治地方与国家整体相连，保留「不可」的否定，不自动生成处罚规范。"
           formalization := fun node =>
@@ -573,18 +573,18 @@ formalized_article article4
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
             | VERB collect languageActions  -- AI 层级原文：动词短语｜使用和发展
               | VERB "使用" =>
-                  model root_field useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
+                  model useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
                     { explanation := "语言文字自由的行动之一；不把场景限缩为第一百三十九条的诉讼。" }
               | CCONJ "和" =>
                   model languageCoordination : Clause.Linking := .unorderedAddition =>
                     { explanation := "列举范围包括使用和发展，不要求同时实施。" }
               | VERB "发展" =>
-                  model root_field developLanguage : ObjectId := ⟨"cn.constitution.art4.developLanguageScript"⟩ =>
+                  model developLanguage : ObjectId := ⟨"cn.constitution.art4.developLanguageScript"⟩ =>
                     { explanation := "与使用共用本民族自己的语言文字作为对象；不要求两个行为同一时间发生。" }
             | NOUN  -- AI 层级原文：名词短语｜自己的语言文字
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自己的
                 | PRON "自己" =>
-                    model root_field languageOwner := culturalFreedoms.holders =>
+                    model languageOwner := culturalFreedoms.holders =>
                       { explanation := "逐一回指本句的各民族，不指国家或任一外部群体。" }
                 | PART "的" =>
                     model languagePossession : (PropertyAttribution ObjectId ObjectId) :=
@@ -606,7 +606,7 @@ formalized_article article4
                   ⟨culturalFreedoms.languageFreedom, culturalFreedoms.languageActions⟩ =>
                   { explanation := "明确自由的内容，不能把两个行为当作义务。" }
           | NOUN "自由" =>
-              model root_field languageFreedom : ObjectId := ⟨"cn.constitution.art4.languageScriptFreedom"⟩ =>
+              model languageFreedom : ObjectId := ⟨"cn.constitution.art4.languageScriptFreedom"⟩ =>
                 { explanation := "自由的内容是使用与发展自己的语言文字，不因此推出个案执行程序。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜都有保持或者改革自己的风俗习惯的自由
@@ -620,18 +620,18 @@ formalized_article article4
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
             | VERB collect customsActions  -- AI 层级原文：动词短语｜保持或者改革
               | VERB "保持" =>
-                  model root_field retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
+                  model retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
                     { explanation := "保持风俗习惯是自由的一种行使方式，不是一项必须保持的义务。" }
               | CCONJ "或者" =>
                   model customsCoordination : Clause.Linking := .disjunction =>
                     { explanation := "可选择保持或改革，不排除两种方式并用。" }
               | VERB "改革" =>
-                  model root_field reformCustoms : ObjectId := ⟨"cn.constitution.art4.reformCustoms"⟩ =>
+                  model reformCustoms : ObjectId := ⟨"cn.constitution.art4.reformCustoms"⟩ =>
                     { explanation := "改革同样受本款保障，不据「或者」推定互斥或须选定单一方式。" }
             | NOUN  -- AI 层级原文：名词短语｜自己的风俗习惯
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自己的
                 | PRON "自己" =>
-                    model root_field customsOwner := culturalFreedoms.holders =>
+                    model customsOwner := culturalFreedoms.holders =>
                       { explanation := "指逐一的本民族；与前一分句的回指一致。" }
                 | PART "的" =>
                     model customsPossession : (PropertyAttribution ObjectId ObjectId) :=
@@ -653,7 +653,7 @@ formalized_article article4
                   ⟨culturalFreedoms.customsFreedom, culturalFreedoms.customsActions⟩ =>
                   { explanation := "明确自由的内容，不能把两个行为当作义务。" }
           | NOUN "自由" =>
-              model root_field customsFreedom : ObjectId := ⟨"cn.constitution.art4.customsFreedom"⟩ =>
+              model customsFreedom : ObjectId := ⟨"cn.constitution.art4.customsFreedom"⟩ =>
                 { explanation := "第二项自由以保持或改革风俗习惯为内容，与语言文字自由分别建模。" }
       , { description := "两次「都」分别约束自己的自由；两个「自己」均回指当前核实的同一民族。"
           formalization := fun node =>
@@ -972,7 +972,7 @@ private theorem equalStandingRequiresMembership
 #guard (autonomousAreasInState.partOfState).any (fun relation =>
   relation.participants true == .inl constituentState.classifiedAreas &&
   relation.participants false == .inr constituentState.state &&
-  relation.property == (constituentState.relation, autonomousAreasInState.separation, false))
+  relation.property == (autonomousAreasInState.relation, autonomousAreasInState.separation, false))
 #guard constituentState.state == ethnicEquality.state
 #guard constituentState.classifiedAreas ==
   [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
@@ -1061,7 +1061,7 @@ example (org : ObjectId) (e : ObjectId) :
 -- The territorial argument is a locus, not the organizational authority.
 #guard regionalAutonomy.autonomyAtPlace.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomy), autonomy.implement),
+  [(.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomy), regionalAutonomy.implement),
    (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
    (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
@@ -1097,10 +1097,10 @@ example (org : ObjectId) (e : ObjectId) :
   if key == ethnicConductBans.discrimination then .established else .negated) == .negated
 
 private def freedoms := culturalFreedoms.model.expected
-#guard freedoms.languageOwner == freedoms.holders && freedoms.customsOwner == freedoms.holders
-#guard freedoms.languageFreedom != freedoms.customsFreedom
-#guard freedoms.useLanguage != freedoms.developLanguage
-#guard freedoms.retainCustoms != freedoms.reformCustoms
+#guard culturalFreedoms.languageOwner == freedoms.holders && culturalFreedoms.customsOwner == freedoms.holders
+#guard culturalFreedoms.languageFreedom != culturalFreedoms.customsFreedom
+#guard culturalFreedoms.useLanguage != culturalFreedoms.developLanguage
+#guard culturalFreedoms.retainCustoms != culturalFreedoms.reformCustoms
 
 private def terms (entries : List CnLaw.Syntax.Terminology.Entry) :=
   (entries.filter (·.declaresTerm)).map (·.spelling)
@@ -1146,9 +1146,9 @@ private def freedomEndpoints (holder : CnLaw.Objects.ObjectId) :=
 
 #guard freedomEndpoints ⟨"test.groupA"⟩ == some [
   (.inl ⟨"test.groupA"⟩, .inr (⟨"test.groupA"⟩, culturalFreedoms.languageScript),
-    (freedoms.languageFreedom, [freedoms.useLanguage, freedoms.developLanguage])),
+    (culturalFreedoms.languageFreedom, [culturalFreedoms.useLanguage, culturalFreedoms.developLanguage])),
   (.inl ⟨"test.groupA"⟩, .inr (⟨"test.groupA"⟩, culturalFreedoms.customaryPractice),
-    (freedoms.customsFreedom, [freedoms.retainCustoms, freedoms.reformCustoms]))]
+    (culturalFreedoms.customsFreedom, [culturalFreedoms.retainCustoms, culturalFreedoms.reformCustoms]))]
 #guard (freedomEndpoints ⟨"test.groupB"⟩).any (·.all fun (_, target, _) =>
   target.getRight?.any (·.1 == ⟨"test.groupB"⟩))
 #guard (culturalFreedoms.freedomsFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
@@ -1161,8 +1161,8 @@ example (membership : ObjectId → ObjectId → FactStatus) (holder : ObjectId) 
       (freedomForConstituent membership holder) =
     match membership holder holders with
     | .established =>
-      let language := some [freedoms.useLanguage, freedoms.developLanguage]
-      let customs := some [freedoms.retainCustoms, freedoms.reformCustoms]
+      let language := some [culturalFreedoms.useLanguage, culturalFreedoms.developLanguage]
+      let customs := some [culturalFreedoms.retainCustoms, culturalFreedoms.reformCustoms]
       [language, language, customs, customs]
     | .negated => List.replicate 4 (some [])
     | .undetermined => List.replicate 4 none := by

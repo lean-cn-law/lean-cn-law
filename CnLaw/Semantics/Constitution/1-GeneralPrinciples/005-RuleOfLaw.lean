@@ -174,7 +174,7 @@ formalized_article article5
                 PropertyAttribution.mk =>
                   { explanation := "引出抵触的比较基准，指向宪法。" }
           | NOUN "宪法" export_term constitutionTerm =>
-              model root_field constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩ =>
+              model constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩ =>
                 { explanation := "抵触关系的比较基准；适用的具体版本仍以法源核对为准。" }
         | ADV "相" =>
             model checkConflict : ((ObjectId → ObjectId → FactStatus) → PropertyAttribution ObjectId ObjectId → FactStatus) :=
@@ -304,13 +304,13 @@ formalized_article article5
             { explanation := "对象为后接的宪法和法律。" }
       | NOUN  -- AI 层级原文：名词短语｜宪法和法律
         | NOUN "宪法" =>
-            use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+            use_term constitutionalSupremacy.constitutionTerm as constitution =>
               { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
         | CCONJ "和" =>
             model sources := legalUnity.coordinate =>
                 { explanation := "每类主体分别遵守宪法和法律。" }
         | NOUN "法律" .conj =>
-            model root_field laws : ObjectId := ⟨"cn.constitution.art5.complianceLaws"⟩ =>
+            model laws : ObjectId := ⟨"cn.constitution.art5.complianceLaws"⟩ =>
               { explanation := "此处作为遵守义务的对象，不按前款并列中的类型解释自动缩限。" }
       , { description := "所列主体类别满足其一即可；遵守对象包括宪法和法律，不把法律缩成前款的规范类型。"
           formalization := fun node =>
@@ -368,14 +368,14 @@ formalized_article article5
               { explanation := "是否违反需对同一行为和适用的具体法源另行核查。" }
         | NOUN  -- AI 层级原文：名词短语｜宪法和法律
           | NOUN "宪法" =>
-              use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+              use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "违反所涉法源之一。" }
           | CCONJ "和" =>
               model violationSources : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                 Prod.mk =>
                   { explanation := "并列两项守法依据，任一违反事实须落在同一行为上。" }
           | NOUN "法律" .conj =>
-              model root_field laws := complianceDuty.laws =>
+              model laws := complianceDuty.laws =>
                 { explanation := "与宪法并列，针对各自适用规范核查违规事实，不要求同一行为同时违反两者。" }
         | PART "的" =>
             model qualifiesConduct : ((ObjectId → ObjectId → Bool) → ObjectId → ObjectId × FactStatus → FactStatus) :=
@@ -471,13 +471,13 @@ formalized_article article5
                 { explanation := "只核特权是否超越这一规范边界，不把字面优惠当成已证。" }
           | NOUN  -- AI 层级原文：名词短语｜宪法和法律
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+                use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "宪法是这里的规范边界之一。" }
             | CCONJ "和" =>
                 model boundaries := complianceDuty.sources =>
                     { explanation := "分别保留宪法和法律作为规范边界。" }
             | NOUN "法律" .conj =>
-                model root_field laws := complianceDuty.laws =>
+                model laws := complianceDuty.laws =>
                   { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
           | PART "的" =>
               model restrictedPrivilege : (ObjectId → ObjectId → List ObjectId → PropertyAttribution ObjectId (ObjectId × List ObjectId)) :=
@@ -516,6 +516,17 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 namespace CnLaw.ConstitutionArticle5Checks
 open CnLaw CnLaw.LegalModel CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.RuleOfLaw
+
+#guard
+  [("1982-12-04", "3"), ("1988-04-12", "3"),
+   ("1993-03-29", "3"), ("1999-03-15", "4"),
+   ("2004-03-14", "4"), ("2018-03-11", "4")].all fun (edition, paragraph) =>
+    let citing := { complianceDuty.model.reading.source with provision.edition := edition }
+    (complianceDuty.lawsRef.resolve? citing).any fun use =>
+      use.value == complianceDuty.laws && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == paragraph
+#guard (complianceDuty.lawsRef.resolve?
+    { complianceDuty.model.reading.source with provision.edition := "unregistered" }).isNone
 
 #guard (ruleOfLawStateHistory.ruleAt? .amended1993).isNone
 #guard (ruleOfLawStateHistory.ruleAt? .amended1999).any (·.reading.source.provision.paragraph == "1")
@@ -568,8 +579,8 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
   (.established, .established, .negated, .undetermined) == .undetermined
 #guard noPrivilege.model.expected.rule.activeStatus
   (.established, .negated, .negated, .established) == .negated
-#guard complianceDuty.model.expected.constitution == constitutionalSupremacy.constitution
-#guard complianceDuty.model.expected.laws != constitutionalSupremacy.nationalLaw
+#guard complianceDuty.constitution == constitutionalSupremacy.constitution
+#guard complianceDuty.laws != constitutionalSupremacy.nationalLaw
 
 #guard ruleOfLawState.stateTasks.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==

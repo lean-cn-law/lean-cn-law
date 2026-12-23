@@ -111,7 +111,7 @@ formalized_article article24
                     { explanation := "与守则分别核对，不等同于法律。" }
       , { description := "城乡群众只限定本组途径。此处查询制定、执行中任一项是否命中，不证明两项均已完成。",
           formalization := fun node =>
-            model root_field communityMeasures :
+            model communityMeasures :
               (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (communityContext, enact, implement, codeOrConvention) =>
                 communityContext.and ((enact.or implement).and codeOrConvention)) =>
@@ -151,7 +151,7 @@ formalized_article article24
             model construction : ObjectId := ⟨"cn.constitution.art24.civilizationConstruction"⟩ =>
               { explanation := "是加强的宾语，也是前两组活动的共同制度目标。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model programs : (List (ObjectId × ObjectId)) :=
               (buildCivicCulture.programScope.flatMap fun (program, topics) =>
                 topics.map (fun topic => (topic, program))) =>
@@ -428,10 +428,10 @@ private def sentences := article24.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def civic := buildCivicCulture.model.expected
-#guard civic.modality == .duty
-#guard civic.communityMeasures (.established, .established, .negated, .established) == .established
-#guard civic.communityMeasures (.established, .negated, .established, .established) == .established
-#guard civic.communityMeasures (.undetermined, .established, .established, .established) == .undetermined
+#guard buildCivicCulture.modality == .duty
+#guard buildCivicCulture.communityMeasures (.established, .established, .negated, .established) == .established
+#guard buildCivicCulture.communityMeasures (.established, .negated, .established, .established) == .established
+#guard buildCivicCulture.communityMeasures (.undetermined, .established, .established, .established) == .undetermined
 
 #guard (civicAdvocacy.modelAt .amended2004).any (fun m => m.expected.2.1.isNone && m.expected.2.2.1 == .purpose)
 #guard (civicAdvocacy.modelAt .amended2018).any (fun m =>

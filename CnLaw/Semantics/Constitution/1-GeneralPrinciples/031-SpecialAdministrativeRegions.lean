@@ -45,7 +45,7 @@ formalized_article article31
             model region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
       , { formalization := fun node =>
-            model root_field modality := establishSpecialRegion.power =>
+            model modality := establishSpecialRegion.power =>
             model root_field establishment :
               (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region evidence =>
@@ -172,7 +172,7 @@ private def sentences := article31.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-#guard establishSpecialRegion.model.expected.modality == .power
+#guard establishSpecialRegion.modality == .power
 #guard establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
 #guard prescribeSpecialRegionSystem.region == establishSpecialRegion.region
 #guard prescribeSpecialRegionSystem.legislator == .object npcOrgId

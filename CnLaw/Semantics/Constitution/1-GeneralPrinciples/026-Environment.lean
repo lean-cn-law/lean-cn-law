@@ -47,7 +47,7 @@ formalized_article article26
                   { explanation := "保护及改善的生态环境对象。" }
         , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。",
             formalization := fun node =>
-              model root_field protection :
+              model protection :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, protects, improves, living, ecological) =>
@@ -82,7 +82,7 @@ formalized_article article26
                   (protectEnvironment.hazardScope.map Prod.fst) => node }
         , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。",
             formalization := fun node =>
-              model root_field abatement :
+              model abatement :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, prevention, remedy, pollution, otherHazard) =>
@@ -145,7 +145,7 @@ formalized_article article26
                   { explanation := "组织或鼓励的完整植树造林活动。" }
         , { description := "组织和鼓励共同作用于植树造林，不在这里设定实际批准或给付。",
             formalization := fun node =>
-              model root_field planting :
+              model planting :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, organize, encourage, plantingTrees) =>
@@ -164,7 +164,7 @@ formalized_article article26
               { explanation := "保育的特定对象；不推断个案采伐权。" }
         , { description := "保护林木另为一项职责，不以已开展植树造林为前提。",
             formalization := fun node =>
-              model root_field conservation :
+              model conservation :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, forests) => inScope.and forests
                   blocked := fun _ => .negated
@@ -198,25 +198,25 @@ private def sentences := article26.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 private def environment := protectEnvironment.model.expected
-#guard environment.protection.effect == .duty
-#guard environment.protection.activeStatus (.established, .negated, .established, .established, .negated)
+#guard protectEnvironment.protection.effect == .duty
+#guard protectEnvironment.protection.activeStatus (.established, .negated, .established, .established, .negated)
   == .established
-#guard environment.protection.activeStatus (.established, .established, .negated, .negated, .established)
+#guard protectEnvironment.protection.activeStatus (.established, .established, .negated, .negated, .established)
   == .established
-#guard environment.protection.activeStatus (.established, .established, .negated, .negated, .undetermined)
+#guard protectEnvironment.protection.activeStatus (.established, .established, .negated, .negated, .undetermined)
   == .undetermined
-#guard environment.abatement.effect == .duty
-#guard environment.abatement.activeStatus (.established, .negated, .established, .negated, .established)
+#guard protectEnvironment.abatement.effect == .duty
+#guard protectEnvironment.abatement.activeStatus (.established, .negated, .established, .negated, .established)
   == .established
-#guard environment.abatement.activeStatus (.established, .established, .negated, .negated, .undetermined)
+#guard protectEnvironment.abatement.activeStatus (.established, .established, .negated, .negated, .undetermined)
   == .undetermined
 
 private def forestry := forests.model.expected
-#guard forestry.planting.effect == .duty
-#guard forestry.planting.activeStatus (.established, .negated, .established, .established) == .established
-#guard forestry.planting.activeStatus (.established, .established, .negated, .negated) == .negated
-#guard forestry.conservation.effect == .duty
-#guard forestry.conservation.activeStatus (.established, .established) == .established
+#guard forests.planting.effect == .duty
+#guard forests.planting.activeStatus (.established, .negated, .established, .established) == .established
+#guard forests.planting.activeStatus (.established, .established, .negated, .negated) == .negated
+#guard forests.conservation.effect == .duty
+#guard forests.conservation.activeStatus (.established, .established) == .established
 
 private def eligibleRows (action target : ObjectId) (status : FactStatus) :=
   let rows := environment.inquiries .established protectEnvironment.state

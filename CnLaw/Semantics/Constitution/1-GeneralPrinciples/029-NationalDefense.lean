@@ -41,7 +41,7 @@ formalized_article article29
           use_term popularSovereignty.peopleTerm as holder =>
             { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model root_field belonging :=
               (armedForcesBelong.forces, armedForcesBelong.holder) =>
             model owningPrinciple :
@@ -130,7 +130,7 @@ formalized_article article29
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
               { explanation := "另列为人民服务；「努力」只限定这一项。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model scopeFor :
               (ObjectId → List (NKind × ObjectId × ObjectId × Option ObjectId)) :=
               (fun candidate => if candidate == constitutionalMissions.forces then
@@ -214,7 +214,7 @@ formalized_article article29
               model defenseCapacity : ObjectId := ⟨"cn.constitution.art29.defenseCapacity"⟩ =>
                 { explanation := "第二项职责的国防力量，不和武装力量概念混同。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
               (fun actor => if actor == buildDefenseInstitutions.state then
                   (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
@@ -247,11 +247,11 @@ private def sentences := article29.reviewProjection.sentences
 
 private def missions := constitutionalMissions.model.expected
 #guard armedForcesBelong.holder == popularSovereignty.holder
-#guard armedForcesBelong.model.expected.modality == .purpose
+#guard armedForcesBelong.modality == .purpose
 #guard constitutionalMissions.forces == armedForcesBelong.forces
 #guard buildDefenseInstitutions.forces == constitutionalMissions.forces
-#guard missions.modality == .purpose
-#guard buildDefenseInstitutions.model.expected.modality == .duty
+#guard constitutionalMissions.modality == .purpose
+#guard buildDefenseInstitutions.modality == .duty
 #guard [constitutionalMissions.consolidate, constitutionalMissions.resist, constitutionalMissions.homeland, constitutionalMissions.peacefulLabor,
   constitutionalMissions.nationBuilding, constitutionalMissions.publicService].eraseDups.length == 6
 

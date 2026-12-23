@@ -1005,6 +1005,37 @@ formalized_article overrideSeparatorExample retained_from .enacted2020 where
 example : ((overriddenSeparators.components.filter (·.text == "/")).map (·.value)) =
     [.term overriddenSeparators.target, .term overriddenSeparators.target] := rfl
 
+-- Each object phrase contributes its own result to the verb pair.
+-- The repeated noun cannot identify either argument by spelling alone.
+formalized_article pairOperandsActions retained_from .enacted2020 where
+  | S pairOperands source 130 "9"
+    | VERB collect pairs
+      | VERB
+        | VERB "take" =>
+            model take : ObjectId := ⟨"fixture.take"⟩ => { explanation := "Take." }
+        | NOUN
+          | ADJ "first" =>
+              model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "Which." }
+          | NOUN "item" =>
+              model firstItem : ObjectId := ⟨"fixture.a"⟩ => { explanation := "Item." }
+          , { formalization := fun node =>
+              model objectA := pairOperands.firstItem => node }
+      | CCONJ "and", { explanation := "Together.", value := .term pairOperands.pairs }
+      | VERB .conj
+        | VERB "send" =>
+            model send : ObjectId := ⟨"fixture.send"⟩ => { explanation := "Send." }
+        | NOUN
+          | ADJ "last" =>
+              model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Which." }
+          | NOUN "item" =>
+              model lastItem : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Item." }
+          , { formalization := fun node =>
+              model objectB := pairOperands.lastItem => node }
+
+example : pairOperands.model.Shape := ⟨pairOperands.pairs⟩
+#guard pairOperands.pairs == [(pairOperands.take, pairOperands.firstItem), (pairOperands.send, pairOperands.lastItem)]
+#guard pairOperands.pairs != [(pairOperands.take, pairOperands.lastItem), (pairOperands.send, pairOperands.firstItem)]
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN collect alternatives

@@ -131,7 +131,7 @@ formalized_article article23
                 model role : ObjectId := ⟨"cn.constitution.art23.modernizationRole"⟩ =>
                   { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field enablingRole :
               (ObjectId × ObjectId × ObjectId × ObjectId) :=
               (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role) =>
@@ -181,7 +181,7 @@ private def sentences := article23.reviewProjection.sentences
 #guard sentences.all (·.source.provision.paragraph == "1")
 
 private def policy := developTalent.model.expected
-#guard policy.modality == .duty
+#guard developTalent.modality == .duty
 #guard developTalent.referent == developTalent.intellectuals
 #guard developTalent.referent != developTalent.professionals
 #guard developTalent.conditions != developTalent.role

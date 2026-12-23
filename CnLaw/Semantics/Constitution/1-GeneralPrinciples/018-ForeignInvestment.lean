@@ -19,7 +19,7 @@ formalized_article article18
   where
   | S permitInvestment source 18 "1"
     -- AI 层级原文：句子｜中华人民共和国允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作。
-    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
         { explanation := "许可的规范主体，不直接指定准入审批机关。" }
     | VERB
       -- AI 层级原文：动词短语｜允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
@@ -357,7 +357,7 @@ formalized_article article18
     | NOUN  -- AI 层级原文：名词短语｜它们的合法的权利和利益
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它们的
         | PRON "它们" =>
-            model root_field entityScope := entitiesComply.scope =>
+            model entityScope := entitiesComply.scope =>
                 { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。" }
         | PART "的" =>
             model holderScope := FactStatus.and =>
@@ -403,7 +403,7 @@ formalized_article article18
               (CnLaw.RulePair.Rule
                 (FactStatus × (FactStatus × FactStatus × FactStatus × FactStatus) × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, target, lawfulInterest) =>
-                  protectEntities.protectedWhen (protectEntities.holderScope inScope (entityScope target)) lawfulInterest
+                  protectEntities.protectedWhen (protectEntities.holderScope inScope (protectEntities.entityScope target)) lawfulInterest
                 blocked := fun _ => .negated
                 effect := protectEntities.protectionKind } =>
             model protectionFor :

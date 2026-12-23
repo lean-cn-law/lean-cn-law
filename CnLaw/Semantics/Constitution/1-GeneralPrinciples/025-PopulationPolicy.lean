@@ -77,7 +77,7 @@ formalized_article article25
                     (fun (growth, plan, compatible) => growth.and (plan.and compatible)) => node }
       , { description := "「使」引出推行政策所要达到的目的，不陈述已经达到的事实。"
           formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model purposeScope :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨populationPolicy.goal, (populationPolicy.policy,
@@ -138,7 +138,7 @@ private def sentences := article25.reviewProjection.sentences
 #guard sentences.all (·.source.provision.paragraph == "1")
 
 private def model := populationPolicy.model.expected
-#guard model.modality == .purpose
+#guard populationPolicy.modality == .purpose
 #guard populationPolicy.populationGrowth != populationPolicy.developmentPlan
 #guard populationPolicy.policy != populationPolicy.developmentPlan
 #guard model.alignment (.established, .established, .established) == .established

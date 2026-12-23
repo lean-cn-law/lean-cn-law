@@ -252,7 +252,7 @@ formalized_article article14
             target := `productivityPurposes
             reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
           formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model aims :=
               (developProductivity.jointAims developProductivity.productivity developProductivity.economicBenefit) =>
             model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
@@ -576,7 +576,7 @@ private def sentences := article14.reviewProjection.sentences
 #guard (sentences.filter (·.legacyDeclarationKey == `developProductivity)).length == 6
 
 private def means := developProductivity.model.expected
-#guard means.modality == .purpose
+#guard developProductivity.modality == .purpose
 #guard (means.actionTargets.map (·.1)).eraseDups.length == 5
 #guard means.actionTargets.length == 7
 #guard (means.actionTargets.filterMap fun (action, target) =>

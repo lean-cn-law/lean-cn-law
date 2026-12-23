@@ -150,7 +150,7 @@ formalized_article article34
                   else .undetermined
                 blocked := fun (_, _, _, lawfulDeprivation) => lawfulDeprivation
                 effect := (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight) } =>
-            model root_field disregardedFacets :=
+            model disregardedFacets :=
               (votingAndCandidacy.criteria.map Prod.fst) =>
             model nonDiscrimination :
               (PropertyAttribution ObjectId (List ObjectId × List ObjectId)) :=
@@ -299,8 +299,8 @@ private def ordinary (key : ObjectId) : FactStatus :=
 #guard eligibility ⟨"other-right"⟩ .established (some 18) ordinary == .negated
 #guard votingAndCandidacy.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
 #guard votingAndCandidacy.termEntries.any (fun row => row.declaresTerm && row.spelling == "被选举权")
-#guard votingAndCandidacy.model.expected.disregardedFacets.eraseDups.length == 9
-#guard votingAndCandidacy.model.expected.disregardedFacets.all (fun ignored =>
+#guard votingAndCandidacy.disregardedFacets.eraseDups.length == 9
+#guard votingAndCandidacy.disregardedFacets.all (fun ignored =>
   eligibility votingAndCandidacy.voteRight .established (some 18)
     (fun key => if key == ignored then .established else ordinary key) == .established)
 

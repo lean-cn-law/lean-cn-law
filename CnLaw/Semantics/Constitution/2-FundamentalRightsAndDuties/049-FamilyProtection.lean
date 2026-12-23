@@ -272,7 +272,7 @@ private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNa
     (fun _ _ _ => .undetermined)).all (·.2.1 == .negated)
 
 #guard spousalPlanning.policy == populationPolicy.policy && spousalPlanning.practice != populationPolicy.promote
-#guard populationPolicy.model.expected.modality == .purpose && spousalPlanning.planningDuty == .duty
+#guard populationPolicy.modality == .purpose && spousalPlanning.planningDuty == .duty
 private def planning49 (other action : ObjectId) :=
   spousalPlanning.planningAt event49 one49 other .established
     (fun e rel a b => known49 (e == event49 && rel == spousalPlanning.spouses && a == one49 && b == two49))

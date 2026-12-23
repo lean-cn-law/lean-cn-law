@@ -302,7 +302,7 @@ formalized_article article6
                   model policyEconomicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "沿用首款经济领域；不把分配制度与其两个定语混作一类。" }
               | NOUN "制度" =>
-                  model root_field basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
+                  model basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
                     { explanation := "两个定语并列共同限定同一个经济制度。" }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜坚持按劳分配为主体、多种分配方式并存的分配制度
@@ -355,7 +355,7 @@ formalized_article article6
                   model policyDistributionDomain := primaryStageSystems.distributionDomain =>
                     { explanation := "制度属于分配领域，不等同于一种分配方式。" }
               | NOUN "制度" =>
-                  model root_field distributionSystem : ObjectId := ⟨"cn.constitution.art6.distributionSystem"⟩ =>
+                  model distributionSystem : ObjectId := ⟨"cn.constitution.art6.distributionSystem"⟩ =>
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
         , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
             formalization := fun node =>
@@ -498,8 +498,8 @@ private def stageRows := rows.filter (fun row =>
   row.sharedAdjunctAttachments.all (·.distribution == .distributive)
 #guard primaryStageSystems.model.expected.inStage .undetermined .established == .undetermined
 #guard primaryStageSystems.model.expected.inStage .negated .established == .negated
-#guard primaryStageSystems.model.expected.basicEconomicSystem !=
-  primaryStageSystems.model.expected.distributionSystem
+#guard primaryStageSystems.basicEconomicSystem !=
+  primaryStageSystems.distributionSystem
 #guard publicOwnershipFoundation.model.expected.ownershipByAll !=
   publicOwnershipFoundation.model.expected.collectiveOwnership
 

@@ -106,7 +106,7 @@ formalized_article article15
                 model integrated : ObjectId := ⟨"cn.constitution.art15.integratedBalance"⟩ =>
                   { explanation := "衡量平衡是否综合，不预设数值标准。" }
             | NOUN "平衡" =>
-                model root_field planningBalance : ObjectId := ⟨"cn.constitution.art15.planningBalance"⟩ =>
+                model planningBalance : ObjectId := ⟨"cn.constitution.art15.planningBalance"⟩ =>
                   { explanation := "经济计划的综合平衡是旧版所列的调控途径。" }
         | CCONJ "和" =>
             model keepBoth :
@@ -358,7 +358,7 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
 #guard (establishSystem.modelAt .amended1993).any (fun m =>
   m.expected.2.1 == establishSystem.market && m.expected.2.2.isNone)
 #guard establishSystem.planned != establishSystem.market
-#guard coordinateWithPlanning.model.expected.planningBalance != coordinateWithPlanning.model.expected.marketAid
+#guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.model.expected.marketAid
 #guard regulateEconomy.duty.effect == .duty
 
 #guard (prohibitDisorder.modelAt .amended1988).any (fun m =>

@@ -217,7 +217,7 @@ formalized_article article21
                 { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
       , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
           formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field duties :
               (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promotePublicHealth.state then
@@ -286,7 +286,7 @@ formalized_article article21
               model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
                 { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field duties :
               (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promoteSports.state then
@@ -327,8 +327,8 @@ private def sentences := article21.reviewProjection.sentences
 
 private def health := promotePublicHealth.model.expected
 private def sport := promoteSports.model.expected
-#guard health.modality == .duty
-#guard sport.modality == .duty
+#guard promotePublicHealth.modality == .duty
+#guard promoteSports.modality == .duty
 #guard promotePublicHealth.modernMedicine != promotePublicHealth.traditionalMedicine
 #guard promotePublicHealth.healthActivities != promoteSports.sportsActivities
 

@@ -163,7 +163,7 @@ formalized_article article19
               model preschool : ObjectId := ⟨"cn.constitution.art19.preschoolEducation"⟩ =>
                 { explanation := "学前教育是另外明列的发展职责，并非初等义务教育。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field priorities : (List (ObjectId × ObjectId)) :=
               (educationalStages.also
                 ([(educationalStages.runSchools, educationalStages.schools),
@@ -486,7 +486,7 @@ private def sentences := article19.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard [1, 2, 3, 4, 5].all fun p => (sentences.filter (·.source.provision.paragraph == toString p)).length == 6
 #guard developEducation.modality == .duty
-#guard educationalStages.model.expected.modality == .duty
+#guard educationalStages.modality == .duty
 
 private def stages := educationalStages.model.expected
 #guard (stages.priorities.map (·.2)).eraseDups.length == 6

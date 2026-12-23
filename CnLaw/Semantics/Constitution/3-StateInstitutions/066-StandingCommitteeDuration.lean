@@ -29,7 +29,7 @@ formalized_article article66
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
         | ADP "同"
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as root_field congress =>
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
               { explanation := "对应的同届全国人大。" }
           | DET "每届", { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
           | NOUN "任期", { explanation := "全国人大对应届次的任期长度。", value := .term duration.equalDuration }
@@ -85,7 +85,7 @@ formalized_article article66
         | VERB "任职",
           { explanation := "核查实际任职，并限定到被查询的人和职务。", value := .term consecutiveTenure.withinLimitAt }
       | AUX "不得" =>
-          model root_field prohibition : NKind := .prohibition =>
+          model prohibition : NKind := .prohibition =>
             { explanation := "有超过法定届数的禁止。" }
       | VERB "超过" =>
           model exceeds : (Nat → Nat → Bool) := (NumericComparison.gt (upper := true) (equality := true)).test =>
@@ -115,6 +115,9 @@ open CnLaw.Semantics.Constitution.StandingCommitteeDuration
 open CnLawNational.N.Constitution.S001
 
 private def rows := article66.reviewProjection.sentences
+example : duration.congress = GeneralPrinciple.powerOrgans.npcTerm.exportedModel.value := rfl
+example : duration.successorElector = GeneralPrinciple.powerOrgans.npcTerm.exportedModel.value := rfl
+
 #guard rows.length == 12
 #guard (rows.map (·.source.provision.edition)).eraseDups.length == 6
 
