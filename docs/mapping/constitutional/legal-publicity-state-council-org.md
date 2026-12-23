@@ -1,11 +1,11 @@
 ## 《法治宣传教育法》与《国务院组织法》条文语义映射
 
-本映射登记宪法相关法部门两部全国性法律剩余全部 **74 个**未登记条号的 Lean 4 形式化语义模型与全称证明（分片登记 76 条映射、本专题共 91 条显式公开定理），与仓库既有模块衔接，使两部法律实现 **20/20** 与 **65/65** 条号登记齐全（外部事实真实性、政策成效与各条文未单判次级要素均已在对应模块 `scopeNote` 与 `externalFacts` 中明示，条号登记齐全不等同于逐款逐项全要件已证）：
+本专题为宪法相关法部门两部全国性法律剩余的 **74 个条号**补充 Lean 4 形式化语义模型与全称证明。分片登记 77 条映射，涉及 74 个不同条号，七个模块共定义 92 条显式公开定理。结合仓库既有模块，两部法律的条号登记分别达到 **20/20** 与 **65/65**。条号登记齐全不等于逐款逐项证明了全部要件。各模块的 `scopeNote` 与 `externalFacts` 说明了外部事实真实性、政策成效与未单独判定的次级要素等边界。
 
-1. **[《中华人民共和国国务院组织法》](http://www.npc.gov.cn/npc/c2/kgfb/202403/t20240312_435950.html)**（2024 年 3 月 11 日第十四届全国人民代表大会第二次会议修订通过并公布施行，全国目录 `cn_02_007`）：补齐第 1—13、15—20 条共 **19 条**（衔接既有 [Organization/Authority.lean](../../../CnLaw/Semantics/Constitutional/Organization/Authority.lean) 第 14 条，实现 **20/20** 条号登记），拆分为 [OrganizationAndMeetings.lean](../../../CnLaw/Semantics/Constitutional/StateCouncilOrg/OrganizationAndMeetings.lean) 与 [DepartmentsAndGovernance.lean](../../../CnLaw/Semantics/Constitutional/StateCouncilOrg/DepartmentsAndGovernance.lean)。
+1. **[《中华人民共和国国务院组织法》](http://www.npc.gov.cn/npc/c2/kgfb/202403/t20240312_435950.html)**（2024 年 3 月 11 日第十四届全国人民代表大会第二次会议修订通过并公布施行，全国目录 `cn_02_007`）：补齐第 1—13、15—20 条共 **19 条**（衔接既有 [Organization/Authority.lean](../../../CnLaw/Semantics/Constitutional/Organization/Authority.lean) 第 14 条，实现 **20/20** 条号登记），拆分为 [OrganizationAndMeetings.lean](../../../CnLaw/Semantics/Constitutional/StateCouncilOrg/OrganizationAndMeetings.lean) 与 [DepartmentsAndGovernance.lean](../../../CnLaw/Semantics/Constitutional/StateCouncilOrg/DepartmentsAndGovernance.lean)。[MeetingDuties.lean](../../../CnLaw/Semantics/Constitutional/StateCouncilOrg/MeetingDuties.lean) 另行核对第 8 条的会议任务与公布义务。
 2. **[《中华人民共和国法治宣传教育法》](http://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447756.html)**（2025 年 9 月 12 日第十四届全国人民代表大会常务委员会第十七次会议通过，2025 年 11 月 1 日起施行，全国目录 `cn_02_054`）：补齐第 1—6、8—56 条共 **55 条**（衔接既有 [SupervisionAndLiability.lean](../../../CnLaw/Semantics/Constitutional/LegalPublicity/SupervisionAndLiability.lean) 第 7、57—65 条，实现 **65/65** 条号登记），拆分为 [GeneralPrinciples.lean](../../../CnLaw/Semantics/Constitutional/LegalPublicity/GeneralPrinciples.lean)、[SocialEducation.lean](../../../CnLaw/Semantics/Constitutional/LegalPublicity/SocialEducation.lean)、[OfficialsAndYouth.lean](../../../CnLaw/Semantics/Constitutional/LegalPublicity/OfficialsAndYouth.lean) 与 [SafeguardsAndMedia.lean](../../../CnLaw/Semantics/Constitutional/LegalPublicity/SafeguardsAndMedia.lean)。
 
-全部 74 条条文共 112 处引文均已逐字核对国家官方发布文本与固定官方镜像 `lexifina/china-law@8cfb75cf`（零字符偏差），条文覆盖明细见[条文登记分片](../../../data/semantic_coverage/constitutional-legal-publicity-state-council-org.json)。
+七个模块共引用这 74 条条文 118 次，去重后为 111 处引文，均与仓库语料逐字一致。法条原文已核对国家官方发布文本与固定官方镜像 `lexifina/china-law@8cfb75cf`。条文覆盖明细见[条文登记分片](../../../data/semantic_coverage/constitutional-legal-publicity-state-council-org.json)。
 
 ### 一、《中华人民共和国国务院组织法》（第 1—13、15—20 条）
 
