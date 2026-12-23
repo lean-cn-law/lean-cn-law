@@ -837,6 +837,15 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
     resolves powerOrgans.localCongress localBody 0 == none &&
     resolves powerOrgans.localCongress npcOrgId 2 == none
 
+-- Only the outer actor changes. The channel relation still names the original holder.
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
+#guard
+  let actual := powerOrgans.model.expected
+  let wrong := { actual with actor := ⟨"example.wrong"⟩ }
+  !(ConstitutionSovereignty.organs.select actual).isEmpty &&
+  (ConstitutionSovereignty.organs.select wrong).isEmpty &&
+  (ConstitutionSovereignty.exercise.select wrong).isEmpty
+
 -- Keep the edition and reading fixed. Reject a changed holder, a wrong organ
 -- and a relation that silently omits one of the named channels.
 #guard

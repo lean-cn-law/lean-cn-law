@@ -974,6 +974,16 @@ private def changeFields (edit : Norm → Norm) : Snapshot :=
 #guard !(checkedEvidence accountability classes snapshot).isEmpty
 #guard (checkedEvidence accountability classes (changeFields fun r => { r with exc := ["unsupported"] })).isEmpty
 
+-- Changing whom the organs answer to invalidates the mode, not the list of organs.
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
+#guard
+  let actual := representativeOrigin.model.expected
+  let wrong := { actual with people := ⟨"example.wrong"⟩ }
+  !(ConstitutionOrganization.modes.select actual).isEmpty &&
+  (ConstitutionOrganization.modes.select wrong).isEmpty &&
+  !(ConstitutionOrganization.actors.select actual).isEmpty &&
+  (ConstitutionOrganization.actors.select actual) == (ConstitutionOrganization.actors.select wrong)
+
 -- Keep both deduplicated lists intact while changing one of twelve edges.
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   CnLaw.Semantics.Constitution.GeneralPrinciple in
