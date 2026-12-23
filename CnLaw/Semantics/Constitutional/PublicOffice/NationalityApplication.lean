@@ -85,9 +85,15 @@ theorem retention_requires_approval (approved retained : FactStatus) :
       minor.and (parent.or otherRepresentative))
     (externalFacts := ["办理时已满周岁及亲子关系、其他法定代理资格。"])
 
+-- 第十四条明指第九条的例外，不能误引相邻条文。
+example : lossRoutes.supporting.map (·.provision) =
+    [⟨.registered "cn_02_005", "1980-09-10", .ordinary 9, "1"⟩] := by rfl
+
 theorem automatic_loss_exception (citizen settled voluntary : FactStatus) :
     ((lossRoutes.expected citizen settled voluntary).1 = .established ↔
       citizen = .established ∧ settled = .established ∧ voluntary = .established) ∧
+    ((lossRoutes.expected citizen settled voluntary).1 = .negated ↔
+      citizen = .negated ∨ settled = .negated ∨ voluntary = .negated) ∧
     ((lossRoutes.expected citizen settled voluntary).2 = .established ↔
       citizen = .established ∧ (settled = .negated ∨ voluntary = .negated)) ∧
     ((lossRoutes.expected citizen settled voluntary).2 = .negated ↔
@@ -191,6 +197,8 @@ theorem reception_denied_iff (f : ReceptionEvidence) :
 theorem certificate_iff (ministry positive issued : FactStatus) :
     ((certificate.expected ministry positive issued).1 = .established ↔
       ministry = .established ∧ positive = .established) ∧
+    ((certificate.expected ministry positive issued).1 = .negated ↔
+      ministry = .negated ∨ positive = .negated) ∧
     ((certificate.expected ministry positive issued).2 = .established ↔
       ministry = .established ∧ positive = .established ∧ issued = .established) ∧
     ((certificate.expected ministry positive issued).2 = .negated ↔
