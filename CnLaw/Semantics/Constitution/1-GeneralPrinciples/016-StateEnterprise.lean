@@ -141,11 +141,10 @@ formalized_article article16
               (Bool → CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               (fun hasLegacy =>
-                { applies := fun (inScope, enterprise, withinLaw, follows, fulfills) =>
-                    let legacy := if hasLegacy then follows.and fulfills else .established
-                    inScope.and ((enterprise.and withinLaw).and legacy)
-                  blocked := fun _ => .negated
-                  effect := .right }) =>
+                CompiledCondition.fact.combine
+                  (if hasLegacy then FactStatus.and else fun _ _ => .established) CompiledCondition.fact
+                  |>.prepend .all |>.splitFirst FactStatus.and
+                  |>.withScope |>.toRule NKind.right) =>
                 { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。" }
       | VERB through .amended1988 model original :=  -- AI 层级原文：动词短语｜，有经营管理的自主权
           (holding, oldOperation, oldManagement, oldRight)

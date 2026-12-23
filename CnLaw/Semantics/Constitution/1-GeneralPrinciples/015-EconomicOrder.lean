@@ -279,12 +279,13 @@ formalized_article article15
             ((FactStatus → FactStatus → FactStatus) → Bool → Bool → CnLaw.RulePair.Rule
               (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
             (fun combine requiresBasis listsPlan =>
-              { applies := fun (inScope, hasBasis, organization, person, disrupts, harmsPlan) =>
-                  let acts := disrupts.or (if listsPlan then harmsPlan else .negated)
-                  let basis := if requiresBasis then hasBasis else .established
-                  inScope.and (basis.and ((combine organization person).and acts))
-                blocked := fun _ => .negated
-                effect := .prohibition }) =>
+              CompiledCondition.fact.combine
+                (fun disrupts harmsPlan => disrupts.or (if listsPlan then harmsPlan else .negated))
+                CompiledCondition.fact
+                |>.prepend .all |>.splitFirst combine
+                |> CompiledCondition.fact.combine
+                  (fun basis acts => (if requiresBasis then basis else .established).and acts)
+                |>.withScope |>.toRule NKind.prohibition) =>
               { explanation := "一项经证成的列明行为足以进入本款禁止判断；不据此认定刑罚或执法机关。" }
       | S  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人

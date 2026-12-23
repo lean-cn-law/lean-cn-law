@@ -107,11 +107,9 @@ formalized_article article17
             (Option (FactStatus → FactStatus → FactStatus) → CnLaw.RulePair.Rule
               (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
             (fun joinConditions =>
-              { applies := fun (inScope, collectiveOrganization, observesLaw, acceptsPlan) =>
-                  let conditions := joinConditions.elim observesLaw (fun join => join observesLaw acceptsPlan)
-                  inScope.and (collectiveOrganization.and conditions)
-                blocked := fun _ => .negated
-                effect := .right }) =>
+              CompiledCondition.fact.combine
+                (joinConditions.getD fun law _ => law) CompiledCondition.fact
+                |>.prepend .all |>.withScope |>.toRule NKind.right) =>
               { explanation := "旧版两项前提须共同具备；新版不使用计划指导证据作为本句前提。" }
       | NOUN  -- AI 层级原文：名词短语｜独立进行经济活动的自主权
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜独立进行经济活动的
@@ -173,10 +171,10 @@ formalized_article article17
           model democracy :
             (Bool → CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
             (fun expressBasis =>
-              { applies := fun (inScope, group, basis) =>
-                  inScope.and (group.and (if expressBasis then basis else .established))
-                blocked := fun _ => .negated
-                effect := .duty }) =>
+              CompiledCondition.fact.combine
+                (fun group basis => group.and (if expressBasis then basis else .established))
+                CompiledCondition.fact
+                |>.withScope |>.toRule NKind.duty) =>
               { explanation := "新版仍有民主管理职责；「依照法律规定」在新版接后续人事与决策。" }
       | NOUN  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>
