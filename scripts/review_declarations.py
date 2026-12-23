@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -20,17 +21,32 @@ def _digest(encoded: str) -> str:
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def collect(theorems: list[str]) -> dict[str, dict]:
-    """Return resolved public theorems and their project dependency closure.
+def collect(theorems: list[str], *, modules=(), anchors=()) -> dict[str, dict]:
+    """Return public theorems, discovered model anchors and their dependency closure.
 
-    Rebuild the project first. Missing roots are absent; incomplete dependency
-    graphs and extractor errors must never be treated as an empty result.
+    Rebuild CnLaw and every requested module before extraction, including modules
+    outside the umbrella. Callers need not prebuild them. Missing roots are absent;
+    build failures, incomplete graphs and extractor errors never become empty results.
     """
-    if not theorems:
+    if not theorems and not anchors:
         return {}
+    # Direct collect/snapshot callers may not have run binding discovery first.
+    modules = sorted(set(modules))
+    for module in modules:
+        if not module.startswith("CnLaw.Semantics.") or not all(p.isidentifier() for p in module.split(".")):
+            raise ValueError(f"invalid model module: {module!r}")
+    # Bash receives the whole command as one argument. Even two copies of the
+    # current module list exceed Linux's per-argument limit. Validated names
+    # contain neither spaces nor NUL. Read that prefix once, leaving Lean's
+    # original JSON request on stdin and passing each name as a separate word.
+    command = (
+        "IFS=' ' read -r -d '' -a cnlaw_modules && "
+        'lake build CnLaw "${cnlaw_modules[@]}" </dev/null >&2 && '
+        f'lake env lean --run {shlex.quote(EXTRACTOR)} "${{cnlaw_modules[@]}}"'
+    )
+    request = json.dumps([sorted(set(theorems)), sorted(set(anchors))], ensure_ascii=False)
     proc = subprocess.run(
-        lean_cmd(f"lake build CnLaw </dev/null >&2 && lake env lean --run {EXTRACTOR}"),
-        cwd=ROOT, input=json.dumps(sorted(set(theorems)), ensure_ascii=False),
+        lean_cmd(command), cwd=ROOT, input=" ".join(modules) + "\0" + request,
         capture_output=True, text=True, encoding="utf-8",
     )
     if proc.returncode:

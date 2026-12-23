@@ -1,7 +1,11 @@
 # Norm–Semantics advisory verification
 
+> **读者定位与中文说明**：**NormVerify** 是本仓库用于自动核对“逐条抽取的法条结构化规则（`Norm`）”与“手写可执行 Lean 4 语义模型（`Semantics`）”之间是否一致的工程实验工具。本页是面向形式化建模与工具链开发者的技术参考（法律复核协作者无需阅读本页，请前往 [`docs/review/README.md`](review/README.md) 或 [《疑似漏洞复核中心》](https://lean-cn-law.com/defects/index.html)）；全仓文档索引见 [`docs/README.md`](README.md)。
+>
+> **Reader orientation**: *NormVerify* checks consistency between extracted statutory rules (`Norm`) and hand-written executable Lean 4 semantic models (`Semantics`). This page is an engineering reference for formalization developers; legal reviewers can start at [`docs/review/README.md`](review/README.md).
+
 See [Discussion #1023](https://github.com/lean-cn-law/lean-cn-law/discussions/1023#discussioncomment-20342865)
-and [#1641](https://github.com/lean-cn-law/lean-cn-law/issues/1641).
+and [tracking issue #1641](https://github.com/lean-cn-law/lean-cn-law/issues/1641).
 
 ```sh
 lake build CnLawNormVerify
@@ -123,7 +127,7 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormVerify` checks the six 2018 sou
 
 现有立法法等生成法条模块位于模型的上游（例如 Semantics/Constitutional/Legislation/Authority 导入 Generated/Constitutional/LegislationLaw）。核验叶模块位于模型下游，因此单独生成以避免循环导入。每个回归调用及审查过的证明段在登记中有唯一归属。
 
-核验生成入口的保留性：`scripts/tests/fixtures/norm_verify_required_regressions.json` 保存已审查的函数及完整参数登记基线，生成器逐项检查其仍在当前登记中（允许按法律重新归属，也允许新增核验）。移除或改变已审查调用须同步审查基线；不能仅凭生成文件新鲜度通过。生成的每组回归要求结果列表非空且每项为真。仍由独立 advisory 构建执行。
+核验生成入口的保留性：`data/norm_verify_required_regressions.json` 保存已审查的函数及完整参数登记基线，生成器逐项检查其仍在当前登记中（允许按法律重新归属，也允许新增核验）。移除或改变已审查调用须同步审查基线；不能仅凭生成文件新鲜度通过。生成的每组回归要求结果列表非空且每项为真。仍由独立 advisory 构建执行。
 
 ### 模型作者接口试点：宪法第96条第二款
 
