@@ -259,7 +259,7 @@ formalized_article article3
                   { explanation := "沿用第一款的国家机构类别；上层分别限定中央与地方。" }
             , { description := "「中央和地方」共同限定「国家机构」，是职权划分所涉的两端，而非两个割裂的句子。"
                 formalization := fun node =>
-                  model root_field centralLocalOrgans : ObjectId :=
+                  model centralLocalOrgans : ObjectId :=
                     ⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ => node }
           | NOUN "职权" =>
               model competence : ObjectId := ⟨"cn.constitution.art3.institutionalCompetence"⟩ =>
@@ -772,7 +772,7 @@ private def revisedAccountability := accountabilityEdges .amended2018
 #guard centralLocalDivision.allocationRule.participants false == .inr centralLocalDivision.divisionPrinciple
 #guard centralLocalDivision.allocationRule.property == centralLocalDivision.compliance
 
-#guard centralLocalDivision.model.expected.centralLocalOrgans ==
+#guard centralLocalDivision.centralLocalOrgans ==
   (⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ : CnLaw.Objects.ObjectId)
 #guard centralLocalDivision.model.expected.division ==
   (⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ : CnLaw.Objects.ObjectId)

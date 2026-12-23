@@ -96,7 +96,7 @@ formalized_article article20
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
       , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
           formalization := fun node =>
-            model root_field policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
+            model policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == scienceAndTechnology.state then
                 scienceAndTechnology.fields.map (fun (_, target) =>
                   (.duty, scienceAndTechnology.developScience, target)) ++
@@ -157,7 +157,7 @@ private def model := scienceAndTechnology.model.expected
 #guard scienceAndTechnology.awardPolicy.effect == .duty
 #guard scienceAndTechnology.awardPolicy.activeStatus .undetermined == .undetermined
 
-#guard model.policyTargets scienceAndTechnology.state ==
+#guard scienceAndTechnology.policyTargets scienceAndTechnology.state ==
   [(.duty, scienceAndTechnology.developScience, scienceAndTechnology.naturalScience),
    (.duty, scienceAndTechnology.developScience, scienceAndTechnology.socialScience),
    (.duty, scienceAndTechnology.popularizeKnowledge, scienceAndTechnology.scienceKnowledge),

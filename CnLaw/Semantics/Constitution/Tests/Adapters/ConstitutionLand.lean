@@ -24,13 +24,13 @@ private def validOwnership (query : OwnershipQuery) : Bool :=
   let m := current.expected
   let holding := urbanLand.urbanHoldingCharacter
   let statuses : List FactStatus := [.established, .negated, .undetermined]
-  m.city.key == "cn.constitution.art10.urbanArea" && m.land.key == "cn.constitution.art10.land" &&
-  m.state == stateNature.subject && holding.subject == m.state &&
-  holding.property == (m.holdingRelation, m.holdingMode) &&
-  m.holdingRelation.key == "cn.constitution.art10.urbanLandHolding" &&
-  m.holdingMode.key == "cn.constitution.art10.stateLandOwnership" &&
+  urbanLand.city.key == "cn.constitution.art10.urbanArea" && urbanLand.land.key == "cn.constitution.art10.land" &&
+  urbanLand.state == stateNature.subject && holding.subject == urbanLand.state &&
+  holding.property == (urbanLand.holdingRelation, urbanLand.holdingMode) &&
+  urbanLand.holdingRelation.key == "cn.constitution.art10.urbanLandHolding" &&
+  urbanLand.holdingMode.key == "cn.constitution.art10.stateLandOwnership" &&
   statuses.all fun force => statuses.all fun land => statuses.all fun city =>
-    let facts := fun key => if key == m.land then land else if key == m.city then city else .undetermined
+    let facts := fun key => if key == urbanLand.land then land else if key == urbanLand.city then city else .undetermined
     let status := FactStatus.all [force, land, city]
     m.applies force (land.and city) == status &&
     query force facts == (status, if status == .established then some stateNature.subject else none)

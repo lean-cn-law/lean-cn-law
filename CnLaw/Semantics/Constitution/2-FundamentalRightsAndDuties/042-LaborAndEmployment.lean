@@ -114,11 +114,11 @@ formalized_article article42
                   { explanation := "这里是从事劳动的工作条件。" }
       , { formalization := fun node =>
           model measureDuty : NKind := .duty =>
-          model root_field unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor employmentMeasures.stateActor)
               blocked := fun _ => .negated
               effect := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2)) } =>
-          model root_field measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+          model measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
             (fun target evidence => if unconditionalMeasures.effect.2.contains target then
                 evidence target employmentMeasures.channelScope.subject
               else .undetermined) =>
@@ -468,7 +468,7 @@ private def firstRule := laborRights.model.expected.rightAndDuty
 #guard firstRule.activeStatus (.established, .established) == .established
 #guard firstRule.activeStatus (.established, .undetermined) == .undetermined
 
-private def base := employmentMeasures.model.expected.unconditionalMeasures
+private def base := employmentMeasures.unconditionalMeasures
 private def qualified := employmentMeasures.model.expected.qualifiedImprovement
 private def state (id : ObjectId) : FactStatus :=
   if id == GeneralPrinciple.stateNature.subject then .established else .negated
@@ -487,7 +487,7 @@ private def state (id : ObjectId) : FactStatus :=
 #guard qualified.activeStatus (.established, state, fun id =>
   if id == employmentMeasures.productionBasis then .established else .negated) == .established
 
-private def methodStatus := employmentMeasures.model.expected.measureMethodStatus
+private def methodStatus := employmentMeasures.measureMethodStatus
 private def evidenceStates : List FactStatus := [.established, .negated, .undetermined]
 #guard base.effect.2.all (fun target => evidenceStates.all (fun status =>
   methodStatus target (fun object channel =>

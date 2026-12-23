@@ -72,7 +72,7 @@ formalized_article article25
                   { explanation := "关系的一端是人口增长，另一端是经济社会发展计划；须核二者是否相符。" }
             , { description := "适应关系需要已知的增长、发展计划以及二者相符的独立证据，不从推行政策推出已成事实。",
                 formalization := fun node =>
-                  model root_field alignment :
+                  model alignment :
                     (FactStatus × FactStatus × FactStatus → FactStatus) :=
                     (fun (growth, plan, compatible) => growth.and (plan.and compatible)) => node }
       , { description := "「使」引出推行政策所要达到的目的，不陈述已经达到的事实。"
@@ -137,14 +137,13 @@ private def sentences := article25.reviewProjection.sentences
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-private def model := populationPolicy.model.expected
 #guard populationPolicy.modality == .purpose
 #guard populationPolicy.populationGrowth != populationPolicy.developmentPlan
 #guard populationPolicy.policy != populationPolicy.developmentPlan
-#guard model.alignment (.established, .established, .established) == .established
-#guard model.alignment (.established, .established, .undetermined) == .undetermined
-#guard model.alignment (.established, .undetermined, .established) == .undetermined
-#guard model.alignment (.established, .established, .negated) == .negated
+#guard populationPolicy.alignment (.established, .established, .established) == .established
+#guard populationPolicy.alignment (.established, .established, .undetermined) == .undetermined
+#guard populationPolicy.alignment (.established, .undetermined, .established) == .undetermined
+#guard populationPolicy.alignment (.established, .established, .negated) == .negated
 
 private def assess (implementation fit : FactStatus) :=
   assessPopulationPolicy populationPolicy.syntax populationPolicy.state

@@ -72,7 +72,7 @@ formalized_article article19
                   { explanation := "全民科学文化水平是提高的对象，不是已完成的指标或一个学历条件。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field duties :
+            model duties :
               (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == developEducation.state then
                 developEducation.educationScope.map fun (action, object, _) =>
@@ -164,7 +164,7 @@ formalized_article article19
                 { explanation := "学前教育是另外明列的发展职责，并非初等义务教育。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field priorities : (List (ObjectId × ObjectId)) :=
+            model priorities : (List (ObjectId × ObjectId)) :=
               (educationalStages.also
                 ([(educationalStages.runSchools, educationalStages.schools),
                   (educationalStages.universalize, educationalStages.compulsoryPrimary)] ++
@@ -295,7 +295,7 @@ formalized_article article19
                 { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field programs :
+            model programs :
               (FactStatus → (ObjectId → FactStatus) →
                 List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) :=
               (fun scope classify =>
@@ -458,7 +458,7 @@ formalized_article article19
               { explanation := "推广的对象；本款并未规定禁止使用其他语言或方言。" }
       , { formalization := fun node =>
             model promotion : NKind := .duty =>
-            model root_field policy :
+            model policy :
               (ObjectId → Option (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == promotePutonghua.state then
                 some (promotePutonghua.promotion, promotePutonghua.promote, promotePutonghua.putonghua)
@@ -488,9 +488,8 @@ private def sentences := article19.reviewProjection.sentences
 #guard developEducation.modality == .duty
 #guard educationalStages.modality == .duty
 
-private def stages := educationalStages.model.expected
-#guard (stages.priorities.map (·.2)).eraseDups.length == 6
-#guard (stages.priorities.filterMap (fun (action, goal) =>
+#guard (educationalStages.priorities.map (·.2)).eraseDups.length == 6
+#guard (educationalStages.priorities.filterMap (fun (action, goal) =>
   if action == educationalStages.universalize then some goal else none))
   == [educationalStages.compulsoryPrimary]
 
@@ -507,7 +506,7 @@ private def support := encourageSocialEducation.support
 #guard promotePutonghua.promotion == .duty
 
 private def educationFor (eligible : ObjectId) (status : FactStatus) :=
-  widerEducation.model.expected.programs .established
+  widerEducation.programs .established
     (fun id => if id == eligible then status else .negated)
 
 #guard [widerEducation.workers, widerEducation.farmers,
@@ -529,7 +528,7 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) :=
   == .established
 #guard promotePutonghua.termEntries.any (fun e => e.declaresTerm && e.spelling == "普通话")
 
-#guard developEducation.model.expected.duties developEducation.state ==
+#guard developEducation.duties developEducation.state ==
   [(.duty, developEducation.expansion, developEducation.education),
    (.duty, developEducation.advanceLiteracy, developEducation.literacy)]
 #guard promotePutonghua.model.expected.policy promotePutonghua.state ==

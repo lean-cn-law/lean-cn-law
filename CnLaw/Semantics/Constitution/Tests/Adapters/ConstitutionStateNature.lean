@@ -35,8 +35,8 @@ private def natureRoles : Bool :=
 
 private def systemRoles : Bool :=
   let m := system.expected
-  m.owner == nature.expected.subject && m.owner == ⟨"cn-prc"⟩ &&
-    m.role.key == "cn.constitution.fundamental" &&
+  fundamentalSystem.owner == nature.expected.subject && fundamentalSystem.owner == ⟨"cn-prc"⟩ &&
+    fundamentalSystem.role.key == "cn.constitution.fundamental" &&
     m.classification.1.key == "cn.constitution.socialistSystem" &&
     m.classification.2 == nature.expected.ideology &&
     m.classification.2.key == "cn.constitution.socialism"
@@ -72,8 +72,8 @@ private theorem subjectTruth (a b : Option Bool) :
 
 private def prohibition (s : SentenceProjection) (kind : NKind) : Option Norm := do
   let m := ban.expected
-  guard (m.subjectQuantifier == .universal && m.modality == kind &&
-    m.action.id.key == "cn.constitution.art1.damage" && systemRoles &&
+  guard (prohibitUndermine.subjectQuantifier == .universal && m.modality == kind &&
+    prohibitUndermine.action.id.key == "cn.constitution.art1.damage" && systemRoles &&
     prohibitUndermine.organizationCategory == ⟨"category.organization"⟩ &&
     prohibitUndermine.personCategory == ⟨"category.person"⟩ &&
     prohibitUndermine.systemHead.key == "cn.constitution.art1.systemCategory" &&

@@ -23,24 +23,24 @@ formalized_article article10
     | NOUN  -- AI 层级原文：名词短语｜城市的土地
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城市的
         | NOUN "城市" =>
-            model root_field city : ObjectId := ⟨"cn.constitution.art10.urbanArea"⟩ =>
+            model city : ObjectId := ⟨"cn.constitution.art10.urbanArea"⟩ =>
               { explanation := "限制本款所指土地的地域类别，实际区位另核。" }
         | PART "的" =>
             model inCity := FactStatus.and =>
               { explanation := "城市区位和土地类别须同时成立。" }
       | NOUN "土地" export_term landTerm =>
-          model root_field land : ObjectId := ⟨"cn.constitution.art10.land"⟩ =>
+          model land : ObjectId := ⟨"cn.constitution.art10.land"⟩ =>
             { explanation := "土地为所有权的客体；不是所有权本身，也不是使用权。" }
     | VERB  -- AI 层级原文：动词短语｜属于国家所有
       | VERB "属于" =>
-          model root_field holdingRelation : ObjectId := ⟨"cn.constitution.art10.urbanLandHolding"⟩ =>
+          model holdingRelation : ObjectId := ⟨"cn.constitution.art10.urbanLandHolding"⟩ =>
             { explanation := "表达城市土地的一般归属，不把土地使用权当作所有权。" }
       | NOUN  -- AI 层级原文：名词短语｜国家所有
         | NOUN "国家" =>
-            model root_field state := stateNature.subject =>
+            model state := stateNature.subject =>
               { explanation := "该类土地的所有者；城市类别的个案事实另核。" }
         | NOUN "所有" =>
-            model root_field holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
+            model holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
               { explanation := "中心词是所有权，而非管理或利用。" }
       , { formalization := fun node =>
             model root_field applies := FactStatus.and =>
@@ -574,6 +574,30 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Cons
 open CnLaw.Semantics.Constitution.Land
 
 private def rows := article10.reviewProjection.sentences
+#guard
+  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"].all fun edition =>
+    let citing := { urbanLand.model.reading.source with provision.edition := edition }
+    ((urbanLand.cityRef.resolve? citing).any fun use =>
+      use.value == urbanLand.city && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == "1") &&
+    ((urbanLand.landRef.resolve? citing).any fun use =>
+      use.value == urbanLand.land && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == "1") &&
+    ((urbanLand.holdingRelationRef.resolve? citing).any fun use =>
+      use.value == urbanLand.holdingRelation && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == "1") &&
+    ((urbanLand.stateRef.resolve? citing).any fun use =>
+      use.value == urbanLand.state && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == "1")
+#guard (urbanLand.cityRef.resolve?
+    { urbanLand.model.reading.source with provision.edition := "unknown" }).isNone
+#guard (urbanLand.landRef.resolve?
+    { urbanLand.model.reading.source with provision.edition := "unknown" }).isNone
+#guard (urbanLand.holdingRelationRef.resolve?
+    { urbanLand.model.reading.source with provision.edition := "unknown" }).isNone
+#guard (urbanLand.stateRef.resolve?
+    { urbanLand.model.reading.source with provision.edition := "unknown" }).isNone
+
 #guard rows.length == 35
 #guard (rows.filter (·.source.provision.paragraph == "4")).length == 11
 #guard (rows.filter (·.legacyDeclarationKey == `transferLandUse)).length == 5

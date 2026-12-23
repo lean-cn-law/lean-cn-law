@@ -23,10 +23,10 @@ private def id4 (key : String) : ObjectId := ⟨"cn.constitution.art4." ++ key�
 private def equalityEffect : Option NKind := do
   let m := equality.expected
   let group := id4 "testGroup"
-  guard (m.state == stateNature.subject && m.community == id4 "ethnicCommunities" &&
-    m.quantifier == .universal && m.relation == id4 "equalStanding")
+  guard (ethnicEquality.state == stateNature.subject && ethnicEquality.community == id4 "ethnicCommunities" &&
+    ethnicEquality.quantifier == .universal && m.relation == id4 "equalStanding")
   let standing ← ethnicEquality.equalStandingFor (fun h category =>
-    if h == group && category == m.community then .established else .undetermined) group
+    if h == group && category == ethnicEquality.community then .established else .undetermined) group
   guard (standing.subject == group && standing.property == m.relation)
   guard ([Organization.FactStatus.negated, .undetermined].all fun status =>
     (ethnicEquality.equalStandingFor (fun _ _ => status) group).isNone)
@@ -47,15 +47,15 @@ private def assistanceEffect : Option NKind := do
   let m := assistance.expected
   let link := minorityDevelopment.assistance
   let groups := id4 "ethnicMinorities"
-  guard (m.state == stateNature.subject && m.beneficiaries == id4 "ethnicMinorityAreas" &&
+  guard (minorityDevelopment.state == stateNature.subject && minorityDevelopment.beneficiaries == id4 "ethnicMinorityAreas" &&
     m.assistanceScope == (.universal, groups, .universal, groups) &&
-    link.participants true == m.state && link.participants false == m.beneficiaries &&
+    link.participants true == minorityDevelopment.state && link.participants false == minorityDevelopment.beneficiaries &&
     link.property == m.basis && m.basis == (id4 "assistDevelopment", groups,
       [id4 "minorityFeatures", id4 "minorityNeeds"]))
   let purposes := minorityDevelopment.developmentPurpose.map fun r =>
     (r.participants true, r.participants false, r.property)
   guard (purposes == [id4 "economicDevelopment", id4 "culturalDevelopment"].map fun domain =>
-    (.inl m.beneficiaries, .inr domain, (id4 "accelerateDevelopment", id4 "minorityAreaDevelopment")))
+    (.inl minorityDevelopment.beneficiaries, .inr domain, (id4 "accelerateDevelopment", id4 "minorityAreaDevelopment")))
   return minorityDevelopment.responsibility
 
 private def areaEffect : Option NKind := do
@@ -65,8 +65,8 @@ private def areaEffect : Option NKind := do
       [⟨"cn.category.administrative-division.autonomous-region"⟩,
        ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
        ⟨"cn.category.administrative-division.autonomous-county"⟩] &&
-    m.quantifier == .universal && m.state == stateNature.subject &&
-    link.participants true == .inl m.classifiedAreas && link.participants false == .inr m.state &&
+    autonomousAreasInState.quantifier == .universal && autonomousAreasInState.state == stateNature.subject &&
+    link.participants true == .inl m.classifiedAreas && link.participants false == .inr autonomousAreasInState.state &&
     link.property == (id4 "inseparablePartOfState", id4 "territorialSeparation", false) &&
     autonomousAreasInState.separability == id4 "possibilityOfSeparation")
   return autonomousAreasInState.classification

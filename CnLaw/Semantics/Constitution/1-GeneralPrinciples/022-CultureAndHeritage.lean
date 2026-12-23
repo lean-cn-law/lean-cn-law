@@ -163,7 +163,7 @@ formalized_article article22
                 (fun (all : Bool) (_ : Unit) =>
                   developCulture.assessGoals all (fun _ _ => .undetermined))) :=
               { key := `onlyLiterature, model := false, evidence := .different () (by decide) } =>
-            model root_field duties : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
+            model duties : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun actor => if actor == developCulture.state then
                 (developCulture.services.map fun target => (developCulture.modality, developCulture.developServices, target)) ++
                   [(developCulture.modality, developCulture.conductCulture, developCulture.publicCulture)]
@@ -285,7 +285,6 @@ private def sentences := article22.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
-private def culture := developCulture.model.expected
 #guard developCulture.modality == .duty
 #guard developCulture.serviceGoals .established .established == .established
 #guard developCulture.serviceGoals .established .undetermined == .undetermined
@@ -358,7 +357,7 @@ private def misattach (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewT
   | .error .invalidCandidateTree => true
   | _ => false
 
-#guard (culture.duties developCulture.state).filterMap (fun (kind, action, target) =>
+#guard (developCulture.duties developCulture.state).filterMap (fun (kind, action, target) =>
   if kind == .duty && action == developCulture.conductCulture then some target else none)
   == [developCulture.publicCulture]
 #guard (protectHeritage.termEntries.any fun e => e.declaresTerm && e.spelling == "历史文化遗产")

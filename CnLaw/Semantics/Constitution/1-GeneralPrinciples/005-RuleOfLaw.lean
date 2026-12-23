@@ -18,7 +18,7 @@ formalized_article article5
   where
   | S ruleOfLawState source 5 "1" retained_from .amended1999
     -- AI 层级原文：句子｜中华人民共和国实行依法治国，建设社会主义法治国家。
-    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
         { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
     | VERB  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
       | VERB  -- AI 层级原文：动词短语｜实行依法治国
@@ -55,7 +55,7 @@ formalized_article article5
               { explanation := "建设的对象是后接的国家形态；不把目标当作某一时点已经达成。" }
         | NOUN export_term socialistRuleOfLawStateTerm  -- AI 层级原文：名词短语｜社会主义法治国家
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm as root_field socialist =>
+              use_term stateNature.socialismTerm as socialist =>
                 { explanation := "复用第一条的社会主义术语；不额外推定法治目标已实现。" }
           | NOUN  -- AI 层级原文：名词短语｜法治国家
             | NOUN "法治" =>
@@ -165,7 +165,7 @@ formalized_article article5
           model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "分别覆盖原句列出的每一类规范，不要求三类同时成立。" }
       | AUX "不得" =>
-          model root_field modality : NKind := .prohibition =>
+          model modality : NKind := .prohibition =>
             { explanation := "三类规范都不得抵触宪法；本句不直接裁判撤销或无效的程序和后果。" }
       | VERB  -- AI 层级原文：动词短语｜同宪法相抵触
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同宪法
@@ -387,7 +387,7 @@ formalized_article article5
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜必须予以追究
       | AUX "必须" =>
-          model root_field modality : NKind := .duty =>
+          model modality : NKind := .duty =>
             { explanation := "规定追究要求，不推定个案责任已经成立。" }
       | VERB  -- AI 层级原文：动词短语｜予以追究
         | VERB "予以" =>
@@ -459,7 +459,7 @@ formalized_article article5
           model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "把禁令分别加在两类主体上，不要求主体既是人又是组织。" }
       | AUX "不得" =>
-          model root_field modality : NKind := .prohibition =>
+          model modality : NKind := .prohibition =>
             { explanation := "禁止持有超越宪法与法律的特权；不直接生成处罚或程序。" }
       | VERB "有" =>
           model possession : ObjectId := ⟨"cn.constitution.art5.holdsPrivilege"⟩ =>

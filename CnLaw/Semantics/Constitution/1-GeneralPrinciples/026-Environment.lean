@@ -91,7 +91,7 @@ formalized_article article26
                   effect := .duty } => node }
       , { description := "两组职责的动作和对象分别组合；不推断某项法定许可、处罚或治理结果。"
           formalization := fun node =>
-            model root_field inquiries :
+            model inquiries :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
@@ -171,7 +171,7 @@ formalized_article article26
                   effect := .duty } => node }
       , { description := "保护林木不以前两项植树造林的证据为前提。"
           formalization := fun node =>
-            model root_field duties :
+            model duties :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
@@ -211,7 +211,6 @@ private def environment := protectEnvironment.model.expected
 #guard protectEnvironment.abatement.activeStatus (.established, .established, .negated, .negated, .undetermined)
   == .undetermined
 
-private def forestry := forests.model.expected
 #guard forests.planting.effect == .duty
 #guard forests.planting.activeStatus (.established, .negated, .established, .established) == .established
 #guard forests.planting.activeStatus (.established, .established, .negated, .negated) == .negated
@@ -219,7 +218,7 @@ private def forestry := forests.model.expected
 #guard forests.conservation.activeStatus (.established, .established) == .established
 
 private def eligibleRows (action target : ObjectId) (status : FactStatus) :=
-  let rows := environment.inquiries .established protectEnvironment.state
+  let rows := protectEnvironment.inquiries .established protectEnvironment.state
     (fun id => if id == target then .established else .negated)
     (fun function object => if function == action && object == target then status else .negated)
   rows.filter (fun row => row.2.2.2 != .negated)
@@ -232,7 +231,7 @@ private def eligibleRows (action target : ObjectId) (status : FactStatus) :=
     eligibleRows action target .undetermined == [(.duty, action, target, .undetermined)]
 #guard (eligibleRows protectEnvironment.remedy protectEnvironment.livingEnvironment .established).isEmpty
 
-#guard (forestry.duties .established forests.state (fun _ => .established) (fun action _ =>
+#guard (forests.duties .established forests.state (fun _ => .established) (fun action _ =>
   if action == forests.protectTrees then .established else .negated)) ==
   [(.duty, forests.organizePlanting, forests.plantingTrees, .negated),
    (.duty, forests.encouragePlanting, forests.plantingTrees, .negated),

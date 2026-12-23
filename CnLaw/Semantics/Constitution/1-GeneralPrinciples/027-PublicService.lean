@@ -278,7 +278,7 @@ formalized_article article27
                 ([serveAndAnswer.relyOnPeople, serveAndAnswer.maintainContact] ++ serveAndAnswer.feedback ++
                   [serveAndAnswer.acceptOversight, serveAndAnswer.servePeople]).map fun action =>
                     (serveAndAnswer.obligatory, action, responsible)) =>
-            model root_field localQualifications : (List (ObjectId × ObjectId)) :=
+            model localQualifications : (List (ObjectId × ObjectId)) :=
               [(serveAndAnswer.maintainContact, serveAndAnswer.regularly),
                (serveAndAnswer.servePeople, serveAndAnswer.effort)] =>
             model serviceEvidence :
@@ -459,7 +459,7 @@ private def oathEvidence (inForce office law publicProof : FactStatus) :=
 #guard constitutionalOath.termEntries.any (fun t => t.declaresTerm && t.spelling == "宪法宣誓" &&
   t.source.provision.edition == "2018-03-11")
 
-#guard serveAndAnswer.model.expected.localQualifications ==
+#guard serveAndAnswer.localQualifications ==
   [(serveAndAnswer.maintainContact, serveAndAnswer.regularly),
    (serveAndAnswer.servePeople, serveAndAnswer.effort)]
 

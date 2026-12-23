@@ -393,7 +393,7 @@ formalized_article article1
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的根本制度
         | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm as root_field owner =>
+              use_term stateNature.prcTerm as owner =>
                 { explanation := "复用第一款定义的同一国家对象。"
                   scopeFacets := [⟨"主体", "只标识相对于谁判断根本制度。"⟩] }
           | PART "的"
@@ -404,7 +404,7 @@ formalized_article article1
                 scopeFacets := [⟨"归属", "「的」只确定参照对象，不在此处判定哪个制度具有根本地位。"⟩] }
         | NOUN export_term fundamentalSystemTerm  -- AI 层级原文：名词短语｜根本制度
           | ADJ "根本" =>
-              model root_field role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
+              model role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
                   { explanation := "「根本」限定制度相对于中华人民共和国的地位，按查询时点核对。"
                     value := .termAtType fundamentalSystem.roleAt
                     scopeFacets := [⟨"限定范围", "本节点不规定哪些制度属于社会主义；该判断由左侧短语给出。"⟩] }
@@ -523,7 +523,7 @@ formalized_article article1
       | S  -- AI 层级原文：从句｜任何组织或者个人破坏社会主义制度
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" =>
-              model root_field subjectQuantifier : ScopeQuantifier := .universal =>
+              model subjectQuantifier : ScopeQuantifier := .universal =>
                   { explanation := "禁令逐一适用于符合所选主体解释的组织或个人；「任何」不决定禁令所指的制度。"
                     value := (.term (subjectQuantifier.holds (α := ObjectId)))
                     scopeFacets := [⟨"量化", "逐一覆盖该解释下的具体组织或个人，而不是只比较两个主体类别。"⟩,
@@ -628,7 +628,7 @@ formalized_article article1
                   model subjectDisjunction := CnLaw.Interpretation.NodeObservation.orKnown => node }
         | VERB  -- AI 层级原文：动词短语｜破坏社会主义制度
           | VERB "破坏" export_term damageTerm =>
-              model root_field action : (TemporalConcept ObjectId) :=
+              model action : (TemporalConcept ObjectId) :=
                 ⟨⟨"cn.constitution.art1.damage"⟩, prohibitUndermine.reading.retained⟩ =>
                 { explanation := "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。"
                   scopeFacets := [⟨"动作范围", "只指禁令中的破坏动作，个案是否构成破坏另须核对。"⟩] }
@@ -915,7 +915,7 @@ example (t : Type) : (stateNature.foundationRef.project t).1 =
     (stateNature.leadershipRef.project t).2.2.id := rfl
 example (t : Type) : (stateNature.foundationRef.project t).1 = stateNature.regime.id := rfl
 example : prohibitUndermine.model.expected.modality = .prohibition := rfl
-example : prohibitUndermine.model.expected.subjectQuantifier = .universal := rfl
+example : prohibitUndermine.subjectQuantifier = .universal := rfl
 example : partyLeadership.leading.id ≠ stateNature.leading.id := by decide
 
 -- The article's restricted identity readings use different relations. These

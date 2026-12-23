@@ -5585,6 +5585,26 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
       if connected && complete && distinct then
         for p in data do selected := selected.insert p.name.getId
         for w in words do seen := seen.insert w.name.getId
+  -- In the absence of a result, a direct predicate may own a typed
+  -- evaluator. Other evaluators must consume this one, never compete
+  -- with it. Check the actual declarations after Lean has resolved names.
+  if results.isEmpty && selected.isEmpty && words.all (·.role.isNone) &&
+      (finalWords words).size > 1 then
+    let evaluators := phrases.filter fun p => directResults.contains p.name.getId && isQuery p
+    let bases := evaluators.filter fun p =>
+      let localRef := { p with bound := p.name }
+      evaluators.all fun q => p.name.getId == q.name.getId ||
+        readsSentenceNode p q.value.raw || readsSentenceNode localRef q.value.raw
+    if let #[base] := bases then
+      let ty := if base.type.raw.isOfKind ``Lean.Parser.Term.paren then base.type.raw[1] else base.type.raw
+      let operands := words.filter fun w => readsSentenceNode w base.value.raw
+      if ty.isOfKind ``Lean.Parser.Term.arrow && operands.size >= 2 &&
+          !deferred.any (fun d => readsSentenceNode d base.value.raw || readsSentenceNode d base.type.raw) then
+        let (covered, _) ← scheduleModelNode (words ++ phrases) base {} {} #[]
+        results := #[(base.name.getId, covered)]
+        checks := checks ++ (← verifyReads base.bound (evaluators.filter (·.name.getId != base.name.getId)))
+        for w in operands do
+          checks := checks.push (← verifyModelRead base.bound w.bound "predicate does not read its declared operand")
   if let #[(result, covered)] := results then
     selected := selected.insert result
     if let some op := operatorField then selected := selected.insert op

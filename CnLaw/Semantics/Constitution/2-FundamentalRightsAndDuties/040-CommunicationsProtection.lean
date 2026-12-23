@@ -57,7 +57,7 @@ formalized_article article40
         | PART "的", { explanation := "法律所给的保护。", value := .term protectCommunication.law }
       | VERB "保护" => model rightModality : NKind := .right => { explanation := "确认两项受保护的权利。" }
       , { formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
               { applies := fun (scope, citizen) => scope.and citizen
                 blocked := fun _ => .negated
@@ -275,7 +275,7 @@ private structure CommunicationKey (Time : Type) where
 
 private def sentences := article40.reviewProjection.sentences
 private def national := CnLawNational.N.Constitution.S001.i_94.rules
-private def rights := protectCommunication.model.expected.protection
+private def rights := protectCommunication.protection
 private def ban := noCommunicationInterference.model.expected.prohibition
 
 #guard sentences.length == 12

@@ -61,7 +61,7 @@ formalized_article article66
                 { explanation := "这一选举的目标是新一届全国人大常委会。" }
         | PART "为止"
       , { formalization := fun node =>
-          model root_field continuesAt :
+          model continuesAt :
               (ObjectId → ObjectId → ObjectId → ObjectId →
                 (ObjectId → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus) →
                 FactStatus) :=
@@ -93,7 +93,7 @@ formalized_article article66
       | NUM "两" => model limit : Nat := 2 => { explanation := "连续任职上限为两届。" }
       | NOUN "届", { explanation := "计量的是连续任职届数。", value := .term consecutiveTenure.limit }
       , { formalization := fun node =>
-          model root_field withinLimitAt :
+          model withinLimitAt :
               (ObjectId → ObjectId → (ObjectId → ObjectId → Option Nat) → Option FactStatus) :=
             (fun person office known =>
               if consecutiveTenure.chairOffices.contains office then

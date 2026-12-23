@@ -125,7 +125,7 @@ formalized_article article46
               model development : ObjectId := ⟨"cn.constitution.art46.development"⟩ =>
                 { explanation := "培养的目标，不等于已达到某项发展指标。" }
       , { formalization := fun node =>
-            model root_field cultivationRule :
+            model cultivationRule :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
                 (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor, evidence) =>
@@ -173,7 +173,7 @@ private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNa
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 
 private def education := educationOfCitizens.model.expected.educationRule
-private def cultivation := cultivateFullDevelopment.model.expected.cultivationRule
+private def cultivation := cultivateFullDevelopment.cultivationRule
 private def dimension := cultivateFullDevelopment.coversDimension
 -- The independent data groups the first sentence under a right; the exact
 -- original explicitly includes a duty as well.

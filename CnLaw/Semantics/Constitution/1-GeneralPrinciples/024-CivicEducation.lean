@@ -115,7 +115,7 @@ formalized_article article24
               (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (communityContext, enact, implement, codeOrConvention) =>
                 communityContext.and ((enact.or implement).and codeOrConvention)) =>
-            model root_field communityFor :
+            model communityFor :
               ((ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × ObjectId × FactStatus)) :=
               (fun context conduct => buildCivicCulture.actions.flatMap fun action =>
@@ -155,7 +155,7 @@ formalized_article article24
             model programs : (List (ObjectId × ObjectId)) :=
               (buildCivicCulture.programScope.flatMap fun (program, topics) =>
                 topics.map (fun topic => (topic, program))) =>
-            model root_field educationFor :
+            model educationFor :
               (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun scope evidence =>
                 buildCivicCulture.programs.map fun (topic, _) =>
@@ -437,12 +437,12 @@ private def civic := buildCivicCulture.model.expected
 #guard (civicAdvocacy.modelAt .amended2018).any (fun m =>
   m.expected.2.1 == some civicAdvocacy.coreValues && m.expected.2.2.1 == .purpose)
 
-#guard (civic.educationFor .established (fun word =>
+#guard (buildCivicCulture.educationFor .established (fun word =>
   if word == buildCivicCulture.discipline then .established else .undetermined)) ==
   [(buildCivicCulture.ideals, .undetermined), (buildCivicCulture.ethics, .undetermined),
    (buildCivicCulture.culture, .undetermined), (buildCivicCulture.discipline, .established),
    (buildCivicCulture.legalEducation, .undetermined)]
-#guard (civic.communityFor (fun id => if id == buildCivicCulture.urbanRuralCommunities then .established else .negated)
+#guard (buildCivicCulture.communityFor (fun id => if id == buildCivicCulture.urbanRuralCommunities then .established else .negated)
   (fun a o => if a == buildCivicCulture.enact && o == buildCivicCulture.conventions then .established
     else .undetermined)).filter (fun row => row.2.2 == .established) ==
   [(buildCivicCulture.enact, buildCivicCulture.conventions, .established)]

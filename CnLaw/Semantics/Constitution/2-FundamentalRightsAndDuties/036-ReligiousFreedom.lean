@@ -55,7 +55,7 @@ formalized_article article36
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
-            model root_field entitlement := religiousFreedom.beliefRule =>
+            model entitlement := religiousFreedom.beliefRule =>
             model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun subject inScope evidence =>
@@ -78,7 +78,7 @@ formalized_article article36
     -- AI 层级原文：句子｜任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。
     | NOUN  -- AI 层级原文：名词短语｜任何国家机关、社会团体和个人
       | DET "任何" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。" }
       | NOUN  -- AI 层级原文：名词短语｜国家机关
         | NOUN "国家" =>
@@ -293,7 +293,7 @@ formalized_article article36
     -- AI 层级原文：句子｜任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。
     | NOUN  -- AI 层级原文：名词短语｜任何人
       | DET "任何" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何人；不要求同一主体同时实施三类危害。" }
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art36.person"⟩ =>
@@ -501,15 +501,15 @@ private def paragraphQuotations :=
   ("4", "宗教团体和宗教事务不受外国势力的支配。")
 
 private def first := religiousFreedom.model.expected
-#guard first.entitlement.effect ==
+#guard religiousFreedom.entitlement.effect ==
   [⟨"cn.constitution.art36.freedomToBelieve"⟩, ⟨"cn.constitution.art36.freedomNotToBelieve"⟩]
-#guard first.entitlement.activeStatus (.established, .established) == .established
-#guard first.entitlement.activeStatus (.negated, .established) == .negated
-#guard first.entitlement.activeStatus (.established, .negated) == .negated
-#guard first.entitlement.activeStatus (.established, .undetermined) == .undetermined
+#guard religiousFreedom.entitlement.activeStatus (.established, .established) == .established
+#guard religiousFreedom.entitlement.activeStatus (.negated, .established) == .negated
+#guard religiousFreedom.entitlement.activeStatus (.established, .negated) == .negated
+#guard religiousFreedom.entitlement.activeStatus (.established, .undetermined) == .undetermined
 
 private def second := coercionAndDiscrimination.model.expected
-#guard second.quantified == .universal
+#guard coercionAndDiscrimination.quantified == .universal
 #guard coercionAndDiscrimination.coercionRule.effect == .prohibition
 #guard coercionAndDiscrimination.coercionRule.activeStatus
   (.established, .established, .established, .established, .established, .established, .established)
@@ -569,7 +569,7 @@ private def thirdProtection := protectNormalReligiousActivities.model.expected
 #guard protectNormalReligiousActivities.protection.activeStatus (.negated, .established, .established) == .negated
 
 private def thirdProhibition := prohibitReligiousAbuse.model.expected
-#guard thirdProhibition.quantified == .universal
+#guard prohibitReligiousAbuse.quantified == .universal
 #guard prohibitReligiousAbuse.abuseBan.effect == .prohibition
 #guard prohibitReligiousAbuse.abuseBan.activeStatus
   (.established, .established, .established, .established, .established, .established) == .established

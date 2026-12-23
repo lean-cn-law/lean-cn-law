@@ -24,16 +24,16 @@ private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
 private def validGovernance : Bool :=
   let m := governance.expected
-  m.state == stateNature.subject && m.socialist == stateNature.ideology &&
+  ruleOfLawState.state == stateNature.subject && ruleOfLawState.socialist == stateNature.ideology &&
   ruleOfLawState.governanceBasis.subject == key "governUnderLaw" &&
   ruleOfLawState.governanceBasis.property == key "governanceLegalBasis" &&
   ruleOfLawState.governedObject.subject == m.governing &&
-  ruleOfLawState.governedObject.property == m.state &&
+  ruleOfLawState.governedObject.property == ruleOfLawState.state &&
   ruleOfLawState.goalCharacter.subject == key "socialistRuleOfLawState" &&
-  ruleOfLawState.goalCharacter.property == (m.socialist, key "ruleOfLawStateKind") &&
+  ruleOfLawState.goalCharacter.property == (ruleOfLawState.socialist, key "ruleOfLawStateKind") &&
   ruleOfLawState.stateTasks.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl m.state, key "implementRuleOfLaw", .inr (key "governUnderLaw")),
-     (.inl m.state, key "buildRuleOfLawState", .inr (key "socialistRuleOfLawState"))]
+    [(.inl ruleOfLawState.state, key "implementRuleOfLaw", .inr (key "governUnderLaw")),
+     (.inl ruleOfLawState.state, key "buildRuleOfLawState", .inr (key "socialistRuleOfLawState"))]
 
 private def validUnity : Bool :=
   let m := unity.expected
@@ -46,7 +46,7 @@ private def validUnity : Bool :=
 private def validSupremacy : Bool :=
   let m := supremacy.expected
   let kinds := [key "nationalLaw", key "administrativeRegulation", key "localRegulation"]
-  constitutionalSupremacy.quantified == .universal && constitutionalSupremacy.each == .universal && m.rule.effect == m.modality &&
+  constitutionalSupremacy.quantified == .universal && constitutionalSupremacy.each == .universal && m.rule.effect == constitutionalSupremacy.modality &&
   [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation, constitutionalSupremacy.localRegulation] == kinds &&
   constitutionalSupremacy.regulationForQualifier (key "administrativeScope") == some constitutionalSupremacy.administrativeRegulation &&
   constitutionalSupremacy.regulationForQualifier (key "localScope") == some constitutionalSupremacy.localRegulation &&
@@ -72,15 +72,15 @@ private def validCompliance : Bool :=
 
 private def validPursuit : Bool :=
   let m := pursuit.expected
-  accountability.quantified == .universal && m.modality == m.rule.effect &&
+  accountability.quantified == .universal && accountability.modality == m.rule.effect &&
   [key "constitution", key "complianceLaws"].all fun law =>
     accountability.accountabilityOutcomeFor .established ⟨"act"⟩ (fun source relation =>
       if source == law && relation == key "violatesApplicableLaw" then some (⟨"act"⟩, .established)
-      else none) == (.established, some (m.modality, key "pursueAccountability"))
+      else none) == (.established, some (accountability.modality, key "pursueAccountability"))
 
 private def validPrivilege : Bool :=
   let m := privilege.expected
-  noPrivilege.subjects == .universal && noPrivilege.each == .universal && m.modality == m.rule.effect &&
+  noPrivilege.subjects == .universal && noPrivilege.each == .universal && noPrivilege.modality == m.rule.effect &&
   [key "organizations", key "persons"].all fun who =>
     noPrivilege.privilegeStatus .established (fun c => if c == who then .established else .negated)
       (fun act obj rel laws =>
@@ -116,10 +116,10 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
   let effects := [
     select ``ruleOfLawState.principle validGovernance ruleOfLawState.principle,
     select ``legalUnity.modality validUnity unity.expected.modality,
-    select ``constitutionalSupremacy.modality validSupremacy supremacy.expected.modality,
+    select ``constitutionalSupremacy.modality validSupremacy constitutionalSupremacy.modality,
     select ``complianceDuty.modality validCompliance compliance.expected.modality,
-    select ``accountability.modality validPursuit pursuit.expected.modality,
-    select ``noPrivilege.modality validPrivilege privilege.expected.modality
+    select ``accountability.modality validPursuit accountability.modality,
+    select ``noPrivilege.modality validPrivilege noPrivilege.modality
   ].filterMap id
   let results := comparePayloads snapshot articles effects project
   let expected := article5.reviewProjection.sentences.filter

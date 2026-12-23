@@ -132,6 +132,53 @@ formalized_article ambiguousResults retained_from .enacted2020 where
         model otherOwner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Independent." }
     | PUNCT "."
 
+-- A lexical detail can stay on the tree when a direct predicate has a
+-- single typed evaluator. An additional query must really consume it.
+formalized_article predicateResultExample retained_from .enacted2020 where
+  | S applied source 142 "1"
+    | VERB
+      | NOUN "X" => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Agent." }
+      | VERB "acts" => model operation : ObjectId := ⟨"fixture.op"⟩ => { explanation := "Act." }
+      | NOUN "X" => model other : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other." }
+      , { formalization := fun node =>
+          model matchesPair : (ObjectId → ObjectId → Bool) :=
+            (fun a b => a == applied.actor && b == applied.operation) =>
+          model reversed : (ObjectId → ObjectId → Bool) :=
+            (fun a b => matchesPair b a) => node }
+
+example : applied.model.expected = (⟨applied.matchesPair⟩ : applied.model.Shape) := rfl
+#guard applied.model.expected.matchesPair ⟨"fixture.actor"⟩ ⟨"fixture.op"⟩
+#guard !applied.model.expected.matchesPair applied.other applied.operation
+#guard applied.reversed applied.operation applied.actor
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article competingPredicates retained_from .enacted2020 where
+  | S ambiguousPair source 142 "1"
+    | VERB
+      | NOUN "X" => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Agent." }
+      | VERB "acts" => model operation : ObjectId := ⟨"fixture.op"⟩ => { explanation := "Act." }
+      | NOUN "X" => model other : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other." }
+      , { formalization := fun node =>
+          model matchesPair : (ObjectId → ObjectId → Bool) :=
+            (fun a b => a == ambiguousPair.actor && b == ambiguousPair.operation) =>
+          model reversed : (ObjectId → ObjectId → Bool) :=
+            (fun a b => b == ambiguousPair.actor && a == ambiguousPair.operation) => node }
+
+/-- error: inferred sentence result is not read by its query -/
+#guard_msgs in
+formalized_article shadowEvaluatorExample retained_from .enacted2020 where
+  | S shadowedCall source 142 "1"
+    | VERB
+      | NOUN "X" => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Agent." }
+      | VERB "acts" => model operation : ObjectId := ⟨"fixture.op"⟩ => { explanation := "Act." }
+      | NOUN "X" => model other : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other." }
+      , { formalization := fun node =>
+          model matchesPair : (ObjectId → ObjectId → Bool) :=
+            (fun a b => a == shadowedCall.actor && b == shadowedCall.operation) =>
+          model reversed : (ObjectId → ObjectId → Bool) :=
+            (fun a b => let matchesPair := fun (x y : ObjectId) => x == y; matchesPair b a) => node }
+
 -- Same-typed inputs are distinguished by their node names. Only the
 -- complete ordered result belongs to the sentence interface.
 formalized_article phraseExample retained_from .enacted2020 where

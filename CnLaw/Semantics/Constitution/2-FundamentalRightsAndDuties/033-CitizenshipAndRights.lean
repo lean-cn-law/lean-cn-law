@@ -137,13 +137,13 @@ formalized_article article33
             { explanation := "国家尊重和保障的对象，不附加公民身份条件。" }
       , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。",
           formalization := fun node =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, humanRight, respect, protect) =>
                   inScope.and (humanRight.and (respect.or protect))
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model root_field responsibility :
+            model responsibility :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who action inScope evidence =>
                 if who == respectHumanRights.responsibleState && respectHumanRights.actions.contains action
@@ -291,10 +291,10 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDut
 #guard equalBeforeLaw.equality.effect == .right
 #guard equalBeforeLaw.equality.activeStatus (.established, .established) == .established
 
-#guard respectHumanRights.model.expected.protection.effect == .duty
-#guard respectHumanRights.model.expected.protection.activeStatus (.established, .established, .established, .negated)
+#guard respectHumanRights.protection.effect == .duty
+#guard respectHumanRights.protection.activeStatus (.established, .established, .established, .negated)
   == .established
-#guard respectHumanRights.model.expected.protection.activeStatus (.established, .established, .negated, .established)
+#guard respectHumanRights.protection.activeStatus (.established, .established, .negated, .established)
   == .established
 #guard rightsAndDuties.right.activeStatus (.established, .established, .established)
   == .established
@@ -315,7 +315,7 @@ private def recognition := defineCitizenship.model.expected.recognizeFrom
 #guard recognition ⟨"not-PRC"⟩ defineCitizenship.citizenClass .established
   (fun _ => .established) == .negated
 
-private def responsibility := respectHumanRights.model.expected.responsibility
+private def responsibility := respectHumanRights.responsibility
 #guard responsibility respectHumanRights.responsibleState respectHumanRights.respect .established
   (fun key => if key == respectHumanRights.humanRight then .established else .negated) == .established
 #guard responsibility respectHumanRights.responsibleState respectHumanRights.protect .established

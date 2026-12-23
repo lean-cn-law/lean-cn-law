@@ -21,13 +21,12 @@ def ban := prohibitEncroachmentHistory.ruleAt ⟨.amended2018, by decide⟩
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art9." ++ s⟩
 
 private def ownershipValid : Bool :=
-  let m := ownership.expected
   let groups := ["forest", "mountain", "grassland", "wasteland", "tidalFlat"].map key
   let decideFor := fun (kind : ObjectId) =>
     resourceOwnership.ownershipForLegalBasis
-      (fun k => if k == m.resources || k == kind then .established else .negated)
+      (fun k => if k == resourceOwnership.resources || k == kind then .established else .negated)
   resourceOwnership.openExamples && resourceOwnership.quantified == .universal && resourceOwnership.state == stateNature.subject &&
-    m.resources == key "naturalResources" && resourceOwnership.naturalCharacter == key "naturalCharacter" &&
+    resourceOwnership.resources == key "naturalResources" && resourceOwnership.naturalCharacter == key "naturalCharacter" &&
     [resourceOwnership.mineralDeposit, resourceOwnership.waters] == [key "mineralDeposit", key "waters"] &&
     [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland, resourceOwnership.tidalFlat] == groups &&
     [resourceOwnership.exceptionForest, resourceOwnership.exceptionMountain, resourceOwnership.exceptionGrassland, resourceOwnership.exceptionWasteland,
@@ -53,13 +52,13 @@ private def ownershipValid : Bool :=
 
 private def dutiesValid : Bool :=
   let m := duties.expected
-  protectResources.state == stateNature.subject && m.resources == ownership.expected.resources &&
+  protectResources.state == stateNature.subject && protectResources.resources == resourceOwnership.resources &&
     m.guarantee == m.reasonableUse.effect && m.protection == m.preserve.effect &&
     m.guarantee == .duty && m.protection == .duty &&
-    protectResources.reasonableUseTarget.subject == m.resources &&
+    protectResources.reasonableUseTarget.subject == protectResources.resources &&
     protectResources.reasonableUseTarget.property == (key "useNaturalResources", key "reasonableUseQuality") &&
     protectResources.reasonableUseFor .established
-      (fun resource => if resource == m.resources then .established else .negated) == .established &&
+      (fun resource => if resource == protectResources.resources then .established else .negated) == .established &&
     protectResources.precious == key "preciousSpeciesQualifier" && [protectResources.animal, protectResources.plant] == [key "animal", key "plant"] &&
     [protectResources.animal, protectResources.plant].all fun kind =>
       let query := protectResources.preserveFor .established
@@ -69,8 +68,8 @@ private def dutiesValid : Bool :=
 
 private def banValid : Bool :=
   let m := ban.expected
-  m.modality == m.rule.effect && m.rule.effect == .prohibition &&
-    prohibitEncroachment.anyone == .universal && prohibitEncroachment.anyMeans == .universal && m.resources == ownership.expected.resources &&
+  prohibitEncroachment.modality == m.rule.effect && m.rule.effect == .prohibition &&
+    prohibitEncroachment.anyone == .universal && prohibitEncroachment.anyMeans == .universal && prohibitEncroachment.resources == resourceOwnership.resources &&
     [prohibitEncroachment.organization, prohibitEncroachment.person] == [key "organizations", key "persons"] &&
     prohibitEncroachment.prohibitedMeans.subject == key "anyMeansScope" &&
     [prohibitEncroachment.encroach, prohibitEncroachment.damage] == [key "encroachResources", key "damageResources"] &&
@@ -78,8 +77,8 @@ private def banValid : Bool :=
     [prohibitEncroachment.organization, prohibitEncroachment.person].all fun actor => [prohibitEncroachment.encroach, prohibitEncroachment.damage].all fun act =>
       let query := prohibitEncroachment.prohibitionFor .established
         (fun k => if k == actor then .established else .negated)
-        (fun k => if k == m.resources then .established else .negated)
-      query (fun a target => if (a,target) == (act,m.resources) then .established else .negated)
+        (fun k => if k == prohibitEncroachment.resources then .established else .negated)
+      query (fun a target => if (a,target) == (act,prohibitEncroachment.resources) then .established else .negated)
         == .established && query (fun _ _ => .undetermined) == .undetermined
 
 private def text (t : Tree) := String.join (Tree.tokens t)

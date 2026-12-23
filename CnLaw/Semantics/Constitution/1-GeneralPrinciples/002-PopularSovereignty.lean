@@ -237,7 +237,7 @@ formalized_article article2
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
           formalization := fun node =>
             model managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
-            model root_field managementConditions :
+            model managementConditions :
               (CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus →
                 CnLaw.Organization.FactStatus) :=
               publicManagement.managementGrouping.combinePair =>
@@ -534,11 +534,11 @@ open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Lo
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
 
 -- This conjunction checks only the two conditions, never the grant of an authority.
-#guard publicManagement.model.expected.managementConditions .established .established == .established
-#guard publicManagement.model.expected.managementConditions .undetermined .established == .undetermined
-#guard publicManagement.model.expected.managementConditions .established .undetermined == .undetermined
-#guard publicManagement.model.expected.managementConditions .negated .established == .negated
-#guard publicManagement.model.expected.managementConditions .established .negated == .negated
+#guard publicManagement.managementConditions .established .established == .established
+#guard publicManagement.managementConditions .undetermined .established == .undetermined
+#guard publicManagement.managementConditions .established .undetermined == .undetermined
+#guard publicManagement.managementConditions .negated .established == .negated
+#guard publicManagement.managementConditions .established .negated == .negated
 
 end CnLaw.ConstitutionArticle2Checks
 
@@ -563,7 +563,7 @@ example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → Fact
 -- even when a finite sample has equal values for two matters.
 private def localEvidence (matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus) : Prop :=
   publicManagement.managementInputsFor popularSovereignty.holder publicManagement.action matter facts =
-    some (managementRule.managementConditions (facts matter publicManagement.legalBasis)
+    some (publicManagement.managementConditions (facts matter publicManagement.legalBasis)
       (facts matter publicManagement.channels))
 
 example (facts : ObjectId → ObjectId → FactStatus) :
@@ -573,7 +573,7 @@ example (facts : ObjectId → ObjectId → FactStatus) :
 
 example (evidence : ObjectId → FactStatus) :
     publicManagement.managementContext (fun _ => evidence) (fun _ => evidence) =
-      managementRule.managementConditions (evidence publicManagement.legalBasis)
+      publicManagement.managementConditions (evidence publicManagement.legalBasis)
         (evidence publicManagement.channels) := rfl
 
 #guard [`legalBasis, `channels].all
@@ -583,7 +583,7 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
   [.established, .negated, .undetermined].all fun a =>
     [.established, .negated, .undetermined].all fun b => query a b == a.and b
 
-#guard readsBothManagementConditions managementRule.managementConditions
+#guard readsBothManagementConditions publicManagement.managementConditions
 #guard !readsBothManagementConditions (fun law _ => law)
 #guard !readsBothManagementConditions (fun _ means => means)
 
@@ -758,7 +758,7 @@ private def definitionControl (change : Norm → Norm → Norm) :=
   | .aligned [r] => r.kind == .right && r.cond == ["依照法律规定"] &&
       management.expected.legalBasis.key == "cn.constitution.art2.legalBasis" &&
       management.expected.channels.key == "cn.constitution.channelsAndForms" &&
-      management.expected.managementConditions .established .undetermined == .undetermined
+      publicManagement.managementConditions .established .undetermined == .undetermined
   | _ => false
 
 -- The second record describes the organs as actors of an exercise. The relative clause

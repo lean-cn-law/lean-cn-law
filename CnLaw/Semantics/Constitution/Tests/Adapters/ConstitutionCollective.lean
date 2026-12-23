@@ -37,15 +37,15 @@ private def urbanValid : Bool :=
   let form := key "urbanCooperativeEconomy"
   let aspects := [key "industryDomain", key "cooperativeForms", key "cooperationCharacter"]
   let query := urbanCooperatives.ownershipForIndustryScope false
-  m.urban == key "urbanArea" && m.form == form && m.category == category &&
-    m.quantified == .universal && m.openIndustries &&
-    [m.handicrafts, m.industry, m.construction, m.transport, m.commerce, m.services] ==
+  urbanCooperatives.urban == key "urbanArea" && urbanCooperatives.form == form && m.category == category &&
+    urbanCooperatives.quantified == .universal && urbanCooperatives.openIndustries &&
+    [urbanCooperatives.handicrafts, urbanCooperatives.industry, urbanCooperatives.construction, urbanCooperatives.transport, urbanCooperatives.commerce, urbanCooperatives.services] ==
       ["handicrafts", "industry", "construction", "transport", "commerce", "services"].map key &&
     urbanCooperatives.classifiedOwnershipCharacter.subject == category &&
     urbanCooperatives.classifiedOwnershipCharacter.property ==
       (stateNature.ideology, publicOwnershipFoundation.workersAsGroup,
        publicOwnershipFoundation.collectiveOwner, publicOwnershipFoundation.economicDomain) &&
-    query (fun area => if area == m.urban then .established else .negated)
+    query (fun area => if area == urbanCooperatives.urban then .established else .negated)
       (fun aspect target => if target == form && aspects.contains aspect then .established else .negated)
       == (.established, some category) &&
     [Organization.FactStatus.negated, .undetermined].all (fun status =>
@@ -69,7 +69,7 @@ private def rightsValid : Bool :=
     boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor &&
     boundedRuralRights.participantOrganizationCharacter.property ==
       (key "ruralScope", publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
-    m.modality == m.rule.effect && m.modality == .right &&
+    boundedRuralRights.modality == m.rule.effect && boundedRuralRights.modality == .right &&
     boundedRuralRights.statutoryScope == key "statutoryActivityScope" && basis.subject == boundedRuralRights.statutoryScope &&
     basis.property == (key "applicableScopeLaw", key "prescribedScope") &&
     [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.raise, boundedRuralRights.livestock] ==
@@ -90,28 +90,28 @@ private def rightsValid : Bool :=
 private def protectionValid : Bool :=
   let m := protection.expected
   let outputs := protectAndSupport.protectionFor .established
-  m.state == stateNature.subject && m.protect == key "protectCollectiveOrganizations" &&
-    m.organizations == key "urbanAndRuralCollectiveOrganizations" &&
+  protectAndSupport.state == stateNature.subject && m.protect == key "protectCollectiveOrganizations" &&
+    protectAndSupport.organizations == key "urbanAndRuralCollectiveOrganizations" &&
     protectAndSupport.protectedOrganizationCharacter.property ==
       (key "urbanAndRuralScope", publicOwnershipFoundation.collectiveOwnership,
        publicOwnershipFoundation.economicDomain) &&
-    m.lawful == key "lawfulRightsAndInterests" && m.rights == key "protectedRights" &&
-    m.interests == key "protectedInterests" &&
+    protectAndSupport.lawful == key "lawfulRightsAndInterests" && protectAndSupport.rights == key "protectedRights" &&
+    protectAndSupport.interests == key "protectedInterests" &&
     [Organization.FactStatus.negated, .undetermined].all (fun status =>
       outputs (fun _ => status) (fun _ _ => .established) ==
-        [m.rights, m.interests].map (fun item => (m.protect, item, status))) &&
-    [m.rights, m.interests].all (fun confirmed =>
-      outputs (fun h => if h == m.organizations then .established else .negated)
-        (fun scope item => if scope == m.lawful && item == confirmed then .established else .undetermined) ==
-      [m.rights, m.interests].map (fun item =>
+        [protectAndSupport.rights, protectAndSupport.interests].map (fun item => (m.protect, item, status))) &&
+    [protectAndSupport.rights, protectAndSupport.interests].all (fun confirmed =>
+      outputs (fun h => if h == protectAndSupport.organizations then .established else .negated)
+        (fun scope item => if scope == protectAndSupport.lawful && item == confirmed then .established else .undetermined) ==
+      [protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
         (m.protect, item, if item == confirmed then .established else .undetermined))) &&
-    m.development == key "collectiveEconomicDevelopment" &&
+    protectAndSupport.development == key "collectiveEconomicDevelopment" &&
     protectAndSupport.developmentCharacter.property ==
       (publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
     [m.encourage, m.guide, m.assist] ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
     protectAndSupport.developmentSupport.map (fun r => (r.participants true, r.participants false, r.property)) ==
-      [m.encourage, m.guide, m.assist].map (fun action => (.inl m.state, .inr m.development, action))
+      [m.encourage, m.guide, m.assist].map (fun action => (.inl protectAndSupport.state, .inr protectAndSupport.development, action))
 
 -- The modifiers must share one head. A same-text change of attachment
 -- cannot be detected by comparing the current tree with itself.
@@ -172,7 +172,7 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
     (payloads : List CompiledModality) :=
   CheckedSentence.compareModalities snapshot articles payloads projection rights.provision.edition project
     [([``ruralCooperatives.classification], .definition, ruralValid),
-     ([``boundedRuralRights.modality], rights.expected.modality, rightsValid),
+     ([``boundedRuralRights.modality], boundedRuralRights.modality, rightsValid),
      ([``urbanCooperatives.classification], .definition, urbanValid),
      ([``protectAndSupport.responsibility], .duty, protectionValid)]
 

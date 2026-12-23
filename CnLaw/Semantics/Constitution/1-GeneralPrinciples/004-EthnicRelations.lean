@@ -23,14 +23,14 @@ formalized_article article4
   | S ethnicEquality source 4 "1"  -- AI 层级原文：句子｜中华人民共和国各民族一律平等。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国各民族
       | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm as root_field state =>
+          use_term stateNature.prcTerm as state =>
             { explanation := "复用第一条同一国家的标识；此处限定平等原则涉及的各民族。" }
       | NOUN  -- AI 层级原文：名词短语｜各民族
         | DET "各" =>
-            model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+            model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "覆盖本句范围内的各民族，不按民族大小作例外。" }
         | NOUN "民族" export_term communityTerm =>
-            model root_field community : ObjectId := ⟨"cn.constitution.art4.ethnicCommunities"⟩ =>
+            model community : ObjectId := ⟨"cn.constitution.art4.ethnicCommunities"⟩ =>
               { explanation := "以民族为平等关系的对象，不在本句定义民族身份、成员或识别规则。" }
     | ADJ  -- AI 层级原文：形容词短语｜一律平等
       | ADV "一律" =>
@@ -275,7 +275,7 @@ formalized_article article4
 
   | S minorityDevelopment source 4 "2"
     -- AI 层级原文：句子｜国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
       | ADP "根据" =>
@@ -318,7 +318,7 @@ formalized_article article4
             use_term protectionAndRelations.minorityTerm as beneficiaryGroups =>
               { explanation := "少数民族限定受帮助地区；群体本身不等于地域。" }
         | NOUN "地区" =>
-            model root_field beneficiaries : ObjectId := ⟨"cn.constitution.art4.ethnicMinorityAreas"⟩ =>
+            model beneficiaries : ObjectId := ⟨"cn.constitution.art4.ethnicMinorityAreas"⟩ =>
               { explanation := "帮助面向少数民族地区，不等同于第三款或第三十条列明的民族自治地方。" }
       | VERB  -- AI 层级原文：动词短语｜加速经济和文化的发展
         | VERB "加速" =>
@@ -503,14 +503,14 @@ formalized_article article4
               model root_field classifiedAreas := autonomousAreasInState.lawfulAreas => node }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
       | ADV "都" =>
-          model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "对每一个法定民族自治地方，而不是只对三种类别各取一个地方。" }
       | AUX "是" =>
           model classification : NKind := .definition =>
             { explanation := "说明整体与部分的关系，不是对分离行为的授权。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国不可分离的部分
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm as root_field state =>
+            use_term stateNature.prcTerm as state =>
               { explanation := "整体是中华人民共和国，不是具体自治机关或上一级行政区。" }
         | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不可分离的
           | ADJ  -- AI 层级原文：形容词短语｜不可分离
@@ -722,6 +722,15 @@ private def retained : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 
 -- Independent role and order oracle for the public readers across all six printings.
+#guard
+  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"].all fun edition =>
+    let citing := { ethnicEquality.model.reading.source with provision.edition := edition }
+    ((ethnicEquality.communityRef.resolve? citing).any fun use =>
+      use.value == ethnicEquality.community && use.target.provision.edition == edition &&
+        use.target.provision.paragraph == "1")
+#guard (ethnicEquality.communityRef.resolve?
+    { ethnicEquality.model.reading.source with provision.edition := "unknown" }).isNone
+
 #guard retained.all fun edition =>
   ((protectionAndRelations.retainedSyntax edition).join).any fun tree =>
     let expected : List (PhraseKind × List Lean.Name) :=
@@ -857,7 +866,7 @@ private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part 
   | .ok .prohibition => true
   | _ => false
 
-#guard minorityDevelopment.model.expected.state == ethnicEquality.state
+#guard minorityDevelopment.state == ethnicEquality.state
 #guard minorityDevelopment.groups == protectionAndRelations.minority
 #guard minorityDevelopment.model.expected.assistanceScope ==
   (.universal, protectionAndRelations.minority, .universal, protectionAndRelations.minority)
@@ -971,9 +980,9 @@ private theorem equalStandingRequiresMembership
 #guard (ethnicEquality.equalStandingFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
 #guard (autonomousAreasInState.partOfState).any (fun relation =>
   relation.participants true == .inl constituentState.classifiedAreas &&
-  relation.participants false == .inr constituentState.state &&
+  relation.participants false == .inr autonomousAreasInState.state &&
   relation.property == (autonomousAreasInState.relation, autonomousAreasInState.separation, false))
-#guard constituentState.state == ethnicEquality.state
+#guard autonomousAreasInState.state == ethnicEquality.state
 #guard constituentState.classifiedAreas ==
   [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
 #guard !(constituentState.classifiedAreas.contains divisionOutline.kindEthnicTownship)

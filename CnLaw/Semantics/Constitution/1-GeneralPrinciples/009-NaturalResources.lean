@@ -64,7 +64,7 @@ formalized_article article9
                 { explanation := "中心词统摄原文开放列举，不直接认定资产权属。" }
           , { description := "归属、利用和禁令所指的类别；不由此确认某项资产的权属。"
               formalization := fun node =>
-                model root_field resources := resourceOwnership.resourceHead =>
+                model resources := resourceOwnership.resourceHead =>
                 model resourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨resources, resourceOwnership.naturalCharacter⟩ => node }
       | PUNCT "，"
@@ -220,7 +220,7 @@ formalized_article article9
                   model protectedResourceHead := resourceOwnership.resources =>
                     { explanation := "复用本条的自然资源类别。" }
               , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm =>
-                    model root_field resources := protectResources.protectedResourceHead =>
+                    model resources := protectResources.protectedResourceHead =>
                     model protectedResourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨resources, protectResources.protectedNatural⟩ => node }
             | PART "的" =>
@@ -292,7 +292,7 @@ formalized_article article9
   | S prohibitEncroachment source 9 "2"  -- AI 层级原文：句子｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源。
     | VERB  -- AI 层级原文：动词短语｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源
       | VERB "禁止" =>
-          model root_field modality : NKind := .prohibition =>
+          model modality : NKind := .prohibition =>
             { explanation := "禁止所列的两类行为；不由禁令自动推出处罚或授权。" }
       | S  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏自然资源
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
@@ -346,7 +346,7 @@ formalized_article article9
                 model prohibitedResourceHead := resourceOwnership.resources =>
                   { explanation := "复用本条的自然资源类别。" }
             , { formalization := fun node => use_term resourceOwnership.naturalResourcesTerm =>
-                model root_field resources := prohibitEncroachment.prohibitedResourceHead =>
+                model resources := prohibitEncroachment.prohibitedResourceHead =>
                     model prohibitedResourceCharacter : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
@@ -431,8 +431,8 @@ private def rule := prohibitEncroachment.model.expected.rule
 #guard rule.activeStatus (.established, .established, .negated, .negated, .negated, .established)
   == .negated
 
-#guard protectResources.model.expected.resources == resourceOwnership.model.expected.resources
-#guard prohibitEncroachment.model.expected.resources == resourceOwnership.model.expected.resources
+#guard protectResources.resources == resourceOwnership.resources
+#guard prohibitEncroachment.resources == resourceOwnership.resources
 
 #guard resourceOwnership.defaultOwner.subject == resourceOwnership.state
 #guard resourceOwnership.defaultOwner.property ==
