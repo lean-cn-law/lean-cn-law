@@ -116,7 +116,7 @@ formalized_article article1
                             scopeFacets := [⟨"修饰范围", "直接限定「人民民主专政」；整个制度短语再修饰「社会主义」。"⟩] }
                     , { description := "由「工人」限定「阶级」，「领导」及其后的「的」把领导关系接到人民民主专政。"
                         syntaxRef := some `leadershipPhrase }
-                  | PUNCT "、" []
+                  | PUNCT "、"
                       , { explanation := "标记同一并列组；此处已识别的成员是领导性质和基础性质。"
                           scopeFacets := [⟨"并列范围", "顿号标记分隔，不表示两项互为条件。"⟩] }
                   | VERB .adjunction .conj  -- AI 层级原文：动词短语·修饰｜以工农联盟为基础的
@@ -372,10 +372,10 @@ formalized_article article1
                       ((fundamentalSystem.socialismFromFirst.interpret
                         fundamentalSystem.reading))
                       fundamentalSystem.owner.id
-                      fundamentalSystem.model.expected.role records true →
+                      fundamentalSystem.role records true →
                     Facts.uniqueVerifiedValueAt records q.classification.sourceValid
                       (q.object, fundamentalSystem.owner.id)
-                      fundamentalSystem.model.expected.role q.instant = some true
+                      fundamentalSystem.role q.instant = some true
                   proof := by
                     intro t q records confirmed
                     exact confirmed.2.2 },
@@ -393,7 +393,7 @@ formalized_article article1
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的根本制度
         | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm as owner =>
+              use_term stateNature.prcTerm as root_field owner =>
                 { explanation := "复用第一款定义的同一国家对象。"
                   scopeFacets := [⟨"主体", "只标识相对于谁判断根本制度。"⟩] }
           | PART "的"
@@ -404,7 +404,7 @@ formalized_article article1
                 scopeFacets := [⟨"归属", "「的」只确定参照对象，不在此处判定哪个制度具有根本地位。"⟩] }
         | NOUN export_term fundamentalSystemTerm  -- AI 层级原文：名词短语｜根本制度
           | ADJ "根本" =>
-              model role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
+              model root_field role : ObjectId := ⟨"cn.constitution.fundamental"⟩ =>
                   { explanation := "「根本」限定制度相对于中华人民共和国的地位，按查询时点核对。"
                     value := .termAtType fundamentalSystem.roleAt
                     scopeFacets := [⟨"限定范围", "本节点不规定哪些制度属于社会主义；该判断由左侧短语给出。"⟩] }
@@ -622,13 +622,13 @@ formalized_article article1
                          article1.sourceInForceAt facts.clock facts.instant source = true)
                        (fun facts =>
                          article1.retainedWindow.inForceAt facts.clock facts.instant ∧
-                         facts.event = (fundamentalSystem.model.expected.owner.id,
-                           prohibitUndermine.model.expected.action.id,
+                         facts.event = (fundamentalSystem.owner.id,
+                           prohibitUndermine.action.id,
                            fundamentalSystem.model.expected.classification))) =>
                   model subjectDisjunction := CnLaw.Interpretation.NodeObservation.orKnown => node }
         | VERB  -- AI 层级原文：动词短语｜破坏社会主义制度
           | VERB "破坏" export_term damageTerm =>
-              model action : (TemporalConcept ObjectId) :=
+              model root_field action : (TemporalConcept ObjectId) :=
                 ⟨⟨"cn.constitution.art1.damage"⟩, prohibitUndermine.reading.retained⟩ =>
                 { explanation := "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。"
                   scopeFacets := [⟨"动作范围", "只指禁令中的破坏动作，个案是否构成破坏另须核对。"⟩] }

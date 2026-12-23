@@ -3519,12 +3519,17 @@ conjunct, inherits a grammatical scope. Do not inspect its spelling or
 infer the legal interpretation of coordination. -/
 private def directSeparator (parent : Option IndentedParentRelation)
     (children : Array (TSyntax `articleIndentedLine)) (index : Nat) : Bool := Id.run do
-  let some (.grammatical _) := parent | return false
   if index == 0 || children[index]?.map (·.raw[1].getId) != some `PUNCT then return false
   let some left := children[index - 1]? | return false
   let some right := children[index + 1]? | return false
-  return ![`PUNCT, `CCONJ].contains left.raw[1].getId && directConjunct right &&
-    hasStablePrinting left && hasStablePrinting right
+  unless directConjunct right && hasStablePrinting left && hasStablePrinting right do return false
+  match parent with
+  | some (.grammatical _) => return ![`PUNCT, `CCONJ].contains left.raw[1].getId
+  | some (.pair first second _) =>
+    -- A separator may inherit a pair only between the very two projections.
+    return (directPhraseRelation left).map (·.getId) == some first.getId &&
+      (directPhraseRelation right).map (·.getId) == some second.getId
+  | _ => return false
 
 /-- Compile an inherited marker to the same typed projection as an explicitly
 named reference, preserving its existing anchor and its own source token. -/
@@ -3537,9 +3542,11 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
       if separator || directGrammarMarker owner tag.getId then
         `(articleIndentedLine| | $tag $text [])
       else pure line
-    | `(articleIndentedLine| | $tag:ident $text:str , { explanation := $note:term }) => do
-      if directGrammarMarker owner tag.getId then
-        `(articleIndentedLine| | $tag $text [] , { explanation := $note })
+    | `(articleIndentedLine| | $tag:ident $text:str , $review:term) => do
+      let `({ $fields:structInstField,* }) := review | pure line
+      if hasWordReviewValue fields.getElems then pure line
+      else if separator || directGrammarMarker owner tag.getId then
+        `(articleIndentedLine| | $tag $text [] , $review)
       else if tag.getId == `CCONJ then
         Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
       else pure line

@@ -306,6 +306,20 @@ formalized_article separatorExample retained_from .enacted2020 where
 #guard ((separators.components.filter (·.text == "/")).map
   (fun word => word.scopeFacets.map (·.description))) == [["A/B/Z"], []]
 
+formalized_article reviewedSeparatorExample retained_from .enacted2020 where
+  | S reviewedSeparators source 30 "1"
+    | VERB
+      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | PUNCT "/", { explanation := "Same note." }
+      | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | PUNCT "/", { explanation := "Same note.", value := .term reviewedSeparators.target }
+      | NOUN "Z" .obj => model target : ObjectId := ⟨"fixture.z"⟩ => { explanation := "Object." }
+
+#guard ((reviewedSeparators.components.filter (·.text == "/")).map
+  (fun word => word.scopeFacets.map (·.description))) == [["A/B/Z"], []]
+
+#guard (reviewedSeparators.components.filter (·.text == "/")).all (·.explanation == "Same note.")
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN collect alternatives

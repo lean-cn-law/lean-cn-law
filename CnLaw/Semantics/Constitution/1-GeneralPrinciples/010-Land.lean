@@ -391,7 +391,7 @@ formalized_article article10
         | VERB "侵占" =>
             model encroach : ObjectId := ⟨"cn.constitution.art10.encroachLand"⟩ =>
                 { explanation := "这是一条独立的行为分支，不用其它违法行为代替。" }
-        | PUNCT "、" []
+        | PUNCT "、"
           , { explanation := "分隔同一并列中的侵占与买卖。" }
         | VERB "买卖" .conj =>
             model sell : ObjectId := ⟨"cn.constitution.art10.tradeLand"⟩ =>

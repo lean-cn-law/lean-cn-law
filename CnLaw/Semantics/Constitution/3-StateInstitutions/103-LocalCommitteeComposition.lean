@@ -173,7 +173,7 @@ formalized_article article103
             | NOUN "检察机关" .conj =>
                 model prosecution := stateOrganAccountability.procuratorate =>
                   { explanation := "检察机关。" }
-          | PART "的" []
+          | PART "的"
         | NOUN "职务" =>
             model office : ObjectId := ⟨"cn.role.office"⟩ =>
               { explanation := "不凭任职以外的联系认定兼任。" }
