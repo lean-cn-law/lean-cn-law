@@ -227,14 +227,14 @@ formalized_article article45
         , { formalization := fun node =>
             model root_field serviceProviders : (NKind × ObjectId × ObjectId) :=
               (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
-            model root_field services : List (ObjectId × ObjectId × Option ObjectId) :=
+            model services : List (ObjectId × ObjectId × Option ObjectId) :=
               [(servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
                   some servicesForMilitaryFamilies.livelihood),
                (servicesForMilitaryFamilies.bereavementSupport, servicesForMilitaryFamilies.martyrFamily, none),
                (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none)] =>
             model root_field applicableServices : (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun scope eligible =>
-                services.map fun (act, group, _) => (act, scope.and (eligible group))) =>
+                servicesForMilitaryFamilies.services.map fun (act, group, _) => (act, scope.and (eligible group))) =>
             model servicesAt :=
               (fun (event person : ObjectId) (scope : FactStatus)
                   (eligible : ObjectId → ObjectId → ObjectId → FactStatus)

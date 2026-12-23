@@ -50,13 +50,13 @@ formalized_article article46
               model educationDuty : NKind := .duty =>
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
       , { formalization := fun node =>
-            model root_field receivingEducation :=
+            model receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
             model root_field educationRule :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                 (List NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, evidence) =>
-                  educationOfCitizens.qualifies scope (evidence receivingEducation.subject)
+                  educationOfCitizens.qualifies scope (evidence educationOfCitizens.receivingEducation.subject)
                 blocked := fun _ => .negated
                 effect := (educationOfCitizens.modalities,
                   receivingEducation.property) } =>

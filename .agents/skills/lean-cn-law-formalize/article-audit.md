@@ -6,6 +6,8 @@
 
 先查具名节点的直接调用，再查整句投影和按版返回值。例如第 095 条的 `ordinaryLocal.required` 已可供本句和测试直接调用。`ordinaryLocal.model.reading` 保存解释和法源，`ordinaryLocal.model.expected` 保存整句选出的值。移除 `required` 的 `root_field` 后，直接调用仍通过，但整句返回的结构会失去该字段。核对生成的 `model.Shape` 和按版使用者才能判断接口是否改变。术语登记不能替代这种检查。
 
+只作计算输入的节点不必加 `root_field`。例如第 039 条的 `protection` 直接取 `dwellingInviolable.rightModality` 和 `dwellingInviolable.protectedAgainst.subject`，句级结果只需保留保护规则。第 066 条的 `continuesAt` 直接取两个机关的具名术语绑定，须验证互换机关会改变查询。不要仅搜 `.model.expected.字段名`，第 024 条先取整句的 `expected` 命名为 `civic`，随后才用 `civic.communityFor`。
+
 引用已定型的节点时优先让 Lean 推断类型，例如 `model year := termLength.year`。对要跨版复用整个词组的情形，先验导出与复用两端。第 007、016 条的词组收集器在 Lean 推断前比较成员声明的类型，省掉中心词的类型会使后句找不到相应的集合。
 
 在支配成员的短语根写 `collect 名称`。范围由树上的位置决定，成员顺序取当版原文。第三条第二款的 `collect representativeOrgans` 按直接并列成员取值。复用术语的短语若只向外提供一个 `root_field`，收集整个短语的值，保留其内部修饰层级。第三款的 `collect listedOrgans` 收集当版机关，第四十二条的 `collect measures` 只收集「通过各种途径」管辖的三项。短语需要局部判断时直接写 `model 名称 := 表达式`。例如第十条的 `model compensatedModes` 用「或者」节点组合征收、征用的证据，并保留「并」连接的给予补偿关系。两个行为编号不同只在回归中检查。表达式只能读取本短语的局部成员，不能借用邻支证据。普通 Lean 参数与全局常量仍可使用。

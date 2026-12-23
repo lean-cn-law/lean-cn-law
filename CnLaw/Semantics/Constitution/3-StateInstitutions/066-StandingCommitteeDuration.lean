@@ -47,7 +47,7 @@ formalized_article article66
           | NOUN  -- AI 层级原文：名词短语｜下届全国人民代表大会
             | ADJ "下届",
               { explanation := "选举机关是下届全国人大，须核对应届次。", value := .term duration.continuesAt }
-            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as root_field successorElector =>
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as successorElector =>
                 { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
               model completion := FactStatus.not =>
@@ -57,7 +57,7 @@ formalized_article article66
               | ADJ "新",
                 { explanation := "新、旧常委会属同一制度机关的不同届次。", value := .term duration.continuesAt }
               | PART "的"
-            | NOUN "常务委员会" => use_term standing.npcscTerm as root_field electedBody =>
+            | NOUN "常务委员会" => use_term standing.npcscTerm as electedBody =>
                 { explanation := "这一选举的目标是新一届全国人大常委会。" }
         | PART "为止"
       , { formalization := fun node =>
