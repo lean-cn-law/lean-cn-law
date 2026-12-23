@@ -49,6 +49,12 @@
   },
   {
     "law_id": "cn_02_007",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties",
+    "theorem": "CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8_projected_scopes"
+  },
+  {
+    "law_id": "cn_02_007",
     "article": "9",
     "module": "CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings",
     "theorem": "CnLaw.Semantics.Constitutional.StateCouncilOrg.art9_premier_signing_iff"
