@@ -361,7 +361,9 @@ formalized_article article19
               | NOUN "组织" =>
                   model stateInstitution : ObjectId := ⟨"cn.constitution.art19.stateInstitution"⟩ =>
                     { explanation := "国家企业事业组织是第二类办学主体。" }
-          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。", value := .term FactStatus.or }
+          | CCONJ "和" =>
+              model providerAlternative := FactStatus.or =>
+                { explanation := "举办者按类别分别认定，符合其中一类即可。" }
           | NOUN .conj  -- AI 层级原文：名词短语｜其他社会力量
             | ADJ "其他" =>
                 model otherCategory : ObjectId := ⟨"cn.constitution.art19.otherSocialEducationProviders"⟩ =>
@@ -401,13 +403,11 @@ formalized_article article19
                   { explanation := "教育事业作为行为客体，不与创办其他事业混同。" }
       , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。",
           formalization := fun node =>
-            model support :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, collective, stateEnterpriseOrInstitution, otherSocial, legalBasis) =>
-                  inScope.and ((collective.or (stateEnterpriseOrInstitution.or otherSocial)).and legalBasis)
-                blocked := fun _ => .negated
-                effect := .purpose } =>
+            model support :=
+              (CompiledCondition.fact.prepend .all
+                |>.splitFirst encourageSocialEducation.providerAlternative
+                |>.splitFirst encourageSocialEducation.providerAlternative
+                |>.withScope |>.toRule NKind.purpose) =>
             model encourageFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope classify legal =>

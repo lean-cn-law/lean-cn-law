@@ -111,7 +111,9 @@ formalized_article article21
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }
               , { formalization := fun node => use_term encourageSocialEducation.stateEnterpriseInstitutionTerm => node }
-            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term FactStatus.or }
+            | CCONJ "和" =>
+                model providerAlternative := FactStatus.or =>
+                  { explanation := "三类举办主体任选其一，非要求共同举办。" }
             | NOUN .conj export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
               | NOUN "街道" =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
@@ -138,13 +140,11 @@ formalized_article article21
                     { explanation := "是举办的客体，医疗卫生是其用途范围。" }
         , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
             formalization := fun node =>
-              model support :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, ruralCollective, stateEnterpriseOrInstitution, streetOrg, hostsFacility) =>
-                    inScope.and ((ruralCollective.or (stateEnterpriseOrInstitution.or streetOrg)).and hostsFacility)
-                  blocked := fun _ => .negated
-                  effect := .purpose } =>
+              model support :=
+                (CompiledCondition.fact.prepend .all
+                  |>.splitFirst promotePublicHealth.providerAlternative
+                  |>.splitFirst promotePublicHealth.providerAlternative
+                  |>.withScope |>.toRule NKind.purpose) =>
               model supportFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                   List (NKind × ObjectId × FactStatus)) :=

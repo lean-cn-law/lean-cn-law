@@ -91,7 +91,9 @@ formalized_article article36
               { explanation := "社会限定团体的种类。" }
         | NOUN "团体" => model socialGroup := complianceDuty.associations => { explanation := "名单中的社会团体类别。" }
         , { formalization := fun node => use_term complianceDuty.socialAssociationsTerm => node }
-      | CCONJ "和", { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }
+      | CCONJ "和" =>
+          model actorAlternative := FactStatus.or =>
+            { explanation := "任何同时限定三类行为主体。", value := .term coercionAndDiscrimination.quantified }
       | NOUN "个人" .conj =>
           use_term prohibitUndermine.personTerm =>
             model individual : ObjectId := ⟨"cn.constitution.art36.individual"⟩ =>
@@ -127,16 +129,12 @@ formalized_article article36
                     { explanation := "一项禁止分支：强制公民不信仰宗教。" }
         , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。",
             formalization := fun node =>
-              model coercionRule :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus ×
-                    FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, stateOrgan, socialGroup, individual, citizen,
-                    coercesToBelieve, coercesNotToBelieve) =>
-                    inScope.and ((stateOrgan.or (socialGroup.or individual)).and
-                      (citizen.and (coercesToBelieve.or coercesNotToBelieve)))
-                  blocked := fun _ => .negated
-                  effect := coercionAndDiscrimination.banCoercion } =>
+              model coercionRule :=
+                (CompiledCondition.fact.prepend .any
+                  |>.prepend .all |>.prepend .all
+                  |>.splitFirst coercionAndDiscrimination.actorAlternative
+                  |>.splitFirst coercionAndDiscrimination.actorAlternative
+                  |>.withScope |>.toRule coercionAndDiscrimination.banCoercion) =>
               model coercionFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
@@ -198,16 +196,12 @@ formalized_article article36
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
         , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。",
             formalization := fun node =>
-              model discriminationRule :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus ×
-                    FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, stateOrgan, socialGroup, individual, citizen,
-                    discriminatesAgainstBeliever, discriminatesAgainstNonBeliever) =>
-                    inScope.and ((stateOrgan.or (socialGroup.or individual)).and
-                      (citizen.and (discriminatesAgainstBeliever.or discriminatesAgainstNonBeliever)))
-                  blocked := fun _ => .negated
-                  effect := coercionAndDiscrimination.banDiscrimination } =>
+              model discriminationRule :=
+                (CompiledCondition.fact.prepend .any
+                  |>.prepend .all |>.prepend .all
+                  |>.splitFirst coercionAndDiscrimination.actorAlternative
+                  |>.splitFirst coercionAndDiscrimination.actorAlternative
+                  |>.withScope |>.toRule coercionAndDiscrimination.banDiscrimination) =>
               model discriminationFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
@@ -349,14 +343,10 @@ formalized_article article36
                 { explanation := "同一活动须关联手段和列明危害，不把两个事件拼起来。" }
       , { description := "同一次行为须以宗教为手段，并涉及三类危害之一；不据此认定制裁。",
           formalization := fun node =>
-            model abuseBan :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (inScope, person, usesReligion, disrupts, harms, impedes) =>
-                  inScope.and (person.and (usesReligion.and (disrupts.or (harms.or impedes))))
-                blocked := fun _ => .negated
-                effect := prohibitReligiousAbuse.banAbuse } =>
+            model abuseBan :=
+              (CompiledCondition.fact.prepend .any
+                |>.prepend .any |>.prepend .all |>.prepend .all
+                |>.withScope |>.toRule prohibitReligiousAbuse.banAbuse) =>
             model abuseFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
@@ -435,13 +425,10 @@ formalized_article article36
               { explanation := "要求实质支配的证据，不把普通交往当成支配。" }
       , { description := "「支配」须有事实证明；仅有外国身份或正常对外交往，不足以认定。",
           formalization := fun node =>
-            model independence :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (inScope, religiousGroup, religiousAffair, foreignDomination) =>
-                  inScope.and ((religiousGroup.or religiousAffair).and foreignDomination)
-                blocked := fun _ => .negated
-                effect := religiousIndependence.banControl } =>
+            model independence :=
+              (CompiledCondition.fact.prepend .all
+                |>.splitFirst FactStatus.or
+                |>.withScope |>.toRule religiousIndependence.banControl) =>
             model independenceFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
