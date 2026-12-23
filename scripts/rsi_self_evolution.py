@@ -30,6 +30,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
+import statistics
 import subprocess
 import sys
 from typing import Any, Sequence
@@ -98,6 +99,10 @@ _SIGNATURE_RE = re.compile(r"^\s*(?:—|--|Signed-off-by:)", re.I)
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)、])\s+(.*)$")
 _NEXT_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s+|\*\*[^*\n]+\*\*\s*[:：]?\s*$)")
+_QUOTED_LAW_ID_RE = re.compile(r'"(cn_\d{2}_\d{3})"')
+_ISSUE_REF_RE = re.compile(r"(?<!\d)#(\d+)(?!\d)")
+_DISCOVERY_TITLE_MARKERS: tuple[str, ...] = ("[agent discovery]", "[自进化发现]", "[技术故障]")
+_TRACKING_TITLE_MARKERS: tuple[str, ...] = ("[跟踪]", "[研究跟踪]", "[社区讨论]")
 
 # Broad repository-wide evolution domains (novel ideas outside these land in EMERGING_CLUSTER).
 EVOLUTION_DOMAINS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -146,6 +151,7 @@ class HarvestedSuggestion:
     text: str
     cluster: str
     pr_state: str = "OPEN"
+    author_association: str = ""
 
 
 def _parse_iso_utc(raw: str | None) -> dt.datetime | None:
@@ -241,27 +247,47 @@ def classify_friction_cluster(text: str) -> str:
     return EMERGING_CLUSTER
 
 
-def harvest_micro_rsi_from_prs(prs: Sequence[dict[str, Any]]) -> list[HarvestedSuggestion]:
+def is_structured_evolution_spec(text: str) -> bool:
+    """Return True for a 3-part executable spec (`目标文件 | 复现现象 | 验收标准`)."""
+    cleaned = text.strip()
+    if len(cleaned) < 18:
+        return False
+    parts = [p.strip() for p in cleaned.replace("｜", "|").split("|") if p.strip()]
+    return len(parts) >= 3
+
+
+def harvest_micro_rsi_from_prs(
+    prs: Sequence[dict[str, Any]],
+    *,
+    now_utc: dt.datetime | None = None,
+    max_age_days: float | None = None,
+) -> list[HarvestedSuggestion]:
     """Extract and deduplicate evolution suggestions from open & merged PR payloads."""
     seen: set[tuple[int, str]] = set()
     harvested: list[HarvestedSuggestion] = []
     for pr in prs:
         num = int(pr["number"])
         pr_state = str(pr.get("state") or "OPEN").upper()
-        sources: list[tuple[str, str, str]] = []
+        sources: list[tuple[str, str, str, str]] = []
         for rev in pr.get("reviews", []):
             sources.append((
                 str(rev.get("author", "")),
                 str(rev.get("submittedAt", "")),
                 str(rev.get("body", "")),
+                str(rev.get("authorAssociation", "")),
             ))
         for cm in pr.get("comments", []):
             sources.append((
                 str(cm.get("author", "")),
                 str(cm.get("createdAt", "")),
                 str(cm.get("body", "")),
+                str(cm.get("authorAssociation", "")),
             ))
-        for author, ts, body in sources:
+        for author, ts, body, assoc in sources:
+            if now_utc is not None and max_age_days is not None:
+                parsed_ts = _parse_iso_utc(ts)
+                if parsed_ts is not None and (now_utc - parsed_ts).total_seconds() > max_age_days * 86400.0:
+                    continue
             for item in extract_micro_rsi_items(body):
                 key = (num, item)
                 if key in seen:
@@ -275,9 +301,51 @@ def harvest_micro_rsi_from_prs(prs: Sequence[dict[str, Any]]) -> list[HarvestedS
                         text=item,
                         cluster=classify_friction_cluster(item),
                         pr_state=pr_state,
+                        author_association=assoc,
                     )
                 )
     return harvested
+
+
+def select_structured_pr_discoveries(
+    suggestions: Sequence[HarvestedSuggestion],
+    *,
+    now_utc: dt.datetime | None = None,
+    max_age_days: float = 7.0,
+    limit: int = 3,
+) -> list[dict[str, Any]]:
+    """Promote fresh, trusted single-PR executable specs (`目标 | 现象 | 验收`) directly into the queue."""
+    selected: list[dict[str, Any]] = []
+    seen_prs: set[int] = set()
+    ordered = sorted(suggestions, key=lambda it: (it.submitted_at or "", it.pr_number), reverse=True)
+    for it in ordered:
+        if not is_structured_evolution_spec(it.text):
+            continue
+        if it.author_association and it.author_association not in TRUSTED_APPROVER_ASSOCIATIONS:
+            continue
+        if now_utc is not None:
+            parsed_ts = _parse_iso_utc(it.submitted_at)
+            if parsed_ts is not None and (now_utc - parsed_ts).total_seconds() > max_age_days * 86400.0:
+                continue
+        if it.pr_number in seen_prs:
+            continue
+        seen_prs.add(it.pr_number)
+        parts = [p.strip() for p in it.text.replace("｜", "|").split("|") if p.strip()]
+        selected.append(
+            {
+                "pr": it.pr_number,
+                "author": it.author,
+                "state": it.pr_state,
+                "submitted_at": it.submitted_at,
+                "target": parts[0][:80],
+                "fact": parts[1][:140],
+                "acceptance": " / ".join(parts[2:])[:140],
+                "text": it.text[:220],
+            }
+        )
+        if len(selected) >= limit:
+            break
+    return selected
 
 
 def cluster_suggestions(
@@ -292,12 +360,13 @@ def cluster_suggestions(
     ranked: list[dict[str, Any]] = []
     for name, items in by_cluster.items():
         pr_nums = sorted({it.pr_number for it in items})
+        ordered_items = sorted(items, key=lambda it: (it.submitted_at or "", it.pr_number), reverse=True)
         ranked.append(
             {
                 "cluster": name,
                 "is_emerging": name == EMERGING_CLUSTER,
                 "pr_count": len(pr_nums),
-                "suggestion_count": len(items),
+                "suggestion_count": len(ordered_items),
                 "pr_numbers": pr_nums,
                 "promote_to_infra_pr": len(pr_nums) >= promote_threshold,
                 "samples": [
@@ -307,7 +376,7 @@ def cluster_suggestions(
                         "state": it.pr_state,
                         "text": it.text[:200],
                     }
-                    for it in items[:6]
+                    for it in ordered_items[:6]
                 ],
             }
         )
@@ -329,6 +398,7 @@ def collect_repo_evolution_pulse(
         "defects": None,
         "corpora_count": None,
         "lean_modules": {},
+        "semantics_conversion": None,
         "transition_windows": [],
         "subtraction_candidates": {
             "skills_near_cap": [],
@@ -396,6 +466,53 @@ def collect_repo_evolution_pulse(
         d = repo_root / sub
         if d.is_dir():
             pulse["lean_modules"][label] = sum(1 for _ in d.rglob("*.lean"))
+
+    sem_dir = repo_root / "CnLaw" / "Semantics"
+    reg_base = repo_root / "scripts" / "norm_verify_registrations.json"
+    if sem_dir.is_dir() and reg_base.is_file():
+        try:
+            reg_data = json.loads(reg_base.read_text(encoding="utf-8"))
+            reg_laws = {
+                s["law"] for s in (reg_data.get("sources") or [])
+                if isinstance(s, dict) and isinstance(s.get("law"), str)
+            }
+            reg_shards_dir = reg_base.with_suffix("")
+            if reg_shards_dir.is_dir():
+                for sf in reg_shards_dir.glob("*.json"):
+                    try:
+                        sd = json.loads(sf.read_text(encoding="utf-8"))
+                        if isinstance(sd, dict) and isinstance(sd.get("law"), str):
+                            reg_laws.add(sd["law"])
+                    except (OSError, ValueError):
+                        pass
+            catalog_ids: set[str] | None = None
+            idx_path = repo_root / "reports" / "national_300_skeleton_index.json"
+            if idx_path.is_file():
+                try:
+                    idx_data = json.loads(idx_path.read_text(encoding="utf-8"))
+                    catalog_ids = {
+                        row["law_id"] for row in (idx_data.get("statutes") or [])
+                        if isinstance(row, dict) and isinstance(row.get("law_id"), str)
+                    }
+                except (OSError, ValueError):
+                    catalog_ids = None
+            sem_laws: set[str] = set()
+            for lean_file in sem_dir.rglob("*.lean"):
+                try:
+                    sem_laws.update(_QUOTED_LAW_ID_RE.findall(lean_file.read_text(encoding="utf-8", errors="replace")))
+                except OSError:
+                    pass
+            if catalog_ids is not None:
+                sem_laws &= catalog_ids
+            unregistered = sorted(sem_laws - reg_laws)
+            pulse["semantics_conversion"] = {
+                "semantics_laws": len(sem_laws),
+                "registered_laws": len(reg_laws),
+                "unregistered_count": len(unregistered),
+                "sample": unregistered[:8],
+            }
+        except (OSError, ValueError, TypeError):
+            pass
 
     ver_dir = repo_root / "scripts" / "verification"
     if ver_dir.is_dir():
@@ -676,20 +793,30 @@ def analyze_community_ecosystem(
     *,
     now_utc: dt.datetime | None = None,
     stale_issue_days: float = 3.0,
+    open_prs: Sequence[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Summarize Open Issues, Open Discussions, and Radar comment proposals."""
+    """Summarize Open Issues, actionable infra discoveries, Discussions, and proposals."""
     now = now_utc or dt.datetime.now(dt.timezone.utc)
     if not ecosystem:
         return {
             "open_issues_total": 0,
             "unresponded_issues": [],
             "active_issues": [],
+            "discovery_issues": [],
             "open_discussions_total": 0,
             "unanswered_discussions": [],
             "active_discussions": [],
             "radar_proposals": [],
             "merged_prs_scanned": 0,
         }
+
+    claimed_issue_nums: set[int] = set()
+    for pr in open_prs or ():
+        if pr.get("isDraft"):
+            continue
+        blob = f"{pr.get('title', '')}\n{pr.get('body', '')}"
+        for m in _ISSUE_REF_RE.finditer(blob):
+            claimed_issue_nums.add(int(m.group(1)))
 
     issues = [
         i for i in (ecosystem.get("issues") or [])
@@ -698,23 +825,40 @@ def analyze_community_ecosystem(
     ]
     unresponded: list[dict[str, Any]] = []
     active_issues: list[dict[str, Any]] = []
+    discovery_issues: list[dict[str, Any]] = []
     for iss in issues:
         created = _parse_iso_utc(iss.get("createdAt"))
         age_days = round((now - created).total_seconds() / 86400.0, 1) if created else 0.0
         c_count = int(iss.get("commentCount", 0))
+        labels_list = list(iss.get("labels") or [])
+        labels_set = set(labels_list)
+        title_str = str(iss.get("title", ""))
+        title_lower = title_str.lower()
+        num = int(iss["number"])
         entry = {
-            "number": int(iss["number"]),
-            "title": str(iss.get("title", ""))[:80],
+            "number": num,
+            "title": title_str[:90],
             "author": str(iss.get("author", "")),
             "age_days": age_days,
             "comment_count": c_count,
-            "labels": list(iss.get("labels") or []),
+            "labels": labels_list,
         }
         if c_count == 0 and age_days >= stale_issue_days:
             unresponded.append(entry)
         active_issues.append(entry)
+        is_trusted_infra = bool(labels_set & {"kind:infra", "agent-discovery"})
+        is_blocked = bool(labels_set & BLOCKING_LABELS)
+        is_tracking = any(m in title_str for m in _TRACKING_TITLE_MARKERS)
+        is_actionable_kind = (
+            "kind:bug" in labels_set
+            or "agent-discovery" in labels_set
+            or any(m in title_lower for m in _DISCOVERY_TITLE_MARKERS)
+        )
+        if is_trusted_infra and not is_blocked and not is_tracking and is_actionable_kind and num not in claimed_issue_nums:
+            discovery_issues.append(entry)
     unresponded.sort(key=lambda x: -x["age_days"])
     active_issues.sort(key=lambda x: (-x["comment_count"], -x["number"]))
+    discovery_issues.sort(key=lambda x: -x["number"])
 
     discussions = [d for d in (ecosystem.get("discussions") or []) if not d.get("closed")]
     unanswered_disc: list[dict[str, Any]] = []
@@ -752,6 +896,7 @@ def analyze_community_ecosystem(
         "open_issues_total": int(ecosystem.get("issues_total", len(issues))),
         "unresponded_issues": unresponded,
         "active_issues": active_issues[:8],
+        "discovery_issues": discovery_issues[:8],
         "open_discussions_total": int(ecosystem.get("discussions_total", len(discussions))),
         "unanswered_discussions": unanswered_disc,
         "active_discussions": active_disc[:6],
@@ -849,6 +994,130 @@ def fetch_workflow_health(repo: str, *, per_workflow_runs: int = 6) -> list[dict
     return analyze_workflow_health(collected)
 
 
+def analyze_ci_telemetry(
+    runs_with_jobs: Sequence[dict[str, Any]],
+    *,
+    slow_threshold_s: int = 390,
+    skew_threshold_s: int = 150,
+    min_full_job_s: int = 90,
+) -> dict[str, Any]:
+    """Compute median full-CI wall-clock duration and dual-lane skew across main runs."""
+    verify_durs: list[int] = []
+    national_durs: list[int] = []
+    for run in runs_with_jobs:
+        durs: dict[str, int] = {}
+        for job in run.get("jobs") or []:
+            name = str(job.get("name") or "")
+            if name not in {"verify", "verify-national"}:
+                continue
+            if str(job.get("conclusion") or "").lower() != "success":
+                continue
+            start = _parse_iso_utc(job.get("started_at"))
+            end = _parse_iso_utc(job.get("completed_at"))
+            if start is None or end is None or end < start:
+                continue
+            durs[name] = int((end - start).total_seconds())
+        if "verify" in durs and "verify-national" in durs:
+            if max(durs["verify"], durs["verify-national"]) >= min_full_job_s:
+                verify_durs.append(durs["verify"])
+                national_durs.append(durs["verify-national"])
+    if not verify_durs:
+        return {"sample_count": 0, "slow": False, "imbalanced": False}
+    v_med = int(round(statistics.median(verify_durs)))
+    n_med = int(round(statistics.median(national_durs)))
+    max_med = max(v_med, n_med)
+    skew = abs(v_med - n_med)
+    return {
+        "sample_count": len(verify_durs),
+        "verify_median_s": v_med,
+        "verify_national_median_s": n_med,
+        "max_median_s": max_med,
+        "skew_s": skew,
+        "slower_lane": "verify" if v_med >= n_med else "verify-national",
+        "slow": max_med >= slow_threshold_s,
+        "imbalanced": skew >= skew_threshold_s,
+    }
+
+
+def fetch_ci_telemetry(
+    repo: str,
+    *,
+    run_limit: int = 8,
+    full_sample_target: int = 3,
+) -> dict[str, Any]:
+    """Fetch recent successful main ci.yml job timings (bounded to <=5 API calls)."""
+    try:
+        raw_runs = subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/actions/workflows/ci.yml/runs?branch=main&status=success&per_page={run_limit}"],
+            text=True,
+            encoding="utf-8",
+        )
+        runs = (json.loads(raw_runs) or {}).get("workflow_runs") or []
+    except (subprocess.SubprocessError, ValueError, OSError):
+        return {"sample_count": 0, "slow": False, "imbalanced": False}
+
+    collected: list[dict[str, Any]] = []
+    checked = 0
+    for run in runs:
+        run_id = run.get("id")
+        if not run_id or checked >= 5:
+            break
+        checked += 1
+        try:
+            raw_jobs = subprocess.check_output(
+                ["gh", "api", f"repos/{repo}/actions/runs/{run_id}/jobs"],
+                text=True,
+                encoding="utf-8",
+            )
+            jobs = (json.loads(raw_jobs) or {}).get("jobs") or []
+        except (subprocess.SubprocessError, ValueError, OSError):
+            continue
+        collected.append({"id": run_id, "jobs": jobs})
+        if analyze_ci_telemetry(collected)["sample_count"] >= full_sample_target:
+            break
+    return analyze_ci_telemetry(collected)
+
+
+def analyze_rework_telemetry(
+    merged_prs: Sequence[dict[str, Any]],
+    *,
+    low_rate_threshold: float = 0.70,
+    min_sample: int = 5,
+) -> dict[str, Any]:
+    """Measure first-pass (one-shot) convergence rate across recently reviewed merged PRs."""
+    reviewed_total = 0
+    one_shot_prs = 0
+    rework_prs: list[int] = []
+    for pr in merged_prs:
+        reviews = [
+            r for r in (pr.get("reviews") or [])
+            if str(r.get("state") or "") in {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}
+        ]
+        if not reviews:
+            continue
+        reviewed_total += 1
+        had_cr = any(str(r.get("state") or "") == "CHANGES_REQUESTED" for r in reviews)
+        if had_cr:
+            rework_prs.append(int(pr["number"]))
+        else:
+            one_shot_prs += 1
+    rate = round(one_shot_prs / reviewed_total, 3) if reviewed_total else None
+    return {
+        "reviewed_total": reviewed_total,
+        "one_shot_prs": one_shot_prs,
+        "rework_prs": rework_prs[:8],
+        "one_shot_rate": rate,
+        "rework_high": bool(
+            reviewed_total >= min_sample and rate is not None and rate < low_rate_threshold
+        ),
+    }
+
+
+def _fmt_duration(seconds: int) -> str:
+    mins, secs = divmod(max(0, int(seconds)), 60)
+    return f"{mins}m{secs:02d}s" if mins else f"{secs}s"
+
+
 def build_agent_evolution_queue(
     analysis: dict[str, Any],
     clusters: Sequence[dict[str, Any]],
@@ -856,6 +1125,9 @@ def build_agent_evolution_queue(
     repo_pulse: dict[str, Any] | None = None,
     community: dict[str, Any] | None = None,
     workflow_health: Sequence[dict[str, Any]] | None = None,
+    ci_telemetry: dict[str, Any] | None = None,
+    rework_telemetry: dict[str, Any] | None = None,
+    structured_specs: Sequence[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Compile verified repo signals into a concrete, deduplicated P0/P1/P2 Agent task queue."""
     pulse = repo_pulse or {}
@@ -960,6 +1232,73 @@ def build_agent_evolution_queue(
             f"导致 {hs['conflict_prs']} 个开放 PR 发生合并冲突（{prs_fmt}）",
             "将该文件纳入分片/热点隔离门禁或帮受阻 PR 恢复基线消除冲突",
             "检查是否应写入 scripts/generated_hotspots.py 或分片改造",
+        )
+
+    ci_tel = ci_telemetry or {}
+    if ci_tel.get("sample_count") and (ci_tel.get("slow") or ci_tel.get("imbalanced")):
+        v_s = int(ci_tel.get("verify_median_s") or 0)
+        n_s = int(ci_tel.get("verify_national_median_s") or 0)
+        skew_s = int(ci_tel.get("skew_s") or 0)
+        add(
+            "P1-TELEMETRY-CI-SPEED",
+            "P1",
+            "telemetry_ci",
+            f"CI 主干耗时与分片均衡（慢车道：{ci_tel.get('slower_lane', 'verify')}）",
+            f"近 {ci_tel['sample_count']} 次完整主干运行中位 verify {_fmt_duration(v_s)} vs verify-national {_fmt_duration(n_s)}（差 {_fmt_duration(skew_s)}）",
+            "在不跳过任何测试前提下定位慢测/冷编译/分片失衡，将双车道中位压至 <=6m30s 且差值 <=2m30s",
+            "剖析耗时最高的分片与测试，从 origin/main 开独立性能优化 PR",
+        )
+
+    rw_tel = rework_telemetry or {}
+    if rw_tel.get("rework_high"):
+        pct = round(100.0 * float(rw_tel["one_shot_rate"]), 1)
+        rework_fmt = ", ".join(f"#{n}" for n in (rw_tel.get("rework_prs") or [])[:5])
+        add(
+            "P1-TELEMETRY-REWORK",
+            "P1",
+            "telemetry_rework",
+            f"一次收敛率偏低（近 {rw_tel['reviewed_total']} 个合入 PR）",
+            f"一次零退修合入率仅 {pct}%（{rw_tel['one_shot_prs']}/{rw_tel['reviewed_total']}，返工样本：{rework_fmt}）",
+            "抽查近期 CHANGES_REQUESTED 共性原因并下沉进 scripts/preflight_pr.py 或 Skill，推动一次收敛率回到 >=70%",
+            "复盘返工 PR 根因并开独立小 PR 前移预检",
+        )
+
+    sem_conv = pulse.get("semantics_conversion") or {}
+    if int(sem_conv.get("unregistered_count") or 0) >= 10:
+        sample_laws = ", ".join(sem_conv.get("sample") or [])
+        add(
+            "P1-MISSION-NORMVERIFY-GAP",
+            "P1",
+            "mission_conversion",
+            "scripts/norm_verify_registrations/",
+            f"已有 {sem_conv['semantics_laws']} 部法律建成 CnLaw/Semantics 语义模型，但尚有 {sem_conv['unregistered_count']} 部未登记注册兑现逐条核验覆盖（例：{sample_laws}）",
+            "按部门法或单法批次补齐分片注册与完整条文核验，兑现已建语义模型的 NormVerify 覆盖度",
+            "从 origin/main 按单法/相邻章开聚焦 PR 接入 NormVerify 分片",
+        )
+
+    for disc_iss in (comm.get("discovery_issues") or [])[:5]:
+        num = int(disc_iss["number"])
+        add(
+            f"P1-DISCOVERY-#{num}",
+            "P1",
+            "agent_discovery",
+            f"Issue #{num}（{disc_iss['title']}）",
+            f"已核标的可执行基建故障/大局观发现（标签：{', '.join(disc_iss.get('labels') or [])}）",
+            f"从 origin/main 开独立小 PR 根治并补回归单测，正文写 Closes #{num} 合并后自动消项",
+            f"核验 Issue #{num} 复现步骤后开小 PR 修复并关联 Closes #{num}",
+        )
+
+    for spec in (structured_specs or [])[:3]:
+        pr_num = int(spec["pr"])
+        st_tag = "已合" if spec.get("state") == "MERGED" else "在途"
+        add(
+            f"P1-SPEC-PR{pr_num}",
+            "P1",
+            "structured_pr_spec",
+            f"{spec['target']}（来源 #{pr_num} {st_tag}）",
+            f"一线评审提炼的可执行自进化规格：{spec['fact']}",
+            spec["acceptance"],
+            "核实未过期后从 origin/main 开独立小 PR 落地",
         )
 
     promoted = [c for c in clusters if not c.get("is_emerging") and c.get("promote_to_infra_pr")]
@@ -1080,17 +1419,48 @@ def render_agent_queue_markdown(
     generated_at: str,
     repo: str = DEFAULT_REPO,
     offline: bool = False,
+    telemetry: dict[str, Any] | None = None,
 ) -> str:
-    """Render a compact, immediately executable Markdown queue for terminal Agents."""
+    """Render a compact, immediately executable Markdown queue plus macro telemetry for Agents."""
     mode = "离线本地体检" if offline else f"全仓实时队列 · {repo}"
     lines = [
         f"## [Agent Queue] 仓库自进化可执行待办（{mode} · `{generated_at[:16]}Z`）",
         "",
         "> 规则：完成当前主任务时，从下方挑 1 条 P0/P1 **从 `origin/main` 另开独立小 PR** 根治（绝不混入无关法条 PR）；修完合入后该项自动消失。",
+        "> 发现新大局瓶颈时：能当场修的直接开小 PR；来不及或超授权的，在 PR 评审 `**仓库自进化建议**` 写「`目标文件 | 复现现象 | 验收标准`」或提 `[Agent Discovery]`（`kind:infra`）议题，30 分钟内自动入池，合入 `Closes #...` 后自动消项。",
         "",
     ]
+    tel = telemetry or {}
+    tel_bits: list[str] = []
+    ci_tel = tel.get("ci") or {}
+    if ci_tel.get("sample_count"):
+        tel_bits.append(
+            f"**CI 耗时（近 {ci_tel['sample_count']} 次完整主干）**：`verify` {_fmt_duration(ci_tel['verify_median_s'])} / "
+            f"`verify-national` {_fmt_duration(ci_tel['verify_national_median_s'])}（双车道差 {_fmt_duration(ci_tel['skew_s'])}）"
+        )
+    rw_tel = tel.get("rework") or {}
+    if rw_tel.get("reviewed_total"):
+        pct = round(100.0 * float(rw_tel["one_shot_rate"]), 1)
+        tel_bits.append(f"**一次收敛率**：{pct}%（{rw_tel['one_shot_prs']}/{rw_tel['reviewed_total']} 个近期合入 PR 零退修）")
+    nv = tel.get("norm_verify") or {}
+    if nv.get("total"):
+        tel_bits.append(f"**逐条核验覆盖**：{nv['covered']:,}/{nv['total']:,}（{nv['pct']}%）")
+    sc = tel.get("semantics_conversion") or {}
+    if sc.get("semantics_laws") is not None:
+        tel_bits.append(
+            f"**语义转化缺口**：`CnLaw/Semantics` 已建 {sc['semantics_laws']} 部法，已注册 {sc['registered_laws']} 部，待接线 {sc['unregistered_count']} 部"
+        )
+    if tel.get("workflows_total"):
+        tel_bits.append(f"**主干工作流**：{tel.get('workflows_healthy', 0)}/{tel['workflows_total']} 正常")
+    if tel_bits:
+        lines.append("### 全仓宏观遥测（供大局观发现参考）")
+        lines.append("")
+        for bit in tel_bits:
+            lines.append(f"- {bit}")
+        lines.append("")
+
     if not queue:
-        lines.append("- 当前 P0/P1/P2 任务池已清零。如在主任务中踩到新坑（脚本错/预检漏/Skill 过时），请直接另开小 PR 修复。")
+        lines.append("- 当前 P0/P1/P2 任务池已清零。请结合上方宏观遥测做大局观巡检，发现慢病或新卡点直接另开小 PR 或提交 `[Agent Discovery]` 议题。")
         return "\n".join(lines) + "\n"
 
     lines.extend(
@@ -1308,7 +1678,7 @@ query($owner:String!, $name:String!, $cursor:String) {
         author { login }
         labels(first:15) { nodes { name } }
         files(first:30) { pageInfo { hasNextPage } nodes { path } }
-        comments(last:20) { pageInfo { hasPreviousPage } nodes { author { login } createdAt body } }
+        comments(last:20) { pageInfo { hasPreviousPage } nodes { authorAssociation author { login } createdAt body } }
         latestOpinionatedReviews(first:25) {
           pageInfo { hasNextPage }
           nodes { state authorAssociation author { login __typename } commit { oid } submittedAt body }
@@ -1379,6 +1749,7 @@ def fetch_open_prs(repo: str, *, max_prs: int = 200) -> list[dict[str, Any]]:
                     "comments": [
                         {
                             "author": (cm.get("author") or {}).get("login") or "",
+                            "authorAssociation": cm.get("authorAssociation") or "",
                             "createdAt": cm.get("createdAt") or "",
                             "body": cm.get("body") or "",
                         }
@@ -1443,8 +1814,8 @@ query($owner:String!, $name:String!, $mergedCount:Int!) {
     mergedPRs: pullRequests(states:MERGED, first:$mergedCount, orderBy:{field:UPDATED_AT, direction:DESC}) {
       nodes {
         number title
-        reviews(last:10) { nodes { author { login } submittedAt body } }
-        comments(last:10) { nodes { author { login } createdAt body } }
+        reviews(last:10) { nodes { state authorAssociation author { login } submittedAt body } }
+        comments(last:10) { nodes { authorAssociation author { login } createdAt body } }
       }
     }
     issues(states:OPEN, first:40, orderBy:{field:UPDATED_AT, direction:DESC}) {
@@ -1472,9 +1843,9 @@ query($owner:String!, $name:String!, $mergedCount:Int!) {
 def fetch_community_ecosystem(
     repo: str,
     *,
-    merged_pr_limit: int = 25,
+    merged_pr_limit: int = 40,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Fetch recent merged PRs (for signal harvesting), Open Issues, and Open Discussions."""
+    """Fetch recent merged PRs (for signal harvesting & one-shot telemetry), Open Issues, and Discussions."""
     owner, name = repo.split("/", 1)
     data = _gh_graphql(_ECOSYSTEM_QUERY, {"owner": owner, "name": name, "mergedCount": merged_pr_limit})
     repo_node = (data.get("data") or {}).get("repository") or {}
@@ -1488,6 +1859,8 @@ def fetch_community_ecosystem(
                 "title": node.get("title") or "",
                 "reviews": [
                     {
+                        "state": r.get("state") or "",
+                        "authorAssociation": r.get("authorAssociation") or "",
                         "author": (r.get("author") or {}).get("login") or "",
                         "submittedAt": r.get("submittedAt") or "",
                         "body": r.get("body") or "",
@@ -1496,6 +1869,7 @@ def fetch_community_ecosystem(
                 ],
                 "comments": [
                     {
+                        "authorAssociation": c.get("authorAssociation") or "",
                         "author": (c.get("author") or {}).get("login") or "",
                         "createdAt": c.get("createdAt") or "",
                         "body": c.get("body") or "",
@@ -1844,6 +2218,27 @@ def fetch_cached_agent_queue(repo: str, *, timeout: float = 5.0) -> dict[str, An
     return None
 
 
+def build_macro_telemetry(
+    *,
+    repo_pulse: dict[str, Any] | None = None,
+    workflow_health: Sequence[dict[str, Any]] | None = None,
+    ci_telemetry: dict[str, Any] | None = None,
+    rework_telemetry: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    pulse = repo_pulse or {}
+    wf_health = list(workflow_health or [])
+    broken_wf = sum(1 for w in wf_health if w.get("broken"))
+    return {
+        "ci": ci_telemetry or {},
+        "rework": rework_telemetry or {},
+        "norm_verify": pulse.get("norm_verify"),
+        "semantics_conversion": pulse.get("semantics_conversion"),
+        "defects": pulse.get("defects"),
+        "workflows_healthy": len(wf_health) - broken_wf,
+        "workflows_total": len(wf_health),
+    }
+
+
 def write_agent_queue_snapshot(
     out_dir: Path,
     queue: Sequence[dict[str, Any]],
@@ -1853,6 +2248,8 @@ def write_agent_queue_snapshot(
     analysis: dict[str, Any] | None = None,
     repo_pulse: dict[str, Any] | None = None,
     workflow_health: Sequence[dict[str, Any]] | None = None,
+    ci_telemetry: dict[str, Any] | None = None,
+    rework_telemetry: dict[str, Any] | None = None,
 ) -> dict[str, str]:
     """Write machine-first queue.json, queue.md, and README.md for the orphan `agent-queue` branch."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1860,9 +2257,15 @@ def write_agent_queue_snapshot(
     an = analysis or {}
     wf_health = list(workflow_health or [])
     broken_wf = sum(1 for w in wf_health if w.get("broken"))
+    telemetry = build_macro_telemetry(
+        repo_pulse=pulse,
+        workflow_health=wf_health,
+        ci_telemetry=ci_telemetry,
+        rework_telemetry=rework_telemetry,
+    )
 
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": generated_at,
         "repo": repo,
         "branch": AGENT_QUEUE_BRANCH,
@@ -1881,16 +2284,24 @@ def write_agent_queue_snapshot(
             "norm_verify": pulse.get("norm_verify"),
             "defects": pulse.get("defects"),
         },
+        "telemetry": telemetry,
         "tasks": list(queue),
     }
     json_text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    md_text = render_agent_queue_markdown(queue, generated_at=generated_at, repo=repo, offline=False)
+    md_text = render_agent_queue_markdown(
+        queue,
+        generated_at=generated_at,
+        repo=repo,
+        offline=False,
+        telemetry=telemetry,
+    )
     readme_text = (
         f"# `{repo}` — Agent Self-Evolution Queue (`{AGENT_QUEUE_BRANCH}`)\n\n"
-        "本孤立数据分支仅供进仓 AI Agent 自动读取自进化任务池，不占用人类 `Issues` 版面、不污染 `main` 历史、不触发 CI。\n\n"
-        "- 机器可读载荷：[`queue.json`](queue.json)\n"
+        "本孤立数据分支仅供进仓 AI Agent 自动读取自进化任务池与全仓宏观遥测，不占用人类 `Issues` 版面、不污染 `main` 历史、不触发 CI。\n\n"
+        "- 机器可读载荷：[`queue.json`](queue.json)（含 `telemetry` 宏观体检 + `tasks` 可执行待办）\n"
         "- 可执行待办表：[`queue.md`](queue.md)\n"
         "- 终端秒读：`python scripts/rsi_self_evolution.py --agent-queue`（实时现算加 `--live`，离线本地债加 `--offline`）\n"
+        "- 写回新发现：在任意 PR 评审 `**仓库自进化建议**` 写「`目标文件 | 复现现象 | 验收标准`」，或提交 `[Agent Discovery]`（`kind:infra`）议题；30 分钟内自动入池，修复 PR 正文写 `Closes #<编号>` 合并后自动消项。\n"
     )
 
     json_path = out_dir / "queue.json"
@@ -1911,7 +2322,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--repo", default=DEFAULT_REPO, help="Target owner/repo")
     parser.add_argument("--repo-root", type=Path, default=ROOT, help="Local repository root for snapshot pulse")
     parser.add_argument("--max-prs", type=int, default=200, help="Max open PRs to inspect")
-    parser.add_argument("--merged-pr-limit", type=int, default=25, help="Recent merged PRs to harvest evolution signals from")
+    parser.add_argument("--merged-pr-limit", type=int, default=40, help="Recent merged PRs to harvest evolution signals & one-shot rate from")
     parser.add_argument("--promote-threshold", type=int, default=2, help="Distinct PRs required for PROMOTE_TO_INFRA_PR")
     parser.add_argument(
         "--agent-queue",
@@ -1969,6 +2380,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.agent_queue and args.offline:
         now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
         repo_pulse = collect_repo_evolution_pulse(args.repo_root)
+        telemetry = build_macro_telemetry(repo_pulse=repo_pulse)
         queue = build_agent_evolution_queue(
             {"generated_at": now_iso},
             [],
@@ -1977,9 +2389,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             workflow_health=[],
         )
         if args.format == "json":
-            print(json.dumps({"generated_at": now_iso, "offline": True, "tasks": queue}, ensure_ascii=False, indent=2))
+            print(
+                json.dumps(
+                    {"generated_at": now_iso, "offline": True, "telemetry": telemetry, "tasks": queue},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
         else:
-            print(render_agent_queue_markdown(queue, generated_at=now_iso, repo=args.repo, offline=True))
+            print(
+                render_agent_queue_markdown(
+                    queue, generated_at=now_iso, repo=args.repo, offline=True, telemetry=telemetry
+                )
+            )
         return 0
 
     if args.agent_queue and not args.live:
@@ -1994,6 +2416,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         generated_at=str(cached.get("generated_at") or ""),
                         repo=args.repo,
                         offline=False,
+                        telemetry=cached.get("telemetry"),
                     )
                 )
             return 0
@@ -2015,8 +2438,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"reconcile_auto_merge": actions}, ensure_ascii=False, indent=2))
         return 0
 
+    now_utc = dt.datetime.now(dt.timezone.utc)
     merged_prs, ecosystem_raw = fetch_community_ecosystem(args.repo, merged_pr_limit=args.merged_pr_limit)
     workflow_health = fetch_workflow_health(args.repo)
+    ci_telemetry = fetch_ci_telemetry(args.repo)
+    rework_telemetry = analyze_rework_telemetry(merged_prs)
     existing_radar = find_trusted_radar_issue(args.repo) if args.update_radar_issue else None
     if existing_radar:
         ecosystem_raw["radar_comments"] = [
@@ -2029,24 +2455,53 @@ def main(argv: Sequence[str] | None = None) -> int:
         ]
 
     preserved_agenda = extract_preserved_agenda(existing_radar.get("body") if existing_radar else None)
-    suggestions = harvest_micro_rsi_from_prs([*open_prs, *merged_prs])
+    suggestions = harvest_micro_rsi_from_prs([*open_prs, *merged_prs], now_utc=now_utc, max_age_days=5.0)
+    structured_specs = select_structured_pr_discoveries(suggestions, now_utc=now_utc, max_age_days=5.0)
     clusters = cluster_suggestions(suggestions, promote_threshold=args.promote_threshold)
-    analysis = analyze_collaboration_friction(open_prs)
-    repo_pulse = collect_repo_evolution_pulse(args.repo_root)
-    community = analyze_community_ecosystem(ecosystem_raw)
+    analysis = analyze_collaboration_friction(open_prs, now_utc=now_utc)
+    repo_pulse = collect_repo_evolution_pulse(args.repo_root, now_utc=now_utc)
+    community = analyze_community_ecosystem(ecosystem_raw, now_utc=now_utc, open_prs=open_prs)
+    telemetry = build_macro_telemetry(
+        repo_pulse=repo_pulse,
+        workflow_health=workflow_health,
+        ci_telemetry=ci_telemetry,
+        rework_telemetry=rework_telemetry,
+    )
     queue = build_agent_evolution_queue(
         analysis,
         clusters,
         repo_pulse=repo_pulse,
         community=community,
         workflow_health=workflow_health,
+        ci_telemetry=ci_telemetry,
+        rework_telemetry=rework_telemetry,
+        structured_specs=structured_specs,
     )
 
     if args.agent_queue:
         if args.format == "json":
-            print(json.dumps({"generated_at": analysis["generated_at"], "offline": False, "tasks": queue}, ensure_ascii=False, indent=2))
+            print(
+                json.dumps(
+                    {
+                        "generated_at": analysis["generated_at"],
+                        "offline": False,
+                        "telemetry": telemetry,
+                        "tasks": queue,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
         else:
-            print(render_agent_queue_markdown(queue, generated_at=analysis["generated_at"], repo=args.repo, offline=False))
+            print(
+                render_agent_queue_markdown(
+                    queue,
+                    generated_at=analysis["generated_at"],
+                    repo=args.repo,
+                    offline=False,
+                    telemetry=telemetry,
+                )
+            )
         return 0
 
     if args.publish_queue_dir is not None:
@@ -2058,6 +2513,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             analysis=analysis,
             repo_pulse=repo_pulse,
             workflow_health=workflow_health,
+            ci_telemetry=ci_telemetry,
+            rework_telemetry=rework_telemetry,
         )
 
     markdown = render_radar_markdown(
@@ -2093,6 +2550,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             "repo_pulse": repo_pulse,
             "community": community,
             "workflow_health": workflow_health,
+            "ci_telemetry": ci_telemetry,
+            "rework_telemetry": rework_telemetry,
+            "telemetry": telemetry,
+            "structured_specs": structured_specs,
             "agent_queue": queue,
             "clusters": clusters,
             "remediation": remediation,

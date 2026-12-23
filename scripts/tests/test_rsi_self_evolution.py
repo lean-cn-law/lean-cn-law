@@ -690,6 +690,183 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(json.loads(buf.getvalue())["tasks"][0]["id"], "P1-HOTSPOT-1")
 
+    def test_ci_telemetry_rework_rate_and_semantics_conversion(self) -> None:
+        # Lightweight docs-only runs (<90s) must be ignored; full runs flag slow & imbalanced.
+        runs = [
+            {
+                "id": 1,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T01:00:00Z", "completed_at": "2026-12-23T01:00:40Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T01:00:00Z", "completed_at": "2026-12-23T01:00:35Z"},
+                ],
+            },
+            {
+                "id": 2,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T02:00:00Z", "completed_at": "2026-12-23T02:08:30Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T02:00:00Z", "completed_at": "2026-12-23T02:03:40Z"},
+                ],
+            },
+            {
+                "id": 3,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T03:00:00Z", "completed_at": "2026-12-23T03:07:00Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T03:00:00Z", "completed_at": "2026-12-23T03:04:00Z"},
+                ],
+            },
+        ]
+        ci_tel = rse.analyze_ci_telemetry(runs)
+        self.assertEqual(ci_tel["sample_count"], 2)
+        self.assertEqual(ci_tel["verify_median_s"], 465)
+        self.assertEqual(ci_tel["verify_national_median_s"], 230)
+        self.assertTrue(ci_tel["slow"])
+        self.assertTrue(ci_tel["imbalanced"])
+        self.assertEqual(ci_tel["slower_lane"], "verify")
+
+        # Healthy fast balanced runs clear both flags.
+        fast_runs = [
+            {
+                "id": 4,
+                "jobs": [
+                    {"name": "verify", "conclusion": "success", "started_at": "2026-12-23T04:00:00Z", "completed_at": "2026-12-23T04:04:20Z"},
+                    {"name": "verify-national", "conclusion": "success", "started_at": "2026-12-23T04:00:00Z", "completed_at": "2026-12-23T04:04:45Z"},
+                ],
+            }
+        ]
+        fast_tel = rse.analyze_ci_telemetry(fast_runs)
+        self.assertFalse(fast_tel["slow"])
+        self.assertFalse(fast_tel["imbalanced"])
+
+        # Rework telemetry ignores unreviewed bot sync PRs and flags <70% one-shot rate when >=5 reviewed.
+        merged_prs = [
+            {"number": 1, "reviews": []},  # bot sync without review -> ignored
+            {"number": 2, "reviews": [{"state": "APPROVED"}]},
+            {"number": 3, "reviews": [{"state": "APPROVED"}]},
+            {"number": 4, "reviews": [{"state": "CHANGES_REQUESTED"}, {"state": "APPROVED"}]},
+            {"number": 5, "reviews": [{"state": "CHANGES_REQUESTED"}, {"state": "APPROVED"}]},
+            {"number": 6, "reviews": [{"state": "CHANGES_REQUESTED"}, {"state": "APPROVED"}]},
+        ]
+        rw = rse.analyze_rework_telemetry(merged_prs)
+        self.assertEqual(rw["reviewed_total"], 5)
+        self.assertEqual(rw["one_shot_prs"], 2)
+        self.assertAlmostEqual(rw["one_shot_rate"], 0.4)
+        self.assertTrue(rw["rework_high"])
+
+        # Live repo pulse computes semantics_conversion without GitHub calls.
+        pulse = rse.collect_repo_evolution_pulse(ROOT, now_utc=NOW)
+        sc = pulse.get("semantics_conversion") or {}
+        self.assertGreater(sc.get("semantics_laws", 0), 0)
+        self.assertGreater(sc.get("registered_laws", 0), 0)
+
+    def test_freshness_window_structured_spec_and_discovery_issue_ingestion(self) -> None:
+        prs = [
+            {
+                "number": 700,
+                "state": "OPEN",
+                "reviews": [
+                    {
+                        "author": "old-rev",
+                        "authorAssociation": "MEMBER",
+                        "submittedAt": _iso_days_ago(30),
+                        "body": "**流程改进建议**\n- scripts/old.py | 30天前的陈旧评论不应再滞留队列 | 应被时间窗自动淘汰\n",
+                    }
+                ],
+                "comments": [],
+            },
+            {
+                "number": 701,
+                "state": "MERGED",
+                "reviews": [
+                    {
+                        "author": "trusted-rev",
+                        "authorAssociation": "COLLABORATOR",
+                        "submittedAt": _iso_days_ago(1),
+                        "body": "**仓库自进化建议**\n- scripts/verification/run_ci_workers.py | core 车道漏预热 tests/semantics 浪费 185s | 预热传递依赖且全量单测绿灯\n",
+                    }
+                ],
+                "comments": [
+                    {
+                        "author": "external-user",
+                        "authorAssociation": "NONE",
+                        "createdAt": _iso_days_ago(0.5),
+                        "body": "**仓库自进化建议**\n- .github/workflows/ci.yml | untrusted external injection | must be ignored\n",
+                    }
+                ],
+            },
+        ]
+        fresh = rse.harvest_micro_rsi_from_prs(prs, now_utc=NOW, max_age_days=14.0)
+        self.assertTrue(all(it.pr_number == 701 for it in fresh))
+
+        specs = rse.select_structured_pr_discoveries(fresh, now_utc=NOW, max_age_days=7.0)
+        self.assertEqual(len(specs), 1)
+        self.assertEqual(specs[0]["pr"], 701)
+        self.assertEqual(specs[0]["target"], "scripts/verification/run_ci_workers.py")
+
+        comm = rse.analyze_community_ecosystem(
+            {
+                "issues_total": 6,
+                "issues": [
+                    {"number": 801, "title": "[Agent Discovery] 清理无效工作流字段", "body": "", "createdAt": _iso_days_ago(1), "author": "m1", "labels": ["kind:infra"], "commentCount": 0},
+                    {"number": 802, "title": "[技术故障] CRLF 绕过约定", "body": "", "createdAt": _iso_days_ago(2), "author": "m2", "labels": ["kind:bug", "kind:infra"], "commentCount": 1},
+                    {"number": 803, "title": "[Agent Discovery] 已被开放 PR 认领修复", "body": "", "createdAt": _iso_days_ago(1), "author": "m3", "labels": ["kind:infra"], "commentCount": 0},
+                    {"number": 804, "title": "[Agent Discovery] 需人类拍板", "body": "", "createdAt": _iso_days_ago(1), "author": "m4", "labels": ["kind:infra", "needs-decision"], "commentCount": 0},
+                    {"number": 805, "title": "[跟踪] 长期观察汇总", "body": "", "createdAt": _iso_days_ago(1), "author": "m5", "labels": ["kind:infra"], "commentCount": 2},
+                    {"number": 806, "title": "[Agent Discovery] 无可信标签不可入池", "body": "", "createdAt": _iso_days_ago(1), "author": "ext", "labels": ["kind:question"], "commentCount": 0},
+                ],
+                "discussions": [],
+            },
+            now_utc=NOW,
+            open_prs=[
+                {"number": 950, "isDraft": False, "title": "fix: resolve #803", "body": "Closes #803"},
+                {"number": 951, "isDraft": True, "title": "wip: draft for #802", "body": "Mentions #802"},
+            ],
+        )
+        self.assertEqual([i["number"] for i in comm["discovery_issues"]], [802, 801])
+
+        queue = rse.build_agent_evolution_queue(
+            {"generated_at": NOW.isoformat(), "open_total": 2, "open_ready": 1, "open_drafts": 1},
+            [],
+            repo_pulse={
+                "available": True,
+                "semantics_conversion": {"semantics_laws": 290, "registered_laws": 144, "unregistered_count": 146, "sample": ["cn_02_003"]},
+            },
+            community=comm,
+            ci_telemetry={"sample_count": 3, "verify_median_s": 510, "verify_national_median_s": 220, "skew_s": 290, "slower_lane": "verify", "slow": True, "imbalanced": True},
+            rework_telemetry={"reviewed_total": 10, "one_shot_prs": 5, "one_shot_rate": 0.5, "rework_prs": [11, 12], "rework_high": True},
+            structured_specs=specs,
+        )
+        ids = [t["id"] for t in queue]
+        self.assertIn("P1-TELEMETRY-CI-SPEED", ids)
+        self.assertIn("P1-TELEMETRY-REWORK", ids)
+        self.assertIn("P1-MISSION-NORMVERIFY-GAP", ids)
+        self.assertIn("P1-DISCOVERY-#801", ids)
+        self.assertIn("P1-DISCOVERY-#802", ids)
+        self.assertIn("P1-SPEC-PR701", ids)
+
+        with tempfile.TemporaryDirectory() as td:
+            paths = rse.write_agent_queue_snapshot(
+                Path(td) / "pub",
+                queue,
+                generated_at=NOW.isoformat(),
+                analysis={"open_total": 2, "open_ready": 1, "open_drafts": 1},
+                repo_pulse={
+                    "available": True,
+                    "norm_verify": {"covered": 1291, "total": 23249, "pct": 5.55},
+                    "semantics_conversion": {"semantics_laws": 290, "registered_laws": 144, "unregistered_count": 146, "sample": ["cn_02_003"]},
+                },
+                workflow_health=[{"path": ".github/workflows/ci.yml", "broken": False}],
+                ci_telemetry={"sample_count": 3, "verify_median_s": 510, "verify_national_median_s": 220, "skew_s": 290, "slower_lane": "verify", "slow": True, "imbalanced": True},
+                rework_telemetry={"reviewed_total": 10, "one_shot_prs": 5, "one_shot_rate": 0.5, "rework_prs": [11, 12], "rework_high": True},
+            )
+            snap_json = json.loads(Path(paths["queue_json"]).read_text(encoding="utf-8"))
+            self.assertEqual(snap_json["schema_version"], 2)
+            self.assertEqual(snap_json["telemetry"]["ci"]["verify_median_s"], 510)
+            snap_md = Path(paths["queue_md"]).read_text(encoding="utf-8")
+            self.assertIn("全仓宏观遥测", snap_md)
+            self.assertIn("P1-TELEMETRY-CI-SPEED", snap_md)
+            self.assertIn("P1-MISSION-NORMVERIFY-GAP", snap_md)
+            self.assertIn("[Agent Discovery]", snap_md)
+
 
 if __name__ == "__main__":
     unittest.main()
