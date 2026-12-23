@@ -211,4 +211,7 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     query (some false) actor actor event removal == some (.power, none, none) &&
     query (some false) person person event removal == some (.power, none, none) &&
     query (some true) actor person event removal == none
+
+-- The selected sentence must expose the same operations as its named nodes.
+example : (localRecall.modelAt .amended2018).map (·.expected.recallAt) = some localRecall.recallAt := rfl
 CNLAW-END-TESTS -/

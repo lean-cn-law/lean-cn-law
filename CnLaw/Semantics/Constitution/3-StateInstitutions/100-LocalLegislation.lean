@@ -276,4 +276,10 @@ open CnLawNational.N.Constitution.S001
     query draft law (some (divisionOutline.kindProvince, city)) == none &&
     query draft law (some (divisionOutline.kindAutonomousRegion, regionId)) == none &&
     query city law (some (divisionOutline.kindProvince, regionId)) == none
+
+-- The selected sentence must expose the same operations as its named nodes.
+example : (provinceLegislation.modelAt .amended2018).map (·.expected.nonConflictAt) = some provinceLegislation.nonConflictAt := rfl
+example : (provinceLegislation.modelAt .amended2018).map (·.expected.procedure) = some provinceLegislation.procedure := rfl
+example : (cityLegislation.modelAt .amended2018).map (·.expected.nonConflictAt) = some cityLegislation.nonConflictAt := rfl
+example : (cityLegislation.modelAt .amended2018).map (·.expected.procedure) = some cityLegislation.procedure := rfl
 CNLAW-END-TESTS -/

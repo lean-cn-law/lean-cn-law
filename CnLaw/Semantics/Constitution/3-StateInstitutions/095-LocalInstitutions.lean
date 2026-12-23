@@ -264,4 +264,7 @@ open CnLawNational.N.Constitution.S001
       check subject (fun _ _ _ _ _ => .established) == .established &&
       check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&
       check subject (fun _ _ _ _ b => if b.2.2.1 == 6 then .established else .negated) == .negated
+
+-- The selected sentence must expose the same operations as its named nodes.
+example : (autonomousLocal.modelAt .amended2018).map (·.expected.required) = some autonomousLocal.required := rfl
 CNLAW-END-TESTS -/

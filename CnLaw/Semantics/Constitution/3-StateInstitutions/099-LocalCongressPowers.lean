@@ -293,4 +293,8 @@ open CnLawNational.N.Constitution.S001
     test 20201202 actor issuer decision == some (none, none) &&
     test 20201201 issuer actor decision == some (none, none) &&
     test 20201201 actor issuer actor == some (none, none)
+
+-- The selected sentence must expose the same operations as its named nodes.
+example : (countyOversight.modelAt .amended2018).map (·.expected.reviewScope) = some countyOversight.reviewScope := rfl
+example : (countyOversight.modelAt .amended2018).map (·.expected.remedyAt) = some countyOversight.remedyAt := rfl
 CNLAW-END-TESTS -/
