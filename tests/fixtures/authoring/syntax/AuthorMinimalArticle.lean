@@ -809,6 +809,21 @@ open CnLaw.Organization in
       limited.activeStatus (3, some false, .negated) == .negated
   | _, _ => false
 
+-- Distinct legal effects are evaluated separately. An exception to
+-- one of them does not imply priority or a new effect for the others.
+open CnLaw.Organization in
+#guard
+  let duty := CompiledCondition.scope.toRule CnLaw.NKind.duty
+  let limited := CompiledCondition.scope.toRule CnLaw.NKind.power
+    (exceptionPlan := some CompiledCondition.scope)
+  let right := CompiledCondition.scope.toRule CnLaw.NKind.right
+  let check : FactStatus → List (Except FactStatus CnLaw.NKind) := fun status => [duty, limited, right].map fun rule => rule.conclusion status
+  match check .established, check .undetermined, check .negated with
+  | [.ok .duty, .error .negated, .ok .right],
+    [.error .undetermined, .error .undetermined, .error .undetermined],
+    [.error .negated, .error .negated, .error .negated] => true
+  | _, _, _ => false
+
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
 #check

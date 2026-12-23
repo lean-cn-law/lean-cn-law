@@ -165,12 +165,16 @@ def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
   if actor == subject && members.any (fun entry => entry.1 == action && entry.2.1 == matter)
   then some (plan.evaluate facts) else none
 
+/-- With no additional conditional constituent the query supplies only
+the status of the rule's scope, including its temporal applicability. -/
+def CompiledCondition.scope : CompiledCondition FactStatus := ⟨id, []⟩
+
 /-- Apply the effect selected by the interpretation to the compiled
 condition. Scope, actor and case checks come from the same observation.
 An absent exception clause imposes no block. A declared exception is
 evaluated in exactly the same context, preserving unresolved evidence. -/
 def CompiledCondition.toRule (plan : CompiledCondition Facts)
-    (effect : Effect) (scope : Facts → List FactStatus)
+    (effect : Effect) (scope : Facts → List FactStatus := fun _ => [])
     (exceptionPlan : Option (CompiledCondition Facts) := none) :
     RulePair.Rule Facts Effect FactStatus where
   applies facts := (scope facts).foldr FactStatus.and (plan.evaluate facts)

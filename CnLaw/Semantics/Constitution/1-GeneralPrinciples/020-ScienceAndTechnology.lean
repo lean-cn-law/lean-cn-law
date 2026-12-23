@@ -67,7 +67,7 @@ formalized_article article20
         | VERB "奖励" =>
             model awardPolicy :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
-              { applies := id, blocked := fun _ => .negated, effect := .duty } =>
+              (CnLaw.Syntax.CompiledCondition.scope.toRule .duty) =>
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
         | NOUN collect awardObjects  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
           | NOUN export_term researchResultTerm  -- AI 层级原文：名词短语｜科学研究成果

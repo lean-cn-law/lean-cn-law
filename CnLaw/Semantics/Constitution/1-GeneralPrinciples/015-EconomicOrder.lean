@@ -217,7 +217,7 @@ formalized_article article15
       , { formalization := fun node =>
             model duty :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
-              { applies := id, blocked := fun _ => .negated, effect := .duty } =>
+              (CnLaw.Syntax.CompiledCondition.scope.toRule .duty) =>
             model root_field duties :
               (FactStatus → ObjectId → List (NKind × ObjectId × FactStatus)) :=
               (fun inScope who =>
