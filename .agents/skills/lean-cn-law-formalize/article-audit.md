@@ -26,6 +26,8 @@
 
 核验器先按被核验的版次选择法源和规则。第 009 条核对禁止侵占或破坏自然资源时，行为节点可直接读取 `prohibitEncroachment.encroach` 和 `prohibitEncroachment.damage`，当版的禁令及适用条件仍由 `ban.expected.rule` 给出。核对用的预期编号必须独立，不能从被核对的节点反向生成。只改一个节点的引用，验证即使原文未变也能识别错绑。
 
+个案查询逐项返回动作和证据状态时，直接调用本句的适用条件。第 011 条 1999 年版的 `administration` 先核对时效与两个经济类别，`regulation` 再分别核对引导、监督、管理。两个类别的组合取自 `twoRegulatoryTargets`。避免在查询里重写判断。唯一的事实组合函数可由查询依赖推出，保留同文改动组合关系、仅一个类别成立、时效未知的反例。
+
 检查整句结果时，分别验证字段集合、字段类型和字段值。第 004 条的 `culturalFreedoms.holders` 是权利主体类别，`freedomsFor` 是根据成员证据返回权利的函数。测试直接读取前者的节点后，即使编译成功，也要拒绝整句结果丢失前者、改为返回后者的变更。适配器若接收外部模型，用只改变传入主体的反例核验它确实读取了参数。
 
 若本句的分类读取 `value := .classification (·.subject) (·.category)`，或 `NodeProjection.field`、`NodeProjection.fixedModifierWord` 从本句的 `subjectBinding` 读取具名字段，直接定义对应的 `model`。第 001 条的 `shape.regime.id` 需要 `regime`，内部的 `id` 属于政体对象。核对时用任意时间类型检查整句投影等于对应节点，并保留对传入模型的独立检查。仅有同名局部变量、其他句子的绑定或说明文字均不足以选择字段。

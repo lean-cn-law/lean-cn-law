@@ -483,7 +483,7 @@ formalized_article article11
             model supplementObject := individualSupplement.complementContext =>
                 { explanation := "其后的补充地位以社会主义公有制经济为对象。" }
       | NOUN "补充" =>
-          model root_field supplement :
+          model supplement :
             (FactStatus × FactStatus → FactStatus) :=
             (fun (inScope, privateEconomy) => inScope.and privateEconomy) =>
               { explanation := "旧第三款定性为补充，不与 1999 年的市场经济组成部分混同。" }
@@ -495,8 +495,8 @@ formalized_article article11
                   privateSupplement.complementedOwnership privateSupplement.complementedIdeology)) =>
             model supplementFromSource :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun withinEdition classifies => withinEdition.and
-                (classifies privateSupplement.subjectEconomy privateSupplement.subjectCharacter)) => node }
+              (fun withinEdition classifies => privateSupplement.supplement
+                (withinEdition, classifies privateSupplement.subjectEconomy privateSupplement.subjectCharacter)) => node }
     | PUNCT "。"
 
   | S protectAndAdministerPrivate source 11 "3" retained_from .amended1988 through .amended1993
@@ -594,7 +594,7 @@ formalized_article article11
                 { explanation := "是本版监管并列中的独立行为。" }
         , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。",
             formalization := fun node =>
-              model root_field administration := FactStatus.and =>
+              model administration := FactStatus.and =>
               model regulation :
                 (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
@@ -604,7 +604,8 @@ formalized_article article11
                     protectAndAdministerPrivate.regulatedPrivate protectAndAdministerPrivate.regulatedCharacter
                   (protectAndAdministerPrivate.regulatoryActions protectAndAdministerPrivate.guide
                     protectAndAdministerPrivate.supervise protectAndAdministerPrivate.manage).map fun action =>
-                    (action, (scope.and market).and (applies protectAndAdministerPrivate.implementation action))) => node }
+                    (action, (protectAndAdministerPrivate.administration scope market).and
+                      (applies protectAndAdministerPrivate.implementation action))) => node }
     | PUNCT "。"
 
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
@@ -653,21 +654,22 @@ formalized_article article11
               { explanation := "是本版监管并列中的独立行为。" }
       , { description := "三项行为共用两个所列对象；不把 2004 年才采用的对象表述带回这一版。",
           formalization := fun node =>
-            model root_field administration :
+            model administration :
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (inScope, individual, privateEconomy) => inScope.and (individual.or privateEconomy)) =>
+              (fun (inScope, individual, privateEconomy) =>
+                inScope.and (administerIndividualAndPrivate.twoRegulatoryTargets individual privateEconomy)) =>
             model regulation :
               (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun inScope actor classify applies =>
                 let scope := if actor == administerIndividualAndPrivate.state then inScope else .negated
-                let market := administerIndividualAndPrivate.twoRegulatoryTargets
-                  (classify administerIndividualAndPrivate.individualObject
-                    administerIndividualAndPrivate.individualCharacter)
-                  (classify administerIndividualAndPrivate.privateObject administerIndividualAndPrivate.privateCharacter)
+                let applicable := administerIndividualAndPrivate.administration
+                  (scope, classify administerIndividualAndPrivate.individualObject
+                    administerIndividualAndPrivate.individualCharacter,
+                   classify administerIndividualAndPrivate.privateObject administerIndividualAndPrivate.privateCharacter)
                 (administerIndividualAndPrivate.regulatoryActions administerIndividualAndPrivate.guide
                   administerIndividualAndPrivate.supervise administerIndividualAndPrivate.manage).map fun action =>
-                  (action, (scope.and market).and (applies administerIndividualAndPrivate.implementation action))) => node }
+                  (action, applicable.and (applies administerIndividualAndPrivate.implementation action))) => node }
     | PUNCT "。"
 
   | S promoteAndSupervise source 11 "2"
@@ -992,6 +994,16 @@ private def otherRightsAt (edition : Edition) (rightsStatus interestsStatus : Fa
   (fun id _ => if id == marketComponent.nonPublicEconomy then .established else .negated)
   (fun _ _ => .established)).all (·.2 == .negated)
 
+
+-- Only the private-economy branch is established. The administrative
+-- action and its own evidence remain necessary for every item.
+#guard (administerIndividualAndPrivate.regulation .established administerIndividualAndPrivate.state
+  (fun id kind => if id == permitPrivateEconomy.privateEconomy && kind == permitPrivateEconomy.privateCharacter
+    then .established else .negated)
+  (fun _ _ => .established)).map Prod.snd == [.established, .established, .established]
+#guard (administerIndividualAndPrivate.regulation .undetermined administerIndividualAndPrivate.state
+  (fun _ _ => .established) (fun _ _ => .established)).map Prod.snd ==
+    [.undetermined, .undetermined, .undetermined]
 
 -- Unknown development scope affects every promotion duty, not either regulatory duty.
 #guard (competenceExamples .amended2018 .established .established .undetermined).any (fun (promotion, regulation) =>

@@ -709,6 +709,24 @@ example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
 #guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
   !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- The query refines one decision per action. Preserve the decision as a
+-- function, so that callers can supply facts different from the example.
+open CnLaw.Organization in
+formalized_article actionDecisionExample retained_from .enacted2020 where
+  | S actionDecision source 145 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model gate := FactStatus.and =>
+          model verifyAt : (FactStatus → (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
+            (fun scope facts => [(actionDecision.act, actionDecision.gate scope
+              (facts actionDecision.agent actionDecision.act))]) => node }
+
+example : actionDecision.model.Shape := ⟨actionDecision.gate⟩
+#guard actionDecision.model.expected.gate .established .undetermined == .undetermined
+#guard actionDecision.verifyAt .negated (fun _ _ => .established) == [(⟨"x"⟩, .negated)]
+
 -- Adding an observer to the case query does not change the decision
 -- that a caller can evaluate with its own evidence.
 open CnLaw.Organization in

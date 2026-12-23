@@ -5403,6 +5403,23 @@ private def operationInput? (spec : TSyntax `articlePhraseExport) : Option Name 
   guard (op.raw.isIdent && (namedOperation? spec).isNone)
   return id.getId
 
+/-- A decision over a tuple of facts, independent of the evidence provider. -/
+private def evidenceFold (ty : TSyntax `term) : MacroM Bool := do
+  let status := fun (t : Syntax) => do
+    if !t.isIdent then return false
+    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName t.getId | return false
+    return true
+  let `(($domain:term → $codomain:term)) := ty | return false
+  unless ← status codomain.raw do return false
+  let mut cursor := domain
+  let mut arity := 0
+  while true do
+    let `($a:term × $b:term) := cursor | break
+    unless ← status a.raw do return false
+    arity := arity + 1
+    cursor := b
+  return arity > 0 && (← status cursor.raw)
+
 private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax :=
   tree.rewriteBottomUpM fun stx => do
     let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
@@ -5652,26 +5669,11 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
     -- For parallel clauses, keep one evidence fold per clause only when
     -- its own query actually consumes it. Check the resolved dependency.
     if selected.isEmpty && content.size > 1 && content.all (fun c => c.raw[1].getId == `S) then
-      let status := fun (t : Syntax) => do
-        if !t.isIdent then return false
-        let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName t.getId | return false
-        return true
       let mut folds : NameSet := {}
       let mut verified := #[]
       for clause in content do
         let localModels := phrases.filter (owns clause)
-        let mut candidates := #[]
-        for p in localModels do
-          let `(($domain:term → $codomain:term)) := p.type | continue
-          unless ← status codomain.raw do continue
-          let mut cursor := domain
-          let mut arity := 0
-          while true do
-            let `($a:term × $b:term) := cursor | break
-            unless ← status a.raw do break
-            arity := arity + 1
-            cursor := b
-          if arity > 0 && (← status cursor.raw) then candidates := candidates.push p
+        let candidates ← localModels.filterM fun p => evidenceFold p.type
         let #[fold] := candidates | break
         let users := localModels.filter fun q =>
           isQuery q && q.name.getId != fold.name.getId &&
@@ -5893,8 +5895,16 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
   let mut users : NameMap NameSet := {}
   let mut evaluators : Array (NamedModelWord × Bool × Nat × Syntax) := #[]
   let mut queries : NameSet := {}
+  let mut operators : NameMap Ident := {}
   for part in item.topDown do
     unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
+    -- A named binary fold can be supplied directly by the kernel.
+    -- Restrict it to the immediately enclosing model chain.
+    if let `(model $op:ident := $fn:ident => model $consumer:ident : $_:term := $_:term => $_:term) :=
+        (⟨part⟩ : TSyntax `term) then
+      if let [(decl, [])] ← Macro.resolveGlobalName fn.getId then
+        if decl == `CnLaw.Organization.FactStatus.and || decl == `CnLaw.Organization.FactStatus.or then
+          operators := operators.insert (mapping ++ consumer.getId) op
     let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | continue
     let key := mapping ++ name.getId
@@ -5933,7 +5943,7 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
       let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName tail.raw.getId | continue
       evidence := evidence || arity == 1
       relational := relational || arity > 1
-    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping)) then
+    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← evidenceFold ty)) then
       if let `((fun $_* => $_)) := value then
         evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
           none, none, none, none, none⟩, relational, objects, cursor)
@@ -5945,7 +5955,18 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
   let mut checks := #[]
   -- A query taking multi-object evidence may refine a simpler decision.
   -- Keep the unique decision it evaluates, never choose by field order.
-  let mut pairs := #[]
+  let mut pairs : Array (Ident × Ident) := #[]
+  let mut actionQueries : NameSet := {}
+  for (q, relational, _, result) in evaluators do
+    unless relational do continue
+    let `(List ($id:ident × $status:ident)) := (⟨result⟩ : TSyntax `term) | continue
+    let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName id.getId | continue
+    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName status.getId | continue
+    actionQueries := actionQueries.insert q.bound.getId
+    if let some op := operators.get? q.bound.getId then
+      let bound := mkIdentFrom op (mapping ++ op.getId)
+      if (articleReads {} q.value.raw true).contains bound.getId then
+        pairs := pairs.push (bound, q.bound)
   for (p, detailed, inputs, base) in evaluators do
     if detailed then continue
     for (q, richer, supplied, result) in evaluators do
@@ -5969,17 +5990,18 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
         -- Refining just a callback on the same arguments may expose
         -- an intermediate step of a longer chain. Require a new object
         -- argument or a decision unpacking a tuple of facts.
-        let grouped := match p.type with
-          | `(($_:term × $_:term → $_:term)) => true
-          | _ => false
+        let grouped ← evidenceFold p.type
+        -- A single applicability decision can govern multiple actions.
+        -- The richer query must actually read that decision.
+        let perAction := actionQueries.contains q.bound.getId
         let decision ← match ty base with
           | `($status:ident) | `($status:ident × $_) => isStatus status
           | _ => pure false
         let same := decision && base == result && (supplied > inputs || grouped)
-        if same || enriches then pairs := pairs.push (p, q)
+        if same || enriches || (grouped && perAction) then pairs := pairs.push (p.bound, q.bound)
   if let #[(source, consumer)] := pairs then
-    selected := selected.insert source.bound.getId
-    checks := checks.push (← verifyModelRead consumer.bound source.bound "inferred sentence result is not read by its query")
+    selected := selected.insert source.getId
+    checks := checks.push (← verifyModelRead consumer source "inferred sentence result is not read by its query")
   for rule in rules.toList do
     let [q] := (users.getD rule {}).toList | continue
     if exportedInputs.contains q || !queries.contains q then continue
@@ -6000,11 +6022,8 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
           e.getAppArgs[2]?.any (fun arg => arg.isConstOf ``$source)).isSome do
         throwError "inferred evidence query does not evaluate its source rule"))
   if selected.isEmpty then return (item, #[])
-  let result ← item.rewriteBottomUpM fun part => do
-    let `(model $name:ident : $ty:term := $value:term => $rest:term) :=
-      (⟨part⟩ : TSyntax `term) | return part
-    unless selected.contains (mapping ++ name.getId) do return part
-    return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
+  let names := selected.foldl (fun acc key => acc.insert (Name.mkSimple key.getString!)) ({} : NameSet)
+  let result ← promoteResults names item
   return (result, checks)
 
 /-- Follow named dependencies once, independently of which projections
