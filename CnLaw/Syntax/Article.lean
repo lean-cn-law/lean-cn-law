@@ -5430,6 +5430,52 @@ private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax 
     unless selected.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
 
+/-- Project the participants of a unique relation. For an attribution
+    nested inside another attribution, the enclosing one fixes the scope.
+    Coordinated properties retain their own ordered slots. -/
+private def relationOperands (children : Array (TSyntax `articleIndentedLine))
+    (direct : NameSet) (words phrases : Array NamedModelWord) :
+    MacroM (Option (NameSet × Array (TSyntax `command))) := do
+  let mut roles : Array (NamedModelWord × Ident × Ident) := #[]
+  let mut relations := 0
+  let mut attributes := #[]
+  for p in phrases do
+    let t := if p.type.raw.isOfKind ``Lean.Parser.Term.paren then p.type.raw[1] else p.type.raw
+    unless t.isOfKind ``Lean.Parser.Term.app && t[0].isIdent do continue
+    let [(decl, [])] ← Macro.resolveGlobalName t[0].getId | continue
+    if decl == `CnLaw.Objects.ObjectRelation then
+      unless direct.contains p.name.getId do return none
+      let `(⟨(fun $r:ident => if $b:ident then .inl $a:ident else .inr $c:ident), $_⟩) := p.value | return none
+      unless r.getId == b.getId && a.getId.getRoot != r.getId && c.getId.getRoot != r.getId do return none
+      roles := roles.push (p, a, c)
+      relations := relations + 1
+    if decl == `CnLaw.Objects.PropertyCoordination then
+      let `(⟨$_, $a:ident, $b:ident⟩) := p.value | return none
+      roles := roles.push (p, a, b)
+    if decl == `CnLaw.Objects.PropertyAttribution then attributes := attributes.push p
+  unless relations == 1 do return none
+  let owns := fun (q : NamedModelWord) (part : Syntax) =>
+    match (⟨part⟩ : TSyntax `term) with
+    | `(model $id:ident $[: $_:term]? := $_:term => $_:term) => id.getId == q.name.getId
+    | _ => false
+  for p in attributes do
+    let nested := fun (phrase : Syntax) => Id.run do
+      let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_key:ident := $_val:term)]? $[[$_pair:ident]]? $parts:articleIndentedLine* , $note:term) := (⟨phrase⟩ : TSyntax `articleIndentedLine) | return false
+      return parts.any (fun part => (part.raw.find? (owns p)).isSome) &&
+        attributes.any (fun q => (note.raw.find? (owns q)).isSome)
+    if children.any (fun child => (child.raw.find? nested).isSome) then continue
+    let `(⟨$a:ident, $b:ident⟩) := p.value | return none
+    roles := roles.push (p, a, b)
+  let mut fields : NameSet := {}
+  let mut checks := #[]
+  for (p, a, b) in roles do
+    for ref in #[a, b] do
+      let #[w] := words.filter (fun w => ref.getId == w.name.getId || ref.getId == w.bound.getId) | return none
+      if fields.contains w.name.getId then return none
+      fields := fields.insert w.name.getId
+      checks := checks.push (← verifyModelRead p.bound w.bound "relation does not read its named participant")
+  return some (fields, checks)
+
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
@@ -5669,6 +5715,10 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
             if words.any (fun x => readsSentenceNode x w.value.raw) then valid := false
             slots := slots.insert w.name.getId
           if valid && slots.toList.length > 1 then selected := slots
+    if selected.isEmpty then
+      if let some (slots, verified) ← relationOperands children directResults words phrases then
+        selected := slots
+        checks := checks ++ verified
     -- For parallel clauses, keep one evidence fold per clause only when
     -- its own query actually consumes it. Check the resolved dependency.
     if selected.isEmpty && content.size > 1 && content.all (fun c => c.raw[1].getId == `S) then

@@ -266,7 +266,7 @@ formalized_article article3
                 { explanation := "被划分的是这些机关的职权，不是机关身份或行政区域。" }
         | PART "的"
       | NOUN "划分" =>
-          model root_field division : ObjectId :=
+          model division : ObjectId :=
             ⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ =>
               { explanation := "「职权划分」是本款所规范的对象，不等于已经完成或认可某一具体权限配置。"
                 scopeFacets := [⟨"对象范围", "本款只提出划分原则；具体职权须从有效法源及组织形式核对。"⟩] }
@@ -290,7 +290,7 @@ formalized_article article3
                         { explanation := "复用本句的中央一端，是领导关系的主体。" }
                   | PART "的"
                 | NOUN "统一领导" =>
-                    model root_field centralLeadership : ObjectId :=
+                    model centralLeadership : ObjectId :=
                       ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ =>
                         { explanation := "领导关系由同层的「中央的」限定；不等于对具体行为授权。" }
                 , { description := "「中央的统一领导」是「在……下」所引出的领导体制限定。"
@@ -311,7 +311,7 @@ formalized_article article3
                   model extent : ObjectId := ⟨"cn.constitution.art3.fullExercise"⟩ =>
                     { explanation := "定性限定「发挥」的程度，不规定任何数值门槛。" }
               | VERB "发挥" =>
-                  model root_field localExercise : ObjectId :=
+                  model localExercise : ObjectId :=
                     ⟨"cn.constitution.art3.givePlayToLocalInitiative"⟩ =>
                       { explanation := "发挥地方主动性、积极性，不在此设立具体权力。" }
               | NOUN  -- AI 层级原文：名词短语｜地方的主动性、积极性
@@ -322,13 +322,13 @@ formalized_article article3
                   | PART "的"
                 | NOUN  -- AI 层级原文：名词短语｜主动性、积极性
                   | NOUN "主动性" =>
-                      model root_field localInitiative : ObjectId :=
+                      model localInitiative : ObjectId :=
                         ⟨"cn.constitution.art3.localInitiative"⟩ =>
                           { explanation := "「主动性」是要求在中央统一领导下充分发挥的地方面向。"
                             scopeFacets := [⟨"关系范围", "主动性不是脱离中央统一领导或法律的自主权。"⟩] }
                   | PUNCT "、"
                   | NOUN "积极性" .conj =>
-                      model root_field localEnthusiasm : ObjectId :=
+                      model localEnthusiasm : ObjectId :=
                         ⟨"cn.constitution.art3.localEnthusiasm"⟩ =>
                           { explanation := "「积极性」与「主动性」并列，是同一原则下并列要求充分发挥的另一个面向。"
                             scopeFacets := [⟨"关系范围", "不把两个并列词读成互相替代，也不当成具体职权清单。"⟩] }
@@ -347,7 +347,7 @@ formalized_article article3
                     ⟨localExercise, centralLeadership⟩ => node }
           | PART "的"
         | NOUN "原则" =>
-            model root_field divisionPrinciple : ObjectId :=
+            model divisionPrinciple : ObjectId :=
               ⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ =>
                 { explanation := "中心词「原则」承接整个前置修饰语。"
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
@@ -993,6 +993,17 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
   (ConstitutionOrganization.modes.select wrong).isEmpty &&
   !(ConstitutionOrganization.actors.select actual).isEmpty &&
   (ConstitutionOrganization.actors.select actual) == (ConstitutionOrganization.actors.select wrong)
+
+-- Only vary one role in the supplied record. Keep all source nodes intact.
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
+#guard
+  let m := centralLocalDivision.model.expected
+  let check := ConstitutionOrganization.division.select
+  check m == [m.centralLeadership, m.localInitiative, m.localEnthusiasm] &&
+    [{ m with division := m.divisionPrinciple }, { m with divisionPrinciple := m.division },
+     { m with centralLeadership := m.localExercise }, { m with localExercise := m.centralLeadership },
+     { m with localInitiative := m.localEnthusiasm }, { m with localEnthusiasm := m.localInitiative }].all
+      (fun wrong => (check wrong).isEmpty)
 
 -- Keep both deduplicated lists intact while changing one of twelve edges.
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority

@@ -774,6 +774,40 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
             model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
     | PUNCT "."
 
+-- Relation arguments are part of the returned model. Its operator is not.
+formalized_article relationArguments retained_from .enacted2020 where
+  | S governedPair source 150 "1"
+    | NOUN
+      | ADJ "Q" => model qualifier : ObjectId := ⟨"q"⟩ => { explanation := "Modifier." }
+      | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
+    | VERB
+      | VERB "X" => model link : ObjectId := ⟨"x"⟩ => { explanation := "Relation." }
+      | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+          model edge : (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
+            ⟨(fun role => if role then .inl governedPair.origin else .inr governedPair.target),
+              governedPair.link⟩ => node }
+
+example : governedPair.model.Shape := ⟨governedPair.origin, governedPair.target⟩
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article ambiguousArguments retained_from .enacted2020 where
+  | S competingPair source 151 "1"
+    | NOUN
+      | ADJ "Q" => model qualifier : ObjectId := ⟨"q"⟩ => { explanation := "Modifier." }
+      | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
+    | VERB
+      | VERB "X" => model link : ObjectId := ⟨"x"⟩ => { explanation := "Relation." }
+      | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+          model edge : (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
+            ⟨(fun role => if role then .inl competingPair.origin else .inr competingPair.target),
+              competingPair.link⟩ =>
+          model reverseEdge : (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
+            ⟨(fun role => if role then .inl competingPair.target else .inr competingPair.origin),
+              competingPair.link⟩ => node }
+
 -- A standalone norm kind survives a case evaluator that reads all lexical inputs.
 open CnLaw.Organization in
 formalized_article normAndEvidence retained_from .enacted2020 where
