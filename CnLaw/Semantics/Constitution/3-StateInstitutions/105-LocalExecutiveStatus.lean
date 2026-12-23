@@ -115,7 +115,7 @@ formalized_article article105
             model system := councilResponsibility.responsibility =>
               { explanation := "共用负责制关系，不引入国务院的负责主体。" }
       , { formalization := fun node =>
-          model root_field applies :=
+          model applies :=
             (fun (organ : CnLaw.Objects.ObjectRef) (office : ObjectId) =>
               if organ == executiveResponsibility.actor && executiveResponsibility.heads.contains office then
                 some (executiveResponsibility.practice, office, executiveResponsibility.system)

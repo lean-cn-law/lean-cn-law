@@ -101,7 +101,7 @@ formalized_article article101
                 model townDeputy : ObjectId := ⟨"cn.office.town.deputy"⟩ =>
                   { explanation := "镇政府副职。" }
       , { formalization := fun node =>
-          model root_field authority :=
+          model authority :=
             (fun (action office : ObjectId) =>
               if executiveHeads.actions.contains action &&
                 executiveHeads.positions.any (fun pair => pair.1 == office || pair.2 == office) then
@@ -201,7 +201,7 @@ formalized_article article101
                 { explanation := "由该级常委会批准。" }
         | VERB "批准" => model approve := powers.approvePlan.id => { explanation := "批准须有独立证据。" }
       , { formalization := fun node =>
-          model root_field procedureAt :=
+          model procedureAt :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event act institution position
                 candidate superiorChief committee => do
               let .category sys cat := procuratorApproval.owner | none

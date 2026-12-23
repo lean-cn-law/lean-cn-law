@@ -261,7 +261,7 @@ formalized_article article107
               model divide := StateCouncilPowers.powers.territorialDivisionBinding180.id =>
                 { explanation := "区域划分。" }
       , { formalization := fun node =>
-          model root_field authority :=
+          model authority :=
             (fun region place subject =>
               if townshipDivision.principals.contains region && townshipDivision.territories.contains place &&
                  townshipDivision.subjects.contains subject then

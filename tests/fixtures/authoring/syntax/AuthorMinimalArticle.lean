@@ -291,6 +291,39 @@ formalized_article incompleteSummary retained_from .enacted2020 where
 
 example : partialResult.model.Shape := ⟨partialResult.members⟩
 
+-- A collection within the first phrase supplies a direct sentence result.
+-- Moving the same calculation down into the collection keeps it local.
+formalized_article nestedSummary retained_from .enacted2020 where
+  | S outerSummary source 132 "1"
+    | NOUN
+      | NOUN collect members
+        | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model summary := (outerSummary.act, outerSummary.members) => node }
+
+example : outerSummary.model.expected.summary =
+    (outerSummary.act, [outerSummary.first, outerSummary.second]) := rfl
+example : outerSummary.model.expected.members = outerSummary.members := rfl
+
+formalized_article nestedLocal retained_from .enacted2020 where
+  | S innerSummary source 133 "1"
+    | NOUN
+      | NOUN collect members
+        | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+        | CCONJ "&"
+        | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+        , { formalization := fun node =>
+            model summary := (innerSummary.act, innerSummary.members) => node }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+
+example : innerSummary.model.Shape := ⟨innerSummary.members⟩
+example : innerSummary.summary = (innerSummary.act, innerSummary.members) := rfl
+
 /- The author can explain a connector without restating its direct syntax
 relation. The surrounding phrase must still have a direct conjunct. -/
 formalized_article reviewedExample retained_from .enacted2020 where

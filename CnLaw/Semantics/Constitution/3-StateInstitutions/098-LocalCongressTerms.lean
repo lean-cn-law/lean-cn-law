@@ -49,7 +49,7 @@ formalized_article article98
         | NUM "五" => model years : Nat := 5 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
-          model root_field termFor :=
+          model termFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == originalFive.body && originalFive.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
@@ -102,7 +102,7 @@ formalized_article article98
         | NUM "三" => model years : Nat := 3 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
-          model root_field termFor :=
+          model termFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == originalThree.body && originalThree.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
@@ -145,7 +145,7 @@ formalized_article article98
         | NUM "五" => model years : Nat := 5 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
-          model root_field termFor :=
+          model termFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == revisedFive.body && revisedFive.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then
@@ -180,7 +180,7 @@ formalized_article article98
         | NUM "三" => model years : Nat := 3 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
       , { formalization := fun node =>
-          model root_field termFor :=
+          model termFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (kind : ObjectId) (districts : Option Bool) =>
               if body == revisedThree.body && revisedThree.areas.any (fun item =>
                   item.1 == kind && (item.2.isNone || item.2 == districts)) then

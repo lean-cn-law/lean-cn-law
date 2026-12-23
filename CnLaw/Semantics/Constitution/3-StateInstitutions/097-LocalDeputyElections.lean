@@ -162,7 +162,7 @@ formalized_article article97
               { explanation := "须有法律规定。" }
       | VERB "规定" => model prescribe := reservation.prescribe => { explanation := "不从产生办法推出具体名额。" }
       , { formalization := fun node =>
-          model root_field regulatedBy :=
+          model regulatedBy :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) provision matter => do
               let .category sys cat := localQuota.owner | none
               if localQuota.matters.contains matter then

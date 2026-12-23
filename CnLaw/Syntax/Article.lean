@@ -5079,21 +5079,33 @@ phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
 private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) (tree : Syntax) (words : Array NamedModelWord) :
     MacroM (Option Syntax) := do
-  for word in words do
-    if word.role.isSome then
-      -- A nested collection alone does not expose the enclosing operation.
-      let direct := children.any fun line =>
-        match line with
-        | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* $[, $_review:term]?) =>
-          exports.any fun spec => match spec with
-            | `(articlePhraseExport| collect $id:ident) => id.getId == word.name.getId
-            | _ => false
-        | _ => false
-      unless direct do return none
   if (finalWords words).size < 2 then return none
+  -- A collection can be nested in a subject or object. In that case only
+  -- consider the sole model of a direct sentence child, never a local operation.
+  let mut nested := false
+  for word in words do
+    if word.role.isNone then continue
+    let matchesCollection := fun (stx : Syntax) =>
+      match (⟨stx⟩ : TSyntax `articlePhraseExport) with
+      | `(articlePhraseExport| collect $id:ident) => id.getId == word.name.getId
+      | _ => false
+    if children.any (fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+        c.raw[4].getArgs.any matchesCollection) then continue
+    unless children.any (fun c => (c.raw.find? matchesCollection).isSome) do return none
+    nested := true
+  let mut directResults : NameSet := {}
+  if nested then
+    for child in children do
+      let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
+      let some (_, some body) ← splitPhraseFields review | continue
+      let `(fun $node:ident => model $id:ident $[: $_:term]? := $_:term => $out:ident) := body | continue
+      if out.getId == node.getId then directResults := directResults.insert id.getId
+    if directResults.isEmpty then return none
+  let allowed := directResults
   let visit : Syntax → StateT Nat MacroM Syntax := fun stx => do
     let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
         (⟨stx⟩ : TSyntax `term) | return stx
+    if !allowed.isEmpty && !allowed.contains name.getId then return stx
     if words.any (fun word => word.name.getId == name.getId) then return stx
     let bound := mkIdentFrom name (mapping ++ name.getId)
     let node : NamedModelWord := ⟨name, bound, ← nodeValueType ty value, value,

@@ -140,7 +140,6 @@ formalized_article article44
           model support : ObjectId := ⟨"cn.constitution.art44.supportForRetiredLife"⟩ =>
             { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }
       , { formalization := fun node =>
-            model protectionModality : NKind := .right =>
             model protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
             model root_field protection :
@@ -149,7 +148,7 @@ formalized_article article44
               { applies := fun (scope, retired) => scope.and
                   (retired protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement)
                 blocked := fun _ => .negated
-                effect := (protectRetiredLife.protectionModality, protectRetiredLife.protectedLife.subject,
+                effect := (.right, protectRetiredLife.protectedLife.subject,
                   protectRetiredLife.state, protectRetiredLife.society) } =>
             model measuresFor :
               (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

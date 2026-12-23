@@ -48,7 +48,6 @@ formalized_article article39
           model infringement : ObjectId := ⟨"cn.constitution.art39.infringement"⟩ =>
             { explanation := "指对住宅的侵犯行为，不是整句所确认的权利。" }
       , { formalization := fun node =>
-            model rightModality : NKind := .right =>
             model protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
             model root_field protection :
@@ -58,7 +57,7 @@ formalized_article article39
                   let citizenship := dwellingInviolable.citizenship
                   scope.and ((citizenship.activeStatus identity).and residence)
                 blocked := fun _ => .negated
-                effect := (dwellingInviolable.rightModality, dwellingInviolable.protectedAgainst.subject) } =>
+                effect := (.right, dwellingInviolable.protectedAgainst.subject) } =>
             model protectedAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
