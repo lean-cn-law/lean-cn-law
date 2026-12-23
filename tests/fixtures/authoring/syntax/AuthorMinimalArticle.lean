@@ -803,6 +803,17 @@ open CnLaw.Organization in
       plan.inputs == [`first, `second] && plan.evaluate () == .established
   check keyedGroup.syntax && check (withoutReview keyedGroup.syntax)
 
+-- A positional client sees exactly the named tree plan for every input.
+open CnLaw.Organization in
+#guard
+  let tree := withoutReview keyedGroup.syntax
+  let statuses : List FactStatus := [.established, .negated, .undetermined]
+  match tree.compileTuple `first [`second], tree.compileTuple `second [`first] with
+  | .ok plan, .error .missingOperand =>
+    plan.inputs == [`first, `second] && statuses.all fun a => statuses.all fun b =>
+      plan.evaluate (a, b) == a.or b
+  | _, _ => false
+
 -- Both branches use the same realized tree, but read independent evidence.
 -- An exception is subtracted only from this rule, never from the original facts.
 open CnLaw.Organization in

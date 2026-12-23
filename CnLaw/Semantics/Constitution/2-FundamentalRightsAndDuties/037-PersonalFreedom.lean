@@ -154,18 +154,12 @@ formalized_article article37
                    procuratorate arrestProtection.procuratorateDecision,
                    forCase arrestProtection.courtOrganization arrestProtection.courtDecision,
                    forCase arrestProtection.publicSecurityOrganization arrestProtection.publicSecurityExecution)) =>
-              model arrestRuleFromTree :
-                (Except ConditionError (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
-                  (NKind × ObjectId) FactStatus)) :=
+              model arrestRuleFromTree :=
                 (do
-                  let procedure ← CnLaw.Syntax.ClauseTree.compileInputs arrestProtection.syntax
-                    [(`procuratorateApproval, fun (_, _, _, approval, _, _, _) => approval),
-                     (`procuratorateDecision, fun (_, _, _, _, decision, _, _) => decision),
-                     (`courtDecision, fun (_, _, _, _, _, decision, _) => decision),
-                     (`publicSecurityExecution, fun (_, _, _, _, _, _, execution) => execution)]
-                  return procedure.toRule (arrestProtection.arrestModality, arrestProtection.arrest)
-                    (fun (inScope, citizen, arrest, _, _, _, _) => [inScope, citizen, arrest])) =>
+                  let procedure ← CnLaw.Syntax.ClauseTree.compileTuple arrestProtection.syntax
+                    `procuratorateApproval [`procuratorateDecision, `courtDecision, `publicSecurityExecution]
+                  return ((procedure.prepend .all).prepend .all).withScope.toRule
+                    (arrestProtection.arrestModality, arrestProtection.arrest)) =>
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
@@ -706,6 +700,19 @@ private def onlyApproval (key : Lean.Name) : Option (Unit → FactStatus) :=
         | VERB "执行"
       | VERB
         | VERB "决定")
+
+-- Keep the external evidence slots fixed when the tree changes.
+#guard match arrestProtection.syntax.compileTuple `procuratorateApproval
+    [`courtDecision, `procuratorateDecision, `publicSecurityExecution] with
+  | .error .missingOperand => true
+  | _ => false
+#guard match arrestProtection.syntax.compileTuple `procuratorateApproval
+    [`procuratorateDecision, `courtDecision] with
+  | .error (.unresolvedInput `publicSecurityExecution) => true
+  | _ => false
+#guard (alterArrestLink false |>.compileTuple `procuratorateApproval
+    [`procuratorateDecision, `courtDecision, `publicSecurityExecution]).toOption.any fun plan =>
+  plan.evaluate (.established, .negated, .negated, .negated) == .negated
 
 -- Moving just the two decision readers must not silently swap authorities.
 #guard match arrestProtection.syntax.compileInputs (Facts := Unit)

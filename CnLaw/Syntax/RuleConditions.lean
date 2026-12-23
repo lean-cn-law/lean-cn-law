@@ -147,6 +147,28 @@ def ClauseTree.compileInputs (tree : ClauseTree Component)
   unless result.inputs == readers.map Prod.fst do throw .missingOperand
   return result
 
+/-- A nonempty positional evidence interface. The index counts the
+remaining inputs after the first, so a single input is just a status. -/
+def EvidenceTuple : Nat → Type
+  | 0 => FactStatus
+  | n + 1 => FactStatus × EvidenceTuple n
+
+private def tupleReaders (first : Lean.Name) (rest : List Lean.Name) :
+    List (Lean.Name × (EvidenceTuple rest.length → FactStatus)) :=
+  match rest with
+  | [] => [(first, id)]
+  | next :: names =>
+    (first, Prod.fst) :: (tupleReaders next names).map fun (key, read) =>
+      (key, fun facts => read facts.2)
+
+/-- Check the caller's positional contract against the realized tree.
+The names fix the meaning of the caller's slots independently of the
+selected edition. Never assign slots by walking an unchecked tree. -/
+def ClauseTree.compileTuple (tree : ClauseTree Component)
+    (first : Lean.Name) (rest : List Lean.Name) :
+    Except ConditionError (CompiledCondition (EvidenceTuple rest.length)) :=
+  tree.compileInputs (tupleReaders first rest)
+
 /-- Compile the tree once, leaving the evidence context open. The observation
 may use a dated relation, an authority check or a computed comparison.
 An unresolved reference stays visible in the plan and is unknown when read.
