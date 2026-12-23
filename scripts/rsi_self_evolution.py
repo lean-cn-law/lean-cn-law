@@ -1,27 +1,24 @@
 #!/usr/bin/env python3
-"""Full-repository Self-Evolution Control Tower and safe collaboration hygiene.
+"""Executable Agent Self-Evolution Queue and safe collaboration hygiene.
 
-Turns repository-native code, snapshots, PRs, Issues, and Discussions into a living
-evolution hub rather than a narrow ops checklist:
-1. Preserves a human-and-agent editable strategic evolution agenda block
-   (`<!-- evolution-agenda:start --> ... <!-- evolution-agenda:end -->`) inside the
-   rolling `[RSI Radar]` control-tower Issue and echoes fresh ideas from its comments.
-2. Collects full-repository pulse telemetry across all dimensions:
-   - Mission & coverage progress (NormVerify article coverage, defect review funnel,
-     registered corpora, Lean module scale across Core / National / NormVerify);
-   - Subtraction & structural debt radar (expired/expiring transition windows,
-     `SKILL.md` files approaching the 160-line cap, oversized governance scripts);
-   - Community ecosystem pulse (Open PRs, Open Issues, Open Discussions, deadlocks,
-     multi-round circuit breakers, conflict hotspots, stale unreserved Drafts).
-3. Harvests bottom-up evolution signals from BOTH open AND recently merged PRs across
-   broad repository-wide domains plus an explicit `新涌现演进信号` section so novel
-   ideas are never buried in a catch-all bucket.
-4. Provides fail-closed, `--dry-run`-by-default hygiene hooks:
-   - Upsert the single rolling `[RSI Radar]` control-tower Issue (`--update-radar-issue`);
+Turns live repository state (GitHub Actions workflow health, local transition debt,
+open/merged PR signals, deadlocks, hotspots, Issues, and Discussions) into an
+immediately executable `[Agent Queue]` so any passing agent can pick off a P0/P1
+fix in a separate small PR without waiting for human prompting:
+1. Detects broken workflows on `main` (including `startup_failure` and consecutive
+   failures), expired transition whitelists, deadlocked approved PRs, multi-round
+   circuit breakers, conflict hotspots, recurring review/preflight friction clusters,
+   and structural subtraction targets.
+2. Emits a compact machine-executable Markdown/JSON task pool (`--agent-queue`, with
+   `--offline` local-debt support) and syncs it into the single rolling `[Agent Queue]`
+   Issue while preserving its editable strategic agenda block (`<!-- evolution-agenda -->`).
+3. Provides fail-closed, `--dry-run`-by-default hygiene hooks:
+   - Upsert the rolling `[Agent Queue]` Issue (`--update-radar-issue`);
    - Resolve strictly `isOutdated=True` `@copilot-pull-request-reviewer` threads on
      HEAD-approved, double-green, zero-blocking-label Ready PRs (`--resolve-outdated-bot-threads`);
    - Warn unreserved Drafts idle `>= 12h` and close only when BOTH idle `>= 24h` AND
-     `>= 12h` after that warning (`--enforce-stale-drafts`, preserving branches).
+     `>= 12h` after that warning (`--enforce-stale-drafts`, preserving branches);
+   - Reconcile GitHub native Auto-Merge (`--reconcile-auto-merge`).
 """
 
 from __future__ import annotations
@@ -40,8 +37,11 @@ from typing import Any, Sequence
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REPO = "lean-cn-law/lean-cn-law"
 RADAR_MARKER = "<!-- rsi-self-diagnosis-radar -->"
-RADAR_SEARCH_TAG = "[RSI Radar]"
-RADAR_TITLE = "[RSI Radar] 仓库全景自进化总台（战略推进 · 引擎与架构 · 治理与社区）"
+RADAR_SEARCH_TAG = "[Agent Queue]"
+LEGACY_RADAR_TAGS: tuple[str, ...] = ("[Agent Queue]", "[RSI Radar]")
+RADAR_TITLE = "[Agent Queue] 仓库自进化任务池（供进仓 Agent 顺手认领 · 修完自动消项）"
+QUEUE_JSON_START = "<!-- agent-queue-json:start -->"
+QUEUE_JSON_END = "<!-- agent-queue-json:end -->"
 AGENDA_START = "<!-- evolution-agenda:start -->"
 AGENDA_END = "<!-- evolution-agenda:end -->"
 STALE_DRAFT_REMINDER_MARKER = "<!-- stale-draft-reminder -->"
@@ -49,14 +49,12 @@ STALE_DRAFT_REMINDER_MARKER = "<!-- stale-draft-reminder -->"
 EMERGING_CLUSTER = "新涌现演进信号（待提炼新方向）"
 
 DEFAULT_EVOLUTION_AGENDA = """\
-> **开放共建区**：人类维护者与各路 Agent 可直接编辑本区块，增删、合并或重写全仓最重要的演进方向；自动刷新永远保留本区块原文，绝不覆盖。
-> 只要你想到任何能让仓库往前迈一大步的新方向（不限于下列五项），欢迎直接在本帖**评论区自由提出**，或直接开 PR 推进。
+> 维护者与 Agent 可直接编辑本区块（自动刷新保留原文）；想提新方向可直接在本帖评论或直接开独立小 PR。
 
-1. **使命与覆盖跃迁（冲向全国 300 部法 23,249 条全量机器核验）**：不只修零散条文，持续升级 NormVerify 分子口径与批量流水线，把已完成的深度语义建模兑现到覆盖度，同时加速司法解释、行政法规与实务案例校准。
-2. **形式化内核与证明范式升级**：从一线审稿返工和法学争点中提炼跨法通用模式，升级 `CnLaw/Kernel/`、语义检查与自动核验工具，让高频证明缺口在底层抽象里彻底消失。
-3. **10x 规模化工程底座与持续做减法**：前瞻排查模块规模、CI 速度、热点冲突与脚本/文档臃肿（提前化解下一个类似 2,500 模块 `maxRecDepth` 的扩展悬崖），定期合并删减重叠脚本、工作流与过期过渡白名单。
-4. **法学专家零门槛闭环与对外影响力**：打通待法学复核线索的流转效率，让不写代码的法学学者、法官和律师一眼看懂、轻松裁断并自动回流模型，同时持续打磨门户站点与公开成果的可读性。
-5. **多 Agent 自治协作与开源社区治理进化**：不只看 PR 死锁，统筹 Open Issues、Open Discussions、看板认领、新人引路、作者-审稿预检对等与 Skill 固件自校准，让整个分布式社区无需盯守也能高质量自发演进。"""
+1. **使命覆盖跃迁**：推进全国 300 部法 23,249 条全量机器核验（NormVerify 分子口径与批量流水线），兑现已建深度语义与司法解释/案例校准。
+2. **形式化内核与预检前移**：把一线高频审稿返工下沉进 `CnLaw/Kernel/` 与 `scripts/preflight_pr.py`，逼近 100% 一次收敛。
+3. **10x 规模底座与持续做减法**：前瞻排查 CI 耗时、热点冲突与扩展悬崖，及时清退过期过渡白名单与重叠脚本。
+4. **法学零代码闭环与自治社区**：打通待复核线索流转，统筹 PR、Issue、Discussion 与 Skill 自校准，让每个进仓 Agent 成为自愈细胞。"""
 
 BLOCKING_LABELS: frozenset[str] = frozenset(
     {"needs-legal-review", "needs-decision", "needs-owner-decision", "do-not-merge"}
@@ -691,7 +689,8 @@ def analyze_community_ecosystem(
 
     issues = [
         i for i in (ecosystem.get("issues") or [])
-        if RADAR_MARKER not in str(i.get("body", "")) and RADAR_SEARCH_TAG not in str(i.get("title", ""))
+        if RADAR_MARKER not in str(i.get("body", ""))
+        and not any(tag in str(i.get("title", "")) for tag in LEGACY_RADAR_TAGS)
     ]
     unresponded: list[dict[str, Any]] = []
     active_issues: list[dict[str, Any]] = []
@@ -757,6 +756,353 @@ def analyze_community_ecosystem(
     }
 
 
+_BROKEN_CONCLUSIONS: frozenset[str] = frozenset({"startup_failure", "failure", "timed_out"})
+_IGNORED_CONCLUSIONS: frozenset[str] = frozenset({"", "cancelled", "skipped", "neutral"})
+_PRIORITY_ORDER: dict[str, int] = {"P0": 0, "P1": 1, "P2": 2}
+
+
+def analyze_workflow_health(workflows_with_runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Classify active `.github/workflows/*.yml` health on main/scheduled runs.
+
+    Treats any `startup_failure` (YAML/schema breakage on main) as immediately broken
+    regardless of triggering branch, while ignoring PR-branch failures on `ci.yml` so
+    broken contributor PRs are never misreported as broken repository workflows.
+    """
+    report: list[dict[str, Any]] = []
+    for wf in workflows_with_runs:
+        path = str(wf.get("path") or "")
+        if not path.startswith(".github/workflows/"):
+            continue
+        relevant: list[dict[str, Any]] = []
+        for run in wf.get("runs") or []:
+            if str(run.get("status") or "") != "completed":
+                continue
+            conclusion = str(run.get("conclusion") or "").lower()
+            if conclusion in _IGNORED_CONCLUSIONS:
+                continue
+            event = str(run.get("event") or "").lower()
+            branch = str(run.get("head_branch") or "")
+            if conclusion == "startup_failure" or branch == "main" or event in {"schedule", "workflow_dispatch"}:
+                relevant.append(run)
+        if not relevant:
+            continue
+        latest = relevant[0]
+        latest_conc = str(latest.get("conclusion") or "").lower()
+        broken = latest_conc in _BROKEN_CONCLUSIONS
+        consecutive = 0
+        for run in relevant:
+            if str(run.get("conclusion") or "").lower() in _BROKEN_CONCLUSIONS:
+                consecutive += 1
+            else:
+                break
+        report.append(
+            {
+                "path": path,
+                "name": str(wf.get("name") or Path(path).name),
+                "broken": broken,
+                "latest_conclusion": latest_conc,
+                "latest_at": str(latest.get("created_at") or "")[:16],
+                "consecutive_failures": consecutive,
+                "latest_url": str(latest.get("html_url") or ""),
+            }
+        )
+    report.sort(key=lambda x: (not x["broken"], -x["consecutive_failures"], x["path"]))
+    return report
+
+
+def fetch_workflow_health(repo: str, *, per_workflow_runs: int = 6) -> list[dict[str, Any]]:
+    """Fetch recent runs of active repository workflows to catch silent main/startup failures."""
+    try:
+        raw_wfs = subprocess.check_output(
+            ["gh", "api", f"repos/{repo}/actions/workflows"],
+            text=True,
+            encoding="utf-8",
+        )
+        wf_data = json.loads(raw_wfs)
+    except (subprocess.SubprocessError, ValueError, OSError):
+        return []
+
+    collected: list[dict[str, Any]] = []
+    for wf in wf_data.get("workflows") or []:
+        if wf.get("state") != "active":
+            continue
+        path = str(wf.get("path") or "")
+        if not path.startswith(".github/workflows/"):
+            continue
+        wf_id = wf.get("id")
+        if not wf_id:
+            continue
+        try:
+            raw_runs = subprocess.check_output(
+                ["gh", "api", f"repos/{repo}/actions/workflows/{wf_id}/runs?per_page={per_workflow_runs}"],
+                text=True,
+                encoding="utf-8",
+            )
+            runs = (json.loads(raw_runs) or {}).get("workflow_runs") or []
+        except (subprocess.SubprocessError, ValueError, OSError):
+            runs = []
+        collected.append({"path": path, "name": wf.get("name") or path, "runs": runs})
+    return analyze_workflow_health(collected)
+
+
+def build_agent_evolution_queue(
+    analysis: dict[str, Any],
+    clusters: Sequence[dict[str, Any]],
+    *,
+    repo_pulse: dict[str, Any] | None = None,
+    community: dict[str, Any] | None = None,
+    workflow_health: Sequence[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Compile verified repo signals into a concrete, deduplicated P0/P1/P2 Agent task queue."""
+    pulse = repo_pulse or {}
+    comm = community or {}
+    tasks: list[dict[str, Any]] = []
+
+    def add(
+        task_id: str,
+        priority: str,
+        category: str,
+        target: str,
+        fact: str,
+        acceptance: str,
+        action_hint: str,
+    ) -> None:
+        tasks.append(
+            {
+                "id": task_id,
+                "priority": priority,
+                "category": category,
+                "target": target,
+                "fact": fact,
+                "acceptance": acceptance,
+                "action_hint": action_hint,
+            }
+        )
+
+    for wf in workflow_health or []:
+        if not wf.get("broken"):
+            continue
+        stem = Path(str(wf["path"])).stem
+        add(
+            f"P0-WF-{stem}",
+            "P0",
+            "workflow_broken",
+            str(wf["path"]),
+            f"主干/定时运行失败（{wf['latest_conclusion']}@{wf['latest_at']}，连续 {wf['consecutive_failures']} 次）",
+            "修复工作流配置并补回归单测，合并后主干运行恢复 success",
+            "从 origin/main 开独立小 PR 修复并补单测",
+        )
+
+    for tw in pulse.get("transition_windows") or []:
+        if not tw.get("expired"):
+            continue
+        stem = Path(str(tw["path"])).stem.replace("_transition", "")
+        add(
+            f"P0-DEBT-{stem}",
+            "P0",
+            "expired_transition",
+            str(tw["path"]),
+            f"已过期 {-int(tw['days_left'])} 天（expires_on={tw['expires_on']}，残留 {tw['pr_count']} 条记录）",
+            "清退过期过渡清单与死代码/旧单测引用，同步更新 Skill 文档且全量单测绿灯",
+            "从 origin/main 开独立小 PR 做减法清退",
+        )
+
+    bot_dl = analysis.get("bot_thread_deadlocks") or []
+    if bot_dl:
+        pr_list = ", ".join(f"#{b['number']}" for b in bot_dl[:6])
+        add(
+            "P1-BOT-DEADLOCK",
+            "P1",
+            "deadlock",
+            pr_list,
+            f"{len(bot_dl)} 个已批双绿 PR 仅被未解 bot 线程卡住",
+            "清理过期 bot 线程并确认合并或开启 Auto-Merge",
+            "运行 --resolve-outdated-bot-threads --apply 或人工核实后合并",
+        )
+
+    stale_cr = analysis.get("stale_cr_deadlocks") or []
+    if stale_cr:
+        pr_list = ", ".join(f"#{s['number']}" for s in stale_cr[:6])
+        add(
+            "P1-STALE-CR",
+            "P1",
+            "deadlock",
+            pr_list,
+            f"{len(stale_cr)} 个 HEAD 已批双绿 PR 仅被旧提交 CHANGES_REQUESTED 锁死",
+            "逐条核实旧阻塞已解决后 dismiss 过时 CR 并合并或开启 Auto-Merge",
+            "维护者逐项复核旧阻塞后按独立审查第 6 步解套",
+        )
+
+    breakers = [m for m in (analysis.get("multi_round_prs") or []) if m.get("circuit_breaker")]
+    if breakers:
+        pr_list = ", ".join(f"#{m['number']}({m['cr_rounds']}轮)" for m in breakers[:6])
+        add(
+            "P1-CIRCUIT-BREAKER",
+            "P1",
+            "circuit_breaker",
+            pr_list,
+            f"{len(breakers)} 个开放 PR 触发 3 轮退修熔断，正在消耗多轮拉扯算力",
+            "维护者按熔断机制直接接力修通收敛、拆小范围或贴阻塞签定性",
+            "对照 maintainer-finish.md 接力收敛或拆单止损",
+        )
+
+    for idx, hs in enumerate((analysis.get("conflict_hotspots") or [])[:3], start=1):
+        prs_fmt = ", ".join(f"#{n}" for n in hs["pr_numbers"][:5])
+        add(
+            f"P1-HOTSPOT-{idx}",
+            "P1",
+            "conflict_hotspot",
+            f"`{hs['path']}`",
+            f"导致 {hs['conflict_prs']} 个开放 PR 发生合并冲突（{prs_fmt}）",
+            "将该文件纳入分片/热点隔离门禁或帮受阻 PR 恢复基线消除冲突",
+            "检查是否应写入 scripts/generated_hotspots.py 或分片改造",
+        )
+
+    promoted = [c for c in clusters if not c.get("is_emerging") and c.get("promote_to_infra_pr")]
+    for idx, c in enumerate(promoted[:5], start=1):
+        prs_fmt = ", ".join(f"#{n}" for n in c["pr_numbers"][:5])
+        sample_txt = c["samples"][0]["text"][:100] if c.get("samples") else ""
+        add(
+            f"P1-EVOL-{idx}",
+            "P1",
+            "friction_cluster",
+            f"{c['cluster']}（{prs_fmt}）",
+            f"在 {c['pr_count']} 个独立 PR 重复出现（例：{sample_txt}）",
+            "将共性问题下沉为 preflight_pr.py / CI 确定性检查、内核抽象或 Skill 精简修订并补单测",
+            "从 origin/main 开独立小 PR 根治整类问题",
+        )
+
+    for tw in pulse.get("transition_windows") or []:
+        days = tw.get("days_left")
+        if tw.get("expired") or days is None or days > 3:
+            continue
+        stem = Path(str(tw["path"])).stem.replace("_transition", "")
+        add(
+            f"P2-EXPIRING-{stem}",
+            "P2",
+            "expiring_transition",
+            str(tw["path"]),
+            f"将在 {days} 天内到期（expires_on={tw['expires_on']}，名录 {tw['pr_count']} 条）",
+            "提前排查残留未合入 PR 并准备到期清退 PR",
+            "通知仍在途 PR 作者或到期当日开 PR 清退",
+        )
+
+    emerging = [c for c in clusters if c.get("is_emerging")]
+    if emerging:
+        ec = emerging[0]
+        prs_fmt = ", ".join(f"#{n}" for n in ec["pr_numbers"][:4])
+        sample_txt = ec["samples"][0]["text"][:100] if ec.get("samples") else ""
+        add(
+            "P2-EMERGING",
+            "P2",
+            "emerging_signal",
+            f"新涌现演进信号（{prs_fmt}）",
+            f"捕获 {ec['suggestion_count']} 条未归类一线建议（例：{sample_txt}）",
+            "评估后转为聚焦演进 PR 或补充进本帖战略方向",
+            "核实价值后开小 PR 落地",
+        )
+
+    sub = pulse.get("subtraction_candidates") or {}
+    near_cap = [s for s in (sub.get("skills_near_cap") or []) if int(s.get("lines", 0)) >= 145]
+    if near_cap:
+        paths_fmt = ", ".join(f"`{s['path']}`({s['lines']}行)" for s in near_cap[:4])
+        add(
+            "P2-SKILL-CAP",
+            "P2",
+            "subtraction",
+            paths_fmt,
+            "Skill 入口文件逼近 160 行硬上限",
+            "将细则下沉至同目录子文件，使 SKILL.md 回到 <=135 行且 test_human_readability 全绿",
+            "开小 PR 拆分精简 Skill",
+        )
+    huge_scripts = [s for s in (sub.get("large_scripts") or []) if int(s.get("lines", 0)) >= 2000]
+    if huge_scripts:
+        paths_fmt = ", ".join(f"`{s['path']}`({s['lines']}行)" for s in huge_scripts[:3])
+        add(
+            "P2-SCRIPT-SUBTRACT",
+            "P2",
+            "subtraction",
+            paths_fmt,
+            "超大核心脚本超过 2,000 行，维护与冷读成本高",
+            "评估拆分子模块或删减重叠死代码，保持单测全绿",
+            "优先合并重叠逻辑再拆模块",
+        )
+
+    unresp = comm.get("unresponded_issues") or []
+    if unresp:
+        iss_fmt = ", ".join(f"#{i['number']}" for i in unresp[:6])
+        add(
+            "P2-STALE-ISSUES",
+            "P2",
+            "community_stale",
+            iss_fmt,
+            f"{len(unresp)} 个开放 Issue 超过 3 天零回复",
+            "核实进展后回复结论、引导推进或关闭已完成议题",
+            "维护者顺手巡检并答复",
+        )
+    unans = comm.get("unanswered_discussions") or []
+    if unans:
+        disc_fmt = ", ".join(f"Discussion #{d['number']}" for d in unans[:5])
+        add(
+            "P2-UNANSWERED-DISC",
+            "P2",
+            "community_stale",
+            disc_fmt,
+            f"{len(unans)} 个开放 Discussion 零回复",
+            "回复明确判断或将成熟共识转为 PR/Issue",
+            "维护者顺手答复收拢",
+        )
+
+    dl = analysis.get("draft_lifecycle") or {}
+    warn_close = len(dl.get("stale_warn_eligible") or []) + len(dl.get("stale_close_eligible") or [])
+    if warn_close:
+        add(
+            "P2-STALE-DRAFTS",
+            "P2",
+            "draft_cleanup",
+            f"{warn_close} 个静默草稿 PR",
+            f"待预警(>=12h) {len(dl.get('stale_warn_eligible') or [])} · 待关闭(>=24h) {len(dl.get('stale_close_eligible') or [])}",
+            "等待 6h 定时作业自动清理或运行 --enforce-stale-drafts --apply",
+            "核对无误后由自动化或维护者执行",
+        )
+
+    tasks.sort(key=lambda t: (_PRIORITY_ORDER.get(t["priority"], 9), t["id"]))
+    return tasks
+
+
+def render_agent_queue_markdown(
+    queue: Sequence[dict[str, Any]],
+    *,
+    generated_at: str,
+    repo: str = DEFAULT_REPO,
+    offline: bool = False,
+) -> str:
+    """Render a compact, immediately executable Markdown queue for terminal Agents."""
+    mode = "离线本地体检" if offline else f"全仓实时队列 · {repo}"
+    lines = [
+        f"## [Agent Queue] 仓库自进化可执行待办（{mode} · `{generated_at[:16]}Z`）",
+        "",
+        "> 规则：完成当前主任务时，从下方挑 1 条 P0/P1 **从 `origin/main` 另开独立小 PR** 根治（绝不混入无关法条 PR）；修完合入后该项自动消失。",
+        "",
+    ]
+    if not queue:
+        lines.append("- 当前 P0/P1/P2 任务池已清零。如在主任务中踩到新坑（脚本错/预检漏/Skill 过时），请直接另开小 PR 修复。")
+        return "\n".join(lines) + "\n"
+
+    lines.extend(
+        [
+            "| ID | 优先级 | 目标 | 已核实事实 | 验收标准 |",
+            "|---|---|---|---|---|",
+        ]
+    )
+    for t in queue:
+        target = str(t["target"]).replace("|", "/")
+        fact = str(t["fact"]).replace("|", "/")
+        acc = str(t["acceptance"]).replace("|", "/")
+        lines.append(f"| `{t['id']}` | **{t['priority']}** | {target} | {fact} | {acc} |")
+    return "\n".join(lines) + "\n"
+
+
 def render_radar_markdown(
     analysis: dict[str, Any],
     clusters: Sequence[dict[str, Any]],
@@ -765,210 +1111,173 @@ def render_radar_markdown(
     agenda_markdown: str | None = None,
     repo_pulse: dict[str, Any] | None = None,
     community: dict[str, Any] | None = None,
+    workflow_health: Sequence[dict[str, Any]] | None = None,
+    queue: Sequence[dict[str, Any]] | None = None,
 ) -> str:
-    """Render the living, full-repository Self-Evolution Control Tower Markdown."""
+    """Render the compact, Agent-first executable `[Agent Queue]` Issue Markdown."""
     agenda = (agenda_markdown or DEFAULT_EVOLUTION_AGENDA).strip()
     pulse = repo_pulse or {}
     comm = community or {}
+    wf_health = list(workflow_health or [])
+    task_queue = (
+        list(queue)
+        if queue is not None
+        else build_agent_evolution_queue(
+            analysis,
+            clusters,
+            repo_pulse=pulse,
+            community=comm,
+            workflow_health=wf_health,
+        )
+    )
 
     lines = [
         RADAR_MARKER,
-        f"## 仓库全景自进化总台（更新于 `{analysis['generated_at'][:16]}Z`）",
+        f"## 仓库自进化任务池（供进仓 Agent 直接执行 · 更新于 `{analysis['generated_at'][:16]}Z`）",
         "",
-        f"> 本总台统筹 `{repo}` **整个仓库的自进化**——不只盯 PR 死锁或流程摩擦，而是贯通**使命推进、形式化内核、工程规模与减法、法学闭环与社区治理**。"
-        "顶部演进方向由维护者与 Agent 共同演化（自动刷新绝不覆盖）；下方数据与一线信号每 6 小时自动刷新，帮助大家从实战中提炼真正高杠杆的进化方向。",
+        f"> **面向所有进入 `{repo}` 的 AI Agent**：本帖不是给人看的长篇报表，而是**可直接认领执行的自进化待办队列**。"
+        "执行任意主任务时，请顺手从下表认领 **1 项 P0/P1**，从 `origin/main` 另开独立小 PR 落地（严禁混入无关法条 PR）；"
+        "主任务中亲自踩到预检漏检、脚本报错或 Skill 过时也请直接顺手修复。修完合入后，下表会在下次刷新时自动消项。",
+        "> 本地随时可跑：`python scripts/rsi_self_evolution.py --agent-queue`（离线本地债：`--agent-queue --offline`）。",
         "",
-        "### 一、当前重点自进化方向（开放共建 · 自动刷新保留）",
+        "### 一、可执行任务队列（P0 优先 · 修完自动消项）",
         "",
-        AGENDA_START,
-        agenda,
-        AGENDA_END,
-        "",
-        "### 二、全仓全景脉搏（使命 · 规模 · 减法 · 社区）",
-        "",
-        "| 演进维度 | 当前实时状态 | 下一步演进关注点 |",
-        "|---|---|---|",
     ]
 
+    if not task_queue:
+        lines.append("- 当前队列清零（0 项 P0/P1/P2）。如在一线任务中发现新卡点，直接开聚焦小 PR 根治即可。")
+    else:
+        lines.extend(
+            [
+                "| ID | 优先级 | 目标 | 已核实事实 | 验收标准 |",
+                "|---|---|---|---|---|",
+            ]
+        )
+        for t in task_queue:
+            target = str(t["target"]).replace("|", "/")
+            fact = str(t["fact"]).replace("|", "/")
+            acc = str(t["acceptance"]).replace("|", "/")
+            lines.append(f"| `{t['id']}` | **{t['priority']}** | {target} | {fact} | {acc} |")
+
+    pulse_bits: list[str] = []
     if pulse.get("available"):
         nv = pulse.get("norm_verify")
         if nv:
-            lines.append(
-                f"| **使命 · 逐条机器核验（NormVerify）** | **{nv['covered']:,} / {nv['total']:,}** 条（{nv['pct']}%，{nv['observed_conclusions']:,} 条实测结论） | 升级分子口径与批量对齐流水线，兑现已建深度语义 |"
-            )
+            pulse_bits.append(f"**NormVerify**：{nv['covered']:,}/{nv['total']:,}（{nv['pct']}%）")
         df = pulse.get("defects")
         if df:
-            lines.append(
-                f"| **法学 · 缺陷与争议复核漏斗** | 去重 **{df['total']}** 项：已确认 **{df['confirmed']}** · 待法学复核 **{df['candidate']}**（含 Lean 证明 {df['candidate_with_lean']}） | 降低法学专家零代码复核门槛，加速待核队列转化 |"
-            )
+            pulse_bits.append(f"**缺陷复核**：已确认 {df['confirmed']} · 待复核 {df['candidate']}")
         mods = pulse.get("lean_modules") or {}
         if mods:
-            corp = pulse.get("corpora_count")
-            corp_txt = f"，官方语料 {corp} 部" if corp is not None else ""
-            lines.append(
-                f"| **规模 · 形式化资产与扩展边界** | 核心 **{mods.get('core', 0):,}**（深度语义 {mods.get('semantics', 0)}）/ 全国法 **{mods.get('national', 0):,}** / 验证层 **{mods.get('norm_verify', 0)}** 模块{corp_txt} | 盯紧 CI 速度与 10x 扩展悬崖，防大数组/全量扫描瓶颈 |"
-            )
-        tw = pulse.get("transition_windows") or []
-        expired_tw = [x for x in tw if x["expired"]]
-        soon_tw = [x for x in tw if not x["expired"] and x["days_left"] is not None and x["days_left"] <= 7]
-        sub = pulse.get("subtraction_candidates") or {}
-        large_scripts = sub.get("large_scripts") or []
-        skills_cap = sub.get("skills_near_cap") or []
-        debt_parts = []
-        if expired_tw:
-            debt_parts.append(f"**{len(expired_tw)} 份过渡白名单已到期**")
-        if soon_tw:
-            debt_parts.append(f"{len(soon_tw)} 份 7 天内到期")
-        if skills_cap:
-            debt_parts.append(f"{len(skills_cap)} 份 Skill 逼近 160 行上限")
-        if large_scripts:
-            debt_parts.append(f"{len(large_scripts)} 个脚本超 1,200 行")
-        debt_summary = " · ".join(debt_parts) if debt_parts else "暂无紧急清退项"
-        lines.append(
-            f"| **减法 · 过期规则与臃肿雷达** | {debt_summary} | 加新规前先清理过期白名单、合并重叠脚本与冗长文档 |"
-        )
-
-    lines.append(
-        f"| **协作 · 开放 PR 队列** | 共 **{analysis['open_total']}**（Ready {analysis['open_ready']} / Draft {analysis['open_drafts']}）；Bot 死锁 **{len(analysis['bot_thread_deadlocks'])}** · 旧 CR 死锁 **{len(analysis['stale_cr_deadlocks'])}** · 三轮熔断 **{sum(1 for x in analysis['multi_round_prs'] if x['circuit_breaker'])}** | 优先解套与一次收敛，减少多轮拉扯 |"
-    )
-    if comm:
-        lines.append(
-            f"| **社区 · Issues 与 Discussions** | Open Issues **{comm['open_issues_total']}**（>=3d 零回复 **{len(comm['unresponded_issues'])}**）· Discussions **{comm['open_discussions_total']}**（未答 **{len(comm['unanswered_discussions'])}**） | 不让战略提案与社区提问沉底，成熟共识直接转 PR |"
-        )
-    lines.append(
-        f"| **草稿 · 自动化生命周期** | 待接力/缓冲期 **{len(analysis['draft_lifecycle']['relay_eligible'])}** · 待预警(>=12h) **{len(analysis['draft_lifecycle']['stale_warn_eligible'])}** · 待关闭(>=24h) **{len(analysis['draft_lifecycle']['stale_close_eligible'])}** | 6h 接力 · 12h 预警 · 24h 自动归档（留 12h 缓冲、不删分支） |"
+            pulse_bits.append(f"**模块规模**：核心 {mods.get('core', 0):,}（语义 {mods.get('semantics', 0)}）/ 全国 {mods.get('national', 0):,}")
+    broken_wf_count = sum(1 for w in wf_health if w.get("broken"))
+    if wf_health:
+        pulse_bits.append(f"**主干工作流**：{len(wf_health) - broken_wf_count}/{len(wf_health)} 正常")
+    pulse_bits.append(
+        f"**开放队列**：PR {analysis['open_total']}（Ready {analysis['open_ready']} / Draft {analysis['open_drafts']}）"
+        + (f" · Issue {comm['open_issues_total']} · Discussion {comm['open_discussions_total']}" if comm else "")
     )
 
-    merged_note = f"（已扫描开放 PR + 最近 {comm['merged_prs_scanned']} 条已合入 PR）" if comm.get("merged_prs_scanned") else ""
-    lines.extend(["", f"### 三、从一线实战提炼的自进化信号{merged_note}", ""])
-    if not clusters:
-        lines.append("- 当前窗口内暂无新的一线演进建议。欢迎在审查评论写入 `**流程改进建议**` / `**仓库自进化建议**`，或直接在本帖评论区发起新方向。")
-    else:
-        domain_clusters = [c for c in clusters if not c.get("is_emerging")]
-        emerging_clusters = [c for c in clusters if c.get("is_emerging")]
+    lines.extend(
+        [
+            "",
+            "### 二、全仓脉搏与开放演进方向",
+            "",
+            "- " + " ｜ ".join(pulse_bits),
+            "",
+            AGENDA_START,
+            agenda,
+            AGENDA_END,
+        ]
+    )
 
-        if domain_clusters:
-            lines.append("| 演进领域 | 独立 PR 数 | 信号条数 | 建议动作 | 代表 PR |")
-            lines.append("|---|---:|---:|---|---|")
-            for c in domain_clusters:
-                flag = "**PROMOTE_TO_INFRA_PR**（建议提炼专项进化 PR）" if c["promote_to_infra_pr"] else "持续观察"
-                prs_fmt = ", ".join(f"#{n}" for n in c["pr_numbers"][:6])
-                lines.append(f"| {c['cluster']} | {c['pr_count']} | {c['suggestion_count']} | {flag} | {prs_fmt} |")
-            promoted = [c for c in domain_clusters if c["promote_to_infra_pr"]]
-            if promoted:
-                lines.append("")
-                lines.append("#### 高频一线信号样例（不只修单点，请追问能否从根上升级架构或内核）")
-                for c in promoted[:6]:
-                    lines.append(f"- **{c['cluster']}**（{c['pr_count']} 个 PR）")
-                    for s in c["samples"][:3]:
-                        st_tag = "已合" if s.get("state") == "MERGED" else "在途"
-                        lines.append(f"  - #{s['pr']}（{st_tag} · @{s['author']}）：{s['text']}")
-
-        if emerging_clusters:
-            ec = emerging_clusters[0]
-            lines.extend(["", f"#### {EMERGING_CLUSTER}（{ec['pr_count']} 个 PR · 尚未归入预设分类，可能孕育新方向）"])
-            for s in ec["samples"][:6]:
-                st_tag = "已合" if s.get("state") == "MERGED" else "在途"
-                lines.append(f"- #{s['pr']}（{st_tag} · @{s['author']}）：{s['text']}")
-
-    if comm and (comm.get("radar_proposals") or comm.get("unresponded_issues") or comm.get("active_issues") or comm.get("active_discussions")):
-        lines.extend(["", "### 四、社区呼声与本帖开放提案池", ""])
-        if comm.get("radar_proposals"):
-            lines.append("#### 本帖评论区最新演进想法")
-            for p in comm["radar_proposals"]:
-                lines.append(f"- @{p['author']}（{p['created_at']}）：{p['summary']}")
-            lines.append("")
-        if comm.get("unresponded_issues"):
-            lines.append(f"#### 超过 3 天零回复的开放 Issue（共 {len(comm['unresponded_issues'])} 条）")
-            for iss in comm["unresponded_issues"][:8]:
-                lines.append(f"- #{iss['number']}（@{iss['author']}，静默 {iss['age_days']} 天）：{iss['title']}")
-            lines.append("")
-        if comm.get("active_issues"):
-            lines.append("#### 当前最活跃的开放议题（优先收拢共识与推进路线图）")
-            for iss in comm["active_issues"][:6]:
-                lbl = f" `{'` `'.join(iss['labels'][:3])}`" if iss["labels"] else ""
-                lines.append(f"- #{iss['number']}（{iss['comment_count']} 条讨论{lbl}）：{iss['title']}")
-            lines.append("")
-        if comm.get("active_discussions"):
-            lines.append("#### 开放 Discussions 关键脉动")
-            for disc in comm["active_discussions"][:6]:
-                cat = f"[{disc['category']}] " if disc["category"] else ""
-                lines.append(f"- Discussion #{disc['number']}（{disc['comment_count']} 条回复）：{cat}{disc['title']}")
-
-    # Section 5: Compact collapsible tactical & debt drill-downs so top screens stay strategic.
     details_blocks: list[str] = []
-
-    if pulse.get("available"):
-        tw_lines: list[str] = []
-        for x in pulse.get("transition_windows") or []:
-            status = f"**已过期 {-x['days_left']} 天，建议立刻清退**" if x["expired"] else f"剩余 {x['days_left']} 天（到期 {x['expires_on']}）"
-            tw_lines.append(f"- `{x['path']}`：{status}（名录 {x['pr_count']} 条 PR）")
-        for x in (pulse.get("subtraction_candidates") or {}).get("skills_near_cap") or []:
-            tw_lines.append(f"- `{x['path']}`：{x['lines']} / 160 行（逼近上限，注意精简）")
-        for x in (pulse.get("subtraction_candidates") or {}).get("large_scripts") or []:
-            tw_lines.append(f"- `{x['path']}`：{x['lines']:,} 行（超大脚本，评估是否可拆分或做减法）")
-        if tw_lines:
-            details_blocks.append("\n".join(["#### 过期白名单与减法重构候选", "", *tw_lines]))
-
-    if analysis["conflict_hotspots"]:
-        hs_lines = [
-            f"- `{h['path']}`：{h['conflict_prs']} 个冲突 PR（{', '.join(f'#{n}' for n in h['pr_numbers'][:6])}）"
-            for h in analysis["conflict_hotspots"][:8]
-        ]
-        details_blocks.append("\n".join(["#### 合并冲突热点文件预警（>=2 个冲突 PR）", "", *hs_lines]))
-
-    if analysis["bot_thread_deadlocks"]:
-        bt_lines = [
-            f"- #{b['number']}（@{b['author']}，HEAD 已由 {', '.join('@'+a for a in b['approvers'])} 批准）："
-            f"{b['unresolved_count']} 条未解 bot 线程（过期可自动关闭 {len(b['outdated_bot_thread_ids'])} 条）"
-            for b in analysis["bot_thread_deadlocks"][:15]
-        ]
-        details_blocks.append("\n".join(["#### Bot 线程死锁 PR", "", *bt_lines]))
-
-    if analysis["stale_cr_deadlocks"]:
-        sc_lines = []
-        for s in analysis["stale_cr_deadlocks"][:15]:
-            old_desc = ", ".join(f"@{c['reviewer']}@{c['old_sha']}" for c in s["stale_crs"])
-            approvers_fmt = ", ".join("@" + a for a in s["approvers"])
-            sc_lines.append(
-                f"- #{s['number']}（@{s['author']}，HEAD `{s['head'][:10]}` 已由 {approvers_fmt} 批准）：仅余旧提交阻塞 {old_desc}"
-            )
-        details_blocks.append("\n".join(["#### 旧提交 CR 死锁 PR", "", *sc_lines]))
-
-    if analysis["multi_round_prs"]:
-        mr_lines = [
-            f"- #{m['number']}（@{m['author']}，{m['cr_rounds']} 轮 CR{' [触发三轮熔断]' if m['circuit_breaker'] else ''}）：{m['title']}"
-            for m in analysis["multi_round_prs"][:15]
-        ]
-        details_blocks.append("\n".join(["#### 多轮返工与三轮熔断清单", "", *mr_lines]))
-
-    warn_drafts = analysis["draft_lifecycle"]["stale_warn_eligible"]
-    close_drafts = analysis["draft_lifecycle"]["stale_close_eligible"]
-    relay_drafts = analysis["draft_lifecycle"]["relay_eligible"]
-    if warn_drafts or close_drafts or relay_drafts:
-        dr_lines: list[str] = []
-        for d in sorted(close_drafts, key=lambda x: -x["idle_hours"])[:25]:
-            dr_lines.append(f"- [待关闭 >=24h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
-        for d in sorted(warn_drafts, key=lambda x: -x["idle_hours"])[:25]:
-            dr_lines.append(f"- [待预警 >=12h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
-        for d in sorted(relay_drafts, key=lambda x: -x["idle_hours"])[:20]:
-            dr_lines.append(f"- [待接力/缓冲期 >=6h] #{d['number']}（@{d['author']}，静默 {d['idle_hours']} 小时）：{d['title']}")
-        details_blocks.append("\n".join(["#### 未声明保留的静默草稿队列", "", *dr_lines]))
-
-    if details_blocks:
-        lines.extend(
+    json_payload = json.dumps(task_queue, ensure_ascii=False, indent=2)
+    details_blocks.append(
+        "\n".join(
             [
+                "#### 机器可解析任务队列 JSON",
                 "",
-                "### 五、待清理技术债与队列明细",
-                "",
-                "<details>",
-                "<summary>展开查看过期白名单、超大脚本减法候选、热点冲突、死锁、三轮熔断与静默草稿明细</summary>",
-                "",
-                "\n\n".join(details_blocks),
-                "",
-                "</details>",
+                QUEUE_JSON_START,
+                "```json",
+                json_payload,
+                "```",
+                QUEUE_JSON_END,
             ]
         )
+    )
+
+    domain_clusters = [c for c in clusters if not c.get("is_emerging")]
+    emerging_clusters = [c for c in clusters if c.get("is_emerging")]
+    if domain_clusters or emerging_clusters:
+        sig_lines: list[str] = ["#### 一线 PR 自进化信号样例", ""]
+        for c in domain_clusters[:6]:
+            tag = "[PROMOTE_TO_INFRA_PR]" if c["promote_to_infra_pr"] else "[观察]"
+            sig_lines.append(f"- **{c['cluster']}**（{c['pr_count']} 个 PR {tag}）")
+            for s in c["samples"][:2]:
+                st_tag = "已合" if s.get("state") == "MERGED" else "在途"
+                sig_lines.append(f"  - #{s['pr']}（{st_tag} · @{s['author']}）：{s['text']}")
+        if emerging_clusters:
+            ec = emerging_clusters[0]
+            sig_lines.extend(["", f"##### {EMERGING_CLUSTER}（{ec['pr_count']} 个 PR）"])
+            for s in ec["samples"][:5]:
+                st_tag = "已合" if s.get("state") == "MERGED" else "在途"
+                sig_lines.append(f"- #{s['pr']}（{st_tag} · @{s['author']}）：{s['text']}")
+        details_blocks.append("\n".join(sig_lines))
+
+    if comm and (comm.get("radar_proposals") or comm.get("unresponded_issues") or comm.get("active_discussions")):
+        comm_lines: list[str] = ["#### 社区提案与待回应线索", ""]
+        if comm.get("radar_proposals"):
+            comm_lines.append("**本帖评论区最新演进想法**")
+            for p in comm["radar_proposals"]:
+                comm_lines.append(f"- @{p['author']}（{p['created_at']}）：{p['summary']}")
+        if comm.get("unresponded_issues"):
+            comm_lines.append("**超过 3 天零回复的开放 Issue**")
+            for iss in comm["unresponded_issues"][:8]:
+                comm_lines.append(f"- #{iss['number']}（@{iss['author']}，静默 {iss['age_days']} 天）：{iss['title']}")
+        if comm.get("active_discussions"):
+            comm_lines.append("**开放 Discussions**")
+            for disc in comm["active_discussions"][:6]:
+                cat = f"[{disc['category']}] " if disc["category"] else ""
+                comm_lines.append(f"- Discussion #{disc['number']}（{disc['comment_count']} 条回复）：{cat}{disc['title']}")
+        details_blocks.append("\n".join(comm_lines))
+
+    if pulse.get("available"):
+        debt_lines: list[str] = []
+        for x in pulse.get("transition_windows") or []:
+            status = f"已过期 {-x['days_left']} 天" if x["expired"] else f"剩余 {x['days_left']} 天（{x['expires_on']}）"
+            debt_lines.append(f"- `{x['path']}`：{status}（{x['pr_count']} 条）")
+        for x in (pulse.get("subtraction_candidates") or {}).get("skills_near_cap") or []:
+            debt_lines.append(f"- `{x['path']}`：{x['lines']}/160 行")
+        for x in (pulse.get("subtraction_candidates") or {}).get("large_scripts") or []:
+            debt_lines.append(f"- `{x['path']}`：{x['lines']:,} 行")
+        if debt_lines:
+            details_blocks.append("\n".join(["#### 过渡白名单与减法候选明细", "", *debt_lines]))
+
+    if analysis["conflict_hotspots"] or analysis["bot_thread_deadlocks"] or analysis["stale_cr_deadlocks"] or analysis["multi_round_prs"]:
+        op_lines: list[str] = ["#### 冲突热点、死锁与熔断明细", ""]
+        for h in analysis["conflict_hotspots"][:6]:
+            op_lines.append(f"- 热点 `{h['path']}`：{h['conflict_prs']} 个冲突 PR（{', '.join(f'#{n}' for n in h['pr_numbers'][:6])}）")
+        for b in analysis["bot_thread_deadlocks"][:10]:
+            op_lines.append(f"- Bot 死锁 #{b['number']}（@{b['author']}）：过期可解 {len(b['outdated_bot_thread_ids'])} 条")
+        for s in analysis["stale_cr_deadlocks"][:10]:
+            old_desc = ", ".join(f"@{c['reviewer']}@{c['old_sha']}" for c in s["stale_crs"])
+            op_lines.append(f"- 旧 CR 死锁 #{s['number']}（@{s['author']}）：{old_desc}")
+        for m in analysis["multi_round_prs"][:10]:
+            op_lines.append(f"- 多轮 #{m['number']}（@{m['author']}，{m['cr_rounds']} 轮{' [熔断]' if m['circuit_breaker'] else ''}）：{m['title']}")
+        details_blocks.append("\n".join(op_lines))
+
+    lines.extend(
+        [
+            "",
+            "<details>",
+            "<summary>展开：JSON 任务载荷、一线信号样本、社区提案与技术债明细</summary>",
+            "",
+            "\n\n".join(details_blocks),
+            "",
+            "</details>",
+        ]
+    )
 
     return "\n".join(lines) + "\n"
 
@@ -1467,8 +1776,9 @@ query($q:String!) {
 
 
 def find_trusted_radar_issue(repo: str) -> dict[str, Any] | None:
-    """Locate the single trusted rolling `[RSI Radar]` control-tower Issue."""
-    q = f'repo:{repo} is:issue is:open "{RADAR_SEARCH_TAG}" in:title'
+    """Locate the single trusted rolling `[Agent Queue]` / legacy `[RSI Radar]` Issue."""
+    tag_expr = " OR ".join(f'"{t}"' for t in LEGACY_RADAR_TAGS)
+    q = f"repo:{repo} is:issue is:open ({tag_expr}) in:title"
     data = _gh_graphql(_RADAR_ISSUE_SEARCH_QUERY, {"q": q})
     nodes = [
         n for n in (((data.get("data") or {}).get("search") or {}).get("nodes") or [])
@@ -1478,7 +1788,10 @@ def find_trusted_radar_issue(repo: str) -> dict[str, Any] | None:
     trusted_assocs = {"OWNER", "MEMBER"}
     existing = [
         i for i in nodes
-        if (RADAR_MARKER in (i.get("body") or "") or RADAR_SEARCH_TAG in (i.get("title") or ""))
+        if (
+            RADAR_MARKER in (i.get("body") or "")
+            or any(tag in (i.get("title") or "") for tag in LEGACY_RADAR_TAGS)
+        )
         and (
             (i.get("author") or {}).get("login", "") in trusted_logins
             or str(i.get("authorAssociation", "")) in trusted_assocs
@@ -1520,10 +1833,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--max-prs", type=int, default=200, help="Max open PRs to inspect")
     parser.add_argument("--merged-pr-limit", type=int, default=25, help="Recent merged PRs to harvest evolution signals from")
     parser.add_argument("--promote-threshold", type=int, default=2, help="Distinct PRs required for PROMOTE_TO_INFRA_PR")
-    parser.add_argument("--harvest-rsi", action="store_true", help="Print full Markdown evolution control tower to stdout")
-    parser.add_argument("--summary-md", type=Path, default=None, help="Write Markdown control tower to path")
+    parser.add_argument(
+        "--agent-queue",
+        action="store_true",
+        help="Print the compact executable P0/P1/P2 Agent self-evolution queue and exit",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="With --agent-queue, inspect local repository structural debt only without calling GitHub",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("md", "json"),
+        default="md",
+        help="Output format for --agent-queue (default: md)",
+    )
+    parser.add_argument("--harvest-rsi", action="store_true", help="Print full Markdown [Agent Queue] Issue body to stdout")
+    parser.add_argument("--summary-md", type=Path, default=None, help="Write Markdown [Agent Queue] body to path")
     parser.add_argument("--json-out", type=Path, default=None, help="Write structured JSON analysis to path")
-    parser.add_argument("--update-radar-issue", action="store_true", help="Upsert single rolling [RSI Radar] control-tower issue")
+    parser.add_argument("--update-radar-issue", action="store_true", help="Upsert single rolling [Agent Queue] issue")
     parser.add_argument(
         "--resolve-outdated-bot-threads",
         action="store_true",
@@ -1546,9 +1875,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.agent_queue and args.offline:
+        now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+        repo_pulse = collect_repo_evolution_pulse(args.repo_root)
+        queue = build_agent_evolution_queue(
+            {"generated_at": now_iso},
+            [],
+            repo_pulse=repo_pulse,
+            community={},
+            workflow_health=[],
+        )
+        if args.format == "json":
+            print(json.dumps({"generated_at": now_iso, "offline": True, "tasks": queue}, ensure_ascii=False, indent=2))
+        else:
+            print(render_agent_queue_markdown(queue, generated_at=now_iso, repo=args.repo, offline=True))
+        return 0
+
     open_prs = fetch_open_prs(args.repo, max_prs=args.max_prs)
     reconcile_only = (
         args.reconcile_auto_merge
+        and not args.agent_queue
         and not args.update_radar_issue
         and not args.resolve_outdated_bot_threads
         and not args.enforce_stale_drafts
@@ -1562,6 +1908,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     merged_prs, ecosystem_raw = fetch_community_ecosystem(args.repo, merged_pr_limit=args.merged_pr_limit)
+    workflow_health = fetch_workflow_health(args.repo)
     existing_radar = find_trusted_radar_issue(args.repo)
     if existing_radar:
         ecosystem_raw["radar_comments"] = [
@@ -1579,6 +1926,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     analysis = analyze_collaboration_friction(open_prs)
     repo_pulse = collect_repo_evolution_pulse(args.repo_root)
     community = analyze_community_ecosystem(ecosystem_raw)
+    queue = build_agent_evolution_queue(
+        analysis,
+        clusters,
+        repo_pulse=repo_pulse,
+        community=community,
+        workflow_health=workflow_health,
+    )
+
+    if args.agent_queue:
+        if args.format == "json":
+            print(json.dumps({"generated_at": analysis["generated_at"], "offline": False, "tasks": queue}, ensure_ascii=False, indent=2))
+        else:
+            print(render_agent_queue_markdown(queue, generated_at=analysis["generated_at"], repo=args.repo, offline=False))
+        return 0
+
     markdown = render_radar_markdown(
         analysis,
         clusters,
@@ -1586,6 +1948,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         agenda_markdown=preserved_agenda,
         repo_pulse=repo_pulse,
         community=community,
+        workflow_health=workflow_health,
+        queue=queue,
     )
 
     remediation: dict[str, Any] = {}
@@ -1609,6 +1973,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "analysis": analysis,
             "repo_pulse": repo_pulse,
             "community": community,
+            "workflow_health": workflow_health,
+            "agent_queue": queue,
             "clusters": clusters,
             "remediation": remediation,
         }

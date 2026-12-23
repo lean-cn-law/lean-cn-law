@@ -642,7 +642,7 @@ def classify_issue(
 
     to_add: set[str] = set()
     sections = parse_issue_form_sections(body or "")
-    is_radar = clean_title.startswith("[RSI Radar]")
+    is_radar = clean_title.startswith(("[RSI Radar]", "[Agent Queue]"))
 
     # 1. Work Type (`kind:*`) — only add when no kind:* label is already present
     has_kind = any(lbl in KIND_LABELS for lbl in existing)

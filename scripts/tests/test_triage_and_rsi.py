@@ -269,9 +269,13 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             rsi.classify_issue("[工程跟踪] 门户指标升级", "例如《民法典》第100条展示。", []),
             [rsi.KIND_INFRA],
         )
-        # [RSI Radar] never acquires bogus dept:* or needs-decision from quoted PR titles or AGENTS.md mentions.
+        # [RSI Radar] and [Agent Queue] never acquire bogus dept:* or needs-decision from quoted PR titles or AGENTS.md mentions.
         self.assertEqual(
             rsi.classify_issue("[RSI Radar] 仓库全景自进化总台", "涉及《刑法》示例与 AGENTS.md 讨论。", []),
+            [rsi.KIND_INFRA],
+        )
+        self.assertEqual(
+            rsi.classify_issue("[Agent Queue] 仓库自进化任务池", "涉及《刑法》示例与 AGENTS.md 讨论。", []),
             [rsi.KIND_INFRA],
         )
         # Good-first-review umbrella legal review index issues are not auto-escalated to needs-legal-review.
