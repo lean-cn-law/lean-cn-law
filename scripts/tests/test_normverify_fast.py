@@ -868,6 +868,20 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             pref_ok = nf.run_law_preflight("cn_04_890", root=tmp_root)
             self.assertEqual(pref_ok["status"], "ok", pref_ok)
             self.assertEqual(pref_ok["evidenceDiagnostics"], [])
+            # format_human_report also renders evidenceDiagnostics clearly when present
+            rendered = nf.format_human_report(
+                {
+                    "module": mod_a,
+                    "status": "failed",
+                    "elapsedSeconds": 0.1,
+                    "conformanceErrors": ["Coverage/leaf evidence error: bad leaf"],
+                    "projectionFailures": [],
+                    "projections": [],
+                    "articles": [],
+                    "evidenceDiagnostics": scope_bad["evidenceDiagnostics"],
+                }
+            )
+            self.assertIn("Coverage/Leaf Evidence Diagnostics", rendered)
 
 
 @unittest.skipUnless(shutil.which("lake"), "Lean/Lake toolchain not on PATH (run via WSL Ubuntu)")

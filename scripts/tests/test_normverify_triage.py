@@ -987,6 +987,44 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertEqual(sum3["live_registrations"]["projected_articles"], 1)
         self.assertEqual(sum3["live_registrations"]["malformed_leaf_records"], 0)
 
+        # 4) Null/invalid article in key[2] -> rejected with malformed_key (parity with normverify_fast)
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "-- @norm-verify-text-mapping "
+            + json.dumps({"key": [law, edition, None, 0, "1", "引用"], "owners": [owner], "spans": [[0, 2]]})
+            + "\n",
+        )
+        rep_null_art = triage.law_readiness_report(law, ["1", "1"], root=self.root)
+        self.assertTrue(any(d["code"] == "malformed_key" for d in rep_null_art["leaf_diagnostics"]))
+
+        # 5) Malformed semantic_coverage shards: empty module, missing module, non-list JSON, invalid JSON
+        # MUST NOT crash or be counted as coverage; MUST emit explicit coverage_diagnostics!
+        self._write_utf8(
+            "CnLaw/Generated/CivilCommercial/S001/NormVerify.lean",
+            "",
+        )
+        self._write_utf8(
+            "data/semantic_coverage/bad_records.json",
+            json.dumps(
+                [
+                    {"law_id": law, "article": "1", "module": ""},
+                    {"law_id": law, "article": "2"},
+                ]
+            ),
+        )
+        self._write_utf8("data/semantic_coverage/non_list.json", json.dumps({"law_id": law, "article": "1", "module": owner}))
+        self._write_utf8("data/semantic_coverage/broken_json.json", "{not valid json")
+        sum_bad_cov = triage.scan_summary(root=self.root)
+        cov_codes = {d["code"] for d in sum_bad_cov["live_registrations"]["coverage_diagnostics"]}
+        self.assertEqual(
+            cov_codes,
+            {"incomplete_coverage_record", "malformed_coverage_shard", "malformed_coverage_json"},
+        )
+        # Empty module record must NEVER be counted into registered_semantic_coverage_articles!
+        rep_bad_cov = triage.law_readiness_report(law, ["1", "1"], root=self.root)
+        self.assertTrue(any(d["code"] == "incomplete_coverage_record" for d in rep_bad_cov["coverage_diagnostics"]))
+        self.assertNotIn("", [c["module"] for c in rep_bad_cov["articles"][0]["semantics_candidates"]])
+
 
 class LiveRepositoryTriageTests(unittest.TestCase):
     """Integration and performance invariants against the real 300-law workspace (zero lake calls)."""

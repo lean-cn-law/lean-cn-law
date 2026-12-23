@@ -365,6 +365,11 @@ def _scan_live_normverify_ground_truth(
                     continue
                 lid, edition = key[:2]
                 akey = _key_article_to_akey(key[2], key[3])
+                if akey is None:
+                    _record_leaf_diag(
+                        rel, line_no, marker, "malformed_key", "invalid article field in key[2]", lid
+                    )
+                    continue
                 if is_mapping:
                     owners = obj.get("owners")
                     valid_owners = (
@@ -1265,20 +1270,86 @@ def _triage_single_article(
     return result
 
 
-def _load_semantic_coverage_links(root: Path) -> tuple[dict[str, set[str]], dict[tuple[str, str], list[str]]]:
+def _load_semantic_coverage_links(
+    root: Path,
+    *,
+    diagnostics: list[dict[str, Any]] | None = None,
+) -> tuple[dict[str, set[str]], dict[tuple[str, str], list[str]]]:
     """Return (module -> set of law_ids, (law_id, article) -> sorted list of modules)."""
     mod_to_laws: dict[str, set[str]] = defaultdict(set)
     art_to_mods: dict[tuple[str, str], set[str]] = defaultdict(set)
     cov_dir = root / "data/semantic_coverage"
     if cov_dir.is_dir():
         for shard in sorted(cov_dir.glob("*.json")):
-            rows = json.loads(shard.read_text(encoding="utf-8"))
-            if not isinstance(rows, list):
+            rel = shard.relative_to(root).as_posix()
+            try:
+                rows = json.loads(shard.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                if diagnostics is not None:
+                    diagnostics.append(
+                        {
+                            "file": rel,
+                            "line": 0,
+                            "marker": "semantic_coverage",
+                            "law_id": None,
+                            "code": "malformed_coverage_json",
+                            "message": f"{rel}: failed to parse coverage shard JSON ({exc})",
+                        }
+                    )
                 continue
-            for row in rows:
-                if isinstance(row, dict) and all(k in row for k in ("law_id", "article", "module")):
-                    mod_to_laws[row["module"]].add(row["law_id"])
-                    art_to_mods[(row["law_id"], str(row["article"]))].add(row["module"])
+            if not isinstance(rows, list):
+                if diagnostics is not None:
+                    diagnostics.append(
+                        {
+                            "file": rel,
+                            "line": 0,
+                            "marker": "semantic_coverage",
+                            "law_id": None,
+                            "code": "malformed_coverage_shard",
+                            "message": f"{rel}: expected JSON list of coverage records",
+                        }
+                    )
+                continue
+            for idx, row in enumerate(rows):
+                if not isinstance(row, dict):
+                    if diagnostics is not None:
+                        diagnostics.append(
+                            {
+                                "file": rel,
+                                "line": idx + 1,
+                                "marker": "semantic_coverage",
+                                "law_id": None,
+                                "code": "malformed_coverage_record",
+                                "message": f"{rel}[{idx}]: expected coverage record object",
+                            }
+                        )
+                    continue
+                lid, art, mod = row.get("law_id"), row.get("article"), row.get("module")
+                if (
+                    isinstance(lid, str)
+                    and lid.strip()
+                    and art is not None
+                    and str(art).strip()
+                    and isinstance(mod, str)
+                    and mod.strip()
+                ):
+                    mod_to_laws[mod].add(lid)
+                    art_to_mods[(lid, str(art))].add(mod)
+                elif diagnostics is not None:
+                    lid_hint = lid.strip() if isinstance(lid, str) and lid.strip() else None
+                    diagnostics.append(
+                        {
+                            "file": rel,
+                            "line": idx + 1,
+                            "marker": "semantic_coverage",
+                            "law_id": lid_hint,
+                            "code": "incomplete_coverage_record",
+                            "message": (
+                                f"{rel}[{idx}]: incomplete coverage record "
+                                "(requires non-empty `law_id`, `article`, and `module`)"
+                            ),
+                        }
+                    )
     return mod_to_laws, {k: sorted(v) for k, v in art_to_mods.items()}
 
 
@@ -1557,7 +1628,8 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
         live_keys_by_law[st["law_id"]] = {v["article"] for v in secs.values()}
 
     verified_corpora = _discover_verified_corpora(root, statutes, live_keys_by_law)
-    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    cov_diags: list[dict[str, Any]] = []
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root, diagnostics=cov_diags)
     semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=False)
 
     # Current conclusions breakdown (merged with live registration shards & generated leaves)
@@ -1696,6 +1768,8 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
             "projected_clean_articles": sum(len(v) for v in live_gt["projected_clean_articles_by_law"].values()),
             "malformed_leaf_records": len(live_gt["leaf_diagnostics"]),
             "leaf_diagnostics": live_gt["leaf_diagnostics"],
+            "malformed_coverage_records": len(cov_diags),
+            "coverage_diagnostics": cov_diags,
         },
         "conclusions": {
             "complete": covered_count,
@@ -2076,7 +2150,8 @@ def law_readiness_report(
                 conclusions_by_akey[akey] = {**existing, "owners": merged_owners}
 
     # Candidate CnLaw/Semantics files covering or mentioning articles of this law
-    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    cov_diags: list[dict[str, Any]] = []
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root, diagnostics=cov_diags)
     semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, only_statute=statute)
     all_live_set = set(ordered_keys)
 
@@ -2188,6 +2263,9 @@ def law_readiness_report(
         "live_typed_projection_rows": live_gt["typed_projection_rows_by_law"].get(law_id, 0),
         "leaf_diagnostics": [
             d for d in live_gt["leaf_diagnostics"] if d["law_id"] in (None, law_id)
+        ],
+        "coverage_diagnostics": [
+            d for d in cov_diags if d["law_id"] in (None, law_id)
         ],
         "selected_article_count": len(articles_out),
         "tier_summary": dict(sorted(tier_counts.items())),
@@ -2369,7 +2447,8 @@ def list_unregistered_ready(
 
     live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
     expected_editions = _load_expected_editions_by_law(root, statutes)
-    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    cov_diags: list[dict[str, Any]] = []
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root, diagnostics=cov_diags)
     semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=True)
 
     mods_by_law: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -2460,6 +2539,8 @@ def list_unregistered_ready(
         "mixed_or_mismatched_edition_laws": mixed_edition_count,
         "unregistered_legacy_only_laws": legacy_only_count,
         "unregistered_zero_semantics_laws": zero_semantics_count,
+        "malformed_coverage_records": len(cov_diags),
+        "coverage_diagnostics": cov_diags,
         "laws": rows,
     }
 
@@ -2486,7 +2567,8 @@ def list_deepen_registered(
 
     live_gt = _scan_live_normverify_ground_truth(root, by_law_meta, live_keys_by_law)
     expected_editions = _load_expected_editions_by_law(root, statutes)
-    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root)
+    cov_diags: list[dict[str, Any]] = []
+    mod_to_laws, art_to_cov_mods = _load_semantic_coverage_links(root, diagnostics=cov_diags)
     semantics_modules, _ = _scan_semantics_modules(root, statutes, mod_to_laws, include_bindings=True)
 
     mods_by_law: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -2582,6 +2664,8 @@ def list_deepen_registered(
         "total_laws_needing_deepening": total_deepen,
         "malformed_leaf_records": len(live_gt["leaf_diagnostics"]),
         "leaf_diagnostics": live_gt["leaf_diagnostics"],
+        "malformed_coverage_records": len(cov_diags),
+        "coverage_diagnostics": cov_diags,
         "laws": rows,
     }
 
@@ -2615,6 +2699,10 @@ def _print_summary_text(data: dict[str, Any]) -> None:
         if lr.get("leaf_diagnostics"):
             print(f"WARNING: {len(lr['leaf_diagnostics'])} malformed generated leaf marker record(s) skipped:")
             for diag in lr["leaf_diagnostics"][:10]:
+                print(f"  - {diag['message']}")
+        if lr.get("coverage_diagnostics"):
+            print(f"WARNING: {len(lr['coverage_diagnostics'])} malformed semantic coverage shard record(s) skipped:")
+            for diag in lr["coverage_diagnostics"][:10]:
                 print(f"  - {diag['message']}")
     print(
         f"Verified corpus full texts: {cf['total_full_text_laws']}/{nt['live_statutes']} laws "

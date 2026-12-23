@@ -2838,27 +2838,74 @@ def _find_matching_delim(toks: list[_Tok], open_idx: int) -> int:
     return len(toks)
 
 
-def _split_top_level_bars(toks: list[_Tok]) -> list[list[_Tok]]:
-    """Split a token slice at depth-0 `|` symbols (ignoring nested delimiters and nested match/fun)."""
+def _split_top_level_bars(
+    toks: list[_Tok],
+    *,
+    line_starts: list[int] | None = None,
+) -> tuple[list[list[_Tok]], bool]:
+    """Split a token slice at outer depth-0 `|` symbols while preserving nested `match`/`fun |` arms.
+
+    Uses Lean 4 column indentation when `line_starts` is available so indented inner `|` arms stay
+    inside the enclosing outer arm. When an unparenthesized nested `match`/`fun |` cannot be cleanly
+    delimited by indentation (e.g. single-line nested `match`), sets `nested_bar_ambiguous = True`.
+    """
+    def _col(tk: _Tok) -> int:
+        if line_starts is not None and 1 <= tk.line <= len(line_starts):
+            return tk.offset - line_starts[tk.line - 1]
+        return 0
+
     arms: list[list[_Tok]] = []
     cur: list[_Tok] = []
     depth = 0
-    for tk in toks:
+    outer_bar_col: int | None = None
+    in_nested_match = False
+    nested_match_line = -1
+    nested_bar_ambiguous = False
+    n = len(toks)
+    for idx, tk in enumerate(toks):
         if tk.kind == "sym" and tk.val in {"(", "[", "{", "⟨"}:
             depth += 1
             cur.append(tk)
-        elif tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
+            continue
+        if tk.kind == "sym" and tk.val in {")", "]", "}", "⟩"}:
             depth = max(0, depth - 1)
             cur.append(tk)
-        elif depth == 0 and tk.kind == "sym" and tk.val == "|":
-            if cur:
-                arms.append(cur)
-                cur = []
-        else:
-            cur.append(tk)
+            continue
+        if depth == 0:
+            if tk.kind == "ident" and (
+                tk.val == "match"
+                or (tk.val in {"fun", "λ"} and idx + 1 < n and toks[idx + 1].kind == "sym" and toks[idx + 1].val == "|")
+            ):
+                if cur or arms:
+                    in_nested_match = True
+                    nested_match_line = tk.line
+                cur.append(tk)
+                continue
+            if tk.kind == "sym" and tk.val == "|":
+                if outer_bar_col is None and line_starts is not None:
+                    outer_bar_col = _col(tk)
+                if in_nested_match:
+                    if line_starts is not None and outer_bar_col is not None and tk.line > nested_match_line:
+                        if _col(tk) > outer_bar_col:
+                            # Clearly belongs to the indented inner `match`/`fun |` arm.
+                            cur.append(tk)
+                            continue
+                        # Dedented back to outer `|` column: closes inner match and starts next outer arm.
+                        in_nested_match = False
+                    else:
+                        # Same-line (or unknown-column) `|` inside unparenthesized nested `match`/`fun |`:
+                        # keep inside current arm and flag layout ambiguity so we never falsely pass.
+                        nested_bar_ambiguous = True
+                        cur.append(tk)
+                        continue
+                if cur:
+                    arms.append(cur)
+                    cur = []
+                continue
+        cur.append(tk)
     if cur:
         arms.append(cur)
-    return arms
+    return arms, nested_bar_ambiguous
 
 
 def _analyze_param_dependency(
@@ -3025,7 +3072,10 @@ def _analyze_param_dependency(
             # Inner lambda `fun ... => ...` or `fun | pat => ...`
             if tk.kind == "ident" and tk.val in {"fun", "λ"}:
                 if i + 1 < n and slice_toks[i + 1].kind == "sym" and slice_toks[i + 1].val == "|":
-                    for arm in _split_top_level_bars(slice_toks[i + 1 :]):
+                    arms, nested_ambig = _split_top_level_bars(slice_toks[i + 1 :], line_starts=line_starts)
+                    if nested_ambig and not ambiguous_reason:
+                        ambiguous_reason = "unparenthesized nested `match`/`fun |` inside pattern lambda"
+                    for arm in arms:
                         arrow_idx = next(
                             (idx for idx, t in enumerate(arm) if t.kind == "sym" and t.val in {"=>", "↦"}), None
                         )
@@ -3077,7 +3127,10 @@ def _analyze_param_dependency(
                         return "used", ""
                     if sv == "ambiguous" and not ambiguous_reason:
                         ambiguous_reason = sr
-                    for arm in _split_top_level_bars(slice_toks[with_idx + 1 :]):
+                    arms, nested_ambig = _split_top_level_bars(slice_toks[with_idx + 1 :], line_starts=line_starts)
+                    if nested_ambig and not ambiguous_reason:
+                        ambiguous_reason = "unparenthesized nested `match`/`fun |` inside `match` arm"
+                    for arm in arms:
                         arrow_idx = next(
                             (idx for idx, t in enumerate(arm) if t.kind == "sym" and t.val in {"=>", "↦"}), None
                         )

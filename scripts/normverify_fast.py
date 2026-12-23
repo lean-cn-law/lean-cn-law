@@ -2189,6 +2189,7 @@ def run_fast_verification(
                 "completeArticleErrors": [],
                 "articles": [],
                 "discoveredBindings": 0,
+                "evidenceDiagnostics": scope.get("evidenceDiagnostics", []),
                 "workerOverlay": str(Path(worker_overlay).resolve()),
                 "elapsedSeconds": round(time.perf_counter() - t0, 3),
             }
@@ -2249,6 +2250,7 @@ def run_fast_verification(
             "completeArticleErrors": [],
             "articles": [],
             "discoveredBindings": 0,
+            "evidenceDiagnostics": scope.get("evidenceDiagnostics", []),
             "elapsedSeconds": round(time.perf_counter() - t0, 3),
         }
 
@@ -2263,6 +2265,12 @@ def run_fast_verification(
     if driver_proc.returncode != 0 and not report["conformanceErrors"] and not report["projectionFailures"]:
         err_text = (driver_proc.stderr or driver_proc.stdout).strip()
         report["conformanceErrors"].append(err_text or f"Lean exited with code {driver_proc.returncode}")
+        report["status"] = "failed"
+    scope_evid_diags = scope.get("evidenceDiagnostics", [])
+    report["evidenceDiagnostics"] = scope_evid_diags
+    if scope_evid_diags:
+        for diag in scope_evid_diags:
+            report["conformanceErrors"].append(f"Coverage/leaf evidence error: {diag['message']}")
         report["status"] = "failed"
     if worker_overlay is not None:
         report["workerOverlay"] = str(Path(worker_overlay).resolve())
@@ -2284,6 +2292,11 @@ def format_human_report(report: dict[str, Any]) -> str:
     for article, suffix in report.get("missingArticles", []):
         label = f"{article}_{suffix}" if suffix else str(article)
         lines.append(f"Requested article not verified: {label}")
+
+    if report.get("evidenceDiagnostics"):
+        lines.append(f"\nCoverage/Leaf Evidence Diagnostics ({len(report['evidenceDiagnostics'])}):")
+        for diag in report["evidenceDiagnostics"]:
+            lines.append(f"  DIAG: {diag['message']}")
 
     if report["conformanceErrors"]:
         lines.append(f"\nConformance Errors ({len(report['conformanceErrors'])}):")

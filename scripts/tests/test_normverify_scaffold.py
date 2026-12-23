@@ -1236,6 +1236,13 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => (fun text => map98.decode text) "固定" }',
                         "@[norm_projection] def projShadowMatch : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => match "固定" with | text => map98.decode text }',
+                        "@[norm_projection] def projShadowNestedMatchIndented : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => match "a" with',
+                        '      | text => match "b" with',
+                        '        | "b" => map98.decode text',
+                        "        | _ => none }",
+                        "@[norm_projection] def projShadowNestedMatchInline : CnLaw.LegalModel.EnumerationProjection m98 :=",
+                        '  { relation := .other, actor := "地方各级人民代表大会", decode := fun text => match "a" with | text => match "b" with | "b" => map98.decode text | _ => none }',
                         "@[norm_projection] def projShadowPatFun : CnLaw.LegalModel.EnumerationProjection m98 :=",
                         '  { relation := .other, actor := "地方各级人民代表大会", decode := fun | text => let text := "固定"; map98.decode text }',
                         "@[norm_projection] def projShadowWhere : CnLaw.LegalModel.EnumerationProjection m98 where",
@@ -1272,6 +1279,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                     "projShadowHave",
                     "projShadowInnerFun",
                     "projShadowMatch",
+                    "projShadowNestedMatchIndented",
                     "projShadowPatFun",
                     "projShadowWhere",
                 },
@@ -1281,7 +1289,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
                 for w in rep["structuralWarnings"]
                 if w["code"] == "decode_dependency_needs_review"
             }
-            self.assertEqual(review_decls, {"projTacticPending"})
+            self.assertEqual(review_decls, {"projTacticPending", "projShadowNestedMatchInline"})
             for ok_decl in ("projDirectUse", "projLetRenameUse", "projLetShadowAfterRhsUse", "projDoBindUse"):
                 self.assertNotIn(ok_decl, const_decls)
                 self.assertNotIn(ok_decl, review_decls)
