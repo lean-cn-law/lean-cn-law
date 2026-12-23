@@ -374,6 +374,52 @@ private def registrationQuestion :
     (boundRegistration.queryUseAt { registrationQuestion with reading := localUse.model.reading }
       recordExample.sourceWindow CnLaw.TemporalValidity.dateClock 20200101 true).isNone
 
+-- Only the data pair is a sentence field. The operation remains callable
+-- at its node, even when it has the same types on both sides.
+formalized_article comparedValues retained_from .enacted2020 where
+  | S orderedPair source 52 "1"
+    | NOUN "A" => model origin : Nat := 3 => { explanation := "Input." }
+    | VERB
+      | ADJ "before" => model relation : (Nat → Nat → Bool) := (· < ·) => { explanation := "Input." }
+      | NOUN "B" => model destination : Nat := 5 => { explanation := "Input." }
+      , { formalization := fun node =>
+          model operands := (orderedPair.origin, orderedPair.destination) =>
+          model checkPair :=
+            (fun (_ : Unit) => match orderedPair.operands with
+              | (x, y) => orderedPair.relation x y) => node }
+
+example : orderedPair.model.Shape := ⟨(3, 5)⟩
+example : orderedPair.model.expected.operands = (3, 5) := rfl
+#guard orderedPair.checkPair () && !orderedPair.relation 5 3
+
+-- Same words and operator, but one endpoint has disappeared.
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article repeatedEndpoint retained_from .enacted2020 where
+  | S repeatedPair source 53 "1"
+    | NOUN "A" => model origin : Nat := 3 => { explanation := "Input." }
+    | VERB
+      | ADJ "before" => model relation : (Nat → Nat → Bool) := (· < ·) => { explanation := "Input." }
+      | NOUN "B" => model destination : Nat := 5 => { explanation := "Input." }
+      , { formalization := fun node =>
+          model operands := (repeatedPair.origin, repeatedPair.origin) =>
+          model checkPair :=
+            (fun (_ : Unit) => match repeatedPair.operands with
+              | (x, y) => repeatedPair.relation x y) => node }
+
+-- A sibling of the predicate cannot supply its local operator.
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article outsideOperator retained_from .enacted2020 where
+  | S detachedPair source 54 "1"
+    | NOUN "A" => model origin : Nat := 3 => { explanation := "Input." }
+    | ADJ "before" => model relation : (Nat → Nat → Bool) := (· < ·) => { explanation := "Input." }
+    | VERB
+      | NOUN "B" => model destination : Nat := 5 => { explanation := "Input." }
+      , { formalization := fun node =>
+          model operands := (detachedPair.origin, detachedPair.destination) =>
+          model checkPair := detachedPair.relation => node }
+
 -- A local projection does not read the sentence, even if the local
 -- happens to have the sentence's name. Its initializer can still do so.
 structure Replica where

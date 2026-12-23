@@ -52,7 +52,7 @@ formalized_article article106
           | NOUN "任期" => use_term termLength.tenureTerm as bodyTerm => { explanation := "依第九十八条当版确定。" }
       | ADJ "相同" => model equalYears := duration.equality => { explanation := "以当版任期年数为准，不写死五年。" }
       , { formalization := fun node =>
-          model root_field comparison :=
+          model comparison :=
             (correspondingTerm.government, correspondingTerm.eachGov, correspondingTerm.govTerm,
               correspondingTerm.peer, correspondingTerm.congress, correspondingTerm.eachBody,
               correspondingTerm.bodyTerm) =>

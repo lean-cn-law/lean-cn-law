@@ -241,4 +241,18 @@ private def tallies64 (key category : ObjectId) (record : Option (Nat × Nat))
 #guard ordinaryMotion.voteAt motion64 legislature64 ⟨"cn.constitution.art64.revision"⟩
   (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (7,12))) == .undetermined
 
+-- 这里只证明人数比较。分母的法律身份、同案证据、零基数与超额票数另由上面的查询核验。
+example (signed total : Nat) :
+    amendment.proposalThreshold.meets signed total = decide (total ≤ 5 * signed) := by
+  change decide (1 * total ≤ 5 * signed) = _
+  rw [Nat.one_mul]
+
+example (yes total : Nat) :
+    amendment.voteThreshold.meets yes total = decide (2 * total ≤ 3 * yes) := rfl
+
+example (yes total : Nat) :
+    ordinaryMotion.threshold.meets yes total = decide (total < 2 * yes) := by
+  change decide (1 * total < 2 * yes) = _
+  rw [Nat.one_mul]
+
 CNLAW-END-TESTS -/

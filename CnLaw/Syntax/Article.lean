@@ -5174,6 +5174,34 @@ private def finalWords (words : Array NamedModelWord) : Array NamedModelWord :=
   words.filter fun node => !words.any fun consumer =>
     readsSentenceNode node consumer.value.raw || readsSentenceNode node consumer.type.raw
 
+/-- A tuple of operands can be the complete data result even though the
+predicate also owns an operator. Require a partition of the actual inputs:
+all operands exactly once, and one separate function used by the companion.
+Neither a display value nor an arbitrary extra noun qualifies as an operator. -/
+private partial def operandResult? (operators : NameSet) (words phrases : Array NamedModelWord) (phrase : NamedModelWord) :
+    Option NameSet := do
+  guard (phrases.size == 2 && phrase.value.raw.isOfKind ``Lean.Parser.Term.tuple)
+  let some other := phrases.find? (·.name.getId != phrase.name.getId) | none
+  let rec operands (t : Syntax) (seen : NameSet) : Option NameSet := do
+    if t.isOfKind ``Lean.Parser.Term.tuple then
+      let first ← operands t[1][0] seen
+      return ← t[1][2].getSepArgs.foldlM (fun acc part => operands part acc) first
+    guard t.isIdent
+    let w ← words.find? (·.bound.getId == t.getId)
+    guard (!seen.contains w.name.getId)
+    return seen.insert w.name.getId
+  let seen ← operands phrase.value.raw {}
+  let #[op] := words.filter (!seen.contains ·.name.getId) | none
+  guard (operators.contains op.name.getId && readsSentenceNode op other.value.raw)
+  let ty := if op.type.raw.isOfKind ``Lean.Parser.Term.paren then op.type.raw[1] else op.type.raw
+  if other.value.raw.isIdent then
+    guard (other.value.raw.getId == op.bound.getId && ty.isOfKind ``Lean.Parser.Term.arrow)
+  else
+    guard (readsSentenceNode phrase other.value.raw)
+    guard ((other.value.raw.find? fun t =>
+      t.isOfKind ``Lean.Parser.Term.app && t[0].isIdent && t[0].getId == op.bound.getId).isSome)
+  return seen.insert phrase.name.getId
+
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
@@ -5194,7 +5222,8 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
     unless children.any (fun c => (c.raw.find? matchesCollection).isSome) do return none
     nested := true
   let mut directResults : NameSet := {}
-  if nested then
+  let mut operators : NameSet := {}
+  if nested || words.all (·.role.isNone) then
     for child in children do
       let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
       let some (_, some body) ← splitPhraseFields review | continue
@@ -5206,8 +5235,13 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
         names := names.push id.getId
         current := rest
       if current.raw.isIdent && current.raw.getId == node.getId then
+        if names.size == 2 then
+          for part in _children do
+            let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? => $rhs:term) := part | continue
+            let `(model $operator:ident $[: $_:term]? := $_:term => $_:term) := rhs | continue
+            operators := operators.insert operator.getId
         for name in names do directResults := directResults.insert name
-    if directResults.isEmpty then return none
+    if nested && directResults.isEmpty then return none
   -- Collect named computations before selecting a result. An intermediate
   -- phrase can itself depend on other phrases; only qualified edges count.
   let gather : Syntax → StateT (Array NamedModelWord) MacroM Syntax := fun stx => do
@@ -5233,6 +5267,11 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
       let (seen, _) ← scheduleModelNode pool phrase {} {} #[]
       if words.all (fun word => seen.contains word.name.getId) then
         results := results.push (phrase.name.getId, seen)
+    if !operators.isEmpty && results.isEmpty && pool.size == words.size && words.all (·.role.isNone) &&
+        phrases.all (fun p => directResults.contains p.name.getId) then
+      for phrase in phrases do
+        if let some covered := operandResult? operators words phrases phrase then
+          results := results.push (phrase.name.getId, covered)
     unless results.isEmpty do break
   -- A coordinated predicate can give one result per direct branch. Each
   -- branch must own an input and account for every input in its subtree.
