@@ -22,6 +22,18 @@ private def anyFact {α : Type} (xs : List α) (test : α → FactStatus) : Fact
   | [x] => test x
   | x :: y :: rest => (test x).or (anyFact (y :: rest) test)
 
+/-- 出境定居待遇所用的任一项判断按三值析取合并，空表为否，单项保留原值。 -/
+@[legal_auxiliary "三值析取辅助函数与内核列表析取在任意名单上的结果一致"]
+theorem any_fact_status {α : Type} (xs : List α) (test : α → FactStatus) :
+    anyFact xs test =
+      FactStatus.any (xs.map test) := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    cases xs with
+    | nil => exact (FactStatus.or_negated (test x)).symm
+    | cons y ys => exact congrArg (test x).or ih
+
 @[legal_auxiliary "三值析取成立的通用充要条件"]
 private theorem either_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by

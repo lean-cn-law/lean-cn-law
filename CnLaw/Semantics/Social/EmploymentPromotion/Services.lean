@@ -207,6 +207,17 @@ theorem roster_boundary (xs : List FactStatus) (u v : FactStatus) :
      if basis = negated ∧ confirmed = established then undetermined
      else basis.and confirmed⟩
 
+/-- 城市家庭申请就业援助后机构确认属实才须提供岗位，确认与资格或申请相抵触时待核。 -/
+theorem offer_duty_status (h : Household) (filed confirmed : FactStatus) :
+    offerDuty.expected h filed confirmed =
+      if confirmed = .negated then .negated
+      else if application.expected h = .negated ∨ filed = .negated then
+        if confirmed = .established then .undetermined else .negated
+      else if application.expected h = .established ∧ filed = .established then confirmed
+      else .undetermined := by
+  simp only [offerDuty]
+  cases application.expected h <;> cases filed <;> cases confirmed <;> rfl
+
 theorem offer_iff (h : Household) (f c : FactStatus) :
     offerDuty.expected h f c = established ↔
       application.expected h = established ∧ f = established ∧ c = established := by
