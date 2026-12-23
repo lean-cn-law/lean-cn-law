@@ -5422,6 +5422,9 @@ private def evidenceFold (ty : TSyntax `term) : MacroM Bool := do
 
 private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax :=
   tree.rewriteBottomUpM fun stx => do
+    if let `(use_term $termName:ident as $name:ident => $body:term) := (⟨stx⟩ : TSyntax `term) then
+      if selected.contains name.getId then
+        return (← `(use_term $termName as root_field $name => $body)).raw
     let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
         (⟨stx⟩ : TSyntax `term) | return stx
     unless selected.contains name.getId do return stx
@@ -6027,6 +6030,43 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
     if role.isNone then queries := queries.insert key
   let mut selected : NameSet := {}
   let mut checks := #[]
+  -- A partial evidence query distinguishes its domain (the guard) from
+  -- its answer. Project only named operands of the unique domain test.
+  -- Aliases share their original slot. Verify the actual elaborated edges.
+  let mut domains := #[]
+  for (query, relational, _, result) in evaluators do
+    unless relational do continue
+    let `($option:ident $status:ident) := (⟨result⟩ : TSyntax `term) | continue
+    let [(`Option, [])] ← Macro.resolveGlobalName option.getId | continue
+    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName status.getId | continue
+    let `((fun $args* => if $test then some $_ else none)) := query.value | continue
+    if args.any (fun b => (b.raw.find? fun x => x.isIdent && x.getId == mapping).isSome) then continue
+    let refs := (articleReads {} test.raw true).toList.filter (·.getPrefix == mapping)
+    domains := domains.push (query.bound, refs)
+  if let #[(consumer, refs)] := domains then
+    let mut aliases : NameMap Name := {}
+    let mut operands : NameSet := {}
+    for part in item.topDown do
+      let t : TSyntax `term := ⟨part⟩
+      if let `(use_term $_:ident as $id:ident => { $_:structInstField,* }) := t then
+        operands := operands.insert (mapping ++ id.getId)
+      let `(model $[$_:articleNodeRole]? $id:ident $[: $ty:term]? := $rhs:term => $_) := t | continue
+      let key := mapping ++ id.getId
+      if rhs.raw.isIdent && rhs.raw.getId.getPrefix == mapping then
+        aliases := aliases.insert key rhs.raw.getId
+      else if let some type := ty then
+        if type.raw.isIdent then
+          if let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName type.raw.getId then
+            operands := operands.insert key
+    -- Do not expose a partial domain if a reference is computed, cyclic,
+    -- or not a declaration of this sentence.
+    if refs.all (fun ref => operands.contains (aliases.getD ref ref)) then
+      for ref in refs do
+        let source := aliases.getD ref ref
+        selected := selected.insert source
+        checks := checks.push (← verifyModelRead consumer (mkIdent ref) "domain query does not read its operand")
+        if source != ref then
+          checks := checks.push (← verifyModelRead (mkIdent ref) (mkIdent source) "domain alias does not read its source")
   -- A query taking multi-object evidence may refine a simpler decision.
   -- Keep the unique decision it evaluates, never choose by field order.
   let mut pairs : Array (Ident × Ident) := #[]

@@ -143,7 +143,7 @@ formalized_article article2
   | S publicManagement source 2 "3"
     -- AI 层级原文：句子｜人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。
     | NOUN "人民" =>
-        use_term popularSovereignty.peopleTerm as root_field actor =>
+        use_term popularSovereignty.peopleTerm as actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
@@ -188,7 +188,7 @@ formalized_article article2
       | VERB  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
         | VERB  -- AI 层级原文：动词短语｜管理国家事务
           | VERB "管理" =>
-              model root_field action : CnLaw.Objects.ObjectId :=
+              model action : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.managePublicAffairs"⟩ =>
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
@@ -197,7 +197,7 @@ formalized_article article2
                 model stateDomain := stateNature.subject =>
                   { explanation := "限定国家事务是国家层面的管理对象，不指行使者。" }
             | NOUN "事务" =>
-                model root_field stateAffairs : CnLaw.Objects.ObjectId :=
+                model stateAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.stateAffairs"⟩ =>
                     { explanation := "「国家事务」是本款第一项管理对象类别，不自行列举具体事项。"
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
@@ -216,7 +216,7 @@ formalized_article article2
                   model cultureFacet : ObjectId := ⟨"cn.constitution.art2.culturalAffairsFacet"⟩ =>
                     { explanation := "有别于经济方面，共用事业的中心词。" }
             | NOUN "事业" =>
-                model root_field economyCulture : CnLaw.Objects.ObjectId :=
+                model economyCulture : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.economyCultureAffairs"⟩ =>
                     { explanation := "「经济和文化事业」是本款第二项管理对象类别，不能读成经济权或文化权已获直接授权。"
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
@@ -229,7 +229,7 @@ formalized_article article2
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>
                   { explanation := "限制社会事务范围，不将社会与国家机关混同。" }
             | NOUN "事务" =>
-                model root_field socialAffairs : CnLaw.Objects.ObjectId :=
+                model socialAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.socialAffairs"⟩ =>
                     { explanation := "「社会事务」是本款第三项管理对象类别，与前两项并列且同样受到依法及方式限定。"
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }

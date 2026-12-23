@@ -774,6 +774,47 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
             model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
     | PUNCT "."
 
+-- Only the domain of a unique partial evidence query supplies fields.
+-- The repeated act is an alias. The observation is used only in the answer.
+open CnLaw.Organization in
+formalized_article guardedExample retained_from .enacted2020 where
+  | S guardedCase source 146 "1"
+    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      | VERB "X" => model repeated := guardedCase.act => { explanation := "Same act." }
+      | NOUN "B" => model observation : ObjectId := ⟨"b"⟩ => { explanation := "Evidence." }
+      , { formalization := fun node =>
+          model checkAt : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
+            (fun who what facts =>
+              if who == guardedCase.agent && what == guardedCase.repeated
+              then some (facts who guardedCase.observation) else none) => node }
+
+example : guardedCase.model.Shape := ⟨guardedCase.agent, guardedCase.act⟩
+#guard
+  let check := fun (m : guardedCase.model.Shape) => guardedCase.checkAt m.agent m.act (fun _ _ => .undetermined)
+  let m := guardedCase.model.expected
+  check m == some .undetermined && check { m with agent := m.act } == none &&
+    check { m with act := m.agent } == none
+
+-- Two different guards must not silently expose either operand.
+open CnLaw.Organization in
+formalized_article competingDomains retained_from .enacted2020 where
+  | S guardedChoices source 147 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model leftAt : (ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
+            (fun who facts => if who == guardedChoices.first then some (facts who guardedChoices.act) else none) =>
+          model rightAt : (ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
+            (fun who facts => if who == guardedChoices.second then some (facts who guardedChoices.act) else none) => node }
+
+example : guardedChoices.model.Shape := ⟨guardedChoices.members⟩
+
 -- The query refines one decision per action. Preserve the decision as a
 -- function, so that callers can supply facts different from the example.
 open CnLaw.Organization in
