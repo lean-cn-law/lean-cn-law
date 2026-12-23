@@ -893,6 +893,322 @@ end CnLaw.Semantics.DemoLaw
                     with self.assertRaises(ValueError):
                         bdl.build_ledger(root)
 
+    def test_securities_art181_summary_corrected_and_skeptic_reason_passthrough(self) -> None:
+        item = next(e for e in self.items if e["primary_id"] == "46d599163928")
+        self.assertNotIn("比例罚上限会低于未发行定额罚下限", item["summary_zh"])
+        for token in (
+            "低于200万元",
+            "低于2000万元",
+            "全区间倒挂",
+            "上下限同步倒挂",
+            "恰为200万元",
+            "恰为2000万元",
+        ):
+            self.assertIn(token, item["summary_zh"])
+        rows = [
+            json.loads(line)
+            for line in (ROOT / "reports/national_300_semantic_audit/survived_candidates.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.strip()
+        ]
+        by_id = {row["id"]: row for row in rows}
+        self.assertEqual(item.get("skeptic_reason_zh"), by_id["46d599163928"]["skeptic_reason"].strip())
+
+        # Channel-wide passthrough also covers non-target rows (the first surviving candidate).
+        by_pid = {entry["primary_id"]: entry for entry in self.items}
+        first_id = "50e12266ef65"
+        self.assertIn(first_id, by_pid)
+        self.assertEqual(
+            by_pid[first_id].get("skeptic_reason_zh"),
+            by_id[first_id]["skeptic_reason"].strip(),
+        )
+        self.assertEqual(by_pid[first_id]["summary_zh"], by_id[first_id]["analysis"].strip())
+
+
+class SecuritiesArt181ErrataTests(unittest.TestCase):
+    ORIGINAL_ANALYSIS = (
+        "同一条款以“是否已经发行”区分责任，尚未发行采用200万元至2000万元的定额罚，"
+        "已经发行却采用非法所募资金10%至1倍的比例罚，且未设最低罚款兜底。"
+        "当非法所募资金低于2000万元时，比例罚上限会低于未发行定额罚下限，"
+        "导致结果加重情形反而可能处罚更轻。即使考虑其他返还义务，"
+        "罚款区间本身的轻重倒挂仍然成立，属于罚则结构缺陷。"
+    )
+
+    def test_historical_reports_preserve_original_analysis(self) -> None:
+        for rel in (
+            "reports/national_300_semantic_audit/survived_candidates.jsonl",
+            "reports/national_300_semantic_audit/all_screened.jsonl",
+            "reports/national_300_semantic_audit/03_civil_commercial.md",
+            "reports/national_300_semantic_audit/README.md",
+        ):
+            raw = (ROOT / rel).read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"BOM forbidden in {rel}")
+            self.assertNotIn(b"\r\n", raw, f"CRLF forbidden in {rel}")
+            text = raw.decode("utf-8")
+            self.assertIn(self.ORIGINAL_ANALYSIS, text, rel)
+            self.assertNotIn("上下限同步倒挂", text, rel)
+        for rel in (
+            "reports/national_300_semantic_audit/survived_candidates.jsonl",
+            "reports/national_300_semantic_audit/all_screened.jsonl",
+        ):
+            rows = [
+                json.loads(line)
+                for line in (ROOT / rel).read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            row = next(r for r in rows if r["id"] == "46d599163928")
+            self.assertEqual(row["analysis"], self.ORIGINAL_ANALYSIS)
+
+    def _build_item(
+        self,
+        *,
+        analysis="默认分析文本。",
+        skeptic_reason="反方理由保持可回查。",
+        omit_analysis=False,
+        omit_skeptic=False,
+        errata_bytes=None,
+    ) -> dict:
+        import review_ledger as rl
+
+        if errata_bytes is None:
+            errata_bytes = (ROOT / rl.SCREENING_ERRATA_REL).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            sem_dir = root / "reports" / "national_300_semantic_audit"
+            sem_dir.mkdir(parents=True)
+            row = {
+                "id": "46d599163928",
+                "short_title": "证券法",
+                "articles": [181],
+                "department": "民法商法",
+                "category": "arithmetic_cliff_or_inversion",
+                "severity": "high",
+                "headline": "证券法第181条合成校验",
+            }
+            if not omit_analysis:
+                row["analysis"] = analysis
+            if not omit_skeptic:
+                row["skeptic_reason"] = skeptic_reason
+            (sem_dir / "survived_candidates.jsonl").write_text(
+                json.dumps(row, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            errata_path = root / rl.SCREENING_ERRATA_REL
+            errata_path.parent.mkdir(parents=True)
+            errata_path.write_bytes(errata_bytes)
+            ledger = bdl.build_ledger(root)
+            return next(item for item in ledger["items"] if item["primary_id"] == "46d599163928")
+
+    def test_errata_matches_exact_original_in_build_ledger(self) -> None:
+        import hashlib
+        import review_ledger as rl
+
+        errata = rl.load_screening_errata(ROOT)
+        source = "reports/national_300_semantic_audit/survived_candidates.jsonl"
+        entry = errata[(source, "46d599163928", "analysis")]
+        self.assertEqual(entry["original"], self.ORIGINAL_ANALYSIS)
+        self.assertIn("低于200万元", entry["corrected"])
+        self.assertIn("低于2000万元", entry["corrected"])
+        self.assertIn("上下限同步倒挂", entry["corrected"])
+        corrected = rl.apply_screening_errata(errata, source, "46d599163928", "analysis", self.ORIGINAL_ANALYSIS)
+        self.assertEqual(corrected, entry["corrected"])
+
+        matched = self._build_item(analysis=self.ORIGINAL_ANALYSIS)
+        self.assertEqual(matched["summary_zh"], entry["corrected"])
+        self.assertEqual(matched["skeptic_reason_zh"], "反方理由保持可回查。")
+
+        changed = self.ORIGINAL_ANALYSIS + "另加一段新文字。"
+        mismatched = self._build_item(analysis=changed)
+        self.assertEqual(mismatched["summary_zh"], changed)
+        self.assertNotIn("上下限同步倒挂", mismatched["summary_zh"])
+
+        # Registration S / input S' (trailing space): exact match fails and display trims back to S.
+        trailing = self.ORIGINAL_ANALYSIS + " "
+        not_matched = self._build_item(analysis=trailing)
+        self.assertEqual(not_matched["summary_zh"], self.ORIGINAL_ANALYSIS)
+        self.assertNotIn("上下限同步倒挂", not_matched["summary_zh"])
+        self.assertEqual(not_matched["skeptic_reason_zh"], "反方理由保持可回查。")
+
+        # Registration S' / input S' with matching hash: exact match applies.
+        custom_entry = dict(
+            entry,
+            original=trailing,
+            original_sha256=hashlib.sha256(trailing.encode("utf-8")).hexdigest(),
+        )
+        custom_errata = (json.dumps(custom_entry, ensure_ascii=False) + "\n").encode("utf-8")
+        matched_padded = self._build_item(analysis=trailing, errata_bytes=custom_errata)
+        self.assertEqual(matched_padded["summary_zh"], entry["corrected"])
+        self.assertEqual(matched_padded["skeptic_reason_zh"], "反方理由保持可回查。")
+
+        for padded in (" " + self.ORIGINAL_ANALYSIS, self.ORIGINAL_ANALYSIS + "\n"):
+            with self.subTest(padded=repr(padded[:16] + "..." + padded[-16:])):
+                not_matched = self._build_item(analysis=padded)
+                self.assertEqual(not_matched["summary_zh"], self.ORIGINAL_ANALYSIS)
+                self.assertNotIn("上下限同步倒挂", not_matched["summary_zh"])
+                self.assertEqual(not_matched["skeptic_reason_zh"], "反方理由保持可回查。")
+
+    def test_summary_fallback_for_missing_blank_analysis_and_skeptic(self) -> None:
+        title = "证券法第181条合成校验"
+        cases = (
+            ("omitted analysis", dict(omit_analysis=True, skeptic_reason="  反方理由甲  "), "反方理由甲", "反方理由甲"),
+            ("null analysis", dict(analysis=None, skeptic_reason="\t反方理由乙\n"), "反方理由乙", "反方理由乙"),
+            ("empty analysis", dict(analysis="", skeptic_reason=" 反方理由丙 "), "反方理由丙", "反方理由丙"),
+            ("blank analysis", dict(analysis="   ", skeptic_reason=" 反方理由丁 "), "反方理由丁", "反方理由丁"),
+            ("blank both", dict(analysis="   ", skeptic_reason="   "), title, ""),
+            ("blank analysis null skeptic", dict(analysis=" \t\n ", skeptic_reason=None), title, ""),
+            ("blank analysis omitted skeptic", dict(analysis="   ", omit_skeptic=True), title, ""),
+            ("omitted analysis blank skeptic", dict(omit_analysis=True, skeptic_reason="   "), title, ""),
+        )
+        for label, kwargs, expected_summary, expected_skeptic in cases:
+            with self.subTest(case=label):
+                item = self._build_item(**kwargs)
+                self.assertEqual(item["summary_zh"], expected_summary)
+                self.assertEqual(item["skeptic_reason_zh"], expected_skeptic)
+
+
+class SkepticReasonPassthroughTests(unittest.TestCase):
+    def test_build_ledger_passes_through_and_tolerates_missing_or_blank(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            sem_dir = root / "reports" / "national_300_semantic_audit"
+            sem_dir.mkdir(parents=True)
+            rows = [
+                {
+                    "id": "aaaaaaaaaaaa",
+                    "short_title": "证券法",
+                    "articles": [181],
+                    "department": "民法商法",
+                    "category": "arithmetic_cliff_or_inversion",
+                    "severity": "high",
+                    "headline": "合成样例一",
+                    "analysis": "主分析文本保持原样。",
+                    "skeptic_reason": "  反方提示：200万与2000万阈值应区分。  ",
+                },
+                {
+                    "id": "bbbbbbbbbbbb",
+                    "short_title": "证券法",
+                    "articles": [180],
+                    "department": "民法商法",
+                    "category": "arithmetic_cliff_or_inversion",
+                    "severity": "standard",
+                    "headline": "合成样例二",
+                    "analysis": "主分析文本二。",
+                },
+                {
+                    "id": "cccccccccccc",
+                    "short_title": "证券法",
+                    "articles": [179],
+                    "department": "民法商法",
+                    "category": "arithmetic_cliff_or_inversion",
+                    "severity": "standard",
+                    "headline": "合成样例三",
+                    "analysis": "主分析文本三。",
+                    "skeptic_reason": None,
+                },
+                {
+                    "id": "dddddddddddd",
+                    "short_title": "证券法",
+                    "articles": [178],
+                    "department": "民法商法",
+                    "category": "arithmetic_cliff_or_inversion",
+                    "severity": "standard",
+                    "headline": "合成样例四",
+                    "analysis": "",
+                    "skeptic_reason": "分析为空时仍保留反方理由。",
+                },
+                {
+                    "id": "eeeeeeeeeeee",
+                    "short_title": "证券法",
+                    "articles": [177],
+                    "department": "民法商法",
+                    "category": "arithmetic_cliff_or_inversion",
+                    "severity": "standard",
+                    "headline": "合成样例五",
+                    "analysis": "主分析文本五。",
+                    "skeptic_reason": "   ",
+                },
+            ]
+            (sem_dir / "survived_candidates.jsonl").write_text(
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            ledger = bdl.build_ledger(root)
+            by_pid = {item["primary_id"]: item for item in ledger["items"]}
+            self.assertEqual(by_pid["aaaaaaaaaaaa"]["summary_zh"], "主分析文本保持原样。")
+            self.assertEqual(
+                by_pid["aaaaaaaaaaaa"]["skeptic_reason_zh"],
+                "反方提示：200万与2000万阈值应区分。",
+            )
+            self.assertEqual(by_pid["bbbbbbbbbbbb"]["skeptic_reason_zh"], "")
+            self.assertEqual(by_pid["cccccccccccc"]["skeptic_reason_zh"], "")
+            self.assertEqual(by_pid["dddddddddddd"]["summary_zh"], "分析为空时仍保留反方理由。")
+            self.assertEqual(
+                by_pid["dddddddddddd"]["skeptic_reason_zh"],
+                "分析为空时仍保留反方理由。",
+            )
+            self.assertEqual(by_pid["eeeeeeeeeeee"]["skeptic_reason_zh"], "")
+
+    def test_merge_into_preserves_incoming_skeptic_reason(self) -> None:
+        target = bdl._make_entry(
+            {
+                "source_channel": "core_deep_audit",
+                "source_id": "core001",
+                "law": "证券法",
+                "articles": [181],
+                "citation_zh": "《证券法》第181条",
+                "department": "民法商法",
+                "topic_class": "arithmetic_or_penalty_inversion",
+                "raw_kind": "penalty-inversion",
+                "priority": "high",
+                "title_zh": "核心标题",
+                "summary_zh": "核心摘要。",
+                "summary_en": "",
+                "counterexample_zh": "",
+                "quote": "",
+                "official_url": "",
+                "has_lean_proof": False,
+                "lean_file": "",
+                "lean_theorems": [],
+                "review_bucket": "confirmed",
+                "taxonomy": "legislativeDefect",
+            }
+        )
+        self.assertEqual(target["skeptic_reason_zh"], "")
+        incoming = {
+            "source_channel": "national_semantic_300",
+            "source_id": "aaaaaaaaaaaa",
+            "law": "证券法",
+            "articles": [181],
+            "citation_zh": "《证券法》第181条",
+            "department": "民法商法",
+            "topic_class": "arithmetic_or_penalty_inversion",
+            "raw_kind": "arithmetic_cliff_or_inversion",
+            "priority": "high",
+            "title_zh": "语义标题",
+            "summary_zh": "语义摘要。",
+            "summary_en": "",
+            "counterexample_zh": "",
+            "skeptic_reason_zh": "反方纠偏说明。",
+            "quote": "",
+            "official_url": "",
+            "has_lean_proof": False,
+            "lean_file": "",
+            "lean_theorems": [],
+            "review_bucket": "candidate_to_review",
+            "taxonomy": None,
+        }
+        bdl._merge_into(target, incoming)
+        self.assertEqual(target["skeptic_reason_zh"], "反方纠偏说明。")
+        # Merging keeps the first non-empty value; distinct later reasons are not concatenated.
+        bdl._merge_into(
+            target,
+            dict(incoming, source_id="bbbbbbbbbbbb", skeptic_reason_zh="另一条不同理由。"),
+        )
+        self.assertEqual(target["skeptic_reason_zh"], "反方纠偏说明。")
+
 
 if __name__ == "__main__":
     unittest.main()

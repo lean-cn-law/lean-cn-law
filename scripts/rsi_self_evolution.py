@@ -62,6 +62,10 @@ BLOCKING_LABELS: frozenset[str] = frozenset(
     {"needs-legal-review", "needs-decision", "needs-owner-decision", "do-not-merge"}
 )
 AUTO_RESOLVE_BOT_LOGINS: frozenset[str] = frozenset({"copilot-pull-request-reviewer"})
+TRUSTED_APPROVER_ASSOCIATIONS: frozenset[str] = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
+_HEAD_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+_HIGH_IMPACT_DECL_RE = re.compile(r"\*\*(?:High-Impact|高影响基建)\*\*\s*[:：]\s*(?:REQUIRED|必查)")
+_CONVERGED_RE = re.compile(r"(?m)^\s*(?:\*\*|__)?VERDICT:\s*(?:\*\*|__)?CONVERGED(?:\*\*|__)?\s*$")
 
 DRAFT_RESERVATION_KEYWORDS: tuple[str, ...] = (
     "keep-draft",
@@ -986,12 +990,17 @@ query($owner:String!, $name:String!, $cursor:String) {
     pullRequests(states:OPEN, first:20, after:$cursor, orderBy:{field:UPDATED_AT, direction:DESC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body isDraft createdAt updatedAt mergeable headRefOid
+        id number title body isDraft createdAt updatedAt mergeable headRefOid headRefName reviewDecision
+        autoMergeRequest { enabledAt }
         author { login }
         labels(first:15) { nodes { name } }
-        files(first:30) { nodes { path } }
+        files(first:30) { pageInfo { hasNextPage } nodes { path } }
         comments(last:20) { pageInfo { hasPreviousPage } nodes { author { login } createdAt body } }
-        reviews(last:25) { pageInfo { hasPreviousPage } nodes { databaseId state author { login } commit { oid } submittedAt body } }
+        latestOpinionatedReviews(first:25) {
+          pageInfo { hasNextPage }
+          nodes { state authorAssociation author { login __typename } commit { oid } submittedAt body }
+        }
+        reviews(last:25) { pageInfo { hasPreviousPage } nodes { databaseId state authorAssociation author { login __typename } commit { oid } submittedAt body } }
         reviewThreads(first:25) { pageInfo { hasNextPage } nodes { id isResolved isOutdated comments(first:1) { nodes { author { login } } } } }
         commits(last:1) {
           nodes {
@@ -1036,6 +1045,7 @@ def fetch_open_prs(repo: str, *, max_prs: int = 200) -> list[dict[str, Any]]:
                         checks[cname] = cval
             out.append(
                 {
+                    "id": node.get("id") or "",
                     "number": node["number"],
                     "state": "OPEN",
                     "title": node.get("title") or "",
@@ -1046,9 +1056,13 @@ def fetch_open_prs(repo: str, *, max_prs: int = 200) -> list[dict[str, Any]]:
                     "lastCommitAt": last_commit_at,
                     "mergeable": node.get("mergeable"),
                     "headRefOid": node.get("headRefOid") or "",
+                    "headRefName": node.get("headRefName") or "",
+                    "reviewDecision": node.get("reviewDecision") or "",
+                    "autoMergeEnabled": node.get("autoMergeRequest") is not None,
                     "author": (node.get("author") or {}).get("login") or "",
                     "labels": [l["name"] for l in (node.get("labels") or {}).get("nodes") or []],
                     "files": [f["path"] for f in (node.get("files") or {}).get("nodes") or []],
+                    "filesTruncated": bool(((node.get("files") or {}).get("pageInfo") or {}).get("hasNextPage")),
                     "comments": [
                         {
                             "author": (cm.get("author") or {}).get("login") or "",
@@ -1057,11 +1071,28 @@ def fetch_open_prs(repo: str, *, max_prs: int = 200) -> list[dict[str, Any]]:
                         }
                         for cm in (node.get("comments") or {}).get("nodes") or []
                     ],
+                    "latestOpinionatedReviews": [
+                        {
+                            "state": r.get("state") or "",
+                            "authorAssociation": r.get("authorAssociation") or "",
+                            "author": (r.get("author") or {}).get("login") or "",
+                            "authorType": (r.get("author") or {}).get("__typename") or "",
+                            "commitOid": (r.get("commit") or {}).get("oid") or "",
+                            "submittedAt": r.get("submittedAt") or "",
+                            "body": r.get("body") or "",
+                        }
+                        for r in (node.get("latestOpinionatedReviews") or {}).get("nodes") or []
+                    ],
+                    "opinionatedTruncated": bool(
+                        ((node.get("latestOpinionatedReviews") or {}).get("pageInfo") or {}).get("hasNextPage")
+                    ),
                     "reviews": [
                         {
                             "databaseId": r.get("databaseId"),
                             "state": r.get("state") or "",
+                            "authorAssociation": r.get("authorAssociation") or "",
                             "author": (r.get("author") or {}).get("login") or "",
+                            "authorType": (r.get("author") or {}).get("__typename") or "",
                             "commitOid": (r.get("commit") or {}).get("oid") or "",
                             "submittedAt": r.get("submittedAt") or "",
                             "body": r.get("body") or "",
@@ -1200,6 +1231,157 @@ def fetch_community_ecosystem(
         "merged_prs_scanned": len(merged_prs),
         "radar_comments": [],
     }
+
+
+def _is_high_impact_pr(pr: dict[str, Any]) -> bool:
+    labels = set(pr.get("labels") or [])
+    if "high-impact" in labels:
+        return True
+    try:
+        import repo_rsi_digest as rsi  # noqa: PLC0415
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import repo_rsi_digest as rsi  # noqa: PLC0415
+    for fpath in pr.get("files") or []:
+        norm = rsi._normalize_repo_path(str(fpath))
+        if norm in rsi.CONSTITUTIONAL_PATHS or rsi.is_high_impact_infra_path(norm):
+            return True
+    return False
+
+
+def classify_auto_merge_action(pr: dict[str, Any]) -> tuple[str, str]:
+    """Return ``('enable'|'disable'|'noop', reason)`` for GitHub native Auto-Merge.
+
+    Fail-closed: never bypasses branch rulesets, never enables auto-merge when
+    threads/reviews/files are truncated, when any blocking label or active
+    CHANGES_REQUESTED exists, when approval is stale or self-authored, or when
+    a high-impact PR lacks explicit High-Impact independent verification.
+    """
+    labels = set(pr.get("labels") or [])
+    has_blocking = bool(labels & BLOCKING_LABELS)
+    auto_enabled = bool(pr.get("autoMergeEnabled"))
+    opinionated = list(pr.get("latestOpinionatedReviews") or [])
+    has_active_cr = any(str(r.get("state") or "") == "CHANGES_REQUESTED" for r in opinionated)
+
+    if auto_enabled and (has_blocking or has_active_cr or bool(pr.get("isDraft"))):
+        if has_blocking:
+            return "disable", "blocking_label_present"
+        if has_active_cr:
+            return "disable", "active_changes_requested"
+        return "disable", "draft_pr"
+
+    if auto_enabled:
+        return "noop", "already_enabled"
+    if pr.get("isDraft"):
+        return "noop", "draft_pr"
+    if not pr.get("id"):
+        return "noop", "missing_node_id"
+    head_oid = str(pr.get("headRefOid") or "")
+    if not _HEAD_SHA_RE.fullmatch(head_oid):
+        return "noop", "invalid_head_oid"
+    if str(pr.get("headRefName") or "").startswith("bot/"):
+        return "noop", "bot_branch"
+    if str(pr.get("mergeable") or "").upper() in {"CONFLICTING", "FALSE"}:
+        return "noop", "conflicting"
+    if has_blocking:
+        return "noop", "blocking_label_present"
+    if pr.get("threadsTruncated"):
+        return "noop", "threads_truncated"
+    if any(not t.get("isResolved") for t in (pr.get("reviewThreads") or [])):
+        return "noop", "unresolved_threads"
+    if pr.get("opinionatedTruncated") or pr.get("reviewsTruncated"):
+        return "noop", "reviews_truncated"
+    if has_active_cr:
+        return "noop", "active_changes_requested"
+    if pr.get("reviewDecision") and str(pr.get("reviewDecision")) != "APPROVED":
+        return "noop", "review_decision_not_approved"
+
+    pr_author = str(pr.get("author") or "").strip().casefold()
+    valid_head_approvals: list[dict[str, Any]] = []
+    for rev in opinionated:
+        if str(rev.get("state") or "") != "APPROVED":
+            continue
+        reviewer = str(rev.get("author") or "").strip()
+        if not reviewer or reviewer.casefold() == pr_author:
+            continue
+        if str(rev.get("authorType") or "") == "Bot" or reviewer.endswith("[bot]"):
+            continue
+        if str(rev.get("authorAssociation") or "") not in TRUSTED_APPROVER_ASSOCIATIONS:
+            continue
+        if str(rev.get("commitOid") or "") != head_oid:
+            continue
+        valid_head_approvals.append(rev)
+
+    if not valid_head_approvals:
+        return "noop", "no_trusted_current_head_approval"
+
+    if pr.get("filesTruncated"):
+        return "noop", "files_truncated"
+    if _is_high_impact_pr(pr):
+        has_hi_audit = any(
+            _HIGH_IMPACT_DECL_RE.search(str(r.get("body") or ""))
+            and _CONVERGED_RE.search(str(r.get("body") or ""))
+            for r in valid_head_approvals
+        )
+        distinct_approvers = {str(r.get("author") or "").casefold() for r in valid_head_approvals}
+        if not (has_hi_audit or len(distinct_approvers) >= 2):
+            return "noop", "high_impact_audit_required"
+
+    return "enable", "trusted_head_approved_clean"
+
+
+def apply_auto_merge_reconciliation(
+    open_prs: Sequence[dict[str, Any]],
+    *,
+    apply: bool = False,
+    max_actions: int = 30,
+) -> list[dict[str, Any]]:
+    """Enable native GitHub Auto-Merge (SQUASH) on clean HEAD-approved PRs and disable on blocked ones."""
+    enable_mutation = """
+    mutation($prId:ID!, $headOid:GitObjectID!) {
+      enablePullRequestAutoMerge(input:{
+        pullRequestId:$prId,
+        mergeMethod:SQUASH,
+        expectedHeadOid:$headOid
+      }) {
+        pullRequest { number autoMergeRequest { enabledAt } }
+      }
+    }"""
+    disable_mutation = """
+    mutation($prId:ID!) {
+      disablePullRequestAutoMerge(input:{pullRequestId:$prId}) {
+        pullRequest { number }
+      }
+    }"""
+
+    actions: list[dict[str, Any]] = []
+    for pr in open_prs:
+        if len(actions) >= max_actions:
+            break
+        action, reason = classify_auto_merge_action(pr)
+        if action == "noop":
+            continue
+        entry = {
+            "action": action,
+            "pr": int(pr["number"]),
+            "reason": reason,
+            "head": str(pr.get("headRefOid") or "")[:10],
+            "applied": apply,
+        }
+        if apply:
+            try:
+                if action == "enable":
+                    _gh_graphql(
+                        enable_mutation,
+                        {"prId": pr["id"], "headOid": pr["headRefOid"]},
+                    )
+                else:
+                    _gh_graphql(disable_mutation, {"prId": pr["id"]})
+            except subprocess.CalledProcessError as exc:
+                entry["applied"] = False
+                entry["error"] = str(exc)
+        actions.append(entry)
+    return actions
 
 
 def apply_outdated_bot_thread_cleanup(
@@ -1353,6 +1535,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Warn unreserved drafts idle >=12h and close those idle >=24h (>=12h post-warning)",
     )
     parser.add_argument(
+        "--reconcile-auto-merge",
+        action="store_true",
+        help="Enable GitHub native Auto-Merge (SQUASH) on clean HEAD-approved PRs and disable it when blocking labels are present",
+    )
+    parser.add_argument(
         "--apply",
         action="store_true",
         help="Actually execute GitHub mutations (default is read-only dry-run)",
@@ -1360,6 +1547,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     open_prs = fetch_open_prs(args.repo, max_prs=args.max_prs)
+    reconcile_only = (
+        args.reconcile_auto_merge
+        and not args.update_radar_issue
+        and not args.resolve_outdated_bot_threads
+        and not args.enforce_stale_drafts
+        and not args.harvest_rsi
+        and args.summary_md is None
+        and args.json_out is None
+    )
+    if reconcile_only:
+        actions = apply_auto_merge_reconciliation(open_prs, apply=args.apply)
+        print(json.dumps({"reconcile_auto_merge": actions}, ensure_ascii=False, indent=2))
+        return 0
+
     merged_prs, ecosystem_raw = fetch_community_ecosystem(args.repo, merged_pr_limit=args.merged_pr_limit)
     existing_radar = find_trusted_radar_issue(args.repo)
     if existing_radar:
@@ -1392,6 +1593,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         remediation["bot_threads"] = apply_outdated_bot_thread_cleanup(analysis, apply=args.apply)
     if args.enforce_stale_drafts:
         remediation["stale_drafts"] = apply_stale_draft_lifecycle(args.repo, analysis, apply=args.apply)
+    if args.reconcile_auto_merge:
+        remediation["auto_merge"] = apply_auto_merge_reconciliation(open_prs, apply=args.apply)
     if args.update_radar_issue:
         remediation["radar_issue"] = upsert_radar_issue(
             args.repo, markdown, apply=args.apply, existing_issue=existing_radar

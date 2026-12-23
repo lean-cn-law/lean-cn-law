@@ -4,9 +4,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 ---
 
 # 按路线图自主推进一个专题
-
 ## 一、先找能验收的增量
-
 执行[入口的查重步骤](../lean-cn-law-start/SKILL.md)。已有选题就深入该题。没有指定时，自行比较至少两个可行方向，按**能解决的实际问题、可惠及的同类任务、证据能否复验、与现有工作的重叠**选一项。简述选择、受影响范围和验收例，随即动手。用户时间有限，先做最小的完整验证，再把方法推广到同一专题。
 
 - 从[路线图](../../../docs/ROADMAP.md)与[入口优先分流](../lean-cn-law-start/SKILL.md)出发，先运行 `python scripts/contribution_brief.py --live` 与 `python scripts/article_dedup_index.py --lookup <law_id> [条号]` 定位高杠杆缺口与该法**唯一权威目录**。
@@ -22,7 +20,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 - 有认领授权和权限时按[开发指南](../../../docs/developer-guide.md)查重、复用并回读 Project #1 卡片。发布前再查一遍变化，避免抢占他人任务。无写权限时本地完成并附可粘贴的交接说明。
 
 ### 作者入口：把条文内容写在树上
-
 最短路径：[运行最小夹具](syntax-worked-examples.md)，选同结构实条，写树后跑层级标注、Lean 专项和 `author_preflight.py`。以下是写作检查项，可以交叉进行，不是固定顺序。链接的完整夹具可运行，树片段需放回夹具，分析时不要把结构候选与法律解释混在一起。
 
 1. **先看最小例子，再独立写。** 先按[冷工作区命令](syntax-worked-examples.md)跑最小夹具；简单实条可看[宪法第三十五条](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/035-PoliticalFreedoms.lean)，再按需读宪法第一条的 [`stateNature` 树与术语、`fundamentalSystem` 竞争解释、`partyLeadership` 的 2018 年新增句](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/001-StateNature.lean)；用声明名查找。用自己的话说明主干、修饰、证据和沿用范围，不照搬旧模型。
@@ -47,7 +44,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 **身份稳定不等于状态恒定。** 名称和标识用于指同一对象，不据此断言它在任一时点存在、具有某种身份或处于某种状态。归类、任职、登记等用带参与者、实际时点或区间、解释与证据的关系表达；属性视图按需从关系派生，不另存无条件的布尔属性。法定日期只用于版次和效力窗口，事实查询保留原来的 `Instant`，不手写日期换算或把同日时刻合并。查无记录或记录冲突是待核，不是反面已证。
 
 ## 二、建模与证明四大铁律（零妥协）
-
 ### 1. 反隐藏冲突铁律（The No-Hiding Rule）
 在对法条进行正面形式化建模时，如果发现**边界真空、算术断崖、罚则轻重倒挂、表决或程序死锁、跨法条号错位、失效引用、或多重合法解释分歧**：
 - **严禁静默绕过！** 绝对禁止通过擅自补加原文不存在的前置假设、偷偷收窄输入域、裁剪边界分支或弱化定理结论来“让一个看似干净的正面证明勉强通过”。
@@ -80,7 +76,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 | 旧共享动作兼容，以及已有主题、限定与关系原语 | `CnLaw/Semantics/Shared/{ActionVocabulary,PublicAffairs,QuantityCriteria,Relations,ActionManners}.lean` |
 
 ### 句法驱动写作与迁移（全仓）
-
 本流程适用于全仓新增和迁移的条文。宪法第一条是可编译的参考示例，迁移背景见 [#2343](https://github.com/lean-cn-law/lean-cn-law/issues/2343)；不是适用范围限制。
 
 **重写已有形式化时**，先读[实改迁移手册](syntax-migration-ref.md)，按旧输出、单句转换、编译导出和同版边界对照四步推进。没有旧模型的新增条目不需要伪造前后对照。
@@ -98,7 +93,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 - **给下一轮留可复现材料。** 每次 agent 按本轮仓库 skill 提交工作。输出区分新增与重写，包含精确源码位置、导出前后差异、已运行命令及未核范围。发现重复、漏项或错挂，给出最小修正及真实证据，不把合成反例放进正式释义或题包。未迁移旧条文需要兼容时，继续使用已发布的旧接口；走现行 CI，不把兼容路径当作新写法。
 
 ### 术语：先查，再复用或导出
-
 1. **查询。** 先查同法前文，尚无编译产物或索引也能查原文。要核验模型和术语导出，再用同版编译产物和锁定索引。冷工作区还可用[源码检索](syntax-worked-examples.md#冷工作区先查术语)。查无结果不等于可新建。
 
    - **找同法前文、包括未导出的词：** `python3 scripts/query_terminology.py --law cn_01_001 --edition 2018-03-11 --before-article 3 地方各级`。按原文检索，不搜索目录或别的版次；没有完整登记原文就报错。建议同句的候选词一次查：加 `--before-paragraph 4` 显示当前第四款并纳入本条前三款；附加 `--also 地方 --also 统一领导`，结果按词分开。不自动切词。加 `--compiled-syntax` 及对应版次的句法导出文件可定位确切树节点；有完整锁定索引时，用 `--index` 和 `--require-full-at` 核对该处的直接术语导出。缺证时显示未核验，不当成未导出。最早同字不等于最早同义，确认范围后再回原节点导出，不自动重写前文。
@@ -137,7 +131,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
     3. **逐条原文—规则机器核验闭环**：用 `python scripts/normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file <Module.lean>`、`CnLaw/Kernel/LegalModel/Builders.lean` 与 `python scripts/normverify_fast.py --module <CnLaw.Semantics....> --worker-overlay <tmp_dir>` 完成单法注册与 `CnLaw/Generated/<Dept>/<SXXX>/NormVerify.lean` 核验。
 
 ## 三、专题路径与提交检查
-
 专题分支保持 `CnLaw.lean` 和 `CnLaw/AxiomAudit.lean` 与基线相同。CI 从源码发现生产模块，按实际定理生成审计输入。合入后统一同步清单。在同步前，直接导入新增模块，不依赖 `import CnLaw` 已经收录它。
 
 提交前按[专题路径与核验步骤](semantics-architecture-ref.md#专题路径与核验步骤)检查目录、双语映射、生成物和文件卫生。先用 `git status -sb` 核对改动，只暂存本次涉及的路径。
@@ -153,7 +146,6 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 - **NormVerify 区分「重新生成」与「只读校验」**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：① **所有新增/修改的语义模型或 NormVerify 登记/生成输入**在变更进入本地 `HEAD` 后，均须运行只读校验 `python scripts/build_norm_verify.py --check --base "<base-ref>"`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `--report --coverage-base "<base-ref>"`（以上四项已全部集成进 `scripts/preflight_pr.py --base "<base-ref>"`，凡出现版别键未登记、`mapped=0` 或整条缺口诊断须在送审前本地清零）；② 当修改 `@[norm_projection]`、`scripts/norm_verify_registrations/<law_id>.json` 分片、**已纳入生成基线的词义映射**或其他生成输入时（或当 `--check --base` 报告所属叶模块过期时），先执行 `python scripts/build_norm_verify.py` 更新受影响叶模块并对 `CnLawNormVerify` 及 `--print-affected-generated "<base-ref>"` 输出模块执行 `lake build`，再重跑只读校验。
 
 ### 送审与交付
-
 作者授权送审时，按[送审检查](../lean-cn-law-pr-repair/ready.md)完成发布并回读。工具默认创建的 Draft 也要在本轮核实；作者明确声明保留的草稿（负控、开发中勿接管或等待前置依赖）及 6 小时内活跃草稿按原意保留。
 
 PR 提交或本地核验交付完成后，仅面向对话中的贡献者本人按需读取 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 对应阶段交付简洁价值回执（绝不写入代码注释、Commit、PR 正文或评审差异）。
@@ -162,7 +154,6 @@ PR 提交或本地核验交付完成后，仅面向对话中的贡献者本人�
 开发时运行 `python scripts/author_preflight.py`；涉及术语复用、索引、导入或竞争解释时，按[作者预检参数](semantics-architecture-ref.md#作者预检参数)检查。
 
 ### AI：提交前先审作者需要写什么
-
 - 逐项核对作者写下的类型、字段列表、组合和时点查询。只要能从已命名的句法节点、法定沿用窗口或现有事实接口推出，就不让作者重写。
 - 检查作者是否在同一次声明中列了两个相同清单，或为了证明再定义一套模型。命名证明引用句法树导出的对象；事实和明确的解释选择仍由调用者提供。不能从树推出的，指出缺的具体信息，不使用空缺作否定。
 - 迁移旧模块时先核对源码、生成器、测试和已知下游。仍有人导入的纯转发入口用 `deprecated_module` 指向新路径；无已知调用且不承载正式定义才删除。混有在用定义的文件先分离现行模型，不能整份标弃用。

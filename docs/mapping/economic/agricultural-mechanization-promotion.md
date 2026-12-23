@@ -4,7 +4,7 @@
 
 全部规则以强 Kleene 三值事实状态（`FactStatus`：确立 / 否定 / 未定）建模，并就全部 24 条规则均证成确立与否定的全称双向充要刻画（从而在任意输入与全部输出分量上唯一锁定未定状态，防止 `.undetermined` 折叠为 `.negated`）；免费/无偿金额以精确整数“分”（`Option Nat`）核验；第 35 条施行日期以公历日期 `Ymd` 证成任意合法日期全称刻画及非法日期失败关闭。
 
-### 一、总则与科研开发（`CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch`）
+### 一、总则与科研开发（模块及命名空间 `CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch`）
 
 源码见 [GeneralAndResearch.lean](../../../CnLaw/Semantics/Economic/AgriculturalMechanization/GeneralAndResearch.lean)。
 
@@ -20,7 +20,7 @@
 | 9.1 | 核验农业机械生产者采用先进技术/工艺/材料、提质降本与六项目标属性；“价格合理”保留为外部事实输入，不硬编码价格门槛。 | `art9_producer_upgrade_iff`, `art9_price_reasonableness_external_and_decisive` |
 | 10.1 | 双轨核验先进农机/关键零配件/技术“引进且利用”，以及引入外资从事农机研究、开发、生产或经营；仅引进未利用不满足首轨要件。 | `art10_openness_iff`, `art10_import_without_utilization_rejected` |
 
-### 二、质量标准、推广服务与扶持保障（`CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices`）
+### 二、质量标准、推广服务与扶持保障（模块及命名空间 `CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices`）
 
 源码见 [StandardsAndServices.lean](../../../CnLaw/Semantics/Economic/AgriculturalMechanization/StandardsAndServices.lean)。
 
@@ -38,7 +38,7 @@
 | 26.1–2 | 第 1 款区分生产者三类新研投入鼓励与农机科研开发/制造税收优惠范围；第 2 款覆盖中央与地方财政预算科技开发资金支持农机工业技术创新。 | `art26_iff` |
 | 29.1–2 | 第 1 款覆盖地方各级人民政府（含乡级）加强农村机耕道路等基建与维护；第 2 款限定县级以上地方农机主管部门建立搜集/整理/发布制度，面向农民或农业生产经营组织零收费（`0` 分）提供信息服务（向其收费 `1` 分即违规）。 | `art29_iff`, `art29_tier_asymmetry_and_free_boundary` |
 
-### 三、法律责任与附则施行（`CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement`）
+### 三、法律责任与附则施行（模块及命名空间 `CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement`）
 
 源码见 [LiabilityAndCommencement.lean](../../../CnLaw/Semantics/Economic/AgriculturalMechanization/LiabilityAndCommencement.lean)。
 
@@ -48,6 +48,16 @@
 | 31.1 | 限定农业机械驾驶、操作人员违反国家安全操作规程且违章作业，分层输出责令改正、行政处罚转致与刑事责任转致，并证成违章未定保真。 | `art31_liability_iff`, `art31_non_operator_and_undetermined_crime`, `art31_undetermined_operation_preserved` |
 | 33.1 | 核验国务院农业部门或县级以上地方农机部门违法强制或变相强制生产者、销售者进行产品鉴定；处理机关限定为上级主管机关或监察机关（不含第 34 条的“所在单位”），处分对象为两类直接责任人员，并证成违法性未定保真。 | `art33_liability_iff`, `art33_disguised_coercion_and_organ_boundary`, `art33_undetermined_illegality_preserved` |
 | 35.1 | 基于精确公历 `Ymd` 同时核验附则原文留存的初始施行日（`2004-11-01`）与 2018 修正生效日（`2018-10-26`），对非法日期失败关闭返回未定。 | `art35_commencement_and_amendment_boundaries`, `art35_amendment_implies_original_and_invalid_fails_closed` |
+
+#### 如何区分违法主体、处理机关与施行日
+
+[农业农村部公布的《中华人民共和国农业机械化促进法》](https://fgs.moa.gov.cn/flfg/202007/t20200716_6348748.htm)第七章和第八章提供了以下对照。逐条原文—规则机器核验（NormVerify）分别检查第 30、31、33、35 条的四条记录，并用责任模型中的两份主体名单再次核对第 31、33 条。
+
+- 第 30、31 条把构成犯罪作为刑事追责的条件。删除该条件后，即使行政处罚部分不变，核验也无法确认整句。第 31 条还要求违反国家规定的安全操作规程并违章作业。只保留操作人员会漏掉驾驶人员。
+- 第 33 条区分违法强制鉴定的部门与有权责令限期改正的机关。将上级主管机关或监察机关填入违法主体字段，或把第 34 条的所在单位移入处理机关名单，均无法通过核验。
+- 第 35 条的时间字段取自公历模型的原施行日。农业农村部网页用全角数字排印，仓库固定文本使用半角数字。按固定文本逐字核对时，2018 年修正生效日不能替代 2004 年 11 月 1 日。
+
+这些检查比较结构化记录与模型。具体罚则和过渡案件的法律适用仍需另行判断。
 
 ### 待法学复核的解释边界说明
 

@@ -13,6 +13,7 @@ name: RSI Self-Diagnosis & Draft Hygiene
 on:
   schedule:
     - cron: '15 */6 * * *'
+    - cron: '10,40 * * * *'
   workflow_dispatch:
     inputs:
       apply:
@@ -26,12 +27,14 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: rsi-self-diagnosis
+  group: rsi-self-diagnosis-${{ github.event.schedule || github.event_name }}
   cancel-in-progress: true
 
 jobs:
   self-diagnosis:
-    if: github.repository == 'lean-cn-law/lean-cn-law'
+    if: >-
+      github.repository == 'lean-cn-law/lean-cn-law' &&
+      (github.event_name != 'schedule' || github.event.schedule == '15 */6 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -60,6 +63,42 @@ jobs:
             --update-radar-issue
             --resolve-outdated-bot-threads
             --enforce-stale-drafts
+          )
+          if [[ "$EVENT_NAME" == "schedule" || "$INPUT_APPLY" == "true" ]]; then
+            args+=(--apply)
+          fi
+          python3 scripts/rsi_self_evolution.py "${args[@]}"
+
+  reconcile-auto-merge:
+    if: github.repository == 'lean-cn-law/lean-cn-law'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted main (never PR code)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Enable native Auto-Merge on clean HEAD-approved PRs (and disable on blocked)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          set -euo pipefail
+          args=(
+            --repo "$GITHUB_REPOSITORY"
+            --reconcile-auto-merge
           )
           if [[ "$EVENT_NAME" == "schedule" || "$INPUT_APPLY" == "true" ]]; then
             args+=(--apply)

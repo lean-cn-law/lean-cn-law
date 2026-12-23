@@ -261,6 +261,26 @@ example :
            (association.and (FactStatus.all (particulars.expected.map sent)))
        else .undetermined⟩
 
+/-- 末日不明或备案日无效、未晚于组庭日时待核，有效日期先排除逾期，再核协会及四项材料。 -/
+theorem filing_status (start day : Ymd) (cal : DaySchedule) (association : FactStatus)
+    (sent : Particular → FactStatus) :
+    filing.expected start cal day association sent =
+      match filingEnd.expected start cal with
+      | .unknown _ => .undetermined
+      | .determined last =>
+        if day.valid = true ∧ start.toOrdinal < day.toOrdinal then
+          if day.toOrdinal ≤ last.toOrdinal then
+            FactStatus.all [association, sent .names, sent .seat, sent .composition, sent .rules]
+          else .negated
+        else .undetermined := by
+  simp only [filing, particulars, List.map, Bool.and_eq_true, decide_eq_true_eq]
+  split
+  · rfl
+  · split
+    · split <;> rename_i h <;> simp [h, FactStatus.ofBool, FactStatus.all, FactStatus.established_and,
+        FactStatus.negated_and]
+    · rfl
+
 theorem filing_iff (s d f : Ymd) (cal : DaySchedule) (a : FactStatus) (p : Particular → FactStatus)
     (h : filingEnd.expected s cal = .determined d) :
     filing.expected s cal f a p = .established ↔

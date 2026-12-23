@@ -4,7 +4,7 @@ The [PRC Law on Promotion of Agricultural Mechanization](http://www.npc.gov.cn/n
 
 All rules use Strong Kleene three-valued epistemic facts (`FactStatus`: established / negated / undetermined) with universal biconditional characterizations for both `.established` and `.negated` across all 24 newly modeled articles and all output fields (uniquely locking `.undetermined` for arbitrary inputs so no unverified fact can collapse to negated). Statutory free-of-charge obligations use exact integer fen (`Option Nat`), and Article 35 proves both a universal valid-date equality over all Gregorian `Ymd` values and fail-closed `.undetermined` handling on invalid dates.
 
-### 1. General Provisions and R&D (`CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch`)
+### 1. General Provisions and R&D (Module and namespace `CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch`)
 
 Source: [GeneralAndResearch.lean](../../../../CnLaw/Semantics/Economic/AgriculturalMechanization/GeneralAndResearch.lean).
 
@@ -20,7 +20,7 @@ Source: [GeneralAndResearch.lean](../../../../CnLaw/Semantics/Economic/Agricultu
 | 9.1 | Checks producer adoption of advanced technology, processes, and materials, quality/cost gains, and six target attributes; "reasonably priced" remains an external `FactStatus` input rather than a hardcoded cap. | `art9_producer_upgrade_iff`, `art9_price_reasonableness_external_and_decisive` |
 | 10.1 | Evaluates two separate tracks: importing and utilizing advanced machinery, key components, or technology; and encouraging foreign capital in R&D, production, or business operation. Import without utilization fails track 1. | `art10_openness_iff`, `art10_import_without_utilization_rejected` |
 
-### 2. Quality Standards, Socialized Services and Support Measures (`CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices`)
+### 2. Quality Standards, Socialized Services and Support Measures (Module and namespace `CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices`)
 
 Source: [StandardsAndServices.lean](../../../../CnLaw/Semantics/Economic/AgriculturalMechanization/StandardsAndServices.lean).
 
@@ -38,7 +38,7 @@ Source: [StandardsAndServices.lean](../../../../CnLaw/Semantics/Economic/Agricul
 | 26.1–2 | Paragraph 1 separates producer R&D input encouragement from tax preference eligibility for R&D and manufacturing; paragraph 2 covers central and local fiscal budget science-and-technology development funds supporting industry innovation. | `art26_iff` |
 | 29.1–2 | Paragraph 1 binds all local people's governments (including townships) to build and maintain rural tractor roads and infrastructure; paragraph 2 binds only county-and-above local agricultural mechanization departments to run collection/organization/publication systems and provide free information services (`0` fen) to farmers or agricultural production and operation organizations (charging `1` fen to them fails compliance). | `art29_iff`, `art29_tier_asymmetry_and_free_boundary` |
 
-### 3. Legal Liability and Commencement (`CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement`)
+### 3. Legal Liability and Commencement (Module and namespace `CnLaw.Semantics.Economic.AgriculturalMechanization.LiabilityAndCommencement`)
 
 Source: [LiabilityAndCommencement.lean](../../../../CnLaw/Semantics/Economic/AgriculturalMechanization/LiabilityAndCommencement.lean).
 
@@ -48,6 +48,16 @@ Source: [LiabilityAndCommencement.lean](../../../../CnLaw/Semantics/Economic/Agr
 | 31.1 | Restricts liability to agricultural machinery drivers and operators violating national safe operating procedures through improper operation, outputting rectification order, administrative penalty referral, and conditional criminal referral while preserving `.undetermined`. | `art31_liability_iff`, `art31_non_operator_and_undetermined_crime`, `art31_undetermined_operation_preserved` |
 | 33.1 | Covers direct or disguised coercion of producers or sellers into product appraisal by the State Council agriculture department or county-and-above local mechanization departments; restricts enforcement organs to superior competent authorities or supervisory organs (excluding Article 34's employing unit), sanctions directly responsible leaders and personnel, and preserves `.undetermined`. | `art33_liability_iff`, `art33_disguised_coercion_and_organ_boundary`, `art33_undetermined_illegality_preserved` |
 | 35.1 | Uses exact Gregorian `Ymd` calendar dates to track both the retained original commencement date (`2004-11-01`) and the 2018 amendment effective date (`2018-10-26`), failing closed to `.undetermined` on invalid dates. | `art35_commencement_and_amendment_boundaries`, `art35_amendment_implies_original_and_invalid_fails_closed` |
+
+#### Checking actors, enforcement powers and commencement
+
+The [Ministry of Agriculture and Rural Affairs publishes the 2018 text](https://fgs.moa.gov.cn/flfg/202007/t20200716_6348748.htm). The article-by-article checks (NormVerify) compare four records in Chapters VII and VIII. Two additional checks reuse the liability model’s lists of actors for Articles 31 and 33.
+
+- Articles 30 and 31 condition criminal referral on conduct constituting a crime. Deleting that qualification prevents verification even if the administrative penalty language remains intact. Article 31 also requires a breach of the national safety rules and improper operation. Retaining only operators omits drivers.
+- Article 33 distinguishes the departments that compel appraisal from the authorities that order correction. Swapping these roles or importing the employing unit from Article 34 fails the comparison.
+- Article 35 supplies the date from the calendar model’s original commencement field. The Ministry prints full-width numerals and the pinned corpus uses half-width digits. The check compares the pinned wording exactly and rejects the 2018 amendment date in place of 1 November 2004.
+
+The comparisons cover the structured records and their model counterparts. The applicable penalties and treatment of transitional cases require separate analysis.
 
 ### Open Interpretive Points Pending Legal Review
 
