@@ -44,7 +44,7 @@ formalized_article article87
                 use_term termLength.tenureTerm as legislativeTerm =>
                   { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality : (Nat → Nat → Bool) := (· == ·) =>
+          model equality : (Nat → Nat → Bool) := NumericComparison.eq.test =>
             { explanation := "两机关每届任期相同。" }
       , { formalization := fun node =>
           model rule :
@@ -113,6 +113,16 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
+-- The operation and its two endpoints must share a dated reading.
+#guard Id.run do
+  let some binding := duration.retainedBinding .amended2004 | return false
+  let rel := binding.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
+  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
+  let [row] := active 20040314 | return false
+  return (active 20040313).isEmpty && (active 20180311).isEmpty &&
+    row.value.rule == duration.rule &&
+    row.value.sameDuration 5 5 && !row.value.sameDuration 5 6 && !row.value.sameDuration 6 5
+
 #guard duration.rule ==
   ((⟨"cn-state-council"⟩, .universal, ⟨"cn.constitution.art60.tenure"⟩),
     (powerOrgans.npc, .universal, ⟨"cn.constitution.art60.tenure"⟩))

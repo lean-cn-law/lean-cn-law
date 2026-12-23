@@ -76,7 +76,7 @@ formalized_article article61
               | NUM "五分之一" =>
                   model ratio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为比例基数。" }
-              | ADV "以上" => model inclusive : ThresholdKind := .atLeast => { explanation := "包含恰好五分之一。" }
+              | ADV "以上" => model inclusive : ThresholdKind := .ge => { explanation := "包含恰好五分之一。" }
             | PART "的", { explanation := "比例限定提议代表。", value := .term extraordinary.ratio }
           | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>

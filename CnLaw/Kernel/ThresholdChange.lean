@@ -1,4 +1,4 @@
-import Init
+import CnLaw.Kernel.NumericComparison
 
 /-!
 Two versions of one comparison in the same discrete unit (e.g. fen).
@@ -7,16 +7,9 @@ A row describes one numeric condition, not the applicability of an entire provis
 
 namespace CnLaw.ThresholdChange
 
-inductive Op where
-  | ge | gt | le | lt
-  deriving Repr, DecidableEq
+abbrev Op := NumericComparison true false
 
-def holds (op : Op) (bound x : Nat) : Bool :=
-  match op with
-  | .ge => decide (bound ≤ x)
-  | .gt => decide (bound < x)
-  | .le => decide (x ≤ bound)
-  | .lt => decide (x < bound)
+def holds (op : Op) (bound x : Nat) : Bool := op.test x bound
 
 /-- First input on the other side of this boundary. -/
 def cut (op : Op) (n : Nat) : Nat :=

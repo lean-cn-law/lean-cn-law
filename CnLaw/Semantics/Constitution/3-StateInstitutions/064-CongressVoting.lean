@@ -53,7 +53,7 @@ formalized_article article64
                   model proposalRatio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为基数。" }
                 | ADV "以上" =>
-                  model proposalComparator : ThresholdKind := .atLeast =>
+                  model proposalComparator : ThresholdKind := .ge =>
                     { explanation := "包含恰好五分之一。" }
               | PART "的",
                 { explanation := "比例限制提议代表这一支，不限缩常委会路径。", value := .term amendment.proposalComparator }
@@ -101,7 +101,7 @@ formalized_article article64
               | NOUN model voteThreshold  -- AI 层级原文：名词短语｜三分之二以上
                 | NUM "三分之二" => model voteRatio : (Nat × Nat) := (2, 3) => { explanation := "通过修宪的赞成比例。" }
                 | ADV "以上" =>
-                  model voteComparator : ThresholdKind := .atLeast =>
+                  model voteComparator : ThresholdKind := .ge =>
                     { explanation := "恰好三分之二也达到门槛。" }
               | PART "的", { explanation := "三分之二以上限定多数。", value := .term amendment.voteComparator }
             | NOUN "多数", { explanation := "按上述比例计算。", value := .term amendment.voteComparator }
@@ -272,6 +272,29 @@ private def checkVotes : Terminology.QueryContext amendment.model.Shape
     ask 20180311 none == some (.undetermined, .undetermined) &&
     ask 20180311 (some (4, 3)) == some (.undetermined, .undetermined) &&
     ask 20180311 (some (1, 2)) == some (.established, .negated)
+
+-- A hypothetical strict adoption threshold affects only this occurrence.
+private def strictVote : Terminology.Candidate amendment.model.Shape :=
+  ⟨votingRule.inherited.term, `strictVote, fun _ =>
+    { votingRule.model.expected with voteThreshold := { amendment.voteThreshold with kind := .gt } }⟩
+private theorem distinguishTallies (a b : Option (FactStatus × FactStatus))
+    (ha : a = some (.established, .established)) (hb : b = some (.established, .negated)) :
+    Terminology.knownDifference a b := by
+  rw [ha, hb]
+  change (FactStatus.established, FactStatus.established) ≠ (.established, .negated)
+  decide
+#guard
+  let ask := fun date tally choice => votingRule.queryUseAt checkVotes article64.sourceWindow
+    TemporalValidity.dateClock date tally choice
+  let strict := fun day tally => ask day tally (some ⟨strictVote, by
+    refine ⟨20180311, some (2, 3), rfl, by decide +kernel, by decide +kernel, ?_⟩
+    exact distinguishTallies _ _ (by decide +kernel) (by decide +kernel)⟩)
+  strict 20180311 (some (2, 3)) == some (.established, .negated) &&
+    strict 20180311 (some (1, 5)) == some (.established, .negated) &&
+    strict 20180311 (some (3, 4)) == some (.established, .established) &&
+    strict 20180310 (some (2, 3)) == none &&
+    strict 20180311 none == some (.undetermined, .undetermined) &&
+    ask 20180311 (some (2, 3)) none == some (.established, .established)
 
 open CnLaw.Semantics.Constitution.StateInstitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.EffectVerification

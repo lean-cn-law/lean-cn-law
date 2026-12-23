@@ -133,7 +133,7 @@ formalized_article article93
                 use_term termLength.tenureTerm as legislativeTerm =>
                   { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality : (Nat → Nat → Bool) := (· == ·) =>
+          model equality : (Nat → Nat → Bool) := NumericComparison.eq.test =>
             { explanation := "两机关每届任期相同。" }
       , { formalization := fun node =>
           model rule :
@@ -208,6 +208,16 @@ private def member93 : ClauseKey `office := ⟨⟨"cn.office.militaryCommissione
 #guard responsibility.responsibleHere cmc93 chair93 &&
   !responsibility.responsibleHere cmc93 vice93 &&
   !responsibility.responsibleHere ⟨"cn-state-council"⟩ chair93
+-- The operation and its two endpoints must share a dated reading.
+#guard Id.run do
+  let some binding := duration.retainedBinding .amended2004 | return false
+  let rel := binding.asRelation article93.sourceWindow TemporalValidity.dateClock ObjectId
+  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
+  let [row] := active 20040314 | return false
+  return (active 20040313).isEmpty && (active 20180311).isEmpty &&
+    row.value.rule == duration.rule &&
+    row.value.sameDuration 5 5 && !row.value.sameDuration 5 6 && !row.value.sameDuration 6 5
+
 #guard duration.rule ==
   ((cmc93, .universal, ⟨"cn.constitution.art60.tenure"⟩),
    (powerOrgans.npc, .universal, ⟨"cn.constitution.art60.tenure"⟩))

@@ -146,7 +146,7 @@ formalized_article article60
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜三分之二以上的
             | NOUN model approval  -- AI 层级原文：名词短语｜三分之二以上
               | NUM "三分之二" => model ratio : (Nat × Nat) := (2, 3) => { explanation := "按整数交叉相乘核对比例。" }
-              | ADV "以上" => model inclusive : ThresholdKind := .atLeast => { explanation := "恰好达到门槛也通过。" }
+              | ADV "以上" => model inclusive : ThresholdKind := .ge => { explanation := "恰好达到门槛也通过。" }
             | PART "的", { explanation := "修饰多数。", value := .term exceptional.inclusive }
           | NOUN "多数", { explanation := "合并基数、比例与边界。", value := .term exceptional.approve }
       | VERB "通过" =>

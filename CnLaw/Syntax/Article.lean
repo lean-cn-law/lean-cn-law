@@ -5314,6 +5314,7 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
   -- Preserve the direct summary when a separate case query also reaches
   -- all words indirectly. Never break a tie by declaration order.
   let mut results := #[]
+  let mut operatorField : Option Name := none
   for pool in #[words, words ++ phrases] do
     for phrase in phrases do
       if nested && !directResults.contains phrase.name.getId then continue
@@ -5325,6 +5326,9 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
       for phrase in phrases do
         if let some covered := operandResult? operators words phrases phrase then
           results := results.push (phrase.name.getId, covered)
+          -- A direct operator projection completes the dated rule. A case
+          -- evaluator taking extra facts is not a field of the rule.
+          operatorField := (phrases.find? (·.value.raw.isIdent)).map (·.name.getId)
     unless results.isEmpty do break
   -- A coordinated predicate can give one result per direct branch. Each
   -- branch must own an input and account for every input in its subtree.
@@ -5333,6 +5337,7 @@ private def inferPhraseResult (mapping : Name) (children : Array (TSyntax `artic
   let mut seen : NameSet := {}
   if let #[(result, covered)] := results then
     selected := selected.insert result
+    if let some op := operatorField then selected := selected.insert op
     seen := covered
   else
     unless results.isEmpty do return none

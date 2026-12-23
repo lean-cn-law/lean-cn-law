@@ -1,4 +1,5 @@
 import Init.Omega
+import CnLaw.Kernel.NumericComparison
 
 /-!
 # CnLaw.Kernel.VotingThreshold
@@ -32,10 +33,11 @@ namespace CnLaw.VotingThreshold
 /-! ## 1. Exact Cross-Multiplied Ratio Thresholds -/
 
 /-- Strict (`>`, 不含本数: "过半数"/"超过") vs. inclusive (`≥`, 含本数: "以上"/"不少于"/"达到"). -/
-inductive ThresholdKind where
-  | atLeast
-  | strictlyMore
-  deriving DecidableEq, Repr, Inhabited
+abbrev ThresholdKind := NumericComparison false false
+
+instance : Inhabited ThresholdKind := ⟨.ge⟩
+@[match_pattern] abbrev ThresholdKind.atLeast : ThresholdKind := .ge
+@[match_pattern] abbrev ThresholdKind.strictlyMore : ThresholdKind := .gt
 
 /-- Exact rational threshold `num / den` with strict or inclusive boundary. -/
 structure RatioThreshold where
@@ -52,50 +54,48 @@ def RatioThreshold.ofRatio (ratio : Nat × Nat) (kind : ThresholdKind) : RatioTh
 (and if `.strictlyMore`, `num < den` so that achieving `count ≤ base` is possible). -/
 def RatioThreshold.valid (t : RatioThreshold) : Bool :=
   match t.kind with
-  | .atLeast => decide (0 < t.den ∧ t.num ≤ t.den)
-  | .strictlyMore => decide (0 < t.den ∧ t.num < t.den)
+  | .ge => decide (0 < t.den ∧ t.num ≤ t.den)
+  | .gt => decide (0 < t.den ∧ t.num < t.den)
 
 /-- Exact cross-multiplication test: whether `count / base` satisfies `t`.
 - `.atLeast`: `num * base ≤ den * count`
 - `.strictlyMore`: `num * base < den * count` -/
 def RatioThreshold.meets (t : RatioThreshold) (count base : Nat) : Bool :=
-  match t.kind with
-  | .atLeast => decide (t.num * base ≤ t.den * count)
-  | .strictlyMore => decide (t.num * base < t.den * count)
+  t.kind.test (t.den * count) (t.num * base)
 
 /-- Exact minimum integer `count` required to satisfy `t` against `base` (for `0 < t.den`):
 - `.atLeast`: `⌈(num * base) / den⌉ = (num * base + den - 1) / den`
 - `.strictlyMore`: `⌊(num * base) / den⌋ + 1 = (num * base) / den + 1` -/
 def RatioThreshold.minRequired (t : RatioThreshold) (base : Nat) : Nat :=
   match t.kind with
-  | .atLeast => (t.num * base + t.den - 1) / t.den
-  | .strictlyMore => (t.num * base) / t.den + 1
+  | .ge => (t.num * base + t.den - 1) / t.den
+  | .gt => (t.num * base) / t.den + 1
 
 /-! ### Canonical Law-Agnostic Statutory Ratio Presets -/
 
 /-- Strict majority `> 1/2` ("过半数": `base < 2 * count`). -/
-def strictHalf : RatioThreshold := ⟨1, 2, .strictlyMore⟩
+def strictHalf : RatioThreshold := ⟨1, 2, .gt⟩
 
 /-- Inclusive half `≥ 1/2` ("二分之一以上": `base ≤ 2 * count`). -/
-def atLeastHalf : RatioThreshold := ⟨1, 2, .atLeast⟩
+def atLeastHalf : RatioThreshold := ⟨1, 2, .ge⟩
 
 /-- Inclusive quarter `≥ 1/4` ("四分之一以上": `base ≤ 4 * count`). -/
-def atLeastQuarter : RatioThreshold := ⟨1, 4, .atLeast⟩
+def atLeastQuarter : RatioThreshold := ⟨1, 4, .ge⟩
 
 /-- Inclusive third `≥ 1/3` ("三分之一以上": `base ≤ 3 * count`). -/
-def atLeastThird : RatioThreshold := ⟨1, 3, .atLeast⟩
+def atLeastThird : RatioThreshold := ⟨1, 3, .ge⟩
 
 /-- Inclusive tenth `≥ 1/10` ("十分之一以上": `base ≤ 10 * count`). -/
-def atLeastTenth : RatioThreshold := ⟨1, 10, .atLeast⟩
+def atLeastTenth : RatioThreshold := ⟨1, 10, .ge⟩
 
 /-- Inclusive two-thirds `≥ 2/3` ("三分之二以上": `2 * base ≤ 3 * count`). -/
-def atLeastTwoThirds : RatioThreshold := ⟨2, 3, .atLeast⟩
+def atLeastTwoThirds : RatioThreshold := ⟨2, 3, .ge⟩
 
 /-- Inclusive three-quarters `≥ 3/4` ("四分之三以上": `3 * base ≤ 4 * count`). -/
-def atLeastThreeQuarters : RatioThreshold := ⟨3, 4, .atLeast⟩
+def atLeastThreeQuarters : RatioThreshold := ⟨3, 4, .ge⟩
 
 /-- Unanimity `≥ 1/1` ("一致同意": `base ≤ count`). -/
-def unanimity : RatioThreshold := ⟨1, 1, .atLeast⟩
+def unanimity : RatioThreshold := ⟨1, 1, .ge⟩
 
 /-! ### Universal Ratio Threshold Theorems -/
 
@@ -137,10 +137,10 @@ theorem meets_iff_ge_minRequired (t : RatioThreshold) (count base : Nat)
     (hden : 0 < t.den) :
     t.meets count base = true ↔ t.minRequired base ≤ count := by
   cases hk : t.kind with
-  | atLeast =>
+  | ge =>
     simp only [RatioThreshold.meets, RatioThreshold.minRequired, hk, decide_eq_true_eq]
     exact (ceil_div_le_iff hden).symm
-  | strictlyMore =>
+  | gt =>
     simp only [RatioThreshold.meets, RatioThreshold.minRequired, hk, decide_eq_true_eq]
     exact (floor_div_succ_le_iff hden).symm
 
@@ -150,10 +150,10 @@ theorem meets_monotone_count (t : RatioThreshold) {c₁ c₂ base : Nat}
     t.meets c₂ base = true := by
   have hmul : t.den * c₁ ≤ t.den * c₂ := Nat.mul_le_mul_left t.den hle
   cases hk : t.kind with
-  | atLeast =>
+  | ge =>
     simp only [RatioThreshold.meets, hk, decide_eq_true_eq] at hm ⊢
     omega
-  | strictlyMore =>
+  | gt =>
     simp only [RatioThreshold.meets, hk, decide_eq_true_eq] at hm ⊢
     omega
 
@@ -164,10 +164,10 @@ theorem meets_antitone_base (t : RatioThreshold) {count b₁ b₂ : Nat}
     t.meets count b₁ = true := by
   have hmul : t.num * b₁ ≤ t.num * b₂ := Nat.mul_le_mul_left t.num hle
   cases hk : t.kind with
-  | atLeast =>
+  | ge =>
     simp only [RatioThreshold.meets, hk, decide_eq_true_eq] at hm ⊢
     omega
-  | strictlyMore =>
+  | gt =>
     simp only [RatioThreshold.meets, hk, decide_eq_true_eq] at hm ⊢
     omega
 
@@ -179,10 +179,10 @@ theorem meets_requires_positive_count (t : RatioThreshold) {count base : Nat}
   cases count with
   | zero =>
     cases hk : t.kind with
-    | atLeast =>
+    | ge =>
       simp only [RatioThreshold.meets, hk, decide_eq_true_eq, Nat.mul_zero] at hm
       omega
-    | strictlyMore =>
+    | gt =>
       simp only [RatioThreshold.meets, hk, decide_eq_true_eq, Nat.mul_zero] at hm
       omega
   | succ _ => exact Nat.succ_pos _
@@ -201,7 +201,7 @@ theorem even_split_deadlock_vs_inclusive_half (k : Nat) :
 /-- Universal threshold dominance for inclusive fractions: if `t₁.num * t₂.den ≤ t₂.num * t₁.den`
 (i.e. `t₁ ≤ t₂` as rational numbers), then meeting `t₂` implies meeting `t₁` (for `0 < t₂.den`). -/
 theorem atLeast_dominates_atLeast {t₁ t₂ : RatioThreshold} {count base : Nat}
-    (hk₁ : t₁.kind = .atLeast) (hk₂ : t₂.kind = .atLeast)
+    (hk₁ : t₁.kind = .ge) (hk₂ : t₂.kind = .ge)
     (hd₂ : 0 < t₂.den)
     (hdom : t₁.num * t₂.den ≤ t₂.num * t₁.den)
     (hm : t₂.meets count base = true) :
@@ -223,7 +223,7 @@ theorem atLeast_dominates_atLeast {t₁ t₂ : RatioThreshold} {count base : Nat
 /-- Strictly larger inclusive threshold implies strict lower threshold for any positive `base`:
 e.g. `≥ 2/3` or `≥ 3/4` implies `> 1/2` whenever `0 < base`. -/
 theorem strictly_higher_atLeast_implies_strictlyMore {t₁ t₂ : RatioThreshold} {count base : Nat}
-    (hk₁ : t₁.kind = .strictlyMore) (hk₂ : t₂.kind = .atLeast)
+    (hk₁ : t₁.kind = .gt) (hk₂ : t₂.kind = .ge)
     (hbase : 0 < base)
     (hdom : t₁.num * t₂.den < t₂.num * t₁.den)
     (hm : t₂.meets count base = true) :

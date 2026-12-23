@@ -1,6 +1,8 @@
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.EditionRegistry
 import CnLaw.Kernel.Objects
+import CnLaw.Kernel.NumericBounds
+import CnLaw.Kernel.ThresholdChange
 
 /-! AI: A synthetic source and a complete author tree, not a statement of law. -/
 namespace CnLaw.AuthorMinimalArticle
@@ -400,6 +402,20 @@ formalized_article differenceRule retained_from .enacted2020 where
       | NUM "Y" => model removed : Nat := 2 => { explanation := "Part." }
 
 example : difference.model.expected.remainder = 5 := rfl
+
+-- All legal bounds use one comparator. The voting and single-cut APIs
+-- accept only comparisons for which their arithmetic theorems apply.
+example (x n : Nat) : NumericComparison.eq.test x n = (x == n) := rfl
+example (x n : Nat) : ThresholdChange.holds .lt n x = decide (x < n) := rfl
+example (x n : Nat) : ThresholdChange.holds .le n x = decide (x ≤ n) := rfl
+example (x n : Nat) : ThresholdChange.holds .ge n x = decide (x ≥ n) := rfl
+example (x n : Nat) : ThresholdChange.holds .gt n x = decide (x > n) := rfl
+example (x n : Nat) (unit basis) :
+    (Semantics.ComparisonConditions.Bound.mk .eq n unit basis).holds x = (x == n) := rfl
+example : True := by
+  fail_if_success have : VotingThreshold.ThresholdKind := .lt
+  fail_if_success have : ThresholdChange.Op := .eq
+  trivial
 
 -- Surface words are irrelevant. A pair of numbers alone has no canonical
 -- operator, and the comparator must belong to this phrase.

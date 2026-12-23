@@ -1,3 +1,4 @@
+import CnLaw.Kernel.NumericComparison
 import CnLaw.Kernel.LegalModel.Attributes
 
 /-! Shared, typed comparison data. No dependency on generated Norms or parsers. -/
@@ -7,9 +8,7 @@ namespace CnLaw.Semantics.ComparisonConditions
   | calendarDay | workingDay | calendarMonth | calendarYear | count | yuan
   deriving DecidableEq, BEq, Repr
 
-@[legal_auxiliary "通用大小关系，不决定具体法条的边界"] inductive Comparison where
-  | lt | le | gt | ge
-  deriving DecidableEq, Repr
+abbrev Comparison := CnLaw.NumericComparison true true
 
 /-- A caller-supplied identity for the quantity or the period's clock.
 Equal identifiers are an explicit test assumption, not a conclusion of parsing. -/
@@ -26,11 +25,7 @@ Equal identifiers are an explicit test assumption, not a conclusion of parsing. 
   deriving Repr
 
 @[legal_auxiliary "纯数值比较，既不决定法定单位也不认定事实"] def Bound.holds (b : Bound) (x : Nat) : Bool :=
-  match b.op with
-  | .lt => x < b.value
-  | .le => x ≤ b.value
-  | .gt => b.value < x
-  | .ge => b.value ≤ x
+  b.op.test x b.value
 
 /-- No arbitrary identifier or finding is synthesized from a missing calendar. -/
 @[legal_auxiliary "纯比较工具，计量基准不一致时拒绝比较"] def Bound.disagreesAt (a b : Bound) (x : Nat) : Option Bool :=
