@@ -206,6 +206,13 @@ theorem unknown_form (n a d r : FactStatus) :
      let required := (exception m).not
      (required, required.and unanimous.not)⟩
 
+/-- 另约决定是否要求一致同意，另约或一致同意任一成立即排除违反默认要求。 -/
+theorem vote_status (m : Matter) (exception : Matter → FactStatus) (unanimous : FactStatus) :
+    vote.expected m exception unanimous =
+      ((exception m).not, ((exception m).or unanimous).not) := by
+  simp only [vote]
+  cases exception m <;> cases unanimous <;> rfl
+
 theorem missing_consent_iff (m : Matter) (e : Matter → FactStatus) (u : FactStatus) :
     (vote.expected m e u).2 = .established ↔ e m = .negated ∧ u = .negated := by
   unfold vote
@@ -258,6 +265,14 @@ example : selfDeal.expected .established .negated .undetermined = .undetermined 
      scopeNote := "对同一约定的完整安排核对，不从单次付款推断约定。"
      externalFacts := ["所核群体是否取得全部利润或承担全部亏损、是否只占全体合伙人的一部分。"] },
    fun entire properSubset => entire.and properSubset⟩
+
+/-- 全部份额和仅限部分合伙人须同时成立，任一明确不符即排除本项禁令。 -/
+theorem concentration_status (entire properSubset : FactStatus) :
+    concentration.expected entire properSubset =
+      if entire = .negated ∨ properSubset = .negated then .negated
+      else if entire = .established ∧ properSubset = .established then .established
+      else .undetermined := by
+  cases entire <;> cases properSubset <;> decide
 
 /-- 适用依据或审查状态。 -/
 @[legal_model, legal_non_action] inductive Basis where
