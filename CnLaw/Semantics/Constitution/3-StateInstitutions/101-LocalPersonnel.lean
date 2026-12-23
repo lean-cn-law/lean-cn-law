@@ -135,7 +135,7 @@ formalized_article article101
                 model supervisionCommissionLevel := executiveHeads.same =>
                   { explanation := "限本级机关。" }
             | NOUN "监察委员会" =>
-                model supervisionCommission := (ObjectId.ofString stateOrganAccountability.supervisionCommission.key) =>
+                model supervisionCommission := stateOrganAccountability.supervisionCommission =>
                   { explanation := "地方监察委员会，不引用中央机关身份。" }
           | NOUN "主任" =>
               model supervisionDirectorOffice := powers.supervisionDirectorOffice.id =>
@@ -145,7 +145,7 @@ formalized_article article101
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民法院
             | NOUN "本级" => model courtLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民法院" =>
-                model court := (ObjectId.ofString stateOrganAccountability.court.key) =>
+                model court := stateOrganAccountability.court =>
                   { explanation := "地方人民法院，不引用中央机关身份。" }
           | NOUN "院长" =>
               model courtPresidentOffice := powers.courtPresidentOffice.id =>
@@ -156,7 +156,7 @@ formalized_article article101
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民检察院
             | NOUN "本级" => model procuratorateLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民检察院" =>
-                model procuratorate := (ObjectId.ofString stateOrganAccountability.procuratorate.key) =>
+                model procuratorate := stateOrganAccountability.procuratorate =>
                   { explanation := "地方人民检察院，不引用中央机关身份。" }
           | NOUN "检察长" =>
               model procuratorGeneralOffice := powers.procuratorGeneralOffice.id =>
@@ -172,7 +172,7 @@ formalized_article article101
         | VERB "罢免" .conj => model remove := executiveHeads.remove => { explanation := "两种情形任一触发。" }
       | NOUN  -- AI 层级原文：名词短语｜人民检察院检察长
         | NOUN "人民检察院" =>
-            model institution := (ObjectId.ofString stateOrganAccountability.procuratorate.key) =>
+            model institution := stateOrganAccountability.procuratorate =>
               { explanation := "不及法院或监察委员会。" }
         | NOUN "检察长" =>
             model position := powers.procuratorGeneralOffice.id =>
@@ -205,6 +205,7 @@ formalized_article article101
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event act institution position
                 candidate superiorChief committee => do
               let .category sys cat := procuratorApproval.owner | none
+              let .category superiorSystem superiorKind := procuratorApproval.superior | none
               if procuratorApproval.triggers.contains act && institution == procuratorApproval.institution &&
                 position == procuratorApproval.position then
                 some (procuratorApproval.required,
@@ -213,7 +214,7 @@ formalized_article article101
                   facts.answer procuratorApproval.request [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
                     (⟨"role.candidate"⟩, candidate), (⟨"role.actor"⟩, superiorChief),
                     (⟨"role.position"⟩, procuratorApproval.requester),
-                    (procuratorApproval.higher, procuratorApproval.superior), (⟨"role.recipient"⟩, committee)],
+                    (⟨"role.superiorSystem"⟩, superiorSystem), (procuratorApproval.higher, superiorKind), (⟨"role.recipient"⟩, committee)],
                   facts.answer procuratorApproval.approve [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
                     (⟨"role.candidate"⟩, candidate), (⟨"role.actor"⟩, committee),
                     (⟨"role.organKind"⟩, procuratorApproval.committee),
@@ -241,7 +242,7 @@ open CnLawNational.N.Constitution.S001
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]
-  let entry := fun (organ office : ObjectId) => ((⟨"cn.relation.sameLevel"⟩ : ObjectId), organ, office)
+  let entry := fun (organ office : ObjectId) => ((⟨"cn.relation.sameLevel"⟩ : ObjectId), ObjectRef.category ⟨"cn.classification.state-organ"⟩ organ, office)
   let fixed := [entry ⟨"prc.people_court"⟩ ⟨"cn.office.courtPresident"⟩,
     entry ⟨"prc.people_procuratorate"⟩ ⟨"cn.office.procuratorGeneral"⟩]
   dates.all fun e => (localOfficers.modelAt e).any fun m =>
@@ -272,7 +273,9 @@ open CnLawNational.N.Constitution.S001
       ⟨event, [], [⟨event, approve, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun act office body =>
     procuratorApproval.procedureAt ⟨20201201, [⟨approve, [reading], []⟩], [row], fun _ _ => true⟩
-      event act ⟨"prc.people_procuratorate"⟩ office person chief body
+      event act (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) office person chief body
+  procuratorApproval.procedureAt ⟨20201201, [⟨approve, [reading], []⟩], [row], fun _ _ => true⟩
+    event elect (.category ⟨"other.system"⟩ ⟨"prc.people_procuratorate"⟩) position person chief committee == none &&
   query elect position committee == some (.procedure, none, none, some true) &&
     query elect position chief == some (.procedure, none, none, none) &&
     query ⟨"cn.action.remove"⟩ position committee == some (.procedure, none, none, none) &&

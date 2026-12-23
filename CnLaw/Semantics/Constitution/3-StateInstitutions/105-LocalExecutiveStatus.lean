@@ -143,7 +143,7 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
 #guard
   let (mode, actor, scope, category) := localExecutive.administrativeStatus
   mode == .definition && actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ &&
-    scope.1 == ⟨"cn.constitution.localLevel"⟩ && category.key == "prc.state_administrative_organ" &&
+    scope.1 == ⟨"cn.constitution.localLevel"⟩ && category == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩ &&
     executiveResponsibility.heads == [⟨"cn.office.province.head"⟩, ⟨"cn.office.city.head"⟩,
       ⟨"cn.office.county.head"⟩, ⟨"cn.office.district.head"⟩, ⟨"cn.office.township.head"⟩, ⟨"cn.office.town.head"⟩] &&
     (executiveResponsibility.applies actor ⟨"cn.office.county.head"⟩).isSome &&

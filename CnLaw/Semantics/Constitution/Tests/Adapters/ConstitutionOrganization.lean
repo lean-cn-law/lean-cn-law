@@ -15,10 +15,10 @@ private def id3 (key : String) : ObjectId := ⟨"cn.constitution.art3." ++ key�
 
 -- Independent expected identities. Reading the actual nodes here would let a changed ID pass.
 private def npcOrgId : ObjectId := ⟨"cn-npc"⟩
-private def stateAdministrativeType : OrgType := ⟨"prc.state_administrative_organ"⟩
-private def supervisionType : OrgType := ⟨"prc.supervision_organ"⟩
-private def peopleCourtType : OrgType := ⟨"prc.people_court"⟩
-private def peopleProcuratorateType : OrgType := ⟨"prc.people_procuratorate"⟩
+private def stateAdministrativeType : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩)
+private def supervisionType : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.supervision_organ"⟩)
+private def peopleCourtType : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩)
+private def peopleProcuratorateType : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩)
 
 
 /-- A list of actors and a list of predicates checked separately would miss
@@ -211,14 +211,14 @@ def modes : Aspect second ObjectId where
     { relation := .procedure,actor := "全国人民代表大会和地方各级人民代表大会",prerequisites := [],auditModelOmissions := true
       decode := fun text => mapping.decode ("全国人民代表大会和地方各级人民代表大会都" ++ text) }
 
-private def currentEdges (edges : List (ObjectRelation Bool (OrgType ⊕ ObjectId) ObjectId)) : Bool :=
+private def currentEdges (edges : List (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) : Bool :=
   let congress := id3 "peopleCongress"
   covers edges [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
     [(congress, id3 "formedByCongress"), (congress, id3 "accountableToCongress"),
      (congress, id3 "supervisedByCongress")]
 
 set_option maxRecDepth 2048 in
-def classes : Aspect accountability OrgType where
+def classes : Aspect accountability ObjectRef where
   select edges := if currentEdges edges then
     (edges.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups else []
   mapping :=

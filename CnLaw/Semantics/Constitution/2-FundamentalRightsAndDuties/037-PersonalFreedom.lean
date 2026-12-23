@@ -129,7 +129,7 @@ formalized_article article37
             { explanation := "执行条件与授权条件须共同满足。", value := .term arrestProtection.publicSecurityExecution }
           | ADP "由", { explanation := "指定执行机关。", value := .term arrestProtection.publicSecurityOrganization }
           | PROPN "公安机关" =>
-              model root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
+              model root_field publicSecurityOrganization : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.public_security_organ"⟩) =>
                 { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
           | VERB "执行" =>
               model publicSecurityExecution : ObjectId :=
@@ -151,7 +151,7 @@ formalized_article article37
               model arrestInputs :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → OrgType → ObjectId → FactStatus) →
+                  (ObjectId → ObjectId → ObjectRef → ObjectId → FactStatus) →
                   FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :=
                 (fun scope person event identity occurs procedure =>
                   let forCase := procedure person event
@@ -181,8 +181,7 @@ formalized_article article37
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
-                  defineCitizenship.citizenClass arrestProtection.arrestInputs
-                  (fun org => ObjectId.ofString org.key)) =>
+                  defineCitizenship.citizenClass arrestProtection.arrestInputs) =>
               model arrestStatusFromNationality :
                 (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
                   FactStatus → FactStatus → Except ConditionError FactStatus) :=
@@ -502,11 +501,18 @@ private def firstSentence := personalFreedomInviolable.model.expected
 #guard firstSentence.entitlement.activeStatus (.negated, .established) == .negated
 #guard firstSentence.entitlement.activeStatus (.established, .undetermined) == .undetermined
 
+private def peopleProcuratorateClass37 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
+private def peopleCourtClass37 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleCourtType.key⟩
+private def publicSecurityClass37 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨publicSecurityType.key⟩
+
 private def secondSentence := arrestProtection.model.expected
 #guard secondSentence.quantified == .universal
-#guard secondSentence.procuratorateOrganization == peopleProcuratorateType
-#guard secondSentence.courtOrganization == peopleCourtType
-#guard secondSentence.publicSecurityOrganization == publicSecurityType
+#guard secondSentence.procuratorateOrganization == peopleProcuratorateClass37
+#guard secondSentence.courtOrganization == peopleCourtClass37
+#guard secondSentence.publicSecurityOrganization == publicSecurityClass37
 #guard secondSentence.procuratorateApproval ==
   (⟨"cn.constitution.art37.procuratorateApproval"⟩ : CnLaw.Objects.ObjectId)
 #guard secondSentence.procuratorateDecision ==
@@ -950,9 +956,11 @@ private def data37 (rows : List Observation37) : CnLaw.Syntax.RelationClaims.Evi
        ⟨fun _ => true⟩ basis true] ++ rows, fun _ _ => true⟩
 
 private def protection37 := link37 ⟨"relation.safeguards"⟩ secondSentence.arrest true
-private def case37 (who : ObjectId) (act : ObjectId) (org : Option OrgType) (answer : Bool) :=
+private def case37 (who : ObjectId) (act : ObjectId) (org : Option CnLaw.Objects.ObjectRef) (answer : Bool) :=
   observed37 act ([(⟨"role.holder"⟩, who), (⟨"role.event"⟩, event37)] ++
-    org.toList.map fun issuer => (⟨"role.authority"⟩, ObjectId.ofString issuer.key)) answer
+    match org with
+    | some (.category system kind) => [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)]
+    | _ => []) answer
 
 private def result37 (rows : List Observation37) (event := event37) :=
   match arrestProtection.safeguardFor (data37 (protection37 :: rows)) person37 with
@@ -964,16 +972,17 @@ private def result37 (rows : List Observation37) (event := event37) :=
 #guard
   let occurred := case37 person37 secondSentence.arrest none true
   let executed := fun who org => case37 who secondSentence.publicSecurityExecution (some org) false
-  let denied := executed person37 publicSecurityType
+  let denied := executed person37 publicSecurityClass37
   result37 [] == some .undetermined &&
     result37 [case37 person37 secondSentence.arrest none false, denied] == some .negated &&
     result37 [occurred, denied] == some .established &&
     result37 [occurred, denied] ⟨"case.other.event"⟩ == some .undetermined &&
-    result37 [occurred] == some .undetermined &&
-    result37 [occurred, executed ⟨"case.other"⟩ publicSecurityType] == some .undetermined &&
-    result37 [occurred, executed person37 peopleCourtType] == some .undetermined &&
-    result37 [occurred, case37 person37 secondSentence.publicSecurityExecution (some publicSecurityType) true,
-      case37 person37 secondSentence.courtDecision (some peopleCourtType) true] == some .negated
+    result37 [occurred, executed person37 (.category ⟨"other.system"⟩ ⟨"prc.public_security_organ"⟩)] == some .undetermined &&
+  result37 [occurred] == some .undetermined &&
+    result37 [occurred, executed ⟨"case.other"⟩ publicSecurityClass37] == some .undetermined &&
+    result37 [occurred, executed person37 peopleCourtClass37] == some .undetermined &&
+    result37 [occurred, case37 person37 secondSentence.publicSecurityExecution (some publicSecurityClass37) true,
+      case37 person37 secondSentence.courtDecision (some peopleCourtClass37) true] == some .negated
 
 #guard
   let data := data37 [protection37]
@@ -999,7 +1008,7 @@ private def result37 (rows : List Observation37) (event := event37) :=
   let query := fun kind rule rows =>
     CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
       PrivateProperty.protectListedOwnership.citizen arrestProtection.arrestInputs
-      (fun org => ObjectId.ofString org.key) (data37 rows) person37
+      (data37 rows) person37
   let limitation := link37 ⟨"relation.restricts"⟩ secondSentence.arrest true
   (match query .right power [protection37] with | .error .incompatibleEffects => true | _ => false) &&
     (match query .power power [protection37] with | .ok (.error .undetermined) => true | _ => false) &&
@@ -1007,31 +1016,31 @@ private def result37 (rows : List Observation37) (event := event37) :=
     (match query .power { power with blocked := fun _ => .established } [limitation] with
      | .ok (.error .negated) => true | _ => false)
 
-private def procedure37 (record : ObjectId) (issuer : OrgType) (act : ObjectId)
+private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=
   arrestProtection.arrestInputs .established person37 event37
     (fun who kind => .ofBool (who == person37 && kind == PrivateProperty.protectListedOwnership.citizen))
     (fun who event key => .ofBool (who == person37 && event == event37 && key == secondSentence.arrest))
     (fun who event org key =>
       if who != person37 || event != record then .undetermined
-      else if org == publicSecurityType && key == secondSentence.publicSecurityExecution then execution
+      else if org == publicSecurityClass37 && key == secondSentence.publicSecurityExecution then execution
       else .ofBool (org == issuer && key == act))
 
-#guard procedure37 event37 peopleProcuratorateType secondSentence.procuratorateApproval .established ==
+#guard procedure37 event37 peopleProcuratorateClass37 secondSentence.procuratorateApproval .established ==
   (.established, .established, .established, .established, .negated, .negated, .established)
-#guard procedure37 event37 peopleProcuratorateType secondSentence.procuratorateDecision .established ==
+#guard procedure37 event37 peopleProcuratorateClass37 secondSentence.procuratorateDecision .established ==
   (.established, .established, .established, .negated, .established, .negated, .established)
-#guard procedure37 event37 peopleCourtType secondSentence.courtDecision .established ==
+#guard procedure37 event37 peopleCourtClass37 secondSentence.courtDecision .established ==
   (.established, .established, .established, .negated, .negated, .established, .established)
 -- 此处肯定的是逮捕禁令适用，错误机关的行为不能满足程序条件。
 #guard arrestRule.any fun active =>
   let check := fun org act => active (procedure37 event37 org act .established)
-  check peopleCourtType secondSentence.procuratorateApproval == .established &&
-  check peopleProcuratorateType secondSentence.courtDecision == .established &&
-  check publicSecurityType secondSentence.procuratorateDecision == .established &&
-  active (procedure37 person37 peopleCourtType secondSentence.courtDecision .established) == .undetermined &&
+  check peopleCourtClass37 secondSentence.procuratorateApproval == .established &&
+  check peopleProcuratorateClass37 secondSentence.courtDecision == .established &&
+  check publicSecurityClass37 secondSentence.procuratorateDecision == .established &&
+  active (procedure37 person37 peopleCourtClass37 secondSentence.courtDecision .established) == .undetermined &&
   statuses.all fun status =>
-    active (procedure37 event37 peopleCourtType secondSentence.courtDecision status) == status.not
+    active (procedure37 event37 peopleCourtClass37 secondSentence.courtDecision status) == status.not
 
 open prohibitDetentionAndSearch in
 private def selected37 (action target record : ObjectId) (method : FactStatus)

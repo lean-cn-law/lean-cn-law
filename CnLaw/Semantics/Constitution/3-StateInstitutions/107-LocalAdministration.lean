@@ -191,7 +191,7 @@ formalized_article article107
               model higher : ObjectId := ⟨"cn.relation.superiorLevel"⟩ =>
                 { explanation := "上级不局限于上一级。" }
           | NOUN "国家行政机关" =>
-              model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.administration.key)) =>
+              model administration := stateOrganAccountability.administration =>
                 { explanation := "不能换成人大。" }
           | PART "的", { explanation := "限定决定和命令。", value := .term townshipDuties.administration }
           | NOUN collect orders  -- AI 层级原文：名词短语｜决定和命令

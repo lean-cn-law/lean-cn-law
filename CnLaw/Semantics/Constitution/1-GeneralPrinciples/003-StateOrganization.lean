@@ -19,7 +19,7 @@ open CnLaw.Interpretation (Candidate)
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
 open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (ObjectId ObjectRef PropertyAttribution PropertyCoordination)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
@@ -186,19 +186,19 @@ formalized_article article3
           [formationByAtNode, responsibilityTowardsAtNode, oversightThroughAtNode])
     | NOUN collect listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
       | NOUN "国家行政机关" =>
-          model administration : OrgType := ⟨"prc.state_administrative_organ"⟩ =>
+          model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。" }
       | PUNCT "、"
       | NOUN "监察机关" .conj retained_from .amended2018 =>
-          model supervisionCommission : OrgType := ⟨"prc.supervision_organ"⟩ =>
+          model supervisionCommission : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.supervision_organ"⟩) =>
             { explanation := spelling ++ "自 2018 年在本款的并列主语中出现；不把这一关系倒推到旧版。" }
       | PUNCT "、" retained_from .amended2018
       | NOUN "审判机关" .conj =>
-          model court : OrgType := ⟨"prc.people_court"⟩ =>
+          model court : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) =>
             { explanation := "审判机关是本款列名的机关类别，不等于某一个具名人民法院。" }
       | PUNCT "、"
       | NOUN "检察机关" .conj =>
-          model procuratorate : OrgType := ⟨"prc.people_procuratorate"⟩ =>
+          model procuratorate : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) =>
             { explanation := "检察机关是本款列名的机关类别，不表示具体案件的管辖权。" }
     | VERB  -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
       | ADV "都" =>
@@ -672,6 +672,15 @@ run_cmd do
   (stateOrganAccountability.retainedSyntax edition).join.any fun tree =>
     article3RoleReaders.all fun read => (read tree).join.isSome
 
+private def supervisionClass3 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨supervisionType.key⟩
+private def stateAdministrativeClass3 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨stateAdministrativeType.key⟩
+private def peopleCourtClass3 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleCourtType.key⟩
+private def peopleProcuratorateClass3 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
+
 private def withThirdQuantifier (q : Option CnLaw.LegalModel.ScopeQuantifier)
     (roles : List ThirdRoleReader := article3RoleReaders) :=
   match (stateOrganAccountability.retainedSyntax .amended2018).join with
@@ -716,15 +725,15 @@ private def firstRoleAccepted
 #guard ((stateOrganAccountability.retainedSyntax .enacted1982).join.bind
   stateOrganAccountability.supervisionCommissionAtNode) == some none
 #guard ((stateOrganAccountability.retainedSyntax .amended2018).join.bind
-  stateOrganAccountability.supervisionCommissionAtNode) == some (some supervisionType)
+  stateOrganAccountability.supervisionCommissionAtNode) == some (some supervisionClass3)
 #guard ((stateOrganAccountability.retainedSyntax .amended2018).join.bind
   stateOrganAccountability.pronounSupervisedAtNode) ==
     some (some stateOrganAccountability.congressCategory)
 
 #guard (stateOrganAccountability.modelAt .enacted1982).map (fun row => (row.expected.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups) ==
-  some [stateAdministrativeType, peopleCourtType, peopleProcuratorateType]
+  some [stateAdministrativeClass3, peopleCourtClass3, peopleProcuratorateClass3]
 #guard (stateOrganAccountability.modelAt .amended2018).map (fun row => (row.expected.filterMap (fun rel => (rel.participants true).getLeft?)).eraseDups) ==
-  some [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
+  some [stateAdministrativeClass3, supervisionClass3, peopleCourtClass3, peopleProcuratorateClass3]
 #guard (stateOrganAccountability.modelAt .enacted1982).any (fun row => row.expected.length == 9)
 #guard (stateOrganAccountability.modelAt .amended2018).any (fun row =>
   row.expected.length == 12 &&
@@ -740,11 +749,11 @@ private def earlyAccountability := accountabilityEdges .amended2004
 private def revisedAccountability := accountabilityEdges .amended2018
 #guard earlyAccountability.eraseDups.length == 9
 #guard revisedAccountability.eraseDups.length == 12
-#guard revisedAccountability.filter (·.1 != .inl supervisionType) == earlyAccountability
-#guard revisedAccountability.filter (·.1 == .inl supervisionType) ==
+#guard revisedAccountability.filter (·.1 != .inl supervisionClass3) == earlyAccountability
+#guard revisedAccountability.filter (·.1 == .inl supervisionClass3) ==
   ([stateOrganAccountability.formation, stateOrganAccountability.accountability,
       stateOrganAccountability.supervision].map fun mode =>
-    (.inl supervisionType, .inr stateOrganAccountability.congressCategory, mode))
+    (.inl supervisionClass3, .inr stateOrganAccountability.congressCategory, mode))
 
 
 #guard fourthRows.all fun row => siblings row "中央和地方的" "国家机构"
@@ -974,7 +983,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 #guard
   let edges := accountability.expected
   let changed := edges.map fun edge =>
-    if edge.participants true == .inl supervisionType &&
+    if edge.participants true == .inl ConstitutionArticle3Checks.supervisionClass3 &&
         edge.property == stateOrganAccountability.supervision then
       { edge with property := stateOrganAccountability.accountability }
     else edge

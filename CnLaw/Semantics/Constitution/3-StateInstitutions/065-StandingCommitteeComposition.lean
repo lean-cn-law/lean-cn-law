@@ -151,9 +151,9 @@ formalized_article article65
     | VERB model incompatibilityAssessment :=  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
         (fun (committee : ObjectRef)
             (membership : (ObjectId → Int → ObjectRef → FactStatus) → ObjectId → Int → FactStatus) =>
-            let conflictAt := fun (person : ObjectId) (instant : Int) (category : Option OrgType)
+            let conflictAt := fun (person : ObjectId) (instant : Int) (category : Option ObjectRef)
                 (member : ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus)
-                (holds : ObjectId → Int → ObjectId → Option OrgType → FactStatus) =>
+                (holds : ObjectId → Int → ObjectId → Option ObjectRef → FactStatus) =>
               let listed := match category with
                 | none => FactStatus.undetermined
                 | some kind => FactStatus.ofBool (categories.contains kind)
@@ -169,26 +169,26 @@ formalized_article article65
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
           | NOUN collect categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
             | NOUN "国家行政机关" =>
-                model administration : OrgType := stateOrganAccountability.administration =>
+                model administration := stateOrganAccountability.administration =>
                   { explanation := "职务所属机关类别，不是具体国家行政机关。" }
             | PUNCT "、"
             | NOUN "监察机关" .conj retained_from .amended2018 =>
-                model supervision : OrgType := stateOrganAccountability.supervisionCommission =>
+                model supervision := stateOrganAccountability.supervisionCommission =>
                   { explanation := spelling ++ "自 2018 年加入本条明列范围。" }
             | PUNCT "、" retained_from .amended2018
             | NOUN "审判机关" .conj =>
-                model courts : OrgType := stateOrganAccountability.court =>
+                model courts := stateOrganAccountability.court =>
                   { explanation := "职务所属机关类别，不是某一个具名人民法院。" }
             | CCONJ "和",
               { explanation := "检察机关与前列各类同为职务所属机关。", value := .term incompatibility.holding }
             | NOUN "检察机关" .conj =>
-                model procuratorates : OrgType := stateOrganAccountability.procuratorate =>
+                model procuratorates := stateOrganAccountability.procuratorate =>
                   { explanation := "职务所属机关类别，不是某一个具名人民检察院。" }
           | PART "的"
         | NOUN "职务" =>
             model officeHeld :
-                ((ObjectId → Int → ObjectId → Option OrgType → FactStatus) →
-                  ObjectId → Int → Option OrgType → FactStatus) :=
+                ((ObjectId → Int → ObjectId → Option ObjectRef → FactStatus) →
+                  ObjectId → Int → Option ObjectRef → FactStatus) :=
               (fun verified person instant category =>
                 verified person instant incompatibility.holding category) =>
               { explanation := "核定同一人同一时点实际担任该类机关的职务。" }
@@ -296,25 +296,34 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
   representation.compliantAt event65 assess == assessment &&
     representation.compliantAt another65 assess == .undetermined
 
+private def stateAdministrativeClass65 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨stateAdministrativeType.key⟩
+private def supervisionClass65 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨supervisionType.key⟩
+private def peopleCourtClass65 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleCourtType.key⟩
+private def peopleProcuratorateClass65 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
+
 #guard editions65.all fun e =>
   (incompatibility.modelAt e).any fun model =>
     let (kind, organ, hold, categories, query) := model.expected
     let current := e == .amended2018
     let expected := if current then
-        [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
-      else [stateAdministrativeType, peopleCourtType, peopleProcuratorateType]
+        [stateAdministrativeClass65, supervisionClass65, peopleCourtClass65, peopleProcuratorateClass65]
+      else [stateAdministrativeClass65, peopleCourtClass65, peopleProcuratorateClass65]
     kind == .prohibition && organ == .organization npcscOrgId && hold == ⟨"cn.constitution.art65.holdOffice"⟩ &&
     categories == expected &&
     states65.all (fun member => states65.all fun hasOffice =>
       let memberAt := fun person (moment : Int) body =>
         if person == holder65 && moment == 0 && body == .organization npcscOrgId then member else .undetermined
       let holdsAt := fun person (moment : Int) act category =>
-        if person == holder65 && moment == 0 && act == ⟨"cn.constitution.art65.holdOffice"⟩ && (category == some supervisionType || category.isNone)
+        if person == holder65 && moment == 0 && act == ⟨"cn.constitution.art65.holdOffice"⟩ && (category == some supervisionClass65 || category.isNone)
         then hasOffice else .undetermined
-      query holder65 0 (some supervisionType) memberAt holdsAt ==
+      query holder65 0 (some supervisionClass65) memberAt holdsAt ==
          (if current then member.and hasOffice else .negated) &&
       query holder65 0 none memberAt holdsAt == member.and (hasOffice.and .undetermined) &&
-      query holder65 1 (some supervisionType) memberAt holdsAt ==
+      query holder65 1 (some supervisionClass65) memberAt holdsAt ==
         (if current then .undetermined else .negated))
 
 #guard editions65.all fun edition => editions65.all fun supplied =>
@@ -324,12 +333,12 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
 
 
 -- 兼容接口在旧法和现行法上的两种独立事实取值保持一致。
-private def translatedClass65 (kind : CommitteeLists.OfficeClass) : OrgType :=
+private def translatedClass65 (kind : CommitteeLists.OfficeClass) : ObjectRef :=
   match kind with
-  | .administration => stateAdministrativeType
-  | .supervision => supervisionType
-  | .adjudication => peopleCourtType
-  | .prosecution => peopleProcuratorateType
+  | .administration => stateAdministrativeClass65
+  | .supervision => supervisionClass65
+  | .adjudication => peopleCourtClass65
+  | .prosecution => peopleProcuratorateClass65
 private def classes65 : List (Option CommitteeLists.OfficeClass) :=
   [none,some .administration,some .supervision,some .adjudication,some .prosecution]
 private def comparedEditions65 : List (Edition × CommitteeLists.Edition) :=

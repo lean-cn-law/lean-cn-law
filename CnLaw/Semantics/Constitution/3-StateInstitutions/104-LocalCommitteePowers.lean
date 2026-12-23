@@ -80,15 +80,15 @@ formalized_article article104
                   { explanation := "本级政府。" }
             | PUNCT "、"
             | NOUN "监察委员会" .conj retained_from .amended2018 =>
-                model commission : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.supervisionCommission.key)) =>
+                model commission := stateOrganAccountability.supervisionCommission =>
                   { explanation := "本款自二〇一八年明列。" }
             | PUNCT "、" retained_from .amended2018
             | NOUN "人民法院" .conj =>
-                model court : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.court.key)) =>
+                model court := stateOrganAccountability.court =>
                   { explanation := "监督其工作。" }
             | CCONJ "和", { explanation := "检察院与前列机关同受监督。", value := .term standingPowers.inspect }
             | NOUN "人民检察院" .conj =>
-                model prosecution : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.procuratorate.key)) =>
+                model prosecution := stateOrganAccountability.procuratorate =>
                   { explanation := "不等同法院。" }
           | PART "的", { explanation := "各机关工作。", value := .term standingPowers.inspect }
         | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ => { explanation := "监督的对象。" }

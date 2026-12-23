@@ -19,7 +19,7 @@ open Objects (ObjectId)
 
 /-- A prohibition can safeguard a right or constrain a power. The link needs
 its own dated evidence. Its absence says nothing about the base rule alone. -/
-def RelationClaims.linkedProhibition {Instant Facts Authority : Type}
+def RelationClaims.linkedProhibition {Instant Facts : Type}
     (expected : NKind)
     (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
     (restriction : Except ConditionError
@@ -27,8 +27,7 @@ def RelationClaims.linkedProhibition {Instant Facts Authority : Type}
     (category : ObjectId)
     (inputs : FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
       (ObjectId → ObjectId → ObjectId → FactStatus) →
-      (ObjectId → ObjectId → Authority → ObjectId → FactStatus) → Facts)
-    (authorityId : Authority → ObjectId)
+      (ObjectId → ObjectId → Objects.ObjectRef → ObjectId → FactStatus) → Facts)
     (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
     Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
       (NKind × ObjectId) × (ObjectId → FactStatus))) := do
@@ -53,7 +52,11 @@ def RelationClaims.linkedProhibition {Instant Facts Authority : Type}
   return (base.conclusion (scope, identity holder category)).map fun interest =>
     (holder, interest, ban.effect, fun event => ban.activeStatus (inputs scope holder event identity
       (fun who e => observed who e [])
-      (fun who e org => observed who e [(⟨"role.authority"⟩, authorityId org)])))
+      (fun who e org => match org with
+        | .category system kind => observed who e
+            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)]
+        | .object id => observed who e [(⟨"role.authorityObject"⟩, id)]
+        | .unidentified => fun _ => .undetermined)))
 
 /-- A source fact may be evaluated against any evidence context. Missing facts stay unknown. -/
 structure CompiledCondition (Facts : Type) where

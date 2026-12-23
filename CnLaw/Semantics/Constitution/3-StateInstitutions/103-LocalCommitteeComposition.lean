@@ -144,11 +144,12 @@ formalized_article article103
       | NOUN "组成人员" => use_term proposal.committeeMemberTerm as members => { explanation := "所有组成人员。" }
     | VERB model conflict :=  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
         (fun (committeeKind memberRole : ObjectId) (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) person body kind employer =>
-          if categories.contains kind then
+          if categories.contains kind then do
+            let .category system category := kind | none
             some (facts.answer memberRole [(⟨"role.person"⟩, person), (⟨"role.body"⟩, body),
                 (⟨"role.bodyKind"⟩, committeeKind)],
               facts.answer holding [(⟨"role.person"⟩, person),
-              (⟨"role.organKind"⟩, ObjectId.ofString kind.key), (⟨"role.employer"⟩, employer),
+              (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, category), (⟨"role.employer"⟩, employer),
               (⟨"role.position"⟩, office)])
           else none)
       | AUX "不得" => model ban := (.prohibition : NKind) => { explanation := "不得兼任，不等于已发现兼任。" }
@@ -209,7 +210,7 @@ open CnLawNational.N.Constitution.S001
     let missing := query ⟨20201201, [], [], fun _ _ => true⟩ ⟨"person"⟩ ⟨"body"⟩ oversight ⟨"employer"⟩
     actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && inclusive == ⟨"relation.rank.atLeast"⟩ &&
       rank == ⟨"cn.rank.local.county"⟩ && committee == ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
-      mode == .prohibition && (categories.map (·.key)) == scope &&
+      mode == .prohibition && categories == scope.map (fun key => ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨key⟩) &&
       missing == (if e == .amended2018 then some (none, none) else none)
 #guard
   (localIncompatibility.modelAt .amended2018).any fun m =>
@@ -223,12 +224,16 @@ open CnLawNational.N.Constitution.S001
       (⟨fun role => roles.lookup role,
         ⟨p, [], [⟨p, key, true, ⟨fun d => d == 20201201⟩, .recorded m.reading.source⟩]⟩⟩ :
          RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
-    let records := [row member [(⟨"role.person"⟩, p), (⟨"role.body"⟩, committee),
+    let records := fun system => [row member [(⟨"role.person"⟩, p), (⟨"role.body"⟩, committee),
       (⟨"role.bodyKind"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩)],
-      row hold [(⟨"role.person"⟩, p), (⟨"role.organKind"⟩, ⟨"prc.people_court"⟩),
+      row hold [(⟨"role.person"⟩, p), (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, ⟨"prc.people_court"⟩),
         (⟨"role.employer"⟩, employer), (⟨"role.position"⟩, ⟨"cn.role.office"⟩)]]
-    let check := query ⟨20201201, [⟨member, [m.reading], []⟩, ⟨hold, [m.reading], []⟩], records, fun _ _ => true⟩
-    check p committee stateOrganAccountability.court employer == some (some true,some true) &&
+    let checkAt := fun system day => query ⟨day, [⟨member, [m.reading], []⟩, ⟨hold, [m.reading], []⟩], records system, fun _ _ => true⟩
+    let check := checkAt ⟨"cn.classification.state-organ"⟩ 20201201
+    checkAt ⟨"other.system"⟩ 20201201 p committee stateOrganAccountability.court employer == some (some true, none) &&
+    checkAt ⟨"cn.classification.state-organ"⟩ 20201202 p committee stateOrganAccountability.court employer == some (none, none) &&
+    check p committee (.category ⟨"other.system"⟩ ⟨"prc.people_court"⟩) employer == none &&
+  check p committee stateOrganAccountability.court employer == some (some true,some true) &&
       check p employer stateOrganAccountability.court employer == some (none,some true) &&
       check p committee stateOrganAccountability.procuratorate employer == some (some true,none) &&
       check employer committee stateOrganAccountability.court employer == some (none,none)

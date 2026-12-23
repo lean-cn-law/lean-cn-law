@@ -118,13 +118,13 @@ formalized_article article40
         | ADP "由", { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
         | NOUN collect organs  -- AI 层级原文：名词短语｜公安机关或者检察机关
           | PROPN "公安机关" =>
-              model police : OrgType := arrestProtection.publicSecurityOrganization =>
+              model police := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
           | CCONJ "或者" =>
               model eitherOrgan : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                 { explanation := "同一次检查由公安机关或检察机关实施。" }
           | PROPN "检察机关" =>
-              model procuratorate : OrgType := arrestProtection.procuratorateOrganization =>
+              model procuratorate := arrestProtection.procuratorateOrganization =>
                 { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
         | ADP "依照", { explanation := "检查须遵循该程序。", value := .term noCommunicationInterference.procedure }
@@ -211,7 +211,7 @@ formalized_article article40
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
                  (ObjectId → ObjectId → FactStatus) × (ObjectId → Option ObjectId → FactStatus) ×
-                 (OrgType → FactStatus) × (ObjectId → ObjectId → ObjectId → FactStatus))
+                 (ObjectRef → FactStatus) × (ObjectId → ObjectId → ObjectId → FactStatus))
                 NKind FactStatus) :=
               { applies := fun (scope, citizen, actorIs, infringes, _, _, _, _) =>
                   let actor := FactStatus.any (noCommunicationInterference.actors.map actorIs)
@@ -263,7 +263,7 @@ private structure CommunicationCase where
   infringes : ObjectId → FactStatus
   constitutes : ObjectId → ObjectId → FactStatus
   necessaryFor : ObjectId → Option ObjectId → FactStatus
-  byOrgan : OrgType → FactStatus
+  byOrgan : ObjectRef → FactStatus
   follows : ObjectId → ObjectId → ObjectId → FactStatus
 
 /-- The queried event and its parties do not vary between applicability and exception. -/
@@ -408,8 +408,13 @@ private def states40 : List FactStatus := [.established, .negated, .undetermined
 #guard protectCommunication.rights == [(protectCommunication.communication, ⟨"cn.constitution.art40.freedom"⟩),
   (protectCommunication.communication, ⟨"cn.constitution.art40.secrecy"⟩)]
 #guard actors == [⟨"cn.constitution.art40.organization"⟩, ⟨"cn.constitution.art40.individual"⟩]
-#guard organs == [CnLaw.Semantics.OrganizationAuthority.publicSecurityType,
-  CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateType]
+private def publicSecurityClass40 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.publicSecurityType.key⟩
+private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateType.key⟩
+
+#guard organs == [publicSecurityClass40,
+  peopleProcuratorateClass40]
 #guard securityCountry == protectCommunication.country
 #guard procedureSource == RuleOfLaw.constitutionalSupremacy.nationalLaw
 #guard nationalSecurity == ⟨"cn.constitution.art28.nationalSecurity"⟩
@@ -424,8 +429,8 @@ private def states40 : List FactStatus := [.established, .negated, .undetermined
         if ground == nationalSecurity && detail.isNone then security
         else if ground == investigation && detail == some criminalMatter then criminal else .undetermined
       byOrgan := fun kind =>
-        if kind == CnLaw.Semantics.OrganizationAuthority.publicSecurityType then policeStatus
-        else if kind == CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateType then procuratorStatus
+        if kind == publicSecurityClass40 then policeStatus
+        else if kind == peopleProcuratorateClass40 then procuratorStatus
         else .undetermined
       constitutes := fun act obj =>
         if act == inspection && obj == protectCommunication.communication then inspected else .undetermined
