@@ -292,7 +292,7 @@ formalized_article badProjection retained_from .enacted1982 where
         model view : (CnLaw.Objects.ObjectId × Bool) := (invalidIdentifier.direct, true) =>
           { explanation := "循环引用", value := .term view }
     | NOUN "标识" =>
-        model root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.fst =>
+        model direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.fst =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 end ProjectedWordChecks

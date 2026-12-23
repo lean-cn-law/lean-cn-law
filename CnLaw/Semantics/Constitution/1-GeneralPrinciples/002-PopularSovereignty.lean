@@ -157,7 +157,7 @@ formalized_article article2
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
           | NOUN "规定" =>
-              model root_field legalBasis : CnLaw.Objects.ObjectId :=
+              model legalBasis : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
                   { explanation := "「法律规定」是管理活动的法定依据要求；具体依据与程序须另查实际适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
@@ -178,7 +178,7 @@ formalized_article article2
                   { explanation := "表示人民参与管理的途径，不替代法律依据。" }
             | CCONJ "和"
             | NOUN "形式" .conj =>
-                model root_field channels : CnLaw.Objects.ObjectId :=
+                model channels : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.channelsAndForms"⟩ =>
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
@@ -452,11 +452,11 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
         | ADP "依照"
         | NOUN "规定"
       | ADP .adjunction
-        | NOUN "途径" => model root_field route : ObjectId := ⟨"route"⟩ => {}
+        | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
       | VERB
         | VERB "管理"
       , { description := "", formalization := fun node =>
-            model root_field group : ConditionGrouping := .all => node })
+            model group : ConditionGrouping := .all => node })
 
 /-- error: a condition phrase requires exactly one typed root field -/
 #guard_msgs in
@@ -465,14 +465,14 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
     | VERB
       | ADP .adjunction
         | ADP "依照"
-        | NOUN "法律" => model root_field statute : ObjectId := ⟨"law"⟩ => {}
-        | NOUN "规定" => model root_field basis : ObjectId := ⟨"basis"⟩ => {}
+        | NOUN "法律" => model statute : ObjectId := ⟨"law"⟩ => {}
+        | NOUN "规定" => model basis : ObjectId := ⟨"basis"⟩ => {}
       | ADP .adjunction
-        | NOUN "途径" => model root_field route : ObjectId := ⟨"route"⟩ => {}
+        | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
       | VERB
         | VERB "管理"
       , { description := "", formalization := fun node =>
-            model root_field group : ConditionGrouping := .all => node })
+            model group : ConditionGrouping := .all => node })
 
 -- Exercise the production compiler on the same two scope mutations.
 private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=

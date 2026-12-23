@@ -4155,21 +4155,18 @@ private partial def conditionRoots (s : Syntax) : Array (TSyntax `ident) := Id.r
   if s.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf then
     let some value := s.getArgs.back? | return #[]
     let some id := conditionWordName? ⟨value⟩ | return #[]
-    let isRoot := value.find? fun t => match (⟨t⟩ : TSyntax `term) with
-      | `(model root_field $n:ident $[: $_:term]? := $_:term => $_:term) => n.getId == id.getId
-      | _ => false
-    return if isRoot.isSome then #[id] else #[]
+    return #[id]
   return s.getArgs.flatMap conditionRoots
 
 /-- A typed group on this phrase already gives its evidence operation.
 Only the declared model chain is searched, never descendant phrases. -/
 private partial def groupingModel? (body : Syntax) : MacroM (Option (TSyntax `ident)) := do
-  let `(model $[$role:articleNodeRole]? $id:ident $[: $ty:term]? := $_:term => $rest:term) :=
+  let `(model $[$_role:articleNodeRole]? $id:ident $[: $ty:term]? := $_:term => $rest:term) :=
     (⟨body⟩ : TSyntax `term) | return none
   let next ← groupingModel? rest
   unless ty.any (fun t => t.raw.isIdent && [`ConditionGrouping, `CnLaw.Syntax.ConditionGrouping].contains t.raw.getId) do
     return next
-  unless role.any (fun r => r.raw[0].getAtomVal == "root_field") && next.isNone do
+  unless next.isNone do
     Macro.throwErrorAt id "expected a unique condition grouping field"
   return some id
 
@@ -4212,9 +4209,23 @@ private def modifierInputs (site : Syntax) (children : TSyntaxArray `articleInde
       c.raw[2].getArgs.any (fun mark => mark[1].getId == `adjunction)
   unless phrases.size >= 3 && (phrases.filter (fun c => !modifier c)).size == 1 do
     Macro.throwErrorAt site "expected multiple condition modifiers and a single head"
+  -- Only the group's own typed evaluator can disambiguate a modifier.
+  -- A nested group's keys or a name literal in review text cannot select it.
+  let mut requested : Array Name := #[]
+  for part in site.topDown do
+    unless part.isOfKind ``Lean.Parser.Term.app && part[0].isIdent do continue
+    let [(`CnLaw.Syntax.ClauseTree.compileInputs, [])] ← Macro.resolveGlobalName part[0].getId | continue
+    let some args := part[1].getArgs.back? | continue
+    let `([$rows:term,*]) := (⟨args⟩ : TSyntax `term) | continue
+    for row in rows.getElems do
+      let `(($key:term, $_:term)) := row | continue
+      unless key.raw.isOfKind ``Lean.Parser.Term.quotedName do continue
+      if let some name := key.raw[0].isNameLit? then requested := requested.push name
   children.mapM fun c => do
     unless modifier c do return none
-    let #[key] := c.raw[7].getArgs.flatMap conditionRoots |
+    let keys := c.raw[7].getArgs.flatMap conditionRoots
+    let selected := requested.flatMap fun name => keys.filter (fun id => id.getId == name)
+    let #[key] := (if requested.isEmpty then keys else selected) |
       Macro.throwErrorAt c "a condition phrase requires exactly one typed root field"
     return some key.getId
 
@@ -4396,14 +4407,16 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if named.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
     let mut review := review
     let mut groupingField := none
+    let mut scopes := children.map fun _ => (none : Option Name)
     if let some note := review then
       if let some (fields, body) ← splitPhraseFields note then
         for field in fields do
           if let `({ conditionGrouping := $_:term }) := (← `({ $field:structInstField })) then
             Macro.throwErrorAt field "put the operation on its condition node"
         if let some body := body then
-          if let `(fun $_:ident => $chain:term) := body then groupingField ← groupingModel? chain
-    let scopes ← if groupingField.isSome then modifierInputs line children else pure (children.map fun _ => none)
+          if let `(fun $_:ident => $chain:term) := body then
+            groupingField ← groupingModel? chain
+            if groupingField.isSome then scopes ← modifierInputs chain children
     let selections ← if groupingField.isSome then pure (scopes.map Option.toArray)
       else if !operation.isEmpty || !links.isEmpty || !named.isEmpty then
         children.mapM (predicateInput head)
@@ -5583,6 +5596,9 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   -- dependency walk used for scheduling must account for every other node.
   let roots ← if explicit.isEmpty then do
     let candidates := finalWords words
+    if candidates.isEmpty then
+      -- A cycle leaves no final result. Report the offending edge first.
+      discard <| scheduleModelNodes words words
     let #[node] := candidates | Macro.throwErrorAt mapping "the sentence needs a unique result or explicit root fields"
     let (seen, _) ← scheduleModelNode words node {} {} #[]
     unless words.all (fun word => seen.contains word.name.getId) do
