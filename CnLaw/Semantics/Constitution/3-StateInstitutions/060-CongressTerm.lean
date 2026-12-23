@@ -305,7 +305,7 @@ private def national60 := i_130.rules ++ i_131.rules
     parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
     parts.count ["下届","全国人民代表大会代表"] == 2
 #guard termLength.model.expected.duration ==
-  (.organization npcOrgId,.universal,⟨"cn.constitution.art60.tenure"⟩,Congress.ordinaryTermYears,.calendarYear)
+  (.object npcOrgId,.universal,⟨"cn.constitution.art60.tenure"⟩,Congress.ordinaryTermYears,.calendarYear)
 #guard i_130.rules.all fun r =>
   Congress.congressTermQuantityProjection.decode r.what == some [(termLength.years,termLength.year)] &&
     Congress.congressTermOrganProjection.decode r.who == some [npcOrgId]
@@ -319,11 +319,11 @@ private def event60 : ObjectId := ⟨"election-cycle"⟩
 private def meeting60 : ObjectId := ⟨"third-session"⟩
 private def completion60 (key : ObjectId) (date : Ymd)
     (ev : ObjectId) (actor : CnLaw.Objects.ObjectRef) (act next : ObjectId) (office : CnLaw.Objects.ObjectRef) (role subject : ObjectId) :=
-  if ev == key && actor == .organization npcscOrgId && act == ⟨"cn.constitution.art60.complete"⟩ &&
-      next == ⟨"cn.constitution.art60.nextTerm"⟩ && office == .organization npcOrgId &&
+  if ev == key && actor == .object npcscOrgId && act == ⟨"cn.constitution.art60.complete"⟩ &&
+      next == ⟨"cn.constitution.art60.nextTerm"⟩ && office == .object npcOrgId &&
       role == composition.deputy && subject == presiding.election then some date else none
 private def expiry60 (date : Ymd) (ev : ObjectId) (body : CnLaw.Objects.ObjectRef) (tenure endpoint : ObjectId) :=
-  if ev == event60 && body == .organization npcOrgId && tenure == termLength.tenure &&
+  if ev == event60 && body == .object npcOrgId && tenure == termLength.tenure &&
       endpoint == ⟨"cn.constitution.art60.expiry"⟩ then some date else none
 private def end60 (date : Ymd) (ev issue endpoint : ObjectId) :=
   if ev == event60 && issue == ⟨"cn.constitution.art60.emergency"⟩ &&
@@ -351,11 +351,11 @@ private def blocked60 (key : ObjectId) (s : FactStatus) (ev issue condition targ
 private def ballot60 (key : ObjectId) (actor : ObjectId) (t : Tally)
     (ev : ObjectId) (who : CnLaw.Objects.ObjectRef) (members vote : ObjectId)
     (delay : ObjectId × ObjectId) (extension : ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
-  if ev == key && who == .organization actor && members == ⟨"cn.constitution.art60.members"⟩ &&
+  if ev == key && who == .object actor && members == ⟨"cn.constitution.art60.members"⟩ &&
       vote == ⟨"cn.constitution.art60.approve"⟩ &&
       delay == (⟨"cn.constitution.art60.deferElection"⟩,presiding.election) &&
       extension == (⟨"cn.constitution.art60.extend"⟩,⟨"cn.constitution.art60.current"⟩,
-        .organization npcOrgId,termLength.tenure)
+        .object npcOrgId,termLength.tenure)
   then some t else none
 private def tally60 (yes : Nat) : Tally := {total := 30, present := 24, yes}
 private def decide60 := exceptional.permissionAt event60 (blocked60 event60 .established)

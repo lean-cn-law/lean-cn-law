@@ -175,7 +175,7 @@ formalized_article article91
                 (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `office) → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool ((kind,authority,leadership) ==
                 (independence.agency,independence.auditObject,independence.premier)),
-                .ofBool (organ != .organization independence.cabinet),
+                .ofBool (organ != .object independence.cabinet),
                 classified organ independence.cabinet kind,
                 evidence organ event authority leadership independence.statute]) =>
           model interferenceBar :=
@@ -204,7 +204,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
 private def auditType : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.central_audit_organ"⟩)
-private def organ : CnLaw.Objects.ObjectRef := .organization ⟨"audit-office"⟩
+private def organ : CnLaw.Objects.ObjectRef := .object ⟨"audit-office"⟩
 #guard audit.scopeAt auditType audit.departments audit.fiscal &&
   audit.scopeAt auditType audit.localGovernments audit.fiscal &&
   audit.scopeAt auditType audit.fiscalInstitutions audit.financial &&
@@ -226,7 +226,7 @@ private def organ : CnLaw.Objects.ObjectRef := .organization ⟨"audit-office"�
   independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event classified proof == state &&
   independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.minister"⟩⟩ event classified proof == .negated &&
   independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ ⟨"audit-two"⟩ classified proof == .undetermined &&
-  independence.exerciseAt (.organization ⟨"cn-state-council"⟩) auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event
+  independence.exerciseAt (.object ⟨"cn-state-council"⟩) auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event
     (fun _ _ _ => .established) (fun _ _ _ _ _ => .established) == .negated &&
   independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event
     (fun _ _ _ => .undetermined) (fun _ _ _ _ _ => .established) == .undetermined

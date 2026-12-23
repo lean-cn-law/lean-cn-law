@@ -105,7 +105,7 @@ formalized_article article86
             (councilResponsibility.council, councilResponsibility.head, councilResponsibility.responsibility) =>
           model responsibleHere :=
             (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
-              body == .organization councilResponsibility.council && office == councilResponsibility.head) => node }
+              body == .object councilResponsibility.council && office == councilResponsibility.head) => node }
     | PUNCT "。"
   | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
     | NOUN collect categories  -- AI 层级原文：名词短语｜各部、各委员会
@@ -138,7 +138,7 @@ formalized_article article86
             (fun (body : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office))
                 (memberOf : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
               FactStatus.all [.ofBool
-                (body != .organization identity.cabinet && rules.contains (kind,office)),
+                (body != .object identity.cabinet && rules.contains (kind,office)),
                 memberOf body identity.cabinet kind]) => node }
     | PUNCT "。"
   | S organizationReservation source 86 "3"  -- AI 层级原文：句子｜国务院的组织由法律规定。
@@ -194,8 +194,8 @@ private def organization := CnLawNational.N.Constitution.S001.i_185.rules
   (⟨⟨"cn.office.stateCouncillor"⟩⟩,⟨"scope.office.unspecifiedNumber"⟩),(⟨⟨"cn.office.minister"⟩⟩,⟨"scope.office.eachDepartment"⟩),(⟨⟨"cn.office.commissionDirector"⟩⟩,⟨"scope.office.eachDepartment"⟩),
   (⟨⟨"cn.office.auditorGeneral"⟩⟩,⟨"scope.office.listed"⟩),(⟨⟨"cn.office.secretaryGeneral"⟩⟩,⟨"scope.office.listed"⟩)]
 #guard composition.seatScope ⟨⟨"cn.office.president"⟩⟩ == none
-private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
-private def department : CnLaw.Objects.ObjectRef := .organization ⟨"cabinet-department"⟩
+private def council : CnLaw.Objects.ObjectRef := .object ⟨"cn-state-council"⟩
+private def department : CnLaw.Objects.ObjectRef := .object ⟨"cabinet-department"⟩
 private def ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩)
 private def commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)
 #guard councilResponsibility.responsibleHere council ⟨⟨"cn.office.premier"⟩⟩ &&

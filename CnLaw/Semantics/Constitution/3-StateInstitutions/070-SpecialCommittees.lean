@@ -218,7 +218,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_152.rules ++ CnLawN
   else true
 
 private def time : ObjectId := ⟨"time"⟩
-private def unit : CnLaw.Objects.ObjectRef := .organization ⟨"cn-npc-ethnic-committee"⟩
+private def unit : CnLaw.Objects.ObjectRef := .object ⟨"cn-npc-ethnic-committee"⟩
 private def states : List FactStatus := [.established, .negated, .undetermined]
 private def editions : List CnLaw.Semantics.Constitution.Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]

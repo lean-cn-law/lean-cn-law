@@ -214,7 +214,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 private def ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩)
 private def commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)
-private def body : CnLaw.Objects.ObjectRef := .organization ⟨"a-ministry"⟩
+private def body : CnLaw.Objects.ObjectRef := .object ⟨"a-ministry"⟩
 private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩
 #guard departments.heads == [(ministry,⟨⟨"cn.office.minister"⟩⟩),(commission,⟨⟨"cn.office.commissionDirector"⟩⟩)]

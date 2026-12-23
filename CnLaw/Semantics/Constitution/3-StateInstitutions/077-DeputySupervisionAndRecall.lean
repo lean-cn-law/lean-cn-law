@@ -113,8 +113,8 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def member : ObjectId := ⟨"member"⟩
 private def seat : ObjectId := ⟨"seat"⟩
 private def ballot : ObjectId := ⟨"ballot"⟩
-private def unit : CnLaw.Objects.ObjectRef := .organization ⟨"electing-unit"⟩
-private def otherUnit : CnLaw.Objects.ObjectRef := .organization ⟨"other-unit"⟩
+private def unit : CnLaw.Objects.ObjectRef := .object ⟨"electing-unit"⟩
+private def otherUnit : CnLaw.Objects.ObjectRef := .object ⟨"other-unit"⟩
 #guard states.all fun result =>
   let holding := fun p m body _ => FactStatus.ofBool (p == member && m == seat && body == powerOrgans.npc)
   let returned := fun p m u _ => FactStatus.ofBool ((p,m,u) == (member,seat,unit))

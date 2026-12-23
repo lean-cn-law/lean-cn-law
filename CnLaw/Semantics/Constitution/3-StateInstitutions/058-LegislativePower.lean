@@ -77,7 +77,7 @@ private def norms58 := CnLawNational.N.Constitution.S001.i_126.rules
     parts.contains ["全国人民代表大会和全国人民代表大会常务委员会","行使国家立法权","。"] &&
     parts.contains ["全国人民代表大会","和","全国人民代表大会常务委员会"] &&
     parts.contains ["行使","国家立法权"] && parts.contains ["国家","立法权"]
-private def offices58 : List CnLaw.Objects.ObjectRef := [.organization npcOrgId,.organization npcscOrgId]
+private def offices58 : List CnLaw.Objects.ObjectRef := [.object npcOrgId,.object npcscOrgId]
 private def action58 : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩
 private def target58 : PropertyAttribution ObjectId ObjectId :=
   ⟨GeneralPrinciple.stateNature.subject.id, ⟨"cn.constitution.art58.legislativePower"⟩⟩
@@ -111,8 +111,8 @@ private def right58 (a : CnLaw.Objects.ObjectRef) := evidence58 a event58 ref58 
   let query := legislation.exerciseAt .established actor event58 ref58
   let proof := evidence58 actor event58 ref58
   let right := right58 actor .established
-  let wrongs := [right58 (if actor == .organization npcOrgId then .organization npcscOrgId
-      else .organization npcOrgId), right58 GeneralPrinciple.powerOrgans.localCongress,
+  let wrongs := [right58 (if actor == .object npcOrgId then .object npcscOrgId
+      else .object npcOrgId), right58 GeneralPrinciple.powerOrgans.localCongress,
     evidence58 actor other58 ref58 action58 target58,
     evidence58 actor event58 other58 action58 target58,
     proof GeneralPrinciple.powerOrgans.action target58,
@@ -123,7 +123,7 @@ private def right58 (a : CnLaw.Objects.ObjectRef) := evidence58 a event58 ref58 
     query wrong right right == (.power,.established,.undetermined,.established,.undetermined) &&
     query right wrong right == (.power,.established,.established,.established,.undetermined) &&
     query right right wrong == (.power,.established,.established,.undetermined,.undetermined)
-#guard [GeneralPrinciple.powerOrgans.localCongress, .organization stateCouncilOrgId].all fun actor =>
+#guard [GeneralPrinciple.powerOrgans.localCongress, .object stateCouncilOrgId].all fun actor =>
   let claim := right58 actor .established
   legislation.exerciseAt .established actor event58 ref58 claim claim claim ==
     (.power,.negated,.negated,.established,.negated)

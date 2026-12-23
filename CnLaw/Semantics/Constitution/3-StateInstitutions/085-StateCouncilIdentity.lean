@@ -66,10 +66,10 @@ formalized_article article85
             (identity.cabinet, identity.centralGovernment, identity.principal, identity.executive,
               identity.administration, identity.administrativeRank) =>
           model hasStatus :=
-            (fun (organ : CnLaw.Objects.ObjectRef) => if organ == .organization identity.cabinet then some status else none) =>
+            (fun (organ : CnLaw.Objects.ObjectRef) => if organ == .object identity.cabinet then some status else none) =>
           model executesFor :=
             (fun (organ principal : CnLaw.Objects.ObjectRef) =>
-              organ == .organization identity.cabinet && principal == identity.principal) => node }
+              organ == .object identity.cabinet && principal == identity.principal) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilIdentity
@@ -90,7 +90,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard reference.map (·.kind) == [.definition]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
+private def council : CnLaw.Objects.ObjectRef := .object ⟨"cn-state-council"⟩
 #guard identity.status ==
   (⟨"cn-state-council"⟩,⟨"cn-state-council"⟩,powerOrgans.npc,
     ⟨"cn.constitution.art85.executive"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩),

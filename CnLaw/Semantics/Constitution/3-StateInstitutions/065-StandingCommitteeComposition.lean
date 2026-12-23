@@ -262,16 +262,16 @@ private def agreesAtPrintedPositions65 (old : List Item) : Bool :=
 #guard !agreesAtPrintedPositions65 originalPrinting65.reverse
 
 #guard offices.model.expected.seats ==
-  (.organization npcscOrgId,
+  (.object npcscOrgId,
     [(⟨"cn.constitution.art65.chair"⟩,some 1),
      (⟨"cn.constitution.art65.viceChair"⟩,none),
      (⟨"cn.constitution.art65.secretaryGeneral"⟩,some 1),
      (⟨"cn.constitution.art65.ordinaryMember"⟩,none)])
 #guard representation.model.expected.requirement ==
-  (.duty,.organization npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,⟨"cn.representation.appropriateQuota"⟩)
+  (.duty,.object npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,⟨"cn.representation.appropriateQuota"⟩)
 #guard personnel.model.expected.authority ==
-  (.organization npcOrgId,⟨"cn.constitution.art65.electCommitteeMember"⟩,.power,
-   ⟨"cn.constitution.art65.removeCommitteeMember"⟩,.organization npcscOrgId)
+  (.object npcOrgId,⟨"cn.constitution.art65.electCommitteeMember"⟩,.power,
+   ⟨"cn.constitution.art65.removeCommitteeMember"⟩,.object npcscOrgId)
 
 private def event65 : ObjectId := ⟨"event"⟩
 private def another65 : ObjectId := ⟨"different event"⟩
@@ -280,7 +280,7 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
 
 #guard states65.all fun election => states65.all fun removal =>
   let observed := fun (e person : ObjectId) (actor : CnLaw.Objects.ObjectRef) (action : ObjectId) (target : CnLaw.Objects.ObjectRef) =>
-    if e == event65 && person == holder65 && actor == .organization npcOrgId && target == .organization npcscOrgId then
+    if e == event65 && person == holder65 && actor == .object npcOrgId && target == .object npcscOrgId then
       if action == ⟨"cn.constitution.art65.electCommitteeMember"⟩ then election
       else if action == ⟨"cn.constitution.art65.removeCommitteeMember"⟩ then removal else .undetermined
     else .undetermined
@@ -290,7 +290,7 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
 #guard states65.all fun assessment =>
   let assess := fun (e : ObjectId) (organ : CnLaw.Objects.ObjectRef) (group : ObjectId)
       (standard : ObjectId) =>
-    if e == event65 && organ == .organization npcscOrgId &&
+    if e == event65 && organ == .object npcscOrgId &&
       group == ⟨"cn.constitution.art4.ethnicMinorities"⟩ && standard == ⟨"cn.representation.appropriateQuota"⟩ then assessment
     else .undetermined
   representation.compliantAt event65 assess == assessment &&
@@ -312,11 +312,11 @@ private def peopleProcuratorateClass65 : CnLaw.Objects.ObjectRef :=
     let expected := if current then
         [stateAdministrativeClass65, supervisionClass65, peopleCourtClass65, peopleProcuratorateClass65]
       else [stateAdministrativeClass65, peopleCourtClass65, peopleProcuratorateClass65]
-    kind == .prohibition && organ == .organization npcscOrgId && hold == ⟨"cn.constitution.art65.holdOffice"⟩ &&
+    kind == .prohibition && organ == .object npcscOrgId && hold == ⟨"cn.constitution.art65.holdOffice"⟩ &&
     categories == expected &&
     states65.all (fun member => states65.all fun hasOffice =>
       let memberAt := fun person (moment : Int) body =>
-        if person == holder65 && moment == 0 && body == .organization npcscOrgId then member else .undetermined
+        if person == holder65 && moment == 0 && body == .object npcscOrgId then member else .undetermined
       let holdsAt := fun person (moment : Int) act category =>
         if person == holder65 && moment == 0 && act == ⟨"cn.constitution.art65.holdOffice"⟩ && (category == some supervisionClass65 || category.isNone)
         then hasOffice else .undetermined

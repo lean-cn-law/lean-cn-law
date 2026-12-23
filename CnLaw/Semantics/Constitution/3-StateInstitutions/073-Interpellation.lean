@@ -80,7 +80,7 @@ formalized_article article73
           | ADP "对", { explanation := "引出本案相对机关的范围。", value := .term interpellation.cabinet }
           | NOUN  -- AI 层级原文：名词短语｜国务院或者国务院各部、各委员会
             | PROPN "国务院" =>
-                model cabinet : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                model cabinet : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                   { explanation := "复用第六十二条的国务院机关身份。" }
             | CCONJ "或者", { explanation := "列明国务院或其部门两类选择。", value := .term interpellation.cabinet }
             | NOUN .conj  -- AI 层级原文：名词短语｜国务院各部、各委员会
@@ -185,9 +185,9 @@ private def bill : ObjectId := ⟨"bill"⟩
 private def otherBill : ObjectId := ⟨"other-bill"⟩
 private def meeting : ObjectId := ⟨"meeting"⟩
 private def proposer : ObjectId := ⟨"member"⟩
-private def cabinet : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
-private def ministry : CnLaw.Objects.ObjectRef := .organization ⟨"ministry"⟩
-private def unrelated : CnLaw.Objects.ObjectRef := .organization ⟨"not-a-department"⟩
+private def cabinet : CnLaw.Objects.ObjectRef := .object ⟨"cn-state-council"⟩
+private def ministry : CnLaw.Objects.ObjectRef := .object ⟨"ministry"⟩
+private def unrelated : CnLaw.Objects.ObjectRef := .object ⟨"not-a-department"⟩
 private def department (target owner : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) :=
   FactStatus.ofBool (target == ministry && owner == cabinet && kind == (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩))
 #guard interpellation.routes.map (fun (org, role, body, _) => ((org, role), body)) == [

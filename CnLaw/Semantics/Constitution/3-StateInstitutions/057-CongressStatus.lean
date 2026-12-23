@@ -60,7 +60,7 @@ formalized_article article57
           model committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
             { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
-          model committee : CnLaw.Objects.ObjectRef := (.organization standing.committeeInstitution.id) =>
+          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution.id) =>
           model root_field relation :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
             ⟨standing.committee, standing.identification, standing.permanent, standing.organ,
@@ -77,7 +77,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CongressStatus
 #guard standing.committeeInstitution.id.key == "cn-npcsc"
-#guard standing.committee == .organization standing.committeeInstitution.id
+#guard standing.committee == .object standing.committeeInstitution.id
 
 private def rows57 := article57.reviewProjection.sentences
 #guard rows57.length == 12
@@ -86,13 +86,13 @@ private def rows57 := article57.reviewProjection.sentences
   let src := row.source.provision
   let same := rows57.filter (·.source.provision.edition == src.edition)
   src.paragraph == "1" && same.length == 2
-#guard highest.holds (.organization npcOrgId) && !(highest.holds (.organization npcscOrgId))
-#guard standing.standingOf (.organization npcscOrgId) (.organization npcOrgId) &&
-  !(standing.standingOf (.organization npcOrgId) (.organization npcscOrgId)) &&
-  !(standing.standingOf (.organization npcscOrgId) (.organization npcscOrgId))
+#guard highest.holds (.object npcOrgId) && !(highest.holds (.object npcscOrgId))
+#guard standing.standingOf (.object npcscOrgId) (.object npcOrgId) &&
+  !(standing.standingOf (.object npcOrgId) (.object npcscOrgId)) &&
+  !(standing.standingOf (.object npcscOrgId) (.object npcscOrgId))
 #guard CnLawNational.N.Constitution.S001.i_125.rules.all fun r =>
   match highest.status.subject, standing.relation.subject, standing.relation.property.2.2.2 with
-  | .organization h, .organization s, .organization p =>
+  | .object h, .object s, .object p =>
     statePowerRelationProjection.decode r.what == some [.highest h,.standingOf s p]
   | _,_,_ => false
 #guard rows57.all fun row =>

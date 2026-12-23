@@ -222,7 +222,7 @@ private def national59 := i_127.rules ++ i_128.rules ++ i_129.rules
     parts.contains ["代表名额","和","代表产生办法"] && parts.contains ["由法律","规定"]
 #guard editions59.all fun e => (composition.modelAt e).any fun model =>
   let (body,units,act,_) := model.expected
-  body == .organization npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩
+  body == .object npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩
 #guard editions59.all fun e => editions59.all fun supplied =>
   ((composition.retainedSyntax supplied).join).any fun t =>
     (composition.retainedSource.evaluate e t).isSome == (added59 e == added59 supplied)
@@ -261,12 +261,12 @@ private def sample59 : QuantitySample :=
 #guard [FactStatus.established,.negated,.undetermined].all fun status =>
   minoritySeats.assessment "group-a" sample59 (some ⟨sample59,status⟩) == status
 #guard presiding.model.expected.procedure ==
-  (.organization npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,.organization npcOrgId,composition.deputy,
+  (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,.object npcOrgId,composition.deputy,
     ⟨"cn.constitution.art59.election"⟩)
 #guard [npcOrgId,npcscOrgId,stateCouncilOrgId].all fun actor =>
   let result := presiding.chairedAt event59 fun ev who act body role target =>
-    if ev == event59 && who == .organization actor && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-      body == .organization npcOrgId && role == composition.deputy && target == presiding.election
+    if ev == event59 && who == .object actor && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
+      body == .object npcOrgId && role == composition.deputy && target == presiding.election
     then .established else .undetermined
   result == (if actor == npcscOrgId then .established else .undetermined)
 -- 两场选举仅事件标识不同，证据独立取值。
@@ -274,8 +274,8 @@ private def sample59 : QuantitySample :=
   [FactStatus.established, .negated, .undetermined].all fun second =>
     let another : ObjectId := ⟨"another-election"⟩
     let query (key : ObjectId) := presiding.chairedAt key fun supplied who act body role target =>
-      if who == .organization npcscOrgId && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-          body == .organization npcOrgId && role == composition.deputy &&
+      if who == .object npcscOrgId && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
+          body == .object npcOrgId && role == composition.deputy &&
           target == presiding.election then
         if supplied == event59 then first
         else if supplied == another then second else .undetermined
@@ -289,7 +289,7 @@ private def matter59 : Congress.ReservedElectionMatter → ObjectId
 #guard reservation.matters == Congress.reservedElectionMatters.expected.map matter59
 #guard reservation.matters.all fun item =>
   reservation.regulatedBy event59 (fun ref body law act matter =>
-    if ref == event59 && body == .organization npcOrgId &&
+    if ref == event59 && body == .object npcOrgId &&
       law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
       act == ⟨"cn.constitution.art59.prescribe"⟩ && item == matter then .established else .undetermined) ==
     (Congress.reservedElectionMatters.expected.map matter59).map fun x =>

@@ -129,7 +129,7 @@ formalized_article article2
                 (.category ⟨"cn.classification.state-organ"⟩ powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
-            model npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>
+            model npc : CnLaw.Objects.ObjectRef := (.object powerOrgans.npcInstitution.id) =>
             model root_field exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
               ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
                 [powerOrgans.npc, powerOrgans.localCongress]⟩ =>
@@ -529,7 +529,7 @@ private def declaredTerms := publicManagement.termEntries.filter (·.declaresTer
 open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in
 #guard powerOrgans.identificationOf ==
   (.definition, stateNature.subject.id, powerOrgans.statePower,
-    [.organization npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])
+    [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])
 #guard publicManagement.manageEconomy == publicManagement.model.expected.action
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
 
@@ -626,9 +626,9 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !(prohibitUndermine.applicableSystemReading ⟨"unrelated-object-kind"⟩ none).isSome
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard powerOrgans.npcInstitution.id.key == "cn-npc" &&
-  powerOrgans.organs.contains (.organization CnLaw.Semantics.OrganizationAuthority.npcOrgId)
+  powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard !powerOrgans.organs.contains (.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
+#guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard publicManagement.managementContext
     (fun law rule => if law == publicManagement.statute && rule == publicManagement.legalBasis
@@ -697,7 +697,7 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   guard (Tree.tokens stop == ["。"])
   let m := organs.expected
   guard (m.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
-    powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .organization npcOrgId &&
+    powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .object npcOrgId &&
     powerOrgans.localCongress == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && powerOrgans.levelQuantifier == .universal &&
     powerOrgans.identificationOf == (kind, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
   let [_, link, _] := object.children | none
@@ -794,14 +794,14 @@ example (ref : CnLaw.Objects.ObjectRef) :
 #guard powerOrgansHistory.supported.all fun edition =>
   (powerOrgansHistory.ruleAt? edition).any fun model =>
     let route := model.expected.exercise
-    let channels : List CnLaw.Objects.ObjectRef := [.organization npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
+    let channels : List CnLaw.Objects.ObjectRef := [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
     route.channels == channels &&
     channels.all (fun ref => route.includes ref && (route.via? ref).any fun link =>
       link.participants true == principle.expected.holder &&
       link.participants false == ⟨"cn.constitution.statePower"⟩ &&
       link.property == ⟨"cn.constitution.art2.exerciseStatePower"⟩) &&
-    !route.includes (.organization stateCouncilOrgId) &&
-    (route.via? (.organization stateCouncilOrgId)).isNone && (route.via? .unidentified).isNone
+    !route.includes (.object stateCouncilOrgId) &&
+    (route.via? (.object stateCouncilOrgId)).isNone && (route.via? .unidentified).isNone
 
 #guard (powerOrgansHistory.ruleAt? .amended1980).isNone
 
@@ -843,7 +843,7 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
   let m := organs.expected
   let route := m.exercise
   [{ route with actor := ⟨"case.individual"⟩ },
-   { route with channels := [powerOrgans.npc, .organization stateCouncilOrgId] },
+   { route with channels := [powerOrgans.npc, .object stateCouncilOrgId] },
    { route with channels := [powerOrgans.npc] }].all fun wrong =>
     let invalid := { organs with expected := { m with exercise := wrong } }
     (CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organs.select invalid.expected).isEmpty &&
@@ -863,15 +863,15 @@ example {Event Model Channel : Type} [DecidableEq Channel]
 private def allegedVote (ref : CnLaw.Objects.ObjectRef) :=
   MediatedAction.occurrence organs (·.exercise) "vote-1" ref
 
-#guard match allegedVote (.organization npcOrgId) with
-  | .requires request => request.event == "vote-1" && request.channel == .organization npcOrgId &&
+#guard match allegedVote (.object npcOrgId) with
+  | .requires request => request.event == "vote-1" && request.channel == .object npcOrgId &&
       request.reading.source == organs.reading.source &&
       request.relation.participants true == principle.expected.holder
   | _ => false
-#guard match allegedVote (.organization stateCouncilOrgId) with
+#guard match allegedVote (.object stateCouncilOrgId) with
   | .excluded => true
   | _ => false
-example : ¬ (allegedVote (.organization npcOrgId)).afterEvidence (fun _ => False) :=
+example : ¬ (allegedVote (.object npcOrgId)).afterEvidence (fun _ => False) :=
   fun h => h
 
 private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
@@ -885,7 +885,7 @@ private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
   !powerOrgans.exerciseThrough individual powerOrgans.action powerOrgans.statePower powerOrgans.npc &&
   !powerOrgans.exerciseThrough m.actor management.expected.action powerOrgans.statePower powerOrgans.npc &&
   !powerOrgans.exerciseThrough m.actor powerOrgans.action principle.expected.power powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor powerOrgans.action powerOrgans.statePower (.organization stateCouncilOrgId)
+  !powerOrgans.exerciseThrough m.actor powerOrgans.action powerOrgans.statePower (.object stateCouncilOrgId)
 
 -- The third record includes the means in what, not as an independent cond entry.
 private def sharedManagementFields (r : Norm) : Bool := Id.run do

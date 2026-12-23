@@ -292,25 +292,25 @@ formalized_article article67
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院、中央军事委员会、最高人民法院和最高人民检察院的
                 | NOUN  -- AI 层级原文：名词短语｜国务院、中央军事委员会、最高人民法院和最高人民检察院
                   | PROPN "国务院" =>
-                      model premierInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                      model premierInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。" }
                   | PUNCT "、"
                   | PROPN "中央军事委员会" =>
-                      model militaryChairInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
+                      model militaryChairInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                         { explanation := "此处明指中央军事委员会这一机关。" }
                   | PUNCT "、"
                   | NOUN retained_from .amended2018  -- AI 层级原文：名词短语｜国家监察委员会、
                     | PROPN "国家监察委员会" =>
-                        model directorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
+                        model directorInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。" }
                     | PUNCT "、"
                   | PROPN "最高人民法院" =>
-                      model courtInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
+                      model courtInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                         { explanation := "此处明指最高人民法院这一机关。" }
                   | CCONJ "和"
                     , { explanation := "继续列举职务监督所涉及的机关。" }
                   | PROPN "最高人民检察院" .conj =>
-                      model procuratorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
+                      model procuratorInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                         { explanation := "此处明指最高人民检察院这一机关。" }
                 | PART "的"
                   , { explanation := "所列机关共同限定工作。" }
@@ -329,7 +329,7 @@ formalized_article article67
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院制定的
                 | VERB  -- AI 层级原文：动词短语｜国务院制定
                   | PROPN "国务院" =>
-                      model premierInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                      model premierInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。" }
                   | VERB "制定" =>
                       model enactingBody3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
@@ -457,7 +457,7 @@ formalized_article article67
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院总理的
                   | NOUN  -- AI 层级原文：名词短语｜国务院总理
                     | PROPN "国务院" =>
-                        model premierInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                        model premierInstitution3 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                           { explanation := "此处明指国务院这一机关。" }
                     | NOUN "总理" =>
                         model premierOffice : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
@@ -518,7 +518,7 @@ formalized_article article67
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央军事委员会主席的
                   | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席
                     | PROPN "中央军事委员会" =>
-                        model militaryChairInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
+                        model militaryChairInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                           { explanation := "此处明指中央军事委员会这一机关。" }
                     | NOUN "主席" =>
                         model militaryChairOffice : (ClauseKey `office) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
@@ -535,7 +535,7 @@ formalized_article article67
             | NOUN  -- AI 层级原文：名词短语｜中央军事委员会其他组成人员的人选
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央军事委员会其他组成人员的
                 | PROPN "中央军事委员会" =>
-                    model militaryChairInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
+                    model militaryChairInstitution3 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                       { explanation := "此处明指中央军事委员会这一机关。" }
                 | DET "其他" =>
                     model otherMilitaryMembersBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.otherMilitaryMembers"⟩⟩ =>
@@ -561,7 +561,7 @@ formalized_article article67
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家监察委员会主任的
                   | NOUN  -- AI 层级原文：名词短语｜国家监察委员会主任
                     | PROPN "国家监察委员会" =>
-                        model directorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
+                        model directorInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。" }
                     | NOUN "主任" =>
                         model supervisionSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.supervisionDirector"⟩⟩ =>
@@ -578,7 +578,7 @@ formalized_article article67
             | NOUN  -- AI 层级原文：名词短语｜国家监察委员会副主任、委员
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家监察委员会
                 | PROPN "国家监察委员会" =>
-                    model directorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
+                    model directorInstitution3 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                       { explanation := "此处明指国家监察委员会这一机关。" }
               | NOUN  -- AI 层级原文：名词短语｜副主任、委员
                 | NOUN "副主任" =>
@@ -603,7 +603,7 @@ formalized_article article67
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜最高人民法院院长的
                   | NOUN  -- AI 层级原文：名词短语｜最高人民法院院长
                     | PROPN "最高人民法院" =>
-                        model courtInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
+                        model courtInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                           { explanation := "此处明指最高人民法院这一机关。" }
                     | NOUN "院长" =>
                         model courtSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.courtPresident"⟩⟩ =>
@@ -620,7 +620,7 @@ formalized_article article67
             | NOUN  -- AI 层级原文：名词短语｜最高人民法院副院长、审判员、审判委员会委员和军事法院院长
               | NOUN  -- AI 层级原文：名词短语｜最高人民法院副院长
                 | PROPN "最高人民法院" =>
-                    model courtInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
+                    model courtInstitution3 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                       { explanation := "此处明指最高人民法院这一机关。" }
                 | NOUN "副院长" =>
                     model supremeCourtDeputyPresidentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtDeputyPresident"⟩⟩ =>
@@ -661,7 +661,7 @@ formalized_article article67
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜最高人民检察院检察长的
                   | NOUN  -- AI 层级原文：名词短语｜最高人民检察院检察长
                     | PROPN "最高人民检察院" =>
-                        model procuratorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
+                        model procuratorInstitution2 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                           { explanation := "此处明指最高人民检察院这一机关。" }
                     | NOUN "检察长" =>
                         model procuratorSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.procuratorGeneral"⟩⟩ =>
@@ -678,7 +678,7 @@ formalized_article article67
             | NOUN  -- AI 层级原文：名词短语｜最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
               | NOUN  -- AI 层级原文：名词短语｜最高人民检察院副检察长
                 | PROPN "最高人民检察院" =>
-                    model procuratorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
+                    model procuratorInstitution3 : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                       { explanation := "此处明指最高人民检察院这一机关。" }
                 | NOUN "副检察长" =>
                     model procuratorDeputy : ObjectId := ⟨"cn.constitution.art67.procuratorDeputy"⟩ =>
@@ -1151,7 +1151,7 @@ private def institutions (tree : RoseTree (SelectedNode StandingCommitteeDetails
     List ObjectId :=
   tree.values.filterMap fun node =>
     node.binding.bind fun
-      | .inr (.inl (.organization value)) => some value
+      | .inr (.inl (.object value)) => some value
       | _ => none
 
 private def officeHolders (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
@@ -1165,7 +1165,7 @@ private def jurisdictionAgrees (e : Edition) (model : Authority) : Bool :=
   let latest := e == .amended2018
   let expected := if latest then currentActions else currentActions.take 10 ++ currentActions.drop 11
   match standing.committee, model.items.getLast? with
-  | .organization actor, some (_, .openClause basis context) =>
+  | .object actor, some (_, .openClause basis context) =>
     basis == ⟨⟨"cn.delegation.grantedByCongress"⟩⟩ &&
     model.actor == actor && model.mode == .power &&
       model.items.map (fun group => actions group.2) == expected &&

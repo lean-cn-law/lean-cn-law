@@ -525,7 +525,7 @@ private def firstRows := rows.filter (·.source.quotation == firstQuotation)
 #guard representativeOrigin.model.expected.quantifier == .universal
 #guard representativeOrigin.representativeOrgans == powerOrgans.organs
 #guard representativeOrigin.representativeOrgans ==
-  [.organization npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
+  [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
 #guard representativeOrigin.model.expected.people == popularSovereignty.holder
 #guard representativeOrigin.model.expected.election ==
   (⟨"cn.constitution.art3.democraticElection"⟩ : CnLaw.Objects.ObjectId)

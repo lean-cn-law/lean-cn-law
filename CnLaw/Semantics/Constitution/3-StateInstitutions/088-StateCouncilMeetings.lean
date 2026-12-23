@@ -174,7 +174,7 @@ private def npcSecretaryAssistance :=
 #guard npcSecretaryAssistance.2.2.1.contains
   CnLaw.Semantics.Constitution.StandingCommitteeComposition.offices.secretary
 #guard match standing.committee with
-  | .organization employer => !standingMeeting.memberOf employer ⟨⟨"cn.office.secretaryGeneral"⟩⟩
+  | .object employer => !standingMeeting.memberOf employer ⟨⟨"cn.office.secretaryGeneral"⟩⟩
   | _ => false
 #guard ([proceedings.convene, proceedings.chair].all fun act =>
   [proceedings.standing, proceedings.plenary].all fun meeting =>
