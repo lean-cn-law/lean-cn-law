@@ -5372,6 +5372,13 @@ private partial def operandResult? (operators : NameSet) (words phrases : Array 
       t.isOfKind ``Lean.Parser.Term.app && t[0].isIdent && t[0].getId == op.bound.getId).isSome)
   return seen.insert phrase.name.getId
 
+/-- A phrase operation can supply a named input to a result. Logical
+groups and collections retain their own independent projections. -/
+private def operationInput? (spec : TSyntax `articlePhraseExport) : Option Name := do
+  let `(articlePhraseExport| model $id:ident := $op:term) := spec | none
+  guard (op.raw.isIdent && (namedOperation? spec).isNone)
+  return id.getId
+
 /-- A generated collection already belongs to the sentence. A single
 phrase may also combine it with independent inputs. Require the same complete
 dependency proof as for an ordinary phrase, and keep the original field order. -/
@@ -5383,16 +5390,20 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   -- A nominal collection may inline a nested group's members. Keep this
   -- information for dependency coverage only, never synthesize a second value.
   let mut inlined : Array (Name × Name) := #[]
+  let mut operations : NameSet := {}
   let mut nested := false
   for word in words do
     if word.role.isNone then continue
-    let matchesCollection := fun (stx : Syntax) =>
+    let matchesOutput := fun (stx : Syntax) =>
       match (⟨stx⟩ : TSyntax `articlePhraseExport) with
       | `(articlePhraseExport| collect $id:ident) => id.getId == word.name.getId
-      | _ => false
+      | spec => (operationInput? spec) == some word.name.getId
+    if children.any (fun c => (c.raw.find? fun part =>
+        operationInput? ⟨part⟩ == some word.name.getId).isSome) then
+      operations := operations.insert word.name.getId
     if children.any (fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-        c.raw[4].getArgs.any matchesCollection) then continue
-    unless children.any (fun c => (c.raw.find? matchesCollection).isSome) do return none
+        c.raw[4].getArgs.any matchesOutput) then continue
+    unless children.any (fun c => (c.raw.find? matchesOutput).isSome) do return none
     nested := true
     let members := words.filter fun w => readsSentenceNode w word.value.raw
     if members.isEmpty then continue
@@ -5403,7 +5414,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
         unless stx.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false
         for spec in stx[4].getArgs do
           if let `(articlePhraseExport| collect $n:ident) := (⟨spec⟩ : TSyntax `articlePhraseExport) then
-            if n.getId == parent.name.getId then return (stx.find? matchesCollection).isSome
+            if n.getId == parent.name.getId then return (stx.find? matchesOutput).isSome
         return false
       if children.any (fun c => (c.raw.find? encloses).isSome) then
         inlined := inlined.push (parent.name.getId, word.name.getId)
@@ -5470,12 +5481,21 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   -- A single data model shared by the local evaluators is the
   -- sentence's data result. Check the actual constants after elaboration:
   -- a shadowed binder or a value-equal copy cannot establish this edge.
+  let verifyReads := fun (source : Ident) (queries : Array NamedModelWord) =>
+    queries.mapM fun query => do
+      let target := query.bound
+      `(run_cmd do
+        let info ← Lean.getConstInfo ``$target
+        unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
+          throwError "inferred sentence result is not read by its query")
   let mut checks := #[]
   let soleEvaluator := match results with
     | #[(name, _)] => phrases.any (fun p => p.name.getId == name && isQuery p)
     | _ => false
   if results.isEmpty || soleEvaluator then
-    if let #[chain] := chains then
+    let evaluated := chains.filter fun chain =>
+      phrases.any fun p => chain.contains p.name.getId && isQuery p
+    if let #[chain] := (if operations.isEmpty then chains else evaluated) then
       let direct := phrases.filter fun p => chain.contains p.name.getId
       let referenced := direct.filter fun p => direct.any fun q =>
         isQuery q && readsSentenceNode p q.value.raw
@@ -5508,12 +5528,19 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
               let ty ← Lean.Elab.Command.liftTermElabM do Lean.Meta.whnf sourceInfo.type
               if ty.isForall != $(quote (isQuery data)) then
                 throwError "the selected node has an incompatible query type"))
-            for query in queries do
-              let target := query.bound
-              checks := checks.push (← `(run_cmd do
-                let info ← Lean.getConstInfo ``$target
-                unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
-                  throwError "inferred sentence result is not read by its query"))
+            checks := checks ++ (← verifyReads source queries)
+  -- Multiple evaluators projecting the same named value can share its
+  -- single field. Only accept an actual dependency of every compiled body.
+  if results.isEmpty && words.all (·.role.isNone) && phrases.size > 1 &&
+      phrases.all (fun p => directResults.contains p.name.getId && isQuery p) then
+    let common := words.filter fun w => phrases.all fun p =>
+      let localWord := { w with bound := w.name }
+      readsSentenceNode localWord p.value.raw &&
+        (p.value.raw.find? fun stx => stx.isIdent && stx.getId.getPrefix == w.name.getId).isSome
+    if let #[data] := common then
+      unless data.value.raw.isIdent do return none
+      results := #[(data.name.getId, ({} : NameSet).insert data.name.getId)]
+      checks := checks ++ (← verifyReads data.bound phrases)
   -- A data summary must cover every input. A query on collections can
   -- leave lexical detail on the tree: each direct predicate must own a
   -- unique function, read its own inputs and consume its local collections.
@@ -5577,6 +5604,11 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
           return none
     unless summary || querySet do return none
   let mut inputs : NameSet := {}
+  -- Reuse the same input classification as explicit phrase dependencies.
+  -- A computed threshold remains queryable on its node. Only its enclosing
+  -- rule belongs to the sentence result when the rule consumes it.
+  for key in operations.toList do
+    if seen.contains key && !selected.contains key then inputs := inputs.insert key
   for phrase in phrases do
     let key := phrase.name.getId
     if !selected.contains key && seen.contains key then inputs := inputs.insert key
@@ -5728,9 +5760,9 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
     StateT NameSet MacroM Syntax := do
   if let `(articlePhraseExport| model $id:ident) := (⟨stx⟩ : TSyntax `articlePhraseExport) then
     return (← `(articlePhraseExport| model $id:ident := PhraseComposition.apply)).raw
-  if let `(articlePhraseExport| model $id:ident := $op:term) :=
+  if let `(articlePhraseExport| model $id:ident := $_:term) :=
       (⟨stx⟩ : TSyntax `articlePhraseExport) then
-    if op.raw.isIdent && (namedOperation? ⟨stx⟩).isNone && reads.contains (mapping ++ id.getId) &&
+    if (operationInput? ⟨stx⟩).isSome && reads.contains (mapping ++ id.getId) &&
         !reads.contains ((mapping.str "model").str "expected" ++ id.getId) then
       modify fun names => names.insert id.getId
     return stx

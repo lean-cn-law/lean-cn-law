@@ -149,7 +149,7 @@ formalized_article article64
                 use_term composition.deputyTerm as voteDeputy =>
                   { explanation := "全国人大代表；人数由同案证据核定。" }
             | PART "的", { explanation := "明确表决门槛的分母。", value := .term ordinaryMotion.allDeputies }
-          | NUM "过半数" => model root_field threshold := strictHalf => { explanation := "严格超过全体代表的一半。" }
+          | NUM "过半数" => model threshold := strictHalf => { explanation := "严格超过全体代表的一半。" }
       | VERB "通过" =>
         model adopt := amendment.adopt =>
           { explanation := "复用第一款的通过行为；本款适用不同事项与门槛。" }

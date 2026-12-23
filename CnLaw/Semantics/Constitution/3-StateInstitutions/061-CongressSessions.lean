@@ -98,7 +98,7 @@ formalized_article article61
             use_term annual.meetingTerm as meeting =>
               { explanation := "全国人大会议，个案按会议标识查证。" }
       , { formalization := fun node =>
-          model root_field authority :
+          model authority :
             (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × RatioThreshold) :=
             (extraordinary.permissionMode, extraordinary.committee, extraordinary.necessity,
               extraordinary.convene, extraordinary.special, extraordinary.body, extraordinary.meeting,

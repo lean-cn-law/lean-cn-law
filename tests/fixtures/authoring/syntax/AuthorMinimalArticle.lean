@@ -658,6 +658,57 @@ example : functionalRule.model.Shape := ⟨functionalRule.members, functionalRul
 #guard functionalRule.establishedAt (some true) ⟨"a"⟩ ⟨"x"⟩ == some true
 #guard functionalRule.establishedAt (some true) ⟨"z"⟩ ⟨"x"⟩ == some false
 
+-- Reusing a computed bound in an authority keeps it addressable without
+-- adding a second, independently replaceable field to the sentence.
+open CnLaw.VotingThreshold in
+formalized_article boundedRuleExample retained_from .enacted2020 where
+  | S boundedRule source 135 "1"
+    | NOUN "A" => model actor : ObjectId := ⟨"a"⟩ => { explanation := "Actor." }
+    | CCONJ "&"
+    | VERB
+      | NOUN model limit
+        | NUM "B" => model ratio : (Nat × Nat) := (1, 5) => { explanation := "Fraction." }
+        | ADV "Z" => model boundary : ThresholdKind := .ge => { explanation := "Inclusive." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Action." }
+      , { formalization := fun node =>
+          model authority := (boundedRule.actor, boundedRule.act, boundedRule.limit) =>
+          model applies := (fun (who what : ObjectId) (votes total : Nat) =>
+            let (owner, action, bound) := authority
+            who == owner && what == action && bound.meets votes total) => node }
+
+example : boundedRule.model.Shape := ⟨boundedRule.authority⟩
+example : boundedRule.model.expected.authority.2.2 = boundedRule.limit := rfl
+#guard boundedRule.applies ⟨"a"⟩ ⟨"x"⟩ 1 5
+#guard !boundedRule.applies ⟨"x"⟩ ⟨"a"⟩ 1 5 && !boundedRule.applies ⟨"a"⟩ ⟨"x"⟩ 1 6
+
+-- The same bound can instead be the direct subject of two queries.
+open CnLaw.VotingThreshold in
+formalized_article boundQueriesExample retained_from .enacted2020 where
+  | S boundQueries source 58 "1"
+    | VERB
+      | NUM "X" => model limit := strictHalf => { explanation := "Strict majority." }
+      | VERB "Y" => model act : ObjectId := ⟨"vote"⟩ => { explanation := "Action." }
+      , { formalization := fun node =>
+          model meets := (fun yes total => limit.meets yes total) =>
+          model forAction := (fun (action : ObjectId) yes total =>
+            action == boundQueries.act && limit.meets yes total) => node }
+
+example : boundQueries.model.Shape := ⟨boundQueries.limit⟩
+#guard !boundQueries.meets 2 4 && boundQueries.forAction ⟨"vote"⟩ 3 4
+#guard !boundQueries.forAction ⟨"other"⟩ 3 4
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+open CnLaw.VotingThreshold in
+formalized_article ambiguousBoundExample retained_from .enacted2020 where
+  | S ambiguousBound source 58 "1"
+    | VERB
+      | NUM "X" => model first := strictHalf => { explanation := "First." }
+      | NUM "Y" => model second := strictHalf => { explanation := "Second." }
+      , { formalization := fun node =>
+          model either := (fun yes total => first.meets yes total || second.meets yes total) =>
+          model both := (fun yes total => first.meets yes total && second.meets yes total) => node }
+
 formalized_article copiedDataExample retained_from .enacted2020 where
   | S copiedData source 135 "1"
     | NOUN collect members

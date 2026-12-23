@@ -183,7 +183,7 @@ formalized_article article60
                 use_term termLength.tenureTerm as tenure =>
                   { explanation := "本届任期，不推断延长的具体长度。" }
       , { formalization := fun node =>
-          model root_field authorization :
+          model authorization :
             (NKind × CnLaw.Objects.ObjectRef × VoteRule × (ObjectId × ObjectId) ×
               (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
             (exceptional.allowance, exceptional.committee, exceptional.threshold,
