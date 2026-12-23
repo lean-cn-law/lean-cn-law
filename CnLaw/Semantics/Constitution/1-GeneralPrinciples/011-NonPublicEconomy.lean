@@ -61,7 +61,7 @@ formalized_article article11
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
                 { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。" }
           , { formalization := fun node =>
-                model root_field individualEconomy := individualSupplement.individualHead =>
+                model individualEconomy := individualSupplement.individualHead =>
                 model individualCharacterization :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                   ⟨individualEconomy, (individualSupplement.individualCharacter,
@@ -129,7 +129,7 @@ formalized_article article11
               model privateHead : ObjectId := ⟨"cn.constitution.art11.privateEconomy"⟩ =>
                 { explanation := "句中主体的经济类别，与其存在和发展分别核证。" }
           , { formalization := fun node =>
-                model root_field privateEconomy := permitPrivateEconomy.privateHead =>
+                model privateEconomy := permitPrivateEconomy.privateHead =>
                 model privateCharacterization : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨privateEconomy, permitPrivateEconomy.privateCharacter⟩ => node }
         | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内存在和发展

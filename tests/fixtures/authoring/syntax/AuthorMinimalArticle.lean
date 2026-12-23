@@ -1015,6 +1015,41 @@ formalized_article internalCycle retained_from .enacted2020 where
     | VERB "acts" =>
         model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
 
+-- Only the local identity described by the attribution is eligible. Equal
+-- identifiers do not make a second node interchangeable with that identity.
+formalized_article ownedAttribute retained_from .enacted2020 where
+  | S attributeExample source 130 "5"
+    | NOUN export_term groupTerm
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      | NOUN "other" =>
+          model other : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Same value." }
+      , { formalization := fun node =>
+          model owner := attributeExample.head =>
+          model description : (PropertyAttribution ObjectId ObjectId) :=
+            ⟨owner, attributeExample.other⟩ => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+example : attributeExample.groupTerm.exportedModel.value = attributeExample.description := rfl
+example : attributeExample.model.Shape := ⟨attributeExample.action⟩
+
+/-- error: the attribution must describe the identity of its own phrase -/
+#guard_msgs in
+formalized_article wrongAttribute retained_from .enacted2020 where
+  | S switchedSubject source 130 "6"
+    | NOUN export_term groupTerm
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      | NOUN "other" =>
+          model other : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Same value." }
+      , { formalization := fun node =>
+          model owner := switchedSubject.head =>
+          model description : (PropertyAttribution ObjectId ObjectId) :=
+            ⟨switchedSubject.other, owner⟩ => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
 -- The modifier reads a phrase, the phrase reads its own child. Neither is
 -- a public result. The ordered output still reflects the original leaves.
 formalized_article privatePhraseOrder retained_from .enacted2020 where

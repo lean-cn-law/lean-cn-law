@@ -76,7 +76,7 @@ formalized_article article10
                     { explanation := "中心词与农村并列，仍须另外证实具体区位。" }
               , { description := "城市郊区是与农村并列的地域类别，不等同于城市全部土地。"
                   formalization := fun node =>
-                    model root_field suburbanArea := collectiveLand.suburbHead =>
+                    model suburbanArea := collectiveLand.suburbHead =>
                     model suburbIdentity :
                       (PropertyAttribution ObjectId ObjectId) :=
                       ⟨suburbanArea, collectiveLand.cityForSuburb⟩ => node }
@@ -441,7 +441,7 @@ formalized_article article10
               { explanation := "权利客体是使用权本身，不能替换成土地。" }
       , { description := "依法可转让的是土地使用权，不是土地本体或所有权。"
           formalization := fun node =>
-            model root_field landUse := transferLandUse.landUseHead =>
+            model landUse := transferLandUse.landUseHead =>
             model landUseCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               (transferLandUse.useOf transferLandUse.landObject transferLandUse.landUseAction landUse) => node }
     | VERB  -- AI 层级原文：动词短语｜可以依照法律的规定转让

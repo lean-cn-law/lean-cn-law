@@ -66,7 +66,7 @@ formalized_article article5
                   { explanation := "国家形态是建设目标，不是现成登记的另一国家。" }
           , { description := "整个短语是建设目标，不是另登记一个现实国家。"
               formalization := fun node =>
-                model root_field target := ruleOfLawState.stateAim =>
+                model target := ruleOfLawState.stateAim =>
                 model goalCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨target, (ruleOfLawState.socialist, ruleOfLawState.aimKind)⟩ => node }
       , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。"

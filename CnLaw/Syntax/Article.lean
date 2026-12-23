@@ -3261,6 +3261,18 @@ private def alternativesAtExport (body : TSyntax `term) : List (TSyntax `ident) 
         return inheritedAlternatives source.getId node.raw
   return exportedAlternatives body
 
+/-- A description can own an identity and its attribution at the same
+    phrase. This is only a candidate: check the elaborated subject below. -/
+private def attributedPhrase? (body : TSyntax `term) :
+    Option (TSyntax `ident × TSyntax `ident) := do
+  let `(($formalize:term) $_:term) := body | none
+  let `(fun $node:ident => $localBody:term) := formalize | none
+  let `(model $subject:ident $[: $_:term]? := $_:term => $inner:term) := localBody | none
+  let `(model $attr:ident : $ty:term := $value:term => $last:term) := inner | none
+  guard (last.raw.isIdent && node.getId == last.raw.getId)
+  guard (mentionsBinding `PropertyAttribution ty.raw && mentionsBinding subject.getId value.raw)
+  return (subject, attr)
+
 private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModelWord) (tree : Syntax)
     (scope : Option (TSyntax `term) := none) :
     MacroM (Syntax × Array (TSyntax `command)) := do
@@ -3309,10 +3321,24 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
     let result ← `(export_term $name models $catalogue => $body)
     let declarations := declarations ++ nested
     let single := if written.isNone && offers.isEmpty then directPhraseExport? originalBody else none
-    let declarations ← match roster <|> single, scope with
+    let attribution := if written.isNone && offers.isEmpty && roster.isNone then
+      attributedPhrase? originalBody else none
+    let declarations ← match roster <|> single <|> attribution.map Prod.snd, scope with
       | some selected, some editions =>
         let exportedModel := modelExportName (mkIdentFrom name (termExportName mapping name.getId))
         let bound := mkIdentFrom selected (mapping ++ selected.getId)
+        let declarations ← match attribution with
+          | none => pure declarations
+          | some (subject, _) => do
+            let identity := mkIdentFrom subject (mapping ++ subject.getId)
+            let check ← `(run_cmd do
+              let attr ← Lean.getConstInfo ``$bound
+              let some value := attr.value? | throwError "missing phrase attribution"
+              let result ← Lean.Elab.Command.liftTermElabM do Lean.Meta.whnf value
+              unless result.isAppOfArity ``CnLaw.Objects.PropertyAttribution.mk 4 &&
+                  result.getAppArgs[2]!.isConstOf ``$identity do
+                throwError "the attribution must describe the identity of its own phrase")
+            pure (declarations.push check)
         let payload ← if roster.isSome then do
           let reading := mkIdentFrom name (mapping.str "reading")
           `(($bound, $reading))

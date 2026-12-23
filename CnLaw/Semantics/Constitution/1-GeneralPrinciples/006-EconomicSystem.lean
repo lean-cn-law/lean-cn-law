@@ -40,7 +40,7 @@ formalized_article article6
                 { explanation := "制度为整个经济制度，不是其基础中的一种所有制。" }
           , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。"
               formalization := fun node =>
-                model root_field economicSystem := publicOwnershipFoundation.economicSystemHead =>
+                model economicSystem := publicOwnershipFoundation.economicSystemHead =>
                 model economicSystemCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨economicSystem, (publicOwnershipFoundation.economicDomain,
                     publicOwnershipFoundation.systemDescription)⟩ => node }
@@ -64,7 +64,7 @@ formalized_article article6
                 { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
           , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。"
               formalization := fun node =>
-                model root_field productionMeans := publicOwnershipFoundation.meansHead =>
+                model productionMeans := publicOwnershipFoundation.meansHead =>
                 model productionPurpose : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨productionMeans, publicOwnershipFoundation.productiveUse⟩ => node }
         | PART "的" =>
@@ -249,7 +249,7 @@ formalized_article article6
                 { explanation := "两个「坚持」共享的阶段条件，是否处于阶段须另有证据。" }
           , { description := "限定两个「坚持」；修正生效日不等同于初级阶段起止日。"
               formalization := fun node =>
-                model root_field primaryStage := primaryStageSystems.stageHead =>
+                model primaryStage := primaryStageSystems.stageHead =>
                 model stageCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨primaryStage, (primaryStageSystems.stageQualifier, primaryStageSystems.primaryStageQualifier)⟩ =>
                   node }
