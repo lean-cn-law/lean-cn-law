@@ -54,10 +54,8 @@ formalized_article article46
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
             model educationRule :=
               ((CompiledCondition.fact.combine educationOfCitizens.qualifies
-                  (CompiledCondition.fact.atNode
-                    (PropertyAttribution.subject educationOfCitizens.receivingEducation))).toRule
-                (educationOfCitizens.modalities,
-                  PropertyAttribution.property educationOfCitizens.receivingEducation)) =>
+                  (CompiledCondition.fact.atNode educationOfCitizens.receivingEducation.subject)).toRule
+                (educationOfCitizens.modalities, educationOfCitizens.receivingEducation.property)) =>
             model educationReceivedBy :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person evidence =>

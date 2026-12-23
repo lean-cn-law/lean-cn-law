@@ -1118,6 +1118,35 @@ formalized_article unaryEvidenceExample retained_from .enacted2020 where
 example : unaryEvidence.model.expected.checkOne = unaryEvidence.checkOne := rfl
 #guard unaryEvidence.model.expected.checkOne (fun _ => .undetermined) == .undetermined
 
+-- Both inferred record projections and declared list projections must
+-- keep the same evidence query when written with local dot notation.
+open CnLaw.Organization in
+formalized_article projectedEvidenceExample retained_from .enacted2020 where
+  | S projectedEvidence source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model binding := (PropertyAttribution.mk projectedEvidence.act projectedEvidence.manner) =>
+          model pairs : List (ObjectId × ObjectId) := [(projectedEvidence.binding.subject, projectedEvidence.binding.property)] =>
+          model rule :=
+            (let effects := projectedEvidence.pairs.map Prod.fst
+             CompiledCondition.fact.toRule (projectedEvidence.binding.property, effects)) =>
+          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.manner)) =>
+          model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.act projectedEvidence.manner)) => node }
+
+example : projectedEvidence.model.expected.checkOne = projectedEvidence.checkOne := rfl
+#guard projectedEvidence.model.expected.checkOne (fun _ => .undetermined) == .undetermined
+
+example : projectedEvidence.rule.effect =
+    (projectedEvidence.manner, [projectedEvidence.act]) := rfl
+
 open CnLaw.Organization in
 formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
   | S ambiguousEvidence source 135 "1"

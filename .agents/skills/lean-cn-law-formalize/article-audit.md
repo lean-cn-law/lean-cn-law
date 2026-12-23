@@ -78,7 +78,7 @@
 
 当关系节点已经绑定两项证据的运算，用 `left.combine 关系节点 right` 保留两侧取证方式和来源。第 043 条直接读取「有」的关系及「劳动者」的指称，右侧按该指称取证。不要另写一次合取，也不能用词面推测运算。第 044 条的取证函数先接收退休人员，再接收退休行为，嵌套 `atNode` 时从内向外依次绑定行为、人员。适用范围与是否已享受待遇仍是不同的事实。
 
-省去规则类型后，必须核对原有整句字段与实际查询。若同句局部值尚未完成类型推断，优先用 Lean 的具名投影配合完整节点名，例如 `List.map Prod.fst politicalFreedoms.freedomsByActivity` 或 `PropertyAttribution.subject educationOfCitizens.receivingEducation`。第 035 条还要能读到整句的 `freedomFor`，第 046 条还要能读到 `educationRule`。仅证明节点值相等不能检出丢失的查询字段。
+省去规则类型后，必须核对原有整句字段与实际查询。内核在同句内复用已经确定的节点类型，支持直接写点号投影。同一模型链中已生成的值可用短名，如 `freedomsByActivity.map Prod.fst`。若依赖尚未生成的节点，用完整的句内节点名标明依赖，如 `educationOfCitizens.receivingEducation.subject`，由编译器安排先后。第 035 条还要能读到整句的 `freedomFor`，第 046 条还要能读到 `educationRule`。仅证明节点值相等不能检出丢失的查询字段。
 
 若外部查询按固定顺序提供多项三态证据，用 `ClauseTree.compileTuple` 声明各位置对应的具名节点。内核从同一棵当版树核对这些名字和顺序，生成取值函数并保留树上的组合、否定和作用范围。第 037 条的检察院决定和法院决定虽同名同类型，交换取证位置必须失败。证据位置由调用方接口约定，不能按遍历顺序猜。节点缺失应报告绑定错误，个案缺证则传入 `.undetermined`。按名提供证据时直接用 `conditionPlan`。
 

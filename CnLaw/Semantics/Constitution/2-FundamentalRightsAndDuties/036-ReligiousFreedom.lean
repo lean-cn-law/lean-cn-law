@@ -52,7 +52,6 @@ formalized_article article36
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
-            model entitlement := religiousFreedom.beliefRule =>
             model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun subject inScope evidence =>
@@ -493,12 +492,12 @@ private def paragraphQuotations :=
   ("4", "宗教团体和宗教事务不受外国势力的支配。")
 
 private def first := religiousFreedom.model.expected
-#guard religiousFreedom.entitlement.effect ==
+#guard religiousFreedom.beliefRule.effect ==
   [⟨"cn.constitution.art36.freedomToBelieve"⟩, ⟨"cn.constitution.art36.freedomNotToBelieve"⟩]
-#guard religiousFreedom.entitlement.activeStatus (.established, .established) == .established
-#guard religiousFreedom.entitlement.activeStatus (.negated, .established) == .negated
-#guard religiousFreedom.entitlement.activeStatus (.established, .negated) == .negated
-#guard religiousFreedom.entitlement.activeStatus (.established, .undetermined) == .undetermined
+#guard religiousFreedom.beliefRule.activeStatus (.established, .established) == .established
+#guard religiousFreedom.beliefRule.activeStatus (.negated, .established) == .negated
+#guard religiousFreedom.beliefRule.activeStatus (.established, .negated) == .negated
+#guard religiousFreedom.beliefRule.activeStatus (.established, .undetermined) == .undetermined
 
 private def second := coercionAndDiscrimination.model.expected
 #guard coercionAndDiscrimination.quantified == .universal

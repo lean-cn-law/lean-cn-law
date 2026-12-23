@@ -6118,31 +6118,42 @@ private def ruleBindings (item : Syntax) : TermElabM NameSet := do
         (⟨part⟩ : TSyntax `articlePhraseExport) then
       collections := collections.insert (mapping ++ id.getId)
   let mut rules : NameSet := {}
+  -- Only closed types can escape the provisional elaboration context.
+  -- The continuation bounds the unqualified name to its actual model chain.
+  let mut known : NameMap (Expr × Syntax) := {}
   for part in item.topDown do
     unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
-    let `(model $[$_:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $_:term) :=
+    let `(model $[$_:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | continue
     let key := mapping ++ name.getId
     -- Look only at the resulting type. Local declarations are scheduled
     -- later; a provisional argument must never decide the result head.
     let term := ty.getD value
-    -- All sentence-local references, including use_term aliases, have
-    -- the same namespace. Only collect fixes its outer type in advance.
-    let deps := (articleReads {} term.raw true).toList.filter (·.getPrefix == mapping)
-    let rec infer : List Name → TermElabM Bool
+    let reads := articleReads {} term.raw true {} false true
+    let mut deps := reads.toList.filter (·.getPrefix == mapping)
+    for short in (reads.toList.map Name.getRoot).eraseDups do
+      let some (_, body) := known.get? (mapping ++ short) | continue
+      if (body.find? (· == part)).isSome then deps := short :: deps
+    let types := known
+    let rec infer : List Name → TermElabM (Bool × Option Expr)
       | [] => do
         let t ← if ty.isSome then elabType term else inferType (← elabTerm term none)
-        let t ← withReducible (whnf (← instantiateMVars t))
-        return t.isAppOf `CnLaw.RulePair.Rule
+        let t ← instantiateMVars t
+        let head ← withReducible (whnf t)
+        return (head.isAppOf `CnLaw.RulePair.Rule,
+          if t.hasMVar || t.hasFVar || t.hasLooseBVars then none else some t)
       | n :: ns => do
-        let domain ← if collections.contains n then do
-          let u ← mkFreshLevelMVar
-          let element ← mkFreshExprMVar (mkSort (.succ u))
-          pure (mkApp (mkConst ``List [u]) element)
-        else mkFreshTypeMVar
+        let full := if n.isAtomic then mapping ++ n else n
+        let domain ← if let some (t, _) := types.get? full then pure t
+          else if collections.contains full then do
+            let u ← mkFreshLevelMVar
+            let element ← mkFreshExprMVar (mkSort (.succ u))
+            pure (mkApp (mkConst ``List [u]) element)
+          else mkFreshTypeMVar
         withLocalDeclD n domain fun _ => infer ns
-    let some true ← withoutModifyingState (observing? (withoutErrToSorry (infer deps))) | continue
-    rules := rules.insert key
+    let some (isRule, type?) ← withoutModifyingState (observing? (withoutErrToSorry (infer deps))) | continue
+    if let some t := type? then known := known.insert key (t, rest.raw)
+    if isRule then rules := rules.insert key
   return rules
 
 /-- Infer a rule's direct evidence query only when the typed consumer
