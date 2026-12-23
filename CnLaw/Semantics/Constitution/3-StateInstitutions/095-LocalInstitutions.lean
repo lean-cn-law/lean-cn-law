@@ -54,8 +54,7 @@ formalized_article article95
               { explanation := "本地的人大，不指全国人大。" }
         | CCONJ "和"
         | NOUN "人民政府" .conj export_term governmentTerm =>
-            model government : ObjectRef :=
-              (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString autonomousComposition.government.key)) =>
+            model government := autonomousComposition.government =>
               { explanation := "与人大并列的政府类别，不把自治地方的限定移入。" }
       , { formalization := fun node =>
           model root_field required :=
@@ -128,12 +127,11 @@ formalized_article article95
           use_term ordinaryLocal.establishLocalTerm as establish =>
             { explanation := "自治机关的设立，与一般地方机关的设立分开核对。" }
       | NOUN "自治机关" =>
-          use_term regionalAutonomy.autonomousOrganTerm =>
-            model organ := regionalAutonomy.organRole =>
+          use_term regionalAutonomy.autonomousOrganTerm as organ =>
               { explanation := "自治机关的具体组成另见第一百一十二条。" }
       , { formalization := fun node =>
           model root_field required :=
-            (fun (system area : ObjectId) (body : CnLaw.Organization.OrgType) =>
+            (fun (system area : ObjectId) (body : ObjectRef) =>
               system == divisionOutline.system && autonomousLocal.areas.contains area &&
                 body == autonomousLocal.organ) => node }
     | PUNCT "。"
@@ -143,8 +141,7 @@ formalized_article article95
     | NOUN  -- AI 层级原文：名词短语｜自治机关的组织和工作
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自治机关的
         | NOUN "自治机关" =>
-            use_term regionalAutonomy.autonomousOrganTerm =>
-              model organ := autonomousLocal.organ =>
+            use_term regionalAutonomy.autonomousOrganTerm as organ =>
                 { explanation := "承接本款前句的自治机关。" }
         | PART "的", { explanation := "同时限定组织与工作。", value := .term autonomyReservation.organ }
       | NOUN collect subjects  -- AI 层级原文：名词短语｜组织和工作
@@ -191,8 +188,8 @@ formalized_article article95
               (autonomyReservation.constitution, autonomyReservation.chapter, part,
                autonomyReservation.specify, autonomyReservation.basic, autonomyReservation.principles)) =>
           model conforms :=
-            (fun (body : CnLaw.Organization.OrgType) (subject form provision : ObjectId)
-                (check : ObjectId → ObjectId → CnLaw.Organization.OrgType → ObjectId →
+            (fun (body : ObjectRef) (subject form provision : ObjectId)
+                (check : ObjectId → ObjectId → ObjectRef → ObjectId →
                   (ObjectId × Nat × Nat × ObjectId × ObjectId × ObjectId) → FactStatus) =>
               if body == autonomyReservation.organ && autonomyReservation.subjects.contains subject &&
                   form == autonomyReservation.statute then
@@ -234,8 +231,9 @@ open CnLawNational.N.Constitution.S001
   !ordinaryLocal.required ⟨"other.system"⟩ ordinaryLocal.city ordinaryLocal.congress &&
   autonomousLocal.areas == [divisionOutline.kindAutonomousRegion,
     divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] &&
-  autonomousLocal.areas.all (fun area => other area ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩ &&
-    !other area powerOrgans.localCongressHead) && autonomousLocal.establish == ordinaryLocal.establish
+  autonomousLocal.areas.all (fun area => other area (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
+    !other area (.category system ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
+    !other area powerOrgans.localCongress) && autonomousLocal.establish == ordinaryLocal.establish
 #guard
   let place : ObjectId := ⟨"fixture.locality"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.place"⟩, place),

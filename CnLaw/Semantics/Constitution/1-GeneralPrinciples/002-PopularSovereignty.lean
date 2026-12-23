@@ -122,11 +122,11 @@ formalized_article article2
                 model localLevelAxes :=
                   (powerOrgans.localLevel, powerOrgans.level, powerOrgans.levelQuantifier) => node }
         | NOUN "人民代表大会" =>
-            model localCongressHead : OrgType := ⟨"prc.local_people_congress"⟩ =>
+            model localCongressHead : ObjectId := ⟨"prc.local_people_congress"⟩ =>
               { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。" }
         , { formalization := fun node =>
               model localCongress : CnLaw.Objects.ObjectRef :=
-                (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString powerOrgans.localCongressHead.key)) => node }
+                (.category ⟨"cn.classification.state-organ"⟩ powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
             model npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>

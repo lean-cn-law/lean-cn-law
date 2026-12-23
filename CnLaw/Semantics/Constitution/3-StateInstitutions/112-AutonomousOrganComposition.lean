@@ -20,7 +20,7 @@ formalized_article article112
         | PART "的", { explanation := "把民族自治地方限定在所属关系的一侧。", value := .term autonomousAreas.placeKind }
       | ADJ "自治", { explanation := "限定机关在该制度中的角色。", value := .term autonomousAreas.autonomy }
       | NOUN "机关" =>
-          model root_field autonomyOrganRole : OrgType := ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩ =>
+          model root_field autonomyOrganRole : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) =>
             { explanation := "本句定义这类角色的组成，不另设第三种机关。" }
     | VERB  -- AI 层级原文：动词短语｜是自治区、自治州、自治县的人民代表大会和人民政府
       | AUX "是" => model composition : NKind := .definition => { explanation := "后面的两类机关共同构成前述角色。" }
@@ -38,14 +38,14 @@ formalized_article article112
               { explanation := "三类属地共同限定后面并列的两类机关。", value := .term autonomousComposition.areas }
         | NOUN collect members  -- AI 层级原文：名词短语｜人民代表大会和人民政府
           | NOUN "人民代表大会" =>
-              model congress : OrgType := powerOrgans.localCongressHead =>
+              model congress := powerOrgans.localCongress =>
                 { explanation := "所列自治地方的人大。" }
           | CCONJ "和", { explanation := "两类机关共同组成自治机关。" }
           | NOUN "人民政府" .conj =>
-              model government : OrgType := ⟨"prc.local_people_government"⟩ =>
+              model government : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) =>
                 { explanation := "所列自治地方的人民政府。" }
         , { formalization := fun node =>
-              model root_field membersFor : (ObjectId → List OrgType) :=
+              model root_field membersFor : (ObjectId → List ObjectRef) :=
                 (fun area => if autonomousComposition.areas.contains area then autonomousComposition.members else []) => node }
     | PUNCT "。"
 
@@ -59,13 +59,15 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution
 
-private def expected : List OrgType :=
-  [⟨"prc.local_people_congress"⟩, ⟨"prc.local_people_government"⟩]
+private def expected : List ObjectRef :=
+  [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩), (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩)]
 
 #guard ([divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] : List ObjectId).all
   fun area => autonomousComposition.membersFor area == expected
 #guard autonomousComposition.membersFor divisionOutline.kindEthnicTownship == []
 #guard autonomousComposition.membersFor divisionOutline.kindCounty == []
-#guard autonomousComposition.membersFor divisionOutline.kindAutonomousCounty != [⟨"prc.local_people_congress"⟩]
-#guard !((autonomousComposition.membersFor divisionOutline.kindAutonomousCounty).contains ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩)
+#guard autonomousComposition.membersFor divisionOutline.kindAutonomousCounty != [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)]
+#guard !((autonomousComposition.membersFor divisionOutline.kindAutonomousCounty).contains (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩))
+#guard !(autonomousComposition.membersFor divisionOutline.kindAutonomousCounty).contains
+  (.category divisionOutline.system ⟨"prc.local_people_congress"⟩)
 CNLAW-END-TESTS -/

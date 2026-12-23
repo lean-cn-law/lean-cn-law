@@ -411,7 +411,7 @@ formalized_article article4
               model organPurpose := regionalAutonomy.autonomy =>
                 { explanation := "限定该类机关在区域自治中的性质，不等于授予全部自治权。" }
           | NOUN "机关" =>
-              model organClass : OrgType :=
+              model organClass :=
                 autonomousComposition.autonomyOrganRole =>
                 { explanation := "机关类别按第一百一十二条识别，不增设其他机关。" }
           , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。"
@@ -435,7 +435,7 @@ formalized_article article4
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。"
           formalization := fun node =>
             model root_field exerciseByRole :
-              (Option (ObjectRelation Bool (OrgType ⊕ ObjectId) ObjectId)) :=
+              (Option (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) :=
               (if regionalAutonomy.settlementScope == .universal &&
                   regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
                   regionalAutonomy.settlement.participants false == regionalAutonomy.autonomyTerritory &&
@@ -445,30 +445,30 @@ formalized_article article4
                       else .inr regionalAutonomy.autonomyPower, regionalAutonomy.exercise⟩
                else none) =>
             model autonomyAtPlace :
-              (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId ⊕ OrgType)) ObjectId)) :=
+              (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId ⊕ ObjectRef)) ObjectId)) :=
               (([(regionalAutonomy.implement, .inl regionalAutonomy.autonomy,
                     regionalAutonomy.autonomyTerritory == regionalAutonomy.place),
                  (regionalAutonomy.establish, .inr regionalAutonomy.organRole,
                     regionalAutonomy.organPurpose == regionalAutonomy.autonomy),
                  (regionalAutonomy.exercise, .inl regionalAutonomy.autonomyPower,
                     regionalAutonomy.competenceScope == regionalAutonomy.autonomy)] :
-                    List (ObjectId × (ObjectId ⊕ OrgType) × Bool)).filterMap
+                    List (ObjectId × (ObjectId ⊕ ObjectRef) × Bool)).filterMap
                 fun (action, object, withinScope) =>
                   if withinScope then some
                     ⟨fun isPlace => if isPlace then .inl regionalAutonomy.place else .inr object, action⟩
                   else none) =>
             model candidateTypes :
-              (Edition → ObjectId → Option (List OrgType)) :=
+              (Edition → ObjectId → Option (List ObjectRef)) :=
               (fun edition area => do
                 let role ← regionalAutonomy.exerciseByRole
                 guard (edition == .amended2018 &&
                   role.participants true == .inl autonomousComposition.autonomyOrganRole)
                 return autonomousComposition.membersFor area) =>
             model exerciseRequest :
-              (Edition → ObjectId → OrgType →
+              (Edition → ObjectId → ObjectRef →
                 TemporalOrganization → ObjectId → Option (CnLaw.LegalModel.ScopeCondition
                   (CnLaw.LegalModel.ConceptReading × ObjectId ×
-                    OrgType × ObjectId × ObjectRelation Bool (TemporalOrganization ⊕ ObjectId) ObjectId))) :=
+                    ObjectRef × ObjectId × ObjectRelation Bool (TemporalOrganization ⊕ ObjectId) ObjectId))) :=
               (fun edition area category institution event =>
                 match regionalAutonomy.candidateTypes edition area, regionalAutonomy.exerciseByRole,
                     autonomousComposition.retainedSource.readingAt edition with
@@ -981,7 +981,9 @@ private theorem equalStandingRequiresMembership
 #guard constituentState.classifiedAreas ==
   [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
 #guard !(constituentState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
-#guard regionalAutonomy.organRole == autonomousOrganRole.expected
+private def legacyClass4 (kind : OrgType) : ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨kind.key⟩
+#guard regionalAutonomy.organRole == legacyClass4 autonomousOrganRole.expected
 #guard autonomy.establish != regionalAutonomy.autonomyPower
 #guard retained.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>
@@ -991,7 +993,7 @@ private theorem equalStandingRequiresMembership
       regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
       regionalAutonomy.settlement.participants false == regionalAutonomy.place && regionalAutonomy.settlement.property == regionalAutonomy.concentration &&
       m.exerciseByRole.any fun role =>
-        role.participants true == .inl autonomousOrganRole.expected &&
+        role.participants true == .inl (legacyClass4 autonomousOrganRole.expected) &&
         role.participants false == .inr regionalAutonomy.autonomyPower && role.property == regionalAutonomy.exercise &&
         regionalAutonomy.exercise != m.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
 
@@ -1000,7 +1002,7 @@ private theorem equalStandingRequiresMembership
 #guard retained.dropLast.all fun e =>
   (regionalAutonomy.candidateTypes e divisionOutline.kindAutonomousCounty).isNone
 #guard constituentState.classifiedAreas.all fun area =>
-  regionalAutonomy.candidateTypes .amended2018 area == some [localCongressType, localGovernmentType]
+  regionalAutonomy.candidateTypes .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
 #guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
 
 private def institution : TemporalOrganization := ⟨⟨"fixture.institution"⟩⟩
@@ -1028,9 +1030,9 @@ private def classificationOfLegacyArea : LocalOrgans.Unit → ObjectId
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
 open CnLaw.Semantics.Constitution.StateInstitution in
-example (area : LocalOrgans.Unit) (category : OrgType) (institution : TemporalOrganization) (event : ObjectId) :
+example (area : LocalOrgans.Unit) (category : ObjectRef) (institution : TemporalOrganization) (event : ObjectId) :
     regionalAutonomy.exerciseRequest .amended2018 (classificationOfLegacyArea area) category institution event =
-      if (autonomousOrganTypesBinding.expected area).contains category then
+      if ((autonomousOrganTypesBinding.expected area).map legacyClass4).contains category then
         (autonomousComposition.retainedSource.readingAt .amended2018).map (fun reading =>
           .requires (reading, classificationOfLegacyArea area, category, event,
           ⟨fun actor => if actor then .inl institution else .inr regionalAutonomy.autonomyPower,
@@ -1039,20 +1041,22 @@ example (area : LocalOrgans.Unit) (category : OrgType) (institution : TemporalOr
 
 private def request := regionalAutonomy.exerciseRequest .amended2018 divisionOutline.kindAutonomousCounty
 private def event : ObjectId := ⟨"fixture.event"⟩
-#guard (request localGovernmentType institution event).any fun result =>
+#guard (request (legacyClass4 localGovernmentType) institution event).any fun result =>
   match result with
   | .requires (reading, area, kind, occurrence, link) =>
     reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
-    kind == localGovernmentType && occurrence == event &&
+    kind == legacyClass4 localGovernmentType && occurrence == event &&
     link.participants true == .inl institution && link.participants false == .inr regionalAutonomy.autonomyPower &&
     link.property == regionalAutonomy.exercise
   | _ => false
-#guard (request autonomousOrganRole.expected institution event).any fun result =>
+#guard (request (legacyClass4 autonomousOrganRole.expected) institution event).any fun result =>
+  match result with | .excluded => true | _ => false
+#guard (request (.category divisionOutline.system ⟨localGovernmentType.key⟩) institution event).any fun result =>
   match result with | .excluded => true | _ => false
 #guard institution.categoryStatusAt ([] : List (OrganizationCategoryRecord Nat))
   (fun _ _ => true) localGovernmentType 1 == .undetermined
 example (org : TemporalOrganization) (e : ObjectId) :
-    ∀ result ∈ request localGovernmentType org e,
+    ∀ result ∈ request (legacyClass4 localGovernmentType) org e,
       ¬ result.afterEvidence (fun _ => False) := by
   intro result h
   change some (.requires _) = some result at h
