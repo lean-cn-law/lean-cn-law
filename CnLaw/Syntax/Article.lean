@@ -2140,13 +2140,22 @@ elab "term_declaration_id%" : term => do
   let some name ← getDeclName? | throwError "terminology identity requires a named declaration"
   return mkApp (mkConst ``Terminology.TermId.mk) (toExpr name)
 
+/-- Use Lean's existing per-module tags plus this module's local registrations.
+Keep discovery order independent of import order and exclude invisible declarations. -/
+private def taggedDeclarations (env : Environment) (tag : TagAttribute) : List Name := Id.run do
+  let mut names := tag.ext.getState env |>.toList
+  for i in [:env.header.moduleNames.size] do
+    for name in tag.ext.getModuleEntries env i do
+      names := name :: names
+  return (names.filter fun name => env.constants.contains name).mergeSort Name.quickLt
+
 open Elab Term in
 private def declaredAuthorityCitations : TermElabM (Array (TSyntax `term)) := do
   let env ← getEnv
-  let citations := (env.constants.toList.filterMap fun (name, info) =>
+  let citations := (env.constants.fold (init := []) fun names name info =>
     match info with
-    | .defnInfo info => if info.type.isConstOf ``CnLaw.InterpretiveAuthority.AuthoritativeTermCitation then some name else none
-    | _ => none).mergeSort Name.quickLt
+    | .defnInfo info => if info.type.isConstOf ``CnLaw.InterpretiveAuthority.AuthoritativeTermCitation then name :: names else names
+    | _ => names).mergeSort Name.quickLt
   citations.toArray.mapM fun name => `(($(quote name), $(mkIdent name)))
 
 open Elab Term in
@@ -2160,8 +2169,7 @@ open Elab Term in
 /-- Aggregate only when the catalogue is queried; contributing articles never import it. -/
 elab "terminology_index" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, _) =>
-    if Terminology.indexTag.hasTag env name then some name else none).mergeSort Name.quickLt
+  let names := taggedDeclarations env Terminology.indexTag
   let refs := names.toArray.map mkIdent
   let citations ← declaredAuthorityCitations
   elabTerm (← `(Terminology.attachAuthoritativeTermCitations (List.flatten [$refs,*]) [$citations,*]))
@@ -2571,8 +2579,7 @@ open Elab Term in
 /-- AI: A consumer that imports CnLaw can collect reports across the compiled environment. -/
 elab "node_competition_reports" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, _) =>
-    if NodeCompetition.reportTag.hasTag env name then some name else none).mergeSort Name.quickLt
+  let names := taggedDeclarations env NodeCompetition.reportTag
   let refs := names.toArray.map mkIdent
   elabTerm (← `([$refs,*])) (some (mkApp (mkConst ``List [.zero]) (mkConst ``NodeCompetition.Report)))
 
@@ -2580,9 +2587,8 @@ open Elab Term in
 /-- AI: Discover alternatives from the generated node declarations independently of the report tags. -/
 elab "node_competition_inventory" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, info) =>
-    if formalizedNodePayloadTag.hasTag env name &&
-      info.type.getAppFn.isConstOf ``NodeCompetition.Alternatives then some name else none).mergeSort Name.quickLt
+  let names := (taggedDeclarations env formalizedNodePayloadTag).filter fun name =>
+    (env.constants.find? name).any fun info => info.type.getAppFn.isConstOf ``NodeCompetition.Alternatives
   let pairType ← elabType (← `(Lean.Name × Array Lean.Name))
   let entries ← names.mapM fun name => do
     let keys ← elabTerm (← `(NodeCompetition.Alternatives.keys $(mkIdent name))) none
@@ -2607,8 +2613,7 @@ open Elab Term in
 /-- AI: Discover lexical definitions from their owning modules, even before a clause uses them. -/
 elab "lexical_catalogue" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, _) =>
-    if CnLaw.Lexical.catalogueTag.hasTag env name then some name else none).mergeSort Name.quickLt
+  let names := taggedDeclarations env CnLaw.Lexical.catalogueTag
   let refs := names.toArray.map mkIdent
   elabTerm (← `(List.flatten [$refs,*])) (some (mkApp (mkConst ``List [.zero])
     (mkConst ``CnLaw.Lexical.Definition)))
@@ -2618,8 +2623,7 @@ open Elab Term in
 the articles that define their terminology. -/
 elab "article_review_projections" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, _) =>
-    if articleProjectionTag.hasTag env name then some name else none).mergeSort Name.quickLt
+  let names := taggedDeclarations env articleProjectionTag
   let refs := names.toArray.map mkIdent
   elabTerm (← `([$refs,*])) (some (mkApp (mkConst ``List [.zero]) (mkConst ``ArticleProjection)))
 
@@ -2627,8 +2631,7 @@ open Elab Term in
 /-- Enumerate all typed model-coverage entries emitted by formalized_article. -/
 elab "article_projected_model_checks" : term => do
   let env ← getEnv
-  let names := (env.constants.toList.filterMap fun (name, _) =>
-    if articleModelCoverageTag.hasTag env name then some name else none).mergeSort Name.quickLt
+  let names := taggedDeclarations env articleModelCoverageTag
   let refs := names.toArray.map mkIdent
   elabTerm (← `([$refs,*])) (some (mkApp (mkConst ``List [.zero])
     (mkApp (mkConst ``List [.zero]) (mkConst ``String))))

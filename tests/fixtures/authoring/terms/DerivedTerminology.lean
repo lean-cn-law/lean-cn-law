@@ -78,6 +78,10 @@ formalized_article fixtureArticle retained_from .enacted2020 where
 #guard String.join (fixtureClause.syntax.components.map (·.text)) == "经济和文化事业。"
 #guard fixtureClause.termEntries.map (·.term) ==
   [fixtureClause.economyAffairs, fixtureClause.culturalAffairs]
+-- An unregistered alias with the very same rows must not duplicate a local export.
+private def untaggedRows : List Terminology.Entry := fixtureClause.termEntries
+#guard ((terminology_index).filter fun row =>
+  untaggedRows.any (fun declared => declared.term == row.term)).length == 2
 #guard (Terminology.lookup terminology_index "经济事业").any (fun (row, offers) =>
   row.term == fixtureClause.economyAffairs && row.source.quotation == "经济和文化事业。" &&
   row.sourceSegments.map (·.firstToken) == [0, 3] && offers.isEmpty)
