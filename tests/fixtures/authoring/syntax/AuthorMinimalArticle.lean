@@ -1,3 +1,4 @@
+import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.EditionRegistry
 import CnLaw.Kernel.Objects
@@ -1049,6 +1050,35 @@ formalized_article wrongAttribute retained_from .enacted2020 where
             ⟨switchedSubject.other, owner⟩ => node }
     | VERB "acts" =>
         model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+-- Independent rule results survive together. Their common input and
+-- the helper rule used to construct a result stay local to this tree.
+formalized_article linkedRules retained_from .enacted2020 where
+  | S coordinatedRules source 130 "7"
+    | VERB
+      | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First object." }
+      | VERB "applies" => model active : Bool := true => { explanation := "Scope." }
+      , { formalization := fun node =>
+          model baseRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
+            { applies := fun fact => fact && coordinatedRules.active
+              blocked := fun _ => false
+              effect := coordinatedRules.first } =>
+          model firstRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
+            { coordinatedRules.baseRule with blocked := fun fact => !fact } => node }
+    | VERB .conj
+      | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second object." }
+      | VERB "applies" => model other : Bool := false => { explanation := "Independent scope." }
+      , { formalization := fun node =>
+          model secondRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
+            { applies := fun fact => fact && coordinatedRules.other
+              blocked := fun _ => false
+              effect := coordinatedRules.second } => node }
+
+example : coordinatedRules.model.Shape := ⟨coordinatedRules.firstRule, coordinatedRules.secondRule⟩
+#guard coordinatedRules.model.expected.firstRule.effect == coordinatedRules.first &&
+  coordinatedRules.model.expected.secondRule.effect == coordinatedRules.second &&
+  coordinatedRules.model.expected.firstRule.applies true &&
+  !coordinatedRules.model.expected.secondRule.applies true
 
 -- The modifier reads a phrase, the phrase reads its own child. Neither is
 -- a public result. The ordered output still reflects the original leaves.

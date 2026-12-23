@@ -96,7 +96,7 @@ formalized_article article45
             model legalRight : ObjectId := ⟨"cn.constitution.art45.legalRight"⟩ =>
               { explanation := "以法定情形和公民身份为前提。" }
       , { formalization := fun node =>
-          model root_field rightToAssistance : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
+          model rightToAssistance : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, facts) =>
                 let qualifying := materialAssistance.either (facts materialAssistance.oldAge)
                   (materialAssistance.either (facts materialAssistance.illness) (facts materialAssistance.lost))
@@ -304,7 +304,7 @@ formalized_article article45
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。" }
       , { formalization := fun node =>
-          model root_field arrangementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+          model arrangementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, evidence) =>
                 let disability := (evidence disabilitySupport.visualDisability).or
                   ((evidence disabilitySupport.hearingDisability).or ((evidence disabilitySupport.speechDisability).or

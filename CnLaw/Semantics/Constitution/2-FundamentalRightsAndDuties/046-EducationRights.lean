@@ -52,7 +52,7 @@ formalized_article article46
       , { formalization := fun node =>
             model receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
-            model root_field educationRule :
+            model educationRule :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                 (List NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, evidence) =>

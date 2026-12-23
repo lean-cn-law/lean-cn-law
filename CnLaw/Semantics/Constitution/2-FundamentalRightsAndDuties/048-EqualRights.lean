@@ -101,7 +101,7 @@ formalized_article article48
             model rights : ObjectId := ⟨"cn.constitution.art48.rights"⟩ =>
               { explanation := "该权利涵盖各项列举生活领域。" }
       , { formalization := fun node =>
-          model root_field equalityRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
+          model equalityRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, roleEvidence, domain, additionalCoverage) =>
                 let named := equalLifeRights.domains
 
@@ -142,7 +142,7 @@ formalized_article article48
                 model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
-            model root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+            model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
@@ -176,7 +176,7 @@ formalized_article article48
                   model pay := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。" }
         , { formalization := fun node =>
-            model root_field equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
+            model equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
               { applies := fun (scope, actor, woman, man, sameWork) =>
                   scope.and ((actor stateEqualityMeasures.state).and (woman.and (man.and
                     (sameWork stateEqualityMeasures.sameWork stateEqualityMeasures.work))))
@@ -222,7 +222,7 @@ formalized_article article48
               model cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。" }
         , { formalization := fun node =>
-            model root_field cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+            model cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,

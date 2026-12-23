@@ -81,7 +81,7 @@ formalized_article article50
                   model localInterest := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
-            model root_field domesticRule :
+            model domesticRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { protectOverseas.abroadRule with

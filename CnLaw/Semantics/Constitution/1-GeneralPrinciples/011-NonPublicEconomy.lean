@@ -172,7 +172,7 @@ formalized_article article11
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
       , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。",
           formalization := fun node =>
-            model root_field permission :
+            model permission :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, privateEconomy, withinLaw, exist, develop) =>

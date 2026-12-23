@@ -106,7 +106,7 @@ formalized_article article54
           | NOUN "行为",
             { explanation := "以危害行为本身为核对单位，不从义务未履行反推。", value := .term safeguardHomeland.endanger }
         , { formalization := fun node =>
-            model root_field negative :
+            model negative :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus)
                 (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { safeguardHomeland.positive with

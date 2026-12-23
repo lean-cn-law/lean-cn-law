@@ -254,7 +254,7 @@ formalized_article article41
           model performanceKeys : List (ObjectId × ObjectId) :=
             (handlePetitions.predicates.map fun (head, relation, dependent) =>
               if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
-          model root_field handlingRule :
+          model handlingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, responsible, submitted) =>
                 let eligible := handlePetitions.anySubmission (handlePetitions.petitions.map submitted)
@@ -292,7 +292,7 @@ formalized_article article41
             model retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
               { explanation := "报复独立判断，不要求同时有压制。" }
       , { formalization := fun node =>
-          model root_field retaliationRule :
+          model retaliationRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, person, evidence) =>
                 if prohibitRetaliation.anyPerson == .universal then

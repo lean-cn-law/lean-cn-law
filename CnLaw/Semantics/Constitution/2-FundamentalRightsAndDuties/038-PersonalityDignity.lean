@@ -110,7 +110,7 @@ formalized_article article38
               { explanation := "原文中为一项，不自行拆成两个独立禁项。" }
       , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
           formalization := fun node =>
-            model root_field prohibition :
+            model prohibition :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × (ObjectId → FactStatus))
                 (NKind × List ObjectId) FactStatus) :=

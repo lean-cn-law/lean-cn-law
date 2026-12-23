@@ -473,12 +473,12 @@ formalized_article article10
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
       , { formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, landUseRight, legalBasis) =>
                   inScope.and (landUseRight.and legalBasis)
                 blocked := fun _ => .negated
-                effect := .permission } =>
+                effect := transferLandUse.modality } =>
             model transferStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun force action basis =>
@@ -541,7 +541,7 @@ formalized_article article10
             { explanation := "合理利用的对象是前面的同一类土地。" }
       , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。",
           formalization := fun node =>
-            model root_field rule :
+            model rule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, organization, person, usesLand) =>
                   inScope.and (useLandReasonably.userScope (useLandReasonably.userKind organization person) usesLand)
@@ -619,6 +619,11 @@ private def rentalOnly : FactStatus × FactStatus × FactStatus × FactStatus ×
     (.established, .established, .negated, .negated, .negated, .negated, .established, .undetermined, .established)
     == .undetermined)
 
+#guard (transferLandUse.retainedBinding .enacted1982).isNone
+#guard [Edition.amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun ed =>
+  (transferLandUse.retainedBinding ed).any fun m => m.model.expected.rule.effect == .permission &&
+    m.model.reading.source.quotation == "土地的使用权可以依照法律的规定转让。" &&
+    (editionFamily.reference? ed).any fun ref => m.model.reading.source.provision.edition == ref.key
 #guard transferLandUse.model.expected.rule.effect == .permission
 #guard transferLandUse.model.expected.rule.activeStatus (.established, .negated, .established) == .negated
 #guard transferLandUse.model.expected.rule.activeStatus (.established, .established, .undetermined) == .undetermined

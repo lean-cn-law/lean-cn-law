@@ -40,7 +40,7 @@ formalized_article article43
           | PART "的", { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" => model kind : NKind := .right => { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
       , { formalization := fun node =>
-            model root_field entitlement :
+            model entitlement :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, evidence) =>
@@ -78,7 +78,7 @@ formalized_article article43
               model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
         , { formalization := fun node =>
-              model root_field developFacilities :
+              model developFacilities :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)
@@ -119,7 +119,7 @@ formalized_article article43
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
         , { formalization := fun node =>
-              model root_field regulateTimeAndLeave :
+              model regulateTimeAndLeave :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)

@@ -79,7 +79,7 @@ formalized_article article47
             model freedom : NKind := .right =>
               { explanation := "确认三类活动自由，不附后句的有益性要求。" }
       , { formalization := fun node =>
-          model root_field freedomRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model freedomRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, status) => culturalFreedoms.has scope (status culturalFreedoms.citizen)
               blocked := fun _ => .negated
               effect := (culturalFreedoms.freedom, culturalFreedoms.activities) } =>
@@ -170,7 +170,7 @@ formalized_article article47
             model assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
               { explanation := "给予帮助，不推定某一金额或拨付。" }
       , { formalization := fun node =>
-          model root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model supportRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor, status, engaged, benefit) =>
                 let area := FactStatus.any (encourageCreativeWork.fields.map engaged)
 

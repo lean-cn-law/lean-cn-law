@@ -213,7 +213,7 @@ formalized_article article42
             { explanation := "职责的价值表达，不推出处罚。" }
       | NOUN "职责" => model capacityModality : NKind := .duty => { explanation := "有劳动能力的公民的职责。" }
       , { formalization := fun node =>
-          model root_field capacityDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
+          model capacityDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, facts) =>
                 if capableLabor.everyone == .universal then capableLabor.links scope (citizen.and (facts capableLabor.capacity))
                 else .undetermined
@@ -339,7 +339,7 @@ formalized_article article42
             model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
               { explanation := "所提倡的活动。" }
       , { formalization := fun node =>
-            model root_field competitionPolicy :
+            model competitionPolicy :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor promoteAndReward.stateActor)
                 blocked := fun _ => .negated
@@ -358,7 +358,7 @@ formalized_article article42
             model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
               { explanation := "独立并列，不要求兼为劳动模范。" }
       , { formalization := fun node =>
-          model root_field awards : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) NKind FactStatus) :=
+          model awards : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, actor, qualifying) => scope.and ((actor promoteAndReward.stateActor).and
                 (FactStatus.any (promoteAndReward.recipients.map qualifying)))
               blocked := fun _ => .negated
@@ -432,7 +432,7 @@ formalized_article article42
               model training : ObjectId := ⟨"cn.constitution.art42.training"⟩ =>
                 { explanation := "劳动就业训练的行为。" }
       , { formalization := fun node =>
-          model root_field trainingRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
+          model trainingRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, actor, citizen, evidence) => scope.and ((actor preEmploymentTraining.stateActor).and
                 (citizen.and ((evidence preEmploymentTraining.beforeEmployment).and (evidence preEmploymentTraining.necessary))))
               blocked := fun _ => .negated

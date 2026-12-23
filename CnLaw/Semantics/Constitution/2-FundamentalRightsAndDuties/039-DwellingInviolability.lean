@@ -48,7 +48,7 @@ formalized_article article39
       , { formalization := fun node =>
             model protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
-            model root_field protection :
+            model protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus) × FactStatus)
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, identity, residence) =>
@@ -108,7 +108,7 @@ formalized_article article39
               { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。" }
       , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
           formalization := fun node =>
-            model root_field prohibition :
+            model prohibition :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
                 (NKind × ObjectId) FactStatus) :=

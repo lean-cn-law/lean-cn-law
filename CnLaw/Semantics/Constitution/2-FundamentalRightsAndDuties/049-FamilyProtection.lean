@@ -119,7 +119,7 @@ formalized_article article49
             | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.careSteps }
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
-          model root_field raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, kin, status) => scope.and (kin.and status)
               blocked := fun _ => .negated
               effect := (familyCare.raiseDuty, familyCare.careSteps) } =>
@@ -157,7 +157,7 @@ formalized_article article49
             | PART "的", { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
-          model root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, kin, status) => scope.and (kin.and status)
               blocked := fun _ => .negated
               effect := (familyCare.supportDuty, familyCare.supportSteps) } =>
@@ -184,7 +184,7 @@ formalized_article article49
               model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
                 { explanation := "破坏行为的对象是婚姻自由。" }
       , { formalization := fun node =>
-          model root_field disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, act) => scope.and act
               blocked := fun _ => .negated
               effect := (familyProhibitions.disruptBan, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom]) } =>
@@ -210,7 +210,7 @@ formalized_article article49
           | CCONJ "和", { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
           | NOUN "儿童" => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
       , { formalization := fun node =>
-          model root_field abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, act) => scope.and act
               blocked := fun _ => .negated
               effect := (familyProhibitions.abuseBan, familyProhibitions.abuse, familyProhibitions.victims) } =>

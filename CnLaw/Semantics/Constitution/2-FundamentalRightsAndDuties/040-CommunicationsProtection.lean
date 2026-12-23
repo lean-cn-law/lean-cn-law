@@ -205,7 +205,7 @@ formalized_article article40
             | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
             , { formalization := fun node => use_term protectCommunication.communicationSecrecyTerm => node }
       , { formalization := fun node =>
-            model root_field prohibition :
+            model prohibition :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
                  (ObjectId → ObjectId → FactStatus) × (ObjectId → Option ObjectId → FactStatus) ×
