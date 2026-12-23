@@ -251,6 +251,16 @@ theorem evidence_iff (r c w : FactStatus) :
      (power, if ordered = .negated then (if missed = .established then .undetermined else .negated)
        else if power = .established then ordered.and missed else .undetermined)⟩
 
+/-- 限期举证权限由三项事实决定，后果另查实际要求与逾期，未要求却记为逾期时待核。 -/
+theorem tribunalEvidence_status (related controlled unable ordered missed : FactStatus) :
+    tribunalEvidence.expected related controlled unable ordered missed =
+      ((related.and controlled).and unable,
+       match ordered with
+       | .negated => if missed = .established then .undetermined else .negated
+       | _ => if related = .established ∧ controlled = .established ∧ unable = .established
+              then ordered.and missed else .undetermined) := by
+  cases ordered <;> simp [tribunalEvidence, FactStatus.and_eq_established_iff, and_assoc]
+
 theorem tribunal_iff (r c a o m : FactStatus) :
     ((tribunalEvidence.expected r c a o m).1 = .established ↔
       (r = .established ∧ c = .established) ∧ a = .established) ∧
