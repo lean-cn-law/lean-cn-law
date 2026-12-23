@@ -146,7 +146,7 @@ formalized_article article2
         use_term popularSovereignty.peopleTerm as actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
-    | VERB  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
+    | VERB .all  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
@@ -230,24 +230,22 @@ formalized_article article2
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
           formalization := fun node =>
-            model managementGrouping : CnLaw.Syntax.ConditionGrouping := .all =>
-            model managementConditions :
-              (CnLaw.Organization.FactStatus → CnLaw.Organization.FactStatus →
-                CnLaw.Organization.FactStatus) :=
-              publicManagement.managementGrouping.combinePair =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
             model managementPlan :=
-              (CnLaw.Syntax.ClauseTree.conditionPlan publicManagement.syntax fun
-                  (read : (ObjectId → ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) key =>
-                if key == `legalBasis then some (read.1 publicManagement.statute publicManagement.legalBasis)
-                else if key == `channels then some (read.2 publicManagement.channel meansScope.subject)
-                else none) =>
+              (CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax
+                [(`legalBasis, fun (read : (ObjectId → ObjectId → FactStatus) ×
+                    (ObjectId → ObjectId → FactStatus)) =>
+                    read.1 publicManagement.statute publicManagement.legalBasis),
+                 (`channels, fun read => read.2 publicManagement.channel meansScope.subject)]) =>
             model managementContext :=
               (fun statute channels =>
                 match publicManagement.managementPlan with
                 | .ok plan => plan.evaluate (statute, channels)
                 | .error _ => .undetermined) =>
+            model managementConditions :=
+              (fun (basis means : FactStatus) =>
+                publicManagement.managementContext (fun _ _ => basis) (fun _ _ => means)) =>
             model managementInputsFor :=
               (fun actor action matter (evidence : ObjectId → ObjectId → FactStatus) =>
                 match publicManagement.managementPlan with
