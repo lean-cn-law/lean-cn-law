@@ -63,11 +63,11 @@ formalized_article article40
                 blocked := fun _ => .negated
                 effect := (protectCommunication.rightModality,
                   protectCommunication.rights.map Prod.snd) } =>
-            model root_field protectionFor :
+            model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun right scope identity =>
                 if protection.effect.2.contains right then
-                  protection.activeStatus (scope, identity protectCommunication.citizen)
+                  protectCommunication.protection.activeStatus (scope, identity protectCommunication.citizen)
                 else .negated) =>
             model protectedAt :=
               (fun (Time : Type) (instant : Time) (person right : ObjectId) (scope : FactStatus)

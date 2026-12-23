@@ -619,6 +619,70 @@ example : groupQuery.model.Shape := ⟨groupQuery.members, groupQuery.applies⟩
 #guard groupQuery.model.expected.applies ⟨"b"⟩ ⟨"x"⟩ &&
   !groupQuery.model.expected.applies ⟨"z"⟩ ⟨"x"⟩
 
+-- Unary evidence and a relation over two objects have distinct domains.
+-- A second unary reader prevents automatic choice between interpretations.
+open CnLaw.Organization in
+formalized_article unaryEvidenceExample retained_from .enacted2020 where
+  | S unaryEvidence source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
+            { applies := id, blocked := fun _ => .negated, effect := unaryEvidence.act } =>
+          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => unaryEvidence.rule.activeStatus (facts unaryEvidence.manner)) =>
+          model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => unaryEvidence.rule.activeStatus (facts unaryEvidence.act unaryEvidence.manner)) => node }
+
+example : unaryEvidence.model.expected.checkOne = unaryEvidence.checkOne := rfl
+#guard unaryEvidence.model.expected.checkOne (fun _ => .undetermined) == .undetermined
+
+open CnLaw.Organization in
+formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
+  | S ambiguousEvidence source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
+            { applies := id, blocked := fun _ => .negated, effect := ambiguousEvidence.act } =>
+          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.manner)) =>
+          model checkTwo : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.act)) => node }
+
+example : ambiguousEvidence.model.Shape := ⟨ambiguousEvidence.members, ambiguousEvidence.rule⟩
+
+-- The source name still occurs, but the receiver now blocks every case.
+/-- error: inferred evidence query does not evaluate its source rule -/
+#guard_msgs in
+open CnLaw.Organization in
+formalized_article differentReceiverExample retained_from .enacted2020 where
+  | S differentReceiver source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model rule : (CnLaw.RulePair.Rule FactStatus ObjectId FactStatus) :=
+            { applies := id, blocked := fun _ => .negated, effect := differentReceiver.act } =>
+          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun facts =>
+              let other := { differentReceiver.rule with blocked := fun _ => .established }
+              other.activeStatus (facts differentReceiver.manner)) => node }
+
 -- Only an actual dependency makes the shared pair the result. A copy
 -- or a shadowing let has the same behavior but does not read that pair.
 formalized_article sharedDataExample retained_from .enacted2020 where

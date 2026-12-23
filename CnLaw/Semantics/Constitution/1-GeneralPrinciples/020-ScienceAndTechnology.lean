@@ -103,7 +103,7 @@ formalized_article article20
                 scienceAndTechnology.knowledgeKinds.map (fun target =>
                   (.duty, scienceAndTechnology.popularizeKnowledge, target))
                 else []) =>
-            model root_field awardScope :
+            model awardScope :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind) :=
               (fun scope who classify =>
                 let award := scienceAndTechnology.awardPolicy

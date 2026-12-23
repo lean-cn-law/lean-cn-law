@@ -123,8 +123,8 @@ formalized_article article68
                   { explanation := "须属于日常工作。" }
             | NOUN "工作" => model work := leadership.work => { explanation := "与第一款常委会工作的对象一致。" }
       , { formalization := fun node =>
-          model root_field composition := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
-          model root_field jurisdiction : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
+          model composition := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
+          model jurisdiction : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (chairsMeeting.body, chairsMeeting.handle, chairsMeeting.workOwner, chairsMeeting.work,
               chairsMeeting.importance, chairsMeeting.routine) =>
           model matterAt :=

@@ -124,7 +124,7 @@ formalized_article article27
               { applies := fun (inScope, stateOrgan) => inScope.and stateOrgan
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model root_field responsibilities :
+            model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
                 let applies := if accountableAdministration.allOrgans == .universal then
@@ -268,7 +268,7 @@ formalized_article article27
               { applies := fun (inScope, stateOrgan, stateWorker) => inScope.and (stateOrgan.or stateWorker)
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model root_field responsibilities :
+            model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
                 let responsible := if serveAndAnswer.allServiceActors == .universal then
@@ -362,7 +362,7 @@ formalized_article article27
                   constitutionalInForce.and (stateWorker.and takingOffice)
                 blocked := fun _ => .negated
                 effect := constitutionalOath.dutyKind } =>
-            model root_field assessment :
+            model assessment :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 FactStatus → (ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus) :=
               (fun inForce who event route act =>

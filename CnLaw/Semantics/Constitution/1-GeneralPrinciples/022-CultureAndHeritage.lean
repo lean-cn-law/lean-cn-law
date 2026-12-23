@@ -248,7 +248,7 @@ formalized_article article22
                   inScope.and (landmarks.or (preciousRelics.or otherImportantHeritage))
                 blocked := fun _ => .negated
                 effect := protectHeritage.protectionKind } =>
-            model root_field dutyFor :
+            model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope actor evidence =>
                 protectHeritage.protection.activeStatus

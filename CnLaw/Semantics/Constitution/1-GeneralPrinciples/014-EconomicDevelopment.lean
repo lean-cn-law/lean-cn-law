@@ -530,7 +530,7 @@ formalized_article article14
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
               { applies := id, blocked := fun _ => .negated, effect := .duty } =>
             model suitability := FactStatus.and =>
-            model root_field evaluate :
+            model evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × NKind) :=
               (fun inScope who present fits =>

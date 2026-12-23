@@ -5547,11 +5547,29 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   -- The predicates together must consume all shared collections too.
   let mut selected : NameSet := {}
   let mut seen : NameSet := {}
+  -- A shared term may connect several distinct relations. Only expose the
+  -- whole connected set when each contributes a unique operand and the
+  -- union accounts for the entire clause. No tie-breaking by order.
+  if results.isEmpty && chains.size == 1 && phrases.all (fun p => directResults.contains p.name.getId) then
+    let data := phrases.filter (fun p => !isQuery p)
+    let queries := phrases.filter isQuery
+    if data.size > 1 && !queries.isEmpty && data.all (fun p => p.value.raw.isOfKind ``Lean.Parser.Term.tuple) then
+      let mut sets := #[]
+      for p in data do
+        let (covered, _) ← scheduleModelNode words p {} {} #[]
+        sets := sets.push covered
+      let connected := words.any fun w => sets.all (fun deps => deps.contains w.name.getId)
+      let complete := words.all fun w => sets.any (fun deps => deps.contains w.name.getId)
+      let distinct := sets.all fun deps => words.any fun w =>
+        deps.contains w.name.getId && (sets.filter (fun dep => dep.contains w.name.getId)).size == 1
+      if connected && complete && distinct then
+        for p in data do selected := selected.insert p.name.getId
+        for w in words do seen := seen.insert w.name.getId
   if let #[(result, covered)] := results then
     selected := selected.insert result
     if let some op := operatorField then selected := selected.insert op
     seen := covered
-  else
+  else if selected.isEmpty then
     unless results.isEmpty do return none
     let mut complete := true
     let mut queries := words.any (·.role.isSome)
@@ -5712,6 +5730,76 @@ private partial def articleReads (seen : NameSet) (stx : Syntax) (inValue := fal
           $[at_slot $_:term]? $[, $_:term]? => $_:term) := (⟨stx⟩ : TSyntax `term) then
       return stx.getArgs.foldl (fun acc arg => articleReads acc arg ((direct || role.isSome) && arg == value.raw) locals direct) seen
   return stx.getArgs.foldl (fun acc arg => articleReads acc arg inValue locals direct) seen
+
+/-- Infer a rule's direct evidence query only when the typed consumer
+    is unique. A query on the completed tree must remain downstream. -/
+private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do
+  let mapping := item[2].getId
+  let exportedInputs := articleReads {} item
+  let mut rules : NameSet := {}
+  let mut scopes : NameMap Syntax := {}
+  let mut users : NameMap NameSet := {}
+  let mut queries : NameSet := {}
+  for part in item.topDown do
+    unless part.isOfKind `CnLaw.Syntax.articleNodeModel do continue
+    let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term => $rest:term) :=
+      (⟨part⟩ : TSyntax `term) | continue
+    let key := mapping ++ name.getId
+    let head := if ty.raw.isOfKind ``Lean.Parser.Term.paren then ty.raw[1] else ty.raw
+    if head.isOfKind ``Lean.Parser.Term.app && head[0].isIdent then
+      if let [(`CnLaw.RulePair.Rule, [])] ← Macro.resolveGlobalName head[0].getId then
+        rules := rules.insert key
+        -- A rule produced by a constituent owns its own result. An
+        -- enclosing evaluator must not replace that constituent's field.
+        if rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel then
+          scopes := scopes.insert key rest.raw
+    unless head.isOfKind ``Lean.Parser.Term.arrow do continue
+    unless (value.raw.find? fun x => x.isIdent && (match x.getId with | .str _ "activeStatus" => true | _ => false)).isSome do continue
+    let reads := articleReads {} value.raw true
+    if reads.contains (mapping.str "syntax") then continue
+    -- Inspect complete argument domains, never the tail of a curried
+    -- relation (an object pair is not unary classification evidence).
+    let mut cursor := head
+    let mut evidence := false
+    while cursor.isOfKind ``Lean.Parser.Term.arrow do
+      let `($arg:term → $rest:term) := (⟨cursor⟩ : TSyntax `term) | break
+      cursor := rest.raw
+      let `(($a:ident → $b:ident)) := arg | continue
+      let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | continue
+      let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName b.getId | continue
+      evidence := true
+    unless evidence do continue
+    for ref in reads.toList do
+      users := users.insert ref ((users.getD ref {}).insert key)
+    if role.isNone then queries := queries.insert key
+  let mut selected : NameSet := {}
+  let mut checks := #[]
+  for rule in rules.toList do
+    let [q] := (users.getD rule {}).toList | continue
+    if exportedInputs.contains q || !queries.contains q then continue
+    unless (rules.toList.filter fun r => (users.getD r {}).contains q).length == 1 do continue
+    if let some scope := scopes.get? rule then
+      unless (scope.find? fun x => x.isOfKind `CnLaw.Syntax.articleNodeModel &&
+          mapping ++ x[2].getId == q).isSome do continue
+    selected := selected.insert q
+    let source := mkIdent rule
+    let target := mkIdent q
+    -- Verify the elaborated receiver, including local let aliases. A rule
+    -- read elsewhere in the same body is not evidence for this call.
+    checks := checks.push (← `(run_cmd do
+      let info ← Lean.getConstInfo ``$target
+      let some body := info.value? | throwError "missing rule query"
+      let expr ← Lean.Elab.Command.liftTermElabM do Lean.Meta.zetaReduce body
+      unless (expr.find? fun e => e.isAppOf $(quote `CnLaw.RulePair.Rule.activeStatus) &&
+          e.getAppArgs[2]?.any (fun arg => arg.isConstOf ``$source)).isSome do
+        throwError "inferred evidence query does not evaluate its source rule"))
+  if selected.isEmpty then return (item, #[])
+  let result ← item.rewriteBottomUpM fun part => do
+    let `(model $name:ident : $ty:term := $value:term => $rest:term) :=
+      (⟨part⟩ : TSyntax `term) | return part
+    unless selected.contains (mapping ++ name.getId) do return part
+    return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
+  return (result, checks)
 
 /-- A rule composed from local models can coexist with independent
     sentence fields. Follow the inputs of selected results transitively:
@@ -5958,7 +6046,8 @@ macro_rules
         else (false, false)
       -- Each successful pass promotes at least one previously local
       -- dependency. Stop at the first unchanged tree, including cycles.
-      let mut withDependencies ← sentenceRuleResults item.raw
+      let (queried, evidenceChecks) ← inferEvidenceQueries item.raw
+      let mut withDependencies ← sentenceRuleResults queried
       let mut requested := if withDependencies == item.raw then reads[idx]! else articleReads {} withDependencies
       let mut inputs : NameSet := {}
       repeat
@@ -6363,7 +6452,7 @@ macro_rules
       clauseCommands := clauseCommands ++ termCommands ++ phraseCommands.extract 0 split
       clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "定稿句法树的机器生成引用"]
         def $authored : ClauseTree $component := $authoredTree))
-      clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size ++ checks
+      clauseCommands := clauseCommands ++ phraseCommands.extract split phraseCommands.size ++ checks ++ evidenceChecks
       if mentionsBinding `syntaxCandidates authoredTree.raw then
         let key := quote mapping.getId
         clauseCommands := clauseCommands.push (← `(run_cmd validateSyntaxReferences $key $authored))

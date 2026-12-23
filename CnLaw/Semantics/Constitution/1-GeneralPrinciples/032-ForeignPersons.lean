@@ -67,7 +67,7 @@ formalized_article article32
                     inScope.and ((foreignPerson.and insideChina).and lawfulInterest)
                   blocked := fun _ => .negated
                   effect := .right } =>
-              model root_field protectionFor :
+              model protectionFor :
                 (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun who item evidence =>
                   if who == protectAndComply.state &&
@@ -136,7 +136,7 @@ formalized_article article32
                     inScope.and (foreignPerson.and insideChina)
                   blocked := fun _ => .negated
                   effect := protectAndComply.mandatory } =>
-              model root_field complianceFor :
+              model complianceFor :
                 (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun law evidence =>
                   if law == protectAndComply.complianceLaw then

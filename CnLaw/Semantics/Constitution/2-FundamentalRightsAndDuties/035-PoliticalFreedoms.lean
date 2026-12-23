@@ -83,7 +83,7 @@ formalized_article article35
                 blocked := fun _ => .negated
                 effect := freedomsByActivity.map Prod.fst } =>
             model root_field freedomCategory := politicalFreedoms.freedomHead =>
-            model root_field freedomFor :
+            model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun freedom inScope evidence =>
                 let rule := politicalFreedoms.entitlement

@@ -54,7 +54,7 @@ formalized_article article33
               { applies := fun (inScope, isPerson, hasNationality) => inScope.and (isPerson.and hasNationality)
                 blocked := fun _ => .negated
                 effect := defineCitizenship.definitionKind } =>
-            model root_field recognizeFrom :
+            model recognizeFrom :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun country category inScope evidence =>
                 if country == defineCitizenship.nationalityState && country == defineCitizenship.citizenshipState &&
@@ -100,7 +100,7 @@ formalized_article article33
               { applies := fun (inScope, citizen) => inScope.and citizen
                 blocked := fun _ => .negated
                 effect := .right } =>
-            model root_field equalityFor :
+            model equalityFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun kind inScope evidence =>
                 if kind == equalBeforeLaw.equalityKind then
@@ -194,7 +194,7 @@ formalized_article article33
                 { applies := fun (inScope, citizen, sourcedRight) => inScope.and (citizen.and sourcedRight)
                   blocked := fun _ => .negated
                   effect := .right } =>
-              model root_field rightFor :
+              model rightFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.right.activeStatus
@@ -245,7 +245,7 @@ formalized_article article33
                 { applies := fun (inScope, citizen, sourcedDuty) => inScope.and (citizen.and sourcedDuty)
                   blocked := fun _ => .negated
                   effect := rightsAndDuties.mandatory } =>
-              model root_field dutyFor :
+              model dutyFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.duty.activeStatus

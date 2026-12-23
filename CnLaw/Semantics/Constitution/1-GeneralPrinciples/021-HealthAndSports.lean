@@ -145,7 +145,7 @@ formalized_article article21
                     inScope.and ((ruralCollective.or (stateEnterpriseOrInstitution.or streetOrg)).and hostsFacility)
                   blocked := fun _ => .negated
                   effect := .purpose } =>
-              model root_field supportFor :
+              model supportFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                   List (NKind × ObjectId × FactStatus)) :=
                 (fun scope classify conduct =>

@@ -56,7 +56,7 @@ formalized_article article36
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
             model root_field entitlement := religiousFreedom.beliefRule =>
-            model root_field freedomFor :
+            model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun subject inScope evidence =>
                 let rule := religiousFreedom.beliefRule
@@ -141,7 +141,7 @@ formalized_article article36
                       (citizen.and (coercesToBelieve.or coercesNotToBelieve)))
                   blocked := fun _ => .negated
                   effect := coercionAndDiscrimination.banCoercion } =>
-              model root_field coercionFor :
+              model coercionFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
                   coercionAndDiscrimination.coercionRule.activeStatus
@@ -212,7 +212,7 @@ formalized_article article36
                       (citizen.and (discriminatesAgainstBeliever.or discriminatesAgainstNonBeliever)))
                   blocked := fun _ => .negated
                   effect := coercionAndDiscrimination.banDiscrimination } =>
-              model root_field discriminationFor :
+              model discriminationFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
                   coercionAndDiscrimination.discriminationRule.activeStatus
@@ -266,7 +266,7 @@ formalized_article article36
                   inScope.and (religiousActivity.and normal)
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model root_field protectionFor :
+            model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun actor inScope e =>
                 if actor == protectNormalReligiousActivities.state then
@@ -366,7 +366,7 @@ formalized_article article36
                   inScope.and (person.and (usesReligion.and (disrupts.or (harms.or impedes))))
                 blocked := fun _ => .negated
                 effect := prohibitReligiousAbuse.banAbuse } =>
-            model root_field abuseFor :
+            model abuseFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
                 prohibitReligiousAbuse.abuseBan.activeStatus
@@ -451,7 +451,7 @@ formalized_article article36
                   inScope.and ((religiousGroup.or religiousAffair).and foreignDomination)
                 blocked := fun _ => .negated
                 effect := religiousIndependence.banControl } =>
-            model root_field independenceFor :
+            model independenceFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
                 religiousIndependence.independence.activeStatus

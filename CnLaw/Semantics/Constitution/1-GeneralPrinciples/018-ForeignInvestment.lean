@@ -165,7 +165,7 @@ formalized_article article18
                       inScope.and ((investor.and legalBasis).and activity)
                     blocked := fun _ => .negated
                     effect := permitInvestment.permissionKind } =>
-                model root_field permissionFor :
+                model permissionFor :
                   (FactStatus → (ObjectId → FactStatus) →
                     (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) →
                     (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
@@ -333,7 +333,7 @@ formalized_article article18
               { applies := fun (inScope, listedEntity) => inScope.and listedEntity
                 blocked := fun _ => .negated
                 effect := entitiesComply.kind } =>
-            model root_field complianceDuty :
+            model complianceDuty :
               (FactStatus → (ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun scope evidence => do
                 guard (entitiesComply.allEntities == .universal)
@@ -406,7 +406,7 @@ formalized_article article18
                   protectEntities.protectedWhen (protectEntities.holderScope inScope (entityScope target)) lawfulInterest
                 blocked := fun _ => .negated
                 effect := protectEntities.protectionKind } =>
-            model root_field protectionFor :
+            model protectionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × FactStatus)) :=
               (fun scope evidence lawful =>

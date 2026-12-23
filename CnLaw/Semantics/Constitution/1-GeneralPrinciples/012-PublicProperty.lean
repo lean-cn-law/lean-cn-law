@@ -203,7 +203,7 @@ formalized_article article12
                       (prohibitPropertyHarm.ownershipAlternative stateAsset collectiveAsset)))
                 blocked := fun _ => .negated
                 effect := prohibitPropertyHarm.prohibitionKind } =>
-            model root_field decision :
+            model decision :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → FactStatus) → Option (FactStatus × NKind)) :=
               (fun inScope actor conduct ownership => do

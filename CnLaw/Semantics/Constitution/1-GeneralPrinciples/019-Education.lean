@@ -408,7 +408,7 @@ formalized_article article19
                   inScope.and ((collective.or (stateEnterpriseOrInstitution.or otherSocial)).and legalBasis)
                 blocked := fun _ => .negated
                 effect := .purpose } =>
-            model root_field encourageFor :
+            model encourageFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope classify legal =>
                 encourageSocialEducation.support.activeStatus
