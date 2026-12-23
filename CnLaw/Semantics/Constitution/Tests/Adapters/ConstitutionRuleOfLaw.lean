@@ -37,19 +37,19 @@ private def validGovernance : Bool :=
 
 private def validUnity : Bool :=
   let m := unity.expected
-  m.state == stateNature.subject && m.system == key "socialistLegalSystem" &&
-  legalUnity.systemCharacter.subject == m.system && legalUnity.systemCharacter.property == stateNature.ideology &&
+  legalUnity.state == stateNature.subject && legalUnity.system == key "socialistLegalSystem" &&
+  legalUnity.systemCharacter.subject == legalUnity.system && legalUnity.systemCharacter.property == stateNature.ideology &&
   legalUnity.maintenanceTargets.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl m.state, m.modality, .inr (m.system, key "legalSystemUnity")),
-     (.inl m.state, m.modality, .inr (m.system, key "legalSystemDignity"))]
+    [(.inl legalUnity.state, m.modality, .inr (legalUnity.system, key "legalSystemUnity")),
+     (.inl legalUnity.state, m.modality, .inr (legalUnity.system, key "legalSystemDignity"))]
 
 private def validSupremacy : Bool :=
   let m := supremacy.expected
   let kinds := [key "nationalLaw", key "administrativeRegulation", key "localRegulation"]
-  m.quantified == .universal && m.each == .universal && m.rule.effect == m.modality &&
-  [m.nationalLaw, m.administrativeRegulation, m.localRegulation] == kinds &&
-  constitutionalSupremacy.regulationForQualifier (key "administrativeScope") == some m.administrativeRegulation &&
-  constitutionalSupremacy.regulationForQualifier (key "localScope") == some m.localRegulation &&
+  constitutionalSupremacy.quantified == .universal && constitutionalSupremacy.each == .universal && m.rule.effect == m.modality &&
+  [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation, constitutionalSupremacy.localRegulation] == kinds &&
+  constitutionalSupremacy.regulationForQualifier (key "administrativeScope") == some constitutionalSupremacy.administrativeRegulation &&
+  constitutionalSupremacy.regulationForQualifier (key "localScope") == some constitutionalSupremacy.localRegulation &&
   kinds.all fun kind =>
     constitutionalSupremacy.conflictStatus .established
       (fun candidate => if candidate == kind then .established else .negated)
@@ -60,10 +60,10 @@ private def validCompliance : Bool :=
   let m := compliance.expected
   let kinds := [key "stateOrgans", key "armedForces", key "politicalParties",
     key "socialAssociations", key "enterpriseAndInstitutionOrganizations"]
-  m.quantified == .universal && [m.stateOrgans, m.armedForces, m.parties, m.associations, m.units] == kinds &&
-  complianceDuty.stateOrganClassFor stateNature.subject == some m.stateOrgans &&
+  complianceDuty.quantified == .universal && [complianceDuty.stateOrgans, complianceDuty.armedForces, complianceDuty.parties, complianceDuty.associations, complianceDuty.units] == kinds &&
+  complianceDuty.stateOrganClassFor stateNature.subject == some complianceDuty.stateOrgans &&
   [key "enterpriseOrganization", key "institutionOrganization"].all
-    (fun k => complianceDuty.unitConstituent k == some m.units) &&
+    (fun k => complianceDuty.unitConstituent k == some complianceDuty.units) &&
   kinds.all fun kind =>
     (complianceDuty.complianceForSubject .established ⟨"subject"⟩ fun candidate =>
       some (⟨"subject"⟩, if candidate == kind then .established else .negated)).any fun duties =>
@@ -72,7 +72,7 @@ private def validCompliance : Bool :=
 
 private def validPursuit : Bool :=
   let m := pursuit.expected
-  m.quantified == .universal && m.modality == m.rule.effect &&
+  accountability.quantified == .universal && m.modality == m.rule.effect &&
   [key "constitution", key "complianceLaws"].all fun law =>
     accountability.accountabilityOutcomeFor .established ⟨"act"⟩ (fun source relation =>
       if source == law && relation == key "violatesApplicableLaw" then some (⟨"act"⟩, .established)
@@ -80,7 +80,7 @@ private def validPursuit : Bool :=
 
 private def validPrivilege : Bool :=
   let m := privilege.expected
-  m.subjects == .universal && m.each == .universal && m.modality == m.rule.effect &&
+  noPrivilege.subjects == .universal && noPrivilege.each == .universal && m.modality == m.rule.effect &&
   [key "organizations", key "persons"].all fun who =>
     noPrivilege.privilegeStatus .established (fun c => if c == who then .established else .negated)
       (fun act obj rel laws =>

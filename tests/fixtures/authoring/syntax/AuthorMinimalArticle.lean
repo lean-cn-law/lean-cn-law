@@ -1152,6 +1152,39 @@ formalized_article internalCycle retained_from .enacted2020 where
     | VERB "acts" =>
         model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
 
+formalized_article dependentAlias retained_from .enacted2020 where
+  | S dependentExample source 130 "7"
+    | NOUN export_term groupTerm
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      | NOUN "other" =>
+          model other : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Same value." }
+      , { formalization := fun node =>
+          model owner := dependentExample.head =>
+          model lookup : (ObjectId → Option ObjectId) :=
+            (fun key => if key == dependentExample.other then some owner else none) => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+example : dependentExample.groupTerm.exportedModel.value = dependentExample.lookup := rfl
+example : dependentExample.model.Shape := ⟨dependentExample.action⟩
+
+/-- error: the exported evaluator must use the input from its own phrase -/
+#guard_msgs in
+formalized_article shadowedAlias retained_from .enacted2020 where
+  | S shadowedExample source 130 "8"
+    | NOUN export_term groupTerm
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      | NOUN "other" =>
+          model other : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Same value." }
+      , { formalization := fun node =>
+          model owner := shadowedExample.head =>
+          model lookup : (ObjectId → Option ObjectId) :=
+            (fun owner => if owner == shadowedExample.other then some owner else none) => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
 -- Only the local identity described by the attribution is eligible. Equal
 -- identifiers do not make a second node interchangeable with that identity.
 formalized_article ownedAttribute retained_from .enacted2020 where

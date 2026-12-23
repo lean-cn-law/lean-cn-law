@@ -81,7 +81,7 @@ formalized_article article5
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家维护社会主义法制的统一和尊严。
       source 5 "2" retained_from .amended1999
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     | VERB  -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
       | VERB "维护" =>
@@ -98,7 +98,7 @@ formalized_article article5
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
             , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。"
                 formalization := fun node =>
-                  model root_field system := legalUnity.institutionalSystem =>
+                  model system := legalUnity.institutionalSystem =>
                   model systemCharacter : (PropertyAttribution ObjectId ObjectId) :=
                     ⟨system, legalUnity.socialist⟩ => node }
           | PART "的" =>
@@ -130,11 +130,11 @@ formalized_article article5
       source 5 "3" retained_from .amended1999
     | NOUN  -- AI 层级原文：名词短语｜一切法律、行政法规和地方性法规
       | DET "一切" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "与后面的「都」相应，三种规范都逐一受约束。" }
       | NOUN  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
         | NOUN "法律" export_term nationalLawTerm =>
-            model root_field nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
+            model nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }
         | PUNCT "、"
         | NOUN .conj export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
@@ -146,7 +146,7 @@ formalized_article article5
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "本款列出的一类规范，不自动纳入部门规章。"
               formalization := fun node =>
-                model root_field administrativeRegulation := constitutionalSupremacy.adminHead => node }
+                model administrativeRegulation := constitutionalSupremacy.adminHead => node }
         | CCONJ "和" =>
             model regulations := legalUnity.coordinate =>
                 { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
@@ -159,10 +159,10 @@ formalized_article article5
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "这里只列规范类别，不向早期版本回填现行制发主体。"
               formalization := fun node =>
-                model root_field localRegulation := constitutionalSupremacy.localHead => node }
+                model localRegulation := constitutionalSupremacy.localHead => node }
     | VERB  -- AI 层级原文：动词短语｜都不得同宪法相抵触
       | ADV "都" =>
-          model root_field each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "分别覆盖原句列出的每一类规范，不要求三类同时成立。" }
       | AUX "不得" =>
           model root_field modality : NKind := .prohibition =>
@@ -238,7 +238,7 @@ formalized_article article5
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。"
               formalization := fun node =>
-                model root_field stateOrgans := complianceDuty.stateOrganHead =>
+                model stateOrgans := complianceDuty.stateOrganHead =>
                 model stateOrganClassFor : (ObjectId → Option ObjectId) :=
                   (fun country => if country == complianceDuty.organState then some stateOrgans else none) => node }
         | CCONJ "和" =>
@@ -246,7 +246,7 @@ formalized_article article5
               (fun q a b => [(q, a), (q, b)]) =>
                 { explanation := "国家机关、武装力量共享一切的范围。" }
         | NOUN "武装力量" .conj export_term armedForcesTerm =>
-            model root_field armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
+            model armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
               { explanation := "与国家机关并列，服从遵守义务的联系不等于机构身份相同。" }
       | PUNCT "、"
       | NOUN .conj  -- AI 层级原文：名词短语｜各政党和各社会团体
@@ -255,7 +255,7 @@ formalized_article article5
               model partyScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一约束各政党。" }
           | NOUN "政党" =>
-              model root_field parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩ =>
+              model parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩ =>
                 { explanation := "政党类别，不缩成具体单一政党。" }
         | CCONJ "和" =>
             model civilBodies : ((CnLaw.LegalModel.ScopeQuantifier × ObjectId) →
@@ -267,7 +267,7 @@ formalized_article article5
               model associationScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一约束各社会团体。" }
           | NOUN "社会团体" export_term socialAssociationsTerm =>
-              model root_field associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩ =>
+              model associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩ =>
                 { explanation := "另一并列主体，本句未给出登记识别标准。" }
       | PUNCT "、"
       | NOUN .conj  -- AI 层级原文：名词短语｜各企业事业组织
@@ -287,14 +287,14 @@ formalized_article article5
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。"
               formalization := fun node =>
-                model root_field units := complianceDuty.unitsHead =>
+                model units := complianceDuty.unitsHead =>
                 model unitConstituent :
                   (ObjectId → Option ObjectId) :=
                   (fun kind => if kind == complianceDuty.enterpriseKind || kind == complianceDuty.institutionKind
                     then some units else none) => node }
     | VERB  -- AI 层级原文：动词短语｜都必须遵守宪法和法律
       | ADV "都" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖列明主体，不要求同一主体同时属于所有类别。" }
       | AUX "必须" =>
           model root_field modality : NKind := .duty =>
@@ -360,7 +360,7 @@ formalized_article article5
       source 5 "4" retained_from .amended1999
     | NOUN  -- AI 层级原文：名词短语｜一切违反宪法和法律的行为
       | DET "一切" =>
-          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖符合条件的行为，不仅限于前句列举的主体。" }
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜违反宪法和法律的
         | VERB "违反" =>
@@ -440,7 +440,7 @@ formalized_article article5
       source 5 "5" retained_from .amended1999
     | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
-          model root_field subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "组织和个人均不预先排除，具体主体类型另核。" }
       | NOUN  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
@@ -456,7 +456,7 @@ formalized_article article5
                 { explanation := "主体可属于个人分支，不要求同时是组织。" }
     | VERB  -- AI 层级原文：动词短语｜都不得有超越宪法和法律的特权
       | ADV "都" =>
-          model root_field each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "把禁令分别加在两类主体上，不要求主体既是人又是组织。" }
       | AUX "不得" =>
           model root_field modality : NKind := .prohibition =>
@@ -542,6 +542,8 @@ private def exactAddresses (edition : String) :=
   (.established, .undetermined, .established) == .undetermined
 #guard constitutionalSupremacy.model.expected.rule.activeStatus
   (.established, .established, .negated) == .negated
+example : complianceDuty.stateAuthorityTerm.exportedModel.value =
+    complianceDuty.stateOrganClassFor := rfl
 #guard complianceDuty.stateOrganClassFor complianceDuty.organState == some complianceDuty.stateOrgans
 #guard complianceDuty.stateOrganClassFor ⟨"unrelated-state"⟩ == none
 #guard [complianceDuty.enterpriseKind, complianceDuty.institutionKind].all (fun kind =>

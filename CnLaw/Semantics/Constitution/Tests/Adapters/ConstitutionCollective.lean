@@ -56,27 +56,27 @@ private def urbanValid : Bool :=
 
 private def rightsValid : Bool :=
   let m := rights.expected
-  let pairs := [(m.operate, m.land), (m.operate, m.hill), (m.operate, m.sideline), (m.raise, m.livestock)]
-  let basis := m.scopeBasis
+  let pairs := [(boundedRuralRights.operate, boundedRuralRights.land), (boundedRuralRights.operate, boundedRuralRights.hill), (boundedRuralRights.operate, boundedRuralRights.sideline), (boundedRuralRights.raise, boundedRuralRights.livestock)]
+  let basis := boundedRuralRights.scopeBasis
   let check := boundedRuralRights.rightForScopeSource .established
   let participant := fun (h r g : ObjectId) =>
-    if (h,r,g) == (m.holder, m.participates, m.participatingOrganization)
+    if (h,r,g) == (boundedRuralRights.holder, boundedRuralRights.participates, boundedRuralRights.participatingOrganization)
     then Organization.FactStatus.established else .negated
   let statute := fun (law rule : ObjectId) =>
     if (law,rule) == basis.property then Organization.FactStatus.established else .negated
-  m.holder == key "participatingRuralWorker" && m.participates == key "participatesInRuralCollective" &&
-    m.participatingOrganization == key "ruralCollectiveEconomicOrganization" &&
-    m.participatingOrganization == ruralOperatingSystem.actor &&
+  boundedRuralRights.holder == key "participatingRuralWorker" && boundedRuralRights.participates == key "participatesInRuralCollective" &&
+    boundedRuralRights.participatingOrganization == key "ruralCollectiveEconomicOrganization" &&
+    boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor &&
     boundedRuralRights.participantOrganizationCharacter.property ==
       (key "ruralScope", publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
     m.modality == m.rule.effect && m.modality == .right &&
-    m.statutoryScope == key "statutoryActivityScope" && basis.subject == m.statutoryScope &&
+    boundedRuralRights.statutoryScope == key "statutoryActivityScope" && basis.subject == boundedRuralRights.statutoryScope &&
     basis.property == (key "applicableScopeLaw", key "prescribedScope") &&
-    [m.operate, m.land, m.hill, m.sideline, m.raise, m.livestock] ==
+    [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.raise, boundedRuralRights.livestock] ==
       ["householdOperation", "retainedPlot", "retainedHill", "householdSideline",
        "raiseRetainedLivestock", "retainedLivestock"].map key &&
-    [m.operate, m.raise].all (fun act =>
-      [m.land, m.hill, m.sideline, m.livestock].all fun target =>
+    [boundedRuralRights.operate, boundedRuralRights.raise].all (fun act =>
+      [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline, boundedRuralRights.livestock].all fun target =>
         check participant statute (fun _ _ _ => .established) act target ==
           (if pairs.contains (act, target) then .established else .negated)) &&
     pairs.all fun (act, target) =>

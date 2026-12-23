@@ -26,56 +26,56 @@ private def ownershipValid : Bool :=
   let decideFor := fun (kind : ObjectId) =>
     resourceOwnership.ownershipForLegalBasis
       (fun k => if k == m.resources || k == kind then .established else .negated)
-  m.openExamples && m.quantified == .universal && m.state == stateNature.subject &&
-    m.resources == key "naturalResources" && m.naturalCharacter == key "naturalCharacter" &&
-    [m.mineralDeposit, m.waters] == [key "mineralDeposit", key "waters"] &&
+  resourceOwnership.openExamples && resourceOwnership.quantified == .universal && resourceOwnership.state == stateNature.subject &&
+    m.resources == key "naturalResources" && resourceOwnership.naturalCharacter == key "naturalCharacter" &&
+    [resourceOwnership.mineralDeposit, resourceOwnership.waters] == [key "mineralDeposit", key "waters"] &&
     [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland, resourceOwnership.tidalFlat] == groups &&
-    [m.exceptionForest, m.exceptionMountain, m.exceptionGrassland, m.exceptionWasteland,
-      m.exceptionTidalFlat] == groups &&
-    resourceOwnership.defaultOwnershipCharacter.subject == m.state &&
+    [resourceOwnership.exceptionForest, resourceOwnership.exceptionMountain, resourceOwnership.exceptionGrassland, resourceOwnership.exceptionWasteland,
+      resourceOwnership.exceptionTidalFlat] == groups &&
+    resourceOwnership.defaultOwnershipCharacter.subject == resourceOwnership.state &&
     resourceOwnership.defaultOwnershipCharacter.property ==
       (key "belongsByDefault", key "stateOwnership", publicOwnershipFoundation.allPeopleOwner,
        publicOwnershipFoundation.ownershipByAll) &&
-    m.collectiveOwnerMode == key "legallyCollectiveOwnership" &&
-    resourceOwnership.collectiveOwnershipCharacter.subject == m.collectiveOwnerMode &&
+    resourceOwnership.collectiveOwnerMode == key "legallyCollectiveOwnership" &&
+    resourceOwnership.collectiveOwnershipCharacter.subject == resourceOwnership.collectiveOwnerMode &&
     resourceOwnership.collectiveOwnershipCharacter.property ==
       (key "belongsCollectively", publicOwnershipFoundation.collectiveOwner) &&
-    [m.mineralDeposit, m.waters].all (fun kind =>
+    [resourceOwnership.mineralDeposit, resourceOwnership.waters].all (fun kind =>
       decideFor kind (fun _ _ => .established) (fun _ => .established) == (.established, .negated)) &&
     groups.all fun kind =>
       decideFor kind (fun law rule =>
         if law == key "collectiveExceptionLaw" && rule == key "prescribesCollectiveException"
         then .established else .negated)
-        (fun mode => if mode == m.collectiveOwnerMode then .established else .negated) ==
+        (fun mode => if mode == resourceOwnership.collectiveOwnerMode then .established else .negated) ==
           (.negated, .established) &&
       decideFor kind (fun _ _ => .undetermined) (fun _ => .established) == (.undetermined, .undetermined) &&
       decideFor kind (fun _ _ => .established) (fun _ => .undetermined) == (.undetermined, .undetermined)
 
 private def dutiesValid : Bool :=
   let m := duties.expected
-  m.state == stateNature.subject && m.resources == ownership.expected.resources &&
+  protectResources.state == stateNature.subject && m.resources == ownership.expected.resources &&
     m.guarantee == m.reasonableUse.effect && m.protection == m.preserve.effect &&
     m.guarantee == .duty && m.protection == .duty &&
     protectResources.reasonableUseTarget.subject == m.resources &&
     protectResources.reasonableUseTarget.property == (key "useNaturalResources", key "reasonableUseQuality") &&
     protectResources.reasonableUseFor .established
       (fun resource => if resource == m.resources then .established else .negated) == .established &&
-    m.precious == key "preciousSpeciesQualifier" && [m.animal, m.plant] == [key "animal", key "plant"] &&
-    [m.animal, m.plant].all fun kind =>
+    protectResources.precious == key "preciousSpeciesQualifier" && [protectResources.animal, protectResources.plant] == [key "animal", key "plant"] &&
+    [protectResources.animal, protectResources.plant].all fun kind =>
       let query := protectResources.preserveFor .established
         (fun k => if k == kind then .established else .negated)
-      query (fun q => if q == m.precious then .established else .negated) == .established &&
+      query (fun q => if q == protectResources.precious then .established else .negated) == .established &&
       query (fun _ => .undetermined) == .undetermined && query (fun _ => .negated) == .negated
 
 private def banValid : Bool :=
   let m := ban.expected
   m.modality == m.rule.effect && m.rule.effect == .prohibition &&
-    m.anyone == .universal && m.anyMeans == .universal && m.resources == ownership.expected.resources &&
-    [m.organization, m.person] == [key "organizations", key "persons"] &&
+    prohibitEncroachment.anyone == .universal && prohibitEncroachment.anyMeans == .universal && m.resources == ownership.expected.resources &&
+    [prohibitEncroachment.organization, prohibitEncroachment.person] == [key "organizations", key "persons"] &&
     prohibitEncroachment.prohibitedMeans.subject == key "anyMeansScope" &&
-    [m.encroach, m.damage] == [key "encroachResources", key "damageResources"] &&
-    prohibitEncroachment.prohibitedMeans.property == [m.encroach, m.damage] &&
-    [m.organization, m.person].all fun actor => [m.encroach, m.damage].all fun act =>
+    [prohibitEncroachment.encroach, prohibitEncroachment.damage] == [key "encroachResources", key "damageResources"] &&
+    prohibitEncroachment.prohibitedMeans.property == [prohibitEncroachment.encroach, prohibitEncroachment.damage] &&
+    [prohibitEncroachment.organization, prohibitEncroachment.person].all fun actor => [prohibitEncroachment.encroach, prohibitEncroachment.damage].all fun act =>
       let query := prohibitEncroachment.prohibitionFor .established
         (fun k => if k == actor then .established else .negated)
         (fun k => if k == m.resources then .established else .negated)

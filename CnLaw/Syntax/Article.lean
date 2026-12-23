@@ -3262,17 +3262,31 @@ private def alternativesAtExport (body : TSyntax `term) : List (TSyntax `ident) 
         return inheritedAlternatives source.getId node.raw
   return exportedAlternatives body
 
-/-- A description can own an identity and its attribution at the same
-    phrase. This is only a candidate: check the elaborated subject below. -/
-private def attributedPhrase? (body : TSyntax `term) :
-    Option (TSyntax `ident × TSyntax `ident) := do
+/-- Check the resolved declaration, not just the presence of a dotted name.
+    A local binder with the same spelling does not establish an edge. -/
+private def verifyModelRead (target source : Ident) (message : String) : MacroM (TSyntax `command) := do
+  let diagnostic := Syntax.mkStrLit message
+  `(run_cmd do
+    let info ← Lean.getConstInfo ``$target
+    unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
+      throwError $diagnostic:str)
+
+/-- Two models on a phrase can denote one result when the first is its
+    subject or a local name for an input to its only evaluator. Verify the
+    elaborated dependency before publishing the result. -/
+private def dependentPhrase? (body : TSyntax `term) :
+    Option (Ident × Ident × Bool) := do
   let `(($formalize:term) $_:term) := body | none
   let `(fun $node:ident => $localBody:term) := formalize | none
-  let `(model $subject:ident $[: $_:term]? := $_:term => $inner:term) := localBody | none
+  let `(model $subject:ident $[: $_:term]? := $source:term => $inner:term) := localBody | none
   let `(model $attr:ident : $ty:term := $value:term => $last:term) := inner | none
   guard (last.raw.isIdent && node.getId == last.raw.getId)
-  guard (mentionsBinding `PropertyAttribution ty.raw && mentionsBinding subject.getId value.raw)
-  return (subject, attr)
+  guard (mentionsBinding subject.getId value.raw)
+  let attribution := mentionsBinding `PropertyAttribution ty.raw
+  let rhs := if value.raw.isOfKind ``Lean.Parser.Term.paren then value.raw[1] else value.raw
+  guard (attribution || (source.raw.isIdent && !source.raw.getId.getPrefix.isAnonymous &&
+    rhs.isOfKind ``Lean.Parser.Term.«fun»))
+  return (subject, attr, attribution)
 
 private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModelWord) (tree : Syntax)
     (scope : Option (TSyntax `term) := none) :
@@ -3322,15 +3336,20 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
     let result ← `(export_term $name models $catalogue => $body)
     let declarations := declarations ++ nested
     let single := if written.isNone && offers.isEmpty then directPhraseExport? originalBody else none
-    let attribution := if written.isNone && offers.isEmpty && roster.isNone then
-      attributedPhrase? originalBody else none
-    let declarations ← match roster <|> single <|> attribution.map Prod.snd, scope with
+    let dependent := if written.isNone && offers.isEmpty && roster.isNone then
+      dependentPhrase? originalBody else none
+    let declarations ← match roster <|> single <|> dependent.map (·.2.1), scope with
       | some selected, some editions =>
         let exportedModel := modelExportName (mkIdentFrom name (termExportName mapping name.getId))
         let bound := mkIdentFrom selected (mapping ++ selected.getId)
-        let declarations ← match attribution with
+        let declarations ← match dependent with
           | none => pure declarations
-          | some (subject, _) => do
+          | some (subject, _, false) => do
+            let identity := mkIdentFrom subject (mapping ++ subject.getId)
+            let check ← verifyModelRead bound identity
+              "the exported evaluator must use the input from its own phrase"
+            pure (declarations.push check)
+          | some (subject, _, true) => do
             let identity := mkIdentFrom subject (mapping ++ subject.getId)
             let check ← `(run_cmd do
               let attr ← Lean.getConstInfo ``$bound
@@ -5487,12 +5506,8 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   -- sentence's data result. Check the actual constants after elaboration:
   -- a shadowed binder or a value-equal copy cannot establish this edge.
   let verifyReads := fun (source : Ident) (queries : Array NamedModelWord) =>
-    queries.mapM fun query => do
-      let target := query.bound
-      `(run_cmd do
-        let info ← Lean.getConstInfo ``$target
-        unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
-          throwError "inferred sentence result is not read by its query")
+    queries.mapM fun query =>
+      verifyModelRead query.bound source "inferred sentence result is not read by its query"
   let mut checks := #[]
   let soleEvaluator := match results with
     | #[(name, _)] => phrases.any (fun p => p.name.getId == name && isQuery p)

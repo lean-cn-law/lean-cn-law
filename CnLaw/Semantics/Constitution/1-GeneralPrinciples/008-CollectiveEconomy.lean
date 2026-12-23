@@ -295,7 +295,7 @@ formalized_article article8
     | NOUN  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
         | VERB "参加" =>
-            model root_field participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
+            model participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
               { explanation := "与农村集体经济组织的参加关系，不当然等同现行法上的登记成员身份。" }
         | NOUN export_term ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
           | NOUN "农村" =>
@@ -312,7 +312,7 @@ formalized_article article8
                 { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。" }
           , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。"
               formalization := fun node =>
-                model root_field participatingOrganization := boundedRuralRights.rightsOrganizationHead =>
+                model participatingOrganization := boundedRuralRights.rightsOrganizationHead =>
                 model participantOrganizationCharacter :
                   (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                   ⟨participatingOrganization, (boundedRuralRights.rightsRuralScope,
@@ -322,7 +322,7 @@ formalized_article article8
               (fun facts worker relation group => facts worker relation group) =>
                 { explanation := "参加组织限定权利主体，不能仅据住所认定。" }
       | NOUN "劳动者" =>
-          model root_field holder : ObjectId := ⟨"cn.constitution.art8.participatingRuralWorker"⟩ =>
+          model holder : ObjectId := ⟨"cn.constitution.art8.participatingRuralWorker"⟩ =>
             { explanation := "权利主体是满足修饰条件的劳动者，不是任意农村居住人。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
@@ -353,8 +353,8 @@ formalized_article article8
                   { explanation := "法定范围须分别核对到动作和对象。" }
             , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。"
                 formalization := fun node =>
-                  model root_field statutoryScope := boundedRuralRights.statutoryScopeHead =>
-                  model root_field scopeBasis :=
+                  model statutoryScope := boundedRuralRights.statutoryScopeHead =>
+                  model scopeBasis :=
                     (boundedRuralRights.prescribedBy boundedRuralRights.scopeLaw boundedRuralRights.scopePrescription statutoryScope) => node }
           | ADP "内" =>
               model legallyWithin : (FactStatus → FactStatus → FactStatus) :=
@@ -365,15 +365,15 @@ formalized_article article8
         | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
           | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
             | VERB "经营" =>
-                model root_field operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
+                model operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。" }
             | NOUN collect operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
               | NOUN "自留地" export_term retainedPlotTerm =>
-                  model root_field land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
+                  model land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
               | PUNCT "、"
               | NOUN "自留山" .conj export_term retainedHillTerm =>
-                  model root_field hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
+                  model hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
                     { explanation := "与自留地分别列入经营范围。" }
               | PUNCT "、"
               | NOUN .conj export_term householdSidelineTerm  -- AI 层级原文：名词短语｜家庭副业
@@ -385,7 +385,7 @@ formalized_article article8
                       { explanation := "与自留地、自留山各为经营对象，不把饲养并入这一名词。" }
                 , { description := "经营的第三个对象，不解释为无限范围的营业权。"
                     formalization := fun node =>
-                      model root_field sideline := boundedRuralRights.sidelineHead =>
+                      model sideline := boundedRuralRights.sidelineHead =>
                       model sidelineCharacter : (PropertyAttribution ObjectId ObjectId) :=
                         ⟨sideline, boundedRuralRights.sidelineHousehold⟩ => node }
           | CCONJ "和" =>
@@ -394,10 +394,10 @@ formalized_article article8
                   { explanation := "经营的三项和饲养的一项分别核对，不交叉配对。" }
           | VERB .conj  -- AI 层级原文：动词短语｜饲养自留畜
             | VERB "饲养" =>
-                model root_field raise : ObjectId := ⟨"cn.constitution.art8.raiseRetainedLivestock"⟩ =>
+                model raise : ObjectId := ⟨"cn.constitution.art8.raiseRetainedLivestock"⟩ =>
                   { explanation := "另一谓语；专门作用于后接自留畜。" }
             | NOUN "自留畜" export_term retainedLivestockTerm =>
-                model root_field livestock : ObjectId := ⟨"cn.constitution.art8.retainedLivestock"⟩ =>
+                model livestock : ObjectId := ⟨"cn.constitution.art8.retainedLivestock"⟩ =>
                   { explanation := "饲养的对象；该权利也受法律规定范围限制。" }
       , { description := "适用法源、主体条件、经核的法定范围和所列活动都须明确。",
           formalization := fun node =>
