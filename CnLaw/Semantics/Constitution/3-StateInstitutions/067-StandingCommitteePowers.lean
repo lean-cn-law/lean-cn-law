@@ -1190,7 +1190,7 @@ private def legislationAgrees (model : Authority) : Bool :=
   | _, _, _ => false
 
 private def supervisionAgrees (e : Edition) (model : Authority) : Bool :=
-  let agencyIds : List OrgId :=
+  let agencyIds : List ObjectId :=
     [⟨"cn-state-council"⟩, ⟨"cn-cmc"⟩] ++
       (if e == .amended2018 then [⟨"cn-nsc"⟩] else []) ++ [⟨"cn-spc"⟩, ⟨"cn-spp"⟩]
   match clausesAt model 6, clausesAt model 7, clausesAt model 8 with

@@ -168,7 +168,7 @@ private def actions54 : List (NKind × ObjectId) :=
   [(.duty, ⟨"cn.constitution.art54.maintain"⟩), (.prohibition, ⟨"cn.constitution.art54.endanger"⟩)]
 #guard maintainedAspects == objects54 && endangeredAspects == objects54
 #guard homeland == NationalDefense.constitutionalMissions.homeland && endangered == homeland
-private def member54 (s : FactStatus) (e p : ObjectId) (org : OrgId) (group : ObjectId) :=
+private def member54 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
   if e == event54 && p == person54 && org == GeneralPrinciple.stateNature.subject.id &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def evidence54 (e p step owner item : ObjectId) (s : FactStatus)

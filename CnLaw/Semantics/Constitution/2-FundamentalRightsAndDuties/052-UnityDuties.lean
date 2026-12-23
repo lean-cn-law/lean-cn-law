@@ -115,10 +115,10 @@ private def national52 := CnLawNational.N.Constitution.S001.i_119.rules
   parts.contains ["全国","各民族"] && parts.contains ["各","民族"]
 
 private def country52 := GeneralPrinciple.stateNature.subject.id
-private def stateGoal52 : PropertyAttribution OrgId ObjectId :=
+private def stateGoal52 : PropertyAttribution ObjectId ObjectId :=
   ⟨country52, ⟨"cn.constitution.art52.unity"⟩⟩
 private def communityGoal52 :
-    PropertyAttribution (OrgId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId :=
+    PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId :=
   ⟨(country52, .universal, ethnicEquality.community), protectionAndRelations.unity⟩
 #guard maintainUnity.model.expected.nationalUnity == stateGoal52
 #guard maintainUnity.model.expected.ethnicUnity == communityGoal52

@@ -228,7 +228,7 @@ private def support := encourageCreativeWork.model.expected.supportRule
 
 private def one (x : ObjectId) (s : FactStatus := .established) (y : ObjectId) : FactStatus :=
   if x == y then s else .negated
-private def state (id : OrgId) : FactStatus :=
+private def state (id : ObjectId) : FactStatus :=
   if id == encourageCreativeWork.state then .established else .negated
 private def citizenAndCreative (kind : ObjectId) : FactStatus :=
   if kind == encourageCreativeWork.holder || kind == encourageCreativeWork.creative then .established else .negated

@@ -429,7 +429,7 @@ open LaborAndEmployment RetirementAndSupport HealthAndSports
 private def case45 : ObjectId := ⟨"case"⟩
 private def citizen45 : ObjectId := ⟨"person"⟩
 private def facts45 : List FactStatus := [.established, .negated, .undetermined]
-private def from45 (provider : Sum OrgId ObjectId) : FactStatus :=
+private def from45 (provider : Sum ObjectId ObjectId) : FactStatus :=
   match provider with
   | .inl g => if g == GeneralPrinciple.stateNature.subject.id then .established else .undetermined
   | .inr s => if s == protectRetiredLife.society then .negated else .undetermined

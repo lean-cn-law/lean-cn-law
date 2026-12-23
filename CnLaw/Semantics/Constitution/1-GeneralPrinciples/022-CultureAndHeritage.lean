@@ -418,7 +418,7 @@ open developCulture in
       (·.2.2.2 != .established) == [(.duty, developServices, obj, .negated)]
 
 open protectHeritage in
-private def protectionOn (who : OrgId) (target missing : ObjectId) :=
+private def protectionOn (who : ObjectId) (target missing : ObjectId) :=
   dutyForObject .established who testedRelic
     (fun obj kind => if obj == testedRelic && kind == target then .established else .negated)
     (fun obj kind key => if obj != testedRelic || kind != target then .negated

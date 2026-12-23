@@ -474,7 +474,7 @@ private def firstRule := laborRights.model.expected.rightAndDuty
 
 private def base := employmentMeasures.model.expected.unconditionalMeasures
 private def qualified := employmentMeasures.model.expected.qualifiedImprovement
-private def state (id : OrgId) : FactStatus :=
+private def state (id : ObjectId) : FactStatus :=
   if id == employmentMeasures.government then .established else .negated
 #guard base.effect.2.length == 3
 #guard qualified.effect.2.length == 2

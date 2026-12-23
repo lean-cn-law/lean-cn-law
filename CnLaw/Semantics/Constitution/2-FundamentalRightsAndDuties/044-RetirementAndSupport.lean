@@ -185,7 +185,7 @@ private def protection := protectRetiredLife.model.expected.protection
 #guard sentences.all (·.source.provision.paragraph == "1")
 #guard national.map (·.kind) == [implement.effect.1, protection.effect.1]
 
-private def actor (id : OrgId) : FactStatus :=
+private def actor (id : ObjectId) : FactStatus :=
   if id == implementRetirement.state then .established else .negated
 private def membership (worker employer : ObjectId) (status : FactStatus := .established) :
     ObjectId → ObjectId → FactStatus :=

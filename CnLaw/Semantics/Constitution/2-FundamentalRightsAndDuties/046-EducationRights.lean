@@ -196,7 +196,7 @@ private def observedEducation (person : ObjectId) (status : FactStatus) :=
     if key == educationOfCitizens.citizen then .established else .negated) == .established)
 #guard observedEducation ⟨"article46.case.other"⟩ .established == .undetermined
 
-private def state (id : OrgId) : FactStatus :=
+private def state (id : ObjectId) : FactStatus :=
   if id == cultivateFullDevelopment.state then .established else .negated
 #guard [cultivateFullDevelopment.youth, cultivateFullDevelopment.adolescents,
     cultivateFullDevelopment.children].all (fun ageGroup =>

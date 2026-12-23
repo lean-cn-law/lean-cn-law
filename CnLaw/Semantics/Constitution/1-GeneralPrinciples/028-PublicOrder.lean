@@ -280,7 +280,7 @@ private def caseId : ObjectId := ⟨"case.reviewed-record"⟩
 private def misalignedCase : ObjectId := ⟨"case.other-record"⟩
 private def namedPerson : ObjectId := ⟨"case.person"⟩
 
-private def orderDutiesOn (edition : Edition) (scope : FactStatus) (who : OrgId) (incident person : ObjectId)
+private def orderDutiesOn (edition : Edition) (scope : FactStatus) (who : ObjectId) (incident person : ObjectId)
     (classify : ObjectId → ObjectId → FactStatus)
     (object : ObjectId → ObjectId → ObjectId → FactStatus)
     (recognizedCrime : ObjectId → FactStatus)

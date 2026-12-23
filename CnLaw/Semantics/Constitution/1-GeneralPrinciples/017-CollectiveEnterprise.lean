@@ -499,7 +499,7 @@ open CnLaw.Semantics.Constitution.StateEnterprise in
   let assess := m.expected.2.2 .established
   let yes := fun (_ : ObjectId) => FactStatus.established
   let evidence := fun (_ _ _ : ObjectId) => FactStatus.established
-  let planned := fun (_ _ _ : ObjectId) (_ : OrgId) => FactStatus.established
+  let planned := fun (_ _ _ : ObjectId) (_ : ObjectId) => FactStatus.established
   assess (fun id => if id == operateAutonomously.stateRun then .established else .negated)
     evidence planned evidence == .negated &&
   assess yes evidence (fun act _ _ _ =>

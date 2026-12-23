@@ -446,7 +446,7 @@ private def states40 : List FactStatus := [.established, .negated, .undetermined
                constitutes := fun _ _ => .negated }
     active40 f == (scope.and holder).and ((org.or person).and (free.or secret))
 
-private def classify40 (day : Nat) (who : ObjectId) (state : OrgId) (kind : ObjectId) : FactStatus :=
+private def classify40 (day : Nat) (who : ObjectId) (state : ObjectId) (kind : ObjectId) : FactStatus :=
   if day == key.instant && who == key.rightHolder && state == GeneralPrinciple.stateNature.subject.id &&
       kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
 #guard [freedom, secrecy].all fun right =>

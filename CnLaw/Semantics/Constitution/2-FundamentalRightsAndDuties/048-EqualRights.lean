@@ -264,7 +264,7 @@ private def cadre := stateEqualityMeasures.model.expected.cadreRule
 
 private def women (kind : ObjectId) : FactStatus :=
   if kind == equalLifeRights.women then .established else .negated
-private def state (id : OrgId) : FactStatus :=
+private def state (id : ObjectId) : FactStatus :=
   if id == stateEqualityMeasures.state then .established else .negated
 #guard [equalLifeRights.political, equalLifeRights.economic, equalLifeRights.cultural,
     equalLifeRights.social, equalLifeRights.family].all (fun context =>

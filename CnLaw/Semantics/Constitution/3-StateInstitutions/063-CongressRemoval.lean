@@ -173,7 +173,7 @@ private def rows63 := article63.reviewProjection.sentences
         groups.contains ["中央军事委员会主席","和","中央军事委员会其他组成人员"]
 
 
-private def ownership63 : List (OrgId × List Personnel.Office) :=
+private def ownership63 : List (ObjectId × List Personnel.Office) :=
   [(CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id,[.president,.vicePresident]),
    (stateCouncilOrgId,[.premier,.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
    (centralMilitaryCommissionOrgId,[.militaryChair,.militaryMember]),

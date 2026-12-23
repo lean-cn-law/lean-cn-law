@@ -182,7 +182,7 @@ open CnLaw.Objects CnLaw.Semantics.Constitution
     e.sourceSegments.map (·.firstToken) == [3 + 2 * idx, 15])
 
 private def holder35 : ObjectId := ⟨"case.speaker"⟩
-private def citizen35 (holder : ObjectId) (nation : OrgId) (kind : ObjectId) : FactStatus :=
+private def citizen35 (holder : ObjectId) (nation : ObjectId) (kind : ObjectId) : FactStatus :=
   if holder == holder35 && nation == GeneralPrinciple.stateNature.subject.id &&
      kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
 

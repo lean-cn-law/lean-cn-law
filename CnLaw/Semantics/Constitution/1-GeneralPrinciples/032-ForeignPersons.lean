@@ -350,12 +350,12 @@ private def identityFor (holder category aspect : ObjectId) : FactStatus :=
   if holder == claimant && category == protectAndComply.foreignPerson &&
     aspect == protectAndComply.foreignLink then .established else .undetermined
 
-private def presenceEvidence (status : FactStatus) (holder : ObjectId) (country : OrgId)
+private def presenceEvidence (status : FactStatus) (holder : ObjectId) (country : ObjectId)
     (location : ObjectId) : FactStatus :=
   if holder == claimant && country == GeneralPrinciple.stateNature.subject.id &&
     location == protectAndComply.territory then status else .undetermined
 
-private def covered (who : OrgId) (holder key : ObjectId) (inside : FactStatus) :=
+private def covered (who : ObjectId) (holder key : ObjectId) (inside : FactStatus) :=
   protectAndComply.rightOfHolder who .established holder key identityFor (presenceEvidence inside)
     fun person item basis =>
       if person == claimant && item == protectAndComply.protectedInterest &&

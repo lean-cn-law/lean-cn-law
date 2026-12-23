@@ -570,7 +570,7 @@ private def scopedPermission (partnerLawfulness : FactStatus) :=
 
 private def jointHolder : ObjectId := ⟨"facts.joint-holder"⟩
 private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
-private def located (id : ObjectId) (whereId : OrgId) (kind : ObjectId) :=
+private def located (id : ObjectId) (whereId : ObjectId) (kind : ObjectId) :=
   if id == jointHolder && whereId == entitiesComply.territory && kind == entitiesComply.domesticPresence
   then FactStatus.established else .negated
 private def jointClassification (operation : FactStatus) (id kind facet : ObjectId) : FactStatus :=

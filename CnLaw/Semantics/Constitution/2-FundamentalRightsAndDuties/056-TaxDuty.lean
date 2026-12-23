@@ -98,7 +98,7 @@ private def basis56 : ObjectId := ⟨"article"⟩
 private def other56 : ObjectId := ⟨"other"⟩
 private def action56 : ObjectId := ⟨"cn.constitution.art56.payTax"⟩
 private def states56 : List FactStatus := [.established,.negated,.undetermined]
-private def identity56 (s : FactStatus) (person period : ObjectId) (org : OrgId) (group : ObjectId) :=
+private def identity56 (s : FactStatus) (person period : ObjectId) (org : ObjectId) (group : ObjectId) :=
   if person == payer && period == year && org == GeneralPrinciple.stateNature.subject.id &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def authority56 (s : FactStatus) (l r t y : ObjectId) :=

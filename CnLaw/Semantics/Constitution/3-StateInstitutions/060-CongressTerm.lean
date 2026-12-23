@@ -348,7 +348,7 @@ private def blocked60 (key : ObjectId) (s : FactStatus) (ev issue condition targ
   if ev == key && issue == ⟨"cn.constitution.art60.emergency"⟩ &&
       condition == ⟨"cn.constitution.art60.prevent"⟩ && target == presiding.election then s
   else .undetermined
-private def ballot60 (key : ObjectId) (actor : OrgId) (t : Tally)
+private def ballot60 (key : ObjectId) (actor : ObjectId) (t : Tally)
     (ev : ObjectId) (who : CnLaw.Objects.ObjectRef) (members vote : ObjectId)
     (delay : ObjectId × ObjectId) (extension : ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
   if ev == key && who == .organization actor && members == ⟨"cn.constitution.art60.members"⟩ &&

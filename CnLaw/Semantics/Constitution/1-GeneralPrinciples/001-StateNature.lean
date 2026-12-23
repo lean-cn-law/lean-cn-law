@@ -665,7 +665,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 namespace CnLaw.ConstitutionArticle1Checks
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Syntax
-open CnLaw.Objects (ObjectId PersonId TemporalObjectRelation)
+open CnLaw.Objects (ObjectId TemporalObjectRelation)
 open CnLaw.TemporalValidity (Day)
 
 private def nature := "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"

@@ -229,7 +229,7 @@ open developTalent in
   trainingFor .established ⟨"other"⟩ (fun _ => .established) (fun _ => .established) == (.negated, train)
 
 open developTalent in
-private def supported (issuer : OrgId) (choice : Option Lean.Name) (expected : ObjectId) (missing : ObjectId) :=
+private def supported (issuer : ObjectId) (choice : Option Lean.Name) (expected : ObjectId) (missing : ObjectId) :=
   (conditionsFor issuer choice onlyProfessional
     (fun act obj purpose target => if act == expected && obj == conditions &&
       purpose == exercise && target == role then .established else .negated)

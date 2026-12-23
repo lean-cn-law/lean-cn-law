@@ -185,7 +185,7 @@ private def person55 : ObjectId := ⟨"person"⟩
 private def other55 : ObjectId := ⟨"other"⟩
 private def provision55 : ObjectId := ⟨"provision"⟩
 private def states55 : List FactStatus := [.established,.negated,.undetermined]
-private def member55 (s : FactStatus) (e p : ObjectId) (org : OrgId) (group : ObjectId) :=
+private def member55 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
   if e == event55 && p == person55 && org == GeneralPrinciple.stateNature.subject.id &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def defensePairs := [(constitutionalMissions.protectCountry,safeguardHomeland.homeland),

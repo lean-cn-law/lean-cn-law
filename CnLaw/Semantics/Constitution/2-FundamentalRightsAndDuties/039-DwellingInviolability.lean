@@ -283,7 +283,7 @@ private def states39 : List FactStatus := [.established, .negated, .undetermined
 
 private def classify39 (person kind : ObjectId) : FactStatus :=
   if person == resident && kind == defineCitizenship.person then .established else .undetermined
-private def nationality39 (day : Nat) (person : ObjectId) (country : OrgId) (relation kind : ObjectId) :=
+private def nationality39 (day : Nat) (person : ObjectId) (country : ObjectId) (relation kind : ObjectId) :=
   if day == 5 && person == resident && country == defineCitizenship.nationalityState &&
       relation == defineCitizenship.hasNationality && kind == defineCitizenship.nationality
   then FactStatus.established else FactStatus.undetermined

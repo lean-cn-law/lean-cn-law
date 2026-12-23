@@ -217,7 +217,7 @@ open CnLaw.Semantics.Constitution
 private def person43 : ObjectId := ⟨"worker"⟩
 private def event43 : ObjectId := ⟨"event"⟩
 private def states43 : List FactStatus := [.established, .negated, .undetermined]
-private def actor43 (g : OrgId) : FactStatus :=
+private def actor43 (g : ObjectId) : FactStatus :=
   if g == GeneralPrinciple.stateNature.subject.id then .established else .negated
 
 #guard states43.all fun actual =>

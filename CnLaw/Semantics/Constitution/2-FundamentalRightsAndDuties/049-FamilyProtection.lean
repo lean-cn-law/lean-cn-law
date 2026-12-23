@@ -260,7 +260,7 @@ private def one49 : ObjectId := ⟨"person1"⟩
 private def two49 : ObjectId := ⟨"person2"⟩
 private def known49 (ok : Bool) : FactStatus := if ok then .established else .undetermined
 private def statuses49 : List FactStatus := [.established,.undetermined,.negated]
-private def state49 (org : OrgId) := known49 (org == GeneralPrinciple.stateNature.subject.id)
+private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject.id)
 #guard protectFamily.protectedGroups ==
   [protectFamily.marriage,protectFamily.family,protectFamily.mother,EducationRights.cultivateFullDevelopment.children]
 #guard protectFamily.protectionAt event49 .established state49

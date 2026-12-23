@@ -222,11 +222,11 @@ private def unit : CnLaw.Objects.ObjectRef := .organization ⟨"cn-npc-ethnic-co
 private def states : List FactStatus := [.established, .negated, .undetermined]
 private def editions : List CnLaw.Semantics.Constitution.Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-private def listed : List OrgId := [
+private def listed : List ObjectId := [
   ⟨"cn-npc-ethnic-committee"⟩, ⟨"cn-npc-constitution-law-committee"⟩,
   ⟨"cn-npc-finance-economy-committee"⟩, ⟨"cn-npc-education-science-culture-health-committee"⟩,
   ⟨"cn-npc-foreign-affairs-committee"⟩, ⟨"cn-npc-overseas-chinese-committee"⟩]
-private def additional : OrgId := ⟨"not-listed"⟩
+private def additional : ObjectId := ⟨"not-listed"⟩
 #guard editions.all fun edition => (establishment.modelAt edition).any fun model =>
   let (issuer, kind, action, named, mayEstablish) := model.expected
   issuer == powerOrgans.npc && kind == .power && action == ⟨"cn.constitution.art70.establish"⟩ &&

@@ -79,7 +79,7 @@ private def norms58 := CnLawNational.N.Constitution.S001.i_126.rules
     parts.contains ["行使","国家立法权"] && parts.contains ["国家","立法权"]
 private def offices58 : List CnLaw.Objects.ObjectRef := [.organization npcOrgId,.organization npcscOrgId]
 private def action58 : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩
-private def target58 : PropertyAttribution OrgId ObjectId :=
+private def target58 : PropertyAttribution ObjectId ObjectId :=
   ⟨GeneralPrinciple.stateNature.subject.id, ⟨"cn.constitution.art58.legislativePower"⟩⟩
 #guard legislation.actors == offices58
 #guard (rows58.map (·.source.quotation)).eraseDups == norms58.map (·.quote)
@@ -96,8 +96,8 @@ private def ref58 : ObjectId := ⟨"provision"⟩
 private def other58 : ObjectId := ⟨"other"⟩
 private def states58 : List FactStatus := [.established,.negated,.undetermined]
 private def evidence58 (a : CnLaw.Objects.ObjectRef) (e r : ObjectId) (act : ObjectId)
-    (t : PropertyAttribution OrgId ObjectId) (s : FactStatus)
-    (actor : CnLaw.Objects.ObjectRef) (event ref : ObjectId) (step : ObjectId) (target : PropertyAttribution OrgId ObjectId) :=
+    (t : PropertyAttribution ObjectId ObjectId) (s : FactStatus)
+    (actor : CnLaw.Objects.ObjectRef) (event ref : ObjectId) (step : ObjectId) (target : PropertyAttribution ObjectId ObjectId) :=
   if (a,e,r,act,t) == (actor,event,ref,step,target) then s else .undetermined
 private def right58 (a : CnLaw.Objects.ObjectRef) := evidence58 a event58 ref58 action58 target58
 

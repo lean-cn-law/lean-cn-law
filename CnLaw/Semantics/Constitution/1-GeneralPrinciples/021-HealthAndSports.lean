@@ -424,7 +424,7 @@ open promoteSports in
 #guard (health.duties ⟨"other"⟩).isEmpty && (sport.duties ⟨"other"⟩).isEmpty
 
 open promotePublicHealth in
-private def observedMeasures (authority : OrgId) (branch : ObjectId) (missing : ObjectId) :=
+private def observedMeasures (authority : ObjectId) (branch : ObjectId) (missing : ObjectId) :=
   measuresOn authority .established organizer clinic (fun _ _ => .negated)
     (fun who kind country =>
       if who == organizer && kind == branch && country == state then .established else .negated)

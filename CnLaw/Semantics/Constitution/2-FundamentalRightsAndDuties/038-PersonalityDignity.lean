@@ -268,7 +268,7 @@ private def classify38 (person kind : ObjectId) : FactStatus :=
   if person == subject && kind == CitizenshipAndRights.defineCitizenship.person
   then .established else .undetermined
 
-private def nationality38 (day : Nat) (person : ObjectId) (country : OrgId)
+private def nationality38 (day : Nat) (person : ObjectId) (country : ObjectId)
     (relation kind : ObjectId) : FactStatus :=
   if day == 4 && person == subject && country == GeneralPrinciple.stateNature.subject.id &&
     relation == CitizenshipAndRights.defineCitizenship.hasNationality &&

@@ -159,7 +159,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
 open CnLaw.Semantics.Constitution.StateCouncilTerm (limit)
-private def council : OrgId := ⟨"cn-state-council"⟩
+private def council : ObjectId := ⟨"cn-state-council"⟩
 #guard leadership.rule == (⟨⟨"cn.office.premier"⟩⟩, ⟨"cn.constitution.art88.lead"⟩, council, ⟨"cn.constitution.art88.work"⟩)
 #guard assistance.assistants == [⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
 #guard assistance.appliesTo ⟨⟨"cn.office.vicePremier"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩ && assistance.appliesTo ⟨⟨"cn.office.stateCouncillor"⟩⟩ ⟨⟨"cn.office.premier"⟩⟩

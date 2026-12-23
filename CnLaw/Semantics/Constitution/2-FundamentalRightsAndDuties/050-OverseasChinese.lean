@@ -135,7 +135,7 @@ private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 private def event50 : ObjectId := ⟨"event"⟩
 private def person50 : ObjectId := ⟨"claimant"⟩
 private def actual50 (ok : Bool) : FactStatus := if ok then .established else .undetermined
-private def state50 (actor : OrgId) := actual50 (actor == GeneralPrinciple.stateNature.subject.id)
+private def state50 (actor : ObjectId) := actual50 (actor == GeneralPrinciple.stateNature.subject.id)
 private def statuses50 : List FactStatus := [.established,.negated,.undetermined]
 private def cases50 := [(overseas, legitimate), (returnee, lawful), (relative, lawful)]
 private def objects50 := [protectOverseas.right, interest]
