@@ -6,6 +6,8 @@
 
 先查具名节点的直接调用，再查整句投影和按版返回值。例如第 095 条的 `ordinaryLocal.required` 已可供本句和测试直接调用。`ordinaryLocal.model.reading` 保存解释和法源，`ordinaryLocal.model.expected` 保存整句选出的值。移除 `required` 的 `root_field` 后，直接调用仍通过，但整句返回的结构会失去该字段。核对生成的 `model.Shape` 和按版使用者才能判断接口是否改变。术语登记不能替代这种检查。
 
+规则和个案查询使用相同的主体、动作与对象时，先在规则节点组合一次。第 093 条的 `occurrenceAt` 从 `leadership.mandate` 解构角色，再按事件和时点查证。内核可从直接依赖识别唯一的整句结果，省去 `root_field`。保持原文与证据不变，只交换主体和对象，查询回归应失败。没有事件证据时，法定职权仍存在，个案结果保持未知。
+
 核对引用时，先确定目标节点、版本和时点，再检查该处沿用或覆盖的解释。局部变量的字段不算句子引用。用 `shadowed` 和 `renamed` 保持记录的值相同、只改变局部名字，检查返回字段没有增加。`outerRead` 在非递归 `let` 的初始值中引用原节点，仍应识别。第 001 条的直接引用必须保留 `classificationRef`，六版均能定位。只移动同文的字段归属应使解析失败。夹具 `partialResult.owner` 由后句直接引用，整句仍只返回 `members`，未登记版次不得取得该词。比较节点和术语的 `queryUseAt` 时，检查默认解释、带差异证明的局部覆盖、缺证与日期不符。第 001 条首个“制度”的字符起点是 4，词序从零计是 1。有权解释按词序核对。六个生效日各自只能读到对应版本。
 
 检查中间短语时，把一端改为对另一端的重复引用，保留原文和两个输入。通用夹具 `routeParts` 经两条路径取得起点和终点，`wrongParts` 重复取起点，不能生成完整结果。第 106 条的 `comparison` 只给出比较对象，未读取“相同”的 `equalYears`，仍要显式选择整句字段。保留同一短语内的个案查询，并验证其不会被额外公开。第 097 条的 `route` 直接读取两组分层选举对象，`electionAt` 另做个案核验。第 094 条的 `duty` 与 `performanceAt` 各自读取机关、主席、负责行为和接收机关列表，必须明确选择前者。只编译条文可能仍然成功，另用 `example : accountability.model.expected.duty = accountability.duty := rfl` 检查原字段是否保留。

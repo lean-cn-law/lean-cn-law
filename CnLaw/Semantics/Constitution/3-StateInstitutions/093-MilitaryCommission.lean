@@ -38,13 +38,15 @@ formalized_article article93
             use_term complianceDuty.armedForcesTerm as forces =>
               { explanation := "武装力量整体，与某次行动的执行人分开。" }
       , { formalization := fun node =>
-            model root_field mandate : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
+            model mandate : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
               (.power, leadership.commission, leadership.lead, leadership.nationwide, leadership.forces) =>
             model occurrenceAt :=
               (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event =>
-                facts.answer leadership.lead [(⟨"role.actor"⟩, leadership.commission),
-                  (⟨"role.event"⟩, event), (⟨"role.target"⟩, leadership.forces),
-                  (⟨"role.country"⟩, leadership.nationwide)]) => node }
+                match leadership.mandate with
+                | (_, commission, lead, nationwide, forces) =>
+                  facts.answer lead [(⟨"role.actor"⟩, commission),
+                    (⟨"role.event"⟩, event), (⟨"role.target"⟩, forces),
+                    (⟨"role.country"⟩, nationwide)]) => node }
     | PUNCT "。"
   | S composition source "2"  -- AI 层级原文：句子｜中央军事委员会由下列人员组成：主席，副主席若干人，委员若干人。
     | PROPN "中央军事委员会" =>

@@ -45,15 +45,17 @@ formalized_article article94
           model answer := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
             { explanation := "只沿用负责行为，不引入第六十九条的报告义务。" }
       , { formalization := fun node =>
-          model root_field duty : (NKind × ObjectId × ClauseKey `office × ObjectId × List ObjectId) :=
+          model duty : (NKind × ObjectId × ClauseKey `office × ObjectId × List ObjectId) :=
             (.duty, accountability.commission, accountability.chair, accountability.answer, accountability.recipients) =>
           model performanceAt :=
             (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) recipient matter =>
-              if accountability.recipients.contains recipient then
-                facts.answer accountability.answer [(⟨"role.institution"⟩, accountability.commission),
-                  (⟨"role.office"⟩, accountability.chair.id), (⟨"role.recipient"⟩, recipient),
-                  (⟨"role.matter"⟩, matter)]
-              else none) => node }
+              match accountability.duty with
+              | (_, commission, chair, answer, recipients) =>
+                if recipients.contains recipient then
+                  facts.answer answer [(⟨"role.institution"⟩, commission),
+                    (⟨"role.office"⟩, chair.id), (⟨"role.recipient"⟩, recipient),
+                    (⟨"role.matter"⟩, matter)]
+                else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.MilitaryAccountability

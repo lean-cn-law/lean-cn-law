@@ -129,12 +129,14 @@ formalized_article article88
               model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。" }
       , { formalization := fun node =>
-          model root_field rule :=
+          model rule :=
             (proceedings.premier, proceedings.actions, proceedings.meetings) =>
           model authorizes :=
             (fun (organ : ObjectId) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
-              office == proceedings.premier && proceedings.actions.contains act &&
-                proceedings.meetings.contains (organ, meeting)) => node }
+              match proceedings.rule with
+              | (premier, actions, meetings) =>
+                office == premier && actions.contains act &&
+                  meetings.contains (organ, meeting)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilMeetings
