@@ -77,11 +77,9 @@ formalized_article article35
               (⟨"cn.constitution.art35.freedomOfAssociation"⟩, politicalFreedoms.association),
               (⟨"cn.constitution.art35.freedomOfProcession"⟩, politicalFreedoms.procession),
               (⟨"cn.constitution.art35.freedomOfDemonstration"⟩, politicalFreedoms.demonstration)] =>
-            model entitlement :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List ObjectId) FactStatus) :=
-              { applies := fun (inScope, citizen) => politicalFreedoms.entitlementRelation inScope citizen
-                blocked := fun _ => .negated
-                effect := freedomsByActivity.map Prod.fst } =>
+            model entitlement :=
+              ((CompiledCondition.fact.combine politicalFreedoms.entitlementRelation CompiledCondition.fact).toRule
+                (List.map Prod.fst politicalFreedoms.freedomsByActivity)) =>
             model freedomCategory := politicalFreedoms.freedomHead =>
             model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=

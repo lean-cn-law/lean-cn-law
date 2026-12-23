@@ -837,6 +837,20 @@ open CnLaw.Organization in
       limited.activeStatus (3, some false, .negated) == .negated
   | _, _ => false
 
+-- The relation is a typed input, independent of the syntax of its body.
+-- Each side reads its own evidence and retains its source identity.
+open CnLaw.Organization in
+#guard
+  let left : CompiledCondition FactStatus := ⟨id, [`left]⟩
+  let right : CompiledCondition FactStatus := ⟨id, [`right]⟩
+  let plan := fun op => left.combine op (right.atNode true)
+  let facts := (FactStatus.established, fun key : Bool => if key then FactStatus.undetermined else .negated)
+  let run := fun op => ((plan op).toRule CnLaw.NKind.right).activeStatus facts
+  (plan FactStatus.and).inputs == [`left, `right] &&
+    run FactStatus.and == .undetermined && run FactStatus.or == .established &&
+    run (fun a b => let observed := b; a.and observed) == run FactStatus.and &&
+    run (fun a b => a.and b.not) == .undetermined
+
 -- Scope stays outside the chosen group. Negation must not negate scope.
 open CnLaw.Organization in
 example (scope a b : FactStatus) (group : ConditionGrouping) :

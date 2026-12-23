@@ -40,13 +40,10 @@ formalized_article article43
           | PART "的", { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" => model kind : NKind := .right => { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
       , { formalization := fun node =>
-            model entitlement :
-              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
-                (NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, evidence) =>
-                  rightToRest.membership scope (evidence rightToRest.worker)
-                blocked := fun _ => .negated
-                effect := (rightToRest.kind, rightToRest.rest) } =>
+            model entitlement :=
+              ((CompiledCondition.fact.combine rightToRest.membership
+                  (CompiledCondition.fact.atNode rightToRest.worker)).toRule
+                (rightToRest.kind, rightToRest.rest)) =>
             model restAt :=
               (fun (person event : ObjectId) (scope : FactStatus)
                   (membershipAt : ObjectId → ObjectId → ObjectId → FactStatus)

@@ -142,14 +142,11 @@ formalized_article article44
       , { formalization := fun node =>
             model protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
-            model protection :
-              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → ObjectId → FactStatus))
-                (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
-              { applies := fun (scope, retired) => scope.and
-                  (retired protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement)
-                blocked := fun _ => .negated
-                effect := (.right, protectRetiredLife.protectedLife.subject,
-                  protectRetiredLife.state, protectRetiredLife.society) } =>
+            model protection :=
+              (((CompiledCondition.fact.atNode protectRetiredLife.actualRetirement).atNode
+                  protectRetiredLife.retiredPerson).withScope.toRule
+                (NKind.right, protectRetiredLife.protectedLife.subject,
+                  protectRetiredLife.state, protectRetiredLife.society)) =>
             model measuresFor :
               (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × FactStatus) :=

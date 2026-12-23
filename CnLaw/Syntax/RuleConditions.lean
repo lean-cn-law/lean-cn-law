@@ -192,11 +192,20 @@ def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
 It may itself be the applicability of a provision with no other conditions. -/
 def CompiledCondition.fact : CompiledCondition FactStatus := ⟨id, []⟩
 
+/-- Combine observations from independent parts of the same case using
+the relation bound to their governing node. Each side keeps its own
+evidence type and source keys. -/
+def CompiledCondition.combine (left : CompiledCondition A)
+    (link : FactStatus → FactStatus → FactStatus) (right : CompiledCondition B) :
+    CompiledCondition (A × B) :=
+  ⟨fun facts => link (left.evaluate facts.1) (right.evaluate facts.2),
+    left.inputs ++ right.inputs⟩
+
 /-- Combine a separately observed fact with a requirement. Use the same
 operation as the tree, with the original nesting and three-valued logic. -/
 def CompiledCondition.prepend (plan : CompiledCondition Facts) (group : ConditionGrouping) :
     CompiledCondition (FactStatus × Facts) :=
-  ⟨fun (first, rest) => group.combinePair first (plan.evaluate rest), plan.inputs⟩
+  CompiledCondition.fact.combine group.combinePair plan
 
 /-- Supply evidence for the actual bound participant in this interpretation.
 The caller still controls time, identity and the observation itself. -/

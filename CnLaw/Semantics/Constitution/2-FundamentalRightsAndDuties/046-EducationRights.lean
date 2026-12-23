@@ -52,14 +52,12 @@ formalized_article article46
       , { formalization := fun node =>
             model receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
-            model educationRule :
-              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
-                (List NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, evidence) =>
-                  educationOfCitizens.qualifies scope (evidence educationOfCitizens.receivingEducation.subject)
-                blocked := fun _ => .negated
-                effect := (educationOfCitizens.modalities,
-                  receivingEducation.property) } =>
+            model educationRule :=
+              ((CompiledCondition.fact.combine educationOfCitizens.qualifies
+                  (CompiledCondition.fact.atNode
+                    (PropertyAttribution.subject educationOfCitizens.receivingEducation))).toRule
+                (educationOfCitizens.modalities,
+                  PropertyAttribution.property educationOfCitizens.receivingEducation)) =>
             model educationReceivedBy :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person evidence =>

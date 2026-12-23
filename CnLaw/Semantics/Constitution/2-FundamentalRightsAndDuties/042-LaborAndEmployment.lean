@@ -46,10 +46,9 @@ formalized_article article42
             model laborDuty : NKind := .duty =>
               { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
       , { formalization := fun node =>
-          model rightAndDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, citizen) => laborRights.links scope citizen
-              blocked := fun _ => .negated
-              effect := laborRights.laborScope } =>
+          model rightAndDuty :=
+            ((CompiledCondition.fact.combine laborRights.links CompiledCondition.fact).toRule
+              laborRights.laborScope) =>
           model statusFor :=
             (fun (who : ObjectId) (scope : FactStatus) (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (evidence : ObjectId → NKind → ObjectId → FactStatus) =>
@@ -388,10 +387,10 @@ formalized_article article42
             use_term laborRights.laborTerm as volunteerLabor =>
               { explanation := "此处为倡导从事的义务劳动。" }
       , { formalization := fun node =>
-          model encouragementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) (NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, actor, citizen) => scope.and ((actor promoteVolunteering.stateActor).and citizen)
-              blocked := fun _ => .negated
-              effect := (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter) } => node }
+          model encouragementRule :=
+            (((CompiledCondition.fact.atNode promoteVolunteering.stateActor).combine
+                FactStatus.and CompiledCondition.fact).withScope.toRule
+              (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter)) => node }
     | PUNCT "。"
   | S preEmploymentTraining source 42 "4"  -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>

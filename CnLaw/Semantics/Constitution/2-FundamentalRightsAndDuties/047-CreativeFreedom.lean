@@ -79,10 +79,10 @@ formalized_article article47
             model freedom : NKind := .right =>
               { explanation := "确认三类活动自由，不附后句的有益性要求。" }
       , { formalization := fun node =>
-          model freedomRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, status) => culturalFreedoms.has scope (status culturalFreedoms.citizen)
-              blocked := fun _ => .negated
-              effect := (culturalFreedoms.freedom, culturalFreedoms.activities) } =>
+          model freedomRule :=
+            ((CompiledCondition.fact.combine culturalFreedoms.has
+                (CompiledCondition.fact.atNode culturalFreedoms.citizen)).toRule
+              (culturalFreedoms.freedom, culturalFreedoms.activities)) =>
           model freedomAt :=
             (fun (person event : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)
