@@ -434,6 +434,82 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("Discussion #88", md)
         self.assertIn("<details>", md)
 
+    def test_auto_merge_reconciliation_fail_closed_matrix(self) -> None:
+        head = "a" * 40
+        old_head = "b" * 40
+        clean_pr = {
+            "id": "PR_node_1",
+            "number": 901,
+            "isDraft": False,
+            "headRefOid": head,
+            "headRefName": "feat/civil-art-40",
+            "mergeable": "MERGEABLE",
+            "reviewDecision": "APPROVED",
+            "autoMergeEnabled": False,
+            "author": "alice",
+            "labels": ["dept:civil-commercial", "kind:formalization"],
+            "files": ["CnLaw/Semantics/CivilCommercial/Art40.lean"],
+            "filesTruncated": False,
+            "reviewThreads": [{"id": "T1", "isResolved": True, "isOutdated": False, "author": "rev"}],
+            "threadsTruncated": False,
+            "opinionatedTruncated": False,
+            "reviewsTruncated": False,
+            "latestOpinionatedReviews": [
+                {
+                    "state": "APPROVED",
+                    "authorAssociation": "COLLABORATOR",
+                    "author": "zaenzhang",
+                    "authorType": "User",
+                    "commitOid": head,
+                    "body": "### 独立 PR 审查\n**VERDICT: CONVERGED**",
+                }
+            ],
+        }
+        # Clean HEAD-approved PR enables auto-merge
+        self.assertEqual(rse.classify_auto_merge_action(clean_pr), ("enable", "trusted_head_approved_clean"))
+
+        # Already enabled -> noop; blocked while enabled -> disable
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "autoMergeEnabled": True}), ("noop", "already_enabled"))
+        self.assertEqual(
+            rse.classify_auto_merge_action({**clean_pr, "autoMergeEnabled": True, "labels": ["needs-legal-review"]}),
+            ("disable", "blocking_label_present"),
+        )
+        self.assertEqual(
+            rse.classify_auto_merge_action({**clean_pr, "autoMergeEnabled": True, "labels": ["do-not-merge"]}),
+            ("disable", "blocking_label_present"),
+        )
+
+        # Negative fail-closed cases must NOT enable
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "isDraft": True})[0], "noop")
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "headRefName": "bot/sync-status"})[0], "noop")
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "mergeable": "CONFLICTING"})[0], "noop")
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "labels": ["needs-decision"]})[0], "noop")
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "threadsTruncated": True})[0], "noop")
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "filesTruncated": True})[0], "noop")
+        self.assertEqual(
+            rse.classify_auto_merge_action({**clean_pr, "reviewThreads": [{"id": "T2", "isResolved": False}]})[0],
+            "noop",
+        )
+        # Stale-head approval or untrusted/self approval must NOT enable
+        stale_rev = [{**clean_pr["latestOpinionatedReviews"][0], "commitOid": old_head}]
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "latestOpinionatedReviews": stale_rev})[0], "noop")
+        self_rev = [{**clean_pr["latestOpinionatedReviews"][0], "author": "alice"}]
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "latestOpinionatedReviews": self_rev})[0], "noop")
+        external_rev = [{**clean_pr["latestOpinionatedReviews"][0], "authorAssociation": "CONTRIBUTOR"}]
+        self.assertEqual(rse.classify_auto_merge_action({**clean_pr, "latestOpinionatedReviews": external_rev})[0], "noop")
+
+        # High-impact PR requires explicit High-Impact declaration (or 2 distinct trusted approvers)
+        hi_pr = {**clean_pr, "files": [".github/workflows/ci.yml"], "labels": ["high-impact", "kind:infra"]}
+        self.assertEqual(rse.classify_auto_merge_action(hi_pr), ("noop", "high_impact_audit_required"))
+        hi_rev = [{
+            **clean_pr["latestOpinionatedReviews"][0],
+            "body": "**高影响基建**：必查\n\n**VERDICT: CONVERGED**",
+        }]
+        self.assertEqual(
+            rse.classify_auto_merge_action({**hi_pr, "latestOpinionatedReviews": hi_rev}),
+            ("enable", "trusted_head_approved_clean"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
