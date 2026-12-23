@@ -92,7 +92,7 @@ formalized_article article102
             | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.voterActor }
             | NOUN "监督" => model voterInspect := supervision.inspect => { explanation := "不等同已经罢免。" }
       , { formalization := fun node =>
-          model root_field supervisor :=
+          model supervisor :=
             (fun (area : ObjectId) (districts : Option Bool) =>
               let accepts := fun (item : ObjectId × Option Bool) =>
                 item.1 == area && (item.2.isNone || item.2 == districts)
@@ -211,6 +211,22 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     query (some false) actor actor event removal == some (.power, none, none) &&
     query (some false) person person event removal == some (.power, none, none) &&
     query (some true) actor person event removal == none
+
+-- Read the supervising party from the cited clause in each edition.
+#guard
+  let ref := localSupervision.supervisorRef
+  article102.retainedEditions.all fun edition =>
+    (localRecall.modelAt edition).any fun citingModel =>
+      (ref.resolve? citingModel.reading.source).any fun link =>
+        link.target.provision.paragraph == "1" &&
+        link.target.provision.edition == citingModel.reading.source.provision.edition &&
+        (link.value divisionOutline.kindCity (some false)).map (·.1) == some ⟨"cn.role.elector"⟩ &&
+        (link.value divisionOutline.kindCity (some true)).map (·.1) ==
+          some ⟨"cn.constitution.art76.electingUnit"⟩ &&
+        (link.value divisionOutline.kindCity none).isNone
+
+example : (localSupervision.modelAt .enacted1982).map (·.expected.supervisor) =
+    some localSupervision.supervisor := rfl
 
 -- The selected sentence must expose the same operations as its named nodes.
 example : (localRecall.modelAt .amended2018).map (·.expected.recallAt) = some localRecall.recallAt := rfl

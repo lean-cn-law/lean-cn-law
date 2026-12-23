@@ -1020,3 +1020,50 @@ run_cmd do
     throwError "organization provenance did not follow exactly the named definition"
 
 end CnLaw.AuthorMinimalArticle
+
+namespace CnLaw.MovingCitation
+open CnLaw.Syntax CnLaw.Objects
+
+edition_family for registered "fixture-moving-citation" titled "Moving citation" where
+  enacted ("2020-01-01", 20200101)
+  amended ("2021-01-01", 20210101)
+
+formalized_article movingExample retained_from .enacted2020 source 51 where
+  | S subjectItem source "2" retained_from .enacted2020 through .enacted2020
+      source "1" retained_from .amended2021
+    | NOUN "X" => model item : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Object." }
+  | S referringItem source "3"
+    | NOUN "Y" => model direct := subjectItem.item => { explanation := "Same object." }
+
+#guard
+  let ref := subjectItem.itemRef
+  let old := (referringItem.modelAt .enacted2020).map (·.reading.source)
+  let new := (referringItem.modelAt .amended2021).map (·.reading.source)
+  let valid := fun citing position => (ref.resolve? citing).any fun use =>
+    use.target.provision.paragraph == position && use.value == referringItem.direct
+  old.any (fun citing => valid citing "2") && new.any (fun citing => valid citing "1") &&
+    new.any fun citing =>
+      let rebind := fun targets => ClauseTree.bindField subjectItem.syntax
+        (some { slot := `item, role := PhraseKind.sentence }) ref.field subjectItem.model
+        targets (admitsSource := ref.admitsSource)
+      let wrong := ref.targets.map fun m => { m with reading.source.provision.paragraph := "2" }
+      ((rebind ref.targets).resolve? citing).isSome &&
+        ((rebind wrong).resolve? citing).isNone &&
+        ((rebind (ref.targets ++ ref.targets)).resolve? citing).isNone &&
+        (ref.resolve? { citing with provision.law := .registered "another" }).isNone &&
+        (ref.resolve? { citing with provision.edition := "missing" }).isNone
+
+#guard
+  let ask := fun edition day known => do
+    let citing ← referringItem.modelAt edition
+    let question : Terminology.QueryContext ObjectId Bool Nat ObjectId :=
+      ⟨citing.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+        fun value _ available => if available then some value else none⟩
+    subjectItem.itemRef.queryUseAt question CnLaw.TemporalValidity.dateClock day known
+  ask .enacted2020 20201231 true == some referringItem.direct &&
+    ask .amended2021 20210101 true == some referringItem.direct &&
+    (ask .enacted2020 20210101 true).isNone &&
+    (ask .amended2021 20201231 true).isNone &&
+    (ask .amended2021 20210101 false).isNone
+
+end CnLaw.MovingCitation
