@@ -225,6 +225,15 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
           some ⟨"cn.constitution.art76.electingUnit"⟩ &&
         (link.value divisionOutline.kindCity none).isNone
 
+-- A function-valued projection must also follow the supplied edition record.
+#guard
+  [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended2018].all fun edition =>
+    (localSupervision.modelAt edition).any fun model =>
+      let select := localSupervision.supervisorRef.field.select
+      let missing := { model.expected with supervisor := fun _ _ => none }
+      (select model.expected divisionOutline.kindProvince none).isSome &&
+        (select missing divisionOutline.kindProvince none).isNone
+
 example : (localSupervision.modelAt .enacted1982).map (·.expected.supervisor) =
     some localSupervision.supervisor := rfl
 

@@ -995,6 +995,13 @@ private def result37 (rows : List Observation37) (event := event37) :=
     absent (data37 [protection37, link37 ⟨"relation.safeguards"⟩ arrestProtection.arrest false])
       person37 .undetermined
 
+-- The citation must follow the supplied effect even when the protected object is unchanged.
+#guard
+  let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
+  let select := personalFreedomInviolable.entitlementRef.field.select
+  (select firstSentence).effect.1 == .right &&
+    (select { firstSentence with entitlement := power }).effect.1 == .power
+
 -- Synthetic power, not a grant to arrest. A safeguard cannot stand in for a restriction.
 #guard
   let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }

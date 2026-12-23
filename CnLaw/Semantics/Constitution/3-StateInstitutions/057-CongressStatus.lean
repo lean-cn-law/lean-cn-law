@@ -94,6 +94,13 @@ private def rows57 := article57.reviewProjection.sentences
       use.target.provision.edition == row.source.provision.edition &&
       use.target.quotation == "中华人民共和国全国人民代表大会是最高国家权力机关。" &&
       use.value.subject == standing.principal && use.value.subject == .object npcOrgId
+-- Keep the property unchanged and substitute only the subject of the supplied record.
+#guard
+  let m := highest.model.expected
+  let altered := { m with status := { m.status with subject := standing.committee } }
+  let select := highest.statusRef.field.select
+  (select m).subject == .object npcOrgId && (select altered).subject == .object npcscOrgId
+
 #guard highest.holds (.object npcOrgId) && !(highest.holds (.object npcscOrgId))
 #guard standing.standingOf (.object npcscOrgId) (.object npcOrgId) &&
   !(standing.standingOf (.object npcOrgId) (.object npcscOrgId)) &&

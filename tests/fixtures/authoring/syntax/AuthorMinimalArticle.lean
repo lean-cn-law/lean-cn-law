@@ -384,6 +384,34 @@ formalized_article collectedSummary retained_from .enacted2020 where
       , { formalization := fun node =>
           model summary := (combined.owner, combined.members) => node }
 
+  | S combinedUse source 16 "2"
+    | NOUN "Y" => model referent := combined.summary.1 => { explanation := "Selected owner." }
+
+-- Keep source, occurrence and reading unchanged. Only the supplied phrase
+-- value changes. Reading its original declaration would miss this change.
+#guard
+  let original := combined.model
+  let changed := { original.expected with summary := (combined.second, [combined.first]) }
+  let ref := combined.summaryRef
+  let replacement := { original with expected := changed }
+  let rebind := fun targets => ClauseTree.bindField combined.syntax none ref.field original targets
+    ref.inherited.term ref.windowFor ref.admitsSource
+  let question : Terminology.QueryContext (ObjectId × List ObjectId) Bool Nat ObjectId :=
+    ⟨combinedUse.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+      fun value _ known => if known then some value.1 else none⟩
+  let ask := fun targets day known =>
+    (rebind targets).queryUseAt question CnLaw.TemporalValidity.dateClock day known
+  ask [original] 20200101 true == some combined.owner &&
+    ask [replacement] 20200101 true == some combined.second &&
+    ask [original, replacement] 20200101 true == none &&
+    ask [replacement] 20191231 true == none &&
+    ask [replacement] 20200101 false == none &&
+    ref.field.select original.expected == combined.summary &&
+    ref.field.select changed == changed.summary &&
+    ((rebind [replacement]).resolve? combinedUse.model.reading.source).any fun use =>
+      use.value == changed.summary && use.value != combined.summary &&
+        use.target == original.reading.source
+
 example : combined.model.expected.summary =
     (combined.owner, [combined.first, combined.second]) := rfl
 example : combined.model.expected.members = combined.members := rfl
