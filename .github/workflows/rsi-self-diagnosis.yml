@@ -1,0 +1,106 @@
+name: RSI Self-Diagnosis & Draft Hygiene
+
+# Executable Agent self-evolution queue & safe hygiene loop (every 6 hours):
+# - Checks out trusted `main` only (never PR head/merge refs).
+# - Collects workflow health, local transition/subtraction debt, mission pulse,
+#   PR/Issue/Discussion signals, and harvested evolution suggestions into the single
+#   rolling `[Agent Queue]` Issue while preserving its editable strategic agenda block.
+# - Automatically resolves strictly outdated `@copilot-pull-request-reviewer`
+#   threads on HEAD-approved, double-green, zero-blocking-label Ready PRs.
+# - Enforces the 12-hour warning / 24-hour closure lifecycle (with 12h grace
+#   after warning, preserving branches) on unreserved Drafts.
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+    - cron: '10,40 * * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply GitHub mutations (false = read-only dry-run)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: rsi-self-diagnosis-${{ github.event.schedule || github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  self-diagnosis:
+    if: >-
+      github.repository == 'lean-cn-law/lean-cn-law' &&
+      (github.event_name != 'schedule' || github.event.schedule == '15 */6 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run self-contained RSI radar and safe deadlock hygiene
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          set -euo pipefail
+          args=(
+            --repo "$GITHUB_REPOSITORY"
+            --summary-md "$GITHUB_STEP_SUMMARY"
+            --update-radar-issue
+            --resolve-outdated-bot-threads
+            --enforce-stale-drafts
+          )
+          if [[ "$EVENT_NAME" == "schedule" || "$INPUT_APPLY" == "true" ]]; then
+            args+=(--apply)
+          fi
+          python3 scripts/rsi_self_evolution.py "${args[@]}"
+
+  reconcile-auto-merge:
+    if: github.repository == 'lean-cn-law/lean-cn-law'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted main (never PR code)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Enable native Auto-Merge on clean HEAD-approved PRs (and disable on blocked)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          set -euo pipefail
+          args=(
+            --repo "$GITHUB_REPOSITORY"
+            --reconcile-auto-merge
+          )
+          if [[ "$EVENT_NAME" == "schedule" || "$INPUT_APPLY" == "true" ]]; then
+            args+=(--apply)
+          fi
+          python3 scripts/rsi_self_evolution.py "${args[@]}"

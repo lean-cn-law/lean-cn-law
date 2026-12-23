@@ -33,7 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -55,7 +55,8 @@ EXTENDED_OPERATOR_ORDER: tuple[str, ...] = (
     "tuple_component_corrupt",
 )
 
-ALL_OPERATOR_ORDER: tuple[str, ...] = OPERATOR_ORDER + EXTENDED_OPERATOR_ORDER
+REFERENT_OPERATOR = "organization_rebind"
+ALL_OPERATOR_ORDER: tuple[str, ...] = OPERATOR_ORDER + EXTENDED_OPERATOR_ORDER + (REFERENT_OPERATOR,)
 
 OPERATOR_LABELS: dict[str, tuple[str, str]] = {
     "comparison_flip": ("边界比较符翻转 (`<`↔`≤` / `>`↔`≥`)", "Boundary comparison flip (`<`↔`≤` / `>`↔`≥`)"),
@@ -70,6 +71,7 @@ OPERATOR_LABELS: dict[str, tuple[str, str]] = {
         "多分量元组错接与分量塌陷 (分量互换 / 复制首项 / 置否定)",
         "Multi-component tuple corruption (component swap / duplicate-first / collapse-to-negated)",
     ),
+    REFERENT_OPERATOR: ("机关身份错接", "Organization reference rebinding"),
 }
 
 VALID_STATUSES = frozenset({"KILLED", "SURVIVED", "INVALID"})
@@ -273,12 +275,17 @@ class MutantSpec:
     replacement: str
 
 
-def mask_lean_source(source: str) -> str:
-    """Mask comments and string/char literals with spaces while preserving length & newlines."""
+def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None) -> str:
+    """Preserve offsets while masking literals and comments.
+
+    A referent scan also hides quoted identifiers and collects proof docstrings.
+    Neither extension changes the historical benchmark's lexical boundaries.
+    """
     chars = list(source)
     n = len(chars)
     i = 0
     block_depth = 0
+    doc = None
     in_line_comment = False
     in_string = False
 
@@ -305,6 +312,13 @@ def mask_lean_source(source: str) -> str:
                 chars[i + 1] = " "
                 block_depth -= 1
                 i += 2
+                if not block_depth and doc is not None and referent_docs is not None:
+                    # Lean can emit the first error for a failed `:= rfl` at its
+                    # doc comment. Only link directly adjacent, outer docstrings.
+                    pos = i
+                    while pos < n and source[pos].isspace():
+                        pos += 1
+                    referent_docs[pos] = doc
             else:
                 if ch != "\n":
                     chars[i] = " "
@@ -335,10 +349,23 @@ def mask_lean_source(source: str) -> str:
             continue
 
         if ch == "/" and nxt == "-":
+            doc = (i if referent_docs is not None and source.startswith("/--", i)
+                   and not source.startswith("/---", i) else None)
             chars[i] = " "
             chars[i + 1] = " "
             block_depth = 1
             i += 2
+            continue
+
+        if referent_docs is not None and ch == "«":
+            # A multiline quoted identifier may itself contain a whole fake table.
+            # Keep the delimiter so a quoted target cannot disappear into whitespace.
+            i += 1
+            while i < n and source[i] != "»":
+                if chars[i] != "\n":
+                    chars[i] = " "
+                i += 1
+            i += 1
             continue
 
         # Lean raw strings close at a quote followed by the opening hash count.
@@ -429,10 +456,12 @@ def _find_def_body_start(masked: str, start: int, end: int) -> int | None:
     return None
 
 
-def parse_declarations(source: str, masked: str | None = None) -> list[Declaration]:
+def parse_declarations(
+    source: str, masked: str | None = None, *, doc_starts: dict[int, int] | None = None,
+) -> list[Declaration]:
     """Parse column-0 declarations and indented proof boundaries with exact spans."""
     if masked is None:
-        masked = mask_lean_source(source)
+        masked = mask_lean_source(source, referent_docs=doc_starts)
     starts = _line_starts(source)
     lines = masked.splitlines(keepends=True)
 
@@ -453,7 +482,22 @@ def parse_declarations(source: str, masked: str | None = None) -> list[Declarati
         ):
             kind = m.group(1)
             name = m.group(2) or f"<{kind}@L{line_idx}>"
-            raw_boundaries.append((offset, line_idx, kind, name))
+            start, line_no = offset, line_idx
+            if doc_starts is not None and kind in PROOF_DECL_KINDS:
+                anchor = offset + len(line) - len(header)
+                # Lean anchors a failed rfl at a preceding standalone attribute
+                # (or its docstring). Only absorb that exact barrier, never an
+                # intervening command or comment hidden by the lexical mask.
+                if raw_boundaries and raw_boundaries[-1][2] is None:
+                    previous = raw_boundaries[-1][0]
+                    attr = source[previous:offset].lstrip()
+                    if _STANDALONE_ATTR_RE.fullmatch(attr):
+                        start, line_no, _, _ = raw_boundaries.pop()
+                        anchor = offset - len(attr)
+                doc = doc_starts.get(anchor)
+                if doc is not None and not source[source.rfind("\n", 0, doc) + 1:doc].strip():
+                    start, line_no = doc, _offset_to_line(starts, doc)
+            raw_boundaries.append((start, line_no, kind, name))
         elif (
             (m and re.match(r"[\s:({\[⦃«]|$", header[m.end(1):]))
             or (header.startswith("#") and not header.startswith(("#[", "#v[")))
@@ -840,14 +884,11 @@ def _find_match_omissions(
 
 def _is_pattern_lhs(masked: str, offset: int) -> bool:
     """Return True if `offset` lies on the pattern-matching LHS before `=>`."""
-    line_start, line_end = _line_bounds(masked, offset)
+    line_start, _ = _line_bounds(masked, offset)
     prefix = masked[line_start:offset]
-    suffix = masked[offset:line_end]
-    if "|" in prefix and "=>" in suffix:
-        return True
-    if prefix.lstrip().startswith("|") and "=>" not in prefix:
-        return True
-    return False
+    # In a one-line match, the next arm's arrow says nothing about this arm.
+    # A pipeline (|> or <|) or disjunction (||) does not open a new arm.
+    return bool(re.search(r"(?<![|<])\|(?![|>])", prefix.rsplit("=>", 1)[-1]))
 
 
 def _match_balanced_forward(masked: str, start: int, limit: int) -> int | None:
@@ -905,9 +946,9 @@ def _parse_dotted_expr_backward(masked: str, dot_pos: int, floor: int) -> int | 
 def _parse_dotted_expr_forward(masked: str, start: int, limit: int) -> int | None:
     """Parse a single Lean atom/parenthesized argument starting at `start` (skipping spaces)."""
     pos = start
-    while pos < limit and masked[pos] in " \t":
+    while pos < limit and masked[pos].isspace():
         pos += 1
-    if pos >= limit or masked[pos] == "\n":
+    if pos >= limit:
         return None
     if masked[pos] in "([{⟨":
         end = _match_balanced_forward(masked, pos, limit)
@@ -956,9 +997,13 @@ def _split_top_level_commas(text: str) -> list[tuple[int, int]]:
 
 
 _FACT_UNDET_RE = re.compile(r"(?<![A-Za-z0-9_])(FactStatus\.undetermined|\.undetermined)(?![A-Za-z0-9_'])")
-_FACT_DOT_OP_RE = re.compile(r"\.(and|or)(?=[ \t]+)")
-_FACT_PREFIX_OP_RE = re.compile(r"\b(?:[\w']+\.)*FactStatus\.(and|or)(?=[ \t]+)")
-_FACT_LIST_OP_RE = re.compile(r"\bFactStatus\.(all|any)[ \t]*\[")
+_FACT_DOT_OP_RE = re.compile(r"\.(and|or)(?=\s)")
+_FACT_PREFIX_OP_RE = re.compile(r"\b(?:[\w']+\.)*FactStatus\.(and|or)(?=\s)")
+_FACT_BRANCH_RESULT_RE = re.compile(
+    r"(?:\bthen\b|\belse\b|=>)\s+((?:FactStatus)?\.(?:negated|established))"
+    r"(?=[ \t]*(?:$|[),⟩\]}|]|\belse\b))", re.MULTILINE,
+)
+_FACT_LIST_OP_RE = re.compile(r"\bFactStatus\.(all|any)\s*\[")
 
 
 def _find_fact_status_mutants(
@@ -985,6 +1030,27 @@ def _find_fact_status_mutants(
         repl = "FactStatus.negated" if tok.startswith("FactStatus.") else ".negated"
         results.append((m.start(1), m.end(1), source[m.start(1) : m.end(1)], repl, "fact_undetermined_to_negated"))
 
+    # Only complete branch results, never a pattern, equality test or metadata field.
+    typed = "FactStatus" in masked[decl.start_offset:b_end]
+    if typed:
+        for m in _FACT_BRANCH_RESULT_RE.finditer(masked, b_start, b_end):
+            value = m.group(1)
+            prefix = "FactStatus" if value.startswith("FactStatus.") else ""
+            results.append((m.start(1), m.end(1), value, prefix + ".undetermined",
+                            "fact_decided_to_undetermined"))
+
+    def omit(op: str, side: str, start: int, end: int, full_start: int, full_end: int, other: str) -> None:
+        # Keep the application and its expected argument type. Replacing a named input
+        # with the identity tests the same omission as dropping it, so emit only one.
+        while start < end and masked[start].isspace():
+            start += 1
+        operand = source[start:end]
+        if typed and re.fullmatch(r"[a-zA-Z_][\w']*(?:\.[\w']+)*", operand):
+            neutral = ".established" if op == "and" else ".negated"
+            results.append((start, end, operand, neutral, f"fact_{op}_neutral_{side}"))
+        else:
+            results.append((full_start, full_end, source[full_start:full_end], other, f"fact_{op}_drop_{side}"))
+
     # 2. Dot-notation `lhs.and rhs` / `lhs.or rhs`
     for m in _FACT_DOT_OP_RE.finditer(masked, b_start, b_end):
         if _is_pattern_lhs(masked, m.start()):
@@ -999,7 +1065,7 @@ def _find_fact_status_mutants(
         if lhs_src == "FactStatus" or lhs_src.endswith(".FactStatus"):
             continue
         rhs_start = m.end()
-        while rhs_start < rhs_end and masked[rhs_start] in " \t":
+        while rhs_start < rhs_end and masked[rhs_start].isspace():
             rhs_start += 1
         rhs_src = source[rhs_start:rhs_end].strip()
         if not lhs_src or not rhs_src:
@@ -1019,7 +1085,7 @@ def _find_fact_status_mutants(
                 f"fact_{op}_collapse_undetermined",
             )
         )
-        results.append((lhs_start, rhs_end, full_orig, lhs_src, f"fact_{op}_drop_rhs"))
+        omit(op, "rhs", rhs_start, rhs_end, lhs_start, rhs_end, lhs_src)
         results.append((lhs_start, rhs_end, full_orig, rhs_src, f"fact_{op}_drop_lhs"))
         results.append((m.start(), m.end(), source[m.start() : m.end()], f".{swap_op}", f"fact_{op}_to_{swap_op}"))
 
@@ -1044,9 +1110,9 @@ def _find_fact_status_mutants(
             )
             lhs = source[m.end():lhs_end].strip()
             rhs = source[lhs_end:rhs_end].strip()
-            results.append((m.start(), rhs_end, full_orig, lhs, f"fact_{op}_drop_rhs"))
-            results.append((m.start(), rhs_end, full_orig, rhs, f"fact_{op}_drop_lhs"))
-        results.append((m.start(1), m.end(1), op, swap_op, f"fact_{op}_to_{swap_op}"))
+            omit(op, "rhs", lhs_end, rhs_end, m.start(), rhs_end, lhs)
+            omit(op, "lhs", m.end(), lhs_end, m.start(), rhs_end, rhs)
+        results.append((m.start(1) - 1, m.end(1), f".{op}", f".{swap_op}", f"fact_{op}_to_{swap_op}"))
 
     # 4. List combinators `FactStatus.all [e1, e2, ...]` / `FactStatus.any [e1, e2, ...]`
     for m in _FACT_LIST_OP_RE.finditer(masked, b_start, b_end):
@@ -1070,6 +1136,9 @@ def _find_fact_status_mutants(
             )
         )
         if len(elems) >= 2:
+            swapped = "any" if op == "all" else "all"
+            results.append((m.start(), m.end(1), f"FactStatus.{op}", f"FactStatus.{swapped}",
+                            f"fact_{op}_to_{swapped}"))
             inner_src = source[bracket_start + 1 : bracket_end - 1]
             elem_texts = [inner_src[s:e] for s, e in elems if e > s]
             if len(elem_texts) >= 2:
@@ -1189,6 +1258,58 @@ def _find_tuple_component_mutants(
     return results
 
 
+_REF_NAME = r"[a-zA-Z_][a-zA-Z0-9_']*(?:\.[a-zA-Z_][a-zA-Z0-9_']*)*"
+_REF_SIGNATURE = re.compile(
+    rf":\s*(?:(?:CnLaw\.)?Organization\.)?OrganizationReferences\s+{_REF_NAME}\s*:=\Z"
+)
+_REF_BODY = re.compile(
+    rf"\s*(?:(?P<tuple>⟨)|(?P<record>\{{\s*referent\s*:=)|{_REF_NAME}\.orgRefs\b)\s*fun\b"
+    rf"(?:\s+(?:{_REF_NAME}|\(\s*_\s*,\s*{_REF_NAME}\s*\))\s*=>\s*match\s+"
+    rf"{_REF_NAME}(?:\.[12])?\s+with\b)?"
+)
+_REF_ARM = re.compile(
+    rf"(?:\s*\|\s*(?:\.{_REF_NAME}|_|\(\s*\.{_REF_NAME}\s*,\s*_\s*\)))+\s*=>\s*"
+    rf"(?:none\b|some\s*\(\s*(?P<kind>\.organization(?:Type)?)\s+(?P<name>{_REF_NAME})\s*\))"
+)
+
+
+def _referent_edits(
+    source: str, masked: str, decl: Declaration,
+) -> Iterator[tuple[int, int, str]]:
+    """Redirect one explicit, nonempty reference to a sibling's named target.
+
+    Require the whole table to consist of flat arms. A nested match or a pattern
+    binding a variable could otherwise supply a donor from a different scope.
+    """
+    start, end = decl.body_start_offset, decl.end_offset
+    if start is None or not _REF_SIGNATURE.search(masked, decl.start_offset, start):
+        return
+    head = _REF_BODY.match(masked, start, end)
+    if not head:
+        return
+    closing = "⟩" if head["tuple"] else "}" if head["record"] else ""
+    pos = head.end()
+    arms = []
+    while arm := _REF_ARM.match(masked, pos, end):
+        if arm["name"]:
+            arms.append(arm)
+        pos = arm.end()
+    if masked[pos:end].strip() != closing:
+        return
+
+    # Offer one alternative per arm before trying a second. Repeated names
+    # represent distinct recipients of edits, but only one possible donor.
+    targets = list(dict.fromkeys((a["kind"], a["name"]) for a in arms))
+    positions = {target: i for i, target in enumerate(targets)}
+    for step in range(1, len(targets)):
+        for arm in arms:
+            origin = positions[arm["kind"], arm["name"]]
+            kind, name = targets[(origin + step) % len(targets)]
+            # Retain the receiving arm's whitespace, comments and line breaks.
+            gap = source[arm.end("kind"):arm.start("name")]
+            yield arm.start("kind"), arm.end("name"), kind + gap + name
+
+
 def _make_fingerprint(
     module_rel: str,
     decl_name: str,
@@ -1211,6 +1332,7 @@ def generate_mutants_for_source(
     *,
     id_prefix: str = "M",
     include_extended: bool = False,
+    referents_only: bool = False,
 ) -> tuple[list[Declaration], list[MutantSpec]]:
     """Generate all deterministic legal-domain mutants strictly inside `def`/`abbrev` bodies.
 
@@ -1218,10 +1340,12 @@ def generate_mutants_for_source(
     `FactStatus` collapse & operand drop) and `tuple_component_corrupt` (multi-component
     tuple swap/duplication/collapse) mutants. Historical 8-department `--benchmark` runs
     keep `include_extended=False` to preserve baseline comparability.
+    `referents_only` selects a separate single-file experiment.
     """
-    masked = mask_lean_source(source)
+    doc_starts = {} if referents_only else None
+    masked = mask_lean_source(source, referent_docs=doc_starts)
     starts = _line_starts(source)
-    declarations = parse_declarations(source, masked)
+    declarations = parse_declarations(source, masked, doc_starts=doc_starts)
 
     candidates: list[MutantSpec] = []
     seen_edits: set[tuple[int, int, str]] = set()
@@ -1290,6 +1414,11 @@ def generate_mutants_for_source(
             continue
         b_start = decl.body_start_offset
         b_end = decl.end_offset
+
+        if referents_only:
+            for start, end, replacement in _referent_edits(source, masked, decl):
+                add_mutant(decl, REFERENT_OPERATOR, "copy_sibling", start, end, source[start:end], replacement)
+            continue
 
         # 1. comparison_flip
         for m in _COMPARISON_RE.finditer(masked, b_start, b_end):
@@ -1422,6 +1551,27 @@ def select_stratified_mutants(
         dataclasses.replace(m, mutant_id=f"{id_prefix}-{idx:02d}")
         for idx, m in enumerate(chosen, start=1)
     ]
+
+
+def select_author_mutants(
+    candidates: list[MutantSpec], max_mutants: int, *, id_prefix: str = "M",
+) -> list[MutantSpec]:
+    """Reserve up to 3/8 of the author budget (9 of 24) for direct loss of uncertainty."""
+    quota = min(9, max_mutants * 3 // 8)
+    if quota <= 0 or len(candidates) <= max_mutants:
+        return select_stratified_mutants(candidates, max_mutants, id_prefix=id_prefix)
+    preferred = [m for m in candidates
+                 if (m.original, m.replacement) in {(".undetermined", ".negated"),
+                                                    ("FactStatus.undetermined", "FactStatus.negated")}]
+    if not preferred:
+        return select_stratified_mutants(candidates, max_mutants, id_prefix=id_prefix)
+    priority_ids = {m.fingerprint for m in preferred}
+    remaining = [m for m in candidates if m.fingerprint not in priority_ids]
+    # Refill from the priority pool only if all other candidates fit.
+    first = select_stratified_mutants(preferred, max(quota, max_mutants - len(remaining)))
+    rest = select_stratified_mutants(remaining, max_mutants - len(first))
+    ordered = sorted(first + rest, key=lambda m: (m.line, m.start_offset))
+    return [dataclasses.replace(m, mutant_id=f"{id_prefix}-{i:02d}") for i, m in enumerate(ordered, 1)]
 
 
 def changed_ranges(root: Path, base: str, module_rel: str) -> list[tuple[int, int]]:
@@ -1941,7 +2091,8 @@ def _evaluate_one_mutant(
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
     ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
     ds_declarations = (
-        parse_declarations(ds_path.read_text(encoding="utf-8"))
+        parse_declarations(ds_path.read_text(encoding="utf-8"),
+                           doc_starts={} if mutant.operator == REFERENT_OPERATOR else None)
         if ds_path is not None and ds_path.is_file() else None
     )
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
@@ -2018,6 +2169,7 @@ def run_module_mutation(
     check_downstream: bool = False,
     dry_run: bool = False,
     include_extended: bool = False,
+    referents_only: bool = False,
 ) -> dict[str, Any]:
     path = root / module_rel
     raw_bytes = path.read_bytes()
@@ -2025,7 +2177,8 @@ def run_module_mutation(
     mod_sha = hashlib.sha256(raw_bytes).hexdigest()
 
     declarations, all_candidates = generate_mutants_for_source(
-        source, module_rel, id_prefix=id_prefix, include_extended=include_extended
+        source, module_rel, id_prefix=id_prefix, include_extended=include_extended,
+        referents_only=referents_only,
     )
     selected = select_stratified_mutants(all_candidates, max_mutants, id_prefix=id_prefix)
     mutable_defs = sum(1 for d in declarations if d.kind in MUTABLE_DECL_KINDS and d.body_start_offset is not None)
@@ -2740,7 +2893,10 @@ def main(argv: list[str] | None = None) -> int:
         default=24,
         help="Stratified deterministic cap per module (0 = exhaustive). Default: 24.",
     )
-    parser.add_argument("--prefer-base", help="For --file, prioritize definitions changed since this full SHA.")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--author-priority", action="store_true",
+                           help="With --file: reserve up to 9 slots for direct undetermined-to-negated edits.")
+    selection.add_argument("--prefer-base", help="For --file, prioritize definitions changed since this full SHA.")
     parser.add_argument(
         "--jobs",
         type=int,
@@ -2765,6 +2921,11 @@ def main(argv: list[str] | None = None) -> int:
         help="With --file: list deterministic generated mutants without invoking Lean.",
     )
     parser.add_argument(
+        "--referents-only",
+        action="store_true",
+        help="With --file: test only sibling target substitutions in OrganizationReferences tables.",
+    )
+    parser.add_argument(
         "--core-only",
         action="store_true",
         help="With --file: restrict to the 4 original benchmark operators (exclude fact_status_collapse and tuple_component_corrupt).",
@@ -2787,6 +2948,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.referents_only and (not args.file or args.core_only or args.author_priority):
+        parser.error("--referents-only requires --file without --core-only or --author-priority")
+    if args.author_priority and (not args.file or args.core_only):
+        parser.error("--author-priority requires --file with extended operators")
+
     if args.check:
         errors = check_committed_outputs()
         if errors:
@@ -2802,7 +2968,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.file:
         rel = Path(args.file).as_posix()
         # Select once from all candidates generated by the active operator set.
-        selector = select_stratified_mutants
+        selector = select_author_mutants if args.author_priority else select_stratified_mutants
         if args.prefer_base:
             ranges = changed_ranges(ROOT, args.prefer_base, rel)
             selector = partial(select_changed_first, ranges=ranges)
@@ -2815,7 +2981,8 @@ def main(argv: list[str] | None = None) -> int:
             timeout_sec=args.timeout,
             check_downstream=args.check_downstream,
             dry_run=args.dry_run,
-            include_extended=not args.core_only,
+            include_extended=not (args.core_only or args.referents_only),
+            referents_only=args.referents_only,
         )
         if args.json_out:
             out_p = Path(args.json_out)
