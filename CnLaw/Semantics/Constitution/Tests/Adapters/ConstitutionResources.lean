@@ -53,8 +53,8 @@ private def ownershipValid : Bool :=
 private def dutiesValid : Bool :=
   let m := duties.expected
   protectResources.state == stateNature.subject && protectResources.resources == resourceOwnership.resources &&
-    m.guarantee == m.reasonableUse.effect && m.protection == m.preserve.effect &&
-    m.guarantee == .duty && m.protection == .duty &&
+    protectResources.guarantee == m.reasonableUse.effect && protectResources.protection == m.preserve.effect &&
+    m.reasonableUse.effect == .duty && m.preserve.effect == .duty &&
     protectResources.reasonableUseTarget.subject == protectResources.resources &&
     protectResources.reasonableUseTarget.property == (key "useNaturalResources", key "reasonableUseQuality") &&
     protectResources.reasonableUseFor .established

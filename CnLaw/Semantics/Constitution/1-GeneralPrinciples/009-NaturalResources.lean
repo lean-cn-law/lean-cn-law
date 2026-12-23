@@ -208,7 +208,7 @@ formalized_article article9
     | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
       | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用
         | VERB "保障" =>
-            model root_field guarantee : NKind := .duty =>
+            model guarantee : NKind := .duty =>
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
         | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自然资源的
@@ -253,7 +253,7 @@ formalized_article article9
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
-            model root_field protection : NKind := .duty =>
+            model protection : NKind := .duty =>
               { explanation := "对珍贵动植物的保护职责，不从中推断被指定的执法机关。" }
         | NOUN  -- AI 层级原文：名词短语｜珍贵的动物和植物
           | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜珍贵的

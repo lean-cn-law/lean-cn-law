@@ -36,28 +36,28 @@ formalized_article article2
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的一切权力
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm as root_field state =>
+            use_term stateNature.prcTerm as state =>
                   { explanation := "复用第一条对中华人民共和国的组织标识；这里只标识权力归属所系的国家。"
                     scopeFacets := [⟨"主体", "只标识同一国家，不另认定成立、存续或其具体职权。"⟩] }
         | PART "的"
       | NOUN export_term allPowerTerm  -- AI 层级原文：名词短语｜一切权力
         | DET "一切" =>
-            model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+            model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "「一切」限定权力归属的全称范围，不是逐项列举具体职权。"
                 scopeFacets := [⟨"量化", "覆盖本款所称的一切权力；不表示每个公民逐一享有全部具体职权。"⟩] }
         | NOUN "权力" =>
-            model root_field power : CnLaw.Objects.ObjectId :=
+            model power : CnLaw.Objects.ObjectId :=
               ⟨"cn.constitution.allPower"⟩ =>
                 { explanation := "「一切权力」是本款归属原则的对象总体，不列举某一项具体职权。"
                   scopeFacets := [⟨"对象范围", "具体机关如何取得并行使职权，须依宪法其他条文及法律另核。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜属于人民
       | VERB "属于" =>
-          model root_field relation : CnLaw.Objects.ObjectId :=
+          model relation : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.art2.belongsToPeople"⟩ =>
               { explanation := "「属于」表示国家权力归属人民这一宪法来源关系，不直接授予个案请求权。"
                 scopeFacets := [⟨"规范性质", "权力归属的宪法原则；不等同于具体机关职权、具体诉权或可强制执行规则。"⟩] }
       | NOUN "人民" export_term peopleTerm =>
-          model root_field holder : CnLaw.Objects.ObjectId :=
+          model holder : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.people"⟩ =>
               { explanation := "「人民」是本款权力归属的主体，不是单个公民、组织或某个具体机关。"
                 scopeFacets := [⟨"主体范围", "作为整体政治主体使用；成员、代表和行使程序不在本款展开。"⟩] }

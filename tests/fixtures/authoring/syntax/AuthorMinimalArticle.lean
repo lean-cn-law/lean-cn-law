@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Norm
 import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.EditionRegistry
@@ -47,6 +48,43 @@ example (model : Nat → Nat) : model (1 + 0) = model 1 := rfl
 
 edition_family for registered "fixture-author-minimal" titled "最小作者示例" where
   enacted ("2020-01-01", 20200101)
+
+-- A simple predication exposes its arguments in source order. The caller
+-- may supply a different record, so validate its values, not the constants.
+formalized_article argumentExample retained_from .enacted2020 where
+  | S predication source 1 "1"
+    | NOUN
+      | NOUN "A" =>
+          model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "V" =>
+          model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+      | NOUN "B" =>
+          model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+            model modality : CnLaw.NKind := .purpose => node }
+
+example : predication.model.expected =
+    (⟨predication.agent, predication.action, predication.target⟩ : predication.model.Shape) := rfl
+private def matchesAgent (m : predication.model.Shape) := m.agent == predication.agent
+#guard matchesAgent predication.model.expected
+#guard !matchesAgent { predication.model.expected with agent := predication.target }
+
+/-- error: the sentence needs a unique result or explicit root fields -/
+#guard_msgs in
+formalized_article competingExample retained_from .enacted2020 where
+  | S competingPredication source 1 "1"
+    | NOUN
+      | NOUN "A" =>
+          model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB
+      | VERB "V" =>
+          model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+      | NOUN "B" =>
+          model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+      , { formalization := fun node =>
+            model modality : CnLaw.NKind := .purpose =>
+            model alternative : CnLaw.NKind := .duty => node }
 
 formalized_article exampleArticle retained_from .enacted2020 where
   -- AI 层级原文：句子｜机关登记事项。

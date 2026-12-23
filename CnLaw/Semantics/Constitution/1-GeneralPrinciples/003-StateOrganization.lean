@@ -42,25 +42,25 @@ formalized_article article3
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的国家机构
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm as root_field subject =>
+            use_term stateNature.prcTerm as subject =>
               { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
                 scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
         | PART "的"
       | NOUN "国家机构" export_term stateOrganTerm =>
-          model root_field organs : ObjectId :=
+          model organs : ObjectId :=
             ⟨"cn.constitution.art3.stateOrgans"⟩ =>
             { explanation := "「国家机构」是本款组织原则所及的机关类别；不是具体机关名册或个案授权。"
               scopeFacets := [⟨"类别范围", "具体机关身份、层级和职权另依有拘束力的法源及事实核对。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜实行民主集中制的原则
       | VERB "实行" =>
-          model root_field implementation : ObjectId :=
+          model implementation : ObjectId :=
             ⟨"cn.constitution.art3.implementDemocraticCentralism"⟩ =>
               { explanation := "「实行」把国家机构与本款原则联系起来，不在此推出某个表决或任免程序。"
                 scopeFacets := [⟨"规范性质", "原则性规范；具体实施制度仍须查其他条文及法律。"⟩] }
       | NOUN  -- AI 层级原文：名词短语｜民主集中制的原则
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜民主集中制的
           | NOUN "民主集中制" export_term democraticCentralismTerm =>
-              model root_field principle : ObjectId :=
+              model principle : ObjectId :=
                 ⟨"cn.constitution.democraticCentralism"⟩ =>
                   { explanation := "「民主集中制」是本款实行的组织原则。"
                     scopeFacets := [⟨"含义范围", "不直接推出具体表决规则，也不把它读成仅集中或仅民主。"⟩] }

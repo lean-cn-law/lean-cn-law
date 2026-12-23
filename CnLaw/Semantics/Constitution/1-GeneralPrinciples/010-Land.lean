@@ -147,7 +147,7 @@ formalized_article article10
                     collectiveOwner)⟩ => node }
         , { description := "依法国家所有是农村与城市郊区两类的例外；不知道是否有此例外时，不推定集体所有。",
             formalization := fun node =>
-              model root_field rural :
+              model rural :
                 (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
                 (fun (inScope, rural, suburban, stateByLaw) =>
                   collectiveLand.inArea inScope
@@ -211,7 +211,7 @@ formalized_article article10
                   node }
         , { description := "分号后明确列出的三类；不把前一分句的除外状语自动带到这三个词上。",
             formalization := fun node =>
-              model root_field listed :
+              model listed :
                 (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
                 (fun (inScope, homestead, reservedPlot, reservedHill) =>
                   inScope.and (collectiveLand.listedKind homestead (reservedPlot.or reservedHill))) =>

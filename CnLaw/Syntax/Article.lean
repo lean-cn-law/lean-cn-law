@@ -5605,6 +5605,76 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
         checks := checks ++ (← verifyReads base.bound (evaluators.filter (·.name.getId != base.name.getId)))
         for w in operands do
           checks := checks.push (← verifyModelRead base.bound w.bound "predicate does not read its declared operand")
+  -- A simple predication can expose the actual lexical arguments without
+  -- duplicating a list of field names. Only a single subject and predicate
+  -- qualify; a second lexical reading or a computed argument is not a slot.
+  if results.isEmpty && selected.isEmpty && words.all (·.role.isNone) &&
+      (finalWords words).size > 1 then
+    let content := children.filter fun c => c.raw[1].isIdent && c.raw[1].getId != `PUNCT
+    let owns := fun (child : TSyntax `articleIndentedLine) (p : NamedModelWord) =>
+      (child.raw.find? fun s => match (⟨s⟩ : TSyntax `term) with
+        | `(model $id:ident $[: $_:term]? := $_:term => $_:term) => id.getId == p.name.getId
+        | _ => false).isSome
+    if let #[subject, predicate] := content then
+      if subject.raw[1].getId == `NOUN && predicate.raw[1].getId == `VERB &&
+          chains.size == 1 && phrases.all (fun p => owns predicate p && directResults.contains p.name.getId) then
+        let mut effects := 0
+        let mut relations := 0
+        for p in phrases do
+          let t := if p.type.raw.isOfKind ``Lean.Parser.Term.paren then p.type.raw[1] else p.type.raw
+          if t.isIdent then
+            if let [(decl, [])] ← Macro.resolveGlobalName t.getId then
+              if decl == `CnLaw.NKind || decl == `CnLaw.LegalModel.SimpleNormEffect then
+                effects := effects + 1
+          if t.isOfKind ``Lean.Parser.Term.app && t[0].isIdent then
+            if let [(`CnLaw.Objects.ObjectRelation, [])] ← Macro.resolveGlobalName t[0].getId then
+              relations := relations + 1
+        if effects == 1 && relations <= 1 && phrases.size == effects + relations then
+          let mut slots : NameSet := {}
+          let mut valid := true
+          for w in words do
+            if w.value.raw.isIdent && words.any (fun x => x.bound.getId == w.value.raw.getId) then continue
+            if w.type.raw.isIdent then
+              let [(decl, [])] ← Macro.resolveGlobalName w.type.raw.getId | return none
+              unless decl == `CnLaw.Objects.ObjectId || decl == `CnLaw.LegalModel.ScopeQuantifier do valid := false
+            else
+              let `(Terminology.ExportedModel.reuse $_ $_ $_) := w.value | return none
+            if words.any (fun x => readsSentenceNode x w.value.raw) then valid := false
+            slots := slots.insert w.name.getId
+          if valid && slots.toList.length > 1 then selected := slots
+    -- For parallel clauses, keep one evidence fold per clause only when
+    -- its own query actually consumes it. Check the resolved dependency.
+    if selected.isEmpty && content.size > 1 && content.all (fun c => c.raw[1].getId == `S) then
+      let status := fun (t : Syntax) => do
+        if !t.isIdent then return false
+        let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName t.getId | return false
+        return true
+      let mut folds : NameSet := {}
+      let mut verified := #[]
+      for clause in content do
+        let localModels := phrases.filter (owns clause)
+        let mut candidates := #[]
+        for p in localModels do
+          let `(($domain:term → $codomain:term)) := p.type | continue
+          unless ← status codomain.raw do continue
+          let mut cursor := domain
+          let mut arity := 0
+          while true do
+            let `($a:term × $b:term) := cursor | break
+            unless ← status a.raw do break
+            arity := arity + 1
+            cursor := b
+          if arity > 0 && (← status cursor.raw) then candidates := candidates.push p
+        let #[fold] := candidates | break
+        let users := localModels.filter fun q =>
+          isQuery q && q.name.getId != fold.name.getId &&
+            (readsSentenceNode fold q.value.raw || readsSentenceNode { fold with bound := fold.name } q.value.raw)
+        if users.isEmpty then break
+        verified := verified ++ (← verifyReads fold.bound users)
+        folds := folds.insert fold.name.getId
+      if folds.toList.length == content.size then
+        selected := folds
+        checks := checks ++ verified
   if let #[(result, covered)] := results then
     selected := selected.insert result
     if let some op := operatorField then selected := selected.insert op
