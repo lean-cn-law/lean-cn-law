@@ -4,6 +4,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
+import CnLaw.Semantics.CivilCommercial.PartnershipEnterpriseLaw.Editions
 
 /-!
 # 《中华人民共和国合伙企业法》普通合伙的协议自治边界
@@ -28,8 +29,8 @@ private theorem either (a b : FactStatus) :
   deriving DecidableEq
 
 @[legal_model] def identities : LegalModel (List Identity) :=
-  ⟨{ source := ⟨⟨.registered "cn_03_012", "2007-06-01", 3, "1"⟩,
-        "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人。"⟩
+  ⟨{ source := PartnershipEnterpriseLaw.Editions.family.source .v2006 3 "1"
+        "国有独资公司、国有企业、上市公司以及公益性的事业单位、社会团体不得成为普通合伙人。"
      methods := [.literal]
      conclusion := "前三类独立受限。公益性至少修饰事业单位，是否兼及社会团体分列。"
      scopeNote := "仅识别普通合伙人禁入类型，不判断有限合伙人资格。" },
