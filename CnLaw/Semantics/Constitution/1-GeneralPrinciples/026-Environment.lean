@@ -47,13 +47,9 @@ formalized_article article26
                   { explanation := "保护及改善的生态环境对象。" }
         , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。",
             formalization := fun node =>
-              model protection :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, protects, improves, living, ecological) =>
-                    inScope.and ((protects.or improves).and (living.or ecological))
-                  blocked := fun _ => .negated
-                  effect := .duty } => node }
+              model protection :=
+                ((CompiledCondition.mk (fun (protects, improves, living, ecological) =>
+                    FactStatus.and (FactStatus.or protects improves) (FactStatus.or living ecological)) []).withScope.toRule NKind.duty) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜防治污染和其他公害
         | VERB collect abatementActions  -- AI 层级原文：动词短语｜防治
@@ -82,13 +78,9 @@ formalized_article article26
                   (protectEnvironment.hazardScope.map Prod.fst) => node }
         , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。",
             formalization := fun node =>
-              model abatement :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, prevention, remedy, pollution, otherHazard) =>
-                    inScope.and ((prevention.or remedy).and (pollution.or otherHazard))
-                  blocked := fun _ => .negated
-                  effect := .duty } => node }
+              model abatement :=
+                ((CompiledCondition.mk (fun (prevention, remedy, pollution, otherHazard) =>
+                    FactStatus.and (FactStatus.or prevention remedy) (FactStatus.or pollution otherHazard)) []).withScope.toRule NKind.duty) => node }
       , { description := "两组职责的动作和对象分别组合；不推断某项法定许可、处罚或治理结果。"
           formalization := fun node =>
             model inquiries :
@@ -96,10 +88,10 @@ formalized_article article26
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
                 let active := if actor == protectEnvironment.state then scope else .negated
-                let relate := fun (actions targets : List ObjectId) => actions.flatMap fun action => targets.map fun target =>
-                  (NKind.duty, action, target, active.and ((classify target).and (act action target)))
-                relate protectEnvironment.actions (protectEnvironment.environments.map Prod.snd) ++
-                relate protectEnvironment.abatementActions protectEnvironment.hazards) =>
+                let relate := fun kind (actions targets : List ObjectId) => actions.flatMap fun action => targets.map fun target =>
+                  (kind, action, target, active.and ((classify target).and (act action target)))
+                relate protectEnvironment.protection.effect protectEnvironment.actions (protectEnvironment.environments.map Prod.snd) ++
+                relate protectEnvironment.abatement.effect protectEnvironment.abatementActions protectEnvironment.hazards) =>
             model inquiryForObject :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -145,13 +137,9 @@ formalized_article article26
                   { explanation := "组织或鼓励的完整植树造林活动。" }
         , { description := "组织和鼓励共同作用于植树造林，不在这里设定实际批准或给付。",
             formalization := fun node =>
-              model planting :
-                (CnLaw.RulePair.Rule
-                  (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, organize, encourage, plantingTrees) =>
-                    inScope.and ((organize.or encourage).and plantingTrees)
-                  blocked := fun _ => .negated
-                  effect := .duty } =>
+              model planting :=
+                ((CompiledCondition.mk (fun (organize, encourage, plantingTrees) =>
+                    FactStatus.and (FactStatus.or organize encourage) plantingTrees) []).withScope.toRule NKind.duty) =>
               model plantingStages : (ObjectId × ObjectId × ObjectId × ObjectId) :=
                 (forests.plant, forests.plantedTree, forests.afforest, forests.plantingTrees) => node }
       | PUNCT "，"
@@ -173,9 +161,11 @@ formalized_article article26
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
                 let active := if actor == forests.state then scope else .negated
-                ((forests.plantingActions.map fun action => (action, forests.plantingTrees)) ++
-                  [(forests.protectTrees, forests.trees)]).map fun (action, target) =>
-                  (NKind.duty, action, target, active.and ((classify target).and (act action target)))) => node }
+                let row := fun kind action target =>
+                  (kind, action, target, active.and ((classify target).and (act action target)))
+                (forests.plantingActions.map fun action =>
+                  row forests.planting.effect action forests.plantingTrees) ++
+                  [row forests.conservation.effect forests.protectTrees forests.trees]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Environment
