@@ -6109,8 +6109,36 @@ private def coordinatedResults (mapping : Name) (item : Syntax) :
       "the coordinated result is not read by its enclosing model")
   return (selected, checks)
 
+private structure QueryDomain where
+  unary : Bool := false
+  relational : Bool := false
+  objects : Nat := 0
+  result : Expr
+
+/- Inspect complete elaborated domains, so an abbreviation or extra
+parentheses cannot turn a binary observation into a unary one. -/
+open Lean.Meta in
+private def queryDomain? (type : Expr) : MetaM (Option QueryDomain) := withReducible do
+  forallTelescopeReducing type fun args result => do
+    if args.isEmpty || result.hasFVar then return none
+    let mut domain : QueryDomain := { result := ← whnf result }
+    for arg in args do
+      let t ← whnf (← inferType arg)
+      if t.isConstOf `CnLaw.Objects.ObjectId then
+        domain := { domain with objects := domain.objects + 1 }
+      unless t.isForall do continue
+      let arity ← forallTelescopeReducing t fun params output => do
+        unless (← whnf output).isConstOf `CnLaw.Organization.FactStatus do return 0
+        for param in params do
+          unless (← whnf (← inferType param)).isConstOf `CnLaw.Objects.ObjectId do return 0
+        return params.size
+      if arity == 1 then domain := { domain with unary := true }
+      if arity > 1 then domain := { domain with relational := true }
+    return some domain
+
 open Lean.Elab Lean.Elab.Term Lean.Meta in
-private def ruleBindings (item : Syntax) : TermElabM NameSet := do
+private def ruleBindings (item : Syntax) : TermElabM (NameSet × NameMap QueryDomain) := do
+  let mut domains : NameMap QueryDomain := {}
   let mapping := item[2].getId
   let mut collections : NameSet := {}
   for part in item.topDown do
@@ -6152,18 +6180,21 @@ private def ruleBindings (item : Syntax) : TermElabM NameSet := do
           else mkFreshTypeMVar
         withLocalDeclD n domain fun _ => infer ns
     let some (isRule, type?) ← withoutModifyingState (observing? (withoutErrToSorry (infer deps))) | continue
-    if let some t := type? then known := known.insert key (t, rest.raw)
+    if let some t := type? then
+      known := known.insert key (t, rest.raw)
+      if ty.isSome then
+        if let some d ← queryDomain? t then domains := domains.insert key d
     if isRule then rules := rules.insert key
-  return rules
+  return (rules, domains)
 
 /-- Infer a rule's direct evidence query only when the typed consumer
     is unique. A query on the completed tree must remain downstream. -/
-private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do
+private def inferEvidenceQueries (rules : NameSet) (domains : NameMap QueryDomain) (item : Syntax) : MacroM (Syntax × Array (TSyntax `command)) := do
   let mapping := item[2].getId
   let exportedInputs := articleReads {} item
   let mut scopes : NameMap Syntax := {}
   let mut users : NameMap NameSet := {}
-  let mut evaluators : Array (NamedModelWord × Bool × Nat × Syntax) := #[]
+  let mut evaluators : Array (NamedModelWord × Bool × Nat × Expr) := #[]
   let mut queries : NameSet := {}
   let mut operators : NameMap Ident := {}
   for part in item.topDown do
@@ -6181,34 +6212,9 @@ private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syn
     if rules.contains key && (rest.raw.isIdent || rest.raw.isOfKind `CnLaw.Syntax.articleNodeModel) then
       scopes := scopes.insert key rest.raw
     let some ty := ty | continue
-    let head := if ty.raw.isOfKind ``Lean.Parser.Term.paren then ty.raw[1] else ty.raw
-    unless head.isOfKind ``Lean.Parser.Term.arrow do continue
+    let some ⟨evidence, relational, objects, cursor⟩ := domains.get? key | continue
     let reads := articleReads {} value.raw true
     if reads.contains (mapping.str "syntax") then continue
-    -- Count complete callback domains. A relational observation must not
-    -- be confused with its final unary argument.
-    let mut cursor := head
-    let mut evidence := false
-    let mut relational := false
-    let mut objects := 0
-    while cursor.isOfKind ``Lean.Parser.Term.arrow do
-      let `($arg:term → $rest:term) := (⟨cursor⟩ : TSyntax `term) | break
-      cursor := rest.raw
-      if arg.raw.isIdent then
-        if let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName arg.raw.getId then
-          objects := objects + 1
-      let `(($domain:term)) := arg | continue
-      let mut tail := domain
-      let mut arity := 0
-      while true do
-        let `($a:ident → $b:term) := tail | break
-        let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | break
-        arity := arity + 1
-        tail := b
-      unless tail.raw.isIdent do continue
-      let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName tail.raw.getId | continue
-      evidence := evidence || arity == 1
-      relational := relational || arity > 1
     if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← homogeneousReduction ty)) then
       evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
           none, none, none, none, none⟩, relational, objects, cursor)
@@ -6224,9 +6230,11 @@ private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syn
   let mut actionQueries : NameSet := {}
   for (q, relational, _, result) in evaluators do
     unless relational do continue
-    let `(List ($id:ident × $status:ident)) := (⟨result⟩ : TSyntax `term) | continue
-    let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName id.getId | continue
-    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName status.getId | continue
+    unless result.isAppOfArity ``List 1 do continue
+    let entry := result.appArg!
+    unless entry.isAppOfArity ``Prod 2 &&
+        entry.appFn!.appArg!.isConstOf `CnLaw.Objects.ObjectId &&
+        entry.appArg!.isConstOf `CnLaw.Organization.FactStatus do continue
     actionQueries := actionQueries.insert q.bound.getId
     if let some op := operators.get? q.bound.getId then
       let bound := mkIdentFrom op (mapping ++ op.getId)
@@ -6239,17 +6247,12 @@ private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syn
           readsSentenceNode { p with bound := p.name } q.value.raw) then
         -- A refinement either keeps the decision type, or maps evidence
         -- over a list of results. An arbitrary helper is not an output.
-        let ty := fun (t : Syntax) => (⟨t⟩ : TSyntax `term)
-        let isStatus := fun (id : Ident) => do
-          let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName id.getId | return false
-          return true
-        let enriches ← match ty base, ty result with
-          | `(List ($a:ident × $b:ident)), `(List ($x:ident × $y:ident × $status:ident)) => do
-            let true := a.getId == x.getId && b.getId == y.getId && (← isStatus status) | pure false
-            let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | pure false
-            let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName b.getId | pure false
-            pure true
-          | _, _ => pure false
+        let object := mkConst `CnLaw.Objects.ObjectId
+        let status := mkConst `CnLaw.Organization.FactStatus
+        let pair := fun a b => mkApp2 (mkConst ``Prod [.zero, .zero]) a b
+        let list := fun a => mkApp (mkConst ``List [.zero]) a
+        let enriches := base == list (pair object object) &&
+          result == list (pair object (pair object status))
         -- Refining just a callback on the same arguments may expose
         -- an intermediate step of a longer chain. Require a new object
         -- argument or a decision unpacking a tuple of facts.
@@ -6257,9 +6260,7 @@ private def inferEvidenceQueries (rules : NameSet) (item : Syntax) : MacroM (Syn
         -- A single applicability decision can govern multiple actions.
         -- The richer query must actually read that decision.
         let perAction := actionQueries.contains q.bound.getId
-        let decision ← match ty base with
-          | `($status:ident) | `($status:ident × $_) => isStatus status
-          | _ => pure false
+        let decision := base == status || (base.isAppOfArity ``Prod 2 && base.appFn!.appArg! == status)
         let same := decision && base == result && (supplied > inputs || grouped)
         if same || enriches || (grouped && perAction) then pairs := pairs.push (p.bound, q.bound)
   if let #[(source, consumer)] := pairs then
@@ -6482,10 +6483,10 @@ private def appendDeclaredSentence (mapping authored family : Ident)
     windows base words projectable citedPhrases clauseCommands
   return (clauseCommands, fixed, view)
 
-private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys originalReads : NameSet) :
+private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys originalReads : NameSet) (domains : NameMap QueryDomain) :
     MacroM (TSyntax `articleSentenceSpec × NameSet × NameMap NameSet × Array (TSyntax `command)) := do
   let rules := ruleKeys.filter fun k => k.getPrefix == item.raw[2].getId
-  let (queried, evidenceChecks) ← inferEvidenceQueries rules item.raw
+  let (queried, evidenceChecks) ← inferEvidenceQueries rules domains item.raw
   -- Validate the actual scheduled declaration, after all local inputs
   -- have concrete types. Inference must not publish a non-rule.
   let mut checks := evidenceChecks
@@ -6507,7 +6508,7 @@ private def prepareSentence (item : TSyntax `articleSentenceSpec) (ruleKeys orig
   let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
   return (authoredItem, inputs, deps, checks)
 
-private def expandFormalizedArticle (ruleKeys : NameSet) (stx : Syntax) : MacroM Syntax :=
+private def expandFormalizedArticle (ruleKeys : NameSet) (domains : NameMap QueryDomain) (stx : Syntax) : MacroM Syntax :=
   match stx with
   | `(formalized_article $name:ident
       $[retained_from $first:term $[through $last:term]? $[in $retainedFamily:ident with_windows $windows:term]?]?
@@ -6574,7 +6575,7 @@ private def expandFormalizedArticle (ruleKeys : NameSet) (stx : Syntax) : MacroM
       -- as public fields. Resolve a chain once, including cyclic inputs,
       -- and leave cycle reporting to the existing declaration scheduler.
       let mapping := item.raw[2].getId
-      let (authoredItem, inputs, deps, evidenceChecks) ← prepareSentence item ruleKeys reads[idx]!
+      let (authoredItem, inputs, deps, evidenceChecks) ← prepareSentence item ruleKeys reads[idx]! domains
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
             authoredItem.raw.isOfKind `CnLaw.Syntax.articleSourceAddressInForce) then
@@ -7062,11 +7063,14 @@ private def expandFormalizedArticle (ruleKeys : NameSet) (stx : Syntax) : MacroM
 open Lean.Elab Command in
 @[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
   adaptExpander fun stx => do
-    let rules ← liftTermElabM do
+    let (rules, domains) ← liftTermElabM do
       let mut result : NameSet := {}
+      let mut domains : NameMap QueryDomain := {}
       for item in stx.getArgs.back!.getArgs do
-        for key in (← ruleBindings item).toList do result := result.insert key
-      pure result
-    liftMacroM (expandFormalizedArticle rules stx)
+        let (keys, types) ← ruleBindings item
+        for key in keys.toList do result := result.insert key
+        for (key, d) in types.toList do domains := domains.insert key d
+      pure (result, domains)
+    liftMacroM (expandFormalizedArticle rules domains stx)
 
 end CnLaw.Syntax

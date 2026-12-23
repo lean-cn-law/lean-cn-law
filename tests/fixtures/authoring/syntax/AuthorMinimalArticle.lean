@@ -1142,6 +1142,10 @@ formalized_article unaryEvidenceExample retained_from .enacted2020 where
 example : unaryEvidence.model.expected.checkOne = unaryEvidence.checkOne := rfl
 #guard unaryEvidence.model.expected.checkOne (fun _ => .undetermined) == .undetermined
 
+-- Aliasing either the observer or the whole query preserves arity.
+private abbrev UnaryObservation := ObjectId → CnLaw.Organization.FactStatus
+private abbrev UnaryCheck := UnaryObservation → CnLaw.Organization.FactStatus
+
 -- Both inferred record projections and declared list projections must
 -- keep the same evidence query when written with local dot notation.
 open CnLaw.Organization in
@@ -1160,9 +1164,9 @@ formalized_article projectedEvidenceExample retained_from .enacted2020 where
           model rule :=
             (let effects := projectedEvidence.pairs.map Prod.fst
              CompiledCondition.fact.toRule (projectedEvidence.binding.property, effects)) =>
-          model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
+          model checkOne : UnaryCheck :=
             (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.manner)) =>
-          model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
+          model checkTwo : ((ObjectId → UnaryObservation) → FactStatus) :=
             (fun facts => projectedEvidence.rule.activeStatus (facts projectedEvidence.act projectedEvidence.manner)) => node }
 
 example : projectedEvidence.model.expected.checkOne = projectedEvidence.checkOne := rfl
@@ -1185,7 +1189,7 @@ formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
           model rule := (CompiledCondition.fact.toRule ambiguousEvidence.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.manner)) =>
-          model checkTwo : ((ObjectId → FactStatus) → FactStatus) :=
+          model checkTwo : (UnaryObservation → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.act)) => node }
 
 example : ambiguousEvidence.model.Shape := ⟨ambiguousEvidence.members, ambiguousEvidence.rule⟩
