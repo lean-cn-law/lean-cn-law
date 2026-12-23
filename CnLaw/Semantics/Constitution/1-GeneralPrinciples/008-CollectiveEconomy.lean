@@ -36,7 +36,7 @@ formalized_article article8
             { explanation := "中心词指组织类别，不认定具体成员或法人登记。" }
       , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。"
           formalization := fun node =>
-            model root_field actor := ruralOperatingSystem.actorHead =>
+            model actor := ruralOperatingSystem.actorHead =>
             model organizationCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
@@ -60,7 +60,7 @@ formalized_article article8
                     { explanation := "这里的经营是制度的基础，不等同于国家保护义务。" }
               , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。"
                   formalization := fun node =>
-                    model root_field householdOperation := ruralOperatingSystem.householdOperationHead =>
+                    model householdOperation := ruralOperatingSystem.householdOperationHead =>
                     model householdContractParts : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                       ⟨householdOperation, (ruralOperatingSystem.operationHousehold, ruralOperatingSystem.contracting)⟩ =>
                       node }
@@ -99,7 +99,7 @@ formalized_article article8
                 { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。" }
           , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。"
               formalization := fun node =>
-                model root_field system := ruralOperatingSystem.systemHead =>
+                model system := ruralOperatingSystem.systemHead =>
                 model operationTiers :
                   (PropertyAttribution ObjectId (ObjectId × Nat × List ObjectId)) :=
                   ⟨system, (ruralOperatingSystem.operationDomain, ruralOperatingSystem.levelCount,

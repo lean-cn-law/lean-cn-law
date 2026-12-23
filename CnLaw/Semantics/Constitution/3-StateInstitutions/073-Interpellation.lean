@@ -101,7 +101,7 @@ formalized_article article73
             model question : ObjectId := ⟨"cn.constitution.art73.question"⟩ =>
               { explanation := "区分本案、其他质询及其他事项。" }
       , { formalization := fun node =>
-          model root_field filing : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
+          model filing : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
             (interpellation.authorization, interpellation.submit, interpellation.question,
               interpellation.statute, interpellation.procedure) =>
           model targetEligible :=

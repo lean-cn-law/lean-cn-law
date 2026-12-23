@@ -30,7 +30,7 @@ formalized_article article41
           { explanation := "限定行使监督权的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field holder := protectListedOwnership.citizen =>
+            model holder := protectListedOwnership.citizen =>
               { explanation := "沿用公民身份术语。" }
     | VERB  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
@@ -327,7 +327,7 @@ formalized_article article41
             | NOUN  -- AI 层级原文：名词短语｜公民权利
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model root_field protectedCitizen := protectListedOwnership.citizen =>
+                    model protectedCitizen := protectListedOwnership.citizen =>
                       { explanation := "沿用公民身份术语。" }
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>

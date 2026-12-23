@@ -79,7 +79,7 @@ formalized_article article37
             { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizenForArrest := defineCitizenship.recognition =>
+            model citizenForArrest := defineCitizenship.recognition =>
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
@@ -236,7 +236,7 @@ formalized_article article37
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model root_field citizenForDeprivation := defineCitizenship.recognition =>
+                    model citizenForDeprivation := defineCitizenship.recognition =>
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
@@ -311,7 +311,7 @@ formalized_article article37
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
-                  model root_field citizenForSearch := defineCitizenship.recognition =>
+                  model citizenForSearch := defineCitizenship.recognition =>
                     { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }
@@ -541,12 +541,12 @@ private def secondSentence := arrestProtection.model.expected
 
 -- Each occurrence must resolve the Article 33 definition, not the spelling.
 #guard firstSentence.citizenForFreedom.effect == .definition
-#guard secondSentence.citizenForArrest.activeStatus
+#guard arrestProtection.citizenForArrest.activeStatus
   (.established, .established, .undetermined) == .undetermined
-#guard secondSentence.citizenForArrest.activeStatus
+#guard arrestProtection.citizenForArrest.activeStatus
   (.established, .established, .established) == .established
-#guard prohibitDetentionAndSearch.model.expected.citizenForDeprivation.effect == .definition
-#guard prohibitDetentionAndSearch.model.expected.citizenForSearch.effect == .definition
+#guard prohibitDetentionAndSearch.citizenForDeprivation.effect == .definition
+#guard prohibitDetentionAndSearch.citizenForSearch.effect == .definition
 
 private def arrestRule := arrestRuleFromTree.toOption.map (·.activeStatus)
 #guard arrestRule.any fun active => active
@@ -889,7 +889,7 @@ private theorem arrestAll (scope citizen arrest a b c execution : FactStatus) :
 private theorem arrestNationalityAll (scope person nationality arrest a b c execution : FactStatus) :
     arrestStatusFromNationality scope person nationality arrest a b c execution =
     .ok (scope.and ((person.and nationality).and (arrest.and ((a.or (b.or c)).and execution).not))) := by
-  have h : arrestProtection.model.expected.citizenForArrest.activeStatus
+  have h : arrestProtection.citizenForArrest.activeStatus
       (.established, person, nationality) = person.and nationality := by
     cases person <;> cases nationality <;> rfl
   rw [← h]

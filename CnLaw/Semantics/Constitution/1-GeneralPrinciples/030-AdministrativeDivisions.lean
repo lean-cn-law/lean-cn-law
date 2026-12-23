@@ -42,7 +42,7 @@ formalized_article article30
             model system : ObjectId := ⟨"cn.classification.administrative-division"⟩ =>
               { explanation := "登记本条的行政区划体系；各处分为引出该体系的具体规则。" }
         | ADV "如下" =>
-            model root_field heading : NKind := .definition =>
+            model heading : NKind := .definition =>
               { explanation := "引出本款三个印刷编号，不是另一个区划类别。" }
         , { formalization := fun node =>
               model classificationBasis :
@@ -185,7 +185,7 @@ formalized_article article30
               { explanation := "须有「较大的市」的法定资格，不由同名推定。" }
       , { description := "「较大的」只限定后项「市」，其法律资格不能由市名或人口阈值自行确定。",
           formalization := fun node =>
-            model root_field parents := (cityDivision.parentScope.map Prod.fst) => node }
+            model parents := (cityDivision.parentScope.map Prod.fst) => node }
     | VERB  -- AI 层级原文：动词短语｜分为区、县
       | VERB "分为" =>
           model divide : ObjectId := ⟨"cn.constitution.art30.citySubdivision"⟩ =>

@@ -39,7 +39,7 @@ formalized_article article12
           formalization := fun node =>
             model property : ObjectId :=
               ⟨"cn.constitution.art12.socialistPublicProperty"⟩ =>
-            model root_field publicPropertyClassification :
+            model publicPropertyClassification :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (inviolability.socialistScope property inviolability.propertyDomain
                 inviolability.publicCharacter inviolability.publicIdeology) => node }
@@ -59,7 +59,7 @@ formalized_article article12
       , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。",
           formalization := fun node =>
             model root_field principle : NKind := .purpose =>
-            model root_field permissionFor :
+            model permissionFor :
               (FactStatus → (ObjectId → FactStatus) → ObjectId → FactStatus × Option Bool) :=
               (fun force classify act =>
                 let applies := if act == inviolability.infringement then
@@ -243,6 +243,8 @@ private def sentences := article12.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
 
 #guard inviolability.model.expected.principle == .purpose
+example : inviolability.socialistPublicPropertyTerm.exportedModel.value =
+    inviolability.publicPropertyClassification := rfl
 #guard inviolability.termEntries.any (fun occ =>
   occ.declaresTerm && occ.spelling == "社会主义的公共财产" && occ.source.provision.edition == "1982-12-04")
 #guard protectProperty.model.expected.dutyFor .established protectProperty.state

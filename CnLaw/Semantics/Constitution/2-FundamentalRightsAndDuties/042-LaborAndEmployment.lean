@@ -28,7 +28,7 @@ formalized_article article42
           { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field workerCitizen := protectListedOwnership.citizen =>
+            model workerCitizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
     | VERB  -- AI 层级原文：动词短语｜有劳动的权利和义务
       | VERB "有" =>
@@ -378,7 +378,7 @@ formalized_article article42
             { explanation := "政策倡导，而不是可强制的义务或处分依据。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model root_field citizen := protectListedOwnership.citizen =>
+            model citizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "从事" =>
           model participate : ObjectId := ⟨"cn.constitution.art42.participate"⟩ =>

@@ -294,7 +294,7 @@ formalized_article article19
               model selfStudy : ObjectId := ⟨"cn.constitution.art19.selfDirectedStudy"⟩ =>
                 { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。" }
       , { formalization := fun node =>
-            model root_field modality : NKind := .duty =>
+            model modality : NKind := .duty =>
             model root_field programs :
               (FactStatus → (ObjectId → FactStatus) →
                 List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) :=

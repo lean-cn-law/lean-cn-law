@@ -39,7 +39,7 @@ formalized_article article38
             model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
               { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。" }
         , { formalization := fun node =>
-              model root_field dignityScope : (PropertyAttribution ObjectId ObjectId) :=
+              model dignityScope : (PropertyAttribution ObjectId ObjectId) :=
                 ⟨dignityInviolable.dignity, dignityInviolable.personality⟩ => node }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不", { explanation := "否定侵犯，确认权利。", value := .term dignityInviolable.rightModality }

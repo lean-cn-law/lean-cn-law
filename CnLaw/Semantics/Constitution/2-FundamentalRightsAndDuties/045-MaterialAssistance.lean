@@ -133,7 +133,7 @@ formalized_article article45
             | S  -- AI 层级原文：从句｜公民享受这些权利
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model root_field recipient := protectListedOwnership.citizen =>
+                    model recipient := protectListedOwnership.citizen =>
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
               | VERB  -- AI 层级原文：动词短语｜享受这些权利
                 | VERB "享受" =>

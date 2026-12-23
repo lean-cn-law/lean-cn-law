@@ -176,7 +176,7 @@ formalized_article article29
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜武装力量的
               | NOUN  -- AI 层级原文：名词短语｜武装力量
                 | ADJ "武装" =>
-                    model root_field armed := armedForcesBelong.armed =>
+                    model armed := armedForcesBelong.armed =>
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
                     model forces := armedForcesBelong.forces =>

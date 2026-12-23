@@ -168,7 +168,7 @@ formalized_article article15
                 { explanation := "目的从句指此处受协调限定的国民经济发展。" }
       , { description := "「按比例」限定协调发展，不从本句推出具体比例或各行业配额。",
           formalization := fun node =>
-            model root_field modality : NKind := .purpose =>
+            model modality : NKind := .purpose =>
             model planningMeasures :
               (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

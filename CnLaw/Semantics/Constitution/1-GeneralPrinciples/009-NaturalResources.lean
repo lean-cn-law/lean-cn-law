@@ -171,7 +171,7 @@ formalized_article article9
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
         , { description := "依法认定集体所有的限定覆盖所列五类；不是只有森林带这个限定。" }
       | VERB "除外" =>
-          model root_field ownership :
+          model ownership :
             ((FactStatus × FactStatus × FactStatus) → FactStatus × FactStatus) :=
             (fun (inScopeResource, listedType, collectiveByLaw) =>
               let exception := listedType.and collectiveByLaw
@@ -396,7 +396,7 @@ private def rows := article9.reviewProjection.sentences
 #guard (rows.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (rows.filter (·.source.provision.paragraph == "2")).length == 12
 
-private def ownership := resourceOwnership.model.expected.ownership
+private def ownership := resourceOwnership.ownership
 #guard ownership (.established, .established, .established) == (.negated, .established)
 #guard ownership (.established, .established, .negated) == (.established, .negated)
 #guard ownership (.established, .established, .undetermined) == (.undetermined, .undetermined)

@@ -289,7 +289,7 @@ formalized_article article4
               model groupScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "以各少数民族为参照，特点和需要都依相应民族判断。" }
           | NOUN "少数民族" =>
-              use_term protectionAndRelations.minorityTerm as root_field groups =>
+              use_term protectionAndRelations.minorityTerm as groups =>
                 { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
           | PART "的" =>
               model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
@@ -328,13 +328,13 @@ formalized_article article4
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济和文化的
             | NOUN  -- AI 层级原文：名词短语｜经济和文化
               | NOUN "经济" =>
-                  model root_field economic : ObjectId := ⟨"cn.constitution.art4.economicDevelopment"⟩ =>
+                  model economic : ObjectId := ⟨"cn.constitution.art4.economicDevelopment"⟩ =>
                     { explanation := "发展的领域之一；不把「经济的发展」偷换成第二条的「经济事业」。" }
               | CCONJ "和" =>
                   model domains : (ObjectId → ObjectId → List ObjectId) := (fun left right => [left, right]) =>
                     { explanation := "经济和文化同为加速发展的领域。" }
               | NOUN "文化" .conj =>
-                  model root_field cultural : ObjectId := ⟨"cn.constitution.art4.culturalDevelopment"⟩ =>
+                  model cultural : ObjectId := ⟨"cn.constitution.art4.culturalDevelopment"⟩ =>
                     { explanation := "与经济共享「发展」作为中心，不另指定具体文化活动。" }
             | PART "的" =>
                 model developmentFields : (PropertyAttribution ObjectId (List ObjectId)) :=
@@ -858,13 +858,13 @@ private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part 
   | _ => false
 
 #guard minorityDevelopment.model.expected.state == ethnicEquality.state
-#guard minorityDevelopment.model.expected.groups == protectionAndRelations.minority
+#guard minorityDevelopment.groups == protectionAndRelations.minority
 #guard minorityDevelopment.model.expected.assistanceScope ==
   (.universal, protectionAndRelations.minority, .universal, protectionAndRelations.minority)
 #guard minorityDevelopment.model.expected.basis ==
   (minorityDevelopment.assist, protectionAndRelations.minority,
     [minorityDevelopment.features, minorityDevelopment.needs])
-#guard minorityDevelopment.model.expected.economic != minorityDevelopment.model.expected.cultural
+#guard minorityDevelopment.economic != minorityDevelopment.cultural
 
 private def rows := article4.reviewProjection.sentences
 #guard rows.length == 42

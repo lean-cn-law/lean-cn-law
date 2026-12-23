@@ -20,7 +20,7 @@ formalized_article article112
         | PART "的", { explanation := "把民族自治地方限定在所属关系的一侧。", value := .term autonomousAreas.placeKind }
       | ADJ "自治", { explanation := "限定机关在该制度中的角色。", value := .term autonomousAreas.autonomy }
       | NOUN "机关" =>
-          model root_field autonomyOrganRole : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) =>
+          model autonomyOrganRole : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) =>
             { explanation := "本句定义这类角色的组成，不另设第三种机关。" }
     | VERB  -- AI 层级原文：动词短语｜是自治区、自治州、自治县的人民代表大会和人民政府
       | AUX "是" => model composition : NKind := .definition => { explanation := "后面的两类机关共同构成前述角色。" }
@@ -45,7 +45,7 @@ formalized_article article112
               model government : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) =>
                 { explanation := "所列自治地方的人民政府。" }
         , { formalization := fun node =>
-              model root_field membersFor : (ObjectId → List ObjectRef) :=
+              model membersFor : (ObjectId → List ObjectRef) :=
                 (fun area => if autonomousComposition.areas.contains area then autonomousComposition.members else []) => node }
     | PUNCT "。"
 
