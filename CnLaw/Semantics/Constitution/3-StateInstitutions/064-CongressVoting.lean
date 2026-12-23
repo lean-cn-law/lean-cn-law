@@ -68,15 +68,17 @@ formalized_article article64
           { explanation := "核同一修宪事项的实际提议，不等于已经通过。" }
       , { formalization := fun node =>
           model proposalFrom :=
-            (fun byCommittee signatures => amendment.eitherRoute byCommittee (proposalThreshold.status signatures)) =>
+            (fun byCommittee signatures (threshold : optParam RatioThreshold proposalThreshold) =>
+              amendment.eitherRoute byCommittee (threshold.status signatures)) =>
           model proposalAt :=
             (fun (matter : ObjectId)
                 (byCommittee : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (byDeputies : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
+                (byDeputies : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → Option (Nat × Nat))
+                (threshold : optParam RatioThreshold proposalThreshold) =>
               proposalFrom
                 (byCommittee matter amendment.committee amendment.propose amendment.revision amendment.constitution)
                 (byDeputies matter amendment.deputyBody amendment.proposingDeputy amendment.propose
-                  amendment.revision amendment.constitution)) => node }
+                  amendment.revision amendment.constitution) threshold) => node }
     | PUNCT "，"
     | CCONJ "并", { explanation := "通过另有机关和票数要求；提议成立不是通过。", value := .term amendment.propose }
     | VERB .conj  -- AI 层级原文：动词短语｜由全国人民代表大会以全体代表的三分之二以上的多数通过
@@ -113,9 +115,10 @@ formalized_article article64
             (fun yes total => voteThreshold.status (some (yes, total)) == .established) =>
           model voteAt :=
             (fun (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef)
-                (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
+                (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat))
+                (threshold : optParam RatioThreshold voteThreshold) =>
               if actor != amendment.congress then FactStatus.negated
-              else voteThreshold.status (tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies)) => node }
+              else threshold.status (tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies)) => node }
     | PUNCT "。"
   | S ordinaryMotion source 64 "2"  -- AI 层级原文：句子｜法律和其他议案由全国人民代表大会以全体代表的过半数通过。
     | NOUN  -- AI 层级原文：名词短语｜法律和其他议案
@@ -135,7 +138,7 @@ formalized_article article64
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
             { explanation := "全国人大本身；不等同常委会。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以全体代表的过半数
-        | ADP "以", { explanation := "引出通过的赞成票门槛。", value := .term ordinaryMotion.voteThreshold }
+        | ADP "以", { explanation := "引出通过的赞成票门槛。", value := .term ordinaryMotion.threshold }
         | NOUN  -- AI 层级原文：名词短语｜全体代表的过半数
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全体代表的
             | NOUN  -- AI 层级原文：名词短语｜全体代表
@@ -146,12 +149,11 @@ formalized_article article64
                 use_term composition.deputyTerm as voteDeputy =>
                   { explanation := "全国人大代表；人数由同案证据核定。" }
             | PART "的", { explanation := "明确表决门槛的分母。", value := .term ordinaryMotion.allDeputies }
-          | NUM "过半数" => model voteThreshold := strictHalf => { explanation := "严格超过全体代表的一半。" }
+          | NUM "过半数" => model root_field threshold := strictHalf => { explanation := "严格超过全体代表的一半。" }
       | VERB "通过" =>
         model adopt := amendment.adopt =>
           { explanation := "复用第一款的通过行为；本款适用不同事项与门槛。" }
       , { formalization := fun node =>
-          model root_field threshold := ordinaryMotion.voteThreshold =>
           model meetsVote :=
             (fun yes total => threshold.status (some (yes, total)) == .established) =>
           model voteAt :=
@@ -262,7 +264,11 @@ private def votingRule := (amendment.retainedBinding .amended2018).get (by decid
 private def checkVotes : Terminology.QueryContext amendment.model.Shape
     (Option (Nat × Nat)) Nat (FactStatus × FactStatus) :=
   ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
-    fun rule _ tally => some (rule.proposalThreshold.status tally, rule.voteThreshold.status tally)⟩
+    fun rule _ tally =>
+      some (amendment.proposalAt motion64 (committeeProof64 motion64 .negated)
+              (signatures64 motion64 tally) rule.proposalThreshold,
+            amendment.voteAt motion64 legislature64
+              (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ tally) rule.voteThreshold)⟩
 #guard
   let ask := fun date tally => votingRule.queryUseAt checkVotes article64.sourceWindow
     TemporalValidity.dateClock date tally
@@ -277,19 +283,28 @@ private def checkVotes : Terminology.QueryContext amendment.model.Shape
 private def strictVote : Terminology.Candidate amendment.model.Shape :=
   ⟨votingRule.inherited.term, `strictVote, fun _ =>
     { votingRule.model.expected with voteThreshold := { amendment.voteThreshold with kind := .gt } }⟩
-private theorem distinguishTallies (a b : Option (FactStatus × FactStatus))
-    (ha : a = some (.established, .established)) (hb : b = some (.established, .negated)) :
+private def strictProposal : Terminology.Candidate amendment.model.Shape :=
+  ⟨votingRule.inherited.term, `strictProposal, fun _ =>
+    { votingRule.model.expected with proposalThreshold := { amendment.proposalThreshold with kind := .gt } }⟩
+private theorem distinguishTallies (x y : FactStatus × FactStatus) (hne : x ≠ y)
+    (a b : Option (FactStatus × FactStatus)) (ha : a = some x) (hb : b = some y) :
     Terminology.knownDifference a b := by
   rw [ha, hb]
-  change (FactStatus.established, FactStatus.established) ≠ (.established, .negated)
-  decide
+  exact hne
 #guard
   let ask := fun date tally choice => votingRule.queryUseAt checkVotes article64.sourceWindow
     TemporalValidity.dateClock date tally choice
   let strict := fun day tally => ask day tally (some ⟨strictVote, by
     refine ⟨20180311, some (2, 3), rfl, by decide +kernel, by decide +kernel, ?_⟩
-    exact distinguishTallies _ _ (by decide +kernel) (by decide +kernel)⟩)
-  strict 20180311 (some (2, 3)) == some (.established, .negated) &&
+    exact distinguishTallies (.established, .established) (.established, .negated)
+      (by decide) _ _ (by decide +kernel) (by decide +kernel)⟩)
+  let strictAtProposal := fun tally => ask 20180311 tally (some ⟨strictProposal, by
+    refine ⟨20180311, some (1, 5), rfl, by decide +kernel, by decide +kernel, ?_⟩
+    exact distinguishTallies (.established, .negated) (.negated, .negated)
+      (by decide) _ _ (by decide +kernel) (by decide +kernel)⟩)
+  strictAtProposal (some (1, 5)) == some (.negated, .negated) &&
+    strictAtProposal (some (2, 3)) == some (.established, .established) &&
+    strict 20180311 (some (2, 3)) == some (.established, .negated) &&
     strict 20180311 (some (1, 5)) == some (.established, .negated) &&
     strict 20180311 (some (3, 4)) == some (.established, .established) &&
     strict 20180310 (some (2, 3)) == none &&
@@ -339,14 +354,14 @@ private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
     (count : Option (Nat × Nat)) (proof : FactStatus) := do
   let (_, chain) ← mandate64 .amended2018 day
   votingRule.queryUseAt
-    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun _ instant request =>
+    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun rule instant request =>
       match event.participants () with
       | none => some FactStatus.undetermined
       | some actor =>
         some (authorized chain popularSovereignty.state applicable64 () amendment.adopt
         (fun e _ _ => if e.id == 2 then proof else .undetermined) event instant request |>.and
           (amendment.voteAt request (.object actor)
-            (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ count)))⟩
+            (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ count) rule.voteThreshold))⟩
     article64.sourceWindow TemporalValidity.dateClock day matter
 
 #guard
@@ -366,8 +381,8 @@ private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
 private def propose64 (event : Act64) (day : Nat) (matter : ObjectId) :=
   if event.action != amendment.propose || event.participants () != some ⟨"cn-npcsc"⟩ then FactStatus.negated
   else (votingRule.queryUseAt
-    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun _ _ request =>
-      some (amendment.proposalAt request (committeeProof64 motion64 .established) (signatures64 motion64 none))⟩
+    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun rule _ request =>
+      some (amendment.proposalAt request (committeeProof64 motion64 .established) (signatures64 motion64 none) rule.proposalThreshold)⟩
     article64.sourceWindow TemporalValidity.dateClock day matter).getD .undetermined
 
 private def adopt64 (event : Act64) (day : Nat) (matter : ObjectId) :=
@@ -407,5 +422,32 @@ example (propose64 adopt64 : Act64 → Nat → ObjectId → FactStatus)
       subst t; exact proposal
     · change t = 20180312 at occurs
       subst t; exact approval
+
+-- Same completed procedure and query instant, different publication evidence.
+-- These are schematic events, not a chronology of any historical vote.
+private def commencement64 (publication : Option ObjectId) (matter : ObjectId) (_ : Nat) :=
+  match publication with
+  | none => FactStatus.undetermined
+  | some cited => FactStatus.ofBool (cited == matter)
+
+example (done : Performed [propose64, adopt64] motion64 [first64, second64]) :
+    EffectiveAt [propose64, adopt64] (commencement64 (some motion64)) motion64 [first64, second64] 20180313 ∧
+    ¬ EffectiveAt [propose64, adopt64] (commencement64 none) motion64 [first64, second64] 20180313 ∧
+    ¬ EffectiveAt [propose64, adopt64] (commencement64 (some another64)) motion64 [first64, second64] 20180313 := by
+  refine ⟨⟨done, ?_, rfl⟩, fun h => ?_, fun h => ?_⟩
+  · intro event member t occurs
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl
+    · change t = 20180311 at occurs
+      subst t; decide
+    · change t = 20180312 at occurs
+      subst t; decide
+  · exact (by decide : FactStatus.undetermined ≠ .established) h.2.2
+  · exact (by decide : FactStatus.negated ≠ .established) h.2.2
+
+-- A date alone cannot establish strict order between two same-day acts.
+example (a b : Act64) (day : Nat) (ha : a.occursAt day) (hb : b.occursAt day) :
+    ¬ Occurrence.strictlyBefore a b :=
+  fun earlier => Nat.lt_irrefl day (earlier day day ha hb)
 
 CNLAW-END-TESTS -/
