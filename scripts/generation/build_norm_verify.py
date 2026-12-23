@@ -3377,16 +3377,22 @@ def main(argv: list[str] | None = None) -> None:
 
     args = parser.parse_args(argv)
     check_mode = bool(args.check or args.check_topic)
-    if args.conclusions_fresh:
-        if any((args.carry_forward_conclusions, args.report, check_mode, args.prune, args.sync_aggregate,
-                args.print_affected_generated, args.deferrals_base, args.required_base,
-                args.require_complete_base, args.coverage_base, args.conclusions_output)):
+    if args.conclusions_fresh is not None:
+        if not args.conclusions_fresh.strip():
+            parser.error("--conclusions-fresh requires a non-empty file path")
+        if any((args.carry_forward_conclusions is not None, args.report, check_mode, args.prune, args.sync_aggregate,
+                args.print_affected_generated is not None, args.deferrals_base is not None,
+                args.required_base is not None, args.require_complete_base is not None,
+                args.coverage_base is not None, args.conclusions_output is not None)):
             parser.error("--conclusions-fresh is a standalone metadata check")
         raise SystemExit(0 if conclusions_fresh(Path(args.conclusions_fresh)) else 1)
-    if args.carry_forward_conclusions:
-        if any((args.conclusions_fresh, args.report, check_mode, args.prune, args.sync_aggregate,
-                args.print_affected_generated, args.deferrals_base, args.required_base,
-                args.require_complete_base, args.coverage_base, args.conclusions_output)):
+    if args.carry_forward_conclusions is not None:
+        if not args.carry_forward_conclusions.strip():
+            parser.error("--carry-forward-conclusions requires a non-empty file path")
+        if any((args.conclusions_fresh is not None, args.report, check_mode, args.prune, args.sync_aggregate,
+                args.print_affected_generated is not None, args.deferrals_base is not None,
+                args.required_base is not None, args.require_complete_base is not None,
+                args.coverage_base is not None, args.conclusions_output is not None)):
             parser.error("--carry-forward-conclusions is a standalone metadata helper mode")
         _, message = carry_forward_conclusions(Path(args.carry_forward_conclusions))
         print(f"NormVerify conclusions carry-forward: {message}")

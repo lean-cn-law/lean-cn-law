@@ -152,28 +152,32 @@ jobs:
             main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
           fi
           need_unshallow=false
-          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]] && ! git cat-file -e "${candidate_rev}^{commit}" 2>/dev/null; then
-            need_unshallow=true
+          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${candidate_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$candidate_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
           fi
-          if [[ "$main_rev" =~ ^[0-9a-f]{40}$ ]] && ! git cat-file -e "${main_rev}^{commit}" 2>/dev/null; then
-            need_unshallow=true
+          if [[ "$main_rev" =~ ^[0-9a-f]{40}$ ]]; then
+            if ! git cat-file -e "${main_rev}^{commit}" 2>/dev/null ||
+               ! git merge-base --is-ancestor "$main_rev" HEAD 2>/dev/null; then
+              need_unshallow=true
+            fi
+            if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]] &&
+               ! git merge-base --is-ancestor "$main_rev" "$candidate_rev" 2>/dev/null; then
+              need_unshallow=true
+            fi
           fi
-          # Both commits can exist on opposite sides of a shallow boundary.
-          if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ && "$main_rev" =~ ^[0-9a-f]{40}$ ]] &&
-             ! git merge-base --is-ancestor "$main_rev" "$candidate_rev" &&
-             ! git merge-base --is-ancestor "$candidate_rev" "$main_rev"; then
-            need_unshallow=true
-          fi
-          if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-            git fetch --filter=blob:none --unshallow origin main || true
+          if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ]; then
+            git fetch --filter=blob:none --unshallow origin main || git fetch --unshallow origin main || true
           fi
           python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"
           # The standalone helper deliberately exits zero on a rejected input.
           # Publish only after proving we retained this revision or a newer one.
-          kept_rev="$(jq -r '.revision // empty' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
           if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ && "$kept_rev" =~ ^[0-9a-f]{40}$ ]] &&
-             git merge-base --is-ancestor "$candidate_rev" "$kept_rev" &&
-             git merge-base --is-ancestor "$kept_rev" HEAD; then
+             git merge-base --is-ancestor "$candidate_rev" "$kept_rev" 2>/dev/null &&
+             git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Cannot confirm the rolling snapshot was preserved; deferring writeback."
