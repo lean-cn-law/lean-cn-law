@@ -104,10 +104,10 @@ formalized_article article90
                 { explanation := "讨论决定的对象。" }
       , { formalization := fun node =>
           model root_field rule :
-            (List (OrgType × (ClauseKey `office)) × ObjectId × List ObjectId × List ObjectId) :=
+            (List (CnLaw.Objects.ObjectRef × (ClauseKey `office)) × ObjectId × List ObjectId × List ObjectId) :=
             (departments.heads, departments.work, departments.meetingActions, departments.decisionActions) =>
           model canLeadMeeting :=
-            (fun (kind : OrgType) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
+            (fun (kind : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
               departments.heads.contains (kind, office) && departments.meetingActions.contains act &&
                 ((kind == departments.ministry && meeting == departments.ministryMeeting) ||
                   (kind == departments.commission &&
@@ -177,13 +177,13 @@ formalized_article article90
               { explanation := "部委发布的规章。" }
       , { formalization := fun node =>
           model root_field rule :
-            (List OrgType × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
+            (List CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
             (publication.publishers, publication.cabinetActs.2, publication.statute,
               publication.cabinetActs.1,
               publication.scope, publication.instruments) =>
           model appliesAt :=
-            (fun (publisher : CnLaw.Objects.ObjectRef) (kind : OrgType) (event form : ObjectId)
-                (belongs : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
+            (fun (publisher : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) (event form : ObjectId)
+                (belongs : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus)
                 (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
                 (basedOn : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (publication.publishers.contains kind && publication.instruments.contains form),
@@ -212,8 +212,8 @@ private def reference := CnLawNational.N.Constitution.S001.i_192.rules ++ CnLawN
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
-private def ministry : OrgType := ⟨"prc.sc_ministry"⟩
-private def commission : OrgType := ⟨"prc.sc_commission"⟩
+private def ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩)
+private def commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)
 private def body : CnLaw.Objects.ObjectRef := .organization ⟨"a-ministry"⟩
 private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩

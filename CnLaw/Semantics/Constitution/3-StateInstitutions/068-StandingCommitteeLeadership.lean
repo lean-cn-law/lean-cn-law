@@ -102,7 +102,7 @@ formalized_article article68
             model compose : ObjectId := ⟨"cn.constitution.art68.compose"⟩ =>
               { explanation := "把所列职务编入委员长会议。" }
         | NOUN "委员长会议" export_term chairsMeetingTerm =>
-            model body : OrgType := ⟨"prc.npcsc.chair_meeting"⟩ =>
+            model body : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npcsc-body"⟩ ⟨"prc.npcsc.chair_meeting"⟩) =>
               { explanation := "表示委员长会议这一组织类别。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜处理全国人民代表大会常务委员会的重要日常工作
@@ -124,11 +124,11 @@ formalized_article article68
             | NOUN "工作" => model work := leadership.work => { explanation := "与第一款常委会工作的对象一致。" }
       , { formalization := fun node =>
           model root_field composition := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
-          model root_field jurisdiction : (OrgType × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
+          model root_field jurisdiction : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (chairsMeeting.body, chairsMeeting.handle, chairsMeeting.workOwner, chairsMeeting.work,
               chairsMeeting.importance, chairsMeeting.routine) =>
           model matterAt :=
-            (fun (forum : OrgType) (owner : CnLaw.Objects.ObjectRef) (matter : ObjectId)
+            (fun (forum : CnLaw.Objects.ObjectRef) (owner : CnLaw.Objects.ObjectRef) (matter : ObjectId)
                 (classified : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (forumKind, _, workOwner, work, importance, routine) := jurisdiction
               (FactStatus.ofBool (forum == forumKind && owner == workOwner)).and
@@ -160,7 +160,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_149.rules ++ CnLawN
     offices.chair, leadership.work)
 #guard chairsMeeting.composition ==
   (⟨"cn.constitution.art68.compose"⟩, [offices.chair, offices.viceChair, offices.secretary],
-    ⟨"prc.npcsc.chair_meeting"⟩)
+    (.category ⟨"cn.classification.npcsc-body"⟩ ⟨"prc.npcsc.chair_meeting"⟩))
 
 private def firstEvent : ObjectId := ⟨"first"⟩
 private def secondEvent : ObjectId := ⟨"second"⟩

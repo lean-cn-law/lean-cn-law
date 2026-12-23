@@ -32,7 +32,7 @@ formalized_article article91
             model establish : ObjectId := ⟨"cn.constitution.art91.establish"⟩ =>
               { explanation := "国务院设立审计机关。" }
         | NOUN "审计机关" export_term auditAgencyTerm =>
-            model agency : OrgType := ⟨"prc.central_audit_organ"⟩ =>
+            model agency : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.central_audit_organ"⟩) =>
               { explanation := "从事本条审计监督的机关类别。" }
       | PUNCT "，"
       | VERB .conj
@@ -88,12 +88,12 @@ formalized_article article91
               { explanation := "两个对象分支共用此行为。" }
       , { formalization := fun node =>
           model root_field rule :
-            (ObjectId × OrgType × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
+            (ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
             (audit.cabinet, audit.agency, audit.establish, audit.oversight,
               [(audit.departments, audit.localGovernments, audit.fiscal),
                 (audit.fiscalInstitutions, audit.enterprises, audit.financial)]) =>
           model scopeAt :=
-            (fun (kind : OrgType) (subject receipts : ObjectId) =>
+            (fun (kind : CnLaw.Objects.ObjectRef) (subject receipts : ObjectId) =>
               kind == audit.agency &&
                 rule.2.2.2.2.any (fun (first, second, category) =>
                   (subject == first || subject == second) && receipts == category)) => node }
@@ -165,13 +165,13 @@ formalized_article article91
                 { explanation := "禁止的是干涉。" }
       , { formalization := fun node =>
           model root_field rule :
-             (OrgType × ObjectId × (ClauseKey `office) × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
+             (CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office) × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
             (independence.agency, independence.cabinet, independence.premier, independence.statute,
               independence.independent, independence.auditObject, independence.prohibition, independence.interference) =>
           model exerciseAt :=
-            (fun (organ : CnLaw.Objects.ObjectRef) (kind : OrgType) (authority : ObjectId) (leadership : (ClauseKey `office))
+            (fun (organ : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) (authority : ObjectId) (leadership : (ClauseKey `office))
                 (event : ObjectId)
-                (classified : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
+                (classified : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus)
                 (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `office) → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool ((kind,authority,leadership) ==
                 (independence.agency,independence.auditObject,independence.premier)),
@@ -203,7 +203,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_194.rules ++ CnLawN
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
-private def auditType : OrgType := ⟨"prc.central_audit_organ"⟩
+private def auditType : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.central_audit_organ"⟩)
 private def organ : CnLaw.Objects.ObjectRef := .organization ⟨"audit-office"⟩
 #guard audit.scopeAt auditType audit.departments audit.fiscal &&
   audit.scopeAt auditType audit.localGovernments audit.fiscal &&

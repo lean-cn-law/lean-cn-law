@@ -37,7 +37,7 @@ formalized_article article74
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | NOUN "会议" => use_term annual.meetingTerm as meeting => { explanation := "指该次全国人大会议。" }
           | NOUN "主席团" =>
-              model presidium : OrgType := chairing.presidium =>
+              use_term chairing.presidiumTerm as presidium =>
                 { explanation := "沿用第六十一条该次会议选出的主席团类别。" }
         | VERB "许可" =>
             model sittingPermission : ObjectId := ⟨"cn.constitution.art74.sittingPermission"⟩ =>
@@ -79,7 +79,7 @@ formalized_article article74
               { explanation := "第二种明确列举的措施。" }
       , { formalization := fun node =>
           model root_field authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
-            (.organizationType protection.presidium, protection.standingCommittee) =>
+            (protection.presidium, protection.standingCommittee) =>
           model protectionAt :=
             (fun (person period event measure : ObjectId)
                 (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
@@ -120,8 +120,22 @@ private def deputy : ObjectId := ⟨"deputy"⟩
 private def period : ObjectId := ⟨"period"⟩
 private def event : ObjectId := ⟨"event"⟩
 private def another : ObjectId := ⟨"another"⟩
-private def chamber : CnLaw.Objects.ObjectRef := .organizationType ⟨"prc.npc.session_presidium"⟩
+private def chamber : CnLaw.Objects.ObjectRef := .category ⟨"cn.classification.npc-session-body"⟩ ⟨"prc.npc.session_presidium"⟩
 #guard protection.authorities == (chamber, standing.committee)
+-- Keep the candidate, time and class fixed while varying only the system or the effective period.
+open CnLaw.LegalModel CnLaw.Objects.RelationClaims in
+#guard
+  let candidate : ObjectId := ⟨"fixture.presidium"⟩
+  let basis : PropertyBasis String := .recorded "meeting evidence"
+  let life : PropertyPeriod Nat := ⟨fun _ => true⟩
+  let query (system : ObjectId) (untilDay : Nat) :=
+    protection.authorities.1.matchesAt candidate
+      [existenceRecord ⟨"fixture.life"⟩ candidate life basis true,
+       classificationRecord ⟨"fixture.class"⟩ system candidate ⟨"prc.npc.session_presidium"⟩
+         ⟨fun day => day < untilDay⟩ basis true] (fun _ _ => false) 2
+  query ⟨"cn.classification.npc-session-body"⟩ 3 == some true &&
+    query ⟨"cn.classification.state-organ"⟩ 3 == none &&
+    query ⟨"cn.classification.npc-session-body"⟩ 2 == none
 #guard protection.measures == [⟨"cn.constitution.art74.arrest"⟩, ⟨"cn.constitution.art74.trial"⟩]
 #guard protection.exemptionKind == .exemption
 -- #2154 N1. i_158 preserves the quotation but its condition field has the opposite polarity.

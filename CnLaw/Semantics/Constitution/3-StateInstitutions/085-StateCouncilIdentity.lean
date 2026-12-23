@@ -58,11 +58,11 @@ formalized_article article85
               model administrativeRank : ObjectId := ⟨"cn.constitution.art85.administrativeRank"⟩ =>
                 { explanation := "这里的最高属于行政层级。" }
           | NOUN "国家行政机关" =>
-              model administration : OrgType := ⟨"prc.state-administrative-organ"⟩ =>
+              model administration : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩) =>
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。" }
       , { formalization := fun node =>
           model root_field status :
-            (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × OrgType × ObjectId) :=
+            (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (identity.cabinet, identity.centralGovernment, identity.principal, identity.executive,
               identity.administration, identity.administrativeRank) =>
           model hasStatus :=
@@ -93,10 +93,10 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 #guard identity.status ==
   (⟨"cn-state-council"⟩,⟨"cn-state-council"⟩,powerOrgans.npc,
-    ⟨"cn.constitution.art85.executive"⟩,⟨"prc.state-administrative-organ"⟩,
+    ⟨"cn.constitution.art85.executive"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩),
     ⟨"cn.constitution.art85.administrativeRank"⟩)
 #guard (identity.hasStatus council).isSome
-#guard (identity.hasStatus (.organizationType ⟨"prc.state-administrative-organ"⟩)).isNone
+#guard (identity.hasStatus ((.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩))).isNone
 #guard identity.executesFor council powerOrgans.npc && !identity.executesFor council standing.committee
 
 CNLAW-END-TESTS -/

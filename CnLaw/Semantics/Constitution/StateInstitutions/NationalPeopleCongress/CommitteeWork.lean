@@ -78,7 +78,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 /-- 第68条的委员长会议为法定组织类别；具体成员以及本次会议另查。 -/
 @[legal_model, deprecated "Use StandingCommitteeLeadership.chairsMeeting.body." (since := "2026-12-20")]
-def chairMeetingType : OrgType := StandingCommitteeLeadership.chairsMeeting.body
+def chairMeetingType : OrgType := ⟨"prc.npcsc.chair_meeting"⟩
 
 @[legal_model] def chairMeetingClass : CnLaw.LegalModel OrgType :=
   ⟨{ source := chairMeetingBinding.reading.source

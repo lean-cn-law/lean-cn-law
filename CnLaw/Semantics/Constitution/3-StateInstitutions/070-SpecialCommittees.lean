@@ -22,7 +22,7 @@ formalized_article article70
          scopeNote := "按版本选择名单。具体组织及需要均由事实核验。",
          value := some (issuer, NKind.power, establish, named,
            fun (actor : CnLaw.Objects.ObjectRef) (committee : ObjectId) (matter : ObjectId)
-               (needed : ObjectId → ObjectId → OrgType → (ObjectId × ObjectId) → FactStatus) =>
+               (needed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → (ObjectId × ObjectId) → FactStatus) =>
              (FactStatus.ofBool (actor == issuer)).and
                (if named.contains committee then .established
                 else if joinsOpenClasses && outsideList named committee then needed committee matter category (qualifier requestedAction necessary)
@@ -83,7 +83,7 @@ formalized_article article70
                 model qualifier : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                   { explanation := "把设立需要限定到其他专门委员会。" }
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
-              model category : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+              model category : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) =>
                 { explanation := "开放范围仍限于专门委员会。" }
       , { description := "在当版的专门委员会名单上行使设立权。"
           formalization := fun node => model mode : NKind := .power => node }
@@ -106,8 +106,7 @@ formalized_article article70
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
-          use_term establishment.specialCommitteeTerm =>
-            model unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+          use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "须核是否为专门委员会。" }
     | VERB  -- AI 层级原文：动词短语｜受全国人民代表大会常务委员会的领导
       | VERB "受" =>
@@ -123,12 +122,12 @@ formalized_article article70
               { explanation := "本句规定常委会在全国人大闭会期间的领导关系。" }
       , { formalization := fun node =>
           model rule :
-            (CnLaw.LegalModel.ScopeQuantifier × OrgType × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
+            (CnLaw.LegalModel.ScopeQuantifier × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (recessLeadership.scope, recessLeadership.unit, recessLeadership.leader, recessLeadership.under,
               recessLeadership.direct, recessLeadership.sessionOf, recessLeadership.recess) =>
           model leadershipAt :=
             (fun (unit : CnLaw.Objects.ObjectRef) (leader : CnLaw.Objects.ObjectRef) (period : ObjectId)
-                (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (membership : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
                 (session : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               let (_, category, director, _, _, sessionBody, closed) := rule
               (FactStatus.ofBool (leader == director)).and
@@ -141,8 +140,7 @@ formalized_article article70
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
-          use_term establishment.specialCommitteeTerm =>
-            model unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+          use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "承接前款专门委员会类别。" }
     | VERB  -- AI 层级原文：动词短语｜在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会和全国人民代表大会常务委员会领导下
@@ -181,13 +179,13 @@ formalized_article article70
                 { explanation := "为三个动作共同指向的议案。" }
       , { formalization := fun node =>
           model root_field rule :
-            (NKind × CnLaw.LegalModel.ScopeQuantifier × OrgType × List CnLaw.Objects.ObjectRef × ObjectId ×
+            (NKind × CnLaw.LegalModel.ScopeQuantifier × CnLaw.Objects.ObjectRef × List CnLaw.Objects.ObjectRef × ObjectId ×
               List ObjectId × ObjectId × ObjectId) :=
             (.duty, billWork.scope, billWork.unit, billWork.leaders, billWork.leadership,
               billWork.operations, billWork.bill, billWork.relevant) =>
           model billAt :=
             (fun (unit : CnLaw.Objects.ObjectRef) (matter action : ObjectId)
-                (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (membership : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
                 (directed : CnLaw.Objects.ObjectRef → List CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
                 (scope : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (_, _, category, leaders, leadership, operations, bill, relevant) := rule
@@ -234,7 +232,7 @@ private def additional : OrgId := ⟨"not-listed"⟩
   issuer == powerOrgans.npc && kind == .power && action == ⟨"cn.constitution.art70.establish"⟩ &&
     named == listed && states.all fun state =>
       let evidence := fun candidate matter category keys =>
-        if candidate == additional && matter == time && category == ⟨"prc.npc.special_committee"⟩ &&
+        if candidate == additional && matter == time && category == (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) &&
             keys == (⟨"cn.constitution.art70.establish"⟩, ⟨"cn.constitution.art70.needToEstablishCommittee"⟩)
         then state else .undetermined
       (listed.all fun candidate => mayEstablish issuer candidate time evidence == .established) &&
@@ -243,7 +241,7 @@ private def additional : OrgId := ⟨"not-listed"⟩
       mayEstablish issuer additional ⟨"another-period"⟩ evidence == .undetermined
 #guard states.all fun npc => states.all fun standingCommittee =>
   let membership := fun member category =>
-    FactStatus.ofBool (member == unit && category == ⟨"prc.npc.special_committee"⟩)
+    FactStatus.ofBool (member == unit && category == (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩))
   let session := fun actor event state =>
     if event != time || state != ⟨"cn.constitution.art70.recess"⟩ then .undetermined
     else if actor == powerOrgans.npc then npc

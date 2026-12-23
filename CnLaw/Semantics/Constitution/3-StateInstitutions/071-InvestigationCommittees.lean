@@ -57,7 +57,7 @@ formalized_article article71
                     { explanation := "具体问题由个案证据识别。" }
             | PART "的", { explanation := "调查委员会针对所限定的问题。", value := .term inquiry.specific }
           | NOUN "调查委员会" export_term investigationCommitteeTerm =>
-              model commission : OrgType := ⟨"prc.npc.investigation_committee"⟩ =>
+              model commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) =>
                 { explanation := "委员会类别，各次调查依具体机关识别。" }
       | PUNCT "，"
       | CCONJ "并且", { explanation := "连接组织和依报告作决议两个职权。", value := .term inquiry.decide }
@@ -67,7 +67,7 @@ formalized_article article71
           | NOUN  -- AI 层级原文：名词短语｜调查委员会的报告
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜调查委员会的
               | NOUN "调查委员会" =>
-                  model reportOwner : OrgType := inquiry.commission =>
+                  model reportOwner := inquiry.commission =>
                     { explanation := "回指同一句前面的调查委员会。" }
               | PART "的", { explanation := "限定报告来源。", value := .term inquiry.reportOwner }
             | NOUN "报告" =>
@@ -95,7 +95,7 @@ formalized_article article71
                 specific caseId issue inquiry.specific]) =>
           model resolutionAt :=
             (fun (actor commission : CnLaw.Objects.ObjectRef) (caseId report resolution : ObjectId)
-                (received : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → ObjectId → ObjectId → ObjectId → FactStatus)
+                (received : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
                 (corresponds : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (inquiry.authorities.contains actor),
                 received actor commission inquiry.reportOwner caseId report inquiry.report,
@@ -144,7 +144,7 @@ formalized_article article71
       | NOUN "义务" => model materialDuty : NKind := .duty => { explanation := "提供材料是义务。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜向它
         | ADP "向", { explanation := "引出接收材料的机关。", value := .term materials.receiver }
-        | PRON "它" => model receiver : OrgType := materials.commission => { explanation := "回指正在调查的委员会。" }
+        | PRON "它" => model receiver := materials.commission => { explanation := "回指正在调查的委员会。" }
       | VERB "提供" =>
           model provide : ObjectId := ⟨"cn.constitution.art71.provide"⟩ =>
             { explanation := "向本次调查委员会提供。" }
@@ -160,7 +160,7 @@ formalized_article article71
           model owesAt :=
             (fun (supplier : ObjectId) (commission recipient : CnLaw.Objects.ObjectRef) (caseId material : ObjectId)
                 (category : ObjectId → ObjectId → FactStatus)
-                (active : CnLaw.Objects.ObjectRef → OrgType → ObjectId → ObjectId → FactStatus)
+                (active : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
                 (related : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
                 (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (recipient == commission),
@@ -211,7 +211,7 @@ example : standing.npcscTerm.exportedModel.value =
   inquiry.organizeAt board issue inquiryId assessed specific == .negated
 #guard states.all fun reportStatus =>
   let received := fun actor source kind caseId document property =>
-    if actor == powerOrgans.npc && source == board && kind == ⟨"prc.npc.investigation_committee"⟩ &&
+    if actor == powerOrgans.npc && source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
         caseId == inquiryId && document == report && property == ⟨"cn.constitution.art71.report"⟩
     then reportStatus else .undetermined
   let corresponds := fun _ _ _ _ => .established
@@ -223,7 +223,7 @@ example : standing.npcscTerm.exportedModel.value =
   let category := fun actor kind => FactStatus.ofBool
     (actor == issue && kind == ⟨"cn.constitution.art5.stateOrgans"⟩)
   let active := fun source kind caseId operation =>
-    if source == board && kind == ⟨"prc.npc.investigation_committee"⟩ &&
+    if source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
         caseId == inquiryId && operation == ⟨"cn.constitution.art71.investigate"⟩
     then activeStatus else .undetermined
   let related := fun _ _ _ _ => .established

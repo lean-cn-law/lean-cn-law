@@ -38,7 +38,7 @@ def organs : Aspect second ObjectRef where
         powerOrgans.identificationOf == (.definition, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
     then m.exercise.channels else []
   mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
-    ("地方各级人民代表大会",[.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }
+    ("地方各级人民代表大会",[.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }
   compare mapping :=
     { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,
       decode := decodeCoveredClauses "和" mapping.decode }
@@ -50,7 +50,7 @@ def exercise : Aspect second (ObjectRef × ObjectId) where
     return (ref, link.property)
   mapping := { entries := [(String.join (powerOrgans.components.dropLast.map (·.text)),
                  [(.object npcOrgId, ⟨"cn.constitution.art2.exerciseStatePower"⟩),
-                  (.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩, ⟨"cn.constitution.art2.exerciseStatePower"⟩)])]
+                  (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.art2.exerciseStatePower"⟩)])]
                termsPresent := by simp; decide }
   compare _ :=
     { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,

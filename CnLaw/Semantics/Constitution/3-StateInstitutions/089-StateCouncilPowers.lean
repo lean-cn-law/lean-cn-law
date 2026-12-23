@@ -40,7 +40,7 @@ formalized_article article89
           | DET "下列", { explanation := "下位项依此列举。" }
         | NOUN "职权" => model modality : NKind := .power => { explanation := "限于职权登记。" }
       | PUNCT "："
-      | VERB collect items : (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectId ⊕ OrgType ⊕ ObjectRef) (ClauseKey `delegation))
+      | VERB collect items : (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectId ⊕ ObjectRef) (ClauseKey `delegation))
         -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；（五）编制和执行国民经济和社会发展计划和国家预算；（六）领导和管理经济工作和城乡建设；（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；（八）领导和管理民政、公安、司法行政和监察等工作；（九）管理对外事务，同外国缔结条约和协定；（十）领导和管理国防建设事业；（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；（十六）决定省、自治区、直辖市的范围内部分地区的戒严；（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。
         | VERB source 89 "1[1].1"
           -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；
@@ -811,8 +811,8 @@ private def clausesAt (model : A) (ordinal : Nat) : List (GovernedClause (Clause
   | _ => []
 private def details (tree : RoseTree (SelectedNode CouncilDetailValue)) : List (ClauseKey `qualifier) :=
   tree.values.filterMap fun node => node.binding.bind fun | .inl d => some d | _ => none
-private def subjects (tree : RoseTree (SelectedNode CouncilDetailValue)) : List OrgType :=
-  tree.values.filterMap fun node => node.binding.bind fun | .inr (.inr (.inl d)) => some d | _ => none
+private def subjects (tree : RoseTree (SelectedNode CouncilDetailValue)) : List CnLaw.Objects.ObjectRef :=
+  tree.values.filterMap fun node => node.binding.bind fun | .inr (.inr d) => some d | _ => none
 private def expectedActions : List (List (List (ClauseKey `action))) :=
   [[[⟨⟨"cn.action.prescribe"⟩⟩],[⟨⟨"cn.action.enact"⟩⟩],[⟨⟨"cn.action.issue"⟩⟩]], [[⟨⟨"cn.action.submit"⟩⟩]], [[⟨⟨"cn.action.prescribe"⟩⟩],[⟨⟨"cn.action.lead"⟩⟩],[⟨⟨"cn.action.lead"⟩⟩]],
    [[⟨⟨"cn.action.lead"⟩⟩],[⟨⟨"cn.action.prescribe"⟩⟩]], [[⟨⟨"cn.action.prepare"⟩⟩,⟨⟨"cn.action.implement"⟩⟩]], [[⟨⟨"cn.action.lead"⟩⟩,⟨⟨"cn.action.manage"⟩⟩]], [[⟨⟨"cn.action.lead"⟩⟩,⟨⟨"cn.action.manage"⟩⟩]],
@@ -839,7 +839,7 @@ private def expectedActions : List (List (List (ClauseKey `action))) :=
         node.binding.bind fun | .inr (.inl value) => some value | _ => none) ==
       [⟨"cn.constitution.art5.constitution"⟩, ⟨"cn.constitution.art5.nationalLaw"⟩]) &&
     (clausesAt model 13).flatMap (fun clause => subjects clause.target) ==
-      [⟨"prc.sc_ministry"⟩, ⟨"prc.sc_commission"⟩] &&
+      [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩), (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)] &&
     targets 13 == [⟨⟨"cn.qualifier.publication"⟩⟩,⟨⟨"cn.qualifier.inappropriate"⟩⟩,⟨⟨"cn.qualifier.order"⟩⟩,⟨⟨"cn.qualifier.instruction"⟩⟩,⟨⟨"cn.qualifier.rule"⟩⟩] &&
     targets 14 == [⟨⟨"cn.qualifier.localLevels"⟩⟩,⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩,⟨⟨"cn.qualifier.inappropriate"⟩⟩,⟨⟨"cn.qualifier.decision"⟩⟩,⟨⟨"cn.qualifier.order"⟩⟩] &&
     (clausesAt model 14).flatMap (fun clause => subjects clause.target) == []
@@ -892,7 +892,7 @@ open CnLaw.Objects.RelationClaims in
           (details restriction).map (·.id) == [⟨"cn.qualifier.inappropriate"⟩] &&
           keys.length == documents.length &&
           if ordinal == 13 then
-            subjects issuer == [⟨"prc.sc_ministry"⟩, ⟨"prc.sc_commission"⟩] &&
+            subjects issuer == [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩), (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)] &&
             (details issuer).map (·.id) == [⟨"cn.qualifier.publication"⟩] &&
             keys == [⟨"cn.qualifier.order"⟩, ⟨"cn.qualifier.instruction"⟩, ⟨"cn.qualifier.rule"⟩]
           else

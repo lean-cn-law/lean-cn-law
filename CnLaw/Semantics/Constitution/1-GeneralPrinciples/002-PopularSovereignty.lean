@@ -126,7 +126,7 @@ formalized_article article2
               { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。" }
         , { formalization := fun node =>
               model localCongress : CnLaw.Objects.ObjectRef :=
-                (.organizationType powerOrgans.localCongressHead) => node }
+                (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString powerOrgans.localCongressHead.key)) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
             model npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>
@@ -529,7 +529,7 @@ private def declaredTerms := publicManagement.termEntries.filter (·.declaresTer
 open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in
 #guard powerOrgans.identificationOf ==
   (.definition, stateNature.subject.id, powerOrgans.statePower,
-    [.organization npcOrgId, .organizationType localCongressType])
+    [.organization npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])
 #guard publicManagement.manageEconomy == publicManagement.model.expected.action
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
 
@@ -698,7 +698,7 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   let m := organs.expected
   guard (m.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
     powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .organization npcOrgId &&
-    powerOrgans.localCongress == .organizationType localCongressType && powerOrgans.levelQuantifier == .universal &&
+    powerOrgans.localCongress == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && powerOrgans.levelQuantifier == .universal &&
     powerOrgans.identificationOf == (kind, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
   let [_, link, _] := object.children | none
   guard (Tree.tokens link == ["和"])
@@ -794,7 +794,7 @@ example (ref : CnLaw.Objects.ObjectRef) :
 #guard powerOrgansHistory.supported.all fun edition =>
   (powerOrgansHistory.ruleAt? edition).any fun model =>
     let route := model.expected.exercise
-    let channels : List CnLaw.Objects.ObjectRef := [.organization npcOrgId, .organizationType localCongressType]
+    let channels : List CnLaw.Objects.ObjectRef := [.organization npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
     route.channels == channels &&
     channels.all (fun ref => route.includes ref && (route.via? ref).any fun link =>
       link.participants true == principle.expected.holder &&
@@ -809,7 +809,7 @@ example (ref : CnLaw.Objects.ObjectRef) :
 open CnLaw.Objects CnLaw.Objects.RelationClaims in
 #guard
   let localBody : ObjectId := ⟨"fixture.local-congress"⟩
-  let otherSystem : ObjectId := ⟨"fixture.other-system"⟩
+  let otherSystem : ObjectId := ⟨"cn.classification.administrative-division"⟩
   let period : PropertyPeriod Nat := ⟨fun day => 1 ≤ day && day < 3⟩
   let basis : PropertyBasis String := .recorded "synthetic channel evidence"
   let categoryId : ObjectId := ⟨localCongressType.key⟩
@@ -817,13 +817,21 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
     [existenceRecord ⟨"fixture.local-life"⟩ localBody period basis true,
      existenceRecord ⟨"fixture.national-life"⟩ npcOrgId period basis true,
      classificationRecord ⟨"fixture.local-class"⟩
-       CnLaw.Objects.ObjectRef.legacyOrganizationSystem localBody categoryId period basis true,
+       ⟨"cn.classification.state-organ"⟩ localBody categoryId period basis true,
      classificationRecord ⟨"fixture.other-class"⟩ otherSystem
        localBody categoryId period basis false]
   let resolves (ref : CnLaw.Objects.ObjectRef) (object : ObjectId) (day : Nat) :=
     ref.matchesAt object facts (fun _ _ => false) day
+  let classify (system : ObjectId) (range : PropertyPeriod Nat) :=
+    powerOrgans.localCongress.matchesAt localBody
+      [existenceRecord ⟨"fixture.local-life"⟩ localBody period basis true,
+       classificationRecord ⟨"fixture.local-class"⟩ system localBody categoryId range basis true]
+      (fun _ _ => false) 2
   let route := organs.expected.exercise
-  route.channels.map (fun ref => resolves ref localBody 2) == [some false, some true] &&
+  classify ⟨"cn.classification.state-organ"⟩ period == some true &&
+    classify otherSystem period == none &&
+    classify ⟨"cn.classification.state-organ"⟩ ⟨fun day => day < 2⟩ == none &&
+    route.channels.map (fun ref => resolves ref localBody 2) == [some false, some true] &&
     route.channels.map (fun ref => resolves ref npcOrgId 2) == [some true, none] &&
     resolves (.category otherSystem categoryId) localBody 2 == some false &&
     resolves powerOrgans.localCongress localBody 0 == none &&

@@ -126,7 +126,7 @@ example : responsibleOffice .commission = .commissionDirector := rfl
 
 /-- 第86条国务院各部和各委员会的法定组织类别，不是两个具体部委的身份。 -/
 @[legal_model, deprecated "Use StateCouncilOrganization.departmentResponsibility.ministry." (since := "2026-12-21")]
-def ministryType : CnLaw.Organization.OrgType := StateCouncilOrganization.departmentResponsibility.ministry
+def ministryType : CnLaw.Organization.OrgType := ⟨"prc.sc_ministry"⟩
 
 @[legal_model] def ministryIdentity : LegalModel CnLaw.Organization.OrgType :=
   ⟨{ source := councilResponsibilityModelBinding.reading.source
@@ -138,7 +138,7 @@ def ministryType : CnLaw.Organization.OrgType := StateCouncilOrganization.depart
   ⟨["各部"], by decide, by decide, by decide, false, []⟩
 
 @[legal_model, deprecated "Use StateCouncilOrganization.departmentResponsibility.commission." (since := "2026-12-21")]
-def commissionType : CnLaw.Organization.OrgType := StateCouncilOrganization.departmentResponsibility.commission
+def commissionType : CnLaw.Organization.OrgType := ⟨"prc.sc_commission"⟩
 
 @[legal_model] def commissionIdentity : LegalModel CnLaw.Organization.OrgType :=
   ⟨{ source := councilResponsibilityModelBinding.reading.source

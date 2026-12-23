@@ -355,7 +355,7 @@ example : ¬ extraordinaryGround false 1 10 := by rw [proposalGround_iff]; decid
   CnLaw.LegalModel.mk presidiumReading (presidiumMayChair)
 
 /-- 第61条所称主席团是该次会议选出的组织类别，而非跨会议同一具名机关。 -/
-@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumType : OrgType := CnLaw.Semantics.Constitution.CongressSessions.chairing.presidium
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumType : OrgType := ⟨"prc.npc.session_presidium"⟩
 
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumIdentity : CnLaw.LegalModel OrgType :=
   ⟨{ source := presidiumModelBinding.reading.source

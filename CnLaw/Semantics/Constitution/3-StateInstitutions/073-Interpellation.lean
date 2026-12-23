@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
@@ -88,12 +89,12 @@ formalized_article article73
                     { explanation := "各部、各委员会隶属同一国务院。" }
               | NOUN collect departmentTypes  -- AI 层级原文：名词短语｜各部、各委员会
                 | NOUN "各部" =>
-                    model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
+                    use_term StateCouncilOrganization.departmentResponsibility.ministryTerm as ministry =>
                       { explanation := "国务院各部的类别。" }
                 | PUNCT "、",
                   { explanation := "并列国务院的部与委员会。", value := .term interpellation.departmentTypes }
                 | NOUN "各委员会" .conj =>
-                    model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
+                    use_term StateCouncilOrganization.departmentResponsibility.commissionTerm as commission =>
                       { explanation := "国务院各委员会的类别。" }
           | PART "的", { explanation := "相对机关限定后接质询案。", value := .term interpellation.departmentOwner }
         | NOUN "质询案" =>
@@ -105,7 +106,7 @@ formalized_article article73
               interpellation.statute, interpellation.procedure) =>
           model targetEligible :=
             (fun (target : CnLaw.Objects.ObjectRef)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus) =>
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) =>
               if target == interpellation.cabinet then .established else
                 FactStatus.any (interpellation.departmentTypes.map
                   (department target interpellation.departmentOwner))) =>
@@ -114,7 +115,7 @@ formalized_article article73
                 (assembly target : CnLaw.Objects.ObjectRef)
                 (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (sitting : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
                 (followed : ObjectId → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               match interpellation.routes.find? (fun (body, role, session, _) =>
                 (body, role) == capacity && session == assembly) with
@@ -149,13 +150,13 @@ formalized_article article73
             (reply.answerDuty, reply.question, reply.receive, reply.answer) =>
           model dutyAt :=
             (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
                 (addressed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (target == respondent), interpellation.targetEligible target department,
                 addressed target motion obligation.2.1 obligation.2.2.1]) =>
           model performanceAt :=
             (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
                 (addressed answered : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               (dutyAt target respondent motion department addressed).and
                 (answered respondent motion obligation.2.1 obligation.2.2.2)) => node }
@@ -187,8 +188,8 @@ private def proposer : ObjectId := ⟨"member"⟩
 private def cabinet : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 private def ministry : CnLaw.Objects.ObjectRef := .organization ⟨"ministry"⟩
 private def unrelated : CnLaw.Objects.ObjectRef := .organization ⟨"not-a-department"⟩
-private def department (target owner : CnLaw.Objects.ObjectRef) (kind : OrgType) :=
-  FactStatus.ofBool (target == ministry && owner == cabinet && kind == ⟨"prc.sc_ministry"⟩)
+private def department (target owner : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) :=
+  FactStatus.ofBool (target == ministry && owner == cabinet && kind == (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩))
 #guard interpellation.routes.map (fun (org, role, body, _) => ((org, role), body)) == [
   ((powerOrgans.npc, composition.deputy), powerOrgans.npc),
   ((standing.committee, ⟨"cn.constitution.art72.committeeMember"⟩), standing.committee)]

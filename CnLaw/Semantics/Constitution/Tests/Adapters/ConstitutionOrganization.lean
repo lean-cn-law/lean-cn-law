@@ -15,7 +15,6 @@ private def id3 (key : String) : ObjectId := ⟨"cn.constitution.art3." ++ key�
 
 -- Independent expected identities. Reading the actual nodes here would let a changed ID pass.
 private def npcOrgId : ObjectId := ⟨"cn-npc"⟩
-private def localCongressType : OrgType := ⟨"prc.local_people_congress"⟩
 private def stateAdministrativeType : OrgType := ⟨"prc.state_administrative_organ"⟩
 private def supervisionType : OrgType := ⟨"prc.supervision_organ"⟩
 private def peopleCourtType : OrgType := ⟨"prc.people_court"⟩
@@ -194,7 +193,7 @@ def actors : Aspect second ObjectRef where
     else []
   mapping :=
     { entries := [("全国人民代表大会", [.object npcOrgId]),
-        ("地方各级人民代表大会", [.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }
+        ("地方各级人民代表大会", [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }
   compare mapping :=
     { relation := .procedure,focus := .subject "由民主选举产生，对人民负责，受人民监督",prerequisites := []
       decode := decodeCoveredClauses "和" mapping.decode }

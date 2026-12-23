@@ -129,8 +129,8 @@ formalized_article article61
       | VERB "选举" =>
           model elect : ObjectId := ⟨"cn.constitution.art61.elect"⟩ =>
             { explanation := "须为本次会议选举。" }
-      | NOUN "主席团" =>
-          model presidium : OrgType := ⟨"prc.npc.session_presidium"⟩ =>
+      | NOUN "主席团" export_term presidiumTerm =>
+          model presidium : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-session-body"⟩ ⟨"prc.npc.session_presidium"⟩) =>
             { explanation := "本次会议选出的主席团。" }
       | VERB  -- AI 层级原文：动词短语｜主持会议
         | VERB "主持" =>
@@ -141,13 +141,13 @@ formalized_article article61
               { explanation := "全国人大会议，个案按会议标识查证。" }
       , { formalization := fun node =>
           model procedure :
-            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=
+            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (chairing.congress, chairing.hold, chairing.elect, chairing.presidium,
               chairing.chair, chairing.meeting, chairing.chairedMeeting) =>
           model mayChairAt :=
             (fun (event candidate : ObjectId)
                 (inSession : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (elected : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → OrgType → ObjectId → ObjectId → FactStatus) =>
+                (elected : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               let (body, hold, elect, group, chair, held, target) := procedure
               (inSession event body hold held).and (elected event candidate body elect group chair target)) => node }
     | PUNCT "。"
@@ -156,7 +156,6 @@ end CnLaw.Semantics.Constitution.CongressSessions
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLawNational.N.Constitution.S001.Part001
 import CnLawNational.N.Constitution.S001.Part002
 
@@ -166,7 +165,6 @@ open CnLaw.Semantics.Constitution.CongressSessions
 private def sentences := article61.reviewProjection.sentences
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-open CnLaw.Semantics.OrganizationAuthority
 open CnLawNational.N.Constitution.S001
 open CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution.CongressComposition
@@ -186,8 +184,8 @@ open CnLaw.Semantics.Constitution.CongressComposition
     q.contains ["全国人民代表大会举行会议的时候","，","选举主席团主持会议","。"] &&
     q.contains ["选举","主席团","主持会议"]
 #guard annual.model.expected.arrangement ==
-  (.organization npcOrgId,⟨"cn.constitution.art61.meeting"⟩,⟨"cn.constitution.art61.hold"⟩,
-    .calendarYear,1,.organization npcscOrgId,⟨"cn.constitution.art61.convene"⟩)
+  (.object ⟨"cn-npc"⟩,⟨"cn.constitution.art61.meeting"⟩,⟨"cn.constitution.art61.hold"⟩,
+    .calendarYear,1,.object ⟨"cn-npcsc"⟩,⟨"cn.constitution.art61.convene"⟩)
 
 private def meeting61 : ObjectId := ⟨"meeting-a"⟩
 private def otherMeeting61 : ObjectId := ⟨"meeting-b"⟩
@@ -199,12 +197,12 @@ private def expectedOr61 (a b : FactStatus) :=
   else if a == .negated && b == .negated then .negated else .undetermined
 private def necessity61 (key : ObjectId) (known : FactStatus)
     (event : ObjectId) (actor : CnLaw.Objects.ObjectRef) (need action special target : ObjectId) :=
-  if event == key && actor == .organization npcscOrgId && need == ⟨"cn.constitution.art61.necessity"⟩ &&
+  if event == key && actor == .object ⟨"cn-npcsc"⟩ && need == ⟨"cn.constitution.art61.necessity"⟩ &&
     action == ⟨"cn.constitution.art61.convene"⟩ && special == ⟨"cn.constitution.art61.special"⟩ &&
     target == target61 then known else .undetermined
 private def proposal61 (key : ObjectId) (record : Option (Nat × Nat))
     (event : ObjectId) (body : CnLaw.Objects.ObjectRef) (role proposal target : ObjectId) :=
-  if event == key && body == .organization npcOrgId && role == composition.deputy &&
+  if event == key && body == .object ⟨"cn-npc"⟩ && role == composition.deputy &&
     proposal == ⟨"cn.constitution.art61.proposal"⟩ && target == target61 then record else none
 
 #guard stages61.all fun need =>
@@ -225,11 +223,11 @@ private def candidate61 : ObjectId := ⟨"presidium-a"⟩
   [meeting61,otherMeeting61].all fun electedFor =>
     chairing.mayChairAt meeting61 candidate61
       (fun ev body hold target =>
-        if ev == meeting61 && body == .organization npcOrgId && hold == ⟨"cn.constitution.art61.hold"⟩ &&
+        if ev == meeting61 && body == .object ⟨"cn-npc"⟩ && hold == ⟨"cn.constitution.art61.hold"⟩ &&
           target == target61 then session else .undetermined)
       (fun ev candidate body elect group chair target =>
-        if ev == electedFor && candidate == candidate61 && body == .organization npcOrgId &&
-          elect == ⟨"cn.constitution.art61.elect"⟩ && group == Congress.presidiumType &&
+        if ev == electedFor && candidate == candidate61 && body == .object ⟨"cn-npc"⟩ &&
+          elect == ⟨"cn.constitution.art61.elect"⟩ && group == .category ⟨"cn.classification.npc-session-body"⟩ ⟨"prc.npc.session_presidium"⟩ &&
           chair == ⟨"cn.constitution.art61.chair"⟩ && target == target61
         then .established else .undetermined) ==
     (if electedFor == meeting61 then session else session.and .undetermined)

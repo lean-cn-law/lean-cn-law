@@ -61,14 +61,14 @@ formalized_article article86
           | NOUN "人", { explanation := "计数单位为人。", value := .term composition.councillorSeat.2 }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜各部部长
-          | NOUN "各部", { explanation := "各部部长为该类机关首长。", value := .term (⟨"prc.sc_ministry"⟩ : OrgType) }
+          | NOUN "各部", { explanation := "各部部长为该类机关首长。", value := .term ((.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩) : CnLaw.Objects.ObjectRef) }
           | NOUN "部长" =>
               model ministerSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.minister"⟩⟩, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜各委员会主任
           | NOUN "各委员会",
-              { explanation := "限定为国务院各委员会的主任。", value := .term (⟨"prc.sc_commission"⟩ : OrgType) }
+              { explanation := "限定为国务院各委员会的主任。", value := .term ((.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩) : CnLaw.Objects.ObjectRef) }
           | NOUN "主任" =>
               model directorSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.commissionDirector"⟩⟩, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。" }
@@ -110,12 +110,12 @@ formalized_article article86
   | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
     | NOUN collect categories  -- AI 层级原文：名词短语｜各部、各委员会
       | NOUN "各部" export_term ministryTerm =>
-          model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
+          model ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩) =>
             { explanation := "国务院所属的部门类别。" }
       | PUNCT "、",
         { explanation := "各部及各委员会分别对应各自首长。", value := .term departmentResponsibility.categories }
       | NOUN "各委员会" .conj export_term commissionTerm =>
-          model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
+          model commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩) =>
             { explanation := "国务院所属的部门类别。" }
     | VERB  -- AI 层级原文：动词短语｜实行部长、主任负责制
       | VERB "实行" => model practice := councilResponsibility.practice => { explanation := "负责制的实施。" }
@@ -135,8 +135,8 @@ formalized_article article86
           model root_field rules :=
             (List.zip departmentResponsibility.categories departmentResponsibility.heads) =>
           model responsibilityAt :=
-            (fun (body : CnLaw.Objects.ObjectRef) (kind : OrgType) (office : (ClauseKey `office))
-                (memberOf : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office))
+                (memberOf : CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
               FactStatus.all [.ofBool
                 (body != .organization identity.cabinet && rules.contains (kind,office)),
                 memberOf body identity.cabinet kind]) => node }
@@ -196,8 +196,8 @@ private def organization := CnLawNational.N.Constitution.S001.i_185.rules
 #guard composition.seatScope ⟨⟨"cn.office.president"⟩⟩ == none
 private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 private def department : CnLaw.Objects.ObjectRef := .organization ⟨"cabinet-department"⟩
-private def ministry : OrgType := ⟨"prc.sc_ministry"⟩
-private def commission : OrgType := ⟨"prc.sc_commission"⟩
+private def ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩)
+private def commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩)
 #guard councilResponsibility.responsibleHere council ⟨⟨"cn.office.premier"⟩⟩ &&
   !councilResponsibility.responsibleHere council ⟨⟨"cn.office.minister"⟩⟩
 #guard departmentResponsibility.rules == [(ministry,⟨⟨"cn.office.minister"⟩⟩),(commission,⟨⟨"cn.office.commissionDirector"⟩⟩)]
