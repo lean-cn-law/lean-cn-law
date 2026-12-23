@@ -647,6 +647,8 @@ structure ClauseCategory (Component : Type u) where
   linguistic : Option PhraseStructure.Cat := none
   dependency : Option UD.DepRel := none
   kind : Option PhraseKind := none
+  conditionGrouping : Option ConditionGrouping := none
+  conditionInput : Option Lean.Name := none
   note : Option PhraseReview := none
   link : Option (Clause.Linking × Option Nat × Option Nat) := none
   tokenLayout : Layout := .token
@@ -746,8 +748,11 @@ private def annotate (update : ClauseCategory Component → ClauseCategory Compo
 /-- An input anchor is local to its source node. The query must resolve it
 to evidence; the marker itself does not assert that evidence. -/
 def withConditionInput (tree : ClauseTree Component) (name : Lean.Name) : ClauseTree Component :=
-  annotate (fun c =>
-    { c with note := some { (c.note.getD { description := "" }) with conditionInput := some name } }) tree
+  annotate (fun c => { c with conditionInput := some name }) tree
+
+def withConditionGrouping (tree : ClauseTree Component) (group : ConditionGrouping) :
+    ClauseTree Component :=
+  annotate (fun c => { c with conditionGrouping := some group }) tree
 
 /-- Attach a Linglib clause relation to the existing node without rebuilding its
 children or changing its original text, grammatical category, or review.
@@ -4418,6 +4423,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     let named := exports.filterMap namedOperation?
     if named.size > 1 then Macro.throwErrorAt line "duplicate condition reading"
     let mut review := review
+    let mut grouping : Option (TSyntax `term) := none
     let mut groupingField := none
     let anchor ← conditionAnchor? line
     let inputs := if let some key := anchor then #[key] else inputs
@@ -4481,7 +4487,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
           if links.isEmpty && operation.isEmpty then Macro.throwErrorAt line "negation needs a condition operation"
           if disjunction then `(ConditionGrouping.any) else `(ConditionGrouping.all)
       let group ← if negate then `(ConditionGrouping.not $group) else pure group
-      review := some (← nodeReading review (← `({ conditionGrouping := some $group })))
+      grouping := some group
     let children := children.map lexicalCoordinator
     if scopeKey.isSome then
       review := some (← nodeReading review (← `({ adjunctDistribution := .distributive })))
@@ -4530,6 +4536,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       | none => pure tree
       | some (role, support, focus) =>
         `(ClauseTree.withClauseLink $tree $role (some $(quote support)) (some $(quote focus)))
+    let tree ← match grouping with
+      | some group => `(ClauseTree.withConditionGrouping $tree $group)
+      | none => pure tree
     let child ← attachPhraseReview tree review
     let child ← match name, relation with
       | some name, some relation =>

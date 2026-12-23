@@ -838,7 +838,7 @@ private def prohibitions := ethnicConductBans.model.expected
 -- Read the realized local groups independently of the projected rule.
 open CnLaw.Organization in
 private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part => do
-  let op ← part.value.cat.note.bind (·.conditionGrouping)
+  let op ← part.value.cat.conditionGrouping
   let c ← (ClauseTree.compileCondition (Facts := Unit) part
     (fun _ => some (fun _ => .undetermined))).toOption
   return (op, c.inputs)

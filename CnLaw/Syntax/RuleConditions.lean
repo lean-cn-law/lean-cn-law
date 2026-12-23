@@ -85,16 +85,17 @@ def ConditionGrouping.combinePair (group : ConditionGrouping) (a b : FactStatus)
 it. Reuse the same occurrence paths as the sentence projection. A marker
 buried inside a single conjunct cannot govern the other members. -/
 private def ClauseTree.validConditionScopes (tree : ClauseTree Component) : Bool := Id.run do
-  let scopes := tree.positionedSubtrees.filterMap fun (path, part) =>
-    if part.value.terminal?.isNone && (part.value.cat.note.bind (·.conditionInput)).isSome then
+  let nodes := tree.positionedSubtrees
+  let scopes := nodes.filterMap fun (path, part) =>
+    if part.value.terminal?.isNone && part.value.cat.conditionInput.isSome then
       some path.toList
     else none
   if scopes.isEmpty then return true
   let some projected := tree.layout.tree? (tree.components.map (·.text)) | return false
   let edges := projected.sharedAdjunctAttachments
   return scopes.all fun path =>
-    (projected.atPath? path.dropLast).any (fun parent =>
-      (parent.value.cat.review.bind (·.conditionGrouping)).isSome) &&
+    nodes.any (fun (address, parent) =>
+      address.toList == path.dropLast && parent.value.cat.conditionGrouping.isSome) &&
     edges.any (fun edge => edge.source == path && edge.distribution == .distributive)
 
 /-- Unmarked syntax with one condition simply passes it through. Unmarked syntax
@@ -112,8 +113,8 @@ def ClauseTree.compileCondition (tree : ClauseTree Component)
       unless i != j && j < resolved.length && parts.length == 1 &&
           (resolved[i]?).any Option.isSome do throw .invalidScope
     let note := label.cat.note
-    let group := note.bind (·.conditionGrouping)
-    if let some name := note.bind (·.conditionInput) then
+    let group := label.cat.conditionGrouping
+    if let some name := label.cat.conditionInput then
       if let .phrase _ .adjunction := label then
         -- The scope and its one typed word are the same input. Consume
         -- the already resolved fact once, only inside its own modifier.

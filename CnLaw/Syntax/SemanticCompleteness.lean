@@ -9,12 +9,12 @@ open CnLaw.LegalModel CnLaw.Organization
 generated model field and test its effect on the real query. -/
 def hasUniqueInputLeaf (tree : ClauseTree ReviewTypeBinding) (key : Lean.Name) : Bool :=
   match tree.subtrees.filter (fun part =>
-      (part.value.cat.note.bind (·.conditionInput)) == some key) with
+      (part.value.cat.conditionInput) == some key) with
   | [part] => part.value.terminal?.isSome
   | [scope, part] =>
     (match scope.value with | .phrase _ .adjunction => true | _ => false) &&
       part.value.terminal?.isSome && (scope.subtrees.filter fun item =>
-        item.value.terminal?.isSome && (item.value.cat.note.bind (·.conditionInput)) == some key).length == 1
+        item.value.terminal?.isSome && (item.value.cat.conditionInput) == some key).length == 1
   | _ => false
 
 /-- Resolve an inherited model from the elaborated, edition-selected sentence.

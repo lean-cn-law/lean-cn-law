@@ -39,8 +39,8 @@ private def decisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) : Bo
   match tree.subtrees.filter (fun node =>
       node.value.terminal?.any (·.2.text == "决定")) with
   | [procuratorate, court] =>
-    procuratorate.value.cat.note.bind (·.conditionInput) == some `procuratorateDecision &&
-      court.value.cat.note.bind (·.conditionInput) == some `courtDecision
+    procuratorate.value.cat.conditionInput == some `procuratorateDecision &&
+      court.value.cat.conditionInput == some `courtDecision
   | _ => false
 
 #guard decisionInputs arrestProtection.syntax
@@ -50,13 +50,12 @@ private def swapDecisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) 
   tree.fold fun label children =>
     let changed := match label with
       | .terminal category word =>
-        let input := category.note.bind (·.conditionInput)
+        let input := category.conditionInput
         let replacement :=
           if input == some `courtDecision then some `procuratorateDecision
           else if input == some `procuratorateDecision then some `courtDecision
           else input
-        .terminal { category with note := (category.note.map fun note =>
-          { note with conditionInput := replacement }) } word
+        .terminal { category with conditionInput := replacement } word
       | _ => label
     RoseTree.node changed children
 

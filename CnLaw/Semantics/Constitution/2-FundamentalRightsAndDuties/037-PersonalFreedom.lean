@@ -587,7 +587,7 @@ private def statuses : List FactStatus := [.established, .negated, .undetermined
 -- Read the realized local groups independently of the projected rule.
 open CnLaw.Organization in
 private def localGroups := prohibitDetentionAndSearch.syntax.subtrees.filterMap fun part => do
-  let op ← part.value.cat.note.bind (·.conditionGrouping)
+  let op ← part.value.cat.conditionGrouping
   let c ← (ClauseTree.compileCondition (Facts := Unit) part
     (fun _ => some (fun _ => .undetermined))).toOption
   return (op, c.inputs)
@@ -601,9 +601,8 @@ private def removeConditionGrouping (tree : ClauseTree CnLaw.LegalModel.ReviewTy
     (target : ConditionGrouping) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
   tree.fold fun label changed =>
     let update := fun cat : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding =>
-      { cat with note := cat.note.map fun note =>
-        if note.conditionGrouping == some target then { note with conditionGrouping := none }
-        else note }
+      if cat.conditionGrouping == some target then { cat with conditionGrouping := none }
+      else cat
     match label with
     | .terminal cat word => RoseTree.node (.terminal (update cat) word) changed
     | .phrase cat kind => RoseTree.node (.phrase (update cat) kind) changed
@@ -679,10 +678,9 @@ private def alterArrestLink (swap : Bool) : ClauseTree CnLaw.LegalModel.ReviewTy
         | some (.conditional, support, focus) =>
           if swap then some (.conditional, focus, support) else cat.link
         | _ => cat.link
-      let note := cat.note.map fun (n : PhraseReview) =>
-        if !swap && n.conditionGrouping == some (.not .all) then
-          { n with conditionGrouping := some (.not .any) } else n
-      RoseTree.node (.phrase { cat with link, note } kind) children
+      let conditionGrouping := if !swap && cat.conditionGrouping == some (.not .all) then
+          some (.not .any) else cat.conditionGrouping
+      RoseTree.node (.phrase { cat with link, conditionGrouping } kind) children
     | other => RoseTree.node other children
 
 #guard [true, false].all fun swap =>

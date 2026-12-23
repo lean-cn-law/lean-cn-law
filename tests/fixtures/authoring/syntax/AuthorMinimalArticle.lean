@@ -786,6 +786,23 @@ formalized_article conditionRoles retained_from .enacted2020 where
 
 example : keyedGroup.model.Shape := ⟨keyedGroup.first, keyedGroup.second⟩
 
+-- Condition anchors and operators survive removal of every review.
+private def withoutReview (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+  tree.fold fun label children =>
+    let strip := fun (c : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding) => { c with note := none }
+    match label with
+    | .terminal c token => RoseTree.node (.terminal (strip c) token) children
+    | .phrase c kind => RoseTree.node (.phrase (strip c) kind) children
+    | .trace name c => RoseTree.node (.trace name (strip c)) children
+    | .bind name c => RoseTree.node (.bind name (strip c)) children
+
+open CnLaw.Organization in
+#guard
+  let check := fun (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) => (ClauseTree.conditionPlan (Facts := Unit) tree fun _ key =>
+    if key == `first then some .established else none).toOption.any fun plan =>
+      plan.inputs == [`first, `second] && plan.evaluate () == .established
+  check keyedGroup.syntax && check (withoutReview keyedGroup.syntax)
+
 -- Both branches use the same realized tree, but read independent evidence.
 -- An exception is subtracted only from this rule, never from the original facts.
 open CnLaw.Organization in

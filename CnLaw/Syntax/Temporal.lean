@@ -58,8 +58,6 @@ structure PhraseReview where
   syntaxRef : Option Lean.Name := none
   syntaxCandidates : List LocalSyntaxCandidate := []
   adjunctDistribution : AdjunctDistribution := .unresolved
-  conditionGrouping : Option ConditionGrouping := none
-  conditionInput : Option Lean.Name := none
   sourceAddress : Option (Nat × CnLaw.LawSource.ArticlePosition) := none
   deriving Repr
 
