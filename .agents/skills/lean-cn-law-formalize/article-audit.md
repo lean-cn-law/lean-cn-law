@@ -6,7 +6,7 @@
 
 先查具名节点的直接调用，再查整句投影和按版返回值。例如第 095 条的 `ordinaryLocal.required` 已可供本句和测试直接调用。`ordinaryLocal.model.reading` 保存解释和法源，`ordinaryLocal.model.expected` 保存整句选出的值。移除 `required` 的 `root_field` 后，直接调用仍通过，但整句返回的结构会失去该字段。核对生成的 `model.Shape` 和按版使用者才能判断接口是否改变。术语登记不能替代这种检查。
 
-检查中间短语时，把一端改为对另一端的重复引用，保留原文和两个输入。通用夹具 `routeParts` 经两条路径取得起点和终点，`wrongParts` 重复取起点，不能生成完整结果。第 106 条的 `comparison` 只给出比较对象，未读取“相同”的 `equalYears`，仍要显式选择整句字段。保留同一短语内的个案查询，并验证其不会被额外公开。
+检查中间短语时，把一端改为对另一端的重复引用，保留原文和两个输入。通用夹具 `routeParts` 经两条路径取得起点和终点，`wrongParts` 重复取起点，不能生成完整结果。第 106 条的 `comparison` 只给出比较对象，未读取“相同”的 `equalYears`，仍要显式选择整句字段。保留同一短语内的个案查询，并验证其不会被额外公开。第 097 条的 `route` 直接读取两组分层选举对象，`electionAt` 另做个案核验。第 094 条的 `duty` 与 `performanceAt` 各自读取机关、主席、负责行为和接收机关列表，必须明确选择前者。只编译条文可能仍然成功，另用 `example : accountability.model.expected.duty = accountability.duty := rfl` 检查原字段是否保留。
 
 只作计算输入的节点不必加 `root_field`。第 039 条的 `protection` 在保护规则中直接写 `.right`，无需为同一短语里只用一次的常量单独命名。住宅对象由 `dwellingInviolable.protectedAgainst.subject` 提供，后续个案查询也要复用它。第 066 条的 `continuesAt` 直接取两个机关的具名术语绑定，须验证互换机关会改变查询。不要仅搜 `.model.expected.字段名`，第 024 条先取整句的 `expected` 命名为 `civic`，随后才用 `civic.communityFor`。
 

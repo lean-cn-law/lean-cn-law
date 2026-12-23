@@ -59,7 +59,7 @@ formalized_article article57
             { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
           model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution) =>
-          model root_field relation :
+          model relation :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
             ⟨standing.committee, standing.identification, standing.permanent, standing.organ,
               standing.principal⟩ =>

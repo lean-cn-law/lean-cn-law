@@ -82,7 +82,7 @@ formalized_article article93
           | NUM "若干", { explanation := "委员人数另定，不必等于副主席人数。", value := .term composition.memberSeat.2 }
           | NOUN "人", { explanation := "人数只限定委员。", value := .term composition.memberSeat.2 }
       , { formalization := fun node =>
-            model root_field rule :=
+            model rule :=
               (composition.commission, composition.compose, composition.slots) =>
             model seatScope :=
               (fun body office => if body == composition.commission then

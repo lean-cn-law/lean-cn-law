@@ -116,7 +116,7 @@ formalized_article article97
               use_term localElection.localElectionTerm as directElection =>
                 { explanation := "选举行为，未据此认定已经当选。" }
       , { formalization := fun node =>
-          model root_field route :=
+          model route :=
             (fun (kind : ObjectId) (districts : Option Bool) =>
               let accepts := fun (item : ObjectId × Option Bool) =>
                 item.1 == kind && (item.2.isNone || item.2 == districts)
