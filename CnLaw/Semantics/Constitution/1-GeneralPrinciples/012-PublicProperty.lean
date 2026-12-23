@@ -98,9 +98,7 @@ formalized_article article12
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (inviolability.socialistScope protectProperty.protectedProperty inviolability.propertyDomain
                 protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
+            model rule := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
             model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
               (fun inScope actor classify =>

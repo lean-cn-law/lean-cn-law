@@ -215,9 +215,7 @@ formalized_article article15
               model coordination : ObjectId := ⟨"cn.constitution.art15.macroRegulation"⟩ =>
                 { explanation := "完善宏观调控与加强经济立法并列，不替代后者的法源依据。" }
       , { formalization := fun node =>
-            model duty :
-              (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
-              (CnLaw.Syntax.CompiledCondition.fact.toRule .duty) =>
+            model duty := (CnLaw.Syntax.CompiledCondition.fact.toRule NKind.duty) =>
             model root_field duties :
               (FactStatus → ObjectId → List (NKind × ObjectId × FactStatus)) :=
               (fun inScope who =>

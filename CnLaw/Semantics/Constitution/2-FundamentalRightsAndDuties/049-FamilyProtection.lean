@@ -48,8 +48,7 @@ formalized_article article49
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
       , { formalization := fun node =>
-          model protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            ((CompiledCondition.fact.atNode protectFamily.state).withScope.toRule
+          model protectionRule := ((CompiledCondition.fact.atNode protectFamily.state).withScope.toRule
               (protectFamily.protection, protectFamily.protectedGroups)) =>
           model protectionAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
@@ -78,8 +77,7 @@ formalized_article article49
           | PART "的", { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
       , { formalization := fun node =>
-          model planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
+          model planningRule := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
               (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy)) =>
           model planningAt :=
             (fun (event first second : ObjectId) (scope : FactStatus)

@@ -164,9 +164,8 @@ formalized_article article26
               { explanation := "保育的特定对象；不推断个案采伐权。" }
         , { description := "保护林木另为一项职责，不以已开展植树造林为前提。",
             formalization := fun node =>
-              model conservation :
-                (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-                (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) => node }
+              model conservation :=
+                (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) => node }
       , { description := "保护林木不以前两项植树造林的证据为前提。"
           formalization := fun node =>
             model duties :

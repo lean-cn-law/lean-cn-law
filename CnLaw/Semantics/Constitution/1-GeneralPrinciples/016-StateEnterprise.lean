@@ -242,9 +242,7 @@ formalized_article article16
         , { description := "职工代表大会是明列方式；其他方式开放但仍须合法。" }
       | PUNCT "，"
       | VERB "实行" =>
-          model democracy :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule .duty) =>
+          model democracy := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
               { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
       | NOUN export_term democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>

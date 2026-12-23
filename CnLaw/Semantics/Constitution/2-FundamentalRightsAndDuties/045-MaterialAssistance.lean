@@ -170,7 +170,7 @@ formalized_article article45
                   { explanation := "医疗卫生事业整体承接第二十一条。" }
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
-          model developmentRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model developmentRule :=
             ((CompiledCondition.fact.atNode developAssistanceSystems.stateActor).withScope.toRule
               (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
                 developAssistanceSystems.systems)) =>
