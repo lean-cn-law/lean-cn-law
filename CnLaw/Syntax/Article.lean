@@ -1526,13 +1526,8 @@ def ClauseTree.retainedCitingCandidates {Component : Type u} {Case Value : Type}
             ArticleFieldUse.of anchor.slot reading reference))
     inForce first second context withoutContext
 
-/-- AI: Edition-dependent explanation scope is attached to the relevant node. -/
-private def ClauseTree.offersField (slot field : Lean.Name) (node : ClauseTree Component) : Bool :=
-  node.fold fun label children =>
-    (label.cat.anchor.any (fun anchor => anchor.slot == slot) && label.cat.fields.contains field) ||
-      children.any id
-
-/-- AI: Bind the word, its typed projection and the sentence history at the target declaration. -/
+/-- Bind one typed projection to its exact occurrence, independently of
+whether the sentence returns it as part of its public result. -/
 structure AnchoredClauseField (Model Value : Type) where
   private mk ::
   field : ClauseField Model Value
@@ -1541,23 +1536,35 @@ structure AnchoredClauseField (Model Value : Type) where
   span : Option (Nat × Nat)
   quotation : String
   firstToken : Option Nat
+  tokenCount : Nat
   inherited : Terminology.Candidate Value
   windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow
 
 /-- AI: Only the node that declares this field can supply its anchor. -/
-def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Anchor)
+def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
     (field : ClauseField Model Value) (base : LegalModel Model)
     (targets : List (LegalModel Model))
     (identity : Terminology.TermId := ⟨field.name⟩)
     (windowFor : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow :=
       fun _ => none) : AnchoredClauseField Model Value :=
   let texts := tree.components.map SourceComponent.text
-  let located := if tree.offersField anchor.slot field.name then tree.layout.tree? texts else none
-  let span := located.bind (·.uniqueSlotSpan? anchor.slot)
-  -- Authority citations count tokens, whereas the review span counts characters.
-  let first := located.bind fun actual => span.bind fun range =>
-    actual.tokenSyntax.findIdx? (·.span == range)
-  ⟨field, base.reading.source, targets, span, String.join texts, first,
+  let location : Option (CandidateSpan × CandidateSpan) := do
+    let [(range, label)] := (candidateLocations tree).filter (fun (_, l) =>
+      l.cat.fields.contains field.name) | none
+    let (first, stop) := range
+    guard (first < stop)
+    let start := (String.join (texts.take first)).length
+    let finish := (String.join (texts.take stop)).length
+    guard (start < finish)
+    match anchor with
+    | some a =>
+      guard (label.cat.anchor == some a)
+      let actual ← tree.layout.tree? texts
+      guard (actual.uniqueSlotSpan? a.slot == some (start, finish))
+    | none => guard label.terminal?.isNone
+    return (range, (start, finish))
+  ⟨field, base.reading.source, targets, location.map Prod.snd, String.join texts,
+    location.map (·.1.1), (location.map (fun x => x.1.2 - x.1.1)).getD 0,
     ⟨identity, identity.declaration, fun _ => field.select base.expected⟩, windowFor⟩
 
 /-- AI: The citing author supplies no target geometry, field or history separately. -/
@@ -2570,7 +2577,7 @@ def ExportedModel.queryUseAt {Value Facts Instant Answer : Type}
 
 end Terminology
 
-/-- Read a cited lexical node without registering an artificial term use.
+/-- Read a cited node without registering an artificial term use.
 The comparison is specific to this binding and the caller's question. -/
 def AnchoredClauseField.queryUseAt {Model Value Facts Instant Answer : Type}
     (binding : AnchoredClauseField Model Value)
@@ -2583,7 +2590,7 @@ def AnchoredClauseField.queryUseAt {Model Value Facts Instant Answer : Type}
   guard (CnLaw.LegalModel.sourceInForce binding.windowFor (clock.legalDay now) use.target)
   let first ← binding.firstToken
   let origin := { binding.inherited with interpret := fun _ => use.value }
-  origin.queryAt ⟨use.target, first, 1⟩ context clock now facts (choice.map Subtype.val) authorities
+  origin.queryAt ⟨use.target, first, binding.tokenCount⟩ context clock now facts (choice.map Subtype.val) authorities
 
 /-- A whole sentence can be the target of an interpretation too. Its
 identity and full token interval come from the retained binding. Use the
@@ -5586,27 +5593,50 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
   if body == chain.raw then return stx
   return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
 
+/-- Record only referenced phrase fields on the original constituent.
+Use the same named declarations and occurrence lookup as leaf references. -/
+private def citePhraseFields (mapping : Name) (wanted : Name → Bool) (stx : Syntax) :
+    StateT (Array (TSyntax `ident)) MacroM Syntax := do
+  let `(($body:term) $part:term) := (⟨stx⟩ : TSyntax `term) | return stx
+  let `(fun $node:ident => $chain:term) := body | return stx
+  let mut current := chain
+  let mut names := #[]
+  repeat
+    let `(model $[$_role:articleNodeRole]? $id:ident $[: $_:term]? := $_:term => $rest:term) := current | break
+    if wanted (mapping ++ id.getId) then names := names.push id
+    current := rest
+  unless !names.isEmpty && current.raw.isIdent && current.raw.getId == node.getId do return stx
+  modify (· ++ names)
+  let fields ← names.mapM fun n => do
+    let target := mkIdentFrom n (mapping ++ n.getId)
+    `(``$target)
+  return (← `(($body) (ClauseTree.annotate (fun c => { c with fields := [$fields,*] ++ c.fields }) $part))).raw
+
 private def appendNodeCitations (mapping authored history family : TSyntax `ident) (windows : Option (TSyntax `term))
-    (base : TSyntax `term) (words : Array NamedModelWord)
+    (base : TSyntax `term) (words : Array NamedModelWord) (phrases : Array (TSyntax `ident))
     (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
   let windowFor ← match windows with
     | some evidence => `(CnLaw.LegalModel.editionWindowFor? $family $evidence)
     | none => `(fun _ => none)
   let mut clauseCommands := initial
-  for input in words do
-    let (some anchor, some field) := (input.anchor, input.field) | continue
-    let word := input.name
+  let leaves ← words.filterMapM fun input => do
+    let (some anchor, some field) := (input.anchor, input.field) | return none
+    return some (input.name, ← `(some $anchor), field, input.exportedTerm, temporalRoot input)
+  let others ← phrases.mapM fun (word : Ident) => do
+    let id := mkIdentFrom word (mapping.getId ++ word.getId)
+    return (word, ← `(none), id, (none : Option Ident), false)
+  for (word, anchor, field, exportedTerm, temporal) in leaves ++ others do
     let reference := mkIdentFrom word (mapping.getId.str (word.getId.getString! ++ "Ref"))
     let node := mkIdentFrom word (mapping.getId ++ word.getId)
-    let identity ← match input.exportedTerm with
+    let identity ← match exportedTerm with
       | some name => do
         let exported := modelExportName (mkIdentFrom name (termExportName mapping.getId name.getId))
         `(($exported).term)
       | none => `((⟨``$node⟩ : Terminology.TermId))
-    let project ← if field.getId == node.getId || temporalRoot input then
+    let project ← if field.getId == node.getId || temporal then
       `(CnLaw.LegalModel.ClauseField.mk ``$node (fun _ => $node))
     else `(clause_field $field)
-    clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: typed citation generated by the target word"]
+    clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: typed citation generated by the target node"]
       def $reference :=
         let projection := $project
         have : projection.select ($base).expected = $node := rfl
@@ -6031,6 +6061,10 @@ macro_rules
       let fixedReads := fun key =>
         if declaredAddress.isSome || termScope.isNone then projections key
         else (hereCitations.contains key, otherCitations.any (·.contains key))
+      let (tree, citedPhrases) ← if termScope.isSome && declaredAddress.isNone &&
+          otherCitations.any (fun names => names.toList.any (fun n => n.getRoot == mapping.getId)) then
+        (tree.rewriteBottomUpM (citePhraseFields mapping.getId (fun n => (fixedReads n).2))).run #[]
+      else pure (tree, #[])
       let lower := fun t => lowerNamedModelWords fixedReads mapping.getId t #[] none (some reuseScope)
       let (loweredWords, words) ← lower tree
       let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
@@ -6152,7 +6186,7 @@ macro_rules
       clauseCommands := clauseCommands.push (← `(reviewed_clause $mapping : $component of $base at .retained
         $editions in $family as $history aliases_by_edition $names with_review_adapter $adapter :=
         ClauseTree.review $authored (fun binding _ => binding) $base))
-      clauseCommands ← appendNodeCitations mapping authored history family windows base words clauseCommands
+      clauseCommands ← appendNodeCitations mapping authored history family windows base words citedPhrases clauseCommands
       let (boundCommands, view) ← appendRetainedBinding mapping authored history adapter clauseCommands
       clauseCommands := boundCommands
       if !words.isEmpty || !termCommands.isEmpty || registersTermModels authoredTree.raw then
@@ -6176,6 +6210,12 @@ macro_rules
             ((ClauseTree.termEntries ($base).reading.source 0 $authored).2).map fun entry =>
               { (Terminology.Entry.withRetainedWindows $family $evidence $editions entry) with
                 fixedSources := some locations }))
+      -- A later sentence may read a private phrase. Publish the complete
+      -- source context first, without adding a field to the sentence model.
+      unless citedPhrases.isEmpty do
+        commands := commands ++ clauseCommands
+        clauseCommands := #[]
+        deferredNodes := #[]
       views := views.push view
       inheritedChecks := inheritedChecks.push (← `(
         ArticleSentence.checkProjectedModels $editions

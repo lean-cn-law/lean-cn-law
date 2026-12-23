@@ -313,6 +313,9 @@ formalized_article incompleteSummary retained_from .enacted2020 where
   | S localUse source 17 "2"
     | NOUN "Y" => model referent := partialResult.owner => { explanation := "Same object." }
 
+  | S phraseUse source 17 "3"
+    | NOUN "Y" => model referent := partialResult.summary.1 => { explanation := "Object from the phrase." }
+
 -- Citation follows the target even though its payload stays private to the tree.
 example : partialResult.model.Shape := ⟨partialResult.members⟩
 example : localUse.referent = partialResult.owner := rfl
@@ -336,6 +339,43 @@ private def useQuestion : Terminology.QueryContext ObjectId Bool Nat ObjectId :=
       decide⟩) == some ⟨"fixture.y"⟩ &&
     ask 20200101 false none == none &&
     ask 20191231 true none == none
+
+-- The phrase spans A, & and B. Its model remains absent from Shape.
+example : phraseUse.referent = partialResult.summary.1 := rfl
+#guard partialResult.summaryRef.firstToken == some 1 &&
+  partialResult.summaryRef.tokenCount == 3 && partialResult.summaryRef.span == some (1, 4) &&
+  partialResult.ownerRef.tokenCount == 1
+#guard (partialResult.summaryRef.resolve?
+  { phraseUse.model.reading.source with provision.edition := "unregistered" }).isNone
+#guard
+  let question : Terminology.QueryContext (ObjectId × List ObjectId) Bool Nat ObjectId :=
+    ⟨phraseUse.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+      fun value _ known => if known then some value.1 else none⟩
+  let ask := fun day facts choice => partialResult.summaryRef.queryUseAt question CnLaw.TemporalValidity.dateClock day facts choice
+  let replacement : Terminology.Candidate (ObjectId × List ObjectId) :=
+    ⟨partialResult.summaryRef.inherited.term, `alternative, fun _ => (⟨"fixture.y"⟩, [])⟩
+  ask 20200101 true none == some phraseUse.referent &&
+    ask 20200101 true (some ⟨replacement, by
+      refine ⟨20200101, true, rfl, by decide, by decide, ?_⟩
+      change (⟨"fixture.x"⟩ : ObjectId) ≠ ⟨"fixture.y"⟩
+      decide⟩) == some ⟨"fixture.y"⟩ &&
+    ask 20200101 false none == none &&
+    ask 20191231 true none == none
+
+-- Preserve every token. Moving the field onto a terminal or duplicating
+-- its occurrence must invalidate the citation even with the same value.
+private def checkPhraseLocation (duplicate : Bool) : Bool :=
+  let original := partialResult.summaryRef
+  let altered := RoseTree.map (fun label => match label with
+    | .terminal c w => if w.text == "A" then
+        .terminal { c with fields := original.field.name :: c.fields } w else label
+    | .phrase c k => if duplicate then label else
+        .phrase { c with fields := c.fields.erase original.field.name } k
+    | _ => label) partialResult.syntax
+  let moved := ClauseTree.bindField altered none original.field partialResult.model original.targets
+  ClauseTree.grammar altered == ClauseTree.grammar partialResult.syntax &&
+    (moved.resolve? phraseUse.model.reading.source).isNone
+#guard checkPhraseLocation false && checkPhraseLocation true
 
 formalized_article recordExample
   retained_from .enacted2020

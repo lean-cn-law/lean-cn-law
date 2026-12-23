@@ -756,7 +756,7 @@ private def misplacedClassification : ClauseTree LegalModel.ReviewTypeBinding :=
 
 #guard
   let field := classificationReference.field
-  let wrong := misplacedClassification.bindField ⟨`classification, .nominal⟩ field
+  let wrong := misplacedClassification.bindField (some ⟨`classification, .nominal⟩) field
     fundamentalSystem.model classificationReference.targets
   ClauseTree.grammar misplacedClassification == ClauseTree.grammar fundamentalSystem.syntax &&
     (misplacedClassification.values.filter (fun label => label.cat.fields.contains field.name)).length == 1 &&

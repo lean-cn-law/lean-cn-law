@@ -84,6 +84,16 @@ private def rows57 := article57.reviewProjection.sentences
   let src := row.source.provision
   let same := rows57.filter (·.source.provision.edition == src.edition)
   src.paragraph == "1" && same.length == 2
+-- “它”回指前一句确定的机关。核对谓语整体的定位和同一版次的指称。
+#guard highest.statusRef.firstToken == some 2 && highest.statusRef.tokenCount == 4 &&
+  highest.statusRef.span == some (15, 24)
+#guard
+  let uses := rows57.filter (·.source.quotation == "它的常设机关是全国人民代表大会常务委员会。")
+  uses.length == 6 && uses.all fun row =>
+    (highest.statusRef.resolve? row.source).any fun use =>
+      use.target.provision.edition == row.source.provision.edition &&
+      use.target.quotation == "中华人民共和国全国人民代表大会是最高国家权力机关。" &&
+      use.value.subject == standing.principal && use.value.subject == .object npcOrgId
 #guard highest.holds (.object npcOrgId) && !(highest.holds (.object npcscOrgId))
 #guard standing.standingOf (.object npcscOrgId) (.object npcOrgId) &&
   !(standing.standingOf (.object npcOrgId) (.object npcscOrgId)) &&
