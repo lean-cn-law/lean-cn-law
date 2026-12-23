@@ -1139,6 +1139,8 @@ def _merge_into(target: dict[str, Any], inc: dict[str, Any]) -> None:
         target["quote"] = inc["quote"]
     if not target.get("counterexample_zh") and inc.get("counterexample_zh"):
         target["counterexample_zh"] = inc["counterexample_zh"]
+    if not target.get("skeptic_reason_zh") and inc.get("skeptic_reason_zh"):
+        target["skeptic_reason_zh"] = inc["skeptic_reason_zh"]
     if not target.get("summary_en") and inc.get("summary_en"):
         target["summary_en"] = inc["summary_en"]
     if not target.get("official_url") and inc.get("official_url"):
@@ -1520,11 +1522,13 @@ def extract_verified_article_texts(
             root, statute, wanted_set, wanted_paras=wanted_para_set
         )
 
-    # 2. Check corpus/manifest.json entries (for both national laws & sub-national regulations/interpretations)
+    # 2. Check corpus/manifest.json (+ corpus/manifest.d/*.json) entries (for both national laws & sub-national regulations/interpretations)
     if manifest_cache is None:
         manifest_path = root / "corpus" / "manifest.json"
         if manifest_path.is_file():
-            m_doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+            from corpus_manifest import load_corpus_manifest
+
+            m_doc = load_corpus_manifest(root)
             manifest_entries = list(m_doc.get("corpora", []))
         else:
             manifest_entries = []
@@ -1854,7 +1858,9 @@ def load_and_validate_defect_shards(
         if manifest_cache is None:
             mpath = root / "corpus" / "manifest.json"
             if mpath.is_file():
-                manifest_cache = list(json.loads(mpath.read_text(encoding="utf-8")).get("corpora", []))
+                from corpus_manifest import load_corpus_manifest
+
+                manifest_cache = list(load_corpus_manifest(root).get("corpora", []))
             else:
                 manifest_cache = []
         return manifest_cache
@@ -2533,6 +2539,7 @@ def _make_entry(inc: dict[str, Any]) -> dict[str, Any]:
         "summary_zh": inc["summary_zh"],
         "summary_en": inc.get("summary_en", ""),
         "counterexample_zh": inc.get("counterexample_zh", ""),
+        "skeptic_reason_zh": str(inc.get("skeptic_reason_zh") or "").strip(),
         "quote": inc.get("quote", ""),
         "official_url": inc.get("official_url", ""),
         "has_lean_proof": has_proof,
@@ -2650,7 +2657,7 @@ def _apply_review_decisions(root: Path, entries: list[dict[str, Any]]) -> None:
 
 def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> dict[str, Any]:
     """Build the complete deduplicated defect ledger deterministically."""
-    from review_ledger import apply_proof_scopes
+    from review_ledger import apply_proof_scopes, apply_screening_errata, load_screening_errata
 
     shard_bundle = load_and_validate_defect_shards(root)
     shard_findings: list[dict[str, Any]] = shard_bundle["findings"]
@@ -2659,6 +2666,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
 
     proof_by_cand, z3_resolved_a = _load_proof_indices(root)
     apply_proof_scopes(root, proof_by_cand)
+    screening_errata = load_screening_errata(root)
 
     # Raw channel counters for funnel transparency
     channel_raw_counts: dict[str, int] = {ch: 0 for ch in CHANNEL_ORDER}
@@ -2756,7 +2764,15 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
             dept = canonical_department(str(row.get("department", "")), law=law)
             tcls = map_topic_class(str(row.get("category", "")))
             title_zh = str(row.get("refined_title") or row.get("headline") or citation_zh).strip()
-            summary_zh = str(row.get("analysis") or row.get("skeptic_reason") or title_zh).strip()
+            analysis_zh = apply_screening_errata(
+                screening_errata,
+                "reports/national_300_semantic_audit/survived_candidates.jsonl",
+                cid,
+                "analysis",
+                str(row.get("analysis") or ""),
+            ).strip()
+            skeptic_reason_zh = str(row.get("skeptic_reason") or "").strip()
+            summary_zh = analysis_zh or skeptic_reason_zh or title_zh
             if "scope_title" in pinfo:
                 title_zh, summary_zh = pinfo["scope_title"], pinfo["summary_zh"]
             priority = "high" if str(row.get("severity", "")).lower() == "high" or str(pinfo.get("priority", "")).lower() == "high" else "standard"
@@ -2775,6 +2791,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 "summary_zh": summary_zh,
                 "summary_en": "",
                 "counterexample_zh": str(row.get("counterexample", "")).strip(),
+                "skeptic_reason_zh": skeptic_reason_zh,
                 "quote": str(row.get("quote", "")).strip(),
                 "official_url": "",
                 "has_lean_proof": has_proof,
