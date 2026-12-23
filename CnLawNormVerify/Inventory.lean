@@ -135,19 +135,10 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   let clauseGrammar := syntaxModule == `CnLaw.Syntax.Sentence
   let editionGrammar := syntaxModule == `CnLaw.Syntax.EditionRegistry
   let actionGrammar := syntaxModule == `CnLaw.Semantics.Shared.ActionVocabulary
-  let organizationMetadata := syntaxModule == `CnLaw.Kernel.TemporalOrganization
-  -- AI: This one parametric attribute records lookup strings on existing
-  -- declarations. Other grammar or initializers remain unsupported here.
-  if organizationMetadata && kind == ``Parser.Command.initialize &&
-      cmd[2][0].getId == `indexedOrganizationName &&
-      cmd[2][1][1][0].getId == `ParametricAttribute &&
-      cmd[2][1][1][1][0].getId == `String &&
-      cmd[3][0].getArgs.size == 1 &&
-      cmd[3][0][0][0][0][0].getId == `registerParametricAttribute then return #[]
   if kind == ``Parser.Command.syntax then
     let keyword := ((cmd[7][0][0].isStrLit?).getD "").trimAscii.toString
     let category := cmd[9].getId
-    if (organizationMetadata && category == `attr &&
+    if (attributeMetadata && category == `attr &&
         keyword == "indexed_organization_name" &&
         cmd[5][0][3].getId == `indexed_organization_name) ||
       (articleGrammar && ((category == `articleSentenceSpec &&
@@ -160,7 +151,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
           (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
         (category == `command && keyword == "formalized_article") ||
         (category == `term && (namesSyntax `articleIndentedTerm cmd ||
-          namesSyntax `articleNodeModel cmd || ["node_version", "owned_organization_word%", "index_shared_organization%",
+          namesSyntax `articleNodeModel cmd || ["node_version", "owned_organization_word%",
           "export_term", "register_term_models", "use_term"].contains keyword)))) ||
       (articleGrammar && category == `articleEditionScope && ["at", "retained_from"].contains keyword) ||
       (clauseGrammar && category == `command && keyword == "reviewed_clause") ||

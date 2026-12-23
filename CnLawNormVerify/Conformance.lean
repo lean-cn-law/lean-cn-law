@@ -1,5 +1,4 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.TemporalOrganization
 import CnLawNormVerify.Comparison
 import CnLawNormVerify.MeaningReferences
 import CnLawNormVerify.RetainedConstructorEvidence
@@ -562,22 +561,13 @@ private def organizationMeaningType (kind : Name) (type : Expr) : MetaM Bool := 
   let some meaning := type.getAppArgs[0]? | return false
   return matchesKind (← Meta.whnf meaning)
 
-/-- Inspect the constructor without unfolding aliases or comparing evaluated keys. -/
-private def temporalKey? (info : ConstantInfo) : Option Expr := do
-  guard (info.type.isConstOf ``CnLaw.Organization.TemporalOrganization)
-  let value ← info.value?
-  guard (value.isAppOfArity ``CnLaw.Organization.TemporalOrganization.mk 1)
-  return value.appArg!
-
-/-- An organization may introduce its identifier directly in its named
-temporal declaration. Reconstructing a key from a projection is not ownership. -/
+/-- A reconstructed key does not establish ownership. -/
 private def introducesOrganizationId (key : Expr) : Bool :=
   let refs := key.getUsedConstants
   (key.isAppOf ``CnLaw.Objects.ObjectId.mk ||
     key.isAppOf ``CnLaw.Objects.ObjectId.ofString ||
     key.isAppOf ``CnLaw.Organization.OrgId.mk) &&
-    !(refs.contains ``CnLaw.Organization.TemporalOrganization.id ||
-      refs.contains ``CnLaw.Objects.ObjectId.key ||
+    !(refs.contains ``CnLaw.Objects.ObjectId.key ||
       refs.contains ``CnLaw.Organization.OrgId.key)
 
 /-- Follow genuine typed identity projections to their raw canonical definition.
@@ -587,21 +577,13 @@ private partial def organizationOrigins (kind n : Name) (visited : List Name := 
   if visited.contains n then return []
   let env ← getEnv
   let some info := env.find? n | return []
-  -- Only follow a projection from a named view to its named constructor
-  -- argument. A coincident key or an incidental reference is not provenance.
+  -- Follow direct aliases only. A computed equal key is not provenance.
   if kind == ``CnLaw.Organization.OrgId && organizationIdentityType info.type then
-    if let some value := info.value? then
-      if value.isAppOfArity ``CnLaw.Organization.TemporalOrganization.id 1 then
-        let some viewName := value.appArg!.constName? | return []
-        let some view := env.find? viewName | return []
-        let some key := temporalKey? view | return []
-        if let some keyName := key.constName? then
-          return ← organizationOrigins kind keyName (n :: visited)
-        return if introducesOrganizationId key then [viewName] else []
-      -- A projection under a let or another computation is not a direct
-      -- reference. Do not attribute it to an unrelated OrgId in that body.
-      if value.getUsedConstants.contains ``CnLaw.Organization.TemporalOrganization.id then
-        return []
+    let some body := info.value? | return []
+    let value := body.consumeMData
+    if let some target := value.constName? then
+      return ← organizationOrigins kind target (n :: visited)
+    return if introducesOrganizationId value then [n] else []
   let refs ← modelMeaningReferences info
   let ownsIdentity := refs.contains ``CnLaw.Organization.OrgId.mk ||
     refs.contains ``CnLaw.Objects.ObjectId.mk || refs.contains ``CnLaw.Objects.ObjectId.ofString
@@ -614,25 +596,6 @@ private partial def organizationOrigins (kind n : Name) (visited : List Name := 
       if ← organizationMeaningType kind ty then
         result := result ++ (← organizationOrigins kind d (n :: visited))
   return result.eraseDups
-
-/-- Find named temporal views by the actual canonical OrgId stored in their
-constructor, never by string equality, a name alias, or another organization
-merely mentioned in the value. Only semantic declarations count as migration. -/
-private def temporalOrganizationOwners (env : Environment) : MetaM (Std.HashSet Name) := do
-  let mut result : Std.HashSet Name := {}
-  for (n, info) in env.constants do
-    if !info.type.isConstOf ``CnLaw.Organization.TemporalOrganization ||
-        !ordinary (moduleOf env n) || Lean.Linter.isDeprecated env n then continue
-    let some id := temporalKey? info | continue
-    let mut owners : List Name := if introducesOrganizationId id then [n] else []
-    for ref in id.getUsedConstants do
-      if let some field := env.find? ref then
-        let type ← Meta.whnf field.type
-        if ← organizationMeaningType ``CnLaw.Organization.OrgId type then
-          owners := owners ++ (← organizationOrigins ``CnLaw.Organization.OrgId ref)
-    if let [owner] := owners.eraseDups then
-      result := result.insert owner
-  return result
 
 /-- AI: Resolve a directly typed organization word of a compiled ordered mapping.
 Follow the actual constructor field to its unique canonical definition; a cited
@@ -651,9 +614,6 @@ private unsafe def syntaxOrganizationWord? (component : Expr) :
       let some (name, _) := CnLaw.Organization.registeredName? (← getEnv) value.constName?.get!
         | return none
       pure (``CnLaw.Organization.OrgId, mkConst name)
-    else if term.isAppOf ``CnLaw.Organization.TemporalOrganization.mk then
-      let some id := term.getAppArgs.back? | return none
-      pure (``CnLaw.Organization.OrgId, id)
     else if term.isAppOf ``TemporalConcept.mk && (term.getAppArgs[0]?.any (·.isConstOf ``CnLaw.Organization.OrgType)) then
       let some id := term.getAppArgs[1]? | return none
       pure (``CnLaw.Organization.OrgType, id)
@@ -665,11 +625,6 @@ private unsafe def syntaxOrganizationWord? (component : Expr) :
       let ty ← Meta.whnf info.type
       if ← organizationMeaningType kind ty then
         origins := origins ++ (← organizationOrigins kind n)
-  if origins.isEmpty && kind == ``CnLaw.Organization.OrgId && introducesOrganizationId id then
-    if let some owner := value.constName? then
-      if let some registeredKey := (env.find? owner).bind temporalKey? then
-        if introducesOrganizationId registeredKey then
-          origins := [owner]
   let [owner] := origins.eraseDups | return none
   let word ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM ``SourceComponent.text #[component])
   if word.isEmpty then return none
@@ -678,14 +633,6 @@ private unsafe def syntaxOrganizationWord? (component : Expr) :
       pure (.organization (← Meta.evalExpr CnLaw.Objects.ObjectId (mkConst kind) id))
     else pure (.organizationType (← Meta.evalExpr CnLaw.Organization.OrgType (mkConst kind) id))
   return some (kind, owner, ref, word)
-
-/-- A term has a temporal representation only if the object is stored as a value
-in its binding. An object used solely to project its ID is a reference. -/
-private partial def hasTemporalOrganizationValue (value : Expr) : MetaM Bool := do
-  if value.isAppOf ``CnLaw.Organization.TemporalOrganization.id then return false
-  if (← Meta.whnf (← Meta.inferType value)).isConstOf ``CnLaw.Organization.TemporalOrganization then
-    return true
-  value.getAppArgs.anyM hasTemporalOrganizationValue
 
 /-- Read explicit source mapping entries from the compiled declaration.
 The audit does not scan legal strings or infer roles from constructor names. -/
@@ -1276,11 +1223,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   | .lit (.strVal category) => pure category
                   | _ => Meta.evalExpr String (mkConst ``String) categoryExpr
                 unless category == "organization" do continue
-                let value ← Meta.whnf (← Meta.mkAppM ``LegalModel.SourceComponent.value #[row])
-                unless ← hasTemporalOrganizationValue value do
+                if (← syntaxOrganizationWord? row).isNone then
                   let term ← Meta.evalExpr String (mkConst ``String)
                     (← Meta.mkAppM ``LegalModel.SourceComponent.text #[row])
-                  logWarning m!"deprecated organization word '{term}' at {decl}#{ordinal + 1}: its model does not contain a temporal organization value; a bare OrgId identifies but does not model the organization."
+                  logWarning m!"deprecated organization word '{term}' at {decl}#{ordinal + 1}: no direct reference to a registered organization."
         continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
@@ -1396,7 +1342,6 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         if selectedModules.contains m then
           newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
             s!"{decl}: organization use must reference a complete local EnumerationMapping")
-  let temporalOwners ← auditUnit <| temporalOrganizationOwners env
   for i in AuditUnits.mk [:numMods] do
     let m := modNames[i]!
     if !ordinary m then continue
@@ -1433,9 +1378,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                 let ref : CnLaw.Objects.ObjectRef :=
                   if kind == ``CnLaw.Organization.OrgId then .organization ⟨key⟩ else .organizationType ⟨key⟩
                 for name in ofields.names do
-                  if kind == ``CnLaw.Organization.OrgId && !temporalOwners.contains owner &&
+                  if kind == ``CnLaw.Organization.OrgId && (CnLaw.Organization.registeredName? env owner).isNone &&
                       (modules.contains m || modules.contains (moduleOf env owner)) then
-                    logWarning m!"deprecated organization word '{name}' at {decl}: owner {owner} has only an OrgId; keep its key when migrating to a temporal organization."
+                    logWarning m!"deprecated organization word '{name}' at {decl}: owner {owner} has no registered lexical role."
                   let previousNames := organizationNames.getD name #[]
                   if let .organization current := ref then
                     for (prior, oldDecl) in previousNames do
@@ -1547,8 +1492,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               s!"{decl}: mapped organization name {name} requires a source-bound legal_organization_use reference to the registered definition")
           else if let some (.organization id) := resolved then
             if let some (owner, _) := organizationKeys.get? (``CnLaw.Organization.OrgId, id.key) then
-              unless temporalOwners.contains owner do
-                logWarning m!"deprecated organization word '{name}' at {decl}: its mapped organization {owner} still has only an OrgId. The reference itself remains valid."
+              if (CnLaw.Organization.registeredName? env owner).isNone then
+                logWarning m!"deprecated organization word '{name}' at {decl}: its mapped organization {owner} has no registered lexical role. The reference itself remains valid."
   for decl in AuditUnits.mk roots do
     let c ← getConstInfo decl
     let m := moduleOf env decl
@@ -1725,7 +1670,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let createsObject := refs.contains ``CnLaw.Objects.ObjectId.mk ||
         refs.contains ``CnLaw.Objects.ObjectId.ofString
       let declaresOrganization := (← getConstInfo n).type.getUsedConstants.contains
-        ``CnLaw.Organization.OrgId || refs.contains ``CnLaw.Organization.TemporalOrganization.mk
+        ``CnLaw.Organization.OrgId || refs.contains ``CnLaw.Organization.named ||
+        (CnLaw.Organization.indexedOrganizationName.getParam? env n).isSome
       let orgRaw := refs.contains ``CnLaw.Organization.OrgId.mk ||
         refs.contains ``CnLaw.Organization.OrgType.mk || (createsObject && declaresOrganization)
       if orgRaw && !organizationDefinitions.contains n && !organizationModels.contains n then
@@ -1738,8 +1684,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         if dep != n && ordinary (moduleOf env dep) then
           if let some info := env.find? dep then
             let projectsOrganization := organizationIdentityType info.type &&
-              (info.value?.any fun value =>
-                value.getUsedConstants.contains ``CnLaw.Organization.TemporalOrganization.id)
+              (CnLaw.Organization.registeredName? env dep).isSome
             if (info.type.isConstOf ``CnLaw.Organization.OrgId ||
                 info.type.isConstOf ``CnLaw.Organization.OrgType || projectsOrganization) &&
                 !organizationDefinitions.contains dep then

@@ -1053,7 +1053,7 @@ private def event : ObjectId := ⟨"fixture.event"⟩
   match result with | .excluded => true | _ => false
 #guard (request (.category divisionOutline.system ⟨localGovernmentType.key⟩) institution event).any fun result =>
   match result with | .excluded => true | _ => false
-#guard (⟨institution⟩ : TemporalOrganization).categoryStatusAt ([] : List (OrganizationCategoryRecord Nat))
+#guard CnLaw.Organization.categoryStatusAt institution ([] : List (OrganizationCategoryRecord Nat))
   (fun _ _ => true) localGovernmentType 1 == .undetermined
 example (org : ObjectId) (e : ObjectId) :
     ∀ result ∈ request (legacyClass4 localGovernmentType) org e,

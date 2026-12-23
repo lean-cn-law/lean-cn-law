@@ -275,13 +275,13 @@ formalized_article projections retained_from .enacted1982 where
   -- AI 层级原文：句子｜机关标识。
   | S identifier source 1 "1"
     | NOUN "机关" =>
-        model view : TemporalOrganization := ⟨⟨"fixture.organization"⟩⟩ =>
+        model view : (CnLaw.Objects.ObjectId × Bool) := (⟨"fixture.organization"⟩, true) =>
           { explanation := "测试组织", value := .term view }
     | NOUN "标识" =>
-        model root_field direct : CnLaw.Objects.ObjectId := identifier.view.id =>
+        model root_field direct : CnLaw.Objects.ObjectId := identifier.view.fst =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
-#guard identifier.model.expected.direct == identifier.view.id
+#guard identifier.model.expected.direct == identifier.view.fst
 
 /-- error: cyclic dependency between typed sentence nodes -/
 #guard_msgs in
@@ -289,10 +289,10 @@ formalized_article badProjection retained_from .enacted1982 where
   -- AI 层级原文：句子｜机关标识。
   | S invalidIdentifier source 1 "1"
     | NOUN "机关" =>
-        model view : TemporalOrganization := ⟨invalidIdentifier.direct⟩ =>
+        model view : (CnLaw.Objects.ObjectId × Bool) := (invalidIdentifier.direct, true) =>
           { explanation := "循环引用", value := .term view }
     | NOUN "标识" =>
-        model root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.id =>
+        model root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.fst =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 end ProjectedWordChecks

@@ -485,3 +485,43 @@ initialize catalogueTag : TagAttribute ←
         throwError "expected a list of lexical definitions: {decl}"
 
 end CnLaw.Lexical
+
+namespace CnLaw.Organization
+open CnLaw.LegalModel
+open CnLaw.Objects (ObjectId)
+
+/-- Declare the role of a named object at the lexical definition. Registration
+uses the defining word, never a guess from the spelling or the identifier.
+No classification, existence or authority at any date follows from this role. -/
+def named (id : ObjectId) : ObjectId := id
+
+/-- AI: Register the exact discovery spelling once, at the shared identity.
+It is not evidence about the legal history of the organization's name. -/
+syntax (name := indexed_organization_name) "indexed_organization_name " str : attr
+
+open Lean in
+initialize indexedOrganizationName : ParametricAttribute String ←
+  registerParametricAttribute {
+    name := `indexed_organization_name
+    descr := "Register a shared organization's exact discovery name"
+    getParam := fun decl stx => do
+      let info ← getConstInfo decl
+      unless info.type.isConstOf ``ObjectId do
+        throwError "expected a registered object identity: {decl}"
+      match stx with
+      | `(attr| indexed_organization_name $name:str) =>
+        if name.getString.trimAscii.isEmpty then throwError "expected a nonempty organization name"
+        else pure name.getString
+      | _ => throwError "expected an organization name"
+  }
+
+open Lean in
+/-- Only a direct alias may inherit a lexical registration. Do not unfold
+computed values or search the environment for equal identifiers. -/
+partial def registeredName? (env : Environment) (name : Name) : Option (Name × String) := do
+  if let some word := indexedOrganizationName.getParam? env name then return (name, word)
+  let some (.defnInfo defn) := env.find? name | none
+  let .const target _ := defn.value.consumeMData | none
+  registeredName? env target
+
+end CnLaw.Organization

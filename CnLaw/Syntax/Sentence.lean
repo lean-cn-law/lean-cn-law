@@ -1,6 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Objects
-import CnLaw.Kernel.TemporalOrganization
 
 /-! AI: Sentence-specific typing and review composition, outside the legal kernel.
 The namespaces of previous public declarations are preserved for compatibility. -/
@@ -87,8 +86,8 @@ def ReviewTypeBinding.organizationCategoryFrom {Sentence : Type → Type}
     (sourceWindow : CnLaw.LawSource.Provision → Option CnLaw.TemporalValidity.ProvisionWindow) :
     ReviewTypeBinding :=
   .termAtType fun Instant =>
-    CnLaw.Organization.TemporalOrganization.establishesClauseCategoryAt
-      (Instant := Instant) (model Instant).expected (fun s => ⟨subject s⟩) field category validity readings sourceWindow
+    CnLaw.Organization.establishesClauseCategoryAt
+      (Instant := Instant) (model Instant).expected subject field category validity readings sourceWindow
 
 /-- AI: Evidence already bound by the sentence authoring entry, shared by
 review projections. A source span alone does not select a semantic relation. -/

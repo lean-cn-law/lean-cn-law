@@ -647,7 +647,6 @@ structure ClauseCategory (Component : Type u) where
   terms : List (Terminology.TermId × Bool × List Terminology.Offer) := []
   termParts : List (Terminology.TermId × List String) := []
   interpretationSources : List Terminology.TermId := []
-  organizationTerm : Option (Terminology.TermId × Lean.Name) := none
   ownedOrganization : Option (String × Lean.Name) := none
   lexicalTerm : Option CnLaw.Lexical.Definition := none
   reviews : List ((CnLaw.LawSource.SourceText → SourceComponent Component →
@@ -792,19 +791,6 @@ duplicating its offers, or selecting a reading at this node. -/
 def inheritInterpretations (node : ClauseTree Component)
     (sources : List Terminology.TermId) : ClauseTree Component :=
   annotate (fun category => { category with interpretationSources := sources }) node
-
-/-- AI: Index only an exact registered spelling of the bound shared identity.
-A typed reference such as "该机关" is not itself the organization's name. -/
-def indexOrganization (node : ClauseTree Component)
-    (identity : CnLaw.Objects.ObjectId) (definition : Lean.Name) (registeredName : String) :
-    ClauseTree Component :=
-  match node with
-  | RoseTree.node (.terminal category token) children =>
-    if token.text == registeredName then
-      let term : Terminology.TermId := ⟨Lean.Name.str `organization identity.key⟩
-      RoseTree.node (.terminal { category with organizationTerm := some (term, definition) } token) children
-    else node
-  | _ => node
 
 /-- An exported proper name supplies the organization value at the same node.
 It contributes metadata to that term, not a second organization term. -/
@@ -1425,13 +1411,11 @@ mutual
           ⟨term, text, source, start, last - start, declares, models, [],
             label.cat.ownedOrganization.map Prod.snd, label.cat.lexicalTerm,
             label.cat.interpretationSources, label.cat.ownedOrganization.map Prod.fst, none, [], none, none, false⟩
-      let organizations := label.cat.organizationTerm.toList.map fun (term, definition) =>
-        ⟨term, spelling, source, first, last - first, true, [], [], some definition, none, [], none, none, [], none, none, false⟩
       let lexical := if !entries.isEmpty then [] else label.cat.lexicalTerm.toList.map fun entry =>
         ⟨⟨entry.declaration⟩, spelling, source, first, last - first, true, [], [], none, some entry, [], none, none, [], none, none, false⟩
       let derived := if label.terminal?.isSome then [] else
         segmentedEntries source first children label.cat.termParts
-      (last, organizations ++ lexical ++ entries ++ derived ++ inner)
+      (last, lexical ++ entries ++ derived ++ inner)
   def ClauseTree.termEntriesList (source : CnLaw.LawSource.SourceText) (first : Nat) :
       List (ClauseTree Component) → Nat × List Terminology.Entry
     | [] => (first, [])
@@ -2877,22 +2861,6 @@ Do not infer names from a type, a free-text category or a computed expression. -
 private partial def mentionsBinding (name : Name) (stx : Syntax) : Bool :=
   stx.getId == name || stx.getArgs.any (mentionsBinding name)
 
-syntax (name := indexedOrganizationWord) "index_shared_organization% " ident " in " term : term
-
-open Elab Term in
-@[term_elab indexedOrganizationWord] private def elaborateIndexedOrganizationWord : TermElab
-    | `(index_shared_organization% $binding:ident in $node:term), expectedType => do
-      let identifier ← realizeGlobalConstNoOverloadWithInfo binding
-      -- Native identities have an explicit export and references to it. Only
-      -- legacy shared views lack that export and require a synthesized term.
-      unless (← getConstInfo identifier).type.isConstOf ``CnLaw.Organization.TemporalOrganization do
-        return ← elabTerm node expectedType
-      let some (definition, spelling) := CnLaw.Organization.registeredName? (← getEnv) identifier
-        | elabTerm node expectedType
-      elabTerm (← `(ClauseTree.indexOrganization $node (CnLaw.Organization.TemporalOrganization.id $binding)
-        $(quote definition) $(quote spelling))) expectedType
-    | _, _ => throwUnsupportedSyntax
-
 private partial def isExportedModelWord (s : Syntax) : Bool :=
   (wordModel? s).isSome ||
     (match (⟨s⟩ : TSyntax `term) with
@@ -3041,7 +3009,7 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
           pure (lowered, ← `(CnLaw.LegalModel.TemporalConcept.mk $(org.id) $readings))
         else pure (← `(ClauseTree.indexOwnedOrganization $lowered $(org.id) ``$bound),
           ← `($(org.id)))
-      | none => pure (← `(index_shared_organization% $bound in (ClauseTree.indexLexical $lowered $bound)),
+      | none => pure (← `(ClauseTree.indexLexical $lowered $bound),
           value)
     return (lowered.raw, words.push ⟨name, bound, ty, value, role, anchor, field, organization, none⟩)
   match tree with
@@ -4175,9 +4143,8 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
   | `(articleIndentedLine| | $tag:ident $text:str ($value:ident) $[, $review:term]?) =>
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
     let note ← wordReview review
-    `(labelledTree| (index_shared_organization% $value in
-      (ClauseTree.indexLexical (ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
-        ClauseTree.word (reviewedWord spelling $value $note))) $value)))
+    `(labelledTree| (ClauseTree.indexLexical (ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
+        ClauseTree.word (reviewedWord spelling $value $note))) $value))
   | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident $[, $second:ident]?]
         $[at_slot $anchor:ident]? , $annotation:term) => do
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)

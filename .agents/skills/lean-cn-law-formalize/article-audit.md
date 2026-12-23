@@ -189,7 +189,6 @@ Linglib 的 `Data/UD/DepRel.lean` 把后续并列项（`conj`）接到首项，�
 | `term_declaration_id%` | 取得术语声明身份，不能用词面代替。 |
 | `formalized_node_id%` | 校验确实来自生成节点，不能接受任意同名定义。 |
 | `owned_organization_word%` | 记录定义机关的词节点。作者不另填归属表。 |
-| `index_shared_organization%` | 从引用反查已定义机关。与上项区分定义和使用，可共用索引读取。 |
 | `selected_scope%` | 校验局部求值没有引用禁止的旁支。不能让全句同型值代替。 |
 | `loweredArticleSentence` | 解析类别，承载展开后的法源表达式。条文作者只写 `source`。 |
 
@@ -241,7 +240,7 @@ Linglib 的 `Data/UD/DepRel.lean` 把后续并列项（`conj`）接到首项，�
 | `formalized_node_payload` | 用于查验节点归属，避免接受同名的树外值。 |
 | `node_competition_report` | 标记实际证书，须与应有候选独立对照。 |
 
-实现入口见 [Article](../../../CnLaw/Syntax/Article.lean)、[EditionRegistry](../../../CnLaw/Syntax/EditionRegistry.lean)、[属性](../../../CnLaw/Kernel/LegalModel/Attributes.lean)、[机关索引](../../../CnLaw/Kernel/TemporalOrganization.lean)、[Norm 发现](../../../CnLawNormVerify/ArticleAlignment.lean) 和[层级审查](../../../CnLawNormVerify/ArticleLayers.lean)。Linglib 的 `DependencyGraph.ofArcs` 接受给定依存边，不能决定某条法律的修饰边。先沿现有 `PhraseStructure.Tree` 和 Gorn 地址取值，不为这些入口另建依存树。
+实现入口见 [Article](../../../CnLaw/Syntax/Article.lean)、[EditionRegistry](../../../CnLaw/Syntax/EditionRegistry.lean)、[属性与机关索引](../../../CnLaw/Kernel/LegalModel/Attributes.lean)、[机关身份与分类证据](../../../CnLaw/Kernel/OrganizationIdentity.lean)、[Norm 发现](../../../CnLawNormVerify/ArticleAlignment.lean) 和[层级审查](../../../CnLawNormVerify/ArticleLayers.lean)。Linglib 的 `DependencyGraph.ofArcs` 接受给定依存边，不能决定某条法律的修饰边。先沿现有 `PhraseStructure.Tree` 和 Gorn 地址取值，不为这些入口另建依存树。
 
 已退出作者入口的旧写法包括 `as_value`、`history_suffixes`、作者句级 `at .retained`、`reviewed_clause of_temporal`、`model_word`、`model_phrase`、`bind_selected`、`collect_selected` 和 `locate_sources`。不要另加同义入口。
 

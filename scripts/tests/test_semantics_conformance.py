@@ -251,7 +251,7 @@ end LegacyOrgIdProbe
                 self.assertRegex(result.stdout, r"ERROR [^\n]+: uses deprecated declaration " + re.escape(error))
 
     def test_organization_identity_requires_bound_name_owner(self):
-        good = """import CnLaw.Kernel.TemporalOrganization
+        good = """import CnLaw.Kernel.LegalModel.Attributes
 namespace OrganizationFixture
 open CnLaw.Organization CnLaw.Objects
 @[legal_model] def organ : ObjectId := ⟨"fixture-organ"⟩
@@ -279,7 +279,7 @@ end OrganizationFixture
         result = self.audit(coordinated.replace('["Fixture ","organ"]','["Missing ","organ"]'), strict_validity=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("organization mapping requires", result.stdout + result.stderr)
-        raw = "actor == (⟨⟨\"fixture-organ\"⟩⟩ : TemporalOrganization).id"
+        raw = "actor == (CnLaw.Organization.named ⟨\"fixture-organ\"⟩)"
         for body, expected in [
             (good.replace(", legal_organization", ""), "missing source-bound legal_organization"),
             (good.replace('"Fixture organ", "A"', '"not in quote", "A"'), "organization mapping requires"),
@@ -311,8 +311,8 @@ end OrganizationFixture""")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("organization mapping requires", result.stdout + result.stderr)
 
-    def test_named_temporal_id_projection_preserves_owner(self):
-        source = """import CnLaw.Kernel.TemporalOrganization
+    def test_registered_id_alias_preserves_owner(self):
+        source = """import CnLaw.Kernel.LegalModel.Attributes
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace ProjectedOwner
 @[legal_model] def canonical : ObjectId := ⟨"projected"⟩
@@ -321,8 +321,8 @@ namespace ProjectedOwner
      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, canonical⟩
 @[legal_model, legal_organization] def names : IdentityNames identity :=
   ⟨["Organ"], by decide, by decide, by decide, true, []⟩
-@[legal_auxiliary "named view"] def view : TemporalOrganization := ⟨canonical⟩
-@[legal_auxiliary "projected reference"] def projected : ObjectId := view.id
+@[legal_auxiliary "named view"] def view : ObjectId := canonical
+@[indexed_organization_name "Organ", legal_auxiliary "projected reference"] def projected : ObjectId := view
 @[legal_model] def applies : LegalModel (ObjectId → Bool) :=
   ⟨identity.reading, fun actor => actor == projected⟩
 end ProjectedOwner
@@ -331,53 +331,53 @@ end ProjectedOwner
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
         extra = """
 @[legal_auxiliary "same spelling, distinct declaration"] def other : ObjectId := ⟨"projected"⟩
-@[legal_auxiliary "unregistered"] def second : TemporalOrganization := ⟨other⟩
+@[legal_auxiliary "unregistered"] def second : ObjectId := other
 example : canonical = other := rfl
 """
-        for value in ["second.id", "let _ := view; second.id", "let _ := canonical; second.id",
-                      '(⟨canonical⟩ : TemporalOrganization).id',
-                      '(⟨⟨"projected"⟩⟩ : TemporalOrganization).id']:
+        for value in ["second", "let _ := view; second", "let _ := canonical; second",
+                      '⟨canonical.key⟩',
+                      '⟨"projected"⟩']:
             with self.subTest(value=value):
-                text = source.replace('@[legal_auxiliary "projected reference"]',
-                                      extra + '@[legal_auxiliary "projected reference"]')
-                bad = self.audit(text.replace(":= view.id", ":= " + value))
+                text = source.replace('@[indexed_organization_name "Organ", legal_auxiliary "projected reference"]',
+                                      extra + '@[indexed_organization_name "Organ", legal_auxiliary "projected reference"]')
+                bad = self.audit(text.replace(":= view", ":= " + value))
                 self.assertNotEqual(bad.returncode, 0)
                 self.assertIn("organization reference ProjectedOwner.projected lacks", bad.stdout + bad.stderr)
 
-    def test_named_temporal_organization_can_own_inline_object_identity(self):
-        source = """import CnLaw.Kernel.TemporalOrganization
+    def test_registered_organization_can_own_inline_object_identity(self):
+        source = """import CnLaw.Kernel.LegalModel.Attributes
 open CnLaw CnLaw.Organization CnLaw.Objects
 namespace InlineOrganization
-@[legal_auxiliary "The originating named organization"]
-def view : TemporalOrganization := ⟨⟨"shared-key"⟩⟩
-@[legal_model] def identityKey : ObjectId := view.id
+@[indexed_organization_name "Office", legal_auxiliary "The originating named organization"]
+def view : ObjectId := ⟨"shared-key"⟩
+@[legal_model] def identityKey : ObjectId := view
 @[legal_model] def identity : LegalModel ObjectId :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Office"⟩,
      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, identityKey⟩
 @[legal_model, legal_organization] def names : IdentityNames identity :=
   ⟨["Office"], by decide, by decide, by decide, true, []⟩
-@[legal_auxiliary "Reference to the sourced organization"]
-def projected : ObjectId := view.id
+@[indexed_organization_name "Office", legal_auxiliary "Reference to the sourced organization"]
+def projected : ObjectId := view
 @[legal_model] def applies : LegalModel (ObjectId → Bool) :=
   ⟨identity.reading, fun actor => actor == projected⟩
 end InlineOrganization
 """
         good = self.audit(source)
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
-        copied = source.replace("def projected : ObjectId := view.id",
-                                'def projected : ObjectId := ⟨view.id.key⟩')
+        copied = source.replace("def projected : ObjectId := view",
+                                'def projected : ObjectId := ⟨view.key⟩')
         bad = self.audit(copied)
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("organization reference InlineOrganization.projected lacks",
                       bad.stdout + bad.stderr)
 
     def test_deprecated_organization_words_are_checked_per_occurrence(self):
-        source = """import CnLaw.Kernel.TemporalOrganization
+        source = """import CnLaw.Kernel.LegalModel.Attributes
 open CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 namespace DeprecatedOrgWordFixture
-@[legal_model] def modernId : ObjectId := ⟨"modern-fixture"⟩
-@[legal_auxiliary "shared temporal organization fixture"]
-def modern : TemporalOrganization := ⟨modernId⟩
+@[legal_model, indexed_organization_name "Modern"] def modernId : ObjectId := ⟨"modern-fixture"⟩
+@[legal_auxiliary "shared organization fixture"]
+def modern : ObjectId := modernId
 @[legal_model] def modernIdentity : LegalModel ObjectId :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Modern"⟩,
      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, modernId⟩
@@ -405,7 +405,7 @@ attribute [deprecated "Migrate to a temporal object" (since := "2026-12-16")] un
   { components := [
       ⟨"Modern", "organization", "object", .term modern, [], []⟩,
       ⟨" and ", "relation", "conjunction", .term true, [], []⟩,
-      ⟨"Modern", "organization", "legacy representation", .term modern.id, [], []⟩] }
+      ⟨"Modern", "organization", "legacy representation", .term (⟨modern.key⟩ : ObjectId), [], []⟩] }
 end DeprecatedOrgWordFixture
 """
         result = self.audit(source)

@@ -1,13 +1,9 @@
 import CnLaw.Syntax.Projection
-import CnLaw.Kernel.TemporalOrganization
 
 /-! AI: Shared legal object names for the generic syntax review projection. -/
 namespace CnLaw.Syntax
 
 open CnLaw.Semantics.Shared
-
-instance : CnLaw.Syntax.ReviewDomain CnLaw.Organization.TemporalOrganization :=
-  ⟨"organization", "组织", "Organization", none⟩
 
 instance {Subject Value : Type} :
     CnLaw.Syntax.ReviewDomain (CnLaw.Objects.PropertyAttribution Subject Value) :=
