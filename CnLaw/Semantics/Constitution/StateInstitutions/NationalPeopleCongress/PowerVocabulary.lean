@@ -195,7 +195,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
 private def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
   match office with
-  | .president | .vicePresident => stateNature.subject.id
+  | .president | .vicePresident => stateNature.subject
   | .premier | .vicePremier | .stateCouncillor | .minister | .commissionDirector
   | .auditorGeneral | .secretaryGeneral => stateCouncilOrgId
   | .militaryChair | .militaryMember => centralMilitaryCommissionOrgId
@@ -205,7 +205,7 @@ private def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
 
 @[legal_auxiliary "核对职务短语中的机关名称和已登记的稳定身份"]
 private def namedRemovalBody (word : String) : Option CnLaw.Objects.ObjectId :=
-  if word == "中华人民共和国" then some stateNature.subject.id
+  if word == "中华人民共和国" then some stateNature.subject
   else stateCouncilNames.decode (α := CnLaw.Objects.ObjectId) word <|>
     centralMilitaryCommissionNames.decode (α := CnLaw.Objects.ObjectId) word <|>
     nationalSupervisionCommissionNames.decode (α := CnLaw.Objects.ObjectId) word <|>

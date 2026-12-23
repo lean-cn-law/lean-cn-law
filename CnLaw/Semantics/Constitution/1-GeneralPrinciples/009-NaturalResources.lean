@@ -75,7 +75,7 @@ formalized_article article9
               { explanation := "表达一般归属，仍受后面的法定例外限定。" }
         | NOUN  -- AI 层级原文：名词短语｜国家所有
           | NOUN "国家" =>
-              model root_field state := stateNature.subject.id =>
+              model root_field state := stateNature.subject =>
                 { explanation := "国家所有在本句由「即全民所有」说明。" }
           | NOUN "所有" =>
               model stateOwnerMode : ObjectId := ⟨"cn.constitution.art9.stateOwnership"⟩ =>
@@ -204,7 +204,7 @@ formalized_article article9
 
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model root_field state := stateNature.subject =>
           { explanation := "两项职责共用主体；本句不分派给特定机关。" }
     | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
       | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用

@@ -22,10 +22,8 @@ formalized_article article42
   where
   | S laborRights source 42 "1"  -- AI 层级原文：句子｜中华人民共和国公民有劳动的权利和义务。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "本句所指国籍。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model root_field workerCitizen := protectListedOwnership.citizen =>
@@ -60,7 +58,7 @@ formalized_article article42
   | S employmentMeasures source 42 "2"
     -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
     | NOUN "国家" =>
-        model government := stateNature.subject.id =>
+        model government := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB collect measures  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
       | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
@@ -303,7 +301,7 @@ formalized_article article42
                 { explanation := "对待劳动所持的态度。" }
         | NOUN  -- AI 层级原文：名词短语｜国家主人翁的态度
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家主人翁的
-            | NOUN "国家" => model country := stateNature.subject.id => { explanation := "主人翁所指的国家。" }
+            | NOUN "国家" => model country := stateNature.subject => { explanation := "主人翁所指的国家。" }
             | NOUN "主人翁" =>
                 model master : ObjectId := ⟨"cn.constitution.art42.master"⟩ =>
                   { explanation := "态度措辞不同于生产资产所有权。" }
@@ -330,7 +328,7 @@ formalized_article article42
     | PUNCT "。"
   | S promoteAndReward source 42 "3"  -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
     | NOUN "国家" =>
-        model government := stateNature.subject.id =>
+        model government := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
       | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
@@ -373,7 +371,7 @@ formalized_article article42
     | PUNCT "。"
   | S promoteVolunteering source 42 "3"  -- AI 层级原文：句子｜国家提倡公民从事义务劳动。
     | NOUN "国家" =>
-        model government := stateNature.subject.id =>
+        model government := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
       | VERB "提倡" =>
@@ -401,7 +399,7 @@ formalized_article article42
     | PUNCT "。"
   | S preEmploymentTraining source 42 "4"  -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
     | NOUN "国家" =>
-        model government := stateNature.subject.id =>
+        model government := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜对就业前的公民进行必要的劳动就业训练
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对就业前的公民

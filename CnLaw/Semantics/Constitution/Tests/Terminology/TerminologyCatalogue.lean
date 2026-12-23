@@ -178,7 +178,7 @@ private def referencesOrganization (term : Terminology.TermId) (spelling : Strin
     fun (entry, _) => entry.organizationKey).join) == some "cn-cpc"
 
 -- The source-bound adapter is compiled from the same source and OrgId owner.
-example : partyLeadership.party = ⟨partyLeadership.party.organizationId⟩ := rfl
+example : partyLeadership.party = partyLeadership.party.organizationId := rfl
 #guard partyLeadership.party.organizationNames.sourceTermsPresent
 #guard stateNature.subject.organizationNames.sourceTermsPresent
 
@@ -210,10 +210,10 @@ private def renamedSyntax := (Article.projectForReview renamedArticle
 example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
     (partyLeadership.feature Instant clock).participants
       (⟨"role.actor"⟩) =
-        some partyLeadership.party.id := rfl
+        some partyLeadership.party := rfl
 
-example : stateNature.subject.id = ⟨"cn-prc"⟩ := rfl
-example : partyLeadership.party.id = ⟨"cn-cpc"⟩ := rfl
+example : stateNature.subject = ⟨"cn-prc"⟩ := rfl
+example : partyLeadership.party = ⟨"cn-cpc"⟩ := rfl
 
 open Lean Elab Command in
 run_cmd do
@@ -337,7 +337,7 @@ private def inheritedMarkerAgrees {Value : Type} (edition : CnLaw.Semantics.Cons
 -- In particular the punctuation keeps its own slot and its two different members, in order.
 private def orderedCoordination :=
   CnLaw.Objects.PropertyCoordinationGroup.mk (Rest := [])
-    (stateNature.model Unit).expected.subject.id
+    (stateNature.model Unit).expected.subject
     (stateNature.leadershipRef.project Unit) (stateNature.foundationRef.project Unit) ()
 
 example : inheritedMarkerAgrees .enacted1982 `leadership "的"
@@ -518,7 +518,7 @@ example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
   let clock : CnLaw.TemporalValidity.EditionClock Bool :=
     ⟨fun after => if after then 20180311 else 20180310⟩
   let degree := partyLeadership.featureDegree Bool clock
-    [(⟨"role.actor"⟩, partyLeadership.party.id)] (fun _ _ => true)
+    [(⟨"role.actor"⟩, partyLeadership.party)] (fun _ _ => true)
   (degree false).isNone && degree true == some partyLeadership.degree
 
 #guard ((Terminology.lookup terminology_index "领导").map fun (entry, _) => entry.term).eraseDups.length == 2
@@ -614,7 +614,7 @@ private def organizationHistory (registered : Bool) : IdentityHistory Bool CnLaw
   let basis := CnLaw.LegalModel.PropertyBasis.recorded prohibitUndermine.model.reading.source
   let record := CnLaw.Objects.RelationClaims.classificationRecord
     (system := CnLaw.Objects.RelationClaims.identitySystem)
-  ⟨[], [⟨organization, (), stateNature.subject.id, ⟨id⟩, basis, registered⟩],
+  ⟨[], [⟨organization, (), stateNature.subject, ⟨id⟩, basis, registered⟩],
     [CnLaw.Objects.RelationClaims.existenceRecord
        ⟨"fixture.catalogue.actor-life"⟩ organization ⟨id⟩ basis true,
      record ⟨"fixture.catalogue.organization-classification"⟩ organization

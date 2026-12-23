@@ -17,10 +17,8 @@ formalized_article article50
   where
   | S protectOverseas source 50 "1"
     -- AI 层级原文：句子｜中华人民共和国保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益。
-    | PROPN "中华人民共和国" =>
-        use_term stateNature.prcTerm =>
-          model country := stateNature.subject.id =>
-            { explanation := "两个保护分句共用的国家主体。" }
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+        { explanation := "两个保护分句共用的国家主体。" }
     | VERB  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益
       | VERB  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
         | VERB "保护" => model abroadDuty : NKind := .duty => { explanation := "保护华侨的正当权利与利益。" }
@@ -135,7 +133,7 @@ private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
 private def event50 : ObjectId := ⟨"event"⟩
 private def person50 : ObjectId := ⟨"claimant"⟩
 private def actual50 (ok : Bool) : FactStatus := if ok then .established else .undetermined
-private def state50 (actor : ObjectId) := actual50 (actor == GeneralPrinciple.stateNature.subject.id)
+private def state50 (actor : ObjectId) := actual50 (actor == GeneralPrinciple.stateNature.subject)
 private def statuses50 : List FactStatus := [.established,.negated,.undetermined]
 private def cases50 := [(overseas, legitimate), (returnee, lawful), (relative, lawful)]
 private def objects50 := [protectOverseas.right, interest]

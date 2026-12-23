@@ -17,7 +17,7 @@ formalized_article article23
   | S developTalent source 23 "1"
     -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
     | VERB
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用

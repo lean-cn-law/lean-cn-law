@@ -26,10 +26,8 @@ formalized_article article84
     | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席缺位的时候
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席缺位的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model vacantOfficeState := stateNature.subject.id =>
-                  { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
+              { explanation := "限定中华人民共和国。" }
           | NOUN "主席" =>
               model vacantOffice : (ClauseKey `office) := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
@@ -71,10 +69,8 @@ formalized_article article84
     | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国副主席缺位的时候
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国副主席缺位的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model vacantOfficeState := stateNature.subject.id =>
-                  { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
+              { explanation := "限定中华人民共和国。" }
           | NOUN "副主席" =>
               model vacantOffice : (ClauseKey `office) := election.electVicePresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
@@ -107,10 +103,8 @@ formalized_article article84
     | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席、副主席都缺位的时候
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席、副主席都缺位的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model vacantOfficesState := stateNature.subject.id =>
-                  { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState =>
+              { explanation := "限定中华人民共和国。" }
           | NOUN collect vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
             | NOUN "主席" =>
                 model vacantOfficesPresident : (ClauseKey `office) := election.electPresident =>

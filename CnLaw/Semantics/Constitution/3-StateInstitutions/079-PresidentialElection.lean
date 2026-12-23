@@ -27,10 +27,8 @@ formalized_article article79
   where
   | S election source 79 "1"  -- AI 层级原文：句子｜中华人民共和国主席、副主席由全国人民代表大会选举。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model electCountry := stateNature.subject.id =>
-              { explanation := "限定两职务所属国家。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as electCountry =>
+          { explanation := "限定两职务所属国家。" }
       | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model electPresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
@@ -85,10 +83,8 @@ formalized_article article79
         | NOUN "周岁", { explanation := "以已满周岁为计量单位。", value := .term eligibility.completed }
         | PART "的", { explanation := "年龄限定候选公民。", value := .term eligibility.minimumAge }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model citizenCountry := stateNature.subject.id =>
-                { explanation := "中华人民共和国国籍。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenCountry =>
+            { explanation := "中华人民共和国国籍。" }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizen := protectListedOwnership.citizen =>
@@ -99,10 +95,8 @@ formalized_article article79
           model electionAct : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
             { explanation := "资格不等于已经当选。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model eligibleCountry := stateNature.subject.id =>
-                { explanation := "限定两职务所属国家。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as eligibleCountry =>
+            { explanation := "限定两职务所属国家。" }
         | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
           | NOUN "主席" =>
               model eligiblePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
@@ -133,10 +127,8 @@ formalized_article article79
          scopeNote := "2018年起无本款列举的连续届数上限；并不判断个案能否当选。",
          value := tenureAssessment offices })
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model tenureCountry := stateNature.subject.id =>
-              { explanation := "限定两职务所属国家。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as tenureCountry =>
+          { explanation := "限定两职务所属国家。" }
       | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model tenurePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>

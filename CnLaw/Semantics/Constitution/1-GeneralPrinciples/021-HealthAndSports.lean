@@ -22,7 +22,7 @@ formalized_article article21
   | S promotePublicHealth source 21 "1"
     -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
     | VERB
       -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
@@ -58,7 +58,7 @@ formalized_article article21
               { explanation := "两项均属发展对象，我国仅限后项。", value := .term (promotePublicHealth.modernMedicine, promotePublicHealth.traditionalMedicine) }
           | NOUN .conj export_term domesticTraditionalMedicineTerm  -- AI 层级原文：名词短语｜我国传统医药
             | PRON "我国" =>
-                model domesticTradition := stateNature.subject.id =>
+                model domesticTradition := stateNature.subject =>
                   { explanation := "只修饰本国传统医药，不修饰现代医药。" }
             | ADJ "传统" =>
                 model traditional : ObjectId := ⟨"cn.constitution.art21.traditionalMedicineAspect"⟩ =>
@@ -96,7 +96,7 @@ formalized_article article21
             | NOUN .conj  -- AI 层级原文：名词短语｜国家企业事业组织
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
                 | NOUN "国家" =>
-                    model nationalProvider := stateNature.subject.id =>
+                    model nationalProvider := stateNature.subject =>
                       { explanation := "同时限定企业组织和事业组织，不引申为政府机关。" }
               | NOUN  -- AI 层级原文：名词短语｜企业事业组织
                 | NOUN .adjunction collect stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
@@ -242,7 +242,7 @@ formalized_article article21
     | PUNCT "。"
 
   | S promoteSports source 21 "2"  -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "体育三项职责共同的法定主体。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "体育三项职责共同的法定主体。" }
     | VERB  -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
       | VERB  -- AI 层级原文：动词短语｜发展体育事业
         | VERB "发展" =>

@@ -23,10 +23,8 @@ formalized_article article93
   where
   | S leadership source "1"  -- AI 层级原文：句子｜中华人民共和国中央军事委员会领导全国武装力量。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国中央军事委员会
-      | PROPN "中华人民共和国" .nmod =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定本条规定的国家机关。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
+          { explanation := "限定本条规定的国家机关。" }
       | PROPN "中央军事委员会" export_term commissionTerm =>
           model commission : ObjectId := powers.militaryChairInstitution =>
             { explanation := "沿用第六十二条选举军委主席所指的机关，区别于主席本人。" }
@@ -178,7 +176,7 @@ private def chair93 : ClauseKey `office := ⟨⟨"cn.office.militaryChair"⟩⟩
 private def vice93 : ClauseKey `office := ⟨⟨"cn.office.militaryViceChair"⟩⟩
 private def member93 : ClauseKey `office := ⟨⟨"cn.office.militaryCommissioner"⟩⟩
 #guard leadership.mandate ==
-  (.power, cmc93, ⟨"action.lead.armed-forces"⟩, stateNature.subject.id, complianceDuty.armedForces)
+  (.power, cmc93, ⟨"action.lead.armed-forces"⟩, stateNature.subject, complianceDuty.armedForces)
 #guard
   let reading := leadership.model.reading
   let event : ObjectId := ⟨"test.order"⟩
@@ -186,7 +184,7 @@ private def member93 : ClauseKey `office := ⟨⟨"cn.office.militaryCommissione
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     let roles : List (ObjectId × ObjectId) :=
       [(⟨"role.actor"⟩, actor), (⟨"role.event"⟩, event),
-       (⟨"role.target"⟩, target), (⟨"role.country"⟩, stateNature.subject.id)]
+       (⟨"role.target"⟩, target), (⟨"role.country"⟩, stateNature.subject)]
     ⟨fun role => roles.lookup role,
       ⟨event, [], [⟨event, leadership.lead, answer, ⟨fun t => t == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun day records =>

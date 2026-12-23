@@ -922,7 +922,7 @@ private def person37 : ObjectId := ⟨"case.person"⟩
 private def event37 : ObjectId := ⟨"case.arrest"⟩
 #guard statuses.all fun status =>
   personalFreedomInviolable.protectedFor person37 .established
-    (fun who country kind => if who == person37 && country == GeneralPrinciple.stateNature.subject.id &&
+    (fun who country kind => if who == person37 && country == GeneralPrinciple.stateNature.subject &&
        kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined) == status
 
 -- The holder can invoke the safeguard before any arrest. Its content

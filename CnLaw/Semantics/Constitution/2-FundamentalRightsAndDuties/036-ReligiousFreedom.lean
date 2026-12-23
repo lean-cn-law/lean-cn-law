@@ -26,10 +26,8 @@ formalized_article article36
   where
   | S religiousFreedom source 36 "1"  -- AI 层级原文：句子｜中华人民共和国公民有宗教信仰自由。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "本国公民，不要求证明已经信仰宗教。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "本国公民，不要求证明已经信仰宗教。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -244,7 +242,7 @@ formalized_article article36
 
   | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "保护义务的主体；本句不指定主管机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
@@ -347,7 +345,7 @@ formalized_article article36
                     { explanation := "以国家教育制度为对象的危害。" }
               | NOUN  -- AI 层级原文：名词短语｜国家教育制度
                 | NOUN "国家" =>
-                    model educationState := stateNature.subject.id =>
+                    model educationState := stateNature.subject =>
                       { explanation := "限定被妨碍的教育制度的国家层面。" }
                 | NOUN "教育" =>
                     model education : ObjectId := ⟨"cn.constitution.art36.educationalDomain"⟩ =>
@@ -563,7 +561,7 @@ private def separateBranches : List (FactStatus × FactStatus) :=
 
 private def thirdProtection := protectNormalReligiousActivities.model.expected
 #guard protectNormalReligiousActivities.state ==
-  CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id
+  CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
 #guard protectNormalReligiousActivities.protection.effect == .duty
 #guard protectNormalReligiousActivities.protection.activeStatus (.established, .established, .established) == .established
 #guard protectNormalReligiousActivities.protection.activeStatus (.established, .established, .negated) == .negated
@@ -724,7 +722,7 @@ private def group36 (row : SentenceProjection) (parts : List String) (conjuncts 
 #guard protectionStates.all fun status =>
   religiousFreedom.freedomOfCitizen .established witnessTarget ElectoralRights.votingAndCandidacy.religion
     (fun person country kind =>
-      if person == witnessTarget && country == GeneralPrinciple.stateNature.subject.id &&
+      if person == witnessTarget && country == GeneralPrinciple.stateNature.subject &&
         kind == PrivateProperty.protectListedOwnership.citizen then status else .undetermined) == (.right, status)
 
 open coercionAndDiscrimination in
@@ -770,7 +768,7 @@ private def harm36 (orderStatus educationStatus : FactStatus) :=
       if id == witnessActivity && act == disruption && domain == socialScope &&
         item == PublicOrder.maintainPublicOrder.order then orderStatus else .undetermined)
     (fun id act state domain item =>
-      if id == witnessActivity && act == impedance && state == GeneralPrinciple.stateNature.subject.id &&
+      if id == witnessActivity && act == impedance && state == GeneralPrinciple.stateNature.subject &&
         domain == education && item == educationalSystem then educationStatus else .undetermined)
     (fun _ _ _ _ => .negated)
 #guard protectionStates.all fun status =>

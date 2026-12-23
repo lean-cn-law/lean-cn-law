@@ -119,7 +119,7 @@ def projectPrinciple (name : Lean.Name) (row : SentenceProjection) (effect : Sim
   let [original] := article3.reviewProjection.sentences.filter (·.source == row.source) | none
   guard (name == `CnLaw.Semantics.Constitution.GeneralPrinciple.democraticCentralism &&
     row.source.provision.paragraph == "1" && row.key == original.key &&
-    row.tree.tokens == original.tree.tokens && democraticCentralism.subject.id == stateNature.subject.id &&
+    row.tree.tokens == original.tree.tokens && democraticCentralism.subject == stateNature.subject &&
     democraticCentralism.principleHead == democraticCentralism.principle)
   let link := democraticCentralism.principleRelation
   guard (link.participants true == .inl (id3 "stateOrgans") &&
@@ -172,7 +172,7 @@ def centralism : Aspect first ObjectId where
   select fields :=
     let link := democraticCentralism.principleRelation
     if democraticCentralism.normEffect.kind == .purpose &&
-        fields.subject.id == stateNature.subject.id && democraticCentralism.principleHead == fields.principle &&
+        fields.subject == stateNature.subject && democraticCentralism.principleHead == fields.principle &&
         link.participants true == .inl fields.organs &&
         link.participants false == .inr fields.principle &&
         link.property == fields.implementation && fields.implementation == id3 "implementDemocraticCentralism" &&

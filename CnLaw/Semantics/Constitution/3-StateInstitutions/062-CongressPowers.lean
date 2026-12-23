@@ -119,10 +119,8 @@ formalized_article article62
                   { explanation := "指明该职位所适用的行为。" }
             | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国
-                | PROPN "中华人民共和国" =>
-                    use_term stateNature.prcTerm =>
-                      model countryOfPresidency := stateNature.subject.id =>
-                        { explanation := "限定主席与副主席职务所在的国家。" }
+                | PROPN "中华人民共和国" => use_term stateNature.prcTerm as countryOfPresidency =>
+                    { explanation := "限定主席与副主席职务所在的国家。" }
               | NOUN  -- AI 层级原文：名词短语｜主席、副主席
                 | NOUN "主席" =>
                     model presidentBinding : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
@@ -370,7 +368,7 @@ formalized_article article62
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
                     use_term stateNature.prcTerm =>
-                      model stateOfBudget := stateNature.subject.id =>
+                      model stateOfBudget := stateNature.subject =>
                         { explanation := "限定本项预算的归属。" }
                 | PART "的"
               | NOUN  -- AI 层级原文：名词短语｜预算和预算执行情况的报告

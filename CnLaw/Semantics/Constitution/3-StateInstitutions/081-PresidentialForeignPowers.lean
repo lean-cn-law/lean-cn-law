@@ -27,10 +27,8 @@ formalized_article article81
          scopeNote := "按当版所列行动、对象及其关系取证。",
          value := assessDecision president directMeasures receive foreignEnvoy })
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model presidentState := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as presidentState =>
+          { explanation := "限定中华人民共和国。" }
       | NOUN "主席" =>
           model president : (ClauseKey `office) := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。" }
@@ -40,10 +38,8 @@ formalized_article article81
         | VERB "代表" =>
             model represent : ObjectId := ⟨"cn.constitution.art81.represent"⟩ =>
               { explanation := "代表国家。" }
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model representedState := stateNature.subject.id =>
-                { explanation := "限定中华人民共和国。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as representedState =>
+            { explanation := "限定中华人民共和国。" }
       | PUNCT "，"
       | VERB .conj retained_from .amended2004 model stateAffair := ((conduct, Sum.inr affairs))
         -- AI 层级原文：动词短语｜进行国事活动

@@ -40,7 +40,7 @@ formalized_article article1
   | S stateNature source 1 "1"
     -- AI 层级原文：句子｜中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。
     | PROPN "中华人民共和国" export_term prcTerm =>
-        model root_field subject : TemporalOrganization := ⟨⟨"cn-prc"⟩⟩ =>
+        model root_field subject : ObjectId := (CnLaw.Organization.named ⟨"cn-prc"⟩) =>
           { explanation := "本节点定义条文所指的国家对象，并保留既有标识。"
             scopeFacets := [⟨"主体", "只标识所指国家，不认定成立日期、组织类别或权限。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
@@ -246,7 +246,7 @@ formalized_article article1
                     `article1SocialismAtDate, fun _ =>
                       ObjectClassificationQuery.interpretDesignation
                         ({ partyLeadership.reading.editionContext with window := partyLeadership.reading.retainedWindow })
-                        fundamentalSystem.owner.id ⟨"cn.constitution.inUse"⟩
+                        fundamentalSystem.owner ⟨"cn.constitution.inUse"⟩
                         (fun query actual =>
                           query.classifiesAt (fun _ c => c.criterion)
                             fundamentalSystem.classification.2
@@ -286,7 +286,7 @@ formalized_article article1
                               ⟨fun _ _ => [meaning], fun _ key r => [criteria answer key r], fun _ _ => true⟩
                             observed := fun _ _ => True
                             selectedAt := fun key _ => some ⟨meaning, criteria answer key meaning⟩
-                            facts := [⟨fundamentalSystem.owner.id, ⟨"cn.constitution.inUse"⟩,
+                            facts := [⟨fundamentalSystem.owner, ⟨"cn.constitution.inUse"⟩,
                               current, ⟨id⟩, .recorded meaning.source⟩] }
                         let classified (answer : Option Bool) (key object : ObjectId)
                             (proof : (criteria answer key meaning).criterion.expected object) :
@@ -371,10 +371,10 @@ formalized_article article1
                     q.agreesWithRecordedRoleAt article1.retainedWindow
                       ((fundamentalSystem.socialismFromFirst.interpret
                         fundamentalSystem.reading))
-                      fundamentalSystem.owner.id
+                      fundamentalSystem.owner
                       fundamentalSystem.role records true →
                     Facts.uniqueVerifiedValueAt records q.classification.sourceValid
-                      (q.object, fundamentalSystem.owner.id)
+                      (q.object, fundamentalSystem.owner)
                       fundamentalSystem.role q.instant = some true
                   proof := by
                     intro t q records confirmed
@@ -385,7 +385,7 @@ formalized_article article1
                       ObjectId (ContextualClassification ObjectId)) (inForce : Prop) (qualifies : ObjectId → Prop)
                       (answer : Bool),
                     ¬ inForce → ¬ q.judgesDesignationAt inForce
-                      fundamentalSystem.owner.id ⟨"cn.constitution.inUse"⟩ qualifies answer
+                      fundamentalSystem.owner ⟨"cn.constitution.inUse"⟩ qualifies answer
                   proof := by
                     intro t q inForce qualifies answer notInForce judged
                     exact notInForce judged.1 }])
@@ -399,7 +399,7 @@ formalized_article article1
           | PART "的"
             , { explanation := "以中华人民共和国为参照，判断具体制度是否具有根本地位。"
                 value :=
-                  (.term (⟨fundamentalSystem.owner.id,
+                  (.term (⟨fundamentalSystem.owner,
                     fundamentalSystem.model.expected⟩ : PropertyAttribution ObjectId fundamentalSystem.model.Shape))
                 scopeFacets := [⟨"归属", "「的」只确定参照对象，不在此处判定哪个制度具有根本地位。"⟩] }
         | NOUN export_term fundamentalSystemTerm  -- AI 层级原文：名词短语｜根本制度
@@ -422,7 +422,7 @@ formalized_article article1
                     (instant : Instant) =>
                       if (fundamentalSystem.reading.retainedWindow).statusAtInstant clock instant == .inForce then
                         TemporalRelation.uniqueTruthAt records readingApplies object
-                          fundamentalSystem.role fundamentalSystem.owner.id instant
+                          fundamentalSystem.role fundamentalSystem.owner instant
                       else none) => node }
         , { description := "右侧所指是中华人民共和国的根本制度，不是一般的制度类别。"
             model := some ``Facts.uniqueVerifiedValueAt }
@@ -433,7 +433,7 @@ formalized_article article1
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
     | NOUN  -- AI 层级原文：名词短语｜中国共产党领导
       | PROPN "中国共产党" export_term cpcTerm =>
-          model party : TemporalOrganization := ⟨⟨"cn-cpc"⟩⟩ =>
+          model party : ObjectId := (CnLaw.Organization.named ⟨"cn-cpc"⟩) =>
             { explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
               scopeFacets := [⟨"主体", "只标识所指组织；本句的生效时点不是其成立日期，也不据此推定具体职权。"⟩] }
       | VERB "领导" export_term partyLeadershipTerm =>
@@ -496,7 +496,7 @@ formalized_article article1
                   let relationId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩
                   let participants : List (ObjectId × ObjectId) := [
                     (⟨"role.subject"⟩, partyLeadership.featureSubject),
-                    (⟨"role.actor"⟩, partyLeadership.party.id),
+                    (⟨"role.actor"⟩, partyLeadership.party),
                     (⟨"role.action"⟩, partyLeadership.leading.id)]
                   let period : PropertyPeriod Instant := ⟨fun instant =>
                     (partyLeadership.reading.retainedWindow).statusAtInstant clock instant == .inForce⟩
@@ -539,7 +539,7 @@ formalized_article article1
                         { title := "所有组织"
                           explanation := "不以在中国注册为主体条件。" })
                       ("art1.2.organization.china-registered",
-                        { scope := { registrationIn := some stateNature.subject.id }
+                        { scope := { registrationIn := some stateNature.subject }
                           title := "在中国注册的组织"
                           explanation := "按行为时点核对在中国的登记。找不到该时点的依据不等于未注册；登记不直接决定管辖权。" }))
                     |>.withRecordedIdentity (·.2.scope) organizationCategory (fun _ (instant : Bool) =>
@@ -556,7 +556,7 @@ formalized_article article1
                                 let identity : ObjectId := ⟨"test-organization"⟩
                                 let basis := PropertyBasis.recorded prohibitUndermine.model.reading.source
                                 let history : IdentityHistory Bool CnLaw.LawSource.SourceText :=
-                                  ⟨[], [⟨identity, (), stateNature.subject.id, ⟨id⟩, basis, false⟩],
+                                  ⟨[], [⟨identity, (), stateNature.subject, ⟨id⟩, basis, false⟩],
                                     [CnLaw.Objects.RelationClaims.existenceRecord
                                       ⟨"fixture.article1.organization-life"⟩ identity ⟨id⟩ basis true,
                                      CnLaw.Objects.RelationClaims.classificationRecord
@@ -583,7 +583,7 @@ formalized_article article1
                         { title := "所有个人"
                           explanation := "不要求中国国籍；也不单凭本款判断个案管辖。" })
                       ("art1.2.person.chinese-nationality",
-                        { scope := { nationalityOf := some stateNature.subject.id }
+                        { scope := { nationalityOf := some stateNature.subject }
                           title := "具有中国国籍的个人"
                           explanation := "按行为时点核对中国国籍。没有该时点的依据时保留条件，不按无国籍处理；候选未采纳。" }))
                     |>.withRecordedIdentity (·.2.scope) personCategory (fun _ (instant : Bool) =>
@@ -598,7 +598,7 @@ formalized_article article1
                                 let identity : ObjectId := ⟨"synthetic-person"⟩
                                 let basis := PropertyBasis.recorded prohibitUndermine.model.reading.source
                                 let history : IdentityHistory Bool CnLaw.LawSource.SourceText :=
-                                  ⟨[⟨identity, (), stateNature.subject.id, ⟨id⟩, basis, false⟩], [],
+                                  ⟨[⟨identity, (), stateNature.subject, ⟨id⟩, basis, false⟩], [],
                                     [CnLaw.Objects.RelationClaims.existenceRecord
                                       ⟨"fixture.article1.person-life"⟩ identity ⟨id⟩ basis true,
                                      CnLaw.Objects.RelationClaims.classificationRecord
@@ -622,7 +622,7 @@ formalized_article article1
                          article1.sourceInForceAt facts.clock facts.instant source = true)
                        (fun facts =>
                          article1.retainedWindow.inForceAt facts.clock facts.instant ∧
-                         facts.event = (fundamentalSystem.owner.id,
+                         facts.event = (fundamentalSystem.owner,
                            prohibitUndermine.action.id,
                            fundamentalSystem.model.expected.classification))) =>
                   model subjectDisjunction := CnLaw.Interpretation.NodeObservation.orKnown => node }
@@ -685,11 +685,11 @@ private def rows := article1.reviewProjection.sentences
   (fun key => (⟨key⟩ : ObjectId).key == key)
 #guard !(⟨"property..degree"⟩ : ObjectId).under ⟨"property"⟩
 #guard (⟨"property..degree"⟩ : ObjectId).path?.isNone
-#guard stateNature.subject.id.key == "cn-prc"
+#guard stateNature.subject.key == "cn-prc"
 
 -- Direct word values are available to review and to terminology consumers.
-example : stateNature.prcTerm.exportedModel.value.id = ⟨"cn-prc"⟩ := rfl
-example : fundamentalSystem.owner.id = ⟨"cn-prc"⟩ := rfl
+example : stateNature.prcTerm.exportedModel.value = ⟨"cn-prc"⟩ := rfl
+example : fundamentalSystem.owner = ⟨"cn-prc"⟩ := rfl
 
 #guard ["中华人民共和国", "人"].all fun text =>
   stateNature.syntax.components.any fun component =>
@@ -870,15 +870,15 @@ example (atInstant : RelationClaims.EvidenceAt Bool) (object : ObjectId) :
   let clock := CnLaw.TemporalValidity.dateClock
   let roles := [
     (⟨"role.subject"⟩, partyLeadership.featureSubject),
-    (⟨"role.actor"⟩, partyLeadership.party.id),
+    (⟨"role.actor"⟩, partyLeadership.party),
     (⟨"role.action"⟩, partyLeadership.leading.id)]
   let degree := partyLeadership.featureDegree Day clock
   degree roles (fun _ _ => true) 20180310 == none &&
     degree roles.reverse (fun _ _ => true) 20180311 == some partyLeadership.degree &&
     degree roles (fun _ _ => false) 20180311 == none &&
-    degree [(⟨"role.actor"⟩, stateNature.subject.id)]
+    degree [(⟨"role.actor"⟩, stateNature.subject)]
       (fun _ _ => true) 20180311 == none &&
-    degree (roles ++ [(⟨"role.unsupported"⟩, stateNature.subject.id)])
+    degree (roles ++ [(⟨"role.unsupported"⟩, stateNature.subject)])
       (fun _ _ => true) 20180311 == none
 
 #guard
@@ -887,7 +887,7 @@ example (atInstant : RelationClaims.EvidenceAt Bool) (object : ObjectId) :
   let clock := CnLaw.TemporalValidity.dateClock
   let source := fundamentalSystem.model.reading.source
   let record : CnLaw.LegalModel.TemporalRelation Day ObjectId ObjectId ObjectId :=
-    ⟨object, fundamentalSystem.role, fundamentalSystem.owner.id,
+    ⟨object, fundamentalSystem.role, fundamentalSystem.owner,
       ⟨fun day => day == 20180311⟩, .recorded source, true⟩
   let answer := fundamentalSystem.roleAt Day clock [record] (fun _ _ => true)
   answer object 20180311 == some true && answer other 20180311 == none &&
@@ -920,9 +920,9 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
   let basis := CnLaw.LegalModel.PropertyBasis.recorded source
   let history : IdentityHistory Bool LawSource.SourceText :=
     ⟨recorded.toList.map fun answer =>
-        ⟨sampleActor, (), stateNature.subject.id, ⟨fun _ => true⟩, basis, !answer⟩,
+        ⟨sampleActor, (), stateNature.subject, ⟨fun _ => true⟩, basis, !answer⟩,
      recorded.toList.map fun answer =>
-        ⟨sampleActor, (), stateNature.subject.id, ⟨fun _ => true⟩, basis, answer⟩,
+        ⟨sampleActor, (), stateNature.subject, ⟨fun _ => true⟩, basis, answer⟩,
      [CnLaw.Objects.RelationClaims.existenceRecord
         ⟨"fixture.article1.actor-life"⟩ sampleActor ⟨fun _ => true⟩ basis true,
       classification ⟨"fixture.article1.is-organization"⟩ sampleActor orgCategory ⟨id⟩ basis true,

@@ -378,7 +378,7 @@ open votingAndCandidacy in
 private def qualification (right voter : ObjectId) (age : Option Nat) (loss : FactStatus) :=
   votingAndCandidacy.qualificationAt Nat 2018 voter right .established
     (fun t who nation kind =>
-      if t == 2018 && who == adultVoter && nation == GeneralPrinciple.stateNature.subject.id &&
+      if t == 2018 && who == adultVoter && nation == GeneralPrinciple.stateNature.subject &&
         kind == CitizenshipAndRights.defineCitizenship.citizenClass then .established else .undetermined)
     (fun t who act unit =>
       if t == 2018 && who == adultVoter && act == votingAndCandidacy.ageReached &&

@@ -18,7 +18,7 @@ formalized_article article22
   | S developCulture source 22 "1"
     -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。" }
     | VERB
       -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
@@ -198,7 +198,7 @@ formalized_article article22
     | PUNCT "。"
 
   | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "遗产保护职责的国家主体。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "遗产保护职责的国家主体。" }
     | VERB  -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>

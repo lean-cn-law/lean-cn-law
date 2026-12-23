@@ -29,10 +29,8 @@ formalized_article article48
   | S equalLifeRights source 48 "1"
     -- AI 层级原文：句子｜中华人民共和国妇女在政治的、经济的、文化的、社会的和家庭的生活等各方面享有同男子平等的权利。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国妇女
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "第一款所述范围，不把就业作为一般资格条件。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "第一款所述范围，不把就业作为一般资格条件。" }
       | NOUN "妇女" export_term womenTerm =>
           model women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
             { explanation := "本款平等权主体，不能用干部或在职工人范围替代。" }
@@ -124,7 +122,7 @@ formalized_article article48
   | S stateEqualityMeasures source 48 "2"
     -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部
       | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益
@@ -356,7 +354,7 @@ private def areas48 : List ObjectId :=
 #guard equalLifeRights.domains == areas48
 #guard areas48.all fun domain => roleStatuses.all fun actual =>
   equalLifeRights.equalityAt pair.woman pair.workComparison domain .established
-    (fun p country k => if p == pair.woman && country == GeneralPrinciple.stateNature.subject.id then women k else .negated)
+    (fun p country k => if p == pair.woman && country == GeneralPrinciple.stateNature.subject then women k else .negated)
     (fun _ _ => .negated)
     (fun event p area target relation comparator =>
       if event == pair.workComparison && p == pair.woman && area == domain &&

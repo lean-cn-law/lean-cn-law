@@ -52,7 +52,7 @@ formalized_article article17
                   { explanation := "旧版额外要求接受国家计划指导，删除后不再是本句条件。" }
             | NOUN  -- AI 层级原文：名词短语｜国家计划指导
               | NOUN "国家" =>
-                  model guidanceIssuer := stateNature.subject.id =>
+                  model guidanceIssuer := stateNature.subject =>
                     { explanation := "国家为旧版计划指导所属主体。" }
               | NOUN "计划" =>
                   model guidancePlan : ObjectId := ⟨"cn.constitution.art17.guidancePlan"⟩ =>

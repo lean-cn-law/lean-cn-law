@@ -43,10 +43,8 @@ formalized_article article55
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民的神圣职责
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国每一个公民的
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民
-            | PROPN "中华人民共和国" =>
-                use_term stateNature.prcTerm =>
-                  model country := stateNature.subject.id =>
-                    { explanation := "限定公民身份。" }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+                { explanation := "限定公民身份。" }
             | NOUN  -- AI 层级原文：名词短语｜每一个公民
               | DET "每一个" =>
                   model eachCitizen : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -109,10 +107,8 @@ formalized_article article55
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的光荣义务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-            | PROPN "中华人民共和国" =>
-                use_term stateNature.prcTerm =>
-                  model country := stateNature.subject.id =>
-                    { explanation := "限定公民身份。" }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+                { explanation := "限定公民身份。" }
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
                   model citizen := protectListedOwnership.citizen =>
@@ -186,7 +182,7 @@ private def other55 : ObjectId := ⟨"other"⟩
 private def provision55 : ObjectId := ⟨"provision"⟩
 private def states55 : List FactStatus := [.established,.negated,.undetermined]
 private def member55 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
-  if e == event55 && p == person55 && org == GeneralPrinciple.stateNature.subject.id &&
+  if e == event55 && p == person55 && org == GeneralPrinciple.stateNature.subject &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def defensePairs := [(constitutionalMissions.protectCountry,safeguardHomeland.homeland),
   (constitutionalMissions.resistance,constitutionalMissions.resist)]

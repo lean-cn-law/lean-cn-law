@@ -47,7 +47,7 @@ formalized_article article16
             | NOUN  -- AI 层级原文：名词短语｜国家的统一领导
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
-                    model leader := stateNature.subject.id =>
+                    model leader := stateNature.subject =>
                       { explanation := "旧版服从的是国家的统一领导。" }
                 | PART "的"
               | ADJ "统一" =>
@@ -69,7 +69,7 @@ formalized_article article16
                     { explanation := "全面完成国家计划是另一项旧版条件。" }
             | NOUN  -- AI 层级原文：名词短语｜国家计划
               | NOUN "国家" =>
-                  model planIssuer := stateNature.subject.id =>
+                  model planIssuer := stateNature.subject =>
                     { explanation := "限定计划所属的主体，而非完成计划的企业。" }
               | NOUN "计划" =>
                   model plan : ObjectId := ⟨"cn.constitution.art16.statePlan"⟩ =>

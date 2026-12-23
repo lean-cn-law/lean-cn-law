@@ -20,7 +20,7 @@ formalized_article article31
   where
   | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
     | VERB  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在必要时
@@ -257,7 +257,7 @@ private def enactedIn (region proposal : ObjectId) (status : FactStatus) :=
 -- 必要性、制定路径均已核实，仍需各自行为的独立证据。
 private def establishmentFact (region : ObjectId) (status : FactStatus) :=
   establishSpecialRegion.establishedOn region fun actor act kind target =>
-    if actor == GeneralPrinciple.stateNature.subject.id && act == establishSpecialRegion.establish &&
+    if actor == GeneralPrinciple.stateNature.subject && act == establishSpecialRegion.establish &&
        kind == establishSpecialRegion.region && target == proposedRegion then status else .undetermined
 
 private def prescriptionFact (region : ObjectId) (status : FactStatus) :=
@@ -266,7 +266,7 @@ private def prescriptionFact (region : ObjectId) (status : FactStatus) :=
         form == RuleOfLaw.constitutionalSupremacy.nationalLaw && target == proposedRegion &&
         proposal == draftRegime then status else .undetermined
 
-#guard establishSpecialRegion.establishmentOn GeneralPrinciple.stateNature.subject.id
+#guard establishSpecialRegion.establishmentOn GeneralPrinciple.stateNature.subject
   establishSpecialRegion.region proposedRegion (fun _ _ _ => .established)
   (fun id act need => .ofBool (id == proposedRegion && act == establishSpecialRegion.establish &&
     need == establishSpecialRegion.requirement)) == .established

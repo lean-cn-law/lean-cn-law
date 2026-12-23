@@ -24,10 +24,8 @@ formalized_article article83
   | S continuance source 83 "1"
     -- AI 层级原文：句子｜中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model incumbentsState := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState =>
+          { explanation := "限定中华人民共和国。" }
       | NOUN collect incumbents  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model incumbentsPresident : (ClauseKey `office) := election.electPresident =>

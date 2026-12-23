@@ -20,10 +20,8 @@ formalized_article article29
   | S armedForcesBelong source 29 "1"  -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model root_field state := stateNature.subject.id =>
-                { explanation := "复用第一条的国家组织身份。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+            { explanation := "复用第一条的国家组织身份。" }
         | PART "的", { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
       | NOUN  -- AI 层级原文：名词短语｜武装力量
         | ADJ "武装" =>
@@ -108,7 +106,7 @@ formalized_article article29
               { explanation := "描述参与国家建设的任务。" }
         | NOUN  -- AI 层级原文：名词短语｜国家建设事业
           | NOUN "国家" =>
-              model nationalState := stateNature.subject.id =>
+              model nationalState := stateNature.subject =>
                 { explanation := "限定建设事业属于国家范围。" }
           | NOUN "建设" =>
               model buildingAction : ObjectId := ⟨"cn.constitution.art29.nationBuildingAction"⟩ =>
@@ -164,7 +162,7 @@ formalized_article article29
 
   | S buildDefenseInstitutions source 29 "2"
     -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "加强建设和增强国防力量的国家职责。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "加强建设和增强国防力量的国家职责。" }
     | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
       | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
         | VERB "加强" =>

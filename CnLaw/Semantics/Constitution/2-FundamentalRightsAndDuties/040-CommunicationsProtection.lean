@@ -25,10 +25,8 @@ formalized_article article40
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的通信自由和通信秘密
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model country := stateNature.subject.id =>
-                  { explanation := "限定为中华人民共和国公民。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+              { explanation := "限定为中华人民共和国公民。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizen := protectListedOwnership.citizen =>
@@ -90,7 +88,7 @@ formalized_article article40
             | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
               | NOUN  -- AI 层级原文：名词短语｜国家安全
                 | NOUN "国家" =>
-                    model securityCountry := stateNature.subject.id =>
+                    model securityCountry := stateNature.subject =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
                 | NOUN "安全" =>
                     model nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
@@ -452,7 +450,7 @@ private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
     active40 f == (scope.and holder).and ((org.or person).and (free.or secret))
 
 private def classify40 (day : Nat) (who : ObjectId) (state : ObjectId) (kind : ObjectId) : FactStatus :=
-  if day == key.instant && who == key.rightHolder && state == GeneralPrinciple.stateNature.subject.id &&
+  if day == key.instant && who == key.rightHolder && state == GeneralPrinciple.stateNature.subject &&
       kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
 #guard [freedom, secrecy].all fun right =>
   protectCommunication.protectedAt Nat 1 key.rightHolder right .established classify40 == .established &&

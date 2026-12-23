@@ -43,7 +43,7 @@ formalized_article article63
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
-                  model countryOfPresidency : (ObjectId ⊕ (ClauseKey `office)) := (.inl stateNature.subject.id) =>
+                  model countryOfPresidency : (ObjectId ⊕ (ClauseKey `office)) := (.inl stateNature.subject) =>
                     { explanation := "主席和副主席所指国家。" }
             | NOUN  -- AI 层级原文：名词短语｜主席、副主席
               | NOUN "主席" =>
@@ -174,7 +174,7 @@ private def rows63 := article63.reviewProjection.sentences
 
 
 private def ownership63 : List (ObjectId × List Personnel.Office) :=
-  [(CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id,[.president,.vicePresident]),
+  [(CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject,[.president,.vicePresident]),
    (stateCouncilOrgId,[.premier,.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
    (centralMilitaryCommissionOrgId,[.militaryChair,.militaryMember]),
    (nationalSupervisionCommissionOrgId,[.supervisionDirector]),

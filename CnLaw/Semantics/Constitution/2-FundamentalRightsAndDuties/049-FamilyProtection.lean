@@ -42,7 +42,7 @@ formalized_article article49
       | VERB "受", { explanation := "前列四项都是受保护对象。", value := .term protectFamily.protection }
       | NOUN  -- AI 层级原文：名词短语｜国家的保护
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
-          | NOUN "国家" => model state := stateNature.subject.id => { explanation := "保护职责归于国家。" }
+          | NOUN "国家" => model state := stateNature.subject => { explanation := "保护职责归于国家。" }
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" => model protection : NKind := .duty => { explanation := "国家承担保护职责。" }
       , { formalization := fun node =>
@@ -260,7 +260,7 @@ private def one49 : ObjectId := ⟨"person1"⟩
 private def two49 : ObjectId := ⟨"person2"⟩
 private def known49 (ok : Bool) : FactStatus := if ok then .established else .undetermined
 private def statuses49 : List FactStatus := [.established,.undetermined,.negated]
-private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject.id)
+private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject)
 #guard protectFamily.protectedGroups ==
   [protectFamily.marriage,protectFamily.family,protectFamily.mother,EducationRights.cultivateFullDevelopment.children]
 #guard protectFamily.protectionAt event49 .established state49

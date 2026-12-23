@@ -30,10 +30,8 @@ formalized_article article80
          scopeNote := "既查明该项决定的权限，又以同一事项、行动和决定机关核对实际决定。",
          value := assessDecision headOfState })
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定国家主席职务所属国家。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定国家主席职务所属国家。" }
       | NOUN "主席" =>
           model headOfState : (ClauseKey `office) := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。" }
@@ -142,9 +140,9 @@ formalized_article article80
         | NOUN  -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
             | NOUN "国家" =>
-                model awardCountry := stateNature.subject.id =>
-                  { explanation := "限定勋章和荣誉称号为国家授予。", value := .term stateNature.subject.id }
-            | PART "的", { explanation := "国家修饰两个并列对象。", value := .term stateNature.subject.id }
+                model awardCountry := stateNature.subject =>
+                  { explanation := "限定勋章和荣誉称号为国家授予。", value := .term stateNature.subject }
+            | PART "的", { explanation := "国家修饰两个并列对象。", value := .term stateNature.subject }
           | NOUN "勋章" =>
               model awardTarget : ObjectId := ⟨"cn.constitution.art80.awardTarget"⟩ =>
                 { explanation := "第一类授予对象。", value := .term (⟨"cn.constitution.art80.awardTarget"⟩ : ObjectId) }

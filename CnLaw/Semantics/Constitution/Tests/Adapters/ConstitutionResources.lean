@@ -26,7 +26,7 @@ private def ownershipValid : Bool :=
   let decideFor := fun (kind : ObjectId) =>
     resourceOwnership.ownershipForLegalBasis
       (fun k => if k == m.resources || k == kind then .established else .negated)
-  m.openExamples && m.quantified == .universal && m.state == stateNature.subject.id &&
+  m.openExamples && m.quantified == .universal && m.state == stateNature.subject &&
     m.resources == key "naturalResources" && m.naturalCharacter == key "naturalCharacter" &&
     [m.mineralDeposit, m.waters] == [key "mineralDeposit", key "waters"] &&
     [resourceOwnership.forest, resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland, resourceOwnership.tidalFlat] == groups &&
@@ -53,7 +53,7 @@ private def ownershipValid : Bool :=
 
 private def dutiesValid : Bool :=
   let m := duties.expected
-  m.state == stateNature.subject.id && m.resources == ownership.expected.resources &&
+  m.state == stateNature.subject && m.resources == ownership.expected.resources &&
     m.guarantee == m.reasonableUse.effect && m.protection == m.preserve.effect &&
     m.guarantee == .duty && m.protection == .duty &&
     protectResources.reasonableUseTarget.subject == m.resources &&

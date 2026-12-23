@@ -7,6 +7,11 @@ namespace CnLaw.Organization
 open CnLaw.LegalModel
 open CnLaw.Objects (ObjectId)
 
+/-- Declare the role of a named object at the lexical definition. Registration
+uses the defining word, never a guess from the spelling or the identifier.
+No classification, existence or authority at any date follows from this role. -/
+def named (id : ObjectId) : ObjectId := id
+
 /-- 组织的稳定身份；各法源通过时间化记录描述它，不另建身份。 -/
 structure TemporalOrganization where
   id : ObjectId
@@ -28,14 +33,23 @@ initialize indexedOrganizationName : ParametricAttribute String ←
     descr := "Register a shared organization's exact discovery name"
     getParam := fun decl stx => do
       let info ← getConstInfo decl
-      unless info.type.isConstOf ``TemporalOrganization do
-        throwError "expected a shared TemporalOrganization definition: {decl}"
+      unless info.type.isConstOf ``TemporalOrganization || info.type.isConstOf ``ObjectId do
+        throwError "expected a registered object identity: {decl}"
       match stx with
       | `(attr| indexed_organization_name $name:str) =>
         if name.getString.trimAscii.isEmpty then throwError "expected a nonempty organization name"
         else pure name.getString
       | _ => throwError "expected an organization name"
   }
+
+open Lean in
+/-- Only a direct alias may inherit a lexical registration. Do not unfold
+computed values or search the environment for equal identifiers. -/
+partial def registeredName? (env : Environment) (name : Name) : Option (Name × String) := do
+  if let some word := indexedOrganizationName.getParam? env name then return (name, word)
+  let some (.defnInfo defn) := env.find? name | none
+  let .const target _ := defn.value.consumeMData | none
+  registeredName? env target
 
 /-- 取得特定法源及属性类型下的查询视图；时间粒度由该记录决定。 -/
 def TemporalOrganization.withEvidence (organization : TemporalOrganization)

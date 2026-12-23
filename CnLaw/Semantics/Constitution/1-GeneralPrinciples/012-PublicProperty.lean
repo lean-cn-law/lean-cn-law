@@ -72,7 +72,7 @@ formalized_article article12
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
     | VERB  -- AI 层级原文：动词短语｜保护社会主义的公共财产
       | VERB "保护" =>

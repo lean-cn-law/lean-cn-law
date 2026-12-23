@@ -65,7 +65,7 @@ formalized_article article4
                (actions, groups.subject, shared, qualities))
            | _, _, _ => none })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "同一主体承担保障、维护与发展；本句不指派具体机关。" }
     | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
       | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
@@ -361,7 +361,7 @@ formalized_article article4
                 minorityDevelopment.areaScope, minorityDevelopment.beneficiaryGroups) =>
             model assistance :
               (ObjectRelation Bool ObjectId (ObjectId × ObjectId × List ObjectId)) :=
-              ⟨fun isState => if isState then minorityDevelopment.state.id
+              ⟨fun isState => if isState then minorityDevelopment.state
                 else minorityDevelopment.beneficiaries,
                 minorityDevelopment.basis⟩ => node }
     | PUNCT "。"
@@ -550,7 +550,7 @@ formalized_article article4
                    autonomousAreasInState.areaCommunity == ethnicEquality.community &&
                    autonomousAreasInState.areaSystem == regionalAutonomy.autonomy then
                 some ⟨fun isPart => if isPart then .inl autonomousAreasInState.classifiedAreas
-                  else .inr autonomousAreasInState.state.id,
+                  else .inr autonomousAreasInState.state,
                   (autonomousAreasInState.relation, autonomousAreasInState.inseparable.subject,
                     autonomousAreasInState.inseparable.property.2)⟩
                else none) => node }
@@ -780,7 +780,7 @@ private def relationQualities (e : Edition) :=
 
 #guard retained.all fun e => (protectionAndRelations.modelAt e).any fun model =>
   let (state, (act, groups, scope, goods), (actions, communities, relations, _)) := model.expected
-  state == GeneralPrinciple.stateNature.subject.id && state == ethnicEquality.state.id && act == protectionAndRelations.protect &&
+  state == GeneralPrinciple.stateNature.subject && state == ethnicEquality.state && act == protectionAndRelations.protect &&
   groups == protectionAndRelations.minority && scope == protectionAndRelations.lawful &&
   goods == [protectionAndRelations.rights, protectionAndRelations.interests] &&
   actions == [protectionAndRelations.maintain, protectionAndRelations.develop] &&
@@ -975,7 +975,7 @@ private theorem equalStandingRequiresMembership
 #guard (ethnicEquality.equalStandingFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
 #guard (autonomousAreasInState.partOfState).any (fun relation =>
   relation.participants true == .inl constituentState.classifiedAreas &&
-  relation.participants false == .inr constituentState.state.id &&
+  relation.participants false == .inr constituentState.state &&
   relation.property == (constituentState.relation, autonomousAreasInState.separation, false))
 #guard constituentState.state == ethnicEquality.state
 #guard constituentState.classifiedAreas ==
@@ -1069,7 +1069,7 @@ example (org : ObjectId) (e : ObjectId) :
    (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
    (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
-#guard minorityDevelopment.assistance.participants true == minorityDevelopment.state.id
+#guard minorityDevelopment.assistance.participants true == minorityDevelopment.state
 #guard minorityDevelopment.assistance.participants false == minorityDevelopment.beneficiaries
 #guard minorityDevelopment.assistance.property ==
   (minorityDevelopment.assist, protectionAndRelations.minority,

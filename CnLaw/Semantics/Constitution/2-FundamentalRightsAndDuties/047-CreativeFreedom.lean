@@ -33,10 +33,8 @@ formalized_article article47
   | S culturalFreedoms source 47 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有进行科学研究、文学艺术创作和其他文化活动的自由。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "按我国公民身份核对。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "按我国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -95,7 +93,7 @@ formalized_article article47
   | S encourageCreativeWork source 47 "1"
     -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | ADP .adjunction
       -- AI 层级原文：介词短语·修饰｜对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作
@@ -309,7 +307,7 @@ open ScienceAndTechnology CultureAndHeritage
 #guard freedom.effect.2 == [scienceAndTechnology.research, culturalFreedoms.creation,
   culturalFreedoms.otherCulturalActivity]
 #guard culturalFreedoms.freedomAt key.citizen key.work .established
-  (fun person country kind => if person == key.citizen && country == GeneralPrinciple.stateNature.subject.id
+  (fun person country kind => if person == key.citizen && country == GeneralPrinciple.stateNature.subject
     then one culturalFreedoms.citizen .established kind else .undetermined)
   (fun event person verb activity => if event == key.work && person == key.citizen &&
     verb == culturalFreedoms.undertake && activity == scienceAndTechnology.research then .established else .undetermined) ==

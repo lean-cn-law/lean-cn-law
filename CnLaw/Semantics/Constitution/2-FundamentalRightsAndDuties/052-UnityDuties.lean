@@ -21,10 +21,8 @@ formalized_article article52
   where
   | S maintainUnity source 52 "1"  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定义务主体的国籍。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定义务主体的国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -40,7 +38,7 @@ formalized_article article52
             | NOUN  -- AI 层级原文：名词短语｜国家统一和全国各民族团结
               | NOUN export_term nationalUnityTerm  -- AI 层级原文：名词短语｜国家统一
                 | NOUN "国家" =>
-                    model state := stateNature.subject.id =>
+                    model state := stateNature.subject =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。" }
                 | NOUN "统一" =>
                     model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
@@ -114,7 +112,7 @@ private def national52 := CnLawNational.N.Constitution.S001.i_119.rules
   parts.contains ["国家","统一"] && parts.contains ["全国各民族","团结"] &&
   parts.contains ["全国","各民族"] && parts.contains ["各","民族"]
 
-private def country52 := GeneralPrinciple.stateNature.subject.id
+private def country52 := GeneralPrinciple.stateNature.subject
 private def stateGoal52 : PropertyAttribution ObjectId ObjectId :=
   ⟨country52, ⟨"cn.constitution.art52.unity"⟩⟩
 private def communityGoal52 :

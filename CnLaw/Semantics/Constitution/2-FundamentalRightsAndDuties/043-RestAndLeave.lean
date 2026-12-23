@@ -21,10 +21,8 @@ formalized_article article43
   where
   | S rightToRest source 43 "1"  -- AI 层级原文：句子｜中华人民共和国劳动者有休息的权利。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国劳动者
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model worker := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
@@ -56,7 +54,7 @@ formalized_article article43
     | PUNCT "。"
   | S supportRest source 43 "2"  -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "两项制度措施的主体，未指定某一执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
       | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
@@ -218,7 +216,7 @@ private def person43 : ObjectId := ⟨"worker"⟩
 private def event43 : ObjectId := ⟨"event"⟩
 private def states43 : List FactStatus := [.established, .negated, .undetermined]
 private def actor43 (g : ObjectId) : FactStatus :=
-  if g == GeneralPrinciple.stateNature.subject.id then .established else .negated
+  if g == GeneralPrinciple.stateNature.subject then .established else .negated
 
 #guard states43.all fun actual =>
   let query := fun who event => rightToRest.restAt who event .established

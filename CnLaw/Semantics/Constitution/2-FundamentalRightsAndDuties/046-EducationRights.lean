@@ -21,10 +21,8 @@ formalized_article article46
   where
   | S educationOfCitizens source 46 "1"  -- AI 层级原文：句子｜中华人民共和国公民有受教育的权利和义务。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "按中华人民共和国公民身份核对。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "按中华人民共和国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -75,7 +73,7 @@ formalized_article article46
   | S cultivateFullDevelopment source 46 "2"
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
     | VERB  -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
       | VERB "培养" =>
@@ -258,7 +256,7 @@ private def states46 : List FactStatus := [.established,.negated,.undetermined]
 private def check46 (e who : ObjectId) (access compliance : FactStatus) :=
   educationOfCitizens.educationAt e who .established
     (fun person country k =>
-      if person == student && country == GeneralPrinciple.stateNature.subject.id &&
+      if person == student && country == GeneralPrinciple.stateNature.subject &&
         k == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined)
     (fun event person kind what =>
       if event != event46 || person != student || what != Education.developEducation.educationDomain then .undetermined
@@ -282,7 +280,7 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :=
       else if age == k then .established else .negated)
     (fun category k => if category == cultivateFullDevelopment.aspects && k == field then other else .undetermined)
     (fun event g person aim manner k =>
-      if event == event46 && g == GeneralPrinciple.stateNature.subject.id && person == student &&
+      if event == event46 && g == GeneralPrinciple.stateNature.subject && person == student &&
         aim == ⟨"cn.constitution.art46.development"⟩ && manner == ⟨"cn.constitution.art46.comprehensive"⟩ &&
         k == ⟨"cn.constitution.art46.character"⟩ then .established else .undetermined)
 #guard ages46.all fun age => listed46.all fun field =>

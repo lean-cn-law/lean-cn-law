@@ -22,10 +22,8 @@ formalized_article article56
   where
   | S taxation source 56 "1"  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定公民身份。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -99,7 +97,7 @@ private def other56 : ObjectId := ⟨"other"⟩
 private def action56 : ObjectId := ⟨"cn.constitution.art56.payTax"⟩
 private def states56 : List FactStatus := [.established,.negated,.undetermined]
 private def identity56 (s : FactStatus) (person period : ObjectId) (org : ObjectId) (group : ObjectId) :=
-  if person == payer && period == year && org == GeneralPrinciple.stateNature.subject.id &&
+  if person == payer && period == year && org == GeneralPrinciple.stateNature.subject &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def authority56 (s : FactStatus) (l r t y : ObjectId) :=
   if (l,r,t,y) == (RuleOfLaw.constitutionalSupremacy.nationalLaw,basis56,levy,year)

@@ -22,10 +22,8 @@ formalized_article article82
   where
   | S assistance source 82 "1"  -- AI 层级原文：句子｜中华人民共和国副主席协助主席工作。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model viceState := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as viceState =>
+          { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
@@ -52,10 +50,8 @@ formalized_article article82
     | PUNCT "。"
   | S delegation source 82 "2"  -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model viceState := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as viceState =>
+          { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }

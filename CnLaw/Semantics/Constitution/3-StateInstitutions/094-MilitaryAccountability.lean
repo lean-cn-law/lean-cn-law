@@ -34,12 +34,12 @@ formalized_article article94
         | NOUN collect recipients  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model congress := powerOrgans.npcInstitution.id =>
+                model congress := powerOrgans.npcInstitution =>
                   { explanation := "全国人大是第一项负责对象。" }
           | CCONJ "和"
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model committee := standing.committeeInstitution.id =>
+                model committee := standing.committeeInstitution =>
                   { explanation := "全国人大常委会是独立的第二项负责对象。" }
       | VERB "负责" =>
           model answer := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
@@ -78,8 +78,8 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
     [⟨"cn-npc"⟩, ⟨"cn-npcsc"⟩])
 #guard
   let reading := accountability.model.reading
-  let npc := powerOrgans.npcInstitution.id
-  let committee := standing.committeeInstitution.id
+  let npc := powerOrgans.npcInstitution
+  let committee := standing.committeeInstitution
   let matter : ObjectId := ⟨"test.matter"⟩
   let observe (office recipient action : ObjectId) (answer : Bool) :
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=

@@ -26,10 +26,8 @@ formalized_article article41
   | S oversight source 41 "1"
     -- AI 层级原文：句子｜中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定行使监督权的公民身份。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定行使监督权的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model root_field holder := protectListedOwnership.citizen =>
@@ -567,7 +565,7 @@ private def related41 (organ event kind : ObjectId) : FactStatus :=
   if organ == organ41 && event == case41 && kind == oversight.relevant then .established else .undetermined
 open oversight in
 #guard opinionsFor author41 official41 .established
-    (fun who state kind => if state == GeneralPrinciple.stateNature.subject.id
+    (fun who state kind => if state == GeneralPrinciple.stateNature.subject
       then classify41 who kind else .undetermined) classify41 ==
     [(criticism, .established), (suggestion, .established)]
 #guard oversight.forms == [oversight.appeal, oversight.accusation, oversight.report] &&

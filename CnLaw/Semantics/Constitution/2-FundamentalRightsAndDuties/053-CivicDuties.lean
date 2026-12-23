@@ -31,10 +31,8 @@ formalized_article article53
   | S civicDuties source 53 "1"
     -- AI 层级原文：句子｜中华人民共和国公民必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定本句的公民身份。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定本句的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -63,7 +61,7 @@ formalized_article article53
                 { explanation := "保守秘密，不等同行使定密权。" }
           | NOUN export_term stateSecretTerm  -- AI 层级原文：名词短语｜国家秘密
             | NOUN "国家" .nmod =>
-                model state := stateNature.subject.id =>
+                model state := stateNature.subject =>
                   { explanation := "国家秘密的范围，不能替换为通信秘密。" }
             | NOUN "秘密" =>
                 model secret : ObjectId := ⟨"cn.constitution.art53.secret"⟩ =>
@@ -165,7 +163,7 @@ private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 private def branches53 : List (ObjectId × Option ObjectId × ObjectId) :=
   [(complianceDuty.compliance, none, constitutionalSupremacy.constitution),
    (complianceDuty.compliance, none, complianceDuty.laws),
-   (keep, some ⟨GeneralPrinciple.stateNature.subject.id.key⟩, secret),
+   (keep, some ⟨GeneralPrinciple.stateNature.subject.key⟩, secret),
    (care, some PublicProperty.inviolability.publicCharacter, PublicProperty.inviolability.propertyDomain),
    (observeDiscipline, some LaborAndEmployment.laborRights.labor, CivicEducation.buildCivicCulture.discipline),
    (observeOrder, some publicSphere, civicDuties.order),
@@ -182,7 +180,7 @@ private def evidence53 (e p : ObjectId) (key : ObjectId × Option ObjectId × Ob
     (s : FactStatus) (event actor act : ObjectId) (modifier : Option ObjectId) (target : ObjectId) :=
   if event == e && actor == p && (act, modifier, target) == key then s else .undetermined
 private def membership53 (s : FactStatus) (e p org group : ObjectId) :=
-  if e == event53 && p == person53 && org == GeneralPrinciple.stateNature.subject.id &&
+  if e == event53 && p == person53 && org == GeneralPrinciple.stateNature.subject &&
       group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 
 #guard branches53.all fun key => statuses53.all fun member =>

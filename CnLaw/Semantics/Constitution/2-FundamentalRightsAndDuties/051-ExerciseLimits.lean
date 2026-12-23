@@ -24,10 +24,8 @@ formalized_article article51
   | S exerciseLimits source 51 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定行使者的公民身份。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定行使者的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -62,7 +60,7 @@ formalized_article article51
             | NOUN .adjunction collect holders  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
-                    model state := stateNature.subject.id =>
+                    model state := stateNature.subject =>
                       { explanation := "国家作为利益归属者，沿用国家主体标识。" }
                 | PART "的", { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.state }
               | PUNCT "、"
@@ -166,7 +164,7 @@ private def missing51 : ObjectId := ⟨"unrelated"⟩
 private def known51 (ok : Bool) : FactStatus := if ok then .established else .undetermined
 private def statuses51 : List FactStatus := [.established,.negated,.undetermined]
 private def owners51 : List ObjectId :=
-  [⟨GeneralPrinciple.stateNature.subject.id.key⟩, RetirementAndSupport.protectRetiredLife.society, collective]
+  [⟨GeneralPrinciple.stateNature.subject.key⟩, RetirementAndSupport.protectRetiredLife.society, collective]
 private def types51 := [freedom, OverseasChinese.protectOverseas.right]
 #guard holders == owners51 && holders.eraseDups.length == 3
 #guard kinds == types51 && personalTargets == types51 && freedom != entitlement
@@ -174,7 +172,7 @@ private def types51 := [freedom, OverseasChinese.protectOverseas.right]
 #guard interest == OverseasChinese.protectOverseas.interest && lawful == OverseasChinese.protectOverseas.lawful
 private def citizen51 (e person org category : ObjectId) :=
   known51 (e == event51 && [actor51,victim51].contains person &&
-    org == GeneralPrinciple.stateNature.subject.id && category == citizen)
+    org == GeneralPrinciple.stateNature.subject && category == citizen)
 private def query51 (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=
   limitAt event51 actor51 kind other .established citizen51
     (fun e p step item => if e == event51 && p == actor51 && step == exercise && item == kind

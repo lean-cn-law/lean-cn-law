@@ -20,7 +20,7 @@ private def second := powerOrgansHistory.ruleAt ⟨.amended2018, by decide⟩
 private def third := publicManagementHistory.ruleAt ⟨.amended2018, by decide⟩
 
 def holder : Aspect first ObjectId where
-  select m := if m.state.id == stateNature.subject.id && m.quantifier == .universal &&
+  select m := if m.state == stateNature.subject && m.quantifier == .universal &&
       m.power.key == "cn.constitution.allPower" && m.holder.key == "cn.constitution.people"
     then [m.relation] else []
   mapping := { entries := [(String.join (popularSovereignty.components.dropLast.map (·.text)),
@@ -35,7 +35,7 @@ def organs : Aspect second ObjectRef where
         powerOrgans.levelQuantifier == .universal &&
         m.exercise.actor == m.actor && m.exercise.action == powerOrgans.action &&
         m.exercise.target == powerOrgans.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
-        powerOrgans.identificationOf == (.definition, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
+        powerOrgans.identificationOf == (.definition, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
     then m.exercise.channels else []
   mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
     ("地方各级人民代表大会",[.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }

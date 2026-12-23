@@ -22,10 +22,8 @@ formalized_article article35
   | S politicalFreedoms source 35 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定公民身份所属国家。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定公民身份所属国家。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -183,7 +181,7 @@ open CnLaw.Objects CnLaw.Semantics.Constitution
 
 private def holder35 : ObjectId := ⟨"case.speaker"⟩
 private def citizen35 (holder : ObjectId) (nation : ObjectId) (kind : ObjectId) : FactStatus :=
-  if holder == holder35 && nation == GeneralPrinciple.stateNature.subject.id &&
+  if holder == holder35 && nation == GeneralPrinciple.stateNature.subject &&
      kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
 
 #guard associations.all fun (right, activity) =>

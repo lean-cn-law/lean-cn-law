@@ -36,7 +36,7 @@ formalized_article article10
             { explanation := "表达城市土地的一般归属，不把土地使用权当作所有权。" }
       | NOUN  -- AI 层级原文：名词短语｜国家所有
         | NOUN "国家" =>
-            model root_field state := stateNature.subject.id =>
+            model root_field state := stateNature.subject =>
               { explanation := "该类土地的所有者；城市类别的个案事实另核。" }
         | NOUN "所有" =>
             model root_field holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
@@ -238,7 +238,7 @@ formalized_article article10
            guard (power == .power && targetsLand land)
            selectedExercise acquisitionPurpose governedBy })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "本款的权力主体，不等同于已确定具体执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对土地实行征用
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
@@ -806,7 +806,7 @@ private def childrenHave (row : SentenceProjection) (whole : String) (parts : Li
 #guard [collectiveLand.ruralLand, acquireLand.land, prohibitLandTransfer.objectLand,
         transferLandUse.landObject, useLandReasonably.parcel, useLandReasonably.dutyParcel].all
   (· == urbanLand.land)
-#guard acquireLand.state == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id
+#guard acquireLand.state == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
 #guard acquireLand.publicNeedOf.subject == acquireLand.interestHead &&
   acquireLand.publicNeedOf.property == acquireLand.publicQualifier
 open prohibitLandTransfer in
@@ -939,7 +939,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 example (force : FactStatus) (facts : ObjectId → FactStatus) :
     urbanLand.ownershipFor force facts =
       (let status := FactStatus.all [force, facts urbanLand.land, facts urbanLand.city]
-       (status, if status == .established then some stateNature.subject.id else none)) := by
+       (status, if status == .established then some stateNature.subject else none)) := by
   unfold urbanLand.ownershipFor
   cases force <;> cases facts urbanLand.land <;> cases facts urbanLand.city <;> rfl
 

@@ -19,10 +19,8 @@ formalized_article article18
   where
   | S permitInvestment source 18 "1"
     -- AI 层级原文：句子｜中华人民共和国允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作。
-    | PROPN "中华人民共和国" =>
-        use_term stateNature.prcTerm =>
-          model root_field state := stateNature.subject.id =>
-            { explanation := "许可的规范主体，不直接指定准入审批机关。" }
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+        { explanation := "许可的规范主体，不直接指定准入审批机关。" }
     | VERB
       -- AI 层级原文：动词短语｜允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
       | VERB "允许" =>
@@ -73,10 +71,8 @@ formalized_article article18
             | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律的规定
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国法律的
                 | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律
-                  | PROPN "中华人民共和国" =>
-                      use_term stateNature.prcTerm =>
-                        model lawIssuer := stateNature.subject.id =>
-                          { explanation := "中国法源与合作方属国是不同关系。" }
+                  | PROPN "中华人民共和国" => use_term stateNature.prcTerm as lawIssuer =>
+                      { explanation := "中国法源与合作方属国是不同关系。" }
                   | NOUN "法律" =>
                       model statute : ObjectId := ⟨"cn.constitution.art18.prcApplicableInvestmentLaw"⟩ =>
                         { explanation := "两个分支都须有中华人民共和国适用的法律。" }
@@ -109,7 +105,7 @@ formalized_article article18
                 | NOUN  -- AI 层级原文：名词短语｜中国的企业或者其他经济组织
                   | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中国的
                     | PROPN "中国" =>
-                        model partnerCountry := stateNature.subject.id =>
+                        model partnerCountry := stateNature.subject =>
                           { explanation := "这里限定合作相对人的属国，不是投资地点。" }
                     | PART "的" =>
                         model basedIn : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
@@ -234,7 +230,7 @@ formalized_article article18
               { explanation := "境内范围与任一列明的主体资格须同时具备。" }
         | NOUN  -- AI 层级原文：名词短语｜中国境内
           | PROPN "中国" =>
-              model territory := stateNature.subject.id =>
+              model territory := stateNature.subject =>
                 { explanation := "与实际境内存在一同核对，不是合作相对方的国别。" }
           | NOUN "境内" =>
               model domesticPresence : ObjectId := ⟨"cn.constitution.art18.domesticPresence"⟩ =>
@@ -323,10 +319,8 @@ formalized_article article18
             { explanation := "行为是遵守中国法律，职责成立并不表示行为已完成。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的法律
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model governingState := stateNature.subject.id =>
-                  { explanation := "指明须遵守法律的制定法域。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as governingState =>
+              { explanation := "指明须遵守法律的制定法域。" }
           | PART "的" =>
               model lawOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
                 { explanation := "遵守的对象为中华人民共和国的法律。" }
@@ -393,10 +387,8 @@ formalized_article article18
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律的保护
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国法律的
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律
-            | PROPN "中华人民共和国" =>
-                use_term stateNature.prcTerm =>
-                  model protectingState := stateNature.subject.id =>
-                    { explanation := "这里只确定保护法源的法域。" }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as protectingState =>
+                { explanation := "这里只确定保护法源的法域。" }
             | NOUN "法律" =>
                 model statute : ObjectId := ⟨"cn.constitution.art18.protectivePRCLaw"⟩ =>
                   { explanation := "是权益保护的法源。" }

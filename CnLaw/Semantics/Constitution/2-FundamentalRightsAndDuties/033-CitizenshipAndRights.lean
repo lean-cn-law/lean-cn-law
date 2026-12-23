@@ -26,10 +26,8 @@ formalized_article article33
             model hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
               { explanation := "只以同一人的有效国籍作为本款认定的关系。" }
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国国籍
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model nationalityState := stateNature.subject.id =>
-                  { explanation := "国籍判断的所属国家。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as nationalityState =>
+              { explanation := "国籍判断的所属国家。" }
           | NOUN "国籍" export_term nationalityTerm =>
               model nationality : ObjectId := ⟨"cn.constitution.nationality"⟩ =>
                 { explanation := "此处以中华人民共和国为所属国家；本条不规定如何取得或丧失。" }
@@ -41,10 +39,8 @@ formalized_article article33
       | ADV "都", { explanation := "符合条件者均属公民。", value := .term defineCitizenship.citizenClass }
       | AUX "是" => model definitionKind : NKind := .definition => { explanation := "国籍判定公民身份。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-        | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model citizenshipState := stateNature.subject.id =>
-                { explanation := "公民身份所属国家。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenshipState =>
+            { explanation := "公民身份所属国家。" }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizenClass := protectListedOwnership.citizen =>
@@ -126,7 +122,7 @@ formalized_article article33
 
   | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。
     | NOUN "国家" =>
-        model responsibleState := stateNature.subject.id =>
+        model responsibleState := stateNature.subject =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
     | VERB  -- AI 层级原文：动词短语｜尊重和保障人权
       | VERB collect actions  -- AI 层级原文：动词短语｜尊重和保障
@@ -372,7 +368,7 @@ private def citizenEvidence (person kind : ObjectId) : FactStatus :=
 
 private def equalityAt (person : ObjectId) (status : FactStatus) :=
   equalBeforeLaw.equalityForCitizen person ⟨"case.treatment"⟩ .established
-    (fun country id kind => if country == GeneralPrinciple.stateNature.subject.id then
+    (fun country id kind => if country == GeneralPrinciple.stateNature.subject then
       citizenEvidence id kind else .undetermined)
     (fun context law treatment =>
       if context == ⟨"case.treatment"⟩ && law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
@@ -386,7 +382,7 @@ private def equalityAt (person : ObjectId) (status : FactStatus) :=
   [⟨"cn.constitution.art33.respectHumanRights"⟩, ⟨"cn.constitution.art33.protectHumanRights"⟩]
 private def humanFacts (second : FactStatus) :=
   respectHumanRights.performanceFor otherPerson ⟨"case.claim"⟩ fun actor act holder kind claim =>
-    if actor == GeneralPrinciple.stateNature.subject.id && holder == otherPerson &&
+    if actor == GeneralPrinciple.stateNature.subject && holder == otherPerson &&
        kind == respectHumanRights.humanRight && claim == ⟨"case.claim"⟩ then
       if act == respectHumanRights.respect then .established else second
     else .undetermined

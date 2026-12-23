@@ -25,10 +25,8 @@ formalized_article article54
   | S safeguardHomeland source 54 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定两分句共用的公民主体。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定两分句共用的公民主体。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -169,7 +167,7 @@ private def actions54 : List (NKind × ObjectId) :=
 #guard maintainedAspects == objects54 && endangeredAspects == objects54
 #guard homeland == NationalDefense.constitutionalMissions.homeland && endangered == homeland
 private def member54 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
-  if e == event54 && p == person54 && org == GeneralPrinciple.stateNature.subject.id &&
+  if e == event54 && p == person54 && org == GeneralPrinciple.stateNature.subject &&
     group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 private def evidence54 (e p step owner item : ObjectId) (s : FactStatus)
     (event actor action recipient target : ObjectId) :=

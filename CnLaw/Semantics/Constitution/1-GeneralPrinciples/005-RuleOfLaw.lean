@@ -16,10 +16,8 @@ formalized_article article5
   where
   | S ruleOfLawState source 5 "1" retained_from .amended1999
     -- AI 层级原文：句子｜中华人民共和国实行依法治国，建设社会主义法治国家。
-    | PROPN "中华人民共和国" =>
-        use_term stateNature.prcTerm =>
-          model root_field state := stateNature.subject.id =>
-            { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+        { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
     | VERB  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
       | VERB  -- AI 层级原文：动词短语｜实行依法治国
         | VERB "实行" =>
@@ -82,7 +80,7 @@ formalized_article article5
     -- AI 层级原文：句子｜国家维护社会主义法制的统一和尊严。
       source 5 "2" retained_from .amended1999
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model root_field state := stateNature.subject =>
           { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     | VERB  -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
       | VERB "维护" =>
@@ -233,7 +231,7 @@ formalized_article article5
               { explanation := "覆盖并列的国家机关和武装力量。" }
         | NOUN export_term stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
           | NOUN "国家" =>
-              model organState := stateNature.subject.id =>
+              model organState := stateNature.subject =>
                 { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。" }
           | NOUN "机关" =>
               model stateOrganHead : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>

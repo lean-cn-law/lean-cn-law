@@ -24,7 +24,7 @@ private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
 private def validGovernance : Bool :=
   let m := governance.expected
-  m.state == stateNature.subject.id && m.socialist == stateNature.ideology &&
+  m.state == stateNature.subject && m.socialist == stateNature.ideology &&
   ruleOfLawState.governanceBasis.subject == key "governUnderLaw" &&
   ruleOfLawState.governanceBasis.property == key "governanceLegalBasis" &&
   ruleOfLawState.governedObject.subject == m.governing &&
@@ -37,7 +37,7 @@ private def validGovernance : Bool :=
 
 private def validUnity : Bool :=
   let m := unity.expected
-  m.state == stateNature.subject.id && m.system == key "socialistLegalSystem" &&
+  m.state == stateNature.subject && m.system == key "socialistLegalSystem" &&
   legalUnity.systemCharacter.subject == m.system && legalUnity.systemCharacter.property == stateNature.ideology &&
   legalUnity.maintenanceTargets.map (fun r => (r.participants true, r.property, r.participants false)) ==
     [(.inl m.state, m.modality, .inr (m.system, key "legalSystemUnity")),
@@ -61,7 +61,7 @@ private def validCompliance : Bool :=
   let kinds := [key "stateOrgans", key "armedForces", key "politicalParties",
     key "socialAssociations", key "enterpriseAndInstitutionOrganizations"]
   m.quantified == .universal && [m.stateOrgans, m.armedForces, m.parties, m.associations, m.units] == kinds &&
-  complianceDuty.stateOrganClassFor stateNature.subject.id == some m.stateOrgans &&
+  complianceDuty.stateOrganClassFor stateNature.subject == some m.stateOrgans &&
   [key "enterpriseOrganization", key "institutionOrganization"].all
     (fun k => complianceDuty.unitConstituent k == some m.units) &&
   kinds.all fun kind =>

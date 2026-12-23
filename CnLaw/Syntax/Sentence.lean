@@ -79,7 +79,7 @@ def BoundSentenceSyntax.coordination {Left Right : Type → Type}
 algorithm for looking up a date or deciding a fact at that date. -/
 def ReviewTypeBinding.organizationCategoryFrom {Sentence : Type → Type}
     (model : (Instant : Type) → LegalModel (Sentence Instant))
-    (subject : ∀ {Instant : Type}, Sentence Instant → CnLaw.Organization.TemporalOrganization)
+    (subject : ∀ {Instant : Type}, Sentence Instant → CnLaw.Objects.ObjectId)
     (field : ∀ {Instant : Type}, ClauseField (Sentence Instant) CnLaw.Organization.OrgType)
     (category : CnLaw.Organization.OrganizationCategory)
     (validity : ∀ {Instant : Type}, Sentence Instant → CnLaw.TemporalValidity.ProvisionWindow)
@@ -88,7 +88,7 @@ def ReviewTypeBinding.organizationCategoryFrom {Sentence : Type → Type}
     ReviewTypeBinding :=
   .termAtType fun Instant =>
     CnLaw.Organization.TemporalOrganization.establishesClauseCategoryAt
-      (Instant := Instant) (model Instant).expected subject field category validity readings sourceWindow
+      (Instant := Instant) (model Instant).expected (fun s => ⟨subject s⟩) field category validity readings sourceWindow
 
 /-- AI: Evidence already bound by the sentence authoring entry, shared by
 review projections. A source span alone does not select a semantic relation. -/
@@ -103,7 +103,7 @@ class SentenceReviewContext where
 The field key only indexes the same temporary single-field query; it does not
 declare another property or legal fact. -/
 def ReviewTypeBinding.classification [ctx : SentenceReviewContext]
-    (subject : ∀ {Instant : Type}, ctx.Shape Instant → CnLaw.Organization.TemporalOrganization)
+    (subject : ∀ {Instant : Type}, ctx.Shape Instant → CnLaw.Objects.ObjectId)
     (category : ∀ {Instant : Type}, ctx.Shape Instant → CnLaw.Organization.OrganizationCategory) :
     ReviewTypeBinding :=
   organizationCategoryFrom ctx.model subject

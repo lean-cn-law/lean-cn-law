@@ -113,7 +113,7 @@ formalized_article article11
   | S permitPrivateEconomy source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家允许私营经济在法律规定的范围内存在和发展。
     | NOUN "国家" =>
-        model permittingState := stateNature.subject.id =>
+        model permittingState := stateNature.subject =>
           { explanation := "国家为许可规范的主体；本句不指定审批人员。" }
     | VERB  -- AI 层级原文：动词短语｜允许私营经济在法律规定的范围内存在和发展
       | VERB "允许" =>
@@ -305,7 +305,7 @@ formalized_article article11
          scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。",
          value := protectedInterests.map (fun evaluate => evaluate state) })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
     | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
         (do
@@ -395,7 +395,7 @@ formalized_article article11
 
   | S administerIndividual source 11 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家通过行政管理，指导、帮助和监督个体经济。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "国家是本句三项行为的主体。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "国家是本句三项行为的主体。" }
     | VERB  -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过行政管理
         | ADP "通过" =>
@@ -503,7 +503,7 @@ formalized_article article11
   | S protectAndAdministerPrivate source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益，对私营经济实行引导、监督和管理
       | VERB  -- AI 层级原文：动词短语｜保护私营经济的合法的权利和利益
@@ -617,7 +617,7 @@ formalized_article article11
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
     -- AI 层级原文：句子｜国家对个体经济、私营经济实行引导、监督和管理。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "这是该版句中的义务主体，并未指出具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜对个体经济、私营经济实行引导、监督和管理
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对个体经济、私营经济
@@ -691,7 +691,7 @@ formalized_article article11
              (if who == state then inScope else .negated)) })
       retained_from .amended2004
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家是两支的主体；本句不指定具体机关。" }
     | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
       | VERB model promotion := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
@@ -1033,13 +1033,13 @@ private def classCount : Edition → Nat
       [(NKind.duty, protectRights.right, a), (.duty, protectRights.interest, b)]
     query .established ⟨"other"⟩ (fun _ => .established) (fun _ _ => .established) ==
       expected .negated .negated &&
-    query .undetermined CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id (fun _ => .established) (fun _ _ => .established) ==
+    query .undetermined CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject (fun _ => .established) (fun _ _ => .established) ==
       expected .undetermined .undetermined &&
     kinds.zipIdx.all fun (kind, i) =>
       allStates11.all fun status =>
         let facts := fun id => if id == kind then status else FactStatus.negated
         let covered := if i < classCount e then status else FactStatus.negated
-        query .established CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id facts (fun key target =>
+        query .established CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject facts (fun key target =>
           if key != protectRights.lawfulness then .negated
           else if target == protectRights.right then .established else .undetermined) ==
             expected covered (covered.and .undetermined)

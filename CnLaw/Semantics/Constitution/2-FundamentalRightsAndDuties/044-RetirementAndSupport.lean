@@ -24,7 +24,7 @@ formalized_article article44
   | S implementRetirement source 44 "1"
     -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
       | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定

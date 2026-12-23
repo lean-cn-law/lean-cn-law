@@ -27,10 +27,8 @@ formalized_article article45
   | S materialAssistance source 45 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "按我国公民身份取证。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "按我国公民身份取证。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
@@ -76,7 +74,7 @@ formalized_article article45
               | ADP "从", { explanation := "引出物质帮助来源。", value := .term materialAssistance.receive }
               | NOUN  -- AI 层级原文：名词短语｜国家和社会
                 | NOUN "国家" =>
-                    model providerState := stateNature.subject.id =>
+                    model providerState := stateNature.subject =>
                       { explanation := "国家作为所列责任或保障来源之一。" }
                 | CCONJ "和", { explanation := "国家和社会都是帮助来源。", value := .term materialAssistance.receive }
                 | NOUN "社会" .conj =>
@@ -122,7 +120,7 @@ formalized_article article45
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
     | NOUN "国家" =>
-        model government := stateNature.subject.id =>
+        model government := stateNature.subject =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
       | VERB "发展" =>
@@ -189,7 +187,7 @@ formalized_article article45
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" =>
-          model supporterState := stateNature.subject.id =>
+          model supporterState := stateNature.subject =>
             { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和",
         { explanation := "两方共同对应三项职责。", value := .term servicesForMilitaryFamilies.serviceProviders }
@@ -251,7 +249,7 @@ formalized_article article45
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" =>
-          model supporterState := stateNature.subject.id =>
+          model supporterState := stateNature.subject =>
             { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和", { explanation := "两方均承担帮助职责。", value := .term disabilitySupport.assistance }
       | NOUN "社会" .conj =>
@@ -431,7 +429,7 @@ private def citizen45 : ObjectId := ⟨"person"⟩
 private def facts45 : List FactStatus := [.established, .negated, .undetermined]
 private def from45 (provider : Sum ObjectId ObjectId) : FactStatus :=
   match provider with
-  | .inl g => if g == GeneralPrinciple.stateNature.subject.id then .established else .undetermined
+  | .inl g => if g == GeneralPrinciple.stateNature.subject then .established else .undetermined
   | .inr s => if s == protectRetiredLife.society then .negated else .undetermined
 
 open materialAssistance (citizen oldAge illness lost)

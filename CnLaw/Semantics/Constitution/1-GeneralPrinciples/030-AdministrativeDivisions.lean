@@ -27,10 +27,8 @@ formalized_article article30
     | S  -- AI 层级原文：从句｜中华人民共和国的行政区域划分如下：
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的行政区域
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model state := stateNature.subject.id =>
-                  { explanation := "复用第一条的国家身份；划分是对该国行政区域的类型关系。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+              { explanation := "复用第一条的国家身份；划分是对该国行政区域的类型关系。" }
           | PART "的", { explanation := "行政区域的所属国家。", value := .term divisionOutline.state }
         | NOUN  -- AI 层级原文：名词短语｜行政区域
           | ADJ "行政" =>
@@ -74,7 +72,7 @@ formalized_article article30
       | NUM "一" => model firstPart : Nat := 1 => { explanation := "印刷的条内序号。" }
       | PUNCT "）"
       | NOUN "全国" =>
-          model wholeCountry := stateNature.subject.id =>
+          model wholeCountry := stateNature.subject =>
             { explanation := "全国在本项承接第一行中华人民共和国。" }
       | VERB  -- AI 层级原文：动词短语｜分为省、自治区、直辖市
         | VERB "分为" =>

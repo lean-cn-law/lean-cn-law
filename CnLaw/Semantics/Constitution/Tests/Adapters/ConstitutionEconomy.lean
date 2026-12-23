@@ -19,7 +19,7 @@ private def project (owner : Lean.Name) (sentence : SentenceProjection) (kind : 
   let [original] := article7.reviewProjection.sentences.filter (·.source == sentence.source) | none
   guard (original.tree.shape == sentence.tree.shape && original.key == sentence.key)
   let (actor, target, aspects, modality) := guarantee.expected
-  guard (actor == stateNature.subject.id && target == economicRole.stateOwned &&
+  guard (actor == stateNature.subject && target == economicRole.stateOwned &&
     target == ⟨"cn.constitution.art7.stateOwnedEconomy"⟩ && kind == modality &&
     aspects == [⟨"cn.constitution.art7.consolidation"⟩, ⟨"cn.constitution.art7.development"⟩])
   let [agent, predicate, _] := sentence.tree.children | none

@@ -1902,9 +1902,9 @@ private def readActions : String → Option (List Function)
   | "根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令" =>
     some [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders]
   | "向全国人民代表大会或者全国人民代表大会常务委员会提出议案" =>
-    some [.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id,.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution.id]
+    some [.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution,.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution]
   | "向全国人民代表大会常务委员会或者全国人民代表大会提出议案" =>
-    some [.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution.id,.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id]
+    some [.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution,.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution]
   | "规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作" =>
     some [.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,.leadNationalAdministrationOutsideDepartments]
   | "统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分" =>
@@ -2001,7 +2001,7 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
    comparison 0 (fun r => {r with cond := ["未经核验的依据"]}) == none,
    comparison 1 (fun r => {r with who := ""}) == none,
    item (CnLaw.Edition.select .amended2004) stateCouncilOrgId .leadAndManageEcologicalCivilization == none,
-   item (CnLaw.Edition.select .amended2018) CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id .makeAdministrativeRegulations == none,
+   item (CnLaw.Edition.select .amended2018) CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution .makeAdministrativeRegulations == none,
    item (CnLaw.Edition.select .amended2018) stateCouncilOrgId (.submitBill stateCouncilOrgId) == none,
    firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
    comparison 7 (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false,
@@ -2068,7 +2068,7 @@ def firstItemBasisBindingReview (model : CnLaw.LegalModel (CnLaw.Objects.ObjectI
    compare {legislation with edition := "wrong-edition"} id == none,
    compare {legislation with items := []} id == none,
    model.expected stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
-   model.expected CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id .makeAdministrativeRegulations .established == .negated]
+   model.expected CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution .makeAdministrativeRegulations .established == .negated]
 
 end CnLaw.Semantics.Constitution.CouncilFunctions
 end

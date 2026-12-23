@@ -24,7 +24,7 @@ formalized_article article28
          scopeNote := "1999 年改变安全活动的分类，本条不能据名称直接确定个案罪责或执法权限。",
          value := orderAssessment state })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     | VERB model orderAssessment := (fun (state : ObjectId) => do
       -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
@@ -114,7 +114,7 @@ formalized_article article28
                         { explanation := "危害国家安全只是现代分类的一部分。" }
                 | NOUN  -- AI 层级原文：名词短语｜国家安全
                   | NOUN "国家" =>
-                      model securityCountry := stateNature.subject.id =>
+                      model securityCountry := stateNature.subject =>
                         { explanation := "国家安全中的归属方，并非个案行为主体。" }
                   | NOUN "安全" =>
                       model nationalSecurity := noCommunicationInterference.nationalSecurity =>

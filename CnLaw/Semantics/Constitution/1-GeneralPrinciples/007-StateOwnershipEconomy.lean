@@ -22,7 +22,7 @@ formalized_article article7
          value := match [stateRunEconomyTerm, stateOwnedEconomyTerm].reduceOption, copula ++ apposition with
            | [(head, subject)], [mode] => do
              guard (head == ownershipEconomyHead && allPeopleHolder == publicOwnershipFoundation.allPeopleOwner &&
-               socialist == stateNature.ideology && nationalScope == stateNature.subject.id)
+               socialist == stateNature.ideology && nationalScope == stateNature.subject)
              guard (scopedForce.property.2 == leadingCharacter)
              return (subject, mode, ownership, (leadership.subject, leadership.property.1, leadership.property.2))
            | _, _ => none })
@@ -80,7 +80,7 @@ formalized_article article7
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜国民经济中的
           | NOUN export_term nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
             | NOUN "国民" =>
-                model nationalScope := stateNature.subject.id =>
+                model nationalScope := stateNature.subject =>
                     { explanation := "限定为全国层面的经济范围，不取作一个行业或具名经济组织。" }
             | NOUN "经济" =>
                 model context : ObjectId := ⟨"cn.constitution.art7.nationalEconomy"⟩ =>
@@ -109,7 +109,7 @@ formalized_article article7
          scopeNote := "保障义务不指派具体机关或措施。",
          value := aspects.map (fun scope => (state, scope.subject, (scope.property, guarantee))) })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "国家承担保障义务，不指定个案承担机构。" }
     | VERB  -- AI 层级原文：动词短语｜保障国营经济的巩固和发展
       | VERB "保障" =>
@@ -293,7 +293,7 @@ private def beforeChange (e : Edition) := e == .enacted1982 || e == .amended1988
     x.term == economicRole.stateRunEconomyTerm || x.term == economicRole.stateOwnedEconomyTerm)
   refs.map (·.term) == [term] && refs.all (!·.declaresTerm) &&
     (protectEconomy.modelAt e).any fun m =>
-      m.expected.1 == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id &&
+      m.expected.1 == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject &&
       m.expected.2.2.1 != [protectEconomy.develop, protectEconomy.secure]
 
 #guard editions.all fun requested => editions.all fun supplied =>

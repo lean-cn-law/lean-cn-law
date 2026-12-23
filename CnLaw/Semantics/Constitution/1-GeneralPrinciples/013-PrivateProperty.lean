@@ -20,7 +20,7 @@ formalized_article article13
   where
   | S protectListedOwnership source 13 "1" retained_from .enacted1982 through .amended1999
     -- AI 层级原文：句子｜国家保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "此句只规定国家保护职责。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "此句只规定国家保护职责。" }
     | VERB  -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
@@ -182,7 +182,7 @@ formalized_article article13
          scopeNote := "旧版私有财产限定继承权，新版它只在财产权一支内。不据本款决定具体继承人或份额。",
          value := protectedRights.map (fun evaluate => evaluate state) })
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "保护义务的主体，不指定受理个案的机关。" }
     | VERB model protectedRights :=  -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
         (match earlier, later with
@@ -290,7 +290,7 @@ formalized_article article13
   | S acquirePrivateProperty source 13 "3" retained_from .amended2004
     -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
@@ -670,7 +670,7 @@ private def states13 := [FactStatus.established, .negated, .undetermined]
     states13.all fun citizen => states13.all fun asset => states13.all fun basis =>
       states13.all fun property => states13.all fun inherited =>
         let common := citizen.and basis
-        assess CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id citizen asset basis property inherited ==
+        assess CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject citizen asset basis property inherited ==
           (if revised13 e then common.and (asset.and property) else .negated,
            if revised13 e then common.and inherited else common.and (asset.and inherited))
 
@@ -678,7 +678,7 @@ private def states13 := [FactStatus.established, .negated, .undetermined]
 #guard [Edition.amended1999, .amended2004].all fun edition =>
   (protectInheritance.modelAt edition).any fun model =>
     model.expected.2 .established
-      CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject.id
+      CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
       (fun category => if category == protectListedOwnership.citizen then .established else .negated)
       (fun provision => if provision == protectInheritance.law then .established else .negated)
       (fun right => if right.key == "cn.constitution.art13.inheritanceRight" then .established else .negated) ==

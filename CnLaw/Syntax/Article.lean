@@ -790,12 +790,12 @@ def inheritInterpretations (node : ClauseTree Component)
 /-- AI: Index only an exact registered spelling of the bound shared identity.
 A typed reference such as "该机关" is not itself the organization's name. -/
 def indexOrganization (node : ClauseTree Component)
-    (identity : CnLaw.Organization.TemporalOrganization) (definition : Lean.Name) (registeredName : String) :
+    (identity : CnLaw.Objects.ObjectId) (definition : Lean.Name) (registeredName : String) :
     ClauseTree Component :=
   match node with
   | RoseTree.node (.terminal category token) children =>
     if token.text == registeredName then
-      let term : Terminology.TermId := ⟨Lean.Name.str `organization identity.id.key⟩
+      let term : Terminology.TermId := ⟨Lean.Name.str `organization identity.key⟩
       RoseTree.node (.terminal { category with organizationTerm := some (term, definition) } token) children
     else node
   | _ => node
@@ -2777,24 +2777,20 @@ Do not infer names from a type, a free-text category or a computed expression. -
 private partial def mentionsBinding (name : Name) (stx : Syntax) : Bool :=
   stx.getId == name || stx.getArgs.any (mentionsBinding name)
 
-private def organizationNameOf (env : Environment) : Nat → Name → Option (Name × String)
-  | 0, _ => none
-  | fuel + 1, name =>
-    ((CnLaw.Organization.indexedOrganizationName.getParam? env name).map (name, ·)).orElse fun _ => do
-      let info ← env.find? name
-      let .defnInfo definition := info | none
-      let .const target _ := definition.value.consumeMData | none
-      organizationNameOf env fuel target
-
 syntax (name := indexedOrganizationWord) "index_shared_organization% " ident " in " term : term
 
 open Elab Term in
 @[term_elab indexedOrganizationWord] private def elaborateIndexedOrganizationWord : TermElab
     | `(index_shared_organization% $binding:ident in $node:term), expectedType => do
       let identifier ← realizeGlobalConstNoOverloadWithInfo binding
-      let env ← getEnv
-      let some (definition, spelling) := organizationNameOf env 16 identifier | elabTerm node expectedType
-      elabTerm (← `(ClauseTree.indexOrganization $node $binding $(quote definition) $(quote spelling))) expectedType
+      -- Native identities have an explicit export and references to it. Only
+      -- legacy shared views lack that export and require a synthesized term.
+      unless (← getConstInfo identifier).type.isConstOf ``CnLaw.Organization.TemporalOrganization do
+        return ← elabTerm node expectedType
+      let some (definition, spelling) := CnLaw.Organization.registeredName? (← getEnv) identifier
+        | elabTerm node expectedType
+      elabTerm (← `(ClauseTree.indexOrganization $node (CnLaw.Organization.TemporalOrganization.id $binding)
+        $(quote definition) $(quote spelling))) expectedType
     | _, _ => throwUnsupportedSyntax
 
 private partial def isExportedModelWord (s : Syntax) : Bool :=
@@ -2932,8 +2928,8 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
       let spelling ← ownedSpelling
       guard ty.raw.isIdent
       match ty.raw.getId.getString! with
-      | "TemporalOrganization" =>
-        let `(⟨⟨$key:str⟩⟩) := value | none
+      | "ObjectId" =>
+        let `((CnLaw.Organization.named ⟨$key:str⟩)) := value | none
         pure { id := mkIdentFrom name (bound.getId.str "organizationId"), key, spelling }
       | "OrganizationCategory" =>
         let `(⟨⟨$key:str⟩, $readings:term⟩) := value | none
@@ -2944,7 +2940,7 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
         if let some readings := org.categoryReadings then
           pure (lowered, ← `(CnLaw.LegalModel.TemporalConcept.mk $(org.id) $readings))
         else pure (← `(ClauseTree.indexOwnedOrganization $lowered $(org.id) ``$bound),
-          ← `(CnLaw.Organization.TemporalOrganization.mk $(org.id)))
+          ← `($(org.id)))
       | none => pure (← `(index_shared_organization% $bound in (ClauseTree.indexLexical $lowered $bound)),
           value)
     return (lowered.raw, words.push ⟨name, bound, ty, value, role, anchor, field, organization, none⟩)
@@ -3466,7 +3462,7 @@ cannot supply it. No lookup by spelling, article or declaration order. -/
 private partial def directReference (source : Name) (v : TSyntax `term) : Bool :=
   match v with
   | `(($inner:term)) => directReference source inner
-  | `(.organization $arg:ident) | `(.object $arg:ident) => arg.getId == source.str "id"
+  | `(.organization $arg:ident) | `(.object $arg:ident) => arg.getId == source
   | _ => false
 
 private def exportedWordDeclaration (words : Array NamedModelWord) (mapping : Name) (word : NamedModelWord)
@@ -5551,8 +5547,13 @@ macro_rules
         let names := mkIdentFrom word.name (word.bound.getId.str "organizationNames")
         let type ← if org.categoryReadings.isSome then `(CnLaw.Organization.OrgType)
           else `(CnLaw.Objects.ObjectId)
-        commands := commands.push (← `(@[legal_auxiliary "AI: organization key from the exported word"]
-          def $(org.id) : $type := ⟨$(org.key)⟩))
+        let keyDecl ← if org.categoryReadings.isSome then
+          `(@[legal_auxiliary "AI: category key from the exported word"]
+            def $(org.id) : $type := ⟨$(org.key)⟩)
+        else
+          `(@[legal_auxiliary "AI: organization key from the exported word", indexed_organization_name $(org.spelling)]
+            def $(org.id) : $type := ⟨$(org.key)⟩)
+        commands := commands.push keyDecl
         clauseCommands := clauseCommands.push (← `(@[legal_model]
           def $model : CnLaw.LegalModel $type := ⟨$reading, $(org.id)⟩))
         clauseCommands := clauseCommands.push (← `(@[legal_model, legal_organization]
@@ -5581,7 +5582,7 @@ macro_rules
       if mentionsBinding binding.getId authoredTreeWithProofs then
         clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: sentence-to-subject projection"]
           private def $binding :=
-            CnLaw.LegalModel.BoundSentenceSyntax.mk (Sentence := $shape) $model (·.subject.id)))
+            CnLaw.LegalModel.BoundSentenceSyntax.mk (Sentence := $shape) $model (·.subject)))
       if articleWindows.isSome && words.any temporalRoot then
         let retained := mkIdentFrom mapping ((mapping.getId.str "reading").str "retained")
         let validity := mkIdentFrom mapping ((mapping.getId.str "reading").str "retainedWindow")

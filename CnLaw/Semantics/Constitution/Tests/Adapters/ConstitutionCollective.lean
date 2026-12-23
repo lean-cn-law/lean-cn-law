@@ -90,7 +90,7 @@ private def rightsValid : Bool :=
 private def protectionValid : Bool :=
   let m := protection.expected
   let outputs := protectAndSupport.protectionFor .established
-  m.state == stateNature.subject.id && m.protect == key "protectCollectiveOrganizations" &&
+  m.state == stateNature.subject && m.protect == key "protectCollectiveOrganizations" &&
     m.organizations == key "urbanAndRuralCollectiveOrganizations" &&
     protectAndSupport.protectedOrganizationCharacter.property ==
       (key "urbanAndRuralScope", publicOwnershipFoundation.collectiveOwnership,

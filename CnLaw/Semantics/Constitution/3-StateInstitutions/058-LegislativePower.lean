@@ -29,7 +29,7 @@ formalized_article article58
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
             { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。" }
       | NOUN export_term stateLegislationTerm  -- AI 层级原文：名词短语｜国家立法权
-        | NOUN "国家" => model country := stateNature.subject.id => { explanation := "限定立法权的层级。" }
+        | NOUN "国家" => model country := stateNature.subject => { explanation := "限定立法权的层级。" }
         | NOUN "立法权" =>
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
               { explanation := "本句限定的权力，不泛指全部国家权力。" }
@@ -80,7 +80,7 @@ private def norms58 := CnLawNational.N.Constitution.S001.i_126.rules
 private def offices58 : List CnLaw.Objects.ObjectRef := [.object npcOrgId,.object npcscOrgId]
 private def action58 : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩
 private def target58 : PropertyAttribution ObjectId ObjectId :=
-  ⟨GeneralPrinciple.stateNature.subject.id, ⟨"cn.constitution.art58.legislativePower"⟩⟩
+  ⟨GeneralPrinciple.stateNature.subject, ⟨"cn.constitution.art58.legislativePower"⟩⟩
 #guard legislation.actors == offices58
 #guard (rows58.map (·.source.quotation)).eraseDups == norms58.map (·.quote)
 #guard norms58.length == 1 && norms58.all fun r =>

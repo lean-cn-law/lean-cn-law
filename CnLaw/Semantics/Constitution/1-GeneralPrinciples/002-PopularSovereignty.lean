@@ -80,7 +80,7 @@ formalized_article article2
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
         | NOUN export_term statePowerTerm  -- AI 层级原文：名词短语｜国家权力
           | NOUN "国家" =>
-              model powerState : TemporalOrganization := stateNature.subject =>
+              model powerState := stateNature.subject =>
                 { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
           | NOUN "权力" =>
               model statePower : CnLaw.Objects.ObjectId :=
@@ -99,7 +99,7 @@ formalized_article article2
           { explanation := "列明两类行使机关，不授予个案权限。" }
     | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       | PROPN "全国人民代表大会" export_term npcTerm =>
-          model npcInstitution : TemporalOrganization := ⟨⟨"cn-npc"⟩⟩ =>
+          model npcInstitution : ObjectId := (CnLaw.Organization.named ⟨"cn-npc"⟩) =>
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
@@ -129,13 +129,13 @@ formalized_article article2
                 (.category ⟨"cn.classification.state-organ"⟩ powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
-            model npc : CnLaw.Objects.ObjectRef := (.object powerOrgans.npcInstitution.id) =>
+            model npc : CnLaw.Objects.ObjectRef := (.object powerOrgans.npcInstitution) =>
             model root_field exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
               ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
                 [powerOrgans.npc, powerOrgans.localCongress]⟩ =>
             model organs := exercise.channels =>
             model identificationOf :=
-              (powerOrgans.identification, powerOrgans.powerState.id, exercise.target, organs) =>
+              (powerOrgans.identification, powerOrgans.powerState, exercise.target, organs) =>
             model exerciseThrough :=
               exercise.matchesRoles => node }
     | PUNCT "。"
@@ -194,7 +194,7 @@ formalized_article article2
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
           | NOUN  -- AI 层级原文：名词短语｜国家事务
             | NOUN "国家" =>
-                model stateDomain := stateNature.subject.id =>
+                model stateDomain := stateNature.subject =>
                   { explanation := "限定国家事务是国家层面的管理对象，不指行使者。" }
             | NOUN "事务" =>
                 model root_field stateAffairs : CnLaw.Objects.ObjectId :=
@@ -528,7 +528,7 @@ private def declaredTerms := publicManagement.termEntries.filter (·.declaresTer
   (powerOrgans.localLevel, powerOrgans.level, .universal)
 open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in
 #guard powerOrgans.identificationOf ==
-  (.definition, stateNature.subject.id, powerOrgans.statePower,
+  (.definition, stateNature.subject, powerOrgans.statePower,
     [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])
 #guard publicManagement.manageEconomy == publicManagement.model.expected.action
 #guard publicManagement.manageSociety == publicManagement.model.expected.action
@@ -625,7 +625,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple in
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !(prohibitUndermine.applicableSystemReading ⟨"unrelated-object-kind"⟩ none).isSome
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard powerOrgans.npcInstitution.id.key == "cn-npc" &&
+#guard powerOrgans.npcInstitution.key == "cn-npc" &&
   powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 #guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
@@ -699,7 +699,7 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   guard (m.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
     powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .object npcOrgId &&
     powerOrgans.localCongress == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && powerOrgans.levelQuantifier == .universal &&
-    powerOrgans.identificationOf == (kind, stateNature.subject.id, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
+    powerOrgans.identificationOf == (kind, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
   let [_, link, _] := object.children | none
   guard (Tree.tokens link == ["和"])
   return { kind, who := String.join (Tree.tokens subject), quote := s.source.quotation

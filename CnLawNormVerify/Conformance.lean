@@ -645,7 +645,13 @@ private unsafe def syntaxOrganizationWord? (component : Expr) :
   let some value := binding.getAppArgs.back? | return none
   let term ← Meta.whnf value
   let (kind, id) ←
-    if term.isAppOf ``CnLaw.Organization.TemporalOrganization.mk then
+    if value.isConst && organizationIdentityType (← Meta.inferType value) then
+      -- Only a direct reference chain ending at a registered lexical owner
+      -- supplies an organization role. Equal raw object keys are insufficient.
+      let some (name, _) := CnLaw.Organization.registeredName? (← getEnv) value.constName?.get!
+        | return none
+      pure (``CnLaw.Organization.OrgId, mkConst name)
+    else if term.isAppOf ``CnLaw.Organization.TemporalOrganization.mk then
       let some id := term.getAppArgs.back? | return none
       pure (``CnLaw.Organization.OrgId, id)
     else if term.isAppOf ``TemporalConcept.mk && (term.getAppArgs[0]?.any (·.isConstOf ``CnLaw.Organization.OrgType)) then

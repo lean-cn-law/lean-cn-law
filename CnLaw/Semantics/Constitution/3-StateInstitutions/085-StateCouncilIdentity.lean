@@ -23,10 +23,8 @@ formalized_article article85
   | S identity source 85 "1"
     -- AI 层级原文：句子｜中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国国务院
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "限定中华人民共和国。" }
       | PROPN "国务院" export_term cabinetTerm =>
           model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。" }

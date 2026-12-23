@@ -31,7 +31,7 @@ formalized_article article15
                implement == establishSystem.implement)
              return (state, system, none)
            | _, _, _ => none })
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "历版共用的规范主体。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "历版共用的规范主体。" }
     | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
       -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
       | ADP "在", { explanation := "与「上」共同引出下述制度基础。", value := .term establishSystem.onFoundation }
@@ -77,7 +77,7 @@ formalized_article article15
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
     -- AI 层级原文：句子｜国家通过经济计划的综合平衡和市场调节的辅助作用，保证国民经济按比例地协调发展。
-    | NOUN "国家" => model state := stateNature.subject.id => { explanation := "国家为两项途径与保证目的的共同主体。" }
+    | NOUN "国家" => model state := stateNature.subject => { explanation := "国家为两项途径与保证目的的共同主体。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
       | ADP "通过" =>
           model through : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
@@ -186,7 +186,7 @@ formalized_article article15
 
   | S regulateEconomy source 15 "2" retained_from .amended1993  -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
     | NOUN "国家" =>
-        model state := stateNature.subject.id =>
+        model state := stateNature.subject =>
           { explanation := "两项职责的国家主体，不是个案授权机关。" }
     | VERB  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
       | VERB  -- AI 层级原文：动词短语｜加强经济立法
@@ -243,7 +243,7 @@ formalized_article article15
          value := assessedProhibition issuer })
     | NOUN retained_from .amended1993 model issuer := prohibitingState  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" =>
-          model prohibitingState := stateNature.subject.id =>
+          model prohibitingState := stateNature.subject =>
             { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
     | VERB model assessedProhibition := (fun (issuer : Option ObjectId) => do
       -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
@@ -252,7 +252,7 @@ formalized_article article15
              orderSocialScope == prohibitDisorder.orderSocialScope)
            let oldPlan : Option (ObjectId × ObjectId × ObjectId × ObjectId) := plan
            let validOldplan : Bool := match oldPlan with
-             | some (_, _, owner, domain) => owner == stateNature.subject.id && domain == orderEconomicDomain
+             | some (_, _, owner, domain) => owner == stateNature.subject && domain == orderEconomicDomain
              | none => true
            guard validOldplan
            guard (quantifier == CnLaw.LegalModel.ScopeQuantifier.universal)
@@ -327,7 +327,7 @@ formalized_article article15
                 { explanation := "旧版另一项受禁止行为；逗号不把两项写成缺一不可。" }
           | NOUN  -- AI 层级原文：名词短语｜国家经济计划
             | NOUN "国家" =>
-                model planningState := stateNature.subject.id =>
+                model planningState := stateNature.subject =>
                   { explanation := "此处修饰计划，是计划所属主体，不是破坏行为的行为人。" }
             | NOUN "经济" =>
                 model planEconomicDomain := publicOwnershipFoundation.economicDomain =>

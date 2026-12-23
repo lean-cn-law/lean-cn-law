@@ -19,10 +19,8 @@ formalized_article article32
   | S protectAndComply source 32 "1"
     -- AI 层级原文：句子｜中华人民共和国保护在中国境内的外国人的合法权利和利益，在中国境内的外国人必须遵守中华人民共和国的法律。
     | S  -- AI 层级原文：从句｜中华人民共和国保护在中国境内的外国人的合法权利和利益
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model state := stateNature.subject.id =>
-              { explanation := "第一分句的保护主体；不是确定的案件办理机构。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+          { explanation := "第一分句的保护主体；不是确定的案件办理机构。" }
       | VERB  -- AI 层级原文：动词短语｜保护在中国境内的外国人的合法权利和利益
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art32.protect"⟩ =>
@@ -33,7 +31,7 @@ formalized_article article32
               | ADP "在", { explanation := "引入属地限定。", value := .term protectAndComply.territory }
               | NOUN  -- AI 层级原文：名词短语｜中国境内
                 | PROPN "中国" =>
-                    model territoryCountry := stateNature.subject.id =>
+                    model territoryCountry := stateNature.subject =>
                       { explanation := "属地证据要对应中华人民共和国。" }
                 | NOUN "境内" =>
                     model territory : ObjectId := ⟨"cn.constitution.art32.withinChina"⟩ =>
@@ -103,7 +101,7 @@ formalized_article article32
           | ADP "在", { explanation := "引入守法主体的属地。", value := .term protectAndComply.complianceTerritory }
           | NOUN  -- AI 层级原文：名词短语｜中国境内
             | PROPN "中国" =>
-                model complianceCountry := stateNature.subject.id =>
+                model complianceCountry := stateNature.subject =>
                   { explanation := "守法条款核对同一国家的境内事实。" }
             | NOUN "境内" =>
                 model complianceTerritory := protectAndComply.territory =>
@@ -124,10 +122,8 @@ formalized_article article32
               { explanation := "核对遵守中国法律的义务，不从权利主张推出。" }
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的法律
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-            | PROPN "中华人民共和国" =>
-                use_term stateNature.prcTerm =>
-                  model jurisdiction := stateNature.subject.id =>
-                    { explanation := "法律所属国家，区别于守法主体。" }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as jurisdiction =>
+                { explanation := "法律所属国家，区别于守法主体。" }
             | PART "的", { explanation := "限定法律归属。", value := .term protectAndComply.jurisdiction }
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as complianceLaw =>
@@ -164,10 +160,8 @@ formalized_article article32
     | PUNCT "。"
 
   | S asylum source 32 "2"  -- AI 层级原文：句子｜中华人民共和国对于因为政治原因要求避难的外国人，可以给予受庇护的权利。
-    | PROPN "中华人民共和国" =>
-        use_term stateNature.prcTerm =>
-          model state := stateNature.subject.id =>
-            { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。" }
+    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+        { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。" }
     | VERB  -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人
         | ADP "对于", { explanation := "指明可以给予权利的对象。", value := .term asylum.applicant }
@@ -352,7 +346,7 @@ private def identityFor (holder category aspect : ObjectId) : FactStatus :=
 
 private def presenceEvidence (status : FactStatus) (holder : ObjectId) (country : ObjectId)
     (location : ObjectId) : FactStatus :=
-  if holder == claimant && country == GeneralPrinciple.stateNature.subject.id &&
+  if holder == claimant && country == GeneralPrinciple.stateNature.subject &&
     location == protectAndComply.territory then status else .undetermined
 
 private def covered (who : ObjectId) (holder key : ObjectId) (inside : FactStatus) :=
@@ -365,7 +359,7 @@ private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
   protectAndComply.legalDutyForHolder .established holder law identityFor (presenceEvidence inside)
 
 #guard [.established, .negated, .undetermined].all fun status =>
-  covered GeneralPrinciple.stateNature.subject.id claimant protectAndComply.protectedInterest status == status &&
+  covered GeneralPrinciple.stateNature.subject claimant protectAndComply.protectedInterest status == status &&
   dutyOf claimant RuleOfLaw.constitutionalSupremacy.nationalLaw status == status
 #guard covered protectAndComply.state claimant protectAndComply.protectedRight .established == .undetermined
 #guard covered ⟨"other"⟩ claimant protectAndComply.protectedInterest .established == .negated
@@ -375,7 +369,7 @@ private def dutyOf (holder law : ObjectId) (inside : FactStatus) :=
 -- 规范适用与实际保护、实际守法分开取证。
 private def observedProtection (key : ObjectId) :=
   protectAndComply.protectedInFact claimant key fun who act person item =>
-    if who == GeneralPrinciple.stateNature.subject.id && act == protectAndComply.protect &&
+    if who == GeneralPrinciple.stateNature.subject && act == protectAndComply.protect &&
        person == claimant && item == protectAndComply.protectedRight then .established else .undetermined
 #guard observedProtection protectAndComply.protectedRight == .established
 #guard observedProtection protectAndComply.protectedInterest == .undetermined
@@ -383,6 +377,6 @@ private def observedProtection (key : ObjectId) :=
 #guard [.established, .negated, .undetermined].all fun status =>
   protectAndComply.complianceInFact claimant (fun person act country law =>
     if person == claimant && act == protectAndComply.obey &&
-       country == GeneralPrinciple.stateNature.subject.id &&
+       country == GeneralPrinciple.stateNature.subject &&
        law == RuleOfLaw.constitutionalSupremacy.nationalLaw then status else .undetermined) == status
 CNLAW-END-TESTS -/

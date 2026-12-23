@@ -562,7 +562,7 @@ formalized_article article8
   | S protectAndSupport source 8 "3"
     -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model root_field state := stateNature.subject =>
           { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
       | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益

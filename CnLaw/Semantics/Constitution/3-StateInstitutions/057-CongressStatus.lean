@@ -16,10 +16,8 @@ formalized_article article57
   where
   | S highest source 57 "1"  -- AI 层级原文：句子｜中华人民共和国全国人民代表大会是最高国家权力机关。
     | PROPN  -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
-      | PROPN "中华人民共和国" =>
-          use_term stateNature.prcTerm =>
-            model country := stateNature.subject.id =>
-              { explanation := "全国人大法定全称中的国名。" }
+      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          { explanation := "全国人大法定全称中的国名。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "第二条列明的全国人民代表大会。" }
     | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关
@@ -57,10 +55,10 @@ formalized_article article57
     | VERB  -- AI 层级原文：动词短语｜是全国人民代表大会常务委员会
       | VERB "是" => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
       | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
-          model committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
+          model committeeInstitution : ObjectId := (CnLaw.Organization.named ⟨"cn-npcsc"⟩) =>
             { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
-          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution.id) =>
+          model committee : CnLaw.Objects.ObjectRef := (.object standing.committeeInstitution) =>
           model root_field relation :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
             ⟨standing.committee, standing.identification, standing.permanent, standing.organ,
@@ -76,8 +74,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CongressStatus
-#guard standing.committeeInstitution.id.key == "cn-npcsc"
-#guard standing.committee == .object standing.committeeInstitution.id
+#guard standing.committeeInstitution.key == "cn-npcsc"
+#guard standing.committee == .object standing.committeeInstitution
 
 private def rows57 := article57.reviewProjection.sentences
 #guard rows57.length == 12
@@ -111,7 +109,7 @@ private def rows57 := article57.reviewProjection.sentences
 #guard standing.model.expected.relation.property ==
   (.definition, ⟨"cn.constitution.art57.standing"⟩, ⟨"cn.constitution.art57.organ"⟩,
     GeneralPrinciple.powerOrgans.npc)
-#guard highest.country == GeneralPrinciple.stateNature.subject.id
+#guard highest.country == GeneralPrinciple.stateNature.subject
 #guard !highest.holds .unidentified && !standing.standingOf .unidentified GeneralPrinciple.powerOrgans.npc
 #guard statePowerRelations.expected == [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
 #guard statePowerRelationProjection.decode "是最高国家权力机关；它的常设机关是全国人民代表大会" == none

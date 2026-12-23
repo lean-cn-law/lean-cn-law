@@ -243,7 +243,7 @@ private abbrev PowerModel :=
 def derive (scope : NumberedAuthority NKind PowerAction PowerDetail (ClauseKey `delegation)) :
     Option PowerModel := do
   let ⟨identity, exercise, mode, items⟩ := scope
-  guard (identity == powerOrgans.npcInstitution.id && mode == .power)
+  guard (identity == powerOrgans.npcInstitution && mode == .power)
   let effects ← items.mapM (itemEffect identity exercise ∘ Prod.snd)
   let constitutional : List LegislativePowers.Function := effects.filterMap fun effect => match effect with
     | .constitutional action => some action

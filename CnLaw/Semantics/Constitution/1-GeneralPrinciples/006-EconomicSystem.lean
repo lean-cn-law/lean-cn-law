@@ -21,10 +21,8 @@ formalized_article article6
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的社会主义经济制度的
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-          | PROPN "中华人民共和国" =>
-              use_term stateNature.prcTerm =>
-                model root_field state := stateNature.subject.id =>
-                  { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
+          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+              { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
           | PART "的" =>
               model nationalSystem : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                 { explanation := "国家限定整个经济制度。" }
@@ -230,7 +228,7 @@ formalized_article article6
   | S primaryStageSystems source 6 "2" retained_from .amended1999
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" =>
-        model root_field state := stateNature.subject.id =>
+        model root_field state := stateNature.subject =>
           { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     | VERB
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
@@ -507,7 +505,7 @@ private def stageRows := rows.filter (fun row =>
 
 #guard publicOwnershipFoundation.modality == .definition
 #guard publicOwnershipFoundation.nationalBasis ==
-  ((GeneralPrinciple.stateNature.subject.id, publicOwnershipFoundation.economicSystem),
+  ((GeneralPrinciple.stateNature.subject, publicOwnershipFoundation.economicSystem),
    (publicOwnershipFoundation.economicSystem, publicOwnershipFoundation.basisRelation),
    (publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.productionMeans))
 #guard primaryStageSystems.together == .collective

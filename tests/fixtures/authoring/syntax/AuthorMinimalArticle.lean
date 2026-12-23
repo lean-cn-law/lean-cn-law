@@ -63,8 +63,8 @@ ancestor. Intervening nodes need not themselves declare a model. -/
 formalized_article ancestorExample retained_from .enacted2020 where
   | S nesting source 2 "1"
     | NOUN "甲" =>
-        model root_field subject : (Type → CnLaw.Organization.TemporalOrganization) :=
-          fun _ => ⟨⟨"example.outer"⟩⟩ =>
+        model root_field subject : (Type → ObjectId) :=
+          fun _ => ⟨"example.outer"⟩ =>
           { explanation := "外层模型。", value := .termAtType subject }
     | NOUN "乙" =>
         model root_field innerValue : ObjectId := ⟨"example.inner"⟩ =>
@@ -493,5 +493,34 @@ formalized_article cyclicSentence retained_from .enacted2020 where
     | VERB "uses"
     | NOUN "Widget" =>
         use_term cyclicReuse.sourceTerm as root_field copyOfA => { explanation := "Reused." }
+
+-- Equal object identifiers and identical source words do not establish a shared
+-- registration. Only direct aliases of the source-bound owner inherit it.
+formalized_article registeredObjects retained_from .enacted2020 where
+  | S namedObjects source 131 "1"
+    | PROPN "Alpha" export_term organTerm =>
+        model root_field authority : ObjectId := (CnLaw.Organization.named ⟨"fixture.alpha"⟩) =>
+          { explanation := "Named organization." }
+    | PROPN "Alpha" export_term placeTerm =>
+        model place : ObjectId := ⟨"fixture.alpha"⟩ =>
+          { explanation := "Plain reference." }
+    | PUNCT "."
+
+#guard namedObjects.authority == namedObjects.place
+#guard namedObjects.authority.organizationNames.sourceTermsPresent
+#guard namedObjects.termEntries.any (fun row =>
+  row.term == namedObjects.organTerm && row.organizationKey == some "fixture.alpha")
+#guard namedObjects.termEntries.any (fun row =>
+  row.term == namedObjects.placeTerm && row.organizationKey.isNone)
+
+private def directOwner := namedObjects.authority
+private def computedOwner (b : Bool) := if b then namedObjects.authority else namedObjects.place
+private def computedIdentity := computedOwner true
+run_cmd do
+  let env ← Lean.getEnv
+  let lookup := CnLaw.Organization.registeredName? env
+  unless lookup ``directOwner == some (``namedObjects.authority.organizationId, "Alpha") &&
+      (lookup ``namedObjects.place).isNone && (lookup ``computedIdentity).isNone do
+    throwError "organization provenance did not follow exactly the named definition"
 
 end CnLaw.AuthorMinimalArticle

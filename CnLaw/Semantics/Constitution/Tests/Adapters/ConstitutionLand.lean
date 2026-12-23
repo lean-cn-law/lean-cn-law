@@ -25,7 +25,7 @@ private def validOwnership (query : OwnershipQuery) : Bool :=
   let holding := urbanLand.urbanHoldingCharacter
   let statuses : List FactStatus := [.established, .negated, .undetermined]
   m.city.key == "cn.constitution.art10.urbanArea" && m.land.key == "cn.constitution.art10.land" &&
-  m.state == stateNature.subject.id && holding.subject == m.state &&
+  m.state == stateNature.subject && holding.subject == m.state &&
   holding.property == (m.holdingRelation, m.holdingMode) &&
   m.holdingRelation.key == "cn.constitution.art10.urbanLandHolding" &&
   m.holdingMode.key == "cn.constitution.art10.stateLandOwnership" &&
@@ -33,7 +33,7 @@ private def validOwnership (query : OwnershipQuery) : Bool :=
     let facts := fun key => if key == m.land then land else if key == m.city then city else .undetermined
     let status := FactStatus.all [force, land, city]
     m.applies force (land.and city) == status &&
-    query force facts == (status, if status == .established then some stateNature.subject.id else none)
+    query force facts == (status, if status == .established then some stateNature.subject else none)
 
 -- Select by the model's versioned source and discovered declaration. The
 -- snapshot supplies no input to the model or the subject/predicate split.
