@@ -1,19 +1,27 @@
 name: RSI Self-Diagnosis & Draft Hygiene
 
-# Executable Agent self-evolution queue & safe hygiene loop (every 6 hours):
+# Lightweight Agent self-evolution queue & safe hygiene loop:
 # - Checks out trusted `main` only (never PR head/merge refs).
-# - Collects workflow health, local transition/subtraction debt, mission pulse,
-#   PR/Issue/Discussion signals, and harvested evolution suggestions into the single
-#   rolling `[Agent Queue]` Issue while preserving its editable strategic agenda block.
-# - Automatically resolves strictly outdated `@copilot-pull-request-reviewer`
-#   threads on HEAD-approved, double-green, zero-blocking-label Ready PRs.
-# - Enforces the 12-hour warning / 24-hour closure lifecycle (with 12h grace
-#   after warning, preserving branches) on unreserved Drafts.
+# - Publishes the executable `[Agent Queue]` (`queue.json` + `queue.md`) to the
+#   orphan data branch `agent-queue` (zero human `/issues` clutter, zero `main`
+#   commit noise, zero `ci.yml` trigger) every 30 minutes and on infra-only merges
+#   to `main` (pure Python ~15s, no Lean build).
+# - Every 6 hours, resolves strictly outdated `@copilot-pull-request-reviewer`
+#   threads on HEAD-approved double-green Ready PRs and enforces the 12h/24h
+#   stale-draft lifecycle (preserving branches).
+# - Every 30 minutes, reconciles native GitHub Auto-Merge fail-closed.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/**'
+      - '.agents/skills/**'
+      - 'AGENTS.md'
   schedule:
-    - cron: '15 */6 * * *'
     - cron: '10,40 * * * *'
+    - cron: '15 */6 * * *'
   workflow_dispatch:
     inputs:
       apply:
@@ -23,7 +31,7 @@ on:
 
 permissions:
   contents: read
-  issues: write
+  issues: read
   pull-requests: write
 
 concurrency:
@@ -32,11 +40,13 @@ concurrency:
 
 jobs:
   self-diagnosis:
-    if: >-
-      github.repository == 'lean-cn-law/lean-cn-law' &&
-      (github.event_name != 'schedule' || github.event.schedule == '15 */6 * * *')
+    if: github.repository == 'lean-cn-law/lean-cn-law'
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: write
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout trusted main
         uses: actions/checkout@v4
@@ -50,27 +60,52 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Run self-contained RSI radar and safe deadlock hygiene
+      - name: Refresh Agent Queue snapshot and run scheduled hygiene
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
           INPUT_APPLY: ${{ github.event.inputs.apply }}
         run: |
           set -euo pipefail
+          out_dir="/tmp/agent-queue-out"
+          rm -rf "$out_dir"
+          mkdir -p "$out_dir"
           args=(
             --repo "$GITHUB_REPOSITORY"
             --summary-md "$GITHUB_STEP_SUMMARY"
-            --update-radar-issue
-            --resolve-outdated-bot-threads
-            --enforce-stale-drafts
+            --publish-queue-dir "$out_dir"
           )
-          if [[ "$EVENT_NAME" == "schedule" || "$INPUT_APPLY" == "true" ]]; then
+          if [[ "$EVENT_NAME" == "schedule" && "$EVENT_SCHEDULE" == "15 */6 * * *" ]] || [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            args+=(--resolve-outdated-bot-threads --enforce-stale-drafts)
+          fi
+          should_apply="false"
+          if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "push" || "$INPUT_APPLY" == "true" ]]; then
+            should_apply="true"
             args+=(--apply)
           fi
           python3 scripts/rsi_self_evolution.py "${args[@]}"
 
+          if [[ "$should_apply" == "true" ]]; then
+            pub_dir="/tmp/agent-queue-branch"
+            rm -rf "$pub_dir"
+            mkdir -p "$pub_dir"
+            auth_b64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+            git -C "$pub_dir" init -q
+            git -C "$pub_dir" config user.name "github-actions[bot]"
+            git -C "$pub_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$pub_dir" checkout --orphan agent-queue -q
+            cp "$out_dir/queue.json" "$out_dir/queue.md" "$out_dir/README.md" "$pub_dir/"
+            git -C "$pub_dir" add -- queue.json queue.md README.md
+            git -C "$pub_dir" commit -q -m "chore(agent-queue): refresh executable self-evolution queue snapshot"
+            git -C "$pub_dir" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth_b64" \
+              push --force "https://github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/agent-queue
+          fi
+
   reconcile-auto-merge:
-    if: github.repository == 'lean-cn-law/lean-cn-law'
+    if: >-
+      github.repository == 'lean-cn-law/lean-cn-law' &&
+      github.event_name != 'push'
     permissions:
       contents: write
       pull-requests: write

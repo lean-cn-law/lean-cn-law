@@ -8,7 +8,7 @@
 
 不要等人类维护者专门下达“治理指令”才修仓库。每次受命进入仓库处理任意主任务（审 PR、改代码、修 Bug、答疑）时，顺手执行以下三步：
 
-1. **感知**（30 秒）：先查等待自己的 PR/Issue 与滚动的 `[Agent Queue]` 可执行任务池（或直接运行 `--agent-queue`，离线环境加 `--offline`），同时记下主任务里亲自撞到的脚本、预检或 Skill 卡点：
+1. **感知**（30 秒）：先查等待自己的 PR/Issue，并运行 `python scripts/rsi_self_evolution.py --agent-queue` 秒读独立数据分支 `agent-queue` 的最新 P0/P1 任务池（实时现算加 `--live`，离线本地债加 `--offline`），同时记下主任务里亲自撞到的脚本、预检或 Skill 卡点：
 
 ```sh
 gh pr list -R lean-cn-law/lean-cn-law --state open --author '@me' --draft --limit 100
