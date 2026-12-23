@@ -36,7 +36,8 @@
 
 | 定理 | 核验内容 |
 | --- | --- |
-| `expropriation_iff` | 征收成立当且仅当四项门槛全部成立。 |
+| `expropriation_iff`、`expropriationGate_negated_iff`、`expropriationGate_undetermined_iff` | 征收四项门槛的完整三态充要刻画（全成立则成立、任一明确否定则否定、无否定且至少一项待核则未定）。 |
+| `permittedReading_expropriation_three_valued`、`permittedReading_functional_nationalization_three_valued`、`permittedReading_procedure_three_state_witness` | 直接在 `permittedReading.expected` 入口证明两种读法下的征收与功能读法下的国有化完整三态刻画，并对照法律程序分别取未定、否定、成立的三态切换。 |
 | `all_conditions_necessary`、`compensation_required`、`procedure_required` | 从征收成立反推四项必要条件。 |
 | `missing_compensation_blocks`、`missing_procedure_blocks` | 补偿或法律程序被明确否定时，征收被阻断。 |
 | `pending_compensation` | 其余三项成立而补偿未核定时，征收保持未定。 |
@@ -62,7 +63,7 @@
 
 ```text
 lake build CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation
-# 18 条公开定理逐项 #print axioms：仅 propext（或更少）
+# 23 条公开定理逐项 #print axioms：仅标准公理（propext 等）
 python scripts/semantic_coverage.py
 ```
 

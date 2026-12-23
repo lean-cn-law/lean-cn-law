@@ -36,7 +36,8 @@ Articles 5, 22 and 28 of the [Implementing Rules (2020 revision)](https://www.sa
 
 | Theorem | What is checked |
 | --- | --- |
-| `expropriation_iff` | Expropriation is permitted iff all four conditions hold. |
+| `expropriation_iff`, `expropriationGate_negated_iff`, `expropriationGate_undetermined_iff` | Full three-valued characterization of the four expropriation conditions (established iff all four hold; negated iff any is denied; undetermined iff none is denied and at least one is unresolved). |
+| `permittedReading_expropriation_three_valued`, `permittedReading_functional_nationalization_three_valued`, `permittedReading_procedure_three_state_witness` | Direct three-valued characterization on `permittedReading.expected` for expropriation under both readings and nationalization under the functional reading, with the legal-procedure undetermined/negated/established witnesses. |
 | `all_conditions_necessary`, `compensation_required`, `procedure_required` | Reverse inference of the necessary conditions. |
 | `missing_compensation_blocks`, `missing_procedure_blocks` | A definite denial of compensation or legal procedure blocks expropriation. |
 | `pending_compensation` | With the other three conditions established and compensation unresolved, expropriation remains undetermined. |
@@ -62,7 +63,7 @@ If the first three conditions hold and corresponding compensation is definitely 
 
 ```text
 lake build CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation
-# 18 public theorems checked with #print axioms: only propext (or fewer)
+# 23 public theorems checked with #print axioms: standard Lean axioms only
 python scripts/semantic_coverage.py
 ```
 

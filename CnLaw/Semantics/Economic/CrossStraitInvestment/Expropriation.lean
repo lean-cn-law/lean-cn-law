@@ -162,6 +162,72 @@ theorem expropriationGate_iff (f : Facts) :
       f.legalProcedure = .established ∧ f.correspondingCompensation = .established := by
   simp [expropriationGate, FactStatus.and_eq_established_iff]
 
+theorem expropriationGate_negated_iff (f : Facts) :
+    expropriationGate f = .negated ↔
+      f.specialCircumstances = .negated ∨ f.publicInterest = .negated ∨
+      f.legalProcedure = .negated ∨ f.correspondingCompensation = .negated := by
+  obtain ⟨a, b, c, d, _, _⟩ := f
+  simp only [expropriationGate]
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem expropriationGate_undetermined_iff (f : Facts) :
+    expropriationGate f = .undetermined ↔
+      f.specialCircumstances ≠ .negated ∧ f.publicInterest ≠ .negated ∧
+      f.legalProcedure ≠ .negated ∧ f.correspondingCompensation ≠ .negated ∧
+      (f.specialCircumstances = .undetermined ∨ f.publicInterest = .undetermined ∨
+        f.legalProcedure = .undetermined ∨ f.correspondingCompensation = .undetermined) := by
+  obtain ⟨a, b, c, d, _, _⟩ := f
+  simp only [expropriationGate]
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+theorem permittedReading_expropriation_three_valued (r : Reading) (f : Facts) :
+    (permittedReading.expected r .expropriation f = .established ↔
+      f.specialCircumstances = .established ∧ f.publicInterest = .established ∧
+      f.legalProcedure = .established ∧ f.correspondingCompensation = .established) ∧
+    (permittedReading.expected r .expropriation f = .negated ↔
+      f.specialCircumstances = .negated ∨ f.publicInterest = .negated ∨
+      f.legalProcedure = .negated ∨ f.correspondingCompensation = .negated) ∧
+    (permittedReading.expected r .expropriation f = .undetermined ↔
+      f.specialCircumstances ≠ .negated ∧ f.publicInterest ≠ .negated ∧
+      f.legalProcedure ≠ .negated ∧ f.correspondingCompensation ≠ .negated ∧
+      (f.specialCircumstances = .undetermined ∨ f.publicInterest = .undetermined ∨
+        f.legalProcedure = .undetermined ∨ f.correspondingCompensation = .undetermined)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [permittedReading, permitted] using expropriationGate_iff f
+  · simpa [permittedReading, permitted] using expropriationGate_negated_iff f
+  · simpa [permittedReading, permitted] using expropriationGate_undetermined_iff f
+
+theorem permittedReading_functional_nationalization_three_valued (f : Facts) :
+    (permittedReading.expected .functional .nationalization f = .established ↔
+      f.specialCircumstances = .established ∧ f.publicInterest = .established ∧
+      f.legalProcedure = .established ∧ f.correspondingCompensation = .established) ∧
+    (permittedReading.expected .functional .nationalization f = .negated ↔
+      f.specialCircumstances = .negated ∨ f.publicInterest = .negated ∨
+      f.legalProcedure = .negated ∨ f.correspondingCompensation = .negated) ∧
+    (permittedReading.expected .functional .nationalization f = .undetermined ↔
+      f.specialCircumstances ≠ .negated ∧ f.publicInterest ≠ .negated ∧
+      f.legalProcedure ≠ .negated ∧ f.correspondingCompensation ≠ .negated ∧
+      (f.specialCircumstances = .undetermined ∨ f.publicInterest = .undetermined ∨
+        f.legalProcedure = .undetermined ∨ f.correspondingCompensation = .undetermined)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [permittedReading, permitted] using expropriationGate_iff f
+  · simpa [permittedReading, permitted] using expropriationGate_negated_iff f
+  · simpa [permittedReading, permitted] using expropriationGate_undetermined_iff f
+
+theorem permittedReading_procedure_three_state_witness :
+    let base : Facts := ⟨.established, .established, .established, .established, .established, .established⟩
+    permittedReading.expected .literal .expropriation { base with legalProcedure := .undetermined } = .undetermined ∧
+    permittedReading.expected .literal .expropriation { base with legalProcedure := .negated } = .negated ∧
+    permittedReading.expected .literal .expropriation base = .established ∧
+    permittedReading.expected .functional .expropriation { base with legalProcedure := .undetermined } = .undetermined ∧
+    permittedReading.expected .functional .nationalization { base with legalProcedure := .undetermined } = .undetermined ∧
+    permittedReading.expected .functional .nationalization { base with legalProcedure := .negated } = .negated ∧
+    permittedReading.expected .functional .nationalization base = .established ∧
+    permittedReading.expected .literal .nationalization base = .negated ∧
+    permittedReading.expected .literal .requisition base = .undetermined ∧
+    permittedReading.expected .functional .requisition base = .undetermined := by
+  decide
+
 theorem expropriation_iff (f : Facts) :
     permitted .literal .expropriation f = .established ↔
       f.specialCircumstances = .established ∧ f.publicInterest = .established ∧
