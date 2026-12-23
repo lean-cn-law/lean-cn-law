@@ -43,9 +43,8 @@ formalized_article article104
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限定行权机关。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "常委会所属人大。" }
+          use_term powerOrgans.localCongressTerm as congress =>
+            { explanation := "常委会所属人大。" }
       | NOUN "常务委员会" =>
           use_term localStanding.localCommitteeTerm as committee =>
             { explanation := "本句六组职权的主体。" }
@@ -77,9 +76,8 @@ formalized_article article104
           | NOUN "本级" => model same := executiveHeads.same => { explanation := "修饰整组机关。" }
           | NOUN collect agencies  -- AI 层级原文：名词短语｜人民政府、人民法院和人民检察院
             | NOUN "人民政府" =>
-                use_term ordinaryLocal.governmentTerm =>
-                  model government := ordinaryLocal.government =>
-                    { explanation := "本级政府。" }
+                use_term ordinaryLocal.governmentTerm as government =>
+                  { explanation := "本级政府。" }
             | PUNCT "、"
             | NOUN "监察委员会" .conj retained_from .amended2018 =>
                 model commission : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ (ObjectId.ofString stateOrganAccountability.supervisionCommission.key)) =>
@@ -109,9 +107,8 @@ formalized_article article104
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民政府的
             | NOUN "本级" => model sameLevel := executiveHeads.same => { explanation := "限定政府。" }
             | NOUN "人民政府" =>
-                use_term ordinaryLocal.governmentTerm =>
-                  model governmentIssuer := ordinaryLocal.government =>
-                    { explanation := "决定或命令的发布方。" }
+                use_term ordinaryLocal.governmentTerm as governmentIssuer =>
+                  { explanation := "决定或命令的发布方。" }
             | PART "的", { explanation := "政府的两类文件。", value := .term standingPowers.governmentIssuer }
           | ADJ "不适当的" .amod =>
               model unsuitable := countyOversight.defect =>

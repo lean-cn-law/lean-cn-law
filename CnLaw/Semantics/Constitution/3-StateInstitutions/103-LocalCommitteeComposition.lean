@@ -40,9 +40,8 @@ formalized_article article103
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "常委会所属的地方人大。" }
+          use_term powerOrgans.localCongressTerm as congress =>
+            { explanation := "常委会所属的地方人大。" }
       | NOUN "常务委员会" =>
           use_term localStanding.localCommitteeTerm as committee =>
             { explanation := "非全国人大常委会。" }
@@ -99,9 +98,8 @@ formalized_article article103
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "常委会所属的地方人大。" }
+          use_term powerOrgans.localCongressTerm as congress =>
+            { explanation := "常委会所属的地方人大。" }
     | VERB  -- AI 层级原文：动词短语｜选举并有权罢免本级人民代表大会常务委员会的组成人员
       | VERB "选举" => model elect := executiveHeads.elect => { explanation := "本级人大选举。" }
       | CCONJ "并", { explanation := "并列罢免职权。", value := .term localCommitteeElection.mode }
@@ -137,9 +135,8 @@ formalized_article article103
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model congress := ordinaryLocal.congress =>
-              { explanation := "常委会所属的地方人大。" }
+          use_term powerOrgans.localCongressTerm as congress =>
+            { explanation := "常委会所属的地方人大。" }
       | NOUN "常务委员会" =>
           use_term localStanding.localCommitteeTerm as committee =>
             { explanation := "非全国人大常委会。" }

@@ -40,9 +40,8 @@ formalized_article article107
       | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "层级门槛。" }
       | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "含县级。" }
       | NOUN "地方各级人民政府" =>
-          use_term localOrganization.localGovernmentTerm =>
-            model government := ordinaryLocal.government =>
-              { explanation := "非人大常委会。" }
+          use_term localOrganization.localGovernmentTerm as government =>
+            { explanation := "非人大常委会。" }
     | VERB
       -- AI 层级原文：动词短语｜依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员
       | ADP "依照法律规定的权限" .obl =>
@@ -176,9 +175,8 @@ formalized_article article107
           | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
         | PART "的", { explanation := "限定三类政府。", value := .term townshipDuties.government }
       | NOUN "人民政府" =>
-          use_term ordinaryLocal.governmentTerm =>
-            model government := ordinaryLocal.government =>
-              { explanation := "执行主体。" }
+          use_term ordinaryLocal.governmentTerm as government =>
+            { explanation := "执行主体。" }
     | VERB  -- AI 层级原文：动词短语｜执行本级人民代表大会的决议和上级国家行政机关的决定和命令
       | VERB "执行" => model implement := localGuarantee.implement => { explanation := "两类文件应区分来源。" }
       | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会的决议和上级国家行政机关的决定和命令
@@ -239,9 +237,8 @@ formalized_article article107
                 { explanation := "沿用第三十条的直辖市类别。" }
         | PART "的", { explanation := "决定机关所属。", value := .term townshipDivision.government }
       | NOUN "人民政府" =>
-          use_term ordinaryLocal.governmentTerm =>
-            model government := ordinaryLocal.government =>
-              { explanation := "决定机关。" }
+          use_term ordinaryLocal.governmentTerm as government =>
+            { explanation := "决定机关。" }
     | VERB  -- AI 层级原文：动词短语｜决定乡、民族乡、镇的建置和区域划分
       | VERB "决定" => model determine := localGuarantee.decide => { explanation := "不是审批省级建置。" }
       | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇的建置和区域划分

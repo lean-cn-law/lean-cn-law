@@ -109,9 +109,8 @@ formalized_article article102
     | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会代表的选举单位和选民
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会代表的
         | NOUN "地方各级人民代表大会" =>
-            use_term powerOrgans.localCongressTerm =>
-              model body := ordinaryLocal.congress =>
-                { explanation := "限定代表所属机关。" }
+            use_term powerOrgans.localCongressTerm as body =>
+              { explanation := "限定代表所属机关。" }
         | NOUN "代表" => use_term localElection.localDeputyTerm as seat => { explanation := "与后文代表同一身份。" }
         | PART "的", { explanation := "限定两类选举主体。", value := .term localRecall.seat }
       | NOUN collect electors  -- AI 层级原文：名词短语｜选举单位和选民

@@ -24,9 +24,8 @@ formalized_article article99
   | S localGuarantee source "1"
     -- AI 层级原文：句子｜地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。
     | NOUN "地方各级人民代表大会" =>
-        use_term powerOrgans.localCongressTerm =>
-          model body := ordinaryLocal.congress =>
-            { explanation := "本款不限县级以上。" }
+        use_term powerOrgans.localCongressTerm as body =>
+          { explanation := "本款不限县级以上。" }
     | VERB  -- AI 层级原文：动词短语｜在本行政区域内，保证宪法、法律、行政法规的遵守和执行
       | ADP "在本行政区域内" .obl =>
           model area : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩ =>
@@ -132,9 +131,8 @@ formalized_article article99
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含县级。" }
         | PART "的", { explanation := "限定行权人大。", value := .term countyOversight.rank }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model body := ordinaryLocal.congress =>
-              { explanation := "行权主体不是常委会。" }
+          use_term powerOrgans.localCongressTerm as body =>
+            { explanation := "行权主体不是常委会。" }
     | VERB  -- AI 层级原文：动词短语｜审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
       | VERB collect reviewActs  -- AI 层级原文：动词短语｜审查和批准
         | VERB "审查" => model examine := powers.examinePlan.id => { explanation := "与批准分别取证。" }

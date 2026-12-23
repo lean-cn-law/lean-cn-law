@@ -32,9 +32,8 @@ formalized_article article105
   | S localExecutive source "1"
     -- AI 层级原文：句子｜地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。
     | NOUN "地方各级人民政府" =>
-        use_term localOrganization.localGovernmentTerm =>
-          model government := ordinaryLocal.government =>
-            { explanation := "两处判断共用地方政府主体。" }
+        use_term localOrganization.localGovernmentTerm as government =>
+          { explanation := "两处判断共用地方政府主体。" }
     | VERB  -- AI 层级原文：动词短语｜是地方各级国家权力机关的执行机关
       | VERB "是" => model statusKind := (.definition : NKind) => { explanation := "第一项说明执行关系。" }
       | NOUN  -- AI 层级原文：名词短语｜地方各级国家权力机关的执行机关

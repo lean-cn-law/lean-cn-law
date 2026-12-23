@@ -191,9 +191,8 @@ formalized_article article98
   | S uniformTerm source "1" retained_from .amended2004  -- AI 层级原文：句子｜地方各级人民代表大会每届任期五年。
     | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会每届
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model body := ordinaryLocal.congress =>
-              { explanation := "地方各级人大，不能继续按旧名单区分任期。" }
+          use_term powerOrgans.localCongressTerm as body =>
+            { explanation := "地方各级人大，不能继续按旧名单区分任期。" }
       | DET "每届" => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
     | NOUN  -- AI 层级原文：名词短语｜任期五年
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }

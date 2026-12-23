@@ -34,9 +34,8 @@ formalized_article article108
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "含县级。" }
         | PART "的", { explanation := "限制两组职权主体。", value := .term governmentDirection.rank }
       | NOUN "地方各级人民政府" =>
-          use_term localOrganization.localGovernmentTerm =>
-            model actor := ordinaryLocal.government =>
-              { explanation := "不以人大替代。" }
+          use_term localOrganization.localGovernmentTerm as actor =>
+            { explanation := "不以人大替代。" }
     | VERB  -- AI 层级原文：动词短语｜领导所属各工作部门和下级人民政府的工作
       | VERB "领导" =>
           model lead := StateCouncilPowers.powers.leadBinding35.id =>
@@ -57,9 +56,8 @@ formalized_article article108
                   model lower : ObjectId := ⟨"cn.relation.subordinateLevel"⟩ =>
                     { explanation := "不擅自收窄成下一级。" }
               | NOUN "人民政府" =>
-                  use_term ordinaryLocal.governmentTerm =>
-                    model subordinate := ordinaryLocal.government =>
-                      { explanation := "不是同级政府。" }
+                  use_term ordinaryLocal.governmentTerm as subordinate =>
+                    { explanation := "不是同级政府。" }
           | PART "的", { explanation := "工作归属两类机关。", value := .term governmentDirection.lead }
         | NOUN "工作" =>
             model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ =>

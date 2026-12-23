@@ -33,9 +33,8 @@ formalized_article article106
   | S correspondingTerm source "1"  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
     | NOUN  -- AI 层级原文：名词短语｜地方各级人民政府每届任期
       | NOUN "地方各级人民政府" =>
-          use_term localOrganization.localGovernmentTerm =>
-            model government := ordinaryLocal.government =>
-              { explanation := "地方政府任期，不是个人任职年限。" }
+          use_term localOrganization.localGovernmentTerm as government =>
+            { explanation := "地方政府任期，不是个人任职年限。" }
       | DET "每届" => model eachGov := termLength.eachTerm => { explanation := "逐届比较。" }
       | NOUN "任期" =>
           use_term termLength.tenureTerm as govTerm =>

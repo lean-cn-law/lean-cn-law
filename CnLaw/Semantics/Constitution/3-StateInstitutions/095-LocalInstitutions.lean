@@ -77,9 +77,8 @@ formalized_article article95
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会和地方各级人民政府的
         | NOUN collect organs  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府
           | NOUN "地方各级人民代表大会" =>
-              use_term powerOrgans.localCongressTerm =>
-                model congress := powerOrgans.localCongress =>
-                  { explanation := "地方各级的人大，取机关类别核对组织规定。" }
+              use_term powerOrgans.localCongressTerm as congress =>
+                { explanation := "地方各级的人大，取机关类别核对组织规定。" }
           | CCONJ "和"
           | NOUN "地方各级人民政府" .conj export_term localGovernmentTerm =>
               model government := ordinaryLocal.government =>

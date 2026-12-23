@@ -16,9 +16,8 @@ formalized_article article96
   where
   | S localStatus source "1"  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
     | NOUN "地方各级人民代表大会" =>
-        use_term powerOrgans.localCongressTerm =>
-          model body := powerOrgans.localCongress =>
-            { explanation := "地方各级人大，不含全国人大或同级政府。" }
+        use_term powerOrgans.localCongressTerm as body =>
+          { explanation := "地方各级人大，不含全国人大或同级政府。" }
     | VERB  -- AI 层级原文：动词短语｜是地方国家权力机关
       | VERB "是" => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
       | NOUN  -- AI 层级原文：名词短语｜地方国家权力机关
@@ -54,9 +53,8 @@ formalized_article article96
               { explanation := "包含本级。具体单位是否达到该级要有依据。" }
         | PART "的", { explanation := "仅限本句设立常委会的主体。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model body := powerOrgans.localCongress =>
-              { explanation := "受县级以上限定的地方人大。" }
+          use_term powerOrgans.localCongressTerm as body =>
+            { explanation := "受县级以上限定的地方人大。" }
     | VERB  -- AI 层级原文：动词短语｜设立常务委员会
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>

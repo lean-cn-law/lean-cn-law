@@ -144,9 +144,8 @@ formalized_article article97
   | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
     | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会代表名额和代表产生办法
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model owner := ordinaryLocal.congress =>
-              { explanation := "两个事项都限定在地方人大。" }
+          use_term powerOrgans.localCongressTerm as owner =>
+            { explanation := "两个事项都限定在地方人大。" }
       | NOUN collect matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model quota := reservation.numbers =>

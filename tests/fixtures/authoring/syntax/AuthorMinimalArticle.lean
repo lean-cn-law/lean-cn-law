@@ -133,7 +133,7 @@ formalized_article ambiguousResults retained_from .enacted2020 where
 -- complete ordered result belongs to the sentence interface.
 formalized_article phraseExample retained_from .enacted2020 where
   | S directed source 13 "1"
-    | NOUN
+    | NOUN export_term routeTerm
       | NOUN "A" => model origin : ObjectId := ⟨"a"⟩ => { explanation := "Origin." }
       | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
       , { formalization := fun node =>
@@ -143,11 +143,19 @@ formalized_article phraseExample retained_from .enacted2020 where
 example : directed.model.Shape := ⟨directed.route⟩
 example : directed.model.expected.route = (⟨"a"⟩, ⟨"b"⟩) := rfl
 
+-- The direct phrase model wins over either child, even when the sentence
+-- already scheduled its calculation as a root output.
+formalized_article reusedRoute retained_from .enacted2020 where
+  | S inheritedRoute source 131 "1"
+    | NOUN "AB" => use_term directed.routeTerm as route => { explanation := "Same route." }
+
+example : inheritedRoute.route = ((⟨"a"⟩ : ObjectId), (⟨"b"⟩ : ObjectId)) := rfl
+
 -- A typed phrase consumer makes its exact inputs addressable. The lexical
 -- inputs and a private calculation do not become additional public fields.
 formalized_article phrasePaths retained_from .enacted2020 where
   | S routeParts source 18 "1"
-    | NOUN
+    | NOUN export_term startTerm
       | NOUN "a" => model fromKey : ObjectId := ⟨"a"⟩ => { explanation := "routeParts.hidden" }
       , { formalization := fun node =>
           model startIdentity := routeParts.fromKey =>
@@ -160,6 +168,11 @@ formalized_article phrasePaths retained_from .enacted2020 where
           model hidden := route.1 =>
           model afterRoute := routeParts.hidden => node }
     | PUNCT "."
+
+run_cmd do
+  let env ← Lean.getEnv
+  if env.contains `CnLaw.AuthorMinimalArticle.routeParts.startTerm.exportedModel then
+    throwError "multiple phrase models must not silently select a default"
 
 example : routeParts.model.Shape :=
   ⟨routeParts.route⟩

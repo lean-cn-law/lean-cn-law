@@ -26,9 +26,8 @@ formalized_article article101
   | S executiveHeads source "1"
     -- AI 层级原文：句子｜地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。
     | NOUN "地方各级人民代表大会" =>
-        use_term powerOrgans.localCongressTerm =>
-          model congress := ordinaryLocal.congress =>
-            { explanation := "依各自层级行使。" }
+        use_term powerOrgans.localCongressTerm as congress =>
+          { explanation := "依各自层级行使。" }
     | VERB
       -- AI 层级原文：动词短语｜分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
       | ADV "分别" =>
@@ -47,9 +46,8 @@ formalized_article article101
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民政府的
           | NOUN "本级" => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "不适用于下级政府。" }
           | NOUN "人民政府" =>
-              use_term ordinaryLocal.governmentTerm =>
-                model government := ordinaryLocal.government =>
-                  { explanation := "职位所属的机关。" }
+              use_term ordinaryLocal.governmentTerm as government =>
+                { explanation := "职位所属的机关。" }
           | PART "的", { explanation := "限定六组正副职。", value := .term executiveHeads.same }
         | NOUN collect positions
           -- AI 层级原文：名词短语｜省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
@@ -122,9 +120,8 @@ formalized_article article101
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包括县级。" }
         | PART "的", { explanation := "限制人大层级。", value := .term localOfficers.threshold }
       | NOUN "地方各级人民代表大会" =>
-          use_term powerOrgans.localCongressTerm =>
-            model actor := ordinaryLocal.congress =>
-              { explanation := "不以同级政府替代。" }
+          use_term powerOrgans.localCongressTerm as actor =>
+            { explanation := "不以同级政府替代。" }
     | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免本级人民法院院长和本级人民检察院检察长
       | VERB collect actions  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "选举动作。" }

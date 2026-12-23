@@ -2824,6 +2824,15 @@ private def namedTermWord? (tree : Syntax) (scope : Option (TSyntax `term)) :
   let model ← lowerNodeModel (← `(model $[$role:articleNodeRole]? $name:ident := $value => $render))
   return some (← `(use_term $termName => $model)).raw
 
+/-- A single unannotated model on this very phrase may be reused. Do not
+    search the descendants, choose among named projections or infer a reading. -/
+private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident) := do
+  let `(($formalize:term) $_:term) := body | none
+  let `(fun $node:ident => $localBody:term) := formalize | none
+  let `(model $[$_role:articleNodeRole]? $name:ident $[: $_:term]? := $_:term => $result:term) := localBody | none
+  guard (result.raw.isIdent && node.getId == result.raw.getId)
+  return name
+
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
@@ -2867,6 +2876,15 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
       let node : TSyntax `term := ⟨node⟩
       let result ← `(export_term $name => $node)
       return (result.raw, words.pop.push { word with exportedTerm := some name })
+    -- A phrase consumed by the sentence may already be scheduled as a
+    -- named input. Keep its original export on that binding, never a child.
+    if let some direct := directPhraseExport? body then
+      let (node, lowered) ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
+      let node : TSyntax `term := ⟨node⟩
+      let result ← `(export_term $name => $node)
+      let linked := lowered.mapIdx fun i w =>
+        if i >= words.size && w.name.getId == direct.getId then { w with exportedTerm := some name } else w
+      return (result.raw, linked)
   if ownedSpelling.isSome then
     if let `(($body:term)) := (⟨tree⟩ : TSyntax `term) then
       return ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
@@ -3090,6 +3108,7 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
         Terminology.Candidate.interpret candidate $reading)) => $body)
     return ← bindModelPhrases mapping inputs rendered.raw scope
   if let `(export_term $name:ident $[models $written:term]? => $body:term) := (⟨tree⟩ : TSyntax `term) then
+    let originalBody := body
     let roster := match written, alternativesAtExport body with
       | none, [roster] => some roster
       | _, _ => none
@@ -3112,13 +3131,17 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
     let catalogue ← offers.foldlM (fun current offer => `(($current ++ $offer))) catalogue
     let result ← `(export_term $name models $catalogue => $body)
     let declarations := declarations ++ nested
-    let declarations ← match roster, scope with
-      | some roster, some editions =>
+    let single := if written.isNone && offers.isEmpty then directPhraseExport? originalBody else none
+    let declarations ← match roster <|> single, scope with
+      | some selected, some editions =>
         let exportedModel := modelExportName (mkIdentFrom name (termExportName mapping name.getId))
-        let bound := mkIdentFrom roster (mapping ++ roster.getId)
-        let reading := mkIdentFrom name (mapping.str "reading")
-        let declaration : TSyntax `command ← `(@[legal_auxiliary "AI: typed reusable model candidates at this export"]
-          def $exportedModel := (⟨($bound, $reading), $editions⟩ : Terminology.ExportedModel _))
+        let bound := mkIdentFrom selected (mapping ++ selected.getId)
+        let payload ← if roster.isSome then do
+          let reading := mkIdentFrom name (mapping.str "reading")
+          `(($bound, $reading))
+        else `($bound)
+        let declaration : TSyntax `command ← `(@[legal_auxiliary "AI: typed reusable model of this phrase"]
+          def $exportedModel := (⟨$payload, $editions⟩ : Terminology.ExportedModel _))
         pure (declarations.push declaration)
       | _, _ => pure declarations
     return (result.raw, declarations)
