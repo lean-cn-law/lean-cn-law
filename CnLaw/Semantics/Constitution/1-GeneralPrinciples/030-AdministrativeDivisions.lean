@@ -177,7 +177,7 @@ formalized_article article30
         | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜较大的
           | ADV "较", { explanation := "较大是需另行查明的资格。", value := .term cityDivision.qualifiedCity }
           | ADJ "大" =>
-              model root_field qualifiedCity : ObjectId := ⟨"cn.constitution.art30.legallyLargerCity"⟩ =>
+              model qualifiedCity : ObjectId := ⟨"cn.constitution.art30.legallyLargerCity"⟩ =>
                 { explanation := "法律上的较大的市须有依据，不由人口或一律由市名判定。" }
           | PART "的", { explanation := "只修饰第二类市。", value := .term cityDivision.cityKind }
         | NOUN "市" =>

@@ -23,7 +23,7 @@ formalized_article article8
     -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
     | NOUN  -- AI 层级原文：名词短语｜农村集体经济组织
       | NOUN "农村" =>
-          model root_field ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
+          model ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
             { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。" }
       | NOUN "集体" =>
           model collectiveScope := publicOwnershipFoundation.collectiveOwnership =>
@@ -43,17 +43,17 @@ formalized_article article8
                 ruralOperatingSystem.economicScope)⟩ => node }
     | VERB  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
       | VERB "实行" =>
-          model root_field implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
+          model implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
             { explanation := "农村集体经济组织实行后接的双层经营体制，不推定某项合同已成立。" }
       | NOUN  -- AI 层级原文：名词短语｜家庭承包经营为基础、统分结合的双层经营体制
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜家庭承包经营为基础、统分结合的
           | S  -- AI 层级原文：从句｜家庭承包经营为基础
             | NOUN export_term householdOperationTerm  -- AI 层级原文：名词短语｜家庭承包经营
               | NOUN "家庭" =>
-                  model root_field operationHousehold : ObjectId := ⟨"cn.constitution.art8.householdOperationUnit"⟩ =>
+                  model operationHousehold : ObjectId := ⟨"cn.constitution.art8.householdOperationUnit"⟩ =>
                     { explanation := "以家庭为经营层面的单位，不直接写定土地所有人。" }
               | VERB "承包" =>
-                  model root_field contracting : ObjectId := ⟨"cn.constitution.art8.householdContracting"⟩ =>
+                  model contracting : ObjectId := ⟨"cn.constitution.art8.householdContracting"⟩ =>
                     { explanation := "家庭经营的承包环节，不等同于已经有效订约。" }
               | NOUN "经营" =>
                   model householdOperationHead : ObjectId := ⟨"cn.constitution.art8.householdContractOperation"⟩ =>
@@ -69,7 +69,7 @@ formalized_article article8
                   (fun activity role => (activity, role)) =>
                     { explanation := "经营方式承担基础角色。" }
             | NOUN "基础" =>
-                model root_field basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
+                model basis : ObjectId := ⟨"cn.constitution.art8.householdOperationBasis"⟩ =>
                   { explanation := "把家庭承包经营放在双层经营体制的基础位置，不等同于体制的两项特征。" }
           | PUNCT "、"
           | VERB .conj  -- AI 层级原文：动词短语｜统分结合
@@ -81,7 +81,7 @@ formalized_article article8
                   model separateOperation : ObjectId := ⟨"cn.constitution.art8.separateOperation"⟩ =>
                     { explanation := "指体制中的分散经营一侧，不从这一字推定合同条款。" }
             | VERB "结合" =>
-                model root_field integration : ObjectId := ⟨"cn.constitution.art8.integratedCollectiveAndSeparateOperation"⟩ =>
+                model integration : ObjectId := ⟨"cn.constitution.art8.integratedCollectiveAndSeparateOperation"⟩ =>
                   { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。" }
           | PART "的" =>
               model systemFeatures : (ObjectId × ObjectId → ObjectId → (ObjectId × ObjectId) × ObjectId) :=

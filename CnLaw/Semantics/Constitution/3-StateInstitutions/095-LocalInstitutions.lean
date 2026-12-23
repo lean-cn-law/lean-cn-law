@@ -93,7 +93,7 @@ formalized_article article95
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "第五条所指法律。" }
       | VERB "规定" =>
-          model root_field prescribe := reservation.prescribe =>
+          model prescribe := reservation.prescribe =>
             { explanation := "复用第七十八条的规定行为，不带入全国人大的组织范围。" }
       , { formalization := fun node =>
           model root_field reserved :=
@@ -264,6 +264,19 @@ open CnLawNational.N.Constitution.S001
       check subject (fun _ _ _ _ _ => .established) == .established &&
       check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&
       check subject (fun _ _ _ _ b => if b.2.2.1 == 6 then .established else .negated) == .negated
+
+-- The shared verb belongs to paragraph 2 even when used in paragraph 3.
+#guard
+  let ref := localOrganization.prescribeRef
+  article95.retainedEditions.all fun e =>
+    (autonomyReservation.modelAt e).any fun m =>
+      let source := m.reading.source
+      source.provision.paragraph == "3" &&
+        (ref.resolve? { source with provision.edition := "missing" }).isNone &&
+        (ref.resolve? source).any fun link =>
+          link.target.provision.paragraph == "2" &&
+          link.target.provision.edition == source.provision.edition &&
+          link.value == autonomyReservation.prescribe && ref.tokenCount == 1
 
 -- The selected sentence must expose the same operations as its named nodes.
 example : (autonomousLocal.modelAt .amended2018).map (·.expected.required) = some autonomousLocal.required := rfl

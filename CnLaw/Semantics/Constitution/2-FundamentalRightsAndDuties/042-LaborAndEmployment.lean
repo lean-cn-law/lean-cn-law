@@ -205,7 +205,7 @@ formalized_article article42
             | PART "的", { explanation := "限定具备劳动能力者。", value := .term capableLabor.capacity }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizen := protectListedOwnership.citizen =>
+                model citizen := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
         | PART "的", { explanation := "职责属于这里限定的公民。", value := .term capableLabor.citizen }
       | ADJ "光荣" =>
@@ -414,7 +414,7 @@ formalized_article article42
               { explanation := "限定该公民的就业阶段。", value := .term preEmploymentTraining.beforeEmployment }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field trainee := protectListedOwnership.citizen =>
+                model trainee := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "进行" => model trainingDuty : NKind := .duty => { explanation := "实施必要的就业训练。" }
       | NOUN  -- AI 层级原文：名词短语｜必要的劳动就业训练

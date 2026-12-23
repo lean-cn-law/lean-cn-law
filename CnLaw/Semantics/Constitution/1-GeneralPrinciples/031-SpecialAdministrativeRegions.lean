@@ -39,7 +39,7 @@ formalized_article article31
             { explanation := "设立不同于规定区内制度。" }
       | NOUN export_term specialRegionTerm  -- AI 层级原文：名词短语｜特别行政区
         | ADJ "特别" =>
-            model root_field specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
+            model specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
               { explanation := "特区的类别性质，不适用一般行政分类的当然推定。" }
         | NOUN "行政区" =>
             model region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>

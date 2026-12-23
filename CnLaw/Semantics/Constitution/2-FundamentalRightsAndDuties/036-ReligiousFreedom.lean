@@ -39,7 +39,7 @@ formalized_article article36
       | NOUN  -- AI 层级原文：名词短语｜宗教信仰自由
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宗教信仰
           | NOUN "宗教" =>
-              model root_field religion := votingAndCandidacy.religion =>
+              model religion := votingAndCandidacy.religion =>
                 { explanation := "复用上一条的宗教限定，作为信仰自由的范围。" }
           | NOUN "信仰" =>
               model belief := votingAndCandidacy.religiousBelief =>

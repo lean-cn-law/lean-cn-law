@@ -41,7 +41,7 @@ formalized_article article37
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
       | NOUN export_term personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
         | NOUN "人身" =>
-            model root_field personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
+            model personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
               { explanation := "限定本款自由涉及人的人身，不泛指财产或其他自由。" }
         | NOUN "自由" =>
             model personalFreedom : ObjectId :=

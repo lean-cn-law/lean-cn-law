@@ -99,7 +99,7 @@ formalized_article article39
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field targetCitizen := defineCitizenship.recognition =>
+                model targetCitizen := defineCitizenship.recognition =>
                   { explanation := "所核身份是住宅关联的公民，不是实施搜查或侵入的人。" }
           | PART "的",
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }

@@ -40,7 +40,7 @@ formalized_article article32
                 { explanation := "在中国境内限定受保护的外国人。", value := .term protectAndComply.territory }
             | NOUN export_term foreignPersonTerm  -- AI 层级原文：名词短语｜外国人
               | ADJ "外国" =>
-                  model root_field foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
+                  model foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
                     { explanation := "外籍自然人身份单独查证。" }
               | NOUN "人" =>
                   model foreignPerson : ObjectId := ⟨"cn.constitution.art32.foreignPerson"⟩ =>

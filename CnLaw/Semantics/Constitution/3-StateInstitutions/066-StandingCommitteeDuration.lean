@@ -22,7 +22,7 @@ formalized_article article66
     -- AI 层级原文：句子｜全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。
     | VERB  -- AI 层级原文：动词短语｜全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同
       | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会每届任期
-        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as root_field committee =>
+        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
             { explanation := "第五十七条所指常委会。" }
         | DET "每届", { explanation := "逐届配对比较。", value := .term duration.equalDuration }
         | NOUN "任期", { explanation := "常委会当届的任期长度。", value := .term duration.equalDuration }
@@ -34,7 +34,7 @@ formalized_article article66
           | DET "每届", { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
           | NOUN "任期", { explanation := "全国人大对应届次的任期长度。", value := .term duration.equalDuration }
       | ADJ "相同" =>
-          model root_field equalDuration : (Nat → Nat → Bool) := NumericComparison.eq.test =>
+          model equalDuration : (Nat → Nat → Bool) := NumericComparison.eq.test =>
             { explanation := "用同一口径核对两届任期长度的相等关系。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止

@@ -990,6 +990,31 @@ formalized_article cyclicSentence retained_from .enacted2020 where
     | NOUN "Widget" =>
         use_term cyclicReuse.sourceTerm as root_field copyOfA => { explanation := "Reused." }
 
+-- A modifier can read its following head without exporting either one.
+formalized_article internalOrder retained_from .enacted2020 where
+  | S forwardRead source 130 "1"
+    | NOUN "modifier" =>
+        model modifier := forwardRead.head => { explanation := "Uses the following head." }
+    | NOUN "head" =>
+        model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+example : forwardRead.model.Shape := ⟨forwardRead.action⟩
+example : forwardRead.modifier = forwardRead.head := rfl
+#guard (ClauseTree.components forwardRead.syntax).map (·.text) == ["modifier", "head", "acts"]
+
+/-- error: cyclic dependency between typed sentence nodes -/
+#guard_msgs in
+formalized_article internalCycle retained_from .enacted2020 where
+  | S cyclicRead source 130 "2"
+    | NOUN "modifier" =>
+        model modifier := cyclicRead.head => { explanation := "Uses the following head." }
+    | NOUN "head" =>
+        model head : ObjectId := cyclicRead.modifier => { explanation := "Cycle." }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
 -- Equal object identifiers and identical source words do not establish a shared
 -- registration. Only direct aliases of the source-bound owner inherit it.
 formalized_article registeredObjects retained_from .enacted2020 where

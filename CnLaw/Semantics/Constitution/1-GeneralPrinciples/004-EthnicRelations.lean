@@ -158,7 +158,7 @@ formalized_article article4
     -- AI 层级原文：句子｜禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。
     | VERB  -- AI 层级原文：动词短语｜禁止对任何民族的歧视和压迫
       | VERB "禁止" =>
-          model root_field targetedModality : NKind := .prohibition =>
+          model targetedModality : NKind := .prohibition =>
             { explanation := "本分句禁止对任一民族的歧视或压迫，不要求两者同时发生。" }
       | NOUN  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对任何民族的
@@ -167,10 +167,10 @@ formalized_article article4
                 { explanation := "把民族放在受行为指向的一端，不将其当作行为人。" }
           | NOUN  -- AI 层级原文：名词短语｜任何民族
             | DET "任何" =>
-                model root_field targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+                model targetScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "不预先排除任何民族；具体个案受对象仍须查证。" }
             | NOUN "民族" =>
-                use_term ethnicEquality.communityTerm as root_field protectedCommunity =>
+                use_term ethnicEquality.communityTerm as protectedCommunity =>
                   { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
           | PART "的" =>
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
@@ -208,7 +208,7 @@ formalized_article article4
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜禁止破坏民族团结和制造民族分裂的行为
       | VERB "禁止" =>
-          model root_field divisionModality : NKind := .prohibition =>
+          model divisionModality : NKind := .prohibition =>
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
       | NOUN  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
@@ -297,13 +297,13 @@ formalized_article article4
                 { explanation := "特点与需要归于各少数民族。" }
         | NOUN  -- AI 层级原文：名词短语｜特点和需要
           | NOUN "特点" =>
-              model root_field features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>
+              model features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>
                 { explanation := "采取帮助措施时应当参照的群体特点，不作为民族身份标准。" }
           | CCONJ "和" =>
               model grounds : (ObjectId → ObjectId → List ObjectId) := (fun left right => [left, right]) =>
                 { explanation := "特点和需要并列，均应考虑。" }
           | NOUN "需要" .conj =>
-              model root_field needs : ObjectId := ⟨"cn.constitution.art4.minorityNeeds"⟩ =>
+              model needs : ObjectId := ⟨"cn.constitution.art4.minorityNeeds"⟩ =>
                 { explanation := "与特点并列的另一类依据；缺实证不能代填具体需要。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜帮助各少数民族地区加速经济和文化的发展
@@ -341,7 +341,7 @@ formalized_article article4
                   ⟨minorityDevelopment.development, minorityDevelopment.domains minorityDevelopment.economic minorityDevelopment.cultural⟩ =>
                   { explanation := "两个领域共同限定发展。" }
           | NOUN "发展" =>
-              model root_field development : ObjectId := ⟨"cn.constitution.art4.minorityAreaDevelopment"⟩ =>
+              model development : ObjectId := ⟨"cn.constitution.art4.minorityAreaDevelopment"⟩ =>
                 { explanation := "共同中心语，同时受经济和文化限定。" }
         , { description := "共同的加速发展目的覆盖经济与文化，但不把地区当成提供帮助的一方。"
             formalization := fun node =>
@@ -515,7 +515,7 @@ formalized_article article4
         | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不可分离的
           | ADJ  -- AI 层级原文：形容词短语｜不可分离
             | ADV "不" =>
-                model root_field negationOfSeparability := true =>
+                model negationOfSeparability := true =>
                   { explanation := "否定「可分离」整个性质，不是否定「部分」。" }
             | VERB  -- AI 层级原文：动词短语｜可分离
               | AUX "可" =>
@@ -524,7 +524,7 @@ formalized_article article4
 
 
               | VERB "分离" =>
-                  model root_field separation : ObjectId := ⟨"cn.constitution.art4.territorialSeparation"⟩ =>
+                  model separation : ObjectId := ⟨"cn.constitution.art4.territorialSeparation"⟩ =>
                     { explanation := "涉及民族自治地方与国家整体分离，不涉及内部区划依法调整。" }
           | PART "的" =>
               model inseparable : (PropertyAttribution ObjectId (ObjectId × Bool)) :=

@@ -211,7 +211,7 @@ formalized_article article41
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field applicant := protectListedOwnership.citizen =>
+                model applicant := protectListedOwnership.citizen =>
                   { explanation := "沿用公民身份术语。" }
           | PART "的", { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
         | NOUN collect petitions  -- AI 层级原文：名词短语｜申诉、控告或者检举

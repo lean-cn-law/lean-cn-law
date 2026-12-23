@@ -22,12 +22,12 @@ formalized_article article29
   | S armedForcesBelong source 29 "1"  -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
-        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as root_field state =>
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
             { explanation := "复用第一条的国家组织身份。" }
         | PART "的", { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
       | NOUN  -- AI 层级原文：名词短语｜武装力量
         | ADJ "武装" =>
-            model root_field armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
+            model armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
               { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
             model forces := complianceDuty.armedForces =>

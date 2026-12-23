@@ -22,7 +22,7 @@ formalized_article article14
   | S developProductivity source 14 "1"
     -- AI 层级原文：句子｜国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。
     | NOUN  -- AI 层级原文：名词短语｜国家
-      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
           { explanation := "措施、目标及发展生产力的共同主体。" }
       , { description := "默认读法的主语。"
           syntaxRef := some `productivityMainSubject }
@@ -287,7 +287,7 @@ formalized_article article14
             model practiceThrift : ObjectId := ⟨"cn.constitution.art14.practiceThrift"⟩ =>
               { explanation := "支配节约，表积极采取措施而不是单纯反对浪费。" }
         | NOUN "节约" =>
-            model root_field thrift : ObjectId := ⟨"cn.constitution.art14.thrift"⟩ =>
+            model thrift : ObjectId := ⟨"cn.constitution.art14.thrift"⟩ =>
               { explanation := "国家厉行的政策目的；未指明具体限额或处罚。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜反对浪费
@@ -295,7 +295,7 @@ formalized_article article14
             model opposeWaste : ObjectId := ⟨"cn.constitution.art14.opposeWaste"⟩ =>
               { explanation := "对象是浪费，不推出有权处罚。" }
         | NOUN "浪费" =>
-            model root_field waste : ObjectId := ⟨"cn.constitution.art14.waste"⟩ =>
+            model waste : ObjectId := ⟨"cn.constitution.art14.waste"⟩ =>
               { explanation := "与节约相配合，不从反对推得任何机关享有处罚权。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
@@ -322,11 +322,11 @@ formalized_article article14
               { explanation := "合理安排积累和消费，不预定固定比例。" }
         | NOUN  -- AI 层级原文：名词短语｜积累和消费
           | NOUN "积累" =>
-              model root_field accumulation : ObjectId := ⟨"cn.constitution.art14.accumulation"⟩ =>
+              model accumulation : ObjectId := ⟨"cn.constitution.art14.accumulation"⟩ =>
                 { explanation := "安排的一个对象，与消费并列，不预定配比。" }
           | CCONJ "和", { explanation := "安排的两个对象分别评价。", value := .term developProductivity.jointTargets }
           | NOUN "消费" .conj =>
-              model root_field consumption : ObjectId := ⟨"cn.constitution.art14.consumption"⟩ =>
+              model consumption : ObjectId := ⟨"cn.constitution.art14.consumption"⟩ =>
                 { explanation := "安排的另一个对象。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜兼顾国家、集体和个人的利益

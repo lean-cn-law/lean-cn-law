@@ -5233,6 +5233,18 @@ private partial def scheduleModelNode (words : Array NamedModelWord) (node : Nam
       scheduled := earlier
   return (seen.insert key, scheduled.push node)
 
+/-- Declaration order follows actual references even for nodes that are
+not fields of the sentence. The source tree and constructor stay ordered. -/
+private def scheduleModelNodes (words requested : Array NamedModelWord)
+    (done : NameSet := {}) : MacroM (NameSet × Array NamedModelWord) := do
+  let mut bound := done
+  let mut order := #[]
+  for node in requested do
+    let (next, scheduled) ← scheduleModelNode words node {} bound order
+    bound := next
+    order := scheduled
+  return (bound, order)
+
 private def finalWords (words : Array NamedModelWord) : Array NamedModelWord :=
   words.filter fun node => !words.any fun consumer =>
     readsSentenceNode node consumer.value.raw || readsSentenceNode node consumer.type.raw
@@ -5496,14 +5508,10 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   let outputs := roots.filter fun node => !inputs.contains node.name.getId || node.field.isSome
   let indexed := outputs.any temporalRoot
   let mut commands := initial
-  let mut boundWords : NameSet := {}
   let mut fields : Array Syntax := #[]
   let mut values : Array (TSyntax `term) := #[]
-  let mut order := #[]
-  for root in roots ++ words.filter (fun w => w.field.isSome && w.role.isNone) do
-    let (seen, scheduled) ← scheduleModelNode words root {} boundWords order
-    boundWords := seen
-    order := scheduled
+  let (boundWords, order) ← scheduleModelNodes words
+    (roots ++ words.filter (fun w => w.field.isSome && w.role.isNone))
   for node in order do
     let (bound, nodeType, nodeValue) := (node.bound, node.type, node.value)
     let description := Syntax.mkStrLit (if node.role.isSome then
@@ -6148,9 +6156,8 @@ macro_rules
       let (base, model, shape, boundWords, withModel) ←
         compileSentenceModel mapping ⟨reading.raw⟩ words termScope sentenceInputs commands
       commands := withModel
-      for word in words do
-        let slot := word.name
-        if boundWords.contains slot.getId then continue
+      let (_, remaining) ← scheduleModelNodes words words boundWords
+      for word in remaining do
         deferredNodes := deferredNodes.push word
         let (bound, nodeType, nodeValue) := (word.bound, word.type, word.value)
         clauseCommands := clauseCommands.push (← `(@[formalized_node_payload, legal_auxiliary "AI: typed value of the named syntax node"]

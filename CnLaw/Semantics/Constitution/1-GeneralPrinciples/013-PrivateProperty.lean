@@ -31,7 +31,7 @@ formalized_article article13
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的合法的收入、储蓄、房屋和其他合法财产的
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" export_term citizenTerm =>
-                model root_field citizen : ObjectId := ⟨"cn.constitution.citizen"⟩ =>
+                model citizen : ObjectId := ⟨"cn.constitution.citizen"⟩ =>
                   { explanation := "本款使用公民身份作为适用条件，不在此另定国籍条件。" }
             | PART "的" =>
                 model citizenHolder :
@@ -119,7 +119,7 @@ formalized_article article13
               model citizenScope := protectListedOwnership.citizen =>
                 { explanation := "此处复用公民身份，和财产权属要分别查。" }
         | PART "的" =>
-            model root_field titleOf :
+            model titleOf :
               ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
               (fun title holder asset nature => title holder asset nature) =>
                 { explanation := "公民与同一财产之间须有权属依据。" }
@@ -134,7 +134,7 @@ formalized_article article13
                 { explanation := "合法性限定该项财产，不以公民身份替代。" }
       | NOUN  -- AI 层级原文：名词短语｜私有财产
         | ADJ "私有" =>
-            model root_field privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
+            model privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
               { explanation := "限定权属性质；不把公共财产带入本款。" }
         | NOUN "财产" =>
             model root_field property : ObjectId :=

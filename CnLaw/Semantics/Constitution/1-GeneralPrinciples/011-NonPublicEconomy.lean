@@ -28,13 +28,13 @@ formalized_article article11
             { explanation := "与内共同引出同一法定范围。", value := .term individualSupplement.statutorilyWithin }
         | NOUN  -- AI 层级原文：名词短语｜法律规定范围
           | NOUN "法律" =>
-              model root_field individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
+              model individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
                 { explanation := "只有适用于该经济活动的法律可以供核对范围。" }
           | NOUN "规定" =>
-              model root_field individualScopePrescription : ObjectId := ⟨"cn.constitution.art11.individualScopePrescription"⟩ =>
+              model individualScopePrescription : ObjectId := ⟨"cn.constitution.art11.individualScopePrescription"⟩ =>
                 { explanation := "要求该法律确有相关规定。" }
           | NOUN "范围" =>
-              model root_field individualScope : ObjectId := ⟨"cn.constitution.art11.individualPermittedScope"⟩ =>
+              model individualScope : ObjectId := ⟨"cn.constitution.art11.individualPermittedScope"⟩ =>
                 { explanation := "原文范围限定同一经济活动，不能凭经济类型判断其已在范围内。" }
         | ADP "内" =>
             model statutorilyWithin :
@@ -55,7 +55,7 @@ formalized_article article11
                 { explanation := "限定为劳动者的经济活动，不由其身份自动建立许可。" }
         | NOUN export_term individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
           | ADJ "个体" =>
-              model root_field individualCharacter : ObjectId := ⟨"cn.constitution.art11.individualCharacter"⟩ =>
+              model individualCharacter : ObjectId := ⟨"cn.constitution.art11.individualCharacter"⟩ =>
                 { explanation := "个体性质不同于后来条文中的私营。" }
           | NOUN "经济" =>
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
@@ -123,7 +123,7 @@ formalized_article article11
       | S  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
         | NOUN export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
           | ADJ "私营" =>
-              model root_field privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
+              model privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
                 { explanation := "限定经营形态，不与个体经济同义。" }
           | NOUN "经济" =>
               model privateHead : ObjectId := ⟨"cn.constitution.art11.privateEconomy"⟩ =>
@@ -239,7 +239,7 @@ formalized_article article11
                   { explanation := "列举不封闭，其他类别仍需归属证据。" }
         | NOUN export_term nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
           | ADJ "非公有制" =>
-              model root_field nonPublicCharacter : ObjectId := ⟨"cn.constitution.art11.nonPublicOwnershipCharacter"⟩ =>
+              model nonPublicCharacter : ObjectId := ⟨"cn.constitution.art11.nonPublicOwnershipCharacter"⟩ =>
                 { explanation := "是未封闭列举的上位所有制性质，不表示任何不属于公有的对象都是经济活动。" }
           | NOUN "经济" =>
               model nonPublicHead : ObjectId := ⟨"cn.constitution.art11.nonPublicEconomy"⟩ =>
@@ -580,17 +580,17 @@ formalized_article article11
               { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
         | VERB  -- AI 层级原文：动词短语｜引导、监督和管理
           | VERB "引导" =>
-              model root_field guide : ObjectId := ⟨"cn.constitution.art11.guideRegulated"⟩ =>
+              model guide : ObjectId := ⟨"cn.constitution.art11.guideRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
           | PUNCT "、"
           | VERB "监督" .conj =>
-              model root_field supervise : ObjectId := ⟨"cn.constitution.art11.superviseRegulated"⟩ =>
+              model supervise : ObjectId := ⟨"cn.constitution.art11.superviseRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
           | CCONJ "和" =>
               model regulatoryActions := administerIndividual.administrativeActions =>
                   { explanation := "连接引导、监督和管理，共用私营经济对象。" }
           | VERB "管理" .conj =>
-              model root_field manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
+              model manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
         , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。",
             formalization := fun node =>

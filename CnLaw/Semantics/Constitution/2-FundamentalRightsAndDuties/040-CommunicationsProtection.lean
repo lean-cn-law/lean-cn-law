@@ -35,7 +35,7 @@ formalized_article article40
       | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
         | NOUN export_term communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
           | NOUN "通信" =>
-              model root_field communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
+              model communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
                 { explanation := "两项权利共同的通信范围；不自行将某种传播方式纳入或排除。" }
           | NOUN "自由" =>
               model freedom : ObjectId := ⟨"cn.constitution.art40.freedom"⟩ =>
@@ -52,7 +52,7 @@ formalized_article article40
       | AUX "受", { explanation := "保护依据为法律。", value := .term protectCommunication.law }
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律的
         | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm as root_field law =>
+            use_term constitutionalSupremacy.nationalLawTerm as law =>
               { explanation := "保护由法律落实，本句不规定每一种救济。" }
         | PART "的", { explanation := "法律所给的保护。", value := .term protectCommunication.law }
       | VERB "保护" => model rightModality : NKind := .right => { explanation := "确认两项受保护的权利。" }
@@ -187,7 +187,7 @@ formalized_article article40
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model root_field citizen := protectListedOwnership.citizen =>
+                model citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的", { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
         | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密

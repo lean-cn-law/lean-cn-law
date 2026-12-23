@@ -18,7 +18,7 @@ formalized_article article25
   retained_from .enacted1982
   where
   | S populationPolicy source 25 "1"  -- AI 层级原文：句子｜国家推行计划生育，使人口的增长同经济和社会发展计划相适应。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as root_field state =>
+    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "政策的国家主体，不能据此指定具体执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜推行计划生育，使人口的增长同经济和社会发展计划相适应
       | VERB  -- AI 层级原文：动词短语｜推行计划生育
