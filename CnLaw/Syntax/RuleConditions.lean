@@ -207,13 +207,18 @@ def CompiledCondition.combine (left : CompiledCondition A)
   ⟨fun facts => link (left.evaluate facts.1) (right.evaluate facts.2),
     left.inputs ++ right.inputs⟩
 
+/-- Read a requirement from a larger case without changing its input identities.
+The same case can provide distinct evidence for the main plan and its exception. -/
+def CompiledCondition.contramap (plan : CompiledCondition Facts) (read : Case → Facts) :
+    CompiledCondition Case :=
+  ⟨plan.evaluate ∘ read, plan.inputs⟩
+
 /-- Both observations must be made in the same context. The caller
 provides a single case reader, already scoped to the event and parties. -/
 def CompiledCondition.sameCase (left : CompiledCondition Facts)
     (link : FactStatus → FactStatus → FactStatus) (right : CompiledCondition Facts) :
     CompiledCondition Facts :=
-  let both := left.combine link right
-  ⟨fun facts => both.evaluate (facts, facts), both.inputs⟩
+  (left.combine link right).contramap fun facts => (facts, facts)
 
 /-- Combine a separately observed fact with a requirement. Use the same
 operation as the tree, with the original nesting and three-valued logic. -/
@@ -227,13 +232,13 @@ introducing a new source condition. -/
 def CompiledCondition.splitFirst (plan : CompiledCondition (FactStatus × Facts))
     (link : FactStatus → FactStatus → FactStatus) :
     CompiledCondition (FactStatus × FactStatus × Facts) :=
-  ⟨fun facts => plan.evaluate (link facts.1 facts.2.1, facts.2.2), plan.inputs⟩
+  plan.contramap fun facts => (link facts.1 facts.2.1, facts.2.2)
 
 /-- Supply evidence for the actual bound participant in this interpretation.
 The caller still controls time, identity and the observation itself. -/
 def CompiledCondition.atNode {α : Type} (plan : CompiledCondition Facts) (node : α) :
     CompiledCondition (α → Facts) :=
-  ⟨fun observe => plan.evaluate (observe node), plan.inputs⟩
+  plan.contramap fun observe => observe node
 
 /-- Evaluate the same plan at each selected member. Only the bound
 interpretation determines how to combine the resulting observations. -/

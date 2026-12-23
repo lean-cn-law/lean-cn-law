@@ -151,6 +151,21 @@ formalized_article article40
               { explanation := "须为本次通信检查，不能借同一机关的其他检查来排除禁止。" }
       | PART "外",
         { explanation := "至此结束检查例外，不扩及其他行为。", value := .term noCommunicationInterference.inspection }
+      , { formalization := fun node =>
+            model inspectionException :=
+              ((CompiledCondition.fact.contramap (fun actual =>
+                  noCommunicationInterference.carriesOut actual noCommunicationInterference.inspection
+                    noCommunicationInterference.inspectedObject)).combine FactStatus.and
+                (((CompiledCondition.fact.contramap (fun evidence =>
+                    noCommunicationInterference.need evidence noCommunicationInterference.nationalSecurity none)).sameCase
+                  noCommunicationInterference.eitherNeed (CompiledCondition.fact.contramap (fun evidence =>
+                    noCommunicationInterference.need evidence noCommunicationInterference.investigation
+                      (some noCommunicationInterference.criminalMatter)))).combine FactStatus.and
+                  ((CompiledCondition.fact.atNodes noCommunicationInterference.organs
+                    (List.foldr noCommunicationInterference.eitherOrgan .negated)).combine FactStatus.and
+                    (CompiledCondition.fact.atNode noCommunicationInterference.procedure
+                      |>.atNode noCommunicationInterference.prescription
+                      |>.atNode noCommunicationInterference.procedureSource)))) => node }
     | PUNCT "，"
     | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
@@ -208,28 +223,17 @@ formalized_article article40
                  (ObjectId → ObjectId → FactStatus) × (ObjectId → Option ObjectId → FactStatus) ×
                  (ObjectRef → FactStatus) × (ObjectId → ObjectId → ObjectId → FactStatus))
                 NKind FactStatus) :=
-              { applies := fun (scope, citizen, actorIs, infringes, _, _, _, _) =>
-                  let actor := FactStatus.any (noCommunicationInterference.actors.map actorIs)
-                  let infringed := noCommunicationInterference.rights.map fun (object, right) =>
-                    infringes object right
-                  if noCommunicationInterference.allActors == .universal &&
-                      noCommunicationInterference.allReasons == .universal then
-                    scope.and (citizen.and (actor.and
-                      (infringed.foldr noCommunicationInterference.disjunction .negated)))
-                  else .undetermined
-                blocked := fun (_, _, _, _, constitutes, necessaryFor, byOrgan, follows) =>
-                  let need := noCommunicationInterference.eitherNeed
-                    (noCommunicationInterference.need necessaryFor noCommunicationInterference.nationalSecurity none)
-                    (noCommunicationInterference.need necessaryFor noCommunicationInterference.investigation
-                      (some noCommunicationInterference.criminalMatter))
-                  let organ := (noCommunicationInterference.organs.map byOrgan).foldr
-                    noCommunicationInterference.eitherOrgan .negated
-                  let inspected := noCommunicationInterference.carriesOut constitutes
-                    noCommunicationInterference.inspection noCommunicationInterference.inspectedObject
-                  let procedure := follows noCommunicationInterference.procedureSource
-                    noCommunicationInterference.prescription noCommunicationInterference.procedure
-                  inspected.and (need.and (organ.and procedure))
-                effect := noCommunicationInterference.banModality } =>
+              ((CompiledCondition.fact.atNodes noCommunicationInterference.actors FactStatus.any).combine
+                  FactStatus.and
+                  ((CompiledCondition.fact.atNodes noCommunicationInterference.rights
+                    (List.foldr noCommunicationInterference.disjunction .negated)).contramap Function.uncurry)
+                |>.prepend .all |>.withScope
+                |>.underReading (noCommunicationInterference.allActors == .universal &&
+                    noCommunicationInterference.allReasons == .universal)
+                |>.contramap (fun (scope, citizen, actorIs, infringes, _) => (scope, citizen, actorIs, infringes))
+                |>.toRule noCommunicationInterference.banModality
+                  (exceptionPlan := some (noCommunicationInterference.inspectionException.contramap
+                    fun facts => facts.2.2.2.2))) =>
             model prohibitionAt :=
               (fun (Time : Type) (instant : Time) (event actor holder message : ObjectId) (scope : FactStatus)
                   (classify : Time → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -434,7 +438,7 @@ private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
         else .undetermined }
     let exception := ((security.or criminal).and (policeStatus.or procuratorStatus)).and
       (lawfulProcedure.and inspected)
-    blocked40 f == exception && active40 f == exception.not
+    ban.applies f.inputs == .established && blocked40 f == exception && active40 f == exception.not
 
 #guard states40.all fun scope => states40.all fun holder =>
   states40.all fun org => states40.all fun person =>

@@ -814,6 +814,22 @@ open CnLaw.Organization in
       plan.evaluate (a, b) == a.or b
   | _, _ => false
 
+-- Project two independently observed groups from one case. Changing the
+-- exception must not change the main condition or either group's source keys.
+open CnLaw.Organization in
+#guard
+  let statuses : List FactStatus := [.established, .negated, .undetermined]
+  let tree := withoutReview keyedGroup.syntax
+  (tree.compileTuple `first [`second]).toOption.any fun group =>
+    let main := group.contramap (Prod.fst (β := FactStatus × FactStatus))
+    let except := group.contramap (Prod.snd (α := FactStatus × FactStatus))
+    let rule := main.toRule CnLaw.NKind.prohibition (exceptionPlan := some except)
+    main.inputs == [`first, `second] && except.inputs == main.inputs &&
+      statuses.all fun a => statuses.all fun b => statuses.all fun x => statuses.all fun y =>
+        let facts := ((a, b), (x, y))
+        rule.applies facts == a.or b && rule.blocked facts == x.or y &&
+          rule.activeStatus facts == (a.or b).and (x.or y).not
+
 -- Both branches use the same realized tree, but read independent evidence.
 -- An exception is subtracted only from this rule, never from the original facts.
 open CnLaw.Organization in

@@ -144,12 +144,11 @@ formalized_article article34
             model entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) FactStatus) :=
-              { applies := fun (inScope, citizen, adult, _) =>
-                  if votingAndCandidacy.allEligible == .universal then
-                    inScope.and (citizen.and adult)
-                  else .undetermined
-                blocked := fun (_, _, _, lawfulDeprivation) => lawfulDeprivation
-                effect := (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight) } =>
+              ((CompiledCondition.fact.prepend .all).withScope
+                |>.underReading (votingAndCandidacy.allEligible == .universal)
+                |>.contramap (fun (scope, citizen, adult, _) => (scope, citizen, adult))
+                |>.toRule (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight)
+                  (exceptionPlan := some (CompiledCondition.fact.contramap fun facts => facts.2.2.2))) =>
             model disregardedFacets :=
               (votingAndCandidacy.criteria.map Prod.fst) =>
             model nonDiscrimination :
