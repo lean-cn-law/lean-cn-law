@@ -52,8 +52,9 @@ formalized_article article105
             model executive := identity.executive =>
               { explanation := "复用执行关系，不移入最高层级。" }
       , { formalization := fun node =>
-          model root_field executesFor :=
+          model executesFor :=
             (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) government organ area => do
+              guard (localExecutive.statusKind == NKind.definition)
               let .category sys cat := localExecutive.government | none
               facts.answer localExecutive.executive [(⟨"role.actor"⟩, government), (⟨"role.principal"⟩, organ),
                 (⟨"role.place"⟩, area), (⟨"role.actorSystem"⟩, sys), (⟨"role.actorKind"⟩, cat),
@@ -71,7 +72,7 @@ formalized_article article105
             model administration := stateOrganAccountability.administration =>
               { explanation := "沿用第三条的行政机关类别。" }
       , { formalization := fun node =>
-          model root_field administrativeStatus :=
+          model administrativeStatus :=
             (localExecutive.classification, localExecutive.government, localExecutive.scope,
              localExecutive.administration) => node }
     | PUNCT "。"

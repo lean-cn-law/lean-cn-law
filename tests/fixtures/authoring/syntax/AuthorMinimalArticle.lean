@@ -401,6 +401,20 @@ formalized_article differenceRule retained_from .enacted2020 where
 
 example : difference.model.expected.remainder = 5 := rfl
 
+-- Surface words are irrelevant. A pair of numbers alone has no canonical
+-- operator, and the comparator must belong to this phrase.
+open CnLaw.VotingThreshold in
+formalized_article fractionRule retained_from .enacted2020 where
+  | S fraction source 58 "1"
+    | NOUN model limit
+      | NUM "X" => model ratio : (Nat × Nat) := (3, 7) => { explanation := "Share." }
+      | ADV "Y" => model boundary : ThresholdKind := .strictlyMore => { explanation := "Strict." }
+
+#guard !fraction.limit.meets 3 7 && fraction.limit.meets 4 7
+example : True := by
+  fail_if_success have := PhraseComposition.apply (7 : Nat) (2 : Nat)
+  trivial
+
 /-- error: expected a direct lexical operand -/
 #guard_msgs in
 formalized_article nestedDifferenceRule retained_from .enacted2020 where

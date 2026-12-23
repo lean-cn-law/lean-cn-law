@@ -72,7 +72,7 @@ formalized_article article61
         | VERB "有", { explanation := "须有实际提议。", value := .term extraordinary.proposal }
         | NOUN  -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜五分之一以上的
-            | NOUN model petitionThreshold := RatioThreshold.ofRatio  -- AI 层级原文：名词短语｜五分之一以上
+            | NOUN model petitionThreshold  -- AI 层级原文：名词短语｜五分之一以上
               | NUM "五分之一" =>
                   model ratio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为比例基数。" }

@@ -48,7 +48,7 @@ formalized_article article64
           | CCONJ "或者" => model eitherRoute := FactStatus.or => { explanation := "两条提议路径择一即可。" }
           | NOUN .conj  -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜五分之一以上的
-              | NOUN model proposalThreshold := RatioThreshold.ofRatio  -- AI 层级原文：名词短语｜五分之一以上
+              | NOUN model proposalThreshold  -- AI 层级原文：名词短语｜五分之一以上
                 | NUM "五分之一" =>
                   model proposalRatio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为基数。" }
@@ -98,7 +98,7 @@ formalized_article article64
             | PART "的", { explanation := "明确表决门槛的分母。", value := .term amendment.allDeputies }
           | NOUN  -- AI 层级原文：名词短语｜三分之二以上的多数
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜三分之二以上的
-              | NOUN model voteThreshold := RatioThreshold.ofRatio  -- AI 层级原文：名词短语｜三分之二以上
+              | NOUN model voteThreshold  -- AI 层级原文：名词短语｜三分之二以上
                 | NUM "三分之二" => model voteRatio : (Nat × Nat) := (2, 3) => { explanation := "通过修宪的赞成比例。" }
                 | ADV "以上" =>
                   model voteComparator : ThresholdKind := .atLeast =>

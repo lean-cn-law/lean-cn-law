@@ -3,6 +3,7 @@ import Linglib.Syntax.Tree.Basic
 import Linglib.Syntax.Projection.Tree
 import Linglib.Syntax.Tree.Cat
 import Linglib.Data.UD.DepRel
+import CnLaw.Kernel.VotingThreshold
 import CnLaw.Syntax.Temporal
 import CnLaw.Syntax.Sentence
 import CnLaw.Kernel.LegalModel.EditionBindings
@@ -3399,6 +3400,7 @@ declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
 syntax articleModelIntro ident " := " term:max : articlePhraseExport
+syntax articleModelIntro ident : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
   "|" ident ("." ident)* (articleNodeWindow)?
@@ -4216,6 +4218,14 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
       Macro.throwErrorAt line "ambiguous condition predicates require a grouping"
     return nested.flatten
   | _ => return #[]
+
+/-- Only operand types with a canonical interpretation compose implicitly.
+For example, two natural numbers alone do not select a comparison. -/
+class PhraseComposition (Input Operator : Type) (Result : outParam Type) where
+  apply : Input → Operator → Result
+
+instance : PhraseComposition (Nat × Nat) VotingThreshold.ThresholdKind VotingThreshold.RatioThreshold :=
+  ⟨VotingThreshold.RatioThreshold.ofRatio⟩
 
 /-- Apply a fixed phrase's named function to its immediate lexical arguments.
 No descent into modifiers or other phrases. Lean checks the ordered argument
@@ -5464,6 +5474,8 @@ Reads from downstream queries must not promote private computations
 (particularly those that depend on the completed syntax tree). -/
 private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) :
     StateT NameSet MacroM Syntax := do
+  if let `(articlePhraseExport| model $id:ident) := (⟨stx⟩ : TSyntax `articlePhraseExport) then
+    return (← `(articlePhraseExport| model $id:ident := PhraseComposition.apply)).raw
   if let `(articlePhraseExport| model $id:ident := $op:term) :=
       (⟨stx⟩ : TSyntax `articlePhraseExport) then
     if op.raw.isIdent && (namedOperation? ⟨stx⟩).isNone && reads.contains (mapping ++ id.getId) &&
