@@ -118,8 +118,10 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
   | .aligned [r] =>
     r == ({ kind := .prohibition, who := "任何民族",
             what := ban.quotation.dropEnd 1 |>.toString, quote := ban.quotation } : CnLaw.Norm) &&
-    ban.expected.targetScope == .universal &&
-    ethnicConductBans.targets.map (·.subject) == [ban.expected.protectedCommunity, ban.expected.protectedCommunity]
+    ban.expected.targetedRule.effect == .prohibition &&
+    ban.expected.targetedActions == [ban.expected.discrimination, ban.expected.oppression] &&
+    ethnicConductBans.targetScope == .universal &&
+    ethnicConductBans.targets.map (·.subject) == [ethnicConductBans.protectedCommunity, ethnicConductBans.protectedCommunity]
   | _ => false
 
 #guard
@@ -251,7 +253,7 @@ private def change5 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : 
   expected5.set 3 .unavailable
 
 -- Preserve both differences, including the quantifier in the actual subject.
-#guard pursuit.expected.modality == .duty && (evidence pursuit.reading.source source).isEmpty
+#guard pursuit.expected.rule.effect == .duty && (evidence pursuit.reading.source source).isEmpty
 #guard answers5 (change5 pursuit.quotation (fun r => [{ r with kind := .duty }])) == expected5
 #guard answers5 (change5 pursuit.quotation (fun r => [{ r with who := "一切违反宪法和法律的行为" }])) == expected5
 #guard answers5 (change5 pursuit.quotation (fun r =>

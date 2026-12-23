@@ -974,6 +974,16 @@ private def changeFields (edit : Norm → Norm) : Snapshot :=
 #guard !(checkedEvidence accountability classes snapshot).isEmpty
 #guard (checkedEvidence accountability classes (changeFields fun r => { r with exc := ["unsupported"] })).isEmpty
 
+-- Keep both individual nodes intact. Check the supplied collection and its scope.
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization in
+#guard
+  let actual := representativeOrigin.model.expected
+  let organs := actual.representativeOrgans
+  actors.select actual == organs && organs.length == 2 &&
+    [organs.reverse, organs.take 1, organs ++ organs].all fun changed =>
+      let wrong := { actual with representativeOrgans := changed }
+      (actors.select wrong).isEmpty && (modes.select wrong).isEmpty
+
 -- Changing whom the organs answer to invalidates the mode, not the list of organs.
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
 #guard

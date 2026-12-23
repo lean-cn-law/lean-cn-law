@@ -29,10 +29,13 @@ def covers [DecidableEq α] (edges : List (ObjectRelation Bool (α ⊕ ObjectId)
   (edges.map fun edge => (edge.participants true, edge.participants false, edge.property)) ==
     actors.flatMap fun actor => roles.map fun (target, role) => (.inl actor, .inr target, role)
 
-private def representatives : Bool :=
+private def representatives (fields : representativeOrigin.model.Shape) : Bool :=
+  fields.quantifier == .universal &&
+  fields.representativeOrgans == [representativeOrigin.npcOrgans, fields.localCongress] &&
+  fields.representativeOrgans == powerOrgans.organs &&
   representativeOrigin.representativeLocalLevels == powerOrgans.localLevels &&
   representativeOrigin.representativeLevelQuantifier == .universal &&
-  covers representativeOrigin.representativeRelations powerOrgans.organs
+  covers representativeOrigin.representativeRelations fields.representativeOrgans
     [(id3 "democraticElection", id3 "formedByDemocraticElection"),
      (popularSovereignty.holder, id3 "accountableToPeople"),
      (popularSovereignty.holder, id3 "supervisedByPeople")]
@@ -104,7 +107,8 @@ def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
     Tree.tokens comma == ["，"] && Tree.tokens comma' == ["，"])
   let who := String.join (Tree.tokens subject)
   if name == `CnLaw.Semantics.Constitution.GeneralPrinciple.representativeOrigin then
-    guard representatives
+    let [rule] := representativeOriginHistory.rules.filter (·.reading.source == source) | none
+    guard (representatives rule.expected)
     if let .extraction := fields then
       return { kind, quote, who,
                what := String.join ([formation, comma, responsible, comma', supervised].flatMap Tree.tokens) }
@@ -187,9 +191,9 @@ def centralism : Aspect first ObjectId where
 
 def actors : Aspect second ObjectRef where
   select fields :=
-    if representatives && fields.quantifier == .universal &&
+    if representatives fields &&
         representativeOrigin.normEffect.kind == .procedure then
-      [representativeOrigin.npcOrgans, fields.localCongress]
+      fields.representativeOrgans
     else []
   mapping :=
     { entries := [("全国人民代表大会", [.object npcOrgId]),
@@ -200,7 +204,7 @@ def actors : Aspect second ObjectRef where
 
 def modes : Aspect second ObjectId where
   select fields :=
-    if representatives && fields.election == id3 "democraticElection" &&
+    if representatives fields && fields.election == id3 "democraticElection" &&
         fields.people == popularSovereignty.holder && representativeOrigin.normEffect.kind == .procedure then
       [representativeOrigin.elected, fields.accountability, fields.supervision]
     else []
