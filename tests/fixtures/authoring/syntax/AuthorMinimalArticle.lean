@@ -851,6 +851,14 @@ open CnLaw.Organization in
     run (fun a b => let observed := b; a.and observed) == run FactStatus.and &&
     run (fun a b => a.and b.not) == .undetermined
 
+-- Splitting the first observation preserves the rest of the case,
+-- including its type. The two operations need not commute or associate.
+open CnLaw.Organization in
+example (outer inner : FactStatus → FactStatus → FactStatus)
+    (a b : FactStatus) (read : Nat → FactStatus) :
+    ((CompiledCondition.fact.combine outer (CompiledCondition.fact.atNode (3 : Nat))).splitFirst
+      inner).evaluate (a, b, read) = outer (inner a b) (read 3) := rfl
+
 -- Swapping the case changes both reads together. Positive evidence
 -- from two different cases cannot satisfy a conjunction in either case.
 open CnLaw.Organization in

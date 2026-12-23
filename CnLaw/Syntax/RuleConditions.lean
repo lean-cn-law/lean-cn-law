@@ -221,6 +221,14 @@ def CompiledCondition.prepend (plan : CompiledCondition Facts) (group : Conditio
     CompiledCondition (FactStatus × Facts) :=
   CompiledCondition.fact.combine group.combinePair plan
 
+/-- Refine the first observation by its bound binary relation. Keep the
+remaining observations in their existing order, without regrouping them or
+introducing a new source condition. -/
+def CompiledCondition.splitFirst (plan : CompiledCondition (FactStatus × Facts))
+    (link : FactStatus → FactStatus → FactStatus) :
+    CompiledCondition (FactStatus × FactStatus × Facts) :=
+  ⟨fun facts => plan.evaluate (link facts.1 facts.2.1, facts.2.2), plan.inputs⟩
+
 /-- Supply evidence for the actual bound participant in this interpretation.
 The caller still controls time, identity and the observation itself. -/
 def CompiledCondition.atNode {α : Type} (plan : CompiledCondition Facts) (node : α) :

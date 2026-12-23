@@ -537,12 +537,10 @@ formalized_article article10
             { explanation := "合理利用的对象是前面的同一类土地。" }
       , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, organization, person, usesLand) =>
-                  inScope.and (useLandReasonably.userScope (useLandReasonably.userKind organization person) usesLand)
-                blocked := fun _ => .negated
-                effect := .duty } =>
+            model rule :=
+              (CompiledCondition.fact.combine useLandReasonably.userScope CompiledCondition.fact
+                |>.splitFirst useLandReasonably.userKind
+                |>.withScope |>.toRule useLandReasonably.modality) =>
             model dutyFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × Option (NKind × ObjectId × ObjectId × ObjectId)) :=

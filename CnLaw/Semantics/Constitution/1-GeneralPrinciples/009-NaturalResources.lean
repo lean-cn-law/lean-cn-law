@@ -271,12 +271,10 @@ formalized_article article9
                 model plant : ObjectId := ⟨"cn.constitution.art9.plant"⟩ =>
                   { explanation := "所列保护对象类别之一；同样核对珍贵性。" }
           , { description := "「珍贵」共同限定动物和植物。", formalization := fun node =>
-              model preserve :
-                (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-                { applies := fun (inScope, animal, plant, precious) =>
-                    inScope.and (protectResources.qualifiedSpecies (protectResources.speciesKinds animal plant) precious)
-                  blocked := fun _ => .negated
-                  effect := protectResources.protection } =>
+              model preserve :=
+                (CompiledCondition.fact.combine protectResources.qualifiedSpecies CompiledCondition.fact
+                  |>.splitFirst protectResources.speciesKinds
+                  |>.withScope |>.toRule protectResources.protection) =>
               model preserveFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
                 (fun force classify qualifier =>
@@ -348,14 +346,12 @@ formalized_article article9
                       ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              { applies := fun (inScope, organization, person, encroaches, damages, resource) =>
-                  inScope.and ((prohibitEncroachment.eitherActor organization person).and
-                    ((prohibitEncroachment.eitherAction encroaches damages).and resource))
-                blocked := fun _ => .negated
-                effect := prohibitEncroachment.modality } =>
+            model rule :=
+              (CompiledCondition.fact.prepend .all
+                |>.splitFirst prohibitEncroachment.eitherAction
+                |>.prepend .all
+                |>.splitFirst prohibitEncroachment.eitherActor
+                |>.withScope |>.toRule prohibitEncroachment.modality) =>
             model prohibitionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=

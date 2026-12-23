@@ -189,16 +189,13 @@ formalized_article article12
                       (prohibitPropertyHarm.stateAssets, prohibitPropertyHarm.collectiveAssets)) => node }
       , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (inScope, organization, person, encroaches, damages, stateAsset, collectiveAsset) =>
-                  inScope.and ((prohibitPropertyHarm.actorAlternative organization person).and
-                    ((prohibitPropertyHarm.conductAlternative encroaches damages).and
-                      (prohibitPropertyHarm.ownershipAlternative stateAsset collectiveAsset)))
-                blocked := fun _ => .negated
-                effect := prohibitPropertyHarm.prohibitionKind } =>
+            model rule :=
+              (CompiledCondition.fact.combine prohibitPropertyHarm.ownershipAlternative CompiledCondition.fact
+                |>.prepend .all
+                |>.splitFirst prohibitPropertyHarm.conductAlternative
+                |>.prepend .all
+                |>.splitFirst prohibitPropertyHarm.actorAlternative
+                |>.withScope |>.toRule prohibitPropertyHarm.prohibitionKind) =>
             model decision :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → FactStatus) → Option (FactStatus × NKind)) :=

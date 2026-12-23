@@ -481,13 +481,10 @@ formalized_article article5
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }
       , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。",
           formalization := fun node =>
-            model rule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
-                NKind FactStatus) :=
-              { applies := fun (force, organization, person, exceeds) =>
-                  force.and ((noPrivilege.eligible organization person).and exceeds)
-                blocked := fun _ => .negated
-                effect := noPrivilege.modality } =>
+            model rule :=
+              (CompiledCondition.fact.prepend .all
+                |>.splitFirst noPrivilege.eligible
+                |>.withScope |>.toRule noPrivilege.modality) =>
             model privilegeStatus :
               (FactStatus → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) → FactStatus) :=
