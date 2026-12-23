@@ -1238,6 +1238,28 @@ example : mixedRules.model.Shape := ⟨mixedRules.answer, mixedRules.independent
 #guard mixedRules.model.expected.answer == mixedRules.left &&
   mixedRules.model.expected.independent.effect == mixedRules.right
 
+-- The time parameter of a private dependency is consumed locally.
+-- It must not make the whole sentence take an extra parameter.
+open CnLaw.RulePair in
+formalized_article privateTimeInput retained_from .enacted2020 where
+  | S timeInput source 130 "8"
+    | VERB
+      | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
+      , { formalization := fun node =>
+          model premise : (Rule Bool ObjectId) :=
+            { applies := id, blocked := fun _ => false, effect := timeInput.left } =>
+          model intermediate : (Type → ObjectId) := (fun _ => timeInput.premise.effect) =>
+          model root_field answer := (timeInput.intermediate Nat) => node }
+    | VERB .conj
+      | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
+      , { formalization := fun node =>
+          model independent : (Rule Bool ObjectId) :=
+            { applies := id, blocked := fun _ => false, effect := timeInput.right } => node }
+
+example : timeInput.model.Shape := ⟨timeInput.answer, timeInput.independent⟩
+#guard timeInput.model.expected.answer == timeInput.left &&
+  timeInput.model.expected.independent.effect == timeInput.right
+
 -- The modifier reads a phrase, the phrase reads its own child. Neither is
 -- a public result. The ordered output still reflects the original leaves.
 formalized_article privatePhraseOrder retained_from .enacted2020 where
@@ -1288,6 +1310,26 @@ formalized_article registeredObjects retained_from .enacted2020 where
   row.term == namedObjects.organTerm && row.organizationKey == some "fixture.alpha")
 #guard namedObjects.termEntries.any (fun row =>
   row.term == namedObjects.placeTerm && row.organizationKey.isNone)
+
+-- A private typed view defines the exported reference independently of
+-- the Boolean result. The source identity remains directly readable.
+formalized_article referencedOrganization retained_from .enacted2020 where
+  | S typedOwner source 135 "1"
+    | NOUN collect members
+      | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
+    | VERB
+      | PROPN "Z" export_term actorTerm =>
+          model owner : ObjectId := (CnLaw.Organization.named ⟨"fixture.z"⟩) =>
+            { explanation := "Actor." }
+      | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
+      , { formalization := fun node =>
+          model actor : CnLaw.Objects.ObjectRef := (.object typedOwner.owner) =>
+          model root_field known := (typedOwner.actor != CnLaw.Objects.ObjectRef.unidentified) => node }
+
+example : typedOwner.model.Shape := ⟨typedOwner.members, typedOwner.known⟩
+example : typedOwner.actorTerm.exportedModel.value = ObjectRef.object typedOwner.owner := rfl
 
 private def directOwner := namedObjects.authority
 private def computedOwner (b : Bool) := if b then namedObjects.authority else namedObjects.place

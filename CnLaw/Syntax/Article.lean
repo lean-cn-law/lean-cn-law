@@ -3006,14 +3006,14 @@ private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident)
   return name
 
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
-private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)
+private partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
     (scope : Option (TSyntax `term) := none) :
     MacroM (Syntax × Array NamedModelWord) := do
   if let some model := articleModelTerm? tree then
     checkPhraseModel model
     if model.raw != tree then
-      return ← lowerNamedModelWords projections mapping model.raw words ownedSpelling scope
+      return ← lowerNamedModelWords required projections mapping model.raw words ownedSpelling scope
   if tree.isOfKind `reusedWordReview then
     let termName : TSyntax `ident := ⟨tree[0]⟩
     let spelling : TSyntax `str := ⟨tree[1]⟩
@@ -3029,21 +3029,21 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
         CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
     return (node.raw, words)
   if let some lowered ← namedTermWord? tree scope then
-    return ← lowerNamedModelWords projections mapping lowered words ownedSpelling scope
+    return ← lowerNamedModelWords required projections mapping lowered words ownedSpelling scope
   -- A reused term already has a defining source. A projection selects
   -- its local value without creating another citation of the definition.
   if let `(use_term $id:term => $body:term) := (⟨tree⟩ : TSyntax `term) then
     let reuseReads := fun key =>
       let (here, elsewhere) := projections key
       (here || elsewhere, false)
-    let (node, words) ← lowerNamedModelWords reuseReads mapping body.raw words ownedSpelling scope
+    let (node, words) ← lowerNamedModelWords required reuseReads mapping body.raw words ownedSpelling scope
     let node : TSyntax `term := ⟨node⟩
     return ((← `(use_term $id => $node)).raw, words)
   if let `(owned_organization_word% $text:str in $body:term) := (⟨tree⟩ : TSyntax `term) then
-    return ← lowerNamedModelWords projections mapping body.raw words (some text) scope
+    return ← lowerNamedModelWords required projections mapping body.raw words (some text) scope
   if let `(export_term $name:ident => $body:term) := (⟨tree⟩ : TSyntax `term) then
     if isExportedModelWord body.raw then
-      let (node, words) ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
+      let (node, words) ← lowerNamedModelWords required projections mapping body.raw words ownedSpelling scope
       let some word := words.back? | Macro.throwErrorAt tree "exported model has no typed word"
       let node : TSyntax `term := ⟨node⟩
       let result ← `(export_term $name => $node)
@@ -3051,7 +3051,7 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
     -- A phrase consumed by the sentence may already be scheduled as a
     -- named input. Keep its original export on that binding, never a child.
     if let some direct := directPhraseExport? body then
-      let (node, lowered) ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
+      let (node, lowered) ← lowerNamedModelWords required projections mapping body.raw words ownedSpelling scope
       let node : TSyntax `term := ⟨node⟩
       let result ← `(export_term $name => $node)
       let linked := lowered.mapIdx fun i w =>
@@ -3059,13 +3059,14 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
       return (result.raw, linked)
   if ownedSpelling.isSome then
     if let `(($body:term)) := (⟨tree⟩ : TSyntax `term) then
-      return ← lowerNamedModelWords projections mapping body.raw words ownedSpelling scope
-  if let `(model $role:articleNodeRole $name:ident $[: $ty:term]? := $value:term => $body:term) :=
+      return ← lowerNamedModelWords required projections mapping body.raw words ownedSpelling scope
+  if let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term => $body:term) :=
       (⟨tree⟩ : TSyntax `term) then
-    let ty ← nodeValueType ty value
-    let bound := mkIdentFrom name (mapping ++ name.getId)
-    return ← lowerNamedModelWords projections mapping body.raw
-      (words.push ⟨name, bound, ty, value, some role, none, none, none, none⟩) ownedSpelling scope
+    if role.isSome || required.contains name.getId then
+      let ty ← nodeValueType ty value
+      let bound := mkIdentFrom name (mapping ++ name.getId)
+      return ← lowerNamedModelWords required projections mapping body.raw
+        (words.push ⟨name, bound, ty, value, role, none, none, none, none⟩) ownedSpelling scope
   if let some model := wordModel? tree then
     let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term
           $[at_slot $anchor:term]? => $render:term) := model |
@@ -3130,7 +3131,7 @@ private partial def lowerNamedModelWords (projections : Name → Bool × Bool) (
     let mut children := #[]
     let mut collected := words
     for child in args do
-      let (lowered, more) ← lowerNamedModelWords projections mapping child collected none scope
+      let (lowered, more) ← lowerNamedModelWords required projections mapping child collected none scope
       children := children.push lowered
       collected := more
     return (.node info kind children, collected)
@@ -3664,7 +3665,7 @@ private partial def stableWordExport (key : Name) (line : TSyntax `articleIndent
     window.isNone && children.any (stableWordExport key)
   | _ => false
 
-/-- Reuse the public concrete reference only for a direct projection of
+/-- Reuse the unique typed concrete reference only for a direct projection of
 this very identity. A category, a different name or an arbitrary computation
 cannot supply it. No lookup by spelling, article or declaration order. -/
 private partial def directReference (source : Name) (v : TSyntax `term) : Bool :=
@@ -3677,9 +3678,13 @@ private def exportedWordDeclaration (words : Array NamedModelWord) (mapping : Na
     (exported : TSyntax `ident) (scope : TSyntax `term) : MacroM (TSyntax `command) := do
   let id := modelExportName (mkIdentFrom exported (termExportName mapping exported.getId))
   let mut payload : TSyntax `term := word.bound
-  if word.role.isNone && word.organization.any (·.categoryReadings.isNone) then
-    let refs := words.filter fun w => w.role.isSome && w.type.raw.isIdent &&
-      w.type.raw.getId.getString! == "ObjectRef" && directReference word.bound.getId w.value
+  -- Export follows the typed identity edge even when the reference is
+  -- an internal prerequisite, independent of sentence field selection.
+  if word.organization.any (·.categoryReadings.isNone) then
+    let refs ← words.filterM fun w => do
+      unless w.type.raw.isIdent && directReference word.bound.getId w.value do return false
+      let [(`CnLaw.Objects.ObjectRef, [])] ← Macro.resolveGlobalName w.type.raw.getId | return false
+      return true
     if let #[ref] := refs then
       payload ← `(($(ref.value) : CnLaw.Objects.ObjectRef))
   `(@[legal_auxiliary "AI: typed model of the exported word"]
@@ -5633,7 +5638,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
   let promoted ← tree.rewriteBottomUpM fun stx => do
     let `(model $name:ident $[: $ty:term]? := $value:term => $body:term) :=
         (⟨stx⟩ : TSyntax `term) | return stx
-    unless selected.contains name.getId || inputs.contains name.getId do return stx
+    unless selected.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
   return some (promoted, inputs, checks)
 
@@ -5641,10 +5646,11 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
     (termScope : Option (TSyntax `term)) (inputs : NameSet)
     (initial : Array (TSyntax `command)) :
     MacroM (TSyntax `term × TSyntax `ident × TSyntax `ident × NameSet × Array (TSyntax `command)) := do
-  let explicit := words.filter (·.role.isSome)
+  let explicit := words.filter fun node =>
+    node.role.isSome && (!inputs.contains node.name.getId || node.field.isSome)
   -- Without an interface choice, infer only a unique final result. The same
   -- dependency walk used for scheduling must account for every other node.
-  let roots ← if explicit.isEmpty then do
+  let outputs ← if explicit.isEmpty then do
     let candidates := finalWords words
     if candidates.isEmpty then
       -- A cycle leaves no final result. Report the offending edge first.
@@ -5660,13 +5666,15 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
   let timeParam := mkIdentFrom mapping `Instant
   -- A prerequisite still participates in scheduling and term resolution.
   -- These operations do not require returning it as a separate result.
-  let outputs := roots.filter fun node => !inputs.contains node.name.getId || node.field.isSome
   let indexed := outputs.any temporalRoot
   let mut commands := initial
   let mut fields : Array Syntax := #[]
   let mut values : Array (TSyntax `term) := #[]
-  let (boundWords, order) ← scheduleModelNodes words
-    (roots ++ words.filter (fun w => w.field.isSome && w.role.isNone))
+  -- Preserve lexical scope for unqualified local names. Qualified forward
+  -- references still go through the same dependency scheduler.
+  let requested := words.filter fun w =>
+    inputs.contains w.name.getId || w.field.isSome || outputs.any (·.name.getId == w.name.getId)
+  let (boundWords, order) ← scheduleModelNodes words requested
   for node in order do
     let (bound, nodeType, nodeValue) := (node.bound, node.type, node.value)
     let description := Syntax.mkStrLit (if node.role.isSome then
@@ -5801,10 +5809,23 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
     return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
   return (result, checks)
 
+/-- Follow named dependencies once, independently of which projections
+    will be placed in the sentence constructor. -/
+private def dependencyClosure (deps : NameMap NameSet) (seeds : NameSet) : NameSet := Id.run do
+  let mut visited := seeds
+  let mut pending := seeds.toList
+  while let key :: rest := pending do
+    pending := rest
+    for child in (deps.getD key {}).toList do
+      unless visited.contains child do
+        visited := visited.insert child
+        pending := child :: pending
+  return visited
+
 /-- A rule composed from local models can coexist with independent
     sentence fields. Follow the inputs of selected results transitively:
     a helper used by a public query does not become a second result. -/
-private def sentenceRuleResults (item : Syntax) : MacroM Syntax := do
+private def sentenceRuleResults (item : Syntax) : MacroM (Syntax × NameMap NameSet) := do
   let mapping := item[2].getId
   let mut candidates : NameSet := {}
   let mut dependencies : NameMap NameSet := {}
@@ -5823,23 +5844,17 @@ private def sentenceRuleResults (item : Syntax) : MacroM Syntax := do
       let [(`CnLaw.RulePair.Rule, [])] ← Macro.resolveGlobalName head[0].getId | continue
       candidates := candidates.insert key
     inputs := reads.foldl (fun acc id => acc.insert id) inputs
-  if candidates.isEmpty then return item
-  let mut pending := inputs.toList
-  while let key :: rest := pending do
-    pending := rest
-    if let some refs := dependencies.find? key then
-      for ref in refs.toList do
-        unless inputs.contains ref do
-          inputs := inputs.insert ref
-          pending := ref :: pending
-  item.rewriteBottomUpM fun part => do
+  if candidates.isEmpty then return (item, dependencies)
+  let used := dependencyClosure dependencies inputs
+  let result ← item.rewriteBottomUpM fun part => do
     let `(model $name:ident : $ty:term := $value:term => $rest:term) :=
       (⟨part⟩ : TSyntax `term) | return part
     let key := mapping ++ name.getId
-    unless candidates.contains key && !inputs.contains key do return part
+    unless candidates.contains key && !used.contains key do return part
     let some refs := dependencies.find? key | return part
     unless refs.toList.any dependencies.contains do return part
     return (← `(model root_field $name:ident : $ty:term := $value => $rest)).raw
+  return (result, dependencies)
 
 /-- A declared field needs its phrase inputs before sentence construction.
 Reads from downstream queries must not promote private computations
@@ -5867,6 +5882,7 @@ private def inferPhraseFields (mapping : Name) (reads : NameSet) (stx : Syntax) 
         (rest.raw.isIdent && rest.raw.getId == node.getId) do return part
     unless reads.contains ((mapping.str "model").str "expected" ++ id.getId) do
       modify fun names => names.insert id.getId
+      return part
     return (← `(model root_field $id:ident $[: $ty:term]? := $value => $rest)).raw
   if body == chain.raw then return stx
   return (← `(Lean.Parser.Term.structInstField| $key:ident := fun $node:ident => $(⟨body⟩):term)).raw
@@ -6044,19 +6060,16 @@ macro_rules
         if let .str (.str (.str _ "model") "expected") _ := key then
           (reads[idx]!.contains key, others.any (·.contains key))
         else (false, false)
-      -- Each successful pass promotes at least one previously local
-      -- dependency. Stop at the first unchanged tree, including cycles.
+      -- Close over named dependencies without reclassifying their nodes
+      -- as public fields. Resolve a chain once, including cyclic inputs,
+      -- and leave cycle reporting to the existing declaration scheduler.
       let (queried, evidenceChecks) ← inferEvidenceQueries item.raw
-      let mut withDependencies ← sentenceRuleResults queried
-      let mut requested := if withDependencies == item.raw then reads[idx]! else articleReads {} withDependencies
-      let mut inputs : NameSet := {}
-      repeat
-        let (next, names) ← (withDependencies.rewriteBottomUpM
-          (inferPhraseFields item.raw[2].getId requested)).run inputs
-        inputs := names
-        if next == withDependencies then break
-        withDependencies := next
-        requested := articleReads {} withDependencies
+      let (results, deps) ← sentenceRuleResults queried
+      let mapping := item.raw[2].getId
+      let initial := if results == item.raw then reads[idx]! else articleReads {} results
+      let requested := dependencyClosure deps initial
+      let (withDependencies, inputs) ← (results.rewriteBottomUpM
+        (inferPhraseFields mapping requested)).run {}
       let authoredItem : TSyntax `articleSentenceSpec := ⟨withDependencies.rewriteBottomUp inferCollectedDependencies⟩
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
@@ -6187,7 +6200,7 @@ macro_rules
                 pure ⟨← relationAnchors group.members child.raw⟩
           let rows ← prepared.mapM (lowerRetainedLine inlineModel defaults editions)
           let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
-          let (assembled, words) ← lowerNamedModelWords projections mapping.getId
+          let (assembled, words) ← lowerNamedModelWords {} projections mapping.getId
             (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
           let mut seen : NameSet := {}
           for word in words do
@@ -6388,12 +6401,13 @@ macro_rules
           otherCitations.any (fun names => names.toList.any (fun n => n.getRoot == mapping.getId)) then
         (tree.rewriteBottomUpM (citePhraseFields mapping.getId (fun n => (fixedReads n).2))).run #[]
       else pure (tree, #[])
-      let lower := fun t => lowerNamedModelWords fixedReads mapping.getId t #[] none (some reuseScope)
-      let (loweredWords, words) ← lower tree
+      let lower := fun required t => lowerNamedModelWords required fixedReads mapping.getId t #[] none (some reuseScope)
+      let (loweredWords, words) ← lower inputs tree
       let (loweredWords, words, sentenceInputs, checks) ← match ← inferPhraseResult deferredNodes mapping.getId directChildren tree words with
         | some (promoted, privateInputs, checks) => do
-          let (lowered, fields) ← lower promoted
-          pure (lowered, fields, privateInputs.foldl (fun acc key => acc.insert key) inputs, checks)
+          let required := privateInputs.foldl (fun acc key => acc.insert key) inputs
+          let (lowered, fields) ← lower required promoted
+          pure (lowered, fields, required, checks)
         | none => pure (loweredWords, words, inputs, #[])
       let mut authoredTree : TSyntax `term := ⟨loweredWords⟩
       let mut seen : NameSet := {}
