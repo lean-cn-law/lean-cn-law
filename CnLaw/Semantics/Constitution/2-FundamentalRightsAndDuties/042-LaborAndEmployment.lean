@@ -210,12 +210,11 @@ formalized_article article42
             { explanation := "职责的价值表达，不推出处罚。" }
       | NOUN "职责" => model capacityModality : NKind := .duty => { explanation := "有劳动能力的公民的职责。" }
       , { formalization := fun node =>
-          model capacityDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId) FactStatus) :=
-            { applies := fun (scope, citizen, facts) =>
-                if capableLabor.everyone == .universal then capableLabor.links scope (citizen.and (facts capableLabor.capacity))
-                else .undetermined
-              blocked := fun _ => .negated
-              effect := (capableLabor.capacityModality, capableLabor.coveredLabor) } =>
+          model capacityDuty :=
+            (((CompiledCondition.fact.combine capableLabor.links
+              ((CompiledCondition.fact.atNode capableLabor.capacity).prepend .all)).underReading
+              (capableLabor.everyone == .universal)).toRule
+              (capableLabor.capacityModality, capableLabor.coveredLabor)) =>
           model capacityFor :=
             (fun (person : ObjectId) (scope : FactStatus) (classify : ObjectId → ObjectId → FactStatus)
                 (ability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

@@ -67,14 +67,10 @@ formalized_article article41
             model criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
               { explanation := "批评或建议的权利。" }
       , { formalization := fun node =>
-          model criticismRule :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, citizen, target) =>
-                if oversight.anyTarget == .universal then
-                  scope.and (citizen.and (FactStatus.any (oversight.targets.map target)))
-                else .undetermined
-              blocked := fun _ => .negated
-              effect := (oversight.criticismRight, oversight.opinions) } =>
+          model criticismRule :=
+            (((((CompiledCondition.fact.atNodes oversight.targets FactStatus.any).prepend .all).withScope).underReading
+              (oversight.anyTarget == .universal)).toRule
+              (oversight.criticismRight, oversight.opinions)) =>
           model opinionsFor :=
             (fun (person target : ObjectId) (scope : FactStatus)
                 (citizen : ObjectId → ObjectId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
@@ -289,14 +285,10 @@ formalized_article article41
             model retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
               { explanation := "报复独立判断，不要求同时有压制。" }
       , { formalization := fun node =>
-          model retaliationRule :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
-            { applies := fun (scope, person, evidence) =>
-                if prohibitRetaliation.anyPerson == .universal then
-                  scope.and (person.and (FactStatus.any (prohibitRetaliation.acts.map evidence)))
-                else .undetermined
-              blocked := fun _ => .negated
-              effect := prohibitRetaliation.ban } =>
+          model retaliationRule :=
+            (((((CompiledCondition.fact.atNodes prohibitRetaliation.acts FactStatus.any).prepend .all).withScope).underReading
+              (prohibitRetaliation.anyPerson == .universal)).toRule
+              prohibitRetaliation.ban) =>
           model retaliationAt :=
             (fun (actor event target : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)

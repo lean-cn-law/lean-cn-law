@@ -851,6 +851,18 @@ open CnLaw.Organization in
     run (fun a b => let observed := b; a.and observed) == run FactStatus.and &&
     run (fun a b => a.and b.not) == .undetermined
 
+-- An unsupported reading cannot decide even a negative scope observation.
+open CnLaw.Organization in
+#guard
+  let input : CompiledCondition FactStatus := ⟨id, [`observed]⟩
+  let plan := input.withScope
+  let run := fun supported => ((plan.underReading supported).toRule CnLaw.NKind.right).activeStatus
+  (plan.underReading false).inputs == [`observed] &&
+    [.established, .negated, .undetermined].all fun scope =>
+      [.established, .negated, .undetermined].all fun fact =>
+        run true (scope, fact) == scope.and fact &&
+        run false (scope, fact) == .undetermined
+
 -- Scope stays outside the chosen group. Negation must not negate scope.
 open CnLaw.Organization in
 example (scope a b : FactStatus) (group : ConditionGrouping) :

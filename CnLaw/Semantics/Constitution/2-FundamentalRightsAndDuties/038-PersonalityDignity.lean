@@ -106,17 +106,11 @@ formalized_article article38
               { explanation := "原文中为一项，不自行拆成两个独立禁项。" }
       , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
           formalization := fun node =>
-            model prohibition :
-              (CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × (ObjectId → FactStatus))
-                (NKind × List ObjectId) FactStatus) :=
-              { applies := fun (scope, identity, evidence) =>
-                  let acted := FactStatus.any (prohibitedDignityActs.acts.map evidence)
-                  if prohibitedDignityActs.allMethods == .universal then
-                    scope.and (prohibitedDignityActs.directedConduct identity acted)
-                  else .undetermined
-                blocked := fun _ => .negated
-                effect := (prohibitedDignityActs.banModality, prohibitedDignityActs.acts) } =>
+            model prohibition :=
+              ((((CompiledCondition.fact.combine prohibitedDignityActs.directedConduct
+                (CompiledCondition.fact.atNodes prohibitedDignityActs.acts FactStatus.any)).withScope).underReading
+                (prohibitedDignityActs.allMethods == .universal)).toRule
+                (prohibitedDignityActs.banModality, prohibitedDignityActs.acts)) =>
             model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →

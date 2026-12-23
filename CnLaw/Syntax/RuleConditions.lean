@@ -233,6 +233,13 @@ def CompiledCondition.withScope (plan : CompiledCondition Facts) :
     CompiledCondition (FactStatus × Facts) :=
   plan.prepend .all
 
+/-- A plan may require a particular interpretation of its source. When
+that reading is unavailable, its facts cannot decide the question. Keep
+the input identities for review without claiming the rule is inapplicable. -/
+def CompiledCondition.underReading (plan : CompiledCondition Facts) (supported : Bool) :
+    CompiledCondition Facts :=
+  if supported then plan else { plan with evaluate := fun _ => .undetermined }
+
 /-- Apply the effect selected by the interpretation to the compiled
 condition. Scope, actor and case checks come from the same observation.
 An absent exception clause imposes no block. A declared exception is

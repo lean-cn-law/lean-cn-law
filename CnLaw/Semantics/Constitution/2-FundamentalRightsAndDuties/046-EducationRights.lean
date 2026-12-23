@@ -121,18 +121,11 @@ formalized_article article46
               model development : ObjectId := ⟨"cn.constitution.art46.development"⟩ =>
                 { explanation := "培养的目标，不等于已达到某项发展指标。" }
       , { formalization := fun node =>
-            model cultivationRule :
-              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
-                (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-              { applies := fun (scope, actor, evidence) =>
-                  let covered := FactStatus.any (cultivateFullDevelopment.groups.map evidence)
-
-                  scope.and ((actor cultivateFullDevelopment.state).and covered)
-                blocked := fun _ => .negated
-                effect := (cultivateFullDevelopment.cultivation, cultivateFullDevelopment.development,
-                  cultivateFullDevelopment.comprehensive,
-
-                  cultivateFullDevelopment.dimensions) } =>
+            model cultivationRule :=
+              ((((CompiledCondition.fact.atNode cultivateFullDevelopment.state).combine FactStatus.and
+                (CompiledCondition.fact.atNodes cultivateFullDevelopment.groups FactStatus.any)).withScope).toRule
+                (cultivateFullDevelopment.cultivation,
+                cultivateFullDevelopment.development, cultivateFullDevelopment.comprehensive, cultivateFullDevelopment.dimensions)) =>
             model coversDimension :
               (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun candidate evidence =>
