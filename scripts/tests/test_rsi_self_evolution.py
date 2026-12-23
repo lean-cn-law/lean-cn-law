@@ -510,6 +510,126 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
             ("enable", "trusted_head_approved_clean"),
         )
 
+    def test_workflow_health_detects_startup_and_main_failures_ignoring_pr_ci(self) -> None:
+        sample = [
+            {
+                "path": ".github/workflows/pr-governance.yml",
+                "name": "PR Governance",
+                "runs": [
+                    {"status": "completed", "conclusion": "startup_failure", "event": "pull_request_target", "head_branch": "feat/x", "created_at": "2026-12-23T10:00:00Z"},
+                    {"status": "completed", "conclusion": "startup_failure", "event": "pull_request_target", "head_branch": "feat/y", "created_at": "2026-12-23T09:00:00Z"},
+                ],
+            },
+            {
+                "path": ".github/workflows/ci.yml",
+                "name": "Verify",
+                "runs": [
+                    {"status": "completed", "conclusion": "failure", "event": "pull_request", "head_branch": "feat/broken-contrib", "created_at": "2026-12-23T10:00:00Z"},
+                    {"status": "completed", "conclusion": "cancelled", "event": "push", "head_branch": "main", "created_at": "2026-12-23T09:30:00Z"},
+                    {"status": "completed", "conclusion": "success", "event": "push", "head_branch": "main", "created_at": "2026-12-23T09:00:00Z"},
+                ],
+            },
+            {
+                "path": ".github/workflows/national-z3-replay.yml",
+                "name": "National Z3 replay",
+                "runs": [
+                    {"status": "completed", "conclusion": "failure", "event": "schedule", "head_branch": "main", "created_at": "2026-12-23T08:00:00Z"},
+                    {"status": "completed", "conclusion": "success", "event": "schedule", "head_branch": "main", "created_at": "2026-12-22T08:00:00Z"},
+                ],
+            },
+        ]
+        health = rse.analyze_workflow_health(sample)
+        by_path = {h["path"]: h for h in health}
+        self.assertTrue(by_path[".github/workflows/pr-governance.yml"]["broken"])
+        self.assertEqual(by_path[".github/workflows/pr-governance.yml"]["consecutive_failures"], 2)
+        self.assertFalse(by_path[".github/workflows/ci.yml"]["broken"])
+        self.assertTrue(by_path[".github/workflows/national-z3-replay.yml"]["broken"])
+        self.assertEqual(by_path[".github/workflows/national-z3-replay.yml"]["consecutive_failures"], 1)
+
+    def test_build_agent_evolution_queue_prioritizes_and_embeds_parseable_json(self) -> None:
+        analysis = {
+            "generated_at": NOW.isoformat(),
+            "open_total": 10,
+            "open_ready": 8,
+            "open_drafts": 2,
+            "bot_thread_deadlocks": [{"number": 401, "author": "a", "outdated_bot_thread_ids": ["T1"]}],
+            "stale_cr_deadlocks": [{"number": 402, "author": "b", "stale_crs": [{"reviewer": "r", "old_sha": "abc"}]}],
+            "multi_round_prs": [{"number": 403, "author": "c", "cr_rounds": 3, "circuit_breaker": True, "title": "stuck"}],
+            "conflict_hotspots": [{"path": "docs/README.md", "conflict_prs": 3, "pr_numbers": [404, 405, 406]}],
+            "draft_lifecycle": {"active_or_reserved": [], "relay_eligible": [], "stale_warn_eligible": [{"number": 407}], "stale_close_eligible": []},
+        }
+        pulse = {
+            "available": True,
+            "transition_windows": [
+                {"path": "scripts/verification/semantics_conformance_transition.json", "expires_on": "2026-12-20", "days_left": -3, "expired": True, "pr_count": 25},
+                {"path": "scripts/verification/normverify_transition.json", "expires_on": "2026-12-25", "days_left": 2, "expired": False, "pr_count": 10},
+            ],
+            "subtraction_candidates": {
+                "skills_near_cap": [{"path": ".agents/skills/demo/SKILL.md", "lines": 152}],
+                "large_scripts": [{"path": "scripts/giant.py", "lines": 2500}],
+            },
+        }
+        wf_health = [
+            {"path": ".github/workflows/pr-governance.yml", "name": "PR Governance", "broken": True, "latest_conclusion": "startup_failure", "latest_at": "2026-12-23T10:00", "consecutive_failures": 3, "latest_url": ""}
+        ]
+        clusters = [
+            {"cluster": "作者审稿对等与一次收敛", "is_emerging": False, "pr_count": 3, "suggestion_count": 3, "pr_numbers": [1, 2, 3], "promote_to_infra_pr": True, "samples": [{"pr": 1, "author": "r", "state": "OPEN", "text": "预检漏检某项"}]},
+            {"cluster": rse.EMERGING_CLUSTER, "is_emerging": True, "pr_count": 1, "suggestion_count": 1, "pr_numbers": [4], "promote_to_infra_pr": False, "samples": [{"pr": 4, "author": "r", "state": "MERGED", "text": "新创意方向"}]},
+        ]
+        comm = {
+            "open_issues_total": 5,
+            "unresponded_issues": [{"number": 900, "author": "u", "age_days": 4.0, "title": "无人回复"}],
+            "open_discussions_total": 2,
+            "unanswered_discussions": [{"number": 88, "title": "讨论"}],
+            "active_discussions": [{"number": 88, "title": "讨论", "category": "Ideas", "comment_count": 0}],
+            "radar_proposals": [],
+        }
+
+        queue = rse.build_agent_evolution_queue(
+            analysis, clusters, repo_pulse=pulse, community=comm, workflow_health=wf_health
+        )
+        ids = [t["id"] for t in queue]
+        self.assertEqual(queue[0]["priority"], "P0")
+        self.assertEqual(queue[1]["priority"], "P0")
+        self.assertIn("P0-WF-pr-governance", ids)
+        self.assertIn("P0-DEBT-semantics_conformance", ids)
+        self.assertIn("P1-BOT-DEADLOCK", ids)
+        self.assertIn("P1-STALE-CR", ids)
+        self.assertIn("P1-CIRCUIT-BREAKER", ids)
+        self.assertIn("P1-HOTSPOT-1", ids)
+        self.assertIn("P1-EVOL-1", ids)
+        self.assertIn("P2-EXPIRING-normverify", ids)
+        self.assertIn("P2-SKILL-CAP", ids)
+        self.assertIn("P2-SCRIPT-SUBTRACT", ids)
+
+        md = rse.render_radar_markdown(
+            analysis, clusters, repo_pulse=pulse, community=comm, workflow_health=wf_health, queue=queue
+        )
+        self.assertIn(rse.QUEUE_JSON_START, md)
+        self.assertIn(rse.QUEUE_JSON_END, md)
+        start = md.index(rse.QUEUE_JSON_START) + len(rse.QUEUE_JSON_START)
+        end = md.index(rse.QUEUE_JSON_END)
+        fenced = md[start:end].strip()
+        raw_json = fenced.removeprefix("```json").removesuffix("```").strip()
+        parsed = json.loads(raw_json)
+        self.assertEqual([t["id"] for t in parsed], ids)
+
+        compact = rse.render_agent_queue_markdown(queue, generated_at=NOW.isoformat(), offline=False)
+        self.assertIn("P0-WF-pr-governance", compact)
+
+    def test_agent_queue_offline_cli_runs_without_github_calls(self) -> None:
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        with patch.object(rse, "_gh_graphql", side_effect=AssertionError("must not call GitHub")):
+            with redirect_stdout(buf):
+                rc = rse.main(["--agent-queue", "--offline", "--format", "json", "--repo-root", str(ROOT)])
+        self.assertEqual(rc, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertTrue(payload["offline"])
+        self.assertIsInstance(payload["tasks"], list)
+
 
 if __name__ == "__main__":
     unittest.main()
