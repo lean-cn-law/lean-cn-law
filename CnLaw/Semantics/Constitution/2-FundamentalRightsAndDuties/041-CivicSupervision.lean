@@ -140,15 +140,13 @@ formalized_article article41
             model filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
               { explanation := "提出申诉、控告或检举的权利。" }
       , { formalization := fun node =>
-          model filingRule :
-            (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-            { applies := fun (scope, citizen, actor, receiver, alleged) =>
-                let subject := if oversight.anyRespondent == .universal then
-                    FactStatus.any (oversight.respondents.map actor) else .undetermined
-                let allege := (alleged oversight.unlawful).or (alleged oversight.dereliction)
-                scope.and (citizen.and (subject.and (receiver.and allege)))
-              blocked := fun _ => .negated
-              effect := (oversight.filingRight, oversight.forms) } =>
+          model filingRule :=
+            (((CompiledCondition.fact.atNodes oversight.respondents FactStatus.any).underReading
+                (oversight.anyRespondent == .universal)
+              |>.combine FactStatus.and
+                (((CompiledCondition.fact.atNode oversight.unlawful).sameCase FactStatus.or
+                  (CompiledCondition.fact.atNode oversight.dereliction)).prepend .all)
+              |>.prepend .all |>.withScope |>.toRule (oversight.filingRight, oversight.forms))) =>
           model filingFor :=
             (fun (person respondent matter receiver : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)

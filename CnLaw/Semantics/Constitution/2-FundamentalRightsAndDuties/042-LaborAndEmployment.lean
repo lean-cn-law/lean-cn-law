@@ -269,15 +269,12 @@ formalized_article article42
             (eitherEmployer : FactStatus → FactStatus → FactStatus) (collectiveOrganization urbanRural : ObjectId) =>
           do
             let [(enterprise, nature)] := [earlier, later].reduceOption | none
-            let duty : CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus) × (ObjectId → FactStatus))
-                (NKind × ObjectId) FactStatus := {
-              applies := fun (scope, person, employer, collective) =>
-                if allWorkers == CnLaw.LegalModel.ScopeQuantifier.universal then
-                  scope.and (person.and (eitherEmployer (employer enterprise nature) (collective collectiveOrganization)))
-                else .undetermined
-              blocked := fun _ => .negated
-              effect := (workDuty, attitude) }
+            let duty :=
+              ((CompiledCondition.fact.atNode nature).atNode enterprise
+                |>.combine eitherEmployer (CompiledCondition.fact.atNode collectiveOrganization)
+                |>.prepend .all |>.withScope
+                |>.underReading (allWorkers == CnLaw.LegalModel.ScopeQuantifier.universal)
+                |>.toRule (workDuty, attitude))
             return (duty, fun (person employer : ObjectId) (scope : FactStatus)
                 (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
                 (classify : ObjectId → ObjectId → ObjectId → FactStatus)

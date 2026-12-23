@@ -83,20 +83,16 @@ formalized_article article44
               model retirementSystem : ObjectId := ⟨"cn.constitution.art44.retirementSystem"⟩ =>
                 { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
       , { formalization := fun node =>
-            model implement :
-              (CnLaw.RulePair.Rule
-                (FactStatus × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
-                  (ObjectId → ObjectId → FactStatus))
-                (NKind × ObjectId) FactStatus) :=
-              { applies := fun (scope, actor, belongsAs, legal) =>
-                  let staff := FactStatus.any (implementRetirement.employerKinds.map
-                    (belongsAs implementRetirement.employees))
-
-                  let official := belongsAs implementRetirement.officials implementRetirement.stateOrgan
-                  scope.and ((actor implementRetirement.state).and
-                    ((implementRetirement.accordingTo legal implementRetirement.law implementRetirement.legalBasis).and (staff.or official)))
-                blocked := fun _ => .negated
-                effect := (implementRetirement.implementationModality, implementRetirement.retirementSystem) } =>
+            model implement :=
+              ((CompiledCondition.fact.atNode implementRetirement.state).combine FactStatus.and
+                (((CompiledCondition.fact.atNodes implementRetirement.employerKinds FactStatus.any).atNode
+                    implementRetirement.employees
+                  |>.sameCase FactStatus.or
+                    ((CompiledCondition.fact.atNode implementRetirement.stateOrgan).atNode implementRetirement.officials))
+                  |>.combine (fun eligible basis => basis.and eligible)
+                    ⟨fun legal => implementRetirement.accordingTo legal implementRetirement.law
+                      implementRetirement.legalBasis, []⟩)
+                |>.withScope |>.toRule (implementRetirement.implementationModality, implementRetirement.retirementSystem)) =>
             model systemAt :=
               (fun (person unit event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (appointment : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
