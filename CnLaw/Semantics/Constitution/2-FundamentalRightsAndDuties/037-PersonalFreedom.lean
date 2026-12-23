@@ -166,12 +166,8 @@ formalized_article article37
                      (`procuratorateDecision, fun (_, _, _, _, decision, _, _) => decision),
                      (`courtDecision, fun (_, _, _, _, _, decision, _) => decision),
                      (`publicSecurityExecution, fun (_, _, _, _, _, _, execution) => execution)]
-                  return {
-                    applies := fun facts =>
-                      let (inScope, citizen, arrest, _, _, _, _) := facts
-                      inScope.and (citizen.and (arrest.and (procedure.evaluate facts)))
-                    blocked := fun _ => .negated
-                    effect := (arrestProtection.arrestModality, arrestProtection.arrest) }) =>
+                  return procedure.toRule (arrestProtection.arrestModality, arrestProtection.arrest)
+                    (fun (inScope, citizen, arrest, _, _, _, _) => [inScope, citizen, arrest])) =>
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree

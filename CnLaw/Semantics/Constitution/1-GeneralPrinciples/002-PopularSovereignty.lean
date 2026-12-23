@@ -142,13 +142,13 @@ formalized_article article2
 
   | S publicManagement source 2 "3"
     -- AI 层级原文：句子｜人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。
-    | NOUN "人民" =>
+    | NOUN "人民" .nsubj =>
         use_term popularSovereignty.peopleTerm as actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" , { explanation := "引出三个管理分支共同适用的具体法律依据，不作授权结论。" }
+        | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
@@ -156,7 +156,7 @@ formalized_article article2
           | NOUN "规定" =>
               model legalBasis : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
-                  { explanation := "「法律规定」是管理活动的法定依据要求；具体依据与程序须另查实际适用法律。"
+                  { explanation := "此处按名词性「规定」理解。「法律规定了什么」也可能省略宾语，具体依据与程序须另查适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
         , { description := "以法律规定为依据。" }
       | PUNCT "，" .punct
@@ -179,7 +179,7 @@ formalized_article article2
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
         , { description := "说明管理采用的途径和形式。" }
       | PUNCT "，" .punct
-      | VERB  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
+      | VERB collect actions  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
         | VERB  -- AI 层级原文：动词短语｜管理国家事务
           | VERB "管理" =>
               model action : CnLaw.Objects.ObjectId :=
@@ -187,7 +187,7 @@ formalized_article article2
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
           | NOUN  -- AI 层级原文：名词短语｜国家事务
-            | NOUN "国家" =>
+            | NOUN "国家" .compound =>
                 model stateDomain := stateNature.subject =>
                   { explanation := "限定国家事务是国家层面的管理对象，不指行使者。" }
             | NOUN "事务" =>
@@ -219,7 +219,7 @@ formalized_article article2
         | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
           | NOUN  -- AI 层级原文：名词短语｜社会事务
-            | NOUN "社会" =>
+            | NOUN "社会" .compound =>
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>
                   { explanation := "限制社会事务范围，不将社会与国家机关混同。" }
             | NOUN "事务" =>
@@ -237,24 +237,23 @@ formalized_article article2
               publicManagement.managementGrouping.combinePair =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
-            model managementContext :
-              ((ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun statute channels =>
-                let readers : List (Lean.Name × (Unit → FactStatus)) :=
-                    [(`legalBasis, fun _ => statute publicManagement.statute publicManagement.legalBasis),
-                     (`channels, fun _ => channels publicManagement.channel meansScope.subject)]
-                match CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax readers with
-                | .ok rule => rule.evaluate ()
-                | .error _ => .undetermined) =>
-            model managementInputsFor :
-              (ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
-              (fun actor action matter evidence =>
-                if actor == publicManagement.actor &&
-                    [(publicManagement.action, publicManagement.stateAffairs),
-                     (publicManagement.manageEconomy, publicManagement.economyCulture),
-                     (publicManagement.manageSociety, publicManagement.socialAffairs)].contains (action, matter)
-                then some (managementContext (fun _ => evidence matter) (fun _ => evidence matter))
+            model managementPlan :=
+              (CnLaw.Syntax.ClauseTree.conditionPlan publicManagement.syntax fun
+                  (read : (ObjectId → ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) key =>
+                if key == `legalBasis then some (read.1 publicManagement.statute publicManagement.legalBasis)
+                else if key == `channels then some (read.2 publicManagement.channel meansScope.subject)
                 else none) =>
+            model managementContext :=
+              (fun statute channels =>
+                match publicManagement.managementPlan with
+                | .ok plan => plan.evaluate (statute, channels)
+                | .error _ => .undetermined) =>
+            model managementInputsFor :=
+              (fun actor action matter (evidence : ObjectId → ObjectId → FactStatus) =>
+                match publicManagement.managementPlan with
+                | .ok plan => plan.inScope publicManagement.actor publicManagement.actions actor action matter
+                    (fun _ => evidence matter, fun _ => evidence matter)
+                | .error _ => none) =>
             model managementAt :=
               (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt Day) (event method : ObjectId)
                   actor action matter =>
@@ -552,7 +551,8 @@ private def managementRule := publicManagement.model.expected
 example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus)
     (outside : (actor == publicManagement.actor) = false) :
     publicManagement.managementInputsFor actor action matter facts = none := by
-  simp [publicManagement.managementInputsFor, outside]
+  simp [publicManagement.managementInputsFor, CnLaw.Syntax.CompiledCondition.inScope, outside]
+  split <;> rfl
 
 -- Independent source keys and arbitrary facts detect cross-matter reads,
 -- even when a finite sample has equal values for two matters.

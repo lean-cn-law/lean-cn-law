@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
+import CnLaw.Syntax.RuleConditions
 import CnLaw.Syntax.EditionRegistry
 import CnLaw.Kernel.Objects
 import CnLaw.Kernel.NumericBounds
@@ -778,12 +779,35 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
 formalized_article conditionRoles retained_from .enacted2020 where
   | S keyedGroup source 152 "1"
     | NOUN .any
-      | ADJ condition first
+      | ADJ condition
         | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
-      | NOUN condition second
+      | NOUN condition
         | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
 
 example : keyedGroup.model.Shape := ⟨keyedGroup.first, keyedGroup.second⟩
+
+-- Both branches use the same realized tree, but read independent evidence.
+-- An exception is subtracted only from this rule, never from the original facts.
+open CnLaw.Organization in
+#guard
+  let query := fun (isException : Bool) =>
+    keyedGroup.syntax.conditionPlan fun (facts : Nat × Option Bool × FactStatus) key =>
+      if key == `first then
+        if isException then facts.2.1.map FactStatus.ofBool
+        else some (FactStatus.ofBool (facts.1 ≥ 3))
+      else if key == `second then some .negated else none
+  match query false, query true with
+  | .ok applies, .ok exceptionPlan =>
+    let rule := applies.toRule (CnLaw.NKind.right, keyedGroup.first) (fun facts => [facts.2.2])
+    let limited := applies.toRule rule.effect (fun facts => [facts.2.2]) (some exceptionPlan)
+    applies.inputs == [`first, `second] &&
+      rule.activeStatus (3, none, .established) == .established &&
+      limited.activeStatus (3, none, .established) == .undetermined &&
+      limited.activeStatus (3, some true, .established) == .negated &&
+      limited.activeStatus (3, some false, .established) == .established &&
+      limited.activeStatus (2, some false, .established) == .negated &&
+      limited.activeStatus (3, some false, .negated) == .negated
+  | _, _ => false
 
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
@@ -806,8 +830,9 @@ formalized_article relationArguments retained_from .enacted2020 where
       | NOUN "B" => model target : ObjectId := ⟨"b"⟩ => { explanation := "Target." }
       , { formalization := fun node =>
           model edge : (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
-            ⟨(fun role => if role then .inl governedPair.origin else .inr governedPair.target),
-              governedPair.link⟩ => node }
+            (let endpoints : Bool → ObjectId ⊕ ObjectId := fun role =>
+               if role then .inl governedPair.origin else .inr governedPair.target
+             ⟨endpoints, governedPair.link⟩) => node }
 
 example : governedPair.model.Shape := ⟨governedPair.origin, governedPair.target⟩
 
@@ -865,7 +890,7 @@ example : twoPolicies.model.Shape := ⟨twoPolicies.assess⟩
 open CnLaw.Organization in
 formalized_article guardedExample retained_from .enacted2020 where
   | S guardedCase source 146 "1"
-    | NOUN "A" => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
+    | NOUN "A" .nsubj => model agent : ObjectId := ⟨"a"⟩ => { explanation := "Agent." }
     | VERB
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       | VERB "X" => model repeated := guardedCase.act => { explanation := "Same act." }
@@ -873,7 +898,8 @@ formalized_article guardedExample retained_from .enacted2020 where
       , { formalization := fun node =>
           model checkAt : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → Option FactStatus) :=
             (fun who what facts =>
-              if who == guardedCase.agent && what == guardedCase.repeated
+              let applicable := who == guardedCase.agent && what == guardedCase.repeated
+              if applicable
               then some (facts who guardedCase.observation) else none) => node }
 
 example : guardedCase.model.Shape := ⟨guardedCase.agent, guardedCase.act⟩

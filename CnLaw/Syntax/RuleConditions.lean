@@ -146,4 +146,37 @@ def ClauseTree.compileInputs (tree : ClauseTree Component)
   unless result.inputs == readers.map Prod.fst do throw .missingOperand
   return result
 
+/-- Compile the tree once, leaving the evidence context open. The observation
+may use a dated relation, an authority check or a computed comparison.
+An unresolved reference stays visible in the plan and is unknown when read.
+Malformed scopes and repeated keys still fail during compilation. -/
+def ClauseTree.conditionPlan (tree : ClauseTree Component)
+    (resolve : Facts → Lean.Name → Option FactStatus) :
+    Except ConditionError (CompiledCondition Facts) :=
+  tree.compileCondition fun key => some fun facts => (resolve facts key).getD .undetermined
+
+/-- Apply a condition to the participant and the action–object pairs of a
+governed coordination. A different participant or event domain is outside
+the rule, independently of what the evidence provider would answer. -/
+def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
+    (plan : CompiledCondition Facts) (subject : Actor)
+    (members : List (Action × Matter × Qualifiers))
+    (actor : Actor) (action : Action) (matter : Matter) (facts : Facts) : Option FactStatus :=
+  if actor == subject && members.any (fun entry => entry.1 == action && entry.2.1 == matter)
+  then some (plan.evaluate facts) else none
+
+/-- Apply the effect selected by the interpretation to the compiled
+condition. Scope, actor and case checks come from the same observation.
+An absent exception clause imposes no block. A declared exception is
+evaluated in exactly the same context, preserving unresolved evidence. -/
+def CompiledCondition.toRule (plan : CompiledCondition Facts)
+    (effect : Effect) (scope : Facts → List FactStatus)
+    (exceptionPlan : Option (CompiledCondition Facts) := none) :
+    RulePair.Rule Facts Effect FactStatus where
+  applies facts := (scope facts).foldr FactStatus.and (plan.evaluate facts)
+  blocked facts := match exceptionPlan with
+    | none => .negated
+    | some plan => plan.evaluate facts
+  effect := effect
+
 end CnLaw.Syntax

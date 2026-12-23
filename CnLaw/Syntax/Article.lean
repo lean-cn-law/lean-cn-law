@@ -3454,7 +3454,7 @@ syntax (name := articleSourceParagraphWindows) atomic(
 -- Contextual keywords here leave ordinary Lean identifiers available.
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
-syntax &"condition " ident : articlePhraseExport
+syntax &"condition" (ppSpace ident)? : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
 syntax articleModelIntro ident " := " term:max : articlePhraseExport
 syntax articleModelIntro ident : articlePhraseExport
@@ -3970,7 +3970,10 @@ private partial def nominalFields? (line : TSyntax `articleIndentedLine) :
     return (key, #[])
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
   guard (tag.getId == `NOUN && marks.all (·.getId == `conj) && window.isNone &&
-    exports.isEmpty && name.isNone && pair.isNone && !children.any directConjunct)
+    exports.all (fun e => match e with
+      | `(articlePhraseExport| export_term $_:ident [$_parts:str,*]) => true
+      | `(articlePhraseExport| export_term $_:ident) => true
+      | _ => false) && name.isNone && pair.isNone && !children.any directConjunct)
   let mut head := none
   let mut fields := #[]
   for child in children do
@@ -4229,14 +4232,14 @@ private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Opt
   unless line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return none
   let keys := line.raw[4].getArgs.filterMap fun spec =>
     match (⟨spec⟩ : TSyntax `articlePhraseExport) with
-    | `(articlePhraseExport| condition $key:ident) => some key
+    | `(articlePhraseExport| condition $[$key:ident]?) => some key
     | _ => none
   if keys.isEmpty then return none
   let #[key] := keys | Macro.throwErrorAt line "duplicate condition anchor"
-  let hits := (line.raw[7].getArgs.flatMap conditionRoots).filter (·.getId == key.getId)
-  unless hits.size == 1 do
-    Macro.throwErrorAt key "condition must name a unique operand within this scope"
-  return some key.getId
+  let hits := (line.raw[7].getArgs.flatMap conditionRoots).filter fun id =>
+    key.all (·.getId == id.getId)
+  let #[found] := hits | Macro.throwErrorAt line "condition must name a unique operand within this scope"
+  return some found.getId
 
 private def namedOperation? (spec : TSyntax `articlePhraseExport) : Option (TSyntax `ident) :=
   match spec with
@@ -4306,7 +4309,7 @@ private def fixedApplication (mapping : Name) (op : TSyntax `term)
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
-    (inputs : Array Name := #[]) (scopeKey : Option Name := none) :
+    (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false) :
     MacroM (TSyntax `labelledTree) := do
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [- $depth:num]
@@ -4521,7 +4524,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       lowerIndentedLine (← inheritParentRelation parent child line.raw
           (directSeparator parent children index)) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
-        (if inputs.isEmpty then selections[index]! else inputs) scopes[index]!
+        (if inputs.isEmpty then selections[index]! else inputs) scopes[index]! (explicit && grouped)
     let tree ← lowerPhraseTags tag marks native
     let tree ← match endpoints with
       | none => pure tree
@@ -4552,11 +4555,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id [$parts:str,*] => $child)
       | `(articlePhraseExport| export_term $id:ident) =>
         child ← `(export_term $id => $child)
-      | `(articlePhraseExport| condition $_:ident) => pure ()
+      | `(articlePhraseExport| condition $[$_:ident]?) => pure ()
       | `(articlePhraseExport| collect $id:ident) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
-        child ← `(model root_field $id : (type_of% $values) := $values => $child)
+        child ← if governedGroup then `(model $id:ident : (type_of% $values) := $values => $child)
+          else `(model root_field $id : (type_of% $values) := $values => $child)
       | `(articlePhraseExport| model $id:ident := $value:term) =>
         if named.any (·.getId == id.getId) then
           child ← `(model root_field $id:ident : ConditionGrouping := $value:term => $child:term)
@@ -5409,14 +5413,15 @@ private def operationInput? (spec : TSyntax `articlePhraseExport) : Option Name 
   guard (op.raw.isIdent && (namedOperation? spec).isNone)
   return id.getId
 
-/-- A decision over a tuple of facts, independent of the evidence provider. -/
-private def evidenceFold (ty : TSyntax `term) : MacroM Bool := do
+/-- A homogeneous reduction depends on its input and output types, not
+on the name of the evidence type or how the author wrote the reducer. -/
+private def homogeneousReduction (ty : TSyntax `term) : MacroM Bool := do
+  let `(($domain:term → $codomain:ident)) := ty | return false
+  let [(result, [])] ← Macro.resolveGlobalName codomain.getId | return false
   let status := fun (t : Syntax) => do
     if !t.isIdent then return false
-    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName t.getId | return false
-    return true
-  let `(($domain:term → $codomain:term)) := ty | return false
-  unless ← status codomain.raw do return false
+    let [(input, [])] ← Macro.resolveGlobalName t.getId | return false
+    return input == result
   let mut cursor := domain
   let mut arity := 0
   while true do
@@ -5436,13 +5441,54 @@ private def promoteResults (selected : NameSet) (tree : Syntax) : MacroM Syntax 
     unless selected.contains name.getId do return stx
     return (← `(model root_field $name:ident $[: $ty:term]? := $value => $body)).raw
 
+/-- Project grammatical arguments before lowering the words. Only actual
+subject, predicate and object heads participate. A qualified nominal
+contributes its head, never every word in its subtree. -/
+private def grammaticalArguments (mapping : Name) (children : Array (TSyntax `articleIndentedLine)) :
+    MacroM (Array (TSyntax `articleIndentedLine)) := do
+  let subjects := children.filterMap fun c => do
+    let `(articleIndentedLine| | $_:ident $_:str . $rel:ident => $term:term) := c | none
+    guard (rel.getId == `nsubj)
+    if let `(use_term $_:ident as $key:ident => $_:term) := term then return key
+    conditionWordName? term
+  let #[agent] := subjects | return children
+  let #[predicate] := children.filter (fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+    c.raw[1].getId == `VERB) | return children
+  let mut slots := ({} : NameSet).insert agent.getId
+  let parts := predicate.raw[7].getArgs.map fun n => (⟨n⟩ : TSyntax `articleIndentedLine)
+  for part in parts do
+    if localWord `VERB part then
+      if let #[verb] := selectedWordIds part.raw then slots := slots.insert verb.getId
+    if let `(articleIndentedLine| | $tag:ident collect $_:ident $members:articleIndentedLine* $[, $_:term]?) := part then
+      unless tag.getId == `VERB do continue
+      for member in members do
+        if coordinationSeparator member then continue
+        let some (v, obj) := localPair? `VERB member | return children
+        let #[verb] := selectedWordIds v.raw | return children
+        let some (head, _) := nominalFields? obj | return children
+        slots := (slots.insert verb.getId).insert head.getId
+  -- A reference to an existing node shares its slot.
+  for child in children do
+    for t in child.raw.topDown do
+      if let `(model $id:ident := $ref:ident => $_:term) := (⟨t⟩ : TSyntax `term) then
+        if ref.getId.getPrefix == mapping && slots.contains id.getId && slots.contains (Name.mkSimple ref.getId.getString!) then
+          slots := slots.erase id.getId
+  children.mapM fun child => return ⟨← promoteResults slots child.raw⟩
+
 /-- Project the participants of a unique relation. For an attribution
     nested inside another attribution, the enclosing one fixes the scope.
     Coordinated properties retain their own ordered slots. -/
 private def relationOperands (children : Array (TSyntax `articleIndentedLine))
     (direct : NameSet) (words phrases : Array NamedModelWord) :
     MacroM (Option (NameSet × Array (TSyntax `command))) := do
-  let mut roles : Array (NamedModelWord × Ident × Ident) := #[]
+  let mut roles := #[]
+  let mut nominals : NameSet := {}
+  for child in children do
+    for line in child.raw.topDown do
+      if let `(articleIndentedLine| | $pos:ident $_:str $[. $_rel:ident]? $[export_term $_term:ident]? => $_:term) :=
+          (⟨line⟩ : TSyntax `articleIndentedLine) then
+        if pos.getId == `NOUN then
+          for key in selectedWordIds line do nominals := nominals.insert key.getId
   let mut relations := 0
   let mut attributes := #[]
   for p in phrases do
@@ -5451,13 +5497,21 @@ private def relationOperands (children : Array (TSyntax `articleIndentedLine))
     let [(decl, [])] ← Macro.resolveGlobalName t[0].getId | continue
     if decl == `CnLaw.Objects.ObjectRelation then
       unless direct.contains p.name.getId do return none
-      let `(⟨(fun $r:ident => if $b:ident then .inl $a:ident else .inr $c:ident), $_⟩) := p.value | return none
-      unless r.getId == b.getId && a.getId.getRoot != r.getId && c.getId.getRoot != r.getId do return none
-      roles := roles.push (p, a, c)
+      roles := roles.push (p, some nominals)
       relations := relations + 1
     if decl == `CnLaw.Objects.PropertyCoordination then
-      let `(⟨$_, $a:ident, $b:ident⟩) := p.value | return none
-      roles := roles.push (p, a, b)
+      -- Only the coordinated properties are peers. The bearer is in a
+      -- separate modifier and is not another coordinated property.
+      let mut members : NameSet := {}
+      for c in children do
+        for line in c.raw.topDown do
+          unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
+          let parts := line[7].getArgs
+          if parts.any (fun x => localWord `NOUN ⟨x⟩ (some `conj)) then
+            for part in parts do
+              if localWord `NOUN ⟨part⟩ || localWord `NOUN ⟨part⟩ (some `conj) then
+                for name in selectedWords part do members := members.insert name
+      roles := roles.push (p, some members)
     if decl == `CnLaw.Objects.PropertyAttribution then attributes := attributes.push p
   unless relations == 1 do return none
   let owns := fun (q : NamedModelWord) (part : Syntax) =>
@@ -5470,13 +5524,17 @@ private def relationOperands (children : Array (TSyntax `articleIndentedLine))
       return parts.any (fun part => (part.raw.find? (owns p)).isSome) &&
         attributes.any (fun q => (note.raw.find? (owns q)).isSome)
     if children.any (fun child => (child.raw.find? nested).isSome) then continue
-    let `(⟨$a:ident, $b:ident⟩) := p.value | return none
-    roles := roles.push (p, a, b)
+    roles := roles.push (p, none)
   let mut fields : NameSet := {}
   let mut checks := #[]
-  for (p, a, b) in roles do
-    for ref in #[a, b] do
-      let #[w] := words.filter (fun w => ref.getId == w.name.getId || ref.getId == w.bound.getId) | return none
+  for (p, nominal) in roles do
+    -- Use the named constituents actually read, including through local
+    -- bindings. Require the elaborated declaration to confirm both edges.
+    let args := words.filter fun w =>
+      (nominal.all (·.contains w.name.getId)) &&
+        (readsSentenceNode w p.value.raw || readsSentenceNode {w with bound := w.name} p.value.raw)
+    unless args.size == 2 do return none
+    for w in args do
       if fields.contains w.name.getId then return none
       fields := fields.insert w.name.getId
       checks := checks.push (← verifyModelRead p.bound w.bound "relation does not read its named participant")
@@ -5732,7 +5790,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
       let mut verified := #[]
       for clause in content do
         let localModels := phrases.filter (owns clause)
-        let candidates ← localModels.filterM fun p => evidenceFold p.type
+        let candidates ← localModels.filterM fun p => homogeneousReduction p.type
         let #[fold] := candidates | break
         let users := localModels.filter fun q =>
           isQuery q && q.name.getId != fold.name.getId &&
@@ -5819,7 +5877,7 @@ private def inferPhraseResult (deferred : Array NamedModelWord) (mapping : Name)
               evidence := true
       if let #[kind] := kinds then
         let localKind := { kind with bound := kind.name }
-        if evidence && kind.value.raw.isOfKind ``Lean.Parser.Term.dotIdent &&
+        if evidence &&
             words.all (·.role.isNone) && !phrases.any (fun p =>
             readsSentenceNode kind p.value.raw || readsSentenceNode localKind p.value.raw) then
           selected := ({} : NameSet).insert kind.name.getId
@@ -6100,9 +6158,8 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
       let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName tail.raw.getId | continue
       evidence := evidence || arity == 1
       relational := relational || arity > 1
-    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← evidenceFold ty)) then
-      if let `((fun $_* => $_)) := value then
-        evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
+    if role.isNone && (relational || reads.toList.any (·.getPrefix == mapping) || (← homogeneousReduction ty)) then
+      evaluators := evaluators.push (⟨name, mkIdentFrom name key, ty, value,
           none, none, none, none, none⟩, relational, objects, cursor)
     unless evidence && (value.raw.find? fun x => x.isIdent && (match x.getId with | .str _ "activeStatus" => true | _ => false)).isSome do continue
     for ref in reads.toList do
@@ -6110,43 +6167,6 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
     if role.isNone then queries := queries.insert key
   let mut selected : NameSet := {}
   let mut checks := #[]
-  -- A partial evidence query distinguishes its domain (the guard) from
-  -- its answer. Project only named operands of the unique domain test.
-  -- Aliases share their original slot. Verify the actual elaborated edges.
-  let mut domains := #[]
-  for (query, relational, _, result) in evaluators do
-    unless relational do continue
-    let `($option:ident $status:ident) := (⟨result⟩ : TSyntax `term) | continue
-    let [(`Option, [])] ← Macro.resolveGlobalName option.getId | continue
-    let [(`CnLaw.Organization.FactStatus, [])] ← Macro.resolveGlobalName status.getId | continue
-    let `((fun $args* => if $test then some $_ else none)) := query.value | continue
-    if args.any (fun b => (b.raw.find? fun x => x.isIdent && x.getId == mapping).isSome) then continue
-    let refs := (articleReads {} test.raw true).toList.filter (·.getPrefix == mapping)
-    domains := domains.push (query.bound, refs)
-  if let #[(consumer, refs)] := domains then
-    let mut aliases : NameMap Name := {}
-    let mut operands : NameSet := {}
-    for part in item.topDown do
-      let t : TSyntax `term := ⟨part⟩
-      if let `(use_term $_:ident as $id:ident => { $_:structInstField,* }) := t then
-        operands := operands.insert (mapping ++ id.getId)
-      let `(model $[$_:articleNodeRole]? $id:ident $[: $ty:term]? := $rhs:term => $_) := t | continue
-      let key := mapping ++ id.getId
-      if rhs.raw.isIdent && rhs.raw.getId.getPrefix == mapping then
-        aliases := aliases.insert key rhs.raw.getId
-      else if let some type := ty then
-        if type.raw.isIdent then
-          if let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName type.raw.getId then
-            operands := operands.insert key
-    -- Do not expose a partial domain if a reference is computed, cyclic,
-    -- or not a declaration of this sentence.
-    if refs.all (fun ref => operands.contains (aliases.getD ref ref)) then
-      for ref in refs do
-        let source := aliases.getD ref ref
-        selected := selected.insert source
-        checks := checks.push (← verifyModelRead consumer (mkIdent ref) "domain query does not read its operand")
-        if source != ref then
-          checks := checks.push (← verifyModelRead (mkIdent ref) (mkIdent source) "domain alias does not read its source")
   -- A query taking multi-object evidence may refine a simpler decision.
   -- Keep the unique decision it evaluates, never choose by field order.
   let mut pairs : Array (Ident × Ident) := #[]
@@ -6177,14 +6197,12 @@ private def inferEvidenceQueries (item : Syntax) : MacroM (Syntax × Array (TSyn
             let true := a.getId == x.getId && b.getId == y.getId && (← isStatus status) | pure false
             let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName a.getId | pure false
             let [(`CnLaw.Objects.ObjectId, [])] ← Macro.resolveGlobalName b.getId | pure false
-            pure (q.value.raw.find? fun stx => match ty stx with
-              | `(($f:ident $_).map $_) => f.getId == p.name.getId || f.getId == p.bound.getId
-              | _ => false).isSome
+            pure true
           | _, _ => pure false
         -- Refining just a callback on the same arguments may expose
         -- an intermediate step of a longer chain. Require a new object
         -- argument or a decision unpacking a tuple of facts.
-        let grouped ← evidenceFold p.type
+        let grouped ← homogeneousReduction p.type
         -- A single applicability decision can govern multiple actions.
         -- The richer query must actually read that decision.
         let perAction := actionQueries.contains q.bound.getId
@@ -6763,6 +6781,7 @@ macro_rules
                 Macro.throwErrorAt scope "a sentence's retained_from requires the article's registered edition family"
               retainedEditionsTerm family windows first last
             | none => pure (⟨declared.raw⟩ : TSyntax `term)
+          let children ← grammaticalArguments mapping.getId children
           let children ← resolveTermWords children (← `(Terminology.editionRefs $family $editions))
           let children ← if otherCitations.any (fun names => names.toList.any (fun n => n.getRoot == mapping.getId)) then do
             let wanted := fun id => otherCitations.any (·.contains (mapping.getId ++ id))
