@@ -100,7 +100,12 @@ _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)、])\s+(.*)$")
 _NEXT_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s+|\*\*[^*\n]+\*\*\s*[:：]?\s*$)")
 _QUOTED_LAW_ID_RE = re.compile(r'"(cn_\d{2}_\d{3})"')
-_ISSUE_REF_RE = re.compile(r"(?<!\d)#(\d+)(?!\d)")
+_INLINE_LINK_RE = re.compile(r"\[[^\[\]\n]*\]\([ \t]*<?(https?://[^\s>)]+)>?(?:[ \t]+[^)\n]*)?\)", re.IGNORECASE)
+_ISSUE_REF_RE = re.compile(
+    r"(?<![\w./-])(?:https://github\.com/(?P<url_repo>[\w.-]+/[\w.-]+)/issues/"
+    r"|(?P<short_repo>[\w.-]+/[\w.-]+)?#)(?P<number>\d{1,19})(?!\w)",
+    re.ASCII | re.IGNORECASE,
+)
 _DISCOVERY_TITLE_MARKERS: tuple[str, ...] = ("[agent discovery]", "[自进化发现]", "[技术故障]")
 _TRACKING_TITLE_MARKERS: tuple[str, ...] = ("[跟踪]", "[研究跟踪]", "[社区讨论]")
 
@@ -256,11 +261,17 @@ def is_structured_evolution_spec(text: str) -> bool:
     return len(parts) >= 3
 
 
+def _within_window(timestamp: str, now: dt.datetime, days: float) -> bool:
+    parsed = _parse_iso_utc(timestamp)
+    return parsed is not None and 0 <= (now - parsed).total_seconds() <= days * 86400
+
+
 def harvest_micro_rsi_from_prs(
     prs: Sequence[dict[str, Any]],
     *,
     now_utc: dt.datetime | None = None,
     max_age_days: float | None = None,
+    trusted_only: bool = False,
 ) -> list[HarvestedSuggestion]:
     """Extract and deduplicate evolution suggestions from open & merged PR payloads."""
     seen: set[tuple[int, str]] = set()
@@ -284,9 +295,11 @@ def harvest_micro_rsi_from_prs(
                 str(cm.get("authorAssociation", "")),
             ))
         for author, ts, body, assoc in sources:
+            # An untrusted duplicate must not displace a trusted review or seed a cluster.
+            if trusted_only and assoc not in TRUSTED_APPROVER_ASSOCIATIONS:
+                continue
             if now_utc is not None and max_age_days is not None:
-                parsed_ts = _parse_iso_utc(ts)
-                if parsed_ts is not None and (now_utc - parsed_ts).total_seconds() > max_age_days * 86400.0:
+                if not _within_window(ts, now_utc, max_age_days):
                     continue
             for item in extract_micro_rsi_items(body):
                 key = (num, item)
@@ -317,16 +330,15 @@ def select_structured_pr_discoveries(
     """Promote fresh, trusted single-PR executable specs (`目标 | 现象 | 验收`) directly into the queue."""
     selected: list[dict[str, Any]] = []
     seen_prs: set[int] = set()
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
     ordered = sorted(suggestions, key=lambda it: (it.submitted_at or "", it.pr_number), reverse=True)
     for it in ordered:
         if not is_structured_evolution_spec(it.text):
             continue
-        if it.author_association and it.author_association not in TRUSTED_APPROVER_ASSOCIATIONS:
+        if it.author_association not in TRUSTED_APPROVER_ASSOCIATIONS:
             continue
-        if now_utc is not None:
-            parsed_ts = _parse_iso_utc(it.submitted_at)
-            if parsed_ts is not None and (now_utc - parsed_ts).total_seconds() > max_age_days * 86400.0:
-                continue
+        if not _within_window(it.submitted_at, now, max_age_days):
+            continue
         if it.pr_number in seen_prs:
             continue
         seen_prs.add(it.pr_number)
@@ -794,6 +806,7 @@ def analyze_community_ecosystem(
     now_utc: dt.datetime | None = None,
     stale_issue_days: float = 3.0,
     open_prs: Sequence[dict[str, Any]] | None = None,
+    repo: str = DEFAULT_REPO,
 ) -> dict[str, Any]:
     """Summarize Open Issues, actionable infra discoveries, Discussions, and proposals."""
     now = now_utc or dt.datetime.now(dt.timezone.utc)
@@ -815,8 +828,11 @@ def analyze_community_ecosystem(
         if pr.get("isDraft"):
             continue
         blob = f"{pr.get('title', '')}\n{pr.get('body', '')}"
-        for m in _ISSUE_REF_RE.finditer(blob):
-            claimed_issue_nums.add(int(m.group(1)))
+        # A Markdown label can name a different issue than its destination.
+        for m in _ISSUE_REF_RE.finditer(_INLINE_LINK_RE.sub(r" \1 ", blob)):
+            target = m["url_repo"] or m["short_repo"] or repo
+            if target.casefold() == repo.casefold():
+                claimed_issue_nums.add(int(m["number"]))
 
     issues = [
         i for i in (ecosystem.get("issues") or [])
@@ -847,7 +863,7 @@ def analyze_community_ecosystem(
             unresponded.append(entry)
         active_issues.append(entry)
         is_trusted_infra = bool(labels_set & {"kind:infra", "agent-discovery"})
-        is_blocked = bool(labels_set & BLOCKING_LABELS)
+        is_blocked = bool(iss.get("labelsTruncated") or labels_set & BLOCKING_LABELS)
         is_tracking = any(m in title_str for m in _TRACKING_TITLE_MARKERS)
         is_actionable_kind = (
             "kind:bug" in labels_set
@@ -1060,8 +1076,11 @@ def fetch_ci_telemetry(
     checked = 0
     for run in runs:
         run_id = run.get("id")
-        if not run_id or checked >= 5:
+        # The workflow listing above already consumed one of the five requests.
+        if checked >= 4:
             break
+        if not run_id:
+            continue
         checked += 1
         try:
             raw_jobs = subprocess.check_output(
@@ -1823,7 +1842,7 @@ query($owner:String!, $name:String!, $mergedCount:Int!) {
       nodes {
         number title body createdAt updatedAt
         author { login }
-        labels(first:10) { nodes { name } }
+        labels(first:100) { pageInfo { hasNextPage } nodes { name } }
         comments { totalCount }
       }
     }
@@ -1889,6 +1908,7 @@ def fetch_community_ecosystem(
             "updatedAt": n.get("updatedAt") or "",
             "author": (n.get("author") or {}).get("login") or "",
             "labels": [l["name"] for l in (n.get("labels") or {}).get("nodes") or []],
+            "labelsTruncated": bool(((n.get("labels") or {}).get("pageInfo") or {}).get("hasNextPage")),
             "commentCount": int(((n.get("comments") or {}).get("totalCount")) or 0),
         }
         for n in (issues_conn.get("nodes") or [])
@@ -2455,12 +2475,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         ]
 
     preserved_agenda = extract_preserved_agenda(existing_radar.get("body") if existing_radar else None)
-    suggestions = harvest_micro_rsi_from_prs([*open_prs, *merged_prs], now_utc=now_utc, max_age_days=5.0)
+    suggestions = harvest_micro_rsi_from_prs(
+        [*open_prs, *merged_prs], now_utc=now_utc, max_age_days=5.0, trusted_only=True,
+    )
     structured_specs = select_structured_pr_discoveries(suggestions, now_utc=now_utc, max_age_days=5.0)
     clusters = cluster_suggestions(suggestions, promote_threshold=args.promote_threshold)
     analysis = analyze_collaboration_friction(open_prs, now_utc=now_utc)
     repo_pulse = collect_repo_evolution_pulse(args.repo_root, now_utc=now_utc)
-    community = analyze_community_ecosystem(ecosystem_raw, now_utc=now_utc, open_prs=open_prs)
+    community = analyze_community_ecosystem(ecosystem_raw, now_utc=now_utc, open_prs=open_prs, repo=args.repo)
     telemetry = build_macro_telemetry(
         repo_pulse=repo_pulse,
         workflow_health=workflow_health,

@@ -758,6 +758,66 @@ class PreflightParityAndWorkflowSafetyTests(unittest.TestCase):
         self.assertGreater(sc.get("semantics_laws", 0), 0)
         self.assertGreater(sc.get("registered_laws", 0), 0)
 
+    def test_ci_budget_includes_run_listing_and_failed_lookups(self) -> None:
+        runs = json.dumps({"workflow_runs": [{"id": i} for i in range(1, 9)]})
+        with patch.object(rse.subprocess, "check_output", side_effect=[runs, OSError(), *["{}"] * 7]) as api:
+            self.assertEqual(rse.fetch_ci_telemetry("owner/project")["sample_count"], 0)
+        self.assertEqual(api.call_count, 5)
+
+    def test_issue_references_respect_repository_and_drafts(self) -> None:
+        issue = {"number": 803, "title": "[Agent Discovery] CI", "labels": ["kind:infra"]}
+        for body, draft, visible in [
+            ("Closes #803", False, False),
+            ("Closes #803", True, True),
+            ("Closes other/project#803", False, True),
+            ("Closes OWNER/Project#803", False, False),
+            ("Closes https://github.com/owner/project/issues/803", False, False),
+            ("Closes https://github.com/other/project/issues/803", False, True),
+            ("[#803](https://github.com/other/project/issues/803)", False, True),
+            ("[#803](https://github.com/owner/project/issues/804)", False, True),
+            ("[#804](https://github.com/owner/project/issues/803)", False, False),
+            ("[#803](https://github.com/other/project/issues/803) and #803", False, False),
+            ("修复#803，关联 other/project#999", False, False),
+            ("Closes #8030", False, True),
+        ]:
+            with self.subTest(body=body, draft=draft):
+                comm = rse.analyze_community_ecosystem(
+                    {"issues": [issue]}, repo="owner/project", now_utc=NOW,
+                    open_prs=[{"isDraft": draft, "body": body}],
+                )
+                self.assertEqual(bool(comm["discovery_issues"]), visible)
+
+    def test_incomplete_label_page_cannot_confirm_no_blockers(self) -> None:
+        issue = {
+            "number": 803, "title": "[Agent Discovery] CI",
+            "labels": {"nodes": [{"name": "kind:infra"}], "pageInfo": {"hasNextPage": True}},
+        }
+        response = {"data": {"repository": {"issues": {"nodes": [issue]}}}}
+        with patch.object(rse, "_gh_graphql", return_value=response):
+            _, raw = rse.fetch_community_ecosystem("owner/project")
+        comm = rse.analyze_community_ecosystem(raw, now_utc=NOW)
+        self.assertEqual(comm["discovery_issues"], [])
+        self.assertEqual(comm["active_issues"][0]["number"], 803)
+
+    def test_live_specs_check_source_and_time_before_deduplication(self) -> None:
+        text = "scripts/test.py | missing coverage | check the regression"
+        body = "**流程改进建议**\n- " + text
+        for assoc, ts in [("", _iso_days_ago(1)), ("NONE", _iso_days_ago(1)),
+                          ("MEMBER", ""), ("MEMBER", "bad"), ("MEMBER", _iso_days_ago(-1))]:
+            with self.subTest(assoc=assoc, ts=ts):
+                item = rse.HarvestedSuggestion(1, "a", ts, text, "ci", author_association=assoc)
+                self.assertEqual(rse.select_structured_pr_discoveries([item], now_utc=NOW), [])
+        pr = {
+            "number": 1,
+            "reviews": [{"author": "a", "authorAssociation": "NONE",
+                         "submittedAt": _iso_days_ago(1), "body": body}],
+            "comments": [{"author": "b", "authorAssociation": "MEMBER",
+                          "createdAt": _iso_days_ago(5), "body": body}],
+        }
+        items = rse.harvest_micro_rsi_from_prs([pr], now_utc=NOW, max_age_days=5, trusted_only=True)
+        self.assertEqual([item.author for item in items], ["b"])
+        self.assertEqual(rse.select_structured_pr_discoveries(items, now_utc=NOW)[0]["pr"], 1)
+
     def test_freshness_window_structured_spec_and_discovery_issue_ingestion(self) -> None:
         prs = [
             {
