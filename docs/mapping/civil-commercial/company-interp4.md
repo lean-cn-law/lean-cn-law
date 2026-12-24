@@ -1,6 +1,6 @@
 ## 最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）：规则结构与旧条号衔接筛查
 
-[《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（四）》](https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/司法解释/最高人民法院/最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）/)（2020 修正，法释〔2020〕18 号，2020-12-29 公布，2021-01-01 施行，共 27 条，现行有效）固定公开镜像第 001–027 条。Lean 模型：[`CnLaw/Semantics/CivilCommercial/Company/InterpretationIV.lean`](../../../CnLaw/Semantics/CivilCommercial/Company/InterpretationIV.lean)，命名空间 `CnLaw.Semantics.CompanyLaw.InterpretationIV`。法源锚点使用 `.pending "spc-company-interp4-2020" "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）" "2021-01-01"`。
+[《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（四）》](https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/司法解释/最高人民法院/最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）/)（2020 修正，法释〔2020〕18 号，2020-12-29 公布，2021-01-01 施行；原解释自 2017-09-01 施行，共 27 条，现行有效）固定公开镜像第 001–027 条。Lean 模型：[`CnLaw/Semantics/CivilCommercial/Company/InterpretationIV.lean`](../../../CnLaw/Semantics/CivilCommercial/Company/InterpretationIV.lean)，命名空间 `CnLaw.Semantics.CompanyLaw.InterpretationIV`。法源锚点使用 `.pending "spc-company-interp4-2020" "最高人民法院关于适用《中华人民共和国公司法》若干问题的规定（四）" "2021-01-01"`。
 
 本模块只核验该司法解释新增或细化的诉讼与实体规则，不重复既有《公司法》条文模块的证明；与 `ResolutionRemedies.lean`、`ShareholderInspection.lean`、`EquityPreemption.lean`、`DerivativeSuit.lean` 及 `Basic.lean` 互补，不把本解释的规则等同于 2023 年修订《公司法》现行条号。司法解释尚无全国法律骨架编号，本批不创建 `data/semantic_coverage/*.json`，不伪造 `cn_` 编号，待接入骨架后另行补登。
 
