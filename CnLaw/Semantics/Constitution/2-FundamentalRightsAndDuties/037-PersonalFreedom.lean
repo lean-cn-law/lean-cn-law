@@ -90,6 +90,7 @@ formalized_article article37
                 model procuratorateOrganization := stateOrganAccountability.procuratorate =>
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             | VERB as procuratorateRoutes  -- AI 层级原文：动词短语｜批准或者决定
+              , { description := "检察院批准和检察院决定择一。" }
               | VERB "批准" =>
                   model procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
@@ -99,7 +100,6 @@ formalized_article article37
                   model procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
                       { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。" }
-              , { description := "检察院批准和检察院决定择一。" }
           | CCONJ "或者" .any,
             { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
           | S .conj  -- AI 层级原文：从句｜人民法院决定

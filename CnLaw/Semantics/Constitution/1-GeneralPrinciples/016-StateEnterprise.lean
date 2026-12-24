@@ -203,6 +203,7 @@ formalized_article article16
                   { explanation := "具体方式合法所依据的规定，区别于实行民主管理的职责。" }
       | PUNCT "，"
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过职工代表大会和其他形式
+        , { description := "职工代表大会是明列方式；其他方式开放但仍须合法。" }
         | ADP "通过",
             { explanation := "实际方式必须具有民主管理性质。", value := .term democraticManagement.democraticCharacter }
         | NOUN .any  -- AI 层级原文：名词短语｜职工代表大会和其他形式
@@ -226,7 +227,6 @@ formalized_article article16
             | NOUN "形式" =>
                 model others : ObjectId := ⟨"cn.constitution.art16.otherDemocraticManagementMethod"⟩ =>
                     { explanation := "是否存在并依法适用其他方式须取证，不列封闭清单。" }
-        , { description := "职工代表大会是明列方式；其他方式开放但仍须合法。" }
       | PUNCT "，"
       | VERB "实行" =>
           model democracy := (CnLaw.Syntax.scopedRule NKind.duty) =>

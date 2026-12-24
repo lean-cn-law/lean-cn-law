@@ -39,13 +39,13 @@ formalized_article article32
               | PART "的",
                 { explanation := "在中国境内限定受保护的外国人。", value := .term protectAndComply.territory }
             | NOUN export_term foreignPersonTerm condition foreignPerson  -- AI 层级原文：名词短语｜外国人
+              , { description := "境内与外国人身份是两个证据项；无证据不能预设国籍、身份或在境内。" }
               | ADJ "外国" =>
                   model foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
                     { explanation := "外籍自然人身份单独查证。" }
               | NOUN "人" =>
                   model foreignPerson : ObjectId := ⟨"cn.constitution.art32.foreignPerson"⟩ =>
                     { explanation := "外国自然人；不把第十八条的外国企业、组织并入。" }
-              , { description := "境内与外国人身份是两个证据项；无证据不能预设国籍、身份或在境内。" }
             | PART "的", { explanation := "权利和利益属于该外国人。", value := .term protectAndComply.foreignPerson }
           | NOUN condition lawfulness  -- AI 层级原文：名词短语｜合法权利和利益
             | ADJ "合法" =>

@@ -87,15 +87,16 @@ formalized_article article6
               { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
         | NOUN as bothForms  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
           | NOUN export_term ownershipByAllTerm model ownershipByAll : ObjectId := publicOwnershipFoundation.allOwnershipHead  -- AI 层级原文：名词短语｜全民所有制
+            , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
             | NOUN "全民" =>
                 model allPeopleOwner : ObjectId := ⟨"cn.constitution.art6.allPeopleOwner"⟩ =>
                   { explanation := "归属表述为全民，不等同于各个人各自持有资产份额。" }
             | NOUN "所有制" =>
                 model allOwnershipHead : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
                   { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
-            , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
           | CCONJ "和", { explanation := "两种形式都接到前面的社会主义公有制。" }
           | NOUN .conj export_term collectiveOwnershipTerm model collectiveOwnership : ObjectId := publicOwnershipFoundation.collectiveOwnershipHead  -- AI 层级原文：名词短语｜劳动群众集体所有制
+            , { description := "公有制的另一种形式，不确认具体集体或资产权利。" }
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众
               | NOUN "劳动" =>
                   model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
@@ -109,7 +110,6 @@ formalized_article article6
             | NOUN "所有制" =>
                 model collectiveOwnershipHead : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
                   { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
-            , { description := "公有制的另一种形式，不确认具体集体或资产权利。" }
         , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
             formalization := fun node =>
               model ownershipForms :

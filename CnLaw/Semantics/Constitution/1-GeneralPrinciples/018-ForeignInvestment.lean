@@ -29,6 +29,7 @@ formalized_article article18
       | S model permit := permissionKind
         -- AI 层级原文：从句｜外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
         | NOUN  -- AI 层级原文：名词短语｜外国的企业和其他经济组织或者个人
+          , { description := "本款把外国限定共同用于企业、其他经济组织和个人；分类及其涉外联系须有证据。" }
           | NOUN .adjunction condition foreignRelation  -- AI 层级原文：名词短语·修饰｜外国的
             | NOUN "外国" =>
                 model foreignRelation : ObjectId := ⟨"cn.constitution.art18.foreignRelation"⟩ =>
@@ -58,7 +59,6 @@ formalized_article article18
                 use_term prohibitUndermine.personTerm =>
                   model investorPerson : ObjectId := ⟨"cn.constitution.art18.investorPerson"⟩ =>
                     { explanation := "首款许可主体之一；不因此成为第二款「它们」的指代对象。" }
-          , { description := "本款把外国限定共同用于企业、其他经济组织和个人；分类及其涉外联系须有证据。" }
         | VERB
           -- AI 层级原文：动词短语｜依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
           | ADP .adjunction condition investmentLegalBasis  -- AI 层级原文：介词短语·修饰｜依照中华人民共和国法律的规定

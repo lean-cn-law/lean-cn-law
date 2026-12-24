@@ -70,6 +70,7 @@ formalized_article article2
         [powerOrgans.npc, powerOrgans.localCongress]⟩
     -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
     | NOUN  -- AI 层级原文：名词短语｜人民行使国家权力的机关
+      , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民行使国家权力的
         | NOUN "人民" =>
             use_term popularSovereignty.peopleTerm as actor =>
@@ -95,7 +96,6 @@ formalized_article article2
             ⟨"cn.constitution.statePowerOrgan"⟩ =>
               { explanation := "「机关」是中心词；本款以右侧的全国人大和地方各级人大限定其外延。"
                 scopeFacets := [⟨"类别限定", "本款只处理国家权力机关这一类别，不把其他国家机关或社会组织纳入。"⟩] }
-      , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
     | VERB "是" =>
         model identification : NKind := .definition =>
           { explanation := "列明两类行使机关，不授予个案权限。" }
@@ -147,6 +147,7 @@ formalized_article article2
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB model management := NKind.right  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        , { description := "以法律规定为依据。" }
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
@@ -157,11 +158,12 @@ formalized_article article2
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
                   { explanation := "此处按名词性「规定」理解。「法律规定了什么」也可能省略宾语，具体依据与程序须另查适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
-        , { description := "以法律规定为依据。" }
       | PUNCT "，" .punct
       | ADP .adjunction condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
+        , { description := "说明管理采用的途径和形式。" }
         | ADP "通过" , { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
         | NOUN  -- AI 层级原文：名词短语｜各种途径和形式
+          , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
                 { explanation := "「各种」未穷举途径和形式。核查具体管理行为时，法律依据须适用于所采用的方式。" }
@@ -175,8 +177,6 @@ formalized_article article2
                   ⟨"cn.constitution.channelsAndForms"⟩ =>
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
-          , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
-        , { description := "说明管理采用的途径和形式。" }
       | PUNCT "，" .punct
       | VERB as actions  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
         | VERB  -- AI 层级原文：动词短语｜管理国家事务
@@ -186,6 +186,7 @@ formalized_article article2
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
           | NOUN  -- AI 层级原文：名词短语｜国家事务
+            , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
             | NOUN "国家" .compound =>
                 model stateDomain := stateNature.subject =>
                   { explanation := "限定国家事务是国家层面的管理对象，不指行使者。" }
@@ -194,7 +195,6 @@ formalized_article article2
                   ⟨"cn.constitution.stateAffairs"⟩ =>
                     { explanation := "「国家事务」是本款第一项管理对象类别，不自行列举具体事项。"
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
-            , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理经济和文化事业
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
@@ -218,6 +218,7 @@ formalized_article article2
         | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
           | NOUN  -- AI 层级原文：名词短语｜社会事务
+            , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
             | NOUN "社会" .compound =>
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>
                   { explanation := "限制社会事务范围，不将社会与国家机关混同。" }
@@ -226,7 +227,6 @@ formalized_article article2
                   ⟨"cn.constitution.socialAffairs"⟩ =>
                     { explanation := "「社会事务」是本款第三项管理对象类别，与前两项并列且同样受到依法及方式限定。"
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
-            , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
       , { description := "本款按人民参与管理的权利理解。三项管理均须核实法律依据和具体方式，缺证不否定权利本身，也不授予机关职权。"
           formalization := fun node =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=

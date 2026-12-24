@@ -28,6 +28,7 @@ formalized_article article23
               { explanation := "以各种专业人才为培养对象。" }
         | NOUN  -- AI 层级原文：名词短语｜为社会主义服务的各种专业人才
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为社会主义服务的
+            , { description := "服务方向直接限定本项培养对象，不自动改写下文的知识分子类别。" }
             | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为社会主义
               | ADP "为", { explanation := "引出服务的对象。", value := .term developTalent.serviceObject }
               | NOUN "社会主义" =>
@@ -37,7 +38,6 @@ formalized_article article23
                 model service : ObjectId := ⟨"cn.constitution.art23.service"⟩ =>
                   { explanation := "服务方向直接限定专业人才，不自动限定知识分子类别。" }
             | PART "的", { explanation := "服务方向限定所培养的人才。", value := .term developTalent.service }
-            , { description := "服务方向直接限定本项培养对象，不自动改写下文的知识分子类别。" }
           | DET "各种",
               { explanation := "对适用专业种类逐项考虑，不指定名额。", value := .term ScopeQuantifier.universal }
           | NOUN export_term professionalsTerm  -- AI 层级原文：名词短语｜专业人才

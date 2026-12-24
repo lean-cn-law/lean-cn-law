@@ -68,6 +68,7 @@ formalized_article article20
             model awardPolicy := (CnLaw.Syntax.ruleFor NKind.duty) =>
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
         | NOUN as awardObjects  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
+          , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
           | NOUN export_term researchResultTerm  -- AI 层级原文：名词短语｜科学研究成果
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜科学研究
               | NOUN "科学" =>
@@ -91,7 +92,6 @@ formalized_article article20
               | NOUN "创造" =>
                   model invention : ObjectId := ⟨"cn.constitution.art20.invention"⟩ =>
                     { explanation := "第二类奖励对象，不要求同时属于研究成果。" }
-          , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
       , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
           formalization := fun node =>
             model policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=

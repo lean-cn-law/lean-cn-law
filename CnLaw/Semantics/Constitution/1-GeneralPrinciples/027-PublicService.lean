@@ -131,6 +131,7 @@ formalized_article article27
   | S serveAndAnswer source 27 "2"
     -- AI 层级原文：句子｜一切国家机关和国家工作人员必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务。
     | NOUN  -- AI 层级原文：名词短语｜一切国家机关和国家工作人员
+      , { description := "列举机关和工作人员两类；对任一类别均适用，不要求同一个主体兼具二者。" }
       | DET "一切" =>
           model allServiceActors : ScopeQuantifier := .universal =>
             { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
@@ -150,7 +151,6 @@ formalized_article article27
               model stateStaff := widerEducation.stateStaff =>
                 { explanation := "复用第十九条国家工作人员。" }
           , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
-      , { description := "列举机关和工作人员两类；对任一类别均适用，不要求同一个主体兼具二者。" }
     | VERB
       -- AI 层级原文：动词短语｜必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
       | AUX "必须" => model obligatory : NKind := .duty => { explanation := "统辖后续五组义务。" }
@@ -264,17 +264,18 @@ formalized_article article27
       , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
     | VERB  -- AI 层级原文：动词短语｜就职时应当依照法律规定公开进行宪法宣誓
       | NOUN .adjunction condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
+        , { description := "明确时间条件是就职时，不把任何在职期间都当作发生了新的宣誓义务。" }
         | VERB "就职" =>
             model takingOffice : ObjectId := ⟨"cn.constitution.art27.takingOffice"⟩ =>
               { explanation := "宪法义务的时点条件，不是全体在职者每一时刻都宣誓。" }
         | NOUN "时" =>
             model officeMoment : ObjectId := ⟨"cn.constitution.art27.takingOfficeTime"⟩ =>
               { explanation := "约束的是就职时点，而不是任职期间任一时刻。" }
-        , { description := "明确时间条件是就职时，不把任何在职期间都当作发生了新的宣誓义务。" }
       | AUX "应当" =>
           model dutyKind : NKind := .duty =>
             { explanation := "公开宣誓是就职义务，不由此认定未宣誓的任职效力。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        , { description := "办理程序及适用的任命途径取决于当时有效的具体法源；此款不直接补齐程序。" }
         | ADP "依照" =>
             model procedureEvidence : (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableStatutorySource, coveredAppointmentRoute) =>
@@ -287,7 +288,6 @@ formalized_article article27
           | NOUN "规定" =>
               model procedureSource : ObjectId := ⟨"cn.constitution.art27.procedureSource"⟩ =>
                 { explanation := "依法适用的程序依据与任命途径分别核定。" }
-        , { description := "办理程序及适用的任命途径取决于当时有效的具体法源；此款不直接补齐程序。" }
       | ADV "公开" =>
           model publicly : ObjectId := ⟨"cn.constitution.art27.publicly"⟩ =>
             { explanation := "履行方式，不是义务发生的前提。" }

@@ -173,6 +173,7 @@ formalized_article article29
         { explanation := "加强建设和增强国防力量的国家职责。" }
     | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
       | VERB  -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
+        , { description := "三个方向共同限定建设，不能由方向名称推出具体措施。" }
         | VERB "加强" =>
             model strengthen : ObjectId := ⟨"cn.constitution.art29.strengthenDefenseInstitutions"⟩ =>
               { explanation := "国家义务之一，修饰建设。" }
@@ -205,7 +206,6 @@ formalized_article article29
           | NOUN "建设" =>
               model building : ObjectId := ⟨"cn.constitution.art29.institutionalBuilding"⟩ =>
                 { explanation := "三个方向共同限定建设，不承诺具体执行手段。" }
-        , { description := "三个方向共同限定建设，不能由方向名称推出具体措施。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜增强国防力量
         | VERB "增强" =>

@@ -23,6 +23,7 @@ formalized_article article9
     | S  -- AI 层级原文：从句｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有
       | NOUN  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜矿藏、水流、森林、山岭、草原、荒地、滩涂等
+          , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
           | NOUN as listedResources  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
             | NOUN "矿藏" =>
                 model mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
@@ -54,7 +55,6 @@ formalized_article article9
           | PART "等" =>
               model openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
-          , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
         | NOUN condition resources export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
           | ADJ "自然" =>
               model naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
@@ -114,6 +114,7 @@ formalized_article article9
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
       | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
+        , { description := "依法认定集体所有的限定覆盖所列五类；不是只有森林带这个限定。" }
         | S .acl condition collectiveModeHead  -- AI 层级原文：从句｜由法律规定属于集体所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
             | ADP "由",
@@ -167,7 +168,6 @@ formalized_article article9
           | NOUN "滩涂" .conj =>
               model exceptionTidalFlat := resourceOwnership.tidalFlat =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
-        , { description := "依法认定集体所有的限定覆盖所列五类；不是只有森林带这个限定。" }
       | VERB "除外" =>
           model ownership :
             ((FactStatus × FactStatus × FactStatus) → FactStatus × FactStatus) :=

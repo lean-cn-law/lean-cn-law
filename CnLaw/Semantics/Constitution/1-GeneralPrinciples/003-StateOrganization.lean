@@ -79,6 +79,7 @@ formalized_article article3
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：句子｜全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。
     | NOUN as representativeOrgans  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
+      , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
           model npcOrgans := powerOrgans.npc =>
           { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
@@ -106,7 +107,6 @@ formalized_article article3
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
             formalization := fun node => use_term powerOrgans.localCongressTerm =>
               model localCongress := representativeOrigin.representativeLocalCongress => node }
-      , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
     | VERB  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
       | ADV "都" =>
           model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>

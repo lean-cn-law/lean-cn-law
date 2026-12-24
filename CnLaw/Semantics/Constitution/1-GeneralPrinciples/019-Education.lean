@@ -218,6 +218,7 @@ formalized_article article19
       | VERB .conj
         -- AI 层级原文：动词短语｜对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对工人、农民、国家工作人员和其他劳动者
+          , { description := "四类对象仅限定「进行……的教育」；不要求同一人兼具各类身份。" }
           | ADP "对" =>
               model participants : (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
                 (fun (workers, peasants, stateStaff, otherWorkers) =>
@@ -251,7 +252,6 @@ formalized_article article19
               | NOUN "劳动者" =>
                   model otherWorkers : ObjectId := ⟨"cn.constitution.art19.otherWorkers"⟩ =>
                     { explanation := "此外的劳动者；不把四项当作同时成立。" }
-          , { description := "四类对象仅限定「进行……的教育」；不要求同一人兼具各类身份。" }
         | VERB "进行" =>
             model provideInstruction : ObjectId := ⟨"cn.constitution.art19.provideInstruction"⟩ =>
               { explanation := "支配下层五类教育内容。" }

@@ -238,6 +238,7 @@ formalized_article article30
 
   | S autonomousAreas source 30 "3"  -- AI 层级原文：句子｜自治区、自治州、自治县都是民族自治地方。
     | NOUN as units  -- AI 层级原文：名词短语｜自治区、自治州、自治县
+      , { description := "本款列明三类民族自治地方，民族乡不属于此列举。" }
       | NOUN "自治区" =>
           model regionKind := divisionOutline.kindAutonomousRegion =>
             { explanation := "本段民族自治地方之一。" }
@@ -249,7 +250,6 @@ formalized_article article30
       | NOUN "自治县" .conj =>
           model countyKind := divisionOutline.kindAutonomousCounty =>
             { explanation := "本段单列自治县。" }
-      , { description := "本款列明三类民族自治地方，民族乡不属于此列举。" }
     | VERB  -- AI 层级原文：动词短语｜都是民族自治地方
       | ADV "都", { explanation := "三类分别属于民族自治地方。", value := .term autonomousAreas.units }
       | AUX "是", { explanation := "表达归类，不是直接上下级划分。", value := .term autonomousAreas.place }

@@ -114,6 +114,7 @@ formalized_article article22
             | CCONJ "和",
                 { explanation := "连接文化事业列举的末项，不及后文群众性文化活动。", value := .term developCulture.services }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他文化事业
+              , { description := "「其他」保留开放类别；不凭名称为未列项目认定法律资格。" }
               | ADJ "其他" =>
                   model openCultural : ObjectId := ⟨"cn.constitution.art22.otherCulturalCategory"⟩ =>
                     { explanation := "目录开放，并非凭名称一律接受。" }
@@ -123,7 +124,6 @@ formalized_article article22
               | NOUN "事业" =>
                   model otherCulture : ObjectId := ⟨"cn.constitution.art22.otherCulture"⟩ =>
                     { explanation := "开放的其他文化事业类别。" }
-              , { description := "「其他」保留开放类别；不凭名称为未列项目认定法律资格。" }
             , { description := "当前修饰对象是整个并列组。", syntaxRef := some `culturalServices }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的文化活动
@@ -205,6 +205,7 @@ formalized_article article22
           model protectionKind : NKind := .duty =>
             { explanation := "规定保护职责，不确认个案登记或处罚。" }
       | NOUN .any model protection := protectHeritage.protectionKind  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
+        , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
         | NOUN condition historicSites  -- AI 层级原文：名词短语｜名胜古迹
           | NOUN "名胜" =>
               model landmark : ObjectId := ⟨"cn.constitution.art22.landmark"⟩ =>
@@ -238,7 +239,6 @@ formalized_article article22
             | NOUN "遗产" =>
                 model heritage : ObjectId := ⟨"cn.constitution.art22.heritage"⟩ =>
                   { explanation := "历史文化遗产，作为其他重要遗产的上位类别。" }
-        , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
       , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
           formalization := fun node =>
             model dutyFor :=

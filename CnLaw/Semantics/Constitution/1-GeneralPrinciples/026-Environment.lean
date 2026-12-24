@@ -21,6 +21,7 @@ formalized_article article26
         { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境，防治污染和其他公害
       | VERB model protection := NKind.duty  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境
+        , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。" }
         | VERB .any as actions  -- AI 层级原文：动词短语｜保护和改善
           | VERB "保护" =>
               model protect : ObjectId := ⟨"cn.constitution.art26.protect"⟩ =>
@@ -45,9 +46,9 @@ formalized_article article26
             | NOUN "环境" =>
                 model ecologicalEnvironment : ObjectId := ⟨"cn.constitution.art26.ecologicalEnvironment"⟩ =>
                   { explanation := "保护及改善的生态环境对象。" }
-        , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。" }
       | PUNCT "，"
       | VERB .conj model abatement := NKind.duty  -- AI 层级原文：动词短语｜防治污染和其他公害
+        , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。" }
         | VERB .any as abatementActions  -- AI 层级原文：动词短语｜防治
           | VERB "防" =>
               model prevent : ObjectId := ⟨"cn.constitution.art26.prevent"⟩ =>
@@ -72,7 +73,6 @@ formalized_article article26
           , { formalization := fun node =>
                 model hazards :=
                   (protectEnvironment.hazardScope.map Prod.fst) => node }
-        , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。" }
       , { description := "两组职责的动作和对象分别组合；不推断某项法定许可、处罚或治理结果。"
           formalization := fun node =>
             model inquiries :
@@ -133,13 +133,13 @@ formalized_article article26
                 (forests.plant, forests.plantedTree, forests.afforest, forests.plantingTrees) => node }
       | PUNCT "，"
       | VERB .conj model conservation := NKind.duty condition trees  -- AI 层级原文：动词短语｜保护林木
+        , { description := "保护林木另为一项职责，不以已开展植树造林为前提。" }
         | VERB "保护" =>
             model protectTrees : ObjectId := ⟨"cn.constitution.art26.protectTrees"⟩ =>
               { explanation := "保护林木与植树造林各为一道规范。" }
         | NOUN "林木" =>
             model trees : ObjectId := ⟨"cn.constitution.art26.trees"⟩ =>
               { explanation := "保育的特定对象；不推断个案采伐权。" }
-        , { description := "保护林木另为一项职责，不以已开展植树造林为前提。" }
       , { description := "保护林木不以前两项植树造林的证据为前提。"
           formalization := fun node =>
             model duties :
