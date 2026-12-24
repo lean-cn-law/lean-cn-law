@@ -97,6 +97,18 @@
   },
   {
     "law_id": "cn_04_073",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers.release_omission_status"
+  },
+  {
+    "law_id": "cn_04_073",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers.designation_status"
+  },
+  {
+    "law_id": "cn_04_073",
     "article": "36",
     "module": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers",
     "theorem": "CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers.staffing_iff"

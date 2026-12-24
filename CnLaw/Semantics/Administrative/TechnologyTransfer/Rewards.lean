@@ -160,6 +160,15 @@ theorem use_after_payment (r p m : FactStatus) :
    fun f unit converted creation conversion =>
      withinScope unit ((serviceResult.expected f).and (converted.and (creation.or conversion)))⟩
 
+/-- 确认完成单位后，职务成果已转化且完成或转化有重要贡献才确认奖励依据。 -/
+theorem entitlement_status (f : ResultFacts) (unit converted creation conversion : FactStatus) :
+    entitlement.expected f unit converted creation conversion =
+      if unit = .established then
+        FactStatus.all [serviceResult.expected f, converted, FactStatus.any [creation, conversion]]
+      else .undetermined := by
+  simp [entitlement, withinScope, FactStatus.all, FactStatus.any,
+    FactStatus.or_negated, FactStatus.and_established]
+
 theorem entitlement_iff (f : ResultFacts) (u c a b : FactStatus) :
     entitlement.expected f u c a b = .established ↔
       u = .established ∧ serviceResult.expected f = .established ∧ c = .established ∧

@@ -161,6 +161,14 @@ theorem art5_agency_mem_scope (a : IntelligenceAgency) :
     | some _ => .established
   FactStatus.all [agencyStatus, workNeed, followsRegulations, strictApproval]
 
+/-- 机构未明时特别措施最多待核，工作需要、依规或严格批准任一不成立即否定。 -/
+theorem art15_authorized_status (agency : Option IntelligenceAgency) (need rules approval : FactStatus) :
+    art15SpecialMeasureAuthorized agency need rules approval =
+      (if agency.isSome then FactStatus.established else .undetermined).and
+        (need.and (rules.and approval)) := by
+  cases agency <;>
+    simp [art15SpecialMeasureAuthorized, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt15p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 15, "1"⟩
   quotation := "国家情报工作机构根据工作需要，按照国家有关规定，经过严格的批准手续，可以采取技术侦察措施和身份保护措施。"
@@ -211,6 +219,15 @@ theorem art15_no_strict_approval_negated (agency : Option IntelligenceAgency)
     | none => .undetermined
     | some _ => .established
   FactStatus.all [actionStatus, onLawfulMission, followsRegulations, approved, credentialsShown]
+
+/-- 行动未明不能确认权限，任务、依规、批准和证件均为必要条件。 -/
+theorem art16_authorized_status (action : Option Art16Action) (mission rules approval credentials : FactStatus) :
+    art16ActionAuthorized action mission rules approval credentials =
+      (if action.isSome then FactStatus.established else .undetermined).and
+        (mission.and (rules.and
+        (approval.and credentials))) := by
+  cases action <;>
+    simp [art16ActionAuthorized, FactStatus.all, FactStatus.and_established]
 
 @[legal_source] def sourceArt16p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 16, "1"⟩
@@ -281,6 +298,14 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     (isAgencyStaff urgentMission credentialsShown : FactStatus) : FactStatus :=
   FactStatus.all [isAgencyStaff, urgentMission, credentialsShown]
 
+/-- 工作人员执行紧急任务并出示证件才满足通行便利条件。 -/
+theorem art17p1_passage_status (staff urgent credentials : FactStatus) :
+    art17p1PassagePriorityEligible staff urgent credentials =
+      if staff = .negated ∨ urgent = .negated ∨ credentials = .negated then .negated
+      else if staff = .established ∧ urgent = .established ∧ credentials = .established
+        then .established else .undetermined := by
+  cases staff <;> cases urgent <;> cases credentials <;> rfl
+
 /-- 第 17 条第 2 款明列可优先使用或者依法征用的四类财产客体。 -/
 @[legal_model, legal_non_action] inductive RequisitionObject where
   /-- 交通工具。 -/
@@ -302,6 +327,14 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     | none => .undetermined
     | some _ => .established
   FactStatus.all [objStatus, isAgencyStaff, workNeed, followsRegulations]
+
+/-- 优先使用或征用须查明对象、人员身份、工作需要和依规情形。 -/
+theorem art17p2_requisition_status (obj : Option RequisitionObject) (staff need rules : FactStatus) :
+    art17p2RequisitionEligible obj staff need rules =
+      (if obj.isSome then FactStatus.established else .undetermined).and
+        (staff.and (need.and rules)) := by
+  cases obj <;>
+    simp [art17p2RequisitionEligible, FactStatus.all, FactStatus.and_established]
 
 /-- 第 17 条第 2 款优先使用或征用涉及的三项法定附随义务结构。 -/
 @[legal_model] structure Art17PostUseObligations where
@@ -409,6 +442,16 @@ theorem art17p2_loss_triggers_compensation (completed loss : FactStatus) :
     | none => .undetermined
     | some _ => .established
   FactStatus.all [reqStatus, tgtStatus, workNeed, followsRegulations]
+
+/-- 提请免检须核实提请和受请机关、工作需要及依规情形。 -/
+theorem art18_request_status (agency : Option IntelligenceAgency) (target : Option InspectionExemptionAgency)
+    (need rules : FactStatus) :
+    art18ExemptionRequestEligible agency target need rules =
+      (if agency.isSome then FactStatus.established else .undetermined).and
+        ((if target.isSome then FactStatus.established else .undetermined).and
+        (need.and rules)) := by
+  cases agency <;> cases target <;>
+    simp [art18ExemptionRequestEligible, FactStatus.all, FactStatus.and_established]
 
 @[legal_source] def sourceArt18p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 18, "1"⟩
@@ -565,6 +608,17 @@ attribute [legal_auxiliary "未建立第12条合作关系而履行一般协助�
     | some _ => .established
   FactStatus.all [roleStatus, targetStatus, causalLinkToWork, personalSafetyThreatened]
 
+/-- 保护义务区分一般协助者与法定人员，并核对受威胁对象、因果关系和人身威胁。 -/
+theorem art23_protection_status (role : Option ProtectionEligibleRole) (target : Option ThreatenedPerson)
+    (cause threat : FactStatus) :
+    art23ProtectionDutyTriggered role target cause threat =
+      let eligible := if role = some .generalAssistingCitizen then FactStatus.negated
+        else if role.isSome then .established else .undetermined
+      eligible.and ((if target.isSome then FactStatus.established else .undetermined).and
+        (cause.and threat)) := by
+  rcases role with _ | (_ | _ | _) <;> cases target <;>
+    simp [art23ProtectionDutyTriggered, FactStatus.all, FactStatus.and_established]
+
 @[legal_source] def sourceArt23p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 23, "1"⟩
   quotation := "国家情报工作机构工作人员因执行任务，或者与国家情报工作机构建立合作关系的人员因协助国家情报工作，其本人或者近亲属人身安全受到威胁时，国家有关部门应当采取必要措施，予以保护、营救。"
@@ -694,10 +748,24 @@ theorem art24p2_2018_departments_count :
     (conductingOrAssistingIntel injuredOrDeceased : FactStatus) : FactStatus :=
   FactStatus.and conductingOrAssistingIntel injuredOrDeceased
 
+/-- 抚恤优待须有情报工作或协助行为及其导致的伤残或死亡。 -/
+theorem art25p1_pension_status (work harm : FactStatus) :
+    art25p1PensionEligible work harm =
+      if work = .negated ∨ harm = .negated then .negated
+      else if work = .established ∧ harm = .established then .established else .undetermined := by
+  cases work <;> cases harm <;> rfl
+
 /-- 第 25 条第 2 款：个人和组织因支持、协助和配合国家情报工作导致财产损失的，按照国家有关规定给予补偿。 -/
 @[legal_model] def art25p2PropertyCompEligible
     (assistingIntel propertyLossCaused : FactStatus) : FactStatus :=
   FactStatus.and assistingIntel propertyLossCaused
+
+/-- 财产补偿同时要求支持协助和由此造成的财产损失。 -/
+theorem art25p2_property_status (assistance loss : FactStatus) :
+    art25p2PropertyCompEligible assistance loss =
+      if assistance = .negated ∨ loss = .negated then .negated
+      else if assistance = .established ∧ loss = .established then .established else .undetermined := by
+  cases assistance <;> cases loss <;> rfl
 
 @[legal_source] def sourceArt25p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 25, "1"⟩
@@ -761,6 +829,20 @@ attribute [legal_auxiliary "军队情报机构属第5条国家情报工作机构
     | none => .undetermined
     | some d => FactStatus.ofBool (art28_29DetentionDaysValid d)
   FactStatus.all [authStatus, violation, daysStatus]
+
+/-- 拘留须有权机关、违法事实和一至十五日的期限，机关或日数缺失保留待核分量。 -/
+theorem art28_29_detention_status (auth : Option PenaltyAuthority)
+    (violation : FactStatus) (days : Option Nat) :
+    art28_29DetentionAuthorized auth violation days =
+      let power := if auth = some .militaryIntel then FactStatus.negated
+        else if auth.isSome then .established else .undetermined
+      let duration := days.elim FactStatus.undetermined fun d =>
+        if 1 ≤ d ∧ d ≤ 15 then .established else .negated
+      power.and (violation.and duration) := by
+  rcases auth with _ | (_ | _ | _) <;> rcases days with _ | d <;>
+    simp [art28_29DetentionAuthorized, art28_29HasAdminPenaltyPower,
+      art28_29DetentionDaysValid, FactStatus.all, FactStatus.and_established, FactStatus.ofBool]
+  all_goals split <;> simp_all <;> grind
 
 /-- 第 28–31 条四类法定违法违纪行为分轨。 -/
 @[legal_model, legal_non_action] inductive OffenseTrack where

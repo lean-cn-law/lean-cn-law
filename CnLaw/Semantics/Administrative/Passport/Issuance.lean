@@ -178,6 +178,13 @@ theorem application_iff (r : Replacement) :
      externalFacts := ["同一证件的遗失或被盗、持有人丧失国籍、另有依据的其他同类情形。"] },
    fun m lossOfNationality other => (m.lost.or m.stolen).or (lossOfNationality.or other)⟩
 
+/-- 丧失国籍、遗失、被盗或其他适格情形任一成立即可，四项都排除才否定宣布事由。 -/
+theorem declaration_ground_status (m : Missing) (nationality other : FactStatus) :
+    declarationGround.expected m nationality other =
+      FactStatus.any [m.lost, m.stolen, nationality, other] := by
+  simp [declarationGround, FactStatus.any, FactStatus.or_negated]
+  cases m.lost <;> cases m.stolen <;> cases nationality <;> cases other <;> rfl
+
 @[legal_model] def invalid : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_04_048", "2007-01-01", 16, "2"⟩,
        "伪造、变造、骗取或者被签发机关宣布作废的护照无效。"⟩
