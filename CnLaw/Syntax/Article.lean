@@ -3577,6 +3577,27 @@ syntax (name := articleIndentedPhrase) withPosition(
   colGt many1Indent(ppLine colEq articleIndentedLine)
   (colGt "," term:max)?) : articleIndentedLine
 
+-- A review belongs to the node, not to its last child. Accept it next to
+-- the header and lower it to the same canonical source-node representation.
+declare_syntax_cat articleHeadingReview
+syntax "," term:max : articleHeadingReview
+syntax (name := articleHeadingReviewedPhrase) withPosition(
+  "|" ident ("." ident)* (articleNodeWindow)?
+  articlePhraseExport* ("(" ident " := " term ")")?
+  colGt articleHeadingReview colGt many1Indent(ppLine colEq articleIndentedLine)) : articleIndentedLine
+
+/-- Normalize author review placement before any structure, model,
+condition or style analysis. The review's original source span is kept. -/
+partial def normalizeArticleReviewOrder (s : Syntax) : Syntax :=
+  match s with
+  | .node info kind args =>
+    let args := args.map normalizeArticleReviewOrder
+    if kind == `CnLaw.Syntax.articleHeadingReviewedPhrase then
+      .node info `CnLaw.Syntax.articleIndentedPhrase
+        (args.extract 0 6 ++ #[args[7]!, mkNullNode args[6]!.getArgs])
+    else .node info kind args
+  | _ => s
+
 private def nodeWindowBounds (window : TSyntax `articleNodeWindow) :
     MacroM (Option (TSyntax `term) × Option (TSyntax `term)) :=
   match window with
@@ -5166,7 +5187,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
 private def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none) :
     MacroM (TSyntax `labelledTree) := do
-  let normalized ← line.raw.rewriteBottomUpM defaultConditionGroup
+  let normalized ← (normalizeArticleReviewOrder line.raw).rewriteBottomUpM defaultConditionGroup
   return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)).1
 
 syntax:max (name := articleIndentedTerm) withPosition(
@@ -7885,6 +7906,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
 open Lean.Elab Command in
 @[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
   adaptExpander fun stx => do
+    let stx := normalizeArticleReviewOrder stx
     -- A sentence model uses the same binding and dependency scheduling
     -- as any phrase. Its lowered S is the root, never a child of a second S.
     let mut rootModels : NameSet := {}

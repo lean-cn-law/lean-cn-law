@@ -284,14 +284,16 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
       style := (handwrittenModelAttributes context.fileMap command).reverse ++ style
     let command := scopedCommandBody command
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
+      let source := command
+      let command := normalizeArticleReviewOrder command
       let lines := layers context.fileMap command
       if includeStyle then
         advisories := advisories ++ modelAdvisories context.fileMap command
         style := (authoredRulePlans context.fileMap command).reverse ++ style
         style := (manualSentenceValues context.fileMap command).reverse ++ style
         style := (literalWordWrappers context.fileMap command).reverse ++ style
-      let start := (context.fileMap.toPosition (command.getPos?.getD ⟨0⟩)).line
-      let stop := (context.fileMap.toPosition (command.getTailPos?.getD ⟨0⟩)).line
+      let start := (context.fileMap.toPosition (source.getPos?.getD ⟨0⟩)).line
+      let stop := (context.fileMap.toPosition (source.getTailPos?.getD ⟨0⟩)).line
       result := Json.mkObj [("article", toJson command[1].getId.toString),
         ("start", toJson start), ("end", toJson stop),
         ("layers", toJson lines), ("bareLeaves", toJson (bareLeaves context.fileMap command))] :: result

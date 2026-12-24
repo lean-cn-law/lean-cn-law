@@ -1980,7 +1980,7 @@ example : pairOperands.model.Shape := ⟨pairOperands.pairs⟩
 -- Identically spelled actions and the second subject cannot be interchanged.
 formalized_article clauseMemberExample retained_from .enacted2020 where
   | S groupMembers source 130 "10"
-    | S as routes
+    | S as routes, { description := "Subject-specific action choices." }
       | S
         | NOUN "A" .nsubj => model actorA : ObjectId := ⟨"fixture.actorA"⟩ => { explanation := "Bound source value." }
         | VERB as firstActions
@@ -1992,6 +1992,8 @@ formalized_article clauseMemberExample retained_from .enacted2020 where
         | NOUN "B" .nsubj => model actorB : ObjectId := ⟨"fixture.actorB"⟩ => { explanation := "Bound source value." }
         | VERB "act" => model actionC : ObjectId := ⟨"fixture.actionC"⟩ => { explanation := "Bound source value." }
 
+#guard groupMembers.syntax.subtrees.any fun part =>
+  part.value.cat.note.any (·.description == "Subject-specific action choices.")
 #guard groupMembers.routes ==
   [(groupMembers.actorA, [groupMembers.actionA, groupMembers.actionB]),
    (groupMembers.actorB, [groupMembers.actionC])]

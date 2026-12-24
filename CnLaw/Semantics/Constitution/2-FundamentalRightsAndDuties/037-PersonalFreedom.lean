@@ -84,7 +84,7 @@ formalized_article article37
         | ADV "非" .advmod,
           { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
         | ADP "经", { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
-        | S as authorizationRoutes  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
+        | S as authorizationRoutes, { description := "「或者」连接两类机关的三条择一授权路径。" }  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
           | S  -- AI 层级原文：从句｜人民检察院批准或者决定
             | PROPN "人民检察院" .nsubj =>
                 model procuratorateOrganization := stateOrganAccountability.procuratorate =>
@@ -110,7 +110,6 @@ formalized_article article37
                 model courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
                     { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。" }
-          , { description := "「或者」连接两类机关的三条择一授权路径。" }
         | PUNCT "，"
         | VERB  -- AI 层级原文：动词短语｜并由公安机关执行
           | ADV "并",
