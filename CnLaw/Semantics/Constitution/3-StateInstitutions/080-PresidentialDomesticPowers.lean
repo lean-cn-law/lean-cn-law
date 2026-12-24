@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Normative.EffectVerification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
@@ -13,7 +14,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialEl
 -/
 
 namespace CnLaw.Semantics.Constitution.PresidentialDomesticPowers
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.EffectVerification
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 open CnLaw.Semantics.Constitution
@@ -37,35 +38,14 @@ formalized_article article80
             { explanation := "复用第七十九条的国家主席职务。" }
     | VERB model assessDecision :=
       -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令
-        (fun (headOfState : (ClauseKey `office)) =>
-          let ordinary := [(promulgation, legalDocument),
-            (appointment, ⟨cabinetInstitution.key⟩), (award, awardTarget), (award, honoraryTitle),
-            (pardon, pardonOrder), (war, warState), (mobilize, mobilizationOrder)]
-          let rules := ordinary ++ [priorStatus, laterStatus].reduceOption
-          some (headOfState, bodies, cabinets, rules,
-            fun (holder : (ClauseKey `office)) (action : ObjectId) (office : Option (ClauseKey `office))
-                (targetKind target decision occasion : ObjectId) (issuer : CnLaw.Objects.ObjectRef)
-                (competent decided : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option (ClauseKey `office) →
-                  ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let knownDecisionBody := bodies.contains issuer
-              let identifiedOffice :=
-                if action == appointment then office.any (cabinets.contains ·) else office.isNone
-              let authorizedBody :=
-                if action == promulgation then knownDecisionBody && LegislativePower.legislation.actors.contains issuer
-                else if action == war then knownDecisionBody
-                else if action == appointment then
-                  issuer == congressDecisionBody ||
-                    (issuer == committeeDecisionBody && office != some premierPost)
-                else issuer == committeeDecisionBody
-              FactStatus.all [.ofBool
-                (holder == headOfState && rules.contains (action, targetKind) &&
-                  identifiedOffice && authorizedBody),
-                competent issuer occasion action office targetKind target decision decisionKind,
-                decided issuer occasion action office targetKind target decision decisionKind]))
+        (fun (headOfState : ClauseKey `office) =>
+          some (decisionBasedReading (Subject := ObjectId) (Record := ObjectId) (Occasion := ObjectId)
+            headOfState ⟨bodies, congressDecisionBody, committeeDecisionBody⟩
+            cabinets decisionKind decisionScopes [priorStatus, laterStatus].reduceOption))
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定
         | ADP "根据",
             { explanation := "将有权机关的决定作为下列行动的共同依据。", value := .term (⟨"cn.constitution.art80.decisionKind"⟩ : ObjectId) }
-        | NOUN model bodies := ([congressDecisionBody, committeeDecisionBody])
+        | NOUN as grounds model bodies := (List.map Prod.fst grounds)
           -- AI 层级原文：名词短语｜全国人民代表大会的决定和全国人民代表大会常务委员会的决定
           | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会的决定
             | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜全国人民代表大会的
@@ -82,93 +62,104 @@ formalized_article article80
               | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody =>
                   { explanation := "沿用第五十七条的全国人大常委会。" }
               | PART "的", { explanation := "规定该决定属于全国人大常委会。", value := .term standing.committee }
-            | NOUN "决定",
-                { explanation := "复指作为依据的决定。", value := .term (⟨"cn.constitution.art80.decisionKind"⟩ : ObjectId) }
+            | NOUN "决定" => model committeeDecisionKind := domestic.decisionKind =>
+                { explanation := "复指作为依据的决定。" }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜公布法律
-        | VERB "公布" =>
-            model promulgation : ObjectId := ⟨"cn.presidency.action.promulgate"⟩ =>
-              { explanation := "公布法律与决定法律内容为不同动作。" }
-        | NOUN "法律" =>
-            use_term constitutionalSupremacy.nationalLawTerm as legalDocument =>
-              { explanation := "沿用第五条的法律类别。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
-        | VERB "任免" =>
-            model appointment : ObjectId := ⟨"cn.presidency.action.appointOrRemove"⟩ =>
-              { explanation := "限于条文所列国务院职务。" }
-        | NOUN  -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
-          | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜国务院
-            | PROPN "国务院" =>
-                model cabinetInstitution :=
-                  CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
-                  { explanation := "国务院限定整组任免职务。" }
-          | NOUN as cabinets
-            -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
-            | NOUN "总理" =>
-                model premierPost : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "副总理" .conj =>
-                model vicePremierPost : (ClauseKey `office) := ⟨⟨"cn.office.vicePremier"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "国务委员" .conj =>
-                model stateCouncillorPost : (ClauseKey `office) := ⟨⟨"cn.office.stateCouncillor"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "各部部长" .conj =>
-                model ministerPost : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "各委员会主任" .conj =>
-                model commissionDirectorPost : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "审计长" .conj =>
-                model auditorGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.auditorGeneral"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-            | PUNCT "、"
-            | NOUN "秘书长" .conj =>
-                model secretaryGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
-                  { explanation := "任免明确列举的国务院职务。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
-        | VERB "授予" =>
-            model award : ObjectId := ⟨"cn.presidency.action.awardHonor"⟩ =>
-              { explanation := "执行相应的授勋或荣誉决定。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
-            | NOUN "国家" =>
-                model awardCountry := stateNature.subject =>
-                  { explanation := "限定勋章和荣誉称号为国家授予。", value := .term stateNature.subject }
-            | PART "的", { explanation := "国家修饰两个并列对象。", value := .term stateNature.subject }
-          | NOUN "勋章" =>
-              model awardTarget : ObjectId := ⟨"cn.constitution.art80.awardTarget"⟩ =>
-                { explanation := "第一类授予对象。", value := .term (⟨"cn.constitution.art80.awardTarget"⟩ : ObjectId) }
-          | CCONJ "和",
-              { explanation := "连接勋章和荣誉称号。", value := .term (⟨"cn.constitution.art80.awardTarget"⟩ : ObjectId) }
-          | NOUN "荣誉称号" .conj =>
-              model honoraryTitle : ObjectId := ⟨"cn.constitution.art80.honoraryTitle"⟩ =>
-                { explanation := "第二类授予对象。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜发布特赦令
-        | VERB "发布" =>
-            model pardon : ObjectId := ⟨"cn.presidency.action.issuePardon"⟩ =>
-              { explanation := "发布特赦令。" }
-        | NOUN "特赦令" =>
-            model pardonOrder : ObjectId := ⟨"cn.constitution.art80.pardonOrder"⟩ =>
-              { explanation := "本项行为的对象。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜发布戒严令
-        | VERB through .amended1999 model priorStatus := ((martial, martialOrder))  -- AI 层级原文：动词短语｜发布戒严令
+      | VERB as decisionScopes
+        | VERB model promulgationScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) promulgation [legalDocument]
+              (authorities.mentioned.filter LegislativePower.legislation.actors.contains))  -- AI 层级原文：动词短语｜公布法律
+          | VERB "公布" =>
+              model promulgation : ObjectId := ⟨"cn.presidency.action.promulgate"⟩ =>
+                { explanation := "公布法律与决定法律内容为不同动作。" }
+          | NOUN "法律" =>
+              use_term constitutionalSupremacy.nationalLawTerm as legalDocument =>
+                { explanation := "沿用第五条的法律类别。" }
+        | PUNCT "，"
+        | VERB .conj model appointmentScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forOffices appointment [ObjectId.ofString cabinetInstitution.key]
+              [(authorities.fullBody, cabinets), (authorities.standingBody, cabinets.filter (· != premierPost))])
+          -- AI 层级原文：动词短语｜任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+          | VERB "任免" =>
+              model appointment : ObjectId := ⟨"cn.presidency.action.appointOrRemove"⟩ =>
+                { explanation := "限于条文所列国务院职务。" }
+          | NOUN  -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+            | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜国务院
+              | PROPN "国务院" =>
+                  model cabinetInstitution :=
+                    CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+                    { explanation := "国务院限定整组任免职务。" }
+            | NOUN as cabinets
+              -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+              | NOUN "总理" =>
+                  model premierPost : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "副总理" .conj =>
+                  model vicePremierPost : (ClauseKey `office) := ⟨⟨"cn.office.vicePremier"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "国务委员" .conj =>
+                  model stateCouncillorPost : (ClauseKey `office) := ⟨⟨"cn.office.stateCouncillor"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "各部部长" .conj =>
+                  model ministerPost : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "各委员会主任" .conj =>
+                  model commissionDirectorPost : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "审计长" .conj =>
+                  model auditorGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.auditorGeneral"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+              | PUNCT "、"
+              | NOUN "秘书长" .conj =>
+                  model secretaryGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
+                    { explanation := "任免明确列举的国务院职务。" }
+        | PUNCT "，"
+        | VERB .conj model awardScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) award [awardTarget, honoraryTitle] [authorities.standingBody])
+          -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
+          | VERB "授予" =>
+              model award : ObjectId := ⟨"cn.presidency.action.awardHonor"⟩ =>
+                { explanation := "执行相应的授勋或荣誉决定。" }
+          | NOUN  -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
+              | NOUN "国家" =>
+                  model awardCountry := stateNature.subject =>
+                    { explanation := "限定勋章和荣誉称号为国家授予。", value := .term stateNature.subject }
+              | PART "的", { explanation := "国家修饰两个并列对象。", value := .term stateNature.subject }
+            | NOUN "勋章" =>
+                model awardTarget : ObjectId := ⟨"cn.constitution.art80.awardTarget"⟩ =>
+                  { explanation := "第一类授予对象。", value := .term (⟨"cn.constitution.art80.awardTarget"⟩ : ObjectId) }
+            | CCONJ "和",
+                { explanation := "连接勋章和荣誉称号。", value := .term (⟨"cn.constitution.art80.awardTarget"⟩ : ObjectId) }
+            | NOUN "荣誉称号" .conj =>
+                model honoraryTitle : ObjectId := ⟨"cn.constitution.art80.honoraryTitle"⟩ =>
+                  { explanation := "第二类授予对象。" }
+        | PUNCT "，"
+        | VERB .conj model pardonScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) pardon [pardonOrder] [authorities.standingBody])
+          -- AI 层级原文：动词短语｜发布特赦令
+          | VERB "发布" =>
+              model pardon : ObjectId := ⟨"cn.presidency.action.issuePardon"⟩ =>
+                { explanation := "发布特赦令。" }
+          | NOUN "特赦令" =>
+              model pardonOrder : ObjectId := ⟨"cn.constitution.art80.pardonOrder"⟩ =>
+                { explanation := "本项行为的对象。" }
+        | PUNCT "，"
+        | VERB .conj through .amended1999 model priorStatus := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) martial [martialOrder] [authorities.standingBody])  -- AI 层级原文：动词短语｜发布戒严令
           | VERB "发布" =>
               model martial : ObjectId := ⟨"cn.presidency.action.publishMartialLaw"⟩ =>
                 { explanation := "2004年修改前发布戒严令。" }
           | NOUN "戒严令" =>
               model martialOrder : ObjectId := ⟨"cn.constitution.art80.martialOrder"⟩ =>
                 { explanation := "旧版明确列举的戒严令。" }
-        | VERB .conj retained_from .amended2004 model laterStatus := ((emergency, emergencyStatus))
+        | VERB .conj retained_from .amended2004 model laterStatus := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) emergency [emergencyStatus] [authorities.standingBody])
           -- AI 层级原文：动词短语｜宣布进入紧急状态
           | VERB "宣布" =>
               model emergency : ObjectId := ⟨"cn.presidency.action.announceEmergency"⟩ =>
@@ -178,22 +169,26 @@ formalized_article article80
             | NOUN "紧急状态" =>
                 model emergencyStatus : ObjectId := ⟨"cn.constitution.art80.emergencyStatus"⟩ =>
                   { explanation := "新版替代戒严令的状态。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜宣布战争状态
-        | VERB "宣布" =>
-            model war : ObjectId := ⟨"cn.presidency.action.announceWarState"⟩ =>
-              { explanation := "根据适用的战争状态决定宣布。" }
-        | NOUN "战争状态" =>
-            model warState : ObjectId := ⟨"cn.constitution.art80.warState"⟩ =>
-              { explanation := "区别于一般国防行为。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜发布动员令
-        | VERB "发布" =>
-            model mobilize : ObjectId := ⟨"cn.presidency.action.issueMobilization"⟩ =>
-              { explanation := "依有权机关的动员决定发布命令。" }
-        | NOUN "动员令" =>
-            model mobilizationOrder : ObjectId := ⟨"cn.constitution.art80.mobilizationOrder"⟩ =>
-              { explanation := "须匹配该次动员及范围。" }
+        | PUNCT "，"
+        | VERB .conj model warScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) war [warState] authorities.mentioned)
+          -- AI 层级原文：动词短语｜宣布战争状态
+          | VERB "宣布" =>
+              model war : ObjectId := ⟨"cn.presidency.action.announceWarState"⟩ =>
+                { explanation := "根据适用的战争状态决定宣布。" }
+          | NOUN "战争状态" =>
+              model warState : ObjectId := ⟨"cn.constitution.art80.warState"⟩ =>
+                { explanation := "区别于一般国防行为。" }
+        | PUNCT "，"
+        | VERB .conj model mobilizationScope := (fun (authorities : DecisionAuthorities ObjectRef) =>
+            DecisionScope.forIssuers (Office := ClauseKey `office) mobilize [mobilizationOrder] [authorities.standingBody])
+          -- AI 层级原文：动词短语｜发布动员令
+          | VERB "发布" =>
+              model mobilize : ObjectId := ⟨"cn.presidency.action.issueMobilization"⟩ =>
+                { explanation := "依有权机关的动员决定发布命令。" }
+          | NOUN "动员令" =>
+              model mobilizationOrder : ObjectId := ⟨"cn.constitution.art80.mobilizationOrder"⟩ =>
+                { explanation := "须匹配该次动员及范围。" }
       , { description := "核对行动、对象、出处和实际决定。"
           formalization := fun node => model issuerBasis : ObjectId := decisionKind => node }
     | PUNCT "。"

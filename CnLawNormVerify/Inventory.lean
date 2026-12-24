@@ -150,7 +150,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
           (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
         (category == `command && keyword == "formalized_article") ||
         (category == `term && (namesSyntax `articleIndentedTerm cmd ||
-          namesSyntax `articleNodeModel cmd || ["node_version", "owned_organization_word%",
+          namesSyntax `articleNodeModel cmd || ["owned_organization_word%",
           "export_term", "register_term_models", "use_term"].contains keyword)))) ||
       (articleGrammar && category == `articleEditionScope && ["at", "retained_from"].contains keyword) ||
       (clauseGrammar && category == `command && keyword == "reviewed_clause") ||
@@ -169,7 +169,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
     if !alternatives.isEmpty && alternatives.all (fun alt =>
       let pattern := alt[1][0]
       let keyword := (Syntax.getQuotContent pattern)[0].getAtomVal
-      (articleGrammar && (["formalized_article", "node_version", "use_term", "register_term_models"].contains keyword ||
+      (articleGrammar && (["formalized_article", "use_term", "register_term_models"].contains keyword ||
         (Syntax.getQuotContent pattern).isOfKind `CnLaw.Syntax.articleIndentedTerm)) ||
         (clauseGrammar && keyword == "reviewed_clause") ||
         (actionGrammar && keyword == "shared_action_names") || (editionGrammar && ["edition_keys", "edition_family"].contains keyword)) then

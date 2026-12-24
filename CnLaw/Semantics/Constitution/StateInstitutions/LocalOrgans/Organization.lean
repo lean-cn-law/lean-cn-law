@@ -1,6 +1,6 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
-import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.Entity.OrganizationIdentity
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists

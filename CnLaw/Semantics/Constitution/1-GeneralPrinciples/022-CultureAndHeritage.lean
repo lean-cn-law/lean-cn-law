@@ -241,11 +241,10 @@ formalized_article article22
         , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
       , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
           formalization := fun node =>
-            model dutyFor :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
-              (fun scope actor evidence =>
+            model dutyFor :=
+              (fun (scope : FactStatus) (actor : ObjectId) (evidence : ObjectId → FactStatus) =>
                 protectHeritage.protection.activeStatus
-                  (if actor == protectHeritage.state then scope else .negated,
+                  (Observation.partyScope scope protectHeritage.state actor,
                    evidence protectHeritage.historicSites,
                    (evidence protectHeritage.relic).and (evidence protectHeritage.precious),
                    (evidence protectHeritage.heritage).and (evidence protectHeritage.important))) =>
@@ -317,7 +316,7 @@ private def goalsFor (choice : Option Lean.Name) (which : ObjectId) : Option (Op
 #guard goalsFor (some `unknown) developCulture.museum == none
 
 private def duty (site artifact precious other important : FactStatus) :=
-  protectHeritage.model.expected.dutyFor .established protectHeritage.state (fun field =>
+  protectHeritage.dutyFor .established protectHeritage.state (fun field =>
     if field == protectHeritage.historicSites then site
     else if field == protectHeritage.relic then artifact
     else if field == protectHeritage.precious then precious

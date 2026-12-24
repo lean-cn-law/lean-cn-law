@@ -6,8 +6,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.TimePeriod
-import CnLaw.Semantics.Shared.QuantityCriteria
+import CnLaw.Kernel.Temporal.TimePeriod
+import CnLaw.Kernel.Quantitative.QuantityCriteria
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-!

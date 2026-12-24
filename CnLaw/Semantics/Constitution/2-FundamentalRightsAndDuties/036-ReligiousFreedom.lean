@@ -52,12 +52,10 @@ formalized_article article36
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
-            model freedomFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+            model freedomFor : Observation.MemberQualification :=
               (fun subject inScope evidence =>
-                let rule := religiousFreedom.beliefRule
-                if subject == religiousFreedom.belief
-                then rule.activeStatus (inScope, evidence) else .negated) =>
+                Observation.onMember [religiousFreedom.belief] subject fun _ =>
+                  religiousFreedom.beliefRule.activeStatus (inScope, evidence)) =>
             model freedomStatus :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → NKind × FactStatus) :=
               (fun scope individual field identity =>
@@ -140,19 +138,18 @@ formalized_article article36
                       e coercionAndDiscrimination.individual, e coercionAndDiscrimination.coercionCitizen,
                       (e coercionAndDiscrimination.coercion).and (e coercionAndDiscrimination.coercedBelief),
                       (e coercionAndDiscrimination.coercion).and (e coercionAndDiscrimination.coercedNonbelief))) =>
-              model coercionOn :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope actor target typed event =>
-                  match coercionAndDiscrimination.choices with
-                  | [yes, no] =>
-                    let forced := event actor target coercionAndDiscrimination.coercion
-                    coercionAndDiscrimination.coercionRule.activeStatus
-                      (scope, typed actor coercionAndDiscrimination.stateOrgan,
-                       typed actor coercionAndDiscrimination.socialGroup, typed actor coercionAndDiscrimination.individual,
-                       typed target coercionAndDiscrimination.coercionCitizen,
-                       forced yes.1 yes.2, forced no.1 no.2)
-                  | _ => .undetermined) => node }
+              model coercionOn :=
+                (fun scope (actor target : ObjectId) typed event =>
+                  Observation.withNamedPair coercionAndDiscrimination.choices Prod.fst
+                    coercionAndDiscrimination.believe coercionAndDiscrimination.notBelieve fun yes no =>
+                      coercionAndDiscrimination.coercionRule.activeStatus
+                        (scope,
+                         Observation.read (actor, coercionAndDiscrimination.stateOrgan) typed,
+                         Observation.read (actor, coercionAndDiscrimination.socialGroup) typed,
+                         Observation.read (actor, coercionAndDiscrimination.individual) typed,
+                         Observation.read (target, coercionAndDiscrimination.coercionCitizen) typed,
+                         Observation.read (actor, target, coercionAndDiscrimination.coercion, yes) event,
+                         Observation.read (actor, target, coercionAndDiscrimination.coercion, no) event)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
         | AUX "不得" => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
@@ -208,20 +205,20 @@ formalized_article article36
                       (e coercionAndDiscrimination.discrimination).and
                         ((e coercionAndDiscrimination.nonreligiousCitizen).and
                           (e coercionAndDiscrimination.discriminatedNonbelief)))) =>
-              model discriminationOn :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope actor target typed event =>
-                  match coercionAndDiscrimination.targets with
-                  | [yes, no] =>
-                    let against := event actor target coercionAndDiscrimination.discrimination
-                    coercionAndDiscrimination.discriminationRule.activeStatus
-                      (scope, typed actor coercionAndDiscrimination.stateOrgan,
-                       typed actor coercionAndDiscrimination.socialGroup, typed actor coercionAndDiscrimination.individual,
-                       (typed target yes.2.2).or (typed target no.2.2),
-                       (typed target yes.2.2).and (against yes.1 yes.2.1),
-                       (typed target no.2.2).and (against no.1 no.2.1))
-                  | _ => .undetermined) => node }
+              model discriminationOn :=
+                (fun scope (actor target : ObjectId) typed event =>
+                  Observation.withNamedPair coercionAndDiscrimination.targets Prod.fst
+                    coercionAndDiscrimination.believer coercionAndDiscrimination.nonbeliever fun yes no =>
+                      coercionAndDiscrimination.discriminationRule.activeStatus
+                        (scope,
+                         Observation.read (actor, coercionAndDiscrimination.stateOrgan) typed,
+                         Observation.read (actor, coercionAndDiscrimination.socialGroup) typed,
+                         Observation.read (actor, coercionAndDiscrimination.individual) typed,
+                         (Observation.read (target, yes.2.2) typed).or (Observation.read (target, no.2.2) typed),
+                         (Observation.read (target, yes.2.2) typed).and
+                           (Observation.read (actor, target, coercionAndDiscrimination.discrimination, yes.1, yes.2.1) event),
+                         (Observation.read (target, no.2.2) typed).and
+                           (Observation.read (actor, target, coercionAndDiscrimination.discrimination, no.1, no.2.1) event))) => node }
     | PUNCT "。"
 
   | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
@@ -244,27 +241,23 @@ formalized_article article36
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
       , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。",
           formalization := fun node =>
-            model protectionFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-              (fun actor inScope e =>
-                if actor == protectNormalReligiousActivities.state then
+            model protectionFor : Observation.MemberQualification :=
+              (fun actor inScope evidence =>
+                Observation.onMember [protectNormalReligiousActivities.state] actor fun _ =>
                   protectNormalReligiousActivities.protection.activeStatus
-                    (inScope, e protectNormalReligiousActivities.normal, e protectNormalReligiousActivities.activity)
-                else .negated) =>
-            model protectionOn :
-              (ObjectId → FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun actor scope event classified applies =>
-                if actor != protectNormalReligiousActivities.state then .negated else
+                    (inScope, Observation.read protectNormalReligiousActivities.normal evidence,
+                     Observation.read protectNormalReligiousActivities.activity evidence)) =>
+            model protectionOn :=
+              (fun actor scope (event : ObjectId) classified applies =>
+                Observation.onMember [protectNormalReligiousActivities.state] actor fun _ =>
                   protectNormalReligiousActivities.protection.activeStatus
-                    (scope,
-                     applies event protectNormalReligiousActivities.normal,
-                     classified event protectNormalReligiousActivities.activity protectNormalReligiousActivities.religiousDomain)) =>
-            model protectionPerformedOn :
-              (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun actor event performed =>
-                if actor != protectNormalReligiousActivities.state then .negated else
-                  performed actor event protectNormalReligiousActivities.protect) => node }
+                    (scope, Observation.read (event, protectNormalReligiousActivities.normal) applies,
+                     Observation.read (event, protectNormalReligiousActivities.activity,
+                       protectNormalReligiousActivities.religiousDomain) classified)) =>
+            model protectionPerformedOn :=
+              (fun actor (event : ObjectId) performed =>
+                Observation.onMember [protectNormalReligiousActivities.state] actor fun member =>
+                  Observation.read (member, event, protectNormalReligiousActivities.protect) performed) => node }
     | PUNCT "。"
 
   | S prohibitReligiousAbuse source 36 "3"
@@ -422,17 +415,16 @@ formalized_article article36
                 religiousIndependence.independence.activeStatus
                   (inScope, e religiousIndependence.religiousGroup, e religiousIndependence.religiousAffair,
                     (e religiousIndependence.foreignForce).and (e religiousIndependence.domination))) =>
-            model independenceOn :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun scope outside target classify control =>
-                let source := classify outside religiousIndependence.foreignForce religiousIndependence.foreignCharacter
-                match religiousIndependence.subjects with
-                | [group, affair] =>
-                  religiousIndependence.independence.activeStatus
-                    (scope, classify target group.2 group.1, classify target affair.2 affair.1,
-                     source.and (control outside target religiousIndependence.domination))
-                | _ => .undetermined) => node }
+            model independenceOn :=
+              (fun scope (outside target : ObjectId) classify control =>
+                Observation.withNamedPair religiousIndependence.subjects Prod.snd
+                  religiousIndependence.religiousGroup religiousIndependence.religiousAffair fun group affair =>
+                    religiousIndependence.independence.activeStatus
+                      (scope, Observation.read (target, group.2, group.1) classify,
+                       Observation.read (target, affair.2, affair.1) classify,
+                       (Observation.read (outside, religiousIndependence.foreignForce,
+                         religiousIndependence.foreignCharacter) classify).and
+                         (Observation.read (outside, target, religiousIndependence.domination) control))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ReligiousFreedom
@@ -711,6 +703,19 @@ open coercionAndDiscrimination in
   test coercion believe coercedNonbelief .established == (.undetermined, .undetermined) &&
   bans36 role witnessActor coercion believe coercedBelief .established == (.undetermined, .undetermined) &&
   test coercion believe coercedBelief .negated == (.undetermined, .undetermined)
+
+-- A rejected collection leaves both evidence slots unresolved; rearranging
+-- the same source-bound members does not rearrange their legal roles.
+open coercionAndDiscrimination in
+#guard
+  let assess members :=
+    Observation.withNamedPair members Prod.fst believer nonbeliever fun positive negative =>
+      FactStatus.ofBool (positive.2.1 == discriminatedBelief &&
+        negative.2.1 == discriminatedNonbelief)
+  assess targets == .established &&
+    assess targets.reverse == .established &&
+    assess (targets.take 1) == .undetermined &&
+    assess (targets.take 1 ++ targets.take 1) == .undetermined
 
 open coercionAndDiscrimination in
 #guard bans36 coercionCitizen witnessTarget coercion believe coercedBelief .established == (.negated, .negated)

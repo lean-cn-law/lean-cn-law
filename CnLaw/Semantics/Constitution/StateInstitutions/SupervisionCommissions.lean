@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Syntax.Continuity
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Kernel.Quantitative.NumericBounds
 
 /-!
 # 监察委员会的宪法设立、条文沿革及主任任期（第124条）

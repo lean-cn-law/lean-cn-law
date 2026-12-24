@@ -80,10 +80,10 @@ formalized_article article47
           model freedomAt :=
             (fun (person event : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                (participation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let applies := freedomRule.activeStatus (scope, identity person country)
-              freedomRule.effect.2.map fun activity =>
-                (activity, applies, participation event person undertake activity)) => node }
+                participation =>
+              Observation.eventActionsBy freedomRule.effect.2 (event, person)
+                (freedomRule.activeStatus (scope, identity person country))
+                (fun activity => (activity, undertake, activity)) none participation) => node }
     | PUNCT "。"
   | S encourageCreativeWork source 47 "1"
     -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
@@ -170,25 +170,18 @@ formalized_article article47
               (((fun (actor, status, engaged, benefit) => FactStatus.and (actor encourageCreativeWork.state)
                 (FactStatus.and (status encourageCreativeWork.holder) (FactStatus.and (FactStatus.any (encourageCreativeWork.fields.map engaged))
                   (FactStatus.and (status encourageCreativeWork.creative) (benefit encourageCreativeWork.benefit encourageCreativeWork.people))))) : (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) → FactStatus))) =>
-          model supportFor :
-            ({Key : Type} → Key → FactStatus → (ObjectId → FactStatus) →
-              (Key → ObjectId → FactStatus) →
-              (Key → ObjectId → FactStatus) →
-              (Key → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-            (fun key scope actor status area benefit =>
-              supportRule.activeStatus (scope, actor, status key, area key, benefit key)) =>
+          model supportFor :=
+            (fun {Key : Type} (key : Key) scope actor status area benefit =>
+              Observation.ruleAtCase supportRule key ((fun _ => scope), (fun _ => actor), status, area, benefit)) =>
           model supportAt :=
-            (fun (person project : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (author : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (participates : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (useful : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := supportFor (person, project) scope actor
-                (fun (p, w) => author p w work)
-                (fun (p, w) => participates p w engaged)
-                (fun (p, w) => useful p w)
-              supportRule.effect.2.2.map fun measure =>
-                (measure, due, performed person project state measure)) => node }
+            (fun (person project : ObjectId) scope (actor : ObjectId → FactStatus)
+                (author participates useful : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) performed =>
+              Observation.eventActionsBy supportRule.effect.2.2 (person, project)
+                (supportFor (person, project) scope actor
+                  (fun (p, w) => author p w work)
+                  (fun (p, w) => participates p w engaged)
+                  (fun (p, w) => useful p w))
+                (fun measure => (measure, state, measure)) none performed) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CreativeFreedom

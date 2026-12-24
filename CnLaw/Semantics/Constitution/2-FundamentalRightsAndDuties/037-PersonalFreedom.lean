@@ -62,11 +62,10 @@ formalized_article article37
             model protectedSphere :
               (PropertyAttribution ObjectId ObjectId) :=
               ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>
-            model protectedFor :
-              (ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun person scope identity =>
-                entitlement.activeStatus (scope, identity person personalFreedomInviolable.country
-                  personalFreedomInviolable.citizenClass)) => node }
+            model protectedFor :=
+              (fun (person : ObjectId) scope identity =>
+                entitlement.activeStatus (scope, Observation.read
+                  (person, personalFreedomInviolable.country, personalFreedomInviolable.citizenClass) identity)) => node }
     | PUNCT "。"
 
   | S arrestProtection source 37 "2"
@@ -311,22 +310,18 @@ formalized_article article37
               model bodySearchBan :=
                 (scopedRule (prohibitDetentionAndSearch.searchModality, prohibitDetentionAndSearch.body)
                   (fun (citizen, search, unlawful) => FactStatus.and citizen (prohibitDetentionAndSearch.searchTest.combinePair unlawful search))) =>
-              model evidenceFor :
-                (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                  ObjectId → FactStatus) :=
-                (fun person event evidence key =>
-                  let lookup := evidence person event key
-                  if key == prohibitDetentionAndSearch.searchAction ||
-                     key == prohibitDetentionAndSearch.unlawfulSearch then lookup body
-                  else if key == prohibitDetentionAndSearch.detentionAction ||
-                          key == prohibitDetentionAndSearch.unlawfulDetention then lookup person
-                  else if key == prohibitDetentionAndSearch.otherMeans then
-                    lookup prohibitDetentionAndSearch.otherCategory
-                  else if key == prohibitDetentionAndSearch.deprivationAction ||
-                          key == prohibitDetentionAndSearch.restrictionAction ||
-                          key == prohibitDetentionAndSearch.unlawfulOther then
-                    lookup prohibitDetentionAndSearch.personalFreedom
-                  else .undetermined) =>
+              model evidenceFor :=
+                (fun (person event : ObjectId)
+                    (evidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) (key : ObjectId) =>
+                  Observation.readBinding
+                    ([(prohibitDetentionAndSearch.searchAction, body),
+                      (prohibitDetentionAndSearch.unlawfulSearch, body),
+                      (prohibitDetentionAndSearch.detentionAction, person),
+                      (prohibitDetentionAndSearch.unlawfulDetention, person),
+                      (prohibitDetentionAndSearch.otherMeans, prohibitDetentionAndSearch.otherCategory)] ++
+                     [prohibitDetentionAndSearch.deprivationAction, prohibitDetentionAndSearch.restrictionAction,
+                      prohibitDetentionAndSearch.unlawfulOther].map (·, prohibitDetentionAndSearch.personalFreedom))
+                    key (fun object => Observation.inOccurrence (person, event) (key, object) evidence)) =>
               model article37ConductStatusForEvidence :
                 (FactStatus → FactStatus → (ObjectId → FactStatus) → optParam (Option Lean.Name) none →
                   Except SyntaxSelectionError (FactStatus × FactStatus)) :=

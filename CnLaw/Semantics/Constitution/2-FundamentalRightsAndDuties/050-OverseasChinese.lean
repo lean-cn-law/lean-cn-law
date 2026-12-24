@@ -84,16 +84,16 @@ formalized_article article50
                   protectOverseas.lawful, protectOverseas.domesticObjects) } => node }
       , { formalization := fun node =>
           model protectionAt :=
-            (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (member : ObjectId → ObjectId → ObjectId → FactStatus)
-                (qualified : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (event person : ObjectId) scope (actor : ObjectId → FactStatus) member qualified observed =>
               [abroadRule, domesticRule].flatMap fun rule =>
-                let (_, holders, criterion, targets) := rule.effect
-                holders.flatMap fun group => targets.map fun target =>
-                  let due := rule.activeStatus (scope, actor country, member event person group,
-                    qualified event person group criterion target)
-                  (group, target, due, observed event country person group target)) => node }
+                (fun (_, holders, criterion, targets) =>
+                  holders.flatMap fun group =>
+                    (Observation.assessMembers targets
+                      (fun target => (target, event, country, person, group, target))
+                      (fun target _ => rule.activeStatus (scope, actor country,
+                        Observation.inOccurrence (event, person) group member,
+                        Observation.inOccurrence (event, person) (group, criterion, target) qualified))
+                      observed).map fun (target, due, actual) => (group, target, due, actual)) rule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.OverseasChinese

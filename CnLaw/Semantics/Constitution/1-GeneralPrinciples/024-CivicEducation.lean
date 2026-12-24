@@ -200,8 +200,8 @@ formalized_article article24
           virtue.property.map (fun (act, target) => (NKind.purpose, target, evidence promoteVirtue target act)) ++
           publicTopics.map (fun topic => (NKind.duty, topic, teachPublic evidence topic)) ++
           both (teachMaterialism evidence) doctrines ++
-          (objections corruptThought).map (fun item =>
-            (opposition, item.property, evidence item.subject item.property corrupt)))
+          objectionKinds.map (fun kind =>
+            (opposition, kind, evidence corruptThought kind corrupt)))
       | VERB retained_from .amended2018 model advocacy :=  -- AI 层级原文：动词短语｜倡导社会主义核心价值观，
           (coreValues, fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
             (evidence advocate coreValues coreCharacter).and (evidence advocate coreValues valuesIdeology))
@@ -359,35 +359,24 @@ formalized_article article24
             model opposition : NKind := .purpose =>
               { explanation := "政策性反对不等于具体禁止某个人做某事，也不产生处罚依据。" }
         | NOUN  -- AI 层级原文：名词短语｜资本主义的、封建主义的和其他的腐朽思想
-          | NOUN .adjunction model objections :=  -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
-              (fun target => capitalism target capitalist :: alternatives (feudalScope target feudal) (otherScope target remainingThought))
+          | NOUN .adjunction as objectionKinds  -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
             | NOUN  -- AI 层级原文：名词短语｜资本主义的
               | NOUN "资本主义" =>
                   model capitalist : ObjectId := ⟨"cn.constitution.art24.capitalistThoughtAspect"⟩ =>
                     { explanation := "限定思想，不直接判定某人的行为。" }
-              | PART "的" =>
-                  model capitalism := civicAdvocacy.subjectScope =>
-                    { explanation := "限定资本主义的思想。" }
+              | PART "的", { explanation := "限定资本主义的思想。", value := .term civicAdvocacy.subjectScope }
             | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜封建主义的
               | NOUN "封建主义" =>
                   model feudal : ObjectId := ⟨"cn.constitution.art24.feudalThoughtAspect"⟩ =>
                     { explanation := "另一个政策反对类别，不直接处罚个人。" }
-              | PART "的" =>
-                  model feudalScope := civicAdvocacy.subjectScope =>
-                    { explanation := "限定封建主义的思想。" }
-            | CCONJ "和" =>
-                model alternatives :
-                  (PropertyAttribution ObjectId ObjectId → PropertyAttribution ObjectId ObjectId →
-                    List (PropertyAttribution ObjectId ObjectId)) := (fun left right => [left, right]) =>
-                  { explanation := "并列封建主义的与其他的腐朽思想。" }
+              | PART "的", { explanation := "限定封建主义的思想。", value := .term civicAdvocacy.subjectScope }
+            | CCONJ "和", { explanation := "并列封建主义的与其他的腐朽思想。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他的
               | ADJ "其他" =>
                   model remainingThought : ObjectId := ⟨"cn.constitution.art24.otherThoughtAspect"⟩ =>
                     { explanation := "开放的其他类别，仍受腐朽一词限定。" }
-              | PART "的" =>
-                  model otherScope := civicAdvocacy.subjectScope =>
-                    { explanation := "限定其他思想。" }
+              | PART "的", { explanation := "限定其他思想。", value := .term civicAdvocacy.subjectScope }
           | ADJ "腐朽" =>
               model corrupt : ObjectId := ⟨"cn.constitution.art24.corruptCharacter"⟩ =>
                 { explanation := "同时限定列举内容，不能按标签自动判定。" }

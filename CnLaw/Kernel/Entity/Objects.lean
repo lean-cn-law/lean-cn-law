@@ -75,12 +75,18 @@ structure ObjectRelation (Role : Type u) (Identity : Type v)
   participants : Role → Identity
   property : Property
 
+/-- A directed relation reads its source in the forward role and its target
+in the reverse role. The property belongs to the relation. -/
+def ObjectRelation.directed (source : Left) (target : Right) (property : Property) :
+    ObjectRelation Bool (Left ⊕ Right) Property :=
+  ⟨fun forward => if forward then .inl source else .inr target, property⟩
+
 /-- Project the same directed relation for each member in source order. -/
 def ObjectRelation.fromToEach (source : Left) (members : List Member) (bind : Member → Right × Property) :
     List (ObjectRelation Bool (Left ⊕ Right) Property) :=
   members.map fun member =>
     let (target, property) := bind member
-    ⟨fun forward => if forward then .inl source else .inr target, property⟩
+    ObjectRelation.directed source target property
 
 /-- AI: Evaluate a temporal relation property at the supplied instant. -/
 def ObjectRelation.validAt {Role : Type u} {Identity : Type v} {Instant : Type w}

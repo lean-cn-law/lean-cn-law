@@ -105,15 +105,15 @@ formalized_article article54
             { explanation := "以危害行为本身为核对单位，不从义务未履行反推。", value := .term safeguardHomeland.endanger }
       , { formalization := fun node =>
           model assessAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let facts := (scope, identity event person country)
+            (fun (event person : ObjectId) (scope : FactStatus) identity observed =>
               [positive, negative].flatMap fun rule =>
-                let (kind, action, owner, aspects) := rule.effect
-                let applicable := rule.activeStatus facts
-                aspects.map fun aspect =>
-                  (kind, aspect, applicable, observed event person action owner aspect)) => node }
+                (fun (kind, action, owner, aspects) =>
+                  (Observation.eventActionsBy aspects (event, person)
+                    (rule.activeStatus (scope, fun key =>
+                      Observation.inOccurrence (event, person) (country, key) identity))
+                    (fun aspect => (aspect, action, owner, aspect)) none observed).map
+                      fun (aspect, applies, actual) => (kind, aspect, applies, actual))
+                  rule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Motherland

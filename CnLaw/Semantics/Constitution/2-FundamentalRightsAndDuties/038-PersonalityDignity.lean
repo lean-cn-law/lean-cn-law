@@ -49,18 +49,14 @@ formalized_article article38
           model rightModality : NKind := .right =>
             { explanation := "「不受侵犯」确认受保护的权利，不预判个案。" }
       , { formalization := fun node =>
-            model protectedAt :
-              ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant person scope classify nationality =>
-                protection.activeStatus (scope, (scope, classify person defineCitizenship.person,
-                  nationality instant person dignityInviolable.country
-                    defineCitizenship.hasNationality defineCitizenship.nationality))) =>
-            model infringementAt :
-              ((Time : Type) → Time → ObjectId → ObjectId →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant event target evidence =>
-                evidence instant event target dignityScope.subject dignityScope.property) => node }
+            model protectedAt :=
+              (fun (Time : Type) (instant : Time) (person : ObjectId) scope classify nationality =>
+                protection.activeStatus (scope, Observation.subjectFactsAt defineCitizenship.person
+                  (dignityInviolable.country, defineCitizenship.hasNationality, defineCitizenship.nationality)
+                  instant person scope classify nationality)) =>
+            model infringementAt :=
+              (fun (Time : Type) (instant : Time) (event target : ObjectId) evidence =>
+                Observation.inOccurrence (instant, event) (target, dignityScope.subject, dignityScope.property) evidence) => node }
     | PUNCT "。"
 
   | S prohibitedDignityActs source 38 "1"  -- AI 层级原文：句子｜禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。
@@ -106,31 +102,27 @@ formalized_article article38
           formalization := fun node =>
             model prohibition :=
               (ruleFor (prohibitedDignityActs.banModality, prohibitedDignityActs.acts)
-                (fun (scope, directed, observe) => if prohibitedDignityActs.allMethods == CnLaw.LegalModel.ScopeQuantifier.universal then
-                  FactStatus.and scope (prohibitedDignityActs.directedConduct directed (FactStatus.any (prohibitedDignityActs.acts.map observe))) else .undetermined)) =>
-            model prohibitAt :
-              ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
-                (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant event target scope classify nationalityRecord actedAgainst =>
-                let citizenship := prohibitedDignityActs.targetCitizenship
-                let citizen := citizenship.activeStatus
-                  (scope, classify target defineCitizenship.person,
-                    nationalityRecord instant target defineCitizenship.nationalityState
-                      defineCitizenship.hasNationality defineCitizenship.nationality)
+                (fun (scope, directed, observe) =>
+                  Observation.onUniversal prohibitedDignityActs.allMethods
+                    (FactStatus.and scope (prohibitedDignityActs.directedConduct directed
+                      (FactStatus.any (prohibitedDignityActs.acts.map observe)))))) =>
+            model prohibitAt :=
+              (fun (Time : Type) (instant : Time) (event target : ObjectId) scope classify
+                  nationalityRecord (actedAgainst : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 prohibition.activeStatus
-                  (scope, citizen, actedAgainst instant event target)) =>
+                  (scope,
+                   Observation.subjectQualificationAt prohibitedDignityActs.targetCitizenship id
+                     defineCitizenship.person
+                     (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
+                     instant target scope classify nationalityRecord,
+                   actedAgainst instant event target)) =>
             -- 单项查询只纳入指定行为。其余分支在析取中取中性值，不改变原始证据。
-            model byActAt :
-              ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
-                (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
+            model byActAt :=
               (fun time instant event target scope classify nationality evidence =>
                 prohibition.effect.2.map fun act =>
                   (act, prohibitAt time instant event target scope classify nationality
-                    (fun t id person key => if key == act then evidence t id person key else .negated))) =>
+                    (fun t id person key =>
+                      Observation.onMember [act] key (fun member => Observation.read (t, id, person, member) evidence)))) =>
             node }
     | PUNCT "。"
 

@@ -85,7 +85,7 @@ formalized_article article5
         { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     | VERB model maintenanceTargets :
       (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId × ObjectId)) NKind)) :=
-      ((legalUnity.coordinate legalUnity.unity legalUnity.dignity).map fun quality =>
+      (legalUnity.coordinate.map fun quality =>
         ⟨fun isState => if isState then .inl legalUnity.state
           else .inr (legalUnity.ofSystem legalUnity.system quality), legalUnity.modality⟩)
       -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
@@ -110,14 +110,11 @@ formalized_article article5
               model ofSystem : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                 Prod.mk =>
                   { explanation := "把两项性质分别归于同一个法制。" }
-        | NOUN  -- AI 层级原文：名词短语｜统一和尊严
+        | NOUN as coordinate  -- AI 层级原文：名词短语｜统一和尊严
           | NOUN "统一" =>
               model unity : ObjectId := ⟨"cn.constitution.art5.legalSystemUnity"⟩ =>
                 { explanation := "义务涵盖法制统一；本句不直接给出裁决规范冲突的程序。" }
-          | CCONJ "和" =>
-              model coordinate : (ObjectId → ObjectId → List ObjectId) :=
-                (fun l r => [l, r]) =>
-                  { explanation := "统一和尊严都受维护。" }
+          | CCONJ "和", { explanation := "统一和尊严都受维护。" }
           | NOUN "尊严" .conj =>
               model dignity : ObjectId := ⟨"cn.constitution.art5.legalSystemDignity"⟩ =>
                 { explanation := "法制尊严与统一是两个并列的维护对象。" }
@@ -147,9 +144,7 @@ formalized_article article5
           , { description := "本款列出的一类规范，不自动纳入部门规章。"
               formalization := fun node =>
                 model administrativeRegulation := constitutionalSupremacy.adminHead => node }
-        | CCONJ "和" =>
-            model regulations := legalUnity.coordinate =>
-                { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
+        | CCONJ "和", { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
         | NOUN .conj condition localHead export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
           | ADJ "地方性" =>
               model localScope : ObjectId := ⟨"cn.constitution.art5.localScope"⟩ =>
@@ -242,7 +237,7 @@ formalized_article article5
             model armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
               { explanation := "与国家机关并列，服从遵守义务的联系不等于机构身份相同。" }
       | PUNCT "、"
-      | NOUN .conj  -- AI 层级原文：名词短语｜各政党和各社会团体
+      | NOUN .conj as civilBodies  -- AI 层级原文：名词短语｜各政党和各社会团体
         | NOUN  -- AI 层级原文：名词短语｜各政党
           | DET "各" =>
               model partyScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -250,11 +245,7 @@ formalized_article article5
           | NOUN "政党" =>
               model parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩ =>
                 { explanation := "政党类别，不缩成具体单一政党。" }
-        | CCONJ "和" =>
-            model civilBodies : ((CnLaw.LegalModel.ScopeQuantifier × ObjectId) →
-                  (CnLaw.LegalModel.ScopeQuantifier × ObjectId) → List (CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
-              (fun a b => [a, b]) =>
-                { explanation := "政党和社会团体保留各自的量词。" }
+        | CCONJ "和", { explanation := "政党和社会团体保留各自的量词。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜各社会团体
           | DET "各" =>
               model associationScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -295,57 +286,37 @@ formalized_article article5
       | VERB "遵守" =>
           model compliance : ObjectId := ⟨"cn.constitution.art5.complyWithLaw"⟩ =>
             { explanation := "对象为后接的宪法和法律。" }
-      | NOUN  -- AI 层级原文：名词短语｜宪法和法律
+      | NOUN as sources  -- AI 层级原文：名词短语｜宪法和法律
         | NOUN "宪法" =>
             use_term constitutionalSupremacy.constitutionTerm as constitution =>
               { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
-        | CCONJ "和" =>
-            model sources := legalUnity.coordinate =>
-                { explanation := "每类主体分别遵守宪法和法律。" }
+        | CCONJ "和", { explanation := "每类主体分别遵守宪法和法律。" }
         | NOUN "法律" .conj =>
             model laws : ObjectId := ⟨"cn.constitution.art5.complianceLaws"⟩ =>
               { explanation := "此处作为遵守义务的对象，不按前款并列中的类型解释自动缩限。" }
       , { description := "所列主体类别满足其一即可；遵守对象包括宪法和法律，不把法律缩成前款的规范类型。"
           formalization := fun node =>
-            model complianceFor :
-              (FactStatus → (ObjectId → FactStatus) →
-                Option (List (PropertyAttribution ObjectId (ObjectId × NKind)))) :=
+            model complianceFor :=
               (fun force belongs =>
-                let cases := complianceDuty.publicBodies complianceDuty.publicScope
-                    complianceDuty.stateOrgans complianceDuty.armedForces ++
-                  complianceDuty.civilBodies (complianceDuty.partyScope, complianceDuty.parties)
-                    (complianceDuty.associationScope, complianceDuty.associations) ++
-                  [(complianceDuty.unitScope, complianceDuty.units)]
-                let listed := cases.foldl (fun status (scope, category) =>
-                  status.or (if scope == .universal then belongs category else .undetermined))
-                  FactStatus.negated
-                if complianceDuty.quantified != .universal || complianceDuty.modality != .duty then none
-                else
-                  match force.and listed with
-                  | .undetermined => none
-                  | .negated => some []
-                  | .established =>
-                    some ((complianceDuty.sources complianceDuty.constitution complianceDuty.laws).map fun source =>
-                      ⟨source, (complianceDuty.compliance, complianceDuty.modality)⟩)) =>
-            model complianceForSubject :
-              (FactStatus → ObjectId → (ObjectId → Option (ObjectId × FactStatus)) →
-                Option (List (PropertyAttribution ObjectId (ObjectId × NKind)))) :=
-              (fun force actor evidence =>
+                Observation.directedConclusions complianceDuty.sources
+                  (complianceDuty.compliance, complianceDuty.modality)
+                  (complianceDuty.quantified == CnLaw.LegalModel.ScopeQuantifier.universal &&
+                    complianceDuty.modality == NKind.duty)
+                  (FactStatus.and force (Observation.universalClassMembership
+                    (complianceDuty.publicBodies complianceDuty.publicScope complianceDuty.stateOrgans
+                      complianceDuty.armedForces ++ complianceDuty.civilBodies ++
+                      [(complianceDuty.unitScope, complianceDuty.units)]) belongs))) =>
+            model complianceForSubject :=
+              (fun force (actor : ObjectId) (evidence : ObjectId → _) =>
                 complianceFor force fun category =>
-                  match evidence category with
-                  | some (witness, status) => if witness == actor then status else .undetermined
-                  | none => .undetermined) =>
+                  Observation.forWitness (· == ·) actor (evidence category)) =>
             -- 只问指定的企业或事业分支能否给出义务。空列表只排除该分支，
             -- 不能代替同一主体的总体结论；总体查询用 complianceForSubject。
-            model complianceForUnit :
-              (FactStatus → ObjectId → FactStatus →
-                Option (List (PropertyAttribution ObjectId (ObjectId × NKind)))) :=
+            model complianceForUnit :=
               (fun force kind establishedKind =>
-                match complianceDuty.unitConstituent kind with
-                | some category =>
-                    complianceFor force fun candidate =>
-                      if candidate == category then establishedKind else .negated
-                | none => none) => node }
+                (complianceDuty.unitConstituent kind).bind fun category =>
+                  complianceFor force fun candidate =>
+                    Observation.onMember [category] candidate fun _ => establishedKind) => node }
     | PUNCT "。"
 
   | S accountability source 5 "3" retained_from .enacted1982 through .amended1993
@@ -371,8 +342,8 @@ formalized_article article5
               model laws := complianceDuty.laws =>
                 { explanation := "与宪法并列，针对各自适用规范核查违规事实，不要求同一行为同时违反两者。" }
         | PART "的" =>
-            model qualifiesConduct : ((ObjectId → ObjectId → Bool) → ObjectId → ObjectId × FactStatus → FactStatus) :=
-              (fun same act evidence => if same act evidence.1 then evidence.2 else .undetermined) =>
+            model qualifiesConduct :=
+              (fun same (act : ObjectId) evidence => Observation.forWitness same act (some evidence)) =>
                 { explanation := "把违反事实限定到待判断的行为，其他行为的证据不代入。" }
       | NOUN "行为" =>
           model matchesConduct : (ObjectId → ObjectId → Bool) := (· == ·) =>
@@ -384,8 +355,8 @@ formalized_article article5
             { explanation := "规定追究要求，不推定个案责任已经成立。" }
       | VERB  -- AI 层级原文：动词短语｜予以追究
         | VERB "予以" =>
-            model actOnEstablished : (FactStatus → NKind → ObjectId → Option (NKind × ObjectId)) :=
-              (fun found norm action => if found == .established then some (norm, action) else none) =>
+            model actOnEstablished :=
+              (fun found (norm : NKind) (action : ObjectId) => Observation.whenEstablished found (norm, action)) =>
                 { explanation := "把已证违规触发的要求落实到「追究」这个动作，不推定已经追究。" }
         | VERB "追究" =>
             model pursuit : ObjectId := ⟨"cn.constitution.art5.pursueAccountability"⟩ =>
@@ -395,31 +366,28 @@ formalized_article article5
               model accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
-            model accountabilityStatus :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            model accountabilityStatus :=
               (fun force check =>
-                if accountability.quantified == .universal && accountability.modality == .duty then
-                  let (constitution, laws) := accountability.violationSources
-                    accountability.constitution accountability.laws
-                  accountability.rule.activeStatus (force, check constitution accountability.violation,
-                    check laws accountability.violation)
-                else .undetermined) =>
-            model accountabilityOutcome :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) →
-                FactStatus × Option (NKind × ObjectId)) :=
+                (fun (sources : ObjectId × ObjectId) =>
+                  Observation.withNamedPair [sources.1, sources.2] id
+                    accountability.constitution accountability.laws fun constitution laws =>
+                      if accountability.quantified == .universal && accountability.modality == .duty then
+                        accountability.rule.activeStatus
+                          (force, Observation.read (constitution, accountability.violation) check,
+                           Observation.read (laws, accountability.violation) check)
+                      else .undetermined)
+                  (accountability.violationSources accountability.constitution accountability.laws)) =>
+            model accountabilityOutcome :=
               (fun force check =>
-                let status := accountabilityStatus force check
-                (status, accountability.actOnEstablished status accountability.modality
-                  accountability.accountabilityAction)) =>
-            model accountabilityOutcomeFor :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → Option (ObjectId × FactStatus)) →
-                FactStatus × Option (NKind × ObjectId)) :=
-              (fun force conduct check =>
+                (fun (status : FactStatus) =>
+                  (status, accountability.actOnEstablished status accountability.modality
+                    accountability.accountabilityAction))
+                  (accountabilityStatus force check)) =>
+            model accountabilityOutcomeFor :=
+              (fun force conduct (check : ObjectId → ObjectId → Option (ObjectId × FactStatus)) =>
                 accountabilityOutcome force fun law relation =>
-                  match check law relation with
-                  | some evidence =>
-                      accountability.qualifiesConduct accountability.matchesConduct conduct evidence
-                  | none => .undetermined) => node }
+                  (check law relation).elim .undetermined
+                    (accountability.qualifiesConduct accountability.matchesConduct conduct)) => node }
     | PUNCT "。"
 
   | S noPrivilege source 5 "4" retained_from .enacted1982 through .amended1993
@@ -450,41 +418,31 @@ formalized_article article5
       | VERB "有" =>
           model possession : ObjectId := ⟨"cn.constitution.art5.holdsPrivilege"⟩ =>
             { explanation := "表明主体与所称特权的持有关系，不禁止普通的依法权限。" }
-      | NOUN  -- AI 层级原文：名词短语｜超越宪法和法律的特权
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜超越宪法和法律的
+      | NOUN model restrictedPrivilege := PropertyAttribution.mk  -- AI 层级原文：名词短语｜超越宪法和法律的特权
+        | VERB .adjunction model privilegeBoundary := Prod.mk  -- AI 层级原文：动词短语·修饰｜超越宪法和法律的
           | VERB "超越" =>
               model exceeds : ObjectId := ⟨"cn.constitution.art5.exceedsConstitutionAndLaws"⟩ =>
                 { explanation := "只核特权是否超越这一规范边界，不把字面优惠当成已证。" }
-          | NOUN  -- AI 层级原文：名词短语｜宪法和法律
+          | NOUN as boundaries  -- AI 层级原文：名词短语｜宪法和法律
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "宪法是这里的规范边界之一。" }
-            | CCONJ "和" =>
-                model boundaries := complianceDuty.sources =>
-                    { explanation := "分别保留宪法和法律作为规范边界。" }
+            | CCONJ "和", { explanation := "分别保留宪法和法律作为规范边界。" }
             | NOUN "法律" .conj =>
                 model laws := complianceDuty.laws =>
                   { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
-          | PART "的" =>
-              model restrictedPrivilege : (ObjectId → ObjectId → List ObjectId → PropertyAttribution ObjectId (ObjectId × List ObjectId)) :=
-                (fun obj rel laws => ⟨obj, (rel, laws)⟩) =>
-                  { explanation := "只有所持特权超越所列规范边界，才属于本句的禁止对象。" }
+          | PART "的", { explanation := "只有所持特权超越所列规范边界，才属于本句的禁止对象。",
+                          value := .term noPrivilege.privilegeBoundary }
         | NOUN "特权" =>
             model privilege : ObjectId := ⟨"cn.constitution.art5.extraLegalPrivilege"⟩ =>
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }
       , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。",
           formalization := fun node =>
-            model privilegeStatus :
-              (FactStatus → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) → FactStatus) :=
-              (fun force subject violates =>
-                if noPrivilege.subjects == .universal && noPrivilege.each == .universal &&
-                   noPrivilege.modality == .prohibition then
-                  let target := noPrivilege.restrictedPrivilege noPrivilege.privilege noPrivilege.exceeds
-                    (noPrivilege.boundaries noPrivilege.constitution noPrivilege.laws)
-                  noPrivilege.rule.activeStatus (force, subject noPrivilege.organization, subject noPrivilege.person,
-                    violates noPrivilege.possession target.subject target.property.1 target.property.2)
-                else .undetermined) => node }
+            model privilegeStatus :=
+              (Observation.onBoundRelation noPrivilege.rule (noPrivilege.organization, noPrivilege.person)
+                noPrivilege.possession noPrivilege.restrictedPrivilege
+                (noPrivilege.subjects == .universal && noPrivilege.each == .universal &&
+                  noPrivilege.modality == .prohibition)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.RuleOfLaw
@@ -547,7 +505,7 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
 
 #guard accountability.violationSources accountability.constitution accountability.laws ==
   (accountability.constitution, accountability.laws)
-#guard noPrivilege.boundaries noPrivilege.constitution noPrivilege.laws ==
+#guard noPrivilege.boundaries ==
   [noPrivilege.constitution, noPrivilege.laws]
 #guard accountability.model.expected.rule.activeStatus
   (.established, .established, .negated) == .established
@@ -626,6 +584,13 @@ example : complianceDuty.stateAuthorityTerm.exportedModel.value =
     (.established, some (.duty, accountability.accountabilityAction))
 #guard accountability.accountabilityOutcome .established (fun _ _ => .undetermined) ==
     (.undetermined, none)
+-- The selected interpretation supplies the identity relation used for the witness.
+#guard accountability.qualifiesConduct
+  (fun requested found => requested.key == "this-conduct" && found.key == "alternate-record")
+  ⟨"this-conduct"⟩ (⟨"alternate-record"⟩, .established) == .established
+#guard accountability.qualifiesConduct (fun _ _ => false)
+  ⟨"this-conduct"⟩ (⟨"this-conduct"⟩, .established) == .undetermined
+
 #guard accountability.accountabilityOutcomeFor .established ⟨"this-conduct"⟩ (fun law _ =>
   if law == accountability.laws then some (⟨"this-conduct"⟩, .established)
   else some (⟨"this-conduct"⟩, .negated)) ==

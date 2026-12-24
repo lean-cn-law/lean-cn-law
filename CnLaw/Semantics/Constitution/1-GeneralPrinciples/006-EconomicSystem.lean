@@ -253,37 +253,38 @@ formalized_article article6
                 { explanation := "作用于「基本经济制度」，与另一处坚持共用阶段条件。" }
           | NOUN  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
-              | S  -- AI 层级原文：从句｜公有制为主体
-                | NOUN "公有制" =>
-                    model publicComponent := publicOwnershipFoundation.publicOwnership =>
-                      { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
-                | AUX "为" =>
-                    model ownershipAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                      { explanation := "公有制居主体地位，不排除其他所有制。" }
-                | NOUN "主体" =>
-                    model publicOwnershipPriority : ObjectId := ⟨"cn.constitution.art6.publicOwnershipPriority"⟩ =>
-                      { explanation := "公有制在基本经济制度中居主体地位，不规定市场份额。" }
-              | PUNCT "、"
-              | S .conj  -- AI 层级原文：从句｜多种所有制经济共同发展
-                | NOUN  -- AI 层级原文：名词短语｜多种所有制经济
-                  | DET "多种" =>
-                      model diverseOwnership : (List ObjectId → Bool) := (fun kinds => kinds.eraseDups.length > 1) =>
-                        { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
-                  | NOUN "所有制" =>
-                      model ownershipDiversity : ObjectId := ⟨"cn.constitution.art6.ownershipDiversity"⟩ =>
-                        { explanation := "多种所有制限定经济类别；与多种分配方式是两个问题。" }
-                  | NOUN "经济" =>
-                      model multipleOwnership : ObjectId := ⟨"cn.constitution.art6.multipleOwnershipEconomies"⟩ =>
-                        { explanation := "不同所有制经济共同发展；原文不列尽类别或固定市场份额。" }
-                | ADV "共同" =>
-                    model together : AdjunctDistribution := .collective =>
-                      { explanation := "共同发展联系不同所有制经济，不要求同速。" }
-                | VERB "发展" =>
-                    model jointDevelopment : ObjectId := ⟨"cn.constitution.art6.jointDevelopment"⟩ =>
-                      { explanation := "与「共同」合用，表示多种所有制经济共同发展，不要求速度相同。" }
-              | PART "的" =>
-                  model economicAttributes : ((ObjectId × ObjectId) → (ObjectId × ObjectId) → List (ObjectId × ObjectId)) := (fun a b => [a, b]) =>
-                    { explanation := "主体地位和共同发展并列限定基本经济制度。" }
+              | VERB as economicAttributes  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
+                | S model publicOwnershipPriorityReading : _ :=  -- AI 层级原文：从句｜公有制为主体
+                    (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent
+                      primaryStageSystems.publicOwnershipPriority)
+                  | NOUN "公有制" =>
+                      model publicComponent := publicOwnershipFoundation.publicOwnership =>
+                        { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
+                  | AUX "为" =>
+                      model ownershipAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
+                        { explanation := "公有制居主体地位，不排除其他所有制。" }
+                  | NOUN "主体" =>
+                      model publicOwnershipPriority : ObjectId := ⟨"cn.constitution.art6.publicOwnershipPriority"⟩ =>
+                        { explanation := "公有制在基本经济制度中居主体地位，不规定市场份额。" }
+                | PUNCT "、"
+                | S .conj model jointDevelopmentReading : _ := (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)  -- AI 层级原文：从句｜多种所有制经济共同发展
+                  | NOUN  -- AI 层级原文：名词短语｜多种所有制经济
+                    | DET "多种" =>
+                        model diverseOwnership : (List ObjectId → Bool) := (fun kinds => kinds.eraseDups.length > 1) =>
+                          { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
+                    | NOUN "所有制" =>
+                        model ownershipDiversity : ObjectId := ⟨"cn.constitution.art6.ownershipDiversity"⟩ =>
+                          { explanation := "多种所有制限定经济类别；与多种分配方式是两个问题。" }
+                    | NOUN "经济" =>
+                        model multipleOwnership : ObjectId := ⟨"cn.constitution.art6.multipleOwnershipEconomies"⟩ =>
+                          { explanation := "不同所有制经济共同发展；原文不列尽类别或固定市场份额。" }
+                  | ADV "共同" =>
+                      model together : AdjunctDistribution := .collective =>
+                        { explanation := "共同发展联系不同所有制经济，不要求同速。" }
+                  | VERB "发展" =>
+                      model jointDevelopment : ObjectId := ⟨"cn.constitution.art6.jointDevelopment"⟩ =>
+                        { explanation := "与「共同」合用，表示多种所有制经济共同发展，不要求速度相同。" }
+              | PART "的", { explanation := "主体地位和共同发展并列限定基本经济制度。" }
             | NOUN  -- AI 层级原文：名词短语｜基本经济制度
               | ADJ "基本" =>
                   model basicCharacter : ObjectId := ⟨"cn.constitution.art6.basicCharacter"⟩ =>
@@ -295,14 +296,9 @@ formalized_article article6
                   model basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
                     { explanation := "两个定语并列共同限定同一个经济制度。" }
           , { formalization := fun node =>
-                model economicPolicy := (CnLaw.Objects.ObjectRelation.mk
-                  (fun (isState : Bool) => if isState then Sum.inl primaryStageSystems.state
-                    else Sum.inr primaryStageSystems.basicEconomicSystem)
-                  (primaryStageSystems.retainEconomicSystem,
-                    primaryStageSystems.economicAttributes
-                      (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent
-                        primaryStageSystems.publicOwnershipPriority)
-                      (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment))) => node }
+                model economicPolicy := (CnLaw.Objects.ObjectRelation.directed
+                  primaryStageSystems.state primaryStageSystems.basicEconomicSystem
+                  (primaryStageSystems.retainEconomicSystem, primaryStageSystems.economicAttributes)) => node }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜坚持按劳分配为主体、多种分配方式并存的分配制度
           | VERB "坚持" =>
@@ -310,45 +306,46 @@ formalized_article article6
                 { explanation := "作用于「分配制度」，与另一处坚持共用阶段条件。" }
           | NOUN  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
-              | S  -- AI 层级原文：从句｜按劳分配为主体
-                | VERB  -- AI 层级原文：动词短语｜按劳分配
-                  | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
-                    | ADP "按" =>
-                        model distributionBasis := publicOwnershipPrinciples.byLabour =>
-                          { explanation := "沿用按劳修饰分配的关系。" }
-                    | NOUN "劳" =>
-                        model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>
-                          { explanation := "复用上一款的劳动依据；主体地位不是排除其他方式。" }
-                  | VERB "分配" =>
-                      model primaryWorkDistribution := publicOwnershipPrinciples.distribution =>
-                        { explanation := "术语所指仍是此前按劳分配原则。" }
-                  , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
-                      formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm =>
-                        model workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
-                | AUX "为" =>
-                    model distributionAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                      { explanation := "按劳分配在分配制度中居主体地位。" }
-                | NOUN "主体" =>
-                    model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>
-                      { explanation := "按劳分配在分配制度中居主体地位，不否定其他分配方式。" }
-              | PUNCT "、"
-              | S .conj  -- AI 层级原文：从句｜多种分配方式并存
-                | NOUN  -- AI 层级原文：名词短语｜多种分配方式
-                  | DET "多种" =>
-                      model diverseMethods := primaryStageSystems.diverseOwnership =>
-                        { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
-                  | NOUN "分配" =>
-                      model distributionDomain : ObjectId := ⟨"cn.constitution.art6.distributionDomain"⟩ =>
-                        { explanation := "这些方式属于分配领域，不能统读为按劳分配。" }
-                  | NOUN "方式" =>
-                      model multipleMethods : ObjectId := ⟨"cn.constitution.art6.multipleDistributionMethods"⟩ =>
-                        { explanation := "原文允许多种分配方式并存，不据此直接认定某一特定方式的适用。" }
-                | VERB "并存" =>
-                    model coexistence : ObjectId := ⟨"cn.constitution.art6.distributionCoexistence"⟩ =>
-                      { explanation := "不同分配方式可并存，不据此认定个案应适用某一方式。" }
-              | PART "的" =>
-                  model distributionAttributes : ((ObjectId × ObjectId) → (ObjectId × ObjectId) → List (ObjectId × ObjectId)) := (fun a b => [a, b]) =>
-                    { explanation := "主体地位和多种方式并存共同限定分配制度。" }
+              | VERB as distributionAttributes  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
+                | S model workDistributionPriorityReading : _ :=  -- AI 层级原文：从句｜按劳分配为主体
+                    (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution
+                      primaryStageSystems.workDistributionPriority)
+                  | VERB  -- AI 层级原文：动词短语｜按劳分配
+                    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
+                      | ADP "按" =>
+                          model distributionBasis := publicOwnershipPrinciples.byLabour =>
+                            { explanation := "沿用按劳修饰分配的关系。" }
+                      | NOUN "劳" =>
+                          model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>
+                            { explanation := "复用上一款的劳动依据；主体地位不是排除其他方式。" }
+                    | VERB "分配" =>
+                        model primaryWorkDistribution := publicOwnershipPrinciples.distribution =>
+                          { explanation := "术语所指仍是此前按劳分配原则。" }
+                    , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
+                        formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm =>
+                          model workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
+                  | AUX "为" =>
+                      model distributionAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
+                        { explanation := "按劳分配在分配制度中居主体地位。" }
+                  | NOUN "主体" =>
+                      model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>
+                        { explanation := "按劳分配在分配制度中居主体地位，不否定其他分配方式。" }
+                | PUNCT "、"
+                | S .conj model distributionCoexistenceReading : _ := (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence)  -- AI 层级原文：从句｜多种分配方式并存
+                  | NOUN  -- AI 层级原文：名词短语｜多种分配方式
+                    | DET "多种" =>
+                        model diverseMethods := primaryStageSystems.diverseOwnership =>
+                          { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
+                    | NOUN "分配" =>
+                        model distributionDomain : ObjectId := ⟨"cn.constitution.art6.distributionDomain"⟩ =>
+                          { explanation := "这些方式属于分配领域，不能统读为按劳分配。" }
+                    | NOUN "方式" =>
+                        model multipleMethods : ObjectId := ⟨"cn.constitution.art6.multipleDistributionMethods"⟩ =>
+                          { explanation := "原文允许多种分配方式并存，不据此直接认定某一特定方式的适用。" }
+                  | VERB "并存" =>
+                      model coexistence : ObjectId := ⟨"cn.constitution.art6.distributionCoexistence"⟩ =>
+                        { explanation := "不同分配方式可并存，不据此认定个案应适用某一方式。" }
+              | PART "的", { explanation := "主体地位和多种方式并存共同限定分配制度。" }
             | NOUN  -- AI 层级原文：名词短语｜分配制度
               | NOUN "分配" =>
                   model policyDistributionDomain := primaryStageSystems.distributionDomain =>
@@ -357,14 +354,9 @@ formalized_article article6
                   model distributionSystem : ObjectId := ⟨"cn.constitution.art6.distributionSystem"⟩ =>
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
           , { formalization := fun node =>
-                model distributionPolicy := (CnLaw.Objects.ObjectRelation.mk
-                  (fun (isState : Bool) => if isState then Sum.inl primaryStageSystems.state
-                    else Sum.inr primaryStageSystems.distributionSystem)
-                  (primaryStageSystems.retainDistributionSystem,
-                    primaryStageSystems.distributionAttributes
-                      (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution
-                        primaryStageSystems.workDistributionPriority)
-                      (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence))) => node }
+                model distributionPolicy := (CnLaw.Objects.ObjectRelation.directed
+                  primaryStageSystems.state primaryStageSystems.distributionSystem
+                  (primaryStageSystems.retainDistributionSystem, primaryStageSystems.distributionAttributes)) => node }
         , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
             formalization := fun node =>
               model stageSystemCharacter :

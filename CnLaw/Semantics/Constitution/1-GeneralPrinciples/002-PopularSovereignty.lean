@@ -234,9 +234,10 @@ formalized_article article2
             model managementContext :=
               (fun (statute channels : ObjectId → ObjectId → FactStatus) =>
                 publicManagement.management.activeStatus (.established, fun key =>
-                  if key == publicManagement.legalBasis then statute publicManagement.statute key
-                  else if key == meansScope.subject then channels publicManagement.channel key
-                  else .undetermined)) =>
+                  CnLaw.Syntax.Observation.readBinding
+                    [(publicManagement.legalBasis, statute publicManagement.statute),
+                     (meansScope.subject, channels publicManagement.channel)]
+                    key (fun read => read key))) =>
             model managementConditions :=
               (fun (basis means : FactStatus) =>
                 publicManagement.managementContext (fun _ _ => basis) (fun _ _ => means)) =>
@@ -249,10 +250,7 @@ formalized_article article2
                   ((facts.answer requirement
                     [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor), (⟨"role.action"⟩, action),
                      (⟨"role.matter"⟩, domain), (⟨"role.method"⟩, method)]).map FactStatus.ofBool).getD
-                    .undetermined) =>
-            model affairsDomains :=
-              [(publicManagement.economyCulture, publicManagement.domains),
-               (publicManagement.socialAffairs, [publicManagement.socialFacet])] => node }
+                    .undetermined) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -347,10 +345,7 @@ private def managementGroup := "管理国家事务，管理经济和文化事业
 private def inheritedSyntaxMarkers (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) :
     List (String × String) :=
   tree.components.flatMap fun leaf =>
-    match leaf.value with
-    | .fromSyntax =>
-      (leaf.scopeFacets.filter (·.1 == "所属句法层级")).map (fun facet => (leaf.text, facet.2))
-    | _ => []
+    (leaf.scopeFacets.filter (·.1 == "所属句法层级")).map (fun facet => (leaf.text, facet.2))
 
 #guard inheritedSyntaxMarkers popularSovereignty.syntax == [("的", "中华人民共和国的")]
 #guard inheritedSyntaxMarkers powerOrgans.syntax ==
@@ -362,7 +357,7 @@ example : publicManagement.domains =
     [publicManagement.economyFacet, publicManagement.cultureFacet] := rfl
 
 example : ((publicManagement.components.filter (·.text == "和")).map (·.value)) =
-    [.fromSyntax, .term publicManagement.domains] := rfl
+    [.term UD.DepRel.conj, .term publicManagement.domains] := rfl
 
 
 private def managementScopeMatches (row : SentenceProjection) : Bool :=
@@ -471,10 +466,10 @@ private def declaredTerms := publicManagement.termEntries.filter (·.declaresTer
 #guard declaredTerms.all (fun row => row.tokenCount == 0)
 -- A shared head does not collapse its two distinct modifiers.
 #guard publicManagement.economyFacet != publicManagement.cultureFacet
-#guard publicManagement.affairsDomains.lookup publicManagement.model.expected.economyCulture ==
-  some [publicManagement.economyFacet, publicManagement.cultureFacet]
-#guard publicManagement.affairsDomains.lookup publicManagement.model.expected.socialAffairs ==
-  some [publicManagement.socialFacet]
+#guard publicManagement.management.effect.2.2.map Prod.snd ==
+  [(publicManagement.stateAffairs, [publicManagement.stateDomain]),
+   (publicManagement.economyCulture, [publicManagement.economyFacet, publicManagement.cultureFacet]),
+   (publicManagement.socialAffairs, [publicManagement.socialFacet])]
 #guard powerOrgans.localLevelAxes ==
   (powerOrgans.localLevel, powerOrgans.level, .universal)
 open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in

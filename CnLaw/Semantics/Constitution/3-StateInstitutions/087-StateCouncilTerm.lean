@@ -44,7 +44,7 @@ formalized_article article87
                 use_term termLength.tenureTerm as legislativeTerm =>
                   { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality : (Nat → Nat → Bool) := NumericComparison.eq.test =>
+          model equality := NumericComparison.eq.test =>
             { explanation := "两机关每届任期相同。" }
       , { formalization := fun node =>
           model rule :

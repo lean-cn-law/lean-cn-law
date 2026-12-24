@@ -69,14 +69,13 @@ formalized_article article41
       , { formalization := fun node =>
           model criticismRule :=
             (ruleFor (oversight.criticismRight, oversight.opinions)
-              (fun (scope, citizen, observe) => if oversight.anyTarget == CnLaw.LegalModel.ScopeQuantifier.universal then
-                FactStatus.and scope (FactStatus.and citizen (FactStatus.any (oversight.targets.map observe))) else .undetermined)) =>
+              (fun (scope, citizen, observe) =>
+                Observation.onUniversal oversight.anyTarget
+                  (FactStatus.and scope (FactStatus.and citizen (FactStatus.any (oversight.targets.map observe)))))) =>
           model opinionsFor :=
-            (fun (person target : ObjectId) (scope : FactStatus)
-                (citizen : ObjectId → ObjectId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
-              let status := criticismRule.activeStatus
-                (scope, citizen person oversight.country holder, kind target)
-              criticismRule.effect.2.map fun action => (action, status)) => node }
+            (fun (person target : ObjectId) scope citizen (kind : ObjectId → _) =>
+              Observation.sharedApplicability criticismRule Prod.snd
+                (scope, Observation.read (person, oversight.country, holder) citizen, kind target)) => node }
     | PUNCT "；"
     | VERB
       -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利
@@ -144,17 +143,17 @@ formalized_article article41
             (scopedRule (oversight.filingRight, oversight.forms)
               (((fun (citizen, observe, conduct, evidence) =>
                 FactStatus.and citizen (FactStatus.and
-                  (if oversight.anyRespondent == CnLaw.LegalModel.ScopeQuantifier.universal then FactStatus.any (oversight.respondents.map observe) else .undetermined)
+                  (Observation.onUniversal oversight.anyRespondent (FactStatus.any (oversight.respondents.map observe)))
                   (FactStatus.and conduct (FactStatus.or (evidence oversight.unlawful) (evidence oversight.dereliction))))) : FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
           model filingFor :=
-            (fun (person respondent matter receiver : ObjectId) (scope : FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (related : ObjectId → ObjectId → ObjectId → FactStatus)
-                (alleged : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let eligible := (classify receiver receivingOrgan).and (related receiver matter relevant)
-              let status := filingRule.activeStatus (scope, classify person holder,
-                classify respondent, eligible, alleged respondent matter conduct)
-              filingRule.effect.2.map fun form => (form, status)) => node }
+            (fun (person respondent matter receiver : ObjectId) scope
+                (classify : ObjectId → ObjectId → FactStatus) related
+                (alleged : ObjectId → ObjectId → ObjectId → _) =>
+              Observation.sharedApplicability filingRule Prod.snd
+                (scope, Observation.read (person, holder) classify, classify respondent,
+                 (Observation.read (receiver, receivingOrgan) classify).and
+                   (Observation.read (receiver, matter, relevant) related),
+                 alleged respondent matter conduct)) => node }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜但是不得捏造或者歪曲事实进行诬告陷害
       | CCONJ "但是", { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
@@ -248,16 +247,14 @@ formalized_article article41
             (scopedRule (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst)
               (fun (a, b, observe) => FactStatus.and a (FactStatus.and b (handlePetitions.anySubmission (handlePetitions.petitions.map observe))))) =>
           model dutiesAt :=
-            (fun (who event organ : ObjectId) (scope : FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (related : ObjectId → ObjectId → ObjectId → FactStatus)
-                (submitted : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let responsible := (classify organ handlingOrgan).and (related organ event relevant)
-              let duty := handlingRule.activeStatus (scope, classify who applicant, responsible,
-                submitted who event organ)
-              handlePetitions.performanceKeys.map fun (action, basis) =>
-                (action, duty, performed organ event who action basis)) => node }
+            (fun who event organ scope classify related submitted performed =>
+              (Observation.eventActions (handlePetitions.performanceKeys.map (who, ·)) (organ, event)
+                (handlingRule.activeStatus
+                  (scope, Observation.read (who, applicant) classify,
+                    (Observation.read (organ, handlingOrgan) classify).and
+                      (Observation.inOccurrence (organ, event) relevant related),
+                    fun key => Observation.inOccurrence (who, event) (organ, key) submitted))
+                none performed).map fun ((_, action, _), duty, observed) => (action, duty, observed)) => node }
     | PUNCT "。"
   | S prohibitRetaliation source 41 "2"  -- AI 层级原文：句子｜任何人不得压制和打击报复。
     | NOUN  -- AI 层级原文：名词短语｜任何人
@@ -280,8 +277,9 @@ formalized_article article41
       , { formalization := fun node =>
           model retaliationRule :=
             (ruleFor prohibitRetaliation.ban
-              (fun (scope, actor, observe) => if prohibitRetaliation.anyPerson == CnLaw.LegalModel.ScopeQuantifier.universal then
-                FactStatus.and scope (FactStatus.and actor (FactStatus.any (prohibitRetaliation.acts.map observe))) else .undetermined)) =>
+              (fun (scope, actor, observe) =>
+                Observation.onUniversal prohibitRetaliation.anyPerson
+                  (FactStatus.and scope (FactStatus.and actor (FactStatus.any (prohibitRetaliation.acts.map observe)))))) =>
           model retaliationAt :=
             (fun (actor event target : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -352,14 +350,10 @@ formalized_article article41
             (scopedRule (seekCompensation.compensationModality, seekCompensation.compensation)
               (fun (observe, a, b, c, d) => FactStatus.and (FactStatus.any (seekCompensation.liableActors.map observe))
                 (FactStatus.and a (FactStatus.and b (FactStatus.and c d))))) =>
-          model compensationFor :
-            ({Key : Type} → Key → (Key → FactStatus) →
-              (Key → ObjectId → FactStatus) → (Key → FactStatus) →
-              (Key → FactStatus) → (Key → FactStatus) →
-              (Key → FactStatus) → FactStatus) :=
-            (fun key scope actor infringement damage caused legalBasis =>
-              compensationRule.activeStatus
-                (scope key, actor key, infringement key, damage key, caused key, legalBasis key)) =>
+          model compensationFor :=
+            (fun {Key : Type} (key : Key) scope actor infringement damage caused legalBasis =>
+              Observation.ruleAtCase compensationRule key
+                (scope, actor, infringement, damage, caused, legalBasis)) =>
           model claimAt :=
             (fun (event actor injured claimant harm : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)

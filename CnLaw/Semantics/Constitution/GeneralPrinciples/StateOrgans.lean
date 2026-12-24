@@ -2,7 +2,7 @@ import CnLaw.Kernel.LegalModel.EditionBindings
 import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
-import CnLaw.Kernel.RulePair
+import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.Continuity
 import CnLaw.Syntax.SharedAdjunct

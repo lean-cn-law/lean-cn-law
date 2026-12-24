@@ -526,25 +526,24 @@ formalized_article article8
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
               ⟨urbanCooperatives.category, (urbanCooperatives.urbanIdeology, urbanCooperatives.urbanWorkers,
                 urbanCooperatives.urbanCollective, urbanCooperatives.urbanClassHead)⟩ =>
-            model ownershipFor :
-              (Bool → (ObjectId → FactStatus) → FactStatus × Option ObjectId) :=
-              (fun isListed verify =>
-                let classified := urbanCooperatives.urbanClassification urbanCooperatives.form urbanCooperatives.category
-                let status :=
-                  if urbanCooperatives.quantified != .universal || urbanCooperatives.allUrbanForms != .universal then .undetermined
-                  else if !isListed && !urbanCooperatives.openIndustries then .negated
-                  else verify classified.subject
-                (status, if status == .established then some classified.property else none)) =>
-            model ownershipForIndustryScope :
-              (Bool → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                FactStatus × Option ObjectId) :=
+            model ownershipFor : Observation.OutcomeQuery Bool (ObjectId → FactStatus) ObjectId :=
+              (fun (isListed : Bool) verify =>
+                (fun (classified : PropertyAttribution ObjectId ObjectId) =>
+                  Observation.conclusion
+                    (if urbanCooperatives.quantified != .universal || urbanCooperatives.allUrbanForms != .universal then .undetermined
+                     else if !isListed && !urbanCooperatives.openIndustries then .negated
+                     else Observation.read classified.subject verify)
+                    classified.property)
+                  (urbanCooperatives.urbanClassification urbanCooperatives.form urbanCooperatives.category)) =>
+            model ownershipForIndustryScope :=
               (fun listed known verify =>
                 ownershipFor listed fun form =>
-                  let check := fun (row : PropertyAttribution ObjectId ObjectId) => verify row.property row.subject
-                  FactStatus.all [urbanCooperatives.areaRequirement known (urbanCooperatives.withinTown urbanCooperatives.urban form),
-                    check (urbanCooperatives.industryQualifier urbanCooperatives.industryDomain form),
-                    check (urbanCooperatives.urbanFormQualifier urbanCooperatives.urbanWays form),
-                    verify urbanCooperatives.urbanCooperation form]) => node }
+                  (fun (check : PropertyAttribution ObjectId ObjectId → FactStatus) =>
+                    FactStatus.all [urbanCooperatives.areaRequirement known (urbanCooperatives.withinTown urbanCooperatives.urban form),
+                      check (urbanCooperatives.industryQualifier urbanCooperatives.industryDomain form),
+                      check (urbanCooperatives.urbanFormQualifier urbanCooperatives.urbanWays form),
+                      Observation.read (urbanCooperatives.urbanCooperation, form) verify])
+                    (fun row => Observation.read (row.property, row.subject) verify)) => node }
     | PUNCT "。"
 
   | S protectAndSupport source 8 "3"
@@ -556,8 +555,8 @@ formalized_article article8
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
-        | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
+        | NOUN model protection := protectAndSupport.protect  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
+          | NOUN .adjunction condition protectionHead  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
             | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织
               | NOUN "城乡" =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
@@ -582,7 +581,7 @@ formalized_article article8
                 model belongingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   (fun aspect head => ⟨head, aspect⟩) =>
                     { explanation := "组织是两项保护对象的归属主体。" }
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+          | ADJ .adjunction condition lawful  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
@@ -590,28 +589,20 @@ formalized_article article8
                 model lawfulScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   (fun aspect head => ⟨head, aspect⟩) =>
                     { explanation := "合法分别限定权利和利益。" }
-          | NOUN  -- AI 层级原文：名词短语｜权利和利益
+          | NOUN as protectedPair  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art8.protectedRights"⟩ =>
                   { explanation := "保护对象之一，不能由其他利益的合法性代替。" }
-            | CCONJ "和" =>
-                model protectedPair : (ObjectId → ObjectId → List ObjectId) :=
-                  (fun rights interests => [rights, interests]) =>
-                    { explanation := "权利和利益分项核证。" }
+            | CCONJ "和", { explanation := "权利和利益分项核证。" }
             | NOUN "利益" .conj =>
                 model interests : ObjectId := ⟨"cn.constitution.art8.protectedInterests"⟩ =>
                   { explanation := "与权利并列，单独核对合法性。" }
         , { description := "两类保护对象分别核对同一类合法性要求；不把它套到后文的促进发展。"
             formalization := fun node =>
-              model protectionFor :
-                (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                  List (ObjectId × ObjectId × FactStatus)) :=
-                (fun force belongs verify => (protectAndSupport.protectedPair
-                  protectAndSupport.rights protectAndSupport.interests).map fun object =>
-                    let owned := protectAndSupport.belongingTo protectAndSupport.organizations object
-                    let protectedItem := protectAndSupport.lawfulScope protectAndSupport.lawful owned.subject
-                    (protectAndSupport.protect, protectedItem.subject,
-                      FactStatus.all [force, belongs owned.property, verify protectedItem.property protectedItem.subject])) => node }
+              model protectionFor :=
+                (fun scope belongs =>
+                  Observation.qualifiedMembers protectAndSupport.protection protectAndSupport.protectedPair
+                    protectAndSupport.lawful scope (Observation.read protectAndSupport.organizations belongs)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
         | VERB as supportActions  -- AI 层级原文：动词短语｜鼓励、指导和帮助

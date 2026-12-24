@@ -71,14 +71,11 @@ formalized_article article52
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
       , { formalization := fun node =>
           model maintenanceAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (national : ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
-                (ethnic : ObjectId → ObjectId → ObjectId →
-                  PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId → FactStatus) =>
-              let due := maintenance.activeStatus (scope, identity event person country)
-              let action := maintenance.effect.2
-              (due, national event person action nationalUnity, ethnic event person action ethnicUnity)) => node }
+            (fun (event person : ObjectId) scope identity national ethnic =>
+              Observation.independentReports (event, person)
+                (maintenance.activeStatus (scope, fun key => Observation.inOccurrence (event, person) (country, key) identity))
+                (maintenance.effect.2, nationalUnity) national
+                (maintenance.effect.2, ethnicUnity) ethnic) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.UnityDuties

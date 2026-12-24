@@ -30,13 +30,13 @@ formalized_article article27
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "复用第五条机关类型，不把工作人员当作机关。" }
         , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
-    | VERB model governance := NKind.duty
+    | VERB as administrationActions model governance := NKind.duty
       -- AI 层级原文：动词短语｜实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义
-      | VERB  -- AI 层级原文：动词短语｜实行精简的原则
+      | VERB model streamliningAction := Observation.ActionPlan.implementationOf  -- AI 层级原文：动词短语｜实行精简的原则
         | VERB "实行" =>
             model applyPrinciple : ObjectId := ⟨"cn.constitution.art27.applyStreamlining"⟩ =>
               { explanation := "实行精简原则和下列两项制度各分开核对。" }
-        | NOUN  -- AI 层级原文：名词短语｜精简的原则
+        | NOUN model streamliningTarget := Prod.mk  -- AI 层级原文：名词短语｜精简的原则
           | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜精简的
             | ADJ "精简" =>
                 model conciseOperation : ObjectId := ⟨"cn.constitution.art27.streamlinedOperation"⟩ =>
@@ -46,25 +46,25 @@ formalized_article article27
               model streamlining : ObjectId := ⟨"cn.constitution.art27.streamlining"⟩ =>
                 { explanation := "精简原则，与其他制度独立。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行工作责任制
+      | VERB .conj model responsibilityAction := Observation.ActionPlan.implementationOf  -- AI 层级原文：动词短语｜实行工作责任制
         | VERB "实行" =>
             model applyResponsibility : ObjectId := ⟨"cn.constitution.art27.operateWorkResponsibility"⟩ =>
               { explanation := "工作责任制的实行，不是个案处罚。" }
-        | NOUN  -- AI 层级原文：名词短语｜工作责任制
-          | NOUN "工作" =>
+        | NOUN model responsibilityTarget := Prod.mk  -- AI 层级原文：名词短语｜工作责任制
+          | NOUN "工作" .nmod =>
               model responsibilityWork : ObjectId := ⟨"cn.constitution.art27.workResponsibilityDomain"⟩ =>
                 { explanation := "本款规范机关所承担的工作。" }
           | NOUN "责任制" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art27.responsibility"⟩ =>
                 { explanation := "实行工作责任制，并非个案问责。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行工作人员的培训和考核制度
+      | VERB .conj model staffAction := Observation.ActionPlan.qualifiedAspects  -- AI 层级原文：动词短语｜实行工作人员的培训和考核制度
         | VERB "实行" =>
             model applyStaffSystem : ObjectId := ⟨"cn.constitution.art27.operateStaffSystem"⟩ =>
               { explanation := "培训和考核都落在同一项制度。" }
-        | NOUN  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
+        | NOUN model staffTarget := Prod.mk  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工作人员的
-            | NOUN  -- AI 层级原文：名词短语｜工作人员
+            | NOUN model staffClassification := Prod.mk  -- AI 层级原文：名词短语｜工作人员
               | NOUN "工作" =>
                   model staffWork : ObjectId := ⟨"cn.constitution.art27.personnelWork"⟩ =>
                     { explanation := "限定工作人员角色，不自动要求其为国家机关本身。" }
@@ -73,7 +73,7 @@ formalized_article article27
                     { explanation := "是该制度覆盖的对象。" }
             | PART "的",
               { explanation := "培训和考核制度共同针对工作人员。", value := .term accountableAdministration.staff }
-          | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
+          | NOUN model systemAspects := Prod.mk  -- AI 层级原文：名词短语｜培训和考核制度
             | NOUN .adjunction as staffMeasures  -- AI 层级原文：名词短语·修饰｜培训和考核
               | NOUN "培训" =>
                   model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
@@ -86,8 +86,8 @@ formalized_article article27
                 model staffSystem : ObjectId := ⟨"cn.constitution.art27.personnelTrainingAndAssessmentSystem"⟩ =>
                   { explanation := "培训和考核共享制度中心词。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜不断提高工作质量和工作效率
-        | ADV "不断" =>
+      | VERB .conj model improvementAction := Observation.ActionPlan.improvement  -- AI 层级原文：动词短语｜不断提高工作质量和工作效率
+        | ADV "不断" .advmod =>
             model continual : ObjectId := ⟨"cn.constitution.art27.continual"⟩ =>
               { explanation := "持续提高同时限定工作质量和工作效率。" }
         | VERB "提高" =>
@@ -110,7 +110,7 @@ formalized_article article27
                 model efficiency : ObjectId := ⟨"cn.constitution.art27.efficiency"⟩ =>
                   { explanation := "另外核工作效率。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜反对官僚主义
+      | VERB .conj model oppositionAction := Observation.ActionPlan.purpose  -- AI 层级原文：动词短语｜反对官僚主义
         | VERB "反对" =>
             model opposition : NKind := .purpose =>
               { explanation := "反对官僚主义是机构运行的导向，不是对个人直接设定处罚。" }
@@ -119,37 +119,13 @@ formalized_article article27
               { explanation := "反对官僚主义是导向，不直接产生处罚。" }
       , { description := "主体是国家机关；工作人员是培训考核的对象，不是本款统辖各项制度的主体。",
           formalization := fun node =>
-            model responsibilities :
-              (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
-              (fun force classify =>
-                let applies := if accountableAdministration.allOrgans == .universal then
-                  accountableAdministration.governance.activeStatus (force, classify)
-                  else .negated
-                ([accountableAdministration.streamlining, accountableAdministration.responsibility] ++
-                  accountableAdministration.staffMeasures ++ accountableAdministration.performance.map Prod.snd).map
-                  (fun subject => (.duty, subject, applies)) ++
-                [(accountableAdministration.opposition, accountableAdministration.bureaucracy, applies)]) =>
-            model implementationEvidence :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × ObjectId × FactStatus)) :=
-              (fun scope institution classify performs qualifies =>
-                let active := scope.and (classify institution accountableAdministration.organsState
-                  accountableAdministration.stateOrgan)
-                [(accountableAdministration.applyPrinciple, accountableAdministration.streamlining,
-                    accountableAdministration.conciseOperation),
-                 (accountableAdministration.applyResponsibility, accountableAdministration.responsibility,
-                    accountableAdministration.responsibilityWork)].map (fun (act, object, facet) =>
-                    (act, facet, active.and (performs institution act object facet))) ++
-                accountableAdministration.staffMeasures.map (fun facet =>
-                  let act := accountableAdministration.applyStaffSystem
-                  (act, facet, active.and ((performs institution act accountableAdministration.staffSystem facet).and
-                    (qualifies institution facet accountableAdministration.staffWork accountableAdministration.staff)))) ++
-                accountableAdministration.performance.map fun (work, target) =>
-                  let act := accountableAdministration.raisePerformance
-                  (act, work, active.and ((performs institution act target work).and
-                    (qualifies institution act target accountableAdministration.continual)))) => node }
+            model responsibilities :=
+              (fun force classify => Observation.ActionPlan.responsibilities accountableAdministration.administrationActions
+                accountableAdministration.governance.effect (if accountableAdministration.allOrgans == .universal then
+                  accountableAdministration.governance.activeStatus (force, classify) else .negated)) =>
+            model implementationEvidence :=
+              (Observation.ActionPlan.assess accountableAdministration.administrationActions
+                (accountableAdministration.organsState, accountableAdministration.stateOrgan)) => node }
     | PUNCT "。"
 
   | S serveAndAnswer source 27 "2"
@@ -178,13 +154,13 @@ formalized_article article27
     | VERB
       -- AI 层级原文：动词短语｜必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
       | AUX "必须" => model obligatory : NKind := .duty => { explanation := "统辖后续五组义务。" }
-      | VERB
+      | VERB as publicActions
         -- AI 层级原文：动词短语｜依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
-        | VERB  -- AI 层级原文：动词短语｜依靠人民的支持
+        | VERB model relying := Observation.QualifiedAction.direct  -- AI 层级原文：动词短语｜依靠人民的支持
           | VERB "依靠" =>
               model relyOnPeople : ObjectId := ⟨"cn.constitution.art27.relyOnPeople"⟩ =>
                 { explanation := "依靠人民支持是义务，不断言人民已做出具体支持。" }
-          | NOUN  -- AI 层级原文：名词短语｜人民的支持
+          | NOUN model supportTarget := Observation.ActionTarget.direct  -- AI 层级原文：名词短语｜人民的支持
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
               | NOUN "人民" => use_term popularSovereignty.peopleTerm as supporters => { explanation := "支持的来源。" }
               | PART "的", { explanation := "支持来自人民。", value := .term serveAndAnswer.support }
@@ -192,32 +168,32 @@ formalized_article article27
                 model support : ObjectId := ⟨"cn.constitution.art27.publicSupport"⟩ =>
                   { explanation := "指依靠的人民支持，不能由其他主体的支持代替。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜经常保持同人民的密切联系
-          | ADV "经常" =>
+        | VERB .conj model contacting := Observation.QualifiedAction.withManner  -- AI 层级原文：动词短语｜经常保持同人民的密切联系
+          | ADV "经常" .advmod =>
               model regularly : ObjectId := ⟨"cn.constitution.art27.regularContact"⟩ =>
                 { explanation := "只限定保持联系，不自行确定次数。" }
           | VERB "保持" =>
               model maintainContact : ObjectId := ⟨"cn.constitution.art27.maintainContact"⟩ =>
                 { explanation := "经常保持密切联系，定性要求不自定频率。" }
-          | NOUN  -- AI 层级原文：名词短语｜同人民的密切联系
+          | NOUN model contactTarget := Observation.ActionTarget.modified  -- AI 层级原文：名词短语｜同人民的密切联系
             | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同人民的
               | ADP "同", { explanation := "联系的另一方是人民。", value := .term serveAndAnswer.contact }
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm as contactPeople =>
                     { explanation := "联系的另一方。" }
               | PART "的", { explanation := "同人民限定密切联系。", value := .term serveAndAnswer.contact }
-            | ADJ "密切" =>
+            | ADJ "密切" .amod =>
                 model closeContact : ObjectId := ⟨"cn.constitution.art27.closeContact"⟩ =>
                   { explanation := "只限定联系，不替倾听和服务设附加条件。" }
             | NOUN "联系" =>
                 model contact : ObjectId := ⟨"cn.constitution.art27.publicContact"⟩ =>
                   { explanation := "经常保持联系的关系对象。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜倾听人民的意见和建议
+        | VERB .conj model listening := Observation.QualifiedAction.direct  -- AI 层级原文：动词短语｜倾听人民的意见和建议
           | VERB "倾听" =>
               model listen : ObjectId := ⟨"cn.constitution.art27.listen"⟩ =>
                 { explanation := "同一行为有意见和建议两个对象。" }
-          | NOUN  -- AI 层级原文：名词短语｜人民的意见和建议
+          | NOUN model feedbackTarget := Observation.ActionTarget.alternatives  -- AI 层级原文：名词短语｜人民的意见和建议
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm as speakers =>
@@ -232,11 +208,11 @@ formalized_article article27
                   model suggestions : ObjectId := ⟨"cn.constitution.art27.suggestions"⟩ =>
                     { explanation := "倾听的另一对象，不从中推定采纳义务。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜接受人民的监督
+        | VERB .conj model receivingOversight := Observation.QualifiedAction.direct  -- AI 层级原文：动词短语｜接受人民的监督
           | VERB "接受" =>
               model acceptOversight : ObjectId := ⟨"cn.constitution.art27.acceptOversight"⟩ =>
                 { explanation := "接受人民监督，不在本款设每一种程序。" }
-          | NOUN  -- AI 层级原文：名词短语｜人民的监督
+          | NOUN model oversightTarget := Observation.ActionTarget.direct  -- AI 层级原文：名词短语｜人民的监督
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm as supervisors =>
@@ -246,8 +222,8 @@ formalized_article article27
                 model supervision : ObjectId := ⟨"cn.constitution.art27.publicSupervision"⟩ =>
                   { explanation := "接收人民监督的对象，不认定个案监督程序。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜努力为人民服务
-          | ADV "努力" =>
+        | VERB .conj model serving := Observation.QualifiedAction.forParticipant  -- AI 层级原文：动词短语｜努力为人民服务
+          | ADV "努力" .advmod =>
               model effort : ObjectId := ⟨"cn.constitution.art27.effortToServe"⟩ =>
                 { explanation := "只限定服务，不能据此判断结果已经实现。" }
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
@@ -258,38 +234,18 @@ formalized_article article27
                 { explanation := "努力限定服务方式，不预断结果。" }
       , { description := "五项动作共享两类主体；「经常」限定联系，「努力」限定服务，不当成已完成的事实。",
           formalization := fun node =>
-            model responsibilities :
-              (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
-              (fun force classify =>
-                let responsible := if serveAndAnswer.allServiceActors == .universal then
+            model serviceApplies :=
+              (fun force (classify : ObjectId → FactStatus) =>
+                if serveAndAnswer.allServiceActors == .universal then
                   serveAndAnswer.service.activeStatus
                     (force, classify serveAndAnswer.stateOrgan, classify serveAndAnswer.stateStaff)
-                  else .negated
-                ([serveAndAnswer.relyOnPeople, serveAndAnswer.maintainContact] ++ serveAndAnswer.feedback ++
-                  [serveAndAnswer.acceptOversight, serveAndAnswer.servePeople]).map fun action =>
-                    (serveAndAnswer.obligatory, action, responsible)) =>
-            model localQualifications : (List (ObjectId × ObjectId)) :=
-              [(serveAndAnswer.maintainContact, serveAndAnswer.regularly),
-               (serveAndAnswer.servePeople, serveAndAnswer.effort)] =>
-            model serviceEvidence :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
-              (fun scope person isClass conduct manner =>
-                let active := if serveAndAnswer.allServiceActors == .universal then
-                  serveAndAnswer.service.activeStatus
-                    (scope, isClass person serveAndAnswer.stateOrgan, isClass person serveAndAnswer.stateStaff)
-                  else .negated
-                let check := fun action endpoint people (qualified : FactStatus) =>
-                  (action, endpoint, active.and ((conduct person action endpoint people).and qualified))
-                [check serveAndAnswer.relyOnPeople serveAndAnswer.support serveAndAnswer.supporters .established,
-                 check serveAndAnswer.maintainContact serveAndAnswer.contact serveAndAnswer.contactPeople
-                   ((manner person serveAndAnswer.maintainContact serveAndAnswer.regularly).and
-                     (manner person serveAndAnswer.maintainContact serveAndAnswer.closeContact))] ++
-                serveAndAnswer.feedback.map (fun item => check serveAndAnswer.listen item serveAndAnswer.speakers .established) ++
-                [check serveAndAnswer.acceptOversight serveAndAnswer.supervision serveAndAnswer.supervisors .established,
-                 check serveAndAnswer.servePeople serveAndAnswer.beneficiaries serveAndAnswer.beneficiaries
-                   (manner person serveAndAnswer.servePeople serveAndAnswer.effort)]) => node }
+                else .negated) =>
+            model responsibilities :=
+              (Observation.QualifiedAction.responsibilities serveAndAnswer.publicActions
+                serveAndAnswer.obligatory serveAndAnswer.serviceApplies) =>
+            model localQualifications := (Observation.QualifiedAction.mannerKeys serveAndAnswer.publicActions) =>
+            model serviceEvidence :=
+              (Observation.QualifiedAction.assess serveAndAnswer.publicActions serveAndAnswer.serviceApplies) => node }
     | PUNCT "。"
 
   | S constitutionalOath source 27 "3" retained_from .amended2018
@@ -324,7 +280,7 @@ formalized_article article27
               (fun (applicableStatutorySource, coveredAppointmentRoute) =>
                 applicableStatutorySource.and coveredAppointmentRoute) =>
               { explanation := "按当时有效的程序依据和适用任命途径办理。" }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
+        | NOUN model oathProcedure := Prod.mk  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art27.oathProcedureStatute"⟩ =>
                 { explanation := "具体程序依据在适用的法律中查证，不以宪法条文代替程序细则。" }
@@ -347,32 +303,23 @@ formalized_article article27
               { explanation := "依法公开完成的宣誓事实，另于义务判断。" }
       , { description := "公开是履行要求，不是义务成立的条件；未证公开不等同于宣誓或任职无效。",
           formalization := fun node =>
-            model assessment :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                FactStatus → (ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus) :=
+            model assessment :=
               (fun inForce who event route act =>
-                let duty := constitutionalOath.oath.activeStatus
-                  (inForce, who constitutionalOath.stateWorker, event constitutionalOath.takingOffice)
-                let procedure := constitutionalOath.procedureEvidence
-                  (act constitutionalOath.procedureSource, route)
-                let publicOath := (act constitutionalOath.swearOath).and (act constitutionalOath.publicly)
-                (duty, procedure, duty.and (procedure.and publicOath))) =>
-            model assessOccurrence :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                FactStatus × FactStatus × FactStatus) :=
-              (fun scope who selectedAppointment classify takingOffice legal sworn publication =>
-                let duty := constitutionalOath.oath.activeStatus
-                  (scope, classify who constitutionalOath.staffState constitutionalOath.staffWork constitutionalOath.stateWorker,
-                   takingOffice who selectedAppointment constitutionalOath.takingOffice constitutionalOath.officeMoment)
-                let procedure := legal who selectedAppointment constitutionalOath.statute constitutionalOath.procedureSource
-                let performed := sworn who selectedAppointment constitutionalOath.perform constitutionalOath.swearOath
-                  constitutionalOath.constitution
-                let openToPeople := publication who selectedAppointment constitutionalOath.publicly
-                (duty, procedure, duty.and (procedure.and (performed.and openToPeople)))) => node }
+                Observation.fulfillment
+                  (constitutionalOath.oath.activeStatus
+                    (inForce, Observation.read constitutionalOath.stateWorker who,
+                      Observation.read constitutionalOath.takingOffice event))
+                  (constitutionalOath.procedureEvidence
+                    (Observation.read constitutionalOath.procedureSource act, route))
+                  ((Observation.read constitutionalOath.swearOath act).and
+                    (Observation.read constitutionalOath.publicly act))) =>
+            model assessOccurrence :=
+              (Observation.fulfillmentAt constitutionalOath.oath
+                (constitutionalOath.staffState, constitutionalOath.staffWork, constitutionalOath.stateWorker)
+                (constitutionalOath.takingOffice, constitutionalOath.officeMoment)
+                constitutionalOath.oathProcedure
+                (constitutionalOath.perform, constitutionalOath.swearOath, constitutionalOath.constitution)
+                constitutionalOath.publicly) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PublicService
@@ -395,7 +342,6 @@ private def sentences := article27.reviewProjection.sentences
 #guard serveAndAnswer.service.activeStatus (.established, .established, .negated) == .established
 #guard serveAndAnswer.service.activeStatus (.established, .negated, .established) == .established
 
-private def appointment := constitutionalOath.model.expected
 #guard constitutionalOath.oath.effect == .duty
 #guard constitutionalOath.oath.activeStatus (.negated, .established, .established) == .negated
 #guard constitutionalOath.oath.activeStatus (.established, .established, .established) == .established
@@ -414,17 +360,17 @@ private def appointment := constitutionalOath.model.expected
 private def asCategory (key : ObjectId) (actual : ObjectId) : FactStatus :=
   if key == actual then .established else .negated
 
-#guard (accountableAdministration.model.expected.responsibilities .established
+#guard (accountableAdministration.responsibilities .established
   (asCategory widerEducation.stateStaff)).all (·.2.2 == .negated)
-#guard (accountableAdministration.model.expected.responsibilities .established
+#guard (accountableAdministration.responsibilities .established
   (asCategory complianceDuty.stateOrgans)).any
     (fun row => row == (.purpose, accountableAdministration.bureaucracy, .established))
 #guard [complianceDuty.stateOrgans, widerEducation.stateStaff].all fun category =>
-  let actual := serveAndAnswer.model.expected.responsibilities .established (asCategory category)
+  let actual := serveAndAnswer.responsibilities .established (asCategory category)
   actual.length == 6 && actual.all (fun result => result.1 == .duty && result.2.2 == .established)
 
 private def oathEvidence (inForce office law publicProof : FactStatus) :=
-  appointment.assessment inForce (asCategory widerEducation.stateStaff)
+  constitutionalOath.assessment inForce (asCategory widerEducation.stateStaff)
     (fun key => if key == constitutionalOath.takingOffice then office else .negated)
     .established
     (fun key => if key == constitutionalOath.procedureSource then law

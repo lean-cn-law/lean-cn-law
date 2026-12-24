@@ -4,15 +4,8 @@ private def leaves := [
   `CnLaw.Syntax.articleCollectedTerm,
   `CnLaw.Syntax.articleWrittenLeaf, `CnLaw.Syntax.articleWrittenReviewedLeaf,
   `CnLaw.Syntax.articleNamedLeaf, `CnLaw.Syntax.articleWrittenFieldsLeaf, `CnLaw.Syntax.articleWrittenLinkedLeaf,
-  `CnLaw.Syntax.articleWrittenBoundLeaf,
-  `CnLaw.Syntax.articleWrittenReferenceLeaf, `CnLaw.Syntax.articleParentRelationLeaf,
+  `CnLaw.Syntax.articleParentRelationLeaf,
   `CnLaw.Syntax.articleAncestorRelationLeaf]
-private def retainedBranch (s : TSyntax `term) : Option (Option Syntax) :=
-  match s with
-  | `(node_version retained_from $_:term $[through $_:term]? => $tree:term) => some (some tree.raw)
-  | `(node_version retained_from $_:term $[through $_:term]? absent) => some none
-  | _ => none
-
 private def isSentence (kind : SyntaxNodeKind) : Bool :=
   [`CnLaw.Syntax.articleSourceAddressInForce, `CnLaw.Syntax.articleSourceAddressAtRoot,
     `CnLaw.Syntax.articleInheritedSourceAddress, `CnLaw.Syntax.articleInheritedSourceModel,
@@ -33,13 +26,7 @@ private partial def quotation (s : Syntax) : String :=
   if leaves.contains s.getKind || s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then s[2].isStrLit?.getD ""
   else if let `(ClauseTree.writtenToken $_:term $word:str) := (⟨s⟩ : TSyntax `term) then
     word.getString
-  else if let `([$branches:term,*]) := (⟨s⟩ : TSyntax `term) then
-    match branches.getElems.toList.mapM retainedBranch with
-    -- Labels show the first authored alternative. Each realized edition is
-    -- verified independently; never concatenate mutually exclusive source words.
-    | some (some first :: _) => quotation first
-    | some (none :: _) => ""
-    | _ => String.join (s.getArgs.toList.map fun child => if laterBranch child then "" else quotation child)
+
   else String.join (s.getArgs.toList.map fun child => if laterBranch child then "" else quotation child)
 private partial def layers (f : FileMap) (s : Syntax) : List Json :=
   let nested := s.getArgs.toList.flatMap (layers f)
@@ -126,10 +113,6 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
     | `(articleIndentedLine| | ($body:term)) => bareLeaves f body.raw owner windows true
     | _ => match (⟨s⟩ : TSyntax `term) with
-      | `(node_version retained_from $first:term $[through $last:term]? => $body:term) =>
-        let source := fun (term : TSyntax `term) => (term.raw.reprint.getD "").trimAscii.toString
-        bareLeaves f body.raw owner ((source first, last.map source) :: windows) true
-      | `(node_version retained_from $_:term $[through $_:term]? absent) => []
       | `(ClauseTree.writtenToken $tag:term $word:str) =>
         if directSourceTerm then
           finding ((tag.raw.reprint.getD "").trimAscii.toString.splitOn "." |>.getLast!) word.getString "spelling-only"

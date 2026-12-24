@@ -115,13 +115,12 @@ formalized_article article53
                   { explanation := "复用第二十四条的公德概念，不把国家提倡的内容直接当作违法判据。" }
       , { formalization := fun node =>
           model dutiesAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) =>
-              let due := duties.activeStatus (scope, identity event person country)
-              duties.effect.2.map fun (act, qualifier, target) =>
-                let applies := due.and (basis event person act qualifier target)
-                (act, qualifier, target, applies, observed event person act qualifier target)) => node }
+            (fun event person scope identity basis observed =>
+              (Observation.eventActions duties.effect.2 (event, person)
+                (duties.activeStatus (scope,
+                  fun key => Observation.inOccurrence (event, person) (country, key) identity))
+                (some basis) observed).map fun ((act, qualifier, target), applies, performed) =>
+                  (act, qualifier, target, applies, performed)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CivicDuties

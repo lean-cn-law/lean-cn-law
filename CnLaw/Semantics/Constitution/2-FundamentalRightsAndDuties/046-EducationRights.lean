@@ -50,17 +50,16 @@ formalized_article article46
       , { formalization := fun node =>
             model receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
-            model educationReceivedBy :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun person evidence =>
-                evidence person receivingEducation.subject receivingEducation.property) =>
+            model educationReceivedBy :=
+              (fun (person : ObjectId) evidence =>
+                Observation.read (person, receivingEducation.subject, receivingEducation.property) evidence) =>
             model educationAt :=
               (fun (event person : ObjectId) (scope : FactStatus)
                   (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (evidence : ObjectId → ObjectId → NKind → ObjectId → FactStatus) =>
-                let applicable := educationRule.activeStatus (scope, identity person country)
-                educationRule.effect.1.map fun kind =>
-                  (kind, applicable, evidence event person kind educationRule.effect.2)) => node }
+                  evidence =>
+                Observation.eventActionsBy educationRule.effect.1 (event, person)
+                  (educationRule.activeStatus (scope, identity person country))
+                  (fun kind => (kind, kind, educationRule.effect.2)) none evidence) => node }
     | PUNCT "。"
   | S cultivateFullDevelopment source 46 "2"
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
@@ -126,15 +125,12 @@ formalized_article article46
                   (cultivateFullDevelopment.withinDimensions cultivationRule.effect.2.2.2 candidate)
                   (evidence candidate)) =>
             model cultivationAt :=
-              (fun (event person candidate : ObjectId) (scope : FactStatus)
-                  (actor : ObjectId → FactStatus)
-                  (member : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (additional : ObjectId → ObjectId → FactStatus)
-                  (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                let applicable := cultivationRule.activeStatus (scope, actor, member event person)
-                let included := coversDimension candidate (additional aspects)
-                let (_, aim, manner, _) := cultivationRule.effect
-                (applicable.and included, performed event state person aim manner candidate)) => node }
+              (fun (event person candidate : ObjectId) scope actor (member : ObjectId → ObjectId → _)
+                  (additional : ObjectId → _) performed =>
+                (fun (_, aim, manner, _) =>
+                  ((cultivationRule.activeStatus (scope, actor, member event person)).and
+                      (coversDimension candidate (additional aspects)),
+                   Observation.inOccurrence (event, state) (person, aim, manner, candidate) performed)) cultivationRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EducationRights

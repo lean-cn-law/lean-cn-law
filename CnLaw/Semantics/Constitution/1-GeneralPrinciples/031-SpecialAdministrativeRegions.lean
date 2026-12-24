@@ -88,11 +88,10 @@ formalized_article article31
       | NOUN "制度" =>
           model regime : ObjectId := ⟨"cn.constitution.art31.regionRegime"⟩ =>
             { explanation := "在特别行政区内实行的制度；本句不指定具体制度。" }
-    | VERB  -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按照具体情况
-        | ADP "按照" =>
-            model accordingTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) := (fun evidence condition => evidence condition) =>
-              { explanation := "查询拟定该区制度的具体情况，不把设立必要性当作此项证据。" }
+    | VERB model prescription := prescribe  -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
+      | ADP .adjunction condition circumstances  -- AI 层级原文：介词短语·修饰｜按照具体情况
+        | ADP "按照",
+            { explanation := "查询拟定该区制度的具体情况，不把设立必要性当作此项证据。", value := .term prescribeSpecialRegionSystem.circumstances }
         | NOUN  -- AI 层级原文：名词短语｜具体情况
           | ADJ "具体" =>
               model particular : ObjectId := ⟨"cn.constitution.art31.particularCircumstances"⟩ =>
@@ -100,14 +99,14 @@ formalized_article article31
           | NOUN "情况" =>
               model circumstances : ObjectId := ⟨"cn.constitution.art31.specificCircumstances"⟩ =>
                 { explanation := "只限定后句规定区内制度，不与前句必要性混同。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
+      | ADP .adjunction condition legislator  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
         | ADP "由" =>
             model legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
             model legislator := powerOrgans.npc =>
             { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以法律
+      | ADP .adjunction condition law  -- AI 层级原文：介词短语·修饰｜以法律
         | ADP "以" =>
             model inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }
@@ -119,18 +118,14 @@ formalized_article article31
             { explanation := "本句规定立法途径，既不设立具体特区，也不直接决定已制定的制度。" }
       , { description := "具体情况、立法主体及法律形式分别核证；不由本条直接确定某特别行政区应实行的具体制度。",
           formalization := fun node =>
-            model path :
-              (FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
-            model legislativePath :
-              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+            model legislativePath :=
               (fun who region form evidence =>
-                if region == prescribeSpecialRegionSystem.region then
-                  prescribeSpecialRegionSystem.path
-                    (prescribeSpecialRegionSystem.legislatedBy who prescribeSpecialRegionSystem.legislator,
-                     prescribeSpecialRegionSystem.inLegislativeForm form prescribeSpecialRegionSystem.law,
-                     prescribeSpecialRegionSystem.accordingTo evidence prescribeSpecialRegionSystem.circumstances)
-                else .negated) =>
+                prescribeSpecialRegionSystem.prescription.activeStatus
+                  (Observation.partyScope .established prescribeSpecialRegionSystem.region region,
+                   Observation.read prescribeSpecialRegionSystem.circumstances evidence,
+                   prescribeSpecialRegionSystem.legislatedBy who prescribeSpecialRegionSystem.legislator,
+                   prescribeSpecialRegionSystem.inLegislativeForm form prescribeSpecialRegionSystem.law,
+                   .ofBool (prescribeSpecialRegionSystem.prescription.effect == prescribeSpecialRegionSystem.prescribe))) =>
             model legislationOn :
               (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
                (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -183,7 +178,8 @@ private def sentences := article31.reviewProjection.sentences
 #guard specialRegionSystem npcOrgId .law .established == .established
 #guard specialRegionSystem npcOrgId .law .undetermined == .undetermined
 #guard specialRegionSystem ⟨"not-npc"⟩ .law .established == .negated
-#guard prescribeSpecialRegionSystem.path (.established, .negated, .established) == .negated
+#guard prescribeSpecialRegionSystem.prescription.activeStatus
+  (.established, .established, .established, .negated, .established) == .negated
 #guard directSubdivision .specialAdministrativeRegion .county .established == .undetermined
 
 -- The Article 95/96 models cite Article 31's formal source.
@@ -200,10 +196,17 @@ private def establishment := establishSpecialRegion.model.expected.establishment
 #guard establishment establishSpecialRegion.state divisionOutline.kindProvince (fun _ => .established) == .negated
 #guard establishment ⟨"other"⟩ establishSpecialRegion.region (fun _ => .established) == .negated
 
-private def regimePath := prescribeSpecialRegionSystem.model.expected.legislativePath
+private def regimePath := prescribeSpecialRegionSystem.legislativePath
 #guard regimePath (.object npcOrgId) establishSpecialRegion.region prescribeSpecialRegionSystem.law
   (fun key => if key == prescribeSpecialRegionSystem.circumstances then .established else .negated)
   == .established
+
+#guard (prescribeSpecialRegionSystem.syntax.fieldOccurrence? ``prescribeSpecialRegionSystem.prescription).any
+  fun (_, part) =>
+    (part.compileTuple `circumstances [`legislator, `law, `prescribe]).toOption.any fun plan =>
+      plan.evaluate (.established, .established, .established, .established) == .established &&
+      plan.evaluate (.established, .negated, .established, .established) == .negated &&
+      plan.evaluate (.established, .established, .undetermined, .established) == .undetermined
 #guard regimePath (.object npcOrgId) establishSpecialRegion.region prescribeSpecialRegionSystem.law
   (fun key => if key == establishSpecialRegion.requirement then .established else .undetermined)
   == .undetermined

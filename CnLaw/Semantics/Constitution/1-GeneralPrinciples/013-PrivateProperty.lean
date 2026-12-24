@@ -68,22 +68,21 @@ formalized_article article13
               { explanation := "所有权是本句保护的权利，需要单独查明财产与权利人的关系。" }
       , { description := "旧版保护列举财产及其他合法财产的所有权；四类不必同时成立，归属与合法性仍须查明。",
           formalization := fun node =>
-            model protectionForAsset :
-              (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
-              (fun inScope actor holder asset personClass assetClass claim =>
-                let status := if actor == protectListedOwnership.state then inScope else .negated
-                let lawful := assetClass asset protectListedOwnership.lawfulAsset
-                let other := (assetClass asset protectListedOwnership.assetDomain).and
-                  ((assetClass asset protectListedOwnership.openCategory).and
-                    (assetClass asset protectListedOwnership.otherLawfulAsset))
-                (protection.activeStatus
-                  (status, personClass holder protectListedOwnership.citizen, lawful,
-                   assetClass asset protectListedOwnership.income, assetClass asset protectListedOwnership.savings,
-                   assetClass asset protectListedOwnership.house, other) |>.and
-                    (claim holder asset protectListedOwnership.ownership),
-                 protection.effect, protectListedOwnership.ownership)) => node }
+            model protectionForAsset :=
+              (fun (inScope : FactStatus) (actor holder asset : ObjectId)
+                  (personClass assetClass : ObjectId → ObjectId → FactStatus)
+                  (claim : ObjectId → ObjectId → ObjectId → FactStatus) =>
+                ((protection.activeStatus
+                    (Observation.partyScope inScope protectListedOwnership.state actor,
+                      Observation.read (holder, protectListedOwnership.citizen) personClass,
+                      assetClass asset protectListedOwnership.lawfulAsset,
+                      assetClass asset protectListedOwnership.income, assetClass asset protectListedOwnership.savings,
+                      assetClass asset protectListedOwnership.house,
+                      Observation.allClasses
+                        [protectListedOwnership.assetDomain, protectListedOwnership.openCategory,
+                          protectListedOwnership.otherLawfulAsset] assetClass asset)).and
+                    (Observation.read (holder, asset, protectListedOwnership.ownership) claim),
+                  protection.effect, protectListedOwnership.ownership)) => node }
     | PUNCT "。"
 
   | S privatePropertyRight source 13 "1" retained_from .amended2004

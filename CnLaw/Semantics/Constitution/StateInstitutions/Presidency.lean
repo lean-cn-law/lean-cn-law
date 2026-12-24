@@ -1,4 +1,4 @@
-import CnLaw.Kernel.OfficeHolding
+import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes

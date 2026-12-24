@@ -49,11 +49,10 @@ formalized_article article42
       , { formalization := fun node =>
           model statusFor :=
             (fun (who : ObjectId) (scope : FactStatus) (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                (evidence : ObjectId → NKind → ObjectId → FactStatus) =>
-              let rule := laborRights.rightAndDuty
-              let applies := rule.activeStatus (scope, identity who country workerCitizen)
-              rule.effect.1.map fun kind =>
-                (kind, applies, evidence who kind rule.effect.2)) => node }
+                evidence =>
+              Observation.actionsBy laborRights.rightAndDuty.effect.1
+                (laborRights.rightAndDuty.activeStatus (scope, identity who country workerCitizen))
+                (fun kind => (kind, who, kind, laborRights.rightAndDuty.effect.2)) none evidence) => node }
     | PUNCT "。"
   | S employmentMeasures source 42 "2"
     -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
@@ -113,16 +112,19 @@ formalized_article article42
                   { explanation := "这里是从事劳动的工作条件。" }
       , { formalization := fun node =>
           model measureDuty : NKind := .duty =>
-          model measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-            (fun target evidence => if unconditionalMeasures.effect.2.contains target then
-                evidence target employmentMeasures.channelScope.subject
-              else .undetermined) =>
+          model measureMethodStatus :=
+            (fun target evidence =>
+              Observation.onMember unconditionalMeasures.effect.2 target
+                (fun member => Observation.read (member, employmentMeasures.channelScope.subject) evidence)
+                .undetermined) =>
           model measuresAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let duty := unconditionalMeasures.activeStatus (scope, actor)
-              employmentMeasures.measures.map fun (action, _, object) =>
-                (object, duty, measureMethodStatus object (evidence event stateActor action))) => node }
+            (fun event scope actor evidence =>
+              (Observation.eventActions employmentMeasures.measures (event, stateActor)
+                (unconditionalMeasures.activeStatus (scope, actor)) none
+                (fun currentEvent state action _ object =>
+                  measureMethodStatus object fun target channel =>
+                    Observation.inOccurrence (currentEvent, state) (action, target, channel) evidence)).map
+                      fun ((_, _, object), duty, observed) => (object, duty, observed)) => node }
     | PUNCT "，"
     | VERB .conj model qualifiedImprovement := (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd)  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
       | ADV "并", { explanation := "另列有前提的提高待遇措施。", value := .term employmentMeasures.raise }
@@ -162,13 +164,12 @@ formalized_article article42
                   { explanation := "福利待遇与劳动报酬并列。" }
       , { formalization := fun node =>
           model improvementAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (foundation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (performance : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := qualifiedImprovement.activeStatus
-                (scope, actor, foundation event developProduction production)
-              qualifiedImprovement.effect.2.map fun object =>
-                (object, due, performance event stateActor employmentMeasures.raise object)) => node }
+            (fun event scope actor foundation performance =>
+              (Observation.eventActions (qualifiedImprovement.effect.2.map (employmentMeasures.raise, ·))
+                (event, stateActor)
+                (qualifiedImprovement.activeStatus (scope, actor,
+                  fun key => Observation.inOccurrence (event, developProduction) (production, key) foundation))
+                none performance).map fun ((_, object), duty, observed) => (object, duty, observed)) => node }
     | PUNCT "。"
   | S capableLabor source 42 "3"  -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
     | NOUN "劳动" => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
@@ -205,8 +206,8 @@ formalized_article article42
       , { formalization := fun node =>
           model capacityDuty :=
             (ruleFor (capableLabor.capacityModality, capableLabor.coveredLabor)
-              (((fun (a, b, observe) => if capableLabor.everyone == CnLaw.LegalModel.ScopeQuantifier.universal then
-                capableLabor.links a (FactStatus.and b (observe capableLabor.capacity)) else .undetermined) : FactStatus × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
+              (((fun (a, b, observe) => Observation.onUniversal capableLabor.everyone
+                (capableLabor.links a (FactStatus.and b (observe capableLabor.capacity)))) : FactStatus × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
           model capacityFor :=
             (fun (person : ObjectId) (scope : FactStatus) (classify : ObjectId → ObjectId → FactStatus)
                 (ability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -259,23 +260,23 @@ formalized_article article42
         (fun (earlier later : Option (ObjectId × ObjectId)) (worker : ObjectId)
             (employmentOf : ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId)
             (eitherEmployer : FactStatus → FactStatus → FactStatus) (collectiveOrganization urbanRural : ObjectId) =>
-          do
-            let [(enterprise, nature)] := [earlier, later].reduceOption | none
-            let duty :=
+          (RetainedModelContext.exclusive earlier later).map fun (enterprise, nature) =>
+            Observation.ruleWithReport
               (ruleFor (workDuty, attitude)
-                (((fun (scope, worker, employer, organization) =>
-                  if allWorkers == CnLaw.LegalModel.ScopeQuantifier.universal then
-                    FactStatus.and scope (FactStatus.and worker (eitherEmployer (employer enterprise nature) (organization collectiveOrganization)))
-                  else .undetermined) : FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus) × (ObjectId → FactStatus) → FactStatus)))
-            return (duty, fun (person employer : ObjectId) (scope : FactStatus)
-                (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
-                (classify : ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId) →
-                    PropertyAttribution ObjectId (PropertyAttribution ObjectId (ObjectId × ObjectId)) → FactStatus) =>
-              let applies := duty.activeStatus (scope, works person (employmentOf worker employer),
-                classify employer, fun kind => classify employer kind urbanRural)
-              (applies, observed person (laborOf ownLabor (person, self))
-                (mannerOf treat (roleOf attitude (country, master))))))
+                (fun (scope, worker, (employer : ObjectId → ObjectId → FactStatus),
+                    (organization : ObjectId → FactStatus)) =>
+                  Observation.onUniversal allWorkers
+                    (FactStatus.and scope (FactStatus.and worker (eitherEmployer
+                      (Observation.read (enterprise, nature) employer) (organization collectiveOrganization))))))
+              (fun duty (person employer : ObjectId) (scope : FactStatus)
+                  (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
+                  (classify : ObjectId → ObjectId → ObjectId → FactStatus)
+                  (observed : ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId) →
+                      PropertyAttribution ObjectId (PropertyAttribution ObjectId (ObjectId × ObjectId)) → FactStatus) =>
+                (duty.activeStatus (scope, Observation.read (person, employmentOf worker employer) works,
+                  classify employer, fun kind => Observation.read (employer, kind, urbanRural) classify),
+                 Observation.read (person, laborOf ownLabor (person, self),
+                  mannerOf treat (roleOf attitude (country, master))) observed)))
       | ADV "都" =>
           model allWorkers : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "职责及于两类组织的劳动者。" }

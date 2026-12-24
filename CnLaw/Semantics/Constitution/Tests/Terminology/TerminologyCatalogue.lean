@@ -233,10 +233,13 @@ private abbrev firstClauseWords := stateNature.components
 #guard stateNature.termEntries.any fun entry =>
   entry.term == stateNature.stateTerm && entry.firstToken == 18 && entry.tokenCount == 1
 
--- The binding is local to each lexical head; it is not merely inferred from syntax.
-#guard ((firstClauseWords.filter fun word => match word.value with
+-- Each lexical head has a local binding. The separator inherits its typed
+-- coordination from the adjacent conjunct without receiving a lexical model.
+#guard !firstClauseWords.any (fun word => match word.value with
   | .fromSyntax => true
-  | _ => false).map (·.text)) == ["、"]
+  | _ => false)
+example : ((firstClauseWords.filter (·.text == "、")).map (·.value)) =
+    [.term UD.DepRel.conj] := rfl
 #guard ((firstClauseWords.filter fun word => ["阶级", "联盟"].contains word.text).filterMap
   fun word => match word.value with
   | .term _ => some word.text

@@ -374,10 +374,8 @@ formalized_article article19
                   { explanation := "其他社会力量是开放类别，不凭本句认定办学资格。" }
         | VERB condition schoolLegalBasis  -- AI 层级原文：动词短语｜依照法律规定举办各种教育事业
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP "依照" =>
-                model accordingTo : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                  CnLaw.Semantics.Constitution.StateEnterprise.democraticManagement.accordingTo =>
-                    { explanation := "按法律规定查举办行为。三类主体均在此范围之内。" }
+            | ADP "依照",
+                { explanation := "按法律规定查举办行为。三类主体均在此范围之内。", value := .term encourageSocialEducation.schoolLegalBasis }
             | NOUN  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" =>
                   model statute : ObjectId := ⟨"cn.constitution.art19.educationProviderStatute"⟩ =>
@@ -401,32 +399,23 @@ formalized_article article19
                   { explanation := "教育事业作为行为客体，不与创办其他事业混同。" }
       , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。",
           formalization := fun node =>
-            model encourageFor :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
-              (fun scope classify legal =>
-                encourageSocialEducation.support.activeStatus
-                  (scope, classify encourageSocialEducation.collectiveOrganization,
-                   classify encourageSocialEducation.stateInstitution, classify encourageSocialEducation.otherSocial,
-                   encourageSocialEducation.accordingTo encourageSocialEducation.statute
-                     encourageSocialEducation.schoolLegalBasis (fun _ => legal))) =>
-            model encouragementFor :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                FactStatus × NKind × ObjectId) :=
+            model encourageFor :=
+              (encourageSocialEducation.syntax.assessConditionsByObject
+                ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis) =>
+            model encouragementFor :=
               (fun scope who organizer classify stateLink legal =>
-                let inScope := if who == encourageSocialEducation.state then scope else .negated
-                let collective := classify organizer encourageSocialEducation.collectiveOrganization
-                let stateBodies :=
-                  encourageSocialEducation.stateBodies.foldl (fun status branch =>
-                    status.or (stateLink organizer branch encourageSocialEducation.institutionalState)) FactStatus.negated
-                let other := (classify organizer encourageSocialEducation.otherSocial).and
-                  ((classify organizer encourageSocialEducation.otherCategory).and
-                    (classify organizer encourageSocialEducation.socialScope))
-                let valid := encourageSocialEducation.accordingTo
-                  encourageSocialEducation.statute encourageSocialEducation.schoolLegalBasis
-                  (legal organizer encourageSocialEducation.operate encourageSocialEducation.educationalEnterprise)
-                (encourageSocialEducation.support.activeStatus (inScope, collective, stateBodies, other, valid),
+                (encourageFor (Observation.partyScope scope encourageSocialEducation.state who)
+                  (Observation.refineClasses classify
+                    [(encourageSocialEducation.stateInstitution,
+                      Observation.linkedClass encourageSocialEducation.stateBodies
+                        encourageSocialEducation.institutionalState stateLink),
+                     (encourageSocialEducation.otherSocial,
+                      Observation.allClasses [encourageSocialEducation.otherSocial,
+                        encourageSocialEducation.otherCategory, encourageSocialEducation.socialScope] classify)]
+                    organizer)
+                  (fun provision => Observation.read (organizer, encourageSocialEducation.operate,
+                    encourageSocialEducation.educationalEnterprise, encourageSocialEducation.statute, provision)
+                    legal),
                   encourageSocialEducation.support.effect, encourageSocialEducation.encourage)) => node }
     | PUNCT "。"
 
@@ -459,10 +448,9 @@ formalized_article article19
             model linguisticScope :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               ⟨promotePutonghua.putonghua, (promotePutonghua.commonUsage, promotePutonghua.countrywide)⟩ =>
-            model evidenceForPromotion :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
-              (fun who evidence => (policy who).map fun (kind, _, id) =>
-                (kind, evidence id promotePutonghua.commonUsage promotePutonghua.countrywide)) => node }
+            model evidenceForPromotion :=
+              (fun (who : ObjectId) evidence => (policy who).map fun (kind, _, id) =>
+                (kind, Observation.read (id, promotePutonghua.commonUsage, promotePutonghua.countrywide) evidence)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Education
@@ -511,14 +499,61 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) :=
 #guard (educationFor widerEducation.farmers .negated).1.all (·.2 == .established)
 #guard (educationFor widerEducation.farmers .negated).2.all (·.2 == .negated)
 
-#guard encourageSocialEducation.model.expected.encourageFor .established
+#guard encourageSocialEducation.encourageFor .established
    (fun id => if id == economicAutonomy.organization then .established else .negated)
    (fun id => if id == encourageSocialEducation.schoolLegalBasis then .undetermined else .negated)
   == .undetermined
-#guard encourageSocialEducation.model.expected.encourageFor .established
+#guard encourageSocialEducation.encourageFor .established
    (fun id => if id == encourageSocialEducation.otherSocial then .established else .negated)
    (fun id => if id == encourageSocialEducation.schoolLegalBasis then .established else .negated)
   == .established
+private def statuses := [FactStatus.established, .negated, .undetermined]
+
+#guard statuses.all fun scope => statuses.all fun collective =>
+  statuses.all fun stateBody => statuses.all fun other => statuses.all fun basis =>
+    encourageSocialEducation.encourageFor scope
+      (fun key =>
+        if key == encourageSocialEducation.collectiveOrganization then collective
+        else if key == encourageSocialEducation.stateInstitution then stateBody
+        else if key == encourageSocialEducation.otherSocial then other
+        else .negated)
+      (fun key => if key == encourageSocialEducation.schoolLegalBasis then basis else .negated)
+      == encourageSocialEducation.support.activeStatus (scope, collective, stateBody, other, basis)
+
+private def educationalConditions (change : ClauseCategory LegalModel.ReviewTypeBinding →
+    ClauseCategory LegalModel.ReviewTypeBinding) : ClauseTree LegalModel.ReviewTypeBinding :=
+  encourageSocialEducation.syntax.fold fun label children =>
+    match label with
+    | .terminal c token => RoseTree.node (.terminal (change c) token) children
+    | .phrase c kind => RoseTree.node (.phrase (change c) kind) children
+    | .trace n c => RoseTree.node (.trace n (change c)) children
+    | .bind n c => RoseTree.node (.bind n (change c)) children
+
+-- A statutory observation cannot answer the classification, even if the
+-- classification operand is changed to refer to the same object.
+private def sameObjectConditions := educationalConditions fun c =>
+  if c.conditionInput == some `collectiveOrganization then
+    { c with conditionObject := some encourageSocialEducation.schoolLegalBasis }
+  else c
+
+#guard sameObjectConditions.assessConditionsByObject
+    ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
+    .established (fun _ => .negated) (fun _ => .established) == .negated
+
+#guard sameObjectConditions.assessConditionsByObject
+    ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
+    .established
+    (fun key => FactStatus.ofBool (key == encourageSocialEducation.schoolLegalBasis))
+    (fun _ => .established) == .established
+
+#guard
+  (educationalConditions fun c =>
+    if c.conditionInput == some `schoolLegalBasis then
+      { c with conditionInput := none }
+    else c).assessConditionsByObject
+      ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis
+      .established (fun _ => .established) (fun _ => .established) == .undetermined
+
 #guard promotePutonghua.termEntries.any (fun e => e.declaresTerm && e.spelling == "普通话")
 
 #guard developEducation.duties developEducation.state ==

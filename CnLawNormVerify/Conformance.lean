@@ -1038,7 +1038,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     let m := modNames[i]!
     if !ordinary m then continue
     let modRelevant := hasSelectedFamily || importsSelected.contains m || importedBySelected.contains m
-    for decl in modelTag.ext.getModuleEntries env i do
+    -- These declarations share the source index, but reducing every model
+    -- in this scan must not spend one command's budget cumulatively.
+    for decl in AuditUnits.mk (modelTag.ext.getModuleEntries env i) do
       unless modRelevant || orgTargets.contains decl do continue
       let c ← getConstInfo decl
       let modelType ← Meta.whnf c.type

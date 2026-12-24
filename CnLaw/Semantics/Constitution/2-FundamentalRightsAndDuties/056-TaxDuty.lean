@@ -45,16 +45,16 @@ formalized_article article56
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "义务成立不证明已经缴纳。" }
       , { formalization := fun node =>
           model taxAt :=
-            (fun (person tax period provision : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (applicable paid : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (kind, basis, action) := taxRule.effect
-              let general := taxRule.activeStatus (scope, identity person period country)
-              let lawful := authority basis provision tax period
-              let due := (general.and lawful).and (applicable person action tax period provision)
-              let actual := paid person action tax period provision
-              (kind, general, due, actual, due.and actual)) => node }
+            (fun (person tax period provision : ObjectId) scope identity authority applicable paid =>
+              (fun (kind, basis, action) =>
+                (fun (general : FactStatus) =>
+                  (kind, general,
+                   Observation.assessPerformance general
+                     [Observation.read (basis, provision, tax, period) authority,
+                      Observation.read (person, action, tax, period, provision) applicable]
+                     (Observation.read (person, action, tax, period, provision) paid)))
+                  (taxRule.activeStatus (scope, fun key => Observation.inOccurrence (person, period) (country, key) identity)))
+                taxRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.TaxDuty

@@ -49,20 +49,15 @@ formalized_article article39
       , { formalization := fun node =>
             model protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
-            model protectedAt :
-              ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
-                (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant person home scope classify nationality resides =>
-                protection.activeStatus (scope, (scope, classify person defineCitizenship.person,
-                  nationality instant person dwellingInviolable.country
-                    defineCitizenship.hasNationality defineCitizenship.nationality),
-                  resides instant person home protectedAgainst.subject)) =>
-            model infringementAbsentOn :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun residence evidence => dwellingInviolable.negation
-                (evidence residence protectedAgainst.subject protectedAgainst.property)) => node }
+            model protectedAt :=
+              (fun (Time : Type) (instant : Time) (person home : ObjectId) scope classify nationality resides =>
+                protection.activeStatus (scope, Observation.subjectFactsAt defineCitizenship.person
+                  (dwellingInviolable.country, defineCitizenship.hasNationality, defineCitizenship.nationality)
+                  instant person scope classify nationality,
+                  Observation.inOccurrence (instant, person) (home, protectedAgainst.subject) resides)) =>
+            model infringementAbsentOn :=
+              (fun (residence : ObjectId) evidence => dwellingInviolable.negation
+                (Observation.read (residence, protectedAgainst.subject, protectedAgainst.property) evidence)) => node }
     | PUNCT "。"
 
   | S prohibitDwellingIntrusions source 39 "1"  -- AI 层级原文：句子｜禁止非法搜查或者非法侵入公民的住宅。
@@ -106,19 +101,15 @@ formalized_article article39
                 fun (citizen, residence, evidence) =>
                   let predicate := (ClauseTree.compilePredicates prohibitDwellingIntrusions.syntax).toOption.get (by rfl)
                   FactStatus.and citizen (FactStatus.and residence (predicate.evaluate evidence))) =>
-            model prohibitAt :
-              ((Time : Type) → Time → ObjectId → ObjectId → ObjectId → FactStatus →
-                (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant event resident dwelling scope classify nationality isDwellingOf acted unlawful =>
-                let citizenship := prohibitDwellingIntrusions.targetCitizen
-                let citizen := citizenship.activeStatus (scope, classify resident defineCitizenship.person,
-                  nationality instant resident defineCitizenship.nationalityState
-                    defineCitizenship.hasNationality defineCitizenship.nationality)
-                prohibition.activeStatus (scope, citizen,
+            model prohibitAt :=
+              (fun (Time : Type) (instant : Time) (event resident dwelling : ObjectId) scope classify nationality
+                  (isDwellingOf : Time → ObjectId → ObjectId → ObjectId → FactStatus)
+                  (acted unlawful : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                prohibition.activeStatus (scope,
+                  Observation.subjectQualificationAt prohibitDwellingIntrusions.targetCitizen id
+                    defineCitizenship.person
+                    (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
+                    instant resident scope classify nationality,
                   isDwellingOf instant resident dwelling prohibitDwellingIntrusions.targetDwelling,
                   acted instant event dwelling, unlawful instant event dwelling)) => node }
     | PUNCT "。"

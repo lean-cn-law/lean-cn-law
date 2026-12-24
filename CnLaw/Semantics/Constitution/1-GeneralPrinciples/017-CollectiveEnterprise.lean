@@ -110,9 +110,9 @@ formalized_article article17
       | NOUN  -- AI 层级原文：名词短语｜独立进行经济活动的自主权
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜独立进行经济活动的
           | ADV "独立" =>
-              model independent :
-                ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
-                (fun requested act target field => requested act target field) =>
+              model independent :=
+                (fun requested (act target field : ObjectId) =>
+                  Observation.read (act, target, field) requested) =>
                   { explanation := "核所问是否属独立进行经济活动；不以已实际进行为享有权利的条件。" }
           | VERB "进行" =>
               model conduct : ObjectId := ⟨"cn.constitution.art17.conductActivity"⟩ =>
@@ -151,11 +151,10 @@ formalized_article article17
               { explanation := "直接复用首款的同一组织类别。" }
       , { formalization := fun node => use_term economicAutonomy.collectiveOrganizationTerm => node }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
-      | ADP .adjunction through .amended1988 model before := (managementBasis oldStatute oldLaw)
+      | ADP .adjunction through .amended1988 model before := (Observation.read (oldStatute, oldLaw))
         -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model managementBasis := democraticManagement.accordingTo =>
-                { explanation := "旧版直接限定实行民主管理。" }
+        | ADP "依照",
+            { explanation := "旧版直接限定实行民主管理。", value := .term democraticGovernance.oldLaw }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
@@ -225,11 +224,10 @@ formalized_article article17
           | NOUN "劳动者" =>
               model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
                 { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
-      | ADP .adjunction retained_from .amended1993 model after := (actionBasis newStatute newLaw)
+      | ADP .adjunction retained_from .amended1993 model after := (Observation.read (newStatute, newLaw))
         -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model actionBasis := democraticManagement.accordingTo =>
-                { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。" }
+        | ADP "依照",
+            { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。", value := .term democraticGovernance.newLaw }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>

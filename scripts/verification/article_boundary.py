@@ -61,7 +61,7 @@ def violations(rows, legacy):
             allowed[key] -= 1
             continue
         issue = ("put retained_from / through on the phrase root and indent its children"
-                 if row["command"].startswith(("|", "(|", "node_version")) else
+                 if row["command"].startswith(("|", "(|")) else
                  "command outside formalized_article")
         if "at_slot" in row["command"]:
             hint = ("use a word model under its selected phrase in an inline source, "

@@ -30,6 +30,14 @@ run_cmd do
       "model_phrase members", "root_field members", "condition_input members"] do
     if (parse retired).isOk then throwError "retired article syntax accepted"
 
+-- Leaf values and references share the model and naming entrypoints.
+run_cmd do
+  let env ← Lean.getEnv
+  let parse := Lean.Parser.runParserCategory env `articleIndentedLine
+  unless (parse "| NOUN \"x\" as named").isOk do throwError "leaf naming syntax unavailable"
+  for retired in ["| NOUN \"x\" (name := 1)", "| NOUN \"x\" (name)"] do
+    if (parse retired).isOk then throwError "retired leaf binding syntax accepted"
+
 -- Native conjunction replaces the retired binary punctuation-pair interfaces.
 run_cmd do
   let env ← Lean.getEnv
@@ -1901,6 +1909,8 @@ formalized_article separatorExample retained_from .enacted2020 where
 
 #guard ((separators.components.filter (·.text == "/")).map
   (fun word => word.scopeFacets.map (·.description))) == [["A/B/Z"], []]
+example : (separators.components.filter (·.text == "/")).map (·.value) =
+    [.term UD.DepRel.conj, .term "/"] := rfl
 
 formalized_article reviewedSeparatorExample retained_from .enacted2020 where
   | S reviewedSeparators source 30 "1"

@@ -143,8 +143,8 @@ formalized_article article34
           formalization := fun node =>
             model entitlement :=
               (ruleFor (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight)
-                (fun (scope, citizen, adult, (_ : FactStatus)) => if votingAndCandidacy.allEligible == CnLaw.LegalModel.ScopeQuantifier.universal then
-                  FactStatus.and scope (FactStatus.and citizen adult) else .undetermined)
+                (fun (scope, citizen, adult, (_ : FactStatus)) =>
+                  Observation.onUniversal votingAndCandidacy.allEligible (FactStatus.and scope (FactStatus.and citizen adult)))
                 (some fun facts => facts.2.2.2)) =>
             model disregardedFacets :=
               (votingAndCandidacy.criteria.map Prod.fst) =>

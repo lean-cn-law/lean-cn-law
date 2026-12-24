@@ -63,13 +63,13 @@ formalized_article article55
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
           model defenseAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (mode, quality, duty, quantifier, pairs) := defenseRule.effect
-              let applies := defenseRule.activeStatus (scope, identity event person country citizen)
-              (mode, quality, duty, quantifier, pairs.map fun (act, target) =>
-                (act, target, applies, observed event person act target))) => node }
+            (fun event person scope identity observed =>
+              (fun (mode, quality, duty, quantifier, pairs) =>
+                (mode, quality, duty, quantifier,
+                  (Observation.eventActions (pairs : List (ObjectId × ObjectId)) (event, person)
+                    (defenseRule.activeStatus (scope, Observation.inOccurrence (event, person)
+                      (country, citizen) identity)) none observed).map fun (row : (ObjectId × ObjectId) × FactStatus × FactStatus) =>
+                        (row.1.1, row.1.2, row.2.1, row.2.2))) defenseRule.effect) => node }
     | PUNCT "。"
   | S legalService source 55 "2"  -- AI 层级原文：句子｜依照法律服兵役和参加民兵组织是中华人民共和国公民的光荣义务。
     | VERB  -- AI 层级原文：动词短语｜依照法律服兵役和参加民兵组织
@@ -115,15 +115,16 @@ formalized_article article55
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
           model serviceAt :=
-            (fun (event person provision : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (applicable observed : ObjectId → ObjectId → ObjectId → ObjectId →
-                  ObjectId → ObjectId → FactStatus) =>
-              let (mode, quality, duty, basis, pairs) := serviceRule.effect
-              let general := serviceRule.activeStatus (scope, identity event person country citizen)
-              (mode, quality, duty, general, pairs.map fun (act, target) =>
-                let required := general.and (applicable event person basis provision act target)
-                (act, target, required, required.and (observed event person basis provision act target)))) => node }
+            (fun event person (provision : ObjectId) scope identity applicable observed =>
+              (fun (mode, quality, duty, basis, pairs) general =>
+                (mode, quality, duty, general,
+                  (Observation.eventActions (pairs : List (ObjectId × ObjectId)) (event, person) general
+                    (some (fun e who (act target : ObjectId) => Observation.inOccurrence (e, who) ((basis : ObjectId), provision, act, target) applicable))
+                    (fun e who (act target : ObjectId) => Observation.inOccurrence (e, who) ((basis : ObjectId), provision, act, target) observed)).map
+                      fun (row : (ObjectId × ObjectId) × FactStatus × FactStatus) =>
+                        (row.1.1, row.1.2, row.2.1, FactStatus.and row.2.1 row.2.2))) serviceRule.effect
+                (serviceRule.activeStatus (scope, Observation.inOccurrence (event, person)
+                  (country, citizen) identity))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.DefenseAndService

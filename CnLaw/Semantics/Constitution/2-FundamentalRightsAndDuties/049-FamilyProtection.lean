@@ -51,8 +51,8 @@ formalized_article article49
           model protectionAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
-              protectionRule.effect.2.map fun target =>
-                (target, protectionRule.activeStatus (scope, actor state), observed event state target)) => node }
+              Observation.assessSharedRule protectionRule (scope, actor state) protectionRule.effect.2
+                (fun target => (target, target)) (observed event state)) => node }
     | PUNCT "。"
   | S spousalPlanning source 49 "2"  -- AI 层级原文：句子｜夫妻双方有实行计划生育的义务。
     | NOUN .nsubj condition spouses  -- AI 层级原文：名词短语｜夫妻双方
@@ -79,11 +79,11 @@ formalized_article article49
             (fun (event first second : ObjectId) (scope : FactStatus)
                 (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let parties := [first, second]
-              let married := fun kind =>
-                  if parties.eraseDups.length == both then relation event kind first second else .negated
-              parties.map fun person =>
-                (person, planningRule.activeStatus (scope, married), observed event person practice policy)) => node }
+              Observation.assessSharedRule planningRule
+                (scope, fun kind =>
+                  if [first, second].eraseDups.length == both then
+                    Observation.read (event, kind, first, second) relation else .negated)
+                [first, second] (fun person => (person, (person, practice, policy))) (observed event)) => node }
     | PUNCT "。"
   | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
     | VERB  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
@@ -113,12 +113,7 @@ formalized_article article49
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
           model raiseAt :=
-            (fun (event parentId childId : ObjectId) (scope : FactStatus)
-                (kin : ObjectId → ObjectId → ObjectId → FactStatus)
-                (age : ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := familyCare.raiseRule.activeStatus (scope, age event childId minor, kin event parentId childId)
-              familyCare.raiseRule.effect.2.map fun step => (step, due, observed event parentId step childId)) => node }
+            (Observation.relativeActionsAt familyCare.raiseRule familyCare.minor id) => node }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
       | NOUN model supportRule := (familyCare.supportDuty, familyCare.supportSteps) condition  -- AI 层级原文：名词短语｜成年子女
@@ -147,12 +142,7 @@ formalized_article article49
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { formalization := fun node =>
           model supportAt :=
-            (fun (event childId parentId : ObjectId) (scope : FactStatus)
-                (kin : ObjectId → ObjectId → ObjectId → FactStatus)
-                (age : ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := familyCare.supportRule.activeStatus (scope, age event childId adult, kin event parentId childId)
-              familyCare.supportRule.effect.2.map fun step => (step, due, observed event childId step parentId)) => node }
+            (Observation.relativeActionsAt familyCare.supportRule familyCare.adult Prod.swap) => node }
     | PUNCT "。"
   | S familyProhibitions source 49 "4"  -- AI 层级原文：句子｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童。
     | VERB model disruptRule  -- AI 层级原文：动词短语｜禁止破坏婚姻自由
@@ -172,9 +162,9 @@ formalized_article article49
           model disruptAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (_, action, groups) := disruptRule.effect
-              groups.map fun group =>
-                (group, disruptRule.activeStatus (scope, observed event actor action target group))) => node }
+              (Observation.memberStatuses disruptRule (·.2.2)
+                (fun effect group => (scope, Observation.inOccurrence (event, actor)
+                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
     | PUNCT "，"
     | VERB .conj model abuseRule  -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
       | VERB "禁止" => model abuseBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
@@ -194,9 +184,9 @@ formalized_article article49
           model abuseAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (_, action, groups) := abuseRule.effect
-              groups.map fun group =>
-                (group, abuseRule.activeStatus (scope, observed event actor action target group))) => node }
+              (Observation.memberStatuses abuseRule (·.2.2)
+                (fun effect group => (scope, Observation.inOccurrence (event, actor)
+                  (effect.2.1, target, group) observed))).map Prod.snd) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.FamilyProtection

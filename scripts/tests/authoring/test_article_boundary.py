@@ -322,7 +322,7 @@ class ArticleBoundary(unittest.TestCase):
             path = CHAPTER + "Fixture.lean"
             (root / path).parent.mkdir(parents=True)
             lines = [
-                "| ([node_version retained_from .amended2004 => hidden])",
+                "| ([hidden])",
                 "| ((| NOUN\n        | ADJ \"平等\"))",
                 "| (hidden)",
             ]
@@ -354,6 +354,9 @@ run_cmd do
     throwError "phrase-local model failed to parse"
   if (phrase "bind_selected").isOk then
     throwError "obsolete phrase keyword still parses"
+  if (Parser.runParserCategory env `term
+      "node_version retained_from .amended2004 => hidden").isOk then
+    throwError "removed edition branch syntax still parses"
   for name in ["model_word", "model_phrase"] do
     if (Parser.runParserCategory env `term (name ++ binding)).isOk then
       throwError "removed model keyword still parses: {name}"
@@ -462,7 +465,9 @@ formalized_article demo retained_from .amended2004 where
           model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "仅旧版参与本组。", value := .term aid }
     | NOUN "互助" retained_from .amended2018
-    | ADJ "和谐" retained_from .amended2018
+    | ADJ retained_from .amended2018
+      | ADJ "和谐",
+          { explanation := "单独绑定新版原词。", value := .term (⟨"harmony"⟩ : CnLaw.Objects.ObjectId) }
     | NOUN "关系"
     | PUNCT "。"
 #guard (varied.modelAt .amended2004).any (·.expected == [⟨"unity"⟩, ⟨"aid"⟩])
@@ -487,7 +492,7 @@ formalized_article demo retained_from .amended2004 where
             ("Entering.varied", "2004-03-14", ["互助"]),
             ("Entering.varied", "2018-03-11", ["互助", "和谐"]),
             ("Leaving.varied", "2004-03-14", ["团结", "互助"]),
-            ("Leaving.varied", "2018-03-11", ["团结"]),
+            ("Leaving.varied", "2018-03-11", ["团结", "和谐"]),
         ])
 
     def test_phrase_windows_against_independent_printings(self):

@@ -49,22 +49,20 @@ formalized_article article33
                 { explanation := "原有公民标识在这里取得国籍定义，不另造同名类别。" }
       , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。",
           formalization := fun node =>
-            model recognizeFrom :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+            model recognizeFrom : (ObjectId → ObjectId → Observation.ScopeEvidence FactStatus) :=
               (fun country category inScope evidence =>
-                if country == defineCitizenship.nationalityState && country == defineCitizenship.citizenshipState &&
-                  category == defineCitizenship.citizenClass then
-                  defineCitizenship.recognition.activeStatus
-                    (inScope, evidence defineCitizenship.nationality, evidence defineCitizenship.person)
-                else .negated) =>
-            model recognizeAt :
-              ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun _ instant who scope classify nationalityRecord =>
-                defineCitizenship.recognition.activeStatus (scope,
-                  nationalityRecord instant who defineCitizenship.nationalityState
-                    defineCitizenship.hasNationality defineCitizenship.nationality,
-                  classify who defineCitizenship.person)) => node }
+                Observation.onMember [(defineCitizenship.nationalityState, defineCitizenship.citizenClass)]
+                  (country, category) fun _ =>
+                    Observation.onMember [defineCitizenship.citizenshipState] country fun _ =>
+                      defineCitizenship.recognition.activeStatus
+                        (inScope, Observation.read defineCitizenship.nationality evidence,
+                         Observation.read defineCitizenship.person evidence)) =>
+            model recognizeAt :=
+              (fun (Time : Type) (instant : Time) who scope classify nationalityRecord =>
+                Observation.subjectQualificationAt defineCitizenship.recognition Prod.swap
+                  defineCitizenship.person
+                  (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
+                  instant who scope classify nationalityRecord) => node }
     | PUNCT "。"
 
   | S equalBeforeLaw source 33 "2"  -- AI 层级原文：句子｜中华人民共和国公民在法律面前一律平等。
@@ -92,23 +90,16 @@ formalized_article article33
             { explanation := "法律面前的平等，不由条文推出个案待遇已经相同。" }
       , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。",
           formalization := fun node =>
-            model equalityFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-              (fun kind inScope evidence =>
-                if kind == equalBeforeLaw.equalityKind then
-                  equalBeforeLaw.equality.activeStatus (inScope, evidence equalBeforeLaw.equalityCitizen)
-                else .negated) =>
-            model equalityInLegalContext :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun who context scope classify legalContext =>
+            model equalityFor : Observation.MemberQualification :=
+              (Observation.qualifiedMember equalBeforeLaw.equality
+                (fun _ => [equalBeforeLaw.equalityKind]) equalBeforeLaw.equalityCitizen) =>
+            model equalityInLegalContext :=
+              (fun (who context : ObjectId) (scope : FactStatus) (classify : ObjectId → _) legalContext =>
                 equalityFor equalBeforeLaw.equalityKind
-                  (scope.and (legalContext context equalBeforeLaw.lawContext equalBeforeLaw.legalTreatment))
+                  (scope.and (Observation.read (context, equalBeforeLaw.lawContext, equalBeforeLaw.legalTreatment) legalContext))
                   (classify who)) =>
-            model equalityForCitizen :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun who context scope classify =>
+            model equalityForCitizen :=
+              (fun who context scope (classify : ObjectId → _) =>
                 equalityInLegalContext who context scope (classify equalBeforeLaw.citizenshipCountry)) => node }
     | PUNCT "。"
 
@@ -189,13 +180,10 @@ formalized_article article33
                 (fun scope person claim classify basis =>
                   right.activeStatus (scope, classify person,
                     basis person claim rightsAndDuties.enjoy rightsAndDuties.rightPrescription)) =>
-              model rightUnder :
-                (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope person item sourceId classify evidence =>
-                  if rightsAndDuties.rightSources.contains sourceId then
-                    rightFrom scope person item classify (evidence sourceId)
-                  else .negated) => node }
+              model rightUnder :=
+                (fun scope person item sourceId classify (evidence : ObjectId → _) =>
+                  Observation.onMember rightsAndDuties.rightSources sourceId fun instrument =>
+                    rightFrom scope person item classify (evidence instrument)) => node }
       | PUNCT "，"
       | VERB .conj model duty := rightsAndDuties.mandatory  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
         | ADV "同时",
@@ -235,13 +223,10 @@ formalized_article article33
                 (fun scope person act classify basis =>
                   duty.activeStatus (scope, classify person,
                     basis person act rightsAndDuties.perform rightsAndDuties.dutyPrescription)) =>
-              model dutyUnder :
-                (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope person item sourceId classify evidence =>
-                  if rightsAndDuties.dutySources.contains sourceId then
-                    dutyFrom scope person item classify (evidence sourceId)
-                  else .negated) => node }
+              model dutyUnder :=
+                (fun scope person item sourceId classify (evidence : ObjectId → _) =>
+                  Observation.onMember rightsAndDuties.dutySources sourceId fun instrument =>
+                    dutyFrom scope person item classify (evidence instrument)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CitizenshipAndRights
@@ -288,6 +273,25 @@ open CnLaw.Objects
 #guard defineCitizenship.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
 #guard defineCitizenship.termEntries.any (fun row => row.declaresTerm && row.spelling == "国籍")
 #guard respectHumanRights.termEntries.any (fun row => row.declaresTerm && row.spelling == "人权")
+
+-- Keeping one claimant and instant is independent of which condition slot
+-- the supplied interpretation uses. An asymmetric rule exposes a swap.
+private def typedWitnessRule : CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) Unit FactStatus :=
+  ⟨fun (scope, first, _) => scope.and first, fun _ => .negated, ()⟩
+
+#guard
+  let person : ObjectId := ⟨"case.binding"⟩
+  let readRecord (day : Nat) (who state act kind : ObjectId) :=
+    if day == 4 && who == person &&
+      (state, act, kind) == (defineCitizenship.nationalityState,
+        defineCitizenship.hasNationality, defineCitizenship.nationality)
+    then FactStatus.negated else .undetermined
+  let readPerson who kind := FactStatus.ofBool (who == person && kind == defineCitizenship.person)
+  let check order day := CnLaw.Syntax.Observation.subjectQualificationAt typedWitnessRule
+    order defineCitizenship.person
+    (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
+    day person .established readPerson readRecord
+  check id 4 == .established && check Prod.swap 4 == .negated && check Prod.swap 5 == .undetermined
 
 private def recognition := defineCitizenship.model.expected.recognizeFrom
 #guard recognition defineCitizenship.nationalityState defineCitizenship.citizenClass .established

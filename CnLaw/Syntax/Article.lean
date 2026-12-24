@@ -636,11 +636,6 @@ def classifiedComponent [domain : ReviewDomain Object] (text explanation : Strin
     SourceComponent Component :=
   ⟨text, domain.key, explanation, model object, facets, ai⟩
 
-/-- AI: Ordinary prose attached to a typed word, independent of its value. -/
-structure WordReview where
-  explanation : String := ""
-  scopeFacets : List ReviewScopeFacet := []
-
 /-- AI: Review policies and terminology belong to a node's category metadata.
 Neither is a constituent, and adding either must not shift Linglib positions. -/
 structure ClauseCategory (Component : Type u) where
@@ -3558,10 +3553,6 @@ syntax (name := articleAncestorRelationLeaf) "|" ident str "[" "-" num "]"
   (colGt "," term:max)? : articleIndentedLine
 syntax (name := articleWrittenFieldsLeaf) "|" ident str ("." ident)?
   colGt "," term:max : articleIndentedLine
-syntax (name := articleWrittenBoundLeaf) "|" ident str "(" ident " := " term ")"
-  (colGt "," term:max)? : articleIndentedLine
-syntax (name := articleWrittenReferenceLeaf) "|" ident str "(" ident ")"
-  (colGt "," term:max)? : articleIndentedLine
 syntax "|" ident "⟨" term "⟩" : articleIndentedLine
 declare_syntax_cat articleSourceWindow
 syntax &" retained_from " term:max (&" through " term:max)? : articleSourceWindow
@@ -3686,15 +3677,6 @@ private def attachPhraseReview (tree : TSyntax `term)
         `(withPhraseNote $tree ({ $regular:structInstField,* } : PhraseReview))
       `(($body) $node)
 
-private def wordReview (annotation : Option (TSyntax `term)) : MacroM (TSyntax `term) :=
-  match annotation with
-  | some note => pure note
-  | none => `(({} : WordReview))
-
-private def reviewedWord [ReviewDomain Object] (spelling : String) (object : Object)
-    (review : WordReview) : CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding :=
-  classifiedComponent spelling review.explanation object .term review.scopeFacets
-
 /-- AI: The review fields of a word or an explicitly projected word do not
 repeat the quotation already bound by the enclosing tree line. -/
 private partial def supplyWordReviewText (text : TSyntax `str) (tree : Syntax) : MacroM Syntax := do
@@ -3750,9 +3732,7 @@ private partial def writtenQuotation (stx : Syntax) : String :=
       stx.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf ||
       stx.isOfKind `CnLaw.Syntax.articleWrittenLinkedLeaf ||
       stx.isOfKind `CnLaw.Syntax.articleParentRelationLeaf ||
-      stx.isOfKind `CnLaw.Syntax.articleAncestorRelationLeaf ||
-      stx.isOfKind `CnLaw.Syntax.articleWrittenBoundLeaf ||
-      stx.isOfKind `CnLaw.Syntax.articleWrittenReferenceLeaf then
+      stx.isOfKind `CnLaw.Syntax.articleAncestorRelationLeaf then
     stx[2].isStrLit?.getD ""
   else String.join (stx.getArgs.toList.map writtenQuotation)
 
@@ -3791,7 +3771,7 @@ private partial def containsVersionedNode (stx : Syntax) : Bool :=
   stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
     stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
     stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
-    stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
+    stx.getArgs.any containsVersionedNode
 
 /-- Only the path to this word determines whether the sentence's full edition
 scope is valid. A window on a sibling does not shorten it. Unknown or opaque
@@ -3981,9 +3961,11 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
           let owner := Syntax.mkStrLit owner
           `({ $marker with scopeFacets := ⟨"所属句法层级", $owner⟩ :: ($marker).scopeFacets })
         | none => pure (⟨marker.raw⟩ : TSyntax `term)
+      let binding ← if separator then `(CnLaw.LegalModel.ReviewTypeBinding.term UD.DepRel.conj)
+        else `(CnLaw.LegalModel.ReviewTypeBinding.fromSyntax)
       let node ← `(ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
         let $marker : CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding :=
-          { text := spelling, category := "", value := .fromSyntax, $fields,* }
+          { text := spelling, category := "", value := $binding, $fields,* }
         ClauseTree.word $withOwner))
       `(articleIndentedLine| | ($node))
     | none => Macro.throwErrorAt line "an inherited relation requires one relation on the direct parent"
@@ -4149,7 +4131,8 @@ private def memberRoot? (note : TSyntax `term) (requireReuse : Bool) : MacroM (O
 
 private def memberBindings (line : TSyntax `articleIndentedLine) :
     MacroM (Array (TSyntax `ident)) := do
-  if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := line then
+  if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+      $exports:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := line then
     let models := exports.filterMap fun spec => match spec with
       | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id
       | _ => none
@@ -4475,18 +4458,25 @@ instance : PhraseComposition (Nat × Nat) VotingThreshold.ThresholdKind VotingTh
 /-- A phrase contributes its own named model. For an unmodelled
 nominal, project the unique direct head, never a nested modifier or a
 same-category conjunct. A dependency-marked compound is not a head. -/
-private def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `ident) := do
+private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `ident) := do
   match line with
   | `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[export_term $_:ident]? => $rhs:term) =>
     let some id := conditionWordName? rhs | Macro.throwErrorAt line "expected a single named operand"
     return id
-  | `(articleIndentedLine| | $tag:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
+  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
     if let #[spec] := exports then
       if let `(articlePhraseExport| model $id:ident := $_:term) := spec then return id
       if let `(articlePhraseExport| as $id:ident) := spec then return id
       unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do
         Macro.throwErrorAt spec "expected one unambiguous phrase operand"
     else unless exports.isEmpty do Macro.throwErrorAt line "multiple phrase operands"
+    if marks.any (fun mark => mark.getId == `adjunction) && review.isNone then
+      let operands := children.filter fun child =>
+        match child with
+        | `(articleIndentedLine| | $punct:ident $_:str , $_:term) =>
+          ![`ADP, `PART, `PUNCT, `DET, `AUX].contains punct.getId
+        | _ => true
+      if let #[operand] := operands then return ← fixedOperand ⟨operand⟩
     unless tag.getId == `NOUN && review.isNone do Macro.throwErrorAt line "missing phrase operand"
     let mut heads := #[]
     for child in children do
@@ -4777,17 +4767,6 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let marker ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
     lowerLineWithEvidence (← inheritParentRelation (some selected) marker) mapping ancestors path
   | `(articleIndentedLine| | ($node:term)) => plain `(labelledTree| ($node))
-  | `(articleIndentedLine| | $tag:ident $text:str ($name:ident := $value:term) $[, $review:term]?) =>
-    let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
-    let note ← wordReview review
-    let model := markWordModel (← `(model $[$generatedOutput:generatedModelOutput]? $name : (type_of% $value) := $value =>
-      reviewedWord spelling $name $note))
-    plain `(labelledTree| (ClauseTree.writtenTokenUsing $pos $text (fun spelling => $model)))
-  | `(articleIndentedLine| | $tag:ident $text:str ($value:ident) $[, $review:term]?) =>
-    let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
-    let note ← wordReview review
-    plain `(labelledTree| (ClauseTree.indexLexical (ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
-        ClauseTree.word (reviewedWord spelling $value $note))) $value))
   | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident]
         $[at_slot $anchor:ident]? , $annotation:term) => do
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
@@ -5196,23 +5175,6 @@ syntax (name := articleSourceAtRoot) withPosition(
   "|" &"S" ident &" source " term:max (articleEditionScope)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : loweredArticleSentence
 
-/-- AI: An alternative starts at the same retained_from boundary as a sentence;
-the outer tree supplies its edition family. Use 'absent' only for an actual insertion/removal. -/
-syntax "node_version " "retained_from " term:max (&" through " term:max)? " => " term : term
-syntax "node_version " "retained_from " term:max (&" through " term:max)? &" absent" : term
-
-macro_rules
-  | `(node_version retained_from $first:term $[through $last:term]? absent) => do
-    let ending ← match last with
-      | none => `(none)
-      | some last => `(some $last)
-    `(RetainedNode.Branch.mk $first $ending none)
-  | `(node_version retained_from $first:term $[through $last:term]? => $node:term) => do
-    let ending ← match last with
-      | none => `(none)
-      | some last => `(some $last)
-    `(RetainedNode.Branch.mk $first $ending (some $node))
-
 /-- Check resolved locals, so a global or shadowing binder with the same spelling is legal. -/
 elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
   let e ← instantiateMVars (← Elab.Term.elabTermAndSynthesize value none)
@@ -5555,6 +5517,11 @@ private partial def selectedLeafWindows (line : TSyntax `articleIndentedLine)
     children.foldlM (fun acc child => selectedLeafWindows child acc parents) acc
   else pure acc
 
+/-- The tree selected for an edition-local interpretation. It is available
+only while that interpretation supplies the value of the retained model. -/
+class RetainedModelContext where
+  tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding
+
 /-- A required node must be present. A collection discards only absent branches;
 a repeated slot or a role mismatch fails the entire evaluation. -/
 private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (words : Array NamedModelWord) (phrases : Array SelectedPhrase)
@@ -5621,7 +5588,21 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
       let singleton (key : Name) :=
         (#[key], (⟨(mkIdent key).raw⟩ : TSyntax `term))
       let members := if phrase.memberModels.isEmpty then phrase.members.map singleton else phrase.memberModels
+      let mut usedPhrases : NameSet := {}
       for (keys, model) in members do
+        if let #[key] := keys then
+          if let some member := phrases.find? (·.name.getId == key) then
+            if phrase.numbered || names.contains key || usedPhrases.contains key ||
+                member.value.isNone || !model.raw.isIdent || model.raw.getId != key then
+              Macro.throwErrorAt id "expected a preceding unique selected phrase model"
+            usedPhrases := usedPhrases.insert key
+            let selected := member.name
+            -- The preceding binding already checked the selected tree and its
+            -- active window. Preserve its absence independently of lookup failure.
+            let reader ← if member.windows.isEmpty then `(some (some $selected))
+              else `(some $selected)
+            readers := readers.push reader
+            continue
         let mut inputs := #[]
         for key in keys do
           let some word := words.find? (·.name.getId == key) |
@@ -5694,6 +5675,7 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
         expected.layout.requiredAnchors == ($tree).layout.requiredAnchors &&
         ClauseTree.grammar expected == ClauseTree.grammar $tree)
       let $index := ($tree).localAnchorIndex
+      letI : RetainedModelContext := ⟨$tree⟩
       ($body:term))
 
 private def inferredNumberedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
@@ -5830,11 +5812,11 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
       if let `(articleIndentedLine| | $tag:ident $text:str $window:articleNodeWindow => $review:term) :=
           (child : TSyntax `articleIndentedLine) then
         if let `({ $fields:structInstField,* }) := review then
+          let separator := parent.isSome && finalCoordinator children index (some window)
           if !hasWordReviewValue fields.getElems &&
-              (directGrammarMarker line.raw tag.getId ||
-                (parent.isSome && finalCoordinator children index (some window))) then
+              (directGrammarMarker line.raw tag.getId || separator) then
             let plain ← `(articleIndentedLine| | $tag $text [] , $review)
-            let inherited ← inheritParentRelation parent plain
+            let inherited ← inheritParentRelation parent plain (separator := separator)
             return ← restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then

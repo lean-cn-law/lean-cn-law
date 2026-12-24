@@ -71,11 +71,10 @@ formalized_article article43
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
         , { formalization := fun node =>
               model facilitiesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                    (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                  let (_, workers, site, uses) := developFacilities.effect
-                  let due := developFacilities.activeStatus (scope, actor)
-                  uses.map fun purpose => (purpose, due, developed event state workers site purpose)) => node }
+                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) developed =>
+                  (fun (_, workers, site, uses) =>
+                    Observation.eventActionsBy uses (event, state) (developFacilities.activeStatus (scope, actor))
+                      (fun purpose => (purpose, workers, site, purpose)) none developed) developFacilities.effect) => node }
       | PUNCT "，"
       | VERB .conj model regulateTimeAndLeave := (supportRest.regulation, supportRest.employee, supportRest.subjects.map Prod.snd)  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
         | VERB "规定" =>
@@ -105,11 +104,9 @@ formalized_article article43
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
         , { formalization := fun node =>
               model rulesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                    (regulated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                  let due := regulateTimeAndLeave.activeStatus (scope, actor)
-                  subjects.map fun (activity, target) =>
-                    (target, due, regulated event state regulateTimeAndLeave.effect.2.1 activity target)) => node }
+                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) regulated =>
+                  Observation.eventActionsBy subjects (event, state) (regulateTimeAndLeave.activeStatus (scope, actor))
+                    (fun (activity, target) => (target, regulateTimeAndLeave.effect.2.1, activity, target)) none regulated) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.RestAndLeave
@@ -219,17 +216,17 @@ private def actor43 (g : ObjectId) : FactStatus :=
     query event43 event43 == (.undetermined, .undetermined)
 
 -- 同一事件中，两项用途与两项制度的履行证据分别读，不能用其中一项补另一项。
-#guard states43.all fun first => states43.all fun second =>
-  let sites := supportRest.facilitiesAt event43 .established actor43 fun e g who site use =>
+#guard states43.all fun scope => states43.all fun first => states43.all fun second =>
+  let sites := supportRest.facilitiesAt event43 scope actor43 fun e g who site use =>
     if e != event43 || actor43 g != .established || who != rightToRest.worker ||
       site != ⟨"cn.constitution.art43.facilities"⟩ then .undetermined
     else if use == ⟨"cn.constitution.art43.rest"⟩ then first
     else if use == ⟨"cn.constitution.art43.recuperation"⟩ then second else .undetermined
-  let rules := supportRest.rulesAt event43 .established actor43 fun e g who act target =>
+  let rules := supportRest.rulesAt event43 scope actor43 fun e g who act target =>
     if e != event43 || actor43 g != .established || who != StateEnterprise.democraticManagement.workers then .undetermined
     else if act == ⟨"cn.constitution.art43.work"⟩ && target == ⟨"cn.constitution.art43.workingTime"⟩ then first
     else if act == ⟨"cn.constitution.art43.leave"⟩ && target == ⟨"cn.constitution.art43.leaveSystem"⟩ then second
     else .undetermined
-  sites == [(rightToRest.rest, .established, first), (supportRest.recuperation, .established, second)] &&
-    rules == [(supportRest.workingTime, .established, first), (supportRest.leaveSystem, .established, second)]
+  sites == [(rightToRest.rest, scope, first), (supportRest.recuperation, scope, second)] &&
+    rules == [(supportRest.workingTime, scope, first), (supportRest.leaveSystem, scope, second)]
 CNLAW-END-TESTS -/

@@ -60,13 +60,12 @@ formalized_article article12
           formalization := fun node =>
             model principle : NKind := .purpose =>
             model permissionFor :
-              (FactStatus → (ObjectId → FactStatus) → ObjectId → FactStatus × Option Bool) :=
-              (fun force classify act =>
-                let applies := if act == inviolability.infringement then
-                    force.and (classify inviolability.property)
-                  else .negated
-                (applies, if applies == .established then some (inviolability.deny inviolability.permissible)
-                  else none)) =>
+              (FactStatus → Observation.OutcomeQuery (ObjectId → FactStatus) ObjectId Bool) :=
+              (fun (force : FactStatus) classify act =>
+                Observation.conclusion
+                  (Observation.onMember [inviolability.infringement] act
+                    (fun _ => force.and (Observation.read inviolability.property classify)))
+                  (inviolability.deny inviolability.permissible)) =>
             model inviolableObject :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               ⟨inviolability.property, (inviolability.solemnCharacter, inviolability.infringement)⟩ => node }
@@ -98,12 +97,11 @@ formalized_article article12
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (inviolability.socialistScope protectProperty.protectedProperty inviolability.propertyDomain
                 protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
-            model dutyFor :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
-              (fun inScope actor classify =>
+            model dutyFor :=
+              (fun (inScope : FactStatus) (actor : ObjectId) (classify : ObjectId → FactStatus) =>
                 (protectProperty.rule.activeStatus
-                    (if actor == protectProperty.state then inScope else .negated,
-                     classify (protectProperty.protectedClass).subject),
+                    (Observation.partyScope inScope protectProperty.state actor,
+                     Observation.read protectProperty.protectedClass.subject classify),
                  protectProperty.rule.effect, protectProperty.protection)) => node }
     | PUNCT "。"
 
@@ -182,29 +180,27 @@ formalized_article article12
                       (prohibitPropertyHarm.stateAssets, prohibitPropertyHarm.collectiveAssets)) => node }
       , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。",
           formalization := fun node =>
-            model decision :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                (ObjectId → FactStatus) → Option (FactStatus × NKind)) :=
-              (fun inScope actor conduct ownership => do
-                let means := prohibitPropertyHarm.coveredMeans
-                guard (prohibitPropertyHarm.anyActor == .universal &&
-                  means.subject == prohibitPropertyHarm.means && means.property.1 == .universal)
-                let [first, second] := means.property.2 | none
-                let rule := prohibitPropertyHarm.rule
-                return (rule.activeStatus
-                  (inScope, actor prohibitPropertyHarm.organization, actor prohibitPropertyHarm.person,
-                   conduct first, conduct second,
-                   ownership (prohibitPropertyHarm.ownershipObject).property.1,
-                   ownership (prohibitPropertyHarm.ownershipObject).property.2),
-                  rule.effect)) =>
-            model decisionOnAsset :
-              (FactStatus → (ObjectId → FactStatus) → Option ObjectId →
-                (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → Option (FactStatus × NKind)) :=
-              (fun inScope actor subject conduct title =>
-                match subject with
-                | some asset => decision inScope actor (conduct asset) (title asset (prohibitPropertyHarm.ownershipObject).subject)
-                | none => decision inScope actor (fun _ => .undetermined) (fun _ => .undetermined)) => node }
+            model decision :=
+              (fun (inScope : FactStatus) (actor conduct ownership : ObjectId → FactStatus) =>
+                ((Observation.orderedPair? prohibitPropertyHarm.coveredMeans.property.2).filter
+                  (fun (first, second) => first != second && prohibitPropertyHarm.anyActor == .universal &&
+                    prohibitPropertyHarm.coveredMeans.subject == prohibitPropertyHarm.means &&
+                    prohibitPropertyHarm.coveredMeans.property.1 == .universal)).map fun (first, second) =>
+                  (prohibitPropertyHarm.rule.activeStatus
+                    (inScope, Observation.read prohibitPropertyHarm.organization actor,
+                      Observation.read prohibitPropertyHarm.person actor, Observation.read first conduct,
+                      Observation.read second conduct,
+                      Observation.read prohibitPropertyHarm.ownershipObject.property.1 ownership,
+                      Observation.read prohibitPropertyHarm.ownershipObject.property.2 ownership),
+                    prohibitPropertyHarm.rule.effect)) =>
+            model decisionOnAsset :=
+              (fun (inScope : FactStatus) (actor : ObjectId → FactStatus) (subject : Option ObjectId)
+                  (conduct : ObjectId → ObjectId → FactStatus)
+                  (title : ObjectId → ObjectId → ObjectId → FactStatus) =>
+                decision inScope actor
+                  (subject.elim (fun _ => .undetermined) conduct)
+                  (subject.elim (fun _ => .undetermined) fun asset =>
+                    title asset prohibitPropertyHarm.ownershipObject.subject)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PublicProperty
@@ -226,7 +222,7 @@ example : inviolability.socialistPublicPropertyTerm.exportedModel.value =
     inviolability.publicPropertyClassification := rfl
 #guard inviolability.termEntries.any (fun occ =>
   occ.declaresTerm && occ.spelling == "社会主义的公共财产" && occ.source.provision.edition == "1982-12-04")
-#guard protectProperty.model.expected.dutyFor .established protectProperty.state
+#guard protectProperty.dutyFor .established protectProperty.state
     (fun id => if id == inviolability.property then .undetermined else .negated)
   == (.undetermined, .duty, protectProperty.protection)
 #guard protectProperty.rule.effect == .duty
@@ -247,7 +243,7 @@ private def rule := prohibitPropertyHarm.rule
   == .undetermined
 
 
-private def decision := prohibitPropertyHarm.model.expected.decision
+private def decision := prohibitPropertyHarm.decision
 
 private def exact (expected : ObjectId) (strength : FactStatus) (actual : ObjectId) :=
   if actual == expected then strength else .negated

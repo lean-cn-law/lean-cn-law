@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
-import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Kernel.Quantitative.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!

@@ -34,7 +34,7 @@ private partial def opaqueNodes (stx : Syntax) : Array Syntax :=
   if ([`CnLaw.Syntax.articleNodeModel, `CnLaw.Syntax.articleParentRelationLeaf,
        `CnLaw.Syntax.articleWrittenLinkedLeaf].contains stx.getKind && handSlot stx) ||
      stx.isOfKind `CnLaw.Syntax.articleOpaqueLine ||
-     stx.isOfKind `CnLaw.Syntax.articleIndentedTerm || stx[0].getAtomVal == "node_version" then
+     stx.isOfKind `CnLaw.Syntax.articleIndentedTerm then
     #[stx]
   else stx.getArgs.flatMap opaqueNodes
 

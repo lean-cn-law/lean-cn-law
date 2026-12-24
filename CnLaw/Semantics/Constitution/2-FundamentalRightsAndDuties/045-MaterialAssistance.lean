@@ -100,18 +100,16 @@ formalized_article article45
               { explanation := "以法定情形和公民身份为前提。" }
       , { formalization := fun node =>
           model assistanceAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (citizenship : ObjectId → ObjectId → ObjectId → FactStatus)
-                (condition : ObjectId → ObjectId → ObjectId → FactStatus)
-                (loss : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (received : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let applicable := rightToAssistance.activeStatus (scope, fun k =>
-                if k == citizen then citizenship person country k
-                else if k == lost then loss event person k labor ability
-                else condition event person k)
-              let (_, aid, stateActor, society) := rightToAssistance.effect
-              let actual := fun provider => received event person provider receive material aid
-              (applicable, actual (.inl stateActor), actual (.inr society))) => node }
+            (fun (event person : ObjectId) scope (citizenship condition : ObjectId → ObjectId → ObjectId → FactStatus)
+                loss received =>
+              (fun (_, aid, stateActor, society) =>
+                Observation.independentReports (event, person)
+                  (rightToAssistance.activeStatus (scope,
+                    Observation.refineClasses (condition event)
+                      [(citizen, fun who => citizenship who country citizen),
+                       (lost, fun who => Observation.inOccurrence (event, who) (lost, labor, ability) loss)] person))
+                  ((Sum.inl stateActor : Sum ObjectId ObjectId), receive, material, aid) received
+                  ((Sum.inr society : Sum ObjectId ObjectId), receive, material, aid) received) rightToAssistance.effect) => node }
     | PUNCT "。"
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
@@ -167,17 +165,14 @@ formalized_article article45
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
           model systemsAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := developmentRule.activeStatus (scope, actor)
-              let (_, aid, targets) := developmentRule.effect
-              targets.map fun system =>
-                (system, due, developed event stateActor system needed recipient enjoy aid)) => node }
+            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) developed =>
+              (fun (_, aid, targets) =>
+                Observation.eventActionsBy targets (event, stateActor) (developmentRule.activeStatus (scope, actor))
+                  (fun system => (system, system, needed, recipient, enjoy, aid)) none developed) developmentRule.effect) => node }
     | PUNCT "。"
   | S servicesForMilitaryFamilies source 45 "2"
-    model applicableServices : (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
-      (fun scope eligible =>
-        servicesForMilitaryFamilies.services.map fun (act, group, _) => (act, scope.and (eligible group)))
+    model applicableServices : (type_of% (Observation.classifiedActions servicesForMilitaryFamilies.services)) :=
+      (Observation.classifiedActions servicesForMilitaryFamilies.services)
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
@@ -187,7 +182,7 @@ formalized_article article45
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
+    | VERB as services  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
       | VERB  -- AI 层级原文：动词短语｜保障残废军人的生活
         | VERB "保障" =>
             model support : ObjectId := ⟨"cn.constitution.art45.support"⟩ =>
@@ -202,6 +197,9 @@ formalized_article article45
           | NOUN "生活" =>
               model livelihood : ObjectId := ⟨"cn.constitution.art45.livelihood"⟩ =>
                 { explanation := "生活是保障的对象，不在本句给出定额。" }
+        , { formalization := fun node =>
+            model supportService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
+                some servicesForMilitaryFamilies.livelihood) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜抚恤烈士家属
         | VERB "抚恤" =>
@@ -210,6 +208,8 @@ formalized_article article45
         | NOUN "烈士家属" =>
             model martyrFamily : ObjectId := ⟨"cn.constitution.art45.martyrFamily"⟩ =>
               { explanation := "资格须依法核定，不以军人家属身份直接替代。" }
+        , { formalization := fun node =>
+            model bereavementService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.bereavementSupport, servicesForMilitaryFamilies.martyrFamily, none) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜优待军人家属
         | VERB "优待" =>
@@ -219,21 +219,20 @@ formalized_article article45
             model serviceFamily : ObjectId := ⟨"cn.constitution.art45.serviceFamily"⟩ =>
               { explanation := "与前一项的烈士家属区分，不假定互斥。" }
         , { formalization := fun node =>
-            model serviceProviders : (NKind × ObjectId × ObjectId) :=
-              (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
-            model services : List (ObjectId × ObjectId × Option ObjectId) :=
-              [(servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
-                  some servicesForMilitaryFamilies.livelihood),
-               (servicesForMilitaryFamilies.bereavementSupport, servicesForMilitaryFamilies.martyrFamily, none),
-               (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none)] =>
-            model servicesAt :=
-              (fun (event person : ObjectId) (scope : FactStatus)
-                  (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (performed : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-                let (_, stateActor, society) := serviceProviders
-                services.map fun (act, group, target) =>
-                  let actual := fun provider => performed event person provider act group target
-                  (act, scope.and (eligible event person group), actual (.inl stateActor), actual (.inr society))) => node }
+            model preferentialService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none) => node }
+      , { formalization := fun node =>
+          model serviceProviders : (NKind × ObjectId × ObjectId) :=
+            (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
+          model servicesAt :=
+            (fun (event person : ObjectId) (scope : FactStatus)
+                (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
+                (performed : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
+              (fun (_, stateActor, society) =>
+                services.map fun (service : ObjectId × ObjectId × Option ObjectId) =>
+                  (service.1, Observation.independentReports (event, person)
+                    (scope.and (Observation.inOccurrence (event, person) service.2.1 eligible))
+                    ((Sum.inl stateActor : Sum ObjectId ObjectId), service) performed
+                    ((Sum.inr society : Sum ObjectId ObjectId), service) performed)) serviceProviders) => node }
     | PUNCT "。"
   | S disabilitySupport source 45 "3"
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
@@ -301,16 +300,16 @@ formalized_article article45
                 { explanation := "帮助安排教育与劳动和生活并列。" }
       , { formalization := fun node =>
           model arrangementsAt :=
-            (fun (event person : ObjectId) (scope : FactStatus)
-                (citizenship : ObjectId → ObjectId → FactStatus)
-                (disability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (helped : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := arrangementRule.activeStatus
-                (scope, disability event person has, citizenship person beneficiary)
-              let (_, stateActor, society, targets) := arrangementRule.effect
-              targets.map fun target =>
-                let actual := fun provider => helped event person provider arrange target
-                (target, due, actual (.inl stateActor), actual (.inr society))) => node }
+            (fun (event person : ObjectId) scope citizenship disability helped =>
+              (fun (_, stateActor, society, targets) =>
+                (fun (due : FactStatus) =>
+                  targets.map fun target =>
+                    (target, Observation.independentReports (event, person) due
+                      ((Sum.inl stateActor : Sum ObjectId ObjectId), arrange, target) helped
+                      ((Sum.inr society : Sum ObjectId ObjectId), arrange, target) helped))
+                  (arrangementRule.activeStatus
+                    (scope, (fun key => Observation.inOccurrence (event, person) (has, key) disability),
+                     Observation.read (person, beneficiary) citizenship))) arrangementRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.MaterialAssistance

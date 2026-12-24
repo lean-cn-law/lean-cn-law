@@ -116,14 +116,17 @@ formalized_article article51
                 (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := restriction.activeStatus
-                (scope, identity event actor country citizen, kind, action event actor exercise kind)
-              let (_, act, interests, personal) := restriction.effect
-              let affected := if distinct actor other then identity event other country otherCitizen else FactStatus.negated
-              let injury := damage event actor kind act
-              (due, interests.map (fun owner => (owner, due.and (injury owner interest))),
-                personal.map fun target =>
-                  (target, due.and (affected.and ((valid event other lawful target).and (injury other target)))))) => node }
+              (fun ((_, act, interests, personal) : NKind × ObjectId × List ObjectId × List ObjectId)
+                   (due : FactStatus) =>
+                (due, Observation.forMembers due interests (fun owner => (owner, (owner, interest)))
+                  (damage event actor kind act),
+                  Observation.forMembers due personal (fun target => (target, target))
+                    (fun target => (FactStatus.ofBool (distinct actor other)).and
+                      ((identity event other country otherCitizen).and
+                        ((valid event other lawful target).and (damage event actor kind act other target))))))
+                restriction.effect (restriction.activeStatus (scope,
+                  Observation.inOccurrence (event, actor) (country, citizen) identity, kind,
+                  Observation.inOccurrence (event, actor) (exercise, kind) action))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ExerciseLimits

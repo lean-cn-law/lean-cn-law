@@ -29,10 +29,8 @@ formalized_article article44
         { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
     | VERB  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
       | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun evidence statute basis => evidence statute basis) =>
-              { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。" }
+        | ADP "依照",
+            { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。", value := .term implementRetirement.legalBasis }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as law =>
@@ -86,7 +84,7 @@ formalized_article article44
             model implement :=
               (scopedRule (implementRetirement.implementationModality, implementRetirement.retirementSystem)
                 (((fun (actor, eligible, legal) => FactStatus.and (actor implementRetirement.state)
-                  (FactStatus.and (implementRetirement.accordingTo legal implementRetirement.law implementRetirement.legalBasis)
+                  (FactStatus.and (Observation.read (implementRetirement.law, implementRetirement.legalBasis) legal)
                     (FactStatus.or (FactStatus.any (implementRetirement.employerKinds.map (eligible implementRetirement.employees))) (eligible implementRetirement.officials implementRetirement.stateOrgan)))) : (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) → FactStatus))) =>
             model systemAt :=
               (fun (person unit event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
@@ -135,17 +133,12 @@ formalized_article article44
       , { formalization := fun node =>
             model protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
-            model measuresFor :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × FactStatus) :=
-              (fun retiree stateEvidence societyEvidence =>
-                (stateEvidence retiree protectRetiredLife.state protectedLife.subject protectedLife.property,
-                 societyEvidence retiree protectRetiredLife.society protectedLife.subject protectedLife.property)) =>
+            model measuresFor :=
+              (fun (retiree : ObjectId) stateEvidence societyEvidence =>
+                (Observation.read (retiree, protectRetiredLife.state, protectedLife.subject, protectedLife.property) stateEvidence,
+                 Observation.read (retiree, protectRetiredLife.society, protectedLife.subject, protectedLife.property) societyEvidence)) =>
             model protectionAt :=
-              (fun (person event : ObjectId) (scope : FactStatus)
-                  (status : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (byState : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (bySociety : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              (fun (person event : ObjectId) scope (status : ObjectId → ObjectId → _) (byState bySociety : ObjectId → _) =>
                 (protection.activeStatus (scope, status event person),
                  measuresFor person (byState event) (bySociety event))) =>
               node }

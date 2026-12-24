@@ -1122,6 +1122,46 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
         self.assertNotIn("maxHeartbeats", incremental)
         self.assertIn('#eval auditSemantics ["CnLaw.Semantics.Example"] "." false false', incremental)
 
+    def test_test_module_build_is_required_without_auditing_fixture_as_production(self) -> None:
+        from unittest.mock import patch
+
+        check = check_semantics_conformance
+        fixture = "CnLaw.Semantics.Example.Tests.Guard"
+        self._write("CnLaw/Semantics/Example/Tests/Guard.lean",
+                    "@[legal_organization, legal_edition_family] def synthetic := 0\n")
+        self._write("CnLaw/Semantics/Example/Owner.lean",
+                    "@[legal_organization, legal_edition_family] def real := 0\n")
+        owner = "CnLaw.Semantics.Example.Owner"
+        self.assertEqual(check.organization_owner_candidates(root=self.root), {owner})
+        self.assertEqual(check.edition_owner_candidates(root=self.root), {owner})
+        command = ["lake", "build", fixture]
+        with (
+            patch.object(check, "ROOT", self.root),
+            patch.object(check, "changed_modules", return_value=[fixture]),
+            patch.object(check, "scripts_lean_violations", return_value=[]),
+            patch.object(check, "detect_pr_number", return_value=None),
+            patch.object(check, "existing_org_id_consumers") as org_audit,
+            patch.object(subprocess, "run") as run,
+        ):
+            self.assertEqual(check.main(["--base", "HEAD"]), 0)
+            run.assert_called_once_with(command, cwd=self.root, check=True)
+            org_audit.assert_not_called()
+            run.side_effect = subprocess.CalledProcessError(1, command)
+            with self.assertRaises(subprocess.CalledProcessError):
+                check.main(["--base", "HEAD"])
+
+    def test_untagged_fixture_is_rebuilt_when_untagged_dependency_changes(self) -> None:
+        self._write("CnLaw/Semantics/Example.lean", "def subject := 1\n")
+        self._write("CnLaw/Semantics/Example/Tests/Guard.lean",
+                    "import CnLaw.Semantics.Example\n#guard subject == 1\n")
+        _git(self.root, "add", "CnLaw")
+        _git(self.root, "commit", "-qm", "initial fixture")
+        self._write("CnLaw/Semantics/Example.lean", "def subject := 2\n")
+        _git(self.root, "add", "CnLaw/Semantics/Example.lean")
+        _git(self.root, "commit", "-qm", "change example")
+        self.assertEqual(check_semantics_conformance.changed_modules("HEAD^", root=self.root),
+                         ["CnLaw.Semantics.Example", "CnLaw.Semantics.Example.Tests.Guard"])
+
     def test_git_batch_reads_while_writing_and_rejects_incomplete_output(self) -> None:
         from unittest.mock import patch
 

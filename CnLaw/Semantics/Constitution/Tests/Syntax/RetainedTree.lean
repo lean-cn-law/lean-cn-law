@@ -45,11 +45,9 @@ formalized_article article3Prototype retained_from .enacted1982 where
     | NOUN
       | (namedNode "国家行政机关" `administration)
       | PUNCT "、"
-      | ([node_version retained_from .enacted1982 through .amended2004 absent,
-          node_version retained_from .amended2018 =>
-            (| NOUN
-              | (namedNode "监察机关" `supervision)
-              | PUNCT "、")])
+      | NOUN retained_from .amended2018
+        | (namedNode "监察机关" `supervision)
+        | PUNCT "、"
       | (namedNode "审判机关" `court)
       | PUNCT "、"
       | (namedNode "检察机关" `procuratorate)
@@ -104,8 +102,8 @@ private def atEdition :=
 
 private def overlapping : RetainedNode Edition ReviewTypeBinding :=
   RetainedNode.byEdition articleEditionDefaults [
-    node_version retained_from .enacted1982 absent,
-    node_version retained_from .amended2018 => ClauseTree.writtenToken .NOUN "监察机关"]
+    ⟨.enacted1982, none, none⟩,
+    ⟨.amended2018, none, some (ClauseTree.writtenToken .NOUN "监察机关")⟩]
 #guard ((RetainedNode.assemble [fixed .NOUN "甲", overlapping]
   (ClauseTree.nativePhrase .NOUN .projection)) .amended2018).isNone
 
@@ -147,19 +145,17 @@ formalized_article article4Prototype retained_from .enacted1982 where
     | NOUN "各民族"
     | PART "的"
     | NOUN
-      | ([node_version retained_from .enacted1982 through .amended2004 =>
-            (| NOUN
-              | NOUN "平等"
-              | PUNCT "、"
-              | NOUN "团结"
-              | PUNCT "、"
-              | NOUN "互助"),
-          node_version retained_from .amended2018 =>
-            (| NOUN
-              | NOUN "平等"
-              | NOUN "团结"
-              | NOUN "互助"
-              | (fixtureTerm `harmony "和谐"))])
+      | NOUN through .amended2004
+        | NOUN "平等"
+        | PUNCT "、"
+        | NOUN "团结"
+        | PUNCT "、"
+        | NOUN "互助"
+      | NOUN retained_from .amended2018
+        | NOUN "平等"
+        | NOUN "团结"
+        | NOUN "互助"
+        | (fixtureTerm `harmony "和谐")
       | (fixtureTerm `relation "关系")
     | PUNCT "。"
 
@@ -219,8 +215,8 @@ private def candidatePlan : RetainedInterpretation Edition ReviewTypeBinding Uni
 formalized_article invalidCandidate retained_from .amended2004 where
   | S candidateSentence source 4 "1" candidatePlan
     | NOUN
-      | ([node_version retained_from .amended2004 through .amended2004 absent,
-          node_version retained_from .amended2018 => fixtureTerm `harmony "和谐"])
+      | NOUN retained_from .amended2018
+        | (fixtureTerm `harmony "和谐")
       | (fixtureTerm `society "社会")
       | (fixtureTerm `relation "关系")
       , { description := "错误：两版共用的说明引用晚版节点。"
@@ -231,8 +227,8 @@ formalized_article invalidCandidate retained_from .amended2004 where
 formalized_article attachedClause retained_from .amended2004 where
   | S clauseSentence source 4 "1" candidatePlan
     | S .adjunction
-      | ([node_version retained_from .amended2004 through .amended2004 absent,
-          node_version retained_from .amended2018 => fixtureTerm `harmony "和谐"])
+      | NOUN retained_from .amended2018
+        | (fixtureTerm `harmony "和谐")
       | NOUN export_term socialRelation ["社会", "关系"]
         | NOUN "社会"
         | NOUN "关系"
@@ -253,8 +249,8 @@ formalized_article attachedClause retained_from .amended2004 where
 formalized_article invalidSegments retained_from .amended2004 where
   | S segmentSentence source 4 "1" candidatePlan
     | S .projection
-      | ([node_version retained_from .amended2004 through .amended2004 absent,
-          node_version retained_from .amended2018 => fixtureTerm `harmony "和谐"])
+      | NOUN retained_from .amended2018
+        | (fixtureTerm `harmony "和谐")
       | NOUN export_term broken ["社会", "错误"]
         | NOUN "社会"
         | NOUN "关系"

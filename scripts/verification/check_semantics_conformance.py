@@ -808,32 +808,33 @@ def _walk_reverse_dependents(seeds: set[str], reverse_imports: dict[str, set[str
     return reached
 
 
-def transitive_tagged_reverse_dependents(
+def transitive_conformance_dependents(
     seed_modules: list[str],
     root: Path = ROOT,
     *,
     base: str | None = None,
+    changed: list[str],
 ) -> list[str]:
-    """Find architecture-tagged or theorem-bearing Semantics modules that transitively import any seed.
+    """Select production audits and fixture builds independently from the same import graph.
 
     When `base` is provided, traces reverse dependencies in BOTH the baseline Git tree and the
     current tree so renames/moves/deletions of underlying modules still reach surviving upstream
     modules.
     """
-    if not seed_modules:
-        return []
     reverse_head, mod_to_path = _semantics_reverse_imports(root)
     seed_set = set(seed_modules)
-    reached_base: set[str] = set()
-    if base is not None:
-        reverse_base = _semantics_reverse_imports_at_ref(base, root=root)
-        reached_base = _walk_reverse_dependents(seed_set, reverse_base)
-    reached_head = _walk_reverse_dependents(seed_set | reached_base, reverse_head)
-    reachable = sorted(((reached_base | reached_head) - seed_set) & set(mod_to_path))
-    if not reachable:
-        return []
-    entries = [(mod, mod_to_path[mod].read_text(encoding="utf-8")) for mod in reachable]
-    return sorted(_sources_requiring_reverse_conformance(entries))
+    reverse_base = _semantics_reverse_imports_at_ref(base, root=root) if base is not None else {}
+
+    def surviving_dependents(seeds: set[str]) -> set[str]:
+        at_base = _walk_reverse_dependents(seeds, reverse_base)
+        at_head = _walk_reverse_dependents(seeds | at_base, reverse_head)
+        return ((at_base | at_head) - seeds) & mod_to_path.keys()
+
+    fixtures = {mod for mod in surviving_dependents(set(changed))
+                if is_semantics_test(mod_to_path[mod], root)}
+    entries = [(mod, mod_to_path[mod].read_text(encoding="utf-8"))
+               for mod in sorted(surviving_dependents(seed_set) - fixtures)]
+    return sorted(fixtures | set(_sources_requiring_reverse_conformance(entries)))
 
 
 def _reverse_seeds_at_ref(ref: str, modules: list[str], root: Path = ROOT) -> list[str]:
@@ -884,7 +885,7 @@ def changed_modules(base, root=ROOT, head="HEAD", *, include_reverse_deps: bool 
     # Untagged legacy leaves cannot re-export a Semantics model. Keep their
     # migration isolated, but trace changed intermediaries even without tags.
     seeds = _reverse_seeds_at_ref(base, all_changed, root=root)
-    extra = transitive_tagged_reverse_dependents(seeds, root=root, base=base)
+    extra = transitive_conformance_dependents(seeds, root=root, base=base, changed=all_changed)
     return sorted(set(direct) | {module_name_for_path(Path(m.replace(".", "/") + ".lean")) for m in extra})
 
 
@@ -918,8 +919,8 @@ def edition_owner_candidates(root=ROOT) -> set[str]:
     """
     return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
-            if p.name == "Editions.lean" or
-            "legal_edition_family" in p.read_text(encoding="utf-8")}
+            if not is_semantics_test(p, root)
+            and (p.name == "Editions.lean" or "legal_edition_family" in p.read_text(encoding="utf-8"))}
 
 
 def organization_owner_candidates(root=ROOT) -> set[str]:
@@ -929,7 +930,8 @@ def organization_owner_candidates(root=ROOT) -> set[str]:
     """
     return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
-            if "legal_organization" in p.read_text(encoding="utf-8")}
+            if not is_semantics_test(p, root)
+            and "legal_organization" in p.read_text(encoding="utf-8")}
 
 
 def changed_edition_candidates(changed: list[str], candidates: set[str],
@@ -1169,7 +1171,6 @@ def main(argv: list[str] | None = None):
     expires_on = None
     pr_number = None
     direct_modules: list[str] = []
-    reverse_dep_modules: list[str] = []
     if args.inventory:
         modules = sorted(module_name_for_path(p.relative_to(ROOT))
                          for p in (ROOT / "CnLaw/Semantics").rglob("*.lean"))
@@ -1183,7 +1184,6 @@ def main(argv: list[str] | None = None):
         direct_modules = changed_modules(args.base, include_reverse_deps=False)
         modules = changed_modules(args.base, include_reverse_deps=True)
         modules = sorted(audit_shared_enumerations(set(modules)))
-        reverse_dep_modules = sorted(set(modules) - set(direct_modules))
         pr_number = detect_pr_number(args.pr_number)
         advisory_transition, expires_on = is_grandfathered_pr(
             pr_number, manifest_path=args.transition_manifest
@@ -1202,7 +1202,20 @@ def main(argv: list[str] | None = None):
     if any(not valid_module_name(m) for m in modules):
         raise ValueError("Unsupported module name in Semantics change")
     from verification.article_boundary import check_article_boundary
-    check_article_boundary(source_path_for_module(m) for m in modules)
+    check_article_boundary((source_path_for_module(m) for m in modules), root=ROOT)
+    # A fixture cannot register an owner or be audited as a production model.
+    # Build it separately so its Lean assertions still block this check.
+    test_modules = [m for m in modules if is_semantics_test(ROOT / source_path_for_module(m), ROOT)]
+    for batch in module_build_batches(test_modules):
+        subprocess.run(["lake", "build", *batch], cwd=ROOT, check=True)
+    if test_modules:
+        print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
+        tests = set(test_modules)
+        modules = [m for m in modules if m not in tests]
+        direct_modules = [m for m in direct_modules if m not in tests]
+        if not modules:
+            return 0
+    reverse_dep_modules = sorted(set(modules) - set(direct_modules))
     # Central owners must be visible even if a parallel definition does not
     legacy_org_ids = existing_org_id_consumers(args.base, modules) if args.base else []
     # import the pre-existing owner. The checked set remains the diff only.

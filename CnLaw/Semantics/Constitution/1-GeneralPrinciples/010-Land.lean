@@ -47,11 +47,11 @@ formalized_article article10
             model urbanHoldingCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               ⟨urbanLand.state, (urbanLand.holdingRelation, urbanLand.holdingMode)⟩ =>
-            model ownershipFor :
-              (FactStatus → (ObjectId → FactStatus) → FactStatus × Option ObjectId) :=
+            model ownershipFor : Observation.OutcomeQuery FactStatus (ObjectId → FactStatus) ObjectId :=
               (fun force classify =>
-                let status := ownership.activeStatus (force, classify urbanLand.city, classify urbanLand.land)
-                (status, if status == .established then some urbanLand.state else none)) => node }
+                Observation.conclusion
+                  (ownership.activeStatus (force, Observation.read urbanLand.city classify,
+                    Observation.read urbanLand.land classify)) urbanLand.state) => node }
     | PUNCT "。"
 
   | S collectiveLand source 10 "2"
@@ -92,10 +92,8 @@ formalized_article article10
               { explanation := "与「以外」共同排除依法国家所有的土地，未定仍未定。" }
         | S  -- AI 层级原文：从句｜由法律规定属于国家所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
-            | ADP "由" =>
-                model byStatute : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  (fun proof law provision => proof law provision) =>
-                  { explanation := "核对规定国家所有的法律和具体规定。" }
+            | ADP "由",
+                { explanation := "核对规定国家所有的法律和具体规定。", value := .term collectiveLand.exceptionProvision }
             | NOUN "法律" =>
                 model exceptionLaw : ObjectId := ⟨"cn.constitution.art10.stateLandExceptionLaw"⟩ =>
                   { explanation := "该宗地的例外须有对其适用的法律依据。" }
@@ -156,20 +154,13 @@ formalized_article article10
                 (fun force classify rights =>
                   rural (force.and (classify collectiveLand.ruralLand), classify collectiveLand.ruralArea,
                     classify collectiveLand.suburbanArea, rights collectiveLand.stateOwnershipException)) =>
-              model ruralOwnershipFromLegalEvidence :
-                (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → FactStatus) → FactStatus) :=
-                (fun force classify proveLaw rights =>
-                  ruralOwnershipFor force classify fun kind =>
-                    collectiveLand.establishException
-                      (collectiveLand.byStatute proveLaw collectiveLand.exceptionLaw collectiveLand.exceptionProvision)
-                      (rights kind)) =>
-              model ruralHolding :
-                (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                  FactStatus × Option ObjectId) :=
+              model ruralOwnershipFromLegalEvidence :=
+                (fun (force : FactStatus) =>
+                  Observation.withRequiredBasis (ruralOwnershipFor force) collectiveLand.establishException
+                    collectiveLand.exceptionLaw collectiveLand.exceptionProvision) =>
+              model ruralHolding :=
                 (fun force classify rights =>
-                  let status := ruralOwnershipFor force classify rights
-                  (status, if status == .established then some collectiveLand.collectiveOwner else none)) => node }
+                  Observation.conclusion (ruralOwnershipFor force classify rights) collectiveLand.collectiveOwner) => node }
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜宅基地和自留地、自留山，也属于集体所有
       | NOUN  -- AI 层级原文：名词短语｜宅基地和自留地、自留山
@@ -219,11 +210,9 @@ formalized_article article10
                 (fun force classify =>
                   listed (force, classify collectiveLand.homestead, classify collectiveLand.reservedPlot,
                     classify collectiveLand.reservedHill)) =>
-              model listedHolding :
-                (FactStatus → (ObjectId → FactStatus) → FactStatus × Option ObjectId) :=
+              model listedHolding : Observation.OutcomeQuery FactStatus (ObjectId → FactStatus) ObjectId :=
                 (fun force classify =>
-                  let status := listedOwnershipFor force classify
-                  (status, if status == .established then some collectiveLand.listedOwner else none)) => node }
+                  Observation.conclusion (listedOwnershipFor force classify) collectiveLand.listedOwner) => node }
     | PUNCT "。"
 
   | S acquireLand source 10 "3"  -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对土地实行征用。
@@ -442,11 +431,8 @@ formalized_article article10
           model modality : NKind := .permission =>
             { explanation := "有法律依据时的允许，并非所有转让都已获批准。" }
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律的规定
-        | ADP "依照" =>
-            model conformingTo :
-              ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun evidence law provision => evidence law provision) =>
-              { explanation := "查明适用的法律及该项规定对所问使用权转让的约束，不以土地权属事实替代。" }
+        | ADP "依照",
+            { explanation := "查明适用的法律及该项规定对所问使用权转让的约束，不以土地权属事实替代。", value := .term transferLandUse.legalBasis }
         | NOUN  -- AI 层级原文：名词短语｜法律的规定
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律的
             | NOUN "法律" =>
@@ -466,19 +452,15 @@ formalized_article article10
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
       , { formalization := fun node =>
-            model transferStatus :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
+            model transferStatus :=
               (fun force action basis =>
-                if transferLandUse.modality == .permission then
-                  transferLandUse.rule.activeStatus (force, basis transferLandUse.legalBasis,
-                    action transferLandUse.action transferLandUse.landUse)
-                else .undetermined) =>
-            model transferStatusFromSource :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force action sourced =>
-                transferStatus force action (fun provision =>
-                  transferLandUse.conformingTo sourced transferLandUse.transferLaw provision)) => node }
+                Observation.onMember [NKind.permission] transferLandUse.modality
+                  (fun _ => transferLandUse.rule.activeStatus
+                    (force, Observation.read transferLandUse.legalBasis basis,
+                     Observation.read (transferLandUse.action, transferLandUse.landUse) action))
+                  .undetermined) =>
+            model transferStatusFromSource :=
+              (Observation.withInstrument transferStatus transferLandUse.transferLaw) => node }
     | PUNCT "。"
 
   | S useLandReasonably source 10 "5"  -- AI 层级原文：句子｜一切使用土地的组织和个人必须合理地利用土地。
@@ -531,20 +513,18 @@ formalized_article article10
             model rule :=
               (scopedRule useLandReasonably.modality
                 (fun (a, b, land) => useLandReasonably.userScope (useLandReasonably.userKind a b) land)) =>
-            model dutyFor :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                FactStatus × Option (NKind × ObjectId × ObjectId × ObjectId)) :=
-              (fun force classified used =>
-                let status :=
-                  if useLandReasonably.anyone == .universal && useLandReasonably.parcel == useLandReasonably.dutyParcel &&
-                     useLandReasonably.modality == .duty then
-                    rule.activeStatus (force, classified useLandReasonably.organization,
-                      classified useLandReasonably.person, used useLandReasonably.uses useLandReasonably.parcel)
-                  else .undetermined
-                (status, if status == .established then
-                  some (useLandReasonably.modality, useLandReasonably.manner.subject,
-                    useLandReasonably.manner.property, useLandReasonably.dutyParcel)
-                else none)) => node }
+            model dutyFor :=
+              (fun (force : FactStatus) (classified : ObjectId → FactStatus)
+                  (used : ObjectId → ObjectId → FactStatus) =>
+                Observation.conclusion
+                  (Observation.onUniversal useLandReasonably.anyone
+                    (if useLandReasonably.parcel == useLandReasonably.dutyParcel && useLandReasonably.modality == .duty then
+                      rule.activeStatus (force, classified useLandReasonably.organization,
+                        classified useLandReasonably.person,
+                        Observation.read (useLandReasonably.uses, useLandReasonably.parcel) used)
+                    else .undetermined))
+                  (useLandReasonably.modality, useLandReasonably.manner.subject,
+                    useLandReasonably.manner.property, useLandReasonably.dutyParcel)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Land
@@ -942,7 +922,8 @@ example (force : FactStatus) (facts : ObjectId → FactStatus) :
     urbanLand.ownershipFor force facts =
       (let status := FactStatus.all [force, facts urbanLand.land, facts urbanLand.city]
        (status, if status == .established then some stateNature.subject else none)) := by
-  unfold urbanLand.ownershipFor
+  change Observation.conclusion
+    (urbanLand.ownership.activeStatus (force, facts urbanLand.city, facts urbanLand.land)) urbanLand.state = _
   cases force <;> cases facts urbanLand.land <;> cases facts urbanLand.city <;> rfl
 
 open transferLandUse in

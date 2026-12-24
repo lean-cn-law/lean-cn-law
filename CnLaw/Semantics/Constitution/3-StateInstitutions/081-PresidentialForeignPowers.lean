@@ -32,16 +32,18 @@ formalized_article article81
       | NOUN "主席" =>
           model president := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。" }
-    | VERB model directMeasures :=  -- AI 层级原文：动词短语｜代表中华人民共和国，接受外国使节
-        ([(represent, Sum.inl representedState), (receive, Sum.inr envoy)] ++ stateAffair.toList)
-      | VERB  -- AI 层级原文：动词短语｜代表中华人民共和国
+    | VERB as directInTextOrder model directMeasures :=
+        (directInTextOrder.filter (fun measure => some measure != stateAffair) ++ stateAffair.toList)
+      -- AI 层级原文：动词短语｜代表中华人民共和国，接受外国使节
+      | VERB model representation := ((represent, Sum.inl (β := ObjectId) representedState))
+        -- AI 层级原文：动词短语｜代表中华人民共和国
         | VERB "代表" =>
             model represent : ObjectId := ⟨"cn.constitution.art81.represent"⟩ =>
               { explanation := "代表国家。" }
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as representedState =>
             { explanation := "限定中华人民共和国。" }
       | PUNCT "，"
-      | VERB .conj retained_from .amended2004 model stateAffair := ((conduct, Sum.inr affairs))
+      | VERB .conj retained_from .amended2004 model stateAffair := ((conduct, Sum.inr (α := ObjectId) affairs))
         -- AI 层级原文：动词短语｜进行国事活动
         | VERB "进行" =>
             model conduct : ObjectId := ⟨"cn.constitution.art81.conduct"⟩ =>
@@ -50,7 +52,8 @@ formalized_article article81
             model affairs : ObjectId := ⟨"cn.constitution.art81.affairs"⟩ =>
               { explanation := "该活动独立于接受使节。" }
       | PUNCT "，" retained_from .amended2004
-      | VERB .conj  -- AI 层级原文：动词短语｜接受外国使节
+      | VERB .conj model receiving := ((receive, Sum.inr (α := ObjectId) envoy))
+        -- AI 层级原文：动词短语｜接受外国使节
         | VERB "接受" =>
             model receive : ObjectId := ⟨"cn.constitution.art81.receive"⟩ =>
               { explanation := "接受外国使节是独立职权。" }
@@ -213,6 +216,9 @@ private def openEvidence := fun (_ _ : ObjectId) (_ : (ClauseKey `qualifier)) =>
     List Edition).all fun edition =>
   (foreign.modelAt edition).any fun model =>
     let (_,direct,_,_,_) := model.expected
-    direct.length == (if edition == .amended2004 || edition == .amended2018 then 3 else 2)
+    direct == [(⟨"cn.constitution.art81.represent"⟩, .inl ⟨"cn-prc"⟩),
+      (⟨"cn.constitution.art81.receive"⟩, .inr ⟨"cn.constitution.art81.envoy"⟩)] ++
+      (if edition == .amended2004 || edition == .amended2018 then
+        [(⟨"cn.constitution.art81.conduct"⟩, .inr ⟨"cn.constitution.art81.affairs"⟩)] else [])
 
 CNLAW-END-TESTS -/

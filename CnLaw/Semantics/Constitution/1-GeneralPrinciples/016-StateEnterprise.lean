@@ -115,10 +115,9 @@ formalized_article article16
                withinStatute (prescribedBy statute prescription) legalScope legal, follows, meetsPlan)))
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
         | ADP "在" =>
-            model withinStatute :
-              (PropertyAttribution ObjectId ObjectId → ObjectId →
-               (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun norm extent evidence => evidence norm.subject norm.property extent) =>
+            model withinStatute :=
+              (fun (norm : PropertyAttribution ObjectId ObjectId) (extent : ObjectId) evidence =>
+                Observation.inProvision extent (norm.subject, norm.property) evidence) =>
                 { explanation := "在与内合读，适用范围须由该法律规定支持。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
@@ -177,28 +176,25 @@ formalized_article article16
          scopeNote := "方式开放。这里只核某项方式是否适用，不由一项成立推得企业已全面履行职责。",
          value := match stateRunTerm, stateOwnedTerm with
            | some (kind, enterprise), none | none, some (kind, enterprise) =>
-             some (managementAssessment kind enterprise)
+             managementAssessment kind enterprise
            | _, _ => none })
     | NOUN "国营企业" through .amended1988 use_term operateAutonomously.stateRunTerm
     | NOUN "国有企业" retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
-    | VERB model managementAssessment := (fun kind enterprise =>
+    | VERB model managementAssessment :=
       -- AI 层级原文：动词短语｜依照法律规定，通过职工代表大会和其他形式，实行民主管理
-           (enterprise, democracy, methods, fun (scope : FactStatus)
-               (classify legal modes : ObjectId → ObjectId → FactStatus) =>
-             let covered := classify kind enterprise
-             let represented := (modes congress workers).and (modes congress representation)
-             let democratic := via modes democraticCharacter
-             let (meeting, other) := listedForms ((democratic congress).and represented)
-               ((democratic others).and (modes others openForm))
-             (democracy.activeStatus (scope, covered),
-               methods (scope.and (covered.and (accordingTo statute law legal)),
-                 meeting, other))))
+        (fun kind enterprise =>
+          (RetainedModelContext.conditions `law [`congress, `others, `democracy]).toOption.map fun plan =>
+            (enterprise, democracy,
+             (fun (facts : EvidenceTuple 2) => plan.evaluate (facts.1, facts.2.1, facts.2.2, facts.1)),
+             Observation.assessQualification democracy (kind, enterprise) plan
+               (fun dutyApplies legal modes =>
+                 (Observation.read (statute, law) legal,
+                  Observation.allClasses [democraticCharacter, workers, representation] modes congress,
+                  Observation.allClasses [democraticCharacter, openForm] modes others, dutyApplies))))
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model accordingTo : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun statute provision evidence => evidence statute provision) =>
-                { explanation := "所选方式须符合法律规定。" }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
+        | ADP "依照",
+            { explanation := "所选方式须符合法律规定。", value := .term democraticManagement.law }
+        | NOUN condition law  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art16.democraticManagementStatute"⟩ =>
                 { explanation := "此法源约束实际管理方式。" }
@@ -207,12 +203,10 @@ formalized_article article16
                   { explanation := "具体方式合法所依据的规定，区别于实行民主管理的职责。" }
       | PUNCT "，"
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过职工代表大会和其他形式
-        | ADP "通过" =>
-            model via : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-              (fun evidence character form => evidence form character) =>
-                { explanation := "实际方式必须具有民主管理性质。" }
-        | NOUN  -- AI 层级原文：名词短语｜职工代表大会和其他形式
-          | NOUN export_term workersCongressTerm  -- AI 层级原文：名词短语｜职工代表大会
+        | ADP "通过",
+            { explanation := "实际方式必须具有民主管理性质。", value := .term democraticManagement.democraticCharacter }
+        | NOUN .any  -- AI 层级原文：名词短语｜职工代表大会和其他形式
+          | NOUN condition congress export_term workersCongressTerm  -- AI 层级原文：名词短语｜职工代表大会
             | NOUN "职工" =>
                 model workers : ObjectId := ⟨"cn.constitution.art16.congressWorkers"⟩ =>
                   { explanation := "大会所代表的职工群体。" }
@@ -222,11 +216,10 @@ formalized_article article16
             | NOUN "大会" =>
                 model congress : ObjectId := ⟨"cn.constitution.art16.workersCongress"⟩ =>
                     { explanation := "职工代表大会是明列方式，不是唯一方式。" }
-          | CCONJ "和" =>
-              model listedForms : (FactStatus → FactStatus → FactStatus × FactStatus) :=
-                (fun congress other => (congress, other)) =>
-                  { explanation := "保留两支各自证据，核某种方式时不要求两者同时采用。" }
-          | NOUN .conj  -- AI 层级原文：名词短语｜其他形式
+          | CCONJ "和",
+              { explanation := "保留两支各自证据，核某种方式时不要求两者同时采用。",
+                value := .term democraticManagement.congress }
+          | NOUN .conj condition others  -- AI 层级原文：名词短语｜其他形式
             | ADJ "其他" =>
                 model openForm : ObjectId := ⟨"cn.constitution.art16.openManagementMethod"⟩ =>
                   { explanation := "方式开放，但具体其他方式仍须核证。" }
@@ -242,10 +235,9 @@ formalized_article article16
         | ADJ "民主" =>
             model democraticCharacter : ObjectId := ⟨"cn.constitution.art16.democraticManagementCharacter"⟩ =>
               { explanation := "限定管理方式；不是企业权属。" }
-        | NOUN "管理" =>
-            model methods : (FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (withinLaw, congress, other) => withinLaw.and (congress.or other)) =>
-                { explanation := "区分职责本身与具体方式的合法适用；未知的其他方式不能视为被否定。" }
+        | NOUN "管理",
+            { explanation := "区分职责本身与具体方式的合法适用；未知的其他方式不能视为被否定。",
+              value := .term democraticManagement.democracy }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateEnterprise
@@ -409,7 +401,33 @@ private def checkEnterprise (e : Edition) (early : Bool) : Bool := Id.run do
 #guard [`unity, `precondition, `legacyConditions, `oldManagement].all fun slot =>
   ((operateAutonomously.retainedSyntax .amended1988).join).any fun real =>
     (operateAutonomously.retainedSource.evaluate .amended1988 (removeBound slot real)).isNone
-#guard [`accordingTo, `via, `listedForms, `representation].all fun slot =>
+-- A different grouping on the same printed and anchored tree changes the
+-- qualification only. A missing condition prevents issuing the model.
+private def changedManagement (change : ClauseCategory LegalModel.ReviewTypeBinding →
+    ClauseCategory LegalModel.ReviewTypeBinding) (tree : ClauseTree LegalModel.ReviewTypeBinding) :
+    ClauseTree LegalModel.ReviewTypeBinding :=
+  tree.fold fun label children =>
+    match label with
+    | .terminal c token => RoseTree.node (.terminal (change c) token) children
+    | .phrase c kind => RoseTree.node (.phrase (change c) kind) children
+    | .trace n c => RoseTree.node (.trace n (change c)) children
+    | .bind n c => RoseTree.node (.bind n (change c)) children
+
+#guard [Edition.enacted1982, .amended2018].all fun edition => Id.run do
+  let some tree := (democraticManagement.retainedSyntax edition).join | return false
+  let otherGrouping := changedManagement (fun c =>
+    if c.conditionGrouping == some .any then { c with conditionGrouping := some .all } else c) tree
+  let noBasis := changedManagement (fun c =>
+    if c.conditionInput == some `law then { c with conditionInput := none } else c) tree
+  let some original := democraticManagement.retainedSource.evaluate edition tree | return false
+  let some altered := democraticManagement.retainedSource.evaluate edition otherGrouping | return false
+  let assess := fun query => query .established (fun _ _ => .established) (fun _ _ => .established)
+    (fun mode _ => FactStatus.ofBool (mode == democraticManagement.congress))
+  return assess original.2.2.2 == (.established, .established) &&
+    assess altered.2.2.2 == (.established, .negated) &&
+    (democraticManagement.retainedSource.evaluate edition noBasis).isNone
+
+#guard [`law, `democraticCharacter, `congress, `representation].all fun slot =>
   ((democraticManagement.retainedSyntax .amended2018).join).any fun real =>
     (democraticManagement.retainedSource.evaluate .amended2018 (removeBound slot real)).isNone
 CNLAW-END-TESTS -/

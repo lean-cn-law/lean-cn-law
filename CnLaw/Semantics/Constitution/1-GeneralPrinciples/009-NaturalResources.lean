@@ -116,10 +116,8 @@ formalized_article article9
       | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
         | S .acl condition collectiveModeHead  -- AI 层级原文：从句｜由法律规定属于集体所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
-            | ADP "由" =>
-                model prescribedBy : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  (fun evidence statute prescription => evidence statute prescription) =>
-                  { explanation := "法定例外须核对适用法律及其规定，不仅核对资源类别或所有权。" }
+            | ADP "由",
+                { explanation := "法定例外须核对适用法律及其规定，不仅核对资源类别或所有权。", value := .term resourceOwnership.collectivePrescription }
             | NOUN "法律" =>
                 model collectiveLaw : ObjectId := ⟨"cn.constitution.art9.collectiveExceptionLaw"⟩ =>
                   { explanation := "本键核对规定该项资源集体所有的适用法源，不借第五条与行政法规并列的分类键推定适用性。" }
@@ -203,15 +201,9 @@ formalized_article article9
                      resourceOwnership.ownership (scope, status, .established)
                    else (.undetermined, .undetermined)
                  | _, _ => (.undetermined, .undetermined)) =>
-            model ownershipForLegalBasis :
-              ((ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → FactStatus) → FactStatus × FactStatus) :=
-              (fun classify proveLaw rights =>
-                ownershipFor classify fun mode =>
-                  resourceOwnership.byLaw
-                    (resourceOwnership.prescribedBy proveLaw
-                      resourceOwnership.collectiveLaw resourceOwnership.collectivePrescription)
-                    (rights mode)) => node }
+            model ownershipForLegalBasis :=
+              (Observation.withRequiredBasis ownershipFor resourceOwnership.byLaw
+                resourceOwnership.collectiveLaw resourceOwnership.collectivePrescription) => node }
     | PUNCT "。"
 
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
@@ -252,13 +244,11 @@ formalized_article article9
                     (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }
         , { description := "用同一自然资源类别的证据判断保障义务。"
             formalization := fun node =>
-              model reasonableUseFor : (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (let query := protectResources.syntax.queryRule protectResources.model
-                    (clause_field protectResources.model.Shape.reasonableUse)
-                 fun force check =>
-                   match query force check with
-                   | .ok answer => if answer.candidate.expected == .duty then answer.status else .undetermined
-                   | .error _ => .undetermined) => node }
+              model reasonableUseFor : Observation.ScopeEvidence FactStatus :=
+                (fun force check =>
+                  (((protectResources.syntax.queryRule protectResources.model
+                    (clause_field protectResources.model.Shape.reasonableUse) force check).toOption.filter
+                      (fun answer => answer.candidate.expected == .duty)).map (·.status)).getD .undetermined) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
@@ -286,13 +276,14 @@ formalized_article article9
               model preserve :=
                 (scopedRule protectResources.protection
                   (fun (a, b, qualified) => protectResources.qualifiedSpecies (protectResources.speciesKinds a b) qualified)) =>
-              model preserveFor :
-                (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
+              model preserveFor :=
                 (fun force classify qualifier =>
-                  if protectResources.protection == .duty then
-                    preserve.activeStatus (force, classify protectResources.animal,
-                      classify protectResources.plant, qualifier protectResources.precious)
-                  else .undetermined) => node }
+                  Observation.onMember [NKind.duty] protectResources.protection
+                    (fun _ => preserve.activeStatus
+                      (force, Observation.read protectResources.animal classify,
+                       Observation.read protectResources.plant classify,
+                       Observation.read protectResources.precious qualifier))
+                    .undetermined) => node }
     | PUNCT "。"
 
   | S prohibitEncroachment source 9 "2"  -- AI 层级原文：句子｜禁止任何组织或者个人用任何手段侵占或者破坏自然资源。
@@ -353,22 +344,20 @@ formalized_article article9
                       ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
-            model prohibitionFor :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force subject resource action =>
-                match prohibitEncroachment.prohibitedMeans.property with
-                | [first, second] =>
-                  if prohibitEncroachment.modality == .prohibition &&
-                     prohibitEncroachment.anyone == .universal &&
-                     prohibitEncroachment.anyMeans == .universal &&
-                     prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope then
-                    prohibitEncroachment.rule.activeStatus
-                      (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
-                       action first prohibitEncroachment.resources, action second prohibitEncroachment.resources,
-                       resource prohibitEncroachment.resources)
-                  else .undetermined
-                | _ => .undetermined) => node }
+            model prohibitionFor :=
+              (fun (force : FactStatus) (subject resource : ObjectId → FactStatus)
+                  (action : ObjectId → ObjectId → FactStatus) =>
+                Observation.withOrderedPair prohibitEncroachment.prohibitedMeans.property (fun first second =>
+                  Observation.onUniversal prohibitEncroachment.anyone
+                    (Observation.onUniversal prohibitEncroachment.anyMeans
+                      (Observation.onReading
+                        (prohibitEncroachment.modality == .prohibition &&
+                          prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope)
+                        (prohibitEncroachment.rule.activeStatus
+                          (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
+                            Observation.read (first, prohibitEncroachment.resources) action,
+                            Observation.read (second, prohibitEncroachment.resources) action,
+                            resource prohibitEncroachment.resources)))))) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NaturalResources

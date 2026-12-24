@@ -181,17 +181,16 @@ formalized_article article4
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
       , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
           formalization := fun node =>
-            model targetedStatus :
-              (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+            model targetedStatus :=
               (fun force get =>
-                match ethnicConductBans.targets with
-                | [first, second] =>
-                  if first.subject == second.subject && ethnicConductBans.targetScope == .universal &&
-                     ethnicConductBans.targetedModality == .prohibition then
-                    ethnicConductBans.targetedRule.activeStatus
-                      (force, get first.subject, get first.property, get second.property)
-                  else .undetermined
-                | _ => .undetermined) => node }
+                Observation.withNamedPair ethnicConductBans.targets PropertyAttribution.property
+                  ethnicConductBans.discrimination ethnicConductBans.oppression fun first second =>
+                    Observation.onUniversal ethnicConductBans.targetScope
+                      (Observation.onReading
+                        (first.subject == second.subject && ethnicConductBans.targetedModality == .prohibition)
+                        (ethnicConductBans.targetedRule.activeStatus
+                          (force, Observation.read first.subject get, Observation.read first.property get,
+                           Observation.read second.property get)))) => node }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜禁止破坏民族团结和制造民族分裂的行为
       | VERB "禁止" =>
@@ -237,20 +236,16 @@ formalized_article article4
             { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。", value := .term ethnicConductBans.harms.combinePair }
       , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。",
           formalization := fun node =>
-            model divisionStatus :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force get =>
-                match ethnicConductBans.conductObjects with
-                | [(first, unity), (second, division)] =>
-                  if ethnicConductBans.divisionModality == .prohibition then
-                    ethnicConductBans.divisionRule.activeStatus
+            model divisionStatus :=
+              (fun (force : FactStatus) (get : ObjectId → ObjectId → FactStatus) =>
+                Observation.withOrderedPair ethnicConductBans.conductObjects
+                  (fun first second => Observation.onReading (ethnicConductBans.divisionModality == .prohibition)
+                    (ethnicConductBans.divisionRule.activeStatus
                       (force,
                         (FactStatus.ofBool (ethnicConductBans.unityGroup == ethnicEquality.community)).and
-                          (get first unity),
+                          (Observation.read first get),
                         (FactStatus.ofBool (ethnicConductBans.divisionGroup == ethnicEquality.community)).and
-                          (get second division))
-                  else .undetermined
-                | _ => .undetermined) => node }
+                          (Observation.read second get))))) => node }
     | PUNCT "。"
 
   | S minorityDevelopment source 4 "2"

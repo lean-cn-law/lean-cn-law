@@ -123,10 +123,7 @@ formalized_article article15
                   model adjust : ObjectId := ⟨"cn.constitution.art15.marketAdjust"⟩ =>
                     { explanation := "旧版市场机制做调节，和计划综合平衡各自发挥作用。" }
             | PART "的" =>
-                model adjustmentAsBasis :
-                  ((ObjectId → ObjectId → ObjectId → FactStatus) →
-                    ObjectId → ObjectId → ObjectId → FactStatus) :=
-                  coordinateWithPlanning.planAsBasis =>
+                model adjustmentAsBasis := coordinateWithPlanning.planAsBasis =>
                     { explanation := "此处辅助作用须用市场调节分支的证据。" }
           | NOUN  -- AI 层级原文：名词短语｜辅助作用
             | ADJ "辅助" =>
@@ -224,16 +221,15 @@ formalized_article article15
                 { explanation := "完善宏观调控与加强经济立法并列，不替代后者的法源依据。" }
       , { formalization := fun node =>
             model duty := (CnLaw.Syntax.ruleFor NKind.duty) =>
-            model assessDuties :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (NKind × ObjectId × FactStatus)) :=
-              (fun applies who evidence =>
-                let rule := regulateEconomy.duty
-                let scope := if who == regulateEconomy.state then rule.activeStatus applies else .negated
-                [(rule.effect, regulateEconomy.legislation, scope.and (evidence regulateEconomy.strengthen
-                   regulateEconomy.legislation regulateEconomy.legislationDomain)),
-                 (rule.effect, regulateEconomy.coordination, scope.and (evidence regulateEconomy.improve
-                   regulateEconomy.coordination regulateEconomy.macroScope))]) => node }
+            model assessDuties :=
+              (fun (applies : FactStatus) (who : ObjectId)
+                  (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (Observation.forMembers
+                    (Observation.partyScope (regulateEconomy.duty.activeStatus applies) regulateEconomy.state who)
+                    [(regulateEconomy.strengthen, regulateEconomy.legislation, regulateEconomy.legislationDomain),
+                     (regulateEconomy.improve, regulateEconomy.coordination, regulateEconomy.macroScope)]
+                    (fun triple => (triple.2.1, triple)) evidence).map
+                  (fun (measure, status) => (regulateEconomy.duty.effect, measure, status))) => node }
     | PUNCT "。"
 
   | S prohibitDisorder source 15 "2" retained_from .enacted1982 through .amended1988
@@ -265,13 +261,10 @@ formalized_article article15
              effective.activeStatus
                (inScope, legalStatus, actor organization, actor person, actions disruption socialOrder,
                 oldPlan.elim .negated (fun (act, target, _, _) => actions act target))))
-      | ADP .adjunction retained_from .amended1993 model legal := (accordingTo legalBasis)
+      | ADP .adjunction retained_from .amended1993 model legal := (fun (who : ObjectId) => Observation.read (who, legalBasis))
         -- AI 层级原文：介词短语·修饰｜依法
-        | ADP "依" =>
-            model accordingTo :
-              (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun basis who evidence => evidence who basis) =>
-                { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。" }
+        | ADP "依",
+            { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。", value := .term prohibitDisorder.legalBasis }
         | NOUN "法" =>
             model legalBasis : ObjectId := ⟨"cn.constitution.art15.prohibitionLegalBasis"⟩ =>
               { explanation := "「依法」修饰国家禁止这一规范层的行为。" }
@@ -507,7 +500,7 @@ run_cmd do
   m.expected.2 .established (fun _ _ => .established)
     (fun who => if who == prohibitDisorder.organization then .undetermined else .negated)
     (fun _ _ => .established) == .undetermined
-#guard rejectsMissingBinding .amended2018 `accordingTo
+#guard rejectsMissingBinding .amended2018 `legalBasis
 #guard rejectsMissingBinding .amended1988 `quantifier
 #guard rejectsMissingBinding .amended2018 `eitherClass
 #guard (prohibitDisorder.modelAt .amended2018).any fun m =>

@@ -1,6 +1,6 @@
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Kernel.VotingThreshold
+import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»

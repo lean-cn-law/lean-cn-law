@@ -138,47 +138,32 @@ formalized_article article21
                     { explanation := "是举办的客体，医疗卫生是其用途范围。" }
         , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
             formalization := fun node =>
-              model supportFor :
-                (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                  List (NKind × ObjectId × FactStatus)) :=
-                (fun scope classify conduct =>
-                  let rule := promotePublicHealth.support
-                  let evidence := (scope, classify promotePublicHealth.ruralOrganization,
+              model supportFor :=
+                (fun (scope : FactStatus) (classify conduct : ObjectId → FactStatus) =>
+                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
+                    (fun _ _ => (scope, classify promotePublicHealth.ruralOrganization,
                       classify promotePublicHealth.stateInstitution, classify promotePublicHealth.streetOrganization,
-                      conduct promotePublicHealth.hostingHealthFacility)
-                  promotePublicHealth.measures.map
-                    (fun action => (rule.effect, action, rule.activeStatus evidence))) =>
-              model facilitySupportOn :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
-                (fun scope organizer facility classify hosts usage =>
-                  let support := promotePublicHealth.support
-                  let actual := hosts organizer facility promotePublicHealth.hostingHealthFacility
-                    promotePublicHealth.facility
-                  let fits := (usage facility promotePublicHealth.facility promotePublicHealth.facilityCare).or
-                    (usage facility promotePublicHealth.facility promotePublicHealth.facilityHygiene)
-                  let qualifies := (scope, classify organizer promotePublicHealth.ruralOrganization,
-                    classify organizer promotePublicHealth.stateInstitution,
-                    classify organizer promotePublicHealth.streetOrganization, actual.and fits)
-                  promotePublicHealth.measures.map fun which =>
-                    (support.effect, which, support.activeStatus qualifies)) =>
-              model measuresOn :
-                (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                  List (NKind × ObjectId × FactStatus)) :=
+                      conduct promotePublicHealth.hostingHealthFacility))) =>
+              model facilitySupportOn :=
+                (fun (scope : FactStatus) (organizer facility : ObjectId)
+                    (classify : ObjectId → ObjectId → FactStatus)
+                    (hosts : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                    (usage : ObjectId → ObjectId → ObjectId → FactStatus) =>
+                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
+                    (fun _ _ => (scope, classify organizer promotePublicHealth.ruralOrganization,
+                      classify organizer promotePublicHealth.stateInstitution, classify organizer promotePublicHealth.streetOrganization,
+                      (Observation.inOccurrence (organizer, facility)
+                        (promotePublicHealth.hostingHealthFacility, promotePublicHealth.facility) hosts).and
+                      ((Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityCare) usage).or
+                        (Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityHygiene) usage))))) =>
+              model measuresOn :=
                 (fun issuer scope provider asset classify linked hosts usage observe =>
                   if issuer != promotePublicHealth.state then [] else
-                  let eligible := fun who kind =>
-                    if kind == promotePublicHealth.stateInstitution then
-                      promotePublicHealth.stateBodies.foldl (fun status branch =>
-                        status.or (linked who branch promotePublicHealth.nationalProvider)) FactStatus.negated
-                    else classify who kind
-                  (facilitySupportOn scope provider asset eligible hosts usage).map fun (kind, action, status) =>
-                    (kind, action, status.and (observe issuer action provider asset))) => node }
+                  (facilitySupportOn scope provider asset
+                    (Observation.refineClasses classify [(promotePublicHealth.stateInstitution,
+                      Observation.linkedClass promotePublicHealth.stateBodies
+                        promotePublicHealth.nationalProvider linked)]) hosts usage).map fun (kind, action, status) =>
+                    (kind, action, status.and (Observation.read (issuer, action, provider, asset) observe))) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的卫生活动
         | VERB "开展" =>
@@ -338,7 +323,7 @@ private def sport := promoteSports.model.expected
   == .negated
 
 private def facilities (category : ObjectId) (hosts : FactStatus) :=
-  health.supportFor .established (fun id => if category == id then .established else .negated)
+  promotePublicHealth.supportFor .established (fun id => if category == id then .established else .negated)
     (fun id => if id == promotePublicHealth.hostingHealthFacility then hosts else .negated)
 
 #guard [boundedRuralRights.participatingOrganization, encourageSocialEducation.stateInstitution,

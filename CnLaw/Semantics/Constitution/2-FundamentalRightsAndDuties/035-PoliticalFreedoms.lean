@@ -79,13 +79,8 @@ formalized_article article35
             "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。",
           formalization := fun node =>
             model freedomCategory := politicalFreedoms.freedomHead =>
-            model freedomFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-              (fun freedom inScope evidence =>
-                let rule := politicalFreedoms.entitlement
-                if rule.effect.contains freedom then
-                  rule.activeStatus (inScope, evidence politicalFreedoms.citizen)
-                else .negated) =>
+            model freedomFor : Observation.MemberQualification :=
+              (Observation.qualifiedMember politicalFreedoms.entitlement id politicalFreedoms.citizen) =>
             model freedomOf :
               (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 Option (NKind × ObjectId × FactStatus)) :=
@@ -143,6 +138,23 @@ private def query := politicalFreedoms.model.expected.freedomFor
   query freedom .established (fun key =>
     if key == politicalFreedoms.citizen then .undetermined else .established) == .undetermined)
 #guard query ⟨"unlisted-freedom"⟩ .established (fun _ => .established) == .negated
+-- A caller-supplied rule may select a different effect at the same source.
+-- Qualification must still follow the requested member of that actual rule.
+#guard freedomRule.effect.all fun right =>
+  let without := { freedomRule with effect := freedomRule.effect.filter (· != right) }
+  let only := { freedomRule with effect := [right] }
+  Observation.ruleOnMember without id right (fun _ => (.established, .established)) == .negated &&
+    Observation.ruleOnMember only id right (fun _ => (.established, .undetermined)) == .undetermined
+
+private def scopeEditions35 : List CnLaw.Semantics.Constitution.Edition :=
+  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
+
+#guard scopeEditions35.all fun edition =>
+  (article35 edition).any fun sentence =>
+    sentence.model.quotation == politicalFreedoms.model.quotation &&
+    freedomRule.effect.all (fun item => query item .established (fun _ => .undetermined) == .undetermined) &&
+    query ⟨"unlisted-freedom"⟩ .established (fun _ => .established) == .negated
+
 #guard politicalFreedoms.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 private def associations := politicalFreedoms.model.expected.freedomsByActivity

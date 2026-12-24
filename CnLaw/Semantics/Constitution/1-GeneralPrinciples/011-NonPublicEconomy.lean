@@ -26,22 +26,18 @@ formalized_article article11
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定范围内的
         | ADP "在",
             { explanation := "与内共同引出同一法定范围。", value := .term individualSupplement.statutorilyWithin }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定范围
-          | NOUN "法律" =>
-              model individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
-                { explanation := "只有适用于该经济活动的法律可以供核对范围。" }
-          | NOUN "规定" =>
-              model individualScopePrescription : ObjectId := ⟨"cn.constitution.art11.individualScopePrescription"⟩ =>
-                { explanation := "要求该法律确有相关规定。" }
+        | NOUN model statutorilyWithin := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
+          | NOUN .adjunction model individualScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定
+            | NOUN "法律" =>
+                model individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
+                  { explanation := "只有适用于该经济活动的法律可以供核对范围。" }
+            | NOUN "规定" =>
+                model individualScopePrescription : ObjectId := ⟨"cn.constitution.art11.individualScopePrescription"⟩ =>
+                  { explanation := "要求该法律确有相关规定。" }
           | NOUN "范围" =>
               model individualScope : ObjectId := ⟨"cn.constitution.art11.individualPermittedScope"⟩ =>
                 { explanation := "原文范围限定同一经济活动，不能凭经济类型判断其已在范围内。" }
-        | ADP "内" =>
-            model statutorilyWithin :
-              ((ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun covers => covers individualSupplement.individualScopeLaw
-                individualSupplement.individualScopePrescription individualSupplement.individualScope) =>
-                { explanation := "核同一法律、规定和范围的证据。" }
+        | ADP "内", { explanation := "核同一法律、规定和范围的证据。", value := .term individualSupplement.statutorilyWithin }
         | PART "的" =>
             model restrictIndividual := FactStatus.and =>
               { explanation := "上述范围限定后接的个体经济。" }
@@ -136,30 +132,19 @@ formalized_article article11
           | ADP .adjunction condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
-            | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
-              | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
-                | NOUN  -- AI 层级原文：名词短语｜法律规定
-                  | NOUN "法律" =>
-                      model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
-                        { explanation := "须为适用于私营经济活动的法源。" }
-                  | NOUN "规定" =>
-                      model privateScopePrescription : ObjectId := ⟨"cn.constitution.art11.privateScopePrescription"⟩ =>
-                        { explanation := "须核对具体规定，不以笼统合法推定范围。" }
-                | PART "的" =>
-                    model requiredPrescription : (ObjectId → ObjectId → ObjectId × ObjectId) :=
-                      Prod.mk =>
-                        { explanation := "把范围限定为这个法律的具体规定。" }
+            | NOUN model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
+              | NOUN .adjunction model privateScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定的
+                | NOUN "法律" =>
+                    model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
+                      { explanation := "须为适用于私营经济活动的法源。" }
+                | NOUN "规定" =>
+                    model privateScopePrescription : ObjectId := ⟨"cn.constitution.art11.privateScopePrescription"⟩ =>
+                      { explanation := "须核对具体规定，不以笼统合法推定范围。" }
+                | PART "的", { explanation := "把范围限定为这个法律的具体规定。", value := .term permitPrivateEconomy.privateScopeAuthority }
               | NOUN "范围" =>
                   model privateScope : ObjectId := ⟨"cn.constitution.art11.privatePermittedScope"⟩ =>
                     { explanation := "法律规定范围共同限定存在和发展。" }
-            | ADP "内" =>
-                model withinPrivateScope :
-                  ((ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                  (fun covers =>
-                    let required := permitPrivateEconomy.requiredPrescription
-                      permitPrivateEconomy.privateScopeLaw permitPrivateEconomy.privateScopePrescription
-                    covers required.1 required.2 permitPrivateEconomy.privateScope) =>
-                    { explanation := "只读取上述法律规定的范围证据。" }
+            | ADP "内", { explanation := "只读取上述法律规定的范围证据。", value := .term permitPrivateEconomy.withinPrivateScope }
           | VERB .any  -- AI 层级原文：动词短语｜存在和发展
             | VERB "存在" =>
                 model existence : ObjectId := ⟨"cn.constitution.art11.privateExistence"⟩ =>
@@ -172,15 +157,18 @@ formalized_article article11
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
       , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。",
           formalization := fun node =>
-            model permissionFromSource :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
-              (fun authority force belongs covers act =>
-                if authority != permitPrivateEconomy.permittingState then .negated else
-                let actions := permitPrivateEconomy.coordinatedPrivateActions
-                  permitPrivateEconomy.existence permitPrivateEconomy.development
-                permitPrivateEconomy.permission.activeStatus (force, belongs permitPrivateEconomy.privateEconomy,
-                  permitPrivateEconomy.withinPrivateScope covers, act actions.1, act actions.2)) => node }
+            model permissionFromSource :=
+              (fun (authority : ObjectId) (force : FactStatus) (belongs : ObjectId → FactStatus)
+                  (covers : ObjectId → ObjectId → ObjectId → FactStatus) (act : ObjectId → FactStatus) =>
+                (fun (actions : ObjectId × ObjectId) =>
+                  Observation.ruleAtCase permitPrivateEconomy.permission authority
+                    ((fun who => Observation.partyScope force permitPrivateEconomy.permittingState who),
+                      (fun _ => Observation.read permitPrivateEconomy.privateEconomy belongs),
+                      (fun _ => permitPrivateEconomy.withinPrivateScope covers),
+                      (fun _ => Observation.read actions.1 act),
+                      (fun _ => Observation.read actions.2 act)))
+                  (permitPrivateEconomy.coordinatedPrivateActions
+                    permitPrivateEconomy.existence permitPrivateEconomy.development)) => node }
     | PUNCT "。"
 
   | S marketComponent source 11 "1" retained_from .amended1999
@@ -188,22 +176,18 @@ formalized_article article11
     | NOUN  -- AI 层级原文：名词短语｜在法律规定范围内的个体经济、私营经济等非公有制经济
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定范围内的
         | ADP "在", { explanation := "与内共同标明法定范围。", value := .term marketComponent.statutoryRange }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定范围
-          | NOUN "法律" =>
-              model marketScopeLaw : ObjectId := ⟨"cn.constitution.art11.marketScopeLaw"⟩ =>
-                { explanation := "指规范同一非公有制经济活动的法律。" }
-          | NOUN "规定" =>
-              model marketScopeProvision : ObjectId := ⟨"cn.constitution.art11.marketScopeProvision"⟩ =>
-                { explanation := "须有该法律规定的具体范围依据。" }
+        | NOUN model statutoryRange := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
+          | NOUN .adjunction model marketScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定
+            | NOUN "法律" =>
+                model marketScopeLaw : ObjectId := ⟨"cn.constitution.art11.marketScopeLaw"⟩ =>
+                  { explanation := "指规范同一非公有制经济活动的法律。" }
+            | NOUN "规定" =>
+                model marketScopeProvision : ObjectId := ⟨"cn.constitution.art11.marketScopeProvision"⟩ =>
+                  { explanation := "须有该法律规定的具体范围依据。" }
           | NOUN "范围" =>
               model marketScope : ObjectId := ⟨"cn.constitution.art11.marketScope"⟩ =>
                 { explanation := "同时限定个体、私营和列举之外的非公有制经济。" }
-        | ADP "内" =>
-            model statutoryRange :
-              ((ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun covers => covers marketComponent.marketScopeLaw marketComponent.marketScopeProvision
-                marketComponent.marketScope) =>
-              { explanation := "在…内共同要求有相应法律规定的范围依据。" }
+        | ADP "内", { explanation := "在…内共同要求有相应法律规定的范围依据。", value := .term marketComponent.statutoryRange }
         | PART "的" =>
             model restrictTo := FactStatus.and =>
               { explanation := "法律范围修饰整个列举及其上位类别。" }
@@ -301,21 +285,10 @@ formalized_article article11
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
     | VERB model protectedInterests :=  -- AI 层级原文：动词短语｜保护个体经济的合法的权利和利益
-        (do
-          guard (individualCharacter == individualSupplement.individualCharacter)
-          guard (privateEconomy.all fun (x : ObjectId × ObjectId) => x.2 == permitPrivateEconomy.privateCharacter)
-          guard (other.all fun (x : ObjectId × ObjectId) => x.2 == marketComponent.nonPublicCharacter)
-          let (individual, privateOwner, otherOwner) := owners.subject
-          let rule := protection privateOwner.isSome otherOwner.isSome
-          return fun (holder : ObjectId) =>
-            (rule, fun (inScope : FactStatus) (actor : ObjectId)
-                (classify : ObjectId → FactStatus) (legal : ObjectId → ObjectId → FactStatus) =>
-              lawfulObjects.property.map fun target =>
-                (rule.effect, target,
-                  rule.activeStatus
-                    (if actor == holder then inScope else .negated,
-                     classify individual, privateOwner.elim .negated classify,
-                     otherOwner.elim .negated classify, legal lawfulObjects.subject target))) : Option _)
+        (Observation.retainedClassProtection
+          (individualSupplement.individualCharacter, permitPrivateEconomy.privateCharacter,
+            marketComponent.nonPublicCharacter)
+          (individualScope, individualCharacter) privateEconomy other lawfulObjects protection)
       | VERB "保护" =>
           model protection :=
             (fun (hasPrivate hasOther : Bool) => scopedRule NKind.duty
@@ -508,31 +481,22 @@ formalized_article article11
             | PART "的" =>
                 model lawfulQualification := protectAndAdministerPrivate.rightsHolder =>
                     { explanation := "权利和利益各自读取合法性证据。" }
-          | NOUN  -- AI 层级原文：名词短语｜权利和利益
+          | NOUN as protectionObjects  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model right : ObjectId := ⟨"cn.constitution.art11.privateProtectedRight"⟩ =>
                   { explanation := "保护客体之一。" }
-            | CCONJ "和" =>
-                model protectionObjects : (ObjectId → ObjectId → List ObjectId) :=
-                  (fun right interest => [right, interest]) =>
-                    { explanation := "权利和利益都进入保护判断。" }
+            | CCONJ "和", { explanation := "权利和利益都进入保护判断。" }
             | NOUN "利益" .conj =>
                 model interest : ObjectId := ⟨"cn.constitution.art11.privateProtectedInterest"⟩ =>
                   { explanation := "保护利益并不由权利的证据代替。" }
         , { formalization := fun node =>
-              model protectedObjects :
-                (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
-                (fun inScope actor classify lawful =>
-                  (protectAndAdministerPrivate.protectionObjects protectAndAdministerPrivate.right
-                    protectAndAdministerPrivate.interest).map fun key =>
-                    (protectAndAdministerPrivate.protectionKind, key,
-                      protectAndAdministerPrivate.protection.activeStatus
-                        (if actor == protectAndAdministerPrivate.state then inScope else .negated,
-                          protectAndAdministerPrivate.rightsHolder classify
-                            protectAndAdministerPrivate.protectedPrivate protectAndAdministerPrivate.protectedCharacter,
-                          protectAndAdministerPrivate.lawfulQualification lawful
-                            protectAndAdministerPrivate.lawfulness key))) => node }
+              model protectedObjects :=
+                (fun inScope actor classify =>
+                  Observation.qualifiedMembers protectAndAdministerPrivate.protection
+                    protectAndAdministerPrivate.protectionObjects protectAndAdministerPrivate.lawfulness
+                    (Observation.partyScope inScope protectAndAdministerPrivate.state actor)
+                    (Observation.read (protectAndAdministerPrivate.protectedPrivate,
+                      protectAndAdministerPrivate.protectedCharacter) classify)) => node }
       | PUNCT "，"
       | VERB .conj model administration : (FactStatus → FactStatus → FactStatus) := FactStatus.and
         -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
@@ -685,12 +649,9 @@ formalized_article article11
               model development : ObjectId := ⟨"cn.constitution.art11.nonPublicDevelopment"⟩ =>
                   { explanation := "三项促进动作共同指向发展，不要求发展结果已经发生。" }
       | PUNCT "，"
-      | VERB .conj model regulation := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
+      | VERB .conj model regulation :=
+        (Observation.dutiesWithIndividualBasis measures supervisionEconomy implementation legalBasis)
         -- AI 层级原文：动词短语｜并对非公有制经济依法实行监督和管理
-          (byLaw : ObjectId → ObjectId → ObjectId → FactStatus) =>
-            let status := force.and (regulatorTarget classify supervisionEconomy)
-            measures.map fun act =>
-              (NKind.duty, act, status.and (accordingTo byLaw implementation act legalBasis)))
         | ADV "并" =>
             model concurrent :
               ((FactStatus → List (NKind × ObjectId × FactStatus)) →
@@ -699,10 +660,8 @@ formalized_article article11
               (fun promote regulate subjectScope => (promote subjectScope, regulate subjectScope)) =>
                 { explanation := "两支并行，各自保留证据结果。" }
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对非公有制经济
-          | ADP "对" =>
-              model regulatorTarget : ((ObjectId → FactStatus) → ObjectId → FactStatus) :=
-                (fun classification economy => classification economy) =>
-                  { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。" }
+          | ADP "对",
+              { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。", value := .term promoteAndSupervise.supervisionEconomy }
           | NOUN  -- AI 层级原文：名词短语｜非公有制经济
             | ADJ "非公有制" =>
                 model supervisionCharacter := marketComponent.nonPublicCharacter =>
@@ -712,11 +671,8 @@ formalized_article article11
                   { explanation := "本分支的经济对象，与另一分支分别由树定位。" }
             , { formalization := fun node => use_term marketComponent.nonPublicEconomyTerm => node }
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依法
-          | ADP "依" =>
-              model accordingTo :
-                ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
-                (fun evidence implementation behavior basis => evidence implementation behavior basis) =>
-                  { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。" }
+          | ADP "依",
+              { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。", value := .term promoteAndSupervise.legalBasis }
           | NOUN "法" =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art11.legalBasis"⟩ =>
                   { explanation := "依法限定监督和管理；由实际法律依据取证。" }
@@ -865,6 +821,8 @@ private def withoutLegalMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
     (fun key => if key == branch then .established else .negated) == .established)
 #guard permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
   (fun _ => .established) (fun _ _ _ => .undetermined) (fun _ => .established) == .undetermined
+#guard permitPrivateEconomy.permissionFromSource ⟨"fixture.otherAuthority"⟩ .established
+  (fun _ => .established) (fun _ _ _ => .established) (fun _ => .established) == .negated
 
 -- Protection for one historical form cannot supply the other form's scope.
 #guard permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established

@@ -61,33 +61,27 @@ formalized_article article32
                     { explanation := "独立核证的受保护对象类别。" }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
             formalization := fun node =>
-              model protectionFor :
-                (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+              model protectionFor : (ObjectId → Observation.ScopeEvidence ObjectId) :=
                 (fun who item evidence =>
-                  if who == protectAndComply.state &&
-                      (protectAndComply.protectedItems.contains item)
-                  then protectAndComply.protection.activeStatus
-                    (evidence protectAndComply.protect, evidence protectAndComply.territory,
-                      evidence protectAndComply.foreignPerson, evidence protectAndComply.lawfulness)
-                  else .negated) =>
-              model rightOfHolder :
-                (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun who scope holder key classify locate lawful =>
-                  if who != protectAndComply.state ||
-                    !(protectAndComply.protectedItems.contains key)
-                  then .negated else
-                    protectAndComply.protection.activeStatus (scope,
-                      locate holder protectAndComply.territoryCountry protectAndComply.territory,
-                      classify holder protectAndComply.foreignPerson protectAndComply.foreignLink,
-                      lawful holder key protectAndComply.lawfulness)) =>
-              model protectedInFact :
-                (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun holder key evidence =>
-                  if protectAndComply.protectedItems.contains key then
-                    evidence protectAndComply.state protectAndComply.protect holder key
-                  else .negated) => node }
+                  Observation.onMember [protectAndComply.state] who fun _ =>
+                    Observation.onMember protectAndComply.protectedItems item fun _ =>
+                      protectAndComply.protection.activeStatus
+                        (Observation.read protectAndComply.protect evidence,
+                         Observation.read protectAndComply.territory evidence,
+                         Observation.read protectAndComply.foreignPerson evidence,
+                         Observation.read protectAndComply.lawfulness evidence)) =>
+              model rightOfHolder :=
+                (fun who scope (holder : ObjectId) key classify locate lawful =>
+                  Observation.onMember [protectAndComply.state] who fun _ =>
+                    Observation.onMember protectAndComply.protectedItems key fun member =>
+                      protectAndComply.protection.activeStatus (scope,
+                        Observation.read (holder, protectAndComply.territoryCountry, protectAndComply.territory) locate,
+                        Observation.read (holder, protectAndComply.foreignPerson, protectAndComply.foreignLink) classify,
+                        Observation.read (holder, member, protectAndComply.lawfulness) lawful)) =>
+              model protectedInFact :=
+                (fun (holder : ObjectId) key evidence =>
+                  Observation.onMember protectAndComply.protectedItems key fun member =>
+                    Observation.read (protectAndComply.state, protectAndComply.protect, holder, member) evidence) => node }
     | PUNCT "，"
     | S  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
       | NOUN model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
@@ -124,22 +118,19 @@ formalized_article article32
                 { explanation := "原文所指为中华人民共和国的法律。" }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
-              model complianceFor :
-                (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+              model complianceFor : Observation.ScopeEvidence ObjectId :=
                 (fun law evidence =>
-                  if law == protectAndComply.complianceLaw then
+                  Observation.onMember [protectAndComply.complianceLaw] law fun _ =>
                     protectAndComply.compliance.activeStatus
-                      (evidence protectAndComply.obey, evidence protectAndComply.complianceTerritory,
-                        evidence protectAndComply.compliancePerson)
-                  else .negated) =>
-              model legalDutyForHolder :
-                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-                (fun scope holder law classify locate =>
-                  if law != protectAndComply.complianceLaw then .negated else
+                      (Observation.read protectAndComply.obey evidence,
+                       Observation.read protectAndComply.complianceTerritory evidence,
+                       Observation.read protectAndComply.compliancePerson evidence)) =>
+              model legalDutyForHolder :=
+                (fun scope (holder : ObjectId) law classify locate =>
+                  Observation.onMember [protectAndComply.complianceLaw] law fun _ =>
                     protectAndComply.compliance.activeStatus (scope,
-                      locate holder protectAndComply.complianceCountry protectAndComply.complianceTerritory,
-                      classify holder protectAndComply.compliancePerson protectAndComply.complianceForeignLink)) =>
+                      Observation.read (holder, protectAndComply.complianceCountry, protectAndComply.complianceTerritory) locate,
+                      Observation.read (holder, protectAndComply.compliancePerson, protectAndComply.complianceForeignLink) classify)) =>
               model complianceInFact :
                 (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun person evidence =>
@@ -197,21 +188,18 @@ formalized_article article32
               { explanation := "实际赋权须另有有效授予事实。" }
       , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。",
           formalization := fun node =>
-            model grantFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+            model grantFor : Observation.MemberQualification :=
               (fun who inScope evidence =>
-                if who == asylum.state then
+                Observation.onMember [asylum.state] who fun _ =>
                   asylum.grant.activeStatus
-                    (inScope, evidence asylum.politicalGround, evidence asylum.asylumRequest,
-                      evidence asylum.applicant)
-                else .negated) =>
+                    (inScope, Observation.read asylum.politicalGround evidence,
+                     Observation.read asylum.asylumRequest evidence, Observation.read asylum.applicant evidence)) =>
             model conferred :
               (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableScope, effectiveGrant) => applicableScope.and effectiveGrant) =>
-            model conferredFor :
-              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+            model conferredFor : Observation.MemberQualification :=
               (fun who inScope evidence =>
-                asylum.conferred (asylum.grantFor who inScope evidence, evidence asylum.decision)) =>
+                asylum.conferred (asylum.grantFor who inScope evidence, Observation.read asylum.decision evidence)) =>
             model considerRequest :
               (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -272,6 +260,8 @@ private def compliance := territorial.complianceFor
 #guard protection protectAndComply.state protectAndComply.protectedInterest
   (fun key => if key == protectAndComply.territory then .negated else .established) == .negated
 #guard protection protectAndComply.state ⟨"unlisted"⟩ (fun _ => .established) == .negated
+#guard protection ⟨"wrong-authority"⟩ protectAndComply.protectedRight
+  (fun _ => .established) == .negated
 #guard compliance protectAndComply.complianceLaw
   (fun key => if key == protectAndComply.lawfulness then .negated else .established) == .established
 #guard compliance protectAndComply.complianceLaw

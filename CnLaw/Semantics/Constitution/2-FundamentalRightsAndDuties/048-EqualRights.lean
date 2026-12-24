@@ -103,18 +103,17 @@ formalized_article article48
       , { formalization := fun node =>
           model equalityRule :=
             (ruleFor (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality)
-              (((fun (scope, observe, domain, evidence) => if equalLifeRights.allAspects == CnLaw.LegalModel.ScopeQuantifier.universal then
-                FactStatus.and scope (FactStatus.and (observe equalLifeRights.women) (equalLifeRights.nonExhaustive (equalLifeRights.domains.contains domain) evidence))
-                else .undetermined) : FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus → FactStatus))) =>
+              (((fun (scope, observe, domain, evidence) =>
+                Observation.onUniversal equalLifeRights.allAspects
+                  (FactStatus.and scope (FactStatus.and (observe equalLifeRights.women)
+                    (equalLifeRights.nonExhaustive (equalLifeRights.domains.contains domain) evidence)))) : FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus → FactStatus))) =>
           model equalityAt :=
-            (fun (person event domain : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → ObjectId → FactStatus)
-                (additional : ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := equalityRule.activeStatus (scope, identity person country, domain,
-                additional dimensions domain)
-              let (_, comparator, relation) := equalityRule.effect
-              (due, observed event person domain rights relation comparator)) => node }
+            (fun (person event domain : ObjectId) scope (identity : ObjectId → ObjectId → _) additional observed =>
+              (fun (_, comparator, relation) =>
+                (equalityRule.activeStatus (scope, identity person country, domain,
+                   Observation.read (dimensions, domain) additional),
+                 Observation.inOccurrence (event, person) (domain, rights, relation, comparator) observed))
+                equalityRule.effect) => node }
     | PUNCT "。"
   | S stateEqualityMeasures source 48 "2"
     -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
@@ -140,11 +139,10 @@ formalized_article article48
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
             model protectionAt :=
-              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                  (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                let due := protectionRule.activeStatus (scope, actor)
-                let (_, group, targets) := protectionRule.effect
-                targets.map fun target => (target, due, observed event state group target)) => node }
+              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) observed =>
+                (fun (_, group, targets) =>
+                  Observation.eventActionsBy targets (event, state) (protectionRule.activeStatus (scope, actor))
+                    (fun target => (target, group, target)) none observed) protectionRule.effect) => node }
       | PUNCT "，"
       | VERB .conj model equalPayRule := (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay)  -- AI 层级原文：动词短语｜实行男女同工同酬
         | VERB "实行" =>
@@ -168,16 +166,16 @@ formalized_article article48
                   model pay := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。" }
         , { formalization := fun node =>
-            model assessPay :
-              ((Key : Type) → Key → FactStatus → (ObjectId → FactStatus) →
-                (Key → ObjectId → FactStatus) →
-                (Key → ObjectId → ObjectId → FactStatus) →
-                (Key → ObjectId → ObjectId → FactStatus) → (FactStatus × FactStatus)) :=
-              (fun _ key scope actor role work paid =>
-                let applicable := equalPayRule.activeStatus (scope, actor,
-                  role key stateEqualityMeasures.maleComparator, role key stateEqualityMeasures.femaleComparator, work key)
-                let (_, expected, pay) := equalPayRule.effect
-                (applicable, applicable.and (paid key expected pay).not)) =>
+            model assessPay :=
+              (fun (Key : Type) (key : Key) scope actor (role : Key → ObjectId → FactStatus) (work : Key → _) paid =>
+                (fun (_, expected, pay) =>
+                  (fun (applies : FactStatus) =>
+                    (applies, (Observation.assessPerformance applies []
+                      (Observation.read (key, expected, pay) paid).not).2.2))
+                    (Observation.ruleAtCase equalPayRule key
+                      ((fun _ => scope), (fun _ => actor),
+                        (fun caseKey => role caseKey stateEqualityMeasures.maleComparator),
+                        (fun caseKey => role caseKey stateEqualityMeasures.femaleComparator), work))) equalPayRule.effect) =>
             model comparisonAt :=
               (fun (Time : Type) (atTime : Time) (woman man workCase payCase : ObjectId)
                   (scope : FactStatus) (actor : ObjectId → FactStatus)
@@ -209,11 +207,10 @@ formalized_article article48
                 { explanation := "培养和选拔共享妇女干部对象。" }
         , { formalization := fun node =>
             model cadresAt :=
-              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                  (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                let due := cadreRule.activeStatus (scope, actor)
-                let (_, group, target, steps) := cadreRule.effect
-                steps.map fun action => (action, due, observed event state group target action)) => node }
+              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus) observed =>
+                (fun (_, group, target, steps) =>
+                  Observation.eventActionsBy steps (event, state) (cadreRule.activeStatus (scope, actor))
+                    (fun action => (action, group, target, action)) none observed) cadreRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EqualRights

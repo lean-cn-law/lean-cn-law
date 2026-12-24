@@ -103,7 +103,7 @@ private unsafe def evalRows (α : Type) (type : Expr) (rows : Array Expr) : Meta
 
 /-- AI: Keep positions from the proof of exact concatenation. A literal
 writtenToken carries only a String. It cannot certify a semantic binding. -/
-private unsafe def reviewPieces (decl : Name) (components : Expr) : MetaM Json := do
+private unsafe def reviewPieces (decl : Name) (components : Expr) : MetaM (Array (String × Bool)) := do
   let mut pieces := #[]
   let mut xs := components
   repeat
@@ -132,9 +132,12 @@ private unsafe def reviewPieces (decl : Name) (components : Expr) : MetaM Json :
           v.isAppOf ``ReviewTypeBinding.reducedTermAtType ||
           v.isAppOf ``ReviewTypeBinding.termInContext || v.isAppOf ``ReviewTypeBinding.referent ||
           v.isAppOf ``ReviewTypeBinding.clauseEnd)
-    pieces := pieces.push (Json.arr #[toJson text, toJson bound])
+    pieces := pieces.push (text, bound)
     xs := node.getAppArgs[2]!
-  return Json.arr pieces
+  return pieces
+
+private def piecesJson (pieces : Array (String × Bool)) : Json :=
+  .arr (pieces.map fun (text, bound) => .arr #[toJson text, toJson bound])
 
 /-- Read the anchor and the payload of the actual generated accessor. A slot
 name by itself is not evidence of a binding. -/
@@ -223,9 +226,23 @@ private unsafe def retainedSelections (owner : Name) (i : ModuleIdx)
     throwError "Missing or ambiguous retained selection for {owner}"
   return sources
 
-/-- Edition-local trees have no single OrderedSourceMapping template. Only
-count a unique terminal with the exact role of its typed reader. These rows
-supply positions only and never register a semantic comparison. -/
+private def reviewComponentsAt {α : Type} (syntaxAt : CnLaw.Syntax.RetainedNode α ReviewTypeBinding)
+    (editions : List α) (index : Nat) : Option (List (SourceComponent ReviewTypeBinding)) := do
+  if h : index < editions.length then
+    let tree ← (syntaxAt (editions.get ⟨index, h⟩)).join
+    return tree.components
+  else
+    none
+
+private def selectedReviewComponents {Edition Value : Type} {editions : List Edition}
+    (_reader : CnLaw.Edition.Selection editions → LegalModel Value)
+    (syntaxAt : CnLaw.Syntax.RetainedNode Edition ReviewTypeBinding) (index : Nat) :
+    Option (List (SourceComponent ReviewTypeBinding)) :=
+  reviewComponentsAt syntaxAt editions index
+
+/-- Read typed review evidence from the same realized edition as the checked
+model reader. Ordinary written tokens remain unbound. These rows supply positions
+only and never register a semantic comparison. -/
 private unsafe def realizedMappings (i : ModuleIdx)
     (recordRetained : String → Name → SourceText → MetaM Unit) : MetaM Unit := do
   let env ← getEnv
@@ -264,7 +281,7 @@ private unsafe def realizedMappings (i : ModuleIdx)
               ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
             recordRetained env.header.moduleNames[i]!.toString reader src
             let components ← Meta.mkAppM ``CnLaw.Syntax.ClauseTree.components #[mkConst authored]
-            pure (← reviewPieces authored components)
+            pure (piecesJson (← reviewPieces authored components))
           else
             let matching := article.sentences.filter
               (·.legacyDeclarationKey == sentence.legacyDeclarationKey)
@@ -272,7 +289,8 @@ private unsafe def realizedMappings (i : ModuleIdx)
             let declared := ((env.find? optionalReader).bind (·.value?)).any
               (·.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt?)
             let reader := if declared then optionalReader else owner.str "modelInEdition"
-            if declared then
+            let syntaxAt := mkConst fixed
+            let components ← if declared then
               let editions := decl.getPrefix.str "retainedEditions"
               let sources ← match printed.find? owner with
                 | some cached => pure cached
@@ -283,6 +301,7 @@ private unsafe def realizedMappings (i : ModuleIdx)
               extra := [("retainedReader", toJson reader.toString),
                 ("selectionWindow", toJson editions.toString), ("selectionIndex", toJson index),
                 ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
+              Meta.mkAppM ``reviewComponentsAt #[syntaxAt, mkConst editions, mkNatLit index]
             else
               let sources ← match selections.find? owner with
                 | some cached => pure cached
@@ -293,17 +312,25 @@ private unsafe def realizedMappings (i : ModuleIdx)
               extra := [("retainedReader", toJson reader.toString),
                 ("selectionIndex", toJson index),
                 ("selectionEditions", toJson (sources.map (·.provision.edition)))]
+              Meta.mkAppM ``selectedReviewComponents #[mkConst reader, syntaxAt, mkNatLit index]
+            let selected ← Meta.whnf components
+            unless selected.isAppOf ``Option.some do
+              throwError "Missing typed components for the checked source of {owner}"
+            let review ← reviewPieces owner selected.getAppArgs.back!
+            let terminals := (PhraseStructure.Tree.terminals tree).toArray
+            unless review.map Prod.fst == terminals.map Prod.snd do
+              throwError "Typed components differ from the checked source of {owner}"
             let readers ← retainedAnchors owner i tree
             recordRetained env.header.moduleNames[i]!.toString reader src
             let anchors := tree.anchors
-            let cells := (PhraseStructure.Tree.terminals tree).map fun (cat, text) =>
+            let cells := terminals.zipWith (fun (cat, text) (_, reviewed) =>
               let bound := cat.slot.any fun slot =>
                 let matchesSlot := fun a : CnLaw.Syntax.Anchor => a.slot == slot
                 match anchors.filter matchesSlot, readers.filter matchesSlot with
                 | [actual], [expected] => actual == expected
                 | _, _ => false
-              Json.arr #[toJson text, toJson bound]
-            pure (toJson cells)
+              (text, bound || reviewed)) review
+            pure (piecesJson cells)
         else continue
       let p := src.provision
       IO.println (Json.mkObj (identityFields p.law ++ extra ++ [
@@ -362,7 +389,7 @@ private unsafe def discoverNormVerifyCore (targetModules? : Option (List String)
           info.value?.any (fun e => e.getUsedConstants.any (fun name => (versionedComponentsTag.getParam? env name).isSome)) then
         if let some target := ty.getAppArgs[1]!.constName? then
           mappedText := mappedText.push (target, Json.mkObj [("mapping",toJson decl.toString),
-            ("kind",toJson "ordered"), ("terms", Json.arr #[]), ("pieces", ← reviewPieces decl (← Meta.mkAppM ``OrderedSourceMapping.components #[mkConst decl]))])
+            ("kind",toJson "ordered"), ("terms", Json.arr #[]), ("pieces", piecesJson (← reviewPieces decl (← Meta.mkAppM ``OrderedSourceMapping.components #[mkConst decl])))])
       if ty.isAppOf ``LegalModel.EnumerationMapping then
         if let some target := ty.getAppArgs.back?.bind Expr.constName? then
           mappings := mappings.push (target, decl)
