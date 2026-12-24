@@ -39,6 +39,18 @@
     "law_id": "cn_06_030",
     "article": "124",
     "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
-    "theorem": "CnLaw.Semantics.HazardousChemicals.liability_candidates_unverified_and_disagree"
+    "theorem": "CnLaw.Semantics.HazardousChemicals.liability_candidates_unverified_and_mutually_exclusive"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.prohibition_each_activity_sufficient"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.prohibition_undetermined_propagation"
   }
 ]
