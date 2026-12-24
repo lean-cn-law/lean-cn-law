@@ -144,11 +144,15 @@ private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddr
   let some key := part.value.cat.conditionSubject | return none
   let some clause := tree.enclosingClauseAt? path | throw .invalidScope
   let some args := tree.argumentsAt? clause | throw .invalidScope
-  let [(_, address)] := args.filter (fun arg => arg.1 == .nsubj) | throw .invalidScope
+  let [(role, address)] := args.filter (fun arg => arg.1 == .nsubj || arg.1 == .csubj) |
+    throw .invalidScope
   let some owner := tree.subtreeAt address | throw .invalidScope
+  let isClause := owner.value.cat.linguistic == some .S
+  if isClause != (role == .csubj) then throw .invalidScope
+  let scope := if isClause then address else clause
   unless owner.positionedSubtrees.any (fun (offset, node) =>
     node.value.cat.conditionInput == some key &&
-      tree.enclosingClauseAt? (address * offset) == some clause) do throw .invalidScope
+      tree.enclosingClauseAt? (address * offset) == some scope) do throw .invalidScope
   return some (address, key)
 
 /-- Locate the rule and its grammatical subject in one source realization.
