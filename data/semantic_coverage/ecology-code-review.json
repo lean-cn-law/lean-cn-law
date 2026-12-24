@@ -94,5 +94,23 @@
     "article": "107",
     "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
     "theorem": "CnLaw.Semantics.EcologicalCode.open_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "102",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.approvalDecisionWithin_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeWithinTen_option_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeOverdue_noNotice_iff"
   }
 ]

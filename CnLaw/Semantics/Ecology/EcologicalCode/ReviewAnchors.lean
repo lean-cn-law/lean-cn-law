@@ -65,6 +65,32 @@ private theorem not_est_iff (a : FactStatus) :
    approvalDecisionWithin⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem approvalDecisionWithin_iff (book : Bool) (r d : Option Nat) :
+    (approvalDecisionWithin book r d = .established ↔
+      ∃ rv dv, r = some rv ∧ d = some dv ∧
+        rv ≤ dv ∧ dv ≤ rv + (if book then 60 else 30)) ∧
+    (approvalDecisionWithin book r d = .negated ↔
+      ∃ rv dv, r = some rv ∧ d = some dv ∧
+        ¬ (rv ≤ dv ∧ dv ≤ rv + (if book then 60 else 30))) ∧
+    (approvalDecisionWithin book r d = .undetermined ↔
+      r = none ∨ d = none) := by
+  rcases r with _ | r <;> rcases d with _ | d
+  · simp [approvalDecisionWithin]
+  · simp [approvalDecisionWithin]
+  · simp [approvalDecisionWithin]
+  · simp only [approvalDecisionWithin]
+    by_cases h : r ≤ d ∧ d ≤ r + (if book then 60 else 30)
+    · rw [decide_true_of _ h]
+      simp [FactStatus.ofBool, h]
+    · rw [decide_false_of _ h]
+      have hlt : r ≤ d → r + (if book then 60 else 30) < d := by
+        intro hr
+        have hnd : ¬ d ≤ r + (if book then 60 else 30) := fun hd => h ⟨hr, hd⟩
+        omega
+      simp [FactStatus.ofBool, h]
+      exact hlt
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem approvalDeadline_iff (book : Bool) (r d : Nat) :
     approvalDecisionWithin book (some r) (some d) = .established ↔
       r ≤ d ∧ d ≤ r + (if book then 60 else 30) := by
@@ -78,7 +104,7 @@ theorem approvalDeadline_iff (book : Bool) (r d : Nat) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem approvalDeadline_unknown (book : Bool) (r : Option Nat) :
     approvalDecisionWithin book r none = .undetermined ∧
-    approvalDecisionWithin book none (some 1) = .undetermined := by
+    approvalDecisionWithin book none r = .undetermined := by
   cases r <;> simp [approvalDecisionWithin]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -109,9 +135,15 @@ theorem approvalDeadline_boundary :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem changeApprovalChain_iff (m r : FactStatus) :
-    changeApprovalChain m r = .established ↔
-      m = .negated ∨ r = .established := by
-  cases m <;> cases r <;> decide
+    (changeApprovalChain m r = .established ↔
+      m = .negated ∨ r = .established) ∧
+    (changeApprovalChain m r = .negated ↔
+      m = .established ∧ r = .negated) ∧
+    (changeApprovalChain m r = .undetermined ↔
+      ¬ (m = .negated ∨ r = .established) ∧
+      ¬ (m = .established ∧ r = .negated)) := by
+  cases m <;> cases r <;>
+    simp [changeApprovalChain, FactStatus.or, FactStatus.not]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem changeApprovalChain_unknown :
@@ -151,6 +183,30 @@ theorem changeApprovalChain_unknown :
    (noticeWithinTen, noticeOverdue)⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem noticeWithinTen_option_iff (r n : Option Nat) :
+    (noticeWithinTen r n = .established ↔
+      ∃ rv nv, r = some rv ∧ n = some nv ∧ rv ≤ nv ∧ nv ≤ rv + 10) ∧
+    (noticeWithinTen r n = .negated ↔
+      ∃ rv nv, r = some rv ∧ n = some nv ∧ ¬ (rv ≤ nv ∧ nv ≤ rv + 10)) ∧
+    (noticeWithinTen r n = .undetermined ↔
+      r = none ∨ n = none) := by
+  rcases r with _ | r <;> rcases n with _ | n
+  · simp [noticeWithinTen]
+  · simp [noticeWithinTen]
+  · simp [noticeWithinTen]
+  · simp only [noticeWithinTen]
+    by_cases h : r ≤ n ∧ n ≤ r + 10
+    · rw [decide_true_of _ h]
+      simp [FactStatus.ofBool, h]
+    · rw [decide_false_of _ h]
+      have hlt : r ≤ n → r + 10 < n := by
+        intro hr
+        have hnd : ¬ n ≤ r + 10 := fun hn => h ⟨hr, hn⟩
+        omega
+      simp [FactStatus.ofBool, h]
+      exact hlt
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem noticeWithinTen_iff (r n : Nat) :
     noticeWithinTen (some r) (some n) = .established ↔
       r ≤ n ∧ n ≤ r + 10 := by
@@ -170,37 +226,74 @@ theorem noticeTiming_boundary :
   decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。观察日早于收到日的时序倒置输入不静默
-得出逾期结论，无论是否已有通知日均保留未定。 -/
-theorem noticeOverdue_time_order (r o : Nat) (h : o < r) :
+得出逾期结论，无论是否已有通知日（任意通知日）均保留未定。 -/
+theorem noticeOverdue_time_order (r o n : Nat) (h : o < r) :
     noticeOverdue (some r) (some o) none = .undetermined ∧
-    noticeOverdue (some r) (some o) (some (r + 10)) = .undetermined := by
+    noticeOverdue (some r) (some o) (some n) = .undetermined := by
   have hro : ¬ r ≤ o := by omega
-  have hrr : r ≤ r + 10 := by omega
-  have hno : ¬ r + 10 ≤ o := by omega
-  simp [noticeOverdue, hro, hrr, hno]
+  have hnot : ¬ (r ≤ n ∧ n ≤ o) := by omega
+  simp [noticeOverdue, hro, hnot]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem noticeOverdue_iff_known (r o n : Nat) :
-    noticeOverdue (some r) (some o) (some n) = .established ↔
-      r ≤ n ∧ n ≤ o ∧ r + 10 < n := by
-  unfold noticeOverdue
+    (noticeOverdue (some r) (some o) (some n) = .established ↔
+      r ≤ n ∧ n ≤ o ∧ r + 10 < n) ∧
+    (noticeOverdue (some r) (some o) (some n) = .negated ↔
+      r ≤ n ∧ n ≤ o ∧ ¬ (r + 10 < n)) ∧
+    (noticeOverdue (some r) (some o) (some n) = .undetermined ↔
+      ¬ (r ≤ n ∧ n ≤ o)) := by
+  dsimp only [noticeOverdue]
   by_cases h : r ≤ n ∧ n ≤ o
-  · simp only [h]
+  · rw [ite_eq_left h]
     by_cases h2 : r + 10 < n
     · rw [decide_true_of _ h2]
-      simp [FactStatus.ofBool, h2]
+      simp [FactStatus.ofBool, h, h2]
     · rw [decide_false_of _ h2]
-      simp [FactStatus.ofBool, h2]
-  · have hrhs : ¬ (r ≤ n ∧ n ≤ o ∧ r + 10 < n) := by
+      simp [FactStatus.ofBool, h, h2]
+  · rw [ite_eq_right h]
+    have hA : ¬ (r ≤ n ∧ n ≤ o ∧ r + 10 < n) := by
       intro h3
       exact h ⟨h3.1, h3.2.1⟩
-    simp [h, hrhs]
+    have hB : ¬ (r ≤ n ∧ n ≤ o ∧ ¬ (r + 10 < n)) := by
+      intro h3
+      exact h ⟨h3.1, h3.2.1⟩
+    simp [h, hA]
+    intro hr hn
+    exact absurd ⟨hr, hn⟩ h
+
+/-- 无通知分支对任意收到日与观察日的三态充要：顺序合法且超过十日才逾期，
+顺序合法而未超过十日未逾期，倒序保留未定。防误报；不作为缺陷入库；待法学复核。 -/
+theorem noticeOverdue_noNotice_iff (r o : Nat) :
+    (noticeOverdue (some r) (some o) none = .established ↔
+      r ≤ o ∧ r + 10 < o) ∧
+    (noticeOverdue (some r) (some o) none = .negated ↔
+      r ≤ o ∧ ¬ (r + 10 < o)) ∧
+    (noticeOverdue (some r) (some o) none = .undetermined ↔
+      ¬ (r ≤ o)) := by
+  dsimp only [noticeOverdue]
+  by_cases h : r ≤ o
+  · rw [ite_eq_left h]
+    by_cases h2 : r + 10 < o
+    · rw [decide_true_of _ h2]
+      simp [FactStatus.ofBool, h, h2]
+    · rw [decide_false_of _ h2]
+      simp [FactStatus.ofBool, h, h2]
+  · rw [ite_eq_right h]
+    have hA : ¬ (r ≤ o ∧ r + 10 < o) := by
+      intro h3
+      exact h h3.1
+    have hB : ¬ (r ≤ o ∧ ¬ (r + 10 < o)) := by
+      intro h3
+      exact h h3.1
+    simp [h]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
-theorem noticeTiming_unknown (r : Option Nat) :
+theorem noticeTiming_unknown (r o n : Option Nat) :
     noticeWithinTen r none = .undetermined ∧
-    noticeOverdue r none none = .undetermined := by
-  cases r <;> simp [noticeWithinTen, noticeOverdue]
+    noticeWithinTen none r = .undetermined ∧
+    noticeOverdue none o n = .undetermined ∧
+    noticeOverdue r none n = .undetermined := by
+  cases r <;> cases o <;> cases n <;> simp [noticeWithinTen, noticeOverdue]
 
 /-! ## 第 107 条与重新审核同意的并列候选解释 -/
 
@@ -323,20 +416,46 @@ theorem noticeTiming_unknown (r : Option Nat) :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem mayStart107_iff (f : ReReviewFacts) :
-    mayStart107 f = .established ↔
+    (mayStart107 f = .established ↔
       (f.overFiveYears = .negated ∧ f.lawfullyApproved = .established) ∨
       (f.overFiveYears = .established ∧ f.lawfullyApproved = .established ∧
-        f.reReviewConsented = .established) := by
+        f.reReviewConsented = .established)) ∧
+    (mayStart107 f = .negated ↔
+      f.lawfullyApproved = .negated ∨
+      (f.overFiveYears = .established ∧ f.reReviewConsented = .negated)) ∧
+    (mayStart107 f = .undetermined ↔
+      ¬ ((f.overFiveYears = .negated ∧ f.lawfullyApproved = .established) ∨
+         (f.overFiveYears = .established ∧ f.lawfullyApproved = .established ∧
+           f.reReviewConsented = .established)) ∧
+      ¬ (f.lawfullyApproved = .negated ∨
+         (f.overFiveYears = .established ∧ f.reReviewConsented = .negated))) := by
   cases ho : f.overFiveYears <;> cases hl : f.lawfullyApproved <;>
     cases hr : f.reReviewConsented <;>
       simp [mayStart107, ho, hl, hr, FactStatus.or, FactStatus.and, FactStatus.not]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem unlawfulStart107_iff (f : ReReviewFacts) :
-    unlawfulStart107 f = .established ↔
-      f.startsConstruction = .established ∧ mayStart107 f = .negated := by
-  unfold unlawfulStart107
-  rw [FactStatus.and_eq_established_iff, not_est_iff]
+    (unlawfulStart107 f = .established ↔
+      f.startsConstruction = .established ∧
+        (f.lawfullyApproved = .negated ∨
+         (f.overFiveYears = .established ∧ f.reReviewConsented = .negated))) ∧
+    (unlawfulStart107 f = .negated ↔
+      f.startsConstruction = .negated ∨
+        ((f.overFiveYears = .negated ∧ f.lawfullyApproved = .established) ∨
+         (f.overFiveYears = .established ∧ f.lawfullyApproved = .established ∧
+           f.reReviewConsented = .established))) ∧
+    (unlawfulStart107 f = .undetermined ↔
+      ¬ (f.startsConstruction = .established ∧
+          (f.lawfullyApproved = .negated ∨
+           (f.overFiveYears = .established ∧ f.reReviewConsented = .negated))) ∧
+      ¬ (f.startsConstruction = .negated ∨
+          ((f.overFiveYears = .negated ∧ f.lawfullyApproved = .established) ∨
+           (f.overFiveYears = .established ∧ f.lawfullyApproved = .established ∧
+             f.reReviewConsented = .established)))) := by
+  cases hs : f.startsConstruction <;> cases ho : f.overFiveYears <;>
+    cases hl : f.lawfullyApproved <;> cases hr : f.reReviewConsented <;>
+      simp [unlawfulStart107, mayStart107, hs, ho, hl, hr,
+        FactStatus.and, FactStatus.or, FactStatus.not]
 
 /-- 三项候选均不进入现行规则集。防误报；不作为缺陷入库；待法学复核。 -/
 theorem readingCandidates_pending :
