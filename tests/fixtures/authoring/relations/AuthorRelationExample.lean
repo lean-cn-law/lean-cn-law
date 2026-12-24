@@ -13,6 +13,11 @@ edition_family for registered "fixture-author-relation" titled "作者建模示�
 
 formalized_article exampleArticle retained_from .enacted2020 where
   | S acceptApplication source 1 "1"
+    model scope : ((Instant : Type) → EditionClock Instant →
+        TemporalRelation Instant ObjectId ObjectId ObjectId) :=
+      (fun _ clock => ⟨acceptApplication.office, acceptApplication.process, acceptApplication.application,
+        ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
+          clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩)
     | VERB
       | S
         | NOUN "凭证"
@@ -24,33 +29,27 @@ formalized_article exampleArticle retained_from .enacted2020 where
       | PUNCT "，"
       | S
         | NOUN "机关" =>
-            model root_field office : ObjectId := ⟨"example.office"⟩ =>
+            model office : ObjectId := ⟨"example.office"⟩ =>
               { explanation := "", value := .term office }
         | VERB "受理" =>
-            model root_field process : ObjectId := ⟨"example.process"⟩ =>
+            model process : ObjectId := ⟨"example.process"⟩ =>
               { explanation := "", value := .term process }
         | NOUN "申请" =>
-            model root_field application : ObjectId := ⟨"example.application"⟩ =>
+            model application : ObjectId := ⟨"example.application"⟩ =>
               { explanation := "", value := .term application }
-        , { description := "绑定受理的主体、行为和对象，不认定实际已发生。"
-            formalization := fun node =>
-              model scope : (Instant : Type) → EditionClock Instant →
-                TemporalRelation Instant ObjectId ObjectId ObjectId :=
-                (fun _ clock => ⟨office, process, application,
-                  ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
-                    clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩) => node }
+        , { description := "绑定受理的主体、行为和对象，不认定实际已发生。" }
       , { description := "把齐备和在有效期内都作为受理条件。"
           formalization := fun node =>
-            model root_field conditions : FactStatus → FactStatus → FactStatus :=
+            model conditions : FactStatus → FactStatus → FactStatus :=
               FactStatus.and => node }
     | PUNCT "。"
 
-#guard acceptApplication.model.quotation == "凭证齐备且在有效期内，机关受理申请。"
-#guard acceptApplication.model.expected.conditions .established .established == .established
-#guard acceptApplication.model.expected.conditions .negated .established == .negated
-#guard acceptApplication.model.expected.conditions .established .negated == .negated
-#guard acceptApplication.model.expected.conditions .established .undetermined == .undetermined
-#guard acceptApplication.model.expected.conditions .undetermined .established == .undetermined
+#guard (acceptApplication.model Bool).quotation == "凭证齐备且在有效期内，机关受理申请。"
+#guard acceptApplication.conditions .established .established == .established
+#guard acceptApplication.conditions .negated .established == .negated
+#guard acceptApplication.conditions .established .negated == .negated
+#guard acceptApplication.conditions .established .undetermined == .undetermined
+#guard acceptApplication.conditions .undetermined .established == .undetermined
 
 -- Bind the three coordinates in one query. The clock is provided by the caller.
 private def query (who action what : ObjectId) (inside : Bool) : Option Bool :=
@@ -68,7 +67,7 @@ None means the coordinates or legal window do not match this rule. -/
 private def acceptance (who : ObjectId) (inside : Bool)
     (ready valid : FactStatus) : Option FactStatus := do
   let applies ← query who ⟨"example.process"⟩ ⟨"example.application"⟩ inside
-  if applies then some (acceptApplication.model.expected.conditions ready valid) else none
+  if applies then some (acceptApplication.conditions ready valid) else none
 
 -- The expected results are written from the sentence, not from the model.
 #guard acceptance ⟨"example.office"⟩ true .established .established == some .established

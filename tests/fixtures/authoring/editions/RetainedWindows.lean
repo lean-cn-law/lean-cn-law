@@ -22,7 +22,7 @@ private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :
 formalized_article archived retained_from .amended2004 where
   | S anchorClause source 4 "1"
     | NOUN "列明事项" =>
-        model root_field marker : String := "anchor" =>
+        model marker : String := "anchor" =>
           { explanation := "只核对地址。", value := .term marker }
     | PUNCT "。"
   | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试", value := some qualities })

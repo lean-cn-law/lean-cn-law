@@ -83,7 +83,7 @@ private def matchesAgent (m : predication.model.Shape) := m.agent == predication
 #guard matchesAgent predication.model.expected
 #guard !matchesAgent { predication.model.expected with agent := predication.target }
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article competingExample retained_from .enacted2020 where
   | S competingPredication source 1 "1"
@@ -105,7 +105,7 @@ formalized_article exampleArticle retained_from .enacted2020 where
     | NOUN "机关"
     | VERB "登记"
     | NOUN "事项" =>
-        (model root_field subject := (⟨"example.item"⟩ : ObjectId) =>
+        (model subject := (⟨"example.item"⟩ : ObjectId) =>
           { explanation := "登记所指事项，不断言该行为已经发生。" })
     | PUNCT "。"
 
@@ -153,11 +153,11 @@ formalized_article projectionExample retained_from .enacted2020 where
   -- AI 层级原文：句子｜甲乙。
   | S showFields source 3 "1"
     | NOUN "甲" =>
-        model root_field pair : (ObjectId × ObjectId) :=
+        model pair : (ObjectId × ObjectId) :=
           (⟨"fixture.left"⟩, ⟨"fixture.right"⟩) =>
             { explanation := "两端。" }
     | NOUN "乙" =>
-        model root_field selected := showFields.pair =>
+        model selected := showFields.pair =>
           { explanation := "仅第二端。", value := .term selected.2 }
     | PUNCT "。"
 
@@ -178,7 +178,7 @@ formalized_article exposedExample retained_from .enacted2020 where
 example : ownField.model.expected.ownerAlias = ownField.localOwner := rfl
 example : ownField.model.Shape := ⟨ownField.ownerAlias⟩
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article ambiguousResults retained_from .enacted2020 where
   | S twoResults source 12 "1"
@@ -227,7 +227,7 @@ example : throughLet.model.expected = (⟨throughLet.matchesPair⟩ : throughLet
 #guard !throughLet.model.expected.matchesPair throughLet.other throughLet.operation
 #guard throughLet.reversed throughLet.operation throughLet.actor
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article competingPredicates retained_from .enacted2020 where
   | S ambiguousPair source 142 "1"
@@ -328,7 +328,7 @@ example : routeParts.model.expected.route = ((⟨"a"⟩, true), (⟨"b"⟩, true
 #guard routeParts.startKey != routeParts.endKey
 
 -- Keep both words but connect both endpoints to the same intermediate.
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article wrongPaths retained_from .enacted2020 where
   | S wrongParts source 18 "1"
@@ -346,7 +346,7 @@ formalized_article wrongPaths retained_from .enacted2020 where
           model afterRoute := wrongParts.hidden => node }
     | PUNCT "."
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article missingTarget retained_from .enacted2020 where
   | S incomplete source 14 "1"
@@ -357,7 +357,7 @@ formalized_article missingTarget retained_from .enacted2020 where
           model route := (incomplete.origin, incomplete.origin) => node }
     | PUNCT "."
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article competingResults retained_from .enacted2020 where
   | S alternatives source 15 "1"
@@ -373,18 +373,20 @@ formalized_article competingResults retained_from .enacted2020 where
 functions in the same sentence must remain available to the caller. -/
 formalized_article familyExample retained_from .enacted2020 where
   | S mixed source 4 "1"
+    model functions : ((T : Type) → (T → T) × (Nat → Nat)) :=
+      (fun T => (mixed.dependent T, mixed.ordinary))
     | NOUN "甲" =>
-        model root_field dependent : ((T : Type) → T → T) :=
+        model dependent : ((T : Type) → T → T) :=
           (fun _ x => x) =>
             { explanation := "保留实例参数。", value := .termAtType dependent }
     | NOUN "乙" =>
-        model root_field ordinary : (Nat → Nat) := Nat.succ =>
+        model ordinary : (Nat → Nat) := Nat.succ =>
           { explanation := "普通函数。" }
     | PUNCT "。"
 
-example : (mixed.model Bool).expected.dependent true = true := rfl
-example : (mixed.model Nat).expected.dependent 7 = 7 := rfl
-example : (mixed.model Bool).expected.ordinary 7 = 8 := rfl
+example : (mixed.model Bool).expected.functions.1 true = true := rfl
+example : (mixed.model Nat).expected.functions.1 7 = 7 := rfl
+example : (mixed.model Bool).expected.functions.2 7 = 8 := rfl
 
 /- A coordinator inherits the direct collection, even with an unrelated
 spelling. An explicit review outside that collection keeps its own value. -/
@@ -392,7 +394,7 @@ formalized_article collectionExample retained_from .enacted2020 where
   | S grouped source 5 "1"
     | NOUN collect members
       | NOUN "A" =>
-          model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj =>
           model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
@@ -747,7 +749,7 @@ formalized_article duplicateDifferenceRule retained_from .enacted2020 where
       | NUM "Y" => model total : Nat := 2 => { explanation := "Part." }
 
 -- Same words and operator, but one endpoint has disappeared.
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article repeatedEndpoint retained_from .enacted2020 where
   | S repeatedPair source 53 "1"
@@ -762,7 +764,7 @@ formalized_article repeatedEndpoint retained_from .enacted2020 where
               | (x, y) => repeatedPair.relation x y) => node }
 
 -- A sibling of the predicate cannot supply its local operator.
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article outsideOperator retained_from .enacted2020 where
   | S detachedPair source 54 "1"
@@ -843,7 +845,7 @@ example : paired.model.Shape := ⟨paired.left, paired.right⟩
 example : paired.model.expected.left = (paired.actor, paired.first) := rfl
 example : paired.model.expected.right = (paired.actor, paired.second) := rfl
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article swappedPredicates retained_from .enacted2020 where
   | S swapped source 134 "1"
@@ -980,13 +982,14 @@ formalized_article nestedScopeExample retained_from .enacted2020 where
 -- Evidence keys are scoped to their subtrees, irrespective of the POS.
 formalized_article conditionRoles retained_from .enacted2020 where
   | S keyedGroup source 152 "1"
+    model result : ObjectId := keyedGroup.first
     | NOUN .any
       | ADJ condition
-        | ADJ "a" => model root_field first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+        | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | NOUN condition
         | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
 
-example : keyedGroup.model.Shape := ⟨keyedGroup.first⟩
+example : keyedGroup.model.Shape := ⟨keyedGroup.result⟩
 
 -- Condition anchors and operators survive removal of every review.
 private def withoutReview (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
@@ -1261,7 +1264,7 @@ formalized_article relationArguments retained_from .enacted2020 where
 
 example : governedPair.model.Shape := ⟨governedPair.origin, governedPair.target⟩
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 formalized_article ambiguousArguments retained_from .enacted2020 where
   | S competingPair source 151 "1"
@@ -1677,7 +1680,7 @@ example : boundQueries.model.Shape := ⟨boundQueries.limit⟩
 #guard !boundQueries.meets 2 4 && boundQueries.forAction ⟨"vote"⟩ 3 4
 #guard !boundQueries.forAction ⟨"other"⟩ 3 4
 
-/-- error: the sentence needs a unique result or explicit root fields -/
+/-- error: the sentence needs a unique result or a model on the owning phrase -/
 #guard_msgs in
 open CnLaw.VotingThreshold in
 formalized_article ambiguousBoundExample retained_from .enacted2020 where
@@ -1859,16 +1862,15 @@ formalized_article reviewedExample retained_from .enacted2020 where
 legal interpretation for a modifier. -/
 formalized_article modifierExample retained_from .enacted2020 where
   | S qualified source 7 "1"
+    model headValue : ObjectId := qualified.target
     | NOUN
       | NOUN .adjunction
         | ADP "of"
         | NOUN "A" =>
-            model root_field entity : ObjectId := ⟨"fixture.a"⟩ => { explanation := "Entity." }
+            model entity : ObjectId := ⟨"fixture.a"⟩ => { explanation := "Entity." }
         | PART "x", { explanation := "Local modifier." }
       | NOUN "B" =>
-          model root_field target : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Target." }
-      , { formalization := fun node =>
-            model root_field headValue := qualified.target => node }
+          model target : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Target." }
 
 example : qualified.model.expected.headValue = (⟨"fixture.b"⟩ : ObjectId) := rfl
 #guard qualified.headValue != qualified.entity
@@ -1880,8 +1882,9 @@ example : qualified.model.expected.headValue = (⟨"fixture.b"⟩ : ObjectId) :=
 before an object. Neither token supplies a logical operator. -/
 formalized_article separatorExample retained_from .enacted2020 where
   | S separators source 29 "1"
+    model operands : (ObjectId × ObjectId × ObjectId) := (separators.first, separators.second, separators.target)
     | VERB
-      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | VERB "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | PUNCT "/"
       | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
       | PUNCT "/"
@@ -1892,8 +1895,9 @@ formalized_article separatorExample retained_from .enacted2020 where
 
 formalized_article reviewedSeparatorExample retained_from .enacted2020 where
   | S reviewedSeparators source 30 "1"
+    model operands : (ObjectId × ObjectId × ObjectId) := (reviewedSeparators.first, reviewedSeparators.second, reviewedSeparators.target)
     | VERB
-      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | VERB "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | PUNCT "/", { explanation := "Same note." }
       | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
       | PUNCT "/", { explanation := "Same note.", value := .term reviewedSeparators.target }
@@ -1906,8 +1910,9 @@ formalized_article reviewedSeparatorExample retained_from .enacted2020 where
 
 formalized_article overrideSeparatorExample retained_from .enacted2020 where
   | S overriddenSeparators source 130 "1"
+    model operands : (ObjectId × ObjectId × ObjectId) := (overriddenSeparators.first, overriddenSeparators.second, overriddenSeparators.target)
     | VERB
-      | VERB "A" => model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | VERB "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | PUNCT "/", { explanation := "Same note.", value := .term overriddenSeparators.target }
       | VERB "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
       | PUNCT "/", { explanation := "Same note.", value := .term overriddenSeparators.target }
@@ -2068,7 +2073,7 @@ formalized_article sameSentence retained_from .enacted2020 where
         model origin : ObjectId := ⟨"fixture.origin"⟩ => { explanation := "Original." }
     | VERB "uses"
     | NOUN "Widget" =>
-        use_term linked.sourceTerm as root_field copyOfA => { explanation := "Reused." }
+        use_term linked.sourceTerm as copyOfA => { explanation := "Reused." }
 
 example : linked.model.expected.copyOfA = linked.origin := rfl
 example : linked.copyOfA = linked.sourceTerm.exportedModel.value := rfl
@@ -2081,17 +2086,17 @@ formalized_article cyclicSentence retained_from .enacted2020 where
         model origin : ObjectId := cyclicReuse.copyOfA => { explanation := "Original." }
     | VERB "uses"
     | NOUN "Widget" =>
-        use_term cyclicReuse.sourceTerm as root_field copyOfA => { explanation := "Reused." }
+        use_term cyclicReuse.sourceTerm as copyOfA => { explanation := "Reused." }
 
 -- A modifier can read its following head without exporting either one.
 formalized_article internalOrder retained_from .enacted2020 where
   | S forwardRead source 130 "1"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN "modifier" =>
         model modifier := forwardRead.head => { explanation := "Uses the following head." }
     | NOUN "head" =>
         model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term forwardRead.action }
 
 example : forwardRead.model.Shape := ⟨forwardRead.action⟩
 example : forwardRead.modifier = forwardRead.head := rfl
@@ -2101,15 +2106,16 @@ example : forwardRead.modifier = forwardRead.head := rfl
 #guard_msgs in
 formalized_article internalCycle retained_from .enacted2020 where
   | S cyclicRead source 130 "2"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN "modifier" =>
         model modifier := cyclicRead.head => { explanation := "Uses the following head." }
     | NOUN "head" =>
         model head : ObjectId := cyclicRead.modifier => { explanation := "Cycle." }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term cyclicRead.action }
 
 formalized_article dependentAlias retained_from .enacted2020 where
   | S dependentExample source 130 "7"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN export_term groupTerm
       | NOUN "head" =>
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
@@ -2119,8 +2125,7 @@ formalized_article dependentAlias retained_from .enacted2020 where
           model owner := dependentExample.head =>
           model lookup : (ObjectId → Option ObjectId) :=
             (fun key => if key == dependentExample.other then some owner else none) => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term dependentExample.action }
 
 example : dependentExample.groupTerm.exportedModel.value = dependentExample.lookup := rfl
 example : dependentExample.model.Shape := ⟨dependentExample.action⟩
@@ -2128,6 +2133,7 @@ example : dependentExample.model.Shape := ⟨dependentExample.action⟩
 -- The exported model must also survive the equivalent local binding.
 formalized_article lookupViaLetExample retained_from .enacted2020 where
   | S lookupViaLet source 130 "7"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN export_term groupTerm
       | NOUN "head" =>
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
@@ -2138,8 +2144,7 @@ formalized_article lookupViaLetExample retained_from .enacted2020 where
           model lookup : (ObjectId → Option ObjectId) :=
             (let read := fun (key : ObjectId) => if key == lookupViaLet.other then some owner else none
              read) => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term lookupViaLet.action }
 
 example : lookupViaLet.groupTerm.exportedModel.value = lookupViaLet.lookup := rfl
 example : lookupViaLet.model.Shape := ⟨lookupViaLet.action⟩
@@ -2148,6 +2153,7 @@ example : lookupViaLet.model.Shape := ⟨lookupViaLet.action⟩
 #guard_msgs in
 formalized_article shadowedAlias retained_from .enacted2020 where
   | S shadowedExample source 130 "8"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN export_term groupTerm
       | NOUN "head" =>
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
@@ -2157,13 +2163,13 @@ formalized_article shadowedAlias retained_from .enacted2020 where
           model owner := shadowedExample.head =>
           model lookup : (ObjectId → Option ObjectId) :=
             (fun owner => if owner == shadowedExample.other then some owner else none) => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term shadowedExample.action }
 
 -- Only the local identity described by the attribution is eligible. Equal
 -- identifiers do not make a second node interchangeable with that identity.
 formalized_article ownedAttribute retained_from .enacted2020 where
   | S attributeExample source 130 "5"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN export_term groupTerm
       | NOUN "head" =>
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
@@ -2173,8 +2179,7 @@ formalized_article ownedAttribute retained_from .enacted2020 where
           model owner := attributeExample.head =>
           model description : (PropertyAttribution ObjectId ObjectId) :=
             ⟨owner, attributeExample.other⟩ => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term attributeExample.action }
 
 example : attributeExample.groupTerm.exportedModel.value = attributeExample.description := rfl
 example : attributeExample.model.Shape := ⟨attributeExample.action⟩
@@ -2183,6 +2188,7 @@ example : attributeExample.model.Shape := ⟨attributeExample.action⟩
 #guard_msgs in
 formalized_article wrongAttribute retained_from .enacted2020 where
   | S switchedSubject source 130 "6"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | NOUN export_term groupTerm
       | NOUN "head" =>
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
@@ -2192,8 +2198,7 @@ formalized_article wrongAttribute retained_from .enacted2020 where
           model owner := switchedSubject.head =>
           model description : (PropertyAttribution ObjectId ObjectId) :=
             ⟨switchedSubject.other, owner⟩ => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term switchedSubject.action }
 
 -- Independent rule results survive together. Their common input and
 -- the helper rule used to construct a result stay local to this tree.
@@ -2225,12 +2230,10 @@ example : coordinatedRules.model.Shape := ⟨coordinatedRules.firstRule, coordin
 -- different node is an independent result, even with the same type.
 formalized_article mixedResults retained_from .enacted2020 where
   | S mixedRules source 130 "8"
-    | VERB
+    | VERB model answer : ObjectId := mixedRules.intermediate
       | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
       , { formalization := fun node =>
-          model premise := (ruleFor mixedRules.left) =>
-          model intermediate := mixedRules.premise.effect =>
-          model root_field answer := mixedRules.intermediate => node }
+          model intermediate := (ruleFor mixedRules.left).effect => node }
     | VERB .conj
       | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
       , { formalization := fun node =>
@@ -2244,12 +2247,10 @@ example : mixedRules.model.Shape := ⟨mixedRules.answer, mixedRules.independent
 -- It must not make the whole sentence take an extra parameter.
 formalized_article privateTimeInput retained_from .enacted2020 where
   | S timeInput source 130 "8"
-    | VERB
+    | VERB model answer : ObjectId := (timeInput.intermediate Nat)
       | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
       , { formalization := fun node =>
-          model premise := (ruleFor timeInput.left) =>
-          model intermediate : (Type → ObjectId) := (fun _ => timeInput.premise.effect) =>
-          model root_field answer := (timeInput.intermediate Nat) => node }
+          model intermediate : (Type → ObjectId) := (fun _ => (ruleFor timeInput.left).effect) => node }
     | VERB .conj
       | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
       , { formalization := fun node =>
@@ -2263,6 +2264,7 @@ example : timeInput.model.Shape := ⟨timeInput.answer, timeInput.independent⟩
 -- a public result. The ordered output still reflects the original leaves.
 formalized_article privatePhraseOrder retained_from .enacted2020 where
   | S forwardPhrase source 130 "3"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | PART "modifier" =>
         model modifier := forwardPhrase.groupValue => { explanation := "Refers to the whole phrase." }
     | NOUN
@@ -2270,8 +2272,7 @@ formalized_article privatePhraseOrder retained_from .enacted2020 where
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
       , { formalization := fun node =>
           model groupValue := forwardPhrase.head => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term forwardPhrase.action }
 
 example : forwardPhrase.model.Shape := ⟨forwardPhrase.action⟩
 example : forwardPhrase.modifier = forwardPhrase.head := rfl
@@ -2281,6 +2282,7 @@ example : forwardPhrase.modifier = forwardPhrase.head := rfl
 #guard_msgs in
 formalized_article privatePhraseCycle retained_from .enacted2020 where
   | S backwardPhrase source 130 "4"
+    model action : ObjectId := ⟨"fixture.act"⟩
     | PART "modifier" =>
         model modifier := backwardPhrase.groupValue => { explanation := "Refers to the whole phrase." }
     | NOUN
@@ -2288,15 +2290,15 @@ formalized_article privatePhraseCycle retained_from .enacted2020 where
           model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
       , { formalization := fun node =>
           model groupValue := backwardPhrase.modifier => node }
-    | VERB "acts" =>
-        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+    | VERB "acts", { explanation := "Action.", value := .term backwardPhrase.action }
 
 -- Equal object identifiers and identical source words do not establish a shared
 -- registration. Only direct aliases of the source-bound owner inherit it.
 formalized_article registeredObjects retained_from .enacted2020 where
   | S namedObjects source 131 "1"
+    model organizations : (ObjectId × ObjectId) := (namedObjects.authority, namedObjects.place)
     | PROPN "Alpha" export_term organTerm =>
-        model root_field authority : ObjectId := (CnLaw.Organization.named ⟨"fixture.alpha"⟩) =>
+        model authority : ObjectId := (CnLaw.Organization.named ⟨"fixture.alpha"⟩) =>
           { explanation := "Named organization." }
     | PROPN "Alpha" export_term placeTerm =>
         model place : ObjectId := ⟨"fixture.alpha"⟩ =>
@@ -2318,14 +2320,13 @@ formalized_article referencedOrganization retained_from .enacted2020 where
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
-    | VERB
+    | VERB model known : Bool := (typedOwner.actor != CnLaw.Objects.ObjectRef.unidentified)
       | PROPN "Z" export_term actorTerm =>
           model owner : ObjectId := (CnLaw.Organization.named ⟨"fixture.z"⟩) =>
             { explanation := "Actor." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model actor : CnLaw.Objects.ObjectRef := (.object typedOwner.owner) =>
-          model root_field known := (typedOwner.actor != CnLaw.Objects.ObjectRef.unidentified) => node }
+          model actor : CnLaw.Objects.ObjectRef := (.object typedOwner.owner) => node }
 
 example : typedOwner.model.Shape := ⟨typedOwner.members, typedOwner.known⟩
 example : typedOwner.actorTerm.exportedModel.value = ObjectRef.object typedOwner.owner := rfl
@@ -2364,10 +2365,10 @@ open CnLaw.Organization in
 -- sentence record. Fixing the output interface does not suppress conditions.
 formalized_article sourceOnlyCondition retained_from .enacted2020 where
   | S privateEvidence source 58 "1"
+    model action : ObjectId := ⟨"fixture.x"⟩
     | NOUN condition
       | NOUN "A" => model premise : ObjectId := ⟨"fixture.premise"⟩ => { explanation := "Evidence." }
-    | VERB "X" =>
-        model root_field action : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Result." }
+    | VERB "X", { explanation := "Result.", value := .term privateEvidence.action }
     | NOUN "B"
 
 example : privateEvidence.model.Shape := ⟨privateEvidence.action⟩

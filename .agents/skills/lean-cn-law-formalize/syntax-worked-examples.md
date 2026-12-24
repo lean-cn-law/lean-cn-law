@@ -52,22 +52,18 @@
 
 人工例句「凭证齐备且在有效期内，机关受理申请。」里，分别声明两个东西：**条件判断**和**主体、行为、对象组成的关系**。只登记三个标识，还不能回答「哪一个机关、以什么关系、对应哪一类事项」。
 
-执行版的原文树只写一次。在两个范围对应的节点上，使用已有写法：
+执行版的原文树只写一次。用普通 `model conditions := FactStatus.and` 绑定条件判断。受理关系覆盖整句，可直接在句首绑定；三个端点仍来自各自命名的词节点。
 
 ```lean
--- 条件节点：缺证不会被判成否定。
-model root_field conditions : FactStatus → FactStatus → FactStatus :=
-  FactStatus.and => node
-
--- 受理子句：机关、受理、申请已在各自词节点命名。
-model scope : (Instant : Type) → EditionClock Instant →
-    TemporalRelation Instant ObjectId ObjectId ObjectId :=
-  (fun _ clock => ⟨office, process, application,
-    ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
-      clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩) => node
+| S acceptApplication source 1 "1"
+  model scope : ((Instant : Type) → EditionClock Instant →
+      TemporalRelation Instant ObjectId ObjectId ObjectId) :=
+    (fun _ clock => ⟨acceptApplication.office, acceptApplication.process, acceptApplication.application,
+      ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
+        clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩)
 ```
 
-同句模型中，短名 `office`、`process`、`application` 取现有词节点；短名适用于例中短语上的普通 `model`；同句另一个 `root_field` 如需读取已声明的根字段，先用 `句名.字段`，不要假定兄弟根字段已在短名作用域。父短语的根字段先登记，不能引用其下尚未声明为根字段的词叶。前序句用 `句名.字段`，其中句名是 `| S` 后的首个标识；有版本差异时按版核对。字段不能互相循环，不另生成别名。父层只需给已有对象赋一个局部关系时，用普通 `model`；只有整句要导出的字段才写 `root_field`。复合类型可直接写，已有括号写法仍可用。
+同句或跨句可直接按 `句名.节点名` 引用。模型之间的依赖由声明确定，版次和时点按原节点的法源核对。
 
 [完整可运行夹具](../../../tests/fixtures/authoring/relations/AuthorRelationExample.lean)（`lake env lean tests/fixtures/authoring/relations/AuthorRelationExample.lean`）在相同输入上逐个改变条件和三个关系端点，并查生效前的未知结果。这只演示怎样发出有法源、版次的查询，不给真实机关授权，也不认定一次受理已发生。
 

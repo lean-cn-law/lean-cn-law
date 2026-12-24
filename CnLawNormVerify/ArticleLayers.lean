@@ -176,12 +176,6 @@ private partial def authoredRulePlans (f : FileMap) (s : Syntax) : List Json :=
       else s.getArgs.toList.flatMap (authoredRulePlans f)
     | _ => s.getArgs.toList.flatMap (authoredRulePlans f)
 
-private partial def handwrittenRootFields (f : FileMap) (s : Syntax) : List Json :=
-  if s.getAtomVal == "root_field" then
-    [styleFinding f "obsolete root_field annotation; read the named node or bind the semantic result" s]
-  else
-    s.getArgs.toList.flatMap (handwrittenRootFields f)
-
 /-- A direct literal already supplies the token. Grammar-only retained markers
 can inherit their real relation without a handwritten token constructor. -/
 private partial def literalWordWrappers (f : FileMap) (s : Syntax) : List Json :=
@@ -259,7 +253,6 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
       let lines := layers context.fileMap command
       if includeStyle then
         style := (authoredRulePlans context.fileMap command).reverse ++ style
-        style := (handwrittenRootFields context.fileMap command).reverse ++ style
         style := (manualSentenceValues context.fileMap command).reverse ++ style
         style := (literalWordWrappers context.fileMap command).reverse ++ style
       let start := (context.fileMap.toPosition (command.getPos?.getD ⟨0⟩)).line

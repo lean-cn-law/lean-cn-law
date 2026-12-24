@@ -189,7 +189,6 @@ class ArticleBoundary(unittest.TestCase):
                 '    | NOUN "Y"\n'
                 '  | S bound source "4" ({ value := do let x ← some 1; pure x })\n'
                 '    | NOUN "Z"\n'
-                '    | NOUN "U" => model root_field oldField := 1 => { explanation := "legacy" }\n'
                 '    | NOUN "F" => model currentField := 1 => { explanation := "root_field" }\n'
                 '    | VERB "V" => model r := { applies := id, blocked := fun _ => false } => { explanation := "r" }\n'
                 '    | NOUN "N" => model q := CnLaw.Syntax.CompiledCondition.fact => { explanation := "q" }\n'
@@ -208,7 +207,6 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(stage_error, ci_error)
             self.assertIn("spelling-only: unboundPronoun", stage_error)
             self.assertEqual(stage_error.count("handwritten compiled condition"), 1, stage_error)
-            self.assertEqual(stage_error.count("obsolete root_field annotation"), 1, stage_error)
             self.assertEqual(stage_error.count("handwritten rule applicability"), 2, stage_error)
             self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
@@ -277,6 +275,11 @@ run_cmd do
   let binding := " sample : Nat := 1 => { explanation := \"fixture\" }"
   unless (Parser.runParserCategory env `term ("model" ++ binding)).isOk do
     throwError "unified model failed to parse"
+  if (Parser.runParserCategory env `term ("model root_field" ++ binding)).isOk then
+    throwError "removed model output annotation still parses"
+  if (Parser.runParserCategory env `term
+      "use_term other.term as root_field sample => sample").isOk then
+    throwError "removed term output annotation still parses"
   let phrase := fun keyword => Parser.runParserCategory env `articlePhraseExport (keyword ++ " parts := (a, b)")
   unless (phrase "model").isOk do
     throwError "phrase-local model failed to parse"
