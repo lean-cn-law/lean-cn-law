@@ -119,7 +119,7 @@ private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
     r == ({ kind := .prohibition, who := "任何民族",
             what := ban.quotation.dropEnd 1 |>.toString, quote := ban.quotation } : CnLaw.Norm) &&
     ban.expected.targetedRule.effect == .prohibition &&
-    ban.expected.targetedActions == [ban.expected.discrimination, ban.expected.oppression] &&
+    ban.expected.targetedActions == [ethnicConductBans.discrimination, ethnicConductBans.oppression] &&
     ethnicConductBans.targetScope == .universal &&
     ethnicConductBans.targets.map (·.subject) == [ethnicConductBans.protectedCommunity, ethnicConductBans.protectedCommunity]
   | _ => false

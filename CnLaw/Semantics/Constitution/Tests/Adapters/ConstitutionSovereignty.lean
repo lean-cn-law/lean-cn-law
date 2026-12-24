@@ -65,7 +65,12 @@ def matters : Aspect third (ObjectId × ObjectId) where
           [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) &&
         m.actor == first.expected.holder && m.action.key == "cn.constitution.art2.managePublicAffairs" &&
         publicManagement.manageEconomy == m.action && publicManagement.manageSociety == m.action &&
-        m.legalBasis.key == "cn.constitution.art2.legalBasis" && m.channels.key == "cn.constitution.channelsAndForms"
+        publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
+        publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
+        m.management.activeStatus (.established, fun _ => .established) == .established &&
+        [publicManagement.legalBasis, publicManagement.channels].all (fun required =>
+          m.management.activeStatus (.established,
+            fun key => if key == required then .negated else .established) == .negated)
     then [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) else []
   mapping := { entries := [(String.join (publicManagement.components.dropLast.map (·.text)),
                  [(publicManagement.action, ⟨"cn.constitution.stateAffairs"⟩),
@@ -75,5 +80,13 @@ def matters : Aspect third (ObjectId × ObjectId) where
   compare mapping :=
     { relation := .right, actor := "人民", prerequisites := ["依照法律规定"], auditModelOmissions := true,
       decode := fun text => mapping.decode ("人民" ++ text) }
+
+-- Changing only the supplied rule must change the audit outcome.
+#guard
+  let source := third.expected
+  let weakened := { source.management with
+    applies := fun (scope, observe) => scope.and (observe publicManagement.channels) }
+  !(matters.select source).isEmpty &&
+    (matters.select { source with management := weakened }).isEmpty
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty

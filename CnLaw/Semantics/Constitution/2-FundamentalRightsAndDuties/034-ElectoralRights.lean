@@ -272,10 +272,13 @@ private def eligibility := votingAndCandidacy.entitlementFor
 open CnLaw.Syntax in
 #guard (ClauseTree.compilePredicates votingAndCandidacy.syntax).toOption.any fun plan =>
   plan.inputs == [`deprivationBasis, `deprivationAct, `politicalRights] &&
-    let m := votingAndCandidacy.model.expected
-    m.deprivationBasis == votingAndCandidacy.deprivationBasis &&
-    m.deprivationAct == votingAndCandidacy.deprivationAct &&
-    m.politicalRights == votingAndCandidacy.politicalRights
+    votingAndCandidacy.syntax.positionedSubtrees.filterMap (fun (_, node) => do
+      let key ← node.value.cat.conditionInput
+      guard (plan.inputs.contains key)
+      return (key, ← node.value.cat.conditionObject)) ==
+      [(`deprivationBasis, votingAndCandidacy.deprivationBasis),
+       (`deprivationAct, votingAndCandidacy.deprivationAct),
+       (`politicalRights, votingAndCandidacy.politicalRights)]
 
 -- Same text, same observations. Only the scope operator or a bound operand changes.
 section

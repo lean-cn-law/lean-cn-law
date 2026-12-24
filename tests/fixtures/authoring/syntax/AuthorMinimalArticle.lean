@@ -982,11 +982,11 @@ formalized_article conditionRoles retained_from .enacted2020 where
   | S keyedGroup source 152 "1"
     | NOUN .any
       | ADJ condition
-        | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
+        | ADJ "a" => model root_field first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | NOUN condition
         | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
 
-example : keyedGroup.model.Shape := ⟨keyedGroup.first, keyedGroup.second⟩
+example : keyedGroup.model.Shape := ⟨keyedGroup.first⟩
 
 -- Condition anchors and operators survive removal of every review.
 private def withoutReview (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
@@ -2358,6 +2358,24 @@ open CnLaw.Organization in
   states.all fun a => states.all fun b =>
     let observe := fun key => if key == clausalDuty.premise then a else .undetermined
     clausalDuty.effect.activeStatus (.established, observe, b) == a.and b
+
+
+-- A named evidence operand remains in the source, outside the exported
+-- sentence record. Fixing the output interface does not suppress conditions.
+formalized_article sourceOnlyCondition retained_from .enacted2020 where
+  | S privateEvidence source 58 "1"
+    | NOUN condition
+      | NOUN "A" => model premise : ObjectId := ⟨"fixture.premise"⟩ => { explanation := "Evidence." }
+    | VERB "X" =>
+        model root_field action : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Result." }
+    | NOUN "B"
+
+example : privateEvidence.model.Shape := ⟨privateEvidence.action⟩
+open CnLaw.Organization in
+#guard
+  (privateEvidence.syntax.fieldOccurrence? ``privateEvidence.premise).isSome &&
+  (privateEvidence.syntax.compileBoundConditions (.single `premise (id : FactStatus → FactStatus))).toOption.any
+    (fun plan => plan.evaluate .undetermined == .undetermined)
 
 end CnLaw.AuthorMinimalArticle
 

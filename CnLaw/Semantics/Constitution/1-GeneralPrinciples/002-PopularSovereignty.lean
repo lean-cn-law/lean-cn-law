@@ -577,15 +577,15 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
       ⟨id, [], [⟨id, key, answer, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun day records =>
     publicManagement.managementAt
-      ⟨day, [⟨m.legalBasis, [reading], []⟩, ⟨m.channels, [reading], []⟩], records, fun _ _ => true⟩
+      ⟨day, [⟨publicManagement.legalBasis, [reading], []⟩, ⟨publicManagement.channels, [reading], []⟩], records, fun _ _ => true⟩
       event method m.actor m.action m.socialAffairs
-  let legal := record event method m.legalBasis true
-  let used := record event method m.channels true
+  let legal := record event method publicManagement.legalBasis true
+  let used := record event method publicManagement.channels true
   query 20201201 [legal, used] == some .established &&
-    query 20201201 [record event other m.legalBasis true, used] == some .undetermined &&
-    query 20201201 [record other method m.legalBasis true, used] == some .undetermined &&
-    query 20201201 [legal, record event other m.channels true] == some .undetermined &&
-    query 20201201 [record event method m.legalBasis false, used] == some .negated &&
+    query 20201201 [record event other publicManagement.legalBasis true, used] == some .undetermined &&
+    query 20201201 [record other method publicManagement.legalBasis true, used] == some .undetermined &&
+    query 20201201 [legal, record event other publicManagement.channels true] == some .undetermined &&
+    query 20201201 [record event method publicManagement.legalBasis false, used] == some .negated &&
     query 20201202 [legal, used] == some .undetermined
 
 end CnLaw.ConstitutionArticle2Checks
@@ -728,8 +728,8 @@ private def definitionControl (change : Norm → Norm → Norm) :=
 
 #guard match align snapshot [article2.reviewProjection] management.reading.source with
   | .aligned [r] => r.kind == .right && management.expected.management.effect.1 == r.kind && r.cond == ["依照法律规定"] &&
-      management.expected.legalBasis.key == "cn.constitution.art2.legalBasis" &&
-      management.expected.channels.key == "cn.constitution.channelsAndForms" &&
+      publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
+      publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
       publicManagement.managementConditions .established .undetermined == .undetermined
   | _ => false
 
@@ -892,7 +892,7 @@ private def sharedManagementFields (r : Norm) : Bool := Id.run do
   [m.stateAffairs, m.economyCulture, m.socialAffairs].all fun matter =>
     let check := query m.actor m.action matter
     check full == some .established &&
-    [m.channels, m.legalBasis].all fun missing =>
+    [publicManagement.channels, publicManagement.legalBasis].all fun missing =>
       check (fun domain input =>
         if domain == matter && input == missing then .undetermined else .established) == some .undetermined &&
       check (fun domain input =>

@@ -4771,24 +4771,8 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     -- Lower it to the same stable term ID and interpretation collector.
     let render : TSyntax `term := ⟨← supplyWordReviewText text render.raw⟩
     let condition := (conditionWordName? render).filter fun name => inputs.contains name.getId
-    -- A named condition is already a sentence input. Promote only its own
-    -- lexical model, never a sibling or a model in its review expression.
-    -- Subject-governed rules bind their operands directly. A condition
-    -- needs a source identity, not a second field in the result record.
-    let render ← match condition with
-      | some key => do
-        if inRule then pure render
-        else
-          let raw ← render.raw.rewriteBottomUpM fun node => do
-            let some word := wordModel? node | return node
-            let `(model $id:ident : $ty:term := $v:term
-                  $[at_slot $anchor:term]? => $body:term) := word |
-              return node
-            unless id.getId == key.getId do return node
-            return (markWordModel (← `(model root_field $id : $ty := $v
-              $[at_slot $anchor]? => $body))).raw
-          pure (⟨raw⟩ : TSyntax `term)
-      | none => pure render
+    -- Recording a condition does not choose a sentence result field.
+    -- The declaration still has a source occurrence and may be read by name.
     let render ← match exported with
       | some id =>
         let render ← if tag.getId == `PROPN || tag.getId == `NOUN then

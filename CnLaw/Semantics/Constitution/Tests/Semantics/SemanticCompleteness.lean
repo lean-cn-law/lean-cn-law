@@ -17,8 +17,6 @@ open CnLaw.Semantics.Constitution.PersonalFreedom
 
 /-! Audited inputs: Article 2(3) shared conditions and Article 37(3) actions.
 Unlisted provisions do not yet have semantic-completeness certification. -/
-private def model := prohibitDetentionAndSearch.model.expected
-
 #guard [`detentionAction, `deprivationAction, `restrictionAction, `searchAction].all
   (hasUniqueInputLeaf prohibitDetentionAndSearch.syntax)
 
@@ -79,14 +77,14 @@ private def libertyProbe (action : ObjectId) :
     some (.undetermined, .negated)⟩
 
 private def conductProbes :=
-  [model.detentionAction, model.deprivationAction, model.restrictionAction].map libertyProbe ++
-  [⟨model.searchAction, some (.negated, .established), some (.negated, .negated),
+  [prohibitDetentionAndSearch.detentionAction, prohibitDetentionAndSearch.deprivationAction, prohibitDetentionAndSearch.restrictionAction].map libertyProbe ++
+  [⟨prohibitDetentionAndSearch.searchAction, some (.negated, .established), some (.negated, .negated),
     some (.negated, .undetermined)⟩]
 
 #guard ignoredInputs conductOutput (fun _ => .negated) conductProbes == []
 #guard ignoredInputs (fun evidence =>
-    conductOutput (fun id => if id == model.searchAction then .negated else evidence id))
-    (fun _ => .negated) conductProbes == [model.searchAction]
+    conductOutput (fun id => if id == prohibitDetentionAndSearch.searchAction then .negated else evidence id))
+    (fun _ => .negated) conductProbes == [prohibitDetentionAndSearch.searchAction]
 
 section InheritedProjection
 open CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -149,7 +147,7 @@ private def management := publicManagement.model.expected
 -- Same checker; the source supplies the key and the legal observation.
 private def managementProbes :
     List (EvidenceProbe ObjectId (Option FactStatus)) :=
-  [management.legalBasis, management.channels].map fun input =>
+  [publicManagement.legalBasis, publicManagement.channels].map fun input =>
     ⟨input, some .established, some .negated, some .undetermined⟩
 
 private def queryManagement (matter : ObjectId) (evidence : ObjectId → FactStatus) :=
@@ -162,7 +160,7 @@ private def queryManagement (matter : ObjectId) (evidence : ObjectId → FactSta
 
 #guard ignoredInputs (fun evidence =>
     queryManagement management.stateAffairs
-      (fun id => if id == management.legalBasis then .established else evidence id))
-    (fun _ => .established) managementProbes == [management.legalBasis]
+      (fun id => if id == publicManagement.legalBasis then .established else evidence id))
+    (fun _ => .established) managementProbes == [publicManagement.legalBasis]
 
 end Article2

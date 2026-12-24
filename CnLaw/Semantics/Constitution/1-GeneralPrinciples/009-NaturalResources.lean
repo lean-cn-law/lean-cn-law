@@ -55,7 +55,7 @@ formalized_article article9
               model openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
           , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
-        | NOUN export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
+        | NOUN condition resourceHead export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
           | ADJ "自然" =>
               model naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
                 { explanation := "限定这里所指的资源类别，不把所有财产都并入。" }
@@ -114,7 +114,7 @@ formalized_article article9
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
       | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
-        | S .acl  -- AI 层级原文：从句｜由法律规定属于集体所有的
+        | S .acl condition collectiveModeHead  -- AI 层级原文：从句｜由法律规定属于集体所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
             | ADP "由" =>
                 model prescribedBy : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
@@ -147,7 +147,7 @@ formalized_article article9
           | PART "的" =>
               model byLaw := FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
-        | NOUN collect exceptionResources  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
+        | NOUN .any collect exceptionResources condition  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
           | NOUN "森林" =>
               model exceptionForest := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
@@ -181,16 +181,28 @@ formalized_article article9
           formalization := fun node =>
             model ownershipFor :
               ((ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus × FactStatus) :=
-              (fun classify rights =>
-                let common := classify resourceOwnership.resources
-                let listed := (resourceOwnership.listedResources.map classify).foldl FactStatus.or .negated
-                let scope := if resourceOwnership.openExamples then common else common.and listed
-                let excepted := (resourceOwnership.exceptionResources.map classify).foldl
-                  resourceOwnership.exceptionKinds .negated
-                if resourceOwnership.quantified == .universal then
-                  resourceOwnership.ownership
-                    (scope, excepted, rights resourceOwnership.collectiveOwnerMode)
-                else (.undetermined, .undetermined)) =>
+              (let tree := resourceOwnership.syntax
+               let domain := (tree.compileBoundConditions
+                 (.single `resourceHead (fun classify : ObjectId → FactStatus => classify resourceOwnership.resources))
+                 (withinClauseOf := some ``resourceOwnership.resourceHead)).toOption
+               let exceptionScope :=
+                 (tree.compileBoundConditions
+                   (evidence := (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
+                   (withinClauseOf := some ``resourceOwnership.ownership)).toOption
+               fun classify rights =>
+                 match domain, exceptionScope with
+                 | some governing, some exception =>
+                   let common := governing.evaluate classify
+                   let listed := (resourceOwnership.listedResources.map classify).foldl FactStatus.or .negated
+                   let scope := if resourceOwnership.openExamples then common else common.and listed
+                   if resourceOwnership.quantified == .universal then
+                     let status := exception.evaluate fun key =>
+                       if key == resourceOwnership.collectiveModeHead then
+                         rights resourceOwnership.collectiveOwnerMode
+                       else classify key
+                     resourceOwnership.ownership (scope, status, .established)
+                   else (.undetermined, .undetermined)
+                 | _, _ => (.undetermined, .undetermined)) =>
             model ownershipForLegalBasis :
               ((ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → FactStatus) → FactStatus × FactStatus) :=
@@ -669,4 +681,21 @@ open CnLaw.Syntax in
   (resourceOwnership.syntax.enclosingClauseAt? address).any fun path =>
     (resourceOwnership.syntax.subtreeAt path).any fun clause =>
       String.join ((ClauseTree.components clause).map (·.text)) == "由法律规定属于集体所有的"
+-- The same source names and case distinguish an optional listed class
+-- from a cumulative requirement. Only the exception group's operator changes.
+#guard
+  let source := resourceOwnership.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := source.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.conditionGrouping == some .any then node.withConditionGrouping .all else node
+  let facts := fun key =>
+    if key == resourceOwnership.forest || key == resourceOwnership.collectiveModeHead then
+      FactStatus.established else .negated
+  let read := fun (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
+    (tree.compileBoundConditions (withinClauseOf := some ``resourceOwnership.ownership) :
+      Except ConditionError (CompiledCondition (CnLaw.Objects.ObjectId → FactStatus))).toOption.map
+      (fun plan => plan.evaluate facts)
+  source.components.map (·.text) == changed.components.map (·.text) &&
+    read source == some .established && read changed == some .negated
+
 CNLAW-END-TESTS -/

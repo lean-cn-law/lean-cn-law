@@ -486,19 +486,30 @@ def ClauseTree.compileCondition (tree : ClauseTree Component)
     Except ConditionError (CompiledCondition Facts) :=
   tree.compileOperands fun _ => fact
 
-/-- Read each bound predicate in its original role. Only explicitly grouped
-conditions contribute. A missing binding or unsupported role is a structural
-error, separate from an unknown observation in a valid case. -/
+/-- Compile marked conditions with the same typed evidence binding used
+by rule queries. The case provider supplies observations for source operands. -/
+def ClauseTree.compileBoundConditions {Component : Type u} (tree : ClauseTree Component)
+    (evidence : ConditionEvidence.{u} Facts := by infer_instance)
+    (withinClauseOf : Option Lean.Name := none) :
+    Except ConditionError (CompiledCondition Facts) :=
+  match withinClauseOf with
+  | none => evidence.compile tree ConditionGrouping.evaluate fun _ => id
+  | some field => do
+    let some (path, _) := tree.fieldOccurrence? field | throw .missingRoot
+    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+    let some part := tree.subtreeAt clause | throw .invalidScope
+    evidence.compile part ConditionGrouping.evaluate fun _ => id
+
+/-- Read each bound predicate in its original role. -/
 def ClauseTree.compilePredicates (tree : ClauseTree Component) :
     Except ConditionError (CompiledCondition ((ObjectId → FactStatus) × (ObjectId → FactStatus))) :=
-  tree.compileOperands (inferInstance : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus))).reader
+  tree.compileBoundConditions
 
-/-- Compile in source order and check all required inputs. A moved operand
-or an unavailable source model cannot silently drop one of the readers. -/
+/-- Compile in source order and check all required inputs. -/
 def ClauseTree.compileInputs (tree : ClauseTree Component)
     (readers : List (Lean.Name × (Facts → FactStatus))) :
     Except ConditionError (CompiledCondition Facts) :=
-  (ConditionEvidence.ofReaders readers).compile tree ConditionGrouping.evaluate fun _ => id
+  tree.compileBoundConditions (.ofReaders readers)
 
 /-- A nonempty positional evidence interface. The index counts the
 remaining inputs after the first, so a single input is just a status. -/
@@ -526,7 +537,7 @@ selected edition. Never assign slots by walking an unchecked tree. -/
 def ClauseTree.compileTuple (tree : ClauseTree Component)
     (first : Lean.Name) (rest : List Lean.Name) :
     Except ConditionError (CompiledCondition (EvidenceTuple rest.length)) :=
-  (ConditionEvidence.tuple first rest).compile tree ConditionGrouping.evaluate fun _ => id
+  tree.compileBoundConditions (.tuple first rest)
 
 /-- Compile the tree once, leaving the evidence context open. The observation
 may use a dated relation, an authority check or a computed comparison.
