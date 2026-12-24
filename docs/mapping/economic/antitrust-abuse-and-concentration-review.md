@@ -11,11 +11,11 @@
 
 | 条款 | 前提与边界 | 证明 |
 | --- | --- | --- |
-| 22 | 具有市场支配地位、实施法定列举滥用行为且无正当理由时，第22条第1款禁令成立；第（七）项由执法机构认定，属开放列举。 | `art22_abuse_bar_iff`, `art22_abuse_bar_negated_iff`, `art22_algorithm_bar_iff`, `art22_dominance_or_dominant` |
+| 22 | 具有市场支配地位、实施法定列举滥用行为且无正当理由时，第22条第1款禁令成立；第（七）项由执法机构认定，属开放列举。 | `art22_abuse_bar_iff`, `art22_abuse_bar_negated_iff`, `art22_algorithm_bar_iff`, `art22_dominance_or_dominant`, `source_provisions_verified`, `art22_dominance_undetermined` |
 | 23 | 第23条要求认定支配地位时逐项依据法定列举因素，五项核心因素均纳入考量方满足完整依据门控。 | `art23_bases_fail_closed` |
-| 24 | 第（一）项单个经营者相关市场份额达到二分之一时，推定条件成立；采用整数交叉相乘比较，份额数据未核或分母为零保持未定。 | `art24_single_half_boundary`, `art24_pair_two_thirds_boundary`, `art24_triple_three_quarters_boundary`, `art24_small_share_no_reverse_inference`, `art24_rebuttal_iff` |
+| 24 | 第（一）项单个经营者相关市场份额达到二分之一时，推定条件成立；采用整数交叉相乘比较，份额数据未核或分母为零保持未定。 | `art24_single_half_boundary`, `art24_pair_two_thirds_boundary`, `art24_triple_three_quarters_boundary`, `art24_small_share_no_reverse_inference`, `art24_rebuttal_iff`, `art24_small_share_undetermined_when_not_below` |
 | 25 | 经营者合并、取得控制权或施加决定性影响三种法定情形择一成立即构成经营者集中。 | `art25_concentration_iff` |
-| 27 | 第（一）项路径：参与集中的一个经营者拥有其他每个经营者百分之五十以上有表决权股份或资产时，本项豁免条件成立。 | `art27_half_inclusive_and_exemption`, `art27_undetermined_no_exemption_inference` |
+| 27 | 第（一）项路径：参与集中的一个经营者拥有其他每个经营者百分之五十以上有表决权股份或资产时，本项豁免条件成立。 | `art27_half_inclusive_and_exemption`, `art27_undetermined_no_exemption_inference`, `art27_single_controller_unverified_undetermined` |
 | 28 | 申报书、竞争影响说明、集中协议与经审计上一会计年度财务会计报告四项共同构成第28条第1款列明材料要求。 | `art28_materials_fail_closed`, `art28_content_fail_closed` |
 | 29 | 文件资料不完备且逾期未补交时，第29条「视为未申报」的法律拟制成立。 | `art29_deemed_unfiled_iff` |
 | 30 | 自收到符合第28条规定的文件资料之日起三十日内为初步审查法定期限，按整数日精确计数。 | `art30_thirty_day_window`, `art30_pre_decision_bar_iff`, `art30_clearance_iff` |

@@ -517,6 +517,48 @@ theorem art36_publication_iff (prohibitionDecision conditionsDecision : FactStat
       prohibitionDecision = .established ∨ conditionsDecision = .established := by
   cases prohibitionDecision <;> cases conditionsDecision <;> decide
 
+/-- 全部模型法源条号与对应法条逐字一致，未发生条号漂移。 -/
+theorem source_provisions_verified :
+    art22AbuseBar.provision.article = ArticleId.ordinary 22 ∧
+    art22AlgorithmBar.provision.article = ArticleId.ordinary 22 ∧
+    art22DominanceDefinition.provision.article = ArticleId.ordinary 22 ∧
+    art23StatutoryBases.provision.article = ArticleId.ordinary 23 ∧
+    art24SingleHalf.provision.article = ArticleId.ordinary 24 ∧
+    art24SmallShareExclusion.provision.article = ArticleId.ordinary 24 ∧
+    art24Rebuttal.provision.article = ArticleId.ordinary 24 ∧
+    art25ConcentrationForm.provision.article = ArticleId.ordinary 25 ∧
+    art27SingleControllerShare.provision.article = ArticleId.ordinary 27 ∧
+    art27ExemptionPermission.provision.article = ArticleId.ordinary 27 ∧
+    art28FilingMaterials.provision.article = ArticleId.ordinary 28 ∧
+    art29DeemedUnfiled.provision.article = ArticleId.ordinary 29 ∧
+    art30PreDecisionBar.provision.article = ArticleId.ordinary 30 ∧
+    art31ReviewPeriodBar.provision.article = ArticleId.ordinary 31 ∧
+    art32SuspensionGrounds.provision.article = ArticleId.ordinary 32 ∧
+    art33ReviewFactors.provision.article = ArticleId.ordinary 33 ∧
+    art34ProhibitionDuty.provision.article = ArticleId.ordinary 34 ∧
+    art34NonProhibitionPermission.provision.article = ArticleId.ordinary 34 ∧
+    art35ConditionalClearance.provision.article = ArticleId.ordinary 35 ∧
+    art36PublicationDuty.provision.article = ArticleId.ordinary 36 ∧
+    art38NationalSecurityReview.provision.article = ArticleId.ordinary 38 := by
+  decide
+
+/-- 第22条第3款两项能力均未核定时，支配地位定义要件保持未定，不塌缩为否定。 -/
+theorem art22_dominance_undetermined :
+    art22DominanceDefinition.expected .established .undetermined .undetermined = .undetermined := by
+  decide
+
+/-- 第24条第2款份额恰为十分之一时既非不足十分之一，也不反推为应当推定，保持未定。 -/
+theorem art24_small_share_undetermined_when_not_below :
+    art24SmallShareExclusion.expected .established 1 10 .established = .undetermined ∧
+    art24SmallShareExclusion.expected .established 1 9 .established = .undetermined := by
+  decide
+
+/-- 第27条第（一）项持股数据未核定时保持未定，不塌缩为不满足豁免。 -/
+theorem art27_single_controller_unverified_undetermined :
+    art27SingleControllerShare.expected 1 2 .undetermined = .undetermined ∧
+    art27CommonOwnerShare.expected 1 2 .undetermined = .undetermined := by
+  decide
+
 /-- 第38条国家安全审查义务与经营者集中构成事实分属独立判断，集中事实未核不影响国安审查并行义务成立。 -/
 theorem art38_security_review_parallel :
     art38NationalSecurityReview.expected .established .established = .established ∧
