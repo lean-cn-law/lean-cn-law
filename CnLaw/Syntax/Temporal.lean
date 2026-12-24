@@ -32,7 +32,6 @@ structure LocalSyntaxCandidate where
   When modifiers is empty, supply one current target for the host. -/
   fromTargets : List Lean.Name := []
   target : Lean.Name
-  separator : Option Lean.Name := none
   reason : String
   deriving Repr
 

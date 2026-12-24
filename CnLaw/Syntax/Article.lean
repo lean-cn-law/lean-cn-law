@@ -989,6 +989,38 @@ private def candidateLocations (node : ClauseTree Component) :
     (finish, ((start, finish), label) :: entries)
   (walk 0).2
 
+/-- Source gaps between a direct conjunct and its preceding sibling.
+The native relation provides the scope; punctuation is not a legal operator. -/
+private def candidateCoordinationGaps (node : ClauseTree Component) :
+    List (CandidateSpan × String) :=
+  let isMarker := fun (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) =>
+    label.terminal?.isSome &&
+      match label.cat.linguistic with
+      | some (.lex .PUNCT) | some (.lex .CCONJ) => true
+      | _ => false
+  let walk : Nat → Nat × PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component) ×
+      List (CandidateSpan × String) := node.fold fun label children => fun start =>
+    let (finish, direct, nested) := children.foldl
+      (fun (cursor, direct, nested) child =>
+        let (last, childLabel, gaps) := child cursor
+        (last, direct ++ [((cursor, last), childLabel)], nested ++ gaps))
+      (start + (if label.terminal?.isSome then 1 else 0),
+        ([] : List (CandidateSpan × PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component))),
+        ([] : List (CandidateSpan × String)))
+    let gaps : List (CandidateSpan × String) := direct.zipIdx.filterMap fun ((_, right), index) =>
+      if right.cat.dependency != some .conj then none else
+        let previous := (direct.take index).reverse
+        let markers := previous.takeWhile (isMarker ∘ Prod.snd)
+        match markers.getLast?, markers.head? with
+        | some first, some last =>
+          if markers.length >= previous.length then none else
+            let text := String.join (markers.reverse.filterMap fun (_, marker) =>
+              marker.terminal?.map (fun word => word.2.text))
+            some ((first.1.1, last.1.2), text)
+        | _, _ => none
+    (finish, label, nested ++ gaps)
+  (walk 0).2.2
+
 /-- Check this attachment delta against the same edition's tree, not against
 the displayed names. The delta retains the original word leaves. It does not
 prove that either analysis is preferable or has a different legal effect. -/
@@ -1003,8 +1035,7 @@ def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List Stri
     | [(span, _)] => some span
     | _ => none
   let refs := (active.flatMap fun (_, candidate) =>
-    candidate.modifiers.flatten ++ candidate.fromTargets ++ [candidate.target] ++
-      candidate.separator.toList).eraseDups
+    candidate.modifiers.flatten ++ candidate.fromTargets ++ [candidate.target]).eraseDups
   let unavailable := refs.filterMap fun name => match (node.syntaxReferenceMatches name).length with
     | 0 => some s!"missing syntax candidate reference `{name}`"
     | 1 => none
@@ -1026,16 +1057,6 @@ def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List Stri
       (pieces.drop (i + 1)).any (spanOverlap left)
     let continuous := groups.all fun group =>
       (group.zip (group.drop 1)).all fun (left, right) => left.2 == right.1
-    let separatorFits := candidate.separator.all fun name =>
-      (located.find? (fun (_, label) => hasSyntaxReference label name)).any fun (span, label) =>
-        let isSeparator := label.terminal?.isSome &&
-          match label.cat.linguistic with
-          | some (.lex .CCONJ) | some (.lex .SCONJ) | some (.lex .PUNCT) => true
-          | _ => false
-        isSeparator && (pieces.any fun part => part.2 ≤ span.1) &&
-          (pieces.any fun part => span.2 ≤ part.1) &&
-          !pieces.any (spanOverlap span)
-    (if !separatorFits then ["syntax candidate separator must separate two source pieces"] else []) ++
     (if sourceTargets.length != groups.length then ["syntax candidate needs one current target per modifier group"] else []) ++
     (if candidate.reason.trimAscii.isEmpty then ["syntax candidate needs a stated reason"] else []) ++
     (if groups.any (·.isEmpty) || (pieces ++ sourceTargets ++ [target]).any empty then
@@ -1127,9 +1148,22 @@ def ClauseTree.layout (node : ClauseTree Component) : Layout :=
         some [String.join (tokens.map SourceComponent.text)]
         else candidate.modifiers.mapM fun refs => (refs.mapM resolve).map String.join
       let target ← resolve candidate.target
-      let evidence ← match candidate.separator with
-        | some name => (resolve name).map fun text => s!"前两项之间有「{text}」，"
-        | none => some ""
+      let evidence ← if candidate.modifiers.length < 2 then some "" else do
+        let locations := candidateLocations node
+        let resolveSpan := fun name =>
+          match locations.filter (fun (_, label) => hasSyntaxReference label name) with
+          | [(span, _)] => some span
+          | _ => none
+        let spans ← candidate.modifiers.mapM (·.mapM resolveSpan)
+        let gaps := candidateCoordinationGaps node
+        pure (String.join ((spans.zip (spans.drop 1)).zipIdx.flatMap
+          fun ((left, right), index) =>
+            match left.getLast?, right.head? with
+            | some a, some b => gaps.filterMap fun (gap, text) =>
+                if a.2 == gap.1 && b.1 == gap.2 then
+                  some s!"第{index + 1}、{index + 2}项之间有「{text}」，"
+                else none
+            | _, _ => []))
       let subjects := String.join (modifiers.map fun text => s!"「{text}」")
       let action := if modifiers.length == 1 then "也可直接修饰" else "并列修饰"
       pure ("句法候选（非默认）", s!"{subjects}{action}「{target}」。{evidence}{candidate.reason}")
@@ -3398,10 +3432,6 @@ private partial def bindModelPhrases (mapping : Name) (inputs : Array NamedModel
   if let `(NodeProjection.refWord $node:ident $slot:term $review:term) := (⟨tree⟩ : TSyntax `term) then
     let head : TSyntax `term := ⟨tree[0]⟩
     return ((← `($head $(localRef node) $slot $review)).raw, #[])
-  if let `(NodeProjection.pairedWord $left:ident $right:ident $slot:term $review:term) :=
-      (⟨tree⟩ : TSyntax `term) then
-    let head : TSyntax `term := ⟨tree[0]⟩
-    return ((← `($head $(localRef left) $(localRef right) $slot $review)).raw, #[])
   match tree with
   | .node info kind args =>
     let mut children := #[]
@@ -3429,9 +3459,9 @@ syntax (name := articleCollectedTerm) "|" ident str (articleNodeWindow)? " use_t
 syntax (name := articleWrittenLeaf) "|" ident str ("." ident)? : articleIndentedLine
 syntax (name := articleWrittenReviewedLeaf) "|" ident str ("." ident)?
   (&" export_term " ident)? " => " term : articleIndentedLine
--- A lexical node may point to one local relation (or the two members it separates).
+-- A lexical node may point to one local relation.
 -- Only distinct, reused source anchors need an explicit slot.
-syntax (name := articleWrittenLinkedLeaf) "|" ident str "[" ident (", " ident)? "]"
+syntax (name := articleWrittenLinkedLeaf) "|" ident str "[" ident "]"
   (&" at_slot " ident)? colGt "," term:max : articleIndentedLine
 -- An empty reference is an explicit request for the direct parent's relation.
 -- It is never inferred from the POS or spelling of the leaf.
@@ -3466,7 +3496,7 @@ syntax articleModelIntro ident : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
   "|" ident ("." ident)* (articleNodeWindow)?
-  articlePhraseExport* ("(" ident " := " term ")")? ("[" ident "]")?
+  articlePhraseExport* ("(" ident " := " term ")")?
   colGt many1Indent(ppLine colEq articleIndentedLine)
   (colGt "," term:max)?) : articleIndentedLine
 
@@ -3611,9 +3641,6 @@ private partial def supplyWordReviewText (text : TSyntax `str) (tree : Syntax) :
   | `(NodeProjection.refWord $node:ident $slot:term $review:term) =>
     let head : TSyntax `term := ⟨tree[0]⟩
     return (← `($head $node $slot $(← fillProjection review))).raw
-  | `(NodeProjection.pairedWord $left:ident $right:ident $slot:term $review:term) =>
-    let head : TSyntax `term := ⟨tree[0]⟩
-    return (← `($head $left $right $slot $(← fillProjection review))).raw
   | `(NodeProjection.fixedModifierWord $sentence:term $slot:term $select:term $review:term) =>
     let head : TSyntax `term := ⟨tree[0]⟩
     return (← `($head $sentence $slot $select $(← fillProjection review))).raw
@@ -3644,7 +3671,6 @@ private partial def writtenQuotation (stx : Syntax) : String :=
 
 private inductive IndentedParentRelation where
   | projected (name : TSyntax `ident) (pairedMarkers : Bool)
-  | pair (first second slot : TSyntax `ident)
   | grammatical (quotation : Option String)
 
 /-- Only named relations on immediate child phrases are coordination members.
@@ -3653,7 +3679,7 @@ member. The typed projection checks the actual model values during elaboration. 
 private def directPhraseRelation (line : TSyntax `articleIndentedLine) : Option (TSyntax `ident) :=
   match line with
   | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $_exports:articlePhraseExport*
-      ($_name:ident := $_model:term) $[[$_pair:ident]]? $_children:articleIndentedLine* $[, $_note:term]?) =>
+      ($_name:ident := $_model:term) $_children:articleIndentedLine* $[, $_note:term]?) =>
     some _name
   | _ => none
 
@@ -3666,7 +3692,7 @@ private def directConjunct (line : TSyntax `articleIndentedLine) : Bool :=
     dep.any (·.getId == `conj)
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]? => $_val:term) =>
     dep.any (·.getId == `conj)
-  | `(articleIndentedLine| | $_tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_model:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* $[, $_note:term]?) =>
+  | `(articleIndentedLine| | $_tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_model:term)]? $_children:articleIndentedLine* $[, $_note:term]?) =>
     marks.any (·.getId == `conj)
   | _ => false
 
@@ -3686,7 +3712,7 @@ branches cannot certify a stable export. -/
 private partial def stableWordExport (key : Name) (line : TSyntax `articleIndentedLine) : Bool :=
   match line with
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $_dep:ident]? export_term $id:ident => $_render:term) => id.getId == key
-  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $children:articleIndentedLine* $[, $_review:term]?) =>
     window.isNone && children.any (stableWordExport key)
   | _ => false
 
@@ -3720,7 +3746,7 @@ private def exportedWordDeclaration (words : Array NamedModelWord) (mapping : Na
 -- supply a shared relation in editions where it has no text.
 private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
   match line with
-  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $children:articleIndentedLine* $[, $_review:term]?) =>
     window.isNone && children.any hasStablePrinting
   | _ => !containsVersionedNode line.raw
 
@@ -3756,13 +3782,13 @@ private def flatCollection (line : Syntax) : Bool := Id.run do
 private def inferCollectedDependencies (line : Syntax) : Syntax := Id.run do
   unless flatCollection line do return line
   -- Preserve the original tokens, term exports, evidence and source locations.
-  let parts := line[7].getArgs.mapIdx fun i child =>
+  let parts := line[6].getArgs.mapIdx fun i child =>
     if i == 0 || i % 2 == 1 then child else
       child.setArg 3 (mkNullNode #[mkAtomFrom child ".", mkIdentFrom child `conj])
-  return line.setArg 7 (line[7].setArgs parts)
+  return line.setArg 6 (line[6].setArgs parts)
 
 /-- Only structural words marked by the direct phrase's attachment
-can omit a grammatical link. A named projection or pair is a different
+can omit a grammatical link. A named projection is a different
 choice. A version-specific conjunct alone cannot license a stable link. -/
 def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
   match (⟨owner⟩ : TSyntax `articleIndentedLine) with
@@ -3806,10 +3832,6 @@ private def directSeparator (parent : Option IndentedParentRelation)
   unless directConjunct right && hasStablePrinting left && hasStablePrinting right do return false
   match parent with
   | some (.grammatical _) => return ![`PUNCT, `CCONJ].contains left.raw[1].getId
-  | some (.pair first second _) =>
-    -- A separator may inherit a pair only between the very two projections.
-    return (directPhraseRelation left).map (·.getId) == some first.getId &&
-      (directPhraseRelation right).map (·.getId) == some second.getId
   | _ => return false
 
 /-- Compile an inherited marker to the same typed projection as an explicitly
@@ -3852,12 +3874,6 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
         | some review => pure review
         | none => `({ explanation := "" })
       `(articleIndentedLine| | $tag $text [$name] $[at_slot $slot]? , $review)
-    | some (.pair first second anchor) =>
-      if slot.isSome then Macro.throwErrorAt line "the parent declares the coordination anchor"
-      let review ← match note with
-        | some review => pure review
-        | none => `({ explanation := "" })
-      `(articleIndentedLine| | $tag $text [$first, $second] at_slot $anchor , $review)
     | some (.grammatical quotation) =>
       if slot.isSome then Macro.throwErrorAt line "a grammatical relation has no model anchor"
       if [`NOUN, `PROPN, `VERB, `ADJ, `NUM].contains tag.getId then
@@ -3935,8 +3951,8 @@ private def localWord (kind : Name) (node : TSyntax `articleIndentedLine)
 
 private def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
     Option (TSyntax `articleIndentedLine × TSyntax `articleIndentedLine) := do
-  let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
-  if marks.any (·.getId != `conj) || window.isSome || name.isSome || pair.isSome then failure
+  let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
+  if marks.any (·.getId != `conj) || window.isSome || name.isSome then failure
   for spec in exports do
     unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do failure
   if pos.getId != category || children.any directConjunct then failure
@@ -3973,12 +3989,12 @@ private partial def nominalFields? (line : TSyntax `articleIndentedLine) :
   if localWord `NOUN line || localWord `NOUN line (some `conj) then
     let #[key] := selectedWordIds line.raw | none
     return (key, #[])
-  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
   guard (tag.getId == `NOUN && marks.all (·.getId == `conj) && window.isNone &&
     exports.all (fun e => match e with
       | `(articlePhraseExport| export_term $_:ident [$_parts:str,*]) => true
       | `(articlePhraseExport| export_term $_:ident) => true
-      | _ => false) && name.isNone && pair.isNone && !children.any directConjunct)
+      | _ => false) && name.isNone && !children.any directConjunct)
   let mut head := none
   let mut fields := #[]
   for child in children do
@@ -4241,7 +4257,7 @@ private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Opt
     | _ => none
   if keys.isEmpty then return none
   let #[key] := keys | Macro.throwErrorAt line "duplicate condition anchor"
-  let hits := (line.raw[7].getArgs.flatMap conditionRoots).filter fun id =>
+  let hits := (line.raw[6].getArgs.flatMap conditionRoots).filter fun id =>
     key.all (·.getId == id.getId)
   let #[found] := hits | Macro.throwErrorAt line "condition must name a unique operand within this scope"
   return some found.getId
@@ -4325,7 +4341,6 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     let anchor := mkIdentFrom text path
     let (selected, slot) ← match relation with
       | some (.projected name _) => pure (.projected name false, some anchor)
-      | some (.pair first second _) => pure (.pair first second anchor, none)
       | _ => Macro.throwErrorAt depth "the selected ancestor must declare a typed relation"
     let marker ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
     lowerIndentedLine (← inheritParentRelation (some selected) marker) mapping ancestors path
@@ -4341,7 +4356,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     let note ← wordReview review
     `(labelledTree| (ClauseTree.indexLexical (ClauseTree.writtenTokenUsing $pos $text (fun spelling =>
         ClauseTree.word (reviewedWord spelling $value $note))) $value))
-  | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident $[, $second:ident]?]
+  | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident]
         $[at_slot $anchor:ident]? , $annotation:term) => do
     let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
     let anchor := anchor.map fun id => quote id.getId
@@ -4352,12 +4367,9 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
           CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
     let direct := mkIdentFrom tag `NodeProjection.localWord
     let reused := mkIdentFrom tag `NodeProjection.refWord
-    let paired := mkIdentFrom tag `NodeProjection.pairedWord
-    let render ← match second, anchor with
-      | none, none => `($direct $reference $review)
-      | none, some slot => `($reused $reference $slot $review)
-      | some second, some slot => `($paired $reference $second $slot $review)
-      | some _, none => Macro.throwErrorAt line "give the coordination its own anchor with at_slot"
+    let render ← match anchor with
+      | none => `($direct $reference $review)
+      | some slot => `($reused $reference $slot $review)
     `(labelledTree| (ClauseTree.writtenTokenUsing $pos $text (fun _ => $render)))
   | `(articleIndentedLine| | $tag:ident $text:str $[. $relation:ident]? , $annotation:term) =>
     let `({ $fields:structInstField,* }) := annotation |
@@ -4408,7 +4420,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     let tree ← lowerDependency (← `(ClauseTree.writtenToken $pos $text)) relation
     `(labelledTree| ($tree))
   | `(articleIndentedLine| | $tag:ident ⟨$word⟩) => `(labelledTree| [$tag ⟨$word⟩])
-  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
+  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     let endpoints ← clauseEndpoints children
     let marks := if supporting then marks.filter (fun m => !([`conditional, `purpose].contains m.getId)) else marks
     let (modes, marks) := marks.partition (fun m => [`not, `all, `any].contains m.getId)
@@ -4446,7 +4458,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
           Macro.throwErrorAt line "expected multiple condition modifiers and a single head"
         children.mapM fun c => do
           unless modifier c do return none
-          let #[id] := c.raw[7].getArgs.flatMap conditionRoots |
+          let #[id] := c.raw[6].getArgs.flatMap conditionRoots |
             Macro.throwErrorAt c "a condition phrase requires exactly one typed root field"
           return some id.getId
       else pure anchors
@@ -4491,10 +4503,8 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     let children := children.map lexicalCoordinator
     if scopeKey.isSome then
       review := some (← nodeReading review (← `({ adjunctDistribution := .distributive })))
-    let parent ← match name, pair with
-      | some _, some anchor =>
-        Macro.throwErrorAt anchor "a parent must select exactly one relation for its inherited markers"
-      | some name, none =>
+    let parent ← match name with
+      | some name =>
         let markers := children.filterMap fun child => match child with
           | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) => some tag.getId
           | `(articleIndentedLine| | $tag:ident $_text:str , { $fields:structInstField,* }) =>
@@ -4502,15 +4512,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
                 !hasWordReviewValue fields.getElems then some tag.getId else none
           | _ => none
         pure (some (.projected name ((markers.filter (· != `PART)) == #[`ADP, `VERB])) : Option IndentedParentRelation)
-      | none, some anchor =>
-        let members := children.filter fun child =>
-          (directPhraseRelation child).isSome || directConjunct child
-        let #[left, right] := members |
-          Macro.throwErrorAt anchor "a paired parent requires exactly two direct named relations"
-        let (some first, some second) := (directPhraseRelation left, directPhraseRelation right) |
-          Macro.throwErrorAt anchor "both members of a paired parent must name their relations"
-        pure (some (.pair first second anchor))
-      | none, none =>
+      | none =>
         if hasGrammarRelation marks children then
           pure (some (.grammatical (some (String.join (children.toList.map (writtenQuotation ·.raw))))))
         else pure none
@@ -4735,7 +4737,7 @@ private partial def selectedAnchors (wanted : Option (Name → Bool)) (role : TS
 
 private partial def anchorSelectedLine (wanted : Option (Name → Bool)) (parent : TSyntax `term)
     (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `articleIndentedLine) := do
-  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) := line |
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) := line |
     return ⟨← selectedAnchors wanted parent line.raw⟩
   let role ← if tag.getId == `S then `(PhraseKind.sentence)
     else if children.any (fun c => directConjunct c && !containsVersionedNode c.raw) then `(PhraseKind.coordination)
@@ -4744,7 +4746,7 @@ private partial def anchorSelectedLine (wanted : Option (Name → Bool)) (parent
     else if [`VERB, `AUX, `ADJ].contains tag.getId then `(PhraseKind.predicate)
     else pure parent
   let nested ← children.mapM (anchorSelectedLine wanted role)
-  `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $nested:articleIndentedLine* $[, $review:term]?)
+  `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $nested:articleIndentedLine* $[, $review:term]?)
 
 private def numberedChild (child : TSyntax `articleIndentedLine) :=
   child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
@@ -4871,7 +4873,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       let selection ← termSelection tag collection words
       `(articleIndentedLine| | $tag:ident $[$window:articleNodeWindow]? $selection:articlePhraseExport $words:articleIndentedLine* , $review:term)
     | _ => pure line
-  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) := line | return (line, bindings)
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) := line | return (line, bindings)
   let windows ← match window with
     | none => pure windows
     | some window => do pure (windows.push (← nodeWindowBounds window))
@@ -4904,13 +4906,13 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)
       bindings := bindings.push ⟨id, some value, members, windows, false, none⟩
     | _ => keep := keep.push spec
-  let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $nested:articleIndentedLine* $[, $review:term]?)
+  let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $nested:articleIndentedLine* $[, $review:term]?)
   return (result, bindings)
 
 /-- Numbered children select the edition-specific evaluator on their own.
 A target type is useful only when operands need a common coercion. -/
 private partial def hasDerivedSelection (s : Syntax) : Bool :=
-  if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) :=
+  if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $children:articleIndentedLine* $[, $_review:term]?) :=
       (⟨s⟩ : TSyntax `articleIndentedLine) then
     let declared := exports.any fun spec =>
       match spec with
@@ -4956,7 +4958,7 @@ private partial def selectedLeafWindows (line : TSyntax `articleIndentedLine)
       $window:articleNodeWindow => $render:term) := line then
     let some word := conditionWordName? render | return acc
     return acc.insert word.getId (parents.push (← nodeWindowBounds window))
-  if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) := line then
+  if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $children:articleIndentedLine* $[, $_review:term]?) := line then
     let parents ← match window with
       | none => pure parents
       | some window => pure (parents.push (← nodeWindowBounds window))
@@ -5175,13 +5177,13 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
       unless containsVersionedNode branch.raw do
         Macro.throwErrorAt branch "all alternatives must specify an edition range"
     `(RetainedNode.byEdition $defaults [$branches,*])
-  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) => do
+  | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     if let some window := window then
-      let plain ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?)
+      let plain ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?)
       return ← restrict window (← lowerRetainedLine inlineModel defaults editions plain)
     let sources := exports.filterMap phraseSource?
     unless sources.size == exports.size && sources.size ≤ 1 && name.isNone &&
-        relation.isNone && pair.isNone do
+        relation.isNone do
       Macro.throwErrorAt line "edition-dependent export or model binding is not yet supported on the varied parent"
     let (kinds, relations) := marks.partition fun mark => [`adjunction, `projection].contains mark.getId
     unless kinds.size ≤ 1 && relations.size ≤ 1 do
@@ -5453,7 +5455,7 @@ private def grammaticalArguments (mapping : Name) (children : Array (TSyntax `ar
   let #[predicate] := children.filter (fun c => c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
     c.raw[1].getId == `VERB) | return children
   let mut slots := ({} : NameSet).insert agent.getId
-  let parts := predicate.raw[7].getArgs.map fun n => (⟨n⟩ : TSyntax `articleIndentedLine)
+  let parts := predicate.raw[6].getArgs.map fun n => (⟨n⟩ : TSyntax `articleIndentedLine)
   for part in parts do
     if localWord `VERB part then
       if let #[verb] := selectedWordIds part.raw then slots := slots.insert verb.getId
@@ -5504,7 +5506,7 @@ private def relationOperands (children : Array (TSyntax `articleIndentedLine))
       for c in children do
         for line in c.raw.topDown do
           unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do continue
-          let parts := line[7].getArgs
+          let parts := line[6].getArgs
           if parts.any (fun x => localWord `NOUN ⟨x⟩ (some `conj)) then
             for part in parts do
               if localWord `NOUN ⟨part⟩ || localWord `NOUN ⟨part⟩ (some `conj) then
@@ -5518,7 +5520,7 @@ private def relationOperands (children : Array (TSyntax `articleIndentedLine))
     | _ => false
   for p in attributes do
     let nested := fun (phrase : Syntax) => Id.run do
-      let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_key:ident := $_val:term)]? $[[$_pair:ident]]? $parts:articleIndentedLine* , $note:term) := (⟨phrase⟩ : TSyntax `articleIndentedLine) | return false
+      let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_key:ident := $_val:term)]? $parts:articleIndentedLine* , $note:term) := (⟨phrase⟩ : TSyntax `articleIndentedLine) | return false
       return parts.any (fun part => (part.raw.find? (owns p)).isSome) &&
         attributes.any (fun q => (note.raw.find? (owns q)).isSome)
     if children.any (fun child => (child.raw.find? nested).isSome) then continue
@@ -5581,7 +5583,7 @@ private def inferPhraseResult (domains : NameMap QueryDomain) (deferred : Array 
   let mut chains := #[]
   let mut operators : NameSet := {}
   for child in children do
-    let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $_children:articleIndentedLine* , $review:term) := child | continue
+    let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $_children:articleIndentedLine* , $review:term) := child | continue
     let some (_, some body) ← splitPhraseFields review | continue
     let `(fun $node:ident => $chain:term) := body | continue
     let mut current := chain

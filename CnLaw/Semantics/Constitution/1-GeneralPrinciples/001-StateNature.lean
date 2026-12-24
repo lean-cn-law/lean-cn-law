@@ -54,7 +54,7 @@ formalized_article article1
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的
             | NOUN  -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政
-              | VERB [coordination]  -- AI 层级原文：动词短语｜工人阶级领导的、以工农联盟为基础的
+              | VERB  -- AI 层级原文：动词短语｜工人阶级领导的、以工农联盟为基础的
                   | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜工人阶级领导的
                       (leadershipRef := NodeProjection.field stateNature.subjectBinding
                         `leadership .modifier (fun shape => (shape.workers, shape.leading, shape.regime)))
@@ -181,7 +181,6 @@ formalized_article article1
                         [`peoplesDemocraticDictatorshipTerm, `politicalSystem]]
                       fromTargets := [`peoplesDemocraticDictatorshipTerm,`peoplesDemocraticDictatorshipTerm,`socialismTerm]
                       target := `stateTerm
-                      separator := some `coordination
                       reason := "第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
                         "这不是排除候选的规则；候选尚不参与法律推理。" }] }
               | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm =>

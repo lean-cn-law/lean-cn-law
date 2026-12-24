@@ -21,6 +21,18 @@ run_cmd do
     if (parse (before ++ " condition_input" ++ after)).isOk then
       throwError "retired condition syntax accepted"
 
+-- Native conjunction replaces the retired binary punctuation-pair interfaces.
+run_cmd do
+  let env ← Lean.getEnv
+  let parse := fun text => Lean.Parser.runParserCategory env `term text
+  for (current, retired) in [
+      ("(| VERB\n  | VERB\n    | VERB \"x\")",
+       "(| VERB\n  | VERB [coordination]\n    | VERB \"x\")"),
+      ("(| VERB\n  | PUNCT \"、\" [left] at_slot coord , {})",
+       "(| VERB\n  | PUNCT \"、\" [left, right] at_slot coord , {})")] do
+    unless (parse current).isOk do throwError "invalid coordination control"
+    if (parse retired).isOk then throwError "retired punctuation-pair syntax accepted"
+
 -- Local evidence groups need neither a subordinate clause nor a second operation.
 /-- error: expected a predicate head or conjunct in the condition -/
 #guard_msgs in
@@ -1807,8 +1819,17 @@ run_cmd do
     | CCONJ "+" through .amended2004 => { explanation := "scope" }
     | NOUN "B" .obj through .amended2004 => someValue)
   let resolves := fun (line : TSyntax `articleIndentedLine) =>
-    let children : Array (TSyntax `articleIndentedLine) := (parsed line)[7].getArgs.map (⟨·⟩)
-    finalCoordinator children 1 (some ⟨children[1]!.raw[4]⟩)
+    match (⟨parsed line⟩ : TSyntax `articleIndentedLine) with
+    | `(articleIndentedLine| | $_tag:ident $children:articleIndentedLine*) =>
+      let members : Array (TSyntax `articleIndentedLine) := children
+      match members with
+      | #[_, middle, _] =>
+        match middle with
+        | `(articleIndentedLine| | $_pos:ident $_text:str $window:articleNodeWindow => $_review:term) =>
+          finalCoordinator members 1 (some window)
+        | _ => false
+      | _ => false
+    | _ => false
   unless resolves dated && !resolves changed && !resolves wrongRole do
     throwError "a coordinator must not outlive or guess the window of an optional member"
   unless directGrammarMarker (parsed list) `CCONJ && !directGrammarMarker (parsed detached) `CCONJ &&
