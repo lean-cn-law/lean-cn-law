@@ -2340,6 +2340,25 @@ run_cmd do
       (lookup ``namedObjects.place).isNone && (lookup ``computedIdentity).isNone do
     throwError "organization provenance did not follow exactly the named definition"
 
+
+-- An authored clausal subject uses the same rule generation path as a
+-- qualified nominal subject. No explicit subject-to-rule forwarding is needed.
+formalized_article governedClausalSubject retained_from .enacted2020 where
+  | S clausalDuty source 58 "1"
+    | S .csubj condition
+      | VERB "A" => model premise : ObjectId := ⟨"fixture.premise"⟩ => { explanation := "Premise." }
+    | VERB model effect := CnLaw.NKind.duty
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Action." }
+      | NOUN condition
+        | NOUN "B" => model eligible : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Recipient." }
+
+open CnLaw.Organization in
+#guard
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun a => states.all fun b =>
+    let observe := fun key => if key == clausalDuty.premise then a else .undetermined
+    clausalDuty.effect.activeStatus (.established, observe, b) == a.and b
+
 end CnLaw.AuthorMinimalArticle
 
 namespace CnLaw.MovingCitation

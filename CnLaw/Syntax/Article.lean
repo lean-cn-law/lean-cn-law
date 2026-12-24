@@ -4607,7 +4607,7 @@ private def subjectRequirements (lines : Array (TSyntax `articleIndentedLine)) :
         if dep.getId == `nsubj then subjects := subjects.push none
       continue
     let marks := line.raw[2].getArgs.map (·[1].getId)
-    if marks.contains `nsubj then
+    if marks.contains `nsubj || marks.contains `csubj then
       subjects := subjects.push ((← conditionAnchor? line).map (mkIdentFrom line ·))
     else if line.raw[1].getId == `VERB then predicates := predicates.push line
   if subjects.all Option.isNone then return {}
@@ -4925,7 +4925,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let governed := if collections.isEmpty then none else scopedCoordination tag children
     let subjects := (children.zip anchors).filterMap fun (c, key) =>
       if c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-          c.raw[2].getArgs.any (fun mark => mark[1].getId == `nsubj) then key else none
+          c.raw[2].getArgs.any (fun mark => [`nsubj, `csubj].contains mark[1].getId) then key else none
     let sharedSubject := grouped && !subjects.isEmpty
     let unary := !grouped && bindsCondition line.raw
     if subjects.size > 1 then Macro.throwErrorAt line "ambiguous condition subject"
