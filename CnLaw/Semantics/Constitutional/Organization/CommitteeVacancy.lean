@@ -102,7 +102,8 @@ theorem chair_open_in_recess :
 /-- 会议主持与补位所需的事实输入。`chairInOffice` 指主任委员在任，
 `chairAble` 指其能够履职；`chairVacant` 指主任委员席位空缺；
 `viceChairAvailable` 指副主任委员可到会；`plenaryNomination` 指主席团在代表中提名；
-`plenaryVote` 指大会拟表决补选。 -/
+`plenaryVotePassed` 指大会补选表决已通过（尚未通过为 `.negated`，尚未核定为 `.undetermined`）；
+该字段只表示表决结果，不表示具体人选已经产生或就任。 -/
 @[legal_model] structure CommitteeSituation where
   inPlenarySession : Bool
   chairInOffice : FactStatus
@@ -110,7 +111,7 @@ theorem chair_open_in_recess :
   chairVacant : FactStatus
   viceChairAvailable : FactStatus
   plenaryNomination : FactStatus
-  plenaryVote : FactStatus
+  plenaryVotePassed : FactStatus
 
 /-- 第三十六条主任委员主持委员会会议和委员会的工作。副主任委员仅协助，
 条文未设委托代行或代理主任委员的授权。外部核定的主任委员在任且能履职时成立。 -/
@@ -139,11 +140,13 @@ theorem chair_open_in_recess :
    authorizedPresider⟩
 
 /-- 主任委员席位空缺的补位路径。大会闭会期间常务委员会的任免范围不含主任委员，
-故空缺成立时没有本条可依据的补位路径；大会期间须由主席团在代表中提名并会议表决。
-空缺是否成立不明时补位状态保持未定。 -/
+故空缺成立时没有本条可依据的补位路径；大会期间须由主席团在代表中提名并经会议表决通过
+（`plenaryVotePassed = .established`）。空缺是否成立不明时补位状态保持未定。
+本判断只表示本模型下是否存在法定补位路径，不表示具体人选已经产生或就任；
+表决未通过时补位不能成立。 -/
 @[legal_model] def chairCanBeFilled (f : CommitteeSituation) : FactStatus :=
   if f.chairVacant = .established then
-    if f.inPlenarySession then f.plenaryNomination.and f.plenaryVote else .negated
+    if f.inPlenarySession then f.plenaryNomination.and f.plenaryVotePassed else .negated
   else if f.chairVacant = .undetermined then .undetermined
   else .negated
 
@@ -151,9 +154,9 @@ theorem chair_open_in_recess :
   ⟨{ source := art34p3
      methods := [.literal, .systematic]
      supporting := [⟨art36p1, .relatedProvision, "主持权专属于主任委员，补位空缺关系会议能否依法进行。"⟩]
-     conclusion := "闭会期间常务委员会不能任免主任委员，故该期间不存在依第三十四条补位主任委员的路径；大会期间须由主席团在代表中提名并交付大会表决。"
-     scopeNote := "只核对本模块已建模的两条路径对主任委员空缺的处理，不判断是否存在其他法定补选或临时主持机制；空缺事实未定时补位状态保持未定。"
-     externalFacts := ["是否处于大会闭会期间、主任委员席位是否空缺、主席团是否提名以及大会是否完成补选表决。"] },
+     conclusion := "闭会期间常务委员会不能任免主任委员，故该期间不存在依第三十四条补位主任委员的路径；大会期间须由主席团在代表中提名并经大会表决通过。该结论只判断法定补位路径是否存在，不推定具体人选已经产生或就任。"
+     scopeNote := "只核对本模块已建模的两条路径对主任委员空缺的处理，不判断是否存在其他法定补选或临时主持机制；空缺事实未定时补位状态保持未定；表决未通过时补位不能成立。"
+     externalFacts := ["是否处于大会闭会期间、主任委员席位是否空缺、主席团是否提名以及大会补选表决是否已通过。"] },
    chairCanBeFilled⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。闭会期间主任委员席位空缺时，
@@ -163,19 +166,86 @@ theorem recess_no_fill (f : CommitteeSituation) (h : f.inPlenarySession = false)
     chairFillModel.expected f = .negated := by
   simp [chairFillModel, chairCanBeFilled, h, hv]
 
+/-- 防误报；不作为缺陷入库；待法学复核。补位入口对任意记录的完整三态返回值：
+成立恰为大会期间、空缺已核、主席团提名与补选表决通过四者俱备；否定为闭会已核空缺、
+或已核空缺且大会期间提名或表决任一项被否、或空缺已否；未定为空缺未核、或大会期间
+已核空缺且提名与表决均未被否但至少一项未定。本条覆盖空缺优先分支，并把合取中
+一项否、另一项未的情形归入否定而非未定。 -/
+theorem chairCanBeFilled_iff (f : CommitteeSituation) :
+    (chairFillModel.expected f = .established ↔
+      f.inPlenarySession = true ∧ f.chairVacant = .established ∧
+        f.plenaryNomination = .established ∧ f.plenaryVotePassed = .established) ∧
+    (chairFillModel.expected f = .negated ↔
+      f.chairVacant = .negated ∨
+        (f.chairVacant = .established ∧ f.inPlenarySession = false) ∨
+        (f.chairVacant = .established ∧ f.inPlenarySession = true ∧
+          (f.plenaryNomination = .negated ∨ f.plenaryVotePassed = .negated))) ∧
+    (chairFillModel.expected f = .undetermined ↔
+      f.chairVacant = .undetermined ∨
+        (f.chairVacant = .established ∧ f.inPlenarySession = true ∧
+          f.plenaryNomination ≠ .negated ∧ f.plenaryVotePassed ≠ .negated ∧
+            (f.plenaryNomination = .undetermined ∨ f.plenaryVotePassed = .undetermined))) := by
+  cases hv : f.chairVacant <;> cases hp : f.inPlenarySession <;>
+    cases hn : f.plenaryNomination <;> cases hvt : f.plenaryVotePassed <;>
+    simp [chairFillModel, chairCanBeFilled, FactStatus.and, hv, hp, hn, hvt] <;> decide
+
 /-- 防误报；不作为缺陷入库；待法学复核。大会期间的补位须同时有空缺事实、
-主席团提名与补选表决。 -/
+主席团提名与补选表决通过。 -/
 theorem plenary_fill_iff (f : CommitteeSituation) :
     chairFillModel.expected f = .established ↔
       f.inPlenarySession = true ∧ f.chairVacant = .established ∧
-        f.plenaryNomination = .established ∧ f.plenaryVote = .established := by
-  by_cases hv : f.chairVacant = .established
-  · by_cases hp : f.inPlenarySession = true
-    · simp [chairFillModel, chairCanBeFilled, hv, hp, FactStatus.and_eq_established_iff]
-    · simp [chairFillModel, chairCanBeFilled, hv, hp]
-  · by_cases hu : f.chairVacant = .undetermined
-    · simp [chairFillModel, chairCanBeFilled, hv, hu]
-    · simp [chairFillModel, chairCanBeFilled, hv, hu]
+        f.plenaryNomination = .established ∧ f.plenaryVotePassed = .established :=
+  (chairCanBeFilled_iff f).1
+
+/-- 防误报；不作为缺陷入库；待法学复核。空缺未核时补位状态优先保持未定，
+不受会期、提名与表决输入影响。 -/
+theorem chair_fill_undetermined_vacancy_priority (f : CommitteeSituation)
+    (h : f.chairVacant = .undetermined) :
+    chairFillModel.expected f = .undetermined := by
+  simp [chairFillModel, chairCanBeFilled, h]
+
+/-- 防误报；不作为缺陷入库；待法学复核。已核空缺且大会期间，提名或表决任一项被否时，
+即使另一项未定，补位仍为否定（强 Kleene 合取中否定优先）。 -/
+theorem plenary_fill_negated_of_one_negated (f : CommitteeSituation)
+    (hv : f.chairVacant = .established) (hp : f.inPlenarySession = true)
+    (h : (f.plenaryNomination = .negated ∧ f.plenaryVotePassed = .undetermined) ∨
+      (f.plenaryNomination = .undetermined ∧ f.plenaryVotePassed = .negated)) :
+    chairFillModel.expected f = .negated := by
+  rcases h with ⟨hn, hvt⟩ | ⟨hn, hvt⟩ <;>
+    simp [chairFillModel, chairCanBeFilled, FactStatus.and, hv, hp, hn, hvt]
+
+/-- 防误报；不作为缺陷入库；待法学复核。补位路径成立只表示本条程序条件具备，
+不表示具体人选已经产生或就任；表决未通过时补位不能成立。 -/
+theorem chair_fill_established_requires_vote_passed (f : CommitteeSituation)
+    (h : chairFillModel.expected f = .established) :
+    f.plenaryVotePassed = .established :=
+  ((chairCanBeFilled_iff f).1.mp h).2.2.2
+
+/-- 防误报；不作为缺陷入库；待法学复核。补选表决未通过时不存在成立的本条补位路径。 -/
+theorem chair_fill_not_established_of_vote_not_passed (f : CommitteeSituation)
+    (h : f.plenaryVotePassed ≠ .established) :
+    chairFillModel.expected f ≠ .established := fun he =>
+  h (chair_fill_established_requires_vote_passed f he)
+
+/-- 防误报；不作为缺陷入库；待法学复核。补位路径判断不读取主任委员是否在任、
+能否履职或副主任委员能否到会，故不推定具体人选已经产生或就任。 -/
+theorem chair_fill_independent_of_presider_facts (f : CommitteeSituation) :
+    chairFillModel.expected { f with chairInOffice := .established, chairAble := .established, viceChairAvailable := .established } =
+      chairFillModel.expected f := by
+  rfl
+
+/-- 防误报；不作为缺陷入库；待法学复核。主持入口对任意记录的完整三态返回值：
+在任且能履职时成立；任一方被否即否定（否定优先）；双方均未被否且至少一方未定时未定。 -/
+theorem authorizedPresider_iff (f : CommitteeSituation) :
+    (authorizedPresiderModel.expected f = .established ↔
+      f.chairInOffice = .established ∧ f.chairAble = .established) ∧
+    (authorizedPresiderModel.expected f = .negated ↔
+      f.chairInOffice = .negated ∨ f.chairAble = .negated) ∧
+    (authorizedPresiderModel.expected f = .undetermined ↔
+      f.chairInOffice ≠ .negated ∧ f.chairAble ≠ .negated ∧
+        (f.chairInOffice = .undetermined ∨ f.chairAble = .undetermined)) := by
+  cases hi : f.chairInOffice <;> cases ha : f.chairAble <;>
+    simp [authorizedPresiderModel, authorizedPresider, FactStatus.and, hi, ha] <;> decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。副主任委员是否到会不改变法定主持权的归属。 -/
 theorem viceChair_does_not_authorize_presiding (f : CommitteeSituation) :
@@ -190,10 +260,10 @@ theorem recess_vacancy_deadlock (f : CommitteeSituation)
     (h : f.inPlenarySession = false) (hv : f.chairVacant = .established) :
     authorizedPresiderModel.expected
         { f with chairInOffice := .negated, viceChairAvailable := .established,
-                 plenaryVote := .established } = .negated ∧
+                 plenaryVotePassed := .established } = .negated ∧
       chairFillModel.expected
         { f with chairInOffice := .negated, viceChairAvailable := .established,
-                 plenaryVote := .established } = .negated := by
+                 plenaryVotePassed := .established } = .negated := by
   constructor
   · simp [authorizedPresiderModel, authorizedPresider, FactStatus.and]
   · simp [chairFillModel, chairCanBeFilled, h, hv]
@@ -214,30 +284,54 @@ def presidingCandidate (analogy : Bool) : Interpretation.Candidate CommitteeSitu
     sourceTitle := "《中华人民共和国全国人民代表大会组织法》第三十四条、第三十六条"
     scopeNote := "比较闭会期间主任委员空缺时副主任委员能否主持的候选解释；第二十四条规定委员长缺位代理但未明文适用于专门委员会。" }
   status := .unverified
-  applies := fun _ => True
+  applies := fun f => f.inPlenarySession = false ∧ f.chairVacant = .established
   holds := fun f =>
     if analogy then
       authorizedPresiderModel.expected f = .established ∨
         (f.chairInOffice = .negated ∧ f.viceChairAvailable = .established)
     else authorizedPresiderModel.expected f = .established
 
-/-- 防误报；不作为缺陷入库；待法学复核。两个候选解释均未核验，且在闭会期间主任委员
-空缺而副主任委员可到会时，对同一案件产生解释分歧；本定理直接调用两项候选的
-`holds` 定义，不以任一方为现行规则。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。两个候选解释均未核验，适用域同为“大会闭会
+且主任委员席位空缺已核”；存在同一见证同时进入两项适用域且结论分歧（严格文义否、
+类推读法真）；处于大会期间或空缺未核时两项均退出适用域；本定理直接调用两项候选的
+`applies` 与 `holds` 定义，不以任一方为现行规则。 -/
 theorem vacancy_candidates_unverified_and_disagree :
     (presidingCandidate false).isCurrent = false ∧
     (presidingCandidate true).isCurrent = false ∧
+    (∀ f : CommitteeSituation, (presidingCandidate false).applies f ↔
+      f.inPlenarySession = false ∧ f.chairVacant = .established) ∧
+    (∀ f : CommitteeSituation, (presidingCandidate true).applies f ↔
+      f.inPlenarySession = false ∧ f.chairVacant = .established) ∧
+    (∃ w : CommitteeSituation,
+      (presidingCandidate false).applies w ∧
+      (presidingCandidate true).applies w ∧
+      ¬ (presidingCandidate false).holds w ∧
+      (presidingCandidate true).holds w) ∧
+    (∀ f : CommitteeSituation,
+      (f.inPlenarySession = true ∨ f.chairVacant = .undetermined) →
+        ¬ (presidingCandidate false).applies f ∧
+        ¬ (presidingCandidate true).applies f) ∧
     Interpretation.DisagreeOn
-      (fun f => f.inPlenarySession = false ∧ f.chairInOffice = .negated)
+      (fun f => f.inPlenarySession = false ∧ f.chairVacant = .established)
       (presidingCandidate false).holds (presidingCandidate true).holds := by
   let w : CommitteeSituation :=
     { inPlenarySession := false, chairInOffice := .negated, chairAble := .undetermined
       chairVacant := .established, viceChairAvailable := .established,
-      plenaryNomination := .undetermined, plenaryVote := .undetermined }
-  have hfalse : authorizedPresiderModel.expected w ≠ .established := by
-    simp [w, authorizedPresiderModel, authorizedPresider, FactStatus.and]
-  refine ⟨rfl, rfl, ?_⟩
-  refine ⟨w, ⟨rfl, rfl⟩, Or.inr ⟨?_, hfalse⟩⟩
-  simp [presidingCandidate, w, authorizedPresiderModel, authorizedPresider, FactStatus.and]
+      plenaryNomination := .undetermined, plenaryVotePassed := .undetermined }
+  have hstrict : ¬ (presidingCandidate false).holds w := by
+    simp [presidingCandidate, w, authorizedPresiderModel, authorizedPresider, FactStatus.and]
+  have hanalogy : (presidingCandidate true).holds w := by
+    simp [presidingCandidate, w]
+  refine ⟨rfl, rfl, ?_, ?_, ⟨w, ?_, ?_, hstrict, hanalogy⟩, ?_, ?_⟩
+  · intro f; simp [presidingCandidate]
+  · intro f; simp [presidingCandidate]
+  · simp [presidingCandidate, w]
+  · simp [presidingCandidate, w]
+  · intro f hf
+    rcases hf with hp | hu
+    · simp [presidingCandidate, hp]
+    · simp [presidingCandidate, hu]
+  · refine ⟨w, ?_, Or.inr ⟨hanalogy, hstrict⟩⟩
+    simp [w]
 
 end CnLaw.Semantics.CommitteeVacancy

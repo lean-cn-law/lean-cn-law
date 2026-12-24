@@ -46,5 +46,47 @@
     "article": "36",
     "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
     "theorem": "CnLaw.Semantics.CommitteeVacancy.vacancy_candidates_unverified_and_disagree"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chairCanBeFilled_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chair_fill_undetermined_vacancy_priority"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.plenary_fill_negated_of_one_negated"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chair_fill_established_requires_vote_passed"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chair_fill_not_established_of_vote_not_passed"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chair_fill_independent_of_presider_facts"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "36",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.authorizedPresider_iff"
   }
 ]
