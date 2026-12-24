@@ -31,16 +31,16 @@ formalized_article article26
               model improve : ObjectId := ⟨"cn.constitution.art26.improve"⟩ =>
                 { explanation := "改善两类环境，不必与保护同时为一个行动。" }
         | NOUN .any as environments  -- AI 层级原文：名词短语｜生活环境和生态环境
-          | NOUN condition livingEnvironment export_term livingEnvironmentTerm  -- AI 层级原文：名词短语｜生活环境
-            | NOUN "生活" =>
+          | NOUN export_term livingEnvironmentTerm  -- AI 层级原文：名词短语｜生活环境
+            | NOUN "生活" .compound =>
                 model livingScope : ObjectId := ⟨"cn.constitution.art26.livingScope"⟩ =>
                   { explanation := "限定生活环境，不当作生态环境的同义词。" }
             | NOUN "环境" =>
                 model livingEnvironment : ObjectId := ⟨"cn.constitution.art26.livingEnvironment"⟩ =>
                   { explanation := "保护及改善的生活环境对象。" }
           | CCONJ "和"
-          | NOUN .conj condition ecologicalEnvironment export_term ecologicalEnvironmentTerm  -- AI 层级原文：名词短语｜生态环境
-            | NOUN "生态" =>
+          | NOUN .conj export_term ecologicalEnvironmentTerm  -- AI 层级原文：名词短语｜生态环境
+            | NOUN "生态" .compound =>
                 model ecologicalScope : ObjectId := ⟨"cn.constitution.art26.ecologicalScope"⟩ =>
                   { explanation := "生态环境的限定，与生活环境并列。" }
             | NOUN "环境" =>

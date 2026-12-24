@@ -43,11 +43,11 @@ formalized_article article18
                     { explanation := "许可主体的企业类别；另核涉外身份。" }
               | CCONJ "和" ,
                   { explanation := "列举可单独适用的两类组织，不要求兼具两种身份。", value := .term permitInvestment.investorOrganization }
-              | NOUN .conj condition investorOrganization  -- AI 层级原文：名词短语｜其他经济组织
+              | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
                 | ADJ "其他" =>
                     model foreignOpenCategory : ObjectId := ⟨"cn.constitution.art18.otherForeignCategory"⟩ =>
                       { explanation := "企业之外的经济组织是独立备选类别。" }
-                | NOUN "经济" =>
+                | NOUN "经济" .compound =>
                     model foreignEconomicDomain := publicOwnershipFoundation.economicDomain =>
                       { explanation := "限定其他组织须属经济组织。" }
                 | NOUN "组织" =>
@@ -110,11 +110,11 @@ formalized_article article18
                           { explanation := "经济合作的一类中国方面相对人。" }
                     | CCONJ "或者" ,
                         { explanation := "中方企业与其他经济组织可分别作为相对人。", value := .term permitInvestment.domesticOrganization }
-                    | NOUN .conj condition domesticOrganization  -- AI 层级原文：名词短语｜其他经济组织
+                    | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
                       | ADJ "其他" =>
                           model domesticOpenCategory : ObjectId := ⟨"cn.constitution.art18.otherChineseCategory"⟩ =>
                             { explanation := "其他经济组织不是企业的同义反复。" }
-                      | NOUN "经济" =>
+                      | NOUN "经济" .compound =>
                           model domesticEconomicDomain := publicOwnershipFoundation.economicDomain =>
                             { explanation := "限定相对方的另一类型是经济组织。" }
                       | NOUN "组织" =>

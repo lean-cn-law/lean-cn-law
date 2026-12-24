@@ -4506,6 +4506,9 @@ private partial def predicateInput (head : Name) (line : TSyntax `articleIndente
     let modifier := (tag.getId == `ADV && rel.any (·.getId == `advmod)) ||
       (head == `NOUN && tag.getId == `ADJ && rel.any (·.getId == `amod))
     unless tag.getId == head || modifier do return #[]
+    -- A typed lexical nominal modifier still belongs to its head's
+    -- meaning. It is not another selected operand of the logical group.
+    if head == `NOUN && rel.any (fun r => [`compound, `nmod].contains r.getId) then return #[]
     if !modifier && rel.any (·.getId != `conj) then
       Macro.throwErrorAt line "expected a predicate head or conjunct in the condition"
     -- The emitted withConditionInput checks the elaborated ObjectId, including

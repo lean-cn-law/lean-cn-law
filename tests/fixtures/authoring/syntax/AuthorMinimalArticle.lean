@@ -2016,6 +2016,8 @@ formalized_article mixedConditionExample retained_from .enacted2020 where
             model firstState : ObjectId := ⟨"fixture.state"⟩ => { explanation := "State." }
       | PUNCT ","
       | NOUN .conj
+        | NOUN "modifier" .compound =>
+            model qualifier : ObjectId := ⟨"fixture.qualifier"⟩ => { explanation := "Nominal qualifier, not a second condition." }
         | NOUN "B" =>
             model otherState : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other state." }
       | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
