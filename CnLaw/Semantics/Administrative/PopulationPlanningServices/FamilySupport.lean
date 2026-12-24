@@ -143,6 +143,13 @@ theorem free_iff (c p b : FactStatus) :
      if institution = .established then (setup.and service, filed)
      else (.undetermined, .undetermined)⟩
 
+/-- 托育机构的设置和服务均须达标，备案另核，机构身份未明则两项待核。 -/
+theorem nursery_status (i s v f : FactStatus) :
+    nursery.expected i s v f =
+      (if i = .established then s.and v else .undetermined,
+       if i = .established then f else .undetermined) := by
+  cases i <;> rfl
+
 theorem nursery_compliance (i a b f : FactStatus) :
     nursery.expected i a b f = (.established, .established) ↔
       i = .established ∧ (a = .established ∧ b = .established) ∧ f = .established := by
@@ -236,6 +243,17 @@ theorem continued_independent (p e : FactStatus) :
    fun restrictDeath cert event accidental eligible =>
      let death := if restrictDeath then (event .death).and accidental else event .death
      (cert.and eligible).and ((event .accidentalDisability).or death)⟩
+
+/-- 持证夫妻按规定获扶助，意外伤残与死亡择一，分别核死亡是否须属意外两种读法。 -/
+theorem aid_status (restrictDeath : Bool) (c : FactStatus) (event : Loss → FactStatus)
+    (a e : FactStatus) :
+    aid.expected restrictDeath c event a e =
+      let death := (event .death).and (if restrictDeath then a else .established)
+      let qualified := c.and e
+      (qualified.and (event .accidentalDisability)).or (qualified.and death) := by
+  have dist (x y z : FactStatus) : x.and (y.or z) = (x.and y).or (x.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  cases restrictDeath <;> simp [aid, FactStatus.and_established, dist]
 
 theorem death_difference (c e : FactStatus) :
     let loss : Loss → FactStatus := fun l => if l = .death then .established else .negated

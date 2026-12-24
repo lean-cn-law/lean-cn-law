@@ -181,6 +181,12 @@ theorem filing_cannot_replace_approval (a : Approval) :
    fun junior subset target conditions approved =>
      inScope junior (FactStatus.all [subset, target, conditions, approved])⟩
 
+/-- 专科高职学校须同时满足专业范围、培养目标、办学条件和审批要求才可在该专业实施本科教育。 -/
+theorem degreeProgram_status (j s t c a : FactStatus) :
+    degreeProgram.expected j s t c a =
+      if j = .established then (s.and t).and (c.and a) else .undetermined := by
+  cases j <;> cases s <;> cases t <;> cases c <;> cases a <;> rfl
+
 theorem program_needs_own_approval (a : Approval) (h : a.provincialGovernment = .established)
     (f : a.filed = .established) (p : FactStatus) :
     procedure.expected (some .junior) a = .established ∧
@@ -214,6 +220,13 @@ theorem exceptional_conditions (t c p : FactStatus) :
      externalFacts := ["职业学校、开展该合作、已签约、双方权利义务明确。"] },
    fun school cooperating signed clear =>
      (inScope school cooperating, inScope school (cooperating.and (signed.and clear).not))⟩
+
+/-- 职业学校开展合作即负协议义务，未签订或权利义务不明均构成履行缺口。 -/
+theorem agreement_status (s c a d : FactStatus) :
+    agreement.expected s c a d =
+      if s = .established then (c, c.and (a.not.or d.not))
+      else (.undetermined, .undetermined) := by
+  cases s <;> cases a <;> cases d <;> rfl
 
 theorem agreement_shortfall (c s d : FactStatus) :
     (agreement.expected .established c s d).2 = .established ↔
@@ -260,6 +273,14 @@ theorem dedicated_routes (q e d : FactStatus) :
    fun employer graduates barrier =>
      inScope (employer.and graduates)
        (conditions.expected.foldr (fun kind rest => (barrier kind).or rest) .negated)⟩
+
+/-- 确认用人单位和职业学校毕业生身份后，报考、录用、聘用任一环节设置障碍均触发禁令。 -/
+theorem employmentBarrier_status (e g : FactStatus) (b : ConditionKind → FactStatus) :
+    employmentBarrier.expected e g b =
+      if e = .established ∧ g = .established
+      then FactStatus.any [b .application, b .selection, b .hiring]
+      else .undetermined := by
+  cases e <;> cases g <;> rfl
 
 theorem any_barrier (b : ConditionKind → FactStatus) :
     employmentBarrier.expected .established .established b = .established ↔

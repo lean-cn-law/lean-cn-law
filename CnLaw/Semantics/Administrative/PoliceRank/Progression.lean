@@ -104,6 +104,20 @@ theorem anniversaries (r : Rank) (n : Nat) (h : years r = some n) :
     (due.and qualified, due.and qualified.not, due.not.and merit)
   else (.negated, .negated, .negated)
 
+/-- 二级警督以下警察在编制幅度内逐级晋升，按期限、三项考核及突出功绩分别核对应晋、延期和提前晋升。 -/
+theorem regular_status (p : Post) (r t : Rank) (y : Option Nat)
+    (a : Criterion → FactStatus) (merit : FactStatus) :
+    regular p r t y a merit =
+      if inBand p r = true ∧ level r < level .«一级警督» then
+        if inBand p t = true ∧ level t = level r + 1 then
+          let ok := FactStatus.all [a .compliance, a .competence, a .conduct]
+          let due := mature r y
+          (due.and ok, due.and ok.not, due.not.and merit)
+        else (.negated, .negated, .negated)
+      else (.undetermined, .undetermined, .undetermined) := by
+  simp [regular, criteria]
+  (repeat' split) <;> grind
+
 @[legal_model] def regularRule : LegalModel (Post → Rank → Rank → Option Nat →
     (Criterion → FactStatus) → FactStatus → FactStatus × FactStatus × FactStatus) :=
   ⟨{ source := periods.reading.source.atPosition 14 "4"
