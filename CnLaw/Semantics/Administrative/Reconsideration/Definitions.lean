@@ -153,6 +153,60 @@ theorem scope2_iff (s : ScopeFacts) :
       s.handledByReconsiderationOrgan = .established := by
   simp [scope2, FactStatus.all, FactStatus.and_eq_established_iff]
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+本法适用的否定边界：任一构件明确不成立即得否定。与 `scope2_iff` 合取，界定
+“未定”之外的全部“否”情形。 -/
+theorem scope2_negated_iff (s : ScopeFacts) :
+    scope2 s = .negated ↔
+      s.applicantQualified = .negated ∨ administrativeAct2 s.act = .negated ∨
+      s.rightsInfringementBelief = .negated ∨ s.applicationFiled = .negated ∨
+      s.handledByReconsiderationOrgan = .negated := by
+  rcases s with ⟨aq, rb, af, hb, aa⟩
+  have hall : FactStatus.all [aq, administrativeAct2 aa, rb, af, hb] = .negated ↔
+      (aq = .negated ∨ administrativeAct2 aa = .negated ∨ rb = .negated ∨
+        af = .negated ∨ hb = .negated) := by
+    simp only [FactStatus.all, FactStatus.and]
+    cases aq <;> cases rb <;> cases af <;> cases hb <;>
+      (cases administrativeAct2 aa <;> simp)
+  simpa [scope2] using hall
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+本法适用的未定边界：无任何构件明确不成立、且五项不全成立时，结果为未定。
+与 `scope2_iff`、`scope2_negated_iff` 合取，覆盖全部三态。 -/
+theorem scope2_undetermined_iff (s : ScopeFacts) :
+    scope2 s = .undetermined ↔
+      ¬(s.applicantQualified = .negated ∨ administrativeAct2 s.act = .negated ∨
+        s.rightsInfringementBelief = .negated ∨ s.applicationFiled = .negated ∨
+        s.handledByReconsiderationOrgan = .negated) ∧
+      ¬(s.applicantQualified = .established ∧ administrativeAct2 s.act = .established ∧
+        s.rightsInfringementBelief = .established ∧ s.applicationFiled = .established ∧
+        s.handledByReconsiderationOrgan = .established) := by
+  rcases s with ⟨aq, rb, af, hb, aa⟩
+  cases h : administrativeAct2 aa <;> cases aq <;> cases rb <;> cases af <;> cases hb <;>
+    simp only [scope2, FactStatus.all, FactStatus.and, h] <;> decide
+
+/-- 合成用例：行为肯定、申请人资格与认为侵权及申请均成立，仅复议机关办理待核。 -/
+def handlingPendingCase : ScopeFacts :=
+  { applicantQualified := .established, rightsInfringementBelief := .established,
+    applicationFiled := .established, handledByReconsiderationOrgan := .undetermined,
+    act := ⟨.established, .negated, .negated, .negated⟩ }
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+办理待核时适用结果为未定；锁住“行为肯定、申请等齐、办理待核”这一肯定构件组合
+不得被判为否定。 -/
+theorem handlingPending_scope2_undetermined :
+    scope2 handlingPendingCase = .undetermined := by
+  rw [scope2_undetermined_iff]
+  decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+办理待核不得被判为否定：若将该情形的适用结果由未定改为否，即与此定理矛盾。 -/
+theorem handlingPending_scope2_not_negated :
+    ¬ (scope2 handlingPendingCase = .negated) := by
+  intro h
+  rw [handlingPending_scope2_undetermined] at h
+  exact absurd h (by decide)
+
 /-- 第19条被申请人确定事实。以下字段均为触发或中间事实，不表示机关撤销、
 职权变更后的最终归属。 -/
 @[legal_model] structure RespondentFacts where
@@ -219,6 +273,190 @@ theorem authorized_respondent_iff (r : RespondentFacts) :
       r.madeByAuthorizedOrganization = .established ∧
       r.authorizationInLawRegulationRule = .established := by
   simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-! 第19条各输出字段的三态全称等式。每一字段分别给出成立/否定/未定三态充要
+条件，使该字段在任意输入下被唯一刻画；互换第四、五位的对应字段即破坏下列
+定理（见 `swapAuthEntrust_*` 见证）。 -/
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第19条第1款“作出行政行为的行政机关是被申请人”字段成立：申请与行政机关作出
+同时成立。 -/
+theorem respondent19_administrativeOrgan_iff (r : RespondentFacts) :
+    (respondent19 r).administrativeOrganRespondent = .established ↔
+      r.reviewRequested = .established ∧ r.madeByAdministrativeOrgan = .established := by
+  simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+行政机关作为被申请人字段否定：申请或行政机关作出任一明确不成立。 -/
+theorem respondent19_administrativeOrgan_negated_iff (r : RespondentFacts) :
+    (respondent19 r).administrativeOrganRespondent = .negated ↔
+      r.reviewRequested = .negated ∨ r.madeByAdministrativeOrgan = .negated := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases b <;> simp [respondent19, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+行政机关作为被申请人字段未定：无构件明确不成立、且二者不全成立。 -/
+theorem respondent19_administrativeOrgan_undetermined_iff (r : RespondentFacts) :
+    (respondent19 r).administrativeOrganRespondent = .undetermined ↔
+      r.reviewRequested ≠ .negated ∧ r.madeByAdministrativeOrgan ≠ .negated ∧
+        ¬(r.reviewRequested = .established ∧ r.madeByAdministrativeOrgan = .established) := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases b <;> simp [respondent19, FactStatus.and] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第19条第2款“共同名义作出”字段成立：申请、共同名义、机关作出同时成立。 -/
+theorem respondent19_jointAdministrativeOrgans_iff (r : RespondentFacts) :
+    (respondent19 r).jointAdministrativeOrgansRespondent = .established ↔
+      r.reviewRequested = .established ∧ r.madeJointlyByName = .established ∧
+        r.madeByAdministrativeOrgan = .established := by
+  simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+共同名义字段否定：申请、共同名义或机关作出任一明确不成立。 -/
+theorem respondent19_jointAdministrativeOrgans_negated_iff (r : RespondentFacts) :
+    (respondent19 r).jointAdministrativeOrgansRespondent = .negated ↔
+      r.reviewRequested = .negated ∨ r.madeJointlyByName = .negated ∨
+        r.madeByAdministrativeOrgan = .negated := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases g <;> cases b <;> simp [respondent19, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+共同名义字段未定：无构件明确不成立、且三者不全成立。 -/
+theorem respondent19_jointAdministrativeOrgans_undetermined_iff (r : RespondentFacts) :
+    (respondent19 r).jointAdministrativeOrgansRespondent = .undetermined ↔
+      r.reviewRequested ≠ .negated ∧ r.madeJointlyByName ≠ .negated ∧
+        r.madeByAdministrativeOrgan ≠ .negated ∧
+        ¬(r.reviewRequested = .established ∧ r.madeJointlyByName = .established ∧
+          r.madeByAdministrativeOrgan = .established) := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases g <;> cases b <;> simp [respondent19, FactStatus.and] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第19条第1款授权组织字段成立：申请、授权组织作出、授权依据同时成立。 -/
+theorem respondent19_authorizedOrganization_iff (r : RespondentFacts) :
+    (respondent19 r).authorizedOrganizationRespondent = .established ↔
+      r.reviewRequested = .established ∧ r.madeByAuthorizedOrganization = .established ∧
+        r.authorizationInLawRegulationRule = .established := by
+  simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+授权组织字段否定：申请、授权组织作出或授权依据任一明确不成立。 -/
+theorem respondent19_authorizedOrganization_negated_iff (r : RespondentFacts) :
+    (respondent19 r).authorizedOrganizationRespondent = .negated ↔
+      r.reviewRequested = .negated ∨ r.madeByAuthorizedOrganization = .negated ∨
+        r.authorizationInLawRegulationRule = .negated := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases c <;> cases d <;> simp [respondent19, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+授权组织字段未定：无构件明确不成立、且三者不全成立。 -/
+theorem respondent19_authorizedOrganization_undetermined_iff (r : RespondentFacts) :
+    (respondent19 r).authorizedOrganizationRespondent = .undetermined ↔
+      r.reviewRequested ≠ .negated ∧ r.madeByAuthorizedOrganization ≠ .negated ∧
+        r.authorizationInLawRegulationRule ≠ .negated ∧
+        ¬(r.reviewRequested = .established ∧ r.madeByAuthorizedOrganization = .established ∧
+          r.authorizationInLawRegulationRule = .established) := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases c <;> cases d <;> simp [respondent19, FactStatus.and] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第19条第3款委托机关字段成立：申请、受委托组织作出、委托机关存在同时成立。 -/
+theorem respondent19_entrustingAdministrativeOrgan_iff (r : RespondentFacts) :
+    (respondent19 r).entrustingAdministrativeOrganRespondent = .established ↔
+      r.reviewRequested = .established ∧ r.madeByEntrustedOrganization = .established ∧
+        r.entrustingOrganExists = .established := by
+  simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+委托机关字段否定：申请、受委托组织作出或委托机关存在任一明确不成立。 -/
+theorem respondent19_entrustingAdministrativeOrgan_negated_iff (r : RespondentFacts) :
+    (respondent19 r).entrustingAdministrativeOrganRespondent = .negated ↔
+      r.reviewRequested = .negated ∨ r.madeByEntrustedOrganization = .negated ∨
+        r.entrustingOrganExists = .negated := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases e <;> cases f <;> simp [respondent19, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+委托机关字段未定：无构件明确不成立、且三者不全成立。 -/
+theorem respondent19_entrustingAdministrativeOrgan_undetermined_iff (r : RespondentFacts) :
+    (respondent19 r).entrustingAdministrativeOrganRespondent = .undetermined ↔
+      r.reviewRequested ≠ .negated ∧ r.madeByEntrustedOrganization ≠ .negated ∧
+        r.entrustingOrganExists ≠ .negated ∧
+        ¬(r.reviewRequested = .established ∧ r.madeByEntrustedOrganization = .established ∧
+          r.entrustingOrganExists = .established) := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases e <;> cases f <;> simp [respondent19, FactStatus.and] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第19条第4款承继机关字段成立：申请、机关撤销或职权变更、承继机关行权同时成立。 -/
+theorem respondent19_successorAdministrativeOrgan_iff (r : RespondentFacts) :
+    (respondent19 r).successorAdministrativeOrganRespondent = .established ↔
+      r.reviewRequested = .established ∧ r.organAbolishedOrChanged = .established ∧
+        r.successorExercisesFunction = .established := by
+  simp [respondent19, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+承继机关字段否定：申请、机关撤销或职权变更、承继机关行权任一明确不成立。 -/
+theorem respondent19_successorAdministrativeOrgan_negated_iff (r : RespondentFacts) :
+    (respondent19 r).successorAdministrativeOrganRespondent = .negated ↔
+      r.reviewRequested = .negated ∨ r.organAbolishedOrChanged = .negated ∨
+        r.successorExercisesFunction = .negated := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases h <;> cases i <;> simp [respondent19, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+承继机关字段未定：无构件明确不成立、且三者不全成立。 -/
+theorem respondent19_successorAdministrativeOrgan_undetermined_iff (r : RespondentFacts) :
+    (respondent19 r).successorAdministrativeOrganRespondent = .undetermined ↔
+      r.reviewRequested ≠ .negated ∧ r.organAbolishedOrChanged ≠ .negated ∧
+        r.successorExercisesFunction ≠ .negated ∧
+        ¬(r.reviewRequested = .established ∧ r.organAbolishedOrChanged = .established ∧
+          r.successorExercisesFunction = .established) := by
+  rcases r with ⟨a,b,c,d,e,f,g,h,i⟩
+  cases a <;> cases h <;> cases i <;> simp [respondent19, FactStatus.and] <;> decide
+
+/-- 合成用例：仅受委托组织作出行为且委托机关存在，第四、五位本应分别指向
+不同字段。 -/
+def swapWitnessCase : RespondentFacts :=
+  { reviewRequested := .established, madeByAdministrativeOrgan := .negated,
+    madeByAuthorizedOrganization := .negated, authorizationInLawRegulationRule := .negated,
+    madeByEntrustedOrganization := .established, entrustingOrganExists := .established,
+    madeJointlyByName := .negated, organAbolishedOrChanged := .negated,
+    successorExercisesFunction := .negated }
+
+/-- 将第四位（授权组织及依据）与第五位（受托行为及委托机关）互换的合成变体。 -/
+def swapAuthEntrust (r : RespondentFacts) : RespondentFacts :=
+  { r with madeByAuthorizedOrganization := r.madeByEntrustedOrganization,
+           authorizationInLawRegulationRule := r.entrustingOrganExists,
+           madeByEntrustedOrganization := r.madeByAuthorizedOrganization,
+           entrustingOrganExists := r.authorizationInLawRegulationRule }
+
+/-- 见证：第四、五位互换后授权组织字段归属翻转，故该字段三态定理不可在交换
+模型下保持。 -/
+theorem swapAuthEntrust_authorized_differs :
+    (respondent19 (swapAuthEntrust swapWitnessCase)).authorizedOrganizationRespondent =
+        .established ∧
+      (respondent19 swapWitnessCase).authorizedOrganizationRespondent = .negated := by
+  decide
+
+/-- 见证：同一交换变体使委托机关字段归属翻转。 -/
+theorem swapAuthEntrust_entrusting_differs :
+    (respondent19 (swapAuthEntrust swapWitnessCase)).entrustingAdministrativeOrganRespondent =
+        .negated ∧
+      (respondent19 swapWitnessCase).entrustingAdministrativeOrganRespondent = .established := by
+  decide
+
+/-- 见证：第一位（复议申请）恒否时，各字段在否定条件下均被判为“否”，被否定
+三态定理识别，而非漏检。 -/
+theorem allFields_negated_when_noApplication (r : RespondentFacts)
+    (h : r.reviewRequested = .negated) :
+    (respondent19 r).administrativeOrganRespondent = .negated ∧
+    (respondent19 r).authorizedOrganizationRespondent = .negated ∧
+    (respondent19 r).entrustingAdministrativeOrganRespondent = .negated ∧
+    (respondent19 r).jointAdministrativeOrgansRespondent = .negated ∧
+    (respondent19 r).successorAdministrativeOrganRespondent = .negated := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [respondent19, h, FactStatus.and]
+
 
 /-- 候选扩张解释的行政行为外延：在字面定义之外把受委托组织的行为也纳入。 -/
 @[legal_auxiliary "候选解释比较谓词，不进入现行规则集"]

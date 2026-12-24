@@ -40,5 +40,137 @@
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
     "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.authorized_respondent_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.scope2_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.scope2_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.handlingPending_scope2_undetermined"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.handlingPending_scope2_not_negated"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_administrativeOrgan_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_administrativeOrgan_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_administrativeOrgan_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_jointAdministrativeOrgans_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_jointAdministrativeOrgans_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_jointAdministrativeOrgans_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_authorizedOrganization_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_authorizedOrganization_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_authorizedOrganization_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_entrustingAdministrativeOrgan_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_entrustingAdministrativeOrgan_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_entrustingAdministrativeOrgan_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_successorAdministrativeOrgan_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_successorAdministrativeOrgan_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.respondent19_successorAdministrativeOrgan_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.swapAuthEntrust_authorized_differs"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.swapAuthEntrust_entrusting_differs"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.allFields_negated_when_noApplication"
   }
 ]
