@@ -118,5 +118,53 @@
     "article": "52",
     "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
     "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_unlisted_event_outside"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.settlor_death_prior_consent_allows"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.settlor_death_prior_consent_pending_undetermined"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.resignationStatus_alive_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.resignationStatus_dead_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.no_refusal_unknown_undetermined"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_settlor_nondesignation"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_settlor_incapacity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successorRoute_iff"
   }
 ]

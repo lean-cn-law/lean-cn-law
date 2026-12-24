@@ -376,11 +376,18 @@ inductive ResignationStatus where
 
 /-- 第 38 条第一款：经委托人和受益人同意，受托人可以辞任。
 
-公益信托、委托人死亡、同意未核定分别保留为未定或阻断，不把缺证当作同意。
+公益信托保留为未定。委托人死亡仅在尚需取得委托人同意且无有效生前同意时阻断；
+委托人生前已作出同意时，死亡本身不抹去该同意的效力，仍按受益人同意状态判断。
+同意未核定保留为未定，不把缺证当作同意。
 -/
 @[legal_model] def resignationStatus (c : ResignationCase) : ResignationStatus :=
   if c.publicTrust then .undetermined
-  else if !c.settlorAlive then .blocked
+  else if !c.settlorAlive then
+    match c.settlorConsent, c.beneficiaryConsent with
+    | .granted, .granted => .allowed
+    | .granted, .refused => .blocked
+    | .granted, .unknown => .undetermined
+    | _, _ => .blocked
   else
     match c.settlorConsent, c.beneficiaryConsent with
     | .granted, .granted => .allowed
@@ -398,16 +405,74 @@ inductive ResignationStatus where
         ⟨⟨⟨.registered "cn_03_016", "2001-10-01", ArticleId.ordinary 52, "1"⟩,
           "信托不因委托人或者受托人的死亡、丧失民事行为能力、依法解散、被依法撤销或者被宣告破产而终止，也不因受托人的辞任而终止。但本法或者信托文件另有规定的除外。"⟩,
           .relatedProvision, "信托不因委托人死亡或受托人辞任而终止，故辞任同意受阻时信托关系仍然存续。"⟩]
-     conclusion := "私人信托的受托人辞任须同时取得委托人与受益人同意；委托人死亡时，第 38 条本身没有规定同意代行或替代机制。"
+     conclusion := "私人信托的受托人辞任须同时取得委托人与受益人同意；委托人死亡时，第 38 条本身没有规定同意代行或替代机制，仅在尚需取得委托人同意且无有效生前同意时阻断，生前的有效同意不因死亡而失效。"
      scopeNote := "仅核验第 38 条第一款的私人信托辞任同意；公益信托及其他法律的特别规定不在本模型内。"
-     externalFacts := ["委托人是否生存、双方是否已经作出有效同意，以及是否属于公益信托，均由外部核定。"] },
+     externalFacts := ["委托人是否生存、双方是否已经（包括生前）作出有效同意，以及是否属于公益信托，均由外部核定。"] },
    resignationStatus⟩
 
-/-- 委托人死亡时，第 38 条第一款的辞任同意无法成立。 -/
+/-- 委托人死亡且其同意仍未核定（尚需取得同意、无有效生前同意）时，
+第 38 条第一款不产生辞任许可。委托人已生前的同意不在此阻断范围内。 -/
 theorem settlor_death_blocks (c : ResignationCase)
-    (hpublic : c.publicTrust = false) (hdead : c.settlorAlive = false) :
+    (hpublic : c.publicTrust = false) (hdead : c.settlorAlive = false)
+    (hunknown : c.settlorConsent = .unknown) :
     resignationStatus c = .blocked := by
-  simp [resignationStatus, hpublic, hdead]
+  simp [resignationStatus, hpublic, hdead, hunknown]
+
+/-- 委托人生前已同意、受益人也已同意时，委托人死亡不抹去同意的效力。 -/
+theorem settlor_death_prior_consent_allows (c : ResignationCase)
+    (hpublic : c.publicTrust = false) (hdead : c.settlorAlive = false)
+    (hs : c.settlorConsent = .granted) (hb : c.beneficiaryConsent = .granted) :
+    resignationStatus c = .allowed := by
+  simp [resignationStatus, hpublic, hdead, hs, hb]
+
+/-- 委托人生前已同意而受益人同意尚未核定时，死亡不转为阻断，结果仍为未定。 -/
+theorem settlor_death_prior_consent_pending_undetermined (c : ResignationCase)
+    (hpublic : c.publicTrust = false) (hdead : c.settlorAlive = false)
+    (hs : c.settlorConsent = .granted) (hb : c.beneficiaryConsent = .unknown) :
+    resignationStatus c = .undetermined := by
+  simp [resignationStatus, hpublic, hdead, hs, hb]
+
+/-- 私人信托委托人在世时，辞任同意三态的完整充要刻画。 -/
+theorem resignationStatus_alive_iff (c : ResignationCase)
+    (hpublic : c.publicTrust = false) (halive : c.settlorAlive = true) :
+    (resignationStatus c = .allowed ↔
+      c.settlorConsent = .granted ∧ c.beneficiaryConsent = .granted) ∧
+    (resignationStatus c = .blocked ↔
+      c.settlorConsent = .refused ∨ c.beneficiaryConsent = .refused) ∧
+    (resignationStatus c = .undetermined ↔
+      c.settlorConsent ≠ .refused ∧ c.beneficiaryConsent ≠ .refused ∧
+        (c.settlorConsent = .unknown ∨ c.beneficiaryConsent = .unknown)) := by
+  cases hs : c.settlorConsent <;> cases hb : c.beneficiaryConsent <;>
+    simp [resignationStatus, hpublic, halive, hs, hb] <;> decide
+
+/-- 私人信托委托人死亡时，辞任同意三态的完整充要刻画：
+生前已同意时不因死亡阻断，死亡阻断限于委托人同意尚未核定或已拒绝。 -/
+theorem resignationStatus_dead_iff (c : ResignationCase)
+    (hpublic : c.publicTrust = false) (hdead : c.settlorAlive = false) :
+    (resignationStatus c = .allowed ↔
+      c.settlorConsent = .granted ∧ c.beneficiaryConsent = .granted) ∧
+    (resignationStatus c = .blocked ↔
+      c.settlorConsent ≠ .granted ∨ c.beneficiaryConsent = .refused) ∧
+    (resignationStatus c = .undetermined ↔
+      c.settlorConsent = .granted ∧ c.beneficiaryConsent = .unknown) := by
+  cases hs : c.settlorConsent <;> cases hb : c.beneficiaryConsent <;>
+    simp [resignationStatus, hpublic, hdead, hs, hb] <;> decide
+
+/-- 委托人与受益人均未拒绝且至少一方同意尚未核定时，结果全域锁定为未定。 -/
+theorem no_refusal_unknown_undetermined (c : ResignationCase)
+    (hpublic : c.publicTrust = false) (halive : c.settlorAlive = true)
+    (hs : c.settlorConsent ≠ .refused) (hb : c.beneficiaryConsent ≠ .refused)
+    (hunknown : c.settlorConsent = .unknown ∨ c.beneficiaryConsent = .unknown) :
+    resignationStatus c = .undetermined := by
+  rcases hunknown with hu | hu
+  · cases hbc : c.beneficiaryConsent with
+    | refused => exact False.elim (hb hbc)
+    | granted => simp [resignationStatus, hpublic, halive, hu, hbc]
+    | unknown => simp [resignationStatus, hpublic, halive, hu, hbc]
+  · cases hsc : c.settlorConsent with
+    | refused => exact False.elim (hs hsc)
+    | granted => simp [resignationStatus, hpublic, halive, hsc, hu]
+    | unknown => simp [resignationStatus, hpublic, halive, hsc, hu]
 
 /-- 委托人与受益人均已同意时，第 38 条第一款允许辞任。 -/
 theorem both_consents_allow (c : ResignationCase)
@@ -596,60 +661,113 @@ attribute [legal_auxiliary "四条路径均不能确定时的派生结果，不�
     complete := by decide }
 
 /-- 第 40 条第一款的选任顺位；前一路径不能确定时才进入下一顺位。
+`settlorCan` 表示委托人有无指定能力，`settlorAppoints` 表示其是否实际作出指定；
+二者任一不成立（有能力却未指定，或无能力指定）均转由受益人顺位选任。
 `beneficiaryFullCapacity = false` 表示受益人为无民事行为能力人或者限制民事行为能力人，
 只有该情形才进入监护人代行选任；完全民事行为能力受益人未完成选任时不落入监护人兜底。 -/
 @[legal_model] def successorRoute (document : Bool) (settlorCan : Bool)
-    (beneficiaryCan : Bool) (beneficiaryFullCapacity : Bool) (guardianCan : Bool) :
-    SuccessorRoute :=
+    (settlorAppoints : Bool) (beneficiaryCan : Bool) (beneficiaryFullCapacity : Bool)
+    (guardianCan : Bool) : SuccessorRoute :=
   if document then .document
-  else if settlorCan then .settlor
+  else if settlorCan && settlorAppoints then .settlor
   else if beneficiaryFullCapacity then
     if beneficiaryCan then .beneficiary else .none
   else if guardianCan then .guardian
   else .none
 
 @[legal_model] def successorModel :
-    LegalModel (Bool → Bool → Bool → Bool → Bool → SuccessorRoute) :=
+    LegalModel (Bool → Bool → Bool → Bool → Bool → Bool → SuccessorRoute) :=
   ⟨{ source := ⟨⟨.registered "cn_03_016", "2001-10-01", ArticleId.ordinary 40, "1"⟩,
                    "受托人职责终止的，依照信托文件规定选任新受托人；信托文件未规定的，由委托人选任；委托人不指定或者无能力指定的，由受益人选任；受益人为无民事行为能力人或者限制民事行为能力人的，依法由其监护人代行选任。"⟩
      methods := [.literal, .systematic]
-     conclusion := "第 40 条按信托文件、委托人、受益人的顺序选任；仅在受益人为无民事行为能力人或者限制民事行为能力人时，才依法由其监护人代行选任。"
+     conclusion := "第 40 条按信托文件、委托人、受益人的顺序选任；委托人不指定（有能力却未实际指定）或者无能力指定的，均转由受益人选任；仅在受益人为无民事行为能力人或者限制民事行为能力人时，才依法由其监护人代行选任。"
      scopeNote := "仅核验第 40 条第一款的选任顺位；不判断职责终止是否已经依法发生，也不把监护人作为完全民事行为能力受益人的一般兜底。"
-     assumptions := ["受益人民事行为能力状况与各主体能否选任分别由外部核定；beneficiaryFullCapacity=false 表示无或限制民事行为能力。"]
-     externalFacts := ["信托文件是否另有规定，委托人、受益人、监护人是否能够选任，以及受益人是否具有完全民事行为能力。"] },
+     assumptions := ["受益人民事行为能力状况与各主体能否、是否实际选任分别由外部核定；beneficiaryFullCapacity=false 表示无或限制民事行为能力。"]
+     externalFacts := ["信托文件是否另有规定，委托人能否指定、是否实际指定，受益人、监护人是否能够选任，以及受益人是否具有完全民事行为能力。"] },
    successorRoute⟩
 
 /-- 第 40 条顺位：信托文件有规定时优先。 -/
-theorem successor_document (s b c g : Bool) :
-    successorRoute true s b c g = .document := by
+theorem successor_document (settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan : Bool) :
+    successorRoute true settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .document := by
   simp [successorRoute]
 
-/-- 第 40 条顺位：无信托文件规定时，委托人可以选任。 -/
-theorem successor_settlor (b c g : Bool) :
-    successorRoute false true b c g = .settlor := by
+/-- 第 40 条顺位：无信托文件规定且委托人有能力并实际指定时，由委托人选任。 -/
+theorem successor_settlor (beneficiaryCan beneficiaryFullCapacity guardianCan : Bool) :
+    successorRoute false true true beneficiaryCan beneficiaryFullCapacity guardianCan = .settlor := by
   simp [successorRoute]
 
-/-- 第 40 条顺位：委托人不能指定且受益人具有完全民事行为能力时，由受益人选任。 -/
-theorem successor_beneficiary (g : Bool) :
-    successorRoute false false true true g = .beneficiary := by
+/-- 第 40 条转交路径一：委托人有能力却未实际指定，受益人完全民事行为能力且可指定时，
+由受益人选任。 -/
+theorem successor_settlor_nondesignation (guardianCan : Bool) :
+    successorRoute false true false true true guardianCan = .beneficiary := by
   simp [successorRoute]
 
-/-- 第 40 条顺位：受益人为无/限制民事行为能力人且监护人能够选任时，才由监护人代行选任；
-`beneficiaryCan` 为该分支下不参与决定的事实。 -/
-theorem successor_guardian (beneficiaryCan : Bool) :
-    successorRoute false false beneficiaryCan false true = .guardian := by
-  cases beneficiaryCan <;> simp [successorRoute]
+/-- 第 40 条转交路径二：委托人无能力指定（无论是否愿意），受益人完全民事行为能力且可指定时，
+由受益人选任。 -/
+theorem successor_settlor_incapacity (settlorAppoints guardianCan : Bool) :
+    successorRoute false false settlorAppoints true true guardianCan = .beneficiary := by
+  cases settlorAppoints <;> simp [successorRoute]
 
-/-- 第 40 条边界：完全民事行为能力受益人未完成选任时，不得由监护人作为兜底。 -/
-theorem successor_full_capacity_no_guardian (g : Bool) :
-    successorRoute false false false true g = .none := by
+/-- 第 40 条顺位：委托人未完成有效指定（不能或未实际指定），受益人具有完全民事行为能力
+且可指定时，由受益人选任。 -/
+theorem successor_beneficiary (settlorCan settlorAppoints guardianCan : Bool)
+    (hsettlor : (settlorCan && settlorAppoints) = false) :
+    successorRoute false settlorCan settlorAppoints true true guardianCan = .beneficiary := by
+  simp [successorRoute, hsettlor]
+
+/-- 第 40 条顺位：委托人未完成有效指定、受益人为无/限制民事行为能力人且监护人能够选任时，
+才由监护人代行选任；`beneficiaryCan` 为该分支下不参与决定的事实。 -/
+theorem successor_guardian (settlorCan settlorAppoints beneficiaryCan : Bool)
+    (hsettlor : (settlorCan && settlorAppoints) = false) :
+    successorRoute false settlorCan settlorAppoints beneficiaryCan false true = .guardian := by
+  simp [successorRoute, hsettlor]
+
+/-- 第 40 条边界：委托人未完成有效指定且完全民事行为能力受益人未完成选任时，
+不得由监护人作为兜底。 -/
+theorem successor_full_capacity_no_guardian (settlorCan settlorAppoints guardianCan : Bool)
+    (hsettlor : (settlorCan && settlorAppoints) = false) :
+    successorRoute false settlorCan settlorAppoints false true guardianCan = .none := by
+  simp [successorRoute, hsettlor]
+
+/-- 第 40 条边界：委托人未完成有效指定、受益人为无/限制民事行为能力人但监护人不能选任时，
+不产生新受托人；`beneficiaryCan` 为该分支下不参与决定的事实。 -/
+theorem successor_incapacitated_no_guardian (settlorCan settlorAppoints beneficiaryCan : Bool)
+    (hsettlor : (settlorCan && settlorAppoints) = false) :
+    successorRoute false settlorCan settlorAppoints beneficiaryCan false false = .none := by
+  simp [successorRoute, hsettlor]
+
+/-- 第 40 条第一款选任顺位的完整充要刻画：五类结果各自当且仅当对应条件成立。 -/
+theorem successorRoute_iff (document settlorCan settlorAppoints beneficiaryCan
+    beneficiaryFullCapacity guardianCan : Bool) :
+    (successorRoute document settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .document ↔
+      document = true) ∧
+    (successorRoute document settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .settlor ↔
+      document = false ∧ settlorCan = true ∧ settlorAppoints = true) ∧
+    (successorRoute document settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .beneficiary ↔
+      document = false ∧ (settlorCan && settlorAppoints) = false ∧
+        beneficiaryFullCapacity = true ∧ beneficiaryCan = true) ∧
+    (successorRoute document settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .guardian ↔
+      document = false ∧ (settlorCan && settlorAppoints) = false ∧
+        beneficiaryFullCapacity = false ∧ guardianCan = true) ∧
+    (successorRoute document settlorCan settlorAppoints beneficiaryCan beneficiaryFullCapacity guardianCan = .none ↔
+      document = false ∧ (settlorCan && settlorAppoints) = false ∧
+        ((beneficiaryFullCapacity = true ∧ beneficiaryCan = false) ∨
+          (beneficiaryFullCapacity = false ∧ guardianCan = false))) := by
+  cases document <;> cases settlorCan <;> cases settlorAppoints <;>
+    cases beneficiaryCan <;> cases beneficiaryFullCapacity <;> cases guardianCan <;>
+    simp [successorRoute] <;> decide
+
+/-- 第 40 条反例复验：无信托文件规定、委托人有能力但明确不指定、受益人完全民事行为能力
+且可指定时，不得停在委托人路径，应转由受益人选任。 -/
+example :
+    successorRoute false true false true true false = .beneficiary := by
   simp [successorRoute]
 
-/-- 第 40 条边界：受益人为无/限制民事行为能力人但监护人不能选任时，不产生新受托人；
-`beneficiaryCan` 为该分支下不参与决定的事实。 -/
-theorem successor_incapacitated_no_guardian (beneficiaryCan : Bool) :
-    successorRoute false false beneficiaryCan false false = .none := by
-  cases beneficiaryCan <;> simp [successorRoute]
+/-- 第 40 条反例复验：无信托文件规定、委托人无能力指定（即使愿意）、受益人完全民事行为能力
+且可指定时，也转由受益人选任。 -/
+example :
+    successorRoute false false true true true false = .beneficiary := by
+  simp [successorRoute]
 
 /-- 第 49 条第一款的受益人诉讼路径仅及于第 20 至 23 条权利。 -/
 @[legal_model, legal_non_action] inductive BeneficiaryRight where
