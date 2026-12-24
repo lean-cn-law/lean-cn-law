@@ -40,6 +40,78 @@ theorem or_eq_established_iff (a b : FactStatus) :
     FactStatus.or a b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+private theorem and_est_iff (a b : FactStatus) :
+    FactStatus.and a b = .established ↔ a = .established ∧ b = .established := by
+  cases a <;> cases b <;> simp [FactStatus.and] <;> decide
+
+private theorem and_neg_iff (a b : FactStatus) :
+    FactStatus.and a b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.and] <;> decide
+
+private theorem and_undet_iff (a b : FactStatus) :
+    FactStatus.and a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> simp [FactStatus.and] <;> decide
+
+private theorem or_est_iff (a b : FactStatus) :
+    FactStatus.or a b = .established ↔ a = .established ∨ b = .established := by
+  cases a <;> cases b <;> simp [FactStatus.or] <;> decide
+
+private theorem or_neg_iff (a b : FactStatus) :
+    FactStatus.or a b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> simp [FactStatus.or] <;> decide
+
+private theorem or_undet_iff (a b : FactStatus) :
+    FactStatus.or a b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> simp [FactStatus.or] <;> decide
+
+private theorem not_est_iff (a : FactStatus) :
+    FactStatus.not a = .established ↔ a = .negated := by
+  cases a <;> simp [FactStatus.not] <;> decide
+
+private theorem not_neg_iff (a : FactStatus) :
+    FactStatus.not a = .negated ↔ a = .established := by
+  cases a <;> simp [FactStatus.not] <;> decide
+
+private theorem not_undet_iff (a : FactStatus) :
+    FactStatus.not a = .undetermined ↔ a = .undetermined := by
+  cases a <;> simp [FactStatus.not] <;> decide
+
+private theorem not_ne_neg_iff (a : FactStatus) :
+    FactStatus.not a ≠ .negated ↔ a ≠ .established := by
+  cases a <;> simp [FactStatus.not] <;> decide
+
+private theorem and_three (a b : FactStatus) :
+    ((FactStatus.and a b = .established ↔
+      a = .established ∧ b = .established) ∧
+     (FactStatus.and a b = .negated ↔ a = .negated ∨ b = .negated) ∧
+     (FactStatus.and a b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ (a = .undetermined ∨ b = .undetermined))) := by
+  cases a <;> cases b <;> simp [FactStatus.and] <;> decide
+
+private theorem and3_three (a b c : FactStatus) :
+    ((FactStatus.and (FactStatus.and a b) c = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+     (FactStatus.and (FactStatus.and a b) c = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) ∧
+     (FactStatus.and (FactStatus.and a b) c = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined))) := by
+  cases a <;> cases b <;> cases c <;> simp [FactStatus.and] <;> decide
+
+private theorem and4_three (a b c d : FactStatus) :
+    ((FactStatus.and a (FactStatus.and b (FactStatus.and c d)) = .established ↔
+      a = .established ∧ b = .established ∧ c = .established ∧ d = .established) ∧
+     (FactStatus.and a (FactStatus.and b (FactStatus.and c d)) = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated ∨ d = .negated) ∧
+     (FactStatus.and a (FactStatus.and b (FactStatus.and c d)) = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧ d ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined ∨
+          d = .undetermined))) := by
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    simp [FactStatus.and] <;> decide
+
 @[legal_source] def art66 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_005", "2021-09-01", 66, "1"⟩
   quotation := "海上遇险人员依法享有获得生命救助的权利。生命救助优先于环境和财产救助。"
@@ -236,6 +308,46 @@ theorem art72p2_iff (c : FalseAlarmCase) :
   unfold falseAlarmDuties
   simp [FactStatus.and_eq_established_iff, not_eq_established_iff]
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+误发遇险报警信号时，消除影响义务本身的三态充要：信号成立则义务成立，信号否定则义务否定，
+信号未定则义务未定。 -/
+theorem art72p2_eliminationDuty_three_state_iff (c : FalseAlarmCase) :
+    ((falseAlarmDuties c).eliminationDuty = .established ↔
+      c.falseAlarmSignal = .established) ∧
+    ((falseAlarmDuties c).eliminationDuty = .negated ↔
+      c.falseAlarmSignal = .negated) ∧
+    ((falseAlarmDuties c).eliminationDuty = .undetermined ↔
+      c.falseAlarmSignal = .undetermined) := by
+  unfold falseAlarmDuties
+  simp
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+误发遇险报警信号时，消除影响义务违反状态的三态充要：仅信号成立且未采取必要措施时为违反；
+信号否定或已采取措施时为否定；其余（信号或措施未明）为未定。 -/
+theorem art72p2_eliminationBreach_three_state_iff (c : FalseAlarmCase) :
+    ((falseAlarmDuties c).eliminationBreach = .established ↔
+      c.falseAlarmSignal = .established ∧ c.eliminationMeasures = .negated) ∧
+    ((falseAlarmDuties c).eliminationBreach = .negated ↔
+      c.falseAlarmSignal = .negated ∨ c.eliminationMeasures = .established) ∧
+    ((falseAlarmDuties c).eliminationBreach = .undetermined ↔
+      c.falseAlarmSignal ≠ .negated ∧ c.eliminationMeasures ≠ .established ∧
+        (c.falseAlarmSignal = .undetermined ∨ c.eliminationMeasures = .undetermined)) := by
+  unfold falseAlarmDuties
+  simp [and_est_iff, and_neg_iff, and_undet_iff,
+    not_est_iff, not_neg_iff, not_undet_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+误发报警后即使已向海上搜救中心报告，仍须消除影响；已报告但未消除影响时报告违反不成立而
+消除影响义务及违反均成立。 -/
+theorem falseAlarm_reported_still_elimination :
+    let c : FalseAlarmCase :=
+      ⟨.established, .established, .negated⟩
+    (falseAlarmDuties c).reportDuty = .established ∧
+    (falseAlarmDuties c).reportBreach = .negated ∧
+    (falseAlarmDuties c).eliminationDuty = .established ∧
+    (falseAlarmDuties c).eliminationBreach = .established := by
+  decide
+
 /-- 第72条第3款其他单位、个人发现或获悉海上险情的报告输入。 -/
 @[legal_model] structure BystanderDangerCase where
   otherUnitOrIndividual : FactStatus
@@ -371,6 +483,82 @@ theorem art76_withdrawal_iff (c : RescueCase) :
   unfold art76Duty
   simp [FactStatus.and_eq_established_iff, not_eq_established_iff, and_assoc]
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+第76条参加搜救者义务本身、服从与报告违反状态、擅自退出状态均按三态分别给出充要条件。 -/
+theorem art76_three_state_iff (c : RescueCase) :
+    ((art76Duty c).participantDuty = .established ↔ c.participant = .established) ∧
+    ((art76Duty c).participantDuty = .negated ↔ c.participant = .negated) ∧
+    ((art76Duty c).participantDuty = .undetermined ↔ c.participant = .undetermined) ∧
+    ((art76Duty c).commandBreach = .established ↔
+      c.participant = .established ∧
+        FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+          (FactStatus.not c.reportsProgress) = .established) ∧
+    ((art76Duty c).commandBreach = .negated ↔
+      c.participant = .negated ∨
+        FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+          (FactStatus.not c.reportsProgress) = .negated) ∧
+    ((art76Duty c).commandBreach = .undetermined ↔
+      c.participant ≠ .negated ∧
+      FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+        (FactStatus.not c.reportsProgress) ≠ .negated ∧
+      (c.participant = .undetermined ∨
+        FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+          (FactStatus.not c.reportsProgress) = .undetermined)) ∧
+    ((art76Duty c).unauthorizedWithdrawal = .established ↔
+      c.participant = .established ∧ c.withdrawsWithoutConsent = .established ∧
+        c.searchCenterConsent = .negated) ∧
+    ((art76Duty c).unauthorizedWithdrawal = .negated ↔
+      c.participant = .negated ∨ c.withdrawsWithoutConsent = .negated ∨
+        c.searchCenterConsent = .established) ∧
+    ((art76Duty c).unauthorizedWithdrawal = .undetermined ↔
+      c.participant ≠ .negated ∧ c.withdrawsWithoutConsent ≠ .negated ∧
+      c.searchCenterConsent ≠ .established ∧
+      (c.participant = .undetermined ∨ c.withdrawsWithoutConsent = .undetermined ∨
+        c.searchCenterConsent = .undetermined)) := by
+  have hParticipant :
+      ((art76Duty c).participantDuty = .established ↔ c.participant = .established) ∧
+      ((art76Duty c).participantDuty = .negated ↔ c.participant = .negated) ∧
+      ((art76Duty c).participantDuty = .undetermined ↔ c.participant = .undetermined) := by
+    simp [art76Duty]
+  have hCommand :
+      ((art76Duty c).commandBreach = .established ↔
+        c.participant = .established ∧
+          FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+            (FactStatus.not c.reportsProgress) = .established) ∧
+      ((art76Duty c).commandBreach = .negated ↔
+        c.participant = .negated ∨
+          FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+            (FactStatus.not c.reportsProgress) = .negated) ∧
+      ((art76Duty c).commandBreach = .undetermined ↔
+        c.participant ≠ .negated ∧
+        FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+          (FactStatus.not c.reportsProgress) ≠ .negated ∧
+        (c.participant = .undetermined ∨
+          FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+            (FactStatus.not c.reportsProgress) = .undetermined)) := by
+    simpa [art76Duty] using
+      and_three c.participant
+        (FactStatus.or (FactStatus.not c.obeysOnSceneCommand)
+          (FactStatus.not c.reportsProgress))
+  have hWithdrawal :
+      ((art76Duty c).unauthorizedWithdrawal = .established ↔
+        c.participant = .established ∧ c.withdrawsWithoutConsent = .established ∧
+          c.searchCenterConsent = .negated) ∧
+      ((art76Duty c).unauthorizedWithdrawal = .negated ↔
+        c.participant = .negated ∨ c.withdrawsWithoutConsent = .negated ∨
+          c.searchCenterConsent = .established) ∧
+      ((art76Duty c).unauthorizedWithdrawal = .undetermined ↔
+        c.participant ≠ .negated ∧ c.withdrawsWithoutConsent ≠ .negated ∧
+        c.searchCenterConsent ≠ .established ∧
+        (c.participant = .undetermined ∨ c.withdrawsWithoutConsent = .undetermined ∨
+          c.searchCenterConsent = .undetermined)) := by
+    simpa [art76Duty, not_est_iff, not_neg_iff, not_undet_iff, not_ne_neg_iff]
+      using and3_three c.participant c.withdrawsWithoutConsent
+        (FactStatus.not c.searchCenterConsent)
+  exact ⟨hParticipant.1, hParticipant.2.1, hParticipant.2.2,
+    hCommand.1, hCommand.2.1, hCommand.2.2,
+    hWithdrawal.1, hWithdrawal.2.1, hWithdrawal.2.2⟩
+
 /-! ## 第77条：接受救助义务与第二款强制措施对象 -/
 
 @[legal_model] structure Art77Outcome where
@@ -415,6 +603,144 @@ theorem art77_measureAuthorized_iff (c : RescueCase) :
         c.nonCooperative = .established ∧ c.situationCritical = .established := by
   unfold art77Rescue
   simp [FactStatus.and_eq_established_iff, or_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第77条第一款义务本身的三态充要：遇险且任一主体（船舶、海上设施、航空器或人员）成立时义务成立；
+遇险否定或四类主体全否时义务否定；其余为未定。对任意主体与任意输入均适用。 -/
+theorem art77_instructionDuty_three_state_iff (c : RescueCase) :
+    ((art77Rescue c).instructionDuty = .established ↔
+      c.distress = .established ∧
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .established) ∧
+    ((art77Rescue c).instructionDuty = .negated ↔
+      c.distress = .negated ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .negated) ∧
+    ((art77Rescue c).instructionDuty = .undetermined ↔
+      c.distress ≠ .negated ∧
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility
+          (FactStatus.or c.subjectAircraft c.subjectPerson))) ≠ .negated ∧
+      (c.distress = .undetermined ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .undetermined)) := by
+  simpa [art77Rescue] using
+    and_three c.distress
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility
+          (FactStatus.or c.subjectAircraft c.subjectPerson)))
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第77条第一款违反状态的三态充要：义务成立且或不服从指令或未及时接受救助时为违反；
+义务否定或服从与接受均成立时为否定；其余为未定（含接受救助未明）。
+该定理将义务与行为要件分别锁定，防止把违反条件改为只看服从。 -/
+theorem art77_instructionBreach_three_state_iff (c : RescueCase) :
+    ((art77Rescue c).instructionBreach = .established ↔
+      (art77Rescue c).instructionDuty = .established ∧
+        (FactStatus.or (FactStatus.not c.obeysOrders)
+          (FactStatus.not c.acceptsRescue)) = .established) ∧
+    ((art77Rescue c).instructionBreach = .negated ↔
+      (art77Rescue c).instructionDuty = .negated ∨
+        (FactStatus.or (FactStatus.not c.obeysOrders)
+          (FactStatus.not c.acceptsRescue)) = .negated) ∧
+    ((art77Rescue c).instructionBreach = .undetermined ↔
+      (art77Rescue c).instructionDuty ≠ .negated ∧
+      (FactStatus.or (FactStatus.not c.obeysOrders)
+        (FactStatus.not c.acceptsRescue)) ≠ .negated ∧
+      ((art77Rescue c).instructionDuty = .undetermined ∨
+        (FactStatus.or (FactStatus.not c.obeysOrders)
+          (FactStatus.not c.acceptsRescue)) = .undetermined)) := by
+  simpa [art77Rescue] using
+    and_three
+      (FactStatus.and c.distress
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))))
+      (FactStatus.or (FactStatus.not c.obeysOrders)
+        (FactStatus.not c.acceptsRescue))
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第77条第二款措施授权（解释假设）的三态充要：遇险、三类列举对象、不配合与危急均成立时授权成立；
+任一要件否定时授权否定；其余为未定。 -/
+theorem art77_measureAuthorized_three_state_iff (c : RescueCase) :
+    ((art77Rescue c).coerciveMeasureAuthorized = .established ↔
+      c.distress = .established ∧
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .established ∧
+        c.nonCooperative = .established ∧ c.situationCritical = .established) ∧
+    ((art77Rescue c).coerciveMeasureAuthorized = .negated ↔
+      c.distress = .negated ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .negated ∨
+        c.nonCooperative = .negated ∨ c.situationCritical = .negated) ∧
+    ((art77Rescue c).coerciveMeasureAuthorized = .undetermined ↔
+      c.distress ≠ .negated ∧
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) ≠ .negated ∧
+      c.nonCooperative ≠ .negated ∧ c.situationCritical ≠ .negated ∧
+      (c.distress = .undetermined ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .undetermined ∨
+        c.nonCooperative = .undetermined ∨ c.situationCritical = .undetermined)) := by
+  simpa [art77Rescue] using
+    and4_three c.distress
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft))
+      c.nonCooperative c.situationCritical
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+对象不匹配标记的三态充要：遇险、人员、不配合成立且三类列举对象全否时成立；
+任一要件否定或任一列举对象成立时否定；其余为未定。 -/
+theorem art77_personOnlyGap_three_state_iff (c : RescueCase) :
+    ((art77Rescue c).personOnlyRemedyGap = .established ↔
+      c.distress = .established ∧ c.subjectPerson = .established ∧
+        c.nonCooperative = .established ∧
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .negated) ∧
+    ((art77Rescue c).personOnlyRemedyGap = .negated ↔
+      c.distress = .negated ∨ c.subjectPerson = .negated ∨
+        c.nonCooperative = .negated ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .established) ∧
+    ((art77Rescue c).personOnlyRemedyGap = .undetermined ↔
+      c.distress ≠ .negated ∧ c.subjectPerson ≠ .negated ∧
+      c.nonCooperative ≠ .negated ∧
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) ≠ .established ∧
+      (c.distress = .undetermined ∨ c.subjectPerson = .undetermined ∨
+        c.nonCooperative = .undetermined ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)) = .undetermined)) := by
+  simpa [art77Rescue, FactStatus.all, FactStatus.and_established,
+    not_est_iff, not_neg_iff, not_undet_iff, not_ne_neg_iff] using
+    and4_three c.distress c.subjectPerson c.nonCooperative
+      (FactStatus.not
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)))
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+仅人员遇险、服从指令但明确未及时接受救助且三类载具均否时：第一款义务与违反均成立，
+第二款列举对象授权不成立；接受救助未明时第一款违反为未定。 -/
+theorem art77_person_distress_refusal_regressions :
+    let base : RescueCase :=
+      ⟨.established, .negated, .negated, .negated, .established,
+        .established, .negated, .established, .established,
+        .negated, .negated, .negated, .negated, .negated,
+        .negated, .negated, .negated, .negated, .negated,
+        .negated, .negated⟩
+    (art77Rescue base).instructionDuty = .established ∧
+    (art77Rescue base).instructionBreach = .established ∧
+    (art77Rescue base).coerciveMeasureAuthorized = .negated ∧
+    (art77Rescue { base with acceptsRescue := .undetermined }).instructionDuty =
+      .established ∧
+    (art77Rescue { base with acceptsRescue := .undetermined }).instructionBreach =
+      .undetermined ∧
+    (art77Rescue { base with acceptsRescue := .undetermined }).coerciveMeasureAuthorized =
+      .negated := by
+  decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 同一险情危急、不配合情形下，人员作为唯一对象时第二款措施授权不成立，船舶作为对象时成立。 -/
@@ -486,6 +812,60 @@ def purposivePersonGap (c : RescueCase) : FactStatus :=
   FactStatus.and (art77Rescue c).personOnlyRemedyGap
     (FactStatus.not (purposiveMeasureAuthorized c))
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+目的解释候选授权函数的三态充要：遇险、四类主体中任一、不配合与危急均成立时成立；
+任一要件否定时否定；其余为未定。仅供候选对照。 -/
+theorem art77_purposiveMeasureAuthorized_three_state_iff (c : RescueCase) :
+    (purposiveMeasureAuthorized c = .established ↔
+      c.distress = .established ∧
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .established ∧
+        c.nonCooperative = .established ∧ c.situationCritical = .established) ∧
+    (purposiveMeasureAuthorized c = .negated ↔
+      c.distress = .negated ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .negated ∨
+        c.nonCooperative = .negated ∨ c.situationCritical = .negated) ∧
+    (purposiveMeasureAuthorized c = .undetermined ↔
+      c.distress ≠ .negated ∧
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility
+          (FactStatus.or c.subjectAircraft c.subjectPerson))) ≠ .negated ∧
+      c.nonCooperative ≠ .negated ∧ c.situationCritical ≠ .negated ∧
+      (c.distress = .undetermined ∨
+        (FactStatus.or c.subjectShip
+          (FactStatus.or c.subjectOffshoreFacility
+            (FactStatus.or c.subjectAircraft c.subjectPerson))) = .undetermined ∨
+        c.nonCooperative = .undetermined ∨ c.situationCritical = .undetermined)) := by
+  simpa [purposiveMeasureAuthorized] using
+    and4_three c.distress
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility
+          (FactStatus.or c.subjectAircraft c.subjectPerson)))
+      c.nonCooperative c.situationCritical
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+目的解释下对象衔接空白的三态充要：字面对象不匹配成立且目的解释授权否定时成立；
+任一要件否定或目的解释授权成立时否定；其余为未定。仅供候选对照。 -/
+theorem art77_purposiveGap_three_state_iff (c : RescueCase) :
+    (purposivePersonGap c = .established ↔
+      (art77Rescue c).personOnlyRemedyGap = .established ∧
+        purposiveMeasureAuthorized c = .negated) ∧
+    (purposivePersonGap c = .negated ↔
+      (art77Rescue c).personOnlyRemedyGap = .negated ∨
+        purposiveMeasureAuthorized c = .established) ∧
+    (purposivePersonGap c = .undetermined ↔
+      (art77Rescue c).personOnlyRemedyGap ≠ .negated ∧
+      purposiveMeasureAuthorized c ≠ .established ∧
+      ((art77Rescue c).personOnlyRemedyGap = .undetermined ∨
+        purposiveMeasureAuthorized c = .undetermined)) := by
+  simpa [purposivePersonGap,
+    not_est_iff, not_neg_iff, not_undet_iff, not_ne_neg_iff] using
+    and_three (art77Rescue c).personOnlyRemedyGap
+      (FactStatus.not (purposiveMeasureAuthorized c))
+
 @[legal_model] def literalPersonGapCandidate : Interpretation.Candidate RescueCase :=
   { id := "maritime-art77-person-literal-gap"
     provisionId := "cn_04_005:2021-09-01:77.2"
@@ -512,6 +892,28 @@ def purposivePersonGap (c : RescueCase) : FactStatus :=
       c.subjectShip = .negated ∧ c.subjectOffshoreFacility = .negated ∧
       c.subjectAircraft = .negated ∧ c.nonCooperative = .established
     holds := fun c => purposivePersonGap c = .established }
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+两项候选解释成立与否分别由对应对象状态的三态穷尽刻画：成立当且仅当对应差距状态成立，
+不成立当且仅当对应差距状态否定或未定。 -/
+theorem rescueCandidates_three_state_iff (c : RescueCase) :
+    (literalPersonGapCandidate.holds c ↔
+      (art77Rescue c).personOnlyRemedyGap = .established) ∧
+    (¬ literalPersonGapCandidate.holds c ↔
+      ((art77Rescue c).personOnlyRemedyGap = .negated ∨
+        (art77Rescue c).personOnlyRemedyGap = .undetermined)) ∧
+    (purposivePersonMeasureCandidate.holds c ↔
+      purposivePersonGap c = .established) ∧
+    (¬ purposivePersonMeasureCandidate.holds c ↔
+      (purposivePersonGap c = .negated ∨
+        purposivePersonGap c = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [literalPersonGapCandidate]
+  · simp only [literalPersonGapCandidate]
+    cases (art77Rescue c).personOnlyRemedyGap <;> simp
+  · simp [purposivePersonMeasureCandidate]
+  · simp only [purposivePersonMeasureCandidate]
+    cases purposivePersonGap c <;> simp
 
 @[legal_model] def rescueCandidates :
     List (Interpretation.Candidate RescueCase) :=

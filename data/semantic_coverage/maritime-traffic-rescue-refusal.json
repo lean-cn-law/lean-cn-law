@@ -100,5 +100,77 @@
     "article": "72",
     "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
     "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p3_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p2_eliminationDuty_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p2_eliminationBreach_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.falseAlarm_reported_still_elimination"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art76_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_instructionDuty_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_instructionBreach_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_measureAuthorized_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_personOnlyGap_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_person_distress_refusal_regressions"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_purposiveMeasureAuthorized_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_purposiveGap_three_state_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueCandidates_three_state_iff"
   }
 ]
