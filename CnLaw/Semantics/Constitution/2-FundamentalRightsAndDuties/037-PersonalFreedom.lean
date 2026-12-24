@@ -81,10 +81,13 @@ formalized_article article37
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
       | S .conditional .not  -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
+        , { description := "「非」否定授权与执行的组合，任一环节明确欠缺即不满足程序要求。",
+            scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
         | ADV "非" .advmod,
           { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
         | ADP "经", { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
-        | S as authorizationRoutes, { description := "「或者」连接两类机关的三条择一授权路径。" }  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
+        | S as authorizationRoutes  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
+          , { description := "「或者」连接两类机关的三条择一授权路径。" }
           | S  -- AI 层级原文：从句｜人民检察院批准或者决定
             | PROPN "人民检察院" .nsubj =>
                 model procuratorateOrganization := stateOrganAccountability.procuratorate =>
@@ -122,8 +125,6 @@ formalized_article article37
               model publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                   { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
-        , { description := "「非」否定授权与执行的组合，任一环节明确欠缺即不满足程序要求。",
-            scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜不受逮捕
         | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。", value := .term arrestProtection.arrestModality }

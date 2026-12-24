@@ -46,6 +46,7 @@ formalized_article article89
           -- AI 层级原文：动词短语｜（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；
           | PUNCT "（一）"
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据宪法和法律
+            , { description := "宪法和法律共同约束本项三类行为。", adjunctDistribution := .distributive }
             | ADP "根据", { explanation := "引出并列制定依据。" }
             | NOUN  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
@@ -55,7 +56,6 @@ formalized_article article89
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm as statute4 =>
                     { explanation := "引用同一法律概念。" }
-            , { description := "宪法和法律共同约束本项三类行为。", adjunctDistribution := .distributive }
           | PUNCT "，"
           | VERB  -- AI 层级原文：动词短语｜规定行政措施
             | VERB "规定" =>
@@ -541,6 +541,7 @@ formalized_article article89
                     { explanation := "本分句的行为为撤销。" }
             | NOUN  -- AI 层级原文：名词短语｜各部、各委员会发布的不适当的命令、指示和规章
               | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜各部、各委员会发布的
+                , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
                 | NOUN  -- AI 层级原文：名词短语｜各部、各委员会
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry145 =>
@@ -553,13 +554,12 @@ formalized_article article89
                     model publicationBinding147 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publication"⟩⟩ =>
                       { explanation := "此处限定本分句的发布。" }
                 | PART "的", { explanation := "文书须由该组部委发布。" }
-                , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
               | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不适当的
+                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
                     model inappropriateBinding149 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
                 | PART "的", { explanation := "不适当限定文书。" }
-                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
               | NOUN  -- AI 层级原文：名词短语｜命令、指示和规章
                 | NOUN "命令" =>
                     model orderBinding151 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
@@ -587,6 +587,7 @@ formalized_article article89
                     { explanation := "本分句的行为为撤销。" }
             | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关的不适当的决定和命令
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级国家行政机关的
+                , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
                 | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关
                   | DET "地方各级" =>
                       model localLevelsBinding158 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localLevels"⟩⟩ =>
@@ -595,13 +596,12 @@ formalized_article article89
                       model localAdministrativeOrganBinding159 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩ =>
                         { explanation := "此处限定本分句的国家行政机关。" }
                 | PART "的", { explanation := "scope" }
-                , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
               | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜不适当的
+                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
                     model inappropriateBinding161 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
                 | PART "的", { explanation := "不适当限定文书。" }
-                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
               | NOUN  -- AI 层级原文：名词短语｜决定和命令
                 | NOUN "决定" =>
                     model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>

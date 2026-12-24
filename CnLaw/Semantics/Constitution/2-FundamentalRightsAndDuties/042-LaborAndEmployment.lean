@@ -62,6 +62,8 @@ formalized_article article42
     | VERB as measures model unconditionalMeasures := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
       | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
         -- AI 层级原文：介词短语·修饰｜通过各种途径
+        , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
+            adjunctDistribution := .distributive }
         | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channelScope.subject }
         | NOUN  -- AI 层级原文：名词短语｜各种途径
           | DET "各种" =>
@@ -70,8 +72,6 @@ formalized_article article42
           | NOUN "途径" =>
               model channels : ObjectId := ⟨"cn.constitution.art42.channels"⟩ =>
                 { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。" }
-        , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
-            adjunctDistribution := .distributive }
       | PUNCT "，" .punct
       | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
         | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件

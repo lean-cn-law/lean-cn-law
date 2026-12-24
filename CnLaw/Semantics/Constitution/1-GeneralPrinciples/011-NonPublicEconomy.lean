@@ -364,6 +364,7 @@ formalized_article article11
             (fun action => (action, (action, administerIndividual.administrativeMeans)))
             means)
       -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
+      , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过行政管理
         | ADP "通过",
             { explanation := "同一行政管理途径分别关联三个行为。"
@@ -399,7 +400,6 @@ formalized_article article11
             model regulatedEconomy := individualSupplement.individualEconomy =>
               { explanation := "三项行为共享的是这一个经济类别。" }
         , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
-      , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。" }
     | PUNCT "。"
 
   | S privateSupplement source 11 "3" retained_from .amended1988 through .amended1993

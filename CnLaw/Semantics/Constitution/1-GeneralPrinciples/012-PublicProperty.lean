@@ -129,6 +129,7 @@ formalized_article article12
         | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
           | ADP .adjunction (coveredMeans := prohibitPropertyHarm.byMeans prohibitPropertyHarm.means prohibitPropertyHarm.anyMeans prohibitPropertyHarm.actions)
             -- AI 层级原文：介词短语·修饰｜用任何手段
+            , { description := "作用于侵占与破坏两项，不设手段限制。", adjunctDistribution := .distributive }
             | ADP "用" =>
                 model byMeans :
                   (ObjectId → ScopeQuantifier → List ObjectId →
@@ -142,7 +143,6 @@ formalized_article article12
               | NOUN "手段" =>
                   model means : ObjectId := ⟨"cn.constitution.art12.means"⟩ =>
                     { explanation := "方式范围限定同一行为，任何手段不是另一个行为或被侵害客体。" }
-            , { description := "作用于侵占与破坏两项，不设手段限制。", adjunctDistribution := .distributive }
           | VERB .any model conductAlternative  -- AI 层级原文：动词短语｜侵占或者破坏
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art12.encroach"⟩ =>

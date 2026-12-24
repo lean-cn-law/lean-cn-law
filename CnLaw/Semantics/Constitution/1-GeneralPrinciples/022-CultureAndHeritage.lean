@@ -31,6 +31,12 @@ formalized_article article22
         | NOUN
           -- AI 层级原文：名词短语｜为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为人民服务、为社会主义服务的
+            , { description := "本读法取两项目标共同限定后列文化事业；不以此直接推出经营许可条件。",
+                syntaxCandidates := [{
+                  key := some `onlyLiterature
+                  fromTargets := [`culturalServices]
+                  target := `literatureOnly
+                  reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
             | VERB as goals  -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
               | VERB  -- AI 层级原文：动词短语｜为人民服务
                 | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
@@ -53,12 +59,6 @@ formalized_article article22
                       { explanation := "面向社会主义的另一服务目标。" }
             | PART "的",
                 { explanation := "两项目标共同限定选定读法中的事业范围。", value := .term developCulture.goals }
-            , { description := "本读法取两项目标共同限定后列文化事业；不以此直接推出经营许可条件。",
-                syntaxCandidates := [{
-                  key := some `onlyLiterature
-                  fromTargets := [`culturalServices]
-                  target := `literatureOnly
-                  reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
           | NOUN as serviceScope
             -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
             | NOUN  -- AI 层级原文：名词短语｜文学艺术事业

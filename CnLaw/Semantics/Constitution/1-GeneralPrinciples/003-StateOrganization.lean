@@ -281,6 +281,12 @@ formalized_article article3
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜在中央的统一领导下，充分发挥地方的主动性、积极性的
           | VERB  -- AI 层级原文：动词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性
             | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中央的统一领导下
+              , { description := "默认直接限定「充分发挥」；不是独立的授权依据。"
+                  syntaxCandidates := [{
+                    key := some `divisionBackground
+                    fromTargets := [`localExercisePhrase]
+                    target := `divisionTopic
+                    reason := "逗号容许读成划分的总体背景；语序与中国政府网英译更支持限定「充分发挥」。" }] }
               | ADP "在"
                 , { explanation := "与「下」成对，引出后面行为所处的领导背景。" }
               | NOUN  -- AI 层级原文：名词短语｜中央的统一领导
@@ -299,12 +305,6 @@ formalized_article article3
                         ⟨leadingTier, centralLeadership⟩ => node }
               | ADP "下"
                 , { explanation := "与「在」成对，闭合统摄「充分发挥」的领导背景。" }
-              , { description := "默认直接限定「充分发挥」；不是独立的授权依据。"
-                  syntaxCandidates := [{
-                    key := some `divisionBackground
-                    fromTargets := [`localExercisePhrase]
-                    target := `divisionTopic
-                    reason := "逗号容许读成划分的总体背景；语序与中国政府网英译更支持限定「充分发挥」。" }] }
             | PUNCT "，"
             | VERB  -- AI 层级原文：动词短语｜充分发挥地方的主动性、积极性
               | ADV "充分" =>

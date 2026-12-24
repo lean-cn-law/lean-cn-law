@@ -200,6 +200,7 @@ formalized_article article2
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
           | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
             -- AI 层级原文：名词短语｜经济和文化事业
+            , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
             | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜经济和文化
               | NOUN "经济" =>
                   model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
@@ -213,7 +214,6 @@ formalized_article article2
                   ⟨"cn.constitution.economyCultureAffairs"⟩ =>
                     { explanation := "「经济和文化事业」是本款第二项管理对象类别，不能读成经济权或文化权已获直接授权。"
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
-            , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }

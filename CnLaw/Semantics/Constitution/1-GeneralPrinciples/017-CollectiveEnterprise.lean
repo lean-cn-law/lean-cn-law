@@ -226,6 +226,12 @@ formalized_article article17
                 { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
       | ADP .adjunction retained_from .amended1993 model after := (Observation.read (newStatute, newLaw))
         -- AI 层级原文：介词短语·修饰｜依照法律规定
+        , { description := "新版「依照法律规定」的可比较修饰范围。"
+            syntaxCandidates := [{
+              key := some `personnelOnly
+              fromTargets := [`collectiveOperations]
+              target := `personnelOperations
+              reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
         | ADP "依照",
             { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。", value := .term democraticGovernance.newLaw }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
@@ -235,12 +241,6 @@ formalized_article article17
           | NOUN "规定" =>
               model newLaw : ObjectId := ⟨"cn.constitution.art17.decisionLegalBasis"⟩ =>
                 { explanation := "新版明确给人事和重大决策组留下法定依据。" }
-        , { description := "新版「依照法律规定」的可比较修饰范围。"
-            syntaxCandidates := [{
-              key := some `personnelOnly
-              fromTargets := [`collectiveOperations]
-              target := `personnelOperations
-              reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
       | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员，决定经营管理的重大问题
         | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员
           | VERB  -- AI 层级原文：动词短语｜选举和罢免

@@ -62,6 +62,8 @@ formalized_article article18
         | VERB
           -- AI 层级原文：动词短语｜依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
           | ADP .adjunction condition investmentLegalBasis  -- AI 层级原文：介词短语·修饰｜依照中华人民共和国法律的规定
+            , { description := "共同限定投资和合作，不必逐项重写。"
+                adjunctDistribution := .distributive }
             | ADP "依照",
                 { explanation := "同一法律规定分别限定投资和合作，证据按行为区分。", value := .term permitInvestment.investmentLegalBasis }
             | NOUN  -- AI 层级原文：名词短语｜中华人民共和国法律的规定
@@ -78,8 +80,6 @@ formalized_article article18
               | NOUN "规定" =>
                   model investmentLegalBasis : ObjectId := ⟨"cn.constitution.art18.investmentLegalBasis"⟩ =>
                     { explanation := "投资和合作均须依照中国法律，依据按活动分别核对。" }
-            , { description := "共同限定投资和合作，不必逐项重写。"
-                adjunctDistribution := .distributive }
           | VERB .any  -- AI 层级原文：动词短语｜在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
             | VERB .all  -- AI 层级原文：动词短语｜在中国投资
               | ADP .adjunction condition investmentLocation  -- AI 层级原文：介词短语·修饰｜在中国

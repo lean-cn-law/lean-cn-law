@@ -89,6 +89,7 @@ formalized_article article5
         ⟨fun isState => if isState then .inl legalUnity.state
           else .inr (legalUnity.ofSystem legalUnity.system quality), legalUnity.modality⟩)
       -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
+      , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。" }
       | VERB "维护" =>
           model modality : NKind := .duty =>
             { explanation := "本句要求维护，不把这项义务缩成单一程序或处罚。" }
@@ -118,7 +119,6 @@ formalized_article article5
           | NOUN "尊严" .conj =>
               model dignity : ObjectId := ⟨"cn.constitution.art5.legalSystemDignity"⟩ =>
                 { explanation := "法制尊严与统一是两个并列的维护对象。" }
-      , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。" }
     | PUNCT "。"
 
   | S constitutionalSupremacy source 5 "2" retained_from .enacted1982 through .amended1993

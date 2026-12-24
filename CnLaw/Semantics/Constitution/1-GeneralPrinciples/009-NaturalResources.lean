@@ -309,6 +309,8 @@ formalized_article article9
         | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
           | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
             -- AI 层级原文：介词短语·修饰｜用任何手段
+            , { description := "「任何手段」共辖侵占和破坏；不增加限于某种手段的条件。",
+                adjunctDistribution := .distributive }
             | ADP "用" =>
                 model byMeans :
                   (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
@@ -321,8 +323,6 @@ formalized_article article9
               | NOUN "手段" =>
                   model meansScope : ObjectId := ⟨"cn.constitution.art9.anyMeansScope"⟩ =>
                     { explanation := "与「任何」合用，不把侵占或破坏限缩为某类手段。" }
-            , { description := "「任何手段」共辖侵占和破坏；不增加限于某种手段的条件。",
-                adjunctDistribution := .distributive }
           | VERB .any model eitherAction  -- AI 层级原文：动词短语｜侵占或者破坏
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art9.encroachResources"⟩ =>

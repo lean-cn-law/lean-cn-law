@@ -51,11 +51,23 @@ formalized_article article1
             scopeFacets := [⟨"述谓", "这是国家归类，不是对象等同，也不授予职权。"⟩] }
       | NOUN
         -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
+        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。" }
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义
           , { description := "整个制度短语先修饰社会主义。" }
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的
+            , { description := "带有两项限定的人民民主专政，经「的」修饰社会主义。"
+                syntaxCandidates := [{ key := some `directStateQualifier, fromTargets := [`socialismTerm], target := `stateTerm, reason := "本款采用与「的」相邻的「社会主义」为修饰对象。此候选不参与法律推理。" }] }
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政
               | S .acl  -- AI 层级原文：从句｜工人阶级领导的、以工农联盟为基础的
+                , { description := "前两项限定人民民主专政。"
+                    syntaxCandidates := [{
+                      key := some `threeQualifiersOfState
+                      modifiers := [[`leadershipPhrase], [`foundationPhrase],
+                        [`peoplesDemocraticDictatorshipTerm, `politicalSystem]]
+                      fromTargets := [`peoplesDemocraticDictatorshipTerm,`peoplesDemocraticDictatorshipTerm,`socialismTerm]
+                      target := `stateTerm
+                      reason := "第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
+                        "这不是排除候选的规则；候选尚不参与法律推理。" }] }
                   | S  -- AI 层级原文：从句｜工人阶级领导的
                       (leadershipRef := NodeProjection.field stateNature.subjectBinding
                         `leadership .modifier (fun shape => (shape.workers, shape.leading, shape.regime)))
@@ -171,15 +183,6 @@ formalized_article article1
                             scopeFacets := [⟨"修饰范围", "直接限定人民民主专政，不凭此确定任何人的参与。"⟩] }
                     , { description := "「以……为基础」以工农联盟为宾语，整个短语限定人民民主专政。"
                         syntaxRef := some `foundationPhrase }
-                , { description := "前两项限定人民民主专政。"
-                    syntaxCandidates := [{
-                      key := some `threeQualifiersOfState
-                      modifiers := [[`leadershipPhrase], [`foundationPhrase],
-                        [`peoplesDemocraticDictatorshipTerm, `politicalSystem]]
-                      fromTargets := [`peoplesDemocraticDictatorshipTerm,`peoplesDemocraticDictatorshipTerm,`socialismTerm]
-                      target := `stateTerm
-                      reason := "第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
-                        "这不是排除候选的规则；候选尚不参与法律推理。" }] }
               | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm =>
                     model regime : (TemporalConcept ObjectId) :=
                       ⟨⟨"cn.constitution.peoplesDemocraticDictatorship"⟩,
@@ -192,8 +195,6 @@ formalized_article article1
                   (fun shape => (⟨shape.ideology, shape.regime.id⟩ : PropertyAttribution ObjectId ObjectId))
                   { explanation := "把带有两项限定的人民民主专政接到「社会主义」。"
                     scopeFacets := [⟨"修饰范围", "直接修饰「社会主义」，不凭此节点单独认定国家的制度。"⟩] }
-            , { description := "带有两项限定的人民民主专政，经「的」修饰社会主义。"
-                syntaxCandidates := [{ key := some `directStateQualifier, fromTargets := [`socialismTerm], target := `stateTerm, reason := "本款采用与「的」相邻的「社会主义」为修饰对象。此候选不参与法律推理。" }] }
           | NOUN "社会主义" export_term socialismTerm =>
                   model ideology : ObjectId := ⟨"cn.constitution.socialism"⟩ =>
                     { explanation := "引用同一个社会主义概念；本款用前面的制度短语限定它。"
@@ -211,7 +212,6 @@ formalized_article article1
                 scopeFacets :=
                   [⟨"类别范围",
                     "本款只给该组织作明文归类；国家类别的含义可依法源和时点区分，本款不是其他组织的认定标准。"⟩] }
-        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。" }
     | PUNCT "。"
 
   | S fundamentalSystem source 1 "2"  -- AI 层级原文：句子｜社会主义制度是中华人民共和国的根本制度。
@@ -387,6 +387,8 @@ formalized_article article1
                     exact notInForce judged.1 }])
             scopeFacets := [⟨"述谓", "两边核对同一个制度对象，不把两个名词短语建成集合。"⟩] }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的根本制度
+        , { description := "右侧所指是中华人民共和国的根本制度，不是一般的制度类别。"
+            model := some ``Facts.uniqueVerifiedValueAt }
         | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm as owner =>
@@ -420,8 +422,6 @@ formalized_article article1
                         TemporalRelation.uniqueTruthAt records readingApplies object
                           fundamentalSystem.role fundamentalSystem.owner instant
                       else none) => node }
-        , { description := "右侧所指是中华人民共和国的根本制度，不是一般的制度类别。"
-            model := some ``Facts.uniqueVerifiedValueAt }
     | PUNCT "。"
 
   | S partyLeadership source 1 "2" inserted_from .amended2018

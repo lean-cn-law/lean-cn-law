@@ -202,6 +202,7 @@ formalized_article article6
             | PUNCT "、" retained_from .amended1999
             | VERB .conj export_term workBasedDistributionTerm  -- AI 层级原文：动词短语｜按劳分配
               model distributionRule := (distributionLabour, distribution)
+              , { description := "「按劳」限定整个分配原则；本层导出术语，版次模型由「分配」的类型化节点提供。" }
               | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
                 | ADP "按" => model byLabour : UD.DepRel := .advmod => { explanation := "按劳修饰分配，不修饰尽所能。" }
                 | NOUN "劳" =>
@@ -210,7 +211,6 @@ formalized_article article6
               | VERB "分配" =>
                   model distribution : ObjectId := ⟨"cn.constitution.art6.distributeAccordingToWork"⟩ =>
                     { explanation := "分配一侧的原则；1999 年的顿号使并列读法更明确，但不独自证明法律含义变更。" }
-              , { description := "「按劳」限定整个分配原则；本层导出术语，版次模型由「分配」的类型化节点提供。" }
             | PART "的" =>
                 model principleModifier : UD.DepRel := .acl =>
                   { explanation := "两项并列内容共同限定原则。" }
@@ -226,6 +226,7 @@ formalized_article article6
     | VERB model stagePolicies := primaryStageSystems.policies
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
+        , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
         | ADP "在", { explanation := "阶段限制同时修饰两个坚持。" }
         | NOUN condition primaryStage export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
           | NOUN "社会主义" =>
@@ -243,7 +244,6 @@ formalized_article article6
                 model stageCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   ⟨primaryStage, (primaryStageSystems.stageQualifier, primaryStageSystems.primaryStageQualifier)⟩ =>
                   node }
-        , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
       | VERB as policies
         -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度

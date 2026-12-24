@@ -330,6 +330,8 @@ formalized_article article8
             { explanation := "权利覆盖列举的经营和饲养活动，且受共同范围限制。" }
       | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
+          , { description := "同一法定范围限定经营与饲养；不另猜许可或禁止。",
+              adjunctDistribution := .distributive }
           | ADP "在", { explanation := "检查所问动作和对象是否落在同一法定范围里，不借用另一项活动的范围证据。",
                           value := .term boundedRuralRights.statutoryScope }
           | NOUN condition  -- AI 层级原文：名词短语｜法律规定的范围
@@ -356,8 +358,6 @@ formalized_article article8
               model legallyWithin : (FactStatus → FactStatus → FactStatus) :=
                 (fun source membership => source.and membership) =>
                 { explanation := "适用法律确有该范围，并且本项活动已核实在范围内；任一不明按三态处理。" }
-          , { description := "同一法定范围限定经营与饲养；不另猜许可或禁止。",
-              adjunctDistribution := .distributive }
         | VERB condition permittedActivities  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
           | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
             | VERB "经营" =>
