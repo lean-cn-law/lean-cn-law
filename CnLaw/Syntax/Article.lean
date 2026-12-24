@@ -4959,9 +4959,19 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let governedHead := children.zipIdx.any fun (c, i) =>
       c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && !modifier c &&
         anchors[i]!.isNone && !nested[i]!
+    -- A logical group of genuine direct conjuncts supplies each local
+    -- head as its own condition, even across different word classes.
+    -- E.g. a nominal state, an adjectival state and a verbal event are
+    -- not three separate authoring mechanisms. Do not extend the group
+    -- to a trailing object or a free modifier.
+    let localHeads := grouped && !explicit && directMemberSequence children
     let selections ← children.mapIdxM fun i child => do
       if let some key := anchors[i]! then return #[key]
       if !grouped || nested[i]! then return #[]
+      if localHeads then
+        if coordinationSeparator child then return #[]
+        let category := child.raw[1].getId
+        return ← predicateInput (if category == `S then `VERB else category) child
       -- Explicit operands and nested groups already identify the scope.
       -- A carrier verb is not another fact merely because it shares the POS.
       if explicit && (nested.any id || governedHead || child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase ||

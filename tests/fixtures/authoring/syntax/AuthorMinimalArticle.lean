@@ -2001,6 +2001,40 @@ formalized_article clauseMemberExample retained_from .enacted2020 where
   [(groupMembers.actorB, [groupMembers.actionA, groupMembers.actionB]),
    (groupMembers.actorA, [groupMembers.actionC])]
 
+-- Different word classes can be local heads of the same logical group.
+-- Its membership and the conjuncts supply the condition operands; the
+-- object of a verb is not a second condition.
+formalized_article mixedConditionExample retained_from .enacted2020 where
+  | S mixedConditions source 130 "11"
+    model right := NKind.right
+    | NOUN .nsubj condition holder
+      | NOUN "person" =>
+          model holder : ObjectId := ⟨"fixture.holder"⟩ => { explanation := "Holder." }
+    | NOUN .any
+      | ADJ
+        | ADJ "A" =>
+            model firstState : ObjectId := ⟨"fixture.state"⟩ => { explanation := "State." }
+      | PUNCT ","
+      | NOUN .conj
+        | NOUN "B" =>
+            model otherState : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other state." }
+      | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
+      | VERB .conj
+        | VERB "C" =>
+            model action : ObjectId := ⟨"fixture.action"⟩ => { explanation := "Action." }
+        | NOUN
+          | NOUN "D" =>
+              model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target of action only." }
+
+open CnLaw.Organization in
+#guard
+  let key := mixedConditions.syntax.compileCondition (Facts := Lean.Name → FactStatus)
+    (fun k => some (fun reader => reader k))
+  key.toOption.any fun condition =>
+    condition.inputs.map (·.getString!) == ["holder", "firstState", "otherState", "action"] &&
+      condition.evaluate (fun k => if k.getString! == "holder" || k.getString! == "action"
+        then .established else .negated) == .established
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN as alternatives

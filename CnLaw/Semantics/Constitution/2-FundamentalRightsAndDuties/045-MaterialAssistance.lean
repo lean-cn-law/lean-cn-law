@@ -43,17 +43,17 @@ formalized_article article45
       | NOUN  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力的情况
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜年老、疾病或者丧失劳动能力的
           | NOUN .any  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力
-            | ADJ condition  -- AI 层级原文：形容词短语｜年老
+            | ADJ  -- AI 层级原文：形容词短语｜年老
               | ADJ "年老" =>
                   model oldAge : ObjectId := ⟨"cn.constitution.art45.oldAge"⟩ =>
                   { explanation := "年龄属于本条保护的情形；确切适用标准另核。" }
             | PUNCT "、"
-            | NOUN .conj condition  -- AI 层级原文：名词短语｜疾病
+            | NOUN .conj  -- AI 层级原文：名词短语｜疾病
               | NOUN "疾病" =>
                   model illness : ObjectId := ⟨"cn.constitution.art45.illness"⟩ =>
                   { explanation := "疾病是一项独立情形，不要求同时年老。" }
             | CCONJ "或者", { explanation := "三项择一，不要求共同成立。", value := .term materialAssistance.rightToAssistance }
-            | VERB .conj condition lost  -- AI 层级原文：动词短语｜丧失劳动能力
+            | VERB .conj  -- AI 层级原文：动词短语｜丧失劳动能力
               | VERB "丧失" =>
                   model lost : ObjectId := ⟨"cn.constitution.art45.lost"⟩ =>
                     { explanation := "本项核劳动能力丧失，而非仅处于失业。" }
