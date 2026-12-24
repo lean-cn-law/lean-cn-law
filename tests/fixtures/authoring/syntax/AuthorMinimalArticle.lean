@@ -1976,6 +1976,29 @@ example : pairOperands.model.Shape := ⟨pairOperands.pairs⟩
 #guard pairOperands.pairs == [(pairOperands.take, pairOperands.firstItem), (pairOperands.send, pairOperands.lastItem)]
 #guard pairOperands.pairs != [(pairOperands.take, pairOperands.lastItem), (pairOperands.send, pairOperands.firstItem)]
 
+-- A clause group keeps each subject with its own predicate list.
+-- Identically spelled actions and the second subject cannot be interchanged.
+formalized_article clauseMemberExample retained_from .enacted2020 where
+  | S groupMembers source 130 "10"
+    | S as routes
+      | S
+        | NOUN "A" .nsubj => model actorA : ObjectId := ⟨"fixture.actorA"⟩ => { explanation := "Bound source value." }
+        | VERB as firstActions
+          | VERB "act" => model actionA : ObjectId := ⟨"fixture.actionA"⟩ => { explanation := "Bound source value." }
+          | CCONJ "or"
+          | VERB "act" .conj => model actionB : ObjectId := ⟨"fixture.actionB"⟩ => { explanation := "Bound source value." }
+      | CCONJ "or"
+      | S .conj
+        | NOUN "B" .nsubj => model actorB : ObjectId := ⟨"fixture.actorB"⟩ => { explanation := "Bound source value." }
+        | VERB "act" => model actionC : ObjectId := ⟨"fixture.actionC"⟩ => { explanation := "Bound source value." }
+
+#guard groupMembers.routes ==
+  [(groupMembers.actorA, [groupMembers.actionA, groupMembers.actionB]),
+   (groupMembers.actorB, [groupMembers.actionC])]
+#guard groupMembers.routes !=
+  [(groupMembers.actorB, [groupMembers.actionA, groupMembers.actionB]),
+   (groupMembers.actorA, [groupMembers.actionC])]
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN as alternatives

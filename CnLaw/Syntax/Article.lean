@@ -4007,6 +4007,7 @@ private def selectedWords (s : Syntax) : Array Name :=
 private def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :=
   match line with
   | `(articleIndentedLine| | $tag:ident $_text:str)
+  | `(articleIndentedLine| | $tag:ident $_text:str . $_relation:ident)
   | `(articleIndentedLine| | $tag:ident $_text:str $_window:articleNodeWindow)
   | `(articleIndentedLine| | $tag:ident $_text:str => $_binding:term)
   | `(articleIndentedLine| | $tag:ident $_text:str , $_annotation:term)
@@ -4150,6 +4151,52 @@ private def memberBindings (line : TSyntax `articleIndentedLine) :
           if let some id ← memberRoot? note false then return (selectedWordIds head.raw).push id
   return selectedWordIds line.raw
 
+/-- A coordination of clauses with overt subjects retains each subject and
+its own predicate members. A coordinated predicate is already a typed list
+at that constituent; an uncoordinated lexical predicate is a singleton.
+Do not flatten the subject into the predicate list or choose an actor by
+lexical spelling. -/
+private def clauseCoordinationMembers? (mapping : Name)
+    (parts : Array (TSyntax `articleIndentedLine)) :
+    MacroM (Option (Array (Array Ident × TSyntax `term))) := do
+  if parts.size < 2 || !parts.all (fun line => line.raw[1].getId == `S) then return none
+  let ref := fun (key : Ident) =>
+    if mapping.isAnonymous then key else mkIdentFrom key (mapping ++ key.getId)
+  let mut rows := #[]
+  for clause in parts do
+    let `(articleIndentedLine| | S $[. $marks:ident]* $[$window:articleNodeWindow]?
+        $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_note:term]?) := clause |
+      return none
+    unless window.isNone && exports.isEmpty && marks.all (·.getId == `conj) do return none
+    let children := children.filter (fun child => !coordinationSeparator child)
+    let subjects := children.filter (fun child =>
+      localWord `NOUN child (some `nsubj) || localWord `PROPN child (some `nsubj))
+    if subjects.isEmpty then return none
+    let #[subject] := subjects | Macro.throwErrorAt clause "expected one subject of a coordinated clause"
+    let predicates := children.filter (fun child => child.raw[1].getId == `VERB)
+    let #[predicate] := predicates | Macro.throwErrorAt clause "expected one predicate of a coordinated clause"
+    unless children.size == 2 do Macro.throwErrorAt clause "unresolved argument of coordinated clause"
+    let #[subjectKey] := selectedWordIds subject.raw |
+      Macro.throwErrorAt subject "expected one bound subject"
+    let subjectValue := ref subjectKey
+    let (predicateKeys, values) ← if localWord `VERB predicate then do
+      let #[key] := selectedWordIds predicate.raw |
+        Macro.throwErrorAt predicate "expected one bound predicate"
+      let value := ref key
+      pure (#[key], ← `([$value]))
+    else do
+      let `(articleIndentedLine| | VERB as $id:ident $members:articleIndentedLine* $[, $_note:term]?) :=
+        predicate | Macro.throwErrorAt predicate "expected a named coordinated predicate"
+      let direct := members.filter (fun member => !coordinationSeparator member)
+      unless direct.size > 1 && !directConjunct direct[0]! &&
+          (direct.extract 1).all directConjunct do
+        Macro.throwErrorAt predicate "expected a predicate coordination"
+      pure (#[id], (⟨(ref id).raw⟩ : TSyntax `term))
+    rows := rows.push (#[subjectKey] ++ predicateKeys, ← `(($subjectValue, $values)))
+  unless (parts.toList.map directConjunct) == false :: List.replicate (parts.size - 1) true do
+    Macro.throwErrorAt parts[0]! "expected one initial clause followed by .conj clauses"
+  return some rows
+
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
 a phrase. Never infer a head from a spelling or silently drop a bare member. -/
@@ -4159,6 +4206,7 @@ private def coordinationModels (mapping : Name) (id : TSyntax `ident)
     MacroM (Array (Array Ident × TSyntax `term)) := do
   let mut members : Array (Array Ident × TSyntax `term) := #[]
   let parts := children.filter (fun line => !coordinationSeparator line)
+  if let some clauses ← clauseCoordinationMembers? mapping parts then return clauses
   let bindings ← parts.mapM resolve
   let mixed := bindings.any (·.size == 1) && bindings.any (·.size == 2)
   let nominal := mixed && parts.all (localMemberShape `NOUN)

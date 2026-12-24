@@ -84,9 +84,9 @@ formalized_article article37
         | ADV "非" .advmod,
           { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
         | ADP "经", { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
-        | S  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
+        | S as authorizationRoutes  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
           | S  -- AI 层级原文：从句｜人民检察院批准或者决定
-            | PROPN "人民检察院" =>
+            | PROPN "人民检察院" .nsubj =>
                 model procuratorateOrganization := stateOrganAccountability.procuratorate =>
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             | VERB as procuratorateRoutes  -- AI 层级原文：动词短语｜批准或者决定
@@ -103,17 +103,14 @@ formalized_article article37
           | CCONJ "或者" .any,
             { explanation := "检察院的两条路径与法院决定择一。", value := .term arrestProtection.authorizationRoutes }
           | S .conj  -- AI 层级原文：从句｜人民法院决定
-            | PROPN "人民法院" =>
+            | PROPN "人民法院" .nsubj =>
                 model courtOrganization := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
             | VERB "决定" =>
                 model courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
                     { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。" }
-          , { description := "「或者」连接人民检察院批准、人民检察院决定与人民法院决定三条择一授权路径。",
-              formalization := fun node =>
-                model authorizationRoutes : List ObjectId :=
-                  (arrestProtection.procuratorateRoutes ++ [arrestProtection.courtDecision]) => node }
+          , { description := "「或者」连接两类机关的三条择一授权路径。" }
         | PUNCT "，"
         | VERB  -- AI 层级原文：动词短语｜并由公安机关执行
           | ADV "并",
@@ -495,8 +492,9 @@ private def secondSentence := arrestProtection.model.expected
   [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision] &&
   !arrestProtection.procuratorateRoutes.contains arrestProtection.courtDecision
 #guard arrestProtection.authorizationRoutes ==
-  [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision,
-    arrestProtection.courtDecision]
+  [(arrestProtection.procuratorateOrganization,
+    [arrestProtection.procuratorateApproval, arrestProtection.procuratorateDecision]),
+   (arrestProtection.courtOrganization, [arrestProtection.courtDecision])]
 #guard arrestRuleFromTree.toOption.any (fun rule => rule.effect == (NKind.prohibition, arrestProtection.arrest))
 
 -- A proven arrest does not establish the procedure. A complete
