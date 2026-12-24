@@ -55,6 +55,42 @@
   },
   {
     "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.reportWithin24_three_state"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.waitingObligations_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.waitingObligations_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.detentionAfterWaitingBreach_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.detentionAfterWaitingBreach_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.detentionAfterWaitingBreach_of_clearViolation"
+  },
+  {
+    "law_id": "cn_02_043",
     "article": "24",
     "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
     "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.mayDetain_iff"
@@ -88,54 +124,6 @@
     "article": "25",
     "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
     "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guarding_examples"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "46",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingApproval_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "46",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "46",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_examples"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "50",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notification_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "50",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.changeDecision_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "50",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.custodyCare_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "50",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_iff"
-  },
-  {
-    "law_id": "cn_02_043",
-    "article": "50",
-    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
-    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_examples"
   },
   {
     "law_id": "cn_02_043",
@@ -190,6 +178,12 @@
     "article": "28",
     "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
     "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.seizureRelease_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.seizureProcedure_negated_iff"
   },
   {
     "law_id": "cn_02_043",
@@ -256,5 +250,119 @@
     "article": "33",
     "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
     "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.exitRelease_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingApproval_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_absoluteOverdue_negated"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.guardingDecision_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notification_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.changeDecision_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.custodyCare_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notifyWithin24_three_state"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.afterObstructionNotice_three_state"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.releaseNotification_three_state"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notification_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notification_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.credit_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures.notification_examples"
   }
 ]

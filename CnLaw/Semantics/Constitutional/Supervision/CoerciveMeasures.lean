@@ -51,6 +51,56 @@ private theorem and_negated_iff (a b : FactStatus) :
     a.and b = .negated ↔ a = .negated ∨ b = .negated := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值合取列表被否定的充要条件，供多项义务违反判断复用"]
+private theorem all_negated_iff : ∀ xs : List FactStatus,
+    FactStatus.all xs = .negated ↔ ∃ x ∈ xs, x = .negated := by
+  intro xs
+  induction xs with
+  | nil => simp [FactStatus.all]
+  | cons a xs ih =>
+      have hmem : (∃ x ∈ a :: xs, x = .negated) ↔
+          a = .negated ∨ ∃ x ∈ xs, x = .negated := by
+        simp [List.mem_cons, eq_comm]
+      rw [hmem, ← ih]
+      change (FactStatus.and a (FactStatus.all xs) = .negated ↔
+        a = .negated ∨ FactStatus.all xs = .negated)
+      cases ha : a <;> cases hxs : FactStatus.all xs <;>
+        simp [FactStatus.and]
+
+@[legal_auxiliary "三值合取列表保留未定的充要条件，供多项义务缺证判断复用"]
+private theorem all_undetermined_iff : ∀ xs : List FactStatus,
+    FactStatus.all xs = .undetermined ↔
+      (∀ x ∈ xs, x ≠ .negated) ∧ ∃ x ∈ xs, x = .undetermined := by
+  intro xs
+  have hState : (FactStatus.all xs = .undetermined) ↔
+      FactStatus.all xs ≠ .established ∧ FactStatus.all xs ≠ .negated := by
+    cases FactStatus.all xs <;> simp
+  rw [hState]
+  constructor
+  · rintro ⟨hne, hnn⟩
+    have hNoNeg : ∀ x ∈ xs, x ≠ .negated := by
+      intro x hx hxEq
+      exact hnn ((all_negated_iff xs).mpr ⟨x, hx, hxEq⟩)
+    refine ⟨hNoNeg, ?_⟩
+    by_cases hExists : ∃ x ∈ xs, x = .undetermined
+    · exact hExists
+    · have hAllEst : ∀ x ∈ xs, x = .established := by
+        intro x hx
+        cases x with
+        | established => rfl
+        | negated => exact absurd rfl (hNoNeg .negated hx)
+        | undetermined => exact absurd ⟨.undetermined, hx, rfl⟩ hExists
+      exact absurd ((FactStatus.all_eq_established_iff xs).mpr hAllEst) hne
+  · rintro ⟨hNoNeg, x, hx, hxUnd⟩
+    constructor
+    · intro hEst
+      have hxEst := (FactStatus.all_eq_established_iff xs).mp hEst x hx
+      rw [hxUnd] at hxEst
+      cases hxEst
+    · intro hNeg
+      obtain ⟨y, hy, hyNeg⟩ := (all_negated_iff xs).mp hNeg
+      exact hNoNeg y hy hyNeg
+
 /-! ## 第19条：谈话、函询 -/
 
 @[legal_source] def art19Text : LawSource.SourceText where
@@ -224,7 +274,8 @@ theorem witnessQuestion_iff (f : WitnessQuestionFacts) :
   specialCircumstancesOrNeed : FactStatus
   moreAppropriate : FactStatus
 
-@[legal_model] def orderedWaitingGrounds (f : OrderedWaitingFacts) : FactStatus :=
+@[legal_auxiliary "第23条第1款四项适用情形的组合辅助，供主模型证明复用"]
+def orderedWaitingGrounds (f : OrderedWaitingFacts) : FactStatus :=
   let healthOrCare :=
     f.seriousIllnessOrUnableSelfCare.or (f.pregnantOrBreastfeeding.or f.soleCaregiver)
   let g1 := f.notWithinArt24Para1
@@ -285,7 +336,8 @@ theorem orderedWaiting_iff (f : OrderedWaitingFacts) :
   noCollusionOrEvidenceAlteration : FactStatus
 
 /-- 第23条第2款第（二）项：发生变动后在二十四小时以内报告；未变动时不触发。 -/
-@[legal_model] def reportWithin24 (changeOccurred : FactStatus) (hours : Option Nat) : FactStatus :=
+@[legal_auxiliary "第23条第2款第（二）项二十四小时报告的组合辅助，供主模型证明复用"]
+def reportWithin24 (changeOccurred : FactStatus) (hours : Option Nat) : FactStatus :=
   match changeOccurred with
   | .negated => .established
   | .established =>
@@ -303,6 +355,28 @@ private theorem reportWithin24_iff (c : FactStatus) (h : Option Nat) :
   | some n =>
       by_cases hn : n ≤ 24 <;> simp [reportWithin24, FactStatus.ofBool, hn]
 
+@[legal_auxiliary "第23条第2款第（二）项报告义务三态展开，供主模型证明复用"]
+private theorem reportWithin24_raw_three_state (c : FactStatus) (h : Option Nat) :
+    (reportWithin24 c h = .established ↔
+      c = .negated ∨ (c = .established ∧ ∃ n, h = some n ∧ n ≤ 24)) ∧
+    (reportWithin24 c h = .negated ↔
+      c = .established ∧ ∃ n, h = some n ∧ 24 < n) ∧
+    (reportWithin24 c h = .undetermined ↔
+      c = .undetermined ∨ (c = .established ∧ h = none)) := by
+  cases c with
+  | established =>
+      cases h with
+      | none => simp [reportWithin24]
+      | some n =>
+          by_cases hn : n ≤ 24
+          · simp [reportWithin24, hn, FactStatus.ofBool]
+          · have hgt : 24 < n := by omega
+            simp [reportWithin24, hn, hgt, FactStatus.ofBool]
+  | negated =>
+      cases h <;> simp [reportWithin24]
+  | undetermined =>
+      cases h <;> simp [reportWithin24]
+
 @[legal_model] def waitingObligations (f : WaitingObligationFacts) : FactStatus :=
   FactStatus.all [f.stayWithinJurisdictionOrApproved,
     reportWithin24 f.changeOccurred f.reportHours, f.appearedOnNotice,
@@ -317,6 +391,26 @@ private theorem reportWithin24_iff (c : FactStatus) (h : Option Nat) :
      externalFacts := ["是否离开辖区及批准、住址工作单位联系方式是否变动、报告时间、是否及时到案、是否干扰作证、是否串供或伪造隐匿毁灭证据。"] },
    waitingObligations⟩
 
+/-- 第23条第2款第（二）项报告义务在主模型中固定其余四项义务成立时的完整三态充要
+条件：变动成立后超过二十四小时报告（含任意小时数）一律否定；变动待定或变动成立但
+报告用时缺失保留未定。 -/
+theorem reportWithin24_three_state (f : WaitingObligationFacts) :
+    let g : WaitingObligationFacts := { f with stayWithinJurisdictionOrApproved := .established, appearedOnNotice := .established, noWitnessInterference := .established, noCollusionOrEvidenceAlteration := .established }
+    (waitingObligationsRule.expected g = .established ↔
+      f.changeOccurred = .negated ∨ (f.changeOccurred = .established ∧ ∃ n, f.reportHours = some n ∧ n ≤ 24)) ∧
+    (waitingObligationsRule.expected g = .negated ↔
+      f.changeOccurred = .established ∧ ∃ n, f.reportHours = some n ∧ 24 < n) ∧
+    (waitingObligationsRule.expected g = .undetermined ↔
+      f.changeOccurred = .undetermined ∨ (f.changeOccurred = .established ∧ f.reportHours = none)) := by
+  dsimp only
+  have hg : waitingObligationsRule.expected
+      { f with stayWithinJurisdictionOrApproved := .established, appearedOnNotice := .established, noWitnessInterference := .established, noCollusionOrEvidenceAlteration := .established } =
+      reportWithin24 f.changeOccurred f.reportHours := by
+    cases h : reportWithin24 f.changeOccurred f.reportHours <;>
+      simp [waitingObligationsRule, waitingObligations, FactStatus.all,
+        FactStatus.and, h]
+  simpa [hg] using reportWithin24_raw_three_state f.changeOccurred f.reportHours
+
 /-- 防误报；不作为缺陷入库；待法学复核。五项义务须全部满足；变动后报告二十四小时含本数，未变动时不触发报告义务。 -/
 theorem waitingObligations_iff (f : WaitingObligationFacts) :
     waitingObligationsRule.expected f = .established ↔
@@ -330,6 +424,45 @@ theorem waitingObligations_iff (f : WaitingObligationFacts) :
   simp [waitingObligationsRule, waitingObligations,
     FactStatus.all_eq_established_iff, reportWithin24_iff]
 
+/-- 五项义务中任一项被明确违反即整体否定；报告义务对任意超过二十四小时的小时数均属
+明确违反，不以第二十五小时为限。 -/
+theorem waitingObligations_negated_iff (f : WaitingObligationFacts) :
+    waitingObligationsRule.expected f = .negated ↔
+      f.stayWithinJurisdictionOrApproved = .negated ∨
+      (f.changeOccurred = .established ∧
+        ∃ h, f.reportHours = some h ∧ 24 < h) ∨
+      f.appearedOnNotice = .negated ∨
+      f.noWitnessInterference = .negated ∨
+      f.noCollusionOrEvidenceAlteration = .negated := by
+  unfold waitingObligationsRule waitingObligations
+  dsimp only
+  rw [all_negated_iff]
+  have hr : (FactStatus.negated =
+        reportWithin24 f.changeOccurred f.reportHours) ↔
+      (FactStatus.established = f.changeOccurred ∧
+        ∃ h, f.reportHours = some h ∧ 24 < h) := by
+    simpa [eq_comm] using
+      (reportWithin24_raw_three_state f.changeOccurred f.reportHours).2.1
+  simp [List.mem_cons, eq_comm, hr]
+
+/-- 五项义务均未被否定且至少一项未定时，整体保留未定；明确违反与缺证因此严格区分。 -/
+theorem waitingObligations_undetermined_iff (f : WaitingObligationFacts) :
+    waitingObligationsRule.expected f = .undetermined ↔
+      f.stayWithinJurisdictionOrApproved ≠ .negated ∧
+      reportWithin24 f.changeOccurred f.reportHours ≠ .negated ∧
+      f.appearedOnNotice ≠ .negated ∧
+      f.noWitnessInterference ≠ .negated ∧
+      f.noCollusionOrEvidenceAlteration ≠ .negated ∧
+      (f.stayWithinJurisdictionOrApproved = .undetermined ∨
+        reportWithin24 f.changeOccurred f.reportHours = .undetermined ∨
+        f.appearedOnNotice = .undetermined ∨
+        f.noWitnessInterference = .undetermined ∨
+        f.noCollusionOrEvidenceAlteration = .undetermined) := by
+  unfold waitingObligationsRule waitingObligations
+  dsimp only
+  rw [all_undetermined_iff]
+  simp [List.mem_cons, eq_comm, and_assoc, and_left_comm, and_comm]
+
 /-- 防误报；不作为缺陷入库；待法学复核。发生变动并已在二十四小时以内报告的，第（二）项满足；超过则否定。 -/
 theorem reportWithin24_boundary :
     waitingObligationsRule.expected
@@ -337,6 +470,9 @@ theorem reportWithin24_boundary :
       .established ∧
     waitingObligationsRule.expected
         ⟨.established, .established, some 25, .established, .established, .established⟩ =
+      .negated ∧
+    waitingObligationsRule.expected
+        ⟨.established, .established, some 26, .established, .established, .established⟩ =
       .negated ∧
     waitingObligationsRule.expected
         ⟨.established, .established, none, .established, .established, .established⟩ =
@@ -368,6 +504,51 @@ theorem detentionAfterWaitingBreach_iff (f : WaitingObligationFacts)
       lawfulBasis = .established := by
   simp [detentionAfterWaitingBreachRule, detentionAfterWaitingBreach,
     FactStatus.and_eq_established_iff, not_established_iff_negated]
+
+/-- 第23条第3款触发入场的否定充要条件：义务全部履行，或情节严重/依法依据任一被否定。 -/
+theorem detentionAfterWaitingBreach_negated_iff (f : WaitingObligationFacts)
+    (serious lawfulBasis : FactStatus) :
+    detentionAfterWaitingBreachRule.expected f serious lawfulBasis = .negated ↔
+      waitingObligations f = .established ∨ serious = .negated ∨
+      lawfulBasis = .negated := by
+  unfold detentionAfterWaitingBreachRule detentionAfterWaitingBreach
+  dsimp only
+  cases hw : waitingObligations f <;>
+    cases hs : serious <;> cases hb : lawfulBasis <;>
+    simp [FactStatus.not, FactStatus.and]
+
+/-- 第23条第3款触发入场保留未定的充要条件：无否定项且至少一项未定。 -/
+theorem detentionAfterWaitingBreach_undetermined_iff (f : WaitingObligationFacts)
+    (serious lawfulBasis : FactStatus) :
+    detentionAfterWaitingBreachRule.expected f serious lawfulBasis = .undetermined ↔
+      waitingObligations f ≠ .established ∧ serious ≠ .negated ∧
+      lawfulBasis ≠ .negated ∧
+      (waitingObligations f = .undetermined ∨ serious = .undetermined ∨
+        lawfulBasis = .undetermined) := by
+  unfold detentionAfterWaitingBreachRule detentionAfterWaitingBreach
+  dsimp only
+  cases hw : waitingObligations f <;>
+    cases hs : serious <;> cases hb : lawfulBasis <;>
+    simp [FactStatus.not, FactStatus.and]
+
+/-- 从第23条第2款原始五项义务证明：任一项明确违反且情节严重并具备依法留置依据时，
+第3款留置入口即成立；第二十六小时等任意超期报告属于明确违反，缺证才保留未定。 -/
+theorem detentionAfterWaitingBreach_of_clearViolation (f : WaitingObligationFacts)
+    (serious lawfulBasis : FactStatus)
+    (hViolation :
+      f.stayWithinJurisdictionOrApproved = .negated ∨
+      (f.changeOccurred = .established ∧
+        ∃ h, f.reportHours = some h ∧ 24 < h) ∨
+      f.appearedOnNotice = .negated ∨
+      f.noWitnessInterference = .negated ∨
+      f.noCollusionOrEvidenceAlteration = .negated)
+    (hSerious : serious = .established)
+    (hBasis : lawfulBasis = .established) :
+    detentionAfterWaitingBreachRule.expected f serious lawfulBasis = .established := by
+  have hW : waitingObligations f = .negated := by
+    simpa [waitingObligationsRule] using (waitingObligations_negated_iff f).mpr hViolation
+  rw [detentionAfterWaitingBreach_iff]
+  exact ⟨hW, hSerious, hBasis⟩
 
 /-! ## 第24条：留置 -/
 
@@ -507,21 +688,39 @@ theorem guardTransfer_examples :
     guardingTransferRule.expected 25 = .negated := by
   decide
 
-/-- 防误报；不作为缺陷入库；待法学复核。合成对照：24小时内移送且存在安全风险管护成立；25小时移送越界；未被留置缺失时管护不成立。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。合成对照：三类对象分别成立；以自动投案类为
+基准仅改未被留置或审批则否定，仅改重大安全风险为未定则保留未定；移送时限另由
+`guardTransfer_examples` 独立核对。 -/
 theorem guarding_examples :
-    mayGuard ⟨.established, .negated, .negated, .established, .established, .established⟩ =
-      .established ∧
-    mayGuard ⟨.negated, .established, .negated, .negated, .established, .established⟩ =
-      .negated ∧
-    mayGuard ⟨.established, .established, .negated, .negated, .undetermined, .established⟩ =
-      .undetermined := by
+    let base : GuardingFacts :=
+      ⟨.established, .established, .negated, .negated, .established, .established⟩
+    mayGuard base = .established ∧
+    mayGuard ⟨.established, .negated, .established, .negated,
+        .established, .established⟩ = .established ∧
+    mayGuard ⟨.established, .negated, .negated, .established,
+        .established, .established⟩ = .established ∧
+    mayGuard { base with notDetained := .negated } = .negated ∧
+    mayGuard { base with approved := .negated } = .negated ∧
+    mayGuard { base with majorSafetyRisk := .undetermined } = .undetermined := by
   decide
 
 /-! ## 第46条：管护审批与七日决定期限（与第25条联核） -/
 
-@[legal_source] def art46Text : LawSource.SourceText where
+@[legal_source] def art46p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_043", "2025-06-01", 46, "1"⟩
-  quotation := "采取强制到案、责令候查或者管护措施，应当按照规定的权限和程序，经监察机关主要负责人批准。强制到案持续的时间不得超过十二小时；需要采取管护或者留置措施的，强制到案持续的时间不得超过二十四小时。不得以连续强制到案的方式变相拘禁被调查人。责令候查最长不得超过十二个月。监察机关采取管护措施的，应当在七日以内依法作出留置或者解除管护的决定，特殊情况下可以延长一日至三日。"
+  quotation := "采取强制到案、责令候查或者管护措施，应当按照规定的权限和程序，经监察机关主要负责人批准。"
+
+@[legal_source] def art46p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 46, "2"⟩
+  quotation := "强制到案持续的时间不得超过十二小时；需要采取管护或者留置措施的，强制到案持续的时间不得超过二十四小时。不得以连续强制到案的方式变相拘禁被调查人。"
+
+@[legal_source] def art46p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 46, "3"⟩
+  quotation := "责令候查最长不得超过十二个月。"
+
+@[legal_source] def art46p4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 46, "4"⟩
+  quotation := "监察机关采取管护措施的，应当在七日以内依法作出留置或者解除管护的决定，特殊情况下可以延长一日至三日。"
 
 @[legal_model] structure GuardingApprovalFacts where
   withinAuthorityAndProcedure : FactStatus
@@ -531,7 +730,7 @@ theorem guarding_examples :
   FactStatus.all [f.withinAuthorityAndProcedure, f.approvedByMainResponsiblePerson]
 
 @[legal_model] def guardingApprovalRule : LegalModel (GuardingApprovalFacts → FactStatus) :=
-  ⟨{ source := art46Text, methods := [.literal]
+  ⟨{ source := art46p1, methods := [.literal]
      supporting := [⟨art25p1, .relatedProvision, "第25条设定管护适用条件；第46条第1款补充管护措施须按规定的权限和程序经监察机关主要负责人批准。"⟩]
      conclusion := "采取管护措施应当按照规定的权限和程序，经监察机关主要负责人批准。"
      scopeNote := "仅核第46条第1款中与管护相关的审批主体与权限程序要件，不判断批准文书形式、审批时限或强制到案、责令候查的其他规则。"
@@ -555,22 +754,78 @@ theorem guardingApproval_iff (f : GuardingApprovalFacts) :
   specialCircumstances : FactStatus
   extensionDays : Nat
 
-/-- 决定期限：通常七日；超过七日时，特殊情况经一至三日延长后最迟十日。
-七日内作出决定总是符合通常期限；超过七日而特殊情况尚未核定或延长不符合一日至三日
-条件的，保留未定或按逾期否定。 -/
+/-- 决定期限：七日以内按期；超过十日绝对逾期。第八至第十日仅在特殊情况成立且
+一至三日延长足以覆盖该日数时，按特殊情况的三值状态判断（成立按期、否定逾期、待定保留）；
+延长日数不符合一日至三日或不足以覆盖该日数的，即使特殊情况待查也按逾期否定。 -/
 @[legal_model] def withinGuardingDecisionPeriod (f : GuardingDecisionFacts) : FactStatus :=
   if f.daysSinceTakingGuardianship ≤ 7 then
     .established
+  else if 10 < f.daysSinceTakingGuardianship then
+    .negated
+  else if 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+      f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays then
+    f.specialCircumstances
   else
-    match f.specialCircumstances with
-    | .established =>
-        if 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
-            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays then
-          .established
-        else
-          .negated
-    | .negated => .negated
-    | .undetermined => .undetermined
+    .negated
+
+private theorem withinGuardingDecisionPeriod_est (f : GuardingDecisionFacts) :
+    withinGuardingDecisionPeriod f = .established ↔
+      f.daysSinceTakingGuardianship ≤ 7 ∨
+        (f.specialCircumstances = .established ∧
+          1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+          f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays) := by
+  unfold withinGuardingDecisionPeriod
+  by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
+  · simp [h7]
+  · by_cases h10 : 10 < f.daysSinceTakingGuardianship
+    · have hbad : ¬ (1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+           f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays) := by
+        rintro ⟨_, h3, h4⟩; omega
+      simp [h7, h10, hbad]
+    · by_cases hv : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+          f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
+      · cases hs : f.specialCircumstances <;> simp [h7, h10, hv]
+      · simp [h7, h10, hv]
+
+private theorem withinGuardingDecisionPeriod_neg (f : GuardingDecisionFacts) :
+    withinGuardingDecisionPeriod f = .negated ↔
+      7 < f.daysSinceTakingGuardianship ∧
+        (10 < f.daysSinceTakingGuardianship ∨
+          f.specialCircumstances = .negated ∨
+          ¬ (1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+              f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays)) := by
+  unfold withinGuardingDecisionPeriod
+  by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
+  · have hnot : ¬ 7 < f.daysSinceTakingGuardianship := by omega
+    simp [h7, hnot]
+  · have hgt : 7 < f.daysSinceTakingGuardianship := by omega
+    by_cases h10 : 10 < f.daysSinceTakingGuardianship
+    · simp [h7, hgt, h10]
+    · by_cases hv : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+          f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
+      · cases hs : f.specialCircumstances <;> simp [h7, hgt, h10, hv]
+      · simp [h7, hgt, h10, hv]
+
+private theorem withinGuardingDecisionPeriod_undet (f : GuardingDecisionFacts) :
+    withinGuardingDecisionPeriod f = .undetermined ↔
+      7 < f.daysSinceTakingGuardianship ∧
+        f.daysSinceTakingGuardianship ≤ 10 ∧
+        f.specialCircumstances = .undetermined ∧
+        1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+        f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays := by
+  unfold withinGuardingDecisionPeriod
+  by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
+  · have hnot : ¬ 7 < f.daysSinceTakingGuardianship := by omega
+    simp [h7, hnot]
+  · have hgt : 7 < f.daysSinceTakingGuardianship := by omega
+    by_cases h10 : 10 < f.daysSinceTakingGuardianship
+    · have hnot : ¬ f.daysSinceTakingGuardianship ≤ 10 := by omega
+      simp [h7, hgt, h10, hnot]
+    · have hle : f.daysSinceTakingGuardianship ≤ 10 := by omega
+      by_cases hv : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+          f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
+      · cases hs : f.specialCircumstances <;> simp [h7, hgt, h10, hle, hv]
+      · simp [h7, hgt, h10, hle, hv]
 
 /-- 已作出决定时按是否落在允许期限内；尚未作出决定时，期内保留未定，逾期否定。 -/
 @[legal_model] def guardingDecisionCompliance (f : GuardingDecisionFacts) : FactStatus :=
@@ -585,7 +840,7 @@ theorem guardingApproval_iff (f : GuardingApprovalFacts) :
 
 @[legal_model] def guardingDecisionRule :
     LegalModel (GuardingDecisionFacts → FactStatus) :=
-  ⟨{ source := art46Text, methods := [.literal, .systematic]
+  ⟨{ source := art46p4, methods := [.literal, .systematic]
      supporting := [
        ⟨art25p2, .relatedProvision, "第25条第2款仅规定送留置场所的二十四小时上限；作出留置或者解除管护决定的期限由第46条第4款补充。"⟩]
      conclusion := "监察机关采取管护措施的，应当在七日以内依法作出留置或者解除管护的决定，特殊情况下可以延长一日至三日；决定期限自采取管护之日起算。"
@@ -603,28 +858,57 @@ theorem guardingDecision_iff (f : GuardingDecisionFacts) :
           (f.specialCircumstances = .established ∧ 1 ≤ f.extensionDays ∧
             f.extensionDays ≤ 3 ∧
             f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays)) := by
-  unfold guardingDecisionRule guardingDecisionCompliance withinGuardingDecisionPeriod
+  unfold guardingDecisionRule guardingDecisionCompliance
   dsimp only
   cases hd : f.decisionMade
-  · by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
-    · simp [hd, h7]
-    · cases hs : f.specialCircumstances
-      · by_cases h : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
-            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
-        · simp [hd, hs, h7, h]
-        · simp [hd, hs, h7, h]
-      · simp [hd, hs, h7]
-      · simp [hd, hs, h7]
-  · by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
-    · simp [hd, h7]
-    · cases hs : f.specialCircumstances
-      · by_cases h : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
-            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
-        · simp [hd, hs, h7, h]
-        · simp [hd, hs, h7, h]
-      · simp [hd, hs, h7]
-      · simp [hd, hs, h7]
-  · simp [hd]
+  · simp [withinGuardingDecisionPeriod_est f]
+  · cases hw : withinGuardingDecisionPeriod f <;> simp
+  · simp
+
+/-- 决定合规被否定恰好对应决定事实已明确（已决定或明确未决定）且期限状态为否定；
+超过十日时无论特殊情况或延长日数如何均绝对逾期否定。 -/
+theorem guardingDecision_negated_iff (f : GuardingDecisionFacts) :
+    guardingDecisionRule.expected f = .negated ↔
+      (f.decisionMade = .established ∨ f.decisionMade = .negated) ∧
+        (7 < f.daysSinceTakingGuardianship ∧
+          (10 < f.daysSinceTakingGuardianship ∨
+            f.specialCircumstances = .negated ∨
+            ¬ (1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+                f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays))) := by
+  have hc : guardingDecisionRule.expected f = .negated ↔
+      (f.decisionMade = .established ∨ f.decisionMade = .negated) ∧
+        withinGuardingDecisionPeriod f = .negated := by
+    unfold guardingDecisionRule guardingDecisionCompliance
+    dsimp only
+    cases hd : f.decisionMade <;>
+      cases hw : withinGuardingDecisionPeriod f <;> simp
+  rw [hc, withinGuardingDecisionPeriod_neg f]
+
+/-- 任意超过十日且决定事实明确（已作出或明确未作出）的记录，均属绝对超期并否定。 -/
+theorem guardingDecision_absoluteOverdue_negated (f : GuardingDecisionFacts)
+    (hDays : 10 < f.daysSinceTakingGuardianship)
+    (hDecision : f.decisionMade = .established ∨ f.decisionMade = .negated) :
+    guardingDecisionRule.expected f = .negated := by
+  rw [guardingDecision_negated_iff]
+  exact ⟨hDecision, by omega, Or.inl hDays⟩
+
+/-- 决定合规保留未定恰好对应决定事实未定，或已决定/明确未决定与期限未定（含明确未决定但
+仍在七日内）。 -/
+theorem guardingDecision_undetermined_iff (f : GuardingDecisionFacts) :
+    guardingDecisionRule.expected f = .undetermined ↔
+      f.decisionMade = .undetermined ∨
+        (f.decisionMade = .established ∧
+          withinGuardingDecisionPeriod f = .undetermined) ∨
+        (f.decisionMade = .negated ∧
+          withinGuardingDecisionPeriod f = .established) ∨
+        (f.decisionMade = .negated ∧
+          withinGuardingDecisionPeriod f = .undetermined) := by
+  unfold guardingDecisionRule guardingDecisionCompliance
+  dsimp only
+  cases hd : f.decisionMade
+  · simp
+  · cases hw : withinGuardingDecisionPeriod f <;> simp
+  · simp
 
 /-- 防误报；不作为缺陷入库；待法学复核。合成边界：七日按期、八日逾期；特殊延长三日
 至第十日按期、第十一日逾期；七日内即使延长日数不符合条件仍按期；未决定但仍在期限内
@@ -644,46 +928,265 @@ theorem guardingDecision_examples :
 
 /-! ## 第50条：管护、留置的通知、变更、保障与折抵（与第25条联核） -/
 
-@[legal_source] def art50Text : LawSource.SourceText where
+@[legal_source] def art50p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_043", "2025-06-01", 50, "1"⟩
-  quotation := "采取管护或者留置措施后，应当在二十四小时以内，通知被管护人员、被留置人员所在单位和家属，但有可能伪造、隐匿、毁灭证据，干扰证人作证或者串供等有碍调查情形的除外。有碍调查的情形消失后，应当立即通知被管护人员、被留置人员所在单位和家属。解除管护或者留置的，应当及时通知被管护人员、被留置人员所在单位和家属。被管护人员、被留置人员及其近亲属有权申请变更管护、留置措施。监察机关收到申请后，应当在三日以内作出决定；不同意变更措施的，应当告知申请人，并说明不同意的理由。监察机关应当保障被强制到案人员、被管护人员以及被留置人员的饮食、休息和安全，提供医疗服务。对其谈话、讯问的，应当合理安排时间和时长，谈话笔录、讯问笔录由被谈话人、被讯问人阅看后签名。被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日。"
+  quotation := "采取管护或者留置措施后，应当在二十四小时以内，通知被管护人员、被留置人员所在单位和家属，但有可能伪造、隐匿、毁灭证据，干扰证人作证或者串供等有碍调查情形的除外。有碍调查的情形消失后，应当立即通知被管护人员、被留置人员所在单位和家属。解除管护或者留置的，应当及时通知被管护人员、被留置人员所在单位和家属。"
+
+@[legal_source] def art50p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 50, "2"⟩
+  quotation := "被管护人员、被留置人员及其近亲属有权申请变更管护、留置措施。监察机关收到申请后，应当在三日以内作出决定；不同意变更措施的，应当告知申请人，并说明不同意的理由。"
+
+@[legal_source] def art50p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 50, "3"⟩
+  quotation := "监察机关应当保障被强制到案人员、被管护人员以及被留置人员的饮食、休息和安全，提供医疗服务。对其谈话、讯问的，应当合理安排时间和时长，谈话笔录、讯问笔录由被谈话人、被讯问人阅看后签名。"
+
+@[legal_source] def art50p4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 50, "4"⟩
+  quotation := "被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日。"
 
 @[legal_model] structure NotificationFacts where
+  /-- 自采取管护或者留置措施起经过的小时数。 -/
   hoursSinceGuardOrDetention : Nat
+  /-- 实际首次通知所在的小时数；none 表示截至此时尚未通知。 -/
+  notifiedAtHours : Option Nat
+  /-- 是否存在有碍调查情形。 -/
   obstructionExists : FactStatus
+  /-- 有碍调查情形消失的小时数；none 表示尚未消失。 -/
+  obstructionEndedAtHours : Option Nat
+  /-- 有碍调查情形消失后是否立即通知。 -/
   notifiedImmediatelyAfterObstruction : FactStatus
+  /-- 是否已解除管护或者留置。 -/
   releasedOrLifted : FactStatus
+  /-- 解除后是否及时通知。 -/
   notifiedTimelyOnRelease : FactStatus
 
+/-- 第50条第1款第一句：无障碍时须在实际通知时起二十四小时以内通知；有碍调查情形存在时
+二十四小时义务暂不触发；障碍是否存在的判断本身待定时，仅实际二十四小时内通知可以确认履行。 -/
+@[legal_model] def notifyWithin24 (f : NotificationFacts) : FactStatus :=
+  match f.obstructionExists with
+  | .negated =>
+      match f.notifiedAtHours with
+      | some h => FactStatus.ofBool (decide (h ≤ 24))
+      | none => if f.hoursSinceGuardOrDetention ≤ 24 then .undetermined else .negated
+  | .established => .established
+  | .undetermined =>
+      match f.notifiedAtHours with
+      | some h => if h ≤ 24 then .established else .undetermined
+      | none => .undetermined
+
+/-- 第50条第1款第二句：有碍调查情形持续存在时属持续例外；情形消失后须实际立即通知；
+未通知且已超过消失时点的按否定处理，消失时点尚未经过且未通知的保留未定。 -/
+@[legal_model] def afterObstructionNotice (f : NotificationFacts) : FactStatus :=
+  match f.obstructionExists with
+  | .negated => .established
+  | .undetermined => .undetermined
+  | .established =>
+      match f.obstructionEndedAtHours with
+      | none => .established
+      | some t =>
+          match f.notifiedAtHours with
+          | some h =>
+              if t ≤ h then f.notifiedImmediatelyAfterObstruction
+              else if f.hoursSinceGuardOrDetention ≤ t then .undetermined
+              else .negated
+          | none =>
+              if f.hoursSinceGuardOrDetention ≤ t then .undetermined
+              else .negated
+
+/-- 第50条第1款第三句：解除管护或者留置后应当及时通知。 -/
+@[legal_model] def releaseNotificationCompliance (f : NotificationFacts) : FactStatus :=
+  match f.releasedOrLifted with
+  | .negated => .established
+  | .established => f.notifiedTimelyOnRelease
+  | .undetermined => .undetermined
+
 @[legal_model] def notificationCompliance (f : NotificationFacts) : FactStatus :=
-  FactStatus.all [
-    f.obstructionExists.or
-      (if f.hoursSinceGuardOrDetention ≤ 24 then .established else .negated),
-    f.obstructionExists.not.or f.notifiedImmediatelyAfterObstruction,
-    f.releasedOrLifted.not.or f.notifiedTimelyOnRelease]
+  FactStatus.all [notifyWithin24 f, afterObstructionNotice f, releaseNotificationCompliance f]
 
 @[legal_model] def notificationRule : LegalModel (NotificationFacts → FactStatus) :=
-  ⟨{ source := art50Text, methods := [.literal]
+  ⟨{ source := art50p1, methods := [.literal]
      supporting := [⟨art25p1, .relatedProvision, "第50条第1款的通知义务适用于采取管护或者留置措施后的情形，与第25条管护衔接。"⟩]
-     conclusion := "采取管护或者留置措施后，应当在二十四小时以内通知所在单位和家属；有碍调查情形除外，情形消失后应立即通知；解除管护或者留置的，应及时通知。"
-     scopeNote := "仅核第50条第1款通知义务及有碍调查例外，不判断有碍调查情形的实质认定或通知方式。"
-     assumptions := ["二十四小时含本数；有碍调查情形成立时二十四小时通知义务暂不触发，但情形消失后立即通知义务独立核对。"]
-     externalFacts := ["采取管护或者留置措施的时点、经过小时数、是否存在有碍调查情形、情形消失后是否立即通知、是否解除及解除后是否及时通知。"] },
+     conclusion := "采取管护或者留置措施后，应当在二十四小时以内通知所在单位和家属；有碍调查情形存在时暂不触发并应在情形消失后立即通知；解除管护或者留置后应及时通知。"
+     scopeNote := "仅核第50条第1款通知义务、实际通知事件、障碍消失事件及有碍调查例外，不判断有碍调查情形的实质认定或通知方式。"
+     assumptions := ["二十四小时含本数；有碍调查情形成立且持续存在时二十四小时通知义务暂不触发，情形消失后以实际通知事件与立即性事实独立核对；解除后通知亦独立核对。"]
+     externalFacts := ["采取管护或者留置措施的时点、经过小时数、实际首次通知时点、是否存在有碍调查情形及其消失时点、消失后是否立即通知、是否解除及解除后是否及时通知。"] },
    notificationCompliance⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。通知义务成立须同时满足三项：无有碍调查情形时
-二十四小时内通知，或有该情形时已立即补通知；有碍情形消失后立即通知；解除后及时通知。 -/
+/-- 第一项通知义务的三态充要条件：有碍调查情形存在时例外成立；无障碍或障碍未定时以
+实际通知是否在二十四小时内及经过时间判断。 -/
+theorem notifyWithin24_three_state (f : NotificationFacts) :
+    (notifyWithin24 f = .established ↔
+      f.obstructionExists = .established ∨
+        ∃ h, f.notifiedAtHours = some h ∧ h ≤ 24) ∧
+    (notifyWithin24 f = .negated ↔
+      f.obstructionExists = .negated ∧
+        ((∃ h, f.notifiedAtHours = some h ∧ 24 < h) ∨
+          (f.notifiedAtHours = none ∧ 24 < f.hoursSinceGuardOrDetention))) ∧
+    (notifyWithin24 f = .undetermined ↔
+      (f.obstructionExists = .negated ∧ f.notifiedAtHours = none ∧
+        f.hoursSinceGuardOrDetention ≤ 24) ∨
+      (f.obstructionExists = .undetermined ∧
+        ¬ ∃ h, f.notifiedAtHours = some h ∧ h ≤ 24)) := by
+  unfold notifyWithin24
+  cases hobs : f.obstructionExists
+  · simp
+  · cases hnot : f.notifiedAtHours with
+    | none =>
+        by_cases hnow : f.hoursSinceGuardOrDetention ≤ 24
+        · simp [hnow]
+        · have hgt : 24 < f.hoursSinceGuardOrDetention := by omega
+          simp [hnow, hgt]
+    | some h =>
+        by_cases hh : h ≤ 24
+        · simp [hh, FactStatus.ofBool]
+        · have hgt : 24 < h := by omega
+          simp [hh, hgt, FactStatus.ofBool]
+  · cases hnot : f.notifiedAtHours with
+    | none =>
+        simp
+    | some h =>
+        by_cases hh : h ≤ 24
+        · simp [hh]
+        · simp [hh]
+
+/-- 第二项障碍消失后通知义务的三态充要条件，区分持续例外、障碍消失与未通知。 -/
+theorem afterObstructionNotice_three_state (f : NotificationFacts) :
+    (afterObstructionNotice f = .established ↔
+      f.obstructionExists = .negated ∨
+        (f.obstructionExists = .established ∧
+          (f.obstructionEndedAtHours = none ∨
+            ∃ t h, f.obstructionEndedAtHours = some t ∧
+              f.notifiedAtHours = some h ∧ t ≤ h ∧
+              f.notifiedImmediatelyAfterObstruction = .established))) ∧
+    (afterObstructionNotice f = .negated ↔
+      f.obstructionExists = .established ∧
+        ∃ t, f.obstructionEndedAtHours = some t ∧
+          ((∃ h, f.notifiedAtHours = some h ∧ t ≤ h ∧
+              f.notifiedImmediatelyAfterObstruction = .negated) ∨
+            (t < f.hoursSinceGuardOrDetention ∧
+              ∀ h, f.notifiedAtHours = some h → ¬ t ≤ h))) ∧
+    (afterObstructionNotice f = .undetermined ↔
+      f.obstructionExists = .undetermined ∨
+        (f.obstructionExists = .established ∧
+          ∃ t, f.obstructionEndedAtHours = some t ∧
+            ((∃ h, f.notifiedAtHours = some h ∧ t ≤ h ∧
+                f.notifiedImmediatelyAfterObstruction = .undetermined) ∨
+              (f.hoursSinceGuardOrDetention ≤ t ∧
+                ∀ h, f.notifiedAtHours = some h → ¬ t ≤ h)))) := by
+  unfold afterObstructionNotice
+  cases hobs : f.obstructionExists
+  · -- established
+    cases hend : f.obstructionEndedAtHours with
+    | none =>
+        simp
+    | some t =>
+        cases hnot : f.notifiedAtHours with
+        | none =>
+            by_cases hnow : f.hoursSinceGuardOrDetention ≤ t
+            · simp [hnow]
+            · have hgt : t < f.hoursSinceGuardOrDetention := by omega
+              simp [hnow, hgt]
+        | some h =>
+            by_cases hth : t ≤ h
+            · cases him : f.notifiedImmediatelyAfterObstruction <;>
+                simp [hth]
+            · by_cases hnow : f.hoursSinceGuardOrDetention ≤ t
+              · have hlt : h < t := by omega
+                simp [hth, hnow, hlt]
+              · have hgt : t < f.hoursSinceGuardOrDetention := by omega
+                have hlt : h < t := by omega
+                simp [hth, hnow, hgt, hlt]
+  · -- negated
+    simp
+  · -- undetermined
+    simp
+
+/-- 第三项解除后通知义务的三态充要条件。 -/
+theorem releaseNotification_three_state (f : NotificationFacts) :
+    (releaseNotificationCompliance f = .established ↔
+      f.releasedOrLifted = .negated ∨
+        (f.releasedOrLifted = .established ∧
+          f.notifiedTimelyOnRelease = .established)) ∧
+    (releaseNotificationCompliance f = .negated ↔
+      f.releasedOrLifted = .established ∧
+        f.notifiedTimelyOnRelease = .negated) ∧
+    (releaseNotificationCompliance f = .undetermined ↔
+      f.releasedOrLifted = .undetermined ∨
+        (f.releasedOrLifted = .established ∧
+          f.notifiedTimelyOnRelease = .undetermined)) := by
+  unfold releaseNotificationCompliance
+  cases hr : f.releasedOrLifted <;>
+    cases ht : f.notifiedTimelyOnRelease <;> simp
+
+/-- 防误报；不作为缺陷入库；待法学复核。通知合规成立须三项义务分别成立。 -/
 theorem notification_iff (f : NotificationFacts) :
     notificationRule.expected f = .established ↔
-      (f.obstructionExists = .established ∨ f.hoursSinceGuardOrDetention ≤ 24) ∧
-      (f.obstructionExists = .negated ∨
-        f.notifiedImmediatelyAfterObstruction = .established) ∧
-      (f.releasedOrLifted = .negated ∨ f.notifiedTimelyOnRelease = .established) := by
+      notifyWithin24 f = .established ∧
+      afterObstructionNotice f = .established ∧
+      releaseNotificationCompliance f = .established := by
+  simp [notificationRule, notificationCompliance, FactStatus.all_eq_established_iff]
+
+/-- 通知合规被否定恰好对应三项义务中任一项被否定。 -/
+theorem notification_negated_iff (f : NotificationFacts) :
+    notificationRule.expected f = .negated ↔
+      notifyWithin24 f = .negated ∨
+      afterObstructionNotice f = .negated ∨
+      releaseNotificationCompliance f = .negated := by
   unfold notificationRule notificationCompliance
   dsimp only
-  by_cases h : f.hoursSinceGuardOrDetention ≤ 24 <;>
-    simp [h, FactStatus.all_eq_established_iff, or_established,
-      not_established_iff_negated]
+  cases h1 : notifyWithin24 f <;>
+    cases h2 : afterObstructionNotice f <;>
+    cases h3 : releaseNotificationCompliance f <;>
+    simp [FactStatus.all, FactStatus.and]
+
+/-- 通知合规保留未定恰好对应三项均未被否定且至少一项未定。 -/
+theorem notification_undetermined_iff (f : NotificationFacts) :
+    notificationRule.expected f = .undetermined ↔
+      notifyWithin24 f ≠ .negated ∧
+      afterObstructionNotice f ≠ .negated ∧
+      releaseNotificationCompliance f ≠ .negated ∧
+      (notifyWithin24 f = .undetermined ∨
+        afterObstructionNotice f = .undetermined ∨
+        releaseNotificationCompliance f = .undetermined) := by
+  unfold notificationRule notificationCompliance
+  dsimp only
+  cases h1 : notifyWithin24 f <;>
+    cases h2 : afterObstructionNotice f <;>
+    cases h3 : releaseNotificationCompliance f <;>
+    simp [FactStatus.all, FactStatus.and]
+
+/-- 防误报；不作为缺陷入库；待法学复核。合成边界：无障碍二十四小时首次通知通过、二十五
+小时首次通知超期；期内待履行与逾期未履行区分；障碍持续属持续例外，障碍消失后未补通知
+否定、立即通知通过；解除后通知独立核对。 -/
+theorem notification_examples :
+    notificationRule.expected
+        ⟨24, some 24, .negated, none, .negated, .negated, .negated⟩ =
+      .established ∧
+    notificationRule.expected
+        ⟨25, some 25, .negated, none, .negated, .negated, .negated⟩ =
+      .negated ∧
+    notificationRule.expected
+        ⟨12, none, .negated, none, .negated, .negated, .negated⟩ =
+      .undetermined ∧
+    notificationRule.expected
+        ⟨25, none, .negated, none, .negated, .negated, .negated⟩ =
+      .negated ∧
+    notificationRule.expected
+        ⟨30, none, .established, none, .negated, .negated, .negated⟩ =
+      .established ∧
+    notificationRule.expected
+        ⟨30, none, .established, some 26, .negated, .negated, .negated⟩ =
+      .negated ∧
+    notificationRule.expected
+        ⟨21, some 20, .established, some 20, .established, .negated, .negated⟩ =
+      .established ∧
+    notificationRule.expected
+        ⟨24, some 24, .negated, none, .negated, .established, .negated⟩ =
+      .negated ∧
+    notificationRule.expected
+        ⟨24, some 24, .negated, none, .negated, .established, .established⟩ =
+      .established := by
+  decide
 
 @[legal_model] structure ChangeApplicationFacts where
   daysToDecide : Nat
@@ -695,7 +1198,7 @@ theorem notification_iff (f : NotificationFacts) :
     (f.agreedToChange.or f.reasonsExplained)
 
 @[legal_model] def changeDecisionRule : LegalModel (ChangeApplicationFacts → FactStatus) :=
-  ⟨{ source := art50Text, methods := [.literal]
+  ⟨{ source := art50p2, methods := [.literal]
      supporting := [⟨art25p1, .relatedProvision, "被管护人员及其近亲属的变更申请权与监察机关的决定义务，适用于第25条管护措施。"⟩]
      conclusion := "被管护人员、被留置人员及其近亲属有权申请变更管护、留置措施；监察机关收到申请后应当在三日以内作出决定；不同意变更的，应当告知申请人并说明理由。"
      scopeNote := "仅核第50条第2款的三日决定期限及不同意时的说明理由义务，不判断变更申请的实质审查标准。"
@@ -726,7 +1229,7 @@ theorem changeDecision_iff (f : ChangeApplicationFacts) :
       (f.timeReasonablyArranged.and f.recordsReadAndSigned)]
 
 @[legal_model] def custodyCareRule : LegalModel (CustodyCareFacts → FactStatus) :=
-  ⟨{ source := art50Text, methods := [.literal]
+  ⟨{ source := art50p3, methods := [.literal]
      supporting := [⟨art25p1, .relatedProvision, "饮食、休息、安全与医疗服务保障及谈话讯问安排，适用于被管护人员。"⟩]
      conclusion := "监察机关应当保障被管护人员等的饮食、休息和安全并提供医疗服务；对其谈话、讯问的，应当合理安排时间和时长，笔录由被谈话人、被讯问人阅看后签名。"
      scopeNote := "仅核第50条第3款保障与笔录要件；谈话讯问未发生时，时间安排与签名要件不触发。"
@@ -753,58 +1256,206 @@ inductive CustodySentence where
   | fixedTerm
   deriving DecidableEq, Repr, Inhabited
 
-/-- 管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日；纯换算辅助。 -/
-@[legal_auxiliary "管护留置折抵管制二倍、拘役或有期徒刑一倍的纯换算辅助"]
-def creditRequiredDays (sentence : CustodySentence) (days : Nat) : Nat :=
-  match sentence with
-  | .control => 2 * days
-  | .detention => days
-  | .fixedTerm => days
-
 @[legal_model] structure CreditFacts where
   transferredForCrime : FactStatus
   sentencedToPunishment : FactStatus
   sentence : CustodySentence
   guardingOrDetentionDays : Nat
+  /-- 实际折抵日数，且仅计本次管护、留置（不含其他羁押来源）。 -/
   creditedDays : Nat
+  /-- 已折抵日数是否确已排除其他羁押来源。 -/
+  otherCustodySourcesExcluded : FactStatus
+  /-- 所判刑期是否足够长以容纳全部折抵。 -/
+  sentenceLongEnough : FactStatus
 
+/-- 第50条第4款折抵比例：管制一日折抵二日，拘役或有期徒刑一日折抵一日；仅在移送司法
+机关、被依法判刑、排除其他羁押来源且刑期足够长时核对，须与实际折抵日数精确相等（少折
+与多折均不通过）；未触发时视为合规，前置事实缺证时保留未定。 -/
 @[legal_model] def creditCompliance (f : CreditFacts) : FactStatus :=
-  (f.transferredForCrime.and f.sentencedToPunishment).not.or
-    (if creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays then
-      .established
-    else
-      .negated)
+  if f.transferredForCrime = .negated ∨ f.sentencedToPunishment = .negated then
+    .established
+  else if f.transferredForCrime = .undetermined ∨
+      f.sentencedToPunishment = .undetermined then
+    .undetermined
+  else if f.otherCustodySourcesExcluded = .established ∧
+      f.sentenceLongEnough = .established then
+    match f.sentence with
+    | .control =>
+        FactStatus.ofBool (decide (f.creditedDays = 2 * f.guardingOrDetentionDays))
+    | .detention =>
+        FactStatus.ofBool (decide (f.creditedDays = f.guardingOrDetentionDays))
+    | .fixedTerm =>
+        FactStatus.ofBool (decide (f.creditedDays = f.guardingOrDetentionDays))
+  else
+    .undetermined
 
 @[legal_model] def creditRule : LegalModel (CreditFacts → FactStatus) :=
-  ⟨{ source := art50Text, methods := [.literal]
+  ⟨{ source := art50p4, methods := [.literal]
      supporting := [⟨art25p1, .relatedProvision, "管护、留置折抵刑期的规则适用于被管护人员。"⟩]
-     conclusion := "被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日。"
-     scopeNote := "仅核第50条第4款折抵比例与已折抵日数，不判断刑期计算程序或裁判结果。"
-     assumptions := ["折抵仅在移送司法机关并被依法判处管制、拘役或者有期徒刑时触发；判处其他刑罚或未移送时不触发。"]
-     externalFacts := ["是否移送司法机关、是否被依法判处管制拘役或有期徒刑、管护或留置日数及实际折抵日数。"] },
+     conclusion := "被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日；只计本次管护、留置并排除其他羁押来源，刑期须足够长，折抵日数须与法定比例精确一致。"
+     scopeNote := "仅核第50条第4款折抵比例与实际折抵日数精确一致，不判断刑期计算程序、余刑上限或裁判结果；多折与少折均不能作为合规通过。"
+     assumptions := ["折抵仅在移送司法机关并被依法判处管制、拘役或者有期徒刑时触发；仅计本次管护、留置日数，其他羁押来源已排除且所判刑期足够长时核对精确倍数；前置事实缺证或存在其他羁押来源未排除时保留未定。"]
+     externalFacts := ["是否移送司法机关、是否被依法判处管制拘役或有期徒刑、管护或留置日数、实际折抵日数、其他羁押来源是否排除及刑期是否足够长。"] },
    creditCompliance⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。未触发折抵时视为合规；触发时折抵日数须达到
-管制二倍或拘役、有期徒刑一倍的法定比例。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。折抵合规成立恰好对应未触发（未移送或未判刑），
+或已触发并排除其他羁押来源、刑期足够长且实际折抵日数精确等于法定倍数。 -/
 theorem credit_iff (f : CreditFacts) :
     creditRule.expected f = .established ↔
-      f.transferredForCrime = .negated ∨ f.sentencedToPunishment = .negated ∨
-        creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays := by
+      f.transferredForCrime = .negated ∨
+      f.sentencedToPunishment = .negated ∨
+        (f.transferredForCrime = .established ∧
+          f.sentencedToPunishment = .established ∧
+          f.otherCustodySourcesExcluded = .established ∧
+          f.sentenceLongEnough = .established ∧
+          (match f.sentence with
+           | .control => f.creditedDays = 2 * f.guardingOrDetentionDays
+           | .detention => f.creditedDays = f.guardingOrDetentionDays
+           | .fixedTerm => f.creditedDays = f.guardingOrDetentionDays)) := by
   unfold creditRule creditCompliance
   dsimp only
-  by_cases h : creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays <;>
-    simp [h, or_established, not_established_iff_negated, and_negated_iff]
+  cases hsent : f.sentence
+  · by_cases hEq : f.creditedDays = 2 * f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
 
-/-- 防误报；不作为缺陷入库；待法学复核。合成边界：管制五日折抵十日成立、九日不足；
-拘役五日折抵五日成立、四日不足；未移送或未判刑时折抵不触发。 -/
+/-- 折抵合规被否定恰好对应已触发且排除其他羁押来源、刑期足够长，但实际折抵日数与
+法定精确倍数不符（少折或多折均否定）。 -/
+theorem credit_negated_iff (f : CreditFacts) :
+    creditRule.expected f = .negated ↔
+      f.transferredForCrime = .established ∧
+      f.sentencedToPunishment = .established ∧
+      f.otherCustodySourcesExcluded = .established ∧
+      f.sentenceLongEnough = .established ∧
+        (match f.sentence with
+         | .control => f.creditedDays ≠ 2 * f.guardingOrDetentionDays
+         | .detention => f.creditedDays ≠ f.guardingOrDetentionDays
+         | .fixedTerm => f.creditedDays ≠ f.guardingOrDetentionDays) := by
+  unfold creditRule creditCompliance
+  dsimp only
+  cases hsent : f.sentence
+  · by_cases hEq : f.creditedDays = 2 * f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+
+/-- 折抵合规保留未定恰好对应触发事实缺证，或已触发但其他羁押来源是否排除、刑期是否
+足够长未获确认。 -/
+theorem credit_undetermined_iff (f : CreditFacts) :
+    creditRule.expected f = .undetermined ↔
+      (f.transferredForCrime ≠ .negated ∧
+        f.sentencedToPunishment ≠ .negated ∧
+          (f.transferredForCrime ≠ .established ∨
+            f.sentencedToPunishment ≠ .established)) ∨
+      (f.transferredForCrime = .established ∧
+        f.sentencedToPunishment = .established ∧
+          (f.otherCustodySourcesExcluded ≠ .established ∨
+            f.sentenceLongEnough ≠ .established)) := by
+  unfold creditRule creditCompliance
+  dsimp only
+  cases hsent : f.sentence
+  · by_cases hEq : f.creditedDays = 2 * f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+  · by_cases hEq : f.creditedDays = f.guardingOrDetentionDays
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+    · cases ht : f.transferredForCrime <;> cases hs : f.sentencedToPunishment <;>
+        cases ho : f.otherCustodySourcesExcluded <;> cases hl : f.sentenceLongEnough <;>
+        simp [hEq, FactStatus.ofBool]
+
+/-- 防误报；不作为缺陷入库；待法学复核。合成边界：三刑种均按精确倍数核对，多折与少折
+同属否定；其他羁押来源未排除或刑期不足保留未定；未移送或未判刑时不触发。 -/
 theorem credit_examples :
-    creditRule.expected ⟨.established, .established, .control, 5, 10⟩ = .established ∧
-    creditRule.expected ⟨.established, .established, .control, 5, 9⟩ = .negated ∧
-    creditRule.expected ⟨.established, .established, .detention, 5, 5⟩ = .established ∧
-    creditRule.expected ⟨.established, .established, .fixedTerm, 5, 4⟩ = .negated ∧
-    creditRule.expected ⟨.negated, .established, .fixedTerm, 5, 0⟩ = .established ∧
-    creditRule.expected ⟨.established, .negated, .fixedTerm, 5, 0⟩ = .established ∧
-    creditRule.expected ⟨.undetermined, .established, .fixedTerm, 5, 0⟩ = .undetermined := by
+    creditRule.expected
+        ⟨.established, .established, .control, 5, 10, .established, .established⟩ =
+      .established ∧
+    creditRule.expected
+        ⟨.established, .established, .control, 5, 9, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .control, 5, 11, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .detention, 5, 5, .established, .established⟩ =
+      .established ∧
+    creditRule.expected
+        ⟨.established, .established, .detention, 5, 4, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .detention, 5, 6, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .fixedTerm, 5, 5, .established, .established⟩ =
+      .established ∧
+    creditRule.expected
+        ⟨.established, .established, .fixedTerm, 5, 4, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .fixedTerm, 5, 10, .established, .established⟩ =
+      .negated ∧
+    creditRule.expected
+        ⟨.established, .established, .fixedTerm, 5, 5, .negated, .established⟩ =
+      .undetermined ∧
+    creditRule.expected
+        ⟨.established, .established, .fixedTerm, 5, 5, .established, .negated⟩ =
+      .undetermined ∧
+    creditRule.expected
+        ⟨.negated, .established, .fixedTerm, 5, 0, .negated, .negated⟩ =
+      .established ∧
+    creditRule.expected
+        ⟨.established, .negated, .fixedTerm, 5, 0, .negated, .negated⟩ =
+      .established ∧
+    creditRule.expected
+        ⟨.undetermined, .established, .fixedTerm, 5, 0, .negated, .negated⟩ =
+      .undetermined := by
   decide
 
 /-! ## 第26条：查询、冻结与解除退还 -/
@@ -952,53 +1603,95 @@ theorem maySeizeOrCollect_iff (f : SeizureFacts) :
 
 @[legal_model] structure SeizureProcedureFacts where
   originalsCollected : FactStatus
+  joinedHolderCustodianWitness : FactStatus
+  photographedEachItem : FactStatus
+  registered : FactStatus
+  numbered : FactStatus
+  inventoryListed : FactStatus
   inventorySignedByPresent : FactStatus
   copyDelivered : FactStatus
   designatedCustody : FactStatus
+  handoverAndReconciliation : FactStatus
   noDamageOrOtherUse : FactStatus
   /-- 物品价值是否不明；仅在价值不明时触发鉴定与专门封存义务。 -/
   valueUnknown : FactStatus
   unknownValueAppraisedAndSealed : FactStatus
 
 @[legal_model] def seizureProcedure (f : SeizureProcedureFacts) : FactStatus :=
-  FactStatus.all [f.originalsCollected, f.inventorySignedByPresent, f.copyDelivered,
-    f.designatedCustody, f.noDamageOrOtherUse,
+  FactStatus.all [f.originalsCollected, f.joinedHolderCustodianWitness,
+    f.photographedEachItem, f.registered, f.numbered, f.inventoryListed,
+    f.inventorySignedByPresent, f.copyDelivered, f.designatedCustody,
+    f.handoverAndReconciliation, f.noDamageOrOtherUse,
     f.valueUnknown.not.or f.unknownValueAppraisedAndSealed]
 
 @[legal_model] def seizureProcedureRule :
     LegalModel (SeizureProcedureFacts → FactStatus) :=
   ⟨{ source := art28p1, methods := [.literal, .systematic]
-     supporting := [⟨art28p2, .relatedProvision, "同一条第二款：专用账户场所人员保管、交接对账、禁止毁损他用及价值不明物品鉴定封存。"⟩]
-     conclusion := "调取查封扣押应收集原物原件、会同持有人保管人见证人拍照登记编号开列清单并签名交副本；应专用账户场所人员妥善保管、履行交接调取手续、定期对账、不得毁损或他用；价值不明物品应及时鉴定并专门封存。"
+     supporting := [⟨art28p2, .relatedProvision, "同一条第二款：专项保管、交接对账、禁止毁损他用及价值不明物品鉴定封存。"⟩]
+     conclusion := "调取查封扣押应收集原物原件，会同持有人或者保管人、见证人，当面逐一拍照、登记、编号，开列清单，由在场人员当场核对、签名并交副本；应专用保管、严格履行交接调取手续、定期对账、不得毁损或他用；价值不明物品应及时鉴定并专门封存。"
      scopeNote := "仅核第28条第1款后句及第2款程序要件，不判断清单形式细节、鉴定结论或违反程序的责任。"
-     assumptions := ["价值不明物品鉴定封存仅在价值不明事实成立时触发；价值明确时该项不构成要件。"]
-     externalFacts := ["原物原件、清单核对签名及副本交付、专用保管、交接对账、禁止毁损他用、物品价值是否不明及需要时的鉴定封存。"] },
+     assumptions := ["会同、逐件拍照、登记、编号、开列清单、当场核对签名、副本交付、专用保管、交接对账、禁止毁损他用分别为独立要件，漏任一项不能通过；价值不明物品鉴定封存仅在价值不明事实成立时触发，价值明确时该项免鉴定。" ]
+     externalFacts := ["原物原件、会同持有人保管人见证人、当面逐一拍照、登记、编号、开列清单及核对签名、副本交付、专用保管、交接调取与对账、禁止毁损他用、物品价值是否不明及需要时的鉴定封存。"] },
    seizureProcedure⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。第28条第1款后句与第2款各项程序事实均须成立；
-价值不明时的鉴定封存仅在价值不明成立时触发。 -/
+价值不明时的鉴定封存仅在价值不明成立时触发，价值明确时免鉴定。 -/
 theorem seizureProcedure_iff (f : SeizureProcedureFacts) :
     seizureProcedureRule.expected f = .established ↔
       f.originalsCollected = .established ∧
+      f.joinedHolderCustodianWitness = .established ∧
+      f.photographedEachItem = .established ∧ f.registered = .established ∧
+      f.numbered = .established ∧ f.inventoryListed = .established ∧
       f.inventorySignedByPresent = .established ∧ f.copyDelivered = .established ∧
-      f.designatedCustody = .established ∧ f.noDamageOrOtherUse = .established ∧
+      f.designatedCustody = .established ∧
+      f.handoverAndReconciliation = .established ∧
+      f.noDamageOrOtherUse = .established ∧
       (f.valueUnknown = .negated ∨
         f.unknownValueAppraisedAndSealed = .established) := by
   simp [seizureProcedureRule, seizureProcedure, FactStatus.all_eq_established_iff,
     or_established, not_established_iff_negated]
 
+/-- 任一程序要件被否定即整体否定；价值不明而未鉴定封存亦属否定；价值明确时鉴定要件不触发。 -/
+theorem seizureProcedure_negated_iff (f : SeizureProcedureFacts) :
+    seizureProcedureRule.expected f = .negated ↔
+      f.originalsCollected = .negated ∨
+      f.joinedHolderCustodianWitness = .negated ∨
+      f.photographedEachItem = .negated ∨ f.registered = .negated ∨
+      f.numbered = .negated ∨ f.inventoryListed = .negated ∨
+      f.inventorySignedByPresent = .negated ∨ f.copyDelivered = .negated ∨
+      f.designatedCustody = .negated ∨
+      f.handoverAndReconciliation = .negated ∨
+      f.noDamageOrOtherUse = .negated ∨
+      (f.valueUnknown = .established ∧
+        f.unknownValueAppraisedAndSealed = .negated) := by
+  unfold seizureProcedureRule seizureProcedure
+  dsimp only
+  rw [all_negated_iff]
+  have hVal :
+      (FactStatus.negated =
+          f.valueUnknown.not.or f.unknownValueAppraisedAndSealed) ↔
+        (FactStatus.established = f.valueUnknown ∧
+          FactStatus.negated = f.unknownValueAppraisedAndSealed) := by
+    cases f.valueUnknown <;> cases f.unknownValueAppraisedAndSealed <;>
+      simp [FactStatus.not, FactStatus.or]
+  simp [List.mem_cons, eq_comm, hVal]
+
 /-- 防误报；不作为缺陷入库；待法学复核。合成对照：价值明确且未鉴定仍合规；价值不明
-而未鉴定封存则不合规。 -/
+而未鉴定封存则不合规；仅漏逐件拍照即否定；要件缺证保留未定。 -/
 theorem seizureProcedure_examples :
-    seizureProcedureRule.expected
+    let base : SeizureProcedureFacts :=
       ⟨.established, .established, .established, .established, .established,
-        .negated, .negated⟩ = .established ∧
+        .established, .established, .established, .established, .established,
+        .established, .negated, .negated⟩
+    seizureProcedureRule.expected base = .established ∧
     seizureProcedureRule.expected
-      ⟨.established, .established, .established, .established, .established,
-        .established, .negated⟩ = .negated ∧
+        { base with valueUnknown := .established, unknownValueAppraisedAndSealed := .negated } =
+      .negated ∧
     seizureProcedureRule.expected
-      ⟨.established, .established, .established, .established, .established,
-        .established, .established⟩ = .established := by
+        { base with photographedEachItem := .negated } = .negated ∧
+    seizureProcedureRule.expected
+        { base with joinedHolderCustodianWitness := .undetermined } =
+      .undetermined := by
   decide
 
 /-- 第28条第3款：查明无关后三日内解除查封扣押并退还。 -/
