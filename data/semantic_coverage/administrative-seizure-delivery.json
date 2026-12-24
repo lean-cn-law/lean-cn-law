@@ -94,5 +94,23 @@
     "article": "65",
     "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
     "theorem": "CnLaw.Semantics.SeizureAndFreeze.boundary_witnesses"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.partySignaturePathSatisfied_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.partyRefusalNoted_three_state"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article68Liability_three_state_iff"
   }
 ]

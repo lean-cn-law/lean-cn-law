@@ -131,7 +131,8 @@ private theorem all3_eq_undetermined_iff (a b c : FactStatus) :
   partyPresent : FactStatus
   witnessPresent : FactStatus
   witnessSignedRecord : FactStatus
-  partySignedOrRefusalNoted : FactStatus
+  partySigned : FactStatus
+  partyRefusalRemarked : FactStatus
   officialsSignedRecord : FactStatus
   article18OtherSteps : FactStatus
   decisionAndListPrepared : FactStatus
@@ -142,13 +143,17 @@ private theorem all3_eq_undetermined_iff (a b c : FactStatus) :
   laterServiceCompleted : FactStatus
   deriving DecidableEq, Repr
 
+/-- 当事人签名路径是否满足：本人已签名，或拒绝签名并已在笔录中注明。 -/
+def partySignaturePathSatisfied (c : SeizureCase) : FactStatus :=
+  c.partySigned.or c.partyRefusalRemarked
+
 /-- 第 18 条现场笔录程序：当事人到场时由其签名/盖章（拒绝的注明），
 不到场时邀请见证人到场并由见证人与执法人员签名/盖章。未核定到场事实时保留待定。 -/
 @[legal_model] def article18Record (c : SeizureCase) : FactStatus :=
   let signaturePath :=
     match c.partyPresent with
     | .established =>
-        FactStatus.all [c.officialsSignedRecord, c.partySignedOrRefusalNoted]
+        FactStatus.all [c.officialsSignedRecord, partySignaturePathSatisfied c]
     | .negated =>
         FactStatus.all [c.witnessPresent, c.witnessSignedRecord, c.officialsSignedRecord]
     | .undetermined => .undetermined
@@ -190,15 +195,40 @@ private theorem all3_eq_undetermined_iff (a b c : FactStatus) :
      externalFacts := ["第 18 条程序及第 24 条决定书、清单制作与交付事实。"] },
    article24SeizureLiteral⟩
 
-/-- 当事人拒绝签名时，注明拒绝即可满足签名路径中的当事人一侧。 -/
-@[legal_model] def partyRefusalNoted (c : SeizureCase) : FactStatus := c.partySignedOrRefusalNoted
+/-- 当事人拒绝签名并已在笔录中注明（仅此一事；是否另行已签名见 `partySigned`）。 -/
+@[legal_model] def partyRefusalNoted (c : SeizureCase) : FactStatus := c.partyRefusalRemarked
 
 @[legal_model] def partyRefusalModel : LegalModel (SeizureCase → FactStatus) :=
   ⟨{ source := article18Text, methods := [.literal]
-     conclusion := "第 18 条第（八）项允许当事人拒绝签名时在笔录中注明，不以取得其签名为必要。"
-     scopeNote := "只核第（八）项，不推断拒绝的动机或见证人程序。"
-     externalFacts := ["当事人拒绝签名及已在笔录中注明的事实。"] },
+     conclusion := "第 18 条第（八）项允许当事人拒绝签名时在笔录中注明；已注明与已签名分列两事实。"
+     scopeNote := "只核第（八）项拒签已注明这一认定，不含已签名事实、拒绝动机或见证人程序。"
+     externalFacts := ["当事人拒绝签名及已在笔录中注明的事实（与已签名事实分列）。"] },
    partyRefusalNoted⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第 18 条第（八）项签名路径三态完整刻画：成立当且仅当本人已签名或拒签已注明；
+否定当且仅当两项均被否定；待核当且仅当均未成立且未双双否定。
+已签名与拒签已注明分列两事实，仅把拒绝注明字段改恒否即破坏该定理。 -/
+theorem partySignaturePathSatisfied_iff (c : SeizureCase) :
+    (partySignaturePathSatisfied c = .established ↔
+        c.partySigned = .established ∨ c.partyRefusalRemarked = .established) ∧
+    (partySignaturePathSatisfied c = .negated ↔
+        c.partySigned = .negated ∧ c.partyRefusalRemarked = .negated) ∧
+    (partySignaturePathSatisfied c = .undetermined ↔
+        c.partySigned ≠ .established ∧ c.partyRefusalRemarked ≠ .established ∧
+          ¬ (c.partySigned = .negated ∧ c.partyRefusalRemarked = .negated)) := by
+  unfold partySignaturePathSatisfied
+  cases c.partySigned <;> cases c.partyRefusalRemarked <;>
+    simp [FactStatus.or] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+拒签已注明这一独立输出的三态刻画：仅对应 `partyRefusalRemarked`，不因已签名而为成立。 -/
+theorem partyRefusalNoted_three_state (c : SeizureCase) :
+    (partyRefusalNoted c = .established ↔ c.partyRefusalRemarked = .established) ∧
+    (partyRefusalNoted c = .negated ↔ c.partyRefusalRemarked = .negated) ∧
+    (partyRefusalNoted c = .undetermined ↔ c.partyRefusalRemarked = .undetermined) := by
+  unfold partyRefusalNoted
+  exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
 
 /-- 第 18 条见证人路径在缺席时可单独完成；第 24 条字面交付则因缺少当事人而必然被阻断。
 这构成两条程序衔接的模型见证，不断言实际案件无法通过其他方式送达。 -/
@@ -280,7 +310,7 @@ theorem article18Record_iff (c : SeizureCase) :
     article18Record c = established ↔
       c.notifiedParty = established ∧ c.article18OtherSteps = established ∧
         ((c.partyPresent = established ∧ c.officialsSignedRecord = established ∧
-            c.partySignedOrRefusalNoted = established) ∨
+            partySignaturePathSatisfied c = established) ∨
           (c.partyPresent = negated ∧ c.witnessPresent = established ∧
             c.witnessSignedRecord = established ∧ c.officialsSignedRecord = established)) := by
   cases hp : c.partyPresent <;>
@@ -291,7 +321,7 @@ theorem article18Record_iff (c : SeizureCase) :
 theorem refusal_noted_satisfies_literal (c : SeizureCase)
     (hNotified : c.notifiedParty = established)
     (hPresent : c.partyPresent = established)
-    (hRefusal : c.partySignedOrRefusalNoted = established)
+    (hRefusal : c.partyRefusalRemarked = established)
     (hOfficials : c.officialsSignedRecord = established)
     (hOther : c.article18OtherSteps = established)
     (hPrepared : c.decisionAndListPrepared = established)
@@ -302,18 +332,24 @@ theorem refusal_noted_satisfies_literal (c : SeizureCase)
   unfold article24SeizureLiteral article24DeliveryLiteral article18Record
   dsimp only
   rw [hPresent]
-  simp only [hNotified, hRefusal, hOfficials, hOther, hPrepared, hDelivered, hCopy, hRetained]
+  have hPath : partySignaturePathSatisfied c = established := by
+    rw [partySignaturePathSatisfied, hRefusal]
+    exact or_established_right c.partySigned
+  simp only [hNotified, hPath, hOfficials, hOther, hPrepared, hDelivered, hCopy, hRetained]
   decide
 
 /-- 到场但拒绝签名且未注明时，第 18 条签名路径不成立，整体第 24 条义务也不成立。 -/
 theorem refusal_not_noted_blocks (c : SeizureCase)
     (hPresent : c.partyPresent = established)
-    (hNoNote : c.partySignedOrRefusalNoted = negated) :
+    (hNotSigned : c.partySigned = negated)
+    (hNoNote : c.partyRefusalRemarked = negated) :
     article18Record c = negated := by
   rw [article18Record]
   simp only [hPresent]
-  have hsig : FactStatus.all [c.officialsSignedRecord, c.partySignedOrRefusalNoted] = negated :=
-    (all_eq_negated_iff _).mpr ⟨c.partySignedOrRefusalNoted, by simp, hNoNote⟩
+  have hPath : partySignaturePathSatisfied c = negated := by
+    simp [partySignaturePathSatisfied, hNotSigned, hNoNote, FactStatus.or]
+  have hsig : FactStatus.all [c.officialsSignedRecord, partySignaturePathSatisfied c] = negated :=
+    (all_eq_negated_iff _).mpr ⟨partySignaturePathSatisfied c, by simp, hPath⟩
   rw [hsig]
   exact (all_eq_negated_iff _).mpr ⟨negated, by simp, rfl⟩
 
@@ -372,6 +408,20 @@ theorem article68Liability_iff (violation loss : FactStatus) :
     article68Liability violation loss = established ↔
       violation = established ∧ loss = established := by
   simp [article68Liability, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第 68 条赔偿的三态完整刻画：违法成立而损失未核时保留未定，不得折为否定；
+违法被否定或损失被否定时否定；两者均成立才成立。 -/
+theorem article68Liability_three_state_iff (violation loss : FactStatus) :
+    (article68Liability violation loss = .established ↔
+        violation = .established ∧ loss = .established) ∧
+    (article68Liability violation loss = .negated ↔
+        violation = .negated ∨ loss = .negated) ∧
+    (article68Liability violation loss = .undetermined ↔
+        violation ≠ .negated ∧ loss ≠ .negated ∧
+          (violation = .undetermined ∨ loss = .undetermined)) := by
+  unfold article68Liability
+  cases violation <;> cases loss <;> simp [FactStatus.and] <;> decide
 
 /-- 第 65 条第（二）项字面刻画的完整充要式：同一路径的冻结或划拨义务、对应
 不作为与因果转移均成立，覆盖交叉取值与待核状态。 -/
@@ -498,11 +548,11 @@ theorem article65Item2_unknown_transfer (f : FinancialOmission)
 但不满足第 24 条字面交付；不划拨未转移不落入第 65 条第（二）项。 -/
 theorem boundary_witnesses :
     let presentRefusal : SeizureCase :=
-      ⟨.established, .established, .negated, .negated, .negated, .established, .established,
-        .established, .established, .established, .established, .negated, .negated⟩
+      ⟨.established, .established, .negated, .negated, .negated, .negated, .established,
+        .established, .established, .established, .established, .established, .negated, .negated⟩
     let absentWitness : SeizureCase :=
-      ⟨.established, .negated, .established, .established, .negated, .established, .established,
-        .established, .negated, .negated, .established, .negated, .negated⟩
+      ⟨.established, .negated, .established, .established, .negated, .negated, .established,
+        .established, .established, .negated, .negated, .established, .negated, .negated⟩
     let bankOmission : FinancialOmission :=
       ⟨.negated, .established, .negated, .established, .negated, .negated, .established⟩
     let bankOmissionWithLoss : FinancialOmission :=
