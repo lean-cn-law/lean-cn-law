@@ -118,13 +118,14 @@ formalized_article article37
           | ADV "并",
             { explanation := "执行条件与授权条件须共同满足。", value := .term arrestProtection.publicSecurityExecution }
           | ADP "由", { explanation := "指定执行机关。", value := .term arrestProtection.publicSecurityOrganization }
-          | PROPN "公安机关" =>
-              model publicSecurityOrganization : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.public_security_organ"⟩) =>
-                { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
-          | VERB "执行" =>
-              model publicSecurityExecution : ObjectId :=
-                ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
-                  { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
+          | S  -- AI 层级原文：从句｜公安机关执行
+            | PROPN "公安机关" .nsubj =>
+                model publicSecurityOrganization : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.public_security_organ"⟩) =>
+                  { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
+            | VERB "执行" =>
+                model publicSecurityExecution : ObjectId :=
+                  ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
+                    { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。" }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜不受逮捕
         | ADV "不", { explanation := "欠缺法定程序时禁止逮捕。", value := .term arrestProtection.arrestModality }
@@ -136,17 +137,6 @@ formalized_article article37
         , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
             formalization := fun node =>
               model arrestModality : NKind := .prohibition =>
-              model arrestInputs :=
-                (fun (scope : FactStatus) (person event : ObjectId)
-                    (identity : ObjectId → ObjectId → FactStatus)
-                    (occurs : ObjectId → ObjectId → ObjectId → FactStatus)
-                    (procedure : ObjectId → ObjectId → ObjectRef → ObjectId → FactStatus) =>
-                  (scope, identity person defineCitizenship.citizenClass,
-                   occurs person event arrestProtection.arrest,
-                   Observation.readActionGroups
-                     (arrestProtection.authorizationRoutes ++
-                       [(arrestProtection.publicSecurityOrganization, [arrestProtection.publicSecurityExecution])])
-                     (procedure person event))) =>
               model arrestRuleFromTree :=
                 (do
                   let procedure ← CnLaw.Syntax.ClauseTree.compileBoundConditions
@@ -157,7 +147,7 @@ formalized_article article37
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
-                  defineCitizenship.citizenClass arrestProtection.arrestInputs) =>
+                  defineCitizenship.citizenClass arrestProtection.syntax) =>
               model arrestStatusFromNationality :=
                 (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → FactStatus) => do
                   let rule ← arrestProtection.arrestRuleFromTree
@@ -943,7 +933,7 @@ private def result37 (rows : List Observation37) (event := event37) :=
   let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
   let query := fun kind rule rows =>
     CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
-      PrivateProperty.protectListedOwnership.citizen arrestProtection.arrestInputs
+      PrivateProperty.protectListedOwnership.citizen arrestProtection.syntax
       (data37 rows) person37
   let limitation := link37 ⟨"relation.restricts"⟩ arrestProtection.arrest true
   (match query .right power [protection37] with | .error .incompatibleEffects => true | _ => false) &&
@@ -954,13 +944,18 @@ private def result37 (rows : List Observation37) (event := event37) :=
 
 private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=
-  arrestProtection.arrestInputs .established person37 event37
-    (fun who kind => .ofBool (who == person37 && kind == PrivateProperty.protectListedOwnership.citizen))
-    (fun who event key => .ofBool (who == person37 && event == event37 && key == arrestProtection.arrest))
-    (fun who event org key =>
-      if who != person37 || event != record then .undetermined
+  let actors := arrestProtection.syntax.conditionActors.toOption.getD []
+  (.established, .established, .established, fun key =>
+    Observation.readBinding actors key fun org =>
+      if event37 != record then .undetermined
       else if org == publicSecurityClass37 && key == arrestProtection.publicSecurityExecution then execution
       else .ofBool (org == issuer && key == act))
+
+#guard arrestProtection.syntax.conditionActors.toOption ==
+  some [(arrestProtection.procuratorateApproval, arrestProtection.procuratorateOrganization),
+    (arrestProtection.procuratorateDecision, arrestProtection.procuratorateOrganization),
+    (arrestProtection.courtDecision, arrestProtection.courtOrganization),
+    (arrestProtection.publicSecurityExecution, arrestProtection.publicSecurityOrganization)]
 
 #guard positionalArrestFacts (procedure37 event37 peopleProcuratorateClass37 arrestProtection.procuratorateApproval .established) ==
   (.established, .established, .established, .established, .negated, .negated, .established)

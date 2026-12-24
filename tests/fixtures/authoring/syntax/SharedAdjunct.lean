@@ -388,3 +388,34 @@ private def actions (combine : FactStatus → FactStatus → FactStatus)
 #guard (actions FactStatus.or FactStatus.ofBool (fun action => FactStatus.ofBool (!action))).2.2.2 == .negated
 
 end ActionConclusions
+
+
+-- A condition belongs to its nearest clause, not a neighbouring subject.
+-- These typed bindings are on the source nodes, not on a hand-written
+-- mapping. Move only the subject roles to falsify the actor resolution.
+open CnLaw.Objects in
+private def conditionActorWord (name : String) (id : ObjectRef) (role : UD.DepRel := .nsubj) :
+    ClauseTree ReviewTypeBinding :=
+  ((ClauseTree.writtenToken .NOUN name).withDependency role).withObjectReferent (some id)
+
+open CnLaw.Objects in
+private def conditionActionWord (key : Lean.Name) (id : ObjectId) : ClauseTree ReviewTypeBinding :=
+  (ClauseTree.writtenToken .VERB "act").withConditionInput key (some id)
+
+open CnLaw.Objects in
+private def actorConditionFixture (firstRole : UD.DepRel := .nsubj) :
+    ClauseTree ReviewTypeBinding :=
+  (ClauseTree.nativeClause .projection [
+    ClauseTree.nativeClause .projection [
+      conditionActorWord "A" (.object ⟨"fixture.A"⟩) firstRole,
+      conditionActionWord `first ⟨"fixture.first"⟩],
+    (ClauseTree.nativeClause .projection [
+      conditionActorWord "B" (.object ⟨"fixture.B"⟩),
+      conditionActionWord `second ⟨"fixture.second"⟩]).withDependency .conj
+  ]).withConditionGrouping .any
+
+open CnLaw.Objects in
+#guard actorConditionFixture.conditionActors.toOption ==
+  some [(⟨"fixture.first"⟩, .object ⟨"fixture.A"⟩),
+    (⟨"fixture.second"⟩, .object ⟨"fixture.B"⟩)]
+#guard (actorConditionFixture .obj).conditionActors.toOption.isNone

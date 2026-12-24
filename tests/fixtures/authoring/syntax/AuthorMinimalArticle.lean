@@ -2001,19 +2001,6 @@ formalized_article clauseMemberExample retained_from .enacted2020 where
   [(groupMembers.actorB, [groupMembers.actionA, groupMembers.actionB]),
    (groupMembers.actorA, [groupMembers.actionC])]
 
--- Use the derived subject–predicate groups rather than an independent
--- authored list of the action-to-actor bindings.
-#guard
-  let observed := fun actor action =>
-    CnLaw.Organization.FactStatus.ofBool (actor == groupMembers.actorB && action == groupMembers.actionC)
-  let read := Observation.readActionGroups groupMembers.routes observed
-  read groupMembers.actionA == .negated && read groupMembers.actionC == .established &&
-    read ⟨"fixture.missing"⟩ == .undetermined &&
-    Observation.readActionGroups
-      (groupMembers.routes ++ [(groupMembers.actorA, [groupMembers.actionC])])
-      observed groupMembers.actionC == .undetermined
-
-
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN as alternatives

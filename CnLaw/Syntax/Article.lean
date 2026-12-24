@@ -648,6 +648,10 @@ structure ClauseCategory (Component : Type u) where
   conditionSubject : Option Lean.Name := none
   /-- The selected predicate's typed key, independent of the displayed review. -/
   conditionObject : Option CnLaw.Objects.ObjectId := none
+  /-- The typed referent of this argument's own bound node. The role and
+  its governing clause are resolved from the realized tree, not copied
+  onto a predicate's evidence binding. -/
+  objectReferent : Option CnLaw.Objects.ObjectRef := none
   note : Option PhraseReview := none
   link : Option (Clause.Linking × Option Nat × Option Nat) := none
   tokenLayout : Layout := .token
@@ -750,6 +754,10 @@ to evidence; the marker itself does not assert that evidence. -/
 def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
     (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
   annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
+
+def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Objects.ObjectRef) :
+    ClauseTree Component :=
+  annotate (fun c => { c with objectReferent := referent }) tree
 
 def withConditionSubject (tree : ClauseTree Component) (key : Lean.Name) : ClauseTree Component :=
   annotate (fun c => { c with conditionSubject := some key }) tree
@@ -4866,7 +4874,10 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     -- The node header supplies the quotation and, when present, the export.
     -- Lower it to the same stable term ID and interpretation collector.
     let render : TSyntax `term := ⟨← supplyWordReviewText text render.raw⟩
-    let condition := (conditionWordName? render).filter fun name => inputs.contains name.getId
+    let model := conditionWordName? render
+    let condition := model.filter fun name => inputs.contains name.getId
+    let referent := if !mapping.isAnonymous &&
+        relation.any (fun dep => [`nsubj, `obj, `iobj, `obl].contains dep.getId) then model else none
     -- Recording a condition does not choose a sentence result field.
     -- The declaration still has a source occurrence and may be read by name.
     let render ← match exported with
@@ -4879,6 +4890,15 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let spelling := mkIdentFrom text `spelling
     let tree ← lowerDependency
       (← `(ClauseTree.writtenTokenUsing $pos $text (fun $spelling => $render))) relation
+    let tree ← match referent with
+      | some key => do
+        let bound := mkIdentFrom key (mapping ++ key.getId)
+        -- Do not turn an arbitrary ObjectId (which may be a category key)
+        -- into a concrete referent. The node must bind its own ObjectRef.
+        `(ClauseTree.withObjectReferent $tree
+          (let value := $bound
+           by first | exact some value | exact none))
+      | none => pure tree
     let tree ← match condition with
       | some key =>
         if predicate && !mapping.isAnonymous then

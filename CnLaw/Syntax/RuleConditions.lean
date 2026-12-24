@@ -11,47 +11,6 @@ open CnLaw.Organization
 
 open Objects (ObjectId)
 
-/-- A prohibition can safeguard a right or constrain a power. The link needs
-its own dated evidence. Its absence says nothing about the base rule alone. -/
-def RelationClaims.linkedProhibition {Instant Facts : Type}
-    (expected : NKind)
-    (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
-    (restriction : Except ConditionError
-      (RulePair.Rule Facts (NKind × ObjectId) FactStatus))
-    (category : ObjectId)
-    (inputs : FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-      (ObjectId → ObjectId → ObjectId → FactStatus) →
-      (ObjectId → ObjectId → Objects.ObjectRef → ObjectId → FactStatus) → Facts)
-    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
-    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
-      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
-  let ban ← restriction
-  let key : ObjectId ← match expected with
-    | .right => pure ⟨"relation.safeguards"⟩
-    | .power => pure ⟨"relation.restricts"⟩
-    | _ => throw ConditionError.incompatibleEffects
-  unless base.effect.1 == expected && ban.effect.1 == .prohibition do
-    throw ConditionError.incompatibleEffects
-  let scope := if evidence.hasUniqueMeaning base.effect.2 && evidence.hasUniqueMeaning ban.effect.2 then
-      ((evidence.answer key [(⟨"role.interest"⟩, base.effect.2),
-        (⟨"role.prohibited-action"⟩, ban.effect.2),
-        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
-    else FactStatus.undetermined
-  let identity := fun who kind =>
-    ((evidence.classificationAt Objects.RelationClaims.identitySystem who kind).map
-      FactStatus.ofBool).getD .undetermined
-  let observed := fun who event roles action =>
-    ((evidence.answer action ((⟨"role.holder"⟩, who) :: (⟨"role.event"⟩, event) :: roles)).map
-      FactStatus.ofBool).getD .undetermined
-  return (base.conclusion (scope, identity holder category)).map fun interest =>
-    (holder, interest, ban.effect, fun event => ban.activeStatus (inputs scope holder event identity
-      (fun who e => observed who e [])
-      (fun who e org => match org with
-        | .category system kind => observed who e
-            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)]
-        | .object id => observed who e [(⟨"role.authorityObject"⟩, id)]
-        | .unidentified => fun _ => .undetermined)))
-
 def ConditionGrouping.combinePair (group : ConditionGrouping) (a b : FactStatus) : FactStatus :=
   group.evaluate a [b]
 
@@ -826,13 +785,68 @@ def Observation.readBinding [BEq Key] (bindings : List (Key × Operand)) (reques
   | [(_, operand)] => observe operand
   | _ => .undetermined
 
-/-- Query an action from subject–predicate groups produced by the source
-tree. A repeated action key has no unique subject, so it cannot select
-one of the subjects' evidence readers. -/
-def Observation.readActionGroups [BEq Action] (groups : List (Actor × List Action))
-    (observe : Actor → Action → FactStatus) (action : Action) : FactStatus :=
-  Observation.readBinding (groups.flatMap fun (actor, actions) =>
-    actions.map fun key => (key, actor)) action (fun actor => observe actor action)
+/-- Resolve each compiled action at its actual occurrence, then read the
+overt subject of the clause owning that occurrence. Missing or ambiguous
+structure is a compilation error, not a missing fact about the individual.
+The returned keys and participants come from the same realized tree. -/
+def ClauseTree.conditionActors (tree : ClauseTree Component) :
+    Except ConditionError (List (ObjectId × Objects.ObjectRef)) := do
+  let plan ← tree.compileBoundConditions (Facts := ObjectId → FactStatus)
+  let rows ← plan.inputs.mapM fun key => do
+    let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
+      if node.value.cat.conditionInput == some key then
+        node.value.cat.conditionObject.map (path, ·)
+      else none) | throw (.unresolvedInput key)
+    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+    let some roles := tree.argumentsAt? clause | throw .invalidScope
+    let [(_, subject)] := roles.filter (·.1 == .nsubj) | throw .missingOperand
+    let some node := tree.subtreeAt subject | throw .invalidScope
+    let some actor := node.value.cat.objectReferent | throw .missingOperand
+    return (action, actor)
+  unless (rows.map Prod.fst).eraseDups.length == rows.length do throw .duplicateInput
+  return rows
+
+/-- A prohibition can safeguard a right or constrain a power. The link needs
+its own dated evidence. Its procedural facts are routed by the subjects of
+the actual source clauses, not by an author-provided argument list. -/
+def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
+    (expected : NKind)
+    (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
+    (restriction : Except ConditionError
+      (RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus))
+        (NKind × ObjectId) FactStatus))
+    (category : ObjectId)
+    (source : ClauseTree Component)
+    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
+    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
+      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
+  let ban ← restriction
+  let actors ← source.conditionActors
+  let key : ObjectId ← match expected with
+    | .right => pure ⟨"relation.safeguards"⟩
+    | .power => pure ⟨"relation.restricts"⟩
+    | _ => throw ConditionError.incompatibleEffects
+  unless base.effect.1 == expected && ban.effect.1 == .prohibition do
+    throw ConditionError.incompatibleEffects
+  let scope := if evidence.hasUniqueMeaning base.effect.2 && evidence.hasUniqueMeaning ban.effect.2 then
+      ((evidence.answer key [(⟨"role.interest"⟩, base.effect.2),
+        (⟨"role.prohibited-action"⟩, ban.effect.2),
+        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
+    else FactStatus.undetermined
+  let identity :=
+    ((evidence.classificationAt Objects.RelationClaims.identitySystem holder category).map
+      FactStatus.ofBool).getD .undetermined
+  let observed := fun event roles action =>
+    ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
+      FactStatus.ofBool).getD .undetermined
+  return (base.conclusion (scope, identity)).map fun interest =>
+    (holder, interest, ban.effect, fun event => ban.activeStatus
+      (scope, identity, observed event [] ban.effect.2, fun action =>
+        Observation.readBinding actors action (fun org => match org with
+          | .category system kind => observed event
+              [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
+          | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
+          | .unidentified => .undetermined)))
 
 /-- Read a complete pair by the keys that bind its two facts to the rule.
 Source order can vary; missing, unrelated or duplicate keys leave the
