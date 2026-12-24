@@ -41,6 +41,15 @@ theorem factStatus_or_eq_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值合取的三态完整刻画，供逐分量证明和防止分量漂移复用"]
+theorem factStatus_and_three_state_iff (a b : FactStatus) :
+    (a.and b = .established ↔ a = .established ∧ b = .established) ∧
+    (a.and b = .negated ↔ a = .negated ∨ b = .negated) ∧
+    (a.and b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined)) := by
+  cases a <;> cases b <;> decide
+
 /-! ## 第14条：审计业务与报告证明效力 -/
 
 @[legal_source] def art14p1 : LawSource.SourceText where
@@ -606,6 +615,16 @@ theorem decision_not_before_receipt (r d : Nat) (h : d < r) :
   simp [decisionBinding, decisionTimely]
   omega
 
+/-- 第26条第1款决定期限对任意收件日、决定日的完整充要判定：两端均在闭区间内才成立，否定即任一端越界。防误报；不作为缺陷入库；待法学复核。 -/
+theorem decision_timely_iff (received decided : Nat) :
+    (decisionBinding.expected received decided ↔
+      received ≤ decided ∧ decided ≤ received + 30) ∧
+    (¬ decisionBinding.expected received decided ↔
+      ¬ (received ≤ decided ∧ decided ≤ received + 30)) := by
+  constructor
+  · simp [decisionBinding, decisionTimely]
+  · simp [decisionBinding, decisionTimely]
+
 /-- 第26条第2款备案义务履行的充要刻画。防误报；不作为缺陷入库；待法学复核。 -/
 theorem filing_duty_iff (a f : FactStatus) :
     art26p2Binding.expected a f = .established ↔
@@ -637,6 +656,22 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
     have h2 : decide (n ≤ r + 30) = true := decide_eq_true h.2
     simp [h1, h2, FactStatus.ofBool]
   constructor <;> simp [notificationBinding, notificationTimely, hof, FactStatus.and]
+
+/-- 第26条第2款第二句通知期限对任意收件日、通知日及批准不当三态的完整三态判定：确证须批准不当确证且通知日在三十日闭区间内；否定为批准不当被否定或任一端越界；未定仅在批准不当未定且通知日在区间内。防误报；不作为缺陷入库；待法学复核。 -/
+theorem notification_timely_three_iff (improper : FactStatus)
+    (received notified : Nat) :
+    (notificationBinding.expected improper received notified = .established ↔
+      improper = .established ∧ received ≤ notified ∧
+        notified ≤ received + 30) ∧
+    (notificationBinding.expected improper received notified = .negated ↔
+      improper = .negated ∨
+        ¬ (received ≤ notified ∧ notified ≤ received + 30)) ∧
+    (notificationBinding.expected improper received notified = .undetermined ↔
+      improper = .undetermined ∧ received ≤ notified ∧
+        notified ≤ received + 30) := by
+  cases improper <;>
+    by_cases h : received ≤ notified ∧ notified ≤ received + 30 <;>
+    simp [notificationBinding, notificationTimely, FactStatus.and, FactStatus.ofBool, h]
 
 /-! ### 第26条第2款第二句重新审查期限候选 -/
 
@@ -1107,6 +1142,28 @@ example :
     ¬ rereviewCapSixtyCandidate.holds ⟨0, 61⟩ ∧
     rereviewNoDeadlineCandidate.holds ⟨0, 100⟩ := by
   simp [rereviewNoDeadlineCandidate, rereviewCapThirtyCandidate, rereviewCapSixtyCandidate]
+
+/-- 合成复验：第26条第1款取收件日10与20两个不同起点，期内点落入闭区间，收件前及第31日越界。 -/
+example :
+    decisionBinding.expected 10 11 ∧
+    decisionBinding.expected 10 40 ∧
+    ¬ decisionBinding.expected 10 41 ∧
+    ¬ decisionBinding.expected 10 9 ∧
+    decisionBinding.expected 20 25 ∧
+    ¬ decisionBinding.expected 20 51 := by
+  simp [decisionBinding, decisionTimely]
+
+/-- 合成复验：第26条第2款第二句按批准不当三态分列，取不同起点的期内点与越界点复验。 -/
+example :
+    notificationBinding.expected .established 10 11 = .established ∧
+    notificationBinding.expected .established 10 40 = .established ∧
+    notificationBinding.expected .established 10 41 = .negated ∧
+    notificationBinding.expected .negated 10 11 = .negated ∧
+    notificationBinding.expected .negated 10 41 = .negated ∧
+    notificationBinding.expected .undetermined 10 11 = .undetermined ∧
+    notificationBinding.expected .undetermined 10 41 = .negated ∧
+    notificationBinding.expected .established 20 25 = .established := by
+  simp [notificationBinding, notificationTimely, FactStatus.and, FactStatus.ofBool]
 
 /-- 合成对照：违法所得100分时，100分、500分可罚，501分及99分越界；零违法所得仅零额在区间内。 -/
 example :

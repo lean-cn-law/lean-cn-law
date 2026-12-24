@@ -202,5 +202,23 @@
     "article": "25",
     "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
     "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.filing_documents_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.factStatus_and_three_state_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.decision_timely_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.notification_timely_three_iff"
   }
 ]
