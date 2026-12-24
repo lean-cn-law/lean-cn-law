@@ -11,7 +11,7 @@
 | 条款 | 判断与边界 | 定理 |
 | --- | --- | --- |
 | 第37条 | 故意犯罪、醉酒或吸毒、自残或自杀、法律或行政法规规定的其他情形，逐项核实是否导致本人在工作中伤亡。任一确认即有不予认定事由。若同时查到肯定认定，提示复核。 | `exclusion_exact`、`conflict_exact`、`contrary_record` |
-| 第36条第1款 | 因工事故伤害、职业病两条路径均须经工伤认定。伤残待遇还须经鉴定确认丧失劳动能力。 | `basic_exact`、`disability_exact`、`disability_requires_basic` |
+| 第36条第1款 | 因工事故伤害、职业病两条路径均须经工伤认定。伤残待遇还须经鉴定确认丧失劳动能力。 | `basic_exact`、`disability_exact`、`disability_requires_basic`、`benefitStatus_eq_initial` |
 | 第36条第2款 | 工伤认定与劳动能力鉴定各自核对简捷、方便两项要求。任一要求已被否定，就能排除该程序合规。 | `procedure_exact`、`procedure_and_benefits` |
 | 第43条 | 限工伤职工。丧失待遇条件、拒不接受鉴定或拒绝治疗任一成立即触发停止事由。仅仅找不到记录不能推定拒绝。 | `cessation_exact`、`waiting_vs_refusing`、`missing_record` |
 

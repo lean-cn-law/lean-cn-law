@@ -101,6 +101,12 @@ example :
     | .workInjury => result.workInjuryBenefits
     | .disability => result.disabilityBenefits⟩
 
+/-- 对任意初次条件输入，`benefitStatus` 两项输出均等于原判定器对应分量，排除常置否定、分量复制与待核塌缩。 -/
+theorem benefitStatus_eq_initial (r : InitialConditions) :
+    benefitStatus.expected r .workInjury = r.workInjuryBenefits ∧
+    benefitStatus.expected r .disability = r.disabilityBenefits :=
+  ⟨rfl, rfl⟩
+
 /-- “其中”保留基础条件。即便鉴定已确认丧失劳动能力，欠缺工伤认定仍不能确立伤残待遇。 -/
 theorem disability_requires_basic (accident disease recognized : FactStatus) (a : Assessment) :
     let result := initial.expected accident disease recognized a

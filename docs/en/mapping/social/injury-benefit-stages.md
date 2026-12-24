@@ -11,7 +11,7 @@ A worker with an occupational disease has obtained work injury recognition and a
 | Provision | Question and boundary | Theorems |
 | --- | --- | --- |
 | Article 37 | Check intentional crime, intoxication or drug use, self-harm or suicide, and other grounds under laws or administrative regulations. Each must have caused the worker's injury or death at work. Any one suffices to bar recognition. An existing positive decision then calls for review. | `exclusion_exact`, `conflict_exact`, `contrary_record` |
-| Article 36(1) | Both a work-related accident injury and an occupational disease require recognition. Disability benefits also require an assessment confirming loss of work capacity. | `basic_exact`, `disability_exact`, `disability_requires_basic` |
+| Article 36(1) | Both a work-related accident injury and an occupational disease require recognition. Disability benefits also require an assessment confirming loss of work capacity. | `basic_exact`, `disability_exact`, `disability_requires_basic`, `benefitStatus_eq_initial` |
 | Article 36(2) | Check simplicity and convenience separately for injury recognition and work capacity assessment. Either failed requirement defeats compliance for that procedure. | `procedure_exact`, `procedure_and_benefits` |
 | Article 43 | For a worker with a recognized injury, any one of loss of eligibility, refusal of assessment or refusal of treatment triggers cessation. Missing records alone do not establish refusal. | `cessation_exact`, `waiting_vs_refusing`, `missing_record` |
 
