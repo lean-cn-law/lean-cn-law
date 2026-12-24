@@ -49,7 +49,7 @@ formalized_article article1
           { explanation := "把中华人民共和国归为国家；后续短语限定这里的「社会主义」。"
             value := .classification (·.subject) (·.category)
             scopeFacets := [⟨"述谓", "这是国家归类，不是对象等同，也不授予职权。"⟩] }
-      | NOUN export_term socialistStateTerm
+      | NOUN
         -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的
@@ -216,7 +216,7 @@ formalized_article article1
                 scopeFacets :=
                   [⟨"类别范围",
                     "本款只给该组织作明文归类；国家类别的含义可依法源和时点区分，本款不是其他组织的认定标准。"⟩] }
-        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。", termStartsAt := some `socialismTerm }
+        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。" }
     | PUNCT "。"
 
   | S fundamentalSystem source 1 "2"  -- AI 层级原文：句子｜社会主义制度是中华人民共和国的根本制度。

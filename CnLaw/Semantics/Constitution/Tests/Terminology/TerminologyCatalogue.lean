@@ -189,7 +189,7 @@ example : stateNature.category.id =
 #guard (Terminology.lookup terminology_index "国家").all
     (fun (entry, _) => entry.organizationKey.isNone)
 
-example : fundamentalSystem.model.expected.owner =
+example : fundamentalSystem.owner =
     stateNature.subject := rfl
 
 -- Review identifiers come from the source and sentence position, not a Lean name.
@@ -226,9 +226,12 @@ run_cmd do
 private abbrev firstClauseWords := stateNature.components
 #guard firstClauseWords.length == 20
 #guard firstClauseWords.all fun word => !word.explanation.trimAscii.isEmpty
--- AI: The change in attachment does not change the lexicalized term span.
-#guard ((Terminology.lookup terminology_index "社会主义国家").map fun (term, _) =>
-  (term.firstToken, term.tokenCount)) == [(17, 2)]
+-- AI: The compositional predicate remains in the tree, not a separate exported term.
+#guard !(stateNature.termEntries.any fun entry => entry.spelling == "社会主义国家")
+#guard stateNature.termEntries.any fun entry =>
+  entry.term == stateNature.socialismTerm && entry.firstToken == 17 && entry.tokenCount == 1
+#guard stateNature.termEntries.any fun entry =>
+  entry.term == stateNature.stateTerm && entry.firstToken == 18 && entry.tokenCount == 1
 
 -- The binding is local to each lexical head; it is not merely inferred from syntax.
 #guard (firstClauseWords.filter fun word => match word.value with
