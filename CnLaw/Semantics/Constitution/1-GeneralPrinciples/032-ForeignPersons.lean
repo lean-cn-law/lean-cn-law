@@ -208,7 +208,7 @@ formalized_article article32
             model conferred :
               (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableScope, effectiveGrant) => applicableScope.and effectiveGrant) =>
-            model root_field conferredFor :
+            model conferredFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who inScope evidence =>
                 asylum.conferred (asylum.grantFor who inScope evidence, evidence asylum.decision)) =>
@@ -282,7 +282,7 @@ private def compliance := territorial.complianceFor
 #guard asylum.grantFor asylum.state .established (fun key =>
   if key == protectAndComply.territory then .negated else .established) == .established
 #guard asylum.grantFor ⟨"other"⟩ .established (fun _ => .established) == .negated
-#guard decision.conferredFor asylum.state .established (fun key =>
+#guard asylum.conferredFor asylum.state .established (fun key =>
   if key == asylum.decision then .undetermined else .established) == .undetermined
 
 private def claimant : ObjectId := ⟨"case.claimant"⟩

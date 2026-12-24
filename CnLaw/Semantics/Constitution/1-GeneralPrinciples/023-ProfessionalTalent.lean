@@ -132,7 +132,7 @@ formalized_article article23
                   { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field enablingRole :
+            model enablingRole :
               (ObjectId × ObjectId × ObjectId × ObjectId) :=
               (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role) =>
             model modernizationScope :
@@ -200,7 +200,7 @@ private def onlyProfessional (id : ObjectId) : FactStatus :=
 #guard ["专业人才", "知识分子"].all (fun word =>
   developTalent.termEntries.any (fun occ => occ.declaresTerm && occ.spelling == word))
 
-#guard policy.enablingRole ==
+#guard developTalent.enablingRole ==
   (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role)
 
 private def trainedPerson : ObjectId := ⟨"case.professional"⟩

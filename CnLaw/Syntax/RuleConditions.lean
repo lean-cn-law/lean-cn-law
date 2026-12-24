@@ -733,13 +733,14 @@ def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) :
 
 /-- A modifier restricts the object of performance. It cannot switch the
 duty off. Action observations are distinct from complete performance. -/
-def performance (rule : RulePair.Rule Facts (NKind × List ObjectId × QualifiedObject) FactStatus)
+abbrev performance (rule : RulePair.Rule Facts (NKind × List ObjectId × QualifiedObject) FactStatus)
     (facts : Facts) (actions : ObjectId → ObjectId → FactStatus)
-    (observe : ObjectId → ObjectId → ObjectId → FactStatus) :=
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus)
+    (requirements : QualifiedObject → List FactStatus := fun _ => []) :=
   let (kind, steps, target) := rule.effect
   let due := if kind == NKind.duty then rule.activeStatus facts else FactStatus.undetermined
   let observations := steps.map fun step => (step, due.and (actions step target.subject))
-  let standard := due.and (qualification target observe)
+  let standard := due.and ((requirements target).foldr FactStatus.and (qualification target observe))
   (due, observations, standard, standard.and (FactStatus.all (observations.map Prod.snd)))
 
 end RelationClaims

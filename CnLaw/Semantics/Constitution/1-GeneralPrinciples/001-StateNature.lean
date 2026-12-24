@@ -428,6 +428,23 @@ formalized_article article1
     | PUNCT "。"
 
   | S partyLeadership source 1 "2" inserted_from .amended2018
+    model feature : ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
+        TemporalObjectRelation Instant ObjectId (Option ObjectId) ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=
+      (fun Instant clock =>
+        let relationId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩
+        let participants : List (ObjectId × ObjectId) := [
+          (⟨"role.subject"⟩, partyLeadership.featureSubject),
+          (⟨"role.actor"⟩, partyLeadership.party),
+          (⟨"role.action"⟩, partyLeadership.leading.id)]
+        let period : PropertyPeriod Instant := ⟨fun instant =>
+          (partyLeadership.reading.retainedWindow).statusAtInstant clock instant == .inForce⟩
+        let datedProperty (key value : ObjectId) :
+            TemporalFactRelation Instant ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText :=
+          ⟨relationId, key, value, period, .interpreted partyLeadership.reading⟩
+        ⟨fun role => participants.lookup role,
+          ⟨relationId, [partyLeadership.reading],
+            [datedProperty (⟨"property.feature-kind"⟩) partyLeadership.essence,
+             datedProperty (⟨"property.degree"⟩) partyLeadership.degree]⟩⟩)
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
     | NOUN  -- AI 层级原文：名词短语｜中国共产党领导
       | PROPN "中国共产党" export_term cpcTerm =>
@@ -485,37 +502,19 @@ formalized_article article1
                           (⟨"property.degree"⟩) instant
                       else none) => node }
           -- AI：先由角色确定整条特征关系，再在相应时点查询该关系的程度属性。
-          | NOUN "特征" =>
-              model root_field feature :
-                ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
-                  TemporalObjectRelation Instant ObjectId (Option ObjectId)
-                    ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=
-                (fun Instant clock =>
-                  let relationId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩
-                  let participants : List (ObjectId × ObjectId) := [
-                    (⟨"role.subject"⟩, partyLeadership.featureSubject),
-                    (⟨"role.actor"⟩, partyLeadership.party),
-                    (⟨"role.action"⟩, partyLeadership.leading.id)]
-                  let period : PropertyPeriod Instant := ⟨fun instant =>
-                    (partyLeadership.reading.retainedWindow).statusAtInstant clock instant == .inForce⟩
-                  let datedProperty (key value : ObjectId) :
-                      TemporalFactRelation Instant ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText :=
-                    ⟨relationId, key, value, period, .interpreted partyLeadership.reading⟩
-                  ⟨fun role => participants.lookup role,
-                    ⟨relationId, [partyLeadership.reading],
-                      [datedProperty (⟨"property.feature-kind"⟩) partyLeadership.essence,
-                       datedProperty (⟨"property.degree"⟩) partyLeadership.degree]⟩⟩) =>
+          | NOUN "特征",
                 { explanation := "把中国特色社会主义与中国共产党领导连接为有时效、有法源的特征关系。"
-                  value := .termAtType feature
+                  value := .termAtType partyLeadership.feature
                   scopeFacets := [⟨"关系范围", "只指相应时点的最本质特征，不将党的领导等同于该主义。"⟩] }
       , { description := "「是」连接左项与右项特征，不把组织本身等同于特征。" }
     | PUNCT "。"
 
-  | S prohibitUndermine source 1 "2"  -- AI 层级原文：句子｜禁止任何组织或者个人破坏社会主义制度。
+  | S prohibitUndermine source 1 "2" model modality : CnLaw.NKind := .prohibition
+    -- AI 层级原文：句子｜禁止任何组织或者个人破坏社会主义制度。
     | VERB  -- AI 层级原文：动词短语｜禁止任何组织或者个人破坏社会主义制度
-      | VERB "禁止" export_term prohibitionTerm =>
-            model root_field modality : CnLaw.NKind := .prohibition =>
-            { explanation := "这条禁令属于中华人民共和国宪法；针对后述行为，不把中华人民共和国当作破坏行为的主体。"
+      | VERB "禁止"
+          , { value := .term prohibitUndermine.modality
+              explanation := "这条禁令属于中华人民共和国宪法；针对后述行为，不把中华人民共和国当作破坏行为的主体。"
               scopeFacets := [
                 ⟨"规范后果", "只判断行为是否受该禁令约束，不在此判定处罚。"⟩] }
       | S  -- AI 层级原文：从句｜任何组织或者个人破坏社会主义制度
@@ -912,7 +911,7 @@ example (atInstant : RelationClaims.EvidenceAt Bool) (object : ObjectId) :
 example (t : Type) : (stateNature.foundationRef.project t).1 =
     (stateNature.leadershipRef.project t).2.2.id := rfl
 example (t : Type) : (stateNature.foundationRef.project t).1 = stateNature.regime.id := rfl
-example : prohibitUndermine.model.expected.modality = .prohibition := rfl
+example : prohibitUndermine.modality = .prohibition := rfl
 example : prohibitUndermine.subjectQuantifier = .universal := rfl
 example : partyLeadership.leading.id ≠ stateNature.leading.id := by decide
 

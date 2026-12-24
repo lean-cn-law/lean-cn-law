@@ -257,6 +257,28 @@ formalized_article article13
     | PUNCT "。"
 
   | S acquirePrivateProperty source 13 "3" retained_from .amended2004
+    model acquisitionFor :
+      (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
+        (ObjectId → FactStatus) → (ObjectId → FactStatus) →
+        ((NKind × FactStatus) × (NKind × ObjectId × FactStatus))) :=
+      (fun inScope actor classify condition authorized exercised =>
+        let scope := if actor == acquirePrivateProperty.state then inScope else .negated
+        let citizen := classify acquirePrivateProperty.citizenScope
+        let asset := classify acquirePrivateProperty.property
+        let need := condition acquirePrivateProperty.need
+        let basis := condition acquirePrivateProperty.basis
+        let taking := authorized acquirePrivateProperty.taking
+        let requisition := authorized acquirePrivateProperty.requisition
+        let rule := acquirePrivateProperty.acquisition
+        let assess := fun taking requisition occurred =>
+          rule (scope, citizen, asset, need, basis, taking, requisition, occurred)
+        let (power, _) := assess taking requisition .negated
+        let (_, takingCompensation) := assess taking .negated (exercised acquirePrivateProperty.taking)
+        let (_, requisitionCompensation) := assess .negated requisition
+          (exercised acquirePrivateProperty.requisition)
+        ((acquirePrivateProperty.acquisitionModality, power),
+          (.duty, acquirePrivateProperty.compensation,
+            acquirePrivateProperty.alternatives takingCompensation requisitionCompensation)))
     -- AI 层级原文：句子｜国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "本款授予国家有条件的权力，不由此指定具体执行机关。" }
@@ -362,28 +384,6 @@ formalized_article article13
                   (publicNeed.and (legalBasis.and
                     (acquirePrivateProperty.alternatives takes requisitions))))
                 (power, acquirePrivateProperty.compensationFollows power occurred)) =>
-            model root_field acquisitionFor :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                ((NKind × FactStatus) × (NKind × ObjectId × FactStatus))) :=
-              (fun inScope actor classify condition authorized exercised =>
-                let scope := if actor == acquirePrivateProperty.state then inScope else .negated
-                let citizen := classify acquirePrivateProperty.citizenScope
-                let asset := classify acquirePrivateProperty.property
-                let need := condition acquirePrivateProperty.need
-                let basis := condition acquirePrivateProperty.basis
-                let taking := authorized acquirePrivateProperty.taking
-                let requisition := authorized acquirePrivateProperty.requisition
-                let rule := acquirePrivateProperty.acquisition
-                let assess := fun taking requisition occurred =>
-                  rule (scope, citizen, asset, need, basis, taking, requisition, occurred)
-                let (power, _) := assess taking requisition .negated
-                let (_, takingCompensation) := assess taking .negated (exercised acquirePrivateProperty.taking)
-                let (_, requisitionCompensation) := assess .negated requisition
-                  (exercised acquirePrivateProperty.requisition)
-                ((acquirePrivateProperty.acquisitionModality, power),
-                  (.duty, acquirePrivateProperty.compensation,
-                    acquirePrivateProperty.alternatives takingCompensation requisitionCompensation))) =>
             model compensationAction : (PropertyAttribution ObjectId ObjectId) :=
               ⟨acquirePrivateProperty.compensation, acquirePrivateProperty.grant⟩ =>
             model acquisitionForAsset :
@@ -529,7 +529,7 @@ private def removeRightsMarker (tree : ClauseTree ReviewTypeBinding) : ClauseTre
     (protectInheritance.retainedSource.evaluate e bad).isNone
 
 private def acquisitions (authorized exercised : ObjectId → FactStatus) :=
-  acquirePrivateProperty.model.expected.acquisitionFor .established acquirePrivateProperty.state
+  acquirePrivateProperty.acquisitionFor .established acquirePrivateProperty.state
     (fun key => if key == protectListedOwnership.citizen || key == privatePropertyRight.property
       then .established else .negated)
     (fun key => if key == acquirePrivateProperty.need || key == acquirePrivateProperty.basis

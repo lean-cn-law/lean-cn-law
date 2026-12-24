@@ -18,7 +18,8 @@ formalized_article article57
     | PROPN  -- AI 层级原文：专名短语｜中华人民共和国全国人民代表大会
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "全国人大法定全称中的国名。" }
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
+          model congress := powerOrgans.npc =>
           { explanation := "第二条列明的全国人民代表大会。" }
     | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关
       | VERB "是" => model classification : NKind := .definition => { explanation := "界定机关地位，不授予具体权限。" }

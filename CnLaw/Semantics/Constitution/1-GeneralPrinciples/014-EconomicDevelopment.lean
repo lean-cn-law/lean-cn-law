@@ -462,7 +462,7 @@ formalized_article article14
                 (developProductivity.jointTargets improveLiving.arrange
                   improveLiving.accumulation improveLiving.consumption).map fun (act, target) =>
                     (target, scope.and (evidence act improveLiving.reasonable target))) =>
-            model root_field policies :
+            model policies :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus)) :=
               (fun inScope who basis evidence =>
@@ -522,16 +522,15 @@ formalized_article article14
                 { explanation := "一个制度，不是某种个案社会保障待遇。" }
       , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。",
           formalization := fun node =>
-            model suitability := FactStatus.and =>
             model evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × NKind) :=
               (fun inScope who present fits =>
                 let obligation := establishSocialSecurity.duty
-                let scope := obligation.activeStatus (inScope, who)
-                let (kind, _, standard) := obligation.effect
-                (scope, scope.and (establishSocialSecurity.suitability (present standard.subject)
-                  (CnLaw.Syntax.RelationClaims.qualification standard (fun x _ y => fits x y))), kind)) =>
+                let (due, _, qualified, _) := CnLaw.Syntax.RelationClaims.performance
+                  obligation (inScope, who) (fun _ _ => .undetermined) (fun x _ y => fits x y)
+                  (requirements := fun target => [present target.subject])
+                (due, qualified, obligation.effect.1)) =>
             model systemAxes :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨establishSocialSecurity.system, (establishSocialSecurity.socialScope,
@@ -601,8 +600,11 @@ open establishSocialSecurity in
 open establishSocialSecurity in
 #guard CnLaw.Syntax.RelationClaims.qualification adequacy
   (fun x _ _ => if x == system then .established else .negated) == .undetermined
-#guard establishSocialSecurity.suitability .established .negated == .negated
-#guard establishSocialSecurity.suitability .established .undetermined == .undetermined
+open establishSocialSecurity in
+#guard [FactStatus.established, .negated, .undetermined].all fun presence =>
+  [FactStatus.established, .negated, .undetermined].all fun fit =>
+    evaluate .established state (fun _ => presence) (fun _ _ => fit) ==
+      (.established, presence.and fit, .duty)
 
 private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false) :=
   let reading := (establishSocialSecurityHistory.ruleAt ⟨.amended2018, by decide⟩).reading
@@ -627,7 +629,7 @@ open establishSocialSecurity in
   fitAt14 1 establish level == .undetermined && fitAt14 1 fitRelation state == .undetermined
 
 private def policyResults (production : FactStatus) :=
-  improveLiving.model.expected.policies .established improveLiving.state (fun id =>
+  improveLiving.policies .established improveLiving.state (fun id =>
     if id == improveLiving.productionBasis then production
     else if id == improveLiving.arrange || id == improveLiving.balance then .established else .negated)
     (fun relation destination => if relation != improveLiving.progressively then .negated else

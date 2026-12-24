@@ -19,7 +19,10 @@ open CnLaw.Semantics.Constitution.EthnicRelations
 formalized_article article29
   retained_from .enacted1982
   where
-  | S armedForcesBelong source 29 "1"  -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
+  | S armedForcesBelong source 29 "1"
+    model belonging : (ObjectId × ObjectId) :=
+      (armedForcesBelong.forces, armedForcesBelong.holder)
+    -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
@@ -42,8 +45,6 @@ formalized_article article29
             { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
             model modality : NKind := .purpose =>
-            model root_field belonging :=
-              (armedForcesBelong.forces, armedForcesBelong.holder) =>
             model owningPrinciple :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨armedForcesBelong.forces, (armedForcesBelong.institutionalBelonging,
@@ -51,6 +52,9 @@ formalized_article article29
     | PUNCT "。"
 
   | S constitutionalMissions source 29 "1"
+    model missionsFor : (ObjectId → List (NKind × ObjectId)) :=
+      (fun candidate => (constitutionalMissions.scopeFor candidate).map fun (kind, act, target, _) =>
+        (kind, if act == constitutionalMissions.publicService then act else target))
     -- AI 层级原文：句子｜它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。
     | NOUN  -- AI 层级原文：名词短语｜它的任务
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它的
@@ -143,9 +147,6 @@ formalized_article article29
                    some constitutionalMissions.buildingAction),
                  (NKind.purpose, constitutionalMissions.publicService, constitutionalMissions.beneficiaries,
                    some constitutionalMissions.effort)] else []) =>
-            model root_field missionsFor : (ObjectId → List (NKind × ObjectId)) :=
-              (fun candidate => (constitutionalMissions.scopeFor candidate).map fun (kind, act, target, _) =>
-                (kind, if act == constitutionalMissions.publicService then act else target)) =>
             model missionEvidence :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -163,6 +164,10 @@ formalized_article article29
     | PUNCT "。"
 
   | S buildDefenseInstitutions source 29 "2"
+    model buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
+      (fun actor => if actor == buildDefenseInstitutions.state then
+          (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
+          some buildDefenseInstitutions.defenseCapacity) else ([], none))
     -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "加强建设和增强国防力量的国家职责。" }
@@ -215,10 +220,6 @@ formalized_article article29
                 { explanation := "第二项职责的国防力量，不和武装力量概念混同。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model root_field buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
-              (fun actor => if actor == buildDefenseInstitutions.state then
-                  (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
-                  some buildDefenseInstitutions.defenseCapacity) else ([], none)) =>
             model dutiesWithContext :
               (ObjectId → List (ObjectId × ObjectId × Option ObjectId)) :=
               (fun actor => if actor == buildDefenseInstitutions.state then
@@ -255,17 +256,17 @@ private def missions := constitutionalMissions.model.expected
 #guard [constitutionalMissions.consolidate, constitutionalMissions.resist, constitutionalMissions.homeland, constitutionalMissions.peacefulLabor,
   constitutionalMissions.nationBuilding, constitutionalMissions.publicService].eraseDups.length == 6
 
-#guard armedForcesBelong.model.expected.belonging == (complianceDuty.armedForces, popularSovereignty.holder)
+#guard armedForcesBelong.belonging == (complianceDuty.armedForces, popularSovereignty.holder)
 #guard (missions.missionsFor complianceDuty.armedForces).length == 6
 #guard (missions.missionsFor complianceDuty.armedForces).all (·.1 == .purpose)
 #guard (missions.missionsFor popularSovereignty.holder).isEmpty
 
-#guard buildDefenseInstitutions.model.expected.buildFor armedForcesBelong.state ==
+#guard buildDefenseInstitutions.buildFor armedForcesBelong.state ==
   ([(complianceDuty.armedForces, buildDefenseInstitutions.revolutionary),
     (complianceDuty.armedForces, buildDefenseInstitutions.modernized),
     (complianceDuty.armedForces, buildDefenseInstitutions.regularized)],
    some buildDefenseInstitutions.defenseCapacity)
-#guard (buildDefenseInstitutions.model.expected.buildFor ⟨"differentActor"⟩) == ([], none)
+#guard (buildDefenseInstitutions.buildFor ⟨"differentActor"⟩) == ([], none)
 #guard armedForcesBelong.termEntries.any (fun entry => !entry.declaresTerm && entry.spelling == "武装力量")
 
 #guard armedForcesBelong.owningPrinciple.subject == armedForcesBelong.forces

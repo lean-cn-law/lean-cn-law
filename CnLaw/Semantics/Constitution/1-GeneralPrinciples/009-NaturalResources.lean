@@ -55,7 +55,7 @@ formalized_article article9
               model openExamples := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。" }
           , { description := "具体资源是否属于本条范围，仍须有分类证据。" }
-        | NOUN condition resourceHead export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
+        | NOUN condition resources export_term naturalResourcesTerm  -- AI 层级原文：名词短语｜自然资源
           | ADJ "自然" =>
               model naturalCharacter : ObjectId := ⟨"cn.constitution.art9.naturalCharacter"⟩ =>
                 { explanation := "限定这里所指的资源类别，不把所有财产都并入。" }
@@ -183,8 +183,8 @@ formalized_article article9
               ((ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus × FactStatus) :=
               (let tree := resourceOwnership.syntax
                let domain := (tree.compileBoundConditions
-                 (.single `resourceHead (fun classify : ObjectId → FactStatus => classify resourceOwnership.resources))
-                 (withinClauseOf := some ``resourceOwnership.resourceHead)).toOption
+                 (evidence := (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
+                 (withinClauseOf := some ``resourceOwnership.resources)).toOption
                let exceptionScope :=
                  (tree.compileBoundConditions
                    (evidence := (inferInstance : ConditionEvidence (ObjectId → FactStatus)))

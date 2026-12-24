@@ -37,7 +37,7 @@ formalized_article article4
           model uniformScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "各民族适用同一平等判断，不因具体民族不同而变更。" }
       | ADJ "平等" =>
-          model root_field relation : ObjectId := ⟨"cn.constitution.art4.equalStanding"⟩ =>
+          model relation : ObjectId := ⟨"cn.constitution.art4.equalStanding"⟩ =>
             { explanation := "确立不区分民族的平等原则，不据此列举所有具体权利或认定某个人的民族归属。" }
       , { description := "只表达各民族普遍适用同一平等关系；不推断具体民族身份。"
           formalization := fun node =>
@@ -265,7 +265,7 @@ formalized_article article4
         { explanation := "国家是提供帮助的主体；本款不指定某一机关或具体财政工具。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据各少数民族的特点和需要
       | ADP "根据" =>
-          model root_field basis : (ObjectId × ObjectId × List ObjectId) :=
+          model basis : (ObjectId × ObjectId × List ObjectId) :=
             (let grounds := minorityDevelopment.groupFeatures
              (minorityDevelopment.assist, grounds.subject, grounds.property)) =>
             { explanation := "依据限定帮助行为，保留特点与需要的归属。" }
@@ -340,7 +340,7 @@ formalized_article article4
           formalization := fun node =>
             -- 国家有按特点和需要提供帮助的职责，不保证某一速度或结果。
             model responsibility : NKind := .duty =>
-            model root_field assistanceScope :
+            model assistanceScope :
               (CnLaw.LegalModel.ScopeQuantifier × ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) :=
               (minorityDevelopment.groupScope, minorityDevelopment.groups,
                 minorityDevelopment.areaScope, minorityDevelopment.beneficiaryGroups) =>
@@ -399,7 +399,7 @@ formalized_article article4
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜设立自治机关
         | VERB "设立" =>
-            model root_field establish : ObjectId := ⟨"cn.constitution.art4.establishAutonomousOrgans"⟩ =>
+            model establish : ObjectId := ⟨"cn.constitution.art4.establishAutonomousOrgans"⟩ =>
               { explanation := "表示组织设置，不由本款推定设立程序或任命权限。" }
         | NOUN export_term autonomousOrganTerm  -- AI 层级原文：名词短语｜自治机关
           | NOUN "自治" =>
@@ -486,7 +486,7 @@ formalized_article article4
                 { explanation := "中心词指法定民族自治地方类别，不指自治机关或任何聚居地。" }
         , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。"
             formalization := fun node =>
-              model root_field classifiedAreas := autonomousAreasInState.lawfulAreas => node }
+              model classifiedAreas := autonomousAreasInState.lawfulAreas => node }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
       | ADV "都" =>
           model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -545,7 +545,7 @@ formalized_article article4
           model holderScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "两项自由的共同主体范围均为各民族。" }
       | NOUN "民族" =>
-          use_term ethnicEquality.communityTerm as root_field holders =>
+          use_term ethnicEquality.communityTerm as holders =>
             { explanation := "两项自由共用各民族作为主体，不限于第一、二款所称少数民族。" }
     | VERB  -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由
       | VERB  -- AI 层级原文：动词短语｜都有使用和发展自己的语言文字的自由
@@ -855,9 +855,9 @@ private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part 
 
 #guard minorityDevelopment.state == ethnicEquality.state
 #guard minorityDevelopment.groups == protectionAndRelations.minority
-#guard minorityDevelopment.model.expected.assistanceScope ==
+#guard minorityDevelopment.assistanceScope ==
   (.universal, protectionAndRelations.minority, .universal, protectionAndRelations.minority)
-#guard minorityDevelopment.model.expected.basis ==
+#guard minorityDevelopment.basis ==
   (minorityDevelopment.assist, protectionAndRelations.minority,
     [minorityDevelopment.features, minorityDevelopment.needs])
 #guard minorityDevelopment.economic != minorityDevelopment.cultural
@@ -949,7 +949,6 @@ private def childrenHave (row : SentenceProjection) (whole : String) (parts : Li
 open CnLaw.Semantics.Constitution.LocalOrgans (Unit autonomousOrganRole localCongressType localGovernmentType)
 open CnLaw.Organization CnLaw.Objects
 private def autonomy := regionalAutonomy.model.expected
-private def constituentState := autonomousAreasInState.model.expected
 
 private theorem equalStandingRequiresMembership
     (membership : ObjectId → ObjectId → FactStatus) (group : ObjectId) :
@@ -966,17 +965,17 @@ private theorem equalStandingRequiresMembership
     relation.subject == ⟨"test.groupA"⟩ && relation.property == ethnicEquality.relation)
 #guard (ethnicEquality.equalStandingFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
 #guard (autonomousAreasInState.partOfState).any (fun relation =>
-  relation.participants true == .inl constituentState.classifiedAreas &&
+  relation.participants true == .inl autonomousAreasInState.classifiedAreas &&
   relation.participants false == .inr autonomousAreasInState.state &&
   relation.property == (autonomousAreasInState.relation, autonomousAreasInState.separation, false))
 #guard autonomousAreasInState.state == ethnicEquality.state
-#guard constituentState.classifiedAreas ==
+#guard autonomousAreasInState.classifiedAreas ==
   [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
-#guard !(constituentState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
+#guard !(autonomousAreasInState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
 private def legacyClass4 (kind : OrgType) : ObjectRef :=
   .category ⟨"cn.classification.state-organ"⟩ ⟨kind.key⟩
 #guard regionalAutonomy.organRole == legacyClass4 autonomousOrganRole.expected
-#guard autonomy.establish != regionalAutonomy.autonomyPower
+#guard regionalAutonomy.establish != regionalAutonomy.autonomyPower
 #guard retained.all fun edition =>
   (editionFamily.reference? edition).any fun ref =>
     let selected := regionalAutonomyHistory.rules.filter fun m => m.provision.edition == ref.key
@@ -987,13 +986,13 @@ private def legacyClass4 (kind : OrgType) : ObjectRef :=
       m.exerciseByRole.any fun role =>
         role.participants true == .inl (legacyClass4 autonomousOrganRole.expected) &&
         role.participants false == .inr regionalAutonomy.autonomyPower && role.property == regionalAutonomy.exercise &&
-        regionalAutonomy.exercise != m.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
+        regionalAutonomy.exercise != regionalAutonomy.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
 
 -- The systematic reading of the omitted subject has a pinned Article 112
 -- classifier only for 2018. Earlier versions still have the Article 4 text.
 #guard retained.dropLast.all fun e =>
   (regionalAutonomy.candidateTypes e divisionOutline.kindAutonomousCounty).isNone
-#guard constituentState.classifiedAreas.all fun area =>
+#guard autonomousAreasInState.classifiedAreas.all fun area =>
   regionalAutonomy.candidateTypes .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
 #guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
 
@@ -1058,7 +1057,7 @@ example (org : ObjectId) (e : ObjectId) :
 #guard regionalAutonomy.autonomyAtPlace.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
   [(.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomy), regionalAutonomy.implement),
-   (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), autonomy.establish),
+   (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), regionalAutonomy.establish),
    (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
 
 #guard minorityDevelopment.assistance.participants true == minorityDevelopment.state
@@ -1092,8 +1091,7 @@ example (org : ObjectId) (e : ObjectId) :
 #guard ethnicConductBans.divisionStatus .established (fun key _ =>
   if key == ethnicConductBans.discrimination then .established else .negated) == .negated
 
-private def freedoms := culturalFreedoms.model.expected
-#guard culturalFreedoms.languageOwner == freedoms.holders && culturalFreedoms.customsOwner == freedoms.holders
+#guard culturalFreedoms.languageOwner == culturalFreedoms.holders && culturalFreedoms.customsOwner == culturalFreedoms.holders
 #guard culturalFreedoms.languageFreedom != culturalFreedoms.customsFreedom
 #guard culturalFreedoms.useLanguage != culturalFreedoms.developLanguage
 #guard culturalFreedoms.retainCustoms != culturalFreedoms.reformCustoms
@@ -1137,7 +1135,7 @@ example : minorityDevelopment.state = GeneralPrinciple.stateNature.subject := rf
 -- Same subject category, but separate holders and their own objects.
 private def freedomEndpoints (holder : CnLaw.Objects.ObjectId) :=
   (culturalFreedoms.freedomsFor
-      (fun h category => if h == holder && category == freedoms.holders then .established else .undetermined) holder).map (·.map fun r =>
+      (fun h category => if h == holder && category == culturalFreedoms.holders then .established else .undetermined) holder).map (·.map fun r =>
     (r.participants true, r.participants false, r.property))
 
 #guard freedomEndpoints ⟨"test.groupA"⟩ == some [

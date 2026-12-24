@@ -32,12 +32,11 @@ private def ruralValid : Bool :=
     ruralCooperatives.cooperationCharacter == key "cooperationCharacter"
 
 private def urbanValid : Bool :=
-  let m := urban.expected
   let category := publicOwnershipFoundation.collectiveOwnership
   let form := key "urbanCooperativeEconomy"
   let aspects := [key "industryDomain", key "cooperativeForms", key "cooperationCharacter"]
   let query := urbanCooperatives.ownershipForIndustryScope false
-  urbanCooperatives.urban == key "urbanArea" && urbanCooperatives.form == form && m.category == category &&
+  urbanCooperatives.urban == key "urbanArea" && urbanCooperatives.form == form && urbanCooperatives.category == category &&
     urbanCooperatives.quantified == .universal && urbanCooperatives.openIndustries &&
     [urbanCooperatives.handicrafts, urbanCooperatives.industry, urbanCooperatives.construction, urbanCooperatives.transport, urbanCooperatives.commerce, urbanCooperatives.services] ==
       ["handicrafts", "industry", "construction", "transport", "commerce", "services"].map key &&

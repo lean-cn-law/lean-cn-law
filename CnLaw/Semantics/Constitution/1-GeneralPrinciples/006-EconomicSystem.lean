@@ -228,6 +228,26 @@ formalized_article article6
     | PUNCT "。"
 
   | S primaryStageSystems source 6 "2" retained_from .amended1999
+    model stagePolicies :
+      (FactStatus → (ObjectId → FactStatus) →
+        Option (List (ObjectRelation Bool (ObjectId ⊕ ObjectId)
+          (ObjectId × List (ObjectId × ObjectId))))) :=
+      (fun force evidenced =>
+        match primaryStageSystems.inStage force (evidenced primaryStageSystems.primaryStage) with
+        | .undetermined => none
+        | .negated => some []
+        | .established =>
+          some ([(primaryStageSystems.retainEconomicSystem, primaryStageSystems.basicEconomicSystem,
+                    primaryStageSystems.economicAttributes
+                      (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent primaryStageSystems.publicOwnershipPriority)
+                      (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)),
+                 (primaryStageSystems.retainDistributionSystem, primaryStageSystems.distributionSystem,
+                    primaryStageSystems.distributionAttributes
+                      (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution primaryStageSystems.workDistributionPriority)
+                      (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence))].map
+            (fun (action, policy, aspects) =>
+              ⟨fun isState => if isState then .inl primaryStageSystems.state else .inr policy,
+                (action, aspects)⟩)))
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
@@ -359,27 +379,7 @@ formalized_article article6
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
         , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
             formalization := fun node =>
-              model root_field inStage := primaryStageSystems.during =>
-              model stagePolicies :
-                (FactStatus → (ObjectId → FactStatus) →
-                  Option (List (ObjectRelation Bool (ObjectId ⊕ ObjectId)
-                    (ObjectId × List (ObjectId × ObjectId))))) :=
-                (fun force evidenced =>
-                  match inStage force (evidenced primaryStageSystems.primaryStage) with
-                  | .undetermined => none
-                  | .negated => some []
-                  | .established =>
-                    some ([(primaryStageSystems.retainEconomicSystem, primaryStageSystems.basicEconomicSystem,
-                              primaryStageSystems.economicAttributes
-                                (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent primaryStageSystems.publicOwnershipPriority)
-                                (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)),
-                           (primaryStageSystems.retainDistributionSystem, primaryStageSystems.distributionSystem,
-                              primaryStageSystems.distributionAttributes
-                                (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution primaryStageSystems.workDistributionPriority)
-                                (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence))].map
-                      (fun (action, policy, aspects) =>
-                        ⟨fun isState => if isState then .inl primaryStageSystems.state else .inr policy,
-                          (action, aspects)⟩))) =>
+              model inStage := primaryStageSystems.during =>
               model stageSystemCharacter :
                 (ObjectId → Option (ObjectId × List ObjectId)) :=
                 (fun policy =>
@@ -496,8 +496,8 @@ private def stageRows := rows.filter (fun row =>
 #guard stageRows.all fun row =>
   row.sharedAdjunctAttachments.length == 2 &&
   row.sharedAdjunctAttachments.all (·.distribution == .distributive)
-#guard primaryStageSystems.model.expected.inStage .undetermined .established == .undetermined
-#guard primaryStageSystems.model.expected.inStage .negated .established == .negated
+#guard primaryStageSystems.inStage .undetermined .established == .undetermined
+#guard primaryStageSystems.inStage .negated .established == .negated
 #guard primaryStageSystems.basicEconomicSystem !=
   primaryStageSystems.distributionSystem
 #guard publicOwnershipFoundation.model.expected.ownershipByAll !=

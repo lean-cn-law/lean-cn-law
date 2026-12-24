@@ -133,7 +133,7 @@ formalized_article article15
                 model assistance : ObjectId := ⟨"cn.constitution.art15.auxiliaryRole"⟩ =>
                   { explanation := "规定此处市场调节为辅助，不替代另一途径。" }
             | NOUN "作用" =>
-                model root_field marketAid : ObjectId := ⟨"cn.constitution.art15.marketAdjustmentAid"⟩ =>
+                model marketAid : ObjectId := ⟨"cn.constitution.art15.marketAdjustmentAid"⟩ =>
                   { explanation := "市场调节在旧版表述中有辅助作用，不能等同为新款的市场经济体制。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜保证国民经济按比例地协调发展
@@ -187,7 +187,15 @@ formalized_article article15
                   coordinateWithPlanning.proportion))) => node }
     | PUNCT "。"
 
-  | S regulateEconomy source 15 "2" retained_from .amended1993  -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
+  | S regulateEconomy source 15 "2" retained_from .amended1993
+    model duties :
+      (FactStatus → ObjectId → List (NKind × ObjectId × FactStatus)) :=
+      (fun inScope who =>
+        let rule := regulateEconomy.duty
+        let applies := if who == regulateEconomy.state then rule.activeStatus inScope else .negated
+        [(rule.effect, regulateEconomy.legislation, applies),
+         (rule.effect, regulateEconomy.coordination, applies)])
+    -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责的国家主体，不是个案授权机关。" }
     | VERB  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
@@ -216,13 +224,6 @@ formalized_article article15
                 { explanation := "完善宏观调控与加强经济立法并列，不替代后者的法源依据。" }
       , { formalization := fun node =>
             model duty := (CnLaw.Syntax.ruleFor NKind.duty) =>
-            model root_field duties :
-              (FactStatus → ObjectId → List (NKind × ObjectId × FactStatus)) :=
-              (fun inScope who =>
-                let rule := regulateEconomy.duty
-                let applies := if who == regulateEconomy.state then rule.activeStatus inScope else .negated
-                [(rule.effect, regulateEconomy.legislation, applies),
-                 (rule.effect, regulateEconomy.coordination, applies)]) =>
             model assessDuties :
               (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × FactStatus)) :=
@@ -351,7 +352,7 @@ private def prohibitions := sentences.filter (·.legacyDeclarationKey == `prohib
 #guard (establishSystem.modelAt .amended1993).any (fun m =>
   m.expected.2.1 == establishSystem.market && m.expected.2.2.isNone)
 #guard establishSystem.planned != establishSystem.market
-#guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.model.expected.marketAid
+#guard coordinateWithPlanning.planningBalance != coordinateWithPlanning.marketAid
 #guard regulateEconomy.duty.effect == .duty
 
 #guard (prohibitDisorder.modelAt .amended1988).any (fun m =>
@@ -393,7 +394,7 @@ private def subordinateQuotes (edition : CnLaw.Semantics.Constitution.Edition) :
 #guard !(establishSystem.termOccurrencesAt .amended1988).any (fun e => e.spelling == "社会主义市场经济")
 #guard CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm.declaration ==
   `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm
-#guard regulateEconomy.model.expected.duties .established regulateEconomy.state
+#guard regulateEconomy.duties .established regulateEconomy.state
   == [(.duty, regulateEconomy.legislation, .established), (.duty, regulateEconomy.coordination, .established)]
 
 private def queriedDisorder (e : Edition) (s : FactStatus) (action : ObjectId)

@@ -175,6 +175,9 @@ formalized_article article45
                 (system, due, developed event stateActor system needed recipient enjoy aid)) => node }
     | PUNCT "。"
   | S servicesForMilitaryFamilies source 45 "2"
+    model applicableServices : (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
+      (fun scope eligible =>
+        servicesForMilitaryFamilies.services.map fun (act, group, _) => (act, scope.and (eligible group)))
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
     | NOUN  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
@@ -223,9 +226,6 @@ formalized_article article45
                   some servicesForMilitaryFamilies.livelihood),
                (servicesForMilitaryFamilies.bereavementSupport, servicesForMilitaryFamilies.martyrFamily, none),
                (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none)] =>
-            model root_field applicableServices : (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
-              (fun scope eligible =>
-                servicesForMilitaryFamilies.services.map fun (act, group, _) => (act, scope.and (eligible group))) =>
             model servicesAt :=
               (fun (event person : ObjectId) (scope : FactStatus)
                   (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -443,7 +443,7 @@ private def possibilities : List FactStatus := [.negated, .established, .undeter
 #guard systems.activeStatus (.established, fun _ => .established) == .established
 #guard systems.activeStatus (.established, fun _ => .undetermined) == .undetermined
 
-private def supports := servicesForMilitaryFamilies.model.expected.applicableServices
+private def supports := servicesForMilitaryFamilies.applicableServices
 #guard (supports .established (one servicesForMilitaryFamilies.disabledServiceMember)).map Prod.snd ==
   [.established, .negated, .negated]
 #guard (supports .established (one servicesForMilitaryFamilies.martyrFamily)).map Prod.snd ==

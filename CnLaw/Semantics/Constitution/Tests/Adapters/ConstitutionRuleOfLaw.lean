@@ -23,11 +23,10 @@ def privilege := (noPrivilege.modelAt .amended2018).get (by decide +kernel)
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 
 private def validGovernance : Bool :=
-  let m := governance.expected
   ruleOfLawState.state == stateNature.subject && ruleOfLawState.socialist == stateNature.ideology &&
   ruleOfLawState.governanceBasis.subject == key "governUnderLaw" &&
   ruleOfLawState.governanceBasis.property == key "governanceLegalBasis" &&
-  ruleOfLawState.governedObject.subject == m.governing &&
+  ruleOfLawState.governedObject.subject == ruleOfLawState.governing &&
   ruleOfLawState.governedObject.property == ruleOfLawState.state &&
   ruleOfLawState.goalCharacter.subject == key "socialistRuleOfLawState" &&
   ruleOfLawState.goalCharacter.property == (ruleOfLawState.socialist, key "ruleOfLawStateKind") &&
@@ -36,12 +35,11 @@ private def validGovernance : Bool :=
      (.inl ruleOfLawState.state, key "buildRuleOfLawState", .inr (key "socialistRuleOfLawState"))]
 
 private def validUnity : Bool :=
-  let m := unity.expected
   legalUnity.state == stateNature.subject && legalUnity.system == key "socialistLegalSystem" &&
   legalUnity.systemCharacter.subject == legalUnity.system && legalUnity.systemCharacter.property == stateNature.ideology &&
   legalUnity.maintenanceTargets.map (fun r => (r.participants true, r.property, r.participants false)) ==
-    [(.inl legalUnity.state, m.modality, .inr (legalUnity.system, key "legalSystemUnity")),
-     (.inl legalUnity.state, m.modality, .inr (legalUnity.system, key "legalSystemDignity"))]
+    [(.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.system, key "legalSystemUnity")),
+     (.inl legalUnity.state, legalUnity.modality, .inr (legalUnity.system, key "legalSystemDignity"))]
 
 private def validSupremacy : Bool :=
   let m := supremacy.expected
@@ -57,7 +55,6 @@ private def validSupremacy : Bool :=
         then .established else .undetermined) == .established
 
 private def validCompliance : Bool :=
-  let m := compliance.expected
   let kinds := [key "stateOrgans", key "armedForces", key "politicalParties",
     key "socialAssociations", key "enterpriseAndInstitutionOrganizations"]
   complianceDuty.quantified == .universal && [complianceDuty.stateOrgans, complianceDuty.armedForces, complianceDuty.parties, complianceDuty.associations, complianceDuty.units] == kinds &&
@@ -68,7 +65,7 @@ private def validCompliance : Bool :=
     (complianceDuty.complianceForSubject .established ⟨"subject"⟩ fun candidate =>
       some (⟨"subject"⟩, if candidate == kind then .established else .negated)).any fun duties =>
         duties.map (fun r => (r.subject, r.property)) ==
-          [key "constitution", key "complianceLaws"].map fun law => (law, key "complyWithLaw", m.modality)
+          [key "constitution", key "complianceLaws"].map fun law => (law, key "complyWithLaw", complianceDuty.modality)
 
 private def validPursuit : Bool :=
   let m := pursuit.expected
@@ -120,9 +117,9 @@ def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
     some row
   let effects := [
     select ``ruleOfLawState.principle validGovernance ruleOfLawState.principle,
-    select ``legalUnity.modality validUnity unity.expected.modality,
+    select ``legalUnity.modality validUnity legalUnity.modality,
     select ``constitutionalSupremacy.modality validSupremacy constitutionalSupremacy.modality,
-    select ``complianceDuty.modality validCompliance compliance.expected.modality,
+    select ``complianceDuty.modality validCompliance complianceDuty.modality,
     select ``accountability.modality validPursuit accountability.modality,
     select ``noPrivilege.modality validPrivilege noPrivilege.modality
   ].filterMap id

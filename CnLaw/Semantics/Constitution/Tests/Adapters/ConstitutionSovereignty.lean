@@ -31,9 +31,9 @@ def holder : Aspect first ObjectId where
 
 def organs : Aspect second ObjectRef where
   select m :=
-    if m.actor == first.expected.holder && powerOrgans.statePower.key == "cn.constitution.statePower" &&
+    if m.exercise.actor == first.expected.holder && powerOrgans.statePower.key == "cn.constitution.statePower" &&
         powerOrgans.levelQuantifier == .universal &&
-        m.exercise.actor == m.actor && m.exercise.action == powerOrgans.action &&
+        m.exercise.action == powerOrgans.action &&
         m.exercise.target == powerOrgans.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
         powerOrgans.identificationOf == (.definition, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
     then m.exercise.channels else []

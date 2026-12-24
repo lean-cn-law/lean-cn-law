@@ -21,13 +21,12 @@ def freedoms := culturalFreedomsHistory.ruleAt ⟨.amended2018, by decide⟩
 private def id4 (key : String) : ObjectId := ⟨"cn.constitution.art4." ++ key⟩
 
 private def equalityEffect : Option NKind := do
-  let m := equality.expected
   let group := id4 "testGroup"
   guard (ethnicEquality.state == stateNature.subject && ethnicEquality.community == id4 "ethnicCommunities" &&
-    ethnicEquality.quantifier == .universal && m.relation == id4 "equalStanding")
+    ethnicEquality.quantifier == .universal && ethnicEquality.relation == id4 "equalStanding")
   let standing ← ethnicEquality.equalStandingFor (fun h category =>
     if h == group && category == ethnicEquality.community then .established else .undetermined) group
-  guard (standing.subject == group && standing.property == m.relation)
+  guard (standing.subject == group && standing.property == ethnicEquality.relation)
   guard ([Organization.FactStatus.negated, .undetermined].all fun status =>
     (ethnicEquality.equalStandingFor (fun _ _ => status) group).isNone)
   return ethnicEquality.principle
@@ -44,13 +43,12 @@ private def protectionEffect : Option NKind := do
   return protectionAndRelations.responsibility
 
 private def assistanceEffect : Option NKind := do
-  let m := assistance.expected
   let link := minorityDevelopment.assistance
   let groups := id4 "ethnicMinorities"
   guard (minorityDevelopment.state == stateNature.subject && minorityDevelopment.beneficiaries == id4 "ethnicMinorityAreas" &&
-    m.assistanceScope == (.universal, groups, .universal, groups) &&
+    minorityDevelopment.assistanceScope == (.universal, groups, .universal, groups) &&
     link.participants true == minorityDevelopment.state && link.participants false == minorityDevelopment.beneficiaries &&
-    link.property == m.basis && m.basis == (id4 "assistDevelopment", groups,
+    link.property == minorityDevelopment.basis && minorityDevelopment.basis == (id4 "assistDevelopment", groups,
       [id4 "minorityFeatures", id4 "minorityNeeds"]))
   let purposes := minorityDevelopment.developmentPurpose.map fun r =>
     (r.participants true, r.participants false, r.property)
@@ -59,21 +57,19 @@ private def assistanceEffect : Option NKind := do
   return minorityDevelopment.responsibility
 
 private def areaEffect : Option NKind := do
-  let m := areas.expected
   let link ← autonomousAreasInState.partOfState
-  guard (m.classifiedAreas ==
+  guard (autonomousAreasInState.classifiedAreas ==
       [⟨"cn.category.administrative-division.autonomous-region"⟩,
        ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
        ⟨"cn.category.administrative-division.autonomous-county"⟩] &&
     autonomousAreasInState.quantifier == .universal && autonomousAreasInState.state == stateNature.subject &&
-    link.participants true == .inl m.classifiedAreas && link.participants false == .inr autonomousAreasInState.state &&
+    link.participants true == .inl autonomousAreasInState.classifiedAreas && link.participants false == .inr autonomousAreasInState.state &&
     link.property == (id4 "inseparablePartOfState", id4 "territorialSeparation", false) &&
     autonomousAreasInState.separability == id4 "possibilityOfSeparation")
   return autonomousAreasInState.classification
 
 private def freedomEffect : Option NKind := do
-  let m := freedoms.expected
-  guard (m.holders == id4 "ethnicCommunities" &&
+  guard (culturalFreedoms.holders == id4 "ethnicCommunities" &&
     culturalFreedoms.languageModality == culturalFreedoms.customsModality &&
     culturalFreedoms.languageCoordination == .unorderedAddition &&
     culturalFreedoms.customsCoordination == .disjunction)
@@ -81,7 +77,7 @@ private def freedomEffect : Option NKind := do
   -- instantiates a model query only. It asserts no real-world membership.
   let holder := id4 "testHolder"
   let membership := fun person kind =>
-    if person == holder && kind == m.holders then CnLaw.Organization.FactStatus.established
+    if person == holder && kind == culturalFreedoms.holders then CnLaw.Organization.FactStatus.established
     else .undetermined
   let some [language, customs] := culturalFreedoms.freedomsFor membership holder | none
   guard (language.participants true == .inl holder &&

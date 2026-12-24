@@ -4938,8 +4938,12 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         unless evidence.isEmpty do Macro.throwErrorAt line "ambiguous condition scope"
         let source := ns ++ mapping ++ key
         evidence := #[[.fact source]]
-        let tree ← markPhraseFields mapping (attached.filter (fun id => id.getId == key)) tree
-        `(ClauseTree.withConditionInput $tree $(quote source))
+        let named := attached.filter (fun id => id.getId == key)
+        let tree ← markPhraseFields mapping named tree
+        if mapping.isAnonymous then `(ClauseTree.withConditionInput $tree $(quote source)) else
+          let bound := mkIdentFrom line (mapping ++ key)
+          `(ClauseTree.withConditionInput $tree $(quote source)
+              (by first | exact some $bound | exact none))
     let tree ← match endpoints with
       | none => pure tree
       | some (role, support, focus) =>
@@ -5073,7 +5077,8 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
             | none => do
               unless exports.size == 1 do Macro.throwErrorAt spec "ambiguous phrase operation"
               fixedApplication mapping value children (if tag.getId == `VERB then subject else none)
-          child ← `(model root_field $id:ident : (type_of% $application) := $application => $child:term)
+          let resultType ← nodeValueType ty application
+          child ← `(model root_field $id:ident : $resultType := $application => $child:term)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     if let some key := scopeKey then
       child ← `(ClauseTree.withConditionInput $child $(quote key))
@@ -5117,7 +5122,7 @@ private partial def lowerNestedIndentedTerms (tree : Syntax) : MacroM Syntax := 
 
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
-  (articleModelIntro ident " := " term:max)?
+  (articleModelIntro ident (":" term:max)? " := " term:max)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
 
 syntax (name := articleDeclaredSourceModel) withPosition(
@@ -7739,10 +7744,12 @@ open Lean.Elab Command in
       let mut children := item[8]
       if !item[7].getArgs.isEmpty then
         let id : Ident := ⟨item[7][1]⟩
-        let value : TSyntax `term := ⟨item[7][3]⟩
+        let value : TSyntax `term := ⟨item[7][4]⟩
+        let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
         let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
         let tag := mkIdentFrom item `S
-        let root ← liftMacroM `(articleIndentedLine| | $tag:ident model $id:ident := $value:term $lines:articleIndentedLine*)
+        let root ← liftMacroM
+          `(articleIndentedLine| | $tag:ident model $id:ident $[: $type:term]? := $value:term $lines:articleIndentedLine*)
         children := mkNullNode #[root.raw]
         rootModels := rootModels.insert item[2].getId
       items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))

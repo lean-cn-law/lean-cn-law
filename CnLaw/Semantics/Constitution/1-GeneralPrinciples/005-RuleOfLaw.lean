@@ -17,6 +17,10 @@ formalized_article article5
   retained_from .enacted1982
   where
   | S ruleOfLawState source 5 "1" retained_from .amended1999
+    model stateTasks : (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
+      ([(ruleOfLawState.implementation, ruleOfLawState.governing),
+        (ruleOfLawState.building, ruleOfLawState.target)].map fun (action, goal) =>
+          ⟨fun isState => if isState then .inl ruleOfLawState.state else .inr goal, action⟩)
     -- AI 层级原文：句子｜中华人民共和国实行依法治国，建设社会主义法治国家。
     | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
         { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
@@ -43,7 +47,7 @@ formalized_article article5
                   { explanation := "治国的对象与句首同属本款所指的国家，非其他国家。" }
           , { description := "「依法」修饰治国；整个「依法治国」是国家实行的治理原则。"
               formalization := fun node =>
-                model root_field governing := ruleOfLawState.governs =>
+                model governing := ruleOfLawState.governs =>
                 model governanceBasis : (PropertyAttribution ObjectId ObjectId) :=
                   (ruleOfLawState.byLaw governing ruleOfLawState.basis) =>
                 model governedObject : (PropertyAttribution ObjectId ObjectId) :=
@@ -71,11 +75,7 @@ formalized_article article5
                   ⟨target, (ruleOfLawState.socialist, ruleOfLawState.aimKind)⟩ => node }
       , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。"
           formalization := fun node =>
-            model principle : NKind := .purpose =>
-            model stateTasks : (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-              ([(ruleOfLawState.implementation, ruleOfLawState.governing),
-                (ruleOfLawState.building, ruleOfLawState.target)].map fun (action, goal) =>
-                  ⟨fun isState => if isState then .inl ruleOfLawState.state else .inr goal, action⟩) => node }
+            model principle : NKind := .purpose => node }
     | PUNCT "。"
 
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
@@ -83,9 +83,14 @@ formalized_article article5
       source 5 "2" retained_from .amended1999
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
-    | VERB  -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
+    | VERB model maintenanceTargets :
+      (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId × ObjectId)) NKind)) :=
+      ((legalUnity.coordinate legalUnity.unity legalUnity.dignity).map fun quality =>
+        ⟨fun isState => if isState then .inl legalUnity.state
+          else .inr (legalUnity.ofSystem legalUnity.system quality), legalUnity.modality⟩)
+      -- AI 层级原文：动词短语｜维护社会主义法制的统一和尊严
       | VERB "维护" =>
-          model root_field modality : NKind := .duty =>
+          model modality : NKind := .duty =>
             { explanation := "本句要求维护，不把这项义务缩成单一程序或处罚。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义法制的统一和尊严
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义法制的
@@ -107,7 +112,7 @@ formalized_article article5
                   { explanation := "把两项性质分别归于同一个法制。" }
         | NOUN  -- AI 层级原文：名词短语｜统一和尊严
           | NOUN "统一" =>
-              model root_field unity : ObjectId := ⟨"cn.constitution.art5.legalSystemUnity"⟩ =>
+              model unity : ObjectId := ⟨"cn.constitution.art5.legalSystemUnity"⟩ =>
                 { explanation := "义务涵盖法制统一；本句不直接给出裁决规范冲突的程序。" }
           | CCONJ "和" =>
               model coordinate : (ObjectId → ObjectId → List ObjectId) :=
@@ -116,13 +121,7 @@ formalized_article article5
           | NOUN "尊严" .conj =>
               model dignity : ObjectId := ⟨"cn.constitution.art5.legalSystemDignity"⟩ =>
                 { explanation := "法制尊严与统一是两个并列的维护对象。" }
-      , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。"
-          formalization := fun node =>
-            model maintenanceTargets :
-              (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId × ObjectId)) NKind)) :=
-              ((legalUnity.coordinate legalUnity.unity legalUnity.dignity).map fun quality =>
-                ⟨fun isState => if isState then .inl legalUnity.state
-                  else .inr (legalUnity.ofSystem legalUnity.system quality), legalUnity.modality⟩) => node }
+      , { description := "国家维护的是同一个法制的两项性质；不从本句推出个案处置程序。" }
     | PUNCT "。"
 
   | S constitutionalSupremacy source 5 "2" retained_from .enacted1982 through .amended1993
@@ -291,7 +290,7 @@ formalized_article article5
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖列明主体，不要求同一主体同时属于所有类别。" }
       | AUX "必须" =>
-          model root_field modality : NKind := .duty =>
+          model modality : NKind := .duty =>
             { explanation := "规定规范遵守义务，不授予个案职权。" }
       | VERB "遵守" =>
           model compliance : ObjectId := ⟨"cn.constitution.art5.complyWithLaw"⟩ =>
@@ -512,8 +511,12 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 #guard (ruleOfLawStateHistory.ruleAt? .amended1999).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .enacted1982).any (·.reading.source.provision.paragraph == "1")
 #guard (legalUnity.modelAt .amended2018).any (·.reading.source.provision.paragraph == "2")
-#guard (legalUnity.modelAt .enacted1982).map (fun m => m.expected.unity.key) ==
-  (legalUnity.modelAt .amended2018).map (fun m => m.expected.unity.key)
+#guard
+  let targets edition := (legalUnity.modelAt edition).map fun m =>
+    m.expected.maintenanceTargets.map (·.participants false)
+  let expected := some [.inr (legalUnity.system, legalUnity.unity),
+    .inr (legalUnity.system, legalUnity.dignity)]
+  targets .enacted1982 == expected && targets .amended2018 == expected
 private def exactAddresses (edition : String) :=
   (article5.reviewProjection.sentences.filter (·.source.provision.edition == edition)).map
     (·.source.provision.paragraph)

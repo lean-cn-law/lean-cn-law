@@ -30,8 +30,8 @@ def covers [DecidableEq α] (edges : List (ObjectRelation Bool (α ⊕ ObjectId)
     actors.flatMap fun actor => roles.map fun (target, role) => (.inl actor, .inr target, role)
 
 private def representatives (fields : representativeOrigin.model.Shape) : Bool :=
-  fields.quantifier == .universal &&
-  fields.representativeOrgans == [representativeOrigin.npcOrgans, fields.localCongress] &&
+  representativeOrigin.quantifier == .universal &&
+  fields.representativeOrgans == [representativeOrigin.npcOrgans, representativeOrigin.localCongress] &&
   fields.representativeOrgans == powerOrgans.organs &&
   representativeOrigin.representativeLocalLevels == powerOrgans.localLevels &&
   representativeOrigin.representativeLevelQuantifier == .universal &&
@@ -202,12 +202,18 @@ def actors : Aspect second ObjectRef where
     { relation := .procedure,focus := .subject "由民主选举产生，对人民负责，受人民监督",prerequisites := []
       decode := decodeCoveredClauses "和" mapping.decode }
 
+def representativeModes (fields : representativeOrigin.model.Shape)
+    (edges : List (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) : List ObjectId :=
+  let roles := [(id3 "democraticElection", id3 "formedByDemocraticElection"),
+    (popularSovereignty.holder, id3 "accountableToPeople"),
+    (popularSovereignty.holder, id3 "supervisedByPeople")]
+  if representatives fields && representativeOrigin.normEffect.kind == .procedure &&
+      covers edges fields.representativeOrgans roles then
+    roles.map Prod.snd
+  else []
+
 def modes : Aspect second ObjectId where
-  select fields :=
-    if representatives fields && fields.election == id3 "democraticElection" &&
-        fields.people == popularSovereignty.holder && representativeOrigin.normEffect.kind == .procedure then
-      [representativeOrigin.elected, fields.accountability, fields.supervision]
-    else []
+  select fields := representativeModes fields representativeOrigin.representativeRelations
   mapping :=
     { entries := [(String.join (representativeOrigin.components.dropLast.map (·.text)),
         [id3 "formedByDemocraticElection", id3 "accountableToPeople", id3 "supervisedByPeople"])] }

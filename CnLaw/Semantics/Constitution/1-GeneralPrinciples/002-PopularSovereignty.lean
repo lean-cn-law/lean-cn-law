@@ -65,11 +65,14 @@ formalized_article article2
             model modality : CnLaw.NKind := .purpose => node }
     | PUNCT "。"
 
-  | S powerOrgans source 2 "2"  -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
+  | S powerOrgans source 2 "2" model exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
+      ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
+        [powerOrgans.npc, powerOrgans.localCongress]⟩
+    -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
     | NOUN  -- AI 层级原文：名词短语｜人民行使国家权力的机关
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民行使国家权力的
         | NOUN "人民" =>
-            use_term popularSovereignty.peopleTerm as root_field actor =>
+            use_term popularSovereignty.peopleTerm as actor =>
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
                   scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不由此认定具体个人或组织可直接行使国家权力。"⟩] }
         | VERB "行使" =>
@@ -129,14 +132,11 @@ formalized_article article2
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
             model npc : CnLaw.Objects.ObjectRef := (.object powerOrgans.npcInstitution) =>
-            model root_field exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
-              ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
-                [powerOrgans.npc, powerOrgans.localCongress]⟩ =>
-            model organs := exercise.channels =>
+            model organs := powerOrgans.exercise.channels =>
             model identificationOf :=
-              (powerOrgans.identification, powerOrgans.powerState, exercise.target, organs) =>
+              (powerOrgans.identification, powerOrgans.powerState, powerOrgans.exercise.target, organs) =>
             model exerciseThrough :=
-              exercise.matchesRoles => node }
+              powerOrgans.exercise.matchesRoles => node }
     | PUNCT "。"
 
   | S publicManagement source 2 "3"
@@ -446,7 +446,7 @@ private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
 
 #guard popularSovereignty.model.expected.quantifier == .universal
 #guard popularSovereignty.model.expected.holder == ⟨"cn.constitution.people"⟩
-#guard powerOrgans.model.expected.actor == popularSovereignty.model.expected.holder
+#guard powerOrgans.actor == popularSovereignty.model.expected.holder
 #guard publicManagement.model.expected.actor == popularSovereignty.model.expected.holder
 
 -- Existing Norm consumers and the syntax entry see the same organ identities.
@@ -668,7 +668,7 @@ private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) :
   let [subject, predicate, object, stop] := s.tree.children | none
   guard (Tree.tokens stop == ["。"])
   let m := organs.expected
-  guard (m.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
+  guard (m.exercise.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
     powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .object npcOrgId &&
     powerOrgans.localCongress == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && powerOrgans.levelQuantifier == .universal &&
     powerOrgans.identificationOf == (kind, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
@@ -809,11 +809,11 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
     resolves powerOrgans.localCongress localBody 0 == none &&
     resolves powerOrgans.localCongress npcOrgId 2 == none
 
--- Only the outer actor changes. The channel relation still names the original holder.
+-- A caller may supply a changed actor with the source reading and channels unchanged.
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
 #guard
   let actual := powerOrgans.model.expected
-  let wrong := { actual with actor := ⟨"example.wrong"⟩ }
+  let wrong := { actual with exercise := { actual.exercise with actor := ⟨"example.wrong"⟩ } }
   !(ConstitutionSovereignty.organs.select actual).isEmpty &&
   (ConstitutionSovereignty.organs.select wrong).isEmpty &&
   (ConstitutionSovereignty.exercise.select wrong).isEmpty
@@ -864,9 +864,9 @@ private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
 #guard
   let m := organs.expected
   !powerOrgans.exerciseThrough individual powerOrgans.action powerOrgans.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor management.expected.action powerOrgans.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor powerOrgans.action principle.expected.power powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.actor powerOrgans.action powerOrgans.statePower (.object stateCouncilOrgId)
+  !powerOrgans.exerciseThrough m.exercise.actor management.expected.action powerOrgans.statePower powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.exercise.actor powerOrgans.action principle.expected.power powerOrgans.npc &&
+  !powerOrgans.exerciseThrough m.exercise.actor powerOrgans.action powerOrgans.statePower (.object stateCouncilOrgId)
 
 -- The third record includes the means in what, not as an independent cond entry.
 private def sharedManagementFields (r : Norm) : Bool := Id.run do

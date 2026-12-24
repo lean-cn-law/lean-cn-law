@@ -509,7 +509,7 @@ formalized_article article8
               model urbanCollective := publicOwnershipFoundation.collectiveOwner =>
                 { explanation := "群体归属不是个人产权证明。" }
           | NOUN "所有制" =>
-              model root_field category := publicOwnershipFoundation.collectiveOwnership =>
+              model category := publicOwnershipFoundation.collectiveOwnership =>
                 { explanation := "复用第六条的同一所有制性质，不据此认定单个企业的法律登记。" }
           , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
         | NOUN "经济" =>

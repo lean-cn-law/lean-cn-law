@@ -189,6 +189,8 @@ class ArticleBoundary(unittest.TestCase):
                 '    | NOUN "Y"\n'
                 '  | S bound source "4" ({ value := do let x ← some 1; pure x })\n'
                 '    | NOUN "Z"\n'
+                '    | NOUN "U" => model root_field oldField := 1 => { explanation := "legacy" }\n'
+                '    | NOUN "F" => model currentField := 1 => { explanation := "root_field" }\n'
                 '    | VERB "V" => model r := { applies := id, blocked := fun _ => false } => { explanation := "r" }\n'
                 '    | NOUN "N" => model q := CnLaw.Syntax.CompiledCondition.fact => { explanation := "q" }\n'
                 '    | NOUN "W" => model v := (let applies := record.applies; applies) => { explanation := "CompiledCondition.fact" }\n'
@@ -206,6 +208,7 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(stage_error, ci_error)
             self.assertIn("spelling-only: unboundPronoun", stage_error)
             self.assertEqual(stage_error.count("handwritten compiled condition"), 1, stage_error)
+            self.assertEqual(stage_error.count("obsolete root_field annotation"), 1, stage_error)
             self.assertEqual(stage_error.count("handwritten rule applicability"), 2, stage_error)
             self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
