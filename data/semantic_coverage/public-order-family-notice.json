@@ -484,5 +484,125 @@
     "article": "110",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.summons_mode_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.summons_inform_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.compulsory_summons_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.inquiry_timely_limit_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.recording_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.family_notice_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.rest_compliance_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.record_review_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.self_written_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_notice_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_place_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_id_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.distant_route_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_video_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.sign_language_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.translation_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "109",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.decision_authority_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.detention_credit_three_state"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_domain_spec"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_over_deduction_boundary"
   }
 ]

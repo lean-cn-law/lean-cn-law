@@ -70,6 +70,134 @@ private theorem ofBool_established (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> decide
 
+@[legal_auxiliary "三值合取待定分支的独立刻画，供多分量三态定理复用"]
+private theorem and_eq_undetermined_iff (a b : FactStatus) :
+    a.and b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取否定分支的独立刻画，供多分量三态定理复用"]
+private theorem or_eq_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取待定分支的独立刻画，供多分量三态定理复用"]
+private theorem or_eq_undetermined_iff (a b : FactStatus) :
+    a.or b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧
+        (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值否定为否的成立条件，供三态定理复用"]
+private theorem not_eq_negated_iff (a : FactStatus) :
+    a.not = .negated ↔ a = .established := by
+  cases a <;> decide
+
+@[legal_auxiliary "三值否定为待定的成立条件，供三态定理复用"]
+private theorem not_eq_undetermined_iff (a : FactStatus) :
+    a.not = .undetermined ↔ a = .undetermined := by
+  cases a <;> decide
+
+@[legal_auxiliary "三值否定为成立的成立条件，供三态定理复用"]
+private theorem not_eq_established_iff (a : FactStatus) :
+    a.not = .established ↔ a = .negated := by
+  cases a <;> decide
+
+@[legal_auxiliary "三值合取不为否的条件，供三态定理展开嵌套合取"]
+private theorem and_ne_negated_iff (a b : FactStatus) :
+    a.and b ≠ .negated ↔ a ≠ .negated ∧ b ≠ .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取不为肯定的条件，供三态定理展开嵌套析取"]
+private theorem or_ne_established_iff (a b : FactStatus) :
+    a.or b ≠ .established ↔ a ≠ .established ∧ b ≠ .established := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三项合取待定分支的独立刻画，供嵌套合取三态定理复用"]
+private theorem and3_eq_undetermined_iff (a b c : FactStatus) :
+    a.and (b.and c) = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+@[legal_auxiliary "左结合三项合取待定分支的独立刻画，供嵌套合取三态定理复用"]
+private theorem and_left3_eq_undetermined_iff (a b c : FactStatus) :
+    (a.and b).and c = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+@[legal_auxiliary "四项合取待定分支的独立刻画，供四要件合取三态定理复用"]
+private theorem and4_eq_undetermined_iff (a b c d : FactStatus) :
+    a.and (b.and (c.and d)) = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧ d ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined ∨
+          d = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+@[legal_auxiliary "左结合合取与否定合取待定分支的独立刻画，供录音录像违反三态定理复用"]
+private theorem and_not_undetermined_iff (a b c : FactStatus) :
+    (a.and b).and c.not = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .established ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+@[legal_auxiliary "三要件合取与整体否定待定分支的独立刻画，供家属通知违反三态定理复用"]
+private theorem and_not3_undetermined_iff (a b c d : FactStatus) :
+    a.and (b.and (c.and d)).not = .undetermined ↔
+      a ≠ .negated ∧
+        ¬ (b = .established ∧ c = .established ∧ d = .established) ∧
+        (a = .undetermined ∨
+          (b ≠ .negated ∧ c ≠ .negated ∧ d ≠ .negated ∧
+            (b = .undetermined ∨ c = .undetermined ∨ d = .undetermined))) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+@[legal_auxiliary "两要件合取与整体否定待定分支的独立刻画，供语言协助三态定理复用"]
+private theorem and_not2_undetermined_iff (a b c : FactStatus) :
+    a.and (b.and c).not = .undetermined ↔
+      a ≠ .negated ∧ ¬ (b = .established ∧ c = .established) ∧
+        (a = .undetermined ∨
+          (b ≠ .negated ∧ c ≠ .negated ∧
+            (b = .undetermined ∨ c = .undetermined))) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+@[legal_auxiliary "三值合取不为成立的条件，供三态定理展开合取不是肯定"]
+private theorem and_ne_established_iff (a b : FactStatus) :
+    a.and b ≠ .established ↔ a ≠ .established ∨ b ≠ .established := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取不为否定的条件，供三态定理展开析取不是否定"]
+private theorem or_ne_negated_iff (a b : FactStatus) :
+    a.or b ≠ .negated ↔ a ≠ .negated ∨ b ≠ .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值否定不为否定的条件，供三态定理展开否定分量"]
+private theorem not_ne_negated_iff (a : FactStatus) :
+    a.not ≠ .negated ↔ a ≠ .established := by
+  cases a <;> decide
+
+@[legal_auxiliary "三值否定不为成立的条件，供三态定理展开否定分量"]
+private theorem not_ne_established_iff (a : FactStatus) :
+    a.not ≠ .established ↔ a ≠ .negated := by
+  cases a <;> decide
+
+@[legal_auxiliary "笔录核对义务待定分支的独立刻画，供笔录核对三态定理复用"]
+private theorem record_verification_undet_iff (r n s a : FactStatus) :
+    r.and (s.and (n.not.or a)) = .undetermined ↔
+      r ≠ .negated ∧ s ≠ .negated ∧ (n ≠ .established ∨ a ≠ .negated) ∧
+        (r = .undetermined ∨ s = .undetermined ∨
+          (n ≠ .negated ∧ a ≠ .established ∧
+            (n = .undetermined ∨ a = .undetermined))) := by
+  cases r <;> cases s <;> cases n <;> cases a <;> decide
+
+@[legal_auxiliary "远程视频未注明违反待定分支的独立刻画，供远程视频三态定理复用"]
+private theorem remote_note_undet_iff (a b d e : FactStatus) :
+    (a.and b).and (d.and e.not) = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ d ≠ .negated ∧ e ≠ .established ∧
+        (a = .undetermined ∨ b = .undetermined ∨ d = .undetermined ∨
+          e = .undetermined) := by
+  cases a <;> cases b <;> cases d <;> cases e <;> decide
+
 /-! ## 第96条：传唤证、口头传唤、告知与强制传唤 -/
 
 @[legal_source] def art96p1 : LawSource.SourceText where
@@ -132,6 +260,41 @@ theorem summons_mode_iff (mode : SummonsMode) (f : SummonsModeFacts) :
   cases mode <;>
     simp [summonsModeBinding, summonsModeCondition, FactStatus.and_eq_established_iff]
 
+/-- 传唤方式要件的完整三态刻画：各方式下肯定、否定与待定分别独立充要。 -/
+theorem summons_mode_three_state (mode : SummonsMode) (f : SummonsModeFacts) :
+    (summonsModeBinding.expected mode f = .established ↔
+      (match mode with
+       | .written => f.departmentHeadApproved = .established ∧
+           f.summonsCertificateUsed = .established
+       | .oral => f.onSiteDiscovered = .established ∧
+           f.policeShownId = .established ∧ f.notedInInterrogationRecord = .established)) ∧
+    (summonsModeBinding.expected mode f = .negated ↔
+      (match mode with
+       | .written => f.departmentHeadApproved = .negated ∨
+           f.summonsCertificateUsed = .negated
+       | .oral => f.onSiteDiscovered = .negated ∨ f.policeShownId = .negated ∨
+           f.notedInInterrogationRecord = .negated)) ∧
+    (summonsModeBinding.expected mode f = .undetermined ↔
+      (match mode with
+       | .written =>
+           f.departmentHeadApproved ≠ .negated ∧
+             f.summonsCertificateUsed ≠ .negated ∧
+             (f.departmentHeadApproved = .undetermined ∨
+               f.summonsCertificateUsed = .undetermined)
+       | .oral =>
+           f.onSiteDiscovered ≠ .negated ∧ f.policeShownId ≠ .negated ∧
+             f.notedInInterrogationRecord ≠ .negated ∧
+             (f.onSiteDiscovered = .undetermined ∨
+               f.policeShownId = .undetermined ∨
+               f.notedInInterrogationRecord = .undetermined))) := by
+  cases mode
+  · simp [summonsModeBinding, summonsModeCondition, FactStatus.and_eq_established_iff,
+      and_eq_negated, and_eq_undetermined_iff]
+  · rcases f with ⟨a, b, c, d, e⟩
+    cases a <;> cases d <;> cases e <;>
+      simp [summonsModeBinding, summonsModeCondition, FactStatus.and_eq_established_iff,
+        and_eq_negated, and_eq_undetermined_iff] <;> decide
+
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem summons_mode_examples :
     summonsModeCondition .written ⟨.negated, .established, .negated, .negated, .negated⟩ =
@@ -174,6 +337,19 @@ theorem summons_inform_iff (f : SummonsNoticeFacts) :
   change reasonAndBasisInformed f = .established ↔ _
   simp [reasonAndBasisInformed, FactStatus.and_eq_established_iff]
 
+/-- 告知原因和依据的完整三态刻画：肯定、否定与待定分别独立充要。
+仅告知原因而依据未核时为待定，不得塌缩为否。 -/
+theorem summons_inform_three_state (f : SummonsNoticeFacts) :
+    ((summonsNoticeBinding.expected f).1 = .established ↔
+      f.reasonInformed = .established ∧ f.basisInformed = .established) ∧
+    ((summonsNoticeBinding.expected f).1 = .negated ↔
+      f.reasonInformed = .negated ∨ f.basisInformed = .negated) ∧
+    ((summonsNoticeBinding.expected f).1 = .undetermined ↔
+      f.reasonInformed ≠ .negated ∧ f.basisInformed ≠ .negated ∧
+        (f.reasonInformed = .undetermined ∨ f.basisInformed = .undetermined)) := by
+  simp [summonsNoticeBinding, reasonAndBasisInformed,
+    FactStatus.and_eq_established_iff, and_eq_negated, and_eq_undetermined_iff]
+
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem compulsory_summons_iff (f : SummonsNoticeFacts) :
     (summonsNoticeBinding.expected f).2 = .established ↔
@@ -181,6 +357,24 @@ theorem compulsory_summons_iff (f : SummonsNoticeFacts) :
         f.departmentHeadApproved = .established := by
   change compulsorySummonsCondition f = .established ↔ _
   simp [compulsorySummonsCondition, FactStatus.and_eq_established_iff, or_established]
+
+/-- 强制传唤要件的完整三态刻画：拒绝或逃避择一且批准；任一项被否定即否定，
+其余为待定。 -/
+theorem compulsory_summons_three_state (f : SummonsNoticeFacts) :
+    ((summonsNoticeBinding.expected f).2 = .established ↔
+      (f.noJustifiedReasonRefuses = .established ∨ f.evadesSummons = .established) ∧
+        f.departmentHeadApproved = .established) ∧
+    ((summonsNoticeBinding.expected f).2 = .negated ↔
+      (f.noJustifiedReasonRefuses = .negated ∧ f.evadesSummons = .negated) ∨
+        f.departmentHeadApproved = .negated) ∧
+    ((summonsNoticeBinding.expected f).2 = .undetermined ↔
+      (f.noJustifiedReasonRefuses.or f.evadesSummons) ≠ .negated ∧
+        f.departmentHeadApproved ≠ .negated ∧
+        ((f.noJustifiedReasonRefuses.or f.evadesSummons) = .undetermined ∨
+          f.departmentHeadApproved = .undetermined)) := by
+  simp [summonsNoticeBinding, compulsorySummonsCondition,
+    FactStatus.and_eq_established_iff, and_eq_negated, and_eq_undetermined_iff,
+    or_established, or_eq_negated_iff, or_eq_undetermined_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem compulsory_unknown_approval :
@@ -323,6 +517,28 @@ theorem inquiry_timely_limit_iff (b : InquiryBasis) (timely : FactStatus) (hours
     (inquiry_limit_status b hours).1
   rw [inquiryTimelyWithinLimit, FactStatus.and_eq_established_iff, hlim]
 
+/-- 及时与时限要件的完整三态刻画：肯定、否定与待定分别独立充要。 -/
+theorem inquiry_timely_limit_three_state (b : InquiryBasis) (timely : FactStatus)
+    (hours : Nat) :
+    (inquiryTimingBinding.expected b timely hours = .established ↔
+      timely = .established ∧ hours ≤ guaranteedCeiling b) ∧
+    (inquiryTimingBinding.expected b timely hours = .negated ↔
+      timely = .negated ∨ possibleCeiling b < hours) ∧
+    (inquiryTimingBinding.expected b timely hours = .undetermined ↔
+      timely ≠ .negated ∧ ¬ possibleCeiling b < hours ∧
+        (timely = .undetermined ∨
+          (guaranteedCeiling b < hours ∧ hours ≤ possibleCeiling b))) := by
+  have h1 : withinInquiryLimit b hours = .established ↔
+      hours ≤ guaranteedCeiling b := (inquiry_limit_status b hours).1
+  have h2 : withinInquiryLimit b hours = .negated ↔
+      possibleCeiling b < hours := (inquiry_limit_status b hours).2.1
+  have h3 : withinInquiryLimit b hours = .undetermined ↔
+      guaranteedCeiling b < hours ∧ hours ≤ possibleCeiling b :=
+    (inquiry_limit_status b hours).2.2
+  simp [inquiryTimingBinding, inquiryTimelyWithinLimit,
+    FactStatus.and_eq_established_iff, and_eq_negated, and_eq_undetermined_iff,
+    h1, h2, h3]
+
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem inquiry_limit_boundaries :
     withinInquiryLimit ⟨.negated, .negated, .negated, .negated⟩ 8 = .established ∧
@@ -416,6 +632,56 @@ theorem recording_breached_iff (f : RecordingFacts) :
   change (recordingRequired f).and f.continuousSyncRecording.not = .established ↔ _
   simp [recordingRequired, FactStatus.and_eq_established_iff, not_established, and_assoc]
 
+/-- 录音录像义务触发、履行与违反三个分量的完整三态刻画。 -/
+theorem recording_three_state (f : RecordingFacts) :
+    ((recordingBinding.expected f).required = .established ↔
+      f.atPremises = .established ∧ f.inquiryConducted = .established) ∧
+    ((recordingBinding.expected f).required = .negated ↔
+      f.atPremises = .negated ∨ f.inquiryConducted = .negated) ∧
+    ((recordingBinding.expected f).required = .undetermined ↔
+      f.atPremises ≠ .negated ∧ f.inquiryConducted ≠ .negated ∧
+        (f.atPremises = .undetermined ∨ f.inquiryConducted = .undetermined)) ∧
+    ((recordingBinding.expected f).satisfied = .established ↔
+      f.atPremises = .established ∧ f.inquiryConducted = .established ∧
+        f.continuousSyncRecording = .established) ∧
+    ((recordingBinding.expected f).satisfied = .negated ↔
+      f.atPremises = .negated ∨ f.inquiryConducted = .negated ∨
+        f.continuousSyncRecording = .negated) ∧
+    ((recordingBinding.expected f).satisfied = .undetermined ↔
+      f.atPremises ≠ .negated ∧ f.inquiryConducted ≠ .negated ∧
+        f.continuousSyncRecording ≠ .negated ∧
+        (f.atPremises = .undetermined ∨ f.inquiryConducted = .undetermined ∨
+          f.continuousSyncRecording = .undetermined)) ∧
+    ((recordingBinding.expected f).breached = .established ↔
+      f.atPremises = .established ∧ f.inquiryConducted = .established ∧
+        f.continuousSyncRecording = .negated) ∧
+    ((recordingBinding.expected f).breached = .negated ↔
+      f.atPremises = .negated ∨ f.inquiryConducted = .negated ∨
+        f.continuousSyncRecording = .established) ∧
+    ((recordingBinding.expected f).breached = .undetermined ↔
+      f.atPremises ≠ .negated ∧ f.inquiryConducted ≠ .negated ∧
+        f.continuousSyncRecording ≠ .established ∧
+        (f.atPremises = .undetermined ∨ f.inquiryConducted = .undetermined ∨
+          f.continuousSyncRecording = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [recordingBinding, recordingOutcome, recordingRequired,
+      FactStatus.and_eq_established_iff]
+  · simp [recordingBinding, recordingOutcome, recordingRequired, and_eq_negated]
+  · simp [recordingBinding, recordingOutcome, recordingRequired, and_eq_undetermined_iff]
+  · simp [recordingBinding, recordingOutcome, recordingRequired,
+      FactStatus.and_eq_established_iff]
+    exact and_assoc
+  · simp [recordingBinding, recordingOutcome, recordingRequired, and_eq_negated, or_assoc]
+  · dsimp only [recordingBinding, recordingOutcome, recordingRequired]
+    rw [and_left3_eq_undetermined_iff]
+  · simp [recordingBinding, recordingOutcome, recordingRequired,
+      FactStatus.and_eq_established_iff, not_eq_established_iff]
+    exact and_assoc
+  · simp [recordingBinding, recordingOutcome, recordingRequired, and_eq_negated,
+      not_eq_negated_iff, or_assoc]
+  · dsimp only [recordingBinding, recordingOutcome, recordingRequired]
+    rw [and_not_undetermined_iff]
+
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem recording_examples :
     recordingOutcome ⟨.established, .established, .negated⟩ =
@@ -471,6 +737,50 @@ theorem family_notice_breach_iff (f : FamilyNoticeFacts) :
   change familyNoticeBreached f = .established ↔ _
   simp [familyNoticeBreached, FactStatus.and_eq_established_iff, not_established,
     and_eq_negated]
+
+/-- 家属通知履行与违反两个分量的完整三态刻画。 -/
+theorem family_notice_three_state (f : FamilyNoticeFacts) :
+    ((familyNoticeBinding.expected f).1 = .established ↔
+      f.summoned = .established ∧ f.familyNotified = .established ∧
+        f.reasonAndPlaceConveyed = .established ∧ f.timely = .established) ∧
+    ((familyNoticeBinding.expected f).1 = .negated ↔
+      f.summoned = .negated ∨ f.familyNotified = .negated ∨
+        f.reasonAndPlaceConveyed = .negated ∨ f.timely = .negated) ∧
+    ((familyNoticeBinding.expected f).1 = .undetermined ↔
+      f.summoned ≠ .negated ∧ f.familyNotified ≠ .negated ∧
+        f.reasonAndPlaceConveyed ≠ .negated ∧ f.timely ≠ .negated ∧
+        (f.summoned = .undetermined ∨ f.familyNotified = .undetermined ∨
+          f.reasonAndPlaceConveyed = .undetermined ∨ f.timely = .undetermined)) ∧
+    ((familyNoticeBinding.expected f).2 = .established ↔
+      f.summoned = .established ∧
+        (f.familyNotified = .negated ∨ f.reasonAndPlaceConveyed = .negated ∨
+          f.timely = .negated)) ∧
+    ((familyNoticeBinding.expected f).2 = .negated ↔
+      f.summoned = .negated ∨
+        (f.familyNotified = .established ∧ f.reasonAndPlaceConveyed = .established ∧
+          f.timely = .established)) ∧
+    ((familyNoticeBinding.expected f).2 = .undetermined ↔
+      f.summoned ≠ .negated ∧
+        ¬ (f.familyNotified = .established ∧ f.reasonAndPlaceConveyed = .established ∧
+          f.timely = .established) ∧
+        (f.summoned = .undetermined ∨
+          (f.familyNotified ≠ .negated ∧ f.reasonAndPlaceConveyed ≠ .negated ∧
+            f.timely ≠ .negated ∧
+            (f.familyNotified = .undetermined ∨
+              f.reasonAndPlaceConveyed = .undetermined ∨
+              f.timely = .undetermined)))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [familyNoticeBinding, familyNoticeDischarged,
+      FactStatus.and_eq_established_iff]
+  · simp [familyNoticeBinding, familyNoticeDischarged, and_eq_negated]
+  · dsimp only [familyNoticeBinding, familyNoticeDischarged]
+    rw [and4_eq_undetermined_iff]
+  · simp [familyNoticeBinding, familyNoticeBreached,
+      FactStatus.and_eq_established_iff, not_eq_established_iff, and_eq_negated]
+  · simp [familyNoticeBinding, familyNoticeBreached, and_eq_negated,
+      not_eq_negated_iff, FactStatus.and_eq_established_iff]
+  · dsimp only [familyNoticeBinding, familyNoticeBreached]
+    rw [and_not3_undetermined_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem family_notice_no_inability_exception (f : FamilyNoticeFacts) :
@@ -775,6 +1085,26 @@ theorem rest_missing_fact_pending (f : RestFacts)
   change restCompliance f = .undetermined
   simp [restCompliance, h1, h2, h3, h4, FactStatus.and]
 
+/-- 饮食、必要休息等正当需求保障义务的完整三态刻画。 -/
+theorem rest_compliance_three_state (f : RestFacts) :
+    (restBinding.expected f = .established ↔
+      f.inquiryOngoing = .established ∧ f.foodProvided = .established ∧
+        f.necessaryRestProvided = .established ∧
+        f.otherLegitimateNeedsMet = .established) ∧
+    (restBinding.expected f = .negated ↔
+      f.inquiryOngoing = .negated ∨ f.foodProvided = .negated ∨
+        f.necessaryRestProvided = .negated ∨
+        f.otherLegitimateNeedsMet = .negated) ∧
+    (restBinding.expected f = .undetermined ↔
+      f.inquiryOngoing ≠ .negated ∧ f.foodProvided ≠ .negated ∧
+        f.necessaryRestProvided ≠ .negated ∧
+        f.otherLegitimateNeedsMet ≠ .negated ∧
+        (f.inquiryOngoing = .undetermined ∨ f.foodProvided = .undetermined ∨
+          f.necessaryRestProvided = .undetermined ∨
+          f.otherLegitimateNeedsMet = .undetermined)) := by
+  simp [restBinding, restCompliance, FactStatus.and_eq_established_iff,
+    and_eq_negated, and4_eq_undetermined_iff]
+
 /-! ## 第98条：询问笔录核对、更正、签名、自行书写与未成年人通知 -/
 
 @[legal_source] def art98p1 : LawSource.SourceText where
@@ -864,6 +1194,65 @@ theorem record_review_examples :
     (recordReviewOutcome withAbility).verificationDutyMet = .established ∧
     (recordReviewOutcome unsigned).signatureBreach = .established := by decide
 
+/-- 笔录核对、更正请求权与签名违反三个分量的完整三态刻画。 -/
+theorem record_review_three_state (f : RecordReviewFacts) :
+    ((recordReviewBinding.expected f).verificationDutyMet = .established ↔
+      f.recordPrepared = .established ∧ f.shownForVerification = .established ∧
+        (f.noReadingAbility = .negated ∨ f.readAloud = .established)) ∧
+    ((recordReviewBinding.expected f).verificationDutyMet = .negated ↔
+      f.recordPrepared = .negated ∨ f.shownForVerification = .negated ∨
+        (f.noReadingAbility = .established ∧ f.readAloud = .negated)) ∧
+    ((recordReviewBinding.expected f).verificationDutyMet = .undetermined ↔
+      f.recordPrepared ≠ .negated ∧ f.shownForVerification ≠ .negated ∧
+        (f.noReadingAbility ≠ .established ∨ f.readAloud ≠ .negated) ∧
+        (f.recordPrepared = .undetermined ∨
+          f.shownForVerification = .undetermined ∨
+          (f.noReadingAbility ≠ .negated ∧ f.readAloud ≠ .established ∧
+            (f.noReadingAbility = .undetermined ∨
+              f.readAloud = .undetermined)))) ∧
+    ((recordReviewBinding.expected f).correctionRequestAvailable = .established ↔
+      f.recordPrepared = .established ∧ f.omissionOrError = .established) ∧
+    ((recordReviewBinding.expected f).correctionRequestAvailable = .negated ↔
+      f.recordPrepared = .negated ∨ f.omissionOrError = .negated) ∧
+    ((recordReviewBinding.expected f).correctionRequestAvailable = .undetermined ↔
+      f.recordPrepared ≠ .negated ∧ f.omissionOrError ≠ .negated ∧
+        (f.recordPrepared = .undetermined ∨ f.omissionOrError = .undetermined)) ∧
+    ((recordReviewBinding.expected f).signatureBreach = .established ↔
+      f.recordPrepared = .established ∧ f.confirmedAccurate = .established ∧
+        (f.intervieweeSigned = .negated ∨ f.officerSigned = .negated)) ∧
+    ((recordReviewBinding.expected f).signatureBreach = .negated ↔
+      f.recordPrepared = .negated ∨ f.confirmedAccurate = .negated ∨
+        (f.intervieweeSigned = .established ∧ f.officerSigned = .established)) ∧
+    ((recordReviewBinding.expected f).signatureBreach = .undetermined ↔
+      f.recordPrepared ≠ .negated ∧ f.confirmedAccurate ≠ .negated ∧
+        (f.intervieweeSigned ≠ .established ∨ f.officerSigned ≠ .established) ∧
+        (f.recordPrepared = .undetermined ∨ f.confirmedAccurate = .undetermined ∨
+          (f.intervieweeSigned ≠ .negated ∧ f.officerSigned ≠ .negated ∧
+            (f.intervieweeSigned = .undetermined ∨
+              f.officerSigned = .undetermined)))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [recordReviewBinding, recordReviewOutcome, recordVerificationMet,
+      FactStatus.and_eq_established_iff, or_established, not_eq_established_iff]
+  · simp [recordReviewBinding, recordReviewOutcome, recordVerificationMet,
+      and_eq_negated, or_eq_negated_iff, not_eq_negated_iff]
+  · dsimp only [recordReviewBinding, recordReviewOutcome, recordVerificationMet]
+    rw [record_verification_undet_iff]
+  · simp [recordReviewBinding, recordReviewOutcome, recordCorrectionAvailable,
+      FactStatus.and_eq_established_iff]
+  · simp [recordReviewBinding, recordReviewOutcome, recordCorrectionAvailable,
+      and_eq_negated]
+  · dsimp only [recordReviewBinding, recordReviewOutcome, recordCorrectionAvailable]
+    rw [and_eq_undetermined_iff]
+  · simp [recordReviewBinding, recordReviewOutcome, recordSignatureBreach,
+      FactStatus.and_eq_established_iff, not_eq_established_iff, and_eq_negated,
+      and_assoc]
+  · simp [recordReviewBinding, recordReviewOutcome, recordSignatureBreach,
+      and_eq_negated, not_eq_negated_iff, FactStatus.and_eq_established_iff,
+      or_assoc]
+  · dsimp only [recordReviewBinding, recordReviewOutcome, recordSignatureBreach]
+    rw [and_not_undetermined_iff]
+    simp [and_ne_established_iff, and_eq_undetermined_iff]
+
 @[legal_model] structure SelfWrittenFacts where
   inquiryOngoing : FactStatus
   recordAlreadyFormed : FactStatus
@@ -914,6 +1303,43 @@ theorem self_written_refusal_before_record (f : SelfWrittenFacts)
   change selfWrittenPermissionBreach f = .established
   simp [selfWrittenPermissionBreach, FactStatus.and_eq_established_iff,
     not_established, hinq, hreq, hallow]
+
+/-- 自行提供书面材料的准许义务违反与警员要求自行书写权限两个分量的完整三态刻画。
+触发只取决于询问场景，不以笔录已形成（recordAlreadyFormed）为前提。 -/
+theorem self_written_three_state (f : SelfWrittenFacts) :
+    ((selfWrittenBinding.expected f).1 = .established ↔
+      f.inquiryOngoing = .established ∧ f.requestsSelfWritten = .established ∧
+        f.selfWrittenAllowed = .negated) ∧
+    ((selfWrittenBinding.expected f).1 = .negated ↔
+      f.inquiryOngoing = .negated ∨ f.requestsSelfWritten = .negated ∨
+        f.selfWrittenAllowed = .established) ∧
+    ((selfWrittenBinding.expected f).1 = .undetermined ↔
+      f.inquiryOngoing ≠ .negated ∧ f.requestsSelfWritten ≠ .negated ∧
+        f.selfWrittenAllowed ≠ .established ∧
+        (f.inquiryOngoing = .undetermined ∨
+          f.requestsSelfWritten = .undetermined ∨
+          f.selfWrittenAllowed = .undetermined)) ∧
+    ((selfWrittenBinding.expected f).2 = .established ↔
+      f.inquiryOngoing = .established ∧ f.necessary = .established) ∧
+    ((selfWrittenBinding.expected f).2 = .negated ↔
+      f.inquiryOngoing = .negated ∨ f.necessary = .negated) ∧
+    ((selfWrittenBinding.expected f).2 = .undetermined ↔
+      f.inquiryOngoing ≠ .negated ∧ f.necessary ≠ .negated ∧
+        (f.inquiryOngoing = .undetermined ∨ f.necessary = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [selfWrittenBinding, selfWrittenPermissionBreach,
+      FactStatus.and_eq_established_iff, not_eq_established_iff]
+    exact and_assoc
+  · simp [selfWrittenBinding, selfWrittenPermissionBreach, and_eq_negated,
+      not_eq_negated_iff]
+    exact or_assoc
+  · dsimp only [selfWrittenBinding, selfWrittenPermissionBreach]
+    rw [and_not_undetermined_iff]
+  · simp [selfWrittenBinding, officerSelfWritingRequestPermitted,
+      FactStatus.and_eq_established_iff]
+  · simp [selfWrittenBinding, officerSelfWritingRequestPermitted, and_eq_negated]
+  · simp [selfWrittenBinding, officerSelfWritingRequestPermitted,
+      and_eq_undetermined_iff]
 
 @[legal_model] structure MinorNoticeFacts where
   minorUnder18 : FactStatus
@@ -1011,6 +1437,122 @@ theorem minor_has_unable_notice_branch (f : MinorNoticeFacts)
   change minorTranscriptNoteRequired f = .established
   simp [minorTranscriptNoteRequired, h1, h2, FactStatus.and, FactStatus.or]
 
+/-- 未成年人通知五个分量的完整三态刻画：监护人通知履行、合适成年人替代路径、
+替代记录违反、笔录注明触发与笔录注明违反。 -/
+theorem minor_notice_three_state (f : MinorNoticeFacts) :
+    ((minorNoticeBinding.expected f).guardianNoticeDischarged = .established ↔
+      f.minorUnder18 = .established ∧
+        (f.parentOrGuardianNotified = .established ∨
+          (f.trulyUnableToNotify = .established ∧
+            f.transcriptNoted = .established))) ∧
+    ((minorNoticeBinding.expected f).guardianNoticeDischarged = .negated ↔
+      f.minorUnder18 = .negated ∨
+        (f.parentOrGuardianNotified = .negated ∧
+          (f.trulyUnableToNotify = .negated ∨ f.transcriptNoted = .negated))) ∧
+    ((minorNoticeBinding.expected f).guardianNoticeDischarged = .undetermined ↔
+      f.minorUnder18 ≠ .negated ∧
+        (f.parentOrGuardianNotified.or
+          (f.trulyUnableToNotify.and f.transcriptNoted)) ≠ .negated ∧
+        (f.minorUnder18 = .undetermined ∨
+          (f.parentOrGuardianNotified.or
+            (f.trulyUnableToNotify.and f.transcriptNoted)) = .undetermined)) ∧
+    ((minorNoticeBinding.expected f).substituteRoutePermitted = .established ↔
+      f.minorUnder18 = .established ∧
+        f.parentOrGuardianCannotAttend = .established) ∧
+    ((minorNoticeBinding.expected f).substituteRoutePermitted = .negated ↔
+      f.minorUnder18 = .negated ∨
+        f.parentOrGuardianCannotAttend = .negated) ∧
+    ((minorNoticeBinding.expected f).substituteRoutePermitted = .undetermined ↔
+      f.minorUnder18 ≠ .negated ∧ f.parentOrGuardianCannotAttend ≠ .negated ∧
+        (f.minorUnder18 = .undetermined ∨
+          f.parentOrGuardianCannotAttend = .undetermined)) ∧
+    ((minorNoticeBinding.expected f).substituteRecordBreach = .established ↔
+      f.minorUnder18 = .established ∧
+        f.parentOrGuardianCannotAttend = .established ∧
+        f.suitableAdultNotified = .established ∧
+        f.circumstancesRecorded = .negated) ∧
+    ((minorNoticeBinding.expected f).substituteRecordBreach = .negated ↔
+      f.minorUnder18 = .negated ∨
+        f.parentOrGuardianCannotAttend = .negated ∨
+        f.suitableAdultNotified = .negated ∨
+        f.circumstancesRecorded = .established) ∧
+    ((minorNoticeBinding.expected f).substituteRecordBreach = .undetermined ↔
+      (f.minorUnder18.and f.parentOrGuardianCannotAttend) ≠ .negated ∧
+        f.suitableAdultNotified ≠ .negated ∧
+        f.circumstancesRecorded ≠ .established ∧
+        ((f.minorUnder18.and f.parentOrGuardianCannotAttend) = .undetermined ∨
+          f.suitableAdultNotified = .undetermined ∨
+          f.circumstancesRecorded = .undetermined)) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteRequired = .established ↔
+      f.minorUnder18 = .established ∧
+        (f.trulyUnableToNotify = .established ∨
+          f.notifiedButNotAppeared = .established)) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteRequired = .negated ↔
+      f.minorUnder18 = .negated ∨
+        (f.trulyUnableToNotify = .negated ∧
+          f.notifiedButNotAppeared = .negated)) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteRequired = .undetermined ↔
+      f.minorUnder18 ≠ .negated ∧
+        (f.trulyUnableToNotify.or f.notifiedButNotAppeared) ≠ .negated ∧
+        (f.minorUnder18 = .undetermined ∨
+          (f.trulyUnableToNotify.or f.notifiedButNotAppeared) = .undetermined)) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteBreach = .established ↔
+      f.minorUnder18 = .established ∧
+        (f.trulyUnableToNotify = .established ∨
+          f.notifiedButNotAppeared = .established) ∧
+        f.transcriptNoted = .negated) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteBreach = .negated ↔
+      f.minorUnder18 = .negated ∨
+        (f.trulyUnableToNotify = .negated ∧
+          f.notifiedButNotAppeared = .negated) ∨
+        f.transcriptNoted = .established) ∧
+    ((minorNoticeBinding.expected f).transcriptNoteBreach = .undetermined ↔
+      f.minorUnder18 ≠ .negated ∧
+        (f.trulyUnableToNotify.or f.notifiedButNotAppeared) ≠ .negated ∧
+        f.transcriptNoted ≠ .established ∧
+        (f.minorUnder18 = .undetermined ∨
+          (f.trulyUnableToNotify.or f.notifiedButNotAppeared) = .undetermined ∨
+          f.transcriptNoted = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorGuardianNoticeDischarged,
+      FactStatus.and_eq_established_iff, or_established]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorGuardianNoticeDischarged,
+      and_eq_negated, or_eq_negated_iff]
+  · dsimp only [minorNoticeBinding, minorNoticeOutcome, minorGuardianNoticeDischarged]
+    rw [and_eq_undetermined_iff]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRoutePermitted,
+      FactStatus.and_eq_established_iff]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRoutePermitted,
+      and_eq_negated]
+  · dsimp only [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRoutePermitted]
+    rw [and_eq_undetermined_iff]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRecordBreach,
+      minorSubstituteRoutePermitted, FactStatus.and_eq_established_iff,
+      not_eq_established_iff]
+    repeat rw [and_assoc]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRecordBreach,
+      minorSubstituteRoutePermitted, and_eq_negated, not_eq_negated_iff,
+      or_assoc]
+  · dsimp only [minorNoticeBinding, minorNoticeOutcome, minorSubstituteRecordBreach,
+      minorSubstituteRoutePermitted]
+    rw [and_not_undetermined_iff]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteRequired,
+      FactStatus.and_eq_established_iff, or_established]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteRequired,
+      and_eq_negated, or_eq_negated_iff]
+  · dsimp only [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteRequired]
+    rw [and_eq_undetermined_iff]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteBreach,
+      minorTranscriptNoteRequired, FactStatus.and_eq_established_iff, or_established,
+      not_eq_established_iff]
+    repeat rw [and_assoc]
+  · simp [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteBreach,
+      minorTranscriptNoteRequired, and_eq_negated, or_eq_negated_iff,
+      not_eq_negated_iff, or_assoc]
+  · dsimp only [minorNoticeBinding, minorNoticeOutcome, minorTranscriptNoteBreach,
+      minorTranscriptNoteRequired]
+    rw [and_not_undetermined_iff]
+
 /-! ## 第99条：询问被侵害人、其他证人 -/
 
 @[legal_source] def art99p1 : LawSource.SourceText where
@@ -1069,6 +1611,16 @@ theorem witness_place_iff (place : WitnessInterviewPlace) (necessary : FactStatu
       place ≠ .publicSecurityOrgan ∨ necessary = .established := by
   cases place <;> simp [witnessPlaceBinding, witnessPlacePermitted]
 
+/-- 证人询问地点许可的完整三态刻画。 -/
+theorem witness_place_three_state (place : WitnessInterviewPlace) (necessary : FactStatus) :
+    (witnessPlaceBinding.expected place necessary = .established ↔
+      place ≠ .publicSecurityOrgan ∨ necessary = .established) ∧
+    (witnessPlaceBinding.expected place necessary = .negated ↔
+      place = .publicSecurityOrgan ∧ necessary = .negated) ∧
+    (witnessPlaceBinding.expected place necessary = .undetermined ↔
+      place = .publicSecurityOrgan ∧ necessary = .undetermined) := by
+  cases place <;> simp [witnessPlaceBinding, witnessPlacePermitted]
+
 /-- 公安机关以外询问的出示证件义务；公安机关内部询问不触发该义务。 -/
 @[legal_model] def outsidePoliceIdentificationBreach (place : WitnessInterviewPlace)
     (shown : FactStatus) : FactStatus :=
@@ -1089,6 +1641,18 @@ theorem witness_id_breach_iff (place : WitnessInterviewPlace) (shown : FactStatu
     witnessIdBinding.expected place shown = .established ↔
       place ≠ .publicSecurityOrgan ∧ shown = .negated := by
   cases place <;> simp [witnessIdBinding, outsidePoliceIdentificationBreach, not_established]
+
+/-- 公安机关以外询问出示证件违反义务的完整三态刻画。 -/
+theorem witness_id_three_state (place : WitnessInterviewPlace) (shown : FactStatus) :
+    (witnessIdBinding.expected place shown = .established ↔
+      place ≠ .publicSecurityOrgan ∧ shown = .negated) ∧
+    (witnessIdBinding.expected place shown = .negated ↔
+      place = .publicSecurityOrgan ∨ shown = .established) ∧
+    (witnessIdBinding.expected place shown = .undetermined ↔
+      place ≠ .publicSecurityOrgan ∧ shown = .undetermined) := by
+  cases place <;>
+    simp [witnessIdBinding, outsidePoliceIdentificationBreach,
+      not_eq_established_iff, not_eq_negated_iff, not_eq_undetermined_iff]
 
 /-- 第99条第3款转致第98条：询问证人、被侵害人的笔录规则复用第98条已绑定模型。 -/
 @[legal_model] def witnessRecordP1Binding :
@@ -1168,6 +1732,17 @@ theorem witness_art98_p2_equivalence (f : SelfWrittenFacts) :
 theorem distant_route_iff (route : DistantInterviewRoute) (inDifferentPlace : FactStatus) :
     distantRouteBinding.expected route inDifferentPlace = .established ↔
       inDifferentPlace = .established := by
+  cases route <;> simp [distantRouteBinding, distantRoutePermitted]
+
+/-- 异地委托或远程视频两条路径许可的完整三态刻画。 -/
+theorem distant_route_three_state (route : DistantInterviewRoute)
+    (inDifferentPlace : FactStatus) :
+    (distantRouteBinding.expected route inDifferentPlace = .established ↔
+      inDifferentPlace = .established) ∧
+    (distantRouteBinding.expected route inDifferentPlace = .negated ↔
+      inDifferentPlace = .negated) ∧
+    (distantRouteBinding.expected route inDifferentPlace = .undetermined ↔
+      inDifferentPlace = .undetermined) := by
   cases route <;> simp [distantRouteBinding, distantRoutePermitted]
 
 @[legal_model] structure RemoteVideoFacts where
@@ -1290,6 +1865,114 @@ theorem remote_procedure_breach_examples :
     (remoteVideoOutcome objected).noteBreach = .negated ∧
     (remoteVideoOutcome objected).procedureBreach = .negated := by decide
 
+/-- 远程视频询问五个分量的完整三态刻画：路径激活、未宣读违反、未注明违反、
+程序违反与同步录音录像违反。 -/
+theorem remote_video_three_state (f : RemoteVideoFacts) :
+    ((remoteVideoBinding.expected f).routeActive = .established ↔
+      f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established) ∧
+    ((remoteVideoBinding.expected f).routeActive = .negated ↔
+      f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated) ∧
+    ((remoteVideoBinding.expected f).routeActive = .undetermined ↔
+      f.inDifferentPlace ≠ .negated ∧ f.remoteVideoUsed ≠ .negated ∧
+        (f.inDifferentPlace = .undetermined ∨
+          f.remoteVideoUsed = .undetermined)) ∧
+    ((remoteVideoBinding.expected f).readBreach = .established ↔
+      f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established ∧
+        f.recordReadToInterviewee = .negated) ∧
+    ((remoteVideoBinding.expected f).readBreach = .negated ↔
+      f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated ∨
+        f.recordReadToInterviewee = .established) ∧
+    ((remoteVideoBinding.expected f).readBreach = .undetermined ↔
+      f.inDifferentPlace ≠ .negated ∧ f.remoteVideoUsed ≠ .negated ∧
+        f.recordReadToInterviewee ≠ .established ∧
+        (f.inDifferentPlace = .undetermined ∨
+          f.remoteVideoUsed = .undetermined ∨
+          f.recordReadToInterviewee = .undetermined)) ∧
+    ((remoteVideoBinding.expected f).noteBreach = .established ↔
+      f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established ∧
+        f.confirmedAccurate = .established ∧ f.officerNoted = .negated) ∧
+    ((remoteVideoBinding.expected f).noteBreach = .negated ↔
+      f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated ∨
+        f.confirmedAccurate = .negated ∨ f.officerNoted = .established) ∧
+    ((remoteVideoBinding.expected f).noteBreach = .undetermined ↔
+      f.inDifferentPlace ≠ .negated ∧ f.remoteVideoUsed ≠ .negated ∧
+        f.confirmedAccurate ≠ .negated ∧ f.officerNoted ≠ .established ∧
+        (f.inDifferentPlace = .undetermined ∨
+          f.remoteVideoUsed = .undetermined ∨
+          f.confirmedAccurate = .undetermined ∨
+          f.officerNoted = .undetermined)) ∧
+    ((remoteVideoBinding.expected f).procedureBreach = .established ↔
+      (f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established ∧
+        f.recordReadToInterviewee = .negated) ∨
+      (f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established ∧
+        f.confirmedAccurate = .established ∧ f.officerNoted = .negated)) ∧
+    ((remoteVideoBinding.expected f).procedureBreach = .negated ↔
+      (f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated ∨
+        f.recordReadToInterviewee = .established) ∧
+      (f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated ∨
+        f.confirmedAccurate = .negated ∨ f.officerNoted = .established)) ∧
+    ((remoteVideoBinding.expected f).procedureBreach = .undetermined ↔
+      (f.inDifferentPlace.and f.remoteVideoUsed).and
+          f.recordReadToInterviewee.not ≠ .established ∧
+        (f.inDifferentPlace.and f.remoteVideoUsed).and
+          (f.confirmedAccurate.and f.officerNoted.not) ≠ .established ∧
+        ((f.inDifferentPlace.and f.remoteVideoUsed).and
+            f.recordReadToInterviewee.not = .undetermined ∨
+          (f.inDifferentPlace.and f.remoteVideoUsed).and
+            (f.confirmedAccurate.and f.officerNoted.not) = .undetermined)) ∧
+    ((remoteVideoBinding.expected f).recordingBreach = .established ↔
+      f.inDifferentPlace = .established ∧ f.remoteVideoUsed = .established ∧
+        f.continuousSyncRecording = .negated) ∧
+    ((remoteVideoBinding.expected f).recordingBreach = .negated ↔
+      f.inDifferentPlace = .negated ∨ f.remoteVideoUsed = .negated ∨
+        f.continuousSyncRecording = .established) ∧
+    ((remoteVideoBinding.expected f).recordingBreach = .undetermined ↔
+      f.inDifferentPlace ≠ .negated ∧ f.remoteVideoUsed ≠ .negated ∧
+        f.continuousSyncRecording ≠ .established ∧
+        (f.inDifferentPlace = .undetermined ∨
+          f.remoteVideoUsed = .undetermined ∨
+          f.continuousSyncRecording = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteRouteActive,
+      FactStatus.and_eq_established_iff]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteRouteActive, and_eq_negated]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteRouteActive,
+      and_eq_undetermined_iff]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteReadBreach,
+      remoteRouteActive, FactStatus.and_eq_established_iff, not_eq_established_iff]
+    exact and_assoc
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteReadBreach,
+      remoteRouteActive, and_eq_negated, not_eq_negated_iff, or_assoc]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteReadBreach,
+      remoteRouteActive]
+    rw [and_not_undetermined_iff]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteNoteBreach,
+      remoteRouteActive, FactStatus.and_eq_established_iff, not_eq_established_iff,
+      and_assoc]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteNoteBreach,
+      remoteRouteActive, and_eq_negated, not_eq_negated_iff, or_assoc]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteNoteBreach,
+      remoteRouteActive]
+    rw [remote_note_undet_iff]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteProcedureBreach,
+      remoteReadBreach, remoteNoteBreach, remoteRouteActive]
+    simp [or_established, FactStatus.and_eq_established_iff, not_eq_established_iff]
+    repeat rw [and_assoc]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteProcedureBreach,
+      remoteReadBreach, remoteNoteBreach, remoteRouteActive]
+    simp [or_eq_negated_iff, and_eq_negated, not_eq_negated_iff, or_assoc]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteProcedureBreach,
+      remoteReadBreach, remoteNoteBreach, remoteRouteActive]
+    rw [or_eq_undetermined_iff]
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteRecordingBreach,
+      remoteRouteActive, FactStatus.and_eq_established_iff, not_eq_established_iff]
+    exact and_assoc
+  · simp [remoteVideoBinding, remoteVideoOutcome, remoteRecordingBreach,
+      remoteRouteActive, and_eq_negated, not_eq_negated_iff, or_assoc]
+  · dsimp only [remoteVideoBinding, remoteVideoOutcome, remoteRecordingBreach,
+      remoteRouteActive]
+    rw [and_not_undetermined_iff]
+
 /-! ## 第101条：聋哑与语言翻译协助 -/
 
 @[legal_source] def art101p1 : LawSource.SourceText where
@@ -1324,6 +2007,29 @@ theorem sign_language_breach_iff (f : SignLanguageFacts) :
   simp [signLanguageAssistanceBreach, FactStatus.and_eq_established_iff, not_established,
     and_eq_negated]
 
+/-- 聋哑对象交流协助与笔录注明义务的完整三态刻画。 -/
+theorem sign_language_three_state (f : SignLanguageFacts) :
+    (signLanguageBinding.expected f = .established ↔
+      f.deafOrMute = .established ∧
+        (f.communicationAssistant = .negated ∨ f.notesMade = .negated)) ∧
+    (signLanguageBinding.expected f = .negated ↔
+      f.deafOrMute = .negated ∨
+        (f.communicationAssistant = .established ∧ f.notesMade = .established)) ∧
+    (signLanguageBinding.expected f = .undetermined ↔
+      f.deafOrMute ≠ .negated ∧
+        ¬ (f.communicationAssistant = .established ∧ f.notesMade = .established) ∧
+        (f.deafOrMute = .undetermined ∨
+          (f.communicationAssistant ≠ .negated ∧ f.notesMade ≠ .negated ∧
+            (f.communicationAssistant = .undetermined ∨
+              f.notesMade = .undetermined)))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [signLanguageBinding, signLanguageAssistanceBreach,
+      FactStatus.and_eq_established_iff, not_eq_established_iff, and_eq_negated]
+  · simp [signLanguageBinding, signLanguageAssistanceBreach, and_eq_negated,
+      not_eq_negated_iff, FactStatus.and_eq_established_iff]
+  · dsimp only [signLanguageBinding, signLanguageAssistanceBreach]
+    rw [and_not2_undetermined_iff]
+
 @[legal_model] structure TranslationFacts where
   doesNotUnderstandLocalLanguage : FactStatus
   interpreterProvided : FactStatus
@@ -1346,6 +2052,28 @@ theorem translation_breach_iff (f : TranslationFacts) :
         (f.interpreterProvided = .negated ∨ f.notesMade = .negated) := by
   change translationBreach f = .established ↔ _
   simp [translationBreach, FactStatus.and_eq_established_iff, not_established, and_eq_negated]
+
+/-- 翻译人员配备与笔录注明义务的完整三态刻画。 -/
+theorem translation_three_state (f : TranslationFacts) :
+    (translationBinding.expected f = .established ↔
+      f.doesNotUnderstandLocalLanguage = .established ∧
+        (f.interpreterProvided = .negated ∨ f.notesMade = .negated)) ∧
+    (translationBinding.expected f = .negated ↔
+      f.doesNotUnderstandLocalLanguage = .negated ∨
+        (f.interpreterProvided = .established ∧ f.notesMade = .established)) ∧
+    (translationBinding.expected f = .undetermined ↔
+      f.doesNotUnderstandLocalLanguage ≠ .negated ∧
+        ¬ (f.interpreterProvided = .established ∧ f.notesMade = .established) ∧
+        (f.doesNotUnderstandLocalLanguage = .undetermined ∨
+          (f.interpreterProvided ≠ .negated ∧ f.notesMade ≠ .negated ∧
+            (f.interpreterProvided = .undetermined ∨ f.notesMade = .undetermined)))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [translationBinding, translationBreach,
+      FactStatus.and_eq_established_iff, not_eq_established_iff, and_eq_negated]
+  · simp [translationBinding, translationBreach, and_eq_negated,
+      not_eq_negated_iff, FactStatus.and_eq_established_iff]
+  · dsimp only [translationBinding, translationBreach]
+    rw [and_not2_undetermined_iff]
 
 /-! ## 第108条：调查取证人数、一人例外与同步录音录像 -/
 
@@ -1561,7 +2289,7 @@ theorem one_police_route_active_iff (f : PoliceNumberFacts) :
   by_cases hall : allowsOne f.task = true
   · by_cases hc : f.policeCount = 1
     · by_cases hm : f.task = .mediation
-      · simp [hall, hc, hm]
+      · simp [hc, hm]
       · simp [hall, hc, hm]
     · simp [hall, hc]
   · simp [hall]
@@ -1604,7 +2332,8 @@ theorem one_officer_in_premises_rule (f : PoliceNumberFacts)
   have h2 : requiresTwo f.task = true := requiresTwo_of_mem f.task hP1
   have h1 : allowsOne f.task = true := allowsOne_of_mem f.task hP2
   have hne : f.task ≠ .mediation := by
-    rintro rfl
+    intro h
+    rw [h] at hP1
     exact absurd hP1 (by decide)
   constructor
   · change twoPoliceBreach f = f.standardStrictPremises.not
@@ -1745,6 +2474,27 @@ theorem decision_authority_fine_boundaries :
     mayDecidePenalty detention = .negated := by
   decide
 
+/-- 处罚决定主体权限的完整三态刻画；本模型仅取肯定与否定两态，不存在待定分支。 -/
+theorem decision_authority_three_state (f : DecisionAuthorityFacts) :
+    (decisionAuthorityBinding.expected f = .established ↔
+      f.organ = .countyOrHigherPublicSecurity ∨
+        (f.organ = .localPoliceStation ∧
+          (f.kind = .warning ∨ (f.kind = .fine ∧ f.fineFen ≤ 100000)))) ∧
+    (decisionAuthorityBinding.expected f = .negated ↔
+      f.organ = .localPoliceStation ∧
+        (f.kind = .other ∨ (f.kind = .fine ∧ 100000 < f.fineFen))) ∧
+    (decisionAuthorityBinding.expected f = .undetermined ↔ False) := by
+  rcases f with ⟨organ, kind, fineFen⟩
+  cases organ
+  · simp [decisionAuthorityBinding, mayDecidePenalty]
+  · cases kind
+    · simp [decisionAuthorityBinding, mayDecidePenalty]
+    · by_cases h : fineFen ≤ 100000
+      · simp [decisionAuthorityBinding, mayDecidePenalty, FactStatus.ofBool, h]
+      · have hlt : 100000 < fineFen := by omega
+        simp [decisionAuthorityBinding, mayDecidePenalty, FactStatus.ofBool, h, hlt]
+    · simp [decisionAuthorityBinding, mayDecidePenalty]
+
 /-! ## 第110条：行政拘留前限制人身自由时间的折抵 -/
 
 @[legal_source] def art110p1 : LawSource.SourceText where
@@ -1785,6 +2535,46 @@ theorem deduction_breach_iff (f : DetentionCreditFacts) :
         f.deductionMade = .negated := by
   change deductionBreach f = .established ↔ _
   simp [deductionBreach, deductionRequired, FactStatus.and_eq_established_iff, not_established, and_assoc]
+
+/-- 折抵义务触发与违反两个分量的完整三态刻画。 -/
+theorem detention_credit_three_state (f : DetentionCreditFacts) :
+    ((detentionCreditBinding.expected f).1 = .established ↔
+      f.detentionDecided = .established ∧
+        f.priorRestrictionOfLiberty = .established) ∧
+    ((detentionCreditBinding.expected f).1 = .negated ↔
+      f.detentionDecided = .negated ∨
+        f.priorRestrictionOfLiberty = .negated) ∧
+    ((detentionCreditBinding.expected f).1 = .undetermined ↔
+      f.detentionDecided ≠ .negated ∧ f.priorRestrictionOfLiberty ≠ .negated ∧
+        (f.detentionDecided = .undetermined ∨
+          f.priorRestrictionOfLiberty = .undetermined)) ∧
+    ((detentionCreditBinding.expected f).2 = .established ↔
+      f.detentionDecided = .established ∧
+        f.priorRestrictionOfLiberty = .established ∧
+        f.deductionMade = .negated) ∧
+    ((detentionCreditBinding.expected f).2 = .negated ↔
+      f.detentionDecided = .negated ∨
+        f.priorRestrictionOfLiberty = .negated ∨
+        f.deductionMade = .established) ∧
+    ((detentionCreditBinding.expected f).2 = .undetermined ↔
+      f.detentionDecided ≠ .negated ∧
+        f.priorRestrictionOfLiberty ≠ .negated ∧
+        f.deductionMade ≠ .established ∧
+        (f.detentionDecided = .undetermined ∨
+          f.priorRestrictionOfLiberty = .undetermined ∨
+          f.deductionMade = .undetermined)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [detentionCreditBinding, deductionRequired,
+      FactStatus.and_eq_established_iff]
+  · simp [detentionCreditBinding, deductionRequired, and_eq_negated]
+  · dsimp only [detentionCreditBinding, deductionRequired]
+    rw [and_eq_undetermined_iff]
+  · simp [detentionCreditBinding, deductionBreach, deductionRequired,
+      FactStatus.and_eq_established_iff, not_eq_established_iff, and_assoc]
+  · simp [detentionCreditBinding, deductionBreach, deductionRequired,
+      and_eq_negated, not_eq_negated_iff, or_assoc]
+  · dsimp only [detentionCreditBinding, deductionBreach, deductionRequired]
+    rw [and_not_undetermined_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem deduction_examples :
@@ -1834,6 +2624,34 @@ theorem credit_ratio_examples :
     remainingDetentionDays oneToOne = 0 ∧
     remainingDetentionDays over = 0 ∧
     remainingDetentionDays zero = 10 := by
+  decide
+
+/-- 折抵域的完整全称刻画：不限于限制日数不超过拘留日数；超额折抵一律归零，
+且剩余日数为零当且仅当限制日数不少于拘留日数。 -/
+theorem credit_ratio_domain_spec (f : DetentionCreditRatioFacts) :
+    detentionCreditRatioBinding.expected f =
+        f.detentionDays - f.priorRestrictionDays ∧
+    (f.priorRestrictionDays ≤ f.detentionDays →
+      detentionCreditRatioBinding.expected f + f.priorRestrictionDays =
+        f.detentionDays) ∧
+    (f.detentionDays < f.priorRestrictionDays →
+      detentionCreditRatioBinding.expected f = 0) ∧
+    (detentionCreditRatioBinding.expected f = 0 ↔
+      f.detentionDays ≤ f.priorRestrictionDays) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [detentionCreditRatioBinding, remainingDetentionDays]
+  · intro h
+    simp [detentionCreditRatioBinding, remainingDetentionDays]
+    omega
+  · intro h
+    simp [detentionCreditRatioBinding, remainingDetentionDays]
+    omega
+  · simp [detentionCreditRatioBinding, remainingDetentionDays, Nat.sub_eq_zero_iff_le]
+
+/-- 超额折抵边界：限制人身自由十一日、决定拘留二日时剩余为零，不得记为一日。 -/
+theorem credit_ratio_over_deduction_boundary :
+    remainingDetentionDays ⟨11, 2⟩ = 0 ∧
+    detentionCreditRatioBinding.expected ⟨11, 2⟩ = 0 := by
   decide
 
 end CnLaw.Semantics.PublicSecurity
