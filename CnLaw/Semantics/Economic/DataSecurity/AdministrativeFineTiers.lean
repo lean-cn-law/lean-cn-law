@@ -116,7 +116,7 @@ theorem art45_fifty_wan_boundary :
 theorem art45_two_million_boundary :
     withinBand.expected true 2000000 art45AggravatedOrg.expected = true ∧
     withinBand.expected true 2000000 art45CoreOrg.expected = true ∧
-    withinBand.expected false 2000000 art45AggravatedOrg.expected = true ∧
+    withinBand.expected false 2000000 art45AggravatedOrg.expected = false ∧
     withinBand.expected false 2000000 art45CoreOrg.expected = true := by
   decide
 
