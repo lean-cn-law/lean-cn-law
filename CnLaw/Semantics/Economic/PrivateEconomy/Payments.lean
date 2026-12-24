@@ -257,6 +257,19 @@ example :
      ((publicAccount.expected x.payer x.privateCreditor).and
        (barredReason.expected x.cited x.waiting x.agreed x.otherWaitWithoutAgreement)))⟩
 
+/-- 拒付拖延须有其他违反依据或同时满足公共账款与禁用理由，任一路足以确认违反依据。 -/
+theorem payment_breach_status (x : Account) :
+    let covered := publicAccount.expected x.payer x.privateCreditor
+    let barred := barredReason.expected x.cited x.waiting x.agreed x.otherWaitWithoutAgreement
+    (paymentBreach.expected x = .established ↔
+      x.refusedOrDelayed = .established ∧
+        (x.otherBreach = .established ∨ covered = .established ∧ barred = .established)) ∧
+    (paymentBreach.expected x = .negated ↔
+      x.refusedOrDelayed = .negated ∨
+        x.otherBreach = .negated ∧ (covered = .negated ∨ barred = .negated)) := by
+  simp [paymentBreach, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff]
+
 @[legal_model] def remedies : LegalModel (Account → Consequences) :=
   ⟨{ source := art73p1
      methods := [.literal, .systematic]

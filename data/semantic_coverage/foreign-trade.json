@@ -163,6 +163,12 @@
   },
   {
     "law_id": "cn_05_020",
+    "article": "75",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.statutoryProhibitionAllowed_status"
+  },
+  {
+    "law_id": "cn_05_020",
     "article": "76",
     "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
     "theorem": "CnLaw.Semantics.Economic.ForeignTrade.fallback_art76_iff"

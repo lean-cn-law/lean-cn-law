@@ -70,6 +70,12 @@ def offset (months : Nat) (start event : Option Ymd) : Option Int := do
 @[legal_model] def missingRequest : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨timelyStart.reading, fun unable applied => unable.and applied.not⟩
 
+/-- 不能按期开工且未申请才属漏申请，能按期开工或已经申请即排除。 -/
+theorem missing_request_status (unable applied : FactStatus) :
+    (missingRequest.expected unable applied = .established ↔ unable = .established ∧ applied = .negated) ∧
+    (missingRequest.expected unable applied = .negated ↔ unable = .negated ∨ applied = .established) := by
+  cases unable <;> cases applied <;> decide
+
 /-- 已用次数从零起计。只核拟议的下一次是否在双重上限内，不推定已获延期。 -/
 @[legal_model] def extension :
     LegalModel (Option Nat → Option Ymd → Option Ymd → FactStatus) :=
@@ -85,6 +91,16 @@ def offset (months : Nat) (start event : Option Ymd) : Option Int := do
     if started = .established ∨ applied = .negated then
       if exceeded = .established then .undetermined else started.not.and applied.not
     else (started.not.and applied.not).or exceeded⟩
+
+/-- 超期与已开工或未申请矛盾时待核，否则分查超期与既未开工又未申请。 -/
+theorem lapse_status (started applied exceeded : FactStatus) :
+    lapse.expected started applied exceeded =
+      if exceeded = .established then
+        if started = .established ∨ applied = .negated then .undetermined else .established
+      else if started = .established then .negated
+      else if applied = .negated then started.not
+      else if applied = .established then exceeded else .undetermined := by
+  cases started <;> cases applied <;> cases exceeded <;> decide
 
 theorem lapse_cases (a e : FactStatus) :
     missingRequest.expected .established a = a.not ∧
@@ -170,6 +186,23 @@ theorem unknown_duration (s e : Option Ymd) :
        (match offset 6 first check with
         | some d => .ofBool (decide (0 < d))
         | none => .undetermined)))⟩
+
+/-- 获批项目迟开或中止须报告，只有迟开超过六个月才重办，日期不足仍可由未迟开排除重办。 -/
+theorem approved_report_status (approved delayed stopped : FactStatus)
+    (first check : Option Ymd) :
+    approvedReport.expected approved delayed stopped first check =
+      if approved = .established then
+        (delayed.or stopped, match offset 6 first check with
+          | none => delayed.and .undetermined
+          | some d => if 0 < d then delayed else .negated)
+      else (.undetermined, .undetermined) := by
+  by_cases h : approved = .established
+  · simp [approvedReport, inScope, h]
+    cases offset 6 first check with
+    | none => rfl
+    | some d =>
+      by_cases hd : 0 < d <;> simp [FactStatus.ofBool, hd, FactStatus.and_established, FactStatus.and_negated]
+  · simp [approvedReport, inScope, h]
 
 theorem renewal_limit (s e : Option Ymd) (d : Int) (h : offset 6 s e = some d)
     (stopped : FactStatus) :
@@ -282,6 +315,15 @@ theorem affiliation_insufficient (i g : FactStatus) :
    fun general sub =>
      if general = .negated ∧ sub = .established then (.undetermined, .undetermined)
      else (general, general.and sub)⟩
+
+/-- 总包成立后分包责任随分包事实确定，无总包却称有其分包时两项待核。 -/
+theorem safety_status (general sub : FactStatus) :
+    safety.expected general sub =
+      match general with
+      | .established => (.established, sub)
+      | .negated => if sub = .established then (.undetermined, .undetermined) else (.negated, .negated)
+      | .undetermined => (.undetermined, if sub = .negated then .negated else .undetermined) := by
+  cases general <;> cases sub <;> decide
 
 theorem safety_split (s : FactStatus) :
     safety.expected .established s = (.established, s) ∧

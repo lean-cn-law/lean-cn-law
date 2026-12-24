@@ -45,6 +45,12 @@ open CnLaw.Organization
      externalFacts := ["转换前后的法定地类。"] },
    fun agricultural built => agricultural.and built⟩
 
+/-- 农用地转建设用地须两端地类均确认，任一不符即排除本项转换。 -/
+theorem construction_status (farm built : FactStatus) :
+    (construction.expected farm built = .established ↔ farm = .established ∧ built = .established) ∧
+    (construction.expected farm built = .negated ↔ farm = .negated ∨ built = .negated) := by
+  simp [construction, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
+
 theorem construction_iff (a b : FactStatus) :
     construction.expected a b = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> decide
@@ -156,6 +162,15 @@ theorem control_without_illegality_evidence (u : FactStatus) :
      status := .counterfactual
      applies := fun (s,m,_,_) => s.and m = .established
      holds := fun (s,m,w,p) => (merger.expected s m w p).2 = .established }⟩
+
+/-- 两项俱违的反事实对照仅适用于已确认的法定主体和辖区内撤并，成立还须两项瑕疵均证实。 -/
+theorem both_required_status (s m w p : FactStatus) :
+    (bothRequired.expected.applies (s,m,w,p) ↔ s = .established ∧ m = .established) ∧
+    (bothRequired.expected.holds (s,m,w,p) ↔
+      s = .established ∧ m = .established ∧ w = .established ∧ p = .established) ∧
+    ((merger.expected s m w p).2 = .negated ↔
+      s = .established ∧ m = .established ∧ (w = .negated ∨ p = .negated)) := by
+  cases s <;> cases m <;> simp [bothRequired, merger, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff]
 
 /-- 恰有一项证实、另一项被否定时，两种检验给出相反的确定答案。 -/
 theorem merger_difference (s m w p : FactStatus) :

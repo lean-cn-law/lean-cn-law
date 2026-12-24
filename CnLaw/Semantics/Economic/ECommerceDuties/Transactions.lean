@@ -74,6 +74,13 @@ example : registration.expected .established .established
      externalFacts := ["经营者向消费者提供搜索结果、使用个人特征、同时给出非个性化选项。"] },
    fun search personalized simultaneous => scopedResult search (personalized.and simultaneous.not)⟩
 
+/-- 提供个性化搜索却未同时给出非个性化选项才构成欠缺，搜索前提未确认时待核。 -/
+theorem missingChoice_status (search personalized simultaneous : FactStatus) :
+    missingChoice.expected search personalized simultaneous =
+      if search = .established then FactStatus.all [personalized, simultaneous.not]
+      else .undetermined := by
+  cases search <;> cases personalized <;> cases simultaneous <;> rfl
+
 theorem search_breach (s p c : FactStatus) :
     missingChoice.expected s p c = .established ↔
       s = .established ∧ p = .established ∧ c = .negated := by
@@ -88,6 +95,13 @@ theorem search_breach (s p c : FactStatus) :
      externalFacts := ["主体、搭售事实、显著提示、默认同意。"] },
    fun operator tied prominent preset =>
      scopedResult operator (tied.and (prominent.not.or preset))⟩
+
+/-- 经营者搭售时缺显著提示或默认同意任一成立即违规。 -/
+theorem tieBreach_status (operator tied prominent preset : FactStatus) :
+    tieBreach.expected operator tied prominent preset =
+      if operator = .established then FactStatus.all [tied, FactStatus.any [preset, prominent.not]]
+      else .undetermined := by
+  cases operator <;> cases tied <;> cases prominent <;> cases preset <;> rfl
 
 theorem tie_breach (t p d : FactStatus) :
     tieBreach.expected .established t p d = .established ↔
@@ -125,6 +139,12 @@ theorem deposit_breach (m p u a e : FactStatus) :
      scopeNote := "只查义务是否触发，不查信息质量。"
      externalFacts := ["平台经营者、平台上发布的商品和服务信息、交易信息。"] },
    fun platform published transaction => scopedResult platform (published.or transaction)⟩
+
+/-- 平台发布信息与交易信息各自触发记录保存义务，两项均否才排除。 -/
+theorem preserve_status (platform published transaction : FactStatus) :
+    preserve.expected platform published transaction =
+      if platform = .established then FactStatus.any [transaction, published] else .undetermined := by
+  cases platform <;> cases published <;> cases transaction <;> rfl
 
 /-- 第二句核对拟停止保存时是否达到一般下限。年数按交易完成日起连续保存满的周年数计。
 无成交、起点不明、期限不明分别由 completed 和 years 表示。 -/
@@ -200,6 +220,14 @@ theorem safeguards (i c a m : FactStatus) :
        | .negated, .established => .undetermined
        | v, l => v.and l)⟩
 
+/-- 支付安全违规并造成损失才赔偿，否认违规却确认因果损失时待核。 -/
+theorem security_status (provider violation causalLoss : FactStatus) :
+    security.expected provider violation causalLoss =
+      if provider ≠ .established ∨ (violation = .negated ∧ causalLoss = .established) then
+        .undetermined
+      else FactStatus.all [causalLoss, violation] := by
+  cases provider <;> cases violation <;> cases causalLoss <;> rfl
+
 theorem security_iff (p v l : FactStatus) :
     security.expected p v l = .established ↔
       p = .established ∧ v = .established ∧ l = .established := by
@@ -223,6 +251,16 @@ example : security.expected .established .negated .established = .undetermined :
        | .negated => match loss.or proved with
          | .established => .undetermined
          | _ => .negated))⟩
+
+/-- 支付错误即须纠错，赔偿另核因果损失和免责举证，错误未明或证据矛盾时赔偿待核。 -/
+theorem paymentError_status (provider error loss proved : FactStatus) :
+    paymentError.expected provider error loss proved =
+      if provider = .established then
+        (error, if error = .established then FactStatus.all [loss, proved.not]
+          else if error = .negated ∧ loss ≠ .established ∧ proved ≠ .established then .negated
+          else .undetermined)
+      else (.undetermined, .undetermined) := by
+  cases provider <;> cases error <;> cases loss <;> cases proved <;> rfl
 
 theorem error_compensation (e l b : FactStatus) :
     (paymentError.expected .established e l b).2 = .established ↔
@@ -279,6 +317,16 @@ theorem unauthorized_iff (p l b : FactStatus) :
      (scopedResult provider trigger, scopedResult provider (match trigger, growth with
        | .negated, .established => .undetermined
        | t, g => t.and g))⟩
+
+/-- 发现或接报即须止损，扩大责任另核迟延致损，触发事实与损失记录冲突时保留待核。 -/
+theorem mitigation_status (provider discovered notified growth : FactStatus) :
+    mitigation.expected provider discovered notified growth =
+      let duty := FactStatus.any [notified, discovered]
+      if provider = .established then
+        (duty, if duty = .negated ∧ growth = .established then .undetermined
+          else FactStatus.all [growth, duty])
+      else (.undetermined, .undetermined) := by
+  cases provider <;> cases discovered <;> cases notified <;> cases growth <;> rfl
 
 theorem enlargement_iff (d n g : FactStatus) :
     (mitigation.expected .established d n g).2 = .established ↔
