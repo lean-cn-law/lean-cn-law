@@ -89,6 +89,26 @@ theorem firstReply_outerCap_iff (f : ReplyFacts) :
   cases hr : f.replied <;> simp [ofBool_decide_established_iff]
   split <;> simp
 
+/-- 防误报；不作为缺陷入库；待法学复核。通常期限的否定（逾期）恰在答复状态已知
+（已答或明确未答）且完整月数超过三个月时成立；答复状态不明始终保留未定。 -/
+theorem firstReply_normal_negated_iff (f : ReplyFacts) :
+    (firstReplyModel.expected f).withinNormal = .negated ↔
+      f.replied ≠ .undetermined ∧ ¬ f.elapsedMonths ≤ 3 := by
+  unfold firstReplyModel firstReplyRules
+  dsimp only
+  cases f.replied <;> by_cases hm : f.elapsedMonths ≤ 3 <;>
+    simp [hm, FactStatus.ofBool]
+
+/-- 防误报；不作为缺陷入库；待法学复核。至迟上限的否定恰在答复状态已知
+（已答或明确未答）且完整月数超过六个月时成立；答复状态不明始终保留未定。 -/
+theorem firstReply_outerCap_negated_iff (f : ReplyFacts) :
+    (firstReplyModel.expected f).withinOuterCap = .negated ↔
+      f.replied ≠ .undetermined ∧ ¬ f.elapsedMonths ≤ 6 := by
+  unfold firstReplyModel firstReplyRules
+  dsimp only
+  cases f.replied <;> by_cases hm : f.elapsedMonths ≤ 6 <;>
+    simp [hm, FactStatus.ofBool]
+
 /-- 防误报；不作为缺陷入库；待法学复核。核验零点、三个月、四个月、六个月、七个月与
 未答复分支的边界行为：未答复但仍在期限内保留未定，期限届满后才否定。 -/
 theorem firstReply_boundaries :
@@ -135,6 +155,16 @@ theorem secondReplyDuty_iff (f : ReplyFacts) :
         f.handedOver = .established := by
   simp [secondReplyDutyModel, secondReplyDuty, FactStatus.and_eq_established_iff, and_assoc]
 
+/-- 防误报；不作为缺陷入库；待法学复核。再办理答复义务的否定恰在三项触发事实中
+至少一项明确为否时成立；任一项未定且无明确为否时保留未定，不把交办未知转否。 -/
+theorem secondReplyDuty_negated_iff (f : ReplyFacts) :
+    secondReplyDutyModel.expected f = .negated ↔
+      f.dissatisfied = .negated ∨ f.representativeOpinion = .negated ∨
+        f.handedOver = .negated := by
+  cases hd : f.dissatisfied <;> cases ho : f.representativeOpinion <;>
+    cases hh : f.handedOver <;>
+    simp [secondReplyDutyModel, secondReplyDuty, FactStatus.and, hd, ho, hh]
+
 /-! ## 再次答复期限：并列候选解释，均未核验且不入现行规则集 -/
 
 /-- 后句再答复期限的候选解释。`some n` 表示类推适用 n 个月期限；
@@ -158,6 +188,40 @@ def secondReplyCandidate (deadline : Option Nat) : Interpretation.Candidate Repl
   holds := fun (f : ReplyFacts) => match deadline with
     | some n => f.secondReplied = .established ∧ f.secondElapsedMonths ≤ n
     | none => f.secondReplied = .established
+
+/-- 防误报；不作为缺陷入库；待法学复核。三种候选（类推三个月、类推六个月、不设
+明定期限）对任意事实记录的履行谓词分别恰为：第二次答复已作且第二次交办完整月数不超过
+相应限值；不设明定期限仅要求第二次答复已作。 -/
+theorem secondReply_candidates_hold_iff (f : ReplyFacts) :
+    ((secondReplyCandidate (some 3)).holds f ↔
+      f.secondReplied = .established ∧ f.secondElapsedMonths ≤ 3) ∧
+    ((secondReplyCandidate (some 6)).holds f ↔
+      f.secondReplied = .established ∧ f.secondElapsedMonths ≤ 6) ∧
+    ((secondReplyCandidate none).holds f ↔ f.secondReplied = .established) := by
+  simp [secondReplyCandidate]
+
+/-- 防误报；不作为缺陷入库；待法学复核。三种候选的状态均为 `unverified`，
+按内核不入集定理均不进入现行规则集。 -/
+theorem secondReply_candidates_unverified :
+    (secondReplyCandidate (some 3)).status = .unverified ∧
+    (secondReplyCandidate (some 6)).status = .unverified ∧
+    (secondReplyCandidate none).status = .unverified ∧
+    (secondReplyCandidate (some 3)).isCurrent = false ∧
+    (secondReplyCandidate (some 6)).isCurrent = false ∧
+    (secondReplyCandidate none).isCurrent = false := by
+  refine ⟨rfl, rfl, rfl, ?_, ?_, ?_⟩
+  · exact Interpretation.unverified_not_in_current _ rfl
+  · exact Interpretation.unverified_not_in_current _ rfl
+  · exact Interpretation.unverified_not_in_current _ rfl
+
+/-- 防误报；不作为缺陷入库；待法学复核。三种候选的适用域对任意事实记录均恰为
+再办理答复义务的三项触发事实同时成立，不把域外记录纳入适用。 -/
+theorem secondReplyCandidate_applies_iff (deadline : Option Nat) (f : ReplyFacts) :
+    (secondReplyCandidate deadline).applies f ↔
+      f.dissatisfied = .established ∧ f.representativeOpinion = .established ∧
+        f.handedOver = .established := by
+  simp [secondReplyCandidate, secondReplyDutyModel, secondReplyDuty,
+    FactStatus.and_eq_established_iff, and_assoc]
 
 /-- 防误报；不作为缺陷入库；待法学复核。类推六个月与不设明定期限两个候选均未核验，
 并在再办理义务成立、第二次答复已经发生但超过六个月时产生分歧；本定理不以任一候选
