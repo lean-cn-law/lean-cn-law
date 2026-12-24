@@ -2,14 +2,14 @@
 
 This topic verifies Articles 2(2) and 4 of the [Taiwan Compatriots Investment Protection Law](http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304364.html). The text was adopted on 5 March 1994, amended on 3 September 2016 and again on 28 December 2019, and has been in force since 1 January 2020. The Lean module is `CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation`; registration is in `data/semantic_coverage/taiwan-investment-protection.json` (`cn_05_018`).
 
-The law had no registered semantic evidence; this topic follows the roadmap's Layer-3 focused-verification track to add one economic-law statute without classifying a defect.
+The law previously had semantic evidence registered only for Articles 5, 6 and 10 by the [Proceeds topic](taiwan-investment-proceeds.md); this topic follows the roadmap's Layer-3 focused-verification track to cover Articles 2(2) and 4 without overlapping those provisions or classifying a defect.
 
 ### Sources and duplicate check
 
 - Article 2(2): “本法所称台湾同胞投资是指台湾地区的公司、企业、其他经济组织或者个人作为投资者在其他省、自治区和直辖市投资。”
 - Article 4: “国家对台湾同胞投资者的投资不实行国有化和征收；在特殊情况下，根据社会公共利益的需要，对台湾同胞投资者的投资可以依照法律程序实行征收，并给予相应的补偿。”
 - Both quotations were checked word-for-word against the official page above on 14 December 2026.
-- `python scripts/semantic_coverage.py --uncovered` listed `cn_05_018` as unregistered, and no open PR had this law in its title. The existing `results/admin_regs/faults.jsonl` candidate `7eb4e97fb47d` only records a cross-level definition difference between Article 2(2) and Article 2(1) of the implementing regulation. This topic does not repeat that definition comparison; it verifies investment scope and the Article 4 structure.
+- `cn_05_018` already had Articles 5, 6 and 10 registered by the [Proceeds topic](taiwan-investment-proceeds.md); this topic adds only Articles 2(2) and 4 without overlapping those provisions, and no open PR covers those two provisions. The existing `results/admin_regs/faults.jsonl` candidate `7eb4e97fb47d` only records a cross-level definition difference between Article 2(2) and Article 2(1) of the implementing regulation. This topic does not repeat that definition comparison; it verifies investment scope and the Article 4 structure.
 - The module does not directly apply Article 20 of the Foreign Investment Law. The two laws have different addressees and referral relationships; the foreign-investor compensation standard cannot simply be transplanted to Taiwan compatriot investors. That comparison remains background for legal review, not a Lean theorem.
 
 ### Investment scope
