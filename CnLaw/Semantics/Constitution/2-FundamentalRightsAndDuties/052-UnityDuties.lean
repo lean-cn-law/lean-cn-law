@@ -20,14 +20,14 @@ formalized_article article52
   retained_from .enacted1982
   where
   | S maintainUnity source 52 "1"  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定义务主体的国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "两项维护义务共用公民主体。" }
-    | VERB  -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
+    | VERB model maintenance := (maintainUnity.obligation, maintainUnity.maintain)  -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
       | VERB "有", { explanation := "将义务归于公民。", value := .term maintainUnity.obligation }
       | NOUN  -- AI 层级原文：名词短语｜维护国家统一和全国各民族团结的义务
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜维护国家统一和全国各民族团结的
@@ -70,16 +70,13 @@ formalized_article article52
           | PART "的", { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "规定公民的义务，不在本条增设处罚。" }
       , { formalization := fun node =>
-          model maintenance :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-              (maintainUnity.obligation, maintainUnity.maintain)) =>
           model maintenanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (national : ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
                 (ethnic : ObjectId → ObjectId → ObjectId →
                   PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId → FactStatus) =>
-              let due := maintenance.activeStatus (scope, identity event person country citizen)
+              let due := maintenance.activeStatus (scope, identity event person country)
               let action := maintenance.effect.2
               (due, national event person action nationalUnity, ethnic event person action ethnicUnity)) => node }
     | PUNCT "。"

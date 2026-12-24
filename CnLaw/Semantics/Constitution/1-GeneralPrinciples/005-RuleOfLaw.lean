@@ -128,16 +128,17 @@ formalized_article article5
   | S constitutionalSupremacy source 5 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜一切法律、行政法规和地方性法规都不得同宪法相抵触。
       source 5 "3" retained_from .amended1999
+    model rule := constitutionalSupremacy.modality
     | NOUN  -- AI 层级原文：名词短语｜一切法律、行政法规和地方性法规
       | DET "一切" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "与后面的「都」相应，三种规范都逐一受约束。" }
-      | NOUN  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
+      | NOUN .any collect instruments condition  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
         | NOUN "法律" export_term nationalLawTerm =>
             model nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }
         | PUNCT "、"
-        | NOUN .conj export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
+        | NOUN .conj condition adminHead export_term administrativeRegulationTerm  -- AI 层级原文：名词短语｜行政法规
           | NOUN "行政" =>
               model administrativeScope : ObjectId := ⟨"cn.constitution.art5.administrativeScope"⟩ =>
                 { explanation := "行政性质限定这里的法规类别；不是对所有行政文件的判断。" }
@@ -150,7 +151,7 @@ formalized_article article5
         | CCONJ "和" =>
             model regulations := legalUnity.coordinate =>
                 { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
-        | NOUN .conj export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
+        | NOUN .conj condition localHead export_term localRegulationTerm  -- AI 层级原文：名词短语｜地方性法规
           | ADJ "地方性" =>
               model localScope : ObjectId := ⟨"cn.constitution.art5.localScope"⟩ =>
                 { explanation := "地方性限定这里的法规类别；不据此推定每一时点的制发机关。" }
@@ -160,7 +161,7 @@ formalized_article article5
           , { description := "这里只列规范类别，不向早期版本回填现行制发主体。"
               formalization := fun node =>
                 model localRegulation := constitutionalSupremacy.localHead => node }
-    | VERB  -- AI 层级原文：动词短语｜都不得同宪法相抵触
+    | VERB condition conflict  -- AI 层级原文：动词短语｜都不得同宪法相抵触
       | ADV "都" =>
           model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "分别覆盖原句列出的每一类规范，不要求三类同时成立。" }
@@ -185,8 +186,6 @@ formalized_article article5
               { explanation := "是否抵触是需要独立证据的关系，不从规范类型本身推导。" }
       , { description := "同一候选规范的类型、适用范围与抵触事实都须先核对。",
           formalization := fun node =>
-            model rule :=
-              ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalSupremacy.modality) =>
             model conflictStatus :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force classified conflicts =>
@@ -195,9 +194,7 @@ formalized_article article5
                    constitutionalSupremacy.modality == .prohibition then
                   rule.activeStatus
                     (force,
-                      (constitutionalSupremacy.regulations constitutionalSupremacy.administrativeRegulation
-                        constitutionalSupremacy.localRegulation).foldl
-                          (fun acc kind => acc.or (classified kind)) (classified constitutionalSupremacy.nationalLaw),
+                      classified,
                       constitutionalSupremacy.checkConflict conflicts
                         (constitutionalSupremacy.against constitutionalSupremacy.constitution
                           constitutionalSupremacy.conflict))
@@ -363,7 +360,7 @@ formalized_article article5
         | VERB "违反" =>
             model violation : ObjectId := ⟨"cn.constitution.art5.violatesApplicableLaw"⟩ =>
               { explanation := "是否违反需对同一行为和适用的具体法源另行核查。" }
-        | NOUN  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .any model rule := accountability.modality  -- AI 层级原文：名词短语｜宪法和法律
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "违反所涉法源之一。" }
@@ -399,15 +396,13 @@ formalized_article article5
               model accountabilityAction := accountability.pursuit => node }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
           formalization := fun node =>
-            model rule :=
-              ((CompiledCondition.fact.prepend .any).withScope.toRule accountability.modality) =>
             model accountabilityStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force check =>
                 if accountability.quantified == .universal && accountability.modality == .duty then
                   let (constitution, laws) := accountability.violationSources
                     accountability.constitution accountability.laws
-                  rule.activeStatus (force, check constitution accountability.violation,
+                  accountability.rule.activeStatus (force, check constitution accountability.violation,
                     check laws accountability.violation)
                 else .undetermined) =>
             model accountabilityOutcome :
@@ -431,23 +426,22 @@ formalized_article article5
   | S noPrivilege source 5 "4" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜任何组织或者个人都不得有超越宪法和法律的特权。
       source 5 "5" retained_from .amended1999
+    model rule := noPrivilege.modality
     | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
           model subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "组织和个人均不预先排除，具体主体类型另核。" }
-      | NOUN  -- AI 层级原文：名词短语｜组织或者个人
+      | NOUN .any model eligible  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
             use_term prohibitUndermine.organizationTerm =>
               model organization : ObjectId := ⟨"cn.constitution.art5.organizations"⟩ =>
                 { explanation := "复用主体类别的术语标识，不从第一条自动采用某个限缩解释。" }
-        | CCONJ "或者" =>
-            model eligible := FactStatus.or =>
-                { explanation := "组织或个人任一类别成立即可。" }
+        | CCONJ "或者", { explanation := "组织或个人任一类别成立即可。", value := .term noPrivilege.eligible.combinePair }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
               model person : ObjectId := ⟨"cn.constitution.art5.persons"⟩ =>
                 { explanation := "主体可属于个人分支，不要求同时是组织。" }
-    | VERB  -- AI 层级原文：动词短语｜都不得有超越宪法和法律的特权
+    | VERB condition privilege  -- AI 层级原文：动词短语｜都不得有超越宪法和法律的特权
       | ADV "都" =>
           model each : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "把禁令分别加在两类主体上，不要求主体既是人又是组织。" }
@@ -481,10 +475,6 @@ formalized_article article5
               { explanation := "禁令指超越宪法和法律的特权，不把任何依法设定的权限或豁免都视为违法。" }
       , { description := "任一主体分支均适用；具体权利须先有证据证明超越了宪法和法律。",
           formalization := fun node =>
-            model rule :=
-              (CompiledCondition.fact.prepend .all
-                |>.splitFirst noPrivilege.eligible
-                |>.withScope |>.toRule noPrivilege.modality) =>
             model privilegeStatus :
               (FactStatus → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) → FactStatus) :=
@@ -493,7 +483,7 @@ formalized_article article5
                    noPrivilege.modality == .prohibition then
                   let target := noPrivilege.restrictedPrivilege noPrivilege.privilege noPrivilege.exceeds
                     (noPrivilege.boundaries noPrivilege.constitution noPrivilege.laws)
-                  rule.activeStatus (force, subject noPrivilege.organization, subject noPrivilege.person,
+                  noPrivilege.rule.activeStatus (force, subject noPrivilege.organization, subject noPrivilege.person,
                     violates noPrivilege.possession target.subject target.property.1 target.property.2)
                 else .undetermined) => node }
     | PUNCT "。"
@@ -538,11 +528,11 @@ private def exactAddresses (edition : String) :=
 
 
 #guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, .established, .established) == .established
+  (.established, (fun _ => .established), .established) == .established
 #guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, .undetermined, .established) == .undetermined
+  (.established, (fun _ => .undetermined), .established) == .undetermined
 #guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, .established, .negated) == .negated
+  (.established, (fun _ => .established), .negated) == .negated
 example : complianceDuty.stateAuthorityTerm.exportedModel.value =
     complianceDuty.stateOrganClassFor := rfl
 #guard complianceDuty.stateOrganClassFor complianceDuty.organState == some complianceDuty.stateOrgans
@@ -737,6 +727,42 @@ private def statuses : List Organization.FactStatus := [.established, .negated, 
     some (⟨"actor"⟩, if category == key "enterpriseAndInstitutionOrganizations"
       then Organization.FactStatus.negated.or institution else .negated)).map List.length) ==
   [some 2, some 0, none]
+
+
+-- Independently read the condition operands in source order.
+open CnLaw.Organization in
+#guard (accountability.syntax.fieldOccurrence? ``accountability.rule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .any &&
+  (ClauseTree.compilePredicates part).toOption.any fun plan =>
+    plan.inputs == [`constitution, `laws] &&
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun x => states.all fun y =>
+      let read := fun k => if k == accountability.constitution then x else if k == accountability.laws then y else .undetermined
+      plan.evaluate (read, fun _ => .undetermined) ==
+        accountability.rule.activeStatus (.established, x, y)
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (noPrivilege.syntax.fieldOccurrence? ``noPrivilege.rule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `organization [`person, `privilege]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      let expected := (a.or b).and c
+      plan.evaluate (a, b, c) == expected &&
+        noPrivilege.rule.activeStatus (.established, a, b, c) == expected
+
+-- Each matching type is sufficient. Contradiction remains a separate fact.
+open constitutionalSupremacy in
+#guard instruments == [nationalLaw, administrativeRegulation, localRegulation]
+open constitutionalSupremacy in
+#guard statuses.all fun force => statuses.all fun law => statuses.all fun admin =>
+  statuses.all fun localRule => statuses.all fun clash =>
+    let classify := fun key =>
+      if key == nationalLaw then law else if key == administrativeRegulation then admin
+      else if key == localRegulation then localRule else .undetermined
+    let expected := force.and (((law.or admin).or localRule).and clash)
+    constitutionalSupremacy.rule.activeStatus (force, classify, clash) == expected &&
+      conflictStatus force classify (fun _ _ => clash) == expected
 
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/

@@ -4,7 +4,6 @@ import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Syntax.SemanticCompleteness
 import CnLaw.Kernel.Norm
-import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.Continuity
 import CnLaw.Syntax.RuleConditions
@@ -146,7 +145,7 @@ formalized_article article2
         use_term popularSovereignty.peopleTerm as actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
-    | VERB .all  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
+    | VERB model management := NKind.right  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
       | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
@@ -228,30 +227,21 @@ formalized_article article2
                     { explanation := "「社会事务」是本款第三项管理对象类别，与前两项并列且同样受到依法及方式限定。"
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
-      , { description := "法律依据和具体方式均需核实，同样适用于三项管理；满足两点也不等于授予职权。"
+      , { description := "本款按人民参与管理的权利理解。三项管理均须核实法律依据和具体方式，缺证不否定权利本身，也不授予机关职权。"
           formalization := fun node =>
             model meansScope : (PropertyAttribution ObjectId ObjectId) :=
               ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
-            model managementPlan :=
-              (CnLaw.Syntax.ClauseTree.compileInputs publicManagement.syntax
-                [(`legalBasis, fun (read : (ObjectId → ObjectId → FactStatus) ×
-                    (ObjectId → ObjectId → FactStatus)) =>
-                    read.1 publicManagement.statute publicManagement.legalBasis),
-                 (`channels, fun read => read.2 publicManagement.channel meansScope.subject)]) =>
             model managementContext :=
-              (fun statute channels =>
-                match publicManagement.managementPlan with
-                | .ok plan => plan.evaluate (statute, channels)
-                | .error _ => .undetermined) =>
+              (fun (statute channels : ObjectId → ObjectId → FactStatus) =>
+                publicManagement.management.activeStatus (.established, fun key =>
+                  if key == publicManagement.legalBasis then statute publicManagement.statute key
+                  else if key == meansScope.subject then channels publicManagement.channel key
+                  else .undetermined)) =>
             model managementConditions :=
               (fun (basis means : FactStatus) =>
                 publicManagement.managementContext (fun _ _ => basis) (fun _ _ => means)) =>
             model managementInputsFor :=
-              (fun actor action matter (evidence : ObjectId → ObjectId → FactStatus) =>
-                match publicManagement.managementPlan with
-                | .ok plan => plan.inScope publicManagement.actor publicManagement.actions actor action matter
-                    (fun _ => evidence matter, fun _ => evidence matter)
-                | .error _ => none) =>
+              (CnLaw.Syntax.RelationClaims.inScope publicManagement.management) =>
             model managementAt :=
               (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt Day) (event method : ObjectId)
                   actor action matter =>
@@ -435,36 +425,32 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
       !managementScopeMatches { row with tree := wrong } &&
       wrong.sharedAdjunctAttachments.length == (if both then 0 else 3)
 
-/-- error: a condition phrase requires exactly one typed root field -/
+/-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
 #check
   (| S
     | VERB
-      | ADP .adjunction
+      | ADP .adjunction condition
         | ADP "依照"
         | NOUN "规定"
-      | ADP .adjunction
+      | ADP .adjunction condition
         | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
       | VERB
-        | VERB "管理"
-      , { description := "", formalization := fun node =>
-            model group : ConditionGrouping := .all => node })
+        | VERB "管理")
 
-/-- error: a condition phrase requires exactly one typed root field -/
+/-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
 #check
   (| S
     | VERB
-      | ADP .adjunction
+      | ADP .adjunction condition
         | ADP "依照"
         | NOUN "法律" => model statute : ObjectId := ⟨"law"⟩ => {}
         | NOUN "规定" => model basis : ObjectId := ⟨"basis"⟩ => {}
-      | ADP .adjunction
+      | ADP .adjunction condition
         | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
       | VERB
-        | VERB "管理"
-      , { description := "", formalization := fun node =>
-            model group : ConditionGrouping := .all => node })
+        | VERB "管理")
 
 -- Exercise the production compiler on the same two scope mutations.
 private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
@@ -545,12 +531,25 @@ open CnLaw.Objects
 
 private def managementRule := publicManagement.model.expected
 
+-- Exercise evidence cannot determine the existence or holder of the right.
+#guard managementRule.management.effect.1 == .right
+#guard managementRule.management.effect.2.1 == popularSovereignty.holder
+#guard managementRule.management.effect.2.2.map (·.2.1) ==
+  [managementRule.stateAffairs, managementRule.economyCulture, managementRule.socialAffairs]
+#guard
+  let original := managementRule.management
+  let changed := { original with effect := (original.effect.1, managementRule.action, original.effect.2.2) }
+  let check := fun (rule : type_of% managementRule.management) => CnLaw.Syntax.RelationClaims.inScope rule managementRule.actor
+    managementRule.action managementRule.stateAffairs (fun _ _ => .established)
+  check original == some .established && check changed == none
+
+
 -- A change of matter cannot admit a different holder, whatever the evidence.
 example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus)
     (outside : (actor == publicManagement.actor) = false) :
     publicManagement.managementInputsFor actor action matter facts = none := by
-  simp [publicManagement.managementInputsFor, CnLaw.Syntax.CompiledCondition.inScope, outside]
-  split <;> rfl
+  simp [publicManagement.managementInputsFor, CnLaw.Syntax.RelationClaims.inScope,
+    publicManagement.management, outside]
 
 -- Independent source keys and arbitrary facts detect cross-matter reads,
 -- even when a finite sample has equal values for two matters.
@@ -755,7 +754,7 @@ private def definitionControl (change : Norm → Norm → Norm) :=
   fun s => align snapshot [article2.reviewProjection] s.source == .positionUnavailable .unavailableEdition
 
 #guard match align snapshot [article2.reviewProjection] management.reading.source with
-  | .aligned [r] => r.kind == .right && r.cond == ["依照法律规定"] &&
+  | .aligned [r] => r.kind == .right && management.expected.management.effect.1 == r.kind && r.cond == ["依照法律规定"] &&
       management.expected.legalBasis.key == "cn.constitution.art2.legalBasis" &&
       management.expected.channels.key == "cn.constitution.channelsAndForms" &&
       publicManagement.managementConditions .established .undetermined == .undetermined

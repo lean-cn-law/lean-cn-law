@@ -30,7 +30,7 @@ private def model := prohibitDetentionAndSearch.model.expected
 #guard_msgs in
 #check
   (| S
-    | VERB .all
+    | VERB condition
       | VERB "决定" => ClauseTree.writtenToken .VERB "决定"
       | VERB "执行" .conj => model action : ObjectId := ⟨"test.execution"⟩ => {})
 

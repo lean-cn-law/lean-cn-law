@@ -151,15 +151,11 @@ formalized_article article18
           , { description := "依法的限定覆盖两个谓语；投资须核对在中国，合作须核对中国方面的企业或其他经济组织。",
               formalization := fun node =>
                 model permit :=
-                  (CompiledCondition.fact.combine permitInvestment.eitherPartner CompiledCondition.fact
-                    |> CompiledCondition.fact.combine permitInvestment.withPartner
-                    |> CompiledCondition.fact.combine FactStatus.or
-                    |>.splitFirst permitInvestment.investIn
-                    |>.prepend .all |>.splitFirst FactStatus.and
-                    |>.contramap (fun (foreignLink, enterprise, economicOrg, person, rest) =>
-                      (permitInvestment.foreignScope foreignLink
-                        (permitInvestment.orPerson (permitInvestment.organizations enterprise economicOrg) person), rest))
-                    |>.withScope |>.toRule permitInvestment.permissionKind) =>
+                  (scopedRule permitInvestment.permissionKind
+                    (fun (foreignLink, enterprise, economicOrg, person, target, investment, location, joint, a, b) =>
+                      FactStatus.and (FactStatus.and
+                        (permitInvestment.foreignScope foreignLink (permitInvestment.orPerson (permitInvestment.organizations enterprise economicOrg) person)) target)
+                        (FactStatus.or (permitInvestment.investIn investment location) (permitInvestment.withPartner joint (permitInvestment.eitherPartner a b))))) =>
                 model permissionFor :
                   (FactStatus → (ObjectId → FactStatus) →
                     (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) →
@@ -217,8 +213,9 @@ formalized_article article18
     | PUNCT "。"
 
   | S entitiesComply source 18 "2"
+    model rule := entitiesComply.kind
     -- AI 层级原文：句子｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。
-    | NOUN  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
+    | NOUN condition scope  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国境内的
         | ADP "在" =>
             model within := FactStatus.and =>
@@ -323,7 +320,6 @@ formalized_article article18
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
       , { formalization := fun node =>
-            model rule := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule entitiesComply.kind) =>
             model complianceDuty :
               (FactStatus → (ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun scope evidence => do
@@ -391,11 +387,8 @@ formalized_article article18
       , { description := "保护的是回指对象的合法权益，不以本句顶替个案的资格和权利证据。",
           formalization := fun node =>
             model protection :=
-              (CompiledCondition.fact.combine protectEntities.holderScope
-                  (CompiledCondition.fact.contramap protectEntities.entityScope)
-                |>.combine protectEntities.protectedWhen CompiledCondition.fact
-                |>.contramap (fun (scope, target, lawful) => ((scope, target), lawful))
-                |>.toRule protectEntities.protectionKind) =>
+              (ruleFor protectEntities.protectionKind
+                (fun (scope, target, lawful) => protectEntities.protectedWhen (protectEntities.holderScope scope (protectEntities.entityScope target)) lawful)) =>
             model protectionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × FactStatus)) :=
@@ -451,6 +444,15 @@ private def permit := permitInvestment.permit
 #guard permit.activeStatus
   (.established, .established, .established, .negated, .negated, .established,
     .established, .negated, .negated, .negated, .negated) == .negated
+
+-- The same typed qualifier belongs to the complete subject in each edition.
+#guard (entitiesComply.syntax.fieldOccurrence? ``entitiesComply.scope).any fun (_, owner) =>
+  owner.value.cat.conditionInput == some ``entitiesComply.scope &&
+  String.join (owner.components.map (·.text)) == "在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业"
+#guard (entitiesComply.syntax.compileInputs [(``entitiesComply.scope, id (α := FactStatus))]).toOption.any fun plan =>
+  [FactStatus.established, .negated, .undetermined].all fun status =>
+    entitiesComply.rule.activeStatus (.established, status) == plan.evaluate status
+#guard (entitiesComply.syntax.compileInputs [(``entitiesComply.foreignEnterprise, id (α := FactStatus))]).toOption.isNone
 
 private def scope := entitiesComply.scope
 private def protection := protectEntities.protection

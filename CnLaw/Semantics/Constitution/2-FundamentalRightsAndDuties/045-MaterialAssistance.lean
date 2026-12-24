@@ -28,7 +28,10 @@ formalized_article article45
   where
   | S materialAssistance source 45 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    model rightToAssistance :=
+        (materialAssistance.entitlement, materialAssistance.assistance,
+         materialAssistance.providerState, materialAssistance.providerSociety)
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "按我国公民身份取证。" }
       | NOUN "公民" =>
@@ -39,18 +42,18 @@ formalized_article article45
       | ADP "在", { explanation := "引出资格条件。", value := .term materialAssistance.conditions }
       | NOUN  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力的情况
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜年老、疾病或者丧失劳动能力的
-          | NOUN  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力
-            | ADJ "年老" =>
-                model oldAge : ObjectId := ⟨"cn.constitution.art45.oldAge"⟩ =>
+          | NOUN .any  -- AI 层级原文：名词短语｜年老、疾病或者丧失劳动能力
+            | ADJ condition  -- AI 层级原文：形容词短语｜年老
+              | ADJ "年老" =>
+                  model oldAge : ObjectId := ⟨"cn.constitution.art45.oldAge"⟩ =>
                   { explanation := "年龄属于本条保护的情形；确切适用标准另核。" }
             | PUNCT "、"
-            | NOUN "疾病" .conj =>
-                model illness : ObjectId := ⟨"cn.constitution.art45.illness"⟩ =>
+            | NOUN .conj condition  -- AI 层级原文：名词短语｜疾病
+              | NOUN "疾病" =>
+                  model illness : ObjectId := ⟨"cn.constitution.art45.illness"⟩ =>
                   { explanation := "疾病是一项独立情形，不要求同时年老。" }
-            | CCONJ "或者" =>
-                model either := FactStatus.or =>
-                  { explanation := "三项择一，不要求共同成立。" }
-            | VERB .conj  -- AI 层级原文：动词短语｜丧失劳动能力
+            | CCONJ "或者", { explanation := "三项择一，不要求共同成立。", value := .term materialAssistance.rightToAssistance }
+            | VERB .conj condition lost  -- AI 层级原文：动词短语｜丧失劳动能力
               | VERB "丧失" =>
                   model lost : ObjectId := ⟨"cn.constitution.art45.lost"⟩ =>
                     { explanation := "本项核劳动能力丧失，而非仅处于失业。" }
@@ -96,13 +99,6 @@ formalized_article article45
             model legalRight : ObjectId := ⟨"cn.constitution.art45.legalRight"⟩ =>
               { explanation := "以法定情形和公民身份为前提。" }
       , { formalization := fun node =>
-          model rightToAssistance :=
-            (((CompiledCondition.fact.atNode materialAssistance.citizen).sameCase FactStatus.and
-                ([materialAssistance.oldAge, materialAssistance.illness].foldr
-                  (fun key rest => (CompiledCondition.fact.atNode key).sameCase materialAssistance.either rest)
-                  (CompiledCondition.fact.atNode materialAssistance.lost))).withScope.toRule
-              (materialAssistance.entitlement, materialAssistance.assistance,
-               materialAssistance.providerState, materialAssistance.providerSociety)) =>
           model assistanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (citizenship : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -119,9 +115,10 @@ formalized_article article45
     | PUNCT "。"
   | S developAssistanceSystems source 45 "1"
     -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
-        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | VERB model developmentRule := (developAssistanceSystems.development, developAssistanceSystems.supportedRight, developAssistanceSystems.systems)  -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
       | VERB "发展" =>
           model development : NKind := .duty =>
             { explanation := "国家发展三项保障事业，区别给付权的取得条件。" }
@@ -169,10 +166,6 @@ formalized_article article45
                   { explanation := "医疗卫生事业整体承接第二十一条。" }
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
-          model developmentRule :=
-            ((CompiledCondition.fact.atNode developAssistanceSystems.stateActor).withScope.toRule
-              (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
-                developAssistanceSystems.systems)) =>
           model systemsAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -251,7 +244,10 @@ formalized_article article45
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB  -- AI 层级原文：动词短语｜帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育
+    | VERB model arrangementRule :=
+        (disabilitySupport.assistance, disabilitySupport.supporterState,
+         disabilitySupport.supporterSociety, disabilitySupport.areas)
+      -- AI 层级原文：动词短语｜帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育
       | VERB "帮助" =>
           model assistance : NKind := .duty =>
             { explanation := "提供安排上的帮助，不替当事人决定职业、学习或居住。" }
@@ -262,32 +258,34 @@ formalized_article article45
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的公民的
           | NOUN  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾的公民
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的
-              | NOUN "盲" =>
-                  model visualDisability : ObjectId := ⟨"cn.constitution.art45.visualDisability"⟩ =>
-                    { explanation := "法条原字；表示视觉方面的残疾。" }
-              | PUNCT "、"
-              | NOUN "聋" .conj =>
-                  model hearingDisability : ObjectId := ⟨"cn.constitution.art45.hearingDisability"⟩ =>
-                    { explanation := "法条原字；表示听觉方面的残疾。" }
-              | PUNCT "、"
-              | NOUN "哑" .conj =>
-                  model speechDisability : ObjectId := ⟨"cn.constitution.art45.speechDisability"⟩ =>
-                    { explanation := "法条原字；表示言语方面的残疾。" }
-              | CCONJ "和", { explanation := "并列列举与其他残疾。", value := .term disabilitySupport.beneficiary }
-              | VERB .conj  -- AI 层级原文：动词短语｜其他有残疾
-                | DET "其他",
-                  { explanation := "仅指列举之外的残疾。", value := .term disabilitySupport.otherDisability }
-                | VERB "有" =>
-                    model has : ObjectId := ⟨"cn.constitution.art45.has"⟩ =>
-                      { explanation := "核同一公民的残疾证据。" }
-                | NOUN "残疾" =>
-                    model otherDisability : ObjectId := ⟨"cn.constitution.art45.otherDisability"⟩ =>
-                      { explanation := "其他残疾独立纳入，不取决于是否属于列举三类。" }
+              | NOUN .any collect disabilities condition  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾
+                | NOUN "盲" =>
+                    model visualDisability : ObjectId := ⟨"cn.constitution.art45.visualDisability"⟩ =>
+                      { explanation := "法条原字；表示视觉方面的残疾。" }
+                | PUNCT "、"
+                | NOUN "聋" .conj =>
+                    model hearingDisability : ObjectId := ⟨"cn.constitution.art45.hearingDisability"⟩ =>
+                      { explanation := "法条原字；表示听觉方面的残疾。" }
+                | PUNCT "、"
+                | NOUN "哑" .conj =>
+                    model speechDisability : ObjectId := ⟨"cn.constitution.art45.speechDisability"⟩ =>
+                      { explanation := "法条原字；表示言语方面的残疾。" }
+                | CCONJ "和", { explanation := "并列列举与其他残疾。", value := .term disabilitySupport.beneficiary }
+                | VERB .conj condition otherDisability  -- AI 层级原文：动词短语｜其他有残疾
+                  | DET "其他",
+                    { explanation := "仅指列举之外的残疾。", value := .term disabilitySupport.otherDisability }
+                  | VERB "有" =>
+                      model has : ObjectId := ⟨"cn.constitution.art45.has"⟩ =>
+                        { explanation := "核同一公民的残疾证据。" }
+                  | NOUN "残疾" =>
+                      model otherDisability : ObjectId := ⟨"cn.constitution.art45.otherDisability"⟩ =>
+                        { explanation := "其他残疾独立纳入，不取决于是否属于列举三类。" }
               | PART "的", { explanation := "修饰公民。", value := .term disabilitySupport.beneficiary }
-            | NOUN "公民" =>
-                use_term protectListedOwnership.citizenTerm =>
-                  model beneficiary := protectListedOwnership.citizen =>
-                    { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
+            | NOUN condition  -- AI 层级原文：名词短语｜公民
+              | NOUN "公民" =>
+                  use_term protectListedOwnership.citizenTerm =>
+                    model beneficiary := protectListedOwnership.citizen =>
+                      { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
           | PART "的", { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
         | NOUN collect areas  -- AI 层级原文：名词短语｜劳动、生活和教育
           | NOUN "劳动" =>
@@ -302,19 +300,13 @@ formalized_article article45
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。" }
       , { formalization := fun node =>
-          model arrangementRule :=
-            (((CompiledCondition.fact.atNode disabilitySupport.beneficiary).sameCase FactStatus.and
-                (CompiledCondition.fact.atNodes [disabilitySupport.visualDisability, disabilitySupport.hearingDisability,
-                  disabilitySupport.speechDisability, disabilitySupport.otherDisability] FactStatus.any)).withScope.toRule
-              (disabilitySupport.assistance, disabilitySupport.supporterState, disabilitySupport.supporterSociety,
-               disabilitySupport.areas)) =>
           model arrangementsAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (citizenship : ObjectId → ObjectId → FactStatus)
                 (disability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (helped : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let due := arrangementRule.activeStatus (scope, fun k =>
-                if k == beneficiary then citizenship person k else disability event person has k)
+              let due := arrangementRule.activeStatus
+                (scope, disability event person has, citizenship person beneficiary)
               let (_, stateActor, society, targets) := arrangementRule.effect
               targets.map fun target =>
                 let actual := fun provider => helped event person provider arrange target
@@ -353,6 +345,91 @@ private def claim (condition : ObjectId) (eligibility citizen : FactStatus) : Fa
   right.activeStatus (.established, fun k =>
     if k == materialAssistance.citizen then citizen else one condition eligibility k)
 
+-- Missing observations remain linked to the actual rule. A resolved
+-- disjunction does not ask for evidence of its unused branches.
+open CnLaw.Organization in
+#guard
+  let states : List FactStatus := [.negated, .established, .undetermined]
+  states.all fun c => states.all fun age => states.all fun sick => states.all fun loss =>
+    let observe := fun k =>
+      if k == materialAssistance.citizen then c
+      else if k == materialAssistance.oldAge then age
+      else if k == materialAssistance.illness then sick
+      else if k == materialAssistance.lost then loss else .undetermined
+    let expected := c.and (age.or (sick.or loss))
+    (materialAssistance.syntax.queryRule materialAssistance.model
+      (clause_field materialAssistance.model.Shape.rightToAssistance)
+      .established observe).toOption.any fun answer =>
+        answer.status == expected &&
+        answer.established?.isSome == (expected == .established) &&
+        answer.pending.isEmpty == (expected != .undetermined) &&
+        answer.observations == [(`citizen, c), (`oldAge, age), (`illness, sick), (`lost, loss)] &&
+        answer.pending == (if expected != .undetermined then [] else
+          (if c == .undetermined then [`citizen] else []) ++
+          (if age.or (sick.or loss) != .undetermined then [] else
+            [(`oldAge, age), (`illness, sick), (`lost, loss)].filterMap fun (key, state) =>
+              if state == .undetermined then some key else none))
+
+-- The candidate belongs to the supplied instance. Scope and exception
+-- uncertainty are not missing observations on the qualification leaves.
+open CnLaw.Organization in
+#guard
+  let selected := materialAssistance.model
+  let observed : ObjectId → FactStatus := fun _ => .established
+  let modified := { right with effect := (.permission, right.effect.2), blocked := fun _ => .undetermined }
+  let alternative := { selected with expected := { selected.expected with rightToAssistance := modified } }
+  (materialAssistance.syntax.queryRule alternative
+    (clause_field materialAssistance.model.Shape.rightToAssistance) .established observed).toOption.any fun answer =>
+      answer.candidate.expected.1 == .permission && answer.status == .undetermined &&
+      answer.exception == .undetermined && answer.pending.isEmpty && answer.established?.isNone
+
+#guard
+  let selected := materialAssistance.model
+  let inconsistent := { right with applies := fun _ => .negated }
+  let changed := { selected with expected := { selected.expected with rightToAssistance := inconsistent } }
+  match materialAssistance.syntax.queryRule changed
+    (clause_field materialAssistance.model.Shape.rightToAssistance)
+    .established (fun (_ : ObjectId) => FactStatus.established) with
+  | .error .incompatibleEffects => true
+  | _ => false
+
+
+-- The same missing qualification is reportable only while this reading applies.
+#guard (materialAssistance.retainedBinding .enacted1982).any fun binding =>
+  let context := (⟨binding.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
+    fun actual _ (facts : ObjectId → FactStatus) =>
+      (materialAssistance.syntax.queryRule { binding.model with expected := actual }
+        (clause_field materialAssistance.model.Shape.rightToAssistance)
+        .established facts).toOption⟩ :
+      Terminology.QueryContext materialAssistance.model.Shape (ObjectId → FactStatus) Nat _)
+  let ask := fun day => binding.queryUseAt context article45.sourceWindow TemporalValidity.dateClock day
+    (fun k => if k == materialAssistance.citizen then .established else .undetermined)
+  (ask 19821203).isNone && (ask 19880412).isNone &&
+    (ask 19821204).any fun answer =>
+      answer.candidate.reading.source == binding.model.reading.source &&
+      (answer.conditions? binding.model materialAssistance.syntax).isSome &&
+      (materialAssistance.retainedBinding .amended1988).any (fun other =>
+        other.model.reading.source.quotation == binding.model.reading.source.quotation &&
+        (answer.conditions? other.model materialAssistance.syntax).isNone) &&
+      ({ answer with path := ⟨[999]⟩ }.conditions? binding.model materialAssistance.syntax).isNone &&
+      answer.status == .undetermined && answer.pending == [`oldAge, `illness, `lost]
+
+-- Independent positional check against the same source subtree. Identity
+-- and a qualifying circumstance must refer to the same observation.
+private def possibilities : List FactStatus := [.negated, .established, .undetermined]
+#guard (materialAssistance.syntax.fieldOccurrence? ``materialAssistance.rightToAssistance).any fun (_, part) =>
+  (part.compileTuple `citizen [`oldAge, `illness, `lost]).toOption.any fun plan =>
+    possibilities.all fun c => possibilities.all fun age =>
+      possibilities.all fun sick => possibilities.all fun loss =>
+        let observe := fun k =>
+          if k == materialAssistance.citizen then c
+          else if k == materialAssistance.oldAge then age
+          else if k == materialAssistance.illness then sick
+          else if k == materialAssistance.lost then loss else .undetermined
+        let result := right.activeStatus (.established, observe)
+        result == plan.evaluate (c, age, sick, loss) &&
+          result == c.and (age.or (sick.or loss))
+
 #guard [materialAssistance.oldAge, materialAssistance.illness, materialAssistance.lost].all (fun reason =>
   claim reason .established .established == .established &&
   claim reason .negated .established == .negated &&
@@ -375,13 +452,27 @@ private def supports := servicesForMilitaryFamilies.model.expected.applicableSer
   [.negated, .negated, .undetermined]
 
 #guard arrangements.effect.2.2.2.eraseDups.length == 3
+#guard (disabilitySupport.syntax.fieldOccurrence? ``disabilitySupport.arrangementRule).any fun (_, part) =>
+  (part.compileTuple `visualDisability
+    [`hearingDisability, `speechDisability, `otherDisability, `beneficiary]).toOption.any fun plan =>
+    let statuses := [FactStatus.established, .negated, .undetermined]
+    statuses.all fun citizen => statuses.all fun visual => statuses.all fun hearing =>
+      statuses.all fun speech => statuses.all fun other =>
+        let read := fun k =>
+          if k == disabilitySupport.visualDisability then visual
+          else if k == disabilitySupport.hearingDisability then hearing
+          else if k == disabilitySupport.speechDisability then speech
+          else if k == disabilitySupport.otherDisability then other else .undetermined
+        let result := arrangements.activeStatus (.established, read, citizen)
+        result == plan.evaluate (visual, hearing, speech, other, citizen) &&
+          result == citizen.and (visual.or (hearing.or (speech.or other)))
 #guard [disabilitySupport.visualDisability, disabilitySupport.hearingDisability,
     disabilitySupport.speechDisability, disabilitySupport.otherDisability].all (fun reason =>
-  arrangements.activeStatus (.established, fun k =>
-    if k == disabilitySupport.beneficiary then .established else one reason .established k) == .established)
-#guard arrangements.activeStatus (.established, fun k =>
-  if k == disabilitySupport.beneficiary then .established else .undetermined) == .undetermined
-#guard arrangements.activeStatus (.established, one disabilitySupport.beneficiary) == .negated
+  arrangements.activeStatus
+    (.established, one reason .established, .established) == .established)
+#guard arrangements.activeStatus
+  (.established, (fun _ => .undetermined), .established) == .undetermined
+#guard arrangements.activeStatus (.established, one disabilitySupport.beneficiary, .established) == .negated
 
 #guard materialAssistance.termEntries.any (fun r => r.spelling == "物质帮助" && r.declaresTerm)
 #guard developAssistanceSystems.termEntries.any (fun r => r.spelling == "社会保险" && r.declaresTerm)

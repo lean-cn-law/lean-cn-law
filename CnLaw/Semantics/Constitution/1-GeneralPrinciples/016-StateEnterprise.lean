@@ -137,14 +137,9 @@ formalized_article article16
               model legalScope : ObjectId := ⟨"cn.constitution.art16.statutoryManagementScope"⟩ =>
                   { explanation := "新版仍须在法律规定的范围内。" }
         | ADP "内" =>
-            model right :
-              (Bool → CnLaw.RulePair.Rule
-                (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-              (fun hasLegacy =>
-                CompiledCondition.fact.combine
-                  (if hasLegacy then FactStatus.and else fun _ _ => .established) CompiledCondition.fact
-                  |>.prepend .all |>.splitFirst FactStatus.and
-                  |>.withScope |>.toRule NKind.right) =>
+            model right :=
+              (fun (hasLegacy : Bool) => scopedRule NKind.right
+                (fun (a, b, c, d) => FactStatus.and (FactStatus.and a b) (if hasLegacy then FactStatus.and c d else .established))) =>
                 { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。" }
       | VERB through .amended1988 model original :=  -- AI 层级原文：动词短语｜，有经营管理的自主权
           (holding, oldOperation, oldManagement, oldRight)
@@ -241,7 +236,7 @@ formalized_article article16
         , { description := "职工代表大会是明列方式；其他方式开放但仍须合法。" }
       | PUNCT "，"
       | VERB "实行" =>
-          model democracy := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
+          model democracy := (CnLaw.Syntax.scopedRule NKind.duty) =>
               { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
       | NOUN export_term democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>

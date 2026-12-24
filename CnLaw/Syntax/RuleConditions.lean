@@ -9,12 +9,6 @@ namespace CnLaw.Syntax
 
 open CnLaw.Organization
 
-inductive ConditionError where
-  | invalidScope | incompatibleEffects
-  | missingRoot | missingOperand | ungroupedOperands | nonLeafOperand
-  | unresolvedInput (key : Lean.Name) | duplicateInput
-  deriving DecidableEq, Repr
-
 open Objects (ObjectId)
 
 /-- A prohibition can safeguard a right or constrain a power. The link needs
@@ -58,55 +52,37 @@ def RelationClaims.linkedProhibition {Instant Facts : Type}
         | .object id => observed who e [(⟨"role.authorityObject"⟩, id)]
         | .unidentified => fun _ => .undetermined)))
 
-/-- A source fact may be evaluated against any evidence context. Missing facts stay unknown. -/
-structure CompiledCondition (Facts : Type) where
-  evaluate : Facts → FactStatus
-  inputs : List Lean.Name
-
-private def combineCondition (group : ConditionGrouping)
-    (first : CompiledCondition Facts) (rest : List (CompiledCondition Facts)) :
-    CompiledCondition Facts :=
-  match group with
-  | .not inner =>
-    let positive := combineCondition inner first rest
-    ⟨fun facts => (positive.evaluate facts).not, positive.inputs⟩
-  | .all | .any =>
-    let evaluate := fun facts =>
-      rest.foldl (fun status operand =>
-        if group == .any then status.or (operand.evaluate facts) else status.and (operand.evaluate facts))
-        (first.evaluate facts)
-    ⟨evaluate, first.inputs ++ rest.flatMap (·.inputs)⟩
-
-/-- Use exactly the same three-valued fold in binary projections and syntax. -/
 def ConditionGrouping.combinePair (group : ConditionGrouping) (a b : FactStatus) : FactStatus :=
-  (combineCondition (Facts := Unit) group ⟨fun _ => a, []⟩ [⟨fun _ => b, []⟩]).evaluate ()
+  group.evaluate a [b]
 
 /-- A distributive modifier is a condition of the group directly governing
 it. Reuse the same occurrence paths as the sentence projection. A marker
 buried inside a single conjunct cannot govern the other members. -/
 private def ClauseTree.validConditionScopes (tree : ClauseTree Component) : Bool := Id.run do
-  let nodes := tree.positionedSubtrees
-  let scopes := nodes.filterMap fun (path, part) =>
-    if part.value.terminal?.isNone && part.value.cat.conditionInput.isSome then
-      some path.toList
+  let scopes := tree.positionedSubtrees.filterMap fun (path, part) =>
+    if let .phrase c .adjunction := part.value then
+      if c.conditionInput.isSome then
+        some path.toList
+      else none
     else none
   if scopes.isEmpty then return true
   let some projected := tree.layout.tree? (tree.components.map (·.text)) | return false
   let edges := projected.sharedAdjunctAttachments
   return scopes.all fun path =>
-    nodes.any (fun (address, parent) =>
-      address.toList == path.dropLast && parent.value.cat.conditionGrouping.isSome) &&
+    !path.isEmpty &&
+    (tree.subtreeAt ⟨path.dropLast⟩).any (·.value.cat.conditionGrouping.isSome) &&
     edges.any (fun edge => edge.source == path && edge.distribution == .distributive)
 
-/-- Unmarked syntax with one condition simply passes it through. Unmarked syntax
-with multiple conditions is ambiguous, never silently interpreted as an AND. The
-caller resolves source anchors into typed fact queries, not token strings. -/
-def ClauseTree.compileCondition (tree : ClauseTree Component)
-    (fact : Lean.Name → Option (Facts → FactStatus)) :
-    Except ConditionError (CompiledCondition Facts) := do
+/-- The authoring pass resolves the default conjunction at its own
+scope. Do not group independent rules when inspecting the resulting tree. -/
+private def ClauseTree.foldOperands (tree : ClauseTree Component)
+    (combine : ConditionGrouping → Result → List Result → Result)
+    (fact : ClauseCategory Component → Lean.Name → Option (Facts → Result))
+    (subject : Option (Lean.Name × ClauseTree Component) := none) :
+    Except ConditionError (CompiledCondition Facts Result) := do
   unless tree.validConditionScopes do throw .invalidScope
-  let compiled := tree.fold fun label children => do
-    let resolved : List (Option (CompiledCondition Facts)) ← children.mapM id
+  let compile := fun (part : ClauseTree Component) => part.fold fun label children => do
+    let resolved : List (Option (CompiledCondition Facts Result)) ← children.mapM id
     let parts := resolved.filterMap id
     if let some (.conditional, support, focus) := label.cat.link then
       let (some i, some j) := (support, focus) | throw .invalidScope
@@ -122,30 +98,396 @@ def ClauseTree.compileCondition (tree : ClauseTree Component)
         unless group.isNone && part.inputs == [name] &&
             note.any (·.adjunctDistribution == .distributive) do throw .invalidScope
         return some part
-      unless label.terminal?.isSome && parts.isEmpty && group.isNone do throw .nonLeafOperand
-      let some resolve := fact name | throw (.unresolvedInput name)
+      unless (label.terminal?.isSome || label.cat.fields.contains name) && parts.isEmpty && group.isNone do
+        throw .nonLeafOperand
+      let some resolve := fact label.cat name | throw (.unresolvedInput name)
       return some ⟨resolve, [name]⟩
-    match group, parts with
-    | some _, [] => throw .missingOperand
-    | some grouping, first :: rest => return some (combineCondition grouping first rest)
-    | none, [] => return none
-    | none, [only] => return some only
-    | none, _ => throw .ungroupedOperands
-  match ← compiled with
+    CompiledCondition.ofChildren combine group parts
+  let localPlan ← compile tree
+  let compiled ← match subject with
+    | none => pure localPlan
+    | some (key, owner) => do
+      unless owner.validConditionScopes do throw .invalidScope
+      let some shared ← compile owner | throw .missingOperand
+      unless shared.inputs == [key] do throw .invalidScope
+      CompiledCondition.ofChildren combine (some .all) (shared :: localPlan.toList)
+  match compiled with
   | none => throw .missingRoot
   | some condition =>
       unless condition.inputs.eraseDups.length == condition.inputs.length do throw .duplicateInput
       return condition
 
 
+private def ClauseTree.compileOperands (tree : ClauseTree Component)
+    (fact : ClauseCategory Component → Lean.Name → Option (Facts → FactStatus)) :
+    Except ConditionError (CompiledCondition Facts) :=
+  tree.foldOperands ConditionGrouping.evaluate fact
+
+/-- A selected effect, its original condition scope and the observations
+on this case. Pending keys point back into the tree; they do not form a
+conjunction. In particular an unresolved disjunction stays a disjunction. -/
+structure ConditionalConclusion (Effect : Type) where
+  candidate : LegalModel Effect
+  field : Lean.Name
+  path : GornAddress
+  subject : Option (GornAddress × Lean.Name)
+  scope : FactStatus
+  exception : FactStatus
+  observations : List (Lean.Name × FactStatus)
+  pending : List Lean.Name
+  status : FactStatus
+
+/-- Follow a generated dependency only to the unique subject of this
+sentence. Do not search inside other predicates or embedded clauses. -/
+private def ClauseTree.subjectFor (tree part : ClauseTree Component) :
+    Except ConditionError (Option (GornAddress × Lean.Name)) := do
+  let some key := part.value.cat.conditionSubject | return none
+  let [(owner, index)] := tree.children.zipIdx.filter (fun (child, _) =>
+    child.value.cat.dependency == some .nsubj) | throw .invalidScope
+  unless (owner.positionedSubtrees.any fun (_, t) => t.value.cat.conditionInput == some key) do
+    throw .invalidScope
+  return some (⟨[index]⟩, key)
+
+/-- Resolve on the selected realization only. A path alone does not
+identify a condition across editions. The chosen reading stays on the candidate. -/
+def ConditionalConclusion.conditions? (answer : ConditionalConclusion Effect)
+    (model : LegalModel Model) (tree : ClauseTree Component) :
+    Option (ClauseTree Component) := do
+  if answer.candidate.reading.source != model.reading.source ||
+      String.join (tree.components.map (·.text)) != model.reading.source.quotation then none
+  else
+    let (path, part) ← tree.fieldOccurrence? answer.field
+    let .ok subject := tree.subjectFor part | none
+    if path == answer.path && subject == answer.subject then some part else none
+
+/-- Only established effects may be used without their requirements. -/
+def ConditionalConclusion.established? (answer : ConditionalConclusion Effect) :
+    Option (LegalModel Effect) :=
+  if answer.status == .established then some answer.candidate else none
+
+private structure Assessment where
+  status : FactStatus
+  observations : List (Lean.Name × FactStatus)
+  pending : List Lean.Name
+
+private def Assessment.group (op : ConditionGrouping) (head : Assessment)
+    (rest : List Assessment) : Assessment :=
+  let status := op.evaluate head.status (rest.map (·.status))
+  ⟨status, head.observations ++ rest.flatMap (·.observations),
+    if status == .undetermined then head.pending ++ rest.flatMap (·.pending) else []⟩
+
+/-- Bind a source operand to its evidence reader before evaluating a case.
+An unsupported role fails resolution even when another branch would suffice. -/
+class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
+  /-- Adapt the resolved observations to the selected rule, without
+  rereading any evidence or guessing an operand from its position. -/
+  input : Facts → List (Lean.Name × FactStatus) → Option Input :=
+    by exact fun facts _ => some facts
+  reader {Component : Type u} : ClauseCategory Component → Lean.Name → Option (Facts → FactStatus)
+  orderedKeys : Option (List Lean.Name) := none
+  subjectReader : Option (ObjectId → Facts → FactStatus) := none
+
+private def ConditionEvidence.compile {Component : Type u} (binding : ConditionEvidence.{u} Facts Input)
+    (tree : ClauseTree Component) (combine : ConditionGrouping → Result → List Result → Result)
+    (observe : Lean.Name → FactStatus → Result)
+    (subject : Option (Lean.Name × ClauseTree Component) := none) :
+    Except ConditionError (CompiledCondition Facts Result) := do
+  let shared := subject.map Prod.fst
+  if binding.subjectReader.isSome && shared.isNone then throw .invalidScope
+  let plan ← tree.foldOperands combine (subject := subject) fun cat key => do
+    let read ← match binding.subjectReader with
+      | some byIdentity =>
+        if shared == some key then byIdentity <$> cat.conditionObject else binding.reader cat key
+      | none => binding.reader cat key
+    return fun facts => observe key (read facts)
+  if let some keys := binding.orderedKeys then
+    let expected := if binding.subjectReader.isSome then shared.toList ++ keys else keys
+    unless plan.inputs == expected do throw .missingOperand
+  return plan
+
+@[instance_reducible] private def ConditionEvidence.ofReaders (readers : List (Lean.Name × (Facts → FactStatus))) :
+    ConditionEvidence.{u} Facts where
+  reader _ key := readers.lookup key
+  orderedKeys := some (readers.map Prod.fst)
+
+@[instance_reducible] def ConditionEvidence.single (name : Lean.Name) (read : Facts → FactStatus) :
+    ConditionEvidence.{u} Facts := .ofReaders [(name, read)]
+
+/-- Evidence for a named condition is ordinarily one observation. When
+the selected node itself denotes a rule, its existing case type and
+applicability determine that observation, including any exception. -/
+class ConditionOperand (Value : Type v) (Facts : outParam Type) where
+  observe : Value → Facts → FactStatus
+
+instance (priority := low) : ConditionOperand Value FactStatus where
+  observe _ := id
+
+instance : ConditionOperand (RulePair.Rule Facts Effect FactStatus) Facts where
+  observe := RulePair.Rule.activeStatus
+
+@[instance_reducible] def ConditionEvidence.product (left : ConditionEvidence.{u} A)
+    (right : ConditionEvidence.{u} B) : ConditionEvidence.{u} (A × B) where
+  reader cat key := match left.reader cat key, right.reader cat key with
+    | some read, none => some (fun facts => read facts.1)
+    | none, some read => some (fun facts => read facts.2)
+    | _, _ => none
+  orderedKeys := List.append <$> left.orderedKeys <*> right.orderedKeys
+
+instance : ConditionEvidence (ObjectId → FactStatus) where
+  reader category _ := do
+    let key ← category.conditionObject
+    return fun facts => facts key
+
+/-- Read a coordinated collection using its source keys and bound objects. -/
+@[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
+    ConditionEvidence.{u} (ObjectId → FactStatus) where
+  reader category key := do
+    guard (keys.contains key)
+    (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader category key
+  orderedKeys := some keys
+
+/-- An identity lookup can supply a single status when the source has
+exactly one bound operand. The source, not the caller, identifies it. -/
+instance : ConditionEvidence (ObjectId → FactStatus) FactStatus where
+  reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
+  input _ observations := match observations with
+    | [(_, status)] => some status
+    | _ => none
+
+instance : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus)) where
+  reader category _ := do
+    let key ← category.conditionObject
+    match category.dependency with
+    | none | some .conj => return fun facts => facts.1 key
+    | some .advmod | some .amod => return fun facts => facts.2 key
+    | _ => none
+
+/-- A shared subject is resolved by identity on its own source node.
+Only the predicate's local slots belong to the positional interface. -/
+@[instance_reducible] def ConditionEvidence.withSubject (binding : ConditionEvidence.{u} Facts) :
+    ConditionEvidence.{u} ((ObjectId → FactStatus) × Facts) where
+  reader cat key := do
+    let read ← binding.reader cat key
+    return fun facts => read facts.2
+  orderedKeys := binding.orderedKeys
+  subjectReader := some fun key facts => facts.1 key
+
+/-- A generated sentence projection and its declaration refer to the
+same node. Keep the complete sentence namespace. Projections on user
+records are left alone. The tree must still contain that exact node. -/
+private def sourceNode : Lean.Name → Lean.Name
+  | .str (.str (.str sentence "model") "Shape") field => sentence.str field
+  | node => node
+
+/-- Resolving the evidence belongs to the selected source and its
+reading. It cannot depend on the result we are about to construct. -/
+private def ClauseTree.matchesReading (tree : ClauseTree Component) (reading : LegalModel.ConceptReading) : Bool :=
+  String.join (tree.components.map (·.text)) == reading.source.quotation
+
+private def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree Component)
+    (evidence : ConditionEvidence.{u} Facts Input) (name : Lean.Name) :
+    Except ConditionError (GornAddress × Option (GornAddress × Lean.Name) ×
+      CompiledCondition Facts Assessment) := do
+    let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
+    let subject ← tree.subjectFor part
+    let owner := subject.bind fun (address, key) => (tree.subtreeAt address).map (key, ·)
+    let plan ← evidence.compile part Assessment.group (subject := owner) fun key value =>
+      ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩
+    return (path, subject, plan)
+
+private theorem getPrepared_eq {result : Except ConditionError α} {value : α}
+    (h : result = .ok value) (valid : result.toOption.isSome = true) :
+    result.toOption.get valid = value := by subst result; rfl
+
+/-- Bind a generated effect against the selected source, before any
+sentence result exists. Reject invalid scopes during elaboration. -/
+def ClauseTree.deriveRule {Component : Type u} (tree : ClauseTree Component)
+    (reading : LegalModel.ConceptReading) (node : Lean.Name)
+    (evidence : ConditionEvidence.{u} Facts) (effect : Effect)
+    (valid : (tree.matchesReading reading && (tree.prepareConditions evidence node).toOption.isSome) = true := by decide +kernel) :
+    RulePair.Rule (FactStatus × Facts) Effect FactStatus :=
+  let ready := (tree.prepareConditions evidence node).toOption.get (Bool.and_eq_true_iff.mp valid).2
+  { applies := fun (scope, facts) => scope.and (ready.2.2.evaluate facts).status
+    blocked := fun _ => .negated
+    effect }
+
+@[simp] theorem ClauseTree.deriveRule_effect {Component : Type u} (tree : ClauseTree Component)
+    (reading : LegalModel.ConceptReading) (node : Lean.Name)
+    (evidence : ConditionEvidence.{u} Facts) (effect : Effect) (valid) :
+    (tree.deriveRule reading node evidence effect valid).effect = effect := rfl
+
+open Lean Elab Tactic Meta in
+/-- Produce a kernel-checked specialization of a tree-derived applicability function. -/
+def specializeApplicability : TacticM Unit := do
+  let goal ← getMainGoal
+  let type ← goal.getType
+  let #[domain, predicate] := type.getAppArgs | throwError "expected a certified predicate"
+  let some (_, _, rhs) := predicate.bindingBody!.eq? | throwError "expected applicability equality"
+  let f ← withoutModifyingEnv do
+    for operation in [``FactStatus.and, ``FactStatus.or, ``FactStatus.not] do
+      setReducibilityStatus operation .irreducible
+    -- Keep source operands as named references. Use dependencies of the
+    -- closed inputs, so unrelated registered declarations are never scanned.
+    let env ← getEnv
+    for name in rhs.getUsedConstants do
+      if formalizedNodePayloadTag.hasTag env name then
+        setReducibilityStatus name .irreducible
+      if let some info := env.find? name then
+        if let some body := info.value? then
+          for dep in body.getUsedConstants do
+            if formalizedNodePayloadTag.hasTag env dep then
+              setReducibilityStatus dep .irreducible
+    withTransparency .default <| reduce rhs
+  let ctor := mkConst ``Subtype.mk type.getAppFn.constLevels!
+  goal.assign (mkAppN ctor #[domain, predicate, f, ← mkEqRefl f])
+
+/-- Specialize the applicability of a source-derived rule at elaboration. The
+kernel checks the specialization by reflexivity before erasing its certificate.
+Case evidence stays an argument. -/
+def ClauseTree.specializeRule (rule : RulePair.Rule Facts Effect FactStatus)
+    (checked : { f : Facts → FactStatus // f = rule.applies } := by
+      run_tac CnLaw.Syntax.specializeApplicability) :
+    RulePair.Rule Facts Effect FactStatus :=
+  { rule with applies := checked.val }
+
+@[simp] theorem ClauseTree.specializeRule_effect (rule : RulePair.Rule Facts Effect FactStatus)
+    (checked) : (ClauseTree.specializeRule rule checked).effect = rule.effect := rfl
+
+/-- A proof concerns the applicability function of the actual field and
+the evidence adapter selected for this query. It is erased before execution. -/
+def ClauseTree.RuleAgrees [evidence : ConditionEvidence.{u} Facts Input] {Component : Type u}
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus)) : Prop :=
+  ∀ valid scope facts supplied,
+    let ready := (tree.prepareConditions evidence (sourceNode field.name)).toOption.get valid
+    let trace := ready.2.2.evaluate facts
+    evidence.input facts trace.observations = some supplied →
+      (field.select model.expected).applies (scope, supplied) = scope.and trace.status
+
+/-- Retain the selected field while elaborating its evidence parameter. -/
+abbrev ClauseTree.FieldEvidence {Component : Type u} (_ : ClauseTree Component) (Facts : Type)
+    (_ : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus)) :=
+  ConditionEvidence.{u} Facts Input
+
+open Lean Elab Tactic Meta in
+/-- Obtain the existing evidence argument of a generated source rule. Its
+type must accept the caller's facts. The supplied model is checked by
+`queryRule` even when it differs from the default source model. -/
+def sourceRuleEvidence : TacticM Unit := withMainContext do
+  let goal ← getMainGoal
+  let expected ← instantiateMVars (← goal.getType)
+  let field := expected.getAppArgs.back!
+  let key ← reduceEval (α := Name) (← mkAppM ``LegalModel.ClauseField.name #[field])
+  let decl ← mkConstWithFreshMVarLevels (sourceNode key)
+  let reader ← withoutModifyingEnv do
+    setReducibilityStatus ``ClauseTree.specializeRule .irreducible
+    setReducibilityStatus ``ClauseTree.deriveRule .irreducible
+    let rule ← whnf decl
+    let rule ← match_expr rule with
+      | ClauseTree.specializeRule _ _ original _ => whnf original
+      | _ => pure rule
+    match_expr rule with
+    | ClauseTree.deriveRule _ _ _ _ _ _ binding _ _ => pure binding
+    | _ => throwError "the referenced node has no generated condition binding"
+  unless ← isDefEq (← inferType reader) expected do
+    throwError "the supplied facts do not match the source rule"
+  goal.assign reader
+
+/-- Query an already selected reading at the unique rule occurrence. Use
+the supplied instance for both effect and applicability. A scope or
+exception observation is separate from the facts at the source leaves. -/
+def ClauseTree.queryRule {Component : Type u}
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (facts : Facts)
+    (evidence : tree.FieldEvidence Facts field := by first | infer_instance | run_tac sourceRuleEvidence)
+    (agreement : Option (PLift (tree.RuleAgrees (evidence := evidence) model field)) := by
+      first
+      | refine some ⟨?_⟩; intro valid scope facts supplied ready trace h; change some facts = some supplied at h; cases h; dsimp only [trace, ready]
+        run_tac Lean.withoutModifyingEnv do
+          Lean.setReducibilityStatus ``Option.get .irreducible
+          Lean.Elab.Tactic.evalTactic (← `(tactic| rfl))
+      | refine some ⟨?_⟩; intro valid scope facts supplied ready trace h
+        have sameInput := Option.some.inj h
+        subst supplied
+        rfl
+      | exact none) :
+    Except ConditionError (ConditionalConclusion Effect) :=
+  if !tree.matchesReading model.reading then .error .invalidScope else
+  match tree.prepareConditions evidence (sourceNode field.name) with
+  | .error e => .error e
+  | .ok (path, subject, plan) =>
+    let rule := field.select model.expected
+    do
+      let trace := plan.evaluate facts
+      let some supplied := evidence.input facts trace.observations | throw .missingOperand
+      let input := (scope, supplied)
+      let applicable := scope.and trace.status
+      if agreement.isNone then
+        unless rule.applies input == applicable do throw .incompatibleEffects
+      let exception := rule.blocked input
+      let status := applicable.and exception.not
+      return ⟨⟨model.reading, rule.effect⟩, sourceNode field.name, path, subject, scope, exception, trace.observations,
+        if status == .undetermined then trace.pending else [], status⟩
+
+theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Input] {Component : Type u}
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    {agreement : Option (PLift (tree.RuleAgrees (evidence := evidence) model field))}
+    (scope : FactStatus) (facts : Facts) (answer : ConditionalConclusion Effect)
+    (h : tree.queryRule (evidence := evidence) model field scope facts (agreement := agreement) = .ok answer) :
+    ∃ input, evidence.input facts answer.observations = some input ∧
+      answer.status = (field.select model.expected).activeStatus (scope, input) ∧
+      answer.candidate.expected = (field.select model.expected).effect := by
+  unfold ClauseTree.queryRule at h
+  split at h
+  · contradiction
+  cases hp : tree.prepareConditions evidence (sourceNode field.name) with
+  | error err => rw [hp] at h; contradiction
+  | ok ready =>
+    obtain ⟨path, subject, plan⟩ := ready
+    rw [hp] at h
+    dsimp only at h
+    cases hi : evidence.input facts (plan.evaluate facts).observations with
+    | none => rw [hi] at h; contradiction
+    | some input =>
+      rw [hi] at h
+      cases agreement with
+      | some proof =>
+        have hv : (tree.prepareConditions evidence (sourceNode field.name)).toOption.isSome = true := by rw [hp]; rfl
+        have agreed := proof.down hv scope facts input
+        dsimp only at agreed
+        rw [getPrepared_eq hp] at agreed
+        have ha := agreed hi
+        simp [pure, Except.pure] at h
+        subst answer
+        exact ⟨input, hi, by simp [RulePair.Rule.activeStatus, ha], rfl⟩
+      | none =>
+        by_cases ha : (field.select model.expected).applies (scope, input) =
+            scope.and (plan.evaluate facts).status
+        · simp [ha, pure, Except.pure] at h
+          subst answer
+          exact ⟨input, hi, by simp [RulePair.Rule.activeStatus, ha], rfl⟩
+        · simp [ha] at h
+
+def ClauseTree.compileCondition (tree : ClauseTree Component)
+    (fact : Lean.Name → Option (Facts → FactStatus)) :
+    Except ConditionError (CompiledCondition Facts) :=
+  tree.compileOperands fun _ => fact
+
+/-- Read each bound predicate in its original role. Only explicitly grouped
+conditions contribute. A missing binding or unsupported role is a structural
+error, separate from an unknown observation in a valid case. -/
+def ClauseTree.compilePredicates (tree : ClauseTree Component) :
+    Except ConditionError (CompiledCondition ((ObjectId → FactStatus) × (ObjectId → FactStatus))) :=
+  tree.compileOperands (inferInstance : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus))).reader
+
 /-- Compile in source order and check all required inputs. A moved operand
 or an unavailable source model cannot silently drop one of the readers. -/
 def ClauseTree.compileInputs (tree : ClauseTree Component)
     (readers : List (Lean.Name × (Facts → FactStatus))) :
-    Except ConditionError (CompiledCondition Facts) := do
-  let result ← tree.compileCondition fun key => readers.lookup key
-  unless result.inputs == readers.map Prod.fst do throw .missingOperand
-  return result
+    Except ConditionError (CompiledCondition Facts) :=
+  (ConditionEvidence.ofReaders readers).compile tree ConditionGrouping.evaluate fun _ => id
 
 /-- A nonempty positional evidence interface. The index counts the
 remaining inputs after the first, so a single input is just a status. -/
@@ -161,13 +503,19 @@ private def tupleReaders (first : Lean.Name) (rest : List Lean.Name) :
     (first, Prod.fst) :: (tupleReaders next names).map fun (key, read) =>
       (key, fun facts => read facts.2)
 
+/-- A positional caller supplies a single independent slot contract for
+both plain evaluation and queries retaining the unresolved conditions. -/
+@[instance_reducible] def ConditionEvidence.tuple (first : Lean.Name) (rest : List Lean.Name) :
+    ConditionEvidence.{u} (EvidenceTuple rest.length) :=
+  .ofReaders (tupleReaders first rest)
+
 /-- Check the caller's positional contract against the realized tree.
 The names fix the meaning of the caller's slots independently of the
 selected edition. Never assign slots by walking an unchecked tree. -/
 def ClauseTree.compileTuple (tree : ClauseTree Component)
     (first : Lean.Name) (rest : List Lean.Name) :
     Except ConditionError (CompiledCondition (EvidenceTuple rest.length)) :=
-  tree.compileInputs (tupleReaders first rest)
+  (ConditionEvidence.tuple first rest).compile tree ConditionGrouping.evaluate fun _ => id
 
 /-- Compile the tree once, leaving the evidence context open. The observation
 may use a dated relation, an authority check or a computed comparison.
@@ -181,12 +529,14 @@ def ClauseTree.conditionPlan (tree : ClauseTree Component)
 /-- Apply a condition to the participant and the action–object pairs of a
 governed coordination. A different participant or event domain is outside
 the rule, independently of what the evidence provider would answer. -/
-def CompiledCondition.inScope [BEq Actor] [BEq Action] [BEq Matter]
-    (plan : CompiledCondition Facts) (subject : Actor)
-    (members : List (Action × Matter × Qualifiers))
-    (actor : Actor) (action : Action) (matter : Matter) (facts : Facts) : Option FactStatus :=
+def RelationClaims.inScope [BEq Actor] [BEq Action] [BEq Matter]
+    (rule : RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+      (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus)
+    (actor : Actor) (action : Action) (matter : Matter)
+    (facts : Matter → ObjectId → FactStatus) : Option FactStatus :=
+  let (_, subject, members) := rule.effect
   if actor == subject && members.any (fun entry => entry.1 == action && entry.2.1 == matter)
-  then some (plan.evaluate facts) else none
+  then some (rule.activeStatus (.established, facts matter)) else none
 
 /-- The caller has already evaluated this input in the selected context.
 It may itself be the applicability of a provision with no other conditions. -/
@@ -274,5 +624,102 @@ def CompiledCondition.toRule (plan : CompiledCondition Facts)
     | none => .negated
     | some plan => plan.evaluate facts
   effect := effect
+
+/-- A scoped effect has one observation of its own validity. A further
+requirement is interpreted in the supplied case, never in the source's
+default case. Exceptions share that case and retain unknown observations. -/
+def ruleFor (effect : Effect) (requirement : Facts → FactStatus := by exact id)
+    (exception : Option (Facts → FactStatus) := none) :
+    RulePair.Rule Facts Effect FactStatus :=
+  (CompiledCondition.fact.contramap requirement).toRule effect
+    (exceptionPlan := exception.map (fun read => CompiledCondition.fact.contramap read))
+
+/-- The first slot is reserved for source and party scope. The remaining
+case may be a fact, a typed node lookup or an independently grouped relation. -/
+def scopedRule (effect : Effect) (requirement : Facts → FactStatus := by exact id) :
+    RulePair.Rule (FactStatus × Facts) Effect FactStatus :=
+  ruleFor effect fun facts => facts.1.and (requirement facts.2)
+
+/-- A bound object or ordered tuple supplies the arguments of an
+observation. The case provider supplies its status, never the syntax. -/
+class Observation (Args : Type) (Reader : outParam Type) where
+  read : Args → Reader → FactStatus
+
+instance : Observation ObjectId (ObjectId → FactStatus) where
+  read key query := query key
+
+instance [Observation Args Reader] : Observation (ObjectId × Args) (ObjectId → Reader) where
+  read args query := Observation.read args.2 (query args.1)
+
+/-- A modality governs the action and its object. Keep one target as a
+singleton so the same query can inspect each member of a coordination. -/
+instance : PhraseComposition NKind (ObjectId × List ObjectId)
+    (RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) where
+  apply kind act := scopedRule (kind, act)
+
+instance : PhraseComposition NKind (ObjectId × ObjectId)
+    (RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) where
+  apply kind act := PhraseComposition.apply kind (act.1, [act.2])
+
+/-- An explicit modality on a predicate with a unique object subject.
+    Keep qualifications in the effect, independent of actor matching. -/
+instance : PhraseComposition (ObjectId × Actions × Target) NKind
+    (RulePair.Rule (FactStatus × ObjectId) (NKind × Actions × Target) FactStatus) where
+  apply args kind := scopedRule (kind, args.2.1, args.2.2) fun who =>
+    FactStatus.ofBool (who == args.1)
+
+namespace RelationClaims
+
+/-- The reference role is separate from the direction in which observations
+may be recorded. Symmetry is an interpretation, never a lexical default. -/
+inductive Orientation where
+  | directed | symmetric
+  deriving DecidableEq
+
+structure RelationalModifier where
+  reference : ObjectId × ObjectId
+  orientation : Orientation
+  key : ObjectId
+  deriving DecidableEq
+
+abbrev QualifiedObject := Objects.PropertyAttribution ObjectId RelationalModifier
+
+instance : PhraseComposition ObjectId RelationalModifier QualifiedObject :=
+  ⟨Objects.PropertyAttribution.mk⟩
+
+/-- Merge observations of one proposition. Reversal is not an extra premise.
+Silence adds no evidence and conflicting observations fail closed. -/
+def qualification (target : QualifiedObject)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  let p := target.property
+  let direct := observe target.subject p.key p.reference.2
+  if p.orientation == .directed then direct else
+    match direct, observe p.reference.2 p.key target.subject with
+    | .undetermined, other | other, .undetermined => other
+    | a, b => if a == b then a else .undetermined
+
+def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) : FactStatus :=
+  let p := target.property
+  let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId), a), (p.reference.1, b)]
+  let direct := roles target.subject p.reference.2
+  let reverse := roles p.reference.2 target.subject
+  -- Select both directions before collapsing evidence. A conflict on
+  -- one side must not look like silence when the reverse side agrees.
+  let relevant := evidence.records.filter fun record =>
+    record.matchesRoles direct || (p.orientation == .symmetric && record.matchesRoles reverse)
+  (({ evidence with records := relevant }.answer p.key []).map FactStatus.ofBool).getD .undetermined
+
+/-- A modifier restricts the object of performance. It cannot switch the
+duty off. Action observations are distinct from complete performance. -/
+def performance (rule : RulePair.Rule Facts (NKind × List ObjectId × QualifiedObject) FactStatus)
+    (facts : Facts) (actions : ObjectId → ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) :=
+  let (kind, steps, target) := rule.effect
+  let due := if kind == NKind.duty then rule.activeStatus facts else FactStatus.undetermined
+  let observations := steps.map fun step => (step, due.and (actions step target.subject))
+  let standard := due.and (qualification target observe)
+  (due, observations, standard, standard.and (FactStatus.all (observations.map Prod.snd)))
+
+end RelationClaims
 
 end CnLaw.Syntax

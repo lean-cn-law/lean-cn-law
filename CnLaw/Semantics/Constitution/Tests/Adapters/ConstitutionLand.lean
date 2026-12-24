@@ -22,7 +22,7 @@ abbrev OwnershipQuery :=
 -- policy is a separate check of the executable model, including missing facts.
 private def validOwnership (query : OwnershipQuery) : Bool :=
   let m := current.expected
-  let holding := urbanLand.urbanHoldingCharacter
+  let holding := m.ownership.effect
   let statuses : List FactStatus := [.established, .negated, .undetermined]
   urbanLand.city.key == "cn.constitution.art10.urbanArea" && urbanLand.land.key == "cn.constitution.art10.land" &&
   urbanLand.state == stateNature.subject && holding.subject == urbanLand.state &&
@@ -32,7 +32,7 @@ private def validOwnership (query : OwnershipQuery) : Bool :=
   statuses.all fun force => statuses.all fun land => statuses.all fun city =>
     let facts := fun key => if key == urbanLand.land then land else if key == urbanLand.city then city else .undetermined
     let status := FactStatus.all [force, land, city]
-    m.applies force (land.and city) == status &&
+    m.ownership.activeStatus (force, city, land) == status &&
     query force facts == (status, if status == .established then some stateNature.subject else none)
 
 -- Select by the model's versioned source and discovered declaration. The

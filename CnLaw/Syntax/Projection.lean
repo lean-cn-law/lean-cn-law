@@ -166,16 +166,6 @@ def NodeProjection.refWord (node : NodeProjection Sentence Subject Value)
     (slot : Lean.Name) (review : SourceComponent Component) : ClauseTree Component :=
   (node.atSlot slot).word review
 
-/-- The tree supplies the punctuation and its native category. These two
-local references supply the legal readings of the already declared members. -/
-def NodeProjection.pairedWord {Sentence Left Right : Type → Type} {Subject : Type}
-    (left : NodeProjection Sentence Subject Left)
-    (right : NodeProjection Sentence Subject Right)
-    (slot : Lean.Name) (review : SourceComponent Component) : ClauseTree Component :=
-  (coordinationGroup (Rest := fun _ => []) left.sentence slot
-    (fun {Instant} _ => left.project Instant)
-    (fun {Instant} _ => right.project Instant) (fun _ => ())).word review
-
 /-- A modifier which introduces a projection once, at this word. The result type
 is fixed; the source checks in `modelAt?` still apply at the selected instant. -/
 def NodeProjection.fixedModifierWord {Sentence : Type → Type} {Subject Value : Type}

@@ -162,6 +162,20 @@ private partial def handwrittenModelAttributes (f : FileMap) (s : Syntax) : List
   else
     s.getArgs.toList.flatMap (handwrittenModelAttributes f)
 
+/-- Only authored syntax is inspected. Locals named applies and consumer
+projections are legitimate, as are query implementations outside articles. -/
+private partial def authoredRulePlans (f : FileMap) (s : Syntax) : List Json :=
+  if s.isIdent && [`CompiledCondition, `CnLaw.Syntax.CompiledCondition, `_root_.CnLaw.Syntax.CompiledCondition].any
+      (fun n => n.isPrefixOf s.getId) then
+    [styleFinding f "handwritten compiled condition in article" s]
+  else
+    match (⟨s⟩ : TSyntax `Lean.Parser.Term.structInstField) with
+    | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) =>
+      if [`applies, `blocked].contains name.getId then
+        [styleFinding f "handwritten rule applicability or exception field" s]
+      else s.getArgs.toList.flatMap (authoredRulePlans f)
+    | _ => s.getArgs.toList.flatMap (authoredRulePlans f)
+
 /-- A direct literal already supplies the token. Grammar-only retained markers
 can inherit their real relation without a handwritten token constructor. -/
 private partial def literalWordWrappers (f : FileMap) (s : Syntax) : List Json :=
@@ -238,6 +252,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
       let lines := layers context.fileMap command
       if includeStyle then
+        style := (authoredRulePlans context.fileMap command).reverse ++ style
         style := (manualSentenceValues context.fileMap command).reverse ++ style
         style := (literalWordWrappers context.fileMap command).reverse ++ style
       let start := (context.fileMap.toPosition (command.getPos?.getD ⟨0⟩)).line

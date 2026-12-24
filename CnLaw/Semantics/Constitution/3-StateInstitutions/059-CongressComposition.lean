@@ -109,7 +109,7 @@ formalized_article article59
           | PART "的", { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
         | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
       , { formalization := fun node =>
-          model root_field standard :
+          model standard :
             (NKind × CnLaw.LegalModel.ScopeQuantifier × ObjectId × ObjectId × ObjectId) :=
             (minoritySeats.obligation, minoritySeats.eachGroup, minoritySeats.minority,
               minoritySeats.seats, minoritySeats.deputy) =>

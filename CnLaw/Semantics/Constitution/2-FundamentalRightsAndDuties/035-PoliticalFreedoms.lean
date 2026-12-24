@@ -21,7 +21,8 @@ formalized_article article35
   where
   | S politicalFreedoms source 35 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    model entitlement := (politicalFreedoms.freedomsByActivity.map Prod.fst)
+    | NOUN condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份所属国家。" }
       | NOUN "公民" =>
@@ -29,6 +30,13 @@ formalized_article article35
             model citizen := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。" }
     | VERB  -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
+      model freedomsByActivity : (List (ObjectId × ObjectId)) :=
+        [(⟨"cn.constitution.art35.freedomOfSpeech"⟩, politicalFreedoms.speech),
+            (⟨"cn.constitution.art35.freedomOfPublication"⟩, politicalFreedoms.publication),
+            (⟨"cn.constitution.art35.freedomOfAssembly"⟩, politicalFreedoms.assembly),
+            (⟨"cn.constitution.art35.freedomOfAssociation"⟩, politicalFreedoms.association),
+            (⟨"cn.constitution.art35.freedomOfProcession"⟩, politicalFreedoms.procession),
+            (⟨"cn.constitution.art35.freedomOfDemonstration"⟩, politicalFreedoms.demonstration)]
       | VERB "有" =>
           model entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
             (fun inScope citizen => inScope.and citizen) =>
@@ -70,16 +78,6 @@ formalized_article article35
       , { description :=
             "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。",
           formalization := fun node =>
-            model root_field freedomsByActivity : List (ObjectId × ObjectId) :=
-              [(⟨"cn.constitution.art35.freedomOfSpeech"⟩, politicalFreedoms.speech),
-              (⟨"cn.constitution.art35.freedomOfPublication"⟩, politicalFreedoms.publication),
-              (⟨"cn.constitution.art35.freedomOfAssembly"⟩, politicalFreedoms.assembly),
-              (⟨"cn.constitution.art35.freedomOfAssociation"⟩, politicalFreedoms.association),
-              (⟨"cn.constitution.art35.freedomOfProcession"⟩, politicalFreedoms.procession),
-              (⟨"cn.constitution.art35.freedomOfDemonstration"⟩, politicalFreedoms.demonstration)] =>
-            model entitlement :=
-              ((CompiledCondition.fact.combine politicalFreedoms.entitlementRelation CompiledCondition.fact).toRule
-                (freedomsByActivity.map Prod.fst)) =>
             model freedomCategory := politicalFreedoms.freedomHead =>
             model freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
@@ -148,6 +146,10 @@ private def query := politicalFreedoms.model.expected.freedomFor
 #guard politicalFreedoms.termEntries.any (fun row => !row.declaresTerm && row.spelling == "公民")
 
 private def associations := politicalFreedoms.model.expected.freedomsByActivity
+#guard (politicalFreedoms.syntax.fieldOccurrence? ``politicalFreedoms.freedomsByActivity).any fun (_, owner) =>
+  String.join (owner.components.map (·.text)) == "有言论、出版、集会、结社、游行、示威的自由"
+#guard (clause_field politicalFreedoms.model.Shape.freedomsByActivity).select
+    { politicalFreedoms.model.expected with freedomsByActivity := [] } == []
 #guard associations.length == 6
 #guard associations.all (fun (freedom, activity) => freedom != activity)
 #guard associations.all (fun (_, activity) =>

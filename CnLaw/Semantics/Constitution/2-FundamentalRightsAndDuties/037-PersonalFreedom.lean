@@ -28,15 +28,18 @@ formalized_article article37
   retained_from .enacted1982
   where
   | S personalFreedomInviolable source 37 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人身自由不受侵犯。
+    model entitlement := (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom)
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人身自由
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+        | NOUN condition citizenClass  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
               { explanation := "公民所属国家复用第三十三条。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model citizenForFreedom := defineCitizenship.recognition =>
+                model citizenClass := defineCitizenship.citizenClass =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
+          , { formalization := fun node =>
+                model citizenForFreedom := defineCitizenship.recognition => node }
         | PART "的",
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
       | NOUN export_term personalFreedomTerm  -- AI 层级原文：名词短语｜人身自由
@@ -56,9 +59,6 @@ formalized_article article37
       , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
           formalization := fun node =>
             model inviolability : NKind := .right =>
-            model entitlement :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-                (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom)) =>
             model protectedSphere :
               (PropertyAttribution ObjectId ObjectId) :=
               ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>
@@ -66,7 +66,7 @@ formalized_article article37
               (ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person scope identity =>
                 entitlement.activeStatus (scope, identity person personalFreedomInviolable.country
-                  defineCitizenship.citizenClass)) => node }
+                  personalFreedomInviolable.citizenClass)) => node }
     | PUNCT "。"
 
   | S arrestProtection source 37 "2"
@@ -81,7 +81,7 @@ formalized_article article37
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
-      | S .conditional .not .all  -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
+      | S .conditional .not  -- AI 层级原文：从句｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行
         | ADV "非" .advmod,
           { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
         | ADP "经", { explanation := "引出法定批准或决定的途径。", value := .term arrestProtection.authorizationRoutes }
@@ -158,8 +158,9 @@ formalized_article article37
                 (do
                   let procedure ← CnLaw.Syntax.ClauseTree.compileTuple arrestProtection.syntax
                     `procuratorateApproval [`procuratorateDecision, `courtDecision, `publicSecurityExecution]
-                  return ((procedure.prepend .all).prepend .all).withScope.toRule
-                    (arrestProtection.arrestModality, arrestProtection.arrest)) =>
+                  return scopedRule (arrestProtection.arrestModality, arrestProtection.arrest)
+                    fun (citizen, arrested, evidence) =>
+                      FactStatus.and citizen (FactStatus.and arrested (procedure.evaluate evidence))) =>
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
@@ -182,7 +183,7 @@ formalized_article article37
           model detentionModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       | VERB  -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
-        | VERB model detentionTest := ConditionGrouping.all  -- AI 层级原文：动词短语｜非法拘禁
+        | VERB model detentionTest condition  -- AI 层级原文：动词短语｜非法拘禁
           | ADV "非法" .advmod =>
               model unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
                 { explanation := "与拘禁证据独立；缺证不判为合法。" }
@@ -206,7 +207,7 @@ formalized_article article37
           | ADV "非法" .advmod =>
               model unlawfulOther : ObjectId := ⟨"cn.constitution.art37.unlawfulOther"⟩ =>
                 { explanation := "与剥夺或者限制的行为类别独立。" }
-          | VERB model libertyTest := ConditionGrouping.any  -- AI 层级原文：动词短语｜剥夺或者限制
+          | VERB .any model libertyTest  -- AI 层级原文：动词短语｜剥夺或者限制
             | VERB  -- AI 层级原文：动词短语｜剥夺
               | VERB "剥夺" =>
                   model deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
@@ -250,27 +251,24 @@ formalized_article article37
                   (PropertyAttribution ObjectId ObjectId) :=
                   ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
                 model freedomConditions :=
-                  ((CompiledCondition.fact.prepend prohibitDetentionAndSearch.detentionTest).combine FactStatus.or
-                      (CompiledCondition.fact.prepend prohibitDetentionAndSearch.libertyTest
-                        |>.prepend .all |>.prepend .all |>.prepend .all)
-                    |>.contramap (fun (citizen, detention, unlawfulDetention, otherMethod, deprivation, restriction, unlawfulOther) =>
-                      ((unlawfulDetention, detention), (citizen, otherMethod, unlawfulOther, deprivation, restriction)))
-                    |>.withScope) =>
+                  (fun (scope, citizen, detention, unlawfulDetention, otherMethod, deprivation, restriction, unlawfulOther) =>
+                    FactStatus.and scope (FactStatus.or (prohibitDetentionAndSearch.detentionTest.combinePair unlawfulDetention detention)
+                      (FactStatus.and citizen (FactStatus.and otherMethod (FactStatus.and unlawfulOther
+                        (prohibitDetentionAndSearch.libertyTest.combinePair deprivation restriction)))))) =>
                 model freedomDeprivationBan :=
-                  (CompiledCondition.toRule prohibitDetentionAndSearch.freedomConditions
-                    (prohibitDetentionAndSearch.detentionModality,
-                      prohibitDetentionAndSearch.personalFreedom)) =>
+                  (ruleFor (prohibitDetentionAndSearch.detentionModality,
+                      prohibitDetentionAndSearch.personalFreedom)
+                    (prohibitDetentionAndSearch.freedomConditions)) =>
                 -- 备选挂接只改变「限制」是否要求「以其他方法」。
                 model freedomRuleForSyntax :
                   (Option Lean.Name → Except SyntaxSelectionError (type_of% prohibitDetentionAndSearch.freedomDeprivationBan)) :=
                   (fun choice => do
                     let tree := prohibitDetentionAndSearch.syntax
                     let original := prohibitDetentionAndSearch.freedomDeprivationBan
-                    let narrow := prohibitDetentionAndSearch.freedomConditions.sameCase FactStatus.or
-                      (CompiledCondition.fact.prepend .all |>.prepend .all |>.withScope
-                        |>.contramap (fun (scope, citizen, _, _, _, _, restriction, unlawfulOther) =>
-                          (scope, citizen, restriction, unlawfulOther)))
-                      |>.toRule original.effect
+                    let narrow := ruleFor original.effect fun facts =>
+                      let (scope, citizen, _, _, _, _, restriction, unlawfulOther) := facts
+                      FactStatus.or (prohibitDetentionAndSearch.freedomConditions facts)
+                        (FactStatus.and scope (FactStatus.and citizen (FactStatus.and restriction unlawfulOther)))
                     let observe := fun (rule : type_of% prohibitDetentionAndSearch.freedomDeprivationBan) facts => rule.activeStatus facts
                     let alternative : SyntaxModelAlternative original observe :=
                       { key := `onlyDeprivation
@@ -288,7 +286,7 @@ formalized_article article37
       | VERB "禁止" =>
           model searchModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
-      | VERB model searchTest := ConditionGrouping.all  -- AI 层级原文：动词短语｜非法搜查公民的身体
+      | VERB model searchTest condition  -- AI 层级原文：动词短语｜非法搜查公民的身体
         | ADV "非法" .advmod =>
             model unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
               { explanation := "只限定身体搜查，不与拘禁的合法性混用。" }
@@ -311,9 +309,8 @@ formalized_article article37
             formalization := fun node =>
               model body := prohibitDetentionAndSearch.searchObject =>
               model bodySearchBan :=
-                (((CompiledCondition.fact.combine (flip prohibitDetentionAndSearch.searchTest.combinePair)
-                    CompiledCondition.fact).prepend .all).withScope.toRule
-                  (prohibitDetentionAndSearch.searchModality, prohibitDetentionAndSearch.body)) =>
+                (scopedRule (prohibitDetentionAndSearch.searchModality, prohibitDetentionAndSearch.body)
+                  (fun (citizen, search, unlawful) => FactStatus.and citizen (prohibitDetentionAndSearch.searchTest.combinePair unlawful search))) =>
               model evidenceFor :
                 (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                   ObjectId → FactStatus) :=
@@ -606,7 +603,7 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
 #check
   (| S
     | VERB
-      | S .conditional .all
+      | S .conditional condition
         | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
         | VERB "执行" .obj => model executeCase : ObjectId := ⟨"test.execution"⟩ => {}
       | VERB
@@ -617,7 +614,7 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
 #check
   (| S
     | VERB
-      | S .conditional .all
+      | S .conditional condition
         | VERB
           | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
           | VERB "决定" .conj => model authorize : ObjectId := ⟨"test.decision"⟩ => {}

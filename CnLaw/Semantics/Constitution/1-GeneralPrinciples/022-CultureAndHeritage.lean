@@ -204,8 +204,8 @@ formalized_article article22
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
             { explanation := "规定保护职责，不确认个案登记或处罚。" }
-      | NOUN  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
-        | NOUN  -- AI 层级原文：名词短语｜名胜古迹
+      | NOUN .any model protection := protectHeritage.protectionKind  -- AI 层级原文：名词短语｜名胜古迹、珍贵文物和其他重要历史文化遗产
+        | NOUN condition historicSites  -- AI 层级原文：名词短语｜名胜古迹
           | NOUN "名胜" =>
               model landmark : ObjectId := ⟨"cn.constitution.art22.landmark"⟩ =>
                 { explanation := "名胜古迹一支的对象范围，不由本句给出名录。" }
@@ -213,7 +213,7 @@ formalized_article article22
               model historicSites : ObjectId := ⟨"cn.constitution.art22.historicSites"⟩ =>
                 { explanation := "名胜古迹属于独立保护类。" }
         | PUNCT "、"
-        | NOUN .conj  -- AI 层级原文：名词短语｜珍贵文物
+        | NOUN .conj condition relic  -- AI 层级原文：名词短语｜珍贵文物
           | ADJ "珍贵" =>
               model precious : ObjectId := ⟨"cn.constitution.art22.precious"⟩ =>
                 { explanation := "文物在本条明确由珍贵限定。" }
@@ -221,7 +221,7 @@ formalized_article article22
               model relic : ObjectId := ⟨"cn.constitution.art22.relic"⟩ =>
                 { explanation := "作为珍贵文物类别的核心对象。" }
         | CCONJ "和", { explanation := "逐项判断保护类别，一项符合即落入保护范围。", value := .term FactStatus.or }
-        | NOUN .conj  -- AI 层级原文：名词短语｜其他重要历史文化遗产
+        | NOUN .conj condition heritage  -- AI 层级原文：名词短语｜其他重要历史文化遗产
           | ADJ "其他" =>
               model other : ObjectId := ⟨"cn.constitution.art22.otherHeritage"⟩ =>
                 { explanation := "开放项仍须有重要历史文化遗产证据。" }
@@ -241,9 +241,6 @@ formalized_article article22
         , { description := "三类保护对象任一成立即可；其他遗产须有重要历史文化遗产的依据。" }
       , { description := "职责并不当然确认个案财物已登记为文物，也未规定处罚。",
           formalization := fun node =>
-            model protection :=
-              (((CompiledCondition.fact.prepend .any).prepend .any).withScope.toRule
-                protectHeritage.protectionKind) =>
             model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope actor evidence =>
@@ -426,4 +423,14 @@ open protectHeritage in
   protectionOn ⟨"other"⟩ historicSites precious == .negated &&
   [important, historicalCharacter, culturalCharacter].all fun key =>
     protectionOn state protectHeritage.heritage key == .undetermined
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (protectHeritage.syntax.fieldOccurrence? ``protectHeritage.protection).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .any &&
+  (ClauseTree.compileTuple part `historicSites [`relic, `heritage]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      protectHeritage.protection.activeStatus (.established, a, b, c) ==
+        plan.evaluate (a, b, c)
 CNLAW-END-TESTS -/

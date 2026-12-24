@@ -21,9 +21,9 @@ formalized_article article33
   retained_from .enacted1982
   where
   | S defineCitizenship source 33 "1"  -- AI 层级原文：句子｜凡具有中华人民共和国国籍的人都是中华人民共和国公民。
-    | NOUN  -- AI 层级原文：名词短语｜凡具有中华人民共和国国籍的人
+    | NOUN model recognition := defineCitizenship.definitionKind condition  -- AI 层级原文：名词短语｜凡具有中华人民共和国国籍的人
       | ADV "凡", { explanation := "凡指符合后述条件的人。", value := .term defineCitizenship.person }
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
+      | VERB .adjunction condition nationality  -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
         | VERB "具有" =>
             model hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
               { explanation := "只以同一人的有效国籍作为本款认定的关系。" }
@@ -49,27 +49,27 @@ formalized_article article33
                 { explanation := "原有公民标识在这里取得国籍定义，不另造同名类别。" }
       , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。",
           formalization := fun node =>
-            model recognition :=
-              ((CompiledCondition.fact.prepend .all).withScope.toRule defineCitizenship.definitionKind) =>
             model recognizeFrom :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun country category inScope evidence =>
                 if country == defineCitizenship.nationalityState && country == defineCitizenship.citizenshipState &&
                   category == defineCitizenship.citizenClass then
                   defineCitizenship.recognition.activeStatus
-                    (inScope, evidence defineCitizenship.person, evidence defineCitizenship.nationality)
+                    (inScope, evidence defineCitizenship.nationality, evidence defineCitizenship.person)
                 else .negated) =>
             model recognizeAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant who scope classify nationalityRecord =>
-                recognition.activeStatus (scope, classify who defineCitizenship.person,
+                defineCitizenship.recognition.activeStatus (scope,
                   nationalityRecord instant who defineCitizenship.nationalityState
-                    defineCitizenship.hasNationality defineCitizenship.nationality)) => node }
+                    defineCitizenship.hasNationality defineCitizenship.nationality,
+                  classify who defineCitizenship.person)) => node }
     | PUNCT "。"
 
   | S equalBeforeLaw source 33 "2"  -- AI 层级原文：句子｜中华人民共和国公民在法律面前一律平等。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    model equality := NKind.right
+    | NOUN condition equalityCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenshipCountry =>
           { explanation := "本国公民适用平等保障。" }
       | NOUN "公民" =>
@@ -92,7 +92,6 @@ formalized_article article33
             { explanation := "法律面前的平等，不由条文推出个案待遇已经相同。" }
       , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。",
           formalization := fun node =>
-            model equality := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.right) =>
             model equalityFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun kind inScope evidence =>
@@ -114,10 +113,11 @@ formalized_article article33
     | PUNCT "。"
 
   | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
-        { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
-    | VERB  -- AI 层级原文：动词短语｜尊重和保障人权
-      | VERB collect actions  -- AI 层级原文：动词短语｜尊重和保障
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
+          { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
+    | VERB model protection := NKind.duty  -- AI 层级原文：动词短语｜尊重和保障人权
+      | VERB .any collect actions condition  -- AI 层级原文：动词短语｜尊重和保障
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。" }
@@ -130,14 +130,13 @@ formalized_article article33
             { explanation := "国家尊重和保障的对象，不附加公民身份条件。" }
       , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。",
           formalization := fun node =>
-            model protection :=
-              (((CompiledCondition.fact.prepend .any).prepend .all).withScope.toRule NKind.duty) =>
             model responsibility :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who action inScope evidence =>
-                if who == respectHumanRights.responsibleState && respectHumanRights.actions.contains action
-                then inScope.and (evidence respectHumanRights.humanRight)
-                else .negated) =>
+                protection.activeStatus
+                  (inScope.and (evidence respectHumanRights.humanRight),
+                   (fun actor => FactStatus.ofBool (who == actor)),
+                   (fun act => FactStatus.ofBool (action == act)))) =>
             model performanceFor :
               (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus)) :=
@@ -149,18 +148,18 @@ formalized_article article33
   | S rightsAndDuties source 33 "3" retained_from .enacted1982 through .amended1999
     -- AI 层级原文：句子｜任何公民享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务。
       source 33 "4" retained_from .amended2004
-    | NOUN  -- AI 层级原文：名词短语｜任何公民
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜任何公民
       | DET "任何", { explanation := "两项规范共享公民主体。", value := .term rightsAndDuties.entitledCitizen }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model entitledCitizen := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。" }
     | VERB  -- AI 层级原文：动词短语｜享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务
-      | VERB  -- AI 层级原文：动词短语｜享有宪法和法律规定的权利
+      | VERB model right := NKind.right  -- AI 层级原文：动词短语｜享有宪法和法律规定的权利
         | VERB "享有" =>
             model enjoy : ObjectId := ⟨"cn.constitution.art33.enjoyRight"⟩ =>
               { explanation := "权利分支，不以前已履行义务为前提。" }
-        | NOUN  -- AI 层级原文：名词短语｜宪法和法律规定的权利
+        | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的权利
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
             | NOUN collect rightSources  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
@@ -178,18 +177,17 @@ formalized_article article33
               model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。" }
         , { formalization := fun node =>
-              model right := ((CompiledCondition.fact.prepend .all).withScope.toRule NKind.right) =>
               model rightFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.right.activeStatus
-                    (inScope, evidence rightsAndDuties.entitledCitizen,
+                    (inScope, evidence,
                       evidence rightsAndDuties.sourcedRight)) =>
               model rightFrom :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person claim classify basis =>
-                  right.activeStatus (scope, classify person rightsAndDuties.entitledCitizen,
+                  right.activeStatus (scope, classify person,
                     basis person claim rightsAndDuties.enjoy rightsAndDuties.rightPrescription)) =>
               model rightUnder :
                 (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
@@ -199,14 +197,14 @@ formalized_article article33
                     rightFrom scope person item classify (evidence sourceId)
                   else .negated) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
+      | VERB .conj model duty := rightsAndDuties.mandatory  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
         | ADV "同时",
           { explanation := "承接同一公民，不设权利先决条件。", value := .term rightsAndDuties.entitledCitizen }
         | AUX "必须" => model mandatory : NKind := .duty => { explanation := "履行义务具有强制性。" }
         | VERB "履行" =>
             model perform : ObjectId := ⟨"cn.constitution.art33.performDuty"⟩ =>
               { explanation := "义务分支，不以享有一项具体权利为前提。" }
-        | NOUN  -- AI 层级原文：名词短语｜宪法和法律规定的义务
+        | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的义务
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
             | NOUN collect dutySources  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
@@ -225,19 +223,17 @@ formalized_article article33
                 { explanation := "义务的依据须分别查证，不将享有权利当作前提。" }
         , { description := "「同时」连接同一主体的两类规范，不把先履行义务设为享有权利的条件。",
             formalization := fun node =>
-              model duty :=
-                ((CompiledCondition.fact.prepend .all).withScope.toRule rightsAndDuties.mandatory) =>
               model dutyFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.duty.activeStatus
-                    (inScope, evidence rightsAndDuties.entitledCitizen,
+                    (inScope, evidence,
                       evidence rightsAndDuties.sourcedDuty)) =>
               model dutyFrom :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person act classify basis =>
-                  duty.activeStatus (scope, classify person rightsAndDuties.entitledCitizen,
+                  duty.activeStatus (scope, classify person,
                     basis person act rightsAndDuties.perform rightsAndDuties.dutyPrescription)) =>
               model dutyUnder :
                 (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
@@ -274,13 +270,17 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDut
 #guard equalBeforeLaw.equality.activeStatus (.established, .established) == .established
 
 #guard respectHumanRights.protection.effect == .duty
-#guard respectHumanRights.protection.activeStatus (.established, .established, .established, .negated)
+#guard (respectHumanRights.syntax.compileTuple `responsibleState [`respect, `protect]).toOption.any fun plan =>
+  let statuses := [FactStatus.established, .negated, .undetermined]
+  statuses.all fun state => statuses.all fun respect => statuses.all fun protect =>
+    let result := respectHumanRights.protection.activeStatus
+      (.established, (fun k => if k == respectHumanRights.responsibleState then state else .undetermined),
+        (fun k => if k == respectHumanRights.respect then respect
+          else if k == respectHumanRights.protect then protect else .undetermined))
+    result == plan.evaluate (state, respect, protect) && result == state.and (respect.or protect)
+#guard rightsAndDuties.right.activeStatus (.established, (fun _ => .established), .established)
   == .established
-#guard respectHumanRights.protection.activeStatus (.established, .established, .negated, .established)
-  == .established
-#guard rightsAndDuties.right.activeStatus (.established, .established, .established)
-  == .established
-#guard rightsAndDuties.duty.activeStatus (.established, .established, .undetermined)
+#guard rightsAndDuties.duty.activeStatus (.established, (fun _ => .established), .undetermined)
   == .undetermined
 
 open CnLaw.Objects
@@ -442,4 +442,52 @@ private def overrideAt (site : Entry) : LocalReading origin context :=
     origin.queryUseAt context [a,a] a CnLaw.TemporalValidity.dateClock 19821204 true == none
   | _ => false
 end CitizenshipUseChecks
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (defineCitizenship.syntax.fieldOccurrence? ``defineCitizenship.recognition).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `nationality [`person]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b =>
+      defineCitizenship.recognition.activeStatus (.established, a, b) ==
+        plan.evaluate (a, b)
+
+-- The two predicates share citizenship, but each must keep its own
+-- qualification when this paragraph moves from 3 to 4.
+#guard (rightsAndDuties.syntax.fieldOccurrence? ``rightsAndDuties.right).any fun (_, rightPart) =>
+  (rightsAndDuties.syntax.fieldOccurrence? ``rightsAndDuties.duty).any fun (_, dutyPart) =>
+    (rightPart.compileTuple `sourcedRight []).toOption.isSome &&
+    (rightPart.compileTuple `sourcedDuty []).toOption.isNone &&
+    (dutyPart.compileTuple `sourcedDuty []).toOption.isSome &&
+    (dutyPart.compileTuple `sourcedRight []).toOption.isNone
+#guard
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun citizen => states.all fun right => states.all fun duty =>
+    let read := fun k => if k == rightsAndDuties.entitledCitizen then citizen
+      else if k == rightsAndDuties.sourcedRight then right
+      else if k == rightsAndDuties.sourcedDuty then duty else .undetermined
+    paired.rightFor .established read == citizen.and right &&
+      paired.dutyFor .established read == citizen.and duty
+
+-- Each direct node model must retain the common identity check while
+-- rejecting the other predicate's local slot, even for equal observations.
+#guard
+  let tree := rightsAndDuties.syntax
+  let ask := fun key
+      (rule : CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) NKind FactStatus)
+      slot (read : ObjectId → FactStatus) (fact : FactStatus) =>
+    tree.queryRule (evidence := .withSubject (.tuple slot []))
+      ⟨rightsAndDuties.model.reading, rule⟩ ⟨key, id⟩ .established (read, fact)
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun citizen => states.all fun qualification =>
+    let read := fun key => if key == rightsAndDuties.entitledCitizen then citizen else .negated
+    [(``rightsAndDuties.right, rightsAndDuties.right, `sourcedRight, `sourcedDuty, NKind.right),
+     (``rightsAndDuties.duty, rightsAndDuties.duty, `sourcedDuty, `sourcedRight, NKind.duty)].all
+      fun (key, rule, slot, wrong, kind) =>
+        (ask key rule wrong read qualification).toOption.isNone &&
+        (ask key rule slot read qualification).toOption.any fun answer =>
+          answer.status == citizen.and qualification && answer.candidate.expected == kind &&
+          answer.observations == [(`entitledCitizen, citizen), (slot, qualification)]
+
 CNLAW-END-TESTS -/

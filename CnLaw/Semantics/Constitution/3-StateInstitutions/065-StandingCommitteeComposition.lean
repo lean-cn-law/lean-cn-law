@@ -25,6 +25,10 @@ formalized_article article65
     | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
         { explanation := "第五十七条所指全国人大常务委员会。" }
     | VERB  -- AI 层级原文：动词短语｜由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人
+      model seats : (CnLaw.Objects.ObjectRef × List (ObjectId × Option Nat)) :=
+        (offices.committee,
+          [(offices.chair, some 1), offices.viceSeats,
+           (offices.secretary, some 1), offices.memberSeats])
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下列人员
         | ADP "由", { explanation := "引出组成来源。", value := .term offices.compose }
         | NOUN  -- AI 层级原文：名词短语｜下列人员
@@ -60,11 +64,6 @@ formalized_article article65
           | NOUN "人", { explanation := "以人员计委员席位。", value := .term offices.memberSeats }
           , { formalization := fun node =>
               model memberSeats := (offices.ordinaryMember, offices.ordinaryCount) => node }
-      , { formalization := fun node =>
-          model root_field seats : (CnLaw.Objects.ObjectRef × List (ObjectId × Option Nat)) :=
-            (offices.committee,
-              [(offices.chair, some 1), offices.viceSeats,
-               (offices.secretary, some 1), offices.memberSeats]) => node }
     | PUNCT "。"
   | S representation source 65 "2"
     -- AI 层级原文：句子｜全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。

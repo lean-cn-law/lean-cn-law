@@ -101,7 +101,12 @@ private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : N
              quote := sentence.source.quotation }
   -- 都 distributes the predicate over the quantified groups. It is not
   -- part of the extracted action. The role checks above require this scope.
-  let [subject, predicate, stop] := sentence.tree.children | none
+  let (subject, predicate, stop) ← match sentence.tree.children with
+    | [clause, stop] => do
+      let [subject, predicate] := clause.children | none
+      pure (subject, predicate, stop)
+    | [subject, predicate, stop] => some (subject, predicate, stop)
+    | _ => none
   let "都" :: action := (Tree.tokens predicate) | none
   guard ((Tree.tokens stop) == ["。"] && !action.isEmpty)
   return { kind, who := String.join (Tree.tokens subject), what := String.join action, quote := sentence.source.quotation }

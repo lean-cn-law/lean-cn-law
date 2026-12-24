@@ -22,16 +22,14 @@ formalized_article article43
   retained_from .enacted1982
   where
   | S rightToRest source 43 "1"  -- AI 层级原文：句子｜中华人民共和国劳动者有休息的权利。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国劳动者
+    | NOUN .nsubj condition worker  -- AI 层级原文：名词短语｜中华人民共和国劳动者
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model worker := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
-    | VERB  -- AI 层级原文：动词短语｜有休息的权利
-      | VERB "有" =>
-          model membership := FactStatus.and =>
-            { explanation := "将休息权系于本款所属劳动者。" }
+    | VERB model entitlement := (rightToRest.kind, rightToRest.rest)  -- AI 层级原文：动词短语｜有休息的权利
+      | VERB "有", { explanation := "将休息权系于本款所属劳动者。", value := .term rightToRest.entitlement }
       | NOUN  -- AI 层级原文：名词短语｜休息的权利
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜休息的
           | VERB "休息" export_term restTerm =>
@@ -40,10 +38,6 @@ formalized_article article43
           | PART "的", { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" => model kind : NKind := .right => { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
       , { formalization := fun node =>
-            model entitlement :=
-              ((CompiledCondition.fact.combine rightToRest.membership
-                  (CompiledCondition.fact.atNode rightToRest.worker)).toRule
-                (rightToRest.kind, rightToRest.rest)) =>
             model restAt :=
               (fun (person event : ObjectId) (scope : FactStatus)
                   (membershipAt : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -52,10 +46,11 @@ formalized_article article43
                  enjoyed person event entitlement.effect.2)) => node }
     | PUNCT "。"
   | S supportRest source 43 "2"  -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
-        { explanation := "两项制度措施的主体，未指定某一执行机关。" }
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+          { explanation := "两项制度措施的主体，未指定某一执行机关。" }
     | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
-      | VERB  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
+      | VERB model developFacilities := (supportRest.development, supportRest.beneficiary, supportRest.facilities, supportRest.purposes)  -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
         | VERB "发展" => model development : NKind := .duty => { explanation := "对两种用途的设施承担发展职责。" }
         | NOUN  -- AI 层级原文：名词短语｜劳动者休息和休养的设施
           | S .adjunction  -- AI 层级原文：从句·修饰｜劳动者休息和休养的
@@ -75,10 +70,6 @@ formalized_article article43
               model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
         , { formalization := fun node =>
-              model developFacilities :=
-                ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
-                  (supportRest.development, supportRest.beneficiary,
-                    supportRest.facilities, supportRest.purposes)) =>
               model facilitiesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -86,7 +77,7 @@ formalized_article article43
                   let due := developFacilities.activeStatus (scope, actor)
                   uses.map fun purpose => (purpose, due, developed event state workers site purpose)) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
+      | VERB .conj model regulateTimeAndLeave := (supportRest.regulation, supportRest.employee, supportRest.subjects.map Prod.snd)  -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
         | VERB "规定" =>
             model regulation : NKind := .duty =>
               { explanation := "国家需规定工时和休假制度，不能用发展设施替代。" }
@@ -113,10 +104,6 @@ formalized_article article43
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
         , { formalization := fun node =>
-              model regulateTimeAndLeave :=
-                ((CompiledCondition.fact.atNode supportRest.state).withScope.toRule
-                  (supportRest.regulation, supportRest.employee,
-                    supportRest.subjects.map Prod.snd)) =>
               model rulesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (regulated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -168,6 +155,18 @@ private def regulation := supportRest.model.expected.regulateTimeAndLeave
 #guard regulation.activeStatus (.established, fun id =>
   if id == supportRest.state then .established else .negated) == .established
 #guard regulation.activeStatus (.established, fun _ => .negated) == .negated
+
+-- One subject supplies both duties, but proof of performance is separate.
+#guard (supportRest.syntax.compileCondition (Facts := Unit) fun name =>
+    if name == `state then some (fun _ => .undetermined) else none).toOption.any fun plan =>
+  plan.inputs == [`state] && plan.evaluate () == .undetermined
+#guard [FactStatus.established, .negated, .undetermined].all fun status =>
+  let actor := fun id => if id == supportRest.state then status else FactStatus.established
+  facilities.activeStatus (.established, actor) == status &&
+    regulation.activeStatus (.established, actor) == status
+#guard (supportRest.syntax.fieldOccurrence? ``supportRest.developFacilities).any fun (i, group) =>
+  (supportRest.syntax.fieldOccurrence? ``supportRest.regulateTimeAndLeave).any fun (j, other) =>
+    i != j && group.value.cat.dependency.isNone && other.value.cat.dependency == some .conj
 
 #guard rightToRest.termEntries.any (fun t => t.spelling == "休息" && t.declaresTerm)
 #guard supportRest.termEntries.any (fun t => t.spelling == "休息" && !t.declaresTerm)

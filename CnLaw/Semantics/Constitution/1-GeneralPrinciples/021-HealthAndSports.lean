@@ -77,9 +77,9 @@ formalized_article article21
           | VERB "支持" =>
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
                 { explanation := "与鼓励共用举办设施的从句。" }
-        | S  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
-          | NOUN  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
-            | NOUN  -- AI 层级原文：名词短语｜农村集体经济组织
+        | S model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
+          | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
+            | NOUN condition ruralOrganization  -- AI 层级原文：名词短语｜农村集体经济组织
               | ADJ "农村" =>
                   model ruralScope := ruralOperatingSystem.ruralScope =>
                     { explanation := "复用第八条的农村范围。" }
@@ -94,7 +94,7 @@ formalized_article article21
                     { explanation := "第一类承接第八条农村集体经济组织。" }
               , { formalization := fun node => use_term boundedRuralRights.ruralCollectiveOrganizationTerm => node }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜国家企业事业组织
+            | NOUN .conj condition stateInstitution  -- AI 层级原文：名词短语｜国家企业事业组织
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
                 | NOUN "国家" =>
                     model nationalProvider := stateNature.subject =>
@@ -111,17 +111,15 @@ formalized_article article21
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }
               , { formalization := fun node => use_term encourageSocialEducation.stateEnterpriseInstitutionTerm => node }
-            | CCONJ "和" =>
-                model providerAlternative := FactStatus.or =>
-                  { explanation := "三类举办主体任选其一，非要求共同举办。" }
-            | NOUN .conj export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
+            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative.combinePair }
+            | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
               | NOUN "街道" =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
                     { explanation := "限定街道组织，不能凭所在地推定为街道办事处。" }
               | NOUN "组织" =>
                   model streetOrganization : ObjectId := ⟨"cn.constitution.art21.streetOrganization"⟩ =>
                     { explanation := "组织类型，并非直接指一个街道办事处。" }
-          | VERB  -- AI 层级原文：动词短语｜举办各种医疗卫生设施
+          | VERB condition hostingHealthFacility  -- AI 层级原文：动词短语｜举办各种医疗卫生设施
             | VERB "举办" =>
                 model hostingHealthFacility : ObjectId := ⟨"cn.constitution.art21.hostingHealthFacility"⟩ =>
                   { explanation := "所鼓励的行为是举办各种医疗卫生设施。" }
@@ -140,11 +138,6 @@ formalized_article article21
                     { explanation := "是举办的客体，医疗卫生是其用途范围。" }
         , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
             formalization := fun node =>
-              model support :=
-                (CompiledCondition.fact.prepend .all
-                  |>.splitFirst promotePublicHealth.providerAlternative
-                  |>.splitFirst promotePublicHealth.providerAlternative
-                  |>.withScope |>.toRule NKind.purpose) =>
               model supportFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                   List (NKind × ObjectId × FactStatus)) :=
@@ -446,4 +439,14 @@ open promotePublicHealth in
 open promotePublicHealth in
 #guard (observedMeasures ⟨"other"⟩ institution supportFacilities).isEmpty &&
   (observedMeasures state healthActivities encourageFacilities).all (·.2.2 == .negated)
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (promotePublicHealth.syntax.fieldOccurrence? ``promotePublicHealth.support).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `ruralOrganization [`stateInstitution, `streetOrganization, `hostingHealthFacility]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
+      promotePublicHealth.support.activeStatus (.established, a, b, c, d) ==
+        plan.evaluate (a, b, c, d)
 CNLAW-END-TESTS -/

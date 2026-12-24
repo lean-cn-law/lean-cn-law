@@ -21,14 +21,14 @@ formalized_article article56
   retained_from .enacted1982
   where
   | S taxation source 56 "1"  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "本条的一般义务主体。" }
-    | VERB  -- AI 层级原文：动词短语｜有依照法律纳税的义务
+    | VERB model taxRule := (taxation.obligation, taxation.law, taxation.payTax)  -- AI 层级原文：动词短语｜有依照法律纳税的义务
       | VERB "有", { explanation := "将义务归于公民。", value := .term taxation.obligation }
       | NOUN  -- AI 层级原文：名词短语｜依照法律纳税的义务
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律纳税的
@@ -44,16 +44,13 @@ formalized_article article56
           | PART "的", { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
         | NOUN "义务" => model obligation : NKind := .duty => { explanation := "义务成立不证明已经缴纳。" }
       , { formalization := fun node =>
-          model taxRule :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-              (taxation.obligation, taxation.law, taxation.payTax)) =>
           model taxAt :=
             (fun (person tax period provision : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (applicable paid : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (kind, basis, action) := taxRule.effect
-              let general := taxRule.activeStatus (scope, identity person period country citizen)
+              let general := taxRule.activeStatus (scope, identity person period country)
               let lawful := authority basis provision tax period
               let due := (general.and lawful).and (applicable person action tax period provision)
               let actual := paid person action tax period provision

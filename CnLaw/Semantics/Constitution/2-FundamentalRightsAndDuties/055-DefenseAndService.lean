@@ -38,14 +38,14 @@ formalized_article article55
         | NOUN "侵略" =>
             model aggression := constitutionalMissions.resist =>
               { explanation := "不从职责断定侵略已经发生。" }
-    | VERB  -- AI 层级原文：动词短语｜是中华人民共和国每一个公民的神圣职责
+    | VERB model defenseRule := (defense.kind, defense.attributeOfDuty, defense.responsibility, defense.eachCitizen, defense.actions)  -- AI 层级原文：动词短语｜是中华人民共和国每一个公民的神圣职责
       | VERB "是" => model kind : NKind := .duty => { explanation := "将前述两项行为归为公民的规范责任。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民的神圣职责
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国每一个公民的
           | NOUN  -- AI 层级原文：名词短语｜中华人民共和国每一个公民
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
                 { explanation := "限定公民身份。" }
-            | NOUN  -- AI 层级原文：名词短语｜每一个公民
+            | NOUN condition citizen  -- AI 层级原文：名词短语｜每一个公民
               | DET "每一个" =>
                   model eachCitizen : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "逐一指向公民，不限于特定机构成员。" }
@@ -62,10 +62,6 @@ formalized_article article55
               model responsibility : ObjectId := ⟨"cn.constitution.art55.defenseDuty"⟩ =>
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
-          model defenseRule :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-              (defense.kind, defense.attributeOfDuty, defense.responsibility,
-                defense.eachCitizen, defense.actions)) =>
           model defenseAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -98,11 +94,11 @@ formalized_article article55
           | NOUN "民兵组织" export_term militiaTerm =>
               model militia : ObjectId := ⟨"cn.constitution.art55.militia"⟩ =>
                 { explanation := "指所参加的组织，区别于兵役。" }
-    | VERB  -- AI 层级原文：动词短语｜是中华人民共和国公民的光荣义务
+    | VERB model serviceRule := (legalService.kind, legalService.attributeOfDuty, legalService.responsibility, legalService.law, legalService.actions)  -- AI 层级原文：动词短语｜是中华人民共和国公民的光荣义务
       | VERB "是" => model kind : NKind := .duty => { explanation := "将前述两项行为归为公民的规范责任。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的光荣义务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-          | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+          | NOUN condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
                 { explanation := "限定公民身份。" }
             | NOUN "公民" =>
@@ -118,10 +114,6 @@ formalized_article article55
               model responsibility : ObjectId := ⟨"cn.constitution.art55.obligation"⟩ =>
                 { explanation := "保留本款规范名称。" }
       , { formalization := fun node =>
-          model serviceRule :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-              (legalService.kind, legalService.attributeOfDuty, legalService.responsibility,
-                legalService.law, legalService.actions)) =>
           model serviceAt :=
             (fun (event person provision : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

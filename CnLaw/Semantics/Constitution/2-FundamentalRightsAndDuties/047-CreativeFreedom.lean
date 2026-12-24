@@ -33,17 +33,15 @@ formalized_article article47
   where
   | S culturalFreedoms source 47 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有进行科学研究、文学艺术创作和其他文化活动的自由。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "按我国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。" }
-    | VERB  -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
-      | VERB "有" =>
-          model has := FactStatus.and =>
-            { explanation := "公民具备本句自由；不另要求取得鼓励帮助。" }
+    | VERB model freedomRule := (culturalFreedoms.freedom, culturalFreedoms.activities)  -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
+      | VERB "有", { explanation := "公民具备本句自由；不另要求取得鼓励帮助。", value := .term culturalFreedoms.freedomRule }
       | NOUN  -- AI 层级原文：名词短语｜进行科学研究、文学艺术创作和其他文化活动的自由
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜进行科学研究、文学艺术创作和其他文化活动的
           | VERB "进行" =>
@@ -79,10 +77,6 @@ formalized_article article47
             model freedom : NKind := .right =>
               { explanation := "确认三类活动自由，不附后句的有益性要求。" }
       , { formalization := fun node =>
-          model freedomRule :=
-            ((CompiledCondition.fact.combine culturalFreedoms.has
-                (CompiledCondition.fact.atNode culturalFreedoms.citizen)).toRule
-              (culturalFreedoms.freedom, culturalFreedoms.activities)) =>
           model freedomAt :=
             (fun (person event : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -171,15 +165,11 @@ formalized_article article47
               { explanation := "给予帮助，不推定某一金额或拨付。" }
       , { formalization := fun node =>
           model supportRule :=
-            (CompiledCondition.fact.atNode encourageCreativeWork.people
-              |>.atNode encourageCreativeWork.benefit
-              |> (CompiledCondition.fact.atNode encourageCreativeWork.creative).combine FactStatus.and
-              |> (CompiledCondition.fact.atNodes encourageCreativeWork.fields FactStatus.any).combine FactStatus.and
-              |> (CompiledCondition.fact.atNode encourageCreativeWork.holder).combine FactStatus.and
-              |>.contramap (fun (status, engaged, benefit) => (status, engaged, status, benefit))
-              |> (CompiledCondition.fact.atNode encourageCreativeWork.state).combine FactStatus.and
-              |>.withScope |>.toRule (encourageCreativeWork.support, encourageCreativeWork.work,
-                encourageCreativeWork.measures)) =>
+            (scopedRule (encourageCreativeWork.support, encourageCreativeWork.work,
+                encourageCreativeWork.measures)
+              (((fun (actor, status, engaged, benefit) => FactStatus.and (actor encourageCreativeWork.state)
+                (FactStatus.and (status encourageCreativeWork.holder) (FactStatus.and (FactStatus.any (encourageCreativeWork.fields.map engaged))
+                  (FactStatus.and (status encourageCreativeWork.creative) (benefit encourageCreativeWork.benefit encourageCreativeWork.people))))) : (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) → FactStatus))) =>
           model supportFor :
             ({Key : Type} → Key → FactStatus → (ObjectId → FactStatus) →
               (Key → ObjectId → FactStatus) →

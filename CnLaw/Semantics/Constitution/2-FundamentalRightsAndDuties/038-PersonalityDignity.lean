@@ -21,9 +21,10 @@ formalized_article article38
   retained_from .enacted1982
   where
   | S dignityInviolable source 38 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
+    model protection := (dignityInviolable.rightModality, dignityInviolable.dignity)
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+        | NOUN condition citizenship  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
               { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
@@ -48,9 +49,6 @@ formalized_article article38
           model rightModality : NKind := .right =>
             { explanation := "「不受侵犯」确认受保护的权利，不预判个案。" }
       , { formalization := fun node =>
-            model protection :=
-              ((CompiledCondition.ofRule dignityInviolable.citizenship).withScope.toRule
-                (dignityInviolable.rightModality, dignityInviolable.dignity)) =>
             model protectedAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -107,10 +105,9 @@ formalized_article article38
       , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
           formalization := fun node =>
             model prohibition :=
-              ((((CompiledCondition.fact.combine prohibitedDignityActs.directedConduct
-                (CompiledCondition.fact.atNodes prohibitedDignityActs.acts FactStatus.any)).withScope).underReading
-                (prohibitedDignityActs.allMethods == .universal)).toRule
-                (prohibitedDignityActs.banModality, prohibitedDignityActs.acts)) =>
+              (ruleFor (prohibitedDignityActs.banModality, prohibitedDignityActs.acts)
+                (fun (scope, directed, observe) => if prohibitedDignityActs.allMethods == CnLaw.LegalModel.ScopeQuantifier.universal then
+                  FactStatus.and scope (prohibitedDignityActs.directedConduct directed (FactStatus.any (prohibitedDignityActs.acts.map observe))) else .undetermined)) =>
             model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
@@ -146,6 +143,15 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PersonalityDignity
 
+-- The citizenship node carries the rule from Article 33. Verify each
+-- input independently, including an unknown nationality on an established person.
+#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
+  [FactStatus.established, .negated, .undetermined].all fun person =>
+    [FactStatus.established, .negated, .undetermined].all fun nationality =>
+      let input := (FactStatus.established, person, nationality)
+      let actual := dignityInviolable.protection.activeStatus (scope, input)
+      actual == scope.and (person.and nationality)
+
 private def sentences := article38.reviewProjection.sentences
 
 example : CnLaw.Semantics.Constitution.PersonalityDignity.dignityInviolable.country =
@@ -167,6 +173,12 @@ private def noNationality : FactStatus × FactStatus × FactStatus :=
   (.established, .established, .negated)
 
 private def right := dignityInviolable.model.expected.protection
+
+#guard (dignityInviolable.syntax.queryRule dignityInviolable.model
+  (clause_field dignityInviolable.model.Shape.protection) .established missingNationality).toOption.any fun result =>
+    result.candidate.expected == (.right, dignityInviolable.dignity) &&
+    result.pending == [`citizenship] && result.status == .undetermined
+
 #guard right.effect == (.right, dignityInviolable.dignity)
 #guard right.activeStatus (.established, knownCitizen) == .established
 #guard right.activeStatus (.established, missingNationality) == .undetermined

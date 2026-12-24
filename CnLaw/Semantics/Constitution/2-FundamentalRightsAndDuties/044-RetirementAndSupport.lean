@@ -84,15 +84,10 @@ formalized_article article44
                 { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
       , { formalization := fun node =>
             model implement :=
-              ((CompiledCondition.fact.atNode implementRetirement.state).combine FactStatus.and
-                (((CompiledCondition.fact.atNodes implementRetirement.employerKinds FactStatus.any).atNode
-                    implementRetirement.employees
-                  |>.sameCase FactStatus.or
-                    ((CompiledCondition.fact.atNode implementRetirement.stateOrgan).atNode implementRetirement.officials))
-                  |>.combine (fun eligible basis => basis.and eligible)
-                    ⟨fun legal => implementRetirement.accordingTo legal implementRetirement.law
-                      implementRetirement.legalBasis, []⟩)
-                |>.withScope |>.toRule (implementRetirement.implementationModality, implementRetirement.retirementSystem)) =>
+              (scopedRule (implementRetirement.implementationModality, implementRetirement.retirementSystem)
+                (((fun (actor, eligible, legal) => FactStatus.and (actor implementRetirement.state)
+                  (FactStatus.and (implementRetirement.accordingTo legal implementRetirement.law implementRetirement.legalBasis)
+                    (FactStatus.or (FactStatus.any (implementRetirement.employerKinds.map (eligible implementRetirement.employees))) (eligible implementRetirement.officials implementRetirement.stateOrgan)))) : (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) → FactStatus))) =>
             model systemAt :=
               (fun (person unit event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (appointment : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -106,10 +101,12 @@ formalized_article article44
                  implemented event state system, retired event person retirement)) => node }
     | PUNCT "。"
   | S protectRetiredLife source 44 "1"  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
+    model protection :=
+        (NKind.right, protectRetiredLife.protectedLife.subject, protectRetiredLife.state, protectRetiredLife.society)
     | NOUN  -- AI 层级原文：名词短语｜退休人员的生活
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜退休人员的
-        | NOUN  -- AI 层级原文：名词短语｜退休人员
-          | VERB "退休" =>
+        | NOUN model retirementStatus := Prod.mk condition  -- AI 层级原文：名词短语｜退休人员
+          | VERB "退休" .acl =>
               model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
           | NOUN "人员" =>
@@ -138,11 +135,6 @@ formalized_article article44
       , { formalization := fun node =>
             model protectedLife :=
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
-            model protection :=
-              (((CompiledCondition.fact.atNode protectRetiredLife.actualRetirement).atNode
-                  protectRetiredLife.retiredPerson).withScope.toRule
-                (NKind.right, protectRetiredLife.protectedLife.subject,
-                  protectRetiredLife.state, protectRetiredLife.society)) =>
             model measuresFor :
               (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × FactStatus) :=
@@ -325,4 +317,12 @@ private def security44 (e who : ObjectId) (retired publicAid socialAid : FactSta
   security44 event44 retiree r a b == (r,a,b)
 #guard [(unit44, retiree), (event44, otherRetiree)].all fun (e,p) =>
   security44 e p .established .established .established == (.undetermined, .undetermined, .undetermined)
+
+-- Retired modifies the person. The typed observation takes the person first.
+#guard protectRetiredLife.retirementStatus ==
+  (protectRetiredLife.retiredPerson, implementRetirement.retirement)
+#guard (protectRetiredLife.syntax.fieldOccurrence? ``protectRetiredLife.protection).any fun (_, part) =>
+  (part.compileTuple ``protectRetiredLife.retirementStatus []).toOption.isSome &&
+  (part.compileTuple `actualRetirement []).toOption.isNone
+
 CNLAW-END-TESTS -/

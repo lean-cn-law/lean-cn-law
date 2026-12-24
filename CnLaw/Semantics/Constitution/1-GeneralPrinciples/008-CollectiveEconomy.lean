@@ -292,7 +292,8 @@ formalized_article article8
 
   | S boundedRuralRights source 8 "1"
     -- AI 层级原文：句子｜参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。
-    | NOUN  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
+    model rule := boundedRuralRights.modality
+    | NOUN condition  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
         | VERB "参加" =>
             model participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
@@ -317,10 +318,8 @@ formalized_article article8
                   (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                   ⟨participatingOrganization, (boundedRuralRights.rightsRuralScope,
                     boundedRuralRights.rightsCollectiveScope, boundedRuralRights.rightsEconomicScope)⟩ => node }
-        | PART "的" =>
-            model participantCondition : ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
-              (fun facts worker relation group => facts worker relation group) =>
-                { explanation := "参加组织限定权利主体，不能仅据住所认定。" }
+        | PART "的", { explanation := "参加组织限定权利主体，不能仅据住所认定。",
+                        value := .term boundedRuralRights.participates }
       | NOUN "劳动者" =>
           model holder : ObjectId := ⟨"cn.constitution.art8.participatingRuralWorker"⟩ =>
             { explanation := "权利主体是满足修饰条件的劳动者，不是任意农村居住人。" }
@@ -331,12 +330,9 @@ formalized_article article8
             { explanation := "权利覆盖列举的经营和饲养活动，且受共同范围限制。" }
       | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
-          | ADP "在" =>
-              model assessWithin :
-                ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
-                (fun facts scope action object => facts scope action object) =>
-                { explanation := "检查所问动作和对象是否落在同一法定范围里，不借用另一项活动的范围证据。" }
-          | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
+          | ADP "在", { explanation := "检查所问动作和对象是否落在同一法定范围里，不借用另一项活动的范围证据。",
+                          value := .term boundedRuralRights.statutoryScope }
+          | NOUN condition  -- AI 层级原文：名词短语｜法律规定的范围
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜法律规定的
               | NOUN "法律" =>
                   model scopeLaw : ObjectId := ⟨"cn.constitution.art8.applicableScopeLaw"⟩ =>
@@ -362,7 +358,7 @@ formalized_article article8
                 { explanation := "适用法律确有该范围，并且本项活动已核实在范围内；任一不明按三态处理。" }
           , { description := "同一法定范围限定经营与饲养；不另猜许可或禁止。",
               adjunctDistribution := .distributive }
-        | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
+        | VERB condition permittedActivities  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业和饲养自留畜
           | VERB  -- AI 层级原文：动词短语｜经营自留地、自留山、家庭副业
             | VERB "经营" =>
                 model operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
@@ -401,9 +397,6 @@ formalized_article article8
                   { explanation := "饲养的对象；该权利也受法律规定范围限制。" }
       , { description := "适用法源、主体条件、经核的法定范围和所列活动都须明确。",
           formalization := fun node =>
-            model rule :=
-              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule
-                boundedRuralRights.modality) =>
             model rightFor :
               (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
@@ -413,9 +406,9 @@ formalized_article article8
                   boundedRuralRights.raise boundedRuralRights.livestock
                 if boundedRuralRights.modality == .right then
                   rule.activeStatus (force,
-                    boundedRuralRights.participantCondition eligible boundedRuralRights.holder boundedRuralRights.participates
-                      boundedRuralRights.participatingOrganization,
-                    boundedRuralRights.assessWithin within boundedRuralRights.statutoryScope action target,
+                    Observation.read (boundedRuralRights.holder, boundedRuralRights.participates,
+                      boundedRuralRights.participatingOrganization) eligible,
+                    Observation.read (boundedRuralRights.statutoryScope, action, target) within,
                     if pairs.contains (action, target) then .established else .negated)
                 else .undetermined) =>
             model rightForScopeSource :
@@ -930,4 +923,34 @@ private def ruralPrinting (e : Edition) : Nat :=
     if subject == urbanCooperatives.form &&
       [urbanCooperatives.industryDomain, ruralCooperatives.ways, ruralCooperatives.cooperationCharacter].contains aspect
     then .established else .negated) == (.established, some urbanCooperatives.category)
+
+-- A function interpreting activity pairs is a valid input by name. It cannot
+-- be used as a bare object or swapped with the scope of the legal basis.
+#guard (boundedRuralRights.syntax.fieldOccurrence? ``boundedRuralRights.rule).any fun (_, part) =>
+  (ClauseTree.compilePredicates part).toOption.isNone &&
+  (part.compileTuple `holder [`permittedActivities, `statutoryScopeHead]).toOption.isNone &&
+  (part.compileTuple `holder [`statutoryScopeHead, `permittedActivities]).toOption.any fun plan =>
+    let states := [CnLaw.Organization.FactStatus.established, .negated, .undetermined]
+    states.all fun scope => states.all fun worker => states.all fun legal => states.all fun listed =>
+      let expected := scope.and (worker.and (legal.and listed))
+      rule.activeStatus (scope, worker, legal, listed) == expected &&
+        scope.and (plan.evaluate (worker, legal, listed)) == expected
+
+-- Only the selected relation, organization and activity may supply evidence.
+-- Both activity pairs are in the text. The other pair's evidence is insufficient.
+open boundedRuralRights in
+#guard
+  let observed := fun (subject relation group scope action target : CnLaw.Objects.ObjectId) =>
+    rightFor .established
+      (fun h r g => if (h, r, g) == (subject, relation, group) then .established else .undetermined)
+      (fun s a t => if (s, a, t) == (scope, action, target) then .established else .undetermined)
+      operate land
+  observed holder participates participatingOrganization statutoryScope operate land == .established &&
+  observed participatingOrganization participates holder statutoryScope operate land == .undetermined &&
+  observed holder scopePrescription participatingOrganization statutoryScope operate land == .undetermined &&
+  observed holder participates rightsEconomicScope statutoryScope operate land == .undetermined &&
+  observed holder participates participatingOrganization scopeLaw operate land == .undetermined &&
+  observed holder participates participatingOrganization statutoryScope operate hill == .undetermined &&
+  observed holder participates participatingOrganization statutoryScope raise livestock == .undetermined
+
 CNLAW-END-TESTS -/

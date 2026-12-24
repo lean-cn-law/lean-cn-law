@@ -25,9 +25,9 @@ formalized_article article32
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art32.protect"⟩ =>
               { explanation := "保护适用于符合本分句条件的具体合法权利或利益。" }
-        | NOUN  -- AI 层级原文：名词短语｜在中国境内的外国人的合法权利和利益
+        | NOUN model protection := NKind.right  -- AI 层级原文：名词短语｜在中国境内的外国人的合法权利和利益
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜在中国境内的外国人的
-            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国境内的
+            | ADP .adjunction condition territory  -- AI 层级原文：介词短语·修饰｜在中国境内的
               | ADP "在", { explanation := "引入属地限定。", value := .term protectAndComply.territory }
               | NOUN  -- AI 层级原文：名词短语｜中国境内
                 | PROPN "中国" =>
@@ -38,7 +38,7 @@ formalized_article article32
                       { explanation := "属地是本款条件；不由外国人身份推出。" }
               | PART "的",
                 { explanation := "在中国境内限定受保护的外国人。", value := .term protectAndComply.territory }
-            | NOUN export_term foreignPersonTerm  -- AI 层级原文：名词短语｜外国人
+            | NOUN export_term foreignPersonTerm condition foreignPerson  -- AI 层级原文：名词短语｜外国人
               | ADJ "外国" =>
                   model foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
                     { explanation := "外籍自然人身份单独查证。" }
@@ -47,7 +47,7 @@ formalized_article article32
                     { explanation := "外国自然人；不把第十八条的外国企业、组织并入。" }
               , { description := "境内与外国人身份是两个证据项；无证据不能预设国籍、身份或在境内。" }
             | PART "的", { explanation := "权利和利益属于该外国人。", value := .term protectAndComply.foreignPerson }
-          | NOUN  -- AI 层级原文：名词短语｜合法权利和利益
+          | NOUN condition lawfulness  -- AI 层级原文：名词短语｜合法权利和利益
             | ADJ "合法" =>
                 model lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
                   { explanation := "合法同时修饰权利和利益，证据须对应所主张的那一项。" }
@@ -61,16 +61,14 @@ formalized_article article32
                     { explanation := "独立核证的受保护对象类别。" }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
             formalization := fun node =>
-              model protection :=
-                (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule NKind.right) =>
               model protectionFor :
                 (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun who item evidence =>
                   if who == protectAndComply.state &&
                       (protectAndComply.protectedItems.contains item)
                   then protectAndComply.protection.activeStatus
-                    (evidence protectAndComply.protect, evidence protectAndComply.foreignPerson,
-                      evidence protectAndComply.territory, evidence protectAndComply.lawfulness)
+                    (evidence protectAndComply.protect, evidence protectAndComply.territory,
+                      evidence protectAndComply.foreignPerson, evidence protectAndComply.lawfulness)
                   else .negated) =>
               model rightOfHolder :
                 (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -80,9 +78,9 @@ formalized_article article32
                   if who != protectAndComply.state ||
                     !(protectAndComply.protectedItems.contains key)
                   then .negated else
-                    protection.activeStatus (scope,
-                      classify holder protectAndComply.foreignPerson protectAndComply.foreignLink,
+                    protectAndComply.protection.activeStatus (scope,
                       locate holder protectAndComply.territoryCountry protectAndComply.territory,
+                      classify holder protectAndComply.foreignPerson protectAndComply.foreignLink,
                       lawful holder key protectAndComply.lawfulness)) =>
               model protectedInFact :
                 (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -92,8 +90,8 @@ formalized_article article32
                   else .negated) => node }
     | PUNCT "，"
     | S  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
-      | NOUN  -- AI 层级原文：名词短语｜在中国境内的外国人
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国境内的
+      | NOUN model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
+        | ADP .adjunction condition complianceTerritory  -- AI 层级原文：介词短语·修饰｜在中国境内的
           | ADP "在", { explanation := "引入守法主体的属地。", value := .term protectAndComply.complianceTerritory }
           | NOUN  -- AI 层级原文：名词短语｜中国境内
             | PROPN "中国" =>
@@ -103,7 +101,7 @@ formalized_article article32
                 model complianceTerritory := protectAndComply.territory =>
                   { explanation := "守法分句也要求境内；不要求当事人另行主张利益。" }
           | PART "的", { explanation := "在中国境内限定守法主体。", value := .term protectAndComply.compliancePerson }
-        | NOUN  -- AI 层级原文：名词短语｜外国人
+        | NOUN condition compliancePerson  -- AI 层级原文：名词短语｜外国人
           | ADJ "外国" =>
               model complianceForeignLink := protectAndComply.foreignLink =>
                 { explanation := "守法分句复用同一外国自然人范围。" }
@@ -126,24 +124,22 @@ formalized_article article32
                 { explanation := "原文所指为中华人民共和国的法律。" }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
-              model compliance :=
-                ((CompiledCondition.fact.prepend .all).withScope.toRule protectAndComply.mandatory) =>
               model complianceFor :
                 (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun law evidence =>
                   if law == protectAndComply.complianceLaw then
                     protectAndComply.compliance.activeStatus
-                      (evidence protectAndComply.obey, evidence protectAndComply.compliancePerson,
-                        evidence protectAndComply.complianceTerritory)
+                      (evidence protectAndComply.obey, evidence protectAndComply.complianceTerritory,
+                        evidence protectAndComply.compliancePerson)
                   else .negated) =>
               model legalDutyForHolder :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope holder law classify locate =>
                   if law != protectAndComply.complianceLaw then .negated else
-                    compliance.activeStatus (scope,
-                      classify holder protectAndComply.compliancePerson protectAndComply.complianceForeignLink,
-                      locate holder protectAndComply.complianceCountry protectAndComply.complianceTerritory)) =>
+                    protectAndComply.compliance.activeStatus (scope,
+                      locate holder protectAndComply.complianceCountry protectAndComply.complianceTerritory,
+                      classify holder protectAndComply.compliancePerson protectAndComply.complianceForeignLink)) =>
               model complianceInFact :
                 (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun person evidence =>
@@ -157,9 +153,9 @@ formalized_article article32
     | VERB  -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人
         | ADP "对于", { explanation := "指明可以给予权利的对象。", value := .term asylum.applicant }
-        | NOUN  -- AI 层级原文：名词短语｜因为政治原因要求避难的外国人
+        | NOUN model grant := asylum.discretion  -- AI 层级原文：名词短语｜因为政治原因要求避难的外国人
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜因为政治原因要求避难的
-            | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜因为政治原因
+            | ADP .adjunction condition politicalGround  -- AI 层级原文：介词短语·修饰｜因为政治原因
               | ADP "因为", { explanation := "政治原因限定要求避难。", value := .term asylum.politicalGround }
               | NOUN  -- AI 层级原文：名词短语｜政治原因
                 | ADJ "政治" =>
@@ -168,7 +164,7 @@ formalized_article article32
                 | NOUN "原因" =>
                     model politicalGround : ObjectId := ⟨"cn.constitution.art32.politicalGround"⟩ =>
                       { explanation := "关联的是本人的避难请求原因，不是国家作出授予的原因。" }
-            | VERB  -- AI 层级原文：动词短语｜要求避难
+            | VERB condition asylumRequest  -- AI 层级原文：动词短语｜要求避难
               | VERB "要求" =>
                   model asylumRequest : ObjectId := ⟨"cn.constitution.art32.asylumRequest"⟩ =>
                     { explanation := "所请求的是避难；请求不能代替给予庇护的事实。" }
@@ -176,7 +172,7 @@ formalized_article article32
                   model refuge : ObjectId := ⟨"cn.constitution.art32.refugeSought"⟩ =>
                     { explanation := "被请求的是避难；与实际授予的权利分开。" }
             | PART "的", { explanation := "请求行为限定申请人。", value := .term asylum.asylumRequest }
-          | NOUN  -- AI 层级原文：名词短语｜外国人
+          | NOUN condition applicant  -- AI 层级原文：名词短语｜外国人
             | ADJ "外国" =>
                 model applicantForeignLink := protectAndComply.foreignLink =>
                   { explanation := "复用外国人身份条件，不从第一款引入属地限制。" }
@@ -201,15 +197,13 @@ formalized_article article32
               { explanation := "实际赋权须另有有效授予事实。" }
       , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。",
           formalization := fun node =>
-            model grant :=
-              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule asylum.discretion) =>
             model grantFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who inScope evidence =>
                 if who == asylum.state then
                   asylum.grant.activeStatus
-                    (inScope, evidence asylum.applicant, evidence asylum.asylumRequest,
-                      evidence asylum.politicalGround)
+                    (inScope, evidence asylum.politicalGround, evidence asylum.asylumRequest,
+                      evidence asylum.applicant)
                 else .negated) =>
             model conferred :
               (FactStatus × FactStatus → FactStatus) :=
@@ -227,9 +221,9 @@ formalized_article article32
               (fun who scope person request identity requested motivated granted =>
                 let eligible := if who == asylum.state then
                   asylum.grant.activeStatus
-                    (scope, identity person asylum.applicant asylum.applicantForeignLink,
+                    (scope, motivated person request asylum.asylumRequest asylum.politicalGround asylum.political,
                      requested person request asylum.asylumRequest asylum.refuge,
-                     motivated person request asylum.asylumRequest asylum.politicalGround asylum.political)
+                     identity person asylum.applicant asylum.applicantForeignLink)
                   else .negated
                 (eligible, eligible.and (granted person request asylum.decision asylum.shelter asylum.right))) =>
               node }
@@ -367,4 +361,34 @@ private def observedProtection (key : ObjectId) :=
     if person == claimant && act == protectAndComply.obey &&
        country == GeneralPrinciple.stateNature.subject &&
        law == RuleOfLaw.constitutionalSupremacy.nationalLaw then status else .undetermined) == status
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (protectAndComply.syntax.fieldOccurrence? ``protectAndComply.compliance).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `complianceTerritory [`compliancePerson]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b =>
+      protectAndComply.compliance.activeStatus (.established, a, b) ==
+        plan.evaluate (a, b)
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (protectAndComply.syntax.fieldOccurrence? ``protectAndComply.protection).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `territory [`foreignPerson, `lawfulness]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      protectAndComply.protection.activeStatus (.established, a, b, c) ==
+        plan.evaluate (a, b, c)
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (asylum.syntax.fieldOccurrence? ``asylum.grant).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `politicalGround [`asylumRequest, `applicant]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      asylum.grant.activeStatus (.established, a, b, c) ==
+        plan.evaluate (a, b, c)
 CNLAW-END-TESTS -/

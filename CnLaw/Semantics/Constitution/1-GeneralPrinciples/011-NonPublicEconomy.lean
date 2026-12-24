@@ -120,8 +120,8 @@ formalized_article article11
       | VERB "允许" =>
           model permissionModality : NKind := .permission =>
             { explanation := "旧版是有条件允许，不推定个案已经获批。" }
-      | S  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
-        | NOUN export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
+      | S model permission := permitPrivateEconomy.permissionModality  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
+        | NOUN condition privateHead export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
           | ADJ "私营" =>
               model privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
                 { explanation := "限定经营形态，不与个体经济同义。" }
@@ -133,7 +133,7 @@ formalized_article article11
                 model privateCharacterization : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨privateEconomy, permitPrivateEconomy.privateCharacter⟩ => node }
         | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内存在和发展
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
+          | ADP .adjunction condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
             | NOUN  -- AI 层级原文：名词短语｜法律规定的范围
@@ -160,7 +160,7 @@ formalized_article article11
                       permitPrivateEconomy.privateScopeLaw permitPrivateEconomy.privateScopePrescription
                     covers required.1 required.2 permitPrivateEconomy.privateScope) =>
                     { explanation := "只读取上述法律规定的范围证据。" }
-          | VERB  -- AI 层级原文：动词短语｜存在和发展
+          | VERB .any  -- AI 层级原文：动词短语｜存在和发展
             | VERB "存在" =>
                 model existence : ObjectId := ⟨"cn.constitution.art11.privateExistence"⟩ =>
                   { explanation := "存在是受条件允许的分支之一。" }
@@ -172,10 +172,6 @@ formalized_article article11
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
       , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。",
           formalization := fun node =>
-            model permission :=
-              (CompiledCondition.fact.prepend .any
-                |>.prepend .all |>.splitFirst FactStatus.and
-                |>.withScope |>.toRule permitPrivateEconomy.permissionModality) =>
             model permissionFromSource :
               (ObjectId → FactStatus → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
@@ -183,7 +179,7 @@ formalized_article article11
                 if authority != permitPrivateEconomy.permittingState then .negated else
                 let actions := permitPrivateEconomy.coordinatedPrivateActions
                   permitPrivateEconomy.existence permitPrivateEconomy.development
-                permission.activeStatus (force, belongs permitPrivateEconomy.privateEconomy,
+                permitPrivateEconomy.permission.activeStatus (force, belongs permitPrivateEconomy.privateEconomy,
                   permitPrivateEconomy.withinPrivateScope covers, act actions.1, act actions.2)) => node }
     | PUNCT "。"
 
@@ -322,15 +318,10 @@ formalized_article article11
                      otherOwner.elim .negated classify, legal lawfulObjects.subject target))) : Option _)
       | VERB "保护" =>
           model protection :=
-            (fun (hasPrivate hasOther : Bool) =>
-              (CompiledCondition.fact.prepend .any
-                |>.contramap (fun (privateEconomy, other) =>
-                  (if hasPrivate then privateEconomy else FactStatus.negated,
-                   if hasOther then other else FactStatus.negated))
-                |>.prepend .any |>.combine FactStatus.and CompiledCondition.fact
-                |>.contramap (fun (individual, privateEconomy, other, lawful) =>
-                  ((individual, privateEconomy, other), lawful))
-                |>.withScope |>.toRule NKind.duty)) =>
+            (fun (hasPrivate hasOther : Bool) => scopedRule NKind.duty
+              (fun (individual, privateEconomy, other, lawful) =>
+                FactStatus.and (FactStatus.or individual (FactStatus.or
+                  (if hasPrivate then privateEconomy else .negated) (if hasOther then other else .negated))) lawful)) =>
               { explanation := "主体类别之外，还须有权利或利益合法的证据。" }
       | NOUN model owners :=  -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
           (entitlement (individualScope, privateEconomy.map Prod.fst, other.map Prod.fst) goods)
@@ -505,8 +496,8 @@ formalized_article article11
         | VERB "保护" =>
             model protectionKind : NKind := .duty =>
               { explanation := "仅表达保护职责，不指明个案救济或管理措施。" }
-        | NOUN  -- AI 层级原文：名词短语｜私营经济的合法的权利和利益
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜私营经济的
+        | NOUN model protection := protectAndAdministerPrivate.protectionKind  -- AI 层级原文：名词短语｜私营经济的合法的权利和利益
+          | NOUN .adjunction condition protectedPrivate  -- AI 层级原文：名词短语·修饰｜私营经济的
             | NOUN  -- AI 层级原文：名词短语｜私营经济
               | ADJ "私营" =>
                   model protectedCharacter := permitPrivateEconomy.privateCharacter =>
@@ -520,7 +511,7 @@ formalized_article article11
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun classify economy character => classify economy character) =>
                     { explanation := "保护客体归属于相应私营经济。" }
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+          | ADJ .adjunction condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawfulness : ObjectId := ⟨"cn.constitution.art11.privateLawfulProtectionObject"⟩ =>
                   { explanation := "权利和利益分别核对合法性。" }
@@ -539,9 +530,6 @@ formalized_article article11
                 model interest : ObjectId := ⟨"cn.constitution.art11.privateProtectedInterest"⟩ =>
                   { explanation := "保护利益并不由权利的证据代替。" }
         , { formalization := fun node =>
-              model protection :=
-                ((CompiledCondition.fact.prepend .all).withScope.toRule
-                  protectAndAdministerPrivate.protectionKind) =>
               model protectedObjects :
                 (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
@@ -549,7 +537,7 @@ formalized_article article11
                   (protectAndAdministerPrivate.protectionObjects protectAndAdministerPrivate.right
                     protectAndAdministerPrivate.interest).map fun key =>
                     (protectAndAdministerPrivate.protectionKind, key,
-                      protection.activeStatus
+                      protectAndAdministerPrivate.protection.activeStatus
                         (if actor == protectAndAdministerPrivate.state then inScope else .negated,
                           protectAndAdministerPrivate.rightsHolder classify
                             protectAndAdministerPrivate.protectedPrivate protectAndAdministerPrivate.protectedCharacter,
@@ -1089,4 +1077,25 @@ private def children11 (row : SentenceProjection) (whole : String) (parts : List
    children11 row "非公有制经济的发展" ["非公有制经济的", "发展"] [] [0] &&
    children11 row "并对非公有制经济依法实行监督和管理" ["并", "对非公有制经济", "依法", "实行", "监督和管理"] [] [1, 2] &&
    children11 row "监督和管理" ["监督", "和", "管理"] [2])
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (protectAndAdministerPrivate.syntax.fieldOccurrence? ``protectAndAdministerPrivate.protection).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `protectedPrivate [`lawfulness]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b =>
+      protectAndAdministerPrivate.protection.activeStatus (.established, a, b) ==
+        plan.evaluate (a, b)
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (permitPrivateEconomy.syntax.fieldOccurrence? ``permitPrivateEconomy.permission).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `privateHead [`privateScope, `existence, `development]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun who => states.all fun basis =>
+    states.all fun a => states.all fun b =>
+      let expected := (who.and basis).and (a.or b)
+      plan.evaluate (who, basis, a, b) == expected &&
+        permitPrivateEconomy.permission.activeStatus (.established, who, basis, a, b) == expected
 CNLAW-END-TESTS -/

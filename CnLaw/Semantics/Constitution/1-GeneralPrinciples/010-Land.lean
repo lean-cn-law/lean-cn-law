@@ -20,17 +20,17 @@ formalized_article article10
   retained_from .enacted1982
   where
   | S urbanLand source 10 "1"  -- AI 层级原文：句子｜城市的土地属于国家所有。
+    model ownership := urbanLand.urbanHoldingCharacter
     | NOUN  -- AI 层级原文：名词短语｜城市的土地
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城市的
+      | NOUN .adjunction condition  -- AI 层级原文：名词短语·修饰｜城市的
         | NOUN "城市" =>
             model city : ObjectId := ⟨"cn.constitution.art10.urbanArea"⟩ =>
               { explanation := "限制本款所指土地的地域类别，实际区位另核。" }
-        | PART "的" =>
-            model inCity := FactStatus.and =>
-              { explanation := "城市区位和土地类别须同时成立。" }
-      | NOUN "土地" export_term landTerm =>
-          model land : ObjectId := ⟨"cn.constitution.art10.land"⟩ =>
-            { explanation := "土地为所有权的客体；不是所有权本身，也不是使用权。" }
+        | PART "的", { explanation := "限定土地的城市区位。", value := .term urbanLand.city }
+      | NOUN condition  -- AI 层级原文：名词短语｜土地
+        | NOUN "土地" export_term landTerm =>
+            model land : ObjectId := ⟨"cn.constitution.art10.land"⟩ =>
+              { explanation := "土地为所有权的客体；不是所有权本身，也不是使用权。" }
     | VERB  -- AI 层级原文：动词短语｜属于国家所有
       | VERB "属于" =>
           model holdingRelation : ObjectId := ⟨"cn.constitution.art10.urbanLandHolding"⟩ =>
@@ -43,7 +43,6 @@ formalized_article article10
             model holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
               { explanation := "中心词是所有权，而非管理或利用。" }
       , { formalization := fun node =>
-            model root_field applies := FactStatus.and =>
             model normEffect : CnLaw.LegalModel.RelationalNormEffect := ⟨.definition, none⟩ =>
             model urbanHoldingCharacter :
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
@@ -51,7 +50,7 @@ formalized_article article10
             model ownershipFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus × Option ObjectId) :=
               (fun force classify =>
-                let status := applies force (urbanLand.inCity (classify urbanLand.land) (classify urbanLand.city))
+                let status := ownership.activeStatus (force, classify urbanLand.city, classify urbanLand.land)
                 (status, if status == .established then some urbanLand.state else none)) => node }
     | PUNCT "。"
 
@@ -367,16 +366,11 @@ formalized_article article10
     | VERB  -- AI 层级原文：动词短语｜不得侵占、买卖、出租或者以其他形式非法转让土地
       | AUX "不得" =>
           model rule :=
-            (fun (hasRental : Bool) =>
-              (CompiledCondition.fact.prepend .all
-                |> (CompiledCondition.fact.combine
-                  (fun rents other => (if hasRental then rents else FactStatus.negated).or other))
-                |>.prepend .any |>.prepend .any
-                |>.combine FactStatus.and CompiledCondition.fact
-                |>.contramap (fun (encroaches, trades, rents, transfers, unlawful, land) =>
-                  ((encroaches, trades, rents, transfers, unlawful), land))
-                |>.prepend .all |>.splitFirst prohibitLandTransfer.eitherActor
-                |>.withScope |>.toRule NKind.prohibition)) =>
+            (fun (hasRental : Bool) => scopedRule NKind.prohibition
+              (fun (a, b, encroaches, trades, rents, transfers, unlawful, land) =>
+                FactStatus.and (prohibitLandTransfer.eitherActor a b) (FactStatus.and
+                  (FactStatus.or encroaches (FactStatus.or trades
+                    (FactStatus.or (if hasRental then rents else .negated) (FactStatus.and transfers unlawful)))) land))) =>
               { explanation := "非法限定末项转让；主体、行为、土地对象和法源范围分别用已核证据。" }
       | VERB  -- AI 层级原文：动词短语｜侵占、买卖、出租或者以其他形式非法转让
         | VERB "侵占" =>
@@ -443,11 +437,11 @@ formalized_article article10
             model landUse := transferLandUse.landUseHead =>
             model landUseCharacter : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               (transferLandUse.useOf transferLandUse.landObject transferLandUse.landUseAction landUse) => node }
-    | VERB  -- AI 层级原文：动词短语｜可以依照法律的规定转让
+    | VERB model rule := transferLandUse.modality condition  -- AI 层级原文：动词短语｜可以依照法律的规定转让
       | AUX "可以" =>
           model modality : NKind := .permission =>
             { explanation := "有法律依据时的允许，并非所有转让都已获批准。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律的规定
+      | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律的规定
         | ADP "依照" =>
             model conformingTo :
               ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
@@ -472,14 +466,12 @@ formalized_article article10
           model action : ObjectId := ⟨"cn.constitution.art10.transferLandUseRight"⟩ =>
             { explanation := "区别于前句对土地本身的非法转让。" }
       , { formalization := fun node =>
-            model rule :=
-              ((CompiledCondition.fact.prepend .all).withScope.toRule transferLandUse.modality) =>
             model transferStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun force action basis =>
                 if transferLandUse.modality == .permission then
-                  rule.activeStatus (force, action transferLandUse.action transferLandUse.landUse,
-                    basis transferLandUse.legalBasis)
+                  transferLandUse.rule.activeStatus (force, basis transferLandUse.legalBasis,
+                    action transferLandUse.action transferLandUse.landUse)
                 else .undetermined) =>
             model transferStatusFromSource :
               (FactStatus → (ObjectId → ObjectId → FactStatus) →
@@ -537,9 +529,8 @@ formalized_article article10
       , { description := "土地使用者负有合理利用义务；并非要求组织和个人共同使用才受约束。",
           formalization := fun node =>
             model rule :=
-              (CompiledCondition.fact.combine useLandReasonably.userScope CompiledCondition.fact
-                |>.splitFirst useLandReasonably.userKind
-                |>.withScope |>.toRule useLandReasonably.modality) =>
+              (scopedRule useLandReasonably.modality
+                (fun (a, b, land) => useLandReasonably.userScope (useLandReasonably.userKind a b) land)) =>
             model dutyFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × Option (NKind × ObjectId × ObjectId × ObjectId)) :=
@@ -597,7 +588,7 @@ private def rows := article10.reviewProjection.sentences
 #guard (rows.filter (·.legacyDeclarationKey == `transferLandUse)).all
   (·.source.provision.paragraph == "4")
 
-#guard urbanLand.model.expected.applies .established .undetermined == .undetermined
+#guard urbanLand.model.expected.ownership.activeStatus (.established, .undetermined, .established) == .undetermined
 #guard collectiveLand.model.expected.rural (.established, .negated, .established, .negated) == .established
 #guard collectiveLand.model.expected.rural (.established, .negated, .established, .established) == .negated
 #guard collectiveLand.model.expected.rural (.established, .established, .negated, .undetermined) == .undetermined
@@ -1013,4 +1004,14 @@ private def verdict (base : Snapshot) (bindings : List CompiledRelation)
     classify (if key == urbanLand.city then urbanLand.land else key)) == [.unavailable]
 
 end UrbanOwnershipChecks
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (transferLandUse.syntax.fieldOccurrence? ``transferLandUse.rule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `legalBasis [`action]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b =>
+      transferLandUse.rule.activeStatus (.established, a, b) ==
+        plan.evaluate (a, b)
 CNLAW-END-TESTS -/

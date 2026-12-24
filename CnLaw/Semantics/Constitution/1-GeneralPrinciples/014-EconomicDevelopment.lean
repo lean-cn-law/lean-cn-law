@@ -28,6 +28,14 @@ formalized_article article14
           syntaxRef := some `productivityMainSubject }
     | ADP .adjunction
       -- AI 层级原文：介词短语·修饰｜通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
+      model actionTargets : (List (ObjectId × ObjectId)) :=
+        (developProductivity.jointTargets developProductivity.developWorkers
+           developProductivity.workerInitiative developProductivity.skills ++
+         [(developProductivity.diffuseScience, developProductivity.advancedScience)] ++
+         developProductivity.jointTargets developProductivity.improveManagement
+           developProductivity.economicManagement developProductivity.enterpriseManagement ++
+         [(developProductivity.useAccountability, developProductivity.socialistResponsibility),
+          (developProductivity.improveWork, developProductivity.laborOrganization)])
       | ADP "通过" =>
           model throughMeasures :
             (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -153,14 +161,6 @@ formalized_article article14
                   { explanation := "这里指劳动的组织安排，不代表一个具体法人。" }
       , { description := "五个谓语并列，全部受「通过」统领；不是五个相互排斥的行为选项。"
           formalization := fun node =>
-            model root_field actionTargets : (List (ObjectId × ObjectId)) :=
-              (developProductivity.jointTargets developProductivity.developWorkers
-                 developProductivity.workerInitiative developProductivity.skills ++
-               [(developProductivity.diffuseScience, developProductivity.advancedScience)] ++
-               developProductivity.jointTargets developProductivity.improveManagement
-                 developProductivity.economicManagement developProductivity.enterpriseManagement ++
-               [(developProductivity.useAccountability, developProductivity.socialistResponsibility),
-                (developProductivity.improveWork, developProductivity.laborOrganization)]) =>
             model responsibilityForms : (PropertyAttribution ObjectId ObjectId) :=
               (developProductivity.formScope developProductivity.responsibilityForm developProductivity.variedForms) =>
             model measureFacets :
@@ -374,6 +374,11 @@ formalized_article article14
                   node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜在发展生产的基础上，逐步改善人民的物质生活和文化生活
+        model improvement :
+          (FactStatus × FactStatus × FactStatus → FactStatus × FactStatus) :=
+          (fun (productionBasis, material, cultural) =>
+            (improveLiving.onProductionBasis productionBasis material,
+              improveLiving.onProductionBasis productionBasis cultural))
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
           | ADP "在",
               { explanation := "与上共同标出只限定改善生活的生产基础。", value := .term improveLiving.onProductionBasis }
@@ -432,11 +437,6 @@ formalized_article article14
                     { explanation := "改善的独立方面，事实不能由另一方面代替。" }
         , { description := "发展生产是改善两类生活的基础；不作为安排积累消费或兼顾利益的前置条件。",
             formalization := fun node =>
-              model root_field improvement :
-                (FactStatus × FactStatus × FactStatus → FactStatus × FactStatus) :=
-                (fun (productionBasis, material, cultural) =>
-                  (improveLiving.onProductionBasis productionBasis material,
-                    improveLiving.onProductionBasis productionBasis cultural)) =>
               model beneficiary :
                 (PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
                 (improveLiving.livesOf improveLiving.people (improveLiving.jointLives
@@ -477,9 +477,9 @@ formalized_article article14
 
   | S establishSocialSecurity source 14 "4" retained_from .amended2004
     -- AI 层级原文：句子｜国家建立健全同经济发展水平相适应的社会保障制度。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "制度建设义务的主体，并不直接决定个人待遇。" }
-    | VERB  -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
+    | VERB model duty := NKind.duty  -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
       | VERB collect systemActions  -- AI 层级原文：动词短语｜建立健全
         | VERB "建立" =>
             model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
@@ -487,16 +487,14 @@ formalized_article article14
         | VERB "健全" .conj =>
             model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
               { explanation := "健全针对同一制度，建立了不等于健全。" }
-      | NOUN  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同经济发展水平
+      | NOUN model adequacy  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
+        | VERB .adjunction model standard := CnLaw.Syntax.RelationClaims.RelationalModifier.mk  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
+          | ADP .adjunction model reference := Prod.mk  -- AI 层级原文：介词短语·修饰｜同经济发展水平
             | ADP "同" =>
-                model compareLevel :
-                  ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  (fun compare system level => compare system level) =>
+                model compareLevel : ObjectId := ⟨"role.reference"⟩ =>
                   { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。" }
             | NOUN  -- AI 层级原文：名词短语｜经济发展水平
-              | NOUN "经济" =>
+              | NOUN "经济" .compound =>
                   model economicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "制度所参照的是经济方面的水平。" }
               | VERB "发展" =>
@@ -505,20 +503,18 @@ formalized_article article14
               | NOUN "水平" =>
                 model level : ObjectId := ⟨"cn.constitution.art14.economicDevelopmentLevel"⟩ =>
                   { explanation := "是制度适配所参照的经济发展水平，不是义务产生的门槛。" }
-          | ADV "相",
-              { explanation := "与同构成相适应关系，参照经济发展水平。", value := .term establishSocialSecurity.compareLevel }
+          | ADV "相" =>
+              model orientation : CnLaw.Syntax.RelationClaims.Orientation := .symmetric =>
+                { explanation := "此处按两者相互适配理解，反向证据也指向同一关系，制度仍是建设对象。" }
           | VERB "适应" =>
               model fitRelation : ObjectId := ⟨"cn.constitution.art14.adequacyToEconomicLevel"⟩ =>
                 { explanation := "连接制度和经济发展水平，不是义务生效前提。" }
-          | PART "的" =>
-              model fitOf : (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-                PropertyAttribution.mk =>
-                  { explanation := "适应要求修饰制度，不是建制职责产生的前置事实。" }
+          | PART "的", { explanation := "适配要求限定制度。", value := .term establishSocialSecurity.standard }
         | NOUN export_term socialSecurityTerm  -- AI 层级原文：名词短语｜社会保障制度
-          | NOUN "社会" =>
+          | NOUN "社会" .compound =>
               model socialScope : ObjectId := ⟨"cn.constitution.art14.socialSecurityScope"⟩ =>
                 { explanation := "制度定位于社会层面，不指定个案。" }
-          | NOUN "保障" =>
+          | NOUN "保障" .compound =>
               model securityPurpose : ObjectId := ⟨"cn.constitution.art14.socialSecurityPurpose"⟩ =>
                 { explanation := "制度用于保障，不能因此假定某一给付已经成立。" }
           | NOUN "制度" =>
@@ -526,22 +522,16 @@ formalized_article article14
                 { explanation := "一个制度，不是某种个案社会保障待遇。" }
       , { description := "适应经济发展水平是制度所应达到的标准，不是国家职责产生的前提；未指定待遇或个人资格。",
           formalization := fun node =>
-            model duty := (CnLaw.Syntax.CompiledCondition.fact.toRule NKind.duty) =>
             model suitability := FactStatus.and =>
             model evaluate :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 FactStatus × FactStatus × NKind) :=
               (fun inScope who present fits =>
-                let scope := if who == establishSocialSecurity.state then inScope else .negated
-                (establishSocialSecurity.duty.activeStatus scope,
-                  scope.and (establishSocialSecurity.suitability (present establishSocialSecurity.system)
-                    (establishSocialSecurity.compareLevel fits
-                      establishSocialSecurity.system establishSocialSecurity.level)),
-                  establishSocialSecurity.duty.effect)) =>
-            model adequacy :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (establishSocialSecurity.fitOf establishSocialSecurity.system (establishSocialSecurity.fitRelation,
-                establishSocialSecurity.level, establishSocialSecurity.economicDomain)) =>
+                let obligation := establishSocialSecurity.duty
+                let scope := obligation.activeStatus (inScope, who)
+                let (kind, _, standard) := obligation.effect
+                (scope, scope.and (establishSocialSecurity.suitability (present standard.subject)
+                  (CnLaw.Syntax.RelationClaims.qualification standard (fun x _ y => fits x y))), kind)) =>
             model systemAxes :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨establishSocialSecurity.system, (establishSocialSecurity.socialScope,
@@ -551,12 +541,9 @@ formalized_article article14
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 FactStatus × List (ObjectId × FactStatus) × FactStatus) :=
               (fun inScope actor evidence fits =>
-                let status := if actor == establishSocialSecurity.state then inScope else .negated
-                (status, establishSocialSecurity.systemActions.map
-                    (fun action => (action, status.and (evidence action establishSocialSecurity.system))),
-                 status.and (establishSocialSecurity.compareLevel
-                   (fun system level => fits system establishSocialSecurity.fitRelation level)
-                   establishSocialSecurity.system establishSocialSecurity.level))) => node }
+                let (due, observations, standard, _) := CnLaw.Syntax.RelationClaims.performance
+                  establishSocialSecurity.duty (inScope, actor) evidence fits
+                (due, observations, standard)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.EconomicDevelopment
@@ -592,10 +579,52 @@ private def improvement := improveLiving.model.expected.improvement
 #guard improvement (.undetermined, .established, .established) == (.undetermined, .undetermined)
 
 private def security := establishSocialSecurity.model.expected
-#guard establishSocialSecurity.duty.effect == .duty
-#guard establishSocialSecurity.duty.activeStatus .established == .established
+open establishSocialSecurity in
+#guard duty.effect.1 == .duty && duty.effect.2.1 == [establish, improveSystem] &&
+  duty.effect.2.2.subject == system && duty.effect.2.2.property == ⟨(compareLevel, level), .symmetric, fitRelation⟩
+open establishSocialSecurity in
+#guard duty.activeStatus (.established, state) == .established &&
+  duty.activeStatus (.undetermined, state) == .undetermined &&
+  duty.activeStatus (.established, ⟨"other"⟩) == .negated
+open establishSocialSecurity in
+#guard [true, false].all fun reverse =>
+  let observed := actionsForSystem .established state (fun _ _ => .established)
+    (fun target relation ref => if target == (if reverse then level else system) && relation == fitRelation &&
+       ref == (if reverse then system else level) then .established else .undetermined)
+  observed.1 == .established && observed.2.2 == .established
+open establishSocialSecurity in
+#guard [FactStatus.established, .negated, .undetermined].all fun fit =>
+  let check := fun step => CnLaw.Syntax.RelationClaims.performance duty (.established, state)
+    (fun action _ => if action == improveSystem then step else .established) (fun _ _ _ => fit)
+  (check .established).1 == .established && (check .established).2.2.2 == fit &&
+    (check .negated).2.2.2 == .negated
+open establishSocialSecurity in
+#guard CnLaw.Syntax.RelationClaims.qualification adequacy
+  (fun x _ _ => if x == system then .established else .negated) == .undetermined
 #guard establishSocialSecurity.suitability .established .negated == .negated
 #guard establishSocialSecurity.suitability .established .undetermined == .undetermined
+
+private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false) :=
+  let reading := (establishSocialSecurityHistory.ruleAt ⟨.amended2018, by decide⟩).reading
+  let roles : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) :=
+    [(⟨"role.subject"⟩, ref), (⟨"role.reference"⟩, establishSocialSecurity.system)]
+  let id : CnLaw.Objects.ObjectId := ⟨"case.observation"⟩
+  let record := fun (reverse value : Bool) =>
+    let endpoints := if reverse then roles else [(⟨"role.subject"⟩, establishSocialSecurity.system),
+      (⟨"role.reference"⟩, ref)]
+    (⟨fun role => endpoints.lookup role, ⟨id, [], [⟨id, key, value,
+      ⟨fun t => t == 1⟩, .recorded reading.source⟩]⟩⟩ :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
+  let observations := if conflict then [record false true, record false false, record true true]
+    else [record true true]
+  let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
+    ⟨day, [⟨establishSocialSecurity.fitRelation, [reading], []⟩], observations, fun _ _ => true⟩
+  CnLaw.Syntax.RelationClaims.qualificationAt establishSocialSecurity.adequacy evidence
+
+open establishSocialSecurity in
+#guard fitAt14 1 fitRelation level == .established && fitAt14 2 fitRelation level == .undetermined &&
+  fitAt14 1 fitRelation level true == .undetermined &&
+  fitAt14 1 establish level == .undetermined && fitAt14 1 fitRelation state == .undetermined
 
 private def policyResults (production : FactStatus) :=
   improveLiving.model.expected.policies .established improveLiving.state (fun id =>
@@ -618,7 +647,7 @@ private def securityWithFit (fit : FactStatus) :=
   security.evaluate .established establishSocialSecurity.state
     (fun system => if system == establishSocialSecurity.system then .established else .negated)
     (fun system level => if system == establishSocialSecurity.system &&
-       level == establishSocialSecurity.level then fit else .negated)
+       level == establishSocialSecurity.level then fit else .undetermined)
 
 #guard securityWithFit .undetermined == (.established, .undetermined, .duty)
 #guard securityWithFit .negated == (.established, .negated, .duty)
@@ -761,7 +790,7 @@ open improveLiving in
 open establishSocialSecurity in
 #guard states14.all fun existsStatus => states14.all fun fit =>
   evaluate .established state (fun target => if target == system then existsStatus else .negated)
-    (fun target ref => if target == system && ref == level then fit else .negated) ==
+    (fun target ref => if target == system && ref == level then fit else .undetermined) ==
       (.established, existsStatus.and fit, .duty) &&
   evaluate .established ⟨"wrong"⟩ (fun _ => existsStatus) (fun _ _ => fit) ==
       (.negated, .negated, .duty)

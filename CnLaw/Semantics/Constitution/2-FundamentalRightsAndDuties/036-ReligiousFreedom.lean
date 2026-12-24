@@ -27,14 +27,14 @@ formalized_article article36
   retained_from .enacted1982
   where
   | S religiousFreedom source 36 "1"  -- AI 层级原文：句子｜中华人民共和国公民有宗教信仰自由。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "本国公民，不要求证明已经信仰宗教。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "自由适用于公民，不以有信仰作为前提。" }
-    | VERB  -- AI 层级原文：动词短语｜有宗教信仰自由
+    | VERB model beliefRule := religiousFreedom.freedoms  -- AI 层级原文：动词短语｜有宗教信仰自由
       | VERB "有" => model entitled : NKind := .right => { explanation := "公民具有信仰自由，不以有信仰为条件。" }
       | NOUN  -- AI 层级原文：名词短语｜宗教信仰自由
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宗教信仰
@@ -46,9 +46,9 @@ formalized_article article36
                 { explanation := "信仰是受保障的自由范围，不是公民资格。" }
           , { formalization := fun node => use_term votingAndCandidacy.religiousBeliefTerm => node }
         | NOUN "自由" =>
-            model beliefRule :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule ([⟨"cn.constitution.art36.freedomToBelieve"⟩,
-                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] : List ObjectId)) =>
+            model freedoms : List ObjectId :=
+              [⟨"cn.constitution.art36.freedomToBelieve"⟩,
+                  ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] =>
               { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
@@ -57,7 +57,7 @@ formalized_article article36
               (fun subject inScope evidence =>
                 let rule := religiousFreedom.beliefRule
                 if subject == religiousFreedom.belief
-                then rule.activeStatus (inScope, evidence religiousFreedom.citizen) else .negated) =>
+                then rule.activeStatus (inScope, evidence) else .negated) =>
             model freedomStatus :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → NKind × FactStatus) :=
               (fun scope individual field identity =>
@@ -130,11 +130,8 @@ formalized_article article36
         , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。",
             formalization := fun node =>
               model coercionRule :=
-                (CompiledCondition.fact.prepend .any
-                  |>.prepend .all |>.prepend .all
-                  |>.splitFirst coercionAndDiscrimination.actorAlternative
-                  |>.splitFirst coercionAndDiscrimination.actorAlternative
-                  |>.withScope |>.toRule coercionAndDiscrimination.banCoercion) =>
+                (scopedRule coercionAndDiscrimination.banCoercion
+                  (fun (a, b, c, d, e, f) => FactStatus.and (coercionAndDiscrimination.actorAlternative (coercionAndDiscrimination.actorAlternative a b) c) (FactStatus.and d (FactStatus.or e f)))) =>
               model coercionFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
@@ -197,11 +194,8 @@ formalized_article article36
         , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。",
             formalization := fun node =>
               model discriminationRule :=
-                (CompiledCondition.fact.prepend .any
-                  |>.prepend .all |>.prepend .all
-                  |>.splitFirst coercionAndDiscrimination.actorAlternative
-                  |>.splitFirst coercionAndDiscrimination.actorAlternative
-                  |>.withScope |>.toRule coercionAndDiscrimination.banDiscrimination) =>
+                (scopedRule coercionAndDiscrimination.banDiscrimination
+                  (fun (a, b, c, d, e, f) => FactStatus.and (coercionAndDiscrimination.actorAlternative (coercionAndDiscrimination.actorAlternative a b) c) (FactStatus.and d (FactStatus.or e f)))) =>
               model discriminationFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope e =>
@@ -237,36 +231,35 @@ formalized_article article36
       | VERB "保护" =>
           model protect : ObjectId := ⟨"cn.constitution.art36.protectNormalActivity"⟩ =>
             { explanation := "国家的保护义务，不能由此判定个案许可或处罚。" }
-      | NOUN  -- AI 层级原文：名词短语｜正常的宗教活动
-        | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜正常的
+      | NOUN model protection := NKind.duty  -- AI 层级原文：名词短语｜正常的宗教活动
+        | ADJ .adjunction condition  -- AI 层级原文：形容词短语·修饰｜正常的
           | ADJ "正常" =>
               model normal : ObjectId := ⟨"cn.constitution.art36.normal"⟩ =>
                 { explanation := "是否正常需独立核证。" }
           | PART "的", { explanation := "正常限定宗教活动。", value := .term protectNormalReligiousActivities.normal }
-        | NOUN export_term religiousActivityTerm  -- AI 层级原文：名词短语｜宗教活动
+        | NOUN condition activity export_term religiousActivityTerm  -- AI 层级原文：名词短语｜宗教活动
           | NOUN "宗教" => model religiousDomain := religiousFreedom.religion => { explanation := "限制此处活动类型。" }
           | NOUN "活动" =>
               model activity : ObjectId := ⟨"cn.constitution.art36.activity"⟩ =>
                 { explanation := "第三款保护的是正常宗教活动；不等于认定所有活动均正常。" }
       , { description := "「正常」是独立条件；缺证不等于不正常。保护义务与实际保护行为分别取证，后者也不单独证明已充分履行。",
           formalization := fun node =>
-            model protection := ((CompiledCondition.fact.prepend .all).withScope.toRule NKind.duty) =>
             model protectionFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun actor inScope e =>
                 if actor == protectNormalReligiousActivities.state then
                   protectNormalReligiousActivities.protection.activeStatus
-                    (inScope, e protectNormalReligiousActivities.activity, e protectNormalReligiousActivities.normal)
+                    (inScope, e protectNormalReligiousActivities.normal, e protectNormalReligiousActivities.activity)
                 else .negated) =>
             model protectionOn :
               (ObjectId → FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun actor scope event classified applies =>
                 if actor != protectNormalReligiousActivities.state then .negated else
-                  protection.activeStatus
+                  protectNormalReligiousActivities.protection.activeStatus
                     (scope,
-                     classified event protectNormalReligiousActivities.activity protectNormalReligiousActivities.religiousDomain,
-                     applies event protectNormalReligiousActivities.normal)) =>
+                     applies event protectNormalReligiousActivities.normal,
+                     classified event protectNormalReligiousActivities.activity protectNormalReligiousActivities.religiousDomain)) =>
             model protectionPerformedOn :
               (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun actor event performed =>
@@ -276,7 +269,8 @@ formalized_article article36
 
   | S prohibitReligiousAbuse source 36 "3"
     -- AI 层级原文：句子｜任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。
-    | NOUN  -- AI 层级原文：名词短语｜任何人
+    model abuseBan := prohibitReligiousAbuse.banAbuse
+    | NOUN condition person  -- AI 层级原文：名词短语｜任何人
       | DET "任何" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何人；不要求同一主体同时实施三类危害。" }
@@ -286,7 +280,7 @@ formalized_article article36
     | VERB  -- AI 层级原文：动词短语｜不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
       | AUX "不得" => model banAbuse : NKind := .prohibition => { explanation := "禁止利用宗教进行所列活动。" }
       | VERB  -- AI 层级原文：动词短语｜利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜利用宗教
+        | VERB .adjunction condition means  -- AI 层级原文：动词短语·修饰｜利用宗教
           | VERB "利用" =>
               model means : ObjectId := ⟨"cn.constitution.art36.means"⟩ =>
                 { explanation := "同一活动须利用宗教；信仰事实本身不等于利用。" }
@@ -297,7 +291,7 @@ formalized_article article36
             model carryOut : ObjectId := ⟨"cn.constitution.art36.conductActivity"⟩ =>
               { explanation := "宗教手段要用于同一次实施的活动。" }
         | NOUN  -- AI 层级原文：名词短语｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的
+          | VERB .adjunction .any  -- AI 层级原文：动词短语·修饰｜破坏社会秩序、损害公民身体健康、妨碍国家教育制度的
             | VERB  -- AI 层级原文：动词短语｜破坏社会秩序
               | VERB "破坏" =>
                   model disruption : ObjectId := ⟨"cn.constitution.art36.disruption"⟩ =>
@@ -343,10 +337,6 @@ formalized_article article36
                 { explanation := "同一活动须关联手段和列明危害，不把两个事件拼起来。" }
       , { description := "同一次行为须以宗教为手段，并涉及三类危害之一；不据此认定制裁。",
           formalization := fun node =>
-            model abuseBan :=
-              (CompiledCondition.fact.prepend .any
-                |>.prepend .any |>.prepend .all |>.prepend .all
-                |>.withScope |>.toRule prohibitReligiousAbuse.banAbuse) =>
             model abuseFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
@@ -391,21 +381,22 @@ formalized_article article36
     | PUNCT "。"
 
   | S religiousIndependence source 36 "4"  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
-    | NOUN collect subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
-      | NOUN  -- AI 层级原文：名词短语｜宗教团体
+    model independence := religiousIndependence.banControl
+    | NOUN .any collect subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
+      | NOUN condition religiousGroup  -- AI 层级原文：名词短语｜宗教团体
         | NOUN "宗教" => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }
         | NOUN "团体" =>
             model religiousGroup : ObjectId := ⟨"cn.constitution.art36.religiousGroup"⟩ =>
               { explanation := "受保护对象之一，不指具体团体。" }
       | CCONJ "和"
-      | NOUN .conj  -- AI 层级原文：名词短语｜宗教事务
+      | NOUN .conj condition religiousAffair  -- AI 层级原文：名词短语｜宗教事务
         | NOUN "宗教" =>
             model affairReligion := religiousFreedom.religion =>
               { explanation := "限定宗教事务，不把一切事务自动带入。" }
         | NOUN "事务" =>
             model religiousAffair : ObjectId := ⟨"cn.constitution.art36.religiousAffair"⟩ =>
               { explanation := "受保护对象之一，与团体不要求同时出现。" }
-    | VERB  -- AI 层级原文：动词短语｜不受外国势力的支配
+    | VERB condition domination  -- AI 层级原文：动词短语｜不受外国势力的支配
       | ADV "不" =>
           model banControl : NKind := .prohibition =>
             { explanation := "禁止外国势力支配宗教团体或宗教事务。" }
@@ -425,10 +416,6 @@ formalized_article article36
               { explanation := "要求实质支配的证据，不把普通交往当成支配。" }
       , { description := "「支配」须有事实证明；仅有外国身份或正常对外交往，不足以认定。",
           formalization := fun node =>
-            model independence :=
-              (CompiledCondition.fact.prepend .all
-                |>.splitFirst FactStatus.or
-                |>.withScope |>.toRule religiousIndependence.banControl) =>
             model independenceFor :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun inScope e =>
@@ -481,10 +468,10 @@ private def paragraphQuotations :=
 private def first := religiousFreedom.model.expected
 #guard religiousFreedom.beliefRule.effect ==
   [⟨"cn.constitution.art36.freedomToBelieve"⟩, ⟨"cn.constitution.art36.freedomNotToBelieve"⟩]
-#guard religiousFreedom.beliefRule.activeStatus (.established, .established) == .established
-#guard religiousFreedom.beliefRule.activeStatus (.negated, .established) == .negated
-#guard religiousFreedom.beliefRule.activeStatus (.established, .negated) == .negated
-#guard religiousFreedom.beliefRule.activeStatus (.established, .undetermined) == .undetermined
+#guard religiousFreedom.beliefRule.activeStatus (.established, (fun _ => .established)) == .established
+#guard religiousFreedom.beliefRule.activeStatus (.negated, (fun _ => .established)) == .negated
+#guard religiousFreedom.beliefRule.activeStatus (.established, (fun _ => .negated)) == .negated
+#guard religiousFreedom.beliefRule.activeStatus (.established, (fun _ => .undetermined)) == .undetermined
 
 private def second := coercionAndDiscrimination.model.expected
 #guard coercionAndDiscrimination.quantified == .universal
@@ -764,4 +751,62 @@ open religiousIndependence in
 #guard [religiousGroup, religiousAffair].all fun kind =>
   control36 kind otherActivity .established == .undetermined &&
   protectionStates.all fun status => control36 kind witnessTarget status == status
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (protectNormalReligiousActivities.syntax.fieldOccurrence? ``protectNormalReligiousActivities.protection).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `normal [`activity]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b =>
+      protectNormalReligiousActivities.protection.activeStatus (.established, a, b) ==
+        plan.evaluate (a, b)
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (prohibitReligiousAbuse.syntax.fieldOccurrence? ``prohibitReligiousAbuse.abuseBan).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `person [`means, `disruption, `harm, `impedance]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+    states.all fun d => states.all fun e =>
+      let expected := a.and (b.and (c.or (d.or e)))
+      plan.evaluate (a, b, c, d, e) == expected &&
+        prohibitReligiousAbuse.abuseBan.activeStatus (.established, a, b, c, d, e) == expected
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (religiousIndependence.syntax.fieldOccurrence? ``religiousIndependence.independence).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `religiousGroup [`religiousAffair, `domination]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      let expected := (a.or b).and c
+      plan.evaluate (a, b, c) == expected &&
+        religiousIndependence.independence.activeStatus (.established, a, b, c) == expected
+-- Kernel reduction must also work at the default budget across all 243 cases.
+example (scope person means disruption harm impedance : FactStatus) :
+    prohibitReligiousAbuse.abuseBan.applies (scope, person, means, disruption, harm, impedance) =
+      scope.and (person.and (means.and (disruption.or (harm.or impedance)))) := by
+  cases person <;> cases means <;> cases disruption <;> cases harm <;> cases impedance <;> rfl
+
+namespace TreeQueryRegression
+open CnLaw.Objects CnLaw.Syntax
+private def model := (⟨religiousFreedom.model.reading, religiousFreedom.beliefRule⟩ : LegalModel _)
+private abbrev Actual := RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (List ObjectId) FactStatus
+private def field : LegalModel.ClauseField Actual Actual :=
+  ⟨``religiousFreedom.beliefRule, id⟩
+private def canonicalQuery (scope : FactStatus) (facts : ObjectId → FactStatus) :=
+  religiousFreedom.syntax.queryRule model field scope facts
+open Lean in
+run_cmd do
+  let info ← getConstInfo ``canonicalQuery
+  let mut body := info.value?.get!
+  while body.isLambda do body := body.bindingBody!
+  unless body.getAppArgs.back!.getAppFn.constName? == some ``Option.some do
+    throwError "the canonical query still checks applicability twice"
+#guard [FactStatus.established, .negated, .undetermined].all fun citizenship =>
+  let facts := fun _ => citizenship
+  (canonicalQuery .established facts).toOption.any fun answer =>
+    answer.status == citizenship && answer.observations == [(`citizen, citizenship)] &&
+    answer.candidate.expected == religiousFreedom.freedoms
+end TreeQueryRegression
 CNLAW-END-TESTS -/

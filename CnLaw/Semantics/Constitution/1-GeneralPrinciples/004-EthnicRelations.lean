@@ -160,8 +160,8 @@ formalized_article article4
       | VERB "禁止" =>
           model targetedModality : NKind := .prohibition =>
             { explanation := "本分句禁止对任一民族的歧视或压迫，不要求两者同时发生。" }
-      | NOUN  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对任何民族的
+      | NOUN model targetedRule := ethnicConductBans.targetedModality  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
+        | ADP .adjunction condition protectedCommunity  -- AI 层级原文：介词短语·修饰｜对任何民族的
           | ADP "对" =>
               model directedAt : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := PropertyAttribution.mk =>
                 { explanation := "把民族放在受行为指向的一端，不将其当作行为人。" }
@@ -176,7 +176,7 @@ formalized_article article4
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。" }
-        | NOUN collect targetedActions model targeting := ConditionGrouping.any  -- AI 层级原文：名词短语｜歧视和压迫
+        | NOUN .any collect targetedActions model targeting  -- AI 层级原文：名词短语｜歧视和压迫
           | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
@@ -187,9 +187,6 @@ formalized_article article4
                 { explanation := "压迫与歧视并列；该词不自行认定具体事实构成压迫。" }
       , { description := "同一待核行为落入任一分支即可；对象和法源效力另核。不从禁止推出处罚。",
           formalization := fun node =>
-            model targetedRule :=
-              (((CompiledCondition.fact.prepend ethnicConductBans.targeting).prepend .all).withScope.toRule
-                ethnicConductBans.targetedModality) =>
             model targetedStatus :
               (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun force get =>
@@ -197,7 +194,7 @@ formalized_article article4
                 | [first, second] =>
                   if first.subject == second.subject && ethnicConductBans.targetScope == .universal &&
                      ethnicConductBans.targetedModality == .prohibition then
-                    targetedRule.activeStatus
+                    ethnicConductBans.targetedRule.activeStatus
                       (force, get first.subject, get first.property, get second.property)
                   else .undetermined
                 | _ => .undetermined) => node }
@@ -208,7 +205,7 @@ formalized_article article4
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
       | NOUN  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
-          | VERB collect conductObjects model harms := ConditionGrouping.any
+          | VERB .any collect conductObjects model harms model divisionRule := ethnicConductBans.divisionModality
             -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
             | VERB  -- AI 层级原文：动词短语｜破坏民族团结
               | VERB "破坏" =>
@@ -246,16 +243,13 @@ formalized_article article4
             { explanation := "承接两个行为分支，任一分支有证据即纳入；不把词语本身判为违法。", value := .term ethnicConductBans.harms.combinePair }
       , { description := "同一待核行为构成破坏民族团结或制造民族分裂即落入此项；不认定制裁。",
           formalization := fun node =>
-            model divisionRule :=
-              ((CompiledCondition.fact.prepend ethnicConductBans.harms).withScope.toRule
-                ethnicConductBans.divisionModality) =>
             model divisionStatus :
               (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force get =>
                 match ethnicConductBans.conductObjects with
                 | [(first, unity), (second, division)] =>
                   if ethnicConductBans.divisionModality == .prohibition then
-                    divisionRule.activeStatus
+                    ethnicConductBans.divisionRule.activeStatus
                       (force,
                         (FactStatus.ofBool (ethnicConductBans.unityGroup == ethnicEquality.community)).and
                           (get first unity),
@@ -378,6 +372,16 @@ formalized_article article4
           model place : ObjectId := ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ =>
             { explanation := "原句的适用地域；不直接推定任何现实地方已依法成为民族自治地方。" }
     | VERB  -- AI 层级原文：动词短语｜实行区域自治，设立自治机关，行使自治权
+      model exerciseByRole :
+        (Option (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) :=
+        (if regionalAutonomy.settlementScope == .universal &&
+            regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
+            regionalAutonomy.settlement.participants false == regionalAutonomy.autonomyTerritory &&
+            regionalAutonomy.organPurpose == regionalAutonomy.autonomy &&
+            regionalAutonomy.competenceScope == regionalAutonomy.autonomy then
+          some ⟨fun actor => if actor then .inl regionalAutonomy.organRole
+                else .inr regionalAutonomy.autonomyPower, regionalAutonomy.exercise⟩
+         else none)
       | VERB  -- AI 层级原文：动词短语｜实行区域自治
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
@@ -425,16 +429,6 @@ formalized_article article4
                 model autonomyPower := regionalAutonomy.competence => node }
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。"
           formalization := fun node =>
-            model root_field exerciseByRole :
-              (Option (ObjectRelation Bool (ObjectRef ⊕ ObjectId) ObjectId)) :=
-              (if regionalAutonomy.settlementScope == .universal &&
-                  regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
-                  regionalAutonomy.settlement.participants false == regionalAutonomy.autonomyTerritory &&
-                  regionalAutonomy.organPurpose == regionalAutonomy.autonomy &&
-                  regionalAutonomy.competenceScope == regionalAutonomy.autonomy then
-                some ⟨fun actor => if actor then .inl regionalAutonomy.organRole
-                      else .inr regionalAutonomy.autonomyPower, regionalAutonomy.exercise⟩
-               else none) =>
             model autonomyAtPlace :
               (List (ObjectRelation Bool (ObjectId ⊕ (ObjectId ⊕ ObjectRef)) ObjectId)) :=
               (([(regionalAutonomy.implement, .inl regionalAutonomy.autonomy,
@@ -835,7 +829,8 @@ private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part 
     (fun _ => some (fun _ => .undetermined))).toOption
   return (op, c.inputs)
 
-#guard localGroups == [(.any, [`discrimination, `oppression]),
+#guard localGroups == [(.all, [`protectedCommunity, `discrimination, `oppression]),
+  (.any, [`discrimination, `oppression]),
   (.any, [`undermining, `causing])]
 
 #guard prohibitions.targetedRule.activeStatus
@@ -1174,4 +1169,14 @@ example (membership : ObjectId → ObjectId → FactStatus) (holder : ObjectId) 
   ⟨"test.groupC"⟩ ⟨"foreign-facet"⟩ == none
 
 end CnLaw.ConstitutionArticle4Checks
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (ethnicConductBans.syntax.fieldOccurrence? ``ethnicConductBans.targetedRule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `protectedCommunity [`discrimination, `oppression]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun group => states.all fun a => states.all fun b =>
+      let expected := group.and (a.or b)
+      plan.evaluate (group, a, b) == expected &&
+        ethnicConductBans.targetedRule.activeStatus (.established, group, a, b) == expected
 CNLAW-END-TESTS -/

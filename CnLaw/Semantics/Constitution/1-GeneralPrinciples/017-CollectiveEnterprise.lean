@@ -103,13 +103,9 @@ formalized_article article17
               (restrictedScope (independent requested entitlement.subject activity activityDomain),
                 identity organization, lawful, planned)))
       | VERB "有" =>
-          model autonomy :
-            (Option (FactStatus → FactStatus → FactStatus) → CnLaw.RulePair.Rule
-              (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-            (fun joinConditions =>
-              CompiledCondition.fact.combine
-                (joinConditions.getD fun law _ => law) CompiledCondition.fact
-                |>.prepend .all |>.withScope |>.toRule NKind.right) =>
+          model autonomy :=
+            (fun (joinConditions : Option (FactStatus → FactStatus → FactStatus)) => scopedRule NKind.right
+              (fun (actor, law, plan) => FactStatus.and actor ((joinConditions.getD fun law _ => law) law plan))) =>
               { explanation := "旧版两项前提须共同具备；新版不使用计划指导证据作为本句前提。" }
       | NOUN  -- AI 层级原文：名词短语｜独立进行经济活动的自主权
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜独立进行经济活动的
@@ -168,13 +164,9 @@ formalized_article article17
               model oldLaw : ObjectId := ⟨"cn.constitution.art17.managementLegalBasis"⟩ =>
                 { explanation := "旧版「依照法律规定」直接连接实行民主管理。" }
       | VERB "实行" =>
-          model democracy :
-            (Bool → CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
-            (fun expressBasis =>
-              CompiledCondition.fact.combine
-                (fun group basis => group.and (if expressBasis then basis else .established))
-                CompiledCondition.fact
-                |>.withScope |>.toRule NKind.duty) =>
+          model democracy :=
+            (fun (expressBasis : Bool) => scopedRule NKind.duty
+              (fun (group, basis) => FactStatus.and group (if expressBasis then basis else .established))) =>
               { explanation := "新版仍有民主管理职责；「依照法律规定」在新版接后续人事与决策。" }
       | NOUN  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>
@@ -188,7 +180,7 @@ formalized_article article17
     | VERB model assessGovernance :=
       -- AI 层级原文：动词短语｜由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题
         (fun (organization domain collectiveCharacter : ObjectId)
-            (democracy : Bool → CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus)
+            (democracy : type_of% democraticGovernance.democracy)
             (before : Option ((ObjectId → ObjectId → FactStatus) → FactStatus))
             (democraticCharacter management : ObjectId) => do
            guard (before.isSome == actor.isSome && actor.isSome != after.isSome &&

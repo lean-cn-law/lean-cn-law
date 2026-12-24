@@ -60,7 +60,10 @@ def exercise : Aspect second (ObjectRef × ObjectId) where
 
 def matters : Aspect third (ObjectId × ObjectId) where
   select m :=
-    if m.actor == first.expected.holder && m.action.key == "cn.constitution.art2.managePublicAffairs" &&
+    if m.management.effect.1 == .right && m.management.effect.2.1 == m.actor &&
+        m.management.effect.2.2.map (fun step => (step.1, step.2.1)) ==
+          [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) &&
+        m.actor == first.expected.holder && m.action.key == "cn.constitution.art2.managePublicAffairs" &&
         publicManagement.manageEconomy == m.action && publicManagement.manageSociety == m.action &&
         m.legalBasis.key == "cn.constitution.art2.legalBasis" && m.channels.key == "cn.constitution.channelsAndForms"
     then [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) else []

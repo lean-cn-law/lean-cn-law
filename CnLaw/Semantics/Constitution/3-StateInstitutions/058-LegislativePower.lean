@@ -35,10 +35,10 @@ formalized_article article58
               { explanation := "本句限定的权力，不泛指全部国家权力。" }
       , { formalization := fun node =>
           model authority :=
-            (CompiledCondition.fact.contramap (fun (actor : ObjectRef) =>
-                if actor == .unidentified then .undetermined else FactStatus.ofBool (legislation.actors.contains actor))
-              |>.withScope |>.toRule (NKind.power, legislation.exercise,
-                (⟨legislation.country, legislation.legislative⟩ : PropertyAttribution ObjectId ObjectId))) =>
+            (scopedRule (NKind.power, legislation.exercise,
+                (⟨legislation.country, legislation.legislative⟩ : PropertyAttribution ObjectId ObjectId))
+              (fun (actor : ObjectRef) => if actor == .unidentified then .undetermined
+                else FactStatus.ofBool (legislation.actors.contains actor))) =>
           model exerciseAt :=
             (fun (scope : FactStatus) (actor : CnLaw.Objects.ObjectRef) (event provision : ObjectId)
                 (applicable procedure observed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId →

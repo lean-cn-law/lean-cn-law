@@ -68,9 +68,9 @@ formalized_article article41
               { explanation := "批评或建议的权利。" }
       , { formalization := fun node =>
           model criticismRule :=
-            (((((CompiledCondition.fact.atNodes oversight.targets FactStatus.any).prepend .all).withScope).underReading
-              (oversight.anyTarget == .universal)).toRule
-              (oversight.criticismRight, oversight.opinions)) =>
+            (ruleFor (oversight.criticismRight, oversight.opinions)
+              (fun (scope, citizen, observe) => if oversight.anyTarget == CnLaw.LegalModel.ScopeQuantifier.universal then
+                FactStatus.and scope (FactStatus.and citizen (FactStatus.any (oversight.targets.map observe))) else .undetermined)) =>
           model opinionsFor :=
             (fun (person target : ObjectId) (scope : FactStatus)
                 (citizen : ObjectId → ObjectId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
@@ -141,12 +141,11 @@ formalized_article article41
               { explanation := "提出申诉、控告或检举的权利。" }
       , { formalization := fun node =>
           model filingRule :=
-            (((CompiledCondition.fact.atNodes oversight.respondents FactStatus.any).underReading
-                (oversight.anyRespondent == .universal)
-              |>.combine FactStatus.and
-                (((CompiledCondition.fact.atNode oversight.unlawful).sameCase FactStatus.or
-                  (CompiledCondition.fact.atNode oversight.dereliction)).prepend .all)
-              |>.prepend .all |>.withScope |>.toRule (oversight.filingRight, oversight.forms))) =>
+            (scopedRule (oversight.filingRight, oversight.forms)
+              (((fun (citizen, observe, conduct, evidence) =>
+                FactStatus.and citizen (FactStatus.and
+                  (if oversight.anyRespondent == CnLaw.LegalModel.ScopeQuantifier.universal then FactStatus.any (oversight.respondents.map observe) else .undetermined)
+                  (FactStatus.and conduct (FactStatus.or (evidence oversight.unlawful) (evidence oversight.dereliction))))) : FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
           model filingFor :=
             (fun (person respondent matter receiver : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -185,9 +184,9 @@ formalized_article article41
       , { formalization := fun node =>
           -- 底层输入限同一主体、同一事件、同一事实项，不能先逐行为跨项取或。
           model abuseRule :=
-            ((((CompiledCondition.fact.atNodes oversight.alterations oversight.eitherAlteration).sameCase
-                oversight.performsAbuse (CompiledCondition.fact.atNode oversight.maliciousAccusation)).prepend .all).withScope.toRule
-              oversight.abuseBan) =>
+            (scopedRule oversight.abuseBan
+              (fun (actor, observe) => FactStatus.and actor
+                (oversight.performsAbuse (oversight.eitherAlteration (oversight.alterations.map observe)) (observe oversight.maliciousAccusation)))) =>
           model abuseAt :=
             (fun (person event item : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -246,9 +245,8 @@ formalized_article article41
             (handlePetitions.predicates.map fun (head, relation, dependent) =>
               if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
           model handlingRule :=
-            ((((CompiledCondition.fact.atNodes handlePetitions.petitions
-                handlePetitions.anySubmission).prepend .all).prepend .all).withScope.toRule
-              (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst)) =>
+            (scopedRule (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst)
+              (fun (a, b, observe) => FactStatus.and a (FactStatus.and b (handlePetitions.anySubmission (handlePetitions.petitions.map observe))))) =>
           model dutiesAt :=
             (fun (who event organ : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -281,9 +279,9 @@ formalized_article article41
               { explanation := "报复独立判断，不要求同时有压制。" }
       , { formalization := fun node =>
           model retaliationRule :=
-            (((((CompiledCondition.fact.atNodes prohibitRetaliation.acts FactStatus.any).prepend .all).withScope).underReading
-              (prohibitRetaliation.anyPerson == .universal)).toRule
-              prohibitRetaliation.ban) =>
+            (ruleFor prohibitRetaliation.ban
+              (fun (scope, actor, observe) => if prohibitRetaliation.anyPerson == CnLaw.LegalModel.ScopeQuantifier.universal then
+                FactStatus.and scope (FactStatus.and actor (FactStatus.any (prohibitRetaliation.acts.map observe))) else .undetermined)) =>
           model retaliationAt :=
             (fun (actor event target : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -351,9 +349,9 @@ formalized_article article41
               { explanation := "返还或支付的具体请求另依法律。" }
       , { formalization := fun node =>
           model compensationRule :=
-            (((CompiledCondition.fact.atNodes seekCompensation.liableActors FactStatus.any).combine
-                FactStatus.and (((CompiledCondition.fact.prepend .all).prepend .all).prepend .all)).withScope.toRule
-              (seekCompensation.compensationModality, seekCompensation.compensation)) =>
+            (scopedRule (seekCompensation.compensationModality, seekCompensation.compensation)
+              (fun (observe, a, b, c, d) => FactStatus.and (FactStatus.any (seekCompensation.liableActors.map observe))
+                (FactStatus.and a (FactStatus.and b (FactStatus.and c d))))) =>
           model compensationFor :
             ({Key : Type} → Key → (Key → FactStatus) →
               (Key → ObjectId → FactStatus) → (Key → FactStatus) →

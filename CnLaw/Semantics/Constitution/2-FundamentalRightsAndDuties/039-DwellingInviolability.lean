@@ -20,9 +20,10 @@ formalized_article article39
   retained_from .enacted1982
   where
   | S dwellingInviolable source 39 "1"  -- AI 层级原文：句子｜中华人民共和国公民的住宅不受侵犯。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
+    model protection := (NKind.right, dwellingInviolable.protectedAgainst.subject)
+    | NOUN condition  -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+        | NOUN condition citizenship  -- AI 层级原文：名词短语｜中华人民共和国公民
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
               { explanation := "沿用第三十三条所指的国籍国家。" }
           | NOUN "公民" =>
@@ -48,10 +49,6 @@ formalized_article article39
       , { formalization := fun node =>
             model protectedAgainst :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
-            model protection :=
-              (((CompiledCondition.ofRule dwellingInviolable.citizenship).combine
-                  FactStatus.and CompiledCondition.fact).withScope.toRule
-                (NKind.right, dwellingInviolable.protectedAgainst.subject)) =>
             model protectedAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
@@ -74,17 +71,17 @@ formalized_article article39
           { explanation := "禁止两项非法行为，不据此认定刑事处分或授予搜查权。" }
     | VERB  -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
       | VERB collect branches  -- AI 层级原文：动词短语｜非法搜查或者非法侵入
-        | VERB  -- AI 层级原文：动词短语｜非法搜查
+        | VERB condition  -- AI 层级原文：动词短语｜非法搜查
           | ADV "非法" .advmod =>
               model unlawfulSearch : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩ =>
                 { explanation := "只核本次住宅搜查是否合法。" }
           | VERB "搜查" =>
               model search : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩ =>
                 { explanation := "对象为住宅；不能拿第三十七条的身体搜查事实替代。" }
-        | CCONJ "或者" =>
-            model either := FactStatus.or =>
-              { explanation := "任一分支达到自己的前提即适用，两项可同时发生。" }
-        | VERB .conj  -- AI 层级原文：动词短语｜非法侵入
+        | CCONJ "或者" .any,
+          { explanation := "任一分支达到自己的前提即适用，两项可同时发生。"
+            value := .term prohibitDwellingIntrusions.branches }
+        | VERB .conj condition  -- AI 层级原文：动词短语｜非法侵入
           | ADV "非法" .advmod =>
               model unlawfulEntry : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩ =>
                 { explanation := "只核本次住宅侵入是否合法。" }
@@ -105,12 +102,10 @@ formalized_article article39
       , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
           formalization := fun node =>
             model prohibition :=
-              ((CompiledCondition.fact.prepend .all).atNodes prohibitDwellingIntrusions.branches
-                  (List.foldr prohibitDwellingIntrusions.either .negated)
-                |>.contramap (fun (facts : (ObjectId → FactStatus) × (ObjectId → FactStatus))
-                    (condition, act) => (facts.1 act, facts.2 condition))
-                |>.prepend .all |>.prepend .all |>.withScope
-                |>.toRule (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling)) =>
+              (scopedRule (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling)
+                fun (citizen, residence, evidence) =>
+                  let predicate := (ClauseTree.compilePredicates prohibitDwellingIntrusions.syntax).toOption.get (by rfl)
+                  FactStatus.and citizen (FactStatus.and residence (predicate.evaluate evidence))) =>
             model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
@@ -159,8 +154,14 @@ private def otherHouse : ObjectId := ⟨"other-dwelling"⟩
 private def event : ObjectId := ⟨"event"⟩
 private def otherEvent : ObjectId := ⟨"other-event"⟩
 private def protection := dwellingInviolable.model.expected.protection
-private def prohibition := prohibitDwellingIntrusions.model.expected.prohibition
+private def prohibition := prohibitDwellingIntrusions.prohibition
 private def holder : FactStatus × FactStatus × FactStatus := (.established, .established, .established)
+
+#guard [FactStatus.established, .undetermined, .negated].all fun resides =>
+  (dwellingInviolable.syntax.queryRule dwellingInviolable.model
+    (clause_field dwellingInviolable.model.Shape.protection) .established (holder, resides)).toOption.any fun result =>
+      result.status == resides && result.observations == [(`citizenship, .established), (`dwelling, resides)]
+
 #guard protection.activeStatus (.established, holder, .established) == .established
 #guard protection.activeStatus (.established, holder, .undetermined) == .undetermined
 #guard protection.activeStatus (.established, holder, .negated) == .negated
@@ -261,6 +262,31 @@ open prohibitDwellingIntrusions (branches unlawfulSearch search unlawfulEntry en
 #guard branches == [(unlawfulSearch, search), (unlawfulEntry, entry)]
 #guard branches == [(⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩, ⟨"cn.constitution.art39.searchDwelling"⟩),
   (⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩, ⟨"cn.constitution.art39.enterDwelling"⟩)]
+-- Same words and event. Change only the governing operator or the evidence
+-- key on the first modifier, never the independent observations.
+private def changed39 (change : ClauseCategory LegalModel.ReviewTypeBinding →
+    ClauseCategory LegalModel.ReviewTypeBinding) : ClauseTree LegalModel.ReviewTypeBinding :=
+  prohibitDwellingIntrusions.syntax.fold fun label children =>
+    match label with
+    | .terminal c token => RoseTree.node (.terminal (change c) token) children
+    | .phrase c kind => RoseTree.node (.phrase (change c) kind) children
+    | .trace n c => RoseTree.node (.trace n c) children
+    | .bind n c => RoseTree.node (.bind n c) children
+
+#guard (ClauseTree.compilePredicates prohibitDwellingIntrusions.syntax).toOption.any fun plan =>
+  plan.inputs == [`unlawfulSearch, `search, `unlawfulEntry, `entry] &&
+  plan.evaluate (only search, only unlawfulSearch) == .established
+#guard (ClauseTree.compilePredicates (changed39 fun c =>
+  if c.conditionGrouping == some .any then { c with conditionGrouping := some .all }
+  else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
+#guard (ClauseTree.compilePredicates (changed39 fun c =>
+  if c.conditionInput == some `unlawfulSearch then { c with conditionObject := some unlawfulEntry }
+  else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
+#guard match ClauseTree.compilePredicates (changed39 fun c =>
+  if c.conditionInput == some `search then { c with conditionObject := none } else c) with
+  | .error (.unresolvedInput `search) => true
+  | _ => false
+
 private def states39 : List FactStatus := [.established, .negated, .undetermined]
 #guard states39.all fun scope => states39.all fun citizen => states39.all fun home =>
   states39.all fun s => states39.all fun us => states39.all fun e => states39.all fun ue =>

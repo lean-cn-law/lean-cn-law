@@ -75,7 +75,7 @@ formalized_article article12
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
-    | VERB  -- AI 层级原文：动词短语｜保护社会主义的公共财产
+    | VERB model rule := NKind.duty  -- AI 层级原文：动词短语｜保护社会主义的公共财产
       | VERB "保护" =>
           model protection : ObjectId := ⟨"cn.constitution.art12.protectPublicProperty"⟩ =>
             { explanation := "国家对首款所涉公共财产负保护职责。" }
@@ -85,7 +85,7 @@ formalized_article article12
               use_term stateNature.socialismTerm as protectedIdeology =>
                 { explanation := "承接第一款的法定修饰范围。" }
           | PART "的", { explanation := "与首款同一修饰关系。", value := .term inviolability.socialistScope }
-        | NOUN  -- AI 层级原文：名词短语｜公共财产
+        | NOUN condition protectedProperty  -- AI 层级原文：名词短语｜公共财产
           | ADJ "公共" .amod =>
               model protectedCharacter := inviolability.publicCharacter =>
                 { explanation := "保护的公共性质与首款相同。" }
@@ -98,7 +98,6 @@ formalized_article article12
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (inviolability.socialistScope protectProperty.protectedProperty inviolability.propertyDomain
                 protectProperty.protectedCharacter protectProperty.protectedIdeology) =>
-            model rule := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
             model dutyFor :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
               (fun inScope actor classify =>
@@ -114,19 +113,17 @@ formalized_article article12
       | VERB "禁止" =>
           model prohibitionKind : NKind := .prohibition =>
             { explanation := "本句结论是禁止，不由此推断处罚。" }
-      | S  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产
+      | S model rule := prohibitPropertyHarm.prohibitionKind  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model anyActor : ScopeQuantifier := .universal =>
                 { explanation := "组织和个人共用同一个全称主体范围。" }
-          | NOUN  -- AI 层级原文：名词短语｜组织或者个人
+          | NOUN .any model actorAlternative  -- AI 层级原文：名词短语｜组织或者个人
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art12.organization"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。" }
-            | CCONJ "或者" =>
-                model actorAlternative := FactStatus.or =>
-                  { explanation := "组织、个人是独立主体分支，任一成立即可。" }
+            | CCONJ "或者", { explanation := "组织、个人是独立主体分支，任一成立即可。", value := .term prohibitPropertyHarm.actorAlternative.combinePair }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
@@ -148,19 +145,17 @@ formalized_article article12
                   model means : ObjectId := ⟨"cn.constitution.art12.means"⟩ =>
                     { explanation := "方式范围限定同一行为，任何手段不是另一个行为或被侵害客体。" }
             , { description := "作用于侵占与破坏两项，不设手段限制。", adjunctDistribution := .distributive }
-          | VERB  -- AI 层级原文：动词短语｜侵占或者破坏
+          | VERB .any model conductAlternative  -- AI 层级原文：动词短语｜侵占或者破坏
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art12.encroach"⟩ =>
                   { explanation := "与破坏择一，使用同一个财产范围。" }
-            | CCONJ "或者" =>
-                model conductAlternative := FactStatus.or =>
-                  { explanation := "侵占和破坏是独立行为分支，不要求同时成立。" }
+            | CCONJ "或者", { explanation := "侵占和破坏是独立行为分支，不要求同时成立。", value := .term prohibitPropertyHarm.conductAlternative.combinePair }
             | VERB "破坏" .conj =>
                 model destroy : ObjectId := ⟨"cn.constitution.art12.destroy"⟩ =>
                   { explanation := "与侵占择一，适用同样的主体和客体。" }
           | NOUN  -- AI 层级原文：名词短语｜国家的和集体的财产
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的和集体的
-              | NOUN  -- AI 层级原文：名词短语｜国家的
+            | NOUN .adjunction .any model ownershipAlternative  -- AI 层级原文：名词短语·修饰｜国家的和集体的
+              | NOUN condition stateAssets  -- AI 层级原文：名词短语｜国家的
                 | NOUN "国家" =>
                     model stateAssets : ObjectId := ⟨"cn.constitution.art12.stateAssets"⟩ =>
                       { explanation := "国家财产这一权属分支，不据名称推定权属。" }
@@ -169,10 +164,8 @@ formalized_article article12
                       (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                       PropertyAttribution.mk =>
                         { explanation := "国家为权属一支，财产中心词由两支共用。" }
-              | CCONJ "和" =>
-                  model ownershipAlternative := FactStatus.or =>
-                    { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。" }
-              | NOUN .conj  -- AI 层级原文：名词短语｜集体的
+              | CCONJ "和", { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term prohibitPropertyHarm.ownershipAlternative.combinePair }
+              | NOUN .conj condition collectiveAssets  -- AI 层级原文：名词短语｜集体的
                 | NOUN "集体" =>
                     model collectiveAssets : ObjectId := ⟨"cn.constitution.art12.collectiveAssets"⟩ =>
                       { explanation := "集体财产是独立分支，不要求同时属于国家。" }
@@ -189,13 +182,6 @@ formalized_article article12
                       (prohibitPropertyHarm.stateAssets, prohibitPropertyHarm.collectiveAssets)) => node }
       , { description := "两类主体、两项行为、两类权属各自择一；缺乏证据不当作不成立。",
           formalization := fun node =>
-            model rule :=
-              (CompiledCondition.fact.combine prohibitPropertyHarm.ownershipAlternative CompiledCondition.fact
-                |>.prepend .all
-                |>.splitFirst prohibitPropertyHarm.conductAlternative
-                |>.prepend .all
-                |>.splitFirst prohibitPropertyHarm.actorAlternative
-                |>.withScope |>.toRule prohibitPropertyHarm.prohibitionKind) =>
             model decision :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → FactStatus) → Option (FactStatus × NKind)) :=
@@ -370,4 +356,14 @@ private def states12 := [FactStatus.established, .negated, .undetermined]
     childrenHave row "侵占或者破坏" ["侵占", "或者", "破坏"] &&
     childrenHave row "国家的和集体的" ["国家的", "和", "集体的"]
   | _ => false
+
+open CnLaw.Syntax in
+#guard (prohibitPropertyHarm.syntax.fieldOccurrence? ``prohibitPropertyHarm.rule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `organization [`person, `encroach, `destroy, `stateAssets, `collectiveAssets]).toOption.any fun plan =>
+    states12.all fun a => states12.all fun b => states12.all fun c =>
+    states12.all fun d => states12.all fun e => states12.all fun f =>
+      let expected := (a.or b).and ((c.or d).and (e.or f))
+      plan.evaluate (a, b, c, d, e, f) == expected &&
+        rule.activeStatus (.established, a, b, c, d, e, f) == expected
 CNLAW-END-TESTS -/

@@ -3,7 +3,6 @@ import CnLaw.Kernel.LegalModel.EditionBindings
 import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
-import CnLaw.Kernel.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.Continuity
 import CnLaw.Syntax.SharedAdjunct
@@ -49,12 +48,12 @@ formalized_article article1
           { explanation := "把中华人民共和国归为国家；后续短语限定这里的「社会主义」。"
             value := .classification (·.subject) (·.category)
             scopeFacets := [⟨"述谓", "这是国家归类，不是对象等同，也不授予职权。"⟩] }
-      | NOUN export_term socialistStateTerm
+      | NOUN
         -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的
             | NOUN  -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政
-              | VERB [coordination]  -- AI 层级原文：动词短语｜工人阶级领导的、以工农联盟为基础的
+              | VERB  -- AI 层级原文：动词短语｜工人阶级领导的、以工农联盟为基础的
                   | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜工人阶级领导的
                       (leadershipRef := NodeProjection.field stateNature.subjectBinding
                         `leadership .modifier (fun shape => (shape.workers, shape.leading, shape.regime)))
@@ -181,7 +180,6 @@ formalized_article article1
                         [`peoplesDemocraticDictatorshipTerm, `politicalSystem]]
                       fromTargets := [`peoplesDemocraticDictatorshipTerm,`peoplesDemocraticDictatorshipTerm,`socialismTerm]
                       target := `stateTerm
-                      separator := some `coordination
                       reason := "第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
                         "这不是排除候选的规则；候选尚不参与法律推理。" }] }
               | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm =>
@@ -216,7 +214,7 @@ formalized_article article1
                 scopeFacets :=
                   [⟨"类别范围",
                     "本款只给该组织作明文归类；国家类别的含义可依法源和时点区分，本款不是其他组织的认定标准。"⟩] }
-        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。", termStartsAt := some `socialismTerm }
+        , { description := "「社会主义国家」指由前述社会主义性质限定的国家。" }
     | PUNCT "。"
 
   | S fundamentalSystem source 1 "2"  -- AI 层级原文：句子｜社会主义制度是中华人民共和国的根本制度。

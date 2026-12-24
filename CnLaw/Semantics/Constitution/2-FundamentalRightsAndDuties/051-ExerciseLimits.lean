@@ -108,10 +108,8 @@ formalized_article article51
                       { explanation := "他人的权利亦受合法限定。" }
       , { formalization := fun node =>
           model restriction :=
-            (CompiledCondition.fact.prepend .all
-              |>.contramap (fun (kind, exercised) => (FactStatus.ofBool (exerciseLimits.kinds.contains kind), exercised))
-              |>.prepend .all |>.withScope
-              |>.toRule (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets)) =>
+            (scopedRule (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets)
+              (fun (actor, kind, exercised) => FactStatus.and actor (FactStatus.and (FactStatus.ofBool (exerciseLimits.kinds.contains kind)) exercised))) =>
           model limitAt :=
             (fun (event actor kind other : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

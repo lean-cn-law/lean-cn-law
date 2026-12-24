@@ -21,6 +21,18 @@ run_cmd do
     if (parse (before ++ " condition_input" ++ after)).isOk then
       throwError "retired condition syntax accepted"
 
+-- Native conjunction replaces the retired binary punctuation-pair interfaces.
+run_cmd do
+  let env ← Lean.getEnv
+  let parse := fun text => Lean.Parser.runParserCategory env `term text
+  for (current, retired) in [
+      ("(| VERB\n  | VERB\n    | VERB \"x\")",
+       "(| VERB\n  | VERB [coordination]\n    | VERB \"x\")"),
+      ("(| VERB\n  | PUNCT \"、\" [left] at_slot coord , {})",
+       "(| VERB\n  | PUNCT \"、\" [left, right] at_slot coord , {})")] do
+    unless (parse current).isOk do throwError "invalid coordination control"
+    if (parse retired).isOk then throwError "retired punctuation-pair syntax accepted"
+
 -- Local evidence groups need neither a subordinate clause nor a second operation.
 /-- error: expected a predicate head or conjunct in the condition -/
 #guard_msgs in
@@ -33,7 +45,7 @@ run_cmd do
 #guard_msgs in
 #check
   (| S
-    | VERB .all
+    | VERB condition
       | ADV "x" .advmod
       | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {})
 /-- error: duplicate condition reading -/
@@ -194,6 +206,26 @@ example : applied.model.expected = (⟨applied.matchesPair⟩ : applied.model.Sh
 #guard applied.model.expected.matchesPair ⟨"fixture.actor"⟩ ⟨"fixture.op"⟩
 #guard !applied.model.expected.matchesPair applied.other applied.operation
 #guard applied.reversed applied.operation applied.actor
+
+-- The same query through a local binding must publish the same field.
+private abbrev PredicateType := ObjectId → ObjectId → Bool
+formalized_article letPredicateExample retained_from .enacted2020 where
+  | S throughLet source 142 "1"
+    | VERB
+      | NOUN "X" => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Agent." }
+      | VERB "acts" => model operation : ObjectId := ⟨"fixture.op"⟩ => { explanation := "Act." }
+      | NOUN "X" => model other : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other." }
+      , { formalization := fun node =>
+          model matchesPair : PredicateType :=
+            (let predicate := fun (a b : ObjectId) => a == throughLet.actor && b == throughLet.operation
+             predicate) =>
+          model reversed : PredicateType :=
+            (fun a b => matchesPair b a) => node }
+
+example : throughLet.model.expected = (⟨throughLet.matchesPair⟩ : throughLet.model.Shape) := rfl
+#guard throughLet.model.expected.matchesPair ⟨"fixture.actor"⟩ ⟨"fixture.op"⟩
+#guard !throughLet.model.expected.matchesPair throughLet.other throughLet.operation
+#guard throughLet.reversed throughLet.operation throughLet.actor
 
 /-- error: the sentence needs a unique result or explicit root fields -/
 #guard_msgs in
@@ -591,7 +623,113 @@ example : True := by
   fail_if_success have := PhraseComposition.apply (7 : Nat) (2 : Nat)
   trivial
 
-/-- error: expected a direct lexical operand -/
+-- Identical subjects, independent local conditions. A single predicate has
+-- one applicability test. Parallel predicates must not absorb each other.
+formalized_article governedConditions retained_from .enacted2020 where
+  | S singleDuty source 58 "1"
+    | NOUN .nsubj condition
+      | NOUN "A" => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB model first := CnLaw.NKind.duty
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Action." }
+      | NOUN condition
+        | NOUN "B" => model eligible : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Recipient." }
+  | S equivalentDuty source 58 "3"
+    | NOUN .nsubj condition
+      | NOUN "A" => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB model first := (let result := CnLaw.NKind.duty; result)
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Action." }
+      | NOUN condition
+        | NOUN "B" => model eligible : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Recipient." }
+  | S separateDuties source 58 "2"
+    | NOUN .nsubj condition
+      | NOUN "A" => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB model first := CnLaw.NKind.duty
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Action." }
+      | NOUN condition
+        | NOUN "B" => model eligible : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Recipient." }
+    | VERB .conj model second := CnLaw.NKind.prohibition
+      | VERB "Y" => model other : ObjectId := ⟨"fixture.y"⟩ => { explanation := "Other action." }
+      | NOUN condition
+        | NOUN "C" => model target : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Other recipient." }
+
+-- Source review may name its consumer. Evaluating that consumer here would
+-- create a cycle as soon as its rule asks for the same source tree.
+run_cmd do
+  for (tree, result) in [(``singleDuty.syntax, ``singleDuty.model),
+      (``equivalentDuty.syntax, ``equivalentDuty.model),
+      (``separateDuties.syntax, ``separateDuties.model)] do
+    let some body := (← Lean.getConstInfo tree).value? | throwError "missing source tree"
+    if body.getUsedConstants.contains result then
+      throwError "source tree {tree} depends on the completed model {result}"
+
+example : singleDuty.syntax.value.cat.note.map (·.description) =
+    some singleDuty.model.reading.conclusion := rfl
+example : singleDuty.syntax.value.cat.note.bind (·.model) = some ``singleDuty.model := rfl
+example : singleDuty.syntax.value.cat.note.map (·.scope) =
+    some [("适用范围", singleDuty.model.reading.scopeNote)] := rfl
+
+open CnLaw.Organization in
+#guard (singleDuty.syntax.compileTuple `agent [`eligible]).toOption.any fun plan =>
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun a => states.all fun b =>
+    let actor := fun k => if k == singleDuty.agent then a else .undetermined
+    let actual := singleDuty.first.activeStatus (.established, actor, b)
+    let other := equivalentDuty.first.activeStatus (.established, actor, b)
+    (equivalentDuty.syntax.compileTuple `agent [`eligible]).toOption.any fun second =>
+      second.inputs == plan.inputs && other == second.evaluate (a, b) &&
+      actual == other && actual == plan.evaluate (a, b) && actual == a.and b
+#guard separateDuties.syntax.value.cat.conditionGrouping.isNone &&
+  (separateDuties.syntax.compileTuple `agent [`eligible, `target]).toOption.isNone &&
+  separateDuties.first.activeStatus (.established, (fun _ => .established), .established) == .established &&
+  separateDuties.second.activeStatus (.established, (fun _ => .established), .negated) == .negated
+
+-- A subordinate clause cannot take over a sibling's subject condition.
+/-- error: expected a direct predicate or conjunct -/
+#guard_msgs in
+formalized_article unrelatedClause retained_from .enacted2020 where
+  | S misplacedClause source 58 "1"
+    | NOUN .nsubj condition
+      | NOUN "A" => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | VERB model first := CnLaw.NKind.duty
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "First." }
+    | VERB .advcl model second := CnLaw.NKind.duty
+      | VERB "Y" => model other : ObjectId := ⟨"fixture.y"⟩ => { explanation := "Subordinate." }
+
+/-- error: ambiguous condition subject -/
+#guard_msgs in
+formalized_article unrelatedSubjects retained_from .enacted2020 where
+  | S competingSubjects source 58 "1"
+    | NOUN .nsubj condition
+      | NOUN "A" => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Agent." }
+    | NOUN "B" .nsubj => model other : ObjectId := ⟨"fixture.other"⟩ => { explanation := "Other." }
+    | VERB model first := CnLaw.NKind.duty
+      | VERB "X" => model act : ObjectId := ⟨"fixture.x"⟩ => { explanation := "First." }
+
+-- The object can precede its verb. Neither order nor the ObjectId type
+-- distinguishes a direct object from a recipient.
+formalized_article governedAction retained_from .enacted2020 where
+  | S targetFirst source 58 "1"
+    | VERB model ban
+      | VERB "X" => model modality : CnLaw.NKind := .prohibition => { explanation := "Prohibition." }
+      | VERB
+        | NOUN .obj
+          | NOUN "Y" => model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+        | VERB "Z" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+#guard targetFirst.model.expected.ban.effect == (.prohibition, targetFirst.act, [targetFirst.target])
+
+/-- error: missing phrase operand -/
+#guard_msgs in
+formalized_article recipientAction retained_from .enacted2020 where
+  | S recipientFirst source 58 "1"
+    | VERB model ban
+      | VERB "X" => model modality : CnLaw.NKind := .prohibition => { explanation := "Prohibition." }
+      | VERB
+        | NOUN .iobj
+          | NOUN "Y" => model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+        | VERB "Z" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+/-- error: no unique head -/
 #guard_msgs in
 formalized_article nestedDifferenceRule retained_from .enacted2020 where
   | S nestedDifference source 56 "1"
@@ -775,6 +913,70 @@ formalized_article shadowedGroupExample retained_from .enacted2020 where
             model ordered := (let rightValue := shadowedGroup.leftValue; (shadowedGroup.leftValue, rightValue)) => node }
     | PUNCT "."
 
+-- A single operand need not be wrapped in a unary conjunction.
+-- The obligation and the observation come from different constituents.
+open CnLaw.Organization in
+formalized_article singleOperandExample retained_from .enacted2020 where
+  | S singleOperand source 162 "1"
+    | S model obligation := CnLaw.NKind.duty
+      | NOUN
+        | NOUN condition eligible
+          | NOUN "A" => model eligible : ObjectId := ⟨"fixture.a"⟩ => { explanation := "Eligibility." }
+      | VERB "X" => model action : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Action." }
+      , { formalization := fun node =>
+          model lookup := (fun (field : Lean.Name) => (singleOperand.syntax.fieldOccurrence? field).map Prod.fst) =>
+          model explicitLookup := (fun (field : Lean.Name) =>
+            (ClauseTree.fieldOccurrence? singleOperand.syntax field).map Prod.fst) => node }
+
+-- Dotted and explicit receivers require the same completed tree.
+#guard (singleOperand.lookup ``singleOperand.obligation).isSome &&
+  singleOperand.lookup ``singleOperand.obligation == singleOperand.explicitLookup ``singleOperand.obligation &&
+  (singleOperand.lookup `unknown).isNone
+
+open CnLaw.Organization in
+#guard (singleOperand.syntax.fieldOccurrence? ``singleOperand.obligation).any fun (_, part) =>
+  part.value.cat.conditionGrouping.isNone &&
+  (part.compileTuple `action []).toOption.isNone &&
+  (part.compileTuple `eligible []).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun scope => states.all fun input =>
+      singleOperand.model.expected.obligation.activeStatus (scope, input) == scope.and (plan.evaluate input)
+
+formalized_article defaultConjunction retained_from .enacted2020 where
+  | S multipleInputs source 163 "1"
+    | S model outcome := CnLaw.NKind.duty
+      | NOUN condition
+        | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "A." }
+      | NOUN condition
+        | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "B." }
+
+open CnLaw.Organization in
+#guard (multipleInputs.syntax.compileTuple `first [`second]).toOption.any fun plan =>
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun a => states.all fun b =>
+    plan.evaluate (a, b) == a.and b &&
+    multipleInputs.outcome.activeStatus (.established, a, b) == a.and b
+
+-- Qualifying a node name must not hide its rule from the sentence.
+open CnLaw.Organization in
+formalized_article nestedScopeExample retained_from .enacted2020 where
+  | S nestedScope source 161 "1"
+    | S model outcome := CnLaw.NKind.duty
+      | NOUN .any
+        | NOUN "A" => model a : ObjectId := ⟨"a"⟩ => { explanation := "A." }
+        | NOUN "B" .conj => model b : ObjectId := ⟨"b"⟩ => { explanation := "B." }
+      | VERB condition
+        | VERB "X" => model x : ObjectId := ⟨"x"⟩ => { explanation := "X." }
+      , { formalization := fun node =>
+          model decision : ((ObjectId → FactStatus) → FactStatus) :=
+            (fun f => nestedScope.outcome.activeStatus
+              (.established, f nestedScope.a, f nestedScope.b, f nestedScope.x)) => node }
+
+#guard nestedScope.model.expected.outcome.activeStatus
+  (.established, .established, .negated, .undetermined) == .undetermined
+#guard nestedScope.decision (fun k => if k == nestedScope.b then .negated else .established) == .established
+#guard nestedScope.decision (fun k => if k == nestedScope.x then .negated else .established) == .negated
+
 -- Evidence keys are scoped to their subtrees, irrespective of the POS.
 formalized_article conditionRoles retained_from .enacted2020 where
   | S keyedGroup source 152 "1"
@@ -802,6 +1004,28 @@ open CnLaw.Organization in
     if key == `first then some .established else none).toOption.any fun plan =>
       plan.inputs == [`first, `second] && plan.evaluate () == .established
   check keyedGroup.syntax && check (withoutReview keyedGroup.syntax)
+
+-- The same predicate type occurs in both roles. Only the tree tells the
+-- evaluator which observer to use. The review is never an evidence source.
+formalized_article predicateRoles retained_from .enacted2020 where
+  | S keyedPredicates source 159 "1"
+    | VERB collect members
+      | VERB condition
+        | ADV "q" .advmod => model firstQ : ObjectId := ⟨"qualifier.1"⟩ => { explanation := "Q." }
+        | VERB "x" => model firstAct : ObjectId := ⟨"act.1"⟩ => { explanation := "Action." }
+      | CCONJ "/" .any
+      | VERB .conj condition
+        | ADV "q" .advmod => model secondQ : ObjectId := ⟨"qualifier.2"⟩ => { explanation := "Q." }
+        | VERB "y" => model secondAct : ObjectId := ⟨"act.2"⟩ => { explanation := "Action." }
+
+open CnLaw.Organization in
+#guard (ClauseTree.compilePredicates (withoutReview keyedPredicates.syntax)).toOption.any fun plan =>
+  let only := fun (k x : ObjectId) => FactStatus.ofBool (k == x)
+  let act := only keyedPredicates.firstAct
+  plan.evaluate (act, only keyedPredicates.firstQ) == .established &&
+  plan.evaluate (act, only keyedPredicates.secondQ) == .negated &&
+  plan.evaluate (only keyedPredicates.firstQ, act) == .negated &&
+  plan.evaluate (act, fun _ => .undetermined) == .undetermined
 
 -- A positional client sees exactly the named tree plan for every input.
 open CnLaw.Organization in
@@ -1009,6 +1233,16 @@ open CnLaw.Organization in
         | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => {}
       | NOUN condition second
         | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {})
+
+-- A second argument cannot be discarded as though it were an adjunct.
+/-- error: condition must name a unique operand within this scope -/
+#guard_msgs in
+#check
+  (| S
+    | NOUN condition
+      | VERB .obj
+        | VERB "a" => model first : ObjectId := ⟨"a"⟩ => {}
+      | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {})
 
 -- Relation arguments are part of the returned model. Its operator is not.
 formalized_article relationArguments retained_from .enacted2020 where
@@ -1254,7 +1488,7 @@ formalized_article unaryEvidenceExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule := (let plan := CompiledCondition.fact; plan.toRule unaryEvidence.act) =>
+          model rule := (let effect := unaryEvidence.act; ruleFor effect) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => unaryEvidence.rule.activeStatus (facts unaryEvidence.manner)) =>
           model checkTwo : ((ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -1289,7 +1523,7 @@ formalized_article projectedEvidenceExample retained_from .enacted2020 where
           model pairs : List (ObjectId × ObjectId) := [(projectedEvidence.binding.subject, projectedEvidence.binding.property)] =>
           model rule :=
             (let effects := projectedEvidence.pairs.map Prod.fst
-             CompiledCondition.fact.toRule (projectedEvidence.binding.property, effects)) =>
+             ruleFor (projectedEvidence.binding.property, effects)) =>
           model checkOne : UnaryCheck :=
             (fun facts => observeRule projectedEvidence.rule (facts projectedEvidence.manner)) =>
           model checkTwo : ((ObjectId → UnaryObservation) → FactStatus) :=
@@ -1312,7 +1546,7 @@ formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule := (CompiledCondition.fact.toRule ambiguousEvidence.act) =>
+          model rule := (ruleFor ambiguousEvidence.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts => ambiguousEvidence.rule.activeStatus (facts ambiguousEvidence.manner)) =>
           model checkTwo : (UnaryObservation → FactStatus) :=
@@ -1359,10 +1593,10 @@ formalized_article differentReceiverExample retained_from .enacted2020 where
       | ADV "Z" => model manner : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
       | VERB "X" => model act : ObjectId := ⟨"x"⟩ => { explanation := "Act." }
       , { formalization := fun node =>
-          model rule := (CompiledCondition.fact.toRule differentReceiver.act) =>
+          model rule := (ruleFor differentReceiver.act) =>
           model checkOne : ((ObjectId → FactStatus) → FactStatus) :=
             (fun facts =>
-              let other := { differentReceiver.rule with blocked := fun _ => .established }
+              let other := ruleFor differentReceiver.rule.effect differentReceiver.rule.applies (some fun _ => .established)
               observeRule other (facts differentReceiver.manner)) => node }
 
 -- Only an actual dependency makes the shared pair the result. A copy
@@ -1807,8 +2041,17 @@ run_cmd do
     | CCONJ "+" through .amended2004 => { explanation := "scope" }
     | NOUN "B" .obj through .amended2004 => someValue)
   let resolves := fun (line : TSyntax `articleIndentedLine) =>
-    let children : Array (TSyntax `articleIndentedLine) := (parsed line)[7].getArgs.map (⟨·⟩)
-    finalCoordinator children 1 (some ⟨children[1]!.raw[4]⟩)
+    match (⟨parsed line⟩ : TSyntax `articleIndentedLine) with
+    | `(articleIndentedLine| | $_tag:ident $children:articleIndentedLine*) =>
+      let members : Array (TSyntax `articleIndentedLine) := children
+      match members with
+      | #[_, middle, _] =>
+        match middle with
+        | `(articleIndentedLine| | $_pos:ident $_text:str $window:articleNodeWindow => $_review:term) =>
+          finalCoordinator members 1 (some window)
+        | _ => false
+      | _ => false
+    | _ => false
   unless resolves dated && !resolves changed && !resolves wrongRole do
     throwError "a coordinator must not outlive or guess the window of an optional member"
   unless directGrammarMarker (parsed list) `CCONJ && !directGrammarMarker (parsed detached) `CCONJ &&
@@ -1882,6 +2125,25 @@ formalized_article dependentAlias retained_from .enacted2020 where
 example : dependentExample.groupTerm.exportedModel.value = dependentExample.lookup := rfl
 example : dependentExample.model.Shape := ⟨dependentExample.action⟩
 
+-- The exported model must also survive the equivalent local binding.
+formalized_article lookupViaLetExample retained_from .enacted2020 where
+  | S lookupViaLet source 130 "7"
+    | NOUN export_term groupTerm
+      | NOUN "head" =>
+          model head : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Head." }
+      | NOUN "other" =>
+          model other : ObjectId := ⟨"fixture.head"⟩ => { explanation := "Same value." }
+      , { formalization := fun node =>
+          model owner := lookupViaLet.head =>
+          model lookup : (ObjectId → Option ObjectId) :=
+            (let read := fun (key : ObjectId) => if key == lookupViaLet.other then some owner else none
+             read) => node }
+    | VERB "acts" =>
+        model root_field action : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Action." }
+
+example : lookupViaLet.groupTerm.exportedModel.value = lookupViaLet.lookup := rfl
+example : lookupViaLet.model.Shape := ⟨lookupViaLet.action⟩
+
 /-- error: the exported evaluator must use the input from its own phrase -/
 #guard_msgs in
 formalized_article shadowedAlias retained_from .enacted2020 where
@@ -1935,50 +2197,44 @@ formalized_article wrongAttribute retained_from .enacted2020 where
 
 -- Independent rule results survive together. Their common input and
 -- the helper rule used to construct a result stay local to this tree.
+open CnLaw.Organization in
 formalized_article linkedRules retained_from .enacted2020 where
   | S coordinatedRules source 130 "7"
     | VERB
       | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First object." }
       | VERB "applies" => model active : Bool := true => { explanation := "Scope." }
       , { formalization := fun node =>
-          model baseRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
-            { applies := fun fact => fact && coordinatedRules.active
-              blocked := fun _ => false
-              effect := coordinatedRules.first } =>
-          model firstRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
-            { coordinatedRules.baseRule with blocked := fun fact => !fact } => node }
+          model baseRule := (ruleFor coordinatedRules.first
+            (fun fact => FactStatus.and fact (FactStatus.ofBool coordinatedRules.active))) =>
+          model firstRule := (ruleFor coordinatedRules.baseRule.effect coordinatedRules.baseRule.applies
+            (some fun fact => fact.not)) => node }
     | VERB .conj
       | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second object." }
       | VERB "applies" => model other : Bool := false => { explanation := "Independent scope." }
       , { formalization := fun node =>
-          model secondRule : (CnLaw.RulePair.Rule Bool ObjectId) :=
-            { applies := fun fact => fact && coordinatedRules.other
-              blocked := fun _ => false
-              effect := coordinatedRules.second } => node }
+          model secondRule := (ruleFor coordinatedRules.second
+            (fun fact => FactStatus.and fact (FactStatus.ofBool coordinatedRules.other))) => node }
 
 example : coordinatedRules.model.Shape := ⟨coordinatedRules.firstRule, coordinatedRules.secondRule⟩
 #guard coordinatedRules.model.expected.firstRule.effect == coordinatedRules.first &&
   coordinatedRules.model.expected.secondRule.effect == coordinatedRules.second &&
-  coordinatedRules.model.expected.firstRule.applies true &&
-  !coordinatedRules.model.expected.secondRule.applies true
+  coordinatedRules.model.expected.firstRule.activeStatus .established == .established &&
+  coordinatedRules.model.expected.secondRule.activeStatus .established == .negated
 
 -- A public query consumes one rule through a helper. A second rule on a
 -- different node is an independent result, even with the same type.
-open CnLaw.RulePair in
 formalized_article mixedResults retained_from .enacted2020 where
   | S mixedRules source 130 "8"
     | VERB
       | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
       , { formalization := fun node =>
-          model premise : (Rule Bool ObjectId) :=
-            { applies := id, blocked := fun _ => false, effect := mixedRules.left } =>
+          model premise := (ruleFor mixedRules.left) =>
           model intermediate := mixedRules.premise.effect =>
           model root_field answer := mixedRules.intermediate => node }
     | VERB .conj
       | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
       , { formalization := fun node =>
-          model independent : (Rule Bool ObjectId) :=
-            { applies := id, blocked := fun _ => false, effect := mixedRules.right } => node }
+          model independent := (ruleFor mixedRules.right) => node }
 
 example : mixedRules.model.Shape := ⟨mixedRules.answer, mixedRules.independent⟩
 #guard mixedRules.model.expected.answer == mixedRules.left &&
@@ -1986,21 +2242,18 @@ example : mixedRules.model.Shape := ⟨mixedRules.answer, mixedRules.independent
 
 -- The time parameter of a private dependency is consumed locally.
 -- It must not make the whole sentence take an extra parameter.
-open CnLaw.RulePair in
 formalized_article privateTimeInput retained_from .enacted2020 where
   | S timeInput source 130 "8"
     | VERB
       | NOUN "A" => model left : ObjectId := ⟨"fixture.left"⟩ => { explanation := "First." }
       , { formalization := fun node =>
-          model premise : (Rule Bool ObjectId) :=
-            { applies := id, blocked := fun _ => false, effect := timeInput.left } =>
+          model premise := (ruleFor timeInput.left) =>
           model intermediate : (Type → ObjectId) := (fun _ => timeInput.premise.effect) =>
           model root_field answer := (timeInput.intermediate Nat) => node }
     | VERB .conj
       | NOUN "B" => model right : ObjectId := ⟨"fixture.right"⟩ => { explanation := "Second." }
       , { formalization := fun node =>
-          model independent : (Rule Bool ObjectId) :=
-            { applies := id, blocked := fun _ => false, effect := timeInput.right } => node }
+          model independent := (ruleFor timeInput.right) => node }
 
 example : timeInput.model.Shape := ⟨timeInput.answer, timeInput.independent⟩
 #guard timeInput.model.expected.answer == timeInput.left &&

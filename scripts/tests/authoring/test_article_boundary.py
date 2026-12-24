@@ -36,16 +36,20 @@ class ArticleBoundary(unittest.TestCase):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
         source = fixture.read_text(encoding="utf8")
         marker = '      | CCONJ "&"'
-        # Other examples deliberately reuse the same coordinator. Vary
-        # only the direct collection whose public field is checked below.
-        start = source.index("formalized_article collectionExample ")
-        end = source.index("formalized_article ", start + 1)
-        group = source[start:end]
+        # Run mutations on the two actual declarations under test. Unrelated
+        # examples also contain "&", including a non-collection use.
+        def declaration(name):
+            start = source.index(f"formalized_article {name} ")
+            return source[start:source.index("formalized_article ", start + 1)]
+
+        group = declaration("collectionExample")
+        source = (source[:source.index("formalized_article ")] + group
+                  + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
         self.assertEqual(group.count(marker), 1)
 
         def change_group(old, new):
             self.assertEqual(group.count(old), 1)
-            return source[:start] + group.replace(old, new) + source[end:]
+            return source.replace(group, group.replace(old, new))
 
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "Link.lean"
@@ -185,6 +189,9 @@ class ArticleBoundary(unittest.TestCase):
                 '    | NOUN "Y"\n'
                 '  | S bound source "4" ({ value := do let x ← some 1; pure x })\n'
                 '    | NOUN "Z"\n'
+                '    | VERB "V" => model r := { applies := id, blocked := fun _ => false } => { explanation := "r" }\n'
+                '    | NOUN "N" => model q := CnLaw.Syntax.CompiledCondition.fact => { explanation := "q" }\n'
+                '    | NOUN "W" => model v := (let applies := record.applies; applies) => { explanation := "CompiledCondition.fact" }\n'
                 '@[simp, legal_model] inductive OldCategory where | example\n'
                 'open Lean in\nattribute [local legal_auxiliary "legacy"] OldCategory\n'
                 'attribute [-legal_model] OldCategory\n'
@@ -198,6 +205,8 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual((stage_status, ci_status), (1, 1))
             self.assertEqual(stage_error, ci_error)
             self.assertIn("spelling-only: unboundPronoun", stage_error)
+            self.assertEqual(stage_error.count("handwritten compiled condition"), 1, stage_error)
+            self.assertEqual(stage_error.count("handwritten rule applicability"), 2, stage_error)
             self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)

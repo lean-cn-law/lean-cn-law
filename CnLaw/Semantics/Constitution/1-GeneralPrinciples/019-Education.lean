@@ -331,9 +331,9 @@ formalized_article article19
       | VERB "鼓励" =>
           model encourage : ObjectId := ⟨"cn.constitution.art19.encourageLegalEducation"⟩ =>
             { explanation := "鼓励是政策规范效果，不能当作准入许可。" }
-      | S  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
-        | NOUN  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
-          | NOUN  -- AI 层级原文：名词短语｜集体经济组织
+      | S model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
+        | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
+          | NOUN condition collectiveOrganization  -- AI 层级原文：名词短语｜集体经济组织
             | ADJ "集体" =>
                 model collectiveCharacter := economicAutonomy.collectiveCharacter =>
                   { explanation := "与第十七条同一集体性质。" }
@@ -345,7 +345,7 @@ formalized_article article19
                   { explanation := "复用前条集体经济组织概念。" }
             , { formalization := fun node => use_term economicAutonomy.collectiveOrganizationTerm => node }
           | PUNCT "、"
-          | NOUN .conj export_term stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
+          | NOUN .conj condition stateInstitution export_term stateEnterpriseInstitutionTerm  -- AI 层级原文：名词短语｜国家企业事业组织
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家
               | NOUN "国家" =>
                   model institutionalState := stateNature.subject =>
@@ -361,10 +361,8 @@ formalized_article article19
               | NOUN "组织" =>
                   model stateInstitution : ObjectId := ⟨"cn.constitution.art19.stateInstitution"⟩ =>
                     { explanation := "国家企业事业组织是第二类办学主体。" }
-          | CCONJ "和" =>
-              model providerAlternative := FactStatus.or =>
-                { explanation := "举办者按类别分别认定，符合其中一类即可。" }
-          | NOUN .conj  -- AI 层级原文：名词短语｜其他社会力量
+          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。", value := .term encourageSocialEducation.providerAlternative.combinePair }
+          | NOUN .conj condition otherSocial  -- AI 层级原文：名词短语｜其他社会力量
             | ADJ "其他" =>
                 model otherCategory : ObjectId := ⟨"cn.constitution.art19.otherSocialEducationProviders"⟩ =>
                   { explanation := "前列之外仍可在有法律依据时被鼓励。" }
@@ -374,7 +372,7 @@ formalized_article article19
             | NOUN "力量" =>
                 model otherSocial : ObjectId := ⟨"cn.constitution.art19.otherSocial"⟩ =>
                   { explanation := "其他社会力量是开放类别，不凭本句认定办学资格。" }
-        | VERB  -- AI 层级原文：动词短语｜依照法律规定举办各种教育事业
+        | VERB condition schoolLegalBasis  -- AI 层级原文：动词短语｜依照法律规定举办各种教育事业
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
             | ADP "依照" =>
                 model accordingTo : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -403,11 +401,6 @@ formalized_article article19
                   { explanation := "教育事业作为行为客体，不与创办其他事业混同。" }
       , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。",
           formalization := fun node =>
-            model support :=
-              (CompiledCondition.fact.prepend .all
-                |>.splitFirst encourageSocialEducation.providerAlternative
-                |>.splitFirst encourageSocialEducation.providerAlternative
-                |>.withScope |>.toRule NKind.purpose) =>
             model encourageFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope classify legal =>
@@ -621,4 +614,14 @@ open widerEducation in
     (fun _ _ _ => .established)).2.all (·.2 == .negated)
 #guard systemEncouragement encourageSocialEducation.enterpriseBranch .negated
   == (.negated, .purpose, encourageSocialEducation.encourage)
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (encourageSocialEducation.syntax.fieldOccurrence? ``encourageSocialEducation.support).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `collectiveOrganization [`stateInstitution, `otherSocial, `schoolLegalBasis]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c => states.all fun d =>
+      encourageSocialEducation.support.activeStatus (.established, a, b, c, d) ==
+        plan.evaluate (a, b, c, d)
 CNLAW-END-TESTS -/

@@ -82,6 +82,19 @@ private def sampleSentence (tail : List Tree) (quote : String) : SentenceProject
        PhraseStructure.Tree.terminal { linguistic := some (.lex .VERB) } "B" :: tail) }
 
 #guard (simplePredication (sampleSentence [] "AB") .definition).isSome
+#guard
+  let inner := (sampleSentence [] "AB").tree
+  let sentence := sampleSentence [] "AB."
+  let stop : Tree := PhraseStructure.Tree.terminal { linguistic := some (.lex .PUNCT) } "."
+  let read := fun xs => simplePredication
+    { sentence with tree := PhraseStructure.Tree.node { linguistic := some .S } xs } .definition
+  let relative : Tree := PhraseStructure.Tree.node
+    { linguistic := some .S, dependency := some .acl } inner.children
+  let adjunct : Tree := RoseTree.node (.phrase { linguistic := some .S } .adjunction) inner.children
+  (read [adjunct, stop]).isNone &&
+  (read [inner, stop]).isNone &&
+    (read [relative, stop]).isNone && (read [inner, inner, stop]).isNone &&
+    (read [inner]).isNone
 #guard [".", "।", "።", "..."].all fun mark =>
   let leaf := fun (cat : ReviewCategory) => PhraseStructure.Tree.terminal cat mark
   let stop := leaf { linguistic := some (.lex .PUNCT) }

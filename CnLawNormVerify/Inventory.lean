@@ -32,7 +32,7 @@ private def articleSourceCommands? (cmd : Syntax) : Option (Array Syntax) := do
   guard (cmd[whereIndex].getAtomVal == "where")
   for item in cmd[whereIndex + 1].getArgs do
     let (expectedArgs, name) := match item.getKind with
-      | `CnLaw.Syntax.articleSourceAddressInForce => (8, "source")
+      | `CnLaw.Syntax.articleSourceAddressInForce => (9, "source")
       | `CnLaw.Syntax.articleSourceAddressAtRoot => (9, "source")
       | `CnLaw.Syntax.articleSourceAtRoot => (7, "source")
       | _ => (0, "")

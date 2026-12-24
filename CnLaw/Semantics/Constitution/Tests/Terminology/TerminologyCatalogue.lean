@@ -189,7 +189,7 @@ example : stateNature.category.id =
 #guard (Terminology.lookup terminology_index "国家").all
     (fun (entry, _) => entry.organizationKey.isNone)
 
-example : fundamentalSystem.model.expected.owner =
+example : fundamentalSystem.owner =
     stateNature.subject := rfl
 
 -- Review identifiers come from the source and sentence position, not a Lean name.
@@ -226,14 +226,17 @@ run_cmd do
 private abbrev firstClauseWords := stateNature.components
 #guard firstClauseWords.length == 20
 #guard firstClauseWords.all fun word => !word.explanation.trimAscii.isEmpty
--- AI: The change in attachment does not change the lexicalized term span.
-#guard ((Terminology.lookup terminology_index "社会主义国家").map fun (term, _) =>
-  (term.firstToken, term.tokenCount)) == [(17, 2)]
+-- AI: The compositional predicate remains in the tree, not a separate exported term.
+#guard !(stateNature.termEntries.any fun entry => entry.spelling == "社会主义国家")
+#guard stateNature.termEntries.any fun entry =>
+  entry.term == stateNature.socialismTerm && entry.firstToken == 17 && entry.tokenCount == 1
+#guard stateNature.termEntries.any fun entry =>
+  entry.term == stateNature.stateTerm && entry.firstToken == 18 && entry.tokenCount == 1
 
 -- The binding is local to each lexical head; it is not merely inferred from syntax.
-#guard (firstClauseWords.filter fun word => match word.value with
+#guard ((firstClauseWords.filter fun word => match word.value with
   | .fromSyntax => true
-  | _ => false).isEmpty
+  | _ => false).map (·.text)) == ["、"]
 #guard ((firstClauseWords.filter fun word => ["阶级", "联盟"].contains word.text).filterMap
   fun word => match word.value with
   | .term _ => some word.text
@@ -280,7 +283,7 @@ private def firstClauseSyntaxCandidates : List (String × String) :=
     "「工人阶级领导的、以工农联盟为基础的人民民主专政的」也可直接修饰「国家」。本款采用与「的」相邻的「社会主义」为修饰对象。此候选不参与法律推理。"),
    ("工人阶级领导的、以工农联盟为基础的",
     "「工人阶级领导的」「以工农联盟为基础的」「人民民主专政的」并列修饰「国家」。" ++
-    "前两项之间有「、」，第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
+    "第1、2项之间有「、」，第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
     "这不是排除候选的规则；候选尚不参与法律推理。")]
 
 #guard ((article1 .enacted1982).head?.toList.flatMap fun row =>
@@ -333,13 +336,6 @@ private def inheritedMarkerAgrees {Value : Type} (edition : CnLaw.Semantics.Cons
       model.model.reading.source.provision.edition = edition.value
   | none => False
 
--- Compare the actual generated marker model, not just a type or the unchanged quotation.
--- In particular the punctuation keeps its own slot and its two different members, in order.
-private def orderedCoordination :=
-  CnLaw.Objects.PropertyCoordinationGroup.mk (Rest := [])
-    (stateNature.model Unit).expected.subject
-    (stateNature.leadershipRef.project Unit) (stateNature.foundationRef.project Unit) ()
-
 example : inheritedMarkerAgrees .enacted1982 `leadership "的"
     (stateNature.leadershipRef.project Unit) := ⟨rfl, HEq.rfl, rfl⟩
 
@@ -382,11 +378,25 @@ example : ¬ inheritedMarkerAgrees .amended2018 `foundationIntro "以" wrongFoun
 example : ¬ inheritedMarkerAgrees .amended2018 `foundationLink "为" wrongFoundation :=
   fun h => differentFoundation h.2.1
 
-example : inheritedMarkerAgrees .enacted1982 `coordination "、" orderedCoordination :=
-  ⟨rfl, HEq.rfl, rfl⟩
+-- The punctuation belongs to the direct native coordination, not to a
+-- two-member model. Both underlying modifier projections remain checked above.
+private def nativeCoordinationAgrees (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
+  match (article1 edition).head? with
+  | none => false
+  | some row => row.tree.tree.subtrees.any fun
+      | .node _ [left, marker, right] =>
+        String.join (CnLaw.Syntax.Tree.tokens left) == "工人阶级领导的" &&
+        CnLaw.Syntax.Tree.tokens marker == ["、"] &&
+        String.join (CnLaw.Syntax.Tree.tokens right) == "以工农联盟为基础的" &&
+        right.value.cat.dependency == some .conj &&
+        marker.value.cat.linguistic == some (.lex .PUNCT) &&
+        marker.value.cat.slot.isNone
+      | _ => false
 
-example : inheritedMarkerAgrees .amended2018 `coordination "、" orderedCoordination :=
-  ⟨rfl, HEq.rfl, rfl⟩
+#guard [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004,
+  .amended2018].all nativeCoordinationAgrees
+#guard (firstClauseProjection .enacted1982 `coordination).isNone
+#guard (firstClauseProjection .amended2018 `coordination).isNone
 
 /-- error: an inherited relation requires one relation on the direct parent -/
 #guard_msgs in
@@ -394,26 +404,54 @@ example : inheritedMarkerAgrees .amended2018 `coordination "、" orderedCoordina
   (| VERB
     | PART "的" [] , { explanation := "没有父关系。" })
 
-/-- error: a paired parent requires exactly two direct named relations -/
-#guard_msgs in
-#check
-  (| VERB
-    | VERB [coordination]
-      | PUNCT "、" [] , { explanation := "没有直接的并列成员。" })
+-- A source candidate may have arbitrarily many direct conjuncts. The
+-- separator display is derived from the realized tree, not stated as a model.
+private def coordinationFixture (secondConj thirdConj : Bool) (nestedFirst := false) : ClauseTree ReviewTypeBinding :=
+  let member := fun key text =>
+    ClauseTree.terminology (ClauseTree.writtenToken .VERB text) ⟨key⟩ true []
+  let first := member `first "甲"
+  let second := (member `second "乙").withDependency (if secondConj then .conj else .obj)
+  let third := (member `third "丙").withDependency (if thirdConj then .conj else .obj)
+  let marker := ClauseTree.writtenToken .PUNCT "、"
+  let members := if nestedFirst then
+      [first, (ClauseTree.nativePhrase .VERB .projection [marker, second]).withDependency .conj]
+    else [first, marker, second]
+  let group : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some {
+      description := "测试"
+      syntaxCandidates := [{
+        key := some `alternate
+        modifiers := [[`first], [`second], [`third]]
+        fromTargets := [`baseline, `baseline, `baseline]
+        target := `destination
+        reason := "测试。"}] } }
+    (members ++ [ClauseTree.writtenToken .CCONJ "和", third])
+  ClauseTree.nativePhrase .VERB .projection [group, member `baseline "原", member `destination "新"]
 
--- A direct unnamed conjunct must not disappear when the two ends are named.
-/-- error: a paired parent requires exactly two direct named relations -/
-#guard_msgs in
-#check
-  (| VERB
-    | VERB [coordination]
-      | VERB .conj (first := ())
-        | VERB "领导"
-      | PUNCT "、" []
-      | VERB .conj
-        | VERB "未具名成员"
-      | VERB .conj (last := ())
-        | VERB "支持")
+private def candidateEvidence (tree : ClauseTree ReviewTypeBinding) : List String :=
+  match tree.layout.tree? (tree.components.map (·.text)) with
+  | none => []
+  | some rendered => rendered.subtrees.flatMap fun part =>
+    part.value.cat.review.toList.flatMap fun note =>
+      note.scope.filterMap fun (label, text) =>
+        if label == "句法候选（非默认）" then some text else none
+
+#guard (coordinationFixture true true).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture true true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第1、2项之间有「、」，第2、3项之间有「和」，测试。"]
+-- Same printed text and explicitly proposed alternative. Moving the third
+-- constituent out of the native coordination must remove only its evidence.
+#guard (coordinationFixture true false).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture true false) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第1、2项之间有「、」，测试。"]
+-- The second gap alone must not be mislabeled as a separator of items 1–2.
+#guard (coordinationFixture false true).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture false true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第2、3项之间有「和」，测试。"]
+-- The same punctuation inside the second constituent is not a direct gap.
+#guard candidateEvidence (coordinationFixture true true true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第2、3项之间有「和」，测试。"]
 
 private def syntaxReferenceFixture (targets : List Lean.Name)
     (target : Lean.Name := `destination) (modifiers : List (List Lean.Name) := []) :

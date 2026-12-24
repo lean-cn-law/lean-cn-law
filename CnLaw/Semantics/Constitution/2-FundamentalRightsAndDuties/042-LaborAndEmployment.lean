@@ -23,7 +23,8 @@ formalized_article article42
   retained_from .enacted1982
   where
   | S laborRights source 42 "1"  -- AI 层级原文：句子｜中华人民共和国公民有劳动的权利和义务。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    model rightAndDuty := laborRights.laborScope
+    | NOUN condition workerCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
@@ -46,21 +47,20 @@ formalized_article article42
             model laborDuty : NKind := .duty =>
               { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
       , { formalization := fun node =>
-          model rightAndDuty :=
-            ((CompiledCondition.fact.combine laborRights.links CompiledCondition.fact).toRule
-              laborRights.laborScope) =>
           model statusFor :=
             (fun (who : ObjectId) (scope : FactStatus) (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (evidence : ObjectId → NKind → ObjectId → FactStatus) =>
-              let applies := rightAndDuty.activeStatus (scope, identity who country workerCitizen)
-              rightAndDuty.effect.1.map fun kind =>
-                (kind, applies, evidence who kind rightAndDuty.effect.2)) => node }
+              let rule := laborRights.rightAndDuty
+              let applies := rule.activeStatus (scope, identity who country workerCitizen)
+              rule.effect.1.map fun kind =>
+                (kind, applies, evidence who kind rule.effect.2)) => node }
     | PUNCT "。"
   | S employmentMeasures source 42 "2"
     -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
-        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB collect measures  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | VERB collect measures model unconditionalMeasures := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
       | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
         -- AI 层级原文：介词短语·修饰｜通过各种途径
         | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channelScope.subject }
@@ -113,9 +113,6 @@ formalized_article article42
                   { explanation := "这里是从事劳动的工作条件。" }
       , { formalization := fun node =>
           model measureDuty : NKind := .duty =>
-          model unconditionalMeasures :=
-            ((CompiledCondition.fact.atNode employmentMeasures.stateActor).withScope.toRule
-              (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))) =>
           model measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
             (fun target evidence => if unconditionalMeasures.effect.2.contains target then
                 evidence target employmentMeasures.channelScope.subject
@@ -127,9 +124,9 @@ formalized_article article42
               employmentMeasures.measures.map fun (action, _, object) =>
                 (object, duty, measureMethodStatus object (evidence event stateActor action))) => node }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
+    | VERB .conj model qualifiedImprovement := (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd)  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
       | ADV "并", { explanation := "另列有前提的提高待遇措施。", value := .term employmentMeasures.raise }
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+      | ADP .adjunction .advmod condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
         | ADP "在", { explanation := "提高待遇的前提。", value := .term employmentMeasures.productionBasis }
         | NOUN  -- AI 层级原文：名词短语｜发展生产的基础
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜发展生产的
@@ -164,10 +161,6 @@ formalized_article article42
                 model benefits : ObjectId := ⟨"cn.constitution.art42.benefits"⟩ =>
                   { explanation := "福利待遇与劳动报酬并列。" }
       , { formalization := fun node =>
-          model qualifiedImprovement :=
-            (((CompiledCondition.fact.atNode employmentMeasures.stateActor).combine
-              FactStatus.and (CompiledCondition.fact.atNode employmentMeasures.productionBasis)).withScope.toRule
-              (employmentMeasures.measureDuty, employmentMeasures.improvements.map Prod.snd)) =>
           model improvementAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (foundation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -211,10 +204,9 @@ formalized_article article42
       | NOUN "职责" => model capacityModality : NKind := .duty => { explanation := "有劳动能力的公民的职责。" }
       , { formalization := fun node =>
           model capacityDuty :=
-            (((CompiledCondition.fact.combine capableLabor.links
-              ((CompiledCondition.fact.atNode capableLabor.capacity).prepend .all)).underReading
-              (capableLabor.everyone == .universal)).toRule
-              (capableLabor.capacityModality, capableLabor.coveredLabor)) =>
+            (ruleFor (capableLabor.capacityModality, capableLabor.coveredLabor)
+              (((fun (a, b, observe) => if capableLabor.everyone == CnLaw.LegalModel.ScopeQuantifier.universal then
+                capableLabor.links a (FactStatus.and b (observe capableLabor.capacity)) else .undetermined) : FactStatus × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
           model capacityFor :=
             (fun (person : ObjectId) (scope : FactStatus) (classify : ObjectId → ObjectId → FactStatus)
                 (ability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -270,11 +262,11 @@ formalized_article article42
           do
             let [(enterprise, nature)] := [earlier, later].reduceOption | none
             let duty :=
-              ((CompiledCondition.fact.atNode nature).atNode enterprise
-                |>.combine eitherEmployer (CompiledCondition.fact.atNode collectiveOrganization)
-                |>.prepend .all |>.withScope
-                |>.underReading (allWorkers == CnLaw.LegalModel.ScopeQuantifier.universal)
-                |>.toRule (workDuty, attitude))
+              (ruleFor (workDuty, attitude)
+                (((fun (scope, worker, employer, organization) =>
+                  if allWorkers == CnLaw.LegalModel.ScopeQuantifier.universal then
+                    FactStatus.and scope (FactStatus.and worker (eitherEmployer (employer enterprise nature) (organization collectiveOrganization)))
+                  else .undetermined) : FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus) × (ObjectId → FactStatus) → FactStatus)))
             return (duty, fun (person employer : ObjectId) (scope : FactStatus)
                 (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
                 (classify : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -321,9 +313,10 @@ formalized_article article42
         | NOUN "劳动" => use_term laborRights.laborTerm as ownLabor => { explanation := "同一劳动概念。" }
     | PUNCT "。"
   | S promoteAndReward source 42 "3"  -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
-        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | VERB model competitionPolicy := (promoteAndReward.encourage, promoteAndReward.competition)  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
       | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义劳动竞赛
         | NOUN "社会主义" => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
@@ -331,16 +324,12 @@ formalized_article article42
         | NOUN "竞赛" =>
             model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
               { explanation := "所提倡的活动。" }
-      , { formalization := fun node =>
-            model competitionPolicy :=
-              ((CompiledCondition.fact.atNode promoteAndReward.stateActor).withScope.toRule
-                (promoteAndReward.encourage, promoteAndReward.competition)) => node }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
+    | VERB .conj model awards := promoteAndReward.reward  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
       | VERB "奖励" =>
           model reward : NKind := .other =>
             { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }
-      | NOUN collect recipients  -- AI 层级原文：名词短语｜劳动模范和先进工作者
+      | NOUN .any collect recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
         | NOUN "劳动模范" =>
             model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
               { explanation := "奖励所列主体之一。" }
@@ -349,10 +338,6 @@ formalized_article article42
             model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
               { explanation := "独立并列，不要求兼为劳动模范。" }
       , { formalization := fun node =>
-          model awards :=
-            (((CompiledCondition.fact.atNode promoteAndReward.stateActor).combine
-              FactStatus.and (CompiledCondition.fact.atNodes promoteAndReward.recipients FactStatus.any)).withScope.toRule
-              promoteAndReward.reward) =>
           model awardAt :=
             (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (qualifies : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -360,9 +345,10 @@ formalized_article article42
               (awards.activeStatus (scope, actor, qualifies event person), awarded event stateActor person)) => node }
     | PUNCT "。"
   | S promoteVolunteering source 42 "3"  -- AI 层级原文：句子｜国家提倡公民从事义务劳动。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
-        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | VERB model encouragementRule := (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter)  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
       | VERB "提倡" =>
           model encouragement : NKind := .other =>
             { explanation := "政策倡导，而不是可强制的义务或处分依据。" }
@@ -373,18 +359,13 @@ formalized_article article42
       | VERB "从事" =>
           model participate : ObjectId := ⟨"cn.constitution.art42.participate"⟩ =>
             { explanation := "参加的行为对象为义务劳动。" }
-      | NOUN  -- AI 层级原文：名词短语｜义务劳动
+      | NOUN condition voluntaryCharacter  -- AI 层级原文：名词短语｜义务劳动
         | NOUN "义务" =>
             model voluntaryCharacter : ObjectId := ⟨"cn.constitution.art42.volunteerLabor"⟩ =>
               { explanation := "义务劳动是所倡导的活动名称，非本句的规范类型。" }
         | NOUN "劳动" =>
             use_term laborRights.laborTerm as volunteerLabor =>
               { explanation := "此处为倡导从事的义务劳动。" }
-      , { formalization := fun node =>
-          model encouragementRule :=
-            (((CompiledCondition.fact.atNode promoteVolunteering.stateActor).combine
-                FactStatus.and CompiledCondition.fact).withScope.toRule
-              (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter)) => node }
     | PUNCT "。"
   | S preEmploymentTraining source 42 "4"  -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
@@ -423,10 +404,9 @@ formalized_article article42
                 { explanation := "劳动就业训练的行为。" }
       , { formalization := fun node =>
           model trainingRule :=
-            (((CompiledCondition.fact.atNode preEmploymentTraining.stateActor).combine
-              FactStatus.and ((CompiledCondition.fact.atNodes
-                [preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary] FactStatus.all).prepend .all)).withScope.toRule
-              (preEmploymentTraining.trainingDuty, preEmploymentTraining.training)) =>
+            (scopedRule (preEmploymentTraining.trainingDuty, preEmploymentTraining.training)
+              (((fun (actor, employee, observe) => FactStatus.and (actor preEmploymentTraining.stateActor)
+                (FactStatus.and employee (FactStatus.all ([preEmploymentTraining.beforeEmployment, preEmploymentTraining.necessary].map observe)))) : (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
           model trainingFor :=
             (fun (person event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -458,6 +438,16 @@ private def firstRule := laborRights.model.expected.rightAndDuty
 #guard firstRule.activeStatus (.established, .established) == .established
 #guard firstRule.activeStatus (.established, .undetermined) == .undetermined
 
+-- A citizenship lookup is the common condition for both effects.
+#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
+  [FactStatus.established, .negated, .undetermined].all fun citizen =>
+    let facts := fun key => if key == laborRights.workerCitizen then citizen else citizen.not
+    (laborRights.syntax.queryRule laborRights.model
+      (clause_field laborRights.model.Shape.rightAndDuty) scope facts).toOption.any fun answer =>
+        answer.status == scope.and citizen &&
+        answer.observations == [(`workerCitizen, citizen)] &&
+        answer.candidate.expected == ([.right, .duty], laborRights.labor)
+
 private def base := employmentMeasures.unconditionalMeasures
 private def qualified := employmentMeasures.model.expected.qualifiedImprovement
 private def state (id : ObjectId) : FactStatus :=
@@ -482,6 +472,16 @@ private def evidenceStates : List FactStatus := [.established, .negated, .undete
 #guard base.effect.2.all (fun target => evidenceStates.all (fun status =>
   methodStatus target (fun object channel =>
     if object == target && channel == employmentMeasures.channels then status else .negated) == status))
+#guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.qualifiedImprovement).any fun (_, part) =>
+  (part.compileTuple `productionBasis []).toOption.any fun plan =>
+    evidenceStates.all fun actor => evidenceStates.all fun basis =>
+      qualified.activeStatus (.established, (fun who =>
+        if who == employmentMeasures.stateActor then actor else .negated), fun key =>
+          if key == employmentMeasures.productionBasis then basis else .negated) ==
+        actor.and (plan.evaluate basis)
+#guard (employmentMeasures.syntax.fieldOccurrence? ``employmentMeasures.unconditionalMeasures).any fun (_, part) =>
+  (part.compileTuple `productionBasis []).toOption.isNone
+
 #guard base.effect.2.all (fun target => methodStatus target
   (fun _ channel => if channel == employmentMeasures.channels then .negated else .established) == .negated)
 #guard qualified.effect.2.all fun target =>
@@ -526,6 +526,16 @@ private def employerAt (edition : Edition) (run owned collective : FactStatus) :
 #guard promoteAndReward.awards.activeStatus (.established, state, fun k =>
   if k == promoteAndReward.modelWorker then .established else .negated) == .established
 #guard promoteAndReward.awards.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
+
+#guard (promoteAndReward.syntax.fieldOccurrence? ``promoteAndReward.awards).any fun (_, part) =>
+  (part.compileTuple `modelWorker [`advancedWorker]).toOption.any fun plan =>
+    evidenceStates.all fun a => evidenceStates.all fun b =>
+      let qualifies := fun key => if key == promoteAndReward.modelWorker then a
+        else if key == promoteAndReward.advancedWorker then b else .undetermined
+      let actual := promoteAndReward.awards.activeStatus (.established, state, qualifies)
+      actual == plan.evaluate (a, b) && actual == a.or b
+#guard evidenceStates.all fun scope => evidenceStates.all fun activity =>
+  promoteVolunteering.encouragementRule.activeStatus (scope, state, activity) == scope.and activity
 
 #guard promoteAndReward.awards.activeStatus (.negated, state, fun _ => .established) == .negated
 #guard qualified.activeStatus (.established, (fun _ => .negated), fun _ => .established) == .negated

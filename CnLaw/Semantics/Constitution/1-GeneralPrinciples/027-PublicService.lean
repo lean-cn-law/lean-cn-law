@@ -20,7 +20,7 @@ formalized_article article27
   where
   | S accountableAdministration source 27 "1"
     -- AI 层级原文：句子｜一切国家机关实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义。
-    | NOUN  -- AI 层级原文：名词短语｜一切国家机关
+    | NOUN .nsubj condition stateOrgan  -- AI 层级原文：名词短语｜一切国家机关
       | DET "一切" =>
           model allOrgans : ScopeQuantifier := .universal =>
             { explanation := "各国家机关均适用，不把培训对象当作机构职责主体。" }
@@ -30,7 +30,7 @@ formalized_article article27
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "复用第五条机关类型，不把工作人员当作机关。" }
         , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
-    | VERB
+    | VERB model governance := NKind.duty
       -- AI 层级原文：动词短语｜实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义
       | VERB  -- AI 层级原文：动词短语｜实行精简的原则
         | VERB "实行" =>
@@ -119,12 +119,11 @@ formalized_article article27
               { explanation := "反对官僚主义是导向，不直接产生处罚。" }
       , { description := "主体是国家机关；工作人员是培训考核的对象，不是本款统辖各项制度的主体。",
           formalization := fun node =>
-            model governance := (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule NKind.duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
                 let applies := if accountableAdministration.allOrgans == .universal then
-                  accountableAdministration.governance.activeStatus (force, classify accountableAdministration.stateOrgan)
+                  accountableAdministration.governance.activeStatus (force, classify)
                   else .negated
                 ([accountableAdministration.streamlining, accountableAdministration.responsibility] ++
                   accountableAdministration.staffMeasures ++ accountableAdministration.performance.map Prod.snd).map
@@ -159,8 +158,8 @@ formalized_article article27
       | DET "一切" =>
           model allServiceActors : ScopeQuantifier := .universal =>
             { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家机关和国家工作人员
-        | NOUN  -- AI 层级原文：名词短语｜国家机关
+      | NOUN .any model service := serveAndAnswer.obligatory  -- AI 层级原文：名词短语｜国家机关和国家工作人员
+        | NOUN condition stateOrgan  -- AI 层级原文：名词短语｜国家机关
           | NOUN "国家" =>
               model organState := complianceDuty.organState =>
                 { explanation := "机关的国家归属与工作人员的任职关系分开。" }
@@ -168,7 +167,7 @@ formalized_article article27
           , { formalization := fun node => use_term complianceDuty.stateAuthorityTerm => node }
         | CCONJ "和",
           { explanation := "机关与工作人员均受必须支配。", value := .term (serveAndAnswer.stateOrgan, serveAndAnswer.stateStaff) }
-        | NOUN .conj  -- AI 层级原文：名词短语｜国家工作人员
+        | NOUN .conj condition stateStaff  -- AI 层级原文：名词短语｜国家工作人员
           | NOUN "国家" => model staffState := widerEducation.staffState => { explanation := "限定第二类人员。" }
           | NOUN "工作" => model staffWork := widerEducation.publicWork => { explanation := "承接工作人员的工作身份。" }
           | NOUN "人员" =>
@@ -259,7 +258,6 @@ formalized_article article27
                 { explanation := "努力限定服务方式，不预断结果。" }
       , { description := "五项动作共享两类主体；「经常」限定联系，「努力」限定服务，不当成已完成的事实。",
           formalization := fun node =>
-            model service := ((CompiledCondition.fact.prepend .any).withScope.toRule NKind.duty) =>
             model responsibilities :
               (FactStatus → (ObjectId → FactStatus) → List (NKind × ObjectId × FactStatus)) :=
               (fun force classify =>
@@ -296,7 +294,8 @@ formalized_article article27
 
   | S constitutionalOath source 27 "3" retained_from .amended2018
     -- AI 层级原文：句子｜国家工作人员就职时应当依照法律规定公开进行宪法宣誓。
-    | NOUN  -- AI 层级原文：名词短语｜国家工作人员
+    model oath := constitutionalOath.dutyKind
+    | NOUN condition stateWorker  -- AI 层级原文：名词短语｜国家工作人员
       | NOUN "国家" =>
           model staffState := widerEducation.staffState =>
             { explanation := "限定国家工作人员身份，不直接指定某一职务。" }
@@ -308,7 +307,7 @@ formalized_article article27
             { explanation := "复用第十九条，不另起一组适用人员。" }
       , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
     | VERB  -- AI 层级原文：动词短语｜就职时应当依照法律规定公开进行宪法宣誓
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜就职时
+      | NOUN .adjunction condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
         | VERB "就职" =>
             model takingOffice : ObjectId := ⟨"cn.constitution.art27.takingOffice"⟩ =>
               { explanation := "宪法义务的时点条件，不是全体在职者每一时刻都宣誓。" }
@@ -348,8 +347,6 @@ formalized_article article27
               { explanation := "依法公开完成的宣誓事实，另于义务判断。" }
       , { description := "公开是履行要求，不是义务成立的条件；未证公开不等同于宣誓或任职无效。",
           formalization := fun node =>
-            model oath :=
-              ((CompiledCondition.fact.prepend .all).withScope.toRule constitutionalOath.dutyKind) =>
             model assessment :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 FactStatus → (ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus) :=
@@ -546,4 +543,25 @@ open constitutionalOath in
   (test inspectedOrgan .established .established).1 == .negated &&
     (test official .undetermined .established).1 == .undetermined &&
     test official .established .undetermined == (.established, .undetermined, .undetermined)
+
+-- Independently read the condition operands in source order.
+open CnLaw.Organization in
+#guard (serveAndAnswer.syntax.fieldOccurrence? ``serveAndAnswer.service).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .any &&
+  (ClauseTree.compilePredicates part).toOption.any fun plan =>
+    plan.inputs == [`stateOrgan, `stateStaff] &&
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun x => states.all fun y =>
+      let read := fun k => if k == serveAndAnswer.stateOrgan then x else if k == serveAndAnswer.stateStaff then y else .undetermined
+      plan.evaluate (read, fun _ => .undetermined) ==
+        serveAndAnswer.service.activeStatus (.established, x, y)
+
+open CnLaw.Syntax CnLaw.Organization in
+#guard (constitutionalOath.syntax.fieldOccurrence? ``constitutionalOath.oath).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `stateWorker [`takingOffice]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun worker => states.all fun start =>
+      plan.evaluate (worker, start) == worker.and start &&
+        constitutionalOath.oath.activeStatus (.established, worker, start) == worker.and start
 CNLAW-END-TESTS -/

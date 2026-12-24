@@ -102,11 +102,10 @@ formalized_article article48
               { explanation := "该权利涵盖各项列举生活领域。" }
       , { formalization := fun node =>
           model equalityRule :=
-            ((((CompiledCondition.fact.atNode equalLifeRights.women).combine FactStatus.and
-                (CompiledCondition.mk (fun facts : ObjectId × FactStatus =>
-                  equalLifeRights.nonExhaustive (equalLifeRights.domains.contains facts.1) facts.2) [])).withScope.underReading
-              (equalLifeRights.allAspects == .universal)).toRule
-              (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality)) =>
+            (ruleFor (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality)
+              (((fun (scope, observe, domain, evidence) => if equalLifeRights.allAspects == CnLaw.LegalModel.ScopeQuantifier.universal then
+                FactStatus.and scope (FactStatus.and (observe equalLifeRights.women) (equalLifeRights.nonExhaustive (equalLifeRights.domains.contains domain) evidence))
+                else .undetermined) : FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus → FactStatus))) =>
           model equalityAt :=
             (fun (person event domain : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -119,10 +118,11 @@ formalized_article article48
     | PUNCT "。"
   | S stateEqualityMeasures source 48 "2"
     -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
-        { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部
-      | VERB  -- AI 层级原文：动词短语｜保护妇女的权利和利益
+      | VERB model protectionRule := (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen, stateEqualityMeasures.objects)  -- AI 层级原文：动词短语｜保护妇女的权利和利益
         | VERB "保护" => model protection : NKind := .duty => { explanation := "保护权利和利益为国家的单列职责。" }
         | NOUN  -- AI 层级原文：名词短语｜妇女的权利和利益
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜妇女的
@@ -139,10 +139,6 @@ formalized_article article48
                 model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。" }
         , { formalization := fun node =>
-            model protectionRule :=
-              ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
-                (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
-                  stateEqualityMeasures.objects)) =>
             model protectionAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -150,16 +146,16 @@ formalized_article article48
                 let (_, group, targets) := protectionRule.effect
                 targets.map fun target => (target, due, observed event state group target)) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行男女同工同酬
+      | VERB .conj model equalPayRule := (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay)  -- AI 层级原文：动词短语｜实行男女同工同酬
         | VERB "实行" =>
             model implementPay : NKind := .duty =>
               { explanation := "国家实行同工同酬。其适用与个案是否真的同酬分别判断。" }
         | NOUN  -- AI 层级原文：名词短语｜男女同工同酬
-          | NOUN  -- AI 层级原文：名词短语｜男女
+          | NOUN condition  -- AI 层级原文：名词短语｜男女
             | NOUN "男" => model maleComparator := equalLifeRights.men => { explanation := "本次对照的男子。" }
             | NOUN "女" => model femaleComparator := equalLifeRights.women => { explanation := "本次对照的妇女。" }
           | VERB export_term equalWorkPayTerm  -- AI 层级原文：动词短语｜同工同酬
-            | VERB  -- AI 层级原文：动词短语｜同工
+            | VERB model workComparison := Prod.mk condition  -- AI 层级原文：动词短语｜同工
               | ADJ "同" =>
                   model sameWork : ObjectId := ⟨"cn.constitution.art48.sameWork"⟩ =>
                     { explanation := "所比较的实际工作是否相同，不能仅据岗位名称。" }
@@ -172,11 +168,6 @@ formalized_article article48
                   model pay := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。" }
         , { formalization := fun node =>
-            model equalPayRule :=
-              (((CompiledCondition.fact.atNode stateEqualityMeasures.state).combine
-                FactStatus.and ((((CompiledCondition.fact.atNode stateEqualityMeasures.work).atNode
-                  stateEqualityMeasures.sameWork).prepend .all).prepend .all)).withScope.toRule
-                (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay)) =>
             model assessPay :
               ((Key : Type) → Key → FactStatus → (ObjectId → FactStatus) →
                 (Key → ObjectId → FactStatus) →
@@ -184,7 +175,7 @@ formalized_article article48
                 (Key → ObjectId → ObjectId → FactStatus) → (FactStatus × FactStatus)) :=
               (fun _ key scope actor role work paid =>
                 let applicable := equalPayRule.activeStatus (scope, actor,
-                  role key stateEqualityMeasures.femaleComparator, role key stateEqualityMeasures.maleComparator, work key)
+                  role key stateEqualityMeasures.maleComparator, role key stateEqualityMeasures.femaleComparator, work key)
                 let (_, expected, pay) := equalPayRule.effect
                 (applicable, applicable.and (paid key expected pay).not)) =>
             model comparisonAt :=
@@ -200,7 +191,7 @@ formalized_article article48
                     else if category == maleComparator then role t m category else .undetermined)
                   sameJob sameWage) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜培养和选拔妇女干部
+      | VERB .conj model cadreRule := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres, stateEqualityMeasures.actions)  -- AI 层级原文：动词短语｜培养和选拔妇女干部
         | VERB collect actions  -- AI 层级原文：动词短语｜培养和选拔
           | VERB "培养" =>
               model training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
@@ -217,10 +208,6 @@ formalized_article article48
               model cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。" }
         , { formalization := fun node =>
-            model cadreRule :=
-              ((CompiledCondition.fact.atNode stateEqualityMeasures.state).withScope.toRule
-                (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
-                  stateEqualityMeasures.actions)) =>
             model cadresAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -318,6 +305,21 @@ private def comparisonRoles (woman man : FactStatus) : FactStatus × FactStatus 
 private def roleStatuses : List FactStatus := [.established, .negated, .undetermined]
 #guard roleStatuses.all (fun woman =>
   roleStatuses.all (fun man => comparisonRoles woman man == (woman.and man, woman.and man)))
+
+-- The comparator roles and the observation of equal work are local
+-- to this conjunct. Do not transfer them to either neighbouring duty.
+#guard (stateEqualityMeasures.syntax.fieldOccurrence? ``stateEqualityMeasures.equalPayRule).any fun (_, part) =>
+  (part.compileTuple `maleComparator [`femaleComparator, ``stateEqualityMeasures.workComparison]).toOption.any fun plan =>
+    roleStatuses.all fun man => roleStatuses.all fun woman => roleStatuses.all fun same =>
+      let read := fun r k => if (r, k) == (stateEqualityMeasures.sameWork, stateEqualityMeasures.work)
+        then same else FactStatus.negated
+      let due := pay.activeStatus (.established, state, man, woman, read)
+      due == plan.evaluate (man, woman, same) && due == (man.and woman).and same
+#guard [``stateEqualityMeasures.protectionRule, ``stateEqualityMeasures.cadreRule].all fun key =>
+  (stateEqualityMeasures.syntax.fieldOccurrence? key).any fun (_, part) =>
+    match part.compileCondition (Facts := Unit) (fun _ => some fun _ => .established) with
+    | .error .missingRoot => true
+    | _ => false
 
 #guard equalLifeRights.termEntries.any (fun t => t.spelling == "妇女" && t.declaresTerm)
 #guard stateEqualityMeasures.termEntries.any (fun t => t.spelling == "同工同酬" && t.declaresTerm)

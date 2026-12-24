@@ -24,7 +24,7 @@ formalized_article article54
   where
   | S safeguardHomeland source 54 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定两分句共用的公民主体。" }
       | NOUN "公民" =>
@@ -32,7 +32,10 @@ formalized_article article54
             model citizen := protectListedOwnership.citizen =>
               { explanation := "公民个人的义务，不引入武装力量的主体条件。" }
     | VERB  -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为
-      | VERB  -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
+      | VERB model positive :=
+          (safeguardHomeland.obligation, safeguardHomeland.maintain,
+            safeguardHomeland.homeland, safeguardHomeland.maintainedAspects)
+        -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
         | VERB "有", { explanation := "义务归于前述公民。", value := .term safeguardHomeland.obligation }
         | NOUN  -- AI 层级原文：名词短语｜维护祖国的安全、荣誉和利益的义务
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜维护祖国的安全、荣誉和利益的
@@ -62,13 +65,11 @@ formalized_article article54
                         { explanation := "利益归属祖国，不是公民的个人利益。" }
             | PART "的", { explanation := "整个动宾短语给出义务内容。", value := .term safeguardHomeland.maintain }
           | NOUN "义务" => model obligation : NKind := .duty => { explanation := "维护三方面是本条的肯定义务。" }
-        , { formalization := fun node =>
-            model positive :=
-              (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-                (safeguardHomeland.obligation, safeguardHomeland.maintain,
-                  safeguardHomeland.homeland, safeguardHomeland.maintainedAspects)) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
+      | VERB .conj model negative :=
+          (safeguardHomeland.ban, safeguardHomeland.endanger,
+            safeguardHomeland.endangered, safeguardHomeland.endangeredAspects)
+        -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
         | AUX "不得" =>
             model ban : NKind := .prohibition =>
               { explanation := "否定有危害行为，未限定为已经造成实际损失。" }
@@ -102,19 +103,12 @@ formalized_article article54
             | PART "的", { explanation := "整个动宾短语限定行为。", value := .term safeguardHomeland.endanger }
           | NOUN "行为",
             { explanation := "以危害行为本身为核对单位，不从义务未履行反推。", value := .term safeguardHomeland.endanger }
-        , { formalization := fun node =>
-            model negative :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus)
-                (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
-              { safeguardHomeland.positive with
-                effect := (safeguardHomeland.ban, safeguardHomeland.endanger,
-                  safeguardHomeland.endangered, safeguardHomeland.endangeredAspects) } => node }
       , { formalization := fun node =>
           model assessAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let facts := (scope, identity event person country citizen)
+              let facts := (scope, identity event person country)
               [positive, negative].flatMap fun rule =>
                 let (kind, action, owner, aspects) := rule.effect
                 let applicable := rule.activeStatus facts
@@ -191,4 +185,23 @@ private def evidence54 (e p step owner item : ObjectId) (s : FactStatus)
     (evidence54 event54 person54 step homeland
       CommunicationsProtection.noCommunicationInterference.nationalSecurity .established)).all
       (fun (_, _, _, actual) => actual == .undetermined)
+-- Each predicate points to the same source subject. Changing its
+-- grammatical role must invalidate both queries even with identical text.
+#guard
+  let tree := safeguardHomeland.syntax
+  let model := safeguardHomeland.model
+  let altered := RoseTree.node tree.value (tree.children.modify 0 fun child =>
+    ClauseTree.withDependency child .obj)
+  let positive := clause_field safeguardHomeland.model.Shape.positive
+  let negative := clause_field safeguardHomeland.model.Shape.negative
+  statuses54.all fun status =>
+    let read := fun who => if who == citizen then status else FactStatus.negated
+    [(positive, NKind.duty, ``safeguardHomeland.positive),
+     (negative, NKind.prohibition, ``safeguardHomeland.negative)].all fun (field, kind, source) =>
+      (ClauseTree.queryRule altered model field .established read).toOption.isNone &&
+      (tree.queryRule model field .established read).toOption.any fun answer =>
+        answer.field == source && answer.subject == some (⟨[0]⟩, `citizen) && answer.status == status &&
+        answer.candidate.expected.1 == kind && answer.observations == [(`citizen, status)] &&
+        (answer.conditions? model altered).isNone
+
 CNLAW-END-TESTS -/

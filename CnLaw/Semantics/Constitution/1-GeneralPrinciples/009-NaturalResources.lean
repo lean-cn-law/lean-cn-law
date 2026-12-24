@@ -205,14 +205,14 @@ formalized_article article9
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责共用主体；本句不分派给特定机关。" }
-    | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
+    | VERB model reasonableUse := protectResources.guarantee  -- AI 层级原文：动词短语｜保障自然资源的合理利用，保护珍贵的动物和植物
       | VERB  -- AI 层级原文：动词短语｜保障自然资源的合理利用
         | VERB "保障" =>
             model guarantee : NKind := .duty =>
               { explanation := "保障合理利用是国家职责，不等于发给某次利用的许可。" }
         | NOUN  -- AI 层级原文：名词短语｜自然资源的合理利用
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自然资源的
-            | NOUN  -- AI 层级原文：名词短语｜自然资源
+            | NOUN condition protectedResourceHead  -- AI 层级原文：名词短语｜自然资源
               | ADJ "自然" =>
                   model protectedNatural := resourceOwnership.naturalCharacter =>
                     { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
@@ -236,17 +236,17 @@ formalized_article article9
                   { explanation := "与合理性共同构成职责对象，个案行为仍须判断。" }
             , { description := "把合理利用作为职责对象；本句不授权具体利用。"
                 formalization := fun node =>
-                  model reasonableUse :=
-                    (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule protectResources.guarantee) =>
                   model reasonableUseTarget : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (protectResources.useOf protectResources.resources protectResources.useAction protectResources.reasonableness) => node }
         , { description := "用同一自然资源类别的证据判断保障义务。"
             formalization := fun node =>
               model reasonableUseFor : (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
-                (fun force check =>
-                  if protectResources.guarantee == .duty then
-                    protectResources.reasonableUse.activeStatus (force, check protectResources.resources)
-                  else .undetermined) => node }
+                (let query := protectResources.syntax.queryRule protectResources.model
+                    (clause_field protectResources.model.Shape.reasonableUse)
+                 fun force check =>
+                   match query force check with
+                   | .ok answer => if answer.candidate.expected == .duty then answer.status else .undetermined
+                   | .error _ => .undetermined) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
@@ -272,9 +272,8 @@ formalized_article article9
                   { explanation := "所列保护对象类别之一；同样核对珍贵性。" }
           , { description := "「珍贵」共同限定动物和植物。", formalization := fun node =>
               model preserve :=
-                (CompiledCondition.fact.combine protectResources.qualifiedSpecies CompiledCondition.fact
-                  |>.splitFirst protectResources.speciesKinds
-                  |>.withScope |>.toRule protectResources.protection) =>
+                (scopedRule protectResources.protection
+                  (fun (a, b, qualified) => protectResources.qualifiedSpecies (protectResources.speciesKinds a b) qualified)) =>
               model preserveFor :
                 (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus) :=
                 (fun force classify qualifier =>
@@ -289,19 +288,17 @@ formalized_article article9
       | VERB "禁止" =>
           model modality : NKind := .prohibition =>
             { explanation := "禁止所列的两类行为；不由禁令自动推出处罚或授权。" }
-      | S  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏自然资源
+      | S model rule := prohibitEncroachment.modality  -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏自然资源
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model anyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "不预先排除任何组织或个人；实际主体须核实。" }
-          | NOUN  -- AI 层级原文：名词短语｜组织或者个人
+          | NOUN .any model eitherActor  -- AI 层级原文：名词短语｜组织或者个人
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art9.organizations"⟩ =>
                     { explanation := "组织分支；不把前条某一限缩解释自动搬来。" }
-            | CCONJ "或者" =>
-                model eitherActor := FactStatus.or =>
-                    { explanation := "组织与个人任一分支均可满足主体条件。" }
+            | CCONJ "或者", { explanation := "组织与个人任一分支均可满足主体条件。", value := .term prohibitEncroachment.eitherActor.combinePair }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
@@ -323,17 +320,15 @@ formalized_article article9
                     { explanation := "与「任何」合用，不把侵占或破坏限缩为某类手段。" }
             , { description := "「任何手段」共辖侵占和破坏；不增加限于某种手段的条件。",
                 adjunctDistribution := .distributive }
-          | VERB  -- AI 层级原文：动词短语｜侵占或者破坏
+          | VERB .any model eitherAction  -- AI 层级原文：动词短语｜侵占或者破坏
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art9.encroachResources"⟩ =>
                   { explanation := "侵占是一个独立分支；不从该词推出个案定性。" }
-            | CCONJ "或者" =>
-                model eitherAction := FactStatus.or =>
-                    { explanation := "侵占或破坏任一行为均落入禁止范围。" }
+            | CCONJ "或者", { explanation := "侵占或破坏任一行为均落入禁止范围。", value := .term prohibitEncroachment.eitherAction.combinePair }
             | VERB "破坏" .conj =>
                 model damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }
-          | NOUN  -- AI 层级原文：名词短语｜自然资源
+          | NOUN condition prohibitedResourceHead  -- AI 层级原文：名词短语｜自然资源
             | ADJ "自然" =>
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
@@ -346,12 +341,6 @@ formalized_article article9
                       ⟨resources, prohibitEncroachment.prohibitedNatural⟩ => node }
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
           formalization := fun node =>
-            model rule :=
-              (CompiledCondition.fact.prepend .all
-                |>.splitFirst prohibitEncroachment.eitherAction
-                |>.prepend .all
-                |>.splitFirst prohibitEncroachment.eitherActor
-                |>.withScope |>.toRule prohibitEncroachment.modality) =>
             model prohibitionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -362,7 +351,7 @@ formalized_article article9
                      prohibitEncroachment.anyone == .universal &&
                      prohibitEncroachment.anyMeans == .universal &&
                      prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope then
-                    rule.activeStatus
+                    prohibitEncroachment.rule.activeStatus
                       (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
                        action first prohibitEncroachment.resources, action second prohibitEncroachment.resources,
                        resource prohibitEncroachment.resources)
@@ -452,6 +441,70 @@ private def rule := prohibitEncroachment.model.expected.rule
 
 #guard protectResources.reasonableUseFor .established (fun key =>
   if key == resourceOwnership.resources then .established else .undetermined) == .established
+-- A missing source binding is not a missing fact. Even a provider
+-- answering yes to every question cannot supply a lost operand.
+#guard
+  let stripped : ClauseTree LegalModel.ReviewTypeBinding :=
+    protectResources.syntax.fold fun label children =>
+      match label with
+      | .terminal c token => RoseTree.node (.terminal { c with conditionObject := none } token) children
+      | .phrase c kind => RoseTree.node (.phrase { c with conditionObject := none } kind) children
+      | .trace n c => RoseTree.node (.trace n c) children
+      | .bind n c => RoseTree.node (.bind n c) children
+  match stripped.queryRule protectResources.model
+      (clause_field protectResources.model.Shape.reasonableUse)
+      .established (fun (_ : CnLaw.Objects.ObjectId) => FactStatus.established) with
+  | .error (.unresolvedInput key) => key == `protectedResourceHead
+  | _ => false
+-- Looking up the sole operand by object and passing its status to the
+-- rule is certified too. An external rule still needs its own agreement.
+private def resourceQuery (scope : FactStatus) (facts : CnLaw.Objects.ObjectId → FactStatus) :=
+  protectResources.syntax.queryRule protectResources.model
+    (clause_field protectResources.model.Shape.reasonableUse) scope facts
+open Lean in
+run_cmd do
+  let mut body := (← getConstInfo ``resourceQuery).value?.get!
+  while body.isLambda do body := body.bindingBody!
+  unless body.getAppArgs.back!.getAppFn.constName? == some ``Option.some do
+    throwError "resource lookup should reuse its source assessment"
+private def changedResourceQuery (scope : FactStatus) (facts : CnLaw.Objects.ObjectId → FactStatus) :=
+  let source := protectResources.model
+  let wrong := { source.expected.reasonableUse with applies := fun (s, value) => s.and value.not }
+  let actual := { source with expected := { source.expected with reasonableUse := wrong } }
+  protectResources.syntax.queryRule actual
+    (clause_field protectResources.model.Shape.reasonableUse) scope facts
+#guard match changedResourceQuery .established (fun _ => .established) with
+  | .error .incompatibleEffects => true
+  | _ => false
+#guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] : List CnLaw.Semantics.Constitution.Edition).all fun edition =>
+  (protectResources.retainedBinding edition).any fun binding =>
+    let facts := fun (_ : CnLaw.Objects.ObjectId) => FactStatus.undetermined
+    (protectResources.syntax.queryRule binding.model
+      (clause_field protectResources.model.Shape.reasonableUse) .established facts).toOption.any fun answer =>
+      answer.candidate.reading.source == binding.model.reading.source &&
+      answer.pending == [`protectedResourceHead] && answer.status == .undetermined &&
+      (answer.conditions? binding.model protectResources.syntax).isSome
+
+-- Status-only callers and structured queries must agree on all inputs.
+-- A natural characteristic cannot stand in for the resource category.
+#guard
+  let states := [FactStatus.established, .negated, .undetermined]
+  let lookup := protectResources.syntax.queryRule protectResources.model
+    (clause_field protectResources.model.Shape.reasonableUse)
+  let ask := fun key scope (input : FactStatus) =>
+    protectResources.syntax.queryRule (evidence := .tuple key []) protectResources.model
+      (clause_field protectResources.model.Shape.reasonableUse) scope input
+  states.all fun scope => states.all fun input =>
+    let read := fun key => if key == resourceOwnership.resources then input else input.not
+    (ask `protectedNatural scope input).toOption.isNone &&
+    (ask `protectedResourceHead scope input).toOption.any fun answer =>
+      answer.status == scope.and input && answer.candidate.expected == .duty &&
+      answer.observations == [(`protectedResourceHead, input)] &&
+      protectResources.reasonableUseFor scope read == answer.status &&
+      (lookup scope read).toOption.any fun keyed =>
+        keyed.field == ``protectResources.reasonableUse &&
+        keyed.status == answer.status && keyed.observations == answer.observations &&
+        keyed.candidate.expected == answer.candidate.expected
 #guard [protectResources.animal, protectResources.plant].all (fun kind =>
   protectResources.preserveFor .established
     (fun key => if key == kind then .established else .negated)
@@ -599,4 +652,14 @@ private def hasModifier (t : Tree) (path : List Nat) :=
     edges.map (·.target) == [[0,1,1,1,0], [0,1,1,1,2]] &&
       edges.all (fun e => e.source == [0,1,1,0] && e.distribution == .distributive)
   | _ => false
+
+open CnLaw.Syntax in
+#guard (prohibitEncroachment.syntax.fieldOccurrence? ``prohibitEncroachment.rule).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `organization [`person, `encroach, `damage, `prohibitedResourceHead]).toOption.any fun plan =>
+    statuses9.all fun a => statuses9.all fun b => statuses9.all fun c =>
+    statuses9.all fun d => statuses9.all fun e =>
+      let expected := (a.or b).and ((c.or d).and e)
+      plan.evaluate (a, b, c, d, e) == expected &&
+        rule.activeStatus (.established, a, b, c, d, e) == expected
 CNLAW-END-TESTS -/

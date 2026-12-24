@@ -22,17 +22,15 @@ formalized_article article46
   retained_from .enacted1982
   where
   | S educationOfCitizens source 46 "1"  -- AI 层级原文：句子｜中华人民共和国公民有受教育的权利和义务。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "按中华人民共和国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。" }
-    | VERB  -- AI 层级原文：动词短语｜有受教育的权利和义务
-      | VERB "有" =>
-          model qualifies := FactStatus.and =>
-            { explanation := "同一公民身份是两项规范共同的适用范围。" }
+    | VERB model educationRule := (educationOfCitizens.modalities, educationOfCitizens.receivingEducation.property)  -- AI 层级原文：动词短语｜有受教育的权利和义务
+      | VERB "有", { explanation := "同一公民身份是两项规范共同的适用范围。", value := .term educationOfCitizens.educationRule }
       | NOUN  -- AI 层级原文：名词短语｜受教育的权利和义务
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜受教育的
           | AUX "受" =>
@@ -52,10 +50,6 @@ formalized_article article46
       , { formalization := fun node =>
             model receivingEducation :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
-            model educationRule :=
-              ((CompiledCondition.fact.combine educationOfCitizens.qualifies
-                  (CompiledCondition.fact.atNode educationOfCitizens.receivingEducation.subject)).toRule
-                (educationOfCitizens.modalities, educationOfCitizens.receivingEducation.property)) =>
             model educationReceivedBy :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person evidence =>
@@ -70,13 +64,17 @@ formalized_article article46
     | PUNCT "。"
   | S cultivateFullDevelopment source 46 "2"
     -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
-        { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
-    | VERB  -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+      | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+          { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
+    | VERB model cultivationRule :=
+        (cultivateFullDevelopment.cultivation, cultivateFullDevelopment.development,
+         cultivateFullDevelopment.comprehensive, cultivateFullDevelopment.dimensions)
+      -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
       | VERB "培养" =>
           model cultivation : NKind := .duty =>
             { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。" }
-      | NOUN collect groups  -- AI 层级原文：名词短语｜青年、少年、儿童
+      | NOUN .any collect groups condition  -- AI 层级原文：名词短语｜青年、少年、儿童
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
               { explanation := "并列对象之一；本条不设具体年龄阈值。" }
@@ -121,11 +119,6 @@ formalized_article article46
               model development : ObjectId := ⟨"cn.constitution.art46.development"⟩ =>
                 { explanation := "培养的目标，不等于已达到某项发展指标。" }
       , { formalization := fun node =>
-            model cultivationRule :=
-              ((((CompiledCondition.fact.atNode cultivateFullDevelopment.state).combine FactStatus.and
-                (CompiledCondition.fact.atNodes cultivateFullDevelopment.groups FactStatus.any)).withScope).toRule
-                (cultivateFullDevelopment.cultivation,
-                cultivateFullDevelopment.development, cultivateFullDevelopment.comprehensive, cultivateFullDevelopment.dimensions)) =>
             model coversDimension :
               (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun candidate evidence =>
@@ -193,6 +186,20 @@ private def state (id : ObjectId) : FactStatus :=
 #guard cultivation.activeStatus (.established, state, fun _ => .undetermined) == .undetermined
 #guard cultivation.activeStatus (.established, state, fun _ => .negated) == .negated
 #guard cultivation.activeStatus (.established, fun _ => .negated, fun _ => .established) == .negated
+
+-- The sentence's subject and its predicate must resolve identically through
+-- the realized syntax and through the generated case query.
+#guard (cultivateFullDevelopment.syntax.compileTuple `state
+    [`youth, `adolescents, `children]).toOption.any fun plan =>
+  let statuses := [FactStatus.established, .negated, .undetermined]
+  statuses.all fun actor => statuses.all fun youth => statuses.all fun teen => statuses.all fun child =>
+    let read := fun k =>
+      if k == cultivateFullDevelopment.youth then youth
+      else if k == cultivateFullDevelopment.adolescents then teen
+      else if k == cultivateFullDevelopment.children then child else .undetermined
+    let result := cultivation.activeStatus (.established,
+      (fun k => if k == cultivateFullDevelopment.state then actor else .undetermined), read)
+    result == plan.evaluate (actor, youth, teen, child) && result == actor.and (youth.or (teen.or child))
 
 #guard cultivation.effect.2.2.2.eraseDups.length == 3
 #guard cultivation.effect.2.2.2.all (fun kind => dimension kind (fun _ => .negated) == .established)

@@ -23,29 +23,23 @@ formalized_article article13
   | S protectListedOwnership source 13 "1" retained_from .enacted1982 through .amended1999
     -- AI 层级原文：句子｜国家保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "此句只规定国家保护职责。" }
-    | VERB  -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
+    | VERB model protection := protectListedOwnership.protectionKind  -- AI 层级原文：动词短语｜保护公民的合法的收入、储蓄、房屋和其他合法财产的所有权
       | VERB "保护" =>
           model protectionKind : NKind := .duty =>
             { explanation := "保护的是所有权，不由此直接移转财产。" }
       | NOUN  -- AI 层级原文：名词短语｜公民的合法的收入、储蓄、房屋和其他合法财产的所有权
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的合法的收入、储蓄、房屋和其他合法财产的
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+          | NOUN .adjunction condition  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" export_term citizenTerm =>
                 model citizen : ObjectId := ⟨"cn.constitution.citizen"⟩ =>
                   { explanation := "本款使用公民身份作为适用条件，不在此另定国籍条件。" }
-            | PART "的" =>
-                model citizenHolder :
-                  ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
-                  (fun classify holder category => classify holder category) =>
-                    { explanation := "把公民条件接到所有权人，不能用财产身份替代。" }
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+            | PART "的", { explanation := "把公民条件接到所有权人，不能用财产身份替代。", value := .term protectListedOwnership.citizen }
+          | ADJ .adjunction condition  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawfulAsset : ObjectId := ⟨"cn.constitution.art13.historicalLawfulAsset"⟩ =>
                   { explanation := "收入、储蓄、房屋和其他财产均须核对合法性。" }
-            | PART "的" =>
-                model qualifiedAsset := protectListedOwnership.citizenHolder =>
-                    { explanation := "将合法性应用于受保护的财产，各类别均适用。" }
-          | NOUN  -- AI 层级原文：名词短语｜收入、储蓄、房屋和其他合法财产
+            | PART "的", { explanation := "将合法性应用于受保护的财产，各类别均适用。", value := .term protectListedOwnership.lawfulAsset }
+          | NOUN .any  -- AI 层级原文：名词短语｜收入、储蓄、房屋和其他合法财产
             | NOUN "收入" =>
                 model income : ObjectId := ⟨"cn.constitution.art13.historicalIncome"⟩ =>
                   { explanation := "收入是列举的一项，不须同时是房屋。" }
@@ -57,12 +51,8 @@ formalized_article article13
             | NOUN "房屋" .conj =>
                 model house : ObjectId := ⟨"cn.constitution.art13.historicalHouse"⟩ =>
                   { explanation := "房屋是并列分支，不与收入或储蓄累加。" }
-            | CCONJ "和" =>
-                model listedAlternatives :
-                  (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-                  (fun income savings house other => income.or (savings.or (house.or other))) =>
-                    { explanation := "同一财产可凭任一列举类别或其他合法财产分支取证。" }
-            | NOUN .conj  -- AI 层级原文：名词短语｜其他合法财产
+            | CCONJ "和", { explanation := "同一财产可凭任一列举类别或其他合法财产分支取证。", value := .term protectListedOwnership.protection }
+            | NOUN .conj condition assetDomain  -- AI 层级原文：名词短语｜其他合法财产
               | ADJ "其他" =>
                   model openCategory : ObjectId := ⟨"cn.constitution.art13.historicalOtherAsset"⟩ =>
                     { explanation := "原文保留列举外的财产分支，不以前三类穷尽。" }
@@ -72,44 +62,34 @@ formalized_article article13
               | NOUN "财产" =>
                   model assetDomain := inviolability.propertyDomain =>
                     { explanation := "复用第十二条的财产中心概念，不把公共权属带入。" }
-          | PART "的" =>
-              model ownershipOfAsset :
-                ((ObjectId → ObjectId → ObjectId → FactStatus) →
-                  ObjectId → ObjectId → ObjectId → FactStatus) :=
-                (fun claim holder asset ownership => claim holder asset ownership) =>
-                  { explanation := "把前列财产作为所有权客体，同时保留具体权利人。" }
+          | PART "的", { explanation := "把前列财产作为所有权客体，同时保留具体权利人。", value := .term protectListedOwnership.ownership }
         | NOUN "所有权" =>
             model ownership : ObjectId := ⟨"cn.constitution.art13.historicalOwnership"⟩ =>
               { explanation := "所有权是本句保护的权利，需要单独查明财产与权利人的关系。" }
       , { description := "旧版保护列举财产及其他合法财产的所有权；四类不必同时成立，归属与合法性仍须查明。",
           formalization := fun node =>
-            model protection :=
-              (CompiledCondition.fact.contramap (fun (income, savings, house, other) =>
-                  protectListedOwnership.listedAlternatives income savings house other)
-                |>.prepend .all |>.splitFirst FactStatus.and
-                |>.withScope |>.toRule protectListedOwnership.protectionKind) =>
             model protectionForAsset :
               (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × NKind × ObjectId) :=
               (fun inScope actor holder asset personClass assetClass claim =>
                 let status := if actor == protectListedOwnership.state then inScope else .negated
-                let lawful := protectListedOwnership.qualifiedAsset assetClass asset protectListedOwnership.lawfulAsset
+                let lawful := assetClass asset protectListedOwnership.lawfulAsset
                 let other := (assetClass asset protectListedOwnership.assetDomain).and
                   ((assetClass asset protectListedOwnership.openCategory).and
                     (assetClass asset protectListedOwnership.otherLawfulAsset))
                 (protection.activeStatus
-                  (status, protectListedOwnership.citizenHolder personClass holder protectListedOwnership.citizen, lawful,
+                  (status, personClass holder protectListedOwnership.citizen, lawful,
                    assetClass asset protectListedOwnership.income, assetClass asset protectListedOwnership.savings,
                    assetClass asset protectListedOwnership.house, other) |>.and
-                    (protectListedOwnership.ownershipOfAsset claim holder asset protectListedOwnership.ownership),
+                    (claim holder asset protectListedOwnership.ownership),
                  protection.effect, protectListedOwnership.ownership)) => node }
     | PUNCT "。"
 
   | S privatePropertyRight source 13 "1" retained_from .amended2004
     -- AI 层级原文：句子｜公民的合法的私有财产不受侵犯。
-    | NOUN  -- AI 层级原文：名词短语｜公民的合法的私有财产
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+    | NOUN model protection := NKind.right  -- AI 层级原文：名词短语｜公民的合法的私有财产
+      | NOUN .adjunction condition citizenScope  -- AI 层级原文：名词短语·修饰｜公民的
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizenScope := protectListedOwnership.citizen =>
@@ -119,7 +99,7 @@ formalized_article article13
               ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
               (fun title holder asset nature => title holder asset nature) =>
                 { explanation := "公民与同一财产之间须有权属依据。" }
-      | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜合法的
+      | ADJ .adjunction condition lawfulness  -- AI 层级原文：形容词短语·修饰｜合法的
         | ADJ "合法" =>
             model lawfulness : ObjectId := ⟨"cn.constitution.art13.lawfulPrivateProperty"⟩ =>
               { explanation := "只保护合法私有财产，不用公民身份代替财产合法性。" }
@@ -128,7 +108,7 @@ formalized_article article13
               ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun legal asset key => legal asset key) =>
                 { explanation := "合法性限定该项财产，不以公民身份替代。" }
-      | NOUN  -- AI 层级原文：名词短语｜私有财产
+      | NOUN condition privateCharacter  -- AI 层级原文：名词短语｜私有财产
         | ADJ "私有" =>
             model privateCharacter : ObjectId := ⟨"cn.constitution.art13.privateCharacter"⟩ =>
               { explanation := "限定权属性质；不把公共财产带入本款。" }
@@ -150,8 +130,6 @@ formalized_article article13
               { explanation := "原则不等于认定一次行为已经侵犯财产，也不自动推出处罚。" }
       , { description := "确认保护范围，不先认定某次妨害已构成侵犯或可以处罚。",
           formalization := fun node =>
-            model root_field protection :=
-              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule NKind.right) =>
             model protectionInContext :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -159,8 +137,8 @@ formalized_article article13
               (fun inScope holder asset person ownership lawful =>
                 (privatePropertyRight.protection.activeStatus
                   (inScope, person holder privatePropertyRight.citizenScope,
-                    privatePropertyRight.titleOf ownership holder asset privatePropertyRight.privateCharacter,
-                    privatePropertyRight.lawfulObject lawful asset privatePropertyRight.lawfulness), privatePropertyRight.protection.effect)) =>
+                    privatePropertyRight.lawfulObject lawful asset privatePropertyRight.lawfulness,
+                    privatePropertyRight.titleOf ownership holder asset privatePropertyRight.privateCharacter), privatePropertyRight.protection.effect)) =>
             model inviolabilityRelation : (PropertyAttribution ObjectId ObjectId) :=
               (privatePropertyRight.patientOf privatePropertyRight.property privatePropertyRight.infringement) =>
             model permitsInfringement : (ObjectId → ObjectId → Option Bool) :=
@@ -482,9 +460,24 @@ private def inviolable := privatePropertyRight.model.expected.protection
 
 -- 固定同一组已核的适用事实，底层判断保持继承保护。各版实际采用的客体范围由查询另核。
 set_option maxRecDepth 8192 in
+private theorem inherited1999 (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
+    (protectInheritance.modelAt .amended1999).map (fun m => (m.expected.1 facts).2) =
+      some (facts.1.and ((facts.2.1.and facts.2.2.1).and facts.2.2.2.1) |>.and facts.2.2.2.2.2) := by
+  obtain ⟨scope, citizen, asset, law, property, inheritance⟩ := facts
+  rfl
+
+set_option maxRecDepth 8192 in
+private theorem inherited2004 (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
+    (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) =
+      some (facts.1.and ((facts.2.1.and facts.2.2.1).and facts.2.2.2.1) |>.and facts.2.2.2.2.2) := by
+  obtain ⟨scope, citizen, asset, law, property, inheritance⟩ := facts
+  rfl
+
+set_option maxRecDepth 8192 in
 example (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
     (protectInheritance.modelAt .amended1999).map (fun m => (m.expected.1 facts).2) =
-      (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) := rfl
+      (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) :=
+  (inherited1999 facts).trans (inherited2004 facts).symm
 
 private def acquisition := acquirePrivateProperty.acquisition
 #guard acquirePrivateProperty.property == privatePropertyRight.property
@@ -750,4 +743,43 @@ private def attached13 (row : SentenceProjection) (whole : String) (parts : List
   | `protectListedOwnership =>
     childrenHave row "收入、储蓄、房屋和其他合法财产" ["收入", "、", "储蓄", "房屋", "和", "其他合法财产"]
   | _ => false
+
+-- Compare the generated rule with the source group, including unknown evidence.
+open CnLaw.Syntax in
+#guard (privatePropertyRight.syntax.fieldOccurrence? ``privatePropertyRight.protection).any fun (_, part) =>
+  part.value.cat.conditionGrouping == some .all &&
+  (ClauseTree.compileTuple part `citizenScope [`lawfulness, `privateCharacter]).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun a => states.all fun b => states.all fun c =>
+      privatePropertyRight.protection.activeStatus (.established, a, b, c) ==
+        plan.evaluate (a, b, c)
+-- All seven observations vary independently. A qualifying asset never
+-- substitutes for the owner or the legality requirement.
+#guard (protectListedOwnership.syntax.fieldOccurrence? ``protectListedOwnership.protection).any fun (_, part) =>
+  let keys := [`lawfulAsset, `income, `savings, `house, `assetDomain]
+  (part.compileTuple `lawfulAsset (`citizen :: keys.tail)).toOption.isNone &&
+  (part.compileTuple `citizen keys).toOption.any fun plan =>
+    let states := [FactStatus.established, .negated, .undetermined]
+    states.all fun scope => states.all fun citizen => states.all fun legal =>
+      states.all fun income => states.all fun savings => states.all fun house => states.all fun other =>
+        let facts := (citizen, legal, income, savings, house, other)
+        let expected := (citizen.and legal).and (income.or (savings.or (house.or other)))
+        plan.evaluate facts == expected && old.activeStatus (scope, facts) == scope.and expected
+
+-- Equal statuses cannot hide a transposition in a caller's slot contract.
+#guard
+  let ask := fun (a b : Lean.Name) (income : FactStatus) =>
+    protectListedOwnership.syntax.queryRule
+      (evidence := .tuple a [b, `income, `savings, `house, `assetDomain])
+      protectListedOwnership.model (clause_field protectListedOwnership.model.Shape.protection)
+      .established (.established, .established, income, .negated, .undetermined, .negated)
+  (ask `lawfulAsset `citizen .established).toOption.isNone &&
+    (ask `citizen `citizen .established).toOption.isNone &&
+    ((ask `citizen `lawfulAsset .established).toOption.any fun answer =>
+      answer.established?.any (·.expected == .duty) && answer.pending.isEmpty) &&
+    ((ask `citizen `lawfulAsset .negated).toOption.any fun answer =>
+      answer.status == .undetermined && answer.established?.isNone &&
+      answer.pending == [`house] && answer.candidate.expected == .duty &&
+      (answer.conditions? protectListedOwnership.model protectListedOwnership.syntax).isSome)
+
 CNLAW-END-TESTS -/

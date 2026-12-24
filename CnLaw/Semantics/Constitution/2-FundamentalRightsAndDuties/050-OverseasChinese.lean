@@ -45,9 +45,9 @@ formalized_article article50
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
             model abroadRule :=
-              (((CompiledCondition.fact.prepend .all).prepend .all).withScope.toRule
-                (protectOverseas.abroadDuty, [protectOverseas.overseas],
-                  protectOverseas.legitimate, protectOverseas.abroadObjects)) => node }
+              (scopedRule (protectOverseas.abroadDuty, [protectOverseas.overseas],
+                  protectOverseas.legitimate, protectOverseas.abroadObjects)
+                (fun (a, b, c) => FactStatus.and a (FactStatus.and b c))) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
         | VERB "保护" =>
@@ -78,9 +78,7 @@ formalized_article article50
                   model localInterest := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。" }
         , { formalization := fun node =>
-            model domesticRule :
-              (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
-                (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
+            model domesticRule : (type_of% protectOverseas.abroadRule) :=
               { protectOverseas.abroadRule with
                 effect := (protectOverseas.domesticDuty, protectOverseas.groups,
                   protectOverseas.lawful, protectOverseas.domesticObjects) } => node }

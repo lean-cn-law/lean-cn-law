@@ -30,14 +30,17 @@ formalized_article article53
   where
   | S civicDuties source 53 "1"
     -- AI 层级原文：句子｜中华人民共和国公民必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定本句的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "全部并列义务的主体。" }
-    | VERB
+    | VERB model duties :=
+        (civicDuties.modality, civicDuties.clauses.flatMap fun (act, first, second) =>
+          if act == complianceDuty.compliance then [(act, none, first), (act, none, second)]
+          else [(act, some first, second)])
       -- AI 层级原文：动词短语｜必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
       | AUX "必须" => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
       | VERB collect clauses
@@ -111,16 +114,11 @@ formalized_article article53
                 model morals := civicAdvocacy.civicVirtue =>
                   { explanation := "复用第二十四条的公德概念，不把国家提倡的内容直接当作违法判据。" }
       , { formalization := fun node =>
-          model duties :=
-            (CnLaw.Syntax.CompiledCondition.fact.withScope.toRule
-              (civicDuties.modality, civicDuties.clauses.flatMap fun (act, first, second) =>
-                if act == complianceDuty.compliance then [(act, none, first), (act, none, second)]
-                else [(act, some first, second)])) =>
           model dutiesAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) =>
-              let due := duties.activeStatus (scope, identity event person country citizen)
+              let due := duties.activeStatus (scope, identity event person country)
               duties.effect.2.map fun (act, qualifier, target) =>
                 let applies := due.and (basis event person act qualifier target)
                 (act, qualifier, target, applies, observed event person act qualifier target)) => node }
