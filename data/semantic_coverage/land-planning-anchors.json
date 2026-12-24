@@ -262,5 +262,29 @@
     "article": "33",
     "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
     "theorem": "CnLaw.Semantics.LandManagement.basicFarmlandScopeMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioSpecific_threeState"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioDefault_threeState"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioZero_undetermined"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.reclamationModel_threeState"
   }
 ]

@@ -10,7 +10,7 @@ import CnLaw.Kernel.Organization
 
 本模块依次核对第4、16、18、20、21、22、23、24、25、28、30、32、33、34、35、62、63条中
 与国土空间规划、土地利用总体规划、土地利用年度计划、建设用地总量控制、永久基本农田和耕地保护
-直接相关的规则。第15条第1款作为土地利用总体规划编制背景在解释依据中引用。
+直接相关的规则。
 “合理”“实际状况”“采取措施”“尽量”等开放概念保留为外部核定事实，不自行设定阈值。
 数额比较只用精确自然数。
 
@@ -664,10 +664,10 @@ theorem conversionControlMet_iff (f : FarmlandConversionControl) :
 @[legal_model] def reclamationModel :
     LegalModel (ReclamationFacts → FactStatus × FactStatus) :=
   ⟨{ source := art30p2, methods := [.literal]
-     conclusion := "国家实行占用耕地补偿制度；经批准占用耕地按“占多少，垦多少”由占用单位开垦数量、质量相当的耕地；无条件开垦或开垦不符合要求时，应按省级规定缴费专款开垦新耕地。"
+     conclusion := "国家实行占用耕地补偿制度；非农业建设经批准占用耕地按“占多少，垦多少”由占用单位开垦数量、质量相当的耕地；无条件开垦或开垦不符合要求时，应按省级规定缴费专款开垦新耕地。"
      scopeNote := "开垦数量以精确自然数比较，不低于所占用数量即满足数量要求；质量相当和是否符合要求由外部核定。不计算耕地开垦费金额或省级标准。"
      assumptions := ["同一面积单位的精确非负整数。"]
-     externalFacts := ["经批准占用数量、实际开垦数量、质量是否相当、是否无条件开垦及是否符合省级要求、是否按省级规定缴纳开垦费。"] },
+     externalFacts := ["非农业建设经批准占用数量、实际开垦数量、质量是否相当、是否无条件开垦及是否符合省级要求、是否按省级规定缴纳开垦费。"] },
    reclamationChecks⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。首顺位开垦须数量不低于所占用数量且质量相当；缴费路径由无开垦条件或首顺位不满足触发。 -/
@@ -678,31 +678,45 @@ theorem reclamationModel_spec (f : ReclamationFacts) :
     ((reclamationModel.expected f).2 = .established ↔
       f.cannotReclaim = .established ∨
         (reclamationModel.expected f).1 = .negated) := by
-  have h1 : (reclamationModel.expected f).1 = .established ↔
+  rcases f with ⟨occupied, reclaimed, quality, cannotReclaim⟩
+  by_cases hle : occupied ≤ reclaimed <;>
+    cases quality <;> cases cannotReclaim <;>
+    simp [reclamationModel, reclamationChecks, primaryReclamationMet,
+      reclamationFeeTriggered, FactStatus.ofBool, FactStatus.and,
+      FactStatus.or, FactStatus.not, hle] <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。首项与缴费触发项分别给出成立、否定、未定的充要条件，均只使用原始数量、质量与无条件开垦事实。 -/
+theorem reclamationModel_threeState (f : ReclamationFacts) :
+    ((reclamationModel.expected f).1 = .established ↔
       f.occupiedQuantity ≤ f.reclaimedQuantity ∧
-        f.qualityEquivalent = .established := by
-    change primaryReclamationMet f.occupiedQuantity f.reclaimedQuantity
-      f.qualityEquivalent = .established ↔ _
-    unfold primaryReclamationMet
-    rw [FactStatus.and_eq_established_iff]
-    constructor
-    · rintro ⟨hq, hqual⟩
-      have hle : f.occupiedQuantity ≤ f.reclaimedQuantity := by
-        by_cases hsame : f.occupiedQuantity ≤ f.reclaimedQuantity
-        · exact hsame
-        · simp [FactStatus.ofBool, hsame] at hq
-      exact ⟨hle, hqual⟩
-    · rintro ⟨hq, hqual⟩
-      exact ⟨by simp [FactStatus.ofBool, hq], hqual⟩
-  have h2 : (reclamationModel.expected f).2 = .established ↔
+        f.qualityEquivalent = .established) ∧
+    ((reclamationModel.expected f).1 = .negated ↔
+      ¬ (f.occupiedQuantity ≤ f.reclaimedQuantity) ∨
+        f.qualityEquivalent = .negated) ∧
+    ((reclamationModel.expected f).1 = .undetermined ↔
+      f.occupiedQuantity ≤ f.reclaimedQuantity ∧
+        f.qualityEquivalent = .undetermined) ∧
+    ((reclamationModel.expected f).2 = .established ↔
       f.cannotReclaim = .established ∨
-        (reclamationModel.expected f).1 = .negated := by
-    change reclamationFeeTriggered (reclamationModel.expected f).1
-      f.cannotReclaim = .established ↔ _
-    unfold reclamationFeeTriggered
-    cases (reclamationModel.expected f).1 <;> cases f.cannotReclaim <;>
-      simp [FactStatus.or, FactStatus.not]
-  exact ⟨h1, h2⟩
+        ¬ (f.occupiedQuantity ≤ f.reclaimedQuantity) ∨
+          f.qualityEquivalent = .negated) ∧
+    ((reclamationModel.expected f).2 = .negated ↔
+      f.cannotReclaim = .negated ∧
+        f.occupiedQuantity ≤ f.reclaimedQuantity ∧
+          f.qualityEquivalent = .established) ∧
+    ((reclamationModel.expected f).2 = .undetermined ↔
+      f.occupiedQuantity ≤ f.reclaimedQuantity ∧
+        ((f.cannotReclaim = .negated ∧
+            f.qualityEquivalent = .undetermined) ∨
+          (f.cannotReclaim = .undetermined ∧
+            (f.qualityEquivalent = .established ∨
+              f.qualityEquivalent = .undetermined)))) := by
+  rcases f with ⟨occupied, reclaimed, quality, cannotReclaim⟩
+  by_cases hle : occupied ≤ reclaimed <;>
+    cases quality <;> cases cannotReclaim <;>
+    simp [reclamationModel, reclamationChecks, primaryReclamationMet,
+      reclamationFeeTriggered, FactStatus.ofBool, FactStatus.and,
+      FactStatus.or, FactStatus.not, hle] <;> decide
 
 @[legal_model] structure CompensationRegimeFacts where
   /-- 国家实行占用耕地补偿制度。 -/
@@ -990,7 +1004,7 @@ theorem basicFarmlandScopeMet_iff (f : BasicFarmlandScopeFacts) :
   totalFarmlandArea : Nat
   specificRatioPercent : Option Nat
 
-/-- 未取得国务院具体比例时保留一般标准百分之八十；比例比较交叉相乘，避免小数。 -/
+/-- 经外部核实未另定国务院具体比例时保留一般标准百分之八十；比例比较交叉相乘，避免小数。仅因资料未查得而缺项时不得据此确认个案达标。 -/
 @[legal_model] def effectiveBasicFarmlandPercent (r : BasicFarmlandRatio) : Nat :=
   r.specificRatioPercent.getD 80
 
@@ -1002,10 +1016,10 @@ theorem basicFarmlandScopeMet_iff (f : BasicFarmlandScopeFacts) :
 
 @[legal_model] def basicFarmlandRatioModel : LegalModel (BasicFarmlandRatio → FactStatus) :=
   ⟨{ source := art33p2, methods := [.literal]
-     conclusion := "永久基本农田占本行政区域耕地比例须达到适用比例；未另定具体比例时采用一般标准百分之八十。"
-     scopeNote := "比例用精确自然数交叉相乘；分母为零时未定。具体比例由国务院根据实际情况规定，不判断某省实际比例是否合理。"
-     assumptions := ["面积采用同一单位精确自然数；国务院具体比例以百分数整数表示，缺省为八十。"],
-     externalFacts := ["永久基本农田面积、耕地总面积、国务院对特定省级区域规定的具体比例。"] },
+     conclusion := "永久基本农田占本行政区域耕地比例须达到适用比例；经核实未另定具体比例时采用一般标准百分之八十。"
+     scopeNote := "比例用精确自然数交叉相乘；分母为零时未定。具体比例由国务院根据实际情况规定，不判断某省实际比例是否合理。`none` 仅表示经核实未另定具体比例；资料未查得时不能按缺省八十确认个案达标。"
+     assumptions := ["面积采用同一单位精确自然数；国务院具体比例以百分数整数表示，缺省为经核实未另定的八十。"],
+     externalFacts := ["永久基本农田面积、耕地总面积、国务院对特定省级区域规定的具体比例及其是否另定。"] },
    ratioCompliant⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。分母为零保留未定；正分母按交叉相乘判定。 -/
@@ -1030,11 +1044,44 @@ theorem ratioDefault_iff (d t : Nat) (ht : 0 < t) :
   · simp [ratioCompliant, effectiveBasicFarmlandPercent, h0, hle, FactStatus.ofBool]
   · simp [ratioCompliant, effectiveBasicFarmlandPercent, h0, hle, FactStatus.ofBool]
 
-/-- 防误报；不作为缺陷入库；待法学复核。一般标准边界：恰为百分之八十满足，低于不满足。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。对任意面积 d、总面积 t 与国务院原始具体比例 p，正分母按原始 p×t 与 100×d 判肯定或否定，分母为零对任意比例未定。 -/
+theorem ratioSpecific_threeState (d t p : Nat) :
+    (ratioCompliant ⟨d, t, some p⟩ = .established ↔
+      0 < t ∧ p * t ≤ 100 * d) ∧
+    (ratioCompliant ⟨d, t, some p⟩ = .negated ↔
+      0 < t ∧ ¬ (p * t ≤ 100 * d)) ∧
+    (ratioCompliant ⟨d, t, some p⟩ = .undetermined ↔ t = 0) := by
+  cases t with
+  | zero => simp [ratioCompliant]
+  | succ t =>
+    by_cases hle : p * (t + 1) ≤ 100 * d <;>
+      simp [ratioCompliant, effectiveBasicFarmlandPercent, hle, FactStatus.ofBool]
+
+/-- 防误报；不作为缺陷入库；待法学复核。对任意面积 d、总面积 t，无另定具体比例时按八十字面标准判肯定或否定，分母为零未定。 -/
+theorem ratioDefault_threeState (d t : Nat) :
+    (ratioCompliant ⟨d, t, none⟩ = .established ↔
+      0 < t ∧ 80 * t ≤ 100 * d) ∧
+    (ratioCompliant ⟨d, t, none⟩ = .negated ↔
+      0 < t ∧ ¬ (80 * t ≤ 100 * d)) ∧
+    (ratioCompliant ⟨d, t, none⟩ = .undetermined ↔ t = 0) := by
+  cases t with
+  | zero => simp [ratioCompliant]
+  | succ t =>
+    by_cases hle : 80 * (t + 1) ≤ 100 * d <;>
+      simp [ratioCompliant, effectiveBasicFarmlandPercent, hle, FactStatus.ofBool]
+
+/-- 防误报；不作为缺陷入库；待法学复核。分母为零时对任意比例（有另定或未另定）均返回未定。 -/
+theorem ratioZero_undetermined (d : Nat) (p : Option Nat) :
+    ratioCompliant ⟨d, 0, p⟩ = .undetermined := by
+  simp [ratioCompliant]
+
+/-- 防误报；不作为缺陷入库；待法学复核。一般标准与另定比例边界：恰为百分之八十满足，低于不满足，另定百分之八十一按原始比例判定，零分母对另定比例仍未定。 -/
 theorem ratioBoundary :
     ratioCompliant ⟨4, 5, none⟩ = .established ∧
     ratioCompliant ⟨3, 5, none⟩ = .negated ∧
-    ratioCompliant ⟨0, 0, none⟩ = .undetermined := by decide
+    ratioCompliant ⟨4, 5, some 81⟩ = .negated ∧
+    ratioCompliant ⟨0, 0, none⟩ = .undetermined ∧
+    ratioCompliant ⟨0, 0, some 81⟩ = .undetermined := by decide
 
 @[legal_source] def art34p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 34, "1"⟩
