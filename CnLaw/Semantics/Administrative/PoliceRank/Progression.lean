@@ -199,6 +199,16 @@ theorem selection_iff (p : Post) (r t : Rank) (a : Basis → FactStatus) :
   simp [selection, bases, FactStatus.all, FactStatus.and_established]
   (repeat' split) <;> simp_all [FactStatus.and_eq_established_iff] <;> grind
 
+theorem selection_status (p : Post) (r t : Rank) (a : Basis → FactStatus) :
+    selection.expected p r t a =
+      if inBand p r = true ∧ level .«一级警督» ≤ level r then
+        if inBand p t = true ∧ level r < level t then
+          (a .characterAndAbility).and (a .performance)
+        else .negated
+      else .undetermined := by
+  simp [selection, bases, FactStatus.all, FactStatus.and_established]
+  (repeat' split) <;> grind
+
 /-- 两个跨等方向，各以起等和目标等的最低、最高衔表示。 -/
 @[legal_model] def crossings : LegalModel (List ((Rank × Rank) × (Rank × Rank))) :=
   ⟨{ source := periods.reading.source.atPosition 17 "1" "警司晋升警督，警督晋升警监"

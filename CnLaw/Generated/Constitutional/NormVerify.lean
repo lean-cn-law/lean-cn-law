@@ -10,6 +10,7 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.Election.OfficeExit
 import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 import CnLaw.Semantics.Constitutional.LegislationLaw.AdministrativeRegulations
@@ -22,6 +23,7 @@ import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
 import CnLaw.Semantics.Constitutional.LegislationLaw.StandingCommitteeProcedure
 import CnLaw.Semantics.Constitutional.LegislationLaw.SupportingAndTechnical
 import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
+import CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties
 import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings
 import CnLawNormVerify.TemporalValidity
@@ -90,6 +92,14 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",88,0,"1","乡、民族乡、镇的人民政府和街道办事处可以根据实际情况建立居民列席有关会议的制度。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.AssignmentsAndCoordination"],"spans":[[0,1],[2,5],[6,12],[13,18]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",54,0,"1","县级以上的各级人民代表大会常务委员会组成人员，县级以上的各级人民代表大会专门委员会成员的代表职务被罢免的，其常务委员会组成人员或者专门委员会成员的职务相应撤销，由主席团或者常务委员会予以公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[44,51],[54,72],[81,84]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","全国人民代表大会代表，省、自治区、直辖市、设区的市、自治州的人民代表大会代表，可以向选举他的人民代表大会的常务委员会书面提出辞职。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,38],[42,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,9],[10,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,7],[8,27],[28,30]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",1,0,"1","为了健全国务院的组织和工作制度，保障和规范国务院行使职权，根据宪法，制定本法。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,15],[16,28],[29,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",2,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[11,18],[19,33],[34,43]],"unmappedClauses":[]}
@@ -104,11 +114,13 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",7,0,"1","国务院实行国务院全体会议和国务院常务会议制度。国务院全体会议由国务院全体成员组成。国务院常务会议由总理、副总理、国务委员、秘书长组成。总理召集和主持国务院全体会议和国务院常务会议。国务院工作中的重大问题，必须经国务院常务会议或者国务院全体会议讨论决定。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[52,55],[56,60],[61,64]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[17,23],[24,35],[48,58]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,23],[24,47],[48,58]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[13,19],[20,28],[29,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,19],[20,28],[29,48]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[9,15],[16,23]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"3","国务院全体会议和国务院常务会议讨论决定的事项，除依法需要保密的外，应当及时公布。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,23]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_007","2024-03-11",9,0,"1","国务院发布的行政法规、决定、命令，向全国人民代表大会或者全国人民代表大会常务委员会提出的议案，任免人员，由总理签署。"],"owners":["CnLaw.Semantics.Constitutional.StateCouncilOrg.OrganizationAndMeetings"],"spans":[[0,16],[17,46],[47,51]],"unmappedClauses":[]}
 
@@ -1043,6 +1055,22 @@ end
   (CnLawNormVerify.TemporalValidity.commencementRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.commencement
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","接受辞职的决议，须报送上一级人民代表大会常务委员会备案、公告。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.resolutionProjection
+    NormSemanticsPilot.electoral)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Election.OfficeExit","key":["cn_02_002","2020-10-17",55,0,"1","常务委员会接受辞职，须经常务委员会组成人员的过半数通过。","List CnLaw.Semantics.Constitutional.Election.OfficeExit.AcceptanceClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteClauses
+    CnLaw.Semantics.Constitutional.Election.OfficeExit.voteProjection
+    NormSemanticsPilot.electoral)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。","List CnLaw.Semantics.GrassrootsAutonomy.VillageProvision","enumeration"]}
 
@@ -3307,6 +3335,38 @@ end
     CnLaw.Semantics.LocalOrganization.countyTarget
     CnLaw.Semantics.LocalOrganization.countyTargetProjection
     NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"2","国务院常务会议的主要任务是讨论法律草案、审议行政法规草案，讨论、决定、通报国务院工作中的重要事项。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.executiveScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p2ExecutiveProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"3","国务院全体会议和国务院常务会议讨论决定的事项，除依法需要保密的外，应当及时公布。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.publicationScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p3PublicationProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"1","国务院全体会议的主要任务是讨论决定政府工作报告、国民经济和社会发展规划等国务院工作中的重大事项，部署国务院的重要工作。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.plenaryScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p1PlenaryProjection
+    NormSemanticsPilot.organic)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties","key":["cn_02_007","2024-03-11",8,0,"4","国务院根据需要召开总理办公会议和国务院专题会议。","List CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.MeetingScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.auxiliaryScope
+    CnLaw.Semantics.Constitutional.StateCouncilOrg.MeetingDuties.art8p4AuxiliaryProjection
+    NormSemanticsPilot.organic)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions

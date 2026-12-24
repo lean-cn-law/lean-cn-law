@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import datetime as dt
 import json
 import re
 import subprocess
@@ -654,6 +655,29 @@ def run_preflight(
     return (1 if failed else 0), results
 
 
+def collect_local_evolution_cues(root: Path, *, today: dt.date | None = None) -> list[str]:
+    """Fast offline scan for local structural debt (e.g. expired transition manifests)."""
+    current = today or dt.datetime.now(dt.timezone.utc).date()
+    cues: list[str] = []
+    ver_dir = root / "scripts" / "verification"
+    if not ver_dir.is_dir():
+        return cues
+    for tf in sorted(ver_dir.glob("*_transition.json")):
+        try:
+            data = json.loads(tf.read_text(encoding="utf-8"))
+            exp_raw = str(data.get("expires_on", "")).strip()
+            if not exp_raw:
+                continue
+            exp_date = dt.date.fromisoformat(exp_raw)
+            if current > exp_date:
+                overdue = (current - exp_date).days
+                rel = tf.relative_to(root).as_posix()
+                cues.append(f"expired transition manifest `{rel}` ({overdue}d overdue, expires_on={exp_raw})")
+        except (OSError, ValueError, TypeError):
+            continue
+    return cues
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main", help="Comparison Git commit or ref (default: origin/main)")
@@ -702,6 +726,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  [{r.status:4s}] {r.name}: {r.detail}")
         for item in r.items:
             print(f"         - {item}")
+
+    local_cues = collect_local_evolution_cues(ROOT)
+    if local_cues:
+        print(
+            f"\n[SELF-EVOLUTION] Local debt detected: {'; '.join(local_cues[:3])}. "
+            "Open a separate small fix PR from origin/main (never mix into topic PRs) "
+            "or run: python scripts/rsi_self_evolution.py --agent-queue"
+        )
+    else:
+        print(
+            "\n[SELF-EVOLUTION] Hit a script/doc/preflight bug during this PR? "
+            "Never silently work around it — open a separate small fix PR from origin/main "
+            "(or inspect: python scripts/rsi_self_evolution.py --agent-queue)"
+        )
 
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)

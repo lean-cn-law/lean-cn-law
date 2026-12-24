@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_05_064",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.quality_status"
+  },
+  {
+    "law_id": "cn_05_064",
     "article": "15",
     "module": "CnLaw.Semantics.Economic.PersonalInformation.ConsentSafeguards",
     "theorem": "CnLaw.Semantics.PersonalInformation.ConsentSafeguards.channel_gap"

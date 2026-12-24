@@ -80,6 +80,16 @@ open CnLaw CnLaw.Organization CnLaw.Allocation
   let stage2 := stage1.and (deadlineExpired.and (belowPrescribedRate afterDeadlineActual prescribed))
   ⟨stage1, stage2⟩
 
+/-- 开采且初查未达标才责令改正，停产还要求期限届满且仍未达标。 -/
+theorem recovery_sanction_status (m : FactStatus) (p a : Option ExactRat) (d : FactStatus)
+    (b : Option ExactRat) :
+    evalRecoverySanction m p a d b =
+      ⟨.all [m, belowPrescribedRate a p],
+       .all [m, belowPrescribedRate a p, d, belowPrescribedRate b p]⟩ := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [evalRecoverySanction, FactStatus.all, FactStatus.and_established, assoc]
+
 @[legal_model] def recoveryRateModel :
     LegalModel (FactStatus → Option ExactRat → Option ExactRat → FactStatus → Option ExactRat → RecoverySanction) :=
   ⟨{ source := art57
@@ -223,10 +233,32 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 @[legal_model] def art24p1Violated (f : MiningOperationFacts) : FactStatus :=
   f.crossBoundary.or f.crossSeam
 
+/-- 越界、越层任一成立即违反第一款，两者均否才排除。 -/
+theorem art24p1_status (f : MiningOperationFacts) :
+    art24p1Violated f =
+      if f.crossBoundary = .established ∨ f.crossSeam = .established then .established
+      else if f.crossBoundary = .negated ∧ f.crossSeam = .negated then .negated
+      else .undetermined := by
+  unfold art24p1Violated
+  cases f.crossBoundary <;> cases f.crossSeam <;> rfl
+
 /-- 第 24 条第 2 款禁止擅自开采保安煤柱或采用可能危及相邻煤矿生产安全的危险方法。
 方法列举开放，分类缺失不额外阻断认定。采用行为或可能危险任一已否定即排除方法分支。 -/
 @[legal_model] def art24p2Violated (f : MiningOperationFacts) : FactStatus :=
   f.unauthorizedPillar.or (f.usedDangerousMethod.and f.mayEndangerAdjacent)
+
+/-- 擅采保安煤柱独立受禁，危险方法还须可能危及邻矿。 -/
+theorem art24p2_status (f : MiningOperationFacts) :
+    art24p2Violated f =
+      if f.unauthorizedPillar = .established ∨
+          (f.usedDangerousMethod = .established ∧ f.mayEndangerAdjacent = .established)
+        then .established
+      else if f.unauthorizedPillar = .negated ∧
+          (f.usedDangerousMethod = .negated ∨ f.mayEndangerAdjacent = .negated)
+        then .negated else .undetermined := by
+  unfold art24p2Violated
+  cases f.unauthorizedPillar <;> cases f.usedDangerousMethod <;>
+    cases f.mayEndangerAdjacent <;> rfl
 
 /-- 第 58 条区分读法：方法分支独立核定“危及”，不从“可能危及”推定。 -/
 @[legal_model] def art58Trigger (f : MiningOperationFacts) : FactStatus :=
@@ -235,6 +267,15 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 /-- 第 24 条整体禁止性规范（第 1 款或第 2 款任一成立即触及）。 -/
 @[legal_model] def art24Prohibited (f : MiningOperationFacts) : FactStatus :=
   (art24p1Violated f).or (art24p2Violated f)
+
+/-- 两款禁令均排除才判否，任一成立即触及禁令。 -/
+theorem art24_status (f : MiningOperationFacts) :
+    art24Prohibited f =
+      if art24p1Violated f = .established ∨ art24p2Violated f = .established then .established
+      else if art24p1Violated f = .negated ∧ art24p2Violated f = .negated then .negated
+      else .undetermined := by
+  unfold art24Prohibited
+  cases art24p1Violated f <;> cases art24p2Violated f <;> rfl
 
 @[legal_model] def art24Model : LegalModel (MiningOperationFacts → FactStatus) :=
   ⟨{ source := art24p1
@@ -264,6 +305,14 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
     (constitutesCrime causedLoss : FactStatus) : Art58Liability :=
   let trigger := art58Trigger f
   ⟨trigger, trigger, trigger.and constitutesCrime, trigger.and causedLoss⟩
+
+/-- 停止作业与没收共用行为条件，刑责和赔偿分别另查犯罪与损失。 -/
+theorem art58_liability_status (f : MiningOperationFacts) (crime loss : FactStatus) :
+    evalArt58Liability f crime loss =
+      let act := f.unauthorizedPillar.or (f.usedDangerousMethod.and f.endangersAdjacent)
+      ⟨act, act, crime.and act, loss.and act⟩ := by
+  have comm (x y : FactStatus) : x.and y = y.and x := by cases x <;> cases y <;> rfl
+  simp [evalArt58Liability, art58Trigger, comm]
 
 @[legal_model] def art58LiabilityModel :
     LegalModel (MiningOperationFacts → FactStatus → FactStatus → Art58Liability) :=
@@ -435,6 +484,18 @@ example :
   let anyActivity := ((f.planting.or f.breeding).or f.soilExtraction).or f.buildingOrStructure
   (f.withinValidTerm.and f.coalMineConsent.not).and anyActivity
 
+/-- 用地权有效期内未经同意，四类活动任一成立即触及禁令。 -/
+theorem art50_status (f : MineLandFacts) :
+    art50Prohibited f =
+      FactStatus.all [f.withinValidTerm, f.coalMineConsent.not,
+        .any [f.planting, f.breeding, f.soilExtraction, f.buildingOrStructure]] := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  have either (x y z : FactStatus) : (x.or y).or z = x.or (y.or z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [art50Prohibited, FactStatus.all, FactStatus.any, FactStatus.and_established, FactStatus.or_negated,
+    assoc, either]
+
 @[legal_model] def art50Model : LegalModel (MineLandFacts → FactStatus) :=
   ⟨{ source := art50
      methods := [.literal]
@@ -453,6 +514,15 @@ example :
     (f : MineLandFacts) (refusedDemolition : FactStatus) : Art60Demolition :=
   let stage1 := (f.withinValidTerm.and f.coalMineConsent.not).and f.buildingOrStructure
   ⟨stage1, stage1.and refusedDemolition⟩
+
+/-- 有效期内未经同意修建才动员拆除，责令拆除另须拒拆。 -/
+theorem art60_status (f : MineLandFacts) (refused : FactStatus) :
+    evalArt60Demolition f refused =
+      ⟨.all [f.withinValidTerm, f.coalMineConsent.not, f.buildingOrStructure],
+       .all [f.withinValidTerm, f.coalMineConsent.not, f.buildingOrStructure, refused]⟩ := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [evalArt60Demolition, FactStatus.all, FactStatus.and_established, assoc]
 
 @[legal_model] def art60Model : LegalModel (MineLandFacts → FactStatus → Art60Demolition) :=
   ⟨{ source := art60
@@ -608,6 +678,16 @@ example :
   let v := art51Violation facility belongsToCoalMine occupied coalMineConsent
   let overdue := v.and overdueUncorrected
   ⟨v, overdue, overdue, v.and causedLoss⟩
+
+/-- 擅占专用设施须改正，清除和可并处罚款取决于逾期，赔偿另看损失。 -/
+theorem art61_status (k : DedicatedFacility) (mine use consent late loss : FactStatus) :
+    evalArt61Liability k mine use consent late loss =
+      let act := FactStatus.all [mine, use, consent.not]
+      let delayed := FactStatus.all [mine, use, consent.not, late]
+      ⟨act, delayed, delayed, .all [mine, use, consent.not, loss]⟩ := by
+  have assoc (x y z : FactStatus) : (x.and y).and z = x.and (y.and z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [evalArt61Liability, art51Violation, FactStatus.all, FactStatus.and_established, assoc]
 
 @[legal_model] def art61LiabilityModel :
     LegalModel (DedicatedFacility → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Art61Liability) :=

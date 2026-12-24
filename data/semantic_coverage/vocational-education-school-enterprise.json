@@ -73,6 +73,12 @@
   },
   {
     "law_id": "cn_04_029",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise",
+    "theorem": "CnLaw.Semantics.VocationalEducation.SchoolEnterprise.unrelated_status"
+  },
+  {
+    "law_id": "cn_04_029",
     "article": "66",
     "module": "CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise",
     "theorem": "CnLaw.Semantics.VocationalEducation.SchoolEnterprise.range_withheld"

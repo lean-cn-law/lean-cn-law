@@ -28,7 +28,10 @@ open CnLaw CnLaw.Organization
 theorem quality_iff (i v e : FactStatus) :
     consentQuality.expected i v e = .established ↔
       i = .established ∧ v = .established ∧ e = .established := by
-  simp only [consentQuality, FactStatus.and_eq_established_iff]
+  simp [consentQuality, FactStatus.and_eq_established_iff]
+
+theorem quality_status (i v e : FactStatus) :
+    consentQuality.expected i v e = i.and (v.and e) := rfl
 
 @[legal_model] def withdrawal :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=

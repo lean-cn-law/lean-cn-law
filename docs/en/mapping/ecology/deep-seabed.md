@@ -7,7 +7,7 @@
 | Provision | Rule checked | Theorems |
 | --- | --- | --- |
 | Art. 8(1) | Substantive permit eligibility requires both conformity with national interests and financial/technical/equipment capability (unverified facts remain `.undetermined`); review deadline is 60 working days inclusive (60 timely, 61 overdue). | `permitReview_iff`, `permitDeadline_iff` |
-| Art. 8(2) | Engaging in exploration or development requires both a domestic permit and an exploration/development contract with the International Seabed Authority (ISA). | `authorization_iff` |
+| Art. 8(2) | Engaging in exploration or development requires both a domestic permit and an exploration/development contract with the International Seabed Authority (ISA). With a permit confirmed and the contract unresolved, eligibility remains open. | `authorization_iff`, `authorization_status` |
 | Art. 8(3) | Contractor must file a copy of the signed contract within 30 days inclusive (30 timely, 31 overdue). | `contractCopyFiling_iff` |
 | Art. 10(1)–(2) | Prior consent is required for contract transfer and major change; 30-day post-event filing applies to transfer, any change (major or non-major), and termination. Non-major changes and termination do not trigger Art. 10(1) prior consent yet remain bound by Art. 10(2) 30-day filing. | `priorConsent_iff`, `changeFiling_iff`, `art10_consent_filing_asymmetry` |
 | Art. 23(1)–(2) | All three enumerated grounds (false materials, contract breach, unapproved transfer or major change) trigger discretionary permit revocation and document withdrawal; mandatory compensation under Art. 23(2) attaches exclusively to item (2) (contract breach). | `revocation_iff`, `compensation_iff` |

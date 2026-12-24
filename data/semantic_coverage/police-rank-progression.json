@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_04_017",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.PoliceRank.Progression",
+    "theorem": "CnLaw.Semantics.Administrative.PoliceRank.Progression.selection_status"
+  },
+  {
+    "law_id": "cn_04_017",
     "article": "17",
     "module": "CnLaw.Semantics.Administrative.PoliceRank.Progression",
     "theorem": "CnLaw.Semantics.Administrative.PoliceRank.Progression.training_scope"

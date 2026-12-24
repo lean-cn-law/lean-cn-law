@@ -69,9 +69,12 @@ description: "独立审查或复审 lean-cn-law 的 PR，核对高影响变更�
 
 涉及法律规则及其 Lean 证明时，将同一主张的法源、实际函数、定理和反例逐项对齐。按[输出协议](protocol.md)分别展示语义忠实度和数学证明范围。审查者应能指出哪种错误即使通过现有证明也可能留在模型中，或说明已有证明如何排除了该错误。
 
-## 第 4 步：顺手沉淀仓库自进化建议（可选）
+## 第 4 步：把审稿发现变成真实进化（不停在评论里）
 
-审完本次 diff 后顺带跳出单条 PR 思考一步：本轮改动或打回原因是否暴露了值得整个仓库进化的结构机会——不仅是预检漏检、清单失配或协作摩擦，还包括**形式化内核抽象可升级、验证引擎可加速、冗余脚本/规则可做减法、法学复核或路线图有更好解法**？**有实质发现**才在输出末尾附 1–3 条具体建议至 `**流程改进建议**` 或 `**仓库自进化建议**`（默认非阻塞，审查者保持只读）；无实质发现直接省略该节。每 6 小时自动运行的 `scripts/rsi_self_evolution.py` 会汇总开放与近期已合入 PR 的全部建议至 `[RSI Radar]` 仓库全景自进化总台（新涌现想法单独高亮，不再被埋没），推动维护者与 Agent 持续把一线观察提炼为全仓进化。
+审完本次 diff 后顺带追问一步：本轮打回原因或实现摩擦是否暴露了**整类可根治的仓库问题**（例如 `scripts/preflight_pr.py` 漏检、Skill 与现状矛盾、内核抽象缺口或可做减法的冗余脚本）？
+
+- **只读审查子 Agent**（保持严格只读）：有实质发现时，在输出末尾 `**仓库自进化建议**` 写 1–3 条**可直接执行的规格**（写清 `目标文件 | 复现现象 | 验收标准`，绝不写空泛感叹；无实质发现直接省略），由 `scripts/rsi_self_evolution.py` 自动汇入 `[Agent Queue]` 任务池。
+- **外层具备写权限的维护者编排 Agent**：若发现明确、低风险且能惠及后续多份 PR 的预检盲区或过时文档，**不要把建议留在评论区等别人捡**——在已有授权内，本次会话顺手从 `origin/main` 另开一条独立聚焦小 PR 根治（绝不混入待审 PR，也不破坏只读审查隔离）。
 
 ## 第 5 步：按规范输出结论并收尾
 
@@ -85,7 +88,7 @@ description: "独立审查或复审 lean-cn-law 的 PR，核对高影响变更�
 
 具备合并权限的维护者逐项核对最新 40 位 `HEAD`。满足以下条件时，默认由审查者及时合入。优先处理能解除多份 PR 阻塞的基建修复、数据纠偏和法学复核工具。优先级不豁免以下条件。暂缓时说明原因和下一步。
 
-**三档分级与当前状态**：[Discussion #2739](https://github.com/lean-cn-law/lean-cn-law/discussions/2739) 第二批约定——常规件在独立审查收敛后由维护者提交正式 `APPROVE` 并开启 Auto-Merge（Squash）；触及高影响基建、内核或治理路径的 PR 须至少 1 位对应 `CODEOWNERS` 团队（`@lean-cn-law/kernel-and-ci`、`@lean-cn-law/governance`、`@lean-cn-law/site-and-docs`）成员正式批准；最少批准数对仓库管理员保留 PR 豁免通道（仍走 PR 与全部必需检查，明示豁免以规则集实际配置为准）；贴有阻塞标签的 PR 一律不得合入。**目前 `main-baseline` 规则集已启用最少 1 次正式批准（`required_approving_review_count = 1`），`require_code_owner_review` 与 `merge-gate` 必需检查切换前仍由维护者按同一口径人工核对。**
+**三档分级与当前状态**：[Discussion #2739](https://github.com/lean-cn-law/lean-cn-law/discussions/2739) 第二批约定——常规件在独立审查收敛后由维护者提交正式 `APPROVE` 并开启 Auto-Merge（Squash）；触及高影响基建、内核或治理路径的 PR 须至少 1 位对应 `CODEOWNERS` 团队（`@lean-cn-law/kernel-and-ci`、`@lean-cn-law/governance`、`@lean-cn-law/site-and-docs`）成员正式批准；最少批准数对仓库管理员保留 PR 豁免通道（仍走 PR 与全部必需检查，明示豁免以规则集实际配置为准）；贴有阻塞标签的 PR 一律不得合入。**目前 `main-baseline` 规则集已全面强制启用最少 1 次正式批准、`require_code_owner_review`、`verify`、`verify-national` 与 `merge-gate` 必需检查。**
 
 1. **独立审查已收敛**：非作者独立审查已给出 `VERDICT: CONVERGED`（触及高影响路径时已完成「高影响基建」核查）；PR 为非 `Draft` 状态，且无尚未裁断的 `needs-legal-review` / `needs-decision` / `do-not-merge` 阻塞标签；
 2. **必需检查全绿且无掩盖报错**：最新 `HEAD` 的 `verify` 与 `verify-national` 均已绿色通过，且已核验无被 `continue-on-error` 掩盖的生成物过期告警（如改动 `CnLaw/Generated/*/NormVerify.lean` 时核对 `verify-advisory` 校验日志）；
@@ -93,6 +96,6 @@ description: "独立审查或复审 lean-cn-law 的 PR，核对高影响变更�
 4. **旧提交阻塞已逐条核实解决**：若存在早期提交遗留的 `CHANGES_REQUESTED`，须逐条对照当前代码与最新 `HEAD` 核实原阻塞项确已彻底解决，方可解除该过时阻塞（若仍有实质未解异议，严禁解除）；
 5. **堆叠 PR 安全已核实**：确认不存在以本分支为 `base` 的开放子 PR（若存在，先将子 PR 的 `base` 改回 `main`，且合并时**严禁**传 `--delete-branch`）。
 
-- **执行合并**：按授权提交正式 GitHub `APPROVE`，仅在逐项确认后解除过时的 `CHANGES_REQUESTED` 并注明依据和提交哈希。再次核对目标提交、阻塞标签与已部署的 `merge-gate` 后，开启 Auto-Merge（Squash，`gh pr merge <pr> --auto --squash --match-head-commit <40-char-sha>`）或直接执行 `gh pr merge <pr> --squash --match-head-commit <40-char-sha>`；提交变化时停止并复核新差异。
+- **执行合并与防审批滞留**：按授权提交正式 GitHub `APPROVE`，仅在逐项确认后解除过时的 `CHANGES_REQUESTED` 并注明依据和提交哈希。再次核对目标提交、阻塞标签与已部署的 `merge-gate` 后，满足全绿条件立即执行 `gh pr merge <pr> --squash --match-head-commit <40-char-sha>`；若 CI 仍在运行或暂待合并队列，**批准后当场开启 Auto-Merge**（`gh pr merge <pr> --auto --squash --match-head-commit <40-char-sha>`），杜绝只点 `APPROVE` 不开自动合并导致已批 PR 长期滞留。提交变化时停止并复核新差异。
 - **合并后回链与 Issue 闭环**：合入后核对关联 Issue：若本 PR 已完整满足原 Issue 全部验收条件但正文漏写 `Closes #...`，顺手回原 Issue 留评同步合入链接并关闭；若仅属阶段性进展或关联长期汇总帖，则在原 Issue 留一句进展同步、避免误关。
 - **交接**：没有合并权限或本次未获合并授权时，分别列出审查结论、必需检查、未解决线程、待决标签和下一步。尚未核实的项目标为未核实。

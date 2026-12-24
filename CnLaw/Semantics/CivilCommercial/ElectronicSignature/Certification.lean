@@ -196,6 +196,19 @@ private def compareLead (threshold : Int) (onEqual : FactStatus) : Option Int �
      if planned = .established then (compareLead 60 endpoint days, negotiated.and arranged)
      else (.undetermined, .undetermined)⟩
 
+/-- 停服计划未确认时两项均待核，确认后分别核对六十日端点和承接协商、安排。 -/
+theorem report_status (planned endpoint : FactStatus) (days : Option Int)
+    (negotiated arranged : FactStatus) :
+    report.expected planned endpoint days negotiated arranged =
+      if planned ≠ .established then (.undetermined, .undetermined)
+      else
+        (match days with
+         | none => .undetermined
+         | some d => if d = 60 then endpoint else if d < 60 then .negated else .established,
+         FactStatus.all [negotiated, arranged]) := by
+  cases planned <;> cases days <;>
+    simp [report, compareLead, FactStatus.all, FactStatus.and_established] <;> grind
+
 /-- 同一计划日、同一天完成两种手续时，联查两项时间要求。两种候选均未经采纳。 -/
 @[legal_model] def jointReadings :
     LegalModel (Interpretation.Candidate Int × Interpretation.Candidate Int) :=

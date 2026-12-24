@@ -98,7 +98,12 @@ theorem distinct_grounds (instruction : FactStatus) :
 theorem foreign_review (v f c : FactStatus) :
     treatyReview.expected v f c = .established ↔
       (v = .established ∧ f = .established) ∧ c = .established := by
-  simp only [treatyReview, verified, FactStatus.and_eq_established_iff]
+  simp [treatyReview, verified, FactStatus.and_eq_established_iff]
+
+theorem foreign_review_status (v f c : FactStatus) :
+    treatyReview.expected v f c =
+      if v = .established ∧ f = .established then c else .undetermined := by
+  simp [treatyReview, checked, FactStatus.and_eq_established_iff]
 
 @[legal_model] def administrative : LegalModel (FactStatus → Encounter → Grounds) :=
   ⟨{ source := .inEdition ⟨"cn_04_073", "2021-01-22"⟩ 24 "1"
