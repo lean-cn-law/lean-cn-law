@@ -151,6 +151,15 @@ private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddr
       tree.enclosingClauseAt? (address * offset) == some clause) do throw .invalidScope
   return some (address, key)
 
+/-- Locate the rule and its grammatical subject in one source realization.
+Used by both rule construction and lookup of the returned condition source. -/
+private def ClauseTree.ruleOccurrence (tree : ClauseTree Component) (name : Lean.Name) :
+    Except ConditionError (GornAddress × ClauseTree Component × Option (GornAddress × Lean.Name)) := do
+  let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
+  match tree.subjectFor path part with
+  | .ok subject => return (path, part, subject)
+  | .error problem => throw problem
+
 /-- Resolve on the selected realization only. A path alone does not
 identify a condition across editions. The chosen reading stays on the candidate. -/
 def ConditionalConclusion.conditions? (answer : ConditionalConclusion Effect)
@@ -159,8 +168,7 @@ def ConditionalConclusion.conditions? (answer : ConditionalConclusion Effect)
   if answer.candidate.reading.source != model.reading.source ||
       String.join (tree.components.map (·.text)) != model.reading.source.quotation then none
   else
-    let (path, part) ← tree.fieldOccurrence? answer.field
-    let .ok subject := tree.subjectFor path part | none
+    let .ok (path, part, subject) := tree.ruleOccurrence answer.field | none
     if path == answer.path && subject == answer.subject then some part else none
 
 /-- Only established effects may be used without their requirements. -/
@@ -290,9 +298,10 @@ private def ClauseTree.matchesReading (tree : ClauseTree Component) (reading : L
 private def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree Component)
     (evidence : ConditionEvidence.{u} Facts Input) (name : Lean.Name) :
     Except ConditionError (GornAddress × Option (GornAddress × Lean.Name) ×
-      CompiledCondition Facts Assessment) := do
-    let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
-    let subject ← tree.subjectFor path part
+      CompiledCondition Facts Assessment) :=
+  match tree.ruleOccurrence name with
+  | .error problem => .error problem
+  | .ok (path, part, subject) => do
     let owner := subject.bind fun (address, key) => (tree.subtreeAt address).map (key, ·)
     let plan ← evidence.compile part Assessment.group (subject := owner) fun key value =>
       ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩

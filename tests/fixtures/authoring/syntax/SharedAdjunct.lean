@@ -1,4 +1,4 @@
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.RuleConditions
 
 open CnLaw.Syntax CnLaw.LegalModel
 
@@ -65,3 +65,46 @@ private def boundaryNotes (node : ClauseTree ReviewTypeBinding) :=
   (compile (verb [modifier, token.withDependency .punct, coordinated])).sharedAdjunctAttachments ==
     [⟨[0], [2, 0], .distributive⟩, ⟨[0], [2, 2], .distributive⟩, ⟨[0], [2, 4], .distributive⟩]
 #guard boundaryNotes (clause [first]) == [false]
+
+open CnLaw CnLaw.Organization
+
+private def subject := ((ClauseTree.writtenToken .NOUN "A").withDependency .nsubj).withConditionInput `eligible
+private def predicateNode := ((ClauseTree.writtenToken .VERB "acts").withConditionSubject `eligible).withModelNames [`rule]
+private def wholeClause := ClauseTree.nativeClause .projection
+  [(ClauseTree.nativeClause .projection [subject, predicateNode]).withDependency .ccomp]
+private def splitClause := ClauseTree.nativeClause .projection
+  [subject, (ClauseTree.nativeClause .projection [predicateNode]).withDependency .ccomp]
+private def reading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "1"⟩, "Aacts"⟩
+    methods := [.literal], conclusion := "Fixture rule", scopeNote := "Embedded clause" }
+@[instance_reducible] private def evidence : ConditionEvidence FactStatus := .single `eligible id
+private def model := LegalModel.mk reading (wholeClause.deriveRule reading `rule evidence NKind.duty)
+private abbrev FixtureRule := RulePair.Rule (FactStatus × FactStatus) NKind FactStatus
+private def field : ClauseField FixtureRule FixtureRule := ⟨`rule, id⟩
+
+-- Identical wording and evidence with two attachments. A predicate cannot
+-- borrow a subject from the containing clause.
+#guard
+  let query := fun (tree : ClauseTree ReviewTypeBinding) =>
+    tree.queryRule model field .established FactStatus.established
+      (evidence := evidence) (agreement := none)
+  splitClause.components.map (·.text) == wholeClause.components.map (·.text) &&
+  (query wholeClause).toOption.any (fun answer =>
+    answer.status == .established && answer.candidate.expected == .duty &&
+    answer.subject == some (⟨[0,0]⟩, `eligible) &&
+    (answer.conditions? model wholeClause).isSome &&
+    (answer.conditions? model splitClause).isNone) &&
+  (match query splitClause with | .error .invalidScope => true | _ => false)
+
+private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBinding :=
+  let noun := fun text role => (ClauseTree.writtenToken .NOUN text).withDependency role
+  let nested := (ClauseTree.nativeClause .projection [noun "乙" .nsubj, noun "丙" .obj]).withDependency embeddedRole
+  ClauseTree.nativeClause .projection [noun "甲" .nsubj, nested]
+
+#guard (argumentFixture .acl).argumentsAt? ⟨[]⟩ == some [(.nsubj, ⟨[0]⟩)]
+#guard (argumentFixture .ccomp).argumentsAt? ⟨[]⟩ == some [(.nsubj, ⟨[0]⟩), (.ccomp, ⟨[1]⟩)]
+#guard (argumentFixture .acl).argumentsAt? ⟨[1]⟩ == some [(.nsubj, ⟨[1,0]⟩), (.obj, ⟨[1,1]⟩)]
+#guard ((argumentFixture .acl).argumentsAt? ⟨[0]⟩).isNone
+#guard ((ClauseTree.nativePhrase .NOUN .adjunction
+    [(argumentFixture .acl).withDependency .acl, ClauseTree.writtenToken .NOUN "甲",
+      ClauseTree.writtenToken .NOUN "乙"]).relativeHeadAt? ⟨[0]⟩).isNone
