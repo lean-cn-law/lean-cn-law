@@ -1,0 +1,170 @@
+[
+  {
+    "law_id": "cn_05_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.training_bar_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.training_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.training_bar_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.violation_bar_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.violation_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.violation_bar_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.worker_rights_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.injury_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.renovation_bar_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.renovation_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.demolition_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.accident_response_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.safety_conformity_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.certification_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.reduction_bar_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.joint_liability_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.no_subcontract_no_joint"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.design_file_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.designer_designation_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.construction_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.material_gate_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.uninspected_blocks"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.material_gate_negated_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.material_gate_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.repair_duty_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.delivery_gate_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.delivery_without_acceptance"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality",
+    "theorem": "CnLaw.Semantics.Economic.Construction.SafetyAndQuality.warranty_duty_iff"
+  }
+]
