@@ -106,7 +106,31 @@ theorem art295_contractChoice_iff
     (contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
         .noProvision ↔
       (internationalCarriage = .negated ∨ prcPort = .negated) ∧
-        otherwiseProvided = .established) := by
+        otherwiseProvided = .established) ∧
+    (contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .undetermined ↔
+      ((internationalCarriage = .negated ∨ prcPort = .negated) ∧
+          (otherwiseProvided = .undetermined ∨
+            (otherwiseProvided = .negated ∧ partyChose = .undetermined))) ∨
+        (internationalCarriage ≠ .negated ∧ prcPort ≠ .negated ∧
+          (internationalCarriage = .undetermined ∨ prcPort = .undetermined))) := by
+  cases internationalCarriage <;> cases prcPort <;>
+    cases otherwiseProvided <;> cases partyChose <;> decide
+
+/-- 第295条输出完整范围：任意外部事实组合下只可能得到第四章、当事人选择法、
+最密切联系地法、本条未提供准据法或未定五种结果之一，不会落入其他连接点。 -/
+theorem art295_contractChoice_range
+    (internationalCarriage prcPort otherwiseProvided partyChose : FactStatus) :
+    contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .determined .chapterFour ∨
+    contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .determined .partyChosen ∨
+    contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .determined .closestConnection ∨
+    contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .noProvision ∨
+    contractChoice internationalCarriage prcPort otherwiseProvided partyChose =
+        .undetermined := by
   cases internationalCarriage <;> cases prcPort <;>
     cases otherwiseProvided <;> cases partyChose <;> decide
 
@@ -189,7 +213,37 @@ theorem art296_shipOwnership_iff
         postFlagChange = .established ∧ charterCaused = .negated) ∧
     (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange = .noProvision ↔
       building = .negated ∧ flagChanged = .established ∧
-        postFlagChange = .established ∧ charterCaused = .established) := by
+        postFlagChange = .established ∧ charterCaused = .established) ∧
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .undetermined ↔
+      (charterCaused = .established ∧
+          (building = .established ∨ flagChanged = .negated)) ∨
+        building = .undetermined ∨
+        (building = .established ∧ registered = .undetermined) ∨
+        (building = .negated ∧ flagChanged = .undetermined) ∨
+        (building = .negated ∧ flagChanged = .established ∧
+          postFlagChange = .undetermined) ∨
+        (building = .negated ∧ flagChanged = .established ∧
+          postFlagChange = .established ∧ charterCaused = .undetermined)) := by
+  cases building <;> cases registered <;> cases flagChanged <;>
+    cases charterCaused <;> cases postFlagChange <;> decide
+
+/-- 第296条输出完整范围：任意外部事实组合下只可能得到登记国法、建造地法、
+船旗国法、新船旗国法、本条未提供准据法或未定六种结果之一。 -/
+theorem art296_shipOwnership_range
+    (building registered flagChanged charterCaused postFlagChange : FactStatus) :
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .determined .registryState ∨
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .determined .buildingPlace ∨
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .determined .flagState ∨
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .determined .newFlagState ∨
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .noProvision ∨
+    shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
+        .undetermined := by
   cases building <;> cases registered <;> cases flagChanged <;>
     cases charterCaused <;> cases postFlagChange <;> decide
 
@@ -224,6 +278,25 @@ def ownershipGapDomain
   i.1 = .negated ∧ i.2.2.1 = .established ∧ i.2.2.2.1 = .established ∧
     i.2.2.2.2 = .established
 
+instance (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
+    Decidable (ownershipGapDomain i) := by
+  unfold ownershipGapDomain
+  infer_instance
+
+/-- 第296条字面读法在同一事实输入上的结果：直接承接字面规则输出。 -/
+@[legal_auxiliary "第296条字面读法结果函数，非独立规则。"]
+def ownershipLiteralResult
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) : Selection :=
+  shipOwnershipOfTuple i
+
+/-- 第296条类推读法在同一事实输入上的结果：共同适用域内按第297条第二款
+类推选择原船舶登记国法，域外保持未定。仅为待法学复核的解释候选，不改变
+字面规则，不预断类推在现行法下成立。 -/
+@[legal_auxiliary "第296条类推原船舶登记国法结果函数，待法学复核，非现行规则。"]
+def ownershipAnalogyResult
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) : Selection :=
+  if ownershipGapDomain i then .determined .originalRegistry else .undetermined
+
 /-- 第296条字面空位解释候选：但书仅排除新船旗国法，本条未提供替代准据法。 -/
 @[legal_auxiliary "第296条第2款光船租赁船旗变更但书的字面空位候选，待法学复核，不认定为现行规则。"]
 def ownershipLiteralGapReading :
@@ -238,10 +311,10 @@ def ownershipLiteralGapReading :
       scopeNote := "按字面读法，但书仅排除新船旗国法，本条未提供替代准据法；待法学复核。" }
   status := .unverified
   applies := ownershipGapDomain
-  holds := fun i => shipOwnershipOfTuple i = .noProvision
+  holds := fun i => ownershipLiteralResult i = .noProvision
 
 /-- 第296条类推解释候选：按第297条第二款类推适用原船舶登记国法。
-该候选不是现行明文，`holds` 表示“结果应为原船舶登记国法”，与字面空位构成分歧。 -/
+该候选不是现行明文；`holds` 表示类推读法的结果应为原船舶登记国法。 -/
 @[legal_auxiliary "第296条类推原船舶登记国法的开放解释候选，待法学复核，不认定为现行规则。"]
 def ownershipAnalogyReading :
     Interpretation.Candidate (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) where
@@ -255,23 +328,57 @@ def ownershipAnalogyReading :
       scopeNote := "主张参照第297条第2款由原船舶登记国法填补第296条但书空位；待法学复核。" }
   status := .unverified
   applies := ownershipGapDomain
-  holds := fun i => shipOwnershipOfTuple i = .determined .originalRegistry
+  holds := fun i => ownershipAnalogyResult i = .determined .originalRegistry
+
+/-- 第296条字面读法在共同适用域内保留空位：其结果为 `noProvision` 当且仅当
+光船租赁引起船旗变更且争议涉及变更后所有权。 -/
+theorem art296_literal_gap_iff
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
+    ownershipLiteralResult i = .noProvision ↔ ownershipGapDomain i := by
+  rcases i with ⟨building, registered, flagChanged, charterCaused, postFlagChange⟩
+  cases building <;> cases registered <;> cases flagChanged <;>
+    cases charterCaused <;> cases postFlagChange <;>
+    simp [ownershipLiteralResult, shipOwnershipOfTuple, shipOwnershipChoice, ownershipGapDomain]
+
+/-- 第296条类推读法选且仅选原船舶登记国法：在共同适用域内结果为
+`determined originalRegistry`，域外保持未定，且任何已确定输出都只能是原登记国法。
+仅刻画待法学复核的解释候选，不主张该类推为现行法。 -/
+theorem art296_analogy_selects_iff
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
+    (ownershipAnalogyResult i = .determined .originalRegistry ↔ ownershipGapDomain i) ∧
+    (ownershipAnalogyResult i = .undetermined ↔ ¬ ownershipGapDomain i) ∧
+    (∀ law, ownershipAnalogyResult i = .determined law → law = .originalRegistry) := by
+  unfold ownershipAnalogyResult
+  by_cases h : ownershipGapDomain i <;> simp [h]
+
+/-- 第296条同一事实输入下两读法分别给出结果：共同适用域内字面读法保留空位，
+类推读法选原船舶登记国法，二者结果不同。仅刻画待法学复核的解释候选。 -/
+theorem art296_reading_results_on_domain
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
+    (h : ownershipGapDomain i) :
+    ownershipLiteralResult i = .noProvision ∧
+      ownershipAnalogyResult i = .determined .originalRegistry ∧
+      ownershipLiteralResult i ≠ ownershipAnalogyResult i := by
+  have hl := (art296_literal_gap_iff i).mpr h
+  have ha := (art296_analogy_selects_iff i).1.mpr h
+  refine ⟨hl, ha, ?_⟩
+  rw [hl, ha]
+  decide
 
 /-- 光船租赁船旗变更且争议涉及变更后所有权时，字面空位读法与类推原登记国法
-读法在同一适用域上构成真实分歧。 -/
+读法对同一待选结果（原登记国法）构成真实分歧：字面读法保留空位而不选原登记国法，
+类推读法选原登记国法。 -/
 theorem art296_reading_disagreement :
     Interpretation.DisagreeOn
-      ownershipLiteralGapReading.applies
-      ownershipLiteralGapReading.holds
-      ownershipAnalogyReading.holds := by
+      ownershipGapDomain
+      (fun i => ownershipLiteralResult i = .determined .originalRegistry)
+      (fun i => ownershipAnalogyResult i = .determined .originalRegistry) := by
   let witness : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus :=
     (.negated, .negated, .established, .established, .established)
-  refine ⟨witness, ?_, ?_⟩
+  refine ⟨witness, ?_, Or.inr ⟨?_, ?_⟩⟩
   · simp [ownershipGapDomain, witness]
-  · left
-    constructor
-    · simp [ownershipLiteralGapReading, shipOwnershipOfTuple, shipOwnershipChoice, witness]
-    · simp [ownershipAnalogyReading, shipOwnershipOfTuple, shipOwnershipChoice, witness]
+  · simp [ownershipAnalogyResult, ownershipGapDomain, witness]
+  · simp [ownershipLiteralResult, shipOwnershipOfTuple, shipOwnershipChoice, witness]
 
 /-! ## 第二百九十七条：船舶抵押权连接点与原船舶登记国法 -/
 
@@ -331,7 +438,23 @@ theorem art297_mortgageChoice_iff
         .determined .originalRegistry ↔
       building = .negated ∧ charterMortgage = .established) ∧
     (mortgageChoice building registered charterMortgage = .determined .flagState ↔
-      building = .negated ∧ charterMortgage = .negated) := by
+      building = .negated ∧ charterMortgage = .negated) ∧
+    (mortgageChoice building registered charterMortgage = .undetermined ↔
+      (building = .established ∧ charterMortgage = .established) ∨
+        building = .undetermined ∨
+        (building = .established ∧ registered = .undetermined) ∨
+        (building = .negated ∧ charterMortgage = .undetermined)) := by
+  cases building <;> cases registered <;> cases charterMortgage <;> decide
+
+/-- 第297条输出完整范围：任意外部事实组合下只可能得到登记国法、建造地法、
+原船舶登记国法、船旗国法或未定五种结果之一，不会输出本条未提供准据法或其他连接点。 -/
+theorem art297_mortgageChoice_range
+    (building registered charterMortgage : FactStatus) :
+    mortgageChoice building registered charterMortgage = .determined .registryState ∨
+    mortgageChoice building registered charterMortgage = .determined .buildingPlace ∨
+    mortgageChoice building registered charterMortgage = .determined .originalRegistry ∨
+    mortgageChoice building registered charterMortgage = .determined .flagState ∨
+    mortgageChoice building registered charterMortgage = .undetermined := by
   cases building <;> cases registered <;> cases charterMortgage <;> decide
 
 /-- 建造中船舶同时声明光船租赁设立抵押权的矛盾输入按未定拦截，
@@ -457,7 +580,33 @@ theorem art301_collisionChoice_iff
         .determined .tortPlace ↔
       agreed = .negated ∧
         (betweenCollidingShips = .negated ∨ sameNationality = .negated) ∧
-        highSeas = .negated) := by
+        highSeas = .negated) ∧
+    (collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .undetermined ↔
+      agreed = .undetermined ∨
+        (agreed = .negated ∧ betweenCollidingShips ≠ .negated ∧
+          sameNationality ≠ .negated ∧
+          (betweenCollidingShips = .undetermined ∨ sameNationality = .undetermined)) ∨
+        (agreed = .negated ∧
+          (betweenCollidingShips = .negated ∨ sameNationality = .negated) ∧
+          highSeas = .undetermined)) := by
+  cases agreed <;> cases highSeas <;> cases sameNationality <;>
+    cases betweenCollidingShips <;> decide
+
+/-- 第301条输出完整范围：任意外部事实组合下只可能得到协议选择法、船旗国法、
+法院地法、侵权行为地法或未定五种结果之一，不会输出本条未提供准据法或其他连接点。 -/
+theorem art301_collisionChoice_range
+    (agreed highSeas sameNationality betweenCollidingShips : FactStatus) :
+    collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .partyChosen ∨
+    collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .flagState ∨
+    collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .courtState ∨
+    collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .tortPlace ∨
+    collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .undetermined := by
   cases agreed <;> cases highSeas <;> cases sameNationality <;>
     cases betweenCollidingShips <;> decide
 

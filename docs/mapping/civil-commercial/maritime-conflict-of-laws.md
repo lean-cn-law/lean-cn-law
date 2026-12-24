@@ -10,13 +10,13 @@
 
 | 条款 | 核验场景与结论 | 公开定理 |
 | --- | --- | --- |
-| 第295条 | 装货港或卸货港位于中华人民共和国境内的国际海上货物运输合同强制适用本法第四章，不因当事人选择而排除。其他合同先排除“法律另有规定”，再由当事人选择法律；未选择时适用与合同有最密切联系国家的法律。 | `art295_contractChoice_iff` |
-| 第296条 | 建造中船舶按登记状态适用登记国法或建造地法；建造中船舶声明光船租赁引起船旗变更等跨字段矛盾输入按未定拦截。非建造中船舶船旗未变更时适用船旗国法；船旗变更且争议涉及变更后的船舶所有权、非光船租赁引起时适用新船旗国法；争议不涉及变更后所有权时仍按一般规则适用船旗国法；光船租赁引起船旗变更时，但书仅排除新船旗国法，字面规则未提供替代准据法，字面空位读法与类推原登记国法读法并列并证成分歧。 | `art296_shipOwnership_iff`、`art296_bareboat_change_no_provision`、`art296_contradictory_inputs_fail_closed`、`art296_reading_disagreement`、`art296_contrast_art297` |
-| 第297条 | 建造中船舶抵押权按登记状态适用登记国法或建造地法；建造中船舶声明光船租赁设立抵押权等跨字段矛盾输入按未定拦截。船舶在光船租赁以前或期间设立抵押权的，明文适用原船舶登记国法；其他情形适用船旗国法。 | `art297_mortgageChoice_iff`、`art297_building_charter_mortgage_fail_closed` |
+| 第295条 | 装货港或卸货港位于中华人民共和国境内的国际海上货物运输合同强制适用本法第四章，不因当事人选择而排除。其他合同先排除“法律另有规定”，再由当事人选择法律；未选择时适用与合同有最密切联系国家的法律。 | `art295_contractChoice_iff`、`art295_contractChoice_range` |
+| 第296条 | 建造中船舶按登记状态适用登记国法或建造地法；建造中船舶声明光船租赁引起船旗变更等跨字段矛盾输入按未定拦截。非建造中船舶船旗未变更时适用船旗国法；船旗变更且争议涉及变更后的船舶所有权、非光船租赁引起时适用新船旗国法；争议不涉及变更后所有权时仍按一般规则适用船旗国法；光船租赁引起船旗变更时，但书仅排除新船旗国法，字面规则未提供替代准据法；字面读法与类推读法在同一事实下分别给出空位与原登记国法，类推选且仅选原登记国法的候选结果与字面空位构成分歧。 | `art296_shipOwnership_iff`、`art296_shipOwnership_range`、`art296_bareboat_change_no_provision`、`art296_contradictory_inputs_fail_closed`、`art296_literal_gap_iff`、`art296_analogy_selects_iff`、`art296_reading_results_on_domain`、`art296_reading_disagreement`、`art296_contrast_art297` |
+| 第297条 | 建造中船舶抵押权按登记状态适用登记国法或建造地法；建造中船舶声明光船租赁设立抵押权等跨字段矛盾输入按未定拦截。船舶在光船租赁以前或期间设立抵押权的，明文适用原船舶登记国法；其他情形适用船旗国法。 | `art297_mortgageChoice_iff`、`art297_mortgageChoice_range`、`art297_building_charter_mortgage_fail_closed` |
 | 第298条 | 船舶优先权适用法院地法律。 | `art298_maritimeLien_iff` |
 | 第299条 | 船舶留置权适用船舶被留置地法律。 | `art299_detentionLien_iff` |
 | 第300条 | 船舶优先权、船舶留置权和船舶抵押权相互之间的受偿顺序适用法院地法律。 | `art300_priorityOrder_iff` |
-| 第301条 | 碰撞发生后当事人协议选择适用法律的，按协议。无协议时，仅争议属于碰撞船舶之间的责任且船舶同一国籍才适用船旗国法律；非同一国籍或非碰撞船舶之间的责任（如货主、旅客、岸上设施等第三人请求），公海碰撞适用法院地法律，其他适用侵权行为地法律。 | `art301_collisionChoice_iff`、`art301_sameNationality_thirdParty_not_flag`、`art301_between_unknown_undetermined` |
+| 第301条 | 碰撞发生后当事人协议选择适用法律的，按协议。无协议时，仅争议属于碰撞船舶之间的责任且船舶同一国籍才适用船旗国法律；非同一国籍或非碰撞船舶之间的责任（如货主、旅客、岸上设施等第三人请求），公海碰撞适用法院地法律，其他适用侵权行为地法律。 | `art301_collisionChoice_iff`、`art301_collisionChoice_range`、`art301_sameNationality_thirdParty_not_flag`、`art301_between_unknown_undetermined` |
 | 第302条 | 共同海损理算适用理算地法律。共同海损分摊请求适用当事人协议选择的法律；未选择时适用航程终止地法律。 | `art302_generalAverage_iff` |
 | 第303条 | 海事赔偿责任限制适用法院地法律。 | `art303_limitationChoice_iff` |
 | 第304条 | 船舶油污损害责任适用油污损害结果发生地法律。 | `art304_oilPollutionChoice_iff` |
@@ -25,4 +25,4 @@
 
 **覆盖登记范围。** 本专题仅在全国语义覆盖中登记具有实质要件边界的第295、296、297、301、302条；第298、299、300、303、304条仅保留为连接点类别背景与常量对照，不作为独立语义覆盖登记。
 
-**待法学复核边界。** 第296条第二款光船租赁引起船旗变更的但书仅排除新船旗国法，未规定替代准据法。本模块将该字面选择空位显性化，线索 `533a95fbef24` 仍待法学复核，尚未在立法瑕疵、解释空白与有意留白之间定性。`ownershipLiteralGapReading` 与 `ownershipAnalogyReading` 分别把字面空位与按第297条第二款类推适用原船舶登记国法作为 `unverified` 解释候选并列，`art296_reading_disagreement` 证明二者在光船租赁船旗变更场景下真实分歧；二者均不是现行明文，也不改变第296条字面规则计算。第295条“法律另有规定”、第301条协议效力、争议是否属于碰撞船舶之间的责任与最密切联系具体国家、第302条理算地与航程终止地、第304条损害结果发生地等均须外部核定；本模块不判断实体责任、权利成立、赔偿数额或程序问题。尚待独立 Norm 对照及法学复核。
+**待法学复核边界。** 第296条第二款光船租赁引起船旗变更的但书仅排除新船旗国法，未规定替代准据法。本模块将该字面选择空位显性化，线索 `533a95fbef24` 仍待法学复核，尚未在立法瑕疵、解释空白与有意留白之间定性。`ownershipLiteralGapReading` 与 `ownershipAnalogyReading` 分别把字面空位与按第297条第二款类推适用原船舶登记国法作为 `unverified` 解释候选并列；两读法在同五元事实上分别以 `ownershipLiteralResult` 与 `ownershipAnalogyResult` 决定结果，`art296_literal_gap_iff` 与 `art296_analogy_selects_iff` 证明字面保留空位、类推选且仅选原登记国法，`art296_reading_results_on_domain` 与 `art296_reading_disagreement` 证明二者结果不同并在原登记国法这一共同待选结果上分歧；二者均不是现行明文，也不改变第296条字面规则计算。第295条“法律另有规定”、第301条协议效力、争议是否属于碰撞船舶之间的责任与最密切联系具体国家、第302条理算地与航程终止地、第304条损害结果发生地等均须外部核定；本模块不判断实体责任、权利成立、赔偿数额或程序问题。尚待独立 Norm 对照及法学复核。
