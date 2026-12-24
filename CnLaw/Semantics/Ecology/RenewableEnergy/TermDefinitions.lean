@@ -100,6 +100,24 @@ private theorem or_est_iff (a b : FactStatus) :
      externalFacts := ["某一能源是否属于六类之一以及是否能够在较短时间内通过自然过程不断补充和再生。"] },
    energyLawRenewableDefinition⟩
 
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem renewableLawDefinition_iff (f : RenewableEnergyFacts) :
+    (renewableLawDefinition f = true ↔
+      f.withinSix = true ∨ (f.nonFossil = true ∧ f.otherNonFossil = true)) ∧
+    (renewableLawDefinition f = false ↔
+      f.withinSix = false ∧ (f.nonFossil = false ∨ f.otherNonFossil = false)) := by
+  unfold renewableLawDefinition
+  cases f.withinSix <;> cases f.nonFossil <;> cases f.otherNonFossil <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem energyLawRenewableDefinition_iff (f : RenewableEnergyFacts) :
+    (energyLawRenewableDefinition f = true ↔
+      f.withinSix = true ∨ f.shortCycleReplenished = true) ∧
+    (energyLawRenewableDefinition f = false ↔
+      f.withinSix = false ∧ f.shortCycleReplenished = false) := by
+  unfold energyLawRenewableDefinition
+  cases f.withinSix <;> cases f.shortCycleReplenished <;> decide
+
 /-- 第 2 条第 2 款水力发电适用特别规定。 -/
 @[legal_model] structure HydroFacts where
   /-- 属于水力发电。 -/
@@ -149,9 +167,41 @@ theorem hydroSpecialChain_iff (f : HydroFacts) :
   simp [List.mem_cons]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem hydroSpecialChain_tri_iff (f : HydroFacts) :
+    (hydroSpecialChain f = .established ↔
+      f.isHydropower = .negated ∨
+        (f.departmentRegulated = .established ∧ f.stateCouncilApproved = .established ∧
+          f.regulationApplies = .established)) ∧
+    (hydroSpecialChain f = .negated ↔
+      f.isHydropower = .established ∧
+        (f.departmentRegulated = .negated ∨ f.stateCouncilApproved = .negated ∨
+          f.regulationApplies = .negated)) ∧
+    (hydroSpecialChain f = .undetermined ↔
+      ¬(f.isHydropower = .negated ∨
+          (f.departmentRegulated = .established ∧ f.stateCouncilApproved = .established ∧
+            f.regulationApplies = .established)) ∧
+        ¬(f.isHydropower = .established ∧
+          (f.departmentRegulated = .negated ∨ f.stateCouncilApproved = .negated ∨
+            f.regulationApplies = .negated))) := by
+  unfold hydroSpecialChain
+  cases f.isHydropower <;> cases f.departmentRegulated <;>
+    cases f.stateCouncilApproved <;> cases f.regulationApplies <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
     appliesToBiomass termMatch low = .established ↔
       termMatch = true ∧ low = .negated := by
+  unfold appliesToBiomass
+  cases termMatch <;> cases low <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem appliesToBiomass_tri_iff (termMatch : Bool) (low : FactStatus) :
+    (appliesToBiomass termMatch low = .established ↔
+      termMatch = true ∧ low = .negated) ∧
+    (appliesToBiomass termMatch low = .negated ↔
+      termMatch = false ∨ low = .established) ∧
+    (appliesToBiomass termMatch low = .undetermined ↔
+      termMatch = true ∧ low = .undetermined) := by
   unfold appliesToBiomass
   cases termMatch <;> cases low <;> decide
 

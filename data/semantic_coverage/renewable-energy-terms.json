@@ -82,5 +82,29 @@
     "article": "32",
     "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
     "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomass_scope_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.renewableLawDefinition_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.energyLawRenewableDefinition_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.hydroSpecialChain_tri_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.appliesToBiomass_tri_iff"
   }
 ]
