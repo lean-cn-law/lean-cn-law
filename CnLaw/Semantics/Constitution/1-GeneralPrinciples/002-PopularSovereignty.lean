@@ -425,33 +425,6 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
       !managementScopeMatches { row with tree := wrong } &&
       wrong.sharedAdjunctAttachments.length == (if both then 0 else 3)
 
-/-- error: condition must name a unique operand within this scope -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | ADP .adjunction condition
-        | ADP "依照"
-        | NOUN "规定"
-      | ADP .adjunction condition
-        | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
-      | VERB
-        | VERB "管理")
-
-/-- error: condition must name a unique operand within this scope -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | ADP .adjunction condition
-        | ADP "依照"
-        | NOUN "法律" => model statute : ObjectId := ⟨"law"⟩ => {}
-        | NOUN "规定" => model basis : ObjectId := ⟨"basis"⟩ => {}
-      | ADP .adjunction condition
-        | NOUN "途径" => model route : ObjectId := ⟨"route"⟩ => {}
-      | VERB
-        | VERB "管理")
-
 -- Exercise the production compiler on the same two scope mutations.
 private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
   [(`legalBasis, fun _ => .established), (`channels, fun _ => .undetermined)]

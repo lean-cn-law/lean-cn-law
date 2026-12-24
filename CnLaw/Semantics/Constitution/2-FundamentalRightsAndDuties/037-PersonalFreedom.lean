@@ -597,62 +597,6 @@ private def probeFact (key : Lean.Name) : Option (Unit → FactStatus) :=
   if [`procuratorateApproval, `procuratorateDecision, `courtDecision,
       `publicSecurityExecution].contains key then some (fun _ => .established) else none
 
--- Same words as a predicate pair, but the second action is attached as an object.
-/-- error: expected a predicate head or conjunct in the condition -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | S .conditional condition
-        | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
-        | VERB "执行" .obj => model executeCase : ObjectId := ⟨"test.execution"⟩ => {}
-      | VERB
-        | VERB "逮捕")
-
-/-- error: ambiguous condition predicates require a grouping -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | S .conditional condition
-        | VERB
-          | VERB "批准" => model approve : ObjectId := ⟨"test.approval"⟩ => {}
-          | VERB "决定" .conj => model authorize : ObjectId := ⟨"test.decision"⟩ => {}
-        | VERB "执行" => model executeCase : ObjectId := ⟨"test.execution"⟩ => {}
-      | VERB
-        | VERB "逮捕")
-
--- An ordinary coordination has no evidence operation. Explicit connectives
--- require separate operands, and mixed readings need different tree levels.
-/-- error: expected separate condition operands -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | VERB "批准"
-      | CCONJ "或者" .any
-      | VERB "决定" .conj)
-
-/-- error: nest mixed condition groups explicitly -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
-      | CCONJ "或者" .any
-      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {}
-      | CCONJ "并" .all
-      | VERB "执行" .conj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.executeCase"⟩ => {})
-
-/-- error: misplaced condition coordinator -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | CCONJ "或者" .any
-      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
-      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {})
-
 -- A change of reading or direction never changes the source words.
 private def alterArrestLink (swap : Bool) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
   arrestProtection.syntax.fold fun label children =>
@@ -680,18 +624,6 @@ private def onlyApproval (key : Lean.Name) : Option (Unit → FactStatus) :=
   rule.evaluate () == .established
 #guard (ClauseTree.compileCondition (alterArrestLink false) onlyApproval).toOption.any fun rule =>
   rule.evaluate () == .negated
-
-/-- error: expected one focal sibling for the clause relation -/
-#guard_msgs in
-#check
-  (| S
-    | VERB
-      | S .conditional
-        | VERB "批准"
-      | VERB
-        | VERB "执行"
-      | VERB
-        | VERB "决定")
 
 -- Keep the external evidence slots fixed when the tree changes.
 #guard match arrestProtection.syntax.compileTuple `procuratorateApproval

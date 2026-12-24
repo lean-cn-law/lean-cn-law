@@ -1020,14 +1020,21 @@ private abbrev CandidateSpan := Nat × Nat
 private def spanOverlap (a b : CandidateSpan) : Bool :=
   a.1 < b.2 && b.1 < a.2
 
+/-- Pair native occurrence addresses with the half-open interval in the
+printed token sequence. Structural leaves such as traces consume no tokens. -/
+private def sourceOccurrences (node : ClauseTree Component) :
+    List (GornAddress × CandidateSpan ×
+      PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :=
+  let walk := node.fold fun label children => fun (path : GornAddress) (start : Nat) =>
+    let (finish, entries) := children.zipIdx.foldl (fun (cursor, entries) (child, i) =>
+      let (next, found) := child (path * ⟨[i]⟩) cursor
+      (next, entries ++ found)) (start + (if label.terminal?.isSome then 1 else 0), [])
+    (finish, (path, (start, finish), label) :: entries)
+  (walk ⟨[]⟩ 0).2
+
 private def candidateLocations (node : ClauseTree Component) :
     List (CandidateSpan × PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :=
-  let walk := node.fold fun label children => fun start : Nat =>
-    let (finish, entries) := children.foldl (fun (cursor, entries) child =>
-      let (next, found) := child cursor
-      (next, entries ++ found)) (start + (if label.terminal?.isSome then 1 else 0), [])
-    (finish, ((start, finish), label) :: entries)
-  (walk 0).2
+  (sourceOccurrences node).map Prod.snd
 
 /-- Source gaps between a direct conjunct and its preceding sibling.
 The native relation provides the scope; punctuation is not a legal operator. -/
@@ -1622,15 +1629,15 @@ structure AnchoredClauseField (Model Value : Type) where
 
 /-- Resolve a declaration on exactly one occurrence of the selected tree.
 Paths are local to this realization. Never reuse one on another edition. -/
-private def uniqueField?.{v} {α : Type v} (rows : List α)
-    (fields : α → List Lean.Name) (key : Lean.Name) : Option α :=
-  match rows.filter (fun row => (fields row).contains key) with
+private def ClauseTree.locatedField? (tree : ClauseTree Component) (key : Lean.Name) :=
+  match (sourceOccurrences tree).filter (fun (_, _, label) => label.cat.fields.contains key) with
   | [row] => some row
   | _ => none
 
 def ClauseTree.fieldOccurrence? (tree : ClauseTree Component) (key : Lean.Name) :
-    Option (GornAddress × ClauseTree Component) :=
-  uniqueField? tree.positionedSubtrees (fun row => row.2.value.cat.fields) key
+    Option (GornAddress × ClauseTree Component) := do
+  let (path, _, _) ← tree.locatedField? key
+  return (path, ← tree.subtreeAt path)
 
 /-- AI: Only the node that declares this field can supply its anchor. -/
 def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
@@ -1644,7 +1651,7 @@ def ClauseTree.bindField (tree : ClauseTree Component) (anchor : Option Anchor)
       target.provision.paragraph == base.reading.source.provision.paragraph) : AnchoredClauseField Model Value :=
   let texts := tree.components.map SourceComponent.text
   let location : Option (CandidateSpan × CandidateSpan) := do
-    let some (range, label) := uniqueField? (candidateLocations tree) (fun row => row.2.cat.fields) field.name | none
+    let some (_, range, label) := tree.locatedField? field.name | none
     let (first, stop) := range
     guard (first < stop)
     let start := (String.join (texts.take first)).length

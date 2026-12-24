@@ -69,7 +69,9 @@ private def boundaryNotes (node : ClauseTree ReviewTypeBinding) :=
 open CnLaw CnLaw.Organization
 
 private def subject := ((ClauseTree.writtenToken .NOUN "A").withDependency .nsubj).withConditionInput `eligible
-private def predicateNode := ((ClauseTree.writtenToken .VERB "acts").withConditionSubject `eligible).withModelNames [`rule]
+private def predicateNode :=
+  (verb [ClauseTree.writtenToken .VERB "acts"]).withConditionSubject `eligible
+    |>.withModelNames [`rule]
 private def wholeClause := ClauseTree.nativeClause .projection
   [(ClauseTree.nativeClause .projection [subject, predicateNode]).withDependency .ccomp]
 private def splitClause := ClauseTree.nativeClause .projection
@@ -96,6 +98,23 @@ private def field : ClauseField FixtureRule FixtureRule := ⟨`rule, id⟩
     (answer.conditions? model splitClause).isNone) &&
   (match query splitClause with | .error .invalidScope => true | _ => false)
 
+-- Duplicate the field identity on a different occurrence without changing
+-- the text. The citation and the condition query reject the same ambiguity.
+#guard
+  let ambiguous := ClauseTree.nativeClause .projection
+    [(ClauseTree.nativeClause .projection
+      [subject.withModelNames [`rule], predicateNode]).withDependency .ccomp]
+  let cited := wholeClause.bindField none field model [model]
+  let duplicate := ambiguous.bindField none field model [model]
+  let badEdition := { reading.source with provision.edition := "v0" }
+  let query := ambiguous.queryRule model field .established FactStatus.established
+    (evidence := evidence) (agreement := none)
+  cited.firstToken == some 1 && cited.tokenCount == 1 &&
+  (cited.resolve? reading.source).isSome && (cited.resolve? badEdition).isNone &&
+  (duplicate.resolve? reading.source).isNone &&
+  (match query with | .error .missingRoot => true | _ => false)
+
+
 private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBinding :=
   let noun := fun text role => (ClauseTree.writtenToken .NOUN text).withDependency role
   let nested := (ClauseTree.nativeClause .projection [noun "乙" .nsubj, noun "丙" .obj]).withDependency embeddedRole
@@ -108,3 +127,121 @@ private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBi
 #guard ((ClauseTree.nativePhrase .NOUN .adjunction
     [(argumentFixture .acl).withDependency .acl, ClauseTree.writtenToken .NOUN "甲",
       ClauseTree.writtenToken .NOUN "乙"]).relativeHeadAt? ⟨[0]⟩).isNone
+
+-- Same words as a predicate pair, but the second action is attached as an object.
+/-- error: expected a predicate head or conjunct in the condition -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional condition
+        | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approval"⟩ => {}
+        | VERB "执行" .obj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.execution"⟩ => {}
+      | VERB
+        | VERB "逮捕")
+
+/-- error: ambiguous condition predicates require a grouping -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional condition
+        | VERB
+          | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approval"⟩ => {}
+          | VERB "决定" .conj => model authorize : CnLaw.Objects.ObjectId := ⟨"test.decision"⟩ => {}
+        | VERB "执行" => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.execution"⟩ => {}
+      | VERB
+        | VERB "逮捕")
+
+-- An ordinary coordination has no evidence operation. Explicit connectives
+-- require separate operands, and mixed readings need different tree levels.
+/-- error: expected separate condition operands -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | VERB "批准"
+      | CCONJ "或者" .any
+      | VERB "决定" .conj)
+
+/-- error: nest mixed condition groups explicitly -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
+      | CCONJ "或者" .any
+      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {}
+      | CCONJ "并" .all
+      | VERB "执行" .conj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.executeCase"⟩ => {})
+
+/-- error: misplaced condition coordinator -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | CCONJ "或者" .any
+      | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
+      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {})
+
+/-- error: expected one focal sibling for the clause relation -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | S .conditional
+        | VERB "批准"
+      | VERB
+        | VERB "执行"
+      | VERB
+        | VERB "决定")
+
+/-- error: condition must name a unique operand within this scope -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | ADP .adjunction condition
+        | ADP "依照"
+        | NOUN "规定"
+      | ADP .adjunction condition
+        | NOUN "途径" => model route : CnLaw.Objects.ObjectId := ⟨"route"⟩ => {}
+      | VERB
+        | VERB "管理")
+
+/-- error: condition must name a unique operand within this scope -/
+#guard_msgs in
+#check
+  (| S
+    | VERB
+      | ADP .adjunction condition
+        | ADP "依照"
+        | NOUN "法律" => model statute : CnLaw.Objects.ObjectId := ⟨"law"⟩ => {}
+        | NOUN "规定" => model basis : CnLaw.Objects.ObjectId := ⟨"basis"⟩ => {}
+      | ADP .adjunction condition
+        | NOUN "途径" => model route : CnLaw.Objects.ObjectId := ⟨"route"⟩ => {}
+      | VERB
+        | VERB "管理")
+
+-- The same operand can be selected on different constituents. Changing the
+-- grammatical attachment alone does not select it as a legal condition.
+private def clauseWithReading (role : UD.DepRel) (restricts : Bool) :=
+  let word := ClauseTree.writtenToken .VERB "qualifies"
+  let body := if restricts then word.withConditionInput `qualifies else word
+  let embedded := (clause [body]).withDependency role
+  let act := ClauseTree.writtenToken .VERB "acts"
+  match role with
+  | .acl => clause [ClauseTree.nativePhrase .NOUN .projection
+      [ClauseTree.writtenToken .NOUN "holder", embedded], act]
+  | .csubj => clause [embedded, act]
+  | _ => clause [act, embedded]
+
+#guard ([.csubj, .ccomp, .acl, .advcl] : List UD.DepRel).all fun role =>
+  let explanatory := clauseWithReading role false
+  let limiting := clauseWithReading role true
+  let evidence := fun (key : Lean.Name) =>
+    if key == `qualifies then some (id : FactStatus → FactStatus) else none
+  explanatory.components.map (·.text) == limiting.components.map (·.text) &&
+  (match explanatory.compileCondition evidence with | .error .missingRoot => true | _ => false) &&
+  (limiting.compileCondition evidence).toOption.any fun plan =>
+    [FactStatus.established, .negated, .undetermined].all fun status => plan.evaluate status == status
