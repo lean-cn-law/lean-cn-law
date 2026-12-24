@@ -2035,6 +2035,38 @@ open CnLaw.Organization in
       condition.evaluate (fun k => if k.getString! == "holder" || k.getString! == "action"
         then .established else .negated) == .established
 
+-- Several unconsumed logical groups within one effect default to all;
+-- the outer predicate needs no redundant condition or all marker.
+formalized_article implicitScopeExample retained_from .enacted2020 where
+  | S scopedAlternatives source 130 "12"
+    model rule := NKind.prohibition
+    | NOUN .any model people
+      | NOUN "A" => model actorA : ObjectId := ⟨"fixture.actorA"⟩ => { explanation := "A." }
+      | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
+      | NOUN "B" .conj => model actorB : ObjectId := ⟨"fixture.actorB"⟩ => { explanation := "B." }
+    | VERB
+      | VERB .any model acts
+        | VERB "C" => model actC : ObjectId := ⟨"fixture.actC"⟩ => { explanation := "C." }
+        | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
+        | VERB "D" .conj => model actD : ObjectId := ⟨"fixture.actD"⟩ => { explanation := "D." }
+      | NOUN .any model objects
+        | NOUN "E" => model objectE : ObjectId := ⟨"fixture.objectE"⟩ => { explanation := "E." }
+        | CCONJ "or", { explanation := "Alternatives.", value := .term ConditionGrouping.any }
+        | NOUN "F" .conj => model objectF : ObjectId := ⟨"fixture.objectF"⟩ => { explanation := "F." }
+
+open CnLaw.Organization in
+#guard
+  let plan := scopedAlternatives.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)
+  plan.toOption.any fun condition =>
+    condition.evaluate (fun key => .ofBool (key == scopedAlternatives.actorB ||
+      key == scopedAlternatives.actD || key == scopedAlternatives.objectF)) == .established &&
+    condition.evaluate (fun key => .ofBool (key == scopedAlternatives.actorB ||
+      key == scopedAlternatives.actD)) == .negated &&
+    condition.evaluate (fun key =>
+      if key == scopedAlternatives.actorB || key == scopedAlternatives.actD then .established
+      else if key == scopedAlternatives.objectE || key == scopedAlternatives.objectF then .undetermined
+      else .negated) == .undetermined
+
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
     | NOUN as alternatives

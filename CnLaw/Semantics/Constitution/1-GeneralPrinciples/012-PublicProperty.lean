@@ -153,7 +153,7 @@ formalized_article article12
                   { explanation := "与侵占择一，适用同样的主体和客体。" }
           | NOUN  -- AI 层级原文：名词短语｜国家的和集体的财产
             | NOUN .adjunction .any model ownershipAlternative  -- AI 层级原文：名词短语·修饰｜国家的和集体的
-              | NOUN condition stateAssets  -- AI 层级原文：名词短语｜国家的
+              | NOUN  -- AI 层级原文：名词短语｜国家的
                 | NOUN "国家" =>
                     model stateAssets : ObjectId := ⟨"cn.constitution.art12.stateAssets"⟩ =>
                       { explanation := "国家财产这一权属分支，不据名称推定权属。" }
@@ -163,7 +163,7 @@ formalized_article article12
                       PropertyAttribution.mk =>
                         { explanation := "国家为权属一支，财产中心词由两支共用。" }
               | CCONJ "和", { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term prohibitPropertyHarm.ownershipAlternative.combinePair }
-              | NOUN .conj condition collectiveAssets  -- AI 层级原文：名词短语｜集体的
+              | NOUN .conj  -- AI 层级原文：名词短语｜集体的
                 | NOUN "集体" =>
                     model collectiveAssets : ObjectId := ⟨"cn.constitution.art12.collectiveAssets"⟩ =>
                       { explanation := "集体财产是独立分支，不要求同时属于国家。" }

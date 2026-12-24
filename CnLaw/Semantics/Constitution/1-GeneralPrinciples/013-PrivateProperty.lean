@@ -52,7 +52,7 @@ formalized_article article13
                 model house : ObjectId := ⟨"cn.constitution.art13.historicalHouse"⟩ =>
                   { explanation := "房屋是并列分支，不与收入或储蓄累加。" }
             | CCONJ "和", { explanation := "同一财产可凭任一列举类别或其他合法财产分支取证。", value := .term protectListedOwnership.protection }
-            | NOUN .conj condition assetDomain  -- AI 层级原文：名词短语｜其他合法财产
+            | NOUN .conj  -- AI 层级原文：名词短语｜其他合法财产
               | ADJ "其他" =>
                   model openCategory : ObjectId := ⟨"cn.constitution.art13.historicalOtherAsset"⟩ =>
                     { explanation := "原文保留列举外的财产分支，不以前三类穷尽。" }

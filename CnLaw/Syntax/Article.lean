@@ -4680,7 +4680,7 @@ private def markPhraseFields (mapping : Name) (names : Array Ident) (tree : TSyn
 /-- Resolve a default conjunction on the existing constituent before
 both declaration scheduling and tree lowering. A predicate that already
 owns an effect does not donate its inputs to another predicate. -/
-private def defaultConditionGroup (s : Syntax) : MacroM Syntax := do
+private def defaultConditionGroup (s : Syntax) (withinEffect : Bool := false) : MacroM Syntax := do
   unless s.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return s
   let marks := s[2].getArgs
   let children := s[6].getArgs
@@ -4698,7 +4698,11 @@ private def defaultConditionGroup (s : Syntax) : MacroM Syntax := do
     let tag := c[1].getId
     tag == head || (tag == `ADJ && head == `NOUN) || (tag == `ADV && head == `VERB)
   let marked := specs.any bare && (direct.size > 1 || (!free.isEmpty && !direct.isEmpty))
-  let sameScope := free.size >= 2 && (!(phraseModels s).isEmpty || children.any hasFreeCondition)
+  -- Unconsumed sibling condition groups within the same governing
+  -- effect already declare their logical meaning. Their enclosing
+  -- constituent does not need a redundant condition or .all marker.
+  let sameScope := free.size >= 2 &&
+    (withinEffect || !(phraseModels s).isEmpty || children.any hasFreeCondition)
   if !marked && !sameScope && !marks.any (·[1].getId == `not) then return s
   let tag : Ident := ⟨s[1]⟩
   let parts := children.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
@@ -4707,6 +4711,21 @@ private def defaultConditionGroup (s : Syntax) : MacroM Syntax := do
   let result := s.setArg 2 (mkNullNode (marks ++ node.raw[2].getArgs))
   if marked then return result.setArg 4 (mkNullNode (specs.filter fun e => !bare e))
   return result
+
+/-- Normalize free condition groups in the context of their nearest
+authored effect. Only tree children inherit that scope; review terms
+and independently modeled branches do not supply sibling inputs. -/
+private partial def normalizeConditionScopes (s : Syntax) (inEffect : Bool := false) :
+    MacroM Syntax := do
+  if s.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+    let withinEffect := inEffect || (!(phraseModels s).isEmpty && containsCondition s)
+    let children ← s[6].getArgs.mapM fun child => normalizeConditionScopes child withinEffect
+    defaultConditionGroup (s.setArg 6 (s[6].setArgs children)) withinEffect
+  else
+    match s with
+    | .node info kind args =>
+      return .node info kind (← args.mapM fun arg => normalizeConditionScopes arg false)
+    | _ => return s
 
 /-- Only an explicit condition on the subject can supply a shared
 observation. A syntactic subject by itself says nothing about applicability.
@@ -5217,7 +5236,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
 private def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none) :
     MacroM (TSyntax `labelledTree) := do
-  let normalized ← (normalizeArticleReviewOrder line.raw).rewriteBottomUpM defaultConditionGroup
+  let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)
   return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)).1
 
 syntax:max (name := articleIndentedTerm) withPosition(
@@ -7958,7 +7977,7 @@ open Lean.Elab Command in
         rootModels := rootModels.insert item[2].getId
       items := items.push (Syntax.node item.getHeadInfo item.getKind (item.getArgs.extract 0 7 |>.push children))
     let stx := stx.setArg (stx.getArgs.size - 1) (mkNullNode items)
-    let stx ← liftMacroM (stx.rewriteBottomUpM defaultConditionGroup)
+    let stx ← liftMacroM (normalizeConditionScopes stx)
     let (rules, functions, domains) ← liftTermElabM do
       let mut functions : NameSet := {}
       let mut result : NameSet := {}
