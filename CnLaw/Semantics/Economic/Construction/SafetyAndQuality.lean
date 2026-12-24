@@ -249,8 +249,7 @@ theorem training_bar_iff (t a : FactStatus) :
     trainingGate.expected t a = .established ↔ t = .negated ∧ a = .established := by cases t <;> cases a <;> decide
 
 theorem training_bar_negated_iff (t a : FactStatus) :
-    trainingGate.expected t a = .negated ↔
-    t = .established ∨ (t = .negated ∧ a = .negated) := by cases t <;> cases a <;> decide
+    trainingGate.expected t a = .negated ↔ t = .established ∨ a = .negated := by cases t <;> cases a <;> decide
 
 theorem training_bar_undetermined_iff (t a : FactStatus) :
     trainingGate.expected t a = .undetermined ↔
@@ -274,7 +273,7 @@ theorem injury_compliance_iff (e p : FactStatus) :
 
 theorem renovation_bar_iff (c p : FactStatus) (q r : Nat) :
     renovationDesignGate.expected c q r p = .established ↔
-    c = .established ∧ (p = .negated ∨ (p = .established ∧ ¬ r ≤ q)) := by by_cases h : r ≤ q <;> cases c <;> cases p <;> simp [renovationDesignGate, FactStatus.and, FactStatus.not, FactStatus.ofBool, h]
+    c = .established ∧ (¬ r ≤ q ∨ p = .negated) := by by_cases h : r ≤ q <;> cases c <;> cases p <;> simp [renovationDesignGate, FactStatus.and, FactStatus.not, FactStatus.ofBool, h]
 
 theorem renovation_undetermined (q r : Nat) (h : r ≤ q) :
     renovationDesignGate.expected .established q r .undetermined = .undetermined := by simp [renovationDesignGate, FactStatus.and, FactStatus.not, FactStatus.ofBool, h]

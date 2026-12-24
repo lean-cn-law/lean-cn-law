@@ -14,7 +14,7 @@ Unverified facts remain undetermined and are never coded as prohibited.
 | 46 | Working without completed safety training triggers the article 46 bar; an unverified training status leaves the bar undetermined. | `training_bar_iff`, `training_bar_negated_iff`, `training_bar_undetermined_iff` |
 | 47 | Either an unlawful direction or an unlawful operation triggers the article 47 bar; both must be negated to clear it. | `violation_bar_iff`, `violation_bar_negated_iff`, `violation_bar_undetermined_iff`, `worker_rights_iff` |
 | 48 | Both lawful enrolment and payment of work-injury insurance are required for compliance with article 48 paragraph 1. | `injury_compliance_iff` |
-| 49 | For alterations to the main structure or load-bearing structure, construction is barred when the design plan is negated or the designer's qualification level is insufficient; an unverified plan leaves the bar undetermined. | `renovation_bar_iff`, `renovation_undetermined` |
+| 49 | For alterations to the main structure or load-bearing structure, construction is barred when the designer's qualification level is insufficient or the design plan is negated; with adequate level and an unverified plan the bar stays undetermined. | `renovation_bar_iff`, `renovation_undetermined` |
 | 50 | Demolition complies only when the contractor has safety conditions and its responsible person bears safety responsibility. | `demolition_compliance_iff` |
 | 51 | On an accident during construction, emergency measures and timely statutory reporting are both binding duties; either missing leaves compliance incomplete. | `accident_response_iff` |
 | 52 | Quality conforms only when it meets national safety standards and the current standards remain adequate for safety. | `safety_conformity_iff` |

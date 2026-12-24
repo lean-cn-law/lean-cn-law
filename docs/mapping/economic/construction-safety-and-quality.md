@@ -14,7 +14,7 @@
 | 46 | 未经安全生产教育培训即上岗作业，命中第46条禁令；培训状态未核时禁令状态未定。 | `training_bar_iff`, `training_bar_negated_iff`, `training_bar_undetermined_iff` |
 | 47 | 违章指挥或违章作业任一成立即触发第47条禁令，两者均否定才不触发。 | `violation_bar_iff`, `violation_bar_negated_iff`, `violation_bar_undetermined_iff`, `worker_rights_iff` |
 | 48 | 依法参加工伤保险并缴纳工伤保险费两项同时成立，方为第48条第一款义务履行。 | `injury_compliance_iff` |
-| 49 | 涉及主体或承重结构变动时，设计方案明确缺失或设计单位资格等级不足即禁止施工；方案未核不越级推定禁止。 | `renovation_bar_iff`, `renovation_undetermined` |
+| 49 | 涉及主体或承重结构变动时，设计单位资格等级不足或设计方案明确缺失即禁止施工；等级足够且方案未核时禁止判定保持未定。 | `renovation_bar_iff`, `renovation_undetermined` |
 | 50 | 房屋拆除须由具备安全条件的单位承担且由单位负责人对安全负责，两项同时成立方合规。 | `demolition_compliance_iff` |
 | 51 | 施工中发生事故时，采取紧急措施与按国家有关规定及时报告两项均为羁束义务，缺一即未完全履行。 | `accident_response_iff` |
 | 52 | 勘察、设计、施工质量符合国家安全标准且现行国家标准能适应安全要求，两项同时成立方为合规。 | `safety_conformity_iff` |
