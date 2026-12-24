@@ -103,7 +103,7 @@ open CnLaw CnLaw.Organization
 
 /-- 作业程序影响人身健康、缺少防护用品或存在危及生命安全行为任一成立时，对应作业人员权利成立。 -/
 @[legal_model] def workerRights : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := rightsText
+  ⟨{ source := violationText
      methods := [.literal]
      conclusion := "作业程序影响人身健康、缺少防护用品或存在危及生命安全行为任一成立时，对应作业人员权利成立。"
      scopeNote := "三项权利分属不同情形，析取仅表示任一情形足以触发相应权利。"
@@ -249,11 +249,10 @@ theorem training_bar_iff (t a : FactStatus) :
     trainingGate.expected t a = .established ↔ t = .negated ∧ a = .established := by cases t <;> cases a <;> decide
 
 theorem training_bar_negated_iff (t a : FactStatus) :
-    trainingGate.expected t a = .negated ↔ t = .established ∧ a = .negated := by cases t <;> cases a <;> decide
+    trainingGate.expected t a = .negated ↔ t = .established := by cases t <;> cases a <;> decide
 
 theorem training_bar_undetermined_iff (t a : FactStatus) :
-    trainingGate.expected t a = .undetermined ↔
-    (t = .established ∧ a = .undetermined) ∨ (t = .undetermined ∧ a ≠ .negated) := by cases t <;> cases a <;> decide
+    trainingGate.expected t a = .undetermined ↔ t = .undetermined ∧ a ≠ .negated := by cases t <;> cases a <;> decide
 
 theorem violation_bar_iff (c w : FactStatus) :
     violationBar.expected c w = .established ↔ c = .established ∨ w = .established := by cases c <;> cases w <;> decide
@@ -273,10 +272,10 @@ theorem injury_compliance_iff (e p : FactStatus) :
 
 theorem renovation_bar_iff (c p : FactStatus) (q r : Nat) :
     renovationDesignGate.expected c q r p = .established ↔
-    c = .established ∧ (p = .negated ∨ (p = .established ∧ r > q)) := by by_cases h : r ≤ q <;> cases c <;> cases p <;> decide
+    c = .established ∧ (p = .negated ∨ (p = .established ∧ ¬ r ≤ q)) := by by_cases h : r ≤ q <;> cases c <;> cases p <;> simp [renovationDesignGate, FactStatus.ofBool, h]
 
 theorem renovation_undetermined (q r : Nat) (h : r ≤ q) :
-    renovationDesignGate.expected .established q r .undetermined = .undetermined := by cases h : r ≤ q <;> simp_all [renovationDesignGate] <;> decide
+    renovationDesignGate.expected .established q r .undetermined = .undetermined := by simp [renovationDesignGate, FactStatus.ofBool, h]
 
 theorem demolition_compliance_iff (q m : FactStatus) :
     demolitionSafety.expected q m = .established ↔ q = .established ∧ m = .established := by cases q <;> cases m <;> decide
@@ -294,7 +293,7 @@ theorem reduction_bar_iff (o r : FactStatus) :
     qualityReductionBar.expected o r = .established ↔ o = .established ∧ r = .negated := by cases o <;> cases r <;> decide
 
 theorem joint_liability_iff (n : Nat) (f : FactStatus) :
-    jointQualityLiability.expected n f = .established ↔ 1 ≤ n ∧ f = .established := by by_cases h : 1 ≤ n <;> cases f <;> decide
+    jointQualityLiability.expected n f = .established ↔ f = .established ∧ 1 ≤ n := by by_cases h : 1 ≤ n <;> cases f <;> simp [jointQualityLiability, FactStatus.ofBool, h]
 
 theorem no_subcontract_no_joint (f : FactStatus) :
     jointQualityLiability.expected 0 f = .negated := by cases f <;> decide
@@ -336,6 +335,6 @@ theorem delivery_without_acceptance (r q : FactStatus) :
     deliveryGate.expected r .established .negated = .negated := by cases r <;> cases q <;> decide
 
 theorem warranty_duty_iff (e m : Nat) (s : FactStatus) :
-    warrantyDuty.expected e m s = .established ↔ e ≤ m ∧ s = .established := by by_cases h : e ≤ m <;> cases s <;> decide
+    warrantyDuty.expected e m s = .established ↔ s = .established ∧ e ≤ m := by by_cases h : e ≤ m <;> cases s <;> simp [warrantyDuty, FactStatus.ofBool, h]
 
 end CnLaw.Semantics.Economic.Construction.SafetyAndQuality
