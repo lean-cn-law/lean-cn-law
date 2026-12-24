@@ -46,5 +46,29 @@
     "article": "67",
     "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
     "theorem": "CnLaw.Semantics.GrasslandRestoration.art67Candidates_disagree_and_pending"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art66Remedy_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67LiteralRemedy_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art68Remedy_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67Fine_zero_gains_undetermined"
   }
 ]

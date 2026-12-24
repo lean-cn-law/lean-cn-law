@@ -124,12 +124,28 @@ some g 表示存在违法所得且金额为 g 分（g 须为正数，some 0 视�
 @[legal_model] def art67Violation (f : Art67Facts) : FactStatus :=
   forbiddenActivity ⟨f.area, f.plantDigging, f.otherDestruction⟩
 
-/-- 罚款立法模式：无罚款、可以并处的裁量罚款、应当并处的强制罚款。 -/
-@[legal_model] inductive FineMode where
-  | none
+/-- 罚款立法模式：可以并处的裁量罚款、应当并处的强制罚款。第66条为「并处」
+（强制），第67、68条为「可以并处」（裁量）；无依据的「无罚款」闲置分支已移除。 -/
+@[legal_model, legal_non_action] inductive FineMode where
   | discretionary
   | mandatory
   deriving DecidableEq, Repr
+
+/-- 罚款立法模式来源：第66条「并处」与第67条「可以并处」逐词列举。 -/
+@[legal_model] def fineModeList : LegalModel (List FineMode) :=
+  ⟨{ source := art66
+     methods := [.literal]
+     supporting := [⟨art67, .relatedProvision, "第67条、第68条规定「可以并处」的裁量罚款模式。"⟩]
+     conclusion := "第66条规定「并处」的强制罚款模式，第67、68条规定「可以并处」的裁量罚款模式，罚款立法模式分列两类。"
+     scopeNote := "仅登记两种罚款立法模式及其原文用语，不判断个案是否罚款、罚款数额或具体适用。" },
+   [.discretionary, .mandatory]⟩
+
+@[legal_model] def fineModeMapping : LegalModel.EnumerationMapping fineModeList :=
+  { entries := [("可以并处", [.discretionary]), ("并处", [.mandatory])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 /-- 一般责任后果字段。orderRestoreVegetation 由具体条文是否列明恢复植被决定；
 fineDuty 表示罚款后果可适用，fineIsMandatory 区分强制“并处”与裁量“可以并处”。 -/
@@ -148,9 +164,7 @@ fineDuty 表示罚款后果可适用，fineIsMandatory 区分强制“并处”�
   { orderStop := violation
     orderRestoreVegetation := violation.and (FactStatus.ofBool restoreVegetation)
     confiscate := violation
-    fineDuty := match fineMode with
-      | .none => .negated
-      | _ => violation
+    fineDuty := violation
     fineIsMandatory := match fineMode with
       | .mandatory => true
       | _ => false
@@ -262,6 +276,15 @@ theorem art67Fine_boundaries (g : Nat) (hg : 0 < g) :
   have hnotlow : ¬ (g ≤ g - 1) := by omega
   simp [art67FineRange, FactStatus.ofBool, hg, h5, hnot5, hnotlow]
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+第67条非法编码：对任意自然数金额 a，`some 0` 表示“有违法所得但金额为零”的非法输入，
+两款均明确承诺保留未定，不得把该格错判为否；`none` 配 1 分为是的对照保留。 -/
+theorem art67Fine_zero_gains_undetermined (a : Nat) :
+    art67FineRange (some 0) a = .undetermined ∧
+    art67FineRange none 1 = .established := by
+  have : ¬ (0 < 0) := by omega
+  simp [art67FineRange, FactStatus.ofBool, this]
+
 /-- 第66条、第68条对照条款的恢复植被后果。 -/
 @[legal_model] def art66Remedy (violation loss : FactStatus) : Remedy :=
   applyRemedy true .mandatory violation loss
@@ -290,7 +313,8 @@ theorem art67Fine_boundaries (g : Nat) (hg : 0 < g) :
     art68Remedy
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-第66条与第68条均在违法成立时触发限期恢复植被；第67条自身不列明该后果。 -/
+第66条与第68条均在违法成立时触发限期恢复植被；第67条自身不列明该后果。
+无损（损失否定）情形下的对照算例。 -/
 theorem neighboring_restoration_contrast :
     (art66Remedy .established .negated).orderRestoreVegetation = .established ∧
     (art66Remedy .established .negated).fineDuty = .established ∧
@@ -301,6 +325,60 @@ theorem neighboring_restoration_contrast :
     (art67Remedy .established .negated).fineIsMandatory = false := by
   simp [art66Remedy, art68Remedy, art67Remedy, applyRemedy,
     FactStatus.and, FactStatus.ofBool]
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第66条在尚不够刑事处罚的行政前提成立时，对任意损失三态均责令停止、限期恢复、
+没收、并处罚款且罚款为强制；赔偿随损失成立、否定、未定三态逐一对应。 -/
+theorem art66Remedy_iff (loss : FactStatus) :
+    (art66Remedy .established loss).orderStop = .established ∧
+    (art66Remedy .established loss).orderRestoreVegetation = .established ∧
+    (art66Remedy .established loss).confiscate = .established ∧
+    (art66Remedy .established loss).fineDuty = .established ∧
+    (art66Remedy .established loss).fineIsMandatory = true ∧
+    ((art66Remedy .established loss).compensation = .established ↔
+      loss = .established) ∧
+    ((art66Remedy .established loss).compensation = .negated ↔
+      loss = .negated) ∧
+    ((art66Remedy .established loss).compensation = .undetermined ↔
+      loss = .undetermined) := by
+  cases loss <;> simp [art66Remedy, applyRemedy, FactStatus.and, FactStatus.ofBool] <;>
+    decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第67条字面后果在违法成立时，对任意损失三态均不列明限期恢复植被，但责令停止、
+没收与裁量罚款仍适用；赔偿随损失成立、否定、未定三态逐一对应。 -/
+theorem art67LiteralRemedy_iff (loss : FactStatus) :
+    (art67Remedy .established loss).orderStop = .established ∧
+    (art67Remedy .established loss).orderRestoreVegetation = .negated ∧
+    (art67Remedy .established loss).confiscate = .established ∧
+    (art67Remedy .established loss).fineDuty = .established ∧
+    (art67Remedy .established loss).fineIsMandatory = false ∧
+    ((art67Remedy .established loss).compensation = .established ↔
+      loss = .established) ∧
+    ((art67Remedy .established loss).compensation = .negated ↔
+      loss = .negated) ∧
+    ((art67Remedy .established loss).compensation = .undetermined ↔
+      loss = .undetermined) := by
+  cases loss <;> simp [art67Remedy, applyRemedy, FactStatus.and, FactStatus.ofBool] <;>
+    decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第68条在违法采土采砂采石行政前提成立时，对任意损失三态均责令停止、限期恢复、
+没收，并单独约束可并处罚款可适用且为裁量罚款（非强制）；赔偿随损失三态逐一对应。 -/
+theorem art68Remedy_iff (loss : FactStatus) :
+    (art68Remedy .established loss).orderStop = .established ∧
+    (art68Remedy .established loss).orderRestoreVegetation = .established ∧
+    (art68Remedy .established loss).confiscate = .established ∧
+    (art68Remedy .established loss).fineDuty = .established ∧
+    (art68Remedy .established loss).fineIsMandatory = false ∧
+    ((art68Remedy .established loss).compensation = .established ↔
+      loss = .established) ∧
+    ((art68Remedy .established loss).compensation = .negated ↔
+      loss = .negated) ∧
+    ((art68Remedy .established loss).compensation = .undetermined ↔
+      loss = .undetermined) := by
+  cases loss <;> simp [art68Remedy, applyRemedy, FactStatus.and, FactStatus.ofBool] <;>
+    decide
 
 /-- 候选解释比较用事实，不进入现行规则集。 -/
 @[legal_auxiliary "合成比较用例：脆弱区采挖植物但未证明损失"]
