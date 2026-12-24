@@ -109,6 +109,108 @@ private theorem and_eq_negated_iff (a b : FactStatus) :
     a.and b = .negated ↔ a = .negated ∨ b = .negated := by
   cases a <;> cases b <;> decide
 
+/-- 三值合取未定成立条件，供独立三态充要定理化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值合取未定成立条件，供独立三态充要定理化简"]
+private theorem and_eq_undetermined_iff (a b : FactStatus) :
+    a.and b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+/-- 三值否定与否定态对照，供独立三态充要定理化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值否定与否定态对照，供独立三态充要定理化简"]
+private theorem not_eq_negated_iff (a : FactStatus) :
+    a.not = .negated ↔ a = .established := by
+  cases a <;> decide
+
+/-- 三值否定与未定态对照，供独立三态充要定理化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值否定与未定态对照，供独立三态充要定理化简"]
+private theorem not_eq_undetermined_iff (a : FactStatus) :
+    a.not = .undetermined ↔ a = .undetermined := by
+  cases a <;> decide
+
+/-- 三态中未定即非成立且非否定，供未定充要条件化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三态中未定即非成立且非否定，供未定充要条件化简"]
+private theorem eq_undetermined_iff (a : FactStatus) :
+    a = .undetermined ↔ a ≠ .established ∧ a ≠ .negated := by
+  cases a <;> decide
+
+/-- 三值析取否定成立条件，供并列路径未定条件化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值析取否定成立条件，供并列路径未定条件化简"]
+private theorem or_eq_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
+/-- 三值析取未定成立条件，供并列路径未定条件化简。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值析取未定成立条件，供并列路径未定条件化简"]
+private theorem or_eq_undetermined_iff (a b : FactStatus) :
+    a.or b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧
+        (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+/-- 三值全称合取否定成立条件，供评估要件逐项对照。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值全称合取否定成立条件，供评估要件逐项对照"]
+private theorem all_eq_negated_iff : ∀ (xs : List FactStatus),
+    FactStatus.all xs = .negated ↔ ∃ x ∈ xs, x = .negated
+  | [] => by simp [FactStatus.all]
+  | x :: xs => by
+    have ih := all_eq_negated_iff xs
+    simp only [FactStatus.all, and_eq_negated_iff, ih, List.mem_cons]
+    constructor
+    · rintro (h | ⟨y, hy, hyneg⟩)
+      · exact ⟨x, Or.inl rfl, h⟩
+      · exact ⟨y, Or.inr hy, hyneg⟩
+    · rintro ⟨y, rfl | hy, hyneg⟩
+      · exact Or.inl hyneg
+      · exact Or.inr ⟨y, hy, hyneg⟩
+
+/-- 三值全称合取未定成立条件，供评估要件逐项对照。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "三值全称合取未定成立条件，供评估要件逐项对照"]
+private theorem all_eq_undetermined_iff : ∀ (xs : List FactStatus),
+    FactStatus.all xs = .undetermined ↔
+      (∀ x ∈ xs, x ≠ .negated) ∧ (∃ x ∈ xs, x = .undetermined)
+  | [] => by simp [FactStatus.all]
+  | x :: xs => by
+    have ih := all_eq_undetermined_iff xs
+    have hn := all_eq_negated_iff xs
+    rw [show FactStatus.all (x :: xs) = x.and (FactStatus.all xs) from rfl]
+    rw [and_eq_undetermined_iff]
+    constructor
+    · rintro ⟨hxne, hrestne, hxund | hrestund⟩
+      · constructor
+        · intro y hy
+          rcases List.mem_cons.mp hy with rfl | hy
+          · exact hxne
+          · intro hyneg
+            exact hrestne (hn.2 ⟨y, hy, hyneg⟩)
+        · exact ⟨x, by simp, hxund⟩
+      · constructor
+        · intro y hy
+          rcases List.mem_cons.mp hy with rfl | hy
+          · exact hxne
+          · exact (ih.1 hrestund).1 y hy
+        · obtain ⟨y, hy, hyund⟩ := (ih.1 hrestund).2
+          exact ⟨y, by simp [hy], hyund⟩
+    · rintro ⟨hne, y, hy, hyund⟩
+      have hx_ne : x ≠ .negated := hne x (by simp)
+      have hrest_ne : FactStatus.all xs ≠ .negated := by
+        intro h
+        obtain ⟨z, hz, hzneg⟩ := hn.1 h
+        exact hne z (by simp [hz]) hzneg
+      rcases List.mem_cons.mp hy with hxy | hy'
+      · exact ⟨hx_ne, hrest_ne, Or.inl (hxy ▸ hyund)⟩
+      · have hrest_und : FactStatus.all xs = .undetermined :=
+          ih.2 ⟨fun z hz => hne z (by simp [hz]), ⟨y, hy', hyund⟩⟩
+        exact ⟨hx_ne, hrest_ne, Or.inr hrest_und⟩
+
 /-! ## 第 83 条：要求提供信息、提供义务与保密义务 -/
 
 @[legal_model] structure InfoRequest where
@@ -327,6 +429,156 @@ theorem personalInfoBreach_iff (r : PersonalInfoHandling) :
   simp [personalInfoDuties, FactStatus.and_eq_established_iff,
     not_eq_established_iff, and_eq_negated_iff, FactStatus.or_eq_negated_iff, and_assoc]
 
+/-- 第85条前句：目的限制与销毁义务各自完整对照独立三态条件。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem personalInfoPurpose_threeState_iff (r : PersonalInfoHandling) :
+    ((personalInfoDuties r).purposeBreach = .established ↔
+      r.obtainedForDuty = .established ∧ r.usedOutsideResponse = .established) ∧
+    ((personalInfoDuties r).purposeBreach = .negated ↔
+      r.obtainedForDuty = .negated ∨ r.usedOutsideResponse = .negated) ∧
+    ((personalInfoDuties r).purposeBreach = .undetermined ↔
+      r.obtainedForDuty ≠ .negated ∧ r.usedOutsideResponse ≠ .negated ∧
+      (r.obtainedForDuty = .undetermined ∨ r.usedOutsideResponse = .undetermined)) ∧
+    ((personalInfoDuties r).destructionDuty = .established ↔
+      r.obtainedForDuty = .established ∧ r.responseWorkEnded = .established) ∧
+    ((personalInfoDuties r).destructionDuty = .negated ↔
+      r.obtainedForDuty = .negated ∨ r.responseWorkEnded = .negated) ∧
+    ((personalInfoDuties r).destructionDuty = .undetermined ↔
+      r.obtainedForDuty ≠ .negated ∧ r.responseWorkEnded ≠ .negated ∧
+      (r.obtainedForDuty = .undetermined ∨ r.responseWorkEnded = .undetermined)) := by
+  simp [personalInfoDuties, FactStatus.and_eq_established_iff, and_eq_negated_iff,
+    and_eq_undetermined_iff]
+
+/-- 第85条后句：评估例外八项要件各自完整对照成立、否定、未定三态。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem personalInfoException_threeState_iff (r : PersonalInfoHandling) :
+    ((personalInfoDuties r).exceptionQualified = .established ↔
+      ∀ x ∈ [r.obtainedForDuty, r.responseWorkEnded, r.evidenceOrAssessmentNeed,
+        r.legalityAssessed, r.necessityAssessed, r.securityAssessed,
+        r.protectiveAndDisposalMeasures, r.strictLawfulUse], x = .established) ∧
+    ((personalInfoDuties r).exceptionQualified = .negated ↔
+      ∃ x ∈ [r.obtainedForDuty, r.responseWorkEnded, r.evidenceOrAssessmentNeed,
+        r.legalityAssessed, r.necessityAssessed, r.securityAssessed,
+        r.protectiveAndDisposalMeasures, r.strictLawfulUse], x = .negated) ∧
+    ((personalInfoDuties r).exceptionQualified = .undetermined ↔
+      (∀ x ∈ [r.obtainedForDuty, r.responseWorkEnded, r.evidenceOrAssessmentNeed,
+        r.legalityAssessed, r.necessityAssessed, r.securityAssessed,
+        r.protectiveAndDisposalMeasures, r.strictLawfulUse], x ≠ .negated) ∧
+      (∃ x ∈ [r.obtainedForDuty, r.responseWorkEnded, r.evidenceOrAssessmentNeed,
+        r.legalityAssessed, r.necessityAssessed, r.securityAssessed,
+        r.protectiveAndDisposalMeasures, r.strictLawfulUse], x = .undetermined)) := by
+  simp [personalInfoDuties, FactStatus.all_eq_established_iff,
+    all_eq_negated_iff, all_eq_undetermined_iff]
+
+/-- 留存与延期销毁两条路径各自完整对照独立三态条件。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem personalInfoRetentionTracks_threeState_iff (r : PersonalInfoHandling) :
+    ((personalInfoDuties r).retainPermitted = .established ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .established ∧ r.retaining = .established) ∧
+    ((personalInfoDuties r).retainPermitted = .negated ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .negated ∨ r.retaining = .negated) ∧
+    ((personalInfoDuties r).retainPermitted = .undetermined ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] ≠ .negated ∧ r.retaining ≠ .negated ∧
+      (FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .undetermined ∨ r.retaining = .undetermined)) ∧
+    ((personalInfoDuties r).deferDestructionPermitted = .established ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .established ∧ r.deferringDestruction = .established) ∧
+    ((personalInfoDuties r).deferDestructionPermitted = .negated ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .negated ∨ r.deferringDestruction = .negated) ∧
+    ((personalInfoDuties r).deferDestructionPermitted = .undetermined ↔
+      FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] ≠ .negated ∧ r.deferringDestruction ≠ .negated ∧
+      (FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .undetermined ∨ r.deferringDestruction = .undetermined)) := by
+  simp [personalInfoDuties, FactStatus.and_eq_established_iff, and_eq_negated_iff,
+    and_eq_undetermined_iff]
+
+/-- 销毁义务违反完整对照独立三态条件：成立须义务触发、未销毁且无合格例外；
+否定或为触发前提否定、已销毁，或例外与留存路径齐备；未定为既非成立亦非否定。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem personalInfoBreach_threeState_iff (r : PersonalInfoHandling) :
+    ((personalInfoDuties r).destructionBreach = .established ↔
+      r.obtainedForDuty = .established ∧ r.responseWorkEnded = .established ∧
+      r.destroyed = .negated ∧
+      ((∃ x ∈ [r.obtainedForDuty, r.responseWorkEnded,
+          r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+          r.securityAssessed, r.protectiveAndDisposalMeasures,
+          r.strictLawfulUse], x = .negated) ∨
+        (r.retaining = .negated ∧ r.deferringDestruction = .negated))) ∧
+    ((personalInfoDuties r).destructionBreach = .negated ↔
+      (r.obtainedForDuty = .negated ∨ r.responseWorkEnded = .negated) ∨
+      r.destroyed = .established ∨
+      (FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+        r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+        r.securityAssessed, r.protectiveAndDisposalMeasures,
+        r.strictLawfulUse] = .established ∧
+        (r.retaining = .established ∨ r.deferringDestruction = .established))) ∧
+    ((personalInfoDuties r).destructionBreach = .undetermined ↔
+      ¬(r.obtainedForDuty = .established ∧ r.responseWorkEnded = .established ∧
+        r.destroyed = .negated ∧
+        ((∃ x ∈ [r.obtainedForDuty, r.responseWorkEnded,
+            r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+            r.securityAssessed, r.protectiveAndDisposalMeasures,
+            r.strictLawfulUse], x = .negated) ∨
+          (r.retaining = .negated ∧ r.deferringDestruction = .negated))) ∧
+      ¬((r.obtainedForDuty = .negated ∨ r.responseWorkEnded = .negated) ∨
+        r.destroyed = .established ∨
+        (FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+          r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+          r.securityAssessed, r.protectiveAndDisposalMeasures,
+          r.strictLawfulUse] = .established ∧
+          (r.retaining = .established ∨ r.deferringDestruction = .established)))) := by
+  have hE : ((personalInfoDuties r).destructionBreach = .established) ↔
+      (r.obtainedForDuty = .established ∧ r.responseWorkEnded = .established ∧
+        r.destroyed = .negated ∧
+        ((∃ x ∈ [r.obtainedForDuty, r.responseWorkEnded,
+            r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+            r.securityAssessed, r.protectiveAndDisposalMeasures,
+            r.strictLawfulUse], x = .negated) ∨
+          (r.retaining = .negated ∧ r.deferringDestruction = .negated))) := by
+    simp [personalInfoDuties, FactStatus.and_eq_established_iff, and_eq_negated_iff,
+      not_eq_established_iff, FactStatus.or_eq_negated_iff, all_eq_negated_iff,
+      and_assoc]
+  have hN : ((personalInfoDuties r).destructionBreach = .negated) ↔
+      ((r.obtainedForDuty = .negated ∨ r.responseWorkEnded = .negated) ∨
+        r.destroyed = .established ∨
+        (FactStatus.all [r.obtainedForDuty, r.responseWorkEnded,
+          r.evidenceOrAssessmentNeed, r.legalityAssessed, r.necessityAssessed,
+          r.securityAssessed, r.protectiveAndDisposalMeasures,
+          r.strictLawfulUse] = .established ∧
+          (r.retaining = .established ∨ r.deferringDestruction = .established))) := by
+    simp [personalInfoDuties, and_eq_negated_iff, not_eq_negated_iff,
+      FactStatus.and_eq_established_iff, FactStatus.all_eq_established_iff,
+      or_eq_established_iff, and_assoc, or_assoc]
+  refine ⟨hE, hN, ?_⟩
+  rw [eq_undetermined_iff]
+  constructor
+  · rintro ⟨hne, hnn⟩
+    exact ⟨fun h => hne (hE.mpr h), fun h => hnn (hN.mpr h)⟩
+  · rintro ⟨hne, hnn⟩
+    exact ⟨fun h => hne (hE.mp h), fun h => hnn (hN.mp h)⟩
+
 /-- 合成对照：即使留存，也须评估例外齐备；延期销毁不得由留存字段冒充。
 防误报；不作为缺陷入库；待法学复核。 -/
 example :
@@ -373,11 +625,64 @@ theorem responseEndDuties_iff (r : ResponseEndRecord) :
       r.unifiedLeadOrOrganizingGovernment = .established := by
   simp [responseEndDuties, FactStatus.and_eq_established_iff]
 
+/-- 第86条四项义务逐分量的完整三态充要条件：成立须威胁受控或消除且主体合格；
+否定为任一前提否定；未定为二者均非否定且至少一项未定。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem responseEndDuties_threeState_iff (r : ResponseEndRecord) :
+    ((responseEndDuties r).declareTermination = .established ↔
+      r.threatControlledOrEliminated = .established ∧
+      r.unifiedLeadOrOrganizingGovernment = .established) ∧
+    ((responseEndDuties r).declareTermination = .negated ↔
+      r.threatControlledOrEliminated = .negated ∨
+      r.unifiedLeadOrOrganizingGovernment = .negated) ∧
+    ((responseEndDuties r).declareTermination = .undetermined ↔
+      r.threatControlledOrEliminated ≠ .negated ∧
+      r.unifiedLeadOrOrganizingGovernment ≠ .negated ∧
+      (r.threatControlledOrEliminated = .undetermined ∨
+        r.unifiedLeadOrOrganizingGovernment = .undetermined)) ∧
+    ((responseEndDuties r).stopMeasures = .established ↔
+      r.threatControlledOrEliminated = .established ∧
+      r.unifiedLeadOrOrganizingGovernment = .established) ∧
+    ((responseEndDuties r).stopMeasures = .negated ↔
+      r.threatControlledOrEliminated = .negated ∨
+      r.unifiedLeadOrOrganizingGovernment = .negated) ∧
+    ((responseEndDuties r).stopMeasures = .undetermined ↔
+      r.threatControlledOrEliminated ≠ .negated ∧
+      r.unifiedLeadOrOrganizingGovernment ≠ .negated ∧
+      (r.threatControlledOrEliminated = .undetermined ∨
+        r.unifiedLeadOrOrganizingGovernment = .undetermined)) ∧
+    ((responseEndDuties r).preventiveMeasures = .established ↔
+      r.threatControlledOrEliminated = .established ∧
+      r.unifiedLeadOrOrganizingGovernment = .established) ∧
+    ((responseEndDuties r).preventiveMeasures = .negated ↔
+      r.threatControlledOrEliminated = .negated ∨
+      r.unifiedLeadOrOrganizingGovernment = .negated) ∧
+    ((responseEndDuties r).preventiveMeasures = .undetermined ↔
+      r.threatControlledOrEliminated ≠ .negated ∧
+      r.unifiedLeadOrOrganizingGovernment ≠ .negated ∧
+      (r.threatControlledOrEliminated = .undetermined ∨
+        r.unifiedLeadOrOrganizingGovernment = .undetermined)) ∧
+    ((responseEndDuties r).restoreOrder = .established ↔
+      r.threatControlledOrEliminated = .established ∧
+      r.unifiedLeadOrOrganizingGovernment = .established) ∧
+    ((responseEndDuties r).restoreOrder = .negated ↔
+      r.threatControlledOrEliminated = .negated ∨
+      r.unifiedLeadOrOrganizingGovernment = .negated) ∧
+    ((responseEndDuties r).restoreOrder = .undetermined ↔
+      r.threatControlledOrEliminated ≠ .negated ∧
+      r.unifiedLeadOrOrganizingGovernment ≠ .negated ∧
+      (r.threatControlledOrEliminated = .undetermined ∨
+        r.unifiedLeadOrOrganizingGovernment = .undetermined)) := by
+  simp [responseEndDuties, FactStatus.and_eq_established_iff, and_eq_negated_iff,
+    and_eq_undetermined_iff]
+
 example :
     let r : ResponseEndRecord := ⟨.established, .established⟩
     responseEndDuties r = ⟨.established, .established, .established, .established⟩ ∧
     responseEndDuties { r with unifiedLeadOrOrganizingGovernment := .undetermined } =
-      ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ := by decide
+      ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩ ∧
+    responseEndDuties { r with threatControlledOrEliminated := .negated } =
+      ⟨.negated, .negated, .negated, .negated⟩ := by decide
 
 /-! ## 第 87 条：调查评估、恢复重建计划与恢复社会秩序 -/
 
@@ -550,6 +855,76 @@ theorem archiveMaterial_iff (r : ArchiveMaterialRecord) :
       r.transferredToRelevantArchive = .negated) := by
   simp [archiveMaterialDuties, FactStatus.and_eq_established_iff, not_eq_established_iff]
 
+/-- 第94条前句：四项机制义务逐项完整对照国家档案主管部门身份的成立、否定、未定三态。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem archiveMechanism_threeState_iff (r : ArchiveMechanismRecord) :
+    ((archiveMechanismDuties r).collectionMechanism = .established ↔
+      r.isNationalArchiveAuthority = .established) ∧
+    ((archiveMechanismDuties r).collectionMechanism = .negated ↔
+      r.isNationalArchiveAuthority = .negated) ∧
+    ((archiveMechanismDuties r).collectionMechanism = .undetermined ↔
+      r.isNationalArchiveAuthority = .undetermined) ∧
+    ((archiveMechanismDuties r).sortingMechanism = .established ↔
+      r.isNationalArchiveAuthority = .established) ∧
+    ((archiveMechanismDuties r).sortingMechanism = .negated ↔
+      r.isNationalArchiveAuthority = .negated) ∧
+    ((archiveMechanismDuties r).sortingMechanism = .undetermined ↔
+      r.isNationalArchiveAuthority = .undetermined) ∧
+    ((archiveMechanismDuties r).protectionMechanism = .established ↔
+      r.isNationalArchiveAuthority = .established) ∧
+    ((archiveMechanismDuties r).protectionMechanism = .negated ↔
+      r.isNationalArchiveAuthority = .negated) ∧
+    ((archiveMechanismDuties r).protectionMechanism = .undetermined ↔
+      r.isNationalArchiveAuthority = .undetermined) ∧
+    ((archiveMechanismDuties r).utilizationMechanism = .established ↔
+      r.isNationalArchiveAuthority = .established) ∧
+    ((archiveMechanismDuties r).utilizationMechanism = .negated ↔
+      r.isNationalArchiveAuthority = .negated) ∧
+    ((archiveMechanismDuties r).utilizationMechanism = .undetermined ↔
+      r.isNationalArchiveAuthority = .undetermined) := by
+  simp [archiveMechanismDuties]
+
+/-- 第94条后句：归档与移交义务及其待完成状态逐项完整对照成立、否定、未定三态。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem archiveMaterial_threeState_iff (r : ArchiveMaterialRecord) :
+    ((archiveMaterialDuties r).archiveDuty = .established ↔
+      r.formedInResponseWork = .established) ∧
+    ((archiveMaterialDuties r).archiveDuty = .negated ↔
+      r.formedInResponseWork = .negated) ∧
+    ((archiveMaterialDuties r).archiveDuty = .undetermined ↔
+      r.formedInResponseWork = .undetermined) ∧
+    ((archiveMaterialDuties r).transferDuty = .established ↔
+      r.formedInResponseWork = .established) ∧
+    ((archiveMaterialDuties r).transferDuty = .negated ↔
+      r.formedInResponseWork = .negated) ∧
+    ((archiveMaterialDuties r).transferDuty = .undetermined ↔
+      r.formedInResponseWork = .undetermined) ∧
+    ((archiveMaterialDuties r).archivePending = .established ↔
+      r.formedInResponseWork = .established ∧
+      r.archivedAccordingToStateRules = .negated) ∧
+    ((archiveMaterialDuties r).archivePending = .negated ↔
+      r.formedInResponseWork = .negated ∨
+      r.archivedAccordingToStateRules = .established) ∧
+    ((archiveMaterialDuties r).archivePending = .undetermined ↔
+      r.formedInResponseWork ≠ .negated ∧
+      r.archivedAccordingToStateRules ≠ .established ∧
+      (r.formedInResponseWork = .undetermined ∨
+        r.archivedAccordingToStateRules = .undetermined)) ∧
+    ((archiveMaterialDuties r).transferPending = .established ↔
+      r.formedInResponseWork = .established ∧
+      r.transferredToRelevantArchive = .negated) ∧
+    ((archiveMaterialDuties r).transferPending = .negated ↔
+      r.formedInResponseWork = .negated ∨
+      r.transferredToRelevantArchive = .established) ∧
+    ((archiveMaterialDuties r).transferPending = .undetermined ↔
+      r.formedInResponseWork ≠ .negated ∧
+      r.transferredToRelevantArchive ≠ .established ∧
+      (r.formedInResponseWork = .undetermined ∨
+        r.transferredToRelevantArchive = .undetermined)) := by
+  simp [archiveMaterialDuties, FactStatus.and_eq_established_iff, and_eq_negated_iff,
+    and_eq_undetermined_iff, not_eq_established_iff, not_eq_negated_iff,
+    not_eq_undetermined_iff]
+
 /-- 待完成状态示例：材料已按国家规定归档但尚未移交时，`transferPending` 成立；这仅是待完成
 状态，不表示逾期或违法，具体移交期限、提前移交条件与国家规定由外部规范核定。 -/
 example :
@@ -662,6 +1037,138 @@ theorem handoverStatus_iff (c : HandoverCase) :
       c.formedInResponse = .established ∧ c.containsPersonalInfo = .established) := by
   simp [handoverStatus, FactStatus.all_eq_established_iff, FactStatus.and_eq_established_iff,
     and_assoc]
+
+/-- 第85、94条复合场景：评估例外、销毁触发、归档触发与字面冲突四项输出逐项完整对照
+成立、否定、未定三态条件。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem handoverStatus_threeState_iff (c : HandoverCase) :
+    ((handoverStatus c).exceptionQualified = .established ↔
+      ∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .established) ∧
+    ((handoverStatus c).exceptionQualified = .negated ↔
+      ∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .negated) ∧
+    ((handoverStatus c).exceptionQualified = .undetermined ↔
+      (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x ≠ .negated) ∧
+      (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .undetermined)) ∧
+    ((handoverStatus c).deletionRequired = .established ↔
+      c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+      (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .negated)) ∧
+    ((handoverStatus c).deletionRequired = .negated ↔
+      (c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+      (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .established)) ∧
+    ((handoverStatus c).deletionRequired = .undetermined ↔
+      ¬(c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+        (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .negated)) ∧
+      ¬((c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+        (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .established))) ∧
+    ((handoverStatus c).archiveRequired = .established ↔
+      c.formedInResponse = .established) ∧
+    ((handoverStatus c).archiveRequired = .negated ↔
+      c.formedInResponse = .negated) ∧
+    ((handoverStatus c).archiveRequired = .undetermined ↔
+      c.formedInResponse = .undetermined) ∧
+    ((handoverStatus c).literalConflictTrigger = .established ↔
+      (c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+        (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .negated) ∧
+        c.formedInResponse = .established ∧ c.containsPersonalInfo = .established)) ∧
+    ((handoverStatus c).literalConflictTrigger = .negated ↔
+      (((c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+        (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .established)) ∨
+        c.formedInResponse = .negated ∨ c.containsPersonalInfo = .negated)) ∧
+    ((handoverStatus c).literalConflictTrigger = .undetermined ↔
+      ¬(c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+        (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .negated) ∧
+        c.formedInResponse = .established ∧ c.containsPersonalInfo = .established) ∧
+      ¬(((c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+        (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .established)) ∨
+        c.formedInResponse = .negated ∨ c.containsPersonalInfo = .negated)) := by
+  have hQe : ((handoverStatus c).exceptionQualified = .established) ↔
+      ∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .established := by
+    simp [handoverStatus, FactStatus.all_eq_established_iff]
+  have hQn : ((handoverStatus c).exceptionQualified = .negated) ↔
+      ∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .negated := by
+    simp [handoverStatus, all_eq_negated_iff]
+  have hQu : ((handoverStatus c).exceptionQualified = .undetermined) ↔
+      (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x ≠ .negated) ∧
+      (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .undetermined) := by
+    simp [handoverStatus, all_eq_undetermined_iff]
+  have hE_del : ((handoverStatus c).deletionRequired = .established) ↔
+      c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+      (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .negated) := by
+    simp [handoverStatus, FactStatus.and_eq_established_iff, not_eq_established_iff,
+      all_eq_negated_iff, and_assoc]
+  have hN_del : ((handoverStatus c).deletionRequired = .negated) ↔
+      (c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+      (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+        c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+        c.protectiveMeasures, c.strictLawfulUse], x = .established) := by
+    simp [handoverStatus, and_eq_negated_iff, not_eq_negated_iff,
+      FactStatus.all_eq_established_iff, or_assoc]
+  have hE_lit : ((handoverStatus c).literalConflictTrigger = .established) ↔
+      (c.obtainedForDuty = .established ∧ c.responseEnded = .established ∧
+        (∃ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .negated) ∧
+        c.formedInResponse = .established ∧ c.containsPersonalInfo = .established) := by
+    simp [handoverStatus, FactStatus.and_eq_established_iff, not_eq_established_iff,
+      all_eq_negated_iff, and_assoc]
+  have hN_lit : ((handoverStatus c).literalConflictTrigger = .negated) ↔
+      (((c.obtainedForDuty = .negated ∨ c.responseEnded = .negated) ∨
+        (∀ x ∈ [c.obtainedForDuty, c.responseEnded, c.evidenceOrAssessmentNeed,
+          c.legalityAssessed, c.necessityAssessed, c.securityAssessed,
+          c.protectiveMeasures, c.strictLawfulUse], x = .established)) ∨
+        c.formedInResponse = .negated ∨ c.containsPersonalInfo = .negated) := by
+    simp [handoverStatus, and_eq_negated_iff, not_eq_negated_iff,
+      FactStatus.all_eq_established_iff, or_assoc]
+  refine ⟨hQe, hQn, hQu, hE_del, hN_del, ?_, ?_, ?_, ?_, hE_lit, hN_lit, ?_⟩
+  · rw [eq_undetermined_iff]
+    constructor
+    · rintro ⟨hne, hnn⟩
+      exact ⟨fun h => hne (hE_del.mpr h), fun h => hnn (hN_del.mpr h)⟩
+    · rintro ⟨hne, hnn⟩
+      exact ⟨fun h => hne (hE_del.mp h), fun h => hnn (hN_del.mp h)⟩
+  · simp [handoverStatus]
+  · simp [handoverStatus]
+  · simp [handoverStatus]
+  · rw [eq_undetermined_iff]
+    constructor
+    · rintro ⟨hne, hnn⟩
+      exact ⟨fun h => hne (hE_lit.mpr h), fun h => hnn (hN_lit.mpr h)⟩
+    · rintro ⟨hne, hnn⟩
+      exact ⟨fun h => hne (hE_lit.mp h), fun h => hnn (hN_lit.mp h)⟩
 
 /-- 第85条评估例外成立时，字面销毁要求被阻断，不能仍按一律立即销毁处理。
 防误报；不作为缺陷入库；待法学复核。 -/
