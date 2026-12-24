@@ -46,5 +46,17 @@
     "article": "46",
     "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
     "theorem": "CnLaw.Semantics.Quarantine.scope_candidates_unverified_and_disagree"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_other_negated_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_other_undetermined_iff"
   }
 ]
