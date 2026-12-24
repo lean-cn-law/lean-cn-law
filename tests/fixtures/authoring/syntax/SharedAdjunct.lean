@@ -403,7 +403,8 @@ private def conditionActionWord (key : Lean.Name) (id : ObjectId) : ClauseTree R
   (ClauseTree.writtenToken .VERB "act").withConditionInput key (some id)
 
 open CnLaw.Objects in
-private def actorConditionFixture (firstRole : UD.DepRel := .nsubj) :
+private def actorConditionFixture (firstRole : UD.DepRel := .nsubj)
+    (sharedAction : Bool := false) (group : ConditionGrouping := .any) :
     ClauseTree ReviewTypeBinding :=
   (ClauseTree.nativeClause .projection [
     ClauseTree.nativeClause .projection [
@@ -411,11 +412,23 @@ private def actorConditionFixture (firstRole : UD.DepRel := .nsubj) :
       conditionActionWord `first ⟨"fixture.first"⟩],
     (ClauseTree.nativeClause .projection [
       conditionActorWord "B" (.object ⟨"fixture.B"⟩),
-      conditionActionWord `second ⟨"fixture.second"⟩]).withDependency .conj
-  ]).withConditionGrouping .any
+      conditionActionWord `second (if sharedAction then ⟨"fixture.first"⟩ else ⟨"fixture.second"⟩)]).withDependency .conj
+  ]).withConditionGrouping group
 
 open CnLaw.Objects in
 #guard actorConditionFixture.conditionActors.toOption ==
-  some [(⟨"fixture.first"⟩, .object ⟨"fixture.A"⟩),
-    (⟨"fixture.second"⟩, .object ⟨"fixture.B"⟩)]
+  some [(`first, (⟨"fixture.first"⟩, .object ⟨"fixture.A"⟩)),
+    (`second, (⟨"fixture.second"⟩, .object ⟨"fixture.B"⟩))]
 #guard (actorConditionFixture .obj).conditionActors.toOption.isNone
+
+-- A single action identity may occur in two source clauses with distinct
+-- participants. A proof by B must not be copied to A or discarded as a duplicate.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let evidence : ObjectId → ObjectRef → FactStatus := fun action who =>
+    if action == ⟨"fixture.first"⟩ && who == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  ((actorConditionFixture .nsubj true .any).compileActorConditions.toOption.any fun p =>
+    p.inputs == [`first, `second] && p.evaluate evidence == .established) &&
+  ((actorConditionFixture .nsubj true .all).compileActorConditions.toOption.any fun p =>
+    p.evaluate evidence == .undetermined) &&
+  (actorConditionFixture .obj true).compileActorConditions.toOption.isNone

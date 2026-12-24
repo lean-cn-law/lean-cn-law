@@ -139,17 +139,16 @@ formalized_article article37
               model arrestModality : NKind := .prohibition =>
               model arrestRuleFromTree :=
                 (do
-                  let procedure ← CnLaw.Syntax.ClauseTree.compileBoundConditions
-                    (Facts := ObjectId → FactStatus) arrestProtection.syntax
+                  let procedure ← arrestProtection.syntax.compileActorConditions
                   return scopedRule (arrestProtection.arrestModality, arrestProtection.arrest)
                     fun (citizen, arrested, evidence) =>
                       FactStatus.and citizen (FactStatus.and arrested (procedure.evaluate evidence))) =>
               model safeguardFor :=
                 (CnLaw.Syntax.RelationClaims.linkedProhibition (Instant := CnLaw.TemporalValidity.Day)
                   .right personalFreedomInviolable.entitlement arrestProtection.arrestRuleFromTree
-                  defineCitizenship.citizenClass arrestProtection.syntax) =>
+                  defineCitizenship.citizenClass) =>
               model arrestStatusFromNationality :=
-                (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → FactStatus) => do
+                (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → ObjectRef → FactStatus) => do
                   let rule ← arrestProtection.arrestRuleFromTree
                   let citizenship := arrestProtection.citizenForArrest.activeStatus
                     (.established, person, prcNationality)
@@ -334,13 +333,13 @@ open arrestProtection (arrestRuleFromTree arrestStatusFromNationality)
 open prohibitDetentionAndSearch (freedomRuleForSyntax article37ConductStatusForEvidence)
 
 private abbrev ArrestFacts :=
-  FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)
+  FactStatus × FactStatus × FactStatus × (ObjectId → ObjectRef → FactStatus)
 
 -- Positional assignments are a test oracle, not an author-side model.
 private abbrev ArrestTestFacts :=
   FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus
 
-private def actionEvidence (a b c execution : FactStatus) (key : ObjectId) : FactStatus :=
+private def actionEvidence (a b c execution : FactStatus) (key : ObjectId) (_actor : ObjectRef) : FactStatus :=
   if key == arrestProtection.procuratorateApproval then a
   else if key == arrestProtection.procuratorateDecision then b
   else if key == arrestProtection.courtDecision then c
@@ -353,9 +352,10 @@ private def keyedArrestFacts : ArrestTestFacts → ArrestFacts
 
 private def positionalArrestFacts : ArrestFacts → ArrestTestFacts
   | (scope, citizen, arrest, evidence) =>
-    (scope, citizen, arrest, evidence arrestProtection.procuratorateApproval,
-      evidence arrestProtection.procuratorateDecision, evidence arrestProtection.courtDecision,
-      evidence arrestProtection.publicSecurityExecution)
+    (scope, citizen, arrest, evidence arrestProtection.procuratorateApproval arrestProtection.procuratorateOrganization,
+      evidence arrestProtection.procuratorateDecision arrestProtection.procuratorateOrganization,
+      evidence arrestProtection.courtDecision arrestProtection.courtOrganization,
+      evidence arrestProtection.publicSecurityExecution arrestProtection.publicSecurityOrganization)
 
 private def arrestNationalityTest (scope person nationality arrest a b c execution : FactStatus) :=
   arrestStatusFromNationality scope person nationality arrest (actionEvidence a b c execution)
@@ -933,7 +933,7 @@ private def result37 (rows : List Observation37) (event := event37) :=
   let power := { firstSentence.entitlement with effect := (NKind.power, personalFreedomInviolable.personalFreedom) }
   let query := fun kind rule rows =>
     CnLaw.Syntax.RelationClaims.linkedProhibition kind rule arrestRuleFromTree
-      PrivateProperty.protectListedOwnership.citizen arrestProtection.syntax
+      PrivateProperty.protectListedOwnership.citizen
       (data37 rows) person37
   let limitation := link37 ⟨"relation.restricts"⟩ arrestProtection.arrest true
   (match query .right power [protection37] with | .error .incompatibleEffects => true | _ => false) &&
@@ -944,14 +944,12 @@ private def result37 (rows : List Observation37) (event := event37) :=
 
 private def procedure37 (record : ObjectId) (issuer : CnLaw.Objects.ObjectRef) (act : ObjectId)
     (execution : FactStatus) : ArrestFacts :=
-  let actors := arrestProtection.syntax.conditionActors.toOption.getD []
-  (.established, .established, .established, fun key =>
-    Observation.readBinding actors key fun org =>
-      if event37 != record then .undetermined
-      else if org == publicSecurityClass37 && key == arrestProtection.publicSecurityExecution then execution
-      else .ofBool (org == issuer && key == act))
+  (.established, .established, .established, fun key org =>
+    if event37 != record then .undetermined
+    else if org == publicSecurityClass37 && key == arrestProtection.publicSecurityExecution then execution
+    else .ofBool (org == issuer && key == act))
 
-#guard arrestProtection.syntax.conditionActors.toOption ==
+#guard arrestProtection.syntax.conditionActors.toOption.map (List.map Prod.snd) ==
   some [(arrestProtection.procuratorateApproval, arrestProtection.procuratorateOrganization),
     (arrestProtection.procuratorateDecision, arrestProtection.procuratorateOrganization),
     (arrestProtection.courtDecision, arrestProtection.courtOrganization),

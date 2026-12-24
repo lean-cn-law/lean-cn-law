@@ -790,7 +790,7 @@ overt subject of the clause owning that occurrence. Missing or ambiguous
 structure is a compilation error, not a missing fact about the individual.
 The returned keys and participants come from the same realized tree. -/
 def ClauseTree.conditionActors (tree : ClauseTree Component) :
-    Except ConditionError (List (ObjectId × Objects.ObjectRef)) := do
+    Except ConditionError (List (Lean.Name × (ObjectId × Objects.ObjectRef))) := do
   let plan ← tree.compileBoundConditions (Facts := ObjectId → FactStatus)
   let rows ← plan.inputs.mapM fun key => do
     let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
@@ -802,26 +802,33 @@ def ClauseTree.conditionActors (tree : ClauseTree Component) :
     let [(_, subject)] := roles.filter (·.1 == .nsubj) | throw .missingOperand
     let some node := tree.subtreeAt subject | throw .invalidScope
     let some actor := node.value.cat.objectReferent | throw .missingOperand
-    return (action, actor)
-  unless (rows.map Prod.fst).eraseDups.length == rows.length do throw .duplicateInput
+    return (key, (action, actor))
   return rows
+
+/-- Evidence concerns an action by its actual source-bound participant.
+An action identity can occur in more than one clause; the condition
+compiler binds each distinct occurrence before combining its evidence. -/
+def ClauseTree.compileActorConditions (tree : ClauseTree Component) :
+    Except ConditionError (CompiledCondition (ObjectId → Objects.ObjectRef → FactStatus)) := do
+  let actors ← tree.conditionActors
+  tree.compileCondition fun occurrence => do
+    let (action, actor) ← actors.lookup occurrence
+    return fun evidence => evidence action actor
 
 /-- A prohibition can safeguard a right or constrain a power. The link needs
 its own dated evidence. Its procedural facts are routed by the subjects of
 the actual source clauses, not by an author-provided argument list. -/
-def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
+def RelationClaims.linkedProhibition {Instant : Type}
     (expected : NKind)
     (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
     (restriction : Except ConditionError
-      (RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus))
+      (RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → Objects.ObjectRef → FactStatus))
         (NKind × ObjectId) FactStatus))
     (category : ObjectId)
-    (source : ClauseTree Component)
     (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
     Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
       (NKind × ObjectId) × (ObjectId → FactStatus))) := do
   let ban ← restriction
-  let actors ← source.conditionActors
   let key : ObjectId ← match expected with
     | .right => pure ⟨"relation.safeguards"⟩
     | .power => pure ⟨"relation.restricts"⟩
@@ -841,12 +848,12 @@ def RelationClaims.linkedProhibition {Instant : Type} {Component : Type u}
       FactStatus.ofBool).getD .undetermined
   return (base.conclusion (scope, identity)).map fun interest =>
     (holder, interest, ban.effect, fun event => ban.activeStatus
-      (scope, identity, observed event [] ban.effect.2, fun action =>
-        Observation.readBinding actors action (fun org => match org with
-          | .category system kind => observed event
-              [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
-          | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
-          | .unidentified => .undetermined)))
+      (scope, identity, observed event [] ban.effect.2, fun action org =>
+        match org with
+        | .category system kind => observed event
+            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
+        | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
+        | .unidentified => .undetermined))
 
 /-- Read a complete pair by the keys that bind its two facts to the rule.
 Source order can vary; missing, unrelated or duplicate keys leave the
