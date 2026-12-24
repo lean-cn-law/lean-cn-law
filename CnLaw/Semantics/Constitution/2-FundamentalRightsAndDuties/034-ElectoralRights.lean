@@ -168,7 +168,7 @@ formalized_article article34
     | S  -- AI 层级原文：从句｜但是依照法律被剥夺政治权利的人除外
       | CCONJ "但是", { explanation := "限定前面两项权利。", value := .term votingAndCandidacy.entitlement }
       | NOUN  -- AI 层级原文：名词短语｜依照法律被剥夺政治权利的人
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律被剥夺政治权利的
+        | S .acl  -- AI 层级原文：从句｜依照法律被剥夺政治权利的
           | ADP .adjunction condition deprivationBasis  -- AI 层级原文：介词短语·修饰｜依照法律
             | ADP "依照", { explanation := "采用同一具体剥夺的法律依据证据，不凭存在一般法律认定例外。" }
             | NOUN "法律" =>
@@ -183,7 +183,7 @@ formalized_article article34
           | VERB "剥夺" =>
               model deprivationAct : ObjectId := ⟨"cn.constitution.art34.actualDeprivation"⟩ =>
                 { explanation := "应核实实际剥夺且仍适用，不能仅凭受到调查或处罚。" }
-          | NOUN condition politicalRights export_term politicalRightsTerm  -- AI 层级原文：名词短语｜政治权利
+          | NOUN .obj condition politicalRights export_term politicalRightsTerm  -- AI 层级原文：名词短语｜政治权利
             | NOUN "政治" =>
                 model political : ObjectId := ⟨"cn.constitution.art34.politicalScope"⟩ =>
                   { explanation := "限定被依法剥夺的须是政治权利。" }
@@ -476,4 +476,9 @@ private def changed (site : Entry) : LocalReading origin context :=
     origin.queryUseAt editionQuery termEntries none CnLaw.TemporalValidity.dateClock day (voteRight, some 18)
   results == [.established]
 end EligibilityReading
+
+#guard (votingAndCandidacy.syntax.fieldOccurrence? ``votingAndCandidacy.deprivationAct).any fun (address, _) =>
+  (votingAndCandidacy.syntax.enclosingClauseAt? address).any fun path =>
+    (votingAndCandidacy.syntax.subtreeAt path).any fun clause =>
+      String.join ((CnLaw.Syntax.ClauseTree.components clause).map (·.text)) == "依照法律被剥夺政治权利的"
 CNLAW-END-TESTS -/

@@ -114,7 +114,7 @@ formalized_article article9
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外
       | NOUN  -- AI 层级原文：名词短语｜由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜由法律规定属于集体所有的
+        | S .acl  -- AI 层级原文：从句｜由法律规定属于集体所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
             | ADP "由" =>
                 model prescribedBy : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
@@ -639,7 +639,9 @@ private def hasModifier (t : Tree) (path : List Nat) :=
   match row.legacyDeclarationKey with
   | `resourceOwnership =>
     (t.subtrees.filter (·.value.cat.dependency == some .appos)).map (String.join ∘ Tree.tokens) ==
-      ["全民所有"] && hasModifier t [2,0,0] &&
+      ["全民所有"] && (t.atPath? [2,0,0]).any (fun clause =>
+        clause.value.cat.linguistic == some .S && clause.value.cat.dependency == some .acl &&
+        clause.value.cat.kind == some .modifier) &&
     (t.atPath? [2,0,1]).any fun group =>
       (group.children.filter (·.value.cat.dependency == some .conj)).map (String.join ∘ Tree.tokens) ==
         ["山岭", "草原", "荒地", "滩涂"]
@@ -662,4 +664,9 @@ open CnLaw.Syntax in
       let expected := (a.or b).and ((c.or d).and e)
       plan.evaluate (a, b, c, d, e) == expected &&
         rule.activeStatus (.established, a, b, c, d, e) == expected
+
+#guard (resourceOwnership.syntax.fieldOccurrence? ``resourceOwnership.collectiveLaw).any fun (address, _) =>
+  (resourceOwnership.syntax.enclosingClauseAt? address).any fun path =>
+    (resourceOwnership.syntax.subtreeAt path).any fun clause =>
+      String.join ((ClauseTree.components clause).map (·.text)) == "由法律规定属于集体所有的"
 CNLAW-END-TESTS -/

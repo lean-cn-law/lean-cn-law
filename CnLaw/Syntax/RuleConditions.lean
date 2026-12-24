@@ -137,16 +137,19 @@ structure ConditionalConclusion (Effect : Type) where
   pending : List Lean.Name
   status : FactStatus
 
-/-- Follow a generated dependency only to the unique subject of this
-sentence. Do not search inside other predicates or embedded clauses. -/
-private def ClauseTree.subjectFor (tree part : ClauseTree Component) :
-    Except ConditionError (Option (GornAddress × Lean.Name)) := do
+/-- Resolve a shared subject in the clause that actually owns this predicate.
+A nominal head outside a relative clause cannot fill its subject slot. -/
+private def ClauseTree.subjectFor (tree : ClauseTree Component) (path : GornAddress)
+    (part : ClauseTree Component) : Except ConditionError (Option (GornAddress × Lean.Name)) := do
   let some key := part.value.cat.conditionSubject | return none
-  let [(owner, index)] := tree.children.zipIdx.filter (fun (child, _) =>
-    child.value.cat.dependency == some .nsubj) | throw .invalidScope
-  unless (owner.positionedSubtrees.any fun (_, t) => t.value.cat.conditionInput == some key) do
-    throw .invalidScope
-  return some (⟨[index]⟩, key)
+  let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+  let some args := tree.argumentsAt? clause | throw .invalidScope
+  let [(_, address)] := args.filter (fun arg => arg.1 == .nsubj) | throw .invalidScope
+  let some owner := tree.subtreeAt address | throw .invalidScope
+  unless owner.positionedSubtrees.any (fun (offset, node) =>
+    node.value.cat.conditionInput == some key &&
+      tree.enclosingClauseAt? (address * offset) == some clause) do throw .invalidScope
+  return some (address, key)
 
 /-- Resolve on the selected realization only. A path alone does not
 identify a condition across editions. The chosen reading stays on the candidate. -/
@@ -157,7 +160,7 @@ def ConditionalConclusion.conditions? (answer : ConditionalConclusion Effect)
       String.join (tree.components.map (·.text)) != model.reading.source.quotation then none
   else
     let (path, part) ← tree.fieldOccurrence? answer.field
-    let .ok subject := tree.subjectFor part | none
+    let .ok subject := tree.subjectFor path part | none
     if path == answer.path && subject == answer.subject then some part else none
 
 /-- Only established effects may be used without their requirements. -/
@@ -289,7 +292,7 @@ private def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree
     Except ConditionError (GornAddress × Option (GornAddress × Lean.Name) ×
       CompiledCondition Facts Assessment) := do
     let some (path, part) := tree.fieldOccurrence? name | throw .missingRoot
-    let subject ← tree.subjectFor part
+    let subject ← tree.subjectFor path part
     let owner := subject.bind fun (address, key) => (tree.subtreeAt address).map (key, ·)
     let plan ← evidence.compile part Assessment.group (subject := owner) fun key value =>
       ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩
@@ -329,14 +332,9 @@ def specializeApplicability : TacticM Unit := do
     -- Keep source operands as named references. Use dependencies of the
     -- closed inputs, so unrelated registered declarations are never scanned.
     let env ← getEnv
-    for name in rhs.getUsedConstants do
-      if formalizedNodePayloadTag.hasTag env name then
-        setReducibilityStatus name .irreducible
-      if let some info := env.find? name then
-        if let some body := info.value? then
-          for dep in body.getUsedConstants do
-            if formalizedNodePayloadTag.hasTag env dep then
-              setReducibilityStatus dep .irreducible
+    let operands ← resolvedValueInputs rhs env.mainModule (formalizedNodePayloadTag.hasTag env)
+    for name in operands do
+      setReducibilityStatus name .irreducible
     withTransparency .default <| reduce rhs
   let ctor := mkConst ``Subtype.mk type.getAppFn.constLevels!
   goal.assign (mkAppN ctor #[domain, predicate, f, ← mkEqRefl f])

@@ -86,7 +86,10 @@ private def text (t : Tree) := String.join (Tree.tokens t)
 private def qualified (t : Tree) : Bool := Id.run do
   let [modifier, head] := t.children | return false
   match modifier.value, head.value with
-  | .phrase _ .adjunction, .phrase _ .projection => return true
+  | .phrase category attachment, .phrase _ .projection =>
+    if category.linguistic == some .S then
+      return category.dependency == some .acl && category.kind == some .modifier
+    return attachment == .adjunction
   | _, _ => return false
 
 private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do

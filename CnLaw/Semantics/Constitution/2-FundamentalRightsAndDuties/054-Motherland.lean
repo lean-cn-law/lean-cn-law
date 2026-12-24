@@ -204,4 +204,25 @@ private def evidence54 (e p step owner item : ObjectId) (s : FactStatus)
         answer.candidate.expected.1 == kind && answer.observations == [(`citizen, status)] &&
         (answer.conditions? model altered).isNone
 
+
+-- Moving only the clause boundary preserves the quotation. Each rule must
+-- still obtain its subject from the clause that contains its predicate.
+#guard
+  let tree := safeguardHomeland.syntax
+  let model := safeguardHomeland.model
+  let wrapped := ClauseTree.nativeClause .projection [tree.withDependency .ccomp]
+  let split := ClauseTree.nativeClause .projection (tree.children.take 1 ++
+    [(ClauseTree.nativeClause .projection (tree.children.drop 1)).withDependency .ccomp])
+  let positive := clause_field safeguardHomeland.model.Shape.positive
+  let negative := clause_field safeguardHomeland.model.Shape.negative
+  split.components.map (·.text) == tree.components.map (·.text) &&
+  [positive, negative].all fun field => statuses54.all fun status =>
+    let read := fun who => if who == citizen then status else FactStatus.negated
+    (wrapped.queryRule model field .established read).toOption.any fun answer =>
+      answer.subject == some (⟨[0,0]⟩, `citizen) && answer.status == status &&
+      (answer.conditions? model wrapped).isSome &&
+      (match split.queryRule model field .established read with
+       | .error .invalidScope => true
+       | _ => false)
+
 CNLAW-END-TESTS -/

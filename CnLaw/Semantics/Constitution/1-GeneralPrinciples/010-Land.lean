@@ -1014,4 +1014,14 @@ open CnLaw.Syntax in
     states.all fun a => states.all fun b =>
       transferLandUse.rule.activeStatus (.established, a, b) ==
         plan.evaluate (a, b)
+
+#guard (collectiveLand.syntax.fieldOccurrence? ``collectiveLand.exceptionLaw).any fun (address, _) =>
+  (collectiveLand.syntax.enclosingClauseAt? address).any fun path =>
+    (collectiveLand.syntax.subtreeAt path).any fun clause =>
+      String.join ((ClauseTree.components clause).map (·.text)) == "由法律规定属于国家所有的"
+
+#guard (collectiveLand.syntax.fieldOccurrence? ``collectiveLand.homestead).any fun (address, _) =>
+  (collectiveLand.syntax.enclosingClauseAt? address).any fun path =>
+    (collectiveLand.syntax.subtreeAt path).any fun clause =>
+      String.join ((ClauseTree.components clause).map (·.text)) == "宅基地和自留地、自留山，也属于集体所有"
 CNLAW-END-TESTS -/

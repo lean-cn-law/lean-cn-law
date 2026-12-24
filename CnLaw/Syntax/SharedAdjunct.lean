@@ -83,4 +83,46 @@ def SentenceProjection.sharedAdjunctAttachments (sentence : SentenceProjection) 
     List SharedAdjunctAttachment :=
   sentence.tree.sharedAdjunctAttachments
 
+
+/-- Closest enclosing clause in this realization, including the node itself. -/
+def ClauseTree.enclosingClauseAt? (tree : ClauseTree Component) (path : GornAddress) : Option GornAddress := do
+  guard (tree.subtreeAt path).isSome
+  return ← ((List.range (path.depth + 1)).reverse.map path.take).find? fun p =>
+    (tree.subtreeAt p).any (fun clause => clause.value.cat.linguistic == some .S)
+
+/-- Resolve overt arguments of one clause in the supplied source tree. An
+embedded clause can fill an argument position, but owns its own arguments. -/
+def ClauseTree.argumentsAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option (List (UD.DepRel × GornAddress)) := do
+  let some clause := tree.subtreeAt path | none
+  guard (clause.value.cat.linguistic == some .S)
+  let walk : Bool → List (UD.DepRel × List Nat) := clause.fold fun label children => fun (isRoot : Bool) =>
+    let below := fun _ : Unit => children.zipIdx.flatMap fun (child, i) =>
+      (child false : List (UD.DepRel × List Nat)).map fun (rel, localPath) => (rel, i :: localPath)
+    if isRoot then below () else
+      match label.cat.dependency with
+      | some rel => if decide rel.IsCore || rel == .obl then [(rel, [])] else []
+      | none => if label.cat.linguistic == some (.lex .VERB) then below () else []
+  return (walk true).map fun (rel, localPath) => (rel, ⟨path.toList ++ localPath⟩)
+
+/-- A relative clause and its coordinated members share their nominal
+attachment. The external head alone does not identify a missing argument. -/
+def ClauseTree.relativeHeadAt? (tree : ClauseTree Component) (path : GornAddress) :
+    Option GornAddress := do
+  let some clause := tree.subtreeAt path | none
+  guard (clause.value.cat.linguistic == some .S)
+  let attachment ← if clause.value.cat.dependency == some .acl then pure path.toList else do
+    guard (!path.toList.isEmpty && (clause.value.cat.dependency.isNone || clause.value.cat.dependency == some .conj))
+    let some group := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+    guard (group.value.cat.linguistic == some .S && group.value.cat.dependency == some .acl &&
+      group.children.any (fun ch => ch.value.cat.linguistic == some .S && ch.value.cat.dependency == some .conj))
+    pure path.toList.dropLast
+  guard (!attachment.isEmpty)
+  let some mother := tree.subtreeAt ⟨attachment.dropLast⟩ | none
+  let category ← mother.value.cat.linguistic
+  guard (category == .lex .NOUN || category == .lex .PROPN)
+  let daughters ← mother.children.mapM fun child =>
+    child.value.cat.linguistic.map fun c => PhraseStructure.Tree.terminal c ()
+  let head ← PhraseStructure.Tree.headIndex? (PhraseStructure.Tree.node category daughters)
+  return ⟨attachment.dropLast ++ [head]⟩
 end CnLaw.Syntax

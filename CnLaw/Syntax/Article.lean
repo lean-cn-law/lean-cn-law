@@ -717,7 +717,8 @@ treating the author syntax tag S as a lexical part of speech. -/
 def nativeClause (attachment : PhraseStructure.Tree.PhraseKind)
     (children : List (ClauseTree Component)) : ClauseTree Component :=
   match attachment with
-  | .adjunction => PhraseStructure.Tree.adjoin ClauseCategory.S children
+  | .adjunction =>
+    PhraseStructure.Tree.adjoin { ClauseCategory.S with kind := some .modifier } children
   | .projection => PhraseStructure.Tree.node ClauseCategory.S children
 
 def named (anchor : Anchor) (component : SourceComponent Component)
@@ -769,9 +770,40 @@ def withClauseLink (tree : ClauseTree Component) (relation : Clause.Linking)
     (supporting focal : Option Nat := none) : ClauseTree Component :=
   annotate (fun c => { c with link := some (relation, supporting, focal) }) tree
 
-/-- AI: A native dependency belongs to the dependent node, not its word class. -/
+/-- Canonical declaration identities on this precise source occurrence.
+Adding an identity does not add a field to the public sentence model. -/
+def withModelNames (tree : ClauseTree Component) (names : List Lean.Name) : ClauseTree Component :=
+  annotate (fun cat => { cat with fields := (names ++ cat.fields).eraseDups }) tree
+
+/-- Native clausal modifiers depend on a nominal or a non-core predicate role. -/
+private def isClausalModifier (relation : UD.DepRel) : Bool :=
+  match relation.kind with
+  | .cell .nominalDependent .clause | .cell .nonCore .clause => true
+  | _ => false
+
+private def nativeClauseRole (tree : ClauseTree Component) (modifier : Bool) : PhraseKind :=
+  if modifier then .modifier else
+    match tree.value with
+    | .phrase _ .adjunction => .modifier
+    | _ => .sentence
+
+/-- A native dependency belongs to the dependent node, not its category.
+For a coordinated clause the external modifying role belongs to the group
+and its direct members. The compiled review role is derived here once; the
+native category and every child's own dependency remain unchanged. -/
 def withDependency (tree : ClauseTree Component) (relation : UD.DepRel) : ClauseTree Component :=
-  annotate (fun c => { c with dependency := some relation }) tree
+  let tree := annotate (fun c => { c with dependency := some relation }) tree
+  if tree.value.cat.linguistic != some .S then tree else
+    let modifier := isClausalModifier relation
+    let coordinated := tree.children.any (·.value.cat.dependency == some .conj)
+    let role := if coordinated && modifier then .coordination else nativeClauseRole tree modifier
+    let authored := annotate (fun c => { c with kind := some role }) tree
+    if !coordinated then authored else
+      RoseTree.node authored.value (authored.children.map fun child =>
+        if child.value.cat.linguistic == some .S &&
+            (child.value.cat.dependency.isNone || child.value.cat.dependency == some .conj) then
+          annotate (fun c => { c with kind := some (nativeClauseRole child modifier) }) child
+        else child)
 
 /-- AI: Keep a typed leaf's review and source evidence, while adding the
 native Linglib token category. The spelling is passed once from the header. -/
@@ -2266,6 +2298,27 @@ elab "terminology_index" : term => do
 initialize formalizedNodePayloadTag : Lean.TagAttribute ←
   Lean.registerTagAttribute `formalized_node_payload "Identify typed payloads generated from authored phrase and word nodes"
 
+/-- Visit elaborated value dependencies up to the requested declarations.
+Only local transparent definitions in the producer's module may be followed.
+Imported payloads can be targets without opening their implementation. -/
+def resolvedValueInputs (body : Expr) (producer : Name) (target : Name → Bool) :
+    MetaM NameSet := do
+  let env ← getEnv
+  let owner := env.getModuleIdxFor? producer
+  let mut pending := (← Meta.zetaReduce body).getUsedConstants.toList
+  let mut seen : NameSet := {}
+  let mut found : NameSet := {}
+  while let name :: rest := pending do
+    pending := rest
+    if seen.contains name then continue
+    seen := seen.insert name
+    if target name then
+      found := found.insert name
+    else if env.getModuleIdxFor? name == owner then
+      if let some (.defnInfo info) := env.find? name then
+        pending := (← Meta.zetaReduce info.value).getUsedConstants.toList ++ pending
+  return found
+
 open Elab Term in
 /-- AI: Accept an actual generated node payload, not an author-supplied string or an arbitrary model. -/
 elab "formalized_node_id% " node:ident : term => do
@@ -3183,6 +3236,7 @@ private partial def lowerNamedModelWords (required : NameSet) (projections : Nam
           ← `($(org.id)))
       | none => pure (← `(ClauseTree.indexLexical $lowered $bound),
           value)
+    let lowered ← `(ClauseTree.withModelNames $lowered [``$bound])
     return (lowered.raw, words.push ⟨name, bound, ty, value, role, anchor, field, organization, none⟩)
   match tree with
   | .node info kind args =>
@@ -3326,8 +3380,9 @@ private def verifyModelRead (target source : Ident) (message : String) : MacroM 
   let diagnostic := Syntax.mkStrLit message
   `(run_cmd do
     let info ← Lean.getConstInfo ``$target
-    unless info.value?.any (fun e => e.getUsedConstants.contains ``$source) do
-      throwError $diagnostic:str)
+    let some body := info.value? | throwError $diagnostic:str
+    let reads ← Lean.Elab.Command.liftTermElabM <| resolvedValueInputs body info.name (· == ``$source)
+    unless reads.contains ``$source do throwError $diagnostic:str)
 
 /-- Two models on a phrase can denote one result when the first is its
     subject or a local name for an input to its only evaluator. Verify the
@@ -3688,7 +3743,7 @@ private partial def writtenQuotation (stx : Syntax) : String :=
   else String.join (stx.getArgs.toList.map writtenQuotation)
 
 private inductive IndentedParentRelation where
-  | projected (name : TSyntax `ident) (pairedMarkers : Bool)
+  | projected (name : TSyntax `ident) (modifier pairedMarkers : Bool)
   | grammatical (quotation : Option String)
 
 /-- Only named relations on immediate child phrases are coordination members.
@@ -3862,9 +3917,8 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
   -- A reviewed particle inherits a named adjunct. An adposition can
   -- share its projection only with an explicitly linked verb.
   let projectedMarker := fun (pos : Name) => match parent with
-    | some (.projected _ paired) =>
-      owner[2].getArgs.any (fun mark => mark[1].getId == `adjunction) &&
-        (pos == `PART || (paired && pos == `ADP))
+    | some (.projected _ modifier paired) =>
+      modifier && (pos == `PART || (paired && pos == `ADP))
     | _ => false
   -- Reuse the explicit parent expansion, including its source and facets.
   let line ← match line with
@@ -3884,7 +3938,7 @@ private def inheritParentRelation (parent : Option IndentedParentRelation)
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[at_slot $slot:ident]? $[, $note:term]?) =>
     match parent with
-    | some (.projected name pairedMarkers) =>
+    | some (.projected name _ pairedMarkers) =>
       let slot := if pairedMarkers && slot.isNone && [`ADP, `VERB].contains tag.getId then
           let suffix := if tag.getId == `ADP then "Intro" else "Link"
           let stem := (name.getId.getString!.dropSuffix "Ref").toString
@@ -4499,7 +4553,7 @@ private def markPhraseFields (mapping : Name) (names : Array Ident) (tree : TSyn
   let fields ← names.mapM fun n => do
     let target := mkIdentFrom n (mapping ++ n.getId)
     `(``$target)
-  `(ClauseTree.annotate (fun c => { c with fields := ([$fields,*] ++ c.fields).eraseDups }) $tree)
+  `(ClauseTree.withModelNames $tree [$fields,*])
 
 /-- Resolve a default conjunction on the existing constituent before
 both declaration scheduling and tree lowering. A predicate that already
@@ -4651,7 +4705,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (path : Name := `inheritedRelation) (shared : Bool := false) (supporting : Bool := false)
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false) (predicate := false)
     (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
-    (inRule : Bool := false) (ns : Name := .anonymous) :
+    (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false) :
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
   let plain := fun (tree : MacroM (TSyntax `labelledTree)) => do
     return (← tree, (#[] : Array (List ConditionSlot)))
@@ -4663,7 +4717,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       Macro.throwErrorAt depth "ancestor reference goes above the authored phrase tree"
     let anchor := mkIdentFrom text path
     let (selected, slot) ← match relation with
-      | some (.projected name _) => pure (.projected name false, some anchor)
+      | some (.projected name modifier _) => pure (.projected name modifier false, some anchor)
       | _ => Macro.throwErrorAt depth "the selected ancestor must declare a typed relation"
     let marker ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
     lowerLineWithEvidence (← inheritParentRelation (some selected) marker) mapping ancestors path
@@ -4835,15 +4889,21 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let children := children.map lexicalCoordinator
     if scopeKey.isSome then
       review := some (← nodeReading review (← `({ adjunctDistribution := .distributive })))
+    -- Only native clause relations participate in this inherited scope.
+    let dependencies := marks.filter fun mark => ![`adjunction, `projection].contains mark.getId
+    let clauseModifier := tag.getId == `S &&
+      (dependencies.any (fun mark => [`acl, `advcl].contains mark.getId) ||
+        (inheritedModifier && (dependencies.isEmpty || dependencies.any (·.getId == `conj))))
+    let projectsModifier := clauseModifier || marks.any (·.getId == `adjunction)
     let parent ← match name with
       | some name =>
         let markers := children.filterMap fun child => match child with
           | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) => some tag.getId
           | `(articleIndentedLine| | $tag:ident $_text:str , { $fields:structInstField,* }) =>
-            if tag.getId == `ADP && marks.any (·.getId == `adjunction) &&
+            if tag.getId == `ADP && projectsModifier &&
                 !hasWordReviewValue fields.getElems then some tag.getId else none
           | _ => none
-        pure (some (.projected name ((markers.filter (· != `PART)) == #[`ADP, `VERB])) : Option IndentedParentRelation)
+        pure (some (.projected name projectsModifier ((markers.filter (· != `PART)) == #[`ADP, `VERB])) : Option IndentedParentRelation)
       | none =>
         if hasGrammarRelation marks children then
           pure (some (.grammatical (some (String.join (children.toList.map (writtenQuotation ·.raw))))))
@@ -4872,6 +4932,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         (governed.isSome && (directPhraseRelation child).isSome) (endpoints.any (·.2.1 == index))
         (if ownInput.isSome || nested[index]! then #[] else if inputs.isEmpty then selections[index]! else inputs) scopes[index]! (scopes.any Option.isSome)
         (predicate || grouped || unary) (requirements := requirements) (inRule := inRule || sharedSubject || unary) (ns := ns)
+        (inheritedModifier := clauseModifier && children.any directConjunct)
     let tree ← lowerPhraseTags tag marks (native.map Prod.fst)
     if grouped then
       for (_, parts) in native, c in children do
@@ -6401,10 +6462,10 @@ private def compileSentenceModel (mapping reading : TSyntax `ident) (words : Arr
       if let some exported := node.exportedTerm then
         commands := commands.push (← exportedWordDeclaration words mapping.getId node exported scope)
   for node in outputs do
-    let (slot, bound, nodeType) := (node.name, node.bound, node.type)
+    let (slot, bound) := (node.name, node.bound)
     let (fieldType, fieldValue) ← if temporalRoot node then
       pure (← `(composedFieldAt $bound $timeParam), ← `($bound $timeParam))
-      else pure (nodeType, ← `($bound))
+      else pure (← `(type_of% $bound), ← `($bound))
     let one ← `(structure $shape where $(slot):ident : $fieldType)
     let some binder := findGeneratedModelField one.raw |
       Macro.throwErrorAt slot "internal error locating generated model field"

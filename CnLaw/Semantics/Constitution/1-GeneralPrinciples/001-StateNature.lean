@@ -52,12 +52,12 @@ formalized_article article1
         -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政的
-            | NOUN  -- AI 层级原文：名词短语｜工人阶级领导的、以工农联盟为基础的人民民主专政
-              | VERB  -- AI 层级原文：动词短语｜工人阶级领导的、以工农联盟为基础的
-                  | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜工人阶级领导的
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人阶级领导的、以工农联盟为基础的人民民主专政
+              | S .acl  -- AI 层级原文：从句｜工人阶级领导的、以工农联盟为基础的
+                  | S  -- AI 层级原文：从句｜工人阶级领导的
                       (leadershipRef := NodeProjection.field stateNature.subjectBinding
                         `leadership .modifier (fun shape => (shape.workers, shape.leading, shape.regime)))
-                    | NOUN export_term workerClassTerm  -- AI 层级原文：名词短语｜工人阶级
+                    | NOUN .nsubj export_term workerClassTerm  -- AI 层级原文：名词短语｜工人阶级
                       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜工人
                         | NOUN "工" =>
                             model workerStatus : ObjectId := ⟨"cn.constitution.art1.worker"⟩ =>
@@ -118,13 +118,13 @@ formalized_article article1
                   | PUNCT "、"
                       , { explanation := "标记同一并列组；此处已识别的成员是领导性质和基础性质。"
                           scopeFacets := [⟨"并列范围", "顿号标记分隔，不表示两项互为条件。"⟩] }
-                  | VERB .adjunction .conj  -- AI 层级原文：动词短语·修饰｜以工农联盟为基础的
+                  | S .conj  -- AI 层级原文：从句｜以工农联盟为基础的
                       (foundationRef := NodeProjection.field stateNature.subjectBinding
                         `foundation .modifier (fun shape => Prod.mk shape.regime.id shape.alliance))
                     | ADP "以"
                         , { explanation := "引出「以……为基础」的关系，后接作为基础的对象。"
                             scopeFacets := [⟨"关系起点", "仅在「以……为基础」结构中引出作为基础的工农联盟。"⟩] }
-                    | NOUN  -- AI 层级原文：名词短语｜工农联盟
+                    | NOUN .obl  -- AI 层级原文：名词短语｜工农联盟
                       | NOUN  -- AI 层级原文：名词短语｜工农
                         | NOUN "工",
                           { explanation := "指工人，复用「工人阶级」中的同一个时变身份。"

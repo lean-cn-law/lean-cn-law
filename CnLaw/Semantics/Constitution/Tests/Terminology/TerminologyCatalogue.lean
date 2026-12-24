@@ -398,6 +398,38 @@ private def nativeCoordinationAgrees (edition : CnLaw.Semantics.Constitution.Edi
 #guard (firstClauseProjection .enacted1982 `coordination).isNone
 #guard (firstClauseProjection .amended2018 `coordination).isNone
 
+-- The same source tree supplies overt arguments and the nominal head.
+-- The missing role inside a relative clause remains unfilled.
+private def overtArguments (tree : ClauseTree ReviewTypeBinding) (path : GornAddress) :=
+  (tree.argumentsAt? path).map fun args => args.filterMap fun (role, address) =>
+    (tree.subtreeAt address).map fun node => (role, String.join ((ClauseTree.components node).map (·.text)))
+
+private def stateRelative (text : String) := Id.run do
+  let tree := stateNature.syntax
+  let [(address, _)] := tree.positionedSubtrees.filter (fun (_, t) =>
+    t.value.cat.linguistic == some .S && String.join ((ClauseTree.components t).map (·.text)) == text)
+    | return none
+  let some head := tree.relativeHeadAt? address | return none
+  let some target := tree.subtreeAt head | return none
+  return some (overtArguments tree address, String.join ((ClauseTree.components target).map (·.text)))
+
+#guard stateRelative "工人阶级领导的" == some (some [(.nsubj, "工人阶级")], "人民民主专政")
+#guard stateRelative "以工农联盟为基础的" == some (some [(.obl, "工农联盟")], "人民民主专政")
+
+private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBinding :=
+  let noun := fun text role => (ClauseTree.writtenToken .NOUN text).withDependency role
+  let nested := (ClauseTree.nativeClause .projection [noun "乙" .nsubj, noun "丙" .obj]).withDependency embeddedRole
+  ClauseTree.nativeClause .projection [noun "甲" .nsubj, nested]
+
+#guard overtArguments (argumentFixture .acl) ⟨[]⟩ == some [(.nsubj, "甲")]
+#guard overtArguments (argumentFixture .ccomp) ⟨[]⟩ == some [(.nsubj, "甲"), (.ccomp, "乙丙")]
+#guard overtArguments (argumentFixture .acl) ⟨[1]⟩ == some [(.nsubj, "乙"), (.obj, "丙")]
+#guard (overtArguments (argumentFixture .acl) ⟨[0]⟩).isNone
+#guard ((ClauseTree.nativePhrase .NOUN .adjunction
+    [(argumentFixture .acl).withDependency .acl, ClauseTree.writtenToken .NOUN "甲",
+      ClauseTree.writtenToken .NOUN "乙"]).relativeHeadAt? ⟨[0]⟩).isNone
+
+
 /-- error: an inherited relation requires one relation on the direct parent -/
 #guard_msgs in
 #check
