@@ -100,5 +100,101 @@
     "article": "66",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
     "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.candidate_readings_disagree"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.resolutionChallengeGrounds_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.timelyChallenge_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.courtRulingTriggered_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.secondParagraphThreshold_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.threshold_undetermined_examples"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.applicantEligible_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.timelyLiteral_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.timelyProtective_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_expected_components"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_expected_applicant_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_expected_literal_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_expected_protective_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_expected_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.reconsiderationBinding_scenario"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.unnotified_unknowing_protective_undetermined"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.unnotified_unknowing_timing_split"
   }
 ]

@@ -112,5 +112,137 @@
     "article": "96",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
     "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.patched_conversion_removes_stay"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "72",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.inReorgPeriod_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "75",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.stayApplies_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "75",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.mayRequestRestoration_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "75",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.mayGrantLoanSecurity_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "93",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.planExecutionTerminationDuty_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlementWindow_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.eligibleSettlementLiteral_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.eligibleSettlementNoReorg_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlementRulingDuty_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.mayExerciseFromSettlement_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversionOrder_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversionStay_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversionExerciseRight_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversionStayConversion_three_state"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversionExerciseRight_compatible"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_evidence_gate_scenario"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_no_settlement_timing_branch"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_no_settlement_pre_ruling"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_no_settlement_same_day"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_no_settlement_pre_ruling_stay_undetermined"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_no_settlement_same_day_stay_established"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "98",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlementClosureDuty_three_state"
   }
 ]

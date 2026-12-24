@@ -25,6 +25,43 @@ namespace CnLaw.Semantics.Bankruptcy.MeetingReconsideration
 
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "强 Kleene 合取三态等价，供本模块各输出分量排错证明复用。"]
+private theorem and_three_state (a b : FactStatus) :
+    (a.and b = .established ↔ a = .established ∧ b = .established) ∧
+    (a.and b = .negated ↔ a = .negated ∨ b = .negated) ∧
+    (a.and b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined)) := by
+  cases a <;> cases b <;> simp [FactStatus.and] <;> decide
+
+@[legal_auxiliary "强 Kleene 析取三态等价，供本模块析取分量排错证明复用。"]
+private theorem or_three_state (a b : FactStatus) :
+    (a.or b = .established ↔ a = .established ∨ b = .established) ∧
+    (a.or b = .negated ↔ a = .negated ∧ b = .negated) ∧
+    (a.or b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧
+        (a = .undetermined ∨ b = .undetermined)) := by
+  cases a <;> cases b <;> simp [FactStatus.or] <;> decide
+
+@[legal_auxiliary "三值否定的三态等价，供本模块否定分量排错证明复用。"]
+private theorem not_three_state (a : FactStatus) :
+    (a.not = .established ↔ a = .negated) ∧
+    (a.not = .negated ↔ a = .established) ∧
+    (a.not = .undetermined ↔ a = .undetermined) := by
+  cases a <;> simp [FactStatus.not]
+
+@[legal_auxiliary "三元素强 Kleene 合取三态等价，供申请人资格等合取输出证明复用。"]
+private theorem all3_three_state (a b c : FactStatus) :
+    (FactStatus.all [a, b, c] = .established ↔
+      a = .established ∧ b = .established ∧ c = .established) ∧
+    (FactStatus.all [a, b, c] = .negated ↔
+      a = .negated ∨ b = .negated ∨ c = .negated) ∧
+    (FactStatus.all [a, b, c] = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ c ≠ .negated ∧
+        (a = .undetermined ∨ b = .undetermined ∨ c = .undetermined)) := by
+  cases a <;> cases b <;> cases c <;>
+    simp [FactStatus.all, FactStatus.and] <;> decide
+
 /-! ## 第64条第2、3款：撤销决议请求与决议约束力 -/
 
 @[legal_source] def art64p2 : LawSource.SourceText where
@@ -91,6 +128,50 @@ theorem resolution_challenge_boundaries :
     timelyChallenge { base with requestDay := some 0 } = .undetermined := by
   decide
 
+/-- 第64条第2款实体前提的完整三态刻画：任一前提否定即否定，存在未定且无否定为未定。 -/
+theorem resolutionChallengeGrounds_three_state (f : ResolutionChallenge) :
+    (resolutionChallengeGrounds f = .established ↔
+      f.creditor = .established ∧ f.violation = .established ∧ f.harm = .established) ∧
+    (resolutionChallengeGrounds f = .negated ↔
+      f.creditor = .negated ∨ f.violation = .negated ∨ f.harm = .negated) ∧
+    (resolutionChallengeGrounds f = .undetermined ↔
+      f.creditor ≠ .negated ∧ f.violation ≠ .negated ∧ f.harm ≠ .negated ∧
+        (f.creditor = .undetermined ∨ f.violation = .undetermined ∨
+          f.harm = .undetermined)) := by
+  rcases f with ⟨a, b, c, r, q⟩
+  cases a <;> cases b <;> cases c <;>
+    simp [resolutionChallengeGrounds, FactStatus.all, FactStatus.and] <;> decide
+
+/-- 第64条第2款十五日请求期间的完整三态刻画：日期缺失或倒序为未定，
+起算日后十五日内为成立，超过十五日为否定。 -/
+theorem timelyChallenge_three_state (f : ResolutionChallenge) :
+    (timelyChallenge f = .established ↔
+      ∃ r q, f.resolutionDay = some r ∧ f.requestDay = some q ∧
+        r ≤ q ∧ q ≤ r + 15) ∧
+    (timelyChallenge f = .negated ↔
+      ∃ r q, f.resolutionDay = some r ∧ f.requestDay = some q ∧
+        r ≤ q ∧ r + 15 < q) ∧
+    (timelyChallenge f = .undetermined ↔
+      f.resolutionDay = none ∨ f.requestDay = none ∨
+        ∃ r q, f.resolutionDay = some r ∧ f.requestDay = some q ∧ q < r) := by
+  rcases f with ⟨a, b, c, r, q⟩
+  cases r with
+  | none => simp [timelyChallenge]
+  | some r =>
+      cases q with
+      | none => simp [timelyChallenge]
+      | some q =>
+          by_cases h : q < r
+          · have hnotle : ¬ r ≤ q := by omega
+            simp [timelyChallenge, h, hnotle]
+          · have hle : r ≤ q := by omega
+            by_cases h2 : q ≤ r + 15
+            · have hnotlt : ¬ r + 15 < q := by omega
+              simp [timelyChallenge, h, h2, hnotlt, FactStatus.ofBool, hle]
+            · have hlt : r + 15 < q := by omega
+              have hnot2 : ¬ q ≤ r + 15 := by omega
+              simp [timelyChallenge, h, h2, hlt, FactStatus.ofBool, hle]
+
 /-! ## 第65条：法院裁定事项与宣布/另行通知方式 -/
 
 @[legal_source] def art65p1 : LawSource.SourceText where
@@ -129,6 +210,20 @@ theorem courtRulingTriggered_iff (r : RulingTrigger) :
       r.item8Or9VoteFailed = .established ∨ r.item10SecondVoteFailed = .established := by
   rcases r with ⟨a, b⟩
   cases a <;> cases b <;> simp [courtRulingTriggered, FactStatus.or]
+
+/-- 第65条法院裁定触发条件的完整三态刻画：两路径任一成立即成立，
+两路径均否定才否定，无否定但有未定时保留未定。 -/
+theorem courtRulingTriggered_three_state (r : RulingTrigger) :
+    (courtRulingTriggered r = .established ↔
+      r.item8Or9VoteFailed = .established ∨ r.item10SecondVoteFailed = .established) ∧
+    (courtRulingTriggered r = .negated ↔
+      r.item8Or9VoteFailed = .negated ∧ r.item10SecondVoteFailed = .negated) ∧
+    (courtRulingTriggered r = .undetermined ↔
+      r.item8Or9VoteFailed ≠ .established ∧ r.item10SecondVoteFailed ≠ .established ∧
+        (r.item8Or9VoteFailed = .undetermined ∨
+          r.item10SecondVoteFailed = .undetermined)) := by
+  rcases r with ⟨a, b⟩
+  cases a <;> cases b <;> simp [courtRulingTriggered, FactStatus.or] <;> decide
 
 /-! ## 第66条：复议申请人门槛与两种起算候选 -/
 
@@ -216,6 +311,33 @@ def timelyFrom (windowDays : Nat) (start applied : Option Nat) : FactStatus :=
       else FactStatus.ofBool (decide (q ≤ s + windowDays))
   | _, _ => .undetermined
 
+/-- 通用日数窗口的完整三态刻画：起算/申请日缺失或申请早于起算日为未定。 -/
+@[legal_auxiliary "通用日数窗口的完整三态刻画，供字面与保护性复议期间证明复用。"]
+private theorem timelyFrom_three_state (w : Nat) (start applied : Option Nat) :
+    (timelyFrom w start applied = .established ↔
+      ∃ s q, start = some s ∧ applied = some q ∧ s ≤ q ∧ q ≤ s + w) ∧
+    (timelyFrom w start applied = .negated ↔
+      ∃ s q, start = some s ∧ applied = some q ∧ s ≤ q ∧ s + w < q) ∧
+    (timelyFrom w start applied = .undetermined ↔
+      start = none ∨ applied = none ∨
+        ∃ s q, start = some s ∧ applied = some q ∧ q < s) := by
+  cases start with
+  | none => simp [timelyFrom]
+  | some s =>
+      cases applied with
+      | none => simp [timelyFrom]
+      | some q =>
+          by_cases h : q < s
+          · have hnotle : ¬ s ≤ q := by omega
+            simp [timelyFrom, h, hnotle]
+          · have hle : s ≤ q := by omega
+            by_cases h2 : q ≤ s + w
+            · have hnotlt : ¬ s + w < q := by omega
+              simp [timelyFrom, h, h2, hnotlt, FactStatus.ofBool, hle]
+            · have hlt : s + w < q := by omega
+              have hnot2 : ¬ q ≤ s + w := by omega
+              simp [timelyFrom, h, h2, hlt, FactStatus.ofBool, hle]
+
 /-- 字面起算下的复议期间判断。 -/
 @[legal_model] def timelyLiteral (f : ReconsiderationFacts) : FactStatus :=
   timelyFrom 15 (literalStartDay f) f.appliedDay
@@ -223,6 +345,34 @@ def timelyFrom (windowDays : Nat) (start applied : Option Nat) : FactStatus :=
 /-- 保护性起算候选下的复议期间判断。 -/
 @[legal_model] def timelyProtective (f : ReconsiderationFacts) : FactStatus :=
   timelyFrom 15 (protectiveStartDay f) f.appliedDay
+
+/-- 第66条字面起算期间的完整三态刻画。 -/
+theorem timelyLiteral_three_state (f : ReconsiderationFacts) :
+    (timelyLiteral f = .established ↔
+      ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15) ∧
+    (timelyLiteral f = .negated ↔
+      ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ s + 15 < q) ∧
+    (timelyLiteral f = .undetermined ↔
+      literalStartDay f = none ∨ f.appliedDay = none ∨
+        ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧ q < s) := by
+  unfold timelyLiteral
+  exact timelyFrom_three_state 15 (literalStartDay f) f.appliedDay
+
+/-- 第66条保护性起算期间的完整三态刻画。 -/
+theorem timelyProtective_three_state (f : ReconsiderationFacts) :
+    (timelyProtective f = .established ↔
+      ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15) ∧
+    (timelyProtective f = .negated ↔
+      ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ s + 15 < q) ∧
+    (timelyProtective f = .undetermined ↔
+      protectiveStartDay f = none ∨ f.appliedDay = none ∨
+        ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧ q < s) := by
+  unfold timelyProtective
+  exact timelyFrom_three_state 15 (protectiveStartDay f) f.appliedDay
 
 /-- 第65条第3款途径之一：法院在会议上宣布裁定时，字面起算从会议宣布日起算；
 是否另行通知不影响该字面路径。 -/
@@ -307,6 +457,7 @@ theorem second_paragraph_eligibility (f : ReconsiderationFacts)
   rw [applicantEligible_iff]
   simp [h]
 
+
 theorem half_threshold_boundary (claimFen : Nat) (hclaim : 0 < claimFen) :
     secondParagraphThreshold claimFen (2 * claimFen) = .established ∧
     secondParagraphThreshold claimFen (2 * claimFen + 1) = .negated := by
@@ -329,6 +480,133 @@ theorem threshold_examples :
     secondParagraphThreshold 40 100 = .negated ∧
     secondParagraphThreshold 0 0 = .undetermined := by
   decide
+
+/-- 第66条第2款金额门槛的完整三态刻画：总额为零或低于本人债权额为未定，
+达到二分之一为成立，超过二分之一为否定。 -/
+theorem secondParagraphThreshold_three_state (claimFen totalUnsecuredFen : Nat) :
+    (secondParagraphThreshold claimFen totalUnsecuredFen = .established ↔
+      0 < totalUnsecuredFen ∧ claimFen ≤ totalUnsecuredFen ∧
+        totalUnsecuredFen ≤ 2 * claimFen) ∧
+    (secondParagraphThreshold claimFen totalUnsecuredFen = .negated ↔
+      0 < totalUnsecuredFen ∧ claimFen ≤ totalUnsecuredFen ∧
+        2 * claimFen < totalUnsecuredFen) ∧
+    (secondParagraphThreshold claimFen totalUnsecuredFen = .undetermined ↔
+      totalUnsecuredFen = 0 ∨ totalUnsecuredFen < claimFen) := by
+  unfold secondParagraphThreshold
+  by_cases hbad : totalUnsecuredFen = 0 ∨ totalUnsecuredFen < claimFen
+  · have hneg1 : ¬ (0 < totalUnsecuredFen ∧ claimFen ≤ totalUnsecuredFen ∧
+        totalUnsecuredFen ≤ 2 * claimFen) := by
+      rcases hbad with h0 | hlt <;> omega
+    have hneg2 : ¬ (0 < totalUnsecuredFen ∧ claimFen ≤ totalUnsecuredFen ∧
+        2 * claimFen < totalUnsecuredFen) := by
+      rcases hbad with h0 | hlt <;> omega
+    simp [hbad, hneg1, hneg2]
+  · have hpos : 0 < totalUnsecuredFen := by omega
+    have hge : claimFen ≤ totalUnsecuredFen := by omega
+    by_cases hhalf : totalUnsecuredFen ≤ 2 * claimFen
+    · simp [hbad, hhalf, FactStatus.ofBool, hpos, hge]
+    · have hlt : 2 * claimFen < totalUnsecuredFen := by omega
+      simp [hbad, hhalf, FactStatus.ofBool, hpos, hge, hlt]
+
+/-- 第66条金额盲点回归：总额为零、超过总额的债权额均保留未定，不误判为否定或成立。 -/
+theorem threshold_undetermined_examples :
+    secondParagraphThreshold 0 0 = .undetermined ∧
+    secondParagraphThreshold 120 100 = .undetermined ∧
+    secondParagraphThreshold 100 0 = .undetermined ∧
+    secondParagraphThreshold 50 100 = .established ∧
+    secondParagraphThreshold 101 210 = .negated := by
+  decide
+
+/-- 第66条申请人资格的完整三态刻画，覆盖第1款无金额门槛、第2款金额未定与否定分支。 -/
+theorem applicantEligible_three_state (f : ReconsiderationFacts) :
+    (applicantEligible f = .established ↔
+      f.creditor = .established ∧ f.dissatisfied = .established ∧
+        (f.secondParagraph = false ∨
+          (0 < f.totalUnsecuredFen ∧ f.claimFen ≤ f.totalUnsecuredFen ∧
+            f.totalUnsecuredFen ≤ 2 * f.claimFen))) ∧
+    (applicantEligible f = .negated ↔
+      f.creditor = .negated ∨ f.dissatisfied = .negated ∨
+        (f.secondParagraph = true ∧ 0 < f.totalUnsecuredFen ∧
+          f.claimFen ≤ f.totalUnsecuredFen ∧
+          2 * f.claimFen < f.totalUnsecuredFen)) ∧
+    (applicantEligible f = .undetermined ↔
+      (f.creditor ≠ .negated ∧ f.dissatisfied ≠ .negated ∧
+        (f.secondParagraph = false ∨
+          secondParagraphThreshold f.claimFen f.totalUnsecuredFen ≠ .negated)) ∧
+      (f.creditor = .undetermined ∨ f.dissatisfied = .undetermined ∨
+        (f.secondParagraph = true ∧
+          secondParagraphThreshold f.claimFen f.totalUnsecuredFen = .undetermined))) := by
+  unfold applicantEligible
+  have ht := secondParagraphThreshold_three_state f.claimFen f.totalUnsecuredFen
+  by_cases hs : f.secondParagraph = true
+  · have h := all3_three_state f.creditor f.dissatisfied
+      (secondParagraphThreshold f.claimFen f.totalUnsecuredFen)
+    have hif : (if f.secondParagraph then
+        secondParagraphThreshold f.claimFen f.totalUnsecuredFen else .established) =
+        secondParagraphThreshold f.claimFen f.totalUnsecuredFen := by
+      simp [hs]
+    rw [hif]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [h.1]
+      constructor
+      · intro ⟨hc, hd, hth⟩
+        exact ⟨hc, hd, Or.inr (ht.1.mp hth)⟩
+      · intro ⟨hc, hd, hor⟩
+        refine ⟨hc, hd, ?_⟩
+        rcases hor with hfalse | hcond
+        · rw [hfalse] at hs
+          exact False.elim (Bool.false_ne_true hs)
+        · exact ht.1.mpr hcond
+    · rw [h.2.1]
+      constructor
+      · intro hneg
+        rcases hneg with hc | hd | hth
+        · exact Or.inl hc
+        · exact Or.inr (Or.inl hd)
+        · exact Or.inr (Or.inr ⟨hs, ht.2.1.mp hth⟩)
+      · intro hneg
+        rcases hneg with hc | hd | ⟨_, hcond⟩
+        · exact Or.inl hc
+        · exact Or.inr (Or.inl hd)
+        · exact Or.inr (Or.inr (ht.2.1.mpr hcond))
+    · rw [h.2.2]
+      constructor
+      · intro ⟨hcne, hdne, hthne, hcase⟩
+        refine ⟨⟨hcne, hdne, Or.inr (by intro hh; exact hthne hh)⟩, ?_⟩
+        rcases hcase with hu | hu | hth
+        · exact Or.inl hu
+        · exact Or.inr (Or.inl hu)
+        · exact Or.inr (Or.inr ⟨hs, hth⟩)
+      · intro ⟨⟨hcne, hdne, hnotneg⟩, hcase⟩
+        have hthne : secondParagraphThreshold f.claimFen f.totalUnsecuredFen ≠ .negated := by
+          rcases hnotneg with hfalse | hne
+          · rw [hfalse] at hs
+            exact False.elim (Bool.false_ne_true hs)
+          · exact hne
+        refine ⟨hcne, hdne, hthne, ?_⟩
+        rcases hcase with hu | hu | ⟨_, hth⟩
+        · exact Or.inl hu
+        · exact Or.inr (Or.inl hu)
+        · exact Or.inr (Or.inr hth)
+  · have hf : f.secondParagraph = false := by
+      cases hb : f.secondParagraph <;> simp_all
+    have hnot : ¬ (f.secondParagraph = true) := by
+      rw [hf]
+      decide
+    have h := all3_three_state f.creditor f.dissatisfied .established
+    have hif : (if f.secondParagraph then
+        secondParagraphThreshold f.claimFen f.totalUnsecuredFen else .established) =
+        .established := by
+      simp [hf]
+    rw [hif]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [h.1]
+      simp [hf]
+    · rw [h.2.1]
+      simp [hf]
+    · rw [h.2.2]
+      simp [hf, and_assoc]
+
 
 /-- 缺席且未收到另行通知的债权人：若会议宣布后十五日已过其才知悉并在知悉日申请，
 字面起算已经逾期，保护性起算仍在十五日内。 -/
@@ -366,6 +644,118 @@ theorem meeting_reconsideration_scenario :
     timelyLiteral f = .negated ∧
     timelyProtective f = .established ∧
     applicantEligible { f with claimFen := 40 } = .negated := by
+  decide
+
+/-- 绑定三元组的三个分量分别对应申请人资格、字面期间与保护性期间；
+任何互换第二、三项的实现都会在此失败。 -/
+theorem reconsiderationBinding_expected_components (f : ReconsiderationFacts) :
+    (reconsiderationBinding.expected f).1 = applicantEligible f ∧
+    (reconsiderationBinding.expected f).2.1 = timelyLiteral f ∧
+    (reconsiderationBinding.expected f).2.2 = timelyProtective f := by
+  simp [reconsiderationBinding, reconsiderationEvaluation]
+
+/-- 在绑定三元组出口上分别给出三分量的肯定条件，避免分量错位仍通过。 -/
+theorem reconsiderationBinding_expected_applicant_iff (f : ReconsiderationFacts) :
+    (reconsiderationBinding.expected f).1 = .established ↔
+      f.creditor = .established ∧ f.dissatisfied = .established ∧
+        (f.secondParagraph = false ∨
+          (0 < f.totalUnsecuredFen ∧ f.claimFen ≤ f.totalUnsecuredFen ∧
+            f.totalUnsecuredFen ≤ 2 * f.claimFen)) := by
+  have hc := reconsiderationBinding_expected_components f
+  rw [hc.1]
+  exact (applicantEligible_three_state f).1
+
+theorem reconsiderationBinding_expected_literal_iff (f : ReconsiderationFacts) :
+    (reconsiderationBinding.expected f).2.1 = .established ↔
+      ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15 := by
+  have hc := reconsiderationBinding_expected_components f
+  rw [hc.2.1]
+  exact (timelyLiteral_three_state f).1
+
+theorem reconsiderationBinding_expected_protective_iff (f : ReconsiderationFacts) :
+    (reconsiderationBinding.expected f).2.2 = .established ↔
+      ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15 := by
+  have hc := reconsiderationBinding_expected_components f
+  rw [hc.2.2]
+  exact (timelyProtective_three_state f).1
+
+/-- 绑定三元组三分量的完整三态出口约束：字面/保护性未定与否定不得互相顶替。 -/
+theorem reconsiderationBinding_expected_three_state (f : ReconsiderationFacts) :
+    ((reconsiderationBinding.expected f).1 = .established ↔
+      f.creditor = .established ∧ f.dissatisfied = .established ∧
+        (f.secondParagraph = false ∨
+          (0 < f.totalUnsecuredFen ∧ f.claimFen ≤ f.totalUnsecuredFen ∧
+            f.totalUnsecuredFen ≤ 2 * f.claimFen))) ∧
+    ((reconsiderationBinding.expected f).1 = .negated ↔
+      f.creditor = .negated ∨ f.dissatisfied = .negated ∨
+        (f.secondParagraph = true ∧ 0 < f.totalUnsecuredFen ∧
+          f.claimFen ≤ f.totalUnsecuredFen ∧
+          2 * f.claimFen < f.totalUnsecuredFen)) ∧
+    ((reconsiderationBinding.expected f).1 = .undetermined ↔
+      (f.creditor ≠ .negated ∧ f.dissatisfied ≠ .negated ∧
+        (f.secondParagraph = false ∨
+          secondParagraphThreshold f.claimFen f.totalUnsecuredFen ≠ .negated)) ∧
+      (f.creditor = .undetermined ∨ f.dissatisfied = .undetermined ∨
+        (f.secondParagraph = true ∧
+          secondParagraphThreshold f.claimFen f.totalUnsecuredFen = .undetermined))) ∧
+    ((reconsiderationBinding.expected f).2.1 = .established ↔
+      ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15) ∧
+    ((reconsiderationBinding.expected f).2.1 = .negated ↔
+      ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ s + 15 < q) ∧
+    ((reconsiderationBinding.expected f).2.1 = .undetermined ↔
+      literalStartDay f = none ∨ f.appliedDay = none ∨
+        ∃ s q, literalStartDay f = some s ∧ f.appliedDay = some q ∧ q < s) ∧
+    ((reconsiderationBinding.expected f).2.2 = .established ↔
+      ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ q ≤ s + 15) ∧
+    ((reconsiderationBinding.expected f).2.2 = .negated ↔
+      ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧
+        s ≤ q ∧ s + 15 < q) ∧
+    ((reconsiderationBinding.expected f).2.2 = .undetermined ↔
+      protectiveStartDay f = none ∨ f.appliedDay = none ∨
+        ∃ s q, protectiveStartDay f = some s ∧ f.appliedDay = some q ∧ q < s) := by
+  have hc := reconsiderationBinding_expected_components f
+  have ha := applicantEligible_three_state f
+  have hl := timelyLiteral_three_state f
+  have hp := timelyProtective_three_state f
+  rcases hc with ⟨h1, h2, h3⟩
+  simp only [h1, h2, h3]
+  exact ⟨ha.1, ha.2.1, ha.2.2, hl.1, hl.2.1, hl.2.2, hp.1, hp.2.1, hp.2.2⟩
+
+/-- 场景三元组：(资格成立，字面逾期否定，保护性成立)，且与交换后的错误三元组不同。 -/
+theorem reconsiderationBinding_scenario :
+    let f : ReconsiderationFacts :=
+      { secondParagraph := true, creditor := .established, dissatisfied := .established,
+        announcedAtMeetingDay := some 1, attendedMeeting := .negated,
+        receivedNoticeDay := none, knewDay := some 20, appliedDay := some 20,
+        claimFen := 60, totalUnsecuredFen := 100 }
+    reconsiderationBinding.expected f = (.established, .negated, .established) ∧
+    reconsiderationBinding.expected f ≠ (.established, .established, .negated) := by
+  decide
+
+/-- 未通知且不知悉时保护性起算保留未定；字面期间仍可从已宣布日起算，二者不可合并。 -/
+theorem unnotified_unknowing_protective_undetermined (f : ReconsiderationFacts)
+    (hAbsent : f.attendedMeeting = .negated)
+    (hNoNotice : f.receivedNoticeDay = none)
+    (hUnknown : f.knewDay = none)
+    (a : Nat) (hAnn : f.announcedAtMeetingDay = some a) :
+    timelyProtective f = .undetermined := by
+  simp [timelyProtective, timelyFrom, protectiveStartDay, hAbsent, hNoNotice,
+    hUnknown, hAnn]
+
+/-- 未通知且不知悉的合成例：字面期间成立而保护性期间未定，防止未定被误折为否定。 -/
+theorem unnotified_unknowing_timing_split :
+    let f : ReconsiderationFacts :=
+      { secondParagraph := false, creditor := .established, dissatisfied := .established,
+        announcedAtMeetingDay := some 1, attendedMeeting := .negated,
+        receivedNoticeDay := none, knewDay := none, appliedDay := some 5,
+        claimFen := 100, totalUnsecuredFen := 200 }
+    (reconsiderationBinding.expected f).2.1 = .established ∧
+    (reconsiderationBinding.expected f).2.2 = .undetermined := by
   decide
 
 /-- 保护性起算的失序输入回归：既未宣布也未通知时不得凭知悉日单独起算；
@@ -429,10 +819,13 @@ theorem candidate_readings_disagree :
       receivedNoticeDay := none, knewDay := some 20, appliedDay := some 20,
       claimFen := 100, totalUnsecuredFen := 200 }
   refine ⟨witness, ?_, ?_⟩
-  · simp [literalReading, applicantEligible, witness]
-  right
-  constructor
-  · simp [literalReading, timelyLiteral, timelyFrom, literalStartDay, witness]
-  · simp [protectiveReading, timelyProtective, timelyFrom, protectiveStartDay, witness]
+  · simp [literalReading, applicantEligible, FactStatus.all, FactStatus.and,
+      secondParagraphThreshold, witness]
+  · right
+    constructor
+    · simp [protectiveReading, timelyProtective, timelyFrom, protectiveStartDay,
+        FactStatus.ofBool, witness]
+    · simp [literalReading, timelyLiteral, timelyFrom, literalStartDay,
+        FactStatus.ofBool, witness]
 
 end CnLaw.Semantics.Bankruptcy.MeetingReconsideration
