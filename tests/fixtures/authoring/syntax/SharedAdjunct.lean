@@ -373,3 +373,18 @@ private def twenty (key : Lean.Name) :
     (some `alternative) 10 [twenty `alternative] with
   | .error .invalidCandidateTree => true
   | _ => false
+
+
+section ActionConclusions
+open CnLaw.Organization (FactStatus)
+
+private def actions (combine : FactStatus → FactStatus → FactStatus)
+    (allows performs : Bool → FactStatus) :=
+  RelationClaims.actionConclusions [false, true] CnLaw.NKind.power CnLaw.NKind.duty
+    () combine FactStatus.and allows performs
+
+#guard (actions FactStatus.and (fun _ => .established) (fun _ => .established)).1.2 == .established
+#guard (actions FactStatus.and (fun _ => .established) (fun _ => .undetermined)).2.2.2 == .undetermined
+#guard (actions FactStatus.or FactStatus.ofBool (fun action => FactStatus.ofBool (!action))).2.2.2 == .negated
+
+end ActionConclusions

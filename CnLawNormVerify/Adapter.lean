@@ -1,7 +1,7 @@
 import UnicodeBasic
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.LegalModel
-import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.Entity.OrganizationIdentity
 import CnLaw.Kernel.InterpretationReview
 
 /-! 经人工核对的抽取记录与语义值之间的有限映射。法源、版本及释义由调用方提供。

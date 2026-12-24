@@ -14,14 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
 from verification.article_boundary import ROOT, fingerprint, violations, outside_commands
 from verification import check_article_style
-from verification.article_layer_advisory import render_layer, TAG
+from verification.article_layer_advisory import render_layer, run_article_layer_parser, TAG
 
 CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
 
 class ArticleBoundary(unittest.TestCase):
     def test_label_follows_its_own_header(self):
-        header = "    | NOUN collect members"
+        header = "    | NOUN as members"
         short = TAG + "phrase｜A & B"
         long = TAG + "phrase｜" + "並" * 55
         self.assertEqual(render_layer(header, short), f"{header}  {short}\n")
@@ -31,6 +31,28 @@ class ArticleBoundary(unittest.TestCase):
         self.assertEqual(render_layer(annotated, short), f"{annotated}\n      {short}\n")
         quoted = f'    | S rule source 1 "{TAG}"'
         self.assertEqual(render_layer(quoted, short), f"{quoted}\n      {short}\n")
+
+    def test_baseline_collection_normalization_stays_in_headers(self):
+        source = (
+            b"  | NOUN .adjunction through .enacted2020 collect members\n"
+            b'  | NOUN "collect members"\n'
+            b"-- | NOUN collect members\n"
+            b"def collect members := members\n"
+        )
+        expected = source.replace(b"through .enacted2020 collect", b"through .enacted2020 as     ")
+        self.assertEqual(check_article_style.normalize_baseline_authoring(source), expected)
+
+    def test_deprecated_kernel_import_is_rejected_for_authors(self):
+        from check_article_style import deprecation_errors
+
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "KernelImport.lean"
+            fixture.write_text("import CnLaw.Kernel.RulePair\n", encoding="utf-8")
+            findings = deprecation_errors("Example.lean", fixture, os.environ)
+            self.assertTrue(any("CnLaw.Kernel.Normative.RulePair" in entry for entry in findings))
+
+            fixture.write_text("import CnLaw.Kernel.Normative.RulePair\n", encoding="utf-8")
+            self.assertEqual(deprecation_errors("Example.lean", fixture, os.environ), [])
 
     def test_collection_link_stays_on_its_direct_parent(self):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
@@ -53,12 +75,12 @@ class ArticleBoundary(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "Link.lean"
-            for header, expected in [("| NOUN collect members", 0),
-                                     ("| NOUN collect members collect other", 1),
+            for header, expected in [("| NOUN as members", 0),
+                                     ("| NOUN as members as other", 1),
                                      # A grammatical link needs no collection, but it cannot
                                      # substitute for the explicit typed output tested below.
                                      ("| NOUN", 0)]:
-                candidate.write_text(change_group("| NOUN collect members", header), encoding="utf8")
+                candidate.write_text(change_group("| NOUN as members", header), encoding="utf8")
                 result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                          "--bindings", str(candidate)], cwd=ROOT, text=True,
                                         capture_output=True, check=True)
@@ -67,7 +89,7 @@ class ArticleBoundary(unittest.TestCase):
                     check = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
                                            capture_output=True, text=True)
                     self.assertNotEqual(check.returncode, 0)
-                    self.assertIn("Invalid field `members`", check.stdout)
+                    self.assertIn("the sentence needs a unique result or a model on the owning phrase", check.stdout)
             shared = change_group(marker, marker + '\n      | NOUN "head"')
             candidate.write_text(shared, encoding="utf8")
             report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
@@ -207,12 +229,59 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(stage_error, ci_error)
             self.assertIn("spelling-only: unboundPronoun", stage_error)
             self.assertEqual(stage_error.count("handwritten compiled condition"), 1, stage_error)
+            self.assertIn("hand-built model item", stage_error)
             self.assertEqual(stage_error.count("handwritten rule applicability"), 2, stage_error)
             self.assertEqual(stage_error.count("hand-built sentence value"), 3, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)
             self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 2, stage_error)
             self.assertIn("keep the edition range and inherit the relation with []", stage_error)
+
+    def test_model_advisories_are_separate_from_style_failures(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            article = directory / "Example.lean"
+            article.write_text(
+                'import CnLaw.Syntax.Article\n'
+                'formalized_article auditExample retained_from .first where\n'
+                '  | S auditSentence source 1 "1" model scopeQuery : (Nat → Nat → Nat → Nat) :=\n'
+                '      (fun a b c => let total := a + b; total + c)\n'
+                '    | VERB model branchQuery := (match true with | true => 1 | false => 0)\n'
+                '      | VERB "X" => model action := (let x := 1; x) => { explanation := "Value." }\n'
+                '      | NOUN "P" => model witness : (1 = 1) := (by let h : (1 = 1) := rfl; exact h) => { explanation := "Proof." }\n',
+                encoding="utf-8",
+            )
+            manifest = directory / "manifest.txt"
+            manifest.write_text(str(article), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            document = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(document["parseError"])
+            self.assertEqual(document["style"], [])
+            rows = {r["model"]: r for r in document["modelAdvisories"]}
+            self.assertEqual(set(rows), {"scopeQuery", "branchQuery", "action"})
+            self.assertEqual(rows["scopeQuery"]["functionArrows"], 3)
+            self.assertTrue(rows["scopeQuery"]["localBindings"])
+            self.assertTrue(rows["branchQuery"]["caseAnalysis"])
+            self.assertTrue(rows["action"]["localBindings"])
+            self.assertEqual(len(list(check_article_style.new_manual_models({}, document))), 3)
+            self.assertEqual(list(check_article_style.new_manual_models(document, document)), [])
+            formatted = article.read_text(encoding="utf-8").replace("let x := 1; x", "let x  :=  1; x")
+            article.write_text(formatted, encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            changed = json.loads(parsed.stdout)[str(article)]
+            self.assertEqual(list(check_article_style.new_manual_models(document, changed)), [])
+
+            article.write_text(formatted.replace("S auditSentence ", "S differentSentence "), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            moved = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(moved["parseError"])
+            self.assertTrue(all(row["owner"] == "auditExample.differentSentence"
+                                for row in moved["modelAdvisories"]))
+            self.assertEqual(len(list(check_article_style.new_manual_models(document, moved))), 3)
+
 
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)
@@ -384,7 +453,7 @@ formalized_article demo retained_from .amended2004 where
         source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         header = source.split("namespace IndexShadow", 1)[0]
         fixture = source.split("namespace IndexShadow\n", 1)[1].split("end IndexShadow", 1)[0]
-        reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN collect qualities
+        reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN as qualities
       | NOUN "团结" =>
           model unity : CnLaw.Objects.ObjectId := ⟨"unity"⟩ =>
             { explanation := "共同首项。", value := .term unity }

@@ -88,7 +88,7 @@ formalized_article article105
           model practice := councilResponsibility.practice =>
             { explanation := "制度规定不证明个人已任职。" }
       | NOUN  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
-        | NOUN collect heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
+        | NOUN as heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
           | NOUN "省长" =>
               model provinceHead := executiveHeads.provinceHead =>
                 { explanation := "复用第一百零一条的省长职务，未列副职。" }

@@ -22,7 +22,7 @@ formalized_article article68
       | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as employer =>
           { explanation := "沿用第五十七条的全国人大常委会。" }
       | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
-    | VERB collect acts
+    | VERB as acts
       -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议
       | VERB  -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作
         | VERB "主持" =>
@@ -58,7 +58,7 @@ formalized_article article68
                 (observed actor event action owner target)) => node }
     | PUNCT "。"
   | S assistance source 68 "1"  -- AI 层级原文：句子｜副委员长、秘书长协助委员长工作。
-    | NOUN collect helpers  -- AI 层级原文：名词短语｜副委员长、秘书长
+    | NOUN as helpers  -- AI 层级原文：名词短语｜副委员长、秘书长
       | NOUN "副委员长" => use_term offices.viceChairTerm as vice => { explanation := "沿用第六十五条的常委会职务。" }
       | PUNCT "、", { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
       | NOUN "秘书长" .conj =>
@@ -86,7 +86,7 @@ formalized_article article68
     | PUNCT "。"
   | S chairsMeeting source 68 "2"
     -- AI 层级原文：句子｜委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。
-    | NOUN collect members  -- AI 层级原文：名词短语｜委员长、副委员长、秘书长
+    | NOUN as members  -- AI 层级原文：名词短语｜委员长、副委员长、秘书长
       | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
       | PUNCT "、", { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "副委员长" .conj =>

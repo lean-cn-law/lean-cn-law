@@ -50,7 +50,7 @@ formalized_article article54
                         { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.homeland }
-                | NOUN collect maintainedAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
+                | NOUN as maintainedAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
@@ -87,7 +87,7 @@ formalized_article article54
                         { explanation := "与前分句的归属者相同。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.endangered }
-                | NOUN collect endangeredAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
+                | NOUN as endangeredAspects  -- AI 层级原文：名词短语｜安全、荣誉和利益
                   | NOUN "安全" =>
                       model riskSecurity := safeguardHomeland.security =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }

@@ -69,7 +69,7 @@ formalized_article article74
           model exemptionKind : NKind := .exemption =>
             { explanation := "规定非经适格许可时的人身措施程序保障。" }
       | VERB "受", { explanation := "谓语所支配的是后列两类措施。", value := .term protection.exemptionKind }
-      | VERB collect measures  -- AI 层级原文：动词短语｜逮捕或者刑事审判
+      | VERB as measures  -- AI 层级原文：动词短语｜逮捕或者刑事审判
         | VERB "逮捕" =>
             model arrest : ObjectId := ⟨"cn.constitution.art74.arrest"⟩ =>
               { explanation := "第一种明确列举的措施。" }

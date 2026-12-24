@@ -31,7 +31,7 @@ formalized_article article22
         | NOUN
           -- AI 层级原文：名词短语｜为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜为人民服务、为社会主义服务的
-            | VERB collect goals  -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
+            | VERB as goals  -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
               | VERB  -- AI 层级原文：动词短语｜为人民服务
                 | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
                   | ADP "为", { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
@@ -59,10 +59,10 @@ formalized_article article22
                   fromTargets := [`culturalServices]
                   target := `literatureOnly
                   reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
-          | NOUN collect serviceScope
+          | NOUN as serviceScope
             -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
             | NOUN  -- AI 层级原文：名词短语｜文学艺术事业
-              | NOUN .adjunction collect literaryFields  -- AI 层级原文：名词短语·修饰｜文学艺术
+              | NOUN .adjunction as literaryFields  -- AI 层级原文：名词短语·修饰｜文学艺术
                 | NOUN "文学" =>
                     model literature : ObjectId := ⟨"cn.constitution.art22.literature"⟩ =>
                       { explanation := "文学是文学艺术事业的一个方面，共享事业中心词。" }
@@ -75,7 +75,7 @@ formalized_article article22
               , { description := "就近读法的修饰对象。", syntaxRef := some `literatureOnly }
             | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜新闻广播电视事业
-              | NOUN .adjunction collect media  -- AI 层级原文：名词短语·修饰｜新闻广播电视
+              | NOUN .adjunction as media  -- AI 层级原文：名词短语·修饰｜新闻广播电视
                 | NOUN "新闻" =>
                     model news : ObjectId := ⟨"cn.constitution.art22.news"⟩ =>
                       { explanation := "新闻、广播、电视共同限定事业。" }
@@ -90,7 +90,7 @@ formalized_article article22
                     { explanation := "新闻、广播与电视共同承接「事业」。" }
             | PUNCT "、"
             | NOUN .conj  -- AI 层级原文：名词短语｜出版发行事业
-              | NOUN .adjunction collect publicationSteps  -- AI 层级原文：名词短语·修饰｜出版发行
+              | NOUN .adjunction as publicationSteps  -- AI 层级原文：名词短语·修饰｜出版发行
                 | VERB "出版" =>
                     model publish : ObjectId := ⟨"cn.constitution.art22.publishingAction"⟩ =>
                       { explanation := "与发行共同限定事业类别。" }
@@ -101,7 +101,7 @@ formalized_article article22
                   model publishing : ObjectId := ⟨"cn.constitution.art22.publishing"⟩ =>
                     { explanation := "出版发行事业亦属列明发展对象。" }
             | PUNCT "、"
-            | NOUN .conj collect venues  -- AI 层级原文：名词短语｜图书馆博物馆文化馆
+            | NOUN .conj as venues  -- AI 层级原文：名词短语｜图书馆博物馆文化馆
               | NOUN "图书馆" export_term libraryTerm =>
                   model library : ObjectId := ⟨"cn.constitution.art22.library"⟩ =>
                     { explanation := "图书馆与博物馆、文化馆为并列机构种类。" }

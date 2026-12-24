@@ -62,7 +62,7 @@ formalized_article article93
           model compose : ObjectId := ⟨"relation.office-composition"⟩ =>
             { explanation := "把列出的职务与本机关相联系。" }
       | PUNCT "："
-      | NOUN collect slots  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
+      | NOUN as slots  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
         | NOUN "主席" =>
             model chairSeat : (ClauseKey `office × ObjectId) :=
               (powers.militaryChairBinding, ⟨"scope.office.listed"⟩) =>

@@ -23,11 +23,12 @@ formalized_article article24
         { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
       | ADP "通过", { explanation := "第一组建设途径是普及教育。", value := .term buildCivicCulture.popularize }
-      | VERB  -- AI 层级原文：动词短语｜普及理想教育、道德教育、文化教育、纪律和法制教育
+      | VERB model educationEvidence := Observation.Grouped.mk
+        -- AI 层级原文：动词短语｜普及理想教育、道德教育、文化教育、纪律和法制教育
         | VERB "普及" =>
             model popularize : ObjectId := ⟨"cn.constitution.art24.promoteCivicTeaching"⟩ =>
               { explanation := "统领五种教育内容，不支配第二组制定执行。" }
-        | NOUN collect programScope  -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
+        | NOUN  -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
           | NOUN  -- AI 层级原文：名词短语｜理想教育
             | NOUN "理想" .compound =>
                 model ideals : ObjectId := ⟨"cn.constitution.art24.ideals"⟩ =>
@@ -53,7 +54,7 @@ formalized_article article24
                   { explanation := "限定文化教育这一项途径，保持同一教育身份。" }
           | PUNCT "、"
           | NOUN .conj  -- AI 层级原文：名词短语｜纪律和法制教育
-            | NOUN .adjunction collect sharedSubjects  -- AI 层级原文：名词短语·修饰｜纪律和法制
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜纪律和法制
               | NOUN "纪律" =>
                   model discipline : ObjectId := ⟨"cn.constitution.art24.discipline"⟩ =>
                       { explanation := "与法制共享教育中心语。" }
@@ -90,7 +91,7 @@ formalized_article article24
           | ADP "中" =>
               model urbanRuralCommunities : ObjectId := ⟨"cn.constitution.art24.urbanRuralCommunities"⟩ =>
                   { explanation := "仅限定制定和执行公约这条途径。" }
-        | VERB collect actions  -- AI 层级原文：动词短语｜制定和执行
+        | VERB as actions  -- AI 层级原文：动词短语｜制定和执行
           | VERB "制定" =>
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。" }
@@ -101,7 +102,7 @@ formalized_article article24
         | NOUN  -- AI 层级原文：名词短语｜各种守则、公约
           | DET "各种",
               { explanation := "逐类考察守则、公约，不限定数量。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
-          | NOUN collect instruments  -- AI 层级原文：名词短语｜守则、公约
+          | NOUN as instruments  -- AI 层级原文：名词短语｜守则、公约
             | NOUN "守则" =>
                 model codes : ObjectId := ⟨"cn.constitution.art24.codes"⟩ =>
                     { explanation := "规范对象之一，不从此授予罚则权限。" }
@@ -152,22 +153,10 @@ formalized_article article24
               { explanation := "是加强的宾语，也是前两组活动的共同制度目标。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model programs : (List (ObjectId × ObjectId)) :=
-              (buildCivicCulture.programScope.flatMap fun (program, topics) =>
-                topics.map (fun topic => (topic, program))) =>
-            model educationFor :
-              (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
-              (fun scope evidence =>
-                buildCivicCulture.programs.map fun (topic, _) =>
-                  (topic, scope.and (evidence topic))) =>
-            model educationMeasuresFor :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus)) :=
-              (fun scope who evidence =>
-                let inScope := if who == buildCivicCulture.state then scope else .negated
-                buildCivicCulture.programs.map
-                   fun (topic, program) => (topic, inScope.and
-                     (evidence buildCivicCulture.popularize program topic))) =>
+            model programs := buildCivicCulture.educationEvidence.members =>
+            model educationFor := buildCivicCulture.educationEvidence.forMember =>
+            model educationMeasuresFor :=
+              (buildCivicCulture.educationEvidence.forParty buildCivicCulture.state) =>
             model constructionPurpose :
               (ObjectId × ObjectId × ObjectId × ObjectId × ObjectId) :=
               (buildCivicCulture.strengthen, buildCivicCulture.construction,
@@ -237,7 +226,7 @@ formalized_article article24
               { explanation := "只表示提倡，不施加处罚。" }
         | NOUN  -- AI 层级原文：名词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义的
-            | VERB collect virtues  -- AI 层级原文：动词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义
+            | VERB as virtues  -- AI 层级原文：动词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义
               | VERB  -- AI 层级原文：动词短语｜爱祖国
                 | VERB "爱" =>
                     model loveCountry : ObjectId := ⟨"cn.constitution.art24.civicCare"⟩ =>
@@ -302,19 +291,17 @@ formalized_article article24
                 { explanation := "在人民中开展本组教育内容。" }
         | NOUN  -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义的教育
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜爱国主义、集体主义和国际主义、共产主义的
-            | NOUN model publicTopics := (patriotism :: (joint collectivism internationalism ++ [communism]))
+            | NOUN model publicTopics := (patriotism :: (pairedTopics ++ [communism]))
               -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义
               | NOUN "爱国主义" =>
                   model patriotism : ObjectId := ⟨"cn.constitution.art24.patriotism"⟩ =>
                       { explanation := "本组教育内容之一，不是个人行为禁令。" }
               | PUNCT "、"
-              | NOUN .conj  -- AI 层级原文：名词短语｜集体主义和国际主义
+              | NOUN .conj as pairedTopics  -- AI 层级原文：名词短语｜集体主义和国际主义
                 | NOUN "集体主义" =>
                     model collectivism : ObjectId := ⟨"cn.constitution.art24.collectivism"⟩ =>
                         { explanation := "本组教育内容之一，不是个人行为禁令。" }
-                | CCONJ "和" =>
-                    model joint : (ObjectId → ObjectId → List ObjectId) := (fun left right => [left, right]) =>
-                      { explanation := "集体主义与国际主义分别列明。" }
+                | CCONJ "和", { explanation := "集体主义与国际主义分别列明。" }
                 | NOUN "国际主义" .conj =>
                     model internationalism : ObjectId := ⟨"cn.constitution.art24.internationalism"⟩ =>
                         { explanation := "本组教育内容之一，不是个人行为禁令。" }
@@ -340,7 +327,7 @@ formalized_article article24
                 { explanation := "另一组教育，不把思想政策当作处罚依据。" }
         | NOUN  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义的教育
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜辩证唯物主义和历史唯物主义的
-            | NOUN collect doctrines  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义
+            | NOUN as doctrines  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义
               | NOUN  -- AI 层级原文：名词短语｜辩证唯物主义
                 | ADJ "辩证" =>
                     model dialecticalAspect : ObjectId := ⟨"cn.constitution.art24.dialecticalAspect"⟩ =>
@@ -418,7 +405,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.
 open CnLaw.Semantics.Constitution.CivicEducation
 
 open buildCivicCulture in
-#guard programScope == [(idealEducation, [ideals]), (ethicsEducation, [ethics]),
+#guard educationEvidence.groups == [(idealEducation, [ideals]), (ethicsEducation, [ethics]),
     (culturalEducation, [culture]), (sharedEducation, [discipline, legalEducation])]
 
 private def sentences := article24.reviewProjection.sentences

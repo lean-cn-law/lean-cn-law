@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Edition
+import CnLaw.Kernel.Temporal.Edition
 
 /-! 法源身份、版本定位与原文。只记录来源，不承载模型或法律解释判断。 -/
 namespace CnLaw.LawSource

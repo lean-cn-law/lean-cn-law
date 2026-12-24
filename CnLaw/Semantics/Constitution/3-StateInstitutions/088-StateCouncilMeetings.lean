@@ -44,7 +44,7 @@ formalized_article article88
             (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
     | PUNCT "。"
   | S assistance source "1"  -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
-    | NOUN collect assistants  -- AI 层级原文：名词短语｜副总理、国务委员
+    | NOUN as assistants  -- AI 层级原文：名词短语｜副总理、国务委员
       | NOUN "副总理" =>
           model vice : (ClauseKey `office) := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。" }
@@ -69,7 +69,7 @@ formalized_article article88
               assistance.assistants.contains actor && recipient == assistance.recipient) => node }
     | PUNCT "。"
   | S standingMeeting source "2"  -- AI 层级原文：句子｜总理、副总理、国务委员、秘书长组成国务院常务会议。
-    | NOUN collect members  -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
+    | NOUN as members  -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
       | NOUN "总理" =>
           model premier := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。" }
@@ -104,7 +104,7 @@ formalized_article article88
         model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
     | VERB  -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
-      | VERB collect actions  -- AI 层级原文：动词短语｜召集和主持
+      | VERB as actions  -- AI 层级原文：动词短语｜召集和主持
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
               { explanation := "总理召集两类会议。" }
@@ -112,7 +112,7 @@ formalized_article article88
         | VERB "主持" =>
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。" }
-      | NOUN collect meetings  -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
+      | NOUN as meetings  -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
         | NOUN  -- AI 层级原文：名词短语｜国务院常务会议
           | PROPN "国务院" =>
               use_term identity.cabinetTerm as standingCouncil =>

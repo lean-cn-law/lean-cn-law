@@ -189,7 +189,7 @@ formalized_article article29
                 , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
               | PART "的",
                 { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }
-            | NOUN collect directions  -- AI 层级原文：名词短语｜革命化、现代化、正规化
+            | NOUN as directions  -- AI 层级原文：名词短语｜革命化、现代化、正规化
               | NOUN "革命化" =>
                   model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>
                     { explanation := "建设方向之一。" }

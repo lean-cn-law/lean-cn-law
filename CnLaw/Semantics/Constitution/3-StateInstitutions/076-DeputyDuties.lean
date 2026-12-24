@@ -39,7 +39,7 @@ formalized_article article76
         | VERB "遵守" =>
             model observe : ObjectId := ⟨"cn.constitution.art76.observe"⟩ =>
               { explanation := "宪法和法律都是遵守的对象。" }
-        | NOUN collect provisions  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN as provisions  -- AI 层级原文：名词短语｜宪法和法律
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "沿用第五条的宪法。" }
@@ -68,7 +68,7 @@ formalized_article article76
                   model participation : ObjectId := ⟨"cn.constitution.art76.participation"⟩ =>
                     { explanation := "针对本次活动核对代表自身的参与。" }
               | PART "的", { explanation := "后列三类活动均限本人参加。", value := .term publicDuty.participation }
-            | NOUN collect activities  -- AI 层级原文：名词短语｜生产、工作和社会活动
+            | NOUN as activities  -- AI 层级原文：名词短语｜生产、工作和社会活动
               | NOUN "生产" =>
                   model production : ObjectId := ⟨"cn.constitution.art76.production"⟩ =>
                     { explanation := "第一类活动。" }
@@ -86,7 +86,7 @@ formalized_article article76
             model assist : ObjectId := ⟨"cn.constitution.art76.assist"⟩ =>
               { explanation := "协助宪法和法律的实施。" }
         | NOUN  -- AI 层级原文：名词短语｜宪法和法律的实施
-          | NOUN .adjunction collect implementationBasis  -- AI 层级原文：名词短语·修饰｜宪法和法律
+          | NOUN .adjunction as implementationBasis  -- AI 层级原文：名词短语·修饰｜宪法和法律
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as applicableConstitution =>
                   { explanation := "沿用第五条的宪法。" }
@@ -140,7 +140,7 @@ formalized_article article76
       | VERB  -- AI 层级原文：动词短语｜同原选举单位和人民保持密切的联系
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同原选举单位和人民
           | ADP "同", { explanation := "引出联系的两个对象。", value := .term publicContact.contacts }
-          | NOUN collect contacts  -- AI 层级原文：名词短语｜原选举单位和人民
+          | NOUN as contacts  -- AI 层级原文：名词短语｜原选举单位和人民
             | NOUN "原选举单位" export_term electingUnitTerm =>
                 model electingUnit : ObjectId := ⟨"cn.constitution.art76.electingUnit"⟩ =>
                   { explanation := "指选出本代表的原单位，须查代表与单位的关系。" }
@@ -161,7 +161,7 @@ formalized_article article76
                 { explanation := "两类对象共用的联系义务。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜听取和反映人民的意见和要求
-        | VERB collect responseActions  -- AI 层级原文：动词短语｜听取和反映
+        | VERB as responseActions  -- AI 层级原文：动词短语｜听取和反映
           | VERB "听取" =>
               model hear : ObjectId := ⟨"cn.constitution.art76.hear"⟩ =>
                 { explanation := "听取人民的意见和要求。" }
@@ -175,7 +175,7 @@ formalized_article article76
                 model sourcePeople := publicContact.peopleContact =>
                   { explanation := "意见和要求均来自人民。" }
             | PART "的", { explanation := "限定意见和要求的来源。", value := .term publicContact.sourcePeople }
-          | NOUN collect feedback  -- AI 层级原文：名词短语｜意见和要求
+          | NOUN as feedback  -- AI 层级原文：名词短语｜意见和要求
             | NOUN "意见" =>
                 model views : ObjectId := ⟨"cn.constitution.art76.views"⟩ =>
                   { explanation := "听取和反映的第一类内容。" }

@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Objects
-import CnLaw.Kernel.Authorization
+import CnLaw.Kernel.Entity.Objects
+import CnLaw.Kernel.Normative.Authorization
 
 /-! Optional verification of a sequence of legally significant acts.
 Ordinary readings do not assert that this evidence exists. -/

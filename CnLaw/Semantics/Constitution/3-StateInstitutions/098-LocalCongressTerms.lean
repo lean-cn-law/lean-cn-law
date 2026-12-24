@@ -22,7 +22,7 @@ formalized_article article98
     | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-          | NOUN collect areas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+          | NOUN as areas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
             | NOUN "省" =>
                 model province : (ObjectId × Option Bool) := (ordinaryLocal.province, none) =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -62,7 +62,7 @@ formalized_article article98
     | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-          | NOUN collect areas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+          | NOUN as areas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
             | NOUN "县" =>
                 model county : (ObjectId × Option Bool) := (ordinaryLocal.county, none) =>
                   { explanation := "本项按县类别适用，未另加设区条件。" }
@@ -115,7 +115,7 @@ formalized_article article98
     | NOUN  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、县、市、市辖区的
-          | NOUN collect areas  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区
+          | NOUN as areas  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区
             | NOUN "省" =>
                 model province : (ObjectId × Option Bool) := (ordinaryLocal.province, none) =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -158,7 +158,7 @@ formalized_article article98
     | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜乡、民族乡、镇的
-          | NOUN collect areas  -- AI 层级原文：名词短语｜乡、民族乡、镇
+          | NOUN as areas  -- AI 层级原文：名词短语｜乡、民族乡、镇
             | NOUN "乡" =>
                 model township : (ObjectId × Option Bool) := (ordinaryLocal.township, none) =>
                   { explanation := "本项按乡类别适用，未另加设区条件。" }

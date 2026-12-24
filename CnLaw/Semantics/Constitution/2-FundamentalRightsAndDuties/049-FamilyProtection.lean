@@ -24,7 +24,7 @@ formalized_article article49
   retained_from .enacted1982
   where
   | S protectFamily source 49 "1"  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
-    | NOUN collect protectedGroups  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
+    | NOUN as protectedGroups  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
       | NOUN "婚姻" export_term marriageTerm =>
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。" }
@@ -95,7 +95,7 @@ formalized_article article49
         | NOUN  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
             | VERB  -- AI 层级原文：动词短语｜抚养教育未成年子女
-              | VERB collect careSteps  -- AI 层级原文：动词短语｜抚养教育
+              | VERB as careSteps  -- AI 层级原文：动词短语｜抚养教育
                 | VERB "抚养" =>
                     model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
                       { explanation := "抚养义务单独核对。" }
@@ -133,7 +133,7 @@ formalized_article article49
         | NOUN  -- AI 层级原文：名词短语｜赡养扶助父母的义务
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
             | VERB  -- AI 层级原文：动词短语｜赡养扶助父母
-              | VERB collect supportSteps  -- AI 层级原文：动词短语｜赡养扶助
+              | VERB as supportSteps  -- AI 层级原文：动词短语｜赡养扶助
                 | VERB "赡养" =>
                     model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
                       { explanation := "赡养义务单独核对。" }
@@ -182,7 +182,7 @@ formalized_article article49
         | VERB "虐待" =>
             model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
               { explanation := "由具体行为证据确定。" }
-        | NOUN .obj collect victims  -- AI 层级原文：名词短语｜老人、妇女和儿童
+        | NOUN .obj as victims  -- AI 层级原文：名词短语｜老人、妇女和儿童
           | NOUN "老人" export_term elderlyTerm =>
               model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                 { explanation := "老人独立列举，不预设年龄界线。" }

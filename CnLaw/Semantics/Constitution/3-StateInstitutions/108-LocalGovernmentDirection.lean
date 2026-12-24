@@ -42,7 +42,7 @@ formalized_article article108
             { explanation := "对工作行使领导职能。" }
       | NOUN  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府的工作
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜所属各工作部门和下级人民政府的
-          | NOUN collect agencies  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
+          | NOUN as agencies  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
             | NOUN  -- AI 层级原文：名词短语｜所属各工作部门
               | VERB "所属" .acl =>
                   model attached : ObjectId := ⟨"cn.relation.attachedTo"⟩ =>
@@ -69,13 +69,13 @@ formalized_article article108
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定
       | AUX "有权" => model mode := (.power : NKind) => { explanation := "职权不等于行使。" }
-      | VERB collect remedies  -- AI 层级原文：动词短语｜改变或者撤销
+      | VERB as remedies  -- AI 层级原文：动词短语｜改变或者撤销
         | VERB "改变" => model change := countyOversight.change => { explanation := "可改变。" }
         | CCONJ "或者", { explanation := "两种处理方式分别判断。", value := .term countyOversight.choice }
         | VERB "撤销" .conj => model revoke := countyOversight.revoke => { explanation := "可撤销。" }
       | NOUN  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府的不适当的决定
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜所属各工作部门和下级人民政府的
-          | NOUN collect issuers  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
+          | NOUN as issuers  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
             | NOUN  -- AI 层级原文：名词短语｜所属各工作部门
               | VERB "所属" .acl =>
                   model affiliation := governmentDirection.attached =>

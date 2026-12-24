@@ -5,7 +5,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Kernel.QuantityCriteria
+import CnLaw.Kernel.Quantitative.QuantityCriteria
 
 /-!
 # 全国人大代表的选出、适当名额、选举主持和法律保留
@@ -46,7 +46,7 @@ formalized_article article59
               (units.contains unit, proof event person unit elect deputy body))
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
             | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
-              | NOUN collect units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
+              | NOUN as units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
                 | NOUN "省" =>
                     model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
                       { explanation := "列为代表选出单位，不在此分配名额。" }
@@ -150,7 +150,7 @@ formalized_article article59
     | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表名额和代表产生办法
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "复用第二条的全国人大。" }
-      | NOUN collect matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
+      | NOUN as matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。" }

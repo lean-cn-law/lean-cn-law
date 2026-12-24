@@ -43,7 +43,7 @@ formalized_article article53
           else [(act, some first, second)])
       -- AI 层级原文：动词短语｜必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
       | AUX "必须" => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
-      | VERB collect clauses
+      | VERB as clauses
         -- AI 层级原文：动词短语｜遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
         | VERB  -- AI 层级原文：动词短语｜遵守宪法和法律
           | VERB "遵守" =>

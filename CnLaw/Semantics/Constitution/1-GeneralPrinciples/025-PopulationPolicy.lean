@@ -51,7 +51,7 @@ formalized_article article25
             | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同经济和社会发展计划
               | ADP "同", { explanation := "引入适应关系的比较项。", value := .term populationPolicy.developmentPlan }
               | NOUN export_term developmentPlanTerm  -- AI 层级原文：名词短语｜经济和社会发展计划
-                | NOUN .adjunction collect dimensions  -- AI 层级原文：名词短语·修饰｜经济和社会
+                | NOUN .adjunction as dimensions  -- AI 层级原文：名词短语·修饰｜经济和社会
                   | NOUN "经济" =>
                       model economicScope := publicOwnershipFoundation.economicDomain =>
                         { explanation := "发展计划的经济维度之一。" }

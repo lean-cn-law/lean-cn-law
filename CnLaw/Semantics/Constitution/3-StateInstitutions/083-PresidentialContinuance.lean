@@ -26,7 +26,7 @@ formalized_article article83
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState =>
           { explanation := "限定中华人民共和国。" }
-      | NOUN collect incumbents  -- AI 层级原文：名词短语｜主席、副主席
+      | NOUN as incumbents  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model incumbentsPresident := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
@@ -56,7 +56,7 @@ formalized_article article83
                   model elected : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                     { explanation := "须核下一届大会选出同一位继任者。" }
               | PART "的", { explanation := "限定就职的继任者。", value := .term continuance.elected }
-            | NOUN collect successors  -- AI 层级原文：名词短语｜主席、副主席
+            | NOUN as successors  -- AI 层级原文：名词短语｜主席、副主席
               | NOUN "主席" =>
                   model successorsPresident := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。" }

@@ -55,7 +55,7 @@ formalized_article article87
           model sameDuration := duration.equality => node }
     | PUNCT "。"
   | S limit source 87 "2"  -- AI 层级原文：句子｜总理、副总理、国务委员连续任职不得超过两届。
-    | NOUN collect offices  -- AI 层级原文：名词短语｜总理、副总理、国务委员
+    | NOUN as offices  -- AI 层级原文：名词短语｜总理、副总理、国务委员
       | NOUN "总理" =>
           model premier := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。" }

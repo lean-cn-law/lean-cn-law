@@ -26,7 +26,7 @@ formalized_article article20
             model developScience : ObjectId := ⟨"cn.constitution.art20.developScience"⟩ =>
               { explanation := "发展自然科学与社会科学事业。" }
         | NOUN  -- AI 层级原文：名词短语｜自然科学和社会科学事业
-          | NOUN .adjunction collect fields  -- AI 层级原文：名词短语·修饰｜自然科学和社会科学
+          | NOUN .adjunction as fields  -- AI 层级原文：名词短语·修饰｜自然科学和社会科学
             | NOUN export_term naturalScienceTerm  -- AI 层级原文：名词短语｜自然科学
               | ADJ "自然" =>
                   model nature : ObjectId := ⟨"cn.constitution.art20.nature"⟩ =>
@@ -51,7 +51,7 @@ formalized_article article20
             model popularizeKnowledge : ObjectId := ⟨"cn.constitution.art20.popularizeKnowledge"⟩ =>
               { explanation := "普及科学与技术两类知识。" }
         | NOUN  -- AI 层级原文：名词短语｜科学和技术知识
-          | NOUN .adjunction collect knowledgeKinds  -- AI 层级原文：名词短语·修饰｜科学和技术
+          | NOUN .adjunction as knowledgeKinds  -- AI 层级原文：名词短语·修饰｜科学和技术
             | NOUN "科学" =>
                 model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
                   { explanation := "科学知识是普及对象，不限于前半句的某一个学科。" }
@@ -67,7 +67,7 @@ formalized_article article20
         | VERB "奖励" =>
             model awardPolicy := (CnLaw.Syntax.ruleFor NKind.duty) =>
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
-        | NOUN collect awardObjects  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
+        | NOUN as awardObjects  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
           | NOUN export_term researchResultTerm  -- AI 层级原文：名词短语｜科学研究成果
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜科学研究
               | NOUN "科学" =>

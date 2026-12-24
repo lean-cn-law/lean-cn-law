@@ -21,7 +21,7 @@ formalized_article article71
   where
   | S inquiry source 71 "1"
     -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。
-    | NOUN collect authorities  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+    | NOUN as authorities  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | CCONJ "和", { explanation := "明列两个机关。", value := .term inquiry.authorities }
@@ -124,7 +124,7 @@ formalized_article article71
             model relation : ObjectId := ⟨"cn.constitution.art71.relation"⟩ =>
               { explanation := "须与本次调查有联系。" }
         | PART "的", { explanation := "相关性限定后列三类主体。", value := .term materials.relation }
-      | NOUN collect suppliers  -- AI 层级原文：名词短语｜国家机关、社会团体和公民
+      | NOUN as suppliers  -- AI 层级原文：名词短语｜国家机关、社会团体和公民
         | NOUN "国家机关" =>
             use_term complianceDuty.stateAuthorityTerm =>
               model stateOrgan := complianceDuty.stateOrgans =>

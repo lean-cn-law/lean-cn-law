@@ -25,7 +25,7 @@ formalized_article article69
         | ADP "对", { explanation := "引出负责和报告所指向的同一个机关。", value := .term accountability.recipient }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
             { explanation := "沿用第二条的全国人民代表大会。" }
-      | VERB collect duties  -- AI 层级原文：动词短语｜负责并报告工作
+      | VERB as duties  -- AI 层级原文：动词短语｜负责并报告工作
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。" }

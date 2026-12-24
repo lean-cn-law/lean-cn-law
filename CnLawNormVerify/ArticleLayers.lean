@@ -3,7 +3,7 @@ open Lean Elab Command CnLaw.Syntax
 private def leaves := [
   `CnLaw.Syntax.articleCollectedTerm,
   `CnLaw.Syntax.articleWrittenLeaf, `CnLaw.Syntax.articleWrittenReviewedLeaf,
-  `CnLaw.Syntax.articleWrittenFieldsLeaf, `CnLaw.Syntax.articleWrittenLinkedLeaf,
+  `CnLaw.Syntax.articleNamedLeaf, `CnLaw.Syntax.articleWrittenFieldsLeaf, `CnLaw.Syntax.articleWrittenLinkedLeaf,
   `CnLaw.Syntax.articleWrittenBoundLeaf,
   `CnLaw.Syntax.articleWrittenReferenceLeaf, `CnLaw.Syntax.articleParentRelationLeaf,
   `CnLaw.Syntax.articleAncestorRelationLeaf]
@@ -103,10 +103,12 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
   if s.isOfKind `CnLaw.Syntax.articleWrittenLeaf then
     -- An unresolved collection must never fall back to grammar-only coverage.
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-      parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "collect")
+      parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
     let covered := if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else s[3].getArgs.isEmpty && directGrammarMarker parent s[1].getId
     if covered then [] else
+    finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
+  else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
@@ -232,6 +234,54 @@ where
       else []
     | _ => s.getArgs.toList.flatMap scan
 
+-- Ignore source offsets and comments while preserving tokens and identifier identity.
+private partial def modelSyntaxKey : Syntax → Json
+  | .missing => .null
+  | .atom _ token => toJson token
+  | .ident _ _ id _ => toJson id.toString
+  | .node _ kind args => .arr #[toJson kind.toString, .arr (args.map modelSyntaxKey)]
+
+private partial def modelBodyFeatures (s : Syntax) : Bool × Bool :=
+  if s.isOfKind `Lean.Parser.Term.byTactic then (false, false)
+  else
+    let isLet := [`Lean.Parser.Term.let, `Lean.Parser.Term.doLet, `Lean.Parser.Term.doLetArrow,
+      `Lean.Parser.Term.doLetElse, `Lean.Parser.Term.doLetExpr, `Lean.Parser.Term.doLetRec,
+      `Lean.Parser.Term.doLetMetaExpr].contains s.getKind
+    s.getArgs.foldl (fun (binding, cases) child =>
+      let (childBinding, childCases) := modelBodyFeatures child
+      (binding || childBinding, cases || childCases)) (isLet, s.isOfKind `Lean.Parser.Term.match)
+
+/-- Inventory query scaffolding before authoring macros erase its source range.
+A finding requests review; it does not establish that the model is derivable. -/
+private def modelAdvisories (f : FileMap) (command : Syntax) : Array Json := Id.run do
+  let mut results := #[]
+  for sentence in command.topDown do
+    unless isSentence sentence.getKind do continue
+    let owner := command[1].getId ++ sentence[2].getId
+    for node in sentence.topDown do
+      let model : Option (Name × Syntax × Syntax) :=
+        if node.isOfKind `CnLaw.Syntax.articleNodeModel then
+          some (node[2].getId, node[3], node[5])
+        else if node.isOfKind `CnLaw.Syntax.articleSourceAddressInForce && !node[7].getArgs.isEmpty then
+          some (node[7][1].getId, node[7][2], node[7][4])
+        else if let `(articlePhraseExport| model $name:ident $[: $ty:term]? := $value:term) :=
+            (⟨node⟩ : TSyntax `articlePhraseExport) then
+          some (name.getId, (ty.map (·.raw)).getD .missing, value.raw)
+        else none
+      let some (name, ty, value) := model | continue
+      let mut arrows := 0
+      for part in ty.topDown do
+        if part.isOfKind `Lean.Parser.Term.arrow then arrows := arrows + 1
+      let (localBindings, caseAnalysis) := modelBodyFeatures value
+      if localBindings || caseAnalysis || arrows >= 3 then
+        let line := (f.toPosition (node.getPos?.getD ⟨0⟩)).line
+        results := results.push (Json.mkObj [
+          ("line", toJson line), ("owner", toJson owner.toString),
+          ("model", toJson name.toString), ("localBindings", toJson localBindings),
+          ("caseAnalysis", toJson caseAnalysis), ("functionArrows", toJson arrows),
+          ("key", Json.arr #[toJson node.getKind.toString, modelSyntaxKey ty, modelSyntaxKey value])])
+  return results
+
 private def articleLayers (env : Environment) (path : String) (includeStyle : Bool) : IO Json := do
   let input ← IO.FS.readFile path
   let context := Parser.mkInputContext input path
@@ -240,6 +290,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
   let mut messages := messages
   let mut result := []
   let mut style := []
+  let mut advisories : Array Json := #[]
   repeat
     let (command, next, log) := Parser.parseCommand context { env, options := {} } state messages
     if Parser.isTerminalCommand command then break
@@ -252,6 +303,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
       let lines := layers context.fileMap command
       if includeStyle then
+        advisories := advisories ++ modelAdvisories context.fileMap command
         style := (authoredRulePlans context.fileMap command).reverse ++ style
         style := (manualSentenceValues context.fileMap command).reverse ++ style
         style := (literalWordWrappers context.fileMap command).reverse ++ style
@@ -264,7 +316,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
       style := styleFinding context.fileMap "declaration outside formalized_article" command :: style
   if includeStyle then
     return Json.mkObj [("articles", toJson result.reverse), ("style", toJson style.reverse),
-      ("parseError", toJson messages.hasErrors)]
+      ("parseError", toJson messages.hasErrors), ("modelAdvisories", toJson advisories)]
   return toJson result.reverse
 
 elab "#articleLayers" : command => do

@@ -69,7 +69,7 @@ formalized_article article21
                   { explanation := "「我国」直接限定此项；并列不代表对任一疗法作同等效果认定。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
-        | VERB collect measures  -- AI 层级原文：动词短语｜鼓励和支持
+        | VERB as measures  -- AI 层级原文：动词短语｜鼓励和支持
           | VERB "鼓励" =>
               model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
                 { explanation := "政策上的鼓励；不从此认定设施审批。" }
@@ -100,7 +100,7 @@ formalized_article article21
                     model nationalProvider := stateNature.subject =>
                       { explanation := "同时限定企业组织和事业组织，不引申为政府机关。" }
               | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-                | NOUN .adjunction collect stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
+                | NOUN .adjunction as stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
                   | NOUN "企业" =>
                       model enterprise := encourageSocialEducation.enterpriseBranch =>
                         { explanation := "复用第十九条国家企业事业组织的企业侧。" }

@@ -207,19 +207,16 @@ formalized_article article14
         | VERB "提高" =>
             model increaseResults : ObjectId := ⟨"cn.constitution.art14.increaseProductivityResults"⟩ =>
               { explanation := "用于目的从句，支配生产率和经济效益，不是第一项手段中的提高。" }
-        | NOUN  -- AI 层级原文：名词短语｜劳动生产率和经济效益
-          | NOUN export_term laborProductivityTerm  -- AI 层级原文：名词短语｜劳动生产率
+        | NOUN as aims  -- AI 层级原文：名词短语｜劳动生产率和经济效益
+          | NOUN export_term laborProductivityTerm model rateAim : ObjectId := developProductivity.productivity  -- AI 层级原文：名词短语｜劳动生产率
             | NOUN "劳动" =>
                 model workProductivity := developProductivity.workOrganized =>
                   { explanation := "限定生产率具体量度劳动。" }
             | NOUN "生产率" =>
                 model productivity : ObjectId := ⟨"cn.constitution.art14.productivity"⟩ =>
                   { explanation := "目的之一，劳动生产率与后项经济效益不等同。" }
-          | CCONJ "和" =>
-              model jointAims : (ObjectId → ObjectId → List ObjectId) :=
-                (fun a b => [a, b]) =>
-                  { explanation := "提高同时指向两个指标。" }
-          | NOUN .conj export_term economicBenefitTerm  -- AI 层级原文：名词短语｜经济效益
+          | CCONJ "和", { explanation := "提高同时指向两个指标。" }
+          | NOUN .conj export_term economicBenefitTerm model benefitAim : ObjectId := developProductivity.economicBenefit  -- AI 层级原文：名词短语｜经济效益
             | NOUN "经济" =>
                 model benefitEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定效益的领域，不推定其他效益。" }
@@ -253,10 +250,8 @@ formalized_article article14
             reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
           formalization := fun node =>
             model modality : NKind := .purpose =>
-            model aims :=
-              (developProductivity.jointAims developProductivity.productivity developProductivity.economicBenefit) =>
             model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
-              ⟨developProductivity.continuously, aims⟩ =>
+              ⟨developProductivity.continuously, developProductivity.aims⟩ =>
             model purposeAndMain : (List ObjectId × Option ObjectId) :=
               (developProductivity.forPurpose developProductivity.aims
                 (some developProductivity.productiveForces)) =>
@@ -480,7 +475,7 @@ formalized_article article14
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "制度建设义务的主体，并不直接决定个人待遇。" }
     | VERB model duty := NKind.duty  -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
-      | VERB collect systemActions  -- AI 层级原文：动词短语｜建立健全
+      | VERB as systemActions  -- AI 层级原文：动词短语｜建立健全
         | VERB "建立" =>
             model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
               { explanation := "建立制度是本款建设职责的内容之一。" }

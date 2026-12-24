@@ -36,7 +36,7 @@ formalized_article article63
               ListedOfficeHolders.exact =>
               { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。" }
       | PUNCT "："
-      | NOUN collect offices
+      | NOUN as offices
         -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）最高人民法院院长；（五）最高人民检察院检察长。
         | NOUN source 63 "1[1].1"  -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；
           | PUNCT "（一）"

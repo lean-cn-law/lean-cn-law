@@ -78,7 +78,7 @@ formalized_article article3
 
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：句子｜全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。
-    | NOUN collect representativeOrgans  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
+    | NOUN as representativeOrgans  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
           model npcOrgans := powerOrgans.npc =>
           { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
@@ -181,7 +181,7 @@ formalized_article article3
           [pronounResponsibleAtNode, pronounSupervisedAtNode]
           (some fun tree => (allOrgansAtNode tree).map (·.bind (·.distribution)))
           [formationByAtNode, responsibilityTowardsAtNode, oversightThroughAtNode])
-    | NOUN collect listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
+    | NOUN as listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
       | NOUN "国家行政机关" =>
           model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。" }

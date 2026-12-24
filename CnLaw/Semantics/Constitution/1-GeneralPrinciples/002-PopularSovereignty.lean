@@ -178,7 +178,7 @@ formalized_article article2
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
         , { description := "说明管理采用的途径和形式。" }
       | PUNCT "，" .punct
-      | VERB collect actions  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
+      | VERB as actions  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
         | VERB  -- AI 层级原文：动词短语｜管理国家事务
           | VERB "管理" =>
               model action : CnLaw.Objects.ObjectId :=
@@ -200,7 +200,7 @@ formalized_article article2
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
           | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
             -- AI 层级原文：名词短语｜经济和文化事业
-            | NOUN .adjunction collect domains  -- AI 层级原文：名词短语·修饰｜经济和文化
+            | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜经济和文化
               | NOUN "经济" =>
                   model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
                     { explanation := "有别于文化方面，共用事业的中心词。" }

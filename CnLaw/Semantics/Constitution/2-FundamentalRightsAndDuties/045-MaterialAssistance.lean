@@ -146,7 +146,7 @@ formalized_article article45
               model needed : ObjectId := ⟨"cn.constitution.art45.needed"⟩ =>
                 { explanation := "三项事业共同服务于实现该项权利。" }
           | PART "的", { explanation := "修饰全部三项事业。", value := .term developAssistanceSystems.needed }
-        | NOUN collect systems  -- AI 层级原文：名词短语｜社会保险、社会救济和医疗卫生事业
+        | NOUN as systems  -- AI 层级原文：名词短语｜社会保险、社会救济和医疗卫生事业
           | NOUN "社会保险" export_term socialInsuranceTerm =>
               model insurance : ObjectId := ⟨"cn.constitution.art45.insurance"⟩ =>
                 { explanation := "社会保险是一项独立事业，不能与社会救济相互替代。" }
@@ -258,7 +258,7 @@ formalized_article article45
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的公民的
           | NOUN  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾的公民
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的
-              | NOUN .any collect disabilities condition  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾
+              | NOUN .any as disabilities condition  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾
                 | NOUN "盲" =>
                     model visualDisability : ObjectId := ⟨"cn.constitution.art45.visualDisability"⟩ =>
                       { explanation := "法条原字；表示视觉方面的残疾。" }
@@ -287,7 +287,7 @@ formalized_article article45
                     model beneficiary := protectListedOwnership.citizen =>
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
           | PART "的", { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
-        | NOUN collect areas  -- AI 层级原文：名词短语｜劳动、生活和教育
+        | NOUN as areas  -- AI 层级原文：名词短语｜劳动、生活和教育
           | NOUN "劳动" =>
               use_term laborRights.laborTerm as labor =>
                 { explanation := "帮助安排劳动，复用第四十二条。" }

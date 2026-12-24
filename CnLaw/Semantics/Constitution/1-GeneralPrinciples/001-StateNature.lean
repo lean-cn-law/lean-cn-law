@@ -5,6 +5,7 @@ import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.Continuity
+import CnLaw.Syntax.RuleConditions
 import CnLaw.Syntax.SharedAdjunct
 import CnLaw.Syntax.ReviewVocabulary
 
@@ -16,7 +17,7 @@ open CnLaw.Interpretation (Candidate)
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
 open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PropertyAttribution PropertyCoordination TemporalObjectRelation)
+open CnLaw.Objects (ObjectId PropertyAttribution TemporalObjectRelation)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow dateClock)
 
@@ -125,10 +126,9 @@ formalized_article article1
                         , { explanation := "引出「以……为基础」的关系，后接作为基础的对象。"
                             scopeFacets := [⟨"关系起点", "仅在「以……为基础」结构中引出作为基础的工农联盟。"⟩] }
                     | NOUN .obl  -- AI 层级原文：名词短语｜工农联盟
-                      | NOUN  -- AI 层级原文：名词短语｜工农
-                        | NOUN "工",
+                      | NOUN model allianceMembers := Prod.mk  -- AI 层级原文：名词短语｜工农
+                        | NOUN "工" => model allianceWorkers := stateNature.workerStatus =>
                           { explanation := "指工人，复用「工人阶级」中的同一个时变身份。"
-                            value := .term stateNature.workerStatus
                             scopeFacets := [⟨"身份范围", "用于识别同一时点的工人候选，不直接认定联盟成员。"⟩] }
                         | NOUN "农" .conj =>
                             model peasantStatus : ObjectId := ⟨"cn.constitution.art1.peasant"⟩ =>
@@ -144,13 +144,10 @@ formalized_article article1
                               [CnLaw.Syntax.Terminology.Offer.simple
                                 ``stateNature.alliance
                               "联盟是独立对象；工人与农民限定其构成方向，不据此认定全员参加、排除其他参与者或认定个案成员。"] =>
-                              model allianceComposition : (PropertyCoordination ObjectId
-                                  (TemporalRelation Day ObjectId ObjectId ObjectId)) :=
-                                (let role := TemporalRelation.during stateNature.reading.retainedWindow dateClock
-                                   stateNature.reading stateNature.allianceHead
-                                   (⟨"cn.constitution.art1.composition"⟩ : ObjectId)
-                                 ⟨stateNature.allianceHead, role stateNature.workerStatus,
-                                   role stateNature.peasantStatus⟩) =>
+                              model allianceComposition :=
+                                (CnLaw.Syntax.RelationClaims.coordinatedDuring stateNature.reading.retainedWindow
+                                  stateNature.reading dateClock stateNature.allianceHead (⟨"cn.constitution.art1.composition"⟩ : ObjectId)
+                                  stateNature.allianceMembers) =>
                               model alliance : ((Time : Type) → TemporalConcept ObjectId) :=
                                 (fun _ => ⟨stateNature.allianceComposition.subject,
                                   stateNature.reading.retained⟩) =>
@@ -430,23 +427,16 @@ formalized_article article1
   | S partyLeadership source 1 "2" inserted_from .amended2018
     model feature : ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
         TemporalObjectRelation Instant ObjectId (Option ObjectId) ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=
-      (fun Instant clock =>
-        let relationId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩
-        let participants : List (ObjectId × ObjectId) := [
-          (⟨"role.subject"⟩, partyLeadership.featureSubject),
-          (⟨"role.actor"⟩, partyLeadership.party),
-          (⟨"role.action"⟩, partyLeadership.leading.id)]
-        let period : PropertyPeriod Instant := ⟨fun instant =>
-          (partyLeadership.reading.retainedWindow).statusAtInstant clock instant == .inForce⟩
-        let datedProperty (key value : ObjectId) :
-            TemporalFactRelation Instant ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText :=
-          ⟨relationId, key, value, period, .interpreted partyLeadership.reading⟩
-        ⟨fun role => participants.lookup role,
-          ⟨relationId, [partyLeadership.reading],
-            [datedProperty (⟨"property.feature-kind"⟩) partyLeadership.essence,
-             datedProperty (⟨"property.degree"⟩) partyLeadership.degree]⟩⟩)
+      (fun _ clock =>
+        TemporalObjectRelation.interpretedDuring clock partyLeadership.reading.retainedWindow
+          partyLeadership.reading partyLeadership.featureId
+          [(⟨"role.subject"⟩, partyLeadership.featureSubject),
+            (⟨"role.actor"⟩, partyLeadership.leadershipParticipants.1),
+            (⟨"role.action"⟩, partyLeadership.leadershipParticipants.2.id)]
+          [(⟨"property.feature-kind"⟩, partyLeadership.featureQualities.2),
+            (⟨"property.degree"⟩, partyLeadership.featureQualities.1)])
     -- AI 层级原文：句子｜中国共产党领导是中国特色社会主义最本质的特征。
-    | NOUN  -- AI 层级原文：名词短语｜中国共产党领导
+    | NOUN model leadershipParticipants := Prod.mk  -- AI 层级原文：名词短语｜中国共产党领导
       | PROPN "中国共产党" export_term cpcTerm =>
           model party : ObjectId := (CnLaw.Organization.named ⟨"cn-cpc"⟩) =>
             { explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
@@ -475,7 +465,7 @@ formalized_article article1
                     ⟨"概念范围", "指时变中国特色社会主义这个主义概念，不指某时点实行的一项具体制度。"⟩,
                     ⟨"构词", "可以识别「中国特色」和「社会主义」，但不能由构词自动引入其他条文的读法。"⟩] }
         | NOUN export_term mostEssentialFeatureTerm  -- AI 层级原文：名词短语｜最本质的特征
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜最本质的
+          | ADJ .adjunction model featureQualities := Prod.mk  -- AI 层级原文：形容词短语·修饰｜最本质的
             | ADV "最" =>
                 model degree : ObjectId := ⟨"cn.constitution.art1.highestDegree"⟩ =>
                     { explanation := "最高程度副词，修饰本质性，不规定数值门槛或唯一最高项。"
@@ -493,16 +483,12 @@ formalized_article article1
             , { description := "「最」给出本质特征关系的程度属性。"
                 formalization := fun node =>
                   model featureDegree :=
-                    (fun (Instant : Type) (clock : CnLaw.TemporalValidity.EditionClock Instant)
-                      (required : List (ObjectId × ObjectId))
-                      (readingApplies : ConceptReading → Instant → Bool) (instant : Instant) =>
-                      let feature := partyLeadership.feature Instant clock
-                      if feature.matchesRoles required then
-                        feature.history.uniqueAttributeAt readingApplies
-                          (⟨"property.degree"⟩) instant
-                      else none) => node }
+                    (fun Instant clock required readingApplies =>
+                      TemporalObjectRelation.uniqueAttributeAtFor [partyLeadership.feature Instant clock]
+                        required readingApplies ⟨"property.degree"⟩) => node }
           -- AI：先由角色确定整条特征关系，再在相应时点查询该关系的程度属性。
-          | NOUN "特征",
+          | NOUN "特征" =>
+              model featureId : ObjectId := ⟨"relation.feature.socialism-with-chinese-characteristics.party-leadership"⟩ =>
                 { explanation := "把中国特色社会主义与中国共产党领导连接为有时效、有法源的特征关系。"
                   value := .termAtType partyLeadership.feature
                   scopeFacets := [⟨"关系范围", "只指相应时点的最本质特征，不将党的领导等同于该主义。"⟩] }
@@ -887,8 +873,15 @@ example (atInstant : RelationClaims.EvidenceAt Bool) (object : ObjectId) :
     (⟨"role.subject"⟩, partyLeadership.featureSubject),
     (⟨"role.actor"⟩, partyLeadership.party),
     (⟨"role.action"⟩, partyLeadership.leading.id)]
+  let feature := partyLeadership.feature Day clock
+  let source := (partyLeadership.model Day).reading.source
+  let fromThisReading := fun reading (_ : Day) => reading.source == source
+  let kind := TemporalObjectRelation.uniqueAttributeAtFor [feature] roles fromThisReading
+    ⟨"property.feature-kind"⟩
   let degree := partyLeadership.featureDegree Day clock
-  degree roles (fun _ _ => true) 20180310 == none &&
+  kind 20180310 == none && kind 20180311 == some partyLeadership.essence &&
+    feature.history.readings.map (·.source) == [source] &&
+    degree roles (fun _ _ => true) 20180310 == none &&
     degree roles.reverse (fun _ _ => true) 20180311 == some partyLeadership.degree &&
     degree roles (fun _ _ => false) 20180311 == none &&
     degree [(⟨"role.actor"⟩, stateNature.subject)]

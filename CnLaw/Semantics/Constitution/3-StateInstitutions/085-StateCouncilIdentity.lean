@@ -22,21 +22,21 @@ formalized_article article85
   where
   | S identity source 85 "1"
     -- AI 层级原文：句子｜中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国国务院
+    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国国务院，即中央人民政府
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
           { explanation := "限定中华人民共和国。" }
       | PROPN "国务院" export_term cabinetTerm =>
           model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。" }
-    | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关
-      | VERB  -- AI 层级原文：动词短语｜即中央人民政府
+      | PUNCT "，"
+      | NOUN .appos  -- AI 层级原文：名词短语｜即中央人民政府
         | ADV "即" => model identityKind : NKind := .definition => { explanation := "后接同一机关的法定名称。" }
         | PROPN "中央人民政府" export_term centralGovernmentTerm =>
             model centralGovernment := identity.cabinet =>
               { explanation := "国务院与中央人民政府同一。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜是最高国家权力机关的执行机关
+    | PUNCT "，"
+    | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关的执行机关，是最高国家行政机关
+      | VERB  -- AI 层级原文：动词短语｜是最高国家权力机关的执行机关
         | VERB "是", { explanation := "建立执行机关的关系。", value := .term identity.executive }
         | NOUN  -- AI 层级原文：名词短语｜最高国家权力机关的执行机关
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜最高国家权力机关的
@@ -76,7 +76,7 @@ end CnLaw.Semantics.Constitution.StateCouncilIdentity
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilIdentity
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -87,6 +87,10 @@ private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.definition]
+#guard rows.all fun row => row.tree.children.any fun node =>
+  (String.join (Tree.tokens node)).startsWith "中华人民共和国国务院" &&
+    node.children.any (fun child => child.value.cat.dependency == some .appos &&
+      String.join (Tree.tokens child) == "即中央人民政府")
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 private def council : CnLaw.Objects.ObjectRef := .object ⟨"cn-state-council"⟩

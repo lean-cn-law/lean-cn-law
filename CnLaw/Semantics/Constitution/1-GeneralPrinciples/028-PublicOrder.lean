@@ -188,7 +188,7 @@ formalized_article article28
                 { explanation := "此处须核同一活动的分类和犯罪证据。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜惩办和改造犯罪分子
-        | VERB collect responses  -- AI 层级原文：动词短语｜惩办和改造
+        | VERB as responses  -- AI 层级原文：动词短语｜惩办和改造
           | VERB "惩办" =>
               model punish : ObjectId := ⟨"cn.constitution.art28.punish"⟩ =>
                   { explanation := "只绑定行动类别，不给出处罚或权限。" }

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.ConductScope
+import CnLaw.Kernel.Normative.ConductScope
 
 /-! Synthetic scope rules only; no legislation or extraterritorial authority is asserted. -/
 namespace CnLaw.ConductScopeChecks

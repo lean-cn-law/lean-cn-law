@@ -42,7 +42,7 @@ formalized_article article75
             | NOUN "会议" => use_term annual.meetingTerm as meeting => { explanation := "对应本案发生的全国人大会议。" }
           | ADP "上", { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
           | PART "的", { explanation := "修饰发言和表决。", value := .term proceedings.meeting }
-        | VERB collect conduct  -- AI 层级原文：动词短语｜发言和表决
+        | VERB as conduct  -- AI 层级原文：动词短语｜发言和表决
           | VERB "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。" }

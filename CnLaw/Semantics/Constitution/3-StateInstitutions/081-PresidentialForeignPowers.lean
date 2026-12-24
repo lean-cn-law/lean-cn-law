@@ -104,7 +104,7 @@ formalized_article article81
                 { explanation := "须匹配行动、对象和该次决定。" }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜派遣和召回驻外全权代表
-        | VERB collect agents  -- AI 层级原文：动词短语｜派遣和召回
+        | VERB as agents  -- AI 层级原文：动词短语｜派遣和召回
           | VERB "派遣" =>
               model dispatch : ObjectId := ⟨"cn.constitution.art81.dispatch"⟩ =>
                 { explanation := "派遣驻外全权代表。" }
@@ -125,7 +125,7 @@ formalized_article article81
                 { explanation := "派遣、召回共有的对象。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜批准和废除同外国缔结的条约和重要协定
-        | VERB collect agreements  -- AI 层级原文：动词短语｜批准和废除
+        | VERB as agreements  -- AI 层级原文：动词短语｜批准和废除
           | VERB "批准" =>
               model ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩ =>
                 { explanation := "批准外国条约与重要协定。" }

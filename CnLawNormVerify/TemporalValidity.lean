@@ -1,5 +1,5 @@
 import CnLawNormVerify.Adapter
-import CnLaw.Kernel.TimePeriod
+import CnLaw.Kernel.Temporal.TimePeriod
 
 /-! # 效力的独立抽取对照
 只解码单一整法施行句的明确公历日期。复杂的分期施行、局部废止和条件性施行

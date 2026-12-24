@@ -74,7 +74,7 @@ formalized_article article27
             | PART "的",
               { explanation := "培训和考核制度共同针对工作人员。", value := .term accountableAdministration.staff }
           | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
-            | NOUN .adjunction collect staffMeasures  -- AI 层级原文：名词短语·修饰｜培训和考核
+            | NOUN .adjunction as staffMeasures  -- AI 层级原文：名词短语·修饰｜培训和考核
               | NOUN "培训" =>
                   model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
                     { explanation := "制度对工作人员的培训方面。" }
@@ -93,7 +93,7 @@ formalized_article article27
         | VERB "提高" =>
             model raisePerformance : ObjectId := ⟨"cn.constitution.art27.raisePerformance"⟩ =>
               { explanation := "同时支配质量和效率，不要求二者同一个指标。" }
-        | NOUN collect performance  -- AI 层级原文：名词短语｜工作质量和工作效率
+        | NOUN as performance  -- AI 层级原文：名词短语｜工作质量和工作效率
           | NOUN  -- AI 层级原文：名词短语｜工作质量
             | NOUN "工作" =>
                 model qualityWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
@@ -223,7 +223,7 @@ formalized_article article27
                   use_term popularSovereignty.peopleTerm as speakers =>
                     { explanation := "意见和建议的提出者。" }
               | PART "的", { explanation := "意见和建议都来自人民。", value := .term serveAndAnswer.feedback }
-            | NOUN collect feedback  -- AI 层级原文：名词短语｜意见和建议
+            | NOUN as feedback  -- AI 层级原文：名词短语｜意见和建议
               | NOUN "意见" =>
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
                     { explanation := "倾听的对象之一。" }

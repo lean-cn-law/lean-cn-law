@@ -43,11 +43,11 @@ formalized_article article7
           model stateOwnedEconomyHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "沿用经济领域的范围，国有是本版所有制表述。" }
     | VERB  -- AI 层级原文：动词短语｜是社会主义全民所有制经济
-      | VERB through .amended1988 collect copula  -- AI 层级原文：动词短语｜是
+      | VERB through .amended1988 as copula  -- AI 层级原文：动词短语｜是
         | AUX "是" =>
             model equality : ObjectId := ⟨"cn.constitution.art7.ownershipIsPredicated"⟩ =>
               { explanation := "旧版以系词「是」说明全民所有制经济的属性。" }
-      | VERB retained_from .amended1993 collect apposition  -- AI 层级原文：动词短语｜，即
+      | VERB retained_from .amended1993 as apposition  -- AI 层级原文：动词短语｜，即
         | PUNCT "，"
         | ADV "即" =>
             model explanation : ObjectId := ⟨"cn.constitution.art7.ownershipApposition"⟩ =>

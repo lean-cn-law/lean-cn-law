@@ -1,7 +1,7 @@
 import CnLaw.Kernel.Basic
-import CnLaw.Kernel.ObjectId
-import CnLaw.Kernel.TemporalValidity
-import CnLaw.Kernel.TextPosition
+import CnLaw.Kernel.Entity.ObjectId
+import CnLaw.Kernel.Temporal.TemporalValidity
+import CnLaw.Kernel.Source.TextPosition
 
 /-!
 # CnLaw.Kernel.Organization — Generic Temporal Organization, Territory & Authority Kernel

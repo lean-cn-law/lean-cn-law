@@ -47,7 +47,7 @@ formalized_article article47
           | VERB "进行" =>
               model undertake : ObjectId := ⟨"cn.constitution.art47.undertake"⟩ =>
                 { explanation := "涵盖分别列出的活动，不等同于活动已经发生。" }
-          | NOUN collect activities  -- AI 层级原文：名词短语｜科学研究、文学艺术创作和其他文化活动
+          | NOUN as activities  -- AI 层级原文：名词短语｜科学研究、文学艺术创作和其他文化活动
             | NOUN  -- AI 层级原文：名词短语｜科学研究
               | NOUN "科学",
 
@@ -99,7 +99,7 @@ formalized_article article47
               | VERB "从事" =>
                   model engaged : ObjectId := ⟨"cn.constitution.art47.engaged"⟩ =>
                     { explanation := "须是该公民从事所列或有据的其他文化事业。" }
-              | NOUN collect fields  -- AI 层级原文：名词短语｜教育、科学、技术、文学、艺术和其他文化事业
+              | NOUN as fields  -- AI 层级原文：名词短语｜教育、科学、技术、文学、艺术和其他文化事业
                 | NOUN "教育" =>
                     model education := developEducation.educationDomain =>
                       { explanation := "教育作为从事领域，非验证教育资格。" }
@@ -155,7 +155,7 @@ formalized_article article47
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜给以鼓励和帮助
       | VERB "给以" => model support : NKind := .duty => { explanation := "两项国家措施共享对象与条件。" }
-      | NOUN collect measures  -- AI 层级原文：名词短语｜鼓励和帮助
+      | NOUN as measures  -- AI 层级原文：名词短语｜鼓励和帮助
         | NOUN "鼓励" =>
             model encouragement : ObjectId := ⟨"cn.constitution.art47.encouragement"⟩ =>
               { explanation := "给予鼓励，不自动认定某一奖项。" }

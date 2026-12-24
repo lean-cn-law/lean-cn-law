@@ -53,7 +53,7 @@ formalized_article article6
     | AUX "是" =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "界定社会主义经济制度的基础，不是对个案的许可。" }
-    | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
+    | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜生产资料的
         | NOUN export_term productionMeansTerm  -- AI 层级原文：名词短语｜生产资料
           | NOUN "生产" =>
@@ -80,6 +80,51 @@ formalized_article article6
         , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。"
             formalization := fun node =>
               model publicOwnership := publicOwnershipFoundation.publicOwnershipHead => node }
+      | PUNCT "，"
+      | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有制和劳动群众集体所有制
+        | ADV "即" =>
+            model formsLink : ObjectId := ⟨"cn.constitution.art6.identifiesOwnershipForms"⟩ =>
+              { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
+        | NOUN as bothForms  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
+          | NOUN export_term ownershipByAllTerm model ownershipByAll : ObjectId := publicOwnershipFoundation.allOwnershipHead  -- AI 层级原文：名词短语｜全民所有制
+            | NOUN "全民" =>
+                model allPeopleOwner : ObjectId := ⟨"cn.constitution.art6.allPeopleOwner"⟩ =>
+                  { explanation := "归属表述为全民，不等同于各个人各自持有资产份额。" }
+            | NOUN "所有制" =>
+                model allOwnershipHead : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
+                  { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
+            , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
+          | CCONJ "和", { explanation := "两种形式都接到前面的社会主义公有制。" }
+          | NOUN .conj export_term collectiveOwnershipTerm model collectiveOwnership : ObjectId := publicOwnershipFoundation.collectiveOwnershipHead  -- AI 层级原文：名词短语｜劳动群众集体所有制
+            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众
+              | NOUN "劳动" =>
+                  model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
+                    { explanation := "限定群众的语义范围，不用此句认定个人身份。" }
+              | NOUN "群众" =>
+                  model workersAsGroup : ObjectId := ⟨"cn.constitution.art6.workingPeople"⟩ =>
+                    { explanation := "劳动群众是集体的来源，不能反推某人或某单位的成员。" }
+            | NOUN "集体" =>
+                model collectiveOwner : ObjectId := ⟨"cn.constitution.art6.collectiveOwner"⟩ =>
+                  { explanation := "所有制的归属单位是劳动群众集体，区别于每个人。" }
+            | NOUN "所有制" =>
+                model collectiveOwnershipHead : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
+                  { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
+            , { description := "公有制的另一种形式，不确认具体集体或资产权利。" }
+        , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
+            formalization := fun node =>
+              model ownershipForms :
+                (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
+                (ObjectRelation.fromToEach publicOwnershipFoundation.publicOwnership
+                  publicOwnershipFoundation.bothForms (fun form => (form, publicOwnershipFoundation.formsLink))) =>
+              model ownershipBeneficiary :
+                (ObjectId → Option (ObjectId × Option (ObjectId × ObjectId))) :=
+                (fun form =>
+                  if form == publicOwnershipFoundation.ownershipByAll then
+                    some (publicOwnershipFoundation.allPeopleOwner, none)
+                  else if form == publicOwnershipFoundation.collectiveOwnership then
+                    some (publicOwnershipFoundation.collectiveOwner,
+                      some (publicOwnershipFoundation.workersAsGroup, publicOwnershipFoundation.workerQualifier))
+                  else none) => node }
       , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
           formalization := fun node =>
             model nationalBasis : ((ObjectId × ObjectId) × (ObjectId × ObjectId) × (ObjectId × ObjectId)) :=
@@ -91,59 +136,6 @@ formalized_article article6
               ⟨fun isSystem => if isSystem then .inl publicOwnershipFoundation.economicSystem
                 else .inr publicOwnershipFoundation.publicOwnership,
                 (publicOwnershipFoundation.basisRelation, publicOwnershipFoundation.productionMeans)⟩ => node }
-    | PUNCT "，"
-    | ADV "即" =>
-        model formsLink : ObjectId := ⟨"cn.constitution.art6.identifiesOwnershipForms"⟩ =>
-          { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
-    | NOUN  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
-      | NOUN export_term ownershipByAllTerm  -- AI 层级原文：名词短语｜全民所有制
-        | NOUN "全民" =>
-            model allPeopleOwner : ObjectId := ⟨"cn.constitution.art6.allPeopleOwner"⟩ =>
-              { explanation := "归属表述为全民，不等同于各个人各自持有资产份额。" }
-        | NOUN "所有制" =>
-            model allOwnershipHead : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
-              { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
-        , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。"
-            formalization := fun node =>
-              model ownershipByAll := publicOwnershipFoundation.allOwnershipHead => node }
-      | CCONJ "和" =>
-          model bothForms : (ObjectId → ObjectId → List ObjectId) := (fun a b => [a, b]) =>
-            { explanation := "两种形式都接到前面的社会主义公有制。" }
-      | NOUN .conj export_term collectiveOwnershipTerm  -- AI 层级原文：名词短语｜劳动群众集体所有制
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动群众
-          | NOUN "劳动" =>
-              model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
-                { explanation := "限定群众的语义范围，不用此句认定个人身份。" }
-          | NOUN "群众" =>
-              model workersAsGroup : ObjectId := ⟨"cn.constitution.art6.workingPeople"⟩ =>
-                { explanation := "劳动群众是集体的来源，不能反推某人或某单位的成员。" }
-        | NOUN "集体" =>
-            model collectiveOwner : ObjectId := ⟨"cn.constitution.art6.collectiveOwner"⟩ =>
-              { explanation := "所有制的归属单位是劳动群众集体，区别于每个人。" }
-        | NOUN "所有制" =>
-            model collectiveOwnershipHead : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
-              { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
-        , { description := "公有制的另一种形式，不确认具体集体或资产权利。"
-            formalization := fun node =>
-              model collectiveOwnership := publicOwnershipFoundation.collectiveOwnershipHead => node }
-      , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
-          formalization := fun node =>
-            model ownershipForms :
-              (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-              ((publicOwnershipFoundation.bothForms publicOwnershipFoundation.ownershipByAll
-                publicOwnershipFoundation.collectiveOwnership).map
-                (fun form => ⟨fun isCategory =>
-                  if isCategory then .inl publicOwnershipFoundation.publicOwnership else .inr form,
-                  publicOwnershipFoundation.formsLink⟩)) =>
-            model ownershipBeneficiary :
-              (ObjectId → Option (ObjectId × Option (ObjectId × ObjectId))) :=
-              (fun form =>
-                if form == publicOwnershipFoundation.ownershipByAll then
-                  some (publicOwnershipFoundation.allPeopleOwner, none)
-                else if form == publicOwnershipFoundation.collectiveOwnership then
-                  some (publicOwnershipFoundation.collectiveOwner,
-                    some (publicOwnershipFoundation.workersAsGroup, publicOwnershipFoundation.workerQualifier))
-                else none) => node }
     | PUNCT "。"
 
   | S publicOwnershipPrinciples source 6 "2" retained_from .enacted1982 through .amended1993
@@ -228,36 +220,14 @@ formalized_article article6
     | PUNCT "。"
 
   | S primaryStageSystems source 6 "2" retained_from .amended1999
-    model stagePolicies :
-      (FactStatus → (ObjectId → FactStatus) →
-        Option (List (ObjectRelation Bool (ObjectId ⊕ ObjectId)
-          (ObjectId × List (ObjectId × ObjectId))))) :=
-      (fun force evidenced =>
-        match primaryStageSystems.inStage force (evidenced primaryStageSystems.primaryStage) with
-        | .undetermined => none
-        | .negated => some []
-        | .established =>
-          some ([(primaryStageSystems.retainEconomicSystem, primaryStageSystems.basicEconomicSystem,
-                    primaryStageSystems.economicAttributes
-                      (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent primaryStageSystems.publicOwnershipPriority)
-                      (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment)),
-                 (primaryStageSystems.retainDistributionSystem, primaryStageSystems.distributionSystem,
-                    primaryStageSystems.distributionAttributes
-                      (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution primaryStageSystems.workDistributionPriority)
-                      (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence))].map
-            (fun (action, policy, aspects) =>
-              ⟨fun isState => if isState then .inl primaryStageSystems.state else .inr policy,
-                (action, aspects)⟩)))
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
-    | VERB
+    | VERB model stagePolicies := primaryStageSystems.policies
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
-        | ADP "在" =>
-            model during := FactStatus.and =>
-              { explanation := "效力与阶段事实共同限制两个坚持。" }
-        | NOUN export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
+        | ADP "在", { explanation := "阶段限制同时修饰两个坚持。" }
+        | NOUN condition primaryStage export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
           | NOUN "社会主义" =>
               use_term stateNature.socialismTerm as stageQualifier =>
                 { explanation := "说明这个阶段属于哪个发展语境；不从词义计算阶段起止。" }
@@ -275,7 +245,7 @@ formalized_article article6
                   node }
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
-      | VERB
+      | VERB as policies
         -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
         | VERB  -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度
           | VERB "坚持" =>
@@ -324,6 +294,15 @@ formalized_article article6
               | NOUN "制度" =>
                   model basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
                     { explanation := "两个定语并列共同限定同一个经济制度。" }
+          , { formalization := fun node =>
+                model economicPolicy := (CnLaw.Objects.ObjectRelation.mk
+                  (fun (isState : Bool) => if isState then Sum.inl primaryStageSystems.state
+                    else Sum.inr primaryStageSystems.basicEconomicSystem)
+                  (primaryStageSystems.retainEconomicSystem,
+                    primaryStageSystems.economicAttributes
+                      (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent
+                        primaryStageSystems.publicOwnershipPriority)
+                      (primaryStageSystems.multipleOwnership, primaryStageSystems.jointDevelopment))) => node }
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜坚持按劳分配为主体、多种分配方式并存的分配制度
           | VERB "坚持" =>
@@ -377,9 +356,17 @@ formalized_article article6
               | NOUN "制度" =>
                   model distributionSystem : ObjectId := ⟨"cn.constitution.art6.distributionSystem"⟩ =>
                     { explanation := "与前一分句的基本经济制度并列，不共享其中心词。" }
+          , { formalization := fun node =>
+                model distributionPolicy := (CnLaw.Objects.ObjectRelation.mk
+                  (fun (isState : Bool) => if isState then Sum.inl primaryStageSystems.state
+                    else Sum.inr primaryStageSystems.distributionSystem)
+                  (primaryStageSystems.retainDistributionSystem,
+                    primaryStageSystems.distributionAttributes
+                      (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution
+                        primaryStageSystems.workDistributionPriority)
+                      (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence))) => node }
         , { description := "前置社会主义初级阶段同时限定两项制度；具体阶段为外部事实。",
             formalization := fun node =>
-              model inStage := primaryStageSystems.during =>
               model stageSystemCharacter :
                 (ObjectId → Option (ObjectId × List ObjectId)) :=
                 (fun policy =>
@@ -398,7 +385,7 @@ end CnLaw.Semantics.Constitution.EconomicSystem
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Syntax.SharedAdjunct
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.EconomicSystem
 
 private def editions : List Edition :=
@@ -496,8 +483,6 @@ private def stageRows := rows.filter (fun row =>
 #guard stageRows.all fun row =>
   row.sharedAdjunctAttachments.length == 2 &&
   row.sharedAdjunctAttachments.all (·.distribution == .distributive)
-#guard primaryStageSystems.inStage .undetermined .established == .undetermined
-#guard primaryStageSystems.inStage .negated .established == .negated
 #guard primaryStageSystems.basicEconomicSystem !=
   primaryStageSystems.distributionSystem
 #guard publicOwnershipFoundation.model.expected.ownershipByAll !=
@@ -512,11 +497,23 @@ private def stageRows := rows.filter (fun row =>
 #guard primaryStageSystems.distributionBasis == .advmod
 #guard [primaryStageSystems.diverseOwnership, primaryStageSystems.diverseMethods].all fun diverse =>
   !diverse [] && !diverse [⟨"a"⟩, ⟨"a"⟩] && diverse [⟨"a"⟩, ⟨"b"⟩]
-#guard (primaryStageSystems.stagePolicies .undetermined (fun _ => .established)).isNone
+private def queryPolicies (scope : FactStatus) (facts : ObjectId → FactStatus) :=
+  primaryStageSystems.syntax.queryRule primaryStageSystems.model
+    (clause_field primaryStageSystems.model.Shape.stagePolicies) scope facts
+
+#guard (queryPolicies .undetermined (fun (_ : ObjectId) => .established)).toOption.any
+  (·.status == .undetermined)
 #guard publicOwnershipFoundation.foundation.participants true == .inl publicOwnershipFoundation.economicSystem
 #guard publicOwnershipFoundation.foundation.participants false == .inr publicOwnershipFoundation.publicOwnership
 #guard publicOwnershipFoundation.foundation.property ==
   (publicOwnershipFoundation.basisRelation, publicOwnershipFoundation.productionMeans)
+private def ownershipRows :=
+  rows.filter (·.legacyDeclarationKey == `publicOwnershipFoundation)
+#guard ownershipRows.length == 6 && ownershipRows.all fun row =>
+    row.tree.children.any fun node =>
+      (String.join (Tree.tokens node)).startsWith "生产资料的社会主义公有制" &&
+        node.children.any (fun child => child.value.cat.dependency == some .appos &&
+          String.join (Tree.tokens child) == "即全民所有制和劳动群众集体所有制")
 #guard publicOwnershipFoundation.ownershipForms.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
   [(.inl publicOwnershipFoundation.publicOwnership, .inr publicOwnershipFoundation.ownershipByAll,
@@ -534,9 +531,9 @@ private def stageRows := rows.filter (fun row =>
 #guard (publicOwnershipPrinciples.termOccurrencesAt .amended2018).any
   (fun e => e.declaresTerm && e.spelling == "按劳分配" && e.source.provision.paragraph == "1")
 #guard primaryStageSystems.workBasedDistribution == publicOwnershipPrinciples.distribution
-#guard (primaryStageSystems.stagePolicies .established (fun stage =>
-  if stage == primaryStageSystems.primaryStage then .established else .undetermined)).any fun rows =>
-    rows.map (fun rel => (rel.participants true, rel.participants false, rel.property)) ==
+#guard (queryPolicies .established (fun stage =>
+  if stage == primaryStageSystems.primaryStage then .established else .undetermined)).toOption.any fun answer =>
+    answer.status == .established && answer.candidate.expected.map (fun rel => (rel.participants true, rel.participants false, rel.property)) ==
     [(.inl primaryStageSystems.state, .inr primaryStageSystems.basicEconomicSystem,
       (primaryStageSystems.retainEconomicSystem,
        [(primaryStageSystems.publicComponent, primaryStageSystems.publicOwnershipPriority),
@@ -545,9 +542,26 @@ private def stageRows := rows.filter (fun row =>
       (primaryStageSystems.retainDistributionSystem,
        [(primaryStageSystems.workBasedDistribution, primaryStageSystems.workDistributionPriority),
         (primaryStageSystems.multipleMethods, primaryStageSystems.coexistence)]))]
-#guard (primaryStageSystems.stagePolicies .established (fun _ => .undetermined)).isNone
-#guard (primaryStageSystems.stagePolicies .established (fun _ => .negated)).any List.isEmpty
-#guard (primaryStageSystems.stagePolicies .negated (fun _ => .established)).any List.isEmpty
+#guard (queryPolicies .established (fun (_ : ObjectId) => .undetermined)).toOption.any (·.status == .undetermined)
+#guard (queryPolicies .established (fun (_ : ObjectId) => .negated)).toOption.any (·.status == .negated)
+#guard (queryPolicies .negated (fun (_ : ObjectId) => .established)).toOption.any (·.status == .negated)
+
+-- With the same source, rule, and case evidence, losing the operand on the
+-- modifier must fail the query instead of making both policies unconditional.
+#guard
+  let stripped : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := primaryStageSystems.syntax.fold fun label children =>
+    let remove := fun (cat : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding) =>
+      { cat with conditionObject := none }
+    match label with
+    | .terminal cat token => RoseTree.node (.terminal (remove cat) token) children
+    | .phrase cat kind => RoseTree.node (.phrase (remove cat) kind) children
+    | .trace name cat => RoseTree.node (.trace name (remove cat)) children
+    | .bind name cat => RoseTree.node (.bind name (remove cat)) children
+  match stripped.queryRule primaryStageSystems.model
+      (clause_field primaryStageSystems.model.Shape.stagePolicies)
+      .established (fun (_ : ObjectId) => FactStatus.established) with
+  | .error (.unresolvedInput _) => true
+  | _ => false
 
 #guard publicOwnershipFoundation.economicSystemCharacter.subject ==
   publicOwnershipFoundation.economicSystem

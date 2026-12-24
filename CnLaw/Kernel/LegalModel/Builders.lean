@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel
-import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.Entity.OrganizationIdentity
 
 /-!
 # CnLaw.Kernel.LegalModel.Builders — 零信任削弱的法源模型与对照组合子

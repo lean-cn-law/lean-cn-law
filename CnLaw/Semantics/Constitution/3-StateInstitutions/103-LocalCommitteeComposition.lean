@@ -74,7 +74,7 @@ formalized_article article103
         | ADP "对", { explanation := "负责和报告共用接收机关。", value := .term localSeats.recipient }
         | NOUN "本级" => model same := executiveHeads.same => { explanation := "限本级人大。" }
         | NOUN "人民代表大会" => model recipient := ordinaryLocal.congress => { explanation := "接受工作报告。" }
-      | VERB collect duties  -- AI 层级原文：动词短语｜负责并报告
+      | VERB as duties  -- AI 层级原文：动词短语｜负责并报告
         | VERB "负责" => model answerable := accountability.responsibility => { explanation := "与报告分别核对。" }
         | CCONJ "并"
         | VERB "报告" .conj => model report := accountability.report => { explanation := "报告本委员会工作。" }
@@ -158,7 +158,7 @@ formalized_article article103
             { explanation := "需核同一人和同一时点。" }
       | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
-          | NOUN collect categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
+          | NOUN as categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
             | NOUN "国家行政机关" =>
                 model administration := stateOrganAccountability.administration =>
                   { explanation := "行政机关。" }

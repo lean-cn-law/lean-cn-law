@@ -25,7 +25,7 @@ formalized_article article97
       | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举
         | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-            | NOUN collect indirectAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+            | NOUN as indirectAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
               | NOUN "省" =>
                   model province : (ObjectId × Option Bool) := (ordinaryLocal.province, none) =>
                     { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -67,7 +67,7 @@ formalized_article article97
       | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举
         | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-            | NOUN collect directAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+            | NOUN as directAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
               | NOUN "县" =>
                   model county : (ObjectId × Option Bool) := (ordinaryLocal.county, none) =>
                     { explanation := "本项按县类别适用，未另加设区条件。" }
@@ -146,7 +146,7 @@ formalized_article article97
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as owner =>
             { explanation := "两个事项都限定在地方人大。" }
-      | NOUN collect matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
+      | NOUN as matters  -- AI 层级原文：名词短语｜代表名额和代表产生办法
         | NOUN "代表名额" =>
             model quota := reservation.numbers =>
               { explanation := "沿用名额这一事项，主体由本句限定。" }

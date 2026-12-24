@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Kernel.VotingEvidence
+import CnLaw.Kernel.Quantitative.VotingEvidence
 
 /-!
 # 全国人大修宪提议与表决

@@ -72,7 +72,7 @@ formalized_article article66
                   incomingCommittee duration.electedBody)) => node }
     | PUNCT "。"
   | S consecutiveTenure source 66 "2"  -- AI 层级原文：句子｜委员长、副委员长连续任职不得超过两届。
-    | NOUN collect chairOffices  -- AI 层级原文：名词短语｜委员长、副委员长
+    | NOUN as chairOffices  -- AI 层级原文：名词短语｜委员长、副委员长
       | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "常委会委员长适用连续任职限制。" }
       | PUNCT "、"
       | NOUN "副委员长" .conj =>

@@ -1,5 +1,5 @@
 import CnLaw.Syntax.SharedAdjunct
-import CnLaw.Kernel.RulePair
+import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Kernel.Norm
 import CnLaw.Syntax.Projection
 
@@ -673,6 +673,47 @@ instance : Observation ObjectId (ObjectId → FactStatus) where
 instance [Observation Args Reader] : Observation (ObjectId × Args) (ObjectId → Reader) where
   read args query := Observation.read args.2 (query args.1)
 
+/-- Intersect the caller's scope with the party stipulated by the source. -/
+def Observation.partyScope (scope : FactStatus) (stipulated actual : ObjectId) : FactStatus :=
+  scope.and (FactStatus.ofBool (actual == stipulated))
+
+/-- Read each member against its own evidence path and one shared scope.
+The binding supplies the reported key and the ordered operands of the evidence. -/
+def Observation.forMembers [Observation Args Reader]
+    (scope : FactStatus) (members : List Member) (bind : Member → Key × Args)
+    (evidence : Reader) : List (Key × FactStatus) :=
+  members.map fun member =>
+    let (key, args) := bind member
+    (key, scope.and (Observation.read args evidence))
+
+/-- An observed action governing source-ordered groups of named members. -/
+structure Observation.Grouped where
+  action : ObjectId
+  groups : List (ObjectId × List ObjectId)
+
+def Observation.Grouped.members (model : Observation.Grouped) : List (ObjectId × ObjectId) :=
+  model.groups.flatMap fun (group, members) => members.map fun member => (member, group)
+
+def Observation.Grouped.forMember (model : Observation.Grouped) (scope : FactStatus)
+    (evidence : ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
+  Observation.forMembers scope model.members (fun (member, _) => (member, member)) evidence
+
+def Observation.Grouped.forParty (model : Observation.Grouped) (party : ObjectId)
+    (scope : FactStatus) (actual : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus) :=
+  Observation.forMembers (Observation.partyScope scope party actual) model.members
+    (fun (member, group) => (member, (model.action, group, member))) evidence
+
+/-- Coordinated duties can share one qualified target. Query its scope
+and evidence once, then return the same assessment for each source action. -/
+def Observation.dutiesFor (actions : List ObjectId)
+    (goal : Objects.PropertyAttribution ObjectId ObjectId) (scope : FactStatus)
+    (classify : ObjectId → FactStatus) (evidence : ObjectId → ObjectId → FactStatus) :
+    List (NKind × ObjectId × FactStatus) :=
+  let within := scope.and (Observation.read goal.subject classify)
+  let status := within.and (Observation.read (goal.subject, goal.property) evidence)
+  actions.map fun action => (.duty, action, status)
+
 /-- A modality governs the action and its object. Keep one target as a
 singleton so the same query can inspect each member of a coordination. -/
 instance : PhraseComposition NKind (ObjectId × List ObjectId)
@@ -691,6 +732,15 @@ instance : PhraseComposition (ObjectId × Actions × Target) NKind
     FactStatus.ofBool (who == args.1)
 
 namespace RelationClaims
+
+/-- Two source-ordered members share the same interpreted relation to their head.
+The coordination records directions of composition, independently of membership facts. -/
+def coordinatedDuring (window : TemporalValidity.ProvisionWindow) (reading : LegalModel.ConceptReading)
+    (clock : TemporalValidity.EditionClock Instant) (head : Identity) (kind : Kind)
+    (members : Member × Member) :
+    Objects.PropertyCoordination Identity (LegalModel.TemporalRelation Instant Identity Kind Member) :=
+  let member := LegalModel.TemporalRelation.during window clock reading head kind
+  ⟨head, member members.1, member members.2⟩
 
 /-- The reference role is separate from the direction in which observations
 may be recorded. Symmetry is an interpretation, never a lexical default. -/
@@ -742,6 +792,23 @@ abbrev performance (rule : RulePair.Rule Facts (NKind × List ObjectId × Qualif
   let observations := steps.map fun step => (step, due.and (actions step target.subject))
   let standard := due.and ((requirements target).foldr FactStatus.and (qualification target observe))
   (due, observations, standard, standard.and (FactStatus.all (observations.map Prod.snd)))
+
+/-- Evaluate alternatives separately before aggregating their effects. The
+observation of one action cannot establish performance of another. -/
+def actionConclusions (actions : List Action) (authorization : Authorization)
+    (consequence : Consequence) (target : Target)
+    (combine onExercise : FactStatus → FactStatus → FactStatus)
+    (applies performed : Action → FactStatus) :
+    (Authorization × FactStatus) × (Consequence × Target × FactStatus) :=
+  let observe := fun action =>
+    let allowed := applies action
+    (allowed, onExercise allowed (performed action))
+  let (authorized, triggered) := match (actions.map observe) with
+    | [] => (FactStatus.negated, FactStatus.negated)
+    | first :: rest =>
+      rest.foldl (fun summary (allowed, due) =>
+        (combine summary.1 allowed, combine summary.2 due)) first
+  ((authorization, authorized), (consequence, target, triggered))
 
 end RelationClaims
 

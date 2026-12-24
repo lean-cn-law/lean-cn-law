@@ -29,7 +29,7 @@ formalized_article article100
     -- AI 层级原文：句子｜省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。
     | NOUN  -- AI 层级原文：名词短语｜省、直辖市的人民代表大会和它们的常务委员会
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市的
-        | NOUN collect areas  -- AI 层级原文：名词短语｜省、直辖市
+        | NOUN as areas  -- AI 层级原文：名词短语｜省、直辖市
           | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
@@ -51,7 +51,7 @@ formalized_article article100
         | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规相抵触
           | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term provinceLegislation.conflict }
-          | NOUN collect standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
+          | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "比较基准。" }
@@ -125,7 +125,7 @@ formalized_article article100
         | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触
           | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term cityLegislation.conflict }
-          | NOUN collect standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规和本省、自治区的地方性法规
+          | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规和本省、自治区的地方性法规
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "比较基准。" }
@@ -142,7 +142,7 @@ formalized_article article100
                 | DET "本" =>
                     model own : ObjectId := ⟨"cn.scope.ownProvinceOrRegion"⟩ =>
                       { explanation := "限本市所属的省或自治区。" }
-                | NOUN collect superiors  -- AI 层级原文：名词短语｜省、自治区
+                | NOUN as superiors  -- AI 层级原文：名词短语｜省、自治区
                   | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "本省。" }
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
@@ -188,7 +188,7 @@ formalized_article article100
             { explanation := "须区分报送目的与接收机关。" }
       | NOUN  -- AI 层级原文：名词短语｜本省、自治区人民代表大会常务委员会
         | DET "本" => model home := cityLegislation.own => { explanation := "本市所属区域。" }
-        | NOUN collect receivingAreas  -- AI 层级原文：名词短语｜省、自治区
+        | NOUN as receivingAreas  -- AI 层级原文：名词短语｜省、自治区
           | NOUN "省" =>
               model receivingProvince := divisionOutline.kindProvince =>
                 { explanation := "由省人大常委会批准。" }

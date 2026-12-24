@@ -1,6 +1,6 @@
 import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.Interpretation
-import CnLaw.Kernel.TemporalValidity
+import CnLaw.Kernel.Temporal.TemporalValidity
 
 /-! 具体法律模型的解释关联。
 不加载全国抽取，也不判断解释的法律权威。 -/

@@ -93,27 +93,21 @@ formalized_article article4
                 model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   PropertyAttribution.mk =>
                   { explanation := "合法性同时限定两个并列对象。" }
-          | NOUN model goods := (goodsPair rights interests)  -- AI 层级原文：名词短语｜权利和利益
+          | NOUN as goods  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art4.protectedRights"⟩ =>
                   { explanation := "权利是受保障对象之一；本句不另列其具体内容。" }
-            | CCONJ "和" =>
-                model goodsPair : (ObjectId → ObjectId → List ObjectId) :=
-                  (fun left right => [left, right]) =>
-                  { explanation := "权利、利益同受保障。" }
+            | CCONJ "和", { explanation := "权利、利益同受保障。" }
             | NOUN "利益" .conj =>
                 model interests : ObjectId := ⟨"cn.constitution.art4.protectedInterests"⟩ =>
                   { explanation := "利益与权利并列，不把二者视为完全相同。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜维护和发展各民族的平等、团结、互助关系
-        | VERB model actions := (actionPair maintain develop)  -- AI 层级原文：动词短语｜维护和发展
+        | VERB as actions  -- AI 层级原文：动词短语｜维护和发展
           | VERB "维护" =>
               model maintain : ObjectId := ⟨"cn.constitution.art4.maintainRelations"⟩ =>
                 { explanation := "与「发展」共享后接的各民族关系，而非前一分句的权利和利益。" }
-          | CCONJ "和" =>
-              model actionPair : (ObjectId → ObjectId → List ObjectId) :=
-                (fun left right => [left, right]) =>
-                { explanation := "维护、发展并列，二者共享关系对象。" }
+          | CCONJ "和", { explanation := "维护、发展并列，二者共享关系对象。" }
           | VERB "发展" .conj =>
               model develop : ObjectId := ⟨"cn.constitution.art4.developRelations"⟩ =>
                 { explanation := "与「维护」并行；两项职责均取该版所列的民族关系。" }
@@ -131,7 +125,7 @@ formalized_article article4
                 model relationScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                   PropertyAttribution.mk =>
                   { explanation := "限定民族关系的群体范围，不修饰维护行为。" }
-          | NOUN .adjunction collect qualities  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
+          | NOUN .adjunction as qualities  -- AI 层级原文：名词短语·修饰｜平等、团结、互助
             | ADJ "平等" =>
                 model equal := ethnicEquality.relation =>
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。" }
@@ -176,7 +170,7 @@ formalized_article article4
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。" }
-        | NOUN .any collect targetedActions model targeting  -- AI 层级原文：名词短语｜歧视和压迫
+        | NOUN .any as targetedActions model targeting  -- AI 层级原文：名词短语｜歧视和压迫
           | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。" }
@@ -205,7 +199,7 @@ formalized_article article4
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
       | NOUN  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
         | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
-          | VERB .any collect conductObjects model harms model divisionRule := ethnicConductBans.divisionModality
+          | VERB .any as conductObjects model harms model divisionRule := ethnicConductBans.divisionModality
             -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
             | VERB  -- AI 层级原文：动词短语｜破坏民族团结
               | VERB "破坏" =>
@@ -279,15 +273,13 @@ formalized_article article4
                 { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
           | PART "的" =>
               model groupFeatures : (PropertyAttribution ObjectId (List ObjectId)) :=
-                ⟨minorityDevelopment.groups, minorityDevelopment.grounds minorityDevelopment.features minorityDevelopment.needs⟩ =>
+                ⟨minorityDevelopment.groups, minorityDevelopment.grounds⟩ =>
                 { explanation := "特点与需要归于各少数民族。" }
-        | NOUN  -- AI 层级原文：名词短语｜特点和需要
+        | NOUN as grounds  -- AI 层级原文：名词短语｜特点和需要
           | NOUN "特点" =>
               model features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>
                 { explanation := "采取帮助措施时应当参照的群体特点，不作为民族身份标准。" }
-          | CCONJ "和" =>
-              model grounds : (ObjectId → ObjectId → List ObjectId) := (fun left right => [left, right]) =>
-                { explanation := "特点和需要并列，均应考虑。" }
+          | CCONJ "和", { explanation := "特点和需要并列，均应考虑。" }
           | NOUN "需要" .conj =>
               model needs : ObjectId := ⟨"cn.constitution.art4.minorityNeeds"⟩ =>
                 { explanation := "与特点并列的另一类依据；缺实证不能代填具体需要。" }
@@ -312,19 +304,17 @@ formalized_article article4
               { explanation := "帮助促使两个领域的发展加速；本款未规定速度或硬性期限。" }
         | NOUN  -- AI 层级原文：名词短语｜经济和文化的发展
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济和文化的
-            | NOUN  -- AI 层级原文：名词短语｜经济和文化
+            | NOUN as domains  -- AI 层级原文：名词短语｜经济和文化
               | NOUN "经济" =>
                   model economic : ObjectId := ⟨"cn.constitution.art4.economicDevelopment"⟩ =>
                     { explanation := "发展的领域之一；不把「经济的发展」偷换成第二条的「经济事业」。" }
-              | CCONJ "和" =>
-                  model domains : (ObjectId → ObjectId → List ObjectId) := (fun left right => [left, right]) =>
-                    { explanation := "经济和文化同为加速发展的领域。" }
+              | CCONJ "和", { explanation := "经济和文化同为加速发展的领域。" }
               | NOUN "文化" .conj =>
                   model cultural : ObjectId := ⟨"cn.constitution.art4.culturalDevelopment"⟩ =>
                     { explanation := "与经济共享「发展」作为中心，不另指定具体文化活动。" }
             | PART "的" =>
                 model developmentFields : (PropertyAttribution ObjectId (List ObjectId)) :=
-                  ⟨minorityDevelopment.development, minorityDevelopment.domains minorityDevelopment.economic minorityDevelopment.cultural⟩ =>
+                  ⟨minorityDevelopment.development, minorityDevelopment.domains⟩ =>
                   { explanation := "两个领域共同限定发展。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art4.minorityAreaDevelopment"⟩ =>
@@ -557,7 +547,7 @@ formalized_article article4
               { explanation := "宣示使用和发展语言文字的自由，不是强制行使。" }
         | NOUN  -- AI 层级原文：名词短语｜使用和发展自己的语言文字的自由
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
-            | VERB collect languageActions  -- AI 层级原文：动词短语｜使用和发展
+            | VERB as languageActions  -- AI 层级原文：动词短语｜使用和发展
               | VERB "使用" =>
                   model useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
                     { explanation := "语言文字自由的行动之一；不把场景限缩为第一百三十九条的诉讼。" }
@@ -604,7 +594,7 @@ formalized_article article4
               { explanation := "宣示保持或者改革风俗习惯的自由，不是强制行使。" }
         | NOUN  -- AI 层级原文：名词短语｜保持或者改革自己的风俗习惯的自由
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
-            | VERB collect customsActions  -- AI 层级原文：动词短语｜保持或者改革
+            | VERB as customsActions  -- AI 层级原文：动词短语｜保持或者改革
               | VERB "保持" =>
                   model retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
                     { explanation := "保持风俗习惯是自由的一种行使方式，不是一项必须保持的义务。" }
@@ -723,7 +713,7 @@ private def retained : List Edition :=
       [(.sentence, [`state]),
        (.predicate, [`protect]),
        (.modifier, [`minorityScope, `minority, `entitlement, `lawful, `lawfulScope]),
-       (.coordination, [`rights, `goodsPair, `interests, `maintain, `actionPair, `develop]),
+       (.coordination, [`rights, `interests, `maintain, `develop]),
        (.modifier, [`communityScope, `community, `relationScope]),
        (.coordination, [`equal, `unity, `aid] ++ if edition == .amended2018 then [`harmony] else []),
        (.nominal, [`relation])]

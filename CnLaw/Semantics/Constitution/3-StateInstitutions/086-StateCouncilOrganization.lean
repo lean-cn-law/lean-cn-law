@@ -40,7 +40,7 @@ formalized_article article86
           model compose : ObjectId := ⟨"cn.constitution.art86.compose"⟩ =>
             { explanation := "列举国务院的组成。" }
       | PUNCT "："
-      | NOUN collect slots
+      | NOUN as slots
         -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
         | NOUN "总理" =>
             model premierSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.premier"⟩⟩, ⟨"scope.office.listed"⟩) =>
@@ -110,7 +110,7 @@ formalized_article article86
                 body == ObjectRef.object council && office == head) => node }
     | PUNCT "。"
   | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
-    | NOUN collect categories  -- AI 层级原文：名词短语｜各部、各委员会
+    | NOUN as categories  -- AI 层级原文：名词短语｜各部、各委员会
       | NOUN "各部" export_term ministryTerm =>
           model ministry : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩) =>
             { explanation := "国务院所属的部门类别。" }
@@ -122,7 +122,7 @@ formalized_article article86
     | VERB  -- AI 层级原文：动词短语｜实行部长、主任负责制
       | VERB "实行" => model practice := councilResponsibility.practice => { explanation := "负责制的实施。" }
       | NOUN  -- AI 层级原文：名词短语｜部长、主任负责制
-        | NOUN collect heads  -- AI 层级原文：名词短语｜部长、主任
+        | NOUN as heads  -- AI 层级原文：名词短语｜部长、主任
           | NOUN "部长" =>
               model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                 { explanation := "部长负责本部。" }

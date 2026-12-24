@@ -50,7 +50,7 @@ formalized_article article104
             { explanation := "本句六组职权的主体。" }
     | VERB model majorMatters := (deliberations, territory, fields, significant, issues)
       -- AI 层级原文：动词短语｜讨论、决定本行政区域内各方面工作的重大事项
-      | VERB collect deliberations  -- AI 层级原文：动词短语｜讨论、决定
+      | VERB as deliberations  -- AI 层级原文：动词短语｜讨论、决定
         | VERB "讨论" => model discuss : ObjectId := ⟨"cn.action.discuss"⟩ => { explanation := "讨论与决定分列。" }
         | PUNCT "、"
         | VERB "决定" .conj => model decide := localGuarantee.decide => { explanation := "针对重大事项。" }
@@ -74,7 +74,7 @@ formalized_article article104
       | NOUN  -- AI 层级原文：名词短语｜本级人民政府、人民法院和人民检察院的工作
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民政府、人民法院和人民检察院的
           | NOUN "本级" => model same := executiveHeads.same => { explanation := "修饰整组机关。" }
-          | NOUN collect agencies  -- AI 层级原文：名词短语｜人民政府、人民法院和人民检察院
+          | NOUN as agencies  -- AI 层级原文：名词短语｜人民政府、人民法院和人民检察院
             | NOUN "人民政府" =>
                 use_term ordinaryLocal.governmentTerm as government =>
                   { explanation := "本级政府。" }
@@ -113,7 +113,7 @@ formalized_article article104
           | ADJ "不适当的" .amod =>
               model unsuitable := countyOversight.defect =>
                 { explanation := "两个文种均要求不适当。" }
-          | NOUN collect instruments  -- AI 层级原文：名词短语｜决定和命令
+          | NOUN as instruments  -- AI 层级原文：名词短语｜决定和命令
             | NOUN "决定" => model decision : ObjectId := ⟨"cn.qualifier.decision"⟩ => { explanation := "此处为文件。" }
             | CCONJ "和"
             | NOUN "命令" .conj =>
@@ -170,7 +170,7 @@ formalized_article article104
             model recess : ObjectId := ⟨"cn.condition.localCongressRecess"⟩ =>
               { explanation := "无闭会证据不代作成立。" }
       | PUNCT "，"
-      | VERB collect deputyActs  -- AI 层级原文：动词短语｜罢免和补选
+      | VERB as deputyActs  -- AI 层级原文：动词短语｜罢免和补选
         | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免个别代表。" }
         | CCONJ "和"
         | VERB "补选" .conj =>

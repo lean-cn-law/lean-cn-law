@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Objects
+import CnLaw.Kernel.Entity.Objects
 
 /-! An act described through named intermediaries. A textual role does not
 establish an occurrence or its validity. -/

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel
-import CnLaw.Kernel.VotingThreshold
+import CnLaw.Kernel.Quantitative.VotingThreshold
 
 /-!
 # 法律解释的审阅支持度

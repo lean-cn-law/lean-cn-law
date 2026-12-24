@@ -117,7 +117,7 @@ formalized_article article33
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
     | VERB model protection := NKind.duty  -- AI 层级原文：动词短语｜尊重和保障人权
-      | VERB .any collect actions condition  -- AI 层级原文：动词短语｜尊重和保障
+      | VERB .any as actions condition  -- AI 层级原文：动词短语｜尊重和保障
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。" }
@@ -161,7 +161,7 @@ formalized_article article33
               { explanation := "权利分支，不以前已履行义务为前提。" }
         | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的权利
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN collect rightSources  -- AI 层级原文：名词短语｜宪法和法律
+            | NOUN as rightSources  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as rightConstitution =>
                     { explanation := "宪法作为规定依据。" }
@@ -206,7 +206,7 @@ formalized_article article33
               { explanation := "义务分支，不以享有一项具体权利为前提。" }
         | NOUN condition  -- AI 层级原文：名词短语｜宪法和法律规定的义务
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN collect dutySources  -- AI 层级原文：名词短语｜宪法和法律
+            | NOUN as dutySources  -- AI 层级原文：名词短语｜宪法和法律
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as dutyConstitution =>
                     { explanation := "宪法作为规定依据。" }

@@ -25,7 +25,7 @@ formalized_article article19
   | S developEducation source 19 "1"  -- AI 层级原文：句子｜国家发展社会主义的教育事业，提高全国人民的科学文化水平。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责共用主体，不指派某个具体机关。" }
-    | VERB collect educationScope  -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
+    | VERB as educationScope  -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
       | VERB  -- AI 层级原文：动词短语｜发展社会主义的教育事业
         | VERB "发展" =>
             model expansion : ObjectId := ⟨"cn.constitution.art19.educationDevelopment"⟩ =>
@@ -122,7 +122,7 @@ formalized_article article19
         | VERB "发展" =>
             model expandFurtherEducation : ObjectId := ⟨"cn.constitution.art19.expandFurtherEducation"⟩ =>
               { explanation := "同时支配中等、职业、高等教育。" }
-        | NOUN collect further  -- AI 层级原文：名词短语｜中等教育、职业教育和高等教育
+        | NOUN as further  -- AI 层级原文：名词短语｜中等教育、职业教育和高等教育
           | NOUN export_term secondaryEducationTerm  -- AI 层级原文：名词短语｜中等教育
             | ADJ "中等" =>
                 model secondaryLevel : ObjectId := ⟨"cn.constitution.art19.secondaryEducationalStage"⟩ =>
@@ -257,7 +257,7 @@ formalized_article article19
               { explanation := "支配下层五类教育内容。" }
         | NOUN  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务的教育
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜政治、文化、科学、技术、业务的
-            | NOUN collect subjects  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务
+            | NOUN as subjects  -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务
               | NOUN "政治" =>
                   model politics : ObjectId := ⟨"cn.constitution.art19.politics"⟩ =>
                     { explanation := "五项教育内容均由进行教育统领。" }
@@ -351,7 +351,7 @@ formalized_article article19
                   model institutionalState := stateNature.subject =>
                     { explanation := "限定企业事业组织的国家关系，不等同于国家机关。" }
             | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-              | NOUN .adjunction collect stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
+              | NOUN .adjunction as stateBodies  -- AI 层级原文：名词短语·修饰｜企业事业
                 | NOUN "企业" =>
                     model enterpriseBranch : ObjectId := ⟨"cn.constitution.art19.educationEnterpriseOrganizer"⟩ =>
                       { explanation := "国家企业和国家事业组织的一个方面，与下项分开。" }

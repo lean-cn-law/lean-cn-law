@@ -1,10 +1,10 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Kernel.VotingThreshold
+import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Kernel.NumericBounds
-import CnLaw.Kernel.TimePeriod
+import CnLaw.Kernel.Quantitative.NumericBounds
+import CnLaw.Kernel.Temporal.TimePeriod
 
 /-!
 # 全国人大任期与换届选举

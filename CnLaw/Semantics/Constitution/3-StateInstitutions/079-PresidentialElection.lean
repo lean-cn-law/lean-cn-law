@@ -29,7 +29,7 @@ formalized_article article79
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as electCountry =>
           { explanation := "限定两职务所属国家。" }
-      | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
+      | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model electPresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。" }
@@ -64,7 +64,7 @@ formalized_article article79
     | NOUN  -- AI 层级原文：名词短语｜有选举权和被选举权的年满四十五周岁的中华人民共和国公民
       | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜有选举权和被选举权的
         | VERB "有", { explanation := "须已享有后列两项权利。", value := .term eligibility.rights }
-        | NOUN collect rights  -- AI 层级原文：名词短语｜选举权和被选举权
+        | NOUN as rights  -- AI 层级原文：名词短语｜选举权和被选举权
           | NOUN "选举权" =>
               use_term votingAndCandidacy.votingRightTerm =>
                 model voter := votingAndCandidacy.voteRight =>
@@ -97,7 +97,7 @@ formalized_article article79
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as eligibleCountry =>
             { explanation := "限定两职务所属国家。" }
-        | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
+        | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
           | NOUN "主席" =>
               model eligiblePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
                 { explanation := "国家主席职务。" }
@@ -131,7 +131,7 @@ formalized_article article79
     | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
       | PROPN "中华人民共和国" => use_term stateNature.prcTerm as tenureCountry =>
           { explanation := "限定两职务所属国家。" }
-      | NOUN collect offices  -- AI 层级原文：名词短语｜主席、副主席
+      | NOUN as offices  -- AI 层级原文：名词短语｜主席、副主席
         | NOUN "主席" =>
             model tenurePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。" }

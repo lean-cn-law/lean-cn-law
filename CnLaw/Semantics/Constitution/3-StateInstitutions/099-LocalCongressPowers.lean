@@ -36,7 +36,7 @@ formalized_article article99
             { explanation := "保证遵守和执行，不能据此认定已经履职。" }
       | NOUN  -- AI 层级原文：名词短语｜宪法、法律、行政法规的遵守和执行
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宪法、法律、行政法规的
-          | NOUN collect standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
+          | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "保证对象之一。" }
@@ -48,7 +48,7 @@ formalized_article article99
             | NOUN "行政法规" .conj => use_term constitutionalSupremacy.administrativeRegulationTerm as admin =>
                 { explanation := "第三种法源。" }
           | PART "的", { explanation := "三种法源均涉及遵守和执行。", value := .term localGuarantee.ensure }
-        | NOUN collect implementation  -- AI 层级原文：名词短语｜遵守和执行
+        | NOUN as implementation  -- AI 层级原文：名词短语｜遵守和执行
           | NOUN "遵守" => model observe : ObjectId := ⟨"cn.action.observe"⟩ => { explanation := "与执行分别核实。" }
           | CCONJ "和"
           | NOUN "执行" .conj =>
@@ -77,7 +77,7 @@ formalized_article article99
                 { explanation := "不直接赋予无限权限。" }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜通过和发布决议
-        | VERB collect resolutionActs  -- AI 层级原文：动词短语｜通过和发布
+        | VERB as resolutionActs  -- AI 层级原文：动词短语｜通过和发布
           | VERB "通过" => model adopt : ObjectId := ⟨"cn.action.adopt"⟩ => { explanation := "通过决议。" }
           | CCONJ "和"
           | VERB "发布" .conj =>
@@ -88,14 +88,14 @@ formalized_article article99
               { explanation := "区别于常委会的决定。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜审查和决定地方的经济建设、文化建设和公共事业建设的计划
-        | VERB collect planningActs  -- AI 层级原文：动词短语｜审查和决定
+        | VERB as planningActs  -- AI 层级原文：动词短语｜审查和决定
           | VERB "审查" => model review := powers.examinePlan.id => { explanation := "审查地方建设计划。" }
           | CCONJ "和"
           | VERB "决定" .conj => model decide := powers.decideRegion.id => { explanation := "决定的对象在此为计划。" }
         | NOUN  -- AI 层级原文：名词短语｜地方的经济建设、文化建设和公共事业建设的计划
           | NOUN "地方的" .nmod => model level := powerOrgans.localLevel => { explanation := "三项建设的地方范围。" }
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济建设、文化建设和公共事业建设的
-            | NOUN collect fields  -- AI 层级原文：名词短语｜经济建设、文化建设和公共事业建设
+            | NOUN as fields  -- AI 层级原文：名词短语｜经济建设、文化建设和公共事业建设
               | NOUN "经济建设" =>
                   model economy : ObjectId := ⟨"cn.field.economicConstruction"⟩ =>
                     { explanation := "计划领域之一。" }
@@ -132,7 +132,7 @@ formalized_article article99
           use_term powerOrgans.localCongressTerm as body =>
             { explanation := "行权主体不是常委会。" }
     | VERB  -- AI 层级原文：动词短语｜审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
-      | VERB collect reviewActs  -- AI 层级原文：动词短语｜审查和批准
+      | VERB as reviewActs  -- AI 层级原文：动词短语｜审查和批准
         | VERB "审查" => model examine := powers.examinePlan.id => { explanation := "与批准分别取证。" }
         | CCONJ "和"
         | VERB "批准" .conj => model approve := powers.approvePlan.id => { explanation := "不能用第一款的决定替代。" }
@@ -141,7 +141,7 @@ formalized_article article99
             model area := localGuarantee.area =>
               { explanation := "范围包括相应执行情况报告。" }
         | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算以及它们的执行情况的报告
-          | NOUN collect instruments  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算
+          | NOUN as instruments  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算
             | NOUN "国民经济和社会发展计划" => model plan := powers.plan.id => { explanation := "此处是本区域的计划。" }
             | PUNCT "、"
             | NOUN "预算" .conj =>
@@ -170,7 +170,7 @@ formalized_article article99
     | VERB .conj  -- AI 层级原文：动词短语｜有权改变或者撤销本级人民代表大会常务委员会不适当的决定
       | VERB "有权" => model modality := (.power : NKind) => { explanation := "授权不等于已经改变或者撤销。" }
       | VERB  -- AI 层级原文：动词短语｜改变或者撤销本级人民代表大会常务委员会不适当的决定
-        | VERB collect remedies  -- AI 层级原文：动词短语｜改变或者撤销
+        | VERB as remedies  -- AI 层级原文：动词短语｜改变或者撤销
           | VERB "改变" => model change := powers.changeBinding.id => { explanation := "针对该决定。" }
           | CCONJ "或者" => model choice : ObjectId := ⟨"logic.or"⟩ => { explanation := "两种职权可分别查询。" }
           | VERB "撤销" .conj => model revoke := powers.revokeBinding.id => { explanation := "无需同时改变。" }

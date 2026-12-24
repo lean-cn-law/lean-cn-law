@@ -33,7 +33,7 @@ formalized_article article40
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "两项通信权利适用的公民主体。" }
         | PART "的", { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
-      | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
+      | NOUN as rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
         | NOUN export_term communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
           | NOUN "通信" =>
               model communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
@@ -109,7 +109,7 @@ formalized_article article40
       | PUNCT "，"
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
         | ADP "由", { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
-        | NOUN collect organs  -- AI 层级原文：名词短语｜公安机关或者检察机关
+        | NOUN as organs  -- AI 层级原文：名词短语｜公安机关或者检察机关
           | PROPN "公安机关" =>
               model police := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
@@ -162,7 +162,7 @@ formalized_article article40
       | DET "任何" =>
           model allActors : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "及于两类主体。" }
-      | NOUN collect actors  -- AI 层级原文：名词短语｜组织或者个人
+      | NOUN as actors  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
@@ -193,7 +193,7 @@ formalized_article article40
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的", { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
-        | NOUN collect rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
+        | NOUN as rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
           | NOUN  -- AI 层级原文：名词短语｜通信自由
             | NOUN "通信" =>
                 model freedomScope := protectCommunication.communication =>

@@ -35,7 +35,7 @@ formalized_article article102
       | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督
         | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-            | NOUN collect unitAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+            | NOUN as unitAreas  -- AI 层级原文：名词短语｜省、直辖市、设区的市
               | NOUN "省" => model province := localElection.province => { explanation := "沿用第九十七条的省范围。" }
               | PUNCT "、"
               | NOUN "直辖市" .conj =>
@@ -61,7 +61,7 @@ formalized_article article102
       | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督
         | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-            | NOUN collect voterAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+            | NOUN as voterAreas  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
               | NOUN "县" => model county := localElection.county => { explanation := "沿用第九十七条的县范围。" }
               | PUNCT "、"
               | NOUN "不设区的市" .conj =>
@@ -113,7 +113,7 @@ formalized_article article102
               { explanation := "限定代表所属机关。" }
         | NOUN "代表" => use_term localElection.localDeputyTerm as seat => { explanation := "与后文代表同一身份。" }
         | PART "的", { explanation := "限定两类选举主体。", value := .term localRecall.seat }
-      | NOUN collect electors  -- AI 层级原文：名词短语｜选举单位和选民
+      | NOUN as electors  -- AI 层级原文：名词短语｜选举单位和选民
         | NOUN "选举单位" => model unit := localSupervision.unitActor => { explanation := "须另核选举关联。" }
         | CCONJ "和"
         | NOUN "选民" .conj =>

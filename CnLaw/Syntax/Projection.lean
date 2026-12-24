@@ -1,5 +1,5 @@
 import CnLaw.Syntax.Article
-import CnLaw.Kernel.ActorIdentityEvidence
+import CnLaw.Kernel.Entity.ActorIdentityEvidence
 
 /-! AI: One typed projection supplies the grammatical anchor, the edition-bound model and
 the review binding. No token spelling is used to choose a semantic projection. -/

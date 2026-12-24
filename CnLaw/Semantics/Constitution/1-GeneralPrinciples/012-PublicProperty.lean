@@ -128,7 +128,7 @@ formalized_article article12
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。" }
-        | VERB collect actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
+        | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
           | ADP .adjunction (coveredMeans := prohibitPropertyHarm.byMeans prohibitPropertyHarm.means prohibitPropertyHarm.anyMeans prohibitPropertyHarm.actions)
             -- AI 层级原文：介词短语·修饰｜用任何手段
             | ADP "用" =>

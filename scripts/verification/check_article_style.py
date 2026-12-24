@@ -1,9 +1,11 @@
 """Reject article-authoring style findings in changed production files."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -33,6 +35,28 @@ def changed_articles(base, head):
             yield path, after
 
 
+def kernel_import_errors(revision):
+    listing = (
+        git("ls-tree", "-r", "--name-only", "-z", revision, "--", "CnLaw/Kernel")
+        if revision else git("ls-files", "-z", "--", "CnLaw/Kernel")
+    ).stdout
+    paths = [path for path in listing.decode("utf-8").split("\0") if path.endswith(".lean")]
+    with TemporaryDirectory() as tmp:
+        headers = []
+        for index, path in enumerate(paths):
+            candidate = Path(tmp) / f"{index}.lean"
+            candidate.write_bytes(git("show", f"{revision or ''}:{path}").stdout)
+            headers.append(str(candidate))
+        dependencies = header_imports(ROOT, headers, native=True) if headers else []
+    upper_layers = ("CnLaw.Syntax.", "CnLaw.Semantics.", "CnLaw.Generated.", "CnLawNormVerify.")
+    return [
+        f"{path}: kernel module imports upper layer {dependency}"
+        for path, imports in zip(paths, dependencies, strict=True)
+        for dependency in sorted(imports)
+        if dependency.startswith(upper_layers) or dependency in {"CnLaw", "CnLawNormVerify"}
+    ]
+
+
 def rollout_base(base, branch):
     policy = Path(__file__).resolve().relative_to(ROOT).as_posix()
     if git("cat-file", "-e", f"{base}:{policy}", check=False).returncode == 0:
@@ -42,6 +66,20 @@ def rollout_base(base, branch):
     if len(initial) != 1:
         raise ValueError("Cannot locate a unique article style policy introduction on the PR branch")
     return git("rev-parse", "--verify", f"{initial[0]}^1").stdout.decode().strip()
+
+
+# The old spelling is translated only in immutable comparison input. Keeping
+# it out of the candidate lets Lean enforce the current author grammar.
+LEGACY_COLLECTION_HEADER = re.compile(
+    rb"(?m)^([ \t]*\|[ \t]+[A-Z][A-Z0-9_]*"
+    rb"(?:[ \t]+\.[A-Za-z_][A-Za-z0-9_]*|"
+    rb"[ \t]+(?:retained_from|through)[ \t]+\.[A-Za-z_][A-Za-z0-9_]*)*"
+    rb"[ \t]+)collect(?=[ \t]+[A-Za-z_])"
+)
+
+
+def normalize_baseline_authoring(source):
+    return LEGACY_COLLECTION_HEADER.sub(rb"\g<1>as     ", source)
 
 
 def findings(document):
@@ -59,8 +97,23 @@ def findings(document):
     return rows
 
 
+def new_manual_models(before, after):
+    def key(row):
+        return (row["owner"], row["model"],
+                json.dumps(row["key"], ensure_ascii=False, separators=(",", ":")))
+
+    existing = Counter(key(row) for row in before.get("modelAdvisories", []))
+    for row in after.get("modelAdvisories", []):
+        model = key(row)
+        if existing[model]:
+            existing[model] -= 1
+        else:
+            yield row
+
+
 DEPRECATION_KINDS = {
     "Lean.Linter.deprecatedAttr",
+    "Lean.deprecatedModuleExt",
     "linter.deprecated.syntax",
     "linter.deprecated.module",
 }
@@ -109,19 +162,29 @@ def main():
     if args.head != "HEAD" and not args.base:
         parser.error("--head requires --base")
     base = rollout_base(args.base, args.rollout_branch) if args.rollout_branch else args.base
+    kernel_errors = kernel_import_errors(args.head if base else None)
+    if kernel_errors:
+        print("\n".join(kernel_errors), file=sys.stderr)
+        return 1
     articles = list(changed_articles(base, args.head))
     if not articles:
         return 0
     with TemporaryDirectory() as tmp:
         directory = Path(tmp)
         inputs = []
+        baselines = {}
         for number, (path, staged) in enumerate(articles):
             after = directory / f"{number}-staged.lean"
             after.write_bytes(staged)
             inputs.append((path, after))
+            original = git("show", f"{base or 'HEAD'}:{path}", check=False)
+            if original.returncode == 0 and b"formalized_article" in original.stdout:
+                before = directory / f"{number}-base.lean"
+                before.write_bytes(normalize_baseline_authoring(original.stdout))
+                baselines[path] = before
         manifest = directory / "inputs.txt"
         manifest.write_text(
-            "\n".join(str(after) for _, after in inputs),
+            "\n".join(str(file) for file in [*(after for _, after in inputs), *baselines.values()]),
             encoding="utf-8",
         )
         # A Git hook inherits index and worktree variables. Lake may launch Git
@@ -142,6 +205,12 @@ def main():
                 print(f"{path}: cannot parse the candidate article for style audit", file=sys.stderr)
                 failed = True
                 continue
+            baseline = documents.get(str(baselines.get(path)), {})
+            for row in new_manual_models(baseline, document):
+                print(f'{path}:{row["line"]}: hand-built model {row["model"]}. '
+                      'Bind roles and conditions on their source nodes and use the generated query.',
+                      file=sys.stderr)
+                failed = True
             for row in findings(document):
                 first_line = next((line.strip() for line in row["text"].splitlines() if line.strip()), "")
                 print(f'{path}:{row["line"]}: {row["kind"]}: {first_line[:130]}', file=sys.stderr)

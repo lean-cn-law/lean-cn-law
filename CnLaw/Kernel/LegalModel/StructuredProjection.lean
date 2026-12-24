@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Objects
+import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.LegalModel
 
 /-! AI: Project typed record fields for an existing Norm comparison without creating a second legal model. -/

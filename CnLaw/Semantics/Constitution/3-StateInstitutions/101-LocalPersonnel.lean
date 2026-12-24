@@ -33,7 +33,7 @@ formalized_article article101
       | ADV "分别" =>
           model respectively : ObjectId := ⟨"relation.correspondingLevel"⟩ =>
             { explanation := "各级人大只对应本级职位。" }
-      | VERB collect actions  -- AI 层级原文：动词短语｜选举并且有权罢免
+      | VERB as actions  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" =>
             model elect := powers.electPresident.id =>
               { explanation := "复用选举动作，不沿用全国人大或国家主席职位。" }
@@ -49,7 +49,7 @@ formalized_article article101
               use_term ordinaryLocal.governmentTerm as government =>
                 { explanation := "职位所属的机关。" }
           | PART "的", { explanation := "限定六组正副职。", value := .term executiveHeads.same }
-        | NOUN collect positions
+        | NOUN as positions
           -- AI 层级原文：名词短语｜省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
           | NOUN  -- AI 层级原文：名词短语｜省长和副省长
             | NOUN "省长" =>
@@ -123,7 +123,7 @@ formalized_article article101
           use_term powerOrgans.localCongressTerm as actor =>
             { explanation := "不以同级政府替代。" }
     | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免本级人民法院院长和本级人民检察院检察长
-      | VERB collect actions  -- AI 层级原文：动词短语｜选举并且有权罢免
+      | VERB as actions  -- AI 层级原文：动词短语｜选举并且有权罢免
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "选举动作。" }
         | CCONJ "并且"
         | VERB "有权罢免" .conj => model remove := executiveHeads.remove => { explanation := "罢免职权。" }
@@ -166,7 +166,7 @@ formalized_article article101
   | S procuratorApproval source "2"
     -- AI 层级原文：句子｜选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。
     | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜选出或者罢免人民检察院检察长
-      | VERB collect triggers  -- AI 层级原文：动词短语｜选出或者罢免
+      | VERB as triggers  -- AI 层级原文：动词短语｜选出或者罢免
         | VERB "选出" => model choose := executiveHeads.elect => { explanation := "选出该职人员。" }
         | CCONJ "或者"
         | VERB "罢免" .conj => model remove := executiveHeads.remove => { explanation := "两种情形任一触发。" }

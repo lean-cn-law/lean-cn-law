@@ -36,7 +36,7 @@ formalized_article article70
             { explanation := "授权全国人民代表大会设立。" }
       | NOUN
         -- AI 层级原文：名词短语｜民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
-        | NOUN collect named
+        | NOUN as named
           -- AI 层级原文：名词短语｜民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会
           | PROPN "民族委员会" =>
               model ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
@@ -146,7 +146,7 @@ formalized_article article70
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会和全国人民代表大会常务委员会领导下
         | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。", value := .term billWork.leaders }
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会领导
-          | NOUN collect leaders  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+          | NOUN as leaders  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | CCONJ "和", { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
@@ -158,7 +158,7 @@ formalized_article article70
         | ADP "下", { explanation := "限定三个动作在领导关系下开展。", value := .term billWork.leadership }
       | PUNCT "，"
       | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订有关议案
-        | VERB collect operations  -- AI 层级原文：动词短语｜研究、审议和拟订
+        | VERB as operations  -- AI 层级原文：动词短语｜研究、审议和拟订
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }

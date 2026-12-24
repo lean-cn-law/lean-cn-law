@@ -132,7 +132,7 @@ formalized_article article5
       | DET "一切" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "与后面的「都」相应，三种规范都逐一受约束。" }
-      | NOUN .any collect instruments condition  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
+      | NOUN .any as instruments condition  -- AI 层级原文：名词短语｜法律、行政法规和地方性法规
         | NOUN "法律" export_term nationalLawTerm =>
             model nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }

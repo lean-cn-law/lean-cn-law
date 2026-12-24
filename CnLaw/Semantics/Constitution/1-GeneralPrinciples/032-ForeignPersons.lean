@@ -51,7 +51,7 @@ formalized_article article32
             | ADJ "合法" =>
                 model lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
                   { explanation := "合法同时修饰权利和利益，证据须对应所主张的那一项。" }
-            | NOUN collect protectedItems  -- AI 层级原文：名词短语｜权利和利益
+            | NOUN as protectedItems  -- AI 层级原文：名词短语｜权利和利益
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }

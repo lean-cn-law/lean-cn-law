@@ -1,11 +1,11 @@
 import CnLaw.Kernel.Norm
-import CnLaw.Kernel.RulePair
+import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Syntax.Projection
 import CnLaw.Syntax.RuleConditions
 import CnLaw.Syntax.EditionRegistry
-import CnLaw.Kernel.Objects
-import CnLaw.Kernel.NumericBounds
-import CnLaw.Kernel.ThresholdChange
+import CnLaw.Kernel.Entity.Objects
+import CnLaw.Kernel.Quantitative.NumericBounds
+import CnLaw.Kernel.Quantitative.ThresholdChange
 
 /-! AI: A synthetic source and a complete author tree, not a statement of law. -/
 namespace CnLaw.AuthorMinimalArticle
@@ -20,6 +20,15 @@ run_cmd do
     unless (parse (before ++ after)).isOk do throwError "invalid control"
     if (parse (before ++ " condition_input" ++ after)).isOk then
       throwError "retired condition syntax accepted"
+
+-- The former collection keyword is retired from the author grammar.
+run_cmd do
+  let env ← Lean.getEnv
+  let parse := Lean.Parser.runParserCategory env `articlePhraseExport
+  unless (parse "as members").isOk do throwError "node naming syntax unavailable"
+  for retired in ["collect members", "collect_selected members", "model_word members",
+      "model_phrase members", "root_field members", "condition_input members"] do
+    if (parse retired).isOk then throwError "retired article syntax accepted"
 
 -- Native conjunction replaces the retired binary punctuation-pair interfaces.
 run_cmd do
@@ -392,7 +401,7 @@ example : (mixed.model Bool).expected.functions.2 7 = 8 := rfl
 spelling. An explicit review outside that collection keeps its own value. -/
 formalized_article collectionExample retained_from .enacted2020 where
   | S grouped source 5 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -410,7 +419,7 @@ formalized_article collectedSummary retained_from .enacted2020 where
   | S combined source 16 "1"
     | NOUN "X" =>
         model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -455,7 +464,7 @@ formalized_article incompleteSummary retained_from .enacted2020 where
   | S partialResult source 17 "1"
     | NOUN "X" =>
         model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -785,7 +794,7 @@ formalized_article shadowedSummary retained_from .enacted2020 where
   | S shadowed source 17 "1"
     | NOUN "X" =>
         model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -800,7 +809,7 @@ formalized_article renamedSummary retained_from .enacted2020 where
   | S renamed source 17 "1"
     | NOUN "X" =>
         model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -815,7 +824,7 @@ formalized_article initializerSummary retained_from .enacted2020 where
   | S outerRead source 17 "1"
     | NOUN "X" =>
         model owner : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Owner." }
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
@@ -864,7 +873,7 @@ formalized_article swappedPredicates retained_from .enacted2020 where
 -- determine a query, but an unrelated detail stays local to the tree.
 formalized_article groupQueryExample retained_from .enacted2020 where
   | S groupQuery source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1012,7 +1021,7 @@ open CnLaw.Organization in
 -- evaluator which observer to use. The review is never an evidence source.
 formalized_article predicateRoles retained_from .enacted2020 where
   | S keyedPredicates source 159 "1"
-    | VERB collect members
+    | VERB as members
       | VERB condition
         | ADV "q" .advmod => model firstQ : ObjectId := ⟨"qualifier.1"⟩ => { explanation := "Q." }
         | VERB "x" => model firstAct : ObjectId := ⟨"act.1"⟩ => { explanation := "Action." }
@@ -1341,7 +1350,7 @@ example : guardedCase.model.Shape := ⟨guardedCase.agent, guardedCase.act⟩
 open CnLaw.Organization in
 formalized_article competingDomains retained_from .enacted2020 where
   | S guardedChoices source 147 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1483,7 +1492,7 @@ example : parallelEvidence.model.Shape := ⟨parallelEvidence.first, parallelEvi
 open CnLaw.Organization in
 formalized_article unaryEvidenceExample retained_from .enacted2020 where
   | S unaryEvidence source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1514,7 +1523,7 @@ private abbrev observeRule {α : Type}
 open CnLaw.Organization in
 formalized_article projectedEvidenceExample retained_from .enacted2020 where
   | S projectedEvidence source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1541,7 +1550,7 @@ example : projectedEvidence.rule.effect =
 open CnLaw.Organization in
 formalized_article ambiguousEvidenceExample retained_from .enacted2020 where
   | S ambiguousEvidence source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1566,7 +1575,7 @@ structure Observation where
 open CnLaw.Organization in
 formalized_article sameSpellingExample retained_from .enacted2020 where
   | S sameSpelling source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1588,7 +1597,7 @@ example : sameSpelling.model.Shape := ⟨sameSpelling.members⟩
 open CnLaw.Organization in
 formalized_article differentReceiverExample retained_from .enacted2020 where
   | S differentReceiver source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1606,7 +1615,7 @@ formalized_article differentReceiverExample retained_from .enacted2020 where
 -- or a shadowing let has the same behavior but does not read that pair.
 formalized_article sharedDataExample retained_from .enacted2020 where
   | S sharedData source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1623,7 +1632,7 @@ example : sharedData.model.Shape := ⟨sharedData.members, sharedData.payload⟩
 -- A rule can itself be a predicate. Evaluating facts does not replace the rule.
 formalized_article functionalRuleExample retained_from .enacted2020 where
   | S functionalRule source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1694,7 +1703,7 @@ formalized_article ambiguousBoundExample retained_from .enacted2020 where
 
 formalized_article copiedDataExample retained_from .enacted2020 where
   | S copiedData source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1710,7 +1719,7 @@ example : copiedData.model.Shape := ⟨copiedData.members⟩
 
 formalized_article shadowedDataExample retained_from .enacted2020 where
   | S shadowedData source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1727,7 +1736,7 @@ example : shadowedData.model.Shape := ⟨shadowedData.members⟩
 -- Even a value-equal literal does not read the collection.
 formalized_article detachedQueryExample retained_from .enacted2020 where
   | S detachedQuery source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1742,7 +1751,7 @@ example : detachedQuery.model.Shape := ⟨detachedQuery.members⟩
 -- Two answers on one predicate cannot implicitly choose each other's role.
 formalized_article ambiguousQueryExample retained_from .enacted2020 where
   | S ambiguousQuery source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1762,7 +1771,7 @@ formalized_article localGroupsExample retained_from .enacted2020 where
     | VERB
       | VERB "X" => model actX : ObjectId := ⟨"X"⟩ => { explanation := "Act." }
       | ADV "Z" => model mannerX : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
-      | NOUN collect lefts
+      | NOUN as lefts
         | NOUN "A" => model one : ObjectId := ⟨"A"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "B" .conj => model two : ObjectId := ⟨"B"⟩ => { explanation := "Second." }
@@ -1771,7 +1780,7 @@ formalized_article localGroupsExample retained_from .enacted2020 where
     | VERB .conj
       | VERB "Y" => model actY : ObjectId := ⟨"Y"⟩ => { explanation := "Act." }
       | ADV "Z" => model mannerY : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
-      | NOUN collect rights
+      | NOUN as rights
         | NOUN "C" => model three : ObjectId := ⟨"C"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "D" .conj => model four : ObjectId := ⟨"D"⟩ => { explanation := "Second." }
@@ -1787,7 +1796,7 @@ formalized_article swappedGroupsExample retained_from .enacted2020 where
     | VERB
       | VERB "X" => model actX : ObjectId := ⟨"X"⟩ => { explanation := "Act." }
       | ADV "Z" => model mannerX : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
-      | NOUN collect lefts
+      | NOUN as lefts
         | NOUN "A" => model one : ObjectId := ⟨"A"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "B" .conj => model two : ObjectId := ⟨"B"⟩ => { explanation := "Second." }
@@ -1796,7 +1805,7 @@ formalized_article swappedGroupsExample retained_from .enacted2020 where
     | VERB .conj
       | VERB "Y" => model actY : ObjectId := ⟨"Y"⟩ => { explanation := "Act." }
       | ADV "Z" => model mannerY : ObjectId := ⟨"z"⟩ => { explanation := "Detail." }
-      | NOUN collect rights
+      | NOUN as rights
         | NOUN "C" => model three : ObjectId := ⟨"C"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "D" .conj => model four : ObjectId := ⟨"D"⟩ => { explanation := "Second." }
@@ -1810,7 +1819,7 @@ example : swappedGroups.model.Shape := ⟨swappedGroups.lefts, swappedGroups.rig
 formalized_article nestedSummary retained_from .enacted2020 where
   | S outerSummary source 132 "1"
     | NOUN
-      | NOUN collect members
+      | NOUN as members
         | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1831,7 +1840,7 @@ example : outerSummary.model.expected.members = outerSummary.members := rfl
 formalized_article nestedLocal retained_from .enacted2020 where
   | S innerSummary source 133 "1"
     | NOUN
-      | NOUN collect members
+      | NOUN as members
         | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
         | CCONJ "&"
         | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -1847,7 +1856,7 @@ example : innerSummary.summary = (innerSummary.act, innerSummary.members) := rfl
 relation. The surrounding phrase must still have a direct conjunct. -/
 formalized_article reviewedExample retained_from .enacted2020 where
   | S described source 6 "1"
-    | NOUN collect names
+    | NOUN as names
       | NOUN "A" =>
           model left : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "+", { explanation := "Together." }
@@ -1930,7 +1939,7 @@ example : ((overriddenSeparators.components.filter (·.text == "/")).map (·.val
 -- The repeated noun cannot identify either argument by spelling alone.
 formalized_article pairOperandsActions retained_from .enacted2020 where
   | S pairOperands source 130 "9"
-    | VERB collect pairs
+    | VERB as pairs
       | VERB
         | VERB "take" =>
             model take : ObjectId := ⟨"fixture.take"⟩ => { explanation := "Take." }
@@ -1959,7 +1968,7 @@ example : pairOperands.model.Shape := ⟨pairOperands.pairs⟩
 
 formalized_article implicitCollection retained_from .enacted2020 where
   | S choices source 8 "1"
-    | NOUN collect alternatives
+    | NOUN as alternatives
       | NOUN "A" export_term firstTerm =>
           model a : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | PUNCT "/"
@@ -1974,7 +1983,7 @@ formalized_article implicitCollection retained_from .enacted2020 where
 
 formalized_article reusedCollection retained_from .enacted2020 where
   | S repeated source 9 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" =>
           use_term choices.firstTerm as localA => { explanation := "Reused here." }
       | CCONJ "+",
@@ -2316,7 +2325,7 @@ formalized_article registeredObjects retained_from .enacted2020 where
 -- the Boolean result. The source identity remains directly readable.
 formalized_article referencedOrganization retained_from .enacted2020 where
   | S typedOwner source 135 "1"
-    | NOUN collect members
+    | NOUN as members
       | NOUN "A" => model first : ObjectId := ⟨"a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj => model second : ObjectId := ⟨"b"⟩ => { explanation := "Second." }
@@ -2393,6 +2402,91 @@ formalized_article movingExample retained_from .enacted2020 source 51 where
     | NOUN "X" => model item : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Object." }
   | S referringItem source "3"
     | NOUN "Y" => model direct := subjectItem.item => { explanation := "Same object." }
+
+-- The unnamed coordination supplies the same model operand across editions.
+-- Only the members actually present in the edition's tree are read.
+formalized_article changingMembers retained_from .enacted2020 where
+  | S qualitiesFor source 52 "1"
+      ({ conclusion := "Edition-local properties.", scopeNote := "Read the active members.",
+         value := some description })
+    | NOUN model description := PropertyAttribution.mk
+      | NOUN "A" => model owner : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+      | NOUN
+        | ADJ "X" => model x : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Property." }
+        | ADJ "Y" .conj => model y : ObjectId := ⟨"fixture.y"⟩ => { explanation := "Property." }
+        | ADJ "Z" .conj retained_from .amended2021 =>
+            model z : ObjectId := ⟨"fixture.z"⟩ => { explanation := "New property." }
+
+#guard (qualitiesFor.modelAt .enacted2020).any fun result =>
+  result.expected.subject == ⟨"fixture.owner"⟩ &&
+    result.expected.property == [⟨"fixture.x"⟩, ⟨"fixture.y"⟩]
+
+#guard (qualitiesFor.modelAt .amended2021).any fun result =>
+  result.expected.subject == ⟨"fixture.owner"⟩ &&
+    result.expected.property == [⟨"fixture.x"⟩, ⟨"fixture.y"⟩, ⟨"fixture.z"⟩]
+
+#guard ((qualitiesFor.retainedSyntax .amended2021).join).any fun selected =>
+  (qualitiesFor.retainedSource.evaluate .enacted2020 selected).isNone
+
+#guard ((qualitiesFor.retainedSyntax .amended2021).join).any fun selected =>
+  let misattached : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+    selected.fold fun label children =>
+      match label with
+      | .terminal cat text =>
+        let cat := if cat.anchor.any (·.slot == `z) then { cat with dependency := none } else cat
+        RoseTree.node (.terminal cat text) children
+      | _ => RoseTree.node label children
+  (misattached.components.map (·.text)) == (selected.components.map (·.text)) &&
+    (qualitiesFor.retainedSource.evaluate .amended2021 selected).isSome &&
+    (qualitiesFor.retainedSource.evaluate .amended2021 misattached).isNone
+
+-- The whole list can have a source window. Each present member contributes
+-- one structured value even when that value has two source anchors.
+formalized_article changingPairs retained_from .enacted2020 where
+  | S pairsFor source 53 "1"
+      ({ conclusion := "Edition-local paired properties.", scopeNote := "Read the active phrase.",
+         value := some description })
+    | NOUN model description := PropertyAttribution.mk
+      | NOUN "A" => model carrier : ObjectId := ⟨"fixture.owner"⟩ => { explanation := "Owner." }
+      | NOUN retained_from .amended2021
+        | NOUN
+          | ADJ "W" => model w : ObjectId := ⟨"fixture.w"⟩ => { explanation := "Modifier." }
+          | NOUN "X" => model x : ObjectId := ⟨"fixture.x"⟩ => { explanation := "Head." }
+        | NOUN .conj
+          | ADJ "Y" => model y : ObjectId := ⟨"fixture.y"⟩ => { explanation := "Modifier." }
+          | NOUN "Z" => model z : ObjectId := ⟨"fixture.z"⟩ => { explanation := "Head." }
+
+#guard (pairsFor.modelAt .enacted2020).any fun result =>
+  result.expected.subject == ⟨"fixture.owner"⟩ && result.expected.property.isEmpty
+
+#guard (pairsFor.modelAt .amended2021).any fun result =>
+  result.expected.subject == ⟨"fixture.owner"⟩ &&
+    result.expected.property == [(⟨"fixture.w"⟩, ⟨"fixture.x"⟩), (⟨"fixture.y"⟩, ⟨"fixture.z"⟩)]
+
+#guard ((pairsFor.retainedSyntax .amended2021).join).any fun selected =>
+  let incomplete : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
+    selected.fold fun label (children : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
+      RoseTree.node label (children.filter fun child =>
+        !child.value.cat.anchor.any (·.slot == `z))
+  (pairsFor.retainedSource.evaluate .amended2021 selected).isSome &&
+    (pairsFor.retainedSource.evaluate .amended2021 incomplete).isNone &&
+    (pairsFor.retainedSource.evaluate .enacted2020 selected).isNone
+
+formalized_article lexicalNames retained_from .enacted2020 where
+  | S namesFor source 54 "1"
+      ({ conclusion := "Named written occurrences.", scopeNote := "Read the active spelling.",
+         value := some (always, amendment) })
+    | NOUN "A" as always
+    | NOUN "B" retained_from .amended2021 as amendment
+
+#guard (namesFor.modelAt .enacted2020).any fun result =>
+  result.expected == ("A", none)
+
+#guard (namesFor.modelAt .amended2021).any fun result =>
+  result.expected == ("A", some "B")
+
+#guard ((namesFor.retainedSyntax .amended2021).join).any fun tree =>
+  (namesFor.retainedSource.evaluate .enacted2020 tree).isNone
 
 #guard
   let ref := subjectItem.itemRef

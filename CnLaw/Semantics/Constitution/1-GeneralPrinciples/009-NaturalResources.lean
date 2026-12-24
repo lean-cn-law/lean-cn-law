@@ -23,7 +23,7 @@ formalized_article article9
     | S  -- AI 层级原文：从句｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有
       | NOUN  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜矿藏、水流、森林、山岭、草原、荒地、滩涂等
-          | NOUN collect listedResources  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
+          | NOUN as listedResources  -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
             | NOUN "矿藏" =>
                 model mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
                   { explanation := "本句列出的自然资源例子；个案仍须核对类别。" }
@@ -147,7 +147,7 @@ formalized_article article9
           | PART "的" =>
               model byLaw := FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
-        | NOUN .any collect exceptionResources condition  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
+        | NOUN .any as exceptionResources condition  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
           | NOUN "森林" =>
               model exceptionForest := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
@@ -315,7 +315,7 @@ formalized_article article9
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
                     { explanation := "个人分支；不以组织条件代替。" }
-        | VERB collect actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
+        | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
           | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
             -- AI 层级原文：介词短语·修饰｜用任何手段
             | ADP "用" =>

@@ -20,7 +20,7 @@ formalized_article article95
   where
   | S ordinaryLocal source "1"
     -- AI 层级原文：句子｜省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。
-    | NOUN collect areas  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区、乡、民族乡、镇
+    | NOUN as areas  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区、乡、民族乡、镇
       | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
       | PUNCT "、"
       | NOUN "直辖市" .conj =>
@@ -48,7 +48,7 @@ formalized_article article95
       | VERB "设立" export_term establishLocalTerm =>
           model establish : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩ =>
             { explanation := "规定当地设立机关，不证明某地已经完成设立。" }
-      | NOUN collect bodies  -- AI 层级原文：名词短语｜人民代表大会和人民政府
+      | NOUN as bodies  -- AI 层级原文：名词短语｜人民代表大会和人民政府
         | NOUN "人民代表大会" =>
             model congress := powerOrgans.localCongress =>
               { explanation := "本地的人大，不指全国人大。" }
@@ -74,7 +74,7 @@ formalized_article article95
   | S localOrganization source "2"  -- AI 层级原文：句子｜地方各级人民代表大会和地方各级人民政府的组织由法律规定。
     | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府的组织
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会和地方各级人民政府的
-        | NOUN collect organs  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府
+        | NOUN as organs  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府
           | NOUN "地方各级人民代表大会" =>
               use_term powerOrgans.localCongressTerm as congress =>
                 { explanation := "地方各级的人大，取机关类别核对组织规定。" }
@@ -110,7 +110,7 @@ formalized_article article95
     | PUNCT "。"
 
   | S autonomousLocal source "3"  -- AI 层级原文：句子｜自治区、自治州、自治县设立自治机关。
-    | NOUN collect areas  -- AI 层级原文：名词短语｜自治区、自治州、自治县
+    | NOUN as areas  -- AI 层级原文：名词短语｜自治区、自治州、自治县
       | NOUN "自治区" =>
           use_term divisionOutline.autonomousRegionTerm as autonomousRegion =>
             { explanation := "沿用第三十条的自治区类别。" }
@@ -144,7 +144,7 @@ formalized_article article95
             use_term regionalAutonomy.autonomousOrganTerm as organ =>
                 { explanation := "承接本款前句的自治机关。" }
         | PART "的", { explanation := "同时限定组织与工作。", value := .term autonomyReservation.organ }
-      | NOUN collect subjects  -- AI 层级原文：名词短语｜组织和工作
+      | NOUN as subjects  -- AI 层级原文：名词短语｜组织和工作
         | NOUN "组织" => model structureOf := localOrganization.structureOf => { explanation := "机关组织。" }
         | CCONJ "和"
         | NOUN "工作" .conj =>
@@ -161,7 +161,7 @@ formalized_article article95
                     { explanation := "宪法中的两节，不是其他法律的同号章节。" }
               | NUM "第三章" =>
                   model chapter : Nat := 3 => { explanation := "两节共属第三章。" }
-              | NOUN collect sections  -- AI 层级原文：名词短语｜第五节、第六节
+              | NOUN as sections  -- AI 层级原文：名词短语｜第五节、第六节
                 | NOUN "第五节" =>
                     model localSection : Nat := 5 => { explanation := "地方人大和政府。" }
                 | PUNCT "、"

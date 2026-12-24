@@ -1,5 +1,5 @@
 -- @audit-tag authorization
-import CnLaw.Kernel.Authorization
+import CnLaw.Kernel.Normative.Authorization
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»

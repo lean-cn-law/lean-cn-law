@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel
-import CnLaw.Kernel.ObjectId
+import CnLaw.Kernel.Entity.ObjectId
 import Std.Data.HashMap
 import Std.Data.HashSet
 
@@ -75,6 +75,13 @@ structure ObjectRelation (Role : Type u) (Identity : Type v)
   participants : Role → Identity
   property : Property
 
+/-- Project the same directed relation for each member in source order. -/
+def ObjectRelation.fromToEach (source : Left) (members : List Member) (bind : Member → Right × Property) :
+    List (ObjectRelation Bool (Left ⊕ Right) Property) :=
+  members.map fun member =>
+    let (target, property) := bind member
+    ⟨fun forward => if forward then .inl source else .inr target, property⟩
+
 /-- AI: Evaluate a temporal relation property at the supplied instant. -/
 def ObjectRelation.validAt {Role : Type u} {Identity : Type v} {Instant : Type w}
     (relation : ObjectRelation Role Identity (Instant → Prop))
@@ -87,6 +94,19 @@ properties are separate from the identity of each endpoint. -/
 structure TemporalObjectRelation (Instant Role Identity RelationId Key Value Source : Type) where
   participants : Role → Identity
   history : CnLaw.LegalModel.TemporalObject Instant RelationId Key Value Source
+
+/-- Realize the attributes declared by a reading in the same source window.
+Each attribute retains the relation identity and the selected interpretation. -/
+def TemporalObjectRelation.interpretedDuring [BEq Role]
+    (clock : CnLaw.TemporalValidity.EditionClock Instant)
+    (window : CnLaw.TemporalValidity.ProvisionWindow)
+    (reading : CnLaw.Interpretation.Reading Source) (id : RelationId)
+    (roles : List (Role × Identity)) (attributes : List (Key × Value)) :
+    TemporalObjectRelation Instant Role (Option Identity) RelationId Key Value Source :=
+  let period : CnLaw.LegalModel.PropertyPeriod Instant :=
+    ⟨fun instant => window.statusAtInstant clock instant == .inForce⟩
+  ⟨fun role => roles.lookup role, ⟨id, [reading], attributes.map fun (key, value) =>
+    ⟨id, key, value, period, .interpreted reading⟩⟩⟩
 
 /-- Match the requested roles independently of their order and number. -/
 def TemporalObjectRelation.matchesRoles [BEq Identity]

@@ -57,7 +57,7 @@ formalized_article article43
             | NOUN "劳动者" =>
                 model beneficiary := rightToRest.worker =>
                   { explanation := "设施服务于劳动者；不以职工身份作额外条件。" }
-            | VERB collect purposes  -- AI 层级原文：动词短语｜休息和休养
+            | VERB as purposes  -- AI 层级原文：动词短语｜休息和休养
               | VERB "休息" =>
                   use_term rightToRest.restTerm as resting =>
                     { explanation := "设施供休息使用，复用第一款概念。" }
@@ -87,7 +87,7 @@ formalized_article article43
                 model employee := democraticManagement.workers =>
                   { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。" }
             | PART "的", { explanation := "职工限定后列两项。", value := .term supportRest.employee }
-          | NOUN collect subjects  -- AI 层级原文：名词短语｜工作时间和休假制度
+          | NOUN as subjects  -- AI 层级原文：名词短语｜工作时间和休假制度
             | NOUN export_term workingTimeTerm  -- AI 层级原文：名词短语｜工作时间
               | VERB "工作" =>
                   model work : ObjectId := ⟨"cn.constitution.art43.work"⟩ =>

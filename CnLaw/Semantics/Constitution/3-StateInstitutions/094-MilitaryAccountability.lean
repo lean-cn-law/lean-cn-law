@@ -31,7 +31,7 @@ formalized_article article94
     | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会和全国人民代表大会常务委员会负责
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会和全国人民代表大会常务委员会
         | ADP "对", { explanation := "引出两项负责对象。", value := .term accountability.recipients }
-        | NOUN collect recipients  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+        | NOUN as recipients  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
                 model congress := powerOrgans.npcInstitution =>

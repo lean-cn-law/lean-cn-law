@@ -109,7 +109,7 @@ formalized_article article36
               use_term protectListedOwnership.citizenTerm =>
                 model coercionCitizen := protectListedOwnership.citizen =>
                   { explanation := "对象为公民；不得用行为证据代替公民身份。" }
-          | VERB collect choices  -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
+          | VERB as choices  -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
             | VERB  -- AI 层级原文：动词短语｜信仰宗教
               | VERB "信仰" =>
                   model believe : ObjectId := ⟨"cn.constitution.art36.beliefChoice"⟩ =>
@@ -159,7 +159,7 @@ formalized_article article36
         | VERB "歧视" =>
             model discrimination : ObjectId := ⟨"cn.constitution.art36.discrimination"⟩ =>
               { explanation := "歧视与强制是两项不同的行为。" }
-        | NOUN collect targets  -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
+        | NOUN as targets  -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
           | NOUN  -- AI 层级原文：名词短语｜信仰宗教的公民
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜信仰宗教的
               | VERB "信仰" =>
@@ -382,7 +382,7 @@ formalized_article article36
 
   | S religiousIndependence source 36 "4"  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
     model independence := religiousIndependence.banControl
-    | NOUN .any collect subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
+    | NOUN .any as subjects  -- AI 层级原文：名词短语｜宗教团体和宗教事务
       | NOUN condition religiousGroup  -- AI 层级原文：名词短语｜宗教团体
         | NOUN "宗教" => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }
         | NOUN "团体" =>

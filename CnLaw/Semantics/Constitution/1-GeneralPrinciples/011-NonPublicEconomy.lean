@@ -369,13 +369,11 @@ formalized_article article11
               model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                 PropertyAttribution.mk =>
                   { explanation := "合法性同时限定两项，分别取证。" }
-        | NOUN model goods := (joint right interest)  -- AI 层级原文：名词短语｜权利和利益
+        | NOUN as goods  -- AI 层级原文：名词短语｜权利和利益
           | NOUN "权利" =>
               model right : ObjectId := ⟨"cn.constitution.art11.protectedRight"⟩ =>
                   { explanation := "保护客体之一，与利益分别取证。" }
-          | CCONJ "和" =>
-              model joint : (ObjectId → ObjectId → List ObjectId) := (fun x y => [x, y]) =>
-                { explanation := "权利和利益并列受保护。" }
+          | CCONJ "和", { explanation := "权利和利益并列受保护。" }
           | NOUN "利益" .conj =>
               model interest : ObjectId := ⟨"cn.constitution.art11.protectedInterest"⟩ =>
                   { explanation := "不从权利合法直接推出利益合法。" }
@@ -384,13 +382,19 @@ formalized_article article11
   | S administerIndividual source 11 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家通过行政管理，指导、帮助和监督个体经济。
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "国家是本句三项行为的主体。" }
-    | VERB  -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
+    | VERB model actions : _ :=
+        (fun inScope actor classify means =>
+          Observation.forMembers
+            ((Observation.partyScope inScope administerIndividual.state actor).and
+              (Observation.read administerIndividual.regulatedEconomy classify))
+            administerIndividual.administrativeActions
+            (fun action => (action, (action, administerIndividual.administrativeMeans)))
+            means)
+      -- AI 层级原文：动词短语｜通过行政管理，指导、帮助和监督个体经济
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜通过行政管理
-        | ADP "通过" =>
-            model administrativeChannel :
-              (ObjectId → (ObjectId → ObjectId → FactStatus) → ObjectId → FactStatus) :=
-              (fun method evidence action => evidence action method) =>
-                { explanation := "同一行政管理途径分别关联三个行为。" }
+        | ADP "通过",
+            { explanation := "同一行政管理途径分别关联三个行为。"
+              value := .term administerIndividual.administrativeMeans }
         | NOUN export_term administrativeMeansTerm  -- AI 层级原文：名词短语｜行政管理
           | NOUN "行政" =>
               model publicAdministration : ObjectId := ⟨"cn.constitution.art11.administrativeCapacity"⟩ =>
@@ -402,7 +406,7 @@ formalized_article article11
                 model meansKind : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨administerIndividual.administrativeMeans, administerIndividual.publicAdministration⟩ => node }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜指导、帮助和监督
+      | VERB as administrativeActions  -- AI 层级原文：动词短语｜指导、帮助和监督
         | VERB "指导" =>
             model guideIndividual : ObjectId := ⟨"cn.constitution.art11.guideIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
@@ -410,10 +414,7 @@ formalized_article article11
         | VERB "帮助" .conj =>
             model helpIndividual : ObjectId := ⟨"cn.constitution.art11.helpIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
-        | CCONJ "和" =>
-            model administrativeActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
-              (fun first second third => [first, second, third]) =>
-                { explanation := "依原文合为一组行为，各项保留自己的证据。" }
+        | CCONJ "和", { explanation := "依原文合为一组行为，各项保留自己的证据。" }
         | VERB "监督" .conj =>
             model superviseIndividual : ObjectId := ⟨"cn.constitution.art11.superviseIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
@@ -425,18 +426,7 @@ formalized_article article11
             model regulatedEconomy := individualSupplement.individualEconomy =>
               { explanation := "三项行为共享的是这一个经济类别。" }
         , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
-      , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。"
-          formalization := fun node =>
-            model actions :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
-              (fun inScope actor classify means =>
-                let covered := if actor == administerIndividual.state then
-                  inScope.and (classify administerIndividual.regulatedEconomy) else .negated
-                (administerIndividual.administrativeActions administerIndividual.guideIndividual
-                  administerIndividual.helpIndividual administerIndividual.superviseIndividual).map fun action =>
-                  (action, covered.and (administerIndividual.administrativeChannel
-                    administerIndividual.administrativeMeans means action))) => node }
+      , { description := "指导、帮助和监督共享对象和途径；不据此赋予任意措施。" }
     | PUNCT "。"
 
   | S privateSupplement source 11 "3" retained_from .amended1988 through .amended1993
@@ -544,7 +534,8 @@ formalized_article article11
                           protectAndAdministerPrivate.lawfulQualification lawful
                             protectAndAdministerPrivate.lawfulness key))) => node }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
+      | VERB .conj model administration : (FactStatus → FactStatus → FactStatus) := FactStatus.and
+        -- AI 层级原文：动词短语｜对私营经济实行引导、监督和管理
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对私营经济
           | ADP "对" =>
               model regulatedTarget := protectAndAdministerPrivate.rightsHolder =>
@@ -560,7 +551,7 @@ formalized_article article11
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art11.oldRegulatoryImplementation"⟩ =>
               { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
-        | VERB  -- AI 层级原文：动词短语｜引导、监督和管理
+        | VERB as regulatoryActions  -- AI 层级原文：动词短语｜引导、监督和管理
           | VERB "引导" =>
               model guide : ObjectId := ⟨"cn.constitution.art11.guideRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
@@ -568,26 +559,22 @@ formalized_article article11
           | VERB "监督" .conj =>
               model supervise : ObjectId := ⟨"cn.constitution.art11.superviseRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
-          | CCONJ "和" =>
-              model regulatoryActions := administerIndividual.administrativeActions =>
-                  { explanation := "连接引导、监督和管理，共用私营经济对象。" }
+          | CCONJ "和", { explanation := "连接引导、监督和管理，共用私营经济对象。" }
           | VERB "管理" .conj =>
               model manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
         , { description := "此分支共同适用于私营经济，不以前项个案权益的合法性作为监管条件。",
             formalization := fun node =>
-              model administration := FactStatus.and =>
-              model regulation :
-                (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
+              model regulation :=
                 (fun inScope actor classify applies =>
-                  let scope := if actor == protectAndAdministerPrivate.state then inScope else .negated
-                  let market := protectAndAdministerPrivate.regulatedTarget classify
-                    protectAndAdministerPrivate.regulatedPrivate protectAndAdministerPrivate.regulatedCharacter
-                  (protectAndAdministerPrivate.regulatoryActions protectAndAdministerPrivate.guide
-                    protectAndAdministerPrivate.supervise protectAndAdministerPrivate.manage).map fun action =>
-                    (action, (protectAndAdministerPrivate.administration scope market).and
-                      (applies protectAndAdministerPrivate.implementation action))) => node }
+                  Observation.forMembers
+                    (protectAndAdministerPrivate.administration
+                      (Observation.partyScope inScope protectAndAdministerPrivate.state actor)
+                      (protectAndAdministerPrivate.regulatedTarget classify
+                        protectAndAdministerPrivate.regulatedPrivate protectAndAdministerPrivate.regulatedCharacter))
+                    protectAndAdministerPrivate.regulatoryActions
+                    (fun action => (action, (protectAndAdministerPrivate.implementation, action)))
+                    applies) => node }
     | PUNCT "。"
 
   | S administerIndividualAndPrivate source 11 "2" retained_from .amended1999 through .amended1999
@@ -620,7 +607,7 @@ formalized_article article11
       | VERB "实行" =>
           model implementation : ObjectId := ⟨"cn.constitution.art11.newRegulatoryImplementation"⟩ =>
             { explanation := "支配后列三个行为，和其中的管理不是同一项。" }
-      | VERB  -- AI 层级原文：动词短语｜引导、监督和管理
+      | VERB as regulatoryActions  -- AI 层级原文：动词短语｜引导、监督和管理
         | VERB "引导" =>
             model guide := protectAndAdministerPrivate.guide =>
               { explanation := "是本版监管并列中的独立行为。" }
@@ -628,9 +615,7 @@ formalized_article article11
         | VERB "监督" .conj =>
             model supervise := protectAndAdministerPrivate.supervise =>
               { explanation := "是本版监管并列中的独立行为。" }
-        | CCONJ "和" =>
-            model regulatoryActions := protectAndAdministerPrivate.regulatoryActions =>
-                { explanation := "连接对两个所列对象实施的三项行为。" }
+        | CCONJ "和", { explanation := "连接对两个所列对象实施的三项行为。" }
         | VERB "管理" .conj =>
             model manage := protectAndAdministerPrivate.manage =>
               { explanation := "是本版监管并列中的独立行为。" }
@@ -640,18 +625,18 @@ formalized_article article11
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (inScope, individual, privateEconomy) =>
                 inScope.and (administerIndividualAndPrivate.twoRegulatoryTargets individual privateEconomy)) =>
-            model regulation :
-              (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
+            model regulation :=
               (fun inScope actor classify applies =>
-                let scope := if actor == administerIndividualAndPrivate.state then inScope else .negated
-                let applicable := administerIndividualAndPrivate.administration
-                  (scope, classify administerIndividualAndPrivate.individualObject
-                    administerIndividualAndPrivate.individualCharacter,
-                   classify administerIndividualAndPrivate.privateObject administerIndividualAndPrivate.privateCharacter)
-                (administerIndividualAndPrivate.regulatoryActions administerIndividualAndPrivate.guide
-                  administerIndividualAndPrivate.supervise administerIndividualAndPrivate.manage).map fun action =>
-                  (action, applicable.and (applies administerIndividualAndPrivate.implementation action))) => node }
+                Observation.forMembers
+                  (administerIndividualAndPrivate.administration
+                    (Observation.partyScope inScope administerIndividualAndPrivate.state actor,
+                     Observation.read (administerIndividualAndPrivate.individualObject,
+                       administerIndividualAndPrivate.individualCharacter) classify,
+                     Observation.read (administerIndividualAndPrivate.privateObject,
+                       administerIndividualAndPrivate.privateCharacter) classify))
+                  administerIndividualAndPrivate.regulatoryActions
+                  (fun action => (action, (administerIndividualAndPrivate.implementation, action)))
+                  applies) => node }
     | PUNCT "。"
 
   | S promoteAndSupervise source 11 "2"
@@ -668,12 +653,9 @@ formalized_article article11
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两支的主体；本句不指定具体机关。" }
     | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
-      | VERB model promotion := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
+      | VERB model promotion := Observation.dutiesFor
         -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展
-          (promotes : ObjectId → ObjectId → FactStatus) =>
-            let status := (force.and (classify promotionEconomy)).and (promotes goal.subject goal.property)
-            incentives.map fun act => (NKind.duty, act, status))
-        | VERB model incentives := (jointPromotion encourage support guide)  -- AI 层级原文：动词短语｜鼓励、支持和引导
+        | VERB  -- AI 层级原文：动词短语｜鼓励、支持和引导
           | VERB "鼓励" =>
               model encourage : ObjectId := ⟨"cn.constitution.art11.encourage"⟩ =>
                   { explanation := "促进发展，并不决定具体资助。" }
@@ -681,10 +663,7 @@ formalized_article article11
           | VERB "支持" .conj =>
               model support : ObjectId := ⟨"cn.constitution.art11.support"⟩ =>
                   { explanation := "与鼓励、引导共用发展对象。" }
-          | CCONJ "和" =>
-              model jointPromotion : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
-                (fun a b c => [a, b, c]) =>
-                  { explanation := "三项促进行为共用发展对象。" }
+          | CCONJ "和", { explanation := "三项促进行为共用发展对象。" }
           | VERB "引导" .conj =>
               model guide : ObjectId := ⟨"cn.constitution.art11.guide"⟩ =>
                   { explanation := "此处是促进发展，不是依法监管。" }
@@ -744,14 +723,11 @@ formalized_article article11
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art11.lawfulImplementation"⟩ =>
                 { explanation := "两项监管行为的实行须有适用的法律依据。" }
-        | VERB model measures := (jointRegulation supervise manage)  -- AI 层级原文：动词短语｜监督和管理
+        | VERB as measures  -- AI 层级原文：动词短语｜监督和管理
           | VERB "监督" =>
               model supervise : ObjectId := ⟨"cn.constitution.art11.supervise"⟩ =>
                   { explanation := "对非公有制经济依法实施监督。" }
-          | CCONJ "和" =>
-              model jointRegulation : (ObjectId → ObjectId → List ObjectId) :=
-                (fun a b => [a, b]) =>
-                  { explanation := "两项行为分别核对法律依据。" }
+          | CCONJ "和", { explanation := "两项行为分别核对法律依据。" }
           | VERB "管理" .conj =>
               model manage : ObjectId := ⟨"cn.constitution.art11.manage"⟩ =>
                   { explanation := "对非公有制经济依法实施管理。" }
@@ -939,6 +915,14 @@ private def otherRightsAt (edition : Edition) (rightsStatus interestsStatus : Fa
 #guard (administerIndividual.actions .established administerIndividual.state (fun _ => .established)
   (fun _ means => if means == administerIndividual.publicAdministration then .established else .undetermined)).all
   (fun (_, status) => status == .undetermined)
+open administerIndividual in
+#guard
+  actions .established state (fun _ => .established) (fun action method =>
+    if action == guideIndividual && method == administrativeMeans then .established
+    else .undetermined) ==
+    [(guideIndividual, .established), (helpIndividual, .undetermined), (superviseIndividual, .undetermined)] &&
+  (actions .established ⟨"other-actor"⟩ (fun _ => .established) (fun _ _ => .established)).all
+    (·.2 == .negated)
 #guard privateSupplement.supplementRelation.subject == permitPrivateEconomy.privateEconomy
 #guard privateSupplement.supplementRelation.property.1 != permitPrivateEconomy.privateEconomy
 #guard privateSupplement.supplementFromSource .established

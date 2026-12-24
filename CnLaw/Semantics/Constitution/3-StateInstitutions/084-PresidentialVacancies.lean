@@ -105,7 +105,7 @@ formalized_article article84
         | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState =>
               { explanation := "限定中华人民共和国。" }
-          | NOUN collect vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
+          | NOUN as vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
             | NOUN "主席" =>
                 model vacantOfficesPresident := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。" }

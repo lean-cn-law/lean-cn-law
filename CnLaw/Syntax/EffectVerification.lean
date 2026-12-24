@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Norm
-import CnLaw.Kernel.EffectVerification
+import CnLaw.Kernel.Normative.EffectVerification
 import CnLaw.Syntax.ScopedMembers
 
 namespace CnLaw.Syntax

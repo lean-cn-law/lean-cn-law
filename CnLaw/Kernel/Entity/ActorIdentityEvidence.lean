@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Objects
+import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.TemporalQuery
 

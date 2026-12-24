@@ -26,7 +26,7 @@ formalized_article article112
       | AUX "是" => model composition : NKind := .definition => { explanation := "后面的两类机关共同构成前述角色。" }
       | NOUN  -- AI 层级原文：名词短语｜自治区、自治州、自治县的人民代表大会和人民政府
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自治区、自治州、自治县的
-          | NOUN collect areas  -- AI 层级原文：名词短语｜自治区、自治州、自治县
+          | NOUN as areas  -- AI 层级原文：名词短语｜自治区、自治州、自治县
             | NOUN "自治区" => model region := autonomousAreas.regionKind => { explanation := "第一种属地。" }
             | PUNCT "、"
             | NOUN "自治州" .conj =>
@@ -36,7 +36,7 @@ formalized_article article112
             | NOUN "自治县" .conj => model county := autonomousAreas.countyKind => { explanation := "第三种属地。" }
           | PART "的",
               { explanation := "三类属地共同限定后面并列的两类机关。", value := .term autonomousComposition.areas }
-        | NOUN collect members  -- AI 层级原文：名词短语｜人民代表大会和人民政府
+        | NOUN as members  -- AI 层级原文：名词短语｜人民代表大会和人民政府
           | NOUN "人民代表大会" =>
               model congress := powerOrgans.localCongress =>
                 { explanation := "所列自治地方的人大。" }

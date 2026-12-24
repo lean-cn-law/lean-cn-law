@@ -25,7 +25,7 @@ formalized_article article73
   where
   | S interpellation source 73 "1"
     -- AI 层级原文：句子｜全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间，有权依照法律规定的程序提出对国务院或者国务院各部、各委员会的质询案。
-    | NOUN collect routes
+    | NOUN as routes
       -- AI 层级原文：名词短语｜全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间
       | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表在全国人民代表大会开会期间
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
@@ -87,7 +87,7 @@ formalized_article article73
               | PROPN "国务院" =>
                   model departmentOwner := interpellation.cabinet =>
                     { explanation := "各部、各委员会隶属同一国务院。" }
-              | NOUN collect departmentTypes  -- AI 层级原文：名词短语｜各部、各委员会
+              | NOUN as departmentTypes  -- AI 层级原文：名词短语｜各部、各委员会
                 | NOUN "各部" =>
                     use_term StateCouncilOrganization.departmentResponsibility.ministryTerm as ministry =>
                       { explanation := "国务院各部的类别。" }

@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Objects
-import CnLaw.Kernel.RulePair
+import CnLaw.Kernel.Entity.Objects
+import CnLaw.Kernel.Normative.RulePair
 
 /-! # Provision-specific scope for conduct
 

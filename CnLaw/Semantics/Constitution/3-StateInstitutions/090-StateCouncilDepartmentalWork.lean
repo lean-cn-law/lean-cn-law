@@ -26,7 +26,7 @@ formalized_article article90
     -- AI 层级原文：句子｜国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。
     | NOUN  -- AI 层级原文：名词短语｜国务院各部部长、各委员会主任
       | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
-      | NOUN collect heads  -- AI 层级原文：名词短语｜各部部长、各委员会主任
+      | NOUN as heads  -- AI 层级原文：名词短语｜各部部长、各委员会主任
         | NOUN  -- AI 层级原文：名词短语｜各部部长
           | NOUN "各部" =>
               use_term departmentResponsibility.ministryTerm as ministry =>
@@ -60,7 +60,7 @@ formalized_article article90
           | NOUN "工作" => model work : ObjectId := ⟨"cn.constitution.art90.work"⟩ => { explanation := "部门工作。" }
       | PUNCT "；"
       | VERB .conj  -- AI 层级原文：动词短语｜召集和主持部务会议或者委员会会议、委务会议
-        | VERB collect meetingActions  -- AI 层级原文：动词短语｜召集和主持
+        | VERB as meetingActions  -- AI 层级原文：动词短语｜召集和主持
           | VERB "召集" =>
               model convene : ObjectId := ⟨"cn.constitution.art90.convene"⟩ =>
                 { explanation := "首长召集对应部门会议。" }
@@ -73,7 +73,7 @@ formalized_article article90
               model ministryMeeting : ObjectId := ⟨"cn.constitution.art90.ministryMeeting"⟩ =>
                 { explanation := "各部首长对应的会议。" }
           | CCONJ "或者", { explanation := "与各委员会采用的会议形式相区别。", value := .term departments.commission }
-        | NOUN .conj collect commissionMeetings  -- AI 层级原文：名词短语｜委员会会议、委务会议
+        | NOUN .conj as commissionMeetings  -- AI 层级原文：名词短语｜委员会会议、委务会议
           | NOUN "委员会会议" =>
               model commissionMeeting : ObjectId := ⟨"cn.constitution.art90.commissionMeeting"⟩ =>
                 { explanation := "委员会的会议。" }
@@ -83,7 +83,7 @@ formalized_article article90
                 { explanation := "委员会工作会议。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜讨论决定本部门工作的重大问题
-        | VERB collect decisionActions  -- AI 层级原文：动词短语｜讨论决定
+        | VERB as decisionActions  -- AI 层级原文：动词短语｜讨论决定
           | VERB "讨论" =>
               model discuss : ObjectId := ⟨"cn.constitution.art90.discuss"⟩ =>
                 { explanation := "讨论本部门重大问题。" }
@@ -116,7 +116,7 @@ formalized_article article90
     | PUNCT "。"
   | S publication source 90 "2"
     -- AI 层级原文：句子｜各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。
-    | NOUN collect publishers  -- AI 层级原文：名词短语｜各部、各委员会
+    | NOUN as publishers  -- AI 层级原文：名词短语｜各部、各委员会
       | NOUN "各部" => use_term departmentResponsibility.ministryTerm as ministry => { explanation := "国务院各部。" }
       | PUNCT "、", { explanation := "发文主体为两个部门类别。", value := .term publication.publishers }
       | NOUN .conj  -- AI 层级原文：名词短语｜各委员会
@@ -131,7 +131,7 @@ formalized_article article90
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "法律层级。" }
           | CCONJ "和", { explanation := "法律与国务院文书共同处于依据范围。", value := .term publication.statute }
-          | NOUN .conj collect cabinetActs  -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
+          | NOUN .conj as cabinetActs  -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院的
               | PROPN "国务院" =>
                   use_term identity.cabinetTerm as cabinet =>
@@ -164,7 +164,7 @@ formalized_article article90
       | VERB "发布" =>
           model issue : ObjectId := ⟨"cn.constitution.art90.issue"⟩ =>
             { explanation := "部门依法发布所列文书。" }
-      | NOUN collect instruments  -- AI 层级原文：名词短语｜命令、指示和规章
+      | NOUN as instruments  -- AI 层级原文：名词短语｜命令、指示和规章
         | NOUN "命令" =>
             model order : ObjectId := ⟨"cn.constitution.art90.order"⟩ =>
               { explanation := "部委发布的命令。" }

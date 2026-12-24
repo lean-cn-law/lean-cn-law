@@ -90,6 +90,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="*", help="default: all tracked Lean sources")
     parser.add_argument("--fix", action="store_true", help="refresh generated comments only")
+    parser.add_argument("--model-audit", action="store_true",
+                        help="report source-local model candidates for structural derivation review")
     parser.add_argument("--bindings", action="store_true",
                         help="list nodes with spelling/POS but no direct formal binding")
     parser.add_argument("--reject-unbound-content", action="store_true",
@@ -100,13 +102,15 @@ def main():
                         help="fail the repository structural gate on unreviewed material nodes")
     args = parser.parse_args()
     args.coverage_inventory = args.coverage_inventory or args.require_coverage
+    if args.model_audit and (args.fix or args.bindings or args.reject_unbound_content or args.coverage_inventory):
+        parser.error("--model-audit is a separate non-blocking inventory")
     if args.require_coverage and args.paths:
         parser.error("required repository coverage cannot be restricted to selected paths")
     if args.fix and (args.bindings or args.reject_unbound_content or args.coverage_inventory):
         parser.error("binding audits never edit source")
     if args.coverage_inventory and (args.bindings or args.reject_unbound_content):
         parser.error("choose the inventory or the detailed binding audit")
-    pathspec = "CnLaw/**/*.lean" if args.coverage_inventory else "*.lean"
+    pathspec = "CnLaw/**/*.lean" if args.coverage_inventory or args.model_audit else "*.lean"
     paths = args.paths
     if not paths:
         listed = subprocess.check_output(
@@ -128,10 +132,28 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         manifest = Path(directory) / "files.txt"
         manifest.write_text("\n".join(candidates), encoding="utf-8")
-        parsed = run_article_layer_parser(manifest, os.environ)
+        parsed = run_article_layer_parser(manifest, os.environ, include_style=args.model_audit)
         if parsed.returncode:
             raise SystemExit(parsed.stdout + parsed.stderr)
         data = parsed.stdout
+    if args.model_audit:
+        inventory = json.loads(data)
+        for file, document in inventory.items():
+            if document["parseError"]:
+                raise SystemExit(f"{file}: could not parse the article for the model audit")
+            source = Path(file)
+            label = source.relative_to(ROOT) if source.is_relative_to(ROOT) else source
+            for row in document["modelAdvisories"]:
+                details = []
+                if row["localBindings"]:
+                    details.append("局部绑定")
+                if row["caseAnalysis"]:
+                    details.append("分支计算")
+                if row["functionArrows"] >= 3:
+                    details.append(f'{row["functionArrows"]} 个函数箭头')
+                print(f'{label}:{row["line"]}: {row["model"]}：{"、".join(details)}。'
+                      "核对节点已有绑定和条件范围，确认可派生后改用内核查询。")
+        return
     if args.coverage_inventory:
         report_coverage_inventory(json.loads(data), strict=args.require_coverage)
         return

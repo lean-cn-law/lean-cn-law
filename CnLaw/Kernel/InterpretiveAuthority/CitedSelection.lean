@@ -1,5 +1,5 @@
 import CnLaw.Kernel.InterpretiveAuthority.DefaultSelection
-import CnLaw.Kernel.InterpretiveCitation
+import CnLaw.Kernel.Source.InterpretiveCitation
 
 /-! # Selection from an exact citation
 

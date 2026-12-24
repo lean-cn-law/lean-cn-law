@@ -39,7 +39,7 @@ formalized_article article48
       | ADP "在", { explanation := "引出适用方面。", value := .term equalLifeRights.dimensions }
       | NOUN  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活等各方面
         | NOUN  -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活
-          | NOUN .adjunction collect domains  -- AI 层级原文：名词短语·修饰｜政治的、经济的、文化的、社会的和家庭的
+          | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜政治的、经济的、文化的、社会的和家庭的
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜政治的
               | NOUN "政治" =>
                   model political : ObjectId := ⟨"cn.constitution.art48.political"⟩ =>
@@ -130,7 +130,7 @@ formalized_article article48
                 use_term equalLifeRights.womenTerm as protectedWomen =>
                   { explanation := "保护对象与第一款权利主体相同。" }
             | PART "的", { explanation := "权利和利益均属妇女。", value := .term stateEqualityMeasures.protectedWomen }
-          | NOUN collect objects  -- AI 层级原文：名词短语｜权利和利益
+          | NOUN as objects  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>
                   { explanation := "权利与利益并列。" }
@@ -192,7 +192,7 @@ formalized_article article48
                   sameJob sameWage) => node }
       | PUNCT "，"
       | VERB .conj model cadreRule := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres, stateEqualityMeasures.actions)  -- AI 层级原文：动词短语｜培养和选拔妇女干部
-        | VERB collect actions  -- AI 层级原文：动词短语｜培养和选拔
+        | VERB as actions  -- AI 层级原文：动词短语｜培养和选拔
           | VERB "培养" =>
               model training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
                 { explanation := "培养与选拔分别是国家措施。" }

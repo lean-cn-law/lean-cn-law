@@ -38,7 +38,7 @@ formalized_article article51
             | VERB "行使" =>
                 model exercise : ObjectId := ⟨"cn.constitution.art51.exercise"⟩ =>
                   { explanation := "须有该公民在该事件中实际行使的证据。" }
-            | NOUN collect kinds  -- AI 层级原文：名词短语｜自由和权利
+            | NOUN as kinds  -- AI 层级原文：名词短语｜自由和权利
               | NOUN "自由" export_term freedomTerm =>
                   model freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩ =>
                     { explanation := "可单独行使自由，不要求同时行使两类。" }
@@ -57,7 +57,7 @@ formalized_article article51
               { explanation := "须分别证明本次行使造成的损害。" }
         | NOUN  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益和其他公民的合法的自由和权利
           | NOUN  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益
-            | NOUN .adjunction collect holders  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
+            | NOUN .adjunction as holders  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
               | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN "国家" =>
                     model state := stateNature.subject =>
@@ -97,7 +97,7 @@ formalized_article article51
                     model lawful := protectOverseas.lawful =>
                       { explanation := "同时限定其他公民的自由和权利，不扩及前组利益。" }
                 | PART "的", { explanation := "修饰后接的并列短语。", value := .term exerciseLimits.lawful }
-              | NOUN collect personalTargets  -- AI 层级原文：名词短语｜自由和权利
+              | NOUN as personalTargets  -- AI 层级原文：名词短语｜自由和权利
                 | NOUN "自由" =>
                     use_term exerciseLimits.freedomTerm as otherFreedom =>
                       { explanation := "他人的自由，独立于本次行使的对象。" }

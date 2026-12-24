@@ -2,8 +2,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Kernel.NumericBounds
-import CnLaw.Kernel.VotingEvidence
+import CnLaw.Kernel.Quantitative.NumericBounds
+import CnLaw.Kernel.Quantitative.VotingEvidence
 
 /-!
 # 全国人大会议的召集与主持

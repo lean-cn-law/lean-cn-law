@@ -21,7 +21,7 @@ formalized_article article26
         { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境，防治污染和其他公害
       | VERB model protection := NKind.duty  -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境
-        | VERB .any collect actions  -- AI 层级原文：动词短语｜保护和改善
+        | VERB .any as actions  -- AI 层级原文：动词短语｜保护和改善
           | VERB "保护" =>
               model protect : ObjectId := ⟨"cn.constitution.art26.protect"⟩ =>
                 { explanation := "保护两类环境。" }
@@ -29,7 +29,7 @@ formalized_article article26
           | VERB "改善" =>
               model improve : ObjectId := ⟨"cn.constitution.art26.improve"⟩ =>
                 { explanation := "改善两类环境，不必与保护同时为一个行动。" }
-        | NOUN .any collect environments  -- AI 层级原文：名词短语｜生活环境和生态环境
+        | NOUN .any as environments  -- AI 层级原文：名词短语｜生活环境和生态环境
           | NOUN condition livingEnvironment export_term livingEnvironmentTerm  -- AI 层级原文：名词短语｜生活环境
             | NOUN "生活" =>
                 model livingScope : ObjectId := ⟨"cn.constitution.art26.livingScope"⟩ =>
@@ -48,14 +48,14 @@ formalized_article article26
         , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。" }
       | PUNCT "，"
       | VERB .conj model abatement := NKind.duty  -- AI 层级原文：动词短语｜防治污染和其他公害
-        | VERB .any collect abatementActions  -- AI 层级原文：动词短语｜防治
+        | VERB .any as abatementActions  -- AI 层级原文：动词短语｜防治
           | VERB "防" =>
               model prevent : ObjectId := ⟨"cn.constitution.art26.prevent"⟩ =>
                 { explanation := "防治中的预防行动。" }
           | VERB "治" .conj =>
               model remedy : ObjectId := ⟨"cn.constitution.art26.remedy"⟩ =>
                 { explanation := "防治中的治理行动。" }
-        | NOUN .any collect hazardScope  -- AI 层级原文：名词短语｜污染和其他公害
+        | NOUN .any as hazardScope  -- AI 层级原文：名词短语｜污染和其他公害
           | NOUN "污染" export_term pollutionTerm =>
               model pollution : ObjectId := ⟨"cn.constitution.art26.pollution"⟩ =>
                 { explanation := "防治对象之一。" }
@@ -104,7 +104,7 @@ formalized_article article26
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "组织、鼓励与保护的共同国家主体。" }
     | VERB  -- AI 层级原文：动词短语｜组织和鼓励植树造林，保护林木
       | VERB model planting := NKind.duty  -- AI 层级原文：动词短语｜组织和鼓励植树造林
-        | VERB .any collect plantingActions  -- AI 层级原文：动词短语｜组织和鼓励
+        | VERB .any as plantingActions  -- AI 层级原文：动词短语｜组织和鼓励
           | VERB "组织" =>
               model organizePlanting : ObjectId := ⟨"cn.constitution.art26.organizePlanting"⟩ =>
                 { explanation := "组织植树造林，与鼓励分开。" }

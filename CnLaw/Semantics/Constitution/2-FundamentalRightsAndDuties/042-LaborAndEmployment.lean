@@ -35,7 +35,7 @@ formalized_article article42
       | VERB "有" =>
           model links := FactStatus.and =>
             { explanation := "同一劳动概念分别承载权利和义务。" }
-      | NOUN collect laborScope  -- AI 层级原文：名词短语｜劳动的权利和义务
+      | NOUN as laborScope  -- AI 层级原文：名词短语｜劳动的权利和义务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜劳动的
           | NOUN "劳动" export_term laborTerm =>
               model labor : ObjectId := ⟨"cn.constitution.art42.labor"⟩ =>
@@ -60,7 +60,7 @@ formalized_article article42
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB collect measures model unconditionalMeasures := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
+    | VERB as measures model unconditionalMeasures := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2))  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
       | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
         -- AI 层级原文：介词短语·修饰｜通过各种途径
         | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channelScope.subject }
@@ -146,7 +146,7 @@ formalized_article article42
         | VERB "提高" =>
             model raise : ObjectId := ⟨"cn.constitution.art42.raise"⟩ =>
               { explanation := "两个待遇对象共享提高这一措施。" }
-        | NOUN collect improvements  -- AI 层级原文：名词短语｜劳动报酬和福利待遇
+        | NOUN as improvements  -- AI 层级原文：名词短语｜劳动报酬和福利待遇
           | NOUN  -- AI 层级原文：名词短语｜劳动报酬
             | NOUN "劳动" => use_term laborRights.laborTerm as rewardedLabor => { explanation := "复用第一款劳动。" }
             | NOUN "报酬" =>
@@ -329,7 +329,7 @@ formalized_article article42
       | VERB "奖励" =>
           model reward : NKind := .other =>
             { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }
-      | NOUN .any collect recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
+      | NOUN .any as recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
         | NOUN "劳动模范" =>
             model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
               { explanation := "奖励所列主体之一。" }

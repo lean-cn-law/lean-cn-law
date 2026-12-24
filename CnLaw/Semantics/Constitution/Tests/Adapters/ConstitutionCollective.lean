@@ -87,9 +87,11 @@ private def rightsValid : Bool :=
       check participant statute (fun _ _ _ => .undetermined) act target == .undetermined
 
 private def protectionValid : Bool :=
-  let m := protection.expected
+  let action := protectAndSupport.protect
+  let support := protectAndSupport.supportActions
   let outputs := protectAndSupport.protectionFor .established
-  protectAndSupport.state == stateNature.subject && m.protect == key "protectCollectiveOrganizations" &&
+  (protectAndSupport.syntax.fieldOccurrence? ``protectAndSupport.protect).isSome &&
+    protectAndSupport.state == stateNature.subject && action == key "protectCollectiveOrganizations" &&
     protectAndSupport.organizations == key "urbanAndRuralCollectiveOrganizations" &&
     protectAndSupport.protectedOrganizationCharacter.property ==
       (key "urbanAndRuralScope", publicOwnershipFoundation.collectiveOwnership,
@@ -98,19 +100,19 @@ private def protectionValid : Bool :=
     protectAndSupport.interests == key "protectedInterests" &&
     [Organization.FactStatus.negated, .undetermined].all (fun status =>
       outputs (fun _ => status) (fun _ _ => .established) ==
-        [protectAndSupport.rights, protectAndSupport.interests].map (fun item => (m.protect, item, status))) &&
+        [protectAndSupport.rights, protectAndSupport.interests].map (fun item => (action, item, status))) &&
     [protectAndSupport.rights, protectAndSupport.interests].all (fun confirmed =>
       outputs (fun h => if h == protectAndSupport.organizations then .established else .negated)
         (fun scope item => if scope == protectAndSupport.lawful && item == confirmed then .established else .undetermined) ==
       [protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
-        (m.protect, item, if item == confirmed then .established else .undetermined))) &&
+        (action, item, if item == confirmed then .established else .undetermined))) &&
     protectAndSupport.development == key "collectiveEconomicDevelopment" &&
     protectAndSupport.developmentCharacter.property ==
       (publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
-    [m.encourage, m.guide, m.assist] ==
+    support ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
     protectAndSupport.developmentSupport.map (fun r => (r.participants true, r.participants false, r.property)) ==
-      [m.encourage, m.guide, m.assist].map (fun action => (.inl protectAndSupport.state, .inr protectAndSupport.development, action))
+      support.map (fun member => (.inl protectAndSupport.state, .inr protectAndSupport.development, member))
 
 -- The modifiers must share one head. A same-text change of attachment
 -- cannot be detected by comparing the current tree with itself.

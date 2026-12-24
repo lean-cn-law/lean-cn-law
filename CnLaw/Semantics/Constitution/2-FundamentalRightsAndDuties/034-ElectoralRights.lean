@@ -56,7 +56,7 @@ formalized_article article34
           | VERB "分" =>
               model discriminate : ObjectId := ⟨"cn.constitution.art34.separateByAttribute"⟩ =>
                 { explanation := "本句显式否定这种分类操作，所列属性不进入资格条件。" }
-          | NOUN collect criteria
+          | NOUN as criteria
             -- AI 层级原文：名词短语｜民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限
             | NOUN "民族" =>
                 model ethnicity : ObjectId := ⟨"cn.constitution.art34.ethnicity"⟩ =>

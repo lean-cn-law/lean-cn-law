@@ -73,7 +73,7 @@ formalized_article article8
                   { explanation := "把家庭承包经营放在双层经营体制的基础位置，不等同于体制的两项特征。" }
           | PUNCT "、"
           | VERB .conj  -- AI 层级原文：动词短语｜统分结合
-            | VERB collect operationModes  -- AI 层级原文：动词短语｜统分
+            | VERB as operationModes  -- AI 层级原文：动词短语｜统分
               | VERB "统" =>
                   model unifiedOperation : ObjectId := ⟨"cn.constitution.art8.unifiedOperation"⟩ =>
                     { explanation := "指体制中的统一经营一侧，不预设具体经营范围。" }
@@ -363,7 +363,7 @@ formalized_article article8
             | VERB "经营" =>
                 model operate : ObjectId := ⟨"cn.constitution.art8.householdOperation"⟩ =>
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。" }
-            | NOUN collect operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
+            | NOUN as operationScope  -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。" }
@@ -614,7 +614,7 @@ formalized_article article8
                       FactStatus.all [force, belongs owned.property, verify protectedItem.property protectedItem.subject])) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
-        | VERB  -- AI 层级原文：动词短语｜鼓励、指导和帮助
+        | VERB as supportActions  -- AI 层级原文：动词短语｜鼓励、指导和帮助
           | VERB "鼓励" =>
               model encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
@@ -622,10 +622,7 @@ formalized_article article8
           | VERB "指导" .conj =>
               model guide : ObjectId := ⟨"cn.constitution.art8.guideDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不直接创设指令权限。" }
-          | CCONJ "和" =>
-              model supportActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
-                (fun encourage guide assist => [encourage, guide, assist]) =>
-                  { explanation := "三个动作共享发展对象。" }
+          | CCONJ "和", { explanation := "三个动作共享发展对象。" }
           | VERB "帮助" .conj =>
               model assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
@@ -654,9 +651,8 @@ formalized_article article8
             formalization := fun node =>
               model developmentSupport :
                 (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-                ((protectAndSupport.supportActions protectAndSupport.encourage protectAndSupport.guide protectAndSupport.assist).map
-                  (fun action => ⟨fun isState => if isState then .inl protectAndSupport.state
-                    else .inr protectAndSupport.development, action⟩)) => node }
+                (ObjectRelation.fromToEach protectAndSupport.state protectAndSupport.supportActions
+                  (fun action => (protectAndSupport.development, action))) => node }
       , { description := "国家承担保护和促进职责，两个分支共享主体，保护范围不延伸到发展行为。"
           formalization := fun node =>
             model responsibility : NKind := .duty => node }

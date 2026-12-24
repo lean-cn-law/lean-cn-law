@@ -70,7 +70,7 @@ formalized_article article39
         model banModality : NKind := .prohibition =>
           { explanation := "禁止两项非法行为，不据此认定刑事处分或授予搜查权。" }
     | VERB  -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
-      | VERB collect branches  -- AI 层级原文：动词短语｜非法搜查或者非法侵入
+      | VERB as branches  -- AI 层级原文：动词短语｜非法搜查或者非法侵入
         | VERB condition  -- AI 层级原文：动词短语｜非法搜查
           | ADV "非法" .advmod =>
               model unlawfulSearch : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩ =>

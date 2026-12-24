@@ -1,8 +1,8 @@
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LegalModel.Lexical
 import CnLaw.Kernel.LegalModel.StructuredProjection
-import CnLaw.Kernel.TemporalValidity
-import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.Temporal.TemporalValidity
+import CnLaw.Kernel.Entity.OrganizationIdentity
 import Lean.Meta.AppBuilder
 import Lean.AddDecl
 import Lean.ResolveName

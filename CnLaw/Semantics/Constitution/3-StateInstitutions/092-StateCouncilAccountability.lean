@@ -29,7 +29,7 @@ formalized_article article92
           | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
           | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as recipient =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-        | VERB collect regularActions  -- AI 层级原文：动词短语｜负责并报告工作
+        | VERB as regularActions  -- AI 层级原文：动词短语｜负责并报告工作
           | VERB "负责" =>
               model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。" }
@@ -61,7 +61,7 @@ formalized_article article92
             | ADP "对", { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as recipient2 =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-          | VERB collect recessActions  -- AI 层级原文：动词短语｜负责并报告工作
+          | VERB as recessActions  -- AI 层级原文：动词短语｜负责并报告工作
             | VERB "负责" =>
                 model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                   { explanation := "负责与实际报告是不同义务。" }

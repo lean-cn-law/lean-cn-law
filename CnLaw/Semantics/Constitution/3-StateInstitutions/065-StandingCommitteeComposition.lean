@@ -166,7 +166,7 @@ formalized_article article65
             { explanation := "核对实际担任的职务。" }
       | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
-          | NOUN collect categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
+          | NOUN as categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
             | NOUN "国家行政机关" =>
                 model administration := stateOrganAccountability.administration =>
                   { explanation := "职务所属机关类别，不是具体国家行政机关。" }

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Objects
+import CnLaw.Kernel.Entity.Objects
 
 /-! AI: Sentence-specific typing and review composition, outside the legal kernel.
 The namespaces of previous public declarations are preserved for compatibility. -/

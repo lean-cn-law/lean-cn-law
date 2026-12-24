@@ -143,7 +143,7 @@ formalized_article article91
               { explanation := "审计机关不受干涉。" }
         | NOUN  -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人的干涉
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜其他行政机关、社会团体和个人的
-            | NOUN collect outsiders  -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人
+            | NOUN as outsiders  -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人
               | NOUN  -- AI 层级原文：名词短语｜其他行政机关
                 | DET "其他",
                     { explanation := "其他限定行政机关，不能覆盖总理领导。",
