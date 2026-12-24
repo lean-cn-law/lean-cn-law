@@ -143,6 +143,7 @@ class NormVerifyShardingTest(unittest.TestCase):
         }
         pen_articles = nv._complete_source_articles_inline(pen_source, nv.ROOT)
         self.assertEqual(len(pen_articles), 86)
+        self.assertTrue(all(a.source_file.startswith("corpus/") for a in pen_articles))
 
         # Mode 3: multi-book corpus_ids (Civil Code cn_03_001, 1,260 articles; unblocks Art. 939)
         civ_meta = index_by_law["cn_03_001"]
@@ -765,6 +766,11 @@ class NormVerifyShardingTest(unittest.TestCase):
                 parsed = nv._complete_source_articles_inline(source, root)
                 self.assertEqual(len(parsed), 2)
 
+            # Exercise a non-canonical parent on hosts without symlink privileges too.
+            alternate = root / "corpus" / ".."
+            self.assertEqual(nv._complete_source_articles_inline(source, alternate), parsed)
+            self.assertEqual(parsed[0].source_file, "corpus/national/cn_99_001/articles/第一条.md")
+
             # Wrong body_sha256 fails closed
             bad_source = {**source, "sha256": "0" * 64}
             with self.assertRaisesRegex(ValueError, "digest mismatch"):
@@ -774,6 +780,8 @@ class NormVerifyShardingTest(unittest.TestCase):
             (nat_dir / "第一条.md").write_bytes("第一条 篡改。\n".encode("utf-8"))
             with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
                 nv._complete_source_articles_inline(source, root)
+            with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
+                nv._complete_source_articles_inline(source, alternate)
 
         # Nested block comment containing unpaired `"` and `-- -/` must not swallow real declarations (#41 item 2)
         tricky = (

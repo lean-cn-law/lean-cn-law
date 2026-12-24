@@ -686,6 +686,9 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         rep_list = triage.law_readiness_report("cn_02_007", root=self.root)
         self.assertEqual(rep_list["corpus_status"], "full_consolidated")
         self.assertEqual(rep_list["articles"][0]["corpus_quote_coverage"]["quote_gap_chars"], 0)
+        # Same directory through a non-canonical parent, as with /var -> /private/var.
+        alternate = self.root / "corpus" / ".."
+        self.assertEqual(triage.law_readiness_report("cn_02_007", root=alternate), rep_list)
 
         # 3) Fail-closed rejection when body_sha256 does not match instrument_body_digest
         bad_row = dict(source_row, body_sha256="f" * 64)
@@ -695,6 +698,8 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, r"(?:SHA-256|digest|Checksum) mismatch"):
             triage.law_readiness_report("cn_02_007", root=self.root)
+        with self.assertRaisesRegex(ValueError, r"(?:SHA-256|digest|Checksum) mismatch"):
+            triage.law_readiness_report("cn_02_007", root=alternate)
 
     def test_block_comment_unpaired_quote_and_line_comment_does_not_swallow_legal_model(self) -> None:
         # An unpaired `"` and `-- ... -/` inside a `/- ... -/` block comment must never swallow

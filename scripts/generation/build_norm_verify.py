@@ -1014,6 +1014,8 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
         return []
     if not isinstance(text, dict) or not isinstance(text.get("manifest"), str):
         raise ValueError("Invalid complete_text registration")
+    # Resolved manifests, article filenames and verified byte keys must share one root.
+    root = root.resolve()
     corpus_root = (root / "corpus").resolve()
     manifest = (root / text["manifest"]).resolve()
     if not manifest.is_relative_to(corpus_root) or not manifest.is_file():
@@ -1046,14 +1048,14 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
                 "sha256": row.get("sha256") or article_directory_digest(pins),
                 "files_sha256": pins,
             }
-            read_verified_corpus(root, entry)
+            verified_bytes = read_verified_corpus(root, entry)
             import statute_catalog
             files = [p for p in target.iterdir() if p.is_file()]
             inst = statute_catalog.read_instrument(root, target, files)
             expected_body_sha = row.get("body_sha256") or source["sha256"]
             if inst["sha256"] != expected_body_sha or inst["sha256"] != source["sha256"]:
                 raise ValueError(f"Complete source body digest mismatch: {target}")
-            return parse_china_law_dir(source["law"], target, target.relative_to(root))
+            return parse_china_law_dir(source["law"], target, root, verified_bytes=verified_bytes)
         raw_bytes = target.read_bytes()
         if hashlib.sha256(raw_bytes).hexdigest() != row.get("body_sha256"):
             raise ValueError(f"Complete source digest mismatch: {target}")
@@ -1106,7 +1108,7 @@ def _complete_source_articles_inline(source: dict, root: Path) -> list:
                     inst = statute_catalog.read_instrument(root, local_path, files)
                     if inst["sha256"] != meta["sha256"] or inst["sha256"] != source["sha256"]:
                         raise ValueError(f"per_article_dir body digest mismatch for {cid}")
-                parsed = parse_china_law_dir(source["law"], local_path, Path(entry["local_file"]))
+                parsed = parse_china_law_dir(source["law"], local_path, root, verified_bytes=verified_bytes)
             else:
                 raw_bytes = verified_bytes[entry["local_file"]]
                 parsed = parse_single_markdown(source["law"], local_path, entry["local_file"], source_bytes=raw_bytes)
