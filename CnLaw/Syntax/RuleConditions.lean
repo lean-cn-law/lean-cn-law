@@ -826,6 +826,14 @@ def Observation.readBinding [BEq Key] (bindings : List (Key × Operand)) (reques
   | [(_, operand)] => observe operand
   | _ => .undetermined
 
+/-- Query an action from subject–predicate groups produced by the source
+tree. A repeated action key has no unique subject, so it cannot select
+one of the subjects' evidence readers. -/
+def Observation.readActionGroups [BEq Action] (groups : List (Actor × List Action))
+    (observe : Actor → Action → FactStatus) (action : Action) : FactStatus :=
+  Observation.readBinding (groups.flatMap fun (actor, actions) =>
+    actions.map fun key => (key, actor)) action (fun actor => observe actor action)
+
 /-- Read a complete pair by the keys that bind its two facts to the rule.
 Source order can vary; missing, unrelated or duplicate keys leave the
 assessment unknown. -/
