@@ -4414,17 +4414,24 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     guard (explicit || simpleCoordination children)
   return (id, pos, text)
 
-private partial def conditionRoots (s : Syntax) : Array (TSyntax `ident) := Id.run do
+private partial def conditionRoots (s : Syntax) (wanted : Option Name := none) :
+    Array (TSyntax `ident) := Id.run do
   if s.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
-    -- A named semantic constituent owns its binding. Its lexical parts
-    -- do not become additional inputs to its enclosing condition.
-    let names := phraseModels s
-    unless names.isEmpty do return names
+    -- A directly typed phrase owns its semantic binding. Its lexical
+    -- components are not independent facts of the enclosing condition.
+    -- An inferred composition can also be selected by its actual name;
+    -- otherwise its explicit grammatical argument may be the condition.
+    let typed := s[4].getArgs.filterMap fun spec => match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+      | `(articlePhraseExport| model $id:ident : $_:term := $_:term) => some id
+      | _ => none
+    unless typed.isEmpty do return typed
+    let selected := (phraseModels s).filter fun id => wanted == some id.getId
+    unless selected.isEmpty do return selected
   if s.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf then
     let some value := s.getArgs.back? | return #[]
     let some id := conditionWordName? ⟨value⟩ | return #[]
     return #[id]
-  return s.getArgs.flatMap conditionRoots
+  return s.getArgs.flatMap (fun child => conditionRoots child wanted)
 
 private def nodeReading (review : Option (TSyntax `term)) (addition : TSyntax `term) :
     MacroM (TSyntax `term) := do
@@ -4484,7 +4491,7 @@ private def localOperand? (line : Syntax) : Option Name := do
     | _ => none) | none
   guard (key != modelId.getId)
   let words := line[6].getArgs.filter (·.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf)
-  guard ((words.flatMap conditionRoots).countP (·.getId == key) == 1)
+  guard ((words.flatMap (fun w => conditionRoots w)).countP (·.getId == key) == 1)
   return key
 
 /-- The declarations owned by this review's node, excluding bindings inside
@@ -4518,7 +4525,7 @@ private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Opt
   if (localOperand? line.raw).isSome then return none
   let models := phraseModels line.raw
   let attached ← attachedModelNames line
-  let descendants := line.raw[6].getArgs.flatMap conditionRoots
+  let descendants := line.raw[6].getArgs.flatMap (fun child => conditionRoots child (key.map (·.getId)))
   let candidates := if !models.isEmpty then models ++ attached
     else if key.isSome then attached ++ descendants
     else if descendants.isEmpty then attached else descendants

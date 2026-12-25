@@ -3133,6 +3133,20 @@ formalized_article adjunctionPhraseConditionFixture retained_from .enacted2020 w
     | VERB "act", { explanation := "Result.", value := .term adjunctEvidence.action }
 #guard (adjunctEvidence.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any
   (fun plan => plan.evaluate (fun object => if object == adjunctEvidence.qualified then .established else .negated) == .established)
+-- A derived relationship describes its arguments rather than replacing them.
+-- Its actual lexical head is still available to an explicitly selected condition.
+formalized_article derivedPhraseArgumentFixture retained_from .enacted2020 where
+  | S derivedEvidence source 79 "1"
+    model action : ObjectId := ⟨"fixture.action"⟩
+    | NOUN condition target
+      | NOUN model related := PropertyAttribution.mk
+        | NOUN "type" .compound => model qualifier : ObjectId := ⟨"fixture.qualifier"⟩ => { explanation := "Qualifier." }
+        | NOUN "scope" => model target : ObjectId := ⟨"fixture.target"⟩ => { explanation := "Target." }
+    | VERB "act", { explanation := "Result.", value := .term derivedEvidence.action }
+#guard (derivedEvidence.syntax.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption.any
+  (fun plan => plan.evaluate (fun object => if object == derivedEvidence.target then .established else .negated) == .established &&
+   plan.evaluate (fun object => if object == derivedEvidence.qualifier then .established else .undetermined) == .undetermined)
+
 -- An enclosing condition may select the owned phrase, not tunnel into
 -- its lexical qualifiers, which remain syntactic/semantic parts of it.
 /-- error: condition must name a unique operand within this scope -/
