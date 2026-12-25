@@ -89,10 +89,10 @@ instance : NumberedSentence
   conclusion := "按统领句与各编号项的语法支配关系读取权限。"
   scopeNote := "保留各项的所属关系和顺序；不判断该行为是否已经发生。"
   evaluate
-    | ((subject, actor), (_, mode), (verb, action), (target, holders), ()), items => do
+    | _, ((subject, actor), (_, mode), (verb, action), (target, holders), ()), source => do
       guard (subject.role == .sentence && verb.role == .predicate && target.role == .nominal)
       let .object actorId := actor | none
-      let groups ← items.mapM fun (_, item) => do
+      let groups ← source.items.mapM fun (_, item) => do
         let members ← SelectedNode.ownedMembers id (fun _ _ => true) (fun _ _ => true) item
         guard (!members.isEmpty)
         pure members
@@ -246,10 +246,10 @@ instance : NumberedSentence
   conclusion := "从统领句与各编号项确定主体、行为、对象和分句条件。"
   scopeNote := "项内各分句分别读取；这里只确定职权，不判断具体行权。"
   evaluate
-    | ((subject, actor), (predicate, exercise), (nominal, mode), ()), items => do
+    | _, ((subject, actor), (predicate, exercise), (nominal, mode), ()), source => do
       guard (subject.role == .sentence && predicate.role == .predicate && nominal.role == .nominal)
       let .object identity := actor | none
       return ⟨identity, exercise, mode,
-        ← items.mapM fun (number, item) => (number, ·) <$> SelectedNode.governedItem item⟩
+        ← source.items.mapM fun (number, item) => (number, ·) <$> SelectedNode.governedItem item⟩
 
 end CnLaw.Syntax

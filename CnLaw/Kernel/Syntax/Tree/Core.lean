@@ -1013,12 +1013,18 @@ structure SelectedNode (Value : Type u) where
   isPunctuation : Bool := false
   isCoordinator : Bool := false
 
-/-- A typed numbered phrase can determine the enclosing sentence model.
-The evaluator receives only edition-selected values and their actual anchors. -/
+/-- An edition-selected numbered group retains its actual source location
+in addition to the checked typed operand projection. -/
+structure NumberedSource (Operand : Type) where
+  origin : Option GornAddress
+  items : List (String × RoseTree (SelectedNode Operand))
+
+/-- A numbered phrase can determine the enclosing sentence model. Consumers
+may read the actual source frames instead of reifying grammatical roles as types. -/
 class NumberedSentence (Context Operand : Type) (Value : outParam Type) where
   conclusion : String
   scopeNote : String
-  evaluate : Context → List (String × RoseTree (SelectedNode Operand)) → Option Value
+  evaluate : ClauseTree ReviewTypeBinding → Context → NumberedSource Operand → Option Value
 
 /-- The sibling source addresses, not a typed operand shape or the displayed
 numbering token, determine the direct numbered items of a constituent. Both
@@ -1062,9 +1068,9 @@ def ClauseTree.numberedItemsAt? (tree : ClauseTree Component) (path : GornAddres
 /-- Preserve the actual item order and phrase boundaries for a typed collection.
 Readers identify words in the selected tree before this projection; punctuation
 and scopes come from that same tree. -/
-def ClauseTree.numberedSelection (tree : ClauseTree Component)
+private def ClauseTree.numberedSelectionWithOrigin (tree : ClauseTree Component)
     (members : List (Anchor × Value)) :
-    Option (List (String × RoseTree (SelectedNode Value))) := do
+    Option (GornAddress × List (String × RoseTree (SelectedNode Value))) := do
   let Reader := List (Anchor × Value) → RoseTree (SelectedNode Value) × List (Anchor × Value)
   let project := tree.fold (β := Reader) fun label children remaining =>
       let (payload, remaining) := match label, remaining with
@@ -1089,14 +1095,26 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
         (child :: seen, pending)) ([], remaining)
       (RoseTree.node payload projected.reverse, rest)
   let (selected, []) := project members | none
-  let candidate := selected.subtrees.filterMap fun parent => do
+  let candidate := selected.positionedSubtrees.filterMap fun (origin, parent) => do
     let items ← numberedChildren? parent (·.sourceAddress)
       (fun node => if node.isPunctuation then some node.spelling else none)
     guard (items.all (fun (_, node) => node.subtrees.any (·.value.binding.isSome)))
     guard ((parent.subtrees.filter (·.value.binding.isSome)).length == members.length)
-    return items
-  let [items] := candidate | none
-  return items
+    return (origin, items)
+  let [result] := candidate | none
+  return result
+
+/-- The typed projection and all source-aware consumers share one validated
+numbered group selection. -/
+def ClauseTree.numberedSelection (tree : ClauseTree Component)
+    (members : List (Anchor × Value)) :
+    Option (List (String × RoseTree (SelectedNode Value))) :=
+  (tree.numberedSelectionWithOrigin members).map Prod.snd
+
+def ClauseTree.numberedSource (tree : ClauseTree ReviewTypeBinding)
+    (members : List (Anchor × Value)) : Option (NumberedSource Value) := do
+  let (origin, items) ← tree.numberedSelectionWithOrigin members
+  return ⟨some origin, items⟩
 
 /-- Render a boundary note only on a direct, final punctuation leaf of
     the selected sentence. Neither the spelling nor punctuation inside a

@@ -381,8 +381,8 @@ private abbrev RetainedNode.editionType {Edition : Type} (_ : RetainedNode Editi
 /-- A required node must be present. A collection discards only absent branches;
 a repeated slot or a role mismatch fails the entire evaluation. -/
 def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (words : Array NamedModelWord) (phrases : Array SelectedPhrase)
-    (result : TSyntax `term) (wordWindows : NameMap SelectedWindows := {}) :
-    MacroM (TSyntax `term) := do
+    (result : TSyntax `term) (wordWindows : NameMap SelectedWindows := {})
+    (sourceNumbered : Bool := false) : MacroM (TSyntax `term) := do
   let tree ← MonadQuotation.addMacroScope `selectedTree
   let tree := mkIdent tree
   let index := mkIdent (← MonadQuotation.addMacroScope `selectedAnchors)
@@ -403,7 +403,7 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
         | none => `(List.length $editionList - 1)
       active ← `($active && decide ($lo ≤ List.idxOf $edition $editionList ∧ List.idxOf $edition $editionList ≤ $hi))
     return active
-  let mut body := result
+  let mut body ← if sourceNumbered then `($result $tree) else pure result
   let mut names := NameSet.empty
   let mut grouped := NameSet.empty
   for phrase in phrases.reverse do
@@ -536,10 +536,14 @@ def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (wo
           pure read
         readers := readers.push reader
       if phrase.numbered then
+        let readGroup ← if sourceNumbered then
+          `(if $active then ClauseTree.numberedSource $tree $id
+            else some (NumberedSource.mk none []))
+        else `(if $active then ClauseTree.numberedSelection $tree $id else some [])
         body ← `(do
           let $id ← ([$readers,*].mapM id).map List.reduceOption
           guard ((!List.isEmpty $id) == $active)
-          let $id ← if $active then ClauseTree.numberedSelection $tree $id else some []
+          let $id ← ($readGroup:term)
           ($body:term))
       else
         body ← `(do
@@ -640,8 +644,8 @@ def inferredNumberedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
     context ← `((($anchor, $name), $context))
   let derivation := mkIdent (← MonadQuotation.addMacroScope `numberedSentence)
   let items := group.name
-  let result ← `(NumberedSentence.evaluate $context $items)
-  let evaluate ← selectedEvaluator editions retainedSyntax words selected result
+  let result ← `(fun sourceTree => NumberedSentence.evaluate sourceTree $context $items)
+  let evaluate ← selectedEvaluator editions retainedSyntax words selected result {} true
   `(letI $derivation : NumberedSentence $contextType $operand _ := inferInstance
     ({ conclusion := NumberedSentence.conclusion (self := $derivation)
        scopeNote := NumberedSentence.scopeNote (self := $derivation)

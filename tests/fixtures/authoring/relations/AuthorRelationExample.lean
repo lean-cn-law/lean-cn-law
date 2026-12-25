@@ -87,7 +87,7 @@ open CnLaw.Syntax
 private instance : NumberedSentence Unit ObjectId (List (String × List ObjectId)) where
   conclusion := "Synthetic numbered source"
   scopeNote := "Exact source coordinates, optional printed labels"
-  evaluate _ items := some (items.map fun (label, node) =>
+  evaluate _ _ source := some (source.items.map fun (label, node) =>
     (label, node.values.filterMap (·.binding)))
 
 formalized_article numberedArticle retained_from .enacted2020 source 2 where
