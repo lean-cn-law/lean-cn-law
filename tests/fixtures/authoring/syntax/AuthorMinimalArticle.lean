@@ -3340,3 +3340,40 @@ run_cmd do
   for id in [``shadowed, ``unused] do
     unless (← dependencies id).toList == [``b] do throwError "bound the wrong source"
 end DependencyFixture
+
+
+-- Nested shared identity conditions use an automatically generated rule query.
+namespace ScopeFixture
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization
+edition_family for registered "fixture-scope" titled "Scope fixture" where
+  enacted ("2020-01-01", 20200101)
+formalized_article classScopeFixture retained_from .enacted2020 where
+  | S scopedFixture source 83 "1" model rule := scopedFixture.kind
+    | NOUN .all
+      | ADP .adjunction condition place
+        , { description := "Shared place.", adjunctDistribution := .distributive }
+        | ADP "within"
+        | NOUN
+          | NOUN "place" => model place : ObjectId := ⟨"fixture.place"⟩ => { explanation := "Place." }
+        | PART "of", { explanation := "Relation.", value := .fromSyntax }
+      | NOUN .any
+        | NOUN condition first
+          | ADJ "qualified"
+          | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+        | CCONJ "or"
+        | NOUN .conj condition second
+          | ADJ "qualified"
+          | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+        | CCONJ "or"
+        | NOUN .conj condition third
+          | NOUN "C" => model third : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Third." }
+    | VERB
+      | AUX "must" => model kind : NKind := .duty => { explanation := "Duty." }
+      | VERB "act"
+#guard (scopedFixture.rule.query.evaluate (⟨.established,
+  fun id => if id == scopedFixture.place || id == scopedFixture.second then .established else .negated⟩ :
+    RuleCase (ObjectId → FactStatus))).toOption.map (·.status) == some .established
+#guard (scopedFixture.rule.query.evaluate (⟨.established,
+  fun id => if id == scopedFixture.second then .established else .negated⟩ :
+    RuleCase (ObjectId → FactStatus))).toOption.map (·.status) == some .negated
+end ScopeFixture

@@ -1211,6 +1211,13 @@ instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × R
     | status :: rest => (status, ·) <$> ObservedConditionInput.fromStatuses rest
     | [] => none
 
+/-- Identity-addressed observations adapt to a generated positional
+input through the same source bindings, without an author-owned tuple map. -/
+instance [ObservedConditionInput Rest] :
+    ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
+  reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
 /-- Independent case observations. A paired source qualification uses
 the related source operand, whereas a shared member qualification uses the
 current conjunct. The readers do not select or name any source nodes. -/

@@ -191,11 +191,10 @@ formalized_article article18
   | S entitiesComply source 18 "2"
     model rule := entitiesComply.kind
     -- AI 层级原文：句子｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。
-    | NOUN condition scope  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在中国境内的
-        | ADP "在" =>
-            model within := FactStatus.and =>
-              { explanation := "境内范围与任一列明的主体资格须同时具备。" }
+    | NOUN .all  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
+      | ADP .adjunction condition domesticPresence  -- AI 层级原文：介词短语·修饰｜在中国境内的
+        , { description := "境内限定共用于三类组织。", adjunctDistribution := .distributive }
+        | ADP "在"
         | NOUN  -- AI 层级原文：名词短语｜中国境内
           | PROPN "中国" =>
               model territory := stateNature.subject =>
@@ -206,18 +205,16 @@ formalized_article article18
         | PART "的" =>
             model locatedIn : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) := (fun subject property => ⟨subject, property⟩) =>
               { explanation := "境内地点以中国为参照。" }
-      | NOUN  -- AI 层级原文：名词短语｜外国企业和其他外国经济组织以及中外合资经营的企业
-        | NOUN  -- AI 层级原文：名词短语｜外国企业
+      | NOUN .any  -- AI 层级原文：名词短语｜外国企业和其他外国经济组织以及中外合资经营的企业
+        | NOUN condition foreignEnterprise  -- AI 层级原文：名词短语｜外国企业
           | ADJ "外国" =>
               model foreignEnterpriseLink : ObjectId := ⟨"cn.constitution.art18.foreignEnterpriseLink"⟩ =>
                 { explanation := "本款第一类组织须具有外国联系。" }
           | NOUN "企业" =>
               model foreignEnterprise : ObjectId := ⟨"cn.constitution.art18.foreignEnterprise"⟩ =>
                 { explanation := "属于境内适用时的第一类组织。" }
-        | CCONJ "和" =>
-            model foreignEntities := FactStatus.or =>
-              { explanation := "外国企业和其他外国经济组织分别归类。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜其他外国经济组织
+        | CCONJ "和"
+        | NOUN .conj condition otherForeignEconomicOrg  -- AI 层级原文：名词短语｜其他外国经济组织
           | ADJ "其他" =>
               model otherOrganizationCategory : ObjectId := ⟨"cn.constitution.art18.otherForeignOrganizationCategory"⟩ =>
                 { explanation := "第一类以外另列经济组织，不包括自然人。" }
@@ -230,10 +227,8 @@ formalized_article article18
           | NOUN "组织" =>
               model otherForeignEconomicOrg : ObjectId := ⟨"cn.constitution.art18.otherForeignEconomicOrg"⟩ =>
                 { explanation := "其他外国经济组织是第二类。" }
-        | CCONJ "以及" =>
-            model includingVentures := FactStatus.or =>
-              { explanation := "合资经营企业是第三类，不以同时属于前两类为条件。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜中外合资经营的企业
+        | CCONJ "以及"
+        | NOUN .conj condition jointVenture  -- AI 层级原文：名词短语｜中外合资经营的企业
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中外合资经营的
             | ADJ "中外" =>
                 model counterpartCountries : ObjectId := ⟨"cn.constitution.art18.chineseAndForeignJointVenture"⟩ =>
@@ -252,11 +247,6 @@ formalized_article article18
                 { explanation := "在中国境内的中外合资经营企业是第三类。" }
       , { description := "境内限定覆盖三类组织，并列不要求兼具三种身份；这里不列个人。",
           formalization := fun node =>
-            model scope :
-              (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (inChina, foreignEnterprise, otherForeignEconomicOrg, jointVenture) =>
-                entitiesComply.within inChina (entitiesComply.includingVentures
-                  (entitiesComply.foreignEntities foreignEnterprise otherForeignEconomicOrg) jointVenture)) =>
             model entityFacts :
               ((ObjectId → FactStatus) → FactStatus × FactStatus × FactStatus × FactStatus) :=
               (fun evidence =>
@@ -295,25 +285,18 @@ formalized_article article18
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
       , { formalization := fun node =>
-            model complianceDuty :
-              (FactStatus → (ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
-              (fun scope evidence => do
-                guard (entitiesComply.allEntities == .universal)
-                let rule := entitiesComply.rule
-                return (rule.effect, rule.activeStatus
-                  (scope, entitiesComply.scope (entitiesComply.entityFacts evidence)))) =>
             model complianceOn :=
               (fun scope id located classification =>
                 Observation.performanceOf entitiesComply.rule entitiesComply.comply
                   entitiesComply.governingLaw.swap scope id
-                  (entitiesComply.scope (entitiesComply.detailedEntities id located classification))) => node }
+                  (entitiesComply.detailedEntities id located classification)) => node }
     | PUNCT "。"
 
   | S protectEntities source 18 "2"  -- AI 层级原文：句子｜它们的合法的权利和利益受中华人民共和国法律的保护。
     | NOUN  -- AI 层级原文：名词短语｜它们的合法的权利和利益
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它们的
         | PRON "它们" =>
-            model entityScope := entitiesComply.scope =>
+            model entityScope := entitiesComply.rule =>
                 { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。" }
         | PART "的" =>
             model holderScope := FactStatus.and =>
@@ -355,7 +338,7 @@ formalized_article article18
           formalization := fun node =>
             model protection :=
               (ruleFor protectEntities.protectionKind
-                (fun (scope, target, lawful) => protectEntities.protectedWhen (protectEntities.holderScope scope (protectEntities.entityScope target)) lawful)) =>
+                (fun (scope, target, lawful) => protectEntities.protectedWhen (protectEntities.holderScope scope (protectEntities.entityScope.activeStatus (.established, target))) lawful)) =>
             model protectionFor :=
               (fun scope evidence =>
                 Observation.qualifiedMembers protectEntities.protection protectEntities.eachObject
@@ -400,16 +383,16 @@ private def permit := permitInvestment.permit
   (.established, .established, .established, .negated, .negated, .established,
     .negated, .established, .negated, .negated, .negated) == .negated
 
--- The same typed qualifier belongs to the complete subject in each edition.
-#guard (entitiesComply.syntax.fieldOccurrence? ``entitiesComply.scope).any fun (_, owner) =>
-  owner.value.cat.conditionInput == some ``entitiesComply.scope &&
-  String.join (owner.components.map (·.text)) == "在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业"
-#guard (entitiesComply.syntax.compileInputs [(``entitiesComply.scope, id (α := FactStatus))]).toOption.any fun plan =>
-  [FactStatus.established, .negated, .undetermined].all fun status =>
-    entitiesComply.rule.activeStatus (.established, status) == plan.evaluate status
-#guard (entitiesComply.syntax.compileInputs [(``entitiesComply.foreignEnterprise, id (α := FactStatus))]).toOption.isNone
+-- The same actual tree generates the four observations and their grouping.
+private def scope (facts : FactStatus × FactStatus × FactStatus × FactStatus) :=
+  entitiesComply.rule.activeStatus (.established, facts)
+#guard [FactStatus.established, .negated, .undetermined].all fun location =>
+  [FactStatus.established, .negated, .undetermined].all fun enterprise =>
+  [FactStatus.established, .negated, .undetermined].all fun organization =>
+  [FactStatus.established, .negated, .undetermined].all fun joint =>
+    scope (location, enterprise, organization, joint) ==
+      location.and ((enterprise.or organization).or joint)
 
-private def scope := entitiesComply.scope
 private def protection := protectEntities.protection
 #guard scope (.established, .negated, .negated, .established) == .established
 #guard scope (.negated, .negated, .established, .established) == .negated
@@ -476,13 +459,14 @@ private def protectionOfOrganization (loc organization : FactStatus) :=
 
 #guard [entitiesComply.foreignEnterprise, entitiesComply.otherForeignEconomicOrg,
   entitiesComply.jointVenture].all fun category =>
-  entitiesComply.model.expected.complianceDuty .established
-    (fun id => if id == entitiesComply.domesticPresence || id == category then .established else .negated)
+  (entitiesComply.rule.query.evaluate (⟨.established,
+    fun id => if id == entitiesComply.domesticPresence || id == category then .established else .negated⟩ :
+      RuleCase (ObjectId → FactStatus))).toOption.map (fun result => (result.candidate.expected, result.status))
   == some (.duty, .established)
-#guard entitiesComply.model.expected.complianceDuty .established
-    (fun id => if id == entitiesComply.domesticPresence || id == permitInvestment.investorPerson
-      then .established else .negated)
-  == some (.duty, .negated)
+#guard (entitiesComply.rule.query.evaluate (⟨.established,
+    fun id => if id == entitiesComply.domesticPresence || id == permitInvestment.investorPerson
+      then .established else .negated⟩ : RuleCase (ObjectId → FactStatus))).toOption.map
+      (fun result => (result.candidate.expected, result.status)) == some (.duty, .negated)
 
 private def atText (tree : Tree) (path : List Nat) :=
   (tree.atPath? path).map (String.join ∘ Tree.tokens)
