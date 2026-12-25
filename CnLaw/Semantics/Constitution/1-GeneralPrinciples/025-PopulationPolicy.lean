@@ -52,7 +52,7 @@ formalized_article article25
             , { description := "适应关系需要已知的增长、发展计划以及二者相符的独立证据，不从推行政策推出已成事实。" }
             | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同经济和社会发展计划
               | ADP "同", { explanation := "引入适应关系的比较项。", value := .term populationPolicy.developmentPlan }
-              | NOUN export_term developmentPlanTerm  -- AI 层级原文：名词短语｜经济和社会发展计划
+              | NOUN .obl export_term developmentPlanTerm  -- AI 层级原文：名词短语｜经济和社会发展计划
                 | NOUN .adjunction as dimensions  -- AI 层级原文：名词短语·修饰｜经济和社会
                   | NOUN "经济" =>
                       model economicScope := publicOwnershipFoundation.economicDomain =>

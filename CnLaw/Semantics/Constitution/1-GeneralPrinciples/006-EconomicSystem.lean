@@ -174,12 +174,11 @@ formalized_article article6
                       { explanation := "所能指各自的能力，不是分配数额的依据。" }
             | PUNCT "，" through .amended1993
             | PUNCT "、" retained_from .amended1999
-            | VERB .conj export_term workBasedDistributionTerm  -- AI 层级原文：动词短语｜按劳分配
-              model distributionRule := (distributionLabour, distribution)
+            | VERB .conj export_term workBasedDistributionTerm as distributionRule  -- AI 层级原文：动词短语｜按劳分配
               , { description := "「按劳」限定整个分配原则；本层导出术语，版次模型由「分配」的类型化节点提供。" }
               | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                 | ADP "按", { explanation := "按劳修饰分配，不修饰尽所能。", value := .fromSyntax }
-                | NOUN "劳" =>
+                | NOUN "劳" .obl =>
                     model distributionLabour : ObjectId := ⟨"cn.constitution.art6.distributionLabour"⟩ =>
                         { explanation := "「按」所引出的劳动依据；本句不定计量方法或比例。" }
               | VERB "分配" =>
@@ -412,7 +411,7 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 #guard editions.all fun edition =>
   (publicOwnershipPrinciples.modelAt edition).any fun model =>
     let ((ideology, owner), (abolish, system, exploitationFrame),
-         (implement, principle, (scope, contribute, ability), (basis, distribute))) := model.expected
+         (implement, principle, (scope, contribute, ability), distributionFrame)) := model.expected
     ideology == GeneralPrinciple.stateNature.ideology &&
     owner == publicOwnershipFoundation.publicOwnership &&
     abolish == publicOwnershipPrinciples.abolish && system == publicOwnershipPrinciples.exploitation &&
@@ -425,8 +424,10 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
     exploitationFrame.predicate == some publicOwnershipPrinciples.exploitationAct &&
     implement == publicOwnershipPrinciples.implement && principle == publicOwnershipPrinciples.principle &&
     scope == .universal && contribute == publicOwnershipPrinciples.contribution &&
-    ability == publicOwnershipPrinciples.ability && basis == publicOwnershipPrinciples.distributionLabour &&
-    ability != basis && distribute == publicOwnershipPrinciples.distribution
+    ability == publicOwnershipPrinciples.ability &&
+    distributionFrame.membersAt? .advmod == some [publicOwnershipPrinciples.distributionLabour] &&
+    ability != publicOwnershipPrinciples.distributionLabour &&
+    distributionFrame.predicate == some publicOwnershipPrinciples.distribution
 
 #guard (rows.filter (·.source.quotation.startsWith "社会主义公有制消灭")).all fun row =>
   row.tree.subtrees.any fun node =>

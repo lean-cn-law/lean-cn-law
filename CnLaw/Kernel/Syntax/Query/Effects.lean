@@ -537,7 +537,7 @@ Silence adds no evidence and conflicting observations fail closed. -/
 def qualification (target : QualifiedObject)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
   let p := target.property
-  match p.reference.singleComplement? with
+  match (p.reference.singleBindingAt? .obl).bind (·.value) with
   | none => .undetermined
   | some reference =>
     let direct := observe target.subject p.key reference
@@ -548,7 +548,7 @@ def qualification (target : QualifiedObject)
 
 def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) : FactStatus :=
   let p := target.property
-  match p.reference.predicate, p.reference.singleComplement? with
+  match p.reference.predicate, (p.reference.singleBindingAt? .obl).bind (·.value) with
   | some role, some reference =>
     let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId), a), (role, b)]
     let direct := roles target.subject reference

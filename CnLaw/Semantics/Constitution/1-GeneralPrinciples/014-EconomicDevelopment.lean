@@ -592,7 +592,8 @@ open establishSocialSecurity in
     evaluate .established state (fun _ => presence) (fun _ _ => fit) ==
       (.established, presence.and fit, .duty)
 
-private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false) :=
+private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false)
+    (target := establishSocialSecurity.adequacy) :=
   let reading := (establishSocialSecurityHistory.ruleAt ⟨.amended2018, by decide⟩).reading
   let roles : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) :=
     [(⟨"role.subject"⟩, ref), (⟨"role.reference"⟩, establishSocialSecurity.system)]
@@ -607,12 +608,25 @@ private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : B
     else [record true true]
   let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
     ⟨day, [⟨establishSocialSecurity.fitRelation, [reading], []⟩], observations, fun _ _ => true⟩
-  CnLaw.Syntax.RelationClaims.qualificationAt establishSocialSecurity.adequacy evidence
+  CnLaw.Syntax.RelationClaims.qualificationAt target evidence
 
 open establishSocialSecurity in
 #guard fitAt14 1 fitRelation level == .established && fitAt14 2 fitRelation level == .undetermined &&
   fitAt14 1 fitRelation level true == .undetermined &&
   fitAt14 1 establish level == .undetermined && fitAt14 1 fitRelation state == .undetermined
+
+open establishSocialSecurity in
+#guard
+  let original := establishSocialSecurity.syntax
+  let modified : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .obl then node.withDependency .obj else node
+  modified.components.map (·.text) == original.components.map (·.text) &&
+    (modified.predicateFrameFor? ``establishSocialSecurity.reference).any fun wrong =>
+      let target := { adequacy with property := { adequacy.property with reference := wrong } }
+      wrong.singleComplement? == some level &&
+      CnLaw.Syntax.RelationClaims.qualification target (fun _ _ _ => .established) == .undetermined &&
+      fitAt14 1 fitRelation level false target == .undetermined
 
 private def policyResults (production : FactStatus) :=
   improveLiving.policies .established improveLiving.state (fun id =>

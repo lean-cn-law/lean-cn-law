@@ -653,7 +653,7 @@ private def scopedGoalFixture (role : UD.DepRel := .obl) : ClauseTree ReviewType
   let nominal := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
   let recipient := fun (key : Lean.Name) =>
     (ClauseTree.nativePhrase .ADP .adjunction
-      [ClauseTree.writtenToken .ADP "to", token .NOUN "recipient" key]).withDependency role
+      [ClauseTree.writtenToken .ADP "to", (token .NOUN "recipient" key).withDependency .obl]).withDependency role
   let goal := fun (key : Lean.Name) => verb [recipient key, token .VERB "serve" `serve]
   let modifier : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
     { linguistic := some (.lex .VERB)
@@ -716,7 +716,7 @@ private def relationPurposeFixture (reverse : Bool := false)
   let right := noun [domains, (tok .NOUN "learning" `learning).withDependency .compound,
     tok .NOUN "plan" `plan]
   let comparison := (ClauseTree.nativePhrase .ADP .adjunction
-    [ClauseTree.writtenToken .ADP "with", right]).withDependency comparisonRole
+    [ClauseTree.writtenToken .ADP "with", right.withDependency .obl]).withDependency comparisonRole
   let embedded := (clause [left, verb [comparison, tok .VERB "align" `align]]).withDependency .ccomp
   let goal := (verb [tok .VERB "enable" `enable, embedded]).withDependency .conj
   let pair := (verb [principal, comma, goal]).withClauseLink .purpose
@@ -892,7 +892,7 @@ private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree Revie
   verb ([tok .VERB "transfer", (tok .NOUN "actor").withDependency .nsubj,
     targets, (tok .NOUN "recipient").withDependency .iobj,
     (ClauseTree.nativePhrase .ADP .projection [
-      ClauseTree.writtenToken .ADP "at", tok .NOUN "place"]).withDependency .obl] ++
+      ClauseTree.writtenToken .ADP "at", (tok .NOUN "place").withDependency .obl]).withDependency .obl] ++
     (if duplicate then [(tok .NOUN "other").withDependency .obj] else []))
 
 open CnLaw.Objects in
@@ -910,6 +910,40 @@ open CnLaw.Objects in
   frame.membersAt? .obl == some [⟨"place"⟩]
 
 #guard (multiRoleFrameFixture true).localPredicateFrame?.isNone
+
+-- The actual prepositional referent must have its local role. A same-text
+-- wrong attachment cannot supply the relation merely by containing a noun.
+#guard
+  let tree := multiRoleFrameFixture false
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBindings.any (·.1 == `place) then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    changed.localPredicateFrame?.isNone
+
+open CnLaw.Objects in
+formalized_article adverbialRoleFixture retained_from .enacted2020 where
+  | S modifierFrame source 922 "1" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.actor"⟩ => { explanation := "Subject." }
+    | VERB as basisFrame
+      | ADP .adjunction .advmod
+        | ADP "according to", { explanation := "A syntactic preposition.", value := .fromSyntax }
+        | NOUN "basis" .obl => model basis : ObjectId := ⟨"fixture.basis"⟩ => { explanation := "Reference." }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Predicate." }
+
+#guard modifierFrame.basisFrame.predicate == some modifierFrame.act &&
+  modifierFrame.basisFrame.membersAt? .advmod == some [modifierFrame.basis] &&
+  modifierFrame.basisFrame.membersAt? .obj == none
+
+#guard
+  let original := modifierFrame.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``modifierFrame.basis then node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.predicateFrameFor? ``modifierFrame.basisFrame).any (fun frame =>
+      (frame.membersAt? .advmod).isNone)
+
 
 -- A subject clause, a content clause and an open complement each
 -- preserve their entire original occurrence, not an inner object ID.

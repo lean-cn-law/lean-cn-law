@@ -41,7 +41,7 @@ formalized_article article22
               | VERB  -- AI 层级原文：动词短语｜为人民服务
                 | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为人民
                   | ADP "为", { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
-                  | NOUN "人民" =>
+                  | NOUN "人民" .obl =>
                       use_term popularSovereignty.peopleTerm as people =>
                         { explanation := "服务面向人民，人民不代替发展事业的国家。" }
                 | VERB "服务" =>
@@ -51,7 +51,7 @@ formalized_article article22
               | VERB .conj  -- AI 层级原文：动词短语｜为社会主义服务
                 | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为社会主义
                   | ADP "为", { explanation := "引出第二项服务的对象。", value := .term developCulture.socialistGoal }
-                  | NOUN "社会主义" =>
+                  | NOUN "社会主义" .obl =>
                       model socialistGoal := stateNature.ideology =>
                         { explanation := "此节点是第二项服务的对象，不能与国家或人民混用。" }
                 | VERB "服务" =>

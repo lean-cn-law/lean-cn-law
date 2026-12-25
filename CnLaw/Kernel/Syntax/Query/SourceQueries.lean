@@ -372,14 +372,24 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     if role == .xcomp && node.children.isEmpty && node.value.cat.linguistic == some (.lex .VERB) then
       return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
     return ⟨role, source, .clause (sourceBindingOf source node.value), []⟩
-  if !([.nsubj, .obj, .iobj, .obl].contains role) then
-    return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
+  let adpositional := [.obl, .advmod].contains role &&
+    node.value.cat.linguistic == some (.lex .ADP)
   let nominal : Option (GornAddress × ClauseTree Component) :=
-    if role == .obl && node.value.cat.linguistic == some (.lex .ADP) then do
+    if adpositional then do
+      -- The outer dependency belongs to the prepositional phrase. Its
+      -- nominal referent must be the marked oblique, not just any noun.
       let [(argument, index)] := node.children.zipIdx.filter fun (child, _) =>
-        [some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic | none
+        child.value.cat.dependency == some .obl &&
+          [some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic | none
+      let [_] := node.children.filter (fun child =>
+        child.value.cat.dependency.isNone && child.value.cat.linguistic == some (.lex .ADP)) | none
       return (source * ⟨[index]⟩, argument)
-    else some (source, node)
+    else if [.nsubj, .obj, .iobj, .obl].contains role then some (source, node)
+    else none
+  -- An adverbial clause or a non-nominal modifier can still be represented
+  -- as a dependent; it does not invent a nominal reference.
+  if !([.nsubj, .obj, .iobj, .obl].contains role) && nominal.isNone then
+    return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
   let some (origin, nominal) := nominal | none
   let resolved ← ClauseTree.nominalArgumentBindings? nominal
   guard (!resolved.members.isEmpty)
