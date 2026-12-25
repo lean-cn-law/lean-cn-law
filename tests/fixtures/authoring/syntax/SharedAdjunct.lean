@@ -847,3 +847,30 @@ open CnLaw.Objects CnLaw.Organization in
     actual.eligibility with qualified := fun _ _ _ => .negated }}).toOption ==
       some (.duty, .negated, .negated) &&
   [1, 2, 3].all fun fault => (({nominalPerformanceQuery with tree := nominalPerformanceFixture fault}).evaluate actual).toOption.isNone
+
+-- The local source and the actual referred source are distinct, even
+-- when the payloads are definitionally equal. Alias chains preserve
+-- their citing origins and one common semantic evaluation.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let aliasTree := (clause [ClauseTree.writtenToken .PRON "this"]).withModelNames [`alias]
+  let aliasReading := { _root_.reading with source.quotation := "this" }
+  let aliasQuery := (SourceQuery.forNode aliasTree aliasReading `alias
+    nominalPerformanceQuery.value).withReference nominalPerformanceQuery
+  let secondTree := (clause [ClauseTree.writtenToken .PRON "that"]).withModelNames [`secondAlias]
+  let secondReading := { _root_.reading with source.quotation := "that" }
+  let second := (SourceQuery.forNode secondTree secondReading `secondAlias
+    aliasQuery.value).withReference aliasQuery
+  let actual : QualifiedNominalPerformanceCase := {
+    scope := .established
+    eligibility := {
+      participant := ⟨"person"⟩
+      unqualified := fun _ _ => .undetermined
+      qualified := fun _ _ _ => .established }
+    performed := fun _ _ _ _ => .established }
+  (second.evaluate SourceNodeCase.selected).toOption.any (fun node => node.quotation == "that") &&
+  (second.evaluate actual).toOption == some (.duty, .established, .established) &&
+  second.reference.any (fun ref => ref.path.map Prod.fst == [`alias, `performanceRule]) &&
+  second.resolved.name == `performanceRule &&
+  -- Equal values without an actual reference do not acquire a semantic source.
+  ((SourceQuery.forNode secondTree secondReading `secondAlias aliasQuery.value).evaluate actual).toOption.isNone

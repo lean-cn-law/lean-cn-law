@@ -11,10 +11,12 @@ procedure. The ordinary and shared-member evaluations use the same
 source rule and its actual node identity. -/
 class SourceQueryEvaluation (Value Case : Type) (Result : outParam Type) where
   evaluate {Component : Type u} : SourceQuery Component Value → Case → Result
+  localOccurrence : Bool := false
 
 def SourceQuery.evaluate (query : SourceQuery Component Value) (facts : Case)
     [SourceQueryEvaluation.{u} Value Case Result] : Result :=
-  SourceQueryEvaluation.evaluate query facts
+  SourceQueryEvaluation.evaluate
+    (if SourceQueryEvaluation.localOccurrence (Value := Value) (Case := Case) then query else query.resolved) facts
 
 structure RuleCase (Facts : Type) where
   scope : FactStatus
@@ -48,11 +50,14 @@ facts need not normalize an entire structural error branch. -/
 theorem SourceQuery.evaluatePaired_eq
     (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
     (facts : PairedRuleCase)
-    (valid : (query.tree.matchesReading query.reading &&
-      (query.tree.pairedObjectBindings (sourceNode query.name)).toOption.isSome) = true) :
+    (valid : (query.resolved.tree.matchesReading query.resolved.reading &&
+      (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome) = true) :
     query.evaluate facts = .ok
-      (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe) := by
-  change (if h : _ = true then _ else _) = _
+      (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope valid facts.observe) := by
+  change (if h : (query.resolved.tree.matchesReading query.resolved.reading &&
+    (query.resolved.tree.pairedObjectBindings (sourceNode query.resolved.name)).toOption.isSome) = true then
+      Except.ok (query.resolved.tree.derivePairedQuery query.resolved.model query.resolved.field facts.scope h facts.observe)
+    else Except.error ConditionError.invalidScope : Except ConditionError FactStatus) = _
   rw [dite_eq_left valid]
 
 /-- The authority of a selected content clause is the overt subject of
@@ -118,9 +123,9 @@ theorem SourceQuery.evaluateRelation_eq [BEq Actor] [BEq Action] [BEq Matter]
       (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
         (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus))
     (facts : RelationActionCase Actor Action Matter)
-    (valid : query.hasRuleSource = true) :
-    query.evaluate facts = .ok (RelationClaims.inScope query.value facts.actor facts.action facts.matter facts.facts) := by
-  change (if query.hasRuleSource then _ else _) = _
+    (valid : query.resolved.hasRuleSource = true) :
+    query.evaluate facts = .ok (RelationClaims.inScope query.resolved.value facts.actor facts.action facts.matter facts.facts) := by
+  change (if query.resolved.hasRuleSource then _ else _) = _
   simp [valid]
 
 instance :
@@ -140,6 +145,7 @@ inductive SourceModelCase where
 
 instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceModelCase
     (Except ConditionError (LegalModel Model)) where
+  localOccurrence := true
   evaluate query
     | .selected =>
       if query.tree.matchesReading query.reading && query.value.reading.source == query.reading.source then
@@ -496,6 +502,7 @@ structure SourceNodeConclusion (Value : Type) where
 
 instance : SourceQueryEvaluation.{u} Value SourceNodeCase
     (Except ConditionError (SourceNodeConclusion Value)) where
+  localOccurrence := true
   evaluate query
     | .selected => do
       unless query.tree.matchesReading query.reading do throw .invalidScope
@@ -510,6 +517,7 @@ inductive SourceStructureCase where
 
 instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceStructureCase
     (Except ConditionError (List (PredicateArguments ObjectId ObjectId ObjectId))) where
+  localOccurrence := true
   evaluate query
     | .predicateFrames =>
       if query.tree.matchesReading query.reading then query.tree.sharedPredicateArguments else .error .invalidScope

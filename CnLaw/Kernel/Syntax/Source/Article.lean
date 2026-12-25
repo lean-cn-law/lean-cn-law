@@ -690,7 +690,7 @@ def SourceQuery.fixedNodeIn? (node : SourceQuery Component Value)
     match node.tree.fieldOccurrence? node.name, sentence.tree.fieldOccurrence? node.name with
     | some (original, _), some (selected, _) =>
       if original == selected && node.syntaxOrigins == sentence.syntaxOrigins then
-        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins⟩
+        some ⟨sentence.tree, sentence.reading, node.name, node.value, node.syntaxOrigins, none⟩
       else none
     | _, _ => none
   else none

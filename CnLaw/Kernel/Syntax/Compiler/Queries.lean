@@ -88,6 +88,36 @@ def sourceQueryConsumesTree (declaration : Name) : Lean.Elab.Command.CommandElab
         if ← Lean.Meta.isDefEq (← Lean.Meta.inferType argument) actual then return true
       return false
 
+/-- Inspect the elaborated payload's direct reference. Equal values are
+not references, and arbitrary function applications are not aliases.
+Only a typed, generated query of the actual referenced declaration can
+supply the semantic source. -/
+private def directSourceQueryTarget? (node : Name) :
+    Lean.Elab.Command.CommandElabM (Option Name) := do
+  let .defnInfo info ← Lean.getConstInfo node | return none
+  let .const target _ := info.value.consumeMData | return none
+  let query := target.str "query"
+  unless (← Lean.getEnv).contains query do return none
+  Lean.Elab.Command.liftTermElabM do
+    let targetType ← Lean.Meta.inferType (← Lean.Meta.mkConstWithFreshMVarLevels query)
+    let targetType ← Lean.Meta.whnf targetType
+    unless targetType.isAppOfArity ``SourceQuery 2 do return none
+    let actual ← Lean.Meta.inferType (← Lean.Meta.mkConstWithFreshMVarLevels node)
+    if ← Lean.Meta.isDefEq targetType.getAppArgs[1]! actual then return some target
+    return none
+
+/-- Only equal edition types can use the same selected printing. A
+different family is not permission to fall back to the default target. -/
+private def sameQueryEdition? (selected target : Name) :
+    Lean.Elab.Command.CommandElabM Bool := do
+  unless (← Lean.getEnv).contains target do return false
+  Lean.Elab.Command.liftTermElabM do
+    let left ← Lean.Meta.whnf (← Lean.Meta.inferType (← Lean.Meta.mkConstWithFreshMVarLevels selected))
+    let right ← Lean.Meta.whnf (← Lean.Meta.inferType (← Lean.Meta.mkConstWithFreshMVarLevels target))
+    let .forallE _ ld _ _ := left | return false
+    let .forallE _ rd _ _ := right | return false
+    Lean.Meta.isDefEq ld rd
+
 /-- The name and source occurrence are generated from the actual declared
 payload. A time family is instantiated only by the query caller. -/
 private def declareFixedSourceNodeQuery (queryName treeName readingName nodeName : Name) :
@@ -102,6 +132,10 @@ private def declareFixedSourceNodeQuery (queryName treeName readingName nodeName
   if ← sourceQueryHasInstant nodeName then
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated time-indexed source-node query entry"]
       def $query (Instant : Type) := SourceQuery.forNode $tree $reading ``$node ($node Instant)))
+  else if let some target ← directSourceQueryTarget? nodeName then
+    let referred := mkIdent (target.str "query")
+    Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated source-node reference query entry"]
+      def $query := (SourceQuery.forNode $tree $reading ``$node $node).withReference $referred))
   else
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated source-node query entry"]
       def $query := SourceQuery.forNode $tree $reading ``$node $node))
@@ -117,6 +151,25 @@ private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : N
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: time-indexed source node in the selected printed edition"]
       def $queryAt := fun edition (Instant : Type) =>
         ($selected edition).bind (SourceQuery.fixedNodeIn? ($query Instant))))
+  else if let some target ← directSourceQueryTarget? nodeName then
+    let targetAt := target.str "queryAt"
+    if ← sameQueryEdition? selectedName targetAt then
+      let referred := mkIdent targetAt
+      Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: referenced source node in the selected printed edition"]
+        def $queryAt := fun edition => do
+          let some sentence := $selected edition | none
+          let some citing := SourceQuery.fixedNodeIn? $query sentence | none
+          let some referredQuery := $referred edition | none
+          return citing.withReference referredQuery))
+    else
+      let referred := mkIdent (target.str "query")
+      Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: direct reference in the same selected source occurrence"]
+        def $queryAt := fun edition => do
+          let some sentence := $selected edition | none
+          let some citing := SourceQuery.fixedNodeIn? $query sentence | none
+          if ($referred).reference.isSome then none else
+            let some referredQuery := SourceQuery.fixedNodeIn? $referred sentence | none
+            return citing.withReference referredQuery))
   else
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
       def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))

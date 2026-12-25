@@ -274,12 +274,12 @@ formalized_article article18
       | VERB "遵守" =>
           model comply : ObjectId := ⟨"cn.constitution.art18.complianceAction"⟩ =>
             { explanation := "行为是遵守中国法律，职责成立并不表示行为已完成。" }
-      | NOUN .obj model governingLaw := Prod.mk  -- AI 层级原文：名词短语｜中华人民共和国的法律
+      | NOUN .obj  -- AI 层级原文：名词短语｜中华人民共和国的法律
         | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as governingState =>
               { explanation := "指明须遵守法律的制定法域。" }
           | PART "的", { explanation := "遵守的对象为中华人民共和国的法律。",
-                          value := .term entitiesComply.governingLaw }
+                          value := .fromSyntax }
         | NOUN "法律" =>
             model statute : ObjectId := ⟨"cn.constitution.art18.applicablePRCLaw"⟩ =>
               { explanation := "境内组织依法遵守的是中华人民共和国法律。" }
@@ -394,11 +394,28 @@ private def protection := protectEntities.protection
 -- Query the actual named lexical model and its source occurrence directly.
 #guard (entitiesComply.domesticPresence.query.evaluate SourceNodeCase.selected).toOption.any fun node =>
   node.model.expected == entitiesComply.domesticPresence && node.quotation == "境内"
-#guard (entitiesComply.governingLaw.queryAt .amended2018).any fun query =>
+-- The named head still has its real edition and the owning qualified
+-- object phrase; no redundant positional tuple is authored for the phrase.
+#guard (entitiesComply.statute.queryAt .amended2018).any fun query =>
   (query.evaluate SourceNodeCase.selected).toOption.any fun node =>
-    node.model.expected == entitiesComply.governingLaw &&
+    node.model.expected == entitiesComply.statute &&
     node.model.reading.source.provision.edition == "2018-03-11" &&
-    node.quotation == "中华人民共和国的法律"
+    node.quotation == "法律" &&
+    (query.tree.subtreeAt ⟨node.path.toList.dropLast⟩).any fun phrase =>
+      phrase.value.cat.dependency == some .obj &&
+      ClauseTree.nominalWithQualifiers? phrase == some (entitiesComply.statute, [entitiesComply.governingState])
+
+-- The cited scope and the citing pronoun retain distinct source locations.
+-- The legal query uses the referenced rule in the selected edition.
+#guard (protectEntities.entityScope.queryAt .amended2018).any fun query =>
+  query.reference.any (fun ref => ref.name == ``entitiesComply.rule &&
+    ref.reading.source.provision.edition == "2018-03-11") &&
+  (query.evaluate SourceNodeCase.selected).toOption.any (fun node => node.quotation == "它们") &&
+  (query.evaluate (⟨.established, fun object =>
+    if object == entitiesComply.domesticPresence || object == entitiesComply.jointVenture
+      then .established else .negated⟩ : RuleCase (ObjectId → FactStatus))).toOption.any (fun answer =>
+        answer.status == .established && answer.candidate.expected == .duty)
+
 
 -- The automatically generated named rule can be evaluated under the
 -- requested printed edition; identical text is not identical law source.
