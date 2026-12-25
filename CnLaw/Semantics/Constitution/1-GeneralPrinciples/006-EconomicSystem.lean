@@ -248,15 +248,11 @@ formalized_article article6
           | NOUN  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
               | VERB as economicAttributes  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
-                | S model publicOwnershipPriorityReading : _ :=  -- AI 层级原文：从句｜公有制为主体
-                    (primaryStageSystems.ownershipAs primaryStageSystems.publicComponent
-                      primaryStageSystems.publicOwnershipPriority)
-                  | NOUN "公有制" =>
+                | S model publicOwnershipPriorityReading := Prod.mk  -- AI 层级原文：从句｜公有制为主体
+                  | NOUN "公有制" .nsubj =>
                       model publicComponent := publicOwnershipFoundation.publicOwnership =>
                         { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
-                  | AUX "为" =>
-                      model ownershipAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                        { explanation := "公有制居主体地位，不排除其他所有制。" }
+                  | AUX "为" .cop, { explanation := "公有制居主体地位，不排除其他所有制。", value := .fromSyntax }
                   | NOUN "主体" =>
                       model publicOwnershipPriority : ObjectId := ⟨"cn.constitution.art6.publicOwnershipPriority"⟩ =>
                         { explanation := "公有制在基本经济制度中居主体地位，不规定市场份额。" }
@@ -301,10 +297,8 @@ formalized_article article6
           | NOUN  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
               | VERB as distributionAttributes  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
-                | S model workDistributionPriorityReading : _ :=  -- AI 层级原文：从句｜按劳分配为主体
-                    (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution
-                      primaryStageSystems.workDistributionPriority)
-                  | VERB  -- AI 层级原文：动词短语｜按劳分配
+                | S model workDistributionPriorityReading := Prod.mk  -- AI 层级原文：从句｜按劳分配为主体
+                  | S .csubj model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
                     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。", value := .fromSyntax }
                       | NOUN "劳" =>
@@ -314,11 +308,8 @@ formalized_article article6
                         model primaryWorkDistribution := publicOwnershipPrinciples.distribution =>
                           { explanation := "术语所指仍是此前按劳分配原则。" }
                     , { description := "沿用此前的按劳分配原则；这里说明它在分配制度中的主体地位。"
-                        formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm =>
-                          model workBasedDistribution := primaryStageSystems.primaryWorkDistribution => node }
-                  | AUX "为" =>
-                      model distributionAs : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                        { explanation := "按劳分配在分配制度中居主体地位。" }
+                        formalization := fun node => use_term publicOwnershipPrinciples.workBasedDistributionTerm => node }
+                  | AUX "为" .cop, { explanation := "按劳分配在分配制度中居主体地位。", value := .fromSyntax }
                   | NOUN "主体" =>
                       model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>
                         { explanation := "按劳分配在分配制度中居主体地位，不否定其他分配方式。" }
@@ -493,6 +484,14 @@ private def stageRows := rows.filter (fun row =>
 #guard stageRows.all fun row => row.tree.subtrees.any fun node =>
   node.value.cat.dependency == some .advmod &&
   (PhraseStructure.Tree.terminals node).map (·.2) == ["按", "劳"]
+-- The two "为主体" clauses select their own subject and nominal predicate
+-- by the actual roles, not a function model on the copula.
+#guard stageRows.all fun row =>
+  let frames := row.tree.subtrees.filter fun node =>
+    node.value.cat.linguistic == some .S &&
+    node.children.any (fun child => child.value.cat.dependency == some .cop)
+  frames.map (fun node => node.children.map (·.value.cat.dependency)) ==
+    [[some .nsubj, some .cop, none], [some .csubj, some .cop, none]]
 #guard [primaryStageSystems.diverseOwnership, primaryStageSystems.diverseMethods].all fun diverse =>
   !diverse [] && !diverse [⟨"a"⟩, ⟨"a"⟩] && diverse [⟨"a"⟩, ⟨"b"⟩]
 private def queryPolicies (scope : FactStatus) (facts : ObjectId → FactStatus) :=

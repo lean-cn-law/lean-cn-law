@@ -2650,6 +2650,19 @@ formalized_article retainedRoleFrameFixture retained_from .enacted2020 source 56
     (retainedFrame.retainedSource.evaluate .amended2021 wrongTarget).isNone
 
 
+-- A purely syntactic copula is not a semantic operand. A nominal
+-- predication takes its marked subject and head in role order.
+formalized_article copulaRoleFixture retained_from .enacted2020 where
+  | S copularSource source 57 "1"
+    | S model property := PropertyAttribution.mk
+      | NOUN "property" => model propertyValue : ObjectId := ⟨"fixture.property"⟩ => { explanation := "Predication." }
+      | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+      | NOUN "subject" .nsubj => model subjectValue : ObjectId := ⟨"fixture.subject"⟩ => { explanation := "Subject." }
+
+#guard copularSource.property.subject == copularSource.subjectValue &&
+  copularSource.property.property == copularSource.propertyValue
+
+
 -- The unnamed coordination supplies the same model operand across editions.
 -- Only the members actually present in the edition's tree are read.
 formalized_article changingMembers retained_from .enacted2020 where

@@ -4577,7 +4577,7 @@ private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM 
     return id
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $review:term]?) =>
     if let #[spec] := exports then
-      if let `(articlePhraseExport| model $id:ident := $_:term) := spec then return id
+      if let `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) := spec then return id
       if let `(articlePhraseExport| as $id:ident $[: $_:term]?) := spec then return id
       unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do
         Macro.throwErrorAt spec "expected one unambiguous phrase operand"
@@ -4632,25 +4632,48 @@ private def unnamedCoordination? (line : TSyntax `articleIndentedLine) :
     marks.all (fun mark => ![`any, `all, `not].contains mark.getId) && directMemberSequence children)
   return (tag, window, children)
 
-/-- A direct clause with an explicit subject, verb and object supplies
-operands by grammatical role, not by surface order. Ambiguous or embedded
-arguments must be resolved by the ordinary clause mechanism instead. -/
-private def directClauseOrder? (children : Array (TSyntax `articleIndentedLine)) :
-    Option (Array Nat) := do
+/-- Extract the immediate role once from the native author tree. A
+review-only copula supplies syntax but never an independent semantic value.
+A named nominal or verbal head can be unmarked. -/
+private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option Name :=
+  match node with
+  | `(articleIndentedLine| | $pos:ident $_:str . $dep:ident , $_:term) =>
+    if pos.getId == `AUX && dep.getId == `cop then some `cop else none
+  | `(articleIndentedLine| | $pos:ident $_:str $[. $dep:ident]? $[export_term $_:ident]? => $_:term) =>
+    if dep.isSome then dep.map (·.getId)
+    else if pos.getId == `VERB then some `verbalPredicate
+    else if [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+    else none
+  | `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
+    if let #[mark] := marks then some mark.getId
+    else if marks.isEmpty && [`NOUN, `PROPN, `ADJ].contains pos.getId then some `nominalPredicate
+    else none
+  | _ => none
+
+/-- Match exactly one immediate constituent for every requested role.
+Unrecognized, repeated or extra constituents are not silently selected. -/
+private def directRoleOrder? (children : Array (TSyntax `articleIndentedLine))
+    (roles : Array (List Name)) : Option (Array Nat) := do
   let members := children.toList.zipIdx.filter fun (node, _) => !coordinationSeparator node
-  guard (members.length == 3)
-  let role := fun (node : TSyntax `articleIndentedLine) =>
-    match node with
-    | `(articleIndentedLine| | $pos:ident $_:str $[. $dep:ident]? $[export_term $_:ident]? => $_:term) =>
-      if dep.isNone && pos.getId == `VERB then some `predicate
-      else dep.map (·.getId)
-    | `(articleIndentedLine| | $_:ident $[. $marks:ident]* $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
-      if let #[mark] := marks then some mark.getId else none
-    | _ => none
-  let one := fun key => do
-    let [(_, index)] := members.filter (fun (node, _) => role node == some key) | none
+  guard (members.length == roles.size)
+  let order ← roles.mapM fun candidates => do
+    let [(_, index)] := members.filter (fun (node, _) =>
+      (directPredicateRole? node).any candidates.contains) | none
     some index
-  return #[← one `nsubj, ← one `predicate, ← one `obj]
+  guard (order.toList.eraseDups.length == roles.size)
+  return order
+
+/-- Direct transitive roles, independent of word order. -/
+private def directClauseOrder? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array Nat) :=
+  directRoleOrder? children #[[`nsubj, `csubj], [`verbalPredicate], [`obj]]
+
+/-- The same role resolver identifies the two operands of a copular
+predication; the third source constituent is grammatical, not a model. -/
+private def directCopularOrder? (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array Nat) :=
+  (directRoleOrder? children #[[`nsubj, `csubj], [`nominalPredicate], [`cop]]).map
+    (·.extract 0 2)
 
 /-- Compose immediate models only. A single adjunct and its head bind
 in head–modifier order independently of their surface order. -/
@@ -4661,7 +4684,7 @@ private def fixedApplication (mapping : Name) (op : TSyntax `term)
     Macro.throwErrorAt op "expected a function on direct named operands"
   let mut args := #[]
   let mut seen : NameSet := {}
-  let roleOrder := if clause then directClauseOrder? children else none
+  let roleOrder := if clause then (directClauseOrder? children).orElse (fun _ => directCopularOrder? children) else none
   let order := roleOrder.getD (Array.range children.size)
   for i in order do
     let line := children[i]!
