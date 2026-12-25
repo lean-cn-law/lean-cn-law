@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Interpretation
+import CnLaw.Kernel.Interpretation.Core
 
 /-! # Checked transport of node comparisons through a parent -/
 

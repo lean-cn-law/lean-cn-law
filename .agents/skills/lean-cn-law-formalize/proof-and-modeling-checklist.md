@@ -21,7 +21,7 @@
   因 `FactStatus` 恰有三个构造子，当肯定与否定均被独立充要刻画后，其余输入必然且仅能落入 `.undetermined`（也可再补一条 `= .undetermined ↔ ¬(...) ∧ ¬(...)` 方便阅读与下游复用）。
 - **写法二：完整返回值等式**。对适用域内任意输入，直接证明 `f x = <独立写出的完整目标三值表达式>`，使三个状态的判定逻辑一次性锁死。
 
-对小规模三态组合规则，可直接用 `cases ... <;> decide` 一次性覆盖全部三态组合；对复合规则，优先结合 [`CnLaw/Kernel/Organization.lean`](../../../CnLaw/Kernel/Organization.lean) 中的 `FactStatus` 组合函数与刻画引理做结构化归约。
+对小规模三态组合规则，可直接用 `cases ... <;> decide` 一次性覆盖全部三态组合；对复合规则，优先结合 [`CnLaw/Kernel/Entity/Organization.lean`](../../../CnLaw/Kernel/Entity/Organization.lean) 中的 `FactStatus` 组合函数与刻画引理做结构化归约。
 
 ### 3. 强克莱尼三值语义的文档表述防呆
 `FactStatus.and` 与 `FactStatus.or` 采用强克莱尼逻辑（Strong Kleene），不是“任一未定即整体未定”：

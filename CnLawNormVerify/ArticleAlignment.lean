@@ -1,6 +1,6 @@
 import CnLawNormVerify.Comparison
-import CnLaw.Syntax.Article
-import CnLaw.Kernel.LegalModel.NormProjection
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Normative.Projection
 
 /-! Join compiler-owned article sentences to independently extracted Norms.
 A text match is a prerequisite for model comparison, not a coverage result. -/

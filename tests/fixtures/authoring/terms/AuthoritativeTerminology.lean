@@ -1,6 +1,6 @@
 
-import CnLaw.Syntax.Article
-import CnLaw.Kernel.InterpretiveAuthority.CitedSelection
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Interpretation.Authority.CitedSelection
 import CnLaw.Kernel.Interpretation.ParentTransport
 
 /-! Synthetic fixtures only. No legal instrument or authority is asserted. -/

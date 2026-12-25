@@ -1,4 +1,5 @@
-import CnLaw.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Query.Conditions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
@@ -678,7 +679,7 @@ formalized_article article4
 end CnLaw.Semantics.Constitution.EthnicRelations
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 

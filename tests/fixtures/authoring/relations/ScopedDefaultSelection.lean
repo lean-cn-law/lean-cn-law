@@ -1,4 +1,4 @@
-import CnLaw.Kernel.InterpretiveAuthority.DefaultSelection
+import CnLaw.Kernel.Interpretation.Authority.DefaultSelection
 
 namespace CnLaw.InterpretiveAuthority
 open CnLaw.Interpretation

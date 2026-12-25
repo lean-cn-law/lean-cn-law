@@ -264,7 +264,7 @@ def main():
         output = run_article_layer_parser(manifest, parser_environment, include_style=True)
         if output.returncode:
             print(output.stdout + output.stderr, file=sys.stderr, end="")
-            print("Article style audit failed. Build CnLaw.Syntax.Article and retry.", file=sys.stderr)
+            print("Article style audit failed. Build CnLaw.Kernel.Syntax.Article and retry.", file=sys.stderr)
             return 1
         documents = json.loads(output.stdout)
 

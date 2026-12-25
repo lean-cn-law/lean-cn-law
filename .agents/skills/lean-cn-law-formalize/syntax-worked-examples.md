@@ -2,7 +2,7 @@
 
 ## 先运行一个完整条文
 
-[最小示例](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean)：首次构建会装载固定版 Linglib 及其传递依赖；需要联网或同提交、同工具链的可信缓存。冷工作区先运行 `lake build CnLaw.Syntax.Article CnLaw.Syntax.Source.EditionRegistry`，再运行 `lake env lean tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean`。先看版本登记、原文树、词节点的有类型值和同一条文生成的法源，再按需求阅读下面的结构。示例法源为人工夹具，实际条文复用已登记的版次，不另造版次。
+[最小示例](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean)：首次构建会装载固定版 Linglib 及其传递依赖；需要联网或同提交、同工具链的可信缓存。冷工作区先运行 `lake build CnLaw.Kernel.Syntax.Article CnLaw.Kernel.Syntax.Source.EditionRegistry`，再运行 `lake env lean tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean`。先看版本登记、原文树、词节点的有类型值和同一条文生成的法源，再按需求阅读下面的结构。示例法源为人工夹具，实际条文复用已登记的版次，不另造版次。
 
 ## 定稿前交叉核对
 

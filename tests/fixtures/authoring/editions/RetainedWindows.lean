@@ -1,6 +1,6 @@
-import CnLaw.Syntax.Source.SentenceAddress
-import CnLaw.Syntax.Article
-import CnLaw.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 open CnLaw CnLaw.Syntax CnLaw.LegalModel
 

@@ -38,7 +38,7 @@ def refresh(path: Path, modules: list[str], *, from_compiled: bool = False) -> N
     if not from_compiled:
         subprocess.run(["lake", "build", *modules], check=True, stdout=sys.stderr)
     source = "".join(f"import {m}\n" for m in modules) + (
-        """import CnLaw.Syntax.Article
+        """import CnLaw.Kernel.Syntax.Article
 open Lean CnLaw.Syntax
 run_cmd do
   let env ← getEnv
@@ -464,7 +464,7 @@ def source_search(term: str, page: int, page_size: int) -> dict:
         raise ValueError("provide a nonempty, single-line source search term")
     result = subprocess.run(
         ["git", "grep", "--no-color", "--untracked", "-F", "-I", "-n", "-z",
-         "-e", term, "--", ":(glob)CnLaw/Semantics/**/*.lean", ":(glob)CnLaw/Syntax/**/*.lean"],
+         "-e", term, "--", ":(glob)CnLaw/Semantics/**/*.lean", ":(glob)CnLaw/Kernel/Syntax/**/*.lean"],
         capture_output=True, encoding="utf-8",
     )
     if result.returncode not in (0, 1):
@@ -476,7 +476,7 @@ def source_search(term: str, page: int, page_size: int) -> dict:
             matches.append({"file": path, "line": int(number), "source": source})
     start = (page - 1) * page_size
     return {"kind": "literal-source-hints", "authoritative": False,
-            "scope": "Visible Lean source under CnLaw/Semantics and CnLaw/Syntax; not a compiled terminology index.",
+            "scope": "Visible Lean source under CnLaw/Semantics and CnLaw/Kernel/Syntax; not a compiled terminology index.",
             "note": "No literal hits does not establish uniqueness or absence. "
                     "Run the full compiled comparison for new exports, renames, or competing models.",
             "term": term, "matchCount": len(matches), "page": page, "pageSize": page_size,

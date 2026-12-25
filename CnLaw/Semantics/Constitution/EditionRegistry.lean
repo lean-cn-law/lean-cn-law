@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace CnLaw.Semantics.Constitution
 

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Quantitative.NumericComparison
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 
 /-! Shared, typed comparison data. No dependency on generated Norms or parsers. -/
 namespace CnLaw.Semantics.ComparisonConditions

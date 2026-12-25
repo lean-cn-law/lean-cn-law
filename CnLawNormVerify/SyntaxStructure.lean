@@ -1,5 +1,5 @@
 import CnLawNormVerify.Comparison
-import CnLaw.Syntax.Article
+import CnLaw.Kernel.Syntax.Article
 
 /-! Advisory syntax checks use independent exact-edition Norm records and
 compiler-owned phrase geometry. They do not infer an intended attachment from

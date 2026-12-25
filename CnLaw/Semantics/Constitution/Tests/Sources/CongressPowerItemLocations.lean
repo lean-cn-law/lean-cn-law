@@ -1,8 +1,8 @@
 -- @audit-tag item-addresses
 import CnLawNational.S.Constitution.S001
 import CnLawNormVerify.RetainedConstructorEvidence
-import CnLaw.Syntax.Source.SentenceAddress
-import CnLaw.Kernel.LawSource.PrintedItem
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Source.PrintedItem
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers

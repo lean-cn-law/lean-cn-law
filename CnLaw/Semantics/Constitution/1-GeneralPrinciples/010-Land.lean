@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LegalModel.NormProjection
+import CnLaw.Kernel.Normative.Projection
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»

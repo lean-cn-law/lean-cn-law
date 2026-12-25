@@ -177,6 +177,39 @@ def require_generic_imports(graph: dict[str, set[str]], generic: set[str]) -> No
         raise ValueError("Shared test or tool imports legal semantics:\n" + details)
 
 
+def require_syntax_runtime_boundary(graph: dict[str, set[str]]) -> None:
+    """Kernel runtime modules may not depend on the syntax compiler or its public entry."""
+    authoring = {module for module in graph if module == 'CnLaw.Kernel.Syntax.Article'
+                 or module.startswith('CnLaw.Kernel.Syntax.Compiler.')}
+    runtime = {module for module in graph if module.startswith('CnLaw.Kernel.')} - authoring
+    reachable, _ = paths_to_legacy(graph, runtime, authoring)
+    if reachable:
+        details = "\n".join(" → ".join(path) for _, path in sorted(reachable.items()))
+        raise ValueError("Runtime syntax imports authoring:\n" + details)
+
+
+def deprecated_kernel_modules(root: Path, sources: list[Path]) -> set[str]:
+    return {module_name_for_path(path) for path in sources
+            if path.is_relative_to("CnLaw/Kernel") and
+            re.search(r"(?m)^\s*deprecated_module\b", mask_lean_source((root / path).read_text(encoding="utf-8")))}
+
+
+def require_canonical_kernel_imports(graph: dict[str, set[str]], deprecated: set[str]) -> None:
+    canonical = {module for module in graph if module.startswith("CnLaw.Kernel.")} - deprecated
+    reachable, _ = paths_to_legacy(graph, canonical, deprecated)
+    if reachable:
+        details = "\n".join(" → ".join(path) for _, path in sorted(reachable.items()))
+        raise ValueError("Canonical kernel imports deprecated entry:\n" + details)
+
+
+def require_main_kernel_paths(base: str, root: Path = ROOT) -> None:
+    paths = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", base, "--", "CnLaw/Kernel"],
+                                   cwd=root, encoding="utf-8").split("\0")
+    missing = sorted(path for path in paths if path.endswith(".lean") and not (root / path).is_file())
+    if missing:
+        raise ValueError("Main kernel entry paths must remain available:\n" + "\n".join(missing))
+
+
 def require_repository_test_imports(graph: dict[str, set[str]], tests: set[str],
                                     test_modules: set[str], modern: set[str]) -> None:
     """Follow test-only chains. The dependencies of legacy production stay outside this gate."""
@@ -263,6 +296,10 @@ def main() -> None:
     repository_tests = {name for path, name in names.items() if path.is_relative_to("tests")}
     full_graph = graph | dict(zip(names.values(), extra_imports, strict=True))
     require_generic_imports(full_graph, generic)
+    require_syntax_runtime_boundary(full_graph)
+    require_canonical_kernel_imports(full_graph, deprecated_kernel_modules(ROOT, production))
+    if args.base:
+        require_main_kernel_paths(args.base)
     law_tests = {names[path] for path in law_test_paths}
     require_repository_test_imports(full_graph, repository_tests, repository_tests | law_tests, modern)
     require_production_test_boundary(full_graph, modern)

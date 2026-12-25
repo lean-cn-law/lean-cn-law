@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
@@ -169,7 +170,7 @@ end CnLaw.Semantics.Constitution.CongressVoting
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 import CnLawNational.N.Constitution.S001.Part002
-import CnLaw.Syntax.Verification.Effect
+import CnLaw.Kernel.Syntax.Verification.Effect
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting

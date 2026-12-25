@@ -1,0 +1,529 @@
+import CnLaw.Kernel.Syntax.Query.ConditionCompiler
+
+/-! Typed evidence providers, argument and member selection from source. -/
+namespace CnLaw.Syntax
+
+open CnLaw.Organization
+open Objects (ObjectId)
+
+/-- A bound object or ordered tuple supplies the arguments of an
+observation. The case provider supplies its status, never the syntax. -/
+class Observation (Args : Type) (Reader : outParam Type) where
+  read : Args → Reader → FactStatus
+
+instance : Observation ObjectId (ObjectId → FactStatus) where
+  read key query := query key
+
+instance : Observation (Objects.PropertyAttribution Subject Qualification)
+    (Objects.PropertyAttribution Subject Qualification → FactStatus) where
+  read key query := query key
+
+instance : Observation (Option Value) (Option Value → FactStatus) where
+  read key query := query key
+
+instance [Observation Args Reader] : Observation (Key × Args) (Key → Reader) where
+  read args query := Observation.read args.2 (query args.1)
+
+/-- A rule's fact slots may still contain source-specific readers. Bind the
+same case key to every slot before the selected rule uses its operands. -/
+class Observation.CaseInputs (Key Facts : Type) (Readers : outParam Type) where
+  bind : Key → Readers → Facts
+
+instance : Observation.CaseInputs Key FactStatus (Key → FactStatus) where
+  bind key read := read key
+
+instance {Key Arg Result : Type} :
+    Observation.CaseInputs Key (Arg → Result) (Key → Arg → Result) where
+  bind key read := read key
+
+instance [Observation.CaseInputs Key First FirstReader] [Observation.CaseInputs Key Rest RestReader] :
+    Observation.CaseInputs Key (First × Rest) (FirstReader × RestReader) where
+  bind key readers := (Observation.CaseInputs.bind key readers.1, Observation.CaseInputs.bind key readers.2)
+
+/-- Apply the actual rule to one case. A reader's unknown status remains
+unknown and the fact slot retains the rule's own choice of operands. -/
+abbrev Observation.ruleAtCase [Observation.CaseInputs Key Facts Readers]
+    (rule : RulePair.Rule Facts Effect FactStatus) (key : Key) (readers : Readers) : FactStatus :=
+  rule.activeStatus (Observation.CaseInputs.bind key readers)
+
+/-- Read a single retained alternative, rejecting absence and conflict. -/
+def RetainedModelContext.exclusive (earlier later : Option Value) : Option Value :=
+  match earlier, later with
+  | some value, none | none, some value => some value
+  | _, _ => none
+
+/-- Evaluate a common legal basis against its bound source operands, then
+qualify each case-specific observation without changing the source scope. -/
+def Observation.withRequiredBasis
+    (query : Scope → (ObjectId → FactStatus) → Result)
+    (combine : FactStatus → FactStatus → FactStatus)
+    (law provision : ObjectId) (scope : Scope)
+    (prove : ObjectId → ObjectId → FactStatus) (observe : ObjectId → FactStatus) : Result :=
+  query scope fun target => combine (Observation.read (law, provision) prove) (observe target)
+
+/-- A query that asks about a provision may obtain its evidence from the
+specified instrument. The provision still comes from the underlying query. -/
+def Observation.withInstrument
+    (query : Context → Input → (ObjectId → FactStatus) → Result)
+    (instrument : ObjectId) (context : Context) (input : Input)
+    (prove : ObjectId → ObjectId → FactStatus) : Result :=
+  query context input fun provision => Observation.read (instrument, provision) prove
+
+/-- A typed provision reference exposes the same two legal operands
+whether the source already has a pair or a qualified provision model. -/
+class Observation.ProvisionReference (Value : Type) where
+  operands : Value → ObjectId × ObjectId
+
+instance : Observation.ProvisionReference (ObjectId × ObjectId) where
+  operands := id
+
+instance : Observation.ProvisionReference (Objects.PropertyAttribution ObjectId ObjectId) where
+  operands ref := (ref.property, ref.subject)
+
+/-- A scope is supported by one provision of one instrument. The scope
+head and its provision modifier supply the ordered evidence arguments. -/
+def Observation.inProvision (scope : ObjectId) (provision : Value)
+    [Observation.ProvisionReference Value]
+    (covers : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  let (law, rule) := Observation.ProvisionReference.operands provision
+  Observation.read (law, rule, scope) covers
+
+/-- One case of a scoped predicate. These are independent observations,
+not a manually ordered list of condition names. The selected source must
+identify which kind of operand can use each provider. -/
+structure ScopedPredicateEvidence where
+  subject : ObjectId → FactStatus
+  provision : ObjectId → ObjectId → ObjectId → FactStatus
+  action : ObjectId → FactStatus
+
+/-- A provision-qualified head has one direct nominal modifier. Its actual
+typed compound and head are the instrument and provision respectively.
+An unsupported or ambiguous modifier is not evidence of legal scope. -/
+private def ClauseTree.provisionContext? (tree : ClauseTree Component)
+    (path : GornAddress) : Option (ObjectId × ObjectId) := do
+  guard (!path.toList.isEmpty)
+  let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+  let [modifier] := parent.children.filter fun node =>
+    node.value.cat.dependency == some .nmod | none
+  let values := modifier.subtrees.filterMap fun node =>
+    node.value.cat.objectBinding.map fun (_, key) => (node.value.cat.dependency, key)
+  let [(_, law)] := values.filter (fun (role, _) =>
+    [some .compound, some .nmod].contains role) | none
+  let [(_, provision)] := values.filter (fun (role, _) => role.isNone) | none
+  guard (values.length == 2)
+  return (law, provision)
+
+/-- The case provider's contract uses the actual enclosing grammatical
+role and its bound objects. No source name is chosen by the author or the
+caller. An ordinary adjective or unmatched adverb does not implement this
+particular provision-scope contract. -/
+private def ClauseTree.scopedPredicateReader (source : ClauseTree Component) (key : Lean.Name) :
+    Option (ScopedPredicateEvidence → FactStatus) := do
+  let (path, object) ← source.conditionObjectAt? key
+  let clause ← source.enclosingClauseAt? path
+  let ancestors := (List.range (path.depth + 1)).reverse.map path.take
+  let attachment := (ancestors.filterMap fun address => do
+    guard (address.depth > clause.depth)
+    let some node := source.subtreeAt address | none
+    let role ← node.value.cat.dependency
+    guard ([.nsubj, .csubj, .advmod].contains role)
+    return (role, address)).head?
+  match attachment with
+  | some (role, address) =>
+    if role == .nsubj || role == .csubj then
+      let args ← source.argumentsAt? clause
+      guard (args.contains (role, address))
+      return fun facts => facts.subject object
+    else
+      let (law, provision) ← source.provisionContext? path
+      return fun facts => facts.provision law provision object
+  | none =>
+    let some node := source.subtreeAt path | none
+    guard (node.value.cat.linguistic == some (.lex .VERB))
+    return fun facts => facts.action object
+
+instance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus) where
+  reader source _ key := source.scopedPredicateReader key
+  input source _ observations := source.objectObservationInput observations
+
+/-- Read evidence for a member of the selected source binding. The caller
+supplies the meaning of absence, since some source lists leave cases open. -/
+def Observation.onMember [BEq Member] (members : List Member) (requested : Member)
+    (read : Member → FactStatus) (outside : FactStatus := .negated) : FactStatus :=
+  if members.contains requested then read requested else outside
+
+/-- Evidence belongs to its recorded witness. The case may supply a
+domain-specific identity relation; a different or missing witness cannot
+decide the requested fact. -/
+def Observation.forWitness (same : Key → Key → Bool) (requested : Key)
+    (evidence : Option (Key × FactStatus)) : FactStatus :=
+  (evidence.filter (fun report => same requested report.1)).elim .undetermined Prod.snd
+
+/-- Emit the selected effect only for established applicability. -/
+def Observation.whenEstablished (status : FactStatus) (effect : Effect) : Option Effect :=
+  if status == .established then some effect else none
+
+/-- The query exposes applicability and the effect, when established. -/
+abbrev Observation.OutcomeQuery (Context Evidence Effect : Type) :=
+  Context → Evidence → FactStatus × Option Effect
+
+/-- Keep applicability visible even when no effect has been established. -/
+def Observation.conclusion (status : FactStatus) (effect : Effect) : FactStatus × Option Effect :=
+  (status, Observation.whenEstablished status effect)
+
+/-- The selected rule supplies both its scope members and applicability.
+A request outside a closed scope cannot be established by case evidence.
+Keep the rule application transparent to the authoring dependency check. -/
+abbrev Observation.ruleOnMember [BEq Member] (rule : RulePair.Rule Facts Effect FactStatus)
+    (members : Effect → List Member) (requested : Member)
+    (facts : Member → Facts) : FactStatus :=
+  Observation.onMember (members rule.effect) requested (fun member => rule.activeStatus (facts member))
+
+/-- A closed right or duty may cover a source-derived member and ask for
+one separately observed qualification. -/
+abbrev Observation.MemberQualification := ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus
+
+abbrev Observation.qualifiedMember (rule : RulePair.Rule (FactStatus × FactStatus) Effect FactStatus)
+    (members : Effect → List ObjectId) (qualification : ObjectId) : Observation.MemberQualification :=
+  fun requested scope evidence =>
+    Observation.ruleOnMember rule members requested
+      (fun _ => (scope, Observation.read qualification evidence))
+
+/-- Check case evidence supplied for one source-bound scope. -/
+abbrev Observation.ScopeEvidence (Scope : Type) := Scope → (ObjectId → FactStatus) → FactStatus
+
+/-- Identify a complete source-ordered pair. A caller may distinguish
+absence of the bound pair from unresolved evidence of a valid pair. -/
+def Observation.orderedPair? (members : List Member) : Option (Member × Member) :=
+  match members with
+  | [first, second] => some (first, second)
+  | _ => none
+
+/-- A malformed source pair leaves the assessment unknown. -/
+abbrev Observation.withOrderedPair (members : List Member) (evaluate : Member → Member → FactStatus) : FactStatus :=
+  ((Observation.orderedPair? members).map (Function.uncurry evaluate)).getD .undetermined
+
+/-- Resolve an operand by one source binding. A second occurrence of the
+same key is ambiguous even if both occurrences name the same operand. -/
+def Observation.readBinding [BEq Key] (bindings : List (Key × Operand)) (requested : Key)
+    (observe : Operand → FactStatus) : FactStatus :=
+  match bindings.filter (fun entry => entry.1 == requested) with
+  | [(_, operand)] => observe operand
+  | _ => .undetermined
+
+/-- Resolve each compiled action at its actual occurrence, then read the
+overt subject of the clause owning that occurrence. Missing or ambiguous
+structure is a compilation error, not a missing fact about the individual.
+The returned keys and participants come from the same realized tree. -/
+def ClauseTree.conditionActors (tree : ClauseTree Component) :
+    Except ConditionError (List (Lean.Name × (ObjectId × Objects.ObjectRef))) := do
+  let plan ← tree.compileBoundConditions (Facts := ObjectId → FactStatus)
+  plan.inputs.mapM fun key => do
+    return (key, ← tree.conditionActorAt key)
+
+/-- A prohibition can safeguard a right or constrain a power. The link needs
+its own dated evidence. Its procedural facts are routed by the subjects of
+the actual source clauses, not by an author-provided argument list. -/
+def RelationClaims.linkedProhibition {Instant Model : Type} {Component : Type u}
+    (expected : NKind)
+    (base : RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus)
+    (source : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model
+      (RulePair.Rule (FactStatus × (BoundCondition → FactStatus)) (NKind × ObjectId) FactStatus))
+    (category : ObjectId)
+    (evidence : RelationClaims.EvidenceAt Instant) (holder : ObjectId) :
+    Except ConditionError (Except FactStatus (ObjectId × (NKind × ObjectId) ×
+      (NKind × ObjectId) × (ObjectId → FactStatus))) := do
+  let ban := field.select model.expected
+  unless source.matchesReading model.reading do throw .invalidScope
+  let actorEvidence : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus)
+      (BoundCondition → FactStatus) := inferInstance
+  let _ ← source.prepareConditions actorEvidence (sourceNode field.name)
+  let key : ObjectId ← match expected with
+    | .right => pure ⟨"relation.safeguards"⟩
+    | .power => pure ⟨"relation.restricts"⟩
+    | _ => throw ConditionError.incompatibleEffects
+  unless base.effect.1 == expected && ban.effect.1 == .prohibition do
+    throw ConditionError.incompatibleEffects
+  let scope := if evidence.hasUniqueMeaning base.effect.2 && evidence.hasUniqueMeaning ban.effect.2 then
+      ((evidence.answer key [(⟨"role.interest"⟩, base.effect.2),
+        (⟨"role.prohibited-action"⟩, ban.effect.2),
+        (⟨"role.holder-category"⟩, category)]).map FactStatus.ofBool).getD .undetermined
+    else FactStatus.undetermined
+  let identity :=
+    ((evidence.classificationAt holder (.category Objects.RelationClaims.identitySystem category)).map
+      FactStatus.ofBool).getD .undetermined
+  let observed := fun event roles action =>
+    ((evidence.answer action ((⟨"role.holder"⟩, holder) :: (⟨"role.event"⟩, event) :: roles)).map
+      FactStatus.ofBool).getD .undetermined
+  return (base.conclusion (scope, identity)).map fun interest =>
+    (holder, interest, ban.effect, fun event =>
+      let read := fun action org => match org with
+        | .category system kind => observed event
+            [(⟨"role.authoritySystem"⟩, system), (⟨"role.authority"⟩, kind)] action
+        | .object id => observed event [(⟨"role.authorityObject"⟩, id)] action
+        | .unidentified => .undetermined
+      let result := source.queryRule model field
+        (scope.and (identity.and (observed event [] ban.effect.2))) read
+        (evidence := actorEvidence) (agreement := none)
+      (result.toOption.map (·.status)).getD .undetermined)
+
+/-- Read a complete pair by the keys that bind its two facts to the rule.
+Source order can vary; missing, unrelated or duplicate keys leave the
+assessment unknown. -/
+def Observation.withNamedPair [BEq Key] (members : List Member) (key : Member → Key)
+    (first second : Key) (evaluate : Member → Member → FactStatus) : FactStatus :=
+  Observation.withOrderedPair members fun left right =>
+    if first == second then .undetermined
+    else if key left == first && key right == second then evaluate left right
+    else if key right == first && key left == second then evaluate right left
+    else .undetermined
+
+
+/-- Intersect the caller's scope with the party stipulated by the source. -/
+def Observation.partyScope (scope : FactStatus) (stipulated actual : ObjectId) : FactStatus :=
+  scope.and (FactStatus.ofBool (actual == stipulated))
+
+/-- Query one generated object-addressed predicate with the same validated
+condition plan. The first scope is the authority/party check, independent
+of the three case providers. No rule slots or node keys are authored. -/
+def ClauseTree.scopedPredicateQuery (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (authority : ObjectId)
+    (_valid : (tree.matchesReading model.reading &&
+      (tree.prepareConditions
+        (inferInstance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus))
+        (sourceNode field.name)).toOption.isSome) = true := by decide +kernel) :
+    ObjectId → FactStatus → (ObjectId → FactStatus) →
+      (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus :=
+  fun actual force belongs covers conduct =>
+    (tree.queryRule model field (Observation.partyScope force authority actual)
+      (⟨belongs, covers, conduct⟩ : ScopedPredicateEvidence)
+      (agreement := none)).toOption.map (·.status) |>.getD .undetermined
+
+
+/-- Assess a rule for one classified subject and qualify its effect using
+the same applicability. Qualification evidence is independent of the rule. -/
+def Observation.assessQualification (rule : RulePair.Rule (FactStatus × FactStatus) Effect FactStatus)
+    (subject : ObjectId × ObjectId) (plan : CompiledCondition Facts)
+    (observe : FactStatus → Evidence → Context → Facts) (scope : FactStatus)
+    (classify : ObjectId → ObjectId → FactStatus) (evidence : Evidence)
+    (context : Context) : FactStatus × FactStatus :=
+  let applies := rule.activeStatus (scope, Observation.read subject classify)
+  (applies, applies.and (plan.evaluate (observe applies evidence context)))
+
+/-- Check the source-ordered alternatives for a linked classification.
+The queried object and the authority of the link stay fixed across alternatives. -/
+def Observation.linkedClass (members : List ObjectId) (authority : ObjectId)
+    (refines : ObjectId → ObjectId → ObjectId → FactStatus) (object : ObjectId) : FactStatus :=
+  FactStatus.any (members.map fun member => Observation.read (object, member, authority) refines)
+
+/-- The case may supply assessed qualifications for particular bound classes.
+Keep the original reader for every other class. -/
+def Observation.refineClasses (classify : ObjectId → ObjectId → FactStatus)
+    (refinements : List (ObjectId × (ObjectId → FactStatus)))
+    (object category : ObjectId) : FactStatus :=
+  match refinements.lookup category with
+  | some assess => assess object
+  | none => classify object category
+
+/-- An eligible class can require several source facets of the same object. -/
+def Observation.allClasses (classes : List ObjectId)
+    (classify : ObjectId → ObjectId → FactStatus) (object : ObjectId) : FactStatus :=
+  FactStatus.all (classes.map (classify object))
+
+/-- Read each member against its own evidence path and one shared scope.
+The binding supplies the reported key and the ordered operands of the evidence. -/
+def Observation.forMembers [Observation Args Reader]
+    (scope : FactStatus) (members : List Member) (bind : Member → Key × Args)
+    (evidence : Reader) : List (Key × FactStatus) :=
+  members.map fun member =>
+    let (key, args) := bind member
+    (key, scope.and (Observation.read args evidence))
+
+/-- Adapt resolved observations to the generated positional rule input.
+The rule's type fixes the size; no article provides a second list of slots. -/
+class ObservedConditionInput (Input : Type) where
+  fromStatuses : List FactStatus → Option Input
+
+instance : ObservedConditionInput FactStatus where
+  fromStatuses
+    | [status] => some status
+    | _ => none
+
+instance [ObservedConditionInput Rest] : ObservedConditionInput (FactStatus × Rest) where
+  fromStatuses
+    | status :: rest => (status, ·) <$> ObservedConditionInput.fromStatuses rest
+    | [] => none
+
+/-- Identity-addressed observations adapt to a generated positional
+input through the same source bindings, without an author-owned tuple map. -/
+instance [ObservedConditionInput Rest] :
+    ConditionEvidence (ObjectId → FactStatus) (FactStatus × Rest) where
+  reader := (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- Independent case observations. A paired source qualification uses
+the related source operand, whereas a shared member qualification uses the
+current conjunct. The readers do not select or name any source nodes. -/
+private structure QualifiedMemberEvidence where
+  perMember : ObjectId → ObjectId → FactStatus
+  paired : Option (ObjectId → ObjectId → FactStatus) := none
+
+@[instance_reducible]
+private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
+    (member : ObjectId) (paired : Bool) : ConditionEvidence.{u} QualifiedMemberEvidence Input where
+  reader source category key := do
+    let object ← category.conditionObject
+    if paired then
+      let bound ← (source.boundCondition key).toOption
+      match bound.pairedObjects with
+      | [] => return fun facts => facts.perMember object member
+      | [related] => return fun facts => (facts.paired.map (fun read => read object related)).getD .undetermined
+      | _ => none
+    else return fun facts => facts.perMember object member
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- The positions come from the shared native coordination resolver, and
+each member supplies its own object binding. The calling rule determines
+whether repeated values are distinct legal occurrences. -/
+private def ClauseTree.coordinationObjects (group : ClauseTree Component)
+    (positions : List Nat) : Except ConditionError (List ObjectId) :=
+  positions.mapM fun position => do
+    let some member := group.children[position]? | throw .invalidScope
+    let some (_, object) := member.value.cat.objectBinding | throw .invalidScope
+    return object
+
+/-- Read the semantic head of a realized nominal argument, not any
+object mentioned inside a modifier. A directly bound nominal owns its value;
+an otherwise unbound phrase must have exactly one actual nominal head. -/
+def ClauseTree.nominalObject? (node : ClauseTree Component) : Option ObjectId := do
+  let category := node.value.cat
+  guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
+  if let some (_, object) := category.objectBinding then return object
+  let .phrase _ .projection := node.value | none
+  let [head] := node.children.filter (fun child =>
+    child.value.cat.dependency.isNone &&
+      (child.value.cat.linguistic == some (.lex .NOUN) ||
+       child.value.cat.linguistic == some (.lex .PROPN) ||
+       child.value.cat.linguistic == some (.lex .VERB)) &&
+      (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
+  -- A coordinated object is not a single nominal head.
+  guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
+  head.value.cat.objectBinding.map Prod.snd
+
+/-- A source clause's unique overt nominal subject. An absent or
+ambiguous subject cannot silently become the caller's party. -/
+def ClauseTree.subjectObject? (tree : ClauseTree Component) (clause : GornAddress) : Option ObjectId := do
+  let some roles := tree.argumentsAt? clause | none
+  let [(_, path)] := roles.filter (fun (role, _) => role == .nsubj || role == .csubj) | none
+  let some node := tree.subtreeAt path | none
+  ClauseTree.nominalObject? node
+
+/-- Gather actual shared subject/action/object frames from verbal
+coordination with a direct object. A conjunction of complete clauses
+or predicates that carry their own object is not this structure.
+This operation supplies grammatical roles only, not a legal effect. -/
+def ClauseTree.sharedPredicateArguments (tree : ClauseTree Component) :
+    Except ConditionError (List (PredicateArguments ObjectId ObjectId ObjectId)) := do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | throw .invalidScope
+  let groups := view.positionedSubtrees.filterMap fun (path, group) => do
+    guard (!path.toList.isEmpty && group.value.cat.linguistic == some (.lex .VERB) &&
+      group.value.cat.dependency.isNone)
+    let positions ← Tree.coordinationMembers group
+    let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+    guard (parent.value.cat.linguistic == some (.lex .VERB))
+    guard (parent.children.any (fun child => child.value.cat.dependency == some .obj))
+    return (path, positions)
+  if groups.isEmpty then throw .missingRoot
+  let rows ← groups.mapM fun (path, positions) => do
+    let some group := tree.subtreeAt path | throw .invalidScope
+    let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | throw .invalidScope
+    let [target] := parent.children.filter (fun child => child.value.cat.dependency == some .obj)
+      | throw .invalidScope
+    let some object := ClauseTree.nominalObject? target | throw .invalidScope
+    let some clause := ClauseTree.enclosingClauseAt? tree path | throw .invalidScope
+    -- Do not borrow the actor of an outer clause through an unmodeled
+    -- non-finite complement or modifier. Only the local predicate
+    -- projection and its explicit conjunct can share this overt subject.
+    unless ((List.range path.depth).filter (· > clause.depth)).all (fun depth =>
+      (tree.subtreeAt (path.take depth)).any (fun (node : ClauseTree Component) =>
+        node.value.cat.linguistic == some (.lex .VERB) &&
+          (node.value.cat.dependency.isNone || node.value.cat.dependency == some .conj))) do
+      throw .invalidScope
+    let some subject := ClauseTree.subjectObject? tree clause | throw .invalidScope
+    let actions ← ClauseTree.coordinationObjects group positions
+    return actions.map fun action => PredicateArguments.mk subject action object
+  return rows.flatten
+
+/-- Validate one actual coordination under the selected rule.
+Every local condition must be an explicitly distributive shared adjunct
+of that coordination. A move into one member's subtree is not a shared
+condition; a collective or unresolved reading must not be distributed. -/
+private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
+    (field : Lean.Name) : Except ConditionError (List ObjectId) :=
+  match tree.ruleOccurrence (sourceNode field) with
+  | .error problem => .error problem
+  | .ok (_, part, _) => do
+    let some view := part.layout.tree? (part.components.map (·.text)) | throw .invalidScope
+    let [(index, positions)] := view.children.zipIdx.filterMap (fun (node, i) =>
+      (Tree.coordinationMembers node).map (i, ·)) | throw .invalidScope
+    let some group := part.children[index]? | throw .invalidScope
+    let members ← ClauseTree.coordinationObjects group positions
+    unless members.eraseDups.length == members.length do throw .invalidScope
+    let conditions := part.positionedSubtrees.filterMap fun (path, node) =>
+      if node.value.cat.conditionInput.isSome then some path.toList else none
+    if conditions.isEmpty then throw .missingOperand
+    let edges := view.sharedAdjunctAttachments
+    unless conditions.all (fun path => positions.all (fun target =>
+      edges.any (fun edge => edge.distribution == .distributive && edge.target == [index, target] &&
+        edge.source.length == 1 && edge.source == path.take 1))) do throw .invalidScope
+    return members
+
+/-- Apply the existing generated rule to the actual typed coordination.
+The evidence provider sees the selected qualification and member. It
+cannot choose source paths, overwrite the member collection, or move an
+adjunct into another rule's scope. -/
+private def ClauseTree.queryQualifiedMembersWith [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (facts : QualifiedMemberEvidence) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) := do
+  let members ← tree.qualifiedMemberObjects field.name
+  members.mapM fun member => do
+    let paired := facts.paired.isSome
+    let answer ← tree.queryRule model field scope facts
+      (evidence := ConditionEvidence.forQualifiedMember member paired) (agreement := none)
+    -- A caller supplying paired facts needs an actual paired source
+    -- condition. A lost modifier must not degrade into a member lookup.
+    if paired then
+      unless answer.observations.any (fun (key, _) =>
+        (tree.boundCondition key).toOption.any (fun bound => bound.pairedObject?.isSome)) do
+        throw .invalidScope
+    return (answer.candidate.expected, member, answer.status)
+
+def ClauseTree.queryQualifiedMembers [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (observe : ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) :=
+  tree.queryQualifiedMembersWith model field scope ⟨observe, none⟩
+
+/-- The same query with an overt stipulated party and independently
+observed local source pairs. The party, paired modifier, and members come
+from the selected rule's realized clause, not enumerated author operands. -/
+def ClauseTree.queryQualifiedMembersForParty [ObservedConditionInput Input]
+    (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model (RulePair.Rule (FactStatus × Input) Effect FactStatus))
+    (scope : FactStatus) (party : ObjectId) (paired observe : ObjectId → ObjectId → FactStatus) :
+    Except ConditionError (List (Effect × ObjectId × FactStatus)) :=
+  match tree.ruleOccurrence (sourceNode field.name) with
+  | .error problem => .error problem
+  | .ok (path, _, _) => do
+    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+    let some subject := ClauseTree.subjectObject? tree clause | throw .invalidScope
+    tree.queryQualifiedMembersWith model field
+      (Observation.partyScope scope subject party) ⟨observe, some paired⟩
+
+end CnLaw.Syntax

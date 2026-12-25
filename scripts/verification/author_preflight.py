@@ -194,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
                               if path.startswith("CnLaw/Semantics/") and path.endswith(".lean")
                               and (ROOT / path).is_file() and not is_semantics_test(ROOT / path, ROOT))
             if authored:
-                run("lake", "build", "CnLaw.Syntax.Article")
+                run("lake", "build", "CnLaw.Kernel.Syntax.Article")
                 run(sys.executable, "scripts/verification/article_layer_advisory.py",
                     "--bindings", "--reject-unbound-content", *authored)
         check_term_dependencies(

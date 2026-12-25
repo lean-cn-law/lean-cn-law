@@ -17,7 +17,7 @@ import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
-import CnLaw.Kernel.InterpretiveAuthority
+import CnLaw.Kernel.Interpretation.Authority.Core
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -26,7 +26,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Kernel.Interpretation
+import CnLaw.Kernel.Interpretation.Core
 
 /-! 人工核对的具体法源证明与回归。生成入口保留这些审查过的原始证明。 -/
 

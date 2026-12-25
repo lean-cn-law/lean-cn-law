@@ -177,9 +177,9 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 本批第二阶段：九项新增发现式审查调用与原两项合计11组、113项独立执行全部通过。第67(9)项提名/决定人选9项、第59条开放用语6项（另有模型反向等价证明，常量真/假均实际变异失败）、第90(2)条与2023年立法法91(1)重合规章权限15项、第60条通常选举截止日期10项。跨法绑定声明主法源及配套法源，按两份确切版本快照选择已有下游生成叶，不制造循环；两法各自主体范围不等同。删配套法源会令既有审查调用消失并被基线检出。期限定点以真实2018输入及合成日历日期区分月、日、触发、工作日缺证；不推广至未核定的工作日规则。`@[legal_source]` 从编译环境发现12个明确来源声明；新增只有法源而无绑定的变异报告待核验，纯辅助函数不冒充未通过的法律模型，未标记的25个候选模块仍为未分类而非覆盖率分母。表中其他未迁移、历史Norm缺口及全库登记清理仍待处理，不能据此宣称七类全面覆盖。
 
-法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `LawIdentity`、`Provision`、`SourceText`，唯一直接依赖 `CnLaw.Kernel.Basic`；模型和迁移适配类型归入纯 `CnLaw/Kernel/LegalModel.lean`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LegalModel.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
+法源类型归位：`CnLaw/Kernel/Source/LawSource.lean`（`CnLaw.LawSource`）提供 `LawIdentity`、`Provision`、`SourceText`，唯一直接依赖 `CnLaw.Kernel.Basic`；模型和迁移适配类型归入纯 `CnLaw/Kernel/Interpretation/Model.lean`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LegalModel.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
 
-属性模块 `CnLaw/Kernel/LegalModel/Attributes.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
+属性模块 `CnLaw/Kernel/Metadata/Declarations.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
 
 登记状态与属性：所有作者标记统一改为 `@[law_binding]`（无旧属性别名）。`LawIdentity` 明确区分 `.registered id` 和 `.pending customKey officialTitle`；后者仍携带版别、条款及原文，即使临时键恰等于正式 ID，也只能报告待登记。全国骨架索引的正式法名精确匹配提示候选和 Norm 模块文件是否存在，明确不确认候选的版别/条款或法律含义；确认后由作者显式改为 `.registered`。已登记但无 Norm 模块、版本未复核、缺审核回归分别报告，不能相互替代。`python3 scripts/build_norm_verify.py --report` 重用仓库普通模型清单进行全库属性发现，不生成或更改文件。PR CI 以 `continue-on-error` 输出建议性报告，不引入合并门槛；实际对照仍须独立运行 `lake build CnLaw.Generated.NormVerify`。
 

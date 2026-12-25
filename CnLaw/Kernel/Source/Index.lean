@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Basic
+import CnLaw.Kernel.Source.Basic
 
 /-!
 # CnLaw.Kernel.Index — 全法典结构一致性与开放纹理统计函数

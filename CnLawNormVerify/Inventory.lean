@@ -131,11 +131,11 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   let kind := cmd.getKind
   if attributeMetadata && kind == ``Parser.Command.initialize then return #[]
   -- AI: Recognize only the project-owned grammar registrations and rule targets.
-  let articleGrammar := (`CnLaw.Syntax.Authoring).isPrefixOf syntaxModule ||
-    [`CnLaw.Syntax.Reference.Terminology, `CnLaw.Syntax.Reference.Interpretations,
-      `CnLaw.Syntax.Source.Article].contains syntaxModule
-  let clauseGrammar := syntaxModule == `CnLaw.Syntax.Model.Sentence
-  let editionGrammar := syntaxModule == `CnLaw.Syntax.Source.EditionRegistry
+  let articleGrammar := (`CnLaw.Kernel.Syntax.Compiler).isPrefixOf syntaxModule ||
+    [`CnLaw.Kernel.Syntax.Reference.Terminology, `CnLaw.Kernel.Syntax.Reference.Interpretations,
+      `CnLaw.Kernel.Syntax.Source.Article].contains syntaxModule
+  let clauseGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Model.Sentence
+  let editionGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Source.EditionRegistry
   let actionGrammar := syntaxModule == `CnLaw.Semantics.Shared.ActionVocabulary
   if kind == ``Parser.Command.syntax then
     let keyword := ((cmd[7][0][0].isStrLit?).getD "").trimAscii.toString
@@ -177,7 +177,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
         (actionGrammar && keyword == "shared_action_names") || (editionGrammar && ["edition_keys", "edition_family"].contains keyword)) then
       return #[]
   -- AI: The one inline term macro spells and projects the same ClauseField.
-  if syntaxModule == `CnLaw.Kernel.LegalModel.EditionBindings &&
+  if syntaxModule == `CnLaw.Kernel.Source.EditionBindings &&
       kind == `Lean.Parser.Command.macro && cmd.getArgs.size == 9 &&
       cmd[7].getArgs.size == 2 && cmd[7][0][1][0].isStrLit? == some "clause_field " &&
       cmd[7][1][0][0].getId == `field && cmd[7][1][1][0].getId == `ident &&
@@ -319,7 +319,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     let fileMap := source.toFileMap
     let mut spans : Std.HashMap ByteSpan (Option ByteSpan) := {}
     for cmd in commands do
-      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.LegalModel.Attributes)
+      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.Metadata.Declarations)
         (compatibilityMetadata := mod == `CnLaw.Kernel.TemporalValidity ||
           mod == `CnLaw.Generated.DatedReferenceData) (syntaxModule := mod) with
       | .error message => throw <| IO.userError s!"{mod}: {message}"
@@ -347,7 +347,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     -- The one attribute-registration module may use initialize, but it must not
     -- produce any theorem or axiom (including private or generated ones).
     if let some idx := env.getModuleIdxFor? name then
-      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.LegalModel.Attributes then
+      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.Metadata.Declarations then
         if ci.isTheorem || (match ci with | .axiomInfo _ => true | _ => false) then
           throwError "Attribute metadata module must not produce theorem or axiom: {name}"
     unless ci.isTheorem && !isPrivateName name && !env.isProjectionFn name do
@@ -652,7 +652,7 @@ def collectModuleImportsFile (reqPath : System.FilePath) : CommandElabM Unit := 
   liftIO <| IO.println (Json.mkObj rows.reverse).compress
 
 /-- Parse Lean attribute names from a JSON request file `[{"label": "...", "source": "..."}, ...]`
-    using Lean's own module parser. Callers importing `CnLaw.Kernel.LegalModel.Attributes` get
+    using Lean's own module parser. Callers importing `CnLaw.Kernel.Metadata.Declarations` get
     full support for custom parametric attributes such as `@[legal_auxiliary "..."]`.
     If an individual entry uses module-local syntax that fails standalone parsing, emit `null`
     for that entry so the caller can apply a safe fallback without aborting the batch. -/

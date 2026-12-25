@@ -1,13 +1,14 @@
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.LegalModel.EditionBindings
-import CnLaw.Kernel.LegalModel.StructuredProjection
-import CnLaw.Kernel.LegalModel.TemporalQuery
-import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Tree.Projection
-import CnLaw.Syntax.Source.Continuity
-import CnLaw.Syntax.Query.Conditions
-import CnLaw.Syntax.Tree.SharedAdjunct
-import CnLaw.Syntax.Model.ReviewVocabulary
+import CnLaw.Kernel.Source.EditionBindings
+import CnLaw.Kernel.Source.StructuredProjection
+import CnLaw.Kernel.Temporal.Query
+import CnLaw.Kernel.Normative.Norm
+import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
 
 
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple

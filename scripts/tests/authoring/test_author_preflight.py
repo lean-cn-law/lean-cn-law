@@ -32,7 +32,7 @@ class AuthorPreflightChecks(unittest.TestCase):
             self.assertEqual(preflight.main(["--structure", article]), 0)
         self.assertEqual([call.args for call in run.call_args_list[:3]], [
             (sys.executable, "scripts/verification/check_architecture_imports.py", "--base", "base"),
-            ("lake", "build", "CnLaw.Syntax.Article"),
+            ("lake", "build", "CnLaw.Kernel.Syntax.Article"),
             (sys.executable, "scripts/verification/article_layer_advisory.py",
              "--bindings", "--reject-unbound-content", article),
         ])

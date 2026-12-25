@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from verification.check_architecture_imports import (
     check_imports, module_roles, read_graph, require_generic_imports,
     require_lean_semantics_sources, require_production_test_boundary, require_repository_test_imports,
-    require_test_layout,
+    require_test_layout, require_syntax_runtime_boundary, require_canonical_kernel_imports,
+    deprecated_kernel_modules, require_main_kernel_paths,
 )
 
 
@@ -70,13 +71,59 @@ class ArchitectureImports(unittest.TestCase):
 
     def test_generic_lean_tools_and_tests_cannot_import_any_law_module(self):
         fixtures = "tests.semantics.ExactText"
-        syntax = "CnLaw.Syntax.Article"
+        syntax = "CnLaw.Kernel.Syntax.Article"
         law = "CnLaw.Semantics.FutureLaw.Article"
         graph = {fixtures: {syntax}, syntax: set()}
         require_generic_imports(graph, {fixtures})
         graph[syntax].add(law)
         with self.assertRaisesRegex(ValueError, f"{fixtures}.*{syntax}.*{law}"):
             require_generic_imports(graph, {fixtures})
+
+    def test_runtime_syntax_must_not_reach_authoring(self):
+        tree = "CnLaw.Kernel.Syntax.Tree.Core"
+        query = "CnLaw.Kernel.Syntax.Query.Effects"
+        compiler = "CnLaw.Kernel.Syntax.Compiler.Command"
+        entry = "CnLaw.Kernel.Syntax.Article"
+        graph = {tree: set(), query: {tree}, compiler: {query}, entry: {compiler}}
+        require_syntax_runtime_boundary(graph)
+        with self.assertRaisesRegex(ValueError, "Runtime syntax imports authoring"):
+            require_syntax_runtime_boundary({**graph, "CnLaw.Kernel.Logic.FactStatus": {compiler}})
+        for target in (compiler, entry):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "Runtime syntax imports authoring"):
+                require_syntax_runtime_boundary({**graph, tree: {target}})
+        with self.assertRaisesRegex(ValueError, "Runtime syntax imports authoring"):
+            require_syntax_runtime_boundary({**graph, tree: {"Bridge"}, "Bridge": {entry}})
+
+    def test_canonical_kernel_cannot_reach_a_deprecated_entry(self):
+        shim, model, compiler = ("CnLaw.Kernel.Old", "CnLaw.Kernel.Normative.Model", "CnLaw.Kernel.Syntax.Compiler.Command")
+        graph = {shim: {model}, model: set(), compiler: {model}, "OldLaw": {shim}}
+        require_canonical_kernel_imports(graph, {shim})
+        for bad in ({**graph, model: {shim}}, {**graph, compiler: {"Bridge"}, "Bridge": {shim}}):
+            with self.assertRaisesRegex(ValueError, "Canonical kernel imports deprecated entry"):
+                require_canonical_kernel_imports(bad, {shim})
+
+    def test_deprecated_entry_is_detected_from_source_not_a_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            legacy = Path("CnLaw/Kernel/Old.lean")
+            model = Path("CnLaw/Kernel/New.lean")
+            (root / legacy).parent.mkdir(parents=True)
+            (root / legacy).write_text('import CnLaw.Kernel.New\n\ndeprecated_module "Use New"\n')
+            (root / model).write_text('-- deprecated_module "not an attribute"\ndef model := 1\n')
+            self.assertEqual(deprecated_kernel_modules(root, [legacy, model]), {"CnLaw.Kernel.Old"})
+
+    def test_moved_main_entry_still_imports_the_actual_public_declaration(self):
+        repo = Path(__file__).resolve().parents[3]
+        for module, deprecated in (("CnLaw.Kernel.Norm", True), ("CnLaw.Kernel.Normative.Norm", False)):
+            with self.subTest(module=module):
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=repo,
+                                        input=f"import {module}\n#check CnLaw.NKind.duty\n", text=True, capture_output=True)
+                output = result.stdout + result.stderr
+                self.assertEqual(result.returncode, 0, output)
+                self.assertIn("CnLaw.NKind.duty : CnLaw.NKind", output)
+                self.assertEqual("has been deprecated" in output, deprecated, output)
+                if deprecated:
+                    self.assertIn("Use CnLaw.Kernel.Normative.Norm instead", output)
 
     def test_repository_test_edges_do_not_enter_formalized_semantics(self):
         fixture = "tests.semantics.Example"
@@ -125,14 +172,14 @@ class ArchitectureImports(unittest.TestCase):
     def test_source_graph_rejects_reverse_path_to_compatibility(self):
         article = Path("CnLaw/Semantics/Example/Article.lean")
         compatibility = article.with_name("Compatibility.lean")
-        helper = Path("CnLaw/Syntax/ExampleHelper.lean")
+        helper = Path("CnLaw/Kernel/Syntax/ExampleHelper.lean")
         files = [article, compatibility, helper]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for path in files:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / article).write_text(
-                "import CnLaw.Syntax.ExampleHelper\nformalized_article sample where\n",
+                "import CnLaw.Kernel.Syntax.ExampleHelper\nformalized_article sample where\n",
                 encoding="utf8",
             )
             (root / compatibility).write_text(

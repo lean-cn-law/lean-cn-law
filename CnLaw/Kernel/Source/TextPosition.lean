@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Basic
+import CnLaw.Kernel.Source.Basic
 import CnLaw.Kernel.Temporal.TemporalValidity
 
 namespace CnLaw

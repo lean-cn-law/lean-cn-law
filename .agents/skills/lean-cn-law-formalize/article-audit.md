@@ -317,7 +317,7 @@ python3 scripts/verification/embedded_article_tests.py --verify CnLaw/Semantics/
 
 ## 作者入口盘点
 
-按 [条文语法](../../../CnLaw/Syntax/Article.lean)、[版别登记](../../../CnLaw/Syntax/Source/EditionRegistry.lean) 和[旧句入口](../../../CnLaw/Syntax/Model/Sentence.lean) 核对。词和短语已经共用一个窗口语法及选版入口。两者都可以只写 `through`，省略的起点取所属句的首版。句级或条级的出现范围由其上层约束，法源地址由 `source` 独立登记。
+按 [条文语法](../../../CnLaw/Kernel/Syntax/Article.lean)、[版别登记](../../../CnLaw/Kernel/Syntax/Source/EditionRegistry.lean) 和[旧句入口](../../../CnLaw/Kernel/Syntax/Model/Sentence.lean) 核对。词和短语已经共用一个窗口语法及选版入口。两者都可以只写 `through`，省略的起点取所属句的首版。句级或条级的出现范围由其上层约束，法源地址由 `source` 独立登记。
 
 先查锁定版 Linglib 的树、中心语与组合解释，再判断是否要手写。对照以下分工。
 
@@ -370,7 +370,7 @@ python3 scripts/verification/embedded_article_tests.py --verify CnLaw/Semantics/
 | `[名称]`、`[左, 右]` | 部分推导 | 直属唯一关系可复用。跨支、歧义及多义连接不能用最近词替代。 |
 | 短语根的 `(名称 := 值)`、`⟨表达式⟩` | 保留显式关系 | 叶节点的旧括号绑定已移除，按需使用 `model`、`use_term` 或 `as`。 第 009、012 条给出手段与两类行为的关系，第 042 条指明途径与措施的关系，词类不能决定关系两端或构造函数。第 001 条末句的 `ClauseTree.word` 保留独立的分类用途与 `.temporalConcept` 审阅投影，普通术语引用的 `.term` 不能替代。 |
 | `=>`、逗号后的审阅记录、句头模型 | 部分推导 | 省同名词值、可从子节点取得的参数和重复接线。保留解释、字段选择、读法、范围和不能从树得到的法律结论。这些记录字段不是新的宏。 |
-| `⊩[ ]` | 保留为可选记法 | [Projection](../../../CnLaw/Syntax/Tree/Projection.lean) 的肯定证据查询。否定与缺证仍用三态查询，不能从有语法节点推知事实成立。 |
+| `⊩[ ]` | 保留为可选记法 | [Projection](../../../CnLaw/Kernel/Syntax/Tree/Projection.lean) 的肯定证据查询。否定与缺证仍用三态查询，不能从有语法节点推知事实成立。 |
 
 第 004 条用“民族”取对象证据，用“歧视”“压迫”分别取行为证据，用“破坏”“制造”分别核对团结、分裂。第 037 条第三款只选“拘禁”“剥夺”“限制”“搜查”作为行为输入，同句的“禁止”是模态，“非法”需独立核定。不能把所有动词或所有对象编号当作证据键。
 
@@ -393,9 +393,9 @@ Linglib 的 `Data/UD/DepRel.lean` 把后续并列项（`conj`）接到首项，�
 | 括号树、竖线后的任意项 | 技术夹具兼容，正式作者写缩进树。不能把不透明表达式当作可分析的子树。 |
 | `at_slot` | 正式文件禁写。由节点和父路径产生内部锚点，保留独立错挂反例。 |
 | `register_term_models` | 低层目录测试，作者通过术语定义提供候选，避免另建一表。 |
-| `reviewed_clause … of … at .retained … aliases_by_edition …` | [旧句入口](../../../CnLaw/Syntax/Model/Sentence.lean) 用于生成版次读者。正式条文不手写。 |
+| `reviewed_clause … of … at .retained … aliases_by_edition …` | [旧句入口](../../../CnLaw/Kernel/Syntax/Model/Sentence.lean) 用于生成版次读者。正式条文不手写。 |
 | `with_review_adapter` | 仅兼容特殊审阅类型。投影不同不能按词面合并。 |
-| `clause_field` | [版次字段](../../../CnLaw/Kernel/LegalModel/EditionBindings.lean) 从 Lean 投影同时取声明名和取值函数。只供展开。 |
+| `clause_field` | [版次字段](../../../CnLaw/Kernel/Source/EditionBindings.lean) 从 Lean 投影同时取声明名和取值函数。只供展开。 |
 | `term_declaration_id%` | 取得术语声明身份，不能用词面代替。 |
 | `formalized_node_id%` | 校验确实来自生成节点，不能接受任意同名定义。 |
 | `owned_organization_word%` | 记录定义机关的词节点。作者不另填归属表。 |
@@ -450,7 +450,7 @@ Linglib 的 `Data/UD/DepRel.lean` 把后续并列项（`conj`）接到首项，�
 | `formalized_node_payload` | 用于查验节点归属，避免接受同名的树外值。 |
 | `node_competition_report` | 标记实际证书，须与应有候选独立对照。 |
 
-实现入口见 [Article](../../../CnLaw/Syntax/Article.lean)、[EditionRegistry](../../../CnLaw/Syntax/Source/EditionRegistry.lean)、[属性与机关索引](../../../CnLaw/Kernel/LegalModel/Attributes.lean)、[机关身份与分类证据](../../../CnLaw/Kernel/Entity/OrganizationIdentity.lean)、[Norm 发现](../../../CnLawNormVerify/ArticleAlignment.lean) 和[层级审查](../../../CnLawNormVerify/ArticleLayers.lean)。Linglib 的 `DependencyGraph.ofArcs` 接受给定依存边，不能决定某条法律的修饰边。先沿现有 `PhraseStructure.Tree` 和 Gorn 地址取值，不为这些入口另建依存树。
+实现入口见 [Article](../../../CnLaw/Kernel/Syntax/Article.lean)、[EditionRegistry](../../../CnLaw/Kernel/Syntax/Source/EditionRegistry.lean)、[属性与机关索引](../../../CnLaw/Kernel/Metadata/Declarations.lean)、[机关身份与分类证据](../../../CnLaw/Kernel/Entity/OrganizationIdentity.lean)、[Norm 发现](../../../CnLawNormVerify/ArticleAlignment.lean) 和[层级审查](../../../CnLawNormVerify/ArticleLayers.lean)。Linglib 的 `DependencyGraph.ofArcs` 接受给定依存边，不能决定某条法律的修饰边。先沿现有 `PhraseStructure.Tree` 和 Gorn 地址取值，不为这些入口另建依存树。
 
 已退出作者入口的旧写法包括 `as_value`、`history_suffixes`、作者句级 `at .retained`、`reviewed_clause of_temporal`、`model_word`、`model_phrase`、`bind_selected`、`collect_selected` 和 `locate_sources`。不要另加同义入口。
 

@@ -1,8 +1,8 @@
-import CnLaw.Syntax.Article
-import CnLaw.Syntax.Tree.Projection
-import CnLaw.Syntax.Source.EditionRegistry
-import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LegalModel.TemporalQuery
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Temporal.Query
 import CnLaw.Kernel.Entity.ActorIdentityEvidence
 
 /-! Executable example for the author guide. The rule and sources are synthetic. -/

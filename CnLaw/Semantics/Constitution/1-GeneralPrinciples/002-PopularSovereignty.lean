@@ -1,12 +1,13 @@
-import CnLaw.Kernel.LegalModel.MediatedAction
-import CnLaw.Kernel.LegalModel.EditionBindings
-import CnLaw.Kernel.LegalModel.StructuredProjection
-import CnLaw.Kernel.LegalModel.TemporalQuery
-import CnLaw.Syntax.Verification.Completeness
-import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Tree.Projection
-import CnLaw.Syntax.Source.Continuity
-import CnLaw.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Entity.MediatedAction
+import CnLaw.Kernel.Source.EditionBindings
+import CnLaw.Kernel.Source.StructuredProjection
+import CnLaw.Kernel.Temporal.Query
+import CnLaw.Kernel.Syntax.Verification.Completeness
+import CnLaw.Kernel.Normative.Norm
+import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Query.Conditions
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 

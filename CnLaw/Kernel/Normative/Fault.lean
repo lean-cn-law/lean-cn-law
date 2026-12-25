@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Basic
+import CnLaw.Kernel.Source.Basic
 
 /-!
 # CnLaw.Kernel.Fault — 法律缺陷与逻辑隐患分类体系

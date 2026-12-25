@@ -60,7 +60,7 @@
 截至本次核对，[#2242](https://github.com/lean-cn-law/lean-cn-law/pull/2242) 仍为 Draft，头提交 [932fd644](https://github.com/lean-cn-law/lean-cn-law/commit/932fd6441e09f2039d81d733dddd272fa967ee74)，GitHub 显示存在合并冲突。以下依据该版源码，未把草稿接口当作主线已发布能力。
 
 - [术语查询和新增候选核验](https://github.com/lean-cn-law/lean-cn-law/blob/932fd6441e09f2039d81d733dddd272fa967ee74/scripts/query_terminology.py#L172-L274) 提供候选、字段引用与逐对证明检查。引用可用于筛选待核对象。
-- [节点级差异证明](https://github.com/lean-cn-law/lean-cn-law/blob/932fd6441e09f2039d81d733dddd272fa967ee74/CnLaw/Kernel/Interpretation.lean#L347-L420) 已有 `DifferenceAt.through` 和 `sameJudgmentHere`。前者要求给出上层确定差异，后者仅证明固定输入同值。
+- [节点级差异证明](https://github.com/lean-cn-law/lean-cn-law/blob/932fd6441e09f2039d81d733dddd272fa967ee74/CnLaw/Kernel/Interpretation/Core.lean#L347-L420) 已有 `DifferenceAt.through` 和 `sameJudgmentHere`。前者要求给出上层确定差异，后者仅证明固定输入同值。
 - 主线可先用 `EquivalentOn`、`DisagreeOn` 和专题定理完成比较。含未定的判断须另核完整状态。等接口稳定后再接入节点传递和复核导出，不在主线复制草稿内核。
 
 **协作建议，尚未确认派工。** maix00 主导声明、术语索引与节点证明。Shinyeiceblue 已基于既有候选补齐逐对区分证明，复用、构造与压缩见证，并在 [#2534 回测](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20479719) 给出信息论下界。我们负责专题判断、影响分析、保持证明和旧结论复用示范。后续汇总方式再与维护者商定。

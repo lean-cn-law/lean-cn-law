@@ -36,7 +36,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
    - 正式规范先查[规范关系与术语复用](normative-relations.md)：区分行为、通用模态、具体规范及其履行；道德理由不自动成为法定义务。
    - 先在每层标清内部关系。直属修饰标记可沿用 `.adjunction`，同层首项后各项均标 `.conj`、成员稳定且仅末项前有一个连词时，连词可直接写 `| CCONJ "和"`，也可加审阅说明。固定的单一 `as` 组若全是与父层同词性的名词或动词模型，或名词组内全为专名模型、仅末项前有一个连词，中间用标点分隔，可整组省略 `.conj`。不要只省其中一项。复杂并列先分清成员、共同中心词与修饰范围；不能仅按同层出现推断连词范围。需要明确指向父关系时用 `[]`。同层并列使用原生 `.conj` 和实际标点；顿号只表示句法位置，不另外构造两项关系的法律模型。只在部分版次印出的结构词可写 `[] through .amended1999` 等，在该词处登记出现范围并沿用同一个父层关系。只表示句法时，由父层已标明的修饰或直接并列结构生成原文定位，不另建法律模型（见第二条的「的」「和」「，」）。不靠字面猜含义，也不越过直接父层。
 7. **逐层核对原文标注。** 每个句子和短语在节点行尾写 `-- AI 层级原文：层级｜原文`。超过 120 显示列或已有行尾注释时，紧跟在节点下一行，缩进两格，位于子节点之前。分版显示以未限定起点的分支为预览，各版另核；带引号的词叶（含 `PROPN`）不加层级标注。一个原句有多个分句时仍用一棵整句树，把分句留在树内。 节点的说明及其他必要审阅字段紧跟本节点的「AI 层级原文」注释，另起一行并缩进两格（如 `, { description := "…" }`），再展开子节点。不得把同一节点的说明放到末尾，使它和节点头相隔多个子层；仅在迁移期间接受旧的尾部写法。
-   - 在仓库根目录先用 `lake build CnLaw.Syntax.Article` 准备检查器的导入，再运行 `python scripts/verification/article_layer_advisory.py <本次修改的Lean文件>`。有缺失或过时提示时加 `--fix` 从树生成注释，再去掉 `--fix` 复跑。
+   - 在仓库根目录先用 `lake build CnLaw.Kernel.Syntax.Article` 准备检查器的导入，再运行 `python scripts/verification/article_layer_advisory.py <本次修改的Lean文件>`。有缺失或过时提示时加 `--fix` 从树生成注释，再去掉 `--fix` 复跑。
    - 交付前确认确实检查到本次条文和层级且没有 `ADVISORY`；不能只看退出码。此检查只核对显示用的原文标注，不阻塞 CI，也不代替法源忠实度和句法核对。
 
 8. **新条文同时交可运行的回归。** 宪法逐条回归放在条文源文件末尾的 `CNLAW-EMBEDDED-TESTS` 注释块，由验证脚本提取执行，不进入正式构建。跨条回归保留在 `CnLaw/Semantics/Constitution/Tests/`。核原文与版次、附着范围、确切标识，以及成立、明确否定和缺证三种结果；验证脚本自动发现并校验嵌入测试，无需登记。用能编译的错挂或错并列变异验证回归确实失败。逐个核对原文主体、条件、例外和否定是否改变最终结果；[用只改一项的反例验测试](syntax-worked-examples.md#检查条件有没有接进最终查询)，不把模型值当作预期。
@@ -70,10 +70,10 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 | 法律建模需求 | 优先复用的 Kernel / Shared 模块 |
 |---|---|
 | 法定节假日、调休与工作日历 | `CnLaw/Kernel/Temporal/StatutoryHolidayCalendar.lean`（参考 `CnLaw/Examples/PrcStateCouncilHolidays2024To2025.lean`）、`CnLaw/Kernel/Temporal/TimePeriod.lean`、`CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean` |
-| 精确金额（分）、按比例清偿与多级顺位 | `CnLaw/Kernel/Basic.lean`、`CnLaw/Kernel/Normative/Allocation.lean`、`CnLaw/Semantics/Shared/StatutoryAllocation.lean` |
+| 精确金额（分）、按比例清偿与多级顺位 | `CnLaw/Kernel/Source/Basic.lean`、`CnLaw/Kernel/Normative/Allocation.lean`、`CnLaw/Semantics/Shared/StatutoryAllocation.lean` |
 | 法定人数、表决比例与差额选举可解性 | `CnLaw/Kernel/Quantitative/VotingThreshold.lean`、`CnLaw/Semantics/Shared/StatutoryVoting.lean` |
 | 数值界限、阶梯切换与开放列举 | `CnLaw/Kernel/Quantitative/ThresholdChange.lean`、`CnLaw/Kernel/Normative/RulePair.lean`、`CnLaw/Semantics/Shared/{NumericBounds,OpenEnumeration,ComparisonConditions}.lean` |
-| 版本身份、时间效力、法源、条文沿革与映射组合子 | `CnLaw/Kernel/Temporal/{Edition,TemporalValidity}.lean`、`CnLaw/Kernel/Source/TextPosition.lean`、`CnLaw/Kernel/{LawSource,LegalModel}.lean`、`CnLaw/Kernel/LegalModel/Builders.lean`（含 `Reading.literal`、`EnumerationMapping.single`/`.ofEntries`、`decodeWrapped`/`decodeStripped`/`decodeSplit` 及 `.penalty`/`.effect` 投影） |
+| 版本身份、时间效力、法源、条文沿革与映射组合子 | `CnLaw/Kernel/Temporal/{Edition,TemporalValidity}.lean`、`CnLaw/Kernel/Source/TextPosition.lean`、`CnLaw/Kernel/{LawSource,LegalModel}.lean`、`CnLaw/Kernel/Interpretation/Builders.lean`（含 `Reading.literal`、`EnumerationMapping.single`/`.ofEntries`、`decodeWrapped`/`decodeStripped`/`decodeSplit` 及 `.penalty`/`.effect` 投影） |
 | 国家机构、地域、授权层级与多解释 | `CnLaw/Kernel/{Organization,InterpretiveAuthority,Interpretation,InterpretationReview}.lean`、`CnLaw/Kernel/Entity/OfficeHolding.lean`（`Organization.lean` 含机构与地域边界类型） |
 | 旧共享动作兼容，以及已有主题、限定与关系原语 | `CnLaw/Semantics/Shared/{ActionVocabulary,PublicAffairs,QuantityCriteria,Relations,ActionManners}.lean` |
 
@@ -130,7 +130,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
   - **24 路并行全法域深度建模与 NormVerify 三步协同**：
     1. **按整法零冲突分片选法与全文就位**：运行 `python scripts/semantic_coverage.py --uncovered` 与 `python scripts/normverify_triage.py --high-yield` 按 `law_id` 划分互不重叠工作范围，对未入库全国法律运行 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned` 固定官方全文；
     2. **深度建模、变异检验与零冲突覆盖登记**：遵循反隐藏冲突铁律完成 Lean 4 正面规则或反例证明后，运行 `python scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived`，并将语义覆盖登记写入单法分片 `data/semantic_coverage/<cn_XX_YYY>.json`（严禁手改 `results/faults.json`、`proof_index_part_*.json` 或 `results/unified_defects_ledger.json`；疑似缺陷扫描与 `data/defect_findings/` 分片校验工具待配套疑似缺陷台账分片 PR #2731 合入后启用）；
-    3. **逐条原文—规则机器核验闭环**：用 `python scripts/normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file <Module.lean>`、`CnLaw/Kernel/LegalModel/Builders.lean` 与 `python scripts/normverify_fast.py --module <CnLaw.Semantics....> --worker-overlay <tmp_dir>` 完成单法注册与 `CnLaw/Generated/<Dept>/<SXXX>/NormVerify.lean` 核验。
+    3. **逐条原文—规则机器核验闭环**：用 `python scripts/normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file <Module.lean>`、`CnLaw/Kernel/Interpretation/Builders.lean` 与 `python scripts/normverify_fast.py --module <CnLaw.Semantics....> --worker-overlay <tmp_dir>` 完成单法注册与 `CnLaw/Generated/<Dept>/<SXXX>/NormVerify.lean` 核验。
 
 ## 三、专题路径与提交检查
 专题分支保持 `CnLaw.lean` 和 `CnLaw/AxiomAudit.lean` 与基线相同。CI 从源码发现生产模块，按实际定理生成审计输入。合入后统一同步清单。在同步前，直接导入新增模块，不依赖 `import CnLaw` 已经收录它。

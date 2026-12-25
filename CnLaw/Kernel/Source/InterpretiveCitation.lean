@@ -1,5 +1,5 @@
-import CnLaw.Kernel.InterpretiveAuthority
-import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.Interpretation.Authority.Core
+import CnLaw.Kernel.Interpretation.Model
 
 /-! Exact typed citations attach authoritative instruments to one independently
 registered target. Neither a title nor a proof about the instrument's authority

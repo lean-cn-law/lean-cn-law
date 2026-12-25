@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
@@ -557,7 +558,7 @@ end CnLaw.Semantics.Constitution.CollectiveEconomy
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
-import CnLaw.Syntax.Tree.SharedAdjunct
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 
 open CnLaw CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CollectiveEconomy

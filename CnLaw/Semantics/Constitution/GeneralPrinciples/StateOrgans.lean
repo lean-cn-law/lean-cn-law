@@ -1,11 +1,11 @@
-import CnLaw.Kernel.LegalModel.EditionBindings
-import CnLaw.Kernel.LegalModel.StructuredProjection
-import CnLaw.Kernel.LegalModel.TemporalQuery
+import CnLaw.Kernel.Source.EditionBindings
+import CnLaw.Kernel.Source.StructuredProjection
+import CnLaw.Kernel.Temporal.Query
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.RulePair
-import CnLaw.Syntax.Tree.Projection
-import CnLaw.Syntax.Source.Continuity
-import CnLaw.Syntax.Tree.SharedAdjunct
+import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary

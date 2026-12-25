@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import Lean.Meta.Eval
 import Lean.Meta.Reduce
 import Lean.Meta.PPGoal

@@ -1,0 +1,538 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries
+
+/-! Observation of legal effects and reusable structured action relations. -/
+namespace CnLaw.Syntax
+
+open CnLaw.Organization
+open Objects (ObjectId)
+
+/-- Run one source rule for the directly selected objects. The case scope
+and classification are shared; a qualification must be observed separately
+for every object. Keep the effect even when an observation is unresolved. -/
+def Observation.qualifiedMembers
+    (rule : RulePair.Rule (FactStatus × Classification × FactStatus) Effect FactStatus)
+    (members : List ObjectId) (qualification : ObjectId)
+    (scope : FactStatus) (classification : Classification) (observe : ObjectId → ObjectId → FactStatus) :
+    List (Effect × ObjectId × FactStatus) :=
+  members.map fun member =>
+    (rule.effect, member, rule.activeStatus (scope, classification,
+      Observation.read (qualification, member) observe))
+
+/-- A classified action has a recipient and may concern a separate object.
+The recipient is not an automatic interpretation of every nominal modifier;
+a collection explicitly selects this common legal member type. -/
+structure Observation.ClassifiedAction where
+  action : ObjectId
+  recipient : ObjectId
+  detail : Option ObjectId
+  deriving DecidableEq
+
+instance : Coe (ObjectId × ObjectId) Observation.ClassifiedAction :=
+  ⟨fun (action, recipient) => ⟨action, recipient, none⟩⟩
+
+/-- A qualified object is already interpreted by its own nominal model.
+In the explicitly classified action reading its attributed recipient supplies
+the class and the focal object remains the independent detail. -/
+instance : Coe (ObjectId × Objects.PropertyAttribution ObjectId ObjectId)
+    Observation.ClassifiedAction :=
+  ⟨fun (action, target) => ⟨action, target.property, some target.subject⟩⟩
+
+instance : Observation Observation.ClassifiedAction
+    (ObjectId → ObjectId → Option ObjectId → FactStatus) where
+  read member evidence := evidence member.action member.recipient member.detail
+
+/-- Read the eligibility of each action's own classified recipient. Details
+of performance are preserved on the source action and do not decide eligibility. -/
+abbrev Observation.classifiedActions
+    (actions : List Observation.ClassifiedAction) (scope : FactStatus)
+    (eligible : ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
+  Observation.forMembers scope actions (fun member => (member.action, member.recipient)) eligible
+
+/-- An observed action governing source-ordered groups of named members. -/
+structure Observation.Grouped where
+  action : ObjectId
+  groups : List (ObjectId × List ObjectId)
+
+def Observation.Grouped.members (model : Observation.Grouped) : List (ObjectId × ObjectId) :=
+  model.groups.flatMap fun (group, members) => members.map fun member => (member, group)
+
+def Observation.Grouped.forMember (model : Observation.Grouped) (scope : FactStatus)
+    (evidence : ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
+  Observation.forMembers scope model.members (fun (member, _) => (member, member)) evidence
+
+def Observation.Grouped.forParty (model : Observation.Grouped) (party : ObjectId)
+    (scope : FactStatus) (actual : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus) :=
+  Observation.forMembers (Observation.partyScope scope party actual) model.members
+    (fun (member, group) => (member, (model.action, group, member))) evidence
+
+/-- Apply a rule to the same two source classes and directed legal boundary
+as the queried conduct. An unsupported reading leaves the query unresolved. -/
+def Observation.onBoundRelation
+    (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) Effect FactStatus)
+    (classes : ObjectId × ObjectId) (action : ObjectId)
+    (target : Objects.PropertyAttribution ObjectId (ObjectId × Boundary))
+    (supports : Bool) (scope : FactStatus) (classify : ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → Boundary → FactStatus) : FactStatus :=
+  ((CompiledCondition.ofRule rule).underReading supports).evaluate
+    (scope, classify classes.1, classify classes.2,
+      observe action target.subject target.property.1 target.property.2)
+
+/-- Source interpretation is an independent precondition of assessment.
+Even conclusive case evidence cannot supply a missing interpretation. -/
+abbrev Observation.onReading (supported : Bool) (assessment : FactStatus) : FactStatus :=
+  (CompiledCondition.fact.underReading supported).evaluate assessment
+
+/-- The selected universal reading licenses this assessment. An unsupported
+quantifier leaves it unresolved even when the evidence could decide the case. -/
+abbrev Observation.onUniversal (quantifier : LegalModel.ScopeQuantifier)
+    (assessment : FactStatus) : FactStatus :=
+  Observation.onReading (quantifier == .universal) assessment
+
+/-- Keep the selected rule and a report computed by that same rule together. -/
+abbrev Observation.ruleWithReport (rule : RulePair.Rule Facts Effect FactStatus)
+    (report : RulePair.Rule Facts Effect FactStatus → Report) : RulePair.Rule Facts Effect FactStatus × Report :=
+  (rule, report rule)
+
+/-- The class quantifier governs membership in that branch. One established
+branch is sufficient; an unsupported quantifier leaves that branch unresolved. -/
+def Observation.universalClassMembership (classes : List (LegalModel.ScopeQuantifier × ObjectId))
+    (belongs : ObjectId → FactStatus) : FactStatus :=
+  FactStatus.any <| classes.map fun (quantifier, category) =>
+    Observation.onUniversal quantifier (belongs category)
+
+/-- A norm can supply claims for multiple directed objects. Preserve the
+distinction between unresolved applicability and a known empty result. -/
+def Observation.directedConclusions (objects : List ObjectId) (effect : Effect)
+    (supported : Bool) (status : FactStatus) : Option (List (Objects.PropertyAttribution ObjectId Effect)) :=
+  match (CompiledCondition.fact.underReading supported).evaluate status with
+  | .undetermined => none
+  | .negated => some []
+  | .established => some (objects.map fun object => ⟨object, effect⟩)
+
+/-- The two identifiers follow the evidence interface's argument order.
+Bind them once across the independent observations of that occurrence. -/
+def Observation.inOccurrence [Observation (First × ObjectId × Args) Reader]
+    (context : First × ObjectId) (keys : Args) (evidence : Reader) : FactStatus :=
+  Observation.read (context.1, context.2, keys) evidence
+
+/-- Retain the applicability and both raw reports for one case. Each
+report keeps its own ordered operands and evidence reader. -/
+def Observation.independentReports
+    [Observation (First × ObjectId × Left) LeftReader]
+    [Observation (First × ObjectId × Right) RightReader]
+    (context : First × ObjectId) (applicable : FactStatus)
+    (left : Left) (leftReader : LeftReader)
+    (right : Right) (rightReader : RightReader) : FactStatus × FactStatus × FactStatus :=
+  (applicable, Observation.inOccurrence context left leftReader,
+    Observation.inOccurrence context right rightReader)
+
+/-- Refine general applicability with the case conditions, and preserve
+raw performance independently of fulfillment of the resulting requirement. -/
+def Observation.assessPerformance (general : FactStatus) (conditions : List FactStatus)
+    (performance : FactStatus) : FactStatus × FactStatus × FactStatus :=
+  let applicable := conditions.foldl FactStatus.and general
+  (applicable, performance, applicable.and performance)
+
+/-- Read the classification and dated record for the same subject.
+Keep both observations independent so the consuming rule can evaluate them
+in its own scope. -/
+abbrev Observation.subjectFactsAt
+    [Observation (ObjectId × Class) ClassReader]
+    [Observation (Time × ObjectId × Key) RecordReader]
+    (category : Class) (key : Key)
+    (instant : Time) (subject : ObjectId) (scope : FactStatus)
+    (classify : ClassReader) (record : RecordReader) : FactStatus × FactStatus × FactStatus :=
+  (scope, Observation.read (subject, category) classify,
+    Observation.inOccurrence (instant, subject) key record)
+
+/-- Apply the selected rule with its own ordering of the two observations. -/
+abbrev Observation.subjectQualificationAt
+    [Observation (ObjectId × Class) ClassReader]
+    [Observation (Time × ObjectId × Key) RecordReader]
+    (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus) Effect FactStatus)
+    (order : FactStatus × FactStatus → FactStatus × FactStatus)
+    (category : Class) (key : Key)
+    (instant : Time) (subject : ObjectId) (scope : FactStatus)
+    (classify : ClassReader) (record : RecordReader) : FactStatus :=
+  rule.activeStatus (scope, order
+    (Observation.subjectFactsAt category key instant subject scope classify record).2)
+
+/-- Evaluate the selected rule for each source member. Membership and evidence
+operands can depend on its actual effect. -/
+abbrev Observation.memberStatuses (rule : RulePair.Rule Facts Effect FactStatus)
+    (members : Effect → List Member) (facts : Effect → Member → Facts) :
+    List (Effect × Member × FactStatus) :=
+  (members rule.effect).map fun member => (rule.effect, member, rule.activeStatus (facts rule.effect member))
+
+/-- Bind the applicable class branches from the selected reading. The primary
+branch is required; an absent later branch has no case evidence. An attached
+branch with the wrong source classification invalidates the binding. -/
+def Observation.retainedClassProtection [BEq Class]
+    (classes : Class × Class × Class)
+    (primary : ObjectId × Class) (additional extension : Option (ObjectId × Class))
+    (objects : Objects.PropertyAttribution ObjectId (List ObjectId))
+    (protection : Bool → Bool →
+      RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) Effect FactStatus) :
+    Option (ObjectId →
+      RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) Effect FactStatus ×
+      (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
+        List (Effect × ObjectId × FactStatus))) := do
+  guard (primary.2 == classes.1 && additional.all (fun entry => entry.2 == classes.2.1) &&
+    extension.all (fun entry => entry.2 == classes.2.2))
+  let rule := protection additional.isSome extension.isSome
+  return fun holder =>
+    (rule, fun scope actor classify lawful =>
+      Observation.memberStatuses rule (fun _ => objects.property) (fun _ member =>
+        (Observation.partyScope scope holder actor, classify primary.1,
+          additional.elim .negated (classify ∘ Prod.fst),
+          extension.elim .negated (classify ∘ Prod.fst),
+          Observation.read (objects.subject, member) lawful)))
+
+/-- Use the actual rule's effect members and one applicability status. -/
+abbrev Observation.sharedApplicability (rule : RulePair.Rule Facts Effect FactStatus)
+    (members : Effect → List Member) (facts : Facts) : List (Member × FactStatus) :=
+  let applies := rule.activeStatus facts
+  (members rule.effect).map (·, applies)
+
+/-- Each member has its own applicability and raw evidence. The binding
+supplies the same operands to both queries. -/
+def Observation.assessMembers [Observation Args Reader]
+    (members : List Member) (bind : Member → Key × Args)
+    (applicable : Member → Args → FactStatus) (performed : Reader) :
+    List (Key × FactStatus × FactStatus) :=
+  members.map fun member =>
+    let (key, args) := bind member
+    (key, applicable member args, Observation.read args performed)
+
+/-- A rule can establish the same applicability for multiple members while
+performance evidence remains specific to each member. -/
+abbrev Observation.assessSharedRule [Observation Args Reader]
+    (rule : RulePair.Rule Facts Effect FactStatus) (facts : Facts)
+    (members : List Member) (bind : Member → Key × Args) (performed : Reader) :
+    List (Key × FactStatus × FactStatus) :=
+  let applies := rule.activeStatus facts
+  Observation.assessMembers members bind (fun _ _ => applies) performed
+
+/-- Assess source-ordered actions. The binding gives each reported member its
+own ordered evidence operands. Applicability and raw observation remain
+separately available. -/
+def Observation.actionsBy [Observation Args Reader]
+    (actions : List Member) (scope : FactStatus) (bind : Member → Key × Args)
+    (basis : Option Reader) (performed : Reader) :
+    List (Key × FactStatus × FactStatus) :=
+  Observation.assessMembers actions bind
+    (fun _ args => scope.and (basis.elim .established (Observation.read args))) performed
+
+def Observation.eventActionsBy [Observation (ObjectId × ObjectId × Args) Reader]
+    (actions : List Member) (context : ObjectId × ObjectId) (scope : FactStatus)
+    (bind : Member → Key × Args) (basis : Option Reader) (performed : Reader) :
+    List (Key × FactStatus × FactStatus) :=
+  Observation.actionsBy actions scope
+    (fun action =>
+      let (key, args) := bind action
+      (key, context.1, context.2, args)) basis performed
+
+def Observation.eventActions [Observation (ObjectId × ObjectId × Args) Reader]
+    (actions : List Args) (context : ObjectId × ObjectId) (scope : FactStatus)
+    (basis : Option Reader) (performed : Reader) :
+    List (Args × FactStatus × FactStatus) :=
+  Observation.eventActionsBy actions context scope (fun action => (action, action)) basis performed
+
+/-- The qualifying relation keeps its source orientation, independently of
+which participant owes the action and which participant receives it. -/
+def Observation.relativeActionsAt
+    (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus) (Effect × List ObjectId) FactStatus)
+    (qualification : ObjectId) (relationOrder : ObjectId × ObjectId → ObjectId × ObjectId)
+    (event actor recipient : ObjectId) (scope : FactStatus)
+    (relation qualify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × FactStatus × FactStatus) :=
+  let (subject, object) := relationOrder (actor, recipient)
+  let related := Observation.inOccurrence (event, subject) object relation
+  let qualified := Observation.inOccurrence (event, object) qualification qualify
+  let due := rule.activeStatus (scope, qualified, related)
+  (Observation.eventActions (rule.effect.2.map (·, recipient)) (event, actor) due none performed).map
+    fun ((action, _), applies, observed) => (action, applies, observed)
+
+/-- Applicability, procedural evidence, and fulfilled performance retain
+their own results, even when the remaining inputs describe the same occurrence. -/
+def Observation.fulfillment (duty procedure performance : FactStatus) :
+    FactStatus × FactStatus × FactStatus :=
+  (duty, procedure, duty.and (procedure.and performance))
+
+/-- Check the selected occurrence. All observations use the same actor and
+event, but class membership is an independent observation of the actor. -/
+def Observation.fulfillmentAt
+    [Observation (ObjectId × Subject) SubjectReader]
+    [Observation (ObjectId × ObjectId × Trigger) TriggerReader]
+    [Observation (ObjectId × ObjectId × Basis) BasisReader]
+    [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
+    [Observation (ObjectId × ObjectId × Manner) MannerReader]
+    (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus) Effect FactStatus)
+    (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
+    (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
+    (occurred : TriggerReader) (authorized : BasisReader) (performed : PerformanceReader)
+    (qualified : MannerReader) : FactStatus × FactStatus × FactStatus :=
+  let duty := rule.activeStatus (scope, Observation.read (actor, subject) classify,
+    Observation.inOccurrence (actor, event) trigger occurred)
+  let basisEvidence := Observation.inOccurrence (actor, event) basis authorized
+  let act := Observation.inOccurrence (actor, event) performance performed
+  Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
+
+/-- A classification-based duty can be assessed against one observed act
+and its source operands without treating performance as a premise of duty. -/
+def Observation.performanceOf [Observation (ObjectId × Action × Basis) Reader]
+    (rule : RulePair.Rule (FactStatus × Eligible) Effect FactStatus) (action : Action) (basis : Basis)
+    (scope : FactStatus) (actor : ObjectId) (eligible : Eligible) (performed : Reader) :
+    Effect × FactStatus × FactStatus :=
+  let assessed := Observation.fulfillment (rule.activeStatus (scope, eligible)) .established
+    (Observation.read (actor, action, basis) performed)
+  (rule.effect, assessed.1, assessed.2.2)
+
+/-- One implementation case with its source report key, ordered conduct
+operands and independently required facts. Both kinds of indexed facts are
+read in the same actor context. -/
+structure Observation.ActionEvidence (Qualification : Type) where
+  action : ObjectId
+  report : ObjectId
+  object : ObjectId
+  participant : ObjectId
+  qualifications : List Qualification := []
+
+def Observation.ActionEvidence.assess [Observation (ObjectId × Qualification) Reader]
+    (rows : List (Observation.ActionEvidence Qualification)) (scope : FactStatus)
+    (actor : ObjectId) (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (qualifies : Reader) : List (ObjectId × ObjectId × FactStatus) :=
+  rows.map fun row =>
+    (row.action, row.report, scope.and (Observation.read (actor, row.action, row.object, row.participant) conduct
+      |>.and (FactStatus.all (row.qualifications.map fun keys => Observation.read (actor, keys) qualifies))))
+
+/-- A coordinated requirement contributes its report keys independently of
+evidence needed for the implementation of that requirement. -/
+structure Observation.ActionPlan where
+  requirements : List (Option NKind × ObjectId)
+  implementation : List (Observation.ActionEvidence (ObjectId × ObjectId × ObjectId)) := []
+
+def Observation.ActionPlan.implementationOf (action : ObjectId) (target : ObjectId × ObjectId) :
+    Observation.ActionPlan :=
+  ⟨[(none, target.1)], [⟨action, target.2, target.1, target.2, []⟩]⟩
+
+def Observation.ActionPlan.qualifiedAspects (action : ObjectId)
+    (targets : (ObjectId × List ObjectId) × (ObjectId × ObjectId)) : Observation.ActionPlan :=
+  let ((object, aspects), (role, participant)) := targets
+  ⟨aspects.map (fun aspect => (none, aspect)),
+    aspects.map fun aspect => ⟨action, aspect, object, aspect, [(aspect, role, participant)]⟩⟩
+
+def Observation.ActionPlan.improvement (manner action : ObjectId) (targets : List (ObjectId × ObjectId)) :
+    Observation.ActionPlan :=
+  ⟨targets.map (fun (_, target) => (none, target)),
+    targets.map fun (work, target) => ⟨action, work, target, work, [(action, target, manner)]⟩⟩
+
+def Observation.ActionPlan.purpose (kind : NKind) (target : ObjectId) : Observation.ActionPlan :=
+  ⟨[(some kind, target)], []⟩
+
+def Observation.ActionPlan.responsibilities
+    (plans : List Observation.ActionPlan) (defaultKind : NKind) (status : FactStatus) : List (NKind × ObjectId × FactStatus) :=
+  plans.flatMap fun plan => plan.requirements.map fun (kind, target) => (kind.getD defaultKind, target, status)
+
+def Observation.ActionPlan.assess (plans : List Observation.ActionPlan)
+    (classification : ObjectId × ObjectId) (scope : FactStatus)
+    (actor : ObjectId) (classify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × ObjectId × FactStatus) :=
+  Observation.ActionEvidence.assess (plans.flatMap (·.implementation))
+    (scope.and (Observation.read (actor, classification) classify)) actor conduct qualifies
+
+/-- A predicate's directed object and its participant have different
+evidence roles. A coordinate object has separately reported alternatives;
+qualifications stay attached to the object that supplies them. -/
+structure Observation.ActionTarget where
+  objects : List ObjectId
+  participant : ObjectId
+  qualifiers : List ObjectId := []
+  reportObjects : Bool := false
+
+def Observation.ActionTarget.direct (object participant : ObjectId) : Observation.ActionTarget :=
+  ⟨[object], participant, [], false⟩
+
+def Observation.ActionTarget.alternatives (objects : List ObjectId) (participant : ObjectId) :
+    Observation.ActionTarget :=
+  ⟨objects, participant, [], true⟩
+
+def Observation.ActionTarget.modified (participant qualifier object : ObjectId) :
+    Observation.ActionTarget :=
+  ⟨[object], participant, [qualifier], false⟩
+
+/-- An action and its own manner, independent of the qualifications of its object. -/
+structure Observation.QualifiedAction where
+  action : ObjectId
+  target : Observation.ActionTarget
+  manner : List ObjectId := []
+
+def Observation.QualifiedAction.direct (action : ObjectId) (target : Observation.ActionTarget) :
+    Observation.QualifiedAction :=
+  ⟨action, target, []⟩
+
+def Observation.QualifiedAction.withManner
+    (manner action : ObjectId) (target : Observation.ActionTarget) : Observation.QualifiedAction :=
+  ⟨action, target, [manner]⟩
+
+def Observation.QualifiedAction.forParticipant (manner participant action : ObjectId) :
+    Observation.QualifiedAction :=
+  Observation.QualifiedAction.withManner manner action (.direct participant participant)
+
+def Observation.QualifiedAction.mannerKeys (actions : List Observation.QualifiedAction) :
+    List (ObjectId × ObjectId) :=
+  actions.flatMap fun action => action.manner.map fun key => (action.action, key)
+
+def Observation.QualifiedAction.responsibilities
+    (actions : List Observation.QualifiedAction) (kind : NKind)
+    (eligibility : FactStatus → (ObjectId → FactStatus) → FactStatus)
+    (scope : FactStatus) (classify : ObjectId → FactStatus) :
+    List (NKind × ObjectId × FactStatus) :=
+  let active := eligibility scope classify
+  actions.flatMap fun action =>
+    let subjects := if action.target.reportObjects then action.target.objects else [action.action]
+    subjects.map fun subject => (kind, subject, active)
+
+def Observation.QualifiedAction.assess
+    (actions : List Observation.QualifiedAction)
+    (eligibility : FactStatus → (ObjectId → FactStatus) → FactStatus)
+    (scope : FactStatus) (person : ObjectId) (classify : ObjectId → ObjectId → FactStatus)
+    (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (ObjectId × ObjectId × FactStatus) :=
+  let active := eligibility scope (classify person)
+  let rows := actions.flatMap fun action =>
+    let qualifications := (action.manner ++ action.target.qualifiers).map fun key => (action.action, key)
+    action.target.objects.map fun object =>
+      (⟨action.action, object, object, action.target.participant, qualifications⟩ :
+        Observation.ActionEvidence (ObjectId × ObjectId))
+  Observation.ActionEvidence.assess rows active person conduct qualifies
+
+/-- Coordinated duties can share one qualified target. Query its scope
+and evidence once, then return the same assessment for each source action. -/
+def Observation.dutiesFor (actions : List ObjectId)
+    (goal : Objects.PropertyAttribution ObjectId ObjectId) (scope : FactStatus)
+    (classify : ObjectId → FactStatus) (evidence : ObjectId → ObjectId → FactStatus) :
+    List (NKind × ObjectId × FactStatus) :=
+  let within := scope.and (Observation.read goal.subject classify)
+  let status := within.and (Observation.read (goal.subject, goal.property) evidence)
+  actions.map fun action => (.duty, action, status)
+
+/-- Coordinated duties share one classified target, but each action must
+have its own evidence for the same implementation and legal basis. -/
+def Observation.dutiesWithIndividualBasis (actions : List ObjectId)
+    (target implementation basis : ObjectId) (scope : FactStatus)
+    (classify : ObjectId → FactStatus)
+    (prove : ObjectId → ObjectId → ObjectId → FactStatus) :
+    List (NKind × ObjectId × FactStatus) :=
+  let within := scope.and (Observation.read target classify)
+  (Observation.forMembers within actions (fun action => (action, (implementation, action, basis))) prove)
+    |>.map (fun (action, status) => (.duty, action, status))
+
+/-- Compose an explicitly modeled normative kind with the existing typed
+focal object. No author-side repetition of that object is needed. -/
+instance : PhraseComposition ObjectId NKind (NKind × ObjectId) :=
+  ⟨fun object kind => (kind, object)⟩
+
+/-- A modality governs the action and its object. Keep one target as a
+singleton so the same query can inspect each member of a coordination. -/
+instance : PhraseComposition NKind (ObjectId × List ObjectId)
+    (RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) where
+  apply kind act := scopedRule (kind, act)
+
+instance : PhraseComposition NKind (ObjectId × ObjectId)
+    (RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) where
+  apply kind act := PhraseComposition.apply kind (act.1, [act.2])
+
+/-- An explicit modality on a predicate with a unique object subject.
+    Keep qualifications in the effect, independent of actor matching. -/
+instance : PhraseComposition (ObjectId × Actions × Target) NKind
+    (RulePair.Rule (FactStatus × ObjectId) (NKind × Actions × Target) FactStatus) where
+  apply args kind := scopedRule (kind, args.2.1, args.2.2) fun who =>
+    FactStatus.ofBool (who == args.1)
+
+namespace RelationClaims
+
+/-- Two source-ordered members share the same interpreted relation to their head.
+The coordination records directions of composition, independently of membership facts. -/
+def coordinatedDuring (window : TemporalValidity.ProvisionWindow) (reading : LegalModel.ConceptReading)
+    (clock : TemporalValidity.EditionClock Instant) (head : Identity) (kind : Kind)
+    (members : Member × Member) :
+    Objects.PropertyCoordination Identity (LegalModel.TemporalRelation Instant Identity Kind Member) :=
+  let member := LegalModel.TemporalRelation.during window clock reading head kind
+  ⟨head, member members.1, member members.2⟩
+
+/-- The reference role is separate from the direction in which observations
+may be recorded. Symmetry is an interpretation, never a lexical default. -/
+inductive Orientation where
+  | directed | symmetric
+  deriving DecidableEq
+
+structure RelationalModifier where
+  reference : ObjectId × ObjectId
+  orientation : Orientation
+  key : ObjectId
+  deriving DecidableEq
+
+abbrev QualifiedObject := Objects.PropertyAttribution ObjectId RelationalModifier
+
+instance : PhraseComposition ObjectId RelationalModifier QualifiedObject :=
+  ⟨Objects.PropertyAttribution.mk⟩
+
+/-- Merge observations of one proposition. Reversal is not an extra premise.
+Silence adds no evidence and conflicting observations fail closed. -/
+def qualification (target : QualifiedObject)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  let p := target.property
+  let direct := observe target.subject p.key p.reference.2
+  if p.orientation == .directed then direct else
+    match direct, observe p.reference.2 p.key target.subject with
+    | .undetermined, other | other, .undetermined => other
+    | a, b => if a == b then a else .undetermined
+
+def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) : FactStatus :=
+  let p := target.property
+  let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId), a), (p.reference.1, b)]
+  let direct := roles target.subject p.reference.2
+  let reverse := roles p.reference.2 target.subject
+  -- Select both directions before collapsing evidence. A conflict on
+  -- one side must not look like silence when the reverse side agrees.
+  let relevant := evidence.records.filter fun record =>
+    record.matchesRoles direct || (p.orientation == .symmetric && record.matchesRoles reverse)
+  (({ evidence with records := relevant }.answer p.key []).map FactStatus.ofBool).getD .undetermined
+
+/-- A modifier restricts the object of performance. It cannot switch the
+duty off. Action observations are distinct from complete performance. -/
+abbrev performance (rule : RulePair.Rule Facts (NKind × List ObjectId × QualifiedObject) FactStatus)
+    (facts : Facts) (actions : ObjectId → ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus)
+    (requirements : QualifiedObject → List FactStatus := fun _ => []) :=
+  let (kind, steps, target) := rule.effect
+  let due := if kind == NKind.duty then rule.activeStatus facts else FactStatus.undetermined
+  let observations := steps.map fun step => (step, due.and (actions step target.subject))
+  let standard := due.and ((requirements target).foldr FactStatus.and (qualification target observe))
+  (due, observations, standard, standard.and (FactStatus.all (observations.map Prod.snd)))
+
+/-- Evaluate alternatives separately before aggregating their effects. The
+observation of one action cannot establish performance of another. -/
+def actionConclusions (actions : List Action) (authorization : Authorization)
+    (consequence : Consequence) (target : Target)
+    (combine onExercise : FactStatus → FactStatus → FactStatus)
+    (applies performed : Action → FactStatus) :
+    (Authorization × FactStatus) × (Consequence × Target × FactStatus) :=
+  let observe := fun action =>
+    let allowed := applies action
+    (allowed, onExercise allowed (performed action))
+  let (authorized, triggered) := match (actions.map observe) with
+    | [] => (FactStatus.negated, FactStatus.negated)
+    | first :: rest =>
+      rest.foldl (fun summary (allowed, due) =>
+        (combine summary.1 allowed, combine summary.2 due)) first
+  ((authorization, authorized), (consequence, target, triggered))
+
+end RelationClaims
+
+end CnLaw.Syntax

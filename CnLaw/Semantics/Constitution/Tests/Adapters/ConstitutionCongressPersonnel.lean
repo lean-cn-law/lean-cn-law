@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Kernel.LegalModel.EnumerationProjection
+import CnLaw.Kernel.Source.EnumerationProjection
 
 /-! Independent decoding of the personnel routes in Article 62.
 The model and scope checks read the formal tree, with separate Norm inputs. -/

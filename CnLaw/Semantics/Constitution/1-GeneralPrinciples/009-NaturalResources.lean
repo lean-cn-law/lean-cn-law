@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -364,7 +365,7 @@ end CnLaw.Semantics.Constitution.NaturalResources
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
-import CnLaw.Syntax.Tree.SharedAdjunct
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.NaturalResources

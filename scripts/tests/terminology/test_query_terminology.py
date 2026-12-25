@@ -362,7 +362,7 @@ class ColdLookup(unittest.TestCase):
         index = {"commit": sha, "dirty": False, "modules": ["CnLaw"], "entries": [],
                  "lexicalDefinitions": [], "fieldReferences": [], "nodeCompetitionProofs": []}
         MODULE.require_full_snapshot(index, sha)
-        for delta in ({"modules": ["CnLaw.Syntax.Article"]}, {"commit": "b" * 40},
+        for delta in ({"modules": ["CnLaw.Kernel.Syntax.Article"]}, {"commit": "b" * 40},
                       {"dirty": True}, {"entries": None}):
             with self.subTest(delta=delta), self.assertRaises(ValueError):
                 MODULE.require_full_snapshot({**index, **delta}, sha)

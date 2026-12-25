@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Norm
-import CnLaw.Kernel.LawSource
+import CnLaw.Kernel.Normative.Norm
+import CnLaw.Kernel.Source.LawSource
 
 /-! Law-independent advisory comparison of versioned extracted Norms with a reviewed
 projection of a public Semantics model. A decoder must return none outside its scope. -/

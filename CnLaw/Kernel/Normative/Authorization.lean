@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Interpretation.Model
 
 /-! # Authorization at a supplied instant
 

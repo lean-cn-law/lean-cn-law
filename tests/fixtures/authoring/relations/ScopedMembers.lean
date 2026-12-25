@@ -1,4 +1,4 @@
-import CnLaw.Syntax.Model.ScopedMembers
+import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 open CnLaw.Syntax
 

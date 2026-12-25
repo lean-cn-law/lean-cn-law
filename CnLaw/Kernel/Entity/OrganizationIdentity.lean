@@ -1,6 +1,6 @@
-import CnLaw.Kernel.LegalModel.TemporalQuery
-import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.Temporal.Query
+import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Interpretation.Model
 
 /-!
 # 组织身份与原文名称

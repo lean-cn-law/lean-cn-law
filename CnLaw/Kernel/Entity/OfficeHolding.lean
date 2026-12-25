@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Entity.Objects
-import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LawSource
+import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Source.LawSource
 
 /-!
 # 有日期与依据的人员任职

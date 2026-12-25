@@ -21,7 +21,7 @@ def formal_rows(modules: list[str], law: str | None, articles: list[str]) -> lis
     imports = "\n".join(f"import {module}" for module in modules)
     selected_law = "none" if law is None else "(some " + json.dumps(law, ensure_ascii=False) + ")"
     selected_articles = ", ".join(json.dumps(article, ensure_ascii=False) for article in articles)
-    driver = f"""import CnLaw.Syntax.Source.SentenceAddress
+    driver = f"""import CnLaw.Kernel.Syntax.Source.SentenceAddress
 {imports}
 open CnLaw CnLaw.Syntax Lean
 set_option maxRecDepth 8192 in

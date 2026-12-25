@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
-import CnLaw.Kernel.LegalModel.EnumerationProjection
+import CnLaw.Kernel.Source.EnumerationProjection
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! Independent typed checks for the numbered powers in Article 62.

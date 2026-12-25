@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
-import CnLaw.Kernel.LegalModel.EnumerationProjection
+import CnLaw.Kernel.Source.EnumerationProjection
 
 /-! Independent typed checks for the Article 62 legislative powers.
 The comparison reads the formal article's expected values and independent Norm items. -/

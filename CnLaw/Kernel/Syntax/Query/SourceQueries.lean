@@ -1,0 +1,538 @@
+import CnLaw.Kernel.Syntax.Query.Evidence
+
+/-! Common source-query interface and typed factual query contracts. -/
+namespace CnLaw.Syntax
+
+open CnLaw.Organization
+open Objects (ObjectId)
+
+/-- A caller selects a factual case contract, not a source wiring
+procedure. The ordinary and shared-member evaluations use the same
+source rule and its actual node identity. -/
+class SourceQueryEvaluation (Value Case : Type) (Result : outParam Type) where
+  evaluate {Component : Type u} : SourceQuery Component Value → Case → Result
+
+def SourceQuery.evaluate (query : SourceQuery Component Value) (facts : Case)
+    [SourceQueryEvaluation.{u} Value Case Result] : Result :=
+  SourceQueryEvaluation.evaluate query facts
+
+structure RuleCase (Facts : Type) where
+  scope : FactStatus
+  facts : Facts
+
+instance [ConditionEvidence.{u} Facts Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      (RuleCase Facts) (Except ConditionError (ConditionalConclusion Effect)) where
+  evaluate query facts := query.tree.queryRule query.model query.field
+    facts.scope facts.facts (agreement := none)
+
+/-- Paired evidence has a certified source map. Keeping this case result
+as a status retains the existing kernel proof for arbitrary providers,
+rather than rechecking applicability by a decision on supplied facts. -/
+structure PairedRuleCase where
+  scope : FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+instance :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus)
+      PairedRuleCase (Except ConditionError FactStatus) where
+  evaluate query facts :=
+    if valid : (query.tree.matchesReading query.reading &&
+        (query.tree.pairedObjectBindings (sourceNode query.name)).toOption.isSome) = true then
+      .ok (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe)
+    else .error .invalidScope
+
+/-- Once the static source map is certified by the kernel, the public
+evaluation is definitionally the same observed rule. Proofs about all case
+facts need not normalize an entire structural error branch. -/
+theorem SourceQuery.evaluatePaired_eq
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (facts : PairedRuleCase)
+    (valid : (query.tree.matchesReading query.reading &&
+      (query.tree.pairedObjectBindings (sourceNode query.name)).toOption.isSome) = true) :
+    query.evaluate facts = .ok
+      (query.tree.derivePairedQuery query.model query.field facts.scope valid facts.observe) := by
+  change (if h : _ = true then _ else _) = _
+  rw [dite_eq_left valid]
+
+/-- The authority of a selected content clause is the overt subject of
+its actual governing verb. A relative, adverbial or other unmodeled
+attachment cannot inherit an outer authority. -/
+private def SourceQuery.governingSubject? (query : SourceQuery Component Value) : Option ObjectId := do
+  let some (path, _, _) := (query.tree.ruleOccurrence (sourceNode query.name)).toOption | none
+  let some clause := query.tree.enclosingClauseAt? path | none
+  if clause.depth == 0 then return ← ClauseTree.subjectObject? query.tree clause
+  let some selected := query.tree.subtreeAt clause | none
+  guard (selected.value.cat.dependency == some .ccomp || selected.value.cat.dependency == some .xcomp)
+  let parentPath : GornAddress := ⟨clause.toList.dropLast⟩
+  let some parent := query.tree.subtreeAt parentPath | none
+  guard (parent.value.cat.linguistic == some (.lex .VERB))
+  let some outer := query.tree.enclosingClauseAt? parentPath | none
+  ClauseTree.subjectObject? query.tree outer
+
+/-- The actual party and independently assessable case observations.
+The source's stipulated authority is resolved from the clause, never supplied
+by the author of the query or guessed from an identity spelling. -/
+structure ScopedAuthorityCase where
+  scope : FactStatus
+  party : ObjectId
+  evidence : ScopedPredicateEvidence
+
+instance :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus)
+      ScopedAuthorityCase (Except ConditionError (ConditionalConclusion Effect)) where
+  evaluate query facts := do
+    let some authority := query.governingSubject? | throw .invalidScope
+    query.tree.queryRule query.model query.field
+      (Observation.partyScope facts.scope authority facts.party) facts.evidence (agreement := none)
+
+/-- A typed action case selects facts about its own actor, action and
+matter. The actual rule already supplies the allowed tuples. -/
+structure RelationActionCase (Actor Action Matter : Type) where
+  actor : Actor
+  action : Action
+  matter : Matter
+  facts : Matter → ObjectId → FactStatus
+
+structure DatedRelationActionCase (Instant : Type) where
+  evidence : RelationClaims.EvidenceAt Instant
+  action : RelationClaims.ActionCase
+
+private def SourceQuery.hasRuleSource (query : SourceQuery Component Value) : Bool :=
+  query.tree.matchesReading query.reading && (query.tree.ruleOccurrence (sourceNode query.name)).isOk
+
+instance [BEq Actor] [BEq Action] [BEq Matter] :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus)
+      (RelationActionCase Actor Action Matter) (Except ConditionError (Option FactStatus)) where
+  evaluate query facts :=
+    if query.hasRuleSource then
+      .ok (RelationClaims.inScope query.value facts.actor facts.action facts.matter facts.facts)
+    else .error .invalidScope
+
+/-- A concrete source proof lets the kernel reduce arbitrary case facts
+without repeatedly normalizing the source check. -/
+theorem SourceQuery.evaluateRelation_eq [BEq Actor] [BEq Action] [BEq Matter]
+    (query : SourceQuery Component
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × Actor × List (Action × Matter × Qualifiers)) FactStatus))
+    (facts : RelationActionCase Actor Action Matter)
+    (valid : query.hasRuleSource = true) :
+    query.evaluate facts = .ok (RelationClaims.inScope query.value facts.actor facts.action facts.matter facts.facts) := by
+  change (if query.hasRuleSource then _ else _) = _
+  simp [valid]
+
+instance :
+    SourceQueryEvaluation.{u}
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus))
+        (NKind × ObjectId × List (ObjectId × ObjectId × Qualifiers)) FactStatus)
+      (DatedRelationActionCase Instant) (Except ConditionError (Option FactStatus)) where
+  evaluate query facts :=
+    if query.hasRuleSource then .ok (RelationClaims.inScopeAt query.value facts.evidence facts.action)
+    else .error .invalidScope
+
+/-- A model question asks for the selected source model itself, before
+any case-specific facts are supplied. The same entry supports other
+typed structural and legal case evaluations. -/
+inductive SourceModelCase where
+  | selected
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceModelCase
+    (Except ConditionError (LegalModel Model)) where
+  evaluate query
+    | .selected =>
+      if query.tree.matchesReading query.reading && query.value.reading.source == query.reading.source then
+        .ok query.value
+      else .error .invalidScope
+
+/-- Select an existing competing interpretation by its declared key,
+not by a caller-reconstructed list of source endpoints. -/
+structure SyntaxChoiceCase where
+  choice : Option Lean.Name
+
+instance {defaultModel : Model} {observe : Model → Input → Output} :
+    SourceQueryEvaluation.{u} (SyntaxModelAlternative defaultModel observe) SyntaxChoiceCase
+      (Except SyntaxSelectionError Model) where
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading do throw .invalidCandidateTree
+    let selected ← query.tree.selectSyntaxModel facts.choice defaultModel [query.value]
+    if let some key := facts.choice then
+      let some expected := query.syntaxOrigins | throw .invalidCandidateTree
+      let some actual := query.tree.syntaxOrigins? | throw .invalidCandidateTree
+      unless (expected.filter (·.key == key)) == (actual.filter (·.key == key)) &&
+          (expected.filter (·.key == key)).length == 1 do
+        throw .invalidCandidateTree
+    return selected
+
+/-- The actual nominal head of each listed constituent, including a
+nested coordination. A modifier is not another member. -/
+private def ClauseTree.nominalMembers? (node : ClauseTree Component) : Option (List ObjectId) :=
+  (node.fold fun label (children : List (ClauseTree Component × Option (List ObjectId))) =>
+    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
+    let members : Option (List ObjectId) := do
+      let view ← current.layout.tree? (current.components.map (·.text))
+      match Tree.coordinationMembers view with
+      | some positions =>
+        let groups ← positions.mapM fun index => do
+          let some child := children[index]? | none
+          child.2
+        return groups.flatten
+      | none => return [← current.nominalObject?]
+    (current, members)).2
+
+/-- A locally realized verbal head. Unmarked competing predicate heads
+are ambiguous; a bound verb in a dependent subtree cannot fill this role. -/
+private def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId := do
+  let [head] := node.children.filter fun child =>
+    child.value.cat.linguistic == some (.lex .VERB) &&
+      child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome | none
+  let (_, action) ← head.value.cat.objectBinding
+  return action
+
+/-- Read the actual nominal argument of a local oblique constituent. -/
+private def ClauseTree.obliqueArgument? (node : ClauseTree Component) :
+    Option (ClauseTree Component) := do
+  let [oblique] := node.children.filter (fun child => child.value.cat.dependency == some .obl) | none
+  if oblique.value.cat.linguistic == some (.lex .ADP) then
+    let [argument] := oblique.children.filter (fun child =>
+      child.value.cat.linguistic == some (.lex .NOUN) ||
+      child.value.cat.linguistic == some (.lex .PROPN)) | none
+    return argument
+  else return oblique
+
+/-- Read a local verb and its overt oblique argument. The inner nominal
+of an adpositional phrase supplies the argument, never an arbitrary
+object mentioned elsewhere under the modifier. -/
+private def ClauseTree.obliquePredicate? (node : ClauseTree Component) : Option (ObjectId × ObjectId) := do
+  let action ← node.predicateHead?
+  let some oblique := node.obliqueArgument? | none
+  let recipient ← ClauseTree.nominalObject? oblique
+  return (action, recipient)
+
+/-- A coordinated modifier owns its own ordered predicate / oblique
+pairs. There is no caller-written list of goals or recipients. -/
+private def ClauseTree.modifierGoalPairs? (node : ClauseTree Component) :
+    Option (List (ObjectId × ObjectId)) := do
+  let groups : List (ClauseTree Component × List Nat) := node.subtrees.filterMap fun (part : ClauseTree Component) => do
+    if part.value.cat.linguistic != some (.lex .VERB) then none else do
+    let some view := part.layout.tree? (part.components.map (·.text)) | none
+    let some positions := Tree.coordinationMembers view | none
+    return (part, positions)
+  match groups with
+  | [(group, positions)] =>
+    positions.mapM fun index => do
+      let some member := group.children[index]? | none
+      ClauseTree.obliquePredicate? member
+  | [] =>
+    let [pair] := node.subtrees.filterMap ClauseTree.obliquePredicate? | none
+    return [pair]
+  | _ => none
+
+/-- Ask about the fulfillment of the actual listed modifier goals under
+a selected attachment reading. Non-covered members are not failures
+and must remain absent. -/
+structure ScopedModifierGoalsCase where
+  choice : Option Lean.Name
+  party : ObjectId
+  observe : ObjectId → ObjectId → ObjectId → FactStatus
+
+instance {defaultModel : Model} {observeModel : Model → Input → Output} :
+    SourceQueryEvaluation.{u} (SyntaxModelAlternative defaultModel observeModel)
+      ScopedModifierGoalsCase (Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) where
+  evaluate query facts := do
+    let _ ← query.evaluate (⟨facts.choice⟩ : SyntaxChoiceCase)
+    let some attachments := query.tree.resolvedSyntaxAttachments? | throw .invalidCandidateTree
+    let [attachment] := attachments.filter (·.origin.key == query.value.key) | throw .invalidCandidateTree
+    let [original] := (query.syntaxOrigins.getD []).filter (·.key == query.value.key) | throw .invalidCandidateTree
+    unless original == attachment.origin do throw .invalidCandidateTree
+    let [baseline] := attachment.fromTargets | throw .invalidCandidateTree
+    let some origin := query.tree.subtreeAt baseline | throw .invalidCandidateTree
+    let some allMembers := (ClauseTree.nominalMembers? origin) | throw .invalidCandidateTree
+    let target := if facts.choice.isSome then attachment.target else baseline
+    let some targeted := query.tree.subtreeAt target | throw .invalidCandidateTree
+    let some covered := (ClauseTree.nominalMembers? targeted) | throw .invalidCandidateTree
+    unless allMembers.eraseDups.length == allMembers.length && covered.all allMembers.contains do
+      throw .invalidCandidateTree
+    let [modifiers] := attachment.modifiers | throw .invalidCandidateTree
+    let goals ← modifiers.mapM fun path => do
+      let some modifier := query.tree.subtreeAt path | throw .invalidCandidateTree
+      let some rows := (ClauseTree.modifierGoalPairs? modifier) | throw .invalidCandidateTree
+      return rows
+    let some clause := query.tree.enclosingClauseAt? attachment.host | throw .invalidCandidateTree
+    let some party := query.tree.subjectObject? clause | throw .invalidCandidateTree
+    if party != facts.party then return []
+    return allMembers.map fun member =>
+      (member, if covered.contains member then
+        some (FactStatus.all (goals.flatten.map fun (action, recipient) =>
+          facts.observe member action recipient)) else none)
+
+/-- Nominal qualifications preserve the difference between a lexical
+compound and a separately attached nominal modifier. They are source
+roles, not a claim that the corresponding legal facts are established. -/
+structure NominalArgument where
+  object : ObjectId
+  compounds : List ObjectId
+  adjuncts : List ObjectId
+  deriving Repr
+
+private def ClauseTree.nominalArgument? (node : ClauseTree Component) : Option NominalArgument := do
+  let object ← node.nominalObject?
+  let compounds ← (node.children.filter (fun child =>
+    child.value.cat.dependency == some .compound)).mapM fun child =>
+      child.value.cat.objectBinding.map Prod.snd
+  let adjuncts ← (node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .NOUN) ||
+        category.linguistic == some (.lex .PROPN)
+    | _ => false)).mapM fun child => do
+      -- Membership inside a nominal adjunct is independent of its
+      -- attachment to the external head. Inspect just its projection.
+      let .phrase cat .adjunction := child.value | none
+      let internal : ClauseTree Component := RoseTree.node (.phrase cat .projection) child.children
+      ClauseTree.nominalMembers? internal
+  return ⟨object, compounds, adjuncts.flatten⟩
+
+/-- Actual source operands of a purpose-linked relational objective.
+The implemented action, goal marker, and achieved relation are distinct. -/
+structure RelationPurposeFrame where
+  actor : ObjectId
+  action : ObjectId
+  argument : NominalArgument
+  goal : ObjectId
+  relation : ObjectId
+  left : NominalArgument
+  right : NominalArgument
+  deriving Repr
+
+private def ClauseTree.relationPurposeFrame? (tree : ClauseTree Component) :
+    Option RelationPurposeFrame := do
+  let links := tree.positionedSubtrees.filterMap fun (path, part) =>
+    match part.value.cat.link with
+    | some (.purpose, some support, some focus) => some (path, support, focus)
+    | _ => none
+  let [(path, support, focus)] := links | none
+  let some parent := tree.subtreeAt path | none
+  let some main := parent.children[focus]? | none
+  let some goal := parent.children[support]? | none
+  let some outer := tree.enclosingClauseAt? path | none
+  let actor ← tree.subjectObject? outer
+  let action ← ClauseTree.predicateHead? main
+  let [object] := main.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+  let argument ← ClauseTree.nominalArgument? object
+  let goalKey ← ClauseTree.predicateHead? goal
+  let [embedded] := goal.children.filter (fun child =>
+    child.value.cat.linguistic == some .S && child.value.cat.dependency == some .ccomp) | none
+  let [subject] := embedded.children.filter (fun child =>
+    child.value.cat.dependency == some .nsubj) | none
+  let [predicate] := embedded.children.filter (fun child =>
+    child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone) | none
+  let left ← ClauseTree.nominalArgument? subject
+  let relation ← ClauseTree.predicateHead? predicate
+  let some counterpart := ClauseTree.obliqueArgument? predicate | none
+  let right ← ClauseTree.nominalArgument? counterpart
+  return ⟨actor, action, argument, goalKey, relation, left, right⟩
+
+/-- Evidence may concern the already interpreted objects directly, or
+their independently observed source qualifications. Neither form supplies
+the source operands, and neither treats implementation as proof of the goal. -/
+inductive RelationPurposeEvidence where
+  | direct (present : ObjectId → FactStatus)
+      (implements : ObjectId → ObjectId → FactStatus)
+      (related : ObjectId → ObjectId → ObjectId → FactStatus)
+  | qualified (observes : ObjectId → ObjectId → FactStatus)
+      (includes : ObjectId → ObjectId → ObjectId → FactStatus)
+      (implements : ObjectId → ObjectId → ObjectId → FactStatus)
+      (related : ObjectId → ObjectId → ObjectId → FactStatus)
+
+structure RelationPurposeCase where
+  party : ObjectId
+  evidence : RelationPurposeEvidence
+
+def RelationPurposeFrame.evaluate (frame : RelationPurposeFrame) (facts : RelationPurposeCase) :
+    Option (FactStatus × FactStatus) := do
+  let scope := FactStatus.ofBool (facts.party == frame.actor)
+  match facts.evidence with
+  | .direct present implements related =>
+    return (scope.and (implements frame.action frame.argument.object),
+      scope.and (FactStatus.all [present frame.left.object, present frame.right.object,
+        related frame.relation frame.left.object frame.right.object]))
+  | .qualified observes includes implements related =>
+    -- These are roles of the actual qualified arguments. If a requisite
+    -- source qualification is absent the detailed question is not defined.
+    guard (!frame.left.adjuncts.isEmpty && !frame.right.compounds.isEmpty &&
+      !frame.right.adjuncts.isEmpty && !frame.argument.compounds.isEmpty)
+    let implementation := FactStatus.all (frame.argument.compounds.map
+      (implements frame.action frame.argument.object))
+    let left := FactStatus.all (frame.left.adjuncts.map (fun key => observes key frame.left.object))
+    let right := FactStatus.all (frame.right.compounds.flatMap fun head =>
+      frame.right.adjuncts.map (includes frame.right.object head))
+    return (scope.and implementation, scope.and (FactStatus.all [left, right,
+      related frame.relation frame.left.object frame.right.object]))
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) RelationPurposeCase
+    (Except ConditionError (FactStatus × FactStatus)) where
+  evaluate query facts := do
+    unless query.tree.matchesReading query.reading &&
+        query.value.reading.source == query.reading.source do throw .invalidScope
+    let some frame := query.tree.relationPurposeFrame? | throw .invalidScope
+    let some value := frame.evaluate facts | throw .invalidScope
+    return value
+
+/-- Case evidence for an activity whose actor is qualified by a relation
+and whose range is prescribed externally. The caller supplies a requested
+action/object pair, never the legal list of available pairs. -/
+structure ActivityRangeEvidence where
+  eligible : ObjectId → ObjectId → ObjectId → FactStatus
+  sourced : Option (ObjectId → ObjectId → FactStatus)
+  within : ObjectId → ObjectId → ObjectId → FactStatus
+  action : ObjectId
+  target : ObjectId
+
+/-- Find the local subject qualification, not an unrelated verb in the
+sentence or a term with a similar name. -/
+private def ClauseTree.qualificationPair? (node : ClauseTree Component) :
+    Option (ObjectId × ObjectId) := do
+  let [modifier] := node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .VERB)
+    | _ => false) | none
+  let relation ← ClauseTree.predicateHead? modifier
+  let [argument] := modifier.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+  let object ← ClauseTree.nominalObject? argument
+  return (relation, object)
+
+/-- The authority of a prescribed range is its own overt, bound subject.
+The prescription and the range's object are separate roles. -/
+private def ClauseTree.rangePrescription? (node : ClauseTree Component) :
+    Option (ObjectId × ObjectId) := do
+  let [modifier] := node.children.filter (fun child => match child.value with
+    | .phrase category .adjunction => category.linguistic == some (.lex .VERB)
+    | _ => false) | none
+  let prescription ← ClauseTree.predicateHead? modifier
+  let [actor] := modifier.children.filter (fun child => child.value.cat.dependency == some .nsubj) | none
+  let law ← ClauseTree.nominalObject? actor
+  return (law, prescription)
+
+/-- The common range must actually attach distributively to each local
+activity condition. A move to one conjunct cannot establish all of them. -/
+private def ClauseTree.distributedActivityRange (tree : ClauseTree Component)
+    (range : GornAddress) : Bool := Id.run do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | return false
+  let source := range.toList.dropLast
+  let edges := view.sharedAdjunctAttachments.filter (fun edge => edge.source == source)
+  let [groupPath] := (edges.map (·.target.dropLast)).eraseDups | return false
+  let some group := view.subtreeAt ⟨groupPath⟩ | return false
+  let some positions := Tree.coordinationMembers group | return false
+  let paths := positions.map (fun position => groupPath ++ [position])
+  return edges.length == paths.length && paths.all fun path =>
+    edges.any (fun edge => edge.distribution == .distributive && edge.target == path) &&
+      (tree.subtreeAt ⟨path⟩).any (fun constituent =>
+        (constituent.children.filter (fun child => child.value.cat.linguistic == some (.lex .VERB) &&
+          child.value.cat.conditionInput.isSome)).length == 1)
+
+/-- Every selected activity has its own distributed legal-range attachment.
+Check only that structural scope, not unrelated conditions of other clauses. -/
+private def ClauseTree.activityRangeAttached (tree : ClauseTree Component)
+    (activity : GornAddress) : Bool := Id.run do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | return false
+  let target := activity.toList.dropLast
+  let [edge] := view.sharedAdjunctAttachments.filter fun edge =>
+    edge.distribution == .distributive && edge.target == target | return false
+  let some source := tree.subtreeAt ⟨edge.source⟩ | return false
+  let [(range, index)] := source.children.zipIdx.filter
+    (fun (child, _) => child.value.cat.linguistic == some (.lex .NOUN) &&
+      child.children.any (fun head => head.value.cat.conditionInput.isSome &&
+        head.value.cat.conditionObject == ClauseTree.nominalObject? child)) | return false
+  return (ClauseTree.rangePrescription? range).isSome &&
+    tree.distributedActivityRange ⟨edge.source ++ [index]⟩
+
+/-- Adapt the common rule's own condition observations, not a second
+hand-built applicability expression or an independently supplied action list. -/
+instance [ObservedConditionInput Input] : ConditionEvidence.{u} ActivityRangeEvidence Input where
+  reader source _ key := do
+    let (path, object) ← source.conditionObjectAt? key
+    let some node := source.subtreeAt path | none
+    let category := node.value.cat
+    let parentPath : GornAddress := ⟨path.toList.dropLast⟩
+    let some parent := source.subtreeAt parentPath | none
+    if category.linguistic == some (.lex .NOUN) then do
+      guard (ClauseTree.nominalObject? parent == some object)
+      if parent.value.cat.dependency == some .nsubj then do
+        let (relation, target) ← ClauseTree.qualificationPair? parent
+        return fun facts => facts.eligible object relation target
+      else do
+        let (law, prescription) ← ClauseTree.rangePrescription? parent
+        guard (source.distributedActivityRange parentPath)
+        return fun facts =>
+          let within := facts.within object facts.action facts.target
+          match facts.sourced with
+          | none => within
+          | some read => (read law prescription).and within
+    else if category.linguistic == some (.lex .VERB) then do
+      guard (ClauseTree.predicateHead? parent == some object &&
+        source.activityRangeAttached path)
+      let [target] := parent.children.filter (fun child => child.value.cat.dependency == some .obj) | none
+      let members ← ClauseTree.nominalMembers? target
+      return fun facts => FactStatus.ofBool (object == facts.action && members.contains facts.target)
+    else none
+  input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
+
+/-- When every source condition names an object, the generated rule is
+identity-addressed. Preserve the same observed statuses through that input
+rather than creating a new positional rule or rereading case facts. -/
+instance : ConditionEvidence ActivityRangeEvidence (ObjectId → FactStatus) where
+  reader := (inferInstance : ConditionEvidence ActivityRangeEvidence FactStatus).reader
+  input source _ observations := source.objectObservationInput observations
+
+/-- A question about the selected named word or phrase itself, distinct
+from evaluation of a legal rule or any facts supplied by a caller. -/
+inductive SourceNodeCase where
+  | selected
+
+structure SourceNodeConclusion (Value : Type) where
+  model : LegalModel Value
+  node : Lean.Name
+  path : GornAddress
+  quotation : String
+
+instance : SourceQueryEvaluation.{u} Value SourceNodeCase
+    (Except ConditionError (SourceNodeConclusion Value)) where
+  evaluate query
+    | .selected => do
+      unless query.tree.matchesReading query.reading do throw .invalidScope
+      let name := sourceNode query.name
+      let some (path, part) := query.tree.fieldOccurrence? name | throw .missingRoot
+      return ⟨query.model, name, path, String.join (part.components.map (·.text))⟩
+
+/-- The sentence's structural query exposes actual grammatical frames;
+the caller does not request a legal effect or choose source operands. -/
+inductive SourceStructureCase where
+  | predicateFrames
+
+instance : SourceQueryEvaluation.{u} (LegalModel Model) SourceStructureCase
+    (Except ConditionError (List (PredicateArguments ObjectId ObjectId ObjectId))) where
+  evaluate query
+    | .predicateFrames =>
+      if query.tree.matchesReading query.reading then query.tree.sharedPredicateArguments else .error .invalidScope
+
+structure QualifiedMemberCase where
+  scope : FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+structure PartyQualifiedMemberCase where
+  scope : FactStatus
+  party : ObjectId
+  paired : ObjectId → ObjectId → FactStatus
+  observe : ObjectId → ObjectId → FactStatus
+
+instance [ObservedConditionInput Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      QualifiedMemberCase (Except ConditionError (List (Effect × ObjectId × FactStatus))) where
+  evaluate query facts := query.tree.queryQualifiedMembers query.model query.field facts.scope facts.observe
+
+instance [ObservedConditionInput Input] :
+    SourceQueryEvaluation.{u} (RulePair.Rule (FactStatus × Input) Effect FactStatus)
+      PartyQualifiedMemberCase (Except ConditionError (List (Effect × ObjectId × FactStatus))) where
+  evaluate query facts := query.tree.queryQualifiedMembersForParty query.model query.field
+    facts.scope facts.party facts.paired facts.observe
+
+end CnLaw.Syntax

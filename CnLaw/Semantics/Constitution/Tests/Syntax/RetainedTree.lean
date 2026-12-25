@@ -1,6 +1,6 @@
 -- @audit-tag retained-tree
-import CnLaw.Syntax.Source.SentenceAddress
-import CnLaw.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 

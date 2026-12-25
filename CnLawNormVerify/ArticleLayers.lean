@@ -1,4 +1,4 @@
-import CnLaw.Syntax.Article
+import CnLaw.Kernel.Syntax.Article
 open Lean Elab Command CnLaw.Syntax
 private def leaves := [
   `CnLaw.Syntax.articleCollectedTerm,

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sync_registry  # noqa: E402
 from verification.verify import strip_lean_comments_and_strings  # noqa: E402
 
-BUILDERS_PATH = ROOT / "CnLaw/Kernel/LegalModel/Builders.lean"
+BUILDERS_PATH = ROOT / "CnLaw/Kernel/Interpretation/Builders.lean"
 FIXTURE_MODULE = "CnLaw.Semantics.Shared.BuildersArchitectureFixture"
 
 
@@ -205,7 +205,7 @@ class LegalModelBuildersHygieneTest(unittest.TestCase):
 
         # Internal helper lemmas stay private so CnLaw/AxiomAudit.lean hotspot is untouched.
         self.assertEqual(sync_registry.scan_public_theorems_in_source(source), [])
-        self.assertIn("CnLaw.Kernel.LegalModel.Builders", sync_registry.discover_cnlaw_modules(ROOT))
+        self.assertIn("CnLaw.Kernel.Interpretation.Builders", sync_registry.discover_cnlaw_modules(ROOT))
 
     def test_boilerplate_line_reduction_ratio(self) -> None:
         old_lines = [line for line in HANDWRITTEN_ART82_SLICE.splitlines() if line.strip()]
@@ -598,7 +598,7 @@ def permutedAtomsMap : EnumerationMapping permutedModel :=
             "import CnLawNormVerify.Inventory\n"
             "open Lean Elab Command\n"
             f"run_cmd CnLawAudit.collectInventory {root_lit} "
-            "#[`CnLaw.Kernel.LegalModel, `CnLaw.Kernel.LegalModel.Builders] "
+            "#[`CnLaw.Kernel.Interpretation.Model, `CnLaw.Kernel.Interpretation.Builders] "
             f"{audit_lit} #[]\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
@@ -610,7 +610,7 @@ def permutedAtomsMap : EnumerationMapping permutedModel :=
         builders_theorems = [
             row["name"]
             for row in payload["theorems"]
-            if row["module"] == "CnLaw.Kernel.LegalModel.Builders"
+            if row["module"] == "CnLaw.Kernel.Interpretation.Builders"
         ]
         self.assertEqual(builders_theorems, [])
 

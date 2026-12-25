@@ -756,7 +756,7 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/syntax/SharedAdjunct.lean"))
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/DerivedTerminology.lean"))
-    run_cmd(lean_cmd("lake build CnLaw.Kernel.InterpretiveAuthority.CitedSelection "
+    run_cmd(lean_cmd("lake build CnLaw.Kernel.Interpretation.Authority.CitedSelection "
                      "CnLaw.Kernel.Normative.ConductScope "
                      "CnLaw.Semantics.Constitutional.Legislation.Promulgation"))
     run_cmd(lean_cmd("lake env lean tests/fixtures/authoring/terms/AuthoritativeTerminology.lean"))

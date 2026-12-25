@@ -1,7 +1,7 @@
 import CnLawNormVerify.CheckedAspect
 import CnLawNormVerify.MeaningReferences
-import CnLaw.Syntax.Article
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Metadata.Declarations
 import Lean.Meta.Eval
 import Lean.Meta.Reduce
 import Lean.Meta.PPGoal

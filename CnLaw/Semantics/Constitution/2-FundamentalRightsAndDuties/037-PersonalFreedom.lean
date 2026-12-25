@@ -1,5 +1,6 @@
-import CnLaw.Syntax.Query.Conditions
-import CnLaw.Syntax.Verification.Completeness
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»

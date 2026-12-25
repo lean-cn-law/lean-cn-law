@@ -1786,33 +1786,33 @@ end TransitiveProbe
             src = tmp_path / "src"
             dst = tmp_path / "dst"
             (src / "CnLawNormVerify").mkdir(parents=True)
-            (src / "CnLaw" / "Syntax").mkdir(parents=True)
+            (src / "CnLaw" / "Kernel" / "Syntax").mkdir(parents=True)
             (src / "CnLawNormVerify" / "Inventory.lean").write_text(
                 "import Lean\n"
-                "-- import CnLaw.Syntax.CommentedOut\n"
-                "import CnLaw.Syntax.Article\n"
-                'def note := "import CnLaw.Syntax.InString"\n',
+                "-- import CnLaw.Kernel.Syntax.CommentedOut\n"
+                "import CnLaw.Kernel.Syntax.Article\n"
+                'def note := "import CnLaw.Kernel.Syntax.InString"\n',
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "Article.lean").write_text(
-                "import CnLaw.Syntax.Source.EditionRegistry\n"
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Article.lean").write_text(
+                "import CnLaw.Kernel.Syntax.Source.EditionRegistry\n"
                 "def articleTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "Source").mkdir()
-            (src / "CnLaw" / "Syntax" / "Source" / "EditionRegistry.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Source").mkdir()
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Source" / "EditionRegistry.lean").write_text(
                 "def editionTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "CommentedOut.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "CommentedOut.lean").write_text(
                 "def ignored : Nat := 0\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "InString.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "InString.lean").write_text(
                 "def ignored2 : Nat := 0\n",
                 encoding="utf-8",
                 newline="\n",
@@ -1821,15 +1821,15 @@ end TransitiveProbe
             self.assertEqual(
                 copied,
                 [
-                    "CnLaw/Syntax/Article.lean",
-                    "CnLaw/Syntax/Source/EditionRegistry.lean",
+                    "CnLaw/Kernel/Syntax/Article.lean",
+                    "CnLaw/Kernel/Syntax/Source/EditionRegistry.lean",
                     "CnLawNormVerify/Inventory.lean",
                 ],
             )
             for rel in copied:
                 self.assertTrue((dst / rel).is_file())
-            self.assertFalse((dst / "CnLaw/Syntax/CommentedOut.lean").exists())
-            self.assertFalse((dst / "CnLaw/Syntax/InString.lean").exists())
+            self.assertFalse((dst / "CnLaw/Kernel/Syntax/CommentedOut.lean").exists())
+            self.assertFalse((dst / "CnLaw/Kernel/Syntax/InString.lean").exists())
 
     def test_fixed_tree_lean_dependency_isolation_blocks_cross_commit_and_dirty_dep(self) -> None:
         """Real Lean E2E regression for P1-1: cross-commit A/B and uncommitted dependency edits."""

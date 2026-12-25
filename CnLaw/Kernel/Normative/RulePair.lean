@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Organization
+import CnLaw.Kernel.Logic.FactStatus
 
 /-! Applicability and consequences of two rules for one established case.
 The caller supplies the effect relation and any legally established priority. -/

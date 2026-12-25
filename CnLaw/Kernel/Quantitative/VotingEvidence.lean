@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Organization
+import CnLaw.Kernel.Entity.Organization
 import CnLaw.Kernel.Quantitative.VotingThreshold
 
 namespace CnLaw.VotingThreshold

@@ -30,7 +30,7 @@ Each JSONL record identifies a unique `(law_id, article, para)` (inserted articl
 | Field | Annotation scope | Core (labeled / positive) | Supplement (labeled / positive) |
 |---|---|---:|---:|
 | `who` | Explicit actors matched by role vocabulary and predicates (including actors in conditional clauses), preserving joint-actor wording | 968 / 968 | 36 / 36 |
-| `kind` | Set of [kernel NKind](../../CnLaw/Kernel/Norm.lean) modalities (multiple modalities permitted per paragraph) | 1,800 / 1,800 | 130 / 130 |
+| `kind` | Set of [kernel NKind](../../CnLaw/Kernel/Normative/Norm.lean) modalities (multiple modalities permitted per paragraph) | 1,800 / 1,800 | 130 / 130 |
 | `cond` | Preconditions or triggering events from conditional clauses, keeping grammatical endings such as “的” and “时” | 1,068 / 854 | 69 / 62 |
 | `exc` | Provisos, exclusions, and “unless otherwise provided” reservations, retaining lead-in markers where recognized | 1,785 / 222 | 126 / 28 |
 | `when` | Explicit quantified deadlines, durations, and sentences, preserving start points and boundaries where recognized | 1,302 / 102 | 109 / 32 |

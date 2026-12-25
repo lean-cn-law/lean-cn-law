@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.Interpretation.Model
 import CnLaw.Kernel.Entity.ObjectId
 import Std.Data.HashMap
 import Std.Data.HashSet

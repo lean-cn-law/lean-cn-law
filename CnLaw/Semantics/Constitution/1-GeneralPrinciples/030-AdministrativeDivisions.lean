@@ -1,9 +1,9 @@
 import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Entity.Objects
-import CnLaw.Kernel.Organization
-import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Article
+import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Normative.Norm
+import CnLaw.Kernel.Syntax.Article
 
 /-!
 # 中华人民共和国宪法第30条及1975年第21条第二款：行政区划与特别行政区

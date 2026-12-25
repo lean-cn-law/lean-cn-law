@@ -63,7 +63,7 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 
 ## 组织沿革、地域时态与跨规范权限／授权
 
-通用内核 [`CnLaw/Kernel/Organization.lean`](../CnLaw/Kernel/Organization.lean)（仅依赖 `CnLaw.Kernel.*`，不硬编码任何中国特定机关枚举或法定权限）提供四组可复用原语：
+通用内核 [`CnLaw/Kernel/Entity/Organization.lean`](../CnLaw/Kernel/Entity/Organization.lean)（仅依赖 `CnLaw.Kernel.*`，不硬编码任何中国特定机关枚举或法定权限）提供四组可复用原语：
 - **三值认识状态（`FactStatus`）**：以 `established` / `negated` / `undetermined` 及强 Kleene 逻辑表达事实与裁决前提，确保未查明事实或需有权机关裁决的情形永不静默塌缩为布尔值；
 - **时态地域、边界、关系与代码模型**：将地域逻辑身份（`TerritoryId`）、地理边界版本（`BoundaryId`）、外部编码（`TerritoryCode`，仅作元数据而非设立地域或授权利源）、隶属关系、带时间窗的地域关系（`TerritoryRelation`）与有效区间分离；以四值 `TerritoryAnchor`（`anchored` / `unanchored` / `undetermined` / `conflict`）锚定固定历史边界、动态行政区划、功能区域及须具备显式 `referenceExecutionFor` 关系的参照执行区域，并永久留存已废止历史代码及校验施行后废码永不复用；
 - **时态组织与关系模型**：将组织身份（`OrgId`）与可变名称、法定类型标签（`OrgType`）、上级/成员/监督/承继关系（`OrgRelation`）及职能变迁分离，按日期解析并拦截非法或重叠时间窗；
@@ -155,8 +155,8 @@ NormVerify 条文覆盖率不使用手工语义覆盖登记。执行 `python3 sc
    - `scripts/verification/check_semantics_conformance.py` 在增量门禁中扫描受检模块在 `CnLaw.*` 传递导入闭包（及受影响 `Editions` 反向依赖）中引用的法律标识与已核别名，仅向临时 `Audit.lean` 注入相关法律的 `SourceStructure` 与 `CompleteSourceEvidence`（检测到无法静态解析的 `LawIdentity.registered` 参数或 `Edition.Reference` 的法源标识时，回退加载全部已登记来源。基线文本扫描与当前闭包共用判据，覆盖以换行或注释分隔的命名空间打开语句、打开后的裸构造子和显式引用类型下的命名字段、字段简写与跨行拼接。对显式标出版别类型的声明，按整条声明检查匿名构造、点记法构造和策略块，覆盖 `NamedReference`、`PinnedVersion` 与同一文件中的简单类型别名。构造 `LawIdentity` 或在 `Provision`、`SourceText` 与 `LegalModel` 的内联 `source`、`supporting` 等字段中推断法源类型时，无法静态判明法源的策略块也会触发全量回退。扫描按源码形态判断，不能替代 Lean 类型推断）；全仓 `--inventory` 按部门分批运行以控制单进程内存。
    - `build_norm_verify.py` 对非全局改动的增量门禁按受影响法律集合（含 `base` 与 `HEAD` 并集）裁剪发现范围，全量发现按 80 模块分批并跨批去重，整条覆盖评估按小批次驱动运行，并在 `reports/norm_verify_article_conclusions.json` 中维护向后兼容的按 `(law, edition)` 指纹表 `"lawFingerprints"` 复用未变更法律结论（传 `--no-cache` 可强制全量冷算）；`sync-status.yml` 在定时刷新前通过 `scripts/verification/lake_cache_key.py` 恢复 `.lake/build` 缓存。
 4. **罚则／效力投影支持与零宏样板精简组件**（由内核组合子与极速核验并行姊妹 PR 协同交付）：
-   - `CnLaw/Kernel/LegalModel.lean` 的 `EnumerationRelation` 支持 `| penalty | effect`（并在 `CnLawNormVerify/Adapter.lean` 对接抽取记录的罚则与法律效果分类），`EnumerationProjection` 默认 `prerequisites := []`。
-   - `CnLaw/Kernel/LegalModel/Builders.lean` 提供纯 Lean 组合子（`Interpretation.Reading.literal`、`LegalModel.ofEntries`、单条目 O(1) 证明 `EnumerationMapping.single`、多条目 `.ofEntries`、失败即关闭的解码器 `decodeWrapped` / `decodeStripped` / `decodeSplit` / `decodeExact` / `decodeParts` 以及投影构造助手），不使用宏生成属性声明、不包装原始字符串法源 ID，完整保留编译期 `Conformance` 与 `Discovery` 审计不变量。
+   - `CnLaw/Kernel/Interpretation/Model.lean` 的 `EnumerationRelation` 支持 `| penalty | effect`（并在 `CnLawNormVerify/Adapter.lean` 对接抽取记录的罚则与法律效果分类），`EnumerationProjection` 默认 `prerequisites := []`。
+   - `CnLaw/Kernel/Interpretation/Builders.lean` 提供纯 Lean 组合子（`Interpretation.Reading.literal`、`LegalModel.ofEntries`、单条目 O(1) 证明 `EnumerationMapping.single`、多条目 `.ofEntries`、失败即关闭的解码器 `decodeWrapped` / `decodeStripped` / `decodeSplit` / `decodeExact` / `decodeParts` 以及投影构造助手），不使用宏生成属性声明、不包装原始字符串法源 ID，完整保留编译期 `Conformance` 与 `Discovery` 审计不变量。
 5. **三步高吞吐建模与并行无锁验证 CLI**（由内核组合子与极速核验并行姊妹 PR 协同交付）：
    - **法条就绪度分流**：`python3 scripts/normverify_triage.py` 离线扫描 300 部法律条文，按全文固定状态、`.penalty`/`.effect` 规则、既有未投影 `@[legal_model]` 模块以及上游 `CnLawNational.N` 项号截断／重复引文待修复项生成优先级队列；
    - **亚秒级预检与脚手架**：`python3 scripts/normverify_scaffold.py`（`inspect --law-id <cn_XX_YYY> --articles <n...>` / `scaffold --law-id <cn_XX_YYY> --articles <n...> --namespace <Ns>` / `diagnose --law-id <cn_XX_YYY> --articles <n...> --file <Module.lean>`）在不启动 Lean 的情况下核查独立全文、`CnLawNational.{S,N}` 款项对齐与实质字符覆盖缺口，并输出基于 `Builders.lean` 的确定性草稿模板（零 `sorry`、零占位空壳）；

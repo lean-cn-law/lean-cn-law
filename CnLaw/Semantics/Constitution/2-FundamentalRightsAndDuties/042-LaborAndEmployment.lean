@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
@@ -420,7 +421,7 @@ end CnLaw.Semantics.Constitution.LaborAndEmployment
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLawNational.N.Constitution.S001.Part001
-import CnLaw.Syntax.Tree.SharedAdjunct
+import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.LaborAndEmployment

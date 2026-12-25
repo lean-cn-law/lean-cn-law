@@ -120,7 +120,7 @@ python scripts/check_semantics_conformance.py --base "<base-ref>"
 3. **语义精装与边界定理（如适用）**：在 `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` 中编写可执行模型、性质定理、发现的漏洞定理以及**经证明消除漏洞的修法草案补丁定理**：
    - **精确算术表达**：金额统一用整数“分”（`Nat`），继承/比例份额用正分母有理数，杜绝浮点误差；
    - **防御性校验与边界定理**：对返回 `Option` 的规则函数，须做好防御性输入校验（如类别隔离、零值拦截）并补充 `none` 分支与边界值的全称量化定理；
-   - **反隐藏冲突铁律（No-Hiding Rule）与法律术语相对性（Legal Term Relativity）**：建模中遇法条冲突、边界真空、罚则倒挂或多重合法解释时，严禁通过添设原文之外的人工前提静默绕过，须如实建模（多解释情形使用 `CnLaw/Kernel/Interpretation.lean`）、证明反例或分歧定理并登记入缺陷队列；同一中文法律术语（如善意、占有、亲属、重大损失等）按具体法律与条款限定作用域，避免将异义概念混为单一全局类型（详见下文「反隐藏冲突、术语相对性与官方 Agent Skills 集成」）。
+   - **反隐藏冲突铁律（No-Hiding Rule）与法律术语相对性（Legal Term Relativity）**：建模中遇法条冲突、边界真空、罚则倒挂或多重合法解释时，严禁通过添设原文之外的人工前提静默绕过，须如实建模（多解释情形使用 `CnLaw/Kernel/Interpretation/Core.lean`）、证明反例或分歧定理并登记入缺陷队列；同一中文法律术语（如善意、占有、亲属、重大损失等）按具体法律与条款限定作用域，避免将异义概念混为单一全局类型（详见下文「反隐藏冲突、术语相对性与官方 Agent Skills 集成」）。
 4. **分片映射与结构化报表（零全局热点冲突）**：将双语法条与定理映射写入 `docs/mapping/<dept>/` 与 `docs/en/mapping/<dept>/`（或对应部门分片文件），独立专题笔记放入 `docs/topics/<dept>/`（与 `docs/en/topics/<dept>/`），并在 `Main.lean` 按需追加算例输出；无需在专题 PR 中手改 `CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`docs/{,en/}legal-mapping.md` 或 `docs/{,en/}README.md` 的专题笔记索引块（`<!-- topic-notes:start/end -->`）。若存在经严格证明的漏洞或规则盲区，将其登记入 `data/defect_findings/<shard>.json` 分片并运行 `python scripts/defect_findings.py --check`。
 5. **双语文档同步与全量核验**：
    - 新增研究发现与修法建议分别置于 `docs/findings-for-public.md`、`docs/amendment-proposals.md` 及英文版的 `<!-- phase:v0.3 -->` 分区；一、二期归档报告以 `v0.2.0` 标签为基准不可修改。
@@ -298,7 +298,7 @@ python3 scripts/run_norm_llm_batch.py --corpora income_tax_law --out-jsonl rows.
 
 ### 逐款核对已读标记
 
-在 [Norm 内核](../CnLaw/Kernel/Norm.lean) 中，调用方用 `Coverage.worded` 列出目标顺序。`none` 代表整条，`some 0` 代表第一款。`Coverage.ok` 检查每条记录的条文 ID、位置和规则引用。`Coverage.complete` 只检查目标索引是否依次出现。两款位置齐全但第二款标为未读时，两项都能通过。
+在 [Norm 内核](../CnLaw/Kernel/Normative/Norm.lean) 中，调用方用 `Coverage.worded` 列出目标顺序。`none` 代表整条，`some 0` 代表第一款。`Coverage.ok` 检查每条记录的条文 ID、位置和规则引用。`Coverage.complete` 只检查目标索引是否依次出现。两款位置齐全但第二款标为未读时，两项都能通过。
 
 单独调用 `Coverage.readComplete` 即可核对已读覆盖。它要求 `ok` 通过，所有记录（包括未读占位）的 `Sec` 与账本完全一致（包括来源和行号），再按顺序匹配 `read = true` 的记录。可以跳过多余记录。重复目标每次都要匹配一条新的已读记录。空目标只检查记录合法性和快照一致性，空账本也能通过。
 
@@ -346,7 +346,7 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 
 在正面形式化一部法律或某一章节时，开发者经常会遇到原法条本身存在的边界缺口、数值断崖、罚则上限倒挂、表决死锁、失效旧法引用或多重合法解释分歧。**严禁为了凑出“全部通过的漂亮正面定理”而静默修补条文缺陷**（例如擅自添加原文未规定的前置条件、过滤掉触发倒挂的区间或弱化定理结论）：
 
-1. **如实编码原文**：按现行有效逐字原文忠实构建可执行函数；若存在文义、体系、目的等多重可接受解释，使用 [`CnLaw/Kernel/Interpretation.lean`](../CnLaw/Kernel/Interpretation.lean) 将各候选分支连同法源依据并列建模。
+1. **如实编码原文**：按现行有效逐字原文忠实构建可执行函数；若存在文义、体系、目的等多重可接受解释，使用 [`CnLaw/Kernel/Interpretation/Core.lean`](../CnLaw/Kernel/Interpretation/Core.lean) 将各候选分支连同法源依据并列建模。
 2. **显性证出冲突**：编写非平凡的反例定理或分歧定理（严禁 `True`、`1 = 1` 或在假设中循环预设矛盾的假定理），明确给出触发冲突的具体输入 WITNESS。
 3. **接入待复核清单**：将该项同步登记入 `SEMANTIC_FAULTS`（或分片映射与对应部门 `legal-review` 队列），并可另附消除瑕疵的候选修法补丁定理，交由法学复核者按 `legislativeDefect`（立法技术瑕疵）/ `interpretiveGap`（待补解释空白）/ `constructiveLeave`（立法有意留白）诚实定性。
 

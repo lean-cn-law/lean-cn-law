@@ -113,7 +113,7 @@
 
 0. **先跑离线分流与亚秒级预检脚手架**（写 Lean 前预检）：
    - 运行 `python scripts/normverify_triage.py` 查看已固定独立全文、抽取干净（含 `.penalty` / `.effect` 罚则与法律效果）的高收益条文队列及既有未补投影的 `@[legal_model]` 模块，主动避开 `CnLawNational.N` 列项截断或重复引文的待重抽条文；
-   - 对目标条文运行 `python scripts/normverify_scaffold.py inspect --law-id <cn_XX_YYY> --articles <n...>` / `scaffold --law-id <cn_XX_YYY> --articles <n...> --namespace <Ns>` / `diagnose --law-id <cn_XX_YYY> --articles <n...> --file <path/to/Module.lean>`，在不启动 Lean 的情况下核查独立 `complete_text` 是否就位、`CnLawNational.{S,N}` 款项路径是否对齐、实质字符是否存在未映射或重复定位跨度，并生成基于 `CnLaw/Kernel/LegalModel/Builders.lean` 的零占位草稿骨架；
+   - 对目标条文运行 `python scripts/normverify_scaffold.py inspect --law-id <cn_XX_YYY> --articles <n...>` / `scaffold --law-id <cn_XX_YYY> --articles <n...> --namespace <Ns>` / `diagnose --law-id <cn_XX_YYY> --articles <n...> --file <path/to/Module.lean>`，在不启动 Lean 的情况下核查独立 `complete_text` 是否就位、`CnLawNational.{S,N}` 款项路径是否对齐、实质字符是否存在未映射或重复定位跨度，并生成基于 `CnLaw/Kernel/Interpretation/Builders.lean` 的零占位草稿骨架；
    - 开发迭代中使用 `python scripts/normverify_fast.py --module <CnLaw.Semantics....> [--articles ...] [--json]` 在单次驱动内几秒跑完定向架构门禁、定向 `discoverNormVerifyFor`、投影回归与整条覆盖诊断；多工作区并发作业时传 `--worker-overlay <tmp_dir>` 将单文件 `.olean` 写入隔离目录并通过 `LEAN_PATH` 复用预热构建缓存，消除 `.lake` 写锁争用。
 1. **先读全条与实际抽取**：确定正式版别、精确条款项及完整正文；逐款、逐实际记录列出主体、行为、对象、条件、例外、范围、数量与法律效果。不要从一个标题、引文或已有定理推断整条已完成。
 2. **写可核验的法律模型**：动作优先直接使用 `Shared.ActionVocabulary.Action`；专题复合动作须绑定其解释并映射共享概念。机关引用已有法定组织模型；若词义映射包含已登记机关类别，用 `@[legal_organization_use]` 的 `OrganizationReferences` 把对应类型值关联其定义（例如“社会团体”复用既有类别，而非创造同名类别）；列举及实际对象组合用 `LegalModel.EnumerationMapping` 绑定真实模型值，条件和效果也明确表达。例如“主席、副主席”分别映射，人数不能只用两个词项代替配对；“等”须依原文和解释保留开放范围而非默认授权。

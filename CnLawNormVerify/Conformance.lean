@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import CnLawNormVerify.Comparison
 import CnLawNormVerify.MeaningReferences
 import CnLawNormVerify.RetainedConstructorEvidence

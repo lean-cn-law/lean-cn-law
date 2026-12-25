@@ -1,5 +1,5 @@
 import CnLaw.Semantics.CivilCommercial.Contracts.PropertyRenewal
-import CnLaw.Kernel.InterpretationReview
+import CnLaw.Kernel.Interpretation.Review
 import CnLawNormVerify.Discovery
 import CnLawNormVerify.ReviewReadings
 

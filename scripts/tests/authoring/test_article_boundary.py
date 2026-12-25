@@ -65,7 +65,7 @@ class ArticleBoundary(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "TypedModel.lean"
             source = (
-                "import CnLaw.Syntax.Article\n"
+                "import CnLaw.Kernel.Syntax.Article\n"
                 "open CnLaw.Syntax CnLaw.LegalModel\n"
                 "abbrev RealTree := ClauseTree ReviewTypeBinding\n"
                 "def rawQuery (_ : Nat) (_ : RealTree) : Nat := 1\n"
@@ -178,7 +178,7 @@ class ArticleBoundary(unittest.TestCase):
         subprocess.run(["lake", "build", "CnLawNormVerify.ArticleBoundary"], cwd=ROOT, check=True)
         driver = r'''import CnLawNormVerify.ArticleBoundary
 #eval show Lean.CoreM Unit from do
-  let source := "import CnLaw.Syntax.Article\nformalized_article exampleArticle retained_from .first where\n  | S registration source 1 \"1\"\n    | NOUN \"登记\"\n"
+  let source := "import CnLaw.Kernel.Syntax.Article\nformalized_article exampleArticle retained_from .first where\n  | S registration source 1 \"1\"\n    | NOUN \"登记\"\n"
   for (name, preText, postText) in [("valid", "", "\n/- def fake := 1 -/"),
       ("model", "private def stray := 1\n", ""),
       ("annotation", "", "\nattribute [legal_model] registration"),
@@ -220,13 +220,13 @@ class ArticleBoundary(unittest.TestCase):
             chapter.mkdir(parents=True)
             legacy = chapter / "Legacy.lean"
             article = chapter / "New.lean"
-            legacy.write_text('import CnLaw.Syntax.Article\n@[legal_model] def old := true\n', encoding="utf-8")
+            legacy.write_text('import CnLaw.Kernel.Syntax.Article\n@[legal_model] def old := true\n', encoding="utf-8")
             git("add", "--", str(legacy))
             self.assertEqual(audit()[0], 0)
             git("commit", "--quiet", "-m", "Fixture legacy source")
             base = git("rev-parse", "HEAD")
             article.write_text(
-                'import CnLaw.Syntax.Article\n'
+                'import CnLaw.Kernel.Syntax.Article\n'
                 'formalized_article fixture retained_from .first where\n'
                 '  | S sample source 1 "1"\n    | NOUN "甲"\n'
                 '    | CCONJ "和" => (ClauseTree.word { explanation := "旧包装", value := .fromSyntax })\n'
@@ -272,7 +272,7 @@ class ArticleBoundary(unittest.TestCase):
             directory = Path(folder)
             article = directory / "Example.lean"
             article.write_text(
-                'import CnLaw.Syntax.Article\n'
+                'import CnLaw.Kernel.Syntax.Article\n'
                 'formalized_article auditExample retained_from .first where\n'
                 '  | S auditSentence source 1 "1" model scopeQuery : (Nat → Nat → Nat → Nat) :=\n'
                 '      (fun a b c => let total := a + b; total + c)\n'
@@ -318,7 +318,7 @@ class ArticleBoundary(unittest.TestCase):
             directory = Path(folder)
             article = directory / "Example.lean"
             article.write_text(
-                'import CnLaw.Syntax.Article\n'
+                'import CnLaw.Kernel.Syntax.Article\n'
                 'formalized_article auditExample retained_from .first where\n'
                 '  | S auditSentence source 1 "1"\n'
                 '    ({ conclusion := "Explicit value.", scopeNote := "", value := some (first, second) })\n'
@@ -386,11 +386,11 @@ class ArticleBoundary(unittest.TestCase):
                 self.assertTrue(check_article_style.embedded_retention_errors(None, "HEAD"))
 
     def test_author_source_accepts_coordinates_only(self):
-        subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article"], cwd=ROOT, check=True)
         for source in ["(default : Nat)", '.first 7 "1"']:
             with self.subTest(source=source):
                 driver = (
-                    "import CnLaw.Syntax.Article\n"
+                    "import CnLaw.Kernel.Syntax.Article\n"
                     "formalized_article sample retained_from .first where\n"
                     f"  | S phrase source {source}\n"
                     '    | NOUN "甲"\n'
@@ -406,7 +406,7 @@ class ArticleBoundary(unittest.TestCase):
             paths = []
             example = root / CHAPTER / "001-Fixture.lean"
             example.parent.mkdir(parents=True)
-            example.write_text("import CnLaw.Syntax.Article\nformalized_article demo where\n", encoding="utf8")
+            example.write_text("import CnLaw.Kernel.Syntax.Article\nformalized_article demo where\n", encoding="utf8")
             for directory in (CHAPTER, "CnLaw/Semantics/Shared/"):
                 for name, body in [("002-Query", "def querySocial := publicManagement.managementInputsFor"),
                                    ("Imports", "-- no commands")]:
@@ -429,7 +429,7 @@ class ArticleBoundary(unittest.TestCase):
                 "| (hidden)",
             ]
             (root / path).write_text(
-                "import CnLaw.Syntax.Article\nformalized_article demo retained_from .amended2004 where\n"
+                "import CnLaw.Kernel.Syntax.Article\nformalized_article demo retained_from .amended2004 where\n"
                 "  | S sample source 2 \"1\"\n    | NOUN .adjunction through .amended2004\n"
                 '      | ADJ "平等"\n    | NOUN .adjunction retained_from .amended2018\n'
                 '      | ADJ "平等"\n    ' + "\n    ".join(lines) + "\n"
@@ -439,7 +439,7 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(len(list(violations(rows, {}))), 3)
 
     def test_only_unified_node_model_parses(self):
-        driver = r'''import CnLaw.Syntax.Article
+        driver = r'''import CnLaw.Kernel.Syntax.Article
 open Lean Elab Command
 run_cmd do
   let env ← getEnv
@@ -472,7 +472,7 @@ run_cmd do
             path = CHAPTER + "ManualSlots.lean"
             (root / path).parent.mkdir(parents=True)
             (root / path).write_text(
-                "import CnLaw.Syntax.Article\nset_option maxHeartbeats 900000 in\nformalized_article demo retained_from .amended2004 where\n"
+                "import CnLaw.Kernel.Syntax.Article\nset_option maxHeartbeats 900000 in\nformalized_article demo retained_from .amended2004 where\n"
                 '  | S sample source 2 "1"\n    | NOUN\n'
                 '      | ADP "以" [] at_slot intro\n'
                 '      | VERB "为" [relation] at_slot link , { explanation := "test" }\n'
@@ -488,7 +488,7 @@ run_cmd do
             self.assertIn("extend kernel inference", errors[2])
 
     def test_collected_term_reuses_only_matching_members(self):
-        subprocess.run(["lake", "build", "CnLaw.Syntax.Article", "CnLaw.Syntax.Source.SentenceAddress"],
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
                        cwd=ROOT, check=True)
         header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
             encoding="utf-8").split("namespace IndexShadow", 1)[0]
@@ -553,7 +553,7 @@ formalized_article demo retained_from .amended2004 where
         # Use the formal-tree address and the compiled payload reader. A word still
         # printed outside a closed window must not inherit its expired binding.
         subprocess.run(["lake", "build", "CnLawNormVerify.Discovery",
-                        "CnLaw.Syntax.Source.SentenceAddress"],
+                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"],
                        cwd=ROOT, check=True)
         source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         header = source.split("namespace IndexShadow", 1)[0]
@@ -598,8 +598,8 @@ formalized_article demo retained_from .amended2004 where
         ])
 
     def test_phrase_windows_against_independent_printings(self):
-        subprocess.run(["lake", "build", "CnLaw.Syntax.Article",
-                        "CnLaw.Syntax.Source.SentenceAddress"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Syntax.Article",
+                        "CnLaw.Kernel.Syntax.Source.SentenceAddress"], cwd=ROOT, check=True)
         src = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         body = src.split("namespace ReorderedModifiers\n", 1)[1].split("end ReorderedModifiers", 1)[0]
         header = src.split("namespace IndexShadow", 1)[0]

@@ -1,9 +1,9 @@
 -- @audit-tag source-lineage
-import CnLaw.Syntax.Source.SentenceAddress
+import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Syntax.Article
+import CnLaw.Kernel.Syntax.Article
 
 open CnLaw CnLaw.LegalModel CnLaw.Syntax CnLaw.Semantics.Constitution
 

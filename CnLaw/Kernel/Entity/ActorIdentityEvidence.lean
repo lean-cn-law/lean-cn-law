@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Entity.Objects
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.LegalModel.TemporalQuery
+import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Temporal.Query
 
 /-! 国籍、组织注册是不同的关系。不给出任何国家的归属或登记认定规则。 -/
 namespace CnLaw.Semantics.Shared.LegalIdentityRelations
