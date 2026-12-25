@@ -159,9 +159,9 @@ formalized_article article6
               { explanation := "作用于两个并列成分所限定的原则，不与消灭制度合成同一行为。" }
         | NOUN  -- AI 层级原文：名词短语｜各尽所能，按劳分配的原则
           | S .acl  -- AI 层级原文：从句｜各尽所能，按劳分配的
-            | VERB model contributionRule := (eachContributor, contribution, ability)
+            | VERB as contributionRule
               -- AI 层级原文：动词短语｜各尽所能
-              | ADV "各" =>
+              | ADV "各" .advmod =>
                   model eachContributor : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "分指各自所能，不把个人能力换成统一标准。" }
               | VERB "尽" =>
@@ -411,7 +411,7 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 #guard editions.all fun edition =>
   (publicOwnershipPrinciples.modelAt edition).any fun model =>
     let ((ideology, owner), (abolish, system, exploitationFrame),
-         (implement, principle, (scope, contribute, ability), distributionFrame)) := model.expected
+         (implement, principle, contributionFrame, distributionFrame)) := model.expected
     ideology == GeneralPrinciple.stateNature.ideology &&
     owner == publicOwnershipFoundation.publicOwnership &&
     abolish == publicOwnershipPrinciples.abolish && system == publicOwnershipPrinciples.exploitation &&
@@ -423,10 +423,12 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
       object.referent == some (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person)) &&
     exploitationFrame.predicate == some publicOwnershipPrinciples.exploitationAct &&
     implement == publicOwnershipPrinciples.implement && principle == publicOwnershipPrinciples.principle &&
-    scope == .universal && contribute == publicOwnershipPrinciples.contribution &&
-    ability == publicOwnershipPrinciples.ability &&
+    contributionFrame.quantifierAt? .advmod == some .universal &&
+    (contributionFrame.singleBindingAt? .advmod).any (fun scope => scope.value.isNone && scope.referent.isNone) &&
+    contributionFrame.predicate == some publicOwnershipPrinciples.contribution &&
+    contributionFrame.membersAt? .obj == some [publicOwnershipPrinciples.ability] &&
     distributionFrame.membersAt? .advmod == some [publicOwnershipPrinciples.distributionLabour] &&
-    ability != publicOwnershipPrinciples.distributionLabour &&
+    publicOwnershipPrinciples.ability != publicOwnershipPrinciples.distributionLabour &&
     distributionFrame.predicate == some publicOwnershipPrinciples.distribution
 
 #guard (rows.filter (·.source.quotation.startsWith "社会主义公有制消灭")).all fun row =>

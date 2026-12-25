@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
+import CnLaw.Kernel.Normative.Kind
 
 namespace CnLaw.Syntax
 
@@ -38,6 +39,14 @@ inductive SourceRelationSlot where
   | attribute (key : CnLaw.Objects.ObjectId)
   deriving BEq
 
+/-- A value of a recognized, independent legal semantic type. This is
+not an ObjectId or a grammatical role; the source binding carries the
+actual typed value without relying on a declaration's spelling. -/
+inductive SourceAtomicMeaning where
+  | quantifier (value : ScopeQuantifier)
+  | modality (value : CnLaw.NKind)
+  deriving BEq
+
 /-- An actual typed source model can carry a stable legal object identity
 or an independently typed referent, including a category. An unbound name
 or arbitrary object key never manufactures either kind of referent. -/
@@ -45,6 +54,7 @@ structure SourcePayloadBinding where
   declaration : Option Lean.Name
   identity : Option CnLaw.Objects.ObjectId
   referent : Option CnLaw.Objects.ObjectRef
+  meaning : Option SourceAtomicMeaning := none
   deriving BEq
 
 /-- AI: Review policies and terminology belong to a node's category metadata.
@@ -261,23 +271,35 @@ class SourceObjectReference (Payload : Type) where
 instance : SourceObjectReference CnLaw.Objects.ObjectRef where
   reference := id
 
+/-- Project an independently typed semantic value through the same source
+payload registration as object identity and reference. No lexical default
+or arbitrary coercion supplies a semantic interpretation. -/
+class SourceAtomicValue (Payload : Type) where
+  meaning : Payload → SourceAtomicMeaning
+
+instance : SourceAtomicValue ScopeQuantifier where
+  meaning := .quantifier
+
+instance : SourceAtomicValue CnLaw.NKind where
+  meaning := .modality
+
 /-- Register the actual typed model of a word or phrase at that exact
 occurrence. Multiple models do not overwrite one another. -/
 def withSourcePayload (tree : ClauseTree Component) (name : Lean.Name)
-    (identity : Option CnLaw.Objects.ObjectId) (referent : Option CnLaw.Objects.ObjectRef) :
-    ClauseTree Component :=
-  if identity.isNone && referent.isNone then tree
+    (identity : Option CnLaw.Objects.ObjectId) (referent : Option CnLaw.Objects.ObjectRef)
+    (meaning : Option SourceAtomicMeaning := none) : ClauseTree Component :=
+  if identity.isNone && referent.isNone && meaning.isNone then tree
   else annotate (fun c => { c with payloads :=
-    (⟨some name, identity, referent⟩ :: c.payloads).eraseDups }) tree
+    (⟨some name, identity, referent, meaning⟩ :: c.payloads).eraseDups }) tree
 
 /-- Replace object bindings when constructing or mutating a source tree;
 normal compiler registration uses withSourcePayload. -/
 def withObjectBinding (tree : ClauseTree Component)
     (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
   annotate (fun c => { c with payloads :=
-    (bound.toList.map fun (name, value) => ⟨some name, some value, none⟩) ++
+    (bound.toList.map fun (name, value) => ⟨some name, some value, none, none⟩) ++
       (c.payloads.filterMap fun payload =>
-        if payload.referent.isSome then some { payload with identity := none } else none) }) tree
+        if payload.referent.isSome || payload.meaning.isSome then some { payload with identity := none } else none) }) tree
 
 def withRelationSlot (tree : ClauseTree Component) (slot : SourceRelationSlot) :
     ClauseTree Component :=
@@ -286,9 +308,9 @@ def withRelationSlot (tree : ClauseTree Component) (slot : SourceRelationSlot) :
 def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Objects.ObjectRef) :
     ClauseTree Component :=
   annotate (fun c => { c with payloads :=
-    (referent.toList.map fun value => ⟨none, none, some value⟩) ++
+    (referent.toList.map fun value => ⟨none, none, some value, none⟩) ++
       (c.payloads.filterMap fun payload =>
-        if payload.identity.isSome then some { payload with referent := none } else none) }) tree
+        if payload.identity.isSome || payload.meaning.isSome then some { payload with referent := none } else none) }) tree
 
 def withConditionSubject (tree : ClauseTree Component) (key : Lean.Name) : ClauseTree Component :=
   annotate (fun c => { c with conditionSubject := some key }) tree
@@ -577,6 +599,7 @@ structure SourceBinding (Value : Type) where
   semanticSlot : Option SourceRelationSlot
   referent : Option CnLaw.Objects.ObjectRef
   value : Value
+  meaning : Option SourceAtomicMeaning := none
   deriving BEq
 
 def SourceBinding.rebase (binding : SourceBinding Value) (origin : GornAddress) :
@@ -586,7 +609,7 @@ def SourceBinding.rebase (binding : SourceBinding Value) (origin : GornAddress) 
 def SourceBinding.object? (binding : SourceBinding (Option CnLaw.Objects.ObjectId)) :
     Option (SourceBinding CnLaw.Objects.ObjectId) := do
   let object ← binding.value
-  return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot, binding.referent, object⟩
+  return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot, binding.referent, object, binding.meaning⟩
 
 /-- Resolve the actual typed node payload once, preserving the declared
 name even where an object identity is inapplicable. An ambiguous
@@ -600,12 +623,12 @@ def sourceBindingOf (source : GornAddress)
     match named with
     | [one] => some one
     | [] => match cat.fields with
-      | [name] => some ⟨some name, none, cat.objectReferent⟩
+      | [name] => some ⟨some name, none, cat.objectReferent, none⟩
       | _ => none
     | _ => none
   let some binding := payload | none
   let some declaration := binding.declaration | none
-  return ⟨source, declaration, cat.dependency, cat.relationSlot, binding.referent, binding.identity⟩
+  return ⟨source, declaration, cat.dependency, cat.relationSlot, binding.referent, binding.identity, binding.meaning⟩
 
 /-- Explicitly name one model on a source with several distinct
 payloads. The caller cannot use a different occurrence with the same text. -/
@@ -617,10 +640,10 @@ def sourceBindingOfNamed (source : GornAddress) (name : Lean.Name)
   let payload : Option SourcePayloadBinding :=
     match cat.payloads.filter (·.declaration == some name) with
     | [one] => some one
-    | [] => some ⟨some name, none, none⟩
+    | [] => some ⟨some name, none, none, none⟩
     | _ => none
   let some binding := payload | none
-  return ⟨source, name, cat.dependency, cat.relationSlot, binding.referent, binding.identity⟩
+  return ⟨source, name, cat.dependency, cat.relationSlot, binding.referent, binding.identity, binding.meaning⟩
 
 def ClauseTree.sourceBindingAt? (tree : ClauseTree Component) (source : GornAddress) :
     Option (SourceBinding (Option CnLaw.Objects.ObjectId)) := do

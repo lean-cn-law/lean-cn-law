@@ -1,0 +1,19 @@
+namespace CnLaw
+
+/-- 法律规范的霍菲尔德基本模态。 -/
+inductive NKind where
+  | duty          -- 应当/必须（义务）
+  | prohibition   -- 不得/禁止（禁令）
+  | permission    -- 可以（允许/裁量）
+  | power         -- 有权/授权（权力）
+  | right         -- 享有权利（权利）
+  | exemption     -- 免除/不适用（豁免）
+  | definition    -- 界定（定义性规范）
+  | penalty       -- 法律责任/罚则
+  | effect        -- 法律效力（无效/效力待定/推定）
+  | procedure     -- 程序与期限
+  | purpose       -- 立法目的与原则
+  | other         -- 其他规范
+  deriving DecidableEq, Repr, Inhabited
+
+end CnLaw

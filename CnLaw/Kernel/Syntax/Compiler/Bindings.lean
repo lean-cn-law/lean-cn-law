@@ -265,7 +265,8 @@ private def markSourcePayload (node : TSyntax `term) (bound : Ident) :
     MacroM (TSyntax `term) :=
   `(ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
     (by first | exact some (ClauseTree.SourceObjectIdentity.identity $bound) | exact none)
-    (by first | exact some (ClauseTree.SourceObjectReference.reference $bound) | exact none))
+    (by first | exact some (ClauseTree.SourceObjectReference.reference $bound) | exact none)
+    (by first | exact some (ClauseTree.SourceAtomicValue.meaning $bound) | exact none))
 
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)

@@ -214,7 +214,7 @@ structure SourceNominalArgument where
 def SourceBinding.optionalObject (binding : SourceBinding ObjectId) :
     SourceBinding (Option ObjectId) :=
   ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
-    binding.referent, some binding.value⟩
+    binding.referent, some binding.value, binding.meaning⟩
 
 def ClauseTree.nominalArgumentBindings? (node : ClauseTree Component) :
     Option SourceNominalArgument := do
@@ -307,6 +307,19 @@ def SourcePredicateFrame.singleBindingAt? (frame : SourcePredicateFrame) (role :
   | .nominal [binding] => some binding
   | .clause binding | .dependent binding => binding
   | _ => none
+
+/-- Read independent semantic payloads from their actual grammatical
+role. The query does not infer a quantifier from words or a normative kind
+from the existence of a predicate. -/
+def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD.DepRel) :
+    Option LegalModel.ScopeQuantifier := do
+  let binding ← frame.singleBindingAt? role
+  let some (.quantifier value) := binding.meaning | none
+  return value
+
+def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind := do
+  let some (.modality value) := frame.headBinding.meaning | none
+  return value
 
 def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding (Option ObjectId)) := do

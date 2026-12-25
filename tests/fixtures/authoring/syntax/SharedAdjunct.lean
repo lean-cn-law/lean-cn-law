@@ -1317,3 +1317,40 @@ formalized_article nominalArgumentViews retained_from .enacted2020 where
   (changed.predicateFrameFor? ``malformedViews.frame).any (fun frame =>
     frame.memberBindingsAt? .obj == malformedViews.frame.memberBindingsAt? .obj &&
     frame.qualifiedObject?.isNone)
+
+-- A source frame preserves an independently typed semantic value at its
+-- actual role, without making it a legal object. The nominalized auxiliary
+-- has its own real object binding; a grammatical auxiliary is not a head.
+open CnLaw.Objects in
+formalized_article scopePayloadFixture retained_from .enacted2020 where
+  | S scopedPredicate source 923 "1" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.scopeActor"⟩ => { explanation := "Subject." }
+    | VERB as predicate
+      | ADV "each" .advmod => model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          { explanation := "An independently specified quantifier." }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.scopeAct"⟩ => { explanation := "Action." }
+      | NOUN .obj
+        | PART "what", { explanation := "Nominalizer.", value := .fromSyntax }
+        | AUX "can" => model capability : ObjectId := ⟨"fixture.capability"⟩ =>
+            { explanation := "The actual nominalized concept." }
+  | S modalScope source 923 "2" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.modalActor"⟩ => { explanation := "Subject." }
+    | VERB "must" => model modal : CnLaw.NKind := .duty => { explanation := "Expressly modeled duty." }
+    | VERB "act" .xcomp => model act : ObjectId := ⟨"fixture.modalAct"⟩ => { explanation := "Action." }
+
+#guard scopedPredicate.predicate.quantifierAt? .advmod == some .universal &&
+  (scopedPredicate.predicate.singleBindingAt? .advmod).any (fun scope =>
+    scope.value.isNone && scope.referent.isNone && scope.declaration == ``scopedPredicate.scope) &&
+  scopedPredicate.predicate.membersAt? .obj == some [scopedPredicate.capability]
+
+#guard modalScope.frame.modality? == some .duty && modalScope.frame.predicate.isNone &&
+  (modalScope.frame.singleBindingAt? .xcomp).any (fun action => action.value == some modalScope.act)
+
+#guard
+  let original := scopedPredicate.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``scopedPredicate.scope then node.withDependency .amod else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.predicateFrameFor? ``scopedPredicate.predicate).any (fun frame =>
+      frame.quantifierAt? .advmod == none && frame.quantifierAt? .amod == some .universal)

@@ -187,8 +187,9 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
         return groups.flatten
       let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
         child.value.cat.dependency.isNone &&
-          [some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
-            some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic &&
+          ([some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
+            some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic ||
+            (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
           (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
       let some (headNode, headValues) := children[headIndex]? | none
       -- A directly selected typed head is still that occurrence even
@@ -595,7 +596,8 @@ def ClauseTree.nominalHeadSourceBinding? (node : ClauseTree Component) :
     child.value.cat.dependency.isNone &&
       (child.value.cat.linguistic == some (.lex .NOUN) ||
        child.value.cat.linguistic == some (.lex .PROPN) ||
-       child.value.cat.linguistic == some (.lex .VERB)) &&
+       child.value.cat.linguistic == some (.lex .VERB) ||
+       (child.value.cat.linguistic == some (.lex .AUX) && !child.value.cat.objectBindings.isEmpty)) &&
       (match child.value with | .phrase _ .adjunction => false | _ => true))
   guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
   guard (binding.value.isSome || binding.referent.isSome)
