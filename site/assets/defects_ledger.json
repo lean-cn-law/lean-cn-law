@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 771,
+    "total_deduplicated": 772,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 755,
-    "candidate_with_lean_proof": 545,
+    "candidate_to_review_total": 756,
+    "candidate_with_lean_proof": 546,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 561,
-    "review_progress_pct": 2.08,
+    "total_with_lean_proof": 562,
+    "review_progress_pct": 2.07,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 88,
+      "deep_semantics_exposed": 89,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 851,
+    "raw_total_before_dedup": 852,
     "deduplicated_merged_count": 80,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 80,
+      "deep_semantics_exposed": 84,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 88,
-    "deep_semantics_exposed_new_unique": 55
+    "deep_semantics_exposed_scanned": 89,
+    "deep_semantics_exposed_new_unique": 56
   },
   "by_department": [
     {
@@ -119,10 +119,10 @@
       "slug": "social",
       "issue_number": 446,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
-      "total": 39,
+      "total": 40,
       "confirmed": 3,
-      "candidate_to_review": 36,
-      "candidate_with_lean_proof": 27,
+      "candidate_to_review": 37,
+      "candidate_with_lean_proof": 28,
       "candidate_doctrinal_only": 9
     },
     {
@@ -718,12 +718,17 @@
         "CnLaw.Semantics.Succession.art1121_three_person_heir_scope_divergence"
       ],
       "source_channels": [
-        "core_deep_audit"
+        "core_deep_audit",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "core_deep_audit",
           "id": "64564114a634"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "8a7dce270305"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC%E4%B8%80%E5%8D%83%E4%B8%80%E7%99%BE%E4%BA%8C%E5%8D%81%E4%B8%80%E6%9D%A1%E7%AC%AC%E4%BA%8C%E6%AC%BE%20%2864564114a634%29",
@@ -933,90 +938,6 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/Taxation/IncomeTax.lean"
     },
     {
-      "id": "core_deep_audit:abea91320860",
-      "primary_id": "abea91320860",
-      "review_bucket": "confirmed",
-      "taxonomy": "legislativeDefect",
-      "law": "劳动合同法",
-      "articles": [
-        10,
-        14,
-        15,
-        19,
-        20,
-        47,
-        70
-      ],
-      "citation_zh": "《劳动合同法》第四十七条第二款",
-      "department": "社会法",
-      "department_en": "Social Law",
-      "topic_class": "arithmetic_or_penalty_inversion",
-      "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
-      "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
-      "priority": "high",
-      "title_zh": "“三倍社平工资”与“十二年上限”双封顶在同一阈值处同时触发且缺乏过渡，导致工龄超过12年的劳动者在月薪跨过3倍社平（多1元）时，经济补偿金与违法解除赔偿金（2N）发生断崖…",
-      "summary_zh": "“三倍社平工资”与“十二年上限”双封顶在同一阈值处同时触发且缺乏过渡，导致工龄超过12年的劳动者在月薪跨过3倍社平（多1元）时，经济补偿金与违法解除赔偿金（2N）发生断崖式暴跌（20年工龄少拿24万元，2N少拿48万元）。",
-      "summary_en": "Simultaneous triggering of the 3x local average wage cap and the 12-year tenure cap causes a severe non-monotonicity cliff: earning 1 RMB above 3x average wage cuts severance for >12y tenure.",
-      "counterexample_zh": "设某市上年度职工月平均工资为5000元，三倍为15000元。劳动者在本单位工作20年，解除前12个月平均工资为15000元，不高于三倍，经济补偿为15000×20=300000元；若其平均工资为15001元，仅多1元即高于三倍，经济补偿变为15000×12=180000元。多赚1元，补偿反而少120000元。",
-      "skeptic_reason_zh": "核对原文，15000元不触发、15001元触发；工作20年时补偿由30万降至18万，差12万，算式成立；同法无兜底或取高规则，非曲解。",
-      "quote": "劳动者月工资高于用人单位所在直辖市、设区的市级人民政府公布的本地区上年度职工月平均工资三倍的，向其支付经济补偿的标准按职工月平均工资三倍的数额支付，向其支付经济补偿的年限最高不超过十二年。",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/Social/LaborContract/Basic.lean",
-      "lean_files": [
-        "CnLaw/Semantics/Social/LaborContract/Basic.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.LaborContract.art14_interpretation_divergence",
-        "CnLaw.Semantics.LaborContract.notice_pay_base_divergence",
-        "CnLaw.Semantics.LaborContract.probation_cliff_at_36_months",
-        "CnLaw.Semantics.LaborContract.probation_wage_hierarchy_downgrade",
-        "CnLaw.Semantics.LaborContract.probation_wage_hierarchy_downgrade_max",
-        "CnLaw.Semantics.LaborContract.severance_cliff_concrete_20y",
-        "CnLaw.Semantics.LaborContract.severance_non_monotone_cliff",
-        "CnLaw.Semantics.LaborContract.severance_patched_monotone_wage"
-      ],
-      "source_channels": [
-        "core_deep_audit",
-        "national_semantic_300",
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "core_deep_audit",
-          "id": "abea91320860"
-        },
-        {
-          "channel": "national_semantic_300",
-          "id": "6fc6e93306fe"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "143bc3f87cac"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "24a4f2aa3c11"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "8d7d77b4475c"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "a2d434171791"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "a71a9c670ab4"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E5%9B%9B%E5%8D%81%E4%B8%83%E6%9D%A1%E7%AC%AC%E4%BA%8C%E6%AC%BE%20%28abea91320860%29",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E5%9B%9B%E5%8D%81%E4%B8%83%E6%9D%A1%E7%AC%AC%E4%BA%8C%E6%AC%BE%20%28abea91320860%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/Basic.lean"
-    },
-    {
       "id": "core_deep_audit:a2b8cfda4ff2",
       "primary_id": "a2b8cfda4ff2",
       "review_bucket": "confirmed",
@@ -1048,12 +969,17 @@
         "CnLaw.Semantics.LaborContract.probation_cliff_at_36_months"
       ],
       "source_channels": [
-        "core_deep_audit"
+        "core_deep_audit",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "core_deep_audit",
           "id": "a2b8cfda4ff2"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "e006adec4741"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E5%8D%81%E4%B9%9D%E6%9D%A1%E7%AC%AC%E4%B8%80%E6%AC%BE%20%28a2b8cfda4ff2%29",
@@ -1090,20 +1016,87 @@
         "CnLaw/Semantics/Social/LaborContract/Basic.lean"
       ],
       "lean_theorems": [
-        "CnLaw.Semantics.LaborContract.probation_wage_hierarchy_downgrade"
+        "CnLaw.Semantics.LaborContract.probation_wage_hierarchy_downgrade",
+        "CnLaw.Semantics.LaborContract.probation_wage_hierarchy_downgrade_max"
       ],
       "source_channels": [
-        "core_deep_audit"
+        "core_deep_audit",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "core_deep_audit",
           "id": "bdf96e4f49b5"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "8d7d77b4475c"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E4%BA%8C%E5%8D%81%E6%9D%A1%E4%B8%8E%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B%E3%80%8B%E7%AC%AC%E5%8D%81%E4%BA%94%E6%9D%A1%20%28bdf96e4f49b5%29",
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E4%BA%8C%E5%8D%81%E6%9D%A1%E4%B8%8E%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E5%AE%9E%E6%96%BD%E6%9D%A1%E4%BE%8B%E3%80%8B%E7%AC%AC%E5%8D%81%E4%BA%94%E6%9D%A1%20%28bdf96e4f49b5%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/Basic.lean"
+    },
+    {
+      "id": "core_deep_audit:abea91320860",
+      "primary_id": "abea91320860",
+      "review_bucket": "confirmed",
+      "taxonomy": "legislativeDefect",
+      "law": "劳动合同法",
+      "articles": [
+        47
+      ],
+      "citation_zh": "《劳动合同法》第四十七条第二款",
+      "department": "社会法",
+      "department_en": "Social Law",
+      "topic_class": "arithmetic_or_penalty_inversion",
+      "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
+      "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
+      "priority": "high",
+      "title_zh": "“三倍社平工资”与“十二年上限”双封顶在同一阈值处同时触发且缺乏过渡，导致工龄超过12年的劳动者在月薪跨过3倍社平（多1元）时，经济补偿金与违法解除赔偿金（2N）发生断崖…",
+      "summary_zh": "“三倍社平工资”与“十二年上限”双封顶在同一阈值处同时触发且缺乏过渡，导致工龄超过12年的劳动者在月薪跨过3倍社平（多1元）时，经济补偿金与违法解除赔偿金（2N）发生断崖式暴跌（20年工龄少拿24万元，2N少拿48万元）。",
+      "summary_en": "Simultaneous triggering of the 3x local average wage cap and the 12-year tenure cap causes a severe non-monotonicity cliff: earning 1 RMB above 3x average wage cuts severance for >12y tenure.",
+      "counterexample_zh": "设某市上年度职工月平均工资为5000元，三倍为15000元。劳动者在本单位工作20年，解除前12个月平均工资为15000元，不高于三倍，经济补偿为15000×20=300000元；若其平均工资为15001元，仅多1元即高于三倍，经济补偿变为15000×12=180000元。多赚1元，补偿反而少120000元。",
+      "skeptic_reason_zh": "核对原文，15000元不触发、15001元触发；工作20年时补偿由30万降至18万，差12万，算式成立；同法无兜底或取高规则，非曲解。",
+      "quote": "劳动者月工资高于用人单位所在直辖市、设区的市级人民政府公布的本地区上年度职工月平均工资三倍的，向其支付经济补偿的标准按职工月平均工资三倍的数额支付，向其支付经济补偿的年限最高不超过十二年。",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Social/LaborContract/Basic.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Social/LaborContract/Basic.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.LaborContract.severance_cliff_concrete_20y",
+        "CnLaw.Semantics.LaborContract.severance_non_monotone_cliff",
+        "CnLaw.Semantics.LaborContract.severance_patched_monotone_wage"
+      ],
+      "source_channels": [
+        "core_deep_audit",
+        "national_semantic_300",
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "core_deep_audit",
+          "id": "abea91320860"
+        },
+        {
+          "channel": "national_semantic_300",
+          "id": "6fc6e93306fe"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "143bc3f87cac"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "c57ddedce5d0"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E5%9B%9B%E5%8D%81%E4%B8%83%E6%9D%A1%E7%AC%AC%E4%BA%8C%E6%AC%BE%20%28abea91320860%29",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC%E5%9B%9B%E5%8D%81%E4%B8%83%E6%9D%A1%E7%AC%AC%E4%BA%8C%E6%AC%BE%20%28abea91320860%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/Basic.lean"
     },
     {
@@ -3398,58 +3391,6 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Company/ForfeitureLifecycle.lean"
     },
     {
-      "id": "deep_semantics_exposed:552ed4a7a6d0",
-      "primary_id": "552ed4a7a6d0",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "公司法",
-      "articles": [
-        68,
-        73,
-        75,
-        120,
-        124,
-        125,
-        128,
-        139
-      ],
-      "citation_zh": "《公司法》第68条、第73条、第75条、第120条、第124条、第125条、第128条、第139条",
-      "department": "民法商法",
-      "department_en": "Civil & Commercial Law",
-      "topic_class": "deadlock_or_contradiction",
-      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
-      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
-      "priority": "high",
-      "title_zh": "偶数董事会对半僵局：对任意 k ≥ 2（2 * k 名董事全员出席，k 票赞成）， 虽达到二分之一，但因法定“过半数”且“一人一票”，决议恒不通过",
-      "summary_zh": "偶数董事会对半僵局：对任意 k ≥ 2（2 * k 名董事全员出席，k 票赞成）， 虽达到二分之一，但因法定“过半数”且“一人一票”，决议恒不通过。",
-      "summary_en": "",
-      "counterexample_zh": "",
-      "skeptic_reason_zh": "",
-      "quote": "无关联董事从 3 人减至 2 人",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean",
-      "lean_files": [
-        "CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.CompanyLaw.BoardRecusal.ordinary_even_board_split_deadlock"
-      ],
-      "source_channels": [
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "552ed4a7a6d0"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%AC%E5%8F%B8%E6%B3%95%E3%80%8B%E7%AC%AC68%E6%9D%A1%E3%80%81%E7%AC%AC73%E6%9D%A1%E3%80%81%E7%AC%AC75%E6%9D%A1%E3%80%81%E7%AC%AC120%E6%9D%A1%E3%80%81%E7%AC%AC124%E6%9D%A1%E3%80%81%E7%AC%AC125%E6%9D%A1%E3%80%81%E7%AC%AC128%E6%9D%A1%E3%80%81%E7%AC%AC139%E6%9D%A1%20%28552ed4a7a6d0%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean"
-    },
-    {
       "id": "national_semantic_300:ef6b4677ad17",
       "primary_id": "ef6b4677ad17",
       "review_bucket": "candidate_to_review",
@@ -3687,6 +3628,49 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%AC%E5%8F%B8%E6%B3%95%E3%80%8B%E7%AC%AC256%E6%9D%A1%20%289f722164421b%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Company/LegalLiabilityPenalties.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:552ed4a7a6d0",
+      "primary_id": "552ed4a7a6d0",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "公司法",
+      "articles": [],
+      "citation_zh": "《公司法》",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "偶数董事会对半僵局：对任意 k ≥ 2（2 * k 名董事全员出席，k 票赞成）， 虽达到二分之一，但因法定“过半数”且“一人一票”，决议恒不通过",
+      "summary_zh": "偶数董事会对半僵局：对任意 k ≥ 2（2 * k 名董事全员出席，k 票赞成）， 虽达到二分之一，但因法定“过半数”且“一人一票”，决议恒不通过。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "无关联董事从 3 人减至 2 人",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CompanyLaw.BoardRecusal.ordinary_even_board_split_deadlock"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "552ed4a7a6d0"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%AC%E5%8F%B8%E6%B3%95%E3%80%8B%20%28552ed4a7a6d0%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Company/BoardRecusal.lean"
     },
     {
       "id": "national_semantic_300:ea2f4e9bf090",
@@ -4181,7 +4165,7 @@
       "counterexample_zh": "某银行因无故拖延支付存款本息被认定有违法所得49,999元。按“不足五万元”分支，罚款幅度为5万元至50万元；若违法所得为50,000元，则按“五万元以上”分支，罚款为违法所得1至5倍，即5万元至25万元。违法所得仅多1元，法定罚款上限从50万元降至25万元。",
       "skeptic_reason_zh": "原文分支穷尽且‘以上’含本数，5万元明确落入倍数分支；49,999元适用5万—50万元，5万元仅适用5万—25万元，上限确降25万元，同法无兜底或择一从重规则。",
       "quote": "有前款规定情形的，由国务院银行业监督管理机构责令改正，有违法所得的，没收违法所得，违法所得五万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五万元的，处五万元以上五十万元以下罚款。",
-      "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/商业银行法/第073条.md",
+      "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/商业银行法/第079条.md",
       "has_lean_proof": true,
       "lean_file": "CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankFines.lean",
       "lean_files": [
@@ -5884,13 +5868,11 @@
       ],
       "lean_theorems": [
         "CnLaw.Findings.NationalAudit.CivilCommercial.civilCode_art1121_both_no_other_heirs_not_asymmetric",
-        "CnLaw.Semantics.Succession.art1121_literal_none_iff",
-        "CnLaw.Semantics.Succession.art1121_three_person_heir_scope_divergence"
+        "CnLaw.Semantics.Succession.art1121_literal_none_iff"
       ],
       "source_channels": [
         "core_deep_audit",
-        "national_semantic_300",
-        "deep_semantics_exposed"
+        "national_semantic_300"
       ],
       "source_ids": [
         {
@@ -5900,10 +5882,6 @@
         {
           "channel": "national_semantic_300",
           "id": "23513c342968"
-        },
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "8a7dce270305"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
@@ -17790,12 +17768,17 @@
         "CnLaw.Semantics.LaborContract.art14_interpretation_divergence"
       ],
       "source_channels": [
-        "core_deep_audit"
+        "core_deep_audit",
+        "deep_semantics_exposed"
       ],
       "source_ids": [
         {
           "channel": "core_deep_audit",
           "id": "54190c21107c"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "a2d434171791"
         }
       ],
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
@@ -17906,6 +17889,49 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC97%E6%9D%A1%20%28896a74238945%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Social.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:a71a9c670ab4",
+      "primary_id": "a71a9c670ab4",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "劳动合同法",
+      "articles": [],
+      "citation_zh": "《劳动合同法》",
+      "department": "社会法",
+      "department_en": "Social Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "《劳动合同法》存在形式化证成的规则冲突或数值边界问题",
+      "summary_zh": "《劳动合同法》存在形式化证成的规则冲突或数值边界问题。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "skeptic_reason_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Social/LaborContract/Basic.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Social/LaborContract/Basic.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.LaborContract.notice_pay_base_divergence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "a71a9c670ab4"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%20%28a71a9c670ab4%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/Basic.lean"
     },
     {
       "id": "core_deep_audit:bd47a752954c",
@@ -20561,7 +20587,7 @@
       "counterexample_zh": "某单位非法开垦草原，若查无违法所得，依本条可处0至5万元罚款；若其取得1000元违法所得，罚款幅度为1000至5000元（另没收1000元），上限从5万元降至5000元；若只取得1元违法所得，罚款上限仅5元。",
       "skeptic_reason_zh": "第66条明定有违法所得按1至5倍罚款、无违法所得按5万元以下罚款，缺少低额违法所得兜底。算例成立：违法所得1000元罚款上限5000元，1元仅5元，低于无违法所得5万元上限；第67条同构。",
       "quote": "并处违法所得一倍以上五倍以下的罚款；没有违法所得的，并处五万元以下的罚款",
-      "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/草原法/第066条.md",
+      "official_url": "https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f/法律/草原法/第067条.md",
       "has_lean_proof": true,
       "lean_file": "CnLaw/Findings/NationalAudit/Ecological.lean",
       "lean_files": [

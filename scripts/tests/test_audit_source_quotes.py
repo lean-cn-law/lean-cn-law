@@ -1,7 +1,8 @@
 """scripts/verification/audit_source_quotes.py 的离线回归，不需要镜像。"""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -228,13 +229,18 @@ class AuditSourceQuotesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rel = "CnLaw/Semantics/Demo.lean"
-            (root / rel).parent.mkdir(parents=True)
+            base_sha = "a" * 40
 
             def run_case(base_text, head_text):
-                (root / rel).write_text(head_text + "\n", encoding="utf-8")
+                def fake_read(r, rev, p):
+                    if p != rel:
+                        return None
+                    return head_text + "\n" if rev == "HEAD" else base_text + "\n"
+
                 with (
-                    patch.object(audit.subprocess, "check_output", side_effect=["a" * 40 + "\n", rel + "\0"]),
-                    patch.object(audit, "_git_show_text", return_value=base_text + "\n"),
+                    patch.object(audit, "topic_merge_base", return_value=base_sha),
+                    patch.object(audit.subprocess, "check_output", return_value=rel + "\0"),
+                    patch.object(audit, "read_base_file", side_effect=fake_read),
                     patch.object(audit, "ROOT", root),
                     redirect_stdout(io.StringIO()),
                 ):
@@ -263,12 +269,11 @@ class AuditSourceQuotesTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 rel = "CnLaw/Semantics/Demo.lean"
-                (root / rel).parent.mkdir(parents=True)
-                (root / rel).write_text(good_line + "\n", encoding="utf-8")
                 out = io.StringIO()
                 with (
-                    patch.object(audit.subprocess, "check_output", side_effect=["a" * 40 + "\n", rel + "\0"]),
-                    patch.object(audit, "_git_show_text", return_value=good_line + "\n"),
+                    patch.object(audit, "topic_merge_base", return_value="a" * 40),
+                    patch.object(audit.subprocess, "check_output", return_value=rel + "\0"),
+                    patch.object(audit, "read_base_file", return_value=good_line + "\n"),
                     redirect_stdout(out),
                 ):
                     rc = audit.main(["--check-new", "--base", "origin/main", "--root", str(root)])
@@ -285,34 +290,191 @@ class AuditSourceQuotesTest(unittest.TestCase):
         extra_bad = '⟨.registered "cn_02_043", "2025-06-01", 23, "2"⟩, "重命名时另加的错引文"'
         old_rel = "CnLaw/Semantics/OldName.lean"
         new_rel = "CnLaw/Semantics/NewName.lean"
+        base_sha = "a" * 40
 
         def fake_check_output(cmd, **kwargs):
-            if cmd[1] == "diff":
-                self.assertIn("--no-renames", cmd)
-                return old_rel + "\0" + new_rel + "\0"
-            return "a" * 40 + "\n"
+            self.assertEqual(cmd[1], "diff")
+            self.assertIn("--no-renames", cmd)
+            return old_rel + "\0" + new_rel + "\0"
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / new_rel).parent.mkdir(parents=True)
             # base 只有旧路径（含 1 处存量错引文），HEAD 只有新路径
-            (root / new_rel).write_text(bad_line + "\n", encoding="utf-8")
             base_map = {old_rel: bad_line + "\n"}
+            head_map = {new_rel: bad_line + "\n"}
             with (
+                patch.object(audit, "topic_merge_base", return_value=base_sha),
                 patch.object(audit.subprocess, "check_output", side_effect=fake_check_output),
-                patch.object(audit, "_git_show_text", side_effect=lambda r, rev, rel: base_map.get(rel, "")),
+                patch.object(
+                    audit,
+                    "read_base_file",
+                    side_effect=lambda r, rev, rel: (head_map if rev == "HEAD" else base_map).get(rel),
+                ),
                 redirect_stdout(io.StringIO()),
             ):
                 self.assertEqual(audit.main(["--check-new", "--base", "origin/main", "--root", str(root)]), 0)
 
             # 同一重命名若同时新增第二处错引文，差集只含新增那 1 处，返回 1
-            (root / new_rel).write_text(bad_line + "\n" + extra_bad + "\n", encoding="utf-8")
+            head_map = {new_rel: bad_line + "\n" + extra_bad + "\n"}
             with (
+                patch.object(audit, "topic_merge_base", return_value=base_sha),
                 patch.object(audit.subprocess, "check_output", side_effect=fake_check_output),
-                patch.object(audit, "_git_show_text", side_effect=lambda r, rev, rel: base_map.get(rel, "")),
+                patch.object(
+                    audit,
+                    "read_base_file",
+                    side_effect=lambda r, rev, rel: (head_map if rev == "HEAD" else base_map).get(rel),
+                ),
                 redirect_stdout(io.StringIO()),
             ):
                 self.assertEqual(audit.main(["--check-new", "--base", "origin/main", "--root", str(root)]), 1)
+
+    @staticmethod
+    def _init_temp_git_repo(root: Path) -> None:
+        def git(*args: str) -> None:
+            subprocess.run(
+                ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "-c", "commit.gpgSign=false", *args],
+                cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+
+        git("init", "-q", "-b", "main")
+        (root / "CnLaw" / "Semantics").mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _git_commit_all(root: Path, message: str) -> None:
+        subprocess.run(
+            ["git", "add", "."], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "-c", "commit.gpgSign=false", "commit", "-qm", message],
+            cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+
+    def test_check_new_quotes_diverged_main_fix_does_not_false_positive(self):
+        """Real git repo: main fixes a pre-existing bad quote after branch fork; un-rebased PR must pass."""
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+
+        good_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "第一款原文内容。"'
+        bad_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "存量错误引文"'
+        new_bad_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "2"⟩, "分支自身新增错引文"'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_temp_git_repo(root)
+            existing = root / "CnLaw/Semantics/CoerciveMeasures.lean"
+            other = root / "CnLaw/Semantics/OtherTopic.lean"
+            existing.write_text(bad_line + "\n", encoding="utf-8", newline="\n")
+            other.write_text(good_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "base with pre-existing bad quote")
+
+            # Fork feature branch before main advances
+            subprocess.run(["git", "checkout", "-qb", "feature"], cwd=root, check=True)
+            # Switch back to main and fix CoerciveMeasures.lean (simulating #3834 landing on main)
+            subprocess.run(["git", "checkout", "-q", "main"], cwd=root, check=True)
+            existing.write_text(good_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "main fixes pre-existing bad quote")
+
+            # Switch back to un-rebased feature branch and make a clean commit on OtherTopic.lean
+            subprocess.run(["git", "checkout", "-q", "feature"], cwd=root, check=True)
+            other.write_text("-- harmless edit\n" + good_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "feature clean change")
+
+            out = io.StringIO()
+            err = io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                rc = audit.main(["--check-new", "--base", "main", "--root", str(root)])
+            self.assertEqual(rc, 0, out.getvalue() + err.getvalue())
+
+            # Feature branch adding its own new bad quote must still fail with exit 1
+            other.write_text(good_line + "\n" + new_bad_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "feature introduces bad quote")
+            out2 = io.StringIO()
+            with redirect_stdout(out2), redirect_stderr(io.StringIO()):
+                rc2 = audit.main(["--check-new", "--base", "main", "--root", str(root)])
+            self.assertEqual(rc2, 1, out2.getvalue())
+            self.assertIn("[new-quote-mismatch]", out2.getvalue())
+
+    def test_check_new_quotes_reads_committed_head_not_worktree_bypass(self):
+        """Real git repo: committed bad quote reverted only in working tree must still fail with exit 1."""
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+
+        good_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "第一款原文内容。"'
+        bad_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "提交到HEAD的错误引文"'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_temp_git_repo(root)
+            target = root / "CnLaw/Semantics/Demo.lean"
+            target.write_text(good_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "base")
+
+            subprocess.run(["git", "checkout", "-qb", "feature"], cwd=root, check=True)
+            target.write_text(bad_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "commit bad quote to HEAD")
+
+            # Revert working tree back to good_line WITHOUT committing
+            target.write_text(good_line + "\n", encoding="utf-8", newline="\n")
+
+            out = io.StringIO()
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                rc = audit.main(["--check-new", "--base", "main", "--root", str(root)])
+            self.assertEqual(rc, 1, out.getvalue())
+            self.assertIn("[new-quote-mismatch]", out.getvalue())
+
+    def test_check_new_quotes_topic_base_error_exits_two(self):
+        """TopicBaseError on invalid --base or unreadable committed blob must fail closed with exit 2."""
+        from topic_base import TopicBaseError
+
+        stack = self._patch_fake_env()
+        for p in stack:
+            p.start()
+            self.addCleanup(p.stop)
+
+        good_line = '⟨.registered "cn_02_043", "2025-06-01", 23, "1"⟩, "第一款原文内容。"'
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._init_temp_git_repo(root)
+            target = root / "CnLaw/Semantics/Demo.lean"
+            target.write_text(good_line + "\n", encoding="utf-8", newline="\n")
+            self._git_commit_all(root, "base")
+
+            # 1) Invalid --base triggers TopicBaseError from topic_merge_base -> stderr + exit 2
+            err1 = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err1):
+                rc1 = audit.main(["--check-new", "--base", "nonexistent-ref-xyz", "--root", str(root)])
+            self.assertEqual(rc1, 2)
+            self.assertTrue(err1.getvalue().strip())
+
+            # 2) Invalid UTF-8 blob committed to HEAD triggers TopicBaseError from read_base_file -> exit 2
+            subprocess.run(["git", "checkout", "-qb", "bad-utf8"], cwd=root, check=True)
+            target.write_bytes(b"\xff\xfeinvalid utf8\n")
+            self._git_commit_all(root, "commit invalid utf8")
+            err2 = io.StringIO()
+            with redirect_stdout(io.StringIO()), redirect_stderr(err2):
+                rc2 = audit.main(["--check-new", "--base", "main", "--root", str(root)])
+            self.assertEqual(rc2, 2)
+            self.assertIn("UTF-8", err2.getvalue())
+
+            # 3) TopicBaseError raised while reading merge-base blob -> stderr + exit 2
+            err3 = io.StringIO()
+            with (
+                patch.object(audit, "topic_merge_base", return_value="a" * 40),
+                patch.object(audit.subprocess, "check_output", return_value="CnLaw/Semantics/Demo.lean\0"),
+                patch.object(audit, "read_base_file", side_effect=TopicBaseError("simulated base read failure")),
+                redirect_stdout(io.StringIO()),
+                redirect_stderr(err3),
+            ):
+                rc3 = audit.main(["--check-new", "--base", "main", "--root", str(root)])
+            self.assertEqual(rc3, 2)
+            self.assertIn("simulated base read failure", err3.getvalue())
 
 
 if __name__ == "__main__":

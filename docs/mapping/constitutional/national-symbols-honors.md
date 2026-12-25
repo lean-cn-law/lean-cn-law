@@ -26,8 +26,8 @@
 
 既有专题 [`national-emblem.md`](national-emblem.md) 已覆盖第 14、16 条；本次新增两模块补齐其余全部 17 条（全法 19/19 条）：
 
-- [`OfficialDisplayAndSeals.lean`](../../../CnLaw/Semantics/Constitutional/NationalEmblem/OfficialDisplayAndSeals.lean)（第 1–8 条）
-- [`PermittedUseProhibitionsAndLiability.lean`](../../../CnLaw/Semantics/Constitutional/NationalEmblem/PermittedUseProhibitionsAndLiability.lean)（第 9–13、15、17–19 条）
+- [`OfficialDisplayAndSeals.lean`](../../../CnLaw/Semantics/Constitutional/NationalEmblem/OfficialDisplayAndSeals.lean)（第 1–8 条；模块 `CnLaw.Semantics.Constitutional.NationalEmblem.OfficialDisplayAndSeals`，命名空间 `CnLaw.Semantics.Constitutional.NationalEmblem.OfficialDisplayAndSeals`）
+- [`PermittedUseProhibitionsAndLiability.lean`](../../../CnLaw/Semantics/Constitutional/NationalEmblem/PermittedUseProhibitionsAndLiability.lean)（第 9–13、15、17–19 条；模块 `CnLaw.Semantics.Constitutional.NationalEmblem.PermittedUseProhibitionsAndLiability`，命名空间 `CnLaw.Semantics.Constitutional.NationalEmblem.PermittedUseProhibitionsAndLiability`）
 
 | 条款 | 核查焦点与关键边界 | 证明 |
 | --- | --- | --- |
@@ -38,6 +38,8 @@
 | 11–12 | 外事与驻外机构对外使用须经外交部规定并报国务院批准两步程序；法定范围外使用须由全国人大常委会办公厅或国务院办公厅“会同有关主管部门”规定，单方决定不足。 | `art11_two_stage_approval_iff`、`art12_extra_scope_iff`、`art12_unilateral_office_insufficient` |
 | 13、15、17 | 四项禁止用途；中小学与新闻媒体各自的双项教育宣传职责；全国/地方统筹、市场监管部门管制作销售、县级政府确定部门管悬挂使用收回的四项监管分工。 | `art13_prohibited_iff`、`art15_education_media_iff`、`art17_supervision_division_iff` |
 | 18–19 | 公共场合故意侮辱国徽的刑责与公安机关 15 日以下拘留全称分流及 14/15/16 日边界；精确区分第 19 条保留的原施行日 1991-10-01 与 2020 年修正决定施行日 2021-01-01。 | `art18_route_iff`、`art18_detention_edges`、`art18_detention_limit_iff`、`art19_dual_commencement_boundaries`、`art19_commencement_iff` |
+
+**国徽法逐条原文—规则机器核验（NormVerify）状态**：三个国徽法模块（`Display`、`OfficialDisplayAndSeals`、`PermittedUseProhibitionsAndLiability`）均已统一法源版别键为权威修正日 `2020-10-17`，并通过单法分片 `scripts/norm_verify_registrations/cn_02_021.json` 接入固定官方全文（19 条正式条文及 1950 年附件 1）。全法 19 条全部实现 100% 实质字符逐字映射，28/31 条上游忠实记录通过类型化 `@[norm_projection]` 核验（第 1–3、7、9、11–12、14–15、17–19 条共 12 条达到整条完整覆盖；第 4–5、10、13 条共 4 条全部抽取记录通过核验，因上游引句截断编号子项而诚实保持部分覆盖）。对 3 条存在上游抽取失真的记录（第 6 条 `i_8` 与第 8 条 `i_11` 主体字段在 160 字处发生句中/词中截断并遗漏后项，第 16 条第 2 款 `i_25` 将“应当”误抽为 `.permission`/“可以”），仅保留完整逐字原文映射而不伪造投影，留待上游重抽复核。
 
 ### 三、《中华人民共和国国歌法》（`cn_02_042`，2017-10-01 施行）
 

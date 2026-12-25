@@ -62,6 +62,7 @@ _FACT_THREE_VALUED_PROOF_RE = re.compile(
     r"|eq_iff_established_and_negated|eq_undetermined_iff"
 )
 _LEGAL_MODEL_RE = re.compile(r"@\[[^\]]*\blegal_model\b[^\]]*\]")
+_LEGAL_SOURCE_RE = re.compile(r"@\[(?:[^\]]*?,)?\s*legal_source\s*(?:,|\])")
 _LEGAL_AUX_RE = re.compile(r"@\[[^\]]*\blegal_auxiliary\b[^\]]*\]")
 _YUAN_PARAM_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*(?:Yuan|yuan)\b")
 
@@ -87,7 +88,12 @@ def is_normverify_input_path(rel: str) -> bool:
 
 
 def parse_norm_verify_report_diagnostics(output: str) -> list[str]:
-    """Extract actionable NormVerify report diagnostics so authors fail-fast before pushing."""
+    """Extract actionable NormVerify report diagnostics so authors fail-fast before pushing.
+
+    Advisory `TEXT COVERAGE` rows explicitly tagged `(not a legal completeness verdict)`
+    with `unmapped clauses=0` report models without enumeration-term lists (e.g. FactStatus
+    rules) and are non-blocking informational output in CI; do not escalate them to FAIL.
+    """
     issues: list[str] = []
     for raw_line in output.splitlines():
         line = raw_line.strip()
@@ -98,6 +104,11 @@ def parse_norm_verify_report_diagnostics(output: str) -> list[str]:
             continue
         if m.group(1) is not None and m.group(2) is not None:
             if int(m.group(1)) >= int(m.group(2)):
+                continue
+        body_line = line[2:] if line.startswith("- ") else line
+        if body_line.startswith("TEXT COVERAGE ") and "(not a legal completeness verdict)" in body_line:
+            um = re.search(r"\bunmapped clauses=(\d+)", body_line)
+            if um and int(um.group(1)) == 0:
                 continue
         issues.append(line[:220])
     return issues
@@ -297,6 +308,17 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
                 "(do not use `@[legal_auxiliary]` to bypass LegalModel source binding)."
             )
 
+        # B2 checks declaration presence only. Source binding is verified separately.
+        if "legal_source" in text:
+            masked = mutation.mask_lean_source(text, referent_docs={})
+            if _LEGAL_SOURCE_RE.search(masked) and not any(
+                decl.kind == "theorem" for decl in mutation.parse_declarations(text, masked)
+            ):
+                errors.append(
+                    f"{rel}: contains `@[legal_source]` but no top-level theorem. "
+                    "Add a theorem or move pure source data to a generated module."
+                )
+
         # C. Detect integer-Yuan arithmetic instead of integer-Fen.
         if _YUAN_PARAM_RE.search(text) and "Fen" not in text and "fen" not in text:
             warnings.append(
@@ -484,6 +506,157 @@ def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
     return CheckResult("semantic_mutation", "PASS", f"All sampled mutants killed across {len(modules)} module(s)")
 
 
+_PR_BODY_ZH_FILE_COUNT_RES = (
+    re.compile(r"(?:共|共计|合计|总计)\s*(?:变更|修改|改动|新增)?\s*(\d+)\s*个文件"),
+    re.compile(r"(?:变更|修改|改动)\s*(\d+)\s*个文件"),
+)
+_PR_BODY_EN_FILE_COUNT_RES = (
+    re.compile(r"\b(?:changes?|changed|modified|total(?:\s+of)?)\s+(\d+)\s+files?\b", re.I),
+    re.compile(r"\b(\d+)\s+files?\s+(?:changed|modified)\b", re.I),
+)
+
+
+_RECEIPT = "PR-DIFF-RECEIPT "
+_RECEIPT_VERSION = "merge-base-files-v1"
+
+
+def _visible_pr_lines(body: str):
+    """Limit declarations to plain lines outside Markdown examples."""
+    fence = ""
+    html_end = ""
+    quoted = False
+    for raw in body.splitlines():
+        line = raw.lstrip()
+        if html_end:
+            if html_end in raw.lower():
+                html_end = ""
+            continue
+        if fence:
+            marker = line.rstrip()
+            if marker.startswith(fence) and not marker.strip(fence[0]):
+                fence = ""
+            continue
+        if not line:
+            quoted = False
+            continue
+        if line.startswith(">"):
+            quoted = True
+            continue
+        if raw.expandtabs(4).startswith("    "):
+            continue
+
+        # A list item can open a fence. An inline code span cannot.
+        item = re.sub(r"^(?:[-+*]|[0-9]{1,9}[.)])[ \t]+", "", line)
+        opening = re.match(r"(`{3,}|~{3,})(.*)", item)
+        if opening and not (opening[1][0] == "`" and "`" in opening[2]):
+            quoted = False
+            fence = opening[1]
+            continue
+        masked = re.sub(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", " ", item)
+        tag = re.match(r"<(pre|code)(?=[\s>])", masked, re.I)
+        if tag:
+            quoted = False
+            end = f"</{tag[1].lower()}>"
+            if end not in masked.lower():
+                html_end = end
+            continue
+        if "<!--" in masked:
+            quoted = False
+            if masked.rfind("<!--") > masked.rfind("-->"):
+                html_end = "-->"
+            continue
+        if item != line or re.match(r"#{1,6}(?:\s|$)", line):
+            quoted = False
+        if not quoted:  # A following unmarked line can continue a quote.
+            yield raw
+
+
+def parse_pr_body_total_file_claims(body: str) -> list[tuple[int, str]]:
+    """Natural-language counts can be partial or historical. They are advisory."""
+    claims = {}
+    for line in _visible_pr_lines(body):
+        for pattern in (*_PR_BODY_ZH_FILE_COUNT_RES, *_PR_BODY_EN_FILE_COUNT_RES):
+            for match in pattern.finditer(line):
+                if len(match[1]) <= 12:
+                    claims[int(match[1]), match[0].strip()] = None
+    return list(claims)
+
+
+def _pr_diff_receipt(root: Path, base_sha: str) -> dict[str, Any]:
+    """Pin both tips and compare only changes on the PR side of the fork."""
+    base = resolve_base_sha(root, base_sha)
+    head = resolve_base_sha(root, "HEAD")
+    bases = subprocess.check_output(
+        ["git", "merge-base", "--all", base, head], cwd=root, text=True
+    ).split()
+    if len(bases) != 1:
+        raise ValueError("The PR needs a unique merge base")
+    paths = subprocess.check_output(
+        ["git", "diff", "--no-ext-diff", "--no-textconv", "--find-renames=50%", "-l0",
+         "--name-only", "-z", bases[0], head, "--"], cwd=root
+    )
+    return dict(version=_RECEIPT_VERSION, base=base, head=head, merge_base=bases[0],
+                changed_files=paths.count(b"\0"))
+
+
+_RECEIPT_KEYS = ("version", "base", "head", "merge_base", "changed_files")
+
+
+def _receipt_line(value: dict[str, Any]) -> str:
+    """A visible Markdown line, compatible with the draft's raw-JSON guard."""
+    return _RECEIPT + " ".join(f"{key}={value[key]}" for key in _RECEIPT_KEYS)
+
+
+def _read_receipt(line: str) -> dict[str, Any] | None:
+    """Require one canonical field per key. Reject duplicate and extra fields."""
+    fields = line.removeprefix(_RECEIPT).split()
+    if len(fields) != len(_RECEIPT_KEYS):
+        return None
+    data: dict[str, Any] = {}
+    for key, field in zip(_RECEIPT_KEYS, fields):
+        name, _, value = field.partition("=")
+        if name != key or not value:
+            return None
+        data[key] = value
+    if data["version"] != _RECEIPT_VERSION:
+        return None
+    if not all(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", data[k])
+               for k in ("base", "head", "merge_base")):
+        return None
+    if not re.fullmatch(r"0|[1-9][0-9]{0,11}", data["changed_files"]):
+        return None
+    data["changed_files"] = int(data["changed_files"])
+    return data
+
+
+def check_pr_body_file_count(root: Path, base_sha: str, pr_body_file: Path) -> CheckResult:
+    """Only an explicit, current machine receipt can contradict the Git result."""
+    name = "pr_body_file_count"
+    try:
+        body = pr_body_file.read_text(encoding="utf-8")
+        actual = _pr_diff_receipt(root, base_sha)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return CheckResult(name, "FAIL", f"Cannot read draft or compute PR diff: {exc}")
+
+    items = [_receipt_line(actual)]
+    for line in _visible_pr_lines(body):
+        line = line.lstrip(" ")  # Four-column code blocks were already excluded.
+        if not line.startswith(_RECEIPT):
+            continue
+        value = _read_receipt(line)
+        if value is None:
+            items.append("Malformed receipt. Regenerate it from Git.")
+        elif (value["base"], value["head"]) != (actual["base"], actual["head"]):
+            items.append("Stale receipt. Regenerate it for the current base and head.")
+        elif value != actual:
+            return CheckResult(name, "FAIL", "Receipt contradicts Git for the same base and head", items)
+    count = actual["changed_files"]
+    for claimed, phrase in parse_pr_body_total_file_claims(body):
+        if claimed != count:
+            items.append(f"Check context of '{phrase}' against the PR total of {count}.")
+    return CheckResult(name, "WARN" if len(items) > 1 else "PASS", f"PR diff: {count} changed file(s)", items)
+
+
 def check_semantic_evidence(root: Path, base_sha: str, path: Path) -> CheckResult:
     """Optional offline replay. Never load a provider from a contributor's evidence."""
     import semantic_crosscheck as cross
@@ -656,11 +829,13 @@ def run_preflight(
     # 6. Human readability & optional PR draft cold-reader linter
     rc_hr, _ = _run_subprocess([py, "-m", "unittest", "scripts.tests.test_human_readability"], root)
     if pr_body_file is not None:
+        pr_body_file = root / pr_body_file
         rc_draft, _ = _run_subprocess(
             [py, "-m", "scripts.tests.test_human_readability", "--check-draft", str(pr_body_file)],
             root,
         )
         rc_hr = rc_hr or rc_draft
+        results.append(check_pr_body_file_count(root, base_sha, pr_body_file))
     results.append(
         CheckResult(
             "readability",
@@ -750,7 +925,7 @@ def main(argv: list[str] | None = None) -> int:
     for r in results:
         print(f"  [{r.status:4s}] {r.name}: {r.detail}")
         for item in r.items:
-            print(f"         - {item}")
+            print(item if r.name == "pr_body_file_count" and item.startswith(_RECEIPT) else f"         - {item}")
 
     local_cues = collect_local_evolution_cues(ROOT)
     if local_cues:

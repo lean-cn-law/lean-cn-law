@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from parsers import ITEM_RE, SUBITEM_RE, parse_cn_numeral
 from semantic_mutation_check import mask_lean_source
+from topic_base import TopicBaseError, read_base_file, topic_merge_base
 
 # 只接受该版整款与镜像之间已核实的单处替换（均按 normalize 规则做 NFKC 归一后比较）：
 # - cn_02_020 第8条第2款：见 docs/mapping/constitutional/treaty-procedure.md。
@@ -329,7 +330,7 @@ def evaluate_offline_items(
             out.append((label, c, "not-compared", f"自定义路径标签 {c.paragraph!r} 不做严格款级定位"))
             continue
         known, _ = sections[(c.law, c.article)]
-        groups = [[p.text, *p.items] for p in art_obj.paragraphs]
+        groups = [[p.text, *p.items] for p in ns._clean_article_paragraphs(art_obj)]
         st, detail = check(c, known, groups)
         out.append((label, c, st, detail))
     return out
@@ -381,26 +382,15 @@ def audit_offline(root: Path) -> int:
     return 1 if hard else 0
 
 
-def _git_show_text(root: Path, rev: str, rel: str) -> str:
-    proc = subprocess.run(
-        ["git", "show", f"{rev}:{rel}"],
-        cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    return proc.stdout if proc.returncode == 0 else ""
-
-
 def check_new_quotes(root: Path, base: str) -> int:
-    """拦截变更 .lean 文件新增的 quote-mismatch（返回 1）及语料解析异常 source-error（返回 2，fail-closed）。"""
+    """拦截变更 .lean 文件新增的 quote-mismatch（返回 1）及语料/基线读取异常（返回 2，fail-closed）。"""
     try:
-        base_sha = subprocess.check_output(
-            ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
-            cwd=root, text=True, encoding="utf-8",
-        ).strip()
+        merge_base_sha = topic_merge_base(root, base)
         out = subprocess.check_output(
-            ["git", "diff", "--name-only", "--no-renames", "-z", base_sha, "HEAD", "--", "CnLaw", "CnLawNormVerify"],
+            ["git", "diff", "--name-only", "--no-renames", "-z", merge_base_sha, "HEAD", "--", "CnLaw", "CnLawNormVerify"],
             cwd=root, text=True, encoding="utf-8",
         )
-    except (OSError, subprocess.CalledProcessError) as exc:
+    except (TopicBaseError, OSError, subprocess.CalledProcessError) as exc:
         print(f"无法读取 git 基线变更：{exc}", file=sys.stderr)
         return 2
 
@@ -409,18 +399,25 @@ def check_new_quotes(root: Path, base: str) -> int:
         print("Offline source-quote check: no committed CnLaw/CnLawNormVerify .lean changes (skip)")
         return 0
 
-    head_items = _collect_citations_in_files(root, rel_paths)
+    head_items: list[tuple[str, Citation]] = []
     base_items: list[tuple[str, Citation]] = []
-    for rel in rel_paths:
-        base_text = _git_show_text(root, base_sha, rel)
-        if base_text:
-            for c in citations(base_text):
-                base_items.append((f"{rel}:{c.line}", c))
+    try:
+        for rel in rel_paths:
+            head_text = read_base_file(root, "HEAD", rel)
+            if head_text is not None:
+                for c in citations(head_text):
+                    head_items.append((f"{rel}:{c.line}", c))
+            base_text = read_base_file(root, merge_base_sha, rel)
+            if base_text is not None:
+                for c in citations(base_text):
+                    base_items.append((f"{rel}:{c.line}", c))
+    except TopicBaseError as exc:
+        print(f"无法读取已提交文件内容：{exc}", file=sys.stderr)
+        return 2
 
-    all_items = head_items + base_items
-    results = evaluate_offline_items(root, all_items)
-    head_results = results[:len(head_items)]
-    base_results = results[len(head_items):]
+    sections = skeleton(root)
+    head_results = evaluate_offline_items(root, head_items, sections=sections)
+    base_results = evaluate_offline_items(root, base_items, sections=sections)
 
     def key(c: Citation) -> tuple[str, str, str, str, str | None]:
         return (c.law, c.edition, c.article, c.paragraph, c.quotation)
