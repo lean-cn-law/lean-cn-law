@@ -2966,6 +2966,55 @@ formalized_article typedChanging retained_from .enacted2020 where
 #guard (typedMembers.modelAt .enacted2020).any fun result => result.expected == ([1,2] : List Int)
 #guard (typedMembers.modelAt .amended2021).any fun result => result.expected == ([1,2,3] : List Int)
 
+
+-- Apposition is an ordinary typed direct dependent. A grammatical
+-- introducer never becomes another model; the selected conjuncts do.
+formalized_article appositionalFixture retained_from .enacted2020 where
+  | S appositional source 67 "1"
+    | NOUN model explanation := PropertyAttribution.mk
+      | NOUN "kind" => model category : ObjectId := ⟨"fixture.category"⟩ => { explanation := "Head." }
+      | PUNCT ","
+      | NOUN .appos
+        , { description := "The dependent explains the head." }
+        | ADV "namely", { explanation := "Introducer.", value := .fromSyntax }
+        | NOUN as forms
+          | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          | CCONJ "and", { explanation := "Coordinates." }
+          | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+#guard appositional.explanation.subject == appositional.category &&
+  appositional.explanation.property == [appositional.first, appositional.second]
+
+formalized_article retainedAppositionalFixture retained_from .enacted2020 source 68 where
+  | S retainedAppositional source "1" retained_from .enacted2020 through .enacted2020
+      source "2" retained_from .amended2021
+      ({ conclusion := "One apposition.", scopeNote := "Use the selected source.", value := some explanation })
+    | NOUN model explanation := PropertyAttribution.mk
+      | NOUN .appos
+        | ADV "namely", { explanation := "Introducer.", value := .fromSyntax }
+        | NOUN as forms
+          | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | NOUN "kind" => model category : ObjectId := ⟨"fixture.category"⟩ => { explanation := "Head." }
+
+#guard [.enacted2020, .amended2021].all fun edition =>
+  (retainedAppositional.modelAt edition).any fun result =>
+    result.expected.subject == ⟨"fixture.category"⟩ &&
+    result.expected.property == [⟨"fixture.a"⟩, ⟨"fixture.b"⟩]
+
+
+-- Unmarked extra content must not be silently selected by lexical head order.
+/-- error: apposition needs one typed content operand -/
+#guard_msgs in
+formalized_article ambiguousAppositionFixture retained_from .enacted2020 where
+  | S ambiguousApposition source 69 "1"
+    | NOUN model explanation := PropertyAttribution.mk
+      | NOUN "kind" => model category : ObjectId := ⟨"fixture.category"⟩ => { explanation := "Head." }
+      | NOUN .appos
+        | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+        | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+
 end CnLaw.MovingCitation
 
 open Lean Elab Command CnLaw.Syntax

@@ -4591,13 +4591,28 @@ private partial def fixedOperand (line : TSyntax `articleIndentedLine) : MacroM 
       if let `(articlePhraseExport| as $id:ident $[: $_:term]?) := spec then return id
       Macro.throwErrorAt spec "expected one unambiguous phrase operand"
     else unless operands.isEmpty do Macro.throwErrorAt line "multiple phrase operands"
-    if marks.any (fun mark => mark.getId == `adjunction) && review.isNone then
+    let appositive := marks.any (fun mark => mark.getId == `appos)
+    let transparentReview ← match review with
+      | none => pure true
+      | some note => do
+        let some (_, body) ← splitPhraseFields note | pure false
+        pure body.isNone
+    if (marks.any (fun mark => mark.getId == `adjunction) && review.isNone) ||
+        (appositive && transparentReview) then
       let operands := children.filter fun child =>
         match child with
-        | `(articleIndentedLine| | $punct:ident $_:str , $_:term) =>
-          ![`ADP, `PART, `PUNCT, `DET, `AUX].contains punct.getId
+        | `(articleIndentedLine| | $punct:ident $_:str , $note:term) =>
+          let grammar := [`ADP, `PART, `PUNCT, `DET, `AUX].contains punct.getId
+          let introduced := appositive && match (⟨note.raw⟩ : TSyntax `term) with
+            | `({ $fields:structInstField,* }) => fields.getElems.any fun field =>
+              match field with
+              | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
+              | _ => false
+            | _ => false
+          !(grammar || introduced)
         | _ => true
       if let #[operand] := operands then return ← fixedOperand ⟨operand⟩
+    if appositive then Macro.throwErrorAt line "apposition needs one typed content operand"
     unless tag.getId == `NOUN && review.isNone do Macro.throwErrorAt line "missing phrase operand"
     let mut heads := #[]
     for child in children do
@@ -4696,7 +4711,7 @@ private def directCompositionOrder? (category : Name)
   if category == `S then
     (directClauseOrder? children).orElse (fun _ => directCopularOrder? children)
   else if category == `NOUN then
-    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det]]
+    directRoleOrder? children #[[`nominalPredicate], [`amod, `nmod, `compound, `det, `appos]]
   else if category == `VERB then
     (directRoleOrder? children #[[`verbalPredicate], [`obj]]).orElse
       (fun _ => directRoleOrder? children #[[`xcomp, `ccomp], [`verbalPredicate]])

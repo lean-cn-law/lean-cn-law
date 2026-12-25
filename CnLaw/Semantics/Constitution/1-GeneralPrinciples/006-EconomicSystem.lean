@@ -47,7 +47,7 @@ formalized_article article6
     | AUX "是" =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "界定社会主义经济制度的基础，不是对个案的许可。" }
-    | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
+    | NOUN model ownershipForms := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
       | NOUN model ownershipOf := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
         | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜生产资料的
           | NOUN export_term productionMeansTerm model productionPurpose := PropertyAttribution.mk  -- AI 层级原文：名词短语｜生产资料
@@ -69,9 +69,8 @@ formalized_article article6
                 { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
       | PUNCT "，"
       | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有制和劳动群众集体所有制
-        | ADV "即" =>
-            model formsLink : ObjectId := ⟨"cn.constitution.art6.identifiesOwnershipForms"⟩ =>
-              { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
+        , { description := "「即」说明社会主义公有制在本句中的两种构成形式。" }
+        | ADV "即", { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。", value := .fromSyntax }
         | NOUN as bothForms  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
           | NOUN export_term ownershipByAllTerm model ownershipByAll : ObjectId := publicOwnershipFoundation.allOwnershipHead  -- AI 层级原文：名词短语｜全民所有制
             , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
@@ -97,12 +96,7 @@ formalized_article article6
             | NOUN "所有制" =>
                 model collectiveOwnershipHead : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
                   { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
-        , { description := "「即」说明社会主义公有制在本句中的两种构成形式。"
-            formalization := fun node =>
-              model ownershipForms :
-                (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-                (ObjectRelation.fromToEach publicOwnershipFoundation.publicOwnership
-                  publicOwnershipFoundation.bothForms (fun form => (form, publicOwnershipFoundation.formsLink))) =>
+          , { formalization := fun node =>
               model ownershipBeneficiary :
                 (ObjectId → Option (ObjectId × Option (ObjectId × ObjectId))) :=
                 (fun form =>
@@ -497,12 +491,10 @@ private def ownershipRows :=
       (String.join (Tree.tokens node)).startsWith "生产资料的社会主义公有制" &&
         node.children.any (fun child => child.value.cat.dependency == some .appos &&
           String.join (Tree.tokens child) == "即全民所有制和劳动群众集体所有制")
-#guard publicOwnershipFoundation.ownershipForms.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl publicOwnershipFoundation.publicOwnership, .inr publicOwnershipFoundation.ownershipByAll,
-      publicOwnershipFoundation.formsLink),
-   (.inl publicOwnershipFoundation.publicOwnership, .inr publicOwnershipFoundation.collectiveOwnership,
-      publicOwnershipFoundation.formsLink)]
+#guard publicOwnershipFoundation.ownershipForms.subject == publicOwnershipFoundation.ownershipOf &&
+  publicOwnershipFoundation.ownershipForms.subject.subject.subject == publicOwnershipFoundation.publicOwnership &&
+  publicOwnershipFoundation.ownershipForms.property ==
+    [publicOwnershipFoundation.ownershipByAll, publicOwnershipFoundation.collectiveOwnership]
 #guard ["生产资料", "社会主义公有制", "全民所有制", "劳动群众集体所有制", "社会主义经济制度"].all
   (fun term => (publicOwnershipFoundation.termEntries.filter (·.declaresTerm)).any (·.spelling == term))
 #guard primaryStageSystems.termEntries.any fun e =>
