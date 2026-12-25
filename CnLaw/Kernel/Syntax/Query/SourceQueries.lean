@@ -314,17 +314,25 @@ def SourcePredicateFrame.singleBindingAt? (frame : SourcePredicateFrame) (role :
   let [binding] := argument.bindings | none
   return binding
 
+/-- Project the actual independent typed payload while retaining the
+source occurrence and all of its reference metadata. -/
+def SourceBinding.projectMeaning? (binding : SourceBinding (Option ObjectId))
+    (project : SourceAtomicMeaning → Option Value) : Option (SourceBinding Value) := do
+  let meaning ← binding.meaning
+  let value ← project meaning
+  return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
+    binding.referent, value, binding.meaning⟩
+
+def SourcePredicateFrame.meaningBindingsAt (frame : SourcePredicateFrame) (role : UD.DepRel)
+    (project : SourceAtomicMeaning → Option Value) : List (SourceBinding Value) :=
+  ((frame.arguments.filter (·.role == role)).flatMap (·.bindings)).filterMap (·.projectMeaning? project)
+
 /-- Select the unique bound value of the requested semantic type and
 actual role. Different kinds of modifier can share a syntactic dependency;
 two matching typed occurrences are ambiguous even if their values agree. -/
 def SourcePredicateFrame.meaningBindingAt? (frame : SourcePredicateFrame) (role : UD.DepRel)
     (project : SourceAtomicMeaning → Option Value) : Option (SourceBinding Value) := do
-  let candidates := (frame.arguments.filter (·.role == role)).flatMap (·.bindings)
-  let [binding] := candidates.filterMap (fun binding => do
-    let meaning ← binding.meaning
-    let value ← project meaning
-    return ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
-      binding.referent, value, binding.meaning⟩) | none
+  let [binding] := frame.meaningBindingsAt role project | none
   return binding
 
 /-- A quantifier comes from the actual typed payload, not a lexical guess
@@ -339,9 +347,21 @@ def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD
     Option LegalModel.ScopeQuantifier :=
   (frame.quantifierBindingAt? role).map (·.value)
 
-def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind := do
-  let some (.modality value) := frame.headBinding.meaning | none
-  return value
+/-- The explicit legal modality can be realized by the head or by its
+actual auxiliary. A syntactic auxiliary without a modality payload does
+not create one; simultaneous typed sources stay ambiguous. -/
+def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
+    Option (SourceBinding CnLaw.NKind) := do
+  let project := fun meaning => match meaning with
+    | SourceAtomicMeaning.modality value => some value
+    | _ => none
+  let candidates := (frame.headBinding.projectMeaning? project).toList ++
+    frame.meaningBindingsAt .aux project
+  let [binding] := candidates | none
+  return binding
+
+def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind :=
+  (frame.modalityBinding?).map (·.value)
 
 def SourcePredicateFrame.subjectBinding? (frame : SourcePredicateFrame) :
     Option (SourceBinding (Option ObjectId)) := do
@@ -495,7 +515,7 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
             arguments := arguments ++ [argument]
   for (child, index) in node.children.zipIdx do
     if let some role := child.value.cat.dependency then
-      if decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl].contains role then
+      if decide role.IsCore || [.obl, .advmod, .amod, .nmod, .acl, .advcl, .aux].contains role then
         let argument ← ClauseTree.argumentBinding? child role (nodePath * ⟨[index]⟩)
         if decide role.IsCore then guard (!(arguments.any (·.role == role)))
         arguments := arguments ++ [argument]

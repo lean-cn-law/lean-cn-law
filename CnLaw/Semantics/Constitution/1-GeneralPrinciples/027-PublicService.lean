@@ -271,7 +271,7 @@ formalized_article article27
         | NOUN "时" =>
             model officeMoment : ObjectId := ⟨"cn.constitution.art27.takingOfficeTime"⟩ =>
               { explanation := "约束的是就职时点，而不是任职期间任一时刻。" }
-      | AUX "应当" =>
+      | AUX "应当" .aux =>
           model dutyKind : NKind := .duty =>
             { explanation := "公开宣誓是就职义务，不由此认定未宣誓的任职效力。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
@@ -294,8 +294,8 @@ formalized_article article27
       | VERB "进行" =>
           model perform : ObjectId := ⟨"cn.constitution.art27.performOath"⟩ =>
             { explanation := "与实际公开宣誓事实关联，不能用另一人的行为充数。" }
-      | NOUN export_term constitutionalOathTerm  -- AI 层级原文：名词短语｜宪法宣誓
-        | NOUN "宪法" =>
+      | NOUN .obj export_term constitutionalOathTerm  -- AI 层级原文：名词短语｜宪法宣誓
+        | NOUN "宪法" .compound =>
             model constitution : ObjectId := ⟨"cn.constitution.art27.constitutionForOath"⟩ =>
               { explanation := "是宣誓所指的宪法，不等同于规范办事程序的依据。" }
         | VERB "宣誓" =>
@@ -527,4 +527,26 @@ open CnLaw.Syntax CnLaw.Organization in
     states.all fun worker => states.all fun start =>
       plan.evaluate (worker, start) == worker.and start &&
         constitutionalOath.oath.activeStatus (.established, worker, start) == worker.and start
+-- The normative auxiliary belongs to the actual governing predicate;
+-- the lexical action and the object do not themselves assert its modality.
+#guard
+  let original := constitutionalOath.syntax
+  (original.fieldOccurrence? ``constitutionalOath.perform).any fun (path, _) =>
+    (original.predicateFrameAt? ⟨path.toList.dropLast⟩).any fun frame =>
+      frame.predicate == some constitutionalOath.perform &&
+      frame.membersAt? .obj == some [constitutionalOath.swearOath] &&
+      (frame.modalityBinding?).any (fun modality =>
+        modality.declaration == ``constitutionalOath.dutyKind &&
+        modality.value == constitutionalOath.oath.effect && modality.dependency == some .aux)
+
+#guard
+  let original := constitutionalOath.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``constitutionalOath.dutyKind then node.withDependency .advmod else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.fieldOccurrence? ``constitutionalOath.perform).any fun (path, _) =>
+      (changed.predicateFrameAt? ⟨path.toList.dropLast⟩).any fun frame =>
+        frame.predicate == some constitutionalOath.perform && frame.modality?.isNone
+
 CNLAW-END-TESTS -/

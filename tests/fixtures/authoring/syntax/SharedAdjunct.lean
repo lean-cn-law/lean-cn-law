@@ -1381,3 +1381,42 @@ formalized_article scopePayloadFixture retained_from .enacted2020 where
   original.components.map (·.text) == duplicated.components.map (·.text) &&
     (duplicated.predicateFrameFor? ``scopedPredicate.predicate).any (fun frame =>
       frame.quantifierAt? .advmod == none)
+
+
+-- A modality on an actual auxiliary is distinct from the lexical event.
+-- Multiple auxiliaries are allowed, but two actual typed modalities are
+-- ambiguous even if they express the same value.
+open CnLaw.Objects in
+formalized_article auxiliaryModalityFixture retained_from .enacted2020 where
+  | S auxiliaryModal source 924 "1" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.auxActor"⟩ => { explanation := "Subject." }
+    | VERB
+      | AUX "must" .aux => model duty : NKind := .duty => { explanation := "Actual normative auxiliary." }
+      | AUX "will" .aux, { explanation := "A grammatical auxiliary.", value := .fromSyntax }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.auxAct"⟩ => { explanation := "Event." }
+      | NOUN "object" .obj => model target : ObjectId := ⟨"fixture.auxObject"⟩ => { explanation := "Object." }
+  | S ambiguousModal source 924 "2" model frame
+    | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.duplicateAuxActor"⟩ => { explanation := "Subject." }
+    | VERB
+      | AUX "must" .aux => model duty : NKind := .duty => { explanation := "First modality." }
+      | AUX "ought" .aux => model duplicate : NKind := .duty => { explanation := "Second modality, not an alias." }
+      | VERB "act" => model act : ObjectId := ⟨"fixture.duplicateAuxAct"⟩ => { explanation := "Event." }
+      | NOUN "object" .obj => model target : ObjectId := ⟨"fixture.duplicateAuxObject"⟩ => { explanation := "Object." }
+
+#guard auxiliaryModal.frame.predicate == some auxiliaryModal.act &&
+  auxiliaryModal.frame.membersAt? .obj == some [auxiliaryModal.target] &&
+  (auxiliaryModal.frame.singleBindingAt? .aux).isNone
+
+#guard (auxiliaryModal.frame.modalityBinding?).any (fun binding =>
+  binding.value == NKind.duty && binding.declaration == ``auxiliaryModal.duty &&
+    binding.dependency == some .aux && binding.referent.isNone) &&
+  ambiguousModal.frame.modality?.isNone
+
+#guard
+  let original := auxiliaryModal.syntax
+  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``auxiliaryModal.duty then node.withDependency .advmod else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (changed.predicateFrameFor? ``auxiliaryModal.frame).any (fun frame =>
+      frame.predicate == some auxiliaryModal.act && frame.modality?.isNone)
