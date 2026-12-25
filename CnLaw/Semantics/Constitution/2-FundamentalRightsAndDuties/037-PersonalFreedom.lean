@@ -139,7 +139,8 @@ formalized_article article37
               model arrestModality : NKind := .prohibition =>
               model arrestRuleFromTree :=
                 (do
-                  let procedure ← arrestProtection.syntax.compileActorConditions
+                  let procedure ← arrestProtection.syntax.compileBoundConditions
+                    (Facts := ObjectId → ObjectRef → FactStatus)
                   return scopedRule (arrestProtection.arrestModality, arrestProtection.arrest)
                     fun (citizen, arrested, evidence) =>
                       FactStatus.and citizen (FactStatus.and arrested (procedure.evaluate evidence))) =>

@@ -150,6 +150,22 @@ private def Assessment.group (op : ConditionGrouping) (head : Assessment)
   ⟨status, head.observations ++ rest.flatMap (·.observations),
     if status == .undetermined then head.pending ++ rest.flatMap (·.pending) else []⟩
 
+/-- Resolve a named condition occurrence in its actual source clause.
+Distinct occurrences may bind the same action identity and different
+participants. Never infer the participant from the action's name. -/
+private def ClauseTree.conditionActorAt (tree : ClauseTree Component) (key : Lean.Name) :
+    Except ConditionError (ObjectId × Objects.ObjectRef) := do
+  let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
+    if node.value.cat.conditionInput == some key then
+      node.value.cat.conditionObject.map (path, ·)
+    else none) | throw (.unresolvedInput key)
+  let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+  let some roles := tree.argumentsAt? clause | throw .invalidScope
+  let [(_, subject)] := roles.filter (·.1 == .nsubj) | throw .missingOperand
+  let some node := tree.subtreeAt subject | throw .invalidScope
+  let some actor := node.value.cat.objectReferent | throw .missingOperand
+  return (action, actor)
+
 /-- Bind a source operand to its evidence reader before evaluating a case.
 An unsupported role fails resolution even when another branch would suffice. -/
 class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
@@ -157,22 +173,24 @@ class ConditionEvidence (Facts : Type) (Input : Type := Facts) where
   rereading any evidence or guessing an operand from its position. -/
   input : Facts → List (Lean.Name × FactStatus) → Option Input :=
     by exact fun facts _ => some facts
-  reader {Component : Type u} : ClauseCategory Component → Lean.Name → Option (Facts → FactStatus)
+  reader {Component : Type u} : ClauseTree Component → ClauseCategory Component →
+    Lean.Name → Option (Facts → FactStatus)
   orderedKeys : Option (List Lean.Name) := none
   subjectReader : Option (ObjectId → Facts → FactStatus) := none
 
 private def ConditionEvidence.compile {Component : Type u} (binding : ConditionEvidence.{u} Facts Input)
     (tree : ClauseTree Component) (combine : ConditionGrouping → Result → List Result → Result)
     (observe : Lean.Name → FactStatus → Result)
-    (subject : Option (Lean.Name × ClauseTree Component) := none) :
+    (subject : Option (Lean.Name × ClauseTree Component) := none)
+    (source : ClauseTree Component := tree) :
     Except ConditionError (CompiledCondition Facts Result) := do
   let shared := subject.map Prod.fst
   if binding.subjectReader.isSome && shared.isNone then throw .invalidScope
   let plan ← tree.foldOperands combine (subject := subject) fun cat key => do
     let read ← match binding.subjectReader with
       | some byIdentity =>
-        if shared == some key then byIdentity <$> cat.conditionObject else binding.reader cat key
-      | none => binding.reader cat key
+        if shared == some key then byIdentity <$> cat.conditionObject else binding.reader source cat key
+      | none => binding.reader source cat key
     return fun facts => observe key (read facts)
   if let some keys := binding.orderedKeys then
     let expected := if binding.subjectReader.isSome then shared.toList ++ keys else keys
@@ -181,7 +199,7 @@ private def ConditionEvidence.compile {Component : Type u} (binding : ConditionE
 
 @[instance_reducible] private def ConditionEvidence.ofReaders (readers : List (Lean.Name × (Facts → FactStatus))) :
     ConditionEvidence.{u} Facts where
-  reader _ key := readers.lookup key
+  reader _ _ key := readers.lookup key
   orderedKeys := some (readers.map Prod.fst)
 
 @[instance_reducible] def ConditionEvidence.single (name : Lean.Name) (read : Facts → FactStatus) :
@@ -201,23 +219,31 @@ instance : ConditionOperand (RulePair.Rule Facts Effect FactStatus) Facts where
 
 @[instance_reducible] def ConditionEvidence.product (left : ConditionEvidence.{u} A)
     (right : ConditionEvidence.{u} B) : ConditionEvidence.{u} (A × B) where
-  reader cat key := match left.reader cat key, right.reader cat key with
+  reader source cat key := match left.reader source cat key, right.reader source cat key with
     | some read, none => some (fun facts => read facts.1)
     | none, some read => some (fun facts => read facts.2)
     | _, _ => none
   orderedKeys := List.append <$> left.orderedKeys <*> right.orderedKeys
 
 instance : ConditionEvidence (ObjectId → FactStatus) where
-  reader category _ := do
+  reader _ category _ := do
     let key ← category.conditionObject
     return fun facts => facts key
+
+/-- Participant-aware observations use exactly the same compilation and
+rule-query path as any other typed evidence. The case provider neither
+selects an actor nor reconstructs the source. -/
+instance : ConditionEvidence (ObjectId → Objects.ObjectRef → FactStatus) where
+  reader source _ key := do
+    let (action, actor) ← (source.conditionActorAt key).toOption
+    return fun facts => facts action actor
 
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
     ConditionEvidence.{u} (ObjectId → FactStatus) where
-  reader category key := do
+  reader source category key := do
     guard (keys.contains key)
-    (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader category key
+    (inferInstance : ConditionEvidence (ObjectId → FactStatus)).reader source category key
   orderedKeys := some keys
 
 /-- An identity lookup can supply a single status when the source has
@@ -229,7 +255,7 @@ instance : ConditionEvidence (ObjectId → FactStatus) FactStatus where
     | _ => none
 
 instance : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus)) where
-  reader category _ := do
+  reader _ category _ := do
     let key ← category.conditionObject
     match category.dependency with
     | none | some .conj => return fun facts => facts.1 key
@@ -240,8 +266,8 @@ instance : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactSta
 Only the predicate's local slots belong to the positional interface. -/
 @[instance_reducible] def ConditionEvidence.withSubject (binding : ConditionEvidence.{u} Facts) :
     ConditionEvidence.{u} ((ObjectId → FactStatus) × Facts) where
-  reader cat key := do
-    let read ← binding.reader cat key
+  reader source cat key := do
+    let read ← binding.reader source cat key
     return fun facts => read facts.2
   orderedKeys := binding.orderedKeys
   subjectReader := some fun key facts => facts.1 key
@@ -266,7 +292,7 @@ private def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree
   | .error problem => .error problem
   | .ok (path, part, subject) => do
     let owner := subject.bind fun (address, key) => (tree.subtreeAt address).map (key, ·)
-    let plan ← evidence.compile part Assessment.group (subject := owner) fun key value =>
+    let plan ← evidence.compile part Assessment.group (subject := owner) (source := tree) fun key value =>
       ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩
     return (path, subject, plan)
 
@@ -457,7 +483,7 @@ def ClauseTree.compileBoundConditions {Component : Type u} (tree : ClauseTree Co
     let some (path, _) := tree.fieldOccurrence? field | throw .missingRoot
     let some clause := tree.enclosingClauseAt? path | throw .invalidScope
     let some part := tree.subtreeAt clause | throw .invalidScope
-    evidence.compile part ConditionGrouping.evaluate fun _ => id
+    evidence.compile part ConditionGrouping.evaluate (source := tree) fun _ => id
 
 /-- Assess a selected scope with one source node read by a separate
 evidence provider. The grouping and the objects read come from the tree. -/
@@ -467,7 +493,7 @@ def ClauseTree.assessConditionsByObject (tree : ClauseTree Component)
   let basisInput := (tree.fieldOccurrence? basis).bind fun (path, node) =>
     node.value.cat.conditionInput.map (path, ·)
   let readers : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus)) :=
-    { reader := fun category _ => do
+    { reader := fun _ category _ => do
         let object ← category.conditionObject
         let useBasis := category.fields.contains basis
         return fun (classify, prove) => if useBasis then prove object else classify object }
@@ -792,28 +818,8 @@ The returned keys and participants come from the same realized tree. -/
 def ClauseTree.conditionActors (tree : ClauseTree Component) :
     Except ConditionError (List (Lean.Name × (ObjectId × Objects.ObjectRef))) := do
   let plan ← tree.compileBoundConditions (Facts := ObjectId → FactStatus)
-  let rows ← plan.inputs.mapM fun key => do
-    let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
-      if node.value.cat.conditionInput == some key then
-        node.value.cat.conditionObject.map (path, ·)
-      else none) | throw (.unresolvedInput key)
-    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
-    let some roles := tree.argumentsAt? clause | throw .invalidScope
-    let [(_, subject)] := roles.filter (·.1 == .nsubj) | throw .missingOperand
-    let some node := tree.subtreeAt subject | throw .invalidScope
-    let some actor := node.value.cat.objectReferent | throw .missingOperand
-    return (key, (action, actor))
-  return rows
-
-/-- Evidence concerns an action by its actual source-bound participant.
-An action identity can occur in more than one clause; the condition
-compiler binds each distinct occurrence before combining its evidence. -/
-def ClauseTree.compileActorConditions (tree : ClauseTree Component) :
-    Except ConditionError (CompiledCondition (ObjectId → Objects.ObjectRef → FactStatus)) := do
-  let actors ← tree.conditionActors
-  tree.compileCondition fun occurrence => do
-    let (action, actor) ← actors.lookup occurrence
-    return fun evidence => evidence action actor
+  plan.inputs.mapM fun key => do
+    return (key, ← tree.conditionActorAt key)
 
 /-- A prohibition can safeguard a right or constrain a power. The link needs
 its own dated evidence. Its procedural facts are routed by the subjects of

@@ -427,8 +427,42 @@ open CnLaw.Objects CnLaw.Organization in
 #guard
   let evidence : ObjectId → ObjectRef → FactStatus := fun action who =>
     if action == ⟨"fixture.first"⟩ && who == .object ⟨"fixture.B"⟩ then .established else .undetermined
-  ((actorConditionFixture .nsubj true .any).compileActorConditions.toOption.any fun p =>
+  (((actorConditionFixture .nsubj true .any).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.any fun p =>
     p.inputs == [`first, `second] && p.evaluate evidence == .established) &&
-  ((actorConditionFixture .nsubj true .all).compileActorConditions.toOption.any fun p =>
+  (((actorConditionFixture .nsubj true .all).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.any fun p =>
     p.evaluate evidence == .undetermined) &&
-  (actorConditionFixture .obj true).compileActorConditions.toOption.isNone
+  ((actorConditionFixture .obj true).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.isNone
+
+-- Rule generation and a real source query must consume the very same
+-- participant-aware evidence, not a manually supplied positional rule.
+open CnLaw.Objects in
+private def actorRuleTree (role : UD.DepRel := .nsubj) :=
+  (actorConditionFixture role true).withModelNames [`actorRule]
+
+private def actorReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "2"⟩, "AactBact"⟩
+    methods := [.literal], conclusion := "Fixture actor rule", scopeNote := "" }
+
+open CnLaw.Objects CnLaw.Organization in
+private abbrev ActorFacts := Objects.ObjectId → Objects.ObjectRef → FactStatus
+
+private def actorRuleModel :=
+  LegalModel.mk actorReading
+    (actorRuleTree.deriveRule actorReading `actorRule
+      (inferInstance : ConditionEvidence ActorFacts) NKind.duty)
+
+private abbrev ActorRule := RulePair.Rule (FactStatus × ActorFacts) NKind FactStatus
+private def actorRuleField : ClauseField ActorRule ActorRule := ⟨`actorRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ActorFacts := fun _ actor =>
+    if actor == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  let actual := actorRuleTree.queryRule actorRuleModel actorRuleField .established read
+    (agreement := none)
+  let invalid := (actorRuleTree .obj).queryRule actorRuleModel actorRuleField .established read
+    (agreement := none)
+  actorRuleModel.expected.activeStatus (.established, read) == .established &&
+  actual.toOption.any (fun answer => answer.status == .established &&
+    answer.pending == [] && answer.observations == [(`first, .undetermined), (`second, .established)]) &&
+  invalid.toOption.isNone
