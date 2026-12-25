@@ -177,14 +177,20 @@ structure BoundCondition where
   dependency : Option UD.DepRel := none
   localObjects : List (Lean.Name × ObjectId × Option UD.DepRel) := []
 
+/-- Locate the unique typed condition occurrence in its selected source. -/
+private def ClauseTree.conditionObjectAt? (tree : ClauseTree Component)
+    (key : Lean.Name) : Option (GornAddress × ObjectId) := do
+  let [found] := tree.positionedSubtrees.filterMap (fun (path, node) =>
+    if node.value.cat.conditionInput == some key then
+      node.value.cat.conditionObject.map (path, ·)
+    else none) | none
+  return found
+
 /-- Resolve one condition from the realized tree, independent of the
 evidence provider. A duplicate occurrence is not an unknown case fact. -/
 private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.Name) :
     Except ConditionError BoundCondition := do
-  let [(path, action)] := tree.positionedSubtrees.filterMap (fun (path, node) =>
-    if node.value.cat.conditionInput == some key then
-      node.value.cat.conditionObject.map (path, ·)
-    else none) | throw (.unresolvedInput key)
+  let some (path, action) := tree.conditionObjectAt? key | throw (.unresolvedInput key)
   let args ← match tree.enclosingClauseAt? path with
     | none => pure []
     | some clause => do
@@ -328,15 +334,18 @@ instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) where
 rule. The shared compiler already evaluated the actual pairs; project
 its observed statuses without rereading facts or guessing their order.
 Two occurrences of one object need the general occurrence-aware input. -/
+private def ClauseTree.objectObservationInput (source : ClauseTree Component)
+    (observations : List (Lean.Name × FactStatus)) : Option (ObjectId → FactStatus) := do
+  let bindings ← observations.mapM fun (key, status) => do
+    let (_, object) ← source.conditionObjectAt? key
+    return (object, status)
+  let objects := bindings.map Prod.fst
+  guard (objects.eraseDups.length == objects.length)
+  return fun object => (bindings.lookup object).getD .undetermined
+
 instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) (ObjectId → FactStatus) where
   reader := (inferInstance : ConditionEvidence (ObjectId → ObjectId → FactStatus)).reader
-  input source _ observations := do
-    let bindings ← observations.mapM fun (key, status) => do
-      let bound ← (source.boundCondition key).toOption
-      return (bound.object, status)
-    let objects := bindings.map Prod.fst
-    guard (objects.eraseDups.length == objects.length)
-    return fun object => (bindings.lookup object).getD .undetermined
+  input source _ observations := source.objectObservationInput observations
 
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
@@ -903,11 +912,82 @@ def Observation.withInstrument
     (prove : ObjectId → ObjectId → FactStatus) : Result :=
   query context input fun provision => Observation.read (instrument, provision) prove
 
+/-- A typed provision reference exposes the same two legal operands
+whether the source already has a pair or a qualified provision model. -/
+class Observation.ProvisionReference (Value : Type) where
+  operands : Value → ObjectId × ObjectId
+
+instance : Observation.ProvisionReference (ObjectId × ObjectId) where
+  operands := id
+
+instance : Observation.ProvisionReference (Objects.PropertyAttribution ObjectId ObjectId) where
+  operands ref := (ref.property, ref.subject)
+
 /-- A scope is supported by one provision of one instrument. The scope
 head and its provision modifier supply the ordered evidence arguments. -/
-def Observation.inProvision (scope : ObjectId) (provision : ObjectId × ObjectId)
+def Observation.inProvision (scope : ObjectId) (provision : Value)
+    [Observation.ProvisionReference Value]
     (covers : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
-  Observation.read (provision.1, provision.2, scope) covers
+  let (law, rule) := Observation.ProvisionReference.operands provision
+  Observation.read (law, rule, scope) covers
+
+/-- One case of a scoped predicate. These are independent observations,
+not a manually ordered list of condition names. The selected source must
+identify which kind of operand can use each provider. -/
+structure ScopedPredicateEvidence where
+  subject : ObjectId → FactStatus
+  provision : ObjectId → ObjectId → ObjectId → FactStatus
+  action : ObjectId → FactStatus
+
+/-- A provision-qualified head has one direct nominal modifier. Its actual
+typed compound and head are the instrument and provision respectively.
+An unsupported or ambiguous modifier is not evidence of legal scope. -/
+private def ClauseTree.provisionContext? (tree : ClauseTree Component)
+    (path : GornAddress) : Option (ObjectId × ObjectId) := do
+  guard (!path.toList.isEmpty)
+  let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+  let [modifier] := parent.children.filter fun node =>
+    node.value.cat.dependency == some .nmod | none
+  let values := modifier.subtrees.filterMap fun node =>
+    node.value.cat.contextualObject.map fun (_, key) => (node.value.cat.dependency, key)
+  let [(_, law)] := values.filter (fun (role, _) =>
+    [some .compound, some .nmod].contains role) | none
+  let [(_, provision)] := values.filter (fun (role, _) => role.isNone) | none
+  guard (values.length == 2)
+  return (law, provision)
+
+/-- The case provider's contract uses the actual enclosing grammatical
+role and its bound objects. No source name is chosen by the author or the
+caller. An ordinary adjective or unmatched adverb does not implement this
+particular provision-scope contract. -/
+private def ClauseTree.scopedPredicateReader (source : ClauseTree Component) (key : Lean.Name) :
+    Option (ScopedPredicateEvidence → FactStatus) := do
+  let (path, object) ← source.conditionObjectAt? key
+  let clause ← source.enclosingClauseAt? path
+  let ancestors := (List.range (path.depth + 1)).reverse.map path.take
+  let attachment := (ancestors.filterMap fun address => do
+    guard (address.depth > clause.depth)
+    let some node := source.subtreeAt address | none
+    let role ← node.value.cat.dependency
+    guard ([.nsubj, .csubj, .advmod].contains role)
+    return (role, address)).head?
+  match attachment with
+  | some (role, address) =>
+    if role == .nsubj || role == .csubj then
+      let args ← source.argumentsAt? clause
+      guard (args.contains (role, address))
+      return fun facts => facts.subject object
+    else
+      let (law, provision) ← source.provisionContext? path
+      return fun facts => facts.provision law provision object
+  | none =>
+    let some node := source.subtreeAt path | none
+    guard (node.value.cat.linguistic == some (.lex .VERB))
+    return fun facts => facts.action object
+
+instance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus) where
+  reader source _ key := source.scopedPredicateReader key
+  input source _ observations := source.objectObservationInput observations
 
 /-- Read evidence for a member of the selected source binding. The caller
 supplies the meaning of absence, since some source lists leave cases open. -/
@@ -1045,6 +1125,25 @@ def Observation.withNamedPair [BEq Key] (members : List Member) (key : Member �
 /-- Intersect the caller's scope with the party stipulated by the source. -/
 def Observation.partyScope (scope : FactStatus) (stipulated actual : ObjectId) : FactStatus :=
   scope.and (FactStatus.ofBool (actual == stipulated))
+
+/-- Query one generated object-addressed predicate with the same validated
+condition plan. The first scope is the authority/party check, independent
+of the three case providers. No rule slots or node keys are authored. -/
+def ClauseTree.scopedPredicateQuery (tree : ClauseTree Component) (model : LegalModel Model)
+    (field : LegalModel.ClauseField Model
+      (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (authority : ObjectId)
+    (_valid : (tree.matchesReading model.reading &&
+      (tree.prepareConditions
+        (inferInstance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus))
+        (sourceNode field.name)).toOption.isSome) = true := by decide +kernel) :
+    ObjectId → FactStatus → (ObjectId → FactStatus) →
+      (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus :=
+  fun actual force belongs covers conduct =>
+    (tree.queryRule model field (Observation.partyScope force authority actual)
+      (⟨belongs, covers, conduct⟩ : ScopedPredicateEvidence)
+      (agreement := none)).toOption.map (·.status) |>.getD .undetermined
+
 
 /-- Assess a rule for one classified subject and qualify its effect using
 the same applicability. Qualification evidence is independent of the rule. -/

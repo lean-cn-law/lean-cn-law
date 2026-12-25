@@ -110,14 +110,14 @@ formalized_article article11
 
   | S permitPrivateEconomy source 11 "3" retained_from .amended1988 through .amended1993
     -- AI 层级原文：句子｜国家允许私营经济在法律规定的范围内存在和发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as permittingState =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as permittingState =>
         { explanation := "国家为许可规范的主体；本句不指定审批人员。" }
     | VERB  -- AI 层级原文：动词短语｜允许私营经济在法律规定的范围内存在和发展
       | VERB "允许" =>
           model permissionModality : NKind := .permission =>
             { explanation := "旧版是有条件允许，不推定个案已经获批。" }
       | S model permission := permitPrivateEconomy.permissionModality  -- AI 层级原文：从句｜私营经济在法律规定的范围内存在和发展
-        | NOUN condition privateHead export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
+        | NOUN .nsubj condition privateHead export_term privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
           | ADJ "私营" =>
               model privateCharacter : ObjectId := ⟨"cn.constitution.art11.privateCharacter"⟩ =>
                 { explanation := "限定经营形态，不与个体经济同义。" }
@@ -129,18 +129,19 @@ formalized_article article11
                 model privateCharacterization : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨privateEconomy, permitPrivateEconomy.privateCharacter⟩ => node }
         | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内存在和发展
-          | ADP .adjunction condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
+          | ADP .adjunction .advmod condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
             | NOUN model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
-              | NOUN .adjunction model privateScopeAuthority := Prod.mk  -- AI 层级原文：名词短语·修饰｜法律规定的
-                | NOUN "法律" =>
-                    model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
-                      { explanation := "须为适用于私营经济活动的法源。" }
-                | NOUN "规定" =>
-                    model privateScopePrescription : ObjectId := ⟨"cn.constitution.art11.privateScopePrescription"⟩ =>
-                      { explanation := "须核对具体规定，不以笼统合法推定范围。" }
-                | PART "的", { explanation := "把范围限定为这个法律的具体规定。", value := .term permitPrivateEconomy.privateScopeAuthority }
+              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律规定的
+                | NOUN model privateScopeAuthority := PropertyAttribution.mk  -- AI 层级原文：名词短语｜法律规定
+                  | NOUN "法律" .compound =>
+                      model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
+                        { explanation := "须为适用于私营经济活动的法源。" }
+                  | NOUN "规定" =>
+                      model privateScopePrescription : ObjectId := ⟨"cn.constitution.art11.privateScopePrescription"⟩ =>
+                        { explanation := "须核对具体规定，不以笼统合法推定范围。" }
+                | PART "的", { explanation := "把范围限定为这个法律的具体规定。", value := .fromSyntax }
               | NOUN "范围" =>
                   model privateScope : ObjectId := ⟨"cn.constitution.art11.privatePermittedScope"⟩ =>
                     { explanation := "法律规定范围共同限定存在和发展。" }
@@ -149,26 +150,16 @@ formalized_article article11
             | VERB "存在" =>
                 model existence : ObjectId := ⟨"cn.constitution.art11.privateExistence"⟩ =>
                   { explanation := "存在是受条件允许的分支之一。" }
-            | CCONJ "和" =>
-                model coordinatedPrivateActions : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                  { explanation := "连接共同受法定范围限定的存在与发展。" }
+            | CCONJ "和", { explanation := "连接共同受法定范围限定的存在与发展。", value := .fromSyntax }
             | VERB "发展" .conj =>
                 model development : ObjectId := ⟨"cn.constitution.art11.privateDevelopment"⟩ =>
                   { explanation := "发展也在允许的范围内，不增加获得资助的权利。" }
       , { description := "存在、发展共受法律范围限制，不替代经营许可或个案审批。",
           formalization := fun node =>
             model permissionFromSource :=
-              (fun (authority : ObjectId) (force : FactStatus) (belongs : ObjectId → FactStatus)
-                  (covers : ObjectId → ObjectId → ObjectId → FactStatus) (act : ObjectId → FactStatus) =>
-                (fun (actions : ObjectId × ObjectId) =>
-                  Observation.ruleAtCase permitPrivateEconomy.permission authority
-                    ((fun who => Observation.partyScope force permitPrivateEconomy.permittingState who),
-                      (fun _ => Observation.read permitPrivateEconomy.privateEconomy belongs),
-                      (fun _ => permitPrivateEconomy.withinPrivateScope covers),
-                      (fun _ => Observation.read actions.1 act),
-                      (fun _ => Observation.read actions.2 act)))
-                  (permitPrivateEconomy.coordinatedPrivateActions
-                    permitPrivateEconomy.existence permitPrivateEconomy.development)) => node }
+              (ClauseTree.scopedPredicateQuery permitPrivateEconomy.syntax permitPrivateEconomy.model
+                (clause_field permitPrivateEconomy.model.Shape.permission)
+                permitPrivateEconomy.permittingState) => node }
     | PUNCT "。"
 
   | S marketComponent source 11 "1" retained_from .amended1999
@@ -735,11 +726,19 @@ private def rights := sentences.filter (·.legacyDeclarationKey == `protectRight
     (fun id => if id == permitPrivateEconomy.privateEconomy then .established else .negated)
     (fun _ _ => .established)).all (·.2.2 == .negated))
 
+-- Independent case oracle: the generated rule queries its actual objects.
+private def privatePermissionFacts (who basis first second : FactStatus) (object : ObjectId) : FactStatus :=
+  if object == permitPrivateEconomy.privateHead then who
+  else if object == permitPrivateEconomy.privateScope then basis
+  else if object == permitPrivateEconomy.existence then first
+  else if object == permitPrivateEconomy.development then second
+  else .negated
+
 #guard permitPrivateEconomy.model.expected.permission.effect == .permission
 #guard permitPrivateEconomy.model.expected.permission.activeStatus
-  (.established, .established, .established, .negated, .established) == .established
+  (.established, privatePermissionFacts .established .established .negated .established) == .established
 #guard permitPrivateEconomy.model.expected.permission.activeStatus
-  (.established, .established, .undetermined, .established, .negated) == .undetermined
+  (.established, privatePermissionFacts .established .undetermined .established .negated) == .undetermined
 #guard protectAndAdministerPrivate.model.expected.protection.activeStatus
   (.established, .established, .negated) == .negated
 #guard protectAndAdministerPrivate.model.expected.administration .established .established == .established
@@ -1038,5 +1037,39 @@ open CnLaw.Syntax CnLaw.Organization in
     states.all fun a => states.all fun b =>
       let expected := (who.and basis).and (a.or b)
       plan.evaluate (who, basis, a, b) == expected &&
-        permitPrivateEconomy.permission.activeStatus (.established, who, basis, a, b) == expected
+        permitPrivateEconomy.permission.activeStatus (.established, privatePermissionFacts who basis a b) == expected
+-- Exhaustively compare the generated case query to the independent
+-- four-fact expression. It must pass exactly the original legal objects
+-- to the instrument and action providers, not just yield a matching Boolean.
+private def privateCaseAgreement (who : FactStatus) : Bool :=
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun basis => states.all fun a => states.all fun b =>
+    permitPrivateEconomy.permissionFromSource permitPrivateEconomy.permittingState .established
+      (fun object => if object == permitPrivateEconomy.privateHead then who else .negated)
+      (fun law provision scope =>
+        if law == permitPrivateEconomy.privateScopeLaw &&
+           provision == permitPrivateEconomy.privateScopePrescription &&
+           scope == permitPrivateEconomy.privateScope then basis else .negated)
+      (fun action =>
+        if action == permitPrivateEconomy.existence then a
+        else if action == permitPrivateEconomy.development then b else .negated) ==
+      (who.and basis).and (a.or b)
+
+#guard privateCaseAgreement .established
+#guard privateCaseAgreement .negated
+#guard privateCaseAgreement .undetermined
+
+-- The shared provider rejects a mistyped provision qualifier before
+-- any alternative can short-circuit evaluation of the actual plan.
+open CnLaw.Syntax in
+#guard (let tree := permitPrivateEconomy.syntax
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.contextualObject.any (·.1 == ``permitPrivateEconomy.privateScopeLaw) then node.withDependency .obj else node
+  let facts : ScopedPredicateEvidence := ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩
+  let field := clause_field permitPrivateEconomy.model.Shape.permission
+  (tree.queryRule permitPrivateEconomy.model field .established facts (agreement := none)).toOption.any
+      (·.status == .established) &&
+    (wrong.queryRule permitPrivateEconomy.model field .established facts (agreement := none)).toOption.isNone)
+
 CNLAW-END-TESTS -/

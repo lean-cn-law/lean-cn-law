@@ -2597,6 +2597,67 @@ formalized_article qualifiedActionFixture retained_from .enacted2020 where
   [⟨qualifiedActions.protect, qualifiedActions.recipient, some qualifiedActions.life⟩,
    ⟨qualifiedActions.help, qualifiedActions.family, none⟩]
 
+-- Membership, a provision-qualified scope, and alternatives are read
+-- from one actual condition plan. The case supplies no names or slots.
+formalized_article scopedPredicateFixture retained_from .enacted2020 where
+  | S scopedPermission source 134 "1"
+    | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Authority." }
+    | VERB
+      | VERB "permit" => model modality : CnLaw.NKind := .permission => { explanation := "Permission." }
+      | S model rule := scopedPermission.modality
+        | NOUN .nsubj condition member
+          | NOUN "members" => model member : ObjectId := ⟨"fixture.member"⟩ => { explanation := "Subject." }
+        | VERB
+          | ADP .adjunction .advmod condition scope
+            | ADP "within", { explanation := "Scope.", value := .fromSyntax }
+            | NOUN
+              | NOUN .adjunction .nmod
+                | NOUN "law" .compound => model law : ObjectId := ⟨"fixture.law"⟩ => { explanation := "Instrument." }
+                | NOUN "provision" => model provision : ObjectId := ⟨"fixture.provision"⟩ => { explanation := "Provision." }
+              | NOUN "scope" => model scope : ObjectId := ⟨"fixture.scope"⟩ => { explanation := "Scope." }
+          | VERB .any
+            | VERB "first" => model first : ObjectId := ⟨"fixture.first"⟩ => { explanation := "First." }
+            | CCONJ "or", { explanation := "Alternatives.", value := .fromSyntax }
+            | VERB "second" .conj => model second : ObjectId := ⟨"fixture.second"⟩ => { explanation := "Second." }
+
+open CnLaw.Organization in
+#guard (let field := clause_field scopedPermission.model.Shape.rule
+  let facts : ScopedPredicateEvidence :=
+    ⟨fun obj => if obj == scopedPermission.member then .established else .negated,
+     fun law provision scope => if law == scopedPermission.law &&
+       provision == scopedPermission.provision && scope == scopedPermission.scope then .established else .negated,
+     fun obj => if obj == scopedPermission.second then .established else .negated⟩
+  let tree := scopedPermission.syntax
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.contextualObject.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
+  (tree.queryRule scopedPermission.model field .established facts (agreement := none)).toOption.any
+    (·.status == .established) &&
+    (wrong.queryRule scopedPermission.model field .established facts (agreement := none)).toOption.isNone &&
+    (tree.queryRule scopedPermission.model field .established
+      { facts with provision := fun _ _ _ => .undetermined }
+      (agreement := none)).toOption.any (·.status == .undetermined))
+
+
+-- The author-facing fixed source query also certifies its bindings
+-- during elaboration, before a case can be supplied.
+open CnLaw.Organization in
+#guard (ClauseTree.scopedPredicateQuery scopedPermission.syntax scopedPermission.model
+  (clause_field scopedPermission.model.Shape.rule) scopedPermission.authority)
+  scopedPermission.authority .established (fun _ => .established) (fun _ _ _ => .established)
+  (fun _ => .established) == .established
+
+example : True := by
+  let tree := scopedPermission.syntax
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.contextualObject.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
+  fail_if_success
+    have := ClauseTree.scopedPredicateQuery wrong scopedPermission.model
+      (clause_field scopedPermission.model.Shape.rule) scopedPermission.authority
+  trivial
+
+
 end CnLaw.AuthorMinimalArticle
 
 namespace CnLaw.MovingCitation
