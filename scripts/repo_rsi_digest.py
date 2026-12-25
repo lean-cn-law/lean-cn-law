@@ -177,6 +177,8 @@ MERGE_GATE_CONTEXT = "merge-gate"
 DUPLICATE_COMMENT_MARKER = "<!-- pr-governance:duplicates -->"
 MAX_DUPLICATE_SWEEP_PAGES = 20
 MAX_EXTRA_PR_FILE_PAGES = 30
+MAX_EXTRA_PAGES_PER_PR = 15
+MAX_GITHUB_PR_FILES_CAP = 3000
 MAX_COVERAGE_BLOB_FETCHES = 60
 MAX_COVERAGE_BLOB_BATCH = 25
 MAX_COVERAGE_BLOB_BYTES = 512_000
@@ -2342,6 +2344,7 @@ class PrFileChanges:
     destinations: tuple[str, ...]
     renamed_from: dict[str, str]
     count: int
+    added: frozenset[str] = field(default_factory=frozenset)
 
     @property
     def paths(self) -> list[str]:
@@ -2354,12 +2357,14 @@ class PrFileChanges:
 def _pr_file_changes(entries: list[Any]) -> PrFileChanges:
     destinations: list[str] = []
     renamed_from: dict[str, str] = {}
+    added: set[str] = set()
     for entry in entries:
         if not isinstance(entry, dict):
             continue
         name = entry.get("filename")
         path = _normalize_repo_path(name) if isinstance(name, str) else ""
-        if entry.get("status") == "renamed":
+        status = entry.get("status")
+        if status == "renamed":
             old = entry.get("previous_filename")
             previous = _normalize_repo_path(old) if isinstance(old, str) else ""
             if not previous or not path or previous == path:
@@ -2367,7 +2372,9 @@ def _pr_file_changes(entries: list[Any]) -> PrFileChanges:
             renamed_from[path] = previous
         if path:
             destinations.append(path)
-    return PrFileChanges(tuple(destinations), renamed_from, len(entries))
+            if status == "added":
+                added.add(path)
+    return PrFileChanges(tuple(destinations), renamed_from, len(entries), frozenset(added))
 
 
 def fetch_pr_files(repo: str, number: int, token: str) -> list[Any]:
@@ -2539,17 +2546,27 @@ _TITLE_ARTICLE_CLAUSE_RE = re.compile(
     r"第\s*([0-9一二两三四五六七八九十百千零〇、,，/与和及—–\-~～至到\s]+?)\s*条"
     r"(?:\s*(之\s*[0-9一二两三四五六七八九十]+(?:\s*[、,，/与和及]\s*之\s*[0-9一二两三四五六七八九十]+)*))?"
 )
-_BARE_STATUTE_ARTICLES_RE = re.compile(
-    r"^\s*([0-9]+(?:\s*(?:[—–\-~～至到]|[/、,，])\s*[0-9]+)*)(?![0-9])(?!\s*(?:年|月|日|版|次|届|部|项|个|篇|章|节|编|编章|条|款))"
+_CROSS_CLAUSE_ARTICLE_RANGE_RE = re.compile(
+    r"第\s*([0-9一二两三四五六七八九十百千零〇]+)\s*条\s*(?:—{1,2}|–{1,2}|-{1,2}|~{1,2}|～{1,2}|至|到)\s*第?\s*([0-9一二两三四五六七八九十百千零〇]+)\s*条"
 )
+_BARE_STATUTE_ARTICLES_RE = re.compile(
+    r"^\s*([0-9]+(?:\s*(?:—{1,2}|–{1,2}|-{1,2}|~{1,2}|～{1,2}|至|到|[/、,，])\s*[0-9]+)*)"
+)
+_BARE_NON_ARTICLE_UNIT_RE = re.compile(r"^\s*(?:年|月|日|版|次|届|部|项|个|篇|章|节|编|编章|款)")
+_BARE_TIAO_UNIT_RE = re.compile(r"^\s*条")
+_PURE_STATUTE_CONJUNCTION_RE = re.compile(r"^[》」』）)\s]*(?:与|和|及|、)\s*[《「『（(]?$")
+_VALID_COVERAGE_LAW_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+_VALID_COVERAGE_ARTICLE_RE = re.compile(r"^(?:body|[1-9][0-9]{0,4}(?:_[1-9][0-9]{0,2})?)$")
 _GENERATED_AGGREGATE_PATHS: frozenset[str] = frozenset(
     {
         "CnLaw.lean",
         "CnLaw/AxiomAudit.lean",
+        "CnLaw/Generated/NormVerify.lean",
         "docs/STATUS.md",
         "docs/en/STATUS.md",
         "docs/legal-mapping.md",
         "docs/en/legal-mapping.md",
+        "reports/norm_verify_article_conclusions.json",
         "results/unified_defects_ledger.json",
         "site/assets/defects_ledger.json",
         "site/assets/contributors.json",
@@ -2558,7 +2575,7 @@ _GENERATED_AGGREGATE_PATHS: frozenset[str] = frozenset(
 _DEPT_AGGREGATE_NORMVERIFY_RE = re.compile(r"^CnLaw/Generated/[^/]+/NormVerify\.lean$")
 _CONTENT_OVERLAP_PREFIXES: tuple[str, ...] = (
     "CnLaw/Semantics/",
-    "CnLaw/Defects/",
+    "CnLaw/Findings/",
     "CnLaw/Kernel/",
     "data/semantic_coverage/",
     "scripts/norm_verify_registrations/",
@@ -2596,11 +2613,15 @@ def _classify_overlap_path(path: str) -> str:
     return "shared_file"
 
 
+def _is_ascii_digits(token: str) -> bool:
+    return bool(token) and token.isascii() and token.isdigit()
+
+
 def _parse_article_int(token: str) -> int | None:
     cleaned = token.strip()
     if not cleaned:
         return None
-    if cleaned.isdigit():
+    if _is_ascii_digits(cleaned):
         value = int(cleaned)
         return value if value > 0 else None
     total = 0
@@ -2625,11 +2646,20 @@ def _parse_article_int(token: str) -> int | None:
 
 def _expand_article_spec(spec: str, *, max_range_span: int = 200) -> list[str]:
     results: list[str] = []
-    # Split lists on Chinese/ASCII punctuation and conjunctions, keeping range hyphens intact.
-    for part in re.split(r"[、,，/与和及\s]+", spec.strip()):
+    # Normalize spaced and double-dash range connectors before splitting on whitespace,
+    # so "116 至 119", "1 - 21", and "1——21" expand all interior articles.
+    normalized = re.sub(
+        r"\s*(?:—{1,2}|–{1,2}|-{1,2}|~{1,2}|～{1,2}|至|到)\s*",
+        "—",
+        spec.strip(),
+    )
+    for part in re.split(r"[、,，/与和及\s]+", normalized):
         if not part:
             continue
-        range_match = re.fullmatch(r"([0-9一二两三四五六七八九十百千零〇]+)(?:[—–\-~～]|至|到)([0-9一二两三四五六七八九十百千零〇]+)", part)
+        range_match = re.fullmatch(
+            r"([0-9一二两三四五六七八九十百千零〇]+)—([0-9一二两三四五六七八九十百千零〇]+)",
+            part,
+        )
         if range_match:
             start = _parse_article_int(range_match.group(1))
             end = _parse_article_int(range_match.group(2))
@@ -2647,6 +2677,12 @@ def extract_article_refs(text: str) -> set[str]:
     if not text:
         return set()
     found: set[str] = set()
+    # Expand cross-clause ranges like "第116条至第119条" / "第289条—第296条".
+    for rmatch in _CROSS_CLAUSE_ARTICLE_RANGE_RE.finditer(text):
+        start = _parse_article_int(rmatch.group(1))
+        end = _parse_article_int(rmatch.group(2))
+        if start is not None and end is not None and start <= end and (end - start) <= 200:
+            found.update(str(num) for num in range(start, end + 1))
     for match in _TITLE_ARTICLE_CLAUSE_RE.finditer(text):
         bases = _expand_article_spec(match.group(1))
         if not bases:
@@ -2680,46 +2716,55 @@ def extract_title_articles(title: str, statute_ids: dict[str, str] | None = None
     per_law: dict[str, set[str]] = {law_id: set() for law_id in statutes}
     pattern, aliases = _statute_index()
     masked = title.replace("宪法相关法", " ")
-    matches = list(pattern.finditer(masked))
+    matches = [m for m in pattern.finditer(masked) if aliases[m.group()][0] in per_law]
+    if not matches:
+        return per_law
 
-    # First attach articles immediately following each statute mention
-    # (e.g. "公司法224/225", "《民法典》第289至296条").
-    for idx, m in enumerate(matches):
-        law_id, _ = aliases[m.group()]
-        if law_id not in per_law:
-            continue
-        end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(masked)
-        segment = masked[m.end():end_pos]
-        # Strip closing book-title punctuation before checking bare numbers.
+    # Group adjacent statutes joined purely by a conjunction (e.g. "《保险法》与《企业破产法》")
+    # so a shared trailing clause binds to the coupled group without leaking across
+    # separate clauses like "《民法典》第1219条与《医师法》衔接".
+    groups: list[list[re.Match[str]]] = [[matches[0]]]
+    for idx in range(1, len(matches)):
+        prev = matches[idx - 1]
+        cur = matches[idx]
+        between = masked[prev.end():cur.start()]
+        if _PURE_STATUTE_CONJUNCTION_RE.fullmatch(between):
+            groups[-1].append(cur)
+        else:
+            groups.append([cur])
+
+    for g_idx, group in enumerate(groups):
+        tail_start = group[-1].end()
+        tail_end = groups[g_idx + 1][0].start() if g_idx + 1 < len(groups) else len(masked)
+        segment = masked[tail_start:tail_end]
+        group_refs: set[str] = set()
+
+        # Check maximal bare numeric spec right after the statute name without regex backtracking.
         after_punct = re.sub(r"^[》」』）)\s]+", "", segment)
         bare = _BARE_STATUTE_ARTICLES_RE.match(after_punct)
         if bare:
-            # Exclude 4-digit year numbers (e.g. 2025) from bare article specs;
-            # no indexed Chinese statute has >= 1900 articles.
-            per_law[law_id].update(
-                art for art in _expand_article_spec(bare.group(1))
-                if not (art.isdigit() and int(art) >= 1900)
-            )
-        # Only bind '第...条' inside this segment when it belongs directly to this
-        # statute (not a shared trailing parenthetical after "A与B").
-        if not re.match(r"^[》」』）)\s]*(?:与|和|及|、)", segment):
-            seg_refs = extract_article_refs(segment)
-            if seg_refs:
-                per_law[law_id].update(seg_refs)
+            raw_spec = bare.group(1)
+            following = after_punct[bare.end():]
+            is_non_article_unit = bool(_BARE_NON_ARTICLE_UNIT_RE.match(following))
+            is_tiao_unit = bool(_BARE_TIAO_UNIT_RE.match(following))
+            has_multi_sep = bool(re.search(r"(?:—|–|-|~|～|至|到|[/、,，])", raw_spec))
+            # Reject "1-3章" / "2014 年" / single-number count "65 条"; accept
+            # explicit bare lists/ranges like "公司法224/225" or "公司法224-225条".
+            if not is_non_article_unit and (not is_tiao_unit or has_multi_sep):
+                group_refs.update(
+                    art for art in _expand_article_spec(raw_spec)
+                    if not (_is_ascii_digits(art) and int(art) >= 1900)
+                )
 
-    global_refs = extract_article_refs(title)
-    if global_refs:
-        if len(per_law) == 1:
-            only_law = next(iter(per_law))
-            per_law[only_law].update(global_refs)
-        else:
-            # For multi-statute titles whose articles appear in a shared trailing
-            # clause (e.g. "《保险法》与《企业破产法》...（第32/16、42/43条）"), assign
-            # the shared set conservatively to each unassigned statute so real
-            # overlaps are never missed while disjoint articles still filter cleanly.
-            for law_id, refs in per_law.items():
-                if not refs:
-                    refs.update(global_refs)
+        group_refs.update(extract_article_refs(segment))
+        if group_refs:
+            for m in group:
+                per_law[aliases[m.group()][0]].update(group_refs)
+
+    # Single-statute titles may place "第...条" before the statute name; bind cleanly.
+    if len(per_law) == 1:
+        only_law = next(iter(per_law))
+        per_law[only_law].update(extract_article_refs(title))
     return per_law
 
 
@@ -2729,22 +2774,22 @@ def _format_article_label(article: str) -> str:
         return "正文"
     if "_" in cleaned:
         base, _, sub = cleaned.partition("_")
-        if base.isdigit() and sub.isdigit():
+        if _is_ascii_digits(base) and _is_ascii_digits(sub):
             sub_int = int(sub)
             sub_zh = _SUB_ART_CN[sub_int] if 1 <= sub_int < len(_SUB_ART_CN) else sub
             return f"第{base}条之{sub_zh}"
-    if cleaned.isdigit():
+    if _is_ascii_digits(cleaned):
         return f"第{cleaned}条"
-    return cleaned
+    return _sanitize_inline(cleaned, limit=32)
 
 
 def _article_sort_key(article: str) -> tuple[int, int, str]:
     cleaned = article.strip()
     if "_" in cleaned:
         base, _, sub = cleaned.partition("_")
-        if base.isdigit() and sub.isdigit():
+        if _is_ascii_digits(base) and _is_ascii_digits(sub):
             return (int(base), int(sub), cleaned)
-    if cleaned.isdigit():
+    if _is_ascii_digits(cleaned):
         return (int(cleaned), 0, cleaned)
     return (10**9, 0, cleaned)
 
@@ -3065,6 +3110,7 @@ _PR_FILES_PAGE_QUERY = """
 query($owner:String!, $name:String!, $number:Int!, $cursor:String) {
   repository(owner:$owner, name:$name) {
     pullRequest(number:$number) {
+      headRefOid
       changedFiles
       files(first:100, after:$cursor) {
         totalCount
@@ -3118,6 +3164,8 @@ def _paginate_remaining_pr_files(
     expected_changed_files: Any,
     token: str,
     budget: int,
+    *,
+    expected_head_sha: str = "",
 ) -> tuple[list[dict[str, Any]], bool, int]:
     """Fetch remaining GraphQL file pages for a >100-file PR within a page budget."""
     nodes: list[dict[str, Any]] = [
@@ -3132,13 +3180,19 @@ def _paginate_remaining_pr_files(
             and total == expected_changed_files == len(nodes) == len(set(paths))
         )
         return nodes, complete, budget
+    # GitHub caps PR file listings at 3,000 files; never burn shared page budget
+    # attempting to complete a PR that cannot possibly complete.
+    if type(expected_changed_files) is int and expected_changed_files > MAX_GITHUB_PR_FILES_CAP:
+        return nodes, False, budget
     cursor = page_info.get("endCursor")
     if page_info.get("hasNextPage") is not True or not isinstance(cursor, str) or not cursor:
         return nodes, False, budget
     seen_cursors: set[str] = {cursor}
     latest_total = initial_conn.get("totalCount")
     latest_changed = expected_changed_files
-    while budget > 0:
+    per_pr_pages = min(budget, MAX_EXTRA_PAGES_PER_PR)
+    while per_pr_pages > 0:
+        per_pr_pages -= 1
         budget -= 1
         try:
             data, _ = _gh_request(
@@ -3165,6 +3219,9 @@ def _paginate_remaining_pr_files(
         if not isinstance(conn, dict) or not isinstance(conn.get("nodes"), list):
             return nodes, False, budget
         if pr_obj.get("changedFiles") != expected_changed_files:
+            return nodes, False, budget
+        page_head_sha = str(pr_obj.get("headRefOid") or "")
+        if expected_head_sha and page_head_sha and page_head_sha != expected_head_sha:
             return nodes, False, budget
         latest_changed = pr_obj.get("changedFiles")
         latest_total = conn.get("totalCount")
@@ -3285,6 +3342,7 @@ def _sweep_open_pr_files(
                         node.get("changedFiles"),
                         token,
                         extra_file_budget,
+                        expected_head_sha=str(node.get("headRefOid") or ""),
                     )
                     paths = [
                         e["path"] for e in file_nodes
@@ -3370,7 +3428,11 @@ _DEFAULT_FIND_PATH_OVERLAPS = find_path_overlaps
 
 
 def _parse_coverage_blob(text: str) -> dict[tuple[str, str], frozenset[tuple[str, str]]]:
-    """Parse data/semantic_coverage/*.json into {(law_id, article): {(module, theorem)}}."""
+    """Parse data/semantic_coverage/*.json into {(law_id, article): {(module, theorem)}}.
+
+    Strictly validates untrusted fork/PR `law_id` and `article` keys so arbitrary
+    text from a fork blob can never reach rendered bot comments.
+    """
     try:
         rows = json.loads(text)
     except ValueError:
@@ -3383,7 +3445,9 @@ def _parse_coverage_blob(text: str) -> dict[tuple[str, str], frozenset[tuple[str
             continue
         law_id = str(row.get("law_id") or "").strip()
         article = str(row.get("article") or "").strip()
-        if not law_id or not article:
+        if not _VALID_COVERAGE_LAW_ID_RE.fullmatch(law_id):
+            continue
+        if not _VALID_COVERAGE_ARTICLE_RE.fullmatch(article):
             continue
         module = str(row.get("module") or "").strip()
         theorem = str(row.get("theorem") or "").strip()
@@ -3453,15 +3517,23 @@ def _collect_coverage_articles_by_pr(
     base_sha are counted.
     """
     expressions: list[str] = []
-    # Preserve insertion order (caller puts current PR first, then high-priority candidates).
+    seen_exprs: set[str] = set()
+    # Emit each shard's (head, base) pair atomically within MAX_COVERAGE_BLOB_FETCHES
+    # so a MODIFIED shard is never split across the budget cutoff.
     for _, (head_sha, base_sha, entries) in pr_requests.items():
         if not re.fullmatch(r"[0-9a-f]{40}", head_sha):
             continue
         has_base = bool(re.fullmatch(r"[0-9a-f]{40}", base_sha))
         for path, change_type in entries:
-            expressions.append(f"{head_sha}:{path}")
+            needed = [f"{head_sha}:{path}"]
             if change_type != "ADDED" and has_base:
-                expressions.append(f"{base_sha}:{path}")
+                needed.append(f"{base_sha}:{path}")
+            unseen = [expr for expr in needed if expr not in seen_exprs]
+            if len(expressions) + len(unseen) > MAX_COVERAGE_BLOB_FETCHES:
+                break
+            for expr in unseen:
+                seen_exprs.add(expr)
+                expressions.append(expr)
     if not expressions:
         return {}
     blobs = _fetch_git_blobs(repo, expressions, token)
@@ -3489,8 +3561,14 @@ def _collect_coverage_articles_by_pr(
             head_map = _parse_coverage_blob(head_text)
             if change_type != "ADDED" and has_base:
                 base_expr = f"{base_sha}:{path}"
-                if base_expr in blobs and blobs[base_expr] is not None:
-                    base_map = _parse_coverage_blob(blobs[base_expr] or "")
+                # Never conflate an unfetched/failed base lookup with a newly added file:
+                # absent key means budget cutoff or GraphQL batch failure.
+                if base_expr not in blobs:
+                    resolved_all = False
+                    continue
+                base_text = blobs[base_expr]
+                if base_text is not None:
+                    base_map = _parse_coverage_blob(base_text)
                     changed_keys = [
                         key for key, rows in head_map.items()
                         if base_map.get(key) != rows
@@ -3526,7 +3604,7 @@ def _render_match_line(other: int, entry: dict[str, Any]) -> str:
             reasons.append("同一条文 " + "、".join(parts))
     statutes = entry.get("statutes") or []
     if statutes:
-        broad_note = "（对方未标注具体条号，建议核对是否重叠）" if entry.get("broad_statute") else ""
+        broad_note = "（未完整标注具体条号，建议核对是否重叠）" if entry.get("broad_statute") else ""
         reasons.append("同一部法律 " + "、".join(f"《{name}》" for name in statutes) + broad_note)
     content_files = entry.get("content_files") or []
     if content_files:
@@ -3564,8 +3642,8 @@ def render_duplicate_comment(
             listed = "、".join(f"#{n}" for n in trunc_list[:5])
             suffix = " 等" if len(trunc_list) > 5 else ""
             lines.append(
-                f"当前没有检测到需要关注的重叠开放 PR；另有 {len(trunc_list)} 个超大 PR（{listed}{suffix}）"
-                "改动文件超出单次检索上限，未完全展开。"
+                f"当前没有检测到需要关注的重叠开放 PR；另有 {len(trunc_list)} 个开放 PR（{listed}{suffix}）"
+                "的文件列表未能完整展开。"
             )
         else:
             lines.append("本次重叠检索未完整完成，暂未能确认是否存在同一部法律或同路径重叠；后续刷新会重新核对。")
@@ -3623,7 +3701,7 @@ def render_duplicate_comment(
         lines.extend(
             [
                 "",
-                f"注：另有 {len(trunc_list)} 个超大 PR（{listed}{suffix}）改动文件超出单次检索上限，未完全展开。",
+                f"注：另有 {len(trunc_list)} 个开放 PR（{listed}{suffix}）的文件列表未能完整展开。",
             ]
         )
     lines.extend(["", "如属重复工作，请先与相关 PR 作者对齐；如各自独立，可忽略本提示。"])
@@ -3639,6 +3717,14 @@ def _overlap_snapshot(pr: dict[str, Any]) -> tuple[Any, ...]:
 
 def _comment_referenced_prs(body: str) -> set[int]:
     return {int(m) for m in re.findall(r"(?m)^- #(\d+)\b", body or "")}
+
+
+def _is_cleared_duplicate_comment(body: str) -> bool:
+    if not body or not body.startswith(DUPLICATE_COMMENT_MARKER):
+        return False
+    if _comment_referenced_prs(body):
+        return False
+    return "当前没有检测到" in body or "暂未能确认" in body
 
 
 def sync_duplicate_comment(
@@ -3669,27 +3755,29 @@ def sync_duplicate_comment(
             break
     if not matches and existing is None:
         return "unchanged"
-    if not is_sweep_complete and existing is not None:
-        # Outer sweep itself failed (e.g. API error or page budget): preserve existing
-        # non-cleared warning fail-closed.
-        if not matches or existing.get("body") != render_duplicate_comment({}):
-            print(f"Incomplete overlap sweep on #{number}; keeping the existing warning comment.")
-            return "unchanged"
-    elif is_sweep_complete and trunc_set and existing is not None:
-        # Outer sweep succeeded so all closed PRs and all non-truncated open PRs
-        # are verified. Only preserve the existing comment if it already flagged
-        # a still-open truncated PR whose full file list wasn't checked and that
-        # isn't already retained in the new matches.
-        prev_refs = _comment_referenced_prs(str(existing.get("body") or ""))
-        if (prev_refs & trunc_set) - set(matches):
-            print(f"Truncated overlap sweep on #{number} affects prior match; keeping existing warning.")
-            return "unchanged"
     body = render_duplicate_comment(
         matches,
         complete=complete,
         sweep_complete=is_sweep_complete,
         truncated_prs=sorted(trunc_set),
     )
+    if not is_sweep_complete and existing is not None:
+        # Outer sweep itself failed (e.g. API error or page budget): preserve existing
+        # non-cleared warning fail-closed, while still letting a new partial hit
+        # replace any previously cleared comment (with or without truncated-PR notes).
+        if not matches or not _is_cleared_duplicate_comment(str(existing.get("body") or "")):
+            print(f"Incomplete overlap sweep on #{number}; keeping the existing warning comment.")
+            return "unchanged"
+    elif is_sweep_complete and trunc_set and existing is not None:
+        # Outer sweep succeeded so all closed PRs and all non-truncated open PRs
+        # are verified. Only preserve the existing comment if it already flagged
+        # a still-open truncated PR whose full file list wasn't checked and that
+        # does not survive into the newly rendered comment (accounting for ref caps).
+        prev_refs = _comment_referenced_prs(str(existing.get("body") or ""))
+        new_rendered_refs = _comment_referenced_prs(body)
+        if (prev_refs & trunc_set) - new_rendered_refs:
+            print(f"Truncated overlap sweep on #{number} affects prior match; keeping existing warning.")
+            return "unchanged"
     if source_pr is not None and not dry_run:
         # Manual and event jobs can overlap. Recheck after both the sweep and
         # comment pagination, before creating or replacing any reminder.
@@ -3776,13 +3864,30 @@ def report_duplicate_work(
     # Collect exact (law_id, article) coverage shards for current PR and candidate
     # open PRs when coverage shards are involved.
     own_cov_entries: list[tuple[str, str]] = [
-        (p, "MODIFIED") for p in sorted(dict.fromkeys(files.destinations))
+        (p, "ADDED" if p in files.added else "MODIFIED")
+        for p in sorted(dict.fromkeys(files.destinations))
         if p.startswith("data/semantic_coverage/") and p.endswith(".json")
     ]
+    short_titles = _statute_short_titles()
+    own_all_statutes: dict[str, str] = dict(own_statutes)
     coverage_by_pr: dict[int, dict[str, set[str]]] = {}
     if sweep is not None and (own_cov_entries or own_statutes):
+        # When the PR title uses an unindexed abbreviation (e.g. "刑诉法") or omits the
+        # statute name, resolve the current PR's own coverage shards first so we know its
+        # law_ids for prioritizing candidate open PRs.
+        own_resolved_early = False
+        if own_cov_entries and not own_statutes and re.fullmatch(r"[0-9a-f]{40}", current_head_sha):
+            own_only = _collect_coverage_articles_by_pr(
+                repo, {number: (current_head_sha, current_base_sha, own_cov_entries)}, token
+            )
+            coverage_by_pr.update(own_only)
+            own_resolved_early = True
+            for law_id in own_only.get(number, {}):
+                if law_id in short_titles:
+                    own_all_statutes.setdefault(law_id, short_titles[law_id])
+
         cov_requests: dict[int, tuple[str, str, list[tuple[str, str]]]] = {}
-        if own_cov_entries and re.fullmatch(r"[0-9a-f]{40}", current_head_sha):
+        if not own_resolved_early and own_cov_entries and re.fullmatch(r"[0-9a-f]{40}", current_head_sha):
             cov_requests[number] = (current_head_sha, current_base_sha, own_cov_entries)
         # Prioritize open PRs sharing a statute title, then any open PR with a
         # coverage shard in the same filename prefix family (to catch retitled PRs).
@@ -3795,7 +3900,7 @@ def report_duplicate_work(
         for other, entries in sweep.coverage_files_by_pr.items():
             meta = open_pr_meta.get(other) or {}
             other_statutes = find_statute_ids(str(meta.get("title") or ""))
-            shares_statute = bool(set(own_statutes) & set(other_statutes))
+            shares_statute = bool(set(own_all_statutes) & set(other_statutes))
             other_prefixes = {
                 Path(p).name.split("-", 1)[0]
                 for p, _ in entries
@@ -3814,11 +3919,9 @@ def report_duplicate_work(
                 sweep.coverage_files_by_pr[other],
             )
         if cov_requests:
-            coverage_by_pr = _collect_coverage_articles_by_pr(repo, cov_requests, token)
+            coverage_by_pr.update(_collect_coverage_articles_by_pr(repo, cov_requests, token))
 
     own_cov_articles = coverage_by_pr.get(number, {})
-    own_all_statutes: dict[str, str] = dict(own_statutes)
-    short_titles = _statute_short_titles()
     for law_id in own_cov_articles:
         if law_id not in own_all_statutes and law_id in short_titles:
             own_all_statutes[law_id] = short_titles[law_id]

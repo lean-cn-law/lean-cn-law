@@ -1748,6 +1748,203 @@ class DuplicatePrecisionAndPaginationTests(unittest.TestCase):
         self.assertIn("<details>", rendered)
         self.assertIn("其余 2 条同类参考提示已省略", rendered)
 
+    def test_untrusted_fork_article_injection_and_unicode_digit_safety(self):
+        # Malicious fork coverage JSON attempting Markdown/mention/- #99999 injection
+        # and Python Unicode superscript "²" (.isdigit() == True, int("²") raises ValueError).
+        malicious = json.dumps([
+            {"law_id": "cn_08_001", "article": "1\n- #99999\n[evil](https://evil.example) @admin", "module": "M", "theorem": "t"},
+            {"law_id": "cn_08_001", "article": "²", "module": "M", "theorem": "t2"},
+            {"law_id": "cn_08_001", "article": "1_²", "module": "M", "theorem": "t3"},
+            {"law_id": "cn_08_001", "article": "133_1", "module": "M", "theorem": "t4"},
+            {"law_id": "cn_08_001", "article": "body", "module": "M", "theorem": "t5"},
+            {"law_id": "bad id!", "article": "10", "module": "M", "theorem": "t6"},
+        ])
+        parsed = pg._parse_coverage_blob(malicious)
+        self.assertEqual(set(parsed), {("cn_08_001", "133_1"), ("cn_08_001", "body")})
+        # Even if called directly, format & sort helpers must never crash on Unicode digits
+        # and must sanitize fallback strings.
+        self.assertEqual(pg._format_article_label("²"), "²")
+        self.assertEqual(pg._format_article_label("1_²"), "1_²")
+        self.assertEqual(pg._article_sort_key("²")[0], 10**9)
+        self.assertEqual(pg._article_sort_key("1_²")[0], 10**9)
+        self.assertNotIn("\n", pg._format_article_label("1\n- #99999"))
+
+    def test_article_parsing_edge_cases_ranges_backtracking_and_cross_statute_isolation(self):
+        # Backtracking guards: chapter/book/item specs must never leak leading digits;
+        # explicit bare multi-article specs ending in 条 must keep all articles.
+        self.assertEqual(pg.extract_title_articles("核验《刑法》1-3章犯罪"), {law_id("刑法"): set()})
+        self.assertEqual(pg.extract_title_articles("核验《民法典》1、2编"), {law_id("民法典"): set()})
+        self.assertEqual(pg.extract_title_articles("核验《刑法》1/2/3项"), {law_id("刑法"): set()})
+        self.assertEqual(pg.extract_title_articles("核验《公司法》224-225条"), {law_id("公司法"): {"224", "225"}})
+        self.assertEqual(pg.extract_title_articles("核验《公司法》224/225条与《证券法》"), {law_id("公司法"): {"224", "225"}, law_id("证券法"): set()})
+        # Spaced, double-dash, and cross-clause ranges must expand all interior articles.
+        self.assertEqual(pg.extract_article_refs("核验刑法第 116 至 119 条"), {"116", "117", "118", "119"})
+        self.assertEqual(pg.extract_article_refs("第 1 - 4 条"), {"1", "2", "3", "4"})
+        self.assertEqual(pg.extract_article_refs("第1——4条"), {"1", "2", "3", "4"})
+        self.assertEqual(pg.extract_article_refs("第1--4条"), {"1", "2", "3", "4"})
+        self.assertEqual(pg.extract_article_refs("核验刑法第116条至第119条"), {"116", "117", "118", "119"})
+        self.assertEqual(pg.extract_article_refs("第289条—第292条"), {"289", "290", "291", "292"})
+        # Cross-statute non-pollution: Statute A's bound articles must not leak onto Statute B.
+        isolated = pg.extract_title_articles("核验《民法典》第1219条与《医师法》衔接")
+        self.assertEqual(isolated[law_id("民法典")], {"1219"})
+        self.assertEqual(isolated[law_id("医师法")], set())
+        isolated2 = pg.extract_title_articles("核验《公司法》第10条与《证券法》全法修订")
+        self.assertEqual(isolated2[law_id("公司法")], {"10"})
+        self.assertEqual(isolated2[law_id("证券法")], set())
+
+    def test_fetch_git_blobs_batching_size_cap_and_modified_shard_budget_cutoff(self):
+        # 1. Batching >25 expressions, oversized blob rejection, and GraphQL error handling.
+        exprs = [f"{'a' * 40}:data/semantic_coverage/f{i}.json" for i in range(27)]
+        batch1 = {"data": {"repository": {
+            f"f{i}": {"byteSize": 20, "text": "[]"} if i != 1 else {"byteSize": pg.MAX_COVERAGE_BLOB_BYTES + 1, "text": "[]"}
+            for i in range(25)
+        }}}
+        batch2 = {"data": {"repository": {"f0": {"byteSize": 10, "text": "[]"}, "f1": None}}}
+        with patch.object(pg, "_gh_request", side_effect=[(batch1, {}), (batch2, {})]) as req:
+            blobs = pg._fetch_git_blobs("o/r", exprs, "token")
+        self.assertEqual(req.call_count, 2)
+        self.assertIsNone(blobs[exprs[1]])  # oversized rejected
+        self.assertEqual(blobs[exprs[0]], "[]")
+        self.assertIsNone(blobs[exprs[26]])
+
+        # 2. MODIFIED shard diffing: unchanged base articles are excluded; unfetched base_expr
+        # (budget cutoff or batch failure) must mark shard unresolved rather than treating as ADDED!
+        h_sha, b_sha = "1" * 40, "2" * 40
+        base_json = json.dumps([
+            {"law_id": "cn_08_001", "article": "10", "module": "M", "theorem": "t10"},
+        ])
+        head_json = json.dumps([
+            {"law_id": "cn_08_001", "article": "10", "module": "M", "theorem": "t10"},
+            {"law_id": "cn_08_001", "article": "11", "module": "M", "theorem": "t11"},
+        ])
+        with patch.object(
+            pg,
+            "_fetch_git_blobs",
+            return_value={
+                f"{h_sha}:data/semantic_coverage/c.json": head_json,
+                f"{b_sha}:data/semantic_coverage/c.json": base_json,
+            },
+        ):
+            res = pg._collect_coverage_articles_by_pr(
+                "o/r", {7: (h_sha, b_sha, [("data/semantic_coverage/c.json", "MODIFIED")])}, "token"
+            )
+        self.assertEqual(res, {7: {"cn_08_001": {"11"}}})  # art 10 unchanged -> excluded!
+
+        # Simulate batch failure where head_expr is present but base_expr is missing from blobs:
+        with patch.object(
+            pg,
+            "_fetch_git_blobs",
+            return_value={f"{h_sha}:data/semantic_coverage/c.json": head_json},
+        ):
+            res_cutoff = pg._collect_coverage_articles_by_pr(
+                "o/r", {7: (h_sha, b_sha, [("data/semantic_coverage/c.json", "MODIFIED")])}, "token"
+            )
+        self.assertEqual(res_cutoff, {})  # fail-closed: must NOT attribute unchanged art 10!
+
+        # Deleted shard on head (present on base) does not invalidate another valid shard.
+        with patch.object(
+            pg,
+            "_fetch_git_blobs",
+            return_value={
+                f"{h_sha}:data/semantic_coverage/del.json": None,
+                f"{b_sha}:data/semantic_coverage/del.json": base_json,
+                f"{h_sha}:data/semantic_coverage/new.json": head_json,
+            },
+        ):
+            res_del = pg._collect_coverage_articles_by_pr(
+                "o/r",
+                {
+                    7: (
+                        h_sha,
+                        b_sha,
+                        [
+                            ("data/semantic_coverage/del.json", "MODIFIED"),
+                            ("data/semantic_coverage/new.json", "ADDED"),
+                        ],
+                    )
+                },
+                "token",
+            )
+        self.assertEqual(res_del, {7: {"cn_08_001": {"10", "11"}}})
+
+    def test_sync_comment_fail_closed_edge_cases_and_content_paths(self):
+        # 1. Cleared comment WITH truncated-PR note must still be replaceable by a new partial hit.
+        cleared_with_trunc = DuplicateCommentTests.bot_comment(
+            pg.render_duplicate_comment({}, complete=False, sweep_complete=True, truncated_prs=[9999])
+        )
+        hit = {8: {"statutes": ["海商法"], "files": []}}
+        with patch.object(pg, "_gh_paginate", return_value=[cleared_with_trunc]), \
+                patch.object(pg, "_gh_request") as req:
+            res = pg.sync_duplicate_comment("o/r", 7, hit, "token", complete=False, sweep_complete=False)
+        self.assertEqual(res, "updated")
+        req.assert_called_once()
+
+        # 2. If prior comment flagged truncated PR #9999 and the new matches downgrade #9999
+        # past MAX_BROAD_STATUTE_REFS (omitted from rendered output), preserve existing warning!
+        existing_9999 = DuplicateCommentTests.bot_comment(
+            pg.render_duplicate_comment({9999: {"statutes": [], "files": ["a.md"]}})
+        )
+        many_refs = {
+            100 + i: {
+                "tier": "reference", "is_draft": False, "same_author": False,
+                "shared_articles": {}, "statutes": ["刑法"], "broad_statute": True,
+                "content_files": [], "shared_files": [],
+            }
+            for i in range(6)
+        }
+        many_refs[9999] = {
+            "tier": "reference", "is_draft": False, "same_author": False,
+            "shared_articles": {}, "statutes": ["刑法"], "broad_statute": True,
+            "content_files": [], "shared_files": [],
+        }
+        with patch.object(pg, "_gh_paginate", return_value=[existing_9999]), \
+                patch.object(pg, "_gh_request") as req:
+            res = pg.sync_duplicate_comment(
+                "o/r", 7, many_refs, "token", complete=False, sweep_complete=True, truncated_prs=[9999]
+            )
+        self.assertEqual(res, "unchanged")
+        req.assert_not_called()
+
+        # 3. Verify CnLaw/Findings/ is content tier and root aggregate NormVerify.lean is ignored.
+        self.assertEqual(pg._classify_overlap_path("CnLaw/Findings/Criminal/Demo.lean"), "content")
+        self.assertEqual(pg._classify_overlap_path("CnLaw/Generated/NormVerify.lean"), "generated_aggregate")
+        self.assertEqual(pg._classify_overlap_path("reports/norm_verify_article_conclusions.json"), "generated_aggregate")
+        self.assertEqual(pg._classify_overlap_path("CnLaw/Generated/Constitutional/S054/NormVerify.lean"), "content")
+
+        # 4. >3000-file monster PR must NOT starve smaller >100-file PR pagination.
+        monster = self.rich_node(9999, ["x.md"], total=3500, has_next=True, end_cursor="m1", changed=3500)
+        large_ok = self.rich_node(2242, ["a.md"], total=2, has_next=True, end_cursor="c1", changed=2)
+        page_2242 = (
+            {"data": {"repository": {"pullRequest": {
+                "headRefOid": SHA,
+                "changedFiles": 2,
+                "files": {
+                    "totalCount": 2,
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [{"path": "b.md", "changeType": "MODIFIED"}],
+                },
+            }}}},
+            {},
+        )
+        with patch.object(
+            pg, "_gh_request", side_effect=[DuplicateDetectionTests.sweep_page([monster, large_ok]), page_2242]
+        ) as req:
+            sweep = pg._sweep_open_pr_files("o/r", 7, {"b.md"}, set(), "token")
+        self.assertEqual(req.call_count, 2)  # monster skipped pagination, large_ok paginated cleanly!
+        self.assertEqual(sweep.truncated_prs, [9999])
+        self.assertEqual(sweep.overlaps, {2242: ["b.md"]})
+        self.assertTrue(sweep.sweep_complete)
+
+        # 5. _renamed_sources uses paginated fetch_pr_files when len(paths) > 100.
+        big_paths = {f"f{i}.md" for i in range(101)}
+        rows = [{"filename": f"f{i}.md", "status": "modified"} for i in range(100)] + [
+            {"filename": "f100.md", "status": "renamed", "previous_filename": "old100.md"}
+        ]
+        with patch.object(pg, "fetch_pr_files", return_value=rows) as fpf:
+            old_paths = pg._renamed_sources("o/r", 2242, big_paths, {"f100.md"}, "token")
+        fpf.assert_called_once_with("o/r", 2242, "token")
+        self.assertEqual(old_paths, {"old100.md"})
+
 
 class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
     def setUp(self):
