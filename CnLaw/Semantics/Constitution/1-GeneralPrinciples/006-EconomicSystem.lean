@@ -143,10 +143,8 @@ formalized_article article6
       source 6 "1" retained_from .amended1999
       ({ conclusion := "同一公有制说明消灭人剥削人的制度，并实行各尽所能、按劳分配的原则。",
          scopeNote := "不把制度层面的表述作为个案事实；本句没有具体分配率。",
-         value := if systemModifier == UD.DepRel.acl && principleModifier == UD.DepRel.acl &&
-             nominalizer == UD.DepRel.obj && byLabour == UD.DepRel.advmod then
-           some ((retainedIdeology, owner), (abolish, exploitation, exploitationRoles),
-           (implement, principle, contributionRule, distributionRule)) else none })
+         value := some ((retainedIdeology, owner), (abolish, exploitation, exploitationRoles),
+           (implement, principle, contributionRule, distributionRule)) })
     | NOUN  -- AI 层级原文：名词短语｜社会主义公有制
       | NOUN "社会主义" =>
           use_term stateNature.socialismTerm as retainedIdeology =>
@@ -160,19 +158,19 @@ formalized_article article6
             model abolish : ObjectId := ⟨"cn.constitution.art6.eliminateExploitationSystem"⟩ =>
               { explanation := "本句以「人剥削人的制度」为对象，不由此推断个案没有剥削事实。" }
         | NOUN  -- AI 层级原文：名词短语｜人剥削人的制度
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜人剥削人的
-            | VERB model exploitationRoles := (exploiterKind, exploitedKind, exploitationAct)
-              -- AI 层级原文：动词短语｜人剥削人
-              | NOUN "人" =>
-                  model exploiterKind : (Lean.Name × UD.DepRel) := (`person, .nsubj) =>
+          | S .acl  -- AI 层级原文：从句｜人剥削人的
+            | S model exploitationRoles := (exploiterKind, exploitedKind, exploitationAct)
+              -- AI 层级原文：从句｜人剥削人
+              | NOUN "人" .nsubj =>
+                  model exploiterKind : ObjectRef := (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person) =>
                       { explanation := "剥削关系的行为主体类别；不指认现实个人。" }
               | VERB "剥削" =>
                   model exploitationAct : ObjectId := ⟨"cn.constitution.art6.exploitationRelation"⟩ =>
                       { explanation := "制度限定所指的关系；本句不据此认定个案的事实或制裁。" }
-              | NOUN "人" =>
-                  model exploitedKind : (Lean.Name × UD.DepRel) := (`person, .obj) =>
+              | NOUN "人" .obj =>
+                  model exploitedKind : ObjectRef := (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person) =>
                       { explanation := "受剥削的一方属于人的类别；不等同于前面的行为主体。" }
-            | PART "的" => model systemModifier : UD.DepRel := .acl => { explanation := "人剥削人整个关系限定制度。" }
+            | PART "的", { explanation := "人剥削人整个关系限定制度。", value := .fromSyntax }
           | NOUN "制度" =>
               model exploitation : ObjectId := ⟨"cn.constitution.art6.systemOfExploitation"⟩ =>
                 { explanation := "被说明的对象是制度，不把两个「人」当成已经指明的现实个人。" }
@@ -182,7 +180,7 @@ formalized_article article6
             model implement : ObjectId := ⟨"cn.constitution.art6.implementDistributionPrinciples"⟩ =>
               { explanation := "作用于两个并列成分所限定的原则，不与消灭制度合成同一行为。" }
         | NOUN  -- AI 层级原文：名词短语｜各尽所能，按劳分配的原则
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜各尽所能，按劳分配的
+          | S .acl  -- AI 层级原文：从句｜各尽所能，按劳分配的
             | VERB model contributionRule := (eachContributor, contribution, ability)
               -- AI 层级原文：动词短语｜各尽所能
               | ADV "各" =>
@@ -191,10 +189,8 @@ formalized_article article6
               | VERB "尽" =>
                   model contribution : ObjectId := ⟨"cn.constitution.art6.contributeAccordingToAbility"⟩ =>
                     { explanation := "贡献一侧的原则，不能从能力推定具体贡献数额。" }
-              | NOUN  -- AI 层级原文：名词短语｜所能
-                | PART "所" =>
-                    model nominalizer : UD.DepRel := .obj =>
-                      { explanation := "所能整体作尽的宾语，能力归于各自。" }
+              | NOUN .obj  -- AI 层级原文：名词短语｜所能
+                | PART "所", { explanation := "所能整体作尽的宾语，能力归于各自。", value := .fromSyntax }
                 | AUX "能" =>
                     model ability : ObjectId := ⟨"cn.constitution.art6.individualAbility"⟩ =>
                       { explanation := "所能指各自的能力，不是分配数额的依据。" }
@@ -203,17 +199,15 @@ formalized_article article6
             | VERB .conj export_term workBasedDistributionTerm  -- AI 层级原文：动词短语｜按劳分配
               model distributionRule := (distributionLabour, distribution)
               , { description := "「按劳」限定整个分配原则；本层导出术语，版次模型由「分配」的类型化节点提供。" }
-              | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
-                | ADP "按" => model byLabour : UD.DepRel := .advmod => { explanation := "按劳修饰分配，不修饰尽所能。" }
+              | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
+                | ADP "按", { explanation := "按劳修饰分配，不修饰尽所能。", value := .fromSyntax }
                 | NOUN "劳" =>
                     model distributionLabour : ObjectId := ⟨"cn.constitution.art6.distributionLabour"⟩ =>
                         { explanation := "「按」所引出的劳动依据；本句不定计量方法或比例。" }
               | VERB "分配" =>
                   model distribution : ObjectId := ⟨"cn.constitution.art6.distributeAccordingToWork"⟩ =>
                     { explanation := "分配一侧的原则；1999 年的顿号使并列读法更明确，但不独自证明法律含义变更。" }
-            | PART "的" =>
-                model principleModifier : UD.DepRel := .acl =>
-                  { explanation := "两项并列内容共同限定原则。" }
+            | PART "的", { explanation := "两项并列内容共同限定原则。", value := .fromSyntax }
           | NOUN "原则" =>
               model principle : ObjectId := ⟨"cn.constitution.art6.contributionAndDistributionPrinciple"⟩ =>
                   { explanation := "同时承接各尽所能与按劳分配，不以一项代替另一项。" }
@@ -311,10 +305,8 @@ formalized_article article6
                     (primaryStageSystems.distributionAs primaryStageSystems.workBasedDistribution
                       primaryStageSystems.workDistributionPriority)
                   | VERB  -- AI 层级原文：动词短语｜按劳分配
-                    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜按劳
-                      | ADP "按" =>
-                          model distributionBasis := publicOwnershipPrinciples.byLabour =>
-                            { explanation := "沿用按劳修饰分配的关系。" }
+                    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
+                      | ADP "按", { explanation := "沿用按劳修饰分配的关系。", value := .fromSyntax }
                       | NOUN "劳" =>
                           model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>
                             { explanation := "复用上一款的劳动依据；主体地位不是排除其他方式。" }
@@ -388,14 +380,13 @@ private def editions : List Edition :=
   ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
     let expected : List (PhraseKind × List Lean.Name) :=
       [(.nominal, [`retainedIdeology, `owner]),
-       (.predicate, [`abolish, `exploiterKind, `exploitationAct, `exploitedKind]),
-       (.modifier, [`systemModifier]),
+       (.predicate, [`abolish]),
+       (.sentence, [`exploiterKind, `exploitationAct, `exploitedKind]),
        (.nominal, [`exploitation]),
        (.predicate, [`implement, `eachContributor, `contribution]),
-       (.nominal, [`nominalizer, `ability]),
-       (.modifier, [`byLabour, `distributionLabour]),
+       (.nominal, [`ability]),
+       (.modifier, [`distributionLabour]),
        (.predicate, [`distribution]),
-       (.coordination, [`principleModifier]),
        (.nominal, [`principle])]
     tree.layout.requiredAnchors == expected.flatMap fun (role, keys) =>
       keys.map fun key => ⟨key, role⟩
@@ -457,7 +448,8 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
     owner == publicOwnershipFoundation.publicOwnership &&
     abolish == publicOwnershipPrinciples.abolish && system == publicOwnershipPrinciples.exploitation &&
     subject == publicOwnershipPrinciples.exploiterKind && object == publicOwnershipPrinciples.exploitedKind &&
-    subject == (`person, .nsubj) && object == (`person, .obj) &&
+    subject == .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person &&
+    object == .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person &&
     act == publicOwnershipPrinciples.exploitationAct &&
     implement == publicOwnershipPrinciples.implement && principle == publicOwnershipPrinciples.principle &&
     scope == .universal && contribute == publicOwnershipPrinciples.contribution &&
@@ -467,7 +459,19 @@ private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
 #guard (rows.filter (·.source.quotation.startsWith "社会主义公有制消灭")).all fun row =>
   row.tree.subtrees.any fun node =>
     (PhraseStructure.Tree.terminals node).map (·.2) == ["人","剥削","人"] &&
-    node.children.length == 3
+    node.children.length == 3 &&
+    node.children.map (·.value.cat.dependency) == [some .nsubj, none, some .obj]
+
+-- Both relative clauses attach to their actual nominal heads in every
+-- edition. Neither role is encoded as an author-supplied model value.
+#guard editions.all fun edition =>
+  ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
+    let modifiers := tree.positionedSubtrees.filterMap fun (path, node) =>
+      if node.value.cat.dependency == some .acl then
+        (tree.relativeHeadAt? path).bind fun head =>
+          (tree.subtreeAt head).map fun part => String.join ((PhraseStructure.Tree.terminals part).map (·.2.text))
+      else none
+    modifiers == ["制度", "原则"]
 
 private def stageRows := rows.filter (fun row =>
   row.source.quotation.startsWith "国家在社会主义初级阶段")
@@ -486,7 +490,9 @@ private def stageRows := rows.filter (fun row =>
    (publicOwnershipFoundation.economicSystem, publicOwnershipFoundation.basisRelation),
    (publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.productionMeans))
 #guard primaryStageSystems.together == .collective
-#guard primaryStageSystems.distributionBasis == .advmod
+#guard stageRows.all fun row => row.tree.subtrees.any fun node =>
+  node.value.cat.dependency == some .advmod &&
+  (PhraseStructure.Tree.terminals node).map (·.2) == ["按", "劳"]
 #guard [primaryStageSystems.diverseOwnership, primaryStageSystems.diverseMethods].all fun diverse =>
   !diverse [] && !diverse [⟨"a"⟩, ⟨"a"⟩] && diverse [⟨"a"⟩, ⟨"b"⟩]
 private def queryPolicies (scope : FactStatus) (facts : ObjectId → FactStatus) :=
@@ -586,12 +592,10 @@ private def changeRelation (attachment : Bool) (tree : PrinciplesTree) : Princip
   tree.fold fun label (children : List PrinciplesTree) =>
     let unchanged : PrinciplesTree := RoseTree.node label children
     if attachment then
-      match label with
-      | .phrase cat .adjunction =>
-        if children.any (fun n => n.value.cat.anchor.any (·.slot == `principleModifier)) then
-          RoseTree.node (.phrase cat .projection) children
-        else unchanged
-      | _ => unchanged
+      if label.cat.dependency == some .acl &&
+          unchanged.subtrees.any (fun n => n.value.cat.anchor.any (·.slot == `contribution)) then
+        unchanged.withDependency .ccomp
+      else unchanged
     else if label.cat.linguistic == some (.lex .ADP) && !children.isEmpty then
       unchanged.withDependency .obj
     else unchanged
