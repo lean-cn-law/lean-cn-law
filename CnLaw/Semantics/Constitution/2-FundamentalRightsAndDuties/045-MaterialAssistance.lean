@@ -174,7 +174,7 @@ formalized_article article45
     model applicableServices : (type_of% (Observation.classifiedActions servicesForMilitaryFamilies.services)) :=
       (Observation.classifiedActions servicesForMilitaryFamilies.services)
     -- AI 层级原文：句子｜国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。
-    | NOUN  -- AI 层级原文：名词短语｜国家和社会
+    | NOUN .nsubj as serviceProviders  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
           { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和",
@@ -182,7 +182,7 @@ formalized_article article45
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB as services  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
+    | VERB as services model serviceDuty : NKind := .duty  -- AI 层级原文：动词短语｜保障残废军人的生活，抚恤烈士家属，优待军人家属
       | VERB  -- AI 层级原文：动词短语｜保障残废军人的生活
         | VERB "保障" =>
             model support : ObjectId := ⟨"cn.constitution.art45.support"⟩ =>
@@ -221,18 +221,14 @@ formalized_article article45
         , { formalization := fun node =>
             model preferentialService : (ObjectId × ObjectId × Option ObjectId) := (servicesForMilitaryFamilies.preferentialCare, servicesForMilitaryFamilies.serviceFamily, none) => node }
       , { formalization := fun node =>
-          model serviceProviders : (NKind × ObjectId × ObjectId) :=
-            (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
           model servicesAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
-                (performed : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              (fun (_, stateActor, society) =>
-                services.map fun (service : ObjectId × ObjectId × Option ObjectId) =>
-                  (service.1, Observation.independentReports (event, person)
-                    (scope.and (Observation.inOccurrence (event, person) service.2.1 eligible))
-                    ((Sum.inl stateActor : Sum ObjectId ObjectId), service) performed
-                    ((Sum.inr society : Sum ObjectId ObjectId), service) performed)) serviceProviders) => node }
+                (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
+              services.map fun (service : ObjectId × ObjectId × Option ObjectId) =>
+                (service.1, scope.and (Observation.inOccurrence (event, person) service.2.1 eligible),
+                  Observation.forMembers .established serviceProviders
+                    (fun provider => (provider, (event, person, provider, service))) performed)) => node }
     | PUNCT "。"
   | S disabilitySupport source 45 "3"
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
@@ -331,7 +327,7 @@ private def arrangements := disabilitySupport.model.expected.arrangementRule
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == [right.effect.1, systems.effect.1, (servicesForMilitaryFamilies.serviceProviders).1,
+#guard national.map (·.kind) == [right.effect.1, systems.effect.1, servicesForMilitaryFamilies.serviceDuty,
   arrangements.effect.1]
 #guard right.effect.2.1 == systems.effect.2.1
 #guard systems.effect.2.2.eraseDups.length == 3
@@ -555,12 +551,21 @@ open servicesForMilitaryFamilies (support disabledServiceMember livelihood berea
    (preferentialCare,serviceFamily,none)]
 #guard [disabledServiceMember, martyrFamily, serviceFamily].eraseDups.length == 3 &&
   [support, bereavementSupport, preferentialCare].eraseDups.length == 3
+#guard servicesForMilitaryFamilies.serviceProviders ==
+  [servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety]
 #guard servicesForMilitaryFamilies.servicesAt case45 citizen45 .established
   (fun e p group => if e == case45 && p == citizen45 then one martyrFamily .established group else .undetermined)
   (fun e p provider act group target => if e == case45 && p == citizen45 &&
-    act == bereavementSupport && group == martyrFamily && target.isNone then from45 provider else .undetermined) ==
-  [(support,.negated,.undetermined,.undetermined),(bereavementSupport,.established,.established,.negated),
-    (preferentialCare,.negated,.undetermined,.undetermined)]
+    act == bereavementSupport && group == martyrFamily && target.isNone then
+      if provider == servicesForMilitaryFamilies.supporterState then .established
+      else if provider == servicesForMilitaryFamilies.supporterSociety then .negated else .undetermined
+    else .undetermined) ==
+  [(support,.negated,[(servicesForMilitaryFamilies.supporterState,.undetermined),
+                     (servicesForMilitaryFamilies.supporterSociety,.undetermined)]),
+   (bereavementSupport,.established,[(servicesForMilitaryFamilies.supporterState,.established),
+                                    (servicesForMilitaryFamilies.supporterSociety,.negated)]),
+   (preferentialCare,.negated,[(servicesForMilitaryFamilies.supporterState,.undetermined),
+                              (servicesForMilitaryFamilies.supporterSociety,.undetermined)])]
 
 open disabilitySupport (life education)
 #guard disabilitySupport.arrangementsAt case45 citizen45 .established
