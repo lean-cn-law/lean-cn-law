@@ -3218,6 +3218,38 @@ formalized_article sharedNominalQualificationFixture retained_from .enacted2020 
     | .error .invalidScope => true
     | _ => false)
 
+-- The direct source owns the shared subject and object. Neither a group
+-- name nor an author-built relation list is needed to recover each frame.
+formalized_article sharedPredicateFramesFixture retained_from .enacted2020 where
+  | S sharedFrames source 81 "1"
+    model effect : NKind := .duty
+    | NOUN "body" .nsubj => model body : ObjectId := ⟨"fixture.body"⟩ => { explanation := "Subject." }
+    | VERB
+      | NOUN .obj model targetDetails := PropertyAttribution.mk
+        | NOUN .adjunction
+          | NOUN "local" => model localScope : ObjectId := ⟨"fixture.local"⟩ => { explanation := "Modifier." }
+          | PART "of", { explanation := "Relation.", value := .fromSyntax }
+        | NOUN "matter" => model matter : ObjectId := ⟨"fixture.matter"⟩ => { explanation := "Object." }
+      | VERB
+        | VERB "help" => model help : ObjectId := ⟨"fixture.help"⟩ => { explanation := "Action." }
+        | CCONJ "and"
+        | VERB "protect" .conj => model protect : ObjectId := ⟨"fixture.protect"⟩ => { explanation := "Action." }
+
+#guard
+  (ClauseTree.sharedPredicateArguments sharedFrames.syntax).toOption ==
+    some [⟨sharedFrames.body, sharedFrames.help, sharedFrames.matter⟩,
+      ⟨sharedFrames.body, sharedFrames.protect, sharedFrames.matter⟩]
+
+#guard
+  let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := sharedFrames.syntax
+  let makeMissing := fun key => tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBinding.any (fun pair => pair.2 == key) then node.withObjectBinding none else node
+  [sharedFrames.body, sharedFrames.matter, sharedFrames.help].all fun key =>
+    match ClauseTree.sharedPredicateArguments (makeMissing key) with
+    | .error .invalidScope => true
+    | _ => false
+
 end WholePhraseConditions
 
 end CnLaw.MovingCitation

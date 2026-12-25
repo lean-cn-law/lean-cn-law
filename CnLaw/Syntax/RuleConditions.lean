@@ -202,7 +202,7 @@ private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.
   let args ← match tree.enclosingClauseAt? path with
     | none => pure []
     | some clause => do
-      let some roles := tree.argumentsAt? clause | throw .invalidScope
+      let some roles := ClauseTree.argumentsAt? tree clause | throw .invalidScope
       roles.mapM fun (role, address) => do
         let some node := tree.subtreeAt address | throw .invalidScope
         return (role, node.value.cat.objectReferent)
@@ -631,7 +631,7 @@ def ClauseTree.compileBoundConditions {Component : Type u} (tree : ClauseTree Co
   | none => evidence.compile tree ConditionGrouping.evaluate fun _ => id
   | some field => do
     let some (path, _) := tree.fieldOccurrence? field | throw .missingRoot
-    let some clause := tree.enclosingClauseAt? path | throw .invalidScope
+    let some clause := ClauseTree.enclosingClauseAt? tree path | throw .invalidScope
     let some part := tree.subtreeAt clause | throw .invalidScope
     evidence.compile part ConditionGrouping.evaluate (source := tree) fun _ => id
 
@@ -1215,6 +1215,73 @@ private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
     return fun facts => facts object member
   input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
+/-- The positions come from the shared native coordination resolver, and
+each member supplies its own object binding. The calling rule determines
+whether repeated values are distinct legal occurrences. -/
+private def ClauseTree.coordinationObjects (group : ClauseTree Component)
+    (positions : List Nat) : Except ConditionError (List ObjectId) :=
+  positions.mapM fun position => do
+    let some member := group.children[position]? | throw .invalidScope
+    let some (_, object) := member.value.cat.objectBinding | throw .invalidScope
+    return object
+
+/-- Read the semantic head of a realized nominal argument, not any
+object mentioned inside a modifier. A directly bound nominal owns its value;
+an otherwise unbound phrase must have exactly one actual nominal head. -/
+private def ClauseTree.nominalObject? (node : ClauseTree Component) : Option ObjectId := do
+  let category := node.value.cat
+  guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
+  if let some (_, object) := category.objectBinding then return object
+  let .phrase _ .projection := node.value | none
+  let [head] := node.children.filter (fun child =>
+    child.value.cat.dependency.isNone &&
+      (child.value.cat.linguistic == some (.lex .NOUN) ||
+       child.value.cat.linguistic == some (.lex .PROPN)) &&
+      (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
+  -- A coordinated object is not a single nominal head.
+  guard (!node.children.any (fun child => child.value.cat.dependency == some .conj))
+  head.value.cat.objectBinding.map Prod.snd
+
+/-- Gather actual shared subject/action/object frames from verbal
+coordination with a direct object. A conjunction of complete clauses
+or predicates that carry their own object is not this structure.
+This operation supplies grammatical roles only, not a legal effect. -/
+def ClauseTree.sharedPredicateArguments (tree : ClauseTree Component) :
+    Except ConditionError (List (PredicateArguments ObjectId ObjectId ObjectId)) := do
+  let some view := tree.layout.tree? (tree.components.map (·.text)) | throw .invalidScope
+  let groups := view.positionedSubtrees.filterMap fun (path, group) => do
+    guard (!path.toList.isEmpty && group.value.cat.linguistic == some (.lex .VERB) &&
+      group.value.cat.dependency.isNone)
+    let positions ← Tree.coordinationMembers group
+    let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
+    guard (parent.value.cat.linguistic == some (.lex .VERB))
+    guard (parent.children.any (fun child => child.value.cat.dependency == some .obj))
+    return (path, positions)
+  if groups.isEmpty then throw .missingRoot
+  let rows ← groups.mapM fun (path, positions) => do
+    let some group := tree.subtreeAt path | throw .invalidScope
+    let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | throw .invalidScope
+    let [target] := parent.children.filter (fun child => child.value.cat.dependency == some .obj)
+      | throw .invalidScope
+    let some object := ClauseTree.nominalObject? target | throw .invalidScope
+    let some clause := ClauseTree.enclosingClauseAt? tree path | throw .invalidScope
+    -- Do not borrow the actor of an outer clause through an unmodeled
+    -- non-finite complement or modifier. Only the local predicate
+    -- projection and its explicit conjunct can share this overt subject.
+    unless ((List.range path.depth).filter (· > clause.depth)).all (fun depth =>
+      (tree.subtreeAt (path.take depth)).any (fun (node : ClauseTree Component) =>
+        node.value.cat.linguistic == some (.lex .VERB) &&
+          (node.value.cat.dependency.isNone || node.value.cat.dependency == some .conj))) do
+      throw .invalidScope
+    let some roles := ClauseTree.argumentsAt? tree clause | throw .invalidScope
+    let [(_, subjectPath)] := roles.filter (fun (role, _) => role == .nsubj || role == .csubj)
+      | throw .invalidScope
+    let some subjectNode := tree.subtreeAt subjectPath | throw .invalidScope
+    let some subject := ClauseTree.nominalObject? subjectNode | throw .invalidScope
+    let actions ← ClauseTree.coordinationObjects group positions
+    return actions.map fun action => PredicateArguments.mk subject action object
+  return rows.flatten
+
 /-- Validate one actual coordination under the selected rule.
 Every local condition must be an explicitly distributive shared adjunct
 of that coordination. A move into one member's subtree is not a shared
@@ -1228,10 +1295,7 @@ private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
     let [(index, positions)] := view.children.zipIdx.filterMap (fun (node, i) =>
       (Tree.coordinationMembers node).map (i, ·)) | throw .invalidScope
     let some group := part.children[index]? | throw .invalidScope
-    let members ← positions.mapM fun position => do
-      let some member := group.children[position]? | throw .invalidScope
-      let some (_, object) := member.value.cat.objectBinding | throw .invalidScope
-      return object
+    let members ← ClauseTree.coordinationObjects group positions
     unless members.eraseDups.length == members.length do throw .invalidScope
     let conditions := part.positionedSubtrees.filterMap fun (path, node) =>
       if node.value.cat.conditionInput.isSome then some path.toList else none

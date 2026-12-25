@@ -98,7 +98,7 @@ private def rightsValid : Bool :=
 
 private def protectionValid : Bool :=
   let action := protectAndSupport.protect
-  let support := protectAndSupport.supportActions
+  let support := [protectAndSupport.encourage, protectAndSupport.guide, protectAndSupport.assist]
   let outputs := protectAndSupport.protectionFor .established
   (protectAndSupport.syntax.fieldOccurrence? ``protectAndSupport.protect).isSome &&
     protectAndSupport.state == stateNature.subject && action == key "protectCollectiveOrganizations" &&
@@ -123,8 +123,8 @@ private def protectionValid : Bool :=
     protectAndSupport.developmentCharacter.property.property == publicOwnershipFoundation.collectiveOwnership &&
     support ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
-    protectAndSupport.developmentSupport.map (fun r => (r.participants true, r.participants false, r.property)) ==
-      support.map (fun member => (.inl protectAndSupport.state, .inr protectAndSupport.development, member))
+    protectAndSupport.developmentSupport.toOption ==
+      some (support.map (fun member => ⟨protectAndSupport.state, member, protectAndSupport.development⟩))
 
 -- The modifiers must share one head. A same-text change of attachment
 -- cannot be detected by comparing the current tree with itself.

@@ -516,7 +516,7 @@ formalized_article article8
 
   | S protectAndSupport source 8 "3"
     -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
     | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
       | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
@@ -562,7 +562,7 @@ formalized_article article8
                   (clause_field protectAndSupport.model.Shape.protection)) => node }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜鼓励、指导和帮助集体经济的发展
-        | VERB as supportActions  -- AI 层级原文：动词短语｜鼓励、指导和帮助
+        | VERB  -- AI 层级原文：动词短语｜鼓励、指导和帮助
           | VERB "鼓励" =>
               model encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
@@ -574,7 +574,7 @@ formalized_article article8
           | VERB "帮助" .conj =>
               model assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
-        | NOUN model developmentCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜集体经济的发展
+        | NOUN .obj model developmentCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜集体经济的发展
           | NOUN .adjunction model collectiveEconomicScope := PropertyAttribution.mk
             -- AI 层级原文：名词短语·修饰｜集体经济的
             | NOUN "集体" .compound =>
@@ -590,10 +590,8 @@ formalized_article article8
           , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。" }
         , { description := "鼓励、指导、帮助都指向集体经济的发展，不是保护组织权利利益的同一谓语。"
             formalization := fun node =>
-              model developmentSupport :
-                (List (ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId)) :=
-                (ObjectRelation.fromToEach protectAndSupport.state protectAndSupport.supportActions
-                  (fun action => (protectAndSupport.development, action))) => node }
+              model developmentSupport :=
+                (ClauseTree.sharedPredicateArguments protectAndSupport.syntax) => node }
       , { description := "国家承担保护和促进职责，两个分支共享主体，保护范围不延伸到发展行为。"
           formalization := fun node =>
             model responsibility : NKind := .duty => node }
@@ -737,11 +735,22 @@ private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
     (clause_field protectAndSupport.model.Shape.protection) .established protectionEvidence with
    | .error .invalidScope => true
    | _ => false)
-#guard protectAndSupport.developmentSupport.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-    [(Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.encourage),
-     (Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.guide),
-     (Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.assist)]
+#guard protectAndSupport.developmentSupport.toOption ==
+    some [⟨protectAndSupport.state, protectAndSupport.encourage, protectAndSupport.development⟩,
+      ⟨protectAndSupport.state, protectAndSupport.guide, protectAndSupport.development⟩,
+      ⟨protectAndSupport.state, protectAndSupport.assist, protectAndSupport.development⟩]
+
+-- A shared direct object is a real role, not a list of tokens. Changing
+-- it to an oblique while preserving text cannot produce the same frames.
+#guard
+  let tree : ClauseTree LegalModel.ReviewTypeBinding := protectAndSupport.syntax
+  let changed : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``protectAndSupport.developmentCharacter then node.withDependency .obl else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    (match ClauseTree.sharedPredicateArguments changed with
+     | .error .missingRoot => true
+     | _ => false)
 
 #guard ruralOperatingSystem.levelCount == 2
 #guard ruralOperatingSystem.operationModes ==
