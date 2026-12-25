@@ -836,6 +836,20 @@ private def ruralPrinting (e : Edition) : Nat :=
 
 -- The generated query selects the same typed legal model and the
 -- requested edition, even when two editions print identical words.
+-- Heterogeneous, versioned phrase payloads use the same selected evaluator.
+#guard [Edition.enacted1982, .amended1988].all fun edition =>
+  (ruralCooperatives.earlyForms.queryAt edition).any fun query =>
+    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+      selected.model.expected.1 == ruralCooperatives.communeScope &&
+      selected.model.expected.2.1 == [ruralCooperatives.communes, ruralCooperatives.cooperatives]
+#guard (ruralCooperatives.earlyForms.queryAt .amended1993).isNone &&
+  (ruralCooperatives.earlyForms.queryAt .amended2018).isNone
+#guard (ruralCooperatives.householdForm.queryAt .amended1993).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected.2.1 == ruralCooperatives.responsibility
+#guard (ruralCooperatives.householdForm.queryAt .enacted1982).isNone &&
+  (ruralCooperatives.householdForm.queryAt .amended2018).isNone
+
 -- The node itself is now a generated, edition-specific query entrance.
 #guard [Edition.enacted1982, .amended1988].all fun edition =>
   (ruralCooperatives.communeScope.queryAt edition).any fun query =>

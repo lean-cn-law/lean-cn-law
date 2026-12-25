@@ -3025,6 +3025,12 @@ formalized_article typedChanging retained_from .enacted2020 where
 #guard (typedMembers.modelAt .enacted2020).any fun result => result.expected == ([1,2] : List Int)
 #guard (typedMembers.modelAt .amended2021).any fun result => result.expected == ([1,2,3] : List Int)
 
+#guard (typedMembers.members.queryAt .enacted2020).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected == ([1,2] : List Int) && selected.quotation == "AB"
+#guard (typedMembers.members.queryAt .amended2021).any fun query =>
+  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
+    selected.model.expected == ([1,2,3] : List Int) && selected.quotation == "ABC"
 #guard (typedMembers.third.queryAt .enacted2020).isNone
 #guard (typedMembers.third.queryAt .amended2021).any fun query =>
   (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>

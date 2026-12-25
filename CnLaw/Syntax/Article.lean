@@ -4961,6 +4961,14 @@ private def markPhraseFields (mapping : Name) (names : Array Ident) (tree : TSyn
     `(``$target)
   `(ClauseTree.withModelNames $tree [$fields,*])
 
+/-- Attach the stable source names collected from the actual retained
+phrase headers. The transient parser positions are discarded on lowering. -/
+private def markRetainedPhraseFields (tag : Ident)
+    (fields : Std.HashMap Nat (List Name)) (tree : TSyntax `term) : MacroM (TSyntax `term) := do
+  let some pos := tag.raw.getPos? | return tree
+  let some names := fields[pos.byteIdx]? | return tree
+  `(ClauseTree.withModelNames $tree $(quote names))
+
 /-- Resolve a default conjunction on the existing constituent before
 both declaration scheduling and tree lowering. A predicate that already
 owns an effect does not donate its inputs to another predicate. -/
@@ -5131,7 +5139,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     (inputs : Array Name := #[]) (scopeKey : Option Name := none) (governedGroup := false) (predicate := false)
     (subject : Option (TSyntax `ident) := none) (requirements : NameMap (Ident × Option (TSyntax `term)) := {})
     (inRule : Bool := false) (ns : Name := .anonymous) (inheritedModifier := false)
-    (linkedConditional : Bool := false) :
+    (linkedConditional : Bool := false) (retainedFields : Std.HashMap Nat (List Name) := {}) :
     MacroM (TSyntax `labelledTree × Array (List ConditionSlot)) := do
   let plain := fun (tree : MacroM (TSyntax `labelledTree)) => do
     return (← tree, (#[] : Array (List ConditionSlot)))
@@ -5147,6 +5155,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       | _ => Macro.throwErrorAt depth "the selected ancestor must declare a typed relation"
     let marker ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
     lowerLineWithEvidence (← inheritParentRelation (some selected) marker) mapping ancestors path
+      (retainedFields := retainedFields)
   | `(articleIndentedLine| | ($node:term)) => plain `(labelledTree| ($node))
   | `(articleIndentedLine| | $tag:ident $text:str [$reference:ident]
         $[at_slot $anchor:ident]? , $annotation:term) => do
@@ -5378,6 +5387,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         (inheritedModifier := clauseModifier && children.any directConjunct)
         (linkedConditional := endpoints.any (fun (role, _, focus) =>
           role.getId == `Clause.Linking.conditional && focus == index))
+        (retainedFields := retainedFields)
     let tree ← lowerPhraseTags tag marks (native.map Prod.fst)
     if grouped then
       for (_, parts) in native, c in children do
@@ -5413,6 +5423,7 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
       | #[(owner, _)] => `(ClauseTree.withConditionSubject $tree $(quote owner.getId))
       | _ => Macro.throwErrorAt line "ambiguous condition subject"
     let tree ← markPhraseFields mapping bound tree
+    let tree ← markRetainedPhraseFields tag retainedFields tree
     let child ← attachPhraseReview tree review
     let child ← match name, relation with
       | some name, some relation =>
@@ -5567,10 +5578,12 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     Macro.throwErrorAt line "expected a Linglib category or a typed child node"
 
 private def lowerIndentedLine (line : TSyntax `articleIndentedLine)
-    (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none) :
+    (mapping : Name := .anonymous) (path : Name := `inheritedRelation) (subject : Option (TSyntax `ident) := none)
+    (retainedFields : Std.HashMap Nat (List Name) := {}) :
     MacroM (TSyntax `labelledTree) := do
   let normalized ← normalizeConditionScopes (normalizeArticleReviewOrder line.raw)
-  return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)).1
+  return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)
+    (retainedFields := retainedFields)).1
 
 syntax:max (name := articleIndentedTerm) withPosition(
   "(|" ident ("." ident)* colGt many1Indent(ppLine colEq articleIndentedLine)
@@ -5643,6 +5656,7 @@ private structure SelectedPhrase where
   numbered : Bool := false
   operandType : Option (TSyntax `term) := none
   memberModels : Array (Array Name × TSyntax `term) := #[]
+  sourcePosition : Option Nat := none
 
 -- A distributed binary relation requires coordinated subjects and a
 -- distributive marker. Endpoint, predicate and role readers belong to each
@@ -5826,7 +5840,7 @@ private def selectedCoordination (id : Ident)
     MacroM SelectedPhrase := do
   let models := (← coordinationModels .anonymous id children (target := target)).map fun (keys, value) =>
     (keys.map (·.getId), value)
-  return ⟨id, none, models.flatMap (·.1), windows, false, none, models⟩
+  return ⟨id, none, models.flatMap (·.1), windows, false, none, models, none⟩
 
 /-- Collect phrase bindings in dependency order before lowering the native tree.
 A collection owns its lexical children, including version-specific alternatives. -/
@@ -5885,12 +5899,12 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
           | none => pure frame
           | some ty => `(($frame : $ty))
         let members ← directCompositionKeys `S children
-        bindings := bindings.push ⟨id, some value, members, windows, false, none, #[]⟩
+        bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none⟩
       else if inlineModel && windows.isEmpty && !containsVersionedNode line.raw &&
           children.any directConjunct then
         let value ← fixedCoordination .anonymous id children
           (target := if numbered then none else operandType)
-        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, numbered, operandType, #[]⟩
+        bindings := bindings.push ⟨id, some value, selectedMembers (), windows, numbered, operandType, #[], none⟩
       else if inlineModel && !numbered && directMemberSequence children &&
           marks.all (fun mark => ![`any, `all, `not].contains mark.getId) &&
           !children.any (fun child => (conditionLink? child).isSome) then
@@ -5898,7 +5912,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
       else
         if operandType.isSome && !numbered then
           Macro.throwErrorAt id "a common member type requires a checked coordination"
-        bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[]⟩
+        bindings := bindings.push ⟨id, none, selectedMembers (), windows, numbered, operandType, #[], none⟩
     | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
       let direct := inlineModel && ty.isNone && rhs.raw.isIdent &&
         !children.any (fun c => containsVersionedNode c.raw) &&
@@ -5924,8 +5938,17 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
         | some ty => `(($rhs : $ty))
       let members ← if direct then directCompositionKeys tag.getId children
         else pure (selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId))
-      bindings := bindings.push ⟨id, some value, members, windows, false, none, #[]⟩
+      bindings := bindings.push ⟨id, some value, members, windows, false, none, #[], none⟩
     | _ => keep := keep.push spec
+  if inlineModel then
+    if let some pos := tag.raw.getPos? then
+      let own := exports.filterMap fun spec => match spec with
+        | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id.getId
+        | `(articlePhraseExport| model $id:ident $[: $_:term]? := $_:term) => some id.getId
+        | _ => none
+      bindings := bindings.map fun binding =>
+        if own.contains binding.name.getId then { binding with sourcePosition := some pos.byteIdx }
+        else binding
   let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $nested:articleIndentedLine* $[, $review:term]?)
   return (result, bindings)
 
@@ -6011,6 +6034,10 @@ only while that interpretation supplies the value of the retained model. -/
 class RetainedModelContext where
   tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding
 
+/-- The already elaborated retained syntax determines its edition type. -/
+private abbrev RetainedNode.editionType {Edition : Type} (_ : RetainedNode Edition Component) : Type :=
+  Edition
+
 /-- A required node must be present. A collection discards only absent branches;
 a repeated slot or a role mismatch fails the entire evaluation. -/
 private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (words : Array NamedModelWord) (phrases : Array SelectedPhrase)
@@ -6024,16 +6051,17 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
     let bound := word.bound
     `(ClauseTree.localIndexedValueAt $index $anchor $bound)
   let edition := mkIdent (← MonadQuotation.addMacroScope `selectedEdition)
+  let editionList := mkIdent (← MonadQuotation.addMacroScope `selectedEditionList)
   let isActive (windows : SelectedWindows) : MacroM (TSyntax `term) := do
     let mut active ← `(true)
     for (first, last) in windows do
       let lo ← match first with
-        | some x => `(List.idxOf $x $editions)
+        | some x => `(List.idxOf ($x : RetainedNode.editionType $syntaxAt) $editionList)
         | none => `(0)
       let hi ← match last with
-        | some x => `(List.idxOf $x $editions)
-        | none => `(List.length $editions - 1)
-      active ← `($active && decide ($lo ≤ List.idxOf $edition $editions ∧ List.idxOf $edition $editions ≤ $hi))
+        | some x => `(List.idxOf ($x : RetainedNode.editionType $syntaxAt) $editionList)
+        | none => `(List.length $editionList - 1)
+      active ← `($active && decide ($lo ≤ List.idxOf $edition $editionList ∧ List.idxOf $edition $editionList ≤ $hi))
     return active
   let mut body := result
   let mut names := NameSet.empty
@@ -6063,7 +6091,7 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
             present ← `(do
               let $localName:ident ← ($localName:ident)
               ($present:term))
-            absent ← `($absent && ($localName).isNone)
+            absent ← `($absent && Option.isNone $localName)
             continue
           let some word := words.find? (·.name.getId == key) |
             Macro.throwErrorAt id "a versioned binding requires a typed source operand"
@@ -6075,7 +6103,7 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
           present ← `(do
             let $localName ← ($reader).join
             ($present:term))
-          absent ← `($absent && ($reader).any (·.isNone))
+          absent ← `($absent && ($reader).any Option.isNone)
         body ← `(do
           let $id ← (if $active then Option.map some $present
             else if $absent then some none else none)
@@ -6132,7 +6160,7 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
           let mut present ← `(pure (some $model))
           for (word, slot, _) in bindings.reverse do
             let name := word.name
-            allAbsent ← `($allAbsent && ($slot).isNone)
+            allAbsent ← `($allAbsent && Option.isNone $slot)
             present ← `(do
               let $name:ident ← ($slot)
               ($present:term))
@@ -6163,19 +6191,73 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
       let active ← isActive windows
       body ← `(do
         let $id ← if $active then ($reader).join.map some
-          else if ($reader).any (·.isNone) then some none else none
+          else if ($reader).any Option.isNone then some none else none
         ($body:term))
     else
       body ← `(do
         let $id ← ($reader).join
         ($body:term))
-  `(fun $edition $tree => do
-      guard ((($syntaxAt $edition).join).any fun expected =>
+  `(fun ($edition : RetainedNode.editionType $syntaxAt) ($tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) => do
+      let $editionList : List (RetainedNode.editionType $syntaxAt) := $editions
+      guard ((($syntaxAt $edition).join).any fun (expected : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) =>
         expected.layout.requiredAnchors == ($tree).layout.requiredAnchors &&
         ClauseTree.grammar expected == ClauseTree.grammar $tree)
       let $index := ($tree).localAnchorIndex
       letI : RetainedModelContext := ⟨$tree⟩
       ($body:term))
+
+/-- A selected word follows the real edition tree and, where the compiler
+has a lexical anchor, that same occurrence. The existing retained reader
+validates the selected syntactic role before supplying its typed value. -/
+def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Model))
+    (name : Lean.Name) (slot : Option Lean.Name) (value : Value) :
+    Option (SourceQuery Component Value) := do
+  let some (_, part) := sentence.tree.fieldOccurrence? name | none
+  if let some key := slot then
+    unless part.value.cat.anchor.any (·.slot == key) do none
+  return SourceQuery.forNode sentence.tree sentence.reading name value
+
+/-- Reuse the same selected phrase evaluator, with its checked edition
+windows and operand dependency order. Query-only payloads are one typed
+internal product, never additional sentence result fields. -/
+private def appendRetainedPhraseQueries (ns : Name) (mapping : Ident)
+    (editions : TSyntax `term) (syntaxAt : Ident) (words : Array NamedModelWord)
+    (phrases : Array SelectedPhrase) (wordWindows : NameMap SelectedWindows)
+    (initial : Array (TSyntax `command)) : MacroM (Array (TSyntax `command)) := do
+  let exposed := phrases.filter (·.sourcePosition.isSome)
+  if exposed.isEmpty then return initial
+  let payloads := mkIdentFrom mapping (mapping.getId.str "selectedPhrasePayloads")
+  let sentenceQuery := mkIdentFrom mapping (mapping.getId.str "queryAt")
+  let mut tuple ← `(())
+  for phrase in exposed.reverse do
+    let name := phrase.name
+    tuple ← `(($name, $tuple))
+  let evaluator ← selectedEvaluator editions syntaxAt words phrases (← `(some $tuple)) wordWindows
+  let mut commands := initial.push (← `(
+    @[legal_auxiliary "AI: one checked edition-local payload plan for named phrases"]
+    private def $payloads := $evaluator))
+  for phrase in exposed, i in [:exposed.size] do
+    let key := ns ++ mapping.getId ++ phrase.name.getId
+    let query := mkIdentFrom phrase.name ((mapping.getId ++ phrase.name.getId).str "queryAt")
+    let values := mkIdent (← MonadQuotation.addMacroScope `selectedPayloads)
+    let mut value : TSyntax `term := ⟨values.raw⟩
+    for _ in [:i] do value ← `(($value).2)
+    value ← `(($value).1)
+    let body ← if phrase.value.isSome && !phrase.windows.isEmpty then
+      `(fun edition => do
+        let some sentence := $sentenceQuery edition | none
+        let some $values := $payloads edition sentence.tree | none
+        let some result := $value | none
+        SourceQuery.retainedNodeIn? sentence $(quote key) none result)
+    else
+      `(fun edition => do
+        let some sentence := $sentenceQuery edition | none
+        let some $values := $payloads edition sentence.tree | none
+        SourceQuery.retainedNodeIn? sentence $(quote key) none $value)
+    commands := commands.push (← `(
+      @[legal_auxiliary "AI: generated query of a selected retained phrase"]
+      def $query := $body))
+  return commands
 
 private def inferredNumberedInterpretation (authoredItem : TSyntax `articleSentenceSpec)
     (editions : TSyntax `term) (retainedSyntax : TSyntax `ident) (words : Array NamedModelWord)
@@ -6252,9 +6334,10 @@ private def articleParagraphAt (path : TSyntax `articleSourceParagraph) (article
 -- Lower only the changed native spine. Unaffected children still
 -- use the ordinary authoring pipeline. The independent quotation is bound later.
 private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : TSyntax `term)
-    (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `term) := do
+    (line : TSyntax `articleIndentedLine) (retainedFields : Std.HashMap Nat (List Name) := {}) :
+    MacroM (TSyntax `term) := do
   if !containsVersionedNode line.raw then
-    let child ← lowerIndentedLine line
+    let child ← lowerIndentedLine line (retainedFields := retainedFields)
     return ← `(RetainedNode.fixedFor (CnLaw.Edition.ArticleDefaults.family $defaults) (ltree% $child))
   let restrict (window : TSyntax `articleNodeWindow) (child : TSyntax `term) : MacroM (TSyntax `term) := do
     let (first, last) ← nodeWindowBounds window
@@ -6281,7 +6364,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?) => do
     if let some window := window then
       let plain ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $children:articleIndentedLine* $[, $review:term]?)
-      return ← restrict window (← lowerRetainedLine inlineModel defaults editions plain)
+      return ← restrict window (← lowerRetainedLine inlineModel defaults editions plain retainedFields)
     let sources := exports.filterMap phraseSource?
     unless sources.size == exports.size && sources.size ≤ 1 && name.isNone &&
         relation.isNone do
@@ -6300,6 +6383,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
         let pos := mkIdentFrom tag (`UD.UPOS ++ tag.getId)
         `(ClauseTree.nativePhrase $pos $attachment $selected)
     let built ← lowerDependency native relations[0]?
+    let built ← markRetainedPhraseFields tag retainedFields built
     let built ← attachPhraseReview built review
     let built ← if inlineModel && children.any directConjunct then
         `(ClauseTree.selectConjuncts $built) else pure built
@@ -6316,15 +6400,15 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
               (directGrammarMarker line.raw tag.getId || separator) then
             let plain ← `(articleIndentedLine| | $tag $text [] , $review)
             let inherited ← inheritParentRelation parent plain (separator := separator)
-            return ← restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
+            return ← restrict window (← lowerRetainedLine inlineModel defaults editions inherited retainedFields)
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
         let plain ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
         let inherited ← inheritParentRelation parent plain
-        restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
+        restrict window (← lowerRetainedLine inlineModel defaults editions inherited retainedFields)
       else
         lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child line.raw
-          (directSeparator parent children index))
+          (directSeparator parent children index)) retainedFields
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)
@@ -7626,17 +7710,6 @@ private def declareFixedSourceNodeQueryAt (queryAtName selectedName nodeName : N
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: typed source node in the selected printed edition"]
       def $queryAt := fun edition => ($selected edition).bind (SourceQuery.fixedNodeIn? $query)))
 
-/-- A selected word follows the real edition tree and, where the compiler
-has a lexical anchor, that same occurrence. The existing retained reader
-validates the selected syntactic role before supplying its typed value. -/
-def SourceQuery.retainedNodeIn? (sentence : SourceQuery Component (LegalModel Model))
-    (name : Lean.Name) (slot : Option Lean.Name) (value : Value) :
-    Option (SourceQuery Component Value) := do
-  let some (_, part) := sentence.tree.fieldOccurrence? name | none
-  if let some key := slot then
-    unless part.value.cat.anchor.any (·.slot == key) do none
-  return SourceQuery.forNode sentence.tree sentence.reading name value
-
 private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
     (readerName slot : Option Name) : Lean.Elab.Command.CommandElabM Unit := do
   if ← sourceQueryConsumesTree nodeName then
@@ -8114,7 +8187,11 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
               subjectGroup := some group
               prepared ← (children.set! 0 subject).mapM fun child => do
                 pure ⟨← relationAnchors group.members child.raw⟩
-          let rows ← prepared.mapM (lowerRetainedLine inlineModel defaults editions)
+          let retainedFields := selected.foldl (fun (fields : Std.HashMap Nat (List Name)) phrase =>
+            match phrase.sourcePosition with
+            | some pos => fields.insert pos ((fields[pos]?.getD []) ++ [ns ++ mapping.getId ++ phrase.name.getId])
+            | none => fields) {}
+          let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults editions child retainedFields
           let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
           let (assembled, words) ← lowerNamedModelWords {} projections mapping.getId
             (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
@@ -8227,6 +8304,9 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
           clauseCommands := clauseCommands.push (← `(@[legal_auxiliary "AI: generated query for the actual retained edition tree"]
             def $queryAt := RetainedSource.declaredQueryAt? ``$modelAt $family $editions $retainedSource $retainedSyntax))
           clauseCommands ← appendRetainedWordQueries mapping words clauseCommands
+          if inlineModel then
+            let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
+            clauseCommands ← appendRetainedPhraseQueries ns mapping editions retainedSyntax words selected wordWindows clauseCommands
           clauseCommands := clauseCommands.push (← `(
             def $view := fun edition => ($binding edition).map RetainedSentenceBinding.view))
           let occurrences := mkIdentFrom mapping (mapping.getId.str "termOccurrencesAt")
