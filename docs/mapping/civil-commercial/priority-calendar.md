@@ -1,5 +1,7 @@
 # 建设工程价款优先受偿权的行使期限
 
+模块 `CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod`，命名空间 `CnLaw.Semantics.ConstructionPricePriority`。
+
 [施工合同司法解释（一）第 41 条](https://www.court.gov.cn/zixun/xiangqing/282111.html)（法释〔2020〕25 号）规定合理期限及十八个月上限。[民法典第 200–204 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)提供一般期间算法。两者均自 2021 年 1 月 1 日施行。起算所用的应付日由外部核实，涉及变更付款日等问题另见[起算日模型](priority-due-date.md)。
 
 [公历模型](../../../CnLaw/Semantics/CivilCommercial/Contracts/ConstructionPricePriorityPeriod.lean)只回答是否在期内。主体、金额、顺位、放弃效力另行判断。旧接口 `evaluateConstructionPriority` 仍按相对日序近似计算，不能把它的结论当成公历结果。

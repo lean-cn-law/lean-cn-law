@@ -1,5 +1,7 @@
 # Time to exercise construction price priority
 
+Module `CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod`, namespace `CnLaw.Semantics.ConstructionPricePriority`.
+
 [Article 41 of Construction Contract Interpretation I](https://www.court.gov.cn/zixun/xiangqing/282111.html) (Fa Shi [2020] No. 25) requires exercise within a reasonable period capped at eighteen months. [Civil Code Articles 200–204](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) supply the general calculation rules. Both took effect on 1 January 2021. Supply a verified payment due date. See the [due date model](priority-due-date.md) for changes to that date.
 
 The [calendar model](../../../../CnLaw/Semantics/CivilCommercial/Contracts/ConstructionPricePriorityPeriod.lean) addresses timeliness alone. Eligibility, amount, ranking and waiver require separate assessment. The legacy `evaluateConstructionPriority` still approximates months using relative days.
