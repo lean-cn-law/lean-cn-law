@@ -1538,6 +1538,96 @@ instance {defaultModel : Model} {observe : Model → Input → Output} :
         throw .invalidCandidateTree
     return selected
 
+/-- The actual nominal head of each listed constituent, including a
+nested coordination. A modifier is not another member. -/
+private def ClauseTree.nominalMembers? (node : ClauseTree Component) : Option (List ObjectId) :=
+  (node.fold fun label (children : List (ClauseTree Component × Option (List ObjectId))) =>
+    let current : ClauseTree Component := RoseTree.node label (children.map Prod.fst)
+    let members : Option (List ObjectId) := do
+      let view ← current.layout.tree? (current.components.map (·.text))
+      match Tree.coordinationMembers view with
+      | some positions =>
+        let groups ← positions.mapM fun index => do
+          let some child := children[index]? | none
+          child.2
+        return groups.flatten
+      | none => return [← current.nominalObject?]
+    (current, members)).2
+
+/-- Read a local verb and its overt oblique argument. The inner nominal
+of an adpositional phrase supplies the argument, never an arbitrary
+object mentioned elsewhere under the modifier. -/
+private def ClauseTree.obliquePredicate? (node : ClauseTree Component) : Option (ObjectId × ObjectId) := do
+  let [head] := node.children.filter fun child =>
+    child.value.cat.linguistic == some (.lex .VERB) &&
+      child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome | none
+  let (_, action) ← head.value.cat.objectBinding
+  let [oblique] := node.children.filter (fun child => child.value.cat.dependency == some .obl) | none
+  let recipient ← if oblique.value.cat.linguistic == some (.lex .ADP) then do
+    let [argument] := oblique.children.filter (fun child =>
+      child.value.cat.linguistic == some (.lex .NOUN) ||
+      child.value.cat.linguistic == some (.lex .PROPN)) | none
+    ClauseTree.nominalObject? argument
+  else ClauseTree.nominalObject? oblique
+  return (action, recipient)
+
+/-- A coordinated modifier owns its own ordered predicate / oblique
+pairs. There is no caller-written list of goals or recipients. -/
+private def ClauseTree.modifierGoalPairs? (node : ClauseTree Component) :
+    Option (List (ObjectId × ObjectId)) := do
+  let groups : List (ClauseTree Component × List Nat) := node.subtrees.filterMap fun (part : ClauseTree Component) => do
+    if part.value.cat.linguistic != some (.lex .VERB) then none else do
+    let some view := part.layout.tree? (part.components.map (·.text)) | none
+    let some positions := Tree.coordinationMembers view | none
+    return (part, positions)
+  match groups with
+  | [(group, positions)] =>
+    positions.mapM fun index => do
+      let some member := group.children[index]? | none
+      ClauseTree.obliquePredicate? member
+  | [] =>
+    let [pair] := node.subtrees.filterMap ClauseTree.obliquePredicate? | none
+    return [pair]
+  | _ => none
+
+/-- Ask about the fulfillment of the actual listed modifier goals under
+a selected attachment reading. Non-covered members are not failures
+and must remain absent. -/
+structure ScopedModifierGoalsCase where
+  choice : Option Lean.Name
+  party : ObjectId
+  observe : ObjectId → ObjectId → ObjectId → FactStatus
+
+instance {defaultModel : Model} {observeModel : Model → Input → Output} :
+    SourceQueryEvaluation.{u} (SyntaxModelAlternative defaultModel observeModel)
+      ScopedModifierGoalsCase (Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) where
+  evaluate query facts := do
+    let _ ← query.evaluate (⟨facts.choice⟩ : SyntaxChoiceCase)
+    let some attachments := query.tree.resolvedSyntaxAttachments? | throw .invalidCandidateTree
+    let [attachment] := attachments.filter (·.origin.key == query.value.key) | throw .invalidCandidateTree
+    let [original] := (query.syntaxOrigins.getD []).filter (·.key == query.value.key) | throw .invalidCandidateTree
+    unless original == attachment.origin do throw .invalidCandidateTree
+    let [baseline] := attachment.fromTargets | throw .invalidCandidateTree
+    let some origin := query.tree.subtreeAt baseline | throw .invalidCandidateTree
+    let some allMembers := (ClauseTree.nominalMembers? origin) | throw .invalidCandidateTree
+    let target := if facts.choice.isSome then attachment.target else baseline
+    let some targeted := query.tree.subtreeAt target | throw .invalidCandidateTree
+    let some covered := (ClauseTree.nominalMembers? targeted) | throw .invalidCandidateTree
+    unless allMembers.eraseDups.length == allMembers.length && covered.all allMembers.contains do
+      throw .invalidCandidateTree
+    let [modifiers] := attachment.modifiers | throw .invalidCandidateTree
+    let goals ← modifiers.mapM fun path => do
+      let some modifier := query.tree.subtreeAt path | throw .invalidCandidateTree
+      let some rows := (ClauseTree.modifierGoalPairs? modifier) | throw .invalidCandidateTree
+      return rows
+    let some clause := query.tree.enclosingClauseAt? attachment.host | throw .invalidCandidateTree
+    let some party := query.tree.subjectObject? clause | throw .invalidCandidateTree
+    if party != facts.party then return []
+    return allMembers.map fun member =>
+      (member, if covered.contains member then
+        some (FactStatus.all (goals.flatten.map fun (action, recipient) =>
+          facts.observe member action recipient)) else none)
+
 /-- A question about the selected named word or phrase itself, distinct
 from evaluation of a legal rule or any facts supplied by a caller. -/
 inductive SourceNodeCase where

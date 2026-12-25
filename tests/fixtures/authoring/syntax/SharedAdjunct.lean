@@ -611,3 +611,56 @@ open CnLaw.Objects CnLaw.Organization in
     direct read == status &&
     (pairedRuleTree.queryRule pairedRuleModel pairedField .established read
       (agreement := none)).toOption.any (fun answer => answer.status == status)
+
+-- A different coordinated phrase has two recipients and four nominal
+-- members (including a nested pair). The same spelling of a verb does
+-- not establish evidence about the wrong recipient or the wrong member.
+open CnLaw.Objects in
+private def scopedGoalFixture (role : UD.DepRel := .obl) : ClauseTree ReviewTypeBinding :=
+  let token := fun (pos : UD.UPOS) (text : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (key, ⟨key.toString⟩))
+  let nominal := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let recipient := fun (key : Lean.Name) =>
+    (ClauseTree.nativePhrase .ADP .adjunction
+      [ClauseTree.writtenToken .ADP "to", token .NOUN "recipient" key]).withDependency role
+  let goal := fun (key : Lean.Name) => verb [recipient key, token .VERB "serve" `serve]
+  let modifier : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
+    { linguistic := some (.lex .VERB)
+      note := some {
+        description := ""
+        syntaxCandidates := [{
+          key := some `narrow
+          fromTargets := [`members]
+          target := `firstMember
+          reason := "narrow attachment" }] } }
+    [verb [goal `recipientA, comma, (goal `recipientB).withDependency .conj]]
+  let firstMember : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { linguistic := some (.lex .NOUN), note := some { description := "", syntaxRef := some `firstMember } }
+    [token .NOUN "member" `a]
+  let pair := (nominal [token .NOUN "member" `b, comma,
+    (token .NOUN "member" `c).withDependency .conj]).withDependency .conj
+  let group : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { linguistic := some (.lex .NOUN), note := some { description := "", syntaxRef := some `members } }
+    [firstMember, comma, pair, comma, (token .NOUN "member" `d).withDependency .conj]
+  clause [(token .NOUN "actor" `actor).withDependency .nsubj,
+    verb [token .VERB "develop" `develop, nominal [modifier, group]]]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let tree := scopedGoalFixture
+  let alternative : SyntaxModelAlternative true (fun (all : Bool) (_ : Unit) => all) :=
+    ⟨`narrow, false, .different () (by decide)⟩
+  let query := SourceQuery.forNode tree { _root_.reading with
+    source.quotation := String.join (tree.components.map (·.text)) } `narrow alternative
+  let evidence : ObjectId → ObjectId → ObjectId → FactStatus := fun member action recipient =>
+    if action != ⟨"serve"⟩ then .negated
+    else if recipient == ⟨"recipientA"⟩ then .established
+    else if recipient == ⟨"recipientB"⟩ && member != ⟨"c"⟩ then .established
+    else .undetermined
+  (query.evaluate (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption ==
+    some [(⟨"a"⟩, some .established), (⟨"b"⟩, some .established),
+      (⟨"c"⟩, some .undetermined), (⟨"d"⟩, some .established)] &&
+  (query.evaluate (⟨some `narrow, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption ==
+    some [(⟨"a"⟩, some .established), (⟨"b"⟩, none), (⟨"c"⟩, none), (⟨"d"⟩, none)] &&
+  (({query with tree := scopedGoalFixture .obj}).evaluate
+    (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption.isNone

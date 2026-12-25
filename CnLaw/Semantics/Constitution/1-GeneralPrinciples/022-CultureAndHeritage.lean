@@ -19,7 +19,7 @@ formalized_article article22
   where
   | S developCulture source 22 "1"
     -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。" }
     | VERB
       -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
@@ -39,7 +39,7 @@ formalized_article article22
                   reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
             | VERB as goals  -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
               | VERB  -- AI 层级原文：动词短语｜为人民服务
-                | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
+                | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为人民
                   | ADP "为", { explanation := "引出第一项服务的对象。", value := .term developCulture.people }
                   | NOUN "人民" =>
                       use_term popularSovereignty.peopleTerm as people =>
@@ -49,7 +49,7 @@ formalized_article article22
                       { explanation := "面向人民的服务目标。" }
               | PUNCT "、"
               | VERB .conj  -- AI 层级原文：动词短语｜为社会主义服务
-                | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为社会主义
+                | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为社会主义
                   | ADP "为", { explanation := "引出第二项服务的对象。", value := .term developCulture.socialistGoal }
                   | NOUN "社会主义" =>
                       model socialistGoal := stateNature.ideology =>
@@ -144,24 +144,10 @@ formalized_article article22
                 { explanation := "群众性限制此项活动，不倒挂为前项各文化机构的设立条件。" }
       , { formalization := fun node =>
             model modality : NKind := .duty =>
-            model serviceGoals := FactStatus.and =>
             model services :=
               (developCulture.serviceScope.map Prod.fst) =>
-            model goalsOn :
-              (Bool → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=
-              (fun coversAll evidence =>
-                developCulture.services.map fun target =>
-                  (target, if coversAll || target == developCulture.literatureArts then
-                    some (developCulture.goals.foldl (fun status (recipient, service) =>
-                      developCulture.serviceGoals status (evidence target service recipient)) FactStatus.established)
-                    else none)) =>
-            model assessGoals :
-              (Bool → (ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=
-              (fun coversAll evidence => developCulture.goalsOn coversAll (fun obj goal _ => evidence obj goal)) =>
             model narrowerGoals :
-              (SyntaxModelAlternative true
-                (fun (all : Bool) (_ : Unit) =>
-                  developCulture.assessGoals all (fun _ _ => .undetermined))) :=
+              (SyntaxModelAlternative true (fun (all : Bool) (_ : Unit) => all)) :=
               { key := `onlyLiterature, model := false, evidence := .different () (by decide) } =>
             model duties : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun actor => if actor == developCulture.state then
@@ -178,24 +164,7 @@ formalized_article article22
                     | _ => [object]
                 (kind, action, object, facets.foldl
                   (fun status feature => status.and (evidence action object feature)) .established)) =>
-            model selectCulturalScope :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → Option Lean.Name → Except SyntaxSelectionError Bool) :=
-              (fun tree choice => do
-                let alternative := developCulture.narrowerGoals
-                if choice == some alternative.key &&
-                    !tree.matchesSyntaxAttachment alternative.key []
-                      ["文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业"]
-                      "文学艺术事业" then
-                  throw .invalidCandidateTree
-                tree.selectSyntaxModel choice true [alternative]) =>
-            model culturalGoalsFor :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → Option Lean.Name → ObjectId →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) :=
-              (fun tree choice actor evidence => do
-                let reading ← selectCulturalScope tree choice
-                if actor != developCulture.state then return []
-                return developCulture.goalsOn reading evidence) => node }
+            node }
     | PUNCT "。"
 
   | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
@@ -278,8 +247,6 @@ private def sentences := article22.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 
 #guard developCulture.modality == .duty
-#guard developCulture.serviceGoals .established .established == .established
-#guard developCulture.serviceGoals .established .undetermined == .undetermined
 #guard [developCulture.library, developCulture.museum, developCulture.culturalCenter].eraseDups.length == 3
 
 private def heritage := protectHeritage.protection
@@ -305,8 +272,9 @@ private def spansOf (row : SentenceProjection) (text : String) :=
       review.scope.any fun entry => entry.1 == "句法候选（非默认）"
 
 private def goalsFor (choice : Option Lean.Name) (which : ObjectId) : Option (Option FactStatus) :=
-  (developCulture.culturalGoalsFor developCulture.syntax choice developCulture.state (fun _ goal _ =>
-    if goal == developCulture.peopleService then .established else .undetermined)).toOption.bind
+  (developCulture.narrowerGoals.query.evaluate (⟨choice, developCulture.state, fun _ goal _ =>
+    if goal == developCulture.peopleService then .established else .undetermined⟩ :
+      ScopedModifierGoalsCase)).toOption.bind
     (fun rows => (rows.find? (·.1 == which)).map Prod.snd)
 
 #guard goalsFor none developCulture.museum == some (some .undetermined)
@@ -314,6 +282,21 @@ private def goalsFor (choice : Option Lean.Name) (which : ObjectId) : Option (Op
 #guard goalsFor (some `onlyLiterature) developCulture.literatureArts == some (some .undetermined)
 #guard goalsFor none developCulture.publicCulture == none
 #guard goalsFor (some `unknown) developCulture.museum == none
+
+-- Check actual per-member evidence, both named recipients and the nested
+-- library / museum / culture center list, without choosing them in the query.
+#guard
+  let all := developCulture.narrowerGoals.query.evaluate (⟨none, developCulture.state,
+    fun _ action recipient =>
+      if (action, recipient) == (developCulture.peopleService, developCulture.people) ||
+        (action, recipient) == (developCulture.socialismService, developCulture.socialistGoal)
+      then .established else .negated⟩ : ScopedModifierGoalsCase)
+  all.toOption == some (developCulture.services.map (·, some .established))
+
+#guard
+  (developCulture.narrowerGoals.query.evaluate (⟨none, ⟨"wrong-actor"⟩,
+    fun _ _ _ => .established⟩ : ScopedModifierGoalsCase)).toOption == some []
+
 
 private def duty (site artifact precious other important : FactStatus) :=
   protectHeritage.dutyFor .established protectHeritage.state (fun field =>
@@ -345,7 +328,8 @@ private def misattach (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewT
   let wrong := misattach original
   (original.components.map (·.text)) == (wrong.components.map (·.text)) &&
   wrong.syntaxReferenceProblems.isEmpty &&
-  match developCulture.selectCulturalScope wrong (some `onlyLiterature) with
+  match ({ developCulture.narrowerGoals.query with tree := wrong }).evaluate
+    (⟨some `onlyLiterature⟩ : SyntaxChoiceCase) with
   | .error .invalidCandidateTree => true
   | _ => false
 
@@ -389,13 +373,12 @@ open developCulture in
     let evidence := fun target act who =>
       if target == missing && act == service && who == recipient then FactStatus.undetermined
       else if goals.contains (who, act) then .established else .negated
-    match culturalGoalsFor developCulture.syntax none state evidence with
+    match narrowerGoals.query.evaluate (⟨none, state, evidence⟩ : ScopedModifierGoalsCase) with
     | .ok rows => rows.map (·.1) == services &&
         rows.filter (·.2 != some .established) == [(missing, some .undetermined)]
     | _ => false
 open developCulture in
-#guard (culturalGoalsFor developCulture.syntax none ⟨"other"⟩
-  (fun _ _ _ => .established)).toOption == some []
+#guard (narrowerGoals.query.evaluate (⟨none, ⟨"other"⟩, fun _ _ _ => .established⟩ : ScopedModifierGoalsCase)).toOption == some []
 open developCulture in
 #guard (duties ⟨"other"⟩).isEmpty && venues.all fun missing =>
   (dutyCoverage state (fun action obj key =>

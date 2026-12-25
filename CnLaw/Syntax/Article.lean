@@ -1175,24 +1175,38 @@ def ClauseTree.checkedSyntaxCandidates (tree : ClauseTree Component) :
   return tree.subtrees.flatMap fun part =>
     part.value.cat.note.toList.flatMap (·.syntaxCandidates)
 
-/-- Capture the original endpoints using the same checked candidate
-locations. A later supplied realization cannot silently move a reference
-to a different span of otherwise identical text. -/
-def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List SyntaxCandidateOrigin) := do
+/-- The resolved paths and printed spans of the same candidate, computed
+from the actual source references. Paths are never reused across trees. -/
+structure ResolvedSyntaxAttachment where
+  origin : SyntaxCandidateOrigin
+  host : GornAddress
+  modifiers : List (List GornAddress)
+  fromTargets : List GornAddress
+  target : GornAddress
+
+def ClauseTree.resolvedSyntaxAttachments? (tree : ClauseTree Component) :
+    Option (List ResolvedSyntaxAttachment) := do
   let .ok _ := tree.checkedSyntaxCandidates | none
-  let locations := candidateLocations tree
-  let resolve (ref : Lean.Name) : Option CandidateSpan :=
-    match locations.filter (fun (_, label) => hasSyntaxReference label ref) with
-    | [(span, _)] => some span
+  let occurrences := sourceOccurrences tree
+  let resolve (ref : Lean.Name) : Option (GornAddress × CandidateSpan) :=
+    match occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref) with
+    | [(path, span, _)] => some (path, span)
     | _ => none
-  (locations.flatMap fun (host, label) =>
-    (label.cat.note.toList.flatMap (·.syntaxCandidates)).map (host, ·)).mapM fun (host, candidate) => do
+  (occurrences.flatMap fun (path, span, label) =>
+    (label.cat.note.toList.flatMap (·.syntaxCandidates)).map ((path, span), ·)).mapM fun (host, candidate) => do
       let key ← candidate.key
       let modifiers ← if candidate.modifiers.isEmpty then some [[host]]
         else candidate.modifiers.mapM (·.mapM resolve)
       let fromTargets ← candidate.fromTargets.mapM resolve
       let target ← resolve candidate.target
-      return ⟨key, host, modifiers, fromTargets, target⟩
+      return ⟨⟨key, host.2, modifiers.map (·.map Prod.snd), fromTargets.map Prod.snd, target.2⟩,
+        host.1, modifiers.map (·.map Prod.fst), fromTargets.map Prod.fst, target.1⟩
+
+/-- Capture the original endpoints using the same checked candidate
+locations. A later supplied realization cannot silently move a reference
+to a different span of otherwise identical text. -/
+def ClauseTree.syntaxOrigins? (tree : ClauseTree Component) : Option (List SyntaxCandidateOrigin) :=
+  (tree.resolvedSyntaxAttachments?).map (·.map ResolvedSyntaxAttachment.origin)
 
 /-- Use the actual declaration and its source-derived attachment evidence.
 No author-supplied parallel list of candidate endpoints is needed. -/
