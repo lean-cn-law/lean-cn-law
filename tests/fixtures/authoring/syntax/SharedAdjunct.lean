@@ -515,3 +515,14 @@ open CnLaw.Objects CnLaw.Organization in
     result.observations == [(`first, .undetermined), (`second, .established)]) &&
   ((actorRuleTree .obj).queryRule boundActorRuleModel boundActorField .established read
     (agreement := none)).toOption.isNone
+
+-- Case role bindings come from actual case data, not from an article-side
+-- argument table. A caller cannot overwrite a core role or repeat a qualifier.
+open CnLaw.Objects in
+#guard
+  let actual : RelationClaims.ActionCase :=
+    ⟨⟨"event"⟩, ⟨"actor"⟩, ⟨"act"⟩, ⟨"matter"⟩, [(⟨"role.method"⟩, ⟨"method"⟩)]⟩
+  actual.roles?.any (fun roles => roles.lookup ⟨"role.actor"⟩ == some ⟨"actor"⟩ &&
+    roles.lookup ⟨"role.method"⟩ == some ⟨"method"⟩) &&
+  ({actual with additionalRoles := [(⟨"role.actor"⟩, ⟨"other"⟩)]}).roles?.isNone &&
+  ({actual with additionalRoles := [(⟨"role.method"⟩, ⟨"a"⟩), (⟨"role.method"⟩, ⟨"b"⟩)]}).roles?.isNone

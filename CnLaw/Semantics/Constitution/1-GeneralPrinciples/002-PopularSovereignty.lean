@@ -244,13 +244,7 @@ formalized_article article2
             model managementInputsFor :=
               (CnLaw.Syntax.RelationClaims.inScope publicManagement.management) =>
             model managementAt :=
-              (fun (facts : CnLaw.Syntax.RelationClaims.EvidenceAt Day) (event method : ObjectId)
-                  actor action matter =>
-                managementInputsFor actor action matter fun domain requirement =>
-                  ((facts.answer requirement
-                    [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor), (⟨"role.action"⟩, action),
-                     (⟨"role.matter"⟩, domain), (⟨"role.method"⟩, method)]).map FactStatus.ofBool).getD
-                    .undetermined) => node }
+              (CnLaw.Syntax.RelationClaims.inScopeAt (Instant := Day) publicManagement.management) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -573,7 +567,7 @@ private def readsBothManagementConditions (query : FactStatus → FactStatus →
   let query := fun day records =>
     publicManagement.managementAt
       ⟨day, [⟨publicManagement.legalBasis, [reading], []⟩, ⟨publicManagement.channels, [reading], []⟩], records, fun _ _ => true⟩
-      event method m.actor m.action m.socialAffairs
+      ⟨event, m.actor, m.action, m.socialAffairs, [(⟨"role.method"⟩, method)]⟩
   let legal := record event method publicManagement.legalBasis true
   let used := record event method publicManagement.channels true
   query 20201201 [legal, used] == some .established &&
