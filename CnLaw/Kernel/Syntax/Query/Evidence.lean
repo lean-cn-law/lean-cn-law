@@ -307,19 +307,11 @@ particular provision-scope contract. -/
 private def ClauseTree.scopedPredicateReader (source : ClauseTree Component) (key : Lean.Name) :
     Option (ScopedPredicateEvidence → FactStatus) := do
   let (path, object) ← source.conditionObjectAt? key
-  let clause ← source.enclosingClauseAt? path
-  let ancestors := (List.range (path.depth + 1)).reverse.map path.take
-  let attachment := (ancestors.filterMap fun address => do
-    guard (address.depth > clause.depth)
-    let some node := source.subtreeAt address | none
-    let role ← node.value.cat.dependency
-    guard ([.nsubj, .csubj, .advmod].contains role)
-    return (role, address)).head?
-  match attachment with
+  let _ ← source.enclosingClauseAt? path
+  match source.conditionAttachment? key [.nsubj, .csubj, .advmod] with
   | some (role, address) =>
     if role == .nsubj || role == .csubj then
-      let args ← source.argumentsAt? clause
-      guard (args.contains (role, address))
+      source.checkConditionSubject? key role address
       return fun facts => facts.subject object
     else
       let (law, provision) ← source.provisionContext? path

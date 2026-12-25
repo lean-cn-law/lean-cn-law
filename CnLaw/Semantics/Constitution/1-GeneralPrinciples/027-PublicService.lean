@@ -250,20 +250,21 @@ formalized_article article27
 
   | S constitutionalOath source 27 "3" retained_from .amended2018
     -- AI 层级原文：句子｜国家工作人员就职时应当依照法律规定公开进行宪法宣誓。
-    model oath := constitutionalOath.dutyKind
-    | NOUN condition stateWorker  -- AI 层级原文：名词短语｜国家工作人员
-      | NOUN "国家" =>
-          model staffState := widerEducation.staffState =>
-            { explanation := "限定国家工作人员身份，不直接指定某一职务。" }
-      | NOUN "工作" =>
-          model staffWork := widerEducation.publicWork =>
-            { explanation := "与国家工作人员的工作限定一致。" }
+    model oath
+    | NOUN .nsubj condition stateWorker  -- AI 层级原文：名词短语｜国家工作人员
+      | NOUN .compound  -- AI 层级原文：名词短语·修饰｜国家工作
+        | NOUN "国家" .compound =>
+            model staffState := widerEducation.staffState =>
+              { explanation := "限定国家工作人员身份，不直接指定某一职务。" }
+        | NOUN "工作" =>
+            model staffWork := widerEducation.publicWork =>
+              { explanation := "与国家工作人员的工作限定一致。" }
       | NOUN "人员" =>
           model stateWorker := widerEducation.stateStaff =>
             { explanation := "复用第十九条，不另起一组适用人员。" }
       , { formalization := fun node => use_term widerEducation.stateWorkerTerm => node }
     | VERB  -- AI 层级原文：动词短语｜就职时应当依照法律规定公开进行宪法宣誓
-      | NOUN .adjunction condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
+      | NOUN .adjunction .advmod condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
         , { description := "明确时间条件是就职时，不把任何在职期间都当作发生了新的宣誓义务。" }
         | VERB "就职" =>
             model takingOffice : ObjectId := ⟨"cn.constitution.art27.takingOffice"⟩ =>
@@ -304,17 +305,17 @@ formalized_article article27
       , { description := "公开是履行要求，不是义务成立的条件；未证公开不等同于宣誓或任职无效。",
           formalization := fun node =>
             model assessment :=
-              (fun inForce who event route act =>
-                Observation.fulfillment
-                  (constitutionalOath.oath.activeStatus
-                    (inForce, Observation.read constitutionalOath.stateWorker who,
-                      Observation.read constitutionalOath.takingOffice event))
+              (fun inForce who event route act => do
+                let duty ← (SourceQuery.forNode constitutionalOath.syntax constitutionalOath.reading
+                  ``constitutionalOath.oath constitutionalOath.oath).subjectTriggerStatus inForce who event
+                return Observation.fulfillment duty
                   (constitutionalOath.procedureEvidence
                     (Observation.read constitutionalOath.procedureSource act, route))
                   ((Observation.read constitutionalOath.swearOath act).and
                     (Observation.read constitutionalOath.publicly act))) =>
             model assessOccurrence :=
-              (Observation.fulfillmentAt constitutionalOath.oath
+              (Observation.fulfillmentAt (SourceQuery.forNode constitutionalOath.syntax constitutionalOath.reading
+                ``constitutionalOath.oath constitutionalOath.oath)
                 (constitutionalOath.staffState, constitutionalOath.staffWork, constitutionalOath.stateWorker)
                 (constitutionalOath.takingOffice, constitutionalOath.officeMoment)
                 constitutionalOath.oathProcedure
@@ -343,9 +344,9 @@ private def sentences := article27.reviewProjection.sentences
 #guard serveAndAnswer.service.activeStatus (.established, .negated, .established) == .established
 
 #guard constitutionalOath.oath.effect == .duty
-#guard constitutionalOath.oath.activeStatus (.negated, .established, .established) == .negated
-#guard constitutionalOath.oath.activeStatus (.established, .established, .established) == .established
-#guard constitutionalOath.oath.activeStatus (.established, .established, .negated) == .negated
+#guard constitutionalOath.oath.query.subjectTriggerStatus .negated (fun _ => .established) (fun _ => .established) == .ok .negated
+#guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established) == .ok .established
+#guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .negated) == .ok .negated
 
 -- These are evidence-interface checks, not a registry for the separate oath decisions.
 -- The 2015 decision took effect on 2016-01-01, the constitutional paragraph
@@ -378,15 +379,15 @@ private def oathEvidence (inForce office law publicProof : FactStatus) :=
       else if key == constitutionalOath.publicly then publicProof else .negated)
 
 #guard oathEvidence .established .established .established .undetermined ==
-  (.established, .established, .undetermined)
+  .ok (.established, .established, .undetermined)
 #guard oathEvidence .established .established .undetermined .established ==
-  (.established, .undetermined, .undetermined)
+  .ok (.established, .undetermined, .undetermined)
 #guard oathEvidence .established .negated .established .established ==
-  (.negated, .established, .negated)
+  .ok (.negated, .established, .negated)
 #guard oathEvidence .negated .established .established .established ==
-  (.negated, .established, .negated)
+  .ok (.negated, .established, .negated)
 #guard oathEvidence .established .established .established .established ==
-  (.established, .established, .established)
+  .ok (.established, .established, .established)
 #guard constitutionalOath.termEntries.any (fun t => t.declaresTerm && t.spelling == "宪法宣誓" &&
   t.source.provision.edition == "2018-03-11")
 
@@ -430,9 +431,9 @@ private def verifiedOath (forAppointment : ObjectId) (publicEvidence : FactStatu
     (fun who key method => if who == official && key == forAppointment && method == constitutionalOath.publicly
       then publicEvidence else .negated)
 
-#guard verifiedOath thisAppointment .established == (.established, .established, .established)
-#guard verifiedOath thisAppointment .undetermined == (.established, .established, .undetermined)
-#guard verifiedOath otherAppointment .established == (.established, .established, .negated)
+#guard verifiedOath thisAppointment .established == .ok (.established, .established, .established)
+#guard verifiedOath thisAppointment .undetermined == .ok (.established, .established, .undetermined)
+#guard verifiedOath otherAppointment .established == .ok (.established, .established, .negated)
 
 #guard sentences.all fun row =>
   let groups := row.tree.subtrees.map fun node =>
@@ -503,9 +504,9 @@ open constitutionalOath in
     (fun who _ _ cls => if who == official && cls == widerEducation.stateStaff then .established else .negated)
     (fun _ _ _ _ => office) (fun who key _ _ => if who == official && key == thisAppointment then route else .negated)
     (fun _ _ _ _ _ => .established) (fun _ _ _ => .established)
-  (test inspectedOrgan .established .established).1 == .negated &&
-    (test official .undetermined .established).1 == .undetermined &&
-    test official .established .undetermined == (.established, .undetermined, .undetermined)
+  (test inspectedOrgan .established .established).toOption.any (fun result => result.1 == .negated) &&
+    (test official .undetermined .established).toOption.any (fun result => result.1 == .undetermined) &&
+    test official .established .undetermined == .ok (.established, .undetermined, .undetermined)
 
 -- Independently read the condition operands in source order.
 open CnLaw.Organization in
@@ -526,7 +527,18 @@ open CnLaw.Syntax CnLaw.Organization in
     let states := [FactStatus.established, .negated, .undetermined]
     states.all fun worker => states.all fun start =>
       plan.evaluate (worker, start) == worker.and start &&
-        constitutionalOath.oath.activeStatus (.established, worker, start) == worker.and start
+        constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => worker) (fun _ => start) == .ok (worker.and start)
+-- The condition anchor remains at its actual leaf; moving only the
+-- enclosing temporal phrase to an unrelated role invalidates the query.
+#guard
+  let original := constitutionalOath.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.dependency == some .advmod then node.withDependency .amod else node
+  let query := { constitutionalOath.oath.query with tree := changed }
+  changed.components.map (·.text) == original.components.map (·.text) &&
+    (query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established)).toOption.isNone
+
 -- The normative auxiliary belongs to the actual governing predicate;
 -- the lexical action and the object do not themselves assert its modality.
 #guard

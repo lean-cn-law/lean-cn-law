@@ -270,19 +270,20 @@ def Observation.fulfillmentAt
     [Observation.ProvisionReference Basis]
     [Observation (ObjectId × ObjectId × Performance) PerformanceReader]
     [Observation (ObjectId × ObjectId × Manner) MannerReader]
-    (rule : RulePair.Rule (FactStatus × FactStatus × FactStatus) Effect FactStatus)
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
     (subject : Subject) (trigger : Trigger) (basis : Basis) (performance : Performance) (manner : Manner)
     (scope : FactStatus) (actor event : ObjectId) (classify : SubjectReader)
     (occurred : TriggerReader) (authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (performed : PerformanceReader)
-    (qualified : MannerReader) : FactStatus × FactStatus × FactStatus :=
-  let duty := rule.activeStatus (scope, Observation.read (actor, subject) classify,
-    Observation.inOccurrence (actor, event) trigger occurred)
+    (qualified : MannerReader) : Except ConditionError (FactStatus × FactStatus × FactStatus) := do
+  let duty ← query.subjectTriggerStatus scope
+    (fun _ => Observation.read (actor, subject) classify)
+    (fun _ => Observation.inOccurrence (actor, event) trigger occurred)
   let basisEvidence := match Observation.ProvisionReference.operands basis with
     | some (law, provision) => authorized actor event law provision
     | none => .undetermined
   let act := Observation.inOccurrence (actor, event) performance performed
-  Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
+  return Observation.fulfillment duty basisEvidence (act.and (Observation.inOccurrence (actor, event) manner qualified))
 
 /-- Observe fulfillment of the selected rule against the actual
 predicate and its qualified direct object. The case provider supplies

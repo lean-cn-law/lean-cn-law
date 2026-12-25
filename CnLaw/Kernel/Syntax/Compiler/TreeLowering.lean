@@ -1319,6 +1319,26 @@ private partial def containsCondition (line : Syntax) : Bool :=
      line[6].getArgs.any fun child =>
        (conditionLink? ⟨child⟩).isSome || containsCondition child)
 
+/-- The only candidates for a conditioned sentence's normative effect are
+its actual governing verbal head and marked auxiliary models. Type
+elaboration, not an identifier or a keyword, establishes their modality. -/
+def sourceConditionalModalityCandidates (lines : Array (TSyntax `articleIndentedLine)) :
+    Array (Option (TSyntax `term) × TSyntax `term) := Id.run do
+  unless sourcePredicateShape lines && lines.any (fun line => containsCondition line.raw) do return #[]
+  let localModels := fun (parts : Array (TSyntax `articleIndentedLine)) => parts.filterMap fun part => do
+    guard (localWord `AUX part (some `aux) || localWord `VERB part)
+    let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[export_term $_:ident]? => $render:term) := part | none
+    let model := (wordModel? render.raw).getD render
+    match model with
+    | `(model $[$_:generatedModelOutput]? $_:ident $[: $ty:term]? := $value:term
+        $[at_slot $_:term]? $[, $_:term]? => $_:term) => some (ty, value)
+    | _ => none
+  return localModels lines ++ lines.flatMap fun line =>
+    if line.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase && line.raw[1].getId == `VERB &&
+        (directPredicateRole? line) == some `verbalPredicate then
+      localModels (line.raw[6].getArgs.map fun child => ⟨child⟩)
+    else #[]
+
 /-- An effect can have one requirement without a redundant unary conjunction.
 Only follow unconsumed condition operands. A nested model owns its own scope. -/
 private partial def hasFreeCondition (line : Syntax) : Bool :=

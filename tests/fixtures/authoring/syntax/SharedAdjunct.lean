@@ -1420,3 +1420,36 @@ formalized_article auxiliaryModalityFixture retained_from .enacted2020 where
   changed.components.map (·.text) == original.components.map (·.text) &&
     (changed.predicateFrameFor? ``auxiliaryModal.frame).any (fun frame =>
       frame.predicate == some auxiliaryModal.act && frame.modality?.isNone)
+
+
+-- The same semantic source can generate the conditional norm at the root;
+-- the author does not repeat its independent modal value in a root term.
+open CnLaw.Objects in
+formalized_article derivedModalRuleFixture retained_from .enacted2020 where
+  | S automaticDuty source 925 "1" model obligation
+    | NOUN .nsubj condition actor
+      | NOUN "actor" => model actor : ObjectId := ⟨"fixture.ruleActor"⟩ => { explanation := "Qualified subject." }
+    | VERB
+      | AUX "must" .aux => model kind : NKind := .duty => { explanation := "Actual modality." }
+      | VERB "perform" => model act : ObjectId := ⟨"fixture.ruleAct"⟩ => { explanation := "Action." }
+      | NOUN "task" .obj => model target : ObjectId := ⟨"fixture.ruleTarget"⟩ => { explanation := "Object." }
+
+#guard automaticDuty.obligation.effect == NKind.duty
+#guard [FactStatus.established, .negated, .undetermined].all fun state =>
+  automaticDuty.obligation.activeStatus (.established, state) == state
+
+
+-- A typed auxiliary which is not a legal modality does not select the
+-- normative effect schema. The actual predicate frame is still inferred.
+open CnLaw.Objects in
+formalized_article nonModalAuxiliaryFixture retained_from .enacted2020 where
+  | S nonModalAux source 925 "2" model frame
+    | NOUN .nsubj condition actor
+      | NOUN "actor" => model actor : ObjectId := ⟨"fixture.nonModalActor"⟩ => { explanation := "Subject." }
+    | VERB
+      | AUX "will" .aux => model future : ObjectId := ⟨"fixture.future"⟩ => { explanation := "Future quality, not a modality." }
+      | VERB "perform" => model act : ObjectId := ⟨"fixture.nonModalAct"⟩ => { explanation := "Action." }
+      | NOUN "task" .obj => model target : ObjectId := ⟨"fixture.nonModalTarget"⟩ => { explanation := "Object." }
+
+#guard nonModalAux.frame.effect.predicate == some nonModalAux.act &&
+  nonModalAux.frame.effect.modality?.isNone

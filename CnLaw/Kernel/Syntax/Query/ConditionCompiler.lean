@@ -352,6 +352,53 @@ instance : ConditionEvidence (ObjectId → ObjectId → FactStatus) (ObjectId �
   reader := (inferInstance : ConditionEvidence (ObjectId → ObjectId → FactStatus)).reader
   input source _ observations := source.objectObservationInput observations
 
+/-- A condition can bind its head leaf while the dependency attaches the
+surrounding phrase. Read the closest applicable ancestor inside its own
+clause. Validation is separate: an invalid subject is not an absent role. -/
+def ClauseTree.conditionAttachment? (source : ClauseTree Component) (key : Lean.Name)
+    (roles : List UD.DepRel) : Option (UD.DepRel × GornAddress) := do
+  let (path, _) ← source.conditionObjectAt? key
+  let clause ← source.enclosingClauseAt? path
+  let ancestors := (List.range (path.depth + 1)).reverse.map path.take
+  let (role, address) ← (ancestors.filterMap fun address => do
+    guard (address.depth > clause.depth)
+    let some node := source.subtreeAt address | none
+    let role ← node.value.cat.dependency
+    guard (roles.contains role)
+    return (role, address)).head?
+  return (role, address)
+
+/-- Verify the selected subject against the actual clause arguments.
+An absent attachment and a wrong subject are distinct structural cases. -/
+def ClauseTree.checkConditionSubject? (source : ClauseTree Component) (key : Lean.Name)
+    (role : UD.DepRel) (address : GornAddress) : Option Unit := do
+  if role == .nsubj || role == .csubj then
+    let (path, _) ← source.conditionObjectAt? key
+    let clause ← source.enclosingClauseAt? path
+    let args ← source.argumentsAt? clause
+    guard (args.contains (role, address))
+
+/-- A case provider may distinguish facts by their actual dependency role.
+The compiler still resolves the actual typed condition object and occurrence;
+there is no author-supplied table of node names or positional operands. -/
+structure RoleConditionEvidence where
+  observe : UD.DepRel → ObjectId → FactStatus
+
+instance : ConditionEvidence RoleConditionEvidence (ObjectId → FactStatus) where
+  reader source _ key := do
+    let bound ← (source.boundCondition key).toOption
+    let (role, address) ← source.conditionAttachment? key [.nsubj, .csubj, .advmod, .advcl]
+    source.checkConditionSubject? key role address
+    return fun facts => facts.observe role bound.object
+  input source _ observations := source.objectObservationInput observations
+
+def RoleConditionEvidence.subjectAndTrigger (subject trigger : ObjectId → FactStatus) :
+    RoleConditionEvidence :=
+  ⟨fun role => match role with
+    | .nsubj | .csubj => subject
+    | .advmod | .advcl => trigger
+    | _ => fun _ => .undetermined⟩
+
 /-- Read a coordinated collection using its source keys and bound objects. -/
 @[instance_reducible] def ConditionEvidence.objects (keys : List Lean.Name) :
     ConditionEvidence.{u} (ObjectId → FactStatus) where

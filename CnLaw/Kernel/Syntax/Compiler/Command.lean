@@ -650,7 +650,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
       return mkNullNode compiled
   | _ => Macro.throwUnsupported
 
-open Lean.Elab Command in
+open Lean.Elab Lean.Elab.Term Lean.Meta Command in
 @[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
   adaptExpander fun stx => do
     let stx := normalizeArticleReviewOrder stx
@@ -669,6 +669,17 @@ open Lean.Elab Command in
         let explicit := item[7][3].getArgs.back?.map (fun value => (⟨value⟩ : TSyntax `term))
         let type := item[7][2].getArgs.back?.map (fun ty => (⟨ty⟩ : TSyntax `term))
         let lines := children.getArgs.map fun c => (⟨c⟩ : TSyntax `articleIndentedLine)
+        -- A grammatical auxiliary may have an unrelated typed model.
+        -- Reflect on the actual Lean payload type before choosing the
+        -- root effect schema; the realized source still certifies uniqueness.
+        let typedModality ← if explicit.isSome then pure false else liftTermElabM do
+          (sourceConditionalModalityCandidates lines).anyM fun (ty, value) => do
+            let result ← withoutModifyingState (observing? (withoutErrToSorry do
+              let actual ← match ty with
+                | some declared => elabType declared
+                | none => inferType (← elabTerm value none)
+              Lean.Meta.isDefEq actual (mkConst ``CnLaw.NKind)))
+            return result.getD false
         let (type, value) ← liftMacroM do
           if let some value := explicit then
             return (type, value)
@@ -695,6 +706,11 @@ open Lean.Elab Command in
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.temporalRelation
             let value ← `($derive $tree $reading $window (by decide))
             return (some type, value)
+          else if typedModality then
+            let kind := mkIdentFrom id `CnLaw.NKind
+            let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateModality
+            let value ← `($derive $tree $(quote (namespaceName ++ owner ++ id.getId)) (by decide))
+            return (some ⟨kind.raw⟩, value)
           else if sourcePredicateShape lines then
             let frame := mkIdentFrom id `CnLaw.Syntax.SourcePredicateFrame
             let derive := mkIdentFrom id `CnLaw.Syntax.ClauseTree.predicateFrame

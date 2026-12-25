@@ -28,6 +28,13 @@ instance [ConditionEvidence.{u} Facts Input] :
   evaluate query facts := query.tree.queryRule query.model query.field
     facts.scope facts.facts (agreement := none)
 
+/-- Use the same generated rule query when a case supplies subject and
+local trigger facts through separate evidence providers. -/
+def SourceQuery.subjectTriggerStatus
+    (query : SourceQuery Component (RulePair.Rule (FactStatus × (ObjectId → FactStatus)) Effect FactStatus))
+    (scope : FactStatus) (subject trigger : ObjectId → FactStatus) : Except ConditionError FactStatus :=
+  (query.evaluate (RuleCase.mk scope (RoleConditionEvidence.subjectAndTrigger subject trigger))).map (·.status)
+
 /-- Paired evidence has a certified source map. Keeping this case result
 as a status retains the existing kernel proof for arbitrary providers,
 rather than rechecking applicability by a decision on supplied facts. -/
@@ -529,6 +536,17 @@ def ClauseTree.predicateFrameFor? (tree : ClauseTree Component) (key : Lean.Name
 def ClauseTree.predicateFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.predicateFrameFor? key).isSome = true) : SourcePredicateFrame :=
   (tree.predicateFrameFor? key).get valid
+
+/-- The normative effect of an explicitly modeled source predicate.
+The type/role checks on the realized tree reject missing or multiple
+modality sources rather than defaulting to a legal effect. -/
+def ClauseTree.predicateModalityFor? (tree : ClauseTree Component) (key : Lean.Name) :
+    Option CnLaw.NKind :=
+  (tree.predicateFrameFor? key).bind SourcePredicateFrame.modality?
+
+def ClauseTree.predicateModality (tree : ClauseTree Component) (key : Lean.Name)
+    (valid : (tree.predicateModalityFor? key).isSome = true) : CnLaw.NKind :=
+  (tree.predicateModalityFor? key).get valid
 
 def ClauseTree.predicateFramesFor? (tree : ClauseTree Component) (key : Lean.Name) :
     Option (List SourcePredicateFrame) := do
