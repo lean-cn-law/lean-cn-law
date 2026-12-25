@@ -547,7 +547,7 @@ formalized_article article8
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
             | PART "的", { explanation := "合法分别限定权利和利益。", value := .fromSyntax }
-          | NOUN as protectedPair  -- AI 层级原文：名词短语｜权利和利益
+          | NOUN  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art8.protectedRights"⟩ =>
                   { explanation := "保护对象之一，不能由其他利益的合法性代替。" }

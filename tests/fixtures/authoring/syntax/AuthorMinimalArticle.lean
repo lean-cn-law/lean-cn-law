@@ -2630,7 +2630,7 @@ open CnLaw.Organization in
   let tree := scopedPermission.syntax
   let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.contextualObject.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
+    if label.cat.objectBinding.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
   (tree.queryRule scopedPermission.model field .established facts (agreement := none)).toOption.any
     (·.status == .established) &&
     (wrong.queryRule scopedPermission.model field .established facts (agreement := none)).toOption.isNone &&
@@ -2651,7 +2651,7 @@ example : True := by
   let tree := scopedPermission.syntax
   let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.contextualObject.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
+    if label.cat.objectBinding.any (·.1 == ``scopedPermission.law) then node.withDependency .obj else node
   fail_if_success
     have := ClauseTree.scopedPredicateQuery wrong scopedPermission.model
       (clause_field scopedPermission.model.Shape.rule) scopedPermission.authority
@@ -3167,7 +3167,7 @@ formalized_article sharedNominalQualificationFixture retained_from .enacted2020 
       | NOUN model rule := qualifiedMembers.action
         | ADJ .adjunction condition qualified, { description := "Shared restriction.", adjunctDistribution := .distributive }
           | ADJ "eligible" => model qualified : ObjectId := ⟨"fixture.eligible"⟩ => { explanation := "Restriction." }
-        | NOUN as members
+        | NOUN
           | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
           | CCONJ "and"
           | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
@@ -3193,6 +3193,30 @@ formalized_article sharedNominalQualificationFixture retained_from .enacted2020 
   match collective.queryQualifiedMembers qualifiedMembers.model field .established (fun _ _ => .established) with
   | .error .invalidScope => true
   | _ => false
+
+-- Only the current member's model determines its identity. There is no
+-- parallel group list that can outlive a change to its node binding.
+#guard
+  let field := clause_field qualifiedMembers.model.Shape.rule
+  let replacement : ObjectId := ⟨"fixture.replaced"⟩
+  let tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := qualifiedMembers.syntax
+  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBinding.any (fun pair => pair.2 == qualifiedMembers.first) then
+      node.withObjectBinding (label.cat.objectBinding.map fun pair => (pair.1, replacement))
+    else node
+  let absent : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBinding.any (fun pair => pair.2 == qualifiedMembers.first) then
+      node.withObjectBinding none
+    else node
+  let facts := fun _ member => if member == replacement then FactStatus.established else .undetermined
+  (altered.queryQualifiedMembers qualifiedMembers.model field .established facts).toOption ==
+    some [(qualifiedMembers.action, replacement, .established),
+      (qualifiedMembers.action, qualifiedMembers.second, .undetermined)] &&
+  (match absent.queryQualifiedMembers qualifiedMembers.model field .established facts with
+    | .error .invalidScope => true
+    | _ => false)
 
 end WholePhraseConditions
 

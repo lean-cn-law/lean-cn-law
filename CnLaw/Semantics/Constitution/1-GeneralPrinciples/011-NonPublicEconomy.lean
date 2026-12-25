@@ -1065,7 +1065,7 @@ open CnLaw.Syntax in
 #guard (let tree := permitPrivateEconomy.syntax
   let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
     let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.contextualObject.any (·.1 == ``permitPrivateEconomy.privateScopeLaw) then node.withDependency .obj else node
+    if label.cat.objectBinding.any (·.1 == ``permitPrivateEconomy.privateScopeLaw) then node.withDependency .obj else node
   let facts : ScopedPredicateEvidence := ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩
   let field := clause_field permitPrivateEconomy.model.Shape.permission
   (tree.queryRule permitPrivateEconomy.model field .established facts (agreement := none)).toOption.any

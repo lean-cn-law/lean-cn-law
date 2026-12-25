@@ -534,10 +534,10 @@ open CnLaw.Objects in
 private def pairedFixture (relation : UD.DepRel := .compound)
     (conjunct : Bool := false) (ambiguous : Bool := false) : ClauseTree ReviewTypeBinding :=
   let qualifier := (ClauseTree.writtenToken .NOUN "context")
-    |>.withContextualObject (some (`context, ⟨"fixture.context"⟩))
+    |>.withObjectBinding (some (`context, ⟨"fixture.context"⟩))
   let qualifier := if conjunct then qualifier else qualifier.withDependency relation
   let other := (ClauseTree.writtenToken .NOUN "other")
-    |>.withContextualObject (some (`other, ⟨"fixture.other"⟩))
+    |>.withObjectBinding (some (`other, ⟨"fixture.other"⟩))
     |>.withDependency .compound
   let target := (ClauseTree.writtenToken .NOUN "target").withConditionInput `target (some ⟨"fixture.target"⟩)
   let target := if conjunct then target.withDependency .conj else target

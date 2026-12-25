@@ -212,7 +212,7 @@ private def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.
     let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | return []
     return parent.children.zipIdx.filterMap fun (sibling, i) => do
       guard (i != index)
-      let (name, object) ← sibling.value.cat.contextualObject
+      let (name, object) ← sibling.value.cat.objectBinding
       return (name, object, sibling.value.cat.dependency)
   return ⟨key, action, args, node.value.cat.dependency, localObjects⟩
 
@@ -957,7 +957,7 @@ private def ClauseTree.provisionContext? (tree : ClauseTree Component)
   let [modifier] := parent.children.filter fun node =>
     node.value.cat.dependency == some .nmod | none
   let values := modifier.subtrees.filterMap fun node =>
-    node.value.cat.contextualObject.map fun (_, key) => (node.value.cat.dependency, key)
+    node.value.cat.objectBinding.map fun (_, key) => (node.value.cat.dependency, key)
   let [(_, law)] := values.filter (fun (role, _) =>
     [some .compound, some .nmod].contains role) | none
   let [(_, provision)] := values.filter (fun (role, _) => role.isNone) | none
@@ -1215,7 +1215,7 @@ private def ConditionEvidence.forQualifiedMember [ObservedConditionInput Input]
     return fun facts => facts object member
   input _ _ observations := ObservedConditionInput.fromStatuses (observations.map (·.2))
 
-/-- Validate one actual named coordination under the selected rule.
+/-- Validate one actual coordination under the selected rule.
 Every local condition must be an explicitly distributive shared adjunct
 of that coordination. A move into one member's subtree is not a shared
 condition; a collective or unresolved reading must not be distributed. -/
@@ -1225,12 +1225,14 @@ private def ClauseTree.qualifiedMemberObjects (tree : ClauseTree Component)
   | .error problem => .error problem
   | .ok (_, part, _) => do
     let some view := part.layout.tree? (part.components.map (·.text)) | throw .invalidScope
-    let [(index, members)] := part.children.zipIdx.filterMap (fun (node, i) =>
-      node.value.cat.collectionObjects.map (i, ·)) | throw .invalidScope
-    let some group := view.subtreeAt ⟨[index]⟩ | throw .invalidScope
-    let some positions := Tree.coordinationMembers group | throw .invalidScope
-    unless members.length == positions.length && members.eraseDups.length == members.length do
-      throw .invalidScope
+    let [(index, positions)] := view.children.zipIdx.filterMap (fun (node, i) =>
+      (Tree.coordinationMembers node).map (i, ·)) | throw .invalidScope
+    let some group := part.children[index]? | throw .invalidScope
+    let members ← positions.mapM fun position => do
+      let some member := group.children[position]? | throw .invalidScope
+      let some (_, object) := member.value.cat.objectBinding | throw .invalidScope
+      return object
+    unless members.eraseDups.length == members.length do throw .invalidScope
     let conditions := part.positionedSubtrees.filterMap fun (path, node) =>
       if node.value.cat.conditionInput.isSome then some path.toList else none
     if conditions.isEmpty then throw .missingOperand

@@ -648,13 +648,10 @@ structure ClauseCategory (Component : Type u) where
   conditionSubject : Option Lean.Name := none
   /-- The selected predicate's typed key, independent of the displayed review. -/
   conditionObject : Option CnLaw.Objects.ObjectId := none
-  /-- The typed result of this node's authored coordination selection.
-  This records the existing binding at its source, not a second list
-  of legal objects or any assertion about their actual membership. -/
-  collectionObjects : Option (List CnLaw.Objects.ObjectId) := none
-  /-- A typed lexical model within a selected condition scope. Contextual
-  objects do not themselves become executable condition inputs. -/
-  contextualObject : Option (Lean.Name × CnLaw.Objects.ObjectId) := none
+  /-- The actual ObjectId model owned by this named source node.
+  A bound value is not an assertion of reference, membership, or a condition.
+  Each query derives its role from the realized syntax tree. -/
+  objectBinding : Option (Lean.Name × CnLaw.Objects.ObjectId) := none
   /-- The typed referent of this argument's own bound node. The role and
   its governing clause are resolved from the realized tree, not copied
   onto a predicate's evidence binding. -/
@@ -762,13 +759,9 @@ def withConditionInput (tree : ClauseTree Component) (name : Lean.Name)
     (conditionObject : Option CnLaw.Objects.ObjectId := none) : ClauseTree Component :=
   annotate (fun c => { c with conditionInput := some name, conditionObject }) tree
 
-def withCollectionObjects (tree : ClauseTree Component)
-    (collectionObjects : Option (List CnLaw.Objects.ObjectId)) : ClauseTree Component :=
-  annotate (fun c => { c with collectionObjects }) tree
-
-def withContextualObject (tree : ClauseTree Component)
+def withObjectBinding (tree : ClauseTree Component)
     (bound : Option (Lean.Name × CnLaw.Objects.ObjectId)) : ClauseTree Component :=
-  annotate (fun c => { c with contextualObject := bound }) tree
+  annotate (fun c => { c with objectBinding := bound }) tree
 
 def withObjectReferent (tree : ClauseTree Component) (referent : Option CnLaw.Objects.ObjectRef) :
     ClauseTree Component :=
@@ -3269,7 +3262,12 @@ private partial def lowerNamedModelWords (required : NameSet) (projections : Nam
           ← `($(org.id)))
       | none => pure (← `(ClauseTree.indexLexical $lowered $bound),
           value)
-    let lowered ← `(ClauseTree.withModelNames $lowered [``$bound])
+    -- Every named leaf already has one real typed payload and one source
+    -- occurrence. Use that same binding in every query, not a group copy or
+    -- a condition-dependent second identity.
+    let lowered ← `(ClauseTree.withObjectBinding (ClauseTree.withModelNames $lowered [``$bound])
+      (let value := $bound
+       by first | exact some (``$bound, value) | exact none))
     return (lowered.raw, words.push ⟨name, bound, ty, value, role.isSome, anchor, field, organization, none⟩)
   match tree with
   | .node info kind args =>
@@ -5108,16 +5106,6 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           (let value := $bound
            by first | exact some value | exact none))
       | none => pure tree
-    let tree ← match model with
-      | some key =>
-        if predicate && !mapping.isAnonymous && !inputs.isEmpty then do
-          let bound := mkIdentFrom key (mapping ++ key.getId)
-          let source := ns ++ mapping ++ key.getId
-          `(ClauseTree.withContextualObject $tree
-            (let value := $bound
-             by first | exact some ($(quote source), value) | exact none))
-        else pure tree
-      | none => pure tree
     let tree ← match condition with
       | some key =>
         if predicate && !mapping.isAnonymous then
@@ -5378,12 +5366,6 @@ private partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           let keys := plan.filterMap ConditionSlot.factKey?
           unless keys.length == plan.length do Macro.throwErrorAt id "expected object condition operands"
           evidence := #[[.objects keys]]
-        -- Make the existing typed coordination result accessible from its
-        -- own syntax node. Heterogeneous/non-object collections stay typed
-        -- models without becoming an ObjectId evidence collection.
-        let selected := mkIdentFrom id (mapping ++ id.getId)
-        child ← `(ClauseTree.withCollectionObjects $child
-          (by first | exact some $selected | exact none))
         child ← if governedGroup then `(model $id:ident : (type_of% $values) := $values => $child)
           else `(model $[$generatedOutput:generatedModelOutput]? $id : (type_of% $values) := $values => $child)
       | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
