@@ -1615,16 +1615,38 @@ def apply_mutant(source: str, mutant: MutantSpec) -> str:
 
 
 def _module_name_from_rel(module_rel: str) -> str:
-    return module_rel[:-5].replace("/", ".") if module_rel.endswith(".lean") else module_rel.replace("/", ".")
+    """Use the same canonical Lean name as source discovery and Lake."""
+    if __package__:
+        from .lean_module_path import module_name_for_path
+    else:
+        from lean_module_path import module_name_for_path
+    from pathlib import PurePosixPath
+    return module_name_for_path(PurePosixPath(module_rel))
+
+
+_header_cache = None
+
+
+def _actual_downstream_headers(root: Path, paths: list[str]) -> dict[str, set[str]]:
+    """One pinned Lean header reader, cached only while source stamps agree."""
+    global _header_cache
+    if _header_cache is None:
+        if __package__:
+            from .check_term_import_cycles import HeaderCache
+        else:
+            from check_term_import_cycles import HeaderCache
+        _header_cache = HeaderCache(prefer_native=True)
+    absolute = [str((root / rel).resolve()) for rel in paths]
+    # Parse even synthetic test graphs with the repository's pinned toolchain.
+    records = _header_cache.read(ROOT, absolute, {})
+    return dict(zip(paths, records, strict=True))
 
 
 def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
-    """Find directly compilable consumers, excluding aggregate roots and source fragments.
+    """Find direct consumers using the actual Lean header and canonical name.
 
-    CnLaw/CnLawNormVerify are Lake libraries; scripts/judgments contains standalone
-    witnesses. Compiling a witness checks its proofs but does not execute its `main`.
-    Standalone semantic regressions are compiled like witnesses. Keep the former
-    Semantics/Findings order, then append the additional consumers.
+    This remains a direct-only plan. Transitive compilation requires an
+    isolated topological rebuild, not a widened list of stale consumers.
     """
     if __package__:
         from .verification.lean_consumers import downstream_sources
@@ -1632,8 +1654,10 @@ def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
         from verification.lean_consumers import downstream_sources
 
     mod_name = _module_name_from_rel(module_rel)
-    importers = [rel for rel in downstream_sources(root)
-                 if rel != module_rel and _directly_imports((root / rel).read_text(encoding="utf-8"), mod_name)]
+    paths = list(downstream_sources(root))
+    graph = _actual_downstream_headers(root, paths)
+    importers = [rel for rel, dependencies in graph.items()
+                 if rel != module_rel and mod_name in dependencies]
     return sorted(importers, key=lambda rel: (
         0 if rel.startswith("CnLaw/Semantics/") else 1 if rel.startswith("CnLaw/Findings/") else 2,
         rel,
@@ -1660,8 +1684,15 @@ def _downstream_unchecked_sources(module_rel: str, root: Path) -> list[str]:
     # CnLaw/Generated/*/NormVerify.lean entries, which are discovered above.
     rel = "scripts/norm_verify_witnesses.lean"
     path = root / rel
-    if path.is_file() and _directly_imports(path.read_text(encoding="utf-8"), _module_name_from_rel(module_rel)):
-        return [rel]
+    if path.is_file():
+        if __package__:
+            from .check_term_import_cycles import header_imports
+        else:
+            from check_term_import_cycles import header_imports
+        dependencies, = header_imports(ROOT, [str(path.resolve())])
+        if _module_name_from_rel(module_rel) in dependencies:
+            return [rel]
+
     return []
 
 

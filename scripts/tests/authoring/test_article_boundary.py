@@ -118,7 +118,12 @@ class ArticleBoundary(unittest.TestCase):
             return source[start:source.index("formalized_article ", start + 1)]
 
         group = declaration("collectionExample")
-        source = (source[:source.index("formalized_article ")] + group
+        # Keep imports, namespace and edition setup, not the #guard_msgs
+        # wrapper preceding the first deliberately invalid article. Slicing
+        # at the first raw keyword would silently turn the positive example
+        # into a wrapped negative case.
+        prelude_end = source.index("\n-- Local evidence groups")
+        source = (source[:prelude_end] + "\n" + group
                   + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
         self.assertEqual(group.count(marker), 1)
 
@@ -128,6 +133,10 @@ class ArticleBoundary(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "Link.lean"
+            candidate.write_text(source, encoding="utf8")
+            positive = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                      capture_output=True, text=True)
+            self.assertEqual(positive.returncode, 0, positive.stdout + positive.stderr)
             for header, expected in [("| NOUN as members", 0),
                                      ("| NOUN as members as other", 1),
                                      # A grammatical link needs no collection, but it cannot

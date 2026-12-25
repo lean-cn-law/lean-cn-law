@@ -472,7 +472,7 @@ class DownstreamDiscoveryTests(unittest.TestCase):
         direct = f"import {module}\n"
         files = {
             "CnLaw/Semantics/Target.lean": direct,
-            "CnLaw/Semantics/B.lean": f"import Std {module} -- comment\n",
+            "CnLaw/Semantics/B.lean": f"import Std\nimport {module} -- comment\n",
             "CnLaw/Semantics/A.lean": f"import /- comment -/ {module}\n",
             "CnLaw/Findings/F.lean": direct,
             "CnLaw/Generated/G.lean": direct,
@@ -486,6 +486,8 @@ class DownstreamDiscoveryTests(unittest.TestCase):
             "CnLaw/Semantics/Comments.lean": f"/- outer /- nested -/\n{direct}-/\n-- {direct}",
             "CnLaw/Semantics/String.lean": f'def text := "\n{direct}"\n',
             "CnLaw/Semantics/Prefix.lean": f"import {module}Extra\nimport {module}.Child\nimport {module}'\n",
+            "CnLaw/Semantics/Public.lean": f"module\npublic import {module}\n",
+            "CnLaw/Semantics/Meta.lean": f"module\nmeta import {module}\n",
             "CnLaw/Semantics/Transitive.lean": "import CnLaw.Semantics.A\n",
             "CnLaw.lean": direct,
             "CnLawNormVerify.lean": direct,
@@ -503,7 +505,7 @@ class DownstreamDiscoveryTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(source, encoding="utf-8")
             expected = [
-                "CnLaw/Semantics/A.lean", "CnLaw/Semantics/B.lean", "CnLaw/Findings/F.lean",
+                "CnLaw/Semantics/A.lean", "CnLaw/Semantics/B.lean", "CnLaw/Semantics/Meta.lean", "CnLaw/Semantics/Public.lean", "CnLaw/Findings/F.lean",
                 "CnLaw/Examples/E.lean", "CnLaw/Generated/G.lean", "CnLaw/Kernel/K.lean",
                 "CnLawNormVerify/N.lean", "scripts/judgments/witness.lean", "tests/semantics/Outputs.lean",
             ]
@@ -520,6 +522,14 @@ class DownstreamDiscoveryTests(unittest.TestCase):
             consumer = "tests/semantics/ReviewOutputs.lean"
             self.assertIn(consumer, smc.discover_direct_importers(f"CnLaw/Semantics/{owner}/{module}.lean"))
             self.assertNotIn(consumer, kernel_importers)
+
+    def test_numbered_article_import_is_a_real_dependency(self) -> None:
+        self.assertIn(
+            "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/047-CreativeFreedom.lean",
+            smc.discover_direct_importers(
+                "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+            ),
+        )
 
     def test_real_normverify_and_judgment_consumers(self) -> None:
         cases = (
