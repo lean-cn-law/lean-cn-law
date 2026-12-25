@@ -70,7 +70,7 @@ private structure RetainedExpansionState where
   let rows ← prepared.mapM fun child => lowerRetainedLine inlineModel defaults editions child retainedFields
   let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
   let (assembled, words) ← lowerNamedModelWords {} projections mapping.getId
-    (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
+    assembled.raw #[] none (some termScope)
   let mut seen : NameSet := {}
   for word in words do
     if seen.contains word.name.getId then
@@ -449,7 +449,7 @@ private def expandFormalizedArticle (ns : Name) (functions : NameSet) (rootModel
         pure (⟨reading.raw⟩, commands.push baseReading)
       else bindNamedSource reading evidence family editions articleWindows commands
       commands := withSource
-      let tree ← lowerNestedIndentedTerms tree.raw
+      let tree := tree.raw
       let reuseScope ← `(Terminology.editionRefs $family $editions)
       let termScope := if containsVersionedNode tree then none else some reuseScope
       -- A fixed tree owns the same lexical occurrences at every location.

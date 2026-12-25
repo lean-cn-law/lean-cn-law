@@ -33,7 +33,7 @@ private partial def layers (f : FileMap) (s : Syntax) : List Json :=
   let nested := s.getArgs.toList.flatMap (layers f)
   let kind := s.getKind
   let sentence := isSentence kind
-  if sentence || [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm].contains kind then
+  if sentence || kind == `CnLaw.Syntax.articleIndentedPhrase then
     let role := if sentence then "句子" else
       match s[1].getId.toString with
       | "S" => "从句"
@@ -78,7 +78,7 @@ run_cmd checkInheritedFields
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
     (parent : Syntax := .missing) : List Json :=
-  let owner := if [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm].contains s.getKind || isSentence s.getKind then
+  let owner := if s.getKind == `CnLaw.Syntax.articleIndentedPhrase || isSentence s.getKind then
     some ((f.toPosition (s.getPos?.getD ⟨0⟩)).line, quotation s)
     else owner
   let finding := fun (tag quote reason : String) =>

@@ -1867,32 +1867,6 @@ def lowerIndentedLine (line : TSyntax `articleIndentedLine)
   return (← lowerLineWithEvidence ⟨normalized⟩ mapping (path := path) (subject := subject)
     (retainedFields := retainedFields)).1
 
-syntax:max (name := articleIndentedTerm) withPosition(
-  "(|" ident ("." ident)* colGt many1Indent(ppLine colEq articleIndentedLine)
-  (colGt "," term:max)? ")") : term
-
-private def lowerIndentedTerm (tree : TSyntax `term) : MacroM (TSyntax `term) := do
-  let `((| $tag:ident $[. $marks:ident]* $children:articleIndentedLine* $[, $review:term]?)) := tree
-    | Macro.throwErrorAt tree "expected an indented tree"
-  let native ← children.mapIdxM (fun index child => lowerIndentedLine child (path := .num `inheritedRelation index))
-  let tree ← lowerPhraseTags tag marks native
-  attachPhraseReview tree review
-
-@[macro articleIndentedTerm] private def expandIndentedTerm : Macro :=
-  fun stx => return (← lowerIndentedTerm ⟨stx⟩).raw
-
-/-- AI: Lower nested indented phrases before collecting their named model fields,
-including phrases inside an explicit Lean expression. -/
-partial def lowerNestedIndentedTerms (tree : Syntax) : MacroM Syntax := do
-  if tree.isOfKind `CnLaw.Syntax.articleIndentedTerm then
-    let lowered ← lowerIndentedTerm ⟨tree⟩
-    lowerNestedIndentedTerms lowered.raw
-  else
-    match tree with
-    | .node info kind children =>
-      return .node info kind (← children.mapM lowerNestedIndentedTerms)
-    | other => pure other
-
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
   (articleModelIntro ident (":" term:max)? " := " term:max)?

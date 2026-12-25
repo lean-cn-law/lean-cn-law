@@ -15,9 +15,9 @@ open CnLaw.Syntax CnLaw.Objects
 -- Parse, without elaborating, to detect revival of either retired spelling.
 run_cmd do
   let env ← Lean.getEnv
-  for (before, after) in [("(| S\n  | VERB \"x\"", " => {})"),
-      ("(| S\n  | ADP .adjunction", "\n    | ADP \"x\")")] do
-    let parse := fun text => Lean.Parser.runParserCategory env `term text
+  for (before, after) in [("| VERB \"x\"", " => {}"),
+      ("| ADP .adjunction", "\n  | ADP \"x\"")] do
+    let parse := fun text => Lean.Parser.runParserCategory env `articleIndentedLine text
     unless (parse (before ++ after)).isOk do throwError "invalid control"
     if (parse (before ++ " condition_input" ++ after)).isOk then
       throwError "retired condition syntax accepted"
@@ -42,43 +42,50 @@ run_cmd do
 -- Native conjunction replaces the retired binary punctuation-pair interfaces.
 run_cmd do
   let env ← Lean.getEnv
-  let parse := fun text => Lean.Parser.runParserCategory env `term text
+  let parse := fun text => Lean.Parser.runParserCategory env `articleIndentedLine text
   for (current, retired) in [
-      ("(| VERB\n  | VERB\n    | VERB \"x\")",
-       "(| VERB\n  | VERB [coordination]\n    | VERB \"x\")"),
-      ("(| VERB\n  | PUNCT \"、\" [left] at_slot coord , {})",
-       "(| VERB\n  | PUNCT \"、\" [left, right] at_slot coord , {})")] do
+      ("| VERB\n  | VERB\n    | VERB \"x\"",
+       "| VERB\n  | VERB [coordination]\n    | VERB \"x\""),
+      ("| VERB\n  | PUNCT \"、\" [left] at_slot coord , {}",
+       "| VERB\n  | PUNCT \"、\" [left, right] at_slot coord , {}")] do
     unless (parse current).isOk do throwError "invalid coordination control"
     if (parse retired).isOk then throwError "retired punctuation-pair syntax accepted"
+
+-- The independent term-level duplicate tree syntax is retired.
+run_cmd do
+  let env ← Lean.getEnv
+  if (Lean.Parser.runParserCategory env `term "(| S\n  | NOUN \"x\")").isOk then
+    throwError "retired standalone article-tree term accepted"
+
+edition_family for registered "fixture-author-minimal" titled "最小作者示例" where
+  enacted ("2020-01-01", 20200101)
 
 -- Local evidence groups need neither a subordinate clause nor a second operation.
 /-- error: expected a predicate head or conjunct in the condition -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone1 retained_from .enacted2020 where
+  | S rejected source 901 "1"
     | NOUN .any
       | NOUN "a" => model first : ObjectId := ⟨"a"⟩ => {}
-      | NOUN "b" .obj => model second : ObjectId := ⟨"b"⟩ => {})
+      | NOUN "b" .obj => model second : ObjectId := ⟨"b"⟩ => {}
 /-- error: expected separate condition operands -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone2 retained_from .enacted2020 where
+  | S rejected source 902 "1"
     | VERB condition
       | ADV "x" .advmod
-      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {})
+      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {}
 /-- error: duplicate condition reading -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone3 retained_from .enacted2020 where
+  | S rejected source 903 "1"
     | VERB .any model combine := ConditionGrouping.all
       | ADV "x" .advmod => model qualifier : ObjectId := ⟨"x"⟩ => {}
-      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {})
+      | VERB "y" => model action : ObjectId := ⟨"y"⟩ => {}
 
 -- The authoring prefix must not reserve an ordinary Lean name.
 example (model : Nat → Nat) : model (1 + 0) = model 1 := rfl
 
-edition_family for registered "fixture-author-minimal" titled "最小作者示例" where
-  enacted ("2020-01-01", 20200101)
 
 -- A simple predication exposes its arguments in source order. The caller
 -- may supply a different record, so validate its values, not the constants.
@@ -1247,23 +1254,23 @@ open CnLaw.Organization in
 
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone4 retained_from .enacted2020 where
+  | S rejected source 904 "1"
     | NOUN .any
       | ADJ condition second
         | ADJ "a" => model first : ObjectId := ⟨"a"⟩ => {}
       | NOUN condition second
-        | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {})
+        | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {}
 
 -- A second argument cannot be discarded as though it were an adjunct.
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone5 retained_from .enacted2020 where
+  | S rejected source 905 "1"
     | NOUN condition
       | VERB .obj
         | VERB "a" => model first : ObjectId := ⟨"a"⟩ => {}
-      | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {})
+      | NOUN "b" => model second : ObjectId := ⟨"b"⟩ => {}
 
 -- Relation arguments are part of the returned model. Its operator is not.
 formalized_article relationArguments retained_from .enacted2020 where

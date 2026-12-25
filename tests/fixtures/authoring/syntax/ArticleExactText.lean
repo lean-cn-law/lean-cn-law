@@ -27,18 +27,14 @@ private def sourceReview : OrderedSourceMapping (model sourceText) ReviewTypeBin
 
 -- Artificial text: one tree, a supporting condition, a comma and a focal clause.
 private def compound : ClauseTree ReviewTypeBinding :=
-  (| VERB
-    | VERB
-      | NOUN "材料"
-      | ADJ "齐全"
-      | PART "的"
-    | PUNCT "，"
-    | VERB
-      | NOUN "机关"
-      | AUX "应当"
-      | VERB "登记"
-    | PUNCT "。"
-    , { formalization := fun node => node.withClauseLink .conditional (some 0) (some 2) })
+  let phrase := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .VERB .projection
+  (phrase [
+    phrase [ClauseTree.writtenToken .NOUN "材料", ClauseTree.writtenToken .ADJ "齐全",
+      ClauseTree.writtenToken .PART "的"],
+    ClauseTree.writtenToken .PUNCT "，",
+    phrase [ClauseTree.writtenToken .NOUN "机关", ClauseTree.writtenToken .AUX "应当",
+      ClauseTree.writtenToken .VERB "登记"],
+    ClauseTree.writtenToken .PUNCT "。"]).withClauseLink .conditional (some 0) (some 2)
 
 private def compoundModel := model "材料齐全的，机关应当登记。"
 

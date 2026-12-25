@@ -1,19 +1,24 @@
 -- @audit-tag semantic-completeness
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Syntax.SemanticCompleteness
 open CnLaw.Semantics.Constitution.PersonalFreedom
 
+edition_family for registered "fixture-completeness-errors" titled "合成拒绝语法夹具" where
+  enacted ("2020-01-01", 20200101)
+
 /-- error: a material token cannot inherit a grammar-only relation as its model -/
 #guard_msgs in
-#check
-  (| VERB
+formalized_article rejectedStandalone1 retained_from .enacted2020 where
+  | S rejected source 901 "1"
     | VERB
-      | VERB "审查"
-      | NOUN "单位" []
-      | VERB "决定" .conj)
+      | VERB
+        | VERB "审查"
+        | NOUN "单位" []
+        | VERB "决定" .conj
 
 /-! Audited inputs: Article 2(3) shared conditions and Article 37(3) actions.
 Unlisted provisions do not yet have semantic-completeness certification. -/
@@ -26,11 +31,11 @@ Unlisted provisions do not yet have semantic-completeness certification. -/
 
 /-- error: expected a single typed condition predicate -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone2 retained_from .enacted2020 where
+  | S rejected source 902 "1"
     | VERB condition
       | VERB "决定" => ClauseTree.writtenToken .VERB "决定"
-      | VERB "执行" .conj => model action : ObjectId := ⟨"test.execution"⟩ => {})
+      | VERB "执行" .conj => model action : ObjectId := ⟨"test.execution"⟩ => {}
 
 -- Both decisions have the same spelling, but each evidence key belongs to its own path.
 private def decisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) : Bool :=

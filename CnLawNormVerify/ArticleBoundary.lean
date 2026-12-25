@@ -33,8 +33,7 @@ private partial def handSlot (stx : Syntax) : Bool :=
 
 private partial def opaqueNodes (stx : Syntax) : Array Syntax :=
   if ([`CnLaw.Syntax.articleNodeModel, `CnLaw.Syntax.articleParentRelationLeaf,
-       `CnLaw.Syntax.articleWrittenLinkedLeaf].contains stx.getKind && handSlot stx) ||
-     stx.isOfKind `CnLaw.Syntax.articleIndentedTerm then
+       `CnLaw.Syntax.articleWrittenLinkedLeaf].contains stx.getKind && handSlot stx) then
     #[stx]
   else stx.getArgs.flatMap opaqueNodes
 

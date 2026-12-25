@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 open CnLaw.Syntax CnLaw.LegalModel
 
@@ -129,22 +130,25 @@ private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBi
     [(argumentFixture .acl).withDependency .acl, ClauseTree.writtenToken .NOUN "甲",
       ClauseTree.writtenToken .NOUN "乙"]).relativeHeadAt? ⟨[0]⟩).isNone
 
+edition_family for registered "fixture-shared-adjunct-errors" titled "合成拒绝语法夹具" where
+  enacted ("2020-01-01", 20200101)
+
 -- Same words as a predicate pair, but the second action is attached as an object.
 /-- error: expected a predicate head or conjunct in the condition -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone1 retained_from .enacted2020 where
+  | S rejected source 901 "1"
     | VERB
       | S .conditional condition
         | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approval"⟩ => {}
         | VERB "执行" .obj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.execution"⟩ => {}
       | VERB
-        | VERB "逮捕")
+        | VERB "逮捕"
 
 /-- error: ambiguous condition predicates require a grouping -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone2 retained_from .enacted2020 where
+  | S rejected source 902 "1"
     | VERB
       | S .conditional condition
         | VERB
@@ -152,55 +156,55 @@ private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBi
           | VERB "决定" .conj => model authorize : CnLaw.Objects.ObjectId := ⟨"test.decision"⟩ => {}
         | VERB "执行" => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.execution"⟩ => {}
       | VERB
-        | VERB "逮捕")
+        | VERB "逮捕"
 
 -- An ordinary coordination has no evidence operation. Explicit connectives
 -- require separate operands, and mixed readings need different tree levels.
 /-- error: expected separate condition operands -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone3 retained_from .enacted2020 where
+  | S rejected source 903 "1"
     | VERB
       | VERB "批准"
       | CCONJ "或者" .any
-      | VERB "决定" .conj)
+      | VERB "决定" .conj
 
 /-- error: nest mixed condition groups explicitly -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone4 retained_from .enacted2020 where
+  | S rejected source 904 "1"
     | VERB
       | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
       | CCONJ "或者" .any
       | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {}
       | CCONJ "并" .all
-      | VERB "执行" .conj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.executeCase"⟩ => {})
+      | VERB "执行" .conj => model executeCase : CnLaw.Objects.ObjectId := ⟨"test.executeCase"⟩ => {}
 
 /-- error: misplaced condition coordinator -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone5 retained_from .enacted2020 where
+  | S rejected source 905 "1"
     | VERB
       | CCONJ "或者" .any
       | VERB "批准" => model approve : CnLaw.Objects.ObjectId := ⟨"test.approve"⟩ => {}
-      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {})
+      | VERB "决定" .conj => model decideCase : CnLaw.Objects.ObjectId := ⟨"test.decideCase"⟩ => {}
 
 /-- error: expected one focal sibling for the clause relation -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone6 retained_from .enacted2020 where
+  | S rejected source 906 "1"
     | VERB
       | S .conditional
         | VERB "批准"
       | VERB
         | VERB "执行"
       | VERB
-        | VERB "决定")
+        | VERB "决定"
 
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone7 retained_from .enacted2020 where
+  | S rejected source 907 "1"
     | VERB
       | ADP .adjunction condition
         | ADP "依照"
@@ -208,12 +212,12 @@ private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBi
       | ADP .adjunction condition
         | NOUN "途径" => model route : CnLaw.Objects.ObjectId := ⟨"route"⟩ => {}
       | VERB
-        | VERB "管理")
+        | VERB "管理"
 
 /-- error: condition must name a unique operand within this scope -/
 #guard_msgs in
-#check
-  (| S
+formalized_article rejectedStandalone8 retained_from .enacted2020 where
+  | S rejected source 908 "1"
     | VERB
       | ADP .adjunction condition
         | ADP "依照"
@@ -222,7 +226,7 @@ private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBi
       | ADP .adjunction condition
         | NOUN "途径" => model route : CnLaw.Objects.ObjectId := ⟨"route"⟩ => {}
       | VERB
-        | VERB "管理")
+        | VERB "管理"
 
 -- The same operand can be selected on different constituents. Changing the
 -- grammatical attachment alone does not select it as a legal condition.
@@ -273,9 +277,10 @@ private def clausalSubjectModel :=
 
 /-- error: an inherited relation requires one relation on the direct parent -/
 #guard_msgs in
-#check
-  (| VERB
-    | PART "的" [] , { explanation := "没有父关系。" })
+formalized_article rejectedStandalone9 retained_from .enacted2020 where
+  | S rejected source 909 "1"
+    | VERB
+      | PART "的" [] , { explanation := "没有父关系。" }
 
 -- A source candidate may have arbitrarily many direct conjuncts. The
 -- separator display is derived from the realized tree, not stated as a model.
