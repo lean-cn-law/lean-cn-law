@@ -1664,6 +1664,67 @@ def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
     ))
 
 
+def discover_affected_importers(module_rel: str, root: Path = ROOT) -> list[str]:
+    """Return all reachable consumers in dependency order, including necessary relays.
+
+    Use canonical module names and the pinned Lean header parser. Aggregate
+    module files are allowed as relays, but do not add them solely because
+    they import the changed module: only retain those on a reachable path
+    ending in a real compilable consumer.
+    """
+    if __package__:
+        from .verification.lean_consumers import downstream_sources
+    else:
+        from verification.lean_consumers import downstream_sources
+
+    consumers = set(downstream_sources(root))
+    # Aggregate roots can re-export the affected source to a standalone
+    # witness. They are dependencies, not automatically an extra test.
+    roots = {p for p in ("CnLaw.lean", "CnLawNormVerify.lean")
+             if (root / p).is_file()}
+    paths = sorted(consumers | roots | {module_rel})
+    headers = _actual_downstream_headers(root, paths)
+    module_paths = {_module_name_from_rel(rel): rel for rel in paths
+                    if rel in roots or rel.startswith(("CnLaw/", "CnLawNormVerify/"))}
+    dependencies = {rel: {module_paths[name] for name in imports if name in module_paths}
+                    for rel, imports in headers.items()}
+    reverse: dict[str, set[str]] = {}
+    for rel, imports in dependencies.items():
+        for dep in imports:
+            reverse.setdefault(dep, set()).add(rel)
+    reached = {module_rel}
+    pending = [module_rel]
+    while pending:
+        for rel in reverse.get(pending.pop(), ()):
+            if rel not in reached:
+                reached.add(rel)
+                pending.append(rel)
+
+    # A relay belongs in the plan only where an actual consumer needs it.
+    needed = (reached & consumers) - {module_rel}
+    pending = list(needed)
+    while pending:
+        for dep in dependencies[pending.pop()] & reached - {module_rel}:
+            if dep not in needed:
+                needed.add(dep)
+                pending.append(dep)
+
+    def order(rel: str):
+        return (0 if rel.startswith("CnLaw/Semantics/") else
+                1 if rel.startswith("CnLaw/Findings/") else 2, rel)
+
+    result: list[str] = []
+    remaining = set(needed)
+    while remaining:
+        ready = sorted((rel for rel in remaining
+                        if not (dependencies[rel] & remaining)), key=order)
+        if not ready:
+            raise ValueError("Cyclic downstream compilation plan")
+        result.extend(ready)
+        remaining.difference_update(ready)
+    return result
+
+
 def direct_imports(source: str) -> set[str]:
     masked = mask_lean_source(source)
     return {
@@ -1779,11 +1840,13 @@ def _populate_olean_symlink_overlay(
     lake_lean_lib: Path,
     olean_root: Path,
     override_rel: str,
+    downstream_rels: list[str] | None = None,
 ) -> None:
     """Create a read-only symlink mirror of `.lake/build/lib/lean` excluding `override_rel`."""
     if not lake_lean_lib.exists():
         return
-    override_stem = Path(override_rel).with_suffix("").as_posix()
+    override_stems = {Path(rel).with_suffix("").as_posix()
+                      for rel in [override_rel, *(downstream_rels or [])]}
     for src in lake_lean_lib.rglob("*"):
         rel = src.relative_to(lake_lean_lib)
         dst = olean_root / rel
@@ -1792,7 +1855,8 @@ def _populate_olean_symlink_overlay(
             continue
         rel_posix = rel.as_posix()
         # Skip the overridden module's own .olean/.ilean/.olean.* artifacts so Lean loads the mutant.
-        if rel_posix == override_stem + ".olean" or rel_posix.startswith(override_stem + ".olean.") or rel_posix == override_stem + ".ilean":
+        if any(rel_posix == stem + ".olean" or rel_posix.startswith(stem + ".olean.")
+               or rel_posix == stem + ".ilean" for stem in override_stems):
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         if not dst.exists():
@@ -1831,6 +1895,7 @@ def _run_isolated_lean_compile(
                     root / ".lake" / "build" / "lib" / "lean",
                     olean_root,
                     olean_rel,
+                    downstream_rels,
                 )
                 olean_out.parent.mkdir(parents=True, exist_ok=True)
                 local_cmd = (
@@ -1861,10 +1926,19 @@ def _run_isolated_lean_compile(
                 checked.append(ds_rel)
                 # Prepend isolated temp olean_root INSIDE `lake env` so Lean resolves the mutated
                 # module's .olean + symlinked sibling .oleans ahead of .lake/build without touching repo.
-                ds_cmd = (
-                    "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean \"$2\"' _ "
-                    f"{shlex.quote(str(olean_root))} {shlex.quote(ds_rel)}"
-                )
+                if ds_rel.startswith(("CnLaw/", "CnLawNormVerify/")) or ds_rel in ("CnLaw.lean", "CnLawNormVerify.lean"):
+                    output = olean_root / Path(ds_rel).with_suffix(".olean")
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    ds_cmd = (
+                        "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean --root=\"$2\" -o \"$3\" \"$4\"' _ "
+                        f"{shlex.quote(str(olean_root))} {shlex.quote(str(root))} "
+                        f"{shlex.quote(str(output))} {shlex.quote(ds_rel)}"
+                    )
+                else:
+                    ds_cmd = (
+                        "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean \"$2\"' _ "
+                        f"{shlex.quote(str(olean_root))} {shlex.quote(ds_rel)}"
+                    )
                 try:
                     ds_proc = subprocess.run(
                         _lean_shell_cmd(ds_cmd, root=root),
@@ -1921,8 +1995,14 @@ def _run_isolated_lean_compile(
         f'local_out=$(lake env lean --root="$td/src" -o "$td/olean/{olean_rel}" "$td/src/{rel_clean}" 2>&1); rc=$?; '
         'if [ "$rc" -ne 0 ]; then printf "%s\\n" "$local_out"; exit "$rc"; fi; '
         f'for ds in {ds_arg}; do '
+        '  stem="${ds%.lean}"; rm -f "$td/olean/$stem.olean" "$td/olean/$stem.olean."* "$td/olean/$stem.ilean"; '
+        'done; '
+        f'for ds in {ds_arg}; do '
         '  echo "__CNLAW_DS_CHECK__:$ds"; '
-        '  ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$ds" 2>&1); drc=$?; '
+        '  case "$ds" in CnLaw/*|CnLawNormVerify/*|CnLaw.lean|CnLawNormVerify.lean) '
+        '    stem="${ds%.lean}"; mkdir -p "$(dirname "$td/olean/$stem.olean")"; '
+        '    ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean --root="$2" -o "$3" "$4"\' _ "$td/olean" "$PWD" "$td/olean/$stem.olean" "$ds" 2>&1); drc=$?;; '
+        '  *) ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$ds" 2>&1); drc=$?;; esac; '
         '  if [ "$drc" -ne 0 ]; then echo "__CNLAW_DS_FAIL__:$ds"; '
         '    if [ "$drc" -ne 1 ]; then echo "Lean process failure (exit $drc)"; fi; '
         '    printf "%s\\n" "$ds_out"; exit 0; fi; '
@@ -2214,7 +2294,7 @@ def run_module_mutation(
     selected = select_stratified_mutants(all_candidates, max_mutants, id_prefix=id_prefix)
     mutable_defs = sum(1 for d in declarations if d.kind in MUTABLE_DECL_KINDS and d.body_start_offset is not None)
     proof_decls = sum(1 for d in declarations if d.kind in PROOF_DECL_KINDS)
-    downstream_rels = discover_direct_importers(module_rel, root=root) if check_downstream else []
+    downstream_rels = discover_affected_importers(module_rel, root=root) if check_downstream else []
     unchecked_sources = _downstream_unchecked_sources(module_rel, root) if check_downstream else []
 
     if dry_run:
@@ -2225,6 +2305,7 @@ def run_module_mutation(
             "proof_decls_count": proof_decls,
             "candidates_generated": len(all_candidates),
             "downstream_importers": downstream_rels,
+            "downstream_strategy": "affected_import_closure" if check_downstream else "none",
             "downstream_unchecked_sources": unchecked_sources,
             "selected_mutants": [dataclasses.asdict(m) for m in selected],
         }
@@ -2283,6 +2364,7 @@ def run_module_mutation(
         "proof_decls_count": proof_decls,
         "candidates_generated": len(all_candidates),
         "downstream_importers": downstream_rels,
+        "downstream_strategy": "affected_import_closure" if check_downstream else "none",
         "downstream_unchecked_sources": unchecked_sources,
         "summary": _summarize_records(ordered_results),
         "mutants": ordered_results,
@@ -2353,6 +2435,7 @@ def run_benchmark(
             "strategy": "stratified_deterministic",
             "max_mutants_per_module": max_mutants_per_module,
             "check_downstream": check_downstream,
+            "downstream_strategy": "affected_import_closure" if check_downstream else "none",
         },
         "summary": {
             "departments_covered": len(module_entries),
@@ -2440,7 +2523,9 @@ def render_benchmark_report(payload: dict[str, Any]) -> str:
         f"- **实测工具链**：`{payload['lean_version']}`（基准提交 `{payload['git_head']}`）",
         f"- **覆盖范围**：中国现行法律体系全部 **{summary['departments_covered']} 大法律部门**（{summary['modules_benchmarked']} 个代表性旗舰模块）",
         f"- **抽样与隔离策略**：确定性分层轮询抽样（每模块上限 `{policy['max_mutants_per_module']}` 个，从 {summary['candidates_generated']} 个候选中确定性选取 {total} 个单点模型变异）；"
-        f"全过程仅在独立临时目录编译，零仓库原地修改；下游依赖复编检验：`{'开启' if policy['check_downstream'] else '关闭'}`。",
+        f"全过程仅在独立临时目录编译，零仓库原地修改；下游依赖复编检验：`{'开启' if policy['check_downstream'] else '关闭'}`。" +
+        ("（实际传递依赖顺序重建；仅编译证明，不含独立嵌入测试。）"
+         if policy.get("downstream_strategy") == "affected_import_closure" else ""),
         f"- **总体变异击杀率（Kill Rate）**：**`{killed} / {valid_total}`（`{kill_pct:.1f}%`）**",
         f"  - `KILLED`：**{killed}**（本模块定理击杀 **{killed_local}** + 下游模块定理击杀 **{killed_downstream}**）",
         f"  - `SURVIVED`（弱证明覆盖预警）：**{survived}**",
@@ -2943,13 +3028,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check-downstream",
         action="store_true",
-        help="Precheck direct consumers, then recompile against isolated mutant .olean. Includes CnLaw, "
-             "CnLawNormVerify and scripts/judgments; compilation only, without executing witness main.",
+        help="Discover affected consumers using actual Lean imports, then rebuild intermediates in dependency order "
+             "against isolated mutant artifacts. Compilation only, without executing witness main.",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="With --file: list deterministic generated mutants without invoking Lean.",
+        help="With --file: list deterministic generated mutants without compiling them (Lean parses dependency headers).",
     )
     parser.add_argument(
         "--referents-only",
@@ -3020,7 +3105,7 @@ def main(argv: list[str] | None = None) -> int:
             out_p.parent.mkdir(parents=True, exist_ok=True)
             out_p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         if args.check_downstream:
-            print(f"Direct downstream plan ({len(res['downstream_importers'])}; compile only, no witness main execution):")
+            print(f"Affected downstream plan (dependency-ordered; {len(res['downstream_importers'])}; compile only, no witness main execution):")
             for ds_rel in res["downstream_importers"]:
                 print(f"  {ds_rel}")
             for rel_source in res["downstream_unchecked_sources"]:

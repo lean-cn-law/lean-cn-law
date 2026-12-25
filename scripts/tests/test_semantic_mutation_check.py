@@ -523,6 +523,42 @@ class DownstreamDiscoveryTests(unittest.TestCase):
             self.assertIn(consumer, smc.discover_direct_importers(f"CnLaw/Semantics/{owner}/{module}.lean"))
             self.assertNotIn(consumer, kernel_importers)
 
+    @unittest.skipIf(smc.os.name == "nt", "native POSIX Lake fixture; WSL overlay has separate coverage")
+    def test_transitive_consumer_reads_rebuilt_intermediate(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "CnLaw").mkdir()
+            (root / "lean-toolchain").write_text((ROOT / "lean-toolchain").read_text(encoding="utf-8"), encoding="utf-8")
+            (root / "lakefile.lean").write_text("import Lake\nopen Lake DSL\npackage mutationfixture\nlean_lib CnLaw\n", encoding="utf-8")
+            source = "def mutationLimit : Nat := 3\n"
+            files = {
+                "CnLaw/A.lean": source,
+                "CnLaw/B.lean": "import CnLaw.A\ndef mutationDerived : Nat := mutationLimit\n",
+                "CnLaw/C.lean": "import CnLaw.B\ntheorem mutationCheck : mutationDerived = 3 := rfl\n",
+                "CnLaw.lean": "import CnLaw.C\n",
+            }
+            for rel, content in files.items():
+                (root / rel).write_text(content, encoding="utf-8")
+            subprocess.run(["lake", "build", "CnLaw"], cwd=root, check=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            before = (root / ".lake/build/lib/lean/CnLaw/B.olean").read_bytes()
+            plan = smc.discover_affected_importers("CnLaw/A.lean", root)
+            self.assertEqual(plan, ["CnLaw/B.lean", "CnLaw/C.lean"])
+            baseline = smc._run_isolated_lean_compile(source, root=root, module_rel="CnLaw/A.lean",
+                                                      downstream_rels=plan)
+            self.assertEqual((baseline[0], baseline[2], baseline[4]), (0, None, plan), baseline)
+            offset = source.index("3")
+            mutant = smc.MutantSpec("fixture", "fixture", "CnLaw/A.lean", "mutationLimit",
+                                   1, 1, 1, "fixture", "literal", offset, offset + 1, "3", "4")
+            result = smc._evaluate_one_mutant(source, mutant, smc.parse_declarations(source),
+                                             root=root, timeout_sec=90, downstream_rels=plan)
+            self.assertEqual((result["status"], result["kill_stage"], result["killed_by_module"]),
+                             ("KILLED", "downstream", "CnLaw/C.lean"), result)
+            self.assertEqual(result["killed_by_declarations"], ["mutationCheck"])
+            self.assertEqual(result["downstream_checked"], plan)
+            self.assertEqual((root / ".lake/build/lib/lean/CnLaw/B.olean").read_bytes(), before)
+            self.assertEqual((root / "CnLaw/A.lean").read_text(encoding="utf-8"), source)
+
     def test_numbered_article_import_is_a_real_dependency(self) -> None:
         self.assertIn(
             "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/047-CreativeFreedom.lean",
@@ -551,7 +587,13 @@ class DownstreamDiscoveryTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             compile_lean.assert_not_called()
             payload = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(payload["downstream_importers"], ["CnLaw/Generated/CivilCommercial/NormVerify.lean", "tests/semantics/CreditorRevocationDeadline.lean"])
+            plan = payload["downstream_importers"]
+            for consumer in ("CnLaw/Generated/CivilCommercial/NormVerify.lean",
+                             "tests/semantics/CreditorRevocationDeadline.lean",
+                             "CnLaw/Generated/NormVerify.lean"):
+                self.assertIn(consumer, plan)
+            self.assertLess(plan.index("CnLaw/Generated/CivilCommercial/NormVerify.lean"),
+                            plan.index("CnLaw/Generated/NormVerify.lean"))
             self.assertEqual(payload["downstream_unchecked_sources"], ["scripts/norm_verify_witnesses.lean"])
             self.assertNotIn("baseline_ok", payload)
             self.assertIn("Not compiled independently", stdout.getvalue())
@@ -1038,9 +1080,15 @@ class DownstreamExecutionTests(unittest.TestCase):
         # A shell function checks argv only. No Lean compilation is claimed here.
         stub = '''lake() {
   if [ "$2" = lean ]; then return 0; fi
-  [ "$1" = env ] && [ "$2" = sh ] && [ "$3" = -c ] &&
-    [ "$4" = 'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"' ] &&
-    [ "$5" = _ ] && [ -d "$6" ] && [ -f "$7" ]
+  [ "$1" = env ] && [ "$2" = sh ] && [ "$3" = -c ] && [ "$5" = _ ] || return 1
+  [ -d "$6" ] || return 1
+  case "$4" in
+    'LEAN_PATH="$1:$LEAN_PATH" exec lean --root="$2" -o "$3" "$4"')
+      [ -d "$7" ] && [ -d "$(dirname "$8")" ] && [ -f "$9" ] &&
+        [ "$8" = "$6/${9%.lean}.olean" ] ;;
+    'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"') [ -f "$7" ] ;;
+    *) return 1 ;;
+  esac
 }
 '''
         run_process = subprocess.run
