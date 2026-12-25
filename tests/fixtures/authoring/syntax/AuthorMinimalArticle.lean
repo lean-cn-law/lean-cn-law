@@ -3068,6 +3068,20 @@ formalized_article reorderedPredicateFixture retained_from .enacted2020 where
 #guard reorderedPredicate.frame.predicate == reorderedPredicate.action
 #guard reorderedPredicate.frame.object == reorderedPredicate.system
 
+-- Review-only particles convey the grammatical relation without supplying
+-- another semantic operand or overriding the actual head-first order.
+formalized_article nominalParticleFixture retained_from .enacted2020 where
+  | S nominalParticle source 73 "1"
+    | NOUN model qualified := PropertyAttribution.mk
+      | NOUN "collective" .compound =>
+          model modifier : ObjectId := ⟨"fixture.collective"⟩ => { explanation := "Modifier." }
+      | NOUN "economy" =>
+          model head : ObjectId := ⟨"fixture.economy"⟩ => { explanation := "Head." }
+      | PART "of", { explanation := "Grammatical particle.", value := .fromSyntax }
+
+#guard nominalParticle.qualified.subject == nominalParticle.head
+#guard nominalParticle.qualified.property == nominalParticle.modifier
+
 end CnLaw.MovingCitation
 
 open Lean Elab Command CnLaw.Syntax

@@ -23,23 +23,18 @@ formalized_article article8
     -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
     | NOUN .nsubj model actor : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩
       -- AI 层级原文：名词短语｜农村集体经济组织
-      | NOUN "农村" =>
+      | NOUN "农村" .compound =>
           model ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
             { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。" }
-      | NOUN "集体" =>
+      | NOUN "集体" .compound =>
           model collectiveScope := publicOwnershipFoundation.collectiveOwnership =>
             { explanation := "沿用第六条的集体所有制概念，不把家庭承包解释成家庭所有。" }
-      | NOUN "经济" =>
+      | NOUN "经济" .compound =>
           model economicScope := publicOwnershipFoundation.economicDomain =>
             { explanation := "限定组织的活动领域。" }
       | NOUN "组织",
           { explanation := "中心词指组织类别，不认定具体成员或法人登记。", value := .term ruralOperatingSystem.actor }
-      , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。"
-          formalization := fun node =>
-            model organizationCharacter :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨ruralOperatingSystem.actor, (ruralOperatingSystem.ruralScope, ruralOperatingSystem.collectiveScope,
-                ruralOperatingSystem.economicScope)⟩ => node }
+      , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。" }
     | VERB model predicate := Prod.mk  -- AI 层级原文：动词短语｜实行家庭承包经营为基础、统分结合的双层经营体制
       | VERB "实行" =>
           model implement : ObjectId := ⟨"cn.constitution.art8.implementsRuralOperatingSystem"⟩ =>
@@ -276,26 +271,21 @@ formalized_article article8
         | VERB "参加" =>
             model participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
               { explanation := "与农村集体经济组织的参加关系，不当然等同现行法上的登记成员身份。" }
-        | NOUN export_term ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
-          | NOUN "农村" =>
+        | NOUN export_term ruralCollectiveOrganizationTerm
+          model participatingOrganization : ObjectId := ruralOperatingSystem.actor
+          -- AI 层级原文：名词短语｜农村集体经济组织
+          | NOUN "农村" .compound =>
               model rightsRuralScope := ruralOperatingSystem.ruralScope =>
                 { explanation := "参加对象限于农村集体经济组织，不等同于住在农村。" }
-          | NOUN "集体" =>
+          | NOUN "集体" .compound =>
               model rightsCollectiveScope := ruralOperatingSystem.collectiveScope =>
                 { explanation := "限定组织类别，不直接认定集体成员资格。" }
-          | NOUN "经济" =>
+          | NOUN "经济" .compound =>
               model rightsEconomicScope := ruralOperatingSystem.economicScope =>
                 { explanation := "指参加关系的经济领域，不能因为是同一个地点就纳入。" }
-          | NOUN "组织" =>
-              model rightsOrganizationHead := ruralOperatingSystem.actor =>
-                { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。" }
-          , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。"
-              formalization := fun node =>
-                model participatingOrganization := boundedRuralRights.rightsOrganizationHead =>
-                model participantOrganizationCharacter :
-                  (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-                  ⟨participatingOrganization, (boundedRuralRights.rightsRuralScope,
-                    boundedRuralRights.rightsCollectiveScope, boundedRuralRights.rightsEconomicScope)⟩ => node }
+          | NOUN "组织",
+              { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。", value := .term boundedRuralRights.participatingOrganization }
+          , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。" }
         | PART "的", { explanation := "参加组织限定权利主体，不能仅据住所认定。",
                         value := .term boundedRuralRights.participates }
       | NOUN "劳动者" =>
@@ -534,39 +524,27 @@ formalized_article article8
             model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN model protection := protectAndSupport.protect  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
-          | NOUN .adjunction condition protectionHead  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
+          | NOUN .adjunction condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
             | NOUN  -- AI 层级原文：名词短语｜城乡集体经济组织
-              | NOUN "城乡" =>
+              | NOUN "城乡" .compound =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
                     { explanation := "城乡都纳入，不能以农村范围排除城镇。" }
-              | NOUN "集体" =>
+              | NOUN "集体" .compound =>
                   model protectedCollective := publicOwnershipFoundation.collectiveOwnership =>
                     { explanation := "此处限定组织类型，而不推定某个组织的权利。" }
-              | NOUN "经济" =>
+              | NOUN "经济" .compound =>
                   model protectedEconomicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "组织必须属于这里所说的集体经济领域。" }
               | NOUN "组织" =>
-                  model protectionHead : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩ =>
+                  model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩ =>
                     { explanation := "中心词指应保护的组织类别，不是国有经济。" }
-              , { description := "城乡均在保护范围，不等同为某个具名集体组织。"
-                  formalization := fun node =>
-                    model organizations := protectAndSupport.protectionHead =>
-                    model protectedOrganizationCharacter :
-                      (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-                      ⟨organizations, (protectAndSupport.territorialScope,
-                        protectAndSupport.protectedCollective, protectAndSupport.protectedEconomicDomain)⟩ => node }
-            | PART "的" =>
-                model belongingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  (fun aspect head => ⟨head, aspect⟩) =>
-                    { explanation := "组织是两项保护对象的归属主体。" }
+              , { description := "城乡均在保护范围，不等同为某个具名集体组织。" }
+            | PART "的", { explanation := "组织是两项保护对象的归属主体。", value := .fromSyntax }
           | ADJ .adjunction condition lawful  -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }
-            | PART "的" =>
-                model lawfulScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                  (fun aspect head => ⟨head, aspect⟩) =>
-                    { explanation := "合法分别限定权利和利益。" }
+            | PART "的", { explanation := "合法分别限定权利和利益。", value := .fromSyntax }
           | NOUN as protectedPair  -- AI 层级原文：名词短语｜权利和利益
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art8.protectedRights"⟩ =>
@@ -595,27 +573,20 @@ formalized_article article8
           | VERB "帮助" .conj =>
               model assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
                 { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
-        | NOUN  -- AI 层级原文：名词短语｜集体经济的发展
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜集体经济的
-            | NOUN "集体" =>
+        | NOUN model developmentCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜集体经济的发展
+          | NOUN .adjunction model collectiveEconomicScope := PropertyAttribution.mk
+            -- AI 层级原文：名词短语·修饰｜集体经济的
+            | NOUN "集体" .compound =>
                 model promotedCollective := publicOwnershipFoundation.collectiveOwnership =>
                   { explanation := "限定扶持对象是集体经济，不把具体组织的合法性条件套过来。" }
             | NOUN "经济" =>
                 model promotionDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "被促进的是集体经济，不是任一户的个案权益。" }
-            | PART "的" =>
-                model developmentOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  (fun collective domain development => ⟨development, (collective, domain)⟩) =>
-                    { explanation := "发展限于集体经济。" }
+            | PART "的", { explanation := "发展限于集体经济。", value := .fromSyntax }
           | NOUN "发展" =>
-              model developmentHead : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
+              model development : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
-          , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。"
-              formalization := fun node =>
-                model development := protectAndSupport.developmentHead =>
-                model developmentCharacter :
-                  (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  (protectAndSupport.developmentOf protectAndSupport.promotedCollective protectAndSupport.promotionDomain development) => node }
+          , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。" }
         , { description := "鼓励、指导、帮助都指向集体经济的发展，不是保护组织权利利益的同一谓语。"
             formalization := fun node =>
               model developmentSupport :
@@ -746,14 +717,19 @@ private def rule := boundedRuralRights.model.expected.rule
      (Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.guide),
      (Sum.inl protectAndSupport.state, Sum.inr protectAndSupport.development, protectAndSupport.assist)]
 
-#guard ruralOperatingSystem.organizationCharacter.subject == ruralOperatingSystem.actor
 #guard ruralOperatingSystem.levelCount == 2
 #guard ruralOperatingSystem.operationModes ==
   [ruralOperatingSystem.unifiedOperation, ruralOperatingSystem.separateOperation]
 #guard ruralOperatingSystem.unifiedOperation != ruralOperatingSystem.separateOperation
 
-#guard boundedRuralRights.participantOrganizationCharacter.property ==
-  ruralOperatingSystem.organizationCharacter.property
+#guard boundedRuralRights.rightsRuralScope == ruralOperatingSystem.ruralScope
+#guard boundedRuralRights.rightsCollectiveScope == ruralOperatingSystem.collectiveScope
+#guard boundedRuralRights.rightsEconomicScope == ruralOperatingSystem.economicScope
+#guard (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).countP
+  (fun row => row.tree.subtrees.any (fun n =>
+    Tree.tokens n == ["农村", "集体", "经济", "组织"] &&
+    n.children.map Tree.tokens == [["农村"], ["集体"], ["经济"], ["组织"]] &&
+    (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound))) == 2
 #guard boundedRuralRights.scopeBasis.subject == boundedRuralRights.statutoryScope
 open boundedRuralRights in
 #guard operationScope == [(land, none), (hill, none), (sideline, some sidelineHousehold)]
@@ -788,10 +764,14 @@ private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract
 #guard urbanCooperatives.ownershipForIndustryScope false (fun _ => .established)
   (fun aspect _ => if aspect == urbanCooperatives.urbanCooperation then .undetermined else .established) ==
   (.undetermined, none)
-#guard protectAndSupport.protectedOrganizationCharacter.subject == protectAndSupport.organizations
 #guard protectAndSupport.developmentCharacter.subject == protectAndSupport.development
-#guard protectAndSupport.developmentCharacter.property.1 ==
-  protectAndSupport.protectedOrganizationCharacter.property.2.1
+#guard protectAndSupport.developmentCharacter.property.subject == protectAndSupport.protectedEconomicDomain
+#guard protectAndSupport.developmentCharacter.property.property == protectAndSupport.protectedCollective
+#guard (article8.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).any
+  (fun row => row.tree.subtrees.any (fun n =>
+    Tree.tokens n == ["城乡", "集体", "经济", "组织"] &&
+    n.children.map Tree.tokens == [["城乡"], ["集体"], ["经济"], ["组织"]] &&
+    (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound)))
 
 private def limitedActions :=
   [(boundedRuralRights.operate, boundedRuralRights.land),

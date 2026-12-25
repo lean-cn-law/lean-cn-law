@@ -21,6 +21,14 @@ def protection := protectAndSupportHistory.ruleAt ⟨.amended2018, by decide⟩
 
 private def key (s : String) : ObjectId := ⟨"cn.constitution.art8." ++ s⟩
 
+-- Verify the actual nominal compound within the independently compared sentence.
+private def nominalQualifiers (source : LawSource.SourceText) (region : String) : Bool :=
+  projection.sentences.any fun sentence => sentence.source == source &&
+    sentence.tree.subtrees.any fun node =>
+      Tree.tokens node == [region, "集体", "经济", "组织"] &&
+      node.children.map Tree.tokens == [[region], ["集体"], ["经济"], ["组织"]] &&
+      (node.children.take 3).all (fun child => child.value.cat.dependency == some .compound)
+
 private def ruralValid : Bool :=
   let (prior, examples, subject, category, isOpen, area) := rural.expected
   prior.isEmpty && area == some (key "ruralContext") &&
@@ -66,8 +74,10 @@ private def rightsValid : Bool :=
   boundedRuralRights.holder == key "participatingRuralWorker" && boundedRuralRights.participates == key "participatesInRuralCollective" &&
     boundedRuralRights.participatingOrganization == key "ruralCollectiveEconomicOrganization" &&
     boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor &&
-    boundedRuralRights.participantOrganizationCharacter.property ==
-      (key "ruralScope", publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
+    nominalQualifiers rights.reading.source "农村" &&
+    boundedRuralRights.rightsRuralScope == key "ruralScope" &&
+    boundedRuralRights.rightsCollectiveScope == publicOwnershipFoundation.collectiveOwnership &&
+    boundedRuralRights.rightsEconomicScope == publicOwnershipFoundation.economicDomain &&
     boundedRuralRights.modality == m.rule.effect && boundedRuralRights.modality == .right &&
     boundedRuralRights.statutoryScope == key "statutoryActivityScope" && basis.subject == boundedRuralRights.statutoryScope &&
     basis.property == (key "applicableScopeLaw", key "prescribedScope") &&
@@ -93,9 +103,10 @@ private def protectionValid : Bool :=
   (protectAndSupport.syntax.fieldOccurrence? ``protectAndSupport.protect).isSome &&
     protectAndSupport.state == stateNature.subject && action == key "protectCollectiveOrganizations" &&
     protectAndSupport.organizations == key "urbanAndRuralCollectiveOrganizations" &&
-    protectAndSupport.protectedOrganizationCharacter.property ==
-      (key "urbanAndRuralScope", publicOwnershipFoundation.collectiveOwnership,
-       publicOwnershipFoundation.economicDomain) &&
+    nominalQualifiers protection.reading.source "城乡" &&
+    protectAndSupport.territorialScope == key "urbanAndRuralScope" &&
+    protectAndSupport.protectedCollective == publicOwnershipFoundation.collectiveOwnership &&
+    protectAndSupport.protectedEconomicDomain == publicOwnershipFoundation.economicDomain &&
     protectAndSupport.lawful == key "lawfulRightsAndInterests" && protectAndSupport.rights == key "protectedRights" &&
     protectAndSupport.interests == key "protectedInterests" &&
     [Organization.FactStatus.negated, .undetermined].all (fun status =>
@@ -107,8 +118,9 @@ private def protectionValid : Bool :=
       [protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
         (action, item, if item == confirmed then .established else .undetermined))) &&
     protectAndSupport.development == key "collectiveEconomicDevelopment" &&
-    protectAndSupport.developmentCharacter.property ==
-      (publicOwnershipFoundation.collectiveOwnership, publicOwnershipFoundation.economicDomain) &&
+    protectAndSupport.developmentCharacter.subject == protectAndSupport.development &&
+    protectAndSupport.developmentCharacter.property.subject == publicOwnershipFoundation.economicDomain &&
+    protectAndSupport.developmentCharacter.property.property == publicOwnershipFoundation.collectiveOwnership &&
     support ==
       ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
     protectAndSupport.developmentSupport.map (fun r => (r.participants true, r.participants false, r.property)) ==

@@ -4700,7 +4700,16 @@ private def directPredicateRole? (node : TSyntax `articleIndentedLine) : Option 
 Unrecognized, repeated or extra constituents are not silently selected. -/
 private def directRoleOrder? (children : Array (TSyntax `articleIndentedLine))
     (roles : Array (List Name)) : Option (Array Nat) := do
-  let members := children.toList.zipIdx.filter fun (node, _) => !coordinationSeparator node
+  let members := children.toList.zipIdx.filter fun (node, _) =>
+    !coordinationSeparator node &&
+      !(match node with
+        | `(articleIndentedLine| | $pos:ident $_:str $[. $_dep:ident]? , { $fields:structInstField,* }) =>
+          directPredicateRole? node == none &&
+            [`ADP, `PART, `PUNCT, `DET, `AUX, `CCONJ, `SCONJ].contains pos.getId &&
+            fields.getElems.any (fun field => match field with
+              | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
+              | _ => false)
+        | _ => false)
   guard (members.length == roles.size)
   let order ← roles.mapM fun candidates => do
     let [(_, index)] := members.filter (fun (node, _) =>
