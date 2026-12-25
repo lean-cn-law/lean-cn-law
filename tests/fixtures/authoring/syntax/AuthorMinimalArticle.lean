@@ -2749,9 +2749,9 @@ formalized_article roleFrameFixture retained_from .enacted2020 where
       | NOUN "agent" .nsubj => model agent : ObjectId := ⟨"fixture.agent"⟩ => { explanation := "Subject." }
       | VERB "act" => model act : ObjectId := ⟨"fixture.act"⟩ => { explanation := "Predicate." }
 
-#guard reorderedFrame.frame.subject == reorderedFrame.agent &&
-  reorderedFrame.frame.predicate == reorderedFrame.act &&
-  reorderedFrame.frame.object == reorderedFrame.target
+#guard (reorderedFrame.frame.subjectBinding?.bind (·.value)) == some reorderedFrame.agent &&
+  reorderedFrame.frame.predicate == some reorderedFrame.act &&
+  reorderedFrame.frame.membersAt? .obj == some [reorderedFrame.target]
 
 formalized_article retainedRoleFrameFixture retained_from .enacted2020 source 56 where
   | S retainedFrame source "1" retained_from .enacted2020 through .enacted2020
@@ -3466,4 +3466,22 @@ formalized_article classScopeFixture retained_from .enacted2020 where
 #guard (scopedFixture.rule.query.evaluate (⟨.established,
   fun id => if id == scopedFixture.second then .established else .negated⟩ :
     RuleCase (ObjectId → FactStatus))).toOption.map (·.status) == some .negated
+end ScopeFixture
+
+namespace ScopeFixture
+
+-- A type-parameterized evidence reader may take its binder implicitly.
+-- The generated source query instantiates that actual binder instead
+-- of accidentally supplying a type as the reader's first case value.
+formalized_article implicitEvidenceKeyArticle retained_from .enacted2020 where
+  | S implicitEvidenceKey source 919 "1" model result : CnLaw.NKind := .duty
+    | NOUN
+      | NOUN "事项"
+      , { formalization := fun node =>
+          model reader := (fun {Key : Type} (key : Key) => key) => node }
+
+#guard (implicitEvidenceKey.reader.query Nat).value 42 == 42
+#guard (implicitEvidenceKey.reader.queryAt .enacted2020 Nat).any (fun query =>
+  query.value 17 == 17)
+
 end ScopeFixture

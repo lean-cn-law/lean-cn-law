@@ -153,11 +153,11 @@ formalized_article article48
             | NOUN "男" => model maleComparator := equalLifeRights.men => { explanation := "本次对照的男子。" }
             | NOUN "女" => model femaleComparator := equalLifeRights.women => { explanation := "本次对照的妇女。" }
           | VERB export_term equalWorkPayTerm  -- AI 层级原文：动词短语｜同工同酬
-            | VERB model workComparison := Prod.mk condition  -- AI 层级原文：动词短语｜同工
+            | VERB as workComparison condition  -- AI 层级原文：动词短语｜同工
               | ADJ "同" =>
                   model sameWork : ObjectId := ⟨"cn.constitution.art48.sameWork"⟩ =>
                     { explanation := "所比较的实际工作是否相同，不能仅据岗位名称。" }
-              | NOUN "工" => model work := laborRights.labor => { explanation := "工作证据与同一对照双方对应。" }
+              | NOUN "工" .obj => model work := laborRights.labor => { explanation := "工作证据与同一对照双方对应。" }
             | VERB  -- AI 层级原文：动词短语｜同酬
               | ADJ "同" =>
                   model samePay : ObjectId := ⟨"cn.constitution.art48.samePay"⟩ =>
@@ -392,4 +392,19 @@ private def checkPay48 (k : EqualPayKey Nat) (woman man job wages : FactStatus) 
 #guard [{pair with atTime := 1}, {pair with woman := pair.man}, {pair with man := pair.woman},
         {pair with workComparison := pair.payComparison}, {pair with payComparison := pair.workComparison}].all
   fun other => checkPay48 other .established .established .established .negated == (.undetermined,.undetermined)
+open stateEqualityMeasures in
+#guard workComparison.predicate == some sameWork &&
+  (workComparison.singleBindingAt? .obj).bind (·.value) == some work &&
+  (stateEqualityMeasures.syntax.fieldOccurrence? ``stateEqualityMeasures.workComparison).any (fun (_, node) =>
+    node.value.cat.conditionInput == some ``stateEqualityMeasures.workComparison)
+
+#guard
+  let original := stateEqualityMeasures.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``stateEqualityMeasures.work then node.withDependency .advmod else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+  (changed.predicateFrameFor? ``stateEqualityMeasures.workComparison).any (fun frame =>
+    Observation.read frame (fun _ _ => FactStatus.established) == .undetermined)
+
 CNLAW-END-TESTS -/

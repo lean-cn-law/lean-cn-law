@@ -961,10 +961,18 @@ private def conditionAnchor? (line : TSyntax `articleIndentedLine) : MacroM (Opt
   let #[key] := keys | Macro.throwErrorAt line "duplicate condition anchor"
   -- A grouped collection can be observed by member identity or receive
   -- independent positional facts. Only the former is itself an input.
-  if line.raw[4].getArgs.any (·[0].getAtomVal == "as") then
-    if key.isSome || !line.raw[2].getArgs.any (fun mark => [`any, `all].contains mark[1].getId) then
-      Macro.throwErrorAt line "a collection condition requires a grouped collection"
-    return none
+  let named := line.raw[4].getArgs.filterMap fun spec =>
+    match (⟨spec⟩ : TSyntax `articlePhraseExport) with
+    | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
+    | _ => none
+  if !named.isEmpty then
+    if line.raw[2].getArgs.any (fun mark => [`any, `all].contains mark[1].getId) then
+      if key.isSome then Macro.throwErrorAt line "a collection condition requires a grouped collection"
+      return none
+    let #[id] := named | Macro.throwErrorAt line "a structural condition needs one named frame"
+    if key.any (·.getId != id.getId) then
+      Macro.throwErrorAt line "a structural condition must refer to its own source frame"
+    return some id.getId
   if (localOperand? line.raw).isSome then return none
   let models := phraseModels line.raw
   let attached ← attachedModelNames line
@@ -1180,8 +1188,9 @@ def sourcePredicateShape (children : Array (TSyntax `articleIndentedLine)) : Boo
 
 /-- A verbal phrase with a single overt governing verb and an
 explicit grammatical complement uses the same predicate frame as a clause. -/
-def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) : Bool :=
-  (children.filter (fun child => localWord `VERB child)).size == 1 &&
+def localPredicateShape (children : Array (TSyntax `articleIndentedLine)) (category : Name := `VERB) : Bool :=
+  (children.filter (fun child => if category == `ADP then localWord `ADP child
+    else localWord `VERB child || localWord `ADJ child)).size == 1 &&
     (children.map directPredicateRole?).any (fun role =>
       [some `obj, some `iobj, some `obl, some `ccomp, some `xcomp].contains role) &&
     !(children.any directConjunct)
@@ -1775,13 +1784,15 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
         let observed := exports.any (fun spec => spec.raw[0].getAtomVal == "condition")
         -- The condition already resolved a unique member of each subtree.
         -- Use that same binding for lookup, not all the words of its modifiers.
-        let qualifiedNominal := !observed && tag.getId == `NOUN && target.isNone &&
+        let qualifiedNominal := grouping.isNone && tag.getId == `NOUN && target.isNone &&
           nominalFrameShape (governed.getD children)
         let predicateGroup := !observed && target.isNone &&
           [`S, `VERB].contains tag.getId && predicateCoordinationShape children
-        let predicateFrame := !observed && target.isNone && !predicateGroup &&
+        let predicateFrame := grouping.isNone && target.isNone && !predicateGroup &&
           (tag.getId == `S && sourcePredicateShape children ||
-            tag.getId == `VERB && localPredicateShape children)
+            [`VERB, `ADP].contains tag.getId && localPredicateShape children tag.getId)
+        if observed && grouping.isNone && !(qualifiedNominal || predicateFrame) then
+          Macro.throwErrorAt line "a collection condition requires a grouped collection"
         let values ← if predicateGroup || predicateFrame then
           let source := mkIdentFrom id (mapping.str "syntax")
           let derive := mkIdentFrom id (if predicateGroup then `CnLaw.Syntax.ClauseTree.predicateFrames
@@ -1802,7 +1813,7 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           | none => pure frame
           | some ty => `(($frame : $ty))
         else fixedNominalGroup mapping id tag (governed.getD children) target
-        if observed then
+        if observed && !(qualifiedNominal || predicateFrame) then
           unless grouping.isSome do Macro.throwErrorAt id "missing collection grouping"
           if nested.contains true || selections.any (·.size > 1) then
             Macro.throwErrorAt id "grouped collection needs direct condition operands"
@@ -1818,8 +1829,16 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
           else if qualifiedNominal then
             pure (⟨(mkIdentFrom id `CnLaw.Syntax.SourceNominalFrame).raw⟩ : TSyntax `term)
           else `(type_of% $values)
-        child ← if governedGroup then `(model $id:ident : $modelType := $values => $child)
-          else `(model $[$generatedOutput:generatedModelOutput]? $id : $modelType := $values => $child)
+        if observed && (qualifiedNominal || predicateFrame) then
+          unless anchor == some id.getId && evidence.isEmpty && scopeKey.isNone do
+            Macro.throwErrorAt id "ambiguous structural condition"
+          let key := mkIdentFrom id (mapping ++ id.getId)
+          evidence := #[[.observation key]]
+          child ← `(model $[$generatedOutput:generatedModelOutput]? $id : $modelType := $values =>
+            ClauseTree.withConditionInput $child ``$key)
+        else
+          child ← if governedGroup then `(model $id:ident : $modelType := $values => $child)
+            else `(model $[$generatedOutput:generatedModelOutput]? $id : $modelType := $values => $child)
       | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $rhs:term) =>
         let value ← match ty with
           | none => pure rhs

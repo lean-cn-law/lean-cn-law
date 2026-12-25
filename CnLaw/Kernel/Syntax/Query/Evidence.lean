@@ -103,6 +103,15 @@ def SourceNominalFrame.directQualifications (frame : SourceNominalFrame) :
     List SourceNominalQualification :=
   frame.qualifications.filter (fun edge => edge.governed.source == frame.headBinding.source)
 
+/-- A qualified nominal condition observes the actual governed head
+and each directly attached qualification. Unresolved bindings never
+supply a successful empty conjunction. -/
+instance : Observation SourceNominalFrame (ObjectId → ObjectId → FactStatus) where
+  read frame observe :=
+    let edges := frame.directQualifications
+    if edges.isEmpty then .undetermined
+    else FactStatus.all (edges.map fun edge => observe edge.governed.value edge.modifier.value)
+
 def SourceNominalFrame.rebase (frame : SourceNominalFrame) (origin : GornAddress) : SourceNominalFrame :=
   ⟨origin * frame.source, frame.headBinding.rebase origin,
     frame.qualifications.map (·.rebase origin)⟩
@@ -228,7 +237,12 @@ def ClauseTree.nominalFrameFor? (tree : ClauseTree Component) (key : Lean.Name) 
     Option SourceNominalFrame := do
   let some (source, part) := tree.fieldOccurrence? key | none
   guard ([some (.lex .NOUN), some (.lex .PROPN)].contains part.value.cat.linguistic)
-  let frame ← part.localNominalFrame?
+  -- A selected named condition belongs to this root. Ignore only
+  -- that root marker during structural lookup, never a nested condition.
+  let selected := if part.value.cat.conditionInput == some key then
+      ClauseTree.annotate (fun category => { category with conditionInput := none }) part
+    else part
+  let frame ← ClauseTree.localNominalFrame? selected
   return frame.rebase source
 
 def ClauseTree.nominalFrame (tree : ClauseTree Component) (key : Lean.Name)

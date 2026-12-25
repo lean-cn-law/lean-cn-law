@@ -131,7 +131,7 @@ private def declareFixedSourceNodeQuery (queryName treeName readingName nodeName
     return
   if ← sourceQueryHasInstant nodeName then
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated time-indexed source-node query entry"]
-      def $query (Instant : Type) := SourceQuery.forNode $tree $reading ``$node ($node Instant)))
+      def $query (Instant : Type) := SourceQuery.forNode $tree $reading ``$node (@$node:ident Instant)))
   else if let some target ← directSourceQueryTarget? nodeName then
     let referred := mkIdent (target.str "query")
     Lean.Elab.Command.elabCommand (← `(@[legal_auxiliary "AI: generated source-node reference query entry"]
@@ -191,7 +191,7 @@ private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
         `(fun edition (Instant : Type) => do
           let some sentence := $selected edition | none
           let some (some bound) := $reader sentence.tree | none
-          SourceQuery.retainedNodeIn? sentence ``$node $slot (bound Instant))
+          SourceQuery.retainedNodeIn? sentence ``$node $slot (@bound Instant))
       else
         `(fun edition => do
           let some sentence := $selected edition | none
@@ -201,7 +201,7 @@ private def declareRetainedWordQueryAt (queryName selectedName nodeName : Name)
       if time then
         `(fun edition (Instant : Type) => do
           let some sentence := $selected edition | none
-          SourceQuery.retainedNodeIn? sentence ``$node none ($node Instant))
+          SourceQuery.retainedNodeIn? sentence ``$node none (@$node:ident Instant))
       else
         `(fun edition => do
           let some sentence := $selected edition | none

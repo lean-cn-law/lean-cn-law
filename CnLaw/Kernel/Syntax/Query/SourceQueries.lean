@@ -286,19 +286,34 @@ def SourcePredicateFrame.qualifiedObject? (frame : SourcePredicateFrame) : Optio
 
 /-- When a case provider asks one predicate/complement proposition,
 read its actual single marked complement. Lack of evidence is unknown. -/
-instance : Observation SourcePredicateFrame ((ObjectId × ObjectId) → FactStatus) where
-  read frame observe :=
-    (do
-      let predicate ← frame.predicate
-      let [argument] := frame.arguments.filter (fun (arg : SourceArgumentBinding) => ([.obj, .ccomp, .xcomp] : List UD.DepRel).contains arg.role) | none
-      let complement ← (frame.singleBindingAt? argument.role).bind (·.value)
-      return observe (predicate, complement)).getD .undetermined
+def SourcePredicateFrame.singleComplement? (frame : SourcePredicateFrame) : Option ObjectId := do
+  let [argument] := frame.arguments.filter (fun (arg : SourceArgumentBinding) =>
+    ([.obj, .obl, .ccomp, .xcomp] : List UD.DepRel).contains arg.role) | none
+  (frame.singleBindingAt? argument.role).bind (·.value)
+
+/-- Keep the structural lookup executable across condition
+specialization. The source frame is closed, but its caller's evidence is
+not; reducing the inductive role matcher into raw recursors would destroy
+the executable case adapter. -/
+@[irreducible] def Observation.predicateStatus (frame : SourcePredicateFrame)
+    (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  (do
+    let predicate ← frame.predicate
+    let complement ← frame.singleComplement?
+    return observe predicate complement).getD .undetermined
+
+instance : Observation SourcePredicateFrame (ObjectId → ObjectId → FactStatus) where
+  read := Observation.predicateStatus
+
+def Observation.predicateFirst (frame : SourcePredicateFrame)
+    (observe : (ObjectId × ObjectId) → FactStatus) : FactStatus :=
+  Observation.read frame (fun predicate complement => observe (predicate, complement))
 
 /-- A caller's complement-first evidence contract observes the same
 resolved proposition; its argument order does not alter the source scope. -/
 def Observation.complementFirst (frame : SourcePredicateFrame)
     (observe : (ObjectId × ObjectId) → FactStatus) : FactStatus :=
-  Observation.read frame (fun (predicate, complement) => observe (complement, predicate))
+  Observation.read frame (fun predicate complement => observe (complement, predicate))
 
 /-- Observe a predicate's actually qualified object under an independently
 identified governing role. Never substitute an unrelated modifier's object. -/
@@ -318,6 +333,8 @@ private def ClauseTree.argumentBinding? (node : ClauseTree Component)
     -- complement is kept as a whole, including any inner subject.
     guard (node.value.cat.linguistic == some .S ||
       (role == .xcomp && node.value.cat.linguistic == some (.lex .VERB)))
+    if role == .xcomp && node.children.isEmpty && node.value.cat.linguistic == some (.lex .VERB) then
+      return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
     return ⟨role, source, .clause (sourceBindingOf source node.value), []⟩
   if !([.nsubj, .obj, .iobj, .obl].contains role) then
     return ⟨role, source, .dependent (sourceBindingOf source node.value), []⟩
@@ -342,7 +359,7 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
     Option SourcePredicateFrame := do
   let some origin := tree.subtreeAt path | none
   let sentence := origin.value.cat.linguistic == some .S
-  guard (sentence || origin.value.cat.linguistic == some (.lex .VERB))
+  guard (sentence || [some (.lex .VERB), some (.lex .ADP)].contains origin.value.cat.linguistic)
   let copulas := origin.children.filter (·.value.cat.dependency == some .cop)
   guard (copulas.length ≤ 1)
   let copular := sentence && !copulas.isEmpty
@@ -364,7 +381,9 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
     child.value.cat.dependency.isNone &&
       (if copular then
         [some (.lex .NOUN), some (.lex .PROPN), some (.lex .ADJ)].contains child.value.cat.linguistic
-       else child.value.cat.linguistic == some (.lex .VERB)) &&
+       else if node.value.cat.linguistic == some (.lex .ADP) then
+         child.value.cat.linguistic == some (.lex .ADP)
+       else [some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic) &&
       (!child.value.cat.fields.isEmpty || !child.value.cat.payloads.isEmpty)
   let heads := node.children.filter eligible
   let directLexical := heads.filter (·.children.isEmpty)

@@ -1199,3 +1199,38 @@ formalized_article nestedNominalScopes retained_from .enacted2020 where
       | _ => false
     | _ => false
   | _ => false
+
+-- Single structural observations reuse the generated condition rule.
+-- The author merely marks the intended condition on its actual phrase.
+open CnLaw.Objects in
+formalized_article structuralConditionArticle retained_from .enacted2020 where
+  | S nominalCondition source 917 "1"
+    | S model obligation := CnLaw.NKind.duty
+      | NOUN as qualified condition
+        | VERB "退休" .acl => model status : ObjectId := ⟨"fixture.retired"⟩ =>
+            { explanation := "修饰人员的实际身份" }
+        | NOUN "人员" => model person : ObjectId := ⟨"fixture.person"⟩ =>
+            { explanation := "被限定对象" }
+      | VERB "保障"
+  | S predicateCondition source 918 "1"
+    | S model obligation := CnLaw.NKind.duty
+      | VERB as comparison condition
+        | ADJ "同" => model compare : ObjectId := ⟨"fixture.compare"⟩ =>
+            { explanation := "述谓关系" }
+        | NOUN "工" .obj => model work : ObjectId := ⟨"fixture.work"⟩ =>
+            { explanation := "实际比较对象" }
+      | VERB "实行"
+
+open CnLaw.Organization in
+#guard
+  let states := [FactStatus.established, .negated, .undetermined]
+  states.all fun status =>
+    nominalCondition.obligation.activeStatus (.established, fun person condition =>
+      if person == nominalCondition.person && condition == nominalCondition.status then status else .undetermined) == status &&
+    predicateCondition.obligation.activeStatus (.established, fun compare work =>
+      if compare == predicateCondition.compare && work == predicateCondition.work then status else .undetermined) == status
+
+#guard nominalCondition.qualified.head == nominalCondition.person &&
+  nominalCondition.qualified.qualifiers == [nominalCondition.status] &&
+  predicateCondition.comparison.predicate == some predicateCondition.compare &&
+  predicateCondition.comparison.singleComplement? == some predicateCondition.work

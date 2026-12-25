@@ -177,7 +177,7 @@ formalized_article predicateArticle retained_from .amended2004 where
     (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
       result.model.expected.predicate == some ⟨"fixture.necessary"⟩ &&
       (result.model.expected.singleBindingAt? .xcomp).bind (·.value) == some ⟨"fixture.action"⟩ &&
-      Observation.read result.model.expected
+      Observation.predicateFirst result.model.expected
         (fun pair => if pair == (⟨"fixture.necessary"⟩, ⟨"fixture.action"⟩)
           then .established else .negated) == .established
 

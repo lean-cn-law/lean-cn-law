@@ -103,7 +103,7 @@ formalized_article article44
         (NKind.right, protectRetiredLife.protectedLife.subject, protectRetiredLife.state, protectRetiredLife.society)
     | NOUN  -- AI 层级原文：名词短语｜退休人员的生活
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜退休人员的
-        | NOUN model retirementStatus := Prod.mk condition  -- AI 层级原文：名词短语｜退休人员
+        | NOUN as retirementStatus condition  -- AI 层级原文：名词短语｜退休人员
           | VERB "退休" .acl =>
               model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
@@ -312,10 +312,18 @@ private def security44 (e who : ObjectId) (retired publicAid socialAid : FactSta
   security44 e p .established .established .established == (.undetermined, .undetermined, .undetermined)
 
 -- Retired modifies the person. The typed observation takes the person first.
-#guard protectRetiredLife.retirementStatus ==
-  (protectRetiredLife.retiredPerson, implementRetirement.retirement)
+#guard protectRetiredLife.retirementStatus.head == protectRetiredLife.retiredPerson &&
+  protectRetiredLife.retirementStatus.qualifiers == [implementRetirement.retirement]
 #guard (protectRetiredLife.syntax.fieldOccurrence? ``protectRetiredLife.protection).any fun (_, part) =>
   (part.compileTuple ``protectRetiredLife.retirementStatus []).toOption.isSome &&
   (part.compileTuple `actualRetirement []).toOption.isNone
+
+#guard
+  let original := protectRetiredLife.syntax
+  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.fields.contains ``protectRetiredLife.actualRetirement then node.withDependency .obj else node
+  changed.components.map (·.text) == original.components.map (·.text) &&
+  (changed.nominalFrameFor? ``protectRetiredLife.retirementStatus).isNone
 
 CNLAW-END-TESTS -/

@@ -475,15 +475,15 @@ formalized_article article14
               { explanation := "健全针对同一制度，建立了不等于健全。" }
       | NOUN model adequacy  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
         | VERB .adjunction model standard := CnLaw.Syntax.RelationClaims.RelationalModifier.mk  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
-          | ADP .adjunction model reference := Prod.mk  -- AI 层级原文：介词短语·修饰｜同经济发展水平
+          | ADP .adjunction as reference  -- AI 层级原文：介词短语·修饰｜同经济发展水平
             | ADP "同" =>
                 model compareLevel : ObjectId := ⟨"role.reference"⟩ =>
                   { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。" }
-            | NOUN  -- AI 层级原文：名词短语｜经济发展水平
+            | NOUN .obl  -- AI 层级原文：名词短语｜经济发展水平
               | NOUN "经济" .compound =>
                   model economicDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "制度所参照的是经济方面的水平。" }
-              | VERB "发展" =>
+              | VERB "发展" .compound =>
                   model development : ObjectId := ⟨"cn.constitution.art14.economicDevelopment"⟩ =>
                     { explanation := "衡量的是经济发展水平，不是该制度设立程度。" }
               | NOUN "水平" =>
@@ -566,7 +566,7 @@ private def improvement := improveLiving.model.expected.improvement
 private def security := establishSocialSecurity.model.expected
 open establishSocialSecurity in
 #guard duty.effect.1 == .duty && duty.effect.2.1 == [establish, improveSystem] &&
-  duty.effect.2.2.subject == system && duty.effect.2.2.property == ⟨(compareLevel, level), .symmetric, fitRelation⟩
+  duty.effect.2.2.subject == system && duty.effect.2.2.property == ⟨reference, .symmetric, fitRelation⟩
 open establishSocialSecurity in
 #guard duty.activeStatus (.established, state) == .established &&
   duty.activeStatus (.undetermined, state) == .undetermined &&
@@ -789,4 +789,12 @@ open establishSocialSecurity in
     else if action == establish then a else if action == improveSystem then b else .undetermined
   (actionsForSystem .established state proof (fun _ _ _ => .undetermined)).2.1 ==
     [(establish, a), (improveSystem, b)]
+open establishSocialSecurity in
+#guard reference.predicate == some compareLevel &&
+  (reference.singleBindingAt? .obl).bind (·.value) == some level &&
+  (reference.argumentAt? .obl).any (fun argument =>
+    argument.nominalFrames.any (fun nominal =>
+      nominal.head == level && nominal.qualifiers.contains economicDomain &&
+        nominal.qualifiers.contains development))
+
 CNLAW-END-TESTS -/

@@ -519,13 +519,13 @@ def coordinatedDuring (window : TemporalValidity.ProvisionWindow) (reading : Leg
 may be recorded. Symmetry is an interpretation, never a lexical default. -/
 inductive Orientation where
   | directed | symmetric
-  deriving DecidableEq
+  deriving DecidableEq, BEq
 
 structure RelationalModifier where
-  reference : ObjectId × ObjectId
+  reference : SourcePredicateFrame
   orientation : Orientation
   key : ObjectId
-  deriving DecidableEq
+  deriving BEq
 
 abbrev QualifiedObject := Objects.PropertyAttribution ObjectId RelationalModifier
 
@@ -537,22 +537,28 @@ Silence adds no evidence and conflicting observations fail closed. -/
 def qualification (target : QualifiedObject)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
   let p := target.property
-  let direct := observe target.subject p.key p.reference.2
-  if p.orientation == .directed then direct else
-    match direct, observe p.reference.2 p.key target.subject with
+  match p.reference.singleComplement? with
+  | none => .undetermined
+  | some reference =>
+    let direct := observe target.subject p.key reference
+    if p.orientation == .directed then direct else
+    match direct, observe reference p.key target.subject with
     | .undetermined, other | other, .undetermined => other
     | a, b => if a == b then a else .undetermined
 
 def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) : FactStatus :=
   let p := target.property
-  let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId), a), (p.reference.1, b)]
-  let direct := roles target.subject p.reference.2
-  let reverse := roles p.reference.2 target.subject
-  -- Select both directions before collapsing evidence. A conflict on
-  -- one side must not look like silence when the reverse side agrees.
-  let relevant := evidence.records.filter fun record =>
-    record.matchesRoles direct || (p.orientation == .symmetric && record.matchesRoles reverse)
-  (({ evidence with records := relevant }.answer p.key []).map FactStatus.ofBool).getD .undetermined
+  match p.reference.predicate, p.reference.singleComplement? with
+  | some role, some reference =>
+    let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId), a), (role, b)]
+    let direct := roles target.subject reference
+    let reverse := roles reference target.subject
+    -- Select both directions before collapsing evidence. A conflict on
+    -- one side must not look like silence when the reverse side agrees.
+    let relevant := evidence.records.filter fun record =>
+      record.matchesRoles direct || (p.orientation == .symmetric && record.matchesRoles reverse)
+    (({ evidence with records := relevant }.answer p.key []).map FactStatus.ofBool).getD .undetermined
+  | _, _ => .undetermined
 
 /-- A modifier restricts the object of performance. It cannot switch the
 duty off. Action observations are distinct from complete performance. -/
