@@ -1,7 +1,7 @@
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 /-!
 # 宪法总纲：公共财产保护
 

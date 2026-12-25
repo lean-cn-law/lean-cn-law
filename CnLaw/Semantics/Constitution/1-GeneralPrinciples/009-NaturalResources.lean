@@ -364,7 +364,7 @@ end CnLaw.Semantics.Constitution.NaturalResources
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.NaturalResources

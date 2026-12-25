@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Syntax.ScopedMembers
+import CnLaw.Syntax.Model.ScopedMembers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 

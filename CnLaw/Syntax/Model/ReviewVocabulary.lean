@@ -1,4 +1,4 @@
-import CnLaw.Syntax.Projection
+import CnLaw.Syntax.Tree.Projection
 
 /-! AI: Shared legal object names for the generic syntax review projection. -/
 namespace CnLaw.Syntax

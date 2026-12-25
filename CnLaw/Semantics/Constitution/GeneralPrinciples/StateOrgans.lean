@@ -3,9 +3,9 @@ import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.RulePair
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.Continuity
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Source.Continuity
+import CnLaw.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary

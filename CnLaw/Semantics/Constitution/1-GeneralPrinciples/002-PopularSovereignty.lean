@@ -2,11 +2,11 @@ import CnLaw.Kernel.LegalModel.MediatedAction
 import CnLaw.Kernel.LegalModel.EditionBindings
 import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
-import CnLaw.Syntax.SemanticCompleteness
+import CnLaw.Syntax.Verification.Completeness
 import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.Continuity
-import CnLaw.Syntax.RuleConditions
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Source.Continuity
+import CnLaw.Syntax.Query.Conditions
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 

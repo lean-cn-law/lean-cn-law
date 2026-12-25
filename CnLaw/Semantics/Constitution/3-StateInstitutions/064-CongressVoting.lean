@@ -169,7 +169,7 @@ end CnLaw.Semantics.Constitution.CongressVoting
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 import CnLawNational.N.Constitution.S001.Part002
-import CnLaw.Syntax.EffectVerification
+import CnLaw.Syntax.Verification.Effect
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting

@@ -1,5 +1,5 @@
 import CnLawNormVerify.Comparison
-import CnLaw.Syntax.ScopedMembers
+import CnLaw.Syntax.Model.ScopedMembers
 import Lean.Meta.Eval
 
 open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel CnLaw.Syntax

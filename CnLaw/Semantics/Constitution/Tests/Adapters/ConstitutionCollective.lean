@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLawNormVerify.CheckedSentence
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 
 /-! 分类、受限权利和国家职责分别核对。「实行」给出了体制及其特征，

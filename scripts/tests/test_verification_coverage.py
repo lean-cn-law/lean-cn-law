@@ -1796,12 +1796,13 @@ end TransitiveProbe
                 newline="\n",
             )
             (src / "CnLaw" / "Syntax" / "Article.lean").write_text(
-                "import CnLaw.Syntax.EditionRegistry\n"
+                "import CnLaw.Syntax.Source.EditionRegistry\n"
                 "def articleTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "EditionRegistry.lean").write_text(
+            (src / "CnLaw" / "Syntax" / "Source").mkdir()
+            (src / "CnLaw" / "Syntax" / "Source" / "EditionRegistry.lean").write_text(
                 "def editionTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
@@ -1821,7 +1822,7 @@ end TransitiveProbe
                 copied,
                 [
                     "CnLaw/Syntax/Article.lean",
-                    "CnLaw/Syntax/EditionRegistry.lean",
+                    "CnLaw/Syntax/Source/EditionRegistry.lean",
                     "CnLawNormVerify/Inventory.lean",
                 ],
             )

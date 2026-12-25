@@ -1,6 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Syntax.Continuity
+import CnLaw.Syntax.Source.Continuity
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.Quantitative.NumericBounds

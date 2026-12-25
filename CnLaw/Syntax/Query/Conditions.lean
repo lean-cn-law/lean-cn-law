@@ -1,7 +1,7 @@
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Projection
+import CnLaw.Syntax.Tree.Projection
 
 /-! Compile the explicitly marked part of a realized clause tree.
 A lexical spelling, review sentence or mere grammatical edge is not an executable condition. -/

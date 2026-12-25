@@ -488,7 +488,7 @@ run_cmd do
             self.assertIn("extend kernel inference", errors[2])
 
     def test_collected_term_reuses_only_matching_members(self):
-        subprocess.run(["lake", "build", "CnLaw.Syntax.Article", "CnLaw.Syntax.SentenceSource"],
+        subprocess.run(["lake", "build", "CnLaw.Syntax.Article", "CnLaw.Syntax.Source.SentenceAddress"],
                        cwd=ROOT, check=True)
         header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
             encoding="utf-8").split("namespace IndexShadow", 1)[0]
@@ -553,7 +553,7 @@ formalized_article demo retained_from .amended2004 where
         # Use the formal-tree address and the compiled payload reader. A word still
         # printed outside a closed window must not inherit its expired binding.
         subprocess.run(["lake", "build", "CnLawNormVerify.Discovery",
-                        "CnLaw.Syntax.SentenceSource"],
+                        "CnLaw.Syntax.Source.SentenceAddress"],
                        cwd=ROOT, check=True)
         source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         header = source.split("namespace IndexShadow", 1)[0]
@@ -599,7 +599,7 @@ formalized_article demo retained_from .amended2004 where
 
     def test_phrase_windows_against_independent_printings(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article",
-                        "CnLaw.Syntax.SentenceSource"], cwd=ROOT, check=True)
+                        "CnLaw.Syntax.Source.SentenceAddress"], cwd=ROOT, check=True)
         src = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         body = src.split("namespace ReorderedModifiers\n", 1)[1].split("end ReorderedModifiers", 1)[0]
         header = src.split("namespace IndexShadow", 1)[0]

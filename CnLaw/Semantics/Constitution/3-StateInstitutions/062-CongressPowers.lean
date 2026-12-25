@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
-import CnLaw.Syntax.ScopedMembers
+import CnLaw.Syntax.Model.ScopedMembers
 
 /-!
 # 全国人民代表大会的明列职权及其他职权
@@ -537,7 +537,7 @@ formalized_article article62
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Syntax.SentenceSource
+import CnLaw.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CongressPowerSelection

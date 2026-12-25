@@ -335,7 +335,7 @@ end CnLaw.Semantics.Constitution.EconomicSystem
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.EconomicSystem

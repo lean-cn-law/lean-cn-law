@@ -131,9 +131,11 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   let kind := cmd.getKind
   if attributeMetadata && kind == ``Parser.Command.initialize then return #[]
   -- AI: Recognize only the project-owned grammar registrations and rule targets.
-  let articleGrammar := syntaxModule == `CnLaw.Syntax.Article
-  let clauseGrammar := syntaxModule == `CnLaw.Syntax.Sentence
-  let editionGrammar := syntaxModule == `CnLaw.Syntax.EditionRegistry
+  let articleGrammar := (`CnLaw.Syntax.Authoring).isPrefixOf syntaxModule ||
+    [`CnLaw.Syntax.Reference.Terminology, `CnLaw.Syntax.Reference.Interpretations,
+      `CnLaw.Syntax.Source.Article].contains syntaxModule
+  let clauseGrammar := syntaxModule == `CnLaw.Syntax.Model.Sentence
+  let editionGrammar := syntaxModule == `CnLaw.Syntax.Source.EditionRegistry
   let actionGrammar := syntaxModule == `CnLaw.Semantics.Shared.ActionVocabulary
   if kind == ``Parser.Command.syntax then
     let keyword := ((cmd[7][0][0].isStrLit?).getD "").trimAscii.toString

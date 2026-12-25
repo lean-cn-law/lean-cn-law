@@ -1,4 +1,4 @@
-import CnLaw.Syntax.RuleConditions
+import CnLaw.Syntax.Query.Conditions
 
 open CnLaw.Syntax CnLaw.LegalModel
 

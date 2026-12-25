@@ -1,7 +1,7 @@
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Syntax.ScopedMembers
+import CnLaw.Syntax.Model.ScopedMembers
 
 /-!
 # 全国人民代表大会的罢免职权

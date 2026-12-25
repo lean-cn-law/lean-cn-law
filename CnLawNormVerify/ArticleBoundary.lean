@@ -1,6 +1,6 @@
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.Continuity
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Source.Continuity
+import CnLaw.Syntax.Tree.SharedAdjunct
 import Lean.Parser.Module
 
 /-! Inspect original commands, before macro expansion. A model emitted by the

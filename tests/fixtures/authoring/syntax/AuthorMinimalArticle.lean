@@ -1,8 +1,8 @@
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.RulePair
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.RuleConditions
-import CnLaw.Syntax.EditionRegistry
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Query.Conditions
+import CnLaw.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.Quantitative.NumericBounds
 import CnLaw.Kernel.Quantitative.ThresholdChange

@@ -3,11 +3,11 @@ import CnLaw.Kernel.LegalModel.EditionBindings
 import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.Continuity
-import CnLaw.Syntax.RuleConditions
-import CnLaw.Syntax.SharedAdjunct
-import CnLaw.Syntax.ReviewVocabulary
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Source.Continuity
+import CnLaw.Syntax.Query.Conditions
+import CnLaw.Syntax.Tree.SharedAdjunct
+import CnLaw.Syntax.Model.ReviewVocabulary
 
 
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple

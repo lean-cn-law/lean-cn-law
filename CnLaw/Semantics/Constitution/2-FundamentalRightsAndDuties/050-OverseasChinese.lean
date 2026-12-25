@@ -1,4 +1,4 @@
-import CnLaw.Syntax.RuleConditions
+import CnLaw.Syntax.Query.Conditions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-!

@@ -1,4 +1,4 @@
-import CnLaw.Syntax.EditionRegistry
+import CnLaw.Syntax.Source.EditionRegistry
 
 open CnLaw
 

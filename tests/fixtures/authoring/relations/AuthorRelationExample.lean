@@ -1,6 +1,6 @@
 import CnLaw.Syntax.Article
-import CnLaw.Syntax.Projection
-import CnLaw.Syntax.EditionRegistry
+import CnLaw.Syntax.Tree.Projection
+import CnLaw.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Entity.ActorIdentityEvidence

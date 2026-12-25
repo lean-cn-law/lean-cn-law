@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLawNormVerify.CheckedSentence
-import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
 
 /-! Ownership with a statutory exception, two coordinated protective duties,

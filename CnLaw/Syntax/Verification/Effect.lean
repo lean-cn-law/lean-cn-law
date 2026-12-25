@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.EffectVerification
-import CnLaw.Syntax.ScopedMembers
+import CnLaw.Syntax.Model.ScopedMembers
 
 namespace CnLaw.Syntax
 open CnLaw.Objects CnLaw.Authorization CnLaw.Organization

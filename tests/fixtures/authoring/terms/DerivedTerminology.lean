@@ -1,5 +1,5 @@
 import CnLaw.Syntax.Article
-import CnLaw.Syntax.EditionRegistry
+import CnLaw.Syntax.Source.EditionRegistry
 
 /-! Explicit term exports can share real phrase constituents without creating
 a second quotation, tree, or interpretation. -/
