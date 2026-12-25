@@ -651,7 +651,7 @@ inductive CustomsPromotionTrack where
 /-- 第 12 条：二级关务督察以下在其职务等级编制关衔幅度内，二级关务员至一级关务督办每三年晋升一级，一级关务督办至一级关务督察每四年晋升一级。 -/
 @[legal_model] def art12FixedIntervalModel : LegalModel (Art12IntervalInput → Art12IntervalResult) :=
   LegalModel.literal
-    (SourceText.mk ⟨.registered "cn_04_041", "2003-02-28", .ordinary 12, "1"⟩ "二级关务督察以下关衔的海关工作人员，在其职务等级编制关衔幅度内，按照下列期限晋级：\n二级关务员至一级关务督办，每三年晋升一级；\n一级关务督办至一级关务督察，每四年晋升一级。")
+    (SourceText.mk ⟨.registered "cn_04_041", "2003-02-28", .ordinary 12, "1"⟩ "二级关务督察以下关衔的海关工作人员，在其职务等级编制关衔幅度内，按照下列期限晋级：")
     "第 1 至 4 级每次晋升间隔 3 个公历年（直至晋升为一级关务督办），第 5 至 7 级每次晋升间隔 4 个公历年（直至晋升为一级关务督察），且均须处于本职务等级编制关衔幅度内。"
     "采用 `Ymd.addYearsClamped?` 精确计算公历周年；一级关务督察以上不适用本条定限晋升。"
     (fun i =>
@@ -663,6 +663,10 @@ inductive CustomsPromotionTrack where
         | .negated => ⟨.negated, none⟩
         | .undetermined => ⟨.undetermined, due⟩
       | .selectionBased | .topRank => ⟨.negated, none⟩)
+    (methods := [.literal, .systematic])
+    (supporting :=
+      [.related (SourceText.mk ⟨.registered "cn_04_041", "2003-02-28", .ordinary 12, "2"⟩ "二级关务员至一级关务督办，每三年晋升一级；") "第 2 款规定二级关务员至一级关务督办每三年晋升一级。",
+       .related (SourceText.mk ⟨.registered "cn_04_041", "2003-02-28", .ordinary 12, "3"⟩ "一级关务督办至一级关务督察，每四年晋升一级。") "第 3 款规定一级关务督办至一级关务督察每四年晋升一级。"])
     (assumptions := ["3 年/4 年按公历周年计算，闰日 2 月 29 日加 3 年截断至 2 月 28 日，加 4 年仍为 2 月 29 日。"])
     (externalFacts := ["现关衔、晋升一级是否仍在职务编制幅度内及原授衔日期。"])
 
@@ -1113,5 +1117,648 @@ theorem art23_effective_date_boundary (d? : Option Ymd) :
     | some d =>
       cases hv : d.valid <;> cases hle : (⟨2003, 2, 28⟩ : Ymd).le d <;>
         simp [art23EffectiveDateModel, LegalModel.literal, hv, hle, FactStatus.ofBool]
+
+/-! ## 逐条机器核验投影（第1至6、9至14、16至18、20至23条）
+
+每一实际抽取记录绑定一句逐字原文、一个承载项和类型化投影。
+第11条抽取记录只引统领句且事项字段在第（二）项省去了原文逗号，
+`nvArt11IntroProjection` 对其四项审批主体作逐项输入依赖解码并保留第11条完整原文映射。 -/
+
+/-- 本模块条文实际抽取记录与第11条各项原文的逐句承载项。 -/
+@[legal_model, legal_non_action] inductive CustomsLifecycleNormClause where
+  | art1p1PurposeGoals
+  | art1p1Enactment
+  | art1p1ConstitutionalBasis
+  | art2p1System
+  | art2p1Eligible
+  | art2p2Police
+  | art3p1Nature
+  | art4p1Establishment
+  | art5p1Superiority
+  | art6p1Authority
+  | art9p1Bases
+  | art10p1Entry
+  | art11p1Intro
+  | art11p1Item1
+  | art11p1Item2
+  | art11p1Item3
+  | art11p1Item4
+  | art12p1Scope
+  | art12p2ThreeYears
+  | art12p3FourYears
+  | art13p1Promote
+  | art13p1Delay
+  | art13p1Early
+  | art14p1Selection
+  | art16p1Training
+  | art17p1Approval
+  | art18p1Retain
+  | art18p1NoInsignia
+  | art18p2NotRetained
+  | art20p1Reduce
+  | art20p1Approval
+  | art20p1Reset
+  | art20p2Exempt
+  | art21p1Cancel
+  | art21p2Retired
+  | art22p1Insignia
+  | art23p1Effective
+  deriving DecidableEq, Repr
+
+-- 第1条：抽取记录省略「根据宪法」，带投影映射收窄至已抽取目的与制定句，「根据宪法」另作无投影字符映射
+@[legal_model] def nvArt1p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 1) "1"
+    "为了加强海关队伍建设，增强海关工作人员的责任感、荣誉感和组织纪律性，有利于海关工作人员依法履行职责，根据宪法，制定本条例。").literalModel
+    "本条例旨在加强海关队伍建设、增强责任感荣誉感组织纪律性并促进依法履职（不含上游抽取省略的宪法依据）。"
+    "仅核对第1条抽取记录已提取的立法目的与制定句；「根据宪法」单独作无投影字符映射，四项要件见 `art1PurposeModel`。"
+    [.art1p1PurposeGoals, .art1p1Enactment]
+
+@[legal_model] def nvArt1p1Mapping : EnumerationMapping nvArt1p1Model :=
+  nvArt1p1Model.mapAtoms
+    [("为了加强海关队伍建设，增强海关工作人员的责任感、荣誉感和组织纪律性，有利于海关工作人员依法履行职责", .art1p1PurposeGoals),
+     ("制定本条例", .art1p1Enactment)]
+
+@[norm_projection] def nvArt1p1Projection : EnumerationProjection nvArt1p1Model :=
+  nvArt1p1Mapping.statement .purpose "国家"
+    (decode := fun text => do
+      guard (text == "制定本条例以加强海关队伍建设，增强海关工作人员的责任感、荣誉感和组织纪律性，有利于海关工作人员依法履行职责")
+      let a ← nvArt1p1Mapping.decode "为了加强海关队伍建设，增强海关工作人员的责任感、荣誉感和组织纪律性，有利于海关工作人员依法履行职责"
+      let b ← nvArt1p1Mapping.decode "制定本条例"
+      return a ++ b)
+
+/-- 第1条「根据宪法」字符映射（上游抽取记录省略该宪法依据，不附投影以防误标整条完整核验）。 -/
+@[legal_model] def nvArt1p1ConstBasisModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 1) "1"
+    "根据宪法").literalModel
+    "本条例根据宪法制定。"
+    "仅补齐第1条上游抽取省略的宪法依据原文字符映射，待复核且不附投影；规则要件见 `art1PurposeModel`。"
+    [.art1p1ConstitutionalBasis]
+
+@[legal_model] def nvArt1p1ConstBasisMapping : EnumerationMapping nvArt1p1ConstBasisModel :=
+  nvArt1p1ConstBasisModel.mapSingleExplicit "根据宪法" [.art1p1ConstitutionalBasis]
+
+-- 第2条
+@[legal_model] def nvArt2p1SystemModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 2) "1"
+    "海关实行关衔制度。").literalModel
+    "海关实行关衔制度。"
+    "仅核对第2条第1款第一句。"
+    [.art2p1System]
+
+@[legal_model] def nvArt2p1SystemMapping : EnumerationMapping nvArt2p1SystemModel :=
+  nvArt2p1SystemModel.mapSingleExplicit "海关实行关衔制度" [.art2p1System]
+
+@[norm_projection] def nvArt2p1SystemProjection : EnumerationProjection nvArt2p1SystemModel :=
+  nvArt2p1SystemMapping.statement .other "海关"
+    (decode := nvArt2p1SystemMapping.decodeExact "实行关衔制度" "海关实行关衔制度")
+
+@[legal_model] def nvArt2p1EligibleModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 2) "1"
+    "海关总署、分署、特派员办公室、各直属海关、隶属海关和办事处的国家公务员可以授予海关关衔。").literalModel
+    "六类海关机构的国家公务员可以授予海关关衔。"
+    "仅核对第2条第1款第二句，资格判断见 `art2EligibilityModel`。"
+    [.art2p1Eligible]
+
+@[legal_model] def nvArt2p1EligibleMapping : EnumerationMapping nvArt2p1EligibleModel :=
+  nvArt2p1EligibleModel.mapSingleExplicit
+    "海关总署、分署、特派员办公室、各直属海关、隶属海关和办事处的国家公务员可以授予海关关衔"
+    [.art2p1Eligible]
+
+@[norm_projection] def nvArt2p1EligibleProjection : EnumerationProjection nvArt2p1EligibleModel :=
+  nvArt2p1EligibleMapping.statement .permission
+    "海关总署、分署、特派员办公室、各直属海关、隶属海关和办事处的国家公务员"
+    (decode := nvArt2p1EligibleMapping.decodeExact "可以授予海关关衔"
+      "海关总署、分署、特派员办公室、各直属海关、隶属海关和办事处的国家公务员可以授予海关关衔")
+    (wrongActors := ["海关缉私警察"])
+
+@[legal_model] def nvArt2p2Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 2) "2"
+    "海关缉私警察实行人民警察警衔制度。").literalModel
+    "海关缉私警察实行人民警察警衔制度，不适用本条例关衔。"
+    "仅核对第2条第2款。"
+    [.art2p2Police]
+
+@[legal_model] def nvArt2p2Mapping : EnumerationMapping nvArt2p2Model :=
+  nvArt2p2Model.mapSingleExplicit "海关缉私警察实行人民警察警衔制度" [.art2p2Police]
+
+@[norm_projection] def nvArt2p2Projection : EnumerationProjection nvArt2p2Model :=
+  nvArt2p2Mapping.statement .other "海关缉私警察"
+    (decode := nvArt2p2Mapping.decodeExact "实行人民警察警衔制度" "海关缉私警察实行人民警察警衔制度")
+
+-- 第3条
+@[legal_model] def nvArt3p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 3) "1"
+    "关衔是区分海关工作人员等级、表明海关工作人员身份的称号、标志和国家给予海关工作人员的荣誉。").literalModel
+    "关衔兼具等级区分、身份称号标志与国家荣誉三重属性。"
+    "仅核对第3条，三项属性见 `art3RankNatureModel`。"
+    [.art3p1Nature]
+
+@[legal_model] def nvArt3p1Mapping : EnumerationMapping nvArt3p1Model :=
+  nvArt3p1Model.mapSingleExplicit
+    "关衔是区分海关工作人员等级、表明海关工作人员身份的称号、标志和国家给予海关工作人员的荣誉"
+    [.art3p1Nature]
+
+@[norm_projection] def nvArt3p1Projection : EnumerationProjection nvArt3p1Model :=
+  nvArt3p1Mapping.statement .composition "关衔"
+    (decode := nvArt3p1Mapping.decodeExact
+      "是区分海关工作人员等级、表明海关工作人员身份的称号、标志和国家给予海关工作人员的荣誉"
+      "关衔是区分海关工作人员等级、表明海关工作人员身份的称号、标志和国家给予海关工作人员的荣誉")
+
+-- 第4条
+@[legal_model] def nvArt4p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 4) "1"
+    "海关工作人员实行职务等级编制关衔。").literalModel
+    "海关工作人员实行职务等级编制关衔。"
+    "仅核对第4条，三项要件见 `art4PostEstablishmentModel`。"
+    [.art4p1Establishment]
+
+@[legal_model] def nvArt4p1Mapping : EnumerationMapping nvArt4p1Model :=
+  nvArt4p1Model.mapSingleExplicit "海关工作人员实行职务等级编制关衔" [.art4p1Establishment]
+
+@[norm_projection] def nvArt4p1Projection : EnumerationProjection nvArt4p1Model :=
+  nvArt4p1Mapping.statement .other "海关工作人员"
+    (decode := nvArt4p1Mapping.decodeExact "实行职务等级编制关衔" "海关工作人员实行职务等级编制关衔")
+
+-- 第5条
+@[legal_model] def nvArt5p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 5) "1"
+    "关衔高的海关工作人员对关衔低的海关工作人员，关衔高的为上级。当关衔高的海关工作人员在职务上隶属于关衔低的海关工作人员时，职务高的为上级。").literalModel
+    "关衔高者为上级；关衔高者在职务上隶属于关衔低者时，职务高者为上级。"
+    "仅核对第5条，上下级判定见 `art5SuperiorityModel`。"
+    [.art5p1Superiority]
+
+@[legal_model] def nvArt5p1Mapping : EnumerationMapping nvArt5p1Model :=
+  nvArt5p1Model.mapSingleExplicit
+    "关衔高的海关工作人员对关衔低的海关工作人员，关衔高的为上级。当关衔高的海关工作人员在职务上隶属于关衔低的海关工作人员时，职务高的为上级"
+    [.art5p1Superiority]
+
+@[norm_projection] def nvArt5p1Projection : EnumerationProjection nvArt5p1Model :=
+  nvArt5p1Mapping.statement .other "海关工作人员"
+    (decode := nvArt5p1Mapping.decodeExact
+      "关衔高的为上级；当关衔高的在职务上隶属于关衔低的时，职务高的为上级"
+      "关衔高的海关工作人员对关衔低的海关工作人员，关衔高的为上级。当关衔高的海关工作人员在职务上隶属于关衔低的海关工作人员时，职务高的为上级")
+    (prerequisites := ["关衔高的海关工作人员在职务上隶属于关衔低的海关工作人员"])
+
+-- 第6条
+@[legal_model] def nvArt6p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 6) "1"
+    "海关总署主管关衔工作。").literalModel
+    "海关总署主管关衔工作。"
+    "仅核对第6条，主体判断见 `art6CompetentAuthorityModel`。"
+    [.art6p1Authority]
+
+@[legal_model] def nvArt6p1Mapping : EnumerationMapping nvArt6p1Model :=
+  nvArt6p1Model.mapSingleExplicit "海关总署主管关衔工作" [.art6p1Authority]
+
+@[norm_projection] def nvArt6p1Projection : EnumerationProjection nvArt6p1Model :=
+  nvArt6p1Mapping.statement .authority "海关总署"
+    (decode := nvArt6p1Mapping.decodeExact "主管关衔工作" "海关总署主管关衔工作")
+
+-- 第9条
+@[legal_model] def nvArt9p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 9) "1"
+    "关衔的授予以海关工作人员现任职务、德才表现、任职时间和工作年限为依据。").literalModel
+    "授予关衔以现任职务、德才表现、任职时间和工作年限为依据。"
+    "仅核对第9条，四项依据见 `art9GrantBasisModel`。"
+    [.art9p1Bases]
+
+@[legal_model] def nvArt9p1Mapping : EnumerationMapping nvArt9p1Model :=
+  nvArt9p1Model.mapSingleExplicit
+    "关衔的授予以海关工作人员现任职务、德才表现、任职时间和工作年限为依据"
+    [.art9p1Bases]
+
+@[norm_projection] def nvArt9p1Projection : EnumerationProjection nvArt9p1Model :=
+  nvArt9p1Mapping.statement .procedure "授予关衔的机关"
+    (decode := nvArt9p1Mapping.decodeExact
+      "以海关工作人员现任职务、德才表现、任职时间和工作年限为依据授予关衔"
+      "关衔的授予以海关工作人员现任职务、德才表现、任职时间和工作年限为依据")
+
+-- 第10条
+@[legal_model] def nvArt10p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 10) "1"
+    "海关招考录用海关工作人员或者从其他部门调任海关工作人员，在确定职务后授予相应的关衔。").literalModel
+    "招考录用或调任的海关工作人员在确定职务后授予相应关衔。"
+    "仅核对第10条，前置门控见 `art10InitialGrantGateModel`。"
+    [.art10p1Entry]
+
+@[legal_model] def nvArt10p1Mapping : EnumerationMapping nvArt10p1Model :=
+  nvArt10p1Model.mapSingleExplicit
+    "海关招考录用海关工作人员或者从其他部门调任海关工作人员，在确定职务后授予相应的关衔"
+    [.art10p1Entry]
+
+@[norm_projection] def nvArt10p1Projection : EnumerationProjection nvArt10p1Model :=
+  nvArt10p1Mapping.statement .procedure "海关"
+    (decode := nvArt10p1Mapping.decodeExact
+      "招考录用或从其他部门调任海关工作人员，在确定职务后授予相应的关衔"
+      "海关招考录用海关工作人员或者从其他部门调任海关工作人员，在确定职务后授予相应的关衔")
+    (prerequisites := ["招考录用海关工作人员或者从其他部门调任海关工作人员"])
+    (proceduralTiming := some "在确定职务后")
+
+-- 第11条：完整原文逐项映射 + 统领句四项审批主体类型化投影
+@[legal_model] def nvArt11p1TextModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 11) "1"
+    "关衔按照下列规定权限批准授予：\n（一）海关总监、海关副总监、一级关务监督、二级关务监督由国务院总理批准授予；\n（二）三级关务监督至三级关务督察，由海关总署署长批准授予；\n（三）海关总署机关及海关总署派出机构的一级关务督办以下的关衔由海关总署政治部主任批准授予；\n（四）各直属海关、隶属海关的一级关务督办以下的关衔由各直属海关关长批准授予。").literalModel
+    "第11条统领句与四项分别规定四档批准授予权限。"
+    "逐项映射原文；按衔级与单位归属的批准主体计算见 `art11InclusiveApprovalModel`。"
+    [.art11p1Intro, .art11p1Item1, .art11p1Item2, .art11p1Item3, .art11p1Item4]
+
+@[legal_model] def nvArt11p1TextMapping : EnumerationMapping nvArt11p1TextModel :=
+  nvArt11p1TextModel.mapAtoms
+    [("关衔按照下列规定权限批准授予", .art11p1Intro),
+     ("海关总监、海关副总监、一级关务监督、二级关务监督由国务院总理批准授予", .art11p1Item1),
+     ("三级关务监督至三级关务督察，由海关总署署长批准授予", .art11p1Item2),
+     ("海关总署机关及海关总署派出机构的一级关务督办以下的关衔由海关总署政治部主任批准授予", .art11p1Item3),
+     ("各直属海关、隶属海关的一级关务督办以下的关衔由各直属海关关长批准授予", .art11p1Item4)]
+
+@[legal_model] def nvArt11IntroModel : LegalModel (List CustomsApprovalAuthority) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 11) "1"
+    "关衔按照下列规定权限批准授予：").literalModel
+    "第11条统领句所设关衔批准授予权限，依同款四项分别由国务院总理、海关总署署长、海关总署政治部主任与各直属海关关长行使。"
+    "仅核对第11条第1款抽取记录的事项字段，四项词项取自同款完整原文。"
+    [.stateCouncilPremier, .gacMinister, .gacPoliticalDeptDirector, .directCustomsDirector]
+    (methods := [.literal, .systematic])
+    (supporting := [.related nvArt11p1TextModel.reading.source "同款四项列明四档关衔批准授予权限。"])
+
+@[legal_model] def nvArt11IntroMapping : EnumerationMapping nvArt11IntroModel :=
+  nvArt11IntroModel.mapAtoms
+    [("海关总监、海关副总监、一级关务监督、二级关务监督由国务院总理批准授予", .stateCouncilPremier),
+     ("三级关务监督至三级关务督察，由海关总署署长批准授予", .gacMinister),
+     ("海关总署机关及海关总署派出机构的一级关务督办以下的关衔由海关总署政治部主任批准授予", .gacPoliticalDeptDirector),
+     ("各直属海关、隶属海关的一级关务督办以下的关衔由各直属海关关长批准授予", .directCustomsDirector)]
+
+@[legal_auxiliary "第11条第1款抽取记录事项解码器：剥离固定引导语后按分号切分，仅对第（二）项省去逗号的抽取写法补回法定逗号再交词表解码。"]
+def decodeArt11ApprovalItems (text : String) : Option (List CustomsApprovalAuthority) := do
+  let body ← text.dropPrefix? "按下列权限批准授予关衔："
+  let bodyStr := body.toString
+  guard (!bodyStr.isEmpty)
+  let decoded ← (bodyStr.splitOn "；").mapM fun part =>
+    match part.splitOn "由" with
+    | ["三级关务监督至三级关务督察", rest] =>
+      nvArt11IntroMapping.decode ("三级关务监督至三级关务督察，由" ++ rest)
+    | _ => nvArt11IntroMapping.decode part
+  return decoded.flatten
+
+@[norm_projection] def nvArt11IntroProjection : EnumerationProjection nvArt11IntroModel :=
+  nvArt11IntroMapping.statement .procedure
+    "国务院总理、海关总署署长、海关总署政治部主任、各直属海关关长"
+    (decode := decodeArt11ApprovalItems)
+    (wrongStatements :=
+      ["按下列权限批准授予关衔：海关总监、海关副总监、一级关务监督、二级关务监督由国务院总理批准授予；三级关务监督至三级关务督察由海关总署署长批准授予；海关总署机关及海关总署派出机构的一级关务督办以下的关衔由海关总署政治部主任批准授予"])
+
+-- 第12条
+@[legal_model] def nvArt12p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 12) "1"
+    "二级关务督察以下关衔的海关工作人员，在其职务等级编制关衔幅度内，按照下列期限晋级：").literalModel
+    "二级关务督察以下在职务等级编制关衔幅度内按法定期限晋级。"
+    "仅核对第12条第1款，期限计算见 `art12FixedIntervalModel`。"
+    [.art12p1Scope]
+
+@[legal_model] def nvArt12p1Mapping : EnumerationMapping nvArt12p1Model :=
+  nvArt12p1Model.mapSingleExplicit
+    "二级关务督察以下关衔的海关工作人员，在其职务等级编制关衔幅度内，按照下列期限晋级"
+    [.art12p1Scope]
+
+@[norm_projection] def nvArt12p1Projection : EnumerationProjection nvArt12p1Model :=
+  nvArt12p1Mapping.statement .procedure "二级关务督察以下关衔的海关工作人员"
+    (decode := nvArt12p1Mapping.decodeExact "在其职务等级编制关衔幅度内，按照下列期限晋级"
+      "二级关务督察以下关衔的海关工作人员，在其职务等级编制关衔幅度内，按照下列期限晋级")
+
+@[legal_model] def nvArt12p2Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 12) "2"
+    "二级关务员至一级关务督办，每三年晋升一级；").literalModel
+    "二级关务员至一级关务督办，每三个公历年晋升一级。"
+    "仅核对第12条第2款，第1至4级按 `customsPromotionTrack` 取三年。"
+    [.art12p2ThreeYears]
+
+@[legal_model] def nvArt12p2Mapping : EnumerationMapping nvArt12p2Model :=
+  nvArt12p2Model.mapSingleExplicit "二级关务员至一级关务督办，每三年晋升一级" [.art12p2ThreeYears]
+
+@[norm_projection] def nvArt12p2Projection : EnumerationProjection nvArt12p2Model :=
+  nvArt12p2Mapping.statement .procedure "二级关务员至一级关务督办的海关工作人员"
+    (decode := nvArt12p2Mapping.decodeExact "每三年晋升一级" "二级关务员至一级关务督办，每三年晋升一级")
+    (proceduralTiming := some "每三年")
+    (quantityConstraint := some "三年")
+
+@[legal_model] def nvArt12p3Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 12) "3"
+    "一级关务督办至一级关务督察，每四年晋升一级。").literalModel
+    "一级关务督办至一级关务督察，每四个公历年晋升一级。"
+    "仅核对第12条第3款，第5至7级按 `customsPromotionTrack` 取四年。"
+    [.art12p3FourYears]
+
+@[legal_model] def nvArt12p3Mapping : EnumerationMapping nvArt12p3Model :=
+  nvArt12p3Model.mapSingleExplicit "一级关务督办至一级关务督察，每四年晋升一级" [.art12p3FourYears]
+
+@[norm_projection] def nvArt12p3Projection : EnumerationProjection nvArt12p3Model :=
+  nvArt12p3Mapping.statement .procedure "一级关务督办至一级关务督察的海关工作人员"
+    (decode := nvArt12p3Mapping.decodeExact "每四年晋升一级" "一级关务督办至一级关务督察，每四年晋升一级")
+    (proceduralTiming := some "每四年")
+    (quantityConstraint := some "四年")
+
+/-- 两款期限与第12条定限晋升分轨一致：第1至4级三年、第5至7级四年。 -/
+theorem nv_art12_years_match_track (g : CustomsGrade) :
+    (customsPromotionTrack g = .fixedTermYears 3 ↔ customsGradeLevel g ≤ 4) ∧
+    (customsPromotionTrack g = .fixedTermYears 4 ↔ 5 ≤ customsGradeLevel g ∧ customsGradeLevel g ≤ 7) := by
+  cases g <;> decide
+
+-- 第13条
+@[legal_model] def nvArt13p1PromoteModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 13) "1"
+    "二级关务督察以下关衔的海关工作人员，晋级期限届满，经考核具备晋级条件的，应当逐级晋升；").literalModel
+    "期限届满且考核具备晋级条件的，应当逐级晋升。"
+    "仅核对第13条第1款第一分句，见 `art13AppraisalPromotionModel`。"
+    [.art13p1Promote]
+
+@[legal_model] def nvArt13p1PromoteMapping : EnumerationMapping nvArt13p1PromoteModel :=
+  nvArt13p1PromoteModel.mapSingleExplicit
+    "二级关务督察以下关衔的海关工作人员，晋级期限届满，经考核具备晋级条件的，应当逐级晋升"
+    [.art13p1Promote]
+
+@[norm_projection] def nvArt13p1PromoteProjection : EnumerationProjection nvArt13p1PromoteModel :=
+  nvArt13p1PromoteMapping.statement .duty "二级关务督察以下关衔的海关工作人员"
+    (decode := nvArt13p1PromoteMapping.decodeExact "晋级期限届满，经考核具备晋级条件的，应当逐级晋升"
+      "二级关务督察以下关衔的海关工作人员，晋级期限届满，经考核具备晋级条件的，应当逐级晋升")
+    (prerequisites := ["晋级期限届满", "经考核具备晋级条件"])
+    (proceduralTiming := some "晋级期限届满")
+
+@[legal_model] def nvArt13p1DelayModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 13) "1"
+    "不具备晋级条件的，应当延期晋升。").literalModel
+    "期限届满但考核不具备晋级条件的，应当延期晋升。"
+    "仅核对第13条第1款第二分句，未到期不构成延期，见 `art13AppraisalPromotionModel`。"
+    [.art13p1Delay]
+
+@[legal_model] def nvArt13p1DelayMapping : EnumerationMapping nvArt13p1DelayModel :=
+  nvArt13p1DelayModel.mapSingleExplicit "不具备晋级条件的，应当延期晋升" [.art13p1Delay]
+
+@[norm_projection] def nvArt13p1DelayProjection : EnumerationProjection nvArt13p1DelayModel :=
+  nvArt13p1DelayMapping.statement .duty "二级关务督察以下关衔的海关工作人员"
+    (decode := nvArt13p1DelayMapping.decodeExact "不具备晋级条件的，应当延期晋升"
+      "不具备晋级条件的，应当延期晋升")
+    (prerequisites := ["晋级期限届满", "经考核不具备晋级条件"])
+    (proceduralTiming := some "晋级期限届满")
+
+@[legal_model] def nvArt13p1EarlyModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 13) "1"
+    "在工作中有突出功绩的，经批准可以提前晋升。").literalModel
+    "在工作中有突出功绩且经批准的，可以提前晋升。"
+    "仅核对第13条第1款第三句，见 `art13AppraisalPromotionModel`。"
+    [.art13p1Early]
+
+@[legal_model] def nvArt13p1EarlyMapping : EnumerationMapping nvArt13p1EarlyModel :=
+  nvArt13p1EarlyModel.mapSingleExplicit "在工作中有突出功绩的，经批准可以提前晋升" [.art13p1Early]
+
+@[norm_projection] def nvArt13p1EarlyProjection : EnumerationProjection nvArt13p1EarlyModel :=
+  nvArt13p1EarlyMapping.statement .permission "二级关务督察以下关衔的海关工作人员"
+    (decode := nvArt13p1EarlyMapping.decodeExact "在工作中有突出功绩的，经批准可以提前晋升"
+      "在工作中有突出功绩的，经批准可以提前晋升")
+    (prerequisites := ["在工作中有突出功绩", "经批准"])
+
+-- 第14条
+@[legal_model] def nvArt14p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 14) "1"
+    "一级关务督察以上关衔的海关工作人员晋级，在职务等级编制关衔幅度内，根据其德才表现和工作实绩实行选升。").literalModel
+    "一级关务督察以上在职务等级编制关衔幅度内按德才表现和工作实绩选升。"
+    "仅核对第14条，三项要件见 `art14SelectionPromotionModel`。"
+    [.art14p1Selection]
+
+@[legal_model] def nvArt14p1Mapping : EnumerationMapping nvArt14p1Model :=
+  nvArt14p1Model.mapSingleExplicit
+    "一级关务督察以上关衔的海关工作人员晋级，在职务等级编制关衔幅度内，根据其德才表现和工作实绩实行选升"
+    [.art14p1Selection]
+
+@[norm_projection] def nvArt14p1Projection : EnumerationProjection nvArt14p1Model :=
+  nvArt14p1Mapping.statement .procedure "一级关务督察以上关衔的海关工作人员"
+    (decode := nvArt14p1Mapping.decodeExact
+      "晋级在职务等级编制关衔幅度内，根据其德才表现和工作实绩实行选升"
+      "一级关务督察以上关衔的海关工作人员晋级，在职务等级编制关衔幅度内，根据其德才表现和工作实绩实行选升")
+    (prerequisites := ["一级关务督察以上关衔"])
+    (territorialScope := some "在职务等级编制关衔幅度内")
+
+-- 第16条
+@[legal_model] def nvArt16p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 16) "1"
+    "关务员晋升关务督办，关务督办晋升关务督察，关务督察晋升关务监督，经培训合格后，方可晋升。").literalModel
+    "三道跨等晋升须经培训合格后方可晋升。"
+    "仅核对第16条，跨等边界见 `art16CrossTierTrainingModel`。"
+    [.art16p1Training]
+
+@[legal_model] def nvArt16p1Mapping : EnumerationMapping nvArt16p1Model :=
+  nvArt16p1Model.mapSingleExplicit
+    "关务员晋升关务督办，关务督办晋升关务督察，关务督察晋升关务监督，经培训合格后，方可晋升"
+    [.art16p1Training]
+
+@[norm_projection] def nvArt16p1Projection : EnumerationProjection nvArt16p1Model :=
+  nvArt16p1Mapping.statement .procedure "关务员、关务督办、关务督察"
+    (decode := nvArt16p1Mapping.decodeExact
+      "关务员晋升关务督办，关务督办晋升关务督察，关务督察晋升关务监督，经培训合格后，方可晋升"
+      "关务员晋升关务督办，关务督办晋升关务督察，关务督察晋升关务监督，经培训合格后，方可晋升")
+    (prerequisites := ["经培训合格"])
+
+-- 第17条
+@[legal_model] def nvArt17p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 17) "1"
+    "关衔晋级的批准权限适用本条例第十一条的规定。").literalModel
+    "关衔晋级的批准权限适用第十一条。"
+    "仅核对第17条，转致结果见 `art17PromotionApprovalModel`。"
+    [.art17p1Approval]
+
+@[legal_model] def nvArt17p1Mapping : EnumerationMapping nvArt17p1Model :=
+  nvArt17p1Model.mapSingleExplicit "关衔晋级的批准权限适用本条例第十一条的规定" [.art17p1Approval]
+
+@[norm_projection] def nvArt17p1Projection : EnumerationProjection nvArt17p1Model :=
+  nvArt17p1Mapping.statement .procedure "关衔晋级批准机关"
+    (decode := nvArt17p1Mapping.decodeExact "关衔晋级的批准权限适用本条例第十一条的规定"
+      "关衔晋级的批准权限适用本条例第十一条的规定")
+
+-- 第18条
+@[legal_model] def nvArt18p1RetainModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 18) "1"
+    "海关工作人员退休后，其关衔予以保留，").literalModel
+    "海关工作人员退休后关衔予以保留。"
+    "仅核对第18条第1款前半句，见 `art18RetentionAndWearingModel`。"
+    [.art18p1Retain]
+
+@[legal_model] def nvArt18p1RetainMapping : EnumerationMapping nvArt18p1RetainModel :=
+  nvArt18p1RetainModel.mapSingleExplicit "海关工作人员退休后，其关衔予以保留" [.art18p1Retain]
+
+@[norm_projection] def nvArt18p1RetainProjection : EnumerationProjection nvArt18p1RetainModel :=
+  nvArt18p1RetainMapping.statement .right "退休的海关工作人员"
+    (decode := nvArt18p1RetainMapping.decodeExact "其关衔予以保留" "海关工作人员退休后，其关衔予以保留")
+    (prerequisites := ["退休"])
+    (proceduralTiming := some "退休后")
+    (wrongActors := ["调离、辞职或者被辞退的海关工作人员"])
+
+@[legal_model] def nvArt18p1NoInsigniaModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 18) "1"
+    "但不得佩带标志。").literalModel
+    "退休后保留关衔的海关工作人员不得佩带标志。"
+    "仅核对第18条第1款后半句，见 `art18RetentionAndWearingModel`。"
+    [.art18p1NoInsignia]
+
+@[legal_model] def nvArt18p1NoInsigniaMapping : EnumerationMapping nvArt18p1NoInsigniaModel :=
+  nvArt18p1NoInsigniaModel.mapSingleExplicit "但不得佩带标志" [.art18p1NoInsignia]
+
+@[norm_projection] def nvArt18p1NoInsigniaProjection : EnumerationProjection nvArt18p1NoInsigniaModel :=
+  nvArt18p1NoInsigniaMapping.statement .prohibition "退休的海关工作人员"
+    (decode := nvArt18p1NoInsigniaMapping.decodeExact "不得佩带标志" "但不得佩带标志")
+    (prerequisites := ["退休后保留关衔"])
+    (proceduralTiming := some "退休后")
+
+@[legal_model] def nvArt18p2Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 18) "2"
+    "海关工作人员调离、辞职或者被辞退的，其关衔不予保留。").literalModel
+    "调离、辞职或者被辞退的，关衔不予保留。"
+    "仅核对第18条第2款，见 `art18RetentionAndWearingModel`。"
+    [.art18p2NotRetained]
+
+@[legal_model] def nvArt18p2Mapping : EnumerationMapping nvArt18p2Model :=
+  nvArt18p2Model.mapSingleExplicit "海关工作人员调离、辞职或者被辞退的，其关衔不予保留" [.art18p2NotRetained]
+
+@[norm_projection] def nvArt18p2Projection : EnumerationProjection nvArt18p2Model :=
+  nvArt18p2Mapping.statement .effect "调离、辞职或者被辞退的海关工作人员"
+    (decode := nvArt18p2Mapping.decodeExact "其关衔不予保留"
+      "海关工作人员调离、辞职或者被辞退的，其关衔不予保留")
+    (prerequisites := ["调离、辞职或者被辞退"])
+    (wrongActors := ["退休的海关工作人员"])
+
+-- 第20条
+@[legal_model] def nvArt20p1ReduceModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 20) "1"
+    "海关工作人员受到降级、撤职行政处分的，应当相应降低关衔。").literalModel
+    "受到降级、撤职行政处分的，应当相应降低关衔。"
+    "仅核对第20条第1款第一句，见 `art20DisciplinaryReductionModel`。"
+    [.art20p1Reduce]
+
+@[legal_model] def nvArt20p1ReduceMapping : EnumerationMapping nvArt20p1ReduceModel :=
+  nvArt20p1ReduceModel.mapSingleExplicit "海关工作人员受到降级、撤职行政处分的，应当相应降低关衔" [.art20p1Reduce]
+
+@[norm_projection] def nvArt20p1ReduceProjection : EnumerationProjection nvArt20p1ReduceModel :=
+  nvArt20p1ReduceMapping.statement .duty "受到降级、撤职行政处分的海关工作人员"
+    (decode := nvArt20p1ReduceMapping.decodeExact "应当相应降低关衔"
+      "海关工作人员受到降级、撤职行政处分的，应当相应降低关衔")
+    (prerequisites := ["受到降级、撤职行政处分"])
+
+@[legal_model] def nvArt20p1ApprovalModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 20) "1"
+    "关衔降级的批准权限与原关衔的批准权限相同。").literalModel
+    "处分降衔的批准权限按原关衔确定。"
+    "仅核对第20条第1款第二句，见 `art20DisciplinaryReductionModel`。"
+    [.art20p1Approval]
+
+@[legal_model] def nvArt20p1ApprovalMapping : EnumerationMapping nvArt20p1ApprovalModel :=
+  nvArt20p1ApprovalModel.mapSingleExplicit "关衔降级的批准权限与原关衔的批准权限相同" [.art20p1Approval]
+
+@[norm_projection] def nvArt20p1ApprovalProjection : EnumerationProjection nvArt20p1ApprovalModel :=
+  nvArt20p1ApprovalMapping.statement .procedure "关衔降级批准机关"
+    (decode := nvArt20p1ApprovalMapping.decodeExact "关衔降级的批准权限与原关衔的批准权限相同"
+      "关衔降级的批准权限与原关衔的批准权限相同")
+
+@[legal_model] def nvArt20p1ResetModel : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 20) "1"
+    "关衔降级后，其关衔晋级的期限按照降级后的关衔等级重新计算。").literalModel
+    "降级后的晋级期限按降级后关衔重新计算。"
+    "仅核对第20条第1款第三句，见 `art20DisciplinaryReductionModel`。"
+    [.art20p1Reset]
+
+@[legal_model] def nvArt20p1ResetMapping : EnumerationMapping nvArt20p1ResetModel :=
+  nvArt20p1ResetModel.mapSingleExplicit "关衔降级后，其关衔晋级的期限按照降级后的关衔等级重新计算" [.art20p1Reset]
+
+@[norm_projection] def nvArt20p1ResetProjection : EnumerationProjection nvArt20p1ResetModel :=
+  nvArt20p1ResetMapping.statement .procedure "关衔降级的海关工作人员"
+    (decode := nvArt20p1ResetMapping.decodeExact "关衔降级后，其关衔晋级的期限按照降级后的关衔等级重新计算"
+      "关衔降级后，其关衔晋级的期限按照降级后的关衔等级重新计算")
+    (prerequisites := ["关衔降级"])
+    (proceduralTiming := some "关衔降级后")
+
+@[legal_model] def nvArt20p2Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 20) "2"
+    "关衔降级不适用于二级关务员。").literalModel
+    "二级关务员不适用关衔降级。"
+    "仅核对第20条第2款，见 `art20DisciplinaryReductionModel`。"
+    [.art20p2Exempt]
+
+@[legal_model] def nvArt20p2Mapping : EnumerationMapping nvArt20p2Model :=
+  nvArt20p2Model.mapSingleExplicit "关衔降级不适用于二级关务员" [.art20p2Exempt]
+
+@[norm_projection] def nvArt20p2Projection : EnumerationProjection nvArt20p2Model :=
+  nvArt20p2Mapping.statement .exemption "二级关务员"
+    (decode := nvArt20p2Mapping.decodeExact "关衔降级不适用于二级关务员" "关衔降级不适用于二级关务员")
+    (exceptions := ["二级关务员"])
+    (wrongActors := ["一级关务员"])
+
+/-- 第20条第2款豁免恰好只覆盖二级关务员：其余十二级在处分成立且目标更低时触发降衔。 -/
+theorem nv_art20_exemption_only_lowest (g : CustomsGrade) (d : Ymd) (a : CustomsUnitAffiliation) :
+    (art20DisciplinaryReductionModel.expected ⟨.established, g, .erjiGuanwuyuan, a, d⟩).exemptAsErjiGuanwuyuan = true ↔
+      g = .erjiGuanwuyuan := by
+  cases g <;> simp [art20DisciplinaryReductionModel, LegalModel.literal]
+
+-- 第21条
+@[legal_model] def nvArt21p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 21) "1"
+    "海关工作人员受到开除行政处分的，因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其关衔相应取消，并且不再履行批准手续。").literalModel
+    "开除处分或被判剥夺政治权利、有期徒刑以上刑罚的，关衔相应取消且不再履行批准手续。"
+    "仅核对第21条第1款，见 `art21AutomaticCancellationModel`。"
+    [.art21p1Cancel]
+
+@[legal_model] def nvArt21p1Mapping : EnumerationMapping nvArt21p1Model :=
+  nvArt21p1Model.mapSingleExplicit
+    "海关工作人员受到开除行政处分的，因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其关衔相应取消，并且不再履行批准手续"
+    [.art21p1Cancel]
+
+@[norm_projection] def nvArt21p1Projection : EnumerationProjection nvArt21p1Model :=
+  nvArt21p1Mapping.statement .effect
+    "受到开除行政处分，或因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的海关工作人员"
+    (decode := nvArt21p1Mapping.decodeExact "其关衔相应取消，并且不再履行批准手续"
+      "海关工作人员受到开除行政处分的，因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚的，其关衔相应取消，并且不再履行批准手续")
+    (prerequisites := ["受到开除行政处分", "因犯罪被依法判处剥夺政治权利或者有期徒刑以上刑罚"])
+
+@[legal_model] def nvArt21p2Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 21) "2"
+    "退休的海关工作人员犯罪的，适用前款规定。").literalModel
+    "退休的海关工作人员犯罪的，适用前款取消关衔规定。"
+    "仅核对第21条第2款，见 `art21AutomaticCancellationModel`。"
+    [.art21p2Retired]
+
+@[legal_model] def nvArt21p2Mapping : EnumerationMapping nvArt21p2Model :=
+  nvArt21p2Model.mapSingleExplicit "退休的海关工作人员犯罪的，适用前款规定" [.art21p2Retired]
+
+@[norm_projection] def nvArt21p2Projection : EnumerationProjection nvArt21p2Model :=
+  nvArt21p2Mapping.statement .effect "退休的海关工作人员"
+    (decode := nvArt21p2Mapping.decodeExact "犯罪的，适用前款规定（关衔相应取消，不再履行批准手续）"
+      "退休的海关工作人员犯罪的，适用前款规定")
+    (prerequisites := ["退休", "犯罪"])
+
+-- 第22条
+@[legal_model] def nvArt22p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 22) "1"
+    "海关关衔标志式样和佩带办法，由国务院规定。").literalModel
+    "海关关衔标志式样和佩带办法由国务院规定。"
+    "仅核对第22条，见 `art22InsigniaRulemakingModel`。"
+    [.art22p1Insignia]
+
+@[legal_model] def nvArt22p1Mapping : EnumerationMapping nvArt22p1Model :=
+  nvArt22p1Model.mapSingleExplicit "海关关衔标志式样和佩带办法，由国务院规定" [.art22p1Insignia]
+
+@[norm_projection] def nvArt22p1Projection : EnumerationProjection nvArt22p1Model :=
+  nvArt22p1Mapping.statement .authority "国务院"
+    (decode := nvArt22p1Mapping.decodeExact "规定海关关衔标志式样和佩带办法"
+      "海关关衔标志式样和佩带办法，由国务院规定")
+
+-- 第23条
+@[legal_model] def nvArt23p1Model : LegalModel (List CustomsLifecycleNormClause) :=
+  (SourceText.inEdition ⟨"cn_04_041", "2003-02-28"⟩ (.ordinary 23) "1"
+    "本条例自公布之日起施行。").literalModel
+    "本条例自2003年2月28日公布之日起施行。"
+    "仅核对第23条，施行日判断见 `art23EffectiveDateModel`。"
+    [.art23p1Effective]
+
+@[legal_model] def nvArt23p1Mapping : EnumerationMapping nvArt23p1Model :=
+  nvArt23p1Model.mapSingleExplicit "本条例自公布之日起施行" [.art23p1Effective]
+
+@[norm_projection] def nvArt23p1Projection : EnumerationProjection nvArt23p1Model :=
+  nvArt23p1Mapping.statement .effect "本条例"
+    (decode := nvArt23p1Mapping.decodeExact "自公布之日起施行" "本条例自公布之日起施行")
+    (proceduralTiming := some "自公布之日起")
 
 end CnLaw.Semantics.Administrative.MilitaryFireCustomsRanks.CustomsRankLifecycle
