@@ -823,12 +823,21 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
     Option (List SourceNominalPredication) := do
   let mut qualifications : List SourceNominalPredication := []
   for arg in frame.arguments do
-    if [.nsubj, .obj, .iobj].contains arg.role then
-      if let .nominal members := arg.value then
+    if let .nominal members := arg.value then
+      if !arg.nominalFrames.isEmpty then
+        -- The one actual nominal attachment frame already records
+        -- each qualifier's own governed head, including nested heads.
+        -- Resolve precisely those predicative source occurrences.
+        for nominal in arg.nominalFrames do
+          for attachment in nominal.predications do
+            unless alreadyContent.contains attachment.attachment do
+              let actual ← tree.predicateFrameAt? attachment.attachment
+              qualifications := qualifications ++
+                [⟨attachment.governed.optionalObject, attachment.role, actual⟩]
+      else
+        -- A typed nominal modality/category may lack object identity;
+        -- use the same existing actual local/shared role resolver.
         let some argumentNode := tree.subtreeAt arg.source | none
-        -- The same source tree identifies candidate paths. Do not
-        -- repeatedly resolve member geometry when the argument has no
-        -- additional predicative qualifiers (including existing content).
         let candidates := argumentNode.positionedSubtrees.filterMap (fun (localPath, node) => do
           let role ← node.value.cat.dependency
           guard ([UD.DepRel.acl, .amod].contains role && !node.children.isEmpty &&
@@ -844,6 +853,15 @@ private def ClauseTree.qualifyingPredications? (tree : ClauseTree Component)
                 let actual ← tree.predicateFrameAt? path
                 qualifications := qualifications ++ [⟨member, role, actual⟩]
   return qualifications
+
+private def ClauseTree.normativeQualifications? (tree : ClauseTree Component)
+    (frame : SourcePredicateFrame) (positions : List SourceNormativePosition) :
+    Option (List SourceNominalPredication) := do
+  let contents := positions.flatMap (·.contents)
+  let frames := (frame :: contents).eraseDups
+  let qualifications ← frames.mapM (fun predicate =>
+    tree.qualifyingPredications? predicate (contents.map (·.source)))
+  return qualifications.flatten.eraseDups
 
 /-- Only an independent typed ascription on the governing head can turn
 mentioned nominal modalities into an asserted normative position. Read
@@ -877,7 +895,7 @@ def ClauseTree.normativeAscriptionFor? (tree : ClauseTree Component) (key : Lean
     Option SourceNormativeFrame := do
   let frame ← tree.predicateFrameFor? key
   let positions ← tree.ascribedPositions? frame
-  let qualifiers ← tree.qualifyingPredications? frame (positions.flatMap (fun position => position.contents.map (·.source)))
+  let qualifiers ← tree.normativeQualifications? frame positions
   return ⟨frame, positions, qualifiers⟩
 
 /-- Every realized normative position retains its actual governing
@@ -889,14 +907,15 @@ def ClauseTree.normativeFrameFor? (tree : ClauseTree Component) (key : Lean.Name
   let frame ← tree.predicateFrameFor? key
   if frame.headBinding.any (fun head => head.meaning == some (.ascription .ascribes)) then
     let positions ← tree.ascribedPositions? frame
-    let qualifiers ← tree.qualifyingPredications? frame (positions.flatMap (fun position => position.contents.map (·.source)))
+    let qualifiers ← tree.normativeQualifications? frame positions
     return ⟨frame, positions, qualifiers⟩
   let modality ← frame.modalityBinding?
   let contents ← (frame.arguments.filter (fun argument => [.xcomp, .ccomp].contains argument.role)).mapM
     (fun argument => tree.predicateFrameAt? argument.source)
   let contents := if contents.isEmpty then [frame] else contents
-  let qualifiers ← tree.qualifyingPredications? frame (contents.map (·.source))
-  return ⟨frame, [⟨modality, contents⟩], qualifiers⟩
+  let positions : List SourceNormativePosition := [⟨modality, contents⟩]
+  let qualifiers ← tree.normativeQualifications? frame positions
+  return ⟨frame, positions, qualifiers⟩
 
 def ClauseTree.normativeFrame (tree : ClauseTree Component) (key : Lean.Name)
     (valid : (tree.normativeFrameFor? key).isSome = true) : SourceNormativeFrame :=

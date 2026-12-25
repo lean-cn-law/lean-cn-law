@@ -1837,3 +1837,31 @@ formalized_article sourceBenefitFixture retained_from .enacted2020 where
         positions.map (fun (kind, contents) =>
           (kind, contents.map (List.map (fun report => (report.member.value, report.status))))) ==
             [(.right, [[(some conditionalBenefit.one,.established),(some conditionalBenefit.two,.negated)]])])
+
+
+-- Distinguish the actual nested target of each predicative qualifier.
+-- These are structural links, not an automatic assertion that every
+-- modifier is a legal applicability condition.
+open CnLaw.Objects in
+formalized_article nestedPredicateQualificationsFixture retained_from .enacted2020 where
+  | S qualifiedWork source 936 "1"
+    | NOUN as workFrame
+      | NOUN .nmod
+        | VERB .adjunction .acl
+          | VERB "engaged" => model engages : ObjectId := ⟨"fixture.engages"⟩ => { explanation := "Actual activity relation." }
+          | NOUN "field" .obj => model field : ObjectId := ⟨"fixture.field"⟩ => { explanation := "Actual activity field." }
+        | NOUN "person" => model person : ObjectId := ⟨"fixture.workPerson"⟩ => { explanation := "Actual owner." }
+      | ADJ .adjunction .amod
+        | ADP .adjunction .obl
+          | ADP "to", { explanation := "Actual beneficiary.", value := .fromSyntax }
+          | NOUN "people" .obl => model people : ObjectId := ⟨"fixture.workPeople"⟩ => { explanation := "Actual beneficiary." }
+        | ADJ "useful" => model useful : ObjectId := ⟨"fixture.workUseful"⟩ => { explanation := "Actual benefit predicate." }
+      | ADJ "creative" .amod => model creative : ObjectId := ⟨"fixture.workCreative"⟩ => { explanation := "Actual attribute." }
+      | NOUN "work" => model work : ObjectId := ⟨"fixture.work"⟩ => { explanation := "Actual outer head." }
+
+#guard qualifiedWork.workFrame.head == qualifiedWork.work &&
+  qualifiedWork.workFrame.qualifications.map (fun edge => (edge.governed.value, edge.modifier.value)) ==
+    [(qualifiedWork.work, qualifiedWork.person),(qualifiedWork.work, qualifiedWork.creative)]
+#guard qualifiedWork.workFrame.predications.map (fun edge =>
+  (edge.governed.value, edge.role, (qualifiedWork.syntax.predicateFrameAt? edge.attachment).bind (·.predicate))) ==
+    [(qualifiedWork.person,.acl,some qualifiedWork.engages),(qualifiedWork.work,.amod,some qualifiedWork.useful)]

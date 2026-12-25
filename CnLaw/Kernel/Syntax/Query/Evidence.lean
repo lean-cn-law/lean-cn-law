@@ -82,18 +82,34 @@ def SourceNominalQualification.rebase (edge : SourceNominalQualification) (origi
     SourceNominalQualification :=
   ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin, edge.modifier.rebase origin⟩
 
-/-- A single actual nominal attachment can carry an object, a typed
-independent meaning, or both. Its meaning never invents an ObjectId;
-its source and governing head remain the same for every projection. -/
+/-- A nominal attachment carries either a real bound modifier or the
+actual occurrence of a predicative qualifier. The latter does not
+invent an object ID, nor collapse a predicate's arguments into one. -/
+inductive SourceNominalFacet where
+  | bound (modifier : SourceBinding (Option ObjectId))
+  | predication (interpretation : Option (SourceBinding (Option ObjectId)))
+  deriving BEq
+
 structure SourceNominalAttachment where
+  attachment : GornAddress
+  role : UD.DepRel
+  governed : SourceBinding ObjectId
+  facet : SourceNominalFacet
+  deriving BEq
+
+def SourceNominalAttachment.rebase (edge : SourceNominalAttachment) (origin : GornAddress) : SourceNominalAttachment :=
+  ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin,
+    match edge.facet with
+    | .bound modifier => .bound (modifier.rebase origin)
+    | .predication interpretation => .predication (interpretation.map (·.rebase origin))⟩
+
+/-- The bound semantic view of one actual attachment. -/
+structure SourceNominalMeaning where
   attachment : GornAddress
   role : UD.DepRel
   governed : SourceBinding ObjectId
   modifier : SourceBinding (Option ObjectId)
   deriving BEq
-
-def SourceNominalAttachment.rebase (edge : SourceNominalAttachment) (origin : GornAddress) : SourceNominalAttachment :=
-  ⟨origin * edge.attachment, edge.role, edge.governed.rebase origin, edge.modifier.rebase origin⟩
 
 /-- The actual head and its scoped, arbitrarily many qualifications.
 The paths identify independently bound occurrences, not authored operand lists. -/
@@ -108,11 +124,20 @@ one actual attachment list, not independent representations of the tree. -/
 def SourceNominalFrame.qualifications (frame : SourceNominalFrame) : List SourceNominalQualification :=
   frame.attachments.filterMap fun edge => do
     guard (edge.role != .det)
-    let modifier ← edge.modifier.object?
+    let .bound binding := edge.facet | none
+    let modifier ← binding.object?
     return ⟨edge.attachment, edge.role, edge.governed, modifier⟩
 
-def SourceNominalFrame.meanings (frame : SourceNominalFrame) : List SourceNominalAttachment :=
-  frame.attachments.filter (·.modifier.meaning.isSome)
+def SourceNominalFrame.meanings (frame : SourceNominalFrame) : List SourceNominalMeaning :=
+  frame.attachments.filterMap fun edge => do
+    let modifier ← match edge.facet with
+      | .bound binding => some binding
+      | .predication interpretation => interpretation
+    guard modifier.meaning.isSome
+    return ⟨edge.attachment, edge.role, edge.governed, modifier⟩
+
+def SourceNominalFrame.predications (frame : SourceNominalFrame) : List SourceNominalAttachment :=
+  frame.attachments.filter (fun edge => match edge.facet with | .predication _ => true | _ => false)
 
 def SourceBinding.optionalObject (binding : SourceBinding ObjectId) : SourceBinding (Option ObjectId) :=
   ⟨binding.source, binding.declaration, binding.dependency, binding.semanticSlot,
@@ -246,23 +271,38 @@ def ClauseTree.nominalFrames (part : ClauseTree Component) :
         let determiner := child.value.cat.dependency == some .det
         let onlyMeaning := child.children.isEmpty && meaning.isSome &&
           child.value.cat.objectBindings.isEmpty && child.value.cat.objectReferent.isNone
-        if modifier && !onlyMeaning then
+        -- Preserve a typed simple property (including a verbal property
+        -- with its own manner); an actual independently bound argument
+        -- is what prevents flattening a predication into object facets.
+        let predicative := !child.children.isEmpty &&
+          ((child.value.cat.dependency == some .acl &&
+             [some .S, some (.lex .VERB), some (.lex .ADJ)].contains child.value.cat.linguistic) ||
+           (child.value.cat.dependency == some .amod && child.value.cat.linguistic == some (.lex .ADJ))) &&
+          child.subtrees.any (fun part => part.value.cat.dependency.any
+            (fun role => [UD.DepRel.nsubj, .csubj, .obj, .iobj, .obl, .ccomp, .xcomp, .advcl].contains role))
+        if predicative then
+          let some role := child.value.cat.dependency | none
+          attachments := attachments ++ [⟨⟨[index]⟩, role, head.headBinding, .predication meaning⟩]
+        else if modifier && !onlyMeaning then
           let some role := child.value.cat.dependency | none
           let members ← facets ()
           for member in members do
             let frame := member.rebase ⟨[index]⟩
             attachments := attachments ++
-              [⟨⟨[index]⟩, role, head.headBinding, frame.headBinding.optionalObject⟩] ++ frame.attachments
+              [⟨⟨[index]⟩, role, head.headBinding, .bound frame.headBinding.optionalObject⟩] ++ frame.attachments
         else if !determiner && !modifier then
           guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
             item.value.cat.objectReferent.isNone))
-        if modifier || determiner then
+        if (modifier || determiner) && !predicative then
           if let some binding := meaning then
             let some role := child.value.cat.dependency | none
-            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, head.headBinding, binding⟩
+            let edge : SourceNominalAttachment := ⟨⟨[index]⟩, role, head.headBinding, .bound binding⟩
             unless attachments.contains edge do attachments := attachments ++ [edge]
       let ids := head.headBinding.value :: (attachments.filterMap fun edge =>
-        if edge.role == .det then none else edge.modifier.value)
+        if edge.role == .det then none else
+          match edge.facet with
+          | .bound modifier => modifier.value
+          | .predication _ => none)
       guard (ids.eraseDups.length == ids.length)
       return [⟨⟨[]⟩, head.headBinding, attachments⟩]
     (current, frames)).2 ()
