@@ -1481,8 +1481,6 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let render : TSyntax `term := ⟨← supplyWordReviewText text render.raw⟩
     let model := conditionWordName? render
     let condition := model.filter fun name => inputs.contains name.getId
-    let referent := if !mapping.isAnonymous &&
-        relation.any (fun dep => [`nsubj, `obj, `iobj, `obl].contains dep.getId) then model else none
     -- Recording a condition does not choose a sentence result field.
     -- The declaration still has a source occurrence and may be read by name.
     let render ← match exported with
@@ -1495,15 +1493,6 @@ partial def lowerLineWithEvidence (line : TSyntax `articleIndentedLine)
     let spelling := mkIdentFrom text `spelling
     let tree ← lowerDependency
       (← `(ClauseTree.writtenTokenUsing $pos $text (fun $spelling => $render))) relation
-    let tree ← match referent with
-      | some key => do
-        let bound := mkIdentFrom key (mapping ++ key.getId)
-        -- Do not turn an arbitrary ObjectId (which may be a category key)
-        -- into a concrete referent. The node must bind its own ObjectRef.
-        `(ClauseTree.withObjectReferent $tree
-          (let value := $bound
-           by first | exact some value | exact none))
-      | none => pure tree
     let tree ← match condition with
       | some key =>
         if predicate && !mapping.isAnonymous then

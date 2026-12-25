@@ -188,6 +188,7 @@ private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
         return groups.flatten
       | none =>
         if let some binding := current.nominalHeadBinding? then return [binding]
+        guard label.cat.objectBindings.isEmpty
         let candidates := children.zipIdx.filterMap fun ((child, result), index) => do
           guard ([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic &&
             child.value.cat.dependency.isNone)
@@ -197,7 +198,7 @@ private def ClauseTree.nominalMemberBindings? (node : ClauseTree Component) :
         guard (children.zipIdx.all fun ((child, _), i) =>
           i == index ||
             (!([some (.lex .NOUN), some (.lex .PROPN)].contains child.value.cat.linguistic) &&
-              child.subtrees.all (·.value.cat.objectBinding.isNone)))
+              child.subtrees.all (·.value.cat.objectBindings.isEmpty)))
         return members.map (·.rebase ⟨[index]⟩)
     (current, members)).2
 
@@ -209,7 +210,7 @@ are ambiguous; a bound verb in a dependent subtree cannot fill this role. -/
 def ClauseTree.predicateHead? (node : ClauseTree Component) : Option ObjectId := do
   let binding ← node.uniqueSourceHead? fun child =>
     child.value.cat.linguistic == some (.lex .VERB) &&
-      child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome
+      child.value.cat.dependency.isNone && (!child.value.cat.objectBindings.isEmpty)
   binding.value
 
 /-- A nominal argument has actual resolved members. A clausal argument
@@ -288,7 +289,7 @@ def ClauseTree.predicateFrameAt? (tree : ClauseTree Component) (path : GornAddre
   guard (node.value.cat.linguistic == some (.lex .VERB))
   let localHead ← ClauseTree.uniqueSourceHead? node fun child =>
     child.value.cat.linguistic == some (.lex .VERB) && child.value.cat.dependency.isNone &&
-      (child.value.cat.objectBinding.isSome || !child.value.cat.fields.isEmpty)
+      ((!child.value.cat.objectBindings.isEmpty) || !child.value.cat.fields.isEmpty)
   let binding := localHead.rebase path
   let mut arguments : List SourceArgumentBinding := []
   if let some clause := tree.enclosingClauseAt? path then
@@ -407,10 +408,10 @@ def ClauseTree.qualifiedPredicateAt? (tree : ClauseTree Component) (path : GornA
       let modifier ← tree.predicateFrameAt? ⟨(path.take (path.depth - 1)).toList ++ [index]⟩
       guard modifier.predicate.isSome
       qualifiers := qualifiers ++ [modifier]
-    else if child.value.cat.objectBinding.isSome then
+    else if (!child.value.cat.objectBindings.isEmpty) then
       guard (child.value.cat.dependency.isNone && child.value.cat.objectBinding.any (·.2 == object))
     else
-      guard (child.subtrees.all (·.value.cat.objectBinding.isNone))
+      guard (child.subtrees.all (·.value.cat.objectBindings.isEmpty))
   guard (!qualifiers.isEmpty)
   return ⟨frame, object, qualifiers⟩
 

@@ -141,17 +141,31 @@ private def ClauseTree.nominalModifierBindings (part : ClauseTree Component) :
       if let some binding := (sourceBindingOf ⟨[]⟩ label).bind SourceBinding.object? then
         guard children.isEmpty
         return [binding]
-      let some head := (current.uniqueSourceHead? (fun child =>
-        child.value.cat.dependency.isNone && child.value.cat.objectBinding.isSome)).bind
-          SourceBinding.object? | none
-      let mut objects := [head]
+      guard label.cat.objectBindings.isEmpty
+      -- Follow only the unique grammatical direct head, even when it is
+      -- itself a transparent phrase. Never flatten its unrelated siblings.
+      let some (headIndex, _) := current.uniqueSourceChild? (fun child =>
+        child.value.cat.dependency.isNone &&
+          [some (.lex .NOUN), some (.lex .PROPN), some (.lex .VERB),
+            some (.lex .ADJ), some (.lex .ADV)].contains child.value.cat.linguistic &&
+          (match child.value with | .phrase _ .adjunction => false | _ => true)) | none
+      let some (headNode, headValues) := children[headIndex]? | none
+      -- A directly bound head owns its identity even when that very
+      -- node is the selected condition. A transparent unbound shell
+      -- instead follows its already-checked direct grammatical child.
+      let headBindings ← match (sourceBindingOf ⟨[headIndex]⟩ headNode.value).bind SourceBinding.object? with
+        | some binding => some [binding]
+        | none => do
+          let values ← headValues
+          return values.map (·.rebase ⟨[headIndex]⟩)
+      let mut objects := headBindings
       for ((child, facets), index) in children.zipIdx do
+        if index == headIndex then continue
         if nominalModifierRole child.value.cat.dependency then
           objects := objects ++ ((← facets).map (·.rebase ⟨[index]⟩))
-        else if child.value.cat.objectBinding.isSome then
-          guard (child.value.cat.dependency.isNone || child.value.cat.dependency == some .det)
-        else
-          guard (child.subtrees.all (fun item => item.value.cat.objectBinding.isNone))
+        else if child.value.cat.dependency != some .det then
+          guard (child.subtrees.all (fun item => item.value.cat.objectBindings.isEmpty &&
+            item.value.cat.objectReferent.isNone))
       let ids := objects.map (·.value)
       guard (ids.eraseDups.length == ids.length)
       return objects
@@ -212,15 +226,12 @@ private def ClauseTree.provisionContext? (tree : ClauseTree Component)
     (path : GornAddress) : Option (ObjectId × ObjectId) := do
   guard (!path.toList.isEmpty)
   let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | none
-  let [modifier] := parent.children.filter fun node =>
-    node.value.cat.dependency == some .nmod | none
-  let values := modifier.subtrees.filterMap fun node =>
-    node.value.cat.objectBinding.map fun (_, key) => (node.value.cat.dependency, key)
-  let [(_, law)] := values.filter (fun (role, _) =>
-    [some .compound, some .nmod].contains role) | none
-  let [(_, provision)] := values.filter (fun (role, _) => role.isNone) | none
-  guard (values.length == 2)
-  return (law, provision)
+  let [(modifier, index)] := parent.children.zipIdx.filter (fun (node, _) =>
+    node.value.cat.dependency == some .nmod) | none
+  let head :: qualifiers ← ClauseTree.nominalModifierBindings modifier | none
+  let origin : GornAddress := ⟨path.toList.dropLast ++ [index]⟩
+  let frame : SourceNominalFrame := ⟨origin, head.rebase origin, qualifiers.map (·.rebase origin)⟩
+  Observation.ProvisionReference.operands frame
 
 /-- The case provider's contract uses the actual enclosing grammatical
 role and its bound objects. No source name is chosen by the author or the
@@ -520,6 +531,7 @@ def ClauseTree.nominalHeadBinding? (node : ClauseTree Component) :
   guard (category.linguistic == some (.lex .NOUN) || category.linguistic == some (.lex .PROPN))
   if let some own := (sourceBindingOf ⟨[]⟩ node.value).bind SourceBinding.object? then
     return own
+  guard category.objectBindings.isEmpty
   let .phrase _ .projection := node.value | none
   let binding ← node.uniqueSourceHead? (fun child =>
     child.value.cat.dependency.isNone &&

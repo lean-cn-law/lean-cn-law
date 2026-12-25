@@ -1119,4 +1119,20 @@ open CnLaw.Syntax in
       (·.status == .established) &&
     (wrong.queryRule permitPrivateEconomy.model field .established facts (agreement := none)).toOption.isNone)
 
+-- Same words, identical law and provision IDs, and identical inner role
+-- tags. Moving the instrument into an unrelated unmarked branch must not
+-- silently turn it into the provision's modifier.
+open CnLaw.Syntax in
+#guard
+  let tree := permitPrivateEconomy.syntax
+  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBinding.any (·.1 == ``permitPrivateEconomy.privateScopeLaw) then
+      ClauseTree.nativePhrase .NOUN .projection [node]
+    else node
+  let facts : ScopedPredicateEvidence := ⟨fun _ => .established, fun _ _ _ => .established, fun _ => .established⟩
+  let field := clause_field permitPrivateEconomy.model.Shape.permission
+  tree.components.map (·.text) == wrong.components.map (·.text) &&
+    (wrong.queryRule permitPrivateEconomy.model field .established facts (agreement := none)).toOption.isNone
+
 CNLAW-END-TESTS -/

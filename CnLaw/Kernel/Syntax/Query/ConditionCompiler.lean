@@ -178,7 +178,7 @@ structure BoundCondition where
   object : ObjectId
   arguments : List (UD.DepRel × Option Objects.ObjectRef)
   dependency : Option UD.DepRel := none
-  localObjects : List (Lean.Name × ObjectId × Option UD.DepRel) := []
+  localObjects : List (SourceBinding ObjectId) := []
 
 /-- Locate the unique typed condition occurrence in its selected source. -/
 def ClauseTree.conditionObjectAt? (tree : ClauseTree Component)
@@ -207,17 +207,16 @@ def ClauseTree.boundCondition (tree : ClauseTree Component) (key : Lean.Name) :
     let some parent := tree.subtreeAt ⟨path.toList.dropLast⟩ | return []
     return parent.children.zipIdx.filterMap fun (sibling, i) => do
       guard (i != index)
-      let (name, object) ← sibling.value.cat.objectBinding
-      return (name, object, sibling.value.cat.dependency)
+      (sourceBindingOf ⟨path.toList.dropLast ++ [i]⟩ sibling.value).bind SourceBinding.object?
   return ⟨key, action, args, node.value.cat.dependency, localObjects⟩
 
 /-- An explicitly requested local paired observation comes from the
 actual modifier or direct conjunct of the bound condition. Two candidates
 are ambiguous; an unrelated sibling cannot supply the context. -/
 def BoundCondition.pairedObjects (bound : BoundCondition) : List ObjectId :=
-  (bound.localObjects.filter (fun (_, _, role) =>
-    [some .compound, some .nmod, some .amod].contains role ||
-      (bound.dependency == some .conj && role.isNone))).map fun (_, object, _) => object
+  (bound.localObjects.filter (fun binding =>
+    [some .compound, some .nmod, some .amod].contains binding.dependency ||
+      (bound.dependency == some .conj && binding.dependency.isNone))).map (·.value)
 
 def BoundCondition.pairedObject? (bound : BoundCondition) : Option ObjectId := do
   let [object] := bound.pairedObjects | none

@@ -1029,3 +1029,32 @@ open CnLaw.Objects in
     if label.cat.fields.contains ``nominalFrames.firstQualifier then node.withDependency .obj else node
   changed.components.map (·.text) == source.components.map (·.text) &&
     (changed.nominalFrameFor? ``nominalFrames.qualified).isNone
+
+-- The same payload registry stores actual declared models on phrases and
+-- leaves. A classification referent is not its category object's identity.
+open CnLaw.Objects in
+formalized_article namedPayloadArticle retained_from .enacted2020 where
+  | S payloads source 913 "1"
+    | NOUN model phraseObject : ObjectId := ⟨"fixture.phrase"⟩
+      | NOUN "甲"
+    | NOUN "乙" .nsubj => model categoryRef : ObjectRef :=
+        (.category ⟨"fixture.system"⟩ ⟨"fixture.category"⟩) =>
+          { explanation := "分类指称" }
+    | NOUN model firstObject : ObjectId := ⟨"fixture.first"⟩ model secondObject : ObjectId := ⟨"fixture.second"⟩
+      | NOUN "丙"
+
+open CnLaw.Objects in
+#guard
+  let tree := payloads.syntax
+  (tree.sourceBindingAt? ⟨[0]⟩).any (fun binding =>
+    binding.declaration == ``payloads.phraseObject && binding.value == some payloads.phraseObject &&
+      binding.referent.isNone) &&
+  (tree.sourceBindingAt? ⟨[1]⟩).any (fun binding =>
+    binding.declaration == ``payloads.categoryRef && binding.value.isNone &&
+      binding.referent == some payloads.categoryRef) &&
+  (tree.sourceBindingAt? ⟨[2]⟩).isNone &&
+  (tree.subtreeAt ⟨[2]⟩).any (fun node =>
+    (sourceBindingOfNamed ⟨[2]⟩ ``payloads.secondObject node.value).any
+      (fun binding => binding.value == some payloads.secondObject)) &&
+  (tree.subtreeAt ⟨[0]⟩).any (fun node =>
+    (sourceBindingOfNamed ⟨[0]⟩ ``payloads.secondObject node.value).isNone)

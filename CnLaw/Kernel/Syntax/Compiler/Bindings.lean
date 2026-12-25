@@ -258,6 +258,15 @@ private def directPhraseExport? (body : TSyntax `term) : Option (TSyntax `ident)
   guard (result.raw.isIdent && node.getId == result.raw.getId)
   return name
 
+/-- Word and phrase payloads are registered by the same Lean type
+check. Non-identity models contribute their declared names only; the exact
+reference type, not a name or automatic coercion, establishes a referent. -/
+private def markSourcePayload (node : TSyntax `term) (bound : Ident) :
+    MacroM (TSyntax `term) :=
+  `(ClauseTree.withSourcePayload (ClauseTree.withModelNames $node [``$bound]) ``$bound
+    (by first | exact some (ClauseTree.SourceObjectIdentity.identity $bound) | exact none)
+    (by first | exact some (ClauseTree.SourceObjectReference.reference $bound) | exact none))
+
 /-- AI: Collect and lower named words in source order. No traversal per model field. -/
 partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bool × Bool) (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
@@ -324,7 +333,7 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
       -- no review continuation or external citation happens to mention it.
       -- The declaration identity does not require evaluating its model.
       let node : TSyntax `term := ⟨node⟩
-      let marked ← `(ClauseTree.withModelNames $node [``$bound])
+      let marked ← markSourcePayload node bound
       return (marked.raw, loweredWords)
   if let some model := wordModel? tree then
     let `(model $[$role:generatedModelOutput]? $name:ident : $ty:term := $value:term
@@ -401,9 +410,7 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
     -- Every named leaf already has one real typed payload and one source
     -- occurrence. Use that same binding in every query, not a group copy or
     -- a condition-dependent second identity.
-    let lowered ← `(ClauseTree.withObjectBinding (ClauseTree.withModelNames $lowered [``$bound])
-      (let value := $bound
-       by first | exact some (``$bound, ClauseTree.SourceObjectIdentity.identity value) | exact none))
+    let lowered ← markSourcePayload lowered bound
     let lowered ← match relationSlot with
       | some slot => `(ClauseTree.withRelationSlot $lowered $slot)
       | none => pure lowered
@@ -422,7 +429,7 @@ partial def lowerNamedModelWords (required : NameSet) (projections : Name → Bo
 /-- AI: The optional offer belongs to this model's own declaration. Its name
 is supplied by the compiler, not written again in the terminology list. -/
 private def lowerPhraseModel (mapping : Name) (inputs : Array NamedModelWord) (tree : Syntax) :
-    MacroM (TSyntax `term × TSyntax `command × Option (TSyntax `term)) := do
+    MacroM (TSyntax `term × TSyntax `command × Option (TSyntax `term) × Ident) := do
   let `(model $name:ident $[: $ty:term]? := $value:term $[, $annotation:term]? => $body:term) :=
     (⟨tree⟩ : TSyntax `term) | Macro.throwErrorAt tree "invalid typed phrase"
   let bound := mkIdentFrom name (mapping ++ name.getId)
@@ -448,7 +455,7 @@ private def lowerPhraseModel (mapping : Name) (inputs : Array NamedModelWord) (t
         (formalized_node_id% $bound) $reading)
     else
       `(([{ declaration := ``$bound, $fields,* }] : List CnLaw.Syntax.Terminology.Offer))
-  return (body, declaration, offer)
+  return (body, declaration, offer, bound)
 
 /-- A proof belongs to its own interpretation node. Expand its source into a
 checked report after the article has introduced the cited sentence bindings. -/
@@ -514,9 +521,10 @@ private partial def phraseModelChain (mapping : Name) (inputs : Array NamedModel
     MacroM (Syntax × Array (TSyntax `command) × Array (TSyntax `term)) := do
   if !tree.isOfKind `CnLaw.Syntax.articleNodeModel then
     return (tree, #[], #[])
-  let (body, declaration, offer) ← lowerPhraseModel mapping inputs tree
+  let (body, declaration, offer, bound) ← lowerPhraseModel mapping inputs tree
   let (body, nested, offers) ← phraseModelChain mapping inputs body.raw
-  return (body, #[declaration] ++ nested, offer.toArray ++ offers)
+  let marked ← markSourcePayload ⟨body⟩ bound
+  return (marked.raw, #[declaration] ++ nested, offer.toArray ++ offers)
 
 private partial def exportedAlternatives (body : TSyntax `term) : List (TSyntax `ident) :=
   if let `(($formalize:term) $_:term) := body then
@@ -667,11 +675,12 @@ partial def bindModelPhrases (functions : NameSet) (mapping : Name) (inputs : Ar
       `(register_term_models $termId models $catalogue => $body)
     return (rendered.raw, declarations ++ nested)
   if tree.isOfKind `CnLaw.Syntax.articleNodeModel then
-    let (body, declaration, offer) ← lowerPhraseModel mapping inputs tree
+    let (body, declaration, offer, bound) ← lowerPhraseModel mapping inputs tree
     if offer.isSome then
       Macro.throwErrorAt tree "place the interpretation inside the term export or reference of its own syntax node"
     let (body, nested) ← bindModelPhrases functions mapping inputs body.raw scope
-    return (body, #[declaration] ++ nested)
+    let marked ← markSourcePayload ⟨body⟩ bound
+    return (marked.raw, #[declaration] ++ nested)
   -- Preserve the caller's helper name and resolve local projection references
   -- in this sentence's namespace, like its other generated model names.
   let localRef := fun (ident : TSyntax `ident) =>
